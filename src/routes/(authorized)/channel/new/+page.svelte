@@ -1,18 +1,28 @@
 <!-- src/routes/channel/new/+page.svelte -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { superForm } from 'sveltekit-superforms';
+	import { valibotClient } from 'sveltekit-superforms/adapters';
+	import * as v from 'valibot';
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
 	import FluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
 	import FluentErrorCircle24Regular from '~icons/fluent/error-circle-24-regular';
 	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 
-	interface Props {
-		data: PageData;
-		form: ActionData;
-	}
+	let { data }: { data: PageData } = $props();
 
-	let { data, form }: Props = $props();
+	const channelSchema = v.object({
+		channelName: v.pipe(v.string(), v.minLength(1, 'Channel name is required'), v.trim()),
+		username: v.pipe(
+			v.string(),
+			v.minLength(1, 'Username is required'),
+			v.trim(),
+			v.regex(/^@?[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores')
+		),
+		bias: v.pipe(v.string(), v.minLength(1, 'Region is required')),
+		invite: v.optional(v.pipe(v.string(), v.trim()), ''),
+		avatar: v.optional(v.pipe(v.string(), v.url('Invalid URL format'), v.trim()), '')
+	});
 
 	const BIAS_OPTIONS = [
 		{ value: '🇺🇦', label: 'Ukraine', flag: '🇺🇦' },
@@ -22,38 +32,22 @@
 		{ value: '🇨🇦', label: 'Canada', flag: '🇨🇦' }
 	];
 
-	let channelName = $state(form?.channelName || '');
-	let username = $state(form?.username || '');
-	let bias = $state(form?.bias || '');
-	let invite = $state(form?.invite || '');
-	let avatar = $state(form?.avatar || '');
-	let loading = $state(false);
 	let showSuccess = $state(false);
+	let successMessage = $state('');
 
-	$effect(() => {
-		if (form?.success) {
-			showSuccess = true;
-			// Reset form
-			channelName = '';
-			username = '';
-			bias = '';
-			invite = '';
-			avatar = '';
-			
-			// Hide success message after 5 seconds
-			setTimeout(() => {
-				showSuccess = false;
-			}, 5000);
+	const { form, errors, enhance, delayed, message, submitting } = superForm(data.form, {
+		validators: valibotClient(channelSchema),
+		resetForm: true,
+		onUpdated: ({ form }) => {
+			if (form.message) {
+				successMessage = form.message;
+				showSuccess = true;
+				setTimeout(() => {
+					showSuccess = false;
+				}, 5000);
+			}
 		}
 	});
-
-	function handleFormSubmit() {
-		loading = true;
-		return async ({ update }) => {
-			await update({ reset: false });
-			loading = false;
-		};
-	}
 </script>
 
 <svelte:head>
@@ -72,43 +66,51 @@
 	</a>
 
 	<h1 class="mb-2 text-3xl font-bold text-white">Add New Channel</h1>
-	<p class="text-white/60">Submit a Telegram channel for admin review and approval</p>
+	<p class="text-white/60">
+		{data.isAdmin
+			? 'Create a new channel directly'
+			: 'Submit a Telegram channel for admin review and approval'}
+	</p>
 </header>
 
 <!-- Success Message -->
-{#if showSuccess}
-	<div class="alert alert-success mb-6 border-green-500/20 bg-green-500/10">
+{#if showSuccess && successMessage}
+	<div class="alert alert-success mb-6 border-green-500/20 bg-green-500/10 animate-in fade-in slide-in-from-top-2 duration-300">
 		<FluentCheckmark24Regular class="size-6 text-green-400" />
 		<div>
 			<h3 class="font-semibold text-green-400">Success!</h3>
-			<div class="text-sm text-green-300/80">{form?.message}</div>
+			<div class="text-sm text-green-300/80">{successMessage}</div>
 		</div>
 	</div>
 {/if}
 
-<!-- Error Message -->
-{#if form?.error}
-	<div class="alert alert-error mb-6 border-red-500/20 bg-red-500/10">
-		<FluentErrorCircle24Regular class="size-6 text-red-400" />
+<!-- Loading Overlay -->
+{#if $submitting}
+	<div class="alert mb-6 border-blue-500/20 bg-blue-500/10 animate-pulse">
+		<span class="loading loading-spinner loading-md text-blue-400"></span>
 		<div>
-			<h3 class="font-semibold text-red-400">Error</h3>
-			<div class="text-sm text-red-300/80">{form.error}</div>
+			<h3 class="font-semibold text-blue-400">Processing...</h3>
+			<div class="text-sm text-blue-300/80">
+				{data.isAdmin ? 'Creating channel...' : 'Submitting for review...'}
+			</div>
 		</div>
 	</div>
 {/if}
 
 <!-- Info Box -->
-<div class="alert mb-6 border-blue-500/20 bg-blue-500/10">
-	<FluentInfo24Regular class="size-6 text-blue-400" />
-	<div class="text-sm text-blue-300/80">
-		<strong class="text-blue-400">Note:</strong> Your submission will be reviewed by an admin before
-		being added to the channel list. Please ensure all information is accurate.
+{#if !data.isAdmin}
+	<div class="alert mb-6 border-blue-500/20 bg-blue-500/10">
+		<FluentInfo24Regular class="size-6 text-blue-400" />
+		<div class="text-sm text-blue-300/80">
+			<strong class="text-blue-400">Note:</strong> Your submission will be reviewed by an admin
+			before being added to the channel list. Please ensure all information is accurate.
+		</div>
 	</div>
-</div>
+{/if}
 
 <!-- Form -->
 <div class="rounded-lg border border-white/20 bg-white/5 p-6">
-	<form method="POST" action="?/create" use:enhance={handleFormSubmit} class="space-y-6">
+	<form method="POST" action="?/create" use:enhance class="space-y-6">
 		<!-- Channel Name -->
 		<div>
 			<label for="channel-name" class="mb-2 block text-sm font-medium text-white">
@@ -119,11 +121,14 @@
 				type="text"
 				name="channelName"
 				placeholder="e.g., BBC News"
-				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none"
-				bind:value={channelName}
-				disabled={loading}
-				required
+				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+				class:border-red-500={$errors.channelName}
+				bind:value={$form.channelName}
+				disabled={$submitting}
 			/>
+			{#if $errors.channelName}
+				<p class="mt-1 text-xs text-red-400">{$errors.channelName}</p>
+			{/if}
 		</div>
 
 		<!-- Username -->
@@ -136,12 +141,16 @@
 				type="text"
 				name="username"
 				placeholder="e.g., bbcnews (without @)"
-				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none"
-				bind:value={username}
-				disabled={loading}
-				required
+				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+				class:border-red-500={$errors.username}
+				bind:value={$form.username}
+				disabled={$submitting}
 			/>
-			<p class="mt-1 text-xs text-white/50">Enter the username without the @ symbol</p>
+			{#if $errors.username}
+				<p class="mt-1 text-xs text-red-400">{$errors.username}</p>
+			{:else}
+				<p class="mt-1 text-xs text-white/50">Enter the username without the @ symbol</p>
+			{/if}
 		</div>
 
 		<!-- Region/Bias -->
@@ -152,10 +161,10 @@
 			<select
 				id="bias"
 				name="bias"
-				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none"
-				bind:value={bias}
-				disabled={loading}
-				required
+				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+				class:border-red-500={$errors.bias}
+				bind:value={$form.bias}
+				disabled={$submitting}
 			>
 				<option value="" class="bg-gray-900 text-white">Select a region</option>
 				{#each BIAS_OPTIONS as option}
@@ -165,6 +174,9 @@
 					</option>
 				{/each}
 			</select>
+			{#if $errors.bias}
+				<p class="mt-1 text-xs text-red-400">{$errors.bias}</p>
+			{/if}
 		</div>
 
 		<!-- Invite Hash (Optional) -->
@@ -175,13 +187,18 @@
 				type="text"
 				name="invite"
 				placeholder="e.g., https://t.me/+AbCdEfGhIjK or just the hash"
-				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none"
-				bind:value={invite}
-				disabled={loading}
+				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+				class:border-red-500={$errors.invite}
+				bind:value={$form.invite}
+				disabled={$submitting}
 			/>
-			<p class="mt-1 text-xs text-white/50">
-				Only needed for private channels. Paste the full invite link or just the hash.
-			</p>
+			{#if $errors.invite}
+				<p class="mt-1 text-xs text-red-400">{$errors.invite}</p>
+			{:else}
+				<p class="mt-1 text-xs text-white/50">
+					Only needed for private channels. Paste the full invite link or just the hash.
+				</p>
+			{/if}
 		</div>
 
 		<!-- Avatar URL (Optional) -->
@@ -192,34 +209,34 @@
 				type="url"
 				name="avatar"
 				placeholder="https://example.com/avatar.jpg"
-				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none"
-				bind:value={avatar}
-				disabled={loading}
+				class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+				class:border-red-500={$errors.avatar}
+				bind:value={$form.avatar}
+				disabled={$submitting}
 			/>
-			<p class="mt-1 text-xs text-white/50">
-				Optional: Direct link to the channel's avatar image
-			</p>
+			{#if $errors.avatar}
+				<p class="mt-1 text-xs text-red-400">{$errors.avatar}</p>
+			{:else}
+				<p class="mt-1 text-xs text-white/50">
+					Optional: Direct link to the channel's avatar image
+				</p>
+			{/if}
 		</div>
 
 		<!-- Submit Button -->
-		<div class="flex justify-end gap-3 pt-4">
-			<a
-				href="/"
-				class="rounded-lg border border-white/20 bg-white/5 px-6 py-3 font-medium text-white transition-colors hover:border-white/40 hover:bg-white/10"
-			>
-				Cancel
-			</a>
+		<div class="flex justify-end pt-4">
+		
 			<button
 				type="submit"
-				class="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-6 py-3 font-medium text-white transition-colors hover:border-white/40 hover:bg-white/20 disabled:opacity-50"
-				disabled={loading}
+				class="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-6 py-3 font-medium text-white transition-colors hover:border-white/40 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+				disabled={$submitting}
 			>
-				{#if loading}
+				{#if $submitting}
 					<span class="loading loading-spinner loading-sm"></span>
 					<span>Submitting...</span>
 				{:else}
 					<FluentCheckmark24Regular class="size-5" />
-					<span>Submit for Review</span>
+					<span>{data.isAdmin ? 'Create Channel' : 'Submit for Review'}</span>
 				{/if}
 			</button>
 		</div>
