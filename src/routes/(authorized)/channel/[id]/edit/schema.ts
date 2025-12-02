@@ -1,3 +1,4 @@
+// src/routes/(authorized)/channel/[id]/edit/schema.ts
 import * as v from 'valibot';
 
 export const channelSchema = v.object({
@@ -10,5 +11,6 @@ export const channelSchema = v.object({
 	),
 	bias: v.pipe(v.string(), v.minLength(1, 'Region is required')),
 	invite: v.optional(v.pipe(v.string(), v.trim()), ''),
-	avatar: v.optional(v.pipe(v.string(), v.url('Invalid URL format'), v.trim()), '')
+	avatar: v.optional(v.pipe(v.string(), v.url('Invalid URL format'), v.trim()), ''),
+	bloats: v.optional(v.array(v.pipe(v.string(), v.trim(), v.minLength(1))), [])
 });
