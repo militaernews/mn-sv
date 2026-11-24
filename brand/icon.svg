@@ -1,0 +1,14 @@
+<!-- Icon fragment for the militaernews/tools brand generator: a shield banning a user, the fires of Tartaros below -->
+<g>
+	<g filter="url(#glow)">
+		<path d="M150 436Q140 380 168 352Q166 384 186 392Q178 340 214 310Q210 356 232 372Q236 336 256 318Q276 336 280 372Q302 356 298 310Q334 340 326 392Q346 384 344 352Q372 380 362 436Z" fill="#ff6b3d" fill-opacity=".9"/>
+	</g>
+	<path d="M186 436Q182 400 202 386Q204 406 220 410Q220 380 240 366Q242 392 256 400Q270 392 272 366Q292 380 292 410Q308 406 310 386Q330 400 326 436Z" fill="#ffd166"/>
+	<path d="M256 92L380 136V236Q380 324 256 384Q132 324 132 236V136Z" fill="#082a52"/>
+	<path d="M256 92L380 136V236Q380 324 256 384Q132 324 132 236V136Z" fill="none" stroke="#bdefff" stroke-width="7" stroke-linejoin="round" filter="url(#glow)"/>
+	<path d="M256 116L358 152V236Q358 308 256 360Q154 308 154 236V152Z" fill="none" stroke="#2ec5ff" stroke-opacity=".45" stroke-width="3"/>
+	<circle cx="256" cy="200" r="30" fill="#9be7ff"/>
+	<path d="M200 290Q204 244 256 240Q308 244 312 290Z" fill="#9be7ff"/>
+	<circle cx="256" cy="244" r="74" fill="none" stroke="#ff6b3d" stroke-width="13" filter="url(#glow)"/>
+	<path d="M204 192L308 296" stroke="#ff6b3d" stroke-width="13" stroke-linecap="round"/>
+</g>
