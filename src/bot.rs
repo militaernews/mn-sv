@@ -102,7 +102,7 @@ pub async fn apply_profile(bot: &DefaultParseMode<Bot>) -> Vec<String> {
 fn is_admin(msg: &Message) -> bool {
     let Some(user) = msg.from.as_ref() else { return false };
     let admins = env::var("ADMIN_IDS").unwrap_or_default();
-    admins.split(',').filter_map(|id| id.trim().parse::<i64>().ok()).any(|id| id == user.id)
+    admins.split(',').filter_map(|id| id.trim().parse::<u64>().ok()).any(|id| id == user.id.0)
 }
 
 pub async fn callback_handler(
