@@ -14,24 +14,37 @@
 </defs><rect width="1280" height="640" fill="#1b1029"/><circle cx="320" cy="320" r="290" fill="url(#screen)"/><circle cx="320" cy="320" r="72.5" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="320" cy="320" r="145.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="320" cy="320" r="217.5" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><line x1="320" y1="320" x2="610.0" y2="320.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="320" y1="320" x2="571.1" y2="465.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="320" y1="320" x2="465.0" y2="571.1" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="320" y1="320" x2="320.0" y2="610.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="320" y1="320" x2="175.0" y2="571.1" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="320" y1="320" x2="68.9" y2="465.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="320" y1="320" x2="30.0" y2="320.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="320" y1="320" x2="68.9" y2="175.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="320" y1="320" x2="175.0" y2="68.9" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="320" y1="320" x2="320.0" y2="30.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="320" y1="320" x2="465.0" y2="68.9" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="320" y1="320" x2="571.1" y2="175.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><path d="M320 320L269.6 34.4A290 290 0 0 1 542.2 133.6Z" fill="url(#sweep)"/><line x1="320" y1="320" x2="542.2" y2="133.6" stroke="#9be7ff" stroke-opacity=".8" stroke-width="2.5"/><circle cx="409.9" cy="164.3" r="5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="346.3" cy="222.0" r="3.5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="129.2" cy="250.6" r="4" fill="#8fe6ff" filter="url(#glow)"/><circle cx="181.9" cy="399.8" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="520.9" cy="436.0" r="4.5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="278.7" cy="554.2" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="442.6" cy="275.4" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="320" cy="320" r="281.0" fill="none" stroke="#7fdcff" stroke-opacity=".45" stroke-width="6" stroke-dasharray="1.5 13.21"/><circle cx="320" cy="320" r="290" fill="none" stroke="#2ec5ff" stroke-opacity=".7" stroke-width="3"/><g transform="translate(320 320) scale(1.12) translate(-256 -256)"><g>
 	<path d="M256 84L384 130V234Q384 326 256 390Q128 326 128 234V130Z" fill="#082a52"/>
 	<path d="M256 108L362 146V234Q362 310 256 366Q150 310 150 234V146Z" fill="none" stroke="#2ec5ff" stroke-opacity=".45" stroke-width="3"/>
-	<g transform="translate(262 196) rotate(200)">
-		<circle cx="0" cy="0" r="17" fill="#9be7ff"/>
-		<path d="M-30 52Q-28 22 0 20Q28 22 30 52Z" fill="#9be7ff"/>
+	<g transform="rotate(-62 186 262)">
+		<rect x="150" y="256" width="72" height="11" rx="5" fill="#2ec5ff"/>
+		<rect x="174" y="247" width="24" height="11" rx="4" fill="#2ec5ff"/>
+	</g>
+	<g transform="rotate(12 256 256)" fill="#9be7ff">
+		<rect x="235" y="204" width="42" height="80" rx="16"/>
+		<g transform="rotate(-14 247 206)">
+			<rect x="239" y="152" width="17" height="60" rx="8.5"/>
+			<rect x="224" y="141" width="32" height="16" rx="8" fill="#2ec5ff"/>
+		</g>
+		<g transform="rotate(14 265 206)">
+			<rect x="256" y="152" width="17" height="60" rx="8.5"/>
+			<rect x="256" y="141" width="32" height="16" rx="8" fill="#2ec5ff"/>
+		</g>
+		<rect x="233" y="212" width="46" height="9" rx="4" fill="#1f6fae"/>
 	</g>
 	<g fill="none" stroke="#9be7ff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round">
-		<path d="M222 110Q214 124 218 138"/>
-		<path d="M306 110Q314 124 310 138"/>
+		<path d="M208 136Q198 148 202 162"/>
+		<path d="M326 150Q336 162 332 176"/>
 	</g>
-	<g transform="rotate(-68 194 240)">
-		<rect x="186" y="214" width="76" height="12" rx="5" fill="#2ec5ff"/>
-		<rect x="212" y="204" width="24" height="12" rx="4" fill="#2ec5ff"/>
+	<path d="M208 256H304L294 326Q293 334 284 334H228Q219 334 218 326Z" fill="#1f6fae"/>
+	<path d="M208 256H304L294 326Q293 334 284 334H228Q219 334 218 326Z" fill="none" stroke="#bdefff" stroke-width="5" stroke-linejoin="round" filter="url(#glow)"/>
+	<rect x="200" y="248" width="112" height="13" rx="6" fill="#2ec5ff"/>
+	<g fill="#9be7ff" stroke="#082a52" stroke-width="3">
+		<rect x="212" y="242" width="16" height="22" rx="8"/>
+		<rect x="286" y="242" width="16" height="22" rx="8"/>
 	</g>
-	<path d="M200 246H312L300 336Q299 344 290 344H222Q213 344 212 336Z" fill="#1f6fae"/>
-	<path d="M200 246H312L300 336Q299 344 290 344H222Q213 344 212 336Z" fill="none" stroke="#bdefff" stroke-width="5" stroke-linejoin="round" filter="url(#glow)"/>
 	<g stroke="#9be7ff" stroke-width="6" stroke-linecap="round">
-		<path d="M232 266L236 326"/>
-		<path d="M256 266V326"/>
-		<path d="M280 266L276 326"/>
+		<path d="M236 274L239 318"/>
+		<path d="M256 274V318"/>
+		<path d="M276 274L273 318"/>
 	</g>
 	<path d="M256 84L384 130V234Q384 326 256 390Q128 326 128 234V130Z" fill="none" stroke="#bdefff" stroke-width="7" stroke-linejoin="round" filter="url(#glow)"/>
 </g></g><g transform="translate(660 213.77258566978193) scale(0.8722741433021807)" fill="none" stroke="#f2fbff" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" filter="url(#glow)"><path transform="translate(0.0 0)" d="M0 0H62M31 0V100"/><path transform="translate(84.0 0)" d="M0 100L31 0L62 100"/><path transform="translate(168.0 0)" d="M0 100V0H46Q60 0 60 14V36Q60 50 46 50H0M30 50L60 100"/><path transform="translate(250.0 0)" d="M0 0H62M31 0V100"/><path transform="translate(334.0 0)" d="M0 100L31 0L62 100"/><path transform="translate(418.0 0)" d="M0 100V0H46Q60 0 60 14V36Q60 50 46 50H0M30 50L60 100"/><path transform="translate(500.0 0)" d="M10 0H50Q60 0 60 10V90Q60 100 50 100H10Q0 100 0 90V10Q0 0 10 0Z"/><path transform="translate(582.0 0)" d="M60 0H10Q0 0 0 10V40Q0 50 10 50H50Q60 50 60 60V90Q60 100 50 100H0"/></g><text x="662" y="400" font-family="Noto Sans" font-size="36" fill="#cfefff">A shared blacklist of</text><text x="662" y="446" font-family="Noto Sans" font-size="36" fill="#cfefff">spammers and scammers.</text><text x="662" y="512" font-family="Noto Sans" font-weight="700" font-size="22" fill="#2ec5ff" letter-spacing="1">REPORT ONCE · KNOWN EVERYWHERE</text></svg>
