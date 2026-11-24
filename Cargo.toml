@@ -16,13 +16,12 @@ codegen-units = 1
 panic = "abort"
 
 [dependencies]
-teloxide = { path = "../teloxide/crates/teloxide", features = ["macros", "webhooks-axum"] }
-teloxide-core = { path = "../teloxide/crates/teloxide-core" }
-teloxide-macros = { path = "../teloxide/crates/teloxide-macros" }
+teloxide = { version = "0.12.2", features = ["macros", "webhooks-axum"] }
+teloxide-core = "0.9.1"
 dotenv = "0.15.0"
 pretty_env_logger = "0.5.0"
 log = "0.4.22"
-reqwest = "0.12.7"
+reqwest = { version = "0.12.7", features = ["multipart"] }
 anyhow = "1.0.87"
 axum = { version = "0.7.5", features = ["macros", "ws"] }
 chrono = { version = "0.4.38", features = ["serde"] }
