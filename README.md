@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="brand/logo.png" alt="Tartaros logo" width="160" height="160">
+</p>
+
 ![wallpaper](tartaros-wallpaper.jpg)
 
 # tarta-rs
