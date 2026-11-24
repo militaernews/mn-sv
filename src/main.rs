@@ -52,6 +52,7 @@ async fn main() {
         .expect("Couldn't setup webhook");
 
     let handler = dptree::entry()
+        .branch(Update::filter_message().filter_command::<Command>().endpoint(commands))
         .branch(Update::filter_callback_query().endpoint(callback_handler));
 
     let mut dp = Dispatcher::builder(bot.clone(), handler)
