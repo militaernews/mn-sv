@@ -4,6 +4,8 @@
 	import IconSettings from '~icons/lucide/settings-2';
 	import IconMenu from '~icons/lucide/menu';
 	import IconX from '~icons/lucide/x';
+	import IconUser from '~icons/lucide/user-round';
+	import IconLogOut from '~icons/lucide/log-out';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
@@ -13,6 +15,7 @@
 
 	let menuOpen = $state(false);
 	let progress = $state(0);
+	let user = $state<{ name: string; provider: string } | null>(null);
 
 	const links = $derived([
 		{ href: '/', label: s('navHome') },
@@ -31,6 +34,10 @@
 	};
 
 	onMount(() => {
+		fetch('/api/me')
+			.then((response) => response.json())
+			.then((data: { user: { name: string; provider: string } | null }) => (user = data.user))
+			.catch(() => (user = null));
 		const update = () => {
 			const max = document.documentElement.scrollHeight - window.innerHeight;
 			progress = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
@@ -98,6 +105,26 @@
 			</nav>
 
 			<div class="flex items-center gap-1">
+				{#if user}
+					<a
+						href="/auth/logout"
+						class="hidden items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:flex"
+						title={s('navLogout')}
+					>
+						<IconUser class="size-4" aria-hidden="true" />
+						<span class="max-w-24 truncate">{user.name}</span>
+						<IconLogOut class="size-3.5" aria-hidden="true" />
+					</a>
+				{:else}
+					<a
+						href="/login"
+						class="hidden items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)] sm:flex"
+						title={s('navLogin')}
+					>
+						<IconUser class="size-4" aria-hidden="true" />
+						{s('navLogin')}
+					</a>
+				{/if}
 				<a
 					href="/settings"
 					class="grid size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -142,6 +169,14 @@
 							{link.label}
 						</a>
 					{/each}
+					<a
+						href={user ? '/auth/logout' : '/login'}
+						onclick={() => (menuOpen = false)}
+						class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)] px-3 py-2.5 text-sm font-bold text-[var(--accent)]"
+					>
+						<IconUser class="size-4" aria-hidden="true" />
+						{user ? s('navLogout') + ': ' + user.name : s('navLogin')}
+					</a>
 				</div>
 			</nav>
 		{/if}

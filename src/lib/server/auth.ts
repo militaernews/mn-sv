@@ -1,0 +1,109 @@
+/** Signed cookie sessions for the site's Google and Telegram logins. No database required. */
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import type { Cookies } from '@sveltejs/kit';
+
+export const SESSION_COOKIE = 'mn-session';
+export const STATE_COOKIE = 'mn-oauth-state';
+const MAX_AGE = 60 * 60 * 24 * 30;
+
+export interface AuthUser {
+	sub: string;
+	name: string;
+	provider: 'google' | 'telegram';
+	exp: number;
+}
+
+function secret(): string {
+	return process.env.SESSION_SECRET || process.env.TELEGRAM_BOT_TOKEN || '';
+}
+
+function sign(body: string): string {
+	return createHmac('sha256', secret()).update(body).digest('base64url');
+}
+
+function cookiesOptions(maxAge = MAX_AGE) {
+	return {
+		path: '/',
+		httpOnly: true,
+		sameSite: 'lax' as const,
+		secure: process.env.NODE_ENV === 'production',
+		maxAge
+	};
+}
+
+export function createSession(cookies: Cookies, user: Omit<AuthUser, 'exp'>) {
+	const body = Buffer.from(JSON.stringify({ ...user, exp: Date.now() + MAX_AGE * 1000 })).toString(
+		'base64url'
+	);
+	cookies.set(SESSION_COOKIE, `${body}.${sign(body)}`, cookiesOptions());
+}
+
+export function readSession(cookies: Cookies): AuthUser | null {
+	const token = cookies.get(SESSION_COOKIE);
+	if (!token) return null;
+	const [body, signature] = token.split('.');
+	if (!body || !signature) return null;
+	const expected = Buffer.from(sign(body));
+	const actual = Buffer.from(signature);
+	if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
+	try {
+		const user = JSON.parse(Buffer.from(body, 'base64url').toString()) as AuthUser;
+		return user.exp > Date.now() ? user : null;
+	} catch {
+		return null;
+	}
+}
+
+export function clearSession(cookies: Cookies) {
+	cookies.delete(SESSION_COOKIE, { path: '/' });
+}
+
+export function googleConfigured(): boolean {
+	return Boolean(
+		process.env.GOOGLE_CLIENT_ID &&
+		process.env.GOOGLE_CLIENT_SECRET &&
+		process.env.GOOGLE_REDIRECT_URI
+	);
+}
+
+export function startGoogleLogin(cookies: Cookies): string {
+	const state = randomBytes(16).toString('hex');
+	cookies.set(STATE_COOKIE, state, cookiesOptions(600));
+	const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+	url.searchParams.set('client_id', process.env.GOOGLE_CLIENT_ID!);
+	url.searchParams.set('redirect_uri', process.env.GOOGLE_REDIRECT_URI!);
+	url.searchParams.set('response_type', 'code');
+	url.searchParams.set('scope', 'openid email profile');
+	url.searchParams.set('state', state);
+	url.searchParams.set('prompt', 'select_account');
+	return url.toString();
+}
+
+export function verifyGoogleState(cookies: Cookies, state: string | null): boolean {
+	const expected = cookies.get(STATE_COOKIE);
+	cookies.delete(STATE_COOKIE, { path: '/' });
+	return Boolean(expected && state && expected === state);
+}
+
+/** Verifies a Telegram Login Widget callback with the bot token. */
+export function verifyTelegramLogin(params: URLSearchParams): Omit<AuthUser, 'exp'> | null {
+	const token = process.env.TELEGRAM_BOT_TOKEN;
+	const hash = params.get('hash') ?? '';
+	if (!token || !hash) return null;
+	const data = [...params.entries()]
+		.filter(([key]) => key !== 'hash')
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([key, value]) => `${key}=${value}`)
+		.join('\n');
+	// Login Widget uses SHA256(bot token) as the HMAC key (WebApp init data uses a different one).
+	const secret = createHash('sha256').update(token).digest();
+	const expected = createHmac('sha256', secret).update(data).digest('hex');
+	if (expected !== hash) return null;
+	const id = params.get('id');
+	if (!id || !/^\d+$/.test(id)) return null;
+	return {
+		sub: id,
+		name: params.get('username') || params.get('first_name') || `User ${id}`,
+		provider: 'telegram'
+	};
+}
