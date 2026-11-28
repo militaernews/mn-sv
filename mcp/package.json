@@ -1,0 +1,20 @@
+{
+	"name": "mn-mcp",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"scripts": {
+		"dev": "bun src/index.ts",
+		"start": "bun src/index.ts",
+		"check": "tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"zod": "^4.0.0"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.4.0",
+		"typescript": "6.0.3"
+	},
+	"description": "HTTP MCP server for geo drawings and charts (admin or Max only)"
+}

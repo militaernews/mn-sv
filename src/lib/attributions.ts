@@ -80,15 +80,6 @@ export const ATTRIBUTIONS: Attribution[] = [
 		note: 'Base imagery supplied through Cesium ion; provider-specific credits apply.',
 		group: 'imagery',
 		integrated: false
-	},
-	{
-		name: 'game-icons.net',
-		url: 'https://game-icons.net/',
-		license: 'CC BY 3.0',
-		licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
-		note: 'Icons by Delapouite, Lorc, Quoting, Skoll and sbed.',
-		group: 'icons',
-		integrated: false
 	}
 ];
 
