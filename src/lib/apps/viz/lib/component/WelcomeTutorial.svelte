@@ -2,10 +2,10 @@
 	const browser = !import.meta.env.SSR;
 	import BottomSheet from '#viz/component/BottomSheet.svelte';
 	import Button from '#viz/component/ui/Button.svelte';
-	import FluentImage24Regular from '~icons/fluent/image-24-regular';
-	import FluentTag24Regular from '~icons/fluent/tag-24-regular';
-	import FluentCrop24Regular from '~icons/fluent/crop-24-regular';
-	import FluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
+	import IconImage from '~icons/lucide/image';
+	import IconTag from '~icons/lucide/tag';
+	import IconCrop from '~icons/lucide/crop';
+	import IconCalendar from '~icons/lucide/calendar-days';
 
 	const STORAGE_KEY = 'welcome_tutorial_seen_v1';
 
@@ -28,25 +28,25 @@
 		<p class="text-sm text-base-content/80">Search by tags or a reference image.</p>
 		<ul class="space-y-3 text-sm text-base-content/80">
 			<li class="flex gap-3">
-				<FluentTag24Regular class="h-5 w-5 shrink-0 text-primary" />
+				<IconTag class="h-5 w-5 shrink-0 text-primary" />
 				<span
 					>Switch to <strong class="text-base-content">Tags</strong> and add one or more keywords to search
 					by.</span
 				>
 			</li>
 			<li class="flex gap-3">
-				<FluentImage24Regular class="h-5 w-5 shrink-0 text-primary" />
+				<IconImage class="h-5 w-5 shrink-0 text-primary" />
 				<span
 					>Upload or drop a picture to search by. Each result links to the earliest original post
 					and its backup copy.</span
 				>
 			</li>
 			<li class="flex gap-3">
-				<FluentCrop24Regular class="h-5 w-5 shrink-0 text-primary" />
+				<IconCrop class="h-5 w-5 shrink-0 text-primary" />
 				<span>After picking an image, drag the box over the exact area you want to search by.</span>
 			</li>
 			<li class="flex gap-3">
-				<FluentCalendarLtr24Regular class="h-5 w-5 shrink-0 text-primary" />
+				<IconCalendar class="h-5 w-5 shrink-0 text-primary" />
 				<span
 					>Optionally narrow results to a date range, then tap <strong class="text-base-content"
 						>Search</strong
