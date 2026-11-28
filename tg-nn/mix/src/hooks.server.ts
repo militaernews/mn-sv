@@ -57,8 +57,7 @@ const gateHandle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
 	const open = ['/auth/', '/about', '/privacy-policy', '/terms-of-service', '/contact'];
 	if (open.some((base) => path.startsWith(base))) return resolve(event);
-	const access = verifyAccess(event.cookies.get('mn-access'));
-	if (access && access.plan !== 'free') return resolve(event);
+	if (verifyAccess(event.cookies.get('mn-access'))) return resolve(event);
 	if (isAdminUid(event.locals.user?.telegramId)) return resolve(event);
 	redirect(302, '/auth/login');
 };

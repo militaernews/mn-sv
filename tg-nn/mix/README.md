@@ -36,3 +36,11 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Mock mode
+
+Set `MOCK_MODE=true` to run against a throwaway in-memory PGlite database instead of Postgres.
+No `DATABASE_URL` or OAuth credentials are needed: the schema is created from the migration in
+`drizzle/` and the database is seeded with `mock-admin` (Telegram id 1) and `mock-user`. The login
+page then offers "Continue as admin/user" via `/auth/mock` (session cookie + signed-out flows),
+and protected pages still enforce the same login/plan gate.
