@@ -28,6 +28,12 @@ bun run dev
 bun run build
 ```
 
+## Brand editor
+
+The editor at `/brand` exports editable SVG and PNG. It places the green/white MilitärNews
+watermark in the bottom-right corner by default; watermark can be set to none, or to a custom image
+by Telegram admins (verified from the session/WebApp data on the server).
+
 ## Attributions
 
 Map, imagery and external data providers are listed at `/about/licenses`, driven by

@@ -163,5 +163,10 @@
 	"gateChecking": "Zugriff wird geprüft…",
 	"gateTitle": "Nur für Abonnenten",
 	"gateText": "Dieses Werkzeug ist für Admins sowie Pro- und Max-Abonnenten. Melde dich mit Telegram an oder schalte ein Abo frei.",
-	"gateRemaining": "Verbleibende Nutzungen heute"
+	"gateRemaining": "Verbleibende Nutzungen heute",
+	"brandWatermark": "Wasserzeichen",
+	"brandWatermarkDefault": "MilitärNews (Grün/Weiß)",
+	"brandWatermarkNone": "Keines",
+	"brandWatermarkCustom": "Eigenes Bild (Admins)",
+	"brandWatermarkAdminOnly": "Eigene Wasserzeichen sind nur für Admins verfügbar."
 }

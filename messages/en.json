@@ -163,5 +163,10 @@
 	"gateChecking": "Checking access…",
 	"gateTitle": "Subscribers only",
 	"gateText": "This tool is for admins and Pro/Max subscribers. Sign in with Telegram or activate a pass.",
-	"gateRemaining": "Uses left today"
+	"gateRemaining": "Uses left today",
+	"brandWatermark": "Watermark",
+	"brandWatermarkDefault": "MilitärNews (green/white)",
+	"brandWatermarkNone": "None",
+	"brandWatermarkCustom": "Custom image (admins)",
+	"brandWatermarkAdminOnly": "Custom watermarks are only available to admins."
 }
