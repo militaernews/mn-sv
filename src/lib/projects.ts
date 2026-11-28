@@ -270,7 +270,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'footer',
 		kind: 'bot',
-		image: '/img/footer.svg',
+		image: '/img/footer.webp',
 		href: 'https://t.me/nyx_footer_bot',
 		text: {
 			de: {
