@@ -4,7 +4,8 @@ import { validateSessionToken } from '$lib/server/auth';
 import { TokenBucket } from '$lib/server/rate-limit';
 import { sequence } from '@sveltejs/kit/hooks';
 
-import { error, type Handle } from '@sveltejs/kit';
+import { error, redirect, type Handle } from '@sveltejs/kit';
+import { isAdminUid, verifyAccess } from '$lib/server/access';
 
 const bucket = new TokenBucket<string>(100, 1);
 
@@ -51,4 +52,15 @@ const authHandle: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-export const handle = sequence(rateLimitHandle, authHandle);
+
+const gateHandle: Handle = async ({ event, resolve }) => {
+	const path = event.url.pathname;
+	const open = ['/auth/', '/about', '/privacy-policy', '/terms-of-service', '/contact'];
+	if (open.some((base) => path.startsWith(base))) return resolve(event);
+	const access = verifyAccess(event.cookies.get('mn-access'));
+	if (access && access.plan !== 'free') return resolve(event);
+	if (isAdminUid(event.locals.user?.telegramId)) return resolve(event);
+	redirect(302, '/auth/login');
+};
+
+export const handle = sequence(rateLimitHandle, authHandle, gateHandle);

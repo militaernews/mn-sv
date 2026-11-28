@@ -159,5 +159,9 @@
 	"adminSubsRenewals": "Renewals",
 	"adminSubsExpiring": "Expiring in 7 days",
 	"adminSubsMcp": "MCP exports",
-	"adminSubsNote": "From confirmed Telegram Stars payments (last 100 updates) and local MCP usage."
+	"adminSubsNote": "From confirmed Telegram Stars payments (last 100 updates) and local MCP usage.",
+	"gateChecking": "Checking access…",
+	"gateTitle": "Subscribers only",
+	"gateText": "This tool is for admins and Pro/Max subscribers. Sign in with Telegram or activate a pass.",
+	"gateRemaining": "Uses left today"
 }

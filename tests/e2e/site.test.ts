@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { createHmac } from 'node:crypto';
+
+const BOT_TOKEN = 'test-bot-token';
 
 const port = 5200 + Math.floor(Math.random() * 600);
 const origin = `http://127.0.0.1:${port}`;
@@ -10,6 +13,11 @@ const request = (path: string, init?: RequestInit) =>
 beforeAll(async () => {
 	server = Bun.spawn(['bun', 'run', 'dev', '--', '--port', String(port), '--host', '127.0.0.1'], {
 		cwd: process.cwd(),
+		env: {
+			...process.env,
+			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+			MN_USAGE_FILE: '/tmp/opencode/mn-e2e-usage.json'
+		},
 		stdout: 'ignore',
 		stderr: 'ignore'
 	});
@@ -36,11 +44,25 @@ describe('site routes', () => {
 		expect(await response.text()).toContain('MilitärNews');
 	});
 
-	test('app subpages are served by this app', async () => {
+	test('app subpages require login', async () => {
 		for (const route of ['/viz', '/geo', '/charts']) {
-			const response = await request(route);
+			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
+			expect(response.status).toBe(302);
+			expect(response.headers.get('location')).toContain('/login?next=');
+		}
+	});
+
+	test('a signed Pro pass unlocks the apps', async () => {
+		const payload = Buffer.from(
+			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
+		).toString('base64url');
+		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		for (const route of ['/viz', '/geo', '/charts']) {
+			const response = await fetch(`${origin}${route}`, {
+				redirect: 'manual',
+				headers: { cookie: `mn-access=${payload}.${signature}` }
+			});
 			expect(response.status).toBe(200);
-			expect((await response.text()).length).toBeGreaterThan(500);
 		}
 	});
 
