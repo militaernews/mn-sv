@@ -563,7 +563,6 @@ export const UI: Record<
 	{
 		title: string;
 		description: string;
-		eyebrow: string;
 		lead: string;
 		toolsTitle: string;
 		toolsText: string;
@@ -587,7 +586,6 @@ export const UI: Record<
 		title: 'MilitärNews Werkzeuge',
 		description:
 			'Die Werkzeuge hinter den MilitärNews-Kanälen: Nachrichten aus aller Welt, Bildersuche, Schutz vor Spammern und Werbung für Telegram.',
-		eyebrow: 'Werkzeuge für Redaktion & Community',
 		lead: 'Die Werkzeuge hinter den MilitärNews-Kanälen: Nachrichten aus aller Welt, Bildersuche, Schutz vor Spammern und Werbung für Telegram-Kanäle und Bots.',
 		toolsTitle: 'Tools',
 		toolsText: 'Im Browser öffnen – für Nachrichten, Bilder, Karten und Zahlen.',
@@ -613,7 +611,6 @@ export const UI: Record<
 		title: 'MilitärNews tools',
 		description:
 			'The tools behind the MilitärNews channels: news from all over the world, picture search, protection from spammers and adverts for Telegram.',
-		eyebrow: 'Tools for editors & community',
 		lead: 'The tools behind the MilitärNews channels: news from all over the world, picture search, protection from spammers and adverts for Telegram channels and bots.',
 
 		toolsTitle: 'Tools',
