@@ -39,5 +39,3 @@ Bei Verträgen über digitale Inhalte erlischt das Widerrufsrecht, wenn wir mit 
 begonnen haben, nachdem du ausdrücklich zugestimmt hast, dass wir vor Ablauf der Widerrufsfrist mit
 der Ausführung beginnen, und du diese Zustimmung mit einer Bestätigung der Kenntnis vom Verlust
 deines Widerrufsrechts abgegeben hast.
-
-Stand: 28. November 2026.

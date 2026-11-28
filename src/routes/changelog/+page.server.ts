@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import changelog from '#lib/changelog.md?raw';
+import { formatDate } from '#lib/date.js';
 
 interface Commit {
 	sha: string;
@@ -17,7 +18,7 @@ export const load = async () => {
 		.map((section) => {
 			const [date, ...body] = section.split('\n');
 			return {
-				date: date.trim(),
+				date: formatDate(date.trim()),
 				html: marked.parse(body.join('\n').trim(), { async: false }) as string
 			};
 		});
