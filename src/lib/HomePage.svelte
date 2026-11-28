@@ -187,7 +187,7 @@
 				class="flex flex-col items-center text-center {inTg ? 'pt-5 pb-8' : 'pt-8 pb-14 sm:pt-14'}"
 			>
 				<img
-					src="/img/mn.svg"
+					src="/img/channels/MilitaerNews.webp"
 					alt="MilitärNews"
 					width="176"
 					height="176"

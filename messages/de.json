@@ -184,5 +184,10 @@
 	"profileConverted": "Mit Abo",
 	"profileCopy": "Link kopieren",
 	"profileCopied": "Kopiert",
-	"profileNoAccess": "Melde dich mit Telegram oder Google an."
+	"profileNoAccess": "Melde dich mit Telegram oder Google an.",
+	"aboutReach": "Reichweite",
+	"aboutReachChannels": "Kanäle",
+	"aboutReachSubscribers": "Abonnenten",
+	"aboutReachNote": "Stand 28 NOV 2026, gezählt über die Telegram-Kanäle.",
+	"aboutReachText": "MilitärNews erreicht sein Publikum über Sprachkanäle, Themen-Feeds und Specials."
 }
