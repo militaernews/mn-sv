@@ -184,5 +184,10 @@
 	"profileConverted": "With a pass",
 	"profileCopy": "Copy link",
 	"profileCopied": "Copied",
-	"profileNoAccess": "Sign in with Telegram or Google."
+	"profileNoAccess": "Sign in with Telegram or Google.",
+	"aboutReach": "Reach",
+	"aboutReachChannels": "Channels",
+	"aboutReachSubscribers": "Subscribers",
+	"aboutReachNote": "As of 28 NOV 2026, counted across the Telegram channels.",
+	"aboutReachText": "MilitärNews reaches its audience through language channels, topic feeds and specials."
 }

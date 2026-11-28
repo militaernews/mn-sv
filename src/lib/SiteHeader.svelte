@@ -87,7 +87,7 @@
 				onclick={() => (menuOpen = false)}
 			>
 				<img
-					src="/img/mn.svg"
+					src="/img/channels/MilitaerNews.webp"
 					alt=""
 					width="32"
 					height="32"
