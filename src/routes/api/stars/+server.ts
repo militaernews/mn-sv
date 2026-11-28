@@ -3,6 +3,7 @@ import { error, json } from '@sveltejs/kit';
 import { PLANS, type PaidPlan } from '#lib/plans.js';
 import { verifyTelegram } from '#lib/server/tg.js';
 import { setAccess } from '#lib/server/access.js';
+import { recordConversion } from '#lib/server/referrals.js';
 
 const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
 
@@ -45,6 +46,8 @@ export async function POST({ request, cookies }) {
 		const payload = Buffer.from(JSON.stringify({ plan: selected, uid, exp })).toString('base64url');
 		const sig = createHmac('sha256', token).update(payload).digest('base64url');
 		setAccess(cookies, { uid, plan: selected, exp });
+		const referrer = Number(cookies.get('mn-ref') ?? 0);
+		if (referrer) await recordConversion(referrer, uid);
 		return json({ token: `${payload}.${sig}`, plan: selected, exp });
 	}
 
