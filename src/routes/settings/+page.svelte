@@ -113,11 +113,6 @@
 					</button>
 				{/each}
 			</div>
-			{#if prefs.telegram}
-				<p class="mt-3 rounded-xl bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent)]">
-					{s('settingsTelegramNote')}
-				</p>
-			{/if}
 		</section>
 
 		<section class="mt-10" aria-labelledby="language-title">
