@@ -142,5 +142,14 @@
 	"brandFontNoto": "Noto Sans",
 	"navMenu": "Menü",
 	"navClose": "Menü schließen",
-	"backToTop": "Nach oben"
+	"backToTop": "Nach oben",
+	"navLogin": "Anmelden",
+	"navLogout": "Abmelden",
+	"loginTitle": "Anmelden",
+	"loginLead": "Melde dich mit Telegram oder Google an, um deine Einstellungen und Freigaben auf diesem Gerät zu speichern.",
+	"loginTelegram": "Mit Telegram anmelden",
+	"loginGoogle": "Mit Google anmelden",
+	"loginGoogleConfigured": "Google-Anmeldung ist auf dieser Instanz nicht konfiguriert.",
+	"loginTelegramConfigured": "Telegram-Anmeldung ist auf dieser Instanz nicht konfiguriert.",
+	"loginError": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut."
 }

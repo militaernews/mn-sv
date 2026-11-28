@@ -28,4 +28,16 @@ bun run dev
 bun run build
 ```
 
+## Login
+
+`/login` offers Telegram Login Widget and Google OAuth. Sessions are signed cookies
+(`mn-session`), valid for 30 days; no database is required. Environment variables:
+
+- `TELEGRAM_BOT_TOKEN` — also used to verify the Telegram widget signature and to look up the bot username.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` — enable the Google button.
+  The redirect URI must exactly match the callback URL configured for the OAuth client.
+- `SESSION_SECRET` — optional; signing falls back to `TELEGRAM_BOT_TOKEN` when unset.
+
+None of these belong in Git. The auth routes set `prerender = false`; the rest of the site stays static.
+
 Deployed on Vercel from `main`.
