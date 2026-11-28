@@ -38,4 +38,4 @@ Contact TODO: contact address. You may also complain to a data protection superv
 
 ## Changes
 
-Changes to this notice are published on this page. Last updated: 28 November 2026.
+Changes to this notice are published on this page.

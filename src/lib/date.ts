@@ -1,0 +1,53 @@
+/** One date format for the whole site: `28 NOV 2026`, with English month names in both languages. */
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+const MONTH_NAMES: Record<string, string> = {
+	january: 'JAN',
+	januar: 'JAN',
+	february: 'FEB',
+	februar: 'FEB',
+	march: 'MAR',
+	märz: 'MAR',
+	april: 'APR',
+	may: 'MAY',
+	mai: 'MAY',
+	june: 'JUN',
+	juni: 'JUN',
+	july: 'JUL',
+	juli: 'JUL',
+	august: 'AUG',
+	september: 'SEP',
+	october: 'OCT',
+	oktober: 'OCT',
+	november: 'NOV',
+	december: 'DEC',
+	dezember: 'DEC'
+};
+
+const MONTH_WORD = new RegExp(`\\b(${Object.keys(MONTH_NAMES).join('|')})\\b`, 'gi');
+const DATED_MONTH = new RegExp(
+	`\\b(\\d{1,2})\\.?\\s+(${Object.keys(MONTH_NAMES).join('|')})\\s+(\\d{4})\\b`,
+	'gi'
+);
+
+export function formatDate(value: string | number | Date | null | undefined): string {
+	if (value === null || value === undefined || value === '') return '';
+	const text = String(value);
+	// Only ISO timestamps and real Date objects are parsed — V8 happily turns
+	// "Earlier in November 2026" into 1 November and would lose the wording.
+	const date =
+		value instanceof Date || typeof value === 'number' || /^\d{4}-\d{2}-\d{2}/.test(text)
+			? new Date(value)
+			: new Date(NaN);
+	if (!Number.isNaN(date.getTime())) {
+		return `${String(date.getDate()).padStart(2, '0')} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+	}
+	// Text with a date inside keeps its wording, e.g. "Stand: 28. November 2026".
+	return text
+		.replace(
+			DATED_MONTH,
+			(_, day: string, month: string, year: string) =>
+				`${day.padStart(2, '0')} ${MONTH_NAMES[month.toLowerCase()] ?? month.toUpperCase()} ${year}`
+		)
+		.replace(MONTH_WORD, (word) => MONTH_NAMES[word.toLowerCase()] ?? word.toUpperCase());
+}

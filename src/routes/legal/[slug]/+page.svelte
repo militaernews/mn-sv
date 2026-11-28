@@ -2,6 +2,8 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { formatDate } from '#lib/date.js';
+	import { LAST_UPDATED } from '#lib/site.js';
 	import { LEGAL_HREF, LEGAL_LABELS, LEGAL_SLUGS, type LegalSlug } from '#lib/legal.js';
 
 	let { data }: { data: { slug: string; docs: Record<'de' | 'en', string> } } = $props();
@@ -36,7 +38,7 @@
 		<article class="doc mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
 			{@html data.docs[localeState.value]}
 			<p class="mt-8 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
-				{s('legalUpdated')}
+				{s('legalUpdated')}: {formatDate(LAST_UPDATED)}
 			</p>
 		</article>
 
