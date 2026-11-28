@@ -11,6 +11,7 @@ export const handle = async ({
 	resolve: (event: any) => Promise<Response>;
 }) => {
 	const path = event.url.pathname;
+	if (path.includes('/api/')) return resolve(event);
 	if (PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))) {
 		if (!readAccess(event.cookies)) {
 			const next = encodeURIComponent(path);
