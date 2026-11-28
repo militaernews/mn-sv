@@ -7,6 +7,7 @@
 	import IconStar from '~icons/lucide/star';
 	import { onMount } from 'svelte';
 	import { currentEntitlement, saveEntitlement } from '#lib/entitlement.ts';
+	import { formatDate } from '#lib/date.js';
 	import { PLANS, type PaidPlan } from '#lib/plans.js';
 	import { getInitData, openInvoice } from '#lib/telegram.js';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -156,7 +157,7 @@
 					<IconCheck class="size-4" />
 					{s('currentPlan')}: {entitlement.plan.toUpperCase()} ·
 					{s('activeUntil')}
-					{new Date(entitlement.exp).toLocaleDateString()}
+					{formatDate(entitlement.exp)}
 				</p>
 			{/if}
 			{#if notice}<p class="mt-3 text-sm font-semibold text-[var(--accent)]">{notice}</p>{/if}

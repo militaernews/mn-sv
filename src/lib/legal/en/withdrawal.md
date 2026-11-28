@@ -35,5 +35,3 @@ for the original transaction, unless you expressly agreed otherwise.
 For contracts concerning digital content, the right of withdrawal expires once we have begun
 performance after you expressly agreed that we begin before the withdrawal period ends and you
 confirmed that you are aware of losing your right of withdrawal.
-
-Last updated: 28 November 2026.

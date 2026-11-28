@@ -38,5 +38,3 @@ Datenverarbeitung gelten deren eigene Bedingungen und Datenschutzhinweise.
 
 Es gilt deutsches Recht. Sollten einzelne Bestimmungen unwirksam sein, bleibt die Wirksamkeit der
 übrigen unberührt. Fragen beantworten wir unter https://t.me/MilitaernewsKontakt.
-
-Stand: 28. November 2026.

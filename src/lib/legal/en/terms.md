@@ -35,5 +35,3 @@ privacy notices apply to their content and data processing.
 
 German law applies. If individual provisions are invalid, the remaining provisions stay in force.
 Questions are answered at https://t.me/MilitaernewsKontakt.
-
-Last updated: 28 November 2026.

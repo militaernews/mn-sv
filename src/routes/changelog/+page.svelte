@@ -6,6 +6,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { formatDate } from '#lib/date.js';
 
 	interface Commit {
 		sha: string;
@@ -58,11 +59,7 @@
 			<div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
 				<IconCalendar class="size-5 text-[var(--accent)]" />
 				<strong class="mt-2 block text-sm text-[var(--strong)]">
-					{data.stats.lastUpdate
-						? new Date(data.stats.lastUpdate).toLocaleDateString(
-								localeState.value === 'de' ? 'de-DE' : 'en-GB'
-							)
-						: '–'}
+					{data.stats.lastUpdate ? formatDate(data.stats.lastUpdate) : '–'}
 				</strong>
 				<span class="text-xs text-[var(--muted)]">{s('changelogLastUpdate')}</span>
 			</div>

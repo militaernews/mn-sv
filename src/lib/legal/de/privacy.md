@@ -43,4 +43,4 @@ Datenschutzaufsichtsbehörde beschweren.
 
 ## Änderungen
 
-Änderungen dieser Hinweise werden auf dieser Seite veröffentlicht. Stand: 28. November 2026.
+Änderungen dieser Hinweise werden auf dieser Seite veröffentlicht.
