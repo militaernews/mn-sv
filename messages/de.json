@@ -150,5 +150,14 @@
 	"aboutLicenses": "Quellen & Lizenzen",
 	"aboutLicensesText": "Karten, Satellitenbilder und externe Daten stammen von diesen Anbietern. Die Liste folgt den Angaben von MiniMap und ergänzt die Kartenquellen von geo.",
 	"aboutLicensesIntegrated": "In geo direkt eingebunden",
-	"aboutLicensesLinked": "Verlinkte Datensätze und Anbieter"
+	"aboutLicensesLinked": "Verlinkte Datensätze und Anbieter",
+	"adminSubsTitle": "Abonnements",
+	"adminSubsActive": "Aktive Pässe",
+	"adminSubsPro": "Pro",
+	"adminSubsMax": "Max",
+	"adminSubsRevenue": "Stars eingenommen",
+	"adminSubsRenewals": "Verlängerungen",
+	"adminSubsExpiring": "Laufen in 7 Tagen ab",
+	"adminSubsMcp": "MCP-Exporte",
+	"adminSubsNote": "Aus bestätigten Telegram-Stars-Zahlungen (letzte 100 Updates) und lokaler MCP-Nutzung."
 }

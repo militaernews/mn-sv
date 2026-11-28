@@ -150,5 +150,14 @@
 	"aboutLicenses": "Sources & licences",
 	"aboutLicensesText": "Maps, satellite imagery and external data come from these providers. The list follows MiniMap’s attributions and adds geo’s map sources.",
 	"aboutLicensesIntegrated": "Used directly in geo",
-	"aboutLicensesLinked": "Linked datasets and providers"
+	"aboutLicensesLinked": "Linked datasets and providers",
+	"adminSubsTitle": "Subscriptions",
+	"adminSubsActive": "Active passes",
+	"adminSubsPro": "Pro",
+	"adminSubsMax": "Max",
+	"adminSubsRevenue": "Stars earned",
+	"adminSubsRenewals": "Renewals",
+	"adminSubsExpiring": "Expiring in 7 days",
+	"adminSubsMcp": "MCP exports",
+	"adminSubsNote": "From confirmed Telegram Stars payments (last 100 updates) and local MCP usage."
 }
