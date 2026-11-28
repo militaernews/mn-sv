@@ -1,8 +1,8 @@
 <script lang="ts">
-	import FluentOpen24Regular from '~icons/fluent/open-24-regular';
-	import FluentChat24Regular from '~icons/fluent/chat-24-regular';
-	import FluentCloudWords24Regular from '~icons/fluent/cloud-words-24-regular';
-	import FluentDatabase24Regular from '~icons/fluent/database-24-regular';
+	import IconExternal from '~icons/lucide/external-link';
+	import IconChat from '~icons/lucide/message-circle';
+	import IconLanguages from '~icons/lucide/languages';
+	import IconDatabase from '~icons/lucide/database';
 
 	import { formatDate } from '#viz/util';
 	import { channelLabel, messageUrl, primaryLink, type SearchHit } from '#viz/SearchHit';
@@ -67,8 +67,8 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						variant="secondary"
-						icon={FluentChat24Regular}
-						iconRight={FluentOpen24Regular}
+						icon={IconChat}
+						iconRight={IconExternal}
 						grow
 					>
 						Original Message
@@ -81,8 +81,8 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						variant="subtle"
-						icon={FluentCloudWords24Regular}
-						iconRight={FluentOpen24Regular}
+						icon={IconLanguages}
+						iconRight={IconExternal}
 						grow
 					>
 						Backup
@@ -95,8 +95,8 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						variant="subtle"
-						icon={FluentDatabase24Regular}
-						iconRight={FluentOpen24Regular}
+						icon={IconDatabase}
+						iconRight={IconExternal}
 						grow
 					>
 						Channel Data

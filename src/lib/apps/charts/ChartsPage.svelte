@@ -633,10 +633,10 @@
 	</div>
 </header>
 
-<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+<div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
 	<!-- ── CONFIG PANEL ── -->
-	<div class="card bg-base-100 shadow-xl">
-		<div class="card-body space-y-4 p-4">
+	<div class="card bg-base-100 shadow-xl xl:sticky xl:top-4">
+		<div class="card-body space-y-3 p-4">
 			<h2 class="card-title gap-2 text-lg">
 				<ITune class="size-5 text-primary" /> Configuration
 			</h2>
@@ -755,7 +755,7 @@
 	</div>
 
 	<!-- ── CHART + TABLE PANEL ── -->
-	<div class="flex flex-col gap-4 lg:col-span-2">
+	<div class="flex min-w-0 flex-col gap-4">
 		<!-- Chart -->
 		<div class="card bg-base-100 shadow-xl">
 			<div class="card-body items-center p-4">

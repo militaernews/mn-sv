@@ -4,9 +4,10 @@
 	import ImageCropPicker from '#viz/component/ImageCropPicker.svelte';
 	import WelcomeTutorial from '#viz/component/WelcomeTutorial.svelte';
 	const browser = !import.meta.env.SSR;
-	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
-	import FluentImage24Regular from '~icons/fluent/image-24-regular';
-	import FluentCrop24Regular from '~icons/fluent/crop-24-regular';
+	import IconSearch from '~icons/lucide/search';
+	import IconImage from '~icons/lucide/image';
+	import IconCrop from '~icons/lucide/crop';
+	import IconX from '~icons/lucide/x';
 	import { hitKey, type SearchHit } from '#viz/SearchHit';
 	import type { SearchHistoryEntry } from '#viz/SearchHistoryEntry';
 	import { errorMessage, filterByDate, textQuery } from '#viz/search';
@@ -446,11 +447,11 @@
 	<div
 		class="overflow-hidden {readyForTransition
 			? 'transition-[height] duration-150 ease-in'
-			: ''} {heroMode ? 'h-[34vh] sm:h-[40vh]' : 'h-0'}"
+			: ''} {heroMode ? 'h-[26vh] sm:h-[32vh]' : 'h-0'}"
 	>
 		<div class="flex h-full flex-col items-center justify-end px-4 pb-8 text-center">
 			<img
-				src="/icon-512.png"
+				src="/img/viz.svg"
 				alt=""
 				width="96"
 				height="96"
@@ -495,7 +496,7 @@
 						<IconButton
 							type="button"
 							size="lg"
-							icon={hasImage ? FluentCrop24Regular : FluentImage24Regular}
+							icon={hasImage ? IconCrop : IconImage}
 							label={hasImage
 								? `Adjust image crop (${selectedFileName})`
 								: 'Upload an image to search'}
@@ -510,10 +511,10 @@
 									e.stopPropagation();
 									clearImage();
 								}}
-								class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] leading-none text-white"
+								class="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-error text-error-content"
 								aria-label="Remove image"
 							>
-								×
+								<IconX class="size-3" aria-hidden="true" />
 							</button>
 						{/if}
 					</div>
@@ -533,7 +534,7 @@
 							shape="circle"
 							disabled={isSearching}
 							loading={isSearching}
-							icon={FluentSearch24Regular}
+							icon={IconSearch}
 							aria-label="Search"
 						/>
 					{/if}
@@ -544,7 +545,7 @@
 
 				<!-- Row 2: collection + date range (applied to the results' post dates) -->
 				<div class="flex items-center gap-1.5">
-					<div class="w-36 min-w-0 shrink-0 sm:w-44">
+					<div class="w-40 min-w-0 shrink-0 sm:w-56">
 						<CollectionSelector
 							bind:selectedCollection={$form.collection}
 							collections={data.collections ?? []}
@@ -594,7 +595,7 @@
 	{:else if hasSearched}
 		<div class="container mx-auto max-w-7xl px-4 py-16">
 			<div class="panel-muted mx-auto max-w-md p-12 text-center">
-				<div class="text-4xl opacity-20">🔍</div>
+				<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
 				<h3 class="editorial-title mt-4 text-lg text-base-content">No matches found</h3>
 				<p class="mt-2 text-sm text-base-content/60">
 					Try different tags, a wider date range, or another image.

@@ -2,8 +2,8 @@
 	import { onDestroy } from 'svelte';
 	import BottomSheet from '#viz/component/BottomSheet.svelte';
 	import Button from '#viz/component/ui/Button.svelte';
-	import FluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
-	import FluentDismiss24Regular from '~icons/fluent/dismiss-24-regular';
+	import IconCheck from '~icons/lucide/check';
+	import IconX from '~icons/lucide/x';
 
 	interface Props {
 		open: boolean;
@@ -216,12 +216,8 @@
 			{/if}
 
 			<div class="flex gap-3">
-				<Button variant="subtle" icon={FluentDismiss24Regular} grow onclick={onCancel}
-					>Cancel</Button
-				>
-				<Button variant="primary" icon={FluentCheckmark24Regular} grow onclick={confirmCrop}>
-					Use this area
-				</Button>
+				<Button variant="subtle" icon={IconX} grow onclick={onCancel}>Cancel</Button>
+				<Button variant="primary" icon={IconCheck} grow onclick={confirmCrop}>Use this area</Button>
 			</div>
 		</div>
 	{/if}
