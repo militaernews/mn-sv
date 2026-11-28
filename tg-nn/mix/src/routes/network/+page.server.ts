@@ -31,9 +31,11 @@ export const load: PageServerLoad = async () => {
 			db.execute(sql`select channel_id, posts from channel_stats`)
 		]);
 
-		const edges: EdgeRow[] = edgeResult as unknown as EdgeRow[];
+		const edgeRows = ((edgeResult as { rows?: unknown[] }).rows ?? edgeResult) as unknown[];
+		const statRows = ((statResult as { rows?: unknown[] }).rows ?? statResult) as unknown[];
+		const edges: EdgeRow[] = edgeRows as EdgeRow[];
 		const stats = new Map<number, number>(
-			(statResult as unknown as StatRow[]).map((row) => [row.channel_id, row.posts])
+			(statRows as StatRow[]).map((row) => [row.channel_id, row.posts])
 		);
 		const cited = new Map<number, number>();
 		const citing = new Map<number, number>();
