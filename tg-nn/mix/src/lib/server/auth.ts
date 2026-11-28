@@ -2,12 +2,16 @@
 import { Google } from 'arctic';
 import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from '@oslojs/encoding';
 import { sha256 } from '@oslojs/crypto/sha2';
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import { db } from './db';
 import { eq } from 'drizzle-orm';
 import { sessions, users } from './schema';
 
-export const google = new Google(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI);
+export const google = new Google(
+	env.GOOGLE_CLIENT_ID || 'mock-client',
+	env.GOOGLE_CLIENT_SECRET || 'mock-secret',
+	env.GOOGLE_REDIRECT_URI || 'http://localhost:5173/auth/callback/google'
+);
 
 export function generateSessionToken(): string {
 	const bytes = new Uint8Array(20);

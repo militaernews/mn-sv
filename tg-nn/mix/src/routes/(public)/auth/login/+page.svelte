@@ -4,6 +4,8 @@
 
 	import FluentEmojiFlatBentoBox from '~icons/fluent-emoji-flat/bento-box';
 	import LogosGoogleIcon from '~icons/logos/google-icon';
+
+	let { data }: { data: { mock?: boolean } } = $props();
 </script>
 
 <svelte:head>
@@ -30,6 +32,16 @@
 			<LogosGoogleIcon class="size-5" />
 			Continue with Google
 		</a>
+
+		{#if data.mock}
+			<div class="rounded-lg border border-yellow-400/40 bg-yellow-400/10 p-3 text-sm text-yellow-200">
+				Mock mode · throwaway PGlite database
+				<div class="mt-2 flex flex-wrap gap-2">
+					<a class="btn btn-sm btn-primary" href={`/auth/mock?user=admin&next=${encodeURIComponent(page.url.searchParams.get('next') || '/')}`}>Continue as admin</a>
+					<a class="btn btn-sm" href={`/auth/mock?user=user&next=${encodeURIComponent(page.url.searchParams.get('next') || '/')}`}>Continue as user</a>
+				</div>
+			</div>
+		{/if}
 
 		<div class="flex justify-center">
 			<script
