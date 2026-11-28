@@ -43,6 +43,10 @@ are linked with their licences rather than fetched.
 
 ## Paid apps
 
+In viz, Max subscribers and admins additionally see an **Origin & reposts** timeline in the result
+details: every channel that posted the same image, oldest first, with links to each post.
+
+
 `/geo`, `/viz`, `/charts` and the Newsmix web app require a Telegram admin login or an active
 Pro/Max pass. Access is a signed `mn-access` cookie (set when a Stars payment is activated, or by
 `/api/telegram/session` for admins). Server hooks redirect unauthenticated requests to `/login`;

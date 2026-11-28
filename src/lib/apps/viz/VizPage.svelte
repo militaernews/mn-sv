@@ -407,8 +407,19 @@
 	const heroMode = $derived(!hasSearched && !isSearching);
 
 	let inTelegram = $state(false);
+	let historyAllowed = $state(false);
 	$effect(() => {
 		if (browser) inTelegram = !!getTelegramWebApp();
+	});
+
+	$effect(() => {
+		if (!browser) return;
+		fetch('/api/usage')
+			.then((response) => response.json())
+			.then((data: { access?: { plan?: string } }) => {
+				historyAllowed = data.access?.plan === 'max' || data.access?.plan === 'admin';
+			})
+			.catch(() => (historyAllowed = false));
 	});
 
 	// Inside Telegram, drive the native MainButton instead of our own submit
@@ -604,7 +615,7 @@
 		</div>
 	{/if}
 
-	<DetailsModal {details} bind:open={detailsOpen} />
+	<DetailsModal {details} bind:open={detailsOpen} {historyAllowed} />
 	<ImageCropPicker
 		bind:open={cropPickerOpen}
 		file={cropSourceFile}

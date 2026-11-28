@@ -3,9 +3,11 @@
 	import IconChat from '~icons/lucide/message-circle';
 	import IconLanguages from '~icons/lucide/languages';
 	import IconDatabase from '~icons/lucide/database';
+	import IconHistory from '~icons/lucide/history';
 
 	import { formatDate } from '#viz/util';
 	import { channelLabel, messageUrl, primaryLink, type SearchHit } from '#viz/SearchHit';
+	import { fetchHistory, type Sighting } from '#viz/history';
 	import BottomSheet from '#viz/component/BottomSheet.svelte';
 	import Button from '#viz/component/ui/Button.svelte';
 	import Badge from '#viz/component/ui/Badge.svelte';
@@ -14,9 +16,21 @@
 	interface Props {
 		open: boolean;
 		details: SearchHit | null;
+		historyAllowed?: boolean;
 	}
 
-	let { open = $bindable(), details }: Props = $props();
+	let { open = $bindable(), details, historyAllowed = false }: Props = $props();
+	let history = $state<Sighting[]>([]);
+	let historyLoading = $state(false);
+
+	$effect(() => {
+		history = [];
+		if (!open || !historyAllowed || !details?.item_id) return;
+		historyLoading = true;
+		fetchHistory(details.item_id)
+			.then((rows) => (history = rows))
+			.finally(() => (historyLoading = false));
+	});
 
 	const link = $derived(details ? primaryLink(details) : null);
 
@@ -59,6 +73,45 @@
 					onerror={handleImageError}
 				/>
 			</div>
+
+			{#if historyAllowed}
+				<section class="panel-muted p-3">
+					<h3 class="mb-2 flex items-center gap-2 text-sm font-semibold">
+						<IconHistory class="size-4" aria-hidden="true" /> Origin & reposts
+					</h3>
+					{#if historyLoading}
+						<p class="text-xs opacity-60">Loading history…</p>
+					{:else if history.length === 0}
+						<p class="text-xs opacity-60">No channel history available for this image.</p>
+					{:else}
+						<ol class="space-y-2">
+							{#each history as sighting, index}
+								<li class="flex items-start gap-2 text-xs">
+									<span
+										class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/20 text-[10px] font-bold text-primary"
+									>
+										{index + 1}
+									</span>
+									<div class="min-w-0">
+										<a
+											href={messageUrl(sighting)}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="font-semibold text-primary hover:underline"
+										>
+											{channelLabel(sighting)}
+										</a>
+										<span class="opacity-60">
+											· {formatDate(sighting.posted_at)}
+											· {sighting.is_backup_channel ? 'backup' : index === 0 ? 'origin' : 'repost'}
+										</span>
+									</div>
+								</li>
+							{/each}
+						</ol>
+					{/if}
+				</section>
+			{/if}
 
 			<div class="flex flex-wrap gap-3">
 				{#if sourceLink}
