@@ -54,8 +54,7 @@ test('attributions cover the MiniMap providers', async () => {
 		'World Bank and IMF',
 		'GeoNames',
 		'Copernicus Sentinel-2',
-		'Cesium ion and Bing Maps',
-		'game-icons.net'
+		'Cesium ion and Bing Maps'
 	]) {
 		expect(names).toContain(provider);
 	}

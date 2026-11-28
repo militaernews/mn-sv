@@ -108,6 +108,40 @@
 	let mapLng = $state(37.9248);
 	let mapZoom = $state(13);
 
+	interface DrawShape {
+		type: 'marker' | 'circle' | 'polyline' | 'polygon';
+		lat?: number;
+		lng?: number;
+		radius?: number;
+		points?: [number, number][];
+		label?: string;
+		color?: string;
+	}
+	let drawnShapes = $state<DrawShape[]>([]);
+
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const raw = new URLSearchParams(window.location.search).get('draw');
+		if (!raw) return;
+		try {
+			const base64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+			const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+			const data = JSON.parse(new TextDecoder().decode(bytes)) as {
+				center?: { lat: number; lng: number };
+				zoom?: number;
+				shapes?: DrawShape[];
+			};
+			drawnShapes = data.shapes ?? [];
+			if (data.center) {
+				mapLat = data.center.lat;
+				mapLng = data.center.lng;
+			}
+			if (data.zoom) mapZoom = data.zoom;
+		} catch (error) {
+			console.error('Could not read shared drawing:', error);
+		}
+	});
+
 	const currentMapUrl = $derived(mapSources[selectedMapIndex]?.url || '');
 
 	const checkedSpots = $derived($circles.filter((circle) => circle.isChecked).length);
@@ -386,6 +420,7 @@
 						bind:lng={mapLng}
 						bind:zoom={mapZoom}
 						circles={visibleCircles}
+						{drawnShapes}
 						onLocationSelect={handleLocationSelect}
 						onMeasureUpdate={(v) => (measureValue = v)}
 					/>
