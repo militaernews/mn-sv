@@ -1,4 +1,5 @@
 import opentype from 'opentype.js';
+import { MN_WATERMARK_PATHS } from './watermarkPaths.js';
 
 export type BrandVariant = 'wide' | 'talk';
 
@@ -15,6 +16,8 @@ export interface BrandInput {
 	fontBuffer?: ArrayBuffer;
 	/** Draw text as paths instead of editable <text>. Needed for renderers without @font-face. */
 	outlineText?: boolean;
+	watermark?: 'mn' | 'none' | 'custom';
+	watermarkData?: string;
 }
 
 const FONT_FAMILY = 'BrandFont';
@@ -24,6 +27,26 @@ const esc = (value: string) =>
 
 const BASE_SPACING = 6;
 const SUB_SPACING = 4;
+
+function watermarkMarkup(input: BrandInput, width: number, height: number): string {
+	const mode = input.watermark ?? 'mn';
+	if (mode === 'none') return '';
+	const markWidth = width >= 1200 ? 220 : 176;
+	const markHeight = markWidth * 0.2;
+	const x = width - markWidth - 24;
+	const y = height - markHeight - 20;
+	if (mode === 'custom') {
+		const data = input.watermarkData;
+		if (!data || !/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(data))
+			return '';
+		return `<image href="${data}" x="${x}" y="${y}" width="${markWidth}" height="${markHeight}" />`;
+	}
+	return (
+		`<svg x="${x}" y="${y}" width="${markWidth}" height="${markHeight}" viewBox="0 0 320 64">` +
+		MN_WATERMARK_PATHS.join('') +
+		'</svg>'
+	);
+}
 
 /** Measure a line in font units so the layout fits regardless of the chosen font's widths. */
 function textWidth(font: opentype.Font, value: string, size: number, spacing: number): number {
@@ -136,5 +159,6 @@ ${ticks}
 ${text(input.line1, cy, fontSize, BASE_SPACING, '#f2fbff', lineFamily, 900)}
 ${text(input.line2, line2Y, fontSize, BASE_SPACING, '#f2fbff', lineFamily, 900)}
 ${input.subline ? text(input.subline, subtitleY, subtitleSize, SUB_SPACING, esc(input.accent), subFamily, 700) : ''}
+${watermarkMarkup(input, width, height)}
 </svg>`;
 }
