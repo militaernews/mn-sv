@@ -2,6 +2,5 @@
 	"name": "GEO",
 	"icon": "geo.svg",
 	"tagline": ["Karten, Koordinaten", "und Infrastruktur"],
-	"tags": "MAPS · OSINT · LAYERS",
-	"wordmark": ["GEO"]
+	"tags": "MAPS · OSINT · LAYERS"
 }

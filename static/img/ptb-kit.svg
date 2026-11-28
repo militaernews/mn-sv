@@ -33,4 +33,4 @@
 		<rect x="240" y="240" width="32" height="20" rx="4"/>
 	</g>
 	<circle cx="256" cy="250" r="5" fill="#9be7ff" filter="url(#glow)"/>
-</g><g transform="translate(39.79999999999998 386.0) scale(0.92)" fill="none" stroke="#f2fbff" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" filter="url(#glow)"><path transform="translate(0.0 0)" d="M0 100V0H46Q60 0 60 14V36Q60 50 46 50H0"/><path transform="translate(82.0 0)" d="M0 0H62M31 0V100"/><path transform="translate(166.0 0)" d="M0 100V0H44Q56 0 56 12V36Q56 48 44 48H0M44 48Q60 48 60 62V88Q60 100 48 100H0"/><path transform="translate(248.0 0)" d="M0 54H34"/><path transform="translate(304.0 0)" d="M0 0V100M58 0L6 56M24 38L60 100"/><path transform="translate(386.0 0)" d="M0 0V100"/><path transform="translate(408.0 0)" d="M0 0H62M31 0V100"/></g></svg>
+</g></svg>
