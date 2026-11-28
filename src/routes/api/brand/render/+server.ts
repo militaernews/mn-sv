@@ -3,8 +3,9 @@ import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { renderBrandSvg, type BrandInput, type BrandVariant } from '#lib/brandTemplate.js';
+import { isAdminRequest } from '#lib/server/access.js';
 
-export async function POST({ request }) {
+export async function POST({ request, cookies }) {
 	const body = (await request.json()) as Partial<BrandInput>;
 	const line1 =
 		String(body.line1 ?? '')
@@ -19,6 +20,20 @@ export async function POST({ request }) {
 		.trim();
 	const variant: BrandVariant = body.variant === 'talk' ? 'talk' : 'wide';
 	const accent = /^#[0-9a-fA-F]{6}$/.test(body.accent ?? '') ? body.accent! : '#2ec5ff';
+
+	const watermarkRaw = body.watermark;
+	const watermark: BrandInput['watermark'] =
+		watermarkRaw === 'none' || watermarkRaw === 'custom' ? watermarkRaw : 'mn';
+	let watermarkData: string | undefined;
+	if (watermark === 'custom' && isAdminRequest(request, cookies)) {
+		const candidate = body.watermarkData ?? '';
+		if (
+			candidate.length <= 1_500_000 &&
+			/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(candidate)
+		) {
+			watermarkData = candidate;
+		}
+	}
 
 	const font: 'hp' | 'blackout' | 'noto' =
 		body.font === 'blackout' || body.font === 'noto' ? body.font : 'hp';
@@ -37,7 +52,19 @@ export async function POST({ request }) {
 	} catch {
 		throw error(500, 'Brand font could not be loaded');
 	}
-	const input = { line1, line2, subline, variant, accent, font, fontData, fontMime, fontBuffer };
+	const input = {
+		line1,
+		line2,
+		subline,
+		variant,
+		accent,
+		font,
+		fontData,
+		fontMime,
+		fontBuffer,
+		watermark,
+		watermarkData
+	};
 	// The downloadable SVG keeps editable <text>; PNG uses outlined glyphs because
 	// librsvg/sharp does not honour @font-face data URLs.
 	const svg = renderBrandSvg(input);

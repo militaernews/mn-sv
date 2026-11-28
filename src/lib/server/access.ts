@@ -2,7 +2,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 import { readFile, writeFile } from 'node:fs/promises';
-import { isAdmin } from './tg.js';
+import { isAdmin, verifyTelegram } from './tg.js';
+import { readSession } from './auth.js';
 
 export const ACCESS_COOKIE = 'mn-access';
 export type Plan = 'free' | 'pro' | 'max' | 'admin';
@@ -108,4 +109,15 @@ export async function takeUsage(
 		console.error('Could not persist usage:', error);
 	}
 	return { allowed: true, used: store[key].length, limit: info.limit, unlimited: false };
+}
+
+/** Admin check for brand rendering: Telegram session, Telegram WebApp data, or both. */
+export function isAdminRequest(
+	request: Request,
+	cookies: import('@sveltejs/kit').Cookies
+): boolean {
+	const session = readSession(cookies);
+	if (session?.provider === 'telegram' && isAdmin(Number(session.sub))) return true;
+	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
+	return uid !== null && isAdmin(uid);
 }

@@ -116,3 +116,16 @@ test('telegram login callbacks are verified', async () => {
 	expect(verifyTelegramLogin(params)).toBeNull();
 	delete process.env.TELEGRAM_BOT_TOKEN;
 });
+
+test('watermark defaults to the green/white wordmark', () => {
+	const baseInput = { ...base, fontBuffer: undefined };
+	expect(renderBrandSvg(baseInput)).toContain('#00ff00');
+	expect(renderBrandSvg({ ...baseInput, watermark: 'none' })).not.toContain('#00ff00');
+	const custom = renderBrandSvg({
+		...baseInput,
+		watermark: 'custom',
+		watermarkData: 'data:image/png;base64,iVBORw0KGgo='
+	});
+	expect(custom).toContain('<image href="data:image/png;base64,');
+	expect(renderBrandSvg({ ...baseInput, watermark: 'custom' })).not.toContain('<image');
+});

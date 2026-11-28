@@ -3,6 +3,8 @@
 	import IconFileArchive from '~icons/lucide/file-archive';
 	import IconImage from '~icons/lucide/image';
 	import IconPencil from '~icons/lucide/pencil';
+	import { onMount } from 'svelte';
+	import { getInitData } from '#lib/telegram.js';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -28,6 +30,25 @@
 	let variant = $state<'wide' | 'talk'>('wide');
 	let accent = $state('#2ec5ff');
 	let font = $state<'hp' | 'blackout' | 'noto'>('hp');
+	let watermark = $state<'mn' | 'none' | 'custom'>('mn');
+	let watermarkData = $state('');
+	let admin = $state(false);
+
+	onMount(async () => {
+		const response = await fetch('/api/brand/config', {
+			headers: { 'x-telegram-init-data': getInitData() }
+		});
+		if (response.ok) admin = (await response.json()).admin;
+	});
+
+	function pickWatermark(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+		const reader = new FileReader();
+		reader.onload = () => (watermarkData = String(reader.result ?? ''));
+		reader.readAsDataURL(file);
+	}
 	let svgUrl = $state('');
 	let pngUrl = $state('');
 	let busy = $state(false);
@@ -37,7 +58,16 @@
 		const response = await fetch('/api/brand/render', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ line1, line2, subline, variant, accent, font })
+			body: JSON.stringify({
+				line1,
+				line2,
+				subline,
+				variant,
+				accent,
+				font,
+				watermark,
+				watermarkData
+			})
 		});
 		if (response.ok) {
 			const data = await response.json();
@@ -148,7 +178,30 @@
 				<label class="text-sm font-semibold"
 					>{s('brandAccent')}<input class="w-full" type="color" bind:value={accent} /></label
 				>
+				<label class="text-sm font-semibold"
+					>{s('brandWatermark')}<select
+						class="select-bordered select w-full"
+						bind:value={watermark}
+					>
+						<option value="mn">{s('brandWatermarkDefault')}</option>
+						<option value="none">{s('brandWatermarkNone')}</option>
+						{#if admin}<option value="custom">{s('brandWatermarkCustom')}</option>{/if}
+					</select></label
+				>
 			</div>
+			{#if watermark === 'custom'}
+				<div class="mt-3">
+					<input
+						class="file-input-bordered file-input w-full"
+						type="file"
+						accept="image/png,image/jpeg,image/webp,image/svg+xml"
+						onchange={pickWatermark}
+					/>
+					{#if !admin}<p class="mt-1 text-xs text-[var(--muted)]">
+							{s('brandWatermarkAdminOnly')}
+						</p>{/if}
+				</div>
+			{/if}
 			<div class="mt-4 flex flex-wrap gap-2">
 				{#each [['MILITÄR', 'NEWS', '#2ec5ff'], ['MILITARY', 'NEWS', '#facc15'], ['MILITAIRE', 'ACTUALITÉ', '#ff7a6b']] as preset}
 					<button
