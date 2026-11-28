@@ -7,7 +7,9 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { CONTACT } from '#lib/projects.js';
+	import { CHANNELS, CONTACT } from '#lib/projects.js';
+	import { REACH } from '#lib/reach.js';
+	import { formatDate } from '#lib/date.js';
 	import { LEGAL_HREF, LEGAL_LABELS, LEGAL_SLUGS } from '#lib/legal.js';
 	import { openExternal } from '#lib/telegram.js';
 
@@ -49,6 +51,28 @@
 					{s('aboutSupportCta')}
 					<IconArrowRight class="size-4" aria-hidden="true" />
 				</a>
+			</section>
+
+			<section
+				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
+			>
+				<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutReach')}</h2>
+				<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutReachText')}</p>
+				<div class="mt-5 grid grid-cols-2 gap-4">
+					<div class="rounded-xl bg-[var(--bg-2)] p-5 text-center">
+						<strong class="block text-3xl text-[var(--accent)]">{CHANNELS.length}</strong>
+						<span class="text-xs text-[var(--muted)]">{s('aboutReachChannels')}</span>
+					</div>
+					<div class="rounded-xl bg-[var(--bg-2)] p-5 text-center">
+						<strong class="block text-3xl text-[var(--accent)]"
+							>{REACH.subscribers.toLocaleString('de-DE')}</strong
+						>
+						<span class="text-xs text-[var(--muted)]">{s('aboutReachSubscribers')}</span>
+					</div>
+				</div>
+				<p class="mt-3 text-xs text-[var(--muted)]">
+					{s('aboutReachNote')} · {formatDate(REACH.asOf)}
+				</p>
 			</section>
 
 			<section
