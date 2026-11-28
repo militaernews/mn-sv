@@ -2,7 +2,6 @@
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"uiTitle": "MilitärNews tools",
 	"uiDescription": "The tools behind the MilitärNews channels: news from all over the world, picture search, protection from spammers and adverts for Telegram.",
-	"uiEyebrow": "Tools for editors & community",
 	"uiLead": "The tools behind the MilitärNews channels: news from all over the world, picture search, protection from spammers and adverts for Telegram channels and bots.",
 	"uiToolsTitle": "Tools",
 	"uiToolsText": "Open in your browser — for news, pictures, maps and numbers.",

@@ -38,7 +38,6 @@
 	const ui = $derived({
 		title: s('uiTitle'),
 		description: s('uiDescription'),
-		eyebrow: s('uiEyebrow'),
 		lead: s('uiLead'),
 		toolsTitle: s('uiToolsTitle'),
 		toolsText: s('uiToolsText'),
@@ -187,11 +186,6 @@
 			<header
 				class="flex flex-col items-center text-center {inTg ? 'pt-5 pb-8' : 'pt-8 pb-14 sm:pt-14'}"
 			>
-				<span
-					class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-1.5 text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase shadow-sm"
-				>
-					{ui.eyebrow}
-				</span>
 				<img
 					src="/img/mn.svg"
 					alt="MilitärNews"
