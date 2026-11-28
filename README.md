@@ -28,6 +28,13 @@ bun run dev
 bun run build
 ```
 
+## Attributions
+
+Map, imagery and external data providers are listed at `/about/licenses`, driven by
+`src/lib/attributions.ts` (based on [MiniMap's attributions](https://minimap.technology/attributions/)).
+geo uses adsb.lol for flights and Overpass/OpenStreetMap for infrastructure; the remaining datasets
+are linked with their licences rather than fetched.
+
 ## Login
 
 `/login` offers Telegram Login Widget and Google OAuth. Sessions are signed cookies

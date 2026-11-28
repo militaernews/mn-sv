@@ -151,5 +151,9 @@
 	"loginGoogle": "Mit Google anmelden",
 	"loginGoogleConfigured": "Google-Anmeldung ist auf dieser Instanz nicht konfiguriert.",
 	"loginTelegramConfigured": "Telegram-Anmeldung ist auf dieser Instanz nicht konfiguriert.",
-	"loginError": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut."
+	"loginError": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.",
+	"aboutLicenses": "Quellen & Lizenzen",
+	"aboutLicensesText": "Karten, Satellitenbilder und externe Daten stammen von diesen Anbietern. Die Liste folgt den Angaben von MiniMap und ergänzt die Kartenquellen von geo.",
+	"aboutLicensesIntegrated": "In geo direkt eingebunden",
+	"aboutLicensesLinked": "Verlinkte Datensätze und Anbieter"
 }

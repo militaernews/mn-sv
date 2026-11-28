@@ -34,6 +34,7 @@
 	let fireData = $state<FireData[]>([]);
 	let flightData = $state<FlightData[]>([]);
 	let vesselData = $state<VesselData[]>([]);
+	let infrastructureData = $state<{ name: string; kind: string; lat: number; lng: number }[]>([]);
 
 	$effect(() => {
 		// Ensure map is resized correctly when it becomes visible
@@ -148,10 +149,12 @@
 		fires: FireData[];
 		flights: FlightData[];
 		vessels: VesselData[];
+		infrastructure?: { name: string; kind: string; lat: number; lng: number }[];
 	}) {
 		fireData = data.fires;
 		flightData = data.flights;
 		vesselData = data.vessels;
+		infrastructureData = data.infrastructure ?? [];
 	}
 </script>
 
@@ -268,6 +271,27 @@
 								<p>MMSI: {vessel.mmsi}</p>
 								<p>Type: {vessel.shipType}</p>
 								<p>Speed: {vessel.speed} kts</p>
+							</div>
+						</Popup>
+					</Marker>
+				{/each}
+			{/if}
+
+			{#if infrastructureData.length > 0}
+				{#each infrastructureData as item}
+					<Marker latLng={[item.lat, item.lng]}>
+						<DivIcon
+							options={{
+								html: `<div style="background-color:#a855f7;width:14px;height:14px;border:2px solid white;border-radius:3px"></div>`,
+								className: 'infrastructure-marker',
+								iconSize: [14, 14],
+								iconAnchor: [7, 7]
+							}}
+						/>
+						<Popup>
+							<div class="p-1 text-xs">
+								<p class="font-bold">{item.name}</p>
+								<p>OSM: {item.kind}</p>
 							</div>
 						</Popup>
 					</Marker>
