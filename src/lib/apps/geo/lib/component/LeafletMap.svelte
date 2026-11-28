@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { Map, TileLayer, Marker, Polyline, Polygon, Popup, DivIcon } from 'sveaflet';
+	import {
+		Map,
+		TileLayer,
+		Marker,
+		Circle,
+		CircleMarker,
+		Polyline,
+		Polygon,
+		Popup,
+		DivIcon
+	} from 'sveaflet';
 	const browser = !import.meta.env.SSR;
 	import 'leaflet/dist/leaflet.css';
 	import { onMount } from 'svelte';
@@ -15,7 +25,8 @@
 		lat = $bindable(48.8827),
 		lng = $bindable(37.9248),
 		zoom = $bindable(13),
-		circles = []
+		circles = [],
+		drawnShapes = []
 	}: {
 		onLocationSelect?: (lat: number, lng: number) => void;
 		measureMode?: 'distance' | 'area' | 'none';
@@ -26,6 +37,15 @@
 		lng?: number;
 		zoom?: number;
 		circles?: any[];
+		drawnShapes?: {
+			type: 'marker' | 'circle' | 'polyline' | 'polygon';
+			lat?: number;
+			lng?: number;
+			radius?: number;
+			points?: [number, number][];
+			label?: string;
+			color?: string;
+		}[];
 	} = $props();
 
 	let points = $state<[number, number][]>([]);
@@ -297,6 +317,52 @@
 					</Marker>
 				{/each}
 			{/if}
+
+			{#each drawnShapes as shape}
+				{#if shape.type === 'marker' && shape.lat !== undefined && shape.lng !== undefined}
+					<CircleMarker
+						latLng={[shape.lat, shape.lng]}
+						options={{
+							radius: 8,
+							color: shape.color ?? '#2ec5ff',
+							fillColor: shape.color ?? '#2ec5ff',
+							fillOpacity: 0.8
+						}}
+					>
+						{#if shape.label}<Popup><div class="p-1 text-xs font-bold">{shape.label}</div></Popup
+							>{/if}
+					</CircleMarker>
+				{:else if shape.type === 'circle' && shape.lat !== undefined && shape.lng !== undefined}
+					<Circle
+						latLng={[shape.lat, shape.lng]}
+						options={{
+							radius: shape.radius ?? 1000,
+							color: shape.color ?? '#2ec5ff',
+							fillColor: shape.color ?? '#2ec5ff',
+							fillOpacity: 0.15
+						}}
+					>
+						{#if shape.label}<Popup><div class="p-1 text-xs font-bold">{shape.label}</div></Popup
+							>{/if}
+					</Circle>
+				{:else if (shape.type === 'polyline' || shape.type === 'polygon') && shape.points}
+					{#if shape.type === 'polyline'}
+						<Polyline
+							latLngs={shape.points}
+							options={{ color: shape.color ?? '#2ec5ff', weight: 4 }}
+						/>
+					{:else}
+						<Polygon
+							latLngs={shape.points}
+							options={{
+								color: shape.color ?? '#2ec5ff',
+								fillColor: shape.color ?? '#2ec5ff',
+								fillOpacity: 0.15
+							}}
+						/>
+					{/if}
+				{/if}
+			{/each}
 
 			{#if circles.length > 0}
 				{#each circles as circle}

@@ -13,7 +13,7 @@
 		"check": "svelte-kit sync && bun run i18n:compile && svelte-check --tsconfig ./tsconfig.json",
 		"build:apps": "for p in apps/*; do (cd \"$p\" && bun run build) || exit 1; done",
 		"check:apps": "for p in apps/*; do (cd \"$p\" && bun run check) || exit 1; done",
-		"test": "bun test tests/unit && bun test tests/e2e",
+		"test": "bun test tests/unit && bun test tests/e2e && (cd mcp && bun test)",
 		"test:unit": "bun test tests/unit",
 		"test:e2e": "bun test tests/e2e",
 		"logos": "python3 brand/build.py && bun brand/render-icons.ts"
@@ -44,7 +44,8 @@
 		"#viz/*": "./src/lib/apps/viz/lib/*"
 	},
 	"workspaces": [
-		"apps/*"
+		"apps/*",
+		"mcp"
 	],
 	"dependencies": {
 		"d3-scale": "^4.0.3",
