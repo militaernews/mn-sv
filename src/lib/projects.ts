@@ -485,6 +485,42 @@ export const PROJECTS: Project[] = [
 		}
 	},
 	{
+		id: 'ptb-kit',
+		kind: 'tool',
+		image: '/img/ptb-kit.svg',
+		href: 'https://github.com/militaernews/ptb-kit',
+		text: {
+			de: {
+				name: 'ptb-kit',
+				audience: 'Für Bot-Entwickler',
+				tagline: 'Die gemeinsamen Bausteine hinter den Bots',
+				description:
+					'Übersetzungen, token-sichere Logs, Fehlermeldungen im Log-Topic, Einstellungen, Telegram-Stars-Zahlungen, Telemetrie und Radar-Logos – als kleine Python-Bibliothek für alle MilitärNews-Bots.',
+				features: [
+					'Einheitliche Übersetzungen und Befehlsmenüs',
+					'Einstellungen und Stars-Zahlungen aus einer Hand',
+					'Strukturierte Ereignisse und sichere Fehlerberichte',
+					'Open Source auf GitHub'
+				],
+				cta: 'Auf GitHub ansehen'
+			},
+			en: {
+				name: 'ptb-kit',
+				audience: 'For bot developers',
+				tagline: 'The shared pieces behind the bots',
+				description:
+					'Translations, token-safe logs, error reports to a log topic, settings, Telegram Stars payments, telemetry and radar logos — a small Python library shared by the MilitärNews bots.',
+				features: [
+					'Consistent translations and command menus',
+					'Settings and Stars payments in one place',
+					'Structured events and safe error reports',
+					'Open source on GitHub'
+				],
+				cta: 'View on GitHub'
+			}
+		}
+	},
+	{
 		id: 'docs',
 		kind: 'guide',
 		icon: IconBookOpen,
