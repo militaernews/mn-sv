@@ -52,3 +52,16 @@ describe('subscription stats', () => {
 		expect(payments[0].payload).toBe('mn:max:5');
 	});
 });
+
+describe('referral store', () => {
+	test('records invites and conversions idempotently', async () => {
+		const { recordInvite, recordConversion, referralStats } =
+			await import('../../src/lib/server/referrals.js');
+		process.env.MN_REFERRAL_FILE = '/tmp/opencode/mn-referrals-test.json';
+		await recordInvite(1, 7);
+		await recordInvite(1, 7);
+		await recordConversion(1, 7);
+		await recordInvite(2, 7); // referrer cannot invite themselves as visitor match
+		expect(await referralStats(1)).toEqual({ invited: 1, converted: 1 });
+	});
+});

@@ -67,7 +67,7 @@ describe('site routes', () => {
 	});
 
 	test('docs, brand and changelog render', async () => {
-		for (const route of ['/docs', '/brand', '/changelog', '/settings']) {
+		for (const route of ['/docs', '/brand', '/changelog', '/settings', '/profile']) {
 			const response = await request(route);
 			expect(response.status).toBe(200);
 		}

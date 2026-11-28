@@ -168,5 +168,21 @@
 	"brandWatermarkDefault": "MilitärNews (Grün/Weiß)",
 	"brandWatermarkNone": "Keines",
 	"brandWatermarkCustom": "Eigenes Bild (Admins)",
-	"brandWatermarkAdminOnly": "Eigene Wasserzeichen sind nur für Admins verfügbar."
+	"brandWatermarkAdminOnly": "Eigene Wasserzeichen sind nur für Admins verfügbar.",
+	"profileTitle": "Profil",
+	"profileText": "Dein Konto, dein Abo und deine Werkzeuge.",
+	"profileLogin": "Melde dich an, um dein Profil zu sehen.",
+	"profilePlan": "Abo",
+	"profileActiveUntil": "Aktiv bis",
+	"profileUsesToday": "Nutzungen heute",
+	"profileDocs": "Handbuch",
+	"profileWatermark": "Wasserzeichen",
+	"profileWatermarkText": "Lege das Standard-Wasserzeichen für deine Exporte fest. Eigene Bilder sind für Admins und Max-Abonnenten verfügbar.",
+	"profileReferral": "Freunde einladen",
+	"profileReferralText": "Teile deinen Link. Wenn jemand über ihn ein Abo aktiviert, wird es hier gezählt.",
+	"profileInvited": "Eingeladen",
+	"profileConverted": "Mit Abo",
+	"profileCopy": "Link kopieren",
+	"profileCopied": "Kopiert",
+	"profileNoAccess": "Melde dich mit Telegram oder Google an."
 }
