@@ -65,12 +65,12 @@
 
 	<div class="p-3">
 		<h3
-			class="text-base-content group-hover:text-primary mb-2 line-clamp-2 text-sm font-medium transition-colors"
+			class="mb-2 line-clamp-2 text-sm font-medium text-base-content transition-colors group-hover:text-primary"
 		>
 			{channelLabel(link)}
 		</h3>
 
-		<div class="text-base-content/60 flex items-center justify-between text-xs">
+		<div class="flex items-center justify-between text-xs text-base-content/60">
 			{#if link}
 				<time datetime={link.posted_at}>
 					{formatDate(link.posted_at)}

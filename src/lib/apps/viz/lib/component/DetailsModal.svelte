@@ -47,7 +47,7 @@
 					{(details.score * 100).toFixed(1)}% match
 				</Badge>
 				{#if link}
-					<span class="text-base-content/60 text-xs">{formatDate(link.posted_at)}</span>
+					<span class="text-xs text-base-content/60">{formatDate(link.posted_at)}</span>
 				{/if}
 			</div>
 

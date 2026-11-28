@@ -5,7 +5,7 @@
 		title,
 		description,
 		path,
-		image = '/img/mn.webp'
+		image = '/img/mn-social.png'
 	}: { title: string; description: string; path: string; image?: string } = $props();
 
 	const canonical = $derived(SITE_URL + path);

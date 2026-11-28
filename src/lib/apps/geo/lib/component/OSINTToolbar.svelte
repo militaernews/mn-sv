@@ -42,12 +42,12 @@
 </script>
 
 <div
-	class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 bg-slate-800 px-4 py-3"
+	class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--card)] px-4 py-3"
 >
 	<!-- Left: Title and Status -->
 	<div class="flex items-center gap-3">
 		<div class="flex items-center gap-2">
-			<FluentEmojiMagnifyingGlass class="text-primary size-6" />
+			<FluentEmojiMagnifyingGlass class="size-6 text-primary" />
 			<div>
 				<h1 class="text-lg font-bold">OSINT Geolocalization</h1>
 				<p class="hidden text-xs opacity-60 sm:block">Footage Verification & OSINT Intelligence</p>
@@ -63,7 +63,7 @@
 				{(mapLat ?? 0).toFixed(4)}° N / {(mapLng ?? 0).toFixed(4)}° E
 			</span>
 		</div>
-		<div class="divider divider-horizontal mx-0 h-8"></div>
+		<div class="divider mx-0 divider-horizontal h-8"></div>
 		<div class="flex flex-col gap-1">
 			<span class="text-xs opacity-60">ZOOM</span>
 			<span class="font-mono font-bold">{mapZoom}</span>
@@ -73,31 +73,31 @@
 	<!-- Right: Tools -->
 	<div class="flex items-center gap-2">
 		<button
-			class="btn btn-sm {uncheckedOnly ? 'btn-primary' : 'btn-ghost'} hover:bg-primary/10 gap-2"
+			class="btn btn-sm {uncheckedOnly ? 'btn-primary' : 'btn-ghost'} gap-2 hover:bg-primary/10"
 			onclick={onToggleUnchecked}
 			title="Show unchecked spots only"
 		>
 			Unchecked
 		</button>
-		<button class="btn btn-sm btn-ghost" onclick={() => goto('/settings')}>Settings</button>
-		<button class="btn btn-sm btn-ghost" onclick={() => goto('/about')}>About</button>
+		<button class="btn btn-ghost btn-sm" onclick={() => goto('/settings')}>Settings</button>
+		<button class="btn btn-ghost btn-sm" onclick={() => goto('/about')}>About</button>
 
 		<button
-			class="btn btn-sm {is3DActive ? 'btn-primary' : 'btn-ghost'} hover:bg-primary/10 gap-2"
+			class="btn btn-sm {is3DActive ? 'btn-primary' : 'btn-ghost'} gap-2 hover:bg-primary/10"
 			onclick={onToggle3D}
 			title="3D buildings"
 		>
 			3D
 		</button>
 		<button
-			class="btn btn-sm {isOsmActive ? 'btn-primary' : 'btn-ghost'} hover:bg-primary/10 gap-2"
+			class="btn btn-sm {isOsmActive ? 'btn-primary' : 'btn-ghost'} gap-2 hover:bg-primary/10"
 			onclick={onToggleOsm}
 			title="OpenStreetMap search"
 		>
 			OSM
 		</button>
 		<button
-			class="btn btn-sm {isLayersActive ? 'btn-primary' : 'btn-ghost'} hover:bg-primary/10 gap-2"
+			class="btn btn-sm {isLayersActive ? 'btn-primary' : 'btn-ghost'} gap-2 hover:bg-primary/10"
 			onclick={onToggleLayers}
 			title="Additional layers"
 		>
@@ -107,7 +107,7 @@
 		<span class="badge badge-success" title="Checked spots">{checkedSpots} ✓</span>
 
 		<button
-			class="btn btn-sm {isSunToolActive ? 'btn-primary' : 'btn-ghost'} hover:bg-primary/10 gap-2"
+			class="btn btn-sm {isSunToolActive ? 'btn-primary' : 'btn-ghost'} gap-2 hover:bg-primary/10"
 			onclick={onOpenSunTool}
 			title="Sun Position & Shadows"
 		>
@@ -115,12 +115,12 @@
 			<span class="hidden sm:inline">Sun</span>
 		</button>
 
-		<div class="divider divider-horizontal mx-1 h-6"></div>
+		<div class="divider mx-1 divider-horizontal h-6"></div>
 
 		<button
 			class="btn btn-sm {isGeolocalizationActive
 				? 'btn-primary'
-				: 'btn-ghost'} hover:bg-primary/10 gap-2"
+				: 'btn-ghost'} gap-2 hover:bg-primary/10"
 			onclick={onToggleGeolocalization}
 			title="Toggle Geolocalization Tools"
 		>

@@ -32,15 +32,15 @@
 </script>
 
 <div
-	class="bg-base-100 border-base-300/50 animate-in fade-in slide-in-from-bottom-4 absolute right-4 bottom-4 z-[30] flex h-64 w-96 flex-col overflow-hidden rounded-xl border shadow-2xl duration-300"
+	class="animate-in fade-in slide-in-from-bottom-4 absolute right-4 bottom-4 z-[30] flex h-64 w-96 flex-col overflow-hidden rounded-xl border border-base-300/50 bg-base-100 shadow-2xl duration-300"
 >
 	<div
-		class="from-base-200 to-base-100 border-base-300/30 flex items-center justify-between border-b bg-gradient-to-r p-3"
+		class="flex items-center justify-between border-b border-base-300/30 bg-gradient-to-r from-base-200 to-base-100 p-3"
 	>
 		<div class="flex gap-2">
 			<button
 				class="btn btn-xs {viewType === 'google'
-					? 'btn-primary shadow-md'
+					? 'shadow-md btn-primary'
 					: 'btn-ghost'} transition-all duration-200"
 				onclick={() => handleSwitchView('google')}
 			>
@@ -48,7 +48,7 @@
 			</button>
 			<button
 				class="btn btn-xs {viewType === 'mapillary'
-					? 'btn-primary shadow-md'
+					? 'shadow-md btn-primary'
 					: 'btn-ghost'} transition-all duration-200"
 				onclick={() => handleSwitchView('mapillary')}
 			>
@@ -56,7 +56,7 @@
 			</button>
 		</div>
 		<button
-			class="btn btn-ghost btn-xs hover:bg-base-300/50 transition-colors duration-200"
+			class="btn btn-ghost transition-colors duration-200 btn-xs hover:bg-base-300/50"
 			onclick={onClose}
 		>
 			<FluentEmojiCrossMark class="size-4" />

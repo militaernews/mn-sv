@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import html2canvas from 'html2canvas-pro';
+	import { applyExportFonts, ensureExportFonts } from '#lib/apps/exportFonts.js';
 	import Branding from '#charts/components/Branding.svelte';
 	import { Plot, BarX, RuleX, AxisX, AxisY, Line, Dot, Text } from 'svelteplot';
 	import IBarChart from '~icons/lucide/chart-column';
@@ -483,9 +484,9 @@
 		if (!chartElement) return;
 		isExporting = true;
 		try {
-			await new Promise((r) => setTimeout(r, 100));
+			await ensureExportFonts();
 			const canvas = await html2canvas(chartElement, {
-				backgroundColor: '#141214',
+				backgroundColor: '#06142a',
 				scale: 2,
 				logging: false,
 				useCORS: true,
@@ -501,6 +502,7 @@
 								h.style.backgroundColor = cs.backgroundColor;
 							if (cs.color) h.style.color = cs.color;
 						});
+					applyExportFonts(doc.querySelector('[data-export-chart]'));
 				}
 			});
 			canvas.toBlob((blob: Blob | null) => {
@@ -560,7 +562,7 @@
 				{#each COL_TYPE_CYCLE as t}
 					<button
 						type="button"
-						class="btn join-item btn-sm flex-1 {modalColType === t ? 'btn-primary' : 'btn-outline'}"
+						class="btn join-item flex-1 btn-sm {modalColType === t ? 'btn-primary' : 'btn-outline'}"
 						onclick={() => setModalColType(t)}
 					>
 						{t === 'date' ? '📅' : t === 'number' ? '#' : 'T'}&nbsp;{t}
@@ -580,7 +582,7 @@
 						oninput={(e) => setModalColor((e.target as HTMLInputElement).value)}
 						class="h-10 w-16 cursor-pointer rounded border"
 					/>
-					<span class="text-base-content/70 font-mono text-sm">{modalColor}</span>
+					<span class="font-mono text-sm text-base-content/70">{modalColor}</span>
 				</div>
 			</div>
 		{/if}
@@ -589,7 +591,7 @@
 		{#if (chartMode === 'bar' ? barTable.headers : lineTable.headers).length > 2 && modalColIdx > 0}
 			<button
 				type="button"
-				class="btn btn-outline btn-error btn-sm mb-3 w-full"
+				class="btn mb-3 w-full btn-outline btn-error btn-sm"
 				onclick={() => {
 					removeColumn(modalColIdx);
 					modalOpen = false;
@@ -599,7 +601,7 @@
 			</button>
 		{/if}
 
-		<button type="button" class="btn btn-primary btn-sm w-full" onclick={() => (modalOpen = false)}>
+		<button type="button" class="btn w-full btn-primary btn-sm" onclick={() => (modalOpen = false)}>
 			Done
 		</button>
 	</div>
@@ -613,7 +615,7 @@
 <header class="app-header card bg-base-100 shadow-xl">
 	<div class="card-body flex-row flex-wrap items-center justify-between gap-3 p-4">
 		<div class="flex items-center gap-3">
-			<IBarChart class="text-primary size-7" />
+			<IBarChart class="size-7 text-primary" />
 			<div>
 				<h1 class="text-xl font-extrabold tracking-tight">Military Loss Chart Builder</h1>
 				<p class="text-xs opacity-60">Turn a table into a shareable chart</p>
@@ -636,20 +638,20 @@
 	<div class="card bg-base-100 shadow-xl">
 		<div class="card-body space-y-4 p-4">
 			<h2 class="card-title gap-2 text-lg">
-				<ITune class="text-primary size-5" /> Configuration
+				<ITune class="size-5 text-primary" /> Configuration
 			</h2>
 
 			<div class="join w-full">
 				<button
 					type="button"
-					class="btn join-item btn-sm flex-1 {chartMode === 'bar' ? 'btn-primary' : 'btn-outline'}"
+					class="btn join-item flex-1 btn-sm {chartMode === 'bar' ? 'btn-primary' : 'btn-outline'}"
 					onclick={() => (chartMode = 'bar')}
 				>
 					<IBarChart class="mr-1 inline size-4" /> Bar
 				</button>
 				<button
 					type="button"
-					class="btn join-item btn-sm flex-1 {chartMode === 'line' ? 'btn-primary' : 'btn-outline'}"
+					class="btn join-item flex-1 btn-sm {chartMode === 'line' ? 'btn-primary' : 'btn-outline'}"
 					onclick={() => (chartMode = 'line')}
 				>
 					<ILineChart class="mr-1 inline size-4" /> Line
@@ -661,7 +663,7 @@
 				<div class="join w-full">
 					<button
 						type="button"
-						class="btn join-item btn-sm flex-1 {orientation === 'landscape'
+						class="btn join-item flex-1 btn-sm {orientation === 'landscape'
 							? 'btn-primary'
 							: 'btn-outline'}"
 						onclick={() => (orientation = 'landscape')}
@@ -670,7 +672,7 @@
 					</button>
 					<button
 						type="button"
-						class="btn join-item btn-sm flex-1 {orientation === 'portrait'
+						class="btn join-item flex-1 btn-sm {orientation === 'portrait'
 							? 'btn-primary'
 							: 'btn-outline'}"
 						onclick={() => (orientation = 'portrait')}
@@ -713,7 +715,7 @@
 			</div>
 
 			{#if showAxisLabels}
-				<div class="border-base-300 bg-base-200/50 space-y-2 rounded-lg border p-3">
+				<div class="space-y-2 rounded-lg border border-base-300 bg-base-200/50 p-3">
 					<div class="form-control">
 						<label class="label py-0.5">
 							<span class="label-text text-xs">X-axis label</span>
@@ -743,7 +745,7 @@
 
 			<button
 				type="button"
-				class="btn btn-primary btn-sm w-full"
+				class="btn w-full btn-primary btn-sm"
 				onclick={exportAsImage}
 				disabled={isExporting}
 			>
@@ -760,15 +762,15 @@
 				<div
 					bind:this={chartElement}
 					data-export-chart
-					class="text-neutral-content relative w-full rounded-lg bg-[#141214] p-4 pr-6 ring-1 ring-white/10"
+					class="relative w-full rounded-lg bg-[#06142a] p-4 pr-6 text-[#e6f6ff] ring-1 ring-[#1c3a63]"
 					style={figureStyle}
 				>
 					<Branding isMobile={false} />
 					<div class="mb-6 text-center">
 						<h3 class="text-md font-semibold md:text-base">{title}</h3>
 						{#if subtitle?.trim()}
-							<div class="mx-auto my-2 h-px w-48 bg-gray-600"></div>
-							<p class="text-xs text-gray-400 md:text-sm">{subtitle}</p>
+							<div class="mx-auto my-2 h-px w-48 bg-[#1c3a63]"></div>
+							<p class="text-xs text-[#9fb6c9] md:text-sm">{subtitle}</p>
 						{/if}
 					</div>
 
@@ -782,7 +784,7 @@
 										style="width:16px;"
 									>
 										<span
-											class="whitespace-nowrap text-gray-400"
+											class="axis-label whitespace-nowrap text-[#9fb6c9]"
 											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
 										>
 											{yAxisLabel}
@@ -804,7 +806,7 @@
 										x="x"
 										y="category"
 										text="label"
-										fill="rgba(255,255,255,0.9)"
+										fill="#e6f6ff"
 										fontSize={10}
 										fontWeight="600"
 										textAnchor="middle"
@@ -815,36 +817,38 @@
 										x="x"
 										y="category"
 										text="label"
-										fill="#9ca3af"
+										fill="#9fb6c9"
 										fontSize={11}
 										fontWeight="700"
 										textAnchor="start"
 										dx={4}
 										dy={1}
 									/>
-									<AxisX tickFormat={(d) => String(d)} style="color: #9ca3af; font-size: 11px;" />
-									<AxisY style="color: #e5e7eb; font-size: 11px;" />
+									<AxisX tickFormat={(d) => String(d)} style="color: #9fb6c9; font-size: 11px;" />
+									<AxisY style="color: #9be7ff; font-size: 11px;" />
 									<RuleX x={0} />
 								</Plot>
 								<!-- X-axis label below bar chart -->
 								{#if showAxisLabels && xAxisLabel?.trim()}
 									<div class="mt-1 text-center">
-										<span class="text-gray-400" style="font-size: 10px;">{xAxisLabel}</span>
+										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+											>{xAxisLabel}</span
+										>
 									</div>
 								{/if}
 							</div>
 							<!-- end relative wrapper -->
 						{:else}
-							<p class="text-base-content/40 py-12 text-center text-sm">No data to display</p>
+							<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
 						{/if}
 						<div class="mt-4 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
 							{#each legendItems as item (item)}
-								<div class="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1">
+								<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
 									<div
 										class="size-2.5 rounded-full"
 										style="background-color: {legendColors[item]}"
 									></div>
-									<span class="text-gray-200">{item}</span>
+									<span class="text-[#e6f6ff]">{item}</span>
 								</div>
 							{/each}
 						</div>
@@ -858,7 +862,7 @@
 										style="width:16px;"
 									>
 										<span
-											class="whitespace-nowrap text-gray-400"
+											class="axis-label whitespace-nowrap text-[#9fb6c9]"
 											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
 										>
 											{yAxisLabel}
@@ -879,26 +883,28 @@
 										<Line data={series.points} x="x" y="y" stroke={series.color} strokeWidth={2} />
 										<Dot data={series.points} x="x" y="y" fill={series.color} r={3} />
 									{/each}
-									<AxisX tickFormat={(d) => String(d)} style="color: #9ca3af; font-size: 11px;" />
-									<AxisY ticks={6} style="color: #e5e7eb; font-size: 11px;" />
+									<AxisX tickFormat={(d) => String(d)} style="color: #9fb6c9; font-size: 11px;" />
+									<AxisY ticks={6} style="color: #9be7ff; font-size: 11px;" />
 								</Plot>
 								<!-- X-axis label below line chart -->
 								{#if showAxisLabels && xAxisLabel?.trim()}
 									<div class="mt-1 text-center">
-										<span class="text-gray-400" style="font-size: 10px;">{xAxisLabel}</span>
+										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+											>{xAxisLabel}</span
+										>
 									</div>
 								{/if}
 							</div>
 							<!-- end relative wrapper -->
 						{:else}
-							<p class="text-base-content/40 py-12 text-center text-sm">No data to display</p>
+							<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
 						{/if}
 						<div class="mt-3 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
 							{#each lineSeriesData as s (s.key)}
-								<div class="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1">
+								<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
 									<div class="h-0.5 w-4 rounded" style="background-color:{s.color}"></div>
 									<div class="size-2 rounded-full" style="background-color:{s.color}"></div>
-									<span class="text-gray-200">{s.key}</span>
+									<span class="text-[#e6f6ff]">{s.key}</span>
 								</div>
 							{/each}
 						</div>
@@ -912,7 +918,7 @@
 			<div class="card-body p-4">
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<h2 class="card-title gap-2 text-base">
-						<ITable class="text-primary size-4" /> Data Editor
+						<ITable class="size-4 text-primary" /> Data Editor
 					</h2>
 					<div class="flex flex-wrap gap-1">
 						<button type="button" class="btn btn-outline btn-xs" onclick={addRow}>+ Row</button>
@@ -924,12 +930,12 @@
 				</div>
 
 				{#if csvPasteError}
-					<p class="text-error mb-2 text-xs">{csvPasteError}</p>
+					<p class="mb-2 text-xs text-error">{csvPasteError}</p>
 				{/if}
 
 				{#if chartMode === 'bar'}
-					<div class="border-base-300 overflow-x-auto rounded-lg border">
-						<table class="table-xs table w-full">
+					<div class="overflow-x-auto rounded-lg border border-base-300">
+						<table class="table w-full table-xs">
 							<thead>
 								<tr class="bg-base-200">
 									{#each barTable.headers as _h, colIdx (colIdx)}
@@ -938,11 +944,11 @@
 												<input
 													type="text"
 													bind:value={barTable.headers[colIdx]}
-													class="input input-ghost input-xs focus:bg-base-100 min-w-12 flex-1 px-1 text-xs font-semibold"
+													class="input min-w-12 flex-1 input-ghost px-1 text-xs font-semibold input-xs focus:bg-base-100"
 												/>
 												<button
 													type="button"
-													class="btn btn-ghost text-base-content/30 btn-xs hover:text-primary shrink-0 px-0.5"
+													class="btn shrink-0 btn-ghost px-0.5 text-base-content/30 btn-xs hover:text-primary"
 													onclick={(e) => openColModal(e, colIdx)}
 													title="Column settings"
 												>
@@ -967,7 +973,7 @@
 															? 'date'
 															: 'text'}
 													bind:value={row[colIdx]}
-													class="input input-ghost input-xs focus:bg-base-100 w-full min-w-12 px-2 text-xs
+													class="input w-full min-w-12 input-ghost px-2 text-xs input-xs focus:bg-base-100
 														{colType === 'number' ? 'text-right tabular-nums' : ''}"
 												/>
 											</td>
@@ -975,7 +981,7 @@
 										<td class="w-6 p-0">
 											<button
 												type="button"
-												class="btn btn-ghost text-error btn-xs px-1 opacity-0 group-hover:opacity-100"
+												class="btn btn-ghost px-1 text-error opacity-0 btn-xs group-hover:opacity-100"
 												onclick={() => removeRow(rowIdx)}
 												title="Delete row"
 											>
@@ -988,8 +994,8 @@
 						</table>
 					</div>
 				{:else}
-					<div class="border-base-300 overflow-x-auto rounded-lg border">
-						<table class="table-xs table w-full">
+					<div class="overflow-x-auto rounded-lg border border-base-300">
+						<table class="table w-full table-xs">
 							<thead>
 								<tr class="bg-base-200">
 									{#each lineTable.headers as _h, colIdx (colIdx)}
@@ -998,11 +1004,11 @@
 												<input
 													type="text"
 													bind:value={lineTable.headers[colIdx]}
-													class="input input-ghost input-xs focus:bg-base-100 min-w-12 flex-1 px-1 text-xs font-semibold"
+													class="input min-w-12 flex-1 input-ghost px-1 text-xs font-semibold input-xs focus:bg-base-100"
 												/>
 												<button
 													type="button"
-													class="btn btn-ghost text-base-content/30 btn-xs hover:text-primary shrink-0 px-0.5"
+													class="btn shrink-0 btn-ghost px-0.5 text-base-content/30 btn-xs hover:text-primary"
 													onclick={(e) => openColModal(e, colIdx)}
 													title="Column settings"
 												>
@@ -1027,7 +1033,7 @@
 															? 'date'
 															: 'text'}
 													bind:value={row[colIdx]}
-													class="input input-ghost input-xs focus:bg-base-100 w-full min-w-12 px-2 text-xs
+													class="input w-full min-w-12 input-ghost px-2 text-xs input-xs focus:bg-base-100
 														{colType === 'number' ? 'text-right tabular-nums' : ''}"
 												/>
 											</td>
@@ -1035,7 +1041,7 @@
 										<td class="w-6 p-0">
 											<button
 												type="button"
-												class="btn btn-ghost text-error btn-xs px-1 opacity-0 group-hover:opacity-100"
+												class="btn btn-ghost px-1 text-error opacity-0 btn-xs group-hover:opacity-100"
 												onclick={() => removeRow(rowIdx)}
 												title="Delete row"
 											>
@@ -1053,7 +1059,7 @@
 	</div>
 
 	<div>
-		<p class="text-base-content/50 mb-1 text-xs">Examples</p>
+		<p class="mb-1 text-xs text-base-content/50">Examples</p>
 		<div class="flex flex-wrap gap-1">
 			{#if chartMode === 'bar'}
 				<button type="button" class="btn btn-outline btn-xs" onclick={loadBarExample1}>

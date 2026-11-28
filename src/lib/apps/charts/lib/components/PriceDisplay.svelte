@@ -46,7 +46,7 @@
 	</div>
 
 	<!-- Offer Price -->
-	<div class="{mainPriceClass} text-primary font-bold">
+	<div class="{mainPriceClass} font-bold text-primary">
 		{formatPrice(price, currency)}
 	</div>
 </div>

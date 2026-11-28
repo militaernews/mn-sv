@@ -60,3 +60,21 @@ describe('brand template', () => {
 		expect(svg).toContain('viewBox="0 0 1600 900"');
 	});
 });
+
+test('umlaut glyphs do not inflate the layout of later lines', async () => {
+	const fontBuffer = await Bun.file('static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+	const svg = renderBrandSvg({
+		...base,
+		line1: 'ä',
+		line2: 'NEWS',
+		fontBuffer,
+		outlineText: true
+	});
+	const starts = [...svg.matchAll(/<path d="M([\d.]+) [^"]+" fill="#f2fbff"\/>/g)].map((match) =>
+		Number(match[1])
+	);
+	// One glyph on line 1, four on line 2; all five stay centred on the 1600px canvas.
+	expect(starts).toHaveLength(5);
+	expect(Math.min(...starts)).toBeGreaterThan(500);
+	expect(Math.max(...starts)).toBeLessThan(1100);
+});

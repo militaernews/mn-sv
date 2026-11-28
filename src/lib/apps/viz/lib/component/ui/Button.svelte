@@ -40,7 +40,7 @@
 
 {#snippet content()}
 	{#if loading}
-		<span class="loading loading-spinner loading-sm"></span>
+		<span class="loading loading-sm loading-spinner"></span>
 	{:else if Icon}
 		<Icon class={iconSize} />
 	{/if}

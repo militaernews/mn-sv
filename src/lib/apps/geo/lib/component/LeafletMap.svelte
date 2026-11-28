@@ -301,26 +301,26 @@
 		class="animate-in fade-in slide-in-from-left-2 absolute bottom-4 left-4 z-[400] flex flex-col gap-2 duration-500"
 	>
 		<button
-			class="btn btn-xs btn-glass hover:bg-base-300/50 transition-all duration-200 hover:shadow-md"
+			class="btn-glass btn transition-all duration-200 btn-xs hover:bg-base-300/50 hover:shadow-md"
 			onclick={() => setLayer('osm')}
 		>
 			OSM
 		</button>
 		<button
-			class="btn btn-xs btn-glass hover:bg-base-300/50 transition-all duration-200 hover:shadow-md"
+			class="btn-glass btn transition-all duration-200 btn-xs hover:bg-base-300/50 hover:shadow-md"
 			onclick={() => setLayer('satellite')}
 		>
 			Satellite
 		</button>
 		<button
-			class="btn btn-xs btn-glass hover:bg-base-300/50 transition-all duration-200 hover:shadow-md"
+			class="btn-glass btn transition-all duration-200 btn-xs hover:bg-base-300/50 hover:shadow-md"
 			onclick={() => setLayer('topo')}
 		>
 			Topo
 		</button>
 		<button
 			class="btn btn-xs {showStreetViewPlaces
-				? 'btn-primary shadow-md'
+				? 'shadow-md btn-primary'
 				: 'btn-glass'} transition-all duration-200 hover:shadow-md"
 			onclick={() => (showStreetViewPlaces = !showStreetViewPlaces)}
 		>
@@ -328,7 +328,7 @@
 		</button>
 		<button
 			class="btn btn-xs {isPlacingMarker
-				? 'btn-success shadow-md'
+				? 'shadow-md btn-success'
 				: 'btn-glass'} transition-all duration-200 hover:shadow-md"
 			onclick={() => (isPlacingMarker = !isPlacingMarker)}
 		>
@@ -338,7 +338,7 @@
 
 	{#if isPlacingMarker}
 		<div
-			class="absolute top-4 left-1/2 z-[400] -translate-x-1/2 animate-pulse rounded-lg bg-blue-600 px-4 py-2 text-white shadow-lg"
+			class="absolute top-4 left-1/2 z-[400] -translate-x-1/2 animate-pulse rounded-lg bg-[var(--accent)] px-4 py-2 text-white shadow-lg"
 		>
 			Click on map to place marker
 		</div>
