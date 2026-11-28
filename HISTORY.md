@@ -11,3 +11,9 @@ The three tools moved into this repository with **full, un-squashed history** vi
 Verified by comparing every commit ID reachable from each old tip against `git rev-list HEAD`: no commit is missing.
 
 `newsmix`, `tartaros` and `litfass` remain separate apps/bots and were intentionally not moved here.
+
+## tg-nn
+
+The Newsmix bot and web app were moved from `militaernews/tg-nn` into `tg-nn/` with
+`git subtree add`, preserving all 90 commits (including the earlier `PXNX/mix-sv` history under
+`tg-nn/mix/`). Verification: every source commit is reachable with `git merge-base --is-ancestor`.

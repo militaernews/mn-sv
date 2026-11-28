@@ -12,6 +12,18 @@
 		channels: number;
 		projects: number;
 		docs: number;
+		subscriptions: {
+			active: number;
+			pro: number;
+			max: number;
+			stars: number;
+			renewals: number;
+			expiring7d: number;
+			new7d: number;
+			mcpCalls: number;
+			mcpExports: number;
+			payments: number;
+		};
 	} | null = $state(null);
 
 	onMount(async () => {
@@ -62,6 +74,42 @@
 					>
 				</li>
 			</ul>
+
+			<h3 class="mt-7 text-base font-extrabold text-[var(--strong)]">{s('adminSubsTitle')}</h3>
+			<ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+				<li class="rounded-xl bg-[var(--bg-2)] p-4 text-center">
+					<strong class="block text-2xl text-[var(--accent)]">{stats.subscriptions.active}</strong>
+					<span class="text-xs text-[var(--muted)]">{s('adminSubsActive')}</span>
+				</li>
+				<li class="rounded-xl bg-[var(--bg-2)] p-4 text-center">
+					<strong class="block text-2xl text-[var(--accent)]"
+						>{stats.subscriptions.pro} / {stats.subscriptions.max}</strong
+					>
+					<span class="text-xs text-[var(--muted)]">{s('adminSubsPro')} / {s('adminSubsMax')}</span>
+				</li>
+				<li class="rounded-xl bg-[var(--bg-2)] p-4 text-center">
+					<strong class="block text-2xl text-[var(--accent)]">{stats.subscriptions.stars}</strong>
+					<span class="text-xs text-[var(--muted)]">{s('adminSubsRevenue')}</span>
+				</li>
+				<li class="rounded-xl bg-[var(--bg-2)] p-4 text-center">
+					<strong class="block text-2xl text-[var(--accent)]">{stats.subscriptions.renewals}</strong
+					>
+					<span class="text-xs text-[var(--muted)]">{s('adminSubsRenewals')}</span>
+				</li>
+				<li class="rounded-xl bg-[var(--bg-2)] p-4 text-center">
+					<strong class="block text-2xl text-[var(--accent)]"
+						>{stats.subscriptions.expiring7d}</strong
+					>
+					<span class="text-xs text-[var(--muted)]">{s('adminSubsExpiring')}</span>
+				</li>
+				<li class="rounded-xl bg-[var(--bg-2)] p-4 text-center">
+					<strong class="block text-2xl text-[var(--accent)]"
+						>{stats.subscriptions.mcpExports}</strong
+					>
+					<span class="text-xs text-[var(--muted)]">{s('adminSubsMcp')}</span>
+				</li>
+			</ul>
+			<p class="mt-2 text-xs text-[var(--muted)]">{s('adminSubsNote')}</p>
 		</section>
 	{/key}
 {/if}
