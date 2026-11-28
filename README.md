@@ -9,8 +9,8 @@ The projects and their texts are in `src/lib/projects.ts`; pictures are in `stat
 handbook lives in `src/lib/docs/` with an English translation in `src/lib/docs/en/` and is rendered
 by `src/lib/server/docs.ts`.
 
-The header leads to `/settings` (language and appearance), `/changelog` (date-grouped changes) and
-`/about` (support contact and the four `/legal/*` pages). The legal texts live in
+The header leads to `/settings` (language and appearance) and `/about` (support contact and the four
+`/legal/*` pages); the handbook is linked from About and the changelog from Settings. The legal texts live in
 `src/lib/legal/{de,en}/`; operator details are still marked as TODO placeholders.
 
 The three tools live in `apps/viz`, `apps/geo` and `apps/charts` as Bun workspaces, with their full
@@ -45,7 +45,6 @@ are linked with their licences rather than fetched.
 
 In viz, Max subscribers and admins additionally see an **Origin & reposts** timeline in the result
 details: every channel that posted the same image, oldest first, with links to each post.
-
 
 `/geo`, `/viz`, `/charts` and the Newsmix web app require a Telegram admin login or an active
 Pro/Max pass. Access is a signed `mn-access` cookie (set when a Stars payment is activated, or by
