@@ -78,7 +78,7 @@
 							<strong class="block truncate text-sm">{file.name}</strong>
 							<span class="text-xs text-[var(--muted)]">{file.description}</span>
 						</div>
-						<a class="btn btn-ghost btn-sm ml-auto" href={`/brand/${file.name}`} download>
+						<a class="btn ml-auto btn-ghost btn-sm" href={`/brand/${file.name}`} download>
 							<IconDownload class="size-4" />
 							{s('brandDownload')}
 						</a>
@@ -102,7 +102,7 @@
 							<strong class="block truncate text-sm">{file.name}</strong>
 							<span class="text-xs text-[var(--muted)]">{file.description}</span>
 						</div>
-						<a class="btn btn-ghost btn-sm ml-auto" href={`/${file.name}`} download>
+						<a class="btn ml-auto btn-ghost btn-sm" href={`/${file.name}`} download>
 							<IconDownload class="size-4" />
 							{s('brandDownload')}
 						</a>
@@ -119,27 +119,27 @@
 			<div class="mt-4 grid gap-3 sm:grid-cols-2">
 				<label class="text-sm font-semibold"
 					>{s('brandLine1')}<input
-						class="input input-bordered w-full"
+						class="input-bordered input w-full"
 						bind:value={line1}
 						maxlength="40"
 					/></label
 				>
 				<label class="text-sm font-semibold"
 					>{s('brandLine2')}<input
-						class="input input-bordered w-full"
+						class="input-bordered input w-full"
 						bind:value={line2}
 						maxlength="40"
 					/></label
 				>
 				<label class="text-sm font-semibold sm:col-span-2"
 					>{s('brandSubline')}<input
-						class="input input-bordered w-full"
+						class="input-bordered input w-full"
 						bind:value={subline}
 						maxlength="80"
 					/></label
 				>
 				<label class="text-sm font-semibold"
-					>{s('brandVariant')}<select class="select select-bordered w-full" bind:value={variant}
+					>{s('brandVariant')}<select class="select-bordered select w-full" bind:value={variant}
 						><option value="wide">{s('brandWide')}</option><option value="talk"
 							>{s('brandTalk')}</option
 						></select
@@ -172,7 +172,7 @@
 					<img src={pngUrl} alt="Brand preview" class="mx-auto max-h-80 w-auto" />
 					<div class="mt-3 flex flex-wrap gap-2">
 						<a class="btn btn-sm" href={svgUrl} download={`mn-${variant}.svg`}>{s('brandSvg')}</a>
-						<a class="btn btn-sm btn-primary" href={pngUrl} download={`mn-${variant}.png`}
+						<a class="btn btn-primary btn-sm" href={pngUrl} download={`mn-${variant}.png`}
 							>{s('brandPng')}</a
 						>
 					</div>

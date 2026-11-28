@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
-	import IconChevronRight from '~icons/lucide/chevron-right';
 	import IconCheck from '~icons/lucide/check';
 	import IconSend from '~icons/lucide/send';
 	import IconExternal from '~icons/lucide/external-link';
@@ -22,7 +21,6 @@
 		CHANNEL_STATS,
 		CONTACT,
 		PROJECTS,
-		UI,
 		type Project,
 		type ProjectKind
 	} from './projects.js';
@@ -42,12 +40,6 @@
 		description: s('uiDescription'),
 		eyebrow: s('uiEyebrow'),
 		lead: s('uiLead'),
-		flowTitle: s('uiFlowTitle'),
-		flow: UI[lang].flow.map((step, i) => ({
-			...step,
-			label: s(`flow${i}Label`),
-			detail: s(`flow${i}Detail`)
-		})),
 		toolsTitle: s('uiToolsTitle'),
 		toolsText: s('uiToolsText'),
 		gamesTitle: s('uiGamesTitle'),
@@ -198,11 +190,10 @@
 				<span
 					class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-1.5 text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase shadow-sm"
 				>
-					<span class="size-1.5 rounded-full bg-[var(--accent)]"></span>
 					{ui.eyebrow}
 				</span>
 				<img
-					src="/img/mn.webp"
+					src="/img/mn.svg"
 					alt="MilitärNews"
 					width="176"
 					height="176"
@@ -234,81 +225,6 @@
 					</a>
 				</div>
 			</header>
-
-			<section id="flow" aria-labelledby="flow-title" class="scroll-mt-24">
-				<div
-					class="relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] shadow-sm {inTg
-						? 'p-4'
-						: 'p-6 sm:p-8'}"
-				>
-					<div
-						class="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full border border-[var(--ring)]"
-					></div>
-					<div class="relative text-center">
-						<span
-							class="inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[0.65rem] font-bold tracking-widest text-[var(--accent)] uppercase"
-						>
-							<span class="size-1.5 animate-pulse rounded-full bg-[var(--accent)]"></span>
-							{s('homeHowItWorks')}
-						</span>
-						<h2
-							id="flow-title"
-							class="mt-3 text-xl font-extrabold text-[var(--strong)] sm:text-2xl"
-						>
-							{ui.flowTitle}
-						</h2>
-					</div>
-
-					<ol class="relative mt-10 flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-0">
-						{#each ui.flow as step, index (step.label)}
-							{@const adStep = index === 4}
-							{@const StepIcon = step.icon}
-							<li
-								class="relative flex flex-1 flex-row items-center gap-4 lg:flex-col lg:items-center lg:gap-0 lg:text-center"
-							>
-								<!-- Animated track from this node to the next one -->
-								{#if index < ui.flow.length - 1}
-									<div
-										class="flow-track absolute top-7 left-1/2 z-0 hidden h-0.5 w-full lg:block"
-										aria-hidden="true"
-									></div>
-								{/if}
-								<div class="relative z-10 shrink-0">
-									<div
-										class="grid size-14 place-items-center rounded-2xl border shadow-lg transition-transform duration-300 hover:scale-110"
-										class:border-[var(--accent)]={adStep}
-										class:bg-[var(--accent)]={adStep}
-										class:text-[var(--accent-ink)]={adStep}
-										class:shadow-[0_0_2rem_var(--ring)]={adStep}
-										class:border-[var(--line)]={!adStep}
-										class:bg-[var(--card)]={!adStep}
-										class:text-[var(--accent)]={!adStep}
-									>
-										<StepIcon class="size-6" aria-hidden="true" />
-									</div>
-									<span
-										class="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-[0.65rem] font-extrabold text-[var(--muted)]"
-									>
-										{index + 1}
-									</span>
-								</div>
-								<div class="min-w-0 lg:mt-4 lg:px-1">
-									<div class="text-sm font-extrabold" class:text-[var(--accent)]={adStep}>
-										{step.label}
-									</div>
-									<div class="mt-0.5 text-xs leading-snug text-[var(--muted)]">{step.detail}</div>
-								</div>
-								{#if index < ui.flow.length - 1}
-									<IconChevronRight
-										class="size-5 shrink-0 rotate-90 text-[var(--accent)] lg:hidden"
-										aria-hidden="true"
-									/>
-								{/if}
-							</li>
-						{/each}
-					</ol>
-				</div>
-			</section>
 
 			<section
 				id="tools"

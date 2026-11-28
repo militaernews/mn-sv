@@ -1,5 +1,44 @@
 @import 'tailwindcss';
 
+/* App pages (viz/geo/charts) were written for daisyUI. Use one theme whose colours
+   point at the MilitärNews variables, so they follow the site's light/dark setting. */
+@plugin 'daisyui' {
+	themes: mn --default;
+}
+@plugin 'daisyui/theme' {
+	name: 'mn';
+	default: true;
+	color-scheme: light dark;
+	--color-base-100: var(--card);
+	--color-base-200: var(--bg-2);
+	--color-base-300: var(--line);
+	--color-base-content: var(--ink);
+	--color-primary: var(--accent);
+	--color-primary-content: var(--accent-ink);
+	--color-secondary: var(--accent);
+	--color-secondary-content: var(--accent-ink);
+	--color-accent: var(--accent);
+	--color-accent-content: var(--accent-ink);
+	--color-neutral: var(--strong);
+	--color-neutral-content: var(--accent-ink);
+	--color-info: var(--accent);
+	--color-info-content: var(--accent-ink);
+	--color-success: #2f9e6f;
+	--color-success-content: #ffffff;
+	--color-warning: #b07d16;
+	--color-warning-content: #ffffff;
+	--color-error: #d2544a;
+	--color-error-content: #ffffff;
+	--radius-selector: 2rem;
+	--radius-field: 0.75rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
 @font-face {
 	font-family: 'Baloo 2';
 	src: url('/fonts/baloo-2-latin-400-normal.woff2') format('woff2');
@@ -34,6 +73,12 @@
 @font-face {
 	font-family: 'BlackedOut';
 	src: url('/fonts/BlackedOut-Regular.otf') format('opentype');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Noto Sans';
+	src: url('/fonts/NotoSans-Regular.ttf') format('truetype');
+	font-weight: 400;
 	font-display: swap;
 }
 @theme {
@@ -302,4 +347,39 @@ body {
 }
 .animate-slide-up {
 	animation: slide-up 0.25s ease-out;
+}
+
+/* The app subpages use the same type as the rest of mn-sv. */
+[data-mn-app] {
+	font-family: var(--font-sans);
+	color: var(--ink);
+}
+[data-mn-app] h1,
+[data-mn-app] h2,
+[data-mn-app] h3,
+[data-mn-app] .font-display,
+[data-mn-app] .brand-name {
+	font-family: var(--font-display);
+	letter-spacing: 0.02em;
+}
+[data-mn-app] svg text,
+[data-mn-app] .axis-label,
+[data-mn-app] .tick text {
+	font-family: 'Noto Sans', sans-serif;
+}
+
+/* Exported chart/map images get the same fonts, including inside cloned SVGs. */
+[data-export-chart],
+[data-export-map] {
+	font-family: var(--font-sans);
+}
+[data-export-chart] h1,
+[data-export-chart] h2,
+[data-export-chart] h3,
+[data-export-chart] .brand-name {
+	font-family: var(--font-display);
+}
+[data-export-chart] svg text,
+[data-export-map] svg text {
+	font-family: 'Noto Sans', sans-serif;
 }

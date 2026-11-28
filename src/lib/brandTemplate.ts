@@ -49,15 +49,18 @@ function outlinedText(
 	const glyphs = Array.from(value).map(
 		(char) => font.charToGlyph(char) ?? font.charToGlyph(String.fromCharCode(0))
 	);
-	// getPath() rewrites advanceWidth for CFF fonts — capture widths first.
+	// opentype.js rewrites advanceWidth on cached CFF glyphs (notably ä) while drawing.
+	// Use the original widths for layout and restore them so later lines stay correct.
 	const advances = glyphs.map((glyph) => glyph.advanceWidth ?? 0);
-	const width = textWidth(font, value, size, spacing);
-	let cursor = x - width / 2;
+	const advance = advances.reduce((total, value) => total + value * scale, 0);
+	const lineWidth = advance + Math.max(0, glyphs.length - 1) * spacing;
+	let cursor = x - lineWidth / 2;
 	const paths = glyphs.map((glyph, index) => {
+		const original = glyph.advanceWidth;
 		const data = glyph.getPath(cursor, y, size)?.toPathData(1) ?? '';
-		const path = `<path d="${data}" fill="${fill}"/>`;
+		glyph.advanceWidth = original;
 		cursor += advances[index] * scale + spacing;
-		return path;
+		return `<path d="${data}" fill="${fill}"/>`;
 	});
 	return paths.join('');
 }

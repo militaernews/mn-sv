@@ -133,9 +133,9 @@
 >
 	<div class=" z-0 h-full w-full">
 		{#if isMapLoading}
-			<div class="bg-base-100 absolute inset-0 z-10 flex items-center justify-center">
+			<div class="absolute inset-0 z-10 flex items-center justify-center bg-base-100">
 				<div class="flex flex-col items-center gap-4">
-					<span class="loading loading-spinner loading-lg text-primary"></span>
+					<span class="loading loading-lg loading-spinner text-primary"></span>
 					<p class="text-base-content/70">Loading map...</p>
 				</div>
 			</div>

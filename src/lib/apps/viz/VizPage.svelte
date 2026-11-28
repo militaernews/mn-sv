@@ -456,13 +456,13 @@
 				height="96"
 				class="mb-4 size-20 rounded-full sm:size-24"
 			/>
-			<h1 class="editorial-title text-base-content text-4xl sm:text-5xl">MN Viz</h1>
-			<p class="text-base-content/60 mt-3 text-sm">Search by tags or a reference image.</p>
+			<h1 class="editorial-title text-4xl text-base-content sm:text-5xl">MN Viz</h1>
+			<p class="mt-3 text-sm text-base-content/60">Search by tags or a reference image.</p>
 		</div>
 	</div>
 
 	<!-- Header: mix-sv-style compact search bar (pill inputs, tight rows) -->
-	<div class="border-base-content/15 bg-base-100 sticky top-0 z-20 border-b">
+	<div class="sticky top-0 z-20 border-b border-base-content/15 bg-base-100">
 		<div
 			class="container mx-auto max-w-7xl px-3 {heroMode ? 'py-6' : 'py-2'} {readyForTransition
 				? 'transition-[padding] duration-150 ease-in'
@@ -472,7 +472,7 @@
 				<!-- Row 1: tag input, image upload, search - all in one row -->
 				<div
 					class="flex items-center gap-1.5 rounded-full transition-shadow {dragActive
-						? 'ring-primary ring-2'
+						? 'ring-2 ring-primary'
 						: ''}"
 					ondragenter={handleDrag}
 					ondragover={handleDrag}
@@ -571,15 +571,15 @@
 	<!-- Results -->
 	{#if isSearching}
 		<div class="container mx-auto max-w-7xl px-4 py-16">
-			<div class="text-base-content/70 flex items-center justify-center gap-2">
-				<span class="loading loading-spinner loading-md text-primary"></span>
+			<div class="flex items-center justify-center gap-2 text-base-content/70">
+				<span class="loading loading-md loading-spinner text-primary"></span>
 				<span class="text-sm">Searching…</span>
 			</div>
 		</div>
 	{:else if searchResults.length > 0}
 		<div class="fade_in container mx-auto max-w-7xl px-4 py-4">
 			<div class="mb-3 flex items-center justify-between">
-				<div class="text-base-content/70 text-sm">
+				<div class="text-sm text-base-content/70">
 					Found {searchResults.length} result{searchResults.length === 1 ? '' : 's'}
 				</div>
 			</div>
@@ -595,8 +595,8 @@
 		<div class="container mx-auto max-w-7xl px-4 py-16">
 			<div class="panel-muted mx-auto max-w-md p-12 text-center">
 				<div class="text-4xl opacity-20">🔍</div>
-				<h3 class="editorial-title text-base-content mt-4 text-lg">No matches found</h3>
-				<p class="text-base-content/60 mt-2 text-sm">
+				<h3 class="editorial-title mt-4 text-lg text-base-content">No matches found</h3>
+				<p class="mt-2 text-sm text-base-content/60">
 					Try different tags, a wider date range, or another image.
 				</p>
 			</div>

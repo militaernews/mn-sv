@@ -30,7 +30,7 @@
 		/>
 		{#if !startDate}
 			<span
-				class="text-base-content/60 pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs"
+				class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-base-content/60"
 			>
 				From
 			</span>
@@ -49,7 +49,7 @@
 		/>
 		{#if !endDate}
 			<span
-				class="text-base-content/60 pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs"
+				class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-base-content/60"
 			>
 				Until
 			</span>

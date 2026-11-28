@@ -23,7 +23,7 @@
 		class="pointer-events-none absolute z-20"
 		style="top: {circle.y}%; left: {circle.x}%; transform: translate(-50%, -50%);"
 	>
-		<div class="bg-success text-success-content animate-bounce rounded-full p-1 shadow-lg">
+		<div class="animate-bounce rounded-full bg-success p-1 text-success-content shadow-lg">
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				class="h-6 w-6"
@@ -50,7 +50,7 @@
 	></div>
 	<button
 		type="button"
-		class="btn btn-xs absolute -top-2 -left-2 z-20 rounded-full"
+		class="btn absolute -top-2 -left-2 z-20 rounded-full btn-xs"
 		class:btn-success={circle.isChecked}
 		class:btn-ghost={!circle.isChecked}
 		title="Toggle checked"

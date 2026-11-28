@@ -148,18 +148,20 @@
 </script>
 
 <div
-	class="absolute right-4 bottom-4 z-[300] flex max-h-[70vh] w-96 flex-col overflow-hidden rounded-lg border border-slate-700 bg-slate-800 shadow-2xl"
+	class="absolute right-4 bottom-4 z-[300] flex max-h-[70vh] w-96 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)] shadow-2xl"
 >
 	<!-- Header -->
-	<div class="flex items-center justify-between border-b border-slate-600 bg-slate-700 px-4 py-3">
+	<div
+		class="flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg-2)] px-4 py-3"
+	>
 		<h3 class="text-sm font-bold">Geolocalization Tools</h3>
-		<button class="btn btn-ghost btn-xs h-6 w-6 p-0" onclick={onClose}>
+		<button class="btn h-6 w-6 btn-ghost p-0 btn-xs" onclick={onClose}>
 			<FluentEmojiXMark class="size-4" />
 		</button>
 	</div>
 
 	<!-- Tool Tabs -->
-	<div class="flex border-b border-slate-600 bg-slate-700/50">
+	<div class="flex border-b border-[var(--line)] bg-[var(--bg-2)]">
 		<button
 			class="flex-1 border-b-2 px-3 py-2 text-xs font-bold transition-colors {selectedTool ===
 			'image-overlay'
@@ -193,7 +195,7 @@
 						type="file"
 						accept="image/*"
 						onchange={handleImageUpload}
-						class="file-input file-input-bordered file-input-sm w-full"
+						class="file-input-bordered file-input w-full file-input-sm"
 					/>
 				</div>
 
@@ -210,7 +212,7 @@
 						/>
 						<div class="text-xs opacity-60">{Math.round(imageOpacity * 100)}%</div>
 
-						<div class="mt-3 rounded border border-slate-600 bg-slate-700 p-2">
+						<div class="mt-3 rounded border border-[var(--line)] bg-[var(--bg-2)] p-2">
 							<img
 								src={imageUrl}
 								alt="overlay"
@@ -226,7 +228,7 @@
 					</div>
 				{:else}
 					<div
-						class="rounded border border-slate-600 bg-slate-700/50 p-4 text-center text-xs opacity-60"
+						class="rounded border border-[var(--line)] bg-[var(--bg-2)] p-4 text-center text-xs opacity-60"
 					>
 						No image selected
 					</div>
@@ -242,13 +244,13 @@
 						<input
 							type="datetime-local"
 							bind:value={sunDateTimeUtc}
-							class="input input-bordered input-sm flex-1"
+							class="input-bordered input flex-1 input-sm"
 						/>
-						<button class="btn btn-sm btn-ghost" onclick={useNow}>Now</button>
+						<button class="btn btn-ghost btn-sm" onclick={useNow}>Now</button>
 					</div>
 				</div>
 
-				<div class="space-y-2 rounded border border-slate-600 bg-slate-700 p-3">
+				<div class="space-y-2 rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 					<div class="flex justify-between text-xs">
 						<span class="opacity-70">Azimuth:</span>
 						<span class="font-mono font-bold">{sunPosition.azimuthDeg.toFixed(1)}°</span>
@@ -283,10 +285,10 @@
 						min="0"
 						step="0.1"
 						bind:value={objectHeight}
-						class="input input-bordered input-sm w-full"
+						class="input-bordered input w-full input-sm"
 					/>
 
-					<div class="rounded border border-slate-600 bg-slate-700 p-3 text-xs">
+					<div class="rounded border border-[var(--line)] bg-[var(--bg-2)] p-3 text-xs">
 						{#if shadowLength !== null}
 							Expected shadow length at the time above:
 							<span class="font-mono font-bold">{shadowLength.toFixed(2)} m</span>
@@ -306,17 +308,17 @@
 							min="0"
 							step="0.1"
 							bind:value={observedShadowLength}
-							class="input input-bordered input-sm flex-1"
+							class="input-bordered input flex-1 input-sm"
 						/>
-						<button class="btn btn-sm btn-primary" onclick={findMatchingTimes}>Find times</button>
+						<button class="btn btn-primary btn-sm" onclick={findMatchingTimes}>Find times</button>
 					</div>
 
 					{#if matchingTimes.length > 0}
-						<div class="rounded border border-slate-600 bg-slate-700 p-3 text-xs">
+						<div class="rounded border border-[var(--line)] bg-[var(--bg-2)] p-3 text-xs">
 							<div class="mb-1 font-bold">Matching times on this date (±5 min, UTC):</div>
 							<div class="flex flex-wrap gap-2">
 								{#each matchingTimes as t}
-									<span class="badge badge-primary badge-sm font-mono">{t}</span>
+									<span class="badge font-mono badge-sm badge-primary">{t}</span>
 								{/each}
 							</div>
 						</div>

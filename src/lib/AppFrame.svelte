@@ -13,12 +13,12 @@
 
 <SeoHead {title} {description} {path} />
 
-<div class="bg-base-100 fixed inset-0 z-50 flex flex-col">
-	<div class="border-base-300 flex shrink-0 items-center gap-3 border-b px-4 py-2 text-sm">
-		<a href="/" class="hover:text-accent inline-flex items-center gap-2 font-semibold">
+<div class="fixed inset-0 z-50 flex flex-col bg-base-100">
+	<div class="flex shrink-0 items-center gap-3 border-b border-base-300 px-4 py-2 text-sm">
+		<a href="/" class="inline-flex items-center gap-2 font-semibold hover:text-accent">
 			<IconArrowLeft class="size-4" /> MilitärNews
 		</a>
-		<span class="text-accent font-extrabold">{title}</span>
+		<span class="font-extrabold text-accent">{title}</span>
 		<a
 			href={src}
 			target="_blank"

@@ -30,7 +30,7 @@
 </script>
 
 <div
-	class="bg-base-100 border-base-300 absolute top-4 right-4 z-[400] flex items-center gap-3 rounded-lg border p-2 shadow-xl"
+	class="absolute top-4 right-4 z-[400] flex items-center gap-3 rounded-lg border border-base-300 bg-base-100 p-2 shadow-xl"
 >
 	<button
 		class="btn btn-sm {isActive ? 'btn-primary' : 'btn-ghost'}"

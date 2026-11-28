@@ -43,24 +43,24 @@
 </script>
 
 <div
-	class="bg-base-100 border-base-300/50 animate-in fade-in slide-in-from-top-2 absolute top-4 left-20 z-[1001] w-72 rounded-xl border p-4 shadow-lg backdrop-blur-sm duration-300"
+	class="animate-in fade-in slide-in-from-top-2 absolute top-4 left-20 z-[1001] w-72 rounded-xl border border-base-300/50 bg-base-100 p-4 shadow-lg backdrop-blur-sm duration-300"
 >
 	<div class="flex flex-col gap-4">
 		<div class="flex items-center gap-2">
-			<FluentEmojiMagnifyingGlass class="text-primary size-5" />
+			<FluentEmojiMagnifyingGlass class="size-5 text-primary" />
 			<h3 class="text-sm font-semibold tracking-tight">Infrastructure Search</h3>
 		</div>
 
 		<div class="join w-full">
 			<input
 				type="text"
-				class="input input-bordered input-sm join-item focus:ring-primary/50 flex-1 transition-all duration-200 focus:ring-2 focus:outline-none"
+				class="input-bordered input join-item flex-1 transition-all duration-200 input-sm focus:ring-2 focus:ring-primary/50 focus:outline-none"
 				placeholder="City name..."
 				bind:value={query}
 				onkeydown={(e) => e.key === 'Enter' && handleSearch()}
 			/>
 			<button
-				class="btn btn-sm btn-primary join-item hover:btn-primary-focus transition-all duration-200"
+				class="hover:btn-primary-focus btn join-item transition-all duration-200 btn-primary btn-sm"
 				onclick={handleSearch}
 			>
 				Search
@@ -70,9 +70,9 @@
 		<div class="grid grid-cols-2 gap-2">
 			{#each infrastructureTypes as type}
 				<button
-					class="btn btn-xs flex items-center justify-start gap-2 transition-all duration-200 {selectedType ===
+					class="btn flex items-center justify-start gap-2 transition-all duration-200 btn-xs {selectedType ===
 					type.id
-						? 'btn-primary shadow-md'
+						? 'shadow-md btn-primary'
 						: 'btn-ghost hover:bg-base-200'}"
 					onclick={() => (selectedType = type.id)}
 				>

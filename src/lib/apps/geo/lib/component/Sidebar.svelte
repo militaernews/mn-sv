@@ -102,17 +102,17 @@
 		<div class="dropdown dropdown-bottom">
 			<label
 				tabindex="0"
-				class="btn btn-circle btn-primary btn-md shadow-lg transition-all duration-200 ease-out hover:scale-110 hover:shadow-xl"
+				class="btn btn-circle shadow-lg transition-all duration-200 ease-out btn-md btn-primary hover:scale-110 hover:shadow-xl"
 			>
 				<FluentEmojiPlus class="size-6" />
 			</label>
 			<ul
 				tabindex="0"
-				class="dropdown-content menu bg-base-100 border-base-300/50 z-[4001] mt-3 max-h-[80vh] w-80 flex-nowrap overflow-y-auto rounded-lg border p-2 shadow-2xl backdrop-blur-sm"
+				class="dropdown-content menu z-[4001] mt-3 max-h-[80vh] w-80 flex-nowrap overflow-y-auto rounded-lg border border-base-300/50 bg-base-100 p-2 shadow-2xl backdrop-blur-sm"
 			>
 				<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Tools</li>
 				<li>
-					<button class="hover:bg-primary/10 transition-colors duration-150" onclick={onAddCircle}>
+					<button class="transition-colors duration-150 hover:bg-primary/10" onclick={onAddCircle}>
 						<FluentEmojiRoundPushpin class="size-5" />
 						Add Marker
 					</button>
@@ -121,7 +121,7 @@
 					<button
 						class="{displayLegend
 							? 'bg-primary/20 text-primary'
-							: ''} hover:bg-primary/15 transition-colors duration-150"
+							: ''} transition-colors duration-150 hover:bg-primary/15"
 						onclick={onToggleLegend}
 					>
 						<FluentEmojiEye class="size-5" />
@@ -132,7 +132,7 @@
 					<button
 						class="{isLeafletActive
 							? 'bg-primary/20 text-primary'
-							: ''} hover:bg-primary/15 transition-colors duration-150"
+							: ''} transition-colors duration-150 hover:bg-primary/15"
 						onclick={onToggleLeaflet}
 					>
 						<FluentEmojiMap class="size-5" />
@@ -143,7 +143,7 @@
 					<button
 						class="{isInfraSearchActive
 							? 'bg-primary/20 text-primary'
-							: ''} hover:bg-primary/15 transition-colors duration-150"
+							: ''} transition-colors duration-150 hover:bg-primary/15"
 						onclick={onToggleInfraSearch}
 					>
 						<FluentEmojiMagnifyingGlass class="size-5" />
@@ -157,7 +157,7 @@
 					<button
 						class="{measureMode === 'distance'
 							? 'bg-primary text-primary-content'
-							: ''} hover:bg-primary/20 transition-colors duration-150"
+							: ''} transition-colors duration-150 hover:bg-primary/20"
 						onclick={() => onToggleMeasure('distance')}
 					>
 						<FluentEmojiStraightRuler class="size-5" />
@@ -168,7 +168,7 @@
 					<button
 						class="{measureMode === 'area'
 							? 'bg-primary text-primary-content'
-							: ''} hover:bg-primary/20 transition-colors duration-150"
+							: ''} transition-colors duration-150 hover:bg-primary/20"
 						onclick={() => onToggleMeasure('area')}
 					>
 						<FluentEmojiTriangularRuler class="size-5" />
@@ -180,12 +180,12 @@
 				<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Data</li>
 				<li>
 					<button
-						class="hover:bg-primary/10 transition-colors duration-150 disabled:opacity-50"
+						class="transition-colors duration-150 hover:bg-primary/10 disabled:opacity-50"
 						onclick={onCaptureScreenshot}
 						disabled={isCapturingScreenshot}
 					>
 						{#if isCapturingScreenshot}
-							<span class="loading loading-spinner loading-xs"></span>
+							<span class="loading loading-xs loading-spinner"></span>
 						{:else}
 							<FluentEmojiFloppyDisk class="size-5" />
 						{/if}
@@ -248,7 +248,7 @@
 				</li>
 
 				{#each Object.entries(groupedMaps) as [category, maps]}
-					<div class="collapse-arrow join-item border-base-300 collapse border-b last:border-b-0">
+					<div class="collapse-arrow collapse join-item border-b border-base-300 last:border-b-0">
 						<input type="checkbox" class="min-h-0" />
 						<div
 							class="collapse-title min-h-0 px-4 py-2 text-xs font-bold tracking-wider uppercase opacity-60"
@@ -262,7 +262,7 @@
 										<div
 											class="flex items-center justify-between p-2 {selectedMapIndex ===
 												map.index && !isLeafletActive
-												? 'bg-primary/10 text-primary font-bold'
+												? 'bg-primary/10 font-bold text-primary'
 												: ''}"
 										>
 											<button
@@ -273,7 +273,7 @@
 											</button>
 											{#if map.isCustom}
 												<button
-													class="btn btn-ghost btn-xs h-6 w-6 p-0"
+													class="btn h-6 w-6 btn-ghost p-0 btn-xs"
 													onclick={(e) => {
 														e.stopPropagation();
 														onRemoveCustomMap(map.index);
@@ -293,7 +293,7 @@
 				<div class="divider my-2 opacity-10"></div>
 				<li>
 					<button
-						class="text-error hover:bg-error/10 transition-colors duration-150"
+						class="text-error transition-colors duration-150 hover:bg-error/10"
 						onclick={onClearCirclesAndLegend}
 					>
 						<FluentEmojiWastebasket class="size-5" />
@@ -307,11 +307,11 @@
 	<!-- Mobile: FAB that opens a bottom sheet -->
 	<div class="fixed bottom-5 left-5 z-[4000]">
 		<button
-			class="btn btn-circle bg-base-100/90 size-12 shadow-xl backdrop-blur-xl transition-all duration-300 hover:scale-105"
+			class="btn btn-circle size-12 bg-base-100/90 shadow-xl backdrop-blur-xl transition-all duration-300 hover:scale-105"
 			onclick={() => (showMobilePanel = !showMobilePanel)}
 		>
 			<div class="transform transition-transform duration-300 {showMobilePanel ? 'rotate-45' : ''}">
-				<FluentEmojiPlus class="text-base-content size-5" />
+				<FluentEmojiPlus class="size-5 text-base-content" />
 			</div>
 		</button>
 	</div>
@@ -320,15 +320,15 @@
 		<!-- Action buttons -->
 		<div class="mb-4 grid grid-cols-2 gap-3">
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl"
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10"
 				onclick={handleActionClick(onAddCircle)}
 			>
-				<FluentEmojiRoundPushpin class="text-primary size-6" />
+				<FluentEmojiRoundPushpin class="size-6 text-primary" />
 				<span class="text-xs">Marker</span>
 			</button>
 
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl {displayLegend
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {displayLegend
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleLegend)}
@@ -338,7 +338,7 @@
 			</button>
 
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl {isLeafletActive
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isLeafletActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleLeaflet)}
@@ -350,7 +350,7 @@
 			</button>
 
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl {isInfraSearchActive
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isInfraSearchActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleInfraSearch)}
@@ -362,28 +362,28 @@
 			</button>
 
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl"
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10"
 				onclick={handleActionClick(onCaptureScreenshot)}
 				disabled={isCapturingScreenshot}
 			>
 				{#if isCapturingScreenshot}
-					<span class="loading loading-spinner loading-sm text-primary"></span>
+					<span class="loading loading-sm loading-spinner text-primary"></span>
 				{:else}
-					<FluentEmojiFloppyDisk class="text-primary size-6" />
+					<FluentEmojiFloppyDisk class="size-6 text-primary" />
 				{/if}
 				<span class="text-xs">Screenshot</span>
 			</button>
 
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl"
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10"
 				onclick={handleActionClick(onOpenMapModal)}
 			>
-				<FluentEmojiPlus class="text-primary size-6" />
+				<FluentEmojiPlus class="size-6 text-primary" />
 				<span class="text-xs">Add Map</span>
 			</button>
 
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl {isSunToolActive
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isSunToolActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onOpenSunTool)}
@@ -393,7 +393,7 @@
 			</button>
 
 			<button
-				class="btn btn-ghost hover:bg-primary/10 h-16 flex-col gap-1 rounded-xl {isGeolocalizationActive
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isGeolocalizationActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleGeolocalization)}
@@ -412,13 +412,13 @@
 				<div class="space-y-1">
 					{#each maps as map}
 						<div
-							class="hover:bg-base-200/50 flex items-center gap-2 rounded-lg p-2 {selectedMapIndex ===
+							class="flex items-center gap-2 rounded-lg p-2 hover:bg-base-200/50 {selectedMapIndex ===
 								map.index && !isLeafletActive
 								? 'bg-primary/20'
 								: ''}"
 						>
 							{#if selectedMapIndex === map.index && !isLeafletActive}<FluentEmojiWorldMap
-									class="text-primary size-5"
+									class="size-5 text-primary"
 								/>{/if}
 							<button
 								class="flex-1 truncate text-left text-sm"
@@ -428,7 +428,7 @@
 							</button>
 							{#if map.isCustom}
 								<button
-									class="btn btn-ghost btn-xs text-error h-6 w-6 p-0"
+									class="btn h-6 w-6 btn-ghost p-0 text-error btn-xs"
 									onclick={(e) => {
 										e.stopPropagation();
 										onRemoveCustomMap(map.index);
@@ -445,7 +445,7 @@
 
 		<!-- Clear button -->
 		<button
-			class="btn btn-ghost text-error hover:bg-error/10 mt-3 w-full rounded-xl"
+			class="btn mt-3 w-full rounded-xl btn-ghost text-error hover:bg-error/10"
 			onclick={handleActionClick(onClearCirclesAndLegend)}
 		>
 			<FluentEmojiWastebasket class="size-5" />

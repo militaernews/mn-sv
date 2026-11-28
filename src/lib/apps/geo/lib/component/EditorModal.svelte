@@ -26,7 +26,7 @@
 	onclick={onCancel}
 >
 	<div
-		class="bg-base-100 text-base-content w-80 rounded p-6 shadow"
+		class="w-80 rounded bg-base-100 p-6 text-base-content shadow"
 		onclick={(e) => e.stopPropagation()}
 	>
 		<div class="mb-6 flex items-center gap-3">
@@ -41,12 +41,12 @@
 
 		<label class="form-control mb-3">
 			<span class="label-text">Headline</span>
-			<input type="text" class="input input-bordered" bind:value={circle.headline} />
+			<input type="text" class="input-bordered input" bind:value={circle.headline} />
 		</label>
 
 		<label class="form-control mb-3">
 			<span class="label-text">Text</span>
-			<input type="text" class="input input-bordered" bind:value={circle.text} />
+			<input type="text" class="input-bordered input" bind:value={circle.text} />
 		</label>
 
 		<label class="form-control mb-5">
@@ -78,7 +78,7 @@
 
 		<label class="mb-4 flex items-center gap-2">
 			<input type="checkbox" class="checkbox checkbox-success" bind:checked={circle.isChecked} />
-			<span class="text-success font-bold">Mark as Checked</span>
+			<span class="font-bold text-success">Mark as Checked</span>
 		</label>
 
 		<div class="mt-4 flex justify-end space-x-2">

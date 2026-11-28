@@ -21,7 +21,7 @@
 </script>
 
 {#if showModal}
-	<div class="modal modal-open">
+	<div class="modal-open modal">
 		<div class="modal-box w-11/12 max-w-md">
 			<div class="mb-6 flex items-center gap-3">
 				<FluentEmojiPlus class="size-5" />
@@ -36,7 +36,7 @@
 					<input
 						type="text"
 						placeholder="e.g., My Custom Map"
-						class="input input-bordered focus:input-primary w-full"
+						class="input-bordered input w-full focus:input-primary"
 						value={mapName}
 						oninput={(e) => onUpdateMapName(e.currentTarget.value)}
 					/>
@@ -50,7 +50,7 @@
 					<input
 						type="url"
 						placeholder="https://example.com/map/embed"
-						class="input input-bordered focus:input-primary w-full"
+						class="input-bordered input w-full focus:input-primary"
 						value={mapUrl}
 						oninput={(e) => onUpdateMapUrl(e.currentTarget.value)}
 					/>

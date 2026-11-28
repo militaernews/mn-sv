@@ -1,4 +1,5 @@
 import html2canvas from 'html2canvas-pro';
+import { applyExportFonts, ensureExportFonts } from '#lib/apps/exportFonts.js';
 
 export async function captureScreenshot2(): Promise<void> {
 	try {
@@ -14,12 +15,14 @@ export async function captureScreenshot2(): Promise<void> {
 		// Add temp class
 		container.classList.add('temp-screenshot');
 
+		await ensureExportFonts();
 		const canvas = await html2canvas(container, {
 			useCORS: true,
 			allowTaint: true,
 			scale: 2,
 			logging: true,
-			backgroundColor: '#ffffff',
+			backgroundColor: '#06142a',
+			onclone: (doc: Document) => applyExportFonts(doc.querySelector('#container')),
 			ignoreElements: (element: Element) => {
 				return (
 					element.classList.contains('dropdown-content') ||
