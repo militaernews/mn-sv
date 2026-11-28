@@ -1,5 +1,5 @@
 <script lang="ts">
-	import FluentTag24Regular from '~icons/fluent/tag-24-regular';
+	import IconTag from '~icons/lucide/tag';
 	import Badge from '#viz/component/ui/Badge.svelte';
 
 	interface Props {
@@ -39,7 +39,7 @@
 		{/each}
 		<div class="flex min-w-0 flex-1 items-center gap-2">
 			{#if tags.length === 0}
-				<FluentTag24Regular class="h-4 w-4 flex-shrink-0 text-base-content/60" />
+				<IconTag class="h-4 w-4 flex-shrink-0 text-base-content/60" />
 			{/if}
 			<input
 				bind:this={tagInputElement}

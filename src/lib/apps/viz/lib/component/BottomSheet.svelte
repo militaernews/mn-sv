@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import FluentDismiss24Regular from '~icons/fluent/dismiss-24-regular';
+	import IconX from '~icons/lucide/x';
 	import IconButton from '#viz/component/ui/IconButton.svelte';
 
 	let {
@@ -50,13 +50,7 @@
 					{:else}
 						<div></div>
 					{/if}
-					<IconButton
-						icon={FluentDismiss24Regular}
-						label="Close"
-						variant="subtle"
-						size="sm"
-						onclick={handleClose}
-					/>
+					<IconButton icon={IconX} label="Close" variant="subtle" size="sm" onclick={handleClose} />
 				</div>
 
 				<div class="overflow-y-auto px-5 pb-5">

@@ -19,7 +19,6 @@
 		"logos": "python3 brand/build.py && bun brand/render-icons.ts"
 	},
 	"devDependencies": {
-		"@iconify-json/fluent": "^1.2.62",
 		"@iconify-json/lucide": "1.2.161",
 		"@inlang/paraglide-js": "3.2.2",
 		"@sveltejs/adapter-vercel": "7.0.5",

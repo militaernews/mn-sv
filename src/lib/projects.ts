@@ -198,7 +198,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'newsmix',
 		kind: 'tool',
-		image: '/img/newsmix.svg',
+		image: '/img/newsmix.webp',
 		href: 'https://mix-sv.vercel.app',
 		text: {
 			de: {
@@ -234,7 +234,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'viz',
 		kind: 'tool',
-		image: '/img/viz.svg',
+		image: '/img/viz.webp',
 		href: 'https://viz-sv.vercel.app',
 		text: {
 			de: {
@@ -306,7 +306,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'litfass',
 		kind: 'bot',
-		image: '/img/litfass.svg',
+		image: '/img/litfass.webp',
 		href: 'https://t.me/litfass_advertisement_bot',
 		text: {
 			de: {
@@ -342,7 +342,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'tartaros',
 		kind: 'bot',
-		image: '/img/tartaros.svg',
+		image: '/img/tartaros.webp',
 		href: 'https://t.me/tartaros_report_bot',
 		text: {
 			de: {
