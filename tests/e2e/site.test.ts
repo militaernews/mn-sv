@@ -98,4 +98,18 @@ describe('site routes', () => {
 		expect(png.subarray(1, 4).toString()).toBe('PNG');
 		expect(png.length).toBeGreaterThan(1000);
 	});
+	test('history API is limited to Max and admins', async () => {
+		const payload = Buffer.from(
+			JSON.stringify({ uid: 42, plan: 'max', exp: Date.now() + 3_600_000 })
+		).toString('base64url');
+		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const denied = await fetch(`${origin}/viz/api/history/1`, { redirect: 'manual' });
+		expect(denied.status).toBe(403);
+		const allowed = await fetch(`${origin}/viz/api/history/1`, {
+			redirect: 'manual',
+			headers: { cookie: `mn-access=${payload}.${signature}` }
+		});
+		// The backend may be unreachable in tests, but authorization must pass first.
+		expect(allowed.status).not.toBe(403);
+	});
 });

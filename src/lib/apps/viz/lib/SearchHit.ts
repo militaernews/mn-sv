@@ -8,6 +8,8 @@ export interface Link {
 }
 
 export interface SearchHit {
+	/** Media item id in viz-rs, used for the origin/repost history (paid feature). */
+	item_id?: number;
 	thumb_url: string;
 	/** 1.0 for an exact hash/caption match, otherwise hash or CLIP similarity. */
 	score: number;
