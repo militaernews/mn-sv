@@ -126,6 +126,8 @@
 		>
 			<a class="text-[var(--accent)] hover:underline" href="/settings">{s('navSettings')}</a>
 			<a class="text-[var(--accent)] hover:underline" href="/docs">{s('navDocs')}</a>
+			<a class="text-[var(--accent)] hover:underline" href="/about/licenses">{s('aboutLicenses')}</a
+			>
 			<a class="text-[var(--accent)] hover:underline" href="/legal/imprint">
 				{s('footerLegal')}
 			</a>

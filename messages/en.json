@@ -151,5 +151,9 @@
 	"loginGoogle": "Continue with Google",
 	"loginGoogleConfigured": "Google login is not configured on this instance.",
 	"loginTelegramConfigured": "Telegram login is not configured on this instance.",
-	"loginError": "Sign-in failed. Please try again."
+	"loginError": "Sign-in failed. Please try again.",
+	"aboutLicenses": "Sources & licences",
+	"aboutLicensesText": "Maps, satellite imagery and external data come from these providers. The list follows MiniMap’s attributions and adds geo’s map sources.",
+	"aboutLicensesIntegrated": "Used directly in geo",
+	"aboutLicensesLinked": "Linked datasets and providers"
 }

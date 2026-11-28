@@ -24,6 +24,13 @@ export interface FlightData {
 	timestamp: number;
 }
 
+export interface InfrastructureData {
+	name: string;
+	kind: string;
+	lat: number;
+	lng: number;
+}
+
 export interface VesselData {
 	mmsi: string;
 	name: string;
@@ -212,6 +219,84 @@ function getMockMaritimeData(bounds: {
 }
 
 /**
+ * adsb.lol - free live aircraft positions (credited on minimap.technology/attributions/).
+ */
+export async function fetchADSBLolData(bounds: {
+	north: number;
+	south: number;
+	east: number;
+	west: number;
+}): Promise<FlightData[]> {
+	try {
+		const lat = (bounds.north + bounds.south) / 2;
+		const lon = (bounds.east + bounds.west) / 2;
+		const distance = Math.max(
+			10,
+			Math.min(
+				250,
+				Math.ceil(Math.max(bounds.north - bounds.south, bounds.east - bounds.west) * 55)
+			)
+		);
+		const response = await fetch(`https://api.adsb.lol/v2/lat/${lat}/lon/${lon}/dist/${distance}`);
+		if (!response.ok) throw new Error(`adsb.lol API error: ${response.statusText}`);
+		const data = await response.json();
+		return (data.ac || [])
+			.filter(
+				(aircraft: any) => typeof aircraft.lat === 'number' && typeof aircraft.lon === 'number'
+			)
+			.map((aircraft: any) => ({
+				icao: aircraft.hex || '',
+				callsign: aircraft.flight?.trim() || aircraft.hex || 'N/A',
+				lat: aircraft.lat,
+				lng: aircraft.lon,
+				altitude: aircraft.alt_baro || 0,
+				speed: aircraft.gs || 0,
+				heading: aircraft.track || 0,
+				timestamp: Date.now()
+			}));
+	} catch (error) {
+		console.error('adsb.lol fetch error:', error);
+		return [];
+	}
+}
+
+/**
+ * OpenStreetMap infrastructure via Overpass: power plants, substations and data centres.
+ */
+export async function fetchOSMInfrastructure(bounds: {
+	north: number;
+	south: number;
+	east: number;
+	west: number;
+}): Promise<InfrastructureData[]> {
+	const query = `[out:json][timeout:20];(
+    node["power"="plant"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+    node["power"="substation"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+    node["man_made"="data_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+  );out center 200;`;
+	try {
+		const response = await fetch('https://overpass-api.de/api/interpreter', {
+			method: 'POST',
+			body: new URLSearchParams({ data: query }),
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+		});
+		if (!response.ok) throw new Error(`Overpass API error: ${response.statusText}`);
+		const data = await response.json();
+		return (data.elements || [])
+			.filter((element: any) => typeof element.lat === 'number' && typeof element.lon === 'number')
+			.map((element: any) => ({
+				name: element.tags?.name || element.tags?.['power'] || 'OSM object',
+				kind: element.tags?.power || element.tags?.man_made || 'infrastructure',
+				lat: element.lat,
+				lng: element.lon
+			}));
+	} catch (error) {
+		console.error('Overpass fetch error:', error);
+		return [];
+	}
+}
+
+/**
  * Kombinierte Datenabfrage für alle Quellen
  */
 export async function fetchAllDataSources(
@@ -221,23 +306,27 @@ export async function fetchAllDataSources(
 		includeFires?: boolean;
 		includeFlights?: boolean;
 		includeVessels?: boolean;
+		includeInfrastructure?: boolean;
 	} = {}
 ): Promise<{
 	fires: FireData[];
 	flights: FlightData[];
 	vessels: VesselData[];
+	infrastructure: InfrastructureData[];
 }> {
-	const [fires, flights, vessels] = await Promise.all([
+	const [fires, flights, vessels, infrastructure] = await Promise.all([
 		options.includeFires && options.nasaApiKey
 			? fetchNASAFirmsData(bounds, options.nasaApiKey)
 			: Promise.resolve([]),
-		options.includeFlights ? fetchADSBExchangeData(bounds) : Promise.resolve([]),
-		options.includeVessels ? fetchMaritimeTrackerData(bounds) : Promise.resolve([])
+		options.includeFlights ? fetchADSBLolData(bounds) : Promise.resolve([]),
+		options.includeVessels ? fetchMaritimeTrackerData(bounds) : Promise.resolve([]),
+		options.includeInfrastructure ? fetchOSMInfrastructure(bounds) : Promise.resolve([])
 	]);
 
 	return {
 		fires: fires || [],
 		flights: flights || [],
-		vessels: vessels || []
+		vessels: vessels || [],
+		infrastructure: infrastructure || []
 	};
 }
