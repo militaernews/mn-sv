@@ -168,5 +168,21 @@
 	"brandWatermarkDefault": "MilitärNews (green/white)",
 	"brandWatermarkNone": "None",
 	"brandWatermarkCustom": "Custom image (admins)",
-	"brandWatermarkAdminOnly": "Custom watermarks are only available to admins."
+	"brandWatermarkAdminOnly": "Custom watermarks are only available to admins.",
+	"profileTitle": "Profile",
+	"profileText": "Your account, plan and tools.",
+	"profileLogin": "Sign in to see your profile.",
+	"profilePlan": "Plan",
+	"profileActiveUntil": "Active until",
+	"profileUsesToday": "Uses today",
+	"profileDocs": "Handbook",
+	"profileWatermark": "Watermark",
+	"profileWatermarkText": "Set the default watermark for your exports. Custom images are available to admins and Max subscribers.",
+	"profileReferral": "Invite friends",
+	"profileReferralText": "Share your link. When someone activates a pass through it, it is counted here.",
+	"profileInvited": "Invited",
+	"profileConverted": "With a pass",
+	"profileCopy": "Copy link",
+	"profileCopied": "Copied",
+	"profileNoAccess": "Sign in with Telegram or Google."
 }

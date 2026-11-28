@@ -32,13 +32,16 @@
 	let font = $state<'hp' | 'blackout' | 'noto'>('hp');
 	let watermark = $state<'mn' | 'none' | 'custom'>('mn');
 	let watermarkData = $state('');
-	let admin = $state(false);
+	let customAllowed = $state(false);
 
 	onMount(async () => {
 		const response = await fetch('/api/brand/config', {
 			headers: { 'x-telegram-init-data': getInitData() }
 		});
-		if (response.ok) admin = (await response.json()).admin;
+		if (response.ok) customAllowed = (await response.json()).custom;
+		const saved = localStorage.getItem('mn-watermark');
+		watermark = saved === 'none' || saved === 'custom' ? saved : 'mn';
+		watermarkData = localStorage.getItem('mn-watermark-data') ?? '';
 	});
 
 	function pickWatermark(event: Event) {
@@ -185,7 +188,7 @@
 					>
 						<option value="mn">{s('brandWatermarkDefault')}</option>
 						<option value="none">{s('brandWatermarkNone')}</option>
-						{#if admin}<option value="custom">{s('brandWatermarkCustom')}</option>{/if}
+						{#if customAllowed}<option value="custom">{s('brandWatermarkCustom')}</option>{/if}
 					</select></label
 				>
 			</div>
@@ -197,9 +200,6 @@
 						accept="image/png,image/jpeg,image/webp,image/svg+xml"
 						onchange={pickWatermark}
 					/>
-					{#if !admin}<p class="mt-1 text-xs text-[var(--muted)]">
-							{s('brandWatermarkAdminOnly')}
-						</p>{/if}
 				</div>
 			{/if}
 			<div class="mt-4 flex flex-wrap gap-2">

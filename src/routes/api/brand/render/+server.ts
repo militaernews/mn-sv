@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { renderBrandSvg, type BrandInput, type BrandVariant } from '#lib/brandTemplate.js';
-import { isAdminRequest } from '#lib/server/access.js';
+import { isAdminRequest, readAccess } from '#lib/server/access.js';
 
 export async function POST({ request, cookies }) {
 	const body = (await request.json()) as Partial<BrandInput>;
@@ -25,7 +25,8 @@ export async function POST({ request, cookies }) {
 	const watermark: BrandInput['watermark'] =
 		watermarkRaw === 'none' || watermarkRaw === 'custom' ? watermarkRaw : 'mn';
 	let watermarkData: string | undefined;
-	if (watermark === 'custom' && isAdminRequest(request, cookies)) {
+	const access = readAccess(cookies);
+	if (watermark === 'custom' && (isAdminRequest(request, cookies) || access?.plan === 'max')) {
 		const candidate = body.watermarkData ?? '';
 		if (
 			candidate.length <= 1_500_000 &&

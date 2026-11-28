@@ -105,12 +105,18 @@
 			<div class="flex items-center gap-1">
 				{#if user}
 					<a
-						href="/auth/logout"
+						href="/profile"
 						class="hidden items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:flex"
-						title={s('navLogout')}
+						title={s('profileTitle')}
 					>
 						<IconUser class="size-4" aria-hidden="true" />
 						<span class="max-w-24 truncate">{user.name}</span>
+					</a>
+					<a
+						href="/auth/logout"
+						class="hidden size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:grid"
+						title={s('navLogout')}
+					>
 						<IconLogOut class="size-3.5" aria-hidden="true" />
 					</a>
 				{:else}
@@ -168,12 +174,12 @@
 						</a>
 					{/each}
 					<a
-						href={user ? '/auth/logout' : '/login'}
+						href={user ? '/profile' : '/login'}
 						onclick={() => (menuOpen = false)}
 						class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)] px-3 py-2.5 text-sm font-bold text-[var(--accent)]"
 					>
 						<IconUser class="size-4" aria-hidden="true" />
-						{user ? s('navLogout') + ': ' + user.name : s('navLogin')}
+						{user ? s('profileTitle') : s('navLogin')}
 					</a>
 				</div>
 			</nav>
