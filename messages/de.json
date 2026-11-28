@@ -159,5 +159,9 @@
 	"adminSubsRenewals": "Verlängerungen",
 	"adminSubsExpiring": "Laufen in 7 Tagen ab",
 	"adminSubsMcp": "MCP-Exporte",
-	"adminSubsNote": "Aus bestätigten Telegram-Stars-Zahlungen (letzte 100 Updates) und lokaler MCP-Nutzung."
+	"adminSubsNote": "Aus bestätigten Telegram-Stars-Zahlungen (letzte 100 Updates) und lokaler MCP-Nutzung.",
+	"gateChecking": "Zugriff wird geprüft…",
+	"gateTitle": "Nur für Abonnenten",
+	"gateText": "Dieses Werkzeug ist für Admins sowie Pro- und Max-Abonnenten. Melde dich mit Telegram an oder schalte ein Abo frei.",
+	"gateRemaining": "Verbleibende Nutzungen heute"
 }

@@ -4,6 +4,8 @@ import { createSession, verifyGoogleState } from '#lib/server/auth.js';
 export const prerender = false;
 
 export async function GET({ url, cookies }) {
+	const next = cookies.get('mn-next') || '/';
+	cookies.delete('mn-next', { path: '/' });
 	if (!verifyGoogleState(cookies, url.searchParams.get('state')))
 		redirect(302, '/login?error=state');
 
@@ -44,5 +46,5 @@ export async function GET({ url, cookies }) {
 		name: profile.name || profile.email || 'Google user',
 		provider: 'google'
 	});
-	redirect(302, '/');
+	redirect(302, next);
 }

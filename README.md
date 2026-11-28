@@ -35,6 +35,14 @@ Map, imagery and external data providers are listed at `/about/licenses`, driven
 geo uses adsb.lol for flights and Overpass/OpenStreetMap for infrastructure; the remaining datasets
 are linked with their licences rather than fetched.
 
+## Paid apps
+
+`/geo`, `/viz`, `/charts` and the Newsmix web app require a Telegram admin login or an active
+Pro/Max pass. Access is a signed `mn-access` cookie (set when a Stars payment is activated, or by
+`/api/telegram/session` for admins). Server hooks redirect unauthenticated requests to `/login`;
+Admins and Max users have unlimited use, Pro users get `MN_PRO_DAILY_LIMIT` app opens per rolling
+24 hours (default 20), tracked in `data/usage.json`.
+
 ## Login
 
 `/login` offers Telegram Login Widget and Google OAuth. Sessions are signed cookies

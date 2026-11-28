@@ -21,6 +21,9 @@
 	);
 
 	onMount(() => {
+		const next = new URLSearchParams(location.search).get('next');
+		if (next)
+			document.cookie = `mn-next=${encodeURIComponent(next)}; path=/; max-age=600; SameSite=Lax`;
 		if (!data.bot) return;
 		const widget = document.createElement('script');
 		widget.async = true;
