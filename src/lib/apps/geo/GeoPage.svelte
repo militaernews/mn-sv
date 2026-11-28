@@ -17,6 +17,7 @@
 	// Svelte Stores and Utilities
 	import { writable, derived } from 'svelte/store';
 	import html2canvas from 'html2canvas-pro';
+	import { applyExportFonts, ensureExportFonts } from '#lib/apps/exportFonts.js';
 	import { createPersistentState } from '#geo/utils/storeutils';
 	import { defaultMapSources } from '#geo/defaults';
 
@@ -239,9 +240,13 @@
 
 		isCapturingScreenshot = true;
 		try {
+			await ensureExportFonts();
 			const canvas = await html2canvas(mapElement, {
-				backgroundColor: null,
-				scale: 2
+				backgroundColor: '#06142a',
+				scale: 2,
+				useCORS: true,
+				allowTaint: true,
+				onclone: (doc: Document) => applyExportFonts(doc.querySelector('[data-export-map]'))
 			});
 
 			const link = document.createElement('a');
@@ -308,7 +313,7 @@
 	<title>OSINT Geolocalization Tool</title>
 </svelte:head>
 
-<div class="flex h-dvh w-screen flex-col text-slate-100">
+<div class="flex h-dvh w-screen flex-col text-[var(--ink)]">
 	<!-- Top OSINT Toolbar (desktop only; its tools move into the mobile bottom sheet) -->
 	{#if showOSINTToolbar && !isMobile}
 		<OSINTToolbar
@@ -364,12 +369,12 @@
 		/>
 
 		<!-- Map Container -->
-		<div class="relative flex flex-grow flex-col" bind:this={mapElement}>
+		<div data-export-map class="relative flex flex-grow flex-col" bind:this={mapElement}>
 			{#if useLeaflet}
 				{#await import('#geo/component/LeafletMap.svelte')}
 					<div class="flex h-full items-center justify-center">
 						{#if IconFluentMap24Regular}
-							<IconFluentMap24Regular class="text-base-content/50 size-12 animate-pulse" />
+							<IconFluentMap24Regular class="size-12 animate-pulse text-base-content/50" />
 						{/if}
 					</div>
 				{:then { default: LeafletMap }}
@@ -453,7 +458,9 @@
 		</div>
 
 		<!-- Right Info Panel (collapsible) -->
-		<div class="hidden w-80 overflow-y-auto border-l border-slate-700 bg-slate-800 lg:block">
+		<div
+			class="hidden w-80 overflow-y-auto border-l border-[var(--line)] bg-[var(--card)] lg:block"
+		>
 			<div class="space-y-4 p-4">
 				<div class="divider my-2">Koordinaten</div>
 				<div class="space-y-2 text-xs">
@@ -474,7 +481,7 @@
 				<div class="divider my-2">Marker ({$circles.length})</div>
 				<div class="max-h-48 space-y-2 overflow-y-auto">
 					{#each $circles as circle}
-						<div class="rounded bg-slate-700 p-2 text-xs">
+						<div class="rounded bg-[var(--bg-2)] p-2 text-xs">
 							<div class="truncate font-bold">{circle.text || 'Unnamed'}</div>
 							<div class="font-mono opacity-70">
 								{(circle.lat ?? 0).toFixed(4)}, {(circle.lng ?? 0).toFixed(4)}

@@ -176,7 +176,7 @@
 						<button
 							type="button"
 							disabled={busy}
-							class="btn btn-primary mt-4 w-full"
+							class="btn mt-4 w-full btn-primary"
 							onclick={() => subscribe(id as PaidPlan)}>{s('subscribe')}</button
 						>
 					</div>

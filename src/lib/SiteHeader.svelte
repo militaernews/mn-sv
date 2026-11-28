@@ -82,7 +82,7 @@
 				onclick={() => (menuOpen = false)}
 			>
 				<img
-					src="/img/mn.webp"
+					src="/img/mn.svg"
 					alt=""
 					width="32"
 					height="32"

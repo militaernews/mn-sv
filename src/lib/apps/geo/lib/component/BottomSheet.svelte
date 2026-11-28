@@ -31,18 +31,18 @@
 
 		<div class="animate-slide-up absolute inset-x-0 bottom-0">
 			<div
-				class="bg-base-100 border-base-300/50 flex max-h-[80vh] flex-col rounded-t-2xl border-t shadow-2xl"
+				class="flex max-h-[80vh] flex-col rounded-t-2xl border-t border-base-300/50 bg-base-100 shadow-2xl"
 			>
 				<div class="relative flex shrink-0 items-center justify-between px-4 pt-5 pb-3">
 					<div
-						class="bg-base-content/20 absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full"
+						class="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-base-content/20"
 					></div>
 					{#if title}
 						<h3 class="font-bold">{title}</h3>
 					{:else}
 						<div></div>
 					{/if}
-					<button class="btn btn-ghost btn-xs h-6 w-6 p-0" onclick={handleClose} aria-label="Close">
+					<button class="btn h-6 w-6 btn-ghost p-0 btn-xs" onclick={handleClose} aria-label="Close">
 						<FluentEmojiCrossMark class="size-4" />
 					</button>
 				</div>

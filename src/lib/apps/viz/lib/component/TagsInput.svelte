@@ -39,7 +39,7 @@
 		{/each}
 		<div class="flex min-w-0 flex-1 items-center gap-2">
 			{#if tags.length === 0}
-				<FluentTag24Regular class="text-base-content/60 h-4 w-4 flex-shrink-0" />
+				<FluentTag24Regular class="h-4 w-4 flex-shrink-0 text-base-content/60" />
 			{/if}
 			<input
 				bind:this={tagInputElement}
@@ -48,7 +48,7 @@
 				onblur={onAddTag}
 				name="tags"
 				placeholder={tags.length === 0 ? 'Add tags to search...' : 'Add tag...'}
-				class="text-base-content placeholder:text-base-content/60 min-w-0 flex-1 border-none bg-transparent text-sm outline-none"
+				class="min-w-0 flex-1 border-none bg-transparent text-sm text-base-content outline-none placeholder:text-base-content/60"
 			/>
 		</div>
 	</div>

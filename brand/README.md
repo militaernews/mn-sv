@@ -1,12 +1,28 @@
 # Brand assets
 
-Source files for MilitärNews branding.
+Source files and the generator for MilitärNews branding.
 
-| File                                          | What it is                                                  |
-| --------------------------------------------- | ----------------------------------------------------------- |
-| `mn-wide.xcf`                                 | Wide logo artwork (GIMP source).                            |
-| `mn-talk-31-03-2023_font-hp-simplified-4.xcf` | Talk/graphic source from 31 March 2023 using HP Simplified. |
-| `BlackedOut-Regular.otf`                      | BlackedOut regular typeface.                                |
+| File                                          | What it is                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| `mn-wide.xcf`                                 | Wide logo artwork (GIMP source).                                   |
+| `mn-talk-31-03-2023_font-hp-simplified-4.xcf` | Talk/graphic source from 31 March 2023 using HP Simplified.        |
+| `BlackedOut-Regular.otf`                      | BlackedOut regular typeface.                                       |
+| `generator/`                                  | Radar-style logo generator (moved here from `militaernews/tools`). |
+| `logos/`                                      | One `brand.json` + icon fragment per logo.                         |
+| `build.py`, `render-icons.ts`                 | Build all logos and the PNG app icons.                             |
 
-These are masters, not web assets. Export PNG/SVG/WOFF2 versions into `static/` when a design needs
-them; do not ship the XCF/OTF masters to the browser.
+## Logos
+
+`bun run logos` rebuilds every SVG from `brand/logos/<name>/brand.json` with `generator/brand.py`
+and copies them to `static/img/<name>.svg`. The main logo is also written to `static/icon.svg`, and
+`render-icons.ts` makes `static/icon.png`, `static/favicon.png` and `static/img/mn-social.png`.
+
+A `brand.json` can set `name`, `icon`, `tagline`, `tags`, `wordmark` (lines drawn over the radar),
+`center_wordmark` and `out`. Icons are either built into `generator/brand/icons/` or a path to an
+SVG fragment in 512×512 coordinates. The wordmark uses the geometric stroke letters of the real
+MilitärNews logo; `MILITÄR NEWS` is generated with `wordmark: ["MILITÄR", "NEWS"]` and
+`center_wordmark: true`.
+
+The generator's own tests: `cd brand/generator/brand && pytest`.
+
+These are masters. Web assets live in `static/`; do not ship XCF/OTF sources to the browser.

@@ -18,10 +18,10 @@
 </script>
 
 <div
-	class="border-base-300/50 bg-base-100 animate-in fade-in absolute top-4 right-4 z-[1001] flex max-h-[70vh] w-72 flex-col overflow-hidden rounded-xl border shadow-lg"
+	class="animate-in fade-in absolute top-4 right-4 z-[1001] flex max-h-[70vh] w-72 flex-col overflow-hidden rounded-xl border border-base-300/50 bg-base-100 shadow-lg"
 >
 	<div
-		class="from-base-200 to-base-100 border-base-300/30 flex items-center justify-between border-b bg-gradient-to-r p-3"
+		class="flex items-center justify-between border-b border-base-300/30 bg-gradient-to-r from-base-200 to-base-100 p-3"
 	>
 		<strong class="text-sm">Map layers</strong>
 		<button class="btn btn-ghost btn-xs" onclick={onClose} aria-label="Close layers">
@@ -36,7 +36,7 @@
 					{#each sources as source, index}
 						{#if (source.category ?? 'Other') === category}
 							<button
-								class="btn btn-xs w-full justify-start {index === selectedIndex
+								class="btn w-full justify-start btn-xs {index === selectedIndex
 									? 'btn-primary'
 									: 'btn-ghost'}"
 								onclick={() => {

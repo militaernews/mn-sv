@@ -54,10 +54,10 @@
 	});
 </script>
 
-<div class="bg-base-100 fixed inset-0 z-[2000]">
+<div class="fixed inset-0 z-[2000] bg-base-100">
 	<div bind:this={container} class="size-full"></div>
 	<div
-		class="bg-base-100/90 absolute top-4 left-4 flex items-center gap-3 rounded-xl px-4 py-2 shadow-lg backdrop-blur"
+		class="absolute top-4 left-4 flex items-center gap-3 rounded-xl bg-base-100/90 px-4 py-2 shadow-lg backdrop-blur"
 	>
 		<strong class="text-sm">3D buildings</strong>
 		<span class="font-mono text-xs opacity-60">{lat.toFixed(4)}° N / {lng.toFixed(4)}° E</span>
@@ -66,7 +66,7 @@
 		</button>
 	</div>
 	{#if note}<p
-			class="bg-warning/20 text-warning absolute bottom-4 left-4 rounded-lg px-3 py-2 text-xs"
+			class="absolute bottom-4 left-4 rounded-lg bg-warning/20 px-3 py-2 text-xs text-warning"
 		>
 			{note}
 		</p>{/if}

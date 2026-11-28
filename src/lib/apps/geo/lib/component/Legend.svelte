@@ -10,7 +10,7 @@
 	} = $props();
 </script>
 
-<div class="bg-base-200 absolute right-0 bottom-0 z-10 space-y-3 rounded-tl-lg p-3">
+<div class="absolute right-0 bottom-0 z-10 space-y-3 rounded-tl-lg bg-base-200 p-3">
 	{#each entries as [colorIndex, text]}
 		<div class=" flex items-center gap-2">
 			<div

@@ -64,13 +64,13 @@
 </script>
 
 <div class="absolute top-4 right-4 z-[400]">
-	<button class="btn btn-sm btn-primary shadow-lg" onclick={() => (showPanel = !showPanel)}>
+	<button class="btn shadow-lg btn-primary btn-sm" onclick={() => (showPanel = !showPanel)}>
 		📡 Data Sources
 	</button>
 
 	{#if showPanel}
 		<div
-			class="bg-base-100 border-base-300 absolute top-12 right-0 w-80 rounded-lg border p-4 shadow-xl"
+			class="absolute top-12 right-0 w-80 rounded-lg border border-base-300 bg-base-100 p-4 shadow-xl"
 		>
 			<h3 class="mb-3 text-lg font-bold">External Data Sources</h3>
 
@@ -84,7 +84,7 @@
 					type="password"
 					placeholder="NASA API Key (Optional)"
 					bind:value={nasaApiKey}
-					class="input input-sm input-bordered mb-1 w-full"
+					class="input-bordered input mb-1 w-full input-sm"
 				/>
 				<p class="mb-3 text-[10px] opacity-50">
 					Falls kein Key vorhanden ist, wird NASA EONET verwendet.
@@ -104,7 +104,7 @@
 			</label>
 
 			<button
-				class="btn btn-sm btn-success mb-3 w-full"
+				class="btn mb-3 w-full btn-sm btn-success"
 				onclick={loadData}
 				disabled={isLoading || (!includeFires && !includeFlights && !includeVessels)}
 			>
@@ -113,7 +113,7 @@
 
 			<!-- Results -->
 			{#if fireCount > 0 || flightCount > 0 || vesselCount > 0}
-				<div class="bg-base-200 space-y-1 rounded p-2 text-xs">
+				<div class="space-y-1 rounded bg-base-200 p-2 text-xs">
 					{#if fireCount > 0}
 						<p>🔥 Fires: {fireCount}</p>
 					{/if}

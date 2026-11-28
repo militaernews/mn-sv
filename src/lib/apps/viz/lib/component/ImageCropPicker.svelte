@@ -178,7 +178,7 @@
 <BottomSheet bind:open title="Select search area">
 	{#if file}
 		<div class="space-y-4">
-			<p class="text-base-content/60 text-xs">
+			<p class="text-xs text-base-content/60">
 				Drag the box over the part of the image you want to search by.
 			</p>
 			<div
@@ -202,7 +202,7 @@
 					></div>
 					{#each CORNERS as c (c.id)}
 						<div
-							class="border-primary absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-white"
+							class="absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-white"
 							style="{cornerStyle(c.id)} cursor: {c.cursor};"
 							onpointerdown={(e) => startDrag(c.id, e)}
 							role="presentation"

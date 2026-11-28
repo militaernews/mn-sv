@@ -45,21 +45,23 @@
 </script>
 
 <div
-	class="absolute bottom-4 left-4 z-[300] flex max-h-[70vh] w-96 flex-col overflow-hidden rounded-lg border border-slate-700 bg-slate-800 shadow-2xl"
+	class="absolute bottom-4 left-4 z-[300] flex max-h-[70vh] w-96 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)] shadow-2xl"
 >
 	<!-- Header -->
-	<div class="flex items-center justify-between border-b border-slate-600 bg-slate-700 px-4 py-3">
+	<div
+		class="flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg-2)] px-4 py-3"
+	>
 		<div class="flex items-center gap-2">
-			<FluentEmojiDatabase class="text-primary size-5" />
+			<FluentEmojiDatabase class="size-5 text-primary" />
 			<h3 class="text-sm font-bold">OSINT Data Sources</h3>
 		</div>
-		<button class="btn btn-ghost btn-xs h-6 w-6 p-0" onclick={onClose}>
+		<button class="btn h-6 w-6 btn-ghost p-0 btn-xs" onclick={onClose}>
 			<FluentEmojiXMark class="size-4" />
 		</button>
 	</div>
 
 	<!-- Tabs -->
-	<div class="flex border-b border-slate-600 bg-slate-700/50">
+	<div class="flex border-b border-[var(--line)] bg-[var(--bg-2)]">
 		<button
 			class="flex-1 border-b-2 px-3 py-2 text-xs font-bold transition-colors {activeTab ===
 			'overview'
@@ -94,25 +96,25 @@
 		{#if activeTab === 'overview'}
 			<div class="space-y-3">
 				<div class="grid grid-cols-2 gap-2">
-					<div class="rounded border border-slate-600 bg-slate-700 p-3">
+					<div class="rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 						<div class="mb-1 text-xs opacity-60">🔥 Fires</div>
 						<div class="text-2xl font-bold text-orange-500">{dataStats.fires}</div>
 					</div>
-					<div class="rounded border border-slate-600 bg-slate-700 p-3">
+					<div class="rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 						<div class="mb-1 text-xs opacity-60">✈️ Flights</div>
 						<div class="text-2xl font-bold text-blue-500">{dataStats.flights}</div>
 					</div>
-					<div class="rounded border border-slate-600 bg-slate-700 p-3">
+					<div class="rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 						<div class="mb-1 text-xs opacity-60">⛴️ Vessels</div>
 						<div class="text-2xl font-bold text-green-500">{dataStats.vessels}</div>
 					</div>
-					<div class="rounded border border-slate-600 bg-slate-700 p-3">
+					<div class="rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 						<div class="mb-1 text-xs opacity-60">🛰️ Satellites</div>
 						<div class="text-2xl font-bold text-purple-500">{dataStats.satellites}</div>
 					</div>
 				</div>
 
-				<button class="btn btn-sm btn-primary w-full" onclick={loadOSINTData}>
+				<button class="btn w-full btn-primary btn-sm" onclick={loadOSINTData}>
 					Refresh Data
 				</button>
 
@@ -123,7 +125,7 @@
 			</div>
 		{:else if activeTab === 'sources'}
 			<div class="space-y-3">
-				<div class="space-y-2 rounded border border-slate-600 bg-slate-700 p-3">
+				<div class="space-y-2 rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 					<label class="flex cursor-pointer items-center gap-2">
 						<input type="checkbox" bind:checked={firmsEnabled} class="checkbox checkbox-sm" />
 						<div class="flex-1">
@@ -133,7 +135,7 @@
 					</label>
 				</div>
 
-				<div class="space-y-2 rounded border border-slate-600 bg-slate-700 p-3">
+				<div class="space-y-2 rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 					<label class="flex cursor-pointer items-center gap-2">
 						<input type="checkbox" bind:checked={adsbEnabled} class="checkbox checkbox-sm" />
 						<div class="flex-1">
@@ -143,7 +145,7 @@
 					</label>
 				</div>
 
-				<div class="space-y-2 rounded border border-slate-600 bg-slate-700 p-3">
+				<div class="space-y-2 rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 					<label class="flex cursor-pointer items-center gap-2">
 						<input type="checkbox" bind:checked={maritimeEnabled} class="checkbox checkbox-sm" />
 						<div class="flex-1">
@@ -153,7 +155,7 @@
 					</label>
 				</div>
 
-				<div class="space-y-2 rounded border border-slate-600 bg-slate-700 p-3">
+				<div class="space-y-2 rounded border border-[var(--line)] bg-[var(--bg-2)] p-3">
 					<label class="flex cursor-pointer items-center gap-2">
 						<input type="checkbox" bind:checked={satelliteEnabled} class="checkbox checkbox-sm" />
 						<div class="flex-1">
@@ -173,7 +175,7 @@
 						type="password"
 						placeholder="Leave empty to use EONET"
 						bind:value={nasaApiKey}
-						class="input input-sm input-bordered w-full"
+						class="input-bordered input w-full input-sm"
 					/>
 					<div class="mt-1 text-[10px] opacity-60">
 						FIRMS API key for higher resolution fire data. EONET is used if empty.
@@ -186,7 +188,7 @@
 					<label class="label">
 						<span class="label-text text-xs font-bold">Data Refresh Rate</span>
 					</label>
-					<select class="select select-sm select-bordered w-full">
+					<select class="select-bordered select w-full select-sm">
 						<option>Every 5 minutes</option>
 						<option>Every 15 minutes</option>
 						<option>Every 30 minutes</option>
@@ -199,7 +201,7 @@
 					<label class="label">
 						<span class="label-text text-xs font-bold">Data Retention</span>
 					</label>
-					<select class="select select-sm select-bordered w-full">
+					<select class="select-bordered select w-full select-sm">
 						<option>Last 24 hours</option>
 						<option>Last 7 days</option>
 						<option>Last 30 days</option>
