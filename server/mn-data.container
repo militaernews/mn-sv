@@ -6,7 +6,7 @@ Wants=pgnet-network.service
 [Container]
 Image=docker.io/library/python:3.13-slim
 ContainerName=mn-data
-WorkingDir=/app
+WorkingDir=/app/server
 Volume=%h/projects/mn-sv:/app:ro,Z
 # DATABASE_URL and TELEGRAM_BOT_TOKEN come from the server's git-ignored env file.
 EnvironmentFile=%h/projects/mn-sv/server/.env
