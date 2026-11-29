@@ -33,4 +33,5 @@ bun run check
 
 Endpoints: `POST /mcp` (JSON-RPC: `initialize`, `tools/list`, `tools/call`) and `GET /health`.
 Environment: `PORT`, `TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_IDS`, `MN_SITE_URL`,
-`MCP_MAX_CALLS`, `MCP_MAX_EXPORTS`, `MCP_USAGE_FILE`.
+`MCP_MAX_CALLS`, `MCP_MAX_EXPORTS`, `MCP_USAGE_FILE`. Set `MN_DATA_API_URL` to also report
+`mcp_call`/`mcp_export` events to the shared admin telemetry store.
