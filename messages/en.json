@@ -199,5 +199,12 @@
 	"errorNotFoundBody": "This page does not exist or has moved.",
 	"errorBrokenTitle": "The radar found a problem",
 	"errorBrokenBody": "Something went wrong. Try again or return to the home page.",
-	"errorRef": "Error reference"
+	"errorRef": "Error reference",
+	"errorReport": "Report error",
+	"errorCopied": "Copied",
+	"errorCopy": "Copy report",
+	"errorReportIntro": "Please send this report to support.",
+	"errorSession": "Session",
+	"errorNoAccess": "No access",
+	"errorDeniedBody": "You do not have access to this page, or your session has expired."
 }

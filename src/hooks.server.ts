@@ -1,36 +1,106 @@
 import { randomUUID } from 'node:crypto';
 import { redirect } from '@sveltejs/kit';
 import { readAccess } from '#lib/server/access.js';
+import { readSession } from '#lib/server/auth.js';
+import { isAdmin } from '#lib/server/tg.js';
 
 const PROTECTED = ['/geo', '/viz', '/charts', '/newsmix'];
+const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
+
+type Event = {
+	url: URL;
+	cookies: any;
+	request: Request;
+	locals: { requestId?: string };
+	route?: { id?: string | null };
+};
 
 export const handle = async ({
 	event,
 	resolve
 }: {
-	event: { url: URL; cookies: any; request?: Request };
+	event: Event;
 	resolve: (event: any) => Promise<Response>;
 }) => {
 	const path = event.url.pathname;
-	if (path.includes('/api/')) return resolve(event);
-	if (PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))) {
-		if (!readAccess(event.cookies)) {
-			const next = encodeURIComponent(path);
-			redirect(302, `/login?next=${next}`);
-		}
+
+	// Reuse a caller-supplied id when it is well-formed, so logs and traces line up.
+	const supplied = event.request.headers.get('x-request-id') ?? '';
+	const requestId = REQUEST_ID.test(supplied) ? supplied.slice(0, 16) : randomUUID().slice(0, 12);
+	event.locals.requestId = requestId;
+
+	if (
+		!path.includes('/api/') &&
+		PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))
+	) {
+		if (!readAccess(event.cookies)) redirect(302, `/login?next=${encodeURIComponent(path)}`);
 	}
-	return resolve(event);
+
+	const response = await resolve(event);
+	response.headers.set('x-request-id', requestId);
+	return response;
 };
 
-/** Log every error with a short id that the error page can show to users. */
-export const handleError = ({ error, event, kind }: any) => {
-	const id = randomUUID().slice(0, 8);
-	const details =
-		error instanceof Error ? { message: error.message, stack: error.stack } : { error };
-	console.error(
-		`[error] id=${id} kind=${kind ?? 'unknown'} status=${details.error?.status ?? error?.status ?? 500} ` +
-			`method=${event?.request?.method ?? '-'} path=${event?.url?.pathname ?? '-'}`,
-		details
-	);
-	return { message: `Something went wrong (ref ${id}).` };
+/** Log every error with a request id and the acting session/plan for tracing. */
+export const handleError = ({
+	error,
+	event,
+	kind
+}: {
+	error: unknown;
+	event: Event;
+	kind?: string;
+}) => {
+	const requestId = event.locals.requestId ?? randomUUID();
+	const err = kind === 'unknown' && error instanceof Error ? error : undefined;
+	const expected = error as { status?: number; message?: string } | null;
+	const status = expected?.status ?? 500;
+	const route = event.route?.id ?? event.url.pathname;
+
+	// Session data is read defensively: handleError must never throw.
+	let session: { provider: string; name: string; uid: string | null } | null = null;
+	let plan = 'free';
+	let admin = false;
+	try {
+		const auth = readSession(event.cookies);
+		const access = readAccess(event.cookies);
+		if (auth) session = { provider: auth.provider, name: auth.name, uid: auth.sub };
+		plan = access?.plan ?? 'free';
+		admin = plan === 'admin' || Boolean(auth && isAdmin(Number(auth.sub)));
+	} catch {
+		// Ignore malformed cookies while logging.
+	}
+
+	const context = {
+		requestId,
+		kind: kind ?? 'unknown',
+		status,
+		method: event.request.method,
+		route,
+		path: event.url.pathname,
+		session,
+		plan,
+		admin,
+		userAgent: (event.request.headers.get('user-agent') ?? '').slice(0, 120)
+	};
+	console.error(`[ERROR ${requestId}] ${status} ${expected?.message ?? String(error)}`, context);
+	if (err?.stack) console.error(`[STACK ${requestId}]`, err.stack);
+	if (err?.cause) console.error(`[CAUSE ${requestId}]`, err.cause);
+
+	if (kind === 'unknown') {
+		return {
+			message: `Something went wrong (ref ${requestId}).`,
+			requestId,
+			isAdmin: admin,
+			session: session && { provider: session.provider, name: session.name },
+			plan,
+			...(admin && err?.stack ? { stack: err.stack } : {})
+		};
+	}
+	return {
+		requestId,
+		isAdmin: admin,
+		session: session && { provider: session.provider, name: session.name },
+		plan
+	};
 };
