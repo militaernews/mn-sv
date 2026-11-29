@@ -192,5 +192,12 @@
 	"aboutReachText": "MilitärNews erreicht sein Publikum über Sprachkanäle, Themen-Feeds und Specials.",
 	"loginWaiting": "Warte auf Telegram…",
 	"errorTitle": "Da ist etwas schiefgelaufen",
-	"loginNext": "Danach geht es hier weiter"
+	"loginNext": "Danach geht es hier weiter",
+	"errorHome": "Zur Startseite",
+	"errorRetry": "Erneut versuchen",
+	"errorNotFoundTitle": "Hier gibt es nichts zu sehen",
+	"errorNotFoundBody": "Diese Seite existiert nicht oder wurde verschoben.",
+	"errorBrokenTitle": "Das Radar hat einen Fehler gefunden",
+	"errorBrokenBody": "Etwas ist schiefgelaufen. Versuche es noch einmal oder kehre zur Startseite zurück.",
+	"errorRef": "Fehler-Referenz"
 }

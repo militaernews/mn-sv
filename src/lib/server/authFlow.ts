@@ -17,5 +17,6 @@ export function loginError(code: string, next = '/'): never {
 
 /** External redirects (Google OAuth) need explicit permission in SvelteKit 3. */
 export function externalRedirect(url: string): never {
-	redirect(302, url, { external: ['accounts.google.com'] });
+	// SvelteKit matches full origins here, not bare hostnames.
+	redirect(302, url, { external: ['https://accounts.google.com'] });
 }

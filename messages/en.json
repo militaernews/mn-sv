@@ -192,5 +192,12 @@
 	"aboutReachText": "MilitärNews reaches its audience through language channels, topic feeds and specials.",
 	"loginWaiting": "Waiting for Telegram…",
 	"errorTitle": "Something went wrong",
-	"loginNext": "You will return here afterwards"
+	"loginNext": "You will return here afterwards",
+	"errorHome": "Back to home",
+	"errorRetry": "Try again",
+	"errorNotFoundTitle": "Nothing to see here",
+	"errorNotFoundBody": "This page does not exist or has moved.",
+	"errorBrokenTitle": "The radar found a problem",
+	"errorBrokenBody": "Something went wrong. Try again or return to the home page.",
+	"errorRef": "Error reference"
 }
