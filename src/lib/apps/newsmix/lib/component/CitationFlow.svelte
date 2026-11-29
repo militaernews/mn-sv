@@ -1,5 +1,5 @@
 <script lang="ts">
-	/** Incoming and outgoing citation streams for one channel. Motion is opt-in. */
+	/** Incoming and outgoing citation streams for one channel. Motion is automatic. */
 	interface Link {
 		channelId: number;
 		name: string;
@@ -20,7 +20,6 @@
 		citing: number;
 	} = $props();
 
-	let animated = $state(false);
 	const IN = '#2ec5ff';
 	const OUT = '#ffb454';
 	const incomingPath = 'M 8 42 C 110 42 130 66 178 66';
@@ -29,21 +28,11 @@
 </script>
 
 <section class="mt-8 rounded-lg border border-white/20 bg-white/5 p-5">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div>
-			<h2 class="text-sm font-semibold tracking-wide text-white/60 uppercase">Citation flow</h2>
-			<p class="mt-1 text-xs text-white/40">
-				Who cites this channel, and who it cites — in collected posts
-			</p>
-		</div>
-		<button
-			type="button"
-			class="btn rounded-full btn-ghost btn-sm"
-			aria-pressed={animated}
-			onclick={() => (animated = !animated)}
-		>
-			{animated ? 'Pause flow' : 'Animate flow'}
-		</button>
+	<div>
+		<h2 class="text-sm font-semibold tracking-wide text-white/60 uppercase">Citation flow</h2>
+		<p class="mt-1 text-xs text-white/40">
+			Who cites this channel, and who it cites — in collected posts
+		</p>
 	</div>
 
 	<svg
@@ -94,7 +83,7 @@
 			marker-end="url(#cf-out-arrow)"
 		/>
 		<path
-			class="cf-pulse {animated ? 'is-animated' : ''}"
+			class="cf-pulse"
 			d={incomingPath}
 			fill="none"
 			stroke={IN}
@@ -104,7 +93,7 @@
 			aria-hidden="true"
 		/>
 		<path
-			class="cf-pulse {animated ? 'is-animated' : ''}"
+			class="cf-pulse"
 			d={outgoingPath}
 			fill="none"
 			stroke={OUT}
@@ -170,7 +159,7 @@
 		opacity: 0.6;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.cf-pulse.is-animated {
+		.cf-pulse {
 			animation: cf-flow 1.8s linear infinite;
 			opacity: 0.95;
 		}

@@ -30,7 +30,6 @@
 
 	let metric = $state<Metric>('cited');
 	let hovered = $state<Node | null>(null);
-	let animated = $state(false);
 
 	const visible = $derived([...nodes].sort((a, b) => b[metric] - a[metric]).slice(0, 44));
 	const radius = (value: number) => Math.min(46, 8 + Math.log2(1 + Math.max(0, value)) * 6);
@@ -84,14 +83,6 @@
 				{option.label}
 			</button>
 		{/each}
-		<button
-			type="button"
-			class="btn rounded-full btn-ghost btn-sm"
-			aria-pressed={animated}
-			onclick={() => (animated = !animated)}
-		>
-			{animated ? 'Pause flow' : 'Animate flow'}
-		</button>
 	</div>
 
 	<div class="mt-3 min-h-12 rounded-xl bg-base-200 px-4 py-2 text-sm">
@@ -139,20 +130,18 @@
 			/>
 		{/each}
 
-		{#if animated}
-			{#each pulses as link (link.citing + ':' + link.cited)}
-				<path
-					class="net-pulse"
-					d={pathOf(link)}
-					fill="none"
-					stroke={COLORS[direction(link)]}
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-dasharray="3 14"
-					aria-hidden="true"
-				/>
-			{/each}
-		{/if}
+		{#each pulses as link (link.citing + ':' + link.cited)}
+			<path
+				class="net-pulse"
+				d={pathOf(link)}
+				fill="none"
+				stroke={COLORS[direction(link)]}
+				stroke-width="3"
+				stroke-linecap="round"
+				stroke-dasharray="3 14"
+				aria-hidden="true"
+			/>
+		{/each}
 
 		{#each placed as node (node.channelId)}
 			<a href="/newsmix/channel/{node.channelId}">
