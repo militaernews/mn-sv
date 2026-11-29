@@ -12,7 +12,6 @@ export const load = ({ cookies }) => {
 		plan,
 		role: roleLabel(plan),
 		exp: access?.exp ?? 0,
-		telegram: session?.provider === 'telegram',
-		next: cookies.get('mn-next') || '/viz'
+		telegram: session?.provider === 'telegram'
 	};
 };

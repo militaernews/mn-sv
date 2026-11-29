@@ -12,18 +12,21 @@
 		role: string;
 		exp: number;
 		telegram: boolean;
+		showHeading?: boolean;
 	}
-	let { plan, role, exp, telegram }: Props = $props();
+	let { plan, role, exp, telegram, showHeading = true }: Props = $props();
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 </script>
 
 <section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
-	<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
-		<IconSparkles class="size-5 text-[var(--accent)]" />
-		{s('plansTitle')}
-	</h2>
-	<p class="mt-1 text-sm text-[var(--muted)]">{s('plansText')}</p>
+	{#if showHeading}
+		<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+			<IconSparkles class="size-5 text-[var(--accent)]" />
+			{s('plansTitle')}
+		</h2>
+		<p class="mt-1 text-sm text-[var(--muted)]">{s('plansText')}</p>
+	{/if}
 	{#if plan !== 'free'}
 		<p
 			class="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-4 py-2 text-sm font-bold"

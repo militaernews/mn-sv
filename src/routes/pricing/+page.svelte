@@ -1,6 +1,6 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
-	import IconArrowLeft from '~icons/lucide/arrow-left';
+	import IconLock from '~icons/lucide/lock-keyhole';
 	import SubscriptionPlans from '#lib/SubscriptionPlans.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -10,25 +10,24 @@
 	let { data }: { data: PageData } = $props();
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
-
-	const next = data.next.startsWith('/') && !data.next.startsWith('//') ? data.next : '/viz';
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('plansTitle')} description={s('plansText')} path="/pricing" />
+	<SeoHead title={s('plansTitle')} description={s('pricingRequired')} path="/pricing" />
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<a href="/" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-			<IconArrowLeft class="size-4" aria-hidden="true" />
-			{s('navHome')}
-		</a>
-		<h1 class="mt-5 text-3xl font-extrabold text-[var(--strong)] sm:text-4xl">
-			{s('plansTitle')}
-		</h1>
-		<p class="mt-2 text-[var(--muted)]">{s('plansText')}</p>
-		<a href={next} class="mt-4 inline-block text-sm font-bold text-[var(--accent)] hover:underline">
-			{s('pricingBack')} →
-		</a>
-		<SubscriptionPlans plan={data.plan} role={data.role} exp={data.exp} telegram={data.telegram} />
+		<p
+			class="flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
+		>
+			<IconLock class="size-4" aria-hidden="true" />
+			{s('pricingRequired')}
+		</p>
+		<SubscriptionPlans
+			plan={data.plan}
+			role={data.role}
+			exp={data.exp}
+			telegram={data.telegram}
+			showHeading={false}
+		/>
 		<SiteFooter />
 	</main>
 {/key}
