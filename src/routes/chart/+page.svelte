@@ -1,8 +1,8 @@
 <script lang="ts">
 	import AppTheme from '#lib/AppTheme.svelte';
-	import ChartsPage from '#lib/apps/charts/ChartsPage.svelte';
+	import ChartPage from '#lib/apps/chart/ChartPage.svelte';
 </script>
 
 <AppTheme>
-	<ChartsPage />
+	<ChartPage />
 </AppTheme>

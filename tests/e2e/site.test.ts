@@ -61,7 +61,7 @@ describe('site routes', () => {
 	});
 
 	test('app subpages require login', async () => {
-		for (const route of ['/viz', '/geo', '/charts', '/newsmix']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
 			expect(response.status).toBe(302);
 			expect(response.headers.get('location')).toContain('/login?next=');
@@ -80,7 +80,7 @@ describe('site routes', () => {
 		).toString('base64url');
 		const signature = createHmac('sha256', BOT_TOKEN).update(body).digest('base64url');
 		const cookie = `mn-session=${body}.${signature}`;
-		for (const route of ['/viz', '/geo', '/charts', '/newsmix']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
 				headers: { cookie }
@@ -98,7 +98,7 @@ describe('site routes', () => {
 			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
 		).toString('base64url');
 		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
-		for (const route of ['/viz', '/geo', '/charts', '/newsmix']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
 				headers: { cookie: `mn-access=${payload}.${signature}` }
@@ -122,6 +122,19 @@ describe('site routes', () => {
 		expect(html).toContain('python-telegram-bot');
 		expect(html).not.toContain('MiniMap attributions');
 		expect(html).not.toContain('Last updated');
+	});
+
+	test('chart suite offers the extra chart types and geo has an export button', async () => {
+		const payload = Buffer.from(
+			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
+		).toString('base64url');
+		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const cookie = `mn-access=${payload}.${signature}`;
+		const chart = await (await request('/chart', { headers: { cookie } })).text();
+		expect(chart).toContain('Area');
+		expect(chart).toContain('Scatter');
+		const geo = await (await request('/geo', { headers: { cookie } })).text();
+		expect(geo).toContain('Export PNG');
 	});
 
 	test('admin stats reject unauthenticated requests', async () => {
@@ -176,7 +189,7 @@ describe('site routes', () => {
 		expect(allowed.status).not.toBe(403);
 	});
 	test('protected routes send a safe next URL to login', async () => {
-		for (const route of ['/viz', '/charts', '/newsmix']) {
+		for (const route of ['/viz', '/chart', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
 			expect(response.status).toBe(302);
 			expect(decodeURIComponent(response.headers.get('location') || '')).toContain(`next=${route}`);
@@ -259,7 +272,7 @@ describe('site routes', () => {
 			const cookie = accessCookie('editor', 7);
 			expect((await request('/admin', { headers: { cookie } })).status).toBe(403);
 			expect((await request('/api/admin/telemetry', { headers: { cookie } })).status).toBe(403);
-			for (const route of ['/viz', '/geo', '/charts']) {
+			for (const route of ['/viz', '/geo', '/chart']) {
 				const response = await request(route, { headers: { cookie } });
 				expect(response.status).toBe(200);
 			}

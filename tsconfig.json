@@ -7,7 +7,7 @@
 		"paths": {
 			"#geo/*": ["./src/lib/apps/geo/lib/*"],
 			"#lib/*": ["./src/lib/*"],
-			"#charts/*": ["./src/lib/apps/charts/lib/*"],
+			"#chart/*": ["./src/lib/apps/chart/lib/*"],
 			"#viz/*": ["./src/lib/apps/viz/lib/*"],
 			"#mix/*": ["./src/lib/apps/newsmix/lib/*"]
 		}

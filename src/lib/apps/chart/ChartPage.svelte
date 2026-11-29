@@ -2,10 +2,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import html2canvas from 'html2canvas-pro';
-	import Branding from '$lib/components/Branding.svelte';
-	import { Plot, BarX, RuleX, AxisX, AxisY, Line, Dot, Text } from 'svelteplot';
+	import { applyExportFonts, ensureExportFonts } from '#lib/apps/exportFonts.js';
+	import Branding from '#chart/components/Branding.svelte';
+	import { Plot, BarX, RuleX, AxisX, AxisY, Line, Dot, Text, AreaY } from 'svelteplot';
 	import IBarChart from '~icons/lucide/chart-column';
 	import ILineChart from '~icons/lucide/chart-line';
+	import IAreaChart from '~icons/lucide/chart-area';
+	import IScatterChart from '~icons/lucide/scatter-chart';
 	import ICamera from '~icons/lucide/camera';
 	import IClipboard from '~icons/lucide/clipboard';
 	import IDismiss from '~icons/lucide/x';
@@ -15,7 +18,7 @@
 	import ITune from '~icons/lucide/sliders-horizontal';
 	import ITable from '~icons/lucide/table';
 
-	type ChartMode = 'bar' | 'line';
+	type ChartMode = 'bar' | 'line' | 'area' | 'scatter';
 	type Orientation = 'landscape' | 'portrait';
 	type ColType = 'text' | 'number' | 'date';
 
@@ -23,7 +26,7 @@
 
 	// Portrait keeps the figure narrow (good for phone/story-format shares);
 	// landscape lets it fill the panel width (good for wide news-post images).
-	// Line charts also grow taller in portrait since the width can't do the
+	// Line chart also grow taller in portrait since the width can't do the
 	// work of conveying "tall" the way it does for bar-height-by-category.
 	const PORTRAIT_MAX_WIDTH = 560;
 	const LINE_HEIGHT: Record<Orientation, number> = { landscape: 300, portrait: 420 };
@@ -31,6 +34,7 @@
 	// ── STATE
 
 	let chartMode = $state<ChartMode>('bar');
+	const isBarMode = $derived(chartMode === 'bar');
 	let orientation = $state<Orientation>('landscape');
 	let title = $state('Russian Losses in Kharkiv');
 	let subtitle = $state('as of June 3, 2024');
@@ -110,13 +114,13 @@
 	}
 
 	function loadExample() {
-		if (chartMode === 'bar') loadBarExample1();
+		if (isBarMode) loadBarExample1();
 		else loadLineExample1();
 		notify('Example loaded');
 	}
 
 	function clearData() {
-		if (chartMode === 'bar')
+		if (isBarMode)
 			barTable = { headers: ['Category', 'Value'], colTypes: ['text', 'number'], rows: [] };
 		else lineTable = { headers: ['Date', 'Value'], colTypes: ['date', 'number'], rows: [] };
 		notify('Data cleared');
@@ -135,7 +139,7 @@
 				csvPasteError = 'Could not parse clipboard as CSV — need ≥2 columns and a header row.';
 				return;
 			}
-			if (chartMode === 'bar') barTable = normalizeTable(parsed);
+			if (isBarMode) barTable = normalizeTable(parsed);
 			else lineTable = normalizeTable(parsed);
 			notify('CSV imported');
 		} catch {
@@ -148,13 +152,13 @@
 	let modalColIdx = $state(0);
 
 	const modalColType = $derived(
-		chartMode === 'bar'
+		isBarMode
 			? (barTable.colTypes[modalColIdx] ?? 'text')
 			: (lineTable.colTypes[modalColIdx] ?? 'text')
 	);
 
 	const modalColor = $derived(
-		chartMode === 'bar'
+		isBarMode
 			? (legendColors[barTable.headers[modalColIdx]] ?? '#888888')
 			: (lineColors[lineTable.headers[modalColIdx]] ?? '#888888')
 	);
@@ -167,22 +171,21 @@
 	}
 
 	function setModalColType(t: ColType) {
-		if (chartMode === 'bar') barTable.colTypes[modalColIdx] = t;
+		if (isBarMode) barTable.colTypes[modalColIdx] = t;
 		else lineTable.colTypes[modalColIdx] = t;
 	}
 
 	function setModalColor(color: string) {
-		const key =
-			chartMode === 'bar' ? barTable.headers[modalColIdx] : lineTable.headers[modalColIdx];
+		const key = isBarMode ? barTable.headers[modalColIdx] : lineTable.headers[modalColIdx];
 		if (!key) return;
-		if (chartMode === 'bar') legendColors[key] = color;
+		if (isBarMode) legendColors[key] = color;
 		else lineColors[key] = color;
 	}
 
 	// ── TABLE MUTATIONS ───────────────────────────────────────────────────────
 
 	function tbl(): TableState {
-		return chartMode === 'bar' ? barTable : lineTable;
+		return isBarMode ? barTable : lineTable;
 	}
 
 	function addRow() {
@@ -483,27 +486,32 @@
 		if (!chartElement) return;
 		isExporting = true;
 		try {
-			await new Promise((r) => setTimeout(r, 100));
+			await ensureExportFonts();
 			const canvas = await html2canvas(chartElement, {
-				backgroundColor: '#141214',
+				backgroundColor: '#06142a',
 				scale: 2,
 				logging: false,
 				useCORS: true,
 				allowTaint: true,
-				onclone: (doc) => {
+				onclone: (doc: Document) => {
+					const exportRoot = doc.querySelector('[data-export-chart]') as HTMLElement | null;
+					if (exportRoot) exportRoot.style.borderRadius = '0';
 					doc
 						.querySelector('[data-export-chart]')
 						?.querySelectorAll('*')
-						.forEach((el) => {
+						.forEach((el: Element) => {
 							const h = el as HTMLElement;
 							const cs = window.getComputedStyle(h);
 							if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)')
 								h.style.backgroundColor = cs.backgroundColor;
 							if (cs.color) h.style.color = cs.color;
+							// Exports are square-cornered; the on-screen preview keeps its styling.
+							h.style.borderRadius = '0';
 						});
+					applyExportFonts(doc.querySelector('[data-export-chart]'));
 				}
 			});
-			canvas.toBlob((blob) => {
+			canvas.toBlob((blob: Blob | null) => {
 				if (!blob) return;
 				const url = URL.createObjectURL(blob);
 				const a = document.createElement('a');
@@ -538,7 +546,7 @@
 		<!-- Column name -->
 		<div class="form-control mb-3 gap-1">
 			<label class="label py-0"><span class="label-text text-xs">Column name</span></label>
-			{#if chartMode === 'bar'}
+			{#if isBarMode}
 				<input
 					type="text"
 					bind:value={barTable.headers[modalColIdx]}
@@ -586,7 +594,7 @@
 		{/if}
 
 		<!-- Remove column -->
-		{#if (chartMode === 'bar' ? barTable.headers : lineTable.headers).length > 2 && modalColIdx > 0}
+		{#if (isBarMode ? barTable.headers : lineTable.headers).length > 2 && modalColIdx > 0}
 			<button
 				type="button"
 				class="btn mb-3 w-full btn-outline btn-error btn-sm"
@@ -610,49 +618,42 @@
 	</form>
 </dialog>
 
-<header class="app-header card bg-base-100 shadow-xl">
-	<div class="card-body flex-row flex-wrap items-center justify-between gap-3 p-4">
-		<div class="flex items-center gap-3">
-			<IBarChart class="size-7 text-primary" />
-			<div>
-				<h1 class="text-xl font-extrabold tracking-tight">Military Loss Chart Builder</h1>
-				<p class="text-xs opacity-60">Turn a table into a shareable chart</p>
-			</div>
-		</div>
-		<div class="flex flex-wrap items-center gap-2">
-			<button class="btn btn-outline btn-sm" onclick={loadExample}>Example</button>
-			<button class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
-			<a class="btn btn-ghost btn-sm" href="/settings">Settings</a>
-			<a class="btn btn-ghost btn-sm" href="/about">About</a>
-			<button class="btn btn-primary btn-sm" onclick={exportAsImage}>
-				<ICamera class="size-4" /> Export
-			</button>
-		</div>
-	</div>
-</header>
-
-<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+<div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
 	<!-- ── CONFIG PANEL ── -->
-	<div class="card bg-base-100 shadow-xl">
-		<div class="card-body space-y-4 p-4">
+	<div class="card bg-base-100 shadow-xl xl:sticky xl:top-4">
+		<div class="card-body space-y-3 p-4">
 			<h2 class="card-title gap-2 text-lg">
 				<ITune class="size-5 text-primary" /> Configuration
 			</h2>
 
-			<div class="join w-full">
+			<div class="grid grid-cols-2 gap-2">
 				<button
 					type="button"
-					class="btn join-item flex-1 btn-sm {chartMode === 'bar' ? 'btn-primary' : 'btn-outline'}"
+					class="btn btn-sm {isBarMode ? 'btn-primary' : 'btn-outline'}"
 					onclick={() => (chartMode = 'bar')}
 				>
 					<IBarChart class="mr-1 inline size-4" /> Bar
 				</button>
 				<button
 					type="button"
-					class="btn join-item flex-1 btn-sm {chartMode === 'line' ? 'btn-primary' : 'btn-outline'}"
+					class="btn btn-sm {chartMode === 'line' ? 'btn-primary' : 'btn-outline'}"
 					onclick={() => (chartMode = 'line')}
 				>
 					<ILineChart class="mr-1 inline size-4" /> Line
+				</button>
+				<button
+					type="button"
+					class="btn btn-sm {chartMode === 'area' ? 'btn-primary' : 'btn-outline'}"
+					onclick={() => (chartMode = 'area')}
+				>
+					<IAreaChart class="mr-1 inline size-4" /> Area
+				</button>
+				<button
+					type="button"
+					class="btn btn-sm {chartMode === 'scatter' ? 'btn-primary' : 'btn-outline'}"
+					onclick={() => (chartMode = 'scatter')}
+				>
+					<IScatterChart class="mr-1 inline size-4" /> Scatter
 				</button>
 			</div>
 
@@ -741,6 +742,11 @@
 
 			<div class="divider my-0"></div>
 
+			<div class="grid grid-cols-2 gap-2">
+				<button type="button" class="btn btn-outline btn-sm" onclick={loadExample}>Example</button>
+				<button type="button" class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
+			</div>
+
 			<button
 				type="button"
 				class="btn w-full btn-primary btn-sm"
@@ -753,26 +759,26 @@
 	</div>
 
 	<!-- ── CHART + TABLE PANEL ── -->
-	<div class="flex flex-col gap-4 lg:col-span-2">
+	<div class="flex min-w-0 flex-col gap-4">
 		<!-- Chart -->
 		<div class="card bg-base-100 shadow-xl">
 			<div class="card-body items-center p-4">
 				<div
 					bind:this={chartElement}
 					data-export-chart
-					class="relative w-full rounded-lg bg-[#141214] p-4 pr-6 text-neutral-content ring-1 ring-white/10"
+					class="relative w-full rounded-lg bg-[#06142a] p-4 pr-6 text-[#e6f6ff] ring-1 ring-[#1c3a63]"
 					style={figureStyle}
 				>
 					<Branding isMobile={false} />
 					<div class="mb-6 text-center">
 						<h3 class="text-md font-semibold md:text-base">{title}</h3>
 						{#if subtitle?.trim()}
-							<div class="mx-auto my-2 h-px w-48 bg-gray-600"></div>
-							<p class="text-xs text-gray-400 md:text-sm">{subtitle}</p>
+							<div class="mx-auto my-2 h-px w-48 bg-[#1c3a63]"></div>
+							<p class="text-xs text-[#9fb6c9] md:text-sm">{subtitle}</p>
 						{/if}
 					</div>
 
-					{#if chartMode === 'bar'}
+					{#if isBarMode}
 						{#if barCategories.length > 0}
 							<div class="relative">
 								<!-- Y-axis label: rotated, positioned left of the chart -->
@@ -782,7 +788,7 @@
 										style="width:16px;"
 									>
 										<span
-											class="whitespace-nowrap text-gray-400"
+											class="axis-label whitespace-nowrap text-[#9fb6c9]"
 											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
 										>
 											{yAxisLabel}
@@ -804,7 +810,7 @@
 										x="x"
 										y="category"
 										text="label"
-										fill="rgba(255,255,255,0.9)"
+										fill="#e6f6ff"
 										fontSize={10}
 										fontWeight="600"
 										textAnchor="middle"
@@ -815,21 +821,23 @@
 										x="x"
 										y="category"
 										text="label"
-										fill="#9ca3af"
+										fill="#9fb6c9"
 										fontSize={11}
 										fontWeight="700"
 										textAnchor="start"
 										dx={4}
 										dy={1}
 									/>
-									<AxisX tickFormat={(d) => String(d)} style="color: #9ca3af; font-size: 11px;" />
-									<AxisY style="color: #e5e7eb; font-size: 11px;" />
+									<AxisX tickFormat={(d) => String(d)} style="color: #9fb6c9; font-size: 11px;" />
+									<AxisY style="color: #9be7ff; font-size: 11px;" />
 									<RuleX x={0} />
 								</Plot>
 								<!-- X-axis label below bar chart -->
 								{#if showAxisLabels && xAxisLabel?.trim()}
 									<div class="mt-1 text-center">
-										<span class="text-gray-400" style="font-size: 10px;">{xAxisLabel}</span>
+										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+											>{xAxisLabel}</span
+										>
 									</div>
 								{/if}
 							</div>
@@ -839,12 +847,12 @@
 						{/if}
 						<div class="mt-4 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
 							{#each legendItems as item (item)}
-								<div class="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1">
+								<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
 									<div
 										class="size-2.5 rounded-full"
 										style="background-color: {legendColors[item]}"
 									></div>
-									<span class="text-gray-200">{item}</span>
+									<span class="text-[#e6f6ff]">{item}</span>
 								</div>
 							{/each}
 						</div>
@@ -858,7 +866,7 @@
 										style="width:16px;"
 									>
 										<span
-											class="whitespace-nowrap text-gray-400"
+											class="axis-label whitespace-nowrap text-[#9fb6c9]"
 											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
 										>
 											{yAxisLabel}
@@ -876,16 +884,41 @@
 									class="color-gray-400 font-size-12 bg-transparent"
 								>
 									{#each lineSeriesData as series (series.key)}
-										<Line data={series.points} x="x" y="y" stroke={series.color} strokeWidth={2} />
-										<Dot data={series.points} x="x" y="y" fill={series.color} r={3} />
+										{#if chartMode === 'area'}
+											<AreaY
+												data={series.points}
+												x="x"
+												y="y"
+												fill={series.color}
+												fillOpacity={0.28}
+											/>
+										{/if}
+										{#if chartMode !== 'scatter'}
+											<Line
+												data={series.points}
+												x="x"
+												y="y"
+												stroke={series.color}
+												strokeWidth={2}
+											/>
+										{/if}
+										<Dot
+											data={series.points}
+											x="x"
+											y="y"
+											fill={series.color}
+											r={chartMode === 'scatter' ? 5 : 3}
+										/>
 									{/each}
-									<AxisX tickFormat={(d) => String(d)} style="color: #9ca3af; font-size: 11px;" />
-									<AxisY ticks={6} style="color: #e5e7eb; font-size: 11px;" />
+									<AxisX tickFormat={(d) => String(d)} style="color: #9fb6c9; font-size: 11px;" />
+									<AxisY ticks={6} style="color: #9be7ff; font-size: 11px;" />
 								</Plot>
 								<!-- X-axis label below line chart -->
 								{#if showAxisLabels && xAxisLabel?.trim()}
 									<div class="mt-1 text-center">
-										<span class="text-gray-400" style="font-size: 10px;">{xAxisLabel}</span>
+										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+											>{xAxisLabel}</span
+										>
 									</div>
 								{/if}
 							</div>
@@ -895,10 +928,10 @@
 						{/if}
 						<div class="mt-3 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
 							{#each lineSeriesData as s (s.key)}
-								<div class="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1">
+								<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
 									<div class="h-0.5 w-4 rounded" style="background-color:{s.color}"></div>
 									<div class="size-2 rounded-full" style="background-color:{s.color}"></div>
-									<span class="text-gray-200">{s.key}</span>
+									<span class="text-[#e6f6ff]">{s.key}</span>
 								</div>
 							{/each}
 						</div>
@@ -927,7 +960,7 @@
 					<p class="mb-2 text-xs text-error">{csvPasteError}</p>
 				{/if}
 
-				{#if chartMode === 'bar'}
+				{#if isBarMode}
 					<div class="overflow-x-auto rounded-lg border border-base-300">
 						<table class="table w-full table-xs">
 							<thead>
@@ -1055,7 +1088,7 @@
 	<div>
 		<p class="mb-1 text-xs text-base-content/50">Examples</p>
 		<div class="flex flex-wrap gap-1">
-			{#if chartMode === 'bar'}
+			{#if isBarMode}
 				<button type="button" class="btn btn-outline btn-xs" onclick={loadBarExample1}>
 					Bar 1
 				</button>

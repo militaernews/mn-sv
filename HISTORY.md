@@ -8,7 +8,7 @@ each source commit.
 | ---------------------------------------------------------------- | ----------------------- | ------- | ------------------ |
 | `apps/viz`                                                       | `militaernews/viz-sv`   | 77      | 0                  |
 | `apps/geo`                                                       | `militaernews/geo-sv`   | 85      | 0                  |
-| `apps/charts`                                                    | `militaernews/chart-sv` | 30      | 0                  |
+| `apps/chart`                                                     | `militaernews/chart-sv` | 30      | 0                  |
 | `brand/generator`                                                | `militaernews/tools`    | 1       | 0                  |
 | `tg-nn/`                                                         | `militaernews/tg-nn`    | 90      | 0                  |
 | `src/lib/apps/newsmix/` (integrated as native `/newsmix` routes) | `PXNX/mix-sv`           | 45      | 0                  |

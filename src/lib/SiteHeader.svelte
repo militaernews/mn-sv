@@ -23,7 +23,7 @@
 		{ href: '/newsmix', label: 'Newsmix' },
 		{ href: '/viz', label: 'Viz' },
 		{ href: '/geo', label: 'Geo' },
-		{ href: '/charts', label: 'Charts' }
+		{ href: '/chart', label: 'Chart' }
 	]);
 
 	const active = (href: string) => {

@@ -1,6 +1,6 @@
 <!-- src/lib/components/PriceDisplay.svelte -->
 <script lang="ts">
-	import { formatPrice } from '#charts/util';
+	import { formatPrice } from '#chart/util';
 
 	interface Props {
 		originalValue: number;

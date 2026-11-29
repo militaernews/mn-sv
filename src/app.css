@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* App pages (viz/geo/charts) were written for daisyUI. Use one theme whose colours
+/* App pages (viz/geo/chart) were written for daisyUI. Use one theme whose colours
    point at the MilitärNews variables, so they follow the site's light/dark setting. */
 @plugin 'daisyui' {
 	themes: mn --default;
