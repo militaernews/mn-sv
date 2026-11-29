@@ -1,15 +1,24 @@
 """/start, including the website's `?start=login` and `?start=webapp` deep links."""
 import logging
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, LoginUrl, Update, WebAppInfo
+from telegram import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    LabeledPrice,
+    LoginUrl,
+    PreCheckoutQuery,
+    Update,
+    WebAppInfo,
+)
 from telegram.error import BadRequest, TelegramError
-from telegram.ext import CommandHandler, ContextTypes
+from telegram.ext import CommandHandler, ContextTypes, MessageHandler, PreCheckoutQueryHandler, filters
 
 from settings.config import SITE_URL
 
 logger = logging.getLogger(__name__)
 
 WEBAPP_URL = f"{SITE_URL}/auth/webapp"
+STAR_PRICES = {"pro": 200, "max": 500}
 
 
 def webapp_button(label: str = "Open MilitärNews") -> InlineKeyboardMarkup:
@@ -54,6 +63,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             ),
         )
         return
+    if args and args[0].startswith("buy_"):
+        plan = args[0][4:]
+        if plan in STAR_PRICES:
+            await send_invoice(update, context, plan)
+            return
     if args and args[0] in ("login", "webapp"):
         await update.message.reply_text(
             "Welcome back. Tap below to open MilitärNews inside Telegram, signed in with your "
@@ -75,6 +89,37 @@ async def webapp_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     )
 
 
+async def send_invoice(update: Update, context: ContextTypes.DEFAULT_TYPE, plan: str) -> None:
+    """Pay with Telegram Stars; the website verifies the payment and grants the pass."""
+    uid = update.effective_user.id
+    stars = STAR_PRICES[plan]
+    await context.bot.send_invoice(
+        chat_id=update.effective_chat.id,
+        title=f"MilitärNews {plan.upper()}",
+        description=f"30-day {plan.upper()} pass",
+        payload=f"mn:{plan}:{uid}",
+        currency="XTR",
+        prices=[LabeledPrice(f"{plan.upper()} · 30 days", stars)],
+    )
+    await update.message.reply_text(
+        f"After paying, open {SITE_URL}/profile and tap “Activate pass”."
+    )
+
+
+async def pre_checkout(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query: PreCheckoutQuery = update.pre_checkout_query
+    await query.answer(ok=True)
+
+
+async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text(
+        "Payment received. Open your profile on MilitärNews and tap “Activate pass”.",
+        reply_markup=webapp_button("Open profile"),
+    )
+
+
 def register_start(application) -> None:
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("webapp", webapp_command))
+    application.add_handler(PreCheckoutQueryHandler(pre_checkout))
+    application.add_handler(MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment))
