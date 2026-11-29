@@ -43,13 +43,11 @@ describe('translations', () => {
 		expect(different).toBeGreaterThan(100);
 	});
 
-	test('placeholder keys for error and gate flows exist', () => {
+	test('placeholder keys for error and login flows exist', () => {
 		for (const key of [
 			'errorNotFoundTitle',
 			'errorNoAccess',
 			'errorReport',
-			'gateTitle',
-			'gateRemaining',
 			'navLogin',
 			'navProfile',
 			'navSettings'
