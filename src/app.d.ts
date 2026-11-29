@@ -27,8 +27,6 @@ declare global {
 				isAdmin?: boolean;
 			} | null;
 			session?: { id: string; userId: string; expiresAt: Date } | null;
-			user2?: { id: string; telegramId?: number | bigint | null; isAdmin?: boolean } | null;
-			session2?: { id: string; userId: string; expiresAt: Date } | null;
 		}
 	}
 }

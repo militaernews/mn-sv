@@ -4,7 +4,6 @@ import { readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { isAdmin } from '#lib/server/tg.js';
 import { validateSessionToken } from '#mix/server/auth.js';
-import { isAdminUid, verifyAccess } from '#mix/server/access.js';
 
 const PROTECTED = ['/geo', '/viz', '/charts', '/newsmix'];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;

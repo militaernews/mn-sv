@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const BOT_TOKEN = 'test-bot-token';
+const tmp = mkdtempSync(join(tmpdir(), 'mn-e2e-'));
 
 const port = 5200 + Math.floor(Math.random() * 600);
 const origin = `http://127.0.0.1:${port}`;
@@ -16,7 +20,11 @@ beforeAll(async () => {
 		env: {
 			...process.env,
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
-			MN_USAGE_FILE: '/tmp/opencode/mn-e2e-usage.json'
+			MN_USAGE_FILE: join(tmp, 'usage.json'),
+			MOCK_MODE: 'true',
+			GOOGLE_CLIENT_ID: 'test-client',
+			GOOGLE_CLIENT_SECRET: 'test-secret',
+			GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`
 		},
 		stdout: 'ignore',
 		stderr: 'ignore'
@@ -118,5 +126,48 @@ describe('site routes', () => {
 			expect(response.status).toBe(302);
 			expect(decodeURIComponent(response.headers.get('location') || '')).toContain(`next=${route}`);
 		}
+	});
+
+	test('every response carries a short request id', async () => {
+		for (const route of ['/', '/docs', '/viz', '/api/admin/stats']) {
+			const response = await request(route);
+			expect(response.headers.get('x-request-id')).toMatch(/^[a-z0-9-]{1,16}$/i);
+		}
+	});
+
+	test('API errors expose the request id and session context', async () => {
+		const response = await request('/api/admin/stats');
+		expect(response.status).toBe(403);
+		const body = await response.json();
+		expect(body.requestId).toBe(response.headers.get('x-request-id'));
+		expect(body.plan).toBe('free');
+		expect(body.isAdmin).toBe(false);
+	});
+
+	test('error page offers a Telegram report deep link', async () => {
+		const response = await request('/this-page-does-not-exist');
+		expect(response.status).toBe(404);
+		const html = await response.text();
+		expect(html).toContain('Report error');
+		expect(html).toContain('https://t.me/MilitaerBot?start=report_');
+	});
+
+	describe('native Newsmix routes', () => {
+		test('public pages render', async () => {
+			for (const route of ['/newsmix', '/newsmix/network', '/newsmix/about']) {
+				const response = await request(route);
+				expect(response.status).toBe(200);
+			}
+		});
+
+		test('the channel index renders the search UI', async () => {
+			const html = await (await request('/newsmix')).text();
+			expect(html).toContain('Search channels');
+		});
+
+		test('the login page renders', async () => {
+			const response = await request('/newsmix/auth/login');
+			expect(response.status).toBe(200);
+		});
 	});
 });
