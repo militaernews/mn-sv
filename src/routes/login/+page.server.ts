@@ -13,5 +13,5 @@ export async function load() {
 			// Login page still works for Google when Telegram is unreachable.
 		}
 	}
-	return { bot, google: googleConfigured(), error: '' };
+	return { bot, google: googleConfigured() };
 }
