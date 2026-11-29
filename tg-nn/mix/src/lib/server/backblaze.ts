@@ -9,21 +9,21 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
 import { env } from '$env/dynamic/private';
 
-const BACKBLAZE_KEY_ID = env.BACKBLAZE_KEY_ID ?? '';
-const BACKBLAZE_APPLICATION_KEY = env.BACKBLAZE_APPLICATION_KEY ?? '';
-const BACKBLAZE_BUCKET_NAME = env.BACKBLAZE_BUCKET_NAME ?? '';
-const BACKBLAZE_REGION = env.BACKBLAZE_REGION ?? '';
-const BACKBLAZE_ENDPOINT = env.BACKBLAZE_ENDPOINT ?? '';
+const S3_ACCESS_KEY = env.S3_ACCESS_KEY ?? '';
+const S3_SECRET_KEY = env.S3_SECRET_KEY ?? '';
+const S3_BUCKET = env.S3_BUCKET ?? '';
+const S3_REGION = env.S3_REGION ?? '';
+const S3_ENDPOINT = env.S3_ENDPOINT ?? '';
 import { db } from './db';
 import { files } from './schema';
 import { eq, inArray } from 'drizzle-orm';
 
 const s3Client = new S3Client({
-	endpoint: BACKBLAZE_ENDPOINT,
-	region: BACKBLAZE_REGION,
+	endpoint: S3_ENDPOINT,
+	region: S3_REGION,
 	credentials: {
-		accessKeyId: BACKBLAZE_KEY_ID,
-		secretAccessKey: BACKBLAZE_APPLICATION_KEY
+		accessKeyId: S3_ACCESS_KEY,
+		secretAccessKey: S3_SECRET_KEY
 	},
 	forcePathStyle: true
 });
@@ -112,7 +112,7 @@ export async function uploadFile(
 		const uniqueKey = `${randomUUID()}.${extension}`;
 
 		const command = new PutObjectCommand({
-			Bucket: BACKBLAZE_BUCKET_NAME,
+			Bucket: S3_BUCKET,
 			Key: uniqueKey,
 			Body: processedBuffer,
 			ContentType: finalContentType,
@@ -199,7 +199,7 @@ export async function uploadImageWithPreset(
 
 export async function getPresignedUploadUrl(key: string, contentType: string): Promise<string> {
 	const command = new PutObjectCommand({
-		Bucket: BACKBLAZE_BUCKET_NAME,
+		Bucket: S3_BUCKET,
 		Key: key,
 		ContentType: contentType,
 		CacheControl: 'public, max-age=31536000, immutable'
@@ -219,7 +219,7 @@ export async function getSignedDownloadUrl(
 	expiresIn: number = 604800 // 7 days
 ): Promise<string> {
 	const command = new GetObjectCommand({
-		Bucket: BACKBLAZE_BUCKET_NAME,
+		Bucket: S3_BUCKET,
 		Key: key,
 		ResponseCacheControl: 'public, max-age={' + expiresIn + '}, immutable'
 	});
@@ -234,7 +234,7 @@ export async function getSignedDownloadUrl(
  */
 export async function getSignedDownloadUrlShort(key: string): Promise<string> {
 	const command = new GetObjectCommand({
-		Bucket: BACKBLAZE_BUCKET_NAME,
+		Bucket: S3_BUCKET,
 		Key: key,
 		ResponseCacheControl: 'public, max-age=3600'
 	});
@@ -251,7 +251,7 @@ export async function deleteFileFromStorage(fileId: string) {
 
 		// Delete from B2
 		const deleteCommand = new DeleteObjectCommand({
-			Bucket: BACKBLAZE_BUCKET_NAME,
+			Bucket: S3_BUCKET,
 			Key: file.key
 		});
 		await s3Client.send(deleteCommand);
