@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { readAccess } from '#lib/server/access.js';
+import { readAccess, setAccess, uidForSubject } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
+import { getRole, roleSubject } from '#lib/server/dataApi.js';
+import { hasRole } from '#lib/server/roles.js';
 import { isAdmin } from '#lib/server/tg.js';
 import { validateSessionToken } from '#mix/server/auth.js';
 import { track } from '#lib/server/telemetry.js';
@@ -33,6 +35,33 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// A signed-in free user sees the app gate; only anonymous visitors go to /login.
 	const siteSession = readSession(event.cookies);
+
+	// Google and Telegram are equal identity providers: both resolve their
+	// granted role from the same store and get a matching signed access pass.
+	if (siteSession) {
+		try {
+			const subject = roleSubject(siteSession);
+			const role = await getRole(subject);
+			const access = readAccess(event.cookies);
+			if (role && !hasRole(access?.plan, role)) {
+				setAccess(event.cookies, {
+					uid: uidForSubject(subject),
+					plan: role,
+					exp: Date.now() + 30 * 86_400_000
+				});
+			} else if (
+				!role &&
+				access &&
+				access.uid === uidForSubject(subject) &&
+				['admin', 'editor'].includes(access.plan)
+			) {
+				event.cookies.delete('mn-access', { path: '/' });
+			}
+		} catch (err) {
+			console.error('[role] lookup failed; keeping the existing pass', err);
+		}
+	}
+
 	const anonymous = !siteSession;
 	const isNewsmix = path === '/newsmix' || path.startsWith('/newsmix/');
 	if (isNewsmix) {

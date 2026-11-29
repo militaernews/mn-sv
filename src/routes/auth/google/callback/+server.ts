@@ -47,7 +47,8 @@ export async function GET({ url, cookies, request }) {
 	createSession(cookies, {
 		sub: String(profile.sub),
 		name: profile.name || profile.email || 'Google user',
-		provider: 'google'
+		provider: 'google',
+		email: profile.email
 	});
 	await track(request, cookies, 'login', 'google');
 	redirect(302, next);

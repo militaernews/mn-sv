@@ -10,6 +10,8 @@ export interface AuthUser {
 	sub: string;
 	name: string;
 	provider: 'google' | 'telegram';
+	/** Verified Google email; Telegram sessions carry only the numeric user id. */
+	email?: string;
 	exp: number;
 }
 

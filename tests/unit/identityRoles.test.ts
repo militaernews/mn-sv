@@ -1,0 +1,26 @@
+import { describe, expect, test } from 'bun:test';
+import { uidForSubject } from '../../src/lib/server/access.js';
+import { roleSubject } from '../../src/lib/server/dataApi.js';
+import { hasRole } from '../../src/lib/server/roles.js';
+
+describe('identity roles', () => {
+	test('both providers get stable, distinct role subjects', () => {
+		expect(roleSubject({ provider: 'google', sub: '123', email: 'User@Example.com' })).toBe(
+			'email:user@example.com'
+		);
+		expect(roleSubject({ provider: 'google', sub: '123' })).toBe('google:123');
+		expect(roleSubject({ provider: 'telegram', sub: '703453307' })).toBe('tg:703453307');
+	});
+
+	test('role subjects map to stable numeric uids', () => {
+		const subject = 'email:user@example.com';
+		expect(uidForSubject(subject)).toBe(uidForSubject(subject.toUpperCase()));
+		expect(uidForSubject(subject)).not.toBe(uidForSubject('tg:703453307'));
+	});
+
+	test('a granted role upgrades a lower pass but never downgrades a higher one', () => {
+		expect(hasRole('pro', 'editor')).toBe(false);
+		expect(hasRole('editor', 'editor')).toBe(true);
+		expect(hasRole('admin', 'editor')).toBe(true);
+	});
+});
