@@ -384,6 +384,15 @@ body {
 	font-family: 'Noto Sans', sans-serif;
 }
 
+/* Daily limits bar: hatched track, solid remaining fill, projection marker. */
+.usage-hatch {
+	background-image: repeating-linear-gradient(
+		135deg,
+		var(--hatch-line, rgba(239, 68, 68, 0.18)) 0 1px,
+		transparent 1px 7px
+	);
+}
+
 /* Newsmix (native subpage) */
 @layer components {
 	.tg-panel {

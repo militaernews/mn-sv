@@ -37,8 +37,8 @@ export interface ReferralRow {
 
 export async function getUsage(uid: number): Promise<UsageRow> {
 	if (!base()) return { uid, used: [], exported: [] };
-	const data = (await call(`/usage?uid=${uid}`)) as { used: number };
-	return { uid, used: Array(data.used).fill(Date.now()), exported: [] };
+	const data = (await call(`/usage?uid=${uid}`)) as { usedAt?: number[] };
+	return { uid, used: data.usedAt ?? [], exported: [] };
 }
 
 export async function addUsage(uid: number, kind: 'use' | 'export', at: number): Promise<void> {
