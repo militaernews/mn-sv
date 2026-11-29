@@ -1,5 +1,10 @@
 """/start, including the website's `?start=login` and `?start=webapp` deep links."""
+import base64
+import hashlib
+import hmac
+import json
 import logging
+import time
 
 from telegram import (
     InlineKeyboardButton,
@@ -13,7 +18,7 @@ from telegram import (
 from telegram.error import BadRequest, TelegramError
 from telegram.ext import CommandHandler, ContextTypes, MessageHandler, PreCheckoutQueryHandler, filters
 
-from settings.config import SITE_URL
+from settings.config import SITE_URL, TOKEN
 
 logger = logging.getLogger(__name__)
 
@@ -133,10 +138,34 @@ async def pre_checkout(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await query.answer(ok=True)
 
 
+def activation_token(uid: int, plan: str) -> str:
+    """Same signed format as the website's mn-access cookie."""
+    payload = base64.urlsafe_b64encode(
+        json.dumps(
+            {"uid": uid, "plan": plan, "exp": int(time.time()) + 30 * 86400},
+            separators=(",", ":"),
+        ).encode()
+    ).decode().rstrip("=")
+    signature = base64.urlsafe_b64encode(
+        hmac.new(TOKEN.encode(), payload.encode(), hashlib.sha256).digest()
+    ).decode().rstrip("=")
+    return f"{payload}.{signature}"
+
+
 async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    payload = update.message.successful_payment.invoice_payload or ""
+    parts = payload.split(":")
+    plan = parts[1] if len(parts) == 3 and parts[0] == "mn" and parts[1] in STAR_PRICES else None
+    uid = int(parts[2]) if plan and parts[2].isdigit() else update.effective_user.id
+    token = activation_token(uid, plan or "pro")
     await update.message.reply_text(
-        "Payment received. Open your profile on MilitärNews and tap “Activate pass”.",
-        reply_markup=webapp_button("Open profile"),
+        "Payment received. Tap below to activate your pass on MilitärNews.",
+        reply_markup=InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton(
+                "Activate pass",
+                web_app=WebAppInfo(f"{SITE_URL}/stars/activate?token={token}"),
+            )
+        ),
     )
 
 

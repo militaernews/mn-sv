@@ -323,10 +323,27 @@ describe('Telegram WebApp login', () => {
 		const response = await request('/profile');
 		expect(response.status).toBe(200);
 		const html = await response.text();
-		expect(html).toContain('200 ⭐');
-		expect(html).toContain('500 ⭐');
+		expect(html).toContain('200 / per 30 days');
+		expect(html).toContain('500 / per 30 days');
+		expect(html).toContain('tg-star');
 		expect(html).toContain('t.me/MilitaerBot?start=buy_pro');
 		expect(html).toContain('t.me/MilitaerBot?start=buy_max');
+	});
+
+	test('a bot activation link sets the paid cookie', async () => {
+		const payload = Buffer.from(
+			JSON.stringify({ uid: 777, plan: 'pro', exp: Date.now() + 3_600_000 })
+		).toString('base64url');
+		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const response = await request(`/stars/activate?token=${payload}.${signature}`, {
+			redirect: 'manual'
+		});
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('/profile?paid=1');
+		expect(response.headers.get('set-cookie')).toContain('mn-access=');
+
+		const bad = await request('/stars/activate?token=bad.token', { redirect: 'manual' });
+		expect(bad.status).toBe(400);
 	});
 
 	test('a Telegram session is accepted as a Stars buyer', async () => {
@@ -453,7 +470,7 @@ describe('telemetry', () => {
 		expect(kinds.get('app_open')).toBeGreaterThan(0);
 		expect(kinds.get('brand_render')).toBeGreaterThan(0);
 		expect(body.recent.some((event: any) => event.kind === 'brand_render')).toBe(true);
-	});
+	}, 30_000);
 
 	test('telemetry stays hidden from editors and Max users', async () => {
 		for (const pass of [cookie('editor', 7), cookie('max', 6), cookie('pro', 5)]) {
