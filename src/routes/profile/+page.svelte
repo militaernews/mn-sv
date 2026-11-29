@@ -12,6 +12,7 @@
 	import IconLogOut from '~icons/lucide/log-out';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SubscriptionPlans from '#lib/SubscriptionPlans.svelte';
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
@@ -161,15 +162,6 @@
 					class="mt-4 ml-5 inline-block text-sm font-bold text-[var(--accent)] hover:underline"
 				>
 					Admin & Telemetrie →
-				</a>
-			{/if}
-			{#if data.user}
-				<a
-					href="/auth/logout"
-					class="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-				>
-					<IconLogOut class="size-4" aria-hidden="true" />
-					{s('navLogout')}
 				</a>
 			{/if}
 		</section>
@@ -339,5 +331,18 @@
 				</a>
 			{/if}
 		</section>
+		{#if data.user}
+			<div class="mt-12 flex justify-center">
+				<a
+					href="/auth/logout"
+					class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 py-2.5 text-sm font-bold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+				>
+					<IconLogOut class="size-4" aria-hidden="true" />
+					{s('navLogout')}
+				</a>
+			</div>
+		{/if}
+
+		<SiteFooter />
 	</main>
 {/key}

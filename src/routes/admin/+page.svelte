@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import IconShield from '~icons/lucide/shield';
@@ -240,5 +241,6 @@
 				</table>
 			</div>
 		</section>
+		<SiteFooter />
 	</main>
 {/key}

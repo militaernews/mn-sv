@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import IconHouse from '~icons/lucide/house';
@@ -148,5 +149,6 @@
 				{copied ? s('errorCopied') : s('errorCopy')}
 			</button>
 		</div>
+		<SiteFooter />
 	</main>
 {/key}
