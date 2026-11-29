@@ -42,7 +42,7 @@
 
 {#key localeState.value}
 	<SeoHead title={s('webappTitle')} description={s('webappText')} path="/auth/webapp" />
-	<main class="mx-auto grid min-h-dvh max-w-md place-items-center px-4 py-12">
+	<main class="mx-auto grid max-w-md place-items-center px-4 py-12">
 		<div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-8 text-center shadow-sm">
 			<span
 				class="mx-auto grid size-14 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"

@@ -12,7 +12,7 @@
 </script>
 
 <div
-	class="flex min-h-dvh w-dvw items-center justify-center bg-base-100 p-4 text-base-content"
+	class="flex min-h-full w-full flex-1 items-center justify-center bg-base-100 p-4 text-base-content"
 	style="font-family:'HP Simplified'"
 >
 	<div class="flex w-full flex-col sm:w-3xl">
