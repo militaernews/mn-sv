@@ -41,7 +41,7 @@
 
 	// mix-sv is the companion admin tool that holds full source/channel metadata.
 	const channelLink: string = $derived(
-		details?.origin ? `https://mix-sv.vercel.app/channel/${details.origin.channel_id}` : ''
+		details?.origin ? `/newsmix/channel/${details.origin.channel_id}` : ''
 	);
 
 	function handleImageError(event: Event): void {

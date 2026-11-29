@@ -200,7 +200,7 @@ export const PROJECTS: Project[] = [
 		id: 'newsmix',
 		kind: 'tool',
 		image: '/img/newsmix.webp',
-		href: 'https://mix-sv.vercel.app',
+		href: '/newsmix',
 		text: {
 			de: {
 				name: 'Newsmix',

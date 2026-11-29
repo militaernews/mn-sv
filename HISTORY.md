@@ -11,7 +11,7 @@ each source commit.
 | `apps/charts`     | `militaernews/chart-sv` | 30      | 0                  |
 | `brand/generator` | `militaernews/tools`    | 1       | 0                  |
 | `tg-nn/`          | `militaernews/tg-nn`    | 90      | 0                  |
-| `tg-nn/mix/`      | `PXNX/mix-sv`           | 45      | 0                  |
+| `src/lib/apps/newsmix/` (integrated as native `/newsmix` routes)      | `PXNX/mix-sv`           | 45      | 0                  |
 
 The Newsmix web app (`PXNX/mix-sv`) was first moved into `tg-nn/mix`, and `tg-nn` was then moved
 into this repository, so both histories are present here. The source repositories are archived.
