@@ -305,10 +305,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with conn.cursor() as cur:
                 if url.path.startswith("/newsmix/"):
-                    status, payload = newsmix_routes.handle(
+                    status, result = newsmix_routes.handle(
                         "POST", url.path, {}, data, cur, conn
                     )
-                    return self.reply(status, payload)
+                    return self.reply(status, result)
                 if url.path == "/gift/create":
                     code = str(data.get("code") or "")[:64]
                     kind = str(data.get("kind") or "pro")
