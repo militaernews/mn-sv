@@ -26,7 +26,7 @@
 	let body = $state<HTMLElement>();
 	let renders = 0;
 
-	// Flowcharts are drawn in the browser, in the colours of the current scheme
+	// Flowchart are drawn in the browser, in the colours of the current scheme
 	$effect(() => {
 		const dark = isDark();
 		void doc.html; // draw again after moving to another page or switching language

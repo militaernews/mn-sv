@@ -39,7 +39,7 @@ All of the following commands work only in the **private direct message** to the
 
 | Command  | Purpose                                                               |
 | -------- | --------------------------------------------------------------------- |
-| `/chart` | Opens the **chart-sv** mini app for creating charts.                  |
+| `/chart` | Opens the **chart-sv** mini app for creating chart.                   |
 | `/map`   | Opens the **geo-sv** mini app for creating maps/geolocation graphics. |
 | `/apps`  | Opens both mini apps to choose from.                                  |
 

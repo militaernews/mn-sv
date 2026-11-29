@@ -102,7 +102,7 @@ describe('mn-mcp', () => {
 		const response = await rpc('tools/list', {}, maxToken());
 		expect(response.status).toBe(200);
 		expect(response.text).toContain('geo_draw');
-		expect(response.text).toContain('charts_create');
+		expect(response.text).toContain('chart_create');
 		expect(response.text).toContain('mcp_usage');
 	});
 
@@ -124,9 +124,9 @@ describe('mn-mcp', () => {
 		expect(response.text).toContain('/geo?draw=');
 	});
 
-	test('charts_create returns an SVG data URL', async () => {
+	test('chart_create returns an SVG data URL', async () => {
 		const response = await rpc('tools/call', {
-			name: 'charts_create',
+			name: 'chart_create',
 			arguments: {
 				title: 'Test',
 				type: 'bar',
@@ -171,7 +171,7 @@ describe('mn-mcp', () => {
 		const unknown = await rpc('tools/call', { name: 'no_such_tool', arguments: {} });
 		expect(unknown.status).toBe(200);
 		expect(unknown.text).toContain('Unknown tool');
-		const invalid = await rpc('tools/call', { name: 'charts_create', arguments: { title: 'x' } });
+		const invalid = await rpc('tools/call', { name: 'chart_create', arguments: { title: 'x' } });
 		expect(invalid.text).toContain('Invalid tool arguments');
 	});
 

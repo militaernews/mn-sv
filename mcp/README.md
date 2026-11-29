@@ -3,7 +3,7 @@
 HTTP-only MCP server for MilitärNews. It exposes two tools:
 
 - `geo_draw` — markers, circles, polylines and polygons; returns a `geo?draw=…` link that the geo app renders on its map.
-- `charts_create` — bar/line charts from labels and series; returns an SVG data URL in the MilitärNews palette.
+- `chart_create` — bar/line chart from labels and series; returns an SVG data URL in the MilitärNews palette.
 - `mcp_usage` — remaining quota.
 
 ## Access

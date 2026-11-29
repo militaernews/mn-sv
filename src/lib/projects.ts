@@ -413,9 +413,9 @@ export const PROJECTS: Project[] = [
 		}
 	},
 	{
-		id: 'charts',
+		id: 'chart',
 		kind: 'tool',
-		image: '/img/charts.svg',
+		image: '/img/chart.svg',
 		href: 'https://chart-mn.vercel.app',
 		text: {
 			de: {
@@ -433,13 +433,13 @@ export const PROJECTS: Project[] = [
 				cta: 'Diagramm erstellen'
 			},
 			en: {
-				name: 'Charts',
+				name: 'Chart',
 				audience: 'For editors',
 				tagline: 'Numbers at a glance, as a picture for the channel',
 				description:
 					'Enter figures such as losses, deliveries or shoot-downs and get a clean chart in the MilitärNews style. Download it and send it with your post.',
 				features: [
-					'Bar, line and other charts',
+					'Bar, line and other chart',
 					'Colours and type matching the channels',
 					'Download as a picture, right in the browser',
 					'Also a mini app in the suggestion bot'

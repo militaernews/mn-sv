@@ -12,6 +12,7 @@
 	import LayersPanel from '#geo/component/LayersPanel.svelte';
 	import IconFluentMap24Regular from '~icons/lucide/map';
 	import IconInfo from '~icons/lucide/info';
+	import ICamera from '~icons/lucide/camera';
 	import BottomSheet from '#geo/component/BottomSheet.svelte';
 	import type { Circle } from '#geo/Circle';
 
@@ -286,7 +287,14 @@
 				scale: 2,
 				useCORS: true,
 				allowTaint: true,
-				onclone: (doc: Document) => applyExportFonts(doc.querySelector('[data-export-map]'))
+				onclone: (doc: Document) => {
+					const root = doc.querySelector('[data-export-map]') as HTMLElement | null;
+					if (root) root.style.borderRadius = '0';
+					root?.querySelectorAll('*').forEach((el) => {
+						(el as HTMLElement).style.borderRadius = '0';
+					});
+					applyExportFonts(root);
+				}
 			});
 
 			const link = document.createElement('a');
@@ -433,6 +441,18 @@
 					zoom={mapZoom}
 				/>
 			{/if}
+
+			<button
+				type="button"
+				class="btn absolute right-4 z-[1002] shadow-lg btn-primary btn-sm {showLayers
+					? 'top-20'
+					: 'top-4'}"
+				onclick={captureScreenshot}
+				disabled={isCapturingScreenshot}
+			>
+				<ICamera class="size-4" aria-hidden="true" />
+				{isCapturingScreenshot ? 'Exporting…' : 'Export PNG'}
+			</button>
 
 			{#if showLayers}
 				<LayersPanel

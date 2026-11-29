@@ -22,7 +22,7 @@ describe('safeNext', () => {
 describe('login errors', () => {
 	test('redirect to login with a coded error and a short request id', () => {
 		try {
-			loginError('expired', '/charts');
+			loginError('expired', '/chart');
 			throw new Error('loginError did not redirect');
 		} catch (error) {
 			const redirect = error as { status?: number; location?: string };

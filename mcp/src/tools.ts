@@ -1,4 +1,4 @@
-/** MCP tools: draw on geo's map and create shareable charts. */
+/** MCP tools: draw on geo's map and create shareable chart. */
 import { z } from 'zod';
 import type { Caller } from './auth.js';
 import { take, usage } from './limits.js';
@@ -156,8 +156,8 @@ const geoDraw = {
 	}
 };
 
-const chartsCreate = {
-	name: 'charts_create',
+const chartCreate = {
+	name: 'chart_create',
 	description:
 		'Create a MilitärNews-style chart from labels and series. Returns an SVG data URL. Requires admin or an active Max pass.',
 	schema: z.object({
@@ -197,4 +197,4 @@ const mcpUsage = {
 	}
 };
 
-export const TOOLS = [geoDraw, chartsCreate, mcpUsage];
+export const TOOLS = [geoDraw, chartCreate, mcpUsage];

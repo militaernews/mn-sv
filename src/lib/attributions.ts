@@ -110,7 +110,7 @@ export const ATTRIBUTIONS: Attribution[] = [
 		url: 'https://d3js.org',
 		license: 'ISC',
 		licenseUrl: ISC,
-		note: 'Scales and time axes in charts.',
+		note: 'Scales and time axes in chart.',
 		group: 'libraries',
 		integrated: true
 	},
@@ -255,7 +255,7 @@ export const ATTRIBUTIONS: Attribution[] = [
 		url: 'https://github.com/microsoft/fluentui-system-icons',
 		license: 'MIT',
 		licenseUrl: MIT,
-		note: 'Newsmix and charts icons.',
+		note: 'Newsmix and chart icons.',
 		group: 'icons',
 		integrated: true
 	},
