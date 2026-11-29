@@ -9,7 +9,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { formatDate } from '#lib/date.js';
+	import { formatDate, formatDateTime } from '#lib/date.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -143,7 +143,7 @@
 					<tbody>
 						{#each telemetry.recent as event (event.at + event.kind + event.uid)}
 							<tr class="border-t border-[var(--line)]">
-								<td class="py-2 pr-3 whitespace-nowrap">{formatDate(event.at)}</td>
+								<td class="py-2 pr-3 whitespace-nowrap">{formatDateTime(event.at)}</td>
 								<td class="pr-3">{event.role}</td>
 								<td class="pr-3">{event.kind}</td>
 								<td class="pr-3">{event.target || '–'}</td>

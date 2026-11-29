@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatDate } from '../../src/lib/date.js';
+import { formatDate, formatDateTime } from '../../src/lib/date.js';
 
 describe('formatDate', () => {
 	test('formats full dates with an uppercase English month', () => {
@@ -17,6 +17,18 @@ describe('formatDate', () => {
 		expect(formatDate('')).toBe('');
 		expect(formatDate(null)).toBe('');
 		expect(formatDate(undefined)).toBe('');
+	});
+});
+
+describe('formatDateTime', () => {
+	test('formats a timestamp with an English month and 24-hour time', () => {
+		expect(formatDateTime('2026-11-26T22:15:00')).toBe('26 NOV 2026, 22:15');
+		expect(formatDateTime(new Date(2026, 10, 26, 22, 15))).toBe('26 NOV 2026, 22:15');
+	});
+
+	test('keeps text dates and empty values unchanged', () => {
+		expect(formatDateTime('Earlier in November 2026')).toBe('Earlier in NOV 2026');
+		expect(formatDateTime(null)).toBe('');
 	});
 });
 
