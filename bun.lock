@@ -55,8 +55,8 @@
         "vite": "8.4.0",
       },
     },
-    "apps/charts": {
-      "name": "@mn-sv/charts",
+    "apps/chart": {
+      "name": "@mn-sv/chart",
       "version": "0.0.1",
       "devDependencies": {
         "@eslint/compat": "2.1.1",
@@ -551,7 +551,7 @@
 
     "@mermaid-js/parser": ["@mermaid-js/parser@2.0.1", "", { "dependencies": { "@chevrotain/types": "~13.2.0" } }, "sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA=="],
 
-    "@mn-sv/charts": ["@mn-sv/charts@workspace:apps/charts"],
+    "@mn-sv/chart": ["@mn-sv/chart@workspace:apps/chart"],
 
     "@mn-sv/geo": ["@mn-sv/geo@workspace:apps/geo"],
 
