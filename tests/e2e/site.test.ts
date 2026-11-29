@@ -39,11 +39,11 @@ beforeAll(async () => {
 		await Bun.sleep(250);
 	}
 	throw new Error('Dev server did not become ready');
-});
+}, 90_000);
 
 afterAll(() => {
 	server?.kill();
-});
+}, 10_000);
 
 describe('site routes', () => {
 	test('home page renders the brand and hero', async () => {
