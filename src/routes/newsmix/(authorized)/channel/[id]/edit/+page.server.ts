@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/channel/[id]/edit/+page.server.ts
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';

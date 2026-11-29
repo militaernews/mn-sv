@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 import type { PageServerLoad } from './$types';
 import { network as loadNetwork } from '#mix/server/newsmixApi';
 

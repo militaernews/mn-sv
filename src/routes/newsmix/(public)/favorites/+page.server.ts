@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/favorites/+page.server.ts
 import type { PageServerLoad } from './$types';
 import { listSourcesByIds } from '#mix/server/newsmixApi';

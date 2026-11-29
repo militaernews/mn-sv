@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 /** Plan gate shared with mn-sv: admin session or a signed Pro/Max pass. */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 

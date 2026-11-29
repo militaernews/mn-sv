@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 import { writable } from 'svelte/store';
 
 export function createPersistentStore<T>(key: string, initial: T) {

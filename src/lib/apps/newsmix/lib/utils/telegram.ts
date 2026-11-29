@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/lib/utils/telegram.ts
 
 export const getTelegramUser = () => {

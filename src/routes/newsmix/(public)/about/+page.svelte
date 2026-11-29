@@ -1,6 +1,5 @@
 <!-- src/routes/(public)/about/+page.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import FluentEmojiFlatBentoBox from '~icons/fluent-emoji-flat/bento-box';
 	import FluentBook24Regular from '~icons/fluent/book-24-regular';
 	import FluentShield24Regular from '~icons/fluent/shield-24-regular';

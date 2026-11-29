@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import {
@@ -52,10 +51,11 @@ export const actions: Actions = {
 		if (!edit) return { success: false, error: 'Edit not found' };
 		const source = await getSource(Number(edit.channelId));
 		try {
-			const updateData: any = {};
-			for (const key of ['channelName', 'username', 'bias', 'invite', 'avatar']) {
+			const updateData: Record<string, string | null> = {};
+			for (const key of ['channelName', 'username', 'bias', 'invite'] as const) {
 				if (edit[key] !== null && edit[key] !== undefined) updateData[key] = edit[key];
 			}
+			if (edit.avatar) updateData.avatar = edit.avatar;
 			await updateSource(Number(edit.channelId), updateData);
 			if (source?.avatar && edit.avatar && edit.avatar !== source.avatar) {
 				await deleteFileFromStorage(source.avatar);

@@ -5,7 +5,6 @@
      loaded site-wide in app.html and readied by the root +layout.svelte
      (src/lib/utils/telegram.ts) - this page only needs to read initData. -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';

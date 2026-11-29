@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/lib/server/backblaze.ts
 import {
 	S3Client,

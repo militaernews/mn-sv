@@ -31,7 +31,36 @@ def first(cur, sql, params=()):
     return rows[0] if rows else None
 
 
+# Only these columns may be written through the REST endpoints. Anything else
+# in a request is ignored instead of being interpolated into SQL.
+WRITABLE = {
+    "sources": {
+        "channel_id", "channel_name", "display_name", "username", "bias", "invite",
+        "api_id", "description", "rating", "destination", "detail_id", "is_active",
+        "is_spread", "avatar",
+    },
+    "users": {"id", "email", "telegram_id", "username", "picture", "is_admin", "created_at"},
+    "sessions": {"id", "user_id", "expires_at"},
+    "files": {"id", "key", "file_name", "content_type", "size_bytes", "uploaded_by", "uploaded_at"},
+    "pending_edits": {
+        "id", "channel_id", "user_id", "channel_name", "username", "bias", "invite",
+        "avatar", "bloats", "status", "created_at", "reviewed_at", "reviewed_by",
+    },
+    "pending_creations": {
+        "id", "user_id", "channel_id", "channel_name", "username", "bias", "invite",
+        "avatar", "bloats", "status", "created_at", "reviewed_at", "reviewed_by",
+    },
+}
+
+
+def writable(table: str, values: dict) -> dict:
+    return {key: value for key, value in values.items() if key in WRITABLE.get(table, set())}
+
+
 def insert(cur, table, values, conn):
+    values = writable(table, values)
+    if not values:
+        return
     columns = list(values)
     placeholders = ", ".join(["%s"] * len(columns))
     cur.execute(
@@ -42,6 +71,7 @@ def insert(cur, table, values, conn):
 
 
 def update(cur, table, values, where, key, conn):
+    values = writable(table, values)
     if not values:
         return
     assignments = ", ".join(f"{column}=%s" for column in values)

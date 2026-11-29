@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/api/avatar/[key]/+server.ts
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';

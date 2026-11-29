@@ -1,6 +1,5 @@
 <!-- src/routes/+page.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import type { Channel } from '#mix/types';
 	import { enhance } from '$app/forms';
 	import { navigating } from '$app/state';

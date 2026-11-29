@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/api/favorites/+server.ts
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
