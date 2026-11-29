@@ -53,27 +53,25 @@ describe('subscription stats', () => {
 	});
 });
 
-describe('referral store', () => {
-	test('records invites and conversions idempotently', async () => {
-		const { recordInvite, recordConversion, referralStats } =
-			await import('../../src/lib/server/referrals.js');
-		process.env.MN_REFERRAL_FILE = '/tmp/opencode/mn-referrals-test.json';
-		await recordInvite(1, 7);
-		await recordInvite(1, 7);
-		await recordConversion(1, 7);
-		await recordInvite(2, 7); // referrer cannot invite themselves as visitor match
-		expect(await referralStats(1)).toEqual({ invited: 1, converted: 1 });
-	});
-});
-
-describe('database-backed referrals', () => {
-	test('stats reflect invites and conversions', async () => {
-		process.env.DATABASE_URL = '';
-		const { recordInvite, recordConversion, referralStats } =
-			await import('../../src/lib/server/referrals.js');
-		const uid = Date.now();
-		await recordInvite(uid, uid + 1);
-		await recordConversion(uid, uid + 1);
-		expect(await referralStats(uid)).toEqual({ invited: 1, converted: 1 });
+describe('referral API', () => {
+	test('sends invite and conversion calls to the data API', async () => {
+		const calls: string[] = [];
+		const originalFetch = globalThis.fetch;
+		globalThis.fetch = (async (url: string, init?: RequestInit) => {
+			calls.push(`${url} ${init?.method ?? 'GET'}`);
+			return { ok: true, json: async () => ({ invited: 1, converted: 1, used: 0 }) } as Response;
+		}) as typeof fetch;
+		try {
+			process.env.MN_DATA_API_URL = 'http://localhost:3793';
+			const { recordInvite, recordConversion, referralStats } =
+				await import('../../src/lib/server/referrals.js');
+			await recordInvite(42, 7);
+			await recordConversion(42, 7);
+			expect(await referralStats(42)).toEqual({ invited: 1, converted: 1 });
+			expect(calls.join(' ')).toContain('/referral/invite POST');
+			expect(calls.join(' ')).toContain('/referral/convert POST');
+		} finally {
+			globalThis.fetch = originalFetch;
+		}
 	});
 });

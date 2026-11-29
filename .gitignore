@@ -9,3 +9,5 @@ src/lib/paraglide/
 project.inlang/cache/
 .mcp-usage.json
 data/
+__pycache__/
+*.pyc

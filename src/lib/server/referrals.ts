@@ -1,5 +1,5 @@
 /** Referrals stored in the shared Postgres database (with a memory fallback). */
-import { getReferrals, putReferral } from './dataDb.js';
+import { getReferrals, putReferral } from './dataApi.js';
 
 export async function recordInvite(referrer: number, visitor: number): Promise<void> {
 	if (!referrer || referrer === visitor) return;

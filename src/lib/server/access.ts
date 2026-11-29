@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 import { isAdmin, verifyTelegram } from './tg.js';
 import { readSession } from './auth.js';
-import { addUsage, getUsage } from './dataDb.js';
+import { addUsage, getUsage } from './dataApi.js';
 
 export const ACCESS_COOKIE = 'mn-access';
 export type Plan = 'free' | 'pro' | 'max' | 'admin';
