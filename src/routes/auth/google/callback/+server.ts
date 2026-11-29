@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { loginError, safeNext } from '#lib/server/authFlow.js';
 import { createSession, verifyGoogleState } from '#lib/server/auth.js';
+import { issueRoleAccess } from '#lib/server/identity.js';
 import { track } from '#lib/server/telemetry.js';
 
 export const prerender = false;
@@ -44,12 +45,18 @@ export async function GET({ url, cookies, request }) {
 	}
 
 	if (!profile?.sub) loginError('google', next);
-	createSession(cookies, {
+	const session = {
 		sub: String(profile.sub),
 		name: profile.name || profile.email || 'Google user',
-		provider: 'google',
+		provider: 'google' as const,
 		email: profile.email
-	});
+	};
+	createSession(cookies, session);
+	try {
+		await issueRoleAccess(cookies, session);
+	} catch (err) {
+		console.error('[role] login lookup failed:', err);
+	}
 	await track(request, cookies, 'login', 'google');
 	redirect(302, next);
 }
