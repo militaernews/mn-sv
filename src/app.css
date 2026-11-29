@@ -393,6 +393,63 @@ body main {
 	font-family: 'Noto Sans', sans-serif;
 }
 
+/* About page: slow colour flow and a gentle staggered entrance. */
+@keyframes about-flow {
+	0% {
+		background-position: 0% 50%;
+	}
+	50% {
+		background-position: 100% 50%;
+	}
+	100% {
+		background-position: 0% 50%;
+	}
+}
+
+@keyframes about-rise {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.about-ribbon {
+	background: linear-gradient(
+		90deg,
+		var(--accent),
+		var(--strong),
+		var(--accent),
+		var(--ink),
+		var(--accent)
+	);
+	background-size: 300% 100%;
+	animation: about-flow 14s ease-in-out infinite;
+}
+
+.about-rise {
+	animation: about-rise 0.55s ease-out both;
+}
+.about-rise:nth-child(2) {
+	animation-delay: 0.08s;
+}
+.about-rise:nth-child(3) {
+	animation-delay: 0.16s;
+}
+.about-rise:nth-child(4) {
+	animation-delay: 0.24s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.about-ribbon,
+	.about-rise {
+		animation: none;
+	}
+}
+
 /* Official Telegram Stars glyph, tinted with the surrounding text colour. */
 .tg-star {
 	display: inline-block;
