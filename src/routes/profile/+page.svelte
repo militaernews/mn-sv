@@ -150,71 +150,68 @@
 					? '∞'
 					: `${data.usage.used} / ${data.usage.limit}`}
 			</p>
-			<a
-				href="/settings"
-				class="mt-4 inline-block text-sm font-bold text-[var(--accent)] hover:underline"
-			>
-				{s('navSettings')} →
-			</a>
-			{#if data.canManage}
-				<a
-					href="/admin"
-					class="mt-4 ml-5 inline-block text-sm font-bold text-[var(--accent)] hover:underline"
-				>
-					Admin & Telemetrie →
-				</a>
-			{/if}
-		</section>
 
-		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm">
-			<h2 class="mb-4 text-sm font-bold text-[var(--strong)]">{s('profileLimitsTitle')}</h2>
-			<div class="flex flex-col gap-5 sm:flex-row sm:items-center">
-				<div class="shrink-0 sm:w-40">
-					<div class="text-sm font-bold text-[var(--strong)]">{s('profileDaily')}</div>
-					<div class="flex items-baseline gap-1">
-						<strong class="text-4xl font-extrabold text-[var(--strong)]">
-							{data.usage.unlimited ? '∞' : `${percentLeft}%`}
-						</strong>
-						<span class="text-sm text-[var(--muted)]">
-							{data.usage.unlimited ? s('profileUnlimited') : s('profileLeft')}
-						</span>
-						<a
-							href="/docs"
-							class="text-[var(--muted)] hover:text-[var(--accent)]"
-							aria-label={s('profileLimitsTitle')}
+			<div class="mt-5 border-t border-[var(--line)] pt-5">
+				<h3 class="text-sm font-bold text-[var(--strong)]">{s('profileLimitsTitle')}</h3>
+				<div class="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
+					<div class="shrink-0 sm:w-40">
+						<div class="text-sm font-bold text-[var(--strong)]">{s('profileDaily')}</div>
+						<div class="flex items-baseline gap-1">
+							<strong class="text-4xl font-extrabold text-[var(--strong)]">
+								{data.usage.unlimited ? '∞' : `${percentLeft}%`}
+							</strong>
+							<span class="text-sm text-[var(--muted)]">
+								{data.usage.unlimited ? s('profileUnlimited') : s('profileLeft')}
+							</span>
+							<a
+								href="/docs"
+								class="text-[var(--muted)] hover:text-[var(--accent)]"
+								aria-label={s('profileLimitsTitle')}
+							>
+								<IconExternalLink class="size-3.5" aria-hidden="true" />
+							</a>
+						</div>
+					</div>
+					<div
+						class="usage-hatch relative h-9 flex-1 overflow-hidden rounded-lg border border-[var(--line)]"
+					>
+						{#if !data.usage.unlimited}
+							<div
+								class="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
+								style="width: {daily.fraction * 100}%"
+							></div>
+							<div
+								class="absolute inset-y-0 w-0.5 bg-[var(--strong)]"
+								style="left: {daily.projectedFraction * 100}%"
+								title="{s('profileProjected')}: {projectedLeft}%"
+							></div>
+						{:else}
+							<div class="absolute inset-0 bg-[var(--accent-soft)] opacity-40"></div>
+						{/if}
+						<span
+							class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[var(--strong)]"
 						>
-							<IconExternalLink class="size-3.5" aria-hidden="true" />
-						</a>
+							↻ {resetIn}
+						</span>
 					</div>
 				</div>
-				<div
-					class="usage-hatch relative h-9 flex-1 overflow-hidden rounded-lg border border-[var(--line)]"
-				>
-					{#if !data.usage.unlimited}
-						<div
-							class="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
-							style="width: {daily.fraction * 100}%"
-						></div>
-						<div
-							class="absolute inset-y-0 w-0.5 bg-[var(--strong)]"
-							style="left: {daily.projectedFraction * 100}%"
-							title="{s('profileProjected')}: {projectedLeft}%"
-						></div>
-					{:else}
-						<div class="absolute inset-0 bg-[var(--accent-soft)] opacity-40"></div>
-					{/if}
-					<span
-						class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[var(--strong)]"
-					>
-						↻ {resetIn}
-					</span>
-				</div>
+				{#if !data.usage.unlimited}
+					<p class="mt-3 text-xs text-[var(--muted)]">
+						{s('profileProjected')}: {projectedLeft}%
+					</p>
+				{/if}
 			</div>
-			{#if !data.usage.unlimited}
-				<p class="mt-3 text-xs text-[var(--muted)]">
-					{s('profileProjected')}: {projectedLeft}%
-				</p>
-			{/if}
+
+			<div class="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+				<a href="/settings" class="text-sm font-bold text-[var(--accent)] hover:underline">
+					{s('navSettings')} →
+				</a>
+				{#if data.canManage}
+					<a href="/admin" class="text-sm font-bold text-[var(--accent)] hover:underline">
+						Admin & Telemetrie →
+					</a>
+				{/if}
+			</div>
 		</section>
 
 		<SubscriptionPlans plan={data.plan} role={data.role} exp={data.exp} telegram={data.telegram} />
