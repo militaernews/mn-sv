@@ -492,6 +492,8 @@
 				useCORS: true,
 				allowTaint: true,
 				onclone: (doc: Document) => {
+					const exportRoot = doc.querySelector('[data-export-chart]') as HTMLElement | null;
+					if (exportRoot) exportRoot.style.borderRadius = '0';
 					doc
 						.querySelector('[data-export-chart]')
 						?.querySelectorAll('*')
@@ -501,6 +503,8 @@
 							if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)')
 								h.style.backgroundColor = cs.backgroundColor;
 							if (cs.color) h.style.color = cs.color;
+							// Exports are square-cornered; the on-screen preview keeps its styling.
+							h.style.borderRadius = '0';
 						});
 					applyExportFonts(doc.querySelector('[data-export-chart]'));
 				}
@@ -624,7 +628,6 @@
 		<div class="flex flex-wrap items-center gap-2">
 			<button class="btn btn-outline btn-sm" onclick={loadExample}>Example</button>
 			<button class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
-			<a class="btn btn-ghost btn-sm" href="/settings">Settings</a>
 			<a class="btn btn-ghost btn-sm" href="/about">About</a>
 			<button class="btn btn-primary btn-sm" onclick={exportAsImage}>
 				<ICamera class="size-4" /> Export
