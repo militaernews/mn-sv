@@ -393,6 +393,17 @@ body main {
 	font-family: 'Noto Sans', sans-serif;
 }
 
+/* Official Telegram Stars glyph, tinted with the surrounding text colour. */
+.tg-star {
+	display: inline-block;
+	width: 1em;
+	height: 1.07em;
+	vertical-align: -0.12em;
+	background-color: currentColor;
+	-webkit-mask: url('/img/telegram-star.svg') center / contain no-repeat;
+	mask: url('/img/telegram-star.svg') center / contain no-repeat;
+}
+
 /* Daily limits bar: hatched track, solid remaining fill, projection marker. */
 .usage-hatch {
 	background-image: repeating-linear-gradient(

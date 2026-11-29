@@ -270,5 +270,6 @@
 	"errorReportIntro": "Bitte sende diesen Bericht an den Support.",
 	"errorSession": "Sitzung",
 	"errorNoAccess": "Kein Zugriff",
-	"errorDeniedBody": "Du hast keinen Zugriff auf diese Seite oder deine Sitzung ist abgelaufen."
+	"errorDeniedBody": "Du hast keinen Zugriff auf diese Seite oder deine Sitzung ist abgelaufen.",
+	"planBotHint": "Kauf und Aktivierung laufen vollständig im Telegram-Bot. Nach der Zahlung erhältst du einen Link, der deinen Pass hier aktiviert."
 }
