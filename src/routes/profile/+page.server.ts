@@ -1,5 +1,6 @@
 import { readSession } from '#lib/server/auth.js';
 import { readAccess, usageOf } from '#lib/server/access.js';
+import { canManageUsers, canUseBrandTools, roleLabel } from '#lib/server/roles.js';
 import { recordInvite, referralStats } from '#lib/server/referrals.js';
 import { DOCS } from '#lib/docs.js';
 import { SITE_URL } from '#lib/site.js';
@@ -27,9 +28,13 @@ export const load = async ({ url, cookies }) => {
 		summary: { de: doc.text.de.summary, en: doc.text.en.summary }
 	}));
 
+	const plan = access?.plan ?? 'free';
 	return {
 		user: session && { name: session.name, provider: session.provider },
-		plan: access?.plan ?? 'free',
+		plan,
+		role: roleLabel(plan),
+		canBrand: canUseBrandTools(plan),
+		canManage: canManageUsers(plan),
 		exp: access?.exp ?? 0,
 		usage: access ? await usageOf(access) : { used: 0, limit: 0, unlimited: false },
 		docs,

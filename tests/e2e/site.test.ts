@@ -14,6 +14,14 @@ let server: ReturnType<typeof Bun.spawn> | undefined;
 const request = (path: string, init?: RequestInit) =>
 	fetch(`${origin}${path}`, { ...init, signal: AbortSignal.timeout(30_000) });
 
+const accessCookie = (plan: string, uid: number) => {
+	const payload = Buffer.from(JSON.stringify({ uid, plan, exp: Date.now() + 3_600_000 })).toString(
+		'base64url'
+	);
+	const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+	return `mn-access=${payload}.${signature}`;
+};
+
 beforeAll(async () => {
 	server = Bun.spawn(['bun', 'run', 'dev', '--', '--port', String(port), '--host', '127.0.0.1'], {
 		cwd: process.cwd(),
@@ -168,6 +176,45 @@ describe('site routes', () => {
 		test('the login page renders', async () => {
 			const response = await request('/newsmix/auth/login');
 			expect(response.status).toBe(200);
+		});
+	});
+
+	describe('access levels', () => {
+		test('admin area and telemetry are admin-only', async () => {
+			const denied = await request('/admin');
+			expect(denied.status).toBe(403);
+			const deniedApi = await request('/api/admin/telemetry');
+			expect(deniedApi.status).toBe(403);
+			const adminCookie = accessCookie('admin', 42);
+			expect((await request('/admin', { headers: { cookie: adminCookie } })).status).toBe(200);
+			const response = await request('/api/admin/telemetry', {
+				headers: { cookie: adminCookie }
+			});
+			expect(response.status).toBe(200);
+			const body = await response.json();
+			expect(body.total).toBe(0);
+			expect(Array.isArray(body.series)).toBe(true);
+		});
+
+		test('editors get unlimited tools and brand access, but no telemetry', async () => {
+			const cookie = accessCookie('editor', 7);
+			expect((await request('/admin', { headers: { cookie } })).status).toBe(403);
+			expect((await request('/api/admin/telemetry', { headers: { cookie } })).status).toBe(403);
+			for (const route of ['/viz', '/geo', '/charts']) {
+				const response = await request(route, { headers: { cookie } });
+				expect(response.status).toBe(200);
+			}
+			const brand = await request('/api/brand/config', { headers: { cookie } });
+			expect(await brand.json()).toMatchObject({ admin: false, custom: true });
+			const history = await request('/viz/api/history/1', { headers: { cookie } });
+			expect(history.status).not.toBe(403);
+		});
+
+		test('Max users get brand access but no telemetry', async () => {
+			const cookie = accessCookie('max', 8);
+			expect((await request('/admin', { headers: { cookie } })).status).toBe(403);
+			const brand = await request('/api/brand/config', { headers: { cookie } });
+			expect(await brand.json()).toMatchObject({ admin: false, custom: true });
 		});
 	});
 });

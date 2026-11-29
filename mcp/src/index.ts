@@ -28,7 +28,8 @@ async function handle(body: Rpc, caller: Caller): Promise<Response> {
 			protocolVersion: PROTOCOL,
 			capabilities: { tools: { listChanged: false } },
 			serverInfo: { name: 'mn-mcp', version: '0.1.0' },
-			instructions: 'Draw on MilitärNews geo maps or create charts. Admins and Max-plan users only.'
+			instructions:
+				'Draw on MilitärNews geo maps or create charts. Admins, editors and Max-plan users only.'
 		});
 	}
 	if (body.method === 'notifications/initialized') return new Response(null, { status: 202 });

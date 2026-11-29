@@ -1,19 +1,22 @@
-/** Access control for the MCP server: Telegram admins or an unexpired Max pass. */
+/** Access control for the MCP server: admins, editors and Max passes. */
 import { createHmac } from 'node:crypto';
 
 export interface Caller {
 	uid: number;
-	source: 'admin' | 'max';
+	source: 'admin' | 'editor' | 'max';
 }
 
 function secret(): string {
 	return process.env.TELEGRAM_BOT_TOKEN ?? '';
 }
 
-export function verifyMaxToken(token: string): number | null {
+const UNLIMITED = ['admin', 'editor', 'max'];
+
+/** Accept a signed access cookie for any level that may use the tools. */
+export function verifyPassToken(token: string): Caller | null {
 	if (!token) return null;
 	const [payload, signature] = token.split('.');
-	if (!payload || !signature) return null;
+	if (!payload || !signature || !secret()) return null;
 	const expected = createHmac('sha256', secret()).update(payload).digest('base64url');
 	if (expected !== signature) return null;
 	try {
@@ -22,13 +25,17 @@ export function verifyMaxToken(token: string): number | null {
 			uid?: number;
 			exp?: number;
 		};
-		if (value.plan !== 'max' || typeof value.uid !== 'number' || typeof value.exp !== 'number')
-			return null;
-		return value.exp > Date.now() ? value.uid : null;
+		if (!UNLIMITED.includes(value.plan ?? '')) return null;
+		if (typeof value.uid !== 'number' || typeof value.exp !== 'number') return null;
+		if (value.exp <= Date.now()) return null;
+		return { uid: value.uid, source: value.plan as Caller['source'] };
 	} catch {
 		return null;
 	}
 }
+
+/** Backwards-compatible alias used by older clients. */
+export const verifyMaxToken = (token: string): number | null => verifyPassToken(token)?.uid ?? null;
 
 export function verifyAdmin(initData: string): number | null {
 	if (!initData || !secret()) return null;
@@ -57,8 +64,8 @@ export function verifyAdmin(initData: string): number | null {
 export function authorize(request: Request): Caller | null {
 	const bearer = request.headers.get('authorization') ?? '';
 	const token = bearer.startsWith('Bearer ') ? bearer.slice(7).trim() : '';
-	const uid = verifyMaxToken(token);
-	if (uid) return { uid, source: 'max' };
+	const pass = verifyPassToken(token);
+	if (pass) return pass;
 	const admin = verifyAdmin(request.headers.get('x-telegram-init-data') ?? '');
 	if (admin) return { uid: admin, source: 'admin' };
 	return null;

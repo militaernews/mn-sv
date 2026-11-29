@@ -10,15 +10,15 @@ HTTP-only MCP server for MilitärNews. It exposes two tools:
 
 Every request to `/mcp` needs one of:
 
-- `Authorization: Bearer <token>` — a Max-pass token issued by `/api/stars` (HMAC-signed, 30 days).
+- `Authorization: Bearer <token>` — an admin, editor or Max access token (HMAC-signed).
 - `X-Telegram-Init-Data: <initData>` — for Telegram admins listed in `ADMIN_TELEGRAM_IDS`.
 
 Free, Pro, expired and forged tokens are rejected with 401. The server reads `TELEGRAM_BOT_TOKEN`
-to verify both.
+to verify both. Editor tokens are issued when an admin's one-time invite is accepted on the site.
 
 ## Limits
 
-Admins are unlimited. Max users get `MCP_MAX_CALLS` tool calls and `MCP_MAX_EXPORTS` drawing/chart
+Admins and editors are unlimited. Max users get `MCP_MAX_CALLS` tool calls and `MCP_MAX_EXPORTS` drawing/chart
 exports per hour (defaults 60 and 10). Usage is stored in `MCP_USAGE_FILE` (default `.mcp-usage.json`,
 git-ignored). For multi-instance hosting, point that file at shared storage.
 

@@ -47,16 +47,43 @@ Map, imagery and external data providers are listed at `/about/licenses`, driven
 geo uses adsb.lol for flights and Overpass/OpenStreetMap for infrastructure; the remaining datasets
 are linked with their licences rather than fetched.
 
+## Access levels
+
+The levels are ordered **admin → editor → max → pro → unauthorized**. The single source of truth
+is `src/lib/server/roles.ts`; all gates use it.
+
+| Level              | Apps                                  | Brand tools | Telemetry / users | How it is granted                                                   |
+| ------------------ | ------------------------------------- | ----------- | ----------------- | ------------------------------------------------------------------- |
+| admin              | unlimited                             | yes         | yes               | Telegram id in `ADMIN_TELEGRAM_IDS`, set by `/api/telegram/session` |
+| editor (Redakteur) | unlimited                             | yes         | **no**            | one-time invite bound to a Telegram id                              |
+| max                | unlimited                             | yes         | no                | Stars subscription                                                  |
+| pro                | `MN_PRO_DAILY_LIMIT` per rolling 24 h | no          | no                | Stars subscription                                                  |
+| unauthorized       | no access to apps                     | no          | no                | –                                                                   |
+
+Editors are created by an admin on `/admin`: enter the target Telegram user id, share the generated
+one-time `/invite/<code>` link, and the user signs in with **that** Telegram account and accepts.
+The invite is bound to the id, expires (7 days by default), can be revoked, and cannot be redeemed
+twice. Editors intentionally cannot see telemetry, user management or Newsmix moderation.
+
+## Telemetry
+
+`/admin` is strictly admin-only. It shows events from the last 14 days (app opens, logins, brand
+renders, invite actions), per-day counts, breakdowns by type/role/target and the 50 most recent
+events, plus MCP call/export counters when the MCP machine's file is available. Events are written
+through the server-side data API (`mn_events` in Postgres); telemetry is best-effort and never
+breaks a request. Editors get a signed unlimited pass but no telemetry or invite management.
+`GET /api/admin/telemetry?days=14` exposes the same data as JSON for admin clients.
+
 ## Paid apps
 
-In viz, Max subscribers and admins additionally see an **Origin & reposts** timeline in the result
-details: every channel that posted the same image, oldest first, with links to each post.
+In viz, Max subscribers, editors and admins additionally see an **Origin & reposts** timeline in
+the result details: every channel that posted the same image, oldest first, with links to each post.
 
-`/geo`, `/viz`, `/charts` and the Newsmix web app require a Telegram admin login or an active
-Pro/Max pass. Access is a signed `mn-access` cookie (set when a Stars payment is activated, or by
-`/api/telegram/session` for admins). Server hooks redirect unauthenticated requests to `/login`;
-Admins and Max users have unlimited use, Pro users get `MN_PRO_DAILY_LIMIT` app opens per rolling
-24 hours (default 20), tracked in the database.
+`/geo`, `/viz`, `/charts` and the Newsmix web app require a login at one of the levels above.
+Access is a signed `mn-access` cookie (set when a Stars payment is activated, by
+`/api/telegram/session` for admins, or when an editor invite is accepted). Server hooks redirect
+unauthenticated requests to `/login`; Pro users get `MN_PRO_DAILY_LIMIT` app opens per rolling 24
+hours (default 20), tracked in the database.
 
 ## Login
 
@@ -67,6 +94,9 @@ Admins and Max users have unlimited use, Pro users get `MN_PRO_DAILY_LIMIT` app 
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` — enable the Google button.
   The redirect URI must exactly match the callback URL configured for the OAuth client.
 - `SESSION_SECRET` — optional; signing falls back to `TELEGRAM_BOT_TOKEN` when unset.
+
+Telemetry and editor invites use the same `MN_DATA_API_URL`; the server API creates its tables
+(`mn_events`, `mn_editor_invites`) on startup, so no manual database setup is needed.
 
 All variables for the whole monorepo — site, MCP server, Newsmix web app/bot and the viz backend —
 are listed in the single [`.env.example`](.env.example). Copy it locally or paste its values into

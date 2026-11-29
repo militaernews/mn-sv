@@ -110,6 +110,12 @@
 				</li>
 			</ul>
 			<p class="mt-2 text-xs text-[var(--muted)]">{s('adminSubsNote')}</p>
+			<a
+				href="/admin"
+				class="mt-4 inline-block text-sm font-bold text-[var(--accent)] hover:underline"
+			>
+				{s('adminTitle')} →
+			</a>
 		</section>
 	{/key}
 {/if}

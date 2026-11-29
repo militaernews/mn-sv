@@ -26,7 +26,7 @@
 		watermarkData = localStorage.getItem('mn-watermark-data') ?? '';
 	});
 
-	const canCustom = $derived(data.plan === 'max' || data.plan === 'admin');
+	const canCustom = $derived(data.canBrand);
 	const lang = $derived(localeState.value === 'de' ? 'de' : 'en');
 
 	function saveWatermark() {
@@ -83,7 +83,7 @@
 				<IconStar class="size-5 text-[var(--accent)]" />
 				{s('profilePlan')}
 			</h2>
-			<p class="mt-3 text-2xl font-extrabold text-[var(--accent)] uppercase">{data.plan}</p>
+			<p class="mt-3 text-2xl font-extrabold text-[var(--accent)] uppercase">{data.role}</p>
 			{#if data.exp}
 				<p class="mt-1 text-sm text-[var(--muted)]">
 					{s('profileActiveUntil')}: {formatDate(data.exp)}
@@ -100,6 +100,14 @@
 			>
 				{s('navSettings')} →
 			</a>
+			{#if data.canManage}
+				<a
+					href="/admin"
+					class="mt-4 ml-5 inline-block text-sm font-bold text-[var(--accent)] hover:underline"
+				>
+					Admin & Telemetrie →
+				</a>
+			{/if}
 		</section>
 
 		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">

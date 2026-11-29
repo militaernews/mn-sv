@@ -417,7 +417,7 @@
 		fetch('/api/usage')
 			.then((response) => response.json())
 			.then((data: { access?: { plan?: string } }) => {
-				historyAllowed = data.access?.plan === 'max' || data.access?.plan === 'admin';
+				historyAllowed = ['max', 'editor', 'admin'].includes(data.access?.plan ?? '');
 			})
 			.catch(() => (historyAllowed = false));
 	});

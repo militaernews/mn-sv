@@ -4,9 +4,10 @@ import type { Cookies } from '@sveltejs/kit';
 import { isAdmin, verifyTelegram } from './tg.js';
 import { readSession } from './auth.js';
 import { addUsage, getUsage } from './dataApi.js';
+import { canUseBrandTools, canViewTelemetry, isUnlimited, type Role } from './roles.js';
 
 export const ACCESS_COOKIE = 'mn-access';
-export type Plan = 'free' | 'pro' | 'max' | 'admin';
+export type Plan = Role;
 export interface Access {
 	uid: number;
 	plan: Plan;
@@ -40,7 +41,7 @@ export function verifyAccess(token: string | undefined | null): Access | null {
 		const access = JSON.parse(Buffer.from(payload, 'base64url').toString()) as Access;
 		if (!Number.isFinite(access.uid) || !Number.isFinite(access.exp) || access.exp <= Date.now())
 			return null;
-		return ['pro', 'max', 'admin'].includes(access.plan) ? access : null;
+		return ['pro', 'max', 'editor', 'admin'].includes(access.plan) ? access : null;
 	} catch {
 		return null;
 	}
@@ -65,7 +66,7 @@ export function accessForAdmin(uid: number): Access | null {
 }
 
 export async function usageOf(access: Access) {
-	if (access.plan === 'max' || access.plan === 'admin') {
+	if (isUnlimited(access.plan)) {
 		return { used: 0, limit: Infinity, unlimited: true };
 	}
 	const row = await getUsage(access.uid);
@@ -89,13 +90,28 @@ export async function takeUsage(
 	return { ...info, used: info.used + 1, allowed: true };
 }
 
-/** Admin check for brand rendering: Telegram session, Telegram WebApp data, or both. */
+/** Resolve the effective role for a request from the access cookie or Telegram identity. */
+export function requestRole(request: Request, cookies: import('@sveltejs/kit').Cookies): Role {
+	const access = readAccess(cookies);
+	if (access) return access.plan;
+	const session = readSession(cookies);
+	if (session?.provider === 'telegram' && isAdmin(Number(session.sub))) return 'admin';
+	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
+	return uid !== null && isAdmin(uid) ? 'admin' : 'free';
+}
+
+/** Strict admin check: telemetry, user management and invite administration. */
 export function isAdminRequest(
 	request: Request,
 	cookies: import('@sveltejs/kit').Cookies
 ): boolean {
-	const session = readSession(cookies);
-	if (session?.provider === 'telegram' && isAdmin(Number(session.sub))) return true;
-	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
-	return uid !== null && isAdmin(uid);
+	return canViewTelemetry(requestRole(request, cookies));
+}
+
+/** Brand tools and custom watermarks: admin, editor and Max. */
+export function isBrandRequest(
+	request: Request,
+	cookies: import('@sveltejs/kit').Cookies
+): boolean {
+	return canUseBrandTools(requestRole(request, cookies));
 }

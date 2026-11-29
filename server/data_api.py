@@ -21,6 +21,36 @@ TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 PORT = int(os.getenv("PORT", "3793"))
 DAY = timedelta(days=1)
 
+SCHEMA = (
+    """create table if not exists mn_usage (
+         uid bigint primary key, used bigint[] not null default '{}', exported bigint[] not null default '{}')""",
+    """create table if not exists mn_referrals (
+         referrer bigint not null, invited bigint not null, converted boolean not null default false,
+         primary key (referrer, invited))""",
+    """create table if not exists mn_events (
+         id bigserial primary key, at bigint not null, uid bigint not null default 0,
+         role text not null default 'free', kind text not null, target text not null default '',
+         detail jsonb not null default '{}'::jsonb)""",
+    "create index if not exists mn_events_at_idx on mn_events (at desc)",
+    "create index if not exists mn_events_kind_idx on mn_events (kind, at desc)",
+    """create table if not exists mn_editor_invites (
+         code text primary key, telegram_id bigint not null, created_by bigint not null,
+         created_at bigint not null, expires_at bigint not null,
+         used_at bigint, revoked_at bigint)""",
+)
+
+
+def ensure_schema() -> None:
+    """Create the tables on startup so a fresh database needs no manual setup."""
+    conn = psycopg2.connect(DATABASE_URL)
+    try:
+        with conn.cursor() as cur:
+            for statement in SCHEMA:
+                cur.execute(statement)
+        conn.commit()
+    finally:
+        conn.close()
+
 
 def authorize(handler: BaseHTTPRequestHandler) -> bool:
     header = handler.headers.get("Authorization", "")
@@ -37,6 +67,48 @@ def payload(handler: BaseHTTPRequestHandler) -> dict:
         return json.loads(handler.rfile.read(length))
     except ValueError:
         return {}
+
+
+def aggregate_events(rows, days: int) -> dict:
+    """Turn raw event rows into the numbers shown on the admin telemetry page."""
+    today = datetime.now(timezone.utc).date()
+    series = {
+        (today - timedelta(days=offset)).isoformat(): 0 for offset in range(days - 1, -1, -1)
+    }
+    by_kind: dict[str, int] = {}
+    by_role: dict[str, int] = {}
+    by_target: dict[str, int] = {}
+    users: set[int] = set()
+    recent = []
+    for at, uid, role, kind, target, detail in rows:
+        day = datetime.fromtimestamp(at, timezone.utc).date().isoformat()
+        if day in series:
+            series[day] += 1
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+        by_role[role] = by_role.get(role, 0) + 1
+        by_target[target] = by_target.get(target, 0) + 1
+        if uid:
+            users.add(uid)
+        if len(recent) < 50:
+            recent.append(
+                {
+                    "at": at,
+                    "uid": uid,
+                    "role": role,
+                    "kind": kind,
+                    "target": target,
+                    "detail": detail,
+                }
+            )
+    return {
+        "total": len(rows),
+        "uniqueUsers": len(users),
+        "series": [{"date": date, "count": count} for date, count in series.items()],
+        "byKind": sorted(by_kind.items(), key=lambda item: -item[1]),
+        "byRole": sorted(by_role.items(), key=lambda item: -item[1]),
+        "byTarget": sorted(by_target.items(), key=lambda item: -item[1])[:10],
+        "recent": recent,
+    }
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -87,6 +159,61 @@ class Handler(BaseHTTPRequestHandler):
                             "converted": sum(1 for row in rows if row[0]),
                         },
                     )
+                if url.path == "/telemetry":
+                    try:
+                        days = min(max(int(query.get("days", ["14"])[0]), 1), 90)
+                    except ValueError:
+                        days = 14
+                    since = (datetime.now(timezone.utc) - timedelta(days=days)).timestamp()
+                    cur.execute(
+                        """select at, uid, role, kind, target, detail from mn_events
+                           where at >= %s order by at desc limit 5000""",
+                        (since,),
+                    )
+                    return self.reply(200, aggregate_events(cur.fetchall(), days))
+                if url.path == "/editor-invite":
+                    code = query.get("code", [""])[0][:64]
+                    cur.execute(
+                        """select telegram_id, created_by, created_at, expires_at, used_at, revoked_at
+                           from mn_editor_invites where code=%s""",
+                        (code,),
+                    )
+                    row = cur.fetchone()
+                    if not row:
+                        return self.reply(404, {"error": "not found"})
+                    return self.reply(
+                        200,
+                        {
+                            "telegramId": row[0],
+                            "createdBy": row[1],
+                            "createdAt": row[2],
+                            "expiresAt": row[3],
+                            "usedAt": row[4],
+                            "revokedAt": row[5],
+                        },
+                    )
+                if url.path == "/editor-invites":
+                    cur.execute(
+                        """select code, telegram_id, created_by, created_at, expires_at, used_at, revoked_at
+                           from mn_editor_invites order by created_at desc limit 100"""
+                    )
+                    return self.reply(
+                        200,
+                        {
+                            "invites": [
+                                {
+                                    "code": row[0],
+                                    "telegramId": row[1],
+                                    "createdBy": row[2],
+                                    "createdAt": row[3],
+                                    "expiresAt": row[4],
+                                    "usedAt": row[5],
+                                    "revokedAt": row[6],
+                                }
+                                for row in cur.fetchall()
+                            ]
+                        },
+                    )
         finally:
             conn.close()
         return self.reply(404, {"error": "not found"})
@@ -135,10 +262,76 @@ class Handler(BaseHTTPRequestHandler):
                         )
                         conn.commit()
                     return self.reply(200, {"ok": True})
+                if url.path == "/event":
+                    kind = str(data.get("kind") or "")[:40]
+                    if not kind:
+                        return self.reply(400, {"error": "missing kind"})
+                    at = int(data.get("at") or datetime.now(timezone.utc).timestamp())
+                    cur.execute(
+                        """insert into mn_events (at, uid, role, kind, target, detail)
+                           values (%s, %s, %s, %s, %s, %s)""",
+                        (
+                            at,
+                            int(data.get("uid") or 0),
+                            str(data.get("role") or "free")[:16],
+                            kind,
+                            str(data.get("target") or "")[:200],
+                            json.dumps(data.get("detail") or {})[:4000],
+                        ),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
+                if url.path == "/editor-invite":
+                    code = str(data.get("code") or "")[:64]
+                    telegram_id, created_by = int(data.get("telegramId") or 0), int(
+                        data.get("createdBy") or 0
+                    )
+                    if not code or not telegram_id or not created_by:
+                        return self.reply(400, {"error": "missing fields"})
+                    days = min(max(int(data.get("days") or 7), 1), 90)
+                    now = int(datetime.now(timezone.utc).timestamp())
+                    cur.execute(
+                        """insert into mn_editor_invites
+                           (code, telegram_id, created_by, created_at, expires_at)
+                           values (%s, %s, %s, %s, %s)
+                           on conflict (code) do update set
+                             telegram_id=excluded.telegram_id,
+                             created_by=excluded.created_by,
+                             created_at=excluded.created_at,
+                             expires_at=excluded.expires_at,
+                             used_at=null, revoked_at=null""",
+                        (code, telegram_id, created_by, now, now + days * 86400),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
+                if url.path == "/editor-invite/redeem":
+                    code, telegram_id = str(data.get("code") or "")[:64], int(
+                        data.get("telegramId") or 0
+                    )
+                    now = int(datetime.now(timezone.utc).timestamp())
+                    cur.execute(
+                        """update mn_editor_invites set used_at=%s
+                           where code=%s and telegram_id=%s and used_at is null
+                             and revoked_at is null and expires_at > %s""",
+                        (now, code, telegram_id, now),
+                    )
+                    conn.commit()
+                    if not cur.rowcount:
+                        return self.reply(409, {"error": "invite unavailable"})
+                    return self.reply(200, {"ok": True})
+                if url.path == "/editor-invite/revoke":
+                    code = str(data.get("code") or "")[:64]
+                    cur.execute(
+                        "update mn_editor_invites set revoked_at=%s where code=%s and revoked_at is null",
+                        (int(datetime.now(timezone.utc).timestamp()), code),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
         finally:
             conn.close()
         return self.reply(404, {"error": "not found"})
 
 
 if __name__ == "__main__":
+    ensure_schema()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
