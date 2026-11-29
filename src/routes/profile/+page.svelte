@@ -6,10 +6,12 @@
 	import IconGift from '~icons/lucide/gift';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
+	import IconExternalLink from '~icons/lucide/external-link';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
+	import { formatDuration } from '#lib/limits.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -28,6 +30,10 @@
 
 	const canCustom = $derived(data.canBrand);
 	const lang = $derived(localeState.value === 'de' ? 'de' : 'en');
+	const daily = $derived(data.daily);
+	const percentLeft = $derived(Math.round(daily.fraction * 100));
+	const projectedLeft = $derived(Math.round(daily.projectedFraction * 100));
+	const resetIn = $derived(formatDuration(daily.resetInMs));
 
 	function saveWatermark() {
 		localStorage.setItem('mn-watermark', watermark);
@@ -107,6 +113,57 @@
 				>
 					Admin & Telemetrie →
 				</a>
+			{/if}
+		</section>
+
+		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm">
+			<h2 class="mb-4 text-sm font-bold text-[var(--strong)]">{s('profileLimitsTitle')}</h2>
+			<div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+				<div class="shrink-0 sm:w-40">
+					<div class="text-sm font-bold text-[var(--strong)]">{s('profileDaily')}</div>
+					<div class="flex items-baseline gap-1">
+						<strong class="text-4xl font-extrabold text-[var(--strong)]">
+							{data.usage.unlimited ? '∞' : `${percentLeft}%`}
+						</strong>
+						<span class="text-sm text-[var(--muted)]">
+							{data.usage.unlimited ? s('profileUnlimited') : s('profileLeft')}
+						</span>
+						<a
+							href="/docs"
+							class="text-[var(--muted)] hover:text-[var(--accent)]"
+							aria-label={s('profileLimitsTitle')}
+						>
+							<IconExternalLink class="size-3.5" aria-hidden="true" />
+						</a>
+					</div>
+				</div>
+				<div
+					class="usage-hatch relative h-9 flex-1 overflow-hidden rounded-lg border border-[var(--line)]"
+				>
+					{#if !data.usage.unlimited}
+						<div
+							class="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
+							style="width: {daily.fraction * 100}%"
+						></div>
+						<div
+							class="absolute inset-y-0 w-0.5 bg-[var(--strong)]"
+							style="left: {daily.projectedFraction * 100}%"
+							title="{s('profileProjected')}: {projectedLeft}%"
+						></div>
+					{:else}
+						<div class="absolute inset-0 bg-[var(--accent-soft)] opacity-40"></div>
+					{/if}
+					<span
+						class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[var(--strong)]"
+					>
+						↻ {resetIn}
+					</span>
+				</div>
+			</div>
+			{#if !data.usage.unlimited}
+				<p class="mt-3 text-xs text-[var(--muted)]">
+					{s('profileProjected')}: {projectedLeft}%
+				</p>
 			{/if}
 		</section>
 
