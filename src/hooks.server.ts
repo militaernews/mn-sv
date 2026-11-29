@@ -18,6 +18,7 @@ const NEWSMIX_PUBLIC = [
 	'/newsmix/auth/mock',
 	'/newsmix/api/avatar',
 	'/newsmix/privacy-policy',
+	'/newsmix/stats',
 	'/newsmix/terms-of-service',
 	'/newsmix/contact',
 	'/newsmix/webapp'

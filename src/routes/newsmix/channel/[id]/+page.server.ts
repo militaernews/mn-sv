@@ -108,7 +108,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			incoming: links(incoming),
 			outgoing: links(outgoing),
 			similar: similarChannels,
-			tgstat: isMilitaerNews
+			channelStats: isMilitaerNews
 				? {
 						subscribers: REACH.subscribers,
 						rank: REACH.rank,
@@ -116,7 +116,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 						mentioningChannels: REACH.mentioningChannels,
 						mentions: REACH.mentions,
 						forwards: REACH.forwards,
-						url: REACH.tgstat,
+						url: '/newsmix/stats',
 						asOf: REACH.asOf
 					}
 				: null,

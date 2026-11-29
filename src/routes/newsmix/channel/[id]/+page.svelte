@@ -148,28 +148,28 @@
 			<dt class="text-white/50">Times citing</dt>
 			<dd class="font-semibold text-white">{data.stats.citing.toLocaleString()}</dd>
 		</div>
-		{#if data.tgstat}
+		{#if data.channelStats}
 			<div>
-				<dt class="text-white/50">Subscribers (TGStat)</dt>
-				<dd class="font-semibold text-white">{data.tgstat.subscribers.toLocaleString()}</dd>
+				<dt class="text-white/50">Subscribers</dt>
+				<dd class="font-semibold text-white">{data.channelStats.subscribers.toLocaleString()}</dd>
 			</div>
 		{/if}
 	</dl>
-	{#if data.tgstat}
+	{#if data.channelStats}
 		<div class="mt-4 border-t border-white/10 pt-4 text-sm text-white/70">
 			<p>
-				{data.tgstat.rank} · Citation index {data.tgstat.citationIndex} ·
-				{data.tgstat.mentioningChannels} channels mentioning ·
-				{data.tgstat.mentions.toLocaleString()} mentions ·
-				{data.tgstat.forwards.toLocaleString()} forwards
+				{data.channelStats.rank} · Citation index {data.channelStats.citationIndex} ·
+				{data.channelStats.mentioningChannels} channels mentioning ·
+				{data.channelStats.mentions.toLocaleString()} mentions ·
+				{data.channelStats.forwards.toLocaleString()} forwards
 			</p>
 			<a
-				href={data.tgstat.url}
+				href={data.channelStats.url}
 				target="_blank"
 				rel="noopener noreferrer"
 				class="mt-2 inline-block text-primary hover:underline"
 			>
-				All figures on TGStat · as of {data.tgstat.asOf}
+				All channel figures on Newsmix · as of {data.channelStats.asOf}
 			</a>
 		</div>
 	{/if}
