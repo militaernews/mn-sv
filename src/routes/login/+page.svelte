@@ -70,7 +70,7 @@
 
 {#key localeState.value}
 	<SeoHead title={s('loginTitle')} description={s('loginLead')} path="/login" />
-	<main class="relative mx-auto max-w-md px-4 py-12 sm:py-16">
+	<main class="relative mx-auto flex max-w-md flex-col justify-center px-4 py-12 sm:py-16">
 		<a
 			href="/"
 			class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]"

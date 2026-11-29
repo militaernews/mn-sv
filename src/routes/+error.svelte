@@ -73,9 +73,7 @@
 <svelte:head><title>{status} · MilitärNews</title></svelte:head>
 
 {#key localeState.value}
-	<main
-		class="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-6 px-4 py-10"
-	>
+	<main class="mx-auto flex max-w-xl flex-col items-center justify-center gap-6 px-4 py-10">
 		<div
 			class="w-full rotate-[-1.5deg] overflow-hidden rounded-[18px_10px_16px_8px] border-2 border-[var(--strong)] bg-[var(--card)] shadow-[6px_6px_0_var(--strong)]"
 		>
