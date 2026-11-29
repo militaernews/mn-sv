@@ -2,12 +2,15 @@
 // src/routes/channel/new/+page.server.ts
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { db } from '#mix/server/db';
-import { sources, bloats, pendingCreations } from '#mix/server/schema';
+import {
+	getSource,
+	insertSource,
+	replaceBloats,
+	insertPendingCreation
+} from '#mix/server/newsmixApi';
 import { superValidate } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { channelSchema } from './schema';
-import { eq } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	// Prefilled when opened from ptb-nn's WebApp button after forwarding a
@@ -71,9 +74,7 @@ export const actions: Actions = {
 
 		try {
 			// Check if channel ID already exists
-			const existingChannel = await db.query.sources.findFirst({
-				where: eq(sources.channelId, channelIdNum)
-			});
+			const existingChannel = await getSource(channelIdNum);
 
 			if (existingChannel) {
 				return fail(400, {
@@ -84,23 +85,14 @@ export const actions: Actions = {
 
 			// If admin, create channel directly
 			if (locals.user!.isAdmin) {
-				await db.insert(sources).values({
+				await insertSource({
 					channelId: channelIdNum,
-					channelName: channelName,
+					channelName,
 					username: cleanUsername,
 					bias,
 					invite: inviteHash
 				});
-
-				// Insert bloats if any
-				if (bloatPatterns && bloatPatterns.length > 0) {
-					await db.insert(bloats).values(
-						bloatPatterns.map((pattern) => ({
-							channelId: channelIdNum,
-							pattern
-						}))
-					);
-				}
+				await replaceBloats(channelIdNum, bloatPatterns || []);
 
 				return {
 					form,
@@ -112,7 +104,7 @@ export const actions: Actions = {
 			// Non-admin: Insert pending creation for review
 			const bloatsJson = JSON.stringify(bloatPatterns || []);
 
-			await db.insert(pendingCreations).values({
+			await insertPendingCreation({
 				userId: locals.user!.id,
 				channelId: channelIdNum,
 				channelName,

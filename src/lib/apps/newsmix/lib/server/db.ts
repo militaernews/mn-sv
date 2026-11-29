@@ -1,7 +1,7 @@
 // @ts-nocheck - migrated from the standalone Newsmix app.
 // src/lib/server/db.ts
-// Real deployments use Postgres. With MOCK_MODE=true the app uses an in-memory PGlite database
-// seeded with throwaway users, so login/session flows can be tested without any infrastructure.
+// Local/mock deployments use Drizzle directly; hosted deployments go through
+// newsmixApi.ts to the server-side data API (no DATABASE_URL needed on Vercel).
 import { drizzle as drizzlePg } from 'drizzle-orm/postgres-js';
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import { PGlite } from '@electric-sql/pglite';

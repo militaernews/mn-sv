@@ -2,10 +2,8 @@
 // src/routes/auth/callback/google/+server.ts
 import { OAuth2RequestError } from 'arctic';
 import { google, generateSessionToken, createSession } from '#mix/server/auth';
-import { db } from '#mix/server/db';
-import { eq } from 'drizzle-orm';
+import { getUser, insertUser } from '#mix/server/newsmixApi';
 import type { RequestHandler } from './$types';
-import { users } from '#mix/server/schema';
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const code = url.searchParams.get('code');
@@ -44,32 +42,17 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		console.log('👤 Google user:', googleUser.email);
 
 		// Check if user exists, if not create them
-		const existingUser = await db
-			.select()
-			.from(users)
-			.where(eq(users.email, googleUser.email))
-			.limit(1);
+		const existingUser = await getUser({ email: googleUser.email });
 
 		let user;
-		if (existingUser.length === 0) {
+		if (!existingUser) {
 			console.log('✨ Creating new user');
-
-			// Create new account (as regular user)
-			const newUser = await db
-				.insert(users)
-				.values({
-					id: googleUser.sub,
-					email: googleUser.email,
-					isAdmin: false
-				})
-				.returning();
-
-			user = newUser[0];
-
+			await insertUser({ id: googleUser.sub, email: googleUser.email, isAdmin: false });
+			user = await getUser({ id: googleUser.sub });
 			redirectTo = '/';
 		} else {
 			console.log('✅ User already exists');
-			user = existingUser[0];
+			user = existingUser;
 		}
 
 		// Create session

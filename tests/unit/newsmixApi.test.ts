@@ -1,0 +1,96 @@
+import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+
+const originalFetch = globalThis.fetch;
+const saved = {
+	base: process.env.MN_DATA_API_URL,
+	token: process.env.TELEGRAM_BOT_TOKEN,
+	mock: process.env.MOCK_MODE,
+	db: process.env.DATABASE_URL
+};
+const calls: { method: string; url: string; body?: unknown; auth?: string }[] = [];
+
+function mockApi(response: unknown) {
+	calls.length = 0;
+	globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
+		calls.push({
+			method: init?.method ?? 'GET',
+			url: String(input),
+			body: init?.body ? JSON.parse(String(init.body)) : undefined,
+			auth: (init?.headers as Record<string, string>)?.authorization
+		});
+		return { ok: true, json: async () => response } as Response;
+	}) as typeof fetch;
+}
+
+describe('Newsmix data API client', () => {
+	beforeEach(() => {
+		process.env.MN_DATA_API_URL = 'http://data.test';
+		process.env.TELEGRAM_BOT_TOKEN = 'bot-token';
+		process.env.MOCK_MODE = 'false';
+		process.env.DATABASE_URL = '';
+	});
+
+	test('reads channels through the sources endpoint with filters', async () => {
+		mockApi({ sources: [{ channelid: 42, channelname: 'News', avatarfileid: null }] });
+		const { listSources } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const rows = await listSources({ name: 'News', bias: '🇺🇦' });
+		expect(rows[0]).toMatchObject({ channelId: 42, channelName: 'News' });
+		expect(calls[0].url).toContain('/newsmix/sources?');
+		expect(calls[0].url).toContain('name=News');
+		expect(calls[0].auth).toBe('Bearer bot-token');
+	});
+
+	test('nests pending edits and creations for the moderation page', async () => {
+		mockApi({
+			edits: [
+				{
+					id: 3,
+					userid: 'u1',
+					channelid: 42,
+					sourcechannelname: 'News',
+					avatarfileid: 'f1',
+					avatarfilekey: 'avatars/f1'
+				}
+			],
+			creations: [{ id: 4, userid: 'u1', channelname: 'New' }]
+		});
+		const { listPending } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const { edits, creations } = await listPending('u1');
+		expect(edits[0].edit.channelName).toBeUndefined();
+		expect(edits[0].source.channelName).toBe('News');
+		expect(edits[0].editAvatarFile.key).toBe('avatars/f1');
+		expect(creations[0].creation.channelName).toBe('New');
+		expect(calls[0].url).toContain('/newsmix/pending?');
+	});
+
+	test('uses concrete write endpoints with the right methods', async () => {
+		mockApi({ ok: true });
+		const api = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		await api.insertSource({ channelId: 42, channelName: 'News' });
+		await api.replaceBloats(42, ['ad']);
+		await api.updateSource(42, { channelName: 'New name' });
+		await api.deletePendingEdit(3);
+		expect(calls.map((call) => call.method)).toEqual(['POST', 'POST', 'PATCH', 'DELETE']);
+		expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
+			'/newsmix/source',
+			'/newsmix/bloats',
+			'/newsmix/source',
+			'/newsmix/pending-edit'
+		]);
+	});
+});
+
+afterAll(() => {
+	globalThis.fetch = originalFetch;
+	const names = {
+		base: 'MN_DATA_API_URL',
+		token: 'TELEGRAM_BOT_TOKEN',
+		mock: 'MOCK_MODE',
+		db: 'DATABASE_URL'
+	};
+	for (const [key, value] of Object.entries(saved)) {
+		const name = names[key as keyof typeof names];
+		if (value === undefined) delete process.env[name];
+		else process.env[name] = value;
+	}
+});

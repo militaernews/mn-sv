@@ -2,9 +2,7 @@
 // src/routes/api/favorites/+server.ts
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '#mix/server/db';
-import { sources } from '#mix/server/schema';
-import { inArray } from 'drizzle-orm';
+import { listSourcesByIds } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 
 export const GET: RequestHandler = async ({ url }) => {
@@ -24,18 +22,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			return json({ channels: [] });
 		}
 
-		const results = await db
-			.select({
-				channelId: sources.channelId,
-				channelName: sources.channelName,
-				username: sources.username,
-				bias: sources.bias,
-				invite: sources.invite,
-				avatarFileId: sources.avatar
-			})
-			.from(sources)
-			.where(inArray(sources.channelId, ids))
-			.orderBy(sources.channelName);
+		const results = await listSourcesByIds(ids);
 
 		const avatarUrls = await getAvatarUrlsByFileIds(results.map((r) => r.avatarFileId));
 
