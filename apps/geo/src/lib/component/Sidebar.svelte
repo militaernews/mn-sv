@@ -12,6 +12,7 @@
 	import FluentEmojiTriangularRuler from '~icons/lucide/triangle';
 	import FluentEmojiSun from '~icons/lucide/sun';
 	import CrosshairsIcon from '~icons/lucide/crosshair';
+	import IconCamera from '~icons/lucide/camera';
 	import BottomSheet from '$lib/component/BottomSheet.svelte';
 	import type { MapSource } from '$lib/MapSource';
 
@@ -187,9 +188,9 @@
 						{#if isCapturingScreenshot}
 							<span class="loading loading-spinner loading-xs"></span>
 						{:else}
-							<FluentEmojiFloppyDisk class="size-5" />
+							<IconCamera class="size-5" />
 						{/if}
-						Screenshot
+						Export PNG
 					</button>
 				</li>
 				<li>
@@ -371,7 +372,7 @@
 				{:else}
 					<FluentEmojiFloppyDisk class="text-primary size-6" />
 				{/if}
-				<span class="text-xs">Screenshot</span>
+				<span class="text-xs">Export PNG</span>
 			</button>
 
 			<button

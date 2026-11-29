@@ -13,6 +13,7 @@
 	import FluentEmojiSun from '~icons/lucide/sun';
 	import CrosshairsIcon from '~icons/lucide/crosshair';
 	import IconLayers from '~icons/lucide/layers';
+	import IconCamera from '~icons/lucide/camera';
 	import IconBox from '~icons/lucide/box';
 	import IconCircleCheck from '~icons/lucide/circle-check';
 	import BottomSheet from '#geo/component/BottomSheet.svelte';
@@ -253,20 +254,6 @@
 				<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Data</li>
 				<li>
 					<button
-						class="transition-colors duration-150 hover:bg-primary/10 disabled:opacity-50"
-						onclick={onCaptureScreenshot}
-						disabled={isCapturingScreenshot}
-					>
-						{#if isCapturingScreenshot}
-							<span class="loading loading-xs loading-spinner"></span>
-						{:else}
-							<FluentEmojiFloppyDisk class="size-5" />
-						{/if}
-						Screenshot
-					</button>
-				</li>
-				<li>
-					<button
 						onclick={() => {
 							const data = JSON.stringify(circles);
 							const blob = new Blob([data], { type: 'application/json' });
@@ -373,6 +360,22 @@
 						Clear All
 					</button>
 				</li>
+				<li class="p-2">
+					<button
+						type="button"
+						class="btn w-full btn-primary btn-sm"
+						onclick={onCaptureScreenshot}
+						disabled={isCapturingScreenshot}
+					>
+						{#if isCapturingScreenshot}
+							<span class="loading loading-xs loading-spinner"></span>
+							Exporting…
+						{:else}
+							<IconCamera class="mr-1 size-4" />
+							Export PNG
+						{/if}
+					</button>
+				</li>
 			</ul>
 		</div>
 	</div>
@@ -444,7 +447,7 @@
 				{:else}
 					<FluentEmojiFloppyDisk class="size-6 text-primary" />
 				{/if}
-				<span class="text-xs">Screenshot</span>
+				<span class="text-xs">Export PNG</span>
 			</button>
 
 			<button

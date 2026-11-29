@@ -442,17 +442,20 @@
 				/>
 			{/if}
 
-			<button
-				type="button"
-				class="btn absolute right-4 z-[1002] shadow-lg btn-primary btn-sm {showLayers
-					? 'top-20'
-					: 'top-4'}"
-				onclick={captureScreenshot}
-				disabled={isCapturingScreenshot}
-			>
-				<ICamera class="size-4" aria-hidden="true" />
-				{isCapturingScreenshot ? 'Exporting…' : 'Export PNG'}
-			</button>
+			{#if useFab}
+				<!-- Portrait keeps the export on the map; desktop uses the left menu. -->
+				<button
+					type="button"
+					class="btn absolute right-4 z-[1002] shadow-lg btn-primary btn-sm {showLayers
+						? 'top-20'
+						: 'top-4'}"
+					onclick={captureScreenshot}
+					disabled={isCapturingScreenshot}
+				>
+					<ICamera class="size-4" aria-hidden="true" />
+					{isCapturingScreenshot ? 'Exporting…' : 'Export PNG'}
+				</button>
+			{/if}
 
 			{#if showLayers}
 				<LayersPanel
