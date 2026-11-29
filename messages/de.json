@@ -76,7 +76,6 @@
 	"footerLegal": "Rechtliches",
 	"plansTitle": "Abos mit Telegram Stars",
 	"plansText": "Pro und Max sind 30-Tage-Pässe. Bezahlt wird mit Telegram Stars.",
-	"pricingBack": "Zurück zum Werkzeug",
 	"planPro": "Pro",
 	"planMax": "Max",
 	"perMonth": "pro 30 Tage",
@@ -271,5 +270,6 @@
 	"errorSession": "Sitzung",
 	"errorNoAccess": "Kein Zugriff",
 	"errorDeniedBody": "Du hast keinen Zugriff auf diese Seite oder deine Sitzung ist abgelaufen.",
-	"planBotHint": "Kauf und Aktivierung laufen vollständig im Telegram-Bot. Nach der Zahlung erhältst du einen Link, der deinen Pass hier aktiviert."
+	"planBotHint": "Kauf und Aktivierung laufen vollständig im Telegram-Bot. Nach der Zahlung erhältst du einen Link, der deinen Pass hier aktiviert.",
+	"pricingRequired": "Dieses Werkzeug erfordert ein Abo. Mit Telegram Stars kannst du Pro oder Max freischalten."
 }

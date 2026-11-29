@@ -76,7 +76,6 @@
 	"footerLegal": "Legal",
 	"plansTitle": "Subscriptions with Telegram Stars",
 	"plansText": "Pro and Max are 30-day passes, paid with Telegram Stars.",
-	"pricingBack": "Back to the tool",
 	"planPro": "Pro",
 	"planMax": "Max",
 	"perMonth": "per 30 days",
@@ -271,5 +270,6 @@
 	"errorSession": "Session",
 	"errorNoAccess": "No access",
 	"errorDeniedBody": "You do not have access to this page, or your session has expired.",
-	"planBotHint": "Purchase and activation happen in the Telegram bot. After paying you get a link that activates your pass here."
+	"planBotHint": "Purchase and activation happen in the Telegram bot. After paying you get a link that activates your pass here.",
+	"pricingRequired": "This tool requires a subscription. Unlock Pro or Max with Telegram Stars."
 }

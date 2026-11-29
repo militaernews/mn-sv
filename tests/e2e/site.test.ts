@@ -90,7 +90,7 @@ describe('site routes', () => {
 		}
 		const pricing = await request('/pricing', { headers: { cookie } });
 		expect(pricing.status).toBe(200);
-		expect(await pricing.text()).toContain('Subscriptions with Telegram Stars');
+		expect(await pricing.text()).toContain('requires a subscription');
 	});
 
 	test('a signed Pro pass unlocks the apps', async () => {
