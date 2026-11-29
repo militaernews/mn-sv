@@ -199,5 +199,12 @@
 	"errorNotFoundBody": "Diese Seite existiert nicht oder wurde verschoben.",
 	"errorBrokenTitle": "Das Radar hat einen Fehler gefunden",
 	"errorBrokenBody": "Etwas ist schiefgelaufen. Versuche es noch einmal oder kehre zur Startseite zurück.",
-	"errorRef": "Fehler-Referenz"
+	"errorRef": "Fehler-Referenz",
+	"errorReport": "Fehler melden",
+	"errorCopied": "Kopiert",
+	"errorCopy": "Bericht kopieren",
+	"errorReportIntro": "Bitte sende diesen Bericht an den Support.",
+	"errorSession": "Sitzung",
+	"errorNoAccess": "Kein Zugriff",
+	"errorDeniedBody": "Du hast keinen Zugriff auf diese Seite oder deine Sitzung ist abgelaufen."
 }
