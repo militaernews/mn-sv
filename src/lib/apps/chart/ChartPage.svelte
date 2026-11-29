@@ -12,6 +12,7 @@
 	import IScatterChart from '~icons/lucide/scatter-chart';
 	import IStepChart from '~icons/lucide/chart-spline';
 	import IHeatmap from '~icons/lucide/grid-3x3';
+	import IPieChart from '~icons/lucide/chart-pie';
 	import ICamera from '~icons/lucide/camera';
 	import IClipboard from '~icons/lucide/clipboard';
 	import IDismiss from '~icons/lucide/x';
@@ -21,7 +22,7 @@
 	import ITune from '~icons/lucide/sliders-horizontal';
 	import ITable from '~icons/lucide/table';
 
-	type ChartMode = 'bar' | 'column' | 'heatmap' | 'line' | 'area' | 'step' | 'scatter';
+	type ChartMode = 'bar' | 'column' | 'pie' | 'heatmap' | 'line' | 'area' | 'step' | 'scatter';
 	type Orientation = 'landscape' | 'portrait';
 	type ColType = 'text' | 'number' | 'date';
 
@@ -37,7 +38,7 @@
 	// ── STATE
 
 	let chartMode = $state<ChartMode>('bar');
-	const isBarMode = $derived(['bar', 'column', 'heatmap'].includes(chartMode));
+	const isBarMode = $derived(['bar', 'column', 'pie', 'heatmap'].includes(chartMode));
 	let orientation = $state<Orientation>('landscape');
 	let title = $state('Russian Losses in Kharkiv');
 	let subtitle = $state('as of June 3, 2024');
@@ -283,6 +284,44 @@
 			}))
 		)
 	);
+	const PIE_COLORS = [
+		'#2ec5ff',
+		'#4ade80',
+		'#ff7a6b',
+		'#ffb454',
+		'#a78bfa',
+		'#f472b6',
+		'#9be7ff',
+		'#ffdd00'
+	];
+	const pieData = $derived(
+		parsedBarData
+			.map((item) => ({
+				label: item.Category,
+				value: legendItems.reduce((sum, key) => sum + (item[key] || 0), 0)
+			}))
+			.filter((slice) => slice.value > 0)
+	);
+	const pieSlices = $derived.by(() => {
+		const total = pieData.reduce((sum, slice) => sum + slice.value, 0) || 1;
+		let angle = -Math.PI / 2;
+		return pieData.map((slice, index) => {
+			const sweep = (slice.value / total) * Math.PI * 2;
+			const start = angle;
+			const end = angle + sweep;
+			angle = end;
+			const point = (a: number) => `${120 + 100 * Math.cos(a)} ${120 + 100 * Math.sin(a)}`;
+			const mid = (start + end) / 2;
+			return {
+				...slice,
+				percent: ((slice.value / total) * 100).toFixed(1),
+				color: PIE_COLORS[index % PIE_COLORS.length],
+				path: `M 120 120 L ${point(start)} A 100 100 0 ${sweep > Math.PI ? 1 : 0} 1 ${point(end)} Z`,
+				labelX: 120 + 62 * Math.cos(mid),
+				labelY: 120 + 62 * Math.sin(mid)
+			};
+		});
+	});
 	const barCategories = $derived(parsedBarData.map((d) => d.Category));
 	const barMaxValue = $derived.by(() => {
 		const vals = parsedBarData.flatMap((d) => legendItems.map((k) => d[k] || 0));
@@ -488,12 +527,14 @@
 	const MODES: { id: ChartMode; label: string; icon: any }[] = [
 		{ id: 'bar', label: 'Bar', icon: IBarChart },
 		{ id: 'column', label: 'Column', icon: IColumnChart },
+		{ id: 'pie', label: 'Pie', icon: IPieChart },
 		{ id: 'heatmap', label: 'Heatmap', icon: IHeatmap },
 		{ id: 'line', label: 'Line', icon: ILineChart },
 		{ id: 'area', label: 'Area', icon: IAreaChart },
 		{ id: 'step', label: 'Step', icon: IStepChart },
 		{ id: 'scatter', label: 'Scatter', icon: IScatterChart }
 	];
+	const CurrentIcon = $derived(MODES.find((mode) => mode.id === chartMode)?.icon);
 
 	// Examples are presets, not just buttons for the current mode: each one
 	// carries its chart type and loads its own data and title.
@@ -537,6 +578,16 @@
 			load: () => {
 				loadBarExample1();
 				chartMode = 'column';
+			}
+		},
+		{
+			id: 'pie-losses',
+			label: 'Loss shares',
+			mode: 'pie',
+			icon: IPieChart,
+			load: () => {
+				loadBarExample2();
+				chartMode = 'pie';
 			}
 		},
 		{
@@ -724,18 +775,24 @@
 				<ITune class="size-5 text-primary" /> Configuration
 			</h2>
 
-			<div class="grid grid-cols-2 gap-2">
-				{#each MODES as mode (mode.id)}
-					{@const Icon = mode.icon}
-					<button
-						type="button"
-						class="btn btn-sm {chartMode === mode.id ? 'btn-primary' : 'btn-outline'}"
-						onclick={() => (chartMode = mode.id)}
+			<div class="form-control">
+				<label class="label py-0" for="chart-type">
+					<span class="label-text text-xs">Chart type</span>
+				</label>
+				<div class="join w-full">
+					<span class="btn pointer-events-none join-item btn-primary btn-sm">
+						{#if CurrentIcon}<CurrentIcon class="size-4" />{/if}
+					</span>
+					<select
+						id="chart-type"
+						bind:value={chartMode}
+						class="select-bordered select join-item flex-1 select-sm"
 					>
-						<Icon class="mr-1 inline size-4" />
-						{mode.label}
-					</button>
-				{/each}
+						{#each MODES as mode (mode.id)}
+							<option value={mode.id}>{mode.label}</option>
+						{/each}
+					</select>
+				</div>
 			</div>
 
 			<div class="form-control gap-1">
@@ -938,6 +995,33 @@
 										<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
 										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
 									</Plot>
+								{:else if chartMode === 'pie'}
+									{#if pieSlices.length > 0}
+										<svg
+											viewBox="0 0 240 240"
+											class="mx-auto h-auto w-full max-w-md"
+											role="img"
+											aria-label="Pie chart of category shares"
+										>
+											{#each pieSlices as slice (slice.label)}
+												<path d={slice.path} fill={slice.color} stroke="#06142a" stroke-width="1">
+													<title>{slice.label}: {slice.percent}%</title>
+												</path>
+												{#if Number(slice.percent) >= 5}
+													<text
+														x={slice.labelX}
+														y={slice.labelY}
+														text-anchor="middle"
+														font-size="10"
+														font-weight="700"
+														fill="#06142a">{slice.percent}%</text
+													>
+												{/if}
+											{/each}
+										</svg>
+									{:else}
+										<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
+									{/if}
 								{:else}
 									<Plot
 										height={Math.max(240, barCategories.length * 34)}
@@ -977,15 +1061,27 @@
 							<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
 						{/if}
 						<div class="mt-4 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
-							{#each legendItems as item (item)}
-								<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
-									<div
-										class="size-2.5 rounded-full"
-										style="background-color: {legendColors[item]}"
-									></div>
-									<span class="text-[#e6f6ff]">{item}</span>
-								</div>
-							{/each}
+							{#if chartMode === 'pie'}
+								{#each pieSlices as slice (slice.label)}
+									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+										<div
+											class="size-2.5 rounded-full"
+											style="background-color: {slice.color}"
+										></div>
+										<span class="text-[#e6f6ff]">{slice.label} · {slice.percent}%</span>
+									</div>
+								{/each}
+							{:else}
+								{#each legendItems as item (item)}
+									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+										<div
+											class="size-2.5 rounded-full"
+											style="background-color: {legendColors[item]}"
+										></div>
+										<span class="text-[#e6f6ff]">{item}</span>
+									</div>
+								{/each}
+							{/if}
 						</div>
 					{:else}
 						{#if lineXDomain.length > 0}
