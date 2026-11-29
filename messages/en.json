@@ -313,5 +313,10 @@
 	"aboutStep1": "Collect",
 	"aboutStep2": "Cross-check",
 	"aboutStep3": "Translate",
-	"aboutStep4": "Publish"
+	"aboutStep4": "Publish",
+	"installTitle": "Install MilitärNews",
+	"installText": "Keep the tools and channels at hand — install the app on your device.",
+	"installCta": "Install app",
+	"installDismiss": "Not now",
+	"installIosText": "In Safari, tap Share → Add to Home Screen."
 }

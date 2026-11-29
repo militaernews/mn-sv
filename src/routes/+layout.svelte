@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import InstallHint from '#lib/InstallHint.svelte';
 	import BackToTop from '#lib/BackToTop.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { startPrefs } from '#lib/prefs.svelte.js';
@@ -12,6 +13,9 @@
 	onMount(() => {
 		startPrefs();
 		startTelegram();
+		if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+			navigator.serviceWorker.register('/sw.js').catch(() => {});
+		}
 	});
 
 	$effect(() => {
@@ -32,4 +36,5 @@
 
 {@render children()}
 
+<InstallHint />
 <BackToTop />
