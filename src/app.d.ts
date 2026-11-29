@@ -7,7 +7,19 @@ declare module '*.md?raw' {
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 declare global {
-	namespace App {}
+	namespace App {
+		interface Error {
+			requestId?: string;
+			isAdmin?: boolean;
+			session?: { provider: string; name: string } | null;
+			plan?: string;
+			stack?: string;
+			cause?: string;
+		}
+		interface Locals {
+			requestId?: string;
+		}
+	}
 }
 
 export {};
