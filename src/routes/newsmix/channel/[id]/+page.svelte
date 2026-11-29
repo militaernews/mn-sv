@@ -8,6 +8,7 @@
 	import SimpleIconsTelegram from '~icons/simple-icons/telegram';
 	import type { PageData } from './$types';
 	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
+	import CitationFlow from '#mix/component/CitationFlow.svelte';
 	import { favoritesStore } from '#mix/stores/favorites.svelte';
 
 	interface Props {
@@ -234,24 +235,13 @@
 	{/if}
 </div>
 
-<!-- Related channels share many citations with this one. -->
-<section class="mt-8">
-	<h2 class="text-sm font-semibold tracking-wide text-white/60 uppercase">Related channels</h2>
-	<p class="mt-1 text-xs text-white/40">Connected by the most citations in collected posts</p>
-	<div class="mt-3 flex flex-wrap gap-2">
-		{#each data.related as item (item.channelId)}
-			<a
-				href={`/newsmix/channel/${item.channelId}`}
-				class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:border-white/40 hover:bg-white/10"
-			>
-				{item.name}
-				<span class="badge badge-sm badge-primary">{item.citations}</span>
-			</a>
-		{:else}
-			<p class="text-sm text-white/40">No citation links yet.</p>
-		{/each}
-	</div>
-</section>
+<CitationFlow
+	name={channel.displayName}
+	incoming={data.incoming}
+	outgoing={data.outgoing}
+	cited={data.stats.cited}
+	citing={data.stats.citing}
+/>
 
 <!-- Similar channels cover the same region, ordered by rating. -->
 <section class="mt-8">
