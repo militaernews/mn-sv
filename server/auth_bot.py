@@ -115,6 +115,8 @@ async def post_init(application: Application) -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
+    # httpx logs request URLs containing the bot token at INFO - keep it quiet.
+    logging.getLogger('httpx').setLevel(logging.WARNING)
     app = Application.builder().token(TOKEN).post_init(post_init).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("set_cmd", set_cmd))
