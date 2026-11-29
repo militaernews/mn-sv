@@ -29,7 +29,9 @@
 
 	// Clean username and construct Telegram avatar URL
 	const cleanUsername = $derived(username?.replace('@', ''));
-	const telegramAvatarUrl = $derived(cleanUsername ? `https://t.me/i/userpic/160/${cleanUsername}.jpg` : null);
+	const telegramAvatarUrl = $derived(
+		cleanUsername ? `https://t.me/i/userpic/160/${cleanUsername}.jpg` : null
+	);
 
 	// Determine which avatar to display based on current source
 	const currentAvatarUrl = $derived(() => {
@@ -45,7 +47,15 @@
 	// Telegram itself falls back to a colored circle with the peer's initial
 	// whenever there's no profile photo - same idea here instead of a broken-
 	// image icon, both while a photo is loading and if every source fails.
-	const AVATAR_COLORS = ['#e17076', '#faa774', '#a695e7', '#7bc862', '#6ec9cb', '#65aadd', '#ee7aae'];
+	const AVATAR_COLORS = [
+		'#e17076',
+		'#faa774',
+		'#a695e7',
+		'#7bc862',
+		'#6ec9cb',
+		'#65aadd',
+		'#ee7aae'
+	];
 
 	const initial = $derived(alt?.trim()?.[0]?.toUpperCase() || '#');
 

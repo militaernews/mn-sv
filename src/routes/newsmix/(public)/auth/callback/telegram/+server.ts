@@ -27,7 +27,10 @@ export const GET = async ({ url, cookies }) => {
 		.map((key) => `${key}=${data[key as keyof typeof data]}`)
 		.join('\n');
 
-	const secretKey = crypto.createHash('sha256').update(env.TELEGRAM_BOT_TOKEN ?? '').digest();
+	const secretKey = crypto
+		.createHash('sha256')
+		.update(env.TELEGRAM_BOT_TOKEN ?? '')
+		.digest();
 	const hmac = crypto.createHmac('sha256', secretKey).update(checkString).digest('hex');
 
 	if (hmac !== data.hash) {

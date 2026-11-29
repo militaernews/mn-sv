@@ -61,8 +61,7 @@
 						placeholder="Enter your message"
 						class="textarea-bordered textarea w-full"
 						rows="3"
-						required
-					></textarea>
+						required></textarea>
 				</div>
 
 				<button class="btn btn-primary"><FluentMail24Regular class="size-5" /> Submit</button>

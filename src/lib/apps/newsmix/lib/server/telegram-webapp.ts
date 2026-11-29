@@ -29,7 +29,10 @@ export function verifyTelegramWebAppInitData(
 		.map(([key, value]) => `${key}=${value}`)
 		.join('\n');
 
-	const secretKey = crypto.createHmac('sha256', 'WebAppData').update(env.TELEGRAM_BOT_TOKEN ?? '').digest();
+	const secretKey = crypto
+		.createHmac('sha256', 'WebAppData')
+		.update(env.TELEGRAM_BOT_TOKEN ?? '')
+		.digest();
 	const computedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
 
 	if (computedHash !== hash) return null;

@@ -62,7 +62,7 @@
 		{#each METRICS as option}
 			<button
 				type="button"
-				class="btn btn-sm rounded-full {metric === option.key ? 'btn-primary' : 'btn-ghost'}"
+				class="btn rounded-full btn-sm {metric === option.key ? 'btn-primary' : 'btn-ghost'}"
 				onclick={() => (metric = option.key)}
 			>
 				{option.label}
@@ -126,6 +126,8 @@
 	</svg>
 
 	<p class="mt-2 text-xs opacity-60">
-		A link means a post in one channel mentioned another channel. Bubble size = {METRICS.find((m) => m.key === metric)?.label.toLowerCase()}.
+		A link means a post in one channel mentioned another channel. Bubble size = {METRICS.find(
+			(m) => m.key === metric
+		)?.label.toLowerCase()}.
 	</p>
 </div>

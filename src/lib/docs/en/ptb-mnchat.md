@@ -97,4 +97,4 @@ Commands marked with `*` need either a reply to the target user's message **or**
 
 - **Group rules**: `/rules` directly in the chat.
 - **Check allowed links**: `/whitelist` directly in the chat.
-- **Source overview**: [mix-sv.vercel.app](https://mix-sv.vercel.app/)
+- **Source overview**: [Newsmix](/newsmix)

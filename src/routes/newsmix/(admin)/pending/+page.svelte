@@ -77,7 +77,11 @@
 			fields.push({
 				label: 'Avatar',
 				oldValue: { url: sourceAvatarUrl, username: source.username, name: source.channelName },
-				newValue: { url: editAvatarUrl, username: edit.username || source.username, name: edit.channelName || source.channelName },
+				newValue: {
+					url: editAvatarUrl,
+					username: edit.username || source.username,
+					name: edit.channelName || source.channelName
+				},
 				hasChanged: edit.avatar !== source.avatar,
 				type: 'avatar'
 			});
@@ -209,13 +213,16 @@
 											class="flex items-start gap-3 rounded border-l-4 border-red-500 bg-red-950/40 px-3 py-2"
 										>
 											<span class="font-mono text-xs text-red-400">−</span>
-											<span class="flex-1 text-sm text-red-200">{formatValue(change.oldValue)}</span>
+											<span class="flex-1 text-sm text-red-200">{formatValue(change.oldValue)}</span
+											>
 										</div>
 										<div
 											class="flex items-start gap-3 rounded border-l-4 border-green-500 bg-green-950/40 px-3 py-2"
 										>
 											<span class="font-mono text-xs text-green-400">+</span>
-											<span class="flex-1 text-sm text-green-200">{formatValue(change.newValue)}</span>
+											<span class="flex-1 text-sm text-green-200"
+												>{formatValue(change.newValue)}</span
+											>
 										</div>
 									</div>
 								{/if}
@@ -227,7 +234,7 @@
 						{#if data.isAdmin}
 							<form method="POST" action="?/reject" use:enhance>
 								<input type="hidden" name="editId" value={edit.id} />
-								<button type="submit" class="btn btn-error flex items-center gap-2">
+								<button type="submit" class="btn flex items-center gap-2 btn-error">
 									<FluentEmojiCrossMark class="size-5" />
 									Reject
 								</button>
@@ -235,7 +242,7 @@
 
 							<form method="POST" action="?/approve" use:enhance>
 								<input type="hidden" name="editId" value={edit.id} />
-								<button type="submit" class="btn btn-success flex items-center gap-2">
+								<button type="submit" class="btn flex items-center gap-2 btn-success">
 									<FluentEmojiCheckMark class="size-5" />
 									Approve
 								</button>
@@ -243,7 +250,7 @@
 						{:else}
 							<form method="POST" action="?/remove" use:enhance>
 								<input type="hidden" name="editId" value={edit.id} />
-								<button type="submit" class="btn btn-error flex items-center gap-2">
+								<button type="submit" class="btn flex items-center gap-2 btn-error">
 									<FluentEmojiCrossMark class="size-5" />
 									Cancel Pending Edit
 								</button>

@@ -20,12 +20,26 @@ async function createDb() {
 			if (sql) await pglite.exec(sql);
 		}
 		// Empty stand-ins for the production materialized views used by /network.
-		await pglite.exec('create table citation_edges (citing_id bigint, cited_id bigint, weight integer)');
+		await pglite.exec(
+			'create table citation_edges (citing_id bigint, cited_id bigint, weight integer)'
+		);
 		await pglite.exec('create table channel_stats (channel_id bigint, posts integer)');
 		const db = drizzlePglite(pglite, { schema });
 		await db.insert(schema.users).values([
-			{ id: 'mock-admin', email: 'admin@mock.local', telegramId: 1, username: 'mock_admin', isAdmin: true },
-			{ id: 'mock-user', email: 'user@mock.local', telegramId: 2, username: 'mock_user', isAdmin: false }
+			{
+				id: 'mock-admin',
+				email: 'admin@mock.local',
+				telegramId: 1,
+				username: 'mock_admin',
+				isAdmin: true
+			},
+			{
+				id: 'mock-user',
+				email: 'user@mock.local',
+				telegramId: 2,
+				username: 'mock_user',
+				isAdmin: false
+			}
 		]);
 		return db;
 	}

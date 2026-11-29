@@ -48,7 +48,10 @@ export const handle = async ({
 			event.locals.user = null;
 			event.locals.session = null;
 		}
-	} else if (!path.includes('/api/') && PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))) {
+	} else if (
+		!path.includes('/api/') &&
+		PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))
+	) {
 		if (!readAccess(event.cookies)) redirect(302, `/login?next=${encodeURIComponent(path)}`);
 	}
 

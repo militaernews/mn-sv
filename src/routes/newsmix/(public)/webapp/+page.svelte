@@ -51,7 +51,7 @@
 
 <div class="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
 	{#if status === 'loading'}
-		<span class="loading loading-spinner loading-lg text-white"></span>
+		<span class="loading loading-lg loading-spinner text-white"></span>
 		<p class="text-white/70">Connecting your Telegram account…</p>
 	{:else}
 		<p class="text-red-400">{errorMessage}</p>

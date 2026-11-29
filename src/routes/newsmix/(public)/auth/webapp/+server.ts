@@ -23,7 +23,8 @@ export const POST = async ({ request, cookies }) => {
 
 	const user = await syncTelegramUser(tgUser.id, {
 		username:
-			tgUser.username || `${tgUser.first_name ?? ''}${tgUser.last_name ? ' ' + tgUser.last_name : ''}`,
+			tgUser.username ||
+			`${tgUser.first_name ?? ''}${tgUser.last_name ? ' ' + tgUser.last_name : ''}`,
 		picture: tgUser.photo_url ?? null
 	});
 
