@@ -63,6 +63,54 @@ describe('Newsmix data API client', () => {
 		expect(calls[0].url).toContain('/newsmix/pending?');
 	});
 
+	test('resolves users and sessions for Newsmix login', async () => {
+		mockApi({ user: { id: 'u1', telegramid: 42, isadmin: true } });
+		const { getUser } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const user = await getUser({ telegramId: 42 });
+		expect(user).toMatchObject({ id: 'u1', telegramId: 42, isAdmin: true });
+		expect(calls[0].url).toContain('/newsmix/user?telegramId=42');
+
+		mockApi({ session: { id: 's1', userid: 'u1' }, user: { id: 'u1', username: 'ana' } });
+		const { getSession } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		expect(await getSession('s1')).toMatchObject({
+			session: { id: 's1' },
+			user: { username: 'ana' }
+		});
+	});
+
+	test('network endpoints keep ids numeric for the graph', async () => {
+		mockApi({
+			channels: [{ channelid: 42, channelname: 'News', rating: 3 }],
+			edges: [{ citingid: 42, citedid: 7, weight: 2 }],
+			stats: [{ channelid: 42, posts: 10 }]
+		});
+		const { network } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const graph = await network();
+		expect(graph.channels[0]).toMatchObject({ channelId: 42 });
+		expect(graph.edges[0]).toEqual({ citing_id: 42, cited_id: 7, weight: 2 });
+		expect(graph.stats[0]).toEqual({ channel_id: 42, posts: 10 });
+	});
+
+	test('favourites filter the source list by id', async () => {
+		mockApi({
+			sources: [
+				{ channelid: 1, channelname: 'A' },
+				{ channelid: 2, channelname: 'B' }
+			]
+		});
+		const { listSourcesByIds } =
+			await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const rows = await listSourcesByIds([2]);
+		expect(rows).toHaveLength(1);
+		expect(rows[0].channelId).toBe(2);
+	});
+
+	test('API failures are surfaced instead of silently returning empty data', async () => {
+		globalThis.fetch = (async () => ({ ok: false, status: 500 })) as typeof fetch;
+		const { listSources } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		expect(listSources()).rejects.toThrow('Newsmix data API GET');
+	});
+
 	test('uses concrete write endpoints with the right methods', async () => {
 		mockApi({ ok: true });
 		const api = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
