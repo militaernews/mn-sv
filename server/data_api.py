@@ -161,7 +161,14 @@ class Handler(BaseHTTPRequestHandler):
                     )
                     row = cur.fetchone()
                     used = [t for t in (row[0] or []) if t > (datetime.now(timezone.utc) - DAY).timestamp()]
-                    return self.reply(200, {"used": len(used), "exported": len(row[1] or [])})
+                    return self.reply(
+                        200,
+                        {
+                            "used": len(used),
+                            "exported": len(row[1] or []),
+                            "usedAt": used,
+                        },
+                    )
                 if url.path == "/referrals":
                     cur.execute("select converted from mn_referrals where referrer=%s", (uid,))
                     rows = cur.fetchall()

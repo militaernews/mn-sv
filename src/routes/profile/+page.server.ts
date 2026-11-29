@@ -1,5 +1,7 @@
 import { readSession } from '#lib/server/auth.js';
-import { readAccess, usageOf } from '#lib/server/access.js';
+import { PRO_DAILY_LIMIT, readAccess, usageOf } from '#lib/server/access.js';
+import { getUsage } from '#lib/server/dataApi.js';
+import { dailyLimit } from '#lib/limits.js';
 import { canManageUsers, canUseBrandTools, roleLabel } from '#lib/server/roles.js';
 import { recordInvite, referralStats } from '#lib/server/referrals.js';
 import { DOCS } from '#lib/docs.js';
@@ -29,7 +31,9 @@ export const load = async ({ url, cookies }) => {
 	}));
 
 	const plan = access?.plan ?? 'free';
+	const times = access ? (await getUsage(access.uid)).used : [];
 	return {
+		daily: dailyLimit(times, PRO_DAILY_LIMIT),
 		user: session && { name: session.name, provider: session.provider },
 		plan,
 		role: roleLabel(plan),
