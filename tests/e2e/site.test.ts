@@ -114,7 +114,7 @@ describe('site routes', () => {
 		}
 	});
 
-	test('about page tells the mission and shows TGStat figures', async () => {
+	test('about page tells the mission and shows channel figures', async () => {
 		const response = await request('/about');
 		expect(response.status).toBe(200);
 		const html = await response.text();
@@ -122,6 +122,16 @@ describe('site routes', () => {
 		expect(html).toContain('#1 German geopolitics channel');
 		expect(html).toContain('ERR24');
 		expect(html).toContain('about-ribbon');
+		expect(html).not.toContain('tgstat');
+	});
+
+	test('channel stats are public', async () => {
+		const response = await request('/newsmix/stats');
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('Channel stats');
+		expect(html).toMatch(/88[.,]187/);
+		expect(html).toContain('11.24%');
 	});
 
 	test('licences page lists real dependencies without the old MiniMap footer', async () => {

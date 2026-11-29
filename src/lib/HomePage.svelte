@@ -8,23 +8,13 @@
 	import IconGrid from '~icons/lucide/layout-grid';
 	import IconBot from '~icons/lucide/bot';
 	import IconGamepad from '~icons/lucide/gamepad-2';
-	import IconUsers from '~icons/lucide/users';
-	import IconBarChart from '~icons/lucide/chart-no-axes-column-increasing';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
-	import AdminStats from './AdminStats.svelte';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { openExternal } from './telegram.js';
-	import {
-		CHANNELS,
-		CHANNEL_STATS,
-		CONTACT,
-		PROJECTS,
-		type Project,
-		type ProjectKind
-	} from './projects.js';
+	import { PROJECTS, type Project, type ProjectKind } from './projects.js';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
@@ -46,24 +36,15 @@
 		gamesText: s('uiGamesText'),
 		botsTitle: s('uiBotsTitle'),
 		botsText: s('uiBotsText'),
-		channelsTitle: s('uiChannelsTitle'),
-		channelsText: s('uiChannelsText'),
-		statsTitle: s('uiStatsTitle'),
-		statsText: s('uiStatsText'),
-		guideTitle: s('uiGuideTitle'),
-		guideText: s('uiGuideText'),
-		contactTitle: s('uiContactTitle'),
-		contactText: s('uiContactText'),
-		contactCta: s('uiContactCta'),
-		footer: s('uiFooter')
+		aboutTitle: s('uiAboutTitle'),
+		aboutText: s('uiAboutText'),
+		aboutCta: s('uiAboutCta')
 	});
 
 	const byKind = (kind: ProjectKind) => PROJECTS.filter((project) => project.kind === kind);
 	const tools = byKind('tool');
 	const games = byKind('game');
 	const bots = byKind('bot');
-	const guide = byKind('guide')[0];
-	const guideText = $derived(guide.text[lang]);
 
 	const isTelegram = (href: string) => href.startsWith('https://t.me/');
 </script>
@@ -212,11 +193,11 @@
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
 					<a
-						href="#handbook"
+						href="/about"
 						class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-sm font-bold text-[var(--strong)] shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
 					>
 						<IconBook class="size-4" aria-hidden="true" />
-						{ui.guideTitle}
+						{ui.aboutCta}
 					</a>
 				</div>
 			</header>
@@ -264,107 +245,7 @@
 			</section>
 
 			<section
-				id="channels"
-				aria-labelledby="channels-title"
-				class="{inTg ? 'mt-12' : 'mt-20'} scroll-mt-24"
-			>
-				{@render sectionHead(IconUsers, ui.channelsTitle, ui.channelsText)}
-				<h2 id="channels-title" class="sr-only">{ui.channelsTitle}</h2>
-				<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-					{#each CHANNELS as channel (channel.username)}
-						{@const href = channel.url ?? `https://t.me/${channel.username}`}
-						<li>
-							<a
-								{href}
-								onclick={external(href)}
-								class="flex h-full items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/50 hover:shadow-md"
-							>
-								<img
-									src={`/img/channels/${channel.username}.webp`}
-									alt=""
-									width="40"
-									height="40"
-									loading="lazy"
-									decoding="async"
-									class="size-10 shrink-0 rounded-full object-cover ring-2 ring-[var(--accent)]/20"
-								/>
-								<span class="min-w-0">
-									<span class="block text-sm font-bold">{channel.language[lang]}</span>
-									<span class="block truncate text-xs text-[var(--muted)]"
-										>{channel.url ? channel.username : `@${channel.username}`}</span
-									>
-								</span>
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</section>
-
-			<section
-				id="stats"
-				aria-labelledby="stats-title"
-				class="{inTg ? 'mt-12' : 'mt-20'} scroll-mt-24"
-			>
-				{@render sectionHead(IconBarChart, ui.statsTitle, ui.statsText)}
-				<h2 id="stats-title" class="sr-only">{ui.statsTitle}</h2>
-				<ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-					{#each CHANNEL_STATS as stat (stat.label.de)}
-						<li
-							class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 text-center shadow-sm"
-						>
-							<div class="text-2xl font-extrabold text-[var(--accent)]">{stat.value}</div>
-							<div class="mt-1 text-xs font-semibold text-[var(--muted)]">{stat.label[lang]}</div>
-						</li>
-					{/each}
-				</ul>
-				<AdminStats />
-			</section>
-
-			<section
-				id="handbook"
-				aria-labelledby="handbook-title"
-				class="{inTg ? 'mt-12' : 'mt-20'} scroll-mt-24"
-			>
-				{@render sectionHead(IconBook, ui.guideTitle, ui.guideText)}
-				<h2 id="handbook-title" class="sr-only">{ui.guideTitle}</h2>
-				<article
-					class="group relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm transition-all duration-300 hover:shadow-lg sm:p-8"
-				>
-					<IconBook
-						class="pointer-events-none absolute -right-8 -bottom-12 size-64 text-[var(--accent)]/5"
-						aria-hidden="true"
-					/>
-					<div class="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-						<div
-							class="grid size-16 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] shadow-md"
-						>
-							<IconBook class="size-8" aria-hidden="true" />
-						</div>
-						<div class="min-w-0 flex-1">
-							<div class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
-								{guideText.audience}
-							</div>
-							<h3 class="mt-1 text-2xl font-extrabold tracking-tight">{guideText.name}</h3>
-							<p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-								{guideText.description}
-							</p>
-						</div>
-						<a
-							href={guide.href}
-							class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-md transition hover:brightness-110"
-						>
-							{guideText.cta}
-							<IconArrowRight
-								class="size-4 transition-transform group-hover:translate-x-0.5"
-								aria-hidden="true"
-							/>
-						</a>
-					</div>
-				</article>
-			</section>
-
-			<section
-				aria-labelledby="contact-title"
+				aria-labelledby="about-title"
 				class="relative {inTg
 					? 'mt-12'
 					: 'mt-20'} overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6 text-center shadow-sm sm:p-12"
@@ -379,23 +260,22 @@
 					<span
 						class="inline-flex size-10 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
 					>
-						<IconSend class="size-5" aria-hidden="true" />
+						<IconBook class="size-5" aria-hidden="true" />
 					</span>
 					<h2
-						id="contact-title"
+						id="about-title"
 						class="mt-4 text-2xl font-extrabold text-[var(--strong)] sm:text-3xl"
 					>
-						{ui.contactTitle}
+						{ui.aboutTitle}
 					</h2>
 					<p class="mx-auto mt-3 max-w-xl leading-relaxed text-[var(--muted)]">
-						{ui.contactText}
+						{ui.aboutText}
 					</p>
 					<a
-						href={CONTACT}
-						onclick={external(CONTACT)}
+						href="/about"
 						class="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-md transition hover:brightness-110"
 					>
-						{ui.contactCta}
+						{ui.aboutCta}
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
 				</div>
