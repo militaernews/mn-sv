@@ -12,6 +12,9 @@
 	import FluentEmojiTriangularRuler from '~icons/lucide/triangle';
 	import FluentEmojiSun from '~icons/lucide/sun';
 	import CrosshairsIcon from '~icons/lucide/crosshair';
+	import IconLayers from '~icons/lucide/layers';
+	import IconBox from '~icons/lucide/box';
+	import IconCircleCheck from '~icons/lucide/circle-check';
 	import BottomSheet from '#geo/component/BottomSheet.svelte';
 	import type { MapSource } from '#geo/MapSource';
 
@@ -39,7 +42,14 @@
 		onToggleGeolocalization,
 		isGeolocalizationActive,
 		onOpenSunTool,
-		isSunToolActive
+		isSunToolActive,
+		onToggleLayers,
+		isLayersActive,
+		onToggle3D,
+		is3DActive,
+		onToggleUnchecked,
+		uncheckedOnly,
+		checkedSpots
 	}: {
 		displayLegend: boolean;
 		isCapturingScreenshot: boolean;
@@ -65,6 +75,13 @@
 		isGeolocalizationActive: boolean;
 		onOpenSunTool: () => void;
 		isSunToolActive: boolean;
+		onToggleLayers: () => void;
+		isLayersActive: boolean;
+		onToggle3D: () => void;
+		is3DActive: boolean;
+		onToggleUnchecked: () => void;
+		uncheckedOnly: boolean;
+		checkedSpots: number;
 	} = $props();
 
 	let showMobilePanel = $state(false);
@@ -148,6 +165,62 @@
 					>
 						<FluentEmojiMagnifyingGlass class="size-5" />
 						Infrastructure Search
+					</button>
+				</li>
+
+				<li>
+					<button
+						class="{isSunToolActive
+							? 'bg-primary/20 text-primary'
+							: ''} transition-colors duration-150 hover:bg-primary/15"
+						onclick={onOpenSunTool}
+					>
+						<FluentEmojiSun class="size-5" />
+						Sun position
+					</button>
+				</li>
+				<li>
+					<button
+						class="{isGeolocalizationActive
+							? 'bg-primary/20 text-primary'
+							: ''} transition-colors duration-150 hover:bg-primary/15"
+						onclick={onToggleGeolocalization}
+					>
+						<CrosshairsIcon class="size-5" />
+						Geolocalize
+					</button>
+				</li>
+				<li>
+					<button
+						class="{isLayersActive
+							? 'bg-primary/20 text-primary'
+							: ''} transition-colors duration-150 hover:bg-primary/15"
+						onclick={onToggleLayers}
+					>
+						<IconLayers class="size-5" />
+						Layers
+					</button>
+				</li>
+				<li>
+					<button
+						class="{is3DActive
+							? 'bg-primary/20 text-primary'
+							: ''} transition-colors duration-150 hover:bg-primary/15"
+						onclick={onToggle3D}
+					>
+						<IconBox class="size-5" />
+						3D buildings
+					</button>
+				</li>
+				<li>
+					<button
+						class="{uncheckedOnly
+							? 'bg-primary/20 text-primary'
+							: ''} transition-colors duration-150 hover:bg-primary/15"
+						onclick={onToggleUnchecked}
+					>
+						<IconCircleCheck class="size-5" />
+						Unchecked only ({checkedSpots} ✓)
 					</button>
 				</li>
 
@@ -402,6 +475,36 @@
 					class="size-6 {isGeolocalizationActive ? 'text-primary' : 'text-base-content/70'}"
 				/>
 				<span class="text-xs">Geolocalize</span>
+			</button>
+
+			<button
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isLayersActive
+					? 'bg-primary/20'
+					: ''}"
+				onclick={handleActionClick(onToggleLayers)}
+			>
+				<IconLayers class="size-6" />
+				<span class="text-xs">Layers</span>
+			</button>
+
+			<button
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {is3DActive
+					? 'bg-primary/20'
+					: ''}"
+				onclick={handleActionClick(onToggle3D)}
+			>
+				<IconBox class="size-6" />
+				<span class="text-xs">3D</span>
+			</button>
+
+			<button
+				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {uncheckedOnly
+					? 'bg-primary/20'
+					: ''}"
+				onclick={handleActionClick(onToggleUnchecked)}
+			>
+				<IconCircleCheck class="size-6" />
+				<span class="text-xs">Unchecked</span>
 			</button>
 		</div>
 
