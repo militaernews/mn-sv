@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { signedAccess, usageOf, verifyAccess } from '../../src/lib/server/access.js';
 
 process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
-process.env.MN_USAGE_FILE = '/tmp/opencode/mn-access-test.json';
+const usageDir = mkdtempSync(join(tmpdir(), 'mn-access-'));
+process.env.MN_USAGE_FILE = join(usageDir, 'usage.json');
 
 describe('app access', () => {
 	test('signed passes verify and tampering is rejected', () => {

@@ -28,6 +28,12 @@ bun run dev
 bun run build
 ```
 
+## Tests
+
+Unit, e2e and MCP tests run with no secrets or external services. Run `bun run ci` for the exact
+checks CI performs (types, formatting, tests, production build). See [TESTING.md](TESTING.md) for
+the test layout, conventions and what is intentionally verified outside CI.
+
 ## Brand editor
 
 The editor at `/brand` exports editable SVG and PNG. It places the green/white MilitärNews
