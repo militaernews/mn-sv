@@ -25,9 +25,8 @@ connection strings or tokens. `compose.yaml` only provides a local Postgres for 
 ## mix (Newsmix web app)
 
 `mix/` is the Newsmix web app, moved here from `PXNX/mix-sv` with its full commit history (see
-`HISTORY.md`). Its own environment variables (`DATABASE_URL`, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`) are read from the environment at runtime; keep them
-in the deployment environment, not in Git.
+`HISTORY.md`). Its environment variables are listed in the root [`.env.example`](../.env.example);
+keep real values in the deployment environment, not in Git.
 
 ## Brand sources
 

@@ -5,23 +5,26 @@
 // ways but then need identical find-or-create + admin-sync behavior.
 import { db } from './db';
 import { users, type User } from './schema';
-import { ADMIN_TELEGRAM_IDS } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import { eq } from 'drizzle-orm';
 import crypto from 'crypto';
 
-const adminTelegramIds = new Set(
-	ADMIN_TELEGRAM_IDS.split(',')
-		.map((id) => id.trim())
-		.filter(Boolean)
-		.map(Number)
-);
+function adminTelegramIds(): Set<number> {
+	return new Set(
+		(env.ADMIN_TELEGRAM_IDS ?? '')
+			.split(',')
+			.map((id) => id.trim())
+			.filter(Boolean)
+			.map(Number)
+	);
+}
 
 export async function syncTelegramUser(
 	telegramId: number,
 	profile: { username: string | null; picture: string | null }
 ): Promise<User> {
 	const [existing] = await db.select().from(users).where(eq(users.telegramId, telegramId));
-	const isAdmin = adminTelegramIds.has(telegramId);
+	const isAdmin = adminTelegramIds().has(telegramId);
 
 	if (!existing) {
 		const id = crypto.randomUUID();

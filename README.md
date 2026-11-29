@@ -62,6 +62,9 @@ Admins and Max users have unlimited use, Pro users get `MN_PRO_DAILY_LIMIT` app 
   The redirect URI must exactly match the callback URL configured for the OAuth client.
 - `SESSION_SECRET` — optional; signing falls back to `TELEGRAM_BOT_TOKEN` when unset.
 
-None of these belong in Git. The auth routes set `prerender = false`; the rest of the site stays static.
+All variables for the whole monorepo — site, MCP server, Newsmix web app/bot and the viz backend —
+are listed in the single [`.env.example`](.env.example). Copy it locally or paste its values into
+the Vercel project. Never commit real secrets. The auth routes set `prerender = false`; the rest of
+the site stays static.
 
 Deployed on Vercel from `main`.
