@@ -121,6 +121,15 @@
 					<p class="text-sm text-[var(--muted)]">{s('loginTelegramConfigured')}</p>
 				{/if}
 
+				<a
+					href="https://t.me/{data.bot.replace(/^@/, '')}?start=webapp"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-3 text-sm font-semibold text-[var(--strong)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+				>
+					{s('loginWebapp')}
+				</a>
+
 				{#if data.google}
 					<a
 						href={googleLink}
