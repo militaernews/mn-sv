@@ -73,3 +73,126 @@ export async function putReferral(row: ReferralRow): Promise<void> {
 		})
 	});
 }
+
+export interface EventInput {
+	uid?: number;
+	role?: string;
+	kind: string;
+	target?: string;
+	detail?: Record<string, unknown>;
+	at?: number;
+}
+
+/** Telemetry must never break a request: configuration errors are ignored. */
+export async function recordEvent(input: EventInput): Promise<void> {
+	if (!base()) return;
+	try {
+		await call('/event', { method: 'POST', body: JSON.stringify(input) });
+	} catch {
+		// Telemetry is best-effort by design.
+	}
+}
+
+export interface Telemetry {
+	total: number;
+	uniqueUsers: number;
+	series: { date: string; count: number }[];
+	byKind: [string, number][];
+	byRole: [string, number][];
+	byTarget: [string, number][];
+	recent: {
+		at: number;
+		uid: number;
+		role: string;
+		kind: string;
+		target: string;
+		detail: Record<string, unknown>;
+	}[];
+}
+
+const emptyTelemetry = (days: number): Telemetry => ({
+	total: 0,
+	uniqueUsers: 0,
+	series: Array.from({ length: days }, (_, index) => {
+		const day = new Date(Date.now() - (days - 1 - index) * 86_400_000);
+		return { date: day.toISOString().slice(0, 10), count: 0 };
+	}),
+	byKind: [],
+	byRole: [],
+	byTarget: [],
+	recent: []
+});
+
+export async function readTelemetry(days = 14): Promise<Telemetry> {
+	if (!base()) return emptyTelemetry(days);
+	try {
+		return (await call(`/telemetry?days=${days}`)) as Telemetry;
+	} catch {
+		return emptyTelemetry(days);
+	}
+}
+
+export interface EditorInvite {
+	code: string;
+	telegramId: number;
+	createdBy: number;
+	createdAt: number;
+	expiresAt: number;
+	usedAt: number | null;
+	revokedAt: number | null;
+	url?: string;
+}
+
+export async function createEditorInvite(
+	code: string,
+	telegramId: number,
+	createdBy: number,
+	days = 7
+): Promise<void> {
+	await call('/editor-invite', {
+		method: 'POST',
+		body: JSON.stringify({ code, telegramId, createdBy, days })
+	});
+}
+
+export async function getEditorInvite(code: string): Promise<EditorInvite | null> {
+	if (!base()) return null;
+	try {
+		const data = (await call(`/editor-invite?code=${encodeURIComponent(code)}`)) as Omit<
+			EditorInvite,
+			'code'
+		>;
+		return { ...data, code };
+	} catch {
+		return null;
+	}
+}
+
+export async function listEditorInvites(): Promise<EditorInvite[]> {
+	if (!base()) return [];
+	try {
+		const data = (await call('/editor-invites')) as { invites: EditorInvite[] };
+		return data.invites ?? [];
+	} catch {
+		return [];
+	}
+}
+
+export async function redeemEditorInvite(code: string, telegramId: number): Promise<boolean> {
+	try {
+		await call('/editor-invite/redeem', {
+			method: 'POST',
+			body: JSON.stringify({ code, telegramId })
+		});
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+export async function revokeEditorInvite(code: string): Promise<void> {
+	await call('/editor-invite/revoke', {
+		method: 'POST',
+		body: JSON.stringify({ code })
+	});
+}

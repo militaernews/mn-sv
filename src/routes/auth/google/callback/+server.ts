@@ -1,10 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import { loginError, safeNext } from '#lib/server/authFlow.js';
 import { createSession, verifyGoogleState } from '#lib/server/auth.js';
+import { track } from '#lib/server/telemetry.js';
 
 export const prerender = false;
 
-export async function GET({ url, cookies }) {
+export async function GET({ url, cookies, request }) {
 	const next = safeNext(cookies.get('mn-next'));
 	cookies.delete('mn-next', { path: '/' });
 	if (!verifyGoogleState(cookies, url.searchParams.get('state'))) loginError('state', next);
@@ -48,5 +49,6 @@ export async function GET({ url, cookies }) {
 		name: profile.name || profile.email || 'Google user',
 		provider: 'google'
 	});
+	await track(request, cookies, 'login', 'google');
 	redirect(302, next);
 }

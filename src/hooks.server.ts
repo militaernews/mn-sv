@@ -4,8 +4,10 @@ import { readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { isAdmin } from '#lib/server/tg.js';
 import { validateSessionToken } from '#mix/server/auth.js';
+import { track } from '#lib/server/telemetry.js';
 
 const PROTECTED = ['/geo', '/viz', '/charts', '/newsmix'];
+const APPS = ['/geo', '/viz', '/charts', '/newsmix'];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 
 type Event = {
@@ -56,6 +58,9 @@ export const handle = async ({
 
 	const response = await resolve(event);
 	response.headers.set('x-request-id', requestId);
+	if (response.status < 400 && APPS.some((base) => path === base || path.startsWith(`${base}/`))) {
+		await track(event.request, event.cookies, 'app_open', path);
+	}
 	return response;
 };
 

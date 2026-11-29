@@ -1,0 +1,51 @@
+import { error, fail, redirect } from '@sveltejs/kit';
+import { getEditorInvite, redeemEditorInvite } from '#lib/server/dataApi.js';
+import { readSession } from '#lib/server/auth.js';
+import { setAccess } from '#lib/server/access.js';
+import { track } from '#lib/server/telemetry.js';
+
+export const prerender = false;
+
+const CODE = /^[A-Za-z0-9_-]{8,64}$/;
+
+export const load = async ({ params, cookies }) => {
+	if (!CODE.test(params.code)) throw error(400, 'Invalid invite code');
+	const invite = await getEditorInvite(params.code);
+	if (!invite) throw error(404, 'Invite not found');
+	const session = readSession(cookies);
+	const uid = Number(session?.sub) || 0;
+	const valid = !invite.usedAt && !invite.revokedAt && invite.expiresAt > Date.now();
+	return {
+		code: params.code,
+		bot: 'MilitaerBot',
+		telegramId: invite.telegramId,
+		expiresAt: invite.expiresAt,
+		needsLogin: !session,
+		wrongUser: Boolean(session && uid !== invite.telegramId),
+		wrongProvider: Boolean(session && session.provider !== 'telegram'),
+		available: valid
+	};
+};
+
+export const actions = {
+	default: async ({ params, cookies, request }) => {
+		if (!CODE.test(params.code)) throw error(400, 'Invalid invite code');
+		const invite = await getEditorInvite(params.code);
+		if (!invite) throw error(404, 'Invite not found');
+		const session = readSession(cookies);
+		const uid = Number(session?.sub) || 0;
+		if (!session || session.provider !== 'telegram' || uid !== invite.telegramId) {
+			return fail(403, { message: 'This invite is bound to a different Telegram user.' });
+		}
+		if (!(await redeemEditorInvite(params.code, uid))) {
+			return fail(409, { message: 'This invite was already used, revoked or has expired.' });
+		}
+		setAccess(cookies, {
+			uid,
+			plan: 'editor',
+			exp: Math.min(invite.expiresAt, Date.now() + 30 * 86_400_000)
+		});
+		await track(request, cookies, 'editor_invite_redeem', params.code, { uid });
+		redirect(302, '/profile');
+	}
+};

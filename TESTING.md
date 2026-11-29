@@ -22,18 +22,20 @@ runs on the same ref are cancelled.
 
 ## Layout
 
-| Path                                             | What it covers                                                                                        |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `tests/unit/access.test.ts`                      | Signed access cookies, tampering/expiry, unlimited plans vs. the Pro quota                            |
-| `tests/unit/authFlow.test.ts`                    | Safe `next` URLs (no open redirects), login errors, Google redirect allowlist                         |
-| `tests/unit/tg.test.ts`                          | Telegram WebApp signature verification, admin id parsing                                              |
-| `tests/unit/subscriptions.test.ts`               | Stars payment payloads, subscription stats, referral API, `safeNext`                                  |
-| `tests/unit/entitlement.test.ts`                 | Browser entitlements, plan ordering and features                                                      |
-| `tests/unit/brand.test.ts`                       | Editable SVG/escaping and outlined PNG glyphs                                                         |
-| `tests/unit/date.test.ts`                        | English month formatting in German and English headings                                               |
-| `tests/unit/data.test.ts`, `exportFonts.test.ts` | Data helpers and font export pipeline                                                                 |
-| `tests/e2e/site.test.ts`                         | Real dev server: routes, access gate, request ids, error page, API auth, brand render, native Newsmix |
-| `mcp/test/mcp.test.ts`                           | HTTP JSON-RPC methods, limits and tool responses                                                      |
+| Path                                             | What it covers                                                                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `tests/unit/access.test.ts`                      | Signed access cookies, tampering/expiry, unlimited plans vs. the Pro quota                                          |
+| `tests/unit/authFlow.test.ts`                    | Safe `next` URLs (no open redirects), login errors, Google redirect allowlist                                       |
+| `tests/unit/tg.test.ts`                          | Telegram WebApp signature verification, admin id parsing                                                            |
+| `tests/unit/roles.test.ts`                       | Role hierarchy: unlimited/brand for admin+editor+Max, telemetry and user management admin-only                      |
+| `tests/unit/telemetry.test.ts`                   | Event/invite API client, bearer header, graceful fallback without a data API                                        |
+| `tests/unit/subscriptions.test.ts`               | Stars payment payloads, subscription stats, referral API, `safeNext`                                                |
+| `tests/unit/entitlement.test.ts`                 | Browser entitlements, plan ordering and features                                                                    |
+| `tests/unit/brand.test.ts`                       | Editable SVG/escaping and outlined PNG glyphs                                                                       |
+| `tests/unit/date.test.ts`                        | English month formatting in German and English headings                                                             |
+| `tests/unit/data.test.ts`, `exportFonts.test.ts` | Data helpers and font export pipeline                                                                               |
+| `tests/e2e/site.test.ts`                         | Real dev server: routes, access gate, request ids, error page, API auth, brand render, Newsmix, admin/editor gating |
+| `mcp/test/mcp.test.ts`                           | HTTP JSON-RPC methods, limits and tool responses                                                                    |
 
 `tests/setup.ts` stubs the iconify virtual modules for unit tests (they only exist through Vite)
 and clears `DATABASE_URL`/`MN_DATA_API_URL` so nothing reaches a real database or server.

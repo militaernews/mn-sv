@@ -34,7 +34,7 @@ function recent(times: number[]): number[] {
 }
 
 export async function usage(caller: Caller) {
-	if (caller.source === 'admin')
+	if (caller.source !== 'max')
 		return { calls: 0, exports: 0, callLimit: Infinity, exportLimit: Infinity };
 	const store = await load();
 	const row = store[String(caller.uid)] ?? { call: [], export: [] };
@@ -48,7 +48,7 @@ export async function usage(caller: Caller) {
 
 /** Reserve one unit; returns false when the limit is reached. */
 export async function take(caller: Caller, kind: 'call' | 'export'): Promise<boolean> {
-	if (caller.source === 'admin') return true;
+	if (caller.source !== 'max') return true;
 	const store = await load();
 	const key = String(caller.uid);
 	const row = store[key] ?? { call: [], export: [] };

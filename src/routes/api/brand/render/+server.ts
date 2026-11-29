@@ -3,7 +3,8 @@ import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { renderBrandSvg, type BrandInput, type BrandVariant } from '#lib/brandTemplate.js';
-import { isAdminRequest, readAccess } from '#lib/server/access.js';
+import { isBrandRequest } from '#lib/server/access.js';
+import { track } from '#lib/server/telemetry.js';
 
 export async function POST({ request, cookies }) {
 	const body = (await request.json()) as Partial<BrandInput>;
@@ -25,8 +26,7 @@ export async function POST({ request, cookies }) {
 	const watermark: BrandInput['watermark'] =
 		watermarkRaw === 'none' || watermarkRaw === 'custom' ? watermarkRaw : 'mn';
 	let watermarkData: string | undefined;
-	const access = readAccess(cookies);
-	if (watermark === 'custom' && (isAdminRequest(request, cookies) || access?.plan === 'max')) {
+	if (watermark === 'custom' && isBrandRequest(request, cookies)) {
 		const candidate = body.watermarkData ?? '';
 		if (
 			candidate.length <= 1_500_000 &&
@@ -71,6 +71,7 @@ export async function POST({ request, cookies }) {
 	const svg = renderBrandSvg(input);
 	const raster = renderBrandSvg({ ...input, outlineText: true });
 	const png = await sharp(Buffer.from(raster)).png().toBuffer();
+	await track(request, cookies, 'brand_render', variant, { font, watermark });
 
 	return json({
 		svg,
