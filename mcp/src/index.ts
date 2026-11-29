@@ -1,6 +1,7 @@
 /** HTTP-only MCP server (Streamable HTTP JSON-RPC) for geo drawing and chart creation. */
 import { z } from 'zod';
 import { authorize, type Caller } from './auth.js';
+import { report } from './telemetry.js';
 import { TOOLS } from './tools.js';
 
 const port = Number(process.env.PORT ?? 3099);
@@ -48,7 +49,9 @@ async function handle(body: Rpc, caller: Caller): Promise<Response> {
 		if (!tool) return fail(id, -32602, `Unknown tool: ${String(name)}`);
 		const parsed = tool.schema.safeParse(body.params?.arguments ?? {});
 		if (!parsed.success) return fail(id, -32602, 'Invalid tool arguments');
-		return result(id, await tool.run(caller, parsed.data as never));
+		const value = await tool.run(caller, parsed.data as never);
+		await report(caller.uid, caller.source, 'mcp_call', name);
+		return result(id, value);
 	}
 	return fail(id, -32601, `Unknown method: ${String(body.method)}`);
 }

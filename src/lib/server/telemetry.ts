@@ -41,5 +41,11 @@ export async function readAdminTelemetry(days = 14): Promise<AdminTelemetry> {
 	} catch {
 		// The MCP process may run on another machine; its counters are optional.
 	}
+	// Events are the portable source of truth when MCP runs elsewhere (e.g. Vercel).
+	const count = (kind: string) => telemetry.byKind.find(([key]) => key === kind)?.[1] ?? 0;
+	mcp = {
+		calls: Math.max(mcp.calls, count('mcp_call')),
+		exports: Math.max(mcp.exports, count('mcp_export'))
+	};
 	return { ...telemetry, mcp };
 }

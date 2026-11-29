@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import type { Caller } from './auth.js';
 import { take, usage } from './limits.js';
+import { report } from './telemetry.js';
 
 const SITE = process.env.MN_SITE_URL ?? 'https://militaernews.vercel.app';
 
@@ -109,7 +110,10 @@ function chartSvg(input: {
 }
 
 async function guard(caller: Caller, kind: 'call' | 'export') {
-	if (await take(caller, kind)) return null;
+	if (await take(caller, kind)) {
+		if (kind === 'export') await report(caller.uid, caller.source, 'mcp_export', 'export');
+		return null;
+	}
 	const { callLimit, exportLimit } = await usage(caller);
 	return {
 		content: [
