@@ -3,6 +3,8 @@ import { redirect } from '@sveltejs/kit';
 import { readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { isAdmin } from '#lib/server/tg.js';
+import { validateSessionToken } from '#mix/server/auth.js';
+import { isAdminUid, verifyAccess } from '#mix/server/access.js';
 
 const PROTECTED = ['/geo', '/viz', '/charts', '/newsmix'];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
@@ -11,7 +13,11 @@ type Event = {
 	url: URL;
 	cookies: any;
 	request: Request;
-	locals: { requestId?: string };
+	locals: {
+		requestId?: string;
+		user?: any;
+		session?: any;
+	};
 	route?: { id?: string | null };
 };
 
@@ -29,10 +35,20 @@ export const handle = async ({
 	const requestId = REQUEST_ID.test(supplied) ? supplied.slice(0, 16) : randomUUID().slice(0, 12);
 	event.locals.requestId = requestId;
 
-	if (
-		!path.includes('/api/') &&
-		PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))
-	) {
+	const isNewsmix = path === '/newsmix' || path.startsWith('/newsmix/');
+	if (isNewsmix) {
+		// Newsmix keeps its own session cookie in the shared app.
+		const token = event.cookies.get('session');
+		if (token) {
+			const result = await validateSessionToken(token);
+			event.locals.user = result?.user ?? null;
+			event.locals.session = result?.session ?? null;
+			if (!result) event.cookies.delete('session', { path: '/' });
+		} else {
+			event.locals.user = null;
+			event.locals.session = null;
+		}
+	} else if (!path.includes('/api/') && PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))) {
 		if (!readAccess(event.cookies)) redirect(302, `/login?next=${encodeURIComponent(path)}`);
 	}
 

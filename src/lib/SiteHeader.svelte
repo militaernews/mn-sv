@@ -21,6 +21,7 @@
 		{ href: '/', label: s('navHome') },
 		{ href: '/#tools', label: s('navTools') },
 		{ href: '/about', label: s('navAbout') },
+		{ href: '/newsmix', label: 'Newsmix' },
 		{ href: '/viz', label: 'Viz' },
 		{ href: '/geo', label: 'Geo' },
 		{ href: '/charts', label: 'Charts' }
