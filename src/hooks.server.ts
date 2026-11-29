@@ -7,8 +7,8 @@ import { isAdmin } from '#lib/server/tg.js';
 import { validateSessionToken } from '#mix/server/auth.js';
 import { track } from '#lib/server/telemetry.js';
 
-const PROTECTED = ['/geo', '/viz', '/charts', '/newsmix'];
-const APPS = ['/geo', '/viz', '/charts', '/newsmix'];
+const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix'];
+const APPS = ['/geo', '/viz', '/chart', '/newsmix'];
 // Newsmix keeps its own login and legal pages reachable without a paid pass.
 const NEWSMIX_PUBLIC = [
 	'/newsmix/auth/login',

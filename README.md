@@ -1,7 +1,7 @@
 # mn-sv
 
 The overview page of the MilitärNews tools for editors and customers. Tools (Newsmix, viz, maps,
-charts), Games (World War 3) and the Telegram bots each have their own section, followed by the
+chart), Games (World War 3) and the Telegram bots each have their own section, followed by the
 language channels, community stats and the handbook. Every page has a German and an English URL
 (prefixed with `/en`); the switch is in the header.
 
@@ -13,7 +13,7 @@ The header leads to `/settings` (language and appearance) and `/about` (support 
 `/legal/*` pages); the handbook is linked from About and the changelog from Settings. The legal texts live in
 `src/lib/legal/{de,en}/`; operator details are still marked as TODO placeholders.
 
-The three tools live in `apps/viz`, `apps/geo` and `apps/charts` as Bun workspaces, with their full
+The three tools live in `apps/viz`, `apps/geo` and `apps/chart` as Bun workspaces, with their full
 Git history preserved. See `HISTORY.md`. Shared design rules for all sites and bots are in
 `STYLEGUIDE.md`; commit messages must follow `AGENTS.md`. Brand source files are in `brand/`; the website login bot lives in `bot/`, the server-side data API in `server/`, and the HTTP MCP server in `mcp/`. The shared Python library for the bots is [ptb-kit](https://github.com/militaernews/ptb-kit).
 
@@ -79,7 +79,7 @@ breaks a request. Editors get a signed unlimited pass but no telemetry or invite
 In viz, Max subscribers, editors and admins additionally see an **Origin & reposts** timeline in
 the result details: every channel that posted the same image, oldest first, with links to each post.
 
-`/geo`, `/viz`, `/charts` and the Newsmix web app require a login at one of the levels above.
+`/geo`, `/viz`, `/chart` and the Newsmix web app require a login at one of the levels above.
 Access is a signed `mn-access` cookie (set when a Stars payment is activated, by
 `/api/telegram/session` for admins, or when an editor invite is accepted). Server hooks redirect
 unauthenticated requests to `/login`; Pro users get `MN_PRO_DAILY_LIMIT` app opens per rolling 24

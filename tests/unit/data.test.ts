@@ -29,7 +29,7 @@ describe('site data', () => {
 	});
 
 	test('app subpages have native route files', async () => {
-		for (const route of ['viz', 'geo', 'charts']) {
+		for (const route of ['viz', 'geo', 'chart']) {
 			expect(await Bun.file(`src/routes/${route}/+page.svelte`).exists()).toBe(true);
 		}
 	});

@@ -1,7 +1,7 @@
 # MilitärNews styleguide
 
 Applies to every MilitärNews web app and Telegram bot, including `apps/viz`, `apps/geo`,
-`apps/charts`, the main site, and external tools such as `litfass`.
+`apps/chart`, the main site, and external tools such as `litfass`.
 
 ## 1. Brand & tone
 
@@ -80,7 +80,7 @@ switch cleanly. Never hardcode a single theme's colour in a component.
 - Use a consistent series order and colour meaning: views = primary, clicks = accent,
   rewards/conversions = yellow.
 - Always label axes, time range and units. Show comparison to the previous period when possible.
-- Prefer small multiple cards + one chart over a dashboard full of charts.
+- Prefer small multiple cards + one chart over a dashboard full of chart.
 - Export buttons produce CSV/PNG with the same labels the UI shows.
 
 ## 9. Code conventions
