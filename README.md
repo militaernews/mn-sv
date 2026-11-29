@@ -1,7 +1,7 @@
 # mn-sv
 
 The overview page of the MilitärNews tools for editors and customers. Tools (Newsmix, viz, maps,
-chart), Games (World War 3) and the Telegram bots each have their own section, followed by the
+chart tools), Games (World War 3) and the Telegram bots each have their own section, followed by the
 language channels, community stats and the handbook. Every page has a German and an English URL
 (prefixed with `/en`); the switch is in the header.
 
