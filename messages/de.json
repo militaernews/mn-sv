@@ -190,5 +190,7 @@
 	"aboutReachSubscribers": "Abonnenten",
 	"aboutReachNote": "Stand 28 NOV 2026, gezählt über die Telegram-Kanäle.",
 	"aboutReachText": "MilitärNews erreicht sein Publikum über Sprachkanäle, Themen-Feeds und Specials.",
-	"loginWaiting": "Warte auf Telegram…"
+	"loginWaiting": "Warte auf Telegram…",
+	"errorTitle": "Da ist etwas schiefgelaufen",
+	"loginNext": "Danach geht es hier weiter"
 }

@@ -1,9 +1,11 @@
-import { redirect } from '@sveltejs/kit';
+import { externalRedirect, loginError, safeNext } from '#lib/server/authFlow.js';
 import { googleConfigured, startGoogleLogin } from '#lib/server/auth.js';
 
 export const prerender = false;
 
-export function GET({ cookies }) {
-	if (!googleConfigured()) redirect(302, '/login?error=google-config');
-	redirect(302, startGoogleLogin(cookies));
+export function GET({ url, cookies }) {
+	if (!googleConfigured()) loginError('google-config', safeNext(url.searchParams.get('next')));
+	const next = safeNext(url.searchParams.get('next'));
+	cookies.set('mn-next', next, { path: '/', httpOnly: true, sameSite: 'lax', maxAge: 600 });
+	externalRedirect(startGoogleLogin(cookies));
 }

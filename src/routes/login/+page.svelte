@@ -28,6 +28,12 @@
 			: new URLSearchParams(window.location.search).get('next') || '/'
 	);
 	const botLink = $derived(`https://t.me/${data.bot.replace(/^@/, '')}?start=login`);
+	const googleLink = $derived(`/auth/google?next=${encodeURIComponent(next)}`);
+	const requestId = $derived(
+		typeof window === 'undefined'
+			? ''
+			: new URLSearchParams(window.location.search).get('rid') || ''
+	);
 
 	let awaitingBot = $state(false);
 	let timer: ReturnType<typeof setInterval> | undefined;
@@ -87,7 +93,8 @@
 					class="mt-5 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-4 py-3 text-sm text-[var(--muted)]"
 					role="alert"
 				>
-					{errorText}
+					{errorText}{#if requestId}<span class="block text-xs opacity-60">ref {requestId}</span
+						>{/if}
 				</p>
 			{/if}
 
@@ -116,7 +123,7 @@
 
 				{#if data.google}
 					<a
-						href="/auth/google"
+						href={googleLink}
 						class="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-3 text-sm font-semibold text-[var(--strong)] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] hover:shadow-md"
 					>
 						<svg class="size-5" viewBox="0 0 24 24" aria-hidden="true">

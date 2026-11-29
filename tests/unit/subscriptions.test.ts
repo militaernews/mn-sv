@@ -75,3 +75,13 @@ describe('referral API', () => {
 		}
 	});
 });
+
+describe('login flow', () => {
+	test('safeNext keeps only local paths', async () => {
+		const { safeNext } = await import('../../src/lib/server/authFlow.js');
+		expect(safeNext('/geo?x=1')).toBe('/geo?x=1');
+		expect(safeNext('https://evil.example')).toBe('/');
+		expect(safeNext('//evil.example')).toBe('/');
+		expect(safeNext('/geo\nheader')).toBe('/');
+	});
+});

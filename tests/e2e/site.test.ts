@@ -112,4 +112,11 @@ describe('site routes', () => {
 		// The backend may be unreachable in tests, but authorization must pass first.
 		expect(allowed.status).not.toBe(403);
 	});
+	test('protected routes send a safe next URL to login', async () => {
+		for (const route of ['/viz', '/charts']) {
+			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
+			expect(response.status).toBe(302);
+			expect(decodeURIComponent(response.headers.get('location') || '')).toContain(`next=${route}`);
+		}
+	});
 });
