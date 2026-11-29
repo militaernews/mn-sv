@@ -148,7 +148,7 @@
 <!-- Success Message -->
 {#if showSuccess && successMessage}
 	<div
-		class="alert alert-success animate-in fade-in slide-in-from-top-2 mb-6 border-green-500/20 bg-green-500/10 duration-300"
+		class="animate-in fade-in slide-in-from-top-2 mb-6 alert border-green-500/20 bg-green-500/10 alert-success duration-300"
 	>
 		<FluentCheckmark24Regular class="size-6 text-green-400" />
 		<div>
@@ -160,8 +160,8 @@
 
 <!-- Loading Overlay -->
 {#if $submitting}
-	<div class="alert mb-6 animate-pulse border-blue-500/20 bg-blue-500/10">
-		<span class="loading loading-spinner loading-md text-blue-400"></span>
+	<div class="mb-6 alert animate-pulse border-blue-500/20 bg-blue-500/10">
+		<span class="loading loading-md loading-spinner text-blue-400"></span>
 		<div>
 			<h3 class="font-semibold text-blue-400">Processing...</h3>
 			<div class="text-sm text-blue-300/80">
@@ -173,7 +173,7 @@
 
 <!-- Info Box -->
 {#if !data.isAdmin}
-	<div class="alert mb-6 border-blue-500/20 bg-blue-500/10">
+	<div class="mb-6 alert border-blue-500/20 bg-blue-500/10">
 		<FluentInfo24Regular class="size-6 text-blue-400" />
 		<div class="text-sm text-blue-300/80">
 			<strong class="text-blue-400">Note:</strong> Your submission will be reviewed by an admin before
@@ -443,7 +443,7 @@
 				disabled={$submitting}
 			>
 				{#if $submitting}
-					<span class="loading loading-spinner loading-sm"></span>
+					<span class="loading loading-sm loading-spinner"></span>
 					<span>Submitting...</span>
 				{:else}
 					<FluentCheckmark24Regular class="size-5" />

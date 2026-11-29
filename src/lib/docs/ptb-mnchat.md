@@ -97,4 +97,4 @@ Mit `*` markierte Befehle benötigen entweder eine Reply auf die Nachricht des Z
 
 - **Regeln der Gruppe**: `/rules` direkt im Chat.
 - **Erlaubte Links prüfen**: `/whitelist` direkt im Chat.
-- **Quellen-Übersicht**: [mix-sv.vercel.app](https://mix-sv.vercel.app/)
+- **Quellen-Übersicht**: [Newsmix](/newsmix)

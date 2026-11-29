@@ -72,8 +72,6 @@
 		};
 	}
 
-
-
 	function getBiasLabel(biasValue: string): string {
 		const option = BIAS_OPTIONS.find((opt) => opt.value === biasValue);
 		return option ? option.label : biasValue;
@@ -98,7 +96,9 @@
 		rel="noopener noreferrer"
 		class="flex min-w-0 items-center gap-3"
 	>
-		<span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content">
+		<span
+			class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content"
+		>
 			<SimpleIconsTelegram class="size-5" />
 		</span>
 		<span class="truncate text-lg font-semibold">NewsMix</span>
@@ -106,14 +106,14 @@
 
 	<div class="flex shrink-0 items-center gap-1">
 		{#if data.session && data.user && data.user.isAdmin}
-			<a href="/newsmix/pending" class="btn btn-ghost btn-sm rounded-full">Pending</a>
+			<a href="/newsmix/pending" class="btn rounded-full btn-ghost btn-sm">Pending</a>
 		{:else if data.session && data.user}
-			<a href="/newsmix/submissions" class="btn btn-ghost btn-sm rounded-full">My submissions</a>
+			<a href="/newsmix/submissions" class="btn rounded-full btn-ghost btn-sm">My submissions</a>
 		{/if}
 
-		<a href="/newsmix/network" class="btn btn-ghost btn-sm rounded-full">Network</a>
+		<a href="/newsmix/network" class="btn rounded-full btn-ghost btn-sm">Network</a>
 
-		<a href="/newsmix/favorites" class="btn btn-ghost btn-sm rounded-full">
+		<a href="/newsmix/favorites" class="btn rounded-full btn-ghost btn-sm">
 			Favorites
 			{#if favoritesCount > 0}
 				<span class="badge badge-sm badge-primary">{favoritesCount}</span>
@@ -121,9 +121,9 @@
 		</a>
 
 		{#if data.session && data.user}
-			<a href="/newsmix/auth/logout" class="btn btn-ghost btn-sm rounded-full">Logout</a>
+			<a href="/newsmix/auth/logout" class="btn rounded-full btn-ghost btn-sm">Logout</a>
 		{:else}
-			<a href="/newsmix/auth/login" class="btn btn-primary btn-sm rounded-full">Login</a>
+			<a href="/newsmix/auth/login" class="btn rounded-full btn-primary btn-sm">Login</a>
 		{/if}
 	</div>
 </header>
@@ -166,11 +166,7 @@
 			</select>
 
 			<!-- Submit Button -->
-			<button
-				type="submit"
-				class="btn btn-primary rounded-full sm:w-auto"
-				disabled={loading}
-			>
+			<button type="submit" class="btn rounded-full btn-primary sm:w-auto" disabled={loading}>
 				<span>Search</span>
 				<FluentArrowRight24Regular class="size-5" />
 			</button>
@@ -180,7 +176,7 @@
 
 <!-- Error State -->
 {#if searchError}
-	<div class="alert alert-error mb-4 rounded-box">
+	<div class="mb-4 alert rounded-box alert-error">
 		<FluentErrorCircle24Regular class="size-6" />
 		<div>
 			<h3 class="font-semibold">Error</h3>
@@ -193,7 +189,7 @@
 {#if loading}
 	<div class="mb-4 flex justify-center py-8">
 		<div class="flex items-center gap-3 text-base-content/70">
-			<span class="loading loading-ring loading-md"></span>
+			<span class="loading loading-md loading-ring"></span>
 			<span class="text-sm">Searching channels...</span>
 		</div>
 	</div>
@@ -203,7 +199,8 @@
 {#if !loading || searchResults.length > 0}
 	<div class="tg-panel divide-y divide-base-300/40 overflow-hidden">
 		{#each searchResults as channel (channel.channelId)}
-			{@const isNavigating = navigating.to?.url.pathname === `/newsmix/channel/${channel.channelId}`}
+			{@const isNavigating =
+				navigating.to?.url.pathname === `/newsmix/channel/${channel.channelId}`}
 			<a
 				href={`/newsmix/channel/${channel.channelId}`}
 				class="tg-row group"
@@ -239,7 +236,7 @@
 				<!-- Arrow / loading spinner while navigating to this channel -->
 				<div class="flex shrink-0 items-center">
 					{#if isNavigating}
-						<span class="loading loading-spinner loading-sm text-base-content/60"></span>
+						<span class="loading loading-sm loading-spinner text-base-content/60"></span>
 					{:else}
 						<FluentArrowRight24Regular
 							class="size-5 text-base-content/30 transition-transform group-hover:translate-x-1"
@@ -252,7 +249,9 @@
 		<!-- Empty State -->
 		{#if showEmptyState}
 			<div class="py-16 text-center">
-				<div class="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-base-300/60">
+				<div
+					class="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-base-300/60"
+				>
 					<FluentSearch24Regular class="size-8 text-base-content/40" />
 				</div>
 				<h3 class="mb-2 text-lg font-semibold">No channels found</h3>
@@ -265,7 +264,7 @@
 <!-- Telegram-style floating "compose" button -->
 <a
 	href="/newsmix/channel/new"
-	class="btn btn-primary btn-circle fixed right-6 bottom-6 z-10 size-14 shadow-lg"
+	class="btn fixed right-6 bottom-6 z-10 btn-circle size-14 shadow-lg btn-primary"
 	aria-label="New Channel"
 >
 	<FluentAdd24Regular class="size-6" />

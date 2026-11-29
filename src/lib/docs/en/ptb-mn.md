@@ -131,6 +131,6 @@ In addition to the channel pipeline, the bot offers private admin commands (edit
 
 - **Chart creation**: [chart-mn.vercel.app](https://chart-mn.vercel.app/)
 - **Map creation**: [geo-mn.vercel.app](https://geo-mn.vercel.app/)
-- **Source overview**: [mix-sv.vercel.app](https://mix-sv.vercel.app/)
+- **Source overview**: [Newsmix](/newsmix)
 - **Character counter**: [CharacterCountOnline.com](https://www.charactercountonline.com/)
 - **Telegram limits**: [limits.tginfo.me](https://limits.tginfo.me/de-DE)

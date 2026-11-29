@@ -91,7 +91,7 @@
 {#if loading}
 	<div class="mb-8 flex justify-center py-8">
 		<div class="flex items-center gap-3 text-white/70">
-			<span class="loading loading-ring loading-md"></span>
+			<span class="loading loading-md loading-ring"></span>
 			<span class="text-sm">Loading favorites...</span>
 		</div>
 	</div>
