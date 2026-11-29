@@ -4,7 +4,7 @@ import { getChannelDetail, network } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 import { REACH } from '#lib/reach.js';
 
-interface RelatedChannel {
+interface CitationLink {
 	channelId: number;
 	name: string;
 	citations: number;
@@ -46,27 +46,31 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		const byId = new Map(nodes.map((node) => [node.channelId, node]));
 		const cited = new Map<number, number>();
 		const citing = new Map<number, number>();
-		const related = new Map<number, number>();
+		// Keep the two directions separate so the UI can show what flows in
+		// (other channels citing this one) and what flows out (this one citing others).
+		const incoming = new Map<number, number>();
+		const outgoing = new Map<number, number>();
 		for (const edge of graph.edges) {
 			const from = Number(edge.citing_id);
 			const to = Number(edge.cited_id);
 			const weight = Number(edge.weight);
 			citing.set(from, (citing.get(from) ?? 0) + weight);
 			cited.set(to, (cited.get(to) ?? 0) + weight);
-			if (from === id) related.set(to, (related.get(to) ?? 0) + weight);
-			else if (to === id) related.set(from, (related.get(from) ?? 0) + weight);
+			if (to === id) incoming.set(from, (incoming.get(from) ?? 0) + weight);
+			else if (from === id) outgoing.set(to, (outgoing.get(to) ?? 0) + weight);
 		}
 		const postCounts = new Map(
 			graph.stats.map((row) => [Number(row.channel_id), Number(row.posts)])
 		);
-		const relatedChannels: RelatedChannel[] = [...related.entries()]
-			.map(([otherId, citations]) => ({
-				channelId: otherId,
-				name: byId.get(otherId)?.name ?? String(otherId),
-				citations
-			}))
-			.sort((a, b) => b.citations - a.citations || a.name.localeCompare(b.name))
-			.slice(0, 8);
+		const links = (map: Map<number, number>): CitationLink[] =>
+			[...map.entries()]
+				.map(([otherId, citations]) => ({
+					channelId: otherId,
+					name: byId.get(otherId)?.name ?? String(otherId),
+					citations
+				}))
+				.sort((a, b) => b.citations - a.citations || a.name.localeCompare(b.name))
+				.slice(0, 8);
 
 		const region = channel.bias ?? null;
 		const similarChannels: SimilarChannel[] = nodes
@@ -101,7 +105,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				cited: cited.get(id) ?? 0,
 				citing: citing.get(id) ?? 0
 			},
-			related: relatedChannels,
+			incoming: links(incoming),
+			outgoing: links(outgoing),
 			similar: similarChannels,
 			tgstat: isMilitaerNews
 				? {
