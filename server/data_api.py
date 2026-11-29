@@ -83,19 +83,28 @@ def payload(handler: BaseHTTPRequestHandler) -> dict:
         return {}
 
 
+def event_seconds(at: int) -> float:
+    """Event timestamps are written in milliseconds; tolerate legacy seconds."""
+    return at / 1000 if at > 10**12 else at
+
+
 def aggregate_events(rows, days: int) -> dict:
     """Turn raw event rows into the numbers shown on the admin telemetry page."""
     today = datetime.now(timezone.utc).date()
     series = {
         (today - timedelta(days=offset)).isoformat(): 0 for offset in range(days - 1, -1, -1)
     }
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).timestamp()
     by_kind: dict[str, int] = {}
     by_role: dict[str, int] = {}
     by_target: dict[str, int] = {}
     users: set[int] = set()
     recent = []
     for at, uid, role, kind, target, detail in rows:
-        day = datetime.fromtimestamp(at, timezone.utc).date().isoformat()
+        seconds = event_seconds(int(at))
+        if seconds < cutoff:
+            continue
+        day = datetime.fromtimestamp(seconds, timezone.utc).date().isoformat()
         if day in series:
             series[day] += 1
         by_kind[kind] = by_kind.get(kind, 0) + 1
@@ -190,11 +199,9 @@ class Handler(BaseHTTPRequestHandler):
                         days = min(max(int(query.get("days", ["14"])[0]), 1), 90)
                     except ValueError:
                         days = 14
-                    since = (datetime.now(timezone.utc) - timedelta(days=days)).timestamp()
                     cur.execute(
                         """select at, uid, role, kind, target, detail from mn_events
-                           where at >= %s order by at desc limit 5000""",
-                        (since,),
+                           order by at desc limit 5000"""
                     )
                     return self.reply(200, aggregate_events(cur.fetchall(), days))
                 if url.path == "/editor-invite":
