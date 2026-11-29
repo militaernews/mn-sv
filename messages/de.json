@@ -48,7 +48,7 @@
 	"settingsChangelog": "Änderungen",
 	"settingsChangelogText": "Die neuesten Änderungen an den Werkzeugen und dieser Seite.",
 	"aboutTitle": "Über uns",
-	"aboutDescription": "Die Werkzeuge hinter den MilitärNews-Kanälen – für Redaktionen, Kanalbetreiber und Leser.",
+	"aboutDescription": "Wie MilitärNews arbeitet, warum wir Quellen prüfen und was uns antreibt.",
 	"aboutSupport": "Kontakt & Support",
 	"aboutSupportText": "Fragen zum Zugang, zu einem Bot, zu Werbung oder ein Fehler? Schreib uns auf Telegram, wir helfen weiter.",
 	"aboutSupportCta": "Support anschreiben",
@@ -271,5 +271,8 @@
 	"errorNoAccess": "Kein Zugriff",
 	"errorDeniedBody": "Du hast keinen Zugriff auf diese Seite oder deine Sitzung ist abgelaufen.",
 	"planBotHint": "Kauf und Aktivierung laufen vollständig im Telegram-Bot. Nach der Zahlung erhältst du einen Link, der deinen Pass hier aktiviert.",
-	"pricingRequired": "Dieses Werkzeug erfordert ein Abo. Mit Telegram Stars kannst du Pro oder Max freischalten."
+	"pricingRequired": "Dieses Werkzeug erfordert ein Abo. Mit Telegram Stars kannst du Pro oder Max freischalten.",
+	"aboutErr": "ERR (TGStat)",
+	"aboutErr24": "ERR24 (TGStat)",
+	"aboutTgstat": "Alle Zahlen bei TGStat"
 }
