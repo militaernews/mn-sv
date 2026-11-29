@@ -14,8 +14,8 @@
 
 	let { open = $bindable(), file, onConfirm, onCancel }: Props = $props();
 
-	let containerEl: HTMLDivElement;
-	let imgEl: HTMLImageElement;
+	let containerEl = $state<HTMLDivElement>();
+	let imgEl = $state<HTMLImageElement>();
 	let objectUrl = $state('');
 	let naturalWidth = $state(0);
 	let naturalHeight = $state(0);
@@ -50,6 +50,7 @@
 	});
 
 	function handleImageLoad() {
+		if (!imgEl || !containerEl) return;
 		naturalWidth = imgEl.naturalWidth;
 		naturalHeight = imgEl.naturalHeight;
 		// Default selection: centered at 80% of the image, Lens-style.
@@ -63,6 +64,7 @@
 	const MIN_SIZE = 32;
 
 	function clampRect(r: { x: number; y: number; w: number; h: number }) {
+		if (!containerEl) return r;
 		const cw = containerEl.clientWidth;
 		const ch = containerEl.clientHeight;
 		const w = Math.min(Math.max(r.w, MIN_SIZE), cw);
@@ -138,7 +140,7 @@
 		canvas.width = Math.round(sw);
 		canvas.height = Math.round(sh);
 		const ctx = canvas.getContext('2d');
-		if (!ctx) return;
+		if (!ctx || !imgEl) return;
 		ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
 
 		// Always re-encode as JPEG regardless of the source format: this is a

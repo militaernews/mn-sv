@@ -1,5 +1,4 @@
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import { CookieManager } from '@boxfish-studio/sveltekit-cookie-manager';
 	import type { SKCMConfiguration } from '@boxfish-studio/sveltekit-cookie-manager';
 

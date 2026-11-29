@@ -1,6 +1,5 @@
 <!-- /src/routes/(public)/+layout.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	let { children } = $props();
 </script>
 

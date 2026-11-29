@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/lib/stores/favorites.svelte.ts
 const FAVORITES_KEY = 'telegram_channel_favorites';
 

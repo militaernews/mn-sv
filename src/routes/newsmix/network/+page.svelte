@@ -1,5 +1,4 @@
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import CitationNetwork from '#mix/component/CitationNetwork.svelte';
 	import type { PageData } from './$types';
 

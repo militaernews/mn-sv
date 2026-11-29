@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/lib/server/telegram-webapp.ts
 // Verifies Telegram Mini App `initData` (window.Telegram.WebApp.initData).
 // This is a *different* signing scheme from the Login Widget (see

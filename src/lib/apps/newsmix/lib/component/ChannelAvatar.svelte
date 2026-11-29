@@ -1,6 +1,5 @@
 <!-- src/lib/component/ChannelAvatar.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	interface Props {
 		username?: string | null;
 		alt: string;

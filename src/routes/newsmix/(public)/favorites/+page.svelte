@@ -1,6 +1,5 @@
 <!-- src/routes/favorites/+page.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';

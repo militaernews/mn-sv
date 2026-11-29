@@ -26,7 +26,7 @@ declare global {
 				picture?: string | null;
 				isAdmin?: boolean;
 			} | null;
-			session?: { id: string; userId: string; expiresAt: Date } | null;
+			session?: { id: string; userId: string; expiresAt: Date | string } | null;
 		}
 	}
 }

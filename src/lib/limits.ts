@@ -39,6 +39,7 @@ export function dailyLimit(
 
 /** Compact countdown like the one in the limits bar: `1d 9h` or `12m`. */
 export function formatDuration(ms: number): string {
+	if (!Number.isFinite(ms)) return '0m';
 	const minutes = Math.max(0, Math.ceil(ms / 60_000));
 	const days = Math.floor(minutes / 1440);
 	const hours = Math.floor((minutes % 1440) / 60);

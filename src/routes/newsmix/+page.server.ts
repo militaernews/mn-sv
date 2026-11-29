@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 import type { PageServerLoad, Actions } from './$types';
 import { error } from '@sveltejs/kit';
 import { listSources } from '#mix/server/newsmixApi';

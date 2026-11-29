@@ -1,6 +1,5 @@
 <!-- src/routes/(public)/contact/+page.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import FluentEmojiFlatBentoBox from '~icons/fluent-emoji-flat/bento-box';
 	import FluentMail24Regular from '~icons/fluent/mail-24-regular';
 </script>

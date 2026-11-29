@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 import { redirect } from '@sveltejs/kit';
 import { invalidateSession } from '#mix/server/auth';
 import type { RequestHandler } from './$types';

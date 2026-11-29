@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/lib/server/schema.ts
 // Single database for mix-sv: channel data (sources/bloats/destinations/accounts)
 // and mix-sv's own auth/moderation-queue data (users/sessions/files/pending_edits/

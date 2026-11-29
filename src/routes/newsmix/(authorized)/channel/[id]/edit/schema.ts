@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/channel/[id]/edit/schema.ts
 import * as v from 'valibot';
 
