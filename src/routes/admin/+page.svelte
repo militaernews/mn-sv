@@ -19,6 +19,9 @@
 	let telegramId = $state('');
 	let days = $state(7);
 	let saving = $state(false);
+	let roleProvider = $state<'google' | 'telegram'>('google');
+	let roleValue = $state('');
+	let roleName = $state<'admin' | 'editor' | ''>('editor');
 
 	const telemetry = $derived(data.telemetry);
 	const maxCount = $derived(Math.max(1, ...telemetry.series.map((point) => point.count)));
@@ -148,6 +151,99 @@
 							</tr>
 						{:else}
 							<tr><td colspan="5" class="py-3 text-[var(--muted)]">–</td></tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
+			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+				<IconUserPlus class="size-5 text-[var(--accent)]" />
+				{s('adminRolesTitle')}
+			</h2>
+			<p class="mt-1 text-sm text-[var(--muted)]">{s('adminRolesText')}</p>
+
+			<form
+				method="POST"
+				action="?/setIdentityRole"
+				use:enhance={refresh()}
+				class="mt-4 flex flex-wrap items-end gap-3"
+			>
+				<label class="text-sm">
+					<span class="block font-bold text-[var(--strong)]">{s('adminRolesProvider')}</span>
+					<select
+						name="provider"
+						bind:value={roleProvider}
+						class="mt-1 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2"
+					>
+						<option value="google">{s('adminRolesGoogle')}</option>
+						<option value="telegram">{s('adminRolesTelegram')}</option>
+					</select>
+				</label>
+				<label class="text-sm">
+					<span class="block font-bold text-[var(--strong)]">{s('adminRolesValue')}</span>
+					<input
+						name="value"
+						type={roleProvider === 'telegram' ? 'number' : 'email'}
+						min="1"
+						required
+						bind:value={roleValue}
+						class="mt-1 w-56 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2"
+					/>
+				</label>
+				<label class="text-sm">
+					<span class="block font-bold text-[var(--strong)]">{s('adminRolesRole')}</span>
+					<select
+						name="role"
+						bind:value={roleName}
+						class="mt-1 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2"
+					>
+						<option value="editor">{s('adminRolesEditorLabel')}</option>
+						<option value="admin">{s('adminRolesAdminLabel')}</option>
+						<option value="">{s('adminRolesNone')}</option>
+					</select>
+				</label>
+				<button
+					type="submit"
+					disabled={saving}
+					class="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-bold text-[var(--card)] disabled:opacity-50"
+				>
+					{s('adminRolesGrant')}
+				</button>
+			</form>
+
+			<h3 class="mt-6 text-sm font-bold text-[var(--strong)]">{s('adminRolesList')}</h3>
+			<div class="mt-2 overflow-x-auto">
+				<table class="w-full text-left text-sm">
+					<thead class="text-xs text-[var(--muted)] uppercase">
+						<tr
+							><th class="py-2">{s('adminRolesValue')}</th><th>{s('adminRolesRole')}</th><th
+							></th></tr
+						>
+					</thead>
+					<tbody>
+						{#each data.roles as grant (grant.subject)}
+							<tr class="border-t border-[var(--line)]">
+								<td class="py-2 pr-3">{grant.subject}</td>
+								<td class="pr-3">
+									{grant.role === 'admin' ? s('adminRolesAdminLabel') : s('adminRolesEditorLabel')}
+								</td>
+								<td>
+									<form method="POST" action="?/setIdentityRole" use:enhance={refresh()}>
+										<input type="hidden" name="provider" value="google" />
+										<input type="hidden" name="role" value="" />
+										<input type="hidden" name="value" value={grant.subject} />
+										<button
+											type="submit"
+											class="text-xs font-bold text-[var(--muted)] hover:text-[var(--accent)]"
+											>{s('adminRolesNone')}</button
+										>
+									</form>
+								</td>
+							</tr>
+						{:else}
+							<tr><td colspan="3" class="py-3 text-[var(--muted)]">{s('adminRolesEmpty')}</td></tr>
 						{/each}
 					</tbody>
 				</table>

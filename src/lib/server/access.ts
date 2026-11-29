@@ -1,5 +1,5 @@
 /** Signed access cookie and 24-hour Pro usage quota for the paid apps. */
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 import { isAdmin, verifyTelegram } from './tg.js';
 import { readSession } from './auth.js';
@@ -49,6 +49,11 @@ export function verifyAccess(token: string | undefined | null): Access | null {
 
 export function readAccess(cookies: Cookies): Access | null {
 	return verifyAccess(cookies.get(ACCESS_COOKIE));
+}
+
+/** Stable numeric uid for an identity grant, so both providers get telemetry ids. */
+export function uidForSubject(subject: string): number {
+	return createHash('sha256').update(subject.toLowerCase()).digest().readUInt32BE(0);
 }
 
 export function setAccess(cookies: Cookies, access: Access): void {
