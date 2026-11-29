@@ -48,7 +48,7 @@
 	"settingsChangelog": "Changelog",
 	"settingsChangelogText": "The newest changes to these tools and this site.",
 	"aboutTitle": "About",
-	"aboutDescription": "The tools behind the MilitärNews channels — built for editors, channel owners and readers.",
+	"aboutDescription": "How MilitärNews works, why we cross-check sources and what drives us.",
 	"aboutSupport": "Contact & support",
 	"aboutSupportText": "Questions about access, a bot, advertising or a bug? Write to us on Telegram and we will help.",
 	"aboutSupportCta": "Write to support",
@@ -271,5 +271,8 @@
 	"errorNoAccess": "No access",
 	"errorDeniedBody": "You do not have access to this page, or your session has expired.",
 	"planBotHint": "Purchase and activation happen in the Telegram bot. After paying you get a link that activates your pass here.",
-	"pricingRequired": "This tool requires a subscription. Unlock Pro or Max with Telegram Stars."
+	"pricingRequired": "This tool requires a subscription. Unlock Pro or Max with Telegram Stars.",
+	"aboutErr": "ERR (TGStat)",
+	"aboutErr24": "ERR24 (TGStat)",
+	"aboutTgstat": "All figures on TGStat"
 }

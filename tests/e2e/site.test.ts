@@ -114,6 +114,16 @@ describe('site routes', () => {
 		}
 	});
 
+	test('about page tells the mission and shows TGStat figures', async () => {
+		const response = await request('/about');
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('Daily greetings from the propaganda machine');
+		expect(html).toContain('#1 German geopolitics channel');
+		expect(html).toContain('ERR24');
+		expect(html).toContain('about-ribbon');
+	});
+
 	test('licences page lists real dependencies without the old MiniMap footer', async () => {
 		const response = await request('/about/licenses');
 		expect(response.status).toBe(200);
