@@ -131,6 +131,49 @@
 	</div>
 </div>
 
+<!-- Statistics: citation graph numbers for every channel, TGStat figures for MN_DE -->
+<section class="mb-8 rounded-lg border border-white/20 bg-white/5 p-6">
+	<h2 class="mb-4 text-sm font-semibold tracking-wide text-white/60 uppercase">Statistics</h2>
+	<dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+		<div>
+			<dt class="text-white/50">Posts tracked</dt>
+			<dd class="font-semibold text-white">{data.stats.posts.toLocaleString()}</dd>
+		</div>
+		<div>
+			<dt class="text-white/50">Times cited</dt>
+			<dd class="font-semibold text-white">{data.stats.cited.toLocaleString()}</dd>
+		</div>
+		<div>
+			<dt class="text-white/50">Times citing</dt>
+			<dd class="font-semibold text-white">{data.stats.citing.toLocaleString()}</dd>
+		</div>
+		{#if data.tgstat}
+			<div>
+				<dt class="text-white/50">Subscribers (TGStat)</dt>
+				<dd class="font-semibold text-white">{data.tgstat.subscribers.toLocaleString()}</dd>
+			</div>
+		{/if}
+	</dl>
+	{#if data.tgstat}
+		<div class="mt-4 border-t border-white/10 pt-4 text-sm text-white/70">
+			<p>
+				{data.tgstat.rank} · Citation index {data.tgstat.citationIndex} ·
+				{data.tgstat.mentioningChannels} channels mentioning ·
+				{data.tgstat.mentions.toLocaleString()} mentions ·
+				{data.tgstat.forwards.toLocaleString()} forwards
+			</p>
+			<a
+				href={data.tgstat.url}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="mt-2 inline-block text-primary hover:underline"
+			>
+				All figures on TGStat · as of {data.tgstat.asOf}
+			</a>
+		</div>
+	{/if}
+</section>
+
 {#if data.isAdmin}
 	<div class="mb-8 rounded-lg border border-white/20 bg-white/5 p-6">
 		<h2 class="mb-4 text-sm font-semibold tracking-wide text-white/60 uppercase">Admin Info</h2>
@@ -190,3 +233,43 @@
 		</div>
 	{/if}
 </div>
+
+<!-- Related channels share many citations with this one. -->
+<section class="mt-8">
+	<h2 class="text-sm font-semibold tracking-wide text-white/60 uppercase">Related channels</h2>
+	<p class="mt-1 text-xs text-white/40">Connected by the most citations in collected posts</p>
+	<div class="mt-3 flex flex-wrap gap-2">
+		{#each data.related as item (item.channelId)}
+			<a
+				href={`/newsmix/channel/${item.channelId}`}
+				class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:border-white/40 hover:bg-white/10"
+			>
+				{item.name}
+				<span class="badge badge-sm badge-primary">{item.citations}</span>
+			</a>
+		{:else}
+			<p class="text-sm text-white/40">No citation links yet.</p>
+		{/each}
+	</div>
+</section>
+
+<!-- Similar channels cover the same region, ordered by rating. -->
+<section class="mt-8">
+	<h2 class="text-sm font-semibold tracking-wide text-white/60 uppercase">Similar channels</h2>
+	<p class="mt-1 text-xs text-white/40">Other channels from the same region</p>
+	<div class="mt-3 flex flex-wrap gap-2">
+		{#each data.similar as item (item.channelId)}
+			<a
+				href={`/newsmix/channel/${item.channelId}`}
+				class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:border-white/40 hover:bg-white/10"
+			>
+				{item.name}
+				{#if item.rating}
+					<span class="badge badge-sm">{item.rating}</span>
+				{/if}
+			</a>
+		{:else}
+			<p class="text-sm text-white/40">No similar channels yet.</p>
+		{/each}
+	</div>
+</section>
