@@ -18,6 +18,17 @@ declare global {
 		}
 		interface Locals {
 			requestId?: string;
+			user?: {
+				id: string;
+				email?: string | null;
+				telegramId?: number | bigint | null;
+				username?: string | null;
+				picture?: string | null;
+				isAdmin?: boolean;
+			} | null;
+			session?: { id: string; userId: string; expiresAt: Date } | null;
+			user2?: { id: string; telegramId?: number | bigint | null; isAdmin?: boolean } | null;
+			session2?: { id: string; userId: string; expiresAt: Date } | null;
 		}
 	}
 }
