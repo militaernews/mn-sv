@@ -313,5 +313,10 @@
 	"aboutStep1": "Sammeln",
 	"aboutStep2": "Prüfen",
 	"aboutStep3": "Übersetzen",
-	"aboutStep4": "Senden"
+	"aboutStep4": "Senden",
+	"installTitle": "MilitärNews installieren",
+	"installText": "Werkzeuge und Kanäle immer griffbereit — installiere die App auf deinem Gerät.",
+	"installCta": "App installieren",
+	"installDismiss": "Später",
+	"installIosText": "In Safari auf Teilen → Zum Home-Bildschirm hinzufügen tippen."
 }
