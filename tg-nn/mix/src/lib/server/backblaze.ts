@@ -7,13 +7,13 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
-import {
-	BACKBLAZE_KEY_ID,
-	BACKBLAZE_APPLICATION_KEY,
-	BACKBLAZE_BUCKET_NAME,
-	BACKBLAZE_REGION,
-	BACKBLAZE_ENDPOINT
-} from '$env/static/private';
+import { env } from '$env/dynamic/private';
+
+const BACKBLAZE_KEY_ID = env.BACKBLAZE_KEY_ID ?? '';
+const BACKBLAZE_APPLICATION_KEY = env.BACKBLAZE_APPLICATION_KEY ?? '';
+const BACKBLAZE_BUCKET_NAME = env.BACKBLAZE_BUCKET_NAME ?? '';
+const BACKBLAZE_REGION = env.BACKBLAZE_REGION ?? '';
+const BACKBLAZE_ENDPOINT = env.BACKBLAZE_ENDPOINT ?? '';
 import { db } from './db';
 import { files } from './schema';
 import { eq, inArray } from 'drizzle-orm';

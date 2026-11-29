@@ -12,7 +12,7 @@ the earliest post of that media in an origin channel and in a backup channel.
 ## Setup
 
 1. Infrastructure: `podman compose up -d` (Postgres 17, Qdrant, RustFS + a public-read `thumbs` bucket).
-2. `cp .env.example .env` and fill in the blanks (`BACKEND_API_KEY`, Telegram credentials).
+2. copy the root `.env.example` to `.env` and fill in the blanks (`BACKEND_API_KEY`, Telegram credentials).
 3. Models: the Xenova `clip-vit-base-patch32` ONNX exports (512-dim), saved as
    ```
    models/clip-vision.onnx     <- onnx/vision_model.onnx

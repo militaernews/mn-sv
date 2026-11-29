@@ -18,7 +18,7 @@ bun install
 bun run dev
 ```
 
-Environment variables (server-side only):
+Environment variables are listed in the root [`.env.example`](../../.env.example) (server-side only):
 
 | Variable          | Description                                                                 |
 | ----------------- | --------------------------------------------------------------------------- |

@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { createSession, generateSessionToken } from '$lib/server/auth';
 import { syncTelegramUser } from '$lib/server/telegram-auth';
-import { TELEGRAM_BOT_TOKEN } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import crypto from 'crypto';
 
 export const GET = async ({ url, cookies }) => {
@@ -26,7 +26,7 @@ export const GET = async ({ url, cookies }) => {
 		.map((key) => `${key}=${data[key as keyof typeof data]}`)
 		.join('\n');
 
-	const secretKey = crypto.createHash('sha256').update(TELEGRAM_BOT_TOKEN).digest();
+	const secretKey = crypto.createHash('sha256').update(env.TELEGRAM_BOT_TOKEN ?? '').digest();
 	const hmac = crypto.createHmac('sha256', secretKey).update(checkString).digest('hex');
 
 	if (hmac !== data.hash) {
