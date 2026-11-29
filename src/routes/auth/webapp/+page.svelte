@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import IconLoader from '~icons/lucide/loader-circle';
@@ -76,5 +77,6 @@
 				</a>
 			{/if}
 		</div>
+		<SiteFooter />
 	</main>
 {/key}

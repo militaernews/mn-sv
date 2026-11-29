@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconExternal from '~icons/lucide/external-link';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconCheck from '~icons/lucide/check';
@@ -87,5 +88,6 @@
 				class="text-[var(--accent)] hover:underline">MiniMap attributions</a
 			>
 		</p>
+		<SiteFooter />
 	</main>
 {/key}

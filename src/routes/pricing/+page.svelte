@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import SubscriptionPlans from '#lib/SubscriptionPlans.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -28,5 +29,6 @@
 			{s('pricingBack')} →
 		</a>
 		<SubscriptionPlans plan={data.plan} role={data.role} exp={data.exp} telegram={data.telegram} />
+		<SiteFooter />
 	</main>
 {/key}
