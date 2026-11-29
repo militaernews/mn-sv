@@ -11,7 +11,7 @@ HTTP-only MCP server for MilitärNews. It exposes two tools:
 Every request to `/mcp` needs one of:
 
 - `Authorization: Bearer <token>` — a Max-pass token issued by `/api/stars` (HMAC-signed, 30 days).
-- `X-Telegram-Init-Data: <initData>` — for Telegram admins listed in `TELEGRAM_ADMIN_IDS`.
+- `X-Telegram-Init-Data: <initData>` — for Telegram admins listed in `ADMIN_TELEGRAM_IDS`.
 
 Free, Pro, expired and forged tokens are rejected with 401. The server reads `TELEGRAM_BOT_TOKEN`
 to verify both.
@@ -32,5 +32,5 @@ bun run check
 ```
 
 Endpoints: `POST /mcp` (JSON-RPC: `initialize`, `tools/list`, `tools/call`) and `GET /health`.
-Environment: `PORT`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_IDS`, `MN_SITE_URL`,
+Environment: `PORT`, `TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_IDS`, `MN_SITE_URL`,
 `MCP_MAX_CALLS`, `MCP_MAX_EXPORTS`, `MCP_USAGE_FILE`.

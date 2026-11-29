@@ -22,7 +22,7 @@ export function verifyTelegram(initData: string): number | null {
 
 export function isAdmin(uid: number): boolean {
 	return new Set(
-		(process.env.TELEGRAM_ADMIN_IDS ?? '')
+		(process.env.ADMIN_TELEGRAM_IDS ?? '')
 			.split(',')
 			.map((value) => Number(value.trim()))
 			.filter(Number.isFinite)

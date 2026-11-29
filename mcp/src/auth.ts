@@ -44,7 +44,7 @@ export function verifyAdmin(initData: string): number | null {
 	try {
 		const user = JSON.parse(params.get('user') ?? 'null');
 		const uid = user?.id;
-		const admins = (process.env.TELEGRAM_ADMIN_IDS ?? '')
+		const admins = (process.env.ADMIN_TELEGRAM_IDS ?? '')
 			.split(',')
 			.map((value) => Number(value.trim()))
 			.filter(Number.isFinite);

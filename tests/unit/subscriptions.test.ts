@@ -65,3 +65,15 @@ describe('referral store', () => {
 		expect(await referralStats(1)).toEqual({ invited: 1, converted: 1 });
 	});
 });
+
+describe('database-backed referrals', () => {
+	test('stats reflect invites and conversions', async () => {
+		process.env.DATABASE_URL = '';
+		const { recordInvite, recordConversion, referralStats } =
+			await import('../../src/lib/server/referrals.js');
+		const uid = Date.now();
+		await recordInvite(uid, uid + 1);
+		await recordConversion(uid, uid + 1);
+		expect(await referralStats(uid)).toEqual({ invited: 1, converted: 1 });
+	});
+});
