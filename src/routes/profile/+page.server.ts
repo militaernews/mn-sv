@@ -39,6 +39,7 @@ export const load = async ({ url, cookies }) => {
 	return {
 		daily: dailyLimit(times, PRO_DAILY_LIMIT),
 		user: session && { name: session.name, provider: session.provider },
+		telegram: session?.provider === 'telegram',
 		plan,
 		role: roleLabel(plan),
 		canBrand: canUseBrandTools(plan),

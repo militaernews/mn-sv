@@ -292,6 +292,27 @@ describe('Telegram WebApp login', () => {
 		expect(html).toContain('Log out');
 	});
 
+	test('the profile shows both plans with Stars prices and bot links', async () => {
+		const response = await request('/profile');
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('200 ⭐');
+		expect(html).toContain('500 ⭐');
+		expect(html).toContain('t.me/MilitaerBot?start=buy_pro');
+		expect(html).toContain('t.me/MilitaerBot?start=buy_max');
+	});
+
+	test('a Telegram session is accepted as a Stars buyer', async () => {
+		const response = await json(
+			'/api/stars',
+			'POST',
+			{ action: 'activate', plan: 'pro' },
+			{ cookie: sessionCookie(777, 'tester') }
+		);
+		// Payment is not in the mocked bot updates, but identity must pass.
+		expect(response.status).toBe(402);
+	});
+
 	test('/auth/logout clears the session', async () => {
 		const response = await request('/auth/logout', {
 			redirect: 'manual',
