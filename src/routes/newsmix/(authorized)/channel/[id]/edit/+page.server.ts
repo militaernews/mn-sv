@@ -104,7 +104,7 @@ export const actions: Actions = {
 		const channelId = parseInt(params.id);
 		const formData = await request.formData();
 		const form = await superValidate(formData as any, valibot(channelSchema) as any);
-	const fd: any = form.data;
+		const fd: any = form.data;
 
 		if (!form.valid) {
 			return fail(400, { form });

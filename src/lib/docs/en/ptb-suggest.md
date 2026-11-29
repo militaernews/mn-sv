@@ -88,5 +88,5 @@ An article published via `/compose` is scheduled for the next free time slot of 
 
 - **Chart creation**: [chart-mn.vercel.app](https://chart-mn.vercel.app/) (default URL, configurable via `CHART_WEBAPP_URL`)
 - **Map creation**: [geo-mn.vercel.app](https://geo-mn.vercel.app/) (default URL, configurable via `GEO_WEBAPP_URL`)
-- **Source overview**: [mix-sv.vercel.app](https://mix-sv.vercel.app/)
+- **Source overview**: [Newsmix](/newsmix)
 - **Character counter**: [CharacterCountOnline.com](https://www.charactercountonline.com/)

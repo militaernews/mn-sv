@@ -66,8 +66,6 @@
 			return [];
 		}
 	}
-
-	
 </script>
 
 <svelte:head>
@@ -92,7 +90,7 @@
 		</div>
 		<a
 			href="/newsmix/channel/new"
-			class="btn btn-primary flex items-center gap-2 border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/20"
+			class="btn flex items-center gap-2 border-white/20 bg-white/10 text-white btn-primary hover:border-white/40 hover:bg-white/20"
 		>
 			<FluentAdd24Regular class="size-5" />
 			<span>New Channel</span>
@@ -102,7 +100,7 @@
 
 <!-- Success/Error Messages -->
 {#if form?.success}
-	<div class="alert alert-success mb-6 border-green-500/20 bg-green-500/10">
+	<div class="mb-6 alert border-green-500/20 bg-green-500/10 alert-success">
 		<FluentCheckmark24Regular class="size-6 text-green-400" />
 		<div>
 			<h3 class="font-semibold text-green-400">Success!</h3>
@@ -112,7 +110,7 @@
 {/if}
 
 {#if form?.error}
-	<div class="alert alert-error mb-6 border-red-500/20 bg-red-500/10">
+	<div class="mb-6 alert border-red-500/20 bg-red-500/10 alert-error">
 		<FluentDismiss24Regular class="size-6 text-red-400" />
 		<div>
 			<h3 class="font-semibold text-red-400">Error</h3>
@@ -126,7 +124,7 @@
 	<div class="mb-4 flex items-center gap-2">
 		<FluentAdd24Regular class="size-6 text-white" />
 		<h2 class="text-2xl font-bold text-white">New Channel Submissions</h2>
-		<span class="badge badge-sm badge-ghost">{data.pendingCreations.length}</span>
+		<span class="badge badge-ghost badge-sm">{data.pendingCreations.length}</span>
 	</div>
 
 	{#if data.pendingCreations.length === 0}
@@ -134,7 +132,7 @@
 			<p class="text-white/60">You haven't submitted any new channels yet.</p>
 			<a
 				href="/newsmix/channel/new"
-				class="btn btn-primary mt-4 border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/20"
+				class="btn mt-4 border-white/20 bg-white/10 text-white btn-primary hover:border-white/40 hover:bg-white/20"
 			>
 				<FluentAdd24Regular class="size-5" />
 				Submit Your First Channel
@@ -144,29 +142,25 @@
 		<div class="space-y-4">
 			{#each data.pendingCreations as creation}
 				{@const bloatPatterns = parseBloats(creation.bloats)}
-				<div class="rounded-lg border border-white/20 bg-white/5 p-6 transition-colors hover:bg-white/10">
+				<div
+					class="rounded-lg border border-white/20 bg-white/5 p-6 transition-colors hover:bg-white/10"
+				>
 					<div class="flex items-start gap-4">
 						{#if creation.avatar && creation.avatarUrl}
-						
-								<ChannelAvatar
-									username={creation.username}
-									alt={creation.channelName}
-									avatarUrl={creation.avatarUrl}
-									size="lg"
-								/>
-						
-						{:else}
 							<ChannelAvatar
 								username={creation.username}
 								alt={creation.channelName}
+								avatarUrl={creation.avatarUrl}
 								size="lg"
 							/>
+						{:else}
+							<ChannelAvatar username={creation.username} alt={creation.channelName} size="lg" />
 						{/if}
 
 						<div class="flex-1">
 							<div class="mb-2 flex items-center gap-3">
 								<h3 class="text-xl font-semibold text-white">{creation.channelName}</h3>
-								<span class="badge {getStatusColor(creation.status)} badge-sm gap-1">
+								<span class="badge {getStatusColor(creation.status)} gap-1 badge-sm">
 									<svelte:component this={getStatusIcon(creation.status)} class="size-4" />
 									{creation.status}
 								</span>
@@ -177,7 +171,9 @@
 								{#if creation.channelId}
 									<p>
 										<span class="font-medium text-white/80">Channel ID:</span>
-										<code class="rounded bg-white/5 px-1 font-mono text-xs">{creation.channelId}</code>
+										<code class="rounded bg-white/5 px-1 font-mono text-xs"
+											>{creation.channelId}</code
+										>
 									</p>
 								{/if}
 								<p>
@@ -192,7 +188,9 @@
 								{/if}
 								{#if bloatPatterns.length > 0}
 									<div class="mt-2">
-										<span class="font-medium text-white/80">Bloat Patterns ({bloatPatterns.length}):</span>
+										<span class="font-medium text-white/80"
+											>Bloat Patterns ({bloatPatterns.length}):</span
+										>
 										<div class="mt-1 space-y-1">
 											{#each bloatPatterns as pattern}
 												<code class="block rounded bg-white/5 px-2 py-1 text-xs text-green-400">
@@ -229,11 +227,11 @@
 								<input type="hidden" name="id" value={creation.id} />
 								<button
 									type="submit"
-									class="btn btn-error btn-sm gap-2 border-red-500/20 bg-red-500/10 text-red-400 hover:border-red-500/40 hover:bg-red-500/20"
+									class="btn gap-2 border-red-500/20 bg-red-500/10 text-red-400 btn-error btn-sm hover:border-red-500/40 hover:bg-red-500/20"
 									disabled={deletingId === creation.id && deletingType === 'creation'}
 								>
 									{#if deletingId === creation.id && deletingType === 'creation'}
-										<span class="loading loading-spinner loading-xs"></span>
+										<span class="loading loading-xs loading-spinner"></span>
 									{:else}
 										<FluentDelete24Regular class="size-4" />
 									{/if}
@@ -253,7 +251,7 @@
 	<div class="mb-4 flex items-center gap-2">
 		<FluentEdit24Regular class="size-6 text-white" />
 		<h2 class="text-2xl font-bold text-white">Channel Edit Submissions</h2>
-		<span class="badge badge-sm badge-ghost">{data.pendingEdits.length}</span>
+		<span class="badge badge-ghost badge-sm">{data.pendingEdits.length}</span>
 	</div>
 
 	{#if data.pendingEdits.length === 0}
@@ -264,17 +262,17 @@
 		<div class="space-y-4">
 			{#each data.pendingEdits as edit}
 				{@const bloatPatterns = parseBloats(edit.bloats)}
-				<div class="rounded-lg border border-white/20 bg-white/5 p-6 transition-colors hover:bg-white/10">
+				<div
+					class="rounded-lg border border-white/20 bg-white/5 p-6 transition-colors hover:bg-white/10"
+				>
 					<div class="flex items-start gap-4">
 						{#if edit.avatar && edit.avatarUrl}
-						
-								<ChannelAvatar
-									username={edit.username}
-									alt={edit.channelName || 'Channel'}
-									avatarUrl={edit.avatarUrl}
-									size="lg"
-								/>
-							
+							<ChannelAvatar
+								username={edit.username}
+								alt={edit.channelName || 'Channel'}
+								avatarUrl={edit.avatarUrl}
+								size="lg"
+							/>
 						{:else if edit.username}
 							<ChannelAvatar
 								username={edit.username}
@@ -288,7 +286,7 @@
 								<h3 class="text-xl font-semibold text-white">
 									{edit.channelName || 'Channel Edit'}
 								</h3>
-								<span class="badge {getStatusColor(edit.status)} badge-sm gap-1">
+								<span class="badge {getStatusColor(edit.status)} gap-1 badge-sm">
 									<svelte:component this={getStatusIcon(edit.status)} class="size-4" />
 									{edit.status}
 								</span>
@@ -318,7 +316,9 @@
 								{/if}
 								{#if bloatPatterns.length > 0}
 									<div class="mt-2">
-										<span class="font-medium text-white/80">Bloat Patterns ({bloatPatterns.length}):</span>
+										<span class="font-medium text-white/80"
+											>Bloat Patterns ({bloatPatterns.length}):</span
+										>
 										<div class="mt-1 space-y-1">
 											{#each bloatPatterns as pattern}
 												<code class="block rounded bg-white/5 px-2 py-1 text-xs text-green-400">
@@ -355,11 +355,11 @@
 								<input type="hidden" name="id" value={edit.id} />
 								<button
 									type="submit"
-									class="btn btn-error btn-sm gap-2 border-red-500/20 bg-red-500/10 text-red-400 hover:border-red-500/40 hover:bg-red-500/20"
+									class="btn gap-2 border-red-500/20 bg-red-500/10 text-red-400 btn-error btn-sm hover:border-red-500/40 hover:bg-red-500/20"
 									disabled={deletingId === edit.id && deletingType === 'edit'}
 								>
 									{#if deletingId === edit.id && deletingType === 'edit'}
-										<span class="loading loading-spinner loading-xs"></span>
+										<span class="loading loading-xs loading-spinner"></span>
 									{:else}
 										<FluentDelete24Regular class="size-4" />
 									{/if}

@@ -53,20 +53,20 @@
 	function handleFileSelect(event: Event) {
 		const target = event.target as HTMLInputElement;
 		const file = target.files?.[0];
-		
+
 		if (file) {
 			// Validate file size (5MB max)
 			if (file.size > 5 * 1024 * 1024) {
 				uploadError = 'File size must be less than 5MB';
 				return;
 			}
-			
+
 			// Validate file type
 			if (!file.type.startsWith('image/')) {
 				uploadError = 'File must be an image';
 				return;
 			}
-			
+
 			avatarFile = file;
 			avatarPreview = URL.createObjectURL(file);
 			uploadError = '';
@@ -107,7 +107,7 @@
 						return [];
 					}
 				})()
-		  }
+			}
 		: null;
 
 	// Check if current form values differ from both original and pending data
@@ -181,8 +181,8 @@
 
 <!-- Loading Overlay -->
 {#if $submitting}
-	<div class="alert mb-6 border-blue-500/20 bg-blue-500/10 animate-pulse">
-		<span class="loading loading-spinner loading-md text-blue-400"></span>
+	<div class="mb-6 alert animate-pulse border-blue-500/20 bg-blue-500/10">
+		<span class="loading loading-md loading-spinner text-blue-400"></span>
 		<div>
 			<h3 class="font-semibold text-blue-400">Processing...</h3>
 			<div class="text-sm text-blue-300/80">
@@ -194,15 +194,15 @@
 
 <!-- Info Box -->
 {#if !data.isAdmin}
-	<div class="alert mb-6 border-blue-500/20 bg-blue-500/10">
+	<div class="mb-6 alert border-blue-500/20 bg-blue-500/10">
 		<FluentInfo24Regular class="size-6 text-blue-400" />
 		<div class="text-sm text-blue-300/80">
 			{#if data.pendingEdit}
 				<strong class="text-blue-400">You have pending changes:</strong> Editing this form will update
 				your pending changes awaiting admin approval.
 			{:else}
-				<strong class="text-blue-400">Note:</strong> Your changes will be submitted for admin review
-				before being applied to the channel.
+				<strong class="text-blue-400">Note:</strong> Your changes will be submitted for admin review before
+				being applied to the channel.
 			{/if}
 		</div>
 	</div>
@@ -235,7 +235,9 @@
 		{#if isPrivateChannel}
 			<div>
 				<label class="mb-2 block text-sm font-medium text-white">
-					Channel Avatar <span class="text-xs text-white/50">(Optional - Private channels only)</span>
+					Channel Avatar <span class="text-xs text-white/50"
+						>(Optional - Private channels only)</span
+					>
 				</label>
 
 				<div class="relative">
@@ -259,7 +261,7 @@
 						{#if avatarPreview}
 							<div class="flex items-center justify-center gap-4">
 								<div class="relative size-14 shrink-0 overflow-hidden rounded-lg">
-									<img 
+									<img
 										src={avatarPreview}
 										alt="Avatar preview"
 										class="h-full w-full object-cover"
@@ -286,8 +288,10 @@
 						{:else if $form.avatar}
 							<div class="flex items-center justify-center gap-4">
 								<div class="relative size-14 shrink-0 overflow-hidden rounded-lg">
-									<img 
-										src={$form.avatar.startsWith('http') ? $form.avatar : `https://your-bucket-url.backblazeb2.com/${$form.avatar}`}
+									<img
+										src={$form.avatar.startsWith('http')
+											? $form.avatar
+											: `https://your-bucket-url.backblazeb2.com/${$form.avatar}`}
 										alt="Current avatar"
 										class="h-full w-full object-cover"
 									/>
@@ -328,7 +332,8 @@
 					<p class="mt-2 text-xs text-red-400">{uploadError}</p>
 				{:else if !avatarPreview && !$form.avatar}
 					<p class="mt-2 text-xs text-white/50">
-						Avatar uploads are only available for private channels. Image will be uploaded when you submit the form.
+						Avatar uploads are only available for private channels. Image will be uploaded when you
+						submit the form.
 					</p>
 				{/if}
 
@@ -372,7 +377,9 @@
 		<!-- Username -->
 		<div>
 			<label for="username" class="mb-2 block text-sm font-medium text-white">
-				Username <span class="text-xs text-white/50">(Optional - Either username OR invite required)</span>
+				Username <span class="text-xs text-white/50"
+					>(Optional - Either username OR invite required)</span
+				>
 			</label>
 			<input
 				id="username"
@@ -433,7 +440,9 @@
 
 				<div>
 					<label for="display-name" class="mb-2 block text-sm font-medium text-white">
-						Display Name <span class="text-xs text-white/50">(shown instead of channel name if set)</span>
+						Display Name <span class="text-xs text-white/50"
+							>(shown instead of channel name if set)</span
+						>
 					</label>
 					<input
 						id="display-name"
@@ -446,15 +455,16 @@
 				</div>
 
 				<div>
-					<label for="description" class="mb-2 block text-sm font-medium text-white">Description</label>
+					<label for="description" class="mb-2 block text-sm font-medium text-white"
+						>Description</label
+					>
 					<textarea
 						id="description"
 						name="description"
 						rows="3"
 						class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-white placeholder-white/50 transition-colors focus:border-white/40 focus:bg-white/10 focus:outline-none"
 						bind:value={$form.description}
-						disabled={$submitting}
-					></textarea>
+						disabled={$submitting}></textarea>
 				</div>
 
 				<div class="grid grid-cols-2 gap-4">
@@ -471,7 +481,9 @@
 					</div>
 
 					<div>
-						<label for="destination" class="mb-2 block text-sm font-medium text-white">Destination</label>
+						<label for="destination" class="mb-2 block text-sm font-medium text-white"
+							>Destination</label
+						>
 						<select
 							id="destination"
 							name="destination"
@@ -532,9 +544,11 @@
 		<div class="border-t border-white/10 pt-6">
 			<label class="mb-3 block text-sm font-medium text-white">
 				Bloat Patterns
-				<span class="ml-2 text-xs font-normal text-white/60">(Regex patterns to filter ads/footers)</span>
+				<span class="ml-2 text-xs font-normal text-white/60"
+					>(Regex patterns to filter ads/footers)</span
+				>
 			</label>
-			
+
 			<!-- Add new pattern -->
 			<div class="mb-4 flex gap-2">
 				<input
@@ -562,7 +576,8 @@
 			</div>
 
 			<p class="mb-3 text-xs text-white/50">
-				Add regex patterns to automatically remove advertisements or repetitive footers from messages.
+				Add regex patterns to automatically remove advertisements or repetitive footers from
+				messages.
 			</p>
 
 			<!-- Hidden input for form submission -->
@@ -574,8 +589,10 @@
 			{#if $form.bloats.length > 0}
 				<div class="space-y-2">
 					{#each $form.bloats as pattern, index}
-						<div class="group flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-3">
-							<code class="flex-1 break-all text-sm text-green-400">{pattern}</code>
+						<div
+							class="group flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-3"
+						>
+							<code class="flex-1 text-sm break-all text-green-400">{pattern}</code>
 							<button
 								type="button"
 								class="text-white/40 transition-colors hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
@@ -589,7 +606,9 @@
 					{/each}
 				</div>
 			{:else}
-				<div class="rounded-lg border border-dashed border-white/10 bg-white/5 p-4 text-center text-sm text-white/50">
+				<div
+					class="rounded-lg border border-dashed border-white/10 bg-white/5 p-4 text-center text-sm text-white/50"
+				>
 					No bloat patterns added yet. Add patterns above to filter unwanted content.
 				</div>
 			{/if}
@@ -603,7 +622,7 @@
 				disabled={$submitting || !hasChanges()}
 			>
 				{#if $submitting}
-					<span class="loading loading-spinner loading-sm"></span>
+					<span class="loading loading-sm loading-spinner"></span>
 					<span>Saving...</span>
 				{:else}
 					<FluentCheckmark24Regular class="size-5" />

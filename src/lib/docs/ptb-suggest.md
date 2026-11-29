@@ -88,5 +88,5 @@ Ein per `/compose` veröffentlichter Artikel wird in den nächsten freien Zeitsl
 
 - **Chart-Erstellung**: [chart-mn.vercel.app](https://chart-mn.vercel.app/) (Standard-URL, per `CHART_WEBAPP_URL` konfigurierbar)
 - **Karten-Erstellung**: [geo-mn.vercel.app](https://geo-mn.vercel.app/) (Standard-URL, per `GEO_WEBAPP_URL` konfigurierbar)
-- **Quellen-Übersicht**: [mix-sv.vercel.app](https://mix-sv.vercel.app/)
+- **Quellen-Übersicht**: [Newsmix](/newsmix)
 - **Zeichenzähler**: [CharacterCountOnline.com](https://www.charactercountonline.com/)

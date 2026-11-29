@@ -35,7 +35,14 @@ export const actions: Actions = {
 			return fail(400, { form });
 		}
 
-		const { channelId, channelName, username, bias, invite, bloats: bloatPatterns } = form.data as any;
+		const {
+			channelId,
+			channelName,
+			username,
+			bias,
+			invite,
+			bloats: bloatPatterns
+		} = form.data as any;
 
 		// Clean username (remove @ if present) - make it null if empty
 		const cleanUsername =

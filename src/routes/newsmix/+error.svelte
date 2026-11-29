@@ -23,7 +23,6 @@
 
 	// Determine which icon to show based on error type
 	const ErrorIcon = $derived.by(() => {
-	
 		if (status === 404) return FluentEmojiFaceWithRaisedEyebrow;
 		if (status === 400) return FluentEmojiWarning;
 		if (status >= 500) return FluentEmojiSos;
@@ -32,7 +31,6 @@
 
 	// Determine error title
 	const errorTitle = $derived.by(() => {
-	
 		if (status === 404) return 'Page Not Found';
 		if (status === 400) return 'Bad Request';
 		if (status >= 500) return 'Server Error';
@@ -41,7 +39,6 @@
 
 	// Determine helpful message
 	const helpMessage = $derived.by(() => {
-	
 		if (status === 404)
 			return "The page you're looking for doesn't exist. It might have been moved or deleted.";
 		if (status === 400)
