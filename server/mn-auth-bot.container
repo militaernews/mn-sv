@@ -1,0 +1,19 @@
+[Unit]
+Description="mn-sv auth bot (@MilitaerBot)"
+After=local-fs.target network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/library/python:3.13-slim
+ContainerName=mn-auth-bot
+WorkingDir=/app/server
+Volume=%h/projects/mn-sv:/app:ro,Z
+EnvironmentFile=%h/projects/mn-sv/server/.env
+Exec=sh -c "pip install --no-cache-dir python-telegram-bot && python -u auth_bot.py"
+
+[Service]
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target
