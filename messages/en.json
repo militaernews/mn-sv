@@ -189,5 +189,6 @@
 	"aboutReachChannels": "Channels",
 	"aboutReachSubscribers": "Subscribers",
 	"aboutReachNote": "As of 28 NOV 2026, counted across the Telegram channels.",
-	"aboutReachText": "MilitärNews reaches its audience through language channels, topic feeds and specials."
+	"aboutReachText": "MilitärNews reaches its audience through language channels, topic feeds and specials.",
+	"loginWaiting": "Waiting for Telegram…"
 }
