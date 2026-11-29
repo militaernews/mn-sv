@@ -35,7 +35,7 @@ beforeAll(async () => {
 			GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`
 		},
 		stdout: 'ignore',
-		stderr: 'ignore'
+		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
 	});
 	for (let attempt = 0; attempt < 80; attempt++) {
 		try {

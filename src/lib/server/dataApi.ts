@@ -190,6 +190,38 @@ export async function redeemEditorInvite(code: string, telegramId: number): Prom
 	}
 }
 
+export interface GiftResult {
+	kind: 'pro' | 'max' | 'reset';
+	days: number;
+}
+
+export async function redeemGift(code: string, uid: string | number): Promise<GiftResult> {
+	return (await call('/gift/redeem', {
+		method: 'POST',
+		body: JSON.stringify({ code, uid: String(uid) })
+	})) as GiftResult;
+}
+
+export async function createGift(code: string, kind: GiftResult['kind'], days = 1): Promise<void> {
+	await call('/gift/create', {
+		method: 'POST',
+		body: JSON.stringify({ code, kind, days })
+	});
+}
+
+export async function resetUsage(uid: number): Promise<void> {
+	await call('/usage/reset', { method: 'POST', body: JSON.stringify({ uid }) });
+}
+
+/** One-time reward for ten converted referrals. */
+export async function claimReferralReward(uid: number): Promise<boolean> {
+	const result = (await call('/reward/referral', {
+		method: 'POST',
+		body: JSON.stringify({ uid })
+	})) as { granted: boolean };
+	return result.granted;
+}
+
 export async function revokeEditorInvite(code: string): Promise<void> {
 	await call('/editor-invite/revoke', {
 		method: 'POST',

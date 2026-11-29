@@ -39,6 +39,12 @@ SCHEMA = (
          code text primary key, telegram_id bigint not null, created_by bigint not null,
          created_at bigint not null, expires_at bigint not null,
          used_at bigint, revoked_at bigint)""",
+    """create table if not exists mn_gift_codes (
+         code text primary key, kind text not null, days integer not null default 1,
+         created_at bigint not null, redeemed_by text, redeemed_at bigint)""",
+    """create table if not exists mn_rewards (
+         uid bigint not null, kind text not null, granted_at bigint not null,
+         primary key (uid, kind))""",
 )
 
 
@@ -212,6 +218,23 @@ class Handler(BaseHTTPRequestHandler):
                             "revokedAt": row[5],
                         },
                     )
+                if url.path == "/gift":
+                    cur.execute(
+                        "select kind, days, redeemed_by, redeemed_at from mn_gift_codes where code=%s",
+                        (query.get("code", [""])[0][:64],),
+                    )
+                    row = cur.fetchone()
+                    if not row:
+                        return self.reply(404, {"error": "not found"})
+                    return self.reply(
+                        200,
+                        {
+                            "kind": row[0],
+                            "days": row[1],
+                            "redeemedBy": row[2],
+                            "redeemedAt": row[3],
+                        },
+                    )
                 if url.path == "/editor-invites":
                     cur.execute(
                         """select code, telegram_id, created_by, created_at, expires_at, used_at, revoked_at
@@ -286,6 +309,51 @@ class Handler(BaseHTTPRequestHandler):
                         "POST", url.path, {}, data, cur, conn
                     )
                     return self.reply(status, payload)
+                if url.path == "/gift/create":
+                    code = str(data.get("code") or "")[:64]
+                    kind = str(data.get("kind") or "pro")
+                    if not code or kind not in ("pro", "max", "reset"):
+                        return self.reply(400, {"error": "invalid gift"})
+                    days = min(max(int(data.get("days") or 1), 1), 90)
+                    cur.execute(
+                        """insert into mn_gift_codes (code, kind, days, created_at)
+                           values (%s, %s, %s, %s)
+                           on conflict (code) do update set kind=excluded.kind, days=excluded.days""",
+                        (code, kind, days, int(datetime.now(timezone.utc).timestamp())),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
+                if url.path == "/gift/redeem":
+                    code, uid = str(data.get("code") or "")[:64], str(data.get("uid") or "")
+                    if not code or not uid:
+                        return self.reply(400, {"error": "missing fields"})
+                    now = int(datetime.now(timezone.utc).timestamp())
+                    cur.execute(
+                        """update mn_gift_codes set redeemed_by=%s, redeemed_at=%s
+                           where code=%s and redeemed_by is null""",
+                        (uid, now, code),
+                    )
+                    conn.commit()
+                    if not cur.rowcount:
+                        return self.reply(409, {"error": "already redeemed"})
+                    cur.execute("select kind, days from mn_gift_codes where code=%s", (code,))
+                    row = cur.fetchone()
+                    return self.reply(200, {"kind": row[0], "days": row[1]})
+                if url.path == "/usage/reset":
+                    uid = int(data["uid"])
+                    cur.execute("update mn_usage set used='{}'::bigint[] where uid=%s", (uid,))
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
+                if url.path == "/reward/referral":
+                    uid = int(data["uid"])
+                    now = int(datetime.now(timezone.utc).timestamp())
+                    cur.execute(
+                        """insert into mn_rewards (uid, kind, granted_at) values (%s, 'referral10', %s)
+                           on conflict do nothing""",
+                        (uid, now),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"granted": cur.rowcount > 0})
                 if url.path == "/usage":
                     uid, now = int(data["uid"]), int(datetime.now(timezone.utc).timestamp())
                     cur.execute(

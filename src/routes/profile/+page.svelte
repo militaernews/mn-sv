@@ -5,6 +5,8 @@
 	import IconImage from '~icons/lucide/image';
 	import IconGift from '~icons/lucide/gift';
 	import IconCopy from '~icons/lucide/copy';
+	import IconShare from '~icons/lucide/share-2';
+	import { invalidateAll } from '$app/navigation';
 	import IconCheck from '~icons/lucide/check';
 	import IconExternalLink from '~icons/lucide/external-link';
 	import IconLogOut from '~icons/lucide/log-out';
@@ -21,6 +23,8 @@
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
 	let copied = $state(false);
+	let giftCode = $state('');
+	let giftNotice = $state('');
 	let watermark = $state('mn');
 	let watermarkData = $state('');
 
@@ -62,6 +66,40 @@
 			setTimeout(() => (copied = false), 2000);
 		} catch {}
 	}
+
+	async function redeemGift() {
+		giftNotice = '';
+		try {
+			const response = await fetch('/api/gift', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ code: giftCode.trim() })
+			});
+			if (!response.ok) {
+				giftNotice = s('giftFailed');
+				return;
+			}
+			const result = await response.json();
+			giftNotice = result.kind === 'reset' ? s('giftResetDone') : s('giftRedeemed');
+			giftCode = '';
+			await invalidateAll();
+		} catch {
+			giftNotice = s('giftFailed');
+		}
+	}
+
+	async function shareLink() {
+		if (typeof navigator.share !== 'function') return copyLink();
+		try {
+			await navigator.share({
+				title: s('profileReferral'),
+				text: s('profileReferralText'),
+				url: data.referral.url
+			});
+		} catch {
+			// The native share sheet was dismissed; nothing to do.
+		}
+	}
 </script>
 
 {#key localeState.value}
@@ -77,6 +115,15 @@
 			{s('profileTitle')}
 		</h1>
 		<p class="mt-2 text-[var(--muted)]">{s('profileText')}</p>
+
+		{#if data.reward}
+			<p
+				class="mt-4 flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
+			>
+				<IconCheck class="size-4" aria-hidden="true" />
+				{s('rewardUnlocked')}
+			</p>
+		{/if}
 
 		{#if !data.user}
 			<p
@@ -229,6 +276,26 @@
 		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
 			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
 				<IconGift class="size-5 text-[var(--accent)]" />
+				{s('giftTitle')}
+			</h2>
+			<p class="mt-2 text-sm text-[var(--muted)]">{s('giftText')}</p>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<input
+					class="min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 text-sm"
+					placeholder={s('giftPlaceholder')}
+					bind:value={giftCode}
+					aria-label={s('giftTitle')}
+				/>
+				<button class="btn btn-primary btn-sm" onclick={redeemGift}>{s('giftRedeem')}</button>
+			</div>
+			{#if giftNotice}<p class="mt-2 text-sm font-semibold text-[var(--accent)]">
+					{giftNotice}
+				</p>{/if}
+		</section>
+
+		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
+			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+				<IconGift class="size-5 text-[var(--accent)]" />
 				{s('profileReferral')}
 			</h2>
 			<p class="mt-2 text-sm text-[var(--muted)]">{s('profileReferralText')}</p>
@@ -238,10 +305,16 @@
 						class="min-w-0 flex-1 overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--bg-2)] p-3 text-xs"
 						>{data.referral.url}</code
 					>
-					<button class="btn shrink-0 btn-primary btn-sm" onclick={copyLink}>
-						{#if copied}<IconCheck class="size-4" />{:else}<IconCopy class="size-4" />{/if}
-						{copied ? s('profileCopied') : s('profileCopy')}
-					</button>
+					<div class="flex shrink-0 gap-2">
+						<button class="btn btn-primary btn-sm" onclick={copyLink}>
+							{#if copied}<IconCheck class="size-4" />{:else}<IconCopy class="size-4" />{/if}
+							{copied ? s('profileCopied') : s('profileCopy')}
+						</button>
+						<button class="btn btn-outline btn-sm" onclick={shareLink}>
+							<IconShare class="size-4" aria-hidden="true" />
+							{s('profileShare')}
+						</button>
+					</div>
 				</div>
 				<div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
 					<div class="rounded-xl bg-[var(--bg-2)] p-3 text-center">
