@@ -27,7 +27,6 @@ describe('translations', () => {
 			'adminInvitesTitle',
 			'inviteTitle',
 			'inviteAccept',
-			'loginWebapp',
 			'webappTitle',
 			'webappOpenBot'
 		]) {

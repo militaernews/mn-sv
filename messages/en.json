@@ -144,7 +144,6 @@
 	"loginTitle": "Log in",
 	"loginLead": "Sign in with Telegram or Google to keep your settings and entitlements on this device.",
 	"loginTelegram": "Continue with Telegram",
-	"loginWebapp": "Open Telegram WebApp",
 	"webappTitle": "Telegram WebApp",
 	"webappText": "Open MilitärNews inside Telegram.",
 	"webappLoading": "Checking your Telegram sign-in …",
