@@ -1,6 +1,6 @@
 import { readSession } from '#lib/server/auth.js';
-import { PRO_DAILY_LIMIT, readAccess, usageOf } from '#lib/server/access.js';
-import { getUsage } from '#lib/server/dataApi.js';
+import { PRO_DAILY_LIMIT, readAccess, setAccess, usageOf } from '#lib/server/access.js';
+import { claimReferralReward, getUsage } from '#lib/server/dataApi.js';
 import { dailyLimit } from '#lib/limits.js';
 import { canManageUsers, canUseBrandTools, roleLabel } from '#lib/server/roles.js';
 import { recordInvite, referralId, referralStats } from '#lib/server/referrals.js';
@@ -36,21 +36,34 @@ export const load = async ({ url, cookies }) => {
 	const plan = access?.plan ?? 'free';
 	const times = access ? (await getUsage(access.uid)).used : [];
 	const referrer = visitorId ?? 0;
+	const stats = referrer ? await referralStats(referrer) : { invited: 0, converted: 0 };
+	let reward: { exp: number } | null = null;
+	// Ten converted invites give a one-time week of Pro.
+	if (referrer && stats.converted >= 10 && !['admin', 'editor', 'max'].includes(plan)) {
+		const granted = await claimReferralReward(referrer).catch(() => false);
+		if (granted) {
+			const exp = Date.now() + 7 * 86_400_000;
+			setAccess(cookies, { uid: referrer, plan: 'pro', exp });
+			reward = { exp };
+		}
+	}
+	const shownPlan = reward ? 'pro' : plan;
 	return {
+		reward,
 		daily: dailyLimit(times, PRO_DAILY_LIMIT),
 		user: session && { name: session.name, provider: session.provider },
 		telegram: session?.provider === 'telegram',
-		plan,
-		role: roleLabel(plan),
-		canBrand: canUseBrandTools(plan),
-		canManage: canManageUsers(plan),
+		plan: shownPlan,
+		role: roleLabel(shownPlan),
+		canBrand: canUseBrandTools(shownPlan),
+		canManage: canManageUsers(shownPlan),
 		exp: access?.exp ?? 0,
 		usage: access ? await usageOf(access) : { used: 0, limit: 0, unlimited: false },
 		docs,
 		referral: {
 			code: referrer,
-			url: referrer ? `${SITE_URL}/profile?ref=${referrer}` : '',
-			stats: referrer ? await referralStats(referrer) : { invited: 0, converted: 0 }
+			url: referrer ? `${SITE_URL}/invite/${referrer}` : '',
+			stats
 		}
 	};
 };
