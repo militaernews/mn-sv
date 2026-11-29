@@ -3,7 +3,7 @@ import { PRO_DAILY_LIMIT, readAccess, usageOf } from '#lib/server/access.js';
 import { getUsage } from '#lib/server/dataApi.js';
 import { dailyLimit } from '#lib/limits.js';
 import { canManageUsers, canUseBrandTools, roleLabel } from '#lib/server/roles.js';
-import { recordInvite, referralStats } from '#lib/server/referrals.js';
+import { recordInvite, referralId, referralStats } from '#lib/server/referrals.js';
 import { DOCS } from '#lib/docs.js';
 import { SITE_URL } from '#lib/site.js';
 
@@ -13,6 +13,7 @@ export const load = async ({ url, cookies }) => {
 	const session = readSession(cookies);
 	const access = readAccess(cookies);
 	const ref = Number(url.searchParams.get('ref') ?? 0);
+	const visitorId = referralId(cookies);
 	if (Number.isFinite(ref) && ref > 0) {
 		cookies.set('mn-ref', String(ref), {
 			path: '/',
@@ -21,7 +22,9 @@ export const load = async ({ url, cookies }) => {
 			secure: process.env.NODE_ENV === 'production',
 			maxAge: 60 * 60 * 24 * 30
 		});
-		if (access) await recordInvite(ref, access.uid);
+		// Record the visit even before a pass is activated. A later Stars
+		// payment converts the same id (see /api/stars).
+		if (visitorId) await recordInvite(ref, visitorId);
 	}
 
 	const docs = DOCS.map((doc) => ({
@@ -32,6 +35,7 @@ export const load = async ({ url, cookies }) => {
 
 	const plan = access?.plan ?? 'free';
 	const times = access ? (await getUsage(access.uid)).used : [];
+	const referrer = visitorId ?? 0;
 	return {
 		daily: dailyLimit(times, PRO_DAILY_LIMIT),
 		user: session && { name: session.name, provider: session.provider },
@@ -43,9 +47,9 @@ export const load = async ({ url, cookies }) => {
 		usage: access ? await usageOf(access) : { used: 0, limit: 0, unlimited: false },
 		docs,
 		referral: {
-			code: access?.uid ?? 0,
-			url: access ? `${SITE_URL}/profile?ref=${access.uid}` : '',
-			stats: access ? await referralStats(access.uid) : { invited: 0, converted: 0 }
+			code: referrer,
+			url: referrer ? `${SITE_URL}/profile?ref=${referrer}` : '',
+			stats: referrer ? await referralStats(referrer) : { invited: 0, converted: 0 }
 		}
 	};
 };

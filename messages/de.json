@@ -231,6 +231,7 @@
 	"profileWatermarkText": "Lege das Standard-Wasserzeichen für deine Exporte fest. Eigene Bilder sind für Admins und Max-Abonnenten verfügbar.",
 	"profileReferral": "Freunde einladen",
 	"profileReferralText": "Teile deinen Link. Wenn jemand über ihn ein Abo aktiviert, wird es hier gezählt.",
+	"profileReferralLogin": "Melde dich mit Telegram oder Google an, um deinen Einladungslink zu erhalten.",
 	"profileInvited": "Eingeladen",
 	"profileConverted": "Mit Abo",
 	"profileCopy": "Link kopieren",
