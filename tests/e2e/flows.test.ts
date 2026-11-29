@@ -1,0 +1,420 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { createHmac } from 'node:crypto';
+
+const BOT_TOKEN = 'flows-bot-token';
+const port = 5600 + Math.floor(Math.random() * 400);
+const dataPort = port + 500;
+const origin = `http://127.0.0.1:${port}`;
+const dataUrl = `http://127.0.0.1:${dataPort}`;
+
+const usage = new Map<number, number[]>();
+const events: { uid: number; role: string; kind: string; target: string; at: number }[] = [];
+const invites = new Map<
+	string,
+	{
+		telegramId: number;
+		createdBy: number;
+		createdAt: number;
+		expiresAt: number;
+		usedAt?: number;
+		revokedAt?: number;
+	}
+>();
+const referrals = new Map<number, { invited: number; converted: number }>();
+
+let server: ReturnType<typeof Bun.spawn> | undefined;
+let mockApi: ReturnType<typeof Bun.serve> | undefined;
+
+const cookie = (plan: string, uid: number) => {
+	const payload = Buffer.from(JSON.stringify({ uid, plan, exp: Date.now() + 3_600_000 })).toString(
+		'base64url'
+	);
+	const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+	return `mn-access=${payload}.${signature}`;
+};
+
+const sessionCookie = (uid: number, username = 'tester') => {
+	const body = Buffer.from(
+		JSON.stringify({
+			sub: String(uid),
+			name: username,
+			provider: 'telegram',
+			exp: Date.now() + 3_600_000
+		})
+	).toString('base64url');
+	const signature = createHmac('sha256', BOT_TOKEN).update(body).digest('base64url');
+	return `mn-session=${body}.${signature}`;
+};
+
+function signedInitData(uid: number) {
+	const params = new URLSearchParams({
+		auth_date: '1',
+		user: JSON.stringify({ id: uid, first_name: 'Tester', username: 'tester' })
+	});
+	const check = [...params.entries()]
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([key, value]) => `${key}=${value}`)
+		.join('\n');
+	const secret = createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+	params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
+	return params.toString();
+}
+
+const request = (path: string, init: RequestInit = {}) =>
+	fetch(`${origin}${path}`, { ...init, signal: AbortSignal.timeout(30_000) });
+
+const json = (path: string, method: string, body: unknown, headers: Record<string, string> = {}) =>
+	request(path, {
+		method,
+		headers: { 'content-type': 'application/json', ...headers },
+		body: JSON.stringify(body)
+	});
+
+const formPost = (path: string, cookieValue: string) =>
+	request(path, {
+		method: 'POST',
+		redirect: 'manual',
+		headers: {
+			'content-type': 'application/x-www-form-urlencoded',
+			cookie: cookieValue
+		},
+		body: ''
+	});
+
+beforeAll(async () => {
+	mockApi = Bun.serve({
+		port: dataPort,
+		async fetch(req) {
+			const url = new URL(req.url);
+			const body = req.method === 'GET' ? {} : await req.json().catch(() => ({}));
+			if (url.pathname === '/usage') {
+				const uid = Number(url.searchParams.get('uid') ?? body.uid ?? 0);
+				if (req.method === 'POST') {
+					usage.set(uid, [...(usage.get(uid) ?? []), Date.now()]);
+					return Response.json({ ok: true });
+				}
+				const times = usage.get(uid) ?? [];
+				return Response.json({ used: times.length, exported: 0, usedAt: times });
+			}
+			if (url.pathname === '/event' && req.method === 'POST') {
+				events.push({
+					uid: Number(body.uid ?? 0),
+					role: String(body.role ?? 'free'),
+					kind: String(body.kind),
+					target: String(body.target ?? ''),
+					at: Number(body.at ?? Date.now())
+				});
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/telemetry') {
+				const byKind = new Map<string, number>();
+				const byRole = new Map<string, number>();
+				for (const event of events) {
+					byKind.set(event.kind, (byKind.get(event.kind) ?? 0) + 1);
+					byRole.set(event.role, (byRole.get(event.role) ?? 0) + 1);
+				}
+				return Response.json({
+					total: events.length,
+					uniqueUsers: new Set(events.map((event) => event.uid)).size,
+					series: [],
+					byKind: [...byKind],
+					byRole: [...byRole],
+					byTarget: [],
+					recent: events.slice(-50)
+				});
+			}
+			if (url.pathname === '/editor-invite' && req.method === 'POST') {
+				const code = String(body.code);
+				invites.set(code, {
+					telegramId: Number(body.telegramId),
+					createdBy: Number(body.createdBy),
+					createdAt: Date.now(),
+					expiresAt: Date.now() + Number(body.days ?? 7) * 86_400_000
+				});
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/editor-invite' && req.method === 'GET') {
+				const invite = invites.get(String(url.searchParams.get('code')));
+				return invite ? Response.json(invite) : new Response('not found', { status: 404 });
+			}
+			if (url.pathname === '/editor-invites') {
+				return Response.json({
+					invites: [...invites].map(([code, value]) => ({ code, ...value }))
+				});
+			}
+			if (url.pathname === '/referrals' && req.method === 'GET') {
+				const row = referrals.get(Number(url.searchParams.get('uid'))) ?? {
+					invited: 0,
+					converted: 0
+				};
+				return Response.json(row);
+			}
+			if (url.pathname === '/referral/invite' && req.method === 'POST') {
+				const row = referrals.get(Number(body.referrer)) ?? { invited: 0, converted: 0 };
+				row.invited++;
+				referrals.set(Number(body.referrer), row);
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/referral/convert' && req.method === 'POST') {
+				const row = referrals.get(Number(body.referrer)) ?? { invited: 0, converted: 0 };
+				row.converted++;
+				referrals.set(Number(body.referrer), row);
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/editor-invite/redeem' && req.method === 'POST') {
+				const invite = invites.get(String(body.code));
+				if (!invite || invite.usedAt || invite.revokedAt || invite.expiresAt < Date.now()) {
+					return new Response('unavailable', { status: 409 });
+				}
+				if (invite.telegramId !== Number(body.telegramId)) {
+					return new Response('wrong user', { status: 403 });
+				}
+				invite.usedAt = Date.now();
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/editor-invite/revoke' && req.method === 'POST') {
+				const invite = invites.get(String(body.code));
+				if (invite) invite.revokedAt = Date.now();
+				return Response.json({ ok: true });
+			}
+			return new Response('not found', { status: 404 });
+		}
+	});
+	server = Bun.spawn(['bun', 'run', 'dev', '--', '--port', String(port), '--host', '127.0.0.1'], {
+		cwd: process.cwd(),
+		env: {
+			...process.env,
+			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+			ADMIN_TELEGRAM_IDS: '42',
+			MN_DATA_API_URL: dataUrl,
+			MN_PRO_DAILY_LIMIT: '2',
+			MOCK_MODE: 'true',
+			GOOGLE_CLIENT_ID: 'x',
+			GOOGLE_CLIENT_SECRET: 'y',
+			GOOGLE_REDIRECT_URI: `${origin}/auth/google/callback`
+		},
+		stdout: 'ignore',
+		stderr: 'ignore'
+	});
+	for (let attempt = 0; attempt < 80; attempt++) {
+		try {
+			if ((await fetch(origin, { signal: AbortSignal.timeout(1000) })).ok) return;
+		} catch {
+			// not ready
+		}
+		await Bun.sleep(250);
+	}
+	throw new Error('Dev server did not become ready');
+}, 90_000);
+
+afterAll(() => {
+	server?.kill();
+	mockApi?.stop();
+}, 10_000);
+
+describe('usage and quota', () => {
+	test('GET /api/usage reports the plan and limit', async () => {
+		const anonymous = await (await request('/api/usage')).json();
+		expect(anonymous).toMatchObject({
+			access: null,
+			usage: { used: 0, limit: 0, unlimited: false }
+		});
+		const pro = await (
+			await request('/api/usage', { headers: { cookie: cookie('pro', 5) } })
+		).json();
+		expect(pro).toMatchObject({ access: { plan: 'pro' }, usage: { limit: 2, unlimited: false } });
+	});
+
+	test('Pro opens are counted and denied once the daily limit is reached', async () => {
+		const headers = { cookie: cookie('pro', 5) };
+		for (let i = 0; i < 2; i++) {
+			const result = await (await request('/api/usage', { method: 'POST', headers })).json();
+			expect(result).toMatchObject({ allowed: true, used: i + 1, limit: 2 });
+		}
+		const exhausted = await (await request('/api/usage', { method: 'POST', headers })).json();
+		expect(exhausted).toMatchObject({ allowed: false, used: 2, limit: 2 });
+	});
+
+	test('Max, editor and admin never consume quota', async () => {
+		for (const [plan, uid] of [
+			['max', 6],
+			['editor', 7],
+			['admin', 42]
+		] as const) {
+			const headers = { cookie: cookie(plan, uid) };
+			const before = await (await request('/api/usage', { headers })).json();
+			expect(before.usage.unlimited).toBe(true);
+			for (let i = 0; i < 3; i++) {
+				const taken = await (await request('/api/usage', { method: 'POST', headers })).json();
+				expect(taken.allowed).toBe(true);
+				expect(taken.unlimited).toBe(true);
+			}
+		}
+	});
+
+	test('unauthenticated POST does not consume usage', async () => {
+		const result = await (await request('/api/usage', { method: 'POST' })).json();
+		expect(result).toMatchObject({ allowed: false, used: 0, limit: 0 });
+	});
+});
+
+describe('Telegram WebApp login', () => {
+	test('a valid Mini App launch creates a signed session', async () => {
+		const response = await json('/api/telegram/webapp', 'POST', { initData: signedInitData(777) });
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ ok: true, uid: 777, admin: false });
+		expect(response.headers.get('set-cookie')).toContain('mn-session=');
+	});
+
+	test('an admin launch also gets an admin pass', async () => {
+		const response = await json('/api/telegram/webapp', 'POST', { initData: signedInitData(42) });
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ admin: true });
+		expect(response.headers.get('set-cookie')).toContain('mn-access=');
+	});
+
+	test('/api/me reports the WebApp session', async () => {
+		const response = await request('/api/me', {
+			headers: { cookie: sessionCookie(777, 'tester') }
+		});
+		expect(await response.json()).toMatchObject({
+			user: { sub: '777', name: 'tester', provider: 'telegram' }
+		});
+	});
+
+	test('/auth/logout clears the session', async () => {
+		const response = await request('/auth/logout', {
+			redirect: 'manual',
+			headers: { cookie: sessionCookie(777) }
+		});
+		expect(response.status).toBe(302);
+		expect(response.headers.get('set-cookie')).toContain('mn-session=;');
+	});
+});
+
+describe('editor invites', () => {
+	let code = '';
+	const adminCookie = cookie('admin', 42);
+
+	test('an admin creates an invite bound to a Telegram id', async () => {
+		const response = await json(
+			'/api/admin/editor-invites',
+			'POST',
+			{ telegramId: 900, days: 7 },
+			{
+				cookie: adminCookie
+			}
+		);
+		expect(response.status).toBe(200);
+		const data = await response.json();
+		code = data.invite.code;
+		expect(code).toMatch(/^[A-Za-z0-9_-]{12,}$/);
+		expect(data.invite.url).toContain(`/invite/${code}`);
+		expect(data.invite.telegramId).toBe(900);
+	});
+
+	test('only admins can list or create invites', async () => {
+		expect(
+			(await request('/api/admin/editor-invites', { headers: { cookie: cookie('editor', 7) } }))
+				.status
+		).toBe(403);
+		const bad = await json(
+			'/api/admin/editor-invites',
+			'POST',
+			{ telegramId: 0 },
+			{ cookie: adminCookie }
+		);
+		expect(bad.status).toBe(400);
+	});
+
+	test('the invite page refuses a different Telegram user', async () => {
+		const response = await request(`/invite/${code}`, {
+			headers: { cookie: sessionCookie(888, 'wrong') }
+		});
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('bound to a different Telegram');
+	});
+
+	test('the bound user redeems a one-time invite and gets editor access', async () => {
+		const response = await formPost(`/invite/${code}`, sessionCookie(900, 'editor'));
+		const result = await response.json();
+		expect(result).toMatchObject({ type: 'redirect', status: 302, location: '/profile' });
+		expect(response.headers.get('set-cookie')).toContain('mn-access=');
+	});
+
+	test('a used invite cannot be redeemed again', async () => {
+		const response = await formPost(`/invite/${code}`, sessionCookie(900, 'editor'));
+		const result = await response.json();
+		expect(result).toMatchObject({ type: 'failure', status: 409 });
+	});
+
+	test('revoked invites cannot be redeemed', async () => {
+		const created = await json(
+			'/api/admin/editor-invites',
+			'POST',
+			{ telegramId: 901 },
+			{
+				cookie: adminCookie
+			}
+		);
+		const nextCode = (await created.json()).invite.code as string;
+		expect(
+			(
+				await json(
+					'/api/admin/editor-invites',
+					'DELETE',
+					{ code: nextCode },
+					{ cookie: adminCookie }
+				)
+			).status
+		).toBe(200);
+		const redeemed = await formPost(`/invite/${nextCode}`, sessionCookie(901));
+		const result = await redeemed.json();
+		expect(result).toMatchObject({ type: 'failure', status: 409 });
+	});
+});
+
+describe('telemetry', () => {
+	test('app opens and brand renders are recorded and visible to admins', async () => {
+		await request('/viz', { headers: { cookie: cookie('pro', 5) } });
+		await json(
+			'/api/brand/render',
+			'POST',
+			{ line1: 'TEST', line2: 'NEWS' },
+			{
+				cookie: cookie('max', 6)
+			}
+		);
+		const response = await request('/api/admin/telemetry?days=7', {
+			headers: { cookie: cookie('admin', 42) }
+		});
+		expect(response.status).toBe(200);
+		const body = await response.json();
+		const kinds = new Map<string, number>(body.byKind);
+		expect(kinds.get('app_open')).toBeGreaterThan(0);
+		expect(kinds.get('brand_render')).toBeGreaterThan(0);
+		expect(body.recent.some((event: any) => event.kind === 'brand_render')).toBe(true);
+	});
+
+	test('telemetry stays hidden from editors and Max users', async () => {
+		for (const pass of [cookie('editor', 7), cookie('max', 6), cookie('pro', 5)]) {
+			const response = await request('/api/admin/telemetry', { headers: { cookie: pass } });
+			expect(response.status).toBe(403);
+		}
+	});
+});
+
+describe('referrals', () => {
+	test('invite and stats round-trip through the data API', async () => {
+		const referrerPass = cookie('pro', 11);
+		const visitorPass = cookie('pro', 99);
+		expect(
+			(await json('/api/referrals', 'POST', { ref: 11 }, { cookie: visitorPass })).status
+		).toBe(200);
+		const body = await (
+			await request('/api/referrals', { headers: { cookie: referrerPass } })
+		).json();
+		expect(body.stats.invited).toBeGreaterThan(0);
+	});
+});
