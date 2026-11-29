@@ -9,6 +9,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import traceback
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -53,6 +54,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not authorize(self):
             return self.reply(401, {"error": "unauthorized"})
+        try:
+            return self.handle_get()
+        except Exception as error:
+            traceback.print_exc()
+            return self.reply(500, {"error": str(error)})
+
+    def handle_get(self):
         url = urlparse(self.path)
         query = parse_qs(url.query)
         try:
@@ -86,6 +94,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not authorize(self):
             return self.reply(401, {"error": "unauthorized"})
+        try:
+            return self.handle_post()
+        except Exception as error:
+            traceback.print_exc()
+            return self.reply(500, {"error": str(error)})
+
+    def handle_post(self):
         data = payload(self)
         url = urlparse(self.path)
         conn = psycopg2.connect(DATABASE_URL)
