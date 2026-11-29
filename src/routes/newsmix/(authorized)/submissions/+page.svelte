@@ -9,6 +9,7 @@
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 	import FluentEdit24Regular from '~icons/fluent/edit-24-regular';
 	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
+	import { formatDateTime } from '#lib/date.js';
 	import type { PageData, ActionData } from './$types';
 
 	interface Props {
@@ -45,16 +46,6 @@
 			default:
 				return FluentClock24Regular;
 		}
-	}
-
-	function formatDate(dateString: string) {
-		return new Date(dateString).toLocaleDateString('en-US', {
-			year: 'numeric',
-			month: 'short',
-			day: 'numeric',
-			hour: '2-digit',
-			minute: '2-digit'
-		});
 	}
 
 	function parseBloats(bloatsJson: string | null): string[] {
@@ -202,9 +193,9 @@
 							</div>
 
 							<div class="text-xs text-white/50">
-								Submitted {formatDate(String(creation.createdAt))}
+								Submitted {formatDateTime(String(creation.createdAt))}
 								{#if creation.reviewedAt}
-									• Reviewed {formatDate(String(creation.reviewedAt))}
+									• Reviewed {formatDateTime(String(creation.reviewedAt))}
 								{/if}
 							</div>
 						</div>
@@ -330,9 +321,9 @@
 							</div>
 
 							<div class="text-xs text-white/50">
-								Submitted {formatDate(String(edit.createdAt))}
+								Submitted {formatDateTime(String(edit.createdAt))}
 								{#if edit.reviewedAt}
-									• Reviewed {formatDate(String(edit.reviewedAt))}
+									• Reviewed {formatDateTime(String(edit.reviewedAt))}
 								{/if}
 							</div>
 						</div>

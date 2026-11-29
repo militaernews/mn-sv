@@ -4,12 +4,9 @@
 	import FluentEmojiCheckMark from '~icons/fluent-emoji/check-mark';
 	import FluentEmojiCrossMark from '~icons/fluent-emoji/cross-mark';
 	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
+	import { formatDateTime } from '#lib/date.js';
 
 	let { data } = $props();
-
-	function formatDate(date: Date) {
-		return new Date(date).toLocaleString('de-DE');
-	}
 
 	function formatValue(value: any): string {
 		if (value === null || value === undefined) return 'Not set';
@@ -123,9 +120,9 @@
 							<h3 class="text-xl font-semibold text-white">{source.channelName}</h3>
 							<p class="text-sm text-white/60">
 								{#if data.isAdmin}
-									Submitted by {user.email} on {formatDate(edit.createdAt)}
+									Submitted by {user.email} on {formatDateTime(edit.createdAt)}
 								{:else}
-									Submitted on {formatDate(edit.createdAt)}
+									Submitted on {formatDateTime(edit.createdAt)}
 								{/if}
 							</p>
 							{#if !data.isAdmin}
