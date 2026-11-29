@@ -7,6 +7,7 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import IconExternalLink from '~icons/lucide/external-link';
+	import IconLogOut from '~icons/lucide/log-out';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -112,6 +113,15 @@
 					class="mt-4 ml-5 inline-block text-sm font-bold text-[var(--accent)] hover:underline"
 				>
 					Admin & Telemetrie →
+				</a>
+			{/if}
+			{#if data.user}
+				<a
+					href="/auth/logout"
+					class="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+				>
+					<IconLogOut class="size-4" aria-hidden="true" />
+					{s('navLogout')}
 				</a>
 			{/if}
 		</section>
@@ -220,21 +230,37 @@
 			</h2>
 			<p class="mt-2 text-sm text-[var(--muted)]">{s('profileReferralText')}</p>
 			{#if data.referral.url}
-				<div class="mt-4 flex flex-wrap items-center gap-3">
-					<code class="min-w-0 flex-1 overflow-x-auto rounded-lg bg-[var(--bg-2)] p-3 text-xs"
+				<div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+					<code
+						class="min-w-0 flex-1 overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--bg-2)] p-3 text-xs"
 						>{data.referral.url}</code
 					>
-					<button class="btn btn-primary btn-sm" onclick={copyLink}>
+					<button class="btn shrink-0 btn-primary btn-sm" onclick={copyLink}>
 						{#if copied}<IconCheck class="size-4" />{:else}<IconCopy class="size-4" />{/if}
 						{copied ? s('profileCopied') : s('profileCopy')}
 					</button>
 				</div>
-				<p class="mt-3 text-sm text-[var(--muted)]">
-					{s('profileInvited')}: {data.referral.stats.invited} · {s('profileConverted')}: {data
-						.referral.stats.converted}
-				</p>
+				<div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
+					<div class="rounded-xl bg-[var(--bg-2)] p-3 text-center">
+						<strong class="block text-xl text-[var(--accent)]">{data.referral.stats.invited}</strong
+						>
+						<span class="text-xs text-[var(--muted)]">{s('profileInvited')}</span>
+					</div>
+					<div class="rounded-xl bg-[var(--bg-2)] p-3 text-center">
+						<strong class="block text-xl text-[var(--accent)]"
+							>{data.referral.stats.converted}</strong
+						>
+						<span class="text-xs text-[var(--muted)]">{s('profileConverted')}</span>
+					</div>
+				</div>
 			{:else}
-				<p class="mt-3 text-sm text-[var(--muted)]">{s('profileNoAccess')}</p>
+				<p class="mt-3 text-sm text-[var(--muted)]">{s('profileReferralLogin')}</p>
+				<a
+					href="/login?next=%2Fprofile"
+					class="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)]"
+				>
+					{s('navLogin')} →
+				</a>
 			{/if}
 		</section>
 	</main>

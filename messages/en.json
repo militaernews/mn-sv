@@ -231,6 +231,7 @@
 	"profileWatermarkText": "Set the default watermark for your exports. Custom images are available to admins and Max subscribers.",
 	"profileReferral": "Invite friends",
 	"profileReferralText": "Share your link. When someone activates a pass through it, it is counted here.",
+	"profileReferralLogin": "Sign in with Telegram or Google to get your invite link.",
 	"profileInvited": "Invited",
 	"profileConverted": "With a pass",
 	"profileCopy": "Copy link",

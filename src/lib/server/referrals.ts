@@ -1,5 +1,26 @@
 /** Referrals stored in the shared Postgres database (with a memory fallback). */
+import { createHash } from 'node:crypto';
+import type { Cookies } from '@sveltejs/kit';
+import { readSession } from './auth.js';
+import { readAccess } from './access.js';
 import { getReferrals, putReferral } from './dataApi.js';
+
+/**
+ * Stable numeric id for invitations. Paid users keep their Telegram uid so
+ * that invite and conversion use the same identity; other signed-in users get
+ * an id derived from their session.
+ */
+export function referralId(cookies: Cookies): number | null {
+	const access = readAccess(cookies);
+	if (access?.uid) return access.uid;
+	const session = readSession(cookies);
+	if (!session) return null;
+	if (session.provider === 'telegram' && /^\d+$/.test(session.sub)) return Number(session.sub);
+	return Number.parseInt(
+		createHash('sha256').update(`${session.provider}:${session.sub}`).digest('hex').slice(0, 8),
+		16
+	);
+}
 
 export async function recordInvite(referrer: number, visitor: number): Promise<void> {
 	if (!referrer || referrer === visitor) return;

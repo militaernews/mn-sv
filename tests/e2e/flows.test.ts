@@ -282,6 +282,16 @@ describe('Telegram WebApp login', () => {
 		});
 	});
 
+	test('the profile shows the invite link and logout for a signed-in user', async () => {
+		const response = await request('/profile', {
+			headers: { cookie: sessionCookie(777, 'tester') }
+		});
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('/profile?ref=');
+		expect(html).toContain('Log out');
+	});
+
 	test('/auth/logout clears the session', async () => {
 		const response = await request('/auth/logout', {
 			redirect: 'manual',
@@ -406,6 +416,27 @@ describe('telemetry', () => {
 });
 
 describe('referrals', () => {
+	test('a signed-in visitor without a pass is counted as invited', async () => {
+		const visitor = sessionCookie(555, 'visitor');
+		const visit = await request('/profile?ref=11', { headers: { cookie: visitor } });
+		expect(visit.status).toBe(200);
+		const body = await (
+			await request('/api/referrals', { headers: { cookie: cookie('pro', 11) } })
+		).json();
+		expect(body.stats.invited).toBeGreaterThan(0);
+	});
+
+	test('an anonymous visitor is not counted', async () => {
+		const before = await (
+			await request('/api/referrals', { headers: { cookie: cookie('pro', 11) } })
+		).json();
+		await request('/profile?ref=11');
+		const after = await (
+			await request('/api/referrals', { headers: { cookie: cookie('pro', 11) } })
+		).json();
+		expect(after.stats.invited).toBe(before.stats.invited);
+	});
+
 	test('invite and stats round-trip through the data API', async () => {
 		const referrerPass = cookie('pro', 11);
 		const visitorPass = cookie('pro', 99);

@@ -5,7 +5,6 @@
 	import IconMenu from '~icons/lucide/menu';
 	import IconX from '~icons/lucide/x';
 	import IconUser from '~icons/lucide/user-round';
-	import IconLogOut from '~icons/lucide/log-out';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
@@ -15,7 +14,7 @@
 
 	let menuOpen = $state(false);
 	let progress = $state(0);
-	let user = $state<{ name: string; provider: string } | null>(null);
+	let signedIn = $state(false);
 
 	const links = $derived([
 		{ href: '/', label: s('navHome') },
@@ -35,8 +34,8 @@
 	onMount(() => {
 		fetch('/api/me')
 			.then((response) => response.json())
-			.then((data: { user: { name: string; provider: string } | null }) => (user = data.user))
-			.catch(() => (user = null));
+			.then((data: { user: unknown }) => (signedIn = Boolean(data.user)))
+			.catch(() => (signedIn = false));
 		const update = () => {
 			const max = document.documentElement.scrollHeight - window.innerHeight;
 			progress = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
@@ -104,21 +103,14 @@
 			</nav>
 
 			<div class="flex items-center gap-1">
-				{#if user}
+				{#if signedIn}
 					<a
 						href="/profile"
-						class="hidden items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:flex"
+						class="hidden size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:grid"
 						title={s('profileTitle')}
+						aria-label={s('profileTitle')}
 					>
 						<IconUser class="size-4" aria-hidden="true" />
-						<span class="max-w-24 truncate">{user.name}</span>
-					</a>
-					<a
-						href="/auth/logout"
-						class="hidden size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:grid"
-						title={s('navLogout')}
-					>
-						<IconLogOut class="size-3.5" aria-hidden="true" />
 					</a>
 				{:else}
 					<a
@@ -175,12 +167,12 @@
 						</a>
 					{/each}
 					<a
-						href={user ? '/profile' : '/login'}
+						href={signedIn ? '/profile' : '/login'}
 						onclick={() => (menuOpen = false)}
 						class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)] px-3 py-2.5 text-sm font-bold text-[var(--accent)]"
 					>
 						<IconUser class="size-4" aria-hidden="true" />
-						{user ? s('profileTitle') : s('navLogin')}
+						{signedIn ? s('profileTitle') : s('navLogin')}
 					</a>
 				</div>
 			</nav>
