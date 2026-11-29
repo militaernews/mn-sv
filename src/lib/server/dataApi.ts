@@ -132,6 +132,52 @@ export async function readTelemetry(days = 14): Promise<Telemetry> {
 	}
 }
 
+/** Roles granted directly to an identity. Google uses email, Telegram its user id. */
+export type IdentityRole = 'admin' | 'editor';
+export interface IdentityRoleRow {
+	subject: string;
+	role: IdentityRole;
+	grantedAt: number;
+}
+
+export function roleSubject(session: {
+	provider: 'google' | 'telegram';
+	sub: string;
+	email?: string | null;
+}): string {
+	if (session.provider === 'google') {
+		const email = session.email?.trim().toLowerCase();
+		return email ? `email:${email}` : `google:${session.sub}`;
+	}
+	return `tg:${session.sub}`;
+}
+
+export async function getRole(subject: string): Promise<IdentityRole | null> {
+	if (!base()) return null;
+	// Network errors must not be mistaken for a revoked grant.
+	const data = (await call(`/role?subject=${encodeURIComponent(subject.toLowerCase())}`)) as {
+		role: IdentityRole | null;
+	};
+	return data.role === 'admin' || data.role === 'editor' ? data.role : null;
+}
+
+export async function listRoles(): Promise<IdentityRoleRow[]> {
+	if (!base()) return [];
+	try {
+		const data = (await call('/roles')) as { roles: IdentityRoleRow[] };
+		return data.roles ?? [];
+	} catch {
+		return [];
+	}
+}
+
+export async function setRole(subject: string, role: IdentityRole | null): Promise<void> {
+	await call('/role', {
+		method: 'POST',
+		body: JSON.stringify({ subject: subject.toLowerCase(), role: role ?? '' })
+	});
+}
+
 export interface EditorInvite {
 	code: string;
 	telegramId: number;

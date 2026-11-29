@@ -274,5 +274,19 @@
 	"pricingRequired": "Dieses Werkzeug erfordert ein Abo. Mit Telegram Stars kannst du Pro oder Max freischalten.",
 	"aboutErr": "ERR (TGStat)",
 	"aboutErr24": "ERR24 (TGStat)",
-	"aboutTgstat": "Alle Zahlen bei TGStat"
+	"aboutTgstat": "Alle Zahlen bei TGStat",
+	"adminRolesTitle": "Identitätsrollen",
+	"adminRolesText": "Direkte Vergaben für Google-E-Mails und Telegram-IDs. Beide Anmeldungen sind gleichwertig.",
+	"adminRolesProvider": "Anbieter",
+	"adminRolesGoogle": "Google-E-Mail",
+	"adminRolesTelegram": "Telegram-ID",
+	"adminRolesValue": "E-Mail / ID",
+	"adminRolesRole": "Rolle",
+	"adminRolesAdminLabel": "Admin",
+	"adminRolesEditorLabel": "Redakteur",
+	"adminRolesGrant": "Vergeben",
+	"adminRolesNone": "Entfernen",
+	"adminRolesList": "Aktuelle Vergaben",
+	"adminRolesEmpty": "Noch keine direkten Vergaben.",
+	"adminRolesInvalid": "Bitte eine gültige E-Mail oder Telegram-ID eingeben."
 }

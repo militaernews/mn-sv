@@ -45,6 +45,9 @@ SCHEMA = (
     """create table if not exists mn_rewards (
          uid bigint not null, kind text not null, granted_at bigint not null,
          primary key (uid, kind))""",
+    """create table if not exists mn_roles (
+         subject text primary key, role text not null check (role in ('admin', 'editor')),
+         granted_at bigint not null)""",
 )
 
 
@@ -242,6 +245,28 @@ class Handler(BaseHTTPRequestHandler):
                             "redeemedAt": row[3],
                         },
                     )
+                if url.path == "/role":
+                    subject = query.get("subject", [""])[0].strip().lower()[:320]
+                    if not subject:
+                        return self.reply(400, {"error": "missing subject"})
+                    cur.execute(
+                        "select role from mn_roles where subject=%s", (subject,)
+                    )
+                    row = cur.fetchone()
+                    return self.reply(200, {"role": row[0] if row else None})
+                if url.path == "/roles":
+                    cur.execute(
+                        "select subject, role, granted_at from mn_roles order by granted_at desc"
+                    )
+                    return self.reply(
+                        200,
+                        {
+                            "roles": [
+                                {"subject": row[0], "role": row[1], "grantedAt": row[2]}
+                                for row in cur.fetchall()
+                            ]
+                        },
+                    )
                 if url.path == "/editor-invites":
                     cur.execute(
                         """select code, telegram_id, created_by, created_at, expires_at, used_at, revoked_at
@@ -316,6 +341,25 @@ class Handler(BaseHTTPRequestHandler):
                         "POST", url.path, {}, data, cur, conn
                     )
                     return self.reply(status, result)
+                if url.path == "/role":
+                    subject = str(data.get("subject") or "").strip().lower()[:320]
+                    role = str(data.get("role") or "").strip().lower()
+                    valid = subject.startswith("email:") or subject.startswith("tg:")
+                    if not valid or role not in ("admin", "editor", ""):
+                        return self.reply(400, {"error": "invalid role grant"})
+                    if role:
+                        now = int(datetime.now(timezone.utc).timestamp())
+                        cur.execute(
+                            """insert into mn_roles (subject, role, granted_at)
+                               values (%s, %s, %s)
+                               on conflict (subject) do update set role=excluded.role,
+                                 granted_at=excluded.granted_at""",
+                            (subject, role, now),
+                        )
+                    else:
+                        cur.execute("delete from mn_roles where subject=%s", (subject,))
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
                 if url.path == "/gift/create":
                     code = str(data.get("code") or "")[:64]
                     kind = str(data.get("kind") or "pro")

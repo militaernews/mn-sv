@@ -4,8 +4,11 @@ import { adminUid, requireAdmin } from '#lib/server/admin.js';
 import {
 	createEditorInvite,
 	listEditorInvites,
+	listRoles,
 	revokeEditorInvite,
-	type EditorInvite
+	setRole,
+	type EditorInvite,
+	type IdentityRoleRow
 } from '#lib/server/dataApi.js';
 import { readAdminTelemetry, track } from '#lib/server/telemetry.js';
 import { SITE_URL } from '#lib/site.js';
@@ -19,10 +22,35 @@ export const load = async ({ request, cookies }) => {
 		...invite,
 		url: `${SITE_URL}/invite/${invite.code}`
 	}));
-	return { telemetry, invites, adminUid: adminUid(cookies) };
+	const roles: IdentityRoleRow[] = await listRoles();
+	return { telemetry, invites, roles, adminUid: adminUid(cookies) };
 };
 
 export const actions = {
+	setIdentityRole: async ({ request, cookies }) => {
+		requireAdmin(request, cookies);
+		const form = await request.formData();
+		const provider = String(form.get('provider') ?? 'google');
+		const value = String(form.get('value') ?? '').trim();
+		const role = String(form.get('role') ?? '');
+		let subject: string;
+		if (value.startsWith('email:') || value.startsWith('tg:')) {
+			// Revoke forms post the stored subject verbatim.
+			subject = value.toLowerCase();
+		} else if (provider === 'telegram') {
+			const id = Number(value);
+			if (!Number.isInteger(id) || id <= 0) return fail(400, { message: 'adminRolesInvalid' });
+			subject = `tg:${id}`;
+		} else {
+			if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))
+				return fail(400, { message: 'adminRolesInvalid' });
+			subject = `email:${value.toLowerCase()}`;
+		}
+		if (!['admin', 'editor', ''].includes(role)) return fail(400, { message: 'adminRolesInvalid' });
+		await setRole(subject, role === '' ? null : (role as 'admin' | 'editor'));
+		await track(request, cookies, 'identity_role_set', subject, { role: role || 'none' });
+		return { success: true };
+	},
 	create: async ({ request, cookies }) => {
 		requireAdmin(request, cookies);
 		const form = await request.formData();

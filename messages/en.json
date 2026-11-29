@@ -274,5 +274,19 @@
 	"pricingRequired": "This tool requires a subscription. Unlock Pro or Max with Telegram Stars.",
 	"aboutErr": "ERR (TGStat)",
 	"aboutErr24": "ERR24 (TGStat)",
-	"aboutTgstat": "All figures on TGStat"
+	"aboutTgstat": "All figures on TGStat",
+	"adminRolesTitle": "Identity roles",
+	"adminRolesText": "Direct grants for Google emails and Telegram IDs. Both sign-in methods are treated the same.",
+	"adminRolesProvider": "Provider",
+	"adminRolesGoogle": "Google email",
+	"adminRolesTelegram": "Telegram ID",
+	"adminRolesValue": "Email / ID",
+	"adminRolesRole": "Role",
+	"adminRolesAdminLabel": "Admin",
+	"adminRolesEditorLabel": "Redakteur",
+	"adminRolesGrant": "Grant",
+	"adminRolesNone": "Remove",
+	"adminRolesList": "Current grants",
+	"adminRolesEmpty": "No direct grants yet.",
+	"adminRolesInvalid": "Enter a valid email or Telegram ID."
 }
