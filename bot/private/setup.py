@@ -1,15 +1,26 @@
 """Admin-only /set_cmd: keep commands, name and profile photo in sync."""
 import logging
 
-from telegram import Bot, BotCommand, BotCommandScopeChat, InputProfilePhotoStatic, Update
+from telegram import (
+    Bot,
+    BotCommand,
+    BotCommandScopeChat,
+    InputProfilePhotoStatic,
+    MenuButtonWebApp,
+    Update,
+    WebAppInfo,
+)
 from telegram.error import BadRequest, TelegramError
 from telegram.ext import CommandHandler, ContextTypes
 
-from settings.config import ADMINS, BOT_NAME, PROFILE_PHOTO
+from settings.config import ADMINS, BOT_NAME, PROFILE_PHOTO, SITE_URL
 
 logger = logging.getLogger(__name__)
 
-PUBLIC_COMMANDS = (("start", "Open the MilitärNews login page"),)
+PUBLIC_COMMANDS = (
+    ("start", "Open the MilitärNews login page"),
+    ("webapp", "Open the MilitärNews WebApp"),
+)
 ADMIN_COMMANDS = PUBLIC_COMMANDS + (("set_cmd", "Refresh name, photo and commands"),)
 
 
@@ -44,6 +55,17 @@ async def apply_profile(bot: Bot, admin_chat_id: int | None = None) -> tuple[lis
     except (OSError, BadRequest, TelegramError) as error:
         logger.warning("Could not set profile photo from %s: %s", PROFILE_PHOTO, error)
         failed.append("photo")
+
+    try:
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(
+                BOT_NAME, WebAppInfo(f"{SITE_URL}/auth/webapp")
+            )
+        )
+        done.append("menu button")
+    except (BadRequest, TelegramError) as error:
+        logger.warning("Could not set menu button: %s", error)
+        failed.append("menu button")
     return done, failed
 
 

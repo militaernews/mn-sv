@@ -1,0 +1,30 @@
+import { error, json } from '@sveltejs/kit';
+import { createSession } from '#lib/server/auth.js';
+import { accessForAdmin, setAccess } from '#lib/server/access.js';
+import { verifyTelegram } from '#lib/server/tg.js';
+
+export const prerender = false;
+
+/** Sign in from a Telegram Mini App with verified WebApp initData. */
+export async function POST({ request, cookies }) {
+	const body = (await request.json().catch(() => ({}))) as { initData?: string };
+	const initData = String(body.initData ?? '');
+	const uid = verifyTelegram(initData);
+	if (uid === null) throw error(401, 'Invalid Telegram launch data');
+
+	const params = new URLSearchParams(initData);
+	let profile: { username?: string; first_name?: string } = {};
+	try {
+		profile = JSON.parse(params.get('user') ?? '{}');
+	} catch {
+		// Name is cosmetic; the verified id is what matters.
+	}
+	createSession(cookies, {
+		sub: String(uid),
+		name: profile.username || profile.first_name || `User ${uid}`,
+		provider: 'telegram'
+	});
+	const admin = accessForAdmin(uid);
+	if (admin) setAccess(cookies, admin);
+	return json({ ok: true, uid, admin: Boolean(admin) });
+}

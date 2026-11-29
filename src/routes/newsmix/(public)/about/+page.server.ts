@@ -1,3 +1,3 @@
 // @ts-nocheck - migrated from the standalone Newsmix app.
-// prerendered content can only be updated by building and deploying a new version of the application.
-export const prerender = true;
+// Gated by the paid-pass check in hooks, so this page renders per request.
+export const prerender = false;

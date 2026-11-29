@@ -16,7 +16,7 @@ const UNLIMITED = ['admin', 'editor', 'max'];
 export function verifyPassToken(token: string): Caller | null {
 	if (!token) return null;
 	const [payload, signature] = token.split('.');
-	if (!payload || !signature || !secret()) return null;
+	if (!payload || !signature) return null;
 	const expected = createHmac('sha256', secret()).update(payload).digest('base64url');
 	if (expected !== signature) return null;
 	try {
