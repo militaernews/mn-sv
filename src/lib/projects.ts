@@ -7,6 +7,7 @@ export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
 
 export const CONTACT = 'https://t.me/MilitaernewsKontakt';
+export const SUPPORT_USERNAME = 'MilitaernewsKontakt';
 
 /** All MilitärNews channels: language editions, regional feeds and specials */
 export interface Channel {
