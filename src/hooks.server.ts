@@ -31,6 +31,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const requestId = REQUEST_ID.test(supplied) ? supplied.slice(0, 16) : randomUUID().slice(0, 12);
 	event.locals.requestId = requestId;
 
+	// A signed-in free user sees the app gate; only anonymous visitors go to /login.
+	const siteSession = readSession(event.cookies);
+	const anonymous = !siteSession;
 	const isNewsmix = path === '/newsmix' || path.startsWith('/newsmix/');
 	if (isNewsmix) {
 		// Newsmix keeps its own session cookie in the shared app.
@@ -47,13 +50,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const publicRoute = NEWSMIX_PUBLIC.some((base) => path === base || path.startsWith(`${base}/`));
 		if (!publicRoute && !readAccess(event.cookies)) {
 			if (path.includes('/api/')) error(403, 'A paid pass is required');
-			redirect(302, `/login?next=${encodeURIComponent(path)}`);
+			if (anonymous) redirect(302, `/login?next=${encodeURIComponent(path)}`);
 		}
 	} else if (
 		!path.includes('/api/') &&
 		PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))
 	) {
-		if (!readAccess(event.cookies)) redirect(302, `/login?next=${encodeURIComponent(path)}`);
+		if (!readAccess(event.cookies) && anonymous) {
+			redirect(302, `/login?next=${encodeURIComponent(path)}`);
+		}
 	}
 
 	const response = await resolve(event);
