@@ -1,0 +1,2 @@
+python-telegram-bot==22.7
+ptbkit @ https://github.com/militaernews/ptb-kit/archive/refs/tags/v0.3.0.tar.gz
