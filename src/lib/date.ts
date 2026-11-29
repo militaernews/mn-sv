@@ -30,6 +30,20 @@ const DATED_MONTH = new RegExp(
 	'gi'
 );
 
+/** Date and 24-hour time, e.g. `26 NOV 2026, 22:15`, with English months in both languages. */
+export function formatDateTime(value: string | number | Date | null | undefined): string {
+	if (value === null || value === undefined || value === '') return '';
+	const day = formatDate(value);
+	const text = String(value);
+	const date =
+		value instanceof Date || typeof value === 'number' || /^\d{4}-\d{2}-\d{2}/.test(text)
+			? new Date(value)
+			: new Date(NaN);
+	if (Number.isNaN(date.getTime())) return day;
+	const pad = (part: number) => String(part).padStart(2, '0');
+	return `${day}, ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function formatDate(value: string | number | Date | null | undefined): string {
 	if (value === null || value === undefined || value === '') return '';
 	const text = String(value);
