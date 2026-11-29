@@ -1,9 +1,7 @@
 // @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/favorites/+page.server.ts
 import type { PageServerLoad } from './$types';
-import { db } from '#mix/server/db';
-import { sources } from '#mix/server/schema';
-import { inArray } from 'drizzle-orm';
+import { listSourcesByIds } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -27,18 +25,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			};
 		}
 
-		const results = await db
-			.select({
-				channelId: sources.channelId,
-				channelName: sources.channelName,
-				username: sources.username,
-				bias: sources.bias,
-				invite: sources.invite,
-				avatarFileId: sources.avatar
-			})
-			.from(sources)
-			.where(inArray(sources.channelId, ids))
-			.orderBy(sources.channelName);
+		const results = await listSourcesByIds(ids);
 
 		const avatarUrls = await getAvatarUrlsByFileIds(results.map((r) => r.avatarFileId));
 

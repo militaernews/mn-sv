@@ -2,9 +2,7 @@
 // src/routes/api/avatar/[key]/+server.ts
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '#mix/server/db';
-import { files } from '#mix/server/schema';
-import { eq } from 'drizzle-orm';
+import { listFiles } from '#mix/server/newsmixApi';
 import { getSignedDownloadUrl } from '#mix/server/backblaze';
 
 export const GET: RequestHandler = async ({ params, setHeaders }) => {
@@ -16,9 +14,7 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 
 	try {
 		// Find the file record
-		const fileRecord = await db.query.files.findFirst({
-			where: eq(files.key, key)
-		});
+		const fileRecord = (await listFiles({ key }))[0];
 
 		if (!fileRecord) {
 			throw error(404, 'File not found');

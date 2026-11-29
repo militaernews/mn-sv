@@ -4,10 +4,9 @@
 // (routes/(public)/auth/callback/telegram) and the Telegram WebApp bootstrap
 // (routes/(public)/auth/webapp), which verify a Telegram user two different
 // ways but then need identical find-or-create + admin-sync behavior.
-import { db } from './db';
-import { users, type User } from './schema';
+import { getUser, insertUser, updateUser } from './newsmixApi';
+import type { User } from './schema';
 const env = process.env;
-import { eq } from 'drizzle-orm';
 import crypto from 'crypto';
 
 function adminTelegramIds(): Set<number> {
@@ -24,26 +23,25 @@ export async function syncTelegramUser(
 	telegramId: number,
 	profile: { username: string | null; picture: string | null }
 ): Promise<User> {
-	const [existing] = await db.select().from(users).where(eq(users.telegramId, telegramId));
+	const existing = await getUser({ telegramId });
 	const isAdmin = adminTelegramIds().has(telegramId);
 
 	if (!existing) {
 		const id = crypto.randomUUID();
-		await db.insert(users).values({
+		await insertUser({
 			id,
 			telegramId,
 			username: profile.username,
 			picture: profile.picture,
 			isAdmin
 		});
-		const [created] = await db.select().from(users).where(eq(users.id, id));
-		return created;
+		return (await getUser({ id })) as User;
 	}
 
 	// Keep admin status in sync with ADMIN_TELEGRAM_IDS on every login,
 	// mirroring ptb-nn's ADMINS list (which can change independently).
 	if (existing.isAdmin !== isAdmin) {
-		await db.update(users).set({ isAdmin }).where(eq(users.id, existing.id));
+		await updateUser(existing.id, { isAdmin });
 		existing.isAdmin = isAdmin;
 	}
 	return existing;

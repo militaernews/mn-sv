@@ -15,9 +15,7 @@ const S3_SECRET_KEY = env.S3_SECRET_KEY ?? '';
 const S3_BUCKET = env.S3_BUCKET ?? '';
 const S3_REGION = env.S3_REGION ?? '';
 const S3_ENDPOINT = env.S3_ENDPOINT ?? '';
-import { db } from './db';
-import { files } from './schema';
-import { eq, inArray } from 'drizzle-orm';
+import { deleteFile, listFiles } from './newsmixApi';
 
 let _s3Client: S3Client | null = null;
 function s3Client(): S3Client {
@@ -252,8 +250,7 @@ export async function getSignedDownloadUrlShort(key: string): Promise<string> {
 export async function deleteFileFromStorage(fileId: string) {
 	try {
 		// Get file info
-		const [file] = await db.select().from(files).where(eq(files.id, fileId)).limit(1);
-
+		const file = (await listFiles({ id: fileId }))[0];
 		if (!file) return;
 
 		// Delete from B2
@@ -264,7 +261,7 @@ export async function deleteFileFromStorage(fileId: string) {
 		await s3Client().send(deleteCommand);
 
 		// Delete from database
-		await db.delete(files).where(eq(files.id, fileId));
+		await deleteFile(fileId);
 	} catch (error) {
 		console.error('Error deleting file:', error);
 		// Don't throw - we still want the operation to succeed even if file deletion fails
@@ -282,7 +279,7 @@ export async function getAvatarUrlsByFileIds(
 	const urls = new Map<string, string>();
 	if (ids.length === 0) return urls;
 
-	const records = await db.select().from(files).where(inArray(files.id, ids));
+	const records = await listFiles({ ids });
 	await Promise.all(
 		records.map(async (file) => {
 			try {
