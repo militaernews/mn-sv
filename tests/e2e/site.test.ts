@@ -68,6 +68,28 @@ describe('site routes', () => {
 		}
 	});
 
+	test('a signed-in free user sees the app gate instead of a login redirect', async () => {
+		// A Telegram session cookie signed with the e2e bot token.
+		const body = Buffer.from(
+			JSON.stringify({
+				sub: '42',
+				name: 'Free user',
+				provider: 'telegram',
+				exp: Date.now() + 3_600_000
+			})
+		).toString('base64url');
+		const signature = createHmac('sha256', BOT_TOKEN).update(body).digest('base64url');
+		const cookie = `mn-session=${body}.${signature}`;
+		for (const route of ['/viz', '/geo', '/charts', '/newsmix']) {
+			const response = await fetch(`${origin}${route}`, {
+				redirect: 'manual',
+				headers: { cookie }
+			});
+			expect(response.status).toBe(200);
+			expect(response.headers.get('location')).toBeNull();
+		}
+	});
+
 	test('a signed Pro pass unlocks the apps', async () => {
 		const payload = Buffer.from(
 			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
