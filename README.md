@@ -67,4 +67,4 @@ are listed in the single [`.env.example`](.env.example). Copy it locally or past
 the Vercel project. Never commit real secrets. The auth routes set `prerender = false`; the rest of
 the site stays static.
 
-Deployed on Vercel from `main`.
+Deployed on Vercel from `main` at https://militaernews.vercel.app.
