@@ -616,26 +616,6 @@
 	</form>
 </dialog>
 
-<header class="app-header card bg-base-100 shadow-xl">
-	<div class="card-body flex-row flex-wrap items-center justify-between gap-3 p-4">
-		<div class="flex items-center gap-3">
-			<IBarChart class="size-7 text-primary" />
-			<div>
-				<h1 class="text-xl font-extrabold tracking-tight">Military Loss Chart Builder</h1>
-				<p class="text-xs opacity-60">Turn a table into a shareable chart</p>
-			</div>
-		</div>
-		<div class="flex flex-wrap items-center gap-2">
-			<button class="btn btn-outline btn-sm" onclick={loadExample}>Example</button>
-			<button class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
-			<a class="btn btn-ghost btn-sm" href="/about">About</a>
-			<button class="btn btn-primary btn-sm" onclick={exportAsImage}>
-				<ICamera class="size-4" /> Export
-			</button>
-		</div>
-	</div>
-</header>
-
 <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
 	<!-- ── CONFIG PANEL ── -->
 	<div class="card bg-base-100 shadow-xl xl:sticky xl:top-4">
@@ -745,6 +725,11 @@
 			{/if}
 
 			<div class="divider my-0"></div>
+
+			<div class="grid grid-cols-2 gap-2">
+				<button type="button" class="btn btn-outline btn-sm" onclick={loadExample}>Example</button>
+				<button type="button" class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
+			</div>
 
 			<button
 				type="button"
