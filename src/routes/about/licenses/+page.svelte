@@ -7,8 +7,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { ATTRIBUTIONS, ATTRIBUTION_GROUPS } from '#lib/attributions.js';
-	import { formatDate } from '#lib/date.js';
-	import { LAST_UPDATED } from '#lib/site.js';
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
@@ -79,15 +77,6 @@
 			{/if}
 		{/each}
 
-		<p class="mt-10 border-t border-[var(--line)] pt-6 text-xs text-[var(--muted)]">
-			{s('legalUpdated')}: {formatDate(LAST_UPDATED)} ·
-			<a
-				href="https://minimap.technology/attributions/"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="text-[var(--accent)] hover:underline">MiniMap attributions</a
-			>
-		</p>
 		<SiteFooter />
 	</main>
 {/key}

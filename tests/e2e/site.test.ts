@@ -114,6 +114,16 @@ describe('site routes', () => {
 		}
 	});
 
+	test('licences page lists real dependencies without the old MiniMap footer', async () => {
+		const response = await request('/about/licenses');
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('SvelteKit');
+		expect(html).toContain('python-telegram-bot');
+		expect(html).not.toContain('MiniMap attributions');
+		expect(html).not.toContain('Last updated');
+	});
+
 	test('admin stats reject unauthenticated requests', async () => {
 		const response = await request('/api/admin/stats');
 		expect(response.status).toBe(403);
