@@ -61,7 +61,7 @@ describe('site routes', () => {
 	});
 
 	test('app subpages require login', async () => {
-		for (const route of ['/viz', '/geo', '/charts']) {
+		for (const route of ['/viz', '/geo', '/charts', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
 			expect(response.status).toBe(302);
 			expect(response.headers.get('location')).toContain('/login?next=');
@@ -73,7 +73,7 @@ describe('site routes', () => {
 			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
 		).toString('base64url');
 		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
-		for (const route of ['/viz', '/geo', '/charts']) {
+		for (const route of ['/viz', '/geo', '/charts', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
 				headers: { cookie: `mn-access=${payload}.${signature}` }
@@ -92,6 +92,18 @@ describe('site routes', () => {
 	test('admin stats reject unauthenticated requests', async () => {
 		const response = await request('/api/admin/stats');
 		expect(response.status).toBe(403);
+	});
+
+	test('Telegram WebApp login page and endpoint exist', async () => {
+		const page = await request('/auth/webapp');
+		expect(page.status).toBe(200);
+		expect(await page.text()).toContain('Telegram WebApp');
+		const rejected = await request('/api/telegram/webapp', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ initData: 'hash=deadbeef' })
+		});
+		expect(rejected.status).toBe(401);
 	});
 
 	test('brand render returns editable SVG and a real PNG', async () => {
@@ -129,7 +141,7 @@ describe('site routes', () => {
 		expect(allowed.status).not.toBe(403);
 	});
 	test('protected routes send a safe next URL to login', async () => {
-		for (const route of ['/viz', '/charts']) {
+		for (const route of ['/viz', '/charts', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
 			expect(response.status).toBe(302);
 			expect(decodeURIComponent(response.headers.get('location') || '')).toContain(`next=${route}`);
@@ -161,21 +173,34 @@ describe('site routes', () => {
 	});
 
 	describe('native Newsmix routes', () => {
-		test('public pages render', async () => {
+		const pass = accessCookie('pro', 9);
+
+		test('content requires a paid pass', async () => {
 			for (const route of ['/newsmix', '/newsmix/network', '/newsmix/about']) {
+				const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
+				expect(response.status).toBe(302);
+				expect(response.headers.get('location')).toContain('/login?next=');
+			}
+		});
+
+		test('public pages render without a pass', async () => {
+			for (const route of ['/newsmix/auth/login', '/newsmix/privacy-policy']) {
 				const response = await request(route);
 				expect(response.status).toBe(200);
 			}
 		});
 
-		test('the channel index renders the search UI', async () => {
-			const html = await (await request('/newsmix')).text();
-			expect(html).toContain('Search channels');
+		test('a Pro pass unlocks the content', async () => {
+			for (const route of ['/newsmix', '/newsmix/network', '/newsmix/about']) {
+				const response = await request(route, { headers: { cookie: pass } });
+				expect(response.status).toBe(200);
+			}
 		});
 
-		test('the login page renders', async () => {
-			const response = await request('/newsmix/auth/login');
-			expect(response.status).toBe(200);
+		test('the channel index renders behind the shared app gate', async () => {
+			const html = await (await request('/newsmix', { headers: { cookie: pass } })).text();
+			// AppGate checks /api/usage on the client, so SSR shows its loading state.
+			expect(html).toContain('Checking access');
 		});
 	});
 

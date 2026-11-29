@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { isAdmin } from '#lib/server/tg.js';
@@ -8,6 +8,18 @@ import { track } from '#lib/server/telemetry.js';
 
 const PROTECTED = ['/geo', '/viz', '/charts', '/newsmix'];
 const APPS = ['/geo', '/viz', '/charts', '/newsmix'];
+// Newsmix keeps its own login and legal pages reachable without a paid pass.
+const NEWSMIX_PUBLIC = [
+	'/newsmix/auth/login',
+	'/newsmix/auth/callback',
+	'/newsmix/auth/webapp',
+	'/newsmix/auth/mock',
+	'/newsmix/api/avatar',
+	'/newsmix/privacy-policy',
+	'/newsmix/terms-of-service',
+	'/newsmix/contact',
+	'/newsmix/webapp'
+];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 
 type Event = {
@@ -48,6 +60,11 @@ export const handle = async ({
 		} else {
 			event.locals.user = null;
 			event.locals.session = null;
+		}
+		const publicRoute = NEWSMIX_PUBLIC.some((base) => path === base || path.startsWith(`${base}/`));
+		if (!publicRoute && !readAccess(event.cookies)) {
+			if (path.includes('/api/')) error(403, 'A paid pass is required');
+			redirect(302, `/login?next=${encodeURIComponent(path)}`);
 		}
 	} else if (
 		!path.includes('/api/') &&
