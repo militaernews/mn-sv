@@ -19,8 +19,15 @@
 	let gateState = $state<'loading' | 'allowed' | 'locked'>('loading');
 	let usage = $state<Usage['usage']>({ used: 0, limit: 0, unlimited: false });
 	let plan = $state('');
+	let signedIn = $state(false);
 
 	async function check() {
+		try {
+			const me = await fetch('/api/me').then((response) => response.json());
+			signedIn = Boolean(me.user);
+		} catch {
+			signedIn = false;
+		}
 		const response = await fetch('/api/usage');
 		const data = (await response.json()) as Usage;
 		plan = data.access?.plan ?? '';
@@ -67,19 +74,23 @@
 			>
 				<IconLock class="size-6" aria-hidden="true" />
 			</span>
-			<h1 class="mt-4 text-2xl font-extrabold text-[var(--strong)]">{s('gateTitle')}</h1>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('gateText')}</p>
+			<h1 class="mt-4 text-2xl font-extrabold text-[var(--strong)]">
+				{signedIn ? s('gateUpgradeTitle') : s('gateTitle')}
+			</h1>
+			<p class="mt-2 text-sm text-[var(--muted)]">
+				{signedIn ? s('gateUpgradeText') : s('gateText')}
+			</p>
 			<a
-				href={loginHref}
+				href={signedIn ? '/profile' : loginHref}
 				onclick={(event) => {
-					if (getInitData()) {
+					if (!signedIn && getInitData()) {
 						event.preventDefault();
 						openExternal(loginHref);
 					}
 				}}
 				class="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)]"
 			>
-				{s('navLogin')}
+				{signedIn ? s('gateUpgrade') : s('navLogin')}
 				<IconArrowRight class="size-4" aria-hidden="true" />
 			</a>
 		</div>
