@@ -3,7 +3,7 @@
 // This is a *different* signing scheme from the Login Widget (see
 // auth/callback/telegram): the secret here is HMAC_SHA256("WebAppData", bot_token),
 // not SHA256(bot_token) directly. See https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
-import { TELEGRAM_BOT_TOKEN } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import crypto from 'crypto';
 
 export interface TelegramWebAppUser {
@@ -28,7 +28,7 @@ export function verifyTelegramWebAppInitData(
 		.map(([key, value]) => `${key}=${value}`)
 		.join('\n');
 
-	const secretKey = crypto.createHmac('sha256', 'WebAppData').update(TELEGRAM_BOT_TOKEN).digest();
+	const secretKey = crypto.createHmac('sha256', 'WebAppData').update(env.TELEGRAM_BOT_TOKEN ?? '').digest();
 	const computedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
 
 	if (computedHash !== hash) return null;
