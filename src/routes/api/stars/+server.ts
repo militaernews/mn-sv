@@ -1,15 +1,25 @@
 import { createHmac } from 'node:crypto';
-import { error, json } from '@sveltejs/kit';
+import { error, json, type Cookies } from '@sveltejs/kit';
 import { PLANS, type PaidPlan } from '#lib/plans.js';
 import { verifyTelegram } from '#lib/server/tg.js';
+import { readSession } from '#lib/server/auth.js';
 import { setAccess } from '#lib/server/access.js';
 import { recordConversion, referralId } from '#lib/server/referrals.js';
 
 const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
 
+/** A Mini App carries initData; a browser may only have a Telegram session. */
+function buyerId(request: Request, cookies: Cookies): number | null {
+	const fromWebApp = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
+	if (fromWebApp) return fromWebApp;
+	const session = readSession(cookies);
+	if (session?.provider === 'telegram' && /^\d+$/.test(session.sub)) return Number(session.sub);
+	return null;
+}
+
 export async function POST({ request, cookies }) {
-	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
-	if (!uid) throw error(401, 'Invalid Telegram launch data');
+	const uid = buyerId(request, cookies);
+	if (!uid) throw error(401, 'Sign in with Telegram to buy a pass');
 
 	const { action, plan } = (await request.json()) as { action?: string; plan?: string };
 	if (!plan || !(plan in PLANS)) throw error(400, 'Unknown plan');
