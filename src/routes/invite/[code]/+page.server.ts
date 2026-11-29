@@ -9,6 +9,21 @@ export const prerender = false;
 const CODE = /^[A-Za-z0-9_-]{8,64}$/;
 
 export const load = async ({ params, cookies }) => {
+	// Numeric codes are referral links; random codes are one-time editor invites.
+	if (/^\d+$/.test(params.code)) {
+		const ref = Number(params.code);
+		cookies.set('mn-ref', String(ref), {
+			path: '/',
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: process.env.NODE_ENV === 'production',
+			maxAge: 60 * 60 * 24 * 30
+		});
+		const { referralId, recordInvite } = await import('#lib/server/referrals.js');
+		const visitor = referralId(cookies);
+		if (visitor) await recordInvite(ref, visitor);
+		redirect(302, cookies.get('mn-session') ? '/profile' : '/login?next=%2Fprofile');
+	}
 	if (!CODE.test(params.code)) throw error(400, 'Invalid invite code');
 	const invite = await getEditorInvite(params.code);
 	if (!invite) throw error(404, 'Invite not found');

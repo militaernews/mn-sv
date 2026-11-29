@@ -21,6 +21,8 @@ const invites = new Map<
 	}
 >();
 const referrals = new Map<number, { invited: number; converted: number }>();
+const gifts = new Map<string, { kind: string; days: number; redeemedBy?: string }>();
+const rewards = new Set<string>();
 
 let server: ReturnType<typeof Bun.spawn> | undefined;
 let mockApi: ReturnType<typeof Bun.serve> | undefined;
@@ -161,6 +163,30 @@ beforeAll(async () => {
 				referrals.set(Number(body.referrer), row);
 				return Response.json({ ok: true });
 			}
+			if (url.pathname === '/gift/create' && req.method === 'POST') {
+				gifts.set(String(body.code), { kind: String(body.kind), days: Number(body.days ?? 1) });
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/gift' && req.method === 'GET') {
+				const gift = gifts.get(String(url.searchParams.get('code')));
+				return gift ? Response.json(gift) : new Response('not found', { status: 404 });
+			}
+			if (url.pathname === '/gift/redeem' && req.method === 'POST') {
+				const gift = gifts.get(String(body.code));
+				if (!gift || gift.redeemedBy) return new Response('unavailable', { status: 409 });
+				gift.redeemedBy = String(body.uid);
+				return Response.json({ kind: gift.kind, days: gift.days });
+			}
+			if (url.pathname === '/usage/reset' && req.method === 'POST') {
+				usage.set(Number(body.uid), []);
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/reward/referral' && req.method === 'POST') {
+				const key = `${body.uid}:referral10`;
+				const granted = !rewards.has(key);
+				rewards.add(key);
+				return Response.json({ granted });
+			}
 			if (url.pathname === '/editor-invite/redeem' && req.method === 'POST') {
 				const invite = invites.get(String(body.code));
 				if (!invite || invite.usedAt || invite.revokedAt || invite.expiresAt < Date.now()) {
@@ -194,7 +220,7 @@ beforeAll(async () => {
 			GOOGLE_REDIRECT_URI: `${origin}/auth/google/callback`
 		},
 		stdout: 'ignore',
-		stderr: 'ignore'
+		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
 	});
 	for (let attempt = 0; attempt < 80; attempt++) {
 		try {
@@ -288,7 +314,8 @@ describe('Telegram WebApp login', () => {
 		});
 		expect(response.status).toBe(200);
 		const html = await response.text();
-		expect(html).toContain('/profile?ref=');
+		expect(html).toContain('/invite/');
+		expect(html).toContain('Share');
 		expect(html).toContain('Log out');
 	});
 
@@ -439,8 +466,9 @@ describe('telemetry', () => {
 describe('referrals', () => {
 	test('a signed-in visitor without a pass is counted as invited', async () => {
 		const visitor = sessionCookie(555, 'visitor');
-		const visit = await request('/profile?ref=11', { headers: { cookie: visitor } });
-		expect(visit.status).toBe(200);
+		const visit = await request('/invite/11', { headers: { cookie: visitor }, redirect: 'manual' });
+		expect(visit.status).toBe(302);
+		expect(visit.headers.get('location')).toBe('/profile');
 		const body = await (
 			await request('/api/referrals', { headers: { cookie: cookie('pro', 11) } })
 		).json();
@@ -451,11 +479,17 @@ describe('referrals', () => {
 		const before = await (
 			await request('/api/referrals', { headers: { cookie: cookie('pro', 11) } })
 		).json();
-		await request('/profile?ref=11');
+		await request('/invite/11');
 		const after = await (
 			await request('/api/referrals', { headers: { cookie: cookie('pro', 11) } })
 		).json();
 		expect(after.stats.invited).toBe(before.stats.invited);
+	});
+
+	test('old /invite?ref links redirect to the path form', async () => {
+		const response = await request('/invite?ref=11', { redirect: 'manual' });
+		expect(response.status).toBe(307);
+		expect(response.headers.get('location')).toBe('/invite/11');
 	});
 
 	test('invite and stats round-trip through the data API', async () => {
@@ -468,5 +502,77 @@ describe('referrals', () => {
 			await request('/api/referrals', { headers: { cookie: referrerPass } })
 		).json();
 		expect(body.stats.invited).toBeGreaterThan(0);
+	});
+});
+
+describe('gift codes', () => {
+	test('a signed-in user redeems a Pro gift once', async () => {
+		await fetch(`${dataUrl}/gift/create`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ code: 'GIFT-PRO-7', kind: 'pro', days: 7 })
+		});
+		const redeemed = await json(
+			'/api/gift',
+			'POST',
+			{ code: 'GIFT-PRO-7' },
+			{
+				cookie: sessionCookie(601, 'giftuser')
+			}
+		);
+		expect(redeemed.status).toBe(200);
+		expect(await redeemed.json()).toMatchObject({ kind: 'pro', days: 7 });
+		expect(redeemed.headers.get('set-cookie')).toContain('mn-access=');
+
+		const again = await json(
+			'/api/gift',
+			'POST',
+			{ code: 'GIFT-PRO-7' },
+			{
+				cookie: sessionCookie(601, 'giftuser')
+			}
+		);
+		expect(again.status).toBe(409);
+	});
+
+	test('a reset gift clears the daily usage', async () => {
+		await fetch(`${dataUrl}/gift/create`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ code: 'GIFT-RESET', kind: 'reset', days: 1 })
+		});
+		const response = await json(
+			'/api/gift',
+			'POST',
+			{ code: 'GIFT-RESET' },
+			{
+				cookie: sessionCookie(602, 'resetuser')
+			}
+		);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ kind: 'reset' });
+	});
+
+	test('anonymous users cannot redeem', async () => {
+		const response = await json('/api/gift', 'POST', { code: 'GIFT-PRO-7' });
+		expect(response.status).toBe(401);
+	});
+});
+
+describe('referral reward', () => {
+	test('ten converted invites grant one week of Pro once', async () => {
+		referrals.set(600, { invited: 10, converted: 10 });
+		const response = await request('/profile', {
+			headers: { cookie: sessionCookie(600, 'inviter') }
+		});
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('week of Pro');
+		expect(response.headers.get('set-cookie')).toContain('mn-access=');
+
+		const again = await request('/profile', {
+			headers: { cookie: sessionCookie(600, 'inviter') }
+		});
+		expect(await again.text()).not.toContain('week of Pro');
 	});
 });

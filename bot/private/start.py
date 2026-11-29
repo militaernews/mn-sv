@@ -63,6 +63,15 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             ),
         )
         return
+    if args and args[0].startswith("gift_"):
+        code = args[0][5:][:64]
+        await update.message.reply_text(
+            "Gift code accepted. Open it here to redeem it with your Telegram account:",
+            reply_markup=InlineKeyboardMarkup.from_button(
+                InlineKeyboardButton("🎁 Redeem gift", web_app=WebAppInfo(f"{SITE_URL}/gift/{code}"))
+            ),
+        )
+        return
     if args and args[0].startswith("buy_"):
         plan = args[0][4:]
         if plan in STAR_PRICES:
@@ -86,6 +95,19 @@ async def webapp_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     await update.message.reply_text(
         "Open MilitärNews inside Telegram, signed in with your account.",
         reply_markup=webapp_button(),
+    )
+
+
+async def gift_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    code = (context.args or [""])[0][:64]
+    if not code:
+        await update.message.reply_text("Send /gift CODE with the gift code.")
+        return
+    await update.message.reply_text(
+        "Redeem your gift with your Telegram account:",
+        reply_markup=InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("🎁 Redeem gift", web_app=WebAppInfo(f"{SITE_URL}/gift/{code}"))
+        ),
     )
 
 
@@ -121,5 +143,6 @@ async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE)
 def register_start(application) -> None:
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("webapp", webapp_command))
+    application.add_handler(CommandHandler("gift", gift_command))
     application.add_handler(PreCheckoutQueryHandler(pre_checkout))
     application.add_handler(MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment))
