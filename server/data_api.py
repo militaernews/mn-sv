@@ -16,6 +16,8 @@ from urllib.parse import parse_qs, urlparse
 
 import psycopg2
 
+import newsmix_routes
+
 DATABASE_URL = os.environ["DATABASE_URL"]
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 PORT = int(os.getenv("PORT", "3793"))
@@ -42,10 +44,16 @@ SCHEMA = (
 
 def ensure_schema() -> None:
     """Create the tables on startup so a fresh database needs no manual setup."""
+    with open(os.path.join(os.path.dirname(__file__), "schema_newsmix.sql")) as handle:
+        newsmix = tuple(
+            statement.strip()
+            for statement in handle.read().split(";")
+            if statement.strip()
+        )
     conn = psycopg2.connect(DATABASE_URL)
     try:
         with conn.cursor() as cur:
-            for statement in SCHEMA:
+            for statement in SCHEMA + newsmix:
                 cur.execute(statement)
         conn.commit()
     finally:
@@ -116,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def reply(self, status: int, data):
-        body = json.dumps(data).encode()
+        body = json.dumps(data, default=str).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -142,6 +150,11 @@ class Handler(BaseHTTPRequestHandler):
         conn = psycopg2.connect(DATABASE_URL)
         try:
             with conn.cursor() as cur:
+                if url.path.startswith("/newsmix/"):
+                    status, payload = newsmix_routes.handle(
+                        "GET", url.path, query, {}, cur, conn
+                    )
+                    return self.reply(status, payload)
                 if url.path == "/usage":
                     cur.execute(
                         "select used, exported from mn_usage where uid=%s", (uid,)
@@ -227,12 +240,45 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             return self.reply(500, {"error": str(error)})
 
+    def do_PATCH(self):
+        return self.mutate("PATCH")
+
+    def do_DELETE(self):
+        return self.mutate("DELETE")
+
+    def mutate(self, method: str):
+        if not authorize(self):
+            return self.reply(401, {"error": "unauthorized"})
+        try:
+            url = urlparse(self.path)
+            query = parse_qs(url.query)
+            data = payload(self) if method == "PATCH" else {}
+            if not url.path.startswith("/newsmix/"):
+                return self.reply(404, {"error": "not found"})
+            conn = psycopg2.connect(DATABASE_URL)
+            try:
+                with conn.cursor() as cur:
+                    status, result = newsmix_routes.handle(
+                        method, url.path, query, data, cur, conn
+                    )
+                    return self.reply(status, result)
+            finally:
+                conn.close()
+        except Exception as error:
+            traceback.print_exc()
+            return self.reply(500, {"error": str(error)})
+
     def handle_post(self):
         data = payload(self)
         url = urlparse(self.path)
         conn = psycopg2.connect(DATABASE_URL)
         try:
             with conn.cursor() as cur:
+                if url.path.startswith("/newsmix/"):
+                    status, payload = newsmix_routes.handle(
+                        "POST", url.path, {}, data, cur, conn
+                    )
+                    return self.reply(status, payload)
                 if url.path == "/usage":
                     uid, now = int(data["uid"]), int(datetime.now(timezone.utc).timestamp())
                     cur.execute(

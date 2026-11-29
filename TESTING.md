@@ -29,6 +29,7 @@ runs on the same ref are cancelled.
 | `tests/unit/tg.test.ts`                          | Telegram WebApp signature verification, admin id parsing                                                            |
 | `tests/unit/roles.test.ts`                       | Role hierarchy: unlimited/brand for admin+editor+Max, telemetry and user management admin-only                      |
 | `tests/unit/telemetry.test.ts`                   | Event/invite API client, bearer header, graceful fallback without a data API                                        |
+| `tests/unit/newsmixApi.test.ts`                  | Newsmix REST endpoints: filters, nested moderation shapes, write methods and paths                                  |
 | `tests/unit/subscriptions.test.ts`               | Stars payment payloads, subscription stats, referral API, `safeNext`                                                |
 | `tests/unit/entitlement.test.ts`                 | Browser entitlements, plan ordering and features                                                                    |
 | `tests/unit/brand.test.ts`                       | Editable SVG/escaping and outlined PNG glyphs                                                                       |
