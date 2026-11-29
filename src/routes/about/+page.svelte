@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconSend from '~icons/lucide/send';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconBook from '~icons/lucide/book-open';
@@ -156,5 +157,6 @@
 				{s('footerLegal')}
 			</a>
 		</nav>
+		<SiteFooter />
 	</main>
 {/key}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconDownload from '~icons/lucide/download';
 	import IconFileArchive from '~icons/lucide/file-archive';
 	import IconImage from '~icons/lucide/image';
@@ -232,5 +233,6 @@
 				</div>
 			{/if}
 		</section>
+		<SiteFooter />
 	</main>
 {/key}

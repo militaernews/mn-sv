@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import type { Component } from 'svelte';
 	import IconMonitor from '~icons/lucide/monitor';
 	import IconSun from '~icons/lucide/sun';
@@ -118,5 +119,6 @@
 			<a class="text-[var(--accent)] hover:underline" href="/brand">{s('brandTitle')}</a>
 			<a class="text-[var(--accent)] hover:underline" href="/legal/imprint">{s('footerLegal')}</a>
 		</nav>
+		<SiteFooter />
 	</main>
 {/key}

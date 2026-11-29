@@ -11,6 +11,7 @@
 	import IconUsers from '~icons/lucide/users';
 	import IconBarChart from '~icons/lucide/chart-no-axes-column-increasing';
 	import SeoHead from './SeoHead.svelte';
+	import SiteFooter from './SiteFooter.svelte';
 	import AdminStats from './AdminStats.svelte';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
@@ -400,18 +401,7 @@
 				</div>
 			</section>
 
-			<footer
-				class="mt-12 flex flex-col items-center justify-between gap-2 border-t border-[var(--line)] pt-6 text-sm text-[var(--muted)] sm:flex-row"
-			>
-				<span class="font-semibold">{ui.footer}</span>
-				<a
-					class="transition-colors hover:text-[var(--accent)]"
-					href={CONTACT}
-					onclick={external(CONTACT)}
-				>
-					@MilitaernewsKontakt
-				</a>
-			</footer>
+			<SiteFooter />
 		</main>
 	</div>
 {/key}

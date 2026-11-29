@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { enhance } from '$app/forms';
 	import IconUserCheck from '~icons/lucide/user-check';
 	import IconKeyRound from '~icons/lucide/key-round';
@@ -86,5 +87,6 @@
 				</form>
 			{/if}
 		</div>
+		<SiteFooter />
 	</main>
 {/key}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconHistory from '~icons/lucide/history';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -49,5 +50,6 @@
 			<a class="text-[var(--accent)] hover:underline" href="/docs">{s('navDocs')}</a>
 			<a class="text-[var(--accent)] hover:underline" href="/settings">{s('navSettings')}</a>
 		</nav>
+		<SiteFooter />
 	</main>
 {/key}
