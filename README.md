@@ -50,7 +50,7 @@ details: every channel that posted the same image, oldest first, with links to e
 Pro/Max pass. Access is a signed `mn-access` cookie (set when a Stars payment is activated, or by
 `/api/telegram/session` for admins). Server hooks redirect unauthenticated requests to `/login`;
 Admins and Max users have unlimited use, Pro users get `MN_PRO_DAILY_LIMIT` app opens per rolling
-24 hours (default 20), tracked in `data/usage.json`.
+24 hours (default 20), tracked in the database.
 
 ## Login
 

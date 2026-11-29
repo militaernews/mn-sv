@@ -1,9 +1,9 @@
 /** Signed access cookie and 24-hour Pro usage quota for the paid apps. */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
-import { readFile, writeFile } from 'node:fs/promises';
 import { isAdmin, verifyTelegram } from './tg.js';
 import { readSession } from './auth.js';
+import { addUsage, getUsage } from './dataDb.js';
 
 export const ACCESS_COOKIE = 'mn-access';
 export type Plan = 'free' | 'pro' | 'max' | 'admin';
@@ -15,7 +15,6 @@ export interface Access {
 
 export const PRO_DAILY_LIMIT = Number(process.env.MN_PRO_DAILY_LIMIT ?? 20);
 const DAY = 86_400_000;
-const USAGE_FILE = process.env.MN_USAGE_FILE ?? 'data/usage.json';
 
 function secret(): string {
 	return process.env.TELEGRAM_BOT_TOKEN ?? '';
@@ -65,31 +64,18 @@ export function accessForAdmin(uid: number): Access | null {
 	return isAdmin(uid) ? { uid, plan: 'admin', exp: Date.now() + 30 * DAY } : null;
 }
 
-type Store = Record<string, number[]>;
-let cache: Store | null = null;
-
-async function load(): Promise<Store> {
-	if (cache) return cache;
-	try {
-		cache = JSON.parse(await readFile(USAGE_FILE, 'utf8')) as Store;
-	} catch {
-		cache = {};
+export async function usageOf(access: Access) {
+	if (access.plan === 'max' || access.plan === 'admin') {
+		return { used: 0, limit: Infinity, unlimited: true };
 	}
-	return cache;
+	const row = await getUsage(access.uid);
+	const used = recent(row.used).length;
+	return { used, limit: PRO_DAILY_LIMIT, unlimited: false };
 }
 
 function recent(times: number[]): number[] {
 	const cutoff = Date.now() - DAY;
 	return times.filter((time) => time > cutoff);
-}
-
-export async function usageOf(access: Access) {
-	if (access.plan === 'max' || access.plan === 'admin') {
-		return { used: 0, limit: Infinity, unlimited: true };
-	}
-	const store = await load();
-	const used = recent(store[String(access.uid)] ?? []).length;
-	return { used, limit: PRO_DAILY_LIMIT, unlimited: false };
 }
 
 /** Record one app open; Pro users get `PRO_DAILY_LIMIT` per rolling 24 hours. */
@@ -99,16 +85,8 @@ export async function takeUsage(
 	const info = await usageOf(access);
 	if (info.unlimited) return { ...info, allowed: true };
 	if (info.used >= info.limit) return { ...info, allowed: false };
-	const store = await load();
-	const key = String(access.uid);
-	store[key] = [...recent(store[key] ?? []), Date.now()];
-	cache = store;
-	try {
-		await writeFile(USAGE_FILE, JSON.stringify(store), 'utf8');
-	} catch (error) {
-		console.error('Could not persist usage:', error);
-	}
-	return { allowed: true, used: store[key].length, limit: info.limit, unlimited: false };
+	await addUsage(access.uid, 'use', Date.now());
+	return { ...info, used: info.used + 1, allowed: true };
 }
 
 /** Admin check for brand rendering: Telegram session, Telegram WebApp data, or both. */

@@ -54,6 +54,7 @@
 		"leaflet": "^1.9.4",
 		"maplibre-gl": "^6.20.0",
 		"opentype.js": "^2.0.0",
+		"postgres": "^4.1.1",
 		"sharp": "^0.35.5",
 		"sveaflet": "^0.1.5",
 		"sveltekit-superforms": "^3.1.0",
