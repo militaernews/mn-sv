@@ -143,4 +143,41 @@ describe('mn-mcp', () => {
 		expect(response.status).toBe(200);
 		expect(response.text).toContain('Exports:');
 	});
+
+	test('editors and admins are accepted with unlimited quotas', async () => {
+		for (const plan of ['editor', 'admin']) {
+			const response = await rpc('tools/list', {}, maxToken(plan, 42));
+			expect(response.status).toBe(200);
+			const usage = await rpc(
+				'tools/call',
+				{ name: 'mcp_usage', arguments: {} },
+				maxToken(plan, 42)
+			);
+			expect(usage.text).toContain('unlimited');
+		}
+	});
+
+	test('expired and forged tokens are rejected', async () => {
+		const expired = Buffer.from(
+			JSON.stringify({ plan: 'max', uid: 42, exp: Date.now() - 1000 })
+		).toString('base64url');
+		const expiredSig = createHmac('sha256', secret).update(expired).digest('base64url');
+		expect((await rpc('tools/list', {}, `${expired}.${expiredSig}`)).status).toBe(401);
+		const valid = maxToken('max');
+		expect((await rpc('tools/list', {}, `${valid.slice(0, -2)}xx`)).status).toBe(401);
+	});
+
+	test('unknown tools and invalid arguments return JSON-RPC errors', async () => {
+		const unknown = await rpc('tools/call', { name: 'no_such_tool', arguments: {} });
+		expect(unknown.status).toBe(200);
+		expect(unknown.text).toContain('Unknown tool');
+		const invalid = await rpc('tools/call', { name: 'charts_create', arguments: { title: 'x' } });
+		expect(invalid.text).toContain('Invalid tool arguments');
+	});
+
+	test('health endpoint reports the service', async () => {
+		const response = await fetch(`${origin}/health`);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ ok: true, service: 'mn-mcp' });
+	});
 });
