@@ -8,10 +8,11 @@
 	import InfrastructureSearch from '#geo/component/InfrastructureSearch.svelte';
 	import Ruler from '#geo/component/Ruler.svelte';
 	import GeolocalizationPanel from '#geo/component/GeolocalizationPanel.svelte';
-	import OSINTToolbar from '#geo/component/OSINTToolbar.svelte';
 	import ThreeDView from '#geo/component/ThreeDView.svelte';
 	import LayersPanel from '#geo/component/LayersPanel.svelte';
 	import IconFluentMap24Regular from '~icons/lucide/map';
+	import IconInfo from '~icons/lucide/info';
+	import BottomSheet from '#geo/component/BottomSheet.svelte';
 	import type { Circle } from '#geo/Circle';
 
 	// Svelte Stores and Utilities
@@ -22,18 +23,21 @@
 	import { defaultMapSources } from '#geo/defaults';
 
 	let isMobile = $state(false);
+	let isPortrait = $state(false);
+	let showInfo = $state(false);
 	let mapElement = $state<HTMLDivElement | null>(null);
 
 	$effect(() => {
-		const checkMobile = () => {
+		const checkViewport = () => {
 			isMobile = window.innerWidth < 768;
+			isPortrait = window.matchMedia('(orientation: portrait)').matches;
 		};
 
-		checkMobile();
-		window.addEventListener('resize', checkMobile);
+		checkViewport();
+		window.addEventListener('resize', checkViewport);
 
 		return () => {
-			window.removeEventListener('resize', checkMobile);
+			window.removeEventListener('resize', checkViewport);
 		};
 	});
 
@@ -96,7 +100,6 @@
 	let uncheckedOnly = $state(false);
 	let showLayers = $state(false);
 	let geoToolTab = $state<'image-overlay' | 'sun'>('image-overlay');
-	let showOSINTToolbar = $state(true);
 
 	function openSunTool() {
 		geoToolTab = 'sun';
@@ -141,6 +144,9 @@
 			console.error('Could not read shared drawing:', error);
 		}
 	});
+
+	// Portrait (and narrow screens) keep the map full-width: menus and info open via FAB sheets.
+	const useFab = $derived(isPortrait || isMobile);
 
 	const currentMapUrl = $derived(mapSources[selectedMapIndex]?.url || '');
 
@@ -348,28 +354,6 @@
 </svelte:head>
 
 <div class="flex h-dvh w-screen flex-col text-[var(--ink)]">
-	<!-- Top OSINT Toolbar (desktop only; its tools move into the mobile bottom sheet) -->
-	{#if showOSINTToolbar && !isMobile}
-		<OSINTToolbar
-			{mapLat}
-			{mapLng}
-			{mapZoom}
-			onToggleGeolocalization={() => (showGeolocalization = !showGeolocalization)}
-			isGeolocalizationActive={showGeolocalization}
-			onOpenSunTool={openSunTool}
-			isSunToolActive={showGeolocalization && geoToolTab === 'sun'}
-			onToggle3D={() => (show3D = !show3D)}
-			is3DActive={show3D}
-			onToggleLayers={() => (showLayers = !showLayers)}
-			isLayersActive={showLayers}
-			onToggleOsm={() => (showInfraSearch = !showInfraSearch)}
-			isOsmActive={showInfraSearch}
-			{checkedSpots}
-			onToggleUnchecked={() => (uncheckedOnly = !uncheckedOnly)}
-			{uncheckedOnly}
-		/>
-	{/if}
-
 	<!-- Main Content Area -->
 	<div class="flex flex-1 overflow-hidden">
 		<!-- Left Sidebar -->
@@ -385,7 +369,14 @@
 			onSwitchMap={switchMapByIndex}
 			onRemoveCustomMap={(idx) => {}}
 			onClearCirclesAndLegend={() => {}}
-			{isMobile}
+			isMobile={useFab}
+			onToggleLayers={() => (showLayers = !showLayers)}
+			isLayersActive={showLayers}
+			onToggle3D={() => (show3D = !show3D)}
+			is3DActive={show3D}
+			onToggleUnchecked={() => (uncheckedOnly = !uncheckedOnly)}
+			{uncheckedOnly}
+			{checkedSpots}
 			onToggleLeaflet={() => (useLeaflet = !useLeaflet)}
 			isLeafletActive={useLeaflet}
 			onToggleInfraSearch={() => (showInfraSearch = !showInfraSearch)}
@@ -492,55 +483,74 @@
 			{/if}
 		</div>
 
-		<!-- Right Info Panel (collapsible) -->
-		<div
-			class="hidden w-80 overflow-y-auto border-l border-[var(--line)] bg-[var(--card)] lg:block"
-		>
-			<div class="space-y-4 p-4">
-				<div class="divider my-2">Koordinaten</div>
-				<div class="space-y-2 text-xs">
-					<div class="flex justify-between">
-						<span class="opacity-70">Breite:</span>
-						<span class="font-mono">{(mapLat ?? 0).toFixed(6)}</span>
-					</div>
-					<div class="flex justify-between">
-						<span class="opacity-70">Länge:</span>
-						<span class="font-mono">{(mapLng ?? 0).toFixed(6)}</span>
-					</div>
-					<div class="flex justify-between">
-						<span class="opacity-70">Zoom:</span>
-						<span class="font-mono">{mapZoom}</span>
-					</div>
-				</div>
-
-				<div class="divider my-2">Marker ({$circles.length})</div>
-				<div class="max-h-48 space-y-2 overflow-y-auto">
-					{#each $circles as circle}
-						<div class="rounded bg-[var(--bg-2)] p-2 text-xs">
-							<div class="truncate font-bold">{circle.text || 'Unnamed'}</div>
-							<div class="font-mono opacity-70">
-								{(circle.lat ?? 0).toFixed(4)}, {(circle.lng ?? 0).toFixed(4)}
-							</div>
-						</div>
-					{/each}
-				</div>
-
-				<div class="divider my-2">Legende</div>
-				<div class="space-y-1">
-					{#each $activeLegendEntries as [colorIndex, text]}
-						<div class="flex items-center gap-2 text-xs">
-							<div
-								class="h-4 w-4 rounded"
-								style="background-color: {mapSources[selectedMapIndex]?.color || '#ffcc00'}"
-							></div>
-							<span>{text}</span>
-						</div>
-					{/each}
-				</div>
-			</div>
-		</div>
+		<!-- Landscape keeps the info panel at the side; portrait opens it from a FAB -->
+		{#if !useFab}
+			<aside class="w-64 shrink-0 overflow-y-auto border-l border-[var(--line)] bg-[var(--card)]">
+				{@render infoContent()}
+			</aside>
+		{/if}
 	</div>
 </div>
+
+{#snippet infoContent()}
+	<div class="space-y-4 p-4">
+		<div class="divider my-2">Koordinaten</div>
+		<div class="space-y-2 text-xs">
+			<div class="flex justify-between">
+				<span class="opacity-70">Breite:</span>
+				<span class="font-mono">{(mapLat ?? 0).toFixed(6)}</span>
+			</div>
+			<div class="flex justify-between">
+				<span class="opacity-70">Länge:</span>
+				<span class="font-mono">{(mapLng ?? 0).toFixed(6)}</span>
+			</div>
+			<div class="flex justify-between">
+				<span class="opacity-70">Zoom:</span>
+				<span class="font-mono">{mapZoom}</span>
+			</div>
+		</div>
+
+		<div class="divider my-2">Marker ({$circles.length})</div>
+		<div class="max-h-48 space-y-2 overflow-y-auto">
+			{#each $circles as circle}
+				<div class="rounded bg-[var(--bg-2)] p-2 text-xs">
+					<div class="truncate font-bold">{circle.text || 'Unnamed'}</div>
+					<div class="font-mono opacity-70">
+						{(circle.lat ?? 0).toFixed(4)}, {(circle.lng ?? 0).toFixed(4)}
+					</div>
+				</div>
+			{/each}
+		</div>
+
+		<div class="divider my-2">Legende</div>
+		<div class="space-y-1">
+			{#each $activeLegendEntries as [colorIndex, text]}
+				<div class="flex items-center gap-2 text-xs">
+					<div
+						class="h-4 w-4 rounded"
+						style="background-color: {mapSources[selectedMapIndex]?.color || '#ffcc00'}"
+					></div>
+					<span>{text}</span>
+				</div>
+			{/each}
+		</div>
+	</div>
+{/snippet}
+
+{#if useFab}
+	<div class="fixed right-5 bottom-5 z-[4000]">
+		<button
+			class="btn btn-circle size-12 bg-base-100/90 shadow-xl backdrop-blur-xl transition-all hover:scale-105"
+			onclick={() => (showInfo = !showInfo)}
+			aria-label="Map info"
+		>
+			<IconInfo class="size-5 text-base-content" />
+		</button>
+	</div>
+	<BottomSheet bind:open={showInfo} title="Map info">
+		{@render infoContent()}
+	</BottomSheet>
+{/if}
 
 {#if editingCircle}
 	<EditorModal
