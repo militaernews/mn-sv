@@ -4,11 +4,14 @@
 	import html2canvas from 'html2canvas-pro';
 	import { applyExportFonts, ensureExportFonts } from '#lib/apps/exportFonts.js';
 	import Branding from '#chart/components/Branding.svelte';
-	import { Plot, BarX, RuleX, AxisX, AxisY, Line, Dot, Text, AreaY } from 'svelteplot';
+	import { Plot, BarX, BarY, Cell, RuleX, AxisX, AxisY, Line, Dot, Text, AreaY } from 'svelteplot';
 	import IBarChart from '~icons/lucide/chart-column';
+	import IColumnChart from '~icons/lucide/chart-bar';
 	import ILineChart from '~icons/lucide/chart-line';
 	import IAreaChart from '~icons/lucide/chart-area';
 	import IScatterChart from '~icons/lucide/scatter-chart';
+	import IStepChart from '~icons/lucide/chart-spline';
+	import IHeatmap from '~icons/lucide/grid-3x3';
 	import ICamera from '~icons/lucide/camera';
 	import IClipboard from '~icons/lucide/clipboard';
 	import IDismiss from '~icons/lucide/x';
@@ -18,7 +21,7 @@
 	import ITune from '~icons/lucide/sliders-horizontal';
 	import ITable from '~icons/lucide/table';
 
-	type ChartMode = 'bar' | 'line' | 'area' | 'scatter';
+	type ChartMode = 'bar' | 'column' | 'heatmap' | 'line' | 'area' | 'step' | 'scatter';
 	type Orientation = 'landscape' | 'portrait';
 	type ColType = 'text' | 'number' | 'date';
 
@@ -34,7 +37,7 @@
 	// ── STATE
 
 	let chartMode = $state<ChartMode>('bar');
-	const isBarMode = $derived(chartMode === 'bar');
+	const isBarMode = $derived(['bar', 'column', 'heatmap'].includes(chartMode));
 	let orientation = $state<Orientation>('landscape');
 	let title = $state('Russian Losses in Kharkiv');
 	let subtitle = $state('as of June 3, 2024');
@@ -271,6 +274,15 @@
 		return rows;
 	});
 
+	const heatmapData = $derived(
+		parsedBarData.flatMap((item) =>
+			legendItems.map((type) => ({
+				category: item.Category,
+				type,
+				value: item[type] || 0
+			}))
+		)
+	);
 	const barCategories = $derived(parsedBarData.map((d) => d.Category));
 	const barMaxValue = $derived.by(() => {
 		const vals = parsedBarData.flatMap((d) => legendItems.map((k) => d[k] || 0));
@@ -473,6 +485,16 @@
 		};
 	}
 
+	const MODES: { id: ChartMode; label: string; icon: any }[] = [
+		{ id: 'bar', label: 'Bar', icon: IBarChart },
+		{ id: 'column', label: 'Column', icon: IColumnChart },
+		{ id: 'heatmap', label: 'Heatmap', icon: IHeatmap },
+		{ id: 'line', label: 'Line', icon: ILineChart },
+		{ id: 'area', label: 'Area', icon: IAreaChart },
+		{ id: 'step', label: 'Step', icon: IStepChart },
+		{ id: 'scatter', label: 'Scatter', icon: IScatterChart }
+	];
+
 	// Examples are presets, not just buttons for the current mode: each one
 	// carries its chart type and loads its own data and title.
 	const EXAMPLES: { id: string; label: string; mode: ChartMode; icon: any; load: () => void }[] = [
@@ -505,6 +527,36 @@
 			load: () => {
 				loadLineExample2();
 				chartMode = 'area';
+			}
+		},
+		{
+			id: 'column-losses',
+			label: 'Loss columns',
+			mode: 'column',
+			icon: IColumnChart,
+			load: () => {
+				loadBarExample1();
+				chartMode = 'column';
+			}
+		},
+		{
+			id: 'heatmap-offensive',
+			label: 'Loss heatmap',
+			mode: 'heatmap',
+			icon: IHeatmap,
+			load: () => {
+				loadBarExample2();
+				chartMode = 'heatmap';
+			}
+		},
+		{
+			id: 'step-cumulative',
+			label: 'Cumulative steps',
+			mode: 'step',
+			icon: IStepChart,
+			load: () => {
+				loadLineExample1();
+				chartMode = 'step';
 			}
 		},
 		{
@@ -673,34 +725,17 @@
 			</h2>
 
 			<div class="grid grid-cols-2 gap-2">
-				<button
-					type="button"
-					class="btn btn-sm {isBarMode ? 'btn-primary' : 'btn-outline'}"
-					onclick={() => (chartMode = 'bar')}
-				>
-					<IBarChart class="mr-1 inline size-4" /> Bar
-				</button>
-				<button
-					type="button"
-					class="btn btn-sm {chartMode === 'line' ? 'btn-primary' : 'btn-outline'}"
-					onclick={() => (chartMode = 'line')}
-				>
-					<ILineChart class="mr-1 inline size-4" /> Line
-				</button>
-				<button
-					type="button"
-					class="btn btn-sm {chartMode === 'area' ? 'btn-primary' : 'btn-outline'}"
-					onclick={() => (chartMode = 'area')}
-				>
-					<IAreaChart class="mr-1 inline size-4" /> Area
-				</button>
-				<button
-					type="button"
-					class="btn btn-sm {chartMode === 'scatter' ? 'btn-primary' : 'btn-outline'}"
-					onclick={() => (chartMode = 'scatter')}
-				>
-					<IScatterChart class="mr-1 inline size-4" /> Scatter
-				</button>
+				{#each MODES as mode (mode.id)}
+					{@const Icon = mode.icon}
+					<button
+						type="button"
+						class="btn btn-sm {chartMode === mode.id ? 'btn-primary' : 'btn-outline'}"
+						onclick={() => (chartMode = mode.id)}
+					>
+						<Icon class="mr-1 inline size-4" />
+						{mode.label}
+					</button>
+				{/each}
 			</div>
 
 			<div class="form-control gap-1">
@@ -841,47 +876,93 @@
 										</span>
 									</div>
 								{/if}
-								<Plot
-									height={Math.max(200, barCategories.length * 36 + 60)}
-									marginLeft={showAxisLabels && yAxisLabel?.trim() ? 156 : 140}
-									marginBottom={showAxisLabels && xAxisLabel?.trim() ? 50 : 30}
-									marginRight={40}
-									x={{ domain: [0, effectiveBarMax], grid: true }}
-									y={{ domain: [...barCategories].reverse(), padding: 0.2 }}
-									class="color-gray-400 font-size-12 bg-transparent"
-								>
-									<BarX data={barChartData} x="value" y="category" fill={colorFill} inset={1} />
-									<Text
-										data={barSegmentLabels}
-										x="x"
-										y="category"
-										text="label"
-										fill="#e6f6ff"
-										fontSize={10}
-										fontWeight="600"
-										textAnchor="middle"
-										dy={1}
-									/>
-									<Text
-										data={barTotalLabels}
-										x="x"
-										y="category"
-										text="label"
-										fill="#9fb6c9"
-										fontSize={11}
-										fontWeight="700"
-										textAnchor="start"
-										dx={4}
-										dy={1}
-									/>
-									<AxisX
-										title={false}
-										tickFormat={(d) => String(d)}
-										style="color: #9fb6c9; font-size: 11px;"
-									/>
-									<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
-									<RuleX x={0} />
-								</Plot>
+								{#if chartMode === 'bar'}
+									<Plot
+										height={Math.max(200, barCategories.length * 36 + 60)}
+										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 156 : 140}
+										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 50 : 30}
+										marginRight={40}
+										x={{ domain: [0, effectiveBarMax], grid: true }}
+										y={{ domain: [...barCategories].reverse(), padding: 0.2 }}
+										class="color-gray-400 font-size-12 bg-transparent"
+									>
+										<BarX data={barChartData} x="value" y="category" fill={colorFill} inset={1} />
+										<Text
+											data={barSegmentLabels}
+											x="x"
+											y="category"
+											text="label"
+											fill="#e6f6ff"
+											fontSize={10}
+											fontWeight="600"
+											textAnchor="middle"
+											dy={1}
+										/>
+										<Text
+											data={barTotalLabels}
+											x="x"
+											y="category"
+											text="label"
+											fill="#9fb6c9"
+											fontSize={11}
+											fontWeight="700"
+											textAnchor="start"
+											dx={4}
+											dy={1}
+										/>
+										<AxisX
+											title={false}
+											tickFormat={(d) => String(d)}
+											style="color: #9fb6c9; font-size: 11px;"
+										/>
+										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+										<RuleX x={0} />
+									</Plot>
+								{:else if chartMode === 'column'}
+									<Plot
+										height={Math.max(240, barCategories.length * 36)}
+										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
+										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 45}
+										marginRight={20}
+										x={{ domain: barCategories, padding: 0.2 }}
+										y={{ domain: [0, effectiveBarMax], grid: true }}
+										class="color-gray-400 font-size-12 bg-transparent"
+									>
+										<BarY
+											data={barChartData}
+											x="category"
+											y="value"
+											fill={colorFill}
+											dodgeX="middle"
+										/>
+										<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
+										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+									</Plot>
+								{:else}
+									<Plot
+										height={Math.max(240, barCategories.length * 34)}
+										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 110 : 90}
+										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 40}
+										marginRight={20}
+										x={{ domain: legendItems, padding: 0.1 }}
+										y={{ domain: [...barCategories].reverse(), padding: 0.1 }}
+										color={{ scheme: 'blues' }}
+										class="color-gray-400 font-size-12 bg-transparent"
+									>
+										<Cell data={heatmapData} x="type" y="category" fill="value" />
+										<Text
+											data={heatmapData}
+											x="type"
+											y="category"
+											text={(d) => String(d.value)}
+											fill="#06142a"
+											fontSize={10}
+											textAnchor="middle"
+										/>
+										<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
+										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+									</Plot>
+								{/if}
 								<!-- X-axis label below bar chart -->
 								{#if showAxisLabels && xAxisLabel?.trim()}
 									<div class="mt-1 text-center">
@@ -948,6 +1029,7 @@
 												data={series.points}
 												x="x"
 												y="y"
+												curve={chartMode === 'step' ? 'step-after' : undefined}
 												stroke={series.color}
 												strokeWidth={2}
 											/>
