@@ -51,13 +51,27 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (!publicRoute && !readAccess(event.cookies)) {
 			if (path.includes('/api/')) error(403, 'A paid pass is required');
 			if (anonymous) redirect(302, `/login?next=${encodeURIComponent(path)}`);
+			event.cookies.set('mn-next', path, {
+				path: '/',
+				httpOnly: true,
+				sameSite: 'lax',
+				maxAge: 600
+			});
+			redirect(302, `/pricing?next=${encodeURIComponent(path)}`);
 		}
 	} else if (
 		!path.includes('/api/') &&
 		PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))
 	) {
-		if (!readAccess(event.cookies) && anonymous) {
-			redirect(302, `/login?next=${encodeURIComponent(path)}`);
+		if (!readAccess(event.cookies)) {
+			if (anonymous) redirect(302, `/login?next=${encodeURIComponent(path)}`);
+			event.cookies.set('mn-next', path, {
+				path: '/',
+				httpOnly: true,
+				sameSite: 'lax',
+				maxAge: 600
+			});
+			redirect(302, `/pricing?next=${encodeURIComponent(path)}`);
 		}
 	}
 

@@ -68,7 +68,7 @@ describe('site routes', () => {
 		}
 	});
 
-	test('a signed-in free user sees the app gate instead of a login redirect', async () => {
+	test('a signed-in free user is forwarded to /pricing', async () => {
 		// A Telegram session cookie signed with the e2e bot token.
 		const body = Buffer.from(
 			JSON.stringify({
@@ -85,9 +85,12 @@ describe('site routes', () => {
 				redirect: 'manual',
 				headers: { cookie }
 			});
-			expect(response.status).toBe(200);
-			expect(response.headers.get('location')).toBeNull();
+			expect(response.status).toBe(302);
+			expect(response.headers.get('location')).toContain('/pricing?next=');
 		}
+		const pricing = await request('/pricing', { headers: { cookie } });
+		expect(pricing.status).toBe(200);
+		expect(await pricing.text()).toContain('Subscriptions with Telegram Stars');
 	});
 
 	test('a signed Pro pass unlocks the apps', async () => {
@@ -219,10 +222,9 @@ describe('site routes', () => {
 			}
 		});
 
-		test('the channel index renders behind the shared app gate', async () => {
+		test('the channel index renders its content for a paid user', async () => {
 			const html = await (await request('/newsmix', { headers: { cookie: pass } })).text();
-			// AppGate checks /api/usage on the client, so SSR shows its loading state.
-			expect(html).toContain('Checking access');
+			expect(html).toContain('Search channels');
 		});
 	});
 
