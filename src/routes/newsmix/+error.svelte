@@ -1,6 +1,5 @@
 <!-- src/routes/+error.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import { goto } from '$app/navigation';
 	import FluentEmojiCrossMark from '~icons/fluent-emoji/cross-mark';
 	import FluentEmojiFaceWithRaisedEyebrow from '~icons/fluent-emoji/face-with-raised-eyebrow';

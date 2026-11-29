@@ -1,6 +1,5 @@
 <!-- src/routes/channel/new/+page.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import { onMount } from 'svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';

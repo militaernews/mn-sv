@@ -1,5 +1,4 @@
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	/** Bubble network: bubble size follows the selected metric, links are citations. */
 	interface Node {
 		channelId: number;

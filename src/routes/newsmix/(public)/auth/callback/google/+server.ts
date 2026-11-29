@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/auth/callback/google/+server.ts
 import { OAuth2RequestError } from 'arctic';
 import { google, generateSessionToken, createSession } from '#mix/server/auth';
@@ -55,6 +54,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 			user = existingUser;
 		}
 
+		if (!user) throw new Error('Could not resolve Google user');
 		// Create session
 		const sessionToken = generateSessionToken();
 		const session = await createSession(sessionToken, user.id);

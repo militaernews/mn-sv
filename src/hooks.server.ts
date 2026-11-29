@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { isAdmin } from '#lib/server/tg.js';
@@ -22,25 +23,7 @@ const NEWSMIX_PUBLIC = [
 ];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 
-type Event = {
-	url: URL;
-	cookies: any;
-	request: Request;
-	locals: {
-		requestId?: string;
-		user?: any;
-		session?: any;
-	};
-	route?: { id?: string | null };
-};
-
-export const handle = async ({
-	event,
-	resolve
-}: {
-	event: Event;
-	resolve: (event: any) => Promise<Response>;
-}) => {
+export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
 
 	// Reuse a caller-supplied id when it is well-formed, so logs and traces line up.
@@ -82,15 +65,7 @@ export const handle = async ({
 };
 
 /** Log every error with a request id and the acting session/plan for tracing. */
-export const handleError = ({
-	error,
-	event,
-	kind
-}: {
-	error: unknown;
-	event: Event;
-	kind?: string;
-}) => {
+export const handleError: HandleServerError = ({ error, event, kind }) => {
 	const requestId = event.locals.requestId ?? randomUUID();
 	const err = kind === 'unknown' && error instanceof Error ? error : undefined;
 	const expected = error as { status?: number; message?: string } | null;

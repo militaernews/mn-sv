@@ -55,7 +55,9 @@ describe('formatDuration', () => {
 		expect(formatDuration(5 * 60_000 + 1000)).toBe('6m');
 	});
 
-	test('clamps negative values', () => {
+	test('clamps negative and non-finite values', () => {
 		expect(formatDuration(-1000)).toBe('0m');
+		expect(formatDuration(Number.NaN)).toBe('0m');
+		expect(formatDuration(Number.POSITIVE_INFINITY)).toBe('0m');
 	});
 });

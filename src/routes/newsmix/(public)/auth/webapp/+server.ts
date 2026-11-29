@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/routes/(public)/auth/webapp/+server.ts
 // Called client-side by /webapp with window.Telegram.WebApp.initData, once
 // Telegram has injected it into the embedded page. Separate from the Login

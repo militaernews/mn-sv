@@ -39,7 +39,7 @@
 	let isLoading = $state(false);
 	let fileInput: HTMLInputElement;
 	let tagInput = $state('');
-	let tagInputElement: HTMLInputElement;
+	let tagInputElement = $state<HTMLInputElement>();
 	let detailsOpen = $state(false);
 	let details: SearchHit | null = $state(null);
 	let cropPickerOpen = $state(false);
@@ -495,7 +495,7 @@
 						<TagsInput
 							tags={$form.tags || []}
 							bind:tagInput
-							bind:tagInputElement
+							bind:tagInputElement={tagInputElement!}
 							onAddTag={addTag}
 							onRemoveTag={removeTag}
 							onTagKeydown={handleTagKeydown}

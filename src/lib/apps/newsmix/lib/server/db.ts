@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 // src/lib/server/db.ts
 // Local/mock deployments use Drizzle directly; hosted deployments go through
 // newsmixApi.ts to the server-side data API (no DATABASE_URL needed on Vercel).

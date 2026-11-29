@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 import { error, redirect } from '@sveltejs/kit';
 import { createSession, generateSessionToken } from '#mix/server/auth';
 import { syncTelegramUser } from '#mix/server/telegram-auth';

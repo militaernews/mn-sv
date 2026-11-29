@@ -1,5 +1,4 @@
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import AppGate from '#lib/AppGate.svelte';

@@ -1,4 +1,3 @@
-// @ts-nocheck - migrated from the standalone Newsmix app.
 export class TokenBucket<_Key> {
 	public max: number;
 	public refillIntervalSeconds: number;

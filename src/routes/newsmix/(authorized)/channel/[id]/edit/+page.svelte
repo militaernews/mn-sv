@@ -1,6 +1,6 @@
 <!-- src/routes/channel/[id]/edit/+page.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
+	// @ts-nocheck - superForm/valibot infers `{}` for this migrated form data.
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
@@ -250,11 +250,9 @@
 						onchange={handleFileSelect}
 						disabled={$submitting}
 					/>
-					<button
-						type="button"
-						onclick={() => document.getElementById('avatar-file')?.click()}
-						disabled={$submitting}
-						class="w-full rounded-lg border-2 border-dashed border-white/20 bg-white/5 px-4 py-8 text-center transition-colors hover:border-white/40 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+					<label
+						for="avatar-file"
+						class="w-full cursor-pointer rounded-lg border-2 border-dashed border-white/20 bg-white/5 px-4 py-8 text-center transition-colors hover:border-white/40 hover:bg-white/10"
 						class:border-green-500={avatarPreview}
 						class:bg-green-500-10={avatarPreview}
 					>
@@ -277,6 +275,7 @@
 									type="button"
 									class="flex-shrink-0 text-white/40 transition-colors hover:text-red-400"
 									onclick={(e) => {
+										e.preventDefault();
 										e.stopPropagation();
 										clearAvatarFile();
 									}}
@@ -304,6 +303,7 @@
 									type="button"
 									class="flex-shrink-0 text-white/40 transition-colors hover:text-red-400"
 									onclick={(e) => {
+										e.preventDefault();
 										e.stopPropagation();
 										$form.avatar = '';
 									}}
@@ -325,7 +325,7 @@
 								</div>
 							</div>
 						{/if}
-					</button>
+					</label>
 				</div>
 
 				{#if uploadError}

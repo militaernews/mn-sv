@@ -1,6 +1,5 @@
 <!-- src/routes/submissions/+page.svelte -->
 <script lang="ts">
-	// @ts-nocheck - migrated from the standalone Newsmix app.
 	import { enhance } from '$app/forms';
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
