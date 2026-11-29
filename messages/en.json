@@ -270,5 +270,6 @@
 	"errorReportIntro": "Please send this report to support.",
 	"errorSession": "Session",
 	"errorNoAccess": "No access",
-	"errorDeniedBody": "You do not have access to this page, or your session has expired."
+	"errorDeniedBody": "You do not have access to this page, or your session has expired.",
+	"planBotHint": "Purchase and activation happen in the Telegram bot. After paying you get a link that activates your pass here."
 }

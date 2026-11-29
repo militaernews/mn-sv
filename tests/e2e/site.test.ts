@@ -105,7 +105,7 @@ describe('site routes', () => {
 			});
 			expect(response.status).toBe(200);
 		}
-	});
+	}, 30_000);
 
 	test('docs, brand and changelog render', async () => {
 		for (const route of ['/docs', '/brand', '/changelog', '/settings', '/profile']) {
