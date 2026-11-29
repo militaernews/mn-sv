@@ -110,8 +110,8 @@
 	}
 
 	function loadExample() {
-		if (chartMode === 'bar') loadBarExample1();
-		else loadLineExample1();
+		const preset = EXAMPLES.find((example) => example.mode === chartMode) ?? EXAMPLES[0];
+		preset.load();
 		notify('Example loaded');
 	}
 
@@ -470,6 +470,38 @@
 		};
 	}
 
+	// Each example is a preset with its own chart type and data.
+	const EXAMPLES: { id: string; label: string; mode: ChartMode; icon: any; load: () => void }[] = [
+		{
+			id: 'bar-losses',
+			label: 'Equipment losses',
+			mode: 'bar',
+			icon: IBarChart,
+			load: loadBarExample1
+		},
+		{
+			id: 'bar-offensive',
+			label: 'Offensive losses',
+			mode: 'bar',
+			icon: IBarChart,
+			load: loadBarExample2
+		},
+		{
+			id: 'line-cumulative',
+			label: 'Cumulative trend',
+			mode: 'line',
+			icon: ILineChart,
+			load: loadLineExample1
+		},
+		{
+			id: 'line-frontline',
+			label: 'Frontline change',
+			mode: 'line',
+			icon: ILineChart,
+			load: loadLineExample2
+		}
+	];
+
 	// ── LAYOUT
 
 	const figureStyle = $derived(
@@ -822,8 +854,12 @@
 										dx={4}
 										dy={1}
 									/>
-									<AxisX tickFormat={(d) => String(d)} style="color: #9ca3af; font-size: 11px;" />
-									<AxisY style="color: #e5e7eb; font-size: 11px;" />
+									<AxisX
+										title={false}
+										tickFormat={(d) => String(d)}
+										style="color: #9ca3af; font-size: 11px;"
+									/>
+									<AxisY title={false} style="color: #e5e7eb; font-size: 11px;" />
 									<RuleX x={0} />
 								</Plot>
 								<!-- X-axis label below bar chart -->
@@ -879,8 +915,12 @@
 										<Line data={series.points} x="x" y="y" stroke={series.color} strokeWidth={2} />
 										<Dot data={series.points} x="x" y="y" fill={series.color} r={3} />
 									{/each}
-									<AxisX tickFormat={(d) => String(d)} style="color: #9ca3af; font-size: 11px;" />
-									<AxisY ticks={6} style="color: #e5e7eb; font-size: 11px;" />
+									<AxisX
+										title={false}
+										tickFormat={(d) => String(d)}
+										style="color: #9ca3af; font-size: 11px;"
+									/>
+									<AxisY title={false} ticks={6} style="color: #e5e7eb; font-size: 11px;" />
 								</Plot>
 								<!-- X-axis label below line chart -->
 								{#if showAxisLabels && xAxisLabel?.trim()}
@@ -1053,23 +1093,23 @@
 	</div>
 
 	<div>
-		<p class="mb-1 text-xs text-base-content/50">Examples</p>
-		<div class="flex flex-wrap gap-1">
-			{#if chartMode === 'bar'}
-				<button type="button" class="btn btn-outline btn-xs" onclick={loadBarExample1}>
-					Bar 1
+		<p class="mb-1 text-xs text-base-content/50">Try an example</p>
+		<div class="grid grid-cols-2 gap-1">
+			{#each EXAMPLES as example (example.id)}
+				{@const Icon = example.icon}
+				<button
+					type="button"
+					class="btn justify-start gap-1 btn-outline btn-xs"
+					title={example.label}
+					onclick={() => {
+						example.load();
+						notify('Example loaded');
+					}}
+				>
+					<Icon class="size-3.5 shrink-0" />
+					<span class="truncate">{example.label}</span>
 				</button>
-				<button type="button" class="btn btn-outline btn-xs" onclick={loadBarExample2}>
-					Bar 2
-				</button>
-			{:else}
-				<button type="button" class="btn btn-outline btn-xs" onclick={loadLineExample1}>
-					Line 1
-				</button>
-				<button type="button" class="btn btn-outline btn-xs" onclick={loadLineExample2}>
-					Line 2
-				</button>
-			{/if}
+			{/each}
 		</div>
 	</div>
 </div>
