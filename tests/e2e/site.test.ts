@@ -126,6 +126,9 @@ describe('site routes', () => {
 		const docs = await (await request('/docs')).text();
 		expect(docs).toContain('Plans and limits');
 		expect(docs).toContain('60 calls');
+		const profile = await (await request('/profile')).text();
+		expect(profile).toContain('Push notifications');
+		expect((await request('/api/push')).status).toBe(401);
 		const changelog = await (await request('/changelog')).text();
 		expect(changelog).toContain('30 NOV 2026');
 		expect(changelog).toContain('newsmix');

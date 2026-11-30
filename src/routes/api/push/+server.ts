@@ -1,0 +1,59 @@
+import { error, json } from '@sveltejs/kit';
+import { readSession } from '#lib/server/auth.js';
+import { readAccess } from '#lib/server/access.js';
+import {
+	deletePushSubscription,
+	getPushSubscriptions,
+	savePushSubscription
+} from '#lib/server/dataApi.js';
+import { pushConfigured, sendPush } from '#lib/server/push.js';
+
+export const prerender = false;
+
+function identity(cookies: Parameters<typeof readSession>[0]): string {
+	const session = readSession(cookies);
+	if (!session) throw error(401, 'Sign in to enable notifications');
+	return `${session.provider}:${session.sub}`;
+}
+
+export async function GET({ cookies }) {
+	const userId = identity(cookies);
+	const subscriptions = await getPushSubscriptions(userId);
+	return json({ enabled: subscriptions.length > 0, configured: pushConfigured });
+}
+
+export async function POST({ cookies, request, url }) {
+	const userId = identity(cookies);
+	const body = (await request.json().catch(() => ({}))) as {
+		endpoint?: string;
+		keys?: { p256dh?: string; auth?: string };
+	};
+	const endpoint = String(body.endpoint ?? '');
+	const p256dh = String(body.keys?.p256dh ?? '');
+	const auth = String(body.keys?.auth ?? '');
+	if (!endpoint || !p256dh || !auth) throw error(400, 'Invalid push subscription');
+	const plan = readAccess(cookies)?.plan ?? 'free';
+	await savePushSubscription(userId, { endpoint, p256dh, auth }, plan);
+	await sendPush(
+		userId,
+		{ endpoint, p256dh, auth },
+		{
+			title: 'Notifications enabled',
+			body: 'You will hear about limit resets, expiring passes and new features.',
+			url: '/profile'
+		}
+	);
+	return json({
+		ok: true,
+		configured: pushConfigured,
+		locale: url.searchParams.get('lang') ?? 'en'
+	});
+}
+
+export async function DELETE({ cookies, request }) {
+	const userId = identity(cookies);
+	const endpoint = String((await request.json().catch(() => ({})))?.endpoint ?? '');
+	if (!endpoint) throw error(400, 'Missing endpoint');
+	await deletePushSubscription(userId, endpoint);
+	return json({ ok: true });
+}
