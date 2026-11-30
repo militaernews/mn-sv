@@ -75,6 +75,7 @@ fn router(state: Arc<AppState>, cfg: &Config) -> Result<Router> {
     });
 
     let search = Router::new()
+        .route("/api/collections", get(routes::collections::list_collections))
         .route("/api/search/image", post(routes::search::search_image))
         .route("/api/search/video", post(routes::search::search_video))
         .route("/api/search/text", post(routes::search::search_text))
