@@ -15,7 +15,7 @@ The header leads to `/settings` (language and appearance) and `/about` (support 
 
 The three tools live in `apps/viz`, `apps/geo` and `apps/chart` as Bun workspaces, with their full
 Git history preserved. See `HISTORY.md`. Shared design rules for all sites and bots are in
-`STYLEGUIDE.md`; commit messages must follow `AGENTS.md`. Brand source files are in `brand/`; the website login bot lives in `bot/`, the server-side data API in `backend/server/`, and the HTTP MCP server in `backend/mcp/`. See `docs/README.md` for the full repository map. The shared Python library for the bots is [ptb-kit](https://github.com/militaernews/ptb-kit).
+`STYLEGUIDE.md`; commit messages must follow `AGENTS.md`. Brand source files are in `brand/`; all backend services live in the Rust workspace at `backend/rust/` (data API, MCP server and the login bot; viz is built there too). See `docs/README.md` for the full repository map.
 
 Appearance follows the system colour scheme in a browser. Inside Telegram, the WebApp colour scheme
 and colours are used instead, updates live when Telegram's theme changes, and external links open
