@@ -35,21 +35,35 @@
 {#key localeState.value}
 	<SeoHead title={s('socmedTitle')} description={s('socmedText')} path="/socmed" />
 
-	<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+	<main class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
 		<a href="/" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
 			← {s('navHome')}
 		</a>
-		<h1
-			class="mt-5 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
-			style="font-family:var(--font-display)"
-		>
-			<img src="/img/socmed.svg" alt="" width="40" height="40" class="size-10" />
-			{s('socmedTitle')}
-		</h1>
-		<p class="mt-2 max-w-2xl text-[var(--muted)]">{s('socmedText')}</p>
 
-		<section class="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
-			<h2 class="text-lg font-extrabold text-[var(--strong)]">{s('socmedSearchTitle')}</h2>
+		<section
+			class="about-rise mt-5 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm"
+		>
+			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
+			<div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+				<img src="/img/socmed.svg" alt="" width="72" height="72" class="size-18 shrink-0" />
+				<div>
+					<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+						{s('socmedTitle')}
+					</h1>
+					<p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+						{s('socmedText')}
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<section
+			class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm sm:p-6"
+		>
+			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+				<IconSearch class="size-5 text-[var(--accent)]" aria-hidden="true" />
+				{s('socmedSearchTitle')}
+			</h2>
 			<p class="mt-1 text-sm text-[var(--muted)]">{s('socmedSearchText')}</p>
 			<form
 				class="mt-4 flex flex-col gap-2 sm:flex-row"
@@ -60,7 +74,7 @@
 			>
 				<select
 					bind:value={platform}
-					class="select w-full rounded-lg border-[var(--line)] bg-[var(--bg-2)] sm:w-48"
+					class="select w-full rounded-full border-[var(--line)] bg-[var(--bg-2)] sm:w-44"
 					aria-label="Platform"
 				>
 					{#each PLATFORMS as item (item.id)}
@@ -71,7 +85,7 @@
 					bind:value={query}
 					type="search"
 					placeholder={s('socmedSearchPlaceholder')}
-					class="input w-full rounded-lg border-[var(--line)] bg-[var(--bg-2)]"
+					class="input w-full rounded-full border-[var(--line)] bg-[var(--bg-2)]"
 				/>
 				<button
 					type="submit"
@@ -86,25 +100,29 @@
 		<section class="mt-8">
 			<h2 class="text-lg font-extrabold text-[var(--strong)]">{s('socmedPages')}</h2>
 			<p class="mt-1 text-sm text-[var(--muted)]">{s('socmedPagesText')}</p>
-			<div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="mt-4 grid gap-3 sm:grid-cols-2">
 				{#each pages as page (page.id)}
 					{@const count = page.sections.reduce((sum, section) => sum + section.tools.length, 0)}
 					<a
 						href="/socmed/{page.id}"
-						class="flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors hover:border-[var(--accent)]"
+						class="group flex items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
 					>
 						<span
-							class="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
+							class="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
 						>
 							<IconUsers class="size-5" aria-hidden="true" />
 						</span>
-						<span class="min-w-0">
-							<strong class="block text-sm font-extrabold text-[var(--strong)]">{page.title}</strong
-							>
-							<span class="mt-1 block text-xs text-[var(--muted)]">{count} tools</span>
+						<span class="min-w-0 flex-1">
+							<strong class="block truncate text-sm font-extrabold text-[var(--strong)]">
+								{page.title}
+							</strong>
+							<span class="mt-0.5 block text-xs text-[var(--muted)]">
+								{count}
+								{s('socmedToolsLabel')}
+							</span>
 						</span>
 						<IconArrowRight
-							class="ml-auto size-4 shrink-0 text-[var(--accent)]"
+							class="size-4 shrink-0 text-[var(--accent)] transition-transform group-hover:translate-x-0.5"
 							aria-hidden="true"
 						/>
 					</a>
@@ -112,15 +130,16 @@
 			</div>
 		</section>
 
-		<p class="mt-8 flex items-center gap-2 text-xs text-[var(--muted)]">
+		<p class="mt-8 border-t border-[var(--line)] pt-6 text-xs text-[var(--muted)]">
 			{s('socmedSourceNote')}
 			<a
 				href="https://one-plus.github.io/"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="text-[var(--accent)] hover:underline"
+				class="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
 			>
-				<IconExternal class="inline size-3.5" aria-hidden="true" />
+				{s('socmedOpenSource')}
+				<IconExternal class="size-3.5" aria-hidden="true" />
 			</a>
 		</p>
 		<SiteFooter />
