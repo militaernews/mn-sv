@@ -1,4 +1,4 @@
-import { proxyToBackend } from '#viz/server/backend';
+import { proxyToBackend } from '#lib/server/backend.js';
 import type { RequestHandler } from './$types';
 
 // Same-origin proxy for POST /api/search/{image,text}, so the browser only

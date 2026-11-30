@@ -13,12 +13,12 @@ import {
 	files
 } from './schema';
 import { and, eq, ilike, inArray, sql, type SQL } from 'drizzle-orm';
+import { backendConfigured, backendJson } from '#lib/server/backend.js';
 
-const env = process.env;
 // On hosted deployments always use the data API, even if a DATABASE_URL is
 // present in the environment (a local Postgres there is unreachable).
 export const useRest = () =>
-	env.MOCK_MODE !== 'true' && (Boolean(env.API_BASE_URL) || Boolean(env.VERCEL));
+	process.env.MOCK_MODE !== 'true' && (backendConfigured() || Boolean(process.env.VERCEL));
 
 type Row = Record<string, unknown>;
 
@@ -160,24 +160,11 @@ function camel<T>(row: Row): T {
 }
 
 async function call<T>(method: string, path: string, query: Row = {}, body?: unknown): Promise<T> {
-	const base = env.API_BASE_URL?.replace(/\/$/, '');
-	if (!base) throw new Error('API_BASE_URL is not configured');
-	const url = new URL(`${base}${path}`);
-	for (const [key, value] of Object.entries(query)) {
-		if (value !== undefined && value !== null && value !== '')
-			url.searchParams.set(key, String(value));
-	}
-	const response = await fetch(url, {
-		method,
-		headers: {
-			'content-type': 'application/json',
-			authorization: `Bearer ${env.TELEGRAM_BOT_TOKEN ?? ''}`
-		},
-		body: body === undefined ? undefined : JSON.stringify(body),
-		signal: AbortSignal.timeout(15_000)
-	});
-	if (!response.ok) throw new Error(`Newsmix data API ${method} ${path}: ${response.status}`);
-	return (await response.json()) as T;
+	return backendJson<T>(
+		path,
+		{ method, query, body: body === undefined ? undefined : JSON.stringify(body) },
+		'Newsmix data API'
+	);
 }
 
 function avatarFile(row: Row): AvatarFile | null {
