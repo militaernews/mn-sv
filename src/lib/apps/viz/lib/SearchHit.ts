@@ -36,6 +36,25 @@ export function primaryLink(hit: SearchHit): Link | null {
 	return hit.origin ?? hit.backup;
 }
 
+/**
+ * Thumbnails are served through this site, never from the backend's private
+ * address: Firefox asks for a local-network permission when a page loads an
+ * image from a tailnet host directly.
+ */
+export function proxyThumbUrl(thumbUrl: string, base = '/viz'): string {
+	if (!thumbUrl || thumbUrl.startsWith('/')) return thumbUrl;
+	try {
+		const key = decodeURIComponent(new URL(thumbUrl).pathname.split('/').pop() ?? '');
+		return key ? `${base}/api/thumbs/${encodeURIComponent(key)}` : thumbUrl;
+	} catch {
+		return thumbUrl;
+	}
+}
+
+export function proxyThumbs(hits: SearchHit[], base = '/viz'): SearchHit[] {
+	return hits.map((hit) => ({ ...hit, thumb_url: proxyThumbUrl(hit.thumb_url, base) }));
+}
+
 /** thumb_url is content-addressed, so it's unique per result. */
 export function hitKey(hit: SearchHit): string {
 	return hit.thumb_url;
