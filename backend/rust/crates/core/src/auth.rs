@@ -1,0 +1,109 @@
+//! Shared secrets: data API bearer keys, site access passes and Telegram data.
+
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use hmac::{Hmac, Mac};
+use sha2::Sha256;
+use tracing::warn;
+
+type HmacSha256 = Hmac<Sha256>;
+
+pub fn authorized(authorization: Option<&str>, tokens: &[String]) -> bool {
+    let Some(header) = authorization else { return false };
+    let Some(supplied) = header.strip_prefix("Bearer ").map(str::trim) else { return false };
+    tokens.iter().any(|known| constant_eq(supplied, known))
+}
+
+fn constant_eq(a: &str, b: &str) -> bool {
+    if a.len() != b.len() { return false; }
+    let mut diff = 0u8;
+    for (x, y) in a.bytes().zip(b.bytes()) { diff |= x ^ y; }
+    diff == 0
+}
+
+fn sign(body: &str, secret: &str) -> String {
+    let mut mac = HmacSha256::new_from_slice(secret.as_bytes()).expect("hmac accepts any key");
+    mac.update(body.as_bytes());
+    URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes())
+}
+
+#[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
+pub struct Pass {
+    pub uid: i64,
+    pub plan: String,
+    pub exp: i64,
+}
+
+pub fn verify_pass(token: &str, secret: &str, allowed: &[&str]) -> Option<Pass> {
+    let (body, signature) = token.split_once('.')?;
+    if !constant_eq(&sign(body, secret), signature) { return None; }
+    let pass: Pass = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(body).ok()?).ok()?;
+    if !allowed.contains(&pass.plan.as_str()) || pass.exp <= chrono::Utc::now().timestamp_millis() {
+        return None;
+    }
+    Some(pass)
+}
+
+pub fn verify_telegram_init(init_data: &str, token: &str) -> Option<i64> {
+    if token.is_empty() || init_data.is_empty() { return None; }
+    let mut hash = String::new();
+    let mut parts: Vec<(String, String)> = Vec::new();
+    for pair in init_data.split('&') {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        let value = urlencoding_decode(value);
+        if key == "hash" { hash = value; } else { parts.push((key.to_string(), value)); }
+    }
+    parts.sort_by(|a, b| a.0.cmp(&b.0));
+    let check = parts.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n");
+    let mut key = HmacSha256::new_from_slice(b"WebAppData").expect("hmac");
+    key.update(token.as_bytes());
+    let mut mac = HmacSha256::new_from_slice(&key.finalize().into_bytes()).expect("hmac");
+    mac.update(check.as_bytes());
+    if hex::encode(mac.finalize().into_bytes()) != hash { return None; }
+    let user_part = parts.iter().find(|(k, _)| k == "user")?.1.clone();
+    let user: serde_json::Value = serde_json::from_str(&user_part).ok()?;
+    match user.get("id")?.as_i64() {
+        Some(uid) => Some(uid),
+        None => { warn!("telegram init data without numeric user id"); None }
+    }
+}
+
+fn urlencoding_decode(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'%' if index + 2 < bytes.len() => {
+                if let Ok(byte) = u8::from_str_radix(&value[index + 1..index + 3], 16) {
+                    out.push(byte);
+                    index += 3;
+                } else { out.push(bytes[index]); index += 1; }
+            }
+            b'+' => { out.push(b' '); index += 1; }
+            byte => { out.push(byte); index += 1; }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_unknown_bearer() {
+        assert!(!authorized(Some("Bearer nope"), &["right".into()]));
+        assert!(authorized(Some("Bearer right"), &["right".into()]));
+    }
+
+    #[test]
+    fn passes_are_signed_and_expire() {
+        let token = "secret";
+        let body = URL_SAFE_NO_PAD.encode(br#"{"uid":7,"plan":"admin","exp":9999999999999}"#);
+        let signed = format!("{body}.{}", sign(&body, token));
+        let pass = verify_pass(&signed, token, &["admin"]).expect("valid pass");
+        assert_eq!(pass.uid, 7);
+        assert!(verify_pass(&signed, "other", &["admin"]).is_none());
+    }
+}

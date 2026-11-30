@@ -1,0 +1,23 @@
+[Unit]
+Description="mn-sv data API (Rust)"
+After=local-fs.target network-online.target pgnet-network.service
+Wants=pgnet-network.service
+
+[Container]
+Image=docker.io/library/rust:1-slim
+ContainerName=mn-data
+WorkingDir=/app/backend/rust
+Volume=%h/projects/mn-sv:/app:ro,Z
+Volume=mn-rust-target:/app/backend/rust/target:Z
+EnvironmentFile=%h/projects/mn-sv/backend/server/.env
+Environment=RUST_LOG=info
+Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq perl make >/dev/null && cargo build --release --locked --bin mn-data-api && exec ./target/release/mn-data-api"
+PublishPort=127.0.0.1:3793:3793
+Network=pgnet.network
+
+[Service]
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

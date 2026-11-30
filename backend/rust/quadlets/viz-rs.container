@@ -1,0 +1,24 @@
+[Unit]
+Description="viz-rs api (Rust, built from the shared workspace)"
+After=local-fs.target pgnet-network.service viz-qdrant.service viz-rustfs.service nn-db.service
+Wants=pgnet-network.service
+Requires=viz-qdrant.service viz-rustfs.service nn-db.service
+
+[Container]
+Image=docker.io/library/rust:1-slim
+ContainerName=viz-rs
+WorkingDir=/app/backend/rust
+Volume=%h/projects/mn-sv:/app:ro,Z
+Volume=mn-rust-target:/app/backend/rust/target:Z
+Volume=%h/projects/viz-rs/models:/app/models:ro,Z
+EnvironmentFile=%h/projects/viz-rs/.env
+Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq perl make >/dev/null && cargo build --release --locked --bin api && exec ./target/release/api"
+PublishPort=3000:8080
+Network=pgnet.network
+
+[Service]
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target default.target

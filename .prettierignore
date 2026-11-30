@@ -7,3 +7,5 @@ apps/*/static
 vercel.json
 tg-nn
 todo
+backend/rust/target
+backend/rust/viz
