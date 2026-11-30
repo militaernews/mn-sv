@@ -461,15 +461,7 @@
 			: ''} {heroMode ? 'h-[26vh] sm:h-[32vh]' : 'h-0'}"
 	>
 		<div class="flex h-full flex-col items-center justify-end px-4 pb-8 text-center">
-			<img
-				src="/img/viz.svg"
-				alt=""
-				width="96"
-				height="96"
-				class="mb-4 size-20 rounded-full sm:size-24"
-			/>
-			<h1 class="editorial-title text-4xl text-base-content sm:text-5xl">MN Viz</h1>
-			<p class="mt-3 text-sm text-base-content/60">Search by tags or a reference image.</p>
+			<p class="text-sm text-base-content/60">Search by tags or a reference image.</p>
 		</div>
 	</div>
 
