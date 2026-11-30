@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { ACCESS_COOKIE, readAccess } from '#lib/server/access.js';
-import { readSession } from '#lib/server/auth.js';
-import { issueRoleAccess } from '#lib/server/identity.js';
-import { track } from '#lib/server/telemetry.js';
+import { ACCESS_COOKIE, readAccess } from '#lib/server/auth/access.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { issueRoleAccess } from '#lib/server/auth/identity.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
+import { logError } from '#lib/server/core/errorLog.js';
 
 const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
 const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
@@ -41,7 +42,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		try {
 			siteAccess = (await issueRoleAccess(event.cookies, siteSession)) ?? readAccess(event.cookies);
 		} catch (err) {
-			console.error('[role] lookup failed; keeping the existing pass', err);
+			logError('[role] lookup failed; keeping the existing pass', err);
 			siteAccess = readAccess(event.cookies);
 		}
 	} else if (event.cookies.get(ACCESS_COOKIE)) {
@@ -125,21 +126,20 @@ export const handleError: HandleServerError = ({ error, event, kind }) => {
 		// Ignore malformed cookies while logging.
 	}
 
-	const context = {
+	logError('request failed', error ?? new Error(expected?.message ?? 'unknown error'), {
 		requestId,
-		kind: kind ?? 'unknown',
 		status,
-		method: event.request.method,
-		route,
-		path: event.url.pathname,
-		session,
-		plan,
-		admin,
-		userAgent: (event.request.headers.get('user-agent') ?? '').slice(0, 120)
-	};
-	console.error(`[ERROR ${requestId}] ${status} ${expected?.message ?? String(error)}`, context);
-	if (err?.stack) console.error(`[STACK ${requestId}]`, err.stack);
-	if (err?.cause) console.error(`[CAUSE ${requestId}]`, err.cause);
+		detail: {
+			kind: kind ?? 'unknown',
+			method: event.request.method,
+			route,
+			path: event.url.pathname,
+			session,
+			plan,
+			admin,
+			userAgent: (event.request.headers.get('user-agent') ?? '').slice(0, 120)
+		}
+	});
 
 	if (kind === 'unknown') {
 		return {

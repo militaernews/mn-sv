@@ -81,7 +81,7 @@ test('umlaut glyphs do not inflate the layout of later lines', async () => {
 
 test('login sessions are signed and expire', async () => {
 	const { createSession, readSession, clearSession, verifyTelegramLogin } =
-		await import('../../frontend/src/lib/server/auth.js');
+		await import('../../frontend/src/lib/server/auth/auth.js');
 	process.env.SESSION_SECRET = 'test-secret';
 	const store = new Map<string, string>();
 	const cookies = {
@@ -101,7 +101,7 @@ test('login sessions are signed and expire', async () => {
 
 test('telegram login callbacks are verified', async () => {
 	const { createHash, createHmac } = await import('node:crypto');
-	const { verifyTelegramLogin } = await import('../../frontend/src/lib/server/auth.js');
+	const { verifyTelegramLogin } = await import('../../frontend/src/lib/server/auth/auth.js');
 	const token = 'test-bot-token';
 	const params = new URLSearchParams({ id: '7', first_name: 'Ana', auth_date: '1' });
 	const check = [...params.entries()]

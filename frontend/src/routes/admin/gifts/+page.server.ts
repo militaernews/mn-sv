@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { fail } from '@sveltejs/kit';
-import { requireAdmin } from '#lib/server/admin.js';
-import { createGift } from '#lib/server/dataApi.js';
-import { track } from '#lib/server/telemetry.js';
+import { requireAdmin } from '#lib/server/billing/admin.js';
+import { createGift } from '#lib/server/data/dataApi.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
 
 export const prerender = false;
 

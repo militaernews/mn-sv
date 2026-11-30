@@ -29,7 +29,7 @@ describe('shared backend client', () => {
 	});
 
 	test('sends one credential set to both backend flavours', async () => {
-		const { backendJson } = await import('../../frontend/src/lib/server/backend.js');
+		const { backendJson } = await import('../../frontend/src/lib/server/core/backend.js');
 		await backendJson('/health');
 		expect(last.url).toBe('http://data.test/health');
 		expect(last.headers.authorization).toBe('Bearer shared-key');
@@ -39,7 +39,7 @@ describe('shared backend client', () => {
 
 	test('falls back to the bot token and keeps caller headers', async () => {
 		delete process.env.BACKEND_API_KEY;
-		const { backendJson } = await import('../../frontend/src/lib/server/backend.js');
+		const { backendJson } = await import('../../frontend/src/lib/server/core/backend.js');
 		await backendJson('/event', {
 			method: 'POST',
 			headers: { 'x-custom': 'yes' },
@@ -52,19 +52,19 @@ describe('shared backend client', () => {
 	});
 
 	test('builds query parameters once for every app', async () => {
-		const { backendJson } = await import('../../frontend/src/lib/server/backend.js');
+		const { backendJson } = await import('../../frontend/src/lib/server/core/backend.js');
 		await backendJson('/role', { query: { subject: 'email:A B@example.com', empty: '' } });
 		expect(last.url).toBe('http://data.test/role?subject=email%3AA+B%40example.com');
 	});
 
 	test('passes the client address through for viz rate limits', async () => {
-		const { backendFetch } = await import('../../frontend/src/lib/server/backend.js');
+		const { backendFetch } = await import('../../frontend/src/lib/server/core/backend.js');
 		await backendFetch('/api/collections', {}, '203.0.113.7');
 		expect(last.headers['x-forwarded-for']).toBe('203.0.113.7');
 	});
 
 	test('does not overwrite a multipart content type', async () => {
-		const { backendFetch } = await import('../../frontend/src/lib/server/backend.js');
+		const { backendFetch } = await import('../../frontend/src/lib/server/core/backend.js');
 		const form = new FormData();
 		form.append('file', new Blob(['x']));
 		await backendFetch('/api/search/image', { method: 'POST', body: form });
@@ -73,7 +73,7 @@ describe('shared backend client', () => {
 
 	test('surfaces a labelled error for a failed JSON call', async () => {
 		globalThis.fetch = (async () => ({ ok: false, status: 503 })) as typeof fetch;
-		const { backendJson } = await import('../../frontend/src/lib/server/backend.js');
+		const { backendJson } = await import('../../frontend/src/lib/server/core/backend.js');
 		await expect(backendJson('/health', {}, 'Newsmix data API')).rejects.toThrow(
 			'Newsmix data API GET /health: 503'
 		);
@@ -83,7 +83,7 @@ describe('shared backend client', () => {
 		globalThis.fetch = (async () => {
 			throw new Error('offline');
 		}) as typeof fetch;
-		const { proxyToBackend } = await import('../../frontend/src/lib/server/backend.js');
+		const { proxyToBackend } = await import('../../frontend/src/lib/server/core/backend.js');
 		const response = await proxyToBackend('/api/collections');
 		expect(response.status).toBe(502);
 		expect(await response.json()).toEqual({ error: 'Backend unreachable' });

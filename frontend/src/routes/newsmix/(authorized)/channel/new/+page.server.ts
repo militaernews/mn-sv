@@ -10,6 +10,7 @@ import {
 import { superValidate } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { channelSchema } from './schema';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	// Prefilled when opened from ptb-nn's WebApp button after forwarding a
@@ -120,7 +121,7 @@ export const actions: Actions = {
 				message: 'Channel submitted successfully! It will be reviewed by an admin.'
 			};
 		} catch (error) {
-			console.error('Error creating channel:', error);
+			logError('Error creating channel', error);
 			return fail(500, {
 				form,
 				error: 'Failed to submit channel. Please try again.'

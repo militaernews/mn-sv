@@ -1,5 +1,6 @@
 /** Web Push delivery. VAPID keys stay server-side; only the public key reaches the browser. */
-import { deletePushSubscription, type PushSubscriptionRow } from './dataApi.js';
+import { deletePushSubscription, type PushSubscriptionRow } from '../data/dataApi.js';
+import { logError } from '#lib/server/core/errorLog.js';
 
 const publicKey = process.env.VAPID_PUBLIC_KEY ?? '';
 const privateKey = process.env.VAPID_PRIVATE_KEY ?? '';
@@ -17,7 +18,7 @@ async function webpush(): Promise<WebPush | null> {
 		loaded ??= await import('web-push');
 		return loaded;
 	} catch (error) {
-		console.error('Web Push unavailable:', error);
+		logError('Web Push unavailable', error);
 		return null;
 	}
 }
@@ -50,7 +51,7 @@ export async function sendPush(
 		if (status === 404 || status === 410) {
 			await deletePushSubscription(userId, subscription.endpoint).catch(() => undefined);
 		}
-		console.error('Push delivery failed:', status ?? err);
+		logError('Push delivery failed', status ?? err);
 		return false;
 	}
 }

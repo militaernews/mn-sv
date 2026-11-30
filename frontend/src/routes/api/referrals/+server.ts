@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { readAccess } from '#lib/server/access.js';
-import { recordInvite, referralStats } from '#lib/server/referrals.js';
+import { readAccess } from '#lib/server/auth/access.js';
+import { recordInvite, referralStats } from '#lib/server/billing/referrals.js';
 
 export const prerender = false;
 

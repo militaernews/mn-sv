@@ -13,7 +13,7 @@ import {
 	files
 } from './schema';
 import { and, eq, ilike, inArray, sql, type SQL } from 'drizzle-orm';
-import { backendConfigured, backendJson } from '#lib/server/backend.js';
+import { backendConfigured, backendJson } from '#lib/server/core/backend.js';
 
 // On hosted deployments always use the data API, even if a DATABASE_URL is
 // present in the environment (a local Postgres there is unreachable).

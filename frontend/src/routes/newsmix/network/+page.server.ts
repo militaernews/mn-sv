@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { network as loadNetwork } from '#mix/server/newsmixApi';
+import { logError } from '#lib/server/core/errorLog.js';
 
 interface EdgeRow {
 	citing_id: number;
@@ -45,7 +46,7 @@ export const load: PageServerLoad = async () => {
 			totals: { channels: nodes.length, citations: edges.length }
 		};
 	} catch (error) {
-		console.error('Could not load citation graph:', error);
+		logError('Could not load citation graph', error);
 		return { nodes: [], edges: [], totals: { channels: 0, citations: 0 } };
 	}
 };

@@ -3,8 +3,8 @@ import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { renderBrandSvg, type BrandInput, type BrandVariant } from '#lib/brandTemplate.js';
-import { isBrandRequest } from '#lib/server/access.js';
-import { track } from '#lib/server/telemetry.js';
+import { isBrandRequest } from '#lib/server/auth/access.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
 
 export async function POST({ request, cookies }) {
 	const body = (await request.json()) as Partial<BrandInput>;

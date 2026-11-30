@@ -1,12 +1,12 @@
 import { error, json } from '@sveltejs/kit';
-import { readSession } from '#lib/server/auth.js';
-import { readAccess } from '#lib/server/access.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { readAccess } from '#lib/server/auth/access.js';
 import {
 	deletePushSubscription,
 	getPushSubscriptions,
 	savePushSubscription
-} from '#lib/server/dataApi.js';
-import { pushConfigured, sendPush } from '#lib/server/push.js';
+} from '#lib/server/data/dataApi.js';
+import { pushConfigured, sendPush } from '#lib/server/push/push.js';
 
 export const prerender = false;
 

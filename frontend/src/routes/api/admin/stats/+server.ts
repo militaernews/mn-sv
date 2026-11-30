@@ -3,11 +3,11 @@ import { resolve } from 'node:path';
 import { error, json } from '@sveltejs/kit';
 import { CHANNELS, PROJECTS } from '#lib/projects.js';
 import { DOCS } from '#lib/docs.js';
-import { verifyTelegram } from '#lib/server/tg.js';
-import { getRole, roleSubject } from '#lib/server/dataApi.js';
-import { fallbackRole } from '#lib/server/identityGrants.js';
-import { readAccess } from '#lib/server/access.js';
-import { paymentsFromUpdates, subscriptionStats } from '#lib/server/subscriptions.js';
+import { verifyTelegram } from '#lib/server/auth/tg.js';
+import { getRole, roleSubject } from '#lib/server/data/dataApi.js';
+import { fallbackRole } from '#lib/server/auth/identityGrants.js';
+import { readAccess } from '#lib/server/auth/access.js';
+import { paymentsFromUpdates, subscriptionStats } from '#lib/server/billing/subscriptions.js';
 
 export async function GET({ request, cookies }) {
 	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');

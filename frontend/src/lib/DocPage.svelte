@@ -5,7 +5,7 @@
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { isDark } from './prefs.svelte.js';
-	import type { Doc } from './server/docs.js';
+	import type { Doc } from './server/content/docs.js';
 
 	let { docs }: { docs: Record<'en' | 'de', Doc> } = $props();
 

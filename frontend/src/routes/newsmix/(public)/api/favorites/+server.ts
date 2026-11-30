@@ -3,7 +3,8 @@ import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { listSourcesByIds } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
-import { getFavorites, setFavorite } from '#lib/server/dataApi.js';
+import { getFavorites, setFavorite } from '#lib/server/data/dataApi.js';
+import { logError } from '#lib/server/core/errorLog.js';
 
 function userId(locals: App.Locals): string {
 	if (!locals.user) throw error(401, 'Sign in to save favorites');
@@ -42,7 +43,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 
 		return json({ channels: channelsWithAvatars });
 	} catch (err) {
-		console.error('Error fetching favorite channels:', err);
+		logError('Error fetching favorite channels', err);
 		return json({ channels: [], error: 'Failed to load favorites' }, { status: 500 });
 	}
 };

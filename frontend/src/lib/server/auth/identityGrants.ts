@@ -1,7 +1,7 @@
 /** Fallback role grants for when the shared data API is unreachable.
  * Subjects are hashed so the deployed configuration holds no personal data. */
 import { createHash } from 'node:crypto';
-import type { IdentityRole } from './dataApi.js';
+import type { IdentityRole } from '../data/dataApi.js';
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 

@@ -1,8 +1,8 @@
 // Shared by both Telegram auth paths: the Login Widget callback and the WebApp
 // bootstrap verify a Telegram user differently, then use the same find-or-create.
 import { getUser, insertUser, updateUser, type UserRow } from './newsmixApi';
-import { getRole, roleSubject } from '#lib/server/dataApi.js';
-import { fallbackRole } from '#lib/server/identityGrants.js';
+import { getRole, roleSubject } from '#lib/server/data/dataApi.js';
+import { fallbackRole } from '#lib/server/auth/identityGrants.js';
 import crypto from 'crypto';
 
 export interface TelegramProfile {

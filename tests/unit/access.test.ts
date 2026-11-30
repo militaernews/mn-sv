@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { signedAccess, usageOf, verifyAccess } from '../../frontend/src/lib/server/access.js';
+import { signedAccess, usageOf, verifyAccess } from '../../frontend/src/lib/server/auth/access.js';
 
 process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
 const usageDir = mkdtempSync(join(tmpdir(), 'mn-access-'));

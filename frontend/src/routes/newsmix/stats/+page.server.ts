@@ -1,5 +1,5 @@
-import { readAccess } from '#lib/server/access.js';
-import { getChannelStats } from '#lib/server/dataApi.js';
+import { readAccess } from '#lib/server/auth/access.js';
+import { getChannelStats } from '#lib/server/data/dataApi.js';
 import { REACH } from '#lib/reach.js';
 
 export const prerender = false;

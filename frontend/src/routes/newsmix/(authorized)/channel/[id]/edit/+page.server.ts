@@ -17,6 +17,7 @@ import {
 } from '#mix/server/newsmixApi';
 import { channelSchema } from './schema';
 import { uploadImageWithPreset } from '#mix/server/backblaze';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const channelId = parseInt(params.id);
@@ -43,7 +44,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		try {
 			pendingBloats = JSON.parse(pendingEdit.bloats);
 		} catch (e) {
-			console.error('Failed to parse pending bloats:', e);
+			logError('Failed to parse pending bloats', e);
 		}
 	}
 
@@ -132,7 +133,7 @@ export const actions: Actions = {
 					});
 					avatarFileId = fileRecord.id;
 				} catch (error) {
-					console.error('Avatar upload failed:', error);
+					logError('Avatar upload failed', error);
 					return fail(500, {
 						form,
 						message: 'Failed to upload avatar. Please try again.'
@@ -200,7 +201,7 @@ export const actions: Actions = {
 
 			throw redirect(302, `/newsmix/channel/${channelId}`);
 		} catch (error) {
-			console.error('Error saving channel:', error);
+			logError('Error saving channel', error);
 			return fail(500, { form, message: 'Failed to save changes' });
 		}
 	}

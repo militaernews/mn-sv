@@ -1,6 +1,6 @@
-import { requireAdmin } from '#lib/server/admin.js';
-import { dataApiStatus, getHealth } from '#lib/server/dataApi.js';
-import { formatBytes, s3Usage } from '#lib/server/health.js';
+import { requireAdmin } from '#lib/server/billing/admin.js';
+import { dataApiStatus, getHealth } from '#lib/server/data/dataApi.js';
+import { formatBytes, s3Usage } from '#lib/server/data/health.js';
 
 export const prerender = false;
 

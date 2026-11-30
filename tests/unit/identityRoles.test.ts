@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { uidForSubject } from '../../frontend/src/lib/server/access.js';
-import { roleSubject } from '../../frontend/src/lib/server/dataApi.js';
-import { fallbackRole } from '../../frontend/src/lib/server/identityGrants.js';
-import { hasRole } from '../../frontend/src/lib/server/roles.js';
+import { uidForSubject } from '../../frontend/src/lib/server/auth/access.js';
+import { roleSubject } from '../../frontend/src/lib/server/data/dataApi.js';
+import { fallbackRole } from '../../frontend/src/lib/server/auth/identityGrants.js';
+import { hasRole } from '../../frontend/src/lib/server/auth/roles.js';
 
 describe('identity roles', () => {
 	test('both providers get stable, distinct role subjects', () => {
