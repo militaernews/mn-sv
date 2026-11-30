@@ -1,11 +1,16 @@
 import type { PageServerLoad, Actions } from './$types';
-import { error } from '@sveltejs/kit';
 import { listSources } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 
 async function getChannelsWithAvatars(options: { name?: string; bias?: string } = {}) {
 	const results = await listSources(options);
-	const avatarUrls = await getAvatarUrlsByFileIds(results.map((r: any) => r.avatarFileId));
+	// Avatars are cosmetic; a storage hiccup must not hide the channel list.
+	const avatarUrls = await getAvatarUrlsByFileIds(results.map((r: any) => r.avatarFileId)).catch(
+		(err) => {
+			console.error('Could not load Newsmix avatars:', err);
+			return new Map<string, string>();
+		}
+	);
 	return results.map((channel: any) => ({
 		channelId: channel.channelId,
 		channelName: channel.channelName,
@@ -25,8 +30,14 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		});
 		return { channels, user: locals.user, session: locals.session };
 	} catch (err) {
+		// A data-API outage should not turn the whole app into an error page.
 		console.error('Error loading channels:', err);
-		throw error(500, { message: 'Failed to load channels. Please try again later.' });
+		return {
+			channels: [],
+			user: locals.user,
+			session: locals.session,
+			loadError: 'Channels are unavailable right now. Please try again later.'
+		};
 	}
 };
 

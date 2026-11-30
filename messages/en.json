@@ -332,5 +332,8 @@
 	"aboutFeedCount": "topic feeds",
 	"adminInvitesUsername": "Username",
 	"adminInvitesUsernameHint": "Optional display name for the invite",
-	"inviteHello": "Hello"
+	"inviteHello": "Hello",
+	"navAdmin": "Admin",
+	"adminPending": "Pending channels",
+	"adminSubmissions": "Submissions"
 }
