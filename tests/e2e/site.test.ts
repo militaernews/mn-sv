@@ -107,6 +107,17 @@ describe('site routes', () => {
 		}
 	}, 30_000);
 
+	test('viz offers the memes collection', async () => {
+		const payload = Buffer.from(
+			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
+		).toString('base64url');
+		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const html = await (
+			await request('/viz', { headers: { cookie: `mn-access=${payload}.${signature}` } })
+		).text();
+		expect(html).toContain('memes');
+	});
+
 	test('docs, brand and changelog render', async () => {
 		for (const route of ['/docs', '/brand', '/changelog', '/settings', '/profile']) {
 			const response = await request(route);

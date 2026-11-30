@@ -82,6 +82,7 @@ fn router(state: Arc<AppState>, cfg: &Config) -> Result<Router> {
         .route("/api/search/image", post(routes::search::search_image))
         .route("/api/search/video", post(routes::search::search_video))
         .route("/api/search/text", post(routes::search::search_text))
+        .route("/api/collections", get(routes::collections::list_collections))
         .layer(DefaultBodyLimit::max(cfg.max_upload_bytes))
         .route_layer(rate_limit)
         // Outermost, so unauthenticated requests are rejected before they touch the limiter.
