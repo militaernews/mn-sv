@@ -361,7 +361,7 @@
 	<title>OSINT Geolocalization Tool</title>
 </svelte:head>
 
-<div class="flex h-dvh w-screen flex-col text-[var(--ink)]">
+<div class="flex h-[calc(100dvh-var(--app-header-height))] w-full flex-col text-[var(--ink)]">
 	<!-- Main Content Area -->
 	<div class="flex flex-1 overflow-hidden">
 		<!-- Left Sidebar -->
