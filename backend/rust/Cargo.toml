@@ -6,6 +6,7 @@ members = [
     "crates/gateway",
     "crates/mcp",
     "crates/bot",
+    "tartar",
     "viz/crates/core",
     "viz/crates/api",
     "viz/crates/ingest",
