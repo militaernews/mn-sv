@@ -332,6 +332,32 @@ describe('site routes', () => {
 			expect(html).toContain('Search channels');
 		});
 
+		test('an email session can search without a separate pass', async () => {
+			const body = Buffer.from(
+				JSON.stringify({
+					sub: '113264650415961021191',
+					name: 'Pentex Nyx',
+					provider: 'google',
+					email: 'pentexnyx.dev@gmail.com',
+					exp: Date.now() + 3_600_000
+				})
+			).toString('base64url');
+			const cookie = `mn-session=${body}.${sign(body)}`;
+			const response = await fetch(`${origin}/newsmix?/search`, {
+				method: 'POST',
+				redirect: 'manual',
+				headers: { cookie, origin, 'content-type': 'application/x-www-form-urlencoded' },
+				body: 'name=test&bias='
+			});
+			expect(response.status).toBe(200);
+			expect(response.headers.get('location')).toBeNull();
+		});
+
+		test('signed-in users can load the push endpoint', async () => {
+			const response = await request('/api/push', { headers: { cookie: accessCookie('pro', 42) } });
+			expect(response.status).toBe(200);
+		});
+
 		test('one site session unlocks every app without a separate login', async () => {
 			// Legacy admin Google session, no email claim and no access pass.
 			const cookie = sessionCookie('113264650415961021191');
