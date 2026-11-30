@@ -68,3 +68,12 @@ privacy promise: no accounts and no tracking for read-only use.
       partner (higher API limits), without forcing casual readers to register.
 - [ ] Write **quickstart docs in German and English** with copy-paste examples for RSS, JSON and
       Telegram topic-channel subscriptions.
+
+## Site typography
+
+- [ ] Stop applying **BlackedOut** to every headline. Use the typeface that styles the brand logo
+      (as in litfass/ptb-kit) for regular headings, and keep BlackedOut for real display moments
+      only. Check whether that is **HP Simplified** (see `brand/mn-talk-31-03-2023_font-hp-simplified-4.xcf`)
+      or the geometric wordmark face, and confirm the webfont/licence before switching. Audit
+      `h1/h2/h3`, `.font-display`, `.editorial-title` and page-level headings in `src/app.css` and
+      the app pages.
