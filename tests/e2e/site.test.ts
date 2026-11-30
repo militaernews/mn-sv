@@ -61,7 +61,7 @@ describe('site routes', () => {
 	});
 
 	test('app subpages require login', async () => {
-		for (const route of ['/viz', '/geo', '/chart', '/newsmix']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
 			expect(response.status).toBe(302);
 			expect(response.headers.get('location')).toContain('/login?next=');
@@ -80,7 +80,7 @@ describe('site routes', () => {
 		).toString('base64url');
 		const signature = createHmac('sha256', BOT_TOKEN).update(body).digest('base64url');
 		const cookie = `mn-session=${body}.${signature}`;
-		for (const route of ['/viz', '/geo', '/chart', '/newsmix']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
 				headers: { cookie }
@@ -98,7 +98,7 @@ describe('site routes', () => {
 			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
 		).toString('base64url');
 		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
-		for (const route of ['/viz', '/geo', '/chart', '/newsmix']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
 				headers: { cookie: `mn-access=${payload}.${signature}` }
