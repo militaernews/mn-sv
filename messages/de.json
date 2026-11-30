@@ -375,5 +375,6 @@
 	"profileNotificationsUse2": "Erinnerung an ablaufende Abonnements",
 	"profileNotificationsUse3": "Neue Werkzeuge und wichtige Korrekturen",
 	"profileNotificationsTest": "Eine Testbenachrichtigung ist unterwegs.",
-	"profileNotificationsDenied": "Die Benachrichtigungsberechtigung wurde nicht erteilt."
+	"profileNotificationsDenied": "Die Benachrichtigungsberechtigung wurde nicht erteilt.",
+	"vizText": "Nach Tags oder einem Referenzbild suchen."
 }

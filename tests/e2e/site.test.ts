@@ -280,7 +280,7 @@ describe('site routes', () => {
 		});
 
 		test('public pages render without a pass', async () => {
-			for (const route of ['/newsmix/privacy-policy', '/newsmix/stats']) {
+			for (const route of ['/legal/privacy', '/newsmix/stats']) {
 				const response = await request(route);
 				expect(response.status).toBe(200);
 			}

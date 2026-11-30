@@ -75,13 +75,13 @@
 <div class="mb-8 flex items-center justify-between">
 	<button
 		onclick={goBack}
-		class="group inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-white transition-colors hover:border-white/40 hover:bg-white/10"
+		class="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
 	>
 		<FluentArrowLeft24Regular class="size-4 transition-transform group-hover:-translate-x-1" />
 		<span class="text-sm font-medium">Back to Search</span>
 	</button>
 
-	<h1 class="text-2xl font-bold text-white">
+	<h1 class="text-2xl font-bold text-[var(--ink)]">
 		Favorites {channels.length > 0 ? `(${channels.length})` : ''}
 	</h1>
 </div>
@@ -89,7 +89,7 @@
 <!-- Loading State -->
 {#if loading}
 	<div class="mb-8 flex justify-center py-8">
-		<div class="flex items-center gap-3 text-white/70">
+		<div class="flex items-center gap-3 text-[var(--muted)]">
 			<span class="loading loading-md loading-ring"></span>
 			<span class="text-sm">Loading favorites...</span>
 		</div>
@@ -101,7 +101,7 @@
 	<div class="space-y-3">
 		{#each channels as channel (channel.channelId)}
 			<div
-				class="group relative rounded-lg border border-white/20 bg-white/5 transition-colors hover:border-white/40 hover:bg-white/10"
+				class="group relative rounded-lg border border-[var(--line)] bg-[var(--card)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
 			>
 				<a href={`/newsmix/channel/${channel.channelId}`} class="block p-4">
 					<div class="flex items-center gap-4">
@@ -115,18 +115,18 @@
 
 						<!-- Channel Info -->
 						<div class="min-w-0 flex-1">
-							<h3 class="truncate font-semibold text-white">
+							<h3 class="truncate font-semibold text-[var(--ink)]">
 								{channel.channelName}
 							</h3>
 							<div class="flex items-center gap-2">
 								{#if channel.username}
-									<p class="text-sm text-white/60">
+									<p class="text-sm text-[var(--muted)]">
 										@{channel.username}
 									</p>
 								{/if}
 								{#if channel.bias}
-									<span class="text-xs text-white/40">•</span>
-									<p class="text-sm text-white/50">
+									<span class="text-xs text-[var(--muted)]">•</span>
+									<p class="text-sm text-[var(--muted)]">
 										{getBiasLabel(channel.bias)}
 									</p>
 								{/if}
@@ -136,7 +136,7 @@
 						<!-- Arrow -->
 						<div class="flex shrink-0 items-center">
 							<FluentArrowRight24Regular
-								class="size-5 text-white/40 transition-transform group-hover:translate-x-1"
+								class="size-5 text-[var(--muted)] transition-transform group-hover:translate-x-1"
 							/>
 						</div>
 					</div>
@@ -147,15 +147,15 @@
 		<!-- Empty State -->
 		{#if showEmptyState}
 			<div
-				class="rounded-2xl border border-dashed border-white/25 bg-white/5 px-6 py-16 text-center"
+				class="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] px-6 py-16 text-center"
 			>
 				<div
-					class="mx-auto mb-5 flex size-16 items-center justify-center rounded-full border border-white/15 bg-white/5"
+					class="mx-auto mb-5 flex size-16 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)]"
 				>
-					<FluentHeart24Regular class="size-8 text-white/50" aria-hidden="true" />
+					<FluentHeart24Regular class="size-8 text-[var(--muted)]" aria-hidden="true" />
 				</div>
-				<h3 class="text-lg font-semibold text-white">No favorites yet</h3>
-				<p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-white/60">
+				<h3 class="text-lg font-semibold text-[var(--ink)]">No favorites yet</h3>
+				<p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[var(--muted)]">
 					Tap the heart on a channel to keep it here. Your list is saved to your account and follows
 					you on every device.
 				</p>
