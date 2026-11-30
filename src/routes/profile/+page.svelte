@@ -6,7 +6,9 @@
 	import IconGift from '~icons/lucide/gift';
 	import IconCopy from '~icons/lucide/copy';
 	import IconShare from '~icons/lucide/share-2';
+	import IconBell from '~icons/lucide/bell';
 	import { invalidateAll } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import IconCheck from '~icons/lucide/check';
 	import IconExternalLink from '~icons/lucide/external-link';
 	import IconLogOut from '~icons/lucide/log-out';
@@ -28,6 +30,82 @@
 	let giftNotice = $state('');
 	let watermark = $state('mn');
 	let watermarkData = $state('');
+
+	let notifyEnabled = $state(false);
+	let notifyBusy = $state(false);
+	let notifyNotice = $state('');
+	const pushSupported = $derived(
+		typeof window !== 'undefined' &&
+			'serviceWorker' in navigator &&
+			'PushManager' in window &&
+			Boolean(data.vapidPublicKey)
+	);
+
+	onMount(() => {
+		fetch('/api/push')
+			.then((response) => (response.ok ? response.json() : null))
+			.then((result: { enabled?: boolean } | null) => (notifyEnabled = Boolean(result?.enabled)))
+			.catch(() => undefined);
+	});
+
+	function applicationServerKey(key: string): Uint8Array<ArrayBuffer> {
+		const padding = '='.repeat((4 - (key.length % 4)) % 4);
+		const base64 = (key + padding).replace(/-/g, '+').replace(/_/g, '/');
+		const binary = atob(base64);
+		const bytes = new Uint8Array(new ArrayBuffer(binary.length));
+		for (let index = 0; index < binary.length; index++) {
+			bytes[index] = binary.charCodeAt(index);
+		}
+		return bytes;
+	}
+
+	async function toggleNotifications() {
+		if (!pushSupported || notifyBusy) return;
+		notifyBusy = true;
+		try {
+			const registration = await navigator.serviceWorker.ready;
+			if (notifyEnabled) {
+				const subscription = await registration.pushManager.getSubscription();
+				if (subscription) {
+					await fetch('/api/push', {
+						method: 'DELETE',
+						headers: { 'content-type': 'application/json' },
+						body: JSON.stringify(subscription.toJSON())
+					});
+					await subscription.unsubscribe();
+				}
+				notifyEnabled = false;
+				notifyNotice = s('profileNotificationsOff');
+			} else {
+				const permission = await Notification.requestPermission();
+				if (permission !== 'granted') {
+					notifyNotice = s('profileNotificationsDenied');
+					return;
+				}
+				let subscription = await registration.pushManager.getSubscription();
+				if (!subscription) {
+					subscription = await registration.pushManager.subscribe({
+						userVisibleOnly: true,
+						applicationServerKey: applicationServerKey(data.vapidPublicKey)
+					});
+				}
+				const response = await fetch(`/api/push?lang=${localeState.value}`, {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify(subscription.toJSON())
+				});
+				if (response.ok) {
+					notifyEnabled = true;
+					notifyNotice = s('profileNotificationsTest');
+				}
+			}
+		} catch (err) {
+			console.error('Push setup failed:', err);
+			notifyNotice = s('profileNotificationsUnavailable');
+		} finally {
+			notifyBusy = false;
+		}
+	}
 
 	$effect(() => {
 		if (typeof localStorage === 'undefined') return;
@@ -212,6 +290,39 @@
 					</a>
 				{/if}
 			</div>
+		</section>
+
+		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
+			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+				<IconBell class="size-5 text-[var(--accent)]" aria-hidden="true" />
+				{s('profileNotificationsTitle')}
+			</h2>
+			<p class="mt-1 text-sm text-[var(--muted)]">{s('profileNotificationsText')}</p>
+			<ul class="mt-4 space-y-1 text-sm text-[var(--muted)]">
+				<li>· {s('profileNotificationsUse1')}</li>
+				<li>· {s('profileNotificationsUse2')}</li>
+				<li>· {s('profileNotificationsUse3')}</li>
+			</ul>
+			<div class="mt-5 flex flex-wrap items-center gap-3">
+				<button
+					type="button"
+					disabled={!pushSupported || notifyBusy}
+					class="rounded-full px-5 py-2.5 text-sm font-bold transition disabled:opacity-50 {notifyEnabled
+						? 'border border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]'
+						: 'bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110'}"
+					onclick={toggleNotifications}
+				>
+					{notifyEnabled ? s('profileNotificationsDisable') : s('profileNotificationsEnable')}
+				</button>
+				<span class="text-xs text-[var(--muted)]">
+					{notifyEnabled ? s('profileNotificationsOn') : s('profileNotificationsOff')}
+				</span>
+			</div>
+			{#if notifyNotice}
+				<p class="mt-3 text-sm font-semibold text-[var(--accent)]" role="status">
+					{notifyNotice}
+				</p>
+			{/if}
 		</section>
 
 		<SubscriptionPlans plan={data.plan} role={data.role} exp={data.exp} telegram={data.telegram} />

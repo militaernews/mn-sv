@@ -363,5 +363,17 @@
 	"aboutNetworkSubscribers": "Across all channels",
 	"aboutLanguagesTitle": "11 language editions",
 	"aboutTopicsTitle": "Topic feeds & specials",
-	"aboutSource": "Source channel"
+	"aboutSource": "Source channel",
+	"profileNotificationsTitle": "Push notifications",
+	"profileNotificationsText": "Optional alerts for your account. Nothing is sent without your permission.",
+	"profileNotificationsEnable": "Enable notifications",
+	"profileNotificationsDisable": "Turn off notifications",
+	"profileNotificationsOn": "Notifications are on for this browser.",
+	"profileNotificationsOff": "Notifications are off.",
+	"profileNotificationsUnavailable": "This browser does not support push notifications.",
+	"profileNotificationsUse1": "Daily limit resets",
+	"profileNotificationsUse2": "Subscription expiry reminders",
+	"profileNotificationsUse3": "New tools and important fixes",
+	"profileNotificationsTest": "A test notification is on its way.",
+	"profileNotificationsDenied": "Notification permission was not granted."
 }
