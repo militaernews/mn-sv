@@ -440,7 +440,7 @@
 	<title>MN Viz</title>
 </svelte:head>
 
-<div class="min-h-screen">
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
 	<div class="mb-4">
 		<p class="text-sm text-[var(--muted)]">{s('vizText')}</p>
 	</div>
