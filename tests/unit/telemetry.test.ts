@@ -22,6 +22,7 @@ describe('telemetry and invite API client', () => {
 		mockApi();
 		process.env.MN_DATA_API_URL = 'http://data.test';
 		process.env.TELEGRAM_BOT_TOKEN = 'bot-token';
+		delete process.env.BACKEND_API_KEY;
 		const { recordEvent } = await import('../../frontend/src/lib/server/dataApi.js');
 		await recordEvent({ uid: 7, role: 'editor', kind: 'app_open', target: '/viz' });
 		expect(calls).toHaveLength(1);
