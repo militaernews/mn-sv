@@ -55,7 +55,12 @@
 
 <svelte:head>
 	<title>{channel.channelName} - Channel Details</title>
-	<meta name="description" content="Details for {channel.channelName} Telegram channel" />
+	<meta
+		name="description"
+		content={data.note?.paragraphs[0] ??
+			channel.description ??
+			`Details for ${channel.channelName}`}
+	/>
 	<meta name="view-transition" content="same-origin" />
 </svelte:head>
 
@@ -141,6 +146,47 @@
 		</div>
 	</div>
 </div>
+
+<!-- Editorial context and registry metadata -->
+<section class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
+	<h2 class="mb-3 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
+		{data.note?.heading ?? 'About this source'}
+	</h2>
+	{#if data.note}
+		{#each data.note.paragraphs as paragraph}
+			<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{paragraph}</p>
+		{/each}
+		<div class="mt-4 flex flex-wrap gap-2">
+			{#each data.note.topics as topic (topic)}
+				<span class="badge badge-outline badge-sm">{topic}</span>
+			{/each}
+		</div>
+	{:else if channel.description}
+		<p class="text-sm leading-relaxed text-[var(--muted)]">{channel.description}</p>
+	{:else}
+		<p class="text-sm leading-relaxed text-[var(--muted)]">
+			Tracked source in the Newsmix registry. No editorial notes have been added yet.
+		</p>
+	{/if}
+	<dl class="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm sm:grid-cols-4">
+		<div>
+			<dt class="text-[var(--muted)]">Channel ID</dt>
+			<dd class="font-mono text-xs text-[var(--ink)]">{channel.channelId}</dd>
+		</div>
+		<div>
+			<dt class="text-[var(--muted)]">Rating</dt>
+			<dd class="font-semibold text-[var(--ink)]">{channel.rating ?? '—'}</dd>
+		</div>
+		<div>
+			<dt class="text-[var(--muted)]">Destination</dt>
+			<dd class="font-semibold text-[var(--ink)]">{channel.destinationName ?? '—'}</dd>
+		</div>
+		<div>
+			<dt class="text-[var(--muted)]">Posting account</dt>
+			<dd class="font-semibold text-[var(--ink)]">{channel.accountName ?? '—'}</dd>
+		</div>
+	</dl>
+</section>
 
 <!-- Statistics: citation graph numbers for every channel, TGStat figures for MN_DE -->
 <section class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
