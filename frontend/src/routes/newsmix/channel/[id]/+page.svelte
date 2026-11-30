@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
 	import FluentEdit24Regular from '~icons/fluent/edit-24-regular';
 	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
 	import FluentHeart24Filled from '~icons/fluent/heart-24-filled';
@@ -36,10 +35,6 @@
 		});
 	});
 
-	function goBack() {
-		goto('/');
-	}
-
 	function editChannel() {
 		goto(`/newsmix/channel/${channel.channelId}/edit`);
 	}
@@ -67,14 +62,6 @@
 
 <!-- Back Button -->
 <div class="mb-8 flex items-center justify-between">
-	<button
-		onclick={goBack}
-		class="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
-	>
-		<FluentArrowLeft24Regular class="size-4 transition-transform group-hover:-translate-x-1" />
-		<span class="text-sm font-medium">Back to Search</span>
-	</button>
-
 	<div class="flex items-center gap-2">
 		<button
 			onclick={toggleFavorite}

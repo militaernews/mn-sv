@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconInfo from '~icons/lucide/info';
 	let { isMobile }: { isMobile: boolean } = $props();
 </script>
 
@@ -10,7 +9,6 @@
 	<a href="/about" aria-label="About" class="link link-hover">
 		<span style="color:#00ff00">Militär</span><span class="text-white">News</span>
 	</a>
-	<a href="/about" aria-label="About" class="link link-hover sm:hidden"><IconInfo /></a>
 </div>
 
 {#if !isMobile}

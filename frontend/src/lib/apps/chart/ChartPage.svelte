@@ -101,6 +101,7 @@
 	let isLoaded = $state(false);
 	let csvPasteError = $state('');
 	let toast = $state('');
+	let examplePickerOpen = $state(false);
 
 	function notify(message: string) {
 		toast = message;
@@ -115,12 +116,6 @@
 				.map((row) => row.map((cell) => String(cell ?? '').trim()))
 				.filter((row) => row.some((cell) => cell !== ''))
 		};
-	}
-
-	function loadExample() {
-		const preset = EXAMPLES.find((example) => example.mode === chartMode) ?? EXAMPLES[0];
-		preset.load();
-		notify('Example loaded');
 	}
 
 	function clearData() {
@@ -881,7 +876,13 @@
 			<div class="divider my-0"></div>
 
 			<div class="grid grid-cols-2 gap-2">
-				<button type="button" class="btn btn-outline btn-sm" onclick={loadExample}>Example</button>
+				<button
+					type="button"
+					class="btn btn-outline btn-sm"
+					onclick={() => (examplePickerOpen = true)}
+				>
+					Example
+				</button>
 				<button type="button" class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
 			</div>
 
@@ -1338,5 +1339,54 @@
 		</div>
 	</div>
 </div>
+
+{#if examplePickerOpen}
+	<div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+		<button
+			type="button"
+			aria-label="Close example picker"
+			class="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm"
+			onclick={() => (examplePickerOpen = false)}
+		></button>
+		<div
+			class="relative z-10 max-h-[80vh] w-full overflow-y-auto rounded-t-2xl border border-base-300 bg-base-100 p-5 shadow-2xl sm:max-w-md sm:rounded-2xl"
+			role="dialog"
+			aria-modal="true"
+			aria-label="Choose an example chart"
+		>
+			<div class="mb-4 flex items-center justify-between gap-3">
+				<div>
+					<h2 class="text-base font-bold">Choose an example</h2>
+					<p class="text-xs opacity-60">Each preset loads its own data and chart type.</p>
+				</div>
+				<button
+					type="button"
+					class="btn btn-square btn-ghost btn-sm"
+					aria-label="Close"
+					onclick={() => (examplePickerOpen = false)}
+				>
+					<IDismiss class="size-4" />
+				</button>
+			</div>
+			<div class="grid gap-2">
+				{#each EXAMPLES as example (example.id)}
+					{@const Icon = example.icon}
+					<button
+						type="button"
+						class="btn justify-start gap-3 btn-outline"
+						onclick={() => {
+							example.load();
+							notify('Example loaded');
+							examplePickerOpen = false;
+						}}
+					>
+						<Icon class="size-4 shrink-0" />
+						<span class="truncate">{example.label}</span>
+					</button>
+				{/each}
+			</div>
+		</div>
+	</div>
+{/if}
 
 {#if toast}<div class="toast toast-end"><div class="alert alert-success">{toast}</div></div>{/if}
