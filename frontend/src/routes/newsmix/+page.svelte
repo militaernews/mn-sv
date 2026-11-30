@@ -114,10 +114,6 @@
 				<span class="badge badge-sm badge-primary">{favoritesCount}</span>
 			{/if}
 		</a>
-
-		{#if data.user}
-			<a href="/auth/logout" class="btn rounded-full btn-ghost btn-sm">Logout</a>
-		{/if}
 	</div>
 </header>
 
