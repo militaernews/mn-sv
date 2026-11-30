@@ -6,7 +6,7 @@ import { message, superValidate } from 'sveltekit-superforms/server';
 import { valibot } from 'sveltekit-superforms/adapters';
 import type { SearchHit } from '#viz/SearchHit';
 import type { CollectionInfo } from '#viz/CollectionInfo';
-import { backendFetch } from '#viz/server/backend';
+import { backendFetch } from '#lib/server/backend.js';
 import { errorMessage, filterByDate, textQuery } from '#viz/search';
 
 export const load: PageServerLoad = async () => {
