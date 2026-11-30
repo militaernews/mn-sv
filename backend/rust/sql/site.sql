@@ -1,0 +1,32 @@
+create table if not exists mn_usage (
+  uid bigint primary key, used bigint[] not null default '{}', exported bigint[] not null default '{}');
+create table if not exists mn_referrals (
+  referrer bigint not null, invited bigint not null, converted boolean not null default false,
+  primary key (referrer, invited));
+create table if not exists mn_events (
+  id bigserial primary key, at bigint not null, uid bigint not null default 0,
+  role text not null default 'free', kind text not null, target text not null default '',
+  detail jsonb not null default '{}'::jsonb);
+create index if not exists mn_events_at_idx on mn_events (at desc);
+create index if not exists mn_events_kind_idx on mn_events (kind, at desc);
+create table if not exists mn_editor_invites (
+  code text primary key, telegram_id bigint not null, created_by bigint not null,
+  created_at bigint not null, expires_at bigint not null,
+  used_at bigint, revoked_at bigint);
+alter table mn_editor_invites add column if not exists username text;
+create table if not exists mn_favorites (
+  user_id text not null, channel_id bigint not null, primary key (user_id, channel_id));
+create table if not exists mn_channel_stats (
+  username text not null, recorded_at bigint not null,
+  subscribers integer, err real, err24 real, primary key (username, recorded_at));
+create table if not exists mn_push_subscriptions (
+  user_id text not null, endpoint text not null, p256dh text not null, auth text not null,
+  plan text not null default 'free', created_at bigint not null, primary key (user_id, endpoint));
+create table if not exists mn_gift_codes (
+  code text primary key, kind text not null, days integer not null default 1,
+  created_at bigint not null, redeemed_by text, redeemed_at bigint);
+create table if not exists mn_rewards (
+  uid bigint not null, kind text not null, granted_at bigint not null, primary key (uid, kind));
+create table if not exists mn_roles (
+  subject text primary key, role text not null check (role in ('admin', 'editor')),
+  granted_at bigint not null);

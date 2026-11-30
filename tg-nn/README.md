@@ -40,7 +40,7 @@ channel mentioned another in a collected post. Bubble size follows a toggle (tim
 citing, post count, rating); click a bubble to open its channel page.
 
 The data lives in two materialized views in the shared `nn` database, defined in
-`backend/newsmix/drizzle/0001_citation_graph.sql`. Refresh them after new posts arrive:
+`backend/rust/sql/newsmix.sql`. Refresh them after new posts arrive:
 
 ```sh
 REFRESH MATERIALIZED VIEW CONCURRENTLY citation_edges;
