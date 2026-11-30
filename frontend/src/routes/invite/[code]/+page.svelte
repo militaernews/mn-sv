@@ -3,7 +3,6 @@
 	import { enhance } from '$app/forms';
 	import IconUserCheck from '~icons/lucide/user-check';
 	import IconKeyRound from '~icons/lucide/key-round';
-	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -23,12 +22,6 @@
 {#key localeState.value}
 	<SeoHead title={ogTitle} description={ogDescription} path="/invite/{data.code}" />
 	<main class="mx-auto max-w-lg px-4 py-12">
-		<a
-			href="/"
-			class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
-		>
-			<IconArrowLeft class="size-4" aria-hidden="true" /> MilitärNews
-		</a>
 		<div class="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8">
 			<span
 				class="grid size-14 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"

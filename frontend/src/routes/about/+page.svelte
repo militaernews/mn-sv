@@ -29,10 +29,6 @@
 	<SeoHead title={s('aboutTitle')} description={s('aboutDescription')} path="/about" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<a href="/" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-			← {s('navHome')}
-		</a>
-
 		<section
 			class="about-rise relative mt-5 overflow-hidden rounded-3xl border border-[var(--line)] bg-[#06142a] text-[#e6f6ff] shadow-xl"
 		>

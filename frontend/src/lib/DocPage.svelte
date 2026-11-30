@@ -1,7 +1,6 @@
 <script lang="ts">
 	import IconSend from '~icons/lucide/send';
 	import IconArrowRight from '~icons/lucide/arrow-right';
-	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import { DOCS } from './docs.js';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
@@ -138,13 +137,6 @@
 		</aside>
 
 		<article class="min-w-0 pt-4 lg:pt-0">
-			<a
-				href="/"
-				class="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
-			>
-				<IconArrowLeft class="size-4" aria-hidden="true" />
-				{s('docBackHome')}
-			</a>
 			<div class="mt-6 text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
 				{ui.eyebrow}
 			</div>
