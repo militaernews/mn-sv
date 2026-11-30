@@ -186,6 +186,7 @@ export interface EditorInvite {
 	expiresAt: number;
 	usedAt: number | null;
 	revokedAt: number | null;
+	username?: string | null;
 	url?: string;
 }
 
@@ -193,11 +194,12 @@ export async function createEditorInvite(
 	code: string,
 	telegramId: number,
 	createdBy: number,
-	days = 7
+	days = 7,
+	username?: string | null
 ): Promise<void> {
 	await call('/editor-invite', {
 		method: 'POST',
-		body: JSON.stringify({ code, telegramId, createdBy, days })
+		body: JSON.stringify({ code, telegramId, createdBy, days, username })
 	});
 }
 

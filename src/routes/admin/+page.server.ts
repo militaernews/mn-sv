@@ -11,6 +11,7 @@ import {
 	type IdentityRoleRow
 } from '#lib/server/dataApi.js';
 import { readAdminTelemetry, track } from '#lib/server/telemetry.js';
+import { getUser, updateUser } from '#mix/server/newsmixApi.js';
 import { SITE_URL } from '#lib/site.js';
 
 export const prerender = false;
@@ -48,6 +49,11 @@ export const actions = {
 		}
 		if (!['admin', 'editor', ''].includes(role)) return fail(400, { message: 'adminRolesInvalid' });
 		await setRole(subject, role === '' ? null : (role as 'admin' | 'editor'));
+		// Newsmix moderation uses users.is_admin; keep it in step with the role.
+		const user = subject.startsWith('email:')
+			? await getUser({ email: subject.slice('email:'.length) })
+			: await getUser({ telegramId: Number(subject.slice('tg:'.length)) });
+		if (user) await updateUser(user.id, { isAdmin: role === 'admin' });
 		await track(request, cookies, 'identity_role_set', subject, { role: role || 'none' });
 		return { success: true };
 	},
@@ -58,11 +64,19 @@ export const actions = {
 		if (!Number.isInteger(telegramId) || telegramId <= 0) {
 			return fail(400, { message: 'Invalid Telegram id' });
 		}
+		const username =
+			String(form.get('username') ?? '')
+				.trim()
+				.slice(0, 64) || null;
 		const days = Math.min(Math.max(Number(form.get('days')) || 7, 1), 90);
 		const code = randomBytes(12).toString('base64url');
 		const createdBy = adminUid(cookies);
-		await createEditorInvite(code, telegramId, createdBy, days);
-		await track(request, cookies, 'editor_invite_create', code, { telegramId, createdBy });
+		await createEditorInvite(code, telegramId, createdBy, days, username);
+		await track(request, cookies, 'editor_invite_create', code, {
+			telegramId,
+			createdBy,
+			username
+		});
 		return { success: true };
 	},
 	revoke: async ({ request, cookies }) => {

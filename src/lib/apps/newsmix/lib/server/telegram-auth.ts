@@ -1,48 +1,52 @@
-// src/lib/server/telegram-auth.ts
-// Shared by both Telegram auth paths: the Login Widget callback
-// (routes/(public)/auth/callback/telegram) and the Telegram WebApp bootstrap
-// (routes/(public)/auth/webapp), which verify a Telegram user two different
-// ways but then need identical find-or-create + admin-sync behavior.
+// Shared by both Telegram auth paths: the Login Widget callback and the WebApp
+// bootstrap verify a Telegram user differently, then use the same find-or-create.
 import { getUser, insertUser, updateUser, type UserRow } from './newsmixApi';
-const env = process.env;
+import { getRole, roleSubject } from '#lib/server/dataApi.js';
+import { fallbackRole } from '#lib/server/identityGrants.js';
 import crypto from 'crypto';
 
-function adminTelegramIds(): Set<number> {
-	return new Set(
-		(env.ADMIN_TELEGRAM_IDS ?? '')
-			.split(',')
-			.map((id) => id.trim())
-			.filter(Boolean)
-			.map(Number)
-	);
+export interface TelegramProfile {
+	username: string | null;
+	picture: string | null;
+	/** Set by an admin-created invite, overrides the handle Telegram reports. */
+	preferredUsername?: string | null;
+}
+
+/** Admin status comes from the database-backed role store, never from env. */
+async function isAdminId(telegramId: number): Promise<boolean> {
+	const subject = roleSubject({ provider: 'telegram', sub: String(telegramId) });
+	const role = await getRole(subject).catch(() => null);
+	return (role ?? fallbackRole(subject)) === 'admin';
 }
 
 export async function syncTelegramUser(
 	telegramId: number,
-	profile: { username: string | null; picture: string | null }
+	profile: TelegramProfile
 ): Promise<UserRow> {
 	const existing = await getUser({ telegramId });
-	const isAdmin = adminTelegramIds().has(telegramId);
+	const admin = await isAdminId(telegramId);
+	const username = profile.preferredUsername?.trim() || profile.username || null;
 
 	if (!existing) {
 		const id = crypto.randomUUID();
 		await insertUser({
 			id,
 			telegramId,
-			username: profile.username,
-			picture: profile.picture,
-			isAdmin
+			username,
+			picture: profile.picture ?? null,
+			isAdmin: admin
 		});
 		const created = await getUser({ id });
 		if (!created) throw new Error('Could not create Telegram user');
 		return created;
 	}
 
-	// Keep admin status in sync with ADMIN_TELEGRAM_IDS on every login,
-	// mirroring ptb-nn's ADMINS list (which can change independently).
-	if (existing.isAdmin !== isAdmin) {
-		await updateUser(existing.id, { isAdmin });
-		existing.isAdmin = isAdmin;
+	const changes: Record<string, unknown> = {};
+	if (existing.isAdmin !== admin) changes.isAdmin = admin;
+	if (username && existing.username !== username) changes.username = username;
+	if (Object.keys(changes).length) {
+		await updateUser(existing.id, changes);
+		Object.assign(existing, changes);
 	}
 	return existing;
 }

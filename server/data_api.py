@@ -39,6 +39,7 @@ SCHEMA = (
          code text primary key, telegram_id bigint not null, created_by bigint not null,
          created_at bigint not null, expires_at bigint not null,
          used_at bigint, revoked_at bigint)""",
+    "alter table mn_editor_invites add column if not exists username text",
     """create table if not exists mn_gift_codes (
          code text primary key, kind text not null, days integer not null default 1,
          created_at bigint not null, redeemed_by text, redeemed_at bigint)""",
@@ -210,7 +211,7 @@ class Handler(BaseHTTPRequestHandler):
                 if url.path == "/editor-invite":
                     code = query.get("code", [""])[0][:64]
                     cur.execute(
-                        """select telegram_id, created_by, created_at, expires_at, used_at, revoked_at
+                        """select telegram_id, created_by, created_at, expires_at, used_at, revoked_at, username
                            from mn_editor_invites where code=%s""",
                         (code,),
                     )
@@ -226,6 +227,7 @@ class Handler(BaseHTTPRequestHandler):
                             "expiresAt": row[3],
                             "usedAt": row[4],
                             "revokedAt": row[5],
+                            "username": row[6],
                         },
                     )
                 if url.path == "/gift":
@@ -269,7 +271,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 if url.path == "/editor-invites":
                     cur.execute(
-                        """select code, telegram_id, created_by, created_at, expires_at, used_at, revoked_at
+                        """select code, telegram_id, created_by, created_at, expires_at, used_at, revoked_at, username
                            from mn_editor_invites order by created_at desc limit 100"""
                     )
                     return self.reply(
@@ -284,6 +286,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "expiresAt": row[4],
                                     "usedAt": row[5],
                                     "revokedAt": row[6],
+                                    "username": row[7],
                                 }
                                 for row in cur.fetchall()
                             ]
@@ -461,18 +464,20 @@ class Handler(BaseHTTPRequestHandler):
                     if not code or not telegram_id or not created_by:
                         return self.reply(400, {"error": "missing fields"})
                     days = min(max(int(data.get("days") or 7), 1), 90)
+                    username = str(data.get("username") or "").strip()[:64] or None
                     now = int(datetime.now(timezone.utc).timestamp())
                     cur.execute(
                         """insert into mn_editor_invites
-                           (code, telegram_id, created_by, created_at, expires_at)
-                           values (%s, %s, %s, %s, %s)
+                           (code, telegram_id, created_by, created_at, expires_at, username)
+                           values (%s, %s, %s, %s, %s, %s)
                            on conflict (code) do update set
                              telegram_id=excluded.telegram_id,
                              created_by=excluded.created_by,
                              created_at=excluded.created_at,
                              expires_at=excluded.expires_at,
+                             username=excluded.username,
                              used_at=null, revoked_at=null""",
-                        (code, telegram_id, created_by, now, now + days * 86400),
+                        (code, telegram_id, created_by, now, now + days * 86400, username),
                     )
                     conn.commit()
                     return self.reply(200, {"ok": True})

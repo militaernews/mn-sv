@@ -329,5 +329,8 @@
 	"aboutWhyTitle": "Why we lead",
 	"aboutWhyText": "Cross-checked sources, fast multilingual publishing and a community that keeps us honest.",
 	"aboutLanguageCount": "language editions",
-	"aboutFeedCount": "topic feeds"
+	"aboutFeedCount": "topic feeds",
+	"adminInvitesUsername": "Username",
+	"adminInvitesUsernameHint": "Optional display name for the invite",
+	"inviteHello": "Hello"
 }

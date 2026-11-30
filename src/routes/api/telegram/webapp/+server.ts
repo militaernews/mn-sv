@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { createSession } from '#lib/server/auth.js';
-import { accessForAdmin, setAccess } from '#lib/server/access.js';
+import { issueRoleAccess } from '#lib/server/identity.js';
 import { verifyTelegram } from '#lib/server/tg.js';
 
 export const prerender = false;
@@ -24,7 +24,9 @@ export async function POST({ request, cookies }) {
 		name: profile.username || profile.first_name || `User ${uid}`,
 		provider: 'telegram'
 	});
-	const admin = accessForAdmin(uid);
-	if (admin) setAccess(cookies, admin);
-	return json({ ok: true, uid, admin: Boolean(admin) });
+	const access = await issueRoleAccess(cookies, {
+		provider: 'telegram',
+		sub: String(uid)
+	}).catch(() => null);
+	return json({ ok: true, uid, admin: access?.plan === 'admin' });
 }
