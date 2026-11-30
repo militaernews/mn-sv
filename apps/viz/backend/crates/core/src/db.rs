@@ -218,6 +218,11 @@ pub async fn upsert_watched_channel_watermark(pool: &PgPool, channel_id: i64, la
     Ok(())
 }
 
+/// Number of indexed media items in the current collection.
+pub async fn media_count(pool: &PgPool) -> Result<i64> {
+    Ok(sqlx::query_scalar("select count(*) from media_items").fetch_one(pool).await?)
+}
+
 /// Upserts a channel's flags from the seed config, keeping its backfill watermark.
 pub async fn upsert_watched_channel(pool: &PgPool, channel: &WatchedChannel) -> Result<()> {
     sqlx::query(
