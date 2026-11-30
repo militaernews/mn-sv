@@ -2,6 +2,8 @@
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconDatabase from '~icons/lucide/database';
 	import IconHardDrive from '~icons/lucide/hard-drive';
+	import IconRefreshCw from '~icons/lucide/refresh-cw';
+	import { invalidateAll } from '$app/navigation';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { formatDateTime } from '#lib/date.js';
 	import SiteFooter from '#lib/SiteFooter.svelte';
@@ -12,6 +14,22 @@
 	let { data }: { data: PageData } = $props();
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
+
+	const outage = $derived(
+		!data.db && !data.dataApi.configured
+			? 'MN_DATA_API_URL is not configured on this deployment.'
+			: !data.db && !data.dataApi.tokenConfigured
+				? 'TELEGRAM_BOT_TOKEN is missing, so the data API cannot authenticate.'
+				: !data.db
+					? 'The data API did not respond. Check the service and its token.'
+					: null
+	);
+	let refreshing = $state(false);
+	async function refresh() {
+		refreshing = true;
+		await invalidateAll();
+		refreshing = false;
+	}
 </script>
 
 {#key localeState.value}
@@ -32,6 +50,25 @@
 			{s('adminHealthTitle')}
 		</h1>
 		<p class="mt-2 text-[var(--muted)]">{s('adminHealthText')}</p>
+
+		<div class="mt-4 flex flex-wrap items-center gap-3">
+			{#if outage}
+				<span
+					class="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-500"
+				>
+					{outage}
+				</span>
+			{/if}
+			<button
+				type="button"
+				class="btn rounded-full btn-outline btn-sm"
+				onclick={refresh}
+				disabled={refreshing}
+			>
+				<IconRefreshCw class="size-4 {refreshing ? 'animate-spin' : ''}" aria-hidden="true" />
+				{refreshing ? 'Refreshing…' : 'Refresh'}
+			</button>
+		</div>
 
 		<p class="mt-2 text-xs text-[var(--muted)]">
 			{s('adminHealthChecked')}: {data.db ? formatDateTime(data.db.at * 1000) : '—'}

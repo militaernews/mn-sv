@@ -15,9 +15,11 @@ export async function issueRoleAccess(
 ): Promise<Access | null> {
 	const subject = roleSubject(session);
 	let stored: IdentityRole | null = null;
+	let apiAvailable = true;
 	try {
 		stored = await getRole(subject);
 	} catch (err) {
+		apiAvailable = false;
 		console.error('[role] data API unavailable; using local grants', err);
 	}
 	const role = stored ?? fallbackRole(subject);
@@ -32,12 +34,14 @@ export async function issueRoleAccess(
 		return granted;
 	}
 	if (
+		apiAvailable &&
 		!role &&
 		access &&
 		access.uid === uidForSubject(subject) &&
 		['admin', 'editor'].includes(access.plan)
 	) {
-		// The grant was removed; don't keep the derived pass alive.
+		// Only revoke a pass when the role store actually answered. An outage
+		// must never strip a signed-in admin of their access mid-request.
 		cookies.delete('mn-access', { path: '/' });
 	}
 	return access;
