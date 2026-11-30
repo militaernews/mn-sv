@@ -18,6 +18,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-11-30',
 		changes: [
 			{
+				scope: 'auth',
+				kind: 'fixed',
+				text: 'One site login now covers every app; Newsmix no longer keeps its own session.'
+			},
+			{
 				scope: 'backend',
 				kind: 'added',
 				text: 'All services now build from one Rust workspace with shared structured logging.'
