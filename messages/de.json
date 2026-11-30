@@ -363,5 +363,17 @@
 	"aboutNetworkSubscribers": "Über alle Kanäle",
 	"aboutLanguagesTitle": "11 Sprachausgaben",
 	"aboutTopicsTitle": "Themen-Feeds & Specials",
-	"aboutSource": "Quellkanal"
+	"aboutSource": "Quellkanal",
+	"profileNotificationsTitle": "Push-Benachrichtigungen",
+	"profileNotificationsText": "Optionale Hinweise zu deinem Konto. Ohne deine Erlaubnis wird nichts gesendet.",
+	"profileNotificationsEnable": "Benachrichtigungen aktivieren",
+	"profileNotificationsDisable": "Benachrichtigungen deaktivieren",
+	"profileNotificationsOn": "Benachrichtigungen sind für diesen Browser aktiv.",
+	"profileNotificationsOff": "Benachrichtigungen sind aus.",
+	"profileNotificationsUnavailable": "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
+	"profileNotificationsUse1": "Zurücksetzen des Tageslimits",
+	"profileNotificationsUse2": "Erinnerung an ablaufende Abonnements",
+	"profileNotificationsUse3": "Neue Werkzeuge und wichtige Korrekturen",
+	"profileNotificationsTest": "Eine Testbenachrichtigung ist unterwegs.",
+	"profileNotificationsDenied": "Die Benachrichtigungsberechtigung wurde nicht erteilt."
 }

@@ -43,6 +43,11 @@ SCHEMA = (
     """create table if not exists mn_favorites (
          user_id text not null, channel_id bigint not null,
          primary key (user_id, channel_id))""",
+    """create table if not exists mn_push_subscriptions (
+         user_id text not null, endpoint text not null,
+         p256dh text not null, auth text not null,
+         plan text not null default 'free', created_at bigint not null,
+         primary key (user_id, endpoint))""",
     """create table if not exists mn_gift_codes (
          code text primary key, kind text not null, days integer not null default 1,
          created_at bigint not null, redeemed_by text, redeemed_at bigint)""",
@@ -172,6 +177,44 @@ class Handler(BaseHTTPRequestHandler):
         conn = psycopg2.connect(DATABASE_URL)
         try:
             with conn.cursor() as cur:
+                if url.path == "/push/all":
+                    cur.execute(
+                        """select user_id, endpoint, p256dh, auth, plan
+                           from mn_push_subscriptions order by created_at"""
+                    )
+                    return self.reply(
+                        200,
+                        {
+                            "subscriptions": [
+                                {
+                                    "userId": r[0],
+                                    "endpoint": r[1],
+                                    "p256dh": r[2],
+                                    "auth": r[3],
+                                    "plan": r[4],
+                                }
+                                for r in cur.fetchall()
+                            ]
+                        },
+                    )
+                if url.path == "/push":
+                    user_id = query.get("userId", [""])[0][:128]
+                    if not user_id:
+                        return self.reply(400, {"error": "missing userId"})
+                    cur.execute(
+                        """select endpoint, p256dh, auth, plan from mn_push_subscriptions
+                           where user_id=%s order by created_at""",
+                        (user_id,),
+                    )
+                    return self.reply(
+                        200,
+                        {
+                            "subscriptions": [
+                                {"endpoint": r[0], "p256dh": r[1], "auth": r[2], "plan": r[3]}
+                                for r in cur.fetchall()
+                            ]
+                        },
+                    )
                 if url.path == "/favorites":
                     user_id = query.get("userId", [""])[0][:128]
                     if not user_id:
@@ -356,6 +399,22 @@ class Handler(BaseHTTPRequestHandler):
             url = urlparse(self.path)
             query = parse_qs(url.query)
             data = payload(self)
+            if url.path == "/push" and method == "DELETE":
+                user_id = str(data.get("userId") or "")[:128]
+                endpoint = str(data.get("endpoint") or "")[:1000]
+                if not user_id or not endpoint:
+                    return self.reply(400, {"error": "missing fields"})
+                conn = psycopg2.connect(DATABASE_URL)
+                try:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "delete from mn_push_subscriptions where user_id=%s and endpoint=%s",
+                            (user_id, endpoint),
+                        )
+                        conn.commit()
+                    return self.reply(200, {"ok": True})
+                finally:
+                    conn.close()
             if url.path == "/favorite" and method == "DELETE":
                 user_id = str(data.get("userId") or "")[:128]
                 channel_id = int(data.get("channelId") or 0)
@@ -507,6 +566,24 @@ class Handler(BaseHTTPRequestHandler):
                             str(data.get("target") or "")[:200],
                             json.dumps(data.get("detail") or {})[:4000],
                         ),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
+                if url.path == "/push":
+                    user_id = str(data.get("userId") or "")[:128]
+                    endpoint = str(data.get("endpoint") or "")[:1000]
+                    p256dh = str(data.get("p256dh") or "")[:256]
+                    auth = str(data.get("auth") or "")[:256]
+                    plan = str(data.get("plan") or "free")[:16]
+                    if not user_id or not endpoint or not p256dh or not auth:
+                        return self.reply(400, {"error": "missing fields"})
+                    cur.execute(
+                        """insert into mn_push_subscriptions
+                           (user_id, endpoint, p256dh, auth, plan, created_at)
+                           values (%s, %s, %s, %s, %s, %s)
+                           on conflict (user_id, endpoint) do update set
+                             p256dh=excluded.p256dh, auth=excluded.auth, plan=excluded.plan""",
+                        (user_id, endpoint, p256dh, auth, plan, int(datetime.now(timezone.utc).timestamp())),
                     )
                     conn.commit()
                     return self.reply(200, {"ok": True})

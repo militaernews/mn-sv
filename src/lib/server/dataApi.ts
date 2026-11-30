@@ -93,6 +93,56 @@ export async function recordEvent(input: EventInput): Promise<void> {
 	}
 }
 
+export interface PushSubscriptionRow {
+	endpoint: string;
+	p256dh: string;
+	auth: string;
+	plan?: string;
+	userId?: string;
+}
+
+export async function getPushSubscriptions(userId: string): Promise<PushSubscriptionRow[]> {
+	if (!base()) return [];
+	try {
+		const data = (await call(`/push?userId=${encodeURIComponent(userId)}`)) as {
+			subscriptions: PushSubscriptionRow[];
+		};
+		return data.subscriptions ?? [];
+	} catch {
+		return [];
+	}
+}
+
+export async function allPushSubscriptions(): Promise<PushSubscriptionRow[]> {
+	if (!base()) return [];
+	try {
+		const data = (await call('/push/all')) as { subscriptions: PushSubscriptionRow[] };
+		return data.subscriptions ?? [];
+	} catch {
+		return [];
+	}
+}
+
+export async function savePushSubscription(
+	userId: string,
+	subscription: { endpoint: string; p256dh: string; auth: string },
+	plan: string
+): Promise<void> {
+	if (!base()) return;
+	await call('/push', {
+		method: 'POST',
+		body: JSON.stringify({ userId, ...subscription, plan })
+	});
+}
+
+export async function deletePushSubscription(userId: string, endpoint: string): Promise<void> {
+	if (!base()) return;
+	await call('/push', {
+		method: 'DELETE',
+		body: JSON.stringify({ userId, endpoint })
+	});
+}
+
 export async function getFavorites(userId: string): Promise<number[]> {
 	if (!base()) return [];
 	try {

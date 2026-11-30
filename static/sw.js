@@ -47,6 +47,32 @@ async function staleWhileRevalidate(request) {
 	return cached || (await update) || Response.error();
 }
 
+self.addEventListener('push', (event) => {
+	let payload = {};
+	try {
+		payload = event.data ? event.data.json() : {};
+	} catch {}
+	event.waitUntil(
+		self.registration.showNotification(payload.title || 'MilitärNews', {
+			body: payload.body || '',
+			icon: '/icon-192.png',
+			badge: '/favicon.png',
+			data: { url: payload.url || '/profile' },
+			tag: payload.tag || 'mn-sv'
+		})
+	);
+});
+
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const url = event.notification.data?.url || '/profile';
+	event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+		const existing = windows.find((window) => new URL(window.url).pathname === new URL(url, self.location.origin).pathname);
+		if (existing) return existing.focus();
+		return self.clients.openWindow(url);
+	}));
+});
+
 self.addEventListener('fetch', (event) => {
 	const request = event.request;
 	if (request.method !== 'GET') return;

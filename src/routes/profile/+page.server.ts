@@ -53,6 +53,7 @@ export const load = async ({ url, cookies }) => {
 		daily: dailyLimit(times, PRO_DAILY_LIMIT),
 		user: session && { name: session.name, provider: session.provider },
 		telegram: session?.provider === 'telegram',
+		vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? '',
 		plan: shownPlan,
 		role: roleLabel(shownPlan),
 		canBrand: canUseBrandTools(shownPlan),
