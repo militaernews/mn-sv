@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import IconMenu from '~icons/lucide/menu';
+	import IconShield from '~icons/lucide/shield';
 	import IconX from '~icons/lucide/x';
 	import IconUser from '~icons/lucide/user-round';
 	import { m } from './paraglide/messages.js';
@@ -14,6 +15,7 @@
 	let menuOpen = $state(false);
 	let progress = $state(0);
 	let signedIn = $state(false);
+	let isAdmin = $state(false);
 
 	const links = $derived([
 		{ href: '/', label: s('navHome') },
@@ -33,7 +35,10 @@
 	onMount(() => {
 		fetch('/api/me')
 			.then((response) => response.json())
-			.then((data: { user: unknown }) => (signedIn = Boolean(data.user)))
+			.then((data: { user: unknown; role?: string }) => {
+				signedIn = Boolean(data.user);
+				isAdmin = data.role === 'admin';
+			})
 			.catch(() => (signedIn = false));
 		const update = () => {
 			const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -99,6 +104,24 @@
 				{#each links as link (link.href)}
 					<a href={link.href} class={linkClass(link.href)}>{link.label}</a>
 				{/each}
+				{#if isAdmin}
+					<span class="mx-1 h-5 w-px bg-[var(--line)]" aria-hidden="true"></span>
+					<details class="dropdown dropdown-end">
+						<summary
+							class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--accent)]"
+						>
+							<IconShield class="size-4" aria-hidden="true" />
+							{s('navAdmin')}
+						</summary>
+						<ul
+							class="dropdown-content menu z-30 mt-2 w-52 rounded-xl border border-[var(--line)] bg-[var(--card)] p-2 shadow-xl"
+						>
+							<li><a href="/admin">{s('adminTitle')}</a></li>
+							<li><a href="/newsmix/pending">{s('adminPending')}</a></li>
+							<li><a href="/newsmix/submissions">{s('adminSubmissions')}</a></li>
+						</ul>
+					</details>
+				{/if}
 			</nav>
 
 			<div class="flex items-center gap-1">
@@ -157,6 +180,36 @@
 							{link.label}
 						</a>
 					{/each}
+					{#if isAdmin}
+						<div class="col-span-2 mt-1 border-t border-[var(--line)] pt-3">
+							<p class="mb-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
+								{s('navAdmin')}
+							</p>
+							<div class="grid grid-cols-2 gap-2">
+								<a
+									href="/admin"
+									onclick={() => (menuOpen = false)}
+									class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold"
+								>
+									{s('adminTitle')}
+								</a>
+								<a
+									href="/newsmix/pending"
+									onclick={() => (menuOpen = false)}
+									class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold"
+								>
+									{s('adminPending')}
+								</a>
+								<a
+									href="/newsmix/submissions"
+									onclick={() => (menuOpen = false)}
+									class="col-span-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold"
+								>
+									{s('adminSubmissions')}
+								</a>
+							</div>
+						</div>
+					{/if}
 					<a
 						href={signedIn ? '/profile' : '/login'}
 						onclick={() => (menuOpen = false)}
