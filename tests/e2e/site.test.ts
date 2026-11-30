@@ -43,6 +43,9 @@ beforeAll(async () => {
 		env: {
 			...process.env,
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+			BACKEND_API_KEY: 'test-backend-key',
+			// Never let tests reach the hosted viz backend: it would hang the suite.
+			API_BASE_URL: 'http://127.0.0.1:1',
 			MN_USAGE_FILE: join(tmp, 'usage.json'),
 			MOCK_MODE: 'true',
 			GOOGLE_CLIENT_ID: 'test-client',

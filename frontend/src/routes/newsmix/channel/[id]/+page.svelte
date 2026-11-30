@@ -5,6 +5,7 @@
 	import FluentEdit24Regular from '~icons/fluent/edit-24-regular';
 	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
 	import FluentHeart24Filled from '~icons/fluent/heart-24-filled';
+	import IconNetwork from '~icons/lucide/network';
 	import SimpleIconsTelegram from '~icons/simple-icons/telegram';
 	import type { PageData } from './$types';
 	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
@@ -89,6 +90,14 @@
 			{/if}
 			<span class="text-sm font-medium">{isFavorite ? 'Favorited' : 'Favorite'}</span>
 		</button>
+
+		<a
+			href="/newsmix/network"
+			class="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
+		>
+			<IconNetwork class="size-4" aria-hidden="true" />
+			<span class="text-sm font-medium">Network</span>
+		</a>
 
 		<button
 			onclick={editChannel}
