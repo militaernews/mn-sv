@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
 	import BackToTop from '#lib/BackToTop.svelte';
@@ -16,21 +17,13 @@
 		if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 			navigator.serviceWorker.register('/sw.js').catch(() => {});
 		}
-
-		const header = document.body.querySelector('header');
-		const updateHeaderHeight = () =>
-			document.documentElement.style.setProperty(
-				'--app-header-height',
-				`${header?.getBoundingClientRect().height ?? 0}px`
-			);
-		updateHeaderHeight();
-		const observer = header ? new ResizeObserver(updateHeaderHeight) : null;
-		if (header && observer) observer.observe(header);
-		return () => observer?.disconnect();
 	});
 
 	$effect(() => {
 		document.documentElement.lang = localeState.value;
+		// Full-viewport tools fill the space left by the site header instead of
+		// guessing its height, so the page never grows past the screen.
+		document.body.classList.toggle('app-shell', page.url.pathname === '/geo');
 	});
 </script>
 
