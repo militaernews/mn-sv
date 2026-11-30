@@ -5,6 +5,7 @@
 	import { navigating } from '$app/state';
 	import { onMount } from 'svelte';
 	import SimpleIconsTelegram from '~icons/simple-icons/telegram';
+	import IconHeart from '~icons/lucide/heart';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
 	import FluentErrorCircle24Regular from '~icons/fluent/error-circle-24-regular';
@@ -20,18 +21,9 @@
 		form: ActionData;
 	}
 
-	const BIAS_OPTIONS = [
-		{ value: '🇺🇦', label: 'Ukraine', flag: '🇺🇦' },
-		{ value: '🇷🇺', label: 'Russia', flag: '🇷🇺' },
-		{ value: '🇬🇧', label: 'United Kingdom', flag: '🇬🇧' },
-		{ value: '🇯🇵', label: 'Japan', flag: '🇯🇵' },
-		{ value: '🇨🇦', label: 'Canada', flag: '🇨🇦' }
-	];
-
 	let { data, form }: Props = $props();
 
 	let searchTerm = $state('');
-	let selectedBias = $state('');
 	let searchResults: Channel[] = $state(data.channels || []);
 	let loading = $state(false);
 	let searchError = $state<string | null>(null);
@@ -48,7 +40,6 @@
 		if (typeof window !== 'undefined') {
 			const params = new URLSearchParams(window.location.search);
 			searchTerm = params.get('name') || '';
-			selectedBias = params.get('bias') || '';
 		}
 	});
 
@@ -74,19 +65,26 @@
 		};
 	}
 
+	const BIAS_LABELS: Record<string, string> = {
+		'🇺🇦': 'Ukraine',
+		'🇷🇺': 'Russia',
+		'🇬🇧': 'United Kingdom',
+		'🇯🇵': 'Japan',
+		'🇨🇦': 'Canada'
+	};
+
 	function getBiasLabel(biasValue: string): string {
-		const option = BIAS_OPTIONS.find((opt) => opt.value === biasValue);
-		return option ? option.label : biasValue;
+		return BIAS_LABELS[biasValue] ?? biasValue;
 	}
 
 	const showEmptyState = $derived(
-		!loading && !searchError && searchResults.length === 0 && (searchTerm || selectedBias)
+		!loading && !searchError && searchResults.length === 0 && searchTerm
 	);
 </script>
 
 <svelte:head>
 	<title>Telegram Channel Search</title>
-	<meta name="description" content="Search for Telegram channels by name and region" />
+	<meta name="description" content="Search for Telegram channels by name" />
 	<meta name="view-transition" content="same-origin" />
 </svelte:head>
 
@@ -98,7 +96,7 @@
 		>
 			<SimpleIconsTelegram class="size-5" />
 		</span>
-		<span class="truncate text-lg font-semibold">NewsMix</span>
+		<span class="truncate text-lg font-semibold">Channel Search</span>
 	</div>
 
 	<div class="flex shrink-0 items-center gap-1">
@@ -106,10 +104,12 @@
 			<a href="/newsmix/pending" class="btn rounded-full btn-ghost btn-sm">Pending</a>
 		{/if}
 
-		<a href="/newsmix/network" class="btn rounded-full btn-ghost btn-sm">Network</a>
-
-		<a href="/newsmix/favorites" class="btn rounded-full btn-ghost btn-sm">
-			Favorites
+		<a
+			href="/newsmix/favorites"
+			class="btn gap-1.5 rounded-full btn-ghost btn-sm"
+			aria-label="Favorites{favoritesCount > 0 ? ` (${favoritesCount})` : ''}"
+		>
+			<IconHeart class="size-4" aria-hidden="true" />
 			{#if favoritesCount > 0}
 				<span class="badge badge-sm badge-primary">{favoritesCount}</span>
 			{/if}
@@ -123,9 +123,14 @@
 
 <!-- Search Form -->
 <div class="tg-panel mb-4 p-3">
-	<form method="POST" action="?/search" use:enhance={handleFormSubmit} class="space-y-3">
+	<form
+		method="POST"
+		action="?/search"
+		use:enhance={handleFormSubmit}
+		class="flex items-center gap-2"
+	>
 		<!-- Channel Name Input -->
-		<label class="relative block">
+		<label class="relative block min-w-0 flex-1">
 			<FluentSearch24Regular
 				class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-base-content/40"
 			/>
@@ -134,36 +139,16 @@
 				type="text"
 				name="name"
 				placeholder="Search channels..."
-				class="tg-input rounded-full pl-11"
+				class="tg-input w-full rounded-full pl-11"
 				bind:value={searchTerm}
 				disabled={loading}
 			/>
 		</label>
 
-		<div class="flex flex-col gap-3 sm:flex-row">
-			<!-- Bias Select -->
-			<select
-				id="bias-select"
-				name="bias"
-				class="tg-input select rounded-full sm:flex-1"
-				bind:value={selectedBias}
-				disabled={loading}
-			>
-				<option value="">🌐 All Regions</option>
-				{#each BIAS_OPTIONS as option}
-					<option value={option.value}>
-						{option.flag}
-						{option.label}
-					</option>
-				{/each}
-			</select>
-
-			<!-- Submit Button -->
-			<button type="submit" class="btn rounded-full btn-primary sm:w-auto" disabled={loading}>
-				<span>Search</span>
-				<FluentArrowRight24Regular class="size-5" />
-			</button>
-		</div>
+		<button type="submit" class="btn shrink-0 rounded-full btn-primary btn-sm" disabled={loading}>
+			<FluentSearch24Regular class="size-4" aria-hidden="true" />
+			<span>Search</span>
+		</button>
 	</form>
 </div>
 

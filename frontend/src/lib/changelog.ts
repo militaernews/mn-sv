@@ -17,6 +17,21 @@ export const CHANGELOG: Release[] = [
 	{
 		date: '2026-11-30',
 		changes: [
+			{
+				scope: 'backend',
+				kind: 'added',
+				text: 'All services now build from one Rust workspace with shared structured logging.'
+			},
+			{
+				scope: 'auth',
+				kind: 'fixed',
+				text: 'Newsmix search and other tools use the shared site session without a second login.'
+			},
+			{
+				scope: 'admin',
+				kind: 'fixed',
+				text: 'Health page explains missing configuration instead of showing blank metrics.'
+			},
 			{ scope: 'newsmix', kind: 'added', text: 'Public channel stats with reach, ERR and ERR24.' },
 			{
 				scope: 'newsmix',
