@@ -1,0 +1,7 @@
+{
+  "name": "TARTAROS",
+  "icon": "icon.svg",
+  "tagline": ["A shared blacklist of", "spammers and scammers."],
+  "tags": "REPORT ONCE · KNOWN EVERYWHERE",
+  "out": "."
+}
