@@ -35,7 +35,7 @@ def first(cur, sql, params=()):
 # in a request is ignored instead of being interpolated into SQL.
 WRITABLE = {
     "sources": {
-        "channel_id", "channel_name", "display_name", "username", "bias", "invite",
+        "channel_id", "channel_name", "display_name", "username", "bias", "language", "invite",
         "api_id", "description", "rating", "destination", "detail_id", "is_active",
         "is_spread", "avatar",
     },

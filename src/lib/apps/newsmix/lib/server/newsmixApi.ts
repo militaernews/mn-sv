@@ -25,6 +25,8 @@ export interface SourceRow {
 	displayName: string | null;
 	username: string | null;
 	bias: string | null;
+	/** Content language(s), e.g. "German" or "German/English". */
+	language: string | null;
 	invite: string | null;
 	avatarFileId: string | null;
 	/** Drizzle's source row exposes the avatar column under its schema name. */
@@ -229,6 +231,7 @@ export async function getChannelDetail(id: number): Promise<SourceRow | null> {
 			displayName: sources.displayName,
 			username: sources.username,
 			bias: sources.bias,
+			language: sources.language,
 			invite: sources.invite,
 			description: sources.description,
 			rating: sources.rating,
