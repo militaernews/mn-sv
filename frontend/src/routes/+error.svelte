@@ -74,31 +74,39 @@
 <svelte:head><title>{status} · MilitärNews</title></svelte:head>
 
 {#key localeState.value}
-	<main class="mx-auto flex max-w-xl flex-col items-center justify-center gap-6 px-4 py-10">
-		<div
-			class="w-full rotate-[-1.5deg] overflow-hidden rounded-[18px_10px_16px_8px] border-2 border-[var(--strong)] bg-[var(--card)] shadow-[6px_6px_0_var(--strong)]"
+	<main class="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-12 sm:px-6">
+		<section
+			class="about-rise overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm"
 		>
-			<ErrorArt {lost} />
-		</div>
-
-		<div class="flex flex-col items-center gap-2 text-center">
-			<span
-				class="rotate-2 rounded-[12px_6px_14px_8px] border-2 border-[var(--strong)] bg-[var(--accent-soft)] px-3 py-1 font-display text-lg font-bold text-[var(--accent)]"
-			>
-				{status}
-			</span>
-			<h1 class="font-display text-3xl font-extrabold text-[var(--strong)] sm:text-4xl">{title}</h1>
-			<p class="text-base text-[var(--muted)]">{body}</p>
-			{#if session}
-				<p class="text-xs text-[var(--muted)]">
-					{s('errorSession')}: {session.provider} · {session.name} · {plan}
-				</p>
-			{/if}
-		</div>
+			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
+			<div class="p-5 sm:p-7">
+				<div class="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-2)]">
+					<ErrorArt {lost} />
+				</div>
+				<div class="mt-6 flex flex-col items-center gap-2 text-center">
+					<span
+						class="badge border-none bg-[var(--accent-soft)] font-display text-sm font-bold text-[var(--accent)]"
+					>
+						{status}
+					</span>
+					<h1
+						class="font-display text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
+					>
+						{title}
+					</h1>
+					<p class="max-w-lg text-sm leading-relaxed text-[var(--muted)] sm:text-base">{body}</p>
+					{#if session}
+						<p class="text-xs text-[var(--muted)]">
+							{s('errorSession')}: {session.provider} · {session.name} · {plan}
+						</p>
+					{/if}
+				</div>
+			</div>
+		</section>
 
 		{#if requestId}
-			<div
-				class="w-full rounded-[14px_6px_12px_8px] border-2 border-[var(--strong)] bg-[var(--bg-2)] p-4 shadow-[4px_4px_0_var(--strong)]"
+			<section
+				class="about-rise rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
 			>
 				<p class="font-mono text-[10px] font-bold tracking-widest text-[var(--accent)] uppercase">
 					{s('errorRef')}
@@ -107,24 +115,21 @@
 					{requestId}
 				</p>
 				<p class="mt-1 text-xs text-[var(--muted)]">{s('errorReportIntro')}</p>
-			</div>
+			</section>
 		{/if}
 
-		<div class="flex flex-wrap justify-center gap-3">
-			<a
-				href="/"
-				class="inline-flex items-center gap-2 rounded-[14px_6px_12px_8px] border-2 border-[var(--strong)] bg-[var(--accent)] px-5 py-2 font-display font-bold text-[var(--accent-ink)] shadow-[4px_4px_0_var(--strong)] transition hover:-translate-y-0.5"
-			>
-				<IconHouse class="size-5" aria-hidden="true" />
+		<div class="about-rise flex flex-wrap justify-center gap-2.5">
+			<a href="/" class="btn rounded-full btn-primary">
+				<IconHouse class="size-4" aria-hidden="true" />
 				{s('errorHome')}
 			</a>
 			{#if !lost}
 				<button
 					type="button"
 					onclick={() => location.reload()}
-					class="inline-flex items-center gap-2 rounded-[14px_6px_12px_8px] border-2 border-[var(--strong)] bg-[var(--card)] px-5 py-2 font-display font-bold text-[var(--strong)] shadow-[4px_4px_0_var(--strong)] transition hover:-translate-y-0.5"
+					class="btn rounded-full btn-outline"
 				>
-					<IconRotateCcw class="size-5" aria-hidden="true" />
+					<IconRotateCcw class="size-4" aria-hidden="true" />
 					{s('errorRetry')}
 				</button>
 			{/if}
@@ -132,23 +137,20 @@
 				href={reportLink}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="inline-flex items-center gap-2 rounded-[14px_6px_12px_8px] border-2 border-[var(--strong)] bg-[var(--card)] px-5 py-2 font-display font-bold text-[var(--strong)] shadow-[4px_4px_0_var(--strong)] transition hover:-translate-y-0.5"
+				class="btn rounded-full btn-outline"
 			>
-				<IconSend class="size-5" aria-hidden="true" />
+				<IconSend class="size-4" aria-hidden="true" />
 				{s('errorReport')}
 			</a>
-			<button
-				type="button"
-				onclick={copyReport}
-				class="inline-flex items-center gap-2 rounded-[14px_6px_12px_8px] border-2 border-[var(--strong)] bg-[var(--card)] px-5 py-2 font-display font-bold text-[var(--strong)] shadow-[4px_4px_0_var(--strong)] transition hover:-translate-y-0.5"
-			>
-				{#if copied}<IconCheck class="size-5" aria-hidden="true" />{:else}<IconCopy
-						class="size-5"
+			<button type="button" onclick={copyReport} class="btn rounded-full btn-outline">
+				{#if copied}<IconCheck class="size-4" aria-hidden="true" />{:else}<IconCopy
+						class="size-4"
 						aria-hidden="true"
 					/>{/if}
 				{copied ? s('errorCopied') : s('errorCopy')}
 			</button>
 		</div>
+
 		<SiteFooter />
 	</main>
 {/key}
