@@ -18,7 +18,7 @@ const env = process.env;
 // On hosted deployments always use the data API, even if a DATABASE_URL is
 // present in the environment (a local Postgres there is unreachable).
 export const useRest = () =>
-	env.MOCK_MODE !== 'true' && (Boolean(env.MN_DATA_API_URL) || Boolean(env.VERCEL));
+	env.MOCK_MODE !== 'true' && (Boolean(env.API_BASE_URL) || Boolean(env.VERCEL));
 
 type Row = Record<string, unknown>;
 
@@ -160,9 +160,8 @@ function camel<T>(row: Row): T {
 }
 
 async function call<T>(method: string, path: string, query: Row = {}, body?: unknown): Promise<T> {
-	const base =
-		env.MN_DATA_API_URL?.replace(/\/$/, '') ?? process.env.API_BASE_URL?.replace(/\/$/, '');
-	if (!base) throw new Error('MN_DATA_API_URL is not configured');
+	const base = env.API_BASE_URL?.replace(/\/$/, '');
+	if (!base) throw new Error('API_BASE_URL is not configured');
 	const url = new URL(`${base}${path}`);
 	for (const [key, value] of Object.entries(query)) {
 		if (value !== undefined && value !== null && value !== '')

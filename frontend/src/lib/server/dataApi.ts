@@ -2,7 +2,7 @@
 import { createHmac } from 'node:crypto';
 
 function base(): string {
-	return process.env.MN_DATA_API_URL || '';
+	return process.env.API_BASE_URL?.replace(/\/$/, '') || '';
 }
 
 function tokens(): string[] {
@@ -20,7 +20,7 @@ function tokens(): string[] {
 }
 
 async function call(path: string, init: RequestInit = {}) {
-	if (!base()) throw new Error('MN_DATA_API_URL is not configured');
+	if (!base()) throw new Error('API_BASE_URL is not configured');
 	let lastError = new Error('No data API token is configured');
 	for (const key of tokens()) {
 		const response = await fetch(`${base()}${path}`, {

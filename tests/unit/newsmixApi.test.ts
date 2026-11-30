@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
 const originalFetch = globalThis.fetch;
 const saved = {
-	base: process.env.MN_DATA_API_URL,
+	base: process.env.API_BASE_URL,
 	token: process.env.TELEGRAM_BOT_TOKEN,
 	mock: process.env.MOCK_MODE,
 	db: process.env.DATABASE_URL
@@ -24,7 +24,7 @@ function mockApi(response: unknown) {
 
 describe('Newsmix data API client', () => {
 	beforeEach(() => {
-		process.env.MN_DATA_API_URL = 'http://data.test';
+		process.env.API_BASE_URL = 'http://data.test';
 		process.env.TELEGRAM_BOT_TOKEN = 'bot-token';
 		process.env.MOCK_MODE = 'false';
 		process.env.DATABASE_URL = '';
@@ -146,7 +146,7 @@ describe('Newsmix data API client', () => {
 afterAll(() => {
 	globalThis.fetch = originalFetch;
 	const names = {
-		base: 'MN_DATA_API_URL',
+		base: 'API_BASE_URL',
 		token: 'TELEGRAM_BOT_TOKEN',
 		mock: 'MOCK_MODE',
 		db: 'DATABASE_URL'
