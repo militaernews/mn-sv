@@ -31,24 +31,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// A signed-in free user sees the app gate; only anonymous visitors go to /login.
 	const siteSession = readSession(event.cookies);
 
-	// Sessions minted before email-based roles cannot be mapped to a grant.
-	// Send them through login once so the fresh session carries the email.
-	const needsRelogin = Boolean(siteSession?.provider === 'google' && !siteSession.email);
-	if (needsRelogin) {
-		event.cookies.delete('mn-session', { path: '/' });
-		event.cookies.delete('mn-access', { path: '/' });
-		if (
-			path === '/profile' ||
-			path === '/admin' ||
-			APPS.some((base) => path === base || path.startsWith(`${base}/`))
-		) {
-			redirect(302, `/login?next=${encodeURIComponent(path)}`);
-		}
-	}
-
 	// Google and Telegram are equal identity providers: both resolve their
 	// granted role from the same store and get a matching signed access pass.
-	if (siteSession && !needsRelogin) {
+	// Google sessions without an email use their Google sub as the subject, so
+	// a signed-in admin is never bounced back to the login page.
+	if (siteSession) {
 		try {
 			await issueRoleAccess(event.cookies, siteSession);
 		} catch (err) {
@@ -63,7 +50,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		// session rows only when there is no valid Newsmix session yet.
 		const token = event.cookies.get('session');
 		let result = token ? await validateSessionToken(token).catch(() => null) : null;
-		if (!result && siteSession && !needsRelogin) {
+		if (!result && siteSession) {
 			try {
 				const user = await mixUserForSession(siteSession);
 				if (user) {

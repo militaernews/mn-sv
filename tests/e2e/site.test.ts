@@ -287,8 +287,12 @@ describe('site routes', () => {
 			expect(denied.status).toBe(403);
 			const deniedApi = await request('/api/admin/telemetry');
 			expect(deniedApi.status).toBe(403);
+			expect((await request('/admin/health')).status).toBe(403);
 			const adminCookie = accessCookie('admin', 42);
 			expect((await request('/admin', { headers: { cookie: adminCookie } })).status).toBe(200);
+			expect((await request('/admin/health', { headers: { cookie: adminCookie } })).status).toBe(
+				200
+			);
 			const response = await request('/api/admin/telemetry', {
 				headers: { cookie: adminCookie }
 			});

@@ -169,6 +169,32 @@ class Handler(BaseHTTPRequestHandler):
         conn = psycopg2.connect(DATABASE_URL)
         try:
             with conn.cursor() as cur:
+                if url.path == "/health":
+                    cur.execute(
+                        """select pg_database_size(current_database()),
+                                  pg_size_pretty(pg_database_size(current_database())),
+                                  version()"""
+                    )
+                    size_bytes, size_pretty, version = cur.fetchone()
+                    cur.execute(
+                        """select c.relname, pg_total_relation_size(c.oid)
+                           from pg_class c
+                           join pg_namespace n on n.oid = c.relnamespace
+                           where n.nspname = 'public' and c.relkind in ('r', 'm')
+                           order by pg_total_relation_size(c.oid) desc limit 12"""
+                    )
+                    tables = [(row[0], row[1]) for row in cur.fetchall()]
+                    cur.execute("select count(*) from pg_stat_activity")
+                    return self.reply(
+                        200,
+                        {
+                            "dbBytes": int(size_bytes),
+                            "dbPretty": size_pretty,
+                            "postgresVersion": version,
+                            "tables": tables,
+                            "connections": int(cur.fetchone()[0]),
+                        },
+                    )
                 if url.path.startswith("/newsmix/"):
                     status, payload = newsmix_routes.handle(
                         "GET", url.path, query, {}, cur, conn
