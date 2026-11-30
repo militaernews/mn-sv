@@ -4,7 +4,6 @@ import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { issueRoleAccess } from '#lib/server/identity.js';
-import { isAdmin } from '#lib/server/tg.js';
 import { validateSessionToken } from '#mix/server/auth.js';
 import { track } from '#lib/server/telemetry.js';
 
@@ -128,7 +127,7 @@ export const handleError: HandleServerError = ({ error, event, kind }) => {
 		const access = readAccess(event.cookies);
 		if (auth) session = { provider: auth.provider, name: auth.name, uid: auth.sub };
 		plan = access?.plan ?? 'free';
-		admin = plan === 'admin' || Boolean(auth && isAdmin(Number(auth.sub)));
+		admin = plan === 'admin';
 	} catch {
 		// Ignore malformed cookies while logging.
 	}

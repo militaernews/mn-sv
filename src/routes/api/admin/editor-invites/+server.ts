@@ -27,14 +27,19 @@ export async function POST({ request, cookies }) {
 	const body = (await request.json().catch(() => ({}))) as {
 		telegramId?: number;
 		days?: number;
+		username?: string;
 	};
 	const telegramId = Number(body.telegramId);
 	if (!Number.isInteger(telegramId) || telegramId <= 0) throw error(400, 'Invalid Telegram id');
+	const username =
+		String(body.username ?? '')
+			.trim()
+			.slice(0, 64) || null;
 	const code = randomBytes(12).toString('base64url');
 	const days = Math.min(Math.max(Number(body.days) || 7, 1), 90);
 	const createdBy = adminUid(cookies);
-	await createEditorInvite(code, telegramId, createdBy, days);
-	await track(request, cookies, 'editor_invite_create', code, { telegramId, createdBy });
+	await createEditorInvite(code, telegramId, createdBy, days, username);
+	await track(request, cookies, 'editor_invite_create', code, { telegramId, createdBy, username });
 	return json({
 		invite: withUrl({
 			code,
@@ -43,7 +48,8 @@ export async function POST({ request, cookies }) {
 			createdAt: Date.now(),
 			expiresAt: Date.now() + days * 86_400_000,
 			usedAt: null,
-			revokedAt: null
+			revokedAt: null,
+			username
 		})
 	});
 }

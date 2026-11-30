@@ -1,16 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
-import { isAdmin, verifyTelegram } from '../../src/lib/server/tg.js';
+import { verifyTelegram } from '../../src/lib/server/tg.js';
 
 const token = 'test-bot-token';
 const originalToken = process.env.TELEGRAM_BOT_TOKEN;
-const originalAdmins = process.env.ADMIN_TELEGRAM_IDS;
 
 afterEach(() => {
 	if (originalToken === undefined) delete process.env.TELEGRAM_BOT_TOKEN;
 	else process.env.TELEGRAM_BOT_TOKEN = originalToken;
-	if (originalAdmins === undefined) delete process.env.ADMIN_TELEGRAM_IDS;
-	else process.env.ADMIN_TELEGRAM_IDS = originalAdmins;
 });
 
 function signedInitData(userId = 42, overrides: Record<string, string> = {}) {
@@ -46,12 +43,5 @@ describe('Telegram server auth', () => {
 	test('requires a bot token', () => {
 		delete process.env.TELEGRAM_BOT_TOKEN;
 		expect(verifyTelegram(signedInitData())).toBeNull();
-	});
-
-	test('admin ids accept comma separated values', () => {
-		process.env.ADMIN_TELEGRAM_IDS = '42, 7';
-		expect(isAdmin(42)).toBe(true);
-		expect(isAdmin(7)).toBe(true);
-		expect(isAdmin(8)).toBe(false);
 	});
 });

@@ -17,6 +17,7 @@
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
 	let telegramId = $state('');
+	let inviteUsername = $state('');
 	let days = $state(7);
 	let saving = $state(false);
 	let roleProvider = $state<'google' | 'telegram'>('google');
@@ -275,6 +276,17 @@
 					/>
 				</label>
 				<label class="text-sm">
+					<span class="block font-bold text-[var(--strong)]">{s('adminInvitesUsername')}</span>
+					<input
+						name="username"
+						type="text"
+						maxlength="64"
+						placeholder={s('adminInvitesUsernameHint')}
+						bind:value={inviteUsername}
+						class="mt-1 w-48 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2"
+					/>
+				</label>
+				<label class="text-sm">
 					<span class="block font-bold text-[var(--strong)]">{s('adminInvitesDays')}</span>
 					<input
 						name="days"
@@ -298,15 +310,16 @@
 				<table class="w-full text-left text-sm">
 					<thead class="text-xs text-[var(--muted)] uppercase">
 						<tr
-							><th class="py-2">Telegram ID</th><th>{s('adminInvitesLink')}</th><th
-								>{s('adminInvitesStatus')}</th
-							><th>{s('adminInvitesExpires')}</th><th></th></tr
+							><th class="py-2">Telegram ID</th><th>{s('adminInvitesUsername')}</th><th
+								>{s('adminInvitesLink')}</th
+							><th>{s('adminInvitesStatus')}</th><th>{s('adminInvitesExpires')}</th><th></th></tr
 						>
 					</thead>
 					<tbody>
 						{#each data.invites as invite (invite.code)}
 							<tr class="border-t border-[var(--line)]">
 								<td class="py-2 pr-3">{invite.telegramId}</td>
+								<td class="pr-3">{invite.username || '—'}</td>
 								<td class="max-w-xs truncate pr-3"
 									><a href={invite.url} class="text-[var(--accent)] hover:underline">{invite.url}</a
 									></td
@@ -331,7 +344,7 @@
 								</td>
 							</tr>
 						{:else}
-							<tr><td colspan="5" class="py-3 text-[var(--muted)]">–</td></tr>
+							<tr><td colspan="6" class="py-3 text-[var(--muted)]">–</td></tr>
 						{/each}
 					</tbody>
 				</table>

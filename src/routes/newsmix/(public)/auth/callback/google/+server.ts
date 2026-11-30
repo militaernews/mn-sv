@@ -46,7 +46,14 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		let user;
 		if (!existingUser) {
 			console.log('✨ Creating new user');
-			await insertUser({ id: googleUser.sub, email: googleUser.email, isAdmin: false });
+			const username =
+				googleUser.name || (googleUser.email ? String(googleUser.email).split('@')[0] : null);
+			await insertUser({
+				id: googleUser.sub,
+				email: googleUser.email,
+				username,
+				isAdmin: false
+			});
 			user = await getUser({ id: googleUser.sub });
 			redirectTo = '/';
 		} else {

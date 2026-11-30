@@ -26,13 +26,3 @@ export function verifyAccess(token: string | undefined | null): Access | null {
 		return null;
 	}
 }
-
-export function isAdminUid(uid: number | null | undefined): boolean {
-	if (uid == null) return false;
-	if (process.env.MOCK_MODE === 'true' && uid === 1) return true;
-	return (process.env.ADMIN_TELEGRAM_IDS ?? '')
-		.split(',')
-		.map((value) => Number(value.trim()))
-		.filter(Number.isFinite)
-		.includes(uid);
-}

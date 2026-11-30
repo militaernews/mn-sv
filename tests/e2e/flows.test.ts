@@ -18,11 +18,13 @@ const invites = new Map<
 		expiresAt: number;
 		usedAt?: number;
 		revokedAt?: number;
+		username?: string | null;
 	}
 >();
 const referrals = new Map<number, { invited: number; converted: number }>();
 const gifts = new Map<string, { kind: string; days: number; redeemedBy?: string }>();
 const rewards = new Set<string>();
+const roles = new Map<string, string>([['tg:42', 'admin']]);
 
 let server: ReturnType<typeof Bun.spawn> | undefined;
 let mockApi: ReturnType<typeof Bun.serve> | undefined;
@@ -89,6 +91,27 @@ beforeAll(async () => {
 		async fetch(req) {
 			const url = new URL(req.url);
 			const body = req.method === 'GET' ? {} : await req.json().catch(() => ({}));
+			if (url.pathname === '/role' && req.method === 'GET') {
+				return Response.json({ role: roles.get(String(url.searchParams.get('subject'))) ?? null });
+			}
+			if (url.pathname === '/roles' && req.method === 'GET') {
+				return Response.json({
+					roles: [...roles].map(([subject, role]) => ({ subject, role, grantedAt: 1 }))
+				});
+			}
+			if (url.pathname === '/role' && req.method === 'POST') {
+				const subject = String(body.subject ?? '');
+				const role = String(body.role ?? '');
+				if (role) roles.set(subject, role);
+				else roles.delete(subject);
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/newsmix/user' && req.method === 'GET') {
+				return Response.json({ user: null });
+			}
+			if (url.pathname === '/newsmix/user' && req.method === 'PATCH') {
+				return Response.json({ ok: true });
+			}
 			if (url.pathname === '/usage') {
 				const uid = Number(url.searchParams.get('uid') ?? body.uid ?? 0);
 				if (req.method === 'POST') {
@@ -131,7 +154,8 @@ beforeAll(async () => {
 					telegramId: Number(body.telegramId),
 					createdBy: Number(body.createdBy),
 					createdAt: Date.now(),
-					expiresAt: Date.now() + Number(body.days ?? 7) * 86_400_000
+					expiresAt: Date.now() + Number(body.days ?? 7) * 86_400_000,
+					username: body.username ? String(body.username) : null
 				});
 				return Response.json({ ok: true });
 			}
@@ -211,7 +235,6 @@ beforeAll(async () => {
 		env: {
 			...process.env,
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
-			ADMIN_TELEGRAM_IDS: '42',
 			MN_DATA_API_URL: dataUrl,
 			MN_PRO_DAILY_LIMIT: '2',
 			MOCK_MODE: 'true',
@@ -375,7 +398,7 @@ describe('editor invites', () => {
 		const response = await json(
 			'/api/admin/editor-invites',
 			'POST',
-			{ telegramId: 900, days: 7 },
+			{ telegramId: 900, days: 7, username: 'Ada' },
 			{
 				cookie: adminCookie
 			}
@@ -386,6 +409,13 @@ describe('editor invites', () => {
 		expect(code).toMatch(/^[A-Za-z0-9_-]{12,}$/);
 		expect(data.invite.url).toContain(`/invite/${code}`);
 		expect(data.invite.telegramId).toBe(900);
+		expect(data.invite.username).toBe('Ada');
+	});
+
+	test('the invite greets the named user on the page and in its OG tags', async () => {
+		const html = await (await request(`/invite/${code}`)).text();
+		expect(html).toContain('Hello, Ada!');
+		expect(html).toContain('og:title" content="Hello, Ada!"');
 	});
 
 	test('only admins can list or create invites', async () => {
