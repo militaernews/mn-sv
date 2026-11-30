@@ -2975,6 +2975,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "mn-gateway"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "mn-core",
+ "reqwest",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "mn-mcp"
 version = "0.1.0"
 dependencies = [

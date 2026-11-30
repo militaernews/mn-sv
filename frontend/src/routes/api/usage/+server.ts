@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { readAccess, takeUsage, usageOf } from '#lib/server/access.js';
+import { readAccess, takeUsage, usageOf } from '#lib/server/auth/access.js';
 
 export const prerender = false;
 

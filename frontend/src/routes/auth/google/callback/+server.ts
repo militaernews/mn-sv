@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
-import { loginError, safeNext } from '#lib/server/authFlow.js';
-import { createSession, verifyGoogleState } from '#lib/server/auth.js';
-import { issueRoleAccess } from '#lib/server/identity.js';
-import { track } from '#lib/server/telemetry.js';
+import { loginError, safeNext } from '#lib/server/auth/authFlow.js';
+import { createSession, verifyGoogleState } from '#lib/server/auth/auth.js';
+import { issueRoleAccess } from '#lib/server/auth/identity.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const prerender = false;
 
@@ -41,7 +42,7 @@ export async function GET({ url, cookies, request }) {
 			console.error(`[auth] Google token exchange failed: ${response.status}`);
 		}
 	} catch (error) {
-		console.error('[auth] Google token exchange error:', error);
+		logError('[auth] Google token exchange error', error);
 	}
 
 	if (!profile?.sub) loginError('google', next);
@@ -55,7 +56,7 @@ export async function GET({ url, cookies, request }) {
 	try {
 		await issueRoleAccess(cookies, session);
 	} catch (err) {
-		console.error('[role] login lookup failed:', err);
+		logError('[role] login lookup failed', err);
 	}
 	await track(request, cookies, 'login', 'google');
 	redirect(302, next);

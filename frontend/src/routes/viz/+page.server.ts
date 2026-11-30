@@ -6,8 +6,9 @@ import { message, superValidate } from 'sveltekit-superforms/server';
 import { valibot } from 'sveltekit-superforms/adapters';
 import type { SearchHit } from '#viz/SearchHit';
 import type { CollectionInfo } from '#viz/CollectionInfo';
-import { backendFetch } from '#lib/server/backend.js';
+import { backendFetch } from '#lib/server/core/backend.js';
 import { errorMessage, filterByDate, textQuery } from '#viz/search';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(searchFormSchema));
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async () => {
 		const response = await backendFetch('/api/collections');
 		if (response.ok) collections = await response.json();
 	} catch (error) {
-		console.error('Failed to fetch collections:', error);
+		logError('Failed to fetch collections', error);
 	}
 
 	return { form, collections, searchResults: [] };
@@ -99,7 +100,7 @@ export const actions = {
 				}
 			});
 		} catch (error) {
-			console.error('Search error:', error);
+			logError('Search error', error);
 			return fail(500, { error: 'Failed to perform search' });
 		}
 	}

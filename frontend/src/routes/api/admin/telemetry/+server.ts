@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { requireAdmin } from '#lib/server/admin.js';
-import { readAdminTelemetry } from '#lib/server/telemetry.js';
+import { requireAdmin } from '#lib/server/billing/admin.js';
+import { readAdminTelemetry } from '#lib/server/telemetry/telemetry.js';
 
 export const prerender = false;
 

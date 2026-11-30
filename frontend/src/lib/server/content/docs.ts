@@ -1,14 +1,14 @@
 import { Marked, type Tokens } from 'marked';
-import { DOCS, type DocMeta } from '../docs.js';
-import type { Lang } from '../projects.js';
+import { DOCS, type DocMeta } from '../../docs.js';
+import type { Lang } from '../../projects.js';
 
 /** Handbook markdown lives in the repo-level docs/ folder. */
-const SOURCES = import.meta.glob('../../../../docs/handbook/*.md', {
+const SOURCES = import.meta.glob('../../../../../docs/handbook/*.md', {
 	query: '?raw',
 	import: 'default',
 	eager: true
 }) as Record<string, string>;
-const SOURCES_EN = import.meta.glob('../../../../docs/handbook/en/*.md', {
+const SOURCES_EN = import.meta.glob('../../../../../docs/handbook/en/*.md', {
 	query: '?raw',
 	import: 'default',
 	eager: true

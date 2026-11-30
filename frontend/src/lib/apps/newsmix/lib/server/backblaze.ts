@@ -15,6 +15,7 @@ const S3_BUCKET = env.S3_BUCKET ?? '';
 const S3_REGION = env.S3_REGION ?? '';
 const S3_ENDPOINT = env.S3_ENDPOINT ?? '';
 import { deleteFile, listFiles } from './newsmixApi';
+import { logError } from '#lib/server/core/errorLog.js';
 
 let _s3Client: S3Client | null = null;
 function s3Client(): S3Client {
@@ -106,7 +107,7 @@ export async function uploadFile(
 				processedBuffer = processed.buffer;
 				finalContentType = processed.contentType;
 			} catch (error) {
-				console.error('Image processing failed, using original:', error);
+				logError('Image processing failed, using original', error);
 				// Continue with original buffer if processing fails
 			}
 		}
@@ -135,7 +136,7 @@ export async function uploadFile(
 			key: uniqueKey
 		};
 	} catch (error) {
-		console.error('Upload failed:', error);
+		logError('Upload failed', error);
 		return {
 			success: false,
 			key: '',
@@ -262,7 +263,7 @@ export async function deleteFileFromStorage(fileId: string) {
 		// Delete from database
 		await deleteFile(fileId);
 	} catch (error) {
-		console.error('Error deleting file:', error);
+		logError('Error deleting file', error);
 		// Don't throw - we still want the operation to succeed even if file deletion fails
 	}
 }

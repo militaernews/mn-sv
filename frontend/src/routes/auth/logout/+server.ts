@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { clearSession } from '#lib/server/auth.js';
+import { clearSession } from '#lib/server/auth/auth.js';
 
 export const prerender = false;
 

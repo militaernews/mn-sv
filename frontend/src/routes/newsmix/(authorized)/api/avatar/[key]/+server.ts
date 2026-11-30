@@ -3,6 +3,7 @@ import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { listFiles } from '#mix/server/newsmixApi';
 import { getSignedDownloadUrl } from '#mix/server/backblaze';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const GET: RequestHandler = async ({ params, setHeaders }) => {
 	const { key } = params;
@@ -36,7 +37,7 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 			}
 		});
 	} catch (err) {
-		console.error('Error serving avatar:', err);
+		logError('Error serving avatar', err);
 		throw error(500, 'Failed to serve avatar');
 	}
 };

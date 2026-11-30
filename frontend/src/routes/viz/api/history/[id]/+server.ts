@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
-import { readAccess } from '#lib/server/access.js';
-import { hasRole } from '#lib/server/roles.js';
-import { backendFetch } from '#lib/server/backend.js';
+import { readAccess } from '#lib/server/auth/access.js';
+import { hasRole } from '#lib/server/auth/roles.js';
+import { backendFetch } from '#lib/server/core/backend.js';
 import type { RequestHandler } from './$types';
 
 /** Origin + repost timeline: Max, editors and admins only. */

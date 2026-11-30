@@ -1,10 +1,10 @@
 import { createHmac } from 'node:crypto';
 import { error, json, type Cookies } from '@sveltejs/kit';
 import { PLANS, type PaidPlan } from '#lib/plans.js';
-import { verifyTelegram } from '#lib/server/tg.js';
-import { readSession } from '#lib/server/auth.js';
-import { setAccess } from '#lib/server/access.js';
-import { recordConversion, referralId } from '#lib/server/referrals.js';
+import { verifyTelegram } from '#lib/server/auth/tg.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { setAccess } from '#lib/server/auth/access.js';
+import { recordConversion, referralId } from '#lib/server/billing/referrals.js';
 
 const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
 

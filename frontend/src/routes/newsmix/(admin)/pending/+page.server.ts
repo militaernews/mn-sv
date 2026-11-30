@@ -14,6 +14,7 @@ import {
 	updateSource
 } from '#mix/server/newsmixApi';
 import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {
@@ -64,7 +65,7 @@ export const actions: Actions = {
 				try {
 					await replaceBloats(Number(edit.channelId), JSON.parse(edit.bloats));
 				} catch (parseError) {
-					console.error('Error parsing bloats:', parseError);
+					logError('Error parsing bloats', parseError);
 				}
 			}
 			await updatePendingEdit(editId, {
@@ -74,7 +75,7 @@ export const actions: Actions = {
 			});
 			return { success: true };
 		} catch (error) {
-			console.error('Error approving edit:', error);
+			logError('Error approving edit', error);
 			return { success: false, error: 'Failed to approve edit' };
 		}
 	},
@@ -124,7 +125,7 @@ export const actions: Actions = {
 				try {
 					await replaceBloats(Number(creation.channelId), JSON.parse(creation.bloats));
 				} catch (parseError) {
-					console.error('Error parsing bloats:', parseError);
+					logError('Error parsing bloats', parseError);
 				}
 			}
 			await updatePendingCreation(creationId, {
@@ -134,7 +135,7 @@ export const actions: Actions = {
 			});
 			return { success: true };
 		} catch (error) {
-			console.error('Error approving creation:', error);
+			logError('Error approving creation', error);
 			return {
 				success: false,
 				error: 'Failed to approve creation. The channel ID may already exist.'

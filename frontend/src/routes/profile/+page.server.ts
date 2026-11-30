@@ -1,9 +1,9 @@
-import { readSession } from '#lib/server/auth.js';
-import { PRO_DAILY_LIMIT, readAccess, setAccess, usageOf } from '#lib/server/access.js';
-import { claimReferralReward, getUsage } from '#lib/server/dataApi.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { PRO_DAILY_LIMIT, readAccess, setAccess, usageOf } from '#lib/server/auth/access.js';
+import { claimReferralReward, getUsage } from '#lib/server/data/dataApi.js';
 import { dailyLimit } from '#lib/limits.js';
-import { canManageUsers, canUseBrandTools, roleLabel } from '#lib/server/roles.js';
-import { recordInvite, referralId, referralStats } from '#lib/server/referrals.js';
+import { canManageUsers, canUseBrandTools, roleLabel } from '#lib/server/auth/roles.js';
+import { recordInvite, referralId, referralStats } from '#lib/server/billing/referrals.js';
 import { DOCS } from '#lib/docs.js';
 import { SITE_URL } from '#lib/site.js';
 

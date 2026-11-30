@@ -6,7 +6,7 @@ import {
 	hasRole,
 	isUnlimited,
 	roleLabel
-} from '../../frontend/src/lib/server/roles.js';
+} from '../../frontend/src/lib/server/auth/roles.js';
 
 describe('role hierarchy', () => {
 	test('roles are ordered admin > editor > max > pro > free', () => {

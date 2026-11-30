@@ -3,9 +3,10 @@
  * go through the same path. */
 import { readAccess, setAccess, uidForSubject, type Access } from './access.js';
 import type { AuthUser } from './auth.js';
-import { getRole, roleSubject, type IdentityRole } from './dataApi.js';
+import { getRole, roleSubject, type IdentityRole } from '../data/dataApi.js';
 import { fallbackRole } from './identityGrants.js';
 import { hasRole } from './roles.js';
+import { logError } from '#lib/server/core/errorLog.js';
 
 const THIRTY_DAYS = 30 * 86_400_000;
 
@@ -18,7 +19,7 @@ export async function issueRoleAccess(
 	try {
 		stored = await getRole(subject);
 	} catch (err) {
-		console.error('[role] data API unavailable; using local grants', err);
+		logError('[role] data API unavailable; using local grants', err);
 	}
 	const role = stored ?? fallbackRole(subject);
 	const access = readAccess(cookies);

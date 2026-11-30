@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
-import { allPushSubscriptions } from '#lib/server/dataApi.js';
-import { cronSlot } from '#lib/server/cron.js';
-import { sendPush } from '#lib/server/push.js';
+import { allPushSubscriptions } from '#lib/server/data/dataApi.js';
+import { cronSlot } from '#lib/server/core/cron.js';
+import { sendPush } from '#lib/server/push/push.js';
 
 export const prerender = false;
 

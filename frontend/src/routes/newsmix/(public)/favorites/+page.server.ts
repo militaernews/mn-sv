@@ -2,6 +2,7 @@
 import type { PageServerLoad } from './$types';
 import { listSourcesByIds } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const idsParam = url.searchParams.get('ids');
@@ -43,7 +44,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			user: locals.user ?? null
 		};
 	} catch (err) {
-		console.error('Error fetching favorite channels:', err);
+		logError('Error fetching favorite channels', err);
 		return {
 			channels: [],
 			user: locals.user ?? null

@@ -5,6 +5,7 @@ import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 import { REACH } from '#lib/reach.js';
 import { resolveChannelId } from '#mix/resolveChannel.js';
 import { channelNote } from '#mix/channelNotes.js';
+import { logError } from '#lib/server/core/errorLog.js';
 
 interface CitationLink {
 	channelId: number;
@@ -37,7 +38,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			stats: [] as { channel_id: number; posts: number }[]
 		};
 		const graph = await network().catch((err) => {
-			console.error('Could not load citation graph for channel:', err);
+			logError('Could not load citation graph for channel', err);
 			return emptyGraph;
 		});
 		const nodes = graph.channels.map((row) => ({
@@ -131,7 +132,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		};
 	} catch (err) {
 		if (err && typeof err === 'object' && 'status' in err) throw err;
-		console.error('Error fetching channel:', err);
+		logError('Error fetching channel', err);
 		throw error(500, 'Failed to fetch channel');
 	}
 };

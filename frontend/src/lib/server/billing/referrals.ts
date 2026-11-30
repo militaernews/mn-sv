@@ -1,9 +1,9 @@
 /** Referrals stored in the shared Postgres database (with a memory fallback). */
 import { createHash } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
-import { readSession } from './auth.js';
-import { readAccess } from './access.js';
-import { getReferrals, putReferral } from './dataApi.js';
+import { readSession } from '../auth/auth.js';
+import { readAccess } from '../auth/access.js';
+import { getReferrals, putReferral } from '../data/dataApi.js';
 
 /**
  * Stable numeric id for invitations. Paid users keep their Telegram uid so

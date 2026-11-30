@@ -1,7 +1,7 @@
 /** Strict admin guard shared by telemetry and invite administration. */
 import { error } from '@sveltejs/kit';
-import { isAdminRequest, readAccess } from './access.js';
-import { readSession } from './auth.js';
+import { isAdminRequest, readAccess } from '../auth/access.js';
+import { readSession } from '../auth/auth.js';
 
 type Cookies = import('@sveltejs/kit').Cookies;
 
