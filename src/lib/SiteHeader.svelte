@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import IconSettings from '~icons/lucide/settings-2';
 	import IconMenu from '~icons/lucide/menu';
 	import IconX from '~icons/lucide/x';
 	import IconUser from '~icons/lucide/user-round';
@@ -122,14 +121,6 @@
 						{s('navLogin')}
 					</a>
 				{/if}
-				<a
-					href="/settings"
-					class="grid size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-					title={s('navSettings')}
-					aria-label={s('navSettings')}
-				>
-					<IconSettings class="size-4" aria-hidden="true" />
-				</a>
 				<button
 					class="grid size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] md:hidden"
 					type="button"
