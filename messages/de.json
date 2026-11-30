@@ -318,5 +318,16 @@
 	"installText": "Werkzeuge und Kanäle immer griffbereit — installiere die App auf deinem Gerät.",
 	"installCta": "App installieren",
 	"installDismiss": "Später",
-	"installIosText": "In Safari auf Teilen → Zum Home-Bildschirm hinzufügen tippen."
+	"installIosText": "In Safari auf Teilen → Zum Home-Bildschirm hinzufügen tippen.",
+	"aboutFeatured": "Flaggschiff-Kanal",
+	"aboutFeaturedText": "MilitärNews auf Deutsch — der Kanal, mit dem alles begann.",
+	"aboutCitationIndex": "Zitationsindex",
+	"aboutMentions": "Erwähnungen",
+	"aboutChannelsMentioning": "Kanäle, die erwähnen",
+	"aboutNetworkTitle": "Das Netzwerk",
+	"aboutNetworkText": "Sprachausgaben, Themen-Feeds und Specials — eine Quelle, viele Zielgruppen.",
+	"aboutWhyTitle": "Warum wir führen",
+	"aboutWhyText": "Geprüfte Quellen, schnelle mehrsprachige Veröffentlichung und eine Community, die uns ehrlich hält.",
+	"aboutLanguageCount": "Sprachausgaben",
+	"aboutFeedCount": "Themen-Feeds"
 }
