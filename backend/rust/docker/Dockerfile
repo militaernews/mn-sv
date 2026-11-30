@@ -2,7 +2,7 @@
 FROM rust:1-slim AS builder
 ARG BIN
 RUN apt-get update \
- && apt-get install -y --no-install-recommends perl make ca-certificates \
+ && apt-get install -y --no-install-recommends perl make g++ ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/rust /app/backend/rust
@@ -13,7 +13,7 @@ RUN cd backend/rust && cargo build --release --locked --bin "$BIN"
 FROM debian:bookworm-slim
 ARG BIN
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates \
+ && apt-get install -y --no-install-recommends ca-certificates libstdc++6 \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /app/backend/rust/target/release/$BIN /usr/local/bin/service
 ENTRYPOINT ["/usr/local/bin/service"]
