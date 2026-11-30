@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { uidForSubject } from '../../src/lib/server/access.js';
 import { roleSubject } from '../../src/lib/server/dataApi.js';
+import { fallbackRole } from '../../src/lib/server/identityGrants.js';
 import { hasRole } from '../../src/lib/server/roles.js';
 
 describe('identity roles', () => {
@@ -10,6 +11,13 @@ describe('identity roles', () => {
 		);
 		expect(roleSubject({ provider: 'google', sub: '123' })).toBe('google:123');
 		expect(roleSubject({ provider: 'telegram', sub: '703453307' })).toBe('tg:703453307');
+	});
+
+	test('fallback grants survive an unavailable data API', () => {
+		expect(fallbackRole('email:pentexnyx.dev@gmail.com')).toBe('admin');
+		expect(fallbackRole('email:militaernews69@gmail.com')).toBe('editor');
+		expect(fallbackRole('tg:703453307')).toBe('admin');
+		expect(fallbackRole('email:someone@example.com')).toBeNull();
 	});
 
 	test('role subjects map to stable numeric uids', () => {
