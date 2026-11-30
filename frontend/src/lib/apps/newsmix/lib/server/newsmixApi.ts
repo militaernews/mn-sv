@@ -15,7 +15,9 @@ import {
 import { and, eq, ilike, inArray, sql, type SQL } from 'drizzle-orm';
 
 const env = process.env;
-const useRest = () => Boolean(env.MN_DATA_API_URL && !env.DATABASE_URL && env.MOCK_MODE !== 'true');
+// On hosted deployments always use the data API, even if a DATABASE_URL is
+// present in the environment (a local Postgres there is unreachable).
+export const useRest = () => Boolean(env.MN_DATA_API_URL) && env.MOCK_MODE !== 'true';
 
 type Row = Record<string, unknown>;
 

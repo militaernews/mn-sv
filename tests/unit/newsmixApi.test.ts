@@ -30,6 +30,15 @@ describe('Newsmix data API client', () => {
 		process.env.DATABASE_URL = '';
 	});
 
+	test('uses the REST API even when a DATABASE_URL is present', async () => {
+		process.env.DATABASE_URL = 'postgres://127.0.0.1:5432/unreachable';
+		mockApi({ sources: [] });
+		const { listSources } =
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		await listSources();
+		expect(calls[0].url).toContain('http://data.test/newsmix/sources');
+	});
+
 	test('reads channels through the sources endpoint with filters', async () => {
 		mockApi({ sources: [{ channelid: 42, channelname: 'News', avatarfileid: null }] });
 		const { listSources } =
