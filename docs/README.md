@@ -3,17 +3,17 @@
 The repo is organised by runtime role. Build configuration stays at the root so Vercel, Bun and
 SvelteKit keep working without changing the deployment target.
 
-| Folder      | What lives here                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| `frontend/` | The SvelteKit site: routes, `$lib`, hooks, `static/` assets and app CSS.                    |
+| Folder      | What lives here                                                              |
+| ----------- | ---------------------------------------------------------------------------- |
+| `frontend/` | The SvelteKit site: routes, `$lib`, hooks, `static/` assets and app CSS.     |
 | `backend/`  | Rust backend workspace: services, gateway and all SQL schemas under `rust/`. |
-| `bot/`      | Telegram auth bot and its container unit.                                                   |
-| `brand/`    | Logos, masters, fonts and the brand generator.                                              |
-| `docs/`     | This map plus the bilingual handbook (`handbook/`).                                         |
-| `tests/`    | Unit and end-to-end tests for the SvelteKit app.                                            |
-| `apps/`     | Standalone variants of viz, geo and chart, still deployed as separate apps.                 |
-| `tg-nn/`    | The collector/news monorepo imported with its history.                                      |
-| `todo/`     | Research captures (for example the TGStat pages).                                           |
+| `bot/`      | Telegram auth bot and its container unit.                                    |
+| `brand/`    | Logos, masters, fonts and the brand generator.                               |
+| `docs/`     | This map plus the bilingual handbook (`handbook/`).                          |
+| `tests/`    | Unit and end-to-end tests for the SvelteKit app.                             |
+| `apps/`     | Standalone variants of viz, geo and chart, still deployed as separate apps.  |
+| `tg-nn/`    | The collector/news monorepo imported with its history.                       |
+| `todo/`     | Research captures (for example the TGStat pages).                            |
 
 ## Why this shape
 
