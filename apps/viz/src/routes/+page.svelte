@@ -7,7 +7,7 @@
 	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
 	import FluentImage24Regular from '~icons/fluent/image-24-regular';
 	import FluentCrop24Regular from '~icons/fluent/crop-24-regular';
-	import { hitKey, type SearchHit } from '$lib/SearchHit';
+	import { hitKey, proxyThumbs, type SearchHit } from '$lib/SearchHit';
 	import type { SearchHistoryEntry } from '$lib/SearchHistoryEntry';
 	import { errorMessage, filterByDate, textQuery } from '$lib/search';
 	import {
@@ -155,7 +155,7 @@
 		try {
 			const raw = localStorage.getItem(LAST_RESULTS_STORAGE_KEY);
 			if (!raw) return;
-			const results: SearchHit[] = JSON.parse(raw);
+			const results: SearchHit[] = proxyThumbs(JSON.parse(raw));
 			if (results.length > 0) {
 				searchResults = results;
 				hasSearched = true;
@@ -252,7 +252,7 @@
 				throw new Error(`Search failed: ${await errorMessage(response)}`);
 			}
 
-			const hits: SearchHit[] = await response.json();
+			const hits: SearchHit[] = proxyThumbs(await response.json());
 			const results = filterByDate(hits, $form.startDate, $form.endDate);
 			searchResults = results;
 			hasSearched = true;
