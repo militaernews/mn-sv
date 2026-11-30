@@ -112,6 +112,9 @@ describe('site routes', () => {
 			const response = await request(route);
 			expect(response.status).toBe(200);
 		}
+		const docs = await (await request('/docs')).text();
+		expect(docs).toContain('Plans and limits');
+		expect(docs).toContain('60 calls');
 	});
 
 	test('about page tells the mission and shows channel figures', async () => {
