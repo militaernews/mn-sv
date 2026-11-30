@@ -198,6 +198,13 @@ export interface HealthData {
 	postgresVersion: string;
 	tables: [string, number][];
 	connections: number;
+	at: number;
+	host: {
+		cpuPercent: number | null;
+		memory: { totalBytes: number; availableBytes: number; percent: number } | null;
+		disk: { totalBytes: number; freeBytes: number; percent: number } | null;
+		uptimeSeconds: number | null;
+	};
 }
 
 export async function getHealth(): Promise<HealthData | null> {

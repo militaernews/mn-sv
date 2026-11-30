@@ -17,7 +17,20 @@ export const load = async ({ request, cookies }) => {
 				name,
 				bytes,
 				pretty: formatBytes(bytes)
-			}))
+			})),
+			at: health.at,
+			host: {
+				cpuPercent: health.host.cpuPercent,
+				uptimeSeconds: health.host.uptimeSeconds,
+				memory: health.host.memory && {
+					...health.host.memory,
+					pretty: formatBytes(health.host.memory.availableBytes)
+				},
+				disk: health.host.disk && {
+					...health.host.disk,
+					pretty: formatBytes(health.host.disk.freeBytes)
+				}
+			}
 		},
 		storage
 	};
