@@ -13,7 +13,7 @@
 		"check": "svelte-kit sync && bun run i18n:compile && svelte-check --tsconfig ./tsconfig.json",
 		"build:apps": "for p in apps/*; do (cd \"$p\" && bun run build) || exit 1; done",
 		"check:apps": "for p in apps/*; do (cd \"$p\" && bun run check) || exit 1; done",
-		"test": "bun test tests/unit && bun run test:e2e && (cd backend/mcp && bun test)",
+		"test": "bun test tests/unit && bun run test:e2e",
 		"test:unit": "bun test tests/unit",
 		"test:e2e": "bun test tests/e2e/site.test.ts && bun test tests/e2e/flows.test.ts",
 		"logos": "python3 brand/build.py && bun brand/render-icons.ts",
@@ -29,6 +29,7 @@
 		"@sveltejs/kit": "3.4.1",
 		"@sveltejs/vite-plugin-svelte": "7.3.2",
 		"@tailwindcss/vite": "4.3.5",
+		"@types/bun": "^1.4.0",
 		"@types/node": "^26.6.11",
 		"@types/opentype.js": "^1.3.10",
 		"@types/web-push": "^3.6.4",
@@ -51,8 +52,7 @@
 		"#drizzle/*": "./backend/newsmix/drizzle/*"
 	},
 	"workspaces": [
-		"apps/*",
-		"backend/mcp"
+		"apps/*"
 	],
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1179.0",
