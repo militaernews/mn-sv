@@ -1,0 +1,235 @@
+//! MCP tool definitions: draw on geo, create a chart, inspect usage.
+
+use base64::Engine;
+use serde_json::{json, Value};
+
+use crate::{limits, AppState, Caller};
+
+type Run = for<'a> fn(&'a Caller, &'a Value, &'a AppState) -> std::pin::Pin<Box<dyn std::future::Future<Output = Value> + Send + 'a>>;
+
+pub struct Tool {
+    pub name: &'static str,
+    pub description: &'static str,
+    pub schema: Value,
+    pub valid: fn(&Value) -> bool,
+    pub run: Run,
+}
+
+pub static TOOLS: std::sync::LazyLock<Vec<Tool>> = std::sync::LazyLock::new(|| vec![
+    Tool {
+        name: "geo_draw",
+        description: "Draw markers, circles, polylines and polygons on a MilitärNews geo map. Returns a shareable geo URL. Requires admin or an active Max pass.",
+        schema: json!({
+            "type": "object",
+            "properties": {
+                "shapes": {"type": "array", "minItems": 1, "maxItems": 50, "items": {"type": "object"}},
+                "center": {"type": "object", "properties": {"lat": {"type": "number"}, "lng": {"type": "number"}}, "required": ["lat", "lng"]},
+                "zoom": {"type": "number", "minimum": 1, "maximum": 20}
+            },
+            "required": ["shapes"]
+        }),
+        valid: |args| {
+            let Some(shapes) = args.get("shapes").and_then(Value::as_array) else { return false };
+            !shapes.is_empty() && shapes.len() <= 50 && shapes.iter().all(|shape| {
+                let kind = shape.get("type").and_then(Value::as_str).unwrap_or("");
+                matches!(kind, "marker" | "circle" | "polyline" | "polygon")
+            })
+        },
+        run: |caller, args, state| Box::pin(async move {
+            if !allowed(caller, "export", state).await { return denied(state, "export").await; }
+            let shapes = args.get("shapes").and_then(Value::as_array).cloned().unwrap_or_default();
+            let first = &shapes[0];
+            let center = args.get("center").cloned().unwrap_or_else(|| {
+                let lat = first.get("lat").and_then(Value::as_f64)
+                    .or_else(|| first.get("points").and_then(Value::as_array)
+                        .and_then(|points| points.first())
+                        .and_then(|point| point.get(0)).and_then(Value::as_f64)).unwrap_or(0.0);
+                let lng = first.get("lng").and_then(Value::as_f64)
+                    .or_else(|| first.get("points").and_then(Value::as_array)
+                        .and_then(|points| points.first())
+                        .and_then(|point| point.get(1)).and_then(Value::as_f64)).unwrap_or(0.0);
+                json!({"lat": lat, "lng": lng})
+            });
+            let payload = json!({"center": center, "zoom": args.get("zoom").and_then(Value::as_f64).unwrap_or(8.0), "shapes": shapes});
+            let encoded = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(payload.to_string().as_bytes());
+            let url = format!("{}/geo?draw={}", state.site_url, encoded);
+            report(caller, state, "geo_draw").await;
+            text(&format!("Open this map in geo ({} shapes): {url}", shapes.len()))
+        }),
+    },
+    Tool {
+        name: "chart_create",
+        description: "Create a MilitärNews-style chart from labels and series. Returns an SVG data URL. Requires admin or an active Max pass.",
+        schema: json!({
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "minLength": 1, "maxLength": 120},
+                "subtitle": {"type": "string", "maxLength": 160},
+                "type": {"type": "string", "enum": ["bar", "line"]},
+                "labels": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"type": "string"}},
+                "series": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object"}},
+                "orientation": {"type": "string", "enum": ["landscape", "portrait"]}
+            },
+            "required": ["title", "type", "labels", "series"]
+        }),
+        valid: |args| {
+            let title = args.get("title").and_then(Value::as_str).unwrap_or("");
+            let kind = args.get("type").and_then(Value::as_str).unwrap_or("");
+            let labels = args.get("labels").and_then(Value::as_array);
+            let series = args.get("series").and_then(Value::as_array);
+            !title.is_empty() && title.len() <= 120 && matches!(kind, "bar" | "line")
+                && labels.is_some_and(|v| !v.is_empty() && v.len() <= 40)
+                && series.is_some_and(|v| !v.is_empty() && v.len() <= 8)
+        },
+        run: |caller, args, state| Box::pin(async move {
+            if !allowed(caller, "export", state).await { return denied(state, "export").await; }
+            let svg = chart_svg(args);
+            let encoded = base64::engine::general_purpose::STANDARD.encode(svg.as_bytes());
+            report(caller, state, "chart_create").await;
+            text(&format!("Chart ready: {}\ndata:image/svg+xml;base64,{encoded}",
+                args.get("title").and_then(Value::as_str).unwrap_or("")))
+        }),
+    },
+    Tool {
+        name: "mcp_usage",
+        description: "Show your remaining MCP usage this hour.",
+        schema: json!({"type": "object", "properties": {}}),
+        valid: |_| true,
+        run: |caller, _args, state| Box::pin(async move {
+            let (calls, exports, call_limit, export_limit) = state.limits.usage(caller.source, caller.uid).await;
+            text(&format!("Tool calls: {calls}/{call_limit}\nExports: {exports}/{export_limit}"))
+        }),
+    },
+]);
+
+pub fn list() -> Vec<Value> {
+    TOOLS.iter().map(|tool| json!({
+        "name": tool.name, "description": tool.description, "inputSchema": tool.schema
+    })).collect()
+}
+
+fn text(message: &str) -> Value {
+    json!({"content": [{"type": "text", "text": message}]})
+}
+
+async fn allowed(caller: &Caller, kind: &str, state: &AppState) -> bool {
+    state.limits.take(caller.source, caller.uid, kind).await
+}
+
+async fn denied(state: &AppState, kind: &str) -> Value {
+    let limit = if kind == "export" { state.limits.export_limit } else { state.limits.call_limit };
+    json!({
+        "content": [{"type": "text", "text": format!("Usage limit reached ({limit} per hour). Admins are unlimited.")}],
+        "isError": true
+    })
+}
+
+async fn report(caller: &Caller, state: &AppState, target: &str) {
+    let Some(base) = std::env::var("MN_DATA_API_URL").ok().filter(|v| !v.is_empty()) else { return };
+    let key = std::env::var("BACKEND_API_KEY")
+        .or_else(|_| std::env::var("TELEGRAM_BOT_TOKEN"))
+        .unwrap_or_default();
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(2))
+        .build()
+        .unwrap_or_default();
+    let result = client.post(format!("{base}/event"))
+        .header("authorization", format!("Bearer {key}"))
+        .json(&json!({"uid": caller.uid, "role": caller.source,
+            "kind": if target == "mcp_usage" { "mcp_call" } else { "mcp_export" },
+            "target": target, "at": chrono::Utc::now().timestamp_millis()}))
+        .send().await;
+    if let Err(error) = result {
+        tracing::warn!(%error, "MCP telemetry skipped");
+    }
+}
+
+fn esc(value: &str) -> String {
+    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+}
+
+fn chart_svg(args: &Value) -> String {
+    let portrait = args.get("orientation").and_then(Value::as_str) == Some("portrait");
+    let width = if portrait { 800 } else { 1200 };
+    let height = if portrait { 1000 } else { 700 };
+    let (left, right, top, bottom) = (90.0, 40.0, 150.0, 110.0);
+    let plot_w = width as f64 - left - right;
+    let plot_h = height as f64 - top - bottom;
+    let labels = args.get("labels").and_then(Value::as_array).cloned().unwrap_or_default();
+    let series = args.get("series").and_then(Value::as_array).cloned().unwrap_or_default();
+    let max = series.iter()
+        .filter_map(|s| s.get("values").and_then(Value::as_array))
+        .flatten()
+        .filter_map(|v| v.as_f64())
+        .fold(1.0f64, f64::max);
+    let colors = ["#2ec5ff", "#4ade80", "#facc15", "#ff7a6b", "#c084fc"];
+    let mut parts = vec![
+        format!("<rect width=\"{width}\" height=\"{height}\" fill=\"#06142a\"/>"),
+        format!("<text x=\"{}\" y=\"70\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"38\" font-weight=\"700\" fill=\"#f2fbff\">{}</text>",
+            width / 2, esc(args.get("title").and_then(Value::as_str).unwrap_or(""))),
+    ];
+    if let Some(subtitle) = args.get("subtitle").and_then(Value::as_str) {
+        parts.push(format!("<text x=\"{}\" y=\"112\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"22\" fill=\"#9fb6c9\">{}</text>",
+            width / 2, esc(subtitle)));
+    }
+    for index in 0..=4 {
+        let y = top + plot_h * index as f64 / 4.0;
+        parts.push(format!("<line x1=\"{left}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\" stroke=\"#1c3a63\" stroke-width=\"2\"/>", width as f64 - right));
+        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"#9fb6c9\">{}</text>",
+            left - 14.0, y + 7.0, (max * (4 - index) as f64 / 4.0).round() as i64));
+    }
+    let group_width = plot_w / labels.len().max(1) as f64;
+    for (index, label) in labels.iter().enumerate() {
+        let x = left + group_width * (index as f64 + 0.5);
+        let label = label.as_str().unwrap_or("");
+        let short: String = label.chars().take(14).collect();
+        parts.push(format!("<text x=\"{x}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"#9fb6c9\">{}</text>",
+            height as f64 - bottom + 36.0, esc(&short)));
+    }
+    let line = args.get("type").and_then(Value::as_str) == Some("line");
+    for (series_index, item) in series.iter().enumerate() {
+        let color = colors[series_index % colors.len()];
+        let values = item.get("values").and_then(Value::as_array).cloned().unwrap_or_default();
+        if line {
+            let points = values.iter().enumerate().map(|(index, value)| {
+                let x = left + group_width * (index as f64 + 0.5);
+                let y = top + plot_h - value.as_f64().unwrap_or(0.0).max(0.0) / max * plot_h;
+                format!("{:.1},{:.1}", x, y)
+            }).collect::<Vec<_>>().join(" ");
+            parts.push(format!("<polyline points=\"{points}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"5\"/>"));
+        } else {
+            let bar_w = group_width * 0.7 / series.len().max(1) as f64;
+            for (index, value) in values.iter().enumerate() {
+                let h = value.as_f64().unwrap_or(0.0).max(0.0) / max * plot_h;
+                let x = left + group_width * index as f64 + group_width * 0.15 + bar_w * series_index as f64;
+                parts.push(format!("<rect x=\"{x}\" y=\"{}\" width=\"{}\" height=\"{h}\" rx=\"4\" fill=\"{color}\"/>",
+                    top + plot_h - h, (bar_w - 4.0).max(1.0)));
+            }
+        }
+        let x = left + series_index as f64 * 260.0;
+        let name = item.get("name").and_then(Value::as_str).unwrap_or("");
+        parts.push(format!("<rect x=\"{x}\" y=\"{}\" width=\"22\" height=\"22\" fill=\"{color}\"/>", height - 44));
+        parts.push(format!("<text x=\"{}\" y=\"{}\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" fill=\"#e6f6ff\">{}</text>",
+            x + 32.0, height - 26, esc(name)));
+    }
+    format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\">{}</svg>", parts.join(""))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chart_renders_svg() {
+        let svg = chart_svg(&json!({"title": "Test", "type": "bar",
+            "labels": ["a", "b"], "series": [{"name": "s", "values": [1, 2]}]}));
+        assert!(svg.starts_with("<svg"));
+        assert!(svg.contains("Test"));
+    }
+
+    #[test]
+    fn validators_reject_bad_arguments() {
+        assert!(!(TOOLS[0].valid)(&json!({"shapes": []})));
+        assert!(!(TOOLS[1].valid)(&json!({"title": "", "type": "bar", "labels": ["a"], "series": []})));
+    }
+}
