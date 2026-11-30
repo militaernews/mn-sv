@@ -1,0 +1,17 @@
+[Unit]
+Description="mn-sv auth bot (Rust image from CI)"
+After=local-fs.target network-online.target
+Wants=network-online.target
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/mn-bot:latest
+ContainerName=mn-auth-bot
+EnvironmentFile=%h/projects/mn-sv/bot/.env
+Environment=RUST_LOG=info
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
