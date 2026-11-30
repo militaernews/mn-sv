@@ -110,8 +110,6 @@ h3,
 	--accent-soft: rgba(10, 127, 191, 0.1);
 	--bg-glass: rgba(238, 245, 251, 0.85);
 	--code: #e3eef8;
-	/* Measured by the root layout so full-height app pages fit below the toolbar. */
-	--app-header-height: 0px;
 	color-scheme: light;
 }
 
@@ -190,6 +188,14 @@ body {
 
 body main {
 	flex: 1 0 auto;
+}
+
+/* Full-viewport tools: the header keeps its natural height and the page fills
+   the rest of the screen, so there is nothing below the fold to scroll to. */
+body.app-shell {
+	height: 100dvh;
+	min-height: 0;
+	overflow: hidden;
 }
 
 ::selection {
