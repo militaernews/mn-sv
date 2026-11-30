@@ -398,5 +398,11 @@
 	"adminHealthDisk": "Festplatte belegt",
 	"adminHealthUptime": "Laufzeit",
 	"adminHealthChecked": "Geprüft um",
-	"adminHealthAvailable": "verfügbar"
+	"adminHealthAvailable": "verfügbar",
+	"socmedTypeSearch": "Suche",
+	"socmedTypeLink": "Link",
+	"socmedTypeBookmarklet": "Bookmarklet",
+	"socmedSections": "Abschnitte",
+	"socmedOpenSource": "Original-Werkzeugkasten",
+	"socmedToolsLabel": "Werkzeuge"
 }

@@ -398,5 +398,11 @@
 	"adminHealthDisk": "Disk used",
 	"adminHealthUptime": "Uptime",
 	"adminHealthChecked": "Checked at",
-	"adminHealthAvailable": "available"
+	"adminHealthAvailable": "available",
+	"socmedTypeSearch": "Search",
+	"socmedTypeLink": "Link",
+	"socmedTypeBookmarklet": "Bookmarklet",
+	"socmedSections": "Sections",
+	"socmedOpenSource": "Original toolkit",
+	"socmedToolsLabel": "tools"
 }
