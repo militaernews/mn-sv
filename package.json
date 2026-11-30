@@ -18,9 +18,10 @@
 		"test:e2e": "bun test tests/e2e/site.test.ts && bun test tests/e2e/flows.test.ts",
 		"logos": "python3 brand/build.py && bun brand/render-icons.ts",
 		"fmt:check": "bun fmt --check",
-		"ci": "bun run check && bun run fmt:check && bun run test && bun run test:rust && bun run build",
+		"ci": "bun run ci:site && bun run test:rust",
 		"test:rust": "cd backend/rust && ~/.cargo/bin/cargo test --workspace",
-		"build:rust": "cd backend/rust && ~/.cargo/bin/cargo build --release --workspace"
+		"build:rust": "cd backend/rust && ~/.cargo/bin/cargo build --release --workspace",
+		"ci:site": "bun run check && bun run fmt:check && bun run test && bun run build"
 	},
 	"devDependencies": {
 		"@iconify-json/lucide": "1.2.161",
