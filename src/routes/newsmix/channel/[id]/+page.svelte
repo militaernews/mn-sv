@@ -29,8 +29,9 @@
 	let isFavorite = $state(false);
 
 	onMount(() => {
-		favoritesStore.initialize();
-		isFavorite = favoritesStore.isFavorite(channel.channelId);
+		void favoritesStore.hydrate(data.userId ?? null).finally(() => {
+			isFavorite = favoritesStore.isFavorite(channel.channelId);
+		});
 	});
 
 	function goBack() {

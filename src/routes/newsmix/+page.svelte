@@ -37,8 +37,9 @@
 	let favoritesCount = $state(0);
 
 	onMount(() => {
-		favoritesStore.initialize();
-		favoritesCount = favoritesStore.count;
+		void favoritesStore.hydrate(data.user?.id ?? null).finally(() => {
+			favoritesCount = favoritesStore.count;
+		});
 	});
 
 	// Initialize search params from URL on mount
@@ -90,19 +91,14 @@
 
 <!-- App bar -->
 <header class="tg-panel mb-4 flex items-center justify-between gap-3 px-4 py-3">
-	<a
-		href="https://t.me/nyx_news"
-		target="_blank"
-		rel="noopener noreferrer"
-		class="flex min-w-0 items-center gap-3"
-	>
+	<div class="flex min-w-0 items-center gap-3">
 		<span
 			class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content"
 		>
 			<SimpleIconsTelegram class="size-5" />
 		</span>
 		<span class="truncate text-lg font-semibold">NewsMix</span>
-	</a>
+	</div>
 
 	<div class="flex shrink-0 items-center gap-1">
 		{#if data.user?.isAdmin}

@@ -17,7 +17,10 @@
 	const story = $derived(ABOUT_STORY[localeState.value]);
 	const steps = $derived([s('aboutStep1'), s('aboutStep2'), s('aboutStep3'), s('aboutStep4')]);
 	// The German channel owns every figure below; none of the other channels do.
+	const SOURCE = '/newsmix/channel/@militaernews';
 	const flagship = $derived(CHANNELS.find((channel) => channel.username === 'MilitaerNews')!);
+	const languages = CHANNELS.filter((channel) => channel.kind === 'language');
+	const topics = CHANNELS.filter((channel) => channel.kind !== 'language');
 	const languageCount = CHANNELS.filter((channel) => channel.kind === 'language').length;
 	const feedCount = CHANNELS.filter((channel) => channel.kind === 'feed').length;
 </script>
@@ -73,7 +76,7 @@
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a
-						href="/newsmix/stats"
+						href={SOURCE}
 						class="inline-flex items-center gap-2 rounded-full bg-[#2ec5ff] px-5 py-2.5 text-sm font-bold text-[#04152b] transition hover:brightness-110"
 					>
 						{s('aboutStatsCta')}
@@ -112,20 +115,26 @@
 					</div>
 				</div>
 				<a
-					href="/newsmix/stats"
+					href={SOURCE}
 					class="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--accent)] hover:underline"
 				>
-					{s('statsTitle')}
+					{s('aboutSource')}
 					<IconArrowRight class="size-4" aria-hidden="true" />
 				</a>
 			</div>
 
-			<dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+			<dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
 				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
 					<dd class="about-stat-value text-3xl font-extrabold">
 						{REACH.subscribers.toLocaleString('de-DE')}
 					</dd>
 					<dt class="mt-1 text-xs text-[var(--muted)]">{s('aboutReachSubscribers')}</dt>
+				</div>
+				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
+					<dd class="about-stat-value text-3xl font-extrabold">
+						{REACH.networkSubscribers.toLocaleString('de-DE')}
+					</dd>
+					<dt class="mt-1 text-xs text-[var(--muted)]">{s('aboutNetworkSubscribers')}</dt>
 				</div>
 				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
 					<dd class="about-stat-value text-3xl font-extrabold">{REACH.err}%</dd>
@@ -170,6 +179,22 @@
 		<section
 			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
 		>
+			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutExpertsTitle')}</h2>
+			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutExpertsText')}</p>
+			<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+				{#each [s('aboutExpertFinance'), s('aboutExpertDefence'), s('aboutExpertIT'), s('aboutExpertPolitics')] as expert (expert)}
+					<li
+						class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-4 text-center text-sm font-bold text-[var(--strong)]"
+					>
+						{expert}
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section
+			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
+		>
 			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutWorkTitle')}</h2>
 			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutWorkText')}</p>
 			<ol class="mt-6 grid gap-2 sm:grid-cols-4">
@@ -206,8 +231,11 @@
 					{s('aboutFeedCount')}
 				</span>
 			</div>
-			<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-				{#each CHANNELS as channel (channel.username)}
+			<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+				{s('aboutLanguagesTitle')}
+			</h3>
+			<ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+				{#each languages as channel (channel.username)}
 					{@const featured = channel.username === flagship.username}
 					<li>
 						<a
@@ -228,6 +256,50 @@
 							/>
 							<span class="min-w-0 text-sm font-bold">{channel.language[localeState.value]}</span>
 							{#if featured}<IconTrophy class="ml-auto size-4 shrink-0 text-[var(--accent)]" />{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
+			<div class="mt-3 flex flex-wrap gap-2 text-xs">
+				<a
+					href="https://x.com/MilitaernewsDE"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="rounded-full border border-[var(--line)] px-3 py-1.5 font-semibold hover:border-[var(--accent)]"
+				>
+					MilitärNews DE on X
+				</a>
+				<a
+					href="https://x.com/MilitaryNewsEN"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="rounded-full border border-[var(--line)] px-3 py-1.5 font-semibold hover:border-[var(--accent)]"
+				>
+					MilitaryNewsEN on X
+				</a>
+			</div>
+
+			<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+				{s('aboutTopicsTitle')}
+			</h3>
+			<ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+				{#each topics as channel (channel.username)}
+					<li>
+						<a
+							href="https://t.me/{channel.username}"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="flex h-full items-center gap-3 rounded-xl border border-[var(--line)] px-3 py-2 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						>
+							<img
+								src="/img/channels/{channel.username}.webp"
+								alt=""
+								width="32"
+								height="32"
+								loading="lazy"
+								class="size-8 shrink-0 rounded-full ring-2 ring-[var(--accent)]/20"
+							/>
+							<span class="min-w-0 text-sm font-bold">{channel.language[localeState.value]}</span>
 						</a>
 					</li>
 				{/each}

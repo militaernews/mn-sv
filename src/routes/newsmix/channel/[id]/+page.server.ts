@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { getChannelDetail, network } from '#mix/server/newsmixApi';
+import { getChannelDetail, listSources, network } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 import { REACH } from '#lib/reach.js';
 
@@ -17,8 +17,18 @@ interface SimilarChannel {
 }
 
 export const load: PageServerLoad = async ({ params, locals }) => {
-	const id = parseInt(params.id);
-	if (isNaN(id)) throw error(400, 'Invalid channel ID');
+	let id: number;
+	if (params.id.startsWith('@')) {
+		const username = params.id.slice(1).toLowerCase();
+		const match = (await listSources()).find(
+			(source) => source.username?.toLowerCase() === username
+		);
+		if (!match) throw error(404, 'Channel not found');
+		id = Number(match.channelId);
+	} else {
+		id = parseInt(params.id);
+	}
+	if (!Number.isFinite(id)) throw error(400, 'Invalid channel ID');
 	try {
 		const channel = await getChannelDetail(id);
 		if (!channel) throw error(404, 'Channel not found');
@@ -120,7 +130,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 						asOf: REACH.asOf
 					}
 				: null,
-			isAdmin: locals.user?.isAdmin ?? false
+			isAdmin: locals.user?.isAdmin ?? false,
+			userId: locals.user?.id ?? null
 		};
 	} catch (err) {
 		if (err && typeof err === 'object' && 'status' in err) throw err;

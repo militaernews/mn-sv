@@ -1,14 +1,21 @@
 // src/routes/api/favorites/+server.ts
-import { json } from '@sveltejs/kit';
+import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { listSourcesByIds } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import { getFavorites, setFavorite } from '#lib/server/dataApi.js';
 
-export const GET: RequestHandler = async ({ url }) => {
+function userId(locals: App.Locals): string {
+	if (!locals.user) throw error(401, 'Sign in to save favorites');
+	return locals.user.id;
+}
+
+/** With `ids`, resolve channel cards; without it, return the account's saved ids. */
+export const GET: RequestHandler = async ({ url, locals }) => {
 	const idsParam = url.searchParams.get('ids');
-
 	if (!idsParam) {
-		return json({ channels: [] });
+		if (!locals.user) return json({ ids: [], channels: [] });
+		return json({ ids: await getFavorites(locals.user.id), channels: [] });
 	}
 
 	try {
@@ -22,7 +29,6 @@ export const GET: RequestHandler = async ({ url }) => {
 		}
 
 		const results = await listSourcesByIds(ids);
-
 		const avatarUrls = await getAvatarUrlsByFileIds(results.map((r) => r.avatarFileId));
 
 		const channelsWithAvatars = results.map((channel) => ({
@@ -39,4 +45,18 @@ export const GET: RequestHandler = async ({ url }) => {
 		console.error('Error fetching favorite channels:', err);
 		return json({ channels: [], error: 'Failed to load favorites' }, { status: 500 });
 	}
+};
+
+export const POST: RequestHandler = async ({ locals, request }) => {
+	const channelId = Number((await request.json().catch(() => ({})))?.channelId);
+	if (!Number.isInteger(channelId) || channelId <= 0) throw error(400, 'Invalid channel id');
+	await setFavorite(userId(locals), channelId, true);
+	return json({ ok: true });
+};
+
+export const DELETE: RequestHandler = async ({ locals, request }) => {
+	const channelId = Number((await request.json().catch(() => ({})))?.channelId);
+	if (!Number.isInteger(channelId) || channelId <= 0) throw error(400, 'Invalid channel id');
+	await setFavorite(userId(locals), channelId, false);
+	return json({ ok: true });
 };

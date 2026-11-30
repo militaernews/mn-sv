@@ -24,7 +24,7 @@ export const CHANNELS: Channel[] = [
 		flag: '🇩🇪',
 		language: { de: 'Deutsch', en: 'German' },
 		username: 'MilitaerNews',
-		x: 'MilitaerNews',
+		x: 'MilitaernewsDE',
 		kind: 'language'
 	},
 	{
