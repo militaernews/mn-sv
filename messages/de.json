@@ -332,5 +332,8 @@
 	"aboutFeedCount": "Themen-Feeds",
 	"adminInvitesUsername": "Benutzername",
 	"adminInvitesUsernameHint": "Optionaler Anzeigename für die Einladung",
-	"inviteHello": "Hallo"
+	"inviteHello": "Hallo",
+	"navAdmin": "Admin",
+	"adminPending": "Ausstehende Kanäle",
+	"adminSubmissions": "Einreichungen"
 }

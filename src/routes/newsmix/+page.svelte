@@ -173,6 +173,14 @@
 	</form>
 </div>
 
+<!-- Data outage notice -->
+{#if data.loadError}
+	<div class="mb-4 alert rounded-box alert-warning">
+		<FluentErrorCircle24Regular class="size-6" />
+		<div class="text-sm">{data.loadError}</div>
+	</div>
+{/if}
+
 <!-- Error State -->
 {#if searchError}
 	<div class="mb-4 alert rounded-box alert-error">
