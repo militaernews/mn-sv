@@ -34,6 +34,21 @@ export function primaryLink(hit: SearchHit): Link | null {
 	return hit.origin ?? hit.backup;
 }
 
+/** Route thumbnails through this server instead of the backend's private host. */
+export function proxyThumbUrl(thumbUrl: string): string {
+	if (!thumbUrl || thumbUrl.startsWith('/')) return thumbUrl;
+	try {
+		const key = decodeURIComponent(new URL(thumbUrl).pathname.split('/').pop() ?? '');
+		return key ? `/api/thumbs/${encodeURIComponent(key)}` : thumbUrl;
+	} catch {
+		return thumbUrl;
+	}
+}
+
+export function proxyThumbs(hits: SearchHit[]): SearchHit[] {
+	return hits.map((hit) => ({ ...hit, thumb_url: proxyThumbUrl(hit.thumb_url) }));
+}
+
 /** thumb_url is content-addressed, so it's unique per result. */
 export function hitKey(hit: SearchHit): string {
 	return hit.thumb_url;
