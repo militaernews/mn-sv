@@ -160,9 +160,8 @@ function camel<T>(row: Row): T {
 }
 
 async function call<T>(method: string, path: string, query: Row = {}, body?: unknown): Promise<T> {
-	const base = env.MN_DATA_API_URL?.replace(/\/$/, '');
-	// A hosted deploy without this variable must say so instead of falling back
-	// to a local Postgres that does not exist there.
+	const base =
+		env.MN_DATA_API_URL?.replace(/\/$/, '') ?? process.env.API_BASE_URL?.replace(/\/$/, '');
 	if (!base) throw new Error('MN_DATA_API_URL is not configured');
 	const url = new URL(`${base}${path}`);
 	for (const [key, value] of Object.entries(query)) {
