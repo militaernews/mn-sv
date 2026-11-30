@@ -40,6 +40,9 @@ SCHEMA = (
          created_at bigint not null, expires_at bigint not null,
          used_at bigint, revoked_at bigint)""",
     "alter table mn_editor_invites add column if not exists username text",
+    """create table if not exists mn_favorites (
+         user_id text not null, channel_id bigint not null,
+         primary key (user_id, channel_id))""",
     """create table if not exists mn_gift_codes (
          code text primary key, kind text not null, days integer not null default 1,
          created_at bigint not null, redeemed_by text, redeemed_at bigint)""",
@@ -169,6 +172,15 @@ class Handler(BaseHTTPRequestHandler):
         conn = psycopg2.connect(DATABASE_URL)
         try:
             with conn.cursor() as cur:
+                if url.path == "/favorites":
+                    user_id = query.get("userId", [""])[0][:128]
+                    if not user_id:
+                        return self.reply(400, {"error": "missing userId"})
+                    cur.execute(
+                        "select channel_id from mn_favorites where user_id=%s order by channel_id",
+                        (user_id,),
+                    )
+                    return self.reply(200, {"ids": [row[0] for row in cur.fetchall()]})
                 if url.path == "/health":
                     cur.execute(
                         """select pg_database_size(current_database()),
@@ -343,7 +355,23 @@ class Handler(BaseHTTPRequestHandler):
         try:
             url = urlparse(self.path)
             query = parse_qs(url.query)
-            data = payload(self) if method == "PATCH" else {}
+            data = payload(self)
+            if url.path == "/favorite" and method == "DELETE":
+                user_id = str(data.get("userId") or "")[:128]
+                channel_id = int(data.get("channelId") or 0)
+                if not user_id or not channel_id:
+                    return self.reply(400, {"error": "missing fields"})
+                conn = psycopg2.connect(DATABASE_URL)
+                try:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "delete from mn_favorites where user_id=%s and channel_id=%s",
+                            (user_id, channel_id),
+                        )
+                        conn.commit()
+                    return self.reply(200, {"ok": True})
+                finally:
+                    conn.close()
             if not url.path.startswith("/newsmix/"):
                 return self.reply(404, {"error": "not found"})
             conn = psycopg2.connect(DATABASE_URL)
@@ -479,6 +507,18 @@ class Handler(BaseHTTPRequestHandler):
                             str(data.get("target") or "")[:200],
                             json.dumps(data.get("detail") or {})[:4000],
                         ),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"ok": True})
+                if url.path == "/favorite":
+                    user_id = str(data.get("userId") or "")[:128]
+                    channel_id = int(data.get("channelId") or 0)
+                    if not user_id or not channel_id:
+                        return self.reply(400, {"error": "missing fields"})
+                    cur.execute(
+                        """insert into mn_favorites (user_id, channel_id) values (%s, %s)
+                           on conflict do nothing""",
+                        (user_id, channel_id),
                     )
                     conn.commit()
                     return self.reply(200, {"ok": True})

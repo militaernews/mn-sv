@@ -23,8 +23,8 @@ export const ABOUT_STORY: Record<
 			{
 				title: 'Wie wir arbeiten',
 				paragraphs: [
-					'Auch wir bei MN werden aufgrund mangelnder verifizierbarer Sachlage leider nicht vollkommen die Wahrheit berichten können, versuchen aber das Risiko von Falschmeldungen einzudämmen. Vielleicht trete ich hier mit meinen Posts manchen auf die Füße, wenn ich „gegen“ sie berichte. Am Ende lässt mich das Geschehen in den meisten Fällen kalt – ich kann es eh nicht mehr ändern.',
-					'Wir werden (leider) von niemandem für unsere Beiträge gesponsert. Was mich persönlich antreibt, ist das Interesse an der Lage und der Wille, über die wirklichen Geschehnisse im Rahmen der Themensetzung dieses Kanals (Militär, Protest, Wirtschaft) aufzuklären. Auch berechtigte konstruktive Kritik nehmen wir uns zu Herzen und überarbeiten Posts entsprechend.'
+					'Unsere Redaktion bündelt Fakten aus Militär, Wirtschaft und Politik, prüft Quellen gegeneinander und veröffentlicht, was nachvollziehbar ist. Wo die Lage unklar bleibt, kennzeichnen wir das ausdrücklich – lieber einmal zu vorsichtig als zu schnell.',
+					'Unsere Stärke ist Fachwissen: Expertinnen und Experten für Finanzen, Rüstungsproduktion, IT und Politik helfen uns, Meldungen einzuordnen und Hintergründe zu liefern. Berechtigte konstruktive Kritik nehmen wir ernst und verbessern unsere Posts entsprechend.'
 				]
 			}
 		]

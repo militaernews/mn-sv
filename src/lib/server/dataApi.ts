@@ -93,6 +93,26 @@ export async function recordEvent(input: EventInput): Promise<void> {
 	}
 }
 
+export async function getFavorites(userId: string): Promise<number[]> {
+	if (!base()) return [];
+	try {
+		const data = (await call(`/favorites?userId=${encodeURIComponent(userId)}`)) as {
+			ids: number[];
+		};
+		return data.ids ?? [];
+	} catch {
+		return [];
+	}
+}
+
+export async function setFavorite(userId: string, channelId: number, add: boolean): Promise<void> {
+	if (!base()) return;
+	await call('/favorite', {
+		method: add ? 'POST' : 'DELETE',
+		body: JSON.stringify({ userId, channelId })
+	});
+}
+
 export interface HealthData {
 	dbBytes: number;
 	dbPretty: string;

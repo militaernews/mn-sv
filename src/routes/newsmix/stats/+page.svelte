@@ -47,6 +47,9 @@
 					<span class="badge badge-sm badge-primary"
 						>{s('statsSubscribers')} {REACH.subscribers.toLocaleString('de-DE')}</span
 					>
+					<span class="badge badge-sm"
+						>{s('aboutNetworkSubscribers')} {REACH.networkSubscribers.toLocaleString('de-DE')}</span
+					>
 					<span class="badge badge-sm">{s('statsErr')} {REACH.err}%</span>
 					<span class="badge badge-sm">{s('statsErr24')} {REACH.err24}%</span>
 				</div>
