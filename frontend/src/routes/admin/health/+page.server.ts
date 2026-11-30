@@ -1,5 +1,5 @@
 import { requireAdmin } from '#lib/server/admin.js';
-import { getHealth } from '#lib/server/dataApi.js';
+import { dataApiStatus, getHealth } from '#lib/server/dataApi.js';
 import { formatBytes, s3Usage } from '#lib/server/health.js';
 
 export const prerender = false;
@@ -32,6 +32,7 @@ export const load = async ({ request, cookies }) => {
 				}
 			}
 		},
-		storage
+		storage,
+		dataApi: dataApiStatus()
 	};
 };
