@@ -185,7 +185,7 @@
 	<SeoHead title={s('profileTitle')} description={s('profileText')} path="/profile" />
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
 		<h1
-			class="mt-5 flex items-center gap-3 text-3xl font-extrabold text-[var(--strong)] sm:text-4xl"
+			class="flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
 		>
 			<IconUser class="size-8 text-[var(--accent)]" />
 			{s('profileTitle')}
@@ -201,7 +201,30 @@
 			</p>
 		{/if}
 
-		{#if !data.user}
+		{#if data.user}
+			<div
+				class="mt-6 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm"
+			>
+				<span
+					class="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
+				>
+					<IconUser class="size-5" aria-hidden="true" />
+				</span>
+				<div class="min-w-0">
+					<strong class="block truncate text-sm font-bold text-[var(--strong)]">
+						{data.user.name}
+					</strong>
+					<span class="text-xs text-[var(--muted)]">
+						{data.user.provider === 'telegram' ? 'Telegram' : 'Google'}
+					</span>
+				</div>
+				<span
+					class="ml-auto rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-extrabold tracking-wide text-[var(--accent)] uppercase"
+				>
+					{data.role}
+				</span>
+			</div>
+		{:else}
 			<p
 				class="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
 			>
@@ -209,82 +232,81 @@
 			</p>
 		{/if}
 
-		<section class="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
-			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
-				<IconStar class="size-5 text-[var(--accent)]" />
-				{s('profilePlan')}
-			</h2>
-			<p class="mt-3 text-2xl font-extrabold text-[var(--accent)] uppercase">{data.role}</p>
-			{#if data.exp}
-				<p class="mt-1 text-sm text-[var(--muted)]">
-					{s('profileActiveUntil')}: {formatDate(data.exp)}
-				</p>
-			{/if}
-			<p class="mt-1 text-sm text-[var(--muted)]">
-				{s('profileUsesToday')}: {data.usage.unlimited
-					? '∞'
-					: `${data.usage.used} / ${data.usage.limit}`}
-			</p>
-
-			<div class="mt-5 border-t border-[var(--line)] pt-5">
-				<h3 class="text-sm font-bold text-[var(--strong)]">{s('profileLimitsTitle')}</h3>
-				<div class="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
-					<div class="shrink-0 sm:w-40">
-						<div class="text-sm font-bold text-[var(--strong)]">{s('profileDaily')}</div>
-						<div class="flex items-baseline gap-1">
-							<strong class="text-4xl font-extrabold text-[var(--strong)]">
-								{data.usage.unlimited ? '∞' : `${percentLeft}%`}
-							</strong>
-							<span class="text-sm text-[var(--muted)]">
-								{data.usage.unlimited ? s('profileUnlimited') : s('profileLeft')}
-							</span>
-							<a
-								href="/docs"
-								class="text-[var(--muted)] hover:text-[var(--accent)]"
-								aria-label={s('profileLimitsTitle')}
-							>
-								<IconExternalLink class="size-3.5" aria-hidden="true" />
-							</a>
-						</div>
-					</div>
-					{#if !data.usage.unlimited}
-						<div
-							class="usage-hatch relative h-9 flex-1 overflow-hidden rounded-lg border border-[var(--line)]"
-						>
-							<div
-								class="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
-								style="width: {daily.fraction * 100}%"
-							></div>
-							<div
-								class="absolute inset-y-0 w-0.5 bg-[var(--strong)]"
-								style="left: {daily.projectedFraction * 100}%"
-								title="{s('profileProjected')}: {projectedLeft}%"
-							></div>
-							<span
-								class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[var(--strong)]"
-							>
-								↻ {resetIn}
-							</span>
-						</div>
+		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
+			<div class="flex flex-wrap items-start justify-between gap-3">
+				<div>
+					<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+						<IconStar class="size-5 text-[var(--accent)]" />
+						{s('profilePlan')}
+					</h2>
+					{#if data.exp}
+						<p class="mt-1 text-sm text-[var(--muted)]">
+							{s('profileActiveUntil')}: {formatDate(data.exp)}
+						</p>
 					{/if}
 				</div>
-				{#if !data.usage.unlimited}
-					<p class="mt-3 text-xs text-[var(--muted)]">
-						{s('profileProjected')}: {projectedLeft}%
+				<a href="/settings" class="text-sm font-bold text-[var(--accent)] hover:underline">
+					{s('navSettings')} →
+				</a>
+			</div>
+
+			<div class="mt-5 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] p-4">
+				{#if data.usage.unlimited}
+					<div class="flex items-center justify-between gap-3">
+						<div>
+							<div class="text-sm font-bold text-[var(--strong)]">{s('profileLimitsTitle')}</div>
+							<div class="mt-1 flex items-baseline gap-1">
+								<strong class="text-4xl font-extrabold text-[var(--strong)]">∞</strong>
+								<span class="text-sm text-[var(--muted)]">{s('profileUnlimited')}</span>
+							</div>
+						</div>
+						<a
+							href="/docs"
+							class="text-[var(--muted)] hover:text-[var(--accent)]"
+							aria-label={s('profileLimitsTitle')}
+						>
+							<IconExternalLink class="size-4" aria-hidden="true" />
+						</a>
+					</div>
+				{:else}
+					<div class="flex items-baseline justify-between gap-3">
+						<div class="text-sm font-bold text-[var(--strong)]">{s('profileUsesToday')}</div>
+						<div class="text-sm font-semibold text-[var(--muted)]">
+							{data.usage.used} / {data.usage.limit}
+						</div>
+					</div>
+					<div
+						class="usage-hatch relative mt-3 h-9 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)]"
+					>
+						<div
+							class="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
+							style="width: {daily.fraction * 100}%"
+						></div>
+						<div
+							class="absolute inset-y-0 w-0.5 bg-[var(--strong)]"
+							style="left: {daily.projectedFraction * 100}%"
+							title="{s('profileProjected')}: {projectedLeft}%"
+						></div>
+						<span
+							class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[var(--strong)]"
+						>
+							↻ {resetIn}
+						</span>
+					</div>
+					<p class="mt-2 text-xs text-[var(--muted)]">
+						{percentLeft}% {s('profileLeft')} · {s('profileProjected')}: {projectedLeft}%
 					</p>
 				{/if}
 			</div>
 
-			<div class="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-				<a href="/settings" class="text-sm font-bold text-[var(--accent)] hover:underline">
-					{s('navSettings')} →
+			{#if data.canManage}
+				<a
+					href="/admin"
+					class="mt-4 inline-flex text-sm font-bold text-[var(--accent)] hover:underline"
+				>
+					{s('navAdmin')} →
 				</a>
-				{#if data.canManage}
-					<a href="/admin" class="text-sm font-bold text-[var(--accent)] hover:underline">
-						Admin & Telemetrie →
-					</a>
-				{/if}
-			</div>
+			{/if}
 		</section>
 
 		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
@@ -318,6 +340,84 @@
 					{notifyNotice}
 				</p>
 			{/if}
+		</section>
+
+		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
+			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+				<IconGift class="size-5 text-[var(--accent)]" />
+				{s('profileReferral')}
+			</h2>
+			<p class="mt-1 text-sm text-[var(--muted)]">{s('profileReferralText')}</p>
+			{#if data.referral.url}
+				<div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+					<code
+						class="min-w-0 flex-1 overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--bg-2)] p-3 text-xs"
+						>{data.referral.url}</code
+					>
+					<div class="flex shrink-0 gap-2">
+						<button
+							type="button"
+							class="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+							onclick={copyLink}
+						>
+							{#if copied}<IconCheck class="size-4" />{:else}<IconCopy class="size-4" />{/if}
+							{copied ? s('profileCopied') : s('profileCopy')}
+						</button>
+						<button
+							type="button"
+							class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							onclick={shareLink}
+						>
+							<IconShare class="size-4" aria-hidden="true" />
+							{s('profileShare')}
+						</button>
+					</div>
+				</div>
+				<div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
+					<div class="rounded-xl bg-[var(--bg-2)] p-3 text-center">
+						<strong class="block text-xl text-[var(--accent)]">{data.referral.stats.invited}</strong
+						>
+						<span class="text-xs text-[var(--muted)]">{s('profileInvited')}</span>
+					</div>
+					<div class="rounded-xl bg-[var(--bg-2)] p-3 text-center">
+						<strong class="block text-xl text-[var(--accent)]"
+							>{data.referral.stats.converted}</strong
+						>
+						<span class="text-xs text-[var(--muted)]">{s('profileConverted')}</span>
+					</div>
+				</div>
+			{:else}
+				<p class="mt-3 text-sm text-[var(--muted)]">{s('profileReferralLogin')}</p>
+				<a
+					href="/login?next=%2Fprofile"
+					class="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)]"
+				>
+					{s('navLogin')} →
+				</a>
+			{/if}
+
+			<div class="mt-6 border-t border-[var(--line)] pt-5">
+				<h3 class="text-sm font-bold text-[var(--strong)]">{s('giftTitle')}</h3>
+				<p class="mt-1 text-sm text-[var(--muted)]">{s('giftText')}</p>
+				<div class="mt-3 flex flex-wrap gap-2">
+					<input
+						class="min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 text-sm"
+						placeholder={s('giftPlaceholder')}
+						bind:value={giftCode}
+						aria-label={s('giftTitle')}
+					/>
+					<button
+						type="button"
+						class="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+						onclick={redeemGift}
+					>
+						{s('giftRedeem')}
+					</button>
+				</div>
+				{#if giftNotice}
+					<p class="mt-2 text-sm font-semibold text-[var(--accent)]">{giftNotice}</p>
+				{/if}
+			</div>
 		</section>
 
 		<SubscriptionPlans plan={data.plan} role={data.role} exp={data.exp} telegram={data.telegram} />
@@ -363,77 +463,16 @@
 							onchange={pickWatermark}
 						/>
 					{/if}
-					<a href="/brand" class="btn btn-primary btn-sm">/brand</a>
+					<a
+						href="/brand"
+						class="inline-flex items-center rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+					>
+						/brand
+					</a>
 				</div>
 			</section>
 		{/if}
 
-		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
-			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
-				<IconGift class="size-5 text-[var(--accent)]" />
-				{s('giftTitle')}
-			</h2>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('giftText')}</p>
-			<div class="mt-4 flex flex-wrap gap-2">
-				<input
-					class="min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 text-sm"
-					placeholder={s('giftPlaceholder')}
-					bind:value={giftCode}
-					aria-label={s('giftTitle')}
-				/>
-				<button class="btn btn-primary btn-sm" onclick={redeemGift}>{s('giftRedeem')}</button>
-			</div>
-			{#if giftNotice}<p class="mt-2 text-sm font-semibold text-[var(--accent)]">
-					{giftNotice}
-				</p>{/if}
-		</section>
-
-		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
-			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
-				<IconGift class="size-5 text-[var(--accent)]" />
-				{s('profileReferral')}
-			</h2>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('profileReferralText')}</p>
-			{#if data.referral.url}
-				<div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-					<code
-						class="min-w-0 flex-1 overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--bg-2)] p-3 text-xs"
-						>{data.referral.url}</code
-					>
-					<div class="flex shrink-0 gap-2">
-						<button class="btn btn-primary btn-sm" onclick={copyLink}>
-							{#if copied}<IconCheck class="size-4" />{:else}<IconCopy class="size-4" />{/if}
-							{copied ? s('profileCopied') : s('profileCopy')}
-						</button>
-						<button class="btn btn-outline btn-sm" onclick={shareLink}>
-							<IconShare class="size-4" aria-hidden="true" />
-							{s('profileShare')}
-						</button>
-					</div>
-				</div>
-				<div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
-					<div class="rounded-xl bg-[var(--bg-2)] p-3 text-center">
-						<strong class="block text-xl text-[var(--accent)]">{data.referral.stats.invited}</strong
-						>
-						<span class="text-xs text-[var(--muted)]">{s('profileInvited')}</span>
-					</div>
-					<div class="rounded-xl bg-[var(--bg-2)] p-3 text-center">
-						<strong class="block text-xl text-[var(--accent)]"
-							>{data.referral.stats.converted}</strong
-						>
-						<span class="text-xs text-[var(--muted)]">{s('profileConverted')}</span>
-					</div>
-				</div>
-			{:else}
-				<p class="mt-3 text-sm text-[var(--muted)]">{s('profileReferralLogin')}</p>
-				<a
-					href="/login?next=%2Fprofile"
-					class="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)]"
-				>
-					{s('navLogin')} →
-				</a>
-			{/if}
-		</section>
 		{#if data.user}
 			<div class="mt-12 flex justify-center">
 				<a

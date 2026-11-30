@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import IconSettings from '~icons/lucide/settings-2';
 	import IconScale from '~icons/lucide/scale';
 	import IconBook from '~icons/lucide/book-open';
@@ -11,34 +10,34 @@
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
-	let signedIn = $state(false);
-
-	onMount(() => {
-		fetch('/api/me')
-			.then((response) => response.json())
-			.then((data: { user: unknown }) => (signedIn = Boolean(data.user)))
-			.catch(() => (signedIn = false));
-	});
-
-	const legal = [
-		{ href: '/legal/imprint', label: s('legalImprint') },
-		{ href: '/legal/privacy', label: s('legalPrivacy') },
-		{ href: '/legal/terms', label: s('legalTerms') },
-		{ href: '/legal/withdrawal', label: s('legalWithdrawal') }
+	const apps = [
+		{ href: '/newsmix', label: 'Newsmix' },
+		{ href: '/viz', label: 'Viz' },
+		{ href: '/geo', label: 'Geo' },
+		{ href: '/chart', label: 'Chart' },
+		{ href: '/socmed', label: s('navSocmed') }
 	];
-	const explore = $derived([
+	const site = $derived([
 		{ href: '/', label: s('navHome') },
-		{ href: '/#tools', label: s('navTools') },
-		{ href: '/about', label: s('footerAbout') },
-		{ href: '/newsmix/channel/@militaernews', label: s('aboutSource') }
+		{ href: '/about', label: s('navAbout') },
+		{ href: '/changelog', label: s('navChangelog') },
+		{ href: '/docs', label: s('navDocs') }
 	]);
+	const legal = [
+		{ href: '/settings', label: s('navSettings'), icon: IconSettings },
+		{ href: '/legal/imprint', label: s('legalImprint'), icon: IconScale },
+		{ href: '/legal/privacy', label: s('legalPrivacy'), icon: IconScale },
+		{ href: '/legal/terms', label: s('legalTerms'), icon: IconScale },
+		{ href: '/legal/withdrawal', label: s('legalWithdrawal'), icon: IconScale }
+	];
 
 	const linkClass = 'inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]';
+	const year = new Date().getFullYear();
 </script>
 
 {#key localeState.value}
 	<footer class="mt-12 border-t border-[var(--line)] pt-8 text-sm text-[var(--muted)]">
-		<div class="flex flex-col gap-8 sm:flex-row sm:justify-between">
+		<div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
 			<div class="max-w-xs">
 				<div class="flex items-center gap-2">
 					<img
@@ -57,22 +56,32 @@
 				</a>
 			</div>
 
+			<nav aria-label={s('footerApps')}>
+				<h2 class="text-xs font-bold tracking-wider text-[var(--strong)] uppercase">
+					{s('footerApps')}
+				</h2>
+				<ul class="mt-3 space-y-2">
+					{#each apps as link (link.href)}
+						<li><a href={link.href} class={linkClass}>{link.label}</a></li>
+					{/each}
+				</ul>
+			</nav>
+
 			<nav aria-label={s('footerExplore')}>
 				<h2 class="text-xs font-bold tracking-wider text-[var(--strong)] uppercase">
 					{s('footerExplore')}
 				</h2>
 				<ul class="mt-3 space-y-2">
-					{#each explore as link (link.href)}
-						<li><a href={link.href} class={linkClass}>{link.label}</a></li>
-					{/each}
-					{#if signedIn}
+					{#each site as link (link.href)}
 						<li>
-							<a href="/docs" class={linkClass}>
-								<IconBook class="size-3.5" aria-hidden="true" />
-								{s('footerDocs')}
+							<a href={link.href} class={linkClass}>
+								{#if link.href === '/docs'}
+									<IconBook class="size-3.5" aria-hidden="true" />
+								{/if}
+								{link.label}
 							</a>
 						</li>
-					{/if}
+					{/each}
 				</ul>
 			</nav>
 
@@ -81,22 +90,24 @@
 					{s('footerLegal')}
 				</h2>
 				<ul class="mt-3 space-y-2">
-					<li>
-						<a href="/settings" class={linkClass}>
-							<IconSettings class="size-3.5" aria-hidden="true" />
-							{s('navSettings')}
-						</a>
-					</li>
 					{#each legal as link (link.href)}
+						{@const Icon = link.icon}
 						<li>
 							<a href={link.href} class={linkClass}>
-								<IconScale class="size-3.5" aria-hidden="true" />
+								<Icon class="size-3.5" aria-hidden="true" />
 								{link.label}
 							</a>
 						</li>
 					{/each}
 				</ul>
 			</nav>
+		</div>
+
+		<div
+			class="mt-8 flex flex-col gap-2 border-t border-[var(--line)] pt-4 text-xs sm:flex-row sm:items-center sm:justify-between"
+		>
+			<span>© {year} MilitärNews</span>
+			<a href={CONTACT} class={linkClass}>{s('footerContact')}</a>
 		</div>
 	</footer>
 {/key}

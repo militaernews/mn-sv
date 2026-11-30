@@ -17,7 +17,8 @@ import { and, eq, ilike, inArray, sql, type SQL } from 'drizzle-orm';
 const env = process.env;
 // On hosted deployments always use the data API, even if a DATABASE_URL is
 // present in the environment (a local Postgres there is unreachable).
-export const useRest = () => Boolean(env.MN_DATA_API_URL) && env.MOCK_MODE !== 'true';
+export const useRest = () =>
+	env.MOCK_MODE !== 'true' && (Boolean(env.MN_DATA_API_URL) || Boolean(env.VERCEL));
 
 type Row = Record<string, unknown>;
 
@@ -159,7 +160,11 @@ function camel<T>(row: Row): T {
 }
 
 async function call<T>(method: string, path: string, query: Row = {}, body?: unknown): Promise<T> {
-	const url = new URL(`${env.MN_DATA_API_URL?.replace(/\/$/, '') ?? ''}${path}`);
+	const base = env.MN_DATA_API_URL?.replace(/\/$/, '');
+	// A hosted deploy without this variable must say so instead of falling back
+	// to a local Postgres that does not exist there.
+	if (!base) throw new Error('MN_DATA_API_URL is not configured');
+	const url = new URL(`${base}${path}`);
 	for (const [key, value] of Object.entries(query)) {
 		if (value !== undefined && value !== null && value !== '')
 			url.searchParams.set(key, String(value));
