@@ -3,6 +3,8 @@ import { error } from '@sveltejs/kit';
 import { getChannelDetail, listSources, network } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 import { REACH } from '#lib/reach.js';
+import { resolveChannelId } from '#mix/resolveChannel.js';
+import { channelNote } from '#mix/channelNotes.js';
 
 interface CitationLink {
 	channelId: number;
@@ -17,18 +19,10 @@ interface SimilarChannel {
 }
 
 export const load: PageServerLoad = async ({ params, locals }) => {
-	let id: number;
-	if (params.id.startsWith('@')) {
-		const username = params.id.slice(1).toLowerCase();
-		const match = (await listSources()).find(
-			(source) => source.username?.toLowerCase() === username
-		);
-		if (!match) throw error(404, 'Channel not found');
-		id = Number(match.channelId);
-	} else {
-		id = parseInt(params.id);
-	}
-	if (!Number.isFinite(id)) throw error(400, 'Invalid channel ID');
+	const id = /^-?\d+$/.test(params.id.trim())
+		? Number(params.id.trim())
+		: resolveChannelId(params.id, await listSources());
+	if (id === null || !Number.isFinite(id)) throw error(404, 'Channel not found');
 	try {
 		const channel = await getChannelDetail(id);
 		if (!channel) throw error(404, 'Channel not found');
@@ -95,6 +89,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 		const isMilitaerNews = channel.username?.toLowerCase() === 'militaernews';
 		return {
+			note: channelNote(channel.username),
 			channel: {
 				channelId: channel.channelId,
 				channelName: channel.channelName,
