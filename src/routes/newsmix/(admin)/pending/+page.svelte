@@ -102,23 +102,23 @@
 </script>
 
 <div class="container mx-auto max-w-6xl px-4 py-8">
-	<h1 class="mb-8 text-3xl font-bold text-white">
+	<h1 class="mb-8 text-3xl font-bold text-[var(--ink)]">
 		{data.isAdmin ? 'Pending Edits' : 'My Pending Edits'}
 	</h1>
 
 	{#if data.pendingEdits.length === 0}
-		<p class="text-white/70">
+		<p class="text-[var(--muted)]">
 			{data.isAdmin ? 'No pending edits to review.' : 'You have no pending edits awaiting review.'}
 		</p>
 	{:else}
 		<div class="space-y-6">
 			{#each data.pendingEdits as { edit, source, user, sourceAvatarUrl, editAvatarUrl }}
 				{@const changes = getChanges(edit, source, sourceAvatarUrl, editAvatarUrl)}
-				<div class="rounded-lg border border-white/20 bg-white/5 p-6 backdrop-blur-sm">
+				<div class="rounded-lg border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-sm">
 					<div class="mb-4 flex items-start justify-between">
 						<div>
-							<h3 class="text-xl font-semibold text-white">{source.channelName}</h3>
-							<p class="text-sm text-white/60">
+							<h3 class="text-xl font-semibold text-[var(--ink)]">{source.channelName}</h3>
+							<p class="text-sm text-[var(--muted)]">
 								{#if data.isAdmin}
 									Submitted by {user.email} on {formatDateTime(edit.createdAt)}
 								{:else}
@@ -140,15 +140,15 @@
 
 					<div class="mb-6 space-y-3">
 						{#each changes as change}
-							<div class="rounded-lg border border-white/10 bg-black/20 p-4">
-								<h4 class="mb-3 font-semibold text-white">{change.label}</h4>
+							<div class="rounded-lg border border-[var(--line)] bg-black/20 p-4">
+								<h4 class="mb-3 font-semibold text-[var(--ink)]">{change.label}</h4>
 
 								{#if change.type === 'avatar'}
 									<div class="space-y-2">
 										<div
 											class="flex items-center gap-3 rounded border-l-4 border-red-500 bg-red-950/40 px-3 py-2"
 										>
-											<span class="font-mono text-xs text-red-400">−</span>
+											<span class="font-mono text-xs text-[var(--strong)]">−</span>
 											{#if change.oldValue.url}
 												<ChannelAvatar
 													username={change.oldValue.username}
@@ -163,7 +163,7 @@
 										<div
 											class="flex items-center gap-3 rounded border-l-4 border-green-500 bg-green-950/40 px-3 py-2"
 										>
-											<span class="font-mono text-xs text-green-400">+</span>
+											<span class="font-mono text-xs text-[var(--accent)]">+</span>
 											{#if change.newValue.url}
 												<ChannelAvatar
 													username={change.newValue.username}
@@ -180,7 +180,9 @@
 									<div class="space-y-2">
 										{#if Array.isArray(change.oldValue) && change.oldValue.length > 0}
 											<div class="rounded border-l-4 border-red-500 bg-red-950/40 px-3 py-2">
-												<span class="mb-2 block font-mono text-xs text-red-400">− Removed:</span>
+												<span class="mb-2 block font-mono text-xs text-[var(--strong)]"
+													>− Removed:</span
+												>
 												<div class="space-y-1">
 													{#each change.oldValue as pattern}
 														<code class="block text-sm text-red-200">{pattern}</code>
@@ -190,7 +192,9 @@
 										{/if}
 										{#if Array.isArray(change.newValue) && change.newValue.length > 0}
 											<div class="rounded border-l-4 border-green-500 bg-green-950/40 px-3 py-2">
-												<span class="mb-2 block font-mono text-xs text-green-400">+ Added:</span>
+												<span class="mb-2 block font-mono text-xs text-[var(--accent)]"
+													>+ Added:</span
+												>
 												<div class="space-y-1">
 													{#each change.newValue as pattern}
 														<code class="block text-sm text-green-200">{pattern}</code>
@@ -208,14 +212,14 @@
 										<div
 											class="flex items-start gap-3 rounded border-l-4 border-red-500 bg-red-950/40 px-3 py-2"
 										>
-											<span class="font-mono text-xs text-red-400">−</span>
+											<span class="font-mono text-xs text-[var(--strong)]">−</span>
 											<span class="flex-1 text-sm text-red-200">{formatValue(change.oldValue)}</span
 											>
 										</div>
 										<div
 											class="flex items-start gap-3 rounded border-l-4 border-green-500 bg-green-950/40 px-3 py-2"
 										>
-											<span class="font-mono text-xs text-green-400">+</span>
+											<span class="font-mono text-xs text-[var(--accent)]">+</span>
 											<span class="flex-1 text-sm text-green-200"
 												>{formatValue(change.newValue)}</span
 											>

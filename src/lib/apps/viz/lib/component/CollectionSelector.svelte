@@ -21,7 +21,7 @@
 	<select
 		bind:value={selectedCollection}
 		name="collection"
-		class="field-control w-full min-w-0 truncate rounded-full py-2 pr-9 pl-4 text-sm"
+		class="w-full min-w-0 truncate rounded-full field-control py-2 pr-9 pl-4 text-sm"
 	>
 		{#each sorted as { name, count } (name)}
 			<option value={name}>

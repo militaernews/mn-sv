@@ -375,5 +375,6 @@
 	"profileNotificationsUse2": "Subscription expiry reminders",
 	"profileNotificationsUse3": "New tools and important fixes",
 	"profileNotificationsTest": "A test notification is on its way.",
-	"profileNotificationsDenied": "Notification permission was not granted."
+	"profileNotificationsDenied": "Notification permission was not granted.",
+	"vizText": "Search by tags or a reference image."
 }

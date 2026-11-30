@@ -65,7 +65,7 @@
 				{/if}
 			</div>
 
-			<div class="panel-muted overflow-hidden">
+			<div class="overflow-hidden panel-muted">
 				<img
 					src={details.thumb_url}
 					class="h-auto max-h-[50vh] w-full object-contain"

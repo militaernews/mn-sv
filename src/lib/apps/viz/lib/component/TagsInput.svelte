@@ -24,7 +24,7 @@
 
 <div class="w-full">
 	<div
-		class="field-control flex min-h-[38px] flex-wrap items-center gap-1.5 rounded-full px-3 py-1.5"
+		class="flex min-h-[38px] flex-wrap items-center gap-1.5 rounded-full field-control px-3 py-1.5"
 		style={invalid ? 'border-color: var(--color-error)' : undefined}
 	>
 		{#each tags as tag (tag)}

@@ -1,2 +1,8 @@
-// Gated by the paid-pass check in hooks, so this page renders per request.
+import { redirect } from '@sveltejs/kit';
+
 export const prerender = false;
+
+/** Old Newsmix copy now lives on the shared site. */
+export const load = () => {
+	redirect(302, '/about');
+};

@@ -1,2 +1,8 @@
-// prerendered content can only be updated by building and deploying a new version of the application.
-export const prerender = true;
+import { redirect } from '@sveltejs/kit';
+
+export const prerender = false;
+
+/** Old Newsmix copy now lives on the shared site. */
+export const load = () => {
+	redirect(302, '/legal/terms');
+};

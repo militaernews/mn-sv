@@ -165,20 +165,10 @@
 		}
 	}
 
-	// Gates the hero-mode CSS transition (see markup below): stays false
-	// through the initial restore so a page load that already has cached
-	// results jumps straight to the compact layout instead of visibly
-	// animating hero -> compact. Flips true a frame later so the collapse
-	// still animates once a real search starts.
-	let readyForTransition = $state(false);
-
 	$effect(() => {
 		restoreImage();
 		restoreSearchInputs();
 		restoreLastResults();
-		requestAnimationFrame(() => {
-			readyForTransition = true;
-		});
 	});
 
 	// Re-persists search inputs whenever tags/dates change.
@@ -400,11 +390,6 @@
 	const canSearch = $derived(() => hasImage || ($form.tags?.length || 0) > 0);
 	const missingBoth = $derived(showValidationError && !hasImage && ($form.tags?.length || 0) === 0);
 
-	// True only while there's nothing to show yet - no restored last-search
-	// results, and no search in flight. Drives the centered "hero" placement;
-	// it collapses (see the spacer below) the moment a search starts.
-	const heroMode = $derived(!hasSearched && !isSearching);
-
 	let inTelegram = $state(false);
 	$effect(() => {
 		if (browser) inTelegram = !!getTelegramWebApp();
@@ -440,26 +425,13 @@
 </svelte:head>
 
 <div class="min-h-screen">
-	<!-- Hero spacer: pushes the sticky search bar down to roughly mid-screen
-	     when there's nothing to show yet, then quickly collapses to 0 the
-	     moment a search starts, so the bar reads as sliding up into place. -->
-	<div
-		class="overflow-hidden {readyForTransition
-			? 'transition-[height] duration-150 ease-in'
-			: ''} {heroMode ? 'h-[34vh] sm:h-[40vh]' : 'h-0'}"
-	>
-		<div class="flex h-full flex-col items-center justify-end px-4 pb-8 text-center">
-			<p class="text-base-content/60 mt-3 text-sm">Search by tags or a reference image.</p>
-		</div>
+	<div class="mb-4">
+		<p class="text-base-content/60 mt-3 text-sm">Search by tags or a reference image.</p>
 	</div>
 
-	<!-- Header: mix-sv-style compact search bar (pill inputs, tight rows) -->
+	<!-- Compact search bar, pinned while results scroll -->
 	<div class="border-base-content/15 bg-base-100 sticky top-0 z-20 border-b">
-		<div
-			class="container mx-auto max-w-7xl px-3 {heroMode ? 'py-6' : 'py-2'} {readyForTransition
-				? 'transition-[padding] duration-150 ease-in'
-				: ''}"
-		>
+		<div class="container mx-auto max-w-7xl px-3 py-3">
 			<form onsubmit={handleSubmit} class="flex flex-col gap-2">
 				<!-- Row 1: tag input, image upload, search - all in one row -->
 				<div
