@@ -11,3 +11,5 @@ project.inlang/cache/
 data/
 __pycache__/
 *.pyc
+
+backend/rust/target/

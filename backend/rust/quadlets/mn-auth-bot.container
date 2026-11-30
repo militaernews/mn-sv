@@ -1,0 +1,21 @@
+[Unit]
+Description="mn-sv auth bot (Rust)"
+After=local-fs.target network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/library/rust:1-slim
+ContainerName=mn-auth-bot
+WorkingDir=/app/backend/rust
+Volume=%h/projects/mn-sv:/app:ro,Z
+Volume=mn-rust-target:/app/backend/rust/target:Z
+EnvironmentFile=%h/projects/mn-sv/bot/.env
+Environment=RUST_LOG=info
+Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq perl make >/dev/null && cargo build --release --locked --bin mn-bot && exec ./target/release/mn-bot"
+
+[Service]
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target
