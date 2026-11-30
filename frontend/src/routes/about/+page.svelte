@@ -30,7 +30,7 @@
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
 		<section
-			class="about-rise relative mt-5 overflow-hidden rounded-3xl border border-[var(--line)] bg-[#06142a] text-[#e6f6ff] shadow-xl"
+			class="about-rise relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[#06142a] text-[#e6f6ff] shadow-xl"
 		>
 			<div class="about-ribbon h-2 w-full" aria-hidden="true"></div>
 			<svg
@@ -89,26 +89,15 @@
 		</section>
 
 		<section
-			class="about-feature about-rise mt-6 rounded-3xl border border-[var(--accent)]/40 p-6 shadow-lg sm:p-8"
+			class="about-feature about-rise mt-6 rounded-2xl border border-[var(--accent)]/40 p-6 shadow-lg sm:p-8"
 		>
-			<div class="flex flex-wrap items-start justify-between gap-4">
-				<div class="flex items-center gap-4">
-					<img
-						src="/img/channels/{flagship.username}.webp"
-						alt=""
-						width="56"
-						height="56"
-						class="size-14 rounded-full ring-2 ring-[var(--accent)]/50"
-					/>
-					<div>
-						<div class="text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
-							{s('aboutFeatured')}
-						</div>
-						<h2 class="mt-1 text-xl font-extrabold text-[var(--strong)]">
-							{flagship.language[localeState.value]} · @{flagship.username}
-						</h2>
-						<p class="mt-1 text-sm text-[var(--muted)]">{s('aboutFeaturedText')}</p>
-					</div>
+			<div class="flex flex-wrap items-end justify-between gap-3">
+				<div>
+					<h2 class="flex items-center gap-2 text-xl font-extrabold text-[var(--strong)]">
+						<IconSparkles class="size-5 text-[var(--accent)]" aria-hidden="true" />
+						{s('aboutReach')}
+					</h2>
+					<p class="mt-1 text-sm text-[var(--muted)]">{s('aboutReachText')}</p>
 				</div>
 				<a
 					href={SOURCE}
@@ -119,7 +108,7 @@
 				</a>
 			</div>
 
-			<dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+			<dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
 				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
 					<dd class="about-stat-value text-3xl font-extrabold">
 						{REACH.subscribers.toLocaleString('de-DE')}
@@ -156,11 +145,9 @@
 		<section
 			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
 		>
-			<h2 class="flex items-center gap-2 text-xl font-extrabold text-[var(--strong)]">
-				<IconSparkles class="size-5 text-[var(--accent)]" aria-hidden="true" />
-				{s('aboutWhyTitle')}
-			</h2>
+			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutWhyTitle')}</h2>
 			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutWhyText')}</p>
+
 			<h3 class="mt-6 text-sm font-bold tracking-wide text-[var(--accent)] uppercase">
 				{s('aboutStoryTitle')}
 			</h3>
@@ -170,30 +157,12 @@
 					<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{paragraph}</p>
 				{/each}
 			{/each}
-		</section>
 
-		<section
-			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
-		>
-			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutExpertsTitle')}</h2>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutExpertsText')}</p>
-			<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-				{#each [s('aboutExpertFinance'), s('aboutExpertDefence'), s('aboutExpertIT'), s('aboutExpertPolitics')] as expert (expert)}
-					<li
-						class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-4 text-center text-sm font-bold text-[var(--strong)]"
-					>
-						{expert}
-					</li>
-				{/each}
-			</ul>
-		</section>
-
-		<section
-			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
-		>
-			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutWorkTitle')}</h2>
+			<h3 class="mt-8 text-sm font-bold tracking-wide text-[var(--accent)] uppercase">
+				{s('aboutWorkTitle')}
+			</h3>
 			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutWorkText')}</p>
-			<ol class="mt-6 grid gap-2 sm:grid-cols-4">
+			<ol class="mt-4 grid gap-2 sm:grid-cols-4">
 				{#each steps as step, index (step)}
 					<li class="rounded-xl bg-[var(--bg-2)] px-3 py-4 text-center">
 						<span class="text-xs font-bold text-[var(--accent)]">0{index + 1}</span>
@@ -297,6 +266,22 @@
 							/>
 							<span class="min-w-0 text-sm font-bold">{channel.language[localeState.value]}</span>
 						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section
+			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
+		>
+			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutExpertsTitle')}</h2>
+			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutExpertsText')}</p>
+			<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+				{#each [s('aboutExpertFinance'), s('aboutExpertDefence'), s('aboutExpertIT'), s('aboutExpertPolitics')] as expert (expert)}
+					<li
+						class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-4 text-center text-sm font-bold text-[var(--strong)]"
+					>
+						{expert}
 					</li>
 				{/each}
 			</ul>

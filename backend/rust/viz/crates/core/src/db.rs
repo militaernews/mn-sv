@@ -70,6 +70,11 @@ struct WatchedChannelRow {
     last_message_id: i64,
 }
 
+/// Number of indexed media items, shown next to the collection in the selector.
+pub async fn media_count(pool: &PgPool) -> Result<i64> {
+    Ok(sqlx::query_scalar("select count(*) from media_items").fetch_one(pool).await?)
+}
+
 pub async fn find_item_by_dhash(pool: &PgPool, dhash: i64, frame_offset_ms: Option<i64>) -> Result<Option<i64>> {
     Ok(sqlx::query_scalar("select id from media_items where dhash = $1 and frame_offset_ms is not distinct from $2")
         .bind(dhash)
