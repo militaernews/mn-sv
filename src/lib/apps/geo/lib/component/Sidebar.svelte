@@ -14,6 +14,7 @@
 	import CrosshairsIcon from '~icons/lucide/crosshair';
 	import IconLayers from '~icons/lucide/layers';
 	import IconCamera from '~icons/lucide/camera';
+	import IconSliders from '~icons/lucide/sliders-horizontal';
 	import IconBox from '~icons/lucide/box';
 	import IconCircleCheck from '~icons/lucide/circle-check';
 	import BottomSheet from '#geo/component/BottomSheet.svelte';
@@ -116,269 +117,266 @@
 </script>
 
 {#if !isMobile}
-	<div class="absolute top-4 left-4 z-[4000]">
-		<div class="dropdown dropdown-bottom">
-			<label
-				tabindex="0"
-				class="btn btn-circle shadow-lg transition-all duration-200 ease-out btn-md btn-primary hover:scale-110 hover:shadow-xl"
-			>
-				<FluentEmojiPlus class="size-6" />
-			</label>
-			<ul
-				tabindex="0"
-				class="dropdown-content menu z-[4001] mt-3 max-h-[80vh] w-80 flex-nowrap overflow-y-auto rounded-lg border border-base-300/50 bg-base-100 p-2 shadow-2xl backdrop-blur-sm"
-			>
-				<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Tools</li>
-				<li>
-					<button class="transition-colors duration-150 hover:bg-primary/10" onclick={onAddCircle}>
-						<FluentEmojiRoundPushpin class="size-5" />
-						Add Marker
-					</button>
-				</li>
-				<li>
-					<button
-						class="{displayLegend
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onToggleLegend}
-					>
-						<FluentEmojiEye class="size-5" />
-						Toggle Legend
-					</button>
-				</li>
-				<li>
-					<button
-						class="{isLeafletActive
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onToggleLeaflet}
-					>
-						<FluentEmojiMap class="size-5" />
-						Advanced Leaflet
-					</button>
-				</li>
-				<li>
-					<button
-						class="{isInfraSearchActive
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onToggleInfraSearch}
-					>
-						<FluentEmojiMagnifyingGlass class="size-5" />
-						Infrastructure Search
-					</button>
-				</li>
-
-				<li>
-					<button
-						class="{isSunToolActive
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onOpenSunTool}
-					>
-						<FluentEmojiSun class="size-5" />
-						Sun position
-					</button>
-				</li>
-				<li>
-					<button
-						class="{isGeolocalizationActive
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onToggleGeolocalization}
-					>
-						<CrosshairsIcon class="size-5" />
-						Geolocalize
-					</button>
-				</li>
-				<li>
-					<button
-						class="{isLayersActive
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onToggleLayers}
-					>
-						<IconLayers class="size-5" />
-						Layers
-					</button>
-				</li>
-				<li>
-					<button
-						class="{is3DActive
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onToggle3D}
-					>
-						<IconBox class="size-5" />
-						3D buildings
-					</button>
-				</li>
-				<li>
-					<button
-						class="{uncheckedOnly
-							? 'bg-primary/20 text-primary'
-							: ''} transition-colors duration-150 hover:bg-primary/15"
-						onclick={onToggleUnchecked}
-					>
-						<IconCircleCheck class="size-5" />
-						Unchecked only ({checkedSpots} ✓)
-					</button>
-				</li>
-
-				<div class="divider my-2 opacity-10"></div>
-				<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Measurement</li>
-				<li>
-					<button
-						class="{measureMode === 'distance'
-							? 'bg-primary text-primary-content'
-							: ''} transition-colors duration-150 hover:bg-primary/20"
-						onclick={() => onToggleMeasure('distance')}
-					>
-						<FluentEmojiStraightRuler class="size-5" />
-						Measure Distance
-					</button>
-				</li>
-				<li>
-					<button
-						class="{measureMode === 'area'
-							? 'bg-primary text-primary-content'
-							: ''} transition-colors duration-150 hover:bg-primary/20"
-						onclick={() => onToggleMeasure('area')}
-					>
-						<FluentEmojiTriangularRuler class="size-5" />
-						Measure Area
-					</button>
-				</li>
-
-				<div class="divider my-2 opacity-10"></div>
-				<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Data</li>
-				<li>
-					<button
-						onclick={() => {
-							const data = JSON.stringify(circles);
-							const blob = new Blob([data], { type: 'application/json' });
-							const url = URL.createObjectURL(blob);
-							const a = document.createElement('a');
-							a.href = url;
-							a.download = 'markers.json';
-							a.click();
-						}}
-					>
-						<FluentEmojiFloppyDisk class="size-5" />
-						Export Markers
-					</button>
-				</li>
-				<li>
-					<button
-						onclick={() => {
-							const input = document.createElement('input');
-							input.type = 'file';
-							input.accept = '.json';
-							input.onchange = (e) => {
-								const file = (e.target as HTMLInputElement).files?.[0];
-								if (file) {
-									const reader = new FileReader();
-									reader.onload = (e) => {
-										const content = e.target?.result as string;
-										try {
-											const imported = JSON.parse(content);
-											onImportMarkers(imported);
-										} catch (err) {
-											console.error('Import failed', err);
-										}
-									};
-									reader.readAsText(file);
-								}
-							};
-							input.click();
-						}}
-					>
-						<FluentEmojiPlus class="size-5" />
-						Import Markers
-					</button>
-				</li>
-
-				<div class="divider my-2 opacity-10"></div>
-				<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Maps</li>
-				<li>
-					<button onclick={onOpenMapModal}>
-						<FluentEmojiPlus class="size-5" />
-						Add Custom Map
-					</button>
-				</li>
-
-				{#each Object.entries(groupedMaps) as [category, maps]}
-					<div class="collapse-arrow collapse join-item border-b border-base-300 last:border-b-0">
-						<input type="checkbox" class="min-h-0" />
-						<div
-							class="collapse-title min-h-0 px-4 py-2 text-xs font-bold tracking-wider uppercase opacity-60"
-						>
-							{category}
-						</div>
-						<div class="collapse-content p-0">
-							<ul class="menu menu-sm p-0">
-								{#each maps as map}
-									<li>
-										<div
-											class="flex items-center justify-between p-2 {selectedMapIndex ===
-												map.index && !isLeafletActive
-												? 'bg-primary/10 font-bold text-primary'
-												: ''}"
-										>
-											<button
-												class="flex-1 truncate text-left text-xs"
-												onclick={() => onSwitchMap(map.index)}
-											>
-												{map.name}
-											</button>
-											{#if map.isCustom}
-												<button
-													class="btn h-6 w-6 btn-ghost p-0 btn-xs"
-													onclick={(e) => {
-														e.stopPropagation();
-														onRemoveCustomMap(map.index);
-													}}
-												>
-													<FluentEmojiCrossMark class="size-3" />
-												</button>
-											{/if}
-										</div>
-									</li>
-								{/each}
-							</ul>
-						</div>
-					</div>
-				{/each}
-
-				<div class="divider my-2 opacity-10"></div>
-				<li>
-					<button
-						class="text-error transition-colors duration-150 hover:bg-error/10"
-						onclick={onClearCirclesAndLegend}
-					>
-						<FluentEmojiWastebasket class="size-5" />
-						Clear All
-					</button>
-				</li>
-				<li class="p-2">
-					<button
-						type="button"
-						class="btn w-full btn-primary btn-sm"
-						onclick={onCaptureScreenshot}
-						disabled={isCapturingScreenshot}
-					>
-						{#if isCapturingScreenshot}
-							<span class="loading loading-xs loading-spinner"></span>
-							Exporting…
-						{:else}
-							<IconCamera class="mr-1 size-4" />
-							Export PNG
-						{/if}
-					</button>
-				</li>
-			</ul>
+	<aside
+		class="flex h-full w-72 shrink-0 flex-col overflow-y-auto border-r border-[var(--line)] bg-[var(--card)]"
+	>
+		<div class="sticky top-0 z-10 border-b border-[var(--line)] bg-[var(--card)] px-4 py-3">
+			<h2 class="flex items-center gap-2 text-sm font-extrabold text-[var(--strong)]">
+				<IconSliders class="size-4 text-[var(--accent)]" aria-hidden="true" />
+				Controls
+			</h2>
 		</div>
-	</div>
+		<ul class="menu w-full flex-1 flex-nowrap p-2">
+			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Tools</li>
+			<li>
+				<button class="transition-colors duration-150 hover:bg-primary/10" onclick={onAddCircle}>
+					<FluentEmojiRoundPushpin class="size-5" />
+					Add Marker
+				</button>
+			</li>
+			<li>
+				<button
+					class="{displayLegend
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onToggleLegend}
+				>
+					<FluentEmojiEye class="size-5" />
+					Toggle Legend
+				</button>
+			</li>
+			<li>
+				<button
+					class="{isLeafletActive
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onToggleLeaflet}
+				>
+					<FluentEmojiMap class="size-5" />
+					Advanced Leaflet
+				</button>
+			</li>
+			<li>
+				<button
+					class="{isInfraSearchActive
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onToggleInfraSearch}
+				>
+					<FluentEmojiMagnifyingGlass class="size-5" />
+					Infrastructure Search
+				</button>
+			</li>
+
+			<li>
+				<button
+					class="{isSunToolActive
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onOpenSunTool}
+				>
+					<FluentEmojiSun class="size-5" />
+					Sun position
+				</button>
+			</li>
+			<li>
+				<button
+					class="{isGeolocalizationActive
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onToggleGeolocalization}
+				>
+					<CrosshairsIcon class="size-5" />
+					Geolocalize
+				</button>
+			</li>
+			<li>
+				<button
+					class="{isLayersActive
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onToggleLayers}
+				>
+					<IconLayers class="size-5" />
+					Layers
+				</button>
+			</li>
+			<li>
+				<button
+					class="{is3DActive
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onToggle3D}
+				>
+					<IconBox class="size-5" />
+					3D buildings
+				</button>
+			</li>
+			<li>
+				<button
+					class="{uncheckedOnly
+						? 'bg-primary/20 text-primary'
+						: ''} transition-colors duration-150 hover:bg-primary/15"
+					onclick={onToggleUnchecked}
+				>
+					<IconCircleCheck class="size-5" />
+					Unchecked only ({checkedSpots} ✓)
+				</button>
+			</li>
+
+			<div class="divider my-2 opacity-10"></div>
+			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Measurement</li>
+			<li>
+				<button
+					class="{measureMode === 'distance'
+						? 'bg-primary text-primary-content'
+						: ''} transition-colors duration-150 hover:bg-primary/20"
+					onclick={() => onToggleMeasure('distance')}
+				>
+					<FluentEmojiStraightRuler class="size-5" />
+					Measure Distance
+				</button>
+			</li>
+			<li>
+				<button
+					class="{measureMode === 'area'
+						? 'bg-primary text-primary-content'
+						: ''} transition-colors duration-150 hover:bg-primary/20"
+					onclick={() => onToggleMeasure('area')}
+				>
+					<FluentEmojiTriangularRuler class="size-5" />
+					Measure Area
+				</button>
+			</li>
+
+			<div class="divider my-2 opacity-10"></div>
+			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Data</li>
+			<li>
+				<button
+					onclick={() => {
+						const data = JSON.stringify(circles);
+						const blob = new Blob([data], { type: 'application/json' });
+						const url = URL.createObjectURL(blob);
+						const a = document.createElement('a');
+						a.href = url;
+						a.download = 'markers.json';
+						a.click();
+					}}
+				>
+					<FluentEmojiFloppyDisk class="size-5" />
+					Export Markers
+				</button>
+			</li>
+			<li>
+				<button
+					onclick={() => {
+						const input = document.createElement('input');
+						input.type = 'file';
+						input.accept = '.json';
+						input.onchange = (e) => {
+							const file = (e.target as HTMLInputElement).files?.[0];
+							if (file) {
+								const reader = new FileReader();
+								reader.onload = (e) => {
+									const content = e.target?.result as string;
+									try {
+										const imported = JSON.parse(content);
+										onImportMarkers(imported);
+									} catch (err) {
+										console.error('Import failed', err);
+									}
+								};
+								reader.readAsText(file);
+							}
+						};
+						input.click();
+					}}
+				>
+					<FluentEmojiPlus class="size-5" />
+					Import Markers
+				</button>
+			</li>
+
+			<div class="divider my-2 opacity-10"></div>
+			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Maps</li>
+			<li>
+				<button onclick={onOpenMapModal}>
+					<FluentEmojiPlus class="size-5" />
+					Add Custom Map
+				</button>
+			</li>
+
+			{#each Object.entries(groupedMaps) as [category, maps]}
+				<div class="collapse-arrow collapse join-item border-b border-base-300 last:border-b-0">
+					<input type="checkbox" class="min-h-0" />
+					<div
+						class="collapse-title min-h-0 px-4 py-2 text-xs font-bold tracking-wider uppercase opacity-60"
+					>
+						{category}
+					</div>
+					<div class="collapse-content p-0">
+						<ul class="menu menu-sm p-0">
+							{#each maps as map}
+								<li>
+									<div
+										class="flex items-center justify-between p-2 {selectedMapIndex === map.index &&
+										!isLeafletActive
+											? 'bg-primary/10 font-bold text-primary'
+											: ''}"
+									>
+										<button
+											class="flex-1 truncate text-left text-xs"
+											onclick={() => onSwitchMap(map.index)}
+										>
+											{map.name}
+										</button>
+										{#if map.isCustom}
+											<button
+												class="btn h-6 w-6 btn-ghost p-0 btn-xs"
+												onclick={(e) => {
+													e.stopPropagation();
+													onRemoveCustomMap(map.index);
+												}}
+											>
+												<FluentEmojiCrossMark class="size-3" />
+											</button>
+										{/if}
+									</div>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</div>
+			{/each}
+
+			<div class="divider my-2 opacity-10"></div>
+			<li>
+				<button
+					class="text-error transition-colors duration-150 hover:bg-error/10"
+					onclick={onClearCirclesAndLegend}
+				>
+					<FluentEmojiWastebasket class="size-5" />
+					Clear All
+				</button>
+			</li>
+			<li class="p-2">
+				<button
+					type="button"
+					class="btn w-full btn-primary btn-sm"
+					onclick={onCaptureScreenshot}
+					disabled={isCapturingScreenshot}
+				>
+					{#if isCapturingScreenshot}
+						<span class="loading loading-xs loading-spinner"></span>
+						Exporting…
+					{:else}
+						<IconCamera class="mr-1 size-4" />
+						Export PNG
+					{/if}
+				</button>
+			</li>
+		</ul>
+	</aside>
 {:else}
 	<!-- Mobile: FAB that opens a bottom sheet -->
 	<div class="fixed bottom-5 left-5 z-[4000]">
