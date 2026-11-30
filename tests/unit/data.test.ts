@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { DOCS } from '../../src/lib/docs.js';
-import { CHANNELS, PROJECTS } from '../../src/lib/projects.js';
+import { DOCS } from '../../frontend/src/lib/docs.js';
+import { CHANNELS, PROJECTS } from '../../frontend/src/lib/projects.js';
 
 describe('site data', () => {
 	test('documentation slugs are unique and bilingual', async () => {
@@ -10,8 +10,8 @@ describe('site data', () => {
 			expect(doc.href.startsWith('/')).toBe(true);
 			expect(doc.text.de.name.length).toBeGreaterThan(0);
 			expect(doc.text.en.name.length).toBeGreaterThan(0);
-			expect(await Bun.file(`src/lib/docs/${doc.slug}.md`).exists()).toBe(true);
-			expect(await Bun.file(`src/lib/docs/en/${doc.slug}.md`).exists()).toBe(true);
+			expect(await Bun.file(`docs/handbook/${doc.slug}.md`).exists()).toBe(true);
+			expect(await Bun.file(`docs/handbook/en/${doc.slug}.md`).exists()).toBe(true);
 		}
 	});
 
@@ -30,7 +30,7 @@ describe('site data', () => {
 
 	test('app subpages have native route files', async () => {
 		for (const route of ['viz', 'geo', 'chart']) {
-			expect(await Bun.file(`src/routes/${route}/+page.svelte`).exists()).toBe(true);
+			expect(await Bun.file(`frontend/src/routes/${route}/+page.svelte`).exists()).toBe(true);
 		}
 	});
 
@@ -44,7 +44,7 @@ describe('site data', () => {
 });
 
 test('attributions cover the MiniMap providers', async () => {
-	const { ATTRIBUTIONS } = await import('../../src/lib/attributions.js');
+	const { ATTRIBUTIONS } = await import('../../frontend/src/lib/attributions.js');
 	const names = ATTRIBUTIONS.map((item) => item.name);
 	for (const provider of [
 		'OpenStreetMap contributors',

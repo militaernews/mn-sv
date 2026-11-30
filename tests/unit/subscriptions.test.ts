@@ -3,7 +3,7 @@ import {
 	parsePaymentPayload,
 	paymentsFromUpdates,
 	subscriptionStats
-} from '../../src/lib/server/subscriptions.js';
+} from '../../frontend/src/lib/server/subscriptions.js';
 
 const now = new Date('2026-11-28T12:00:00Z').getTime();
 const day = 86_400_000;
@@ -64,7 +64,7 @@ describe('referral API', () => {
 		try {
 			process.env.MN_DATA_API_URL = 'http://localhost:3793';
 			const { recordInvite, recordConversion, referralStats } =
-				await import('../../src/lib/server/referrals.js');
+				await import('../../frontend/src/lib/server/referrals.js');
 			await recordInvite(42, 7);
 			await recordConversion(42, 7);
 			expect(await referralStats(42)).toEqual({ invited: 1, converted: 1 });
@@ -78,7 +78,7 @@ describe('referral API', () => {
 
 describe('login flow', () => {
 	test('safeNext keeps only local paths', async () => {
-		const { safeNext } = await import('../../src/lib/server/authFlow.js');
+		const { safeNext } = await import('../../frontend/src/lib/server/authFlow.js');
 		expect(safeNext('/geo?x=1')).toBe('/geo?x=1');
 		expect(safeNext('https://evil.example')).toBe('/');
 		expect(safeNext('//evil.example')).toBe('/');

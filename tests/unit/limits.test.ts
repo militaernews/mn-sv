@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { dailyLimit, formatDuration } from '../../src/lib/limits.js';
+import { dailyLimit, formatDuration } from '../../frontend/src/lib/limits.js';
 
 const now = new Date('2026-11-29T12:00:00Z').getTime();
 const hour = 3_600_000;

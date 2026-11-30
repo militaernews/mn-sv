@@ -5,22 +5,22 @@ chart tools), Games (World War 3) and the Telegram bots each have their own sect
 language channels, community stats and the handbook. Every page has a German and an English URL
 (prefixed with `/en`); the switch is in the header.
 
-The projects and their texts are in `src/lib/projects.ts`; pictures are in `static/img/`. The
-handbook lives in `src/lib/docs/` with an English translation in `src/lib/docs/en/` and is rendered
-by `src/lib/server/docs.ts`.
+The projects and their texts are in `frontend/src/lib/projects.ts`; pictures are in `frontend/static/img/`. The
+handbook lives in `docs/handbook/` with an English translation in `docs/handbook/en/` and is rendered
+by `frontend/src/lib/server/docs.ts`.
 
 The header leads to `/settings` (language and appearance) and `/about` (support contact and the four
 `/legal/*` pages); the handbook is linked from About and the changelog from Settings. The legal texts live in
-`src/lib/legal/{de,en}/`; operator details are still marked as TODO placeholders.
+`frontend/src/lib/legal/{de,en}/`; operator details are still marked as TODO placeholders.
 
 The three tools live in `apps/viz`, `apps/geo` and `apps/chart` as Bun workspaces, with their full
 Git history preserved. See `HISTORY.md`. Shared design rules for all sites and bots are in
-`STYLEGUIDE.md`; commit messages must follow `AGENTS.md`. Brand source files are in `brand/`; the website login bot lives in `bot/`, the server-side data API in `server/`, and the HTTP MCP server in `mcp/`. The shared Python library for the bots is [ptb-kit](https://github.com/militaernews/ptb-kit).
+`STYLEGUIDE.md`; commit messages must follow `AGENTS.md`. Brand source files are in `brand/`; the website login bot lives in `bot/`, the server-side data API in `backend/server/`, and the HTTP MCP server in `backend/mcp/`. See `docs/README.md` for the full repository map. The shared Python library for the bots is [ptb-kit](https://github.com/militaernews/ptb-kit).
 
 Appearance follows the system colour scheme in a browser. Inside Telegram, the WebApp colour scheme
 and colours are used instead, updates live when Telegram's theme changes, and external links open
-through the WebApp. Telegram also gets a compact layout. The relevant code is in `src/app.html`,
-`src/lib/prefs.svelte.ts` and `src/lib/telegram.ts`.
+through the WebApp. Telegram also gets a compact layout. The relevant code is in `frontend/src/app.html`,
+`frontend/src/lib/prefs.svelte.ts` and `frontend/src/lib/telegram.ts`.
 
 ```sh
 bun install
@@ -43,14 +43,14 @@ by Telegram admins (verified from the session/WebApp data on the server).
 ## Attributions
 
 Map, imagery and external data providers are listed at `/about/licenses`, driven by
-`src/lib/attributions.ts` (based on [MiniMap's attributions](https://minimap.technology/attributions/)).
+`frontend/src/lib/attributions.ts` (based on [MiniMap's attributions](https://minimap.technology/attributions/)).
 geo uses adsb.lol for flights and Overpass/OpenStreetMap for infrastructure; the remaining datasets
 are linked with their licences rather than fetched.
 
 ## Access levels
 
 The levels are ordered **admin → editor → max → pro → unauthorized**. The single source of truth
-is `src/lib/server/roles.ts`; all gates use it.
+is `frontend/src/lib/server/roles.ts`; all gates use it.
 
 | Level              | Apps                                  | Brand tools | Telemetry / users | How it is granted                           |
 | ------------------ | ------------------------------------- | ----------- | ----------------- | ------------------------------------------- |

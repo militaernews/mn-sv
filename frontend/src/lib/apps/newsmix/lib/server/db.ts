@@ -7,7 +7,7 @@ import { PGlite } from '@electric-sql/pglite';
 import postgres from 'postgres';
 const env = process.env;
 import * as schema from './schema';
-import mockSchema from '#mix/../drizzle/0001_amusing_tag.sql?raw';
+import mockSchema from '#drizzle/0001_amusing_tag.sql?raw';
 
 export const mockMode = env.MOCK_MODE === 'true';
 

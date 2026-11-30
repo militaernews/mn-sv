@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { channelLanguage } from '../../src/lib/apps/newsmix/lib/languages.js';
+import { channelLanguage } from '../../frontend/src/lib/apps/newsmix/lib/languages.js';
 
 describe('channel language', () => {
 	test('uses the stored value when present', () => {

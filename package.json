@@ -9,11 +9,11 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
-		"i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",
+		"i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./frontend/src/lib/paraglide",
 		"check": "svelte-kit sync && bun run i18n:compile && svelte-check --tsconfig ./tsconfig.json",
 		"build:apps": "for p in apps/*; do (cd \"$p\" && bun run build) || exit 1; done",
 		"check:apps": "for p in apps/*; do (cd \"$p\" && bun run check) || exit 1; done",
-		"test": "bun test tests/unit && bun run test:e2e && (cd mcp && bun test)",
+		"test": "bun test tests/unit && bun run test:e2e && (cd backend/mcp && bun test)",
 		"test:unit": "bun test tests/unit",
 		"test:e2e": "bun test tests/e2e/site.test.ts && bun test tests/e2e/flows.test.ts",
 		"logos": "python3 brand/build.py && bun brand/render-icons.ts",
@@ -41,15 +41,16 @@
 		"vite": "8.4.0"
 	},
 	"imports": {
-		"#lib/*": "./src/lib/*",
-		"#geo/*": "./src/lib/apps/geo/lib/*",
-		"#chart/*": "./src/lib/apps/chart/lib/*",
-		"#viz/*": "./src/lib/apps/viz/lib/*",
-		"#mix/*": "./src/lib/apps/newsmix/lib/*"
+		"#lib/*": "./frontend/src/lib/*",
+		"#geo/*": "./frontend/src/lib/apps/geo/lib/*",
+		"#chart/*": "./frontend/src/lib/apps/chart/lib/*",
+		"#viz/*": "./frontend/src/lib/apps/viz/lib/*",
+		"#mix/*": "./frontend/src/lib/apps/newsmix/lib/*",
+		"#drizzle/*": "./backend/newsmix/drizzle/*"
 	},
 	"workspaces": [
 		"apps/*",
-		"mcp"
+		"backend/mcp"
 	],
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1179.0",

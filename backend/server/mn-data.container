@@ -6,10 +6,10 @@ Wants=pgnet-network.service
 [Container]
 Image=docker.io/library/python:3.13-slim
 ContainerName=mn-data
-WorkingDir=/app/server
+WorkingDir=/app/backend/server
 Volume=%h/projects/mn-sv:/app:ro,Z
 # DATABASE_URL and TELEGRAM_BOT_TOKEN come from the server's git-ignored env file.
-EnvironmentFile=%h/projects/mn-sv/server/.env
+EnvironmentFile=%h/projects/mn-sv/backend/server/.env
 Exec=sh -c "pip install --no-cache-dir psycopg2-binary && python -u data_api.py"
 PublishPort=127.0.0.1:3793:3793
 Network=pgnet.network
