@@ -75,6 +75,7 @@ CREATE TABLE "sources" (
 	"channel_id" bigint PRIMARY KEY NOT NULL,
 	"channel_name" text NOT NULL,
 	"bias" text,
+	"language" text,
 	"display_name" text,
 	"username" text,
 	"invite" text,

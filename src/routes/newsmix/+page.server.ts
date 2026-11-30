@@ -25,6 +25,7 @@ async function getChannelsWithAvatars(options: { name?: string; bias?: string } 
 		displayName: channel.displayName || channel.channelName,
 		username: channel.username,
 		bias: channel.bias,
+		language: channel.language,
 		invite: channel.invite,
 		avatar: channel.avatarFileId ? (avatarUrls.get(channel.avatarFileId) ?? null) : null
 	}));

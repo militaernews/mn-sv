@@ -101,6 +101,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				displayName: channel.displayName || channel.channelName,
 				username: channel.username,
 				bias: channel.bias,
+				language: channel.language,
 				invite: channel.invite,
 				description: channel.description,
 				rating: channel.rating,

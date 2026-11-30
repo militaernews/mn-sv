@@ -38,6 +38,7 @@ export const sources = pgTable('sources', {
 	channelId: bigint('channel_id', { mode: 'number' }).primaryKey(),
 	channelName: text('channel_name').notNull(),
 	bias: text('bias'),
+	language: text('language'),
 	displayName: text('display_name'),
 	username: text('username'),
 	invite: text('invite'),
