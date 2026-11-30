@@ -17,11 +17,20 @@ const request = (path: string, init?: RequestInit) =>
 const sign = (payload: string) =>
 	createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
 
+/** One site session plus the derived pass: every app reads the same identity. */
 const accessCookie = (plan: string, uid: number) => {
 	const payload = Buffer.from(JSON.stringify({ uid, plan, exp: Date.now() + 3_600_000 })).toString(
 		'base64url'
 	);
-	return `mn-access=${payload}.${sign(payload)}`;
+	const session = Buffer.from(
+		JSON.stringify({
+			sub: String(uid),
+			name: `User ${uid}`,
+			provider: 'telegram',
+			exp: Date.now() + 3_600_000
+		})
+	).toString('base64url');
+	return `mn-session=${session}.${sign(session)}; mn-access=${payload}.${sign(payload)}`;
 };
 
 /** Legacy Google session: no email claim, exactly like the stored admin grant. */
@@ -116,27 +125,21 @@ describe('site routes', () => {
 	});
 
 	test('a signed Pro pass unlocks the apps', async () => {
-		const payload = Buffer.from(
-			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
-		).toString('base64url');
-		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const cookie = accessCookie('pro', 42);
 		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
-				headers: { cookie: `mn-access=${payload}.${signature}` }
+				headers: { cookie }
 			});
 			expect(response.status).toBe(200);
 		}
 	}, 30_000);
 
 	test('socmed renders the ported toolkit natively', async () => {
-		const payload = Buffer.from(
-			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
-		).toString('base64url');
-		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const cookie = accessCookie('pro', 42);
 		const html = await (
 			await request('/socmed/twitter', {
-				headers: { cookie: `mn-access=${payload}.${signature}` }
+				headers: { cookie }
 			})
 		).text();
 		expect(html).toContain('Posts based on keywords');
@@ -144,13 +147,8 @@ describe('site routes', () => {
 	});
 
 	test('viz offers the memes collection', async () => {
-		const payload = Buffer.from(
-			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
-		).toString('base64url');
-		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
-		const html = await (
-			await request('/viz', { headers: { cookie: `mn-access=${payload}.${signature}` } })
-		).text();
+		const cookie = accessCookie('pro', 42);
+		const html = await (await request('/viz', { headers: { cookie } })).text();
 		expect(html).toContain('memes');
 	});
 
@@ -216,11 +214,7 @@ describe('site routes', () => {
 	});
 
 	test('chart suite offers the extra chart types and geo has an export button', async () => {
-		const payload = Buffer.from(
-			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
-		).toString('base64url');
-		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
-		const cookie = `mn-access=${payload}.${signature}`;
+		const cookie = accessCookie('pro', 42);
 		const chart = await (await request('/chart', { headers: { cookie } })).text();
 		expect(chart).toContain('Area');
 		expect(chart).toContain('Scatter');
@@ -266,15 +260,12 @@ describe('site routes', () => {
 		expect(png.length).toBeGreaterThan(1000);
 	});
 	test('history API is limited to Max and admins', async () => {
-		const payload = Buffer.from(
-			JSON.stringify({ uid: 42, plan: 'max', exp: Date.now() + 3_600_000 })
-		).toString('base64url');
-		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const cookie = accessCookie('max', 42);
 		const denied = await fetch(`${origin}/viz/api/history/1`, { redirect: 'manual' });
 		expect(denied.status).toBe(403);
 		const allowed = await fetch(`${origin}/viz/api/history/1`, {
 			redirect: 'manual',
-			headers: { cookie: `mn-access=${payload}.${signature}` }
+			headers: { cookie }
 		});
 		// The backend may be unreachable in tests, but authorization must pass first.
 		expect(allowed.status).not.toBe(403);
@@ -339,6 +330,22 @@ describe('site routes', () => {
 		test('the channel index renders its content for a paid user', async () => {
 			const html = await (await request('/newsmix', { headers: { cookie: pass } })).text();
 			expect(html).toContain('Search channels');
+		});
+
+		test('one site session unlocks every app without a separate login', async () => {
+			// Legacy admin Google session, no email claim and no access pass.
+			const cookie = sessionCookie('113264650415961021191');
+			for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
+				const response = await fetch(`${origin}${route}`, {
+					redirect: 'manual',
+					headers: { cookie }
+				});
+				expect(response.status).toBe(200);
+				expect(response.headers.get('location')).toBeNull();
+			}
+			const html = await (await request('/newsmix', { headers: { cookie } })).text();
+			expect(html).toContain('Pending');
+			expect(html).not.toContain('href="/auth/login"');
 		});
 
 		test('a signed-in admin can search without a separate pass', async () => {

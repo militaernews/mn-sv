@@ -29,12 +29,21 @@ const roles = new Map<string, string>([['tg:42', 'admin']]);
 let server: ReturnType<typeof Bun.spawn> | undefined;
 let mockApi: ReturnType<typeof Bun.serve> | undefined;
 
+/** Site session is the login; the pass is the role cache derived from it. */
 const cookie = (plan: string, uid: number) => {
 	const payload = Buffer.from(JSON.stringify({ uid, plan, exp: Date.now() + 3_600_000 })).toString(
 		'base64url'
 	);
 	const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
-	return `mn-access=${payload}.${signature}`;
+	const session = Buffer.from(
+		JSON.stringify({
+			sub: String(uid),
+			name: `User ${uid}`,
+			provider: 'telegram',
+			exp: Date.now() + 3_600_000
+		})
+	).toString('base64url');
+	return `mn-session=${session}.${createHmac('sha256', BOT_TOKEN).update(session).digest('base64url')}; mn-access=${payload}.${signature}`;
 };
 
 const sessionCookie = (uid: number, username = 'tester') => {

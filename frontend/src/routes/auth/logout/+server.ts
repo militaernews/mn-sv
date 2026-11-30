@@ -6,5 +6,6 @@ export const prerender = false;
 export function GET({ cookies }) {
 	clearSession(cookies);
 	cookies.delete('session', { path: '/' });
+	cookies.delete('mn-access', { path: '/' });
 	redirect(302, '/');
 }
