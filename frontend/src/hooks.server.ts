@@ -1,11 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { readAccess } from '#lib/server/access.js';
+import { ACCESS_COOKIE, readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { issueRoleAccess } from '#lib/server/identity.js';
-import { createSession, generateSessionToken, validateSessionToken } from '#mix/server/auth.js';
-import { mixUserForSession } from '#lib/server/sharedAuth.js';
 import { track } from '#lib/server/telemetry.js';
 
 const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
@@ -35,46 +33,40 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// granted role from the same store and get a matching signed access pass.
 	// Google sessions without an email use their Google sub as the subject, so
 	// a signed-in admin is never bounced back to the login page.
+	// One login for the whole site. The signed pass is only a cache of the role
+	// resolved from this session; without a session it is deleted so no app can
+	// authenticate from a stale pass on its own.
 	let siteAccess = readAccess(event.cookies);
 	if (siteSession) {
 		try {
-			// issueRoleAccess sets the cookie and returns the effective pass, so
-			// the same request can use it instead of waiting for a second load.
 			siteAccess = (await issueRoleAccess(event.cookies, siteSession)) ?? readAccess(event.cookies);
 		} catch (err) {
 			console.error('[role] lookup failed; keeping the existing pass', err);
 			siteAccess = readAccess(event.cookies);
 		}
+	} else if (event.cookies.get(ACCESS_COOKIE)) {
+		event.cookies.delete(ACCESS_COOKIE, { path: '/' });
+		siteAccess = null;
 	}
 
 	const anonymous = !siteSession;
 	const isNewsmix = path === '/newsmix' || path.startsWith('/newsmix/');
 	if (isNewsmix) {
-		// Newsmix reuses the shared site login: bridge it into its own user and
-		// session rows only when there is no valid Newsmix session yet.
-		const token = event.cookies.get('session');
-		let result = token ? await validateSessionToken(token).catch(() => null) : null;
-		if (!result && siteSession) {
-			try {
-				const user = await mixUserForSession(siteSession);
-				if (user) {
-					const sessionToken = generateSessionToken();
-					const created = await createSession(sessionToken, user.id);
-					event.cookies.set('session', sessionToken, {
-						path: '/',
-						httpOnly: true,
-						sameSite: 'lax',
-						expires: created.expiresAt
-					});
-					result = { user, session: created };
+		// Newsmix has no login of its own: present the shared site identity in
+		// the shape its existing load/action functions already expect.
+		const userId = siteSession?.email?.trim().toLowerCase() || siteSession?.sub || '';
+		event.locals.user = siteSession
+			? {
+					id: userId,
+					email: siteSession.email ?? null,
+					username: siteSession.name,
+					picture: null,
+					isAdmin: siteAccess?.plan === 'admin'
 				}
-			} catch (err) {
-				console.error('[newsmix] shared login bridge failed:', err);
-			}
-		}
-		if (!result && token) event.cookies.delete('session', { path: '/' });
-		event.locals.user = result?.user ?? null;
-		event.locals.session = result?.session ?? null;
+			: null;
+		event.locals.session = siteSession
+			? { id: userId, userId, expiresAt: new Date(siteSession.exp) }
+			: null;
 		const publicRoute = NEWSMIX_PUBLIC.some((base) => path === base || path.startsWith(`${base}/`));
 		if (!publicRoute && !siteAccess) {
 			if (path.includes('/api/')) error(403, 'A paid pass is required');
