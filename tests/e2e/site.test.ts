@@ -107,6 +107,20 @@ describe('site routes', () => {
 		}
 	}, 30_000);
 
+	test('socmed renders the ported toolkit natively', async () => {
+		const payload = Buffer.from(
+			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
+		).toString('base64url');
+		const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+		const html = await (
+			await request('/socmed/twitter', {
+				headers: { cookie: `mn-access=${payload}.${signature}` }
+			})
+		).text();
+		expect(html).toContain('Posts based on keywords');
+		expect(html).not.toContain('<iframe');
+	});
+
 	test('viz offers the memes collection', async () => {
 		const payload = Buffer.from(
 			JSON.stringify({ uid: 42, plan: 'pro', exp: Date.now() + 3_600_000 })
