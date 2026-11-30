@@ -19,4 +19,26 @@ PTB-SUGGEST prepares candidates editorially and schedules them in the PTB-MN que
 
 - **You are an editor and post straight to the channel?** → [PTB-MN](ptb-mn.md), sections 1–3.
 - **You write AI-assisted articles from raw material?** → [PTB-SUGGEST](ptb-suggest.md).
-- **You moderate the community group or answer user questions there?** → [PTB-MNCHAT](ptb-mnchat.md).
+- **You moderate the community group or answer user questions there?** → [PTB-MNCHAT](ptb-mnchat.md)
+
+## Plans and limits
+
+Access is tiered. Each level includes everything below it.
+
+| Level  | Apps                | Brand tools | Telemetry / users | MCP interface                |
+| ------ | ------------------- | ----------- | ----------------- | ---------------------------- |
+| Guest  | no access           | no          | no                | no                           |
+| Pro    | 20 opens / 24 hours | no          | no                | no                           |
+| Max    | unlimited           | yes         | no                | 60 calls + 10 exports / hour |
+| Editor | unlimited           | yes         | no                | unlimited                    |
+| Admin  | unlimited           | yes         | yes               | unlimited                    |
+
+### How the limits count
+
+- The Pro counter tracks opens of `/viz`, `/geo`, `/chart` and `/newsmix` in a **rolling 24-hour window**. Your [profile](/profile) shows usage, the time until the next open frees up and a projection.
+- Max and Editor passes, and admins, are **not** counted for app opens.
+- A Pro or Max pass lasts 30 days. Extra gift codes or rewards extend the expiry rather than resetting it.
+- MCP limits apply per hour and only to Max passes; admins are unlimited there too.
+- Editors get a one-time invitation bound to a Telegram id. Admins are granted by Telegram id or email address.
+
+You can buy passes on [Pricing](/pricing) or activate a gift code in your profile..
