@@ -1,3 +1,4 @@
+pub mod collections;
 pub mod health;
 pub mod search;
 pub mod thumbs;

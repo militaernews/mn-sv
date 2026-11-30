@@ -12,7 +12,8 @@ import { errorMessage, filterByDate, textQuery } from '#viz/search';
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(searchFormSchema));
 
-	let collections: CollectionInfo[] = [];
+	// The legacy selector still expects at least the memes collection.
+	let collections: CollectionInfo[] = [{ name: 'memes', count: 0 }];
 	try {
 		const response = await backendFetch('/api/collections');
 		if (response.ok) collections = await response.json();
