@@ -10,7 +10,7 @@ COPY backend/rust /app/backend/rust
 COPY backend/server/schema_newsmix.sql /app/backend/server/schema_newsmix.sql
 RUN cd backend/rust && cargo build --release --locked --bin "$BIN"
 
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 ARG BIN
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates libstdc++6 \
