@@ -385,5 +385,12 @@
 	"statsGrowth": "Wachstum in 24 Std.",
 	"statsChatMentions": "Erwähnungen in Chats",
 	"statsChatForwards": "Weiterleitungen in Chats",
-	"statsNoHistory": "Noch keine Stundendaten – die erste Probe kommt mit dem nächsten Cron-Lauf."
+	"statsNoHistory": "Noch keine Stundendaten – die erste Probe kommt mit dem nächsten Cron-Lauf.",
+	"socmedOpenTool": "Werkzeug öffnen",
+	"socmedCopy": "Code kopieren",
+	"socmedCopied": "Kopiert",
+	"socmedBookmarklet": "Bookmarklet-Code",
+	"socmedPages": "Werkzeug-Seiten",
+	"socmedPagesText": "Plattform oder Suchart wählen, um die Werkzeuge zu sehen.",
+	"socmedSourceNote": "Aus dem öffentlichen OSINT Toolkit übernommen und für diese Seite aufbereitet."
 }

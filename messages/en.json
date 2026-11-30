@@ -385,5 +385,12 @@
 	"statsGrowth": "Growth in 24 h",
 	"statsChatMentions": "Mentions in chats",
 	"statsChatForwards": "Forwards in chats",
-	"statsNoHistory": "No hourly samples yet — the first one arrives with the next cron run."
+	"statsNoHistory": "No hourly samples yet — the first one arrives with the next cron run.",
+	"socmedOpenTool": "Open tool",
+	"socmedCopy": "Copy code",
+	"socmedCopied": "Copied",
+	"socmedBookmarklet": "Bookmarklet code",
+	"socmedPages": "Tool pages",
+	"socmedPagesText": "Pick a platform or search type to see its tools.",
+	"socmedSourceNote": "Ported from the public OSINT Toolkit and reformatted for this site."
 }

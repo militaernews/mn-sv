@@ -1,7 +1,6 @@
 import type { Component } from 'svelte';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconScanEye from '~icons/lucide/scan-eye';
-import IconUsersRound from '~icons/lucide/users-round';
 
 export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
@@ -451,7 +450,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'socmed',
 		kind: 'tool',
-		icon: IconUsersRound,
+		image: '/img/socmed.svg',
 		href: '/socmed',
 		text: {
 			de: {
