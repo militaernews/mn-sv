@@ -3,8 +3,16 @@
 	"bunVersion": "1.4.5",
 	"installCommand": "bun install --frozen-lockfile",
 	"buildCommand": "bun fmt && bun run build",
-	"crons": [
-		{ "path": "/api/stats/record", "schedule": "0 * * * *" },
-		{ "path": "/api/push/limit-reset", "schedule": "0 6 * * *" }
-	]
+	"schedules": {
+		"channel-stats": {
+			"schedule": "0 * * * *",
+			"path": "/api/stats/record",
+			"requestMethod": "GET"
+		},
+		"limit-reset": {
+			"schedule": "0 * * * *",
+			"path": "/api/push/limit-reset",
+			"requestMethod": "GET"
+		}
+	}
 }

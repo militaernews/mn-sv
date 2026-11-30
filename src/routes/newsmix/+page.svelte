@@ -11,6 +11,7 @@
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 	import IconTrash from '~icons/lucide/trash-2';
 	import { favoritesStore } from '#mix/stores/favorites.svelte';
+	import { channelLanguage } from '#mix/languages.js';
 	import type { PageData, ActionData } from './$types';
 	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
 
@@ -228,6 +229,12 @@
 							<span class="text-xs text-base-content/40">•</span>
 							<p class="truncate text-sm text-base-content/50">
 								{getBiasLabel(channel.bias)}
+							</p>
+						{/if}
+						{#if channelLanguage(channel.username, channel.language)}
+							<span class="text-xs text-base-content/40">•</span>
+							<p class="truncate text-sm text-base-content/50">
+								{channelLanguage(channel.username, channel.language)}
 							</p>
 						{/if}
 					</div>

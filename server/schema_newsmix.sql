@@ -13,6 +13,7 @@ create table if not exists files (
 );
 
 alter table sources add column if not exists avatar text;
+alter table sources add column if not exists language text;
 alter table bloats add column if not exists created_at timestamptz not null default now();
 
 create table if not exists users (

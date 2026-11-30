@@ -9,6 +9,7 @@
 	import type { PageData } from './$types';
 	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
 	import CitationFlow from '#mix/component/CitationFlow.svelte';
+	import { channelLanguage } from '#mix/languages.js';
 	import { favoritesStore } from '#mix/stores/favorites.svelte';
 
 	interface Props {
@@ -123,6 +124,14 @@
 					<div class="flex items-center gap-2 text-[var(--muted)]">
 						<span class="text-sm">Region:</span>
 						<span class="text-sm font-medium">{getBiasLabel(channel.bias)}</span>
+					</div>
+				{/if}
+				{#if channelLanguage(channel.username, channel.language)}
+					<div class="flex items-center gap-2 text-[var(--muted)]">
+						<span class="text-sm">Language:</span>
+						<span class="text-sm font-medium">
+							{channelLanguage(channel.username, channel.language)}
+						</span>
 					</div>
 				{/if}
 				{#if channel.description}
