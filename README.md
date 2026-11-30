@@ -52,16 +52,17 @@ are linked with their licences rather than fetched.
 The levels are ordered **admin → editor → max → pro → unauthorized**. The single source of truth
 is `src/lib/server/roles.ts`; all gates use it.
 
-| Level              | Apps                                  | Brand tools | Telemetry / users | How it is granted                                                   |
-| ------------------ | ------------------------------------- | ----------- | ----------------- | ------------------------------------------------------------------- |
-| admin              | unlimited                             | yes         | yes               | Telegram id in `ADMIN_TELEGRAM_IDS`, set by `/api/telegram/session` |
-| editor (Redakteur) | unlimited                             | yes         | **no**            | one-time invite bound to a Telegram id                              |
-| max                | unlimited                             | yes         | no                | Stars subscription                                                  |
-| pro                | `MN_PRO_DAILY_LIMIT` per rolling 24 h | no          | no                | Stars subscription                                                  |
-| unauthorized       | no access to apps                     | no          | no                | –                                                                   |
+| Level              | Apps                                  | Brand tools | Telemetry / users | How it is granted                           |
+| ------------------ | ------------------------------------- | ----------- | ----------------- | ------------------------------------------- |
+| admin              | unlimited                             | yes         | yes               | role grant in the database, set on `/admin` |
+| editor (Redakteur) | unlimited                             | yes         | **no**            | one-time invite bound to a Telegram id      |
+| max                | unlimited                             | yes         | no                | Stars subscription                          |
+| pro                | `MN_PRO_DAILY_LIMIT` per rolling 24 h | no          | no                | Stars subscription                          |
+| unauthorized       | no access to apps                     | no          | no                | –                                           |
 
-Editors are created by an admin on `/admin`: enter the target Telegram user id, share the generated
-one-time `/invite/<code>` link, and the user signs in with **that** Telegram account and accepts.
+Editors are created by an admin on `/admin`: enter the target Telegram user id and an optional
+display name (used in the invite greeting and on the account), then share the generated
+one-time `/invite/<code>` link. The user signs in with **that** Telegram account and accepts.
 The invite is bound to the id, expires (7 days by default), can be revoked, and cannot be redeemed
 twice. Editors intentionally cannot see telemetry, user management or Newsmix moderation.
 

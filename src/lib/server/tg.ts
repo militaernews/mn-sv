@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 
+/** Verify a Telegram WebApp initData string and return the user id. */
 export function verifyTelegram(initData: string): number | null {
 	const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
 	if (!token || !initData) return null;
@@ -18,13 +19,4 @@ export function verifyTelegram(initData: string): number | null {
 	} catch {
 		return null;
 	}
-}
-
-export function isAdmin(uid: number): boolean {
-	return new Set(
-		(process.env.ADMIN_TELEGRAM_IDS ?? '')
-			.split(',')
-			.map((value) => Number(value.trim()))
-			.filter(Number.isFinite)
-	).has(uid);
 }

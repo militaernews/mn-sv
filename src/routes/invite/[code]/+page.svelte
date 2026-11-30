@@ -15,10 +15,13 @@
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
 	const loginUrl = $derived(`https://t.me/${data.bot}?start=login`);
+	const greeting = $derived(data.username ? `${s('inviteHello')}, ${data.username}!` : '');
+	const ogTitle = $derived(greeting || s('inviteTitle'));
+	const ogDescription = $derived(greeting ? `${greeting} ${s('inviteText')}` : s('inviteText'));
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('inviteTitle')} description={s('inviteText')} path="/invite/{data.code}" />
+	<SeoHead title={ogTitle} description={ogDescription} path="/invite/{data.code}" />
 	<main class="mx-auto max-w-lg px-4 py-12">
 		<a
 			href="/"
@@ -32,8 +35,14 @@
 			>
 				<IconKeyRound class="size-6" aria-hidden="true" />
 			</span>
-			<h1 class="mt-4 text-2xl font-extrabold text-[var(--strong)]">{s('inviteTitle')}</h1>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('inviteText')}</p>
+			<h1 class="mt-4 text-2xl font-extrabold text-[var(--strong)]">
+				{greeting || s('inviteTitle')}
+			</h1>
+			<p class="mt-2 text-sm text-[var(--muted)]">
+				{#if greeting}<strong class="text-[var(--strong)]">{data.username}</strong> ·
+				{/if}
+				{s('inviteText')}
+			</p>
 			<p class="mt-4 text-sm text-[var(--muted)]">
 				{s('inviteBound')}: <strong class="text-[var(--strong)]">{data.telegramId}</strong>
 			</p>

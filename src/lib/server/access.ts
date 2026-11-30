@@ -1,8 +1,7 @@
 /** Signed access cookie and 24-hour Pro usage quota for the paid apps. */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
-import { isAdmin, verifyTelegram } from './tg.js';
-import { readSession } from './auth.js';
+
 import { addUsage, getUsage } from './dataApi.js';
 import { canUseBrandTools, canViewTelemetry, isUnlimited, type Role } from './roles.js';
 
@@ -66,10 +65,6 @@ export function setAccess(cookies: Cookies, access: Access): void {
 	});
 }
 
-export function accessForAdmin(uid: number): Access | null {
-	return isAdmin(uid) ? { uid, plan: 'admin', exp: Date.now() + 30 * DAY } : null;
-}
-
 export async function usageOf(access: Access) {
 	if (isUnlimited(access.plan)) {
 		return { used: 0, limit: Infinity, unlimited: true };
@@ -96,13 +91,9 @@ export async function takeUsage(
 }
 
 /** Resolve the effective role for a request from the access cookie or Telegram identity. */
-export function requestRole(request: Request, cookies: import('@sveltejs/kit').Cookies): Role {
-	const access = readAccess(cookies);
-	if (access) return access.plan;
-	const session = readSession(cookies);
-	if (session?.provider === 'telegram' && isAdmin(Number(session.sub))) return 'admin';
-	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
-	return uid !== null && isAdmin(uid) ? 'admin' : 'free';
+export function requestRole(_request: Request, cookies: import('@sveltejs/kit').Cookies): Role {
+	// Roles come from the signed pass issued from the database-backed role store.
+	return readAccess(cookies)?.plan ?? 'free';
 }
 
 /** Strict admin check: telemetry, user management and invite administration. */

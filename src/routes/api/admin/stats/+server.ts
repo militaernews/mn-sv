@@ -3,12 +3,22 @@ import { resolve } from 'node:path';
 import { error, json } from '@sveltejs/kit';
 import { CHANNELS, PROJECTS } from '#lib/projects.js';
 import { DOCS } from '#lib/docs.js';
-import { isAdmin, verifyTelegram } from '#lib/server/tg.js';
+import { verifyTelegram } from '#lib/server/tg.js';
+import { getRole, roleSubject } from '#lib/server/dataApi.js';
+import { fallbackRole } from '#lib/server/identityGrants.js';
+import { readAccess } from '#lib/server/access.js';
 import { paymentsFromUpdates, subscriptionStats } from '#lib/server/subscriptions.js';
 
-export async function GET({ request }) {
+export async function GET({ request, cookies }) {
 	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
-	if (uid === null || !isAdmin(uid)) throw error(403, 'Admins only');
+	const byPass = readAccess(cookies)?.plan === 'admin';
+	let byRole = false;
+	if (uid !== null) {
+		const subject = roleSubject({ provider: 'telegram', sub: String(uid) });
+		const role = await getRole(subject).catch(() => null);
+		byRole = (role ?? fallbackRole(subject)) === 'admin';
+	}
+	if (!byPass && !byRole) throw error(403, 'Admins only');
 
 	let github = { stars: 0, forks: 0, issues: 0 };
 	try {

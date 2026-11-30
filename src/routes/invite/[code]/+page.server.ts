@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { getEditorInvite, redeemEditorInvite } from '#lib/server/dataApi.js';
 import { readSession } from '#lib/server/auth.js';
 import { setAccess } from '#lib/server/access.js';
+import { syncTelegramUser } from '#mix/server/telegram-auth.js';
 import { track } from '#lib/server/telemetry.js';
 
 export const prerender = false;
@@ -34,6 +35,7 @@ export const load = async ({ params, cookies }) => {
 		code: params.code,
 		bot: 'MilitaerBot',
 		telegramId: invite.telegramId,
+		username: invite.username ?? null,
 		expiresAt: invite.expiresAt,
 		needsLogin: !session,
 		wrongUser: Boolean(session && uid !== invite.telegramId),
@@ -55,6 +57,12 @@ export const actions = {
 		if (!(await redeemEditorInvite(params.code, uid))) {
 			return fail(409, { message: 'This invite was already used, revoked or has expired.' });
 		}
+		// The admin may have chosen a display name for this account.
+		await syncTelegramUser(uid, {
+			username: null,
+			picture: null,
+			preferredUsername: invite.username ?? null
+		}).catch((err) => console.error('[invite] could not sync user:', err));
 		setAccess(cookies, {
 			uid,
 			plan: 'editor',

@@ -329,5 +329,8 @@
 	"aboutWhyTitle": "Warum wir führen",
 	"aboutWhyText": "Geprüfte Quellen, schnelle mehrsprachige Veröffentlichung und eine Community, die uns ehrlich hält.",
 	"aboutLanguageCount": "Sprachausgaben",
-	"aboutFeedCount": "Themen-Feeds"
+	"aboutFeedCount": "Themen-Feeds",
+	"adminInvitesUsername": "Benutzername",
+	"adminInvitesUsernameHint": "Optionaler Anzeigename für die Einladung",
+	"inviteHello": "Hallo"
 }
