@@ -96,7 +96,7 @@ hours (default 20), tracked in the database.
   The redirect URI must exactly match the callback URL configured for the OAuth client.
 - `SESSION_SECRET` — optional; signing falls back to `TELEGRAM_BOT_TOKEN` when unset.
 
-Telemetry and editor invites use the same `MN_DATA_API_URL`; the server API creates its tables
+Telemetry and editor invites use the same `API_BASE_URL`; the server API creates its tables
 (`mn_events`, `mn_editor_invites`, plus Newsmix's tables) on startup, so no manual database setup is
 needed. Newsmix uses **concrete REST endpoints** (`/newsmix/sources`, `/newsmix/pending`,
 `/newsmix/session`, …) that run fixed parameterised queries against the server database; the site

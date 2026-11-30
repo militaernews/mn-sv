@@ -33,12 +33,12 @@
 						{formatDate(release.date)}
 					</h2>
 					<div class="mt-4 space-y-5">
-						{#each release.groups as group (group.scope)}
+						{#each release.groups as group (group.kind)}
 							<div>
 								<h3
 									class="mb-2 inline-block rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
 								>
-									{group.scope}
+									{group.kind === 'added' ? s('changelogAdded') : s('changelogFixed')}
 								</h3>
 								<ul class="space-y-2 text-sm">
 									{#each group.changes as change (change.text)}

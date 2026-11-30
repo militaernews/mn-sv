@@ -38,7 +38,7 @@ runs on the same ref are cancelled.
 | `tests/e2e/site.test.ts`                         | Real dev server: routes, access gate, request ids, error page, API auth, brand render, Newsmix, admin/editor gating |
 
 `tests/setup.ts` stubs the iconify virtual modules for unit tests (they only exist through Vite)
-and clears `DATABASE_URL`/`MN_DATA_API_URL` so nothing reaches a real database or server.
+and clears `DATABASE_URL`/`API_BASE_URL` so nothing reaches a real database or server.
 
 ## Conventions
 

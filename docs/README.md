@@ -30,7 +30,7 @@ SvelteKit keep working without changing the deployment target.
 The Vercel app needs these environment variables; the admin health page shows an explicit notice
 instead of blank values when one is missing:
 
-- `MN_DATA_API_URL` — base URL of the server-side data API (no trailing slash needed).
+- `API_BASE_URL` — base URL of the server-side data API (no trailing slash needed).
 - `TELEGRAM_BOT_TOKEN` — shared bearer token for the data API and for signing site access passes.
   `BACKEND_API_KEY` is accepted as an alternative for data API calls. On the data API host,
   `MN_DATA_API_TOKENS` is a comma-separated allowlist of extra caller keys.
