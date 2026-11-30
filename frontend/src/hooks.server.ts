@@ -35,11 +35,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// granted role from the same store and get a matching signed access pass.
 	// Google sessions without an email use their Google sub as the subject, so
 	// a signed-in admin is never bounced back to the login page.
+	let siteAccess = readAccess(event.cookies);
 	if (siteSession) {
 		try {
-			await issueRoleAccess(event.cookies, siteSession);
+			// issueRoleAccess sets the cookie and returns the effective pass, so
+			// the same request can use it instead of waiting for a second load.
+			siteAccess = (await issueRoleAccess(event.cookies, siteSession)) ?? readAccess(event.cookies);
 		} catch (err) {
 			console.error('[role] lookup failed; keeping the existing pass', err);
+			siteAccess = readAccess(event.cookies);
 		}
 	}
 
@@ -72,7 +76,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.locals.user = result?.user ?? null;
 		event.locals.session = result?.session ?? null;
 		const publicRoute = NEWSMIX_PUBLIC.some((base) => path === base || path.startsWith(`${base}/`));
-		if (!publicRoute && !readAccess(event.cookies)) {
+		if (!publicRoute && !siteAccess) {
 			if (path.includes('/api/')) error(403, 'A paid pass is required');
 			if (anonymous) redirect(302, `/login?next=${encodeURIComponent(path)}`);
 			event.cookies.set('mn-next', path, {
@@ -87,7 +91,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		!path.includes('/api/') &&
 		PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))
 	) {
-		if (!readAccess(event.cookies)) {
+		if (!siteAccess) {
 			if (anonymous) redirect(302, `/login?next=${encodeURIComponent(path)}`);
 			event.cookies.set('mn-next', path, {
 				path: '/',

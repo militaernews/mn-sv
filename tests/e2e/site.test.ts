@@ -14,12 +14,27 @@ let server: ReturnType<typeof Bun.spawn> | undefined;
 const request = (path: string, init?: RequestInit) =>
 	fetch(`${origin}${path}`, { ...init, signal: AbortSignal.timeout(30_000) });
 
+const sign = (payload: string) =>
+	createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
+
 const accessCookie = (plan: string, uid: number) => {
 	const payload = Buffer.from(JSON.stringify({ uid, plan, exp: Date.now() + 3_600_000 })).toString(
 		'base64url'
 	);
-	const signature = createHmac('sha256', BOT_TOKEN).update(payload).digest('base64url');
-	return `mn-access=${payload}.${signature}`;
+	return `mn-access=${payload}.${sign(payload)}`;
+};
+
+/** Legacy Google session: no email claim, exactly like the stored admin grant. */
+const sessionCookie = (sub: string) => {
+	const payload = Buffer.from(
+		JSON.stringify({
+			sub,
+			name: 'Admin',
+			provider: 'google',
+			exp: Date.now() + 3_600_000
+		})
+	).toString('base64url');
+	return `mn-session=${payload}.${sign(payload)}`;
 };
 
 beforeAll(async () => {
@@ -321,6 +336,22 @@ describe('site routes', () => {
 		test('the channel index renders its content for a paid user', async () => {
 			const html = await (await request('/newsmix', { headers: { cookie: pass } })).text();
 			expect(html).toContain('Search channels');
+		});
+
+		test('a signed-in admin can search without a separate pass', async () => {
+			const cookie = sessionCookie('113264650415961021191');
+			const response = await fetch(`${origin}/newsmix?/search`, {
+				method: 'POST',
+				redirect: 'manual',
+				headers: {
+					cookie,
+					origin,
+					'content-type': 'application/x-www-form-urlencoded'
+				},
+				body: 'name=test&bias='
+			});
+			expect(response.status).toBe(200);
+			expect(response.headers.get('location')).toBeNull();
 		});
 	});
 

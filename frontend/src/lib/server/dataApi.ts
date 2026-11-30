@@ -207,11 +207,17 @@ export interface HealthData {
 	};
 }
 
+/** Non-secret configuration flags, so the admin page can explain an outage. */
+export function dataApiStatus(): { configured: boolean; tokenConfigured: boolean } {
+	return { configured: Boolean(base()), tokenConfigured: Boolean(token()) };
+}
+
 export async function getHealth(): Promise<HealthData | null> {
 	if (!base()) return null;
 	try {
 		return (await call('/health')) as HealthData;
-	} catch {
+	} catch (err) {
+		console.error('[health] data API unavailable:', err);
 		return null;
 	}
 }

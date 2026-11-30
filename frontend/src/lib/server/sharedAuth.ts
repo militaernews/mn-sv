@@ -14,8 +14,10 @@ export async function mixUserForSession(session: AuthUser): Promise<UserRow | nu
 		});
 	}
 
-	const email = session.email?.trim().toLowerCase();
-	if (!email) return null;
+	// Legacy Google sessions carry no email claim. They still have a stable sub,
+	// so give them a deterministic placeholder address instead of failing the
+	// bridge (which used to bounce a signed-in admin to the Newsmix login).
+	const email = session.email?.trim().toLowerCase() || `google-${session.sub}@users.local`;
 	const subject = roleSubject(session);
 	const role = (await getRole(subject).catch(() => null)) ?? fallbackRole(subject);
 	const isAdmin = role === 'admin';

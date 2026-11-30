@@ -25,6 +25,21 @@ SvelteKit keep working without changing the deployment target.
   `docs/handbook`, not inside `src/lib`.
 - Tests can run against the whole repo from one script while keeping their own folder.
 
+## Deployment environment
+
+The Vercel app needs these environment variables; the admin health page shows an explicit notice
+instead of blank values when one is missing:
+
+- `MN_DATA_API_URL` — base URL of the server-side data API (no trailing slash needed).
+- `TELEGRAM_BOT_TOKEN` — shared bearer token for the data API and for signing site access passes.
+- `SESSION_SECRET` — optional; falls back to `TELEGRAM_BOT_TOKEN` for site sessions.
+- `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` — storage figures on the
+  health page. Without `S3_BUCKET` the storage panel reports "Unavailable".
+- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` — push notifications.
+
+The data API runs as a container next to the database. When files move between folders, update its
+quadlet's `WorkingDir`/`EnvironmentFile` and restart the service; the schema is applied on startup.
+
 ## Possible next moves
 
 - Fold the standalone `apps/` variants into the main app once their distinct deployments are retired;
