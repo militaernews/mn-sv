@@ -5,7 +5,7 @@
 .env
 .env.*
 
-src/lib/paraglide/
+frontend/src/lib/paraglide/
 project.inlang/cache/
 .mcp-usage.json
 data/

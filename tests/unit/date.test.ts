@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatDate, formatDateTime } from '../../src/lib/date.js';
+import { formatDate, formatDateTime } from '../../frontend/src/lib/date.js';
 
 describe('formatDate', () => {
 	test('formats full dates with an uppercase English month', () => {

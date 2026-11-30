@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
-import { verifyTelegram } from '../../src/lib/server/tg.js';
+import { verifyTelegram } from '../../frontend/src/lib/server/tg.js';
 
 const token = 'test-bot-token';
 const originalToken = process.env.TELEGRAM_BOT_TOKEN;

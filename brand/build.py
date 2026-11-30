@@ -2,8 +2,8 @@
 
     python brand/build.py
 
-Writes each logo's SVG next to its config and copies it to static/img/<name>.svg. The main logo is
-also copied to static/icon.svg. PNG icons are rendered from that SVG by `bun run logos` (sharp).
+Writes each logo's SVG next to its config and copies it to frontend/static/img/<name>.svg. The main logo is
+also copied to frontend/static/icon.svg. PNG icons are rendered from that SVG by `bun run logos` (sharp).
 """
 
 from __future__ import annotations

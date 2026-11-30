@@ -10,11 +10,16 @@ export default defineConfig({
 	plugins: [
 		paraglideVitePlugin({
 			project: './project.inlang',
-			outdir: './src/lib/paraglide',
+			outdir: './frontend/src/lib/paraglide',
 			strategy: ['localStorage', 'preferredLanguage', 'baseLocale']
 		}),
 		sveltekit({
 			preprocess: vitePreprocess(),
+			files: {
+				src: 'frontend/src',
+				assets: 'frontend/static',
+				hooks: { server: 'frontend/src/hooks.server.ts' }
+			},
 			// Every page is prerendered; the fallback function runs on Vercel's Bun runtime (bunVersion in vercel.json)
 			adapter: vercelAdapter({ runtime: 'bun1.x' })
 		}),

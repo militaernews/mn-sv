@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { currentEntitlement, currentPlan, saveEntitlement } from '../../src/lib/entitlement.js';
-import { PLANS } from '../../src/lib/plans.js';
+import {
+	currentEntitlement,
+	currentPlan,
+	saveEntitlement
+} from '../../frontend/src/lib/entitlement.js';
+import { PLANS } from '../../frontend/src/lib/plans.js';
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', {

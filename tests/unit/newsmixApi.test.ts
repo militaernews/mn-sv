@@ -32,7 +32,8 @@ describe('Newsmix data API client', () => {
 
 	test('reads channels through the sources endpoint with filters', async () => {
 		mockApi({ sources: [{ channelid: 42, channelname: 'News', avatarfileid: null }] });
-		const { listSources } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const { listSources } =
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		const rows = await listSources({ name: 'News', bias: '🇺🇦' });
 		expect(rows[0]).toMatchObject({ channelId: 42, channelName: 'News' });
 		expect(calls[0].url).toContain('/newsmix/sources?');
@@ -54,7 +55,8 @@ describe('Newsmix data API client', () => {
 			],
 			creations: [{ id: 4, userid: 'u1', channelname: 'New' }]
 		});
-		const { listPending } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const { listPending } =
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		const { edits, creations } = await listPending('u1');
 		expect(edits[0].edit.channelName).toBeUndefined();
 		expect(edits[0].source.channelName).toBe('News');
@@ -65,13 +67,15 @@ describe('Newsmix data API client', () => {
 
 	test('resolves users and sessions for Newsmix login', async () => {
 		mockApi({ user: { id: 'u1', telegramid: 42, isadmin: true } });
-		const { getUser } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const { getUser } =
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		const user = await getUser({ telegramId: 42 });
 		expect(user).toMatchObject({ id: 'u1', telegramId: 42, isAdmin: true });
 		expect(calls[0].url).toContain('/newsmix/user?telegramId=42');
 
 		mockApi({ session: { id: 's1', userid: 'u1' }, user: { id: 'u1', username: 'ana' } });
-		const { getSession } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const { getSession } =
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		expect(await getSession('s1')).toMatchObject({
 			session: { id: 's1' },
 			user: { username: 'ana' }
@@ -84,7 +88,8 @@ describe('Newsmix data API client', () => {
 			edges: [{ citingid: 42, citedid: 7, weight: 2 }],
 			stats: [{ channelid: 42, posts: 10 }]
 		});
-		const { network } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const { network } =
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		const graph = await network();
 		expect(graph.channels[0]).toMatchObject({ channelId: 42 });
 		expect(graph.edges[0]).toEqual({ citing_id: 42, cited_id: 7, weight: 2 });
@@ -99,7 +104,7 @@ describe('Newsmix data API client', () => {
 			]
 		});
 		const { listSourcesByIds } =
-			await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		const rows = await listSourcesByIds([2]);
 		expect(rows).toHaveLength(1);
 		expect(rows[0].channelId).toBe(2);
@@ -107,13 +112,14 @@ describe('Newsmix data API client', () => {
 
 	test('API failures are surfaced instead of silently returning empty data', async () => {
 		globalThis.fetch = (async () => ({ ok: false, status: 500 })) as typeof fetch;
-		const { listSources } = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const { listSources } =
+			await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		expect(listSources()).rejects.toThrow('Newsmix data API GET');
 	});
 
 	test('uses concrete write endpoints with the right methods', async () => {
 		mockApi({ ok: true });
-		const api = await import('../../src/lib/apps/newsmix/lib/server/newsmixApi.js');
+		const api = await import('../../frontend/src/lib/apps/newsmix/lib/server/newsmixApi.js');
 		await api.insertSource({ channelId: 42, channelName: 'News' });
 		await api.replaceBloats(42, ['ad']);
 		await api.updateSource(42, { channelName: 'New name' });

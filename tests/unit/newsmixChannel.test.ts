@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { channelNote } from '../../src/lib/apps/newsmix/lib/channelNotes.js';
-import { resolveChannelId } from '../../src/lib/apps/newsmix/lib/resolveChannel.js';
+import { channelNote } from '../../frontend/src/lib/apps/newsmix/lib/channelNotes.js';
+import { resolveChannelId } from '../../frontend/src/lib/apps/newsmix/lib/resolveChannel.js';
 
 const sources = [
 	{ channelId: -1001240262412, username: 'militaernews' },

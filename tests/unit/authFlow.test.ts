@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { externalRedirect, loginError, safeNext } from '../../src/lib/server/authFlow.js';
+import { externalRedirect, loginError, safeNext } from '../../frontend/src/lib/server/authFlow.js';
 
 describe('safeNext', () => {
 	test('keeps local paths including query strings', () => {

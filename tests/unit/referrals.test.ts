@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
-import { signedAccess } from '../../src/lib/server/access.js';
-import { referralId } from '../../src/lib/server/referrals.js';
+import { signedAccess } from '../../frontend/src/lib/server/access.js';
+import { referralId } from '../../frontend/src/lib/server/referrals.js';
 
 const savedToken = process.env.TELEGRAM_BOT_TOKEN;
 process.env.TELEGRAM_BOT_TOKEN = 'referral-test-token';
