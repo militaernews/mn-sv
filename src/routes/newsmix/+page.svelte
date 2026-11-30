@@ -9,6 +9,7 @@
 	import FluentSearch24Regular from '~icons/fluent/search-24-regular';
 	import FluentErrorCircle24Regular from '~icons/fluent/error-circle-24-regular';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
+	import IconTrash from '~icons/lucide/trash-2';
 	import { favoritesStore } from '#mix/stores/favorites.svelte';
 	import type { PageData, ActionData } from './$types';
 	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
@@ -104,10 +105,8 @@
 	</a>
 
 	<div class="flex shrink-0 items-center gap-1">
-		{#if data.session && data.user && data.user.isAdmin}
+		{#if data.user?.isAdmin}
 			<a href="/newsmix/pending" class="btn rounded-full btn-ghost btn-sm">Pending</a>
-		{:else if data.session && data.user}
-			<a href="/newsmix/submissions" class="btn rounded-full btn-ghost btn-sm">My submissions</a>
 		{/if}
 
 		<a href="/newsmix/network" class="btn rounded-full btn-ghost btn-sm">Network</a>
@@ -119,10 +118,10 @@
 			{/if}
 		</a>
 
-		{#if data.session && data.user}
-			<a href="/newsmix/auth/logout" class="btn rounded-full btn-ghost btn-sm">Logout</a>
+		{#if data.user}
+			<a href="/auth/logout" class="btn rounded-full btn-ghost btn-sm">Logout</a>
 		{:else}
-			<a href="/newsmix/auth/login" class="btn rounded-full btn-primary btn-sm">Login</a>
+			<a href="/login?next=%2Fnewsmix" class="btn rounded-full btn-primary btn-sm">Sign in</a>
 		{/if}
 	</div>
 </header>
@@ -266,6 +265,59 @@
 			</div>
 		{/if}
 	</div>
+{/if}
+
+{#if data.submissions}
+	<section class="tg-panel mt-4 p-4">
+		<div class="mb-3 flex items-center justify-between gap-2">
+			<h2 class="text-sm font-semibold">My submissions</h2>
+			<a href="/newsmix/channel/new" class="text-xs font-semibold text-primary hover:underline">
+				New channel →
+			</a>
+		</div>
+		{#if data.submissions.creations.length || data.submissions.edits.length}
+			<ul class="divide-y divide-base-300/40 text-sm">
+				{#each data.submissions.creations as submission (submission.id)}
+					<li class="flex items-center gap-2 py-2">
+						<span class="badge badge-sm badge-warning">{submission.status}</span>
+						<span class="min-w-0 flex-1 truncate">{submission.channelName}</span>
+						<form method="POST" action="?/deleteCreation" use:enhance>
+							<input type="hidden" name="id" value={submission.id} />
+							<button
+								type="submit"
+								class="btn btn-ghost px-1 text-base-content/40 btn-xs hover:text-error"
+								aria-label="Remove submission"
+							>
+								<IconTrash class="size-4" />
+							</button>
+						</form>
+					</li>
+				{/each}
+				{#each data.submissions.edits as submission (submission.id)}
+					<li class="flex items-center gap-2 py-2">
+						<span class="badge badge-sm badge-warning">{submission.status}</span>
+						<span class="min-w-0 flex-1 truncate">{submission.channelName}</span>
+						<a
+							href="/newsmix/channel/{submission.id}/edit"
+							class="text-xs font-semibold text-primary hover:underline">Edit</a
+						>
+						<form method="POST" action="?/deleteEdit" use:enhance>
+							<input type="hidden" name="id" value={submission.id} />
+							<button
+								type="submit"
+								class="btn btn-ghost px-1 text-base-content/40 btn-xs hover:text-error"
+								aria-label="Remove edit"
+							>
+								<IconTrash class="size-4" />
+							</button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="text-sm opacity-60">No submissions yet.</p>
+		{/if}
+	</section>
 {/if}
 
 <!-- Telegram-style floating "compose" button -->

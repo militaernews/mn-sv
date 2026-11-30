@@ -1,6 +1,14 @@
+import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { listSources } from '#mix/server/newsmixApi';
-import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import {
+	deletePendingCreation,
+	deletePendingEdit,
+	getPendingCreation,
+	getPendingEdit,
+	listSources,
+	listSubmissions
+} from '#mix/server/newsmixApi';
+import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 
 async function getChannelsWithAvatars(options: { name?: string; bias?: string } = {}) {
 	const results = await listSources(options);
@@ -22,13 +30,42 @@ async function getChannelsWithAvatars(options: { name?: string; bias?: string } 
 	}));
 }
 
+async function submissionsFor(userId: string | undefined) {
+	if (!userId) return null;
+	try {
+		const { creations, edits } = await listSubmissions(userId);
+		return {
+			creations: creations.map((item) => ({
+				id: item.id,
+				channelName: item.channelName,
+				status: item.status,
+				createdAt: item.createdAt
+			})),
+			edits: edits.map((item) => ({
+				id: item.id,
+				channelName: item.channelName,
+				status: item.status,
+				createdAt: item.createdAt
+			}))
+		};
+	} catch (err) {
+		console.error('Could not load submissions:', err);
+		return { creations: [], edits: [] };
+	}
+}
+
 export const load: PageServerLoad = async ({ url, locals }) => {
 	try {
 		const channels = await getChannelsWithAvatars({
 			name: url.searchParams.get('name') || undefined,
 			bias: url.searchParams.get('bias') || undefined
 		});
-		return { channels, user: locals.user, session: locals.session };
+		return {
+			channels,
+			user: locals.user,
+			session: locals.session,
+			submissions: await submissionsFor(locals.user?.id)
+		};
 	} catch (err) {
 		// A data-API outage should not turn the whole app into an error page.
 		console.error('Error loading channels:', err);
@@ -36,6 +73,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			channels: [],
 			user: locals.user,
 			session: locals.session,
+			submissions: await submissionsFor(locals.user?.id),
 			loadError: 'Channels are unavailable right now. Please try again later.'
 		};
 	}
@@ -54,5 +92,25 @@ export const actions: Actions = {
 			console.error('Search failed:', err);
 			return { success: false, error: 'Search failed. Please try again later.' };
 		}
+	},
+	deleteCreation: async ({ request, locals }) => {
+		if (!locals.user) return fail(401, { error: 'You must be logged in' });
+		const id = Number((await request.formData()).get('id'));
+		if (!Number.isInteger(id) || id <= 0) return fail(400, { error: 'Invalid submission ID' });
+		const submission = await getPendingCreation(id, locals.user.id);
+		if (!submission || submission.status !== 'pending') return fail(404, { error: 'Not found' });
+		if (submission.avatar) await deleteFileFromStorage(submission.avatar);
+		await deletePendingCreation(id);
+		return { success: true };
+	},
+	deleteEdit: async ({ request, locals }) => {
+		if (!locals.user) return fail(401, { error: 'You must be logged in' });
+		const id = Number((await request.formData()).get('id'));
+		if (!Number.isInteger(id) || id <= 0) return fail(400, { error: 'Invalid submission ID' });
+		const edit = await getPendingEdit(id, locals.user.id);
+		if (!edit || edit.status !== 'pending') return fail(404, { error: 'Not found' });
+		if (edit.avatar) await deleteFileFromStorage(edit.avatar);
+		await deletePendingEdit(id);
+		return { success: true };
 	}
 };
