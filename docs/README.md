@@ -32,6 +32,8 @@ instead of blank values when one is missing:
 
 - `MN_DATA_API_URL` — base URL of the server-side data API (no trailing slash needed).
 - `TELEGRAM_BOT_TOKEN` — shared bearer token for the data API and for signing site access passes.
+  `BACKEND_API_KEY` is accepted as an alternative for data API calls. On the data API host,
+  `MN_DATA_API_TOKENS` is a comma-separated allowlist of extra caller keys.
 - `SESSION_SECRET` — optional; falls back to `TELEGRAM_BOT_TOKEN` for site sessions.
 - `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` — storage figures on the
   health page. Without `S3_BUCKET` the storage panel reports "Unavailable".
