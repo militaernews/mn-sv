@@ -6,7 +6,9 @@ function base(): string {
 }
 
 function token(): string {
-	return process.env.TELEGRAM_BOT_TOKEN ?? '';
+	// The hosted data API accepts the shared backend key as well as the bot
+	// token. Prefer it so a rotated bot token cannot blank out admin metrics.
+	return process.env.BACKEND_API_KEY || process.env.TELEGRAM_BOT_TOKEN || '';
 }
 
 async function call(path: string, init: RequestInit = {}) {
