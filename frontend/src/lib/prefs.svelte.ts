@@ -9,6 +9,7 @@ const THEME_KEY = 'mn-sv:theme';
 /** Only the WebApp fields the theme needs; the real SDK has many more. */
 interface TelegramThemeApp {
 	colorScheme?: string;
+	version?: string;
 	themeParams?: Record<string, string>;
 	onEvent?: (event: string, handler: () => void) => void;
 	offEvent?: (event: string, handler: () => void) => void;
@@ -130,7 +131,10 @@ function applyScheme() {
 					? '#06142a'
 					: '#eef5fb';
 	}
-	if (tg && prefs.theme === 'system') {
+	// setHeaderColor/setBackgroundColor were added after WebApp 6.0. Calling
+	// them on older clients only produces console warnings and changes nothing.
+	const [major = 0, minor = 0] = (tg?.version ?? '0').split('.').map(Number);
+	if (tg && prefs.theme === 'system' && (major > 6 || (major === 6 && minor >= 1))) {
 		const header = tg.themeParams?.bg_color ?? (telegramDark ? '#06142a' : '#eef5fb');
 		tg.setHeaderColor?.(header);
 		tg.setBackgroundColor?.(header);
