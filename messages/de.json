@@ -376,5 +376,14 @@
 	"profileNotificationsUse3": "Neue Werkzeuge und wichtige Korrekturen",
 	"profileNotificationsTest": "Eine Testbenachrichtigung ist unterwegs.",
 	"profileNotificationsDenied": "Die Benachrichtigungsberechtigung wurde nicht erteilt.",
-	"vizText": "Nach Tags oder einem Referenzbild suchen."
+	"vizText": "Nach Tags oder einem Referenzbild suchen.",
+	"statsInsights": "Kanal-Einblicke",
+	"statsInsightsText": "Stündliche Reichweitenwerte und Engagement-Details für den deutschen Kanal.",
+	"statsUnlock": "Erfordert mindestens Pro.",
+	"statsUpgrade": "Einblicke freischalten",
+	"statsSubscribersTrend": "Abonnenten · letzte 24 Std.",
+	"statsGrowth": "Wachstum in 24 Std.",
+	"statsChatMentions": "Erwähnungen in Chats",
+	"statsChatForwards": "Weiterleitungen in Chats",
+	"statsNoHistory": "Noch keine Stundendaten – die erste Probe kommt mit dem nächsten Cron-Lauf."
 }

@@ -159,6 +159,13 @@ describe('site routes', () => {
 		expect(html).toContain('Channel stats');
 		expect(html).toMatch(/88[.,]187/);
 		expect(html).toMatch(/64[.,]417/);
+		expect(html).toContain('Requires a Pro pass');
+		const pro = await request('/newsmix/stats', {
+			headers: { cookie: accessCookie('pro', 9) }
+		});
+		const proHtml = await pro.text();
+		expect(proHtml).toContain('Citation index');
+		expect(proHtml).toContain('Mentions in chats');
 		expect(html).toContain('11.24%');
 	});
 

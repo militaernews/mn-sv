@@ -93,6 +93,35 @@ export async function recordEvent(input: EventInput): Promise<void> {
 	}
 }
 
+export interface ChannelStatSample {
+	at: number;
+	subscribers: number;
+	err: number;
+	err24: number;
+}
+
+export async function getChannelStats(username: string, hours = 24): Promise<ChannelStatSample[]> {
+	if (!base()) return [];
+	try {
+		const data = (await call(
+			`/channel-stats?username=${encodeURIComponent(username)}&hours=${hours}`
+		)) as { samples: ChannelStatSample[] };
+		return data.samples ?? [];
+	} catch {
+		return [];
+	}
+}
+
+export async function recordChannelStats(sample: {
+	username: string;
+	subscribers: number;
+	err: number;
+	err24: number;
+}): Promise<void> {
+	if (!base()) return;
+	await call('/channel-stats', { method: 'POST', body: JSON.stringify(sample) });
+}
+
 export interface PushSubscriptionRow {
 	endpoint: string;
 	p256dh: string;

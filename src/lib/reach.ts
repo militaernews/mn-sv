@@ -12,6 +12,8 @@ export const REACH = {
 	mentioningChannels: 654,
 	mentions: 11005,
 	forwards: 14180,
+	chatMentions: 12662,
+	chatForwards: 13539,
 	err: 2.09,
 	err24: 11.24
 };
