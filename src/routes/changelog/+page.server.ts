@@ -1,16 +1,8 @@
-import { marked } from 'marked';
-import changelog from '#lib/changelog.md?raw';
-import { formatDate } from '#lib/date.js';
+import { CHANGELOG, changesByScope } from '#lib/changelog.js';
 
 export const load = () => ({
-	sections: changelog
-		.split(/^## /m)
-		.slice(1)
-		.map((section) => {
-			const [date, ...body] = section.split('\n');
-			return {
-				date: formatDate(date.trim()),
-				html: marked.parse(body.join('\n').trim(), { async: false }) as string
-			};
-		})
+	releases: CHANGELOG.map((release) => ({
+		date: release.date,
+		groups: changesByScope(release)
+	}))
 });
