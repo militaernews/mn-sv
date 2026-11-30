@@ -398,11 +398,17 @@ describe('site routes', () => {
 			const deniedApi = await request('/api/admin/telemetry');
 			expect(deniedApi.status).toBe(403);
 			expect((await request('/admin/health')).status).toBe(403);
+			expect((await request('/admin/gifts')).status).toBe(403);
 			const adminCookie = accessCookie('admin', 42);
 			expect((await request('/admin', { headers: { cookie: adminCookie } })).status).toBe(200);
 			expect((await request('/admin/health', { headers: { cookie: adminCookie } })).status).toBe(
 				200
 			);
+			const gifts = await request('/admin/gifts', { headers: { cookie: adminCookie } });
+			expect(gifts.status).toBe(200);
+			const giftsHtml = await gifts.text();
+			expect(giftsHtml).toContain('Generate a code');
+			expect(giftsHtml).toContain('Use a custom code');
 			const health = await (
 				await request('/admin/health', { headers: { cookie: adminCookie } })
 			).text();
