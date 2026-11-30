@@ -1,0 +1,20 @@
+[Unit]
+Description="mn-sv MCP server (Rust image from CI)"
+After=local-fs.target network-online.target pgnet-network.service
+Wants=pgnet-network.service
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/mn-mcp:latest
+ContainerName=mn-mcp
+EnvironmentFile=%h/projects/mn-sv/backend/server/.env
+Environment=RUST_LOG=info
+Environment=PORT=3099
+PublishPort=127.0.0.1:3099:3099
+Network=pgnet.network
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

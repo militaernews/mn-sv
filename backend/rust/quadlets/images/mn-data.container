@@ -1,0 +1,19 @@
+[Unit]
+Description="mn-sv data API (Rust image from CI)"
+After=local-fs.target network-online.target pgnet-network.service
+Wants=pgnet-network.service
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/mn-data-api:latest
+ContainerName=mn-data
+EnvironmentFile=%h/projects/mn-sv/backend/server/.env
+Environment=RUST_LOG=info
+PublishPort=127.0.0.1:3793:3793
+Network=pgnet.network
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

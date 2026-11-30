@@ -1,0 +1,20 @@
+[Unit]
+Description="viz-rs api (Rust image from CI)"
+After=local-fs.target pgnet-network.service viz-qdrant.service viz-rustfs.service nn-db.service
+Wants=pgnet-network.service
+Requires=viz-qdrant.service viz-rustfs.service nn-db.service
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/viz-rs:latest
+ContainerName=viz-rs
+Volume=%h/projects/viz-rs/models:/app/models:ro,Z
+EnvironmentFile=%h/projects/viz-rs/.env
+PublishPort=3000:8080
+Network=pgnet.network
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target default.target

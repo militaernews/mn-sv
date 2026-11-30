@@ -35,3 +35,10 @@ cargo test --workspace
 Quadlets in `quadlets/` build the binaries from source into a shared `mn-rust-target` volume and
 then exec them. Copy them to `~/.config/containers/systemd/`, run `systemctl --user
 daemon-reload`, and restart the services.
+
+## CI-built images
+
+`.github/workflows/images.yml` builds one image per binary and pushes it to GHCR as
+`ghcr.io/militaernews/mn-sv/<name>:latest`. Use the units in `quadlets/images/` to run those
+images instead of compiling during container start. The GHCR packages must be public (or the host
+must authenticate) before switching the units over.
