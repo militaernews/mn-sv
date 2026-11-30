@@ -3,17 +3,17 @@
 The repo is organised by runtime role. Build configuration stays at the root so Vercel, Bun and
 SvelteKit keep working without changing the deployment target.
 
-| Folder      | What lives here                                                                      |
-| ----------- | ------------------------------------------------------------------------------------ |
-| `frontend/` | The SvelteKit site: routes, `$lib`, hooks, `static/` assets and app CSS.             |
-| `backend/`  | Server-side services: the Python data API, SQL schema/migrations and the MCP server. |
-| `bot/`      | Telegram auth bot and its container unit.                                            |
-| `brand/`    | Logos, masters, fonts and the brand generator.                                       |
-| `docs/`     | This map plus the bilingual handbook (`handbook/`).                                  |
-| `tests/`    | Unit and end-to-end tests for the SvelteKit app.                                     |
-| `apps/`     | Standalone variants of viz, geo and chart, still deployed as separate apps.          |
-| `tg-nn/`    | The collector/news monorepo imported with its history.                               |
-| `todo/`     | Research captures (for example the TGStat pages).                                    |
+| Folder      | What lives here                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| `frontend/` | The SvelteKit site: routes, `$lib`, hooks, `static/` assets and app CSS.                    |
+| `backend/`  | Rust backend workspace (`rust/`) plus SQL schema/migrations and the Newsmix Drizzle schema. |
+| `bot/`      | Telegram auth bot and its container unit.                                                   |
+| `brand/`    | Logos, masters, fonts and the brand generator.                                              |
+| `docs/`     | This map plus the bilingual handbook (`handbook/`).                                         |
+| `tests/`    | Unit and end-to-end tests for the SvelteKit app.                                            |
+| `apps/`     | Standalone variants of viz, geo and chart, still deployed as separate apps.                 |
+| `tg-nn/`    | The collector/news monorepo imported with its history.                                      |
+| `todo/`     | Research captures (for example the TGStat pages).                                           |
 
 ## Why this shape
 
@@ -50,4 +50,3 @@ quadlet's `WorkingDir`/`EnvironmentFile` and restart the service; the schema is 
   paths are part of the deployment on the server.
 - Move `messages/` and `project.inlang/` under `frontend/i18n/` so all front-end sources sit in one
   folder; the Inlang path pattern would need to change with it.
-- Split `backend/mcp` into its own package if it gains more services; it is already a workspace.
