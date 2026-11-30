@@ -89,9 +89,6 @@
 	<SeoHead {title} {description} path="/brand" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<a href="/" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-			← {s('navHome')}
-		</a>
 		<h1 class="mt-5 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
 			{title}
 		</h1>

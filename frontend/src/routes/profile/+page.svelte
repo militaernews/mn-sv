@@ -184,9 +184,6 @@
 {#key localeState.value}
 	<SeoHead title={s('profileTitle')} description={s('profileText')} path="/profile" />
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<a href="/" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-			← {s('navHome')}
-		</a>
 		<h1
 			class="mt-5 flex items-center gap-3 text-3xl font-extrabold text-[var(--strong)] sm:text-4xl"
 		>
@@ -250,10 +247,10 @@
 							</a>
 						</div>
 					</div>
-					<div
-						class="usage-hatch relative h-9 flex-1 overflow-hidden rounded-lg border border-[var(--line)]"
-					>
-						{#if !data.usage.unlimited}
+					{#if !data.usage.unlimited}
+						<div
+							class="usage-hatch relative h-9 flex-1 overflow-hidden rounded-lg border border-[var(--line)]"
+						>
 							<div
 								class="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
 								style="width: {daily.fraction * 100}%"
@@ -263,15 +260,13 @@
 								style="left: {daily.projectedFraction * 100}%"
 								title="{s('profileProjected')}: {projectedLeft}%"
 							></div>
-						{:else}
-							<div class="absolute inset-0 bg-[var(--accent-soft)] opacity-40"></div>
-						{/if}
-						<span
-							class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[var(--strong)]"
-						>
-							↻ {resetIn}
-						</span>
-					</div>
+							<span
+								class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[var(--strong)]"
+							>
+								↻ {resetIn}
+							</span>
+						</div>
+					{/if}
 				</div>
 				{#if !data.usage.unlimited}
 					<p class="mt-3 text-xs text-[var(--muted)]">

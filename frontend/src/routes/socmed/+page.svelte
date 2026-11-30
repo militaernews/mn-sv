@@ -36,10 +36,6 @@
 	<SeoHead title={s('socmedTitle')} description={s('socmedText')} path="/socmed" />
 
 	<main class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
-		<a href="/" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-			← {s('navHome')}
-		</a>
-
 		<section
 			class="about-rise mt-5 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm"
 		>

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconSend from '~icons/lucide/send';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -71,12 +70,6 @@
 {#key localeState.value}
 	<SeoHead title={s('loginTitle')} description={s('loginLead')} path="/login" />
 	<main class="relative mx-auto flex max-w-md flex-col justify-center px-4 py-12 sm:py-16">
-		<a
-			href="/"
-			class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
-		>
-			<IconArrowLeft class="size-4" aria-hidden="true" /> MilitärNews
-		</a>
 		<div class="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8">
 			<div class="flex flex-col items-center text-center">
 				<span
