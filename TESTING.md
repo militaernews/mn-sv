@@ -36,7 +36,7 @@ runs on the same ref are cancelled.
 | `tests/unit/date.test.ts`                        | English month formatting in German and English headings                                                             |
 | `tests/unit/data.test.ts`, `exportFonts.test.ts` | Data helpers and font export pipeline                                                                               |
 | `tests/e2e/site.test.ts`                         | Real dev server: routes, access gate, request ids, error page, API auth, brand render, Newsmix, admin/editor gating |
-| `mcp/test/mcp.test.ts`                           | HTTP JSON-RPC methods, limits and tool responses                                                                    |
+| `backend/mcp/test/mcp.test.ts`                   | HTTP JSON-RPC methods, limits and tool responses                                                                    |
 
 `tests/setup.ts` stubs the iconify virtual modules for unit tests (they only exist through Vite)
 and clears `DATABASE_URL`/`MN_DATA_API_URL` so nothing reaches a real database or server.
@@ -63,5 +63,5 @@ and clears `DATABASE_URL`/`MN_DATA_API_URL` so nothing reaches a real database o
 
 ## Adding a test to CI
 
-Nothing to register: `bun test tests/unit`, `bun test tests/e2e` and `bun test` inside `mcp/`
+Nothing to register: `bun test tests/unit`, `bun test tests/e2e` and `bun test` inside `backend/mcp/`
 discover `*.test.ts` automatically, and `bun run ci` runs all three.

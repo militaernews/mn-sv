@@ -14,8 +14,8 @@ Source files and the generator for MilitärNews branding.
 ## Logos
 
 `bun run logos` rebuilds every SVG from `brand/logos/<name>/brand.json` with `generator/brand.py`
-and copies them to `static/img/<name>.svg`. The main logo is also written to `static/icon.svg`, and
-`render-icons.ts` makes `static/icon.png`, `static/favicon.png` and `static/img/mn-social.png`.
+and copies them to `frontend/static/img/<name>.svg`. The main logo is also written to `frontend/static/icon.svg`, and
+`render-icons.ts` makes `frontend/static/icon.png`, `frontend/static/favicon.png` and `frontend/static/img/mn-social.png`.
 
 A `brand.json` can set `name`, `icon`, `tagline`, `tags`, `wordmark` (lines drawn over the radar),
 `center_wordmark` and `out`. Icons are either built into `generator/brand/icons/` or a path to an
@@ -25,4 +25,4 @@ MilitärNews logo; `MILITÄR NEWS` is generated with `wordmark: ["MILITÄR", "NE
 
 The generator's own tests: `cd brand/generator/brand && pytest`.
 
-These are masters. Web assets live in `static/`; do not ship XCF/OTF sources to the browser.
+These are masters. Web assets live in `frontend/static/`; do not ship XCF/OTF sources to the browser.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { applyExportFonts } from '../../src/lib/apps/exportFonts.js';
+import { applyExportFonts } from '../../frontend/src/lib/apps/exportFonts.js';
 
 function element(tag: string, className = '', namespaceURI = 'http://www.w3.org/1999/xhtml') {
 	return {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import manifest from '../../static/manifest.json';
+import manifest from '../../frontend/static/manifest.json';
 
 describe('PWA manifest', () => {
 	test('is standalone with installable icons', () => {

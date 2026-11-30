@@ -47,7 +47,7 @@ export async function POST({ request, cookies }) {
 	let fontData = '';
 	let fontBuffer: ArrayBuffer | undefined;
 	try {
-		const bytes = await readFile(resolve(process.cwd(), 'static/fonts', fontFile));
+		const bytes = await readFile(resolve(process.cwd(), 'frontend/static/fonts', fontFile));
 		fontData = bytes.toString('base64');
 		fontBuffer = Uint8Array.from(bytes).buffer;
 	} catch {

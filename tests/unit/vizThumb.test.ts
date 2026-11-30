@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { proxyThumbUrl } from '../../src/lib/apps/viz/lib/SearchHit.js';
+import { proxyThumbUrl } from '../../frontend/src/lib/apps/viz/lib/SearchHit.js';
 
 describe('viz thumbnails', () => {
 	test('routes backend thumbnail URLs through the site', () => {

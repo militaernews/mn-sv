@@ -2,7 +2,7 @@ bun.lock
 .svelte-kit
 build
 .vercel
-static
+frontend/static
 vercel.json
 tg-nn
 todo

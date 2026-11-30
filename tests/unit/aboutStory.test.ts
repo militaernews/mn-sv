@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ABOUT_STORY } from '../../src/lib/aboutStory.js';
+import { ABOUT_STORY } from '../../frontend/src/lib/aboutStory.js';
 
 describe('about story', () => {
 	test('both languages have a headline, lead and two sections', () => {

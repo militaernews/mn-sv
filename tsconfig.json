@@ -5,13 +5,14 @@
 		"strict": true,
 		"types": ["$app/types", "unplugin-icons/types/svelte"],
 		"paths": {
-			"#geo/*": ["./src/lib/apps/geo/lib/*"],
-			"#lib/*": ["./src/lib/*"],
-			"#chart/*": ["./src/lib/apps/chart/lib/*"],
-			"#viz/*": ["./src/lib/apps/viz/lib/*"],
-			"#mix/*": ["./src/lib/apps/newsmix/lib/*"]
+			"#geo/*": ["./frontend/src/lib/apps/geo/lib/*"],
+			"#lib/*": ["./frontend/src/lib/*"],
+			"#chart/*": ["./frontend/src/lib/apps/chart/lib/*"],
+			"#viz/*": ["./frontend/src/lib/apps/viz/lib/*"],
+			"#mix/*": ["./frontend/src/lib/apps/newsmix/lib/*"],
+			"#drizzle/*": ["./backend/newsmix/drizzle/*"]
 		}
 	},
-	"include": ["src", "vite.config.ts"],
-	"exclude": ["src/service-worker"]
+	"include": ["frontend/src", "vite.config.ts"],
+	"exclude": ["frontend/src/service-worker"]
 }

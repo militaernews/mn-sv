@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ATTRIBUTIONS, ATTRIBUTION_GROUPS } from '../../src/lib/attributions.js';
+import { ATTRIBUTIONS, ATTRIBUTION_GROUPS } from '../../frontend/src/lib/attributions.js';
 
 const groups = ATTRIBUTION_GROUPS.map((group) => group.key);
 

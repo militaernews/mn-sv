@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { renderBrandSvg } from '../../src/lib/brandTemplate.js';
+import { renderBrandSvg } from '../../frontend/src/lib/brandTemplate.js';
 
 const base = {
 	line1: 'MILITÄR',
@@ -36,14 +36,14 @@ describe('brand template', () => {
 	});
 
 	test('draws glyph outlines in PNG mode', async () => {
-		const fontBuffer = await Bun.file('static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+		const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
 		const svg = renderBrandSvg({ ...base, line1: 'Ä–G', fontBuffer, outlineText: true });
 		expect(svg).not.toContain('<text');
 		expect((svg.match(/<path/g) ?? []).length).toBeGreaterThan(4);
 	});
 
 	test('shrinks long lines to fit the canvas', async () => {
-		const fontBuffer = await Bun.file('static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+		const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
 		const short = fontSize(renderBrandSvg({ ...base, fontBuffer }));
 		const long = fontSize(
 			renderBrandSvg({ ...base, line1: 'MILITÄR–NEWS MILITÄR–NEWS MILITÄR–NEWS', fontBuffer })
@@ -53,7 +53,7 @@ describe('brand template', () => {
 	});
 
 	test('keeps descenders inside the canvas', async () => {
-		const fontBuffer = await Bun.file('static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+		const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
 		const svg = renderBrandSvg({ ...base, line2: 'ÄÖÜß g', fontBuffer, outlineText: true });
 		const baselines = [...svg.matchAll(/<path d="[^"]*" fill="#f2fbff"/g)].length;
 		expect(baselines).toBeGreaterThan(0);
@@ -62,7 +62,7 @@ describe('brand template', () => {
 });
 
 test('umlaut glyphs do not inflate the layout of later lines', async () => {
-	const fontBuffer = await Bun.file('static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+	const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
 	const svg = renderBrandSvg({
 		...base,
 		line1: 'ä',
@@ -81,7 +81,7 @@ test('umlaut glyphs do not inflate the layout of later lines', async () => {
 
 test('login sessions are signed and expire', async () => {
 	const { createSession, readSession, clearSession, verifyTelegramLogin } =
-		await import('../../src/lib/server/auth.js');
+		await import('../../frontend/src/lib/server/auth.js');
 	process.env.SESSION_SECRET = 'test-secret';
 	const store = new Map<string, string>();
 	const cookies = {
@@ -101,7 +101,7 @@ test('login sessions are signed and expire', async () => {
 
 test('telegram login callbacks are verified', async () => {
 	const { createHash, createHmac } = await import('node:crypto');
-	const { verifyTelegramLogin } = await import('../../src/lib/server/auth.js');
+	const { verifyTelegramLogin } = await import('../../frontend/src/lib/server/auth.js');
 	const token = 'test-bot-token';
 	const params = new URLSearchParams({ id: '7', first_name: 'Ana', auth_date: '1' });
 	const check = [...params.entries()]

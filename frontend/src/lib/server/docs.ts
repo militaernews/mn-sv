@@ -2,25 +2,17 @@ import { Marked, type Tokens } from 'marked';
 import { DOCS, type DocMeta } from '../docs.js';
 import type { Lang } from '../projects.js';
 
-const SOURCES: Record<Lang, Record<string, string>> = {
-	de: import.meta.glob('../docs/*.md', {
-		query: '?raw',
-		import: 'default',
-		eager: true
-	}) as Record<string, string>,
-	en: import.meta.glob('../docs/en/*.md', {
-		query: '?raw',
-		import: 'default',
-		eager: true
-	}) as Record<string, string>
-};
-
-export interface Doc extends DocMeta {
-	lang: Lang;
-	title: string;
-	html: string;
-	toc: { id: string; text: string }[];
-}
+/** Handbook markdown lives in the repo-level docs/ folder. */
+const SOURCES = import.meta.glob('../../../../docs/handbook/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+}) as Record<string, string>;
+const SOURCES_EN = import.meta.glob('../../../../docs/handbook/en/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+}) as Record<string, string>;
 
 const escape = (text: string) =>
 	text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -40,7 +32,6 @@ const plain = (text: string) =>
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
 		.trim();
 
-/** Links between the handbook files and to their pictures, as served on this site */
 function rewrite(href: string) {
 	if (/^[a-z]+:/i.test(href) || href.startsWith('#')) return href;
 	const [path, hash] = href.split('#');
@@ -92,10 +83,23 @@ function render(source: string, lang: Lang) {
 	return { html, toc };
 }
 
-/** One page in one language; both languages are shipped so the header switch is instant. */
+export interface Doc extends DocMeta {
+	lang: Lang;
+	title: string;
+	html: string;
+	toc: { id: string; text: string }[];
+}
+
+function sourceFor(lang: Lang, slug: string): string | undefined {
+	const sources = lang === 'en' ? SOURCES_EN : SOURCES;
+	const key = Object.keys(sources).find((path) => path.endsWith(`/${slug}.md`));
+	return key ? sources[key] : undefined;
+}
+
+/** One page in one language; both languages are shipped so the switch is instant. */
 export function loadDoc(slug: string, lang: Lang): Doc | undefined {
 	const meta = DOCS.find((doc) => doc.slug === slug);
-	const source = SOURCES[lang][`../docs/${lang === 'en' ? 'en/' : ''}${slug}.md`];
+	const source = sourceFor(lang, slug);
 	if (!meta || source === undefined) return undefined;
 	// The first heading becomes the page title, the rest is the body
 	const match = source.match(/^#\s+(.+)\n/m);
