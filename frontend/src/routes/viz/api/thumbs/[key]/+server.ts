@@ -1,4 +1,4 @@
-import { proxyToBackend } from '#viz/server/backend';
+import { proxyToBackend } from '#lib/server/backend.js';
 import type { RequestHandler } from './$types';
 
 /** Same-origin thumbnail proxy: the browser never contacts viz-rs's private host. */
