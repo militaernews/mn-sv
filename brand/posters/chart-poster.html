@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, initial-scale=1" />
+<title>Diagramme — MilitärNews</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #06142a;
+    color: #e6f6ff;
+    position: relative;
+  }
+  /* Radar field */
+  .field { position: absolute; inset: 0; overflow: hidden; }
+  .field::before {
+    content: ""; position: absolute; left: 540px; top: 470px;
+    width: 1500px; height: 1500px; transform: translate(-50%, -50%);
+    background: radial-gradient(circle,
+      rgba(46,197,255,.18) 0%, rgba(12,58,107,.14) 38%, rgba(6,20,42,0) 70%);
+  }
+  .ring {
+    position: absolute; left: 540px; top: 470px; border: 1px solid rgba(95,208,255,.13);
+    border-radius: 50%; transform: translate(-50%, -50%);
+  }
+  .r1 { width: 380px; height: 380px; } .r2 { width: 700px; height: 700px; }
+  .r3 { width: 1040px; height: 1040px; } .r4 { width: 1400px; height: 1400px; }
+  .sweep {
+    position: absolute; left: 540px; top: 470px; width: 1400px; height: 1400px;
+    transform: translate(-50%, -50%);
+    background: conic-gradient(from 200deg at 50% 50%,
+      rgba(46,197,255,0) 0deg, rgba(46,197,255,.07) 26deg, rgba(46,197,255,0) 60deg);
+    border-radius: 50%;
+  }
+  .grid {
+    position: absolute; inset: 0; opacity: .18;
+    background-image:
+      linear-gradient(rgba(95,208,255,.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(95,208,255,.10) 1px, transparent 1px);
+    background-size: 90px 90px;
+    -webkit-mask-image: radial-gradient(circle at 50% 35%, #000 10%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 35%, #000 10%, transparent 72%);
+  }
+  .content { position: relative; z-index: 1; height: 100%; padding: 72px 84px 66px; display: flex; flex-direction: column; }
+
+  /* Brand line */
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand-mark { width: 58px; height: 58px; flex: none; }
+  .brand-name { font-size: 25px; font-weight: 800; letter-spacing: .22em; color: #9be7ff; }
+  .brand-sub { margin-top: 4px; font-size: 16px; letter-spacing: .32em; color: #6f93b3; text-transform: uppercase; }
+  .rule { margin-top: 30px; height: 2px; width: 100%; background: linear-gradient(90deg, #2ec5ff, rgba(46,197,255,0)); }
+
+  /* Hero */
+  .hero { margin-top: 56px; text-align: center; }
+  .icon-wrap {
+    width: 250px; height: 250px; margin: 0 auto; display: grid; place-items: center;
+    border-radius: 50%; box-shadow: 0 0 90px rgba(46,197,255,.22), 0 24px 70px rgba(0,0,0,.5);
+    background: rgba(6,20,42,.55); border: 1px solid rgba(95,208,255,.22);
+  }
+  .icon-wrap img, .icon-wrap svg { width: 218px; height: 218px; display: block; border-radius: 50%; }
+  .audience {
+    margin-top: 34px; display: inline-block; padding: 9px 22px; border-radius: 999px;
+    background: rgba(46,197,255,.10); border: 1px solid rgba(46,197,255,.35);
+    color: #9be7ff; font-size: 19px; font-weight: 700; letter-spacing: .06em;
+  }
+  .name {
+    margin-top: 18px; font-size: 104px; line-height: 1.02; font-weight: 900;
+    letter-spacing: -.04em; color: #f2fbff; text-shadow: 0 8px 40px rgba(0,0,0,.45);
+  }
+  .tagline {
+    margin: 18px auto 0; max-width: 860px; font-size: 34px; line-height: 1.25;
+    font-weight: 650; color: #2ec5ff;
+  }
+
+  /* Features */
+  .features { margin-top: 52px; display: grid; gap: 20px; }
+  .feature { display: flex; align-items: flex-start; gap: 20px; }
+  .check {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; margin-top: 2px;
+    background: rgba(46,197,255,.14); border: 1px solid rgba(46,197,255,.45);
+    display: grid; place-items: center; color: #9be7ff; font-size: 22px; font-weight: 900;
+  }
+  .feature span { font-size: 26px; line-height: 1.35; color: #dbeefb; }
+
+  /* Footer CTA */
+  .foot { margin-top: auto; }
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    height: 92px; border-radius: 999px; background: #2ec5ff; color: #04152b;
+    font-size: 30px; font-weight: 800; letter-spacing: -.01em;
+    box-shadow: 0 18px 48px rgba(46,197,255,.28);
+  }
+  .cta .url { font-weight: 600; font-size: 24px; opacity: .72; }
+  .bottom {
+    margin-top: 28px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 17px; letter-spacing: .14em; color: #6f93b3; text-transform: uppercase;
+  }
+  .bottom b { color: #9be7ff; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="field">
+    <div class="sweep"></div>
+    <div class="ring r4"></div><div class="ring r3"></div>
+    <div class="ring r2"></div><div class="ring r1"></div>
+    <div class="grid"></div>
+  </div>
+  <div class="content">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 512 512"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
+	<radialGradient id="screen" cx=".45" cy=".4" r=".7">
+		<stop offset="0" stop-color="#1f6fae"/><stop offset=".55" stop-color="#0c3a6b"/><stop offset="1" stop-color="#061a36"/>
+	</radialGradient>
+	<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+		<stop offset="0" stop-color="#2ec5ff" stop-opacity="0"/><stop offset="1" stop-color="#2ec5ff" stop-opacity=".35"/>
+	</linearGradient>
+	<linearGradient id="col" x1="0" x2="1">
+		<stop offset="0" stop-color="#04122a" stop-opacity=".95"/><stop offset=".5" stop-color="#0d3768" stop-opacity=".9"/><stop offset="1" stop-color="#04122a" stop-opacity=".95"/>
+	</linearGradient>
+	<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+		<feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+	</filter>
+</defs><rect width="512" height="512" fill="#1b1029"/><circle cx="256" cy="256" r="240" fill="url(#screen)"/><circle cx="256" cy="256" r="60.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="256" cy="256" r="120.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="256" cy="256" r="180.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><line x1="256" y1="256" x2="496.0" y2="256.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="463.8" y2="376.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="376.0" y2="463.8" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="256.0" y2="496.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="136.0" y2="463.8" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="48.2" y2="376.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="16.0" y2="256.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="48.2" y2="136.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="136.0" y2="48.2" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="256.0" y2="16.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="376.0" y2="48.2" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="463.8" y2="136.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><path d="M256 256L214.3 19.6A240 240 0 0 1 439.9 101.7Z" fill="url(#sweep)"/><line x1="256" y1="256" x2="439.9" y2="101.7" stroke="#9be7ff" stroke-opacity=".8" stroke-width="2.5"/><circle cx="330.4" cy="127.1" r="5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="277.7" cy="174.9" r="3.5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="98.1" cy="198.5" r="4" fill="#8fe6ff" filter="url(#glow)"/><circle cx="141.7" cy="322.0" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="422.3" cy="352.0" r="4.5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="221.8" cy="449.8" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="357.5" cy="219.1" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="256" cy="256" r="231.0" fill="none" stroke="#7fdcff" stroke-opacity=".45" stroke-width="6" stroke-dasharray="1.5 10.60"/><circle cx="256" cy="256" r="240" fill="none" stroke="#2ec5ff" stroke-opacity=".7" stroke-width="3"/><g/><g transform="translate(51.75999999999999 143.0) scale(0.92)" fill="none" stroke="#f2fbff" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" filter="url(#glow)"><path transform="translate(0.0 0)" d="M0 100V0L36 60L72 0V100"/><path transform="translate(94.0 0)" d="M0 0V100"/><path transform="translate(116.0 0)" d="M0 0V100H56"/><path transform="translate(194.0 0)" d="M0 0V100"/><path transform="translate(216.0 0)" d="M0 0H62M31 0V100"/><path transform="translate(300.0 0)" d="M0 100L31 0L62 100"/><path transform="translate(384.0 0)" d="M0 100V0H46Q60 0 60 14V36Q60 50 46 50H0M30 50L60 100"/></g><g transform="translate(106.04000000000002 257.0) scale(0.92)" fill="none" stroke="#f2fbff" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" filter="url(#glow)"><path transform="translate(0.0 0)" d="M0 100V0L60 100V0"/><path transform="translate(82.0 0)" d="M56 0H0V100H56M0 50H44"/><path transform="translate(160.0 0)" d="M0 0L20 100L42 30L64 100L84 0"/><path transform="translate(266.0 0)" d="M60 0H10Q0 0 0 10V40Q0 50 10 50H50Q60 50 60 60V90Q60 100 50 100H0"/></g></svg></svg>
+      <div>
+        <div class="brand-name">MILITÄRNEWS</div>
+        <div class="brand-sub">Tools for editors</div>
+      </div>
+    </div>
+    <div class="rule"></div>
+
+    <div class="hero">
+      <div class="icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
+	<radialGradient id="screen" cx=".45" cy=".4" r=".7">
+		<stop offset="0" stop-color="#1f6fae"/><stop offset=".55" stop-color="#0c3a6b"/><stop offset="1" stop-color="#061a36"/>
+	</radialGradient>
+	<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+		<stop offset="0" stop-color="#2ec5ff" stop-opacity="0"/><stop offset="1" stop-color="#2ec5ff" stop-opacity=".35"/>
+	</linearGradient>
+	<linearGradient id="col" x1="0" x2="1">
+		<stop offset="0" stop-color="#04122a" stop-opacity=".95"/><stop offset=".5" stop-color="#0d3768" stop-opacity=".9"/><stop offset="1" stop-color="#04122a" stop-opacity=".95"/>
+	</linearGradient>
+	<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+		<feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+	</filter>
+</defs><rect width="512" height="512" fill="#1b1029"/><circle cx="256" cy="256" r="240" fill="url(#screen)"/><circle cx="256" cy="256" r="60.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="256" cy="256" r="120.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="256" cy="256" r="180.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><line x1="256" y1="256" x2="496.0" y2="256.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="463.8" y2="376.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="376.0" y2="463.8" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="256.0" y2="496.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="136.0" y2="463.8" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="48.2" y2="376.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="16.0" y2="256.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="48.2" y2="136.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="136.0" y2="48.2" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="256.0" y2="16.0" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="256" y1="256" x2="376.0" y2="48.2" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><line x1="256" y1="256" x2="463.8" y2="136.0" stroke="#5fd0ff" stroke-opacity="0.13" stroke-width="1.5"/><path d="M256 256L214.3 19.6A240 240 0 0 1 439.9 101.7Z" fill="url(#sweep)"/><line x1="256" y1="256" x2="439.9" y2="101.7" stroke="#9be7ff" stroke-opacity=".8" stroke-width="2.5"/><circle cx="330.4" cy="127.1" r="5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="277.7" cy="174.9" r="3.5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="98.1" cy="198.5" r="4" fill="#8fe6ff" filter="url(#glow)"/><circle cx="141.7" cy="322.0" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="422.3" cy="352.0" r="4.5" fill="#8fe6ff" filter="url(#glow)"/><circle cx="221.8" cy="449.8" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="357.5" cy="219.1" r="3" fill="#8fe6ff" filter="url(#glow)"/><circle cx="256" cy="256" r="231.0" fill="none" stroke="#7fdcff" stroke-opacity=".45" stroke-width="6" stroke-dasharray="1.5 10.60"/><circle cx="256" cy="256" r="240" fill="none" stroke="#2ec5ff" stroke-opacity=".7" stroke-width="3"/><g filter="url(#glow)"><rect x="130" y="280" width="64" height="140" rx="8" fill="url(#col)" stroke="#bdefff" stroke-width="8"/><rect x="224" y="210" width="64" height="210" rx="8" fill="url(#col)" stroke="#bdefff" stroke-width="8"/><rect x="318" y="130" width="64" height="290" rx="8" fill="url(#col)" stroke="#bdefff" stroke-width="8"/><path d="M150 260 L256 180 L360 100" fill="none" stroke="#2ec5ff" stroke-width="12" stroke-linecap="round"/></g></svg></div>
+      <div class="audience">Für die Redaktion</div>
+      <div class="name">Diagramme</div>
+      <p class="tagline">Zahlen auf einen Blick, als Bild für den Kanal</p>
+    </div>
+
+    <div class="features">
+      <div class="feature"><span class="check">✓</span><span>Balken-, Linien- und weitere Diagramme</span></div>
+      <div class="feature"><span class="check">✓</span><span>Farben und Schrift passend zu den Kanälen</span></div>
+      <div class="feature"><span class="check">✓</span><span>Download als Bild, direkt im Browser</span></div>
+      <div class="feature"><span class="check">✓</span><span>Auch als Mini-App im Vorschlags-Bot</span></div>
+    </div>
+
+    <div class="foot">
+      <div class="cta">
+        <span>Diagramm erstellen</span>
+        <span class="url">militaernews.vercel.app/chart</span>
+      </div>
+      <div class="bottom">
+        <span><b>MilitärNews</b> · Open Web Tools</span>
+        <span>OSINT · Research · Graphics</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
