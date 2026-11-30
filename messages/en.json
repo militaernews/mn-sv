@@ -376,5 +376,14 @@
 	"profileNotificationsUse3": "New tools and important fixes",
 	"profileNotificationsTest": "A test notification is on its way.",
 	"profileNotificationsDenied": "Notification permission was not granted.",
-	"vizText": "Search by tags or a reference image."
+	"vizText": "Search by tags or a reference image.",
+	"statsInsights": "Channel insights",
+	"statsInsightsText": "Hourly reach samples and engagement detail for the German channel.",
+	"statsUnlock": "Requires a Pro pass or higher.",
+	"statsUpgrade": "Unlock insights",
+	"statsSubscribersTrend": "Subscribers · last 24 h",
+	"statsGrowth": "Growth in 24 h",
+	"statsChatMentions": "Mentions in chats",
+	"statsChatForwards": "Forwards in chats",
+	"statsNoHistory": "No hourly samples yet — the first one arrives with the next cron run."
 }

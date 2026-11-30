@@ -43,6 +43,10 @@ SCHEMA = (
     """create table if not exists mn_favorites (
          user_id text not null, channel_id bigint not null,
          primary key (user_id, channel_id))""",
+    """create table if not exists mn_channel_stats (
+         username text not null, recorded_at bigint not null,
+         subscribers integer, err real, err24 real,
+         primary key (username, recorded_at))""",
     """create table if not exists mn_push_subscriptions (
          user_id text not null, endpoint text not null,
          p256dh text not null, auth text not null,
@@ -177,6 +181,29 @@ class Handler(BaseHTTPRequestHandler):
         conn = psycopg2.connect(DATABASE_URL)
         try:
             with conn.cursor() as cur:
+                if url.path == "/channel-stats":
+                    username = query.get("username", [""])[0][:128]
+                    if not username:
+                        return self.reply(400, {"error": "missing username"})
+                    try:
+                        hours = min(max(int(query.get("hours", ["24"])[0]), 1), 168)
+                    except ValueError:
+                        hours = 24
+                    since = int(datetime.now(timezone.utc).timestamp()) - hours * 3600
+                    cur.execute(
+                        """select recorded_at, subscribers, err, err24 from mn_channel_stats
+                           where username=%s and recorded_at>=%s order by recorded_at""",
+                        (username, since),
+                    )
+                    return self.reply(
+                        200,
+                        {
+                            "samples": [
+                                {"at": row[0], "subscribers": row[1], "err": row[2], "err24": row[3]}
+                                for row in cur.fetchall()
+                            ]
+                        },
+                    )
                 if url.path == "/push/all":
                     cur.execute(
                         """select user_id, endpoint, p256dh, auth, plan
@@ -569,6 +596,23 @@ class Handler(BaseHTTPRequestHandler):
                     )
                     conn.commit()
                     return self.reply(200, {"ok": True})
+                if url.path == "/channel-stats":
+                    username = str(data.get("username") or "")[:128]
+                    subscribers = int(data.get("subscribers") or 0)
+                    if not username or subscribers <= 0:
+                        return self.reply(400, {"error": "missing fields"})
+                    err = float(data.get("err") or 0)
+                    err24 = float(data.get("err24") or 0)
+                    now = int(datetime.now(timezone.utc).timestamp())
+                    cur.execute(
+                        """insert into mn_channel_stats (username, recorded_at, subscribers, err, err24)
+                           values (%s, %s, %s, %s, %s)
+                           on conflict (username, recorded_at) do update set
+                             subscribers=excluded.subscribers, err=excluded.err, err24=excluded.err24""",
+                        (username, now, subscribers, err, err24),
+                    )
+                    conn.commit()
+                    return self.reply(200, {"ok": True, "at": now})
                 if url.path == "/push":
                     user_id = str(data.get("userId") or "")[:128]
                     endpoint = str(data.get("endpoint") or "")[:1000]
