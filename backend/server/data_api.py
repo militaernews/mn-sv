@@ -22,6 +22,9 @@ from host_metrics import host_metrics
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+# Extra shared keys (comma separated) accepted from hosted callers. Lets the
+# deployment rotate its bot token without taking the data API offline.
+TOKENS = {TOKEN, *{value.strip() for value in os.getenv("MN_DATA_API_TOKENS", "").split(",") if value.strip()}}
 PORT = int(os.getenv("PORT", "3793"))
 DAY = timedelta(days=1)
 
@@ -88,7 +91,8 @@ def authorize(handler: BaseHTTPRequestHandler) -> bool:
     header = handler.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
         return False
-    return hmac.compare_digest(header[7:].strip(), TOKEN)
+    supplied = header[7:].strip()
+    return any(hmac.compare_digest(supplied, known) for known in TOKENS)
 
 
 def payload(handler: BaseHTTPRequestHandler) -> dict:
