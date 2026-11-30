@@ -392,5 +392,11 @@
 	"socmedBookmarklet": "Bookmarklet-Code",
 	"socmedPages": "Werkzeug-Seiten",
 	"socmedPagesText": "Plattform oder Suchart wählen, um die Werkzeuge zu sehen.",
-	"socmedSourceNote": "Aus dem öffentlichen OSINT Toolkit übernommen und für diese Seite aufbereitet."
+	"socmedSourceNote": "Aus dem öffentlichen OSINT Toolkit übernommen und für diese Seite aufbereitet.",
+	"adminHealthCpu": "CPU-Auslastung",
+	"adminHealthMemory": "Speicher belegt",
+	"adminHealthDisk": "Festplatte belegt",
+	"adminHealthUptime": "Laufzeit",
+	"adminHealthChecked": "Geprüft um",
+	"adminHealthAvailable": "verfügbar"
 }

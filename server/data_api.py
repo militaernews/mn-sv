@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlparse
 import psycopg2
 
 import newsmix_routes
+from host_metrics import host_metrics
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
@@ -275,6 +276,8 @@ class Handler(BaseHTTPRequestHandler):
                             "postgresVersion": version,
                             "tables": tables,
                             "connections": int(cur.fetchone()[0]),
+                            "host": host_metrics(),
+                            "at": int(time.time()),
                         },
                     )
                 if url.path.startswith("/newsmix/"):

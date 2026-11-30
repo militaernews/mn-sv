@@ -392,5 +392,11 @@
 	"socmedBookmarklet": "Bookmarklet code",
 	"socmedPages": "Tool pages",
 	"socmedPagesText": "Pick a platform or search type to see its tools.",
-	"socmedSourceNote": "Ported from the public OSINT Toolkit and reformatted for this site."
+	"socmedSourceNote": "Ported from the public OSINT Toolkit and reformatted for this site.",
+	"adminHealthCpu": "CPU usage",
+	"adminHealthMemory": "Memory used",
+	"adminHealthDisk": "Disk used",
+	"adminHealthUptime": "Uptime",
+	"adminHealthChecked": "Checked at",
+	"adminHealthAvailable": "available"
 }

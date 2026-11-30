@@ -332,6 +332,11 @@ describe('site routes', () => {
 			expect((await request('/admin/health', { headers: { cookie: adminCookie } })).status).toBe(
 				200
 			);
+			const health = await (
+				await request('/admin/health', { headers: { cookie: adminCookie } })
+			).text();
+			expect(health).toContain('CPU usage');
+			expect(health).toContain('Memory used');
 			const response = await request('/api/admin/telemetry', {
 				headers: { cookie: adminCookie }
 			});
