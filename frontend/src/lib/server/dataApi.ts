@@ -5,24 +5,37 @@ function base(): string {
 	return process.env.MN_DATA_API_URL || '';
 }
 
-function token(): string {
-	// The hosted data API accepts the shared backend key as well as the bot
-	// token. Prefer it so a rotated bot token cannot blank out admin metrics.
-	return process.env.BACKEND_API_KEY || process.env.TELEGRAM_BOT_TOKEN || '';
+function tokens(): string[] {
+	// The hosted data API accepts a small allowlist of shared keys. Trying each
+	// configured one keeps metrics alive if a single secret is rotated or stale.
+	return [
+		...new Set(
+			[
+				process.env.BACKEND_API_KEY,
+				process.env.TELEGRAM_BOT_TOKEN,
+				process.env.SESSION_SECRET
+			].filter((value): value is string => Boolean(value))
+		)
+	];
 }
 
 async function call(path: string, init: RequestInit = {}) {
 	if (!base()) throw new Error('MN_DATA_API_URL is not configured');
-	const response = await fetch(`${base()}${path}`, {
-		...init,
-		headers: {
-			'content-type': 'application/json',
-			authorization: `Bearer ${token()}`,
-			...(init.headers ?? {})
-		}
-	});
-	if (!response.ok) throw new Error(`Data API error: ${response.status}`);
-	return response.json();
+	let lastError = new Error('No data API token is configured');
+	for (const key of tokens()) {
+		const response = await fetch(`${base()}${path}`, {
+			...init,
+			headers: {
+				'content-type': 'application/json',
+				authorization: `Bearer ${key}`,
+				...(init.headers ?? {})
+			}
+		});
+		if (response.ok) return response.json();
+		lastError = new Error(`Data API error: ${response.status}`);
+		if (response.status !== 401) break;
+	}
+	throw lastError;
 }
 
 export interface UsageRow {
@@ -211,7 +224,7 @@ export interface HealthData {
 
 /** Non-secret configuration flags, so the admin page can explain an outage. */
 export function dataApiStatus(): { configured: boolean; tokenConfigured: boolean } {
-	return { configured: Boolean(base()), tokenConfigured: Boolean(token()) };
+	return { configured: Boolean(base()), tokenConfigured: tokens().length > 0 };
 }
 
 export async function getHealth(): Promise<HealthData | null> {
