@@ -3,6 +3,7 @@ bun.lock
 build
 .vercel
 frontend/static
+apps/*/static
 vercel.json
 tg-nn
 todo
