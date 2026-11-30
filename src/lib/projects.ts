@@ -449,6 +449,42 @@ export const PROJECTS: Project[] = [
 		}
 	},
 	{
+		id: 'socmed',
+		kind: 'tool',
+		icon: IconUsersRound,
+		href: '/socmed',
+		text: {
+			de: {
+				name: 'SocMed',
+				audience: 'Für die Redaktion',
+				tagline: 'Konten und Beiträge auf sozialen Medien finden',
+				description:
+					'Eine Sammlung öffentlicher OSINT-Werkzeuge für Twitter, Facebook, Instagram und mehr. Suche nach Konten, Beiträgen und Mustern – direkt im Browser.',
+				features: [
+					'Recherchewerkzeuge für mehrere Plattformen',
+					'Gezielte Suche mit Operatoren',
+					'Sammlung nützlicher OSINT-Links',
+					'Alles an einem Ort'
+				],
+				cta: 'Werkzeuge öffnen'
+			},
+			en: {
+				name: 'SocMed',
+				audience: 'For editors',
+				tagline: 'Find accounts and posts across social platforms',
+				description:
+					'A collection of public OSINT tools for Twitter, Facebook, Instagram and more. Search accounts, posts and patterns right in the browser.',
+				features: [
+					'Research tools for several platforms',
+					'Targeted searches with operators',
+					'A curated list of useful OSINT links',
+					'Everything in one place'
+				],
+				cta: 'Open the tools'
+			}
+		}
+	},
+	{
 		id: 'ww3',
 		kind: 'game',
 		font: 'baloo',

@@ -24,7 +24,8 @@
 		{ href: '/newsmix', label: 'Newsmix' },
 		{ href: '/viz', label: 'Viz' },
 		{ href: '/geo', label: 'Geo' },
-		{ href: '/chart', label: 'Chart' }
+		{ href: '/chart', label: 'Chart' },
+		{ href: '/socmed', label: s('navSocmed') }
 	]);
 
 	const active = (href: string) => {
