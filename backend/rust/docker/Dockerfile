@@ -7,7 +7,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY backend/rust /app/backend/rust
 # compile-time include_str! in the data API
-COPY backend/server/schema_newsmix.sql /app/backend/server/schema_newsmix.sql
+COPY backend/rust/sql/newsmix.sql /app/backend/rust/sql/newsmix.sql
 RUN cd backend/rust && cargo build --release --locked --bin "$BIN"
 
 FROM debian:trixie-slim

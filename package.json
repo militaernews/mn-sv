@@ -51,7 +51,7 @@
 		"#chart/*": "./frontend/src/lib/apps/chart/lib/*",
 		"#viz/*": "./frontend/src/lib/apps/viz/lib/*",
 		"#mix/*": "./frontend/src/lib/apps/newsmix/lib/*",
-		"#drizzle/*": "./backend/newsmix/drizzle/*"
+		"#sql/*": "./backend/rust/sql/*"
 	},
 	"workspaces": [
 		"apps/*"

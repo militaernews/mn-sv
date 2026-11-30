@@ -8,4 +8,7 @@ pub mod http;
 pub mod logging;
 pub mod metrics;
 
+#[cfg(feature = "test-utils")]
+pub mod test_db;
+
 pub use config::Config;
