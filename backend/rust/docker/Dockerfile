@@ -1,0 +1,19 @@
+# One Dockerfile for every backend binary. Pass BIN=mn-data-api|mn-mcp|mn-bot|api.
+FROM rust:1-slim AS builder
+ARG BIN
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends perl make ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY backend/rust /app/backend/rust
+# compile-time include_str! in the data API
+COPY backend/server/schema_newsmix.sql /app/backend/server/schema_newsmix.sql
+RUN cd backend/rust && cargo build --release --locked --bin "$BIN"
+
+FROM debian:bookworm-slim
+ARG BIN
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/backend/rust/target/release/$BIN /usr/local/bin/service
+ENTRYPOINT ["/usr/local/bin/service"]
