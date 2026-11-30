@@ -131,8 +131,11 @@ describe('site routes', () => {
 		expect(html).toContain('about-ribbon');
 		expect(html).toContain('@MilitaerNews');
 		expect(html).toContain('2.09%');
-		expect(html).toContain('/newsmix/stats');
-		expect(html).not.toContain('tgstat');
+		expect(html).toContain('/newsmix/channel/@militaernews');
+		expect(html).toContain('64.417');
+		expect(html).toContain('x.com/MilitaernewsDE');
+		expect(html).not.toContain('/newsmix/stats');
+		expect(html).not.toContain('sponsored');
 	});
 
 	test('channel stats are public', async () => {
@@ -141,6 +144,7 @@ describe('site routes', () => {
 		const html = await response.text();
 		expect(html).toContain('Channel stats');
 		expect(html).toMatch(/88[.,]187/);
+		expect(html).toMatch(/64[.,]417/);
 		expect(html).toContain('11.24%');
 	});
 

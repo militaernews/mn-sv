@@ -30,7 +30,7 @@
 		{ href: '/', label: s('navHome') },
 		{ href: '/#tools', label: s('navTools') },
 		{ href: '/about', label: s('footerAbout') },
-		{ href: '/newsmix/stats', label: s('statsTitle') }
+		{ href: '/newsmix/channel/@militaernews', label: s('aboutSource') }
 	]);
 
 	const linkClass = 'inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]';

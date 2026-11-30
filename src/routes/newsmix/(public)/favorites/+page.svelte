@@ -34,7 +34,7 @@
 
 	async function loadFavorites() {
 		loading = true;
-		favoritesStore.initialize();
+		await favoritesStore.hydrate(data.user?.id ?? null);
 		const favoriteIds = favoritesStore.ids;
 
 		if (favoriteIds.length === 0) {
@@ -146,17 +146,25 @@
 
 		<!-- Empty State -->
 		{#if showEmptyState}
-			<div class="rounded-lg border border-white/20 bg-white/5 py-16 text-center">
-				<div class="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-white/5">
-					<FluentHeart24Regular class="size-8 text-white/40" />
+			<div
+				class="rounded-2xl border border-dashed border-white/25 bg-white/5 px-6 py-16 text-center"
+			>
+				<div
+					class="mx-auto mb-5 flex size-16 items-center justify-center rounded-full border border-white/15 bg-white/5"
+				>
+					<FluentHeart24Regular class="size-8 text-white/50" aria-hidden="true" />
 				</div>
-				<h3 class="mb-2 text-lg font-semibold text-white">No favorites yet</h3>
-				<p class="mb-4 text-sm text-white/60">Start adding channels to your favorites</p>
+				<h3 class="text-lg font-semibold text-white">No favorites yet</h3>
+				<p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-white/60">
+					Tap the heart on a channel to keep it here. Your list is saved to your account and follows
+					you on every device.
+				</p>
 				<button
 					onclick={goBack}
-					class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-white/40 hover:bg-white/20"
+					class="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-content transition-colors hover:brightness-110"
 				>
-					Browse Channels
+					Browse channels
+					<FluentArrowRight24Regular class="size-4" aria-hidden="true" />
 				</button>
 			</div>
 		{/if}

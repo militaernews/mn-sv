@@ -3,12 +3,13 @@ import type { PageServerLoad } from './$types';
 import { listSourcesByIds } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	const idsParam = url.searchParams.get('ids');
 
 	if (!idsParam) {
 		return {
-			channels: []
+			channels: [],
+			user: locals.user ?? null
 		};
 	}
 
@@ -38,12 +39,14 @@ export const load: PageServerLoad = async ({ url }) => {
 		}));
 
 		return {
-			channels: channelsWithAvatars
+			channels: channelsWithAvatars,
+			user: locals.user ?? null
 		};
 	} catch (err) {
 		console.error('Error fetching favorite channels:', err);
 		return {
-			channels: []
+			channels: [],
+			user: locals.user ?? null
 		};
 	}
 };
