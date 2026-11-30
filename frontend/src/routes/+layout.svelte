@@ -4,7 +4,6 @@
 	import { page } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
-	import BackToTop from '#lib/BackToTop.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { startPrefs } from '#lib/prefs.svelte.js';
 	import { startTelegram } from '#lib/telegram.js';
@@ -42,4 +41,3 @@
 {@render children()}
 
 <InstallHint />
-<BackToTop />
