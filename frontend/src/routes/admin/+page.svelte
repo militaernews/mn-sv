@@ -5,6 +5,7 @@
 	import IconShield from '~icons/lucide/shield';
 	import IconActivity from '~icons/lucide/activity';
 	import IconUserPlus from '~icons/lucide/user-plus';
+	import IconGift from '~icons/lucide/gift';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -52,6 +53,19 @@
 			{s('adminTitle')}
 		</h1>
 		<p class="mt-2 text-[var(--muted)]">{s('adminText')}</p>
+
+		<a
+			href="/admin/gifts"
+			class="mt-6 flex items-center justify-between rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors hover:border-[var(--accent)]"
+		>
+			<span>
+				<strong class="block text-lg font-extrabold text-[var(--strong)]">Gift codes</strong>
+				<span class="mt-1 block text-sm text-[var(--muted)]"
+					>Create redeemable Pro, Max or usage-reset codes.</span
+				>
+			</span>
+			<span class="text-[var(--accent)]">→</span>
+		</a>
 
 		<a
 			href="/admin/health"
