@@ -7,6 +7,7 @@ use sqlx::{query, Pool, Postgres};
 use teloxide::utils::command::BotCommands;
 use teloxide_core::adaptors::DefaultParseMode;
 use teloxide_core::prelude::Requester;
+use teloxide_core::errors::RequestError;
 use teloxide_core::requests::ResponseResult;
 use teloxide_core::types::{CallbackQuery, Message};
 use teloxide_core::Bot;
@@ -88,11 +89,23 @@ pub async fn apply_profile(bot: &DefaultParseMode<Bot>) -> Vec<String> {
     }
 
     let photo = env::var("PROFILE_PHOTO").unwrap_or_else(|_| "brand/logo.png".to_string());
-    match Form::new().file("photo", &photo).await {
-        Ok(form) => match client.post(format!("{api}/setMyProfilePhoto")).multipart(form).send().await {
-            Ok(response) => check(response, "Profile photo", &mut errors).await,
-            Err(error) => errors.push(format!("Profile photo: {error}")),
-        },
+    let photo_bytes = tokio::fs::read(&photo).await;
+    match photo_bytes {
+        Ok(bytes) => {
+            let form = Form::new().part(
+                "photo",
+                reqwest::multipart::Part::bytes(bytes).file_name("profile.png"),
+            );
+            match client
+                .post(format!("{api}/setMyProfilePhoto"))
+                .multipart(form)
+                .send()
+                .await
+            {
+                Ok(response) => check(response, "Profile photo", &mut errors).await,
+                Err(error) => errors.push(format!("Profile photo: {error}")),
+            }
+        }
         Err(error) => errors.push(format!("Profile photo ({photo}): {error}")),
     }
 
@@ -109,10 +122,11 @@ pub async fn callback_handler(
     q: CallbackQuery,
     bot: DefaultParseMode<Bot>,
     pool: Pool<Postgres>,
-) -> Result<(), Box<dyn Error + Send + Sync>> {
+) -> Result<(), RequestError> {
     println!("click");
 
     if let (Some(report), Some(message)) = (q.data, q.message) {
+        let Some(message) = message.regular_message() else { return Ok(()) };
         let ban: char = report.chars().next().unwrap();
         let report_id: i32 = report[1..report.len()].parse::<i32>().unwrap();
 
@@ -120,8 +134,8 @@ pub async fn callback_handler(
 
         match ban {
             'y' => {
-                let _result = query!(r#"update reports set is_banned = true where id = $1"#,report_id)
-                    .execute(&pool).await?;
+                let _result = sqlx::query("update reports set is_banned = true where id = $1").bind(report_id)
+                    .execute(&pool).await.map_err(|e| RequestError::Api(teloxide_core::errors::ApiError::Unknown(e.to_string())))?;
                 bot.edit_message_text(message.chat.id, message.id, format!("{}\n\nUser banned ✅️", message.text().unwrap())).await?;
             }
             'n' => {
