@@ -9,6 +9,9 @@ publish.workspace = true
 name = "mn-data-api"
 path = "src/main.rs"
 
+[dev-dependencies]
+mn-core = { workspace = true, features = ["test-utils"] }
+
 [dependencies]
 mn-core.workspace = true
 axum.workspace = true

@@ -15,6 +15,18 @@ pub struct Config {
     pub admin_ids: Vec<i64>,
 }
 
+/// Which URL a process connects to. `MN_ENV=test` selects TEST_DATABASE_URL,
+/// so the same binary can be exercised against a throwaway database without
+/// ever touching production data. Production defaults to DATABASE_URL.
+pub fn database_url() -> String {
+    let key = if env::var("MN_ENV").ok().as_deref() == Some("test") {
+        "TEST_DATABASE_URL"
+    } else {
+        "DATABASE_URL"
+    };
+    env::var(key).unwrap_or_default()
+}
+
 impl Config {
     pub fn from_env() -> Result<Self> {
         let bot_token = env::var("TELEGRAM_BOT_TOKEN").unwrap_or_default();
@@ -29,7 +41,7 @@ impl Config {
         }
         tokens.dedup();
         Ok(Self {
-            database_url: env::var("DATABASE_URL").unwrap_or_default(),
+            database_url: database_url(),
             port: env::var("PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(3793),
             site_url: env::var("MN_SITE_URL")
                 .unwrap_or_else(|_| "https://militaernews.vercel.app".into()),

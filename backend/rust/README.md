@@ -6,7 +6,8 @@ it can be restarted independently.
 | Crate             | Binary          | Replaces                                                                         |
 | ----------------- | --------------- | -------------------------------------------------------------------------------- |
 | `crates/core`     | library         | shared config, bearer/HMAC auth, Postgres pool, host metrics, request-id tracing |
-| `crates/data-api` | `mn-data-api`   | `backend/server/data_api.py` + `newsmix_routes.py` + `host_metrics.py`           |
+| `crates/data-api` | `mn-data-api`   | the old Python data API                                                          |
+| `crates/gateway`  | `mn-gateway`    | one URL/port routing to both the data API and viz-rs                             |
 | `crates/mcp`      | `mn-mcp`        | `backend/mcp` (TypeScript MCP server)                                            |
 | `crates/bot`      | `mn-bot`        | `bot/` (python-telegram-bot login bot)                                           |
 | `viz/crates/*`    | `api`, `ingest` | the standalone viz-rs repository, now built here                                 |

@@ -6,7 +6,7 @@ SvelteKit keep working without changing the deployment target.
 | Folder      | What lives here                                                                             |
 | ----------- | ------------------------------------------------------------------------------------------- |
 | `frontend/` | The SvelteKit site: routes, `$lib`, hooks, `static/` assets and app CSS.                    |
-| `backend/`  | Rust backend workspace (`rust/`) plus SQL schema/migrations and the Newsmix Drizzle schema. |
+| `backend/`  | Rust backend workspace: services, gateway and all SQL schemas under `rust/`. |
 | `bot/`      | Telegram auth bot and its container unit.                                                   |
 | `brand/`    | Logos, masters, fonts and the brand generator.                                              |
 | `docs/`     | This map plus the bilingual handbook (`handbook/`).                                         |
