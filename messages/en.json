@@ -115,10 +115,6 @@
 	"adminChannels": "Channels",
 	"adminProjects": "Projects",
 	"adminDocs": "Handbook pages",
-	"changelogCommits": "Recent commits",
-	"changelogCommitsText": "Every change straight from the repository.",
-	"changelogViewCommit": "View commit",
-	"changelogNoCommits": "Could not load commits.",
 	"brandEditor": "Edit text",
 	"brandLine1": "Line 1",
 	"brandLine2": "Line 2",
@@ -335,5 +331,7 @@
 	"inviteHello": "Hello",
 	"navAdmin": "Admin",
 	"adminPending": "Pending channels",
-	"adminSubmissions": "Submissions"
+	"adminSubmissions": "Submissions",
+	"changelogAdded": "Added",
+	"changelogFixed": "Fixed"
 }
