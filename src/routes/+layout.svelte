@@ -16,6 +16,17 @@
 		if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 			navigator.serviceWorker.register('/sw.js').catch(() => {});
 		}
+
+		const header = document.body.querySelector('header');
+		const updateHeaderHeight = () =>
+			document.documentElement.style.setProperty(
+				'--app-header-height',
+				`${header?.getBoundingClientRect().height ?? 0}px`
+			);
+		updateHeaderHeight();
+		const observer = header ? new ResizeObserver(updateHeaderHeight) : null;
+		if (header && observer) observer.observe(header);
+		return () => observer?.disconnect();
 	});
 
 	$effect(() => {
