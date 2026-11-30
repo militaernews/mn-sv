@@ -385,6 +385,23 @@
 	const effectiveLineMax = $derived(maxScaleValue > 0 ? maxScaleValue : lineMaxY);
 	const lineXDomain = $derived(lineTable.rows.map((r) => r[0]));
 
+	/** Keep only five evenly spread markers: 0, ¼, ½, ¾ and the last value. */
+	function quarterTicks<T>(values: T[]): T[] {
+		if (values.length <= 5) return values;
+		const last = values.length - 1;
+		const indices = [
+			...new Set([0, Math.round(last / 4), Math.round(last / 2), Math.round((last * 3) / 4), last])
+		];
+		return indices.map((index) => values[index]);
+	}
+
+	const lineXQuarterTicks = $derived(quarterTicks(lineXDomain));
+	const barXQuarterTicks = $derived(
+		quarterTicks(
+			[0, 0.25, 0.5, 0.75, 1].map((part) => Math.round(effectiveBarMax * part * 100) / 100)
+		)
+	);
+
 	$effect(() => {
 		const defaults = ['#ff4444', '#ffaa00', '#44aaff', '#44ff88', '#cc44ff'];
 		const missing = lineSeriesKeys.filter((k) => !lineColors[k]);
@@ -940,7 +957,7 @@
 										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 156 : 140}
 										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 50 : 30}
 										marginRight={40}
-										x={{ domain: [0, effectiveBarMax], grid: true }}
+										x={{ domain: [0, effectiveBarMax], grid: true, ticks: barXQuarterTicks }}
 										y={{ domain: [...barCategories].reverse(), padding: 0.2 }}
 										class="color-gray-400 font-size-12 bg-transparent"
 									>
@@ -982,7 +999,7 @@
 										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
 										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 45}
 										marginRight={20}
-										x={{ domain: barCategories, padding: 0.2 }}
+										x={{ domain: barCategories, padding: 0.2, ticks: quarterTicks(barCategories) }}
 										y={{ domain: [0, effectiveBarMax], grid: true }}
 										class="color-gray-400 font-size-12 bg-transparent"
 									>
@@ -1107,7 +1124,7 @@
 									marginBottom={showAxisLabels && xAxisLabel?.trim() ? 65 : 50}
 									marginRight={20}
 									marginTop={10}
-									x={{ domain: lineXDomain, grid: true, padding: 0.05 }}
+									x={{ domain: lineXDomain, grid: true, padding: 0.05, ticks: lineXQuarterTicks }}
 									y={{ domain: [0, effectiveLineMax], grid: true }}
 									class="color-gray-400 font-size-12 bg-transparent"
 								>
