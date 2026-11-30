@@ -21,7 +21,7 @@ pub async fn user_by_id(
     Extension(db_pool): Extension<PgPool>,
     Path(user_id): Path<i64>,
 ) -> Result<impl IntoResponse, AppError> {
-    query_as!(Report, r#"Select * from reports where user_id = $1 and is_banned=true"#, user_id)
+    sqlx::query_as::<_, Report>("Select * from reports where user_id = $1 and is_banned=true").bind(user_id)
         .fetch_one(&db_pool)
         .await
         .map(Json)
@@ -37,9 +37,8 @@ pub async fn report_user(
     Extension(bot): Extension<DefaultParseMode<Bot>>,
     report: Json<InputReport>,
 ) -> Result<impl IntoResponse, AppError> {
-    let res = query_as!(Report, r#"Insert into reports (user_id, account_id, message) values ($1, $2, $3) returning *"#,
-        report.user_id, 1,
-        report.message)
+    let res = sqlx::query_as::<_, Report>("Insert into reports (user_id, account_id, message) values ($1, $2, $3) returning *")
+        .bind(report.user_id).bind(1_i32).bind(&report.message)
         .fetch_one(&db_pool)
         .await?;
 
@@ -53,8 +52,7 @@ pub async fn send_report(
     bot: &DefaultParseMode<Bot>,
     db_pool: PgPool,
 ) -> Result<(), AppError> {
-    let reports: Vec<Report> = query_as!(Report,
-        r#"select * from reports where is_banned IS NULL"#)
+    let reports: Vec<Report> = sqlx::query_as::<_, Report>("select * from reports where is_banned IS NULL")
         .fetch_all(&db_pool)
         .await?;
 
@@ -78,7 +76,7 @@ pub async fn send_report(
                                      &report.id, &report.account_id, &report.user_id, &report.message))
                 .reply_markup(keyboard).await.expect("Failed to send message");
 
-            query!(r#"update reports set is_banned = false where id = $1"#,&report.id)
+            sqlx::query("update reports set is_banned = false where id = $1").bind(report.id)
                 .execute(&db_pool).await?;
         }
     }
