@@ -20,6 +20,12 @@ export default defineConfig({
 				assets: 'frontend/static',
 				hooks: { server: 'frontend/src/hooks.server.ts' }
 			},
+			// The crawler follows every link while prerendering, including the
+			// auth-gated apps. Without cookies the hook redirects those to /login,
+			// and the prerenderer bakes that redirect into a static Vercel rule that
+			// then fires for signed-in users too. Prerender the static pages from
+			// explicit entries instead; routes with `prerender = false` stay dynamic.
+			prerender: { crawl: false, entries: ['*'] },
 			// Every page is prerendered; the fallback function runs on Vercel's Bun runtime (bunVersion in vercel.json)
 			adapter: vercelAdapter({ runtime: 'bun1.x' })
 		}),

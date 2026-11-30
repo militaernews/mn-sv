@@ -21,7 +21,8 @@
 		"ci": "bun run ci:site && bun run test:rust",
 		"test:rust": "cd backend/rust && ~/.cargo/bin/cargo test --workspace",
 		"build:rust": "cd backend/rust && ~/.cargo/bin/cargo build --release --workspace",
-		"ci:site": "bun run check && bun run fmt:check && bun run test && bun run build"
+		"ci:site": "bun run check && bun run fmt:check && bun run test && bun run build && bun run verify:build",
+		"verify:build": "bun tests/verify-build.ts"
 	},
 	"devDependencies": {
 		"@iconify-json/lucide": "1.2.161",
