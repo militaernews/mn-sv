@@ -1,11 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 
-export const load = ({ locals }) => {
+export const load = ({ locals, url }) => {
 	if (!locals.user || !locals.session) {
-		throw redirect(302, '/newsmix/auth/login');
+		throw redirect(302, `/login?next=${encodeURIComponent(url.pathname)}`);
 	}
-
-	// todo add support for ?next=url
 
 	return {
 		user: locals.user,

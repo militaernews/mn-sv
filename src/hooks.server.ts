@@ -4,23 +4,19 @@ import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { readAccess } from '#lib/server/access.js';
 import { readSession } from '#lib/server/auth.js';
 import { issueRoleAccess } from '#lib/server/identity.js';
-import { validateSessionToken } from '#mix/server/auth.js';
+import { createSession, generateSessionToken, validateSessionToken } from '#mix/server/auth.js';
+import { mixUserForSession } from '#lib/server/sharedAuth.js';
 import { track } from '#lib/server/telemetry.js';
 
 const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix'];
 const APPS = ['/geo', '/viz', '/chart', '/newsmix'];
 // Newsmix keeps its own login and legal pages reachable without a paid pass.
 const NEWSMIX_PUBLIC = [
-	'/newsmix/auth/login',
-	'/newsmix/auth/callback',
-	'/newsmix/auth/webapp',
-	'/newsmix/auth/mock',
 	'/newsmix/api/avatar',
 	'/newsmix/privacy-policy',
 	'/newsmix/stats',
 	'/newsmix/terms-of-service',
-	'/newsmix/contact',
-	'/newsmix/webapp'
+	'/newsmix/contact'
 ];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 
@@ -63,17 +59,31 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const anonymous = !siteSession;
 	const isNewsmix = path === '/newsmix' || path.startsWith('/newsmix/');
 	if (isNewsmix) {
-		// Newsmix keeps its own session cookie in the shared app.
+		// Newsmix reuses the shared site login: bridge it into its own user and
+		// session rows only when there is no valid Newsmix session yet.
 		const token = event.cookies.get('session');
-		if (token) {
-			const result = await validateSessionToken(token);
-			event.locals.user = result?.user ?? null;
-			event.locals.session = result?.session ?? null;
-			if (!result) event.cookies.delete('session', { path: '/' });
-		} else {
-			event.locals.user = null;
-			event.locals.session = null;
+		let result = token ? await validateSessionToken(token).catch(() => null) : null;
+		if (!result && siteSession && !needsRelogin) {
+			try {
+				const user = await mixUserForSession(siteSession);
+				if (user) {
+					const sessionToken = generateSessionToken();
+					const created = await createSession(sessionToken, user.id);
+					event.cookies.set('session', sessionToken, {
+						path: '/',
+						httpOnly: true,
+						sameSite: 'lax',
+						expires: created.expiresAt
+					});
+					result = { user, session: created };
+				}
+			} catch (err) {
+				console.error('[newsmix] shared login bridge failed:', err);
+			}
 		}
+		if (!result && token) event.cookies.delete('session', { path: '/' });
+		event.locals.user = result?.user ?? null;
+		event.locals.session = result?.session ?? null;
 		const publicRoute = NEWSMIX_PUBLIC.some((base) => path === base || path.startsWith(`${base}/`));
 		if (!publicRoute && !readAccess(event.cookies)) {
 			if (path.includes('/api/')) error(403, 'A paid pass is required');

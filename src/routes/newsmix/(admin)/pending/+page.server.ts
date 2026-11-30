@@ -17,7 +17,7 @@ import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#mix/server/backb
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {
-		throw redirect(302, `/newsmix/auth/login?next=${encodeURIComponent(url.pathname)}`);
+		throw redirect(302, `/login?next=${encodeURIComponent(url.pathname)}`);
 	}
 	const isAdmin = locals.user!.isAdmin;
 	const { edits, creations } = await listPending(isAdmin ? undefined : locals.user!.id);

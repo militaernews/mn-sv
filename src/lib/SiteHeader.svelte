@@ -106,21 +106,13 @@
 				{/each}
 				{#if isAdmin}
 					<span class="mx-1 h-5 w-px bg-[var(--line)]" aria-hidden="true"></span>
-					<details class="dropdown dropdown-end">
-						<summary
-							class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--accent)]"
-						>
-							<IconShield class="size-4" aria-hidden="true" />
-							{s('navAdmin')}
-						</summary>
-						<ul
-							class="dropdown-content menu z-30 mt-2 w-52 rounded-xl border border-[var(--line)] bg-[var(--card)] p-2 shadow-xl"
-						>
-							<li><a href="/admin">{s('adminTitle')}</a></li>
-							<li><a href="/newsmix/pending">{s('adminPending')}</a></li>
-							<li><a href="/newsmix/submissions">{s('adminSubmissions')}</a></li>
-						</ul>
-					</details>
+					<a
+						href="/admin"
+						class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+					>
+						<IconShield class="size-4" aria-hidden="true" />
+						{s('navAdmin')}
+					</a>
 				{/if}
 			</nav>
 
@@ -181,34 +173,14 @@
 						</a>
 					{/each}
 					{#if isAdmin}
-						<div class="col-span-2 mt-1 border-t border-[var(--line)] pt-3">
-							<p class="mb-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
-								{s('navAdmin')}
-							</p>
-							<div class="grid grid-cols-2 gap-2">
-								<a
-									href="/admin"
-									onclick={() => (menuOpen = false)}
-									class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold"
-								>
-									{s('adminTitle')}
-								</a>
-								<a
-									href="/newsmix/pending"
-									onclick={() => (menuOpen = false)}
-									class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold"
-								>
-									{s('adminPending')}
-								</a>
-								<a
-									href="/newsmix/submissions"
-									onclick={() => (menuOpen = false)}
-									class="col-span-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold"
-								>
-									{s('adminSubmissions')}
-								</a>
-							</div>
-						</div>
+						<a
+							href="/admin"
+							onclick={() => (menuOpen = false)}
+							class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-2.5 text-sm font-bold text-[var(--accent)]"
+						>
+							<IconShield class="size-4" aria-hidden="true" />
+							{s('navAdmin')}
+						</a>
 					{/if}
 					<a
 						href={signedIn ? '/profile' : '/login'}
