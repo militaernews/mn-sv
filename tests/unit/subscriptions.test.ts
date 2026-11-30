@@ -62,7 +62,7 @@ describe('referral API', () => {
 			return { ok: true, json: async () => ({ invited: 1, converted: 1, used: 0 }) } as Response;
 		}) as typeof fetch;
 		try {
-			process.env.MN_DATA_API_URL = 'http://localhost:3793';
+			process.env.API_BASE_URL = 'http://localhost:3793';
 			const { recordInvite, recordConversion, referralStats } =
 				await import('../../frontend/src/lib/server/referrals.js');
 			await recordInvite(42, 7);

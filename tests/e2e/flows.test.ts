@@ -244,7 +244,7 @@ beforeAll(async () => {
 		env: {
 			...process.env,
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
-			MN_DATA_API_URL: dataUrl,
+			API_BASE_URL: dataUrl,
 			MN_PRO_DAILY_LIMIT: '2',
 			MOCK_MODE: 'true',
 			GOOGLE_CLIENT_ID: 'x',

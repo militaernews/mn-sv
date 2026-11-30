@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 const calls: { url: string; method: string; body?: unknown; auth?: string | null }[] = [];
 const originalFetch = globalThis.fetch;
-const originalBase = process.env.MN_DATA_API_URL;
+const originalBase = process.env.API_BASE_URL;
 
 function mockApi(response: unknown = { ok: true }) {
 	calls.length = 0;
@@ -20,7 +20,7 @@ function mockApi(response: unknown = { ok: true }) {
 describe('telemetry and invite API client', () => {
 	test('records events with the shared bearer token', async () => {
 		mockApi();
-		process.env.MN_DATA_API_URL = 'http://data.test';
+		process.env.API_BASE_URL = 'http://data.test';
 		process.env.TELEGRAM_BOT_TOKEN = 'bot-token';
 		delete process.env.BACKEND_API_KEY;
 		const { recordEvent } = await import('../../frontend/src/lib/server/dataApi.js');
@@ -33,7 +33,7 @@ describe('telemetry and invite API client', () => {
 	});
 
 	test('reads a telemetry window and falls back to an empty shape on failure', async () => {
-		process.env.MN_DATA_API_URL = 'http://data.test';
+		process.env.API_BASE_URL = 'http://data.test';
 		const { readTelemetry } = await import('../../frontend/src/lib/server/dataApi.js');
 		mockApi({ total: 3, series: [], byKind: [], byRole: [], byTarget: [], recent: [] });
 		expect((await readTelemetry(7)).total).toBe(3);
@@ -48,7 +48,7 @@ describe('telemetry and invite API client', () => {
 	});
 
 	test('creates, reads, redeems and revokes editor invites', async () => {
-		process.env.MN_DATA_API_URL = 'http://data.test';
+		process.env.API_BASE_URL = 'http://data.test';
 		const api = await import('../../frontend/src/lib/server/dataApi.js');
 		mockApi();
 		await api.createEditorInvite('code1234', 42, 1, 7);
@@ -68,7 +68,7 @@ describe('telemetry and invite API client', () => {
 	});
 
 	test('does nothing when no data API is configured', async () => {
-		delete process.env.MN_DATA_API_URL;
+		delete process.env.API_BASE_URL;
 		const api = await import('../../frontend/src/lib/server/dataApi.js');
 		mockApi();
 		await api.recordEvent({ kind: 'login' });
@@ -81,6 +81,6 @@ describe('telemetry and invite API client', () => {
 const { afterAll } = await import('bun:test');
 afterAll(() => {
 	globalThis.fetch = originalFetch;
-	if (originalBase === undefined) delete process.env.MN_DATA_API_URL;
-	else process.env.MN_DATA_API_URL = originalBase;
+	if (originalBase === undefined) delete process.env.API_BASE_URL;
+	else process.env.API_BASE_URL = originalBase;
 });
