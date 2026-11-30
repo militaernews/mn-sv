@@ -53,6 +53,19 @@
 		</h1>
 		<p class="mt-2 text-[var(--muted)]">{s('adminText')}</p>
 
+		<a
+			href="/admin/health"
+			class="mt-6 flex items-center justify-between rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors hover:border-[var(--accent)]"
+		>
+			<span>
+				<strong class="block text-lg font-extrabold text-[var(--strong)]"
+					>{s('adminHealthTitle')}</strong
+				>
+				<span class="mt-1 block text-sm text-[var(--muted)]">{s('adminHealthText')}</span>
+			</span>
+			<span class="text-[var(--accent)]">→</span>
+		</a>
+
 		<section class="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
 			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
 				<IconActivity class="size-5 text-[var(--accent)]" />

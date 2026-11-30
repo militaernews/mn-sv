@@ -17,6 +17,7 @@ describe('identity roles', () => {
 		expect(fallbackRole('email:pentexnyx.dev@gmail.com')).toBe('admin');
 		expect(fallbackRole('email:militaernews69@gmail.com')).toBe('editor');
 		expect(fallbackRole('tg:703453307')).toBe('admin');
+		expect(fallbackRole('google:113264650415961021191')).toBe('admin');
 		expect(fallbackRole('email:someone@example.com')).toBeNull();
 	});
 

@@ -11,7 +11,9 @@ const HASHED_GRANTS: Record<string, IdentityRole> = {
 	// email:militaernews69@gmail.com
 	e9267cb09d9a1d45acf6d8dfd5f4738dd774e5eb59ccea7bdcb463b0b6743f76: 'editor',
 	// Telegram id 703453307
-	'967e890feca7778c318c76f2380cd5bdbb5ef098f5dad9b18ace09effc57c9e8': 'admin'
+	'967e890feca7778c318c76f2380cd5bdbb5ef098f5dad9b18ace09effc57c9e8': 'admin',
+	// google:113264650415961021191 (legacy session without an email claim)
+	'0dcea2d322ee3cf0f78863322f7b0c4847b587ccb3bc3243e7e10ba2d978cd2c': 'admin'
 };
 
 /** Returns a stored fallback role for either provider's session, if any. */
