@@ -24,7 +24,7 @@
 			oninput={(e) => (startDate = fromInputValue(e.currentTarget.value))}
 			name="startDate"
 			title="From"
-			class="field-control w-full min-w-0 rounded-full px-3 py-2 text-xs {startDate
+			class="w-full min-w-0 rounded-full field-control px-3 py-2 text-xs {startDate
 				? ''
 				: 'text-transparent'}"
 		/>
@@ -43,7 +43,7 @@
 			oninput={(e) => (endDate = fromInputValue(e.currentTarget.value))}
 			name="endDate"
 			title="Until"
-			class="field-control w-full min-w-0 rounded-full px-3 py-2 text-xs {endDate
+			class="w-full min-w-0 rounded-full field-control px-3 py-2 text-xs {endDate
 				? ''
 				: 'text-transparent'}"
 		/>

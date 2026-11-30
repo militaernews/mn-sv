@@ -89,8 +89,10 @@
 h1,
 h2,
 h3,
-.font-display {
+.font-display,
+.editorial-title {
 	font-family: var(--font-display);
+	letter-spacing: -0.02em;
 }
 
 /* Light by default; dark follows the system unless a choice is stored (data-theme on <html>) */
@@ -483,6 +485,28 @@ body main {
 	background-color: currentColor;
 	-webkit-mask: url('/img/telegram-star.svg') center / contain no-repeat;
 	mask: url('/img/telegram-star.svg') center / contain no-repeat;
+}
+
+/* Shared surfaces for the tool pages (viz, Newsmix). */
+@utility panel-muted {
+	background-color: color-mix(in oklab, var(--bg-2) 70%, transparent);
+	border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+	border-radius: 1rem;
+}
+
+@utility field-control {
+	background-color: var(--bg-2);
+	color: var(--ink);
+	border-width: 1px;
+	border-color: color-mix(in oklab, var(--ink) 20%, transparent);
+	transition:
+		color 0.2s ease,
+		border-color 0.2s ease,
+		background-color 0.2s ease;
+	&:focus {
+		border-color: var(--accent);
+		outline: none;
+	}
 }
 
 /* Daily limits bar: hatched track, solid remaining fill, projection marker. */

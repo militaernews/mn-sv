@@ -62,7 +62,7 @@
 <div class="mb-8 flex items-center justify-between">
 	<button
 		onclick={goBack}
-		class="group inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-white transition-colors hover:border-white/40 hover:bg-white/10"
+		class="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
 	>
 		<FluentArrowLeft24Regular class="size-4 transition-transform group-hover:-translate-x-1" />
 		<span class="text-sm font-medium">Back to Search</span>
@@ -71,13 +71,13 @@
 	<div class="flex items-center gap-2">
 		<button
 			onclick={toggleFavorite}
-			class="group inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-white transition-colors {isFavorite
+			class="group inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-[var(--ink)] transition-colors {isFavorite
 				? 'border-red-500/40 bg-red-500/10 hover:border-red-500/60 hover:bg-red-500/20'
-				: 'border-white/20 bg-white/5 hover:border-white/40 hover:bg-white/10'}"
+				: 'border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] hover:bg-[var(--bg-2)]'}"
 			title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
 		>
 			{#if isFavorite}
-				<FluentHeart24Filled class="size-4 text-red-400" />
+				<FluentHeart24Filled class="size-4 text-[var(--strong)]" />
 			{:else}
 				<FluentHeart24Regular class="size-4" />
 			{/if}
@@ -86,7 +86,7 @@
 
 		<button
 			onclick={editChannel}
-			class="group inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-white transition-colors hover:border-white/40 hover:bg-white/10"
+			class="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
 		>
 			<FluentEdit24Regular class="size-4" />
 			<span class="text-sm font-medium">Edit</span>
@@ -96,7 +96,7 @@
 
 <!-- Channel Header Card -->
 <div
-	class="mb-8 rounded-lg border border-white/20 bg-white/5 p-8"
+	class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-8"
 	style="view-transition-name: channel-{channel.channelId}"
 >
 	<div class="flex flex-col items-center gap-6 text-center">
@@ -110,23 +110,23 @@
 
 		<!-- Channel Info -->
 		<div class="space-y-3">
-			<h1 class="text-3xl font-bold text-white">
+			<h1 class="text-3xl font-bold text-[var(--ink)]">
 				{channel.displayName}
 			</h1>
 			<div class="flex flex-col items-center gap-2">
 				{#if channel.username}
-					<p class="text-white/70">
+					<p class="text-[var(--muted)]">
 						@{channel.username}
 					</p>
 				{/if}
 				{#if channel.bias}
-					<div class="flex items-center gap-2 text-white/60">
+					<div class="flex items-center gap-2 text-[var(--muted)]">
 						<span class="text-sm">Region:</span>
 						<span class="text-sm font-medium">{getBiasLabel(channel.bias)}</span>
 					</div>
 				{/if}
 				{#if channel.description}
-					<p class="max-w-md text-sm text-white/60">{channel.description}</p>
+					<p class="max-w-md text-sm text-[var(--muted)]">{channel.description}</p>
 				{/if}
 			</div>
 		</div>
@@ -134,30 +134,32 @@
 </div>
 
 <!-- Statistics: citation graph numbers for every channel, TGStat figures for MN_DE -->
-<section class="mb-8 rounded-lg border border-white/20 bg-white/5 p-6">
-	<h2 class="mb-4 text-sm font-semibold tracking-wide text-white/60 uppercase">Statistics</h2>
+<section class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
+	<h2 class="mb-4 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">Statistics</h2>
 	<dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
 		<div>
-			<dt class="text-white/50">Posts tracked</dt>
-			<dd class="font-semibold text-white">{data.stats.posts.toLocaleString()}</dd>
+			<dt class="text-[var(--muted)]">Posts tracked</dt>
+			<dd class="font-semibold text-[var(--ink)]">{data.stats.posts.toLocaleString()}</dd>
 		</div>
 		<div>
-			<dt class="text-white/50">Times cited</dt>
-			<dd class="font-semibold text-white">{data.stats.cited.toLocaleString()}</dd>
+			<dt class="text-[var(--muted)]">Times cited</dt>
+			<dd class="font-semibold text-[var(--ink)]">{data.stats.cited.toLocaleString()}</dd>
 		</div>
 		<div>
-			<dt class="text-white/50">Times citing</dt>
-			<dd class="font-semibold text-white">{data.stats.citing.toLocaleString()}</dd>
+			<dt class="text-[var(--muted)]">Times citing</dt>
+			<dd class="font-semibold text-[var(--ink)]">{data.stats.citing.toLocaleString()}</dd>
 		</div>
 		{#if data.channelStats}
 			<div>
-				<dt class="text-white/50">Subscribers</dt>
-				<dd class="font-semibold text-white">{data.channelStats.subscribers.toLocaleString()}</dd>
+				<dt class="text-[var(--muted)]">Subscribers</dt>
+				<dd class="font-semibold text-[var(--ink)]">
+					{data.channelStats.subscribers.toLocaleString()}
+				</dd>
 			</div>
 		{/if}
 	</dl>
 	{#if data.channelStats}
-		<div class="mt-4 border-t border-white/10 pt-4 text-sm text-white/70">
+		<div class="mt-4 border-t border-[var(--line)] pt-4 text-sm text-[var(--muted)]">
 			<p>
 				{data.channelStats.rank} · Citation index {data.channelStats.citationIndex} ·
 				{data.channelStats.mentioningChannels} channels mentioning ·
@@ -177,28 +179,30 @@
 </section>
 
 {#if data.isAdmin}
-	<div class="mb-8 rounded-lg border border-white/20 bg-white/5 p-6">
-		<h2 class="mb-4 text-sm font-semibold tracking-wide text-white/60 uppercase">Admin Info</h2>
+	<div class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
+		<h2 class="mb-4 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
+			Admin Info
+		</h2>
 		<dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
 			<div>
-				<dt class="text-white/50">Rating</dt>
-				<dd class="text-white">{channel.rating ?? '—'}</dd>
+				<dt class="text-[var(--muted)]">Rating</dt>
+				<dd class="text-[var(--ink)]">{channel.rating ?? '—'}</dd>
 			</div>
 			<div>
-				<dt class="text-white/50">Active</dt>
-				<dd class="text-white">{channel.isActive ? 'Yes' : 'No'}</dd>
+				<dt class="text-[var(--muted)]">Active</dt>
+				<dd class="text-[var(--ink)]">{channel.isActive ? 'Yes' : 'No'}</dd>
 			</div>
 			<div>
-				<dt class="text-white/50">Spread</dt>
-				<dd class="text-white">{channel.isSpread ? 'Yes' : 'No'}</dd>
+				<dt class="text-[var(--muted)]">Spread</dt>
+				<dd class="text-[var(--ink)]">{channel.isSpread ? 'Yes' : 'No'}</dd>
 			</div>
 			<div>
-				<dt class="text-white/50">Destination</dt>
-				<dd class="text-white">{channel.destinationName ?? '—'}</dd>
+				<dt class="text-[var(--muted)]">Destination</dt>
+				<dd class="text-[var(--ink)]">{channel.destinationName ?? '—'}</dd>
 			</div>
 			<div>
-				<dt class="text-white/50">Posting Account</dt>
-				<dd class="text-white">{channel.accountName ?? '—'}</dd>
+				<dt class="text-[var(--muted)]">Posting Account</dt>
+				<dd class="text-[var(--ink)]">{channel.accountName ?? '—'}</dd>
 			</div>
 		</dl>
 	</div>
@@ -211,7 +215,7 @@
 			href={`https://t.me/${channel.username}`}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-6 py-4 font-medium text-white transition-colors hover:border-white/40 hover:bg-white/20"
+			class="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-6 py-4 font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
 		>
 			<SimpleIconsTelegram class="size-5" />
 			Open in Telegram
@@ -221,14 +225,14 @@
 			href={`https://t.me/+${channel.invite}`}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-6 py-4 font-medium text-white transition-colors hover:border-white/40 hover:bg-white/20"
+			class="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-6 py-4 font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
 		>
 			<SimpleIconsTelegram class="size-5" />
 			Join Channel
 		</a>
 	{:else}
 		<div
-			class="flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-6 py-4 font-medium text-white/40"
+			class="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-6 py-4 font-medium text-[var(--muted)]"
 		>
 			<SimpleIconsTelegram class="size-5" />
 			Channel can't be joined currently.
@@ -246,13 +250,15 @@
 
 <!-- Similar channels cover the same region, ordered by rating. -->
 <section class="mt-8">
-	<h2 class="text-sm font-semibold tracking-wide text-white/60 uppercase">Similar channels</h2>
-	<p class="mt-1 text-xs text-white/40">Other channels from the same region</p>
+	<h2 class="text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
+		Similar channels
+	</h2>
+	<p class="mt-1 text-xs text-[var(--muted)]">Other channels from the same region</p>
 	<div class="mt-3 flex flex-wrap gap-2">
 		{#each data.similar as item (item.channelId)}
 			<a
 				href={`/newsmix/channel/${item.channelId}`}
-				class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:border-white/40 hover:bg-white/10"
+				class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-sm text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
 			>
 				{item.name}
 				{#if item.rating}
@@ -260,7 +266,7 @@
 				{/if}
 			</a>
 		{:else}
-			<p class="text-sm text-white/40">No similar channels yet.</p>
+			<p class="text-sm text-[var(--muted)]">No similar channels yet.</p>
 		{/each}
 	</div>
 </section>
