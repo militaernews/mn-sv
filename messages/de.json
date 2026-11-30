@@ -341,5 +341,17 @@
 	"adminHealthTables": "Größte Tabellen",
 	"adminHealthObjects": "Objekte",
 	"adminHealthConnections": "Verbindungen",
-	"adminHealthUnavailable": "Gerade nicht verfügbar."
+	"adminHealthUnavailable": "Gerade nicht verfügbar.",
+	"navSocmed": "SocMed",
+	"socmedTitle": "Social-Media-OSINT",
+	"socmedText": "Konten und Beiträge auf mehreren Plattformen mit öffentlichen Recherchewerkzeugen durchsuchen.",
+	"socmedSearchTitle": "Schnellsuche",
+	"socmedSearchText": "Gezielte Suche nach Name, Handle oder Begriff bauen.",
+	"socmedSearchPlaceholder": "Name, @Handle oder Begriff",
+	"socmedSearch": "Suchen",
+	"socmedOpen": "In neuem Tab öffnen",
+	"socmedToolsTitle": "Weitere OSINT-Werkzeuge",
+	"socmedToolsText": "Eine Sammlung von Werkzeugen und Suchoperatoren für soziale Medien.",
+	"socmedSource": "Werkzeugliste auf GitHub",
+	"socmedLoad": "Werkzeugkasten laden"
 }

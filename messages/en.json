@@ -341,5 +341,17 @@
 	"adminHealthTables": "Largest tables",
 	"adminHealthObjects": "Objects",
 	"adminHealthConnections": "Connections",
-	"adminHealthUnavailable": "Unavailable right now."
+	"adminHealthUnavailable": "Unavailable right now.",
+	"navSocmed": "SocMed",
+	"socmedTitle": "Social media OSINT",
+	"socmedText": "Search accounts and posts across platforms with a toolkit of public research links.",
+	"socmedSearchTitle": "Quick search",
+	"socmedSearchText": "Build a targeted search for a name, handle or phrase.",
+	"socmedSearchPlaceholder": "name, @handle or phrase",
+	"socmedSearch": "Search",
+	"socmedOpen": "Open in new tab",
+	"socmedToolsTitle": "More OSINT tools",
+	"socmedToolsText": "A curated list of social media research tools and search operators.",
+	"socmedSource": "Tool list on GitHub",
+	"socmedLoad": "Load toolkit"
 }

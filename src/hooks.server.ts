@@ -8,8 +8,8 @@ import { createSession, generateSessionToken, validateSessionToken } from '#mix/
 import { mixUserForSession } from '#lib/server/sharedAuth.js';
 import { track } from '#lib/server/telemetry.js';
 
-const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix'];
-const APPS = ['/geo', '/viz', '/chart', '/newsmix'];
+const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
+const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
 // Newsmix keeps its own login and legal pages reachable without a paid pass.
 const NEWSMIX_PUBLIC = [
 	'/newsmix/api/avatar',
