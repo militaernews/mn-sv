@@ -13,7 +13,6 @@
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
 	let menuOpen = $state(false);
-	let progress = $state(0);
 	let signedIn = $state(false);
 	let isAdmin = $state(false);
 
@@ -41,17 +40,6 @@
 				isAdmin = data.role === 'admin';
 			})
 			.catch(() => (signedIn = false));
-		const update = () => {
-			const max = document.documentElement.scrollHeight - window.innerHeight;
-			progress = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
-		};
-		update();
-		window.addEventListener('scroll', update, { passive: true });
-		window.addEventListener('resize', update, { passive: true });
-		return () => {
-			window.removeEventListener('scroll', update);
-			window.removeEventListener('resize', update);
-		};
 	});
 
 	$effect(() => {
@@ -194,12 +182,5 @@
 				</div>
 			</nav>
 		{/if}
-
-		<div class="absolute inset-x-0 bottom-0 h-0.5" aria-hidden="true">
-			<div
-				class="h-full bg-[var(--accent)] transition-[width] duration-150 ease-out"
-				style:width={`${progress}%`}
-			></div>
-		</div>
 	</header>
 {/key}
