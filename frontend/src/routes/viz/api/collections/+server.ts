@@ -1,4 +1,4 @@
-import { proxyToBackend } from '#lib/server/backend.js';
+import { proxyToBackend } from '#lib/server/core/backend.js';
 import type { RequestHandler } from './$types';
 
 /** Same-origin collection list, including the indexed item count. */

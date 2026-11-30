@@ -2,7 +2,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 
-import { addUsage, getUsage } from './dataApi.js';
+import { addUsage, getUsage } from '../data/dataApi.js';
 import { canUseBrandTools, canViewTelemetry, isUnlimited, type Role } from './roles.js';
 
 export const ACCESS_COOKIE = 'mn-access';

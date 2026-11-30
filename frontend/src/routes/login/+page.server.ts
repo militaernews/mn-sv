@@ -1,4 +1,4 @@
-import { googleConfigured } from '#lib/server/auth.js';
+import { googleConfigured } from '#lib/server/auth/auth.js';
 
 export const prerender = false;
 

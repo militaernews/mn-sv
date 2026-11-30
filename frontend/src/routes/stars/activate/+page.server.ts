@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { setAccess, verifyAccess } from '#lib/server/access.js';
+import { setAccess, verifyAccess } from '#lib/server/auth/access.js';
 
 export const prerender = false;
 

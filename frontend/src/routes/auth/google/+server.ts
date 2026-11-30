@@ -1,5 +1,5 @@
-import { externalRedirect, loginError, safeNext } from '#lib/server/authFlow.js';
-import { googleConfigured, startGoogleLogin } from '#lib/server/auth.js';
+import { externalRedirect, loginError, safeNext } from '#lib/server/auth/authFlow.js';
+import { googleConfigured, startGoogleLogin } from '#lib/server/auth/auth.js';
 
 export const prerender = false;
 

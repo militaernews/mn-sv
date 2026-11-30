@@ -23,7 +23,7 @@ describe('telemetry and invite API client', () => {
 		process.env.API_BASE_URL = 'http://data.test';
 		process.env.TELEGRAM_BOT_TOKEN = 'bot-token';
 		delete process.env.BACKEND_API_KEY;
-		const { recordEvent } = await import('../../frontend/src/lib/server/dataApi.js');
+		const { recordEvent } = await import('../../frontend/src/lib/server/data/dataApi.js');
 		await recordEvent({ uid: 7, role: 'editor', kind: 'app_open', target: '/viz' });
 		expect(calls).toHaveLength(1);
 		expect(calls[0].url).toBe('http://data.test/event');
@@ -34,7 +34,7 @@ describe('telemetry and invite API client', () => {
 
 	test('reads a telemetry window and falls back to an empty shape on failure', async () => {
 		process.env.API_BASE_URL = 'http://data.test';
-		const { readTelemetry } = await import('../../frontend/src/lib/server/dataApi.js');
+		const { readTelemetry } = await import('../../frontend/src/lib/server/data/dataApi.js');
 		mockApi({ total: 3, series: [], byKind: [], byRole: [], byTarget: [], recent: [] });
 		expect((await readTelemetry(7)).total).toBe(3);
 		expect(calls[0].url).toBe('http://data.test/telemetry?days=7');
@@ -49,7 +49,7 @@ describe('telemetry and invite API client', () => {
 
 	test('creates, reads, redeems and revokes editor invites', async () => {
 		process.env.API_BASE_URL = 'http://data.test';
-		const api = await import('../../frontend/src/lib/server/dataApi.js');
+		const api = await import('../../frontend/src/lib/server/data/dataApi.js');
 		mockApi();
 		await api.createEditorInvite('code1234', 42, 1, 7);
 		expect(calls[0].url).toBe('http://data.test/editor-invite');
@@ -69,7 +69,7 @@ describe('telemetry and invite API client', () => {
 
 	test('does nothing when no data API is configured', async () => {
 		delete process.env.API_BASE_URL;
-		const api = await import('../../frontend/src/lib/server/dataApi.js');
+		const api = await import('../../frontend/src/lib/server/data/dataApi.js');
 		mockApi();
 		await api.recordEvent({ kind: 'login' });
 		expect(await api.getEditorInvite('code1234')).toBeNull();

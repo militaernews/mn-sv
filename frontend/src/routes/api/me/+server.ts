@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { readSession } from '#lib/server/auth.js';
-import { readAccess } from '#lib/server/access.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { readAccess } from '#lib/server/auth/access.js';
 
 export const prerender = false;
 

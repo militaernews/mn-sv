@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { REACH } from '#lib/reach.js';
-import { recordChannelStats } from '#lib/server/dataApi.js';
+import { recordChannelStats } from '#lib/server/data/dataApi.js';
 
 export const prerender = false;
 

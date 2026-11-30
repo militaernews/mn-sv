@@ -1,9 +1,9 @@
 import { error, json, type Cookies } from '@sveltejs/kit';
-import { readAccess, setAccess } from '#lib/server/access.js';
-import { readSession } from '#lib/server/auth.js';
-import { verifyTelegram } from '#lib/server/tg.js';
-import { referralId } from '#lib/server/referrals.js';
-import { redeemGift, resetUsage } from '#lib/server/dataApi.js';
+import { readAccess, setAccess } from '#lib/server/auth/access.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { verifyTelegram } from '#lib/server/auth/tg.js';
+import { referralId } from '#lib/server/billing/referrals.js';
+import { redeemGift, resetUsage } from '#lib/server/data/dataApi.js';
 
 export const prerender = false;
 const CODE = /^[A-Za-z0-9_-]{4,64}$/;

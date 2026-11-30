@@ -9,13 +9,14 @@ import {
 	listSubmissions
 } from '#mix/server/newsmixApi';
 import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import { logError } from '#lib/server/core/errorLog.js';
 
 async function getChannelsWithAvatars(options: { name?: string; bias?: string } = {}) {
 	const results = await listSources(options);
 	// Avatars are cosmetic; a storage hiccup must not hide the channel list.
 	const avatarUrls = await getAvatarUrlsByFileIds(results.map((r: any) => r.avatarFileId)).catch(
 		(err) => {
-			console.error('Could not load Newsmix avatars:', err);
+			logError('Could not load Newsmix avatars', err);
 			return new Map<string, string>();
 		}
 	);
@@ -50,7 +51,7 @@ async function submissionsFor(userId: string | undefined) {
 			}))
 		};
 	} catch (err) {
-		console.error('Could not load submissions:', err);
+		logError('Could not load submissions', err);
 		return { creations: [], edits: [] };
 	}
 }
@@ -69,7 +70,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		};
 	} catch (err) {
 		// A data-API outage should not turn the whole app into an error page.
-		console.error('Error loading channels:', err);
+		logError('Error loading channels', err);
 		return {
 			channels: [],
 			user: locals.user,
@@ -90,7 +91,7 @@ export const actions: Actions = {
 			});
 			return { success: true, channels };
 		} catch (err) {
-			console.error('Search failed:', err);
+			logError('Search failed', err);
 			return { success: false, error: 'Search failed. Please try again later.' };
 		}
 	},

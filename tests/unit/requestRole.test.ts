@@ -4,7 +4,7 @@ import {
 	isBrandRequest,
 	requestRole,
 	signedAccess
-} from '../../frontend/src/lib/server/access.js';
+} from '../../frontend/src/lib/server/auth/access.js';
 
 const savedToken = process.env.TELEGRAM_BOT_TOKEN;
 process.env.TELEGRAM_BOT_TOKEN = 'request-role-token';

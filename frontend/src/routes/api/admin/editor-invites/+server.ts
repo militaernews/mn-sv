@@ -1,13 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { error, json } from '@sveltejs/kit';
-import { adminUid, requireAdmin } from '#lib/server/admin.js';
+import { adminUid, requireAdmin } from '#lib/server/billing/admin.js';
 import {
 	createEditorInvite,
 	listEditorInvites,
 	revokeEditorInvite,
 	type EditorInvite
-} from '#lib/server/dataApi.js';
-import { track } from '#lib/server/telemetry.js';
+} from '#lib/server/data/dataApi.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
 import { SITE_URL } from '#lib/site.js';
 
 export const prerender = false;

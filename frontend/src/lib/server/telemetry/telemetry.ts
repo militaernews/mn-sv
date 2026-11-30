@@ -1,9 +1,9 @@
 /** Fire-and-forget telemetry. Every call is best-effort and never affects the response. */
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { readAccess, requestRole } from './access.js';
-import { readSession } from './auth.js';
-import { readTelemetry, recordEvent, type Telemetry } from './dataApi.js';
+import { readAccess, requestRole } from '../auth/access.js';
+import { readSession } from '../auth/auth.js';
+import { readTelemetry, recordEvent, type Telemetry } from '../data/dataApi.js';
 
 type Cookies = import('@sveltejs/kit').Cookies;
 

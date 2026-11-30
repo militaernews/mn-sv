@@ -22,6 +22,8 @@ jobs:
         include:
           - name: mn-data-api
             bin: mn-data-api
+          - name: mn-gateway
+            bin: mn-gateway
           - name: mn-mcp
             bin: mn-mcp
           - name: mn-bot

@@ -1,9 +1,10 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { getEditorInvite, redeemEditorInvite } from '#lib/server/dataApi.js';
-import { readSession } from '#lib/server/auth.js';
-import { setAccess } from '#lib/server/access.js';
+import { getEditorInvite, redeemEditorInvite } from '#lib/server/data/dataApi.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { setAccess } from '#lib/server/auth/access.js';
 import { syncTelegramUser } from '#mix/server/telegram-auth.js';
-import { track } from '#lib/server/telemetry.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
+import { logError } from '#lib/server/core/errorLog.js';
 
 export const prerender = false;
 
@@ -20,7 +21,7 @@ export const load = async ({ params, cookies }) => {
 			secure: process.env.NODE_ENV === 'production',
 			maxAge: 60 * 60 * 24 * 30
 		});
-		const { referralId, recordInvite } = await import('#lib/server/referrals.js');
+		const { referralId, recordInvite } = await import('#lib/server/billing/referrals.js');
 		const visitor = referralId(cookies);
 		if (visitor) await recordInvite(ref, visitor);
 		redirect(302, cookies.get('mn-session') ? '/profile' : '/login?next=%2Fprofile');
@@ -62,7 +63,7 @@ export const actions = {
 			username: null,
 			picture: null,
 			preferredUsername: invite.username ?? null
-		}).catch((err) => console.error('[invite] could not sync user:', err));
+		}).catch((err) => logError('[invite] could not sync user', err));
 		setAccess(cookies, {
 			uid,
 			plan: 'editor',

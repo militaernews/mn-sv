@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
-import { createSession } from '#lib/server/auth.js';
-import { issueRoleAccess } from '#lib/server/identity.js';
-import { verifyTelegram } from '#lib/server/tg.js';
+import { createSession } from '#lib/server/auth/auth.js';
+import { issueRoleAccess } from '#lib/server/auth/identity.js';
+import { verifyTelegram } from '#lib/server/auth/tg.js';
 
 export const prerender = false;
 

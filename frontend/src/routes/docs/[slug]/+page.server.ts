@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { DOCS } from '#lib/docs.js';
-import { loadDocs } from '#lib/server/docs.js';
+import { loadDocs } from '#lib/server/content/docs.js';
 
 export const entries = () =>
 	DOCS.filter((doc) => doc.slug !== 'index').map((doc) => ({ slug: doc.slug }));

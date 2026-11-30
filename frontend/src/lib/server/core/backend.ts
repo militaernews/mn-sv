@@ -6,6 +6,8 @@
  * about base URLs, credentials, timeouts and proxy error handling lives here.
  */
 
+import { logBackendError } from './errorLog.js';
+
 const env = process.env;
 
 export interface BackendOptions extends RequestInit {
@@ -70,8 +72,11 @@ export async function backendJson<T = unknown>(
 	label = 'Data API'
 ): Promise<T> {
 	const response = await backendFetch(path, options);
-	if (!response.ok)
-		throw new Error(`${label} ${options.method ?? 'GET'} ${path}: ${response.status}`);
+	if (!response.ok) {
+		const error = new Error(`${label} ${options.method ?? 'GET'} ${path}: ${response.status}`);
+		logBackendError(label, error);
+		throw error;
+	}
 	return (await response.json()) as T;
 }
 

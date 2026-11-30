@@ -1,6 +1,6 @@
-import { readSession } from '#lib/server/auth.js';
-import { readAccess } from '#lib/server/access.js';
-import { roleLabel } from '#lib/server/roles.js';
+import { readSession } from '#lib/server/auth/auth.js';
+import { readAccess } from '#lib/server/auth/access.js';
+import { roleLabel } from '#lib/server/auth/roles.js';
 
 export const prerender = false;
 
