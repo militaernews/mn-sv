@@ -125,6 +125,9 @@ describe('site routes', () => {
 		expect(html).toContain('#1 German geopolitics channel');
 		expect(html).toContain('ERR24');
 		expect(html).toContain('about-ribbon');
+		expect(html).toContain('@MilitaerNews');
+		expect(html).toContain('2.09%');
+		expect(html).toContain('/newsmix/stats');
 		expect(html).not.toContain('tgstat');
 	});
 

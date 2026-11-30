@@ -443,9 +443,33 @@ body main {
 	animation-delay: 0.24s;
 }
 
+/* About page: slow orbit and gradient type for the featured channel. */
+.about-orbit {
+	animation: about-orbit 48s linear infinite;
+	transform-origin: center;
+}
+@keyframes about-orbit {
+	to {
+		transform: rotate(360deg);
+	}
+}
+.about-stat-value {
+	background: linear-gradient(120deg, var(--strong), var(--accent), var(--strong));
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+.about-feature {
+	background:
+		radial-gradient(circle at 15% 20%, var(--accent-soft), transparent 45%),
+		radial-gradient(circle at 85% 80%, var(--ring), transparent 45%), var(--card);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.about-ribbon,
-	.about-rise {
+	.about-rise,
+	.about-orbit {
 		animation: none;
 	}
 }
