@@ -18,6 +18,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-11-30',
 		changes: [
 			{
+				scope: 'site',
+				kind: 'fixed',
+				text: 'Viz, Newsmix and the other apps no longer send signed-in users to the login page.'
+			},
+			{
 				scope: 'auth',
 				kind: 'fixed',
 				text: 'One site login now covers every app; Newsmix no longer keeps its own session.'
