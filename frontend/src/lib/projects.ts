@@ -235,7 +235,7 @@ export const PROJECTS: Project[] = [
 		id: 'viz',
 		kind: 'tool',
 		image: '/img/viz.webp',
-		href: 'https://viz-sv.vercel.app',
+		href: '/viz',
 		text: {
 			de: {
 				name: 'viz',
@@ -379,7 +379,7 @@ export const PROJECTS: Project[] = [
 		id: 'geo',
 		kind: 'tool',
 		image: '/img/geo.svg',
-		href: 'https://geo-mn.vercel.app',
+		href: '/geo',
 		text: {
 			de: {
 				name: 'Karten',
@@ -415,7 +415,7 @@ export const PROJECTS: Project[] = [
 		id: 'chart',
 		kind: 'tool',
 		image: '/img/chart.svg',
-		href: 'https://chart-mn.vercel.app',
+		href: '/chart',
 		text: {
 			de: {
 				name: 'Diagramme',

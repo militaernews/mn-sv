@@ -57,7 +57,11 @@ describe('site routes', () => {
 	test('home page renders the brand and hero', async () => {
 		const response = await request('/');
 		expect(response.status).toBe(200);
-		expect(await response.text()).toContain('MilitärNews');
+		const html = await response.text();
+		expect(html).toContain('MilitärNews');
+		expect(html).toContain('href="/viz"');
+		expect(html).toContain('href="/newsmix"');
+		expect(html).not.toContain('href="https://viz-sv.vercel.app"');
 	});
 
 	test('app subpages require login', async () => {
