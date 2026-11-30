@@ -1,0 +1,38 @@
+<!-- Icon fragment for the militaernews/tools brand generator: a shield, and a spammer dumped head first into the trash can -->
+<g>
+	<path d="M256 84L384 130V234Q384 326 256 390Q128 326 128 234V130Z" fill="#082a52"/>
+	<path d="M256 108L362 146V234Q362 310 256 366Q150 310 150 234V146Z" fill="none" stroke="#2ec5ff" stroke-opacity=".45" stroke-width="3"/>
+	<g transform="rotate(-62 186 262)">
+		<rect x="150" y="256" width="72" height="11" rx="5" fill="#2ec5ff"/>
+		<rect x="174" y="247" width="24" height="11" rx="4" fill="#2ec5ff"/>
+	</g>
+	<g transform="rotate(12 256 256)" fill="#9be7ff">
+		<rect x="235" y="204" width="42" height="80" rx="16"/>
+		<g transform="rotate(-14 247 206)">
+			<rect x="239" y="152" width="17" height="60" rx="8.5"/>
+			<rect x="224" y="141" width="32" height="16" rx="8" fill="#2ec5ff"/>
+		</g>
+		<g transform="rotate(14 265 206)">
+			<rect x="256" y="152" width="17" height="60" rx="8.5"/>
+			<rect x="256" y="141" width="32" height="16" rx="8" fill="#2ec5ff"/>
+		</g>
+		<rect x="233" y="212" width="46" height="9" rx="4" fill="#1f6fae"/>
+	</g>
+	<g fill="none" stroke="#9be7ff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round">
+		<path d="M208 136Q198 148 202 162"/>
+		<path d="M326 150Q336 162 332 176"/>
+	</g>
+	<path d="M208 256H304L294 326Q293 334 284 334H228Q219 334 218 326Z" fill="#1f6fae"/>
+	<path d="M208 256H304L294 326Q293 334 284 334H228Q219 334 218 326Z" fill="none" stroke="#bdefff" stroke-width="5" stroke-linejoin="round" filter="url(#glow)"/>
+	<rect x="200" y="248" width="112" height="13" rx="6" fill="#2ec5ff"/>
+	<g fill="#9be7ff" stroke="#082a52" stroke-width="3">
+		<rect x="212" y="242" width="16" height="22" rx="8"/>
+		<rect x="286" y="242" width="16" height="22" rx="8"/>
+	</g>
+	<g stroke="#9be7ff" stroke-width="6" stroke-linecap="round">
+		<path d="M236 274L239 318"/>
+		<path d="M256 274V318"/>
+		<path d="M276 274L273 318"/>
+	</g>
+	<path d="M256 84L384 130V234Q384 326 256 390Q128 326 128 234V130Z" fill="none" stroke="#bdefff" stroke-width="7" stroke-linejoin="round" filter="url(#glow)"/>
+</g>
