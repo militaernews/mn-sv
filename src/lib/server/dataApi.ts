@@ -93,6 +93,23 @@ export async function recordEvent(input: EventInput): Promise<void> {
 	}
 }
 
+export interface HealthData {
+	dbBytes: number;
+	dbPretty: string;
+	postgresVersion: string;
+	tables: [string, number][];
+	connections: number;
+}
+
+export async function getHealth(): Promise<HealthData | null> {
+	if (!base()) return null;
+	try {
+		return (await call('/health')) as HealthData;
+	} catch {
+		return null;
+	}
+}
+
 export interface Telemetry {
 	total: number;
 	uniqueUsers: number;

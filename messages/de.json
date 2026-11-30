@@ -333,5 +333,13 @@
 	"adminPending": "Ausstehende Kanäle",
 	"adminSubmissions": "Einreichungen",
 	"changelogAdded": "Neu",
-	"changelogFixed": "Behoben"
+	"changelogFixed": "Behoben",
+	"adminHealthTitle": "Server-Zustand",
+	"adminHealthText": "Datenbank- und Objektspeicher-Nutzung.",
+	"adminHealthDb": "Datenbank",
+	"adminHealthStorage": "Objektspeicher",
+	"adminHealthTables": "Größte Tabellen",
+	"adminHealthObjects": "Objekte",
+	"adminHealthConnections": "Verbindungen",
+	"adminHealthUnavailable": "Gerade nicht verfügbar."
 }

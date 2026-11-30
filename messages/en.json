@@ -333,5 +333,13 @@
 	"adminPending": "Pending channels",
 	"adminSubmissions": "Submissions",
 	"changelogAdded": "Added",
-	"changelogFixed": "Fixed"
+	"changelogFixed": "Fixed",
+	"adminHealthTitle": "Server health",
+	"adminHealthText": "Database and object storage usage.",
+	"adminHealthDb": "Database",
+	"adminHealthStorage": "Object storage",
+	"adminHealthTables": "Largest tables",
+	"adminHealthObjects": "Objects",
+	"adminHealthConnections": "Connections",
+	"adminHealthUnavailable": "Unavailable right now."
 }

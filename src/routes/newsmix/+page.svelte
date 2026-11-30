@@ -120,8 +120,6 @@
 
 		{#if data.user}
 			<a href="/auth/logout" class="btn rounded-full btn-ghost btn-sm">Logout</a>
-		{:else}
-			<a href="/login?next=%2Fnewsmix" class="btn rounded-full btn-primary btn-sm">Sign in</a>
 		{/if}
 	</div>
 </header>
