@@ -115,6 +115,10 @@ describe('site routes', () => {
 		const docs = await (await request('/docs')).text();
 		expect(docs).toContain('Plans and limits');
 		expect(docs).toContain('60 calls');
+		const changelog = await (await request('/changelog')).text();
+		expect(changelog).toContain('30 NOV 2026');
+		expect(changelog).toContain('newsmix');
+		expect(changelog).not.toContain('github.com');
 	});
 
 	test('about page tells the mission and shows channel figures', async () => {
