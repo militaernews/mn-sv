@@ -2,7 +2,8 @@
 
 Mini App calls carry the raw initData in the X-Telegram-Init-Data header. It is checked
 against the bot token (HMAC, as Telegram documents for Mini Apps) and never stored or
-logged; only the verified user id reaches the handlers.
+logged; only the verified user id reaches the handlers. The MilitärNews site instead
+forwards its signed-in user's Telegram id with a shared secret (see `site_user`).
 """
 
 from __future__ import annotations
@@ -58,6 +59,30 @@ def verify_init_data(raw: str | None, token: str, now: int | None = None) -> dic
         return None
     fields["user"] = user
     return fields
+
+
+def site_user(headers, site_token: str) -> dict | None:
+    """A user vouched for by the MilitärNews site, server to server.
+
+    The site signs users in itself and forwards their Telegram id with a shared secret
+    (`LITFASS_SITE_TOKEN`); without that secret configured, this path is off.
+    """
+    given = headers.get("x-litfass-site-token") or ""
+    if not site_token or not given or not hmac.compare_digest(given.encode(), site_token.encode()):
+        return None
+    raw = headers.get("x-litfass-uid") or ""
+    if not raw.isdigit() or not 0 < int(raw) < 2**53:
+        return None
+    username = headers.get("x-litfass-username") or None
+    if username is not None and not re.fullmatch(r"[A-Za-z0-9_]{4,32}", username):
+        username = None
+    name = (headers.get("x-litfass-name") or "")[:64]
+    return {"user": {"id": int(raw), "first_name": name, "username": username}}
+
+
+def authenticate(headers, token: str, site_token: str = "") -> dict | None:
+    """Mini App launch data, or a user forwarded by the site; None when neither checks out."""
+    return verify_init_data(headers.get("x-telegram-init-data"), token) or site_user(headers, site_token)
 
 
 def _error(message: str, status: int = 400) -> web.Response:
@@ -166,8 +191,8 @@ def campaign_report(store: Store, owner_id: int | None = None, today: date | Non
     return campaigns
 
 
-async def handle(store: Store, admins: set[int], token: str, request: web.Request) -> web.Response:
-    init = verify_init_data(request.headers.get("x-telegram-init-data"), token)
+async def handle(store: Store, admins: set[int], token: str, request: web.Request, site_token: str = "") -> web.Response:
+    init = authenticate(request.headers, token, site_token)
     if init is None:
         return _error("unauthorized", 401)
     uid = init["user"]["id"]
