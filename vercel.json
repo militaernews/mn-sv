@@ -4,11 +4,6 @@
 	"installCommand": "bun install --frozen-lockfile",
 	"buildCommand": "bun fmt && bun run build",
 	"schedules": {
-		"channel-stats": {
-			"schedule": "0 * * * *",
-			"path": "/api/stats/record",
-			"requestMethod": "GET"
-		},
 		"limit-reset": {
 			"schedule": "0 * * * *",
 			"path": "/api/push/limit-reset",
