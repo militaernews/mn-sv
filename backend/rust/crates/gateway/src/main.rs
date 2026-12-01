@@ -23,6 +23,7 @@ struct GatewayState {
     data_url: String,
     viz_url: String,
     tartar_url: String,
+    mcp_url: String,
 }
 
 /// Choose the upstream by path. fwd's public short links (/s/*) and data API
@@ -30,6 +31,8 @@ struct GatewayState {
 fn service_for(path: &str) -> &'static str {
     if path.starts_with("/tartar/") || path == "/tartar" {
         "tartar"
+    } else if path == "/mcp" {
+        "mcp"
     } else if path == "/healthz" || path.starts_with("/api/") || path.starts_with("/thumbs/") {
         "viz"
     } else {
@@ -69,6 +72,7 @@ async fn proxy(State(state): State<Arc<GatewayState>>, request: Request) -> Resp
     let target = match service {
         "viz" => &state.viz_url,
         "tartar" => &state.tartar_url,
+        "mcp" => &state.mcp_url,
         _ => &state.data_url,
     };
     let url = join(target, &request.uri());
@@ -137,6 +141,7 @@ mod tests {
         assert_eq!(service_for("/healthz"), "viz");
         assert_eq!(service_for("/tartar/health"), "tartar");
         assert_eq!(service_for("/tartar/reports"), "tartar");
+        assert_eq!(service_for("/mcp"), "mcp");
         assert_eq!(service_for("/usage"), "data");
         assert_eq!(service_for("/newsmix/submissions"), "data");
         assert_eq!(service_for("/s/42"), "data");
@@ -172,6 +177,7 @@ async fn main() -> anyhow::Result<()> {
         data_url: env::var("DATA_API_URL").unwrap_or_else(|_| "http://mn-data:3793".into()),
         viz_url: env::var("VIZ_API_URL").unwrap_or_else(|_| "http://viz-rs:8080".into()),
         tartar_url: env::var("TARTAR_API_URL").unwrap_or_else(|_| "http://tartar:3795".into()),
+        mcp_url: env::var("MCP_API_URL").unwrap_or_else(|_| "http://mn-mcp:3099".into()),
     });
 
     let port: u16 = env::var("PORT")

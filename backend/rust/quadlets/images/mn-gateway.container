@@ -10,6 +10,7 @@ ContainerName=mn-gateway
 Environment=DATA_API_URL=http://mn-data:3793
 Environment=VIZ_API_URL=http://viz-rs:8080
 Environment=TARTAR_API_URL=http://tartar:3795
+Environment=MCP_API_URL=http://mn-mcp:3099
 Environment=RUST_LOG=info
 PublishPort=3000:8080
 Network=pgnet.network

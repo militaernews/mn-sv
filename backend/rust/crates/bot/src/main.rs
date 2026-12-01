@@ -45,7 +45,7 @@ impl Bot {
             data_key: std::env::var("BACKEND_API_KEY")
                 .or_else(|_| std::env::var("TELEGRAM_BOT_TOKEN")).unwrap_or_default(),
             fwd_base: std::env::var("FWD_BASE_URL")
-                .unwrap_or_else(|_| "https://mn.tail865185.ts.net:8443/s".into())
+                .unwrap_or_else(|_| "https://militaernews.vercel.app/s".into())
                 .trim_end_matches('/').to_string(),
             drafts: Mutex::new(HashMap::new()),
         })
