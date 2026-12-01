@@ -2,41 +2,40 @@
 	import LoadingImage from '#lib/LoadingImage.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconMenu from '~icons/lucide/menu';
+	import IconSettings from '~icons/lucide/settings';
 	import IconShield from '~icons/lucide/shield';
-	import IconX from '~icons/lucide/x';
 	import IconUser from '~icons/lucide/user-round';
+	import IconX from '~icons/lucide/x';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
+	import { PROJECTS } from './projects.js';
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
+	/** On-site tools only: the header is for moving around this site. */
+	const tools = PROJECTS.filter(
+		(project) => project.kind === 'tool' && project.href.startsWith('/')
+	);
 
 	let menuOpen = $state(false);
+	let toolsOpen = $state(false);
 	let signedIn = $state(false);
 	let isAdmin = $state(false);
+	let toolsMenu = $state<HTMLElement>();
 
-	const links = $derived([
-		{ href: '/', label: s('navHome') },
-		{ href: '/#tools', label: s('navTools') },
-		{ href: '/about', label: s('navAbout') },
-		{ href: '/newsmix', label: 'Newsmix' },
-		{ href: '/viz', label: 'Viz' },
-		{ href: '/geo', label: 'Geo' },
-		{ href: '/chart', label: 'Chart' },
-		{ href: '/socmed', label: s('navSocmed') },
-		{ href: '/fwd', label: s('navFwd') }
+	const secondary = $derived([
+		{ href: '/docs', label: m.navDocs() },
+		{ href: '/about', label: m.navAbout() }
 	]);
 
-	const active = (href: string) => {
-		if (href.includes('#')) return false;
-		return href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
-	};
+	const active = (href: string) =>
+		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
+	const toolActive = $derived(tools.some((tool) => active(tool.href)));
 
 	onMount(() => {
 		fetch('/api/me')
-			.then((response) => response.json())
+			.then((response) => (response.ok ? response.json() : { user: null }))
 			.then((data: { user: unknown; role?: string }) => {
 				signedIn = Boolean(data.user);
 				isAdmin = data.role === 'admin';
@@ -47,25 +46,55 @@
 	$effect(() => {
 		page.url.pathname;
 		menuOpen = false;
+		toolsOpen = false;
 	});
 
-	const linkClass = (href: string) =>
-		`rounded-full px-3 py-1.5 transition-colors hover:text-[var(--accent)] ${
-			active(href) ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : ''
-		}`;
+	function closeOnOutside(event: PointerEvent) {
+		if (toolsOpen && toolsMenu && !toolsMenu.contains(event.target as Node)) toolsOpen = false;
+	}
 </script>
 
 <svelte:window
 	onkeydown={(event) => {
-		if (event.key === 'Escape') menuOpen = false;
+		if (event.key === 'Escape') {
+			menuOpen = false;
+			toolsOpen = false;
+		}
 	}}
+	onpointerdown={closeOnOutside}
 />
+
+{#snippet toolRow(tool: (typeof tools)[number], compact: boolean)}
+	{@const text = tool.text[localeState.value]}
+	<a
+		href={tool.href}
+		class="tool-row"
+		class:is-active={active(tool.href)}
+		aria-current={active(tool.href) ? 'page' : undefined}
+	>
+		{#if tool.image}
+			<LoadingImage
+				src={tool.image}
+				alt=""
+				width="36"
+				height="36"
+				class="size-9 shrink-0 rounded-lg object-cover ring-1 ring-[var(--line)]"
+			/>
+		{/if}
+		<span class="min-w-0">
+			<span class="block text-sm font-bold text-[var(--strong)]">{text.name}</span>
+			{#if !compact}
+				<span class="block truncate text-xs text-[var(--muted)]">{text.tagline}</span>
+			{/if}
+		</span>
+	</a>
+{/snippet}
 
 {#key localeState.value}
 	{#if menuOpen}
 		<button
 			class="fixed inset-0 z-10 cursor-default bg-[var(--bg)]/70 backdrop-blur-sm md:hidden"
-			aria-label={s('navClose')}
+			aria-label={m.navClose()}
 			onclick={() => (menuOpen = false)}
 		></button>
 	{/if}
@@ -73,14 +102,11 @@
 		class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl"
 	>
 		<div
-			class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:px-6"
-			class:py-2={prefs.telegram}
+			class="mx-auto flex max-w-6xl items-center gap-1 px-4 sm:px-6 {prefs.telegram
+				? 'py-1.5'
+				: 'py-2.5'}"
 		>
-			<a
-				href="/"
-				class="mr-auto flex items-center gap-2.5 font-extrabold text-[var(--strong)]"
-				onclick={() => (menuOpen = false)}
-			>
+			<a href="/" class="mr-3 flex items-center gap-2.5 font-extrabold text-[var(--strong)]">
 				<LoadingImage
 					src="/img/channels/MilitaerNews.webp"
 					alt=""
@@ -91,46 +117,89 @@
 				<span class="text-sm sm:text-base">MilitärNews</span>
 			</a>
 
-			<nav class="hidden items-center text-sm font-semibold md:flex" aria-label={s('navMenu')}>
-				{#each links as link (link.href)}
-					<a href={link.href} class={linkClass(link.href)}>{link.label}</a>
-				{/each}
-				{#if isAdmin}
-					<span class="mx-1 h-5 w-px bg-[var(--line)]" aria-hidden="true"></span>
-					<a
-						href="/admin"
-						class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+			<nav class="hidden items-center gap-0.5 md:flex" aria-label={m.navMenu()}>
+				<div class="relative" bind:this={toolsMenu}>
+					<button
+						type="button"
+						class="nav-link"
+						class:is-active={toolActive}
+						aria-expanded={toolsOpen}
+						aria-controls="tools-menu"
+						onclick={() => (toolsOpen = !toolsOpen)}
 					>
-						<IconShield class="size-4" aria-hidden="true" />
-						{s('navAdmin')}
+						{m.navTools()}
+						<IconChevronDown
+							class="size-4 transition-transform {toolsOpen ? 'rotate-180' : ''}"
+							aria-hidden="true"
+						/>
+					</button>
+					{#if toolsOpen}
+						<div
+							id="tools-menu"
+							class="absolute top-full left-0 mt-2 grid w-[34rem] grid-cols-2 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-2 shadow-2xl"
+						>
+							{#each tools as tool (tool.id)}
+								{@render toolRow(tool, false)}
+							{/each}
+						</div>
+					{/if}
+				</div>
+				{#each secondary as link (link.href)}
+					<a
+						href={link.href}
+						class="nav-link"
+						class:is-active={active(link.href)}
+						aria-current={active(link.href) ? 'page' : undefined}
+					>
+						{link.label}
 					</a>
-				{/if}
+				{/each}
 			</nav>
 
-			<div class="flex items-center gap-1">
+			<div class="ml-auto flex items-center gap-1.5">
+				{#if isAdmin}
+					<a
+						href="/admin"
+						class="icon-button hidden sm:grid"
+						class:is-active={active('/admin')}
+						title={m.navAdmin()}
+						aria-label={m.navAdmin()}
+					>
+						<IconShield class="size-4" aria-hidden="true" />
+					</a>
+				{/if}
+				<a
+					href="/settings"
+					class="icon-button hidden sm:grid"
+					class:is-active={active('/settings')}
+					title={m.navSettings()}
+					aria-label={m.navSettings()}
+				>
+					<IconSettings class="size-4" aria-hidden="true" />
+				</a>
 				{#if signedIn}
 					<a
 						href="/profile"
-						class="hidden size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:grid"
-						title={s('profileTitle')}
-						aria-label={s('profileTitle')}
+						class="icon-button hidden sm:grid"
+						class:is-active={active('/profile')}
+						title={m.navProfile()}
+						aria-label={m.navProfile()}
 					>
 						<IconUser class="size-4" aria-hidden="true" />
 					</a>
 				{:else}
 					<a
 						href="/login"
-						class="hidden items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)] sm:flex"
-						title={s('navLogin')}
+						class="hidden items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110 sm:flex"
 					>
 						<IconUser class="size-4" aria-hidden="true" />
-						{s('navLogin')}
+						{m.navLogin()}
 					</a>
 				{/if}
 				<button
-					class="grid size-8 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] md:hidden"
+					class="icon-button grid md:hidden"
 					type="button"
-					aria-label={menuOpen ? s('navClose') : s('navMenu')}
+					aria-label={menuOpen ? m.navClose() : m.navMenu()}
 					aria-expanded={menuOpen}
 					aria-controls="mobile-menu"
 					onclick={() => (menuOpen = !menuOpen)}
@@ -147,42 +216,102 @@
 		{#if menuOpen}
 			<nav
 				id="mobile-menu"
-				aria-label={s('navMenu')}
-				class="absolute inset-x-0 top-full border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 pt-2 pb-4 shadow-xl backdrop-blur-xl md:hidden"
+				aria-label={m.navMenu()}
+				class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-xl md:hidden"
 			>
-				<div class="grid grid-cols-2 gap-2">
-					{#each links as link (link.href)}
-						<a
-							href={link.href}
-							onclick={() => (menuOpen = false)}
-							class="rounded-xl border bg-[var(--card)] px-3 py-2.5 text-sm font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-							class:border-[var(--line)]={!active(link.href)}
-							class:border-[var(--accent)]={active(link.href)}
-							class:text-[var(--accent)]={active(link.href)}
-						>
-							{link.label}
-						</a>
+				<p class="px-1 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+					{m.navTools()}
+				</p>
+				<div class="mt-2 grid gap-1 sm:grid-cols-2">
+					{#each tools as tool (tool.id)}
+						{@render toolRow(tool, false)}
 					{/each}
+				</div>
+				<div class="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--line)] pt-3">
+					{#each secondary as link (link.href)}
+						<a href={link.href} class="sheet-link">{link.label}</a>
+					{/each}
+					<a href="/settings" class="sheet-link">{m.navSettings()}</a>
 					{#if isAdmin}
-						<a
-							href="/admin"
-							onclick={() => (menuOpen = false)}
-							class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-2.5 text-sm font-bold text-[var(--accent)]"
-						>
-							<IconShield class="size-4" aria-hidden="true" />
-							{s('navAdmin')}
-						</a>
+						<a href="/admin" class="sheet-link">{m.navAdmin()}</a>
 					{/if}
 					<a
 						href={signedIn ? '/profile' : '/login'}
-						onclick={() => (menuOpen = false)}
-						class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)] px-3 py-2.5 text-sm font-bold text-[var(--accent)]"
+						class="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-2.5 text-sm font-bold text-[var(--accent-ink)]"
 					>
 						<IconUser class="size-4" aria-hidden="true" />
-						{signedIn ? s('profileTitle') : s('navLogin')}
+						{signedIn ? m.navProfile() : m.navLogin()}
 					</a>
 				</div>
 			</nav>
 		{/if}
 	</header>
 {/key}
+
+<style>
+	.nav-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		border-radius: 999px;
+		padding: 0.375rem 0.75rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--ink);
+		transition:
+			color 150ms ease,
+			background-color 150ms ease;
+	}
+	.nav-link:hover,
+	.nav-link.is-active {
+		color: var(--accent);
+	}
+	.nav-link.is-active {
+		background: var(--accent-soft);
+	}
+	.icon-button {
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		color: var(--muted);
+		transition:
+			color 150ms ease,
+			border-color 150ms ease;
+	}
+	.icon-button:hover,
+	.icon-button.is-active {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.tool-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		border-radius: 0.75rem;
+		padding: 0.5rem;
+		transition: background-color 150ms ease;
+	}
+	.tool-row:hover,
+	.tool-row.is-active {
+		background: var(--accent-soft);
+	}
+	.sheet-link {
+		border-radius: 0.75rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.625rem 0.75rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-align: center;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nav-link,
+		.icon-button,
+		.tool-row {
+			transition: none;
+		}
+	}
+</style>
