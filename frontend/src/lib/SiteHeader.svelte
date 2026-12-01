@@ -24,10 +24,7 @@
 	let toolsOpen = $state(false);
 	let toolsMenu = $state<HTMLElement>();
 
-	const secondary = $derived([
-		{ href: '/docs', label: m.navDocs() },
-		{ href: '/about', label: m.navAbout() }
-	]);
+	const secondary = $derived([{ href: '/about', label: m.navAbout() }]);
 
 	const active = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
