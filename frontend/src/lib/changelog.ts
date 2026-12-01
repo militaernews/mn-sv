@@ -47,6 +47,36 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-01',
 		changes: [
 			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The about page shows live subscriber counts for every channel, refreshed from Telegram every 30 minutes.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Compact footer with only the links that matter, and no more fonts loaded from Google.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Slow backend reads are cached and keep serving the last good result during an outage.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Newsmix starts at the top of the page like the other tools, and favorites load again.'
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'The search bar lines up with the site header and an empty search shows a hint.'
+			},
+			{
+				scope: 'geo',
+				kind: 'fixed',
+				text: 'The info panel is labelled in English like the rest of the tool.'
+			},
+			{
 				scope: 'fwd',
 				kind: 'added',
 				text: 'fwd: a URL shortener for Pro, Max, editors and admins, with click statistics and link management in the browser and Militärbot.'

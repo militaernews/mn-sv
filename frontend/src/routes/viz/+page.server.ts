@@ -9,6 +9,7 @@ import type { CollectionInfo } from '#viz/CollectionInfo';
 import { backendFetch } from '#lib/server/core/backend.js';
 import { errorMessage, filterByDate, textQuery } from '#viz/search';
 import { logError } from '#lib/server/core/errorLog.js';
+import { cached } from '#lib/server/core/cache.js';
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(searchFormSchema));
@@ -16,10 +17,15 @@ export const load: PageServerLoad = async () => {
 	// The legacy selector still expects at least the memes collection.
 	let collections: CollectionInfo[] = [{ name: 'memes', count: 0 }];
 	try {
-		const response = await backendFetch('/api/collections');
-		if (response.ok) collections = await response.json();
+		collections = await cached('viz:collections', { ttlMs: 600_000 }, async () => {
+			const response = await backendFetch('/api/collections', {
+				signal: AbortSignal.timeout(5_000)
+			});
+			if (!response.ok) throw new Error(`viz /api/collections: ${response.status}`);
+			return (await response.json()) as CollectionInfo[];
+		});
 	} catch (error) {
-		logError('Failed to fetch collections', error);
+		logError('viz page: collections', error);
 	}
 
 	return { form, collections, searchResults: [] };

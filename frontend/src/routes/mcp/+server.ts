@@ -1,4 +1,5 @@
 import { backendFetch } from '#lib/server/core/backend.js';
+import { logError } from '#lib/server/core/errorLog.js';
 import type { RequestHandler } from './$types';
 
 /** MCP Streamable HTTP endpoint, proxied through the site so clients only
@@ -10,11 +11,17 @@ export const POST: RequestHandler = async ({ request }) => {
 		const value = request.headers.get(name);
 		if (value) headers.set(name, value);
 	}
-	const response = await backendFetch('/mcp', {
-		method: 'POST',
-		headers,
-		body: await request.text()
-	});
+	let response: Response;
+	try {
+		response = await backendFetch('/mcp', {
+			method: 'POST',
+			headers,
+			body: await request.text()
+		});
+	} catch (error) {
+		logError('mcp proxy: POST', error);
+		return unavailable();
+	}
 	return new Response(response.body, {
 		status: response.status,
 		headers: {
@@ -25,6 +32,19 @@ export const POST: RequestHandler = async ({ request }) => {
 };
 
 export const GET: RequestHandler = async () => {
-	const response = await backendFetch('/mcp');
-	return new Response(response.body, { status: response.status });
+	try {
+		const response = await backendFetch('/mcp');
+		return new Response(response.body, { status: response.status });
+	} catch (error) {
+		logError('mcp proxy: GET', error);
+		return unavailable();
+	}
 };
+
+/** JSON-RPC style error so MCP clients show a readable message instead of a crash page. */
+function unavailable() {
+	return Response.json(
+		{ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'MCP backend unavailable' } },
+		{ status: 503, headers: { 'retry-after': '30' } }
+	);
+}
