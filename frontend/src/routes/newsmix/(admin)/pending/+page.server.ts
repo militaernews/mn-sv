@@ -1,6 +1,5 @@
-import { redirect } from '@sveltejs/kit';
-import { publicSource } from '#lib/server/newsmix/visibility.js';
-import type { PageServerLoad, Actions } from './$types';
+import { fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 import {
 	deletePendingCreation,
 	deletePendingEdit,
@@ -9,166 +8,234 @@ import {
 	getSource,
 	insertSource,
 	listPending,
+	listSubmissions,
 	replaceBloats,
 	updatePendingCreation,
 	updatePendingEdit,
-	updateSource
+	updateSource,
+	type AvatarFile
 } from '#lib/server/newsmix/newsmixApi';
-import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#lib/server/newsmix/backblaze';
+import { deleteFileFromStorage } from '#lib/server/newsmix/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
+import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
+import { avatarUrls, channelIndex, refreshChannels } from '#lib/server/newsmix/channels.js';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
-	if (!locals.user) {
-		throw redirect(302, `/login?next=${encodeURIComponent(url.pathname)}`);
+const avatarUrl = (file: AvatarFile | null) =>
+	file?.key ? `/newsmix/api/avatar/${encodeURIComponent(file.key)}` : null;
+
+function parseBloats(json: string | null): string[] | null {
+	if (json === null) return null;
+	try {
+		const value = JSON.parse(json);
+		return Array.isArray(value) ? value.map(String) : [];
+	} catch {
+		return [];
 	}
-	const isAdmin = locals.user!.isAdmin;
-	const { edits, creations } = await listPending(isAdmin ? undefined : locals.user!.id);
+}
 
-	const avatarUrls = await getAvatarUrlsByFileIds([
-		...edits.map((e: any) => e.editAvatarFile?.id),
-		...edits.map((e: any) => e.source?.avatar),
-		...creations.map((c: any) => c.avatarFile?.id)
-	]);
+const iso = (value: string | Date | null) =>
+	value ? new Date(value).toISOString() : new Date(0).toISOString();
 
-	return {
-		pendingEdits: edits.map((item: any) => ({
-			...item,
-			// Non-admins only see their own edits, and only the public source fields.
-			source: isAdmin ? item.source : publicSource(item.source),
-			sourceAvatarUrl: item.source?.avatar ? (avatarUrls.get(item.source.avatar) ?? null) : null,
-			editAvatarUrl: item.editAvatarFile ? (avatarUrls.get(item.editAvatarFile.id) ?? null) : null
-		})),
-		pendingCreations: creations.map((item: any) => ({
-			...item,
-			avatarUrl: item.avatarFile ? (avatarUrls.get(item.avatarFile.id) ?? null) : null
-		})),
-		isAdmin
-	};
+/** Moderators review everything that is pending; everyone else sees what they submitted. */
+export const load: PageServerLoad = async (event) => {
+	const viewer = requireRight(event, 'apps');
+	event.setHeaders({ 'cache-control': 'private, no-store' });
+	const canModerate = hasRight(event, 'moderate');
+
+	if (!canModerate) {
+		try {
+			const { creations, edits } = await listSubmissions(viewer.id!);
+			const mine = [
+				...creations.map((item) => ({
+					kind: 'creation' as const,
+					id: item.id,
+					channelId: item.channelId,
+					name: item.channelName,
+					status: item.status,
+					createdAt: iso(item.createdAt)
+				})),
+				...edits.map((item) => ({
+					kind: 'edit' as const,
+					id: item.id,
+					channelId: item.channelId,
+					name: item.channelName,
+					status: item.status,
+					createdAt: iso(item.createdAt)
+				}))
+			].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+			return { canModerate, mine, edits: [], creations: [], loadError: false };
+		} catch (err) {
+			logError('Newsmix submissions', err);
+			return { canModerate, mine: [], edits: [], creations: [], loadError: true };
+		}
+	}
+
+	try {
+		const [{ edits, creations }, index] = await Promise.all([listPending(), channelIndex()]);
+		const current = edits.map((item) => index.byId.get(Number(item.edit.channelId)) ?? null);
+		const sourceAvatars = await avatarUrls(current.map((entry) => entry?.avatarFileId));
+		return {
+			canModerate,
+			mine: [],
+			edits: edits.map((item, i) => {
+				const entry = current[i];
+				const row = entry?.row;
+				return {
+					id: item.edit.id,
+					channelId: Number(item.edit.channelId),
+					submittedBy: item.user.username ?? null,
+					createdAt: iso(item.edit.createdAt),
+					current: {
+						channelName: row?.channelName ?? item.source.channelName ?? null,
+						username: row?.username ?? null,
+						bias: row?.bias ?? null,
+						invite: row?.invite ?? null,
+						avatar: entry?.avatarFileId ? (sourceAvatars.get(entry.avatarFileId) ?? null) : null
+					},
+					proposed: {
+						channelName: item.edit.channelName,
+						username: item.edit.username,
+						bias: item.edit.bias,
+						invite: item.edit.invite,
+						avatar: item.edit.avatar ? avatarUrl(item.editAvatarFile) : null,
+						avatarChanged: Boolean(item.edit.avatar) && item.edit.avatar !== row?.avatarFileId,
+						bloats: parseBloats(item.edit.bloats)
+					}
+				};
+			}),
+			creations: creations.map((item) => ({
+				id: item.creation.id,
+				channelId: item.creation.channelId,
+				channelName: item.creation.channelName,
+				username: item.creation.username || null,
+				bias: item.creation.bias,
+				invite: item.creation.invite,
+				avatar: avatarUrl(item.avatarFile),
+				bloats: parseBloats(item.creation.bloats) ?? [],
+				submittedBy: item.user.username ?? null,
+				createdAt: iso(item.creation.createdAt)
+			})),
+			loadError: false
+		};
+	} catch (err) {
+		logError('Newsmix pending review', err);
+		return { canModerate, mine: [], edits: [], creations: [], loadError: true };
+	}
 };
 
+const idFrom = async (request: Request, field: string) => {
+	const id = Number((await request.formData()).get(field));
+	return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+const reviewed = (reviewer: string, status: 'approved' | 'rejected') => ({
+	status,
+	reviewedAt: new Date(),
+	reviewedBy: reviewer
+});
+
 export const actions: Actions = {
-	approve: async ({ request, locals }) => {
-		if (!locals.user?.isAdmin) return { success: false, error: 'Admin access required' };
-		const formData = await request.formData();
-		const editId = Number(formData.get('editId'));
-		const edit = await getPendingEdit(editId);
-		if (!edit) return { success: false, error: 'Edit not found' };
-		const source = await getSource(Number(edit.channelId));
+	approve: async (event) => {
+		const viewer = requireRight(event, 'moderate');
+		const editId = await idFrom(event.request, 'editId');
+		const edit = editId ? await getPendingEdit(editId) : null;
+		if (!editId || !edit) return fail(404, { error: 'not-found' });
 		try {
-			const updateData: Record<string, string | null> = {};
+			const source = await getSource(Number(edit.channelId));
+			const update: Record<string, string | null> = {};
 			for (const key of ['channelName', 'username', 'bias', 'invite'] as const) {
-				if (edit[key] !== null && edit[key] !== undefined) updateData[key] = edit[key];
+				if (edit[key] !== null && edit[key] !== undefined) update[key] = edit[key];
 			}
-			if (edit.avatar) updateData.avatar = edit.avatar;
-			await updateSource(Number(edit.channelId), updateData);
-			if (source?.avatar && edit.avatar && edit.avatar !== source.avatar) {
-				await deleteFileFromStorage(source.avatar);
+			if (edit.avatar) update.avatar = edit.avatar;
+			await updateSource(Number(edit.channelId), update);
+			const previousAvatar = source?.avatarFileId ?? source?.avatar ?? null;
+			if (previousAvatar && edit.avatar && edit.avatar !== previousAvatar) {
+				await deleteFileFromStorage(previousAvatar);
 			}
-			if (edit.bloats) {
-				try {
-					await replaceBloats(Number(edit.channelId), JSON.parse(edit.bloats));
-				} catch (parseError) {
-					logError('Error parsing bloats', parseError);
-				}
-			}
-			await updatePendingEdit(editId, {
-				status: 'approved',
-				reviewedAt: new Date(),
-				reviewedBy: locals.user.id
-			});
-			return { success: true };
-		} catch (error) {
-			logError('Error approving edit', error);
-			return { success: false, error: 'Failed to approve edit' };
+			const bloats = parseBloats(edit.bloats);
+			if (bloats) await replaceBloats(Number(edit.channelId), bloats);
+			await updatePendingEdit(editId, reviewed(viewer.id!, 'approved'));
+			refreshChannels();
+			return { done: 'approved' };
+		} catch (err) {
+			logError('Error approving edit', err);
+			return fail(500, { error: 'approve-failed' });
 		}
 	},
 
-	reject: async ({ request, locals }) => {
-		if (!locals.user?.isAdmin) return { success: false, error: 'Admin access required' };
-		const formData = await request.formData();
-		const editId = Number(formData.get('editId'));
-		const edit = await getPendingEdit(editId);
-		if (edit?.avatar) await deleteFileFromStorage(edit.avatar);
-		await updatePendingEdit(editId, {
-			status: 'rejected',
-			reviewedAt: new Date(),
-			reviewedBy: locals.user.id
-		});
-		return { success: true };
-	},
-
-	remove: async ({ request, locals }) => {
-		if (!locals.user) return { success: false, error: 'Authentication required' };
-		const editId = Number((await request.formData()).get('editId'));
-		const edit = await getPendingEdit(editId);
-		if (!edit) return { success: false, error: 'Edit not found' };
-		if (edit.userId !== locals.user.id) {
-			return { success: false, error: 'You can only remove your own pending edits' };
-		}
+	reject: async (event) => {
+		const viewer = requireRight(event, 'moderate');
+		const editId = await idFrom(event.request, 'editId');
+		const edit = editId ? await getPendingEdit(editId) : null;
+		if (!editId || !edit) return fail(404, { error: 'not-found' });
 		if (edit.avatar) await deleteFileFromStorage(edit.avatar);
-		await deletePendingEdit(editId);
-		return { success: true };
+		await updatePendingEdit(editId, reviewed(viewer.id!, 'rejected'));
+		return { done: 'rejected' };
 	},
 
-	approveCreation: async ({ request, locals }) => {
-		if (!locals.user?.isAdmin) return { success: false, error: 'Admin access required' };
-		const creationId = Number((await request.formData()).get('creationId'));
-		const creation = await getPendingCreation(creationId);
-		if (!creation) return { success: false, error: 'Creation not found' };
+	approveCreation: async (event) => {
+		const viewer = requireRight(event, 'moderate');
+		const creationId = await idFrom(event.request, 'creationId');
+		const creation = creationId ? await getPendingCreation(creationId) : null;
+		if (!creationId || !creation) return fail(404, { error: 'not-found' });
 		try {
 			await insertSource({
 				channelId: creation.channelId,
 				channelName: creation.channelName,
-				username: creation.username,
+				username: creation.username || null,
 				bias: creation.bias,
 				invite: creation.invite,
 				avatar: creation.avatar
 			});
-			if (creation.bloats) {
-				try {
-					await replaceBloats(Number(creation.channelId), JSON.parse(creation.bloats));
-				} catch (parseError) {
-					logError('Error parsing bloats', parseError);
-				}
-			}
-			await updatePendingCreation(creationId, {
-				status: 'approved',
-				reviewedAt: new Date(),
-				reviewedBy: locals.user.id
-			});
-			return { success: true };
-		} catch (error) {
-			logError('Error approving creation', error);
-			return {
-				success: false,
-				error: 'Failed to approve creation. The channel ID may already exist.'
-			};
+			const bloats = parseBloats(creation.bloats);
+			if (bloats?.length) await replaceBloats(Number(creation.channelId), bloats);
+			await updatePendingCreation(creationId, reviewed(viewer.id!, 'approved'));
+			refreshChannels();
+			return { done: 'approved' };
+		} catch (err) {
+			logError('Error approving creation', err);
+			return fail(500, { error: 'approve-creation-failed' });
 		}
 	},
 
-	rejectCreation: async ({ request, locals }) => {
-		if (!locals.user?.isAdmin) return { success: false, error: 'Admin access required' };
-		const creationId = Number((await request.formData()).get('creationId'));
-		const creation = await getPendingCreation(creationId);
-		if (creation?.avatar) await deleteFileFromStorage(creation.avatar);
-		await updatePendingCreation(creationId, {
-			status: 'rejected',
-			reviewedAt: new Date(),
-			reviewedBy: locals.user.id
-		});
-		return { success: true };
+	rejectCreation: async (event) => {
+		const viewer = requireRight(event, 'moderate');
+		const creationId = await idFrom(event.request, 'creationId');
+		const creation = creationId ? await getPendingCreation(creationId) : null;
+		if (!creationId || !creation) return fail(404, { error: 'not-found' });
+		if (creation.avatar) await deleteFileFromStorage(creation.avatar);
+		await updatePendingCreation(creationId, reviewed(viewer.id!, 'rejected'));
+		return { done: 'rejected' };
 	},
 
-	removeCreation: async ({ request, locals }) => {
-		if (!locals.user) return { success: false, error: 'Authentication required' };
-		const creationId = Number((await request.formData()).get('creationId'));
-		const creation = await getPendingCreation(creationId);
-		if (!creation) return { success: false, error: 'Creation not found' };
-		if (creation.userId !== locals.user.id) {
-			return { success: false, error: 'You can only remove your own pending creations' };
+	/** Withdraw one's own pending edit. */
+	remove: async (event) => {
+		const viewer = requireRight(event, 'apps');
+		const editId = await idFrom(event.request, 'editId');
+		const edit = editId ? await getPendingEdit(editId, viewer.id!) : null;
+		if (!editId || !edit || edit.userId !== viewer.id || edit.status !== 'pending') {
+			return fail(404, { error: 'not-found' });
+		}
+		if (edit.avatar) await deleteFileFromStorage(edit.avatar);
+		await deletePendingEdit(editId);
+		return { done: 'withdrawn' };
+	},
+
+	/** Withdraw one's own pending channel submission. */
+	removeCreation: async (event) => {
+		const viewer = requireRight(event, 'apps');
+		const creationId = await idFrom(event.request, 'creationId');
+		const creation = creationId ? await getPendingCreation(creationId, viewer.id!) : null;
+		if (
+			!creationId ||
+			!creation ||
+			creation.userId !== viewer.id ||
+			creation.status !== 'pending'
+		) {
+			return fail(404, { error: 'not-found' });
 		}
 		if (creation.avatar) await deleteFileFromStorage(creation.avatar);
 		await deletePendingCreation(creationId);
-		return { success: true };
+		return { done: 'withdrawn' };
 	}
 };
