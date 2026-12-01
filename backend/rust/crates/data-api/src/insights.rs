@@ -1,0 +1,326 @@
+//! Newsmix figures: the overview behind the stats page, and the measured
+//! reliability signals per source.
+//!
+//! A background job refreshes the citation views and recomputes the signals
+//! every hour; the overview is computed on request and cached by the site.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::time::Duration;
+
+use axum::response::Response;
+use serde_json::{json, Value};
+use sqlx::Row;
+
+use crate::dbutil::{all, rows_to_json, ApiResult};
+use crate::AppState;
+use mn_core::http;
+
+/// Posts from this many recent days feed the signals.
+pub const WINDOW_DAYS: i64 = 14;
+/// Two posts corroborate each other when they appear within this many seconds.
+const MATCH_WINDOW_S: i64 = 12 * 3600;
+/// At least this many distinctive words must be shared …
+const MIN_SHARED: usize = 4;
+/// … and they must make up this share of the two posts' words (Jaccard).
+const MIN_JACCARD: f64 = 0.2;
+/// Upper bound on posts read per run, to keep memory flat.
+const MAX_POSTS: i64 = 200_000;
+
+/// One recent post, reduced to what the signals need.
+#[derive(Debug, Clone)]
+pub struct Sample {
+    pub channel: i64,
+    pub at: i64,
+    pub text: String,
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Signals {
+    /// Posts with text in the window.
+    pub posts: u32,
+    /// Posts with a similar post from another tracked source nearby in time.
+    pub corroborated: u32,
+    /// Posts that link to something (a channel, an article).
+    pub sourced: u32,
+}
+
+/// Distinctive words: lowercase, at least five letters or digits, no duplicates.
+pub fn words(text: &str) -> Vec<String> {
+    let mut seen = HashSet::new();
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| word.chars().count() >= 5)
+        .map(str::to_lowercase)
+        .filter(|word| !word.starts_with("http") && seen.insert(word.clone()))
+        .collect()
+}
+
+pub fn has_link(text: &str) -> bool {
+    text.contains("http://") || text.contains("https://") || text.contains("t.me/")
+}
+
+/// Count corroborated and sourced posts per channel. Pure, so it is unit-tested.
+///
+/// Words used by many posts (more than 1 % of them, at least five) say nothing
+/// about a story and are ignored. A post counts as corroborated when a post from
+/// a different channel within [`MATCH_WINDOW_S`] shares enough of the rest.
+pub fn compute(samples: &[Sample]) -> HashMap<i64, Signals> {
+    let tokens: Vec<Vec<String>> = samples.iter().map(|sample| words(&sample.text)).collect();
+    let mut frequency: HashMap<&str, usize> = HashMap::new();
+    for list in &tokens {
+        for word in list {
+            *frequency.entry(word.as_str()).or_default() += 1;
+        }
+    }
+    let common = (samples.len() / 100).max(5);
+    let distinctive: Vec<Vec<&str>> = tokens
+        .iter()
+        .map(|list| list.iter().map(String::as_str).filter(|word| frequency[word] <= common).collect())
+        .collect();
+    let mut postings: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (index, list) in distinctive.iter().enumerate() {
+        for word in list {
+            postings.entry(word).or_default().push(index);
+        }
+    }
+
+    let mut result: HashMap<i64, Signals> = HashMap::new();
+    for (index, sample) in samples.iter().enumerate() {
+        let entry = result.entry(sample.channel).or_default();
+        entry.posts += 1;
+        if has_link(&sample.text) {
+            entry.sourced += 1;
+        }
+        let own = &distinctive[index];
+        if own.len() < MIN_SHARED {
+            continue;
+        }
+        let mut shared: HashMap<usize, usize> = HashMap::new();
+        for word in own {
+            for &other in &postings[word] {
+                let candidate = &samples[other];
+                if candidate.channel != sample.channel && (candidate.at - sample.at).abs() <= MATCH_WINDOW_S {
+                    *shared.entry(other).or_default() += 1;
+                }
+            }
+        }
+        let corroborated = shared.iter().any(|(&other, &count)| {
+            let union = own.len() + distinctive[other].len() - count;
+            count >= MIN_SHARED && union > 0 && count as f64 / union as f64 >= MIN_JACCARD
+        });
+        if corroborated {
+            result.get_mut(&sample.channel).expect("entry exists").corroborated += 1;
+        }
+    }
+    result
+}
+
+/// Refresh the citation views and the signals table. Errors are logged by the caller.
+pub async fn refresh(state: &AppState) -> anyhow::Result<()> {
+    for view in ["citation_edges", "channel_stats"] {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(format!("refresh materialized view concurrently {view}")))
+            .execute(&state.pool)
+            .await?;
+    }
+    let rows = sqlx::query(
+        "select source_channel_id, extract(epoch from created_at)::bigint, left(message_text, 800)
+         from posts where created_at >= now() - make_interval(days => $1::int)
+           and message_text is not null and message_text <> ''
+         order by created_at desc limit $2",
+    )
+    .bind(WINDOW_DAYS as i32)
+    .bind(MAX_POSTS)
+    .fetch_all(&state.pool)
+    .await?;
+    let samples: Vec<Sample> = rows
+        .iter()
+        .map(|row| Sample { channel: row.get(0), at: row.get(1), text: row.get(2) })
+        .collect();
+    let signals = compute(&samples);
+
+    let mut tx = state.pool.begin().await?;
+    sqlx::query("delete from source_signals").execute(&mut *tx).await?;
+    for (channel, value) in &signals {
+        sqlx::query(
+            "insert into source_signals (channel_id, posts, corroborated, sourced, window_days)
+             values ($1, $2, $3, $4, $5)",
+        )
+        .bind(channel)
+        .bind(value.posts as i32)
+        .bind(value.corroborated as i32)
+        .bind(value.sourced as i32)
+        .bind(WINDOW_DAYS as i32)
+        .execute(&mut *tx)
+        .await?;
+    }
+    tx.commit().await?;
+    tracing::info!(posts = samples.len(), sources = signals.len(), "newsmix signals refreshed");
+    Ok(())
+}
+
+/// Run [`refresh`] now and then every hour.
+pub fn spawn_refresh(state: Arc<AppState>) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(3600));
+        loop {
+            tick.tick().await;
+            if let Err(error) = refresh(&state).await {
+                tracing::warn!(%error, "newsmix refresh failed");
+            }
+        }
+    });
+}
+
+/// Keep the last sample per day for each channel, so the trend stays small.
+pub fn daily_last(samples: &[(String, i64, i64)]) -> HashMap<String, Vec<(i64, i64)>> {
+    let mut days: HashMap<String, Vec<(i64, i64)>> = HashMap::new();
+    for (username, at, subscribers) in samples {
+        let list = days.entry(username.clone()).or_default();
+        let day = at.div_euclid(86_400);
+        match list.last_mut() {
+            Some(last) if last.0.div_euclid(86_400) == day => *last = (*at, *subscribers),
+            _ => list.push((*at, *subscribers)),
+        }
+    }
+    days
+}
+
+/// Everything the stats page shows, in one response.
+pub async fn overview(state: &AppState) -> ApiResult<Response> {
+    let sources = all(state,
+        "select count(*) as total, count(*) filter (where is_active) as active,
+                count(distinct bias) filter (where is_active and bias is not null and bias <> '') as regions,
+                count(*) filter (where reliability is not null) as rated
+         from sources", vec![]).await?;
+    let regions = all(state,
+        "select coalesce(nullif(bias, ''), '') as region, count(*) as sources from sources
+         where is_active group by 1 order by 2 desc", vec![]).await?;
+    let languages = all(state,
+        "select coalesce(nullif(language, ''), '') as language, count(*) as sources from sources
+         where is_active group by 1 order by 2 desc", vec![]).await?;
+    let posts = all(state,
+        "select count(*) as total, count(created_at) as dated,
+                count(*) filter (where destination is not null) as forwarded,
+                count(*) filter (where created_at >= now() - interval '1 day') as day,
+                count(*) filter (where created_at >= now() - interval '7 days') as week,
+                extract(epoch from min(created_at))::bigint as since
+         from posts", vec![]).await?;
+    let daily = all(state,
+        "select extract(epoch from date_trunc('day', created_at))::bigint as day,
+                count(*) as collected, count(destination) as forwarded
+         from posts where created_at >= now() - interval '30 days'
+         group by 1 order by 1", vec![]).await?;
+    let feeds = all(state,
+        "select d.channel_id as \"channelId\", d.name, count(p.destination) as posts,
+                count(p.destination) filter (where p.created_at >= now() - interval '7 days') as week,
+                (select count(*) from sources s where s.destination = d.channel_id and s.is_active) as sources
+         from destinations d left join posts p on p.destination = d.channel_id
+         group by d.channel_id, d.name order by posts desc", vec![]).await?;
+    let top_recent = all(state,
+        "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
+                s.username, s.bias, count(*) as posts
+         from posts p join sources s on s.channel_id = p.source_channel_id
+         where p.created_at >= now() - interval '30 days'
+         group by 1, 2, 3, 4 order by posts desc limit 10", vec![]).await?;
+    let top_all = all(state,
+        "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
+                s.username, s.bias, c.posts
+         from channel_stats c join sources s on s.channel_id = c.channel_id
+         order by c.posts desc limit 10", vec![]).await?;
+    let citations = all(state,
+        "select count(*) as links, coalesce(sum(weight), 0)::bigint as mentions,
+                count(distinct cited_id) as cited from citation_edges", vec![]).await?;
+
+    let since = chrono::Utc::now().timestamp() - 30 * 86_400;
+    let samples = all(state,
+        "select username, recorded_at, subscribers::bigint from mn_channel_stats
+         where recorded_at >= $1 order by username, recorded_at", vec![json!(since)]).await?;
+    let samples: Vec<(String, i64, i64)> = samples
+        .iter()
+        .map(|row| (row.get::<String, _>(0), row.get::<i64, _>(1), row.get::<i64, _>(2)))
+        .collect();
+    let trends: serde_json::Map<String, Value> = daily_last(&samples)
+        .into_iter()
+        .map(|(username, points)| {
+            let points: Vec<Value> = points.into_iter().map(|(at, subscribers)| json!([at, subscribers])).collect();
+            (username, Value::Array(points))
+        })
+        .collect();
+
+    let first = |rows: &Vec<sqlx::postgres::PgRow>| rows.first().map(crate::dbutil::row_to_json).unwrap_or(Value::Null);
+    Ok(http::ok(json!({
+        "sources": first(&sources),
+        "regions": rows_to_json(&regions),
+        "languages": rows_to_json(&languages),
+        "posts": first(&posts),
+        "daily": rows_to_json(&daily),
+        "feeds": rows_to_json(&feeds),
+        "topRecent": rows_to_json(&top_recent),
+        "topAll": rows_to_json(&top_all),
+        "citations": first(&citations),
+        "subscribers": Value::Object(trends),
+    })))
+}
+
+/// Measured signals for every source with recent posts.
+pub async fn signals(state: &AppState) -> ApiResult<Vec<sqlx::postgres::PgRow>> {
+    all(state,
+        "select channel_id as \"channelId\", posts, corroborated, sourced, window_days as \"windowDays\",
+                extract(epoch from computed_at)::bigint as \"computedAt\"
+         from source_signals", vec![]).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample(channel: i64, at: i64, text: &str) -> Sample {
+        Sample { channel, at, text: text.to_string() }
+    }
+
+    #[test]
+    fn words_are_long_lowercase_and_unique() {
+        assert_eq!(words("Kyiv: Drohnen über Charkiw, Drohnen! https://x.y"), vec!["drohnen", "charkiw"]);
+    }
+
+    #[test]
+    fn similar_posts_from_other_channels_corroborate() {
+        let story = "Explosions reported near Belgorod airfield after drone attack overnight according regional governor";
+        let mut samples = vec![
+            sample(1, 1_000, story),
+            sample(2, 5_000, "Governor: drone attack overnight, explosions near Belgorod airfield reported"),
+            // Same story from the same channel does not count.
+            sample(1, 2_000, story),
+            // Same words a week later are a different event.
+            sample(3, 1_000 + 7 * 86_400, story),
+        ];
+        // Filler so the story words are not "common" (the threshold is at least five posts).
+        for index in 0..20 {
+            samples.push(sample(9, index, &format!("unrelated filler number{index} weather report sunshine")));
+        }
+        let result = compute(&samples);
+        assert_eq!(result[&1], Signals { posts: 2, corroborated: 2, sourced: 0 });
+        assert_eq!(result[&2].corroborated, 1);
+        assert_eq!(result[&3].corroborated, 0);
+    }
+
+    #[test]
+    fn links_count_as_sourced() {
+        let result = compute(&[sample(1, 0, "Quelle: https://example.org/a"), sample(1, 1, "Ohne Quelle")]);
+        assert_eq!(result[&1], Signals { posts: 2, corroborated: 0, sourced: 1 });
+    }
+
+    #[test]
+    fn keeps_the_last_sample_per_day() {
+        let day = 86_400;
+        let samples = vec![
+            ("a".to_string(), day + 10, 100),
+            ("a".to_string(), day + 20, 110),
+            ("a".to_string(), 2 * day + 5, 120),
+            ("b".to_string(), day, 7),
+        ];
+        let result = daily_last(&samples);
+        assert_eq!(result["a"], vec![(day + 20, 110), (2 * day + 5, 120)]);
+        assert_eq!(result["b"], vec![(day, 7)]);
+    }
+}
