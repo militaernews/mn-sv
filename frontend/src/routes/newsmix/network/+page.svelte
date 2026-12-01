@@ -5,7 +5,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
-	import CitationNetwork from '#lib/newsmix/components/CitationNetwork.svelte';
+	import NetworkExplorer from '#lib/newsmix/components/NetworkExplorer.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -18,10 +18,11 @@
 	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.nmNetworkTitle()}</h1>
 	<p class="mt-1 text-sm text-base-content/60">
 		{m.nmNetworkLead({
-			channels: full(data.totals.channels, locale),
-			links: full(data.totals.citations, locale)
+			channels: full(data.view.totals.channels, locale),
+			links: full(data.view.totals.links, locale)
 		})}
 	</p>
+	<p class="mt-1 text-xs text-base-content/50">{m.nmNetworkMethod()}</p>
 </header>
 
 {#if data.loadError}
@@ -32,8 +33,8 @@
 			{m.nmRetry()}
 		</button>
 	</div>
-{:else if data.nodes.length}
-	<CitationNetwork nodes={data.nodes} edges={data.edges} isAdmin={data.isAdmin} />
+{:else if data.view.nodes.length}
+	<NetworkExplorer nodes={data.view.nodes} edges={data.view.edges} />
 {:else}
 	<div class="tg-panel p-6 text-center text-sm text-base-content/70">{m.nmNetworkEmpty()}</div>
 {/if}
