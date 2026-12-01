@@ -198,18 +198,13 @@ export interface ServiceStatus {
 	ms: number;
 }
 
-/** Up/down and latency of every backend service, probed by the gateway. */
-export async function getServiceStatus(): Promise<ServiceStatus[] | null> {
-	if (!backendConfigured()) return null;
-	try {
-		const body = await backendJson<{ services: ServiceStatus[] }>('/gateway/status', {
-			signal: AbortSignal.timeout(6_000)
-		});
-		return body.services;
-	} catch {
-		// backendJson already logged the failure with full context.
-		return null;
-	}
+/** Up/down and latency of every backend service, probed by the gateway.
+ * Throws when the backend is not configured or does not answer. */
+export async function getServiceStatus(): Promise<ServiceStatus[]> {
+	const body = await backendJson<{ services: ServiceStatus[] }>('/gateway/status', {
+		signal: AbortSignal.timeout(6_000)
+	});
+	return body.services ?? [];
 }
 
 /** Non-secret configuration flags, so the admin page can explain an outage. */
@@ -217,14 +212,9 @@ export function dataApiStatus(): { configured: boolean; tokenConfigured: boolean
 	return { configured: backendConfigured(), tokenConfigured: backendTokenConfigured() };
 }
 
-export async function getHealth(): Promise<HealthData | null> {
-	if (!backendConfigured()) return null;
-	try {
-		return await backendJson<HealthData>('/health', { signal: AbortSignal.timeout(6_000) });
-	} catch {
-		// backendJson already logged the failure with full context.
-		return null;
-	}
+/** Database and host metrics. Throws when the backend is not configured or does not answer. */
+export async function getHealth(): Promise<HealthData> {
+	return backendJson<HealthData>('/health', { signal: AbortSignal.timeout(6_000) });
 }
 
 export interface Telemetry {
@@ -257,10 +247,16 @@ const emptyTelemetry = (days: number): Telemetry => ({
 	recent: []
 });
 
+/** Strict read for the admin console: throws so the failing section can say why. */
+export async function fetchTelemetry(days = 14): Promise<Telemetry> {
+	return backendJson<Telemetry>('/telemetry', { query: { days } });
+}
+
+/** Tolerant read: an empty window when the backend is missing or down. */
 export async function readTelemetry(days = 14): Promise<Telemetry> {
 	if (!backendConfigured()) return emptyTelemetry(days);
 	try {
-		return (await backendJson('/telemetry', { query: { days } })) as Telemetry;
+		return await fetchTelemetry(days);
 	} catch {
 		return emptyTelemetry(days);
 	}
@@ -300,14 +296,10 @@ export async function getRole(subject: string): Promise<IdentityRole | null> {
 	});
 }
 
+/** All direct grants. Throws when the backend is not configured or does not answer. */
 export async function listRoles(): Promise<IdentityRoleRow[]> {
-	if (!backendConfigured()) return [];
-	try {
-		const data = (await backendJson('/roles')) as { roles: IdentityRoleRow[] };
-		return data.roles ?? [];
-	} catch {
-		return [];
-	}
+	const data = await backendJson<{ roles?: IdentityRoleRow[] }>('/roles');
+	return data.roles ?? [];
 }
 
 export async function setRole(subject: string, role: IdentityRole | null): Promise<void> {
@@ -356,14 +348,10 @@ export async function getEditorInvite(code: string): Promise<EditorInvite | null
 	}
 }
 
+/** All editor invites. Throws when the backend is not configured or does not answer. */
 export async function listEditorInvites(): Promise<EditorInvite[]> {
-	if (!backendConfigured()) return [];
-	try {
-		const data = (await backendJson('/editor-invites')) as { invites: EditorInvite[] };
-		return data.invites ?? [];
-	} catch {
-		return [];
-	}
+	const data = await backendJson<{ invites?: EditorInvite[] }>('/editor-invites');
+	return data.invites ?? [];
 }
 
 export async function redeemEditorInvite(code: string, telegramId: number): Promise<boolean> {
