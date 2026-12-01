@@ -10,6 +10,7 @@ from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from bot.chat_dump import dump_chats
+from bot.collector.channel_stats import channel_stats_loop
 from bot.config import CHANNEL_BACKUP, PASSWORD, CONTAINER, LOG_GROUP_ID, ADMINS
 from bot.db import get_accounts, get_source_ids_by_api_id, set_post, get_post, DBPool
 from bot.db_cache import get_cache
@@ -197,6 +198,8 @@ async def main():
 
     for app in apps:
         asyncio.create_task(heartbeat(app))
+    # One account is enough to read public channels.
+    asyncio.create_task(channel_stats_loop(apps[0]))
 
     try:
         await compose(apps)
