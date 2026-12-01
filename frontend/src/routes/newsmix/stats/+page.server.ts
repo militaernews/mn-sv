@@ -1,22 +1,17 @@
-import { getChannelStats } from '#lib/server/data/dataApi.js';
-import { REACH } from '#lib/reach.js';
+import type { PageServerLoad } from './$types';
+import { cached } from '#lib/server/core/cache.js';
+import { logError } from '#lib/server/core/errorLog.js';
+import { overview } from '#lib/server/newsmix/newsmixApi.js';
 
-export const prerender = false;
-
-export const load = async ({ locals }) => {
-	const paid = locals.viewer.rights.has('apps');
-	return {
-		paid,
-		samples: paid ? await getChannelStats('MilitaerNews', 24) : [],
-		metrics: paid
-			? {
-					citationIndex: REACH.citationIndex,
-					mentioningChannels: REACH.mentioningChannels,
-					mentions: REACH.mentions,
-					forwards: REACH.forwards,
-					chatMentions: REACH.chatMentions,
-					chatForwards: REACH.chatForwards
-				}
-			: null
-	};
+/** Aggregates only, so one cached copy serves every viewer. */
+export const load: PageServerLoad = async () => {
+	try {
+		return {
+			overview: await cached('newsmix:overview', { ttlMs: 600_000 }, overview),
+			loadError: false
+		};
+	} catch (error) {
+		logError('newsmix stats page: overview', error);
+		return { overview: null, loadError: true };
+	}
 };

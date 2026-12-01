@@ -1,146 +1,392 @@
 <script lang="ts">
-	import LoadingImage from '#lib/LoadingImage.svelte';
+	import { invalidateAll } from '$app/navigation';
+	import IconCircleAlert from '~icons/lucide/circle-alert';
+	import IconArrowRight from '~icons/lucide/arrow-right';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { compact, full } from '#lib/newsmix/format.js';
+	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { CHANNELS } from '#lib/projects.js';
-	import { REACH } from '#lib/reach.js';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
+	const locale = $derived(localeState.value);
+	const o = $derived(data.overview);
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
-	const lang = $derived(localeState.value);
-	// These figures come from the German channel only, not from the whole network.
-	const flagship = CHANNELS.find((channel) => channel.username === 'MilitaerNews')!;
+	const DAY = 86_400;
+	const POSTS = '#257de0';
+	const FORWARDS = '#f47230';
 
-	const samples = $derived(data.samples ?? []);
-	const growth = $derived(
-		samples.length > 1 ? samples[samples.length - 1].subscribers - samples[0].subscribers : 0
-	);
-	const trend = $derived.by(() => {
-		const values = samples.map((sample) => sample.subscribers);
-		if (values.length < 2) return '';
+	/** The last 30 full days, with empty days filled in so gaps are visible. */
+	const days = $derived.by(() => {
+		if (!o) return [];
+		const byDay = new Map(o.daily.map((row) => [row.day, row]));
+		const today = Math.floor(Date.now() / 1000 / DAY) * DAY;
+		return Array.from({ length: 30 }, (_, i) => {
+			const day = today - (30 - i) * DAY;
+			const row = byDay.get(day);
+			return { day, posts: row?.posts ?? 0, forwards: row?.forwards ?? 0 };
+		});
+	});
+	const dayMax = $derived(Math.max(1, ...days.map((day) => day.posts)));
+	const hasDaily = $derived(days.some((day) => day.posts > 0));
+	const week = $derived(days.slice(-7).reduce((sum, day) => sum + day.posts, 0));
+	let hoverDay = $state<number | null>(null);
+	const hovered = $derived(hoverDay == null ? null : days[hoverDay]);
+
+	const dateLabel = (seconds: number, opts: Intl.DateTimeFormatOptions = {}) =>
+		new Date(seconds * 1000).toLocaleDateString(locale, {
+			day: 'numeric',
+			month: 'short',
+			timeZone: 'UTC',
+			...opts
+		});
+
+	let topTab = $state<'recent' | 'all'>('recent');
+	const top = $derived(o ? (topTab === 'recent' ? o.topRecent : o.topAll) : []);
+	const topMax = $derived(Math.max(1, ...top.map((row) => row.posts)));
+
+	/** Our own channels with a subscriber history, feeds first. */
+	const audiences = $derived.by(() => {
+		if (!o) return [];
+		return CHANNELS.map((channel) => ({ channel, points: o.subscribers[channel.username] ?? [] }))
+			.filter((entry) => entry.points.length > 0)
+			.sort(
+				(a, b) =>
+					Number(b.channel.kind === 'feed') - Number(a.channel.kind === 'feed') ||
+					(b.points.at(-1)?.[1] ?? 0) - (a.points.at(-1)?.[1] ?? 0)
+			);
+	});
+	function sparkline(points: [number, number][]) {
+		if (points.length < 2) return '';
+		const values = points.map((point) => point[1]);
 		const min = Math.min(...values);
 		const max = Math.max(...values);
-		return values
-			.map((value, index) => {
-				const x = (index / (values.length - 1)) * 100;
-				const y = 38 - ((value - min) / (max - min || 1)) * 34;
+		const first = points[0][0];
+		const span = points.at(-1)![0] - first || 1;
+		return points
+			.map(([at, value]) => {
+				const x = ((at - first) / span) * 100;
+				const y = 22 - ((value - min) / (max - min || 1)) * 20;
 				return `${x.toFixed(1)},${y.toFixed(1)}`;
 			})
 			.join(' ');
-	});
+	}
+	const signed = (value: number) => `${value > 0 ? '+' : ''}${full(value, locale)}`;
+
+	const regionLabel = (region: string) =>
+		region ? `${regionFlag(region) ?? ''} ${regionName(region, locale)}`.trim() : m.nmNetNoRegion();
+	const channelHref = (row: { channelId: number; username: string | null }) =>
+		`/newsmix/channel/${row.username ? `@${row.username}` : row.channelId}`;
 </script>
 
-<SeoHead title={s('statsTitle')} description={s('statsText')} path="/newsmix/stats" />
+<SeoHead title={m.statsTitle()} description={m.statsText()} path="/newsmix/stats" />
 
 <header class="mb-4">
-	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{s('statsTitle')}</h1>
-	<p class="mt-1 text-sm text-base-content/60">{s('statsText')}</p>
+	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.statsTitle()}</h1>
+	<p class="mt-1 text-sm text-base-content/60">{m.statsText()}</p>
 </header>
 
-<div class="tg-panel divide-y divide-base-300/40 overflow-hidden">
-	{#each CHANNELS as channel (channel.username)}
-		{@const featured = channel.username === flagship.username}
-		<div class="tg-row flex-wrap gap-3 {featured ? 'bg-primary/10 ring-1 ring-primary/30' : ''}">
-			<LoadingImage
-				src="/img/channels/{channel.username}.webp"
-				alt=""
-				width="40"
-				height="40"
-				loading="lazy"
-				class="size-10 shrink-0 rounded-full object-cover ring-2 {featured
-					? 'ring-primary'
-					: 'ring-primary/20'}"
-			/>
-			<div class="min-w-0 flex-1">
-				<strong class="block truncate">
-					{channel.language[lang]}
-					{#if featured}<span class="ml-1 text-xs text-primary">· {s('aboutFeatured')}</span>{/if}
-				</strong>
-				<span class="block truncate text-xs text-base-content/60">@{channel.username}</span>
+{#if data.loadError || !o}
+	<div role="alert" class="alert rounded-box alert-warning">
+		<IconCircleAlert class="size-5" aria-hidden="true" />
+		<span class="text-sm">{m.nmLoadError()}</span>
+		<button type="button" class="btn btn-ghost btn-sm" onclick={() => invalidateAll()}>
+			{m.nmRetry()}
+		</button>
+	</div>
+{:else}
+	<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+		{#each [{ label: m.statsSources(), value: o.sources.active, note: m.statsSourcesKnown( { total: full(o.sources.total, locale) } ) }, o.reach.profiled ? { label: m.statsAudienceSources(), value: o.reach.subscribers, note: m.statsProfiled( { count: full(o.reach.profiled, locale) } ) } : { label: m.statsFeeds(), value: o.feeds.length, note: m.statsRegionsCount( { count: full(o.sources.regions, locale) } ) }, { label: m.statsPosts(), value: o.posts.total, note: m.statsForwardedCount( { count: full(o.posts.forwarded, locale) } ) }, hasDaily ? { label: m.statsWeek(), value: week, note: m.statsWeekNote() } : { label: m.statsRegions(), value: o.sources.regions, note: m.statsLanguagesCount( { count: full(o.languages.length, locale) } ) }] as tile (tile.label)}
+			<div class="tg-panel p-4">
+				<dt class="text-xs font-semibold text-base-content/60">{tile.label}</dt>
+				<dd
+					class="mt-1 text-2xl font-extrabold tabular-nums sm:text-3xl"
+					title={full(tile.value, locale)}
+				>
+					{compact(tile.value, locale)}
+				</dd>
+				<dd class="mt-0.5 text-xs text-base-content/60">{tile.note}</dd>
 			</div>
-			{#if featured}
-				<div class="flex flex-wrap gap-2 text-xs">
-					<span class="badge badge-sm badge-primary"
-						>{s('statsSubscribers')} {REACH.subscribers.toLocaleString('de-DE')}</span
-					>
-					<span class="badge badge-sm"
-						>{s('aboutNetworkSubscribers')} {REACH.networkSubscribers.toLocaleString('de-DE')}</span
-					>
-					<span class="badge badge-sm">{s('statsErr')} {REACH.err}%</span>
-					<span class="badge badge-sm">{s('statsErr24')} {REACH.err24}%</span>
-				</div>
-			{:else}
-				<span class="text-xs text-base-content/40">—</span>
-			{/if}
+		{/each}
+	</dl>
+
+	<section class="tg-panel mt-4 p-4" aria-labelledby="stats-activity">
+		<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+			<h2 id="stats-activity" class="text-lg font-bold">{m.statsActivity()}</h2>
+			<span class="flex items-center gap-1.5 text-xs">
+				<span class="size-2.5 rounded-sm" style:background={POSTS}></span>{m.statsPublished()}
+			</span>
+			<span class="flex items-center gap-1.5 text-xs">
+				<span class="size-2.5 rounded-sm" style:background={FORWARDS}></span>{m.statsForwards()}
+			</span>
 		</div>
-	{/each}
-</div>
-
-<section class="tg-panel mt-4 p-4">
-	<h2 class="text-lg font-bold">{s('statsInsights')}</h2>
-	<p class="mt-1 text-xs opacity-60">{s('statsInsightsText')}</p>
-	{#if data.paid && data.metrics}
-		<p class="mt-4 text-sm font-semibold">{s('statsSubscribersTrend')}</p>
-		{#if trend}
-			<svg
-				viewBox="0 0 100 40"
-				preserveAspectRatio="none"
-				class="mt-2 h-24 w-full"
-				role="img"
-				aria-label={s('statsSubscribersTrend')}
-			>
-				<polyline
-					points={trend}
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					vector-effect="non-scaling-stroke"
-					class="text-primary"
-				/>
-			</svg>
-			<p class="text-xs opacity-70">
-				{s('statsGrowth')}: {growth > 0 ? '+' : ''}{growth.toLocaleString('de-DE')}
-			</p>
+		{#if hasDaily}
+			<div class="relative mt-3">
+				<svg
+					viewBox="0 0 300 120"
+					preserveAspectRatio="none"
+					class="block h-40 w-full"
+					role="img"
+					aria-label={m.statsActivity()}
+					onpointerleave={() => (hoverDay = null)}
+				>
+					<line x1="0" x2="300" y1="119.5" y2="119.5" stroke="currentColor" stroke-opacity="0.2" />
+					{#each days as day, i (day.day)}
+						{@const h = (day.posts / dayMax) * 112}
+						{@const f = (day.forwards / dayMax) * 112}
+						<g onpointerenter={() => (hoverDay = i)} role="presentation">
+							<rect x={i * 10} y="0" width="10" height="120" fill="transparent" />
+							<rect
+								x={i * 10 + 1}
+								y={120 - h}
+								width="4"
+								height={h}
+								rx="1"
+								fill={POSTS}
+								opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
+							/>
+							<rect
+								x={i * 10 + 5}
+								y={120 - f}
+								width="4"
+								height={f}
+								rx="1"
+								fill={FORWARDS}
+								opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
+							/>
+						</g>
+					{/each}
+				</svg>
+				{#if hovered}
+					<div
+						class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs shadow"
+						style:left="{Math.min(70, (hoverDay! / 30) * 100)}%"
+					>
+						<p class="font-semibold">{dateLabel(hovered.day, { weekday: 'short' })}</p>
+						<p>{m.statsPublished()}: <b class="tabular-nums">{full(hovered.posts, locale)}</b></p>
+						<p>{m.statsForwards()}: <b class="tabular-nums">{full(hovered.forwards, locale)}</b></p>
+					</div>
+				{/if}
+				<div class="mt-1 flex justify-between text-[11px] text-base-content/50">
+					<span>{dateLabel(days[0].day)}</span>
+					<span>{dateLabel(days[days.length - 1].day)}</span>
+				</div>
+			</div>
 		{:else}
-			<p class="mt-2 text-sm opacity-60">{s('statsNoHistory')}</p>
+			<p class="mt-3 text-sm text-base-content/60">{m.statsNoActivity()}</p>
 		{/if}
-		<dl class="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-			<div class="rounded-lg bg-base-200 p-3">
-				<dt class="opacity-60">{s('aboutCitationIndex')}</dt>
-				<dd class="font-bold">{data.metrics.citationIndex}</dd>
-			</div>
-			<div class="rounded-lg bg-base-200 p-3">
-				<dt class="opacity-60">{s('aboutChannelsMentioning')}</dt>
-				<dd class="font-bold">{data.metrics.mentioningChannels}</dd>
-			</div>
-			<div class="rounded-lg bg-base-200 p-3">
-				<dt class="opacity-60">{s('aboutMentions')}</dt>
-				<dd class="font-bold">{data.metrics.mentions.toLocaleString('de-DE')}</dd>
-			</div>
-			<div class="rounded-lg bg-base-200 p-3">
-				<dt class="opacity-60">{s('statsChatMentions')}</dt>
-				<dd class="font-bold">{data.metrics.chatMentions.toLocaleString('de-DE')}</dd>
-			</div>
-			<div class="rounded-lg bg-base-200 p-3">
-				<dt class="opacity-60">{s('statsChatForwards')}</dt>
-				<dd class="font-bold">{data.metrics.chatForwards.toLocaleString('de-DE')}</dd>
-			</div>
-			<div class="rounded-lg bg-base-200 p-3">
-				<dt class="opacity-60">{s('statsErr')} / {s('statsErr24')}</dt>
-				<dd class="font-bold">{REACH.err}% / {REACH.err24}%</dd>
-			</div>
-		</dl>
-	{:else}
-		<p class="mt-3 text-sm opacity-70">{s('statsUnlock')}</p>
-		<a href="/pricing" class="btn mt-3 btn-primary btn-sm">{s('statsUpgrade')}</a>
-	{/if}
-</section>
+		{#if hasDaily && o.reach.forwardShare != null}
+			<p class="mt-2 text-xs text-base-content/50">
+				{m.statsForwardShare({ share: Math.round(o.reach.forwardShare * 100) })}
+			</p>
+		{/if}
+	</section>
 
-<p class="mt-4 text-xs opacity-60">{s('statsNote')}</p>
-<div class="mt-4 flex flex-wrap gap-3 text-sm">
-	<a href="/about" class="font-semibold text-primary hover:underline">{s('uiAboutCta')}</a>
-</div>
+	<div class="mt-4 grid gap-4 lg:grid-cols-2">
+		<section class="tg-panel p-4" aria-labelledby="stats-top">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<h2 id="stats-top" class="text-lg font-bold">{m.statsTopSources()}</h2>
+				<div role="tablist" class="tabs-box tabs tabs-xs">
+					<button
+						type="button"
+						role="tab"
+						class="tab"
+						class:tab-active={topTab === 'recent'}
+						aria-selected={topTab === 'recent'}
+						onclick={() => (topTab = 'recent')}>{m.statsLast30()}</button
+					>
+					<button
+						type="button"
+						role="tab"
+						class="tab"
+						class:tab-active={topTab === 'all'}
+						aria-selected={topTab === 'all'}
+						onclick={() => (topTab = 'all')}>{m.statsAllTime()}</button
+					>
+				</div>
+			</div>
+			{#if top.length}
+				<ol class="mt-3 space-y-1.5">
+					{#each top as row, i (row.channelId)}
+						<li class="text-sm">
+							<a href={channelHref(row)} class="flex items-center gap-2 hover:underline">
+								<span class="w-4 text-xs text-base-content/50">{i + 1}</span>
+								<span class="min-w-0 flex-1 truncate">
+									{#if row.bias}<span aria-hidden="true">{regionFlag(row.bias)}</span>{/if}
+									{row.name}
+								</span>
+								<span class="text-xs text-base-content/70 tabular-nums"
+									>{full(row.posts, locale)}</span
+								>
+							</a>
+							<div class="mt-0.5 ml-6 h-1 rounded-full bg-base-200">
+								<div
+									class="h-1 rounded-full"
+									style:width="{(row.posts / topMax) * 100}%"
+									style:background={POSTS}
+								></div>
+							</div>
+						</li>
+					{/each}
+				</ol>
+			{:else}
+				<p class="mt-3 text-sm text-base-content/60">{m.statsNoActivity()}</p>
+			{/if}
+		</section>
+
+		<section class="tg-panel p-4" aria-labelledby="stats-feeds">
+			<h2 id="stats-feeds" class="text-lg font-bold">{m.statsFeeds()}</h2>
+			<div class="mt-2 overflow-x-auto">
+				<table class="table table-sm">
+					<thead>
+						<tr>
+							<th>{m.statsFeed()}</th>
+							<th class="text-right">{m.statsSources()}</th>
+							<th class="text-right">{m.statsForwarded()}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each o.feeds as feed (feed.channelId)}
+							<tr>
+								<td class="max-w-48 truncate">{feed.name}</td>
+								<td class="text-right tabular-nums">{full(feed.sources, locale)}</td>
+								<td class="text-right tabular-nums">{full(feed.posts, locale)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</div>
+
+	{#if audiences.length}
+		<section class="tg-panel mt-4 p-4" aria-labelledby="stats-audience">
+			<h2 id="stats-audience" class="text-lg font-bold">{m.statsAudience()}</h2>
+			<p class="mt-1 text-xs text-base-content/60">{m.statsAudienceText()}</p>
+			<ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{#each audiences as { channel, points } (channel.username)}
+					{@const last = points.at(-1)![1]}
+					{@const change = last - points[0][1]}
+					<li class="rounded-lg bg-base-200 p-3">
+						<div class="flex items-baseline gap-2">
+							<span aria-hidden="true">{channel.flag}</span>
+							<span class="min-w-0 flex-1 truncate text-sm font-semibold"
+								>{channel.language[locale === 'de' ? 'de' : 'en']}</span
+							>
+							<span class="text-sm font-bold tabular-nums">{full(last, locale)}</span>
+						</div>
+						<p class="text-xs text-base-content/60">
+							@{channel.username} · {m.statsChange30({ change: signed(change) })}
+						</p>
+						{#if points.length > 1}
+							<svg
+								viewBox="0 0 100 24"
+								preserveAspectRatio="none"
+								class="mt-1 h-8 w-full"
+								aria-hidden="true"
+							>
+								<polyline
+									points={sparkline(points)}
+									fill="none"
+									stroke={POSTS}
+									stroke-width="2"
+									vector-effect="non-scaling-stroke"
+								/>
+							</svg>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
+	<div class="mt-4 grid gap-4 lg:grid-cols-2">
+		<section class="tg-panel p-4" aria-labelledby="stats-coverage">
+			<h2 id="stats-coverage" class="text-lg font-bold">{m.statsCoverage()}</h2>
+			<h3 class="mt-3 text-xs font-bold tracking-wide text-base-content/60 uppercase">
+				{m.statsRegions()}
+			</h3>
+			<ul class="mt-1 flex flex-wrap gap-1.5">
+				{#each o.regions as row (row.region)}
+					<li class="badge badge-sm">
+						{regionLabel(row.region)} <span class="tabular-nums opacity-60">{row.sources}</span>
+					</li>
+				{/each}
+			</ul>
+			<h3 class="mt-3 text-xs font-bold tracking-wide text-base-content/60 uppercase">
+				{m.statsLanguages()}
+			</h3>
+			<ul class="mt-1 flex flex-wrap gap-1.5">
+				{#each o.languages as row (row.language)}
+					<li class="badge badge-sm">
+						{row.language || m.statsUnknown()}
+						<span class="tabular-nums opacity-60">{row.sources}</span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section class="tg-panel p-4" aria-labelledby="stats-links">
+			<h2 id="stats-links" class="text-lg font-bold">{m.statsCitations()}</h2>
+			<dl class="mt-3 grid grid-cols-3 gap-2 text-xs">
+				{#each [{ label: m.statsMentions(), value: o.citations.mentions }, { label: m.statsLinks(), value: o.citations.links }, { label: m.statsCited(), value: o.citations.cited }] as cell (cell.label)}
+					<div class="rounded-lg bg-base-200 p-3">
+						<dt class="text-base-content/60">{cell.label}</dt>
+						<dd class="text-lg font-bold tabular-nums">{full(cell.value, locale)}</dd>
+					</div>
+				{/each}
+			</dl>
+			<p class="mt-3 text-xs text-base-content/60">
+				{m.statsRated({ count: full(o.sources.rated, locale) })}
+			</p>
+			<a href="/newsmix/network" class="btn mt-3 btn-primary btn-sm">
+				{m.statsOpenNetwork()}
+				<IconArrowRight class="size-4" aria-hidden="true" />
+			</a>
+		</section>
+	</div>
+
+	{#if o.untracked.length}
+		<section class="tg-panel mt-4 p-4" aria-labelledby="stats-untracked">
+			<h2 id="stats-untracked" class="text-lg font-bold">{m.statsUntracked()}</h2>
+			<p class="mt-1 text-xs text-base-content/60">{m.statsUntrackedText()}</p>
+			<div class="mt-2 overflow-x-auto">
+				<table class="table table-sm">
+					<thead>
+						<tr>
+							<th>{m.statsChannel()}</th>
+							<th class="text-right">{m.statsForwards()}</th>
+							<th class="text-right">{m.statsMentions()}</th>
+							<th class="text-right">{m.statsSources()}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each o.untracked as row (row.channelId)}
+							<tr>
+								<td class="max-w-56 truncate">
+									{#if row.username}
+										<a
+											class="link"
+											href="https://t.me/{row.username}"
+											rel="noopener noreferrer"
+											target="_blank">{row.title}</a
+										>
+									{:else}
+										{row.title}
+									{/if}
+								</td>
+								<td class="text-right tabular-nums">{full(row.forwards, locale)}</td>
+								<td class="text-right tabular-nums">{full(row.mentions, locale)}</td>
+								<td class="text-right tabular-nums">{full(row.sources, locale)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
+
+	<p class="mt-4 text-xs text-base-content/50">{m.statsNote()}</p>
+{/if}
