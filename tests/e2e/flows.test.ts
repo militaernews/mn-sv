@@ -805,6 +805,77 @@ describe('referral reward', () => {
 });
 
 describe('fwd URL shortener', () => {
+	/** Run a fwd form action the way `use:enhance` does and return the parsed result. */
+	const action = async (name: string, fields: Record<string, string>, uid = 42) => {
+		const response = await request(`/fwd?/${name}`, {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/x-www-form-urlencoded',
+				'x-sveltekit-action': 'true',
+				origin,
+				cookie: cookie('pro', uid)
+			},
+			body: new URLSearchParams(fields).toString()
+		});
+		return (await response.json()) as { type: string; status: number; data: string };
+	};
+
+	test('the page streams the own links and team stats', async () => {
+		fwdLinks.set(900, {
+			id: 900,
+			author: '42',
+			target: 'https://example.com/streamed',
+			title: 'Streamed link',
+			createdAt: Date.now()
+		});
+		const response = await request('/fwd', { headers: { cookie: cookie('pro', 42) } });
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('Shorten');
+		expect(html).toContain('Streamed link');
+		fwdLinks.delete(900);
+	}, 30_000);
+
+	test('create accepts a bare domain and fills a missing title', async () => {
+		const result = await action('create', { target: 'example.org/report/1', title: '' });
+		expect(result.type).toBe('success');
+		expect(result.data).toContain('https://example.org/report/1');
+		expect(result.data).toContain('example.org/report');
+		const created = [...fwdLinks.values()].find((l) => l.target === 'https://example.org/report/1');
+		expect(created?.author).toBe('42');
+		expect(created?.title).toBe('example.org/report');
+	}, 30_000);
+
+	test('create rejects unsafe targets and keeps the input', async () => {
+		const result = await action('create', { target: 'javascript:alert(1)', title: 'x' });
+		expect(result.type).toBe('failure');
+		expect(result.status).toBe(400);
+		expect(result.data).toContain('fwdInvalidUrl');
+		expect(result.data).toContain('javascript:alert(1)');
+	}, 30_000);
+
+	test('delete only removes your own links', async () => {
+		const foreign = {
+			id: 901,
+			author: '77',
+			target: 'https://a.com',
+			title: 'Theirs',
+			createdAt: 1
+		};
+		fwdLinks.set(foreign.id, foreign);
+		const refused = await action('delete', { id: String(foreign.id) });
+		expect(refused.type).toBe('failure');
+		expect(refused.status).toBe(403);
+		expect(fwdLinks.has(foreign.id)).toBe(true);
+
+		const own = { id: 902, author: '42', target: 'https://b.com', title: 'Mine', createdAt: 2 };
+		fwdLinks.set(own.id, own);
+		const removed = await action('delete', { id: String(own.id) });
+		expect(removed.type).toBe('success');
+		expect(fwdLinks.has(own.id)).toBe(false);
+		fwdLinks.delete(foreign.id);
+	}, 30_000);
+
 	test('creates, lists, clicks and deletes a short link', async () => {
 		const created = await fetch(`${dataUrl}/fwd/links`, {
 			method: 'POST',

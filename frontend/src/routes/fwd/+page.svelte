@@ -1,207 +1,539 @@
 <script lang="ts">
 	import IconLink from '~icons/lucide/link';
 	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
+	import IconShare from '~icons/lucide/share-2';
 	import IconTrash from '~icons/lucide/trash-2';
 	import IconChart from '~icons/lucide/chart-column';
 	import IconMouse from '~icons/lucide/mouse-pointer-click';
+	import IconExternal from '~icons/lucide/external-link';
+	import IconFilter from '~icons/lucide/filter';
+	import IconClock from '~icons/lucide/clock';
+	import IconAlert from '~icons/lucide/circle-alert';
+	import IconTrophy from '~icons/lucide/trophy';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { canShare, copyText, shareLink } from '#lib/tool/clipboard.js';
+	import { fillDays, filterLinks } from '#lib/fwd/links.js';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
-	let copied = $state<number | null>(null);
-	async function copy(short: string, id: number) {
-		try {
-			await navigator.clipboard.writeText(short);
-			copied = id;
-			setTimeout(() => (copied = null), 1500);
-		} catch {}
+	type Link = Awaited<PageData['links']>[number];
+	type Stats = Awaited<PageData['stats']>;
+
+	// Streamed data: keep the last resolved value while a reload (after create or
+	// delete) is in flight, so the list never flashes back to a skeleton.
+	let links = $state<Link[] | undefined>();
+	let stats = $state<Stats | undefined>();
+	let linksFailed = $state(false);
+	let statsFailed = $state(false);
+	$effect(() => {
+		let live = true;
+		data.links.then(
+			(value) => live && ((links = value), (linksFailed = false)),
+			() => live && (linksFailed = true)
+		);
+		data.stats.then(
+			(value) => live && ((stats = value), (statsFailed = false)),
+			() => live && (statsFailed = true)
+		);
+		return () => (live = false);
+	});
+
+	const ERRORS = {
+		fwdInvalidUrl: () => m.fwdInvalidUrl(),
+		fwdError: () => m.fwdError(),
+		fwdNotYours: () => m.fwdNotYours()
+	};
+
+	let creating = $state(false);
+	let filter = $state('');
+	let copied = $state<string | null>(null);
+	let confirmId = $state<number | null>(null);
+	let removing = $state<number[]>([]);
+	let shareable = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
+	$effect(() => {
+		shareable = canShare();
+	});
+
+	const created = $derived(form && 'created' in form ? form.created : undefined);
+	const formError = $derived(
+		form && 'error' in form && form.error
+			? (ERRORS[form.error as keyof typeof ERRORS] ?? ERRORS.fwdError)()
+			: ''
+	);
+	const keepTarget = $derived(form && 'target' in form ? form.target : '');
+	const keepTitle = $derived(form && 'title' in form ? form.title : '');
+
+	const visible = $derived(
+		filterLinks(links ?? [], filter).filter((link) => !removing.includes(link.id))
+	);
+	const clicksById = $derived(new Map((stats?.top ?? []).map((row) => [row.id, row.clicks])));
+	const days = $derived(fillDays(stats?.perDay ?? []));
+	const maxDay = $derived(Math.max(1, ...days.map((row) => row.clicks)));
+	const recentDays = $derived(days.reduce((sum, row) => sum + row.clicks, 0));
+	const maxTop = $derived(Math.max(1, ...(stats?.top ?? []).map((row) => row.clicks)));
+
+	const number = (value: number) => new Intl.NumberFormat(localeState.value).format(value);
+	const dayLabel = (day: string, long = false) =>
+		new Intl.DateTimeFormat(localeState.value, {
+			day: 'numeric',
+			month: long ? 'long' : 'numeric',
+			timeZone: 'UTC'
+		}).format(new Date(`${day}T00:00:00Z`));
+	const dateTime = (ms: number) =>
+		new Intl.DateTimeFormat(localeState.value, { dateStyle: 'medium', timeStyle: 'short' }).format(
+			ms
+		);
+	function relative(ms: number) {
+		const diff = (ms - Date.now()) / 1000;
+		const format = new Intl.RelativeTimeFormat(localeState.value, { numeric: 'auto' });
+		const steps: [Intl.RelativeTimeFormatUnit, number][] = [
+			['second', 60],
+			['minute', 60],
+			['hour', 24],
+			['day', 30],
+			['month', 12],
+			['year', Infinity]
+		];
+		let value = diff;
+		for (const [unit, size] of steps) {
+			if (Math.abs(value) < size) return format.format(Math.round(value), unit);
+			value /= size;
+		}
+		return '';
 	}
+	const host = (target: string) => {
+		try {
+			return new URL(target).hostname.replace(/^www\./, '');
+		} catch {
+			return target;
+		}
+	};
 
-	const maxPerDay = $derived(Math.max(1, ...data.stats.perDay.map((row) => row.clicks)));
-	const formatDate = (ms: number) => new Date(ms).toLocaleString();
+	async function copy(text: string) {
+		if (!(await copyText(text))) return;
+		copied = text;
+		clearTimeout(copyTimer);
+		copyTimer = setTimeout(() => (copied = null), 1600);
+	}
 </script>
 
-{#key localeState.value}
-	<SeoHead title={s('fwdTitle')} description={s('fwdText')} path="/fwd" />
+{#snippet copyButton(short: string, primary = false)}
+	<button
+		type="button"
+		onclick={() => copy(short)}
+		class="btn min-h-11 rounded-full btn-sm {primary ? 'btn-primary' : 'btn-outline'}"
+	>
+		{#if copied === short}
+			<IconCheck class="size-4" aria-hidden="true" />{m.fwdCopied()}
+		{:else}
+			<IconCopy class="size-4" aria-hidden="true" />{m.fwdCopy()}
+		{/if}
+	</button>
+{/snippet}
 
-	<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-		<section
-			class="about-rise mt-5 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm"
+{#snippet shareButton(short: string, title: string)}
+	{#if shareable}
+		<button
+			type="button"
+			onclick={() => shareLink(short, title)}
+			class="btn min-h-11 rounded-full btn-outline btn-sm"
 		>
-			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
-			<div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
-				<img src="/img/fwd.svg" alt="" width="72" height="72" class="size-18 shrink-0" />
-				<div>
-					<div class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
-						{s('navFwd')}
-					</div>
-					<h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{s('fwdTitle')}</h1>
-					<p class="mt-1 text-sm text-[var(--muted)] sm:text-base">{s('fwdText')}</p>
-					<p class="mt-1 text-xs text-[var(--muted)]">{s('fwdProOnly')}</p>
-				</div>
-			</div>
-		</section>
+			<IconShare class="size-4" aria-hidden="true" />{m.fwdShare()}
+		</button>
+	{/if}
+{/snippet}
 
-		{#if form?.error}
-			<p
-				class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-sm text-[var(--muted)]"
-			>
-				{s(form.error)}
-			</p>
-		{/if}
-		{#if form?.success && 'short' in form}
-			<p
-				class="mt-4 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4 text-sm font-semibold text-[var(--accent)]"
-			>
-				{s('fwdCreated')}: {form.short}
-			</p>
-		{/if}
+{#key localeState.value}
+	<SeoHead title={m.fwdTitle()} description={m.fwdText()} path="/fwd" />
 
-		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
-			<h2 class="text-lg font-extrabold text-[var(--strong)]">{s('fwdShorten')}</h2>
-			<form
-				method="POST"
-				action="?/create"
-				use:enhance
-				class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
-			>
-				<label class="sr-only" for="fwd-target">{s('fwdTarget')}</label>
-				<input
-					id="fwd-target"
-					name="target"
-					type="url"
-					required
-					placeholder={s('fwdTarget')}
-					class="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
-				/>
-				<label class="sr-only" for="fwd-title">{s('fwdTitleField')}</label>
-				<input
-					id="fwd-title"
-					name="title"
-					required
-					placeholder={s('fwdTitleField')}
-					class="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
-				/>
-				<button
-					type="submit"
-					class="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+		<ToolHeader
+			image="/img/fwd.svg"
+			eyebrow={m.navFwd()}
+			title={m.fwdTitle()}
+			purpose={m.fwdText()}
+			note={m.fwdProOnly()}
+		/>
+
+		<div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+			<div class="flex min-w-0 flex-col gap-6">
+				<section
+					aria-labelledby="create-title"
+					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm sm:p-6"
 				>
-					<IconLink class="size-4" aria-hidden="true" />
-					{s('fwdShorten')}
-				</button>
-			</form>
-		</section>
-
-		<section class="mt-6 grid gap-4 sm:grid-cols-2">
-			<div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5">
-				<div class="flex items-center gap-2 text-sm text-[var(--muted)]">
-					<IconLink class="size-4 text-[var(--accent)]" aria-hidden="true" />
-					{s('fwdTotalLinks')}
-				</div>
-				<p class="mt-2 text-3xl font-extrabold text-[var(--strong)]">{data.stats.links}</p>
-			</div>
-			<div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5">
-				<div class="flex items-center gap-2 text-sm text-[var(--muted)]">
-					<IconMouse class="size-4 text-[var(--accent)]" aria-hidden="true" />
-					{s('fwdTotalClicks')}
-				</div>
-				<p class="mt-2 text-3xl font-extrabold text-[var(--strong)]">{data.stats.clicks}</p>
-			</div>
-		</section>
-
-		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
-			<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
-				<IconChart class="size-5 text-[var(--accent)]" aria-hidden="true" />
-				{s('fwdClicksPerDay')}
-			</h2>
-			{#if data.stats.perDay.length}
-				<div class="mt-5 flex h-40 items-end gap-2" aria-label={s('fwdClicksPerDay')}>
-					{#each [...data.stats.perDay].reverse() as row (row.day)}
-						<div class="flex flex-1 flex-col items-center gap-1" title="{row.day}: {row.clicks}">
-							<span class="text-[0.65rem] text-[var(--muted)]">{row.clicks}</span>
-							<div
-								class="w-full rounded-t bg-[var(--accent)]/80 transition-all"
-								style:height={`${Math.max(4, (row.clicks / maxPerDay) * 100)}%`}
-							></div>
-							<span class="text-[0.6rem] text-[var(--muted)]">{row.day.slice(5)}</span>
-						</div>
-					{/each}
-				</div>
-			{:else}
-				<p class="mt-3 text-sm text-[var(--muted)]">{s('fwdNoLinks')}</p>
-			{/if}
-		</section>
-
-		<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
-			<h2 class="text-lg font-extrabold text-[var(--strong)]">{s('fwdLinks')}</h2>
-			{#if data.links.length}
-				<ul class="mt-4 divide-y divide-[var(--line)]">
-					{#each data.links as link (link.id)}
-						<li class="flex flex-wrap items-center gap-3 py-3">
-							<div class="min-w-0 flex-1">
-								<a
-									href={link.target}
-									target="_blank"
-									rel="noopener"
-									class="font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
-								>
-									{link.title}
-								</a>
-								<p class="truncate text-xs text-[var(--muted)]">{link.target}</p>
-							</div>
-							<code class="rounded-lg bg-[var(--code)] px-2 py-1 text-xs text-[var(--accent)]"
-								>{link.short}</code
-							>
-							<button
-								type="button"
-								onclick={() => copy(link.short, link.id)}
-								class="inline-flex items-center gap-1 rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-							>
-								<IconCopy class="size-3.5" aria-hidden="true" />
-								{copied === link.id ? s('fwdCopied') : s('fwdCopy')}
-							</button>
-							<form method="POST" action="?/delete" use:enhance>
-								<input type="hidden" name="id" value={link.id} />
-								<button
-									type="submit"
-									aria-label={s('fwdDelete')}
-									class="inline-flex items-center rounded-full border border-[var(--line)] p-2 text-[var(--muted)] transition hover:border-error hover:text-error"
-								>
-									<IconTrash class="size-3.5" aria-hidden="true" />
-								</button>
-							</form>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="mt-3 text-sm text-[var(--muted)]">{s('fwdNoLinks')}</p>
-			{/if}
-		</section>
-
-		{#if data.stats.top.length}
-			<section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
-				<h2 class="text-lg font-extrabold text-[var(--strong)]">{s('fwdTopLinks')}</h2>
-				<ul class="mt-4 grid gap-2 sm:grid-cols-2">
-					{#each data.stats.top as link (link.id)}
-						<li
-							class="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg)] px-4 py-3 text-sm"
+					<h2
+						id="create-title"
+						class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+					>
+						<IconLink class="size-5 text-[var(--accent)]" aria-hidden="true" />
+						{m.fwdShorten()}
+					</h2>
+					<form
+						method="POST"
+						action="?/create"
+						use:enhance={() => {
+							creating = true;
+							return async ({ update }) => {
+								await update();
+								creating = false;
+							};
+						}}
+						class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_auto] sm:items-end"
+					>
+						<label class="flex flex-col gap-1 text-xs font-semibold text-[var(--muted)]">
+							{m.fwdTarget()}
+							<input
+								name="target"
+								type="text"
+								inputmode="url"
+								autocomplete="url"
+								autocapitalize="off"
+								spellcheck="false"
+								required
+								value={keepTarget}
+								placeholder="https://…"
+								aria-invalid={form && 'error' in form && form.error === 'fwdInvalidUrl'}
+								aria-describedby={formError ? 'fwd-form-error' : undefined}
+								class="input h-11 w-full rounded-xl border-[var(--line)] bg-[var(--bg-2)] text-sm font-normal text-[var(--ink)]"
+							/>
+						</label>
+						<label class="flex flex-col gap-1 text-xs font-semibold text-[var(--muted)]">
+							<span>
+								{m.fwdTitleField()}
+								<span class="font-normal">({m.fwdOptional()})</span>
+							</span>
+							<input
+								name="title"
+								maxlength="200"
+								value={keepTitle}
+								placeholder={m.fwdTitlePlaceholder()}
+								class="input h-11 w-full rounded-xl border-[var(--line)] bg-[var(--bg-2)] text-sm font-normal text-[var(--ink)]"
+							/>
+						</label>
+						<button
+							type="submit"
+							disabled={creating}
+							class="btn min-h-11 rounded-full border-none bg-[var(--accent)] px-5 text-[var(--accent-ink)] hover:brightness-110"
 						>
-							<span class="min-w-0 truncate text-[var(--ink)]">{link.title}</span>
-							<span class="shrink-0 font-bold text-[var(--accent)]"
-								>{link.clicks} {s('fwdClicks')}</span
+							{#if creating}
+								<span class="loading loading-sm loading-spinner" aria-hidden="true"></span>
+							{:else}
+								<IconLink class="size-4" aria-hidden="true" />
+							{/if}
+							{m.fwdShorten()}
+						</button>
+					</form>
+					<p class="mt-2 text-xs text-[var(--muted)]">{m.fwdFormHint()}</p>
+
+					<div aria-live="polite">
+						{#if formError}
+							<p
+								id="fwd-form-error"
+								class="mt-4 flex items-start gap-2 rounded-xl border border-error/50 bg-error/10 p-3 text-sm text-[var(--ink)]"
 							>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
+								<IconAlert class="mt-0.5 size-4 shrink-0 text-error" aria-hidden="true" />
+								{formError}
+							</p>
+						{:else if created}
+							<div
+								class="mt-4 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4"
+							>
+								<p class="text-sm font-bold text-[var(--strong)]">
+									{m.fwdCreated()}: {created.title}
+								</p>
+								<div class="mt-2 flex flex-wrap items-center gap-2">
+									<code
+										class="min-w-0 rounded-lg bg-[var(--code)] px-2.5 py-1.5 text-sm break-all text-[var(--accent)]"
+										>{created.short}</code
+									>
+									{@render copyButton(created.short, true)}
+									{@render shareButton(created.short, created.title)}
+								</div>
+							</div>
+						{/if}
+					</div>
+				</section>
+
+				<section
+					aria-labelledby="links-title"
+					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm sm:p-6"
+					aria-busy={links === undefined && !linksFailed}
+				>
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<h2 id="links-title" class="text-lg font-extrabold text-[var(--strong)]">
+							{m.fwdLinks()}
+							{#if links?.length}
+								<span class="ml-1 text-sm font-semibold text-[var(--muted)]"
+									>{number(links.length)}</span
+								>
+							{/if}
+						</h2>
+						{#if (links?.length ?? 0) > 3}
+							<div class="relative w-full sm:w-64">
+								<IconFilter
+									class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[var(--muted)]"
+									aria-hidden="true"
+								/>
+								<label class="sr-only" for="fwd-filter">{m.fwdFilter()}</label>
+								<input
+									id="fwd-filter"
+									bind:value={filter}
+									type="search"
+									autocomplete="off"
+									placeholder={m.fwdFilter()}
+									class="input h-11 w-full rounded-full border-[var(--line)] bg-[var(--bg-2)] pl-10 text-sm"
+								/>
+							</div>
+						{/if}
+					</div>
+
+					{#if linksFailed}
+						<p class="mt-4 flex items-center gap-2 text-sm text-[var(--muted)]">
+							<IconAlert class="size-4 text-error" aria-hidden="true" />
+							{m.fwdLoadError()}
+						</p>
+					{:else if links === undefined}
+						<ul class="mt-4 divide-y divide-[var(--line)]" aria-label={m.fwdLoading()}>
+							{#each [0, 1, 2] as row (row)}
+								<li class="flex items-center gap-3 py-3">
+									<div class="flex-1 space-y-2">
+										<div class="h-4 w-2/5 animate-pulse rounded bg-[var(--bg-2)]"></div>
+										<div class="h-3 w-3/5 animate-pulse rounded bg-[var(--bg-2)]"></div>
+									</div>
+									<div class="h-11 w-24 animate-pulse rounded-full bg-[var(--bg-2)]"></div>
+								</li>
+							{/each}
+						</ul>
+					{:else if !links.length}
+						<p
+							class="mt-4 rounded-xl border border-dashed border-[var(--line)] p-5 text-sm text-[var(--muted)]"
+						>
+							{m.fwdNoLinks()}
+						</p>
+					{:else if !visible.length}
+						<p class="mt-4 text-sm text-[var(--muted)]">{m.fwdNoMatch()}</p>
+					{:else}
+						<ul class="mt-4 divide-y divide-[var(--line)]">
+							{#each visible as link (link.id)}
+								{@const clicks = clicksById.get(link.id)}
+								<li class="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-3">
+									<div class="min-w-0 flex-1">
+										<a
+											href={link.target}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="inline-flex max-w-full items-center gap-1.5 font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
+										>
+											<span class="truncate">{link.title}</span>
+											<IconExternal class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+										</a>
+										<p class="truncate text-xs text-[var(--muted)]" title={link.target}>
+											{host(link.target)} · {link.target}
+										</p>
+										<p
+											class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted)]"
+										>
+											<code class="rounded bg-[var(--code)] px-1.5 py-0.5 text-[var(--accent)]"
+												>{link.short.replace(/^https?:\/\//, '')}</code
+											>
+											<span title={dateTime(link.createdAt)}>{relative(link.createdAt)}</span>
+											{#if clicks !== undefined}
+												<span class="inline-flex items-center gap-1">
+													<IconMouse class="size-3" aria-hidden="true" />
+													{m.fwdClickCount({ count: number(clicks) })}
+												</span>
+											{/if}
+										</p>
+									</div>
+									<div class="flex flex-wrap items-center gap-2">
+										{@render copyButton(link.short)}
+										{@render shareButton(link.short, link.title)}
+										{#if confirmId === link.id}
+											<form
+												method="POST"
+												action="?/delete"
+												use:enhance={() => {
+													removing = [...removing, link.id];
+													confirmId = null;
+													return async ({ result, update }) => {
+														if (result.type !== 'success') {
+															removing = removing.filter((id) => id !== link.id);
+														}
+														await update();
+													};
+												}}
+												class="flex items-center gap-2"
+											>
+												<input type="hidden" name="id" value={link.id} />
+												<button
+													type="submit"
+													class="btn min-h-11 rounded-full border-none bg-error text-error-content btn-sm"
+												>
+													<IconTrash class="size-4" aria-hidden="true" />
+													{m.fwdConfirmDelete()}
+												</button>
+												<button
+													type="button"
+													class="btn min-h-11 rounded-full btn-ghost btn-sm"
+													onclick={() => (confirmId = null)}
+												>
+													{m.fwdCancel()}
+												</button>
+											</form>
+										{:else}
+											<button
+												type="button"
+												onclick={() => (confirmId = link.id)}
+												aria-label="{m.fwdDelete()}: {link.title}"
+												class="btn min-h-11 min-w-11 rounded-full btn-outline btn-sm hover:border-error hover:bg-transparent hover:text-error"
+											>
+												<IconTrash class="size-4" aria-hidden="true" />
+											</button>
+										{/if}
+									</div>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</section>
+			</div>
+
+			<aside class="flex min-w-0 flex-col gap-6" aria-labelledby="stats-title">
+				<section
+					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
+					aria-busy={stats === undefined && !statsFailed}
+				>
+					<h2
+						id="stats-title"
+						class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+					>
+						<IconChart class="size-5 text-[var(--accent)]" aria-hidden="true" />
+						{m.fwdStats()}
+					</h2>
+					<p class="mt-1 text-xs text-[var(--muted)]">{m.fwdStatsScope()}</p>
+
+					{#if statsFailed}
+						<p class="mt-4 text-sm text-[var(--muted)]">{m.fwdLoadError()}</p>
+					{:else}
+						<dl class="mt-4 grid grid-cols-3 gap-2">
+							{#each [{ label: m.fwdTotalLinks(), value: stats?.links }, { label: m.fwdTotalClicks(), value: stats?.clicks }, { label: m.fwdLast14(), value: stats ? recentDays : undefined }] as tile (tile.label)}
+								<div class="rounded-xl bg-[var(--bg-2)] p-3">
+									<dt class="text-[0.7rem] leading-tight text-[var(--muted)]">{tile.label}</dt>
+									<dd class="mt-1 text-xl font-extrabold text-[var(--strong)] tabular-nums">
+										{#if tile.value === undefined}
+											<span class="inline-block h-6 w-10 animate-pulse rounded bg-[var(--card)]"
+											></span>
+										{:else}
+											{number(tile.value)}
+										{/if}
+									</dd>
+								</div>
+							{/each}
+						</dl>
+
+						<h3 class="mt-5 text-sm font-bold text-[var(--strong)]">{m.fwdClicksPerDay()}</h3>
+						<div
+							class="mt-3 flex h-32 items-end gap-1"
+							role="img"
+							aria-label={m.fwdChartSummary({
+								total: number(recentDays),
+								peak: number(Math.max(0, ...days.map((row) => row.clicks)))
+							})}
+						>
+							{#each days as row (row.day)}
+								<div
+									class="flex h-full flex-1 flex-col justify-end"
+									title="{dayLabel(row.day, true)}: {number(row.clicks)}"
+								>
+									<div
+										class="w-full rounded-t transition-[height] duration-300 motion-reduce:transition-none {row.clicks
+											? 'bg-[var(--accent)]'
+											: 'bg-[var(--line)]'}"
+										style:height="{stats ? Math.max(3, (row.clicks / maxDay) * 100) : 3}%"
+									></div>
+								</div>
+							{/each}
+						</div>
+						<div
+							class="mt-1 flex justify-between text-[0.65rem] text-[var(--muted)]"
+							aria-hidden="true"
+						>
+							<span>{dayLabel(days[0].day)}</span>
+							<span>{dayLabel(days[days.length - 1].day)}</span>
+						</div>
+					{/if}
+				</section>
+
+				{#if stats?.top.length}
+					<section
+						aria-labelledby="top-title"
+						class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
+					>
+						<h2
+							id="top-title"
+							class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+						>
+							<IconTrophy class="size-5 text-[var(--accent)]" aria-hidden="true" />
+							{m.fwdTopLinks()}
+						</h2>
+						<ol class="mt-3 flex flex-col gap-2">
+							{#each stats.top as row (row.id)}
+								<li class="relative overflow-hidden rounded-xl bg-[var(--bg-2)] px-3 py-2 text-sm">
+									<span
+										class="absolute inset-y-0 left-0 bg-[var(--accent-soft)]"
+										style:width="{(row.clicks / maxTop) * 100}%"
+										aria-hidden="true"
+									></span>
+									<span class="relative flex items-center justify-between gap-3">
+										<span class="min-w-0 truncate text-[var(--ink)]" title={row.target}
+											>{row.title}</span
+										>
+										<span class="shrink-0 font-bold text-[var(--accent)] tabular-nums"
+											>{m.fwdClickCount({ count: number(row.clicks) })}</span
+										>
+									</span>
+								</li>
+							{/each}
+						</ol>
+					</section>
+				{/if}
+
+				{#if stats?.recent.length}
+					<section
+						aria-labelledby="recent-title"
+						class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
+					>
+						<h2
+							id="recent-title"
+							class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+						>
+							<IconClock class="size-5 text-[var(--accent)]" aria-hidden="true" />
+							{m.fwdRecent()}
+						</h2>
+						<ul class="mt-3 flex flex-col gap-1.5 text-sm">
+							{#each stats.recent.slice(0, 8) as click, index (index)}
+								<li class="flex items-center justify-between gap-3">
+									<span class="min-w-0 truncate text-[var(--ink)]">{click.title}</span>
+									<time
+										class="shrink-0 text-xs text-[var(--muted)]"
+										datetime={new Date(click.at).toISOString()}
+										title={dateTime(click.at)}>{relative(click.at)}</time
+									>
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
+			</aside>
+		</div>
 
 		<SiteFooter />
 	</main>
