@@ -402,12 +402,12 @@ describe('Telegram WebApp login', () => {
 		expect(response.status).toBe(200);
 		const html = await response.text();
 		expect(html).toContain('/invite/');
-		expect(html).toContain('Share');
+		expect(html).toContain('Copy link');
 		expect(html).toContain('Log out');
 	});
 
-	test('the profile shows both plans with Stars prices and bot links', async () => {
-		const response = await request('/profile');
+	test('the pricing page shows both plans with Stars prices and bot links', async () => {
+		const response = await request('/pricing');
 		expect(response.status).toBe(200);
 		const html = await response.text();
 		expect(html).toContain('200 / per 30 days');
