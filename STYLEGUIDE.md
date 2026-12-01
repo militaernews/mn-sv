@@ -1,7 +1,7 @@
 # MilitärNews styleguide
 
-Applies to every MilitärNews web app and Telegram bot, including `apps/viz`, `apps/geo`,
-`apps/chart`, the main site, and external tools such as `litfass`.
+Applies to every MilitärNews web app and Telegram bot, including viz, geo, chart,
+the main site, and external tools such as `litfass`.
 
 ## 1. Brand & tone
 
