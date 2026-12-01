@@ -51,6 +51,18 @@ describe('shared backend client', () => {
 		expect(last.headers['content-type']).toBe('application/json');
 	});
 
+	test('treats 204 No Content as success without parsing a body', async () => {
+		mock({
+			ok: true,
+			status: 204,
+			json: async () => {
+				throw new SyntaxError('Unexpected end of JSON input');
+			}
+		});
+		const { backendJson } = await import('#lib/server/core/backend.js');
+		expect(await backendJson('/fwd/links/1', { method: 'DELETE' })).toBeUndefined();
+	});
+
 	test('builds query parameters once for every app', async () => {
 		const { backendJson } = await import('#lib/server/core/backend.js');
 		await backendJson('/role', { query: { subject: 'email:A B@example.com', empty: '' } });
