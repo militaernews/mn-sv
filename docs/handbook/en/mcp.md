@@ -16,7 +16,7 @@ The MCP server (`mn-mcp`) exposes the **Maps** and **Charts** tools through the 
 The server speaks **Streamable HTTP JSON-RPC** (protocol `2025-06-18`) at:
 
 ```
-POST https://mn.tail865185.ts.net:10000/mcp
+POST https://militaernews.vercel.app/mcp
 ```
 
 The `/health` endpoint is public and returns `{"ok":true,"service":"mn-mcp"}`.
@@ -47,7 +47,7 @@ Most clients support HTTP transport. Example `mcp.json`:
 {
 	"mcpServers": {
 		"militaernews": {
-			"url": "https://mn.tail865185.ts.net:10000/mcp",
+			"url": "https://militaernews.vercel.app/mcp",
 			"headers": {
 				"Authorization": "Bearer <mn-access value>"
 			}
@@ -116,7 +116,7 @@ The client sends, in order:
 Minimal `curl` example:
 
 ```sh
-curl -s https://mn.tail865185.ts.net:10000/mcp \
+curl -s https://militaernews.vercel.app/mcp \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <mn-access value>' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'

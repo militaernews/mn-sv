@@ -16,7 +16,7 @@ Der MCP-Server (`mn-mcp`) stellt die Werkzeuge **Karten** und **Diagramme** übe
 Der Server spricht **Streamable HTTP JSON-RPC** (Protokoll `2025-06-18`) unter:
 
 ```
-POST https://mn.tail865185.ts.net:10000/mcp
+POST https://militaernews.vercel.app/mcp
 ```
 
 Der Endpunkt `/health` ist öffentlich und antwortet mit `{"ok":true,"service":"mn-mcp"}`.
@@ -47,7 +47,7 @@ Die meisten Clients unterstützen HTTP-Transport. Beispiel für eine `mcp.json`:
 {
 	"mcpServers": {
 		"militaernews": {
-			"url": "https://mn.tail865185.ts.net:10000/mcp",
+			"url": "https://militaernews.vercel.app/mcp",
 			"headers": {
 				"Authorization": "Bearer <mn-access-Wert>"
 			}
@@ -116,7 +116,7 @@ Der Client sendet nacheinander:
 Minimalbeispiel mit `curl`:
 
 ```sh
-curl -s https://mn.tail865185.ts.net:10000/mcp \
+curl -s https://militaernews.vercel.app/mcp \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <mn-access-Wert>' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'

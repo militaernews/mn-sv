@@ -17,7 +17,7 @@ function authorOf(cookies: Parameters<typeof readSession>[0]): string {
 
 /** Public short-link prefix. The gateway serves /s/<id> on one URL. */
 const shortBase = () =>
-	(process.env.FWD_BASE_URL || 'https://mn.tail865185.ts.net:8443/s').replace(/\/$/, '');
+	(process.env.FWD_BASE_URL || 'https://militaernews.vercel.app/s').replace(/\/$/, '');
 
 export const load: PageServerLoad = async ({ cookies, locals }) => {
 	const author = authorOf(cookies);
