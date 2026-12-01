@@ -1,7 +1,8 @@
 <script lang="ts">
-	/** An image with a pulsing placeholder that fades in once it is available.
-	 * Class and all remaining attributes are forwarded to the <img> itself so
-	 * existing sizing/rounded styles keep working. */
+	/** An image with a pulsing placeholder in the image's own shape that fades in
+	 * once loaded. The `class` and remaining attributes go to the <img>; its
+	 * `rounded-*` and `size-*`/`w-*`/`h-*` classes also shape the placeholder, so a
+	 * round logo never sits in a square box. */
 	interface Props {
 		src: string;
 		alt?: string;
@@ -23,39 +24,77 @@
 		...rest
 	}: Props = $props();
 
+	let img = $state<HTMLImageElement>();
 	let loaded = $state(false);
 	let failed = $state(false);
 
-	// A new source starts a new load.
+	/** Classes the wrapper shares with the image so the placeholder matches it. */
+	const shape = $derived(
+		className
+			.split(/\s+/)
+			.filter((token) => /^(?:[a-z0-9]+:)?(?:rounded|size-|w-|h-|aspect-|shrink-)/.test(token))
+			.join(' ')
+	);
+
+	// A new source starts a new load. Images that finished before hydration
+	// (cache, fast network) never fire `load` again, so check `complete` too.
 	$effect(() => {
 		void src;
-		loaded = false;
 		failed = false;
+		loaded = Boolean(img?.complete && img.naturalWidth > 0);
 	});
 </script>
 
 <span
-	class="relative inline-block overflow-hidden align-middle {block ? 'block w-full' : ''}"
-	class:w-full={block}
+	class="relative inline-block align-middle {shape} {block ? 'block w-full' : ''}"
 	aria-busy={!loaded && !failed}
 >
-	{#if !loaded && !failed}
+	{#if !loaded}
 		<span
-			class="absolute inset-0 animate-pulse rounded-[inherit] bg-[var(--bg-2)]"
+			class="absolute inset-0 rounded-[inherit] bg-[var(--bg-2)] {failed ? '' : 'pulse'}"
 			aria-hidden="true"
 		></span>
 	{/if}
 	<img
 		{...rest}
+		bind:this={img}
 		{src}
 		{alt}
 		{width}
 		{height}
 		{loading}
-		class="{className} transition-opacity duration-500 ease-out {loaded
+		decoding="async"
+		class="{className} relative transition-opacity duration-500 ease-out {loaded
 			? 'opacity-100'
 			: 'opacity-0'}"
 		onload={() => (loaded = true)}
 		onerror={() => (failed = true)}
 	/>
 </span>
+
+<style>
+	/* A soft shimmer instead of a hard blink; still for reduced motion. */
+	.pulse {
+		background-image: linear-gradient(
+			100deg,
+			transparent 30%,
+			color-mix(in srgb, var(--card) 70%, transparent) 50%,
+			transparent 70%
+		);
+		background-size: 200% 100%;
+		animation: shimmer 1.4s ease-in-out infinite;
+	}
+	@keyframes shimmer {
+		from {
+			background-position: 150% 0;
+		}
+		to {
+			background-position: -50% 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pulse {
+			animation: none;
+		}
+	}
+</style>

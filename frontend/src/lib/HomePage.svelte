@@ -88,7 +88,7 @@
 										alt=""
 										width="48"
 										height="48"
-										class="size-12 shrink-0 rounded-xl object-cover ring-1 ring-[var(--line)]"
+										class="size-12 shrink-0 rounded-full object-cover"
 									/>
 								{/if}
 								<div class="min-w-0">
@@ -137,7 +137,7 @@
 									alt=""
 									width="40"
 									height="40"
-									class="size-10 shrink-0 rounded-lg object-cover ring-1 ring-[var(--line)]"
+									class="size-10 shrink-0 rounded-full object-cover"
 								/>
 							{/if}
 							<span class="min-w-0 flex-1">

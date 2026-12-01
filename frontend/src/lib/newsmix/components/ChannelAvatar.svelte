@@ -68,7 +68,15 @@
 	});
 
 	function handleImageLoad(e: Event) {
-		const img = e.currentTarget as HTMLImageElement;
+		settle(e.currentTarget as HTMLImageElement);
+	}
+
+	/** Images that finished before hydration never fire `load`; check them on mount too. */
+	function checkComplete(img: HTMLImageElement) {
+		if (img.complete && img.naturalWidth > 0) settle(img);
+	}
+
+	function settle(img: HTMLImageElement) {
 		// Telegram returns 1x1 transparent image for non-existent users
 		if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
 			handleImageError();
@@ -103,7 +111,10 @@
 
 <div class="relative {containerClass} overflow-hidden shadow-sm">
 	<div
-		class="absolute inset-0 flex items-center justify-center font-semibold text-white {textClass}"
+		class="absolute inset-0 flex items-center justify-center font-semibold text-white {textClass} {currentAvatarUrl() &&
+		!loaded
+			? 'animate-pulse'
+			: ''}"
 		style="background-color: {avatarColor}"
 	>
 		{initial}
@@ -118,6 +129,7 @@
 			class="relative h-full w-full object-cover transition-opacity duration-300 {loaded
 				? 'opacity-100'
 				: 'opacity-0'}"
+			use:checkComplete
 			onload={handleImageLoad}
 			onerror={handleImageError}
 		/>
