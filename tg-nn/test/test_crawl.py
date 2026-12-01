@@ -40,3 +40,25 @@ def test_new_channels_keeps_joined_unknown_broadcasts():
         {"id": 5, "type": "private"},
     ]
     assert [entry["id"] for entry in new_channels(entries, {-1004})] == [-1001]
+
+
+def test_status_plan_counts_and_picks_joins():
+    from bot.collector.status import plan
+
+    entries = [
+        {"id": -1, "type": "channel"},
+        {"id": -2, "type": "supergroup"},
+        {"id": -3, "type": "channel", "left": True},
+        {"id": 7, "type": "private"},
+    ]
+    assigned = [
+        {"channel_id": -1, "username": "a", "channel_name": "A", "is_active": True},
+        {"channel_id": -4, "username": "d", "channel_name": "D", "is_active": True},
+        {"channel_id": -5, "username": None, "channel_name": "E", "is_active": True},
+        {"channel_id": -6, "username": "f", "channel_name": "F", "is_active": False},
+    ]
+    result = plan(entries, assigned, premium=False)
+    assert (result["channels"], result["supergroups"], result["slot_limit"]) == (1, 1, 500)
+    assert result["active_ids"] == {-1, -4, -5}
+    assert [row["channel_id"] for row in result["missing"]] == [-4, -5]
+    assert [row["channel_id"] for row in result["join"]] == [-4]
