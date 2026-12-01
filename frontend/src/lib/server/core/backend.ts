@@ -137,6 +137,8 @@ export async function backendJson<T = unknown>(
 		throw error;
 	}
 	log('debug', label, `${method} ${path} ${response.status}`, { durationMs });
+	// No Content (e.g. a delete) has no body to parse.
+	if (response.status === 204) return undefined as T;
 	try {
 		return (await response.json()) as T;
 	} catch (err) {

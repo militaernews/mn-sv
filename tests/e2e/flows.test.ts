@@ -877,6 +877,9 @@ describe('fwd URL shortener', () => {
 	}, 30_000);
 
 	test('creates, lists, clicks and deletes a short link', async () => {
+		// Start from an empty store; earlier tests leave links behind.
+		fwdLinks.clear();
+		fwdClicks.length = 0;
 		const created = await fetch(`${dataUrl}/fwd/links`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
