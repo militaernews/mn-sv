@@ -537,7 +537,13 @@ describe('site routes', () => {
 	describe('access levels', () => {
 		test('admin area and telemetry are admin-only', async () => {
 			// Anonymous visitors are sent to log in; APIs answer 401.
-			for (const route of ['/admin', '/admin/health', '/admin/gifts']) {
+			for (const route of [
+				'/admin',
+				'/admin/health',
+				'/admin/gifts',
+				'/admin/usage',
+				'/admin/access'
+			]) {
 				const denied = await fetch(`${origin}${route}`, { redirect: 'manual' });
 				expect(denied.status).toBe(302);
 				expect(denied.headers.get('location')).toBe(`/login?next=${encodeURIComponent(route)}`);
@@ -554,23 +560,28 @@ describe('site routes', () => {
 				403
 			);
 			const adminCookie = accessCookie('admin', 42);
-			expect((await request('/admin', { headers: { cookie: adminCookie } })).status).toBe(200);
-			expect((await request('/admin/health', { headers: { cookie: adminCookie } })).status).toBe(
-				200
-			);
+			for (const path of ['/admin', '/admin/health', '/admin/usage', '/admin/access']) {
+				const response = await request(path, { headers: { cookie: adminCookie } });
+				expect(response.status).toBe(200);
+				expect(response.headers.get('cache-control')).toBe('private, no-store');
+			}
 			const gifts = await request('/admin/gifts', { headers: { cookie: adminCookie } });
 			expect(gifts.status).toBe(200);
 			const giftsHtml = await gifts.text();
-			expect(giftsHtml).toContain('Generate a code');
-			expect(giftsHtml).toContain('Use a custom code');
+			expect(giftsHtml).toContain('Create gift code');
+			expect(giftsHtml).toContain('Custom code (optional)');
+			// One console: every page carries the section navigation, none a back link.
+			expect(giftsHtml).toContain('aria-label="Admin console"');
+			expect(giftsHtml).toMatch(/href="\/admin\/gifts"[^>]*aria-current="page"/);
+			expect(giftsHtml).toContain('noindex');
 			const health = await (
 				await request('/admin/health', { headers: { cookie: adminCookie } })
 			).text();
-			expect(health).toContain('CPU usage');
-			expect(health).toContain('Memory used');
-			// The backend is unreachable in tests: the page explains it instead of failing.
+			// The backend is unreachable in tests: each panel says so instead of failing the page.
 			expect(health).toContain('No status data');
 			expect(health).toContain('The backend did not answer');
+			expect(health).toContain('This section is unavailable right now.');
+			expect(health).toContain('Recent server errors');
 			const response = await request('/api/admin/telemetry', {
 				headers: { cookie: adminCookie }
 			});
