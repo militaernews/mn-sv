@@ -1,0 +1,163 @@
+/** The admin console's view of one user: who they are, what they may do and
+ * how their passes came about. Everything here is pure, so it is tested without
+ * a backend; the page loader only gathers the inputs. */
+import { PLANS, type PaidPlan } from '#lib/plans.js';
+import { hasRole, isRole, rightsFor, type Role } from '#lib/rights.js';
+import type { AdminUserDetail, IdentityRoleRow, UserLogin } from '../data/dataApi.js';
+import { parsePaymentPayload, type Payment } from '../billing/subscriptions.js';
+
+const DAY = 86_400_000;
+
+/** A positive integer uid from a route or form, or null. */
+export function routeUid(raw: string): number | null {
+	if (!/^\d{1,15}$/.test(raw)) return null;
+	const uid = Number(raw);
+	return uid > 0 ? uid : null;
+}
+
+export interface UserIdentity {
+	subject: string | null;
+	provider: 'google' | 'telegram' | null;
+	email: string | null;
+	telegramId: number | null;
+	name: string | null;
+}
+
+/** Read the identity a login event recorded. Unknown shapes give empty fields. */
+export function userIdentity(login: UserLogin | null | undefined): UserIdentity {
+	const subject = typeof login?.subject === 'string' ? login.subject.toLowerCase() : null;
+	const email = subject?.startsWith('email:') ? subject.slice('email:'.length) : null;
+	const tg = subject?.startsWith('tg:') ? Number(subject.slice('tg:'.length)) : NaN;
+	const provider =
+		login?.provider === 'google' || login?.provider === 'telegram'
+			? login.provider
+			: email || subject?.startsWith('google:')
+				? 'google'
+				: Number.isFinite(tg)
+					? 'telegram'
+					: null;
+	return {
+		subject,
+		provider,
+		email,
+		telegramId: Number.isSafeInteger(tg) && tg > 0 ? tg : null,
+		name: typeof login?.name === 'string' && login.name.trim() ? login.name.trim() : null
+	};
+}
+
+export type PassSource = 'gift' | 'purchase';
+
+/** One pass in a user's history, with the window it covered. */
+export interface PassEntry {
+	at: number;
+	source: PassSource;
+	plan: PaidPlan;
+	days: number;
+	/** A code for gifts; empty for purchases. */
+	ref: string;
+	from: number;
+	until: number;
+}
+
+export interface PassHistory {
+	entries: PassEntry[];
+	/** The pass in force now, if any. */
+	active: { plan: PaidPlan; until: number } | null;
+}
+
+/** Gifts and Stars purchases for one uid, replayed the way the site grants them.
+ * A user holds one pass: each new one takes effect at once with its own plan. A
+ * gift adds its days to what is left of the current pass; a purchase runs for
+ * its days from the moment of buying. Reset gifts only clear the quota and are
+ * left out. Newest first. */
+export function passHistory(
+	uid: number,
+	gifts: AdminUserDetail['gifts'],
+	payments: Payment[],
+	now = Date.now()
+): PassHistory {
+	const raw: Omit<PassEntry, 'from' | 'until'>[] = [];
+	for (const gift of gifts) {
+		if ((gift.kind !== 'pro' && gift.kind !== 'max') || !gift.redeemedAt) continue;
+		raw.push({
+			at: gift.redeemedAt,
+			source: 'gift',
+			plan: gift.kind,
+			days: gift.days,
+			ref: gift.code
+		});
+	}
+	for (const payment of payments) {
+		const parsed = parsePaymentPayload(payment.payload);
+		if (!parsed || parsed.uid !== uid || !payment.date) continue;
+		raw.push({
+			at: payment.date,
+			source: 'purchase',
+			plan: parsed.plan,
+			days: PLANS[parsed.plan].days,
+			ref: ''
+		});
+	}
+	raw.sort((a, b) => a.at - b.at);
+
+	let end = 0;
+	const entries = raw.map((entry) => {
+		const start = entry.source === 'gift' ? Math.max(entry.at, end) : entry.at;
+		const until = start + entry.days * DAY;
+		end = until;
+		return { ...entry, from: entry.at, until };
+	});
+
+	const last = entries.at(-1);
+	const active =
+		last && last.from <= now && last.until > now ? { plan: last.plan, until: last.until } : null;
+	return { entries: entries.reverse(), active };
+}
+
+/** The stored admin/editor grant for this identity, if any. */
+export function grantFor(identity: UserIdentity, roles: IdentityRoleRow[]): IdentityRoleRow | null {
+	if (!identity.subject) return null;
+	return roles.find((row) => row.subject.toLowerCase() === identity.subject) ?? null;
+}
+
+export interface UserLimits {
+	role: Role;
+	unlimited: boolean;
+	/** Daily app opens for limited plans; null when unlimited or without app access. */
+	limit: number | null;
+	used24h: number;
+	rights: string[];
+}
+
+/** The effective role (the stored grant or the active pass, the higher wins) and
+ * what it allows. The role seen in events is shown separately: it may be stale. */
+export function userLimits(
+	grant: IdentityRoleRow | null,
+	pass: PassHistory['active'],
+	used24h: number,
+	dailyLimit: number
+): UserLimits {
+	const candidates: Role[] = ['free'];
+	if (grant && isRole(grant.role)) candidates.push(grant.role);
+	if (pass) candidates.push(pass.plan);
+	const role = candidates.reduce((best, next) => (hasRole(next, best) ? next : best));
+	const rights = rightsFor(role);
+	const unlimited = rights.has('unlimited');
+	return {
+		role,
+		unlimited,
+		limit: unlimited || !rights.has('apps') ? null : dailyLimit,
+		used24h,
+		rights: [...rights]
+	};
+}
+
+/** The label shown for a user in lists: name, email or Telegram id, else the uid. */
+export function userLabel(uid: number, identity: UserIdentity): string {
+	return (
+		identity.name ??
+		identity.email ??
+		(identity.telegramId ? `tg:${identity.telegramId}` : null) ??
+		`#${uid}`
+	);
+}

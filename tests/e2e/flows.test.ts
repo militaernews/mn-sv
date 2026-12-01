@@ -146,6 +146,35 @@ beforeAll(async () => {
 				});
 				return Response.json({ ok: true });
 			}
+			if (url.pathname === '/admin/users' && req.method === 'GET') {
+				return Response.json({
+					users: [
+						{
+							uid: 31337,
+							firstAt: 1,
+							lastAt: Date.now(),
+							events: 3,
+							role: 'pro',
+							login: { subject: 'email:ada@example.org', name: 'Ada Admin', provider: 'google' }
+						}
+					]
+				});
+			}
+			if (url.pathname === '/admin/user' && req.method === 'GET') {
+				if (url.searchParams.get('uid') !== '31337') return new Response('nope', { status: 400 });
+				return Response.json({
+					uid: 31337,
+					login: { subject: 'email:ada@example.org', name: 'Ada Admin', provider: 'google' },
+					events: 1,
+					firstAt: 1,
+					lastAt: Date.now(),
+					usage: { used24h: 4, usedTotal: 9, exported: 1, usedAt: [], lastUsedAt: Date.now() },
+					referrals: { invited: 2, converted: 1 },
+					rewards: [],
+					gifts: [{ code: 'ADA30', kind: 'pro', days: 30, redeemedAt: Date.now() - 1000 }],
+					history: [{ at: Date.now(), role: 'pro', kind: 'app_open', target: 'geo', detail: {} }]
+				});
+			}
 			if (url.pathname === '/telemetry') {
 				const byKind = new Map<string, number>();
 				const byRole = new Map<string, number>();
@@ -905,5 +934,33 @@ describe('fwd URL shortener', () => {
 
 		const removed = await fetch(`${dataUrl}/fwd/links/${link.id}`, { method: 'DELETE' });
 		expect(removed.status).toBe(204);
+	});
+});
+
+describe('admin users', () => {
+	test('an admin lists users and opens one', async () => {
+		const list = await request('/admin/users', { headers: { cookie: cookie('admin', 42) } });
+		expect(list.status).toBe(200);
+		const listHtml = await list.text();
+		expect(listHtml).toContain('Ada Admin');
+		expect(listHtml).toContain('href="/admin/users/31337"');
+
+		const detail = await request('/admin/users/31337', {
+			headers: { cookie: cookie('admin', 42) }
+		});
+		expect(detail.status).toBe(200);
+		const html = await detail.text();
+		expect(html).toContain('ada@example.org');
+		expect(html).toContain('ADA30');
+		expect(html).toContain('app_open');
+	});
+
+	test('other roles and bad ids are refused', async () => {
+		const editor = await request('/admin/users/31337', {
+			headers: { cookie: cookie('editor', 7) }
+		});
+		expect(editor.status).toBe(403);
+		const bad = await request('/admin/users/abc', { headers: { cookie: cookie('admin', 42) } });
+		expect(bad.status).toBe(404);
 	});
 });

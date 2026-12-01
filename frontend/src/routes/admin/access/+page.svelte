@@ -121,7 +121,15 @@
 							<tbody>
 								{#each data.roles.data as grant (grant.subject)}
 									<tr>
-										<td class="font-mono text-xs break-all">{grant.subject}</td>
+										<td class="font-mono text-xs break-all">
+											<a
+												class="admin-link"
+												href="/admin/users?q={encodeURIComponent(grant.subject)}"
+												title={m.adminUsersFind()}
+											>
+												{grant.subject}
+											</a>
+										</td>
 										<td>
 											<span class="admin-pill" data-tone={grant.role === 'admin' ? 'warn' : 'ok'}>
 												{grant.role === 'admin'
