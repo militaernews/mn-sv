@@ -1,19 +1,25 @@
 /** Live audience figures for the MilitärNews channels.
  *
- * Subscriber counts come straight from Telegram (`getChatMemberCount` works for
- * any public channel). Engagement and citation figures are not available from
- * the Bot API, so they stay as a dated snapshot in `#lib/reach.js` and are shown
- * with that date. Results are cached and fall back to the snapshot on failure.
+ * The Newsmix collector samples every channel's subscriber count and view rate
+ * once an hour into the data API; the site reads the latest sample. When no
+ * fresh sample exists, the count comes straight from Telegram
+ * (`getChatMemberCount` works for any public channel). Citation figures are not
+ * available either way, so they stay as a dated snapshot in `#lib/reach.js`.
+ * Results are cached and fall back to the snapshot on failure.
  */
 
 import { CHANNELS } from '#lib/projects.js';
 import { REACH } from '#lib/reach.js';
 import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
+import { getChannelStats } from '#lib/server/data/dataApi.js';
 
 export interface ChannelReach {
 	username: string;
 	subscribers: number | null;
+	/** Average views per post per subscriber, in percent (collector samples only). */
+	err?: number | null;
+	err24?: number | null;
 }
 
 export interface Reach {
@@ -60,6 +66,37 @@ function snapshot(): Reach {
 	};
 }
 
+/** Samples older than this count as missing (the collector writes hourly). */
+const SAMPLE_MAX_AGE_S = 3 * 3600;
+
+/** Latest collector sample per channel, or null when the flagship has none. */
+export async function storedReach(): Promise<Reach | null> {
+	const latest = await Promise.all(
+		TELEGRAM_CHANNELS.map(async (username) => {
+			const samples = await getChannelStats(username, 3);
+			const last = samples.at(-1);
+			const fresh = last && Date.now() / 1000 - last.at <= SAMPLE_MAX_AGE_S;
+			return { username, sample: fresh ? last : undefined };
+		})
+	);
+	const flagship = latest.find((entry) => entry.username === 'MilitaerNews')?.sample;
+	if (!flagship) return null;
+	const channels = latest.map(({ username, sample }) => ({
+		username,
+		subscribers: sample?.subscribers ?? null,
+		err: sample?.err ?? null,
+		err24: sample?.err24 ?? null
+	}));
+	const at = Math.max(...latest.map((entry) => entry.sample?.at ?? 0));
+	return {
+		channels,
+		flagship: flagship.subscribers,
+		network: channels.reduce((sum, channel) => sum + (channel.subscribers ?? 0), 0),
+		asOf: new Date(at * 1000).toISOString(),
+		live: true
+	};
+}
+
 /** Fetch every channel's member count from Telegram, uncached. */
 export async function fetchReach(): Promise<Reach> {
 	const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -90,10 +127,14 @@ export async function fetchReach(): Promise<Reach> {
 	};
 }
 
-/** Cached for 30 minutes; serves the last good value or the snapshot when Telegram fails. */
+/** Cached for 15 minutes; serves the last good value or the snapshot when Telegram fails. */
 export async function getReach(): Promise<Reach> {
 	try {
-		return await cached('reach', { ttlMs: 30 * 60_000 }, fetchReach);
+		return await cached(
+			'reach',
+			{ ttlMs: 15 * 60_000 },
+			async () => (await storedReach()) ?? fetchReach()
+		);
 	} catch (error) {
 		logError('reach: falling back to snapshot', error);
 		return snapshot();
