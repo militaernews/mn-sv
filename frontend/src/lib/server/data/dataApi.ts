@@ -495,3 +495,58 @@ export async function setChartWatermark(value: ChartWatermark): Promise<ChartWat
 	invalidate(`setting:${CHART_WATERMARK_KEY}`);
 	return normal;
 }
+
+/** Identity recorded with a user's latest login event. */
+export interface UserLogin {
+	subject?: string;
+	name?: string;
+	provider?: string;
+}
+
+export interface AdminUserRow {
+	uid: number;
+	firstAt: number;
+	lastAt: number;
+	events: number;
+	role: string;
+	login: UserLogin;
+}
+
+export interface AdminUserEvent {
+	at: number;
+	role: string;
+	kind: string;
+	target: string;
+	detail: Record<string, unknown>;
+}
+
+export interface AdminUserDetail {
+	uid: number;
+	login: UserLogin;
+	events: number;
+	firstAt: number | null;
+	lastAt: number | null;
+	usage: {
+		used24h: number;
+		usedTotal: number;
+		exported: number;
+		usedAt: number[];
+		lastUsedAt: number | null;
+	};
+	referrals: { invited: number; converted: number };
+	rewards: { kind: string; grantedAt: number }[];
+	gifts: { code: string; kind: string; days: number; redeemedAt: number | null }[];
+	history: AdminUserEvent[];
+}
+
+/** Users seen in events, most recently active first. `q` searches uid, email and name. */
+export async function listAdminUsers(q = '', limit = 100): Promise<AdminUserRow[]> {
+	const data = await backendJson<{ users?: AdminUserRow[] }>('/admin/users', {
+		query: { q, limit: String(limit) }
+	});
+	return data.users ?? [];
+}
+
+export async function getAdminUser(uid: number): Promise<AdminUserDetail> {
+	return backendJson<AdminUserDetail>('/admin/user', { query: { uid: String(uid) } });
+}

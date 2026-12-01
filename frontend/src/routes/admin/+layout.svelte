@@ -6,6 +6,7 @@
 	import IconLayoutDashboard from '~icons/lucide/layout-dashboard';
 	import IconChartColumn from '~icons/lucide/chart-column';
 	import IconUsers from '~icons/lucide/users';
+	import IconUserSearch from '~icons/lucide/user-search';
 	import IconGift from '~icons/lucide/gift';
 	import IconActivity from '~icons/lucide/activity';
 	import SiteFooter from '#lib/SiteFooter.svelte';
@@ -18,6 +19,7 @@
 	const icons: Record<AdminSection, Component<{ class?: string; 'aria-hidden'?: 'true' }>> = {
 		overview: IconLayoutDashboard,
 		usage: IconChartColumn,
+		users: IconUserSearch,
 		access: IconUsers,
 		gifts: IconGift,
 		health: IconActivity
@@ -25,13 +27,20 @@
 	const labels: Record<AdminSection, () => string> = {
 		overview: m.adminNavOverview,
 		usage: m.adminNavUsage,
+		users: m.adminNavUsers,
 		access: m.adminNavAccess,
 		gifts: m.adminNavGifts,
 		health: m.adminNavHealth
 	};
 
+	// Sub-pages (a user's detail) keep their section highlighted.
 	const current = $derived(
-		ADMIN_SECTIONS.find((section) => page.url.pathname === adminHref(section)) ?? 'overview'
+		ADMIN_SECTIONS.find(
+			(section) =>
+				section !== 'overview' &&
+				(page.url.pathname === adminHref(section) ||
+					page.url.pathname.startsWith(`${adminHref(section)}/`))
+		) ?? 'overview'
 	);
 	const loading = $derived(navigating.to?.url.pathname.startsWith('/admin') ?? false);
 </script>
