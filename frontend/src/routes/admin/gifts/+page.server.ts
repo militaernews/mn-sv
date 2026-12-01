@@ -1,44 +1,48 @@
 import { randomBytes } from 'node:crypto';
-import { fail } from '@sveltejs/kit';
-import { requireRight } from '#lib/server/auth/viewer.js';
+import {
+	actionFail,
+	actionOk,
+	adminActions,
+	backendWrite,
+	section
+} from '#lib/server/admin/console.js';
+import { parseGift } from '#lib/server/admin/forms.js';
 import { createGift } from '#lib/server/data/dataApi.js';
-import { track } from '#lib/server/telemetry/telemetry.js';
+import { readAdminTelemetry, track } from '#lib/server/telemetry/telemetry.js';
+import { SITE_URL } from '#lib/site.js';
 
-export const prerender = false;
-
-const KINDS = ['pro', 'max', 'reset'] as const;
-
-export const load = ({ locals }) => {
-	requireRight(locals, 'admin');
-	return {};
+export const load = async ({ parent }) => {
+	await parent();
+	// The data API has no gift list; recent gift_create events are the audit trail.
+	const recent = await section(async () => {
+		const telemetry = await readAdminTelemetry(30, { strict: true });
+		return telemetry.recent
+			.filter((event) => event.kind === 'gift_create')
+			.map((event) => ({
+				at: event.at,
+				code: event.target,
+				kind: String(event.detail?.kind ?? ''),
+				days: Number(event.detail?.days ?? 0) || null
+			}));
+	});
+	return { recent };
 };
 
-export const actions = {
-	create: async ({ request, cookies, locals }) => {
-		requireRight(locals, 'admin');
-		const form = await request.formData();
-		const code = String(form.get('code') ?? '')
-			.trim()
-			.slice(0, 64);
-		const kind = String(form.get('kind') ?? '');
-		const days = Math.min(Math.max(Number(form.get('days')) || 30, 1), 90);
-		if (!/^[A-Za-z0-9_-]{4,64}$/.test(code)) return fail(400, { message: 'Invalid code' });
-		if (!KINDS.includes(kind as (typeof KINDS)[number]))
-			return fail(400, { message: 'Invalid kind' });
-		await createGift(code, kind as (typeof KINDS)[number], days);
-		await track(request, cookies, 'gift_create', code, { kind, days });
-		return { success: true, code, kind, days };
-	},
-	generate: async ({ request, cookies, locals }) => {
-		requireRight(locals, 'admin');
-		const form = await request.formData();
-		const kind = String(form.get('kind') ?? '');
-		const days = Math.min(Math.max(Number(form.get('days')) || 30, 1), 90);
-		if (!KINDS.includes(kind as (typeof KINDS)[number]))
-			return fail(400, { message: 'Invalid kind' });
-		const code = randomBytes(9).toString('base64url');
-		await createGift(code, kind as (typeof KINDS)[number], days);
-		await track(request, cookies, 'gift_create', code, { kind, days });
-		return { success: true, code, kind, days };
+export const actions = adminActions({
+	create: async ({ request, cookies }) => {
+		const parsed = parseGift(await request.formData());
+		if (!parsed.ok) return actionFail(400, parsed.message);
+		const { kind, days } = parsed.value;
+		const code = parsed.value.code ?? randomBytes(9).toString('base64url');
+		const failed = await backendWrite(() => createGift(code, kind, days), 'adminGiftsFailed');
+		if (failed) return failed;
+		await track(request, cookies, 'gift_create', code, { kind, days }).catch(() => {});
+		return {
+			...actionOk('adminGiftsCreated', code),
+			code,
+			url: `${SITE_URL}/gift/${code}`,
+			kind,
+			days
+		};
 	}
-};
+});
