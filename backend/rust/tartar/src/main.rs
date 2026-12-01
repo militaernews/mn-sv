@@ -46,9 +46,15 @@ async fn main() -> anyhow::Result<()> {
         .max_connections(5)
         .connect(&config.database_url)
         .await?;
-    sqlx::query(include_str!("../sql/schema.sql"))
-        .execute(&db_pool)
-        .await?;
+    // sqlx's query() accepts one statement at a time; the schema is applied
+    // statement-by-statement so it stays idempotent across restarts.
+    for statement in include_str!("../sql/schema.sql").split(';') {
+        let statement = statement.trim();
+        if statement.is_empty() || statement.lines().all(|l| l.trim_start().starts_with("--")) {
+            continue;
+        }
+        sqlx::query(statement).execute(&db_pool).await?;
+    }
 
     let (update_listener, _stop, mut app) =
         axum_to_router(bot.clone(), Options::new(addr, url)).await?;
