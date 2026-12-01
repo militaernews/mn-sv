@@ -7,8 +7,8 @@ import { issueRoleAccess } from '#lib/server/auth/identity.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
-const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
-const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
+const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
+const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
 // Newsmix keeps its own login and legal pages reachable without a paid pass.
 const NEWSMIX_PUBLIC = [
 	'/newsmix/api/avatar',

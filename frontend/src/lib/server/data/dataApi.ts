@@ -384,3 +384,56 @@ export async function revokeEditorInvite(code: string): Promise<void> {
 		body: JSON.stringify({ code })
 	});
 }
+
+/** fwd URL shortener. */
+export interface FwdLink {
+	id: number;
+	author: string;
+	target: string;
+	title: string;
+	createdAt: number;
+}
+
+export interface FwdStats {
+	links: number;
+	clicks: number;
+	perDay: { day: string; clicks: number }[];
+	top: { id: number; title: string; target: string; clicks: number }[];
+	recent: { linkId: number; title: string; address: string; at: number }[];
+}
+
+const emptyStats = (): FwdStats => ({ links: 0, clicks: 0, perDay: [], top: [], recent: [] });
+
+export async function listFwdLinks(author?: string): Promise<FwdLink[]> {
+	if (!backendConfigured()) return [];
+	try {
+		const data = (await backendJson('/fwd/links', { query: { author } })) as { links: FwdLink[] };
+		return data.links ?? [];
+	} catch {
+		return [];
+	}
+}
+
+export async function createFwdLink(
+	author: string,
+	target: string,
+	title: string
+): Promise<FwdLink> {
+	return (await backendJson('/fwd/links', {
+		method: 'POST',
+		body: JSON.stringify({ author, target, title })
+	})) as FwdLink;
+}
+
+export async function deleteFwdLink(id: number): Promise<void> {
+	await backendJson(`/fwd/links/${id}`, { method: 'DELETE' });
+}
+
+export async function getFwdStats(): Promise<FwdStats> {
+	if (!backendConfigured()) return emptyStats();
+	try {
+		return (await backendJson('/fwd/stats')) as FwdStats;
+	} catch {
+		return emptyStats();
+	}
+}
