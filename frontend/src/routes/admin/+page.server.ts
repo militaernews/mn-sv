@@ -1,91 +1,71 @@
-import { randomBytes } from 'node:crypto';
-import { fail } from '@sveltejs/kit';
-import { adminUid, requireAdmin } from '#lib/server/billing/admin.js';
+import { CHANNELS, PROJECTS } from '#lib/projects.js';
+import { DOCS } from '#lib/docs.js';
+import { readGithubStats, section } from '#lib/server/admin/console.js';
+import { recentErrors } from '#lib/server/core/errorLog.js';
 import {
-	createEditorInvite,
+	dataApiStatus,
+	getHealth,
+	getServiceStatus,
 	listEditorInvites,
-	listRoles,
-	revokeEditorInvite,
-	setRole,
-	type EditorInvite,
-	type IdentityRoleRow
+	listRoles
 } from '#lib/server/data/dataApi.js';
-import { readAdminTelemetry, track } from '#lib/server/telemetry/telemetry.js';
-import { getUser, updateUser } from '#lib/server/newsmix/newsmixApi.js';
-import { SITE_URL } from '#lib/site.js';
+import { readAdminTelemetry } from '#lib/server/telemetry/telemetry.js';
 
-export const prerender = false;
-
-export const load = async ({ request, cookies }) => {
-	requireAdmin(request, cookies);
-	const telemetry = await readAdminTelemetry(14);
-	const invites: EditorInvite[] = (await listEditorInvites()).map((invite) => ({
-		...invite,
-		url: `${SITE_URL}/invite/${invite.code}`
-	}));
-	const roles: IdentityRoleRow[] = await listRoles();
-	return { telemetry, invites, roles, adminUid: adminUid(cookies) };
-};
-
-export const actions = {
-	setIdentityRole: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
-		const form = await request.formData();
-		const provider = String(form.get('provider') ?? 'google');
-		const value = String(form.get('value') ?? '').trim();
-		const role = String(form.get('role') ?? '');
-		let subject: string;
-		if (value.startsWith('email:') || value.startsWith('tg:')) {
-			// Revoke forms post the stored subject verbatim.
-			subject = value.toLowerCase();
-		} else if (provider === 'telegram') {
-			const id = Number(value);
-			if (!Number.isInteger(id) || id <= 0) return fail(400, { message: 'adminRolesInvalid' });
-			subject = `tg:${id}`;
-		} else {
-			if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))
-				return fail(400, { message: 'adminRolesInvalid' });
-			subject = `email:${value.toLowerCase()}`;
-		}
-		if (!['admin', 'editor', ''].includes(role)) return fail(400, { message: 'adminRolesInvalid' });
-		await setRole(subject, role === '' ? null : (role as 'admin' | 'editor'));
-		// Newsmix moderation uses users.is_admin; keep it in step with the role.
-		const user = subject.startsWith('email:')
-			? await getUser({ email: subject.slice('email:'.length) })
-			: await getUser({ telegramId: Number(subject.slice('tg:'.length)) });
-		if (user) await updateUser(user.id, { isAdmin: role === 'admin' });
-		await track(request, cookies, 'identity_role_set', subject, { role: role || 'none' });
-		return { success: true };
-	},
-	create: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
-		const form = await request.formData();
-		const telegramId = Number(form.get('telegramId'));
-		if (!Number.isInteger(telegramId) || telegramId <= 0) {
-			return fail(400, { message: 'Invalid Telegram id' });
-		}
-		const username =
-			String(form.get('username') ?? '')
-				.trim()
-				.slice(0, 64) || null;
-		const days = Math.min(Math.max(Number(form.get('days')) || 7, 1), 90);
-		const code = randomBytes(12).toString('base64url');
-		const createdBy = adminUid(cookies);
-		await createEditorInvite(code, telegramId, createdBy, days, username);
-		await track(request, cookies, 'editor_invite_create', code, {
-			telegramId,
-			createdBy,
-			username
-		});
-		return { success: true };
-	},
-	revoke: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
-		const form = await request.formData();
-		const code = String(form.get('code') ?? '').slice(0, 64);
-		if (!code) return fail(400, { message: 'Missing code' });
-		await revokeEditorInvite(code);
-		await track(request, cookies, 'editor_invite_revoke', code);
-		return { success: true };
-	}
+/** Overview: the key figures of every section, each loaded on its own. */
+export const load = async ({ parent }) => {
+	await parent();
+	const now = Date.now();
+	const [telemetry, roles, invites, services, health, github] = await Promise.all([
+		section(async () => {
+			const t = await readAdminTelemetry(14, { strict: true });
+			const count = (kind: string) => t.byKind.find(([key]) => key === kind)?.[1] ?? 0;
+			return {
+				total: t.total,
+				uniqueUsers: t.uniqueUsers,
+				series: t.series,
+				mcp: t.mcp,
+				logins: count('login'),
+				appOpens: count('app_open'),
+				gifts: count('gift_create'),
+				topKinds: t.byKind.slice(0, 5)
+			};
+		}),
+		section(async () => {
+			const rows = await listRoles();
+			return {
+				admins: rows.filter((row) => row.role === 'admin').length,
+				editors: rows.filter((row) => row.role === 'editor').length
+			};
+		}),
+		section(async () => {
+			const rows = await listEditorInvites();
+			return {
+				open: rows.filter((row) => !row.usedAt && !row.revokedAt && row.expiresAt > now).length,
+				redeemed: rows.filter((row) => row.usedAt).length
+			};
+		}),
+		section(getServiceStatus),
+		section(async () => {
+			const h = await getHealth();
+			return {
+				dbPretty: h.dbPretty,
+				connections: h.connections,
+				cpuPercent: h.host?.cpuPercent ?? null,
+				memoryPercent: h.host?.memory?.percent ?? null,
+				diskPercent: h.host?.disk?.percent ?? null
+			};
+		}),
+		section(readGithubStats)
+	]);
+	return {
+		telemetry,
+		roles,
+		invites,
+		services,
+		health,
+		github,
+		catalog: { channels: CHANNELS.length, projects: PROJECTS.length, docs: DOCS.length },
+		errors: recentErrors(5),
+		config: dataApiStatus()
+	};
 };
