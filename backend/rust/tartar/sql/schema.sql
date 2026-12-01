@@ -1,5 +1,5 @@
-drop table reports;
-drop table accounts;
+drop table if exists reports;
+drop table if exists accounts;
 
 CREATE TABLE if NOT exists accounts
 (
