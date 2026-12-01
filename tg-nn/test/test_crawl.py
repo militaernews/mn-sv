@@ -1,0 +1,29 @@
+from datetime import datetime, timedelta, timezone
+
+from bot.collector.crawl import mentioned_usernames, summarise
+
+
+def test_mentioned_usernames_reads_links_and_mentions():
+    text = "via @MilitaerNews and https://t.me/BasedIMINT/123, see t.me/s/GEOIMINT; mail a@b.de"
+    assert mentioned_usernames(text) == {"militaernews", "basedimint", "geoimint"}
+
+
+def test_summarise_counts_days_forwards_and_last_post():
+    now = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+    posts = [
+        {"at": now - timedelta(hours=1), "forward": True},
+        {"at": now - timedelta(hours=2), "forward": False},
+        {"at": now - timedelta(days=3), "forward": False},
+        {"at": now - timedelta(days=40), "forward": True},
+    ]
+    result = summarise(posts, now)
+    assert result["forward_share"] == 0.5
+    assert result["last_post_at"] == int((now - timedelta(hours=1)).timestamp())
+    assert result["daily"][now.date()] == (2, 1)
+    assert sum(posts for posts, _ in result["daily"].values()) == 3
+    assert result["posts_per_day"] == 1.0
+
+
+def test_summarise_without_posts():
+    result = summarise([], datetime.now(timezone.utc))
+    assert result["posts_per_day"] == 0.0 and result["daily"] == {}
