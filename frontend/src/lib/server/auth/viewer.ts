@@ -22,6 +22,7 @@ export function viewerFrom(session: AuthUser | null, access: Access | null): Vie
 		provider: session.provider,
 		name: session.name,
 		email: session.email ?? null,
+		username: session.username ?? null,
 		uid: access?.uid ?? (Number(session.sub) || 0),
 		role,
 		rights: rightsFor(role),

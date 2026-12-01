@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import { createSession } from '#lib/server/auth/auth.js';
+import { createSession, telegramUsername } from '#lib/server/auth/auth.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
 import { rightsFor } from '#lib/rights.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
@@ -20,10 +20,12 @@ export async function POST({ request, cookies }) {
 	} catch {
 		// Name is cosmetic; the verified id is what matters.
 	}
+	const username = telegramUsername(profile.username);
 	createSession(cookies, {
 		sub: String(uid),
 		name: profile.username || profile.first_name || `User ${uid}`,
-		provider: 'telegram'
+		provider: 'telegram',
+		...(username ? { username } : {})
 	});
 	const access = await issueRoleAccess(cookies, {
 		provider: 'telegram',

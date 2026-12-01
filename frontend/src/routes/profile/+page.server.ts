@@ -15,7 +15,7 @@ const REWARD_DAYS = 7;
 /** Plans that already include everything the reward would give. */
 const NO_REWARD = ['admin', 'editor', 'max'];
 
-export const load = async ({ url, cookies }) => {
+export const load = async ({ url, cookies, locals }) => {
 	const ref = Number(url.searchParams.get('ref') ?? 0);
 	const hasRef = Number.isFinite(ref) && ref > 0;
 	if (hasRef) {
@@ -59,6 +59,17 @@ export const load = async ({ url, cookies }) => {
 	const usage = reward ? (times ?? []) : times;
 	return {
 		user: { name: session.name, provider: session.provider },
+		// What the account signed in with; the page blurs it until tapped.
+		identity: {
+			provider: locals.viewer.provider ?? session.provider,
+			telegram:
+				session.provider === 'telegram'
+					? locals.viewer.username
+						? `@${locals.viewer.username}`
+						: session.sub
+					: null,
+			email: locals.viewer.email ?? session.email ?? null
+		},
 		plan: shownPlan,
 		exp: reward?.exp ?? access?.exp ?? 0,
 		paid: url.searchParams.has('paid'),
