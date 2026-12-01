@@ -18,8 +18,7 @@
 		viz: 'Viz',
 		chart: 'Chart',
 		geo: 'Geo',
-		fwd: 'fwd',
-		backend: 'Backend'
+		fwd: 'Fwd'
 	};
 	const scopeLabel = (scope: string) =>
 		scope === 'general'

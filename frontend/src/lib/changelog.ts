@@ -1,21 +1,13 @@
 /**
  * Features and fixes shipped. Each release (date) is shown grouped by scope
- * (general, an app, the bots or the backend), then by kind (new/fixed).
+ * (general, an app or the bots), then by kind (new/fixed). Entries describe
+ * what users notice; internal changes (services, refactors, tooling) stay out.
  */
 
 export type ChangeKind = 'added' | 'fixed';
 
 /** Display order of the scopes on the changelog page. */
-export const SCOPES = [
-	'general',
-	'newsmix',
-	'viz',
-	'chart',
-	'geo',
-	'fwd',
-	'bots',
-	'backend'
-] as const;
+export const SCOPES = ['general', 'newsmix', 'viz', 'chart', 'geo', 'fwd', 'bots'] as const;
 
 export type ChangeScope = (typeof SCOPES)[number];
 
@@ -49,12 +41,37 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'The about page shows live subscriber counts for every channel, refreshed from Telegram every 30 minutes.'
+				text: 'A redesigned sign-in page that explains what an account gives you and links the terms, privacy policy and withdrawal notice you accept by using it.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The about page lists the X profiles as cards with a follow button.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Images fade in over a soft shimmer while loading, and round logos are no longer drawn inside a square box.'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Compact footer with only the links that matter, and no more fonts loaded from Google.'
+				text: 'A clearer profile page without repeated information, and sign-in state and permissions update reliably across all pages.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Back links are gone; the header and your browser handle navigation. Docs moved from the header to the footer.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Maps is now called Geo and fwd is now Fwd.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The about page shows subscriber counts for every channel, updated every hour.'
 			},
 			{
 				scope: 'general',
@@ -69,12 +86,12 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'A tidier footer with the tools, About and Handbook, and the legal links in their own columns.'
+				text: 'A tidier footer with the tools, About and Docs, and the legal links in their own columns; fonts are no longer loaded from Google.'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Slow backend reads are cached and keep serving the last good result during an outage.'
+				text: 'Pages load faster and keep showing the last known data during an outage.'
 			},
 			{
 				scope: 'newsmix',
@@ -85,11 +102,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'fixed',
 				text: 'Channel ratings, collector accounts and destinations are only sent to admins, not just hidden from other users.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'viz, geo, chart and Newsmix are plain pages of the site instead of embedded app copies; the site reads all data through the backend API.'
 			},
 			{
 				scope: 'viz',
@@ -104,47 +116,12 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'fwd',
 				kind: 'added',
-				text: 'fwd: a URL shortener for Pro, Max, editors and admins, with click statistics and link management in the browser and Militärbot.'
-			},
-			{
-				scope: 'backend',
-				kind: 'added',
-				text: 'One backend gateway serves the data API, viz-rs and fwd behind a single URL.'
-			},
-			{
-				scope: 'backend',
-				kind: 'added',
-				text: 'Rust services can be tested against a separate TEST_DATABASE_URL selected with MN_ENV=test.'
-			},
-			{
-				scope: 'backend',
-				kind: 'added',
-				text: 'tartar-rs and fwd-rs joined the Rust workspace; both source repos are archived.'
+				text: 'Fwd: a URL shortener for Pro, Max, editors and admins, with click statistics and link management in the browser and Militärbot.'
 			},
 			{
 				scope: 'newsmix',
 				kind: 'fixed',
 				text: 'Looking up users by Telegram ID, files by ID and deleting pending submissions work again.'
-			},
-			{
-				scope: 'backend',
-				kind: 'fixed',
-				text: 'The data API now uses sqlx with column-typed parameters instead of tokio-postgres.'
-			},
-			{
-				scope: 'backend',
-				kind: 'fixed',
-				text: 'All backend calls now go through one client with centralised, one-per-error logging.'
-			},
-			{
-				scope: 'backend',
-				kind: 'fixed',
-				text: 'Backend services log one line per request with status and duration, stream large uploads and downloads, and finish open requests before restarting.'
-			},
-			{
-				scope: 'backend',
-				kind: 'fixed',
-				text: 'Reported tartar accounts are kept across restarts, and new reports are saved again.'
 			}
 		]
 	},
@@ -160,11 +137,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'One site login now covers every app; Newsmix no longer keeps its own session.'
-			},
-			{
-				scope: 'backend',
-				kind: 'added',
-				text: 'All services now build from one Rust workspace with shared structured logging.'
 			},
 			{
 				scope: 'newsmix',
@@ -199,12 +171,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'newsmix',
 				kind: 'fixed',
-				text: 'Channel list no longer fails with a 500 when the data API is unavailable.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Admin and editor roles live in the database for both Google and Telegram.'
+				text: 'The channel list stays available during short outages.'
 			},
 			{
 				scope: 'general',
@@ -214,7 +181,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Admin login no longer depends on a Telegram ID list or the role API.'
+				text: 'Admin sign-in works reliably.'
 			},
 			{
 				scope: 'chart',
@@ -269,32 +236,17 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Telegram WebView forces layout rendering before the page finishes loading.'
+				text: 'Pages inside Telegram no longer show a flash of unstyled content.'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'SSR hydration triggers a forced-layout preview before the content is fully rendered, causing a short unstyled display.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Newsmix data-API client now uses API_BASE_URL directly, so hosted deploys never hit an unreachable local Postgres.'
+				text: 'Pages no longer show a short unstyled preview while loading.'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Removed jump-to-top button, home/back links, logout in Newsmix/viz, and the daily-usage progress bar for unlimited plans.'
-			},
-			{
-				scope: 'viz',
-				kind: 'added',
-				text: 'Viz collections endpoint /api/collections proxied via a same-origin backend fetch.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Replaced per-entry scope labels with sub-headlines and bullet lists in the changelog.'
 			}
 		]
 	},
