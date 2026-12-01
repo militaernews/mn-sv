@@ -85,7 +85,7 @@
 				alt=""
 				width="36"
 				height="36"
-				class="size-9 shrink-0 rounded-lg object-cover ring-1 ring-[var(--line)]"
+				class="size-9 shrink-0 rounded-full object-cover"
 			/>
 		{/if}
 		<span class="min-w-0">
