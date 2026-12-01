@@ -3,6 +3,8 @@ import { describe, expect, test } from 'bun:test';
 const calls: { url: string; method: string; body?: unknown; auth?: string | null }[] = [];
 const originalFetch = globalThis.fetch;
 const originalBase = process.env.API_BASE_URL;
+const originalToken = process.env.TELEGRAM_BOT_TOKEN;
+const originalKey = process.env.BACKEND_API_KEY;
 
 function mockApi(response: unknown = { ok: true }) {
 	calls.length = 0;
@@ -81,6 +83,12 @@ describe('telemetry and invite API client', () => {
 const { afterAll } = await import('bun:test');
 afterAll(() => {
 	globalThis.fetch = originalFetch;
-	if (originalBase === undefined) delete process.env.API_BASE_URL;
-	else process.env.API_BASE_URL = originalBase;
+	for (const [key, value] of Object.entries({
+		API_BASE_URL: originalBase,
+		TELEGRAM_BOT_TOKEN: originalToken,
+		BACKEND_API_KEY: originalKey
+	})) {
+		if (value === undefined) delete process.env[key];
+		else process.env[key] = value;
+	}
 });

@@ -393,7 +393,6 @@
 	"socmedBookmarklet": "Bookmarklet-Code",
 	"socmedPages": "Werkzeug-Seiten",
 	"socmedPagesText": "Plattform oder Suchart wählen, um die Werkzeuge zu sehen.",
-	"socmedSourceNote": "Aus dem öffentlichen OSINT Toolkit übernommen und für diese Seite aufbereitet.",
 	"adminHealthCpu": "CPU-Auslastung",
 	"adminHealthMemory": "Speicher belegt",
 	"adminHealthDisk": "Festplatte belegt",
@@ -404,7 +403,6 @@
 	"socmedTypeLink": "Link",
 	"socmedTypeBookmarklet": "Bookmarklet",
 	"socmedSections": "Abschnitte",
-	"socmedOpenSource": "Original-Werkzeugkasten",
 	"socmedToolsLabel": "Werkzeuge",
 	"navFwd": "fwd",
 	"fwdTitle": "fwd — URL-Verkürzer",
@@ -429,5 +427,10 @@
 	"fwdNever": "nie",
 	"fwdInvalidUrl": "Bitte eine gültige URL eingeben.",
 	"fwdError": "Link konnte nicht gespeichert werden. Bitte erneut versuchen.",
-	"fwdProOnly": "Für Pro, Max, Redakteure und Admins verfügbar."
+	"fwdProOnly": "Für Pro, Max, Redakteure und Admins verfügbar.",
+	"socmedPlatformSocial": "Soziale Netzwerke",
+	"socmedPlatformSearch": "Suche & Dokumente",
+	"socmedPlatformVideo": "Video & Streaming",
+	"socmedPlatformIdentity": "Konten & Identität",
+	"socmedPlatformOther": "Weitere Werkzeuge"
 }

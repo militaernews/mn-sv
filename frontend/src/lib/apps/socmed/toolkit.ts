@@ -1,10 +1,10 @@
-/** Ported from the public OSINT Toolkit pages (one-plus.github.io), reformatted
- * into plain data so the tools render as native SvelteKit controls. */
+/** Public OSINT search tools, grouped by platform and rendered as native controls. */
 import type { ToolkitPage } from './types.js';
 
 export const TOOLKIT: ToolkitPage[] = [
 	{
 		id: 'Twitter',
+		platform: 'social',
 		title: 'Twitter',
 		intro:
 			'In order to use some of the tools, you must know the Twitter Account Name of the subject(s) you wish to research. A Twitter Account Name is normally displayed on a users profile after the \'@\' symbol. If it is not shown right click the page and select View Page Source from the list of options. While on the Source Page, press CTRL+F and search for the phrase "@", the subjects Twitter Account Name will be displayed after this symbol.',
@@ -230,6 +230,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'TwitterMonitor',
+		platform: 'social',
 		title: 'Twitter Monitoring',
 		intro:
 			'To use this tool please either type in a Twitter account name or search phrase into the relevant box below, excluding any @ or # symbols. After a short delay, the Search Output box, below, will display any results generated.',
@@ -263,6 +264,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Facebook',
+		platform: 'social',
 		title: 'Facebook',
 		intro: 'You must be logged into a Facebook account to use these tools.',
 		sections: [
@@ -779,6 +781,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Instagram',
+		platform: 'social',
 		title: 'Instagram et al',
 		intro:
 			'In order to use some of the tools, you must know the Instagram Account Name of the subject(s) you wish to research.',
@@ -998,6 +1001,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'GoogleBing',
+		platform: 'search',
 		title: 'Google & Bing',
 		intro:
 			'Google has a large library of search operators that can help with internet-based research, below is just a selection of them.',
@@ -1204,6 +1208,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Youtube',
+		platform: 'video',
 		title: 'YouTube et al',
 		intro:
 			'In order to use some of the tools, you must know the channel name of the subject(s) you wish to research. To identify a Youtube channel name you must load the Youtube Profile of your subject and right click the page before selecting View Page Source from the options list. While on the Source Page, press CTRL+F and search for the phrase: "channelId" content=", the subjects channel name will be after this phrase.',
@@ -1514,6 +1519,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'G+Link',
+		platform: 'social',
 		title: 'Google+ & LinkedIn',
 		intro:
 			'In order to use some of the tools, you must know the Google+ Account ID of the subject(s) you wish to research.',
@@ -1630,12 +1636,14 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Misc',
+		platform: 'other',
 		title: 'Misc',
 		intro: '',
 		sections: []
 	},
 	{
 		id: 'DocumentSearch',
+		platform: 'search',
 		title: 'Document Search',
 		intro:
 			'To use the document search tools, please insert a name or company into the relevant boxes below.',
@@ -1785,6 +1793,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'EmailUsername',
+		platform: 'identity',
 		title: 'Email & Username',
 		intro:
 			'In order to use these tools, please enter the username into the relevant box below, excluding any prefixed @ or # symbols.',
@@ -1983,6 +1992,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Bookmarks',
+		platform: 'other',
 		title: 'Bookmarks',
 		intro:
 			"The following tools (bookmarklets) allow you to conduct a range of searches / tasks, directly from your web browser, without needing to log into the OSINT Toolkit. To use any of the bookmarklets, below, simply drag the link(s) into your 'Bookmarks Toolbar'.",

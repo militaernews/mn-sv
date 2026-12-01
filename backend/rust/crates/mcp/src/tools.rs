@@ -125,7 +125,7 @@ async fn denied(state: &AppState, kind: &str) -> Value {
 }
 
 async fn report(caller: &Caller, state: &AppState, target: &str) {
-    let Some(base) = std::env::var("MN_DATA_API_URL").ok().filter(|v| !v.is_empty()) else { return };
+    let Some(base) = std::env::var("API_BASE_URL").ok().filter(|v| !v.is_empty()) else { return };
     let key = std::env::var("BACKEND_API_KEY")
         .or_else(|_| std::env::var("TELEGRAM_BOT_TOKEN"))
         .unwrap_or_default();
