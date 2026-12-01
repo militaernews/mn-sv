@@ -3,6 +3,7 @@ mod fwd;
 mod newsmix;
 mod routes;
 mod settings;
+mod users;
 
 use std::sync::Arc;
 
@@ -65,6 +66,8 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/favorites", get(routes::favorites_get))
         .route("/favorite", post(routes::favorite_post).delete(routes::favorite_delete))
         .route("/setting", get(settings::get).post(settings::post))
+        .route("/admin/users", get(users::list))
+        .route("/admin/user", get(users::detail))
         .route("/newsmix/{*path}", get(newsmix::get).post(newsmix::post).patch(newsmix::patch).delete(newsmix::delete))
         .route("/fwd/links", get(fwd::list).post(fwd::create))
         .route("/fwd/links/{id}", delete(fwd::delete))
