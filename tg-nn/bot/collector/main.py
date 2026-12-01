@@ -26,7 +26,8 @@ media_group_locks: dict = defaultdict(asyncio.Lock)
 
 
 def add_logging():
-    level = logging.INFO
+    # LOG_LEVEL (DEBUG, INFO, WARNING, ERROR) raises detail for debugging; INFO by default.
+    level = getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO)
     format_str = "%(asctime)s %(levelname)-5s %(funcName)-20s [%(filename)s:%(lineno)d]: %(message)s"
     date_fmt = '%Y-%m-%d %H:%M:%S'
 

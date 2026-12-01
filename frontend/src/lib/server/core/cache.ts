@@ -15,6 +15,8 @@ interface Entry<T> {
 	pending?: Promise<T>;
 }
 
+import { log } from './errorLog.js';
+
 const entries = new Map<string, Entry<unknown>>();
 const MAX_ENTRIES = 200;
 
@@ -32,8 +34,12 @@ export async function cached<T>(
 ): Promise<T> {
 	const now = Date.now();
 	const entry = entries.get(key) as Entry<T> | undefined;
-	if (entry && 'value' in entry && now - entry.at < ttlMs) return entry.value as T;
+	if (entry && 'value' in entry && now - entry.at < ttlMs) {
+		log('debug', 'cache', `hit ${key}`);
+		return entry.value as T;
+	}
 	if (entry?.pending) return entry.pending;
+	log('debug', 'cache', `miss ${key}`);
 
 	const pending = load()
 		.then((value) => {
@@ -46,6 +52,10 @@ export async function cached<T>(
 			const previous = entries.get(key) as Entry<T> | undefined;
 			if (previous && 'value' in previous && Date.now() - previous.at < staleMs) {
 				entries.set(key, { value: previous.value, at: previous.at });
+				log('warn', 'cache', `serving stale ${key}`, () => ({
+					ageMs: Date.now() - previous.at,
+					error: error instanceof Error ? error.message : String(error)
+				}));
 				return previous.value as T;
 			}
 			entries.delete(key);

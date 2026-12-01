@@ -58,6 +58,49 @@ export function redact(value: unknown): unknown {
 		.replace(/\/bot\d+:[A-Za-z0-9_-]+/g, '/bot[redacted]');
 }
 
+/* Log levels. `LOG_LEVEL` (error, warn, info, debug) picks how much is written;
+ * production defaults to `warn`, everything else to `info`. Disabled levels
+ * cost one integer comparison: pass detail as a function and it is only
+ * built when the level is on. Errors are always written. */
+const LEVELS = { error: 0, warn: 1, info: 2, debug: 3 } as const;
+export type LogLevel = keyof typeof LEVELS;
+
+function levelFromEnv(): number {
+	const raw = (process.env.LOG_LEVEL ?? '').trim().toLowerCase();
+	if (raw in LEVELS) return LEVELS[raw as LogLevel];
+	return process.env.NODE_ENV === 'production' ? LEVELS.warn : LEVELS.info;
+}
+
+let threshold = levelFromEnv();
+
+/** Override the level at runtime (tests); no argument re-reads `LOG_LEVEL`. */
+export function setLogLevel(level?: LogLevel): void {
+	threshold = level ? LEVELS[level] : levelFromEnv();
+}
+
+export const logEnabled = (level: LogLevel) => LEVELS[level] <= threshold;
+
+/** Write one structured line at warn, info or debug level, if that level is on. */
+export function log(
+	level: Exclude<LogLevel, 'error'>,
+	context: string,
+	message: string,
+	detail?: Detail | (() => Detail)
+): void {
+	if (LEVELS[level] > threshold) return;
+	const data = typeof detail === 'function' ? detail() : detail;
+	const entry = {
+		level,
+		service: 'mn-sv',
+		requestId: currentRequestId(),
+		context,
+		message: redact(message),
+		...(data ? { detail: redact(data) } : {}),
+		at: new Date().toISOString()
+	};
+	(level === 'warn' ? console.warn : console.log)(JSON.stringify(entry));
+}
+
 /** Log an error once (per request id, context, message and detail). */
 export function logError(
 	context: string,
