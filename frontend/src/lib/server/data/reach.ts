@@ -81,12 +81,18 @@ export async function storedReach(): Promise<Reach | null> {
 	);
 	const flagship = latest.find((entry) => entry.username === 'MilitaerNews')?.sample;
 	if (!flagship) return null;
-	const channels = latest.map(({ username, sample }) => ({
-		username,
-		subscribers: sample?.subscribers ?? null,
-		err: sample?.err ?? null,
-		err24: sample?.err24 ?? null
-	}));
+	// Channels the collector does not sample (yet) still get a live count from Telegram.
+	const token = process.env.TELEGRAM_BOT_TOKEN;
+	const channels = await Promise.all(
+		latest.map(async ({ username, sample }) => ({
+			username,
+			subscribers:
+				sample?.subscribers ??
+				(token ? await memberCount(token, username).catch(() => null) : null),
+			err: sample?.err ?? null,
+			err24: sample?.err24 ?? null
+		}))
+	);
 	const at = Math.max(...latest.map((entry) => entry.sample?.at ?? 0));
 	return {
 		channels,
