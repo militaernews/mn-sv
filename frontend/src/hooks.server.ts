@@ -73,8 +73,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 export const handleError: HandleServerError = ({ error, event, kind }) => {
 	const requestId = event.locals.requestId ?? randomUUID();
 	const err = kind === 'unknown' && error instanceof Error ? error : undefined;
-	const expected = error as { status?: number; message?: string } | null;
+	// Expected failures (`error(401, …)` and friends) carry a status and a `body`
+	// instead of being an Error; they are answers, not faults.
+	const expected = error as {
+		status?: number;
+		message?: string;
+		body?: { message?: string };
+	} | null;
 	const status = expected?.status ?? 500;
+	const expectedMessage = expected?.body?.message ?? expected?.message;
 	const route = event.route?.id ?? event.url.pathname;
 
 	// Prefer the resolved viewer; fall back to the cookies, read defensively:
@@ -101,20 +108,23 @@ export const handleError: HandleServerError = ({ error, event, kind }) => {
 		// Ignore malformed cookies while logging.
 	}
 
-	logError('request failed', error ?? new Error(expected?.message ?? 'unknown error'), {
-		requestId,
-		status,
-		detail: {
-			kind: kind ?? 'unknown',
-			method: event.request.method,
-			route,
-			path: event.url.pathname,
-			session,
-			plan,
-			admin,
-			userAgent: (event.request.headers.get('user-agent') ?? '').slice(0, 120)
-		}
-	});
+	const cause = error instanceof Error ? error : new Error(expectedMessage ?? 'unknown error');
+	// Only faults are logged; 4xx answers (signed out, not found, …) are expected.
+	if (status >= 500)
+		logError('request failed', cause, {
+			requestId,
+			status,
+			detail: {
+				kind: kind ?? 'unknown',
+				method: event.request.method,
+				route,
+				path: event.url.pathname,
+				session,
+				plan,
+				admin,
+				userAgent: (event.request.headers.get('user-agent') ?? '').slice(0, 120)
+			}
+		});
 
 	if (kind === 'unknown') {
 		return {
