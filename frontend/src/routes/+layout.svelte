@@ -1,7 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
-	import { page } from '$app/state';
+	import { beforeNavigate } from '$app/navigation';
+	import { page, updated } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -9,6 +10,12 @@
 	import { startTelegram } from '#lib/telegram.js';
 
 	let { children } = $props();
+
+	// After a deploy the old build's chunks are gone. Instead of failing to load the
+	// next page's module, switch to a full page load that picks up the new build.
+	beforeNavigate(({ willUnload, to }) => {
+		if (updated.current && !willUnload && to?.url) location.href = to.url.href;
+	});
 
 	onMount(() => {
 		startPrefs();

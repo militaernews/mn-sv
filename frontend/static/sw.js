@@ -1,5 +1,5 @@
 /* MilitärNews app shell. Bump VERSION whenever the precache list changes. */
-const VERSION = 'mn-sv-v1';
+const VERSION = 'mn-sv-v2';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const SHELL = [
@@ -13,7 +13,10 @@ const SHELL = [
 ];
 // Only public, non-personal pages may be stored for offline use.
 const PUBLIC_PAGE = /^\/(?:|about(?:\/|$)|legal(?:\/|$)|docs(?:\/|$)|changelog|settings|login|pricing|newsmix\/stats$)/;
-const STATIC_PATH = /\/(?:_app\/|fonts\/|img\/|favicon\.png|icon(?:-[0-9]+)?\.(?:png|svg)|manifest\.json|sw\.js)/;
+// Hashed build output never changes, so it is served cache-first. `_app/version.json`
+// is not hashed and must always come from the network, or new deploys go unnoticed.
+const IMMUTABLE = /^\/_app\/immutable\//;
+const STATIC_PATH = /^\/(?:fonts\/|img\/|favicon\.png|icon(?:-[0-9]+)?\.(?:png|svg)|manifest\.json)/;
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -34,6 +37,15 @@ self.addEventListener('activate', (event) => {
 			.then(() => self.clients.claim())
 	);
 });
+
+async function cacheFirst(request) {
+	const cache = await caches.open(STATIC_CACHE);
+	const cached = await cache.match(request);
+	if (cached) return cached;
+	const response = await fetch(request);
+	if (response.ok && response.type === 'basic') cache.put(request, response.clone());
+	return response;
+}
 
 async function staleWhileRevalidate(request) {
 	const cache = await caches.open(STATIC_CACHE);
@@ -105,7 +117,9 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	if (STATIC_PATH.test(url.pathname) || ['script', 'style', 'font', 'image'].includes(request.destination)) {
-		event.respondWith(staleWhileRevalidate(request));
+	if (IMMUTABLE.test(url.pathname)) {
+		event.respondWith(cacheFirst(request));
+		return;
 	}
+	if (STATIC_PATH.test(url.pathname)) event.respondWith(staleWhileRevalidate(request));
 });
