@@ -20,6 +20,7 @@ PTB-SUGGEST prepares candidates editorially and schedules them in the PTB-MN que
 - **You are an editor and post straight to the channel?** → [PTB-MN](ptb-mn.md), sections 1–3.
 - **You write AI-assisted articles from raw material?** → [PTB-SUGGEST](ptb-suggest.md).
 - **You moderate the community group or answer user questions there?** → [PTB-MNCHAT](ptb-mnchat.md)
+- **You use an AI assistant and want to create maps or charts?** → [MCP server](mcp.md)
 
 ## Plans and limits
 

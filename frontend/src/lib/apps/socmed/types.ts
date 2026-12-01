@@ -16,8 +16,11 @@ export interface ToolkitSection {
 	tools: ToolkitTool[];
 }
 
+export type ToolkitPlatform = 'social' | 'search' | 'video' | 'identity' | 'other';
+
 export interface ToolkitPage {
 	id: string;
+	platform: ToolkitPlatform;
 	title: string;
 	intro: string;
 	sections: ToolkitSection[];

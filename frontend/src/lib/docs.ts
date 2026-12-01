@@ -44,6 +44,14 @@ export const DOCS: DocMeta[] = [
 			de: { name: 'Vorschlags-Bot', summary: 'Quellen sammeln und Posts mit KI formulieren' },
 			en: { name: 'Suggestion bot', summary: 'Collecting sources and writing posts with AI' }
 		}
+	},
+	{
+		slug: 'mcp',
+		href: '/docs/mcp',
+		text: {
+			de: { name: 'MCP-Server', summary: 'Karten und Diagramme aus dem KI-Assistenten' },
+			en: { name: 'MCP server', summary: 'Maps and charts from your AI assistant' }
+		}
 	}
 ];
 

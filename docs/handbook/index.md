@@ -20,6 +20,7 @@ PTB-SUGGEST bereitet Kandidaten redaktionell auf und reiht sie in den PTB-MN-Zei
 - **Nur Redakteur, postest direkt im Kanal?** → [PTB-MN](ptb-mn.md), Abschnitt 1–3.
 - **Erstellst du KI-gestützt Artikel aus Rohmaterial?** → [PTB-SUGGEST](ptb-suggest.md).
 - **Moderierst du die Community-Gruppe oder beantwortest Nutzerfragen dort?** → [PTB-MNCHAT](ptb-mnchat.md)
+- **Du arbeitest mit einem KI-Assistenten und willst Karten oder Diagramme erzeugen?** → [MCP-Server](mcp.md)
 
 ## Zugänge und Limits
 
