@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -64,7 +64,11 @@ beforeAll(async () => {
 			GOOGLE_CLIENT_SECRET: 'test-secret',
 			GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`,
 			// Public key only: the profile offers push, nothing can actually be sent.
-			VAPID_PUBLIC_KEY: 'test-vapid-public-key'
+			VAPID_PUBLIC_KEY: 'test-vapid-public-key',
+			// A fallback admin, so role checks work without the data API knowing the account.
+			FALLBACK_ROLE_GRANTS: ['email:admin@example.com', 'google:200000000000000000002']
+				.map((subject) => `${createHash('sha256').update(subject).digest('hex')}:admin`)
+				.join(',')
 		},
 		stdout: 'ignore',
 		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
@@ -389,10 +393,10 @@ describe('site routes', () => {
 		test('an email session can search without a separate pass', async () => {
 			const body = Buffer.from(
 				JSON.stringify({
-					sub: '113264650415961021191',
-					name: 'Pentex Nyx',
+					sub: '200000000000000000001',
+					name: 'Test Admin',
 					provider: 'google',
-					email: 'pentexnyx.dev@gmail.com',
+					email: 'admin@example.com',
 					exp: Date.now() + 3_600_000
 				})
 			).toString('base64url');
@@ -414,7 +418,7 @@ describe('site routes', () => {
 
 		test('one site session unlocks every app without a separate login', async () => {
 			// Legacy admin Google session, no email claim and no access pass.
-			const cookie = sessionCookie('113264650415961021191');
+			const cookie = sessionCookie('200000000000000000002');
 			for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed', '/fwd']) {
 				const response = await fetch(`${origin}${route}`, {
 					redirect: 'manual',
@@ -445,7 +449,7 @@ describe('site routes', () => {
 		});
 
 		test('a signed-in admin can search without a separate pass', async () => {
-			const cookie = sessionCookie('113264650415961021191');
+			const cookie = sessionCookie('200000000000000000002');
 			const response = await fetch(`${origin}/newsmix?/search`, {
 				method: 'POST',
 				redirect: 'manual',
