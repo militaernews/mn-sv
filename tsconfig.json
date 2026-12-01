@@ -5,12 +5,7 @@
 		"strict": true,
 		"types": ["$app/types", "unplugin-icons/types/svelte"],
 		"paths": {
-			"#geo/*": ["./frontend/src/lib/apps/geo/lib/*"],
-			"#lib/*": ["./frontend/src/lib/*"],
-			"#chart/*": ["./frontend/src/lib/apps/chart/lib/*"],
-			"#viz/*": ["./frontend/src/lib/apps/viz/lib/*"],
-			"#mix/*": ["./frontend/src/lib/apps/newsmix/lib/*"],
-			"#sql/*": ["./backend/rust/sql/*"]
+			"#lib/*": ["./frontend/src/lib/*"]
 		}
 	},
 	"include": ["frontend/src", "vite.config.ts"],

@@ -7,8 +7,8 @@ import {
 	getPendingEdit,
 	listSources,
 	listSubmissions
-} from '#mix/server/newsmixApi';
-import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+} from '#lib/server/newsmix/newsmixApi';
+import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#lib/server/newsmix/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
 
 async function getChannelsWithAvatars(options: { name?: string; bias?: string } = {}) {

@@ -5,7 +5,7 @@
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import ToolCard from '#lib/apps/socmed/lib/ToolCard.svelte';
+	import ToolCard from '#lib/socmed/ToolCard.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

@@ -1,0 +1,1409 @@
+<!-- +page.svelte -->
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import html2canvas from 'html2canvas-pro';
+	import { applyExportFonts, ensureExportFonts } from '#lib/exportFonts.js';
+	import Branding from '#lib/chart/Branding.svelte';
+	import { Plot, BarX, BarY, Cell, RuleX, AxisX, AxisY, Line, Dot, Text, AreaY } from 'svelteplot';
+	import IBarChart from '~icons/lucide/chart-column';
+	import IColumnChart from '~icons/lucide/chart-bar';
+	import ILineChart from '~icons/lucide/chart-line';
+	import IAreaChart from '~icons/lucide/chart-area';
+	import IScatterChart from '~icons/lucide/scatter-chart';
+	import IStepChart from '~icons/lucide/chart-spline';
+	import IHeatmap from '~icons/lucide/grid-3x3';
+	import IPieChart from '~icons/lucide/chart-pie';
+	import ICamera from '~icons/lucide/camera';
+	import IClipboard from '~icons/lucide/clipboard';
+	import IDismiss from '~icons/lucide/x';
+	import ISettings from '~icons/lucide/settings';
+	import ILandscape from '~icons/lucide/rectangle-horizontal';
+	import IPortrait from '~icons/lucide/rectangle-vertical';
+	import ITune from '~icons/lucide/sliders-horizontal';
+	import ITable from '~icons/lucide/table';
+
+	type ChartMode = 'bar' | 'column' | 'pie' | 'heatmap' | 'line' | 'area' | 'step' | 'scatter';
+	type Orientation = 'landscape' | 'portrait';
+	type ColType = 'text' | 'number' | 'date';
+
+	const COL_TYPE_CYCLE: ColType[] = ['text', 'number', 'date'];
+
+	// Portrait keeps the figure narrow (good for phone/story-format shares);
+	// landscape lets it fill the panel width (good for wide news-post images).
+	// Line chart also grow taller in portrait since the width can't do the
+	// work of conveying "tall" the way it does for bar-height-by-category.
+	const PORTRAIT_MAX_WIDTH = 560;
+	const LINE_HEIGHT: Record<Orientation, number> = { landscape: 300, portrait: 420 };
+
+	// ── STATE
+
+	let chartMode = $state<ChartMode>('bar');
+	const isBarMode = $derived(['bar', 'column', 'pie', 'heatmap'].includes(chartMode));
+	let orientation = $state<Orientation>('landscape');
+	let title = $state('Russian Losses in Kharkiv');
+	let subtitle = $state('as of June 3, 2024');
+	let maxScaleValue = $state(0);
+	let showAxisLabels = $state(false);
+	let xAxisLabel = $state('');
+	let yAxisLabel = $state('');
+
+	type TableState = {
+		headers: string[];
+		colTypes: ColType[];
+		rows: string[][];
+	};
+
+	let barTable = $state<TableState>({
+		headers: ['Category', 'Destroyed', 'Damaged'],
+		colTypes: ['text', 'number', 'number'],
+		rows: [
+			['Panzer', '9', '0'],
+			['Schützenpanzer', '13', '0'],
+			['Gepanzerte Fahrzeuge', '1', '0'],
+			['Mehrfachraktenwerfer', '0', '0'],
+			['Selbstfahrlafetten', '0', '0'],
+			['Gezogene Artillerie', '0', '0'],
+			['Luftverteidigungssysteme', '2', '0'],
+			['Führungsfahrzeuge', '0', '0'],
+			['Pionierfahrzeuge', '10', '1'],
+			['Radare und Jammer', '1', '0'],
+			['Lastkraftwagen', '6', '1'],
+			['Helikopter', '0', '0'],
+			['UAVs', '0', '0']
+		]
+	});
+
+	let lineTable = $state<TableState>({
+		headers: ['Date', 'Tanks', 'AFVs', 'Artillery'],
+		colTypes: ['date', 'number', 'number', 'number'],
+		rows: [
+			['2024-05-10', '2', '5', '1'],
+			['2024-05-17', '5', '12', '3'],
+			['2024-05-24', '9', '24', '6'],
+			['2024-05-31', '14', '38', '9'],
+			['2024-06-07', '18', '47', '12'],
+			['2024-06-14', '22', '58', '15']
+		]
+	});
+
+	let legendColors = $state<Record<string, string>>({
+		Destroyed: '#ff0000',
+		Damaged: '#ffaa00'
+	});
+	let lineColors = $state<Record<string, string>>({
+		Tanks: '#ff4444',
+		AFVs: '#ffaa00',
+		Artillery: '#44aaff'
+	});
+
+	let chartElement = $state<HTMLElement | null>(null);
+	let isExporting = $state(false);
+	let isLoaded = $state(false);
+	let csvPasteError = $state('');
+	let toast = $state('');
+	let examplePickerOpen = $state(false);
+
+	function notify(message: string) {
+		toast = message;
+		setTimeout(() => (toast = ''), 2600);
+	}
+
+	function normalizeTable(table: TableState): TableState {
+		return {
+			headers: table.headers.map((h) => h.trim() || 'Column'),
+			colTypes: table.colTypes,
+			rows: table.rows
+				.map((row) => row.map((cell) => String(cell ?? '').trim()))
+				.filter((row) => row.some((cell) => cell !== ''))
+		};
+	}
+
+	function clearData() {
+		if (isBarMode)
+			barTable = { headers: ['Category', 'Value'], colTypes: ['text', 'number'], rows: [] };
+		else lineTable = { headers: ['Date', 'Value'], colTypes: ['date', 'number'], rows: [] };
+		notify('Data cleared');
+	}
+
+	async function pasteCSVFromClipboard() {
+		csvPasteError = '';
+		try {
+			const text = await navigator.clipboard.readText();
+			if (!text?.trim()) {
+				csvPasteError = 'Clipboard is empty.';
+				return;
+			}
+			const parsed = csvToTable(text);
+			if (!parsed) {
+				csvPasteError = 'Could not parse clipboard as CSV — need ≥2 columns and a header row.';
+				return;
+			}
+			if (isBarMode) barTable = normalizeTable(parsed);
+			else lineTable = normalizeTable(parsed);
+			notify('CSV imported');
+		} catch {
+			csvPasteError = 'Clipboard access denied. Please allow clipboard permissions and try again.';
+		}
+	}
+	// ── COLUMN SETTINGS MODAL ─────────────────────────────────────────────────
+
+	let modalOpen = $state(false);
+	let modalColIdx = $state(0);
+
+	const modalColType = $derived(
+		isBarMode
+			? (barTable.colTypes[modalColIdx] ?? 'text')
+			: (lineTable.colTypes[modalColIdx] ?? 'text')
+	);
+
+	const modalColor = $derived(
+		isBarMode
+			? (legendColors[barTable.headers[modalColIdx]] ?? '#888888')
+			: (lineColors[lineTable.headers[modalColIdx]] ?? '#888888')
+	);
+
+	function openColModal(e: MouseEvent, colIdx: number) {
+		e.stopPropagation();
+		e.preventDefault();
+		modalColIdx = colIdx;
+		modalOpen = true;
+	}
+
+	function setModalColType(t: ColType) {
+		if (isBarMode) barTable.colTypes[modalColIdx] = t;
+		else lineTable.colTypes[modalColIdx] = t;
+	}
+
+	function setModalColor(color: string) {
+		const key = isBarMode ? barTable.headers[modalColIdx] : lineTable.headers[modalColIdx];
+		if (!key) return;
+		if (isBarMode) legendColors[key] = color;
+		else lineColors[key] = color;
+	}
+
+	// ── TABLE MUTATIONS ───────────────────────────────────────────────────────
+
+	function tbl(): TableState {
+		return isBarMode ? barTable : lineTable;
+	}
+
+	function addRow() {
+		const t = tbl();
+		t.rows.push(
+			t.headers.map((_, i) => {
+				const type = t.colTypes[i] ?? 'text';
+				if (i === 0 && type === 'text') return 'New';
+				if (type === 'date') return new Date().toISOString().slice(0, 10);
+				return '0';
+			})
+		);
+	}
+
+	function removeRow(idx: number) {
+		tbl().rows.splice(idx, 1);
+	}
+
+	function addColumn() {
+		const t = tbl();
+		const name = `Col${t.headers.length}`;
+		t.headers.push(name);
+		t.colTypes.push('number');
+		t.rows.forEach((r) => r.push('0'));
+	}
+
+	function removeColumn(colIdx: number) {
+		const t = tbl();
+		if (t.headers.length <= 2) return;
+		t.headers.splice(colIdx, 1);
+		t.colTypes.splice(colIdx, 1);
+		t.rows.forEach((r) => r.splice(colIdx, 1));
+	}
+
+	// ── CSV ───
+
+	const DATE_RE = /^\d{4}-\d{2}-\d{2}$|^\d{2}[./]\d{2}[./]\d{4}$/;
+
+	function detectColType(values: string[]): ColType {
+		const ne = values.filter((v) => v.trim() !== '');
+		if (!ne.length) return 'text';
+		if (ne.every((v) => DATE_RE.test(v.trim()))) return 'date';
+		if (ne.every((v) => !isNaN(Number(v.trim())))) return 'number';
+		return 'text';
+	}
+
+	function csvToTable(csv: string): TableState | null {
+		const lines = csv.trim().split(/\r?\n/).filter(Boolean);
+		if (lines.length < 2) return null;
+		const headers = lines[0].split(',').map((s) => s.trim());
+		if (headers.length < 2) return null;
+		const rows = lines.slice(1).map((line) => {
+			const cells = line.split(',');
+			while (cells.length < headers.length) cells.push('');
+			return cells.slice(0, headers.length).map((s) => s.trim());
+		});
+		const colTypes = headers.map((_, ci) => detectColType(rows.map((r) => r[ci] ?? '')));
+		return { headers, colTypes, rows };
+	}
+
+	// ── BAR CHART DERIVED ─────────────────────────────────────────────────────
+
+	const legendItems = $derived(barTable.headers.slice(1).filter((h) => h !== 'Total'));
+
+	const parsedBarData = $derived.by(() =>
+		barTable.rows
+			.filter((row) => row[0]?.trim())
+			.map((row) => {
+				const obj: Record<string, any> = { Category: row[0] };
+				barTable.headers.slice(1).forEach((h, i) => {
+					obj[h] = Number(row[i + 1]) || 0;
+				});
+				return obj;
+			})
+	);
+
+	const barChartData = $derived.by(() => {
+		const rows: { category: string; type: string; value: number }[] = [];
+		for (const item of parsedBarData)
+			for (const key of legendItems)
+				if ((item[key] || 0) > 0)
+					rows.push({ category: item.Category, type: key, value: item[key] });
+		return rows;
+	});
+
+	const heatmapData = $derived(
+		parsedBarData.flatMap((item) =>
+			legendItems.map((type) => ({
+				category: item.Category,
+				type,
+				value: item[type] || 0
+			}))
+		)
+	);
+	const PIE_COLORS = [
+		'#2ec5ff',
+		'#4ade80',
+		'#ff7a6b',
+		'#ffb454',
+		'#a78bfa',
+		'#f472b6',
+		'#9be7ff',
+		'#ffdd00'
+	];
+	const pieData = $derived(
+		parsedBarData
+			.map((item) => ({
+				label: item.Category,
+				value: legendItems.reduce((sum, key) => sum + (item[key] || 0), 0)
+			}))
+			.filter((slice) => slice.value > 0)
+	);
+	const pieSlices = $derived.by(() => {
+		const total = pieData.reduce((sum, slice) => sum + slice.value, 0) || 1;
+		let angle = -Math.PI / 2;
+		return pieData.map((slice, index) => {
+			const sweep = (slice.value / total) * Math.PI * 2;
+			const start = angle;
+			const end = angle + sweep;
+			angle = end;
+			const point = (a: number) => `${120 + 100 * Math.cos(a)} ${120 + 100 * Math.sin(a)}`;
+			const mid = (start + end) / 2;
+			return {
+				...slice,
+				percent: ((slice.value / total) * 100).toFixed(1),
+				color: PIE_COLORS[index % PIE_COLORS.length],
+				path: `M 120 120 L ${point(start)} A 100 100 0 ${sweep > Math.PI ? 1 : 0} 1 ${point(end)} Z`,
+				labelX: 120 + 62 * Math.cos(mid),
+				labelY: 120 + 62 * Math.sin(mid)
+			};
+		});
+	});
+	const barCategories = $derived(parsedBarData.map((d) => d.Category));
+	const barMaxValue = $derived.by(() => {
+		const vals = parsedBarData.flatMap((d) => legendItems.map((k) => d[k] || 0));
+		return vals.length > 0 ? Math.max(1, ...vals) : 1;
+	});
+	const effectiveBarMax = $derived(maxScaleValue > 0 ? maxScaleValue : barMaxValue);
+	const colorFill = $derived((d: { type: string }) => legendColors[d.type] ?? '#888');
+
+	const barSegmentLabels = $derived.by(() => {
+		const labels: { category: string; x: number; label: string }[] = [];
+		for (const item of parsedBarData) {
+			let offset = 0;
+			for (const key of legendItems) {
+				const v = item[key] || 0;
+				if (v > 0) {
+					labels.push({ category: item.Category, x: offset + v / 2, label: String(v) });
+					offset += v;
+				}
+			}
+		}
+		return labels;
+	});
+
+	const barTotalLabels = $derived.by(() =>
+		parsedBarData
+			.map((item) => {
+				const total = legendItems.reduce((s, k) => s + (item[k] || 0), 0);
+				return { category: item.Category, x: total, label: String(total) };
+			})
+			.filter((d) => d.label !== '0')
+	);
+
+	$effect(() => {
+		const defaults = ['#ff0000', '#ffaa00', '#ffdd00', '#666666'];
+		const missing = legendItems.filter((item) => !legendColors[item]);
+		if (missing.length === 0) return;
+		const c = { ...legendColors };
+		missing.forEach((item, i) => {
+			c[item] = defaults[legendItems.indexOf(item) % defaults.length];
+		});
+		legendColors = c;
+	});
+
+	// ── LINE CHART DERIVED ────────────────────────────────────────────────────
+
+	const lineSeriesKeys = $derived(lineTable.headers.slice(1));
+
+	const lineSeriesData = $derived.by(() =>
+		lineSeriesKeys.map((key, ki) => ({
+			key,
+			color: lineColors[key] ?? '#888',
+			points: lineTable.rows.map((row) => ({
+				x: row[0],
+				y: Number(row[ki + 1] ?? 0) || 0
+			}))
+		}))
+	);
+
+	const lineMaxY = $derived.by(() => {
+		const vals = lineTable.rows.flatMap((row) =>
+			lineSeriesKeys.map((_, i) => Number(row[i + 1] ?? 0) || 0)
+		);
+		return vals.length > 0 ? Math.max(1, ...vals) : 1;
+	});
+
+	const effectiveLineMax = $derived(maxScaleValue > 0 ? maxScaleValue : lineMaxY);
+	const lineXDomain = $derived(lineTable.rows.map((r) => r[0]));
+
+	/** Keep only five evenly spread markers: 0, ¼, ½, ¾ and the last value. */
+	function quarterTicks<T>(values: T[]): T[] {
+		if (values.length <= 5) return values;
+		const last = values.length - 1;
+		const indices = [
+			...new Set([0, Math.round(last / 4), Math.round(last / 2), Math.round((last * 3) / 4), last])
+		];
+		return indices.map((index) => values[index]);
+	}
+
+	const lineXQuarterTicks = $derived(quarterTicks(lineXDomain));
+	const barXQuarterTicks = $derived(
+		quarterTicks(
+			[0, 0.25, 0.5, 0.75, 1].map((part) => Math.round(effectiveBarMax * part * 100) / 100)
+		)
+	);
+
+	$effect(() => {
+		const defaults = ['#ff4444', '#ffaa00', '#44aaff', '#44ff88', '#cc44ff'];
+		const missing = lineSeriesKeys.filter((k) => !lineColors[k]);
+		if (missing.length === 0) return;
+		const c = { ...lineColors };
+		missing.forEach((k) => {
+			c[k] = defaults[lineSeriesKeys.indexOf(k) % defaults.length];
+		});
+		lineColors = c;
+	});
+
+	// ── STORAGE ───────────────────────────────────────────────────────────────
+
+	onMount(async () => {
+		const saved = localStorage.getItem('chartDataV4');
+		if (saved) {
+			try {
+				const data = JSON.parse(saved);
+				if (data.title) title = data.title;
+				if (data.subtitle !== undefined) subtitle = data.subtitle;
+				if (data.maxScaleValue !== undefined) maxScaleValue = data.maxScaleValue;
+				if (data.showAxisLabels !== undefined) showAxisLabels = data.showAxisLabels;
+				if (data.xAxisLabel !== undefined) xAxisLabel = data.xAxisLabel;
+				if (data.yAxisLabel !== undefined) yAxisLabel = data.yAxisLabel;
+				if (data.barTable) barTable = data.barTable;
+				if (data.lineTable) lineTable = data.lineTable;
+				if (data.legendColors) legendColors = data.legendColors;
+				if (data.lineColors) lineColors = data.lineColors;
+				if (data.chartMode) chartMode = data.chartMode;
+				if (data.orientation) orientation = data.orientation;
+			} catch {}
+		}
+		isLoaded = true;
+	});
+
+	$effect(() => {
+		if (!isLoaded) return;
+		localStorage.setItem(
+			'chartDataV4',
+			JSON.stringify({
+				title,
+				subtitle,
+				maxScaleValue,
+				showAxisLabels,
+				xAxisLabel,
+				yAxisLabel,
+				barTable,
+				lineTable,
+				legendColors,
+				lineColors,
+				chartMode,
+				orientation
+			})
+		);
+	});
+
+	// ── EXAMPLES ──────────────────────────────────────────────────────────────
+
+	function loadBarExample1() {
+		chartMode = 'bar';
+		title = 'Russian Losses in Kharkiv';
+		subtitle = 'June 3, 2024';
+		barTable = {
+			headers: ['Category', 'Destroyed', 'Damaged'],
+			colTypes: ['text', 'number', 'number'],
+			rows: [
+				['Panzer', '9', '0'],
+				['Schützenpanzer', '13', '0'],
+				['Gepanzerte Fahrzeuge', '1', '0'],
+				['Mehrfachraktenwerfer', '0', '0'],
+				['Selbstfahrlafetten', '0', '0'],
+				['Pionierfahrzeuge', '10', '1'],
+				['Radare und Jammer', '1', '0'],
+				['Lastkraftwagen', '6', '1']
+			]
+		};
+	}
+	function loadBarExample2() {
+		chartMode = 'bar';
+		title = 'Russian 2024 Kharkiv Offensive Losses';
+		subtitle = 'as of 2024-08-26';
+		barTable = {
+			headers: ['Category', 'Destroyed', 'Abandoned', 'Captured', 'Damaged'],
+			colTypes: ['text', 'number', 'number', 'number', 'number'],
+			rows: [
+				['Tanks', '22', '0', '2', '0'],
+				['AFVs', '58', '0', '0', '1'],
+				['IMVs', '4', '0', '0', '0'],
+				['MLRS', '1', '0', '0', '0'],
+				['SP Artillery', '1', '0', '0', '2'],
+				['AA Systems', '3', '0', '0', '0'],
+				['Engineering', '22', '1', '0', '3'],
+				['Radars', '1', '0', '0', '1'],
+				['Trucks', '36', '0', '0', '1'],
+				['Drones', '3', '0', '0', '0']
+			]
+		};
+	}
+	function loadLineExample1() {
+		chartMode = 'line';
+		title = 'Russian Cumulative Losses — Kharkiv';
+		subtitle = 'May–June 2024';
+		lineTable = {
+			headers: ['Date', 'Tanks', 'AFVs', 'Artillery'],
+			colTypes: ['date', 'number', 'number', 'number'],
+			rows: [
+				['2024-05-10', '2', '5', '1'],
+				['2024-05-17', '5', '12', '3'],
+				['2024-05-24', '9', '24', '6'],
+				['2024-05-31', '14', '38', '9'],
+				['2024-06-07', '18', '47', '12'],
+				['2024-06-14', '22', '58', '15']
+			]
+		};
+	}
+	function loadLineExample2() {
+		chartMode = 'line';
+		title = 'Frontline Change (km²) Over Time';
+		subtitle = '2024 Eastern Front';
+		lineTable = {
+			headers: ['Week', 'Ukraine', 'Russia', 'Contested'],
+			colTypes: ['text', 'number', 'number', 'number'],
+			rows: [
+				['W1', '42000', '38000', '1200'],
+				['W2', '41800', '38100', '1250'],
+				['W3', '41500', '38300', '1300'],
+				['W4', '41200', '38500', '1400'],
+				['W5', '41000', '38700', '1350'],
+				['W6', '40900', '38900', '1200'],
+				['W7', '40700', '39000', '1100']
+			]
+		};
+	}
+
+	const MODES: { id: ChartMode; label: string; icon: any }[] = [
+		{ id: 'bar', label: 'Bar', icon: IBarChart },
+		{ id: 'column', label: 'Column', icon: IColumnChart },
+		{ id: 'pie', label: 'Pie', icon: IPieChart },
+		{ id: 'heatmap', label: 'Heatmap', icon: IHeatmap },
+		{ id: 'line', label: 'Line', icon: ILineChart },
+		{ id: 'area', label: 'Area', icon: IAreaChart },
+		{ id: 'step', label: 'Step', icon: IStepChart },
+		{ id: 'scatter', label: 'Scatter', icon: IScatterChart }
+	];
+	const CurrentIcon = $derived(MODES.find((mode) => mode.id === chartMode)?.icon);
+
+	// Examples are presets, not just buttons for the current mode: each one
+	// carries its chart type and loads its own data and title.
+	const EXAMPLES: { id: string; label: string; mode: ChartMode; icon: any; load: () => void }[] = [
+		{
+			id: 'bar-losses',
+			label: 'Equipment losses',
+			mode: 'bar',
+			icon: IBarChart,
+			load: loadBarExample1
+		},
+		{
+			id: 'bar-offensive',
+			label: 'Offensive losses',
+			mode: 'bar',
+			icon: IBarChart,
+			load: loadBarExample2
+		},
+		{
+			id: 'line-cumulative',
+			label: 'Cumulative trend',
+			mode: 'line',
+			icon: ILineChart,
+			load: loadLineExample1
+		},
+		{
+			id: 'area-frontline',
+			label: 'Frontline area',
+			mode: 'area',
+			icon: IAreaChart,
+			load: () => {
+				loadLineExample2();
+				chartMode = 'area';
+			}
+		},
+		{
+			id: 'column-losses',
+			label: 'Loss columns',
+			mode: 'column',
+			icon: IColumnChart,
+			load: () => {
+				loadBarExample1();
+				chartMode = 'column';
+			}
+		},
+		{
+			id: 'pie-losses',
+			label: 'Loss shares',
+			mode: 'pie',
+			icon: IPieChart,
+			load: () => {
+				loadBarExample2();
+				chartMode = 'pie';
+			}
+		},
+		{
+			id: 'heatmap-offensive',
+			label: 'Loss heatmap',
+			mode: 'heatmap',
+			icon: IHeatmap,
+			load: () => {
+				loadBarExample2();
+				chartMode = 'heatmap';
+			}
+		},
+		{
+			id: 'step-cumulative',
+			label: 'Cumulative steps',
+			mode: 'step',
+			icon: IStepChart,
+			load: () => {
+				loadLineExample1();
+				chartMode = 'step';
+			}
+		},
+		{
+			id: 'scatter-frontline',
+			label: 'Frontline scatter',
+			mode: 'scatter',
+			icon: IScatterChart,
+			load: () => {
+				loadLineExample2();
+				chartMode = 'scatter';
+			}
+		}
+	];
+
+	// ── LAYOUT
+
+	const figureStyle = $derived(
+		orientation === 'portrait' ? `max-width:${PORTRAIT_MAX_WIDTH}px` : ''
+	);
+	const lineHeight = $derived(LINE_HEIGHT[orientation]);
+
+	// ── EXPORT
+
+	async function exportAsImage() {
+		if (!chartElement) return;
+		isExporting = true;
+		try {
+			await ensureExportFonts();
+			const canvas = await html2canvas(chartElement, {
+				backgroundColor: '#06142a',
+				scale: 2,
+				logging: false,
+				useCORS: true,
+				allowTaint: true,
+				onclone: (doc: Document) => {
+					const exportRoot = doc.querySelector('[data-export-chart]') as HTMLElement | null;
+					if (exportRoot) exportRoot.style.borderRadius = '0';
+					doc
+						.querySelector('[data-export-chart]')
+						?.querySelectorAll('*')
+						.forEach((el: Element) => {
+							const h = el as HTMLElement;
+							const cs = window.getComputedStyle(h);
+							if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)')
+								h.style.backgroundColor = cs.backgroundColor;
+							if (cs.color) h.style.color = cs.color;
+							// Exports are square-cornered; the on-screen preview keeps its styling.
+							h.style.borderRadius = '0';
+						});
+					applyExportFonts(doc.querySelector('[data-export-chart]'));
+				}
+			});
+			canvas.toBlob((blob: Blob | null) => {
+				if (!blob) return;
+				const url = URL.createObjectURL(blob);
+				const a = document.createElement('a');
+				a.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.png`;
+				a.href = url;
+				a.click();
+				setTimeout(() => URL.revokeObjectURL(url), 100);
+			}, 'image/png');
+		} catch (e) {
+			console.error(e);
+			alert('Export failed.');
+		} finally {
+			isExporting = false;
+		}
+	}
+</script>
+
+<!-- ── COLUMN SETTINGS MODAL -->
+<dialog id="col_settings_modal" class="modal" class:modal-open={modalOpen}>
+	<div class="modal-box w-80" onclick={(e) => e.stopPropagation()}>
+		<div class="mb-4 flex items-center justify-between">
+			<h3 class="text-base font-semibold">Column Settings</h3>
+			<button
+				type="button"
+				class="btn btn-circle btn-ghost btn-xs"
+				onclick={() => (modalOpen = false)}
+			>
+				<IDismiss class="size-4" />
+			</button>
+		</div>
+
+		<!-- Column name -->
+		<div class="form-control mb-3 gap-1">
+			<label class="label py-0"><span class="label-text text-xs">Column name</span></label>
+			{#if isBarMode}
+				<input
+					type="text"
+					bind:value={barTable.headers[modalColIdx]}
+					class="input-bordered input input-sm"
+				/>
+			{:else}
+				<input
+					type="text"
+					bind:value={lineTable.headers[modalColIdx]}
+					class="input-bordered input input-sm"
+				/>
+			{/if}
+		</div>
+
+		<!-- Data type -->
+		<div class="form-control mb-3 gap-1">
+			<label class="label py-0"><span class="label-text text-xs">Data type</span></label>
+			<div class="join w-full">
+				{#each COL_TYPE_CYCLE as t}
+					<button
+						type="button"
+						class="btn join-item flex-1 btn-sm {modalColType === t ? 'btn-primary' : 'btn-outline'}"
+						onclick={() => setModalColType(t)}
+					>
+						{t === 'date' ? '📅' : t === 'number' ? '#' : 'T'}&nbsp;{t}
+					</button>
+				{/each}
+			</div>
+		</div>
+
+		<!-- Series color -->
+		{#if modalColIdx > 0}
+			<div class="form-control mb-3 gap-1">
+				<label class="label py-0"><span class="label-text text-xs">Series color</span></label>
+				<div class="flex items-center gap-3">
+					<input
+						type="color"
+						value={modalColor}
+						oninput={(e) => setModalColor((e.target as HTMLInputElement).value)}
+						class="h-10 w-16 cursor-pointer rounded border"
+					/>
+					<span class="font-mono text-sm text-base-content/70">{modalColor}</span>
+				</div>
+			</div>
+		{/if}
+
+		<!-- Remove column -->
+		{#if (isBarMode ? barTable.headers : lineTable.headers).length > 2 && modalColIdx > 0}
+			<button
+				type="button"
+				class="btn mb-3 w-full btn-outline btn-error btn-sm"
+				onclick={() => {
+					removeColumn(modalColIdx);
+					modalOpen = false;
+				}}
+			>
+				<IDismiss class="mr-1 size-4" /> Remove this column
+			</button>
+		{/if}
+
+		<button type="button" class="btn w-full btn-primary btn-sm" onclick={() => (modalOpen = false)}>
+			Done
+		</button>
+	</div>
+
+	<!-- Click backdrop to close -->
+	<form method="dialog" class="modal-backdrop">
+		<button onclick={() => (modalOpen = false)}>close</button>
+	</form>
+</dialog>
+
+<div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
+	<!-- ── CONFIG PANEL ── -->
+	<div class="card bg-base-100 shadow-xl xl:sticky xl:top-4">
+		<div class="card-body space-y-3 p-4">
+			<h2 class="card-title gap-2 text-lg">
+				<ITune class="size-5 text-primary" /> Configuration
+			</h2>
+
+			<div class="form-control">
+				<label class="label py-0" for="chart-type">
+					<span class="label-text text-xs">Chart type</span>
+				</label>
+				<div class="join w-full">
+					<span class="btn pointer-events-none join-item btn-primary btn-sm">
+						{#if CurrentIcon}<CurrentIcon class="size-4" />{/if}
+					</span>
+					<select
+						id="chart-type"
+						bind:value={chartMode}
+						class="select-bordered select join-item flex-1 select-sm"
+					>
+						{#each MODES as mode (mode.id)}
+							<option value={mode.id}>{mode.label}</option>
+						{/each}
+					</select>
+				</div>
+			</div>
+
+			<div class="form-control gap-1">
+				<label class="label py-0"><span class="label-text text-xs">Orientation</span></label>
+				<div class="join w-full">
+					<button
+						type="button"
+						class="btn join-item flex-1 btn-sm {orientation === 'landscape'
+							? 'btn-primary'
+							: 'btn-outline'}"
+						onclick={() => (orientation = 'landscape')}
+					>
+						<ILandscape class="mr-1 inline size-4" /> Landscape
+					</button>
+					<button
+						type="button"
+						class="btn join-item flex-1 btn-sm {orientation === 'portrait'
+							? 'btn-primary'
+							: 'btn-outline'}"
+						onclick={() => (orientation = 'portrait')}
+					>
+						<IPortrait class="mr-1 inline size-4" /> Portrait
+					</button>
+				</div>
+			</div>
+
+			<div class="form-control">
+				<label class="label py-1"><span class="label-text text-xs">Chart Title</span></label>
+				<input type="text" bind:value={title} class="input-bordered input input-sm" />
+			</div>
+			<div class="form-control">
+				<label class="label py-1"><span class="label-text text-xs">Subtitle / Date</span></label>
+				<input type="text" bind:value={subtitle} class="input-bordered input input-sm" />
+			</div>
+			<div class="form-control">
+				<label class="label py-1">
+					<span class="label-text text-xs">Max Scale (0 = auto)</span>
+				</label>
+				<input
+					type="number"
+					bind:value={maxScaleValue}
+					class="input-bordered input input-sm"
+					min="0"
+				/>
+			</div>
+
+			<!-- ── AXIS LABELS TOGGLE -->
+			<div class="form-control">
+				<label class="label cursor-pointer py-1">
+					<span class="label-text text-xs">Show Axis Labels</span>
+					<input
+						type="checkbox"
+						bind:checked={showAxisLabels}
+						class="toggle toggle-primary toggle-sm"
+					/>
+				</label>
+			</div>
+
+			{#if showAxisLabels}
+				<div class="space-y-2 rounded-lg border border-base-300 bg-base-200/50 p-3">
+					<div class="form-control">
+						<label class="label py-0.5">
+							<span class="label-text text-xs">X-axis label</span>
+						</label>
+						<input
+							type="text"
+							bind:value={xAxisLabel}
+							placeholder="e.g. Equipment Type"
+							class="input-bordered input input-xs"
+						/>
+					</div>
+					<div class="form-control">
+						<label class="label py-0.5">
+							<span class="label-text text-xs">Y-axis label</span>
+						</label>
+						<input
+							type="text"
+							bind:value={yAxisLabel}
+							placeholder="e.g. Count"
+							class="input-bordered input input-xs"
+						/>
+					</div>
+				</div>
+			{/if}
+
+			<div class="divider my-0"></div>
+
+			<div class="grid grid-cols-2 gap-2">
+				<button
+					type="button"
+					class="btn btn-outline btn-sm"
+					onclick={() => (examplePickerOpen = true)}
+				>
+					Example
+				</button>
+				<button type="button" class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
+			</div>
+
+			<button
+				type="button"
+				class="btn w-full btn-primary btn-sm"
+				onclick={exportAsImage}
+				disabled={isExporting}
+			>
+				{#if isExporting}Exporting…{:else}<ICamera class="mr-1 inline size-4" /> Export PNG{/if}
+			</button>
+		</div>
+	</div>
+
+	<!-- ── CHART + TABLE PANEL ── -->
+	<div class="flex min-w-0 flex-col gap-4">
+		<!-- Chart -->
+		<div class="card bg-base-100 shadow-xl">
+			<div class="card-body items-center p-4">
+				<div
+					bind:this={chartElement}
+					data-export-chart
+					class="relative w-full rounded-lg bg-[#06142a] p-4 pr-6 text-[#e6f6ff] ring-1 ring-[#1c3a63]"
+					style={figureStyle}
+				>
+					<Branding isMobile={false} />
+					<div class="mb-6 text-center">
+						<h3 class="text-md font-semibold md:text-base">{title}</h3>
+						{#if subtitle?.trim()}
+							<div class="mx-auto my-2 h-px w-48 bg-[#1c3a63]"></div>
+							<p class="text-xs text-[#9fb6c9] md:text-sm">{subtitle}</p>
+						{/if}
+					</div>
+
+					{#if isBarMode}
+						{#if barCategories.length > 0}
+							<div class="relative">
+								<!-- Y-axis label: rotated, positioned left of the chart -->
+								{#if showAxisLabels && yAxisLabel?.trim()}
+									<div
+										class="pointer-events-none absolute inset-y-0 left-0 flex items-center"
+										style="width:16px;"
+									>
+										<span
+											class="axis-label whitespace-nowrap text-[#9fb6c9]"
+											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
+										>
+											{yAxisLabel}
+										</span>
+									</div>
+								{/if}
+								{#if chartMode === 'bar'}
+									<Plot
+										height={Math.max(200, barCategories.length * 36 + 60)}
+										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 156 : 140}
+										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 50 : 30}
+										marginRight={40}
+										x={{ domain: [0, effectiveBarMax], grid: true, ticks: barXQuarterTicks }}
+										y={{ domain: [...barCategories].reverse(), padding: 0.2 }}
+										class="color-gray-400 font-size-12 bg-transparent"
+									>
+										<BarX data={barChartData} x="value" y="category" fill={colorFill} inset={1} />
+										<Text
+											data={barSegmentLabels}
+											x="x"
+											y="category"
+											text="label"
+											fill="#e6f6ff"
+											fontSize={10}
+											fontWeight="600"
+											textAnchor="middle"
+											dy={1}
+										/>
+										<Text
+											data={barTotalLabels}
+											x="x"
+											y="category"
+											text="label"
+											fill="#9fb6c9"
+											fontSize={11}
+											fontWeight="700"
+											textAnchor="start"
+											dx={4}
+											dy={1}
+										/>
+										<AxisX
+											title={false}
+											tickFormat={(d) => String(d)}
+											style="color: #9fb6c9; font-size: 11px;"
+										/>
+										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+										<RuleX x={0} />
+									</Plot>
+								{:else if chartMode === 'column'}
+									<Plot
+										height={Math.max(240, barCategories.length * 36)}
+										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
+										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 45}
+										marginRight={20}
+										x={{ domain: barCategories, padding: 0.2, ticks: quarterTicks(barCategories) }}
+										y={{ domain: [0, effectiveBarMax], grid: true }}
+										class="color-gray-400 font-size-12 bg-transparent"
+									>
+										<BarY
+											data={barChartData}
+											x="category"
+											y="value"
+											fill={colorFill}
+											dodgeX="middle"
+										/>
+										<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
+										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+									</Plot>
+								{:else if chartMode === 'pie'}
+									{#if pieSlices.length > 0}
+										<svg
+											viewBox="0 0 240 240"
+											class="mx-auto h-auto w-full max-w-md"
+											role="img"
+											aria-label="Pie chart of category shares"
+										>
+											{#each pieSlices as slice (slice.label)}
+												<path d={slice.path} fill={slice.color} stroke="#06142a" stroke-width="1">
+													<title>{slice.label}: {slice.percent}%</title>
+												</path>
+												{#if Number(slice.percent) >= 5}
+													<text
+														x={slice.labelX}
+														y={slice.labelY}
+														text-anchor="middle"
+														font-size="10"
+														font-weight="700"
+														fill="#06142a">{slice.percent}%</text
+													>
+												{/if}
+											{/each}
+										</svg>
+									{:else}
+										<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
+									{/if}
+								{:else}
+									<Plot
+										height={Math.max(240, barCategories.length * 34)}
+										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 110 : 90}
+										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 40}
+										marginRight={20}
+										x={{ domain: legendItems, padding: 0.1 }}
+										y={{ domain: [...barCategories].reverse(), padding: 0.1 }}
+										color={{ scheme: 'blues' }}
+										class="color-gray-400 font-size-12 bg-transparent"
+									>
+										<Cell data={heatmapData} x="type" y="category" fill="value" />
+										<Text
+											data={heatmapData}
+											x="type"
+											y="category"
+											text={(d) => String(d.value)}
+											fill="#06142a"
+											fontSize={10}
+											textAnchor="middle"
+										/>
+										<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
+										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+									</Plot>
+								{/if}
+								<!-- X-axis label below bar chart -->
+								{#if showAxisLabels && xAxisLabel?.trim()}
+									<div class="mt-1 text-center">
+										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+											>{xAxisLabel}</span
+										>
+									</div>
+								{/if}
+							</div>
+							<!-- end relative wrapper -->
+						{:else}
+							<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
+						{/if}
+						<div class="mt-4 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
+							{#if chartMode === 'pie'}
+								{#each pieSlices as slice (slice.label)}
+									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+										<div
+											class="size-2.5 rounded-full"
+											style="background-color: {slice.color}"
+										></div>
+										<span class="text-[#e6f6ff]">{slice.label} · {slice.percent}%</span>
+									</div>
+								{/each}
+							{:else}
+								{#each legendItems as item (item)}
+									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+										<div
+											class="size-2.5 rounded-full"
+											style="background-color: {legendColors[item]}"
+										></div>
+										<span class="text-[#e6f6ff]">{item}</span>
+									</div>
+								{/each}
+							{/if}
+						</div>
+					{:else}
+						{#if lineXDomain.length > 0}
+							<div class="relative">
+								<!-- Y-axis label rotated left -->
+								{#if showAxisLabels && yAxisLabel?.trim()}
+									<div
+										class="pointer-events-none absolute inset-y-0 left-0 flex items-center"
+										style="width:16px;"
+									>
+										<span
+											class="axis-label whitespace-nowrap text-[#9fb6c9]"
+											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
+										>
+											{yAxisLabel}
+										</span>
+									</div>
+								{/if}
+								<Plot
+									height={lineHeight}
+									marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
+									marginBottom={showAxisLabels && xAxisLabel?.trim() ? 65 : 50}
+									marginRight={20}
+									marginTop={10}
+									x={{ domain: lineXDomain, grid: true, padding: 0.05, ticks: lineXQuarterTicks }}
+									y={{ domain: [0, effectiveLineMax], grid: true }}
+									class="color-gray-400 font-size-12 bg-transparent"
+								>
+									{#each lineSeriesData as series (series.key)}
+										{#if chartMode === 'area'}
+											<AreaY
+												data={series.points}
+												x="x"
+												y="y"
+												fill={series.color}
+												fillOpacity={0.28}
+											/>
+										{/if}
+										{#if chartMode !== 'scatter'}
+											<Line
+												data={series.points}
+												x="x"
+												y="y"
+												curve={chartMode === 'step' ? 'step-after' : undefined}
+												stroke={series.color}
+												strokeWidth={2}
+											/>
+										{/if}
+										<Dot
+											data={series.points}
+											x="x"
+											y="y"
+											fill={series.color}
+											r={chartMode === 'scatter' ? 5 : 3}
+										/>
+									{/each}
+									<AxisX
+										title={false}
+										tickFormat={(d) => String(d)}
+										style="color: #9fb6c9; font-size: 11px;"
+									/>
+									<AxisY title={false} ticks={6} style="color: #9be7ff; font-size: 11px;" />
+								</Plot>
+								<!-- X-axis label below line chart -->
+								{#if showAxisLabels && xAxisLabel?.trim()}
+									<div class="mt-1 text-center">
+										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+											>{xAxisLabel}</span
+										>
+									</div>
+								{/if}
+							</div>
+							<!-- end relative wrapper -->
+						{:else}
+							<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
+						{/if}
+						<div class="mt-3 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
+							{#each lineSeriesData as s (s.key)}
+								<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+									<div class="h-0.5 w-4 rounded" style="background-color:{s.color}"></div>
+									<div class="size-2 rounded-full" style="background-color:{s.color}"></div>
+									<span class="text-[#e6f6ff]">{s.key}</span>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			</div>
+		</div>
+
+		<!-- Data Editor -->
+		<div class="card bg-base-100 shadow-xl">
+			<div class="card-body p-4">
+				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+					<h2 class="card-title gap-2 text-base">
+						<ITable class="size-4 text-primary" /> Data Editor
+					</h2>
+					<div class="flex flex-wrap gap-1">
+						<button type="button" class="btn btn-outline btn-xs" onclick={addRow}>+ Row</button>
+						<button type="button" class="btn btn-outline btn-xs" onclick={addColumn}>+ Col</button>
+						<button type="button" class="btn btn-outline btn-xs" onclick={pasteCSVFromClipboard}>
+							<IClipboard class="mr-1 inline size-4" /> Paste CSV
+						</button>
+					</div>
+				</div>
+
+				{#if csvPasteError}
+					<p class="mb-2 text-xs text-error">{csvPasteError}</p>
+				{/if}
+
+				{#if isBarMode}
+					<div class="overflow-x-auto rounded-lg border border-base-300">
+						<table class="table w-full table-xs">
+							<thead>
+								<tr class="bg-base-200">
+									{#each barTable.headers as _h, colIdx (colIdx)}
+										<th class="p-0">
+											<div class="flex items-center gap-0.5 px-1 pt-1 pb-0">
+												<input
+													type="text"
+													bind:value={barTable.headers[colIdx]}
+													class="input min-w-12 flex-1 input-ghost px-1 text-xs font-semibold input-xs focus:bg-base-100"
+												/>
+												<button
+													type="button"
+													class="btn shrink-0 btn-ghost px-0.5 text-base-content/30 btn-xs hover:text-primary"
+													onclick={(e) => openColModal(e, colIdx)}
+													title="Column settings"
+												>
+													<ISettings class="size-3.5" />
+												</button>
+											</div>
+										</th>
+									{/each}
+									<th class="w-6 p-0"></th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each barTable.rows as row, rowIdx (row)}
+									<tr class="group hover:bg-base-200/40">
+										{#each row as _cell, colIdx (colIdx)}
+											{@const colType = barTable.colTypes[colIdx] ?? 'text'}
+											<td class="p-0">
+												<input
+													type={colType === 'number'
+														? 'number'
+														: colType === 'date'
+															? 'date'
+															: 'text'}
+													bind:value={row[colIdx]}
+													class="input w-full min-w-12 input-ghost px-2 text-xs input-xs focus:bg-base-100
+														{colType === 'number' ? 'text-right tabular-nums' : ''}"
+												/>
+											</td>
+										{/each}
+										<td class="w-6 p-0">
+											<button
+												type="button"
+												class="btn btn-ghost px-1 text-error opacity-0 btn-xs group-hover:opacity-100"
+												onclick={() => removeRow(rowIdx)}
+												title="Delete row"
+											>
+												<IDismiss class="size-3.5" />
+											</button>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{:else}
+					<div class="overflow-x-auto rounded-lg border border-base-300">
+						<table class="table w-full table-xs">
+							<thead>
+								<tr class="bg-base-200">
+									{#each lineTable.headers as _h, colIdx (colIdx)}
+										<th class="p-0">
+											<div class="flex items-center gap-0.5 px-1 pt-1 pb-0">
+												<input
+													type="text"
+													bind:value={lineTable.headers[colIdx]}
+													class="input min-w-12 flex-1 input-ghost px-1 text-xs font-semibold input-xs focus:bg-base-100"
+												/>
+												<button
+													type="button"
+													class="btn shrink-0 btn-ghost px-0.5 text-base-content/30 btn-xs hover:text-primary"
+													onclick={(e) => openColModal(e, colIdx)}
+													title="Column settings"
+												>
+													<ISettings class="size-3.5" />
+												</button>
+											</div>
+										</th>
+									{/each}
+									<th class="w-6 p-0"></th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each lineTable.rows as row, rowIdx (row)}
+									<tr class="group hover:bg-base-200/40">
+										{#each row as _cell, colIdx (colIdx)}
+											{@const colType = lineTable.colTypes[colIdx] ?? 'text'}
+											<td class="p-0">
+												<input
+													type={colType === 'number'
+														? 'number'
+														: colType === 'date'
+															? 'date'
+															: 'text'}
+													bind:value={row[colIdx]}
+													class="input w-full min-w-12 input-ghost px-2 text-xs input-xs focus:bg-base-100
+														{colType === 'number' ? 'text-right tabular-nums' : ''}"
+												/>
+											</td>
+										{/each}
+										<td class="w-6 p-0">
+											<button
+												type="button"
+												class="btn btn-ghost px-1 text-error opacity-0 btn-xs group-hover:opacity-100"
+												onclick={() => removeRow(rowIdx)}
+												title="Delete row"
+											>
+												<IDismiss class="size-3.5" />
+											</button>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+			</div>
+		</div>
+	</div>
+
+	<div>
+		<p class="mb-1 text-xs text-base-content/50">Try an example</p>
+		<div class="grid grid-cols-2 gap-1">
+			{#each EXAMPLES as example (example.id)}
+				{@const Icon = example.icon}
+				<button
+					type="button"
+					class="btn justify-start gap-1 btn-outline btn-xs"
+					title={example.label}
+					onclick={() => {
+						example.load();
+						notify('Example loaded');
+					}}
+				>
+					<Icon class="size-3.5 shrink-0" />
+					<span class="truncate">{example.label}</span>
+				</button>
+			{/each}
+		</div>
+	</div>
+</div>
+
+{#if examplePickerOpen}
+	<div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+		<button
+			type="button"
+			aria-label="Close example picker"
+			class="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm"
+			onclick={() => (examplePickerOpen = false)}
+		></button>
+		<div
+			class="relative z-10 max-h-[80vh] w-full overflow-y-auto rounded-t-2xl border border-base-300 bg-base-100 p-5 shadow-2xl sm:max-w-md sm:rounded-2xl"
+			role="dialog"
+			aria-modal="true"
+			aria-label="Choose an example chart"
+		>
+			<div class="mb-4 flex items-center justify-between gap-3">
+				<div>
+					<h2 class="text-base font-bold">Choose an example</h2>
+					<p class="text-xs opacity-60">Each preset loads its own data and chart type.</p>
+				</div>
+				<button
+					type="button"
+					class="btn btn-square btn-ghost btn-sm"
+					aria-label="Close"
+					onclick={() => (examplePickerOpen = false)}
+				>
+					<IDismiss class="size-4" />
+				</button>
+			</div>
+			<div class="grid gap-2">
+				{#each EXAMPLES as example (example.id)}
+					{@const Icon = example.icon}
+					<button
+						type="button"
+						class="btn justify-start gap-3 btn-outline"
+						onclick={() => {
+							example.load();
+							notify('Example loaded');
+							examplePickerOpen = false;
+						}}
+					>
+						<Icon class="size-4 shrink-0" />
+						<span class="truncate">{example.label}</span>
+					</button>
+				{/each}
+			</div>
+		</div>
+	</div>
+{/if}
+
+{#if toast}<div class="toast toast-end"><div class="alert alert-success">{toast}</div></div>{/if}

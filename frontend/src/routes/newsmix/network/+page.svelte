@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CitationNetwork from '#mix/component/CitationNetwork.svelte';
+	import CitationNetwork from '#lib/newsmix/components/CitationNetwork.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

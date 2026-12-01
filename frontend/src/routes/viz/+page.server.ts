@@ -1,13 +1,13 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { MAX_QUERY_CHARS, searchFormSchema } from '#viz/schema';
+import { MAX_QUERY_CHARS, searchFormSchema } from '#lib/viz/schema';
 import { message, superValidate } from 'sveltekit-superforms/server';
 
 import { valibot } from 'sveltekit-superforms/adapters';
-import type { SearchHit } from '#viz/SearchHit';
-import type { CollectionInfo } from '#viz/CollectionInfo';
+import type { SearchHit } from '#lib/viz/SearchHit';
+import type { CollectionInfo } from '#lib/viz/CollectionInfo';
 import { backendFetch } from '#lib/server/core/backend.js';
-import { errorMessage, filterByDate, textQuery } from '#viz/search';
+import { errorMessage, filterByDate, textQuery } from '#lib/viz/search';
 import { logError } from '#lib/server/core/errorLog.js';
 import { cached } from '#lib/server/core/cache.js';
 

@@ -1,0 +1,407 @@
+/** Newsmix data operations. Every call goes over HTTP to the data API; the
+ * site never talks to the database directly, so this layer can be tested
+ * against a fake backend and the backend on its own. */
+import { backendJson } from '#lib/server/core/backend.js';
+
+type Row = Record<string, unknown>;
+
+export interface SourceRow {
+	channelId: number;
+	channelName: string;
+	displayName: string | null;
+	username: string | null;
+	bias: string | null;
+	/** Content language(s), e.g. "German" or "German/English". */
+	language: string | null;
+	invite: string | null;
+	avatarFileId: string | null;
+	/** Some endpoints expose the avatar file id under its column name. */
+	avatar?: string | null;
+	apiId?: number | null;
+	destination?: number | null;
+	detailId?: number | null;
+	description: string | null;
+	rating: number | null;
+	isActive: boolean | null;
+	isSpread: boolean | null;
+	destinationName?: string | null;
+	accountName?: string | null;
+}
+export interface FileRow {
+	id: string;
+	key: string;
+	fileName: string;
+	contentType: string;
+	sizeBytes: number;
+	uploadedBy: string;
+	uploadedAt?: string | Date;
+}
+export interface UserRow {
+	id: string;
+	email: string | null;
+	telegramId: number | null;
+	username: string | null;
+	picture: string | null;
+	isAdmin: boolean;
+	createdAt: string | Date;
+}
+export interface SessionRow {
+	id: string;
+	userId: string;
+	expiresAt: string | Date;
+}
+export interface PendingEditRow {
+	id: number;
+	channelId: number | null;
+	userId: string;
+	channelName: string | null;
+	username: string | null;
+	bias: string | null;
+	invite: string | null;
+	avatar: string | null;
+	bloats: string | null;
+	status: string;
+	createdAt: string | Date;
+	reviewedAt: string | Date | null;
+	reviewedBy: string | null;
+}
+export interface PendingCreationRow {
+	id: number;
+	userId: string;
+	channelId: number | null;
+	channelName: string;
+	username: string;
+	bias: string;
+	invite: string | null;
+	avatar: string | null;
+	bloats: string | null;
+	status: string;
+	createdAt: string | Date;
+	reviewedAt: string | Date | null;
+	reviewedBy: string | null;
+}
+export interface AvatarFile {
+	id: string;
+	key: string;
+}
+export interface PendingEditView {
+	edit: PendingEditRow;
+	source: { channelId: number; channelName: string | null; avatar: string | null };
+	user: { id: string; username: string | null };
+	editAvatarFile: AvatarFile | null;
+}
+export interface PendingCreationView {
+	creation: PendingCreationRow;
+	user: { id: string; username: string | null };
+	avatarFile: AvatarFile | null;
+}
+export interface NetworkGraph {
+	channels: SourceRow[];
+	edges: { citing_id: number; cited_id: number; weight: number }[];
+	stats: { channel_id: number; posts: number }[];
+}
+
+const KEYS: Record<string, string> = {
+	channelid: 'channelId',
+	channelname: 'channelName',
+	displayname: 'displayName',
+	avatarfileid: 'avatarFileId',
+	isactive: 'isActive',
+	isspread: 'isSpread',
+	destinationname: 'destinationName',
+	accountname: 'accountName',
+	accountid: 'accountId',
+	apiid: 'apiId',
+	groupid: 'groupId',
+	sourcechannelname: 'sourceChannelName',
+	sourceavatar: 'sourceAvatar',
+	userusername: 'userUsername',
+	avatarfilekey: 'avatarFileKey',
+	createdat: 'createdAt',
+	reviewedat: 'reviewedAt',
+	reviewedby: 'reviewedBy',
+	telegramid: 'telegramId',
+	isadmin: 'isAdmin',
+	userid: 'userId',
+	expiresat: 'expiresAt',
+	filename: 'fileName',
+	contenttype: 'contentType',
+	sizebytes: 'sizeBytes',
+	uploadedby: 'uploadedBy',
+	uploadedat: 'uploadedAt'
+};
+
+/** The backend returns lowercased column names; map them to camelCase. */
+function camel<T>(row: Row): T {
+	const out: Row = {};
+	for (const [key, value] of Object.entries(row)) {
+		const mapped =
+			KEYS[key] ?? key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
+		out[mapped] = value;
+	}
+	return out as T;
+}
+
+async function call<T>(method: string, path: string, query: Row = {}, body?: unknown): Promise<T> {
+	return backendJson<T>(
+		path,
+		{ method, query, body: body === undefined ? undefined : JSON.stringify(body) },
+		'Newsmix data API'
+	);
+}
+
+function avatarFile(row: Row): AvatarFile | null {
+	const id = row.avatarFileId ?? row.avatarfileid;
+	const key = row.avatarFileKey ?? row.avatarfilekey;
+	return key ? { id: String(id ?? ''), key: String(key) } : null;
+}
+
+export async function listSources(
+	options: { name?: string; bias?: string; active?: boolean; id?: number } = {}
+): Promise<SourceRow[]> {
+	const result = await call<{ sources: Row[] }>('GET', '/newsmix/sources', options);
+	return result.sources.map((row) => camel<SourceRow>(row));
+}
+
+export async function getSource(id: number): Promise<SourceRow | null> {
+	return (await listSources({ id }))[0] ?? null;
+}
+
+export async function listSourcesByIds(ids: number[]): Promise<SourceRow[]> {
+	if (!ids.length) return [];
+	const wanted = new Set(ids);
+	return (await listSources()).filter((row) => wanted.has(Number(row.channelId)));
+}
+
+export async function getChannelDetail(id: number): Promise<SourceRow | null> {
+	return (await listSources({ id }))[0] ?? null;
+}
+
+export async function insertSource(values: Record<string, unknown>): Promise<void> {
+	return call<void>('POST', '/newsmix/source', {}, values);
+}
+
+export async function updateSource(id: number, values: Record<string, unknown>): Promise<void> {
+	return call<void>('PATCH', '/newsmix/source', {}, { id, ...values });
+}
+
+export async function listDestinations(): Promise<
+	{ channelId: number; name: string; groupId: number | null; footer: string | null }[]
+> {
+	const result = await call<{ destinations: Row[] }>('GET', '/newsmix/destinations');
+	return result.destinations.map((row) =>
+		camel<{ channelId: number; name: string; groupId: number | null; footer: string | null }>(row)
+	);
+}
+
+export async function getAccount(
+	id: number
+): Promise<{ accountId: number; apiId: number; name: string } | null> {
+	const result = await call<{ account: Row | null }>('GET', '/newsmix/account', { id });
+	return result.account ? camel(result.account) : null;
+}
+
+export async function getBloats(channelId: number): Promise<string[]> {
+	return (await call<{ patterns: string[] }>('GET', '/newsmix/bloats', { channelId })).patterns;
+}
+
+export async function replaceBloats(channelId: number, patterns: string[]): Promise<void> {
+	return call<void>('POST', '/newsmix/bloats', {}, { channelId, patterns });
+}
+
+export async function listFiles(query: {
+	id?: string;
+	key?: string;
+	ids?: string[];
+}): Promise<FileRow[]> {
+	const result = await call<{ files: Row[] }>('GET', '/newsmix/files', query);
+	return result.files.map((row) => camel<FileRow>(row));
+}
+
+export async function insertFile(values: FileRow): Promise<{ id: string }> {
+	await call<void>('POST', '/newsmix/file', {}, values);
+	return { id: values.id };
+}
+
+export async function deleteFile(id: string): Promise<void> {
+	return call<void>('DELETE', '/newsmix/file', { id });
+}
+
+export async function getUser(query: {
+	id?: string;
+	telegramId?: number;
+	email?: string;
+}): Promise<UserRow | null> {
+	const result = await call<{ user: Row | null }>('GET', '/newsmix/user', query);
+	return result.user ? camel<UserRow>(result.user) : null;
+}
+
+export async function insertUser(values: Record<string, unknown>): Promise<void> {
+	return call<void>('POST', '/newsmix/user', {}, values);
+}
+
+export async function updateUser(id: string, values: Record<string, unknown>): Promise<void> {
+	return call<void>('PATCH', '/newsmix/user', {}, { id, ...values });
+}
+
+export async function getSession(
+	id: string
+): Promise<{ session: SessionRow; user: UserRow } | null> {
+	const result = await call<{ session: Row | null; user: Row | null }>('GET', '/newsmix/session', {
+		id
+	});
+	if (!result.session || !result.user) return null;
+	return { session: camel<SessionRow>(result.session), user: camel<UserRow>(result.user) };
+}
+
+export async function insertSession(values: SessionRow): Promise<void> {
+	return call<void>('POST', '/newsmix/session', {}, values);
+}
+
+export async function deleteSession(id: string): Promise<void> {
+	return call<void>('DELETE', '/newsmix/session', { id });
+}
+
+function nestPendingEdit(row: Row): PendingEditView {
+	const edit = camel<PendingEditRow>(row);
+	return {
+		edit,
+		source: {
+			channelId: Number(row.channelid ?? edit.channelId),
+			channelName: String(row.sourcechannelname ?? ''),
+			avatar: (row.sourceavatar as string | null) ?? null
+		},
+		user: { id: edit.userId, username: (row.userusername as string | null) ?? null },
+		editAvatarFile: avatarFile(row)
+	};
+}
+
+function nestPendingCreation(row: Row): PendingCreationView {
+	const creation = camel<PendingCreationRow>(row);
+	return {
+		creation,
+		user: { id: creation.userId, username: (row.userusername as string | null) ?? null },
+		avatarFile: avatarFile(row)
+	};
+}
+
+export async function listPending(
+	userId?: string,
+	status = 'pending'
+): Promise<{ edits: PendingEditView[]; creations: PendingCreationView[] }> {
+	const result = await call<{ edits: Row[]; creations: Row[] }>('GET', '/newsmix/pending', {
+		userId,
+		status
+	});
+	return {
+		edits: result.edits.map(nestPendingEdit),
+		creations: result.creations.map(nestPendingCreation)
+	};
+}
+
+export async function listSubmissions(userId: string): Promise<{
+	creations: (PendingCreationRow & { avatarFile: AvatarFile | null })[];
+	edits: (PendingEditRow & { avatarFile: AvatarFile | null })[];
+}> {
+	const result = await call<{ creations: Row[]; edits: Row[] }>('GET', '/newsmix/submissions', {
+		userId
+	});
+	return {
+		creations: result.creations.map((row) => ({
+			...camel<PendingCreationRow>(row),
+			avatarFile: avatarFile(row)
+		})),
+		edits: result.edits.map((row) => ({
+			...camel<PendingEditRow>(row),
+			avatarFile: avatarFile(row)
+		}))
+	};
+}
+
+async function pendingRows(
+	kind: 'edits' | 'creations',
+	id: number,
+	userId?: string
+): Promise<Row | null> {
+	const result = await call<{ edits: Row[]; creations: Row[] }>('GET', '/newsmix/pending', {
+		userId,
+		status: 'all'
+	});
+	return result[kind].find((row) => Number(row.id) === id) ?? null;
+}
+
+export async function getPendingEdit(id: number, userId?: string): Promise<PendingEditRow | null> {
+	const row = await pendingRows('edits', id, userId);
+	return row ? camel<PendingEditRow>(row) : null;
+}
+
+export async function getPendingEditForUser(
+	channelId: number,
+	userId: string
+): Promise<PendingEditRow | null> {
+	const result = await call<{ edits: Row[] }>('GET', '/newsmix/pending', {
+		userId,
+		status: 'pending'
+	});
+	const row = result.edits.find(
+		(candidate) => Number(candidate.channelid ?? candidate.channelId) === channelId
+	);
+	return row ? camel<PendingEditRow>(row) : null;
+}
+
+export async function getPendingCreation(
+	id: number,
+	userId?: string
+): Promise<PendingCreationRow | null> {
+	const row = await pendingRows('creations', id, userId);
+	return row ? camel<PendingCreationRow>(row) : null;
+}
+
+export async function insertPendingEdit(values: Record<string, unknown>): Promise<void> {
+	return call<void>('POST', '/newsmix/pending-edit', {}, values);
+}
+
+export async function updatePendingEdit(
+	id: number,
+	values: Record<string, unknown>
+): Promise<void> {
+	return call<void>('PATCH', '/newsmix/pending-edit', {}, { id, ...values });
+}
+
+export async function deletePendingEdit(id: number): Promise<void> {
+	return call<void>('DELETE', '/newsmix/pending-edit', { id });
+}
+
+export async function insertPendingCreation(values: Record<string, unknown>): Promise<void> {
+	return call<void>('POST', '/newsmix/pending-creation', {}, values);
+}
+
+export async function updatePendingCreation(
+	id: number,
+	values: Record<string, unknown>
+): Promise<void> {
+	return call<void>('PATCH', '/newsmix/pending-creation', {}, { id, ...values });
+}
+
+export async function deletePendingCreation(id: number): Promise<void> {
+	return call<void>('DELETE', '/newsmix/pending-creation', { id });
+}
+
+export async function network(): Promise<NetworkGraph> {
+	const result = await call<{ channels: Row[]; edges: Row[]; stats: Row[] }>(
+		'GET',
+		'/newsmix/network'
+	);
+	return {
+		channels: result.channels.map((row) => camel<SourceRow>(row)),
+		edges: result.edges.map((edge) => ({
+			citing_id: Number(edge.citingid ?? edge.citing_id),
+			cited_id: Number(edge.citedid ?? edge.cited_id),
+			weight: Number(edge.weight)
+		})),
+		stats: result.stats.map((row) => ({
+			channel_id: Number(row.channelid ?? row.channel_id),
+			posts: Number(row.posts)
+		}))
+	};
+}

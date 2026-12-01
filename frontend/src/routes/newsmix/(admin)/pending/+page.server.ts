@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { publicSource } from '#mix/server/visibility.js';
+import { publicSource } from '#lib/server/newsmix/visibility.js';
 import type { PageServerLoad, Actions } from './$types';
 import {
 	deletePendingCreation,
@@ -13,8 +13,8 @@ import {
 	updatePendingCreation,
 	updatePendingEdit,
 	updateSource
-} from '#mix/server/newsmixApi';
-import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+} from '#lib/server/newsmix/newsmixApi';
+import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#lib/server/newsmix/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

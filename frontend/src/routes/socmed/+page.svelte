@@ -6,8 +6,8 @@
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { TOOLKIT } from '#lib/apps/socmed/toolkit.js';
-	import type { ToolkitPlatform } from '#lib/apps/socmed/types.js';
+	import { TOOLKIT } from '#lib/socmed/toolkit.js';
+	import type { ToolkitPlatform } from '#lib/socmed/types.js';
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';

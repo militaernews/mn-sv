@@ -9,23 +9,52 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# One job per layer, so a failure points at the layer that broke:
+# - frontend: types, formatting, browser-side unit tests, layer boundaries, production build
+# - server:   SvelteKit server modules against a mocked fetch (no backend, no database)
+# - e2e:      the dev server against a fake data API
+# The Rust backend is tested in its own path-gated workflow (ci-rust.yml).
 jobs:
-  site:
+  frontend:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Type and Svelte check
+        run: bun run check
+      - name: Formatting
+        run: bun run fmt:check
+      - name: Frontend unit tests
+        run: bun run test:frontend
+      - name: Production build
+        run: bun run build && bun run verify:build
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Server-layer tests
+        run: bun run test:server
 
-      # Type/svelte check, formatting, unit + e2e tests and a production build.
-      # Rust is checked in its own path-gated workflow.
-      - name: Verify site
-        run: bun run ci:site
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Compile translations
+        run: bun run i18n:compile
+      - name: End-to-end tests
+        run: bun run test:e2e

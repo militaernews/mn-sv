@@ -13,8 +13,9 @@ The header leads to `/settings` (language and appearance) and `/about` (support 
 `/legal/*` pages); the handbook is linked from About and the changelog from Settings. The legal texts live in
 `frontend/src/lib/legal/{de,en}/`; operator details are still marked as TODO placeholders.
 
-The tools (viz, geo, chart, Newsmix, SocMed) live in `frontend/src/lib/apps/`; where they came from
-is in `HISTORY.md`. Shared design rules for all sites and bots are in
+The tools (viz, geo, chart, Newsmix, SocMed) used to be separate apps and are now ordinary SvelteKit
+pages: their UI lives in `frontend/src/lib/<tool>/` and any server code in `frontend/src/lib/server/<tool>/`;
+where they came from is in `HISTORY.md`. Shared design rules for all sites and bots are in
 `STYLEGUIDE.md`; commit messages must follow `AGENTS.md`. Brand source files are in `brand/`; all backend services live in the Rust workspace at `backend/rust/` (data API, MCP server and the login bot; viz is built there too). See `docs/README.md` for the full repository map.
 
 Appearance follows the system colour scheme in a browser. Inside Telegram, the WebApp colour scheme
@@ -100,7 +101,7 @@ Telemetry and editor invites use the same `API_BASE_URL`; the server API creates
 (`mn_events`, `mn_editor_invites`, plus Newsmix's tables) on startup, so no manual database setup is
 needed. Newsmix uses **concrete REST endpoints** (`/newsmix/sources`, `/newsmix/pending`,
 `/newsmix/session`, …) that run fixed parameterised queries against the server database; the site
-never sends SQL. Locally, `MOCK_MODE=true` keeps using in-memory PGlite.
+never sends SQL and has no database driver of its own.
 
 All variables for the whole monorepo — site, MCP server, Newsmix web app/bot and the viz backend —
 are listed in the single [`.env.example`](.env.example). Copy it locally or paste its values into

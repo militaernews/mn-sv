@@ -67,6 +67,16 @@ export const CHANGELOG: Release[] = [
 				text: 'Newsmix starts at the top of the page like the other tools, and favorites load again.'
 			},
 			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Channel ratings, collector accounts and destinations are only sent to admins, not just hidden from other users.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'viz, geo, chart and Newsmix are plain pages of the site instead of embedded app copies; the site reads all data through the backend API.'
+			},
+			{
 				scope: 'viz',
 				kind: 'fixed',
 				text: 'The search bar lines up with the site header and an empty search shows a hint.'
