@@ -1,288 +1,319 @@
 <script lang="ts">
 	import LoadingImage from '#lib/LoadingImage.svelte';
-	import type { Component } from 'svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
-	import IconCheck from '~icons/lucide/check';
-	import IconSend from '~icons/lucide/send';
-	import IconExternal from '~icons/lucide/external-link';
+	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconBook from '~icons/lucide/book-open';
-	import IconGrid from '~icons/lucide/layout-grid';
-	import IconBot from '~icons/lucide/bot';
-	import IconGamepad from '~icons/lucide/gamepad-2';
+	import IconSend from '~icons/lucide/send';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { openExternal } from './telegram.js';
-	import { PROJECTS, type Project, type ProjectKind } from './projects.js';
+	import { PROJECTS, type Project } from './projects.js';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
+
 	/** Telegram handles external URLs itself; a target="_blank" opens a separate browser there. */
 	const external = (href: string) => (event: MouseEvent) => {
-		if (!inTg) return;
+		if (!inTg || href.startsWith('/')) return;
 		event.preventDefault();
 		openExternal(href);
 	};
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
-	const ui = $derived({
-		title: s('uiTitle'),
-		description: s('uiDescription'),
-		lead: s('uiLead'),
-		toolsTitle: s('uiToolsTitle'),
-		toolsText: s('uiToolsText'),
-		gamesTitle: s('uiGamesTitle'),
-		gamesText: s('uiGamesText'),
-		botsTitle: s('uiBotsTitle'),
-		botsText: s('uiBotsText'),
-		aboutTitle: s('uiAboutTitle'),
-		aboutText: s('uiAboutText'),
-		aboutCta: s('uiAboutCta')
-	});
+	const isExternal = (href: string) => !href.startsWith('/');
 
-	const byKind = (kind: ProjectKind) => PROJECTS.filter((project) => project.kind === kind);
-	const tools = byKind('tool');
-	const games = byKind('game');
-	const bots = byKind('bot');
-
-	const isTelegram = (href: string) => href.startsWith('https://t.me/');
+	const tools = PROJECTS.filter((project) => project.kind === 'tool');
+	const more = [
+		...PROJECTS.filter((project) => project.kind === 'bot'),
+		...PROJECTS.filter((project) => project.kind === 'game')
+	];
 </script>
 
 {#key localeState.value}
-	<SeoHead title={ui.title} description={ui.description} path="/" />
+	<SeoHead title={m.uiTitle()} description={m.uiDescription()} path="/" />
 
-	{#snippet sectionHead(Icon: Component, title: string, text: string)}
-		<div class="mb-7 flex items-start gap-4">
-			<span
-				class="mt-0.5 grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
-			>
-				<Icon class="size-5" aria-hidden="true" />
-			</span>
-			<div>
-				<h2 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
-					{title}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)] sm:text-base">{text}</p>
-			</div>
-		</div>
-	{/snippet}
-
-	{#snippet card(project: Project)}
-		{@const text = project.text[lang]}
-		<article
-			id={project.id}
-			class="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent)]/50 hover:shadow-xl {inTg
-				? 'p-4'
-				: 'p-5 sm:p-6'}"
-		>
-			<span
-				class="absolute inset-x-0 top-0 h-1 bg-[var(--accent)] opacity-50 transition-opacity duration-300 group-hover:opacity-100"
-			></span>
-			<div class="flex items-center gap-4">
-				{#if project.image}
-					<LoadingImage
-						src={project.image}
-						alt=""
-						width="72"
-						height="72"
-						class="size-16 shrink-0 rounded-2xl object-cover shadow-sm ring-1 ring-[var(--line)] sm:size-18"
-					/>
-				{:else if project.icon}
-					<div
-						class="grid size-16 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] shadow-md sm:size-18"
-					>
-						<project.icon class="size-8" aria-hidden="true" />
-					</div>
-				{/if}
-				<div class="min-w-0">
-					<div class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
-						{text.audience}
-					</div>
-					<h3
-						class="mt-0.5 text-xl font-extrabold tracking-tight"
-						style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
-					>
-						{text.name}
-					</h3>
-					<p class="text-sm font-semibold text-[var(--muted)]">{text.tagline}</p>
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 sm:px-6 {inTg ? 'pb-8' : 'pb-16'}">
+		<header class="intro {inTg ? 'py-6' : 'py-10 sm:py-16'}">
+			<svg class="radar" viewBox="0 0 400 400" aria-hidden="true">
+				{#each [60, 110, 160, 196] as r (r)}
+					<circle cx="200" cy="200" {r} />
+				{/each}
+				<path class="sweep" d="M200 200 L200 4 A196 196 0 0 1 339 61 Z" />
+			</svg>
+			<div class="relative max-w-2xl">
+				<h1
+					class="text-3xl font-extrabold tracking-tight text-[var(--strong)] {inTg
+						? 'sm:text-4xl'
+						: 'sm:text-5xl'}"
+				>
+					{m.uiTitle()}
+				</h1>
+				<p class="mt-4 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+					{m.uiLead()}
+				</p>
+				<div class="mt-6 flex flex-wrap gap-3">
+					<a href="#tools" class="cta">
+						{m.uiToolsTitle()}
+						<IconArrowRight class="size-4" aria-hidden="true" />
+					</a>
+					<a href="/about" class="cta-quiet">
+						<IconBook class="size-4" aria-hidden="true" />
+						{m.uiAboutCta()}
+					</a>
 				</div>
 			</div>
-			<p class="mt-4 text-sm leading-relaxed text-[var(--ink)]/90">{text.description}</p>
-			<ul class="mt-4 grid gap-2 text-sm">
-				{#each text.features as feature (feature)}
-					<li class="flex gap-2.5">
-						<span
-							class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
+		</header>
+
+		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">
+			<div class="section-head">
+				<h2 id="tools-title">{m.uiToolsTitle()}</h2>
+				<p>{m.uiToolsText()}</p>
+			</div>
+			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{#each tools as project (project.id)}
+					{@const text = project.text[lang]}
+					<li>
+						<a
+							id={project.id}
+							href={project.href}
+							onclick={external(project.href)}
+							class="tile group"
+							rel={isExternal(project.href) ? 'noopener' : undefined}
 						>
-							<IconCheck class="size-3" stroke-width={3} aria-hidden="true" />
-						</span>
-						<span>{feature}</span>
+							<div class="flex items-center gap-3">
+								{#if project.image}
+									<LoadingImage
+										src={project.image}
+										alt=""
+										width="48"
+										height="48"
+										class="size-12 shrink-0 rounded-xl object-cover ring-1 ring-[var(--line)]"
+									/>
+								{/if}
+								<div class="min-w-0">
+									<h3 class="text-lg font-extrabold tracking-tight text-[var(--strong)]">
+										{text.name}
+									</h3>
+									<p class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
+										{text.audience}
+									</p>
+								</div>
+								{#if isExternal(project.href)}
+									<IconArrowUpRight class="tile-arrow" aria-hidden="true" />
+								{:else}
+									<IconArrowRight class="tile-arrow" aria-hidden="true" />
+								{/if}
+							</div>
+							<p class="mt-3 text-sm font-semibold text-[var(--strong)]">{text.tagline}</p>
+							<p class="mt-1 line-clamp-3 text-sm leading-relaxed text-[var(--muted)]">
+								{text.description}
+							</p>
+						</a>
 					</li>
 				{/each}
 			</ul>
-			<div class="mt-auto pt-6">
-				<a
-					href={project.href}
-					onclick={external(project.href)}
-					class="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] shadow-sm transition-all hover:shadow-md hover:brightness-110"
-				>
-					{#if isTelegram(project.href)}
-						<IconSend class="size-4" aria-hidden="true" />
-					{:else if project.href.startsWith('/')}
-						<IconBook class="size-4" aria-hidden="true" />
-					{:else}
-						<IconExternal class="size-4" aria-hidden="true" />
-					{/if}
-					{text.cta}
-					<IconArrowRight
-						class="size-4 transition-transform group-hover:translate-x-0.5"
-						aria-hidden="true"
-					/>
-				</a>
+		</section>
+
+		<section aria-labelledby="more-title" class="mt-12 sm:mt-16">
+			<div class="section-head">
+				<h2 id="more-title">{m.uiMoreTitle()}</h2>
+				<p>{m.uiMoreText()}</p>
 			</div>
-		</article>
-	{/snippet}
+			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+				{#each more as project (project.id)}
+					{@const text = project.text[lang]}
+					<li>
+						<a
+							id={project.id}
+							href={project.href}
+							onclick={external(project.href)}
+							class="row group"
+							rel="noopener"
+						>
+							{#if project.image}
+								<LoadingImage
+									src={project.image}
+									alt=""
+									width="40"
+									height="40"
+									class="size-10 shrink-0 rounded-lg object-cover ring-1 ring-[var(--line)]"
+								/>
+							{/if}
+							<span class="min-w-0 flex-1">
+								<span
+									class="block font-bold text-[var(--strong)]"
+									style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
+								>
+									{text.name}
+								</span>
+								<span class="block truncate text-sm text-[var(--muted)]">{text.tagline}</span>
+							</span>
+							{#if project.href.startsWith('https://t.me/')}
+								<IconSend class="tile-arrow" aria-hidden="true" />
+							{:else}
+								<IconArrowUpRight class="tile-arrow" aria-hidden="true" />
+							{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
 
-	<div class="relative overflow-x-clip">
-		<!-- Radar rings behind the hero; Telegram keeps a calm, compact start -->
-		<svg
-			class="pointer-events-none absolute top-[-220px] left-1/2 -z-0 w-[1200px] max-w-none -translate-x-1/2 {inTg
-				? 'opacity-25'
-				: 'opacity-60'}"
-			viewBox="0 0 1100 1100"
-			aria-hidden="true"
+		<section
+			aria-labelledby="about-title"
+			class="mt-12 flex flex-col items-start gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:mt-16 sm:flex-row sm:items-center sm:p-8"
 		>
-			{#each [120, 220, 320, 420, 520] as r (r)}
-				<circle cx="550" cy="550" {r} fill="none" stroke="var(--ring)" stroke-width="2" />
-			{/each}
-			<line x1="550" y1="20" x2="550" y2="1080" stroke="var(--ring)" stroke-width="2" />
-			<line x1="20" y1="550" x2="1080" y2="550" stroke="var(--ring)" stroke-width="2" />
-			<path d="M550 550 L550 30 A520 520 0 0 1 918 182 Z" fill="var(--ring)" />
-			<circle cx="760" cy="390" r="6" fill="var(--accent)" opacity="0.5" />
-			<circle cx="330" cy="700" r="5" fill="var(--accent)" opacity="0.4" />
-			<circle cx="690" cy="810" r="4" fill="var(--accent)" opacity="0.3" />
-		</svg>
+			<div class="flex-1">
+				<h2 id="about-title" class="text-xl font-extrabold text-[var(--strong)]">
+					{m.uiAboutTitle()}
+				</h2>
+				<p class="mt-1 text-[var(--muted)]">{m.uiAboutText()}</p>
+			</div>
+			<a href="/about" class="cta">
+				{m.uiAboutCta()}
+				<IconArrowRight class="size-4" aria-hidden="true" />
+			</a>
+		</section>
 
-		<main class="relative mx-auto max-w-6xl px-4 sm:px-6 {inTg ? 'pb-10' : 'pb-20'}">
-			<header
-				class="flex flex-col items-center text-center {inTg ? 'pt-5 pb-8' : 'pt-8 pb-14 sm:pt-14'}"
-			>
-				<LoadingImage
-					src="/img/channels/MilitaerNews.webp"
-					alt="MilitärNews"
-					width="176"
-					height="176"
-					class="rounded-full shadow-2xl ring-4 ring-[var(--accent)]/30 {inTg
-						? 'mt-4 size-24'
-						: 'mt-8 size-32 sm:size-40'}"
-				/>
-				<h1 class="mt-7 text-4xl font-extrabold tracking-tight text-[var(--strong)] sm:text-6xl">
-					{ui.title}
-				</h1>
-				<p class="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--muted)] sm:text-xl">
-					{ui.lead}
-				</p>
-				<div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-					<a
-						href="#tools"
-						class="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-md transition hover:brightness-110"
-					>
-						<IconGrid class="size-4" aria-hidden="true" />
-						{ui.toolsTitle}
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</a>
-					<a
-						href="/about"
-						class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-sm font-bold text-[var(--strong)] shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-					>
-						<IconBook class="size-4" aria-hidden="true" />
-						{ui.aboutCta}
-					</a>
-				</div>
-			</header>
-
-			<section
-				id="tools"
-				aria-labelledby="tools-title"
-				class="{inTg ? 'mt-12' : 'mt-20'} scroll-mt-24"
-			>
-				{@render sectionHead(IconGrid, ui.toolsTitle, ui.toolsText)}
-				<h2 id="tools-title" class="sr-only">{ui.toolsTitle}</h2>
-				<div class="grid gap-5 md:grid-cols-2">
-					{#each tools as project (project.id)}
-						{@render card(project)}
-					{/each}
-				</div>
-			</section>
-
-			<section
-				id="games"
-				aria-labelledby="games-title"
-				class="{inTg ? 'mt-12' : 'mt-20'} scroll-mt-24"
-			>
-				{@render sectionHead(IconGamepad, ui.gamesTitle, ui.gamesText)}
-				<h2 id="games-title" class="sr-only">{ui.gamesTitle}</h2>
-				<div class="grid gap-5 md:grid-cols-2">
-					{#each games as project (project.id)}
-						{@render card(project)}
-					{/each}
-				</div>
-			</section>
-
-			<section
-				id="bots"
-				aria-labelledby="bots-title"
-				class="{inTg ? 'mt-12' : 'mt-20'} scroll-mt-24"
-			>
-				{@render sectionHead(IconBot, ui.botsTitle, ui.botsText)}
-				<h2 id="bots-title" class="sr-only">{ui.botsTitle}</h2>
-				<div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-					{#each bots as project (project.id)}
-						{@render card(project)}
-					{/each}
-				</div>
-			</section>
-
-			<section
-				aria-labelledby="about-title"
-				class="relative {inTg
-					? 'mt-12'
-					: 'mt-20'} overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6 text-center shadow-sm sm:p-12"
-			>
-				<div
-					class="pointer-events-none absolute -top-24 -left-24 size-64 rounded-full border border-[var(--ring)]"
-				></div>
-				<div
-					class="pointer-events-none absolute -right-16 -bottom-28 size-80 rounded-full border border-[var(--ring)]"
-				></div>
-				<div class="relative">
-					<span
-						class="inline-flex size-10 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
-					>
-						<IconBook class="size-5" aria-hidden="true" />
-					</span>
-					<h2
-						id="about-title"
-						class="mt-4 text-2xl font-extrabold text-[var(--strong)] sm:text-3xl"
-					>
-						{ui.aboutTitle}
-					</h2>
-					<p class="mx-auto mt-3 max-w-xl leading-relaxed text-[var(--muted)]">
-						{ui.aboutText}
-					</p>
-					<a
-						href="/about"
-						class="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-md transition hover:brightness-110"
-					>
-						{ui.aboutCta}
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</a>
-				</div>
-			</section>
-
-			<SiteFooter />
-		</main>
-	</div>
+		<SiteFooter />
+	</main>
 {/key}
+
+<style>
+	.intro {
+		position: relative;
+		overflow: clip;
+	}
+	.radar {
+		position: absolute;
+		right: 0;
+		top: 50%;
+		width: min(20rem, 70vw);
+		transform: translateY(-50%);
+		pointer-events: none;
+		opacity: 0.55;
+	}
+	.radar circle {
+		fill: none;
+		stroke: var(--ring);
+		stroke-width: 1.5;
+	}
+	.radar .sweep {
+		fill: var(--ring);
+		transform-origin: 200px 200px;
+		animation: sweep 8s linear infinite;
+	}
+	@keyframes sweep {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@media (max-width: 640px) {
+		.radar {
+			opacity: 0.25;
+			right: -6rem;
+		}
+	}
+	.section-head {
+		margin-bottom: 1rem;
+	}
+	.section-head h2 {
+		font-size: 1.5rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--strong);
+	}
+	.section-head p {
+		margin-top: 0.25rem;
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	.tile,
+	.row {
+		display: block;
+		height: 100%;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		transition:
+			border-color 150ms ease,
+			box-shadow 150ms ease,
+			transform 150ms ease;
+	}
+	.tile {
+		padding: 1.125rem;
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.75rem 1rem;
+	}
+	.tile:hover,
+	.row:hover,
+	.tile:focus-visible,
+	.row:focus-visible {
+		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+		box-shadow: 0 12px 36px #0002;
+		transform: translateY(-2px);
+	}
+	:global(.tile-arrow) {
+		margin-left: auto;
+		width: 1.125rem;
+		height: 1.125rem;
+		flex-shrink: 0;
+		color: var(--muted);
+		transition:
+			color 150ms ease,
+			transform 150ms ease;
+	}
+	.group:hover :global(.tile-arrow) {
+		color: var(--accent);
+		transform: translateX(2px);
+	}
+	.cta,
+	.cta-quiet {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 999px;
+		padding: 0.625rem 1.125rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		transition:
+			filter 150ms ease,
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.cta {
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	.cta:hover {
+		filter: brightness(1.1);
+	}
+	.cta-quiet {
+		border: 1px solid var(--line);
+		background: var(--card);
+		color: var(--strong);
+	}
+	.cta-quiet:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.radar .sweep {
+			animation: none;
+		}
+		.tile,
+		.row,
+		:global(.tile-arrow) {
+			transition: none;
+		}
+		.tile:hover,
+		.row:hover {
+			transform: none;
+		}
+	}
+</style>
