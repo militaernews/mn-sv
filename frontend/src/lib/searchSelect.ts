@@ -21,12 +21,7 @@ export interface OptionGroup {
 
 /** Lower case without diacritics, so "Österreich" matches "oster" and "Zürich" matches "zurich". */
 export function normalize(text: string): string {
-	return text
-		.normalize('NFD')
-		.replace(/\p{M}/gu, '')
-		.replace(/ß/g, 'ss')
-		.toLowerCase()
-		.trim();
+	return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss').toLowerCase().trim();
 }
 
 function haystack(option: SelectOption): string {
