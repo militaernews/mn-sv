@@ -550,3 +550,112 @@ export async function listAdminUsers(q = '', limit = 100): Promise<AdminUserRow[
 export async function getAdminUser(uid: number): Promise<AdminUserDetail> {
 	return backendJson<AdminUserDetail>('/admin/user', { query: { uid: String(uid) } });
 }
+
+/** What a collector account last reported (`mn_collector_status`). */
+export interface CollectorStatus {
+	userId: number | null;
+	username: string | null;
+	premium: boolean | null;
+	channels: number | null;
+	supergroups: number | null;
+	groups: number | null;
+	slotLimit: number | null;
+	sourcesMissing: number | null;
+	missingSample: string | null;
+	lastError: string | null;
+	/** Unix seconds. */
+	updatedAt: number;
+}
+
+export interface CollectorAccount {
+	apiId: number;
+	name: string;
+	/** Sources assigned to the account, and how many of them are active. */
+	assigned: number;
+	active: number;
+	status: CollectorStatus | null;
+	/** Channels plus supergroups, the dialogs that count against the join limit. */
+	slotsUsed: number | null;
+	healthy: boolean;
+	daily: { day: string; posts: number }[];
+	posts30d: number;
+}
+
+export interface CollectorRun {
+	kind: string;
+	/** Unix seconds. */
+	startedAt: number;
+	finishedAt: number | null;
+	done: number | null;
+	failed: number | null;
+	added: number | null;
+}
+
+export interface CollectorOverview {
+	accounts: CollectorAccount[];
+	unassigned: number;
+	runs: CollectorRun[];
+	/** Which collector tables exist; missing ones mean the collector has not reported yet. */
+	tables: { status: boolean; daily: boolean; runs: boolean; profiles: boolean };
+	now: number;
+}
+
+export interface CollectorSource {
+	channelId: number;
+	channelName: string;
+	displayName: string | null;
+	username: string | null;
+	apiId: number | null;
+	active: boolean;
+	destination: number | null;
+	subscribers: number | null;
+	postsPerDay: number | null;
+	crawledAt: number | null;
+	/** Listed in the account's sample of sources it has not joined. */
+	missing: boolean;
+}
+
+export interface CollectorSourcePage {
+	sources: CollectorSource[];
+	total: number;
+	page: number;
+	pageSize: number;
+}
+
+export interface CollectorSourceQuery {
+	/** An account's api id, `none` for unassigned sources, empty for all. */
+	account?: string;
+	q?: string;
+	/** `1` active only, `0` inactive only, empty for both. */
+	active?: string;
+	page?: number;
+}
+
+/** Collector accounts with status, slots, source counts and posts, plus recent crawl runs. */
+export async function getCollectorOverview(): Promise<CollectorOverview> {
+	return backendJson<CollectorOverview>('/admin/collectors');
+}
+
+export async function listCollectorSources(
+	query: CollectorSourceQuery = {}
+): Promise<CollectorSourcePage> {
+	return backendJson<CollectorSourcePage>('/admin/collectors/sources', {
+		query: {
+			api_id: query.account ?? '',
+			q: query.q ?? '',
+			active: query.active ?? '',
+			page: String(query.page ?? 0)
+		}
+	});
+}
+
+/** Move sources to another collector account; it joins them on its next status run. */
+export async function assignCollectorSources(
+	channelIds: number[],
+	apiId: number
+): Promise<{ moved: number }> {
+	return backendJson<{ moved: number }>('/admin/collectors/assign', {
+		method: 'POST',
+		body: JSON.stringify({ channel_ids: channelIds, api_id: apiId })
+	});
+}
