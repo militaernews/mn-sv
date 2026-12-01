@@ -1,131 +1,69 @@
-// src/routes/channel/new/+page.server.ts
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { message, superValidate } from 'sveltekit-superforms';
+import { valibot } from 'sveltekit-superforms/adapters';
 import {
 	getSource,
+	insertPendingCreation,
 	insertSource,
-	replaceBloats,
-	insertPendingCreation
+	replaceBloats
 } from '#lib/server/newsmix/newsmixApi';
-import { superValidate } from 'sveltekit-superforms';
-import { valibot } from 'sveltekit-superforms/adapters';
-import { channelSchema } from './schema';
+import { cleanInvite, cleanUsername, newChannelSchema } from '#lib/newsmix/channelForm.js';
+import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
+import { refreshChannels } from '#lib/server/newsmix/channels.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
-	// Prefilled when opened from ptb-nn's WebApp button after forwarding a
-	// channel message, so admins don't have to retype what the bot already knows.
+export type CreateMessage = { kind: 'created' | 'submitted' | 'exists' | 'failed' };
+
+export const load: PageServerLoad = async (event) => {
+	// Prefilled when opened from the collector bot's WebApp button after
+	// forwarding a channel message, so nobody has to retype what it knows.
+	const params = event.url.searchParams;
 	const prefill = {
-		channelId: url.searchParams.get('channelId') || undefined,
-		channelName: url.searchParams.get('channelName') || undefined,
-		username: url.searchParams.get('username') || undefined
+		channelId: params.get('channelId') || '',
+		channelName: params.get('channelName') || '',
+		username: params.get('username') || ''
 	};
-	const form = await superValidate(prefill, valibot(channelSchema));
-	return {
-		form,
-		isAdmin: locals.user?.isAdmin || false
-	};
+	const form = await superValidate(prefill, valibot(newChannelSchema), { errors: false });
+	return { form, canModerate: hasRight(event, 'moderate') };
 };
 
 export const actions: Actions = {
-	create: async ({ request, locals }) => {
-		if (!locals.user) {
-			return fail(401, { message: 'Unauthorized' });
-		}
+	create: async (event) => {
+		const viewer = requireRight(event, 'apps');
+		const form = await superValidate(event.request, valibot(newChannelSchema));
+		if (!form.valid) return fail(400, { form });
 
-		const form = await superValidate(request, valibot(channelSchema));
-		if (!form.valid) {
-			return fail(400, { form });
-		}
-
-		const {
-			channelId,
+		const { channelId, channelName, username, bias, invite, bloats } = form.data;
+		const id = Number(channelId);
+		const values = {
+			channelId: id,
 			channelName,
-			username,
+			username: cleanUsername(username),
 			bias,
-			invite,
-			bloats: bloatPatterns
-		} = form.data as any;
-
-		// Clean username (remove @ if present) - make it null if empty
-		const cleanUsername =
-			username && username.trim() !== ''
-				? username.startsWith('@')
-					? username.slice(1)
-					: username
-				: null;
-
-		// Process invite link if provided
-		let inviteHash: string | null = null;
-		if (invite && invite.trim() !== '') {
-			// Extract hash from full invite link or use as-is
-			const inviteMatch = invite.match(/t\.me\/\+([A-Za-z0-9_-]+)/);
-			if (inviteMatch) {
-				inviteHash = inviteMatch[1];
-			} else if (invite.startsWith('+')) {
-				inviteHash = invite.slice(1);
-			} else {
-				inviteHash = invite;
-			}
-		}
-
-		// Parse channel ID to number
-		const channelIdNum = parseInt(channelId, 10);
+			invite: cleanInvite(invite)
+		};
 
 		try {
-			// Check if channel ID already exists
-			const existingChannel = await getSource(channelIdNum);
-
-			if (existingChannel) {
-				return fail(400, {
-					form,
-					error: 'A channel with this ID already exists.'
-				});
+			if (await getSource(id)) {
+				return message<CreateMessage>(form, { kind: 'exists' }, { status: 409 });
 			}
-
-			// If admin, create channel directly
-			if (locals.user!.isAdmin) {
-				await insertSource({
-					channelId: channelIdNum,
-					channelName,
-					username: cleanUsername,
-					bias,
-					invite: inviteHash
-				});
-				await replaceBloats(channelIdNum, bloatPatterns || []);
-
-				return {
-					form,
-					success: true,
-					message: 'Channel created successfully!'
-				};
+			if (hasRight(event, 'moderate')) {
+				await insertSource(values);
+				await replaceBloats(id, bloats ?? []);
+				refreshChannels();
+				return message<CreateMessage>(form, { kind: 'created' });
 			}
-
-			// Non-admin: Insert pending creation for review
-			const bloatsJson = JSON.stringify(bloatPatterns || []);
-
 			await insertPendingCreation({
-				userId: locals.user!.id,
-				channelId: channelIdNum,
-				channelName,
-				username: cleanUsername,
-				bias,
-				invite: inviteHash!,
-				bloats: bloatsJson,
+				...values,
+				userId: viewer.id!,
+				bloats: JSON.stringify(bloats ?? []),
 				status: 'pending'
 			});
-
-			return {
-				form,
-				success: true,
-				message: 'Channel submitted successfully! It will be reviewed by an admin.'
-			};
-		} catch (error) {
-			logError('Error creating channel', error);
-			return fail(500, {
-				form,
-				error: 'Failed to submit channel. Please try again.'
-			});
+			return message<CreateMessage>(form, { kind: 'submitted' });
+		} catch (err) {
+			logError('Error creating channel', err);
+			return message<CreateMessage>(form, { kind: 'failed' }, { status: 500 });
 		}
 	}
 };
