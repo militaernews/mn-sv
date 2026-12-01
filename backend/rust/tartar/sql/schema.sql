@@ -1,5 +1,4 @@
-drop table if exists reports;
-drop table if exists accounts;
+-- Applied on every start: only additive, idempotent statements. Never drop here.
 
 CREATE TABLE if NOT exists accounts
 (
@@ -22,3 +21,7 @@ CREATE TABLE if NOT exists reports
     CONSTRAINT reported_by
         FOREIGN KEY (account_id) REFERENCES accounts (id)
 );
+
+-- The report endpoint files every report under account 1.
+insert into accounts (id, api_key, valid_until) overriding system value
+values (1, 'default', 'infinity') on conflict (id) do nothing;
