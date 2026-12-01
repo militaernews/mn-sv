@@ -381,7 +381,7 @@ export const PROJECTS: Project[] = [
 		href: '/geo',
 		text: {
 			de: {
-				name: 'Karten',
+				name: 'Geo',
 				audience: 'Für die Redaktion',
 				tagline: 'Lagekarten für Beiträge in wenigen Minuten',
 				description:
@@ -395,7 +395,7 @@ export const PROJECTS: Project[] = [
 				cta: 'Karte erstellen'
 			},
 			en: {
-				name: 'Maps',
+				name: 'Geo',
 				audience: 'For editors',
 				tagline: 'Situation maps for posts in minutes',
 				description:
@@ -562,7 +562,7 @@ export const PROJECTS: Project[] = [
 		href: '/fwd',
 		text: {
 			de: {
-				name: 'fwd',
+				name: 'Fwd',
 				audience: 'Für Pro, Max, Redakteure und Admins',
 				tagline: 'Kurze Links mit Klickstatistik',
 				description:
@@ -576,7 +576,7 @@ export const PROJECTS: Project[] = [
 				cta: 'fwd öffnen'
 			},
 			en: {
-				name: 'fwd',
+				name: 'Fwd',
 				audience: 'For Pro, Max, editors and admins',
 				tagline: 'Short links with click statistics',
 				description:
