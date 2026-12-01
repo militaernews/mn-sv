@@ -18,7 +18,7 @@ describe('translations', () => {
 
 	test('the access and limits UI is translated', () => {
 		for (const key of [
-			'profileDaily',
+			'profileUsesToday',
 			'profileLeft',
 			'profileProjected',
 			'profileUnlimited',
