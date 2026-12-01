@@ -1,312 +1,300 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { onMount } from 'svelte';
-	import FluentEdit24Regular from '~icons/fluent/edit-24-regular';
-	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
-	import FluentHeart24Filled from '~icons/fluent/heart-24-filled';
-	import IconNetwork from '~icons/lucide/network';
-	import SimpleIconsTelegram from '~icons/simple-icons/telegram';
-	import type { PageData } from './$types';
+	import IconSend from '~icons/lucide/send';
+	import IconPencil from '~icons/lucide/pencil';
+	import IconShare from '~icons/lucide/share-2';
+	import IconCheck from '~icons/lucide/check';
+	import IconLock from '~icons/lucide/lock';
+	import IconShield from '~icons/lucide/shield';
+	import IconCircleCheck from '~icons/lucide/circle-check';
+	import { page } from '$app/state';
+	import SeoHead from '#lib/SeoHead.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localeState } from '#lib/locale.svelte.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
+	import ChannelCard from '#lib/newsmix/components/ChannelCard.svelte';
 	import CitationFlow from '#lib/newsmix/components/CitationFlow.svelte';
-	import { channelLanguage } from '#lib/newsmix/languages.js';
-	import { favoritesStore } from '#lib/newsmix/stores/favorites.svelte';
+	import FavoriteButton from '#lib/newsmix/components/FavoriteButton.svelte';
+	import { full } from '#lib/newsmix/format.js';
+	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import type { PageProps } from './$types';
 
-	interface Props {
-		data: PageData;
-	}
+	let { data }: PageProps = $props();
 
-	let { data }: Props = $props();
+	const locale = $derived(localeState.value);
 	const channel = $derived(data.channel);
+	const flag = $derived(regionFlag(channel.region));
+	const telegram = $derived(
+		channel.username
+			? `https://t.me/${channel.username}`
+			: channel.invite
+				? `https://t.me/+${channel.invite}`
+				: null
+	);
+	const about = $derived(data.note?.paragraphs[0] ?? channel.description ?? m.nmAboutDefault());
 
-	const BIAS_MAP: Record<string, string> = {
-		'🇺🇦': 'Ukraine',
-		'🇷🇺': 'Russia',
-		'🇬🇧': 'United Kingdom',
-		'🇯🇵': 'Japan',
-		'🇨🇦': 'Canada'
-	};
-
-	let isFavorite = $state(false);
-
-	onMount(() => {
-		void favoritesStore.hydrate(data.userId ?? null).finally(() => {
-			isFavorite = favoritesStore.isFavorite(channel.channelId);
-		});
-	});
-
-	function editChannel() {
-		goto(`/newsmix/channel/${channel.channelId}/edit`);
+	let shared = $state(false);
+	async function share() {
+		const url = `${location.origin}/newsmix/channel/${channel.username ? `@${channel.username}` : channel.channelId}`;
+		try {
+			if (navigator.share) {
+				await navigator.share({ title: channel.name, url });
+				return;
+			}
+			await navigator.clipboard.writeText(url);
+			shared = true;
+			setTimeout(() => (shared = false), 2000);
+		} catch {
+			// Cancelled by the user, or no clipboard access: nothing to report.
+		}
 	}
 
-	function toggleFavorite() {
-		favoritesStore.toggle(channel.channelId);
-		isFavorite = favoritesStore.isFavorite(channel.channelId);
-	}
-
-	function getBiasLabel(biasValue: string): string {
-		return BIAS_MAP[biasValue] || biasValue;
-	}
+	const yesNo = (value: boolean | null) => (value ? m.nmYes() : m.nmNo());
 </script>
 
-<svelte:head>
-	<title>{channel.channelName} - Channel Details</title>
-	<meta
-		name="description"
-		content={data.note?.paragraphs[0] ??
-			channel.description ??
-			`Details for ${channel.channelName}`}
-	/>
-	<meta name="view-transition" content="same-origin" />
-</svelte:head>
-
-<!-- Back Button -->
-<div class="mb-8 flex items-center justify-between">
-	<div class="flex items-center gap-2">
-		<button
-			onclick={toggleFavorite}
-			class="group inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-[var(--ink)] transition-colors {isFavorite
-				? 'border-red-500/40 bg-red-500/10 hover:border-red-500/60 hover:bg-red-500/20'
-				: 'border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] hover:bg-[var(--bg-2)]'}"
-			title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-		>
-			{#if isFavorite}
-				<FluentHeart24Filled class="size-4 text-[var(--strong)]" />
-			{:else}
-				<FluentHeart24Regular class="size-4" />
-			{/if}
-			<span class="text-sm font-medium">{isFavorite ? 'Favorited' : 'Favorite'}</span>
-		</button>
-
-		<a
-			href="/newsmix/network"
-			class="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
-		>
-			<IconNetwork class="size-4" aria-hidden="true" />
-			<span class="text-sm font-medium">Network</span>
-		</a>
-
-		<button
-			onclick={editChannel}
-			class="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
-		>
-			<FluentEdit24Regular class="size-4" />
-			<span class="text-sm font-medium">Edit</span>
-		</button>
-	</div>
-</div>
-
-<!-- Channel Header Card -->
-<div
-	class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-8"
-	style="view-transition-name: channel-{channel.channelId}"
->
-	<div class="flex flex-col items-center gap-6 text-center">
-		<ChannelAvatar
-			username={channel.username}
-			avatarUrl={channel.avatar}
-			alt={channel.channelName}
-			size="lg"
-			priority={true}
-		/>
-
-		<!-- Channel Info -->
-		<div class="space-y-3">
-			<h1 class="text-3xl font-bold text-[var(--ink)]">
-				{channel.displayName}
-			</h1>
-			<div class="flex flex-col items-center gap-2">
-				{#if channel.username}
-					<p class="text-[var(--muted)]">
-						@{channel.username}
-					</p>
-				{/if}
-				{#if channel.bias}
-					<div class="flex items-center gap-2 text-[var(--muted)]">
-						<span class="text-sm">Region:</span>
-						<span class="text-sm font-medium">{getBiasLabel(channel.bias)}</span>
-					</div>
-				{/if}
-				{#if channelLanguage(channel.username, channel.language)}
-					<div class="flex items-center gap-2 text-[var(--muted)]">
-						<span class="text-sm">Language:</span>
-						<span class="text-sm font-medium">
-							{channelLanguage(channel.username, channel.language)}
-						</span>
-					</div>
-				{/if}
-				{#if channel.description}
-					<p class="max-w-md text-sm text-[var(--muted)]">{channel.description}</p>
-				{/if}
-			</div>
-		</div>
-	</div>
-</div>
-
-<!-- Editorial context and registry metadata -->
-<section class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
-	<h2 class="mb-3 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
-		{data.note?.heading ?? 'About this source'}
-	</h2>
-	{#if data.note}
-		{#each data.note.paragraphs as paragraph}
-			<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{paragraph}</p>
-		{/each}
-		<div class="mt-4 flex flex-wrap gap-2">
-			{#each data.note.topics as topic (topic)}
-				<span class="badge badge-outline badge-sm">{topic}</span>
-			{/each}
-		</div>
-	{:else if channel.description}
-		<p class="text-sm leading-relaxed text-[var(--muted)]">{channel.description}</p>
-	{:else}
-		<p class="text-sm leading-relaxed text-[var(--muted)]">
-			Tracked source in the Newsmix registry. No editorial notes have been added yet.
-		</p>
-	{/if}
-	<dl class="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm sm:grid-cols-4">
-		<div>
-			<dt class="text-[var(--muted)]">Channel ID</dt>
-			<dd class="font-mono text-xs text-[var(--ink)]">{channel.channelId}</dd>
-		</div>
-	</dl>
-</section>
-
-<!-- Statistics: citation graph numbers for every channel, TGStat figures for MN_DE -->
-<section class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
-	<h2 class="mb-4 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">Statistics</h2>
-	<dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-		<div>
-			<dt class="text-[var(--muted)]">Posts tracked</dt>
-			<dd class="font-semibold text-[var(--ink)]">{data.stats.posts.toLocaleString()}</dd>
-		</div>
-		<div>
-			<dt class="text-[var(--muted)]">Times cited</dt>
-			<dd class="font-semibold text-[var(--ink)]">{data.stats.cited.toLocaleString()}</dd>
-		</div>
-		<div>
-			<dt class="text-[var(--muted)]">Times citing</dt>
-			<dd class="font-semibold text-[var(--ink)]">{data.stats.citing.toLocaleString()}</dd>
-		</div>
-		{#if data.channelStats}
-			<div>
-				<dt class="text-[var(--muted)]">Subscribers</dt>
-				<dd class="font-semibold text-[var(--ink)]">
-					{data.channelStats.subscribers.toLocaleString()}
-				</dd>
-			</div>
-		{/if}
-	</dl>
-	{#if data.channelStats}
-		<div class="mt-4 border-t border-[var(--line)] pt-4 text-sm text-[var(--muted)]">
-			<p>
-				{data.channelStats.rank} · Citation index {data.channelStats.citationIndex} ·
-				{data.channelStats.mentioningChannels} channels mentioning ·
-				{data.channelStats.mentions.toLocaleString()} mentions ·
-				{data.channelStats.forwards.toLocaleString()} forwards
-			</p>
-			<a
-				href={data.channelStats.url}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="mt-2 inline-block text-primary hover:underline"
-			>
-				All channel figures on Newsmix · as of {data.channelStats.asOf}
-			</a>
-		</div>
-	{/if}
-</section>
-
-{#if data.admin}
-	{@const admin = data.admin}
-	<div class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
-		<h2 class="mb-4 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
-			Admin Info
-		</h2>
-		<dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
-			<div>
-				<dt class="text-[var(--muted)]">Rating</dt>
-				<dd class="text-[var(--ink)]">{admin.rating ?? '—'}</dd>
-			</div>
-			<div>
-				<dt class="text-[var(--muted)]">Active</dt>
-				<dd class="text-[var(--ink)]">{admin.isActive ? 'Yes' : 'No'}</dd>
-			</div>
-			<div>
-				<dt class="text-[var(--muted)]">Spread</dt>
-				<dd class="text-[var(--ink)]">{admin.isSpread ? 'Yes' : 'No'}</dd>
-			</div>
-			<div>
-				<dt class="text-[var(--muted)]">Destination</dt>
-				<dd class="text-[var(--ink)]">{admin.destinationName ?? '—'}</dd>
-			</div>
-			<div>
-				<dt class="text-[var(--muted)]">Posting Account</dt>
-				<dd class="text-[var(--ink)]">{admin.accountName ?? '—'}</dd>
-			</div>
-		</dl>
-	</div>
-{/if}
-
-<!-- Action Buttons -->
-<div class="space-y-3">
-	{#if channel.username}
-		<a
-			href={`https://t.me/${channel.username}`}
-			target="_blank"
-			rel="noopener noreferrer"
-			class="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-6 py-4 font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
-		>
-			<SimpleIconsTelegram class="size-5" />
-			Open in Telegram
-		</a>
-	{:else if channel.invite}
-		<a
-			href={`https://t.me/+${channel.invite}`}
-			target="_blank"
-			rel="noopener noreferrer"
-			class="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-6 py-4 font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
-		>
-			<SimpleIconsTelegram class="size-5" />
-			Join Channel
-		</a>
-	{:else}
-		<div
-			class="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--card)] px-6 py-4 font-medium text-[var(--muted)]"
-		>
-			<SimpleIconsTelegram class="size-5" />
-			Channel can't be joined currently.
-		</div>
-	{/if}
-</div>
-
-<CitationFlow
-	name={channel.displayName}
-	incoming={data.incoming}
-	outgoing={data.outgoing}
-	cited={data.stats.cited}
-	citing={data.stats.citing}
+<SeoHead
+	title={m.nmChannelTitle({ name: channel.name })}
+	description={about}
+	path="/newsmix/channel/{channel.channelId}"
 />
 
-<!-- Similar channels cover the same region, ordered by rating. -->
-<section class="mt-8">
-	<h2 class="text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
-		Similar channels
-	</h2>
-	<p class="mt-1 text-xs text-[var(--muted)]">Other channels from the same region</p>
-	<div class="mt-3 flex flex-wrap gap-2">
-		{#each data.similar as item (item.channelId)}
-			<a
-				href={`/newsmix/channel/${item.channelId}`}
-				class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-sm text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-2)]"
-			>
-				{item.name}
-				{#if item.rating}
-					<span class="badge badge-sm">{item.rating}</span>
+<article class="space-y-5">
+	{#if page.url.searchParams.has('suggested')}
+		<div role="status" class="alert rounded-box alert-success">
+			<IconCircleCheck class="size-5" aria-hidden="true" />
+			<span class="text-sm">{m.nmEditSubmitted()}</span>
+		</div>
+	{/if}
+	<header class="tg-panel overflow-hidden">
+		<div class="nm-hero h-16 sm:h-20" aria-hidden="true"></div>
+		<div class="-mt-12 flex flex-col items-center gap-3 px-5 pb-5 text-center sm:-mt-14">
+			<span class="rounded-full ring-4 ring-base-200">
+				<ChannelAvatar
+					name={channel.name}
+					username={channel.username}
+					avatarUrl={channel.avatar}
+					size="xl"
+					priority
+					transitionId={channel.channelId}
+				/>
+			</span>
+			<div class="min-w-0">
+				<h1 class="text-2xl font-extrabold tracking-tight break-words sm:text-3xl">
+					{channel.name}
+				</h1>
+				{#if channel.username}
+					<p class="mt-0.5 text-base-content/60">@{channel.username}</p>
 				{/if}
-			</a>
+			</div>
+			<div class="flex flex-wrap justify-center gap-2 text-sm">
+				{#if channel.region}
+					<span class="badge badge-outline">
+						{#if flag}<span aria-hidden="true">{flag}</span>{/if}
+						{regionName(channel.region, locale)}
+					</span>
+				{/if}
+				{#if channel.language}
+					<span class="badge badge-outline">{channel.language}</span>
+				{/if}
+				{#if !channel.username}
+					<span class="badge badge-outline">
+						<IconLock class="size-3" aria-hidden="true" />{m.nmPrivate()}
+					</span>
+				{/if}
+			</div>
+			<div class="mt-1 flex flex-wrap justify-center gap-2">
+				{#if telegram}
+					<a
+						href={telegram}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn rounded-full btn-primary btn-sm sm:btn-md"
+					>
+						<IconSend class="size-4" aria-hidden="true" />
+						{channel.username ? m.nmOpenTelegram() : m.nmJoinChannel()}
+					</a>
+				{/if}
+				<FavoriteButton channelId={channel.channelId} name={channel.name} variant="button" />
+				<button type="button" class="btn rounded-full btn-outline btn-sm sm:btn-md" onclick={share}>
+					{#if shared}
+						<IconCheck class="size-4" aria-hidden="true" />{m.nmLinkCopied()}
+					{:else}
+						<IconShare class="size-4" aria-hidden="true" />{m.nmShare()}
+					{/if}
+				</button>
+				<a
+					href="/newsmix/channel/{channel.channelId}/edit"
+					class="btn rounded-full btn-ghost btn-sm sm:btn-md"
+				>
+					<IconPencil class="size-4" aria-hidden="true" />
+					{data.canModerate ? m.nmEdit() : m.nmSuggestEdit()}
+				</a>
+			</div>
+			{#if !telegram}
+				<p class="text-sm text-base-content/60">{m.nmNotJoinable()}</p>
+			{/if}
+		</div>
+	</header>
+
+	<section aria-labelledby="nm-figures">
+		<h2 id="nm-figures" class="sr-only">{m.nmFigures()}</h2>
+		<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+			<div class="nm-stat">
+				<dt>{m.nmPostsTracked()}</dt>
+				<dd>{full(data.stats.posts, locale)}</dd>
+			</div>
+			<div class="nm-stat">
+				<dt>{m.nmTimesCited()}</dt>
+				<dd>{full(data.stats.cited, locale)}</dd>
+			</div>
+			<div class="nm-stat">
+				<dt>{m.nmTimesCiting()}</dt>
+				<dd>{full(data.stats.citing, locale)}</dd>
+			</div>
+			{#if data.reach}
+				<div class="nm-stat">
+					<dt>{m.nmSubscribers()}</dt>
+					<dd>
+						{#await data.reach}
+							<span class="inline-block h-7 w-20 animate-pulse rounded bg-base-300/60"></span>
+						{:then reach}
+							{reach ? full(reach.subscribers, locale) : '—'}
+						{/await}
+					</dd>
+				</div>
+			{/if}
+		</dl>
+	</section>
+
+	<section class="tg-panel p-5" aria-labelledby="nm-about">
+		<h2 id="nm-about" class="nm-section-title">{data.note?.heading ?? m.nmAboutTitle()}</h2>
+		{#if data.note}
+			{#each data.note.paragraphs as paragraph, i (i)}
+				<p class="mt-2 text-sm leading-relaxed text-base-content/75">{paragraph}</p>
+			{/each}
+			<div class="mt-3 flex flex-wrap gap-2">
+				{#each data.note.topics as topic (topic)}
+					<span class="badge badge-soft badge-sm badge-primary">{topic}</span>
+				{/each}
+			</div>
 		{:else}
-			<p class="text-sm text-[var(--muted)]">No similar channels yet.</p>
-		{/each}
-	</div>
-</section>
+			<p class="mt-2 text-sm leading-relaxed text-base-content/75">{about}</p>
+		{/if}
+		{#if data.reach}
+			{#await data.reach then reach}
+				{#if reach}
+					<p class="mt-4 border-t border-base-300/60 pt-4 text-sm text-base-content/70">
+						{m.nmReachLine({
+							rank: reach.rank,
+							index: reach.citationIndex,
+							channels: full(reach.mentioningChannels, locale),
+							mentions: full(reach.mentions, locale),
+							forwards: full(reach.forwards, locale)
+						})}
+						<a href="/newsmix/stats" class="ml-1 link link-primary">
+							{m.nmReachMore({ date: reach.asOf })}
+						</a>
+					</p>
+				{/if}
+			{/await}
+		{/if}
+		<p class="mt-4 text-xs text-base-content/50">
+			{m.nmChannelId()} <span class="font-mono">{channel.channelId}</span>
+		</p>
+	</section>
+
+	<section class="tg-panel p-5" aria-labelledby="nm-citations">
+		<h2 id="nm-citations" class="nm-section-title">{m.nmCitationsTitle()}</h2>
+		<p class="mt-1 mb-4 text-xs text-base-content/60">{m.nmCitationsText()}</p>
+		<CitationFlow incoming={data.incoming} outgoing={data.outgoing} />
+		<a href="/newsmix/network" class="mt-4 inline-block link text-sm link-primary">
+			{m.nmOpenNetwork()}
+		</a>
+	</section>
+
+	{#if data.admin}
+		{@const admin = data.admin}
+		<section class="tg-panel border-warning/40 p-5" aria-labelledby="nm-admin">
+			<h2 id="nm-admin" class="nm-section-title flex items-center gap-1.5">
+				<IconShield class="size-4 text-warning" aria-hidden="true" />{m.nmAdminInfo()}
+			</h2>
+			<dl class="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+				<div>
+					<dt class="text-base-content/60">{m.nmRating()}</dt>
+					<dd class="font-mono">{admin.rating ?? '—'}</dd>
+				</div>
+				<div>
+					<dt class="text-base-content/60">{m.nmActive()}</dt>
+					<dd>{yesNo(admin.isActive)}</dd>
+				</div>
+				<div>
+					<dt class="text-base-content/60">{m.nmSpread()}</dt>
+					<dd>{yesNo(admin.isSpread)}</dd>
+				</div>
+				<div>
+					<dt class="text-base-content/60">{m.nmDestination()}</dt>
+					<dd>{admin.destinationName ?? '—'}</dd>
+				</div>
+				<div>
+					<dt class="text-base-content/60">{m.nmPostingAccount()}</dt>
+					<dd>{admin.accountName ?? '—'}</dd>
+				</div>
+			</dl>
+		</section>
+	{/if}
+
+	<section aria-labelledby="nm-similar">
+		<h2 id="nm-similar" class="nm-section-title mb-1">{m.nmSimilarTitle()}</h2>
+		<p class="mb-3 text-xs text-base-content/60">{m.nmSimilarText()}</p>
+		{#if data.similar.length}
+			<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
+				{#each data.similar as item (item.channelId)}
+					<ChannelCard channel={item} />
+				{/each}
+			</ul>
+		{:else}
+			<p class="tg-panel px-4 py-6 text-center text-sm text-base-content/60">
+				{m.nmSimilarEmpty()}
+			</p>
+		{/if}
+	</section>
+</article>
+
+<style>
+	.nm-hero {
+		background:
+			radial-gradient(
+				120% 140% at 20% 0%,
+				color-mix(in oklab, var(--color-primary) 35%, transparent),
+				transparent 70%
+			),
+			radial-gradient(
+				120% 140% at 90% 10%,
+				color-mix(in oklab, var(--color-accent) 25%, transparent),
+				transparent 70%
+			);
+	}
+	.nm-section-title {
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+	}
+	.nm-stat {
+		border-radius: var(--radius-box);
+		border: 1px solid color-mix(in oklab, var(--color-base-300) 60%, transparent);
+		background: var(--color-base-200);
+		padding: 0.875rem 1rem;
+	}
+	.nm-stat dt {
+		font-size: 0.75rem;
+		color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+	}
+	.nm-stat dd {
+		margin-top: 0.125rem;
+		font-family: ui-monospace, monospace;
+		font-size: 1.375rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+</style>
