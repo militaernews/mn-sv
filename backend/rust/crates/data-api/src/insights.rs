@@ -12,7 +12,7 @@ use axum::response::Response;
 use serde_json::{json, Value};
 use sqlx::Row;
 
-use crate::dbutil::{all, rows_to_json, ApiResult};
+use crate::dbutil::{all, rows_to_json, ApiResult, Rows};
 use crate::AppState;
 use mn_core::http;
 
@@ -185,6 +185,42 @@ pub fn daily_last(samples: &[(String, i64, i64)]) -> HashMap<String, Vec<(i64, i
     days
 }
 
+/// Tables filled by the collector's crawler. They may not exist yet on a fresh
+/// database, so every query against them goes through [`optional`].
+const CRAWLER_TABLES: [&str; 3] = ["mn_source_profiles", "mn_source_links", "mn_source_posts_daily"];
+
+async fn has_table(state: &AppState, table: &str) -> ApiResult<bool> {
+    debug_assert!(CRAWLER_TABLES.contains(&table));
+    let rows = all(state, "select to_regclass($1) is not null", vec![json!(table)]).await?;
+    Ok(rows.first().map(|row| row.get::<bool, _>(0)).unwrap_or(false))
+}
+
+/// Rows of `sql`, or none when `table` does not exist yet.
+async fn optional(state: &AppState, table: &str, sql: &str) -> ApiResult<Rows> {
+    if has_table(state, table).await? { all(state, sql, vec![]).await } else { Ok(Vec::new()) }
+}
+
+/// Links between tracked sources: forwards and mentions found by the crawler,
+/// merged with the mentions in collected posts (the larger mention count wins,
+/// as both see the same `t.me` links).
+pub async fn edges(state: &AppState) -> ApiResult<Rows> {
+    if !has_table(state, "mn_source_links").await? {
+        return all(state,
+            "select citing_id, cited_id, 0::bigint as forwards, weight::bigint as mentions, weight::bigint as weight
+             from citation_edges", vec![]).await;
+    }
+    all(state,
+        "select coalesce(c.citing_id, l.from_channel_id) as citing_id,
+                coalesce(c.cited_id, l.to_channel_id) as cited_id,
+                coalesce(l.forwards, 0)::bigint as forwards,
+                greatest(coalesce(c.weight, 0), coalesce(l.mentions, 0))::bigint as mentions,
+                (coalesce(l.forwards, 0) + greatest(coalesce(c.weight, 0), coalesce(l.mentions, 0)))::bigint as weight
+         from citation_edges c
+         full join (select from_channel_id, to_channel_id, forwards, mentions from mn_source_links
+                    where to_channel_id in (select channel_id from sources)) l
+           on l.from_channel_id = c.citing_id and l.to_channel_id = c.cited_id", vec![]).await
+}
+
 /// Everything the stats page shows, in one response.
 pub async fn overview(state: &AppState) -> ApiResult<Response> {
     let sources = all(state,
@@ -199,29 +235,13 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
         "select coalesce(nullif(language, ''), '') as language, count(*) as sources from sources
          where is_active group by 1 order by 2 desc", vec![]).await?;
     let posts = all(state,
-        "select count(*) as total, count(created_at) as dated,
-                count(*) filter (where destination is not null) as forwarded,
-                count(*) filter (where created_at >= now() - interval '1 day') as day,
-                count(*) filter (where created_at >= now() - interval '7 days') as week,
-                extract(epoch from min(created_at))::bigint as since
-         from posts", vec![]).await?;
-    let daily = all(state,
-        "select extract(epoch from date_trunc('day', created_at))::bigint as day,
-                count(*) as collected, count(destination) as forwarded
-         from posts where created_at >= now() - interval '30 days'
-         group by 1 order by 1", vec![]).await?;
+        "select count(*) as total, count(*) filter (where destination is not null) as forwarded from posts",
+        vec![]).await?;
     let feeds = all(state,
         "select d.channel_id as \"channelId\", d.name, count(p.destination) as posts,
-                count(p.destination) filter (where p.created_at >= now() - interval '7 days') as week,
                 (select count(*) from sources s where s.destination = d.channel_id and s.is_active) as sources
          from destinations d left join posts p on p.destination = d.channel_id
          group by d.channel_id, d.name order by posts desc", vec![]).await?;
-    let top_recent = all(state,
-        "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
-                s.username, s.bias, count(*) as posts
-         from posts p join sources s on s.channel_id = p.source_channel_id
-         where p.created_at >= now() - interval '30 days'
-         group by 1, 2, 3, 4 order by posts desc limit 10", vec![]).await?;
     let top_all = all(state,
         "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
                 s.username, s.bias, c.posts
@@ -230,6 +250,29 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
     let citations = all(state,
         "select count(*) as links, coalesce(sum(weight), 0)::bigint as mentions,
                 count(distinct cited_id) as cited from citation_edges", vec![]).await?;
+
+    // What the tracked sources publish themselves, from the crawler.
+    let daily = optional(state, "mn_source_posts_daily",
+        "select extract(epoch from day)::bigint as day, sum(posts)::bigint as posts,
+                sum(forwards)::bigint as forwards
+         from mn_source_posts_daily where day >= current_date - 30 and day < current_date
+         group by day order by day").await?;
+    let top_recent = optional(state, "mn_source_posts_daily",
+        "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
+                s.username, s.bias, sum(d.posts)::bigint as posts
+         from mn_source_posts_daily d join sources s on s.channel_id = d.channel_id
+         where d.day >= current_date - 30
+         group by 1, 2, 3, 4 order by posts desc limit 10").await?;
+    let reach = optional(state, "mn_source_profiles",
+        "select count(*) as profiled, coalesce(sum(p.subscribers), 0)::bigint as subscribers,
+                avg(p.forward_share)::float8 as \"forwardShare\"
+         from mn_source_profiles p join sources s on s.channel_id = p.channel_id where s.is_active").await?;
+    let untracked = optional(state, "mn_source_links",
+        "select to_channel_id as \"channelId\", max(to_username) as username, max(to_title) as title,
+                sum(forwards)::bigint as forwards, sum(mentions)::bigint as mentions,
+                count(*)::bigint as sources
+         from mn_source_links where to_channel_id not in (select channel_id from sources)
+         group by to_channel_id order by sum(forwards + mentions) desc limit 10").await?;
 
     let since = chrono::Utc::now().timestamp() - 30 * 86_400;
     let samples = all(state,
@@ -247,27 +290,38 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
         })
         .collect();
 
-    let first = |rows: &Vec<sqlx::postgres::PgRow>| rows.first().map(crate::dbutil::row_to_json).unwrap_or(Value::Null);
+    let first = |rows: &Rows| rows.first().map(crate::dbutil::row_to_json).unwrap_or(Value::Null);
     Ok(http::ok(json!({
         "sources": first(&sources),
         "regions": rows_to_json(&regions),
         "languages": rows_to_json(&languages),
         "posts": first(&posts),
+        "reach": first(&reach),
         "daily": rows_to_json(&daily),
         "feeds": rows_to_json(&feeds),
         "topRecent": rows_to_json(&top_recent),
         "topAll": rows_to_json(&top_all),
+        "untracked": rows_to_json(&untracked),
         "citations": first(&citations),
         "subscribers": Value::Object(trends),
     })))
 }
 
-/// Measured signals for every source with recent posts.
-pub async fn signals(state: &AppState) -> ApiResult<Vec<sqlx::postgres::PgRow>> {
+/// Measured signals per source: the corroboration figures computed here plus
+/// the crawler's profile (audience, posting rate, share of forwards).
+pub async fn signals(state: &AppState) -> ApiResult<Rows> {
+    if !has_table(state, "mn_source_profiles").await? {
+        return all(state,
+            "select channel_id as \"channelId\", posts, corroborated, sourced, window_days as \"windowDays\",
+                    extract(epoch from computed_at)::bigint as \"computedAt\"
+             from source_signals", vec![]).await;
+    }
     all(state,
-        "select channel_id as \"channelId\", posts, corroborated, sourced, window_days as \"windowDays\",
-                extract(epoch from computed_at)::bigint as \"computedAt\"
-         from source_signals", vec![]).await
+        "select coalesce(g.channel_id, p.channel_id) as \"channelId\", g.posts, g.corroborated, g.sourced,
+                g.window_days as \"windowDays\", extract(epoch from g.computed_at)::bigint as \"computedAt\",
+                p.subscribers, p.posts_per_day::float8 as \"postsPerDay\",
+                p.forward_share::float8 as \"forwardShare\", p.last_post_at as \"lastPostAt\"
+         from source_signals g full join mn_source_profiles p on p.channel_id = g.channel_id", vec![]).await
 }
 
 #[cfg(test)]
