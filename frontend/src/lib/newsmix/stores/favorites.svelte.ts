@@ -1,99 +1,54 @@
-// src/lib/stores/favorites.svelte.ts
-const FAVORITES_KEY = 'telegram_channel_favorites';
+/** Favourite channels of the signed-in viewer.
+ *
+ * Newsmix is only reachable when signed in, so favourites live on the account.
+ * The layout hands over the saved ids; toggles update the UI at once and roll
+ * back if the server refuses. */
+import { SvelteSet } from 'svelte/reactivity';
 
-function createFavoritesStore() {
-	let favorites = $state<Set<number>>(new Set());
-	let initialized = false;
-	let currentUser: string | null = null;
+class FavoritesStore {
+	#ids = new SvelteSet<number>();
+	/** True once the account's ids arrived. */
+	ready = $state(false);
+	/** Set when the last toggle could not be saved. */
+	failed = $state(false);
 
-	function loadFromLocalStorage() {
-		if (typeof window === 'undefined') return;
+	get count(): number {
+		return this.#ids.size;
+	}
+
+	get ids(): number[] {
+		return [...this.#ids];
+	}
+
+	has(channelId: number): boolean {
+		return this.#ids.has(channelId);
+	}
+
+	hydrate(ids: readonly number[]): void {
+		this.#ids.clear();
+		for (const id of ids) this.#ids.add(Number(id));
+		this.ready = true;
+	}
+
+	async toggle(channelId: number): Promise<boolean> {
+		const add = !this.#ids.has(channelId);
+		if (add) this.#ids.add(channelId);
+		else this.#ids.delete(channelId);
+		this.failed = false;
 		try {
-			const stored = localStorage.getItem(FAVORITES_KEY);
-			if (stored) favorites = new Set(JSON.parse(stored) as number[]);
-		} catch (error) {
-			console.error('Failed to load favorites from localStorage:', error);
-		}
-	}
-
-	function saveToLocalStorage() {
-		if (typeof window === 'undefined') return;
-		try {
-			localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(favorites)));
-		} catch (error) {
-			console.error('Failed to save favorites to localStorage:', error);
-		}
-	}
-
-	function initialize() {
-		if (!initialized && typeof window !== 'undefined') {
-			loadFromLocalStorage();
-			initialized = true;
-		}
-	}
-
-	/** Signed-in users keep favorites on their account; guests keep them locally. */
-	async function hydrate(user: string | null) {
-		currentUser = user;
-		initialized = true;
-		if (user) {
-			try {
-				const response = await fetch('/newsmix/api/favorites');
-				if (response.ok) {
-					const data = (await response.json()) as { ids: number[] };
-					favorites = new Set(data.ids ?? []);
-					saveToLocalStorage();
-					return;
-				}
-			} catch (error) {
-				console.error('Failed to load account favorites:', error);
-			}
-		}
-		loadFromLocalStorage();
-	}
-
-	function toggle(channelId: number) {
-		initialize();
-		const add = !favorites.has(channelId);
-		if (add) favorites.add(channelId);
-		else favorites.delete(channelId);
-		saveToLocalStorage();
-		if (currentUser) {
-			void fetch('/newsmix/api/favorites', {
+			const response = await fetch('/newsmix/api/favorites', {
 				method: add ? 'POST' : 'DELETE',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ channelId })
-			}).catch((error) => console.error('Failed to save favorite:', error));
+			});
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		} catch {
+			if (add) this.#ids.delete(channelId);
+			else this.#ids.add(channelId);
+			this.failed = true;
 		}
+		return this.#ids.has(channelId);
 	}
-
-	function isFavorite(channelId: number): boolean {
-		initialize();
-		return favorites.has(channelId);
-	}
-
-	function getCount(): number {
-		initialize();
-		return favorites.size;
-	}
-
-	function getIds(): number[] {
-		initialize();
-		return Array.from(favorites);
-	}
-
-	return {
-		get count() {
-			return getCount();
-		},
-		get ids() {
-			return getIds();
-		},
-		toggle,
-		isFavorite,
-		initialize,
-		hydrate
-	};
 }
 
-export const favoritesStore = createFavoritesStore();
+export const favorites = new FavoritesStore();

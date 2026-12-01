@@ -1,264 +1,359 @@
-<!-- src/routes/(authorized)/pending/+page.svelte -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import FluentEmojiCheckMark from '~icons/fluent-emoji/check-mark';
-	import FluentEmojiCrossMark from '~icons/fluent-emoji/cross-mark';
-	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
+	import { fade } from 'svelte/transition';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import IconCheck from '~icons/lucide/check';
+	import IconX from '~icons/lucide/x';
+	import IconInbox from '~icons/lucide/inbox';
+	import IconCircleAlert from '~icons/lucide/circle-alert';
+	import SeoHead from '#lib/SeoHead.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDateTime } from '#lib/date.js';
+	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
+	import { regionName } from '#lib/newsmix/regions.js';
+	import type { PageProps } from './$types';
 
-	let { data } = $props();
+	let { data, form }: PageProps = $props();
 
-	function formatValue(value: any): string {
-		if (value === null || value === undefined) return 'Not set';
-		if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-		return value.toString();
+	const locale = $derived(localeState.value);
+	const out = $derived(prefersReducedMotion.current ? { duration: 0 } : { duration: 160 });
+	let busy = $state<string | null>(null);
+
+	const STATUS: Record<string, () => string> = {
+		pending: () => m.nmStatusPending(),
+		approved: () => m.nmStatusApproved(),
+		rejected: () => m.nmStatusRejected()
+	};
+	const statusLabel = (status: string) => STATUS[status]?.() ?? status;
+	const statusClass = (status: string) =>
+		status === 'approved'
+			? 'badge-success'
+			: status === 'rejected'
+				? 'badge-error'
+				: 'badge-warning';
+
+	const ERRORS: Record<string, () => string> = {
+		'not-found': () => m.nmReviewNotFound(),
+		'approve-failed': () => m.nmReviewApproveFailed(),
+		'approve-creation-failed': () => m.nmReviewCreationFailed()
+	};
+
+	const show = (value: string | null | undefined) => value || m.nmNotSet();
+	const region = (value: string | null | undefined) =>
+		value ? regionName(value, locale) : m.nmNotSet();
+
+	type Edit = (typeof data.edits)[number];
+	function changes(edit: Edit) {
+		const rows: { label: string; from: string; to: string }[] = [];
+		const field = (
+			label: string,
+			from: string | null | undefined,
+			to: string | null | undefined,
+			format = show
+		) => {
+			if (to !== null && to !== undefined && to !== from)
+				rows.push({ label, from: format(from), to: format(to) });
+		};
+		field(m.nmFieldName(), edit.current.channelName, edit.proposed.channelName);
+		field(m.nmFieldUsername(), edit.current.username, edit.proposed.username);
+		field(m.nmFieldRegion(), edit.current.bias, edit.proposed.bias, region);
+		field(m.nmFieldInvite(), edit.current.invite, edit.proposed.invite);
+		return rows;
 	}
 
-	interface DiffField {
-		label: string;
-		oldValue: any;
-		newValue: any;
-		hasChanged: boolean;
-		type?: 'text' | 'array' | 'avatar';
-	}
-
-	function parseBloats(bloatsJson: string | null): string[] {
-		if (!bloatsJson) return [];
-		try {
-			return JSON.parse(bloatsJson);
-		} catch {
-			return [];
-		}
-	}
-
-	function getChanges(
-		edit: any,
-		source: any,
-		sourceAvatarUrl: string | null,
-		editAvatarUrl: string | null
-	): DiffField[] {
-		const fields: DiffField[] = [
-			{
-				label: 'Channel Name',
-				oldValue: source.channelName,
-				newValue: edit.channelName,
-				hasChanged: edit.channelName !== null && edit.channelName !== source.channelName,
-				type: 'text'
-			},
-			{
-				label: 'Username',
-				oldValue: source.username,
-				newValue: edit.username,
-				hasChanged: edit.username !== null && edit.username !== source.username,
-				type: 'text'
-			},
-			{
-				label: 'Bias',
-				oldValue: source.bias,
-				newValue: edit.bias,
-				hasChanged: edit.bias !== null && edit.bias !== source.bias,
-				type: 'text'
-			},
-			{
-				label: 'Invite Link',
-				oldValue: source.invite,
-				newValue: edit.invite,
-				hasChanged: edit.invite !== null && edit.invite !== source.invite,
-				type: 'text'
-			}
-		];
-
-		// Add avatar comparison if present in edit
-		if (edit.avatar !== null) {
-			fields.push({
-				label: 'Avatar',
-				oldValue: { url: sourceAvatarUrl, username: source.username, name: source.channelName },
-				newValue: {
-					url: editAvatarUrl,
-					username: edit.username || source.username,
-					name: edit.channelName || source.channelName
-				},
-				hasChanged: edit.avatar !== source.avatar,
-				type: 'avatar'
-			});
-		}
-
-		// Add bloats comparison if present in edit
-		if (edit.bloats !== null) {
-			const newBloats = parseBloats(edit.bloats);
-			const oldBloats: string[] = []; // We'd need to fetch existing bloats, for now show as new
-
-			fields.push({
-				label: 'Bloat Patterns',
-				oldValue: oldBloats,
-				newValue: newBloats,
-				hasChanged: true,
-				type: 'array'
-			});
-		}
-
-		return fields.filter((f) => f.hasChanged);
-	}
+	/** Keep the button busy while an action runs, then refresh the list. */
+	const act = (key: string) => () => {
+		busy = key;
+		return async ({ update }: { update: () => Promise<void> }) => {
+			await update();
+			busy = null;
+		};
+	};
 </script>
 
-<div class="container mx-auto max-w-6xl px-4 py-8">
-	<h1 class="mb-8 text-3xl font-bold text-[var(--ink)]">
-		{data.isAdmin ? 'Pending Edits' : 'My Pending Edits'}
+<SeoHead
+	title={data.canModerate ? m.nmReviewTitle() : m.nmSubmissionsTitle()}
+	description={data.canModerate ? m.nmReviewText() : m.nmSubmissionsText()}
+	path="/newsmix/pending"
+/>
+
+<header class="mb-4">
+	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+		{data.canModerate ? m.nmReviewTitle() : m.nmSubmissionsTitle()}
 	</h1>
+	<p class="mt-1 text-sm text-base-content/60">
+		{data.canModerate ? m.nmReviewText() : m.nmSubmissionsText()}
+	</p>
+</header>
 
-	{#if data.pendingEdits.length === 0}
-		<p class="text-[var(--muted)]">
-			{data.isAdmin ? 'No pending edits to review.' : 'You have no pending edits awaiting review.'}
-		</p>
-	{:else}
-		<div class="space-y-6">
-			{#each data.pendingEdits as { edit, source, user, sourceAvatarUrl, editAvatarUrl }}
-				{@const changes = getChanges(edit, source, sourceAvatarUrl, editAvatarUrl)}
-				<div class="rounded-lg border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-sm">
-					<div class="mb-4 flex items-start justify-between">
-						<div>
-							<h3 class="text-xl font-semibold text-[var(--ink)]">{source.channelName}</h3>
-							<p class="text-sm text-[var(--muted)]">
-								{#if data.isAdmin}
-									Submitted by {user.email} on {formatDateTime(edit.createdAt)}
-								{:else}
-									Submitted on {formatDateTime(edit.createdAt)}
-								{/if}
-							</p>
-							{#if !data.isAdmin}
-								<p class="mt-1 text-sm font-medium text-yellow-400">⏳ Awaiting admin review</p>
-							{/if}
-							<p class="text-sm font-medium text-blue-400">
-								{changes.length}
-								{changes.length === 1 ? 'change' : 'changes'} proposed
-							</p>
-						</div>
-						<a href="/newsmix/channel/{source.channelId}" class="text-blue-400 hover:text-blue-300">
-							View Channel
-						</a>
-					</div>
+{#if form && 'error' in form && form.error}
+	<div role="alert" class="mb-4 alert rounded-box alert-error">
+		<IconCircleAlert class="size-5" aria-hidden="true" />
+		<span class="text-sm">{ERRORS[form.error]?.() ?? m.nmLoadError()}</span>
+	</div>
+{/if}
 
-					<div class="mb-6 space-y-3">
-						{#each changes as change}
-							<div class="rounded-lg border border-[var(--line)] bg-black/20 p-4">
-								<h4 class="mb-3 font-semibold text-[var(--ink)]">{change.label}</h4>
-
-								{#if change.type === 'avatar'}
-									<div class="space-y-2">
-										<div
-											class="flex items-center gap-3 rounded border-l-4 border-red-500 bg-red-950/40 px-3 py-2"
-										>
-											<span class="font-mono text-xs text-[var(--strong)]">−</span>
-											{#if change.oldValue.url}
-												<ChannelAvatar
-													username={change.oldValue.username}
-													alt={change.oldValue.name}
-													avatarUrl={change.oldValue.url}
-													size="md"
-												/>
-											{:else}
-												<span class="text-sm text-red-200">No avatar</span>
-											{/if}
-										</div>
-										<div
-											class="flex items-center gap-3 rounded border-l-4 border-green-500 bg-green-950/40 px-3 py-2"
-										>
-											<span class="font-mono text-xs text-[var(--accent)]">+</span>
-											{#if change.newValue.url}
-												<ChannelAvatar
-													username={change.newValue.username}
-													alt={change.newValue.name}
-													avatarUrl={change.newValue.url}
-													size="md"
-												/>
-											{:else}
-												<span class="text-sm text-green-200">No avatar</span>
-											{/if}
-										</div>
-									</div>
-								{:else if change.type === 'array'}
-									<div class="space-y-2">
-										{#if Array.isArray(change.oldValue) && change.oldValue.length > 0}
-											<div class="rounded border-l-4 border-red-500 bg-red-950/40 px-3 py-2">
-												<span class="mb-2 block font-mono text-xs text-[var(--strong)]"
-													>− Removed:</span
-												>
-												<div class="space-y-1">
-													{#each change.oldValue as pattern}
-														<code class="block text-sm text-red-200">{pattern}</code>
-													{/each}
-												</div>
-											</div>
-										{/if}
-										{#if Array.isArray(change.newValue) && change.newValue.length > 0}
-											<div class="rounded border-l-4 border-green-500 bg-green-950/40 px-3 py-2">
-												<span class="mb-2 block font-mono text-xs text-[var(--accent)]"
-													>+ Added:</span
-												>
-												<div class="space-y-1">
-													{#each change.newValue as pattern}
-														<code class="block text-sm text-green-200">{pattern}</code>
-													{/each}
-												</div>
-											</div>
-										{:else if Array.isArray(change.newValue) && change.newValue.length === 0}
-											<div class="rounded border-l-4 border-yellow-500 bg-yellow-950/40 px-3 py-2">
-												<span class="text-sm text-yellow-200">All patterns removed</span>
-											</div>
-										{/if}
-									</div>
-								{:else}
-									<div class="space-y-2">
-										<div
-											class="flex items-start gap-3 rounded border-l-4 border-red-500 bg-red-950/40 px-3 py-2"
-										>
-											<span class="font-mono text-xs text-[var(--strong)]">−</span>
-											<span class="flex-1 text-sm text-red-200">{formatValue(change.oldValue)}</span
-											>
-										</div>
-										<div
-											class="flex items-start gap-3 rounded border-l-4 border-green-500 bg-green-950/40 px-3 py-2"
-										>
-											<span class="font-mono text-xs text-[var(--accent)]">+</span>
-											<span class="flex-1 text-sm text-green-200"
-												>{formatValue(change.newValue)}</span
-											>
-										</div>
-									</div>
-								{/if}
+{#if data.loadError}
+	<div role="alert" class="alert rounded-box alert-warning">
+		<IconCircleAlert class="size-5" aria-hidden="true" />
+		<span class="text-sm">{m.nmLoadError()}</span>
+	</div>
+{:else if data.canModerate}
+	<section class="mb-6" aria-labelledby="nm-new">
+		<h2 id="nm-new" class="mb-2 flex items-center gap-2 text-lg font-bold">
+			{m.nmReviewCreations()}
+			<span class="badge badge-sm">{data.creations.length}</span>
+		</h2>
+		{#if data.creations.length}
+			<ul class="space-y-3">
+				{#each data.creations as item (item.id)}
+					<li class="tg-panel p-4" out:fade={out}>
+						<div class="flex items-start gap-3">
+							<ChannelAvatar
+								name={item.channelName}
+								username={item.username}
+								avatarUrl={item.avatar}
+								size="md"
+							/>
+							<div class="min-w-0 flex-1">
+								<p class="truncate font-semibold">{item.channelName}</p>
+								<p class="truncate text-sm text-base-content/60">
+									{item.username ? `@${item.username}` : m.nmPrivate()} · {region(item.bias)}
+								</p>
+								<p class="mt-1 text-xs text-base-content/50">
+									{m.nmSubmittedBy({
+										name: item.submittedBy ?? '—',
+										date: formatDateTime(item.createdAt)
+									})}
+								</p>
 							</div>
-						{/each}
-					</div>
-
-					<div class="flex flex-row-reverse justify-between gap-2">
-						{#if data.isAdmin}
-							<form method="POST" action="?/reject" use:enhance>
-								<input type="hidden" name="editId" value={edit.id} />
-								<button type="submit" class="btn flex items-center gap-2 btn-error">
-									<FluentEmojiCrossMark class="size-5" />
-									Reject
+						</div>
+						<dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+							<div>
+								<dt class="text-base-content/60">{m.nmFieldChannelId()}</dt>
+								<dd class="font-mono text-xs">{item.channelId ?? '—'}</dd>
+							</div>
+							{#if item.invite}
+								<div>
+									<dt class="text-base-content/60">{m.nmFieldInvite()}</dt>
+									<dd class="font-mono text-xs break-all">{item.invite}</dd>
+								</div>
+							{/if}
+							{#if item.bloats.length}
+								<div class="sm:col-span-2">
+									<dt class="text-base-content/60">{m.nmFieldBloats()}</dt>
+									<dd class="mt-1 space-y-1">
+										{#each item.bloats as pattern, i (i)}
+											<code class="block rounded bg-base-300/50 px-2 py-1 text-xs break-all"
+												>{pattern}</code
+											>
+										{/each}
+									</dd>
+								</div>
+							{/if}
+						</dl>
+						<div class="mt-4 flex flex-wrap justify-end gap-2">
+							<form method="POST" action="?/rejectCreation" use:enhance={act(`rc${item.id}`)}>
+								<input type="hidden" name="creationId" value={item.id} />
+								<button
+									class="btn rounded-full btn-outline btn-error btn-sm"
+									disabled={busy !== null}
+								>
+									<IconX class="size-4" aria-hidden="true" />{m.nmReject()}
 								</button>
 							</form>
-
-							<form method="POST" action="?/approve" use:enhance>
-								<input type="hidden" name="editId" value={edit.id} />
-								<button type="submit" class="btn flex items-center gap-2 btn-success">
-									<FluentEmojiCheckMark class="size-5" />
-									Approve
+							<form method="POST" action="?/approveCreation" use:enhance={act(`ac${item.id}`)}>
+								<input type="hidden" name="creationId" value={item.id} />
+								<button class="btn rounded-full btn-sm btn-success" disabled={busy !== null}>
+									{#if busy === `ac${item.id}`}
+										<span class="loading loading-xs loading-spinner"></span>
+									{:else}
+										<IconCheck class="size-4" aria-hidden="true" />
+									{/if}
+									{m.nmApprove()}
 								</button>
 							</form>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="tg-panel px-4 py-6 text-center text-sm text-base-content/60">
+				{m.nmReviewCreationsEmpty()}
+			</p>
+		{/if}
+	</section>
+
+	<section aria-labelledby="nm-edits">
+		<h2 id="nm-edits" class="mb-2 flex items-center gap-2 text-lg font-bold">
+			{m.nmReviewEdits()}
+			<span class="badge badge-sm">{data.edits.length}</span>
+		</h2>
+		{#if data.edits.length}
+			<ul class="space-y-3">
+				{#each data.edits as edit (edit.id)}
+					{@const rows = changes(edit)}
+					<li class="tg-panel p-4" out:fade={out}>
+						<div class="flex items-start justify-between gap-3">
+							<div class="min-w-0">
+								<a href="/newsmix/channel/{edit.channelId}" class="font-semibold hover:underline">
+									{edit.current.channelName ?? edit.channelId}
+								</a>
+								<p class="mt-0.5 text-xs text-base-content/50">
+									{m.nmSubmittedBy({
+										name: edit.submittedBy ?? '—',
+										date: formatDateTime(edit.createdAt)
+									})}
+								</p>
+							</div>
+						</div>
+
+						<div class="mt-3 space-y-2">
+							{#each rows as row (row.label)}
+								<div class="rounded-field border border-base-300/60 p-3 text-sm">
+									<p class="mb-1.5 text-xs font-semibold text-base-content/60">{row.label}</p>
+									<p class="flex gap-2 rounded bg-error/10 px-2 py-1">
+										<span class="font-mono text-error" aria-hidden="true">−</span>
+										<span class="break-all">{row.from}</span>
+									</p>
+									<p class="mt-1 flex gap-2 rounded bg-success/10 px-2 py-1">
+										<span class="font-mono text-success" aria-hidden="true">+</span>
+										<span class="break-all">{row.to}</span>
+									</p>
+								</div>
+							{/each}
+							{#if edit.proposed.avatarChanged}
+								<div class="rounded-field border border-base-300/60 p-3 text-sm">
+									<p class="mb-1.5 text-xs font-semibold text-base-content/60">
+										{m.nmFieldAvatar()}
+									</p>
+									<div class="flex items-center gap-3">
+										<ChannelAvatar
+											name={edit.current.channelName ?? '#'}
+											username={edit.current.username}
+											avatarUrl={edit.current.avatar}
+											size="sm"
+										/>
+										<span aria-hidden="true">→</span>
+										<ChannelAvatar
+											name={edit.proposed.channelName ?? edit.current.channelName ?? '#'}
+											avatarUrl={edit.proposed.avatar}
+											size="sm"
+										/>
+									</div>
+								</div>
+							{/if}
+							{#if edit.proposed.bloats}
+								<div class="rounded-field border border-base-300/60 p-3 text-sm">
+									<p class="mb-1.5 text-xs font-semibold text-base-content/60">
+										{m.nmFieldBloats()}
+									</p>
+									{#if edit.proposed.bloats.length}
+										{#each edit.proposed.bloats as pattern, i (i)}
+											<code class="mt-1 block rounded bg-base-300/50 px-2 py-1 text-xs break-all"
+												>{pattern}</code
+											>
+										{/each}
+									{:else}
+										<p class="text-base-content/60">{m.nmBloatsCleared()}</p>
+									{/if}
+								</div>
+							{/if}
+							{#if !rows.length && !edit.proposed.avatarChanged && !edit.proposed.bloats}
+								<p class="text-sm text-base-content/60">{m.nmReviewNoChanges()}</p>
+							{/if}
+						</div>
+
+						<div class="mt-4 flex flex-wrap justify-end gap-2">
+							<form method="POST" action="?/reject" use:enhance={act(`re${edit.id}`)}>
+								<input type="hidden" name="editId" value={edit.id} />
+								<button
+									class="btn rounded-full btn-outline btn-error btn-sm"
+									disabled={busy !== null}
+								>
+									<IconX class="size-4" aria-hidden="true" />{m.nmReject()}
+								</button>
+							</form>
+							<form method="POST" action="?/approve" use:enhance={act(`ae${edit.id}`)}>
+								<input type="hidden" name="editId" value={edit.id} />
+								<button class="btn rounded-full btn-sm btn-success" disabled={busy !== null}>
+									{#if busy === `ae${edit.id}`}
+										<span class="loading loading-xs loading-spinner"></span>
+									{:else}
+										<IconCheck class="size-4" aria-hidden="true" />
+									{/if}
+									{m.nmApprove()}
+								</button>
+							</form>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="tg-panel px-4 py-6 text-center text-sm text-base-content/60">
+				{m.nmReviewEditsEmpty()}
+			</p>
+		{/if}
+	</section>
+{:else if data.mine.length}
+	<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
+		{#each data.mine as item (`${item.kind}${item.id}`)}
+			<li class="flex items-center gap-3 px-4 py-3" out:fade={out}>
+				<div class="min-w-0 flex-1">
+					<p class="truncate font-medium">
+						{#if item.channelId && (item.kind === 'edit' || item.status === 'approved')}
+							<a href="/newsmix/channel/{item.channelId}" class="hover:underline">
+								{item.name ?? item.channelId}
+							</a>
 						{:else}
-							<form method="POST" action="?/remove" use:enhance>
-								<input type="hidden" name="editId" value={edit.id} />
-								<button type="submit" class="btn flex items-center gap-2 btn-error">
-									<FluentEmojiCrossMark class="size-5" />
-									Cancel Pending Edit
-								</button>
-							</form>
+							{item.name ?? item.channelId}
 						{/if}
-					</div>
+					</p>
+					<p class="text-xs text-base-content/50">
+						{item.kind === 'edit' ? m.nmKindEdit() : m.nmKindCreation()} · {formatDateTime(
+							item.createdAt
+						)}
+					</p>
 				</div>
-			{/each}
-		</div>
-	{/if}
-</div>
+				<span class="badge badge-sm {statusClass(item.status)}">{statusLabel(item.status)}</span>
+				{#if item.status === 'pending'}
+					<form
+						method="POST"
+						action={item.kind === 'edit' ? '?/remove' : '?/removeCreation'}
+						use:enhance={act(`w${item.kind}${item.id}`)}
+					>
+						<input
+							type="hidden"
+							name={item.kind === 'edit' ? 'editId' : 'creationId'}
+							value={item.id}
+						/>
+						<button
+							class="btn btn-circle btn-ghost btn-sm hover:text-error"
+							aria-label={m.nmWithdraw()}
+							title={m.nmWithdraw()}
+							disabled={busy !== null}
+						>
+							<IconX class="size-4" aria-hidden="true" />
+						</button>
+					</form>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<div class="tg-panel px-6 py-14 text-center">
+		<span
+			class="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-base-300/60 text-base-content/50"
+		>
+			<IconInbox class="size-7" aria-hidden="true" />
+		</span>
+		<h2 class="text-lg font-semibold">{m.nmSubmissionsEmptyTitle()}</h2>
+		<p class="mx-auto mt-1 max-w-sm text-sm text-base-content/60">
+			{m.nmSubmissionsEmptyText()}
+		</p>
+		<a href="/newsmix/channel/new" class="btn mt-5 rounded-full btn-primary btn-sm">
+			{m.nmAddChannel()}
+		</a>
+	</div>
+{/if}

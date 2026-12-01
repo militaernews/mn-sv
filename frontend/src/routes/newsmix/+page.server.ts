@@ -1,118 +1,51 @@
-import { fail } from '@sveltejs/kit';
-import type { PageServerLoad, Actions } from './$types';
-import {
-	deletePendingCreation,
-	deletePendingEdit,
-	getPendingCreation,
-	getPendingEdit,
-	listSources,
-	listSubmissions
-} from '#lib/server/newsmix/newsmixApi';
-import { deleteFileFromStorage, getAvatarUrlsByFileIds } from '#lib/server/newsmix/backblaze';
+import type { Actions, PageServerLoad } from './$types';
+import { parseQuery } from '#lib/newsmix/query.js';
+import { channelIndex, queryChannels } from '#lib/server/newsmix/channels.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
-async function getChannelsWithAvatars(options: { name?: string; bias?: string } = {}) {
-	const results = await listSources(options);
-	// Avatars are cosmetic; a storage hiccup must not hide the channel list.
-	const avatarUrls = await getAvatarUrlsByFileIds(results.map((r: any) => r.avatarFileId)).catch(
-		(err) => {
-			logError('Could not load Newsmix avatars', err);
-			return new Map<string, string>();
-		}
-	);
-	return results.map((channel: any) => ({
-		channelId: channel.channelId,
-		channelName: channel.channelName,
-		displayName: channel.displayName || channel.channelName,
-		username: channel.username,
-		bias: channel.bias,
-		language: channel.language,
-		invite: channel.invite,
-		avatar: channel.avatarFileId ? (avatarUrls.get(channel.avatarFileId) ?? null) : null
-	}));
-}
-
-async function submissionsFor(userId: string | undefined) {
-	if (!userId) return null;
+/** The channel index: only the first page of matches and the filter facets go
+ * to the browser; further pages come from `/newsmix/api/channels`. */
+export const load: PageServerLoad = async ({ url }) => {
+	const query = parseQuery(url.searchParams);
 	try {
-		const { creations, edits } = await listSubmissions(userId);
+		const [page, index] = await Promise.all([queryChannels(query), channelIndex()]);
 		return {
-			creations: creations.map((item) => ({
-				id: item.id,
-				channelName: item.channelName,
-				status: item.status,
-				createdAt: item.createdAt
-			})),
-			edits: edits.map((item) => ({
-				id: item.id,
-				channelName: item.channelName,
-				status: item.status,
-				createdAt: item.createdAt
-			}))
-		};
-	} catch (err) {
-		logError('Could not load submissions', err);
-		return { creations: [], edits: [] };
-	}
-}
-
-export const load: PageServerLoad = async ({ url, locals }) => {
-	try {
-		const channels = await getChannelsWithAvatars({
-			name: url.searchParams.get('name') || undefined,
-			bias: url.searchParams.get('bias') || undefined
-		});
-		return {
-			channels,
-			user: locals.user,
-			session: locals.session,
-			submissions: await submissionsFor(locals.user?.id)
+			query,
+			page,
+			regions: index.regions,
+			languages: index.languages,
+			channelCount: index.entries.length,
+			loadError: false
 		};
 	} catch (err) {
 		// A data-API outage should not turn the whole app into an error page.
-		logError('Error loading channels', err);
+		logError('Newsmix channel index', err);
 		return {
-			channels: [],
-			user: locals.user,
-			session: locals.session,
-			submissions: await submissionsFor(locals.user?.id),
-			loadError: 'Channels are unavailable right now. Please try again later.'
+			query,
+			page: { items: [], total: 0, offset: 0, next: null },
+			regions: [],
+			languages: [],
+			channelCount: 0,
+			loadError: true
 		};
 	}
 };
 
 export const actions: Actions = {
+	/** Kept for old bookmarks and scripts that posted the search form. */
 	search: async ({ request }) => {
 		const data = await request.formData();
-		try {
-			const channels = await getChannelsWithAvatars({
-				name: data.get('name')?.toString() || undefined,
-				bias: data.get('bias')?.toString() || undefined
-			});
-			return { success: true, channels };
-		} catch (err) {
-			logError('Search failed', err);
-			return { success: false, error: 'Search failed. Please try again later.' };
+		const params = new URLSearchParams();
+		for (const key of ['q', 'name', 'region', 'bias', 'lang', 'sort']) {
+			const value = data.get(key)?.toString();
+			if (value) params.set(key, value);
 		}
-	},
-	deleteCreation: async ({ request, locals }) => {
-		if (!locals.user) return fail(401, { error: 'You must be logged in' });
-		const id = Number((await request.formData()).get('id'));
-		if (!Number.isInteger(id) || id <= 0) return fail(400, { error: 'Invalid submission ID' });
-		const submission = await getPendingCreation(id, locals.user.id);
-		if (!submission || submission.status !== 'pending') return fail(404, { error: 'Not found' });
-		if (submission.avatar) await deleteFileFromStorage(submission.avatar);
-		await deletePendingCreation(id);
-		return { success: true };
-	},
-	deleteEdit: async ({ request, locals }) => {
-		if (!locals.user) return fail(401, { error: 'You must be logged in' });
-		const id = Number((await request.formData()).get('id'));
-		if (!Number.isInteger(id) || id <= 0) return fail(400, { error: 'Invalid submission ID' });
-		const edit = await getPendingEdit(id, locals.user.id);
-		if (!edit || edit.status !== 'pending') return fail(404, { error: 'Not found' });
-		if (edit.avatar) await deleteFileFromStorage(edit.avatar);
-		await deletePendingEdit(id);
-		return { success: true };
+		try {
+			const page = await queryChannels(parseQuery(params));
+			return { success: true, page };
+		} catch (err) {
+			logError('Newsmix search', err);
+			return { success: false, page: null };
+		}
 	}
 };

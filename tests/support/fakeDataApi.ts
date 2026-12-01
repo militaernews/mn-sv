@@ -45,6 +45,35 @@ export const NEWSMIX_SOURCES = [
 	}
 ];
 
+/** A long tail of generated channels, so list tests cover pagination and
+ * filtering at a realistic size. Regions cycle through three flags, languages
+ * through two, and post counts grow with the number. */
+export const BULK_REGIONS = ['🇺🇦', '🇷🇺', '🇬🇧'] as const;
+export const BULK_LANGUAGES = ['English', 'Russian'] as const;
+export const NEWSMIX_BULK = Array.from({ length: 240 }, (_, i) => {
+	const n = String(i + 1).padStart(3, '0');
+	return {
+		channelid: 1000 + i,
+		channelname: `Bulk Channel ${n}`,
+		displayname: null,
+		username: `bulk_${n}`,
+		bias: BULK_REGIONS[i % BULK_REGIONS.length],
+		language: BULK_LANGUAGES[i % BULK_LANGUAGES.length],
+		invite: null,
+		avatarfileid: null,
+		description: i % 10 === 0 ? 'Artillery roundup' : null,
+		rating: null,
+		isactive: true,
+		isspread: false,
+		destination: null,
+		destinationname: null,
+		apiid: null,
+		accountname: null
+	};
+});
+
+const ALL_SOURCES = [...NEWSMIX_SOURCES, ...NEWSMIX_BULK];
+
 type Handler = (url: URL, request: Request) => Response | Promise<Response> | undefined;
 
 function newsmix(url: URL): Response | undefined {
@@ -54,7 +83,7 @@ function newsmix(url: URL): Response | undefined {
 			const id = Number(query.get('id') ?? 0);
 			const name = (query.get('name') ?? '').toLowerCase();
 			return Response.json({
-				sources: NEWSMIX_SOURCES.filter(
+				sources: ALL_SOURCES.filter(
 					(row) =>
 						(!id || row.channelid === id) && (!name || row.channelname.toLowerCase().includes(name))
 				)
@@ -62,9 +91,12 @@ function newsmix(url: URL): Response | undefined {
 		}
 		case '/newsmix/network':
 			return Response.json({
-				channels: NEWSMIX_SOURCES,
+				channels: ALL_SOURCES,
 				edges: [{ citingid: 43, citedid: 42, weight: 5 }],
-				stats: NEWSMIX_SOURCES.map((row) => ({ channelid: row.channelid, posts: 10 }))
+				stats: ALL_SOURCES.map((row) => ({
+					channelid: row.channelid,
+					posts: row.channelid >= 1000 ? row.channelid - 999 : 10
+				}))
 			});
 		case '/newsmix/submissions':
 		case '/newsmix/pending':
