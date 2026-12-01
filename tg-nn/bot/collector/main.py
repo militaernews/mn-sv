@@ -12,6 +12,7 @@ from pyrogram.types import Message
 from bot.chat_dump import dump_chats
 from bot.collector.channel_stats import channel_stats_loop
 from bot.collector.crawl import crawl_loop
+from bot.collector.engagement import sample_loop
 from bot.collector.status import count_post, register, status_loop
 from bot.config import CHANNEL_BACKUP, PASSWORD, CONTAINER, LOG_GROUP_ID, ADMINS
 from bot.db import get_accounts, get_source_ids_by_api_id, set_post, get_post, DBPool
@@ -213,6 +214,7 @@ async def main():
     asyncio.create_task(channel_stats_loop(apps[0]))
     # Each source is crawled by the account that follows it.
     asyncio.create_task(crawl_loop(clients_by_api_id, apps[0]))
+    asyncio.create_task(sample_loop(clients_by_api_id))
     asyncio.create_task(status_loop(status_accounts, cache))
 
     try:

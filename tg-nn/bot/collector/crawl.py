@@ -31,16 +31,18 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
 from pyrogram import Client, utils
-from pyrogram.errors import FloodWait
+from pyrogram.errors import ChannelInvalid, FloodWait, PeerIdInvalid
 
 from bot.chat_dump import _chat_entry, _dialogs
 from bot.db import DBPool
+from bot.collector.engagement import ensure_schema as engagement_schema, reading, store_latest, store_subscribers
 from bot.collector.status import record_run
 
 DAYS = 30  # history window per channel
 HISTORY_LIMIT = 400  # at most this many posts per channel and run
 PAUSE = 3  # seconds between channels, to stay well inside flood limits
 FIRST_RUN_DELAY = 300
+RECRAWL_AFTER = 20 * 3600  # seconds; channels crawled more recently are skipped
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS mn_source_profiles (
@@ -111,7 +113,7 @@ def summarise(posts: list[dict], now: datetime, days: int = DAYS) -> dict:
 
 async def crawl_channel(client: Client, ref: int | str, tracked: dict[str, int], now: datetime) -> dict:
     chat = await client.get_chat(ref)
-    posts, forwards, mentions = [], Counter(), Counter()
+    posts, forwards, mentions, readings = [], Counter(), Counter(), []
     titles: dict[int, tuple[str | None, str | None]] = {}
     seen_albums = set()
     async for message in client.get_chat_history(chat.id, limit=HISTORY_LIMIT):
@@ -124,6 +126,9 @@ async def crawl_channel(client: Client, ref: int | str, tracked: dict[str, int],
             if message.media_group_id in seen_albums:
                 continue
             seen_albums.add(message.media_group_id)
+        item = reading(message)
+        if item:
+            readings.append(item)
         origin = message.forward_from_chat
         posts.append({"at": at, "forward": origin is not None})
         if origin is not None and origin.id != chat.id:
@@ -141,7 +146,17 @@ async def crawl_channel(client: Client, ref: int | str, tracked: dict[str, int],
         "forwards": forwards,
         "mentions": mentions,
         "titles": titles,
+        "readings": readings,
     }
+
+
+async def crawl_by_refs(client: Client, refs: list, tracked: dict[str, int], now: datetime) -> dict:
+    for ref in refs[:-1]:
+        try:
+            return await crawl_channel(client, ref, tracked, now)
+        except (KeyError, ValueError, PeerIdInvalid, ChannelInvalid):
+            continue
+    return await crawl_channel(client, refs[-1], tracked, now)
 
 
 async def store(result: dict, source_id: int, now: datetime) -> None:
@@ -183,6 +198,8 @@ async def store(result: dict, source_id: int, now: datetime) -> None:
                    WHERE channel_id = $1""",
                 source_id, (chat.title or "")[:128] or None, chat.username, chat.description,
             )
+    await store_latest(source_id, result.get("readings", []), stamp)
+    await store_subscribers(source_id, chat.members_count)
 
 
 def new_channels(entries: list[dict], known: set[int]) -> list[dict]:
@@ -221,22 +238,31 @@ async def discover_sources(clients: dict[int, Client]) -> int:
 async def crawl_once(clients: dict[int, Client], fallback: Client) -> tuple[int, list[str]]:
     async with DBPool.connection() as conn:
         await conn.execute(SCHEMA)
+    await engagement_schema()
     added = await discover_sources(clients)
     crawl_once.added = added
     if added:
         logging.info(f"Source crawl: added {added} channels from the collector accounts as inactive sources")
     async with DBPool.connection() as conn:
-        rows = await conn.fetch("SELECT channel_id, username, api_id FROM sources ORDER BY is_active DESC, channel_id")
+        rows = await conn.fetch(
+            """SELECT s.channel_id, s.username, s.api_id, p.crawled_at FROM sources s
+               LEFT JOIN mn_source_profiles p ON p.channel_id = s.channel_id
+               ORDER BY s.is_active DESC, s.channel_id""")
     tracked = {row["username"].lower(): row["channel_id"] for row in rows if row["username"]}
+    # A restart does not crawl channels again that a recent run already covered.
+    fresh = time.time() - RECRAWL_AFTER
+    rows = [row for row in rows if not row["crawled_at"] or row["crawled_at"] < fresh]
     done, failed = 0, []
     for row in rows:
         client = clients.get(row["api_id"], fallback)
-        # Public channels resolve by username; private ones only for an account that has joined.
+        # The id works without an API lookup for channels the account has joined;
+        # otherwise fall back to the username (those lookups are rate limited hard).
+        refs = [row["channel_id"]] + ([row["username"]] if row["username"] else [])
         ref = row["username"] or row["channel_id"]
         now = datetime.now(timezone.utc)
         for attempt in range(2):
             try:
-                result = await crawl_channel(client, ref, tracked, now)
+                result = await crawl_by_refs(client, refs, tracked, now)
                 await store(result, row["channel_id"], now)
                 done += 1
                 break

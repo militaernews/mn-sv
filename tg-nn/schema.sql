@@ -98,3 +98,60 @@ CREATE TABLE IF NOT EXISTS mn_source_posts_daily (
     forwards INT NOT NULL,
     PRIMARY KEY (channel_id, day)
 );
+
+-- Collector account status and post counts (bot/collector/status.py)
+CREATE TABLE IF NOT EXISTS mn_collector_status (
+    api_id BIGINT PRIMARY KEY,
+    name TEXT,
+    user_id BIGINT,
+    username TEXT,
+    premium BOOLEAN,
+    channels INT,
+    supergroups INT,
+    groups INT,
+    slot_limit INT,
+    sources_assigned INT,
+    sources_active INT,
+    sources_missing INT,
+    missing_sample TEXT,
+    last_error TEXT,
+    updated_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mn_collector_daily (
+    api_id BIGINT NOT NULL,
+    day DATE NOT NULL,
+    posts INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (api_id, day)
+);
+CREATE TABLE IF NOT EXISTS mn_collector_runs (
+    kind TEXT NOT NULL,
+    started_at BIGINT NOT NULL,
+    finished_at BIGINT,
+    done INT,
+    failed INT,
+    added INT,
+    PRIMARY KEY (kind, started_at)
+);
+
+-- Post engagement for ERR, ERR24 and ER (bot/collector/engagement.py)
+CREATE TABLE IF NOT EXISTS mn_post_engagement (
+    channel_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    posted_at BIGINT NOT NULL,
+    views INT,
+    reactions INT,
+    forwards INT,
+    updated_at BIGINT,
+    views_24h INT,
+    reactions_24h INT,
+    forwards_24h INT,
+    age_24h INT,
+    PRIMARY KEY (channel_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS mn_post_engagement_time ON mn_post_engagement (channel_id, posted_at);
+CREATE TABLE IF NOT EXISTS mn_source_subscribers_daily (
+    channel_id BIGINT NOT NULL,
+    day DATE NOT NULL,
+    subscribers INT NOT NULL,
+    PRIMARY KEY (channel_id, day)
+);
