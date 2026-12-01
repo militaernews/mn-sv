@@ -41,6 +41,31 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Your profile shows the Telegram account or email you signed in with, blurred until you tap it.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The about page shows subscriber counts for every Telegram channel and lists Instagram and X in their own sections.'
+			},
+			{
+				scope: 'chart',
+				kind: 'added',
+				text: 'The watermark can sit in several corners at once; by default bottom left and top right.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Gift links work when you are signed out: they take you to the login and redeem the code afterwards.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Error pages scroll again, and the footer takes less room on phones.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'A redesigned sign-in page that explains what an account gives you and links the terms, privacy policy and withdrawal notice you accept by using it.'
 			},
 			{
