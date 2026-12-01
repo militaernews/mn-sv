@@ -38,7 +38,7 @@ export interface ChannelIndex {
 	graph: NetworkGraph;
 }
 
-const EMPTY_GRAPH: NetworkGraph = { channels: [], edges: [], stats: [] };
+const EMPTY_GRAPH: NetworkGraph = { channels: [], edges: [], stats: [], signals: [] };
 
 /** The citation graph, shared by the index, the network page and channel pages. */
 export function citationGraph(): Promise<NetworkGraph> {
@@ -218,4 +218,5 @@ export function findChannel(index: ChannelIndex, raw: string): IndexEntry | null
 export function refreshChannels(): void {
 	invalidate('newsmix:sources');
 	invalidate('newsmix:index');
+	invalidate('newsmix:network-view');
 }
