@@ -37,7 +37,6 @@
 <SeoHead title={s('statsTitle')} description={s('statsText')} path="/newsmix/stats" />
 
 <header class="tg-panel mb-4 flex items-center justify-between gap-3 px-4 py-3">
-	<a href="/" class="text-sm font-semibold text-primary">← MilitärNews</a>
 	<strong class="text-lg">{s('statsTitle')}</strong>
 </header>
 

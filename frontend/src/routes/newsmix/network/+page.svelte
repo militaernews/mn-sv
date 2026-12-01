@@ -11,7 +11,6 @@
 </svelte:head>
 
 <header class="tg-panel mb-4 flex items-center justify-between gap-3 px-4 py-3">
-	<a href="/newsmix/" class="text-sm font-semibold text-primary">← NewsMix</a>
 	<strong class="text-lg">Citation network</strong>
 </header>
 
