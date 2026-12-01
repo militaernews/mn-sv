@@ -1,24 +1,23 @@
-import { error, json, type Cookies } from '@sveltejs/kit';
+import { error, json } from '@sveltejs/kit';
 import { readAccess, setAccess } from '#lib/server/auth/access.js';
-import { readSession } from '#lib/server/auth/auth.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
-import { referralId } from '#lib/server/billing/referrals.js';
 import { redeemGift, resetUsage } from '#lib/server/data/dataApi.js';
 
 export const prerender = false;
 const CODE = /^[A-Za-z0-9_-]{4,64}$/;
 const DAY = 86_400_000;
 
-function identity(request: Request, cookies: Cookies): number | null {
-	const fromWebApp = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
-	return fromWebApp ?? referralId(cookies);
+/** The signed-in account's id, or the Telegram user inside the Mini App. */
+function identity(request: Request, viewer: App.Locals['viewer']): number | null {
+	if (viewer?.signedIn && viewer.uid) return viewer.uid;
+	return verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
 }
 
-export async function POST({ request, cookies }) {
+export async function POST({ request, cookies, locals }) {
 	const body = (await request.json().catch(() => ({}))) as { code?: string };
 	const code = String(body.code ?? '');
 	if (!CODE.test(code)) throw error(400, 'Invalid gift code');
-	const uid = identity(request, cookies);
+	const uid = identity(request, locals.viewer);
 	if (!uid) throw error(401, 'Sign in to redeem a gift code');
 
 	let gift;

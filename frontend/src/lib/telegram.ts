@@ -14,6 +14,11 @@ function app(): TelegramWebApp | undefined {
 	return (window as unknown as { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
 }
 
+/** Signed init data inside the Mini App, for endpoints that accept it; empty elsewhere. */
+export function telegramInitData(): string {
+	return app()?.initData ?? '';
+}
+
 export function isTelegram(): boolean {
 	return Boolean(app());
 }
