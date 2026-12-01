@@ -2,12 +2,12 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconSearch from '~icons/lucide/search';
 	import IconUsers from '~icons/lucide/users-round';
-	import IconExternal from '~icons/lucide/external-link';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { TOOLKIT } from '#lib/apps/socmed/toolkit.js';
+	import type { ToolkitPlatform } from '#lib/apps/socmed/types.js';
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
@@ -29,7 +29,18 @@
 		window.open(url, '_blank', 'noopener');
 	}
 
+	const PLATFORM_GROUPS: { id: ToolkitPlatform; label: string }[] = [
+		{ id: 'social', label: s('socmedPlatformSocial') },
+		{ id: 'search', label: s('socmedPlatformSearch') },
+		{ id: 'video', label: s('socmedPlatformVideo') },
+		{ id: 'identity', label: s('socmedPlatformIdentity') },
+		{ id: 'other', label: s('socmedPlatformOther') }
+	];
 	const pages = TOOLKIT.filter((page) => page.sections.length > 0);
+	const grouped = PLATFORM_GROUPS.map((group) => ({
+		...group,
+		pages: pages.filter((page) => page.platform === group.id)
+	})).filter((group) => group.pages.length > 0);
 </script>
 
 {#key localeState.value}
@@ -96,48 +107,45 @@
 		<section class="mt-8">
 			<h2 class="text-lg font-extrabold text-[var(--strong)]">{s('socmedPages')}</h2>
 			<p class="mt-1 text-sm text-[var(--muted)]">{s('socmedPagesText')}</p>
-			<div class="mt-4 grid gap-3 sm:grid-cols-2">
-				{#each pages as page (page.id)}
-					{@const count = page.sections.reduce((sum, section) => sum + section.tools.length, 0)}
-					<a
-						href="/socmed/{page.id}"
-						class="group flex items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+			{#each grouped as group (group.id)}
+				<div class="mt-6">
+					<h3
+						class="mb-3 inline-block rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
 					>
-						<span
-							class="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
-						>
-							<IconUsers class="size-5" aria-hidden="true" />
-						</span>
-						<span class="min-w-0 flex-1">
-							<strong class="block truncate text-sm font-extrabold text-[var(--strong)]">
-								{page.title}
-							</strong>
-							<span class="mt-0.5 block text-xs text-[var(--muted)]">
-								{count}
-								{s('socmedToolsLabel')}
-							</span>
-						</span>
-						<IconArrowRight
-							class="size-4 shrink-0 text-[var(--accent)] transition-transform group-hover:translate-x-0.5"
-							aria-hidden="true"
-						/>
-					</a>
-				{/each}
-			</div>
+						{group.label}
+					</h3>
+					<div class="grid gap-3 sm:grid-cols-2">
+						{#each group.pages as page (page.id)}
+							{@const count = page.sections.reduce((sum, section) => sum + section.tools.length, 0)}
+							<a
+								href="/socmed/{page.id}"
+								class="group flex items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+							>
+								<span
+									class="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
+								>
+									<IconUsers class="size-5" aria-hidden="true" />
+								</span>
+								<span class="min-w-0 flex-1">
+									<strong class="block truncate text-sm font-extrabold text-[var(--strong)]">
+										{page.title}
+									</strong>
+									<span class="mt-0.5 block text-xs text-[var(--muted)]">
+										{count}
+										{s('socmedToolsLabel')}
+									</span>
+								</span>
+								<IconArrowRight
+									class="size-4 shrink-0 text-[var(--accent)] transition-transform group-hover:translate-x-0.5"
+									aria-hidden="true"
+								/>
+							</a>
+						{/each}
+					</div>
+				</div>
+			{/each}
 		</section>
 
-		<p class="mt-8 border-t border-[var(--line)] pt-6 text-xs text-[var(--muted)]">
-			{s('socmedSourceNote')}
-			<a
-				href="https://one-plus.github.io/"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
-			>
-				{s('socmedOpenSource')}
-				<IconExternal class="size-3.5" aria-hidden="true" />
-			</a>
-		</p>
 		<SiteFooter />
 	</main>
 {/key}

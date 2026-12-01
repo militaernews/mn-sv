@@ -26,6 +26,7 @@ describe('Newsmix data API client', () => {
 	beforeEach(() => {
 		process.env.API_BASE_URL = 'http://data.test';
 		process.env.TELEGRAM_BOT_TOKEN = 'bot-token';
+		delete process.env.BACKEND_API_KEY;
 		process.env.MOCK_MODE = 'false';
 		process.env.DATABASE_URL = '';
 	});
