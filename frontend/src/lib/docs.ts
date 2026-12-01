@@ -1,83 +1,47 @@
+/**
+ * The docs pages, read from the markdown in `docs/site/{de,en}/`.
+ *
+ * This module bundles every markdown file, so import it from server code only
+ * (`+page.server.ts`, `+server.ts`, `lib/server`). Browser code gets the page list
+ * through page data and uses the helpers in `docsMeta.ts`.
+ */
 import type { Lang } from './projects.js';
+import { docMeta, parseFrontmatter, sortDocs, type DocMeta } from './docsMeta.js';
 
-/** The handbook pages, in reading order; each one is src/lib/docs/<slug>.md */
-export interface DocMeta {
-	slug: string;
-	href: string;
-	text: Record<Lang, { name: string; summary: string }>;
-	/** The bot this page is about: avatar in static/img/bots and its Telegram username */
-	bot?: { avatar: string; username: string };
-}
+export type { DocMeta } from './docsMeta.js';
 
-export const DOCS: DocMeta[] = [
-	{
-		slug: 'index',
-		href: '/docs',
-		text: {
-			de: { name: 'Übersicht', summary: 'Die drei Bots und wie sie zusammenspielen' },
-			en: { name: 'Overview', summary: 'The three bots and how they work together' }
-		}
-	},
-	{
-		slug: 'ptb-mn',
-		href: '/docs/ptb-mn',
-		bot: { avatar: '/img/bots/ptb-mn.webp', username: 'MNPostingBot' },
-		text: {
-			de: { name: 'Posting-Bot', summary: 'Posten in elf Sprachen und auf X' },
-			en: { name: 'Posting bot', summary: 'Posting in eleven languages and on X' }
-		}
-	},
-	{
-		slug: 'ptb-mnchat',
-		href: '/docs/ptb-mnchat',
-		bot: { avatar: '/img/bots/ptb-mnchat.webp', username: 'mn_manager_bot' },
-		text: {
-			de: { name: 'Community-Bot', summary: 'Karma, Moderation, Captcha und Freigaben' },
-			en: { name: 'Community bot', summary: 'Karma, moderation, captcha and whitelists' }
-		}
-	},
-	{
-		slug: 'ptb-suggest',
-		href: '/docs/ptb-suggest',
-		bot: { avatar: '/img/bots/ptb-suggest.webp', username: 'mn_suggest_bot' },
-		text: {
-			de: { name: 'Vorschlags-Bot', summary: 'Quellen sammeln und Posts mit KI formulieren' },
-			en: { name: 'Suggestion bot', summary: 'Collecting sources and writing posts with AI' }
-		}
-	},
-	{
-		slug: 'mcp',
-		href: '/docs/mcp',
-		text: {
-			de: { name: 'MCP-Server', summary: 'Karten und Diagramme aus dem KI-Assistenten' },
-			en: { name: 'MCP server', summary: 'Maps and charts from your AI assistant' }
-		}
-	}
-];
+const glob = (files: Record<string, string>) =>
+	Object.fromEntries(
+		Object.entries(files).map(([path, source]) => [path.split('/').pop()!.slice(0, -3), source])
+	);
 
-/** Labels around the handbook that are not part of the markdown files */
-export const DOC_UI: Record<
-	Lang,
-	{
-		eyebrow: string;
-		nav: string;
-		botsTitle: string;
-		toGuide: string;
-		onThisPage: string;
-	}
-> = {
-	de: {
-		eyebrow: 'Handbuch',
-		nav: 'Handbuch',
-		botsTitle: 'Die drei Bots',
-		toGuide: 'Zur Anleitung',
-		onThisPage: 'Auf dieser Seite'
-	},
-	en: {
-		eyebrow: 'Handbook',
-		nav: 'Handbook navigation',
-		botsTitle: 'The three bots',
-		toGuide: 'Read the guide',
-		onThisPage: 'On this page'
-	}
+/** Raw markdown per language and slug. */
+export const DOC_SOURCES: Record<Lang, Record<string, string>> = {
+	de: glob(
+		import.meta.glob('../../../docs/site/de/*.md', {
+			query: '?raw',
+			import: 'default',
+			eager: true
+		}) as Record<string, string>
+	),
+	en: glob(
+		import.meta.glob('../../../docs/site/en/*.md', {
+			query: '?raw',
+			import: 'default',
+			eager: true
+		}) as Record<string, string>
+	)
 };
+
+/** Every page in reading order. A page needs both a German and an English file. */
+export const DOCS: DocMeta[] = sortDocs(
+	Object.keys(DOC_SOURCES.de)
+		.filter((slug) => slug in DOC_SOURCES.en)
+		.map((slug) =>
+			docMeta(
+				slug,
+				parseFrontmatter(DOC_SOURCES.de[slug]).data,
+				parseFrontmatter(DOC_SOURCES.en[slug]).data
+			)
+		)
+);
