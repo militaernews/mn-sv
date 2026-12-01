@@ -8,8 +8,10 @@ pub struct AppError {
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        eprintln!("AppError: {}", self.message);
-        (self.code, self.message ).into_response()
+        if self.code.is_server_error() {
+            tracing::error!(error = %self.message, "request failed");
+        }
+        mn_core::http::error(self.code, &self.message)
     }
 }
 

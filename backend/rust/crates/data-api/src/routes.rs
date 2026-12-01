@@ -11,8 +11,9 @@ use serde_json::{json, Value};
 use sqlx::Row;
 use sqlx::postgres::PgRow;
 
-use crate::dbutil::{self, ApiResult, Rows};
+use crate::dbutil::{all, execute, ApiResult};
 use crate::AppState;
+use mn_core::http;
 
 type Params = HashMap<String, String>;
 
@@ -26,13 +27,7 @@ fn uid(query: &Params) -> i64 {
     one(query, "uid").and_then(|v| v.parse().ok()).unwrap_or(0)
 }
 
-async fn all(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<Rows> {
-    dbutil::all(state, sql, params).await
-}
 
-async fn execute(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<u64> {
-    dbutil::execute(state, sql, params).await
-}
 
 pub async fn health(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let row = sqlx::query(
@@ -49,7 +44,7 @@ pub async fn health(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let table_values: Vec<Value> = tables.iter().map(|row| {
         json!([row.get::<String, _>(0), row.get::<i64, _>(1)])
     }).collect();
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "dbBytes": row.get::<i64, _>(0),
         "dbPretty": row.get::<String, _>(1),
         "postgresVersion": row.get::<String, _>(2),
@@ -69,7 +64,7 @@ pub async fn get_usage(Query(query): Query<Params>, State(state): State<Arc<AppS
         (used, exported)
     }).unwrap_or_default();
     let recent: Vec<i64> = used.into_iter().filter(|time| *time > cutoff).collect();
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "used": recent.len(), "exported": exported.len(), "usedAt": recent
     })))
 }
@@ -81,18 +76,18 @@ pub async fn post_usage(State(state): State<Arc<AppState>>, Json(data): Json<Val
         "insert into mn_usage (uid, used) values ($1, array[$2]::bigint[])
          on conflict (uid) do update set used = array_append(mn_usage.used, $2)",
         vec![json!(user), json!(at)]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn usage_reset(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let user = data.get("uid").and_then(Value::as_i64).unwrap_or(0);
     execute(&state, "update mn_usage set used='{}'::bigint[] where uid=$1", vec![json!(user)]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn get_referrals(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let rows = all(&state, "select converted from mn_referrals where referrer=$1", vec![json!(uid(&query))]).await?;
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "invited": rows.len(),
         "converted": rows.iter().filter(|row| row.get::<bool, _>(0)).count()
     })))
@@ -106,7 +101,7 @@ pub async fn referral_invite(State(state): State<Arc<AppState>>, Json(data): Jso
             "insert into mn_referrals (referrer, invited) values ($1, $2) on conflict do nothing",
             vec![json!(referrer), json!(visitor)]).await?;
     }
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn referral_convert(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
@@ -118,7 +113,7 @@ pub async fn referral_convert(State(state): State<Arc<AppState>>, Json(data): Js
              on conflict (referrer, invited) do update set converted = true",
             vec![json!(referrer), json!(buyer)]).await?;
     }
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn reward_referral(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
@@ -126,7 +121,7 @@ pub async fn reward_referral(State(state): State<Arc<AppState>>, Json(data): Jso
     let count = execute(&state,
         "insert into mn_rewards (uid, kind, granted_at) values ($1, 'referral10', $2) on conflict do nothing",
         vec![json!(user), json!(now())]).await?;
-    Ok(mn_core::http::ok(json!({"granted": count > 0})))
+    Ok(http::ok(json!({"granted": count > 0})))
 }
 
 fn event_seconds(at: i64) -> f64 {
@@ -170,7 +165,7 @@ pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppS
                 "target": target, "detail": detail}));
         }
     }
-    let mut ranked = |map: HashMap<String, usize>| -> Vec<Value> {
+    let ranked = |map: HashMap<String, usize>| -> Vec<Value> {
         let mut items: Vec<(String, usize)> = map.into_iter().collect();
         items.sort_by(|a, b| b.1.cmp(&a.1));
         items.into_iter().map(|(name, count)| json!([name, count])).collect()
@@ -179,7 +174,7 @@ pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppS
     let by_role = ranked(by_role);
     let mut by_target = ranked(by_target);
     by_target.truncate(10);
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "total": rows.len(), "uniqueUsers": users.len(),
         "series": series.into_iter().map(|(date, count)| json!({"date": date, "count": count})).collect::<Vec<_>>(),
         "byKind": by_kind, "byRole": by_role, "byTarget": by_target, "recent": recent
@@ -188,7 +183,7 @@ pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppS
 
 pub async fn event(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let kind = data.get("kind").and_then(Value::as_str).unwrap_or("");
-    if kind.is_empty() { return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing kind")); }
+    if kind.is_empty() { return Ok(http::bad_request("missing kind")); }
     let at = data.get("at").and_then(Value::as_i64).unwrap_or_else(now);
     let detail = data.get("detail").cloned().unwrap_or_else(|| json!({}));
     execute(&state,
@@ -197,12 +192,12 @@ pub async fn event(State(state): State<Arc<AppState>>, Json(data): Json<Value>) 
              json!(data.get("role").and_then(Value::as_str).unwrap_or("free")),
              json!(kind), json!(data.get("target").and_then(Value::as_str).unwrap_or("")), detail])
         .await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn channel_stats_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let username = one(&query, "username").unwrap_or("");
-    if username.is_empty() { return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing username")); }
+    if username.is_empty() { return Ok(http::bad_request("missing username")); }
     let hours = one(&query, "hours").and_then(|v| v.parse::<i64>().ok()).unwrap_or(24).clamp(1, 168);
     let rows = all(&state,
         "select recorded_at, subscribers, err, err24 from mn_channel_stats
@@ -212,14 +207,14 @@ pub async fn channel_stats_get(Query(query): Query<Params>, State(state): State<
         json!({"at": row.get::<i64, _>(0), "subscribers": row.get::<i32, _>(1),
                "err": row.get::<f32, _>(2), "err24": row.get::<f32, _>(3)})
     }).collect();
-    Ok(mn_core::http::ok(json!({"samples": samples})))
+    Ok(http::ok(json!({"samples": samples})))
 }
 
 pub async fn channel_stats_post(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let username = data.get("username").and_then(Value::as_str).unwrap_or("");
     let subscribers = data.get("subscribers").and_then(Value::as_i64).unwrap_or(0);
     if username.is_empty() || subscribers <= 0 {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing fields"));
+        return Ok(http::bad_request("missing fields"));
     }
     let at = now();
     execute(&state,
@@ -229,22 +224,22 @@ pub async fn channel_stats_post(State(state): State<Arc<AppState>>, Json(data): 
         vec![json!(username), json!(at), json!(subscribers),
              json!(data.get("err").and_then(Value::as_f64).unwrap_or(0.0)),
              json!(data.get("err24").and_then(Value::as_f64).unwrap_or(0.0))]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true, "at": at})))
+    Ok(http::ok(json!({"ok": true, "at": at})))
 }
 
 pub async fn role_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let subject = one(&query, "subject").unwrap_or("").trim().to_lowercase();
-    if subject.is_empty() { return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing subject")); }
+    if subject.is_empty() { return Ok(http::bad_request("missing subject")); }
     let rows = all(&state, "select role from mn_roles where subject=$1", vec![json!(subject)]).await?;
     let role = rows.first().map(|row| row.get::<String, _>(0));
-    Ok(mn_core::http::ok(json!({"role": role})))
+    Ok(http::ok(json!({"role": role})))
 }
 
 pub async fn role_post(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let subject = data.get("subject").and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
     let role = data.get("role").and_then(Value::as_str).unwrap_or("").to_lowercase();
     if !(subject.starts_with("email:") || subject.starts_with("tg:")) || !["admin", "editor", ""].contains(&role.as_str()) {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "invalid role grant"));
+        return Ok(http::bad_request("invalid role grant"));
     }
     if role.is_empty() {
         execute(&state, "delete from mn_roles where subject=$1", vec![json!(subject)]).await?;
@@ -254,7 +249,7 @@ pub async fn role_post(State(state): State<Arc<AppState>>, Json(data): Json<Valu
              on conflict (subject) do update set role=excluded.role, granted_at=excluded.granted_at",
             vec![json!(subject), json!(role), json!(now())]).await?;
     }
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn roles(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -263,7 +258,7 @@ pub async fn roles(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
         json!({"subject": row.get::<String, _>(0), "role": row.get::<String, _>(1),
                "grantedAt": row.get::<i64, _>(2)})
     }).collect();
-    Ok(mn_core::http::ok(json!({"roles": values})))
+    Ok(http::ok(json!({"roles": values})))
 }
 
 pub async fn editor_invite_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -272,9 +267,9 @@ pub async fn editor_invite_get(Query(query): Query<Params>, State(state): State<
         "select telegram_id, created_by, created_at, expires_at, used_at, revoked_at, username
          from mn_editor_invites where code=$1", vec![json!(code)]).await?;
     let Some(row) = rows.first() else {
-        return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found"));
+        return Ok(http::not_found());
     };
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "telegramId": row.get::<i64, _>(0), "createdBy": row.get::<i64, _>(1),
         "createdAt": row.get::<i64, _>(2), "expiresAt": row.get::<i64, _>(3),
         "usedAt": row.get::<Option<i64>, _>(4), "revokedAt": row.get::<Option<i64>, _>(5),
@@ -287,7 +282,7 @@ pub async fn editor_invite_post(State(state): State<Arc<AppState>>, Json(data): 
     let telegram = data.get("telegramId").and_then(Value::as_i64).unwrap_or(0);
     let created_by = data.get("createdBy").and_then(Value::as_i64).unwrap_or(0);
     if code.is_empty() || telegram == 0 || created_by == 0 {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing fields"));
+        return Ok(http::bad_request("missing fields"));
     }
     let days = data.get("days").and_then(Value::as_i64).unwrap_or(7).clamp(1, 90);
     let username = data.get("username").and_then(Value::as_str).unwrap_or("").trim();
@@ -301,7 +296,7 @@ pub async fn editor_invite_post(State(state): State<Arc<AppState>>, Json(data): 
          username=excluded.username, used_at=null, revoked_at=null",
         vec![json!(code), json!(telegram), json!(created_by), json!(time),
              json!(time + days * 86400), json!(username)]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn editor_invites(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -314,7 +309,7 @@ pub async fn editor_invites(State(state): State<Arc<AppState>>) -> ApiResult<Res
         "expiresAt": row.get::<i64, _>(4), "usedAt": row.get::<Option<i64>, _>(5),
         "revokedAt": row.get::<Option<i64>, _>(6), "username": row.get::<Option<String>, _>(7)
     })).collect();
-    Ok(mn_core::http::ok(json!({"invites": values})))
+    Ok(http::ok(json!({"invites": values})))
 }
 
 pub async fn editor_invite_redeem(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
@@ -324,8 +319,8 @@ pub async fn editor_invite_redeem(State(state): State<Arc<AppState>>, Json(data)
         "update mn_editor_invites set used_at=$1 where code=$2 and telegram_id=$3
          and used_at is null and revoked_at is null and expires_at > $1",
         vec![json!(now()), json!(code), json!(telegram)]).await?;
-    if count == 0 { return Ok(dbutil::err(axum::http::StatusCode::CONFLICT, "invite unavailable")); }
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    if count == 0 { return Ok(http::conflict("invite unavailable")); }
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn editor_invite_revoke(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
@@ -333,7 +328,7 @@ pub async fn editor_invite_revoke(State(state): State<Arc<AppState>>, Json(data)
     execute(&state,
         "update mn_editor_invites set revoked_at=$1 where code=$2 and revoked_at is null",
         vec![json!(now()), json!(code)]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn gift_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -341,9 +336,9 @@ pub async fn gift_get(Query(query): Query<Params>, State(state): State<Arc<AppSt
         "select kind, days, redeemed_by, redeemed_at from mn_gift_codes where code=$1",
         vec![json!(one(&query, "code").unwrap_or(""))]).await?;
     let Some(row) = rows.first() else {
-        return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found"));
+        return Ok(http::not_found());
     };
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "kind": row.get::<String, _>(0), "days": row.get::<i32, _>(1),
         "redeemedBy": row.get::<Option<String>, _>(2), "redeemedAt": row.get::<Option<i64>, _>(3)
     })))
@@ -353,29 +348,29 @@ pub async fn gift_create(State(state): State<Arc<AppState>>, Json(data): Json<Va
     let code = data.get("code").and_then(Value::as_str).unwrap_or("");
     let kind = data.get("kind").and_then(Value::as_str).unwrap_or("pro");
     if code.is_empty() || !["pro", "max", "reset"].contains(&kind) {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "invalid gift"));
+        return Ok(http::bad_request("invalid gift"));
     }
     let days = data.get("days").and_then(Value::as_i64).unwrap_or(1).clamp(1, 90);
     execute(&state,
         "insert into mn_gift_codes (code, kind, days, created_at) values ($1,$2,$3::bigint,$4)
          on conflict (code) do update set kind=excluded.kind, days=excluded.days",
         vec![json!(code), json!(kind), json!(days), json!(now())]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn gift_redeem(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let code = data.get("code").and_then(Value::as_str).unwrap_or("");
     let uid = data.get("uid").and_then(Value::as_str).unwrap_or("");
     if code.is_empty() || uid.is_empty() {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing fields"));
+        return Ok(http::bad_request("missing fields"));
     }
     let count = execute(&state,
         "update mn_gift_codes set redeemed_by=$1, redeemed_at=$2 where code=$3 and redeemed_by is null",
         vec![json!(uid), json!(now()), json!(code)]).await?;
-    if count == 0 { return Ok(dbutil::err(axum::http::StatusCode::CONFLICT, "already redeemed")); }
+    if count == 0 { return Ok(http::conflict("already redeemed")); }
     let rows = all(&state, "select kind, days from mn_gift_codes where code=$1", vec![json!(code)]).await?;
     let row = &rows[0];
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "kind": row.get::<String, _>(0), "days": row.get::<i32, _>(1)
     })))
 }
@@ -396,24 +391,24 @@ pub async fn push_all(State(state): State<Arc<AppState>>) -> ApiResult<Response>
         "select user_id, endpoint, p256dh, auth, plan from mn_push_subscriptions order by created_at",
         vec![]).await?;
     let values: Vec<Value> = rows.iter().map(|row| subscription_json(row, true)).collect();
-    Ok(mn_core::http::ok(json!({"subscriptions": values})))
+    Ok(http::ok(json!({"subscriptions": values})))
 }
 
 pub async fn push_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let user = one(&query, "userId").unwrap_or("");
-    if user.is_empty() { return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing userId")); }
+    if user.is_empty() { return Ok(http::bad_request("missing userId")); }
     let rows = all(&state,
         "select endpoint, p256dh, auth, plan from mn_push_subscriptions where user_id=$1 order by created_at",
         vec![json!(user)]).await?;
     let values: Vec<Value> = rows.iter().map(|row| subscription_json(row, false)).collect();
-    Ok(mn_core::http::ok(json!({"subscriptions": values})))
+    Ok(http::ok(json!({"subscriptions": values})))
 }
 
 pub async fn push_post(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let field = |name: &str| data.get(name).and_then(Value::as_str).unwrap_or("");
     if field("userId").is_empty() || field("endpoint").is_empty()
         || field("p256dh").is_empty() || field("auth").is_empty() {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing fields"));
+        return Ok(http::bad_request("missing fields"));
     }
     execute(&state,
         "insert into mn_push_subscriptions (user_id, endpoint, p256dh, auth, plan, created_at)
@@ -421,33 +416,33 @@ pub async fn push_post(State(state): State<Arc<AppState>>, Json(data): Json<Valu
          p256dh=excluded.p256dh, auth=excluded.auth, plan=excluded.plan",
         vec![json!(field("userId")), json!(field("endpoint")), json!(field("p256dh")),
              json!(field("auth")), json!(field("plan")), json!(now())]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn push_delete(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let endpoint = one(&query, "endpoint").unwrap_or("");
     execute(&state, "delete from mn_push_subscriptions where endpoint=$1", vec![json!(endpoint)]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn favorites_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let user = one(&query, "userId").unwrap_or("");
-    if user.is_empty() { return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing userId")); }
+    if user.is_empty() { return Ok(http::bad_request("missing userId")); }
     let rows = all(&state, "select channel_id from mn_favorites where user_id=$1 order by channel_id",
         vec![json!(user)]).await?;
     let ids: Vec<i64> = rows.iter().map(|row| row.get(0)).collect();
-    Ok(mn_core::http::ok(json!({"ids": ids})))
+    Ok(http::ok(json!({"ids": ids})))
 }
 
 pub async fn favorite_post(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let user = data.get("userId").and_then(Value::as_str).unwrap_or("");
     let channel = data.get("channelId").and_then(Value::as_i64).unwrap_or(0);
     if user.is_empty() || channel == 0 {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing fields"));
+        return Ok(http::bad_request("missing fields"));
     }
     execute(&state, "insert into mn_favorites (user_id, channel_id) values ($1,$2) on conflict do nothing",
         vec![json!(user), json!(channel)]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn favorite_delete(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -455,5 +450,5 @@ pub async fn favorite_delete(Query(query): Query<Params>, State(state): State<Ar
     let channel = one(&query, "channelId").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
     execute(&state, "delete from mn_favorites where user_id=$1 and channel_id=$2",
         vec![json!(user), json!(channel)]).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }

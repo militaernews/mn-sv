@@ -10,11 +10,11 @@ path = "src/main.rs"
 
 [dependencies]
 viz-core.workspace = true
+mn-core.workspace = true
 tokio.workspace = true
 serde.workspace = true
 anyhow.workspace = true
 tracing.workspace = true
-tracing-subscriber.workspace = true
 sqlx.workspace = true
 chrono.workspace = true
 uuid.workspace = true

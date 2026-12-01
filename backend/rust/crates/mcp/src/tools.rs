@@ -3,7 +3,7 @@
 use base64::Engine;
 use serde_json::{json, Value};
 
-use crate::{limits, AppState, Caller};
+use crate::{AppState, Caller};
 
 type Run = for<'a> fn(&'a Caller, &'a Value, &'a AppState) -> std::pin::Pin<Box<dyn std::future::Future<Output = Value> + Send + 'a>>;
 
@@ -125,16 +125,9 @@ async fn denied(state: &AppState, kind: &str) -> Value {
 }
 
 async fn report(caller: &Caller, state: &AppState, target: &str) {
-    let Some(base) = std::env::var("API_BASE_URL").ok().filter(|v| !v.is_empty()) else { return };
-    let key = std::env::var("BACKEND_API_KEY")
-        .or_else(|_| std::env::var("TELEGRAM_BOT_TOKEN"))
-        .unwrap_or_default();
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(2))
-        .build()
-        .unwrap_or_default();
-    let result = client.post(format!("{base}/event"))
-        .header("authorization", format!("Bearer {key}"))
+    let Some(base) = &state.data_url else { return };
+    let result = state.http.post(format!("{base}/event"))
+        .bearer_auth(&state.data_key)
         .json(&json!({"uid": caller.uid, "role": caller.source,
             "kind": if target == "mcp_usage" { "mcp_call" } else { "mcp_export" },
             "target": target, "at": chrono::Utc::now().timestamp_millis()}))

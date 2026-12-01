@@ -80,6 +80,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'backend',
 				kind: 'fixed',
 				text: 'All backend calls now go through one client with centralised, one-per-error logging.'
+			},
+			{
+				scope: 'backend',
+				kind: 'fixed',
+				text: 'Backend services log one line per request with status and duration, stream large uploads and downloads, and finish open requests before restarting.'
+			},
+			{
+				scope: 'backend',
+				kind: 'fixed',
+				text: 'Reported tartar accounts are kept across restarts, and new reports are saved again.'
 			}
 		]
 	},

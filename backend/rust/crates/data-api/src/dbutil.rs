@@ -1,6 +1,5 @@
 //! Conversion helpers between PostgreSQL rows and JSON request/response values.
 
-use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 use serde_json::{Map, Value};
@@ -106,10 +105,6 @@ pub fn row_to_json(row: &PgRow) -> Value {
 
 pub fn rows_to_json(rows: &Rows) -> Value {
     Value::Array(rows.iter().map(row_to_json).collect())
-}
-
-pub fn err(status: StatusCode, message: &str) -> Response {
-    (status, axum::Json(serde_json::json!({ "error": message }))).into_response()
 }
 
 #[derive(Debug, thiserror::Error)]

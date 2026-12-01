@@ -4,10 +4,9 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use anyhow::Result;
-use base64::Engine;
-use hmac::{Hmac, KeyInit, Mac};
+use mn_core::auth::{sign_pass, Pass};
+use mn_core::config::{list, var, var_or};
 use serde_json::{json, Value};
-use sha2::Sha256;
 
 const STAR_PRICES: [(&str, i64); 2] = [("pro", 200), ("max", 500)];
 
@@ -26,28 +25,23 @@ struct Bot {
 
 impl Bot {
     fn new() -> Result<Self> {
-        let token = std::env::var("TELEGRAM_BOT_TOKEN")?;
+        let token = var("TELEGRAM_BOT_TOKEN").ok_or_else(|| anyhow::anyhow!("TELEGRAM_BOT_TOKEN is required"))?;
+        let trimmed = |value: String| value.trim_end_matches('/').to_string();
         Ok(Self {
             api: format!("https://api.telegram.org/bot{token}"),
+            // Long polling holds requests for 25 s; allow some slack on top.
             client: reqwest::Client::builder()
                 .timeout(std::time::Duration::from_secs(40))
+                .connect_timeout(std::time::Duration::from_secs(10))
                 .build()?,
-            token,
-            site: std::env::var("MN_SITE_URL")
-                .unwrap_or_else(|_| "https://militaernews.vercel.app".into())
-                .trim_end_matches('/').to_string(),
-            name: std::env::var("MN_BOT_NAME").unwrap_or_else(|_| "MilitärNews".into()),
-            admins: std::env::var("ADMIN_TELEGRAM_IDS").unwrap_or_default()
-                .split(',').filter_map(|v| v.trim().parse().ok()).collect(),
-            data_base: std::env::var("API_BASE_URL")
-                .or_else(|_| std::env::var("MN_DATA_API_URL")).unwrap_or_default()
-                .trim_end_matches('/').to_string(),
-            data_key: std::env::var("BACKEND_API_KEY")
-                .or_else(|_| std::env::var("TELEGRAM_BOT_TOKEN")).unwrap_or_default(),
-            fwd_base: std::env::var("FWD_BASE_URL")
-                .unwrap_or_else(|_| "https://militaernews.vercel.app/s".into())
-                .trim_end_matches('/').to_string(),
+            site: trimmed(var_or("MN_SITE_URL", "https://militaernews.vercel.app")),
+            name: var_or("MN_BOT_NAME", "MilitärNews"),
+            admins: list("ADMIN_TELEGRAM_IDS"),
+            data_base: trimmed(var("API_BASE_URL").or_else(|| var("MN_DATA_API_URL")).unwrap_or_default()),
+            data_key: var("BACKEND_API_KEY").unwrap_or_else(|| token.clone()),
+            fwd_base: trimmed(var_or("FWD_BASE_URL", "https://militaernews.vercel.app/s")),
             drafts: Mutex::new(HashMap::new()),
+            token,
         })
     }
 
@@ -78,16 +72,10 @@ impl Bot {
         json!({"inline_keyboard": [[{"text": label, "url": url}]]})
     }
 
+    /// A 30-day pass the site redeems at /stars/activate (exp in seconds).
     fn activation_token(&self, uid: i64, plan: &str) -> String {
-        let payload = json!({
-            "uid": uid,
-            "plan": plan,
-            "exp": chrono::Utc::now().timestamp() + 30 * 86400
-        }).to_string();
-        let body = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(payload.as_bytes());
-        let mut mac = Hmac::<Sha256>::new_from_slice(self.token.as_bytes()).expect("hmac key");
-        mac.update(body.as_bytes());
-        format!("{body}.{}", base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes()))
+        let exp = chrono::Utc::now().timestamp() + 30 * 86400;
+        sign_pass(&Pass { uid, plan: plan.to_string(), exp }, &self.token)
     }
 
     async fn apply_profile(&self, chat: Option<i64>) {
@@ -287,28 +275,49 @@ impl Bot {
     }
 }
 
+impl Bot {
+    /// One long-poll round. Returns the updates or an error to back off on.
+    async fn updates(&self, offset: i64) -> Result<Vec<Value>> {
+        let url = format!(
+            "{}/getUpdates?offset={offset}&timeout=25&allowed_updates=%5B%22message%22,%22pre_checkout_query%22%5D",
+            self.api
+        );
+        let body: Value = self.client.get(&url).send().await?.error_for_status()?.json().await?;
+        Ok(body.get("result").and_then(Value::as_array).cloned().unwrap_or_default())
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     mn_core::logging::init("mn-bot");
     let bot = Bot::new()?;
     bot.apply_profile(None).await;
-    let mut offset = 0i64;
-    tracing::info!("bot polling started");
-    loop {
-        let url = format!("{}/getUpdates?offset={}&timeout=25&allowed_updates=%5B%22message%22,%22pre_checkout_query%22%5D", bot.api, offset);
-        let response = match bot.client.get(&url).send().await {
-            Ok(response) => response,
-            Err(error) => { tracing::warn!(%error, "getUpdates failed; retrying"); continue; }
-        };
-        let body: Value = match response.json().await {
-            Ok(body) => body,
-            Err(error) => { tracing::warn!(%error, "invalid getUpdates response"); continue; }
-        };
-        for update in body.get("result").and_then(Value::as_array).cloned().unwrap_or_default() {
-            if let Some(id) = update.get("update_id").and_then(Value::as_i64) {
-                offset = offset.max(id + 1);
+    let poll = async {
+        let mut offset = 0i64;
+        let mut backoff = 1u64;
+        tracing::info!("polling");
+        loop {
+            match bot.updates(offset).await {
+                Ok(updates) => {
+                    backoff = 1;
+                    for update in updates {
+                        if let Some(id) = update.get("update_id").and_then(Value::as_i64) {
+                            offset = offset.max(id + 1);
+                        }
+                        bot.handle_update(&update).await;
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(%error, retry_in_s = backoff, "getUpdates failed");
+                    tokio::time::sleep(std::time::Duration::from_secs(backoff)).await;
+                    backoff = (backoff * 2).min(60);
+                }
             }
-            bot.handle_update(&update).await;
         }
+    };
+    tokio::select! {
+        _ = poll => {}
+        _ = mn_core::http::shutdown_signal() => {}
     }
+    Ok(())
 }

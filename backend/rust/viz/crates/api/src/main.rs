@@ -19,7 +19,6 @@ use tower_governor::key_extractor::SmartIpKeyExtractor;
 use tower_http::compression::CompressionLayer;
 use tower_http::cors::CorsLayer;
 use tower_http::timeout::TimeoutLayer;
-use tower_http::trace::TraceLayer;
 
 use crate::config::Config;
 use crate::error::ApiError;
@@ -43,9 +42,7 @@ async fn main() -> Result<()> {
     tracing::info!(addr = %cfg.bind_addr, "api listening");
     // Connect info is the rate limiter's fallback key when no proxy header is present.
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
-        .with_graceful_shutdown(async {
-            tokio::signal::ctrl_c().await.ok();
-        })
+        .with_graceful_shutdown(mn_core::http::shutdown_signal())
         .await?;
     Ok(())
 }
@@ -98,34 +95,16 @@ fn router(state: Arc<AppState>, cfg: &Config) -> Result<Router> {
         .layer(CompressionLayer::new())
         .layer(TimeoutLayer::with_status_code(StatusCode::GATEWAY_TIMEOUT, REQUEST_TIMEOUT))
         .layer(cors)
-        .layer(TraceLayer::new_for_http())
+        .layer(middleware::from_fn(mn_core::logging::trace_request))
         .with_state(state))
 }
 
 /// Only viz-sv's server (which holds BACKEND_API_KEY privately) may call the search routes.
 async fn require_api_key(State(state): State<Arc<AppState>>, request: Request, next: Next) -> Response {
     let provided = request.headers().get(API_KEY_HEADER).map(HeaderValue::as_bytes).unwrap_or_default();
-    if constant_time_eq(provided, state.api_key.as_bytes()) {
+    if mn_core::auth::constant_eq(provided, state.api_key.as_bytes()) {
         next.run(request).await
     } else {
         ApiError::Unauthorized.into_response()
-    }
-}
-
-/// Comparison time doesn't depend on where the inputs differ, so the key can't be guessed byte by byte.
-fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).fold(0u8, |diff, (x, y)| diff | (x ^ y)) == 0
-}
-
-#[cfg(test)]
-mod tests {
-    use super::constant_time_eq;
-
-    #[test]
-    fn compares_keys() {
-        assert!(constant_time_eq(b"secret", b"secret"));
-        assert!(!constant_time_eq(b"secret", b"secreT"));
-        assert!(!constant_time_eq(b"secret", b"secret2"));
-        assert!(!constant_time_eq(b"", b"secret"));
     }
 }

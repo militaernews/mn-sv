@@ -11,14 +11,12 @@ type HmacSha256 = Hmac<Sha256>;
 pub fn authorized(authorization: Option<&str>, tokens: &[String]) -> bool {
     let Some(header) = authorization else { return false };
     let Some(supplied) = header.strip_prefix("Bearer ").map(str::trim) else { return false };
-    tokens.iter().any(|known| constant_eq(supplied, known))
+    !supplied.is_empty() && tokens.iter().any(|known| constant_eq(supplied.as_bytes(), known.as_bytes()))
 }
 
-fn constant_eq(a: &str, b: &str) -> bool {
-    if a.len() != b.len() { return false; }
-    let mut diff = 0u8;
-    for (x, y) in a.bytes().zip(b.bytes()) { diff |= x ^ y; }
-    diff == 0
+/// Comparison time doesn't depend on where the inputs differ.
+pub fn constant_eq(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).fold(0u8, |diff, (x, y)| diff | (x ^ y)) == 0
 }
 
 fn sign(body: &str, secret: &str) -> String {
@@ -34,9 +32,16 @@ pub struct Pass {
     pub exp: i64,
 }
 
+/// Sign a pass as `base64url(json).base64url(hmac)`, the format the site reads.
+pub fn sign_pass(pass: &Pass, secret: &str) -> String {
+    let body = URL_SAFE_NO_PAD.encode(serde_json::to_vec(pass).expect("pass serialises"));
+    let signature = sign(&body, secret);
+    format!("{body}.{signature}")
+}
+
 pub fn verify_pass(token: &str, secret: &str, allowed: &[&str]) -> Option<Pass> {
     let (body, signature) = token.split_once('.')?;
-    if !constant_eq(&sign(body, secret), signature) { return None; }
+    if !constant_eq(sign(body, secret).as_bytes(), signature.as_bytes()) { return None; }
     let pass: Pass = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(body).ok()?).ok()?;
     if !allowed.contains(&pass.plan.as_str()) || pass.exp <= chrono::Utc::now().timestamp_millis() {
         return None;
@@ -59,7 +64,7 @@ pub fn verify_telegram_init(init_data: &str, token: &str) -> Option<i64> {
     key.update(token.as_bytes());
     let mut mac = HmacSha256::new_from_slice(&key.finalize().into_bytes()).expect("hmac");
     mac.update(check.as_bytes());
-    if hex::encode(mac.finalize().into_bytes()) != hash { return None; }
+    if !constant_eq(hex::encode(mac.finalize().into_bytes()).as_bytes(), hash.as_bytes()) { return None; }
     let user_part = parts.iter().find(|(k, _)| k == "user")?.1.clone();
     let user: serde_json::Value = serde_json::from_str(&user_part).ok()?;
     match user.get("id")?.as_i64() {
@@ -95,6 +100,7 @@ mod tests {
     fn rejects_unknown_bearer() {
         assert!(!authorized(Some("Bearer nope"), &["right".into()]));
         assert!(authorized(Some("Bearer right"), &["right".into()]));
+        assert!(!authorized(Some("Bearer "), &["".into()]));
     }
 
     #[test]
@@ -105,5 +111,7 @@ mod tests {
         let pass = verify_pass(&signed, token, &["admin"]).expect("valid pass");
         assert_eq!(pass.uid, 7);
         assert!(verify_pass(&signed, "other", &["admin"]).is_none());
+        let pass = Pass { uid: 9, plan: "max".into(), exp: 9999999999999 };
+        assert_eq!(verify_pass(&sign_pass(&pass, token), token, &["max"]).unwrap().uid, 9);
     }
 }

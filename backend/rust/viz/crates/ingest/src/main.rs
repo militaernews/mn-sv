@@ -6,7 +6,6 @@ mod telegram;
 use anyhow::{Context, Result, bail};
 use std::sync::Arc;
 use tokio::sync::mpsc;
-use tracing_subscriber::EnvFilter;
 use viz_core::embed::ClipVisionEmbedder;
 use viz_core::ocr::Ocr;
 use viz_core::storage::ThumbStore;
@@ -43,10 +42,7 @@ fn parse_args() -> Result<Mode> {
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
-        .json()
-        .init();
+    mn_core::logging::init("viz-ingest");
 
     let mode = parse_args()?;
     if let Mode::ImportLegacy(collection) = &mode {

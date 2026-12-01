@@ -14,10 +14,17 @@ it can be restarted independently.
 
 ## Logging
 
-`mn_core::logging::init` installs one JSON `tracing` subscriber for every binary. Set `RUST_LOG`
-(`info` by default) to control verbosity, e.g. `RUST_LOG=mn_data_api=debug,info`. The
-`trace_request` middleware reads a caller-supplied `x-request-id` or generates one, logs every
-request with method/path/status via a span, and echoes it back in the response header.
+`mn_core::logging::init` installs one JSON `tracing` subscriber for every binary and logs a
+`starting` line with service name and version. Set `RUST_LOG` (`info` by default) to control
+verbosity, e.g. `RUST_LOG=mn_data_api=debug,info`; Postgres notices are capped at `warn` unless
+`RUST_LOG` mentions `sqlx`.
+
+`mn_core::http::serve` wraps every HTTP service in the `trace_request` middleware: it takes a
+caller-supplied `x-request-id` (or generates one), runs the handler inside a `req{request_id}` span
+and writes exactly one access line per request with `method`, `path`, `status` and `ms`. 5xx
+responses log at `error`, health checks at `debug`, everything else at `info`. The id is passed on
+to upstreams by the gateway and echoed in the response header, so one id follows a request through
+site, gateway and data API. `serve` also drains open requests on SIGTERM/SIGINT before exiting.
 
 ## Compatibility
 
