@@ -6,12 +6,12 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import ToolHeader from '#lib/tool/ToolHeader.svelte';
-	import AdCard from '#lib/litfass/AdCard.svelte';
 	import AdFields from '#lib/litfass/AdFields.svelte';
+	import AdPreview from '#lib/litfass/AdPreview.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { call, problem } from '#lib/litfass/api.js';
-	import { asAd, draftProblem, emptyDraft, toPayload, type Draft } from '#lib/litfass/adForm.js';
+	import { draftProblem, emptyDraft, toPayload, type Draft } from '#lib/litfass/adForm.js';
 	import { t } from '#lib/litfass/i18n.js';
 	import type { PageData } from './$types';
 
@@ -28,11 +28,35 @@
 	let step = $state(0);
 	let busy = $state(false);
 	let error = $state('');
+	let showErrors = $state(false);
+
+	const capital = (key: string) => key[0].toUpperCase() + key.slice(1);
+	const review = $derived([
+		{ label: t('link'), value: draft.url },
+		{ label: t('englishText'), value: [draft.en.title, draft.en.cta].filter(Boolean).join(' · ') },
+		{
+			label: t('germanText'),
+			value: [draft.de.title, draft.de.cta].filter(Boolean).join(' · ') || '–'
+		},
+		{ label: t('variant'), value: t(`variant${capital(draft.variant)}`) },
+		{
+			label: t('categories'),
+			value: draft.categories.map((key) => t(`cat${capital(key)}`)).join(', ') || '–'
+		},
+		{
+			label: t('placements'),
+			value:
+				draft.placements.map((key) => t(`placement${capital(key)}`)).join(', ') ||
+				t('placementsAny')
+		},
+		{ label: t('paidCampaign'), value: draft.paid ? t('paidHint') : t('freeHint') }
+	]);
 
 	function next() {
 		const blocker =
 			step === 0 ? draftProblem(draft, 'link') : step === 1 ? draftProblem(draft, 'texts') : null;
 		error = blocker ? t(blocker) : '';
+		showErrors = Boolean(blocker);
 		if (!blocker && step < STEPS.length - 1) step += 1;
 	}
 
@@ -55,7 +79,7 @@
 {#key localeState.value}
 	<SeoHead title={t('createAdvertPage')} description={t('introText')} path="/litfass/new" />
 
-	<main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
 		<a class="btn mb-4 min-h-10 rounded-full btn-ghost btn-sm" href="/litfass">
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{t('backToManager')}
@@ -89,54 +113,54 @@
 				{/each}
 			</ol>
 
-			<section
-				class="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm sm:p-6"
-			>
-				<h2 class="mb-4 text-lg font-extrabold text-[var(--strong)]">{t(STEPS[step].key)}</h2>
-				{#if step < STEPS.length - 1}
-					<AdFields bind:draft sections={[...STEPS[step].sections]} />
-				{:else}
-					<AdCard ad={asAd(draft)} lang={localeState.value} />
-					<ul class="mt-4 grid gap-1 text-sm text-[var(--muted)]">
-						<li><strong class="text-[var(--strong)]">{t('link')}:</strong> {draft.url}</li>
-						<li>
-							<strong class="text-[var(--strong)]">{t('englishText')}:</strong>
-							{draft.en.title} · {draft.en.cta}
-						</li>
-						<li>
-							<strong class="text-[var(--strong)]">{t('look')}:</strong>
-							{draft.variant} · {draft.categories.join(', ') || '–'}
-						</li>
-						<li>{draft.paid ? t('paidCampaign') : t('freeHint')}</li>
-					</ul>
-				{/if}
+			<div class="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+				<div class="min-w-0">
+					{#if step < STEPS.length - 1}
+						<AdFields bind:draft sections={[...STEPS[step].sections]} {showErrors} />
+					{:else}
+						<section
+							class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"
+							aria-labelledby="lf-review"
+						>
+							<h2 id="lf-review" class="mb-3 text-base font-extrabold text-[var(--strong)]">
+								{t('stepReview')}
+							</h2>
+							<dl class="grid gap-2 text-sm">
+								{#each review as row (row.label)}
+									<div class="grid gap-0.5 sm:grid-cols-[9rem_1fr]">
+										<dt class="font-semibold text-[var(--muted)]">{row.label}</dt>
+										<dd class="break-words text-[var(--ink)]">{row.value}</dd>
+									</div>
+								{/each}
+							</dl>
+						</section>
+					{/if}
+				</div>
 
-				{#if step > 0 && step < STEPS.length - 1}
-					<div class="mt-5">
-						<p class="mb-2 text-xs font-semibold text-[var(--muted)]">{t('preview')}</p>
-						<AdCard ad={asAd(draft)} lang={localeState.value} />
-					</div>
-				{/if}
+				<div class="lg:sticky lg:top-20">
+					<AdPreview {draft} />
+				</div>
 
-				{#if error}<p class="mt-4 alert text-sm alert-error" role="alert">{error}</p>{/if}
-
-				<div class="mt-6 flex flex-wrap justify-between gap-2">
+				<div class="lf-bar lg:col-span-2">
+					{#if error}
+						<p class="w-full text-sm font-semibold text-error sm:mr-auto sm:w-auto" role="alert">
+							{error}
+						</p>
+					{/if}
 					{#if step > 0}
 						<button
 							type="button"
 							class="btn min-h-11 rounded-full btn-outline btn-sm"
-							onclick={() => ((step -= 1), (error = ''))}
+							onclick={() => ((step -= 1), (error = ''), (showErrors = false))}
 						>
 							<IconArrowLeft class="size-4" aria-hidden="true" />
 							{t('back')}
 						</button>
-					{:else}
-						<span></span>
 					{/if}
 					{#if step < STEPS.length - 1}
 						<button
 							type="button"
-							class="btn min-h-11 rounded-full btn-primary btn-sm"
+							class="btn ml-auto min-h-11 rounded-full btn-primary btn-sm"
 							onclick={next}
 						>
 							{t('next')}
@@ -145,7 +169,7 @@
 					{:else}
 						<button
 							type="button"
-							class="btn min-h-11 rounded-full btn-primary btn-sm"
+							class="btn ml-auto min-h-11 rounded-full btn-primary btn-sm"
 							disabled={busy}
 							onclick={save}
 						>
@@ -154,9 +178,28 @@
 						</button>
 					{/if}
 				</div>
-			</section>
+			</div>
 			<p class="mt-4 text-xs text-[var(--muted)]">{t('privacyNote')}</p>
 		</Gate>
 	</main>
 	<SiteFooter />
 {/key}
+
+<style>
+	/* Step and save buttons stay in reach on phones. */
+	.lf-bar {
+		position: sticky;
+		bottom: calc(0.75rem + env(safe-area-inset-bottom));
+		z-index: 20;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--bg-glass);
+		padding: 0.625rem 0.75rem;
+		backdrop-filter: blur(10px);
+		box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.4);
+	}
+</style>

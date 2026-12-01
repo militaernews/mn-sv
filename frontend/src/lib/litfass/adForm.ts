@@ -35,6 +35,56 @@ export const CATEGORIES = [
 	'education'
 ] as const;
 
+/** Emoji shown next to placements and categories in the pickers. */
+export const PLACEMENT_ICONS: Record<(typeof PLACEMENTS)[number], string> = {
+	rewarded: '🎁',
+	banner: '🪧',
+	chat: '💬'
+};
+export const CATEGORY_ICONS: Record<(typeof CATEGORIES)[number], string> = {
+	news: '📰',
+	military: '🎖️',
+	politics: '🏛️',
+	gaming: '🎮',
+	tech: '💻',
+	humor: '😄',
+	community: '👥',
+	education: '🎓'
+};
+
+type Colours = Pick<Draft, 'background' | 'color' | 'accent'>;
+
+/** Colour sets for the advert; the first one is the default look. */
+export const STYLE_PRESETS: ({ key: string } & Colours)[] = [
+	{ key: 'navy', background: '#0c3a6b', color: '#e6f6ff', accent: '#2ec5ff' },
+	{ key: 'night', background: '#0b1220', color: '#f1f5f9', accent: '#f59e0b' },
+	{ key: 'paper', background: '#fdf6e3', color: '#1f2937', accent: '#b45309' },
+	{ key: 'forest', background: '#14532d', color: '#ecfdf5', accent: '#4ade80' },
+	{ key: 'crimson', background: '#7f1d1d', color: '#fef2f2', accent: '#fca5a5' },
+	{ key: 'mono', background: '#111111', color: '#ffffff', accent: '#e5e5e5' }
+];
+
+/** The preset whose colours the draft uses, or '' for custom colours. */
+export function presetOf(draft: Colours): string {
+	const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+	return (
+		STYLE_PRESETS.find(
+			(preset) =>
+				same(preset.background, draft.background) &&
+				same(preset.color, draft.color) &&
+				same(preset.accent, draft.accent)
+		)?.key ?? ''
+	);
+}
+
+/** The colours of a preset, or null for an unknown key. */
+export function presetColours(key: string): Colours | null {
+	const preset = STYLE_PRESETS.find((item) => item.key === key);
+	return preset
+		? { background: preset.background, color: preset.color, accent: preset.accent }
+		: null;
+}
+
 const blank = (): Text => ({ title: '', body: '', cta: '' });
 
 export const emptyDraft = (): Draft => ({
