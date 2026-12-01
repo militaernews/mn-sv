@@ -14,7 +14,7 @@ import json
 import re
 import time
 from datetime import date
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, unquote
 
 from aiohttp import web
 
@@ -76,7 +76,8 @@ def site_user(headers, site_token: str) -> dict | None:
     username = headers.get("x-litfass-username") or None
     if username is not None and not re.fullmatch(r"[A-Za-z0-9_]{4,32}", username):
         username = None
-    name = (headers.get("x-litfass-name") or "")[:64]
+    # Percent-encoded by the site, since HTTP headers cannot carry every character of a name
+    name = unquote(headers.get("x-litfass-name") or "")[:64]
     return {"user": {"id": int(raw), "first_name": name, "username": username}}
 
 
