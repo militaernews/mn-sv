@@ -544,6 +544,97 @@ describe('editor invites', () => {
 	});
 });
 
+describe('admin console', () => {
+	const admin = cookie('admin', 42);
+	const action = (path: string, fields: Record<string, string>, cookieValue = admin) =>
+		request(path, {
+			method: 'POST',
+			redirect: 'manual',
+			headers: {
+				'content-type': 'application/x-www-form-urlencoded',
+				accept: 'application/json',
+				origin,
+				cookie: cookieValue
+			},
+			body: new URLSearchParams(fields).toString()
+		});
+
+	test('the overview loads each section on its own', async () => {
+		const response = await request('/admin', { headers: { cookie: admin } });
+		expect(response.status).toBe(200);
+		expect(response.headers.get('cache-control')).toBe('private, no-store');
+		const html = await response.text();
+		// Roles and telemetry answer; the fake API has no health endpoints.
+		expect(html).toContain('Admins');
+		expect(html).toContain('Events per day');
+		expect(html).toContain('This section is unavailable right now.');
+		expect(html).toContain('GET /gateway/status: HTTP 404');
+	});
+
+	test('an admin grants and removes a role with clear feedback', async () => {
+		const granted = await action('/admin/access?/grantRole', {
+			provider: 'telegram',
+			value: '9001',
+			role: 'editor'
+		});
+		const result = await granted.json();
+		expect(result).toMatchObject({ type: 'success' });
+		expect(result.data).toContain('adminRolesGranted');
+		expect(roles.get('tg:9001')).toBe('editor');
+
+		const page = await (await request('/admin/access', { headers: { cookie: admin } })).text();
+		expect(page).toContain('tg:9001');
+
+		const revoked = await action('/admin/access?/revokeRole', { subject: 'tg:9001' });
+		expect(await revoked.json()).toMatchObject({ type: 'success' });
+		expect(roles.has('tg:9001')).toBe(false);
+	});
+
+	test('invalid input is rejected with a message, not saved', async () => {
+		const response = await action('/admin/access?/grantRole', {
+			provider: 'telegram',
+			value: 'abc',
+			role: 'admin'
+		});
+		const result = await response.json();
+		expect(result).toMatchObject({ type: 'failure', status: 400 });
+		expect(result.data).toContain('adminRolesInvalidTelegram');
+		expect(roles.has('tg:abc')).toBe(false);
+	});
+
+	test('actions are admin-only even without the page load', async () => {
+		const response = await action(
+			'/admin/access?/grantRole',
+			{ provider: 'telegram', value: '7', role: 'admin' },
+			cookie('editor', 7)
+		);
+		expect([403, 200]).toContain(response.status);
+		const text = await response.text();
+		expect(text).not.toContain('"success"');
+		expect(roles.get('tg:7')).toBeUndefined();
+	});
+
+	test('an admin creates gift codes, generated or custom', async () => {
+		const generated = await action('/admin/gifts?/create', { kind: 'pro', days: '10', code: '' });
+		const result = await generated.json();
+		expect(result).toMatchObject({ type: 'success' });
+		expect(result.data).toContain('/gift/');
+		const custom = await action('/admin/gifts?/create', { kind: 'max', code: 'ADMIN-TEST-1' });
+		expect(await custom.json()).toMatchObject({ type: 'success' });
+		expect(gifts.get('ADMIN-TEST-1')).toMatchObject({ kind: 'max', days: 30 });
+		const invalid = await action('/admin/gifts?/create', { kind: 'gold' });
+		expect(await invalid.json()).toMatchObject({ type: 'failure', status: 400 });
+	});
+
+	test('the usage page accepts a time range', async () => {
+		const html = await (
+			await request('/admin/usage?days=7', { headers: { cookie: admin } })
+		).text();
+		expect(html).toContain('7 days');
+		expect(html).toContain('Recent events');
+	});
+});
+
 describe('telemetry', () => {
 	test('app opens and brand renders are recorded and visible to admins', async () => {
 		await request('/viz', { headers: { cookie: cookie('pro', 5) } });
