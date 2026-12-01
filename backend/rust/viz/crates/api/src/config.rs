@@ -5,7 +5,9 @@ use viz_core::storage::S3Settings;
 pub struct Config {
     pub bind_addr: String,
     pub allowed_origin: String,
-    pub api_key: String,
+    /// Accepted service keys: BACKEND_API_KEY, comma-separated so keys can be rotated
+    /// without downtime and shared with the data API's token list.
+    pub api_keys: Vec<String>,
     pub max_upload_bytes: usize,
     pub database_url: String,
     pub db_max_connections: u32,
@@ -27,7 +29,7 @@ impl Config {
         Ok(Self {
             bind_addr: optional("API_BIND_ADDR").unwrap_or_else(|| "0.0.0.0:8080".into()),
             allowed_origin: required("API_ALLOWED_ORIGIN")?,
-            api_key: required("BACKEND_API_KEY")?,
+            api_keys: api_keys(&required("BACKEND_API_KEY")?)?,
             max_upload_bytes: parsed_or("API_MAX_UPLOAD_BYTES", 25 * 1024 * 1024)?,
             database_url: required("DATABASE_URL")?,
             db_max_connections: parsed_or("API_DB_MAX_CONNECTIONS", 10)?,
@@ -41,5 +43,24 @@ impl Config {
             frame_extract_timeout_secs: parsed_or("FRAME_EXTRACT_TIMEOUT_SECS", 60)?,
             thumbs: if parsed_or("API_SERVE_THUMBS", false)? { Some(S3Settings::from_env()?) } else { None },
         })
+    }
+}
+
+/// Splits a comma-separated key list, dropping blanks; at least one key is required.
+fn api_keys(raw: &str) -> Result<Vec<String>> {
+    let keys: Vec<String> = raw.split(',').map(str::trim).filter(|k| !k.is_empty()).map(String::from).collect();
+    anyhow::ensure!(!keys.is_empty(), "BACKEND_API_KEY holds no key");
+    Ok(keys)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::api_keys;
+
+    #[test]
+    fn splits_and_trims_key_lists() {
+        assert_eq!(api_keys("one").unwrap(), vec!["one"]);
+        assert_eq!(api_keys(" one , two,,").unwrap(), vec!["one", "two"]);
+        assert!(api_keys(" , ").is_err());
     }
 }
