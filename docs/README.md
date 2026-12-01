@@ -9,7 +9,7 @@ SvelteKit keep working without changing the deployment target.
 | `backend/`  | Rust backend workspace: services, gateway and all SQL schemas under `rust/`. |
 | `bot/`      | Telegram auth bot and its container unit.                                    |
 | `brand/`    | Logos, masters, fonts and the brand generator.                               |
-| `docs/`     | This map plus the bilingual handbook (`handbook/`).                          |
+| `docs/`     | This map plus the bilingual site docs (`site/de`, `site/en`).                |
 | `tests/`    | Unit and end-to-end tests for the SvelteKit app.                             |
 | `tg-nn/`    | The collector/news monorepo imported with its history.                       |
 | `todo/`     | Research captures (for example the TGStat pages).                            |
@@ -20,8 +20,8 @@ SvelteKit keep working without changing the deployment target.
   the root. `kit.files.src` points SvelteKit at `frontend/src`, and `frontend/static` supplies assets.
 - Server-only code never ships to the browser: the data API and MCP server sit under `backend/`, and
   only the small typed clients in `frontend/src/lib/server` call them.
-- Content that editors read is separate from application code: the handbook markdown lives in
-  `docs/handbook`, not inside `src/lib`.
+- Content that editors read is separate from application code: the docs markdown lives in
+  `docs/site`, not inside `src/lib`. See `docs/site/README.md` for the page format.
 - Tests can run against the whole repo from one script while keeping their own folder.
 
 ## Deployment environment
