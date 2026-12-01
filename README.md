@@ -2,15 +2,16 @@
 
 The overview page of the MilitärNews tools for editors and customers. Tools (Newsmix, viz, maps,
 chart tools), Games (World War 3) and the Telegram bots each have their own section, followed by the
-language channels, community stats and the handbook. Every page has a German and an English URL
-(prefixed with `/en`); the switch is in the header.
+language channels, community stats and the docs. Every page is available in German and English; the
+language switch is in the header.
 
 The projects and their texts are in `frontend/src/lib/projects.ts`; pictures are in `frontend/static/img/`. The
-handbook lives in `docs/handbook/` with an English translation in `docs/handbook/en/` and is rendered
-by `frontend/src/lib/server/docs.ts`.
+docs live in `docs/site/de/` and `docs/site/en/` (one markdown file per page, same slug in both
+languages, with frontmatter for title, description, section and order) and are rendered by
+`frontend/src/lib/server/content/docs.ts` at `/docs`.
 
 The header leads to `/settings` (language and appearance) and `/about` (support contact and the four
-`/legal/*` pages); the handbook is linked from About and the changelog from Settings. The legal texts live in
+`/legal/*` pages); the docs are linked from the header and footer and the changelog from Settings. The legal texts live in
 `frontend/src/lib/legal/{de,en}/`; operator details are still marked as TODO placeholders.
 
 The tools (viz, geo, chart, Newsmix, SocMed) used to be separate apps and are now ordinary SvelteKit

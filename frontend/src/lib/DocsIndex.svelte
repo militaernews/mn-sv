@@ -1,0 +1,112 @@
+<script lang="ts">
+	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconBookOpen from '~icons/lucide/book-open';
+	import DocIcon from './DocIcon.svelte';
+	import LoadingImage from './LoadingImage.svelte';
+	import SeoHead from './SeoHead.svelte';
+	import SiteFooter from './SiteFooter.svelte';
+	import { groupDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
+	import { localeState } from './locale.svelte.js';
+	import { m } from './paraglide/messages.js';
+
+	let { nav }: { nav: DocMeta[] } = $props();
+
+	const lang = $derived(localeState.value);
+	const groups = $derived(groupDocs(nav));
+	const first = $derived(groups[0]?.docs[0]);
+
+	const SECTION_TEXT: Record<DocSectionId, { title: () => string; text: () => string }> = {
+		start: { title: m.docsSectionStart, text: m.docsSectionStartText },
+		tools: { title: m.docsSectionTools, text: m.docsSectionToolsText },
+		bots: { title: m.docsSectionBots, text: m.docsSectionBotsText },
+		developers: { title: m.docsSectionDevelopers, text: m.docsSectionDevelopersText },
+		help: { title: m.docsSectionHelp, text: m.docsSectionHelpText }
+	};
+</script>
+
+{#key localeState.value}
+	<SeoHead title="{m.navDocs()} · MilitärNews" description={m.docsDescription()} path="/docs" />
+
+	<main id="main" class="mx-auto w-full max-w-6xl px-4 pt-10 pb-6 sm:px-6">
+		<header class="max-w-3xl">
+			<p
+				class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
+			>
+				<IconBookOpen class="size-4" aria-hidden="true" />
+				{m.navDocs()}
+			</p>
+			<h1 class="mt-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{m.docsTitle()}
+			</h1>
+			<p class="mt-3 text-lg leading-relaxed text-[var(--muted)]">{m.docsLead()}</p>
+			{#if first}
+				<a
+					href={first.href}
+					class="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+				>
+					{m.docsStartHere()}
+					<span class="underline-offset-2">{first.text[lang].name}</span>
+					<IconArrowRight class="size-4" aria-hidden="true" />
+				</a>
+			{/if}
+		</header>
+
+		<nav aria-label={m.docsNav()} class="mt-12 space-y-12">
+			{#each groups as group (group.id)}
+				{@const section = SECTION_TEXT[group.id]}
+				<section aria-labelledby="section-{group.id}">
+					<div
+						class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--line)] pb-3"
+					>
+						<h2 id="section-{group.id}" class="text-xl font-extrabold text-[var(--strong)]">
+							{section.title()}
+						</h2>
+						<p class="text-sm text-[var(--muted)]">{section.text()}</p>
+					</div>
+					<ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{#each group.docs as doc (doc.slug)}
+							<li>
+								<a
+									href={doc.href}
+									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+								>
+									{#if doc.bot}
+										<LoadingImage
+											src={doc.bot.avatar}
+											alt=""
+											width="44"
+											height="44"
+											class="size-11 shrink-0 rounded-full ring-2 ring-[var(--accent)]/30"
+										/>
+									{:else}
+										<span
+											class="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
+										>
+											<DocIcon name={doc.icon} />
+										</span>
+									{/if}
+									<span class="min-w-0">
+										<span
+											class="flex items-center gap-1.5 font-bold text-[var(--strong)] group-hover:text-[var(--accent)]"
+										>
+											{doc.text[lang].name}
+											<IconArrowRight
+												class="size-4 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
+												aria-hidden="true"
+											/>
+										</span>
+										<span class="mt-1 block text-sm leading-relaxed text-[var(--muted)]">
+											{doc.text[lang].summary}
+										</span>
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/each}
+		</nav>
+
+		<SiteFooter />
+	</main>
+{/key}
