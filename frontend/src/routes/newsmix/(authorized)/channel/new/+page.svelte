@@ -3,7 +3,6 @@
 	import { onMount } from 'svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';
-	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
 	import FluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
 	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
@@ -128,14 +127,6 @@
 
 <!-- Header -->
 <header class="mb-8">
-	<a
-		href="/newsmix/"
-		class="group mb-6 inline-flex items-center gap-2 text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
-	>
-		<FluentArrowLeft24Regular class="size-5" />
-		<span class="text-sm font-medium">Back to Search</span>
-	</a>
-
 	<h1 class="mb-2 text-3xl font-bold text-[var(--ink)]">Add New Channel</h1>
 	<p class="text-[var(--muted)]">
 		{data.isAdmin

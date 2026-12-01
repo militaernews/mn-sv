@@ -1,7 +1,6 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconExternal from '~icons/lucide/external-link';
-	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,14 +15,7 @@
 	<SeoHead title={s('aboutLicenses')} description={s('aboutLicensesText')} path="/about/licenses" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<a
-			href="/about"
-			class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
-		>
-			<IconArrowLeft class="size-4" aria-hidden="true" />
-			{s('navAbout')}
-		</a>
-		<h1 class="mt-5 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+		<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
 			{s('aboutLicenses')}
 		</h1>
 		<p class="mt-3 leading-relaxed text-[var(--muted)]">{s('aboutLicensesText')}</p>
