@@ -13,10 +13,7 @@
 	<SeoHead title={s('aboutLegal')} description={s('aboutLegalText')} path="/legal" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<a href="/about" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-			← {s('legalBackAbout')}
-		</a>
-		<h1 class="mt-5 text-3xl font-extrabold text-[var(--strong)] sm:text-4xl">{s('aboutLegal')}</h1>
+		<h1 class="text-3xl font-extrabold text-[var(--strong)] sm:text-4xl">{s('aboutLegal')}</h1>
 		<p class="mt-2 text-[var(--muted)]">{s('aboutLegalText')}</p>
 		<ul class="mt-8 grid gap-3 sm:grid-cols-2">
 			{#each LEGAL_SLUGS as slug (slug)}

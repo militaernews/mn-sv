@@ -21,10 +21,7 @@
 	<SeoHead title={label} description={summary} path={LEGAL_HREF(slug)} />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<a href="/about" class="text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-			← {s('legalBackAbout')}
-		</a>
-		<h1 class="mt-5 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+		<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
 			{label}
 		</h1>
 		<p class="mt-2 text-[var(--muted)]">{summary}</p>
