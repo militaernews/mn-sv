@@ -67,3 +67,34 @@ CREATE TABLE accounts
      description  TEXT,
      PRIMARY KEY (api_id)
   );
+
+-- Filled by the collector's daily source crawl (bot/collector/crawl.py).
+CREATE TABLE IF NOT EXISTS mn_source_profiles (
+    channel_id BIGINT PRIMARY KEY,
+    title TEXT,
+    username TEXT,
+    description TEXT,
+    subscribers INT,
+    posts_per_day REAL,
+    forward_share REAL,
+    last_post_at BIGINT,
+    crawled_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mn_source_links (
+    from_channel_id BIGINT NOT NULL,
+    to_channel_id BIGINT NOT NULL,
+    to_username TEXT,
+    to_title TEXT,
+    forwards INT NOT NULL DEFAULT 0,
+    mentions INT NOT NULL DEFAULT 0,
+    last_seen BIGINT,
+    PRIMARY KEY (from_channel_id, to_channel_id)
+);
+CREATE INDEX IF NOT EXISTS mn_source_links_to ON mn_source_links (to_channel_id);
+CREATE TABLE IF NOT EXISTS mn_source_posts_daily (
+    channel_id BIGINT NOT NULL,
+    day DATE NOT NULL,
+    posts INT NOT NULL,
+    forwards INT NOT NULL,
+    PRIMARY KEY (channel_id, day)
+);
