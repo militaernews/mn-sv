@@ -12,7 +12,7 @@ use sqlx::Row;
 
 use crate::dbutil::{self, ApiResult, Param, Rows};
 use crate::dbutil::{all, execute};
-use crate::AppState;
+use crate::{insights, AppState};
 use mn_core::http;
 
 type Params = HashMap<String, String>;
@@ -20,6 +20,7 @@ type Params = HashMap<String, String>;
 const SOURCE_FIELDS: &str = "s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
     s.display_name AS \"displayName\", s.username, s.bias, s.invite, s.avatar AS \"avatarFileId\", \
     s.description, s.rating, s.is_active AS \"isActive\", s.is_spread AS \"isSpread\", \
+    s.reliability, s.reliability_note AS \"reliabilityNote\", s.reliability_at AS \"reliabilityAt\", \
     d.name AS \"destinationName\", a.name AS \"accountName\"";
 const SOURCE_JOINS: &str = "from sources s \
     left join destinations d on s.destination = d.channel_id \
@@ -29,7 +30,7 @@ fn writable(table: &str, values: &Map<String, Value>) -> Map<String, Value> {
     let allowed: &[&str] = match table {
         "sources" => &["channel_id", "channel_name", "display_name", "username", "bias", "language",
             "invite", "api_id", "description", "rating", "destination", "detail_id", "is_active",
-            "is_spread", "avatar"],
+            "is_spread", "avatar", "reliability", "reliability_note", "reliability_at"],
         "users" => &["id", "email", "telegram_id", "username", "picture", "is_admin", "created_at"],
         "sessions" => &["id", "user_id", "expires_at"],
         "files" => &["id", "key", "file_name", "content_type", "size_bytes", "uploaded_by", "uploaded_at"],
@@ -39,8 +40,23 @@ fn writable(table: &str, values: &Map<String, Value>) -> Map<String, Value> {
             "avatar", "bloats", "status", "created_at", "reviewed_at", "reviewed_by"],
         _ => &[],
     };
-    values.iter().filter(|(key, _)| allowed.contains(&key.as_str()))
-        .map(|(key, value)| (key.clone(), value.clone())).collect()
+    // Callers send camelCase keys (`displayName`); columns are snake_case.
+    values.iter().map(|(key, value)| (snake(key), value))
+        .filter(|(key, _)| allowed.contains(&key.as_str()))
+        .map(|(key, value)| (key, value.clone())).collect()
+}
+
+fn snake(key: &str) -> String {
+    let mut out = String::with_capacity(key.len() + 4);
+    for c in key.chars() {
+        if c.is_ascii_uppercase() {
+            out.push('_');
+            out.push(c.to_ascii_lowercase());
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 
 
@@ -64,6 +80,9 @@ fn typed_param(kind: &str, value: &Value) -> Param {
     let int = || value.as_i64().or_else(|| value.as_str().and_then(|v| v.trim().parse().ok())).unwrap_or(0);
     let float = || value.as_f64().or_else(|| value.as_str().and_then(|v| v.trim().parse().ok())).unwrap_or(0.0);
     match kind {
+        "bigint" if value.is_null() => Param::NullI64,
+        "integer" | "smallint" if value.is_null() => Param::NullI32,
+        "timestamp with time zone" if value.is_null() => Param::NullTimestamptz,
         "bigint" => Param::I64(int()),
         "integer" | "smallint" => Param::I32(int() as i32),
         "real" => Param::F32(float() as f32),
@@ -148,11 +167,16 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
         }
         "/newsmix/network" => {
             let channels = all(&state, "select s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
-                s.display_name AS \"displayName\", s.username, s.bias, s.rating from sources s where s.is_active = true", vec![]).await?;
+                s.display_name AS \"displayName\", s.username, s.bias, s.language, s.rating, s.reliability \
+                from sources s where s.is_active = true", vec![]).await?;
             let edges = all(&state, "select citing_id, cited_id, weight from citation_edges", vec![]).await?;
             let stats = all(&state, "select channel_id, posts from channel_stats", vec![]).await?;
-            Ok(http::ok(json!({"channels": rows_json(&channels), "edges": rows_json(&edges), "stats": rows_json(&stats)})))
+            let signals = insights::signals(&state).await?;
+            Ok(http::ok(json!({"channels": rows_json(&channels), "edges": rows_json(&edges),
+                "stats": rows_json(&stats), "signals": rows_json(&signals)})))
         }
+        "/newsmix/overview" => insights::overview(&state).await,
+
         "/newsmix/destinations" => {
             let rows = all(&state, "select channel_id AS \"channelId\", name, group_id AS \"groupId\", footer from destinations", vec![]).await?;
             Ok(http::ok(json!({"destinations": rows_json(&rows)})))
@@ -300,4 +324,26 @@ pub async fn delete(Path(path): Path<String>, Query(query): Query<Params>, State
     let key = typed_param(kind(&types, column), &json!(one(&query, "id").unwrap_or("")));
     dbutil::query(&format!("delete from {table} where {column}=$1"), vec![key]).execute(&state.pool).await?;
     Ok(http::ok(json!({"ok": true})))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn writable_accepts_camel_case_and_drops_unknown_keys() {
+        let values = json!({"displayName": "A", "is_active": true, "isSpread": false, "secret": 1});
+        let kept = writable("sources", values.as_object().unwrap());
+        let mut keys: Vec<&str> = kept.keys().map(String::as_str).collect();
+        keys.sort();
+        assert_eq!(keys, ["display_name", "is_active", "is_spread"]);
+    }
+
+    #[test]
+    fn typed_null_keeps_the_column_type() {
+        assert!(matches!(typed_param("smallint", &Value::Null), Param::NullI32));
+        assert!(matches!(typed_param("bigint", &Value::Null), Param::NullI64));
+        assert!(matches!(typed_param("timestamp with time zone", &Value::Null), Param::NullTimestamptz));
+        assert!(matches!(typed_param("smallint", &json!(4)), Param::I32(4)));
+    }
 }
