@@ -31,6 +31,24 @@ const fwdLinks = new Map<
 const fwdClicks: { linkId: number; address: string; at: number }[] = [];
 let nextFwdId = 1;
 const roles = new Map<string, string>([['tg:42', 'admin']]);
+const collectorSources = new Map(
+	[-1001, -1002].map((channelId) => [
+		channelId,
+		{
+			channelId,
+			channelName: `Source ${-channelId}`,
+			displayName: null,
+			username: channelId === -1001 ? 'source_one' : null,
+			apiId: 111 as number | null,
+			active: channelId === -1001,
+			destination: null,
+			subscribers: 1200,
+			postsPerDay: 3.5,
+			crawledAt: null,
+			missing: channelId === -1002
+		}
+	])
+);
 
 let server: ReturnType<typeof Bun.spawn> | undefined;
 let mockApi: ReturnType<typeof Bun.serve> | undefined;
@@ -174,6 +192,81 @@ beforeAll(async () => {
 					gifts: [{ code: 'ADA30', kind: 'pro', days: 30, redeemedAt: Date.now() - 1000 }],
 					history: [{ at: Date.now(), role: 'pro', kind: 'app_open', target: 'geo', detail: {} }]
 				});
+			}
+			if (url.pathname === '/admin/collectors' && req.method === 'GET') {
+				const now = Math.floor(Date.now() / 1000);
+				return Response.json({
+					accounts: [
+						{
+							apiId: 111,
+							name: 'Collector One',
+							assigned: 2,
+							active: 1,
+							status: {
+								userId: 5,
+								username: 'collector_one',
+								premium: true,
+								channels: 480,
+								supergroups: 5,
+								groups: 2,
+								slotLimit: 1000,
+								sourcesMissing: 1,
+								missingSample: 'hidden_channel',
+								lastError: 'FloodWait 30',
+								updatedAt: now - 60
+							},
+							slotsUsed: 485,
+							healthy: true,
+							daily: [{ day: new Date().toISOString().slice(0, 10), posts: 42 }],
+							posts30d: 42
+						},
+						{
+							apiId: 222,
+							name: 'Collector Two',
+							assigned: 0,
+							active: 0,
+							status: null,
+							slotsUsed: null,
+							healthy: false,
+							daily: [],
+							posts30d: 0
+						}
+					],
+					unassigned: 0,
+					runs: [
+						{
+							kind: 'crawl',
+							startedAt: now - 600,
+							finishedAt: now - 300,
+							done: 9,
+							failed: 1,
+							added: 2
+						}
+					],
+					tables: { status: true, daily: true, runs: true, profiles: true },
+					now
+				});
+			}
+			if (url.pathname === '/admin/collectors/sources' && req.method === 'GET') {
+				const rows = [...collectorSources.values()].filter(
+					(row) =>
+						!url.searchParams.get('api_id') || String(row.apiId) === url.searchParams.get('api_id')
+				);
+				return Response.json({ sources: rows, total: rows.length, page: 0, pageSize: 50 });
+			}
+			if (url.pathname === '/admin/collectors/assign' && req.method === 'POST') {
+				const ids = body.channel_ids as number[];
+				if (![111, 222].includes(Number(body.api_id)))
+					return Response.json({ error: 'unknown account' }, { status: 400 });
+				let moved = 0;
+				for (const id of ids) {
+					const row = collectorSources.get(id);
+					if (row) {
+						row.apiId = Number(body.api_id);
+						moved += 1;
+					}
+				}
+				return Response.json({ moved, apiId: body.api_id });
 			}
 			if (url.pathname === '/telemetry') {
 				const byKind = new Map<string, number>();
@@ -953,6 +1046,86 @@ describe('admin users', () => {
 		expect(html).toContain('ada@example.org');
 		expect(html).toContain('ADA30');
 		expect(html).toContain('app_open');
+	});
+
+	test('collector accounts, crawl runs and sources are listed for admins', async () => {
+		const response = await request('/admin/collectors', {
+			headers: { cookie: cookie('admin', 42) }
+		});
+		expect(response.status).toBe(200);
+		expect(response.headers.get('cache-control')).toBe('private, no-store');
+		const html = await response.text();
+		expect(html).toContain('Collector One');
+		expect(html).toContain('@collector_one');
+		expect(html).toContain('Premium');
+		expect(html).toContain('485 of 1000');
+		expect(html).toContain('hidden_channel');
+		expect(html).toContain('FloodWait 30');
+		expect(html).toContain('Never reported');
+		expect(html).toContain('5 min 00 s');
+		expect(html).toContain('@source_one');
+		expect(html).toMatch(/href="\/admin\/collectors"[^>]*aria-current="page"/);
+
+		const editor = await request('/admin/collectors', { headers: { cookie: cookie('editor', 7) } });
+		expect(editor.status).toBe(403);
+	});
+
+	test('an admin moves sources in bulk and per row', async () => {
+		const post = (action: string, fields: [string, string][], cookieValue = cookie('admin', 42)) =>
+			request(`/admin/collectors?/${action}`, {
+				method: 'POST',
+				redirect: 'manual',
+				headers: {
+					'content-type': 'application/x-www-form-urlencoded',
+					accept: 'application/json',
+					origin,
+					cookie: cookieValue
+				},
+				body: new URLSearchParams(fields).toString()
+			});
+
+		const bulk = await post('assign', [
+			['channel', '-1001'],
+			['channel', '-1002'],
+			['apiId', '222']
+		]);
+		const bulkResult = await bulk.json();
+		expect(bulkResult).toMatchObject({ type: 'success' });
+		expect(bulkResult.data).toContain('adminCollectorsMoved');
+		expect(collectorSources.get(-1001)?.apiId).toBe(222);
+		expect(collectorSources.get(-1002)?.apiId).toBe(222);
+
+		const row = await post('move', [
+			['to--1001', '111'],
+			['to--1002', '222'],
+			['move', '-1001']
+		]);
+		expect(await row.json()).toMatchObject({ type: 'success' });
+		expect(collectorSources.get(-1001)?.apiId).toBe(111);
+		expect(collectorSources.get(-1002)?.apiId).toBe(222);
+
+		const unknown = await post('assign', [
+			['channel', '-1001'],
+			['apiId', '999']
+		]);
+		const unknownResult = await unknown.json();
+		expect(unknownResult).toMatchObject({ type: 'failure', status: 502 });
+		expect(unknownResult.data).toContain('adminCollectorsMoveFailed');
+		expect(collectorSources.get(-1001)?.apiId).toBe(111);
+
+		const empty = await post('assign', [['apiId', '111']]);
+		expect(await empty.json()).toMatchObject({ type: 'failure', status: 400 });
+
+		const editor = await post(
+			'assign',
+			[
+				['channel', '-1001'],
+				['apiId', '222']
+			],
+			cookie('editor', 7)
+		);
+		expect(await editor.text()).not.toContain('"success"');
+		expect(collectorSources.get(-1001)?.apiId).toBe(111);
 	});
 
 	test('other roles and bad ids are refused', async () => {

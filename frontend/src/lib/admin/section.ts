@@ -15,7 +15,15 @@ export interface AdminActionResult {
 }
 
 /** Admin console sections, in navigation order. */
-export const ADMIN_SECTIONS = ['overview', 'usage', 'users', 'access', 'gifts', 'health'] as const;
+export const ADMIN_SECTIONS = [
+	'overview',
+	'usage',
+	'users',
+	'access',
+	'gifts',
+	'collectors',
+	'health'
+] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
 export const adminHref = (section: AdminSection) =>

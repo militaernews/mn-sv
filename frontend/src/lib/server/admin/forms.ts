@@ -60,6 +60,41 @@ export function parseInviteRevoke(form: FormData): Parsed<{ code: string }> {
 	return { ok: true, value: { code } };
 }
 
+/** Most sources one bulk move may carry (matches the data API). */
+export const MAX_ASSIGN = 1000;
+
+const channelId = (raw: string): number | null =>
+	/^-?\d{1,19}$/.test(raw) && Number.isSafeInteger(Number(raw)) && Number(raw) !== 0
+		? Number(raw)
+		: null;
+const accountId = (raw: string): number | null =>
+	/^\d{1,15}$/.test(raw) && Number(raw) > 0 ? Number(raw) : null;
+
+/** Bulk move: the checked `channel` boxes and the target account in `apiId`. */
+export function parseAssign(form: FormData): Parsed<{ channelIds: number[]; apiId: number }> {
+	const ids = new Set<number>();
+	for (const raw of form.getAll('channel')) {
+		const id = channelId(String(raw).trim());
+		if (id === null) return { ok: false, message: 'adminCollectorsInvalidSource' };
+		ids.add(id);
+	}
+	if (ids.size === 0) return { ok: false, message: 'adminCollectorsNoneSelected' };
+	if (ids.size > MAX_ASSIGN) return { ok: false, message: 'adminCollectorsTooMany' };
+	const apiId = accountId(text(form, 'apiId'));
+	if (apiId === null) return { ok: false, message: 'adminCollectorsInvalidAccount' };
+	return { ok: true, value: { channelIds: [...ids], apiId } };
+}
+
+/** Per-row move: the row's button posts `move=<channel id>`, its select `to-<channel id>`. */
+export function parseMove(form: FormData): Parsed<{ channelIds: number[]; apiId: number }> {
+	const raw = text(form, 'move');
+	const id = channelId(raw);
+	if (id === null) return { ok: false, message: 'adminCollectorsInvalidSource' };
+	const apiId = accountId(text(form, `to-${raw}`));
+	if (apiId === null) return { ok: false, message: 'adminCollectorsInvalidAccount' };
+	return { ok: true, value: { channelIds: [id], apiId } };
+}
+
 export const GIFT_KINDS = ['pro', 'max', 'reset'] as const;
 export type GiftKind = (typeof GIFT_KINDS)[number];
 

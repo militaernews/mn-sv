@@ -670,7 +670,8 @@ describe('site routes', () => {
 				'/admin/health',
 				'/admin/gifts',
 				'/admin/usage',
-				'/admin/access'
+				'/admin/access',
+				'/admin/collectors'
 			]) {
 				const denied = await fetch(`${origin}${route}`, { redirect: 'manual' });
 				expect(denied.status).toBe(302);
