@@ -3,10 +3,9 @@ import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { renderBrandSvg, type BrandInput, type BrandVariant } from '#lib/brandTemplate.js';
-import { isBrandRequest } from '#lib/server/auth/access.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 
-export async function POST({ request, cookies }) {
+export async function POST({ request, cookies, locals }) {
 	const body = (await request.json()) as Partial<BrandInput>;
 	const line1 =
 		String(body.line1 ?? '')
@@ -26,7 +25,7 @@ export async function POST({ request, cookies }) {
 	const watermark: BrandInput['watermark'] =
 		watermarkRaw === 'none' || watermarkRaw === 'custom' ? watermarkRaw : 'mn';
 	let watermarkData: string | undefined;
-	if (watermark === 'custom' && isBrandRequest(request, cookies)) {
+	if (watermark === 'custom' && locals.viewer.rights.has('brand')) {
 		const candidate = body.watermarkData ?? '';
 		if (
 			candidate.length <= 1_500_000 &&

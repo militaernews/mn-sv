@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { fail } from '@sveltejs/kit';
-import { adminUid, requireAdmin } from '#lib/server/billing/admin.js';
+import { requireRight } from '#lib/server/auth/viewer.js';
 import {
 	createEditorInvite,
 	listEditorInvites,
@@ -16,20 +16,20 @@ import { SITE_URL } from '#lib/site.js';
 
 export const prerender = false;
 
-export const load = async ({ request, cookies }) => {
-	requireAdmin(request, cookies);
+export const load = async ({ locals }) => {
+	requireRight(locals, 'admin');
 	const telemetry = await readAdminTelemetry(14);
 	const invites: EditorInvite[] = (await listEditorInvites()).map((invite) => ({
 		...invite,
 		url: `${SITE_URL}/invite/${invite.code}`
 	}));
 	const roles: IdentityRoleRow[] = await listRoles();
-	return { telemetry, invites, roles, adminUid: adminUid(cookies) };
+	return { telemetry, invites, roles, adminUid: locals.viewer.uid };
 };
 
 export const actions = {
-	setIdentityRole: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
+	setIdentityRole: async ({ request, cookies, locals }) => {
+		requireRight(locals, 'admin');
 		const form = await request.formData();
 		const provider = String(form.get('provider') ?? 'google');
 		const value = String(form.get('value') ?? '').trim();
@@ -57,8 +57,8 @@ export const actions = {
 		await track(request, cookies, 'identity_role_set', subject, { role: role || 'none' });
 		return { success: true };
 	},
-	create: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
+	create: async ({ request, cookies, locals }) => {
+		requireRight(locals, 'admin');
 		const form = await request.formData();
 		const telegramId = Number(form.get('telegramId'));
 		if (!Number.isInteger(telegramId) || telegramId <= 0) {
@@ -70,7 +70,7 @@ export const actions = {
 				.slice(0, 64) || null;
 		const days = Math.min(Math.max(Number(form.get('days')) || 7, 1), 90);
 		const code = randomBytes(12).toString('base64url');
-		const createdBy = adminUid(cookies);
+		const createdBy = requireRight(locals, 'admin').uid;
 		await createEditorInvite(code, telegramId, createdBy, days, username);
 		await track(request, cookies, 'editor_invite_create', code, {
 			telegramId,
@@ -79,8 +79,8 @@ export const actions = {
 		});
 		return { success: true };
 	},
-	revoke: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
+	revoke: async ({ request, cookies, locals }) => {
+		requireRight(locals, 'admin');
 		const form = await request.formData();
 		const code = String(form.get('code') ?? '').slice(0, 64);
 		if (!code) return fail(400, { message: 'Missing code' });
