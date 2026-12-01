@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { m } from '#lib/paraglide/messages.js';
 	/** Bubble network: bubble size follows the selected metric, links are citations. */
 	interface Node {
 		channelId: number;
@@ -26,11 +27,11 @@
 
 	type Metric = 'cited' | 'citing' | 'posts' | 'rating';
 	const METRICS = $derived<{ key: Metric; label: string }[]>([
-		{ key: 'cited', label: 'Cited by others' },
-		{ key: 'citing', label: 'Cites others' },
-		{ key: 'posts', label: 'Posts' },
+		{ key: 'cited', label: m.nmMetricCited() },
+		{ key: 'citing', label: m.nmMetricCiting() },
+		{ key: 'posts', label: m.nmPosts() },
 		// The editorial rating is internal and only sent to admins.
-		...(isAdmin ? [{ key: 'rating' as const, label: 'Rating' }] : [])
+		...(isAdmin ? [{ key: 'rating' as const, label: m.nmRating() }] : [])
 	]);
 	const COLORS = { idle: '#2ec5ff', in: '#2ec5ff', out: '#ffb454' };
 
@@ -82,10 +83,11 @@
 
 <div class="tg-panel p-4">
 	<div class="flex flex-wrap items-center gap-2">
-		{#each METRICS as option}
+		{#each METRICS as option (option.key)}
 			<button
 				type="button"
 				class="btn rounded-full btn-sm {metric === option.key ? 'btn-primary' : 'btn-ghost'}"
+				aria-pressed={metric === option.key}
 				onclick={() => (metric = option.key)}
 			>
 				{option.label}
@@ -97,18 +99,19 @@
 		{#if hovered}
 			<strong>{label(hovered)}</strong>
 			<span class="opacity-60">
-				· <span style="color:{COLORS.in}">in {hovered.cited}</span> ·
-				<span style="color:{COLORS.out}">out {hovered.citing}</span> · {hovered.posts} posts
-				{#if hovered.rating}· rating {hovered.rating}{/if}
+				· <span style="color:{COLORS.in}">{m.nmNetIn({ count: hovered.cited })}</span> ·
+				<span style="color:{COLORS.out}">{m.nmNetOut({ count: hovered.citing })}</span> ·
+				{m.nmNetPosts({ count: hovered.posts })}
+				{#if hovered.rating}· {m.nmRating()} {hovered.rating}{/if}
 			</span>
 		{:else}
-			<span class="opacity-60">Hover a bubble to see what flows in and out. Click to open it.</span>
+			<span class="opacity-60">{m.nmNetHint()}</span>
 		{/if}
 	</div>
 
-	<svg viewBox="0 0 700 700" class="mt-2 w-full" role="img" aria-label="Channel citation network">
+	<svg viewBox="0 0 700 700" class="mt-2 w-full" role="img" aria-label={m.nmNetworkTitle()}>
 		<defs>
-			{#each Object.entries(COLORS) as [key, value]}
+			{#each Object.entries(COLORS) as [key, value] (key)}
 				<marker
 					id="net-arrow-{key}"
 					markerWidth="7"
@@ -152,7 +155,12 @@
 		{/each}
 
 		{#each placed as node (node.channelId)}
-			<a href="/newsmix/channel/{node.channelId}">
+			<a
+				href="/newsmix/channel/{node.channelId}"
+				aria-label={label(node)}
+				onfocus={() => (hovered = node)}
+				onblur={() => (hovered = null)}
+			>
 				<circle
 					role="presentation"
 					cx={node.x}
@@ -180,11 +188,10 @@
 	</svg>
 
 	<p class="mt-2 text-xs opacity-60">
-		Arrows follow each citation. Hover a bubble: <span style="color:{COLORS.in}">blue flows in</span
-		>,
-		<span style="color:{COLORS.out}">amber flows out</span>. Bubble size = {METRICS.find(
-			(m) => m.key === metric
-		)?.label.toLowerCase()}.
+		{m.nmNetLegend()}
+		<span style="color:{COLORS.in}">{m.nmNetLegendIn()}</span>,
+		<span style="color:{COLORS.out}">{m.nmNetLegendOut()}</span>.
+		{m.nmNetLegendSize({ metric: METRICS.find((option) => option.key === metric)?.label ?? '' })}
 	</p>
 </div>
 
