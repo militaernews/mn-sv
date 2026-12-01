@@ -1,22 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { ACCESS_COOKIE, readAccess } from '#lib/server/auth/access.js';
+import { readAccess } from '#lib/server/auth/access.js';
 import { readSession } from '#lib/server/auth/auth.js';
-import { issueRoleAccess } from '#lib/server/auth/identity.js';
+import { denialFor, ruleFor } from '#lib/server/auth/routes.js';
+import { resolveViewer } from '#lib/server/auth/viewer.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { logError, withRequestId } from '#lib/server/core/errorLog.js';
 
-const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
+/** App opens are counted for telemetry. */
 const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
-// Newsmix keeps its own login and legal pages reachable without a paid pass.
-const NEWSMIX_PUBLIC = [
-	'/newsmix/api/avatar',
-	'/newsmix/privacy-policy',
-	'/newsmix/stats',
-	'/newsmix/terms-of-service',
-	'/newsmix/contact'
-];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -27,73 +20,39 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const requestId = REQUEST_ID.test(supplied) ? supplied.slice(0, 16) : randomUUID().slice(0, 12);
 	event.locals.requestId = requestId;
 
-	// A signed-in free user sees the app gate; only anonymous visitors go to /login.
-	const siteSession = readSession(event.cookies);
+	// One viewer per request: session, pass, role and rights, resolved once.
+	const viewer = await resolveViewer(event.cookies);
+	event.locals.viewer = viewer;
 
-	// Google and Telegram are equal identity providers: both resolve their
-	// granted role from the same store and get a matching signed access pass.
-	// Google sessions without an email use their Google sub as the subject, so
-	// a signed-in admin is never bounced back to the login page.
-	// One login for the whole site. The signed pass is only a cache of the role
-	// resolved from this session; without a session it is deleted so no app can
-	// authenticate from a stale pass on its own.
-	let siteAccess = readAccess(event.cookies);
-	if (siteSession) {
-		try {
-			siteAccess = (await issueRoleAccess(event.cookies, siteSession)) ?? readAccess(event.cookies);
-		} catch (err) {
-			logError('[role] lookup failed; keeping the existing pass', err);
-			siteAccess = readAccess(event.cookies);
-		}
-	} else if (event.cookies.get(ACCESS_COOKIE)) {
-		event.cookies.delete(ACCESS_COOKIE, { path: '/' });
-		siteAccess = null;
-	}
+	// Newsmix has no login of its own: present the shared identity in the shape
+	// its load and action functions expect.
+	event.locals.user = viewer.signedIn
+		? {
+				id: viewer.id!,
+				email: viewer.email,
+				username: viewer.name,
+				picture: null,
+				isAdmin: viewer.rights.has('moderate')
+			}
+		: null;
+	event.locals.session = viewer.signedIn
+		? { id: viewer.id!, userId: viewer.id!, expiresAt: new Date(viewer.sessionExpires ?? 0) }
+		: null;
 
-	const anonymous = !siteSession;
-	const isNewsmix = path === '/newsmix' || path.startsWith('/newsmix/');
-	if (isNewsmix) {
-		// Newsmix has no login of its own: present the shared site identity in
-		// the shape its existing load/action functions already expect.
-		const userId = siteSession?.email?.trim().toLowerCase() || siteSession?.sub || '';
-		event.locals.user = siteSession
-			? {
-					id: userId,
-					email: siteSession.email ?? null,
-					username: siteSession.name,
-					picture: null,
-					isAdmin: siteAccess?.plan === 'admin'
-				}
-			: null;
-		event.locals.session = siteSession
-			? { id: userId, userId, expiresAt: new Date(siteSession.exp) }
-			: null;
-		const publicRoute = NEWSMIX_PUBLIC.some((base) => path === base || path.startsWith(`${base}/`));
-		if (!publicRoute && !siteAccess) {
-			if (path.includes('/api/')) error(403, 'A paid pass is required');
-			if (anonymous) redirect(302, `/login?next=${encodeURIComponent(path)}`);
+	const rule = ruleFor(path);
+	if (rule?.right && !viewer.rights.has(rule.right)) {
+		const denial = denialFor(path, rule.right, viewer.signedIn);
+		if (denial.kind === 'status') error(denial.status, denial.message);
+		if (denial.kind === 'pricing') {
+			// Login flows read this to return to the app after a purchase.
 			event.cookies.set('mn-next', path, {
 				path: '/',
 				httpOnly: true,
 				sameSite: 'lax',
 				maxAge: 600
 			});
-			redirect(302, `/pricing?next=${encodeURIComponent(path)}`);
 		}
-	} else if (
-		!path.includes('/api/') &&
-		PROTECTED.some((base) => path === base || path.startsWith(`${base}/`))
-	) {
-		if (!siteAccess) {
-			if (anonymous) redirect(302, `/login?next=${encodeURIComponent(path)}`);
-			event.cookies.set('mn-next', path, {
-				path: '/',
-				httpOnly: true,
-				sameSite: 'lax',
-				maxAge: 600
-			});
-			redirect(302, `/pricing?next=${encodeURIComponent(path)}`);
-		}
+		redirect(302, denial.location);
 	}
 
 	const response = await withRequestId(requestId, () => resolve(event));
@@ -118,16 +77,26 @@ export const handleError: HandleServerError = ({ error, event, kind }) => {
 	const status = expected?.status ?? 500;
 	const route = event.route?.id ?? event.url.pathname;
 
-	// Session data is read defensively: handleError must never throw.
+	// Prefer the resolved viewer; fall back to the cookies, read defensively:
+	// handleError must never throw.
 	let session: { provider: string; name: string; uid: string | null } | null = null;
 	let plan = 'free';
 	let admin = false;
 	try {
-		const auth = readSession(event.cookies);
-		const access = readAccess(event.cookies);
-		if (auth) session = { provider: auth.provider, name: auth.name, uid: auth.sub };
-		plan = access?.plan ?? 'free';
-		admin = plan === 'admin';
+		const viewer = event.locals.viewer;
+		if (viewer) {
+			if (viewer.signedIn)
+				session = { provider: viewer.provider!, name: viewer.name ?? '', uid: viewer.sub };
+			plan = viewer.role;
+			admin = viewer.rights.has('admin');
+		} else {
+			const auth = readSession(event.cookies);
+			if (auth) {
+				session = { provider: auth.provider, name: auth.name, uid: auth.sub };
+				plan = readAccess(event.cookies)?.plan ?? 'free';
+				admin = plan === 'admin';
+			}
+		}
 	} catch {
 		// Ignore malformed cookies while logging.
 	}

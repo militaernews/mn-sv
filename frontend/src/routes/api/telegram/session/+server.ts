@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
+import { rightsFor } from '#lib/rights.js';
 
 export const prerender = false;
 
@@ -13,5 +14,5 @@ export async function POST({ request, cookies }) {
 		provider: 'telegram',
 		sub: String(uid)
 	}).catch(() => null);
-	return json({ admin: access?.plan === 'admin' });
+	return json({ admin: rightsFor(access?.plan).has('admin') });
 }
