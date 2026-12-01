@@ -6,7 +6,8 @@
 		displayName: string | null;
 		username: string | null;
 		bias: string | null;
-		rating: number;
+		/** Only present for admins. */
+		rating?: number;
 		posts: number;
 		cited: number;
 		citing: number;
@@ -17,21 +18,28 @@
 		weight: number;
 	}
 
-	let { nodes, edges }: { nodes: Node[]; edges: Edge[] } = $props();
+	let {
+		nodes,
+		edges,
+		isAdmin = false
+	}: { nodes: Node[]; edges: Edge[]; isAdmin?: boolean } = $props();
 
 	type Metric = 'cited' | 'citing' | 'posts' | 'rating';
-	const METRICS: { key: Metric; label: string }[] = [
+	const METRICS = $derived<{ key: Metric; label: string }[]>([
 		{ key: 'cited', label: 'Cited by others' },
 		{ key: 'citing', label: 'Cites others' },
 		{ key: 'posts', label: 'Posts' },
-		{ key: 'rating', label: 'Rating' }
-	];
+		// The editorial rating is internal and only sent to admins.
+		...(isAdmin ? [{ key: 'rating' as const, label: 'Rating' }] : [])
+	]);
 	const COLORS = { idle: '#2ec5ff', in: '#2ec5ff', out: '#ffb454' };
 
 	let metric = $state<Metric>('cited');
 	let hovered = $state<Node | null>(null);
 
-	const visible = $derived([...nodes].sort((a, b) => b[metric] - a[metric]).slice(0, 44));
+	const visible = $derived(
+		[...nodes].sort((a, b) => (b[metric] ?? 0) - (a[metric] ?? 0)).slice(0, 44)
+	);
 	const radius = (value: number) => Math.min(46, 8 + Math.log2(1 + Math.max(0, value)) * 6);
 	const placed = $derived(
 		visible.map((node, index) => {
@@ -41,7 +49,7 @@
 				...node,
 				x: 350 + Math.cos(angle) * ring,
 				y: 350 + Math.sin(angle) * ring,
-				r: radius(node[metric])
+				r: radius(node[metric] ?? 0)
 			};
 		})
 	);

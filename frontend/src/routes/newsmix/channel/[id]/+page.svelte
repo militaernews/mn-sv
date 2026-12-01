@@ -169,18 +169,6 @@
 			<dt class="text-[var(--muted)]">Channel ID</dt>
 			<dd class="font-mono text-xs text-[var(--ink)]">{channel.channelId}</dd>
 		</div>
-		<div>
-			<dt class="text-[var(--muted)]">Rating</dt>
-			<dd class="font-semibold text-[var(--ink)]">{channel.rating ?? '—'}</dd>
-		</div>
-		<div>
-			<dt class="text-[var(--muted)]">Destination</dt>
-			<dd class="font-semibold text-[var(--ink)]">{channel.destinationName ?? '—'}</dd>
-		</div>
-		<div>
-			<dt class="text-[var(--muted)]">Posting account</dt>
-			<dd class="font-semibold text-[var(--ink)]">{channel.accountName ?? '—'}</dd>
-		</div>
 	</dl>
 </section>
 
@@ -229,7 +217,8 @@
 	{/if}
 </section>
 
-{#if data.isAdmin}
+{#if data.admin}
+	{@const admin = data.admin}
 	<div class="mb-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-6">
 		<h2 class="mb-4 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
 			Admin Info
@@ -237,23 +226,23 @@
 		<dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
 			<div>
 				<dt class="text-[var(--muted)]">Rating</dt>
-				<dd class="text-[var(--ink)]">{channel.rating ?? '—'}</dd>
+				<dd class="text-[var(--ink)]">{admin.rating ?? '—'}</dd>
 			</div>
 			<div>
 				<dt class="text-[var(--muted)]">Active</dt>
-				<dd class="text-[var(--ink)]">{channel.isActive ? 'Yes' : 'No'}</dd>
+				<dd class="text-[var(--ink)]">{admin.isActive ? 'Yes' : 'No'}</dd>
 			</div>
 			<div>
 				<dt class="text-[var(--muted)]">Spread</dt>
-				<dd class="text-[var(--ink)]">{channel.isSpread ? 'Yes' : 'No'}</dd>
+				<dd class="text-[var(--ink)]">{admin.isSpread ? 'Yes' : 'No'}</dd>
 			</div>
 			<div>
 				<dt class="text-[var(--muted)]">Destination</dt>
-				<dd class="text-[var(--ink)]">{channel.destinationName ?? '—'}</dd>
+				<dd class="text-[var(--ink)]">{admin.destinationName ?? '—'}</dd>
 			</div>
 			<div>
 				<dt class="text-[var(--muted)]">Posting Account</dt>
-				<dd class="text-[var(--ink)]">{channel.accountName ?? '—'}</dd>
+				<dd class="text-[var(--ink)]">{admin.accountName ?? '—'}</dd>
 			</div>
 		</dl>
 	</div>

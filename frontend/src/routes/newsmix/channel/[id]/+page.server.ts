@@ -8,6 +8,7 @@ import { getReach } from '#lib/server/data/reach.js';
 import { resolveChannelId } from '#mix/resolveChannel.js';
 import { channelNote } from '#mix/channelNotes.js';
 import { logError } from '#lib/server/core/errorLog.js';
+import { adminInfo } from '#mix/server/visibility.js';
 
 interface CitationLink {
 	channelId: number;
@@ -18,10 +19,12 @@ interface CitationLink {
 interface SimilarChannel {
 	channelId: number;
 	name: string;
-	rating: number;
+	/** Internal; only sent to admins. */
+	rating?: number;
 }
 
 export const load: PageServerLoad = async ({ params, locals }) => {
+	const isAdmin = locals.user?.isAdmin ?? false;
 	try {
 		const id = /^-?\d+$/.test(params.id.trim())
 			? Number(params.id.trim())
@@ -91,7 +94,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			)
 			.sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name))
 			.slice(0, 8)
-			.map((node) => ({ channelId: node.channelId, name: node.name, rating: node.rating }));
+			.map((node) => ({
+				channelId: node.channelId,
+				name: node.name,
+				...(isAdmin ? { rating: node.rating } : {})
+			}));
 
 		const isMilitaerNews = channel.username?.toLowerCase() === 'militaernews';
 		return {
@@ -105,13 +112,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				language: channel.language,
 				invite: channel.invite,
 				description: channel.description,
-				rating: channel.rating,
-				isActive: channel.isActive,
-				isSpread: channel.isSpread,
-				avatar: channel.avatarFileId ? (avatarUrls.get(channel.avatarFileId) ?? null) : null,
-				destinationName: channel.destinationName,
-				accountName: channel.accountName
+				avatar: channel.avatarFileId ? (avatarUrls.get(channel.avatarFileId) ?? null) : null
 			},
+			// Rating, posting account, destination and flags never reach non-admins.
+			admin: adminInfo(channel as unknown as Record<string, unknown>, isAdmin),
 			stats: {
 				posts: postCounts.get(id) ?? 0,
 				cited: cited.get(id) ?? 0,
@@ -132,7 +136,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 						asOf: REACH.asOf
 					}
 				: null,
-			isAdmin: locals.user?.isAdmin ?? false,
+			isAdmin,
 			userId: locals.user?.id ?? null
 		};
 	} catch (err) {

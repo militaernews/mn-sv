@@ -20,7 +20,7 @@
 </p>
 
 {#if data.nodes.length}
-	<CitationNetwork nodes={data.nodes} edges={data.edges} />
+	<CitationNetwork nodes={data.nodes} edges={data.edges} isAdmin={data.isAdmin} />
 {:else}
 	<div class="tg-panel p-6 text-center text-sm opacity-70">
 		Citation data is not available yet. The graph is built from links inside collected posts.
