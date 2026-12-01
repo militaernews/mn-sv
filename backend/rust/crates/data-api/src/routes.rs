@@ -8,7 +8,8 @@ use axum::response::Response;
 use axum::Json;
 use chrono::{DateTime, Duration, Utc};
 use serde_json::{json, Value};
-use tokio_postgres::Row;
+use sqlx::Row;
+use sqlx::postgres::PgRow;
 
 use crate::dbutil::{self, ApiResult, Rows};
 use crate::AppState;
@@ -26,41 +27,32 @@ fn uid(query: &Params) -> i64 {
 }
 
 async fn all(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<Rows> {
-    let client = state.pool.get().await?;
-    let values = dbutil::params(params);
-    let refs = dbutil::refs(&values);
-    Ok(client.query(sql, &refs).await?)
+    dbutil::all(state, sql, params).await
 }
 
 async fn execute(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<u64> {
-    let client = state.pool.get().await?;
-    let values = dbutil::params(params);
-    let refs = dbutil::refs(&values);
-    Ok(client.execute(sql, &refs).await?)
+    dbutil::execute(state, sql, params).await
 }
 
 pub async fn health(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
-    let client = state.pool.get().await?;
-    let row = client.query_one(
+    let row = sqlx::query(
         "select pg_database_size(current_database()), pg_size_pretty(pg_database_size(current_database())), version()",
-        &[],
-    ).await?;
-    let tables = client.query(
-        "select c.relname, pg_total_relation_size(c.oid) from pg_class c
+    ).fetch_one(&state.pool).await?;
+    let tables = sqlx::query(
+        "select c.relname::text, pg_total_relation_size(c.oid) from pg_class c
          join pg_namespace n on n.oid = c.relnamespace
          where n.nspname = 'public' and c.relkind in ('r', 'm')
          order by pg_total_relation_size(c.oid) desc limit 12",
-        &[],
-    ).await?;
-    let connections: i64 = client.query_one("select count(*) from pg_stat_activity", &[])
-        .await?.get(0);
+    ).fetch_all(&state.pool).await?;
+    let connections: i64 = sqlx::query("select count(*) from pg_stat_activity")
+        .fetch_one(&state.pool).await?.get(0);
     let table_values: Vec<Value> = tables.iter().map(|row| {
-        json!([row.get::<_, String>(0), row.get::<_, i64>(1)])
+        json!([row.get::<String, _>(0), row.get::<i64, _>(1)])
     }).collect();
     Ok(mn_core::http::ok(json!({
-        "dbBytes": row.get::<_, i64>(0),
-        "dbPretty": row.get::<_, String>(1),
-        "postgresVersion": row.get::<_, String>(2),
+        "dbBytes": row.get::<i64, _>(0),
+        "dbPretty": row.get::<String, _>(1),
+        "postgresVersion": row.get::<String, _>(2),
         "tables": table_values,
         "connections": connections,
         "host": mn_core::metrics::host_metrics(),
@@ -102,7 +94,7 @@ pub async fn get_referrals(Query(query): Query<Params>, State(state): State<Arc<
     let rows = all(&state, "select converted from mn_referrals where referrer=$1", vec![json!(uid(&query))]).await?;
     Ok(mn_core::http::ok(json!({
         "invited": rows.len(),
-        "converted": rows.iter().filter(|row| row.get::<_, bool>(0)).count()
+        "converted": rows.iter().filter(|row| row.get::<bool, _>(0)).count()
     })))
 }
 
@@ -217,8 +209,8 @@ pub async fn channel_stats_get(Query(query): Query<Params>, State(state): State<
          where username=$1 and recorded_at>=$2 order by recorded_at",
         vec![json!(username), json!(now() - hours * 3600)]).await?;
     let samples: Vec<Value> = rows.iter().map(|row| {
-        json!({"at": row.get::<_, i64>(0), "subscribers": row.get::<_, i32>(1),
-               "err": row.get::<_, f32>(2), "err24": row.get::<_, f32>(3)})
+        json!({"at": row.get::<i64, _>(0), "subscribers": row.get::<i32, _>(1),
+               "err": row.get::<f32, _>(2), "err24": row.get::<f32, _>(3)})
     }).collect();
     Ok(mn_core::http::ok(json!({"samples": samples})))
 }
@@ -244,7 +236,7 @@ pub async fn role_get(Query(query): Query<Params>, State(state): State<Arc<AppSt
     let subject = one(&query, "subject").unwrap_or("").trim().to_lowercase();
     if subject.is_empty() { return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing subject")); }
     let rows = all(&state, "select role from mn_roles where subject=$1", vec![json!(subject)]).await?;
-    let role = rows.first().map(|row| row.get::<_, String>(0));
+    let role = rows.first().map(|row| row.get::<String, _>(0));
     Ok(mn_core::http::ok(json!({"role": role})))
 }
 
@@ -268,8 +260,8 @@ pub async fn role_post(State(state): State<Arc<AppState>>, Json(data): Json<Valu
 pub async fn roles(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let rows = all(&state, "select subject, role, granted_at from mn_roles order by granted_at desc", vec![]).await?;
     let values: Vec<Value> = rows.iter().map(|row| {
-        json!({"subject": row.get::<_, String>(0), "role": row.get::<_, String>(1),
-               "grantedAt": row.get::<_, i64>(2)})
+        json!({"subject": row.get::<String, _>(0), "role": row.get::<String, _>(1),
+               "grantedAt": row.get::<i64, _>(2)})
     }).collect();
     Ok(mn_core::http::ok(json!({"roles": values})))
 }
@@ -283,10 +275,10 @@ pub async fn editor_invite_get(Query(query): Query<Params>, State(state): State<
         return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found"));
     };
     Ok(mn_core::http::ok(json!({
-        "telegramId": row.get::<_, i64>(0), "createdBy": row.get::<_, i64>(1),
-        "createdAt": row.get::<_, i64>(2), "expiresAt": row.get::<_, i64>(3),
-        "usedAt": row.get::<_, Option<i64>>(4), "revokedAt": row.get::<_, Option<i64>>(5),
-        "username": row.get::<_, Option<String>>(6)
+        "telegramId": row.get::<i64, _>(0), "createdBy": row.get::<i64, _>(1),
+        "createdAt": row.get::<i64, _>(2), "expiresAt": row.get::<i64, _>(3),
+        "usedAt": row.get::<Option<i64>, _>(4), "revokedAt": row.get::<Option<i64>, _>(5),
+        "username": row.get::<Option<String>, _>(6)
     })))
 }
 
@@ -317,10 +309,10 @@ pub async fn editor_invites(State(state): State<Arc<AppState>>) -> ApiResult<Res
         "select code, telegram_id, created_by, created_at, expires_at, used_at, revoked_at, username
          from mn_editor_invites order by created_at desc limit 100", vec![]).await?;
     let values: Vec<Value> = rows.iter().map(|row| json!({
-        "code": row.get::<_, String>(0), "telegramId": row.get::<_, i64>(1),
-        "createdBy": row.get::<_, i64>(2), "createdAt": row.get::<_, i64>(3),
-        "expiresAt": row.get::<_, i64>(4), "usedAt": row.get::<_, Option<i64>>(5),
-        "revokedAt": row.get::<_, Option<i64>>(6), "username": row.get::<_, Option<String>>(7)
+        "code": row.get::<String, _>(0), "telegramId": row.get::<i64, _>(1),
+        "createdBy": row.get::<i64, _>(2), "createdAt": row.get::<i64, _>(3),
+        "expiresAt": row.get::<i64, _>(4), "usedAt": row.get::<Option<i64>, _>(5),
+        "revokedAt": row.get::<Option<i64>, _>(6), "username": row.get::<Option<String>, _>(7)
     })).collect();
     Ok(mn_core::http::ok(json!({"invites": values})))
 }
@@ -352,8 +344,8 @@ pub async fn gift_get(Query(query): Query<Params>, State(state): State<Arc<AppSt
         return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found"));
     };
     Ok(mn_core::http::ok(json!({
-        "kind": row.get::<_, String>(0), "days": row.get::<_, i32>(1),
-        "redeemedBy": row.get::<_, Option<String>>(2), "redeemedAt": row.get::<_, Option<i64>>(3)
+        "kind": row.get::<String, _>(0), "days": row.get::<i32, _>(1),
+        "redeemedBy": row.get::<Option<String>, _>(2), "redeemedAt": row.get::<Option<i64>, _>(3)
     })))
 }
 
@@ -384,18 +376,18 @@ pub async fn gift_redeem(State(state): State<Arc<AppState>>, Json(data): Json<Va
     let rows = all(&state, "select kind, days from mn_gift_codes where code=$1", vec![json!(code)]).await?;
     let row = &rows[0];
     Ok(mn_core::http::ok(json!({
-        "kind": row.get::<_, String>(0), "days": row.get::<_, i32>(1)
+        "kind": row.get::<String, _>(0), "days": row.get::<i32, _>(1)
     })))
 }
 
-fn subscription_json(row: &Row, with_user: bool) -> Value {
+fn subscription_json(row: &PgRow, with_user: bool) -> Value {
     let mut map = serde_json::Map::new();
-    if with_user { map.insert("userId".into(), json!(row.get::<_, String>(0))); }
+    if with_user { map.insert("userId".into(), json!(row.get::<String, _>(0))); }
     let offset = if with_user { 1 } else { 0 };
-    map.insert("endpoint".into(), json!(row.get::<_, String>(offset)));
-    map.insert("p256dh".into(), json!(row.get::<_, String>(offset + 1)));
-    map.insert("auth".into(), json!(row.get::<_, String>(offset + 2)));
-    map.insert("plan".into(), json!(row.get::<_, String>(offset + 3)));
+    map.insert("endpoint".into(), json!(row.get::<String, _>(offset)));
+    map.insert("p256dh".into(), json!(row.get::<String, _>(offset + 1)));
+    map.insert("auth".into(), json!(row.get::<String, _>(offset + 2)));
+    map.insert("plan".into(), json!(row.get::<String, _>(offset + 3)));
     Value::Object(map)
 }
 
