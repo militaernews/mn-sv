@@ -24,6 +24,12 @@ const invites = new Map<
 const referrals = new Map<number, { invited: number; converted: number }>();
 const gifts = new Map<string, { kind: string; days: number; redeemedBy?: string }>();
 const rewards = new Set<string>();
+const fwdLinks = new Map<
+	number,
+	{ id: number; author: string; target: string; title: string; createdAt: number }
+>();
+const fwdClicks: { linkId: number; address: string; at: number }[] = [];
+let nextFwdId = 1;
 const roles = new Map<string, string>([['tg:42', 'admin']]);
 
 let server: ReturnType<typeof Bun.spawn> | undefined;
@@ -235,6 +241,56 @@ beforeAll(async () => {
 				const invite = invites.get(String(body.code));
 				if (invite) invite.revokedAt = Date.now();
 				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/fwd/links' && req.method === 'POST') {
+				if (!body.author || !body.target || !body.title) {
+					return new Response('missing fields', { status: 400 });
+				}
+				const link = {
+					id: nextFwdId++,
+					author: String(body.author),
+					target: String(body.target),
+					title: String(body.title),
+					createdAt: Date.now()
+				};
+				fwdLinks.set(link.id, link);
+				return Response.json(link, { status: 201 });
+			}
+			if (url.pathname === '/fwd/links' && req.method === 'GET') {
+				const author = url.searchParams.get('author');
+				const links = [...fwdLinks.values()]
+					.filter((l) => !author || l.author === author)
+					.reverse();
+				return Response.json({ links });
+			}
+			if (url.pathname.startsWith('/fwd/links/') && req.method === 'DELETE') {
+				const id = Number(url.pathname.split('/').pop());
+				return fwdLinks.delete(id)
+					? new Response(null, { status: 204 })
+					: new Response('not found', { status: 404 });
+			}
+			if (url.pathname === '/fwd/stats' && req.method === 'GET') {
+				const perDay = [{ day: new Date().toISOString().slice(0, 10), clicks: fwdClicks.length }];
+				const top = [...fwdLinks.values()]
+					.map((l) => ({ ...l, clicks: fwdClicks.filter((c) => c.linkId === l.id).length }))
+					.sort((a, b) => b.clicks - a.clicks)
+					.slice(0, 10);
+				return Response.json({
+					links: fwdLinks.size,
+					clicks: fwdClicks.length,
+					perDay,
+					top,
+					recent: fwdClicks.slice(0, 20)
+				});
+			}
+			if (url.pathname.startsWith('/s/') && req.method === 'GET') {
+				const link = fwdLinks.get(Number(url.pathname.split('/')[2]));
+				if (!link) return new Response('not found', { status: 404 });
+				fwdClicks.push({ linkId: link.id, address: 'test', at: Date.now() });
+				return Response.redirect(
+					link.target.includes('://') ? link.target : `https://${link.target}`,
+					302
+				);
 			}
 			return new Response('not found', { status: 404 });
 		}
@@ -630,5 +686,32 @@ describe('referral reward', () => {
 			headers: { cookie: sessionCookie(600, 'inviter') }
 		});
 		expect(await again.text()).not.toContain('week of Pro');
+	});
+});
+
+describe('fwd URL shortener', () => {
+	test('creates, lists, clicks and deletes a short link', async () => {
+		const created = await fetch(`${dataUrl}/fwd/links`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ author: 'tg:42', target: 'example.com/article', title: 'Article' })
+		});
+		expect(created.status).toBe(201);
+		const link = (await created.json()) as { id: number };
+		expect(link.id).toBeGreaterThan(0);
+
+		const listed = await fetch(`${dataUrl}/fwd/links?author=tg%3A42`);
+		expect(listed.status).toBe(200);
+		expect(((await listed.json()) as { links: unknown[] }).links).toHaveLength(1);
+
+		const redirected = await fetch(`${dataUrl}/s/${link.id}`, { redirect: 'manual' });
+		expect(redirected.status).toBe(302);
+		expect(redirected.headers.get('location')).toBe('https://example.com/article');
+
+		const stats = await fetch(`${dataUrl}/fwd/stats`);
+		expect(await stats.json()).toMatchObject({ links: 1, clicks: 1 });
+
+		const removed = await fetch(`${dataUrl}/fwd/links/${link.id}`, { method: 'DELETE' });
+		expect(removed.status).toBe(204);
 	});
 });
