@@ -82,15 +82,44 @@ function newsmix(url: URL): Response | undefined {
 	return undefined;
 }
 
-/** Start the stub on `port`; `extra` handles anything a test needs beyond Newsmix. */
+/** Site settings (`/setting`), kept in memory like the backend's `mn_settings` table. */
+export function settingsHandler(store = new Map<string, unknown>()) {
+	const KEYS = ['chart_watermark'];
+	return async (url: URL, request: Request): Promise<Response | undefined> => {
+		if (url.pathname !== '/setting') return undefined;
+		if (request.method === 'GET') {
+			const key = url.searchParams.get('key') ?? '';
+			if (!KEYS.includes(key)) return Response.json({ error: 'unknown setting' }, { status: 400 });
+			return Response.json({
+				key,
+				value: store.get(key) ?? null,
+				updatedAt: store.has(key) ? 1 : null
+			});
+		}
+		if (request.method === 'POST') {
+			const body = (await request.json().catch(() => ({}))) as { key?: string; value?: unknown };
+			if (!KEYS.includes(body.key ?? '') || !body.value || typeof body.value !== 'object')
+				return Response.json({ error: 'invalid setting' }, { status: 400 });
+			store.set(body.key!, body.value);
+			return Response.json({ ok: true });
+		}
+		return undefined;
+	};
+}
+
+/** Start the stub on `port`; `extra` handles anything a test needs beyond Newsmix and settings. */
 export function startFakeDataApi(port: number, extra?: Handler) {
+	const settings = settingsHandler();
 	return Bun.serve({
 		port,
 		hostname: '127.0.0.1',
 		async fetch(request) {
 			const url = new URL(request.url);
 			return (
-				(await extra?.(url, request)) ?? newsmix(url) ?? new Response('not found', { status: 404 })
+				(await extra?.(url, request)) ??
+				(await settings(url, request)) ??
+				newsmix(url) ??
+				new Response('not found', { status: 404 })
 			);
 		}
 	});

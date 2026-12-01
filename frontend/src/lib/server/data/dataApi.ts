@@ -1,6 +1,11 @@
 /** Typed data-API endpoints. All transport concerns live in the shared backend client. */
 import { backendConfigured, backendJson, backendTokenConfigured } from '../core/backend.js';
 import { cached, invalidate } from '../core/cache.js';
+import {
+	DEFAULT_CHART_WATERMARK,
+	normalizeChartWatermark,
+	type ChartWatermark
+} from '../../brandWatermark.js';
 
 export interface UsageRow {
 	uid: number;
@@ -468,4 +473,37 @@ export async function getFwdStats(): Promise<FwdStats> {
 	} catch {
 		return emptyStats();
 	}
+}
+
+const CHART_WATERMARK_KEY = 'chart_watermark';
+
+/** The chart/geo watermark. Missing config or an unreachable backend give the default. */
+export async function getChartWatermark(): Promise<ChartWatermark> {
+	if (!backendConfigured()) return { ...DEFAULT_CHART_WATERMARK };
+	try {
+		return await cached(
+			`setting:${CHART_WATERMARK_KEY}`,
+			{ ttlMs: 60_000, staleMs: 86_400_000 },
+			async () => {
+				const data = (await backendJson('/setting', {
+					query: { key: CHART_WATERMARK_KEY },
+					signal: AbortSignal.timeout(1_500)
+				})) as { value?: unknown };
+				return data.value ? normalizeChartWatermark(data.value) : { ...DEFAULT_CHART_WATERMARK };
+			}
+		);
+	} catch {
+		return { ...DEFAULT_CHART_WATERMARK };
+	}
+}
+
+/** Store the chart/geo watermark. Throws when the backend is missing or refuses the write. */
+export async function setChartWatermark(value: ChartWatermark): Promise<ChartWatermark> {
+	const normal = normalizeChartWatermark(value);
+	await backendJson('/setting', {
+		method: 'POST',
+		body: JSON.stringify({ key: CHART_WATERMARK_KEY, value: normal })
+	});
+	invalidate(`setting:${CHART_WATERMARK_KEY}`);
+	return normal;
 }
