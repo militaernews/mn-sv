@@ -13,8 +13,8 @@ The header leads to `/settings` (language and appearance) and `/about` (support 
 `/legal/*` pages); the handbook is linked from About and the changelog from Settings. The legal texts live in
 `frontend/src/lib/legal/{de,en}/`; operator details are still marked as TODO placeholders.
 
-The three tools live in `apps/viz`, `apps/geo` and `apps/chart` as Bun workspaces, with their full
-Git history preserved. See `HISTORY.md`. Shared design rules for all sites and bots are in
+The tools (viz, geo, chart, Newsmix, SocMed) live in `frontend/src/lib/apps/`; where they came from
+is in `HISTORY.md`. Shared design rules for all sites and bots are in
 `STYLEGUIDE.md`; commit messages must follow `AGENTS.md`. Brand source files are in `brand/`; all backend services live in the Rust workspace at `backend/rust/` (data API, MCP server and the login bot; viz is built there too). See `docs/README.md` for the full repository map.
 
 Appearance follows the system colour scheme in a browser. Inside Telegram, the WebApp colour scheme

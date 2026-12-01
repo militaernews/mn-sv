@@ -11,7 +11,6 @@ SvelteKit keep working without changing the deployment target.
 | `brand/`    | Logos, masters, fonts and the brand generator.                               |
 | `docs/`     | This map plus the bilingual handbook (`handbook/`).                          |
 | `tests/`    | Unit and end-to-end tests for the SvelteKit app.                             |
-| `apps/`     | Standalone variants of viz, geo and chart, still deployed as separate apps.  |
 | `tg-nn/`    | The collector/news monorepo imported with its history.                       |
 | `todo/`     | Research captures (for example the TGStat pages).                            |
 
@@ -45,8 +44,6 @@ quadlet's `WorkingDir`/`EnvironmentFile` and restart the service; the schema is 
 
 ## Possible next moves
 
-- Fold the standalone `apps/` variants into the main app once their distinct deployments are retired;
-  today they still have their own Vercel projects.
 - Move `tg-nn/`'s collector bots under `bot/` after their systemd units are updated — currently their
   paths are part of the deployment on the server.
 - Move `messages/` and `project.inlang/` under `frontend/i18n/` so all front-end sources sit in one
