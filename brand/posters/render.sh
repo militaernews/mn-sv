@@ -13,7 +13,7 @@ if [[ -z "$CHROME" || ! -x "$CHROME" ]]; then
 	exit 1
 fi
 
-for id in newsmix viz geo chart socmed; do
+for id in newsmix viz geo chart socmed fwd; do
 	"$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars \
 		--screenshot="$id-poster.png" --window-size=1080,1350 \
 		"file://$(pwd)/$id-poster.html" >/dev/null 2>&1
