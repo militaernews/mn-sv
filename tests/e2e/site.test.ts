@@ -414,6 +414,9 @@ describe('site routes', () => {
 			).text();
 			expect(health).toContain('CPU usage');
 			expect(health).toContain('Memory used');
+			// The backend is unreachable in tests: the page explains it instead of failing.
+			expect(health).toContain('No status data');
+			expect(health).toContain('The backend did not answer');
 			const response = await request('/api/admin/telemetry', {
 				headers: { cookie: adminCookie }
 			});

@@ -73,6 +73,7 @@ fn app(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/s/{id}", get(fwd::redirect))
         .route("/s/{id}/{title}", get(fwd::redirect))
+        .route("/livez", get(routes::livez))
         .merge(api)
         .with_state(state)
 }
