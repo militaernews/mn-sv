@@ -2,28 +2,56 @@ import { error, json } from '@sveltejs/kit';
 import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { renderBrandSvg, type BrandInput, type BrandVariant } from '#lib/brandTemplate.js';
+import {
+	brandBackground,
+	renderBrandSvg,
+	type BrandInput,
+	type BrandVariant,
+	type PosterWatermark
+} from '#lib/brandTemplate.js';
+import { WATERMARK_POSITIONS, type WatermarkPosition } from '#lib/brandWatermark.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 
 export async function POST({ request, cookies, locals }) {
-	const body = (await request.json()) as Partial<BrandInput>;
+	const body = ((await request.json().catch(() => null)) ?? {}) as Partial<BrandInput> & {
+		size?: number;
+	};
+	const variant: BrandVariant =
+		body.variant === 'talk' || body.variant === 'wordmark' || body.variant === 'image'
+			? body.variant
+			: 'wide';
+	const wordmark = variant === 'wordmark';
 	const line1 =
 		String(body.line1 ?? '')
 			.slice(0, 40)
-			.trim() || 'MILITÄR';
+			.trim() || (wordmark ? 'Militär' : 'MILITÄR');
 	const line2 =
 		String(body.line2 ?? '')
 			.slice(0, 40)
-			.trim() || 'NEWS';
+			.trim() || (wordmark ? 'News' : 'NEWS');
 	const subline = String(body.subline ?? '')
 		.slice(0, 80)
 		.trim();
-	const variant: BrandVariant = body.variant === 'talk' ? 'talk' : 'wide';
-	const accent = /^#[0-9a-fA-F]{6}$/.test(body.accent ?? '') ? body.accent! : '#2ec5ff';
+	const hex = (value: unknown) =>
+		typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value : undefined;
+	const accent = hex(body.accent) ?? '#2ec5ff';
+	const number = (value: unknown) => (Number.isFinite(Number(value)) ? Number(value) : undefined);
+	const imageHref =
+		variant === 'image' &&
+		typeof body.imageHref === 'string' &&
+		body.imageHref.length <= 4_000_000 &&
+		/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(body.imageHref)
+			? body.imageHref
+			: undefined;
+	if (variant === 'image' && !imageHref) throw error(400, 'An embedded image is required');
+	const size = number(body.size);
 
 	const watermarkRaw = body.watermark;
-	const watermark: BrandInput['watermark'] =
-		watermarkRaw === 'none' || watermarkRaw === 'custom' ? watermarkRaw : 'mn';
+	const watermark: PosterWatermark = (['none', 'custom', 'mn-white', 'mn-dark'] as const).includes(
+		watermarkRaw as never
+	)
+		? (watermarkRaw as PosterWatermark)
+		: 'mn';
 	let watermarkData: string | undefined;
 	if (watermark === 'custom' && locals.viewer.rights.has('brand')) {
 		const candidate = body.watermarkData ?? '';
@@ -63,14 +91,33 @@ export async function POST({ request, cookies, locals }) {
 		fontMime,
 		fontBuffer,
 		watermark,
-		watermarkData
+		watermarkData,
+		watermarkPosition: WATERMARK_POSITIONS.includes(body.watermarkPosition as WatermarkPosition)
+			? body.watermarkPosition
+			: undefined,
+		watermarkOpacity: number(body.watermarkOpacity),
+		background:
+			typeof body.background === 'string'
+				? brandBackground(body.background, '') || undefined
+				: undefined,
+		textColor: hex(body.textColor),
+		secondaryColor: hex(body.secondaryColor),
+		padding: number(body.padding),
+		scale: number(body.scale),
+		imageHref,
+		imageWidth: number(body.imageWidth),
+		imageHeight: number(body.imageHeight)
 	};
 	// The downloadable SVG keeps editable <text>; PNG uses outlined glyphs because
 	// librsvg/sharp does not honour @font-face data URLs.
 	const svg = renderBrandSvg(input);
-	const raster = renderBrandSvg({ ...input, outlineText: true });
+	const raster = renderBrandSvg({
+		...input,
+		outlineText: true,
+		outputWidth: size ? Math.min(4096, Math.max(16, Math.round(size))) : undefined
+	});
 	const png = await sharp(Buffer.from(raster)).png().toBuffer();
-	await track(request, cookies, 'brand_render', variant, { font, watermark });
+	await track(request, cookies, 'brand_render', variant, { font, watermark, size: size ?? 0 });
 
 	return json({
 		svg,

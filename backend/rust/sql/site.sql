@@ -42,3 +42,5 @@ create table if not exists mn_fwd_clicks (
   address text not null default '',
   accessed_at bigint not null default (extract(epoch from now()) * 1000)::bigint);
 create index if not exists mn_fwd_clicks_link_at_idx on mn_fwd_clicks (link_id, accessed_at desc);
+create table if not exists mn_settings (
+  key text primary key, value jsonb not null, updated_at bigint not null);
