@@ -99,3 +99,19 @@ export function paymentsFromUpdates(updates: unknown): Payment[] {
 		];
 	});
 }
+
+/** The Stars payments still in the bot's update queue (Telegram keeps the last
+ * 100 updates for a day), so this is a recent sample, not a full ledger. Empty
+ * without a bot token or when Telegram does not answer. */
+export async function fetchRecentPayments(): Promise<Payment[]> {
+	const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
+	if (!token) return [];
+	try {
+		const response = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`, {
+			signal: AbortSignal.timeout(3_000)
+		});
+		return response.ok ? paymentsFromUpdates(await response.json()) : [];
+	} catch {
+		return [];
+	}
+}
