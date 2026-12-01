@@ -247,7 +247,7 @@
 	"aboutReach": "Reichweite",
 	"aboutReachChannels": "Kanäle",
 	"aboutReachSubscribers": "Abonnenten",
-	"aboutReachNote": "Der deutsche Kanal hat 64.417 Abonnenten, über alle Kanäle sind es 88.187. Stand 30. NOV 2026.",
+	"aboutReachNote": "Die Abonnentenzahlen kommen direkt von Telegram und werden alle 30 Minuten aktualisiert.",
 	"aboutReachText": "MilitärNews erreicht sein Publikum über Sprachkanäle, Themen-Feeds und Specials.",
 	"loginWaiting": "Warte auf Telegram…",
 	"errorTitle": "Da ist etwas schiefgelaufen",
@@ -291,7 +291,7 @@
 	"aboutStoryTitle": "Unsere Geschichte",
 	"aboutWorkTitle": "Was wir tun",
 	"aboutChannelsHeading": "Unsere Kanäle",
-	"aboutStatsCta": "Quellkanal öffnen",
+	"aboutStatsCta": "Kanal öffnen",
 	"aboutToolsHeading": "Was wir bauen",
 	"aboutToolsIntro": "Nachrichten-Aggregation, Suche, Karten und Bots — für Redakteure und Leser.",
 	"footerDocs": "Dokumentation",
@@ -323,7 +323,7 @@
 	"aboutChannelsMentioning": "Kanäle, die erwähnen",
 	"aboutNetworkTitle": "Das Netzwerk",
 	"aboutNetworkText": "Sprachausgaben, Themen-Feeds und Specials — eine Quelle, viele Zielgruppen.",
-	"aboutWhyTitle": "Warum wir führen",
+	"aboutWhyTitle": "Warum wir das machen",
 	"aboutWhyText": "Geprüfte Quellen, schnelle mehrsprachige Veröffentlichung und eine Community, die uns ehrlich hält.",
 	"aboutLanguageCount": "Sprachausgaben",
 	"aboutFeedCount": "Themen-Feeds",
@@ -453,5 +453,10 @@
 	"adminHealthServiceMcp": "MCP-Server",
 	"adminHealthSize": "Größe",
 	"uiMoreTitle": "Bots & Spiele",
-	"uiMoreText": "In Telegram und im Browser: für Kanäle, Werbung, Gruppen und ein bisschen Satire."
+	"uiMoreText": "In Telegram und im Browser: für Kanäle, Werbung, Gruppen und ein bisschen Satire.",
+	"aboutReachLive": "Live von Telegram · {time}",
+	"aboutReachSnapshot": "Stand {date} (Telegram nicht erreichbar)",
+	"aboutReportTitle": "Aus dem Kanalbericht",
+	"aboutReportNote": "Reichweiten- und Zitierwerte aus dem Kanalbericht, Stand {date}.",
+	"aboutChannelStats": "Kanalstatistik in Newsmix"
 }

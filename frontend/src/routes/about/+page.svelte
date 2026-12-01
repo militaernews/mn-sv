@@ -1,10 +1,10 @@
 <script lang="ts">
 	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
+	import IconRadio from '~icons/lucide/radio';
 	import IconUsers from '~icons/lucide/users';
-	import IconBookOpen from '~icons/lucide/book-open';
 	import IconTrophy from '~icons/lucide/trophy';
-	import IconSparkles from '~icons/lucide/sparkles';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -12,30 +12,50 @@
 	import { ABOUT_STORY } from '#lib/aboutStory.js';
 	import { REACH } from '#lib/reach.js';
 	import { CHANNELS } from '#lib/projects.js';
+	import type { PageData } from './$types';
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
-	const story = $derived(ABOUT_STORY[localeState.value]);
-	const steps = $derived([s('aboutStep1'), s('aboutStep2'), s('aboutStep3'), s('aboutStep4')]);
-	// The German channel owns every figure below; none of the other channels do.
-	const SOURCE = '/newsmix/channel/@militaernews';
-	const flagship = $derived(CHANNELS.find((channel) => channel.username === 'MilitaerNews')!);
+	let { data }: { data: PageData } = $props();
+
+	const lang = $derived(localeState.value);
+	const story = $derived(ABOUT_STORY[lang]);
+	const reach = $derived(data.reach);
+	const numberLocale = $derived(lang === 'de' ? 'de-DE' : 'en-GB');
+	const fmt = (value: number) => value.toLocaleString(numberLocale);
+	const counts = $derived(
+		new Map(reach.channels.map((channel) => [channel.username, channel.subscribers]))
+	);
+	const asOf = $derived(
+		new Date(reach.asOf).toLocaleString(numberLocale, {
+			dateStyle: 'medium',
+			...(reach.live ? { timeStyle: 'short' } : {})
+		})
+	);
+	const reportDate = $derived(
+		new Date(REACH.asOf).toLocaleDateString(numberLocale, { dateStyle: 'medium' })
+	);
+	const steps = $derived([m.aboutStep1(), m.aboutStep2(), m.aboutStep3(), m.aboutStep4()]);
+	const experts = $derived([
+		m.aboutExpertFinance(),
+		m.aboutExpertDefence(),
+		m.aboutExpertIT(),
+		m.aboutExpertPolitics()
+	]);
 	const languages = CHANNELS.filter((channel) => channel.kind === 'language');
 	const topics = CHANNELS.filter((channel) => channel.kind !== 'language');
-	const languageCount = CHANNELS.filter((channel) => channel.kind === 'language').length;
-	const feedCount = CHANNELS.filter((channel) => channel.kind === 'feed').length;
+	const channelHref = (channel: (typeof CHANNELS)[number]) =>
+		channel.url ?? `https://t.me/${channel.username}`;
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('aboutTitle')} description={s('aboutDescription')} path="/about" />
+	<SeoHead title={m.aboutTitle()} description={m.aboutDescription()} path="/about" />
 
-	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+	<main class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
 		<section
 			class="about-rise relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[#06142a] text-[#e6f6ff] shadow-xl"
 		>
-			<div class="about-ribbon h-2 w-full" aria-hidden="true"></div>
+			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
 			<svg
-				class="about-orbit pointer-events-none absolute -top-56 -right-56 size-[560px] text-[#2ec5ff] opacity-30"
+				class="about-orbit pointer-events-none absolute -top-56 -right-56 size-[560px] text-[#2ec5ff] opacity-25"
 				viewBox="0 0 560 560"
 				aria-hidden="true"
 			>
@@ -43,17 +63,15 @@
 					<circle cx="280" cy="280" {r} fill="none" stroke="currentColor" stroke-width="1.5" />
 				{/each}
 				<path d="M280 280 L280 0 A280 280 0 0 1 478 82 Z" fill="currentColor" opacity=".15" />
-				<circle cx="420" cy="150" r="7" fill="currentColor" />
-				<circle cx="150" cy="390" r="5" fill="currentColor" />
 			</svg>
 			<div class="relative p-6 sm:p-10">
 				<div class="flex items-center gap-4">
 					<LoadingImage
 						src="/img/channels/MilitaerNews.webp"
 						alt=""
-						width="64"
-						height="64"
-						class="size-16 rounded-full shadow-2xl ring-4 ring-[#2ec5ff]/40"
+						width="56"
+						height="56"
+						class="size-14 rounded-full shadow-2xl ring-4 ring-[#2ec5ff]/40"
 					/>
 					<div>
 						<div class="text-xs font-bold tracking-[0.2em] text-[#2ec5ff] uppercase">
@@ -63,224 +81,69 @@
 					</div>
 				</div>
 				<h1
-					class="mt-8 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl"
+					class="mt-7 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl"
 					style="font-family:var(--font-display)"
 				>
 					{story.headline}
 				</h1>
-				<p class="mt-5 max-w-2xl text-lg leading-relaxed text-[#9fb6c9] sm:text-xl">
-					{story.lead}
+				<p class="mt-4 max-w-2xl text-lg leading-relaxed text-[#9fb6c9]">{story.lead}</p>
+
+				<dl class="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
+					<div class="hero-stat">
+						<dd>{fmt(reach.flagship)}</dd>
+						<dt>{m.aboutReachSubscribers()}</dt>
+					</div>
+					<div class="hero-stat">
+						<dd>{fmt(reach.network)}</dd>
+						<dt>{m.aboutNetworkSubscribers()}</dt>
+					</div>
+					<div class="hero-stat">
+						<dd>{CHANNELS.length}</dd>
+						<dt>{m.aboutReachChannels()}</dt>
+					</div>
+				</dl>
+				<p class="mt-3 flex items-center gap-1.5 text-xs text-[#9fb6c9]">
+					{#if reach.live}
+						<IconRadio class="size-3.5 text-[#2ec5ff]" aria-hidden="true" />
+						{m.aboutReachLive({ time: asOf })}
+					{:else}
+						{m.aboutReachSnapshot({ date: asOf })}
+					{/if}
 				</p>
-				<div class="mt-8 flex flex-wrap gap-3">
+
+				<div class="mt-7 flex flex-wrap gap-3">
 					<a
-						href={SOURCE}
+						href="https://t.me/MilitaerNews"
+						target="_blank"
+						rel="noopener noreferrer"
 						class="inline-flex items-center gap-2 rounded-full bg-[#2ec5ff] px-5 py-2.5 text-sm font-bold text-[#04152b] transition hover:brightness-110"
 					>
-						{s('aboutStatsCta')}
-						<IconArrowRight class="size-4" aria-hidden="true" />
+						{m.aboutStatsCta()}
+						<IconArrowUpRight class="size-4" aria-hidden="true" />
 					</a>
 					<a
-						href="/#tools"
+						href="/newsmix/channel/@militaernews"
 						class="inline-flex items-center gap-2 rounded-full border border-[#2ec5ff]/50 px-5 py-2.5 text-sm font-bold text-[#e6f6ff] transition hover:bg-[#2ec5ff]/10"
 					>
-						{s('aboutHomeCta')}
+						{m.aboutChannelStats()}
+						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
 				</div>
 			</div>
 		</section>
 
-		<section
-			class="about-feature about-rise mt-6 rounded-2xl border border-[var(--accent)]/40 p-6 shadow-lg sm:p-8"
-		>
-			<div class="flex flex-wrap items-end justify-between gap-3">
-				<div>
-					<h2 class="flex items-center gap-2 text-xl font-extrabold text-[var(--strong)]">
-						<IconSparkles class="size-5 text-[var(--accent)]" aria-hidden="true" />
-						{s('aboutReach')}
-					</h2>
-					<p class="mt-1 text-sm text-[var(--muted)]">{s('aboutReachText')}</p>
-				</div>
-				<a
-					href={SOURCE}
-					class="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--accent)] hover:underline"
-				>
-					{s('aboutSource')}
-					<IconArrowRight class="size-4" aria-hidden="true" />
-				</a>
-			</div>
-
-			<dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
-					<dd class="about-stat-value text-3xl font-extrabold">
-						{REACH.subscribers.toLocaleString('de-DE')}
-					</dd>
-					<dt class="mt-1 text-xs text-[var(--muted)]">{s('aboutReachSubscribers')}</dt>
-				</div>
-				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
-					<dd class="about-stat-value text-3xl font-extrabold">
-						{REACH.networkSubscribers.toLocaleString('de-DE')}
-					</dd>
-					<dt class="mt-1 text-xs text-[var(--muted)]">{s('aboutNetworkSubscribers')}</dt>
-				</div>
-				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
-					<dd class="about-stat-value text-3xl font-extrabold">{REACH.err}%</dd>
-					<dt class="mt-1 text-xs text-[var(--muted)]">{s('aboutErr')}</dt>
-				</div>
-				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
-					<dd class="about-stat-value text-3xl font-extrabold">{REACH.err24}%</dd>
-					<dt class="mt-1 text-xs text-[var(--muted)]">{s('aboutErr24')}</dt>
-				</div>
-				<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 text-center">
-					<dd class="about-stat-value text-3xl font-extrabold">{REACH.citationIndex}</dd>
-					<dt class="mt-1 text-xs text-[var(--muted)]">{s('aboutCitationIndex')}</dt>
-				</div>
-			</dl>
-			<p class="mt-4 text-xs text-[var(--muted)]">
-				{REACH.rank} · {s('aboutChannelsMentioning')}
-				{REACH.mentioningChannels} ·
-				{s('aboutMentions')}
-				{REACH.mentions.toLocaleString('de-DE')} · {s('aboutReachNote')}
-			</p>
-		</section>
-
-		<section
-			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
-		>
-			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutWhyTitle')}</h2>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutWhyText')}</p>
-
-			<h3 class="mt-6 text-sm font-bold tracking-wide text-[var(--accent)] uppercase">
-				{s('aboutStoryTitle')}
-			</h3>
+		<section class="card-section about-rise">
+			<h2>{m.aboutStoryTitle()}</h2>
 			{#each story.sections as section (section.title)}
-				<h4 class="mt-4 text-base font-extrabold text-[var(--strong)]">{section.title}</h4>
-				{#each section.paragraphs as paragraph}
-					<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{paragraph}</p>
+				<h3 class="mt-5 text-base font-extrabold text-[var(--strong)]">{section.title}</h3>
+				{#each section.paragraphs as paragraph, index (index)}
+					<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
 				{/each}
 			{/each}
-
-			<h3 class="mt-8 text-sm font-bold tracking-wide text-[var(--accent)] uppercase">
-				{s('aboutWorkTitle')}
-			</h3>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutWorkText')}</p>
-			<ol class="mt-4 grid gap-2 sm:grid-cols-4">
-				{#each steps as step, index (step)}
-					<li class="rounded-xl bg-[var(--bg-2)] px-3 py-4 text-center">
-						<span class="text-xs font-bold text-[var(--accent)]">0{index + 1}</span>
-						<span class="mt-1 block text-sm font-semibold">{step}</span>
-					</li>
-				{/each}
-			</ol>
-		</section>
-
-		<section
-			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
-		>
-			<h2 class="flex items-center gap-2 text-xl font-extrabold text-[var(--strong)]">
-				<IconUsers class="size-5 text-[var(--accent)]" aria-hidden="true" />
-				{s('aboutNetworkTitle')}
-			</h2>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutNetworkText')}</p>
-			<div class="mt-5 flex flex-wrap gap-2 text-xs">
-				<span
-					class="rounded-full bg-[var(--accent-soft)] px-3 py-1.5 font-bold text-[var(--accent)]"
-				>
-					{CHANNELS.length}
-					{s('aboutReachChannels')}
-				</span>
-				<span class="rounded-full bg-[var(--bg-2)] px-3 py-1.5 font-semibold">
-					{languageCount}
-					{s('aboutLanguageCount')}
-				</span>
-				<span class="rounded-full bg-[var(--bg-2)] px-3 py-1.5 font-semibold">
-					{feedCount}
-					{s('aboutFeedCount')}
-				</span>
-			</div>
-			<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
-				{s('aboutLanguagesTitle')}
-			</h3>
-			<ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-				{#each languages as channel (channel.username)}
-					{@const featured = channel.username === flagship.username}
-					<li>
-						<a
-							href="https://t.me/{channel.username}"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="flex h-full items-center gap-3 rounded-xl border px-3 py-2 transition-colors {featured
-								? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-								: 'border-[var(--line)] hover:border-[var(--accent)] hover:text-[var(--accent)]'}"
-						>
-							<LoadingImage
-								src="/img/channels/{channel.username}.webp"
-								alt=""
-								width="32"
-								height="32"
-								loading="lazy"
-								class="size-8 shrink-0 rounded-full ring-2 ring-[var(--accent)]/20"
-							/>
-							<span class="min-w-0 text-sm font-bold">{channel.language[localeState.value]}</span>
-							{#if featured}<IconTrophy class="ml-auto size-4 shrink-0 text-[var(--accent)]" />{/if}
-						</a>
-					</li>
-				{/each}
-			</ul>
-			<div class="mt-3 flex flex-wrap gap-2 text-xs">
-				<a
-					href="https://x.com/MilitaernewsDE"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="rounded-full border border-[var(--line)] px-3 py-1.5 font-semibold hover:border-[var(--accent)]"
-				>
-					MilitärNews DE on X
-				</a>
-				<a
-					href="https://x.com/MilitaryNewsEN"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="rounded-full border border-[var(--line)] px-3 py-1.5 font-semibold hover:border-[var(--accent)]"
-				>
-					MilitaryNewsEN on X
-				</a>
-			</div>
-
-			<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
-				{s('aboutTopicsTitle')}
-			</h3>
-			<ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-				{#each topics as channel (channel.username)}
-					<li>
-						<a
-							href="https://t.me/{channel.username}"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="flex h-full items-center gap-3 rounded-xl border border-[var(--line)] px-3 py-2 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						>
-							<LoadingImage
-								src="/img/channels/{channel.username}.webp"
-								alt=""
-								width="32"
-								height="32"
-								loading="lazy"
-								class="size-8 shrink-0 rounded-full ring-2 ring-[var(--accent)]/20"
-							/>
-							<span class="min-w-0 text-sm font-bold">{channel.language[localeState.value]}</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</section>
-
-		<section
-			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
-		>
-			<h2 class="text-xl font-extrabold text-[var(--strong)]">{s('aboutExpertsTitle')}</h2>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutExpertsText')}</p>
-			<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-				{#each [s('aboutExpertFinance'), s('aboutExpertDefence'), s('aboutExpertIT'), s('aboutExpertPolitics')] as expert (expert)}
+			<ul class="mt-5 flex flex-wrap gap-2">
+				{#each experts as expert (expert)}
 					<li
-						class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-4 text-center text-sm font-bold text-[var(--strong)]"
+						class="rounded-full bg-[var(--bg-2)] px-3 py-1 text-xs font-bold text-[var(--strong)]"
 					>
 						{expert}
 					</li>
@@ -288,23 +151,159 @@
 			</ul>
 		</section>
 
-		<section
-			class="about-rise mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
-		>
-			<h2 class="flex items-center gap-2 text-xl font-extrabold text-[var(--strong)]">
-				<IconBookOpen class="size-5 text-[var(--accent)]" aria-hidden="true" />
-				{s('aboutToolsHeading')}
+		<section class="card-section about-rise">
+			<h2>{m.aboutWorkTitle()}</h2>
+			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutWorkText()}</p>
+			<ol class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+				{#each steps as step, index (step)}
+					<li class="rounded-xl bg-[var(--bg-2)] px-3 py-3 text-center">
+						<span class="text-xs font-bold text-[var(--accent)]">0{index + 1}</span>
+						<span class="mt-0.5 block text-sm font-semibold text-[var(--strong)]">{step}</span>
+					</li>
+				{/each}
+			</ol>
+		</section>
+
+		<section class="card-section about-rise">
+			<h2 class="flex items-center gap-2">
+				<IconUsers class="size-5 text-[var(--accent)]" aria-hidden="true" />
+				{m.aboutNetworkTitle()}
 			</h2>
-			<p class="mt-2 text-sm text-[var(--muted)]">{s('aboutToolsIntro')}</p>
-			<a
-				href="/#tools"
-				class="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-sm transition hover:brightness-110"
-			>
-				{s('aboutHomeCta')}
-				<IconArrowRight class="size-4" aria-hidden="true" />
-			</a>
+			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutNetworkText()}</p>
+
+			{#each [{ title: m.aboutLanguagesTitle(), list: languages }, { title: m.aboutTopicsTitle(), list: topics }] as group (group.title)}
+				<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+					{group.title}
+				</h3>
+				<ul class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
+					{#each group.list as channel (channel.username)}
+						{@const count = counts.get(channel.username)}
+						{@const featured = channel.username === 'MilitaerNews'}
+						<li>
+							<a
+								href={channelHref(channel)}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="channel"
+								class:is-featured={featured}
+							>
+								<LoadingImage
+									src="/img/channels/{channel.username}.webp"
+									alt=""
+									width="32"
+									height="32"
+									loading="lazy"
+									class="size-8 shrink-0 rounded-full ring-2 ring-[var(--accent)]/20"
+								/>
+								<span class="min-w-0 flex-1">
+									<span class="block truncate text-sm font-bold">{channel.language[lang]}</span>
+									{#if count != null}
+										<span class="block text-xs text-[var(--muted)]">{fmt(count)}</span>
+									{/if}
+								</span>
+								{#if featured}
+									<IconTrophy class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+								{/if}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{/each}
+			<ul class="mt-4 flex flex-wrap gap-2 text-xs">
+				{#each CHANNELS.filter((channel) => channel.x) as channel (channel.x)}
+					<li>
+						<a
+							href="https://x.com/{channel.x}"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-block rounded-full border border-[var(--line)] px-3 py-1.5 font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						>
+							@{channel.x} on X
+						</a>
+					</li>
+				{/each}
+			</ul>
+			<p class="mt-4 text-xs text-[var(--muted)]">{m.aboutReachNote()}</p>
+		</section>
+
+		<section class="card-section about-rise">
+			<h2>{m.aboutReportTitle()}</h2>
+			<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+				{#each [{ label: m.aboutErr(), value: `${REACH.err}%` }, { label: m.aboutErr24(), value: `${REACH.err24}%` }, { label: m.aboutCitationIndex(), value: String(REACH.citationIndex) }, { label: m.aboutMentions(), value: fmt(REACH.mentions) }] as stat (stat.label)}
+					<div class="rounded-xl bg-[var(--bg-2)] px-3 py-3 text-center">
+						<dd class="about-stat-value text-2xl font-extrabold">{stat.value}</dd>
+						<dt class="mt-0.5 text-xs text-[var(--muted)]">{stat.label}</dt>
+					</div>
+				{/each}
+			</dl>
+			<p class="mt-3 text-xs text-[var(--muted)]">
+				{REACH.rank} · {m.aboutChannelsMentioning()}
+				{REACH.mentioningChannels} · {m.aboutReportNote({ date: reportDate })}
+			</p>
 		</section>
 
 		<SiteFooter />
 	</main>
 {/key}
+
+<style>
+	.hero-stat {
+		border-radius: 0.875rem;
+		border: 1px solid rgb(46 197 255 / 0.25);
+		background: rgb(46 197 255 / 0.08);
+		padding: 0.75rem 0.5rem;
+		text-align: center;
+	}
+	.hero-stat dd {
+		font-size: clamp(1.125rem, 4.5vw, 1.75rem);
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+	}
+	.hero-stat dt {
+		margin-top: 0.125rem;
+		font-size: 0.7rem;
+		color: #9fb6c9;
+	}
+	.card-section {
+		margin-top: 1.25rem;
+		border-radius: 1rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 1.5rem;
+	}
+	.card-section h2 {
+		font-size: 1.25rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.channel {
+		display: flex;
+		height: 100%;
+		align-items: center;
+		gap: 0.75rem;
+		border-radius: 0.75rem;
+		border: 1px solid var(--line);
+		padding: 0.5rem 0.75rem;
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.channel:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.channel.is-featured {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	@media (min-width: 640px) {
+		.card-section {
+			padding: 2rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.channel {
+			transition: none;
+		}
+	}
+</style>

@@ -247,7 +247,7 @@
 	"aboutReach": "Reach",
 	"aboutReachChannels": "Channels",
 	"aboutReachSubscribers": "Subscribers",
-	"aboutReachNote": "The German channel has 64,417 subscribers; 88,187 across all channels. As of 30 NOV 2026.",
+	"aboutReachNote": "Member counts come straight from Telegram and refresh every 30 minutes.",
 	"aboutReachText": "MilitärNews reaches its audience through language channels, topic feeds and specials.",
 	"loginWaiting": "Waiting for Telegram…",
 	"errorTitle": "Something went wrong",
@@ -291,7 +291,7 @@
 	"aboutStoryTitle": "Our story",
 	"aboutWorkTitle": "What we do",
 	"aboutChannelsHeading": "Our channels",
-	"aboutStatsCta": "Open source channel",
+	"aboutStatsCta": "Open the channel",
 	"aboutToolsHeading": "What we build",
 	"aboutToolsIntro": "News aggregation, search, maps and bots — built for editors and readers.",
 	"footerDocs": "Documentation",
@@ -323,7 +323,7 @@
 	"aboutChannelsMentioning": "Channels mentioning",
 	"aboutNetworkTitle": "The network",
 	"aboutNetworkText": "Language editions, topic feeds and specials — one source, many audiences.",
-	"aboutWhyTitle": "Why we lead",
+	"aboutWhyTitle": "Why we do this",
 	"aboutWhyText": "Cross-checked sources, fast multilingual publishing and a community that keeps us honest.",
 	"aboutLanguageCount": "language editions",
 	"aboutFeedCount": "topic feeds",
@@ -453,5 +453,10 @@
 	"adminHealthServiceMcp": "MCP server",
 	"adminHealthSize": "Size",
 	"uiMoreTitle": "Bots & games",
-	"uiMoreText": "In Telegram and the browser: for channels, adverts, groups, and a little satire."
+	"uiMoreText": "In Telegram and the browser: for channels, adverts, groups, and a little satire.",
+	"aboutReachLive": "Live from Telegram · {time}",
+	"aboutReachSnapshot": "Snapshot from {date} (Telegram not reachable)",
+	"aboutReportTitle": "From the channel report",
+	"aboutReportNote": "Engagement and citation figures from the channel report, as of {date}.",
+	"aboutChannelStats": "Channel statistics on Newsmix"
 }

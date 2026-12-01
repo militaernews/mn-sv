@@ -3,6 +3,8 @@ import { error } from '@sveltejs/kit';
 import { getChannelDetail, listSources, network } from '#mix/server/newsmixApi';
 import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
 import { REACH } from '#lib/reach.js';
+import { cached } from '#lib/server/core/cache.js';
+import { getReach } from '#lib/server/data/reach.js';
 import { resolveChannelId } from '#mix/resolveChannel.js';
 import { channelNote } from '#mix/channelNotes.js';
 import { logError } from '#lib/server/core/errorLog.js';
@@ -20,11 +22,14 @@ interface SimilarChannel {
 }
 
 export const load: PageServerLoad = async ({ params, locals }) => {
-	const id = /^-?\d+$/.test(params.id.trim())
-		? Number(params.id.trim())
-		: resolveChannelId(params.id, await listSources());
-	if (id === null || !Number.isFinite(id)) throw error(404, 'Channel not found');
 	try {
+		const id = /^-?\d+$/.test(params.id.trim())
+			? Number(params.id.trim())
+			: resolveChannelId(
+					params.id,
+					await cached('newsmix:sources', { ttlMs: 600_000 }, listSources)
+				);
+		if (id === null || !Number.isFinite(id)) throw error(404, 'Channel not found');
 		const channel = await getChannelDetail(id);
 		if (!channel) throw error(404, 'Channel not found');
 		const avatarUrls = await getAvatarUrlsByFileIds([channel.avatarFileId]);
@@ -37,7 +42,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			edges: [] as { citing_id: number; cited_id: number; weight: number }[],
 			stats: [] as { channel_id: number; posts: number }[]
 		};
-		const graph = await network().catch((err) => {
+		const graph = await cached('newsmix:network', { ttlMs: 600_000 }, network).catch((err) => {
 			logError('Could not load citation graph for channel', err);
 			return emptyGraph;
 		});
@@ -117,7 +122,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			similar: similarChannels,
 			channelStats: isMilitaerNews
 				? {
-						subscribers: REACH.subscribers,
+						subscribers: (await getReach()).flagship,
 						rank: REACH.rank,
 						citationIndex: REACH.citationIndex,
 						mentioningChannels: REACH.mentioningChannels,
@@ -132,7 +137,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		};
 	} catch (err) {
 		if (err && typeof err === 'object' && 'status' in err) throw err;
-		logError('Error fetching channel', err);
+		logError('newsmix channel page', err, { detail: { channel: params.id } });
 		throw error(500, 'Failed to fetch channel');
 	}
 };

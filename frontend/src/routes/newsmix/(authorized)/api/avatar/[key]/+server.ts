@@ -1,43 +1,28 @@
-// src/routes/api/avatar/[key]/+server.ts
-import { error } from '@sveltejs/kit';
+import { error, isHttpError } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { listFiles } from '#mix/server/newsmixApi';
 import { getSignedDownloadUrl } from '#mix/server/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
 
-export const GET: RequestHandler = async ({ params, setHeaders }) => {
+/** Redirect to a signed download URL for a stored channel avatar. */
+export const GET: RequestHandler = async ({ params }) => {
 	const { key } = params;
-
-	if (!key) {
-		throw error(400, 'File key is required');
-	}
+	if (!key) error(400, 'File key is required');
 
 	try {
-		// Find the file record
 		const fileRecord = (await listFiles({ key }))[0];
+		if (!fileRecord) error(404, 'File not found');
 
-		if (!fileRecord) {
-			throw error(404, 'File not found');
-		}
-
-		// Get signed URL from Backblaze
+		// The signed URL is valid for 7 days; cache the redirect for one so a
+		// cached response never points at an expired URL.
 		const signedUrl = await getSignedDownloadUrl(fileRecord.key);
-
-		// Set caching headers
-		setHeaders({
-			'Cache-Control': 'public, max-age=604800, immutable', // 7 days
-			'Content-Type': fileRecord.contentType
-		});
-
-		// Redirect to the signed URL
 		return new Response(null, {
 			status: 302,
-			headers: {
-				Location: signedUrl
-			}
+			headers: { location: signedUrl, 'cache-control': 'private, max-age=86400' }
 		});
 	} catch (err) {
-		logError('Error serving avatar', err);
-		throw error(500, 'Failed to serve avatar');
+		if (isHttpError(err)) throw err;
+		logError('newsmix avatar', err, { detail: { key } });
+		error(502, 'Avatar storage unavailable');
 	}
 };

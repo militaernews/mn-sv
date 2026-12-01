@@ -33,6 +33,13 @@ function key(requestId: string, context: string, error: string, detail?: Detail)
 
 /** Redact known secrets from anything we are about to log. */
 export function redact(value: unknown): unknown {
+	if (value && typeof value === 'object') {
+		try {
+			return JSON.parse(redact(JSON.stringify(value)) as string);
+		} catch {
+			return '[unserialisable]';
+		}
+	}
 	if (typeof value !== 'string') return value;
 	let text = value;
 	for (const name of [
@@ -46,7 +53,9 @@ export function redact(value: unknown): unknown {
 		const secret = process.env[name];
 		if (secret && secret.length > 3) text = text.split(secret).join('[redacted]');
 	}
-	return text.replace(/Bearer\s+[A-Za-z0-9._-]{8,}/gi, 'Bearer [redacted]');
+	return text
+		.replace(/Bearer\s+[A-Za-z0-9._-]{8,}/gi, 'Bearer [redacted]')
+		.replace(/\/bot\d+:[A-Za-z0-9_-]+/g, '/bot[redacted]');
 }
 
 /** Log an error once (per request id, context, message and detail). */
@@ -68,9 +77,17 @@ export function logError(
 			? error.stack
 					?.split('\n')
 					.slice(1, 6)
-					.map((l) => l.trim())
+					.map((l) => redact(l.trim()) as string)
 			: undefined;
-	const cause = error instanceof Error && error.cause ? String(error.cause) : undefined;
+	// fetch() hides the real reason (DNS, refused, timeout) in `cause`.
+	const cause =
+		error instanceof Error && error.cause
+			? (redact(
+					error.cause instanceof Error
+						? `${error.cause.name}: ${error.cause.message}`
+						: String(error.cause)
+				) as string)
+			: undefined;
 	const entry = {
 		level: 'error',
 		service: 'mn-sv',

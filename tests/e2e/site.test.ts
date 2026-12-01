@@ -180,7 +180,8 @@ describe('site routes', () => {
 		expect(html).toContain('@MilitaerNews');
 		expect(html).toContain('2.09%');
 		expect(html).toContain('/newsmix/channel/@militaernews');
-		expect(html).toContain('64.417');
+		// Live from Telegram when a bot token is set, else the dated snapshot.
+		expect(html).toMatch(/\b\d{2,3}[.,]\d{3}\b/);
 		expect(html).toContain('x.com/MilitaernewsDE');
 		expect(html).not.toContain('/newsmix/stats');
 		expect(html).not.toContain('sponsored');

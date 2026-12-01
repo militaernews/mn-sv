@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { network as loadNetwork } from '#mix/server/newsmixApi';
 import { logError } from '#lib/server/core/errorLog.js';
+import { cached } from '#lib/server/core/cache.js';
 
 interface EdgeRow {
 	citing_id: number;
@@ -14,7 +15,11 @@ interface StatRow {
 
 export const load: PageServerLoad = async () => {
 	try {
-		const { channels, edges: edgeRows, stats: statRows } = await loadNetwork();
+		const {
+			channels,
+			edges: edgeRows,
+			stats: statRows
+		} = await cached('newsmix:network', { ttlMs: 600_000 }, loadNetwork);
 		const edges = edgeRows as unknown[] as EdgeRow[];
 		const stats = new Map<number, number>(
 			(statRows as unknown[] as StatRow[]).map((row) => [Number(row.channel_id), Number(row.posts)])
@@ -46,7 +51,7 @@ export const load: PageServerLoad = async () => {
 			totals: { channels: nodes.length, citations: edges.length }
 		};
 	} catch (error) {
-		logError('Could not load citation graph', error);
+		logError('newsmix network page: citation graph', error);
 		return { nodes: [], edges: [], totals: { channels: 0, citations: 0 } };
 	}
 };

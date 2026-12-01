@@ -226,7 +226,7 @@ export async function getSignedDownloadUrl(
 	const command = new GetObjectCommand({
 		Bucket: S3_BUCKET,
 		Key: key,
-		ResponseCacheControl: 'public, max-age={' + expiresIn + '}, immutable'
+		ResponseCacheControl: `public, max-age=${expiresIn}, immutable`
 	});
 
 	return await getSignedUrl(s3Client(), command, { expiresIn });
