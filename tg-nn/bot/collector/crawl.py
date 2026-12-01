@@ -35,6 +35,7 @@ from pyrogram.errors import FloodWait
 
 from bot.chat_dump import _chat_entry, _dialogs
 from bot.db import DBPool
+from bot.collector.status import record_run
 
 DAYS = 30  # history window per channel
 HISTORY_LIMIT = 400  # at most this many posts per channel and run
@@ -221,6 +222,7 @@ async def crawl_once(clients: dict[int, Client], fallback: Client) -> tuple[int,
     async with DBPool.connection() as conn:
         await conn.execute(SCHEMA)
     added = await discover_sources(clients)
+    crawl_once.added = added
     if added:
         logging.info(f"Source crawl: added {added} channels from the collector accounts as inactive sources")
     async with DBPool.connection() as conn:
@@ -258,9 +260,14 @@ async def crawl_loop(clients: dict[int, Client], fallback: Client) -> None:
     interval = float(os.getenv("CRAWL_INTERVAL_HOURS", "24")) * 3600
     await asyncio.sleep(FIRST_RUN_DELAY)
     while True:
-        started = time.monotonic()
+        started, wall = time.monotonic(), int(time.time())
         try:
             done, failed = await crawl_once(clients, fallback)
+            try:
+                await record_run("crawl", wall, done, len(failed),
+                                 getattr(crawl_once, "added", 0))
+            except Exception as e:
+                logging.warning(f"Recording the crawl run failed: {e}")
             logging.info(f"Source crawl: {done} channels, {len(failed)} failed in {time.monotonic() - started:.0f}s")
             for line in failed[:10]:
                 logging.warning(f"Source crawl failed - {line}")
