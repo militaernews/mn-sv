@@ -24,17 +24,32 @@ export type WatermarkPosition = (typeof WATERMARK_POSITIONS)[number];
 
 export interface ChartWatermark {
 	asset: WatermarkAsset;
-	position: WatermarkPosition;
+	/** One or more corners, in `WATERMARK_POSITIONS` order, without duplicates. */
+	positions: WatermarkPosition[];
 	/** 0.1 – 1. */
 	opacity: number;
 }
 
-/** What the chart tool and geo showed before the setting existed. */
+/** Corners used when nothing (valid) is chosen. */
+export const DEFAULT_WATERMARK_POSITIONS: readonly WatermarkPosition[] = [
+	'bottom-left',
+	'top-right'
+];
+
+/** The chart tool and geo default. */
 export const DEFAULT_CHART_WATERMARK: ChartWatermark = {
 	asset: 'wordmark',
-	position: 'bottom-left',
+	positions: [...DEFAULT_WATERMARK_POSITIONS],
 	opacity: 1
 };
+
+/** Valid corners from a list or a single legacy corner, deduplicated and in canonical
+ * order; null when nothing valid is left. */
+export function parseWatermarkPositions(raw: unknown): WatermarkPosition[] | null {
+	const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : [];
+	const positions = WATERMARK_POSITIONS.filter((position) => list.includes(position));
+	return positions.length ? positions : null;
+}
 
 const WORDMARK_GREEN = '#00ff00';
 const WORDMARK_WHITE = '#ffffff';
@@ -60,14 +75,15 @@ export function normalizeChartWatermark(raw: unknown): ChartWatermark {
 	const asset = WATERMARK_ASSETS.includes(value.asset as WatermarkAsset)
 		? (value.asset as WatermarkAsset)
 		: DEFAULT_CHART_WATERMARK.asset;
-	const position = WATERMARK_POSITIONS.includes(value.position as WatermarkPosition)
-		? (value.position as WatermarkPosition)
-		: DEFAULT_CHART_WATERMARK.position;
+	// Settings saved before multiple corners existed carry a single `position`.
+	const positions = parseWatermarkPositions(value.positions ?? value.position) ?? [
+		...DEFAULT_CHART_WATERMARK.positions
+	];
 	const number = Number(value.opacity);
 	const opacity = Number.isFinite(number)
 		? Math.round(Math.min(1, Math.max(0.1, number)) * 100) / 100
 		: DEFAULT_CHART_WATERMARK.opacity;
-	return { asset, position, opacity };
+	return { asset, positions, opacity };
 }
 
 /** True when `raw` is already a complete, valid setting (used to reject bad writes). */
@@ -77,7 +93,9 @@ export function isChartWatermark(raw: unknown): raw is ChartWatermark {
 	const value = raw as Record<string, unknown>;
 	return (
 		value.asset === normal.asset &&
-		value.position === normal.position &&
+		Array.isArray(value.positions) &&
+		value.positions.length === normal.positions.length &&
+		value.positions.every((position) => normal.positions.includes(position)) &&
 		typeof value.opacity === 'number' &&
 		Math.abs(value.opacity - normal.opacity) < 0.005
 	);

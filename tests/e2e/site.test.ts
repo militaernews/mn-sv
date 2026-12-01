@@ -718,19 +718,23 @@ describe('site routes', () => {
 					headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
 					body: JSON.stringify({ watermark })
 				});
-			const logo = { asset: 'logo', position: 'top-left', opacity: 0.6 };
+			const logo = { asset: 'logo', positions: ['bottom-right', 'top-left'], opacity: 0.6 };
 
 			const page = await (await request('/brand')).text();
 			expect(page).toContain('brand-chart-watermark');
 			const initial = await (await request('/api/brand/config')).json();
-			expect(initial.watermark).toEqual({ asset: 'wordmark', position: 'bottom-left', opacity: 1 });
+			expect(initial.watermark).toEqual({
+				asset: 'wordmark',
+				positions: ['bottom-left', 'top-right'],
+				opacity: 1
+			});
 
 			expect((await put(null, logo)).status).toBe(403);
 			expect((await put(accessCookie('pro', 9), logo)).status).toBe(403);
 			const editor = accessCookie('editor', 7);
-			expect((await put(editor, { asset: 'huge', position: 'top-left', opacity: 1 })).status).toBe(
-				400
-			);
+			expect(
+				(await put(editor, { asset: 'huge', positions: ['top-left'], opacity: 1 })).status
+			).toBe(400);
 
 			const saved = await put(editor, logo);
 			expect(saved.status).toBe(200);
@@ -740,8 +744,9 @@ describe('site routes', () => {
 			expect(read).toMatchObject({ custom: false, watermark: logo });
 			const chart = await (await request('/chart', { headers: { cookie: pro } })).text();
 			expect(chart).toContain('data-watermark="logo"');
+			expect(chart).toContain('data-corner="bottom-right"');
 
-			const reset = { asset: 'wordmark', position: 'bottom-left', opacity: 1 };
+			const reset = { asset: 'wordmark', positions: ['bottom-left', 'top-right'], opacity: 1 };
 			expect((await put(editor, reset)).status).toBe(200);
 			const after = await (await request('/chart', { headers: { cookie: pro } })).text();
 			expect(after).toContain('data-watermark="wordmark"');

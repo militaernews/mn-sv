@@ -111,7 +111,20 @@ describe('brand editor rendering', () => {
 		expect(svg).toContain(
 			'<svg x="24" y="20" width="220" height="44" viewBox="0 0 320 64" opacity="0.4">'
 		);
-		expect(renderBrandSvg(base)).toContain('<svg x="1356" y="836"');
+		// Default: bottom left and top right.
+		const plain = renderBrandSvg(base);
+		expect(plain).toContain('<svg x="24" y="836"');
+		expect(plain).toContain('<svg x="1356" y="20"');
+	});
+
+	test('poster watermark can sit in several corners', () => {
+		const svg = renderBrandSvg({
+			...base,
+			watermarkPositions: ['top-left', 'bottom-right', 'top-left']
+		});
+		expect(svg).toContain('<svg x="24" y="20"');
+		expect(svg).toContain('<svg x="1356" y="836"');
+		expect(svg.match(/viewBox="0 0 320 64"/g)).toHaveLength(2);
 	});
 
 	test('poster watermark variants recolour the wordmark', () => {
@@ -236,13 +249,35 @@ describe('chart watermark setting', () => {
 		);
 		expect(normalizeChartWatermark({ asset: 'logo', opacity: 5 }).opacity).toBe(1);
 		expect(normalizeChartWatermark({ opacity: 0 }).opacity).toBe(0.1);
+		expect(DEFAULT_CHART_WATERMARK.positions).toEqual(['bottom-left', 'top-right']);
+	});
+
+	test('reads the single corner stored before several corners existed', () => {
+		expect(normalizeChartWatermark({ asset: 'logo', position: 'top-left', opacity: 1 })).toEqual({
+			asset: 'logo',
+			positions: ['top-left'],
+			opacity: 1
+		});
+		expect(
+			normalizeChartWatermark({ positions: ['top-right', 'nowhere', 'bottom-left'] }).positions
+		).toEqual(['bottom-left', 'top-right']);
+		expect(normalizeChartWatermark({ positions: [] }).positions).toEqual([
+			'bottom-left',
+			'top-right'
+		]);
 	});
 
 	test('accepts only complete, valid settings for writes', () => {
-		expect(isChartWatermark({ asset: 'none', position: 'top-left', opacity: 0.5 })).toBe(true);
-		expect(isChartWatermark({ asset: 'none', position: 'top-left' })).toBe(false);
-		expect(isChartWatermark({ asset: 'big', position: 'top-left', opacity: 0.5 })).toBe(false);
-		expect(isChartWatermark({ asset: 'logo', position: 'top-left', opacity: 3 })).toBe(false);
+		const corners = ['top-left', 'bottom-right'];
+		expect(isChartWatermark({ asset: 'none', positions: corners, opacity: 0.5 })).toBe(true);
+		expect(isChartWatermark({ asset: 'none', positions: corners })).toBe(false);
+		expect(isChartWatermark({ asset: 'big', positions: corners, opacity: 0.5 })).toBe(false);
+		expect(isChartWatermark({ asset: 'logo', positions: corners, opacity: 3 })).toBe(false);
+		expect(isChartWatermark({ asset: 'logo', positions: [], opacity: 1 })).toBe(false);
+		expect(
+			isChartWatermark({ asset: 'logo', positions: ['top-left', 'top-left'], opacity: 1 })
+		).toBe(false);
+		expect(isChartWatermark({ asset: 'logo', position: 'top-left', opacity: 1 })).toBe(false);
 		expect(isChartWatermark('logo')).toBe(false);
 	});
 

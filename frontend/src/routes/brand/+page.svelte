@@ -3,6 +3,7 @@
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Watermark from '#lib/brand/Watermark.svelte';
+	import CornerPicker from '#lib/brand/CornerPicker.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { getInitData } from '#lib/telegram.js';
@@ -15,8 +16,8 @@
 	import { BRAND_ASSETS, BRAND_GROUPS, PNG_SIZES, type BrandAsset } from '#lib/brandAssets.js';
 	import {
 		DEFAULT_CHART_WATERMARK,
+		DEFAULT_WATERMARK_POSITIONS,
 		WATERMARK_ASSETS,
-		WATERMARK_POSITIONS,
 		watermarkAspect,
 		watermarkSrc,
 		type ChartWatermark,
@@ -117,7 +118,7 @@
 		scale: number;
 		font: FontId;
 		watermark: PosterWatermark;
-		watermarkPosition: WatermarkPosition;
+		watermarkPositions: WatermarkPosition[];
 		watermarkOpacity: number;
 	}
 
@@ -136,7 +137,7 @@
 			scale: 1,
 			font: asset.variant === 'wordmark' ? 'hp' : 'blackout',
 			watermark: 'mn',
-			watermarkPosition: 'bottom-right',
+			watermarkPositions: [...DEFAULT_WATERMARK_POSITIONS],
 			watermarkOpacity: 1
 		};
 	}
@@ -217,7 +218,7 @@
 				: {
 						watermark: opts.watermark,
 						watermarkData: opts.watermark === 'custom' ? watermarkData : undefined,
-						watermarkPosition: opts.watermarkPosition,
+						watermarkPositions: opts.watermarkPositions,
 						watermarkOpacity: opts.watermarkOpacity
 					};
 		return {
@@ -717,18 +718,15 @@
 										{/if}
 									</select>
 								</label>
-								<label class="text-sm font-semibold">
-									{s('brandPosition')}
-									<select
-										class="select mt-1 w-full"
-										bind:value={options.watermarkPosition}
+								<div class="text-sm font-semibold">
+									{s('brandCorners')}
+									<CornerPicker
+										bind:value={options.watermarkPositions}
+										label={s('brandCorners')}
+										labelFor={(position) => s(POSITION_LABELS[position])}
 										disabled={options.watermark === 'none'}
-									>
-										{#each WATERMARK_POSITIONS as position (position)}
-											<option value={position}>{s(POSITION_LABELS[position])}</option>
-										{/each}
-									</select>
-								</label>
+									/>
+								</div>
 								<label class="text-sm font-semibold">
 									{s('brandOpacity')} · {Math.round(options.watermarkOpacity * 100)} %
 									<input
@@ -951,18 +949,16 @@
 						{/each}
 					</div>
 					<div class="grid gap-3 sm:grid-cols-2">
-						<label class="text-sm font-semibold">
-							{s('brandPosition')}
-							<select
-								class="select mt-1 w-full"
-								bind:value={chartWatermark.position}
+						<div class="text-sm font-semibold">
+							{s('brandCorners')}
+							<CornerPicker
+								bind:value={chartWatermark.positions}
+								label={s('brandCorners')}
+								labelFor={(position) => s(POSITION_LABELS[position])}
 								disabled={!customAllowed || chartWatermark.asset === 'none'}
-							>
-								{#each WATERMARK_POSITIONS as position (position)}
-									<option value={position}>{s(POSITION_LABELS[position])}</option>
-								{/each}
-							</select>
-						</label>
+							/>
+							<p class="mt-1 text-xs font-normal text-[var(--muted)]">{s('brandCornersHint')}</p>
+						</div>
 						<label class="text-sm font-semibold">
 							{s('brandOpacity')} · {Math.round(chartWatermark.opacity * 100)} %
 							<input

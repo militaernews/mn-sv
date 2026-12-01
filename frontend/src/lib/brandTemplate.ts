@@ -1,6 +1,7 @@
 import opentype from 'opentype.js';
 import {
-	WATERMARK_POSITIONS,
+	DEFAULT_WATERMARK_POSITIONS,
+	parseWatermarkPositions,
 	WORDMARK_COLOURS,
 	wordmarkSvg,
 	type WatermarkPosition
@@ -25,7 +26,9 @@ export interface BrandInput {
 	outlineText?: boolean;
 	watermark?: PosterWatermark;
 	watermarkData?: string;
-	/** Corner of the poster watermark. Default: bottom-right. */
+	/** Corners of the poster watermark. Default: bottom-left and top-right. */
+	watermarkPositions?: WatermarkPosition[];
+	/** Single corner, as sent before several corners were possible. */
 	watermarkPosition?: WatermarkPosition;
 	/** 0.1 – 1. Default: 1. */
 	watermarkOpacity?: number;
@@ -75,17 +78,24 @@ function watermarkMarkup(input: BrandInput, width: number, height: number): stri
 	if (mode === 'none') return '';
 	const markWidth = width >= 1200 ? 220 : 176;
 	const markHeight = markWidth * 0.2;
-	const position = WATERMARK_POSITIONS.includes(input.watermarkPosition as WatermarkPosition)
-		? (input.watermarkPosition as WatermarkPosition)
-		: 'bottom-right';
-	const x = position.endsWith('left') ? 24 : width - markWidth - 24;
-	const y = position.startsWith('top') ? 20 : height - markHeight - 20;
+	const positions = parseWatermarkPositions(
+		input.watermarkPositions ?? input.watermarkPosition
+	) ?? [...DEFAULT_WATERMARK_POSITIONS];
 	const opacity = clamp(input.watermarkOpacity, 0.1, 1, 1);
 	const opacityAttr = opacity < 1 ? ` opacity="${opacity}"` : '';
+	const corner = (position: WatermarkPosition) => ({
+		x: position.endsWith('left') ? 24 : width - markWidth - 24,
+		y: position.startsWith('top') ? 20 : height - markHeight - 20
+	});
 	if (mode === 'custom') {
 		const data = input.watermarkData;
 		if (!data || !IMAGE_DATA.test(data)) return '';
-		return `<image href="${data}" x="${x}" y="${y}" width="${markWidth}" height="${markHeight}"${opacityAttr} />`;
+		return positions
+			.map((position) => {
+				const { x, y } = corner(position);
+				return `<image href="${data}" x="${x}" y="${y}" width="${markWidth}" height="${markHeight}"${opacityAttr} />`;
+			})
+			.join('');
 	}
 	const colours =
 		mode === 'mn-white'
@@ -94,11 +104,16 @@ function watermarkMarkup(input: BrandInput, width: number, height: number): stri
 				? WORDMARK_COLOURS['wordmark-dark']
 				: WORDMARK_COLOURS.wordmark;
 	const inner = wordmarkSvg(colours).replace(/^<svg[^>]*>|<\/svg>$/g, '');
-	return (
-		`<svg x="${x}" y="${y}" width="${markWidth}" height="${markHeight}" viewBox="0 0 320 64"${opacityAttr}>` +
-		inner +
-		'</svg>'
-	);
+	return positions
+		.map((position) => {
+			const { x, y } = corner(position);
+			return (
+				`<svg x="${x}" y="${y}" width="${markWidth}" height="${markHeight}" viewBox="0 0 320 64"${opacityAttr}>` +
+				inner +
+				'</svg>'
+			);
+		})
+		.join('');
 }
 
 /** Measure a line in font units so the layout fits regardless of the chosen font's widths. */
