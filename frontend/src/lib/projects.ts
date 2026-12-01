@@ -190,6 +190,8 @@ export interface Project {
 	icon?: Component;
 	font?: 'baloo';
 	href: string;
+	/** Only usable when signed in; lists mark it with a lock. */
+	requiresLogin?: boolean;
 	text: Record<Lang, Text>;
 }
 
@@ -304,37 +306,38 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'litfass',
-		kind: 'bot',
+		kind: 'tool',
 		image: '/img/litfass.webp',
-		href: 'https://t.me/litfass_advertisement_bot',
+		href: '/litfass',
+		requiresLogin: true,
 		text: {
 			de: {
 				name: 'litfass',
 				audience: 'Für Werbende und Kanäle',
 				tagline: 'Eigenwerbung ohne Werbenetzwerk',
 				description:
-					'Werbung für eigene Kanäle und Partner, verwaltet in einem Telegram-Bot und ausgespielt in Spielen, Mini Apps, Bots und Kanälen, die zum Inhalt passen. Ohne Tracking, ohne Cookies, ohne Profile.',
+					'Werbung für eigene Kanäle und Partner, verwaltet hier auf der Seite oder im Telegram-Bot und ausgespielt in Spielen, Mini Apps, Bots und Kanälen, die zum Inhalt passen. Ohne Tracking, ohne Cookies, ohne Profile.',
 				features: [
 					'Anzeigen nur dort, wo sie thematisch passen',
 					'Als Karte, Banner oder Poster in deinen Farben',
-					'Aufrufe und Klicks als Tagesübersicht im Bot',
+					'Aufrufe, Klicks und Klickraten je Anzeige und Werbeplatz',
 					'Klar als „Anzeige“ gekennzeichnet'
 				],
-				cta: 'Bot starten'
+				cta: 'Anzeigen verwalten'
 			},
 			en: {
 				name: 'litfass',
 				audience: 'For advertisers and channels',
 				tagline: 'House adverts without an ad network',
 				description:
-					'Adverts for your own channels and partners, managed in a Telegram bot and shown in games, Mini Apps, bots and channels whose content fits. No tracking, no cookies, no profiles.',
+					'Adverts for your own channels and partners, managed here on the site or in a Telegram bot and shown in games, Mini Apps, bots and channels whose content fits. No tracking, no cookies, no profiles.',
 				features: [
 					'Adverts only where the topic fits',
 					'As a card, banner or poster in your colours',
-					'Views and clicks per day, right in the bot',
+					'Views, clicks and click rates per advert and placement',
 					'Clearly labelled as an advert'
 				],
-				cta: 'Start the bot'
+				cta: 'Manage adverts'
 			}
 		}
 	},
