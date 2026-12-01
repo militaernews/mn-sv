@@ -62,7 +62,9 @@ beforeAll(async () => {
 			MN_USAGE_FILE: join(tmp, 'usage.json'),
 			GOOGLE_CLIENT_ID: 'test-client',
 			GOOGLE_CLIENT_SECRET: 'test-secret',
-			GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`
+			GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`,
+			// Public key only: the profile offers push, nothing can actually be sent.
+			VAPID_PUBLIC_KEY: 'test-vapid-public-key'
 		},
 		stdout: 'ignore',
 		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
@@ -103,6 +105,47 @@ describe('site routes', () => {
 		}
 	});
 
+	test('the profile sends signed-out visitors to the login', async () => {
+		const response = await fetch(`${origin}/profile`, { redirect: 'manual' });
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('/login?next=%2Fprofile');
+	});
+
+	test('the profile shows plan, usage, invites and push once each', async () => {
+		const html = await (
+			await request('/profile', { headers: { cookie: accessCookie('pro', 4242) } })
+		).text();
+		expect(html).toContain('User 4242');
+		expect(html).toContain('Signed in with Telegram');
+		expect(html).toContain('Your plan');
+		expect(html).toContain('Uses today');
+		expect(html).toContain('Extend or upgrade');
+		expect(html).toContain('href="/pricing"');
+		expect(html).toContain('/invite/4242');
+		expect(html).toContain('Push notifications');
+		expect(html).toContain('Language and appearance settings');
+		// Plans, the handbook and the watermark live on their own pages now.
+		expect(html).not.toContain('t.me/MilitaerBot?start=buy_');
+		expect(html).not.toContain('/docs/ptb-mn');
+		expect(html).not.toContain('href="/brand"');
+		expect(html.match(/Log out/g)?.length).toBe(1);
+	});
+
+	test('the profile offers role shortcuts only to those roles', async () => {
+		const admin = await (
+			await request('/profile', { headers: { cookie: accessCookie('admin', 4243) } })
+		).text();
+		expect(admin).toContain('href="/admin"');
+		expect(admin).toContain('href="/brand"');
+		expect(admin).not.toContain('Uses today');
+		expect(admin).not.toContain('Extend or upgrade');
+		const max = await (
+			await request('/profile', { headers: { cookie: accessCookie('max', 4244) } })
+		).text();
+		expect(max).toContain('href="/brand"');
+		expect(max).not.toContain('Users, invites and telemetry');
+	});
+
 	test('a signed-in free user is forwarded to /pricing', async () => {
 		// A Telegram session cookie signed with the e2e bot token.
 		const body = Buffer.from(
@@ -123,9 +166,13 @@ describe('site routes', () => {
 			expect(response.status).toBe(302);
 			expect(response.headers.get('location')).toContain('/pricing?next=');
 		}
-		const pricing = await request('/pricing', { headers: { cookie } });
+		const pricing = await request('/pricing?next=%2Fviz', { headers: { cookie } });
 		expect(pricing.status).toBe(200);
 		expect(await pricing.text()).toContain('requires a subscription');
+		// Opened directly (e.g. from the profile), it is a plain plan overview.
+		const overview = await (await request('/pricing', { headers: { cookie } })).text();
+		expect(overview).not.toContain('requires a subscription');
+		expect(overview).toContain('Subscriptions with Telegram Stars');
 	});
 
 	test('a signed Pro pass unlocks the apps', async () => {
@@ -157,15 +204,13 @@ describe('site routes', () => {
 	});
 
 	test('docs, brand and changelog render', async () => {
-		for (const route of ['/docs', '/brand', '/changelog', '/settings', '/profile']) {
+		for (const route of ['/docs', '/brand', '/changelog', '/settings']) {
 			const response = await request(route);
 			expect(response.status).toBe(200);
 		}
 		const docs = await (await request('/docs')).text();
 		expect(docs).toContain('Plans and limits');
 		expect(docs).toContain('60 calls');
-		const profile = await (await request('/profile')).text();
-		expect(profile).toContain('Push notifications');
 		expect((await request('/api/push')).status).toBe(401);
 		const changelog = await (await request('/changelog')).text();
 		expect(changelog).toContain('30 NOV 2026');
