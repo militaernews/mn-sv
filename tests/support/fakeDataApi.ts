@@ -96,8 +96,56 @@ function newsmix(url: URL): Response | undefined {
 				stats: ALL_SOURCES.map((row) => ({
 					channelid: row.channelid,
 					posts: row.channelid >= 1000 ? row.channelid - 999 : 10
-				}))
+				})),
+				signals: [
+					{
+						channelId: 42,
+						posts: 40,
+						corroborated: 22,
+						sourced: 10,
+						windowDays: 14,
+						computedAt: 1_790_000_000,
+						subscribers: 12_000,
+						postsPerDay: 6.5,
+						forwardShare: 0.2,
+						lastPostAt: 1_790_000_000
+					}
+				]
 			});
+		case '/newsmix/overview': {
+			const day = Math.floor(Date.now() / 86_400_000) * 86_400;
+			return Response.json({
+				sources: { total: ALL_SOURCES.length, active: 2, regions: 1, rated: 0 },
+				regions: [{ region: '🇺🇦', sources: 2 }],
+				languages: [{ language: 'German', sources: 2 }],
+				posts: { total: 120, forwarded: 12 },
+				reach: { profiled: 2, subscribers: 54_321, forwardShare: 0.25 },
+				daily: [
+					{ day: day - 2 * 86_400, posts: 20, forwards: 8 },
+					{ day: day - 86_400, posts: 10, forwards: 4 }
+				],
+				feeds: [{ channelId: 7, name: 'Newsmix Ukraine', posts: 12, sources: 2 }],
+				topRecent: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 20 }],
+				topAll: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 90 }],
+				untracked: [
+					{
+						channelId: 900,
+						username: 'outsider',
+						title: 'Outside Channel',
+						forwards: 9,
+						mentions: 2,
+						sources: 2
+					}
+				],
+				citations: { links: 1, mentions: 5, cited: 1 },
+				subscribers: {
+					newsmix_ukraine: [
+						[day - 86_400, 1000],
+						[day, 1010]
+					]
+				}
+			});
+		}
 		case '/newsmix/submissions':
 		case '/newsmix/pending':
 			return Response.json({ creations: [], edits: [] });

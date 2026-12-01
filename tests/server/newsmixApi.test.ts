@@ -84,7 +84,15 @@ describe('Newsmix data API client', () => {
 		const { network } = await import('#lib/server/newsmix/newsmixApi.js');
 		const graph = await network();
 		expect(graph.channels[0]).toMatchObject({ channelId: 42 });
-		expect(graph.edges[0]).toEqual({ citing_id: 42, cited_id: 7, weight: 2 });
+		// Without crawler data, every link is a mention.
+		expect(graph.edges[0]).toEqual({
+			citing_id: 42,
+			cited_id: 7,
+			weight: 2,
+			forwards: 0,
+			mentions: 2
+		});
+		expect(graph.signals).toEqual([]);
 		expect(graph.stats[0]).toEqual({ channel_id: 42, posts: 10 });
 	});
 
