@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
-import { isAdminRequest, isBrandRequest } from '#lib/server/auth/access.js';
 
 export const prerender = false;
 
-export function GET({ request, cookies }) {
+export function GET({ locals, setHeaders }) {
+	setHeaders({ 'cache-control': 'private, no-store' });
 	return json({
-		admin: isAdminRequest(request, cookies),
-		custom: isBrandRequest(request, cookies)
+		admin: locals.viewer.rights.has('admin'),
+		custom: locals.viewer.rights.has('brand')
 	});
 }

@@ -4,6 +4,7 @@
 	import IconX from '~icons/lucide/x';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { viewer } from '#lib/viewer.svelte.js';
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
@@ -15,7 +16,6 @@
 	}
 
 	let deferred = $state<InstallEvent | null>(null);
-	let signedIn = $state(false);
 	let ios = $state(false);
 	let dismissed = $state(false);
 	let visible = $state(false);
@@ -25,7 +25,7 @@
 		Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
 
 	function maybeShow() {
-		visible = !dismissed && signedIn && (deferred !== null || ios);
+		visible = !dismissed && viewer.signedIn && (deferred !== null || ios);
 	}
 
 	onMount(() => {
@@ -49,13 +49,7 @@
 		window.addEventListener('beforeinstallprompt', onPrompt);
 		window.addEventListener('appinstalled', onInstalled);
 
-		fetch('/api/me')
-			.then((response) => response.json())
-			.then((data: { user: unknown }) => {
-				signedIn = Boolean(data.user);
-				maybeShow();
-			})
-			.catch(() => (signedIn = false));
+		void viewer.ensure().then(maybeShow);
 
 		return () => {
 			window.removeEventListener('beforeinstallprompt', onPrompt);

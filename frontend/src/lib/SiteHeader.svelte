@@ -13,6 +13,7 @@
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
+	import { AUTH_FLOW, viewer } from './viewer.svelte.js';
 
 	/** On-site tools only: the header is for moving around this site. */
 	const tools = PROJECTS.filter(
@@ -21,8 +22,6 @@
 
 	let menuOpen = $state(false);
 	let toolsOpen = $state(false);
-	let signedIn = $state(false);
-	let isAdmin = $state(false);
 	let toolsMenu = $state<HTMLElement>();
 
 	const secondary = $derived([
@@ -34,20 +33,10 @@
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 	const toolActive = $derived(tools.some((tool) => active(tool.href)));
 
-	function loadMe() {
-		fetch('/api/me')
-			.then((response) => (response.ok ? response.json() : { user: null }))
-			.then((data: { user: unknown; role?: string }) => {
-				signedIn = Boolean(data.user);
-				isAdmin = data.role === 'admin';
-			})
-			.catch(() => (signedIn = false));
-	}
-
-	onMount(loadMe);
+	onMount(() => void viewer.ensure());
 	// Coming back from a sign-in or sign-out flow changes the session cookie.
 	afterNavigate(({ from }) => {
-		if (from && /^\/(login|logout|auth|account)/.test(from.url.pathname)) loadMe();
+		if (from && AUTH_FLOW.test(from.url.pathname)) void viewer.refresh();
 	});
 
 	$effect(() => {
@@ -164,7 +153,7 @@
 			</nav>
 
 			<div class="ml-auto flex items-center gap-1.5">
-				{#if isAdmin}
+				{#if viewer.isAdmin}
 					<a
 						href="/admin"
 						class="icon-button hidden sm:grid"
@@ -184,7 +173,7 @@
 				>
 					<IconSettings class="size-4" aria-hidden="true" />
 				</a>
-				{#if signedIn}
+				{#if viewer.signedIn}
 					<a
 						href="/profile"
 						class="icon-button hidden sm:grid"
@@ -239,15 +228,15 @@
 						<a href={link.href} class="sheet-link">{link.label}</a>
 					{/each}
 					<a href="/settings" class="sheet-link">{m.navSettings()}</a>
-					{#if isAdmin}
+					{#if viewer.isAdmin}
 						<a href="/admin" class="sheet-link">{m.navAdmin()}</a>
 					{/if}
 					<a
-						href={signedIn ? '/profile' : '/login'}
+						href={viewer.signedIn ? '/profile' : '/login'}
 						class="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-2.5 text-sm font-bold text-[var(--accent-ink)]"
 					>
 						<IconUser class="size-4" aria-hidden="true" />
-						{signedIn ? m.navProfile() : m.navLogin()}
+						{viewer.signedIn ? m.navProfile() : m.navLogin()}
 					</a>
 				</div>
 			</nav>

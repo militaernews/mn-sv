@@ -1,3 +1,5 @@
+import type { Viewer } from './lib/rights.js';
+
 declare module 'html2canvas-pro';
 
 declare module '*.md?raw' {
@@ -18,6 +20,9 @@ declare global {
 		}
 		interface Locals {
 			requestId?: string;
+			/** Who is asking and what they may do; resolved once per request by the hook. */
+			viewer: Viewer;
+			/** Newsmix's account shape, derived from `viewer`. */
 			user?: {
 				id: string;
 				email?: string | null;

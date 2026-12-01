@@ -1,13 +1,18 @@
 import { json } from '@sveltejs/kit';
-import { readSession } from '#lib/server/auth/auth.js';
-import { readAccess } from '#lib/server/auth/access.js';
+import { RIGHT_NAMES } from '#lib/rights.js';
 
 export const prerender = false;
 
-export function GET({ cookies }) {
-	const user = readSession(cookies);
+/** The viewer as the browser sees it: identity, role and named rights. */
+export function GET({ locals, setHeaders }) {
+	const { viewer } = locals;
+	setHeaders({ 'cache-control': 'private, no-store' });
 	return json({
-		user: user && { sub: user.sub, name: user.name, provider: user.provider },
-		role: readAccess(cookies)?.plan ?? 'free'
+		user: viewer.signedIn
+			? { sub: viewer.sub, name: viewer.name, provider: viewer.provider }
+			: null,
+		role: viewer.role,
+		rights: RIGHT_NAMES.filter((right) => viewer.rights.has(right)),
+		expires: viewer.pass?.exp ?? null
 	});
 }
