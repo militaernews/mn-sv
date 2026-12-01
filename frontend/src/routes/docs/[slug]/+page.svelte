@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DocPage from '#lib/DocPage.svelte';
+	import DocArticle from '#lib/DocArticle.svelte';
 
 	let { data } = $props();
 </script>
 
-<DocPage docs={data.docs} />
+<DocArticle docs={data.docs} nav={data.nav} />
