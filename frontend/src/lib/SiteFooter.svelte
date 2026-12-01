@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconSettings from '~icons/lucide/settings-2';
 	import IconScale from '~icons/lucide/scale';
 	import IconBook from '~icons/lucide/book-open';
@@ -41,7 +42,7 @@
 		<div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
 			<div class="max-w-xs">
 				<div class="flex items-center gap-2">
-					<img
+					<LoadingImage
 						src="/img/channels/MilitaerNews.webp"
 						alt=""
 						width="32"

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import type { Component } from 'svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconCheck from '~icons/lucide/check';
@@ -81,7 +82,7 @@
 			></span>
 			<div class="flex items-center gap-4">
 				{#if project.image}
-					<img
+					<LoadingImage
 						src={project.image}
 						alt=""
 						width="72"
@@ -168,7 +169,7 @@
 			<header
 				class="flex flex-col items-center text-center {inTg ? 'pt-5 pb-8' : 'pt-8 pb-14 sm:pt-14'}"
 			>
-				<img
+				<LoadingImage
 					src="/img/channels/MilitaerNews.webp"
 					alt="MilitärNews"
 					width="176"

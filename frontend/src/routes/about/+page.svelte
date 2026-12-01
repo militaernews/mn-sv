@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconUsers from '~icons/lucide/users';
 	import IconBookOpen from '~icons/lucide/book-open';
@@ -47,7 +48,7 @@
 			</svg>
 			<div class="relative p-6 sm:p-10">
 				<div class="flex items-center gap-4">
-					<img
+					<LoadingImage
 						src="/img/channels/MilitaerNews.webp"
 						alt=""
 						width="64"
@@ -211,7 +212,7 @@
 								? 'border-[var(--accent)] bg-[var(--accent-soft)]'
 								: 'border-[var(--line)] hover:border-[var(--accent)] hover:text-[var(--accent)]'}"
 						>
-							<img
+							<LoadingImage
 								src="/img/channels/{channel.username}.webp"
 								alt=""
 								width="32"
@@ -256,7 +257,7 @@
 							rel="noopener noreferrer"
 							class="flex h-full items-center gap-3 rounded-xl border border-[var(--line)] px-3 py-2 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
 						>
-							<img
+							<LoadingImage
 								src="/img/channels/{channel.username}.webp"
 								alt=""
 								width="32"

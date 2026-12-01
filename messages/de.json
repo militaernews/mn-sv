@@ -432,5 +432,8 @@
 	"socmedPlatformSearch": "Suche & Dokumente",
 	"socmedPlatformVideo": "Video & Streaming",
 	"socmedPlatformIdentity": "Konten & Identität",
-	"socmedPlatformOther": "Weitere Werkzeuge"
+	"socmedPlatformOther": "Weitere Werkzeuge",
+	"docCopyLlm": "Für LLM kopieren",
+	"docCopied": "Kopiert",
+	"docLlmSnippet": "Verbinde dich mit dem MilitärNews-MCP-Server unter https://militaernews.vercel.app/mcp über Streamable HTTP (JSON-RPC). Sende Authorization: Bearer <mn-access-Pass>. Werkzeuge: geo_draw (Karten), chart_create (Diagramme), mcp_usage (Limits). Erfordert Max-, Redakteur- oder Admin-Zugang."
 }
