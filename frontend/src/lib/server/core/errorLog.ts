@@ -20,6 +20,31 @@ const storage = new AsyncLocalStorage<string>();
 const seen = new Map<string, Reported>();
 const MAX_SEEN = 500;
 
+/** A redacted summary of a logged error, kept in memory for the admin console. */
+export interface RecentError {
+	at: number;
+	requestId: string;
+	context: string;
+	errorType: string;
+	message: string;
+	status?: number;
+	route?: string;
+}
+
+const recent: RecentError[] = [];
+const MAX_RECENT = 50;
+
+/** The newest errors logged by this server instance, newest first. Per instance and
+ * lost on restart: it is a quick look, not a replacement for the platform's logs. */
+export function recentErrors(limit = MAX_RECENT): RecentError[] {
+	return recent.slice(0, limit);
+}
+
+/** Test hook: forget the in-memory error list. */
+export function clearRecentErrors(): void {
+	recent.length = 0;
+}
+
 /** Run work with a request id that every nested logError call can read. */
 export function withRequestId<T>(requestId: string, work: () => T): T {
 	return storage.run(requestId, work);
@@ -102,6 +127,17 @@ export function logError(
 		at: new Date().toISOString()
 	};
 	console.error(JSON.stringify(entry));
+	const route = detail?.route ?? detail?.path;
+	recent.unshift({
+		at: Date.now(),
+		requestId,
+		context,
+		errorType: entry.errorType,
+		message: String(entry.message).slice(0, 300),
+		...(options.status ? { status: options.status } : {}),
+		...(typeof route === 'string' ? { route } : {})
+	});
+	if (recent.length > MAX_RECENT) recent.length = MAX_RECENT;
 	return requestId;
 }
 
