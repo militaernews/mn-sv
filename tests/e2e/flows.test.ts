@@ -404,6 +404,9 @@ describe('Telegram WebApp login', () => {
 		expect(html).toContain('/invite/');
 		expect(html).toContain('Copy link');
 		expect(html).toContain('Log out');
+		// The sign-in id is shown blurred until tapped.
+		expect(html).toContain('Telegram user ID');
+		expect(html).toContain('aria-pressed="false"');
 	});
 
 	test('the pricing page shows both plans with Stars prices and bot links', async () => {

@@ -14,6 +14,7 @@
 	import { onMount } from 'svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import RevealValue from '#lib/RevealValue.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
@@ -207,6 +208,45 @@
 				{m.navLogout()}
 			</a>
 		</header>
+
+		{#if data.identity.telegram || data.identity.email}
+			<dl
+				class="mt-5 grid gap-1 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 text-sm sm:grid-cols-[auto_1fr] sm:items-center sm:gap-x-4"
+			>
+				{#if data.identity.telegram}
+					<dt class="px-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+						{data.identity.telegram.startsWith('@')
+							? m.profileTelegramUsername()
+							: m.profileTelegramId()}
+					</dt>
+					<dd class="min-w-0">
+						<RevealValue
+							value={data.identity.telegram}
+							label={data.identity.telegram.startsWith('@')
+								? m.profileTelegramUsername()
+								: m.profileTelegramId()}
+							showLabel={m.profileReveal()}
+							hideLabel={m.profileConceal()}
+							hiddenLabel={m.profileHidden()}
+						/>
+					</dd>
+				{/if}
+				{#if data.identity.email}
+					<dt class="px-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+						{m.profileEmail()}
+					</dt>
+					<dd class="min-w-0">
+						<RevealValue
+							value={data.identity.email}
+							label={m.profileEmail()}
+							showLabel={m.profileReveal()}
+							hideLabel={m.profileConceal()}
+							hiddenLabel={m.profileHidden()}
+						/>
+					</dd>
+				{/if}
+			</dl>
+		{/if}
 
 		{#if data.reward || data.paid}
 			<p
