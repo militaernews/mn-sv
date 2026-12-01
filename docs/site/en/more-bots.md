@@ -33,7 +33,7 @@ Each of your channels can have its own footer. Albums get it only once.
 - Views and clicks per day, right in the bot.
 - No tracking, no cookies, no profiles.
 
-Adverts are always labelled **Anzeige**.
+Adverts are always labelled **Anzeige**. You can also manage them on the site: see [litfass](litfass.md).
 
 ## Tartaros
 
