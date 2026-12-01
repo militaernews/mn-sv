@@ -8,7 +8,7 @@ import json
 import time
 from urllib.parse import urlencode
 
-from litfass_server.api import handle, verify_init_data
+from litfass_server.api import handle, site_user, verify_init_data
 from litfass_server.feed import build_feed
 from litfass_server.pricing import ACTIVATION_STARS, CLICK_STARS
 from litfass_server.store import Store
@@ -138,3 +138,44 @@ async def test_campaign_report() -> None:
     assert campaign["views"] == 10 and campaign["clicks"] == 2 and campaign["ctr"] == 20.0
     me = json.loads((await call(store, {"action": "me"})).text)
     assert me["stars"] == 20 - ACTIVATION_STARS
+
+
+class SiteRequest:
+    def __init__(self, body: dict, headers: dict) -> None:
+        self.headers = headers
+        self.body = body
+
+    async def json(self) -> dict:
+        return self.body
+
+
+def site_headers(uid: str = "77", token: str = "site-secret", **extra: str) -> dict:
+    return {"x-litfass-site-token": token, "x-litfass-uid": uid, **extra}
+
+
+def test_site_user_needs_the_shared_secret_and_a_numeric_id() -> None:
+    assert site_user(site_headers(), "site-secret")["user"]["id"] == 77
+    assert site_user(site_headers(), "") is None
+    assert site_user(site_headers(token="wrong"), "site-secret") is None
+    assert site_user(site_headers(uid="abc"), "site-secret") is None
+    assert site_user(site_headers(uid="0"), "site-secret") is None
+    assert site_user({"x-litfass-uid": "77"}, "site-secret") is None
+    named = site_user(site_headers(**{"x-litfass-username": "bad name!"}), "site-secret")
+    assert named["user"]["username"] is None
+    named = site_user(site_headers(**{"x-litfass-username": "good_name"}), "site-secret")
+    assert named["user"]["username"] == "good_name"
+
+
+async def test_site_forwarded_user_reaches_the_api() -> None:
+    store = Store(":memory:")
+    ok = await handle(store, {42}, TOKEN, SiteRequest({"action": "me"}, site_headers()), "site-secret")
+    assert ok.status == 200
+    me = json.loads(ok.text)
+    assert me["user"]["id"] == 77 and me["admin"] is False
+    admin = await handle(store, {77}, TOKEN, SiteRequest({"action": "me"}, site_headers()), "site-secret")
+    assert json.loads(admin.text)["admin"] is True
+    # Without a configured secret the site path is closed.
+    closed = await handle(store, {42}, TOKEN, SiteRequest({"action": "me"}, site_headers()))
+    assert closed.status == 401
+    # Mini App launch data keeps working alongside it.
+    assert (await call(store, {"action": "me"})).status == 200
