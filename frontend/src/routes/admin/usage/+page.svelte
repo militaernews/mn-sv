@@ -1,0 +1,129 @@
+<script lang="ts">
+	import IconChartColumn from '~icons/lucide/chart-column';
+	import IconList from '~icons/lucide/list';
+	import SeoHead from '#lib/SeoHead.svelte';
+	import AdminCard from '#lib/admin/AdminCard.svelte';
+	import BarChart from '#lib/admin/BarChart.svelte';
+	import Stat from '#lib/admin/Stat.svelte';
+	import { USAGE_RANGES } from '#lib/admin/section.js';
+	import { formatDateTime } from '#lib/date.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
+</script>
+
+<SeoHead title={m.adminTelemetryTitle()} description={m.adminUsageText()} path="/admin/usage" />
+
+<div class="flex flex-wrap items-end justify-between gap-3">
+	<div>
+		<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
+			{m.adminTelemetryTitle()}
+		</h1>
+		<p class="mt-1 text-sm text-[var(--muted)]">{m.adminUsageText()}</p>
+	</div>
+	<nav aria-label={m.adminUsageRange()} class="flex gap-1">
+		{#each USAGE_RANGES as days (days)}
+			<a
+				href="?days={days}"
+				class="admin-button-quiet"
+				aria-current={data.days === days ? 'true' : undefined}
+				data-sveltekit-noscroll
+			>
+				{m.adminUsageDays({ days })}
+			</a>
+		{/each}
+	</nav>
+</div>
+
+<div class="mt-5 space-y-4">
+	<AdminCard
+		title={m.adminTelemetryDays()}
+		icon={IconChartColumn}
+		description={m.adminUsageDays({ days: data.days })}
+		section={data.telemetry}
+	>
+		{#snippet children(tel)}
+			<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+				<Stat label={m.adminTelemetryEvents()} value={tel.total} />
+				<Stat label={m.adminTelemetryUsers()} value={tel.uniqueUsers} />
+				<Stat label={m.adminTelemetryMcp()} value={tel.mcp.calls} />
+				<Stat label={m.adminTelemetryExports()} value={tel.mcp.exports} />
+			</div>
+			<div class="mt-5">
+				{#if tel.series.length}
+					<BarChart
+						series={tel.series}
+						label={m.adminTelemetryDays()}
+						unit={m.adminChartUnitEvents()}
+					/>
+				{:else}
+					<p class="admin-empty">{m.adminEmpty()}</p>
+				{/if}
+			</div>
+
+			<div class="mt-6 grid gap-4 sm:grid-cols-3">
+				{#each [[m.adminTelemetryByKind(), tel.byKind], [m.adminTelemetryByRole(), tel.byRole], [m.adminTelemetryByTarget(), tel.byTarget]] as const as [heading, rows] (heading)}
+					{@const top = Math.max(1, ...rows.map(([, count]) => count))}
+					<div class="min-w-0">
+						<h3 class="text-sm font-bold text-[var(--strong)]">{heading}</h3>
+						<ul class="mt-2 space-y-2 text-sm">
+							{#each rows.slice(0, 10) as [key, count] (key)}
+								<li>
+									<div class="flex justify-between gap-3">
+										<span class="truncate font-mono text-xs">{key || '—'}</span>
+										<strong class="font-mono text-xs">{count}</strong>
+									</div>
+									<div class="admin-meter mt-1 h-1!">
+										<span style:width="{(count / top) * 100}%"></span>
+									</div>
+								</li>
+							{:else}
+								<li class="admin-empty">{m.adminEmpty()}</li>
+							{/each}
+						</ul>
+					</div>
+				{/each}
+			</div>
+		{/snippet}
+	</AdminCard>
+
+	<AdminCard
+		title={m.adminTelemetryRecent()}
+		icon={IconList}
+		section={data.telemetry}
+		id="recent-events"
+	>
+		{#snippet children(tel)}
+			{#if tel.recent.length}
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users must be able to scroll the table) -->
+				<div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="recent-events">
+					<table class="admin-table">
+						<thead>
+							<tr>
+								<th scope="col">{m.adminTelemetryTime()}</th>
+								<th scope="col">{m.adminTelemetryKind()}</th>
+								<th scope="col">{m.adminTelemetryRole()}</th>
+								<th scope="col">{m.adminTelemetryTarget()}</th>
+								<th scope="col">UID</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each tel.recent as event, index (index)}
+								<tr>
+									<td class="font-mono text-xs whitespace-nowrap">{formatDateTime(event.at)}</td>
+									<td class="whitespace-nowrap">{event.kind}</td>
+									<td>{event.role}</td>
+									<td class="max-w-64 truncate" title={event.target}>{event.target || '—'}</td>
+									<td class="font-mono text-xs">{event.uid || '—'}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			{:else}
+				<p class="admin-empty">{m.adminEmpty()}</p>
+			{/if}
+		{/snippet}
+	</AdminCard>
+</div>

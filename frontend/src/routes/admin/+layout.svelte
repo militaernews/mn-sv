@@ -1,0 +1,172 @@
+<script lang="ts">
+	import '#lib/admin/admin.css';
+	import type { Component } from 'svelte';
+	import { navigating, page } from '$app/state';
+	import IconShield from '~icons/lucide/shield';
+	import IconLayoutDashboard from '~icons/lucide/layout-dashboard';
+	import IconChartColumn from '~icons/lucide/chart-column';
+	import IconUsers from '~icons/lucide/users';
+	import IconGift from '~icons/lucide/gift';
+	import IconActivity from '~icons/lucide/activity';
+	import SiteFooter from '#lib/SiteFooter.svelte';
+	import { ADMIN_SECTIONS, adminHref, type AdminSection } from '#lib/admin/section.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { m } from '#lib/paraglide/messages.js';
+
+	let { children } = $props();
+
+	const icons: Record<AdminSection, Component<{ class?: string; 'aria-hidden'?: 'true' }>> = {
+		overview: IconLayoutDashboard,
+		usage: IconChartColumn,
+		access: IconUsers,
+		gifts: IconGift,
+		health: IconActivity
+	};
+	const labels: Record<AdminSection, () => string> = {
+		overview: m.adminNavOverview,
+		usage: m.adminNavUsage,
+		access: m.adminNavAccess,
+		gifts: m.adminNavGifts,
+		health: m.adminNavHealth
+	};
+
+	const current = $derived(
+		ADMIN_SECTIONS.find((section) => page.url.pathname === adminHref(section)) ?? 'overview'
+	);
+	const loading = $derived(navigating.to?.url.pathname.startsWith('/admin') ?? false);
+</script>
+
+<svelte:head>
+	<meta name="robots" content="noindex, nofollow" />
+</svelte:head>
+
+{#key localeState.value}
+	<div class="admin-console mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 lg:pt-10">
+		<div class="flex items-center gap-3">
+			<IconShield class="size-7 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+			<div class="min-w-0">
+				<p class="text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+					{m.adminConsole()}
+				</p>
+				<p class="text-sm text-[var(--muted)]">{m.adminText()}</p>
+			</div>
+		</div>
+
+		<div class="mt-5 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+			<nav class="admin-nav" aria-label={m.adminConsole()}>
+				<ul>
+					{#each ADMIN_SECTIONS as section (section)}
+						{@const Icon = icons[section]}
+						<li>
+							<a
+								href={adminHref(section)}
+								aria-current={current === section ? 'page' : undefined}
+								data-sveltekit-preload-data="hover"
+							>
+								<Icon class="size-[18px] shrink-0" aria-hidden="true" />
+								{labels[section]()}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</nav>
+
+			<main class="min-w-0" aria-busy={loading}>
+				<div class="admin-progress" class:is-loading={loading} aria-hidden="true"></div>
+				{@render children()}
+			</main>
+		</div>
+		<SiteFooter />
+	</div>
+{/key}
+
+<style>
+	.admin-nav ul {
+		display: flex;
+		gap: 0.25rem;
+		overflow-x: auto;
+		margin: 0 -1rem;
+		padding: 0 1rem 0.5rem;
+		scrollbar-width: none;
+		list-style: none;
+	}
+	.admin-nav a {
+		display: flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0.375rem 0.875rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		white-space: nowrap;
+		color: var(--muted);
+		background: var(--card);
+		transition:
+			color 150ms ease,
+			border-color 150ms ease;
+	}
+	.admin-nav a:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+	/* Current page: filled, bold and outlined, not colour alone. */
+	.admin-nav a[aria-current='page'] {
+		color: var(--accent-ink);
+		background: var(--accent);
+		border-color: var(--accent);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 4px;
+	}
+	.admin-nav a:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	@media (min-width: 1024px) {
+		.admin-nav ul {
+			position: sticky;
+			top: 5.5rem;
+			flex-direction: column;
+			margin: 0;
+			padding: 0;
+		}
+		.admin-nav a {
+			border-radius: 0.75rem;
+			border-color: transparent;
+			background: transparent;
+		}
+		.admin-nav a[aria-current='page'] {
+			text-decoration: none;
+			box-shadow: inset 4px 0 0 var(--strong);
+		}
+	}
+	.admin-progress {
+		height: 2px;
+		margin-bottom: 0.75rem;
+		border-radius: 999px;
+		background: transparent;
+	}
+	.admin-progress.is-loading {
+		background: linear-gradient(90deg, transparent, var(--accent), transparent);
+		background-size: 50% 100%;
+		background-repeat: no-repeat;
+		animation: admin-progress 1s ease-in-out infinite;
+	}
+	@keyframes admin-progress {
+		from {
+			background-position: -50% 0;
+		}
+		to {
+			background-position: 150% 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.admin-progress.is-loading {
+			animation: none;
+			background: var(--accent);
+			opacity: 0.5;
+		}
+	}
+</style>
