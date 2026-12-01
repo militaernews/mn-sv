@@ -3,9 +3,26 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { readAccess, requestRole } from '../auth/access.js';
 import { readSession } from '../auth/auth.js';
-import { fetchTelemetry, readTelemetry, recordEvent, type Telemetry } from '../data/dataApi.js';
+import {
+	fetchTelemetry,
+	readTelemetry,
+	recordEvent,
+	roleSubject,
+	type Telemetry
+} from '../data/dataApi.js';
 
 type Cookies = import('@sveltejs/kit').Cookies;
+
+/** What a login event records about the identity, so the admin console can tell
+ * who a user id belongs to. Pure. */
+export function loginDetail(session: {
+	provider: 'google' | 'telegram';
+	sub: string;
+	name: string;
+	email?: string | null;
+}): Record<string, string> {
+	return { subject: roleSubject(session), name: session.name, provider: session.provider };
+}
 
 /** Record an event with the acting role and user id, resolved from cookies/Telegram data. */
 export async function track(

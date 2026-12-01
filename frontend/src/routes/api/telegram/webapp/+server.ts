@@ -3,6 +3,7 @@ import { createSession, telegramUsername } from '#lib/server/auth/auth.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
 import { rightsFor } from '#lib/rights.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
+import { loginDetail, track } from '#lib/server/telemetry/telemetry.js';
 
 export const prerender = false;
 
@@ -21,15 +22,17 @@ export async function POST({ request, cookies }) {
 		// Name is cosmetic; the verified id is what matters.
 	}
 	const username = telegramUsername(profile.username);
-	createSession(cookies, {
+	const session = {
 		sub: String(uid),
 		name: profile.username || profile.first_name || `User ${uid}`,
-		provider: 'telegram',
+		provider: 'telegram' as const,
 		...(username ? { username } : {})
-	});
+	};
+	createSession(cookies, session);
 	const access = await issueRoleAccess(cookies, {
 		provider: 'telegram',
 		sub: String(uid)
 	}).catch(() => null);
+	await track(request, cookies, 'login', 'webapp', loginDetail(session)).catch(() => {});
 	return json({ ok: true, uid, admin: rightsFor(access?.plan).has('admin') });
 }
