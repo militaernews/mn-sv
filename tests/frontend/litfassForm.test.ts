@@ -1,6 +1,19 @@
 /** The litfass advert form: drafts, the payload sent to the server and the step checks. */
 import { describe, expect, test } from 'bun:test';
-import { asAd, draftProblem, emptyDraft, fromAd, toPayload } from '#lib/litfass/adForm.js';
+import {
+	asAd,
+	CATEGORIES,
+	CATEGORY_ICONS,
+	draftProblem,
+	emptyDraft,
+	fromAd,
+	PLACEMENT_ICONS,
+	PLACEMENTS,
+	presetColours,
+	presetOf,
+	STYLE_PRESETS,
+	toPayload
+} from '#lib/litfass/adForm.js';
 import { parseFeed } from '../../litfass/src/index.js';
 
 describe('litfass advert form', () => {
@@ -53,5 +66,26 @@ describe('litfass advert form', () => {
 		draft.en = { title: 'Our channel', body: 'Daily updates.', cta: 'Open' };
 		const feed = parseFeed({ version: 1, ads: [asAd(draft, 'preview')] });
 		expect(feed.ads.map((ad) => ad.id)).toEqual(['preview']);
+	});
+});
+
+describe('style presets', () => {
+	test('a new draft uses the first preset', () => {
+		expect(presetOf(emptyDraft())).toBe(STYLE_PRESETS[0].key);
+	});
+
+	test('picking a preset sets its colours, changing one makes them custom', () => {
+		const draft = emptyDraft();
+		Object.assign(draft, presetColours('paper'));
+		expect(presetOf(draft)).toBe('paper');
+		expect(presetOf({ ...draft, background: draft.background.toUpperCase() })).toBe('paper');
+		draft.accent = '#123456';
+		expect(presetOf(draft)).toBe('');
+		expect(presetColours('nope')).toBeNull();
+	});
+
+	test('every placement and category has an icon', () => {
+		expect(PLACEMENTS.every((key) => PLACEMENT_ICONS[key])).toBe(true);
+		expect(CATEGORIES.every((key) => CATEGORY_ICONS[key])).toBe(true);
 	});
 });
