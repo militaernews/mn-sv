@@ -22,6 +22,10 @@ export interface SourceRow {
 	detailId?: number | null;
 	description: string | null;
 	rating: number | null;
+	/** Editorial reliability assessment, 1 (unreliable) to 5 (very reliable). Public. */
+	reliability?: number | null;
+	reliabilityNote?: string | null;
+	reliabilityAt?: string | null;
 	isActive: boolean | null;
 	isSpread: boolean | null;
 	destinationName?: string | null;
@@ -95,10 +99,75 @@ export interface PendingCreationView {
 	user: { id: string; username: string | null };
 	avatarFile: AvatarFile | null;
 }
+/** Measured per-source signals over the last `windowDays` of collected posts. */
+export interface SourceSignals {
+	channelId: number;
+	/** Posts with text in the window. */
+	posts: number;
+	/** Posts with a similar post from another tracked source within 12 hours. */
+	corroborated: number;
+	/** Posts that link to a channel or an article. */
+	sourced: number;
+	windowDays: number;
+	/** Unix seconds. */
+	computedAt: number;
+	/** From the crawler's channel profile; null until the channel was crawled. */
+	subscribers: number | null;
+	postsPerDay: number | null;
+	/** Share of the channel's latest posts that are forwards, 0–1. */
+	forwardShare: number | null;
+	/** Unix seconds of the channel's latest post. */
+	lastPostAt: number | null;
+}
+
 export interface NetworkGraph {
 	channels: SourceRow[];
-	edges: { citing_id: number; cited_id: number; weight: number }[];
+	/** weight = forwards + mentions between two tracked channels. */
+	edges: {
+		citing_id: number;
+		cited_id: number;
+		weight: number;
+		forwards?: number;
+		mentions?: number;
+	}[];
 	stats: { channel_id: number; posts: number }[];
+	signals?: SourceSignals[];
+}
+
+export interface OverviewRanked {
+	channelId: number;
+	name: string;
+	username: string | null;
+	bias: string | null;
+	posts: number;
+}
+
+/** How big Newsmix is: sources, posts, feeds and their audiences. */
+export interface NewsmixOverview {
+	sources: { total: number; active: number; regions: number; rated: number };
+	regions: { region: string; sources: number }[];
+	languages: { language: string; sources: number }[];
+	/** Posts collected, and how many of them went out to a feed. */
+	posts: { total: number; forwarded: number };
+	/** Audience of the active sources the crawler has profiled. */
+	reach: { profiled: number; subscribers: number; forwardShare: number | null };
+	/** Posts the sources published per day (unix seconds of midnight UTC), last 30 days. */
+	daily: { day: number; posts: number; forwards: number }[];
+	feeds: { channelId: number; name: string; posts: number; sources: number }[];
+	topRecent: OverviewRanked[];
+	topAll: OverviewRanked[];
+	/** Channels the sources forward or mention most that Newsmix does not track yet. */
+	untracked: {
+		channelId: number;
+		username: string | null;
+		title: string;
+		forwards: number;
+		mentions: number;
+		sources: number;
+	}[];
+	citations: { links: number; mentions: number; cited: number };
+	/** Daily subscriber counts per tracked channel username: [unix seconds, subscribers]. */
+	subscribers: Record<string, [number, number][]>;
 }
 
 const KEYS: Record<string, string> = {
@@ -387,8 +456,11 @@ export async function deletePendingCreation(id: number): Promise<void> {
 	return call<void>('DELETE', '/newsmix/pending-creation', { id });
 }
 
+const nullable = (value: unknown) =>
+	value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
+
 export async function network(): Promise<NetworkGraph> {
-	const result = await call<{ channels: Row[]; edges: Row[]; stats: Row[] }>(
+	const result = await call<{ channels: Row[]; edges: Row[]; stats: Row[]; signals?: Row[] }>(
 		'GET',
 		'/newsmix/network'
 	);
@@ -397,11 +469,93 @@ export async function network(): Promise<NetworkGraph> {
 		edges: result.edges.map((edge) => ({
 			citing_id: Number(edge.citingid ?? edge.citing_id),
 			cited_id: Number(edge.citedid ?? edge.cited_id),
-			weight: Number(edge.weight)
+			weight: Number(edge.weight),
+			forwards: Number(edge.forwards ?? 0),
+			mentions: Number(edge.mentions ?? edge.weight ?? 0)
 		})),
 		stats: result.stats.map((row) => ({
 			channel_id: Number(row.channelid ?? row.channel_id),
 			posts: Number(row.posts)
+		})),
+		signals: (result.signals ?? []).map((row) => ({
+			channelId: Number(row.channelId ?? row.channelid),
+			posts: Number(row.posts ?? 0),
+			corroborated: Number(row.corroborated ?? 0),
+			sourced: Number(row.sourced ?? 0),
+			windowDays: Number(row.windowDays ?? row.windowdays ?? 0),
+			computedAt: Number(row.computedAt ?? row.computedat ?? 0),
+			subscribers: nullable(row.subscribers),
+			postsPerDay: nullable(row.postsPerDay ?? row.postsperday),
+			forwardShare: nullable(row.forwardShare ?? row.forwardshare),
+			lastPostAt: nullable(row.lastPostAt ?? row.lastpostat)
 		}))
+	};
+}
+
+const int = (value: unknown) => (value == null ? 0 : Number(value) || 0);
+const ranked = (rows: Row[] = []): OverviewRanked[] =>
+	rows.map((row) => ({
+		channelId: int(row.channelId ?? row.channelid),
+		name: String(row.name ?? row.channelId ?? ''),
+		username: typeof row.username === 'string' && row.username ? row.username : null,
+		bias: typeof row.bias === 'string' && row.bias ? row.bias : null,
+		posts: int(row.posts)
+	}));
+
+/** The aggregated Newsmix figures for the stats page. */
+export async function overview(): Promise<NewsmixOverview> {
+	const r = await call<Record<string, Row & Row[]>>('GET', '/newsmix/overview');
+	const sources = (r.sources ?? {}) as Row;
+	const posts = (r.posts ?? {}) as Row;
+	const reach = (r.reach ?? {}) as Row;
+	const citations = (r.citations ?? {}) as Row;
+	return {
+		sources: {
+			total: int(sources.total),
+			active: int(sources.active),
+			regions: int(sources.regions),
+			rated: int(sources.rated)
+		},
+		regions: ((r.regions ?? []) as Row[]).map((row) => ({
+			region: String(row.region ?? ''),
+			sources: int(row.sources)
+		})),
+		languages: ((r.languages ?? []) as Row[]).map((row) => ({
+			language: String(row.language ?? ''),
+			sources: int(row.sources)
+		})),
+		posts: { total: int(posts.total), forwarded: int(posts.forwarded) },
+		reach: {
+			profiled: int(reach.profiled),
+			subscribers: int(reach.subscribers),
+			forwardShare: nullable(reach.forwardShare ?? reach.forwardshare)
+		},
+		daily: ((r.daily ?? []) as Row[]).map((row) => ({
+			day: int(row.day),
+			posts: int(row.posts),
+			forwards: int(row.forwards)
+		})),
+		feeds: ((r.feeds ?? []) as Row[]).map((row) => ({
+			channelId: int(row.channelId ?? row.channelid),
+			name: String(row.name ?? ''),
+			posts: int(row.posts),
+			sources: int(row.sources)
+		})),
+		topRecent: ranked(r.topRecent as Row[]),
+		topAll: ranked(r.topAll as Row[]),
+		untracked: ((r.untracked ?? []) as Row[]).map((row) => ({
+			channelId: int(row.channelId ?? row.channelid),
+			username: typeof row.username === 'string' && row.username ? row.username : null,
+			title: String(row.title || row.username || row.channelId || ''),
+			forwards: int(row.forwards),
+			mentions: int(row.mentions),
+			sources: int(row.sources)
+		})),
+		citations: {
+			links: int(citations.links),
+			mentions: int(citations.mentions),
+			cited: int(citations.cited)
+		},
+		subscribers: (r.subscribers ?? {}) as unknown as Record<string, [number, number][]>
 	};
 }
