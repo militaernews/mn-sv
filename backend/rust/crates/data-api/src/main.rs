@@ -1,3 +1,4 @@
+mod collectors;
 mod dbutil;
 mod fwd;
 mod insights;
@@ -69,6 +70,9 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/setting", get(settings::get).post(settings::post))
         .route("/admin/users", get(users::list))
         .route("/admin/user", get(users::detail))
+        .route("/admin/collectors", get(collectors::overview))
+        .route("/admin/collectors/sources", get(collectors::sources))
+        .route("/admin/collectors/assign", post(collectors::assign))
         .route("/newsmix/{*path}", get(newsmix::get).post(newsmix::post).patch(newsmix::patch).delete(newsmix::delete))
         .route("/fwd/links", get(fwd::list).post(fwd::create))
         .route("/fwd/links/{id}", delete(fwd::delete))
