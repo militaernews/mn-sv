@@ -73,6 +73,21 @@ APPS = [
         "cta": "Diagramm erstellen",
     },
     {
+        "id": "fwd",
+        "name": "fwd",
+        "logo": IMGS / "fwd.svg",
+        "audience": "Für Pro, Max, Redakteure und Admins",
+        "tagline": "Kurze Links mit Klickstatistik",
+        "features": [
+            "Links in Sekunden erstellen und kopieren",
+            "Klicks pro Tag und beliebteste Links",
+            "Verwaltung im Browser und im Telegram-Bot",
+            "Nur für bezahlte Pläne und die Redaktion"
+        ],
+        "path": "/fwd",
+        "cta": "fwd öffnen",
+    },
+    {
         "id": "socmed",
         "name": "SocMed",
         "logo": IMGS / "socmed.svg",
