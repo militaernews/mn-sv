@@ -66,7 +66,7 @@ export interface EventInput {
 export async function recordEvent(input: EventInput): Promise<void> {
 	if (!backendConfigured()) return;
 	try {
-		// Short timeout: page responses wait for this call.
+		// Short timeout so a slow backend never piles up pending requests.
 		await backendJson('/event', {
 			method: 'POST',
 			body: JSON.stringify(input),
