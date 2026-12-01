@@ -201,6 +201,35 @@ describe('site routes', () => {
 		expect(html).not.toContain('<iframe');
 	});
 
+	test('socmed index offers quick search, the tool finder and all pages', async () => {
+		const cookie = accessCookie('pro', 42);
+		const html = await (await request('/socmed', { headers: { cookie } })).text();
+		expect(html).toContain('Quick search');
+		expect(html).toContain('Find a tool');
+		expect(html).toContain('href="/socmed/Twitter"');
+		expect(html).toContain('href="/socmed/G%2BLink"');
+		expect(html).not.toMatch(/arrow-left|>Back</);
+	});
+
+	test('socmed finder results render from the ?q= parameter', async () => {
+		const cookie = accessCookie('pro', 42);
+		const html = await (await request('/socmed?q=location', { headers: { cookie } })).text();
+		expect(html).toContain('Matching tools:');
+		expect(html).toContain('Posts based on location');
+	});
+
+	test('socmed pages resolve encoded ids, link to other pages and 404 otherwise', async () => {
+		const cookie = accessCookie('pro', 42);
+		const page = await request('/socmed/G%2BLink', { headers: { cookie } });
+		expect(page.status).toBe(200);
+		const html = await page.text();
+		expect(html).toContain('LinkedIn');
+		expect(html).toContain('Other tool pages');
+		expect(html).toContain('id="tool-0-0"');
+		const missing = await request('/socmed/nope', { headers: { cookie } });
+		expect(missing.status).toBe(404);
+	});
+
 	test('viz offers the memes collection', async () => {
 		const cookie = accessCookie('pro', 42);
 		const html = await (await request('/viz', { headers: { cookie } })).text();
