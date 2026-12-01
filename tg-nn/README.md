@@ -29,6 +29,11 @@ the subscriber count and recent view counts of the MilitärNews and Newsmix chan
 the site's data API (`POST /channel-stats`). It needs `MN_DATA_API_URL` and `MN_DATA_API_TOKEN` in the
 `.env`; without them the job stays off. `STATS_CHANNELS` overrides the channel list.
 
+## Logging
+
+`LOG_LEVEL` (`DEBUG`, `INFO`, `WARNING`, `ERROR`) sets how much the collector and processor log.
+The default is `INFO`.
+
 ## mix (Newsmix web app)
 
 `mix/` is the Newsmix web app, moved here from `PXNX/mix-sv` with its full commit history (see

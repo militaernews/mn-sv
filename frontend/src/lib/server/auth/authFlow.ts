@@ -1,6 +1,7 @@
 /** Login redirect/error helpers: next URLs stay local, errors are logged with a request id. */
 import { randomUUID } from 'node:crypto';
 import { redirect } from '@sveltejs/kit';
+import { log } from '#lib/server/core/errorLog.js';
 
 /** Only allow same-site paths as `next`; no open redirects, no external URLs. */
 export function safeNext(value: string | null | undefined): string {
@@ -11,7 +12,7 @@ export function safeNext(value: string | null | undefined): string {
 
 export function loginError(code: string, next = '/'): never {
 	const id = randomUUID().slice(0, 8);
-	console.error(`[auth] error=${code} id=${id} next=${next}`);
+	log('warn', 'auth', `login failed: ${code}`, { ref: id, next });
 	redirect(302, `/login?error=${encodeURIComponent(code)}&rid=${id}`);
 }
 
