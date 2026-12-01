@@ -36,11 +36,10 @@
 
 <SeoHead title={s('statsTitle')} description={s('statsText')} path="/newsmix/stats" />
 
-<header class="tg-panel mb-4 flex items-center justify-between gap-3 px-4 py-3">
-	<strong class="text-lg">{s('statsTitle')}</strong>
+<header class="mb-4">
+	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{s('statsTitle')}</h1>
+	<p class="mt-1 text-sm text-base-content/60">{s('statsText')}</p>
 </header>
-
-<p class="mb-4 text-sm opacity-70">{s('statsText')}</p>
 
 <div class="tg-panel divide-y divide-base-300/40 overflow-hidden">
 	{#each CHANNELS as channel (channel.username)}
@@ -144,5 +143,4 @@
 <p class="mt-4 text-xs opacity-60">{s('statsNote')}</p>
 <div class="mt-4 flex flex-wrap gap-3 text-sm">
 	<a href="/about" class="font-semibold text-primary hover:underline">{s('uiAboutCta')}</a>
-	<a href="/newsmix" class="font-semibold text-primary hover:underline">NewsMix →</a>
 </div>

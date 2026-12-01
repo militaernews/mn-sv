@@ -13,12 +13,16 @@ export const GET: RequestHandler = async ({ params }) => {
 		const fileRecord = (await listFiles({ key }))[0];
 		if (!fileRecord) error(404, 'File not found');
 
-		// The signed URL is valid for 7 days; cache the redirect for one so a
-		// cached response never points at an expired URL.
+		// Avatars are public and keys never change, so the CDN may share the
+		// redirect. The signed URL is valid for 7 days: a day of CDN caching plus
+		// a day of stale serving stays well inside that.
 		const signedUrl = await getSignedDownloadUrl(fileRecord.key);
 		return new Response(null, {
 			status: 302,
-			headers: { location: signedUrl, 'cache-control': 'private, max-age=86400' }
+			headers: {
+				location: signedUrl,
+				'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400'
+			}
 		});
 	} catch (err) {
 		if (isHttpError(err)) throw err;
