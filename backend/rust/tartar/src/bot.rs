@@ -1,9 +1,8 @@
 use std::env;
-use std::error::Error;
 
 use reqwest::multipart::Form;
 use serde_json::json;
-use sqlx::{query, Pool, Postgres};
+use sqlx::{Pool, Postgres};
 use teloxide::utils::command::BotCommands;
 use teloxide_core::adaptors::DefaultParseMode;
 use teloxide_core::prelude::Requester;

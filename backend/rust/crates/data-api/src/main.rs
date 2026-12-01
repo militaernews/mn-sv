@@ -6,25 +6,25 @@ mod routes;
 use std::sync::Arc;
 
 use axum::extract::State;
-use axum::http::{Request, StatusCode};
+use axum::http::Request;
 use axum::middleware::{self, Next};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{delete, get, post};
-use axum::{Json, Router};
-use mn_core::http::{ok, unauthorized};
+use axum::Router;
+use mn_core::http::unauthorized;
 use mn_core::{auth, db, logging, Config};
 
-#[derive(Clone)]
 pub struct AppState {
     pub config: Config,
-    pub pool: mn_core::db::Db,
+    pub pool: db::Db,
 }
 
 /// Tables owned by the site itself; the Newsmix schema has its own file.
 const SITE_SCHEMA: &str = include_str!("../../../sql/site.sql");
+const NEWSMIX_SCHEMA: &str = include_str!("../../../sql/newsmix.sql");
 
 async fn authorize_request(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     request: Request<axum::body::Body>,
     next: Next,
 ) -> Response {
@@ -69,12 +69,11 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/fwd/stats", get(fwd::stats));
 
     // Short links are public; management and stats stay behind the bearer allowlist.
-    let api = api.layer(middleware::from_fn_with_state((*state).clone(), authorize_request));
+    let api = api.layer(middleware::from_fn_with_state(state.clone(), authorize_request));
     Router::new()
         .route("/s/{id}", get(fwd::redirect))
         .route("/s/{id}/{title}", get(fwd::redirect))
         .merge(api)
-        .layer(middleware::from_fn(mn_core::logging::trace_request))
         .with_state(state)
 }
 
@@ -84,9 +83,7 @@ async fn main() -> anyhow::Result<()> {
     let config = Config::from_env()?;
     let pool = db::connect(&config.database_url, 8).await?;
     db::apply_script(&pool, SITE_SCHEMA).await?;
-    db::apply_script(&pool, include_str!("../../../sql/newsmix.sql")).await?;
-    tracing::info!(port = config.port, "data API ready");
-    let listener = tokio::net::TcpListener::bind(("0.0.0.0", config.port)).await?;
-    axum::serve(listener, app(Arc::new(AppState { config, pool }))).await?;
-    Ok(())
+    db::apply_script(&pool, NEWSMIX_SCHEMA).await?;
+    let port = config.port;
+    mn_core::http::serve(app(Arc::new(AppState { config, pool })), port).await
 }

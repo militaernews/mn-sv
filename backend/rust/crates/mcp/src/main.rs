@@ -16,12 +16,15 @@ use serde_json::{json, Value};
 
 const PROTOCOL: &str = "2025-06-18";
 
-#[derive(Clone)]
 pub struct AppState {
     pub site_url: String,
     pub bot_token: String,
     pub admin_ids: Vec<i64>,
-    pub limits: Arc<limits::Limits>,
+    pub limits: limits::Limits,
+    /// Shared client for telemetry calls to the data API.
+    pub http: reqwest::Client,
+    pub data_url: Option<String>,
+    pub data_key: String,
 }
 
 #[derive(Debug)]
@@ -107,16 +110,16 @@ async fn main() -> anyhow::Result<()> {
         site_url: config.site_url,
         bot_token: config.bot_token,
         admin_ids: config.admin_ids,
-        limits: Arc::new(limits::Limits::from_env()?),
+        limits: limits::Limits::from_env().await?,
+        http: reqwest::Client::builder().timeout(std::time::Duration::from_secs(2)).build()?,
+        data_url: mn_core::config::var("API_BASE_URL"),
+        data_key: mn_core::config::var("BACKEND_API_KEY")
+            .or_else(|| mn_core::config::var("TELEGRAM_BOT_TOKEN"))
+            .unwrap_or_default(),
     });
-    let port = std::env::var("PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(3099);
     let app = Router::new()
         .route("/health", axum::routing::get(health))
         .route("/mcp", post(mcp))
-        .layer(axum::middleware::from_fn(mn_core::logging::trace_request))
         .with_state(state);
-    tracing::info!(port, "MCP server ready");
-    let listener = tokio::net::TcpListener::bind(("0.0.0.0", port)).await?;
-    axum::serve(listener, app).await?;
-    Ok(())
+    mn_core::http::serve(app, mn_core::config::parse_or("PORT", 3099)).await
 }
