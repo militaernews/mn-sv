@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import { loginError, safeNext } from '#lib/server/auth/authFlow.js';
 import { createSession, verifyGoogleState } from '#lib/server/auth/auth.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
-import { track } from '#lib/server/telemetry/telemetry.js';
+import { loginDetail, track } from '#lib/server/telemetry/telemetry.js';
 import { log, logError } from '#lib/server/core/errorLog.js';
 
 export const prerender = false;
@@ -58,6 +58,6 @@ export async function GET({ url, cookies, request }) {
 	} catch (err) {
 		logError('[role] login lookup failed', err);
 	}
-	await track(request, cookies, 'login', 'google');
+	await track(request, cookies, 'login', 'google', loginDetail(session));
 	redirect(302, next);
 }

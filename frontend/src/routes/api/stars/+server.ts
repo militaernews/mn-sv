@@ -5,6 +5,7 @@ import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { readSession } from '#lib/server/auth/auth.js';
 import { setAccess } from '#lib/server/auth/access.js';
 import { recordConversion, referralId } from '#lib/server/billing/referrals.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
 
 const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
 
@@ -59,6 +60,10 @@ export async function POST({ request, cookies }) {
 		const referrer = Number(cookies.get('mn-ref') ?? 0);
 		const buyer = referralId(cookies) ?? uid;
 		if (referrer) await recordConversion(referrer, buyer);
+		await track(request, cookies, 'pass_purchase', selected, {
+			stars: PLANS[selected].stars,
+			exp
+		}).catch(() => {});
 		return json({ token: `${payload}.${sig}`, plan: selected, exp });
 	}
 
