@@ -12,7 +12,16 @@ export interface AuthUser {
 	provider: 'google' | 'telegram';
 	/** Verified Google email; Telegram sessions carry only the numeric user id. */
 	email?: string;
+	/** Telegram @username when the account has one (sessions from before it was stored lack it). */
+	username?: string;
 	exp: number;
+}
+
+const TELEGRAM_USERNAME = /^[A-Za-z0-9_]{4,32}$/;
+
+/** A valid Telegram username, or undefined. */
+export function telegramUsername(value: unknown): string | undefined {
+	return typeof value === 'string' && TELEGRAM_USERNAME.test(value) ? value : undefined;
 }
 
 function secret(): string {
@@ -51,7 +60,11 @@ export function verifySession(token: string | undefined | null, now = Date.now()
 		const user = JSON.parse(Buffer.from(body, 'base64url').toString()) as AuthUser;
 		if (typeof user?.sub !== 'string' || !user.sub) return null;
 		if (user.provider !== 'google' && user.provider !== 'telegram') return null;
-		return typeof user.exp === 'number' && user.exp > now ? user : null;
+		if (typeof user.exp !== 'number' || user.exp <= now) return null;
+		const username = telegramUsername(user.username);
+		if (username) user.username = username;
+		else delete user.username;
+		return user;
 	} catch {
 		return null;
 	}
@@ -116,9 +129,11 @@ export function verifyTelegramLogin(params: URLSearchParams): Omit<AuthUser, 'ex
 	if (expected !== hash) return null;
 	const id = params.get('id');
 	if (!id || !/^\d+$/.test(id)) return null;
+	const username = telegramUsername(params.get('username'));
 	return {
 		sub: id,
 		name: params.get('username') || params.get('first_name') || `User ${id}`,
-		provider: 'telegram'
+		provider: 'telegram',
+		...(username ? { username } : {})
 	};
 }
