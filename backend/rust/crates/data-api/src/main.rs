@@ -82,7 +82,7 @@ fn app(state: Arc<AppState>) -> Router {
 async fn main() -> anyhow::Result<()> {
     logging::init("mn-data-api");
     let config = Config::from_env()?;
-    let pool = db::connect(&config.database_url, 8)?;
+    let pool = db::connect(&config.database_url, 8).await?;
     db::apply_script(&pool, SITE_SCHEMA).await?;
     db::apply_script(&pool, include_str!("../../../sql/newsmix.sql")).await?;
     tracing::info!(port = config.port, "data API ready");

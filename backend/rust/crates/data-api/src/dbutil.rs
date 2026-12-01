@@ -2,75 +2,110 @@
 
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 use serde_json::{Map, Value};
-use tokio_postgres::types::ToSql;
-use tokio_postgres::Row;
+use sqlx::postgres::{PgArguments, PgRow};
+use sqlx::query::Query;
+use sqlx::{AssertSqlSafe, Column, Postgres, Row, TypeInfo};
 
 use crate::AppState;
 
-pub type Rows = Vec<Row>;
+pub type Rows = Vec<PgRow>;
+pub type PgQuery = Query<'static, Postgres, PgArguments>;
 
-pub fn row_to_json(row: &Row) -> Value {
+/// A bind parameter. sqlx sends each parameter with its declared type, so
+/// values are converted to the Rust type matching the target column first.
+#[derive(Debug, Clone)]
+pub enum Param {
+    Null,
+    Bool(bool),
+    I32(i32),
+    I64(i64),
+    F32(f32),
+    F64(f64),
+    Text(String),
+    Timestamptz(DateTime<Utc>),
+}
+
+impl Param {
+    fn bind(self, query: PgQuery) -> PgQuery {
+        match self {
+            Param::Null => query.bind(Option::<String>::None),
+            Param::Bool(v) => query.bind(v),
+            Param::I32(v) => query.bind(v),
+            Param::I64(v) => query.bind(v),
+            Param::F32(v) => query.bind(v),
+            Param::F64(v) => query.bind(v),
+            Param::Text(v) => query.bind(v),
+            Param::Timestamptz(v) => query.bind(v),
+        }
+    }
+}
+
+/// Untyped conversion: integers bind as bigint, other numbers as double,
+/// strings as text, arrays/objects as their JSON text (cast with `::jsonb`).
+pub fn param(value: Value) -> Param {
+    match value {
+        Value::Null => Param::Null,
+        Value::Bool(v) => Param::Bool(v),
+        Value::Number(n) => n.as_i64().map(Param::I64).unwrap_or_else(|| Param::F64(n.as_f64().unwrap_or(0.0))),
+        Value::String(v) => Param::Text(v),
+        other => Param::Text(other.to_string()),
+    }
+}
+
+/// Build a query from SQL assembled by this service (fixed text plus
+/// whitelisted identifiers) and bind its parameters in order.
+pub fn query(sql: &str, params: Vec<Param>) -> PgQuery {
+    params.into_iter().fold(sqlx::query(AssertSqlSafe(sql.to_owned())), |query, value| value.bind(query))
+}
+
+pub async fn all(state: &AppState, sql: &str, params: Vec<Value>) -> ApiResult<Rows> {
+    Ok(query(sql, params.into_iter().map(param).collect()).fetch_all(&state.pool).await?)
+}
+
+pub async fn execute(state: &AppState, sql: &str, params: Vec<Value>) -> ApiResult<u64> {
+    let result = query(sql, params.into_iter().map(param).collect()).execute(&state.pool).await?;
+    Ok(result.rows_affected())
+}
+
+/// Decode one column, treating NULL and undecodable values (e.g. `numeric`,
+/// which needs a decimal crate) as JSON null instead of failing the request.
+fn column<T, F>(row: &PgRow, index: usize, to_json: F) -> Value
+where
+    T: for<'r> sqlx::Decode<'r, Postgres> + sqlx::Type<Postgres>,
+    F: FnOnce(T) -> Value,
+{
+    match row.try_get::<Option<T>, _>(index) {
+        Ok(Some(value)) => to_json(value),
+        _ => Value::Null,
+    }
+}
+
+pub fn row_to_json(row: &PgRow) -> Value {
     let mut map = Map::new();
-    for (index, column) in row.columns().iter().enumerate() {
-        let name = column.name().to_string();
-        let value = match column.type_().name() {
-            "bool" => row.get::<_, Option<bool>>(index).map(Value::Bool),
-            "int2" => row.get::<_, Option<i16>>(index).map(|v| Value::from(v)),
-            "int4" => row.get::<_, Option<i32>>(index).map(|v| Value::from(v)),
-            "int8" => row.get::<_, Option<i64>>(index).map(|v| Value::from(v)),
-            "float4" => row.get::<_, Option<f32>>(index).map(|v| Value::from(v as f64)),
-            "float8" => row.get::<_, Option<f64>>(index).map(Value::from),
-            "numeric" => row.get::<_, Option<f64>>(index).map(Value::from),
-            "json" | "jsonb" => row.get::<_, Option<Value>>(index),
-            "timestamp" => row.get::<_, Option<chrono::NaiveDateTime>>(index)
-                .map(|v| Value::String(v.to_string())),
-            "timestamptz" => row.get::<_, Option<chrono::DateTime<chrono::Utc>>>(index)
-                .map(|v| Value::String(v.to_rfc3339())),
-            "date" => row.get::<_, Option<chrono::NaiveDate>>(index)
-                .map(|v| Value::String(v.to_string())),
-            "_int8" => row.get::<_, Option<Vec<i64>>>(index)
-                .map(|v| Value::Array(v.into_iter().map(Value::from).collect())),
-            _ => row.get::<_, Option<String>>(index).map(Value::String),
+    for (index, col) in row.columns().iter().enumerate() {
+        let value = match col.type_info().name() {
+            "BOOL" => column::<bool, _>(row, index, Value::Bool),
+            "INT2" => column::<i16, _>(row, index, Value::from),
+            "INT4" => column::<i32, _>(row, index, Value::from),
+            "INT8" => column::<i64, _>(row, index, Value::from),
+            "FLOAT4" => column::<f32, _>(row, index, |v| Value::from(v as f64)),
+            "FLOAT8" => column::<f64, _>(row, index, Value::from),
+            "JSON" | "JSONB" => column::<Value, _>(row, index, |v| v),
+            "TIMESTAMP" => column::<NaiveDateTime, _>(row, index, |v| Value::String(v.to_string())),
+            "TIMESTAMPTZ" => column::<DateTime<Utc>, _>(row, index, |v| Value::String(v.to_rfc3339())),
+            "DATE" => column::<NaiveDate, _>(row, index, |v| Value::String(v.to_string())),
+            "INT8[]" => column::<Vec<i64>, _>(row, index, |v| Value::Array(v.into_iter().map(Value::from).collect())),
+            _ => column::<String, _>(row, index, Value::String),
         };
-        map.insert(name, value.unwrap_or(Value::Null));
+        map.insert(col.name().to_string(), value);
     }
     Value::Object(map)
 }
 
 pub fn rows_to_json(rows: &Rows) -> Value {
     Value::Array(rows.iter().map(row_to_json).collect())
-}
-
-pub fn param(value: Value) -> Box<dyn ToSql + Sync + Send> {
-    match value {
-        Value::Null => Box::new(Option::<String>::None),
-        Value::Bool(v) => Box::new(v),
-        Value::Number(n) => n.as_i64().map(|v| Box::new(v) as Box<dyn ToSql + Sync + Send>)
-            .unwrap_or_else(|| Box::new(n.as_f64().unwrap_or(0.0))),
-        Value::String(v) => Box::new(v),
-        other => Box::new(other.to_string()),
-    }
-}
-
-pub fn params(values: Vec<Value>) -> Vec<Box<dyn ToSql + Sync + Send>> {
-    values.into_iter().map(param).collect()
-}
-
-pub fn refs(params: &[Box<dyn ToSql + Sync + Send>]) -> Vec<&(dyn ToSql + Sync)> {
-    params.iter().map(|value| value.as_ref() as &(dyn ToSql + Sync)).collect()
-}
-
-pub fn query_params(query: &axum::http::Uri) -> std::collections::HashMap<String, String> {
-    let mut out = std::collections::HashMap::new();
-    if let Some(raw) = query.query() {
-        for pair in raw.split('&') {
-            if let Some((key, value)) = pair.split_once('=') {
-                out.insert(key.to_string(), value.to_string());
-            }
-        }
-    }
-    out
 }
 
 pub fn err(status: StatusCode, message: &str) -> Response {
@@ -80,9 +115,7 @@ pub fn err(status: StatusCode, message: &str) -> Response {
 #[derive(Debug, thiserror::Error)]
 pub enum ApiError {
     #[error("database: {0}")]
-    Pool(#[from] deadpool_postgres::PoolError),
-    #[error("database: {0}")]
-    Db(#[from] tokio_postgres::Error),
+    Db(#[from] sqlx::Error),
     #[error("{0}")]
     Bad(#[from] anyhow::Error),
 }

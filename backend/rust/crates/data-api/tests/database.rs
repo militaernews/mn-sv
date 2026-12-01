@@ -20,13 +20,13 @@ async fn applies_site_and_newsmix_schema() {
 	test_db::apply(&db, NEWSMIX_SCHEMA).await.expect("apply newsmix schema");
 	test_db::apply(&db, SITE_SCHEMA).await.expect("re-apply site schema");
 
-	let client = db.get().await.expect("get client");
-	let rows = client
-		.query("select table_name from information_schema.tables where table_schema = 'public'", &[])
-		.await
-		.expect("list tables");
-	let tables: Vec<&str> = rows.iter().map(|row| row.get::<_, &str>(0)).collect();
+	let tables: Vec<String> = sqlx::query_scalar(
+		"select table_name::text from information_schema.tables where table_schema = 'public'",
+	)
+	.fetch_all(&db)
+	.await
+	.expect("list tables");
 	for table in ["mn_usage", "mn_events", "mn_roles", "mn_fwd_links", "mn_fwd_clicks", "sources", "files"] {
-		assert!(tables.contains(&table), "missing table {table}");
+		assert!(tables.iter().any(|name| name == table), "missing table {table}");
 	}
 }

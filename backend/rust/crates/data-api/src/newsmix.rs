@@ -1,16 +1,19 @@
 //! Newsmix REST operations. Only whitelisted columns are ever written.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
-use axum::extract::{OriginalUri, Path, Query, State};
+use axum::extract::{Path, Query, State};
 use axum::response::Response;
 use axum::Json;
 use serde_json::{json, Map, Value};
 
-use crate::dbutil::{self, ApiResult, Rows};
+use sqlx::Row;
+
+use crate::dbutil::{self, ApiResult, Param, Rows};
 use crate::AppState;
 
-type Params = std::collections::HashMap<String, String>;
+type Params = HashMap<String, String>;
 
 const SOURCE_FIELDS: &str = "s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
     s.display_name AS \"displayName\", s.username, s.bias, s.invite, s.avatar AS \"avatarFileId\", \
@@ -39,51 +42,47 @@ fn writable(table: &str, values: &Map<String, Value>) -> Map<String, Value> {
 }
 
 async fn all(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<Rows> {
-    let client = state.pool.get().await?;
-    let values = dbutil::params(params);
-    let refs = dbutil::refs(&values);
-    Ok(client.query(sql, &refs).await?)
+    dbutil::all(state, sql, params).await
 }
 
 async fn write(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<u64> {
-    let client = state.pool.get().await?;
-    let values = dbutil::params(params);
-    let refs = dbutil::refs(&values);
-    let count = client.execute(sql, &refs).await?;
-    let _ = client.batch_execute("").await;
-    Ok(count)
+    dbutil::execute(state, sql, params).await
 }
 
-/// Postgres infers a parameter's type from the target column, so bind values
-/// must match it (i64 does not bind to `integer`, text does not bind to
-/// `timestamptz`). Read the real column types once per statement.
-async fn column_types(state: &Arc<AppState>, table: &str) -> ApiResult<std::collections::HashMap<String, String>> {
+/// sqlx sends every parameter with an explicit type, so bind values must
+/// match the target column (text does not compare to `integer`, nor assign
+/// to `timestamptz`). Read the real column types once per statement.
+async fn column_types(state: &Arc<AppState>, table: &str) -> ApiResult<HashMap<String, String>> {
     let rows = all(state,
-        "select column_name, data_type from information_schema.columns where table_name=$1",
+        "select column_name::text, data_type::text from information_schema.columns where table_name=$1",
         vec![json!(table)]).await?;
-    Ok(rows.iter().map(|row| (row.get::<_, String>(0), row.get::<_, String>(1))).collect())
+    Ok(rows.iter().map(|row| (row.get::<String, _>(0), row.get::<String, _>(1))).collect())
 }
 
-fn typed_param(kind: &str, value: &Value) -> Box<dyn tokio_postgres::types::ToSql + Sync + Send> {
+fn kind<'a>(types: &'a HashMap<String, String>, column: &str) -> &'a str {
+    types.get(column).map(String::as_str).unwrap_or("text")
+}
+
+fn typed_param(kind: &str, value: &Value) -> Param {
+    // Query strings arrive as text; accept numeric text for numeric columns.
+    let int = || value.as_i64().or_else(|| value.as_str().and_then(|v| v.trim().parse().ok())).unwrap_or(0);
+    let float = || value.as_f64().or_else(|| value.as_str().and_then(|v| v.trim().parse().ok())).unwrap_or(0.0);
     match kind {
-        "bigint" => Box::new(value.as_i64().unwrap_or(0)),
-        "integer" | "smallint" => Box::new(value.as_i64().unwrap_or(0) as i32),
-        "real" => Box::new(value.as_f64().unwrap_or(0.0) as f32),
-        "double precision" | "numeric" => Box::new(value.as_f64().unwrap_or(0.0)),
-        "boolean" => Box::new(value.as_bool().unwrap_or(false)),
-        "timestamp with time zone" => {
-            let parsed = value.as_str()
-                .and_then(|text| chrono::DateTime::parse_from_rfc3339(text).ok())
-                .map(|date| date.with_timezone(&chrono::Utc))
-                .unwrap_or_else(chrono::Utc::now);
-            Box::new(parsed)
-        }
-        "json" | "jsonb" => Box::new(value.to_string()),
-        _ if value.is_null() => Box::new(Option::<String>::None),
-        _ if value.is_boolean() => Box::new(value.as_bool().unwrap_or(false)),
-        _ if value.is_i64() || value.is_u64() => Box::new(value.as_i64().unwrap_or(0)),
-        _ if value.is_number() => Box::new(value.as_f64().unwrap_or(0.0)),
-        _ => Box::new(value.as_str().unwrap_or("").to_string()),
+        "bigint" => Param::I64(int()),
+        "integer" | "smallint" => Param::I32(int() as i32),
+        "real" => Param::F32(float() as f32),
+        "double precision" | "numeric" => Param::F64(float()),
+        "boolean" => Param::Bool(value.as_bool().unwrap_or(false)),
+        "timestamp with time zone" => Param::Timestamptz(value.as_str()
+            .and_then(|text| chrono::DateTime::parse_from_rfc3339(text).ok())
+            .map(|date| date.with_timezone(&chrono::Utc))
+            .unwrap_or_else(chrono::Utc::now)),
+        "json" | "jsonb" => Param::Text(value.to_string()),
+        _ if value.is_null() => Param::Null,
+        _ if value.is_boolean() => Param::Bool(value.as_bool().unwrap_or(false)),
+        _ if value.is_i64() || value.is_u64() => Param::I64(value.as_i64().unwrap_or(0)),
+        _ if value.is_number() => Param::F64(value.as_f64().unwrap_or(0.0)),
+        _ => Param::Text(value.as_str().unwrap_or("").to_string()),
     }
 }
 
@@ -98,16 +97,11 @@ async fn insert(state: &Arc<AppState>, table: &str, data: &Map<String, Value>) -
     let types = column_types(state, table).await?;
     let columns: Vec<&str> = values.keys().map(String::as_str).collect();
     let placeholders = columns.iter().enumerate()
-        .map(|(index, name)| placeholder(index + 1, types.get(*name).map(String::as_str).unwrap_or("text")))
+        .map(|(index, name)| placeholder(index + 1, kind(&types, name)))
         .collect::<Vec<_>>().join(", ");
     let sql = format!("insert into {table} ({}) values ({placeholders})", columns.join(", "));
-    let client = state.pool.get().await?;
-    let params: Vec<Box<dyn tokio_postgres::types::ToSql + Sync + Send>> = columns.iter()
-        .zip(values.values())
-        .map(|(name, value)| typed_param(types.get(*name).map(String::as_str).unwrap_or("text"), value))
-        .collect();
-    let refs = dbutil::refs(&params);
-    client.execute(&sql, &refs).await?;
+    let params = values.iter().map(|(name, value)| typed_param(kind(&types, name), value)).collect();
+    dbutil::query(&sql, params).execute(&state.pool).await?;
     Ok(())
 }
 
@@ -116,19 +110,14 @@ async fn update(state: &Arc<AppState>, table: &str, data: &Map<String, Value>, k
     if values.is_empty() { return Ok(()); }
     let types = column_types(state, table).await?;
     let assignments = values.keys().enumerate()
-        .map(|(index, name)| format!("{name}={}", placeholder(index + 1,
-            types.get(name).map(String::as_str).unwrap_or("text"))))
+        .map(|(index, name)| format!("{name}={}", placeholder(index + 1, kind(&types, name))))
         .collect::<Vec<_>>().join(", ");
-    let mut params: Vec<Box<dyn tokio_postgres::types::ToSql + Sync + Send>> = values.iter()
-        .map(|(name, value)| typed_param(types.get(name).map(String::as_str).unwrap_or("text"), value))
+    let mut params: Vec<Param> = values.iter()
+        .map(|(name, value)| typed_param(kind(&types, name), value))
         .collect();
-    let key_kind = types.get(key_column).map(String::as_str).unwrap_or("text");
-    params.push(typed_param(key_kind, &key));
-    let index = params.len();
-    let sql = format!("update {table} set {assignments} where {key_column}=${index}");
-    let client = state.pool.get().await?;
-    let refs = dbutil::refs(&params);
-    client.execute(&sql, &refs).await?;
+    params.push(typed_param(kind(&types, key_column), &key));
+    let sql = format!("update {table} set {assignments} where {key_column}=${}", params.len());
+    dbutil::query(&sql, params).execute(&state.pool).await?;
     Ok(())
 }
 
@@ -186,12 +175,13 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
         "/newsmix/files" => {
             let rows = if let Some(key) = one(&query, "key") {
                 all(&state, "select * from files where key=$1", vec![json!(key)]).await?
+            } else if let Some(id) = one(&query, "id") {
+                all(&state, "select * from files where id=$1", vec![json!(id)]).await?
             } else if let Some(ids) = one(&query, "ids") {
-                let ids: Vec<i64> = ids.split(',').filter_map(|v| v.parse().ok()).collect();
+                // File ids are text; bind them as such.
+                let ids: Vec<String> = ids.split(',').map(str::trim).filter(|v| !v.is_empty()).map(String::from).collect();
                 if ids.is_empty() { Vec::new() } else {
-                    let placeholders = (1..=ids.len()).map(|i| format!("${i}")).collect::<Vec<_>>().join(",");
-                    all(&state, &format!("select * from files where id in ({placeholders})"),
-                        ids.into_iter().map(Value::from).collect()).await?
+                    sqlx::query("select * from files where id = any($1)").bind(ids).fetch_all(&state.pool).await?
                 }
             } else { Vec::new() };
             Ok(mn_core::http::ok(json!({"files": rows_json(&rows)})))
@@ -200,7 +190,9 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             let (field, value) = if let Some(id) = one(&query, "telegramId") { ("telegram_id", id) }
                 else if let Some(email) = one(&query, "email") { ("email", email) }
                 else { ("id", one(&query, "id").unwrap_or("")) };
-            let rows = all(&state, &format!("select * from users where {field}=$1"), vec![json!(value)]).await?;
+            // telegram_id is bigint; id and email are text.
+            let value = if field == "telegram_id" { json!(value.parse::<i64>().unwrap_or(0)) } else { json!(value) };
+            let rows = all(&state, &format!("select * from users where {field}=$1"), vec![value]).await?;
             Ok(mn_core::http::ok(json!({"user": rows.first().map(dbutil::row_to_json)})))
         }
         "/newsmix/session" => {
@@ -208,7 +200,7 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             let Some(session) = rows.first() else {
                 return Ok(mn_core::http::ok(json!({"session": Value::Null, "user": Value::Null})));
             };
-            let user_id = session.get::<_, String>("user_id");
+            let user_id = session.get::<String, _>("user_id");
             let users = all(&state, "select * from users where id=$1", vec![json!(user_id)]).await?;
             Ok(mn_core::http::ok(json!({"session": dbutil::row_to_json(session), "user": users.first().map(dbutil::row_to_json)})))
         }
@@ -310,7 +302,9 @@ pub async fn delete(Path(path): Path<String>, Query(query): Query<Params>, State
         "/newsmix/pending-creation" => ("pending_creations", "id"),
         _ => return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found")),
     };
-    write(&state, &format!("delete from {table} where {column}=$1"),
-        vec![json!(one(&query, "id").unwrap_or(""))]).await?;
+    // pending_* ids are serial integers, files/sessions use text ids.
+    let types = column_types(&state, table).await?;
+    let key = typed_param(kind(&types, column), &json!(one(&query, "id").unwrap_or("")));
+    dbutil::query(&format!("delete from {table} where {column}=$1"), vec![key]).execute(&state.pool).await?;
     Ok(mn_core::http::ok(json!({"ok": true})))
 }

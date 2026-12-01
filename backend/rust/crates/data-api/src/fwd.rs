@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 
 use crate::dbutil::{self, ApiResult, Rows};
 use crate::AppState;
+use sqlx::Row;
 
 type Params = HashMap<String, String>;
 
@@ -20,19 +21,16 @@ fn now() -> i64 {
 }
 
 async fn all(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<Rows> {
-    let client = state.pool.get().await?;
-    let values = dbutil::params(params);
-    let refs = dbutil::refs(&values);
-    Ok(client.query(sql, &refs).await?)
+    dbutil::all(state, sql, params).await
 }
 
-fn link_json(row: &tokio_postgres::Row) -> Value {
+fn link_json(row: &sqlx::postgres::PgRow) -> Value {
     json!({
-        "id": row.get::<_, i64>("id"),
-        "author": row.get::<_, String>("author"),
-        "target": row.get::<_, String>("target"),
-        "title": row.get::<_, String>("title"),
-        "createdAt": row.get::<_, i64>("created_at"),
+        "id": row.get::<i64, _>("id"),
+        "author": row.get::<String, _>("author"),
+        "target": row.get::<String, _>("target"),
+        "title": row.get::<String, _>("title"),
+        "createdAt": row.get::<i64, _>("created_at"),
     })
 }
 
@@ -163,20 +161,20 @@ pub async fn stats(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     )
     .await?;
     Ok(mn_core::http::ok(json!({
-        "links": totals[0].get::<_, i64>("links"),
-        "clicks": totals[0].get::<_, i64>("clicks"),
-        "perDay": per_day.iter().map(|r| json!({ "day": r.get::<_, String>("day"), "clicks": r.get::<_, i64>("clicks") })).collect::<Vec<_>>(),
+        "links": totals[0].get::<i64, _>("links"),
+        "clicks": totals[0].get::<i64, _>("clicks"),
+        "perDay": per_day.iter().map(|r| json!({ "day": r.get::<String, _>("day"), "clicks": r.get::<i64, _>("clicks") })).collect::<Vec<_>>(),
         "top": top.iter().map(|r| json!({
-            "id": r.get::<_, i64>("id"),
-            "title": r.get::<_, String>("title"),
-            "target": r.get::<_, String>("target"),
-            "clicks": r.get::<_, i64>("clicks")
+            "id": r.get::<i64, _>("id"),
+            "title": r.get::<String, _>("title"),
+            "target": r.get::<String, _>("target"),
+            "clicks": r.get::<i64, _>("clicks")
         })).collect::<Vec<_>>(),
         "recent": recent.iter().map(|r| json!({
-            "linkId": r.get::<_, i64>("link_id"),
-            "title": r.get::<_, String>("title"),
-            "address": r.get::<_, String>("address"),
-            "at": r.get::<_, i64>("accessed_at")
+            "linkId": r.get::<i64, _>("link_id"),
+            "title": r.get::<String, _>("title"),
+            "address": r.get::<String, _>("address"),
+            "at": r.get::<i64, _>("accessed_at")
         })).collect::<Vec<_>>()
     })))
 }

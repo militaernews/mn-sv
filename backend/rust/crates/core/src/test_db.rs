@@ -25,7 +25,7 @@ pub async fn connect() -> Result<Db> {
 	if url.trim().is_empty() {
 		return Err(anyhow!("TEST_DATABASE_URL is empty"));
 	}
-	db::connect(&url, 4)
+	db::connect(&url, 4).await
 }
 
 /// Apply an idempotent SQL script to the test database.
