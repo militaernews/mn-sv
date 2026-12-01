@@ -13,6 +13,11 @@ profile and its recent history, then stores:
 Empty `display_name`, `username` and `description` fields in `sources` are
 filled from the profile; values set by editors are never overwritten.
 
+Before each run, every broadcast channel a collector account is in but that is
+not in `sources` yet is added as an inactive source of that account. Inactive
+sources are crawled (stats, network) but never forwarded into the Newsmix feeds;
+editors activate them.
+
 Runs inside the collector, first a few minutes after start and then once a day.
 `CRAWL_INTERVAL_HOURS` changes the interval, `CRAWL_OFF=1` disables it.
 """
@@ -25,9 +30,10 @@ import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
-from pyrogram import Client
+from pyrogram import Client, utils
 from pyrogram.errors import FloodWait
 
+from bot.chat_dump import _chat_entry, _dialogs
 from bot.db import DBPool
 
 DAYS = 30  # history window per channel
@@ -178,9 +184,46 @@ async def store(result: dict, source_id: int, now: datetime) -> None:
             )
 
 
+def new_channels(entries: list[dict], known: set[int]) -> list[dict]:
+    """Joined broadcast channels from a dialog dump that are not sources yet. Pure."""
+    return [
+        entry for entry in entries
+        if entry.get("type") == "channel" and not entry.get("left") and entry["id"] not in known
+    ]
+
+
+async def discover_sources(clients: dict[int, Client]) -> int:
+    """Add every channel the collector accounts are in as an inactive source."""
+    async with DBPool.connection() as conn:
+        known = {row["channel_id"] for row in await conn.fetch("SELECT channel_id FROM sources")}
+    added = 0
+    for api_id, client in clients.items():
+        try:
+            users, chats, dialogs = await _dialogs(client)
+        except Exception as e:
+            logging.warning(f"Source discovery failed for {client.name}: {e}")
+            continue
+        entries = [_chat_entry(utils.get_peer_id(d.peer), users, chats) for d in dialogs]
+        fresh = new_channels(entries, known)
+        async with DBPool.connection() as conn:
+            for entry in fresh:
+                await conn.execute(
+                    """INSERT INTO sources (channel_id, channel_name, display_name, username, api_id, is_active)
+                       VALUES ($1, $2, $2, $3, $4, FALSE) ON CONFLICT (channel_id) DO NOTHING""",
+                    entry["id"], (entry.get("title") or str(entry["id"]))[:128], entry.get("username"), api_id,
+                )
+                known.add(entry["id"])
+        added += len(fresh)
+    return added
+
+
 async def crawl_once(clients: dict[int, Client], fallback: Client) -> tuple[int, list[str]]:
     async with DBPool.connection() as conn:
         await conn.execute(SCHEMA)
+    added = await discover_sources(clients)
+    if added:
+        logging.info(f"Source crawl: added {added} channels from the collector accounts as inactive sources")
+    async with DBPool.connection() as conn:
         rows = await conn.fetch("SELECT channel_id, username, api_id FROM sources ORDER BY is_active DESC, channel_id")
     tracked = {row["username"].lower(): row["channel_id"] for row in rows if row["username"]}
     done, failed = 0, []
