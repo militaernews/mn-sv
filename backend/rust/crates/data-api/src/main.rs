@@ -1,5 +1,6 @@
 mod dbutil;
 mod fwd;
+mod insights;
 mod newsmix;
 mod routes;
 mod settings;
@@ -91,5 +92,7 @@ async fn main() -> anyhow::Result<()> {
     db::apply_script(&pool, SITE_SCHEMA).await?;
     db::apply_script(&pool, NEWSMIX_SCHEMA).await?;
     let port = config.port;
-    mn_core::http::serve(app(Arc::new(AppState { config, pool })), port).await
+    let state = Arc::new(AppState { config, pool });
+    insights::spawn_refresh(state.clone());
+    mn_core::http::serve(app(state), port).await
 }
