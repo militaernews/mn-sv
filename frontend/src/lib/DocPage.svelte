@@ -1,6 +1,9 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconSend from '~icons/lucide/send';
 	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
 	import { DOCS } from './docs.js';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
@@ -24,6 +27,15 @@
 
 	let body = $state<HTMLElement>();
 	let renders = 0;
+	let copied = $state(false);
+
+	async function copyForLlm() {
+		try {
+			await navigator.clipboard.writeText(s('docLlmSnippet'));
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {}
+	}
 
 	// Flowchart are drawn in the browser, in the colours of the current scheme
 	$effect(() => {
@@ -100,7 +112,7 @@
 							>
 								<span class="flex items-center gap-2">
 									{#if page.bot}
-										<img
+										<LoadingImage
 											src={page.bot.avatar}
 											alt=""
 											width="24"
@@ -142,7 +154,7 @@
 			</div>
 			<div class="mt-2 flex flex-wrap items-center gap-4">
 				{#if doc.bot}
-					<img
+					<LoadingImage
 						src={doc.bot.avatar}
 						alt=""
 						width="80"
@@ -155,6 +167,21 @@
 						{doc.title}
 					</h1>
 					<p class="mt-1 text-[var(--muted)]">{doc.text[lang].summary}</p>
+					{#if doc.slug === 'mcp'}
+						<button
+							type="button"
+							onclick={copyForLlm}
+							class="mt-3 inline-flex items-center gap-2 rounded-full border border-[var(--accent)] px-3.5 py-1.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
+						>
+							{#if copied}
+								<IconCheck class="size-4" aria-hidden="true" />
+								{s('docCopied')}
+							{:else}
+								<IconCopy class="size-4" aria-hidden="true" />
+								{s('docCopyLlm')}
+							{/if}
+						</button>
+					{/if}
 					{#if doc.bot}
 						<a
 							href="https://t.me/{doc.bot.username}"
@@ -176,7 +203,7 @@
 						<li
 							class="flex flex-col items-center rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
 						>
-							<img
+							<LoadingImage
 								src={bot.avatar}
 								alt=""
 								width="96"

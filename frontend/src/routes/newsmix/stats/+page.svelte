@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -46,7 +47,7 @@
 	{#each CHANNELS as channel (channel.username)}
 		{@const featured = channel.username === flagship.username}
 		<div class="tg-row flex-wrap gap-3 {featured ? 'bg-primary/10 ring-1 ring-primary/30' : ''}">
-			<img
+			<LoadingImage
 				src="/img/channels/{channel.username}.webp"
 				alt=""
 				width="40"
