@@ -91,6 +91,11 @@ class DBCache:
         """Populate the cache once at startup, before the DB pool is closed."""
         await self._ensure_initialized()
 
+    async def refresh(self) -> None:
+        """Reload sources and destinations, e.g. after admins changed them."""
+        async with self._lock:
+            await self._refresh_all_unsafe()
+
     # ── Public read API ───────────────────────────────────────────────────────
 
     async def get_source(self, channel_id: int) -> SourceDisplay:

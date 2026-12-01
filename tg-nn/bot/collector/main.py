@@ -12,6 +12,7 @@ from pyrogram.types import Message
 from bot.chat_dump import dump_chats
 from bot.collector.channel_stats import channel_stats_loop
 from bot.collector.crawl import crawl_loop
+from bot.collector.status import count_post, register, status_loop
 from bot.config import CHANNEL_BACKUP, PASSWORD, CONTAINER, LOG_GROUP_ID, ADMINS
 from bot.db import get_accounts, get_source_ids_by_api_id, set_post, get_post, DBPool
 from bot.db_cache import get_cache
@@ -113,6 +114,7 @@ async def process_media_group(client: Client, cache, chat_id: int, mg_id: str) -
 
     for orig, backup_msg in zip(group, backup_msgs):
         await record_post(orig, backup_msg.id)
+    await count_post(client)  # an album is one post
 
 
 async def main():
@@ -126,6 +128,7 @@ async def main():
     accounts = await get_accounts()
     apps = []
     clients_by_api_id = {}
+    status_accounts = []
 
     for a in accounts:
         logging.info(f"Starting Collector: {a.name}")
@@ -150,14 +153,17 @@ async def main():
         apps.append(app)
         clients_by_api_id[a.api_id] = app
 
+        register(app, a.api_id)
         sources = await get_source_ids_by_api_id(a.api_id)
         if not sources:
             logging.warning(f"No active sources for {a.name}")
-            continue
+        else:
+            logging.info(f"{a.name} monitoring {len(sources)} sources")
 
-        logging.info(f"{a.name} monitoring {len(sources)} sources")
-
-        source_filter = filters.chat(sources) & ~filters.forwarded & filters.incoming
+        # The status loop refreshes this set when admins move sources between accounts.
+        chat_filter = filters.chat(sources)
+        status_accounts.append((app, a.api_id, a.name, chat_filter))
+        source_filter = chat_filter & ~filters.forwarded & filters.incoming
 
         @app.on_message(source_filter)
         async def handle_incoming(client: Client, message: Message):
@@ -190,6 +196,7 @@ async def main():
 
                 # Record (DB call — connection opens, insert runs, closes)
                 await record_post(message, backup_id)
+                await count_post(client)
             except Exception as e:
                 # Pyrogram has no application-wide error hook (unlike PTB's
                 # add_error_handler) - catch here so nothing goes unreported.
@@ -206,6 +213,7 @@ async def main():
     asyncio.create_task(channel_stats_loop(apps[0]))
     # Each source is crawled by the account that follows it.
     asyncio.create_task(crawl_loop(clients_by_api_id, apps[0]))
+    asyncio.create_task(status_loop(status_accounts, cache))
 
     try:
         await compose(apps)
