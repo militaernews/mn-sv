@@ -12,7 +12,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 
 const CONFIG = '.vercel/output/config.json';
-const APP_ENTRIES = ['/newsmix', '/viz', '/geo', '/chart', '/socmed'];
+const APP_ENTRIES = ['/newsmix', '/viz', '/geo', '/chart', '/socmed', '/fwd'];
 
 if (!existsSync(CONFIG)) {
 	console.error(`${CONFIG} is missing; run \`bun run build\` first.`);

@@ -557,6 +557,42 @@ export const PROJECTS: Project[] = [
 		}
 	},
 	{
+		id: 'fwd',
+		kind: 'tool',
+		image: '/img/fwd.svg',
+		href: '/fwd',
+		text: {
+			de: {
+				name: 'fwd',
+				audience: 'Für Pro, Max, Redakteure und Admins',
+				tagline: 'Kurze Links mit Klickstatistik',
+				description:
+					'fwd verkürzt Links für das Team und zählt jeden Klick. Erstelle Links im Browser oder direkt im Militärbot, und sieh in der Statistik, welche Links am häufigsten geöffnet werden.',
+				features: [
+					'Links in Sekunden erstellen und kopieren',
+					'Klicks pro Tag und beliebteste Links',
+					'Verwaltung im Browser und im Telegram-Bot',
+					'Nur für bezahlte Pläne und die Redaktion'
+				],
+				cta: 'fwd öffnen'
+			},
+			en: {
+				name: 'fwd',
+				audience: 'For Pro, Max, editors and admins',
+				tagline: 'Short links with click statistics',
+				description:
+					'fwd shortens links for the team and counts every click. Create links in the browser or straight from Militärbot, and see in the statistics which links get opened most.',
+				features: [
+					'Create and copy links in seconds',
+					'Clicks per day and most-clicked links',
+					'Manage links in the browser and in Telegram',
+					'For paid plans and editors only'
+				],
+				cta: 'Open fwd'
+			}
+		}
+	},
+	{
 		id: 'docs',
 		kind: 'guide',
 		icon: IconBookOpen,

@@ -15,7 +15,8 @@
 		{ href: '/viz', label: 'Viz' },
 		{ href: '/geo', label: 'Geo' },
 		{ href: '/chart', label: 'Chart' },
-		{ href: '/socmed', label: s('navSocmed') }
+		{ href: '/socmed', label: s('navSocmed') },
+		{ href: '/fwd', label: s('navFwd') }
 	];
 	const site = $derived([
 		{ href: '/', label: s('navHome') },
