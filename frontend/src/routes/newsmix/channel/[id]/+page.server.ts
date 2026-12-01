@@ -1,21 +1,23 @@
-import type { PageServerLoad } from './$types';
-import { error } from '@sveltejs/kit';
-import { getChannelDetail } from '#lib/server/newsmix/newsmixApi';
+import type { Actions, PageServerLoad } from './$types';
+import { error, fail } from '@sveltejs/kit';
+import { getChannelDetail, updateSource } from '#lib/server/newsmix/newsmixApi';
 import { REACH } from '#lib/reach.js';
 import { getReach } from '#lib/server/data/reach.js';
 import { channelNote } from '#lib/newsmix/channelNotes.js';
 import { logError } from '#lib/server/core/errorLog.js';
-import { hasRight } from '#lib/server/auth/viewer.js';
+import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
 import { adminInfo } from '#lib/server/newsmix/visibility.js';
 import {
 	avatarUrls,
 	buildIndex,
 	channelIndex,
 	findChannel,
+	refreshChannels,
 	summarise,
 	type IndexEntry
 } from '#lib/server/newsmix/channels.js';
 import { channelLanguage } from '#lib/newsmix/languages.js';
+import { rates, score } from '#lib/newsmix/reliability.js';
 
 export interface CitationLink {
 	channelId: number;
@@ -114,6 +116,16 @@ export const load: PageServerLoad = async (event) => {
 		// Rating, posting account, destination and flags never reach non-admins.
 		admin: adminInfo(row as unknown as Record<string, unknown>, isAdmin),
 		stats: { posts: summary.posts, cited: summary.cited, citing: links.citing },
+		// The editorial score is public on purpose; the measured signals sit next to it.
+		reliability: {
+			score: score(row.reliability),
+			note: row.reliabilityNote?.trim() || null,
+			at: row.reliabilityAt ?? null,
+			signals: rates(
+				index.graph.signals?.find((signal) => Number(signal.channelId) === summary.channelId)
+			)
+		},
+		canRate: isAdmin,
 		incoming: links.incoming,
 		outgoing: links.outgoing,
 		similar,
@@ -132,4 +144,34 @@ export const load: PageServerLoad = async (event) => {
 					.catch(() => null)
 			: null
 	};
+};
+
+export const actions: Actions = {
+	/** Set or clear the editorial reliability score. Moderators only. */
+	reliability: async (event) => {
+		requireRight(event, 'moderate');
+		const id = Number(event.params.id.trim());
+		const form = await event.request.formData();
+		const raw = String(form.get('channelId') ?? '');
+		const channelId = Number.isInteger(id) ? id : Number(raw);
+		if (!Number.isInteger(channelId)) return fail(400, { reliabilityError: true });
+		const value = String(form.get('score') ?? '');
+		const note = String(form.get('note') ?? '')
+			.trim()
+			.slice(0, 280);
+		const rating = value ? score(value) : null;
+		if (value && rating == null) return fail(400, { reliabilityError: true });
+		try {
+			await updateSource(channelId, {
+				reliability: rating,
+				reliability_note: rating ? note || null : null,
+				reliability_at: rating ? new Date().toISOString() : null
+			});
+		} catch (err) {
+			logError('newsmix reliability update', err, { detail: { channel: channelId } });
+			return fail(502, { reliabilityError: true });
+		}
+		refreshChannels();
+		return { reliabilitySaved: true };
+	}
 };

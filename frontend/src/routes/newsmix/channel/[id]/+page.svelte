@@ -7,6 +7,8 @@
 	import IconShield from '~icons/lucide/shield';
 	import IconCircleCheck from '~icons/lucide/circle-check';
 	import { page } from '$app/state';
+	import { enhance } from '$app/forms';
+	import { RELIABILITY_SCORES, scoreColor } from '#lib/newsmix/reliability.js';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -18,7 +20,22 @@
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
+	const reliability = $derived(data.reliability);
+	const scoreLabel = (value: number) =>
+		[
+			m.nmReliability1(),
+			m.nmReliability2(),
+			m.nmReliability3(),
+			m.nmReliability4(),
+			m.nmReliability5()
+		][value - 1];
+	const dateLabel = (value: string | number) =>
+		new Date(typeof value === 'number' ? value * 1000 : value).toLocaleDateString(locale, {
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric'
+		});
 
 	const locale = $derived(localeState.value);
 	const channel = $derived(data.channel);
@@ -161,6 +178,11 @@
 						{/await}
 					</dd>
 				</div>
+			{:else if reliability.signals?.subscribers != null}
+				<div class="nm-stat">
+					<dt>{m.nmSubscribers()}</dt>
+					<dd>{full(reliability.signals.subscribers, locale)}</dd>
+				</div>
 			{/if}
 		</dl>
 	</section>
@@ -209,6 +231,113 @@
 		<a href="/newsmix/network" class="mt-4 inline-block link text-sm link-primary">
 			{m.nmOpenNetwork()}
 		</a>
+	</section>
+
+	<section class="tg-panel p-5" aria-labelledby="nm-reliability">
+		<h2 id="nm-reliability" class="nm-section-title">{m.nmReliability()}</h2>
+		<div class="mt-3 grid gap-4 sm:grid-cols-2">
+			<div>
+				<p class="text-xs text-base-content/60">{m.nmReliabilityEditorial()}</p>
+				{#if reliability.score}
+					<p class="mt-1 flex items-center gap-2 text-lg font-bold">
+						<span class="size-3 rounded-full" style:background={scoreColor(reliability.score)}
+						></span>
+						{reliability.score}/5 · {scoreLabel(reliability.score)}
+					</p>
+					{#if reliability.note}
+						<p class="mt-1 text-sm text-base-content/75">{reliability.note}</p>
+					{/if}
+					{#if reliability.at}
+						<p class="mt-1 text-xs text-base-content/50">
+							{m.nmReliabilityAssessed({ date: dateLabel(reliability.at) })}
+						</p>
+					{/if}
+				{:else}
+					<p class="mt-1 text-sm text-base-content/70">{m.nmReliabilityNotRated()}</p>
+				{/if}
+			</div>
+			<div>
+				<p class="text-xs text-base-content/60">{m.nmSignalsTitle()}</p>
+				{#if reliability.signals}
+					{@const signals = reliability.signals}
+					<dl class="mt-1 grid grid-cols-2 gap-2 text-sm">
+						{#each [{ label: m.nmSignalCorroborated(), hint: m.nmSignalCorroboratedHint(), value: signals.corroborated }, { label: m.nmSignalSourced(), hint: m.nmSignalSourcedHint(), value: signals.sourced }, { label: m.nmSignalOriginal(), hint: m.nmSignalOriginalHint(), value: signals.original }] as item (item.label)}
+							{#if item.value != null}
+								<div title={item.hint}>
+									<dt class="text-xs text-base-content/60">{item.label}</dt>
+									<dd class="font-bold tabular-nums">{item.value}%</dd>
+								</div>
+							{/if}
+						{/each}
+						{#if signals.postsPerDay != null}
+							<div>
+								<dt class="text-xs text-base-content/60">{m.nmSignalPostsPerDay()}</dt>
+								<dd class="font-bold tabular-nums">
+									{signals.postsPerDay.toLocaleString(locale, { maximumFractionDigits: 1 })}
+								</dd>
+							</div>
+						{/if}
+					</dl>
+					{#if signals.corroborated != null}
+						<p class="mt-1 text-xs text-base-content/50">
+							{m.nmSignalsBasis({
+								posts: full(signals.posts, locale),
+								days: signals.windowDays,
+								date: dateLabel(signals.computedAt)
+							})}
+						</p>
+					{/if}
+					{#if signals.lastPostAt}
+						<p class="mt-1 text-xs text-base-content/50">
+							{m.nmSignalLastPost({ date: dateLabel(signals.lastPostAt) })}
+						</p>
+					{/if}
+				{:else}
+					<p class="mt-1 text-sm text-base-content/70">{m.nmSignalsNone()}</p>
+				{/if}
+			</div>
+		</div>
+		<p class="mt-4 border-t border-base-300/60 pt-3 text-xs text-base-content/50">
+			{m.nmReliabilityMethod()}
+		</p>
+		{#if data.canRate}
+			<form
+				method="POST"
+				action="?/reliability"
+				use:enhance
+				class="mt-4 flex flex-wrap items-end gap-2 border-t border-base-300/60 pt-4"
+			>
+				<input type="hidden" name="channelId" value={channel.channelId} />
+				<label class="flex flex-col gap-1 text-xs">
+					<span class="flex items-center gap-1 text-base-content/60">
+						<IconShield class="size-3.5 text-warning" aria-hidden="true" />{m.nmReliabilitySet()}
+					</span>
+					<select name="score" class="select w-auto select-sm">
+						<option value="" selected={!reliability.score}>{m.nmReliabilityUnrated()}</option>
+						{#each RELIABILITY_SCORES as value (value)}
+							<option {value} selected={reliability.score === value}
+								>{value} · {scoreLabel(value)}</option
+							>
+						{/each}
+					</select>
+				</label>
+				<label class="flex min-w-48 flex-1 flex-col gap-1 text-xs">
+					<span class="text-base-content/60">{m.nmReliabilityReason()}</span>
+					<input
+						name="note"
+						maxlength="280"
+						class="input w-full input-sm"
+						value={reliability.note ?? ''}
+					/>
+				</label>
+				<button class="btn btn-primary btn-sm">{m.nmSave()}</button>
+				{#if form?.reliabilitySaved}
+					<span role="status" class="text-xs text-success">{m.nmReliabilitySaved()}</span>
+				{:else if form?.reliabilityError}
+					<span role="alert" class="text-xs text-error">{m.nmReliabilityFailed()}</span>
+				{/if}
+			</form>
+		{/if}
 	</section>
 
 	{#if data.admin}

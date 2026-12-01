@@ -270,21 +270,17 @@ describe('site routes', () => {
 		expect(html).not.toContain('sponsored');
 	});
 
-	test('channel stats are public', async () => {
+	test('Newsmix stats are public and come from the data API', async () => {
 		const response = await request('/newsmix/stats');
 		expect(response.status).toBe(200);
 		const html = await response.text();
-		expect(html).toContain('Channel stats');
-		expect(html).toMatch(/88[.,]187/);
-		expect(html).toMatch(/64[.,]417/);
-		expect(html).toContain('Requires a Pro pass');
-		const pro = await request('/newsmix/stats', {
-			headers: { cookie: accessCookie('pro', 9) }
-		});
-		const proHtml = await pro.text();
-		expect(proHtml).toContain('Citation index');
-		expect(proHtml).toContain('Mentions in chats');
-		expect(html).toContain('11.24%');
+		expect(html).toContain('Newsmix in numbers');
+		expect(html).toContain('What the sources posted');
+		expect(html).toContain('Outside Channel');
+		expect(html).toContain('Newsmix Ukraine');
+		expect(html).toContain('/newsmix/channel/@alpha');
+		expect(html).toContain('@newsmix_ukraine');
+		expect(html).not.toContain('Requires a Pro pass');
 	});
 
 	test('licences page lists real dependencies without the old MiniMap footer', async () => {
@@ -495,6 +491,39 @@ describe('site routes', () => {
 			).text();
 			expect(html).toContain('Collector Account Nine');
 			expect(html).toContain('Admin Info');
+		});
+
+		test('channel pages show the reliability signals; only moderators can rate', async () => {
+			const html = await (
+				await request('/newsmix/channel/42', { headers: { cookie: pass } })
+			).text();
+			expect(html).toContain('Measured signals');
+			expect(html).toContain('55%');
+			expect(html).toContain('Own posts');
+			expect(html).toContain('80%');
+			expect(html).toContain('have not rated this channel');
+			expect(html).not.toContain('Set the score');
+			const body = new URLSearchParams({ channelId: '42', score: '5', note: 'x' });
+			const denied = await request('/newsmix/channel/42?/reliability', {
+				method: 'POST',
+				body,
+				headers: {
+					cookie: pass,
+					origin,
+					'content-type': 'application/x-www-form-urlencoded'
+				}
+			});
+			expect(denied.status).toBeGreaterThanOrEqual(400);
+			const admin = await (
+				await request('/newsmix/channel/42', { headers: { cookie: accessCookie('admin', 1) } })
+			).text();
+			expect(admin).toContain('Set the score');
+		});
+
+		test('network view lists tracked channels', async () => {
+			const html = await (await request('/newsmix/network', { headers: { cookie: pass } })).text();
+			expect(html).toContain('Front Report');
+			expect(html).toContain('Find a channel');
 		});
 
 		describe('channel index at scale', () => {
