@@ -13,6 +13,7 @@ concurrency:
 # - frontend: types, formatting, browser-side unit tests, layer boundaries, production build
 # - server:   SvelteKit server modules against a mocked fetch (no backend, no database)
 # - e2e:      the dev server against a fake data API
+# - litfass:  the advert package (TypeScript and Python), the bot and feed server, the example feed
 # The Rust backend is tested in its own path-gated workflow (ci-rust.yml).
 jobs:
   frontend:
@@ -58,3 +59,23 @@ jobs:
         run: bun run i18n:compile
       - name: End-to-end tests
         run: bun run test:e2e
+
+  litfass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Web package tests
+        run: bun run test:litfass
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Python package, bot and feed server tests
+        run: |
+          pip install ./litfass/python -r litfass/server/requirements.txt pytest pytest-asyncio pytest-aiohttp check-jsonschema
+          bun run test:litfass:py
+      - name: Example feed matches the schema
+        run: check-jsonschema --schemafile litfass/feed.schema.json litfass/examples/feed.json

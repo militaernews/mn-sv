@@ -1,0 +1,297 @@
+"""Telegram-authenticated JSON API for the management UI.
+
+Mini App calls carry the raw initData in the X-Telegram-Init-Data header. It is checked
+against the bot token (HMAC, as Telegram documents for Mini Apps) and never stored or
+logged; only the verified user id reaches the handlers. The MilitärNews site instead
+forwards its signed-in user's Telegram id with a shared secret (see `site_user`).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import re
+import time
+from datetime import date
+from urllib.parse import parse_qsl, unquote
+
+from aiohttp import web
+
+from litfass_server.feed import CATEGORIES, PLACEMENTS, VARIANTS
+from litfass_server.pricing import ACTIVATION_STARS, BOOST_SECONDS, BOOST_STARS
+from litfass_server.stats import deep_report, network_report, publisher_report, since
+from litfass_server.store import PUBLISHER_FIELDS, Store
+from litfass_server.video import POST as VIDEO_POST
+
+# Launch data older than this is refused, so a leaked initData stops working
+MAX_AGE = 24 * 3600
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+LANG = re.compile(r"^[a-z]{2}(-[A-Za-z]{2})?$")
+MAX_TEXT = {"title": 60, "body": 200, "cta": 30}
+EDITABLE = ("url", "emoji", "video", "taskChat", "ab", "weight", "start", "end", "paused", "paid", "placements", "categories", "style")
+
+
+def verify_init_data(raw: str | None, token: str, now: int | None = None) -> dict | None:
+    """The verified initData (with `user` parsed), or None for a bad or stale signature."""
+    if not raw or not token or not isinstance(raw, str):
+        return None
+    fields = dict(parse_qsl(raw, keep_blank_values=True))
+    received = fields.pop("hash", "")
+    if len(received) != 64 or any(c not in "0123456789abcdef" for c in received):
+        return None
+    check = "\n".join(f"{key}={value}" for key, value in sorted(fields.items()))
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    expected = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, received):
+        return None
+    try:
+        auth_date = int(fields.get("auth_date", ""))
+    except ValueError:
+        return None
+    if (now if now is not None else int(time.time())) - auth_date > MAX_AGE:
+        return None
+    try:
+        user = json.loads(fields.get("user") or "null")
+    except ValueError:
+        return None
+    if not isinstance(user, dict) or not isinstance(user.get("id"), int) or isinstance(user.get("id"), bool):
+        return None
+    fields["user"] = user
+    return fields
+
+
+def site_user(headers, site_token: str) -> dict | None:
+    """A user vouched for by the MilitärNews site, server to server.
+
+    The site signs users in itself and forwards their Telegram id with a shared secret
+    (`LITFASS_SITE_TOKEN`); without that secret configured, this path is off.
+    """
+    given = headers.get("x-litfass-site-token") or ""
+    if not site_token or not given or not hmac.compare_digest(given.encode(), site_token.encode()):
+        return None
+    raw = headers.get("x-litfass-uid") or ""
+    if not raw.isdigit() or not 0 < int(raw) < 2**53:
+        return None
+    username = headers.get("x-litfass-username") or None
+    if username is not None and not re.fullmatch(r"[A-Za-z0-9_]{4,32}", username):
+        username = None
+    # Percent-encoded by the site, since HTTP headers cannot carry every character of a name
+    name = unquote(headers.get("x-litfass-name") or "")[:64]
+    return {"user": {"id": int(raw), "first_name": name, "username": username}}
+
+
+def authenticate(headers, token: str, site_token: str = "") -> dict | None:
+    """Mini App launch data, or a user forwarded by the site; None when neither checks out."""
+    return verify_init_data(headers.get("x-telegram-init-data"), token) or site_user(headers, site_token)
+
+
+def _error(message: str, status: int = 400) -> web.Response:
+    return web.json_response({"ok": False, "error": message}, status=status)
+
+
+def _parse(data: dict, current: dict | None) -> tuple[dict, dict, str | None]:
+    """Validate the editable fields and texts; returns (fields, texts, error)."""
+    fields: dict = {}
+    for key in EDITABLE:
+        if key not in data:
+            continue
+        value = data[key]
+        if key == "url":
+            if not isinstance(value, str) or not value.startswith("https://") or " " in value:
+                return {}, {}, "url must be an https link"
+        elif key == "emoji":
+            if value is not None and (not isinstance(value, str) or len(value) > 8):
+                return {}, {}, "emoji is too long"
+        elif key == "video":
+            direct = isinstance(value, str) and value.startswith("https://") and value.lower().split("?")[0].endswith((".mp4", ".webm", ".gif"))
+            if value is not None and not (isinstance(value, str) and (VIDEO_POST.match(value) or direct)):
+                return {}, {}, "video must be a Telegram post or a direct media link"
+        elif key == "taskChat":
+            if value is not None and (
+                not isinstance(value, str)
+                or not (re.fullmatch(r"@[A-Za-z0-9_]{4,}", value) or re.fullmatch(r"-?\d{6,}", value))
+            ):
+                return {}, {}, "task chat must be @username or a chat id"
+        elif key == "ab":
+            if not isinstance(value, dict) or any(not isinstance(v, str) for v in value.values()):
+                return {}, {}, "A/B variant must be an object of strings"
+        elif key == "weight":
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 1000:
+                return {}, {}, "weight must be an integer between 0 and 1000"
+        elif key in ("start", "end"):
+            if value is not None:
+                try:
+                    value = date.fromisoformat(value).isoformat()
+                except (TypeError, ValueError):
+                    return {}, {}, f"{key} must be an ISO date"
+        elif key in ("paused", "paid"):
+            if not isinstance(value, bool):
+                return {}, {}, f"{key} must be a boolean"
+        elif key in ("placements", "categories"):
+            allowed = PLACEMENTS if key == "placements" else CATEGORIES
+            if not isinstance(value, list) or any(item not in allowed for item in value):
+                return {}, {}, f"unknown {key}"
+        elif key == "style":
+            if not isinstance(value, dict):
+                return {}, {}, "style must be an object"
+            style = {}
+            for name, colour in value.items():
+                if name == "variant":
+                    if colour not in VARIANTS:
+                        return {}, {}, "unknown variant"
+                elif name in ("background", "color", "accent"):
+                    if not isinstance(colour, str) or not HEX.match(colour):
+                        return {}, {}, f"{name} must be a #rrggbb colour"
+                else:
+                    return {}, {}, f"unknown style field: {name}"
+                style[name] = colour
+            value = {**(current or {}).get("style", {}), **style}
+        fields[key] = value
+
+    texts: dict = {}
+    if "text" in data:
+        if not isinstance(data["text"], dict):
+            return {}, {}, "text must be an object"
+        for lang, text in data["text"].items():
+            if not LANG.match(lang) or not isinstance(text, dict):
+                return {}, {}, f"invalid language: {lang}"
+            for field in ("title", "body", "cta"):
+                value = text.get(field)
+                if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT[field]:
+                    return {}, {}, f"{lang}.{field} is empty or too long"
+            texts[lang] = {field: text[field] for field in ("title", "body", "cta")}
+    return fields, texts, None
+
+
+def campaign_report(store: Store, owner_id: int | None = None, today: date | None = None) -> list[dict]:
+    """Per-advert totals and CTR for one advertiser (or every advert, for admins)."""
+    today = today or date.today()
+    empty = {"view": 0, "click": 0, "reward": 0}
+    ads = store.list_ads()
+    if owner_id is not None:
+        ads = [ad for ad in ads if ad.get("created_by") == owner_id]
+    campaigns = []
+    for ad in ads:
+        month = store.totals(since(30, today), ad_id=ad["id"]).get(None, empty)
+        week = store.totals(since(7, today), ad_id=ad["id"]).get(None, empty)
+        campaigns.append(
+            {
+                "id": ad["id"],
+                "title": (ad["text"].get("en") or {}).get("title") or ad["id"],
+                "paid": bool(ad["paid"]),
+                "paused": bool(ad["paused"]),
+                "views": month["view"],
+                "clicks": month["click"],
+                "rewards": month["reward"],
+                "views7": week["view"],
+                "clicks7": week["click"],
+                "ctr": round(month["click"] / month["view"] * 100, 1) if month["view"] else 0.0,
+            }
+        )
+    return campaigns
+
+
+async def handle(store: Store, admins: set[int], token: str, request: web.Request, site_token: str = "") -> web.Response:
+    init = authenticate(request.headers, token, site_token)
+    if init is None:
+        return _error("unauthorized", 401)
+    uid = init["user"]["id"]
+    admin = uid in admins
+    try:
+        data = await request.json()
+    except (ValueError, UnicodeDecodeError):
+        data = {}
+    if not isinstance(data, dict):
+        return _error("invalid body")
+
+    action = data.get("action")
+    if action == "me":
+        return web.json_response(
+            {
+                "ok": True,
+                "user": {key: init["user"].get(key) for key in ("id", "first_name", "username")},
+                "admin": admin,
+                "stars": store.stars(uid),
+                "earnings": sum(store.earnings(p["id"]) for p in store.publishers(None if admin else uid)),
+            }
+        )
+    if action == "list_ads":
+        ads = store.list_ads() if admin else [ad for ad in store.list_ads() if ad.get("created_by") == uid]
+        return web.json_response({"ok": True, "ads": ads})
+    if action == "publishers":
+        return web.json_response({"ok": True, "publishers": store.publishers(None if admin else uid)})
+    if action == "stats":
+        days = data.get("days", 30)
+        if days not in (7, 30, 90):
+            days = 30
+        return web.json_response(
+            {
+                "ok": True,
+                "stats": deep_report(store, days, None if admin else uid),
+                "campaigns": campaign_report(store, None if admin else uid),
+            }
+        )
+    if action == "get_ad":
+        ad = store.get_ad(str(data.get("id", "")))
+        if not ad or (not admin and ad.get("created_by") != uid):
+            return _error("not found", 404)
+        return web.json_response({"ok": True, "ad": ad})
+    if action == "boost_ad":
+        ad = store.get_ad(str(data.get("id", "")))
+        if not ad or (not admin and ad.get("created_by") != uid):
+            return _error("not found", 404)
+        if not store.spend_stars(uid, BOOST_STARS):
+            return _error("not enough Stars", 402)
+        store.update_ad(ad["id"], boosted_until=int(time.time()) + BOOST_SECONDS)
+        return web.json_response({"ok": True, "stars": store.stars(uid)})
+    if action == "set_publisher":
+        publisher = store.get_publisher(int(data.get("id", 0) or 0))
+        if not publisher or (not admin and publisher["owner_id"] != uid):
+            return _error("forbidden" if publisher else "not found", 403 if publisher else 404)
+        if "allow_free" in data and not isinstance(data["allow_free"], bool):
+            return _error("allow_free must be a boolean")
+        store.update_publisher(publisher["id"], **{key: data[key] for key in PUBLISHER_FIELDS if key in data})
+        return web.json_response({"ok": True})
+
+    if action == "create_ad":
+        fields, texts, error = _parse(data, None)
+        if error:
+            return _error(error)
+        if "url" not in fields or not texts:
+            return _error("url and an en text are required")
+        paid = bool(fields.get("paid", False))
+        if paid and not store.spend_stars(uid, ACTIVATION_STARS):
+            return _error("not enough Stars", 402)
+        ad_id = store.create_ad(fields.pop("url"), uid)
+        if fields:
+            store.update_ad(ad_id, **fields)
+        for lang, text in texts.items():
+            store.set_text(ad_id, lang, **text)
+        return web.json_response({"ok": True, "id": ad_id})
+
+    ad_id = str(data.get("id", ""))
+    ad = store.get_ad(ad_id)
+    if not ad:
+        return _error("not found", 404)
+    if not admin and ad.get("created_by") != uid:
+        return _error("forbidden", 403)
+
+    if action == "update_ad":
+        fields, texts, error = _parse(data, ad)
+        if error:
+            return _error(error)
+        if fields.get("paid") and not ad["paid"] and not store.spend_stars(uid, ACTIVATION_STARS):
+            return _error("not enough Stars", 402)
+        if fields:
+            store.update_ad(ad_id, **fields)
+        if "text" in data:
+            for lang in list(ad["text"]):
+                store.delete_text(ad_id, lang)
+            for lang, text in texts.items():
+                store.set_text(ad_id, lang, **text)
+        return web.json_response({"ok": True})
+    if action == "delete_ad":
+        store.delete_ad(ad_id)
+        return web.json_response({"ok": True})
+    return _error("unknown action")
