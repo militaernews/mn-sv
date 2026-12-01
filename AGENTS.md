@@ -31,3 +31,14 @@ fix(site): Correct channel avatar links
 docs(changelog): Group entries by date
 chore(deps): Bump dependencies and pin TypeScript 6.0.3
 ```
+
+## Formatting and linting
+
+Use `bun fmt` to format and `bun lint` to lint; don't call prettier or other tools directly. After
+`bun fmt`, restore `frontend/static/offline.html` with `git checkout`.
+
+## Changelog
+
+`frontend/src/lib/changelog.ts` is for users. List only what people notice on the site, in the apps or
+in the bots, in plain words. Leave out internals: backend services, APIs, refactors, tooling, tests and
+deployment.
