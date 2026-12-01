@@ -98,8 +98,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const response = await withRequestId(requestId, () => resolve(event));
 	response.headers.set('x-request-id', requestId);
-	if (response.status < 400 && APPS.some((base) => path === base || path.startsWith(`${base}/`))) {
-		await track(event.request, event.cookies, 'app_open', path);
+	// Count real page opens only: client navigations and hover preloads fetch
+	// `__data.json`, and the response never waits for telemetry.
+	if (
+		response.status < 400 &&
+		!event.isDataRequest &&
+		APPS.some((base) => path === base || path.startsWith(`${base}/`))
+	) {
+		void track(event.request, event.cookies, 'app_open', path).catch(() => {});
 	}
 	return response;
 };
