@@ -52,6 +52,12 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Channel pages show a reliability section: an editorial score with a short reason, clearly marked as the editors’ assessment, next to measured signals such as how often a channel’s stories are confirmed by other sources and how much of it is its own content. The network can be coloured and filtered by it.'
+				text: 'A clearer form for adding and editing channels: sections, a live preview, hints for missing fields, a save bar that stays in reach on phones, and a searchable list of every country as region.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The litfass advert wizard and editor show a live preview in English or German, colour styles to start from, and searchable pickers for layout, placements and categories.'
 			},
 			{
 				scope: 'general',
