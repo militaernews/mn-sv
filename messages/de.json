@@ -451,5 +451,7 @@
 	"adminHealthServiceViz": "viz-Suche",
 	"adminHealthServiceTartar": "tartar",
 	"adminHealthServiceMcp": "MCP-Server",
-	"adminHealthSize": "Größe"
+	"adminHealthSize": "Größe",
+	"uiMoreTitle": "Bots & Spiele",
+	"uiMoreText": "In Telegram und im Browser: für Kanäle, Werbung, Gruppen und ein bisschen Satire."
 }
