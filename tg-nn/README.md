@@ -17,10 +17,17 @@ it into channels by region and topic.
 ## Sources
 
 The collector's source list lives in `tools/sources.json` and `tools/sources.yaml`; `tools/genjson.py`
-turns them into SQL for the `sources` table. Production sources are stored in the real Postgres
-database: on `nyx@mn`, `~/projects/tg-nn/.env` already sets `DATABASE_URL` to the `nn-db` quadlet on
-the `pgnet` network (`host: nn-db:5432`, database `nn`). That `.env` is git-ignored — never commit
-connection strings or tokens. `compose.yaml` only provides a local Postgres for development.
+turns them into SQL for the `sources` table. Production sources are stored in the production Postgres
+database, whose connection string is set as `DATABASE_URL` in the git-ignored `.env` next to the
+deployment — never commit connection strings or tokens. `compose.yaml` only provides a local Postgres
+for development.
+
+## Channel statistics
+
+`bot/collector/channel_stats.py` runs inside the collector: once an hour one collector account reads
+the subscriber count and recent view counts of the MilitärNews and Newsmix channels and posts them to
+the site's data API (`POST /channel-stats`). It needs `MN_DATA_API_URL` and `MN_DATA_API_TOKEN` in the
+`.env`; without them the job stays off. `STATS_CHANNELS` overrides the channel list.
 
 ## mix (Newsmix web app)
 

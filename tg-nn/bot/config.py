@@ -3,7 +3,6 @@ from datetime import datetime
 from typing import Final
 
 from dotenv import load_dotenv
-from ptbkit import admin_ids
 
 load_dotenv()
 
@@ -19,7 +18,7 @@ LOG_GROUP_ID = int(os.getenv("LOG_GROUP_ID", -1001338514957))
 THREAD_ID = int(os.getenv("THREAD_ID", 488))  # tg-nn topic
 
 # Telegram user ids allowed to run account commands (e.g. /chats) in the LOG_GROUP_ID topic.
-ADMINS = admin_ids(os.getenv("ADMIN_TELEGRAM_IDS", "703453307"))
+ADMINS = [int(v) for v in os.getenv("ADMIN_TELEGRAM_IDS", "").replace(" ", "").split(",") if v.lstrip("-").isdigit()]
 
 CHANNEL_UA = -1001839268196
 
