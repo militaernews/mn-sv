@@ -335,6 +335,8 @@
 	"adminSubmissions": "Einreichungen",
 	"changelogAdded": "Neu",
 	"changelogFixed": "Behoben",
+	"changelogScopeGeneral": "Allgemein",
+	"changelogScopeBots": "Bots",
 	"adminHealthTitle": "Server-Zustand",
 	"adminHealthText": "Datenbank- und Objektspeicher-Nutzung.",
 	"adminHealthDb": "Datenbank",
