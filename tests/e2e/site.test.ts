@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { startFakeDataApi } from '../support/fakeDataApi.js';
 
 const BOT_TOKEN = 'test-bot-token';
 const tmp = mkdtempSync(join(tmpdir(), 'mn-e2e-'));
@@ -10,6 +11,8 @@ const tmp = mkdtempSync(join(tmpdir(), 'mn-e2e-'));
 const port = 5200 + Math.floor(Math.random() * 600);
 const origin = `http://127.0.0.1:${port}`;
 let server: ReturnType<typeof Bun.spawn> | undefined;
+const dataPort = port + 1000;
+let dataApi: ReturnType<typeof startFakeDataApi> | undefined;
 
 const request = (path: string, init?: RequestInit) =>
 	fetch(`${origin}${path}`, { ...init, signal: AbortSignal.timeout(30_000) });
@@ -47,16 +50,16 @@ const sessionCookie = (sub: string) => {
 };
 
 beforeAll(async () => {
+	dataApi = startFakeDataApi(dataPort);
 	server = Bun.spawn(['bun', 'run', 'dev', '--', '--port', String(port), '--host', '127.0.0.1'], {
 		cwd: process.cwd(),
 		env: {
 			...process.env,
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
 			BACKEND_API_KEY: 'test-backend-key',
-			// Never let tests reach the hosted viz backend: it would hang the suite.
-			API_BASE_URL: 'http://127.0.0.1:1',
+			// A local stub, never the hosted backend: the site only reaches data over HTTP.
+			API_BASE_URL: `http://127.0.0.1:${dataPort}`,
 			MN_USAGE_FILE: join(tmp, 'usage.json'),
-			MOCK_MODE: 'true',
 			GOOGLE_CLIENT_ID: 'test-client',
 			GOOGLE_CLIENT_SECRET: 'test-secret',
 			GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`
@@ -78,6 +81,7 @@ beforeAll(async () => {
 
 afterAll(() => {
 	server?.kill();
+	dataApi?.stop(true);
 }, 10_000);
 
 describe('site routes', () => {
@@ -373,6 +377,22 @@ describe('site routes', () => {
 			const html = await (await request('/newsmix', { headers: { cookie } })).text();
 			expect(html).toContain('Pending');
 			expect(html).not.toContain('href="/auth/login"');
+		});
+
+		test('internal channel data is only sent to admins', async () => {
+			const secrets = ['Collector Account Nine', 'Secret Destination', 'Admin Info'];
+			for (const route of ['/newsmix/channel/42', '/newsmix/network']) {
+				const html = await (await request(route, { headers: { cookie: pass } })).text();
+				expect(html).toContain('Front Report');
+				for (const secret of secrets) expect(html).not.toContain(secret);
+				expect(html).not.toMatch(/"?rating"?:\s*7/);
+			}
+			const admin = accessCookie('admin', 1);
+			const html = await (
+				await request('/newsmix/channel/42', { headers: { cookie: admin } })
+			).text();
+			expect(html).toContain('Collector Account Nine');
+			expect(html).toContain('Admin Info');
 		});
 
 		test('a signed-in admin can search without a separate pass', async () => {

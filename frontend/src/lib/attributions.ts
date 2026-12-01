@@ -151,33 +151,6 @@ export const ATTRIBUTIONS: Attribution[] = [
 		integrated: true
 	},
 	{
-		name: 'Drizzle ORM',
-		url: 'https://orm.drizzle.team',
-		license: 'Apache-2.0',
-		licenseUrl: APACHE,
-		note: 'Database access for Newsmix (drizzle-kit is MIT).',
-		group: 'libraries',
-		integrated: true
-	},
-	{
-		name: 'PGlite',
-		url: 'https://github.com/electric-sql/pglite',
-		license: 'Apache-2.0',
-		licenseUrl: APACHE,
-		note: 'In-memory Postgres for local Newsmix development and tests.',
-		group: 'libraries',
-		integrated: true
-	},
-	{
-		name: 'postgres.js',
-		url: 'https://github.com/porsager/postgres',
-		license: 'Unlicense',
-		licenseUrl: 'https://unlicense.org/',
-		note: 'Postgres client for the server-side data API.',
-		group: 'libraries',
-		integrated: true
-	},
-	{
 		name: 'AWS SDK for JavaScript',
 		url: 'https://aws.amazon.com/sdk-for-javascript/',
 		license: 'Apache-2.0',

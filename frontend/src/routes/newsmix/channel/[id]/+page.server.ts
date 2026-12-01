@@ -1,14 +1,14 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
-import { getChannelDetail, listSources, network } from '#mix/server/newsmixApi';
-import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import { getChannelDetail, listSources, network } from '#lib/server/newsmix/newsmixApi';
+import { getAvatarUrlsByFileIds } from '#lib/server/newsmix/backblaze';
 import { REACH } from '#lib/reach.js';
 import { cached } from '#lib/server/core/cache.js';
 import { getReach } from '#lib/server/data/reach.js';
-import { resolveChannelId } from '#mix/resolveChannel.js';
-import { channelNote } from '#mix/channelNotes.js';
+import { resolveChannelId } from '#lib/newsmix/resolveChannel.js';
+import { channelNote } from '#lib/newsmix/channelNotes.js';
 import { logError } from '#lib/server/core/errorLog.js';
-import { adminInfo } from '#mix/server/visibility.js';
+import { adminInfo } from '#lib/server/newsmix/visibility.js';
 
 interface CitationLink {
 	channelId: number;

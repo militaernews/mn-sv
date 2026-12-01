@@ -1,7 +1,7 @@
 import { error, isHttpError } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { listFiles } from '#mix/server/newsmixApi';
-import { getSignedDownloadUrl } from '#mix/server/backblaze';
+import { listFiles } from '#lib/server/newsmix/newsmixApi';
+import { getSignedDownloadUrl } from '#lib/server/newsmix/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
 
 /** Redirect to a signed download URL for a stored channel avatar. */

@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { TOOLKIT } from '#lib/apps/socmed/toolkit.js';
+import { TOOLKIT } from '#lib/socmed/toolkit.js';
 
 export const prerender = false;
 

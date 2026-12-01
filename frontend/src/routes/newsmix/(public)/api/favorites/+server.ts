@@ -1,8 +1,8 @@
 // src/routes/api/favorites/+server.ts
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { listSourcesByIds } from '#mix/server/newsmixApi';
-import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import { listSourcesByIds } from '#lib/server/newsmix/newsmixApi';
+import { getAvatarUrlsByFileIds } from '#lib/server/newsmix/backblaze';
 import { getFavorites, setFavorite } from '#lib/server/data/dataApi.js';
 import { logError } from '#lib/server/core/errorLog.js';
 

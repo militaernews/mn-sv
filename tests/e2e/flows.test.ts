@@ -302,7 +302,6 @@ beforeAll(async () => {
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
 			API_BASE_URL: dataUrl,
 			MN_PRO_DAILY_LIMIT: '2',
-			MOCK_MODE: 'true',
 			GOOGLE_CLIENT_ID: 'x',
 			GOOGLE_CLIENT_SECRET: 'y',
 			GOOGLE_REDIRECT_URI: `${origin}/auth/google/callback`

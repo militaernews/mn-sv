@@ -1,7 +1,23 @@
 # Testing
 
 All checks run locally and in GitHub Actions (`.github/workflows/ci.yml`) with **no secrets and no
-external services**. Tests use temporary files and mock mode, and never call the live data API.
+external services**. Tests use temporary files and a fake data API, and never call the live one.
+
+## Layers
+
+The site and the backend are separate layers and are tested separately. The site only reaches data
+over HTTP (`API_BASE_URL`), so none of its tests need a database or the Rust services.
+
+| Layer    | Path              | What it covers                                                                   | CI job        |
+| -------- | ----------------- | -------------------------------------------------------------------------------- | ------------- |
+| Frontend | `tests/frontend/` | Browser-side modules (`frontend/src/lib/*`), translations, PWA, layer boundaries | `frontend`    |
+| Server   | `tests/server/`   | SvelteKit server modules (`frontend/src/lib/server/*`) against a mocked `fetch`  | `server`      |
+| E2E      | `tests/e2e/`      | The real dev server against the fake data API in `tests/support/fakeDataApi.ts`  | `e2e`         |
+| Backend  | `backend/rust/`   | Rust services (`cargo test --workspace`)                                         | `ci-rust.yml` |
+
+`tests/frontend/layers.test.ts` keeps the layers apart: browser code never imports `lib/server`,
+server modules never import Svelte components or `$app/*`, the site never imports `backend/`, and
+frontend tests never import server modules.
 
 ## Commands
 
@@ -9,48 +25,36 @@ external services**. Tests use temporary files and mock mode, and never call the
 bun install                 # frozen lockfile in CI
 bun run check               # svelte-check + i18n compilation (types, templates)
 bun run fmt:check           # Prettier check
-bun run test:unit           # Bun unit tests (no server)
-bun run test:e2e            # Bun e2e tests (spawns a dev server)
-bun run test                # unit + e2e + MCP tests
+bun run test:frontend       # browser-side unit tests
+bun run test:server         # server-layer tests
+bun run test:e2e            # e2e tests (spawns a dev server and a fake data API)
+bun run test                # all of the above tests
+bun run test:rust           # backend tests
 bun run build               # production build
-bun run ci                  # all of the above, in the order CI uses
+bun run ci                  # everything, in the order CI uses
 ```
 
-Run `bun run ci` before pushing. CI runs the same command on every push to `main` and on pull
-requests, with a 20-minute timeout and Bun 1.4.5 (the version pinned in `vercel.json`). Concurrent
-runs on the same ref are cancelled.
+Run `bun run ci` before pushing. CI runs one job per layer on every push to `main` and on pull
+requests, with Bun 1.4.5 (the version pinned in `vercel.json`). Concurrent runs on the same ref are
+cancelled.
 
-## Layout
-
-| Path                                             | What it covers                                                                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `tests/unit/access.test.ts`                      | Signed access cookies, tampering/expiry, unlimited plans vs. the Pro quota                                          |
-| `tests/unit/authFlow.test.ts`                    | Safe `next` URLs (no open redirects), login errors, Google redirect allowlist                                       |
-| `tests/unit/tg.test.ts`                          | Telegram WebApp signature verification, admin id parsing                                                            |
-| `tests/unit/roles.test.ts`                       | Role hierarchy: unlimited/brand for admin+editor+Max, telemetry and user management admin-only                      |
-| `tests/unit/telemetry.test.ts`                   | Event/invite API client, bearer header, graceful fallback without a data API                                        |
-| `tests/unit/newsmixApi.test.ts`                  | Newsmix REST endpoints: filters, nested moderation shapes, write methods and paths                                  |
-| `tests/unit/subscriptions.test.ts`               | Stars payment payloads, subscription stats, referral API, `safeNext`                                                |
-| `tests/unit/entitlement.test.ts`                 | Browser entitlements, plan ordering and features                                                                    |
-| `tests/unit/brand.test.ts`                       | Editable SVG/escaping and outlined PNG glyphs                                                                       |
-| `tests/unit/date.test.ts`                        | English month formatting in German and English headings                                                             |
-| `tests/unit/data.test.ts`, `exportFonts.test.ts` | Data helpers and font export pipeline                                                                               |
-| `tests/e2e/site.test.ts`                         | Real dev server: routes, access gate, request ids, error page, API auth, brand render, Newsmix, admin/editor gating |
-
-`tests/setup.ts` stubs the iconify virtual modules for unit tests (they only exist through Vite)
-and clears `DATABASE_URL`/`API_BASE_URL` so nothing reaches a real database or server.
+`tests/setup.ts` stubs the iconify virtual modules (they only exist through Vite), clears
+`API_BASE_URL` so nothing reaches a real server, and resets the environment between tests.
 
 ## Conventions
 
-- Name unit tests `<feature>.test.ts` in `tests/unit/`; keep them framework-free and fast.
+- Put a test next to the layer it exercises: `tests/frontend/<feature>.test.ts` or
+  `tests/server/<feature>.test.ts`. Keep them framework-free and fast.
+- Server tests replace `globalThis.fetch`; e2e tests extend `startFakeDataApi` when a page needs
+  more backend data. Never point a test at a real backend.
 - E2E tests share **one** dev server per file. Pick a random port, poll until it answers, and kill
   it in `afterAll` (see `tests/e2e/site.test.ts`). Set all needed env vars in `Bun.spawn`'s `env`.
 - Use `mkdtempSync(join(tmpdir(), ...))` for files a test writes. Never use a fixed path under
   `/tmp` that could collide with another run.
 - Test behaviour, not implementation: e.g. assert a 302 to `/login?next=...` rather than which
   helper produced it.
-- Tests may assume `MOCK_MODE=true`, a dummy `TELEGRAM_BOT_TOKEN` and dummy Google credentials;
-  the e2e server sets these itself.
+- Tests may assume a dummy `TELEGRAM_BOT_TOKEN` and dummy Google credentials; the e2e server sets
+  these itself.
 
 ## What is deliberately not tested here
 
@@ -62,5 +66,5 @@ and clears `DATABASE_URL`/`API_BASE_URL` so nothing reaches a real database or s
 
 ## Adding a test to CI
 
-Nothing to register: `bun test tests/unit`, `bun test tests/e2e` and `cd backend/rust && cargo test --workspace`
-discover `*.test.ts` automatically, and `bun run ci` runs all three.
+Nothing to register: each layer's folder is discovered automatically (`*.test.ts`), and `bun run ci`
+runs every layer.

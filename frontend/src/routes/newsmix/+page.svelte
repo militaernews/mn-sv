@@ -1,6 +1,6 @@
 <!-- src/routes/+page.svelte -->
 <script lang="ts">
-	import type { Channel } from '#mix/types';
+	import type { Channel } from '#lib/newsmix/types';
 	import { enhance } from '$app/forms';
 	import { navigating } from '$app/state';
 	import { onMount } from 'svelte';
@@ -11,10 +11,10 @@
 	import FluentErrorCircle24Regular from '~icons/fluent/error-circle-24-regular';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 	import IconTrash from '~icons/lucide/trash-2';
-	import { favoritesStore } from '#mix/stores/favorites.svelte';
-	import { channelLanguage } from '#mix/languages.js';
+	import { favoritesStore } from '#lib/newsmix/stores/favorites.svelte';
+	import { channelLanguage } from '#lib/newsmix/languages.js';
 	import type { PageData, ActionData } from './$types';
-	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
+	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 
 	interface Props {
 		data: PageData;

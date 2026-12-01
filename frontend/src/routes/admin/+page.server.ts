@@ -11,7 +11,7 @@ import {
 	type IdentityRoleRow
 } from '#lib/server/data/dataApi.js';
 import { readAdminTelemetry, track } from '#lib/server/telemetry/telemetry.js';
-import { getUser, updateUser } from '#mix/server/newsmixApi.js';
+import { getUser, updateUser } from '#lib/server/newsmix/newsmixApi.js';
 import { SITE_URL } from '#lib/site.js';
 
 export const prerender = false;

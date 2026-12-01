@@ -3,7 +3,7 @@
 	import { enhance } from '$app/forms';
 	import FluentEmojiCheckMark from '~icons/fluent-emoji/check-mark';
 	import FluentEmojiCrossMark from '~icons/fluent-emoji/cross-mark';
-	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
+	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import { formatDateTime } from '#lib/date.js';
 
 	let { data } = $props();

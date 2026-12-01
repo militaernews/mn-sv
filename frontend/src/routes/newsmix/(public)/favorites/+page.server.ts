@@ -1,7 +1,7 @@
 // src/routes/favorites/+page.server.ts
 import type { PageServerLoad } from './$types';
-import { listSourcesByIds } from '#mix/server/newsmixApi';
-import { getAvatarUrlsByFileIds } from '#mix/server/backblaze';
+import { listSourcesByIds } from '#lib/server/newsmix/newsmixApi';
+import { getAvatarUrlsByFileIds } from '#lib/server/newsmix/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async ({ url, locals }) => {

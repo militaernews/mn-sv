@@ -5,11 +5,11 @@
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
-	import { favoritesStore } from '#mix/stores/favorites.svelte';
-	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
+	import { favoritesStore } from '#lib/newsmix/stores/favorites.svelte';
+	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 
 	import type { PageData } from './$types';
-	import type { Channel } from '#mix/types';
+	import type { Channel } from '#lib/newsmix/types';
 
 	interface Props {
 		data: PageData;
