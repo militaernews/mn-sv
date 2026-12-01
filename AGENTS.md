@@ -4,7 +4,13 @@
 
 Write everything in English: code, comments, commit messages, docs and replies. German appears only in user-facing translations (`messages/de.json`, German legal and doc pages).
 
-## Commit messages
+## Commits and pushing
+
+Commit in small, logical steps, but **do not push after every commit**. Pushing `main` deploys the
+site, so push once a batch of related work is finished and verified (`bun run ci` passes), not per
+commit.
+
+### Commit messages
 
 Every commit must use this exact format:
 
