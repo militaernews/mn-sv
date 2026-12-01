@@ -574,6 +574,31 @@ describe('telemetry', () => {
 	});
 });
 
+describe('role changes', () => {
+	test('a revoked admin pass loses its rights at the next check', async () => {
+		// The role store holds nothing for this id: the old admin pass is stale.
+		const response = await request('/api/me', { headers: { cookie: cookie('admin', 301) } });
+		expect(await response.json()).toMatchObject({ role: 'free', rights: [] });
+		expect(response.headers.get('set-cookie')).toContain('mn-access=;');
+	});
+
+	test('a granted role takes effect without a new login', async () => {
+		roles.set('tg:302', 'editor');
+		const response = await request('/api/me', { headers: { cookie: sessionCookie(302) } });
+		const body = await response.json();
+		expect(body.role).toBe('editor');
+		expect(body.rights).toContain('brand');
+		expect(body.rights).not.toContain('admin');
+		expect(response.headers.get('set-cookie')).toContain('mn-access=');
+	});
+
+	test('a purchased pass survives without any stored role', async () => {
+		const response = await request('/api/me', { headers: { cookie: cookie('max', 303) } });
+		expect(await response.json()).toMatchObject({ role: 'max' });
+		expect(response.headers.get('set-cookie')).toBeNull();
+	});
+});
+
 describe('referrals', () => {
 	test('a signed-in visitor without a pass is counted as invited', async () => {
 		const visitor = sessionCookie(555, 'visitor');
