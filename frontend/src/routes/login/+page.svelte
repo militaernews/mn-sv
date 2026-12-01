@@ -5,6 +5,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { viewer } from '#lib/viewer.svelte.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -44,9 +45,8 @@
 		clearInterval(timer);
 		timer = setInterval(async () => {
 			try {
-				const response = await fetch('/api/me');
-				const result = (await response.json()) as { user: unknown };
-				if (result.user) {
+				await viewer.refresh();
+				if (viewer.signedIn) {
 					clearInterval(timer);
 					await goto(next);
 					return;
