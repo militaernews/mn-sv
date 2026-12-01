@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import IconMenu from '~icons/lucide/menu';
@@ -80,7 +81,7 @@
 				class="mr-auto flex items-center gap-2.5 font-extrabold text-[var(--strong)]"
 				onclick={() => (menuOpen = false)}
 			>
-				<img
+				<LoadingImage
 					src="/img/channels/MilitaerNews.webp"
 					alt=""
 					width="32"

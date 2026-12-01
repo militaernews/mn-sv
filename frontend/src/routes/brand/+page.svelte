@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconDownload from '~icons/lucide/download';
 	import IconFileArchive from '~icons/lucide/file-archive';
@@ -220,7 +221,7 @@
 				<div
 					class="mt-5 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-2)] p-3"
 				>
-					<img src={pngUrl} alt="Brand preview" class="mx-auto max-h-80 w-auto" />
+					<LoadingImage src={pngUrl} alt="Brand preview" class="mx-auto max-h-80 w-auto" block />
 					<div class="mt-3 flex flex-wrap gap-2">
 						<a class="btn btn-sm" href={svgUrl} download={`mn-${variant}.svg`}>{s('brandSvg')}</a>
 						<a class="btn btn-primary btn-sm" href={pngUrl} download={`mn-${variant}.png`}

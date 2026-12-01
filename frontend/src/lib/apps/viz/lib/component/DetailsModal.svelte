@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconExternal from '~icons/lucide/external-link';
 	import IconChat from '~icons/lucide/message-circle';
 	import IconLanguages from '~icons/lucide/languages';
@@ -66,11 +67,12 @@
 			</div>
 
 			<div class="overflow-hidden panel-muted">
-				<img
+				<LoadingImage
 					src={details.thumb_url}
 					class="h-auto max-h-[50vh] w-full object-contain"
 					alt="Thumbnail from {channelLabel(link)}"
 					onerror={handleImageError}
+					block
 				/>
 			</div>
 

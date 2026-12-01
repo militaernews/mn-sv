@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import { formatDate } from '#viz/util';
 	import { channelLabel, primaryLink, type SearchHit } from '#viz/SearchHit';
 	import Badge from '#viz/component/ui/Badge.svelte';
@@ -42,11 +43,12 @@
 	onkeydown={handleKeydown}
 >
 	<div class="relative aspect-[4/3] overflow-hidden">
-		<img
+		<LoadingImage
 			src={result.thumb_url}
 			class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
 			alt="Search result from {channelLabel(link)}"
 			loading="lazy"
+			block
 			onerror={handleImageError}
 		/>
 
