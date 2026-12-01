@@ -104,7 +104,7 @@ describe('Newsmix data API client', () => {
 	test('API failures are surfaced instead of silently returning empty data', async () => {
 		globalThis.fetch = (async () => ({ ok: false, status: 500 })) as typeof fetch;
 		const { listSources } = await import('#lib/server/newsmix/newsmixApi.js');
-		expect(listSources()).rejects.toThrow('Newsmix data API GET');
+		await expect(listSources()).rejects.toThrow('Newsmix data API GET');
 	});
 
 	test('uses concrete write endpoints with the right methods', async () => {
