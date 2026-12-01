@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import { network as loadNetwork } from '#mix/server/newsmixApi';
 import { logError } from '#lib/server/core/errorLog.js';
 import { cached } from '#lib/server/core/cache.js';
+import { networkNode } from '#mix/server/visibility.js';
 
 interface EdgeRow {
 	citing_id: number;
@@ -13,7 +14,8 @@ interface StatRow {
 	posts: number;
 }
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
+	const isAdmin = locals.user?.isAdmin ?? false;
 	try {
 		const {
 			channels,
@@ -30,14 +32,15 @@ export const load: PageServerLoad = async () => {
 			cited.set(edge.cited_id, (cited.get(edge.cited_id) ?? 0) + edge.weight);
 			citing.set(edge.citing_id, (citing.get(edge.citing_id) ?? 0) + edge.weight);
 		}
-		const nodes = channels.map((channel: any) => ({
-			...channel,
-			channelId: Number(channel.channelId),
-			rating: channel.rating ?? 0,
-			posts: stats.get(Number(channel.channelId)) ?? 0,
-			cited: cited.get(Number(channel.channelId)) ?? 0,
-			citing: citing.get(Number(channel.channelId)) ?? 0
-		}));
+		// Only public fields leave the server; the rating is added for admins.
+		const nodes = channels.map((channel) => {
+			const id = Number(channel.channelId);
+			return networkNode(
+				channel as unknown as Record<string, unknown>,
+				{ posts: stats.get(id) ?? 0, cited: cited.get(id) ?? 0, citing: citing.get(id) ?? 0 },
+				isAdmin
+			);
+		});
 		const ids = new Set(nodes.map((node) => node.channelId));
 		return {
 			nodes,
@@ -48,10 +51,11 @@ export const load: PageServerLoad = async () => {
 					cited: Number(edge.cited_id),
 					weight: Number(edge.weight)
 				})),
-			totals: { channels: nodes.length, citations: edges.length }
+			totals: { channels: nodes.length, citations: edges.length },
+			isAdmin
 		};
 	} catch (error) {
 		logError('newsmix network page: citation graph', error);
-		return { nodes: [], edges: [], totals: { channels: 0, citations: 0 } };
+		return { nodes: [], edges: [], totals: { channels: 0, citations: 0 }, isAdmin };
 	}
 };
