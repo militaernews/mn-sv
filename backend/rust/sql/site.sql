@@ -9,6 +9,7 @@ create table if not exists mn_events (
   detail jsonb not null default '{}'::jsonb);
 create index if not exists mn_events_at_idx on mn_events (at desc);
 create index if not exists mn_events_kind_idx on mn_events (kind, at desc);
+create index if not exists mn_events_uid_idx on mn_events (uid, at desc);
 create table if not exists mn_editor_invites (
   code text primary key, telegram_id bigint not null, created_by bigint not null,
   created_at bigint not null, expires_at bigint not null,
