@@ -82,6 +82,18 @@ function newsmix(url: URL): Response | undefined {
 	return undefined;
 }
 
+/** Read-only account data the profile shows: no usage and no invites yet. */
+function account(url: URL, request: Request): Response | undefined {
+	if (request.method !== 'GET') return undefined;
+	switch (url.pathname) {
+		case '/usage':
+			return Response.json({ used: 0, exported: 0, usedAt: [] });
+		case '/referrals':
+			return Response.json({ invited: 0, converted: 0 });
+	}
+	return undefined;
+}
+
 /** Start the stub on `port`; `extra` handles anything a test needs beyond Newsmix. */
 export function startFakeDataApi(port: number, extra?: Handler) {
 	return Bun.serve({
@@ -90,7 +102,10 @@ export function startFakeDataApi(port: number, extra?: Handler) {
 		async fetch(request) {
 			const url = new URL(request.url);
 			return (
-				(await extra?.(url, request)) ?? newsmix(url) ?? new Response('not found', { status: 404 })
+				(await extra?.(url, request)) ??
+				newsmix(url) ??
+				account(url, request) ??
+				new Response('not found', { status: 404 })
 			);
 		}
 	});
