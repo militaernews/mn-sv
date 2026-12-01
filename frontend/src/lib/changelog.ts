@@ -51,6 +51,36 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'New docs: guides for every tool and bot grouped by topic, with a table of contents, previous and next links and copyable code. Old links still work.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The brand page is now an editor: preview logos, wordmarks and posters on light or dark backgrounds, adjust colours and sizes, and download single files or everything at once.'
+			},
+			{
+				scope: 'chart',
+				kind: 'added',
+				text: 'Chart and Geo use the watermark chosen on the brand page.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A redesigned admin area with an overview and separate pages for health, usage, access and gifts.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The social media toolkit has a tool finder: search all pages by tool, platform or what you have, and values you type fill every matching field.'
+			},
+			{
+				scope: 'fwd',
+				kind: 'added',
+				text: 'Fwd loads links and statistics faster, accepts addresses without https:// and shows clicks for the last 14 days.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Images fade in over a soft shimmer while loading, and round logos are no longer drawn inside a square box.'
 			},
 			{
