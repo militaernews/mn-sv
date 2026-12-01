@@ -8,8 +8,10 @@
 	const config = $derived(
 		page.data?.watermark ? normalizeChartWatermark(page.data.watermark) : DEFAULT_CHART_WATERMARK
 	);
-	// The about link would collide with a watermark in the same corner, and "none" means unbranded.
-	const showLink = $derived(config.asset !== 'none' && config.position !== 'top-right');
+	// The about link would collide with a top-right watermark (mobile shows none), and "none" means unbranded.
+	const showLink = $derived(
+		config.asset !== 'none' && (isMobile || !config.positions.includes('top-right'))
+	);
 </script>
 
 {#if showLink}

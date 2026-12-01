@@ -9,7 +9,7 @@ import {
 	type BrandVariant,
 	type PosterWatermark
 } from '#lib/brandTemplate.js';
-import { WATERMARK_POSITIONS, type WatermarkPosition } from '#lib/brandWatermark.js';
+import { parseWatermarkPositions } from '#lib/brandWatermark.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 
 export async function POST({ request, cookies, locals }) {
@@ -92,9 +92,9 @@ export async function POST({ request, cookies, locals }) {
 		fontBuffer,
 		watermark,
 		watermarkData,
-		watermarkPosition: WATERMARK_POSITIONS.includes(body.watermarkPosition as WatermarkPosition)
-			? body.watermarkPosition
-			: undefined,
+		// Older clients send one `watermarkPosition`; newer ones a list of corners.
+		watermarkPositions:
+			parseWatermarkPositions(body.watermarkPositions ?? body.watermarkPosition) ?? undefined,
 		watermarkOpacity: number(body.watermarkOpacity),
 		background:
 			typeof body.background === 'string'

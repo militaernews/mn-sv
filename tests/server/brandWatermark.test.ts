@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { invalidate } from '#lib/server/core/cache.js';
 import { getChartWatermark, setChartWatermark } from '#lib/server/data/dataApi.js';
-import { DEFAULT_CHART_WATERMARK } from '#lib/brandWatermark.js';
+import { DEFAULT_CHART_WATERMARK, type ChartWatermark } from '#lib/brandWatermark.js';
 
 const originalFetch = globalThis.fetch;
 let calls: { url: string; method: string; body: string }[] = [];
@@ -25,11 +25,11 @@ describe('chart watermark setting', () => {
 		globalThis.fetch = originalFetch;
 	});
 
-	test('reads and normalises the stored value', async () => {
+	test('reads and normalises the stored value, including the old single corner', async () => {
 		mock(() => Response.json({ value: { asset: 'logo', position: 'top-right', opacity: 0.456 } }));
 		expect(await getChartWatermark()).toEqual({
 			asset: 'logo',
-			position: 'top-right',
+			positions: ['top-right'],
 			opacity: 0.46
 		});
 		expect(calls[0].url).toBe('http://data.test/setting?key=chart_watermark');
@@ -64,13 +64,14 @@ describe('chart watermark setting', () => {
 			return Response.json({ value: stored });
 		});
 		expect((await getChartWatermark()).asset).toBe('wordmark');
-		const saved = await setChartWatermark({ asset: 'none', position: 'top-left', opacity: 0.5 });
-		expect(saved).toEqual({ asset: 'none', position: 'top-left', opacity: 0.5 });
+		const corners: ChartWatermark['positions'] = ['bottom-right', 'top-left'];
+		const saved = await setChartWatermark({ asset: 'none', positions: corners, opacity: 0.5 });
+		expect(saved).toEqual({ asset: 'none', positions: corners, opacity: 0.5 });
 		const post = calls.find((call) => call.method === 'POST');
 		expect(post?.url).toBe('http://data.test/setting');
 		expect(JSON.parse(post?.body ?? '{}')).toEqual({
 			key: 'chart_watermark',
-			value: { asset: 'none', position: 'top-left', opacity: 0.5 }
+			value: { asset: 'none', positions: corners, opacity: 0.5 }
 		});
 		expect((await getChartWatermark()).asset).toBe('none');
 	});

@@ -9,7 +9,9 @@
 	const config = $derived(
 		page.data?.watermark ? normalizeChartWatermark(page.data.watermark) : DEFAULT_CHART_WATERMARK
 	);
-	const showLink = $derived(config.asset !== 'none' && config.position !== 'top-right');
+	const showLink = $derived(
+		config.asset !== 'none' && (isMobile || !config.positions.includes('top-right'))
+	);
 </script>
 
 {#if showLink}
