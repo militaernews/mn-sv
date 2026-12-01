@@ -24,6 +24,8 @@ jobs:
             bin: mn-data-api
           - name: mn-gateway
             bin: mn-gateway
+          - name: tartar
+            bin: tartar-rs
           - name: mn-mcp
             bin: mn-mcp
           - name: mn-bot

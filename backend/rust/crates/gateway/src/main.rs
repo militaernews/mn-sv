@@ -22,11 +22,19 @@ struct GatewayState {
     client: Client,
     data_url: String,
     viz_url: String,
+    tartar_url: String,
 }
 
-/// viz-rs owns these path prefixes; everything else belongs to the data API.
-fn is_viz_path(path: &str) -> bool {
-    path == "/healthz" || path.starts_with("/api/") || path.starts_with("/thumbs/")
+/// Choose the upstream by path. fwd's public short links (/s/*) and data API
+/// routes stay on the data service; viz and tartar own their prefixes.
+fn service_for(path: &str) -> &'static str {
+    if path.starts_with("/tartar/") || path == "/tartar" {
+        "tartar"
+    } else if path == "/healthz" || path.starts_with("/api/") || path.starts_with("/thumbs/") {
+        "viz"
+    } else {
+        "data"
+    }
 }
 
 fn join(base: &str, uri: &Uri) -> String {
@@ -57,15 +65,11 @@ fn forward_headers(headers: &HeaderMap) -> HeaderMap {
 async fn proxy(State(state): State<Arc<GatewayState>>, request: Request) -> Response {
     let path = request.uri().path().to_string();
     let method = request.method().clone();
-    let service = if is_viz_path(&path) {
-        "viz"
-    } else {
-        "data"
-    };
-    let target = if service == "viz" {
-        &state.viz_url
-    } else {
-        &state.data_url
+    let service = service_for(&path);
+    let target = match service {
+        "viz" => &state.viz_url,
+        "tartar" => &state.tartar_url,
+        _ => &state.data_url,
     };
     let url = join(target, &request.uri());
     let headers = forward_headers(request.headers());
@@ -127,13 +131,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn routes_viz_paths_only() {
-        assert!(is_viz_path("/api/search/text"));
-        assert!(is_viz_path("/thumbs/key"));
-        assert!(is_viz_path("/healthz"));
-        assert!(!is_viz_path("/usage"));
-        assert!(!is_viz_path("/newsmix/submissions"));
-        assert!(!is_viz_path("/health"));
+    fn routes_each_service() {
+        assert_eq!(service_for("/api/search/text"), "viz");
+        assert_eq!(service_for("/thumbs/key"), "viz");
+        assert_eq!(service_for("/healthz"), "viz");
+        assert_eq!(service_for("/tartar/health"), "tartar");
+        assert_eq!(service_for("/tartar/reports"), "tartar");
+        assert_eq!(service_for("/usage"), "data");
+        assert_eq!(service_for("/newsmix/submissions"), "data");
+        assert_eq!(service_for("/s/42"), "data");
     }
 
     #[test]
@@ -165,6 +171,7 @@ async fn main() -> anyhow::Result<()> {
         client: Client::builder().build()?,
         data_url: env::var("DATA_API_URL").unwrap_or_else(|_| "http://mn-data:3793".into()),
         viz_url: env::var("VIZ_API_URL").unwrap_or_else(|_| "http://viz-rs:8080".into()),
+        tartar_url: env::var("TARTAR_API_URL").unwrap_or_else(|_| "http://tartar:3795".into()),
     });
 
     let port: u16 = env::var("PORT")

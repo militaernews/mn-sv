@@ -1,47 +1,87 @@
 /** Centralised error logging: one structured entry per error, per request.
  *
  * Inspired by psyops-sv's ErrorLogger: a single place records the error type,
- * message and context instead of scattered, duplicated console.error calls.
- * Every request carries an id (set in hooks.server.ts), so repeated reports of
- * the same failure within one request are collapsed into one log entry.
+ * message, context and full detail instead of scattered console.error calls.
+ * The current request id travels via AsyncLocalStorage, so a backend error
+ * deep in a data client is logged with the same id as the page that caused it.
  */
+
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 type Detail = Record<string, unknown>;
 interface Reported {
 	context: string;
 	error: string;
 	status?: number;
+	detail?: Detail;
 }
 
+const storage = new AsyncLocalStorage<string>();
 const seen = new Map<string, Reported>();
 const MAX_SEEN = 500;
 
-function key(requestId: string, context: string, error: string): string {
-	return `${requestId}|${context}|${error}`;
+/** Run work with a request id that every nested logError call can read. */
+export function withRequestId<T>(requestId: string, work: () => T): T {
+	return storage.run(requestId, work);
 }
 
-/** Log an error once (per request id, context and message). Returns its request id. */
+export const currentRequestId = () => storage.getStore() ?? 'site';
+
+function key(requestId: string, context: string, error: string, detail?: Detail): string {
+	return `${requestId}|${context}|${error}|${detail ? JSON.stringify(detail) : ''}`;
+}
+
+/** Redact known secrets from anything we are about to log. */
+export function redact(value: unknown): unknown {
+	if (typeof value !== 'string') return value;
+	let text = value;
+	for (const name of [
+		'TELEGRAM_BOT_TOKEN',
+		'BACKEND_API_KEY',
+		'SESSION_SECRET',
+		'GITHUB_TOKEN',
+		'GOOGLE_CLIENT_SECRET',
+		'VAPID_PRIVATE_KEY'
+	]) {
+		const secret = process.env[name];
+		if (secret && secret.length > 3) text = text.split(secret).join('[redacted]');
+	}
+	return text.replace(/Bearer\s+[A-Za-z0-9._-]{8,}/gi, 'Bearer [redacted]');
+}
+
+/** Log an error once (per request id, context, message and detail). */
 export function logError(
 	context: string,
 	error: unknown,
 	options: { requestId?: string; status?: number; detail?: Detail } = {}
 ): string {
-	const requestId = options.requestId ?? 'site';
+	const requestId = options.requestId ?? currentRequestId();
 	const message = error instanceof Error ? error.message : String(error);
-	const dedupe = key(requestId, context, message);
+	const detail = options.detail ? (redact(options.detail) as Detail) : undefined;
+	const dedupe = key(requestId, context, message, detail);
 	if (seen.has(dedupe)) return requestId;
 	if (seen.size >= MAX_SEEN) seen.delete(seen.keys().next().value!);
-	seen.set(dedupe, { context, error: message, status: options.status });
+	seen.set(dedupe, { context, error: message, status: options.status, detail });
 
+	const stack =
+		error instanceof Error
+			? error.stack
+					?.split('\n')
+					.slice(1, 6)
+					.map((l) => l.trim())
+			: undefined;
+	const cause = error instanceof Error && error.cause ? String(error.cause) : undefined;
 	const entry = {
 		level: 'error',
 		service: 'mn-sv',
 		requestId,
 		context,
 		errorType: error instanceof Error ? error.name : 'Error',
-		message,
+		message: redact(message),
 		...(options.status ? { status: options.status } : {}),
-		...(options.detail ? { detail: options.detail } : {}),
+		...(stack?.length ? { stack } : {}),
+		...(cause ? { cause } : {}),
+		...(detail ? { detail } : {}),
 		at: new Date().toISOString()
 	};
 	console.error(JSON.stringify(entry));
@@ -50,9 +90,15 @@ export function logError(
 
 /** Backend errors already know their method, path and status. */
 export function logBackendError(context: string, error: unknown, requestId?: string): string {
-	const status =
-		error instanceof Error
-			? Number(error.message.match(/: (\d{3})$/)?.[1]) || undefined
+	const detail =
+		error instanceof Error && 'detail' in error
+			? ((error as Error & { detail: Detail }).detail ?? undefined)
 			: undefined;
-	return logError(context, error, { requestId, status });
+	const status =
+		typeof detail?.status === 'number'
+			? detail.status
+			: error instanceof Error
+				? Number(error.message.match(/: (\d{3})$/)?.[1]) || undefined
+				: undefined;
+	return logError(context, error, { requestId, status, detail });
 }

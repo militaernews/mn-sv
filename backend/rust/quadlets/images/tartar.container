@@ -1,0 +1,20 @@
+[Unit]
+Description="tartar spammer blacklist (Rust image from CI)"
+After=local-fs.target network-online.target pgnet-network.service
+Wants=pgnet-network.service
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/tartar:latest
+ContainerName=tartar
+EnvironmentFile=%h/projects/tartar-rs/.env
+Environment=RUST_LOG=info
+Environment=TARTAR_PORT=3795
+PublishPort=127.0.0.1:3795:3795
+Network=pgnet.network
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

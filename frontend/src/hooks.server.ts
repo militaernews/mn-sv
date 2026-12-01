@@ -5,7 +5,7 @@ import { ACCESS_COOKIE, readAccess } from '#lib/server/auth/access.js';
 import { readSession } from '#lib/server/auth/auth.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
-import { logError } from '#lib/server/core/errorLog.js';
+import { logError, withRequestId } from '#lib/server/core/errorLog.js';
 
 const PROTECTED = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
 const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
@@ -96,7 +96,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	const response = await resolve(event);
+	const response = await withRequestId(requestId, () => resolve(event));
 	response.headers.set('x-request-id', requestId);
 	if (response.status < 400 && APPS.some((base) => path === base || path.startsWith(`${base}/`))) {
 		await track(event.request, event.cookies, 'app_open', path);
