@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import IconChevronDown from '~icons/lucide/chevron-down';
+	import IconLock from '~icons/lucide/lock';
 	import IconMenu from '~icons/lucide/menu';
 	import IconSettings from '~icons/lucide/settings';
 	import IconShield from '~icons/lucide/shield';
@@ -75,7 +76,12 @@
 			/>
 		{/if}
 		<span class="min-w-0">
-			<span class="block text-sm font-bold text-[var(--strong)]">{text.name}</span>
+			<span class="flex items-center gap-1 text-sm font-bold text-[var(--strong)]">
+				{text.name}
+				{#if tool.requiresLogin}
+					<IconLock class="size-3 text-[var(--muted)]" role="img" aria-label={m.uiNeedsLogin()} />
+				{/if}
+			</span>
 			{#if !compact}
 				<span class="block truncate text-xs text-[var(--muted)]">{text.tagline}</span>
 			{/if}
