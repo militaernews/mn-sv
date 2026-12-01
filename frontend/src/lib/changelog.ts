@@ -14,6 +14,31 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-01',
+		changes: [
+			{
+				kind: 'added',
+				text: 'fwd: a URL shortener for Pro, Max, editors and admins, with click statistics and link management in the browser and Militärbot.'
+			},
+			{
+				kind: 'added',
+				text: 'One backend gateway serves the data API, viz-rs and fwd behind a single URL.'
+			},
+			{
+				kind: 'added',
+				text: 'Rust services can be tested against a separate TEST_DATABASE_URL selected with MN_ENV=test.'
+			},
+			{
+				kind: 'added',
+				text: 'tartar-rs and fwd-rs joined the Rust workspace; both source repos are archived.'
+			},
+			{
+				kind: 'fixed',
+				text: 'All backend calls now go through one client with centralised, one-per-error logging.'
+			}
+		]
+	},
+	{
 		date: '2026-11-30',
 		changes: [
 			{

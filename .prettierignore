@@ -10,3 +10,6 @@ tg-nn
 todo
 backend/rust/target
 backend/rust/viz
+
+backend/rust/tartar/brand/brand.json
+backend/rust/fwd/
