@@ -11,6 +11,7 @@ from pyrogram.types import Message
 
 from bot.chat_dump import dump_chats
 from bot.collector.channel_stats import channel_stats_loop
+from bot.collector.crawl import crawl_loop
 from bot.config import CHANNEL_BACKUP, PASSWORD, CONTAINER, LOG_GROUP_ID, ADMINS
 from bot.db import get_accounts, get_source_ids_by_api_id, set_post, get_post, DBPool
 from bot.db_cache import get_cache
@@ -124,6 +125,7 @@ async def main():
 
     accounts = await get_accounts()
     apps = []
+    clients_by_api_id = {}
 
     for a in accounts:
         logging.info(f"Starting Collector: {a.name}")
@@ -146,6 +148,7 @@ async def main():
                 await log_error(client, e, f"[collector] /chats for {client.name}")
 
         apps.append(app)
+        clients_by_api_id[a.api_id] = app
 
         sources = await get_source_ids_by_api_id(a.api_id)
         if not sources:
@@ -201,6 +204,8 @@ async def main():
         asyncio.create_task(heartbeat(app))
     # One account is enough to read public channels.
     asyncio.create_task(channel_stats_loop(apps[0]))
+    # Each source is crawled by the account that follows it.
+    asyncio.create_task(crawl_loop(clients_by_api_id, apps[0]))
 
     try:
         await compose(apps)
