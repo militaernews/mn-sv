@@ -12,6 +12,21 @@
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	const title = $derived(s('changelogTitle'));
 	const description = $derived(s('changelogText'));
+
+	const SCOPE_NAMES: Record<string, string> = {
+		newsmix: 'Newsmix',
+		viz: 'Viz',
+		chart: 'Chart',
+		geo: 'Geo',
+		fwd: 'fwd',
+		backend: 'Backend'
+	};
+	const scopeLabel = (scope: string) =>
+		scope === 'general'
+			? s('changelogScopeGeneral')
+			: scope === 'bots'
+				? s('changelogScopeBots')
+				: (SCOPE_NAMES[scope] ?? scope);
 </script>
 
 {#key localeState.value}
@@ -32,29 +47,33 @@
 					<h2 class="text-lg font-extrabold text-[var(--accent)]">
 						{formatDate(release.date)}
 					</h2>
-					<div class="mt-4 space-y-5">
-						{#each release.groups as group (group.kind)}
-							<div>
-								<h3
-									class="mb-2 inline-block rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
-								>
-									{group.kind === 'added' ? s('changelogAdded') : s('changelogFixed')}
+					<div class="mt-4 space-y-6">
+						{#each release.scopes as group (group.scope)}
+							<section id="{release.date}-{group.scope}" data-scope={group.scope}>
+								<h3 class="text-base font-extrabold text-[var(--strong)]">
+									{scopeLabel(group.scope)}
 								</h3>
-								<ul class="space-y-2 text-sm">
-									{#each group.changes as change (change.text)}
-										<li class="flex gap-2.5 leading-relaxed text-[var(--muted)]">
-											<span
-												class="badge badge-sm {change.kind === 'added'
+								<div class="mt-2 space-y-3">
+									{#each group.kinds as kindGroup (kindGroup.kind)}
+										<div>
+											<h4
+												class="badge badge-sm {kindGroup.kind === 'added'
 													? 'badge-success'
-													: 'badge-warning'} shrink-0"
+													: 'badge-warning'} font-bold"
 											>
-												{change.kind === 'added' ? s('changelogAdded') : s('changelogFixed')}
-											</span>
-											<span>{change.text}</span>
-										</li>
+												{kindGroup.kind === 'added' ? s('changelogAdded') : s('changelogFixed')}
+											</h4>
+											<ul
+												class="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--muted)] marker:text-[var(--accent)]"
+											>
+												{#each kindGroup.changes as change (change.text)}
+													<li>{change.text}</li>
+												{/each}
+											</ul>
+										</div>
 									{/each}
-								</ul>
-							</div>
+								</div>
+							</section>
 						{/each}
 					</div>
 				</section>
