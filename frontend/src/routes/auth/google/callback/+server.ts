@@ -3,7 +3,7 @@ import { loginError, safeNext } from '#lib/server/auth/authFlow.js';
 import { createSession, verifyGoogleState } from '#lib/server/auth/auth.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
-import { logError } from '#lib/server/core/errorLog.js';
+import { log, logError } from '#lib/server/core/errorLog.js';
 
 export const prerender = false;
 
@@ -37,9 +37,9 @@ export async function GET({ url, cookies, request }) {
 				headers: { authorization: `Bearer ${tokens.access_token}` }
 			});
 			if (info.ok) profile = await info.json();
-			else console.error(`[auth] Google userinfo failed: ${info.status}`);
+			else log('warn', 'auth', `Google userinfo failed: ${info.status}`);
 		} else {
-			console.error(`[auth] Google token exchange failed: ${response.status}`);
+			log('warn', 'auth', `Google token exchange failed: ${response.status}`);
 		}
 	} catch (error) {
 		logError('[auth] Google token exchange error', error);

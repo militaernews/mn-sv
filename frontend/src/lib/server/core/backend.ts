@@ -6,7 +6,7 @@
  * about base URLs, credentials, timeouts and proxy error handling lives here.
  */
 
-import { logBackendError, logError } from './errorLog.js';
+import { log, logBackendError, logError } from './errorLog.js';
 
 const env = process.env;
 
@@ -136,6 +136,7 @@ export async function backendJson<T = unknown>(
 		logBackendError(label, error);
 		throw error;
 	}
+	log('debug', label, `${method} ${path} ${response.status}`, { durationMs });
 	try {
 		return (await response.json()) as T;
 	} catch (err) {
