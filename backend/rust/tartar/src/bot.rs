@@ -123,14 +123,14 @@ pub async fn callback_handler(
     bot: DefaultParseMode<Bot>,
     pool: Pool<Postgres>,
 ) -> Result<(), RequestError> {
-    println!("click");
+    tracing::debug!("callback clicked");
 
     if let (Some(report), Some(message)) = (q.data, q.message) {
         let Some(message) = message.regular_message() else { return Ok(()) };
         let ban: char = report.chars().next().unwrap();
         let report_id: i32 = report[1..report.len()].parse::<i32>().unwrap();
 
-        println!("ban: {} - id: {}", ban, report_id);
+        tracing::info!(%ban, report_id, "report decision");
 
         match ban {
             'y' => {

@@ -1,0 +1,22 @@
+[Unit]
+Description="mn-sv backend gateway (one URL for data API, viz-rs and tartar)"
+After=network-online.target pgnet-network.service mn-data.service viz-rs.service tartar.service
+Wants=pgnet-network.service
+Requires=mn-data.service viz-rs.service tartar.service
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/mn-gateway:latest
+ContainerName=mn-gateway
+Environment=DATA_API_URL=http://mn-data:3793
+Environment=VIZ_API_URL=http://viz-rs:8080
+Environment=TARTAR_API_URL=http://tartar:3795
+Environment=RUST_LOG=info
+PublishPort=3000:8080
+Network=pgnet.network
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target default.target
