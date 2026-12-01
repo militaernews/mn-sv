@@ -8,9 +8,14 @@ use teloxide::payloads::SendMessageSetters;
 use teloxide::prelude::{ChatId, Requester};
 use teloxide::types::{InlineKeyboardButton, InlineKeyboardMarkup};
 use teloxide::Bot;
+use tracing::{info, warn};
 
 use crate::error::AppError;
 use crate::models::{InputReport, Report};
+
+pub async fn health() -> axum::Json<serde_json::Value> {
+    axum::Json(serde_json::json!({ "ok": true, "service": "tartar" }))
+}
 
 pub async fn redirect_readme() -> Redirect {
     Redirect::to("https://github.com/PXNX/tarta-rs#readme")
@@ -56,11 +61,11 @@ pub async fn send_report(
         .fetch_all(&db_pool)
         .await?;
 
-    println!("Report length {}", reports.len());
+    info!(count = reports.len(), "pending reports");
 
     if !reports.is_empty() {
         for report in reports {
-            println!("{}", &report.id);
+            info!(id = report.id, "sending report");
 
             let keyboard = InlineKeyboardMarkup::new(vec![
                 vec![

@@ -6,7 +6,7 @@
  * about base URLs, credentials, timeouts and proxy error handling lives here.
  */
 
-import { logBackendError } from './errorLog.js';
+import { logBackendError, logError } from './errorLog.js';
 
 const env = process.env;
 
@@ -20,7 +20,7 @@ export interface BackendOptions extends RequestInit {
 export const backendConfigured = () => Boolean(env.API_BASE_URL);
 export const backendTokenConfigured = () => Boolean(env.BACKEND_API_KEY || env.TELEGRAM_BOT_TOKEN);
 
-function backendUrl(path: string, query: BackendOptions['query']): string {
+function backendUrl(path: string, query: BackendOptions['query']): URL {
 	const base = env.API_BASE_URL?.replace(/\/$/, '');
 	if (!base) throw new Error('API_BASE_URL is not configured');
 	const url = new URL(`${base}${path}`);
@@ -28,7 +28,7 @@ function backendUrl(path: string, query: BackendOptions['query']): string {
 		if (value !== undefined && value !== null && value !== '')
 			url.searchParams.set(key, String(value));
 	}
-	return url.toString();
+	return url;
 }
 
 function backendHeaders(options: BackendOptions): Record<string, string> {
@@ -49,6 +49,35 @@ function backendHeaders(options: BackendOptions): Record<string, string> {
 	return headers;
 }
 
+/** An error that carries the full wire context: where the call went, what it
+ * sent, how long it took and what the backend replied. */
+export class BackendError extends Error {
+	readonly detail: Record<string, unknown>;
+	constructor(
+		message: string,
+		detail: {
+			method: string;
+			path: string;
+			url: string;
+			status?: number;
+			responseBody?: string;
+			durationMs: number;
+			body?: string;
+			cause?: string;
+		}
+	) {
+		super(message);
+		this.name = 'BackendError';
+		this.detail = {
+			...detail,
+			...(detail.status ? { status: detail.status } : {}),
+			...(detail.body ? { requestBody: detail.body.slice(0, 2000) } : {}),
+			...(detail.responseBody ? { responseBody: detail.responseBody.slice(0, 2000) } : {})
+		} as Record<string, unknown>;
+		if (detail.cause) this.cause = detail.cause;
+	}
+}
+
 /** Fetch a backend path with the shared URL, credentials and timeout.
  * `clientAddress` may be passed as a third argument for legacy call sites. */
 export function backendFetch(
@@ -58,7 +87,7 @@ export function backendFetch(
 ): Promise<Response> {
 	const opts = clientAddress ? { ...options, clientAddress } : options;
 	const { query, clientAddress: _clientAddress, ...init } = opts;
-	return fetch(backendUrl(path, query), {
+	return fetch(backendUrl(path, query).toString(), {
 		...init,
 		headers: backendHeaders(opts),
 		signal: init.signal ?? AbortSignal.timeout(15_000)
@@ -71,13 +100,54 @@ export async function backendJson<T = unknown>(
 	options: BackendOptions = {},
 	label = 'Data API'
 ): Promise<T> {
-	const response = await backendFetch(path, options);
-	if (!response.ok) {
-		const error = new Error(`${label} ${options.method ?? 'GET'} ${path}: ${response.status}`);
+	const url = backendUrl(path, options.query).toString();
+	const method = options.method ?? 'GET';
+	const started = Date.now();
+	const body = typeof options.body === 'string' ? options.body : undefined;
+	let response: Response;
+	try {
+		response = await backendFetch(path, options);
+	} catch (err) {
+		const error = new BackendError(`${label} ${method} ${path}: transport failed`, {
+			method,
+			path,
+			url,
+			durationMs: Date.now() - started,
+			body,
+			cause: err instanceof Error ? (err.stack ?? err.message) : String(err)
+		});
 		logBackendError(label, error);
 		throw error;
 	}
-	return (await response.json()) as T;
+	const durationMs = Date.now() - started;
+	if (!response.ok) {
+		const text = typeof response.text === 'function' ? await response.text().catch(() => '') : '';
+		const error = new BackendError(`${label} ${method} ${path}: ${response.status}`, {
+			method,
+			path,
+			url,
+			status: response.status,
+			responseBody: text,
+			durationMs,
+			body
+		});
+		logBackendError(label, error);
+		throw error;
+	}
+	try {
+		return (await response.json()) as T;
+	} catch (err) {
+		const error = new BackendError(`${label} ${method} ${path}: invalid JSON`, {
+			method,
+			path,
+			url,
+			status: response.status,
+			durationMs: Date.now() - started,
+			cause: err instanceof Error ? err.message : String(err)
+		});
+		logBackendError(label, error);
+		throw error;
+	}
 }
 
 /** For +server.ts proxy routes: turn config or transport failures into a clean 502. */
@@ -90,7 +160,9 @@ export async function proxyToBackend(
 	try {
 		response = await backendFetch(path, options, clientAddress);
 	} catch (err) {
-		console.error(`proxy to ${path} failed:`, err);
+		logError(`proxy ${path}`, err, {
+			detail: { method: options.method ?? 'GET', path, clientAddress }
+		});
 		return Response.json({ error: 'Backend unreachable' }, { status: 502 });
 	}
 	return new Response(response.body, {

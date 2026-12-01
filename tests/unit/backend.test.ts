@@ -72,11 +72,55 @@ describe('shared backend client', () => {
 	});
 
 	test('surfaces a labelled error for a failed JSON call', async () => {
-		globalThis.fetch = (async () => ({ ok: false, status: 503 })) as typeof fetch;
+		globalThis.fetch = (async () => ({
+			ok: false,
+			status: 503,
+			text: async () => 'upstream on fire'
+		})) as typeof fetch;
 		const { backendJson } = await import('../../frontend/src/lib/server/core/backend.js');
 		await expect(backendJson('/health', {}, 'Newsmix data API')).rejects.toThrow(
 			'Newsmix data API GET /health: 503'
 		);
+	});
+
+	test('logs method, path, status, response body and duration on failure', async () => {
+		const { withRequestId } = await import('../../frontend/src/lib/server/core/errorLog.js');
+		const lines: string[] = [];
+		const original = console.error;
+		console.error = (line: string) => lines.push(line);
+		globalThis.fetch = (async () => ({
+			ok: false,
+			status: 500,
+			text: async () => 'insert failed: deadlock'
+		})) as typeof fetch;
+		try {
+			const { backendJson } = await import('../../frontend/src/lib/server/core/backend.js');
+			await withRequestId('req-42', async () => {
+				await expect(
+					backendJson('/event', { method: 'POST', body: '{"kind":"app_open"}' })
+				).rejects.toThrow();
+			});
+			expect(lines).toHaveLength(1);
+			const entry = JSON.parse(lines[0]);
+			expect(entry).toMatchObject({
+				requestId: 'req-42',
+				status: 500,
+				context: 'Data API',
+				errorType: 'BackendError'
+			});
+			expect(entry.detail).toMatchObject({
+				method: 'POST',
+				path: '/event',
+				status: 500,
+				responseBody: 'insert failed: deadlock',
+				requestBody: '{"kind":"app_open"}'
+			});
+			expect(entry.detail.url).toContain('/event');
+			expect(entry.detail.durationMs).toBeGreaterThanOrEqual(0);
+			expect(entry.stack.length).toBeGreaterThan(0);
+		} finally {
+			console.error = original;
+		}
 	});
 
 	test('proxy turns an unreachable backend into a clean 502', async () => {
