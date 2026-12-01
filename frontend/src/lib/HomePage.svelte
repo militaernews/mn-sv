@@ -3,6 +3,7 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconBook from '~icons/lucide/book-open';
+	import IconLock from '~icons/lucide/lock';
 	import IconSend from '~icons/lucide/send';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
@@ -98,6 +99,12 @@
 									<p class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
 										{text.audience}
 									</p>
+									{#if project.requiresLogin}
+										<p class="mt-0.5 flex items-center gap-1 text-xs text-[var(--muted)]">
+											<IconLock class="size-3" aria-hidden="true" />
+											{m.uiNeedsLogin()}
+										</p>
+									{/if}
 								</div>
 								{#if isExternal(project.href)}
 									<IconArrowUpRight class="tile-arrow" aria-hidden="true" />
