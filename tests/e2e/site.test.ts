@@ -266,8 +266,12 @@ describe('site routes', () => {
 	});
 	test('history API is limited to Max and admins', async () => {
 		const cookie = accessCookie('max', 42);
-		const denied = await fetch(`${origin}/viz/api/history/1`, { redirect: 'manual' });
-		expect(denied.status).toBe(403);
+		const anonymous = await fetch(`${origin}/viz/api/history/1`, { redirect: 'manual' });
+		expect(anonymous.status).toBe(401);
+		const pro = await request('/viz/api/history/1', {
+			headers: { cookie: accessCookie('pro', 42) }
+		});
+		expect(pro.status).toBe(403);
 		const allowed = await fetch(`${origin}/viz/api/history/1`, {
 			redirect: 'manual',
 			headers: { cookie }
@@ -412,14 +416,74 @@ describe('site routes', () => {
 		});
 	});
 
+	describe('viewer and rights', () => {
+		test('/api/me returns the user, role and named rights', async () => {
+			const anonymous = await (await request('/api/me')).json();
+			expect(anonymous).toMatchObject({ user: null, role: 'free', rights: [] });
+			const pro = await (
+				await request('/api/me', { headers: { cookie: accessCookie('pro', 42) } })
+			).json();
+			expect(pro).toMatchObject({ user: { sub: '42' }, role: 'pro', rights: ['apps'] });
+			const admin = await (
+				await request('/api/me', { headers: { cookie: accessCookie('admin', 42) } })
+			).json();
+			expect(admin.rights).toEqual(expect.arrayContaining(['apps', 'brand', 'moderate', 'admin']));
+		});
+
+		test('Newsmix APIs answer 401 anonymously and 403 without a plan', async () => {
+			expect((await request('/newsmix/api/favorites')).status).toBe(401);
+			const free = sessionCookie('free-user');
+			expect((await request('/newsmix/api/favorites', { headers: { cookie: free } })).status).toBe(
+				403
+			);
+			const paid = await request('/newsmix/api/favorites', {
+				headers: { cookie: accessCookie('pro', 42) }
+			});
+			expect(paid.status).toBe(200);
+		});
+
+		test('tampered cookies are cleared and treated as anonymous', async () => {
+			const response = await fetch(`${origin}/viz`, {
+				redirect: 'manual',
+				headers: { cookie: 'mn-session=forged.signature; mn-access=forged.signature' }
+			});
+			expect(response.status).toBe(302);
+			expect(response.headers.get('location')).toContain('/login?next=');
+			const cleared = response.headers.getSetCookie().join('\n');
+			expect(cleared).toContain('mn-session=;');
+			expect(cleared).toContain('mn-access=;');
+		});
+
+		test('a pass without a session never authenticates on its own', async () => {
+			const pass = accessCookie('admin', 42).split('; ')[1];
+			const response = await fetch(`${origin}/admin`, {
+				redirect: 'manual',
+				headers: { cookie: pass }
+			});
+			expect(response.status).toBe(302);
+			expect(response.headers.get('location')).toContain('/login?next=');
+		});
+	});
+
 	describe('access levels', () => {
 		test('admin area and telemetry are admin-only', async () => {
-			const denied = await request('/admin');
-			expect(denied.status).toBe(403);
-			const deniedApi = await request('/api/admin/telemetry');
-			expect(deniedApi.status).toBe(403);
-			expect((await request('/admin/health')).status).toBe(403);
-			expect((await request('/admin/gifts')).status).toBe(403);
+			// Anonymous visitors are sent to log in; APIs answer 401.
+			for (const route of ['/admin', '/admin/health', '/admin/gifts']) {
+				const denied = await fetch(`${origin}${route}`, { redirect: 'manual' });
+				expect(denied.status).toBe(302);
+				expect(denied.headers.get('location')).toBe(`/login?next=${encodeURIComponent(route)}`);
+			}
+			expect((await request('/api/admin/telemetry')).status).toBe(401);
+			// Signed in without the admin right: 403, never a redirect loop.
+			const pro = accessCookie('pro', 43);
+			const forbidden = await fetch(`${origin}/admin`, {
+				redirect: 'manual',
+				headers: { cookie: pro }
+			});
+			expect(forbidden.status).toBe(403);
+			expect((await request('/api/admin/telemetry', { headers: { cookie: pro } })).status).toBe(
+				403
+			);
 			const adminCookie = accessCookie('admin', 42);
 			expect((await request('/admin', { headers: { cookie: adminCookie } })).status).toBe(200);
 			expect((await request('/admin/health', { headers: { cookie: adminCookie } })).status).toBe(
