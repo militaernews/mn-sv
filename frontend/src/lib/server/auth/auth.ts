@@ -40,9 +40,8 @@ export function createSession(cookies: Cookies, user: Omit<AuthUser, 'exp'>) {
 	cookies.set(SESSION_COOKIE, `${body}.${sign(body)}`, cookiesOptions());
 }
 
-export function readSession(cookies: Cookies): AuthUser | null {
-	const token = cookies.get(SESSION_COOKIE);
-	if (!token) return null;
+export function verifySession(token: string | undefined | null, now = Date.now()): AuthUser | null {
+	if (!token || !secret()) return null;
 	const [body, signature] = token.split('.');
 	if (!body || !signature) return null;
 	const expected = Buffer.from(sign(body));
@@ -50,10 +49,24 @@ export function readSession(cookies: Cookies): AuthUser | null {
 	if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
 	try {
 		const user = JSON.parse(Buffer.from(body, 'base64url').toString()) as AuthUser;
-		return user.exp > Date.now() ? user : null;
+		if (typeof user?.sub !== 'string' || !user.sub) return null;
+		if (user.provider !== 'google' && user.provider !== 'telegram') return null;
+		return typeof user.exp === 'number' && user.exp > now ? user : null;
 	} catch {
 		return null;
 	}
+}
+
+export function readSession(cookies: Cookies): AuthUser | null {
+	return verifySession(cookies.get(SESSION_COOKIE));
+}
+
+/** Read the session and report whether a present cookie is expired or tampered with.
+ * Without a signing secret nothing can be judged, so nothing counts as stale. */
+export function readSessionCookie(cookies: Cookies): { user: AuthUser | null; stale: boolean } {
+	const token = cookies.get(SESSION_COOKIE);
+	const user = verifySession(token);
+	return { user, stale: Boolean(token && !user && secret()) };
 }
 
 export function clearSession(cookies: Cookies) {
