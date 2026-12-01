@@ -1,38 +1,12 @@
 import { requireAdmin } from '#lib/server/billing/admin.js';
-import { dataApiStatus, getHealth } from '#lib/server/data/dataApi.js';
-import { formatBytes, s3Usage } from '#lib/server/data/health.js';
+import { dataApiStatus, getHealth, getServiceStatus } from '#lib/server/data/dataApi.js';
 
 export const prerender = false;
 
-export const load = async ({ request, cookies }) => {
+/** Every source is optional: a failing service degrades its panel, never the page. */
+export const load = async ({ request, cookies, setHeaders }) => {
 	requireAdmin(request, cookies);
-	const [health, storage] = await Promise.all([getHealth(), s3Usage()]);
-	return {
-		db: health && {
-			bytes: health.dbBytes,
-			pretty: health.dbPretty,
-			version: health.postgresVersion.split(',')[0],
-			connections: health.connections,
-			tables: health.tables.map(([name, bytes]) => ({
-				name,
-				bytes,
-				pretty: formatBytes(bytes)
-			})),
-			at: health.at,
-			host: {
-				cpuPercent: health.host.cpuPercent,
-				uptimeSeconds: health.host.uptimeSeconds,
-				memory: health.host.memory && {
-					...health.host.memory,
-					pretty: formatBytes(health.host.memory.availableBytes)
-				},
-				disk: health.host.disk && {
-					...health.host.disk,
-					pretty: formatBytes(health.host.disk.freeBytes)
-				}
-			}
-		},
-		storage,
-		dataApi: dataApiStatus()
-	};
+	setHeaders({ 'cache-control': 'no-store' });
+	const [health, services] = await Promise.all([getHealth(), getServiceStatus()]);
+	return { health, services, config: dataApiStatus(), checkedAt: Date.now() };
 };
