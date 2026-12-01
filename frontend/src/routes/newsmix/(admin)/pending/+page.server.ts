@@ -1,4 +1,5 @@
 import { redirect } from '@sveltejs/kit';
+import { publicSource } from '#mix/server/visibility.js';
 import type { PageServerLoad, Actions } from './$types';
 import {
 	deletePendingCreation,
@@ -32,6 +33,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		pendingEdits: edits.map((item: any) => ({
 			...item,
+			// Non-admins only see their own edits, and only the public source fields.
+			source: isAdmin ? item.source : publicSource(item.source),
 			sourceAvatarUrl: item.source?.avatar ? (avatarUrls.get(item.source.avatar) ?? null) : null,
 			editAvatarUrl: item.editAvatarFile ? (avatarUrls.get(item.editAvatarFile.id) ?? null) : null
 		})),

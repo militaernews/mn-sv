@@ -73,19 +73,38 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				isSpread: channel.isSpread ?? true
 			};
 
-	const form = await superValidate(formData as any, valibot(channelSchema) as any);
-	const fd: any = form.data;
-
-	// Admin-only reference data. Account attachment is display-only here: only ptb-nn
-	// may add/remove a source's Telegram account, since that's what actually joins/leaves
-	// the channel. mix-sv just shows which account is currently attached.
 	const isAdmin = locals.user!.isAdmin;
+	// Editors without admin rights only see and submit the public fields; the
+	// rating, destination, flags and posting account never reach them.
+	if (!isAdmin) {
+		for (const key of [
+			'displayName',
+			'description',
+			'rating',
+			'destination',
+			'isActive',
+			'isSpread'
+		])
+			delete (formData as Record<string, unknown>)[key];
+	}
+	const form = await superValidate(formData as any, valibot(channelSchema) as any);
+
+	// Admin-only reference data. Account attachment is display-only here: only the
+	// collector bot may add/remove a source's Telegram account, since that's what
+	// actually joins/leaves the channel. The site just shows which one is attached.
 	const destinationOptions = isAdmin ? await listDestinations() : [];
-	const currentAccount = channel.apiId ? await getAccount(channel.apiId) : null;
+	const currentAccount = isAdmin && channel.apiId ? await getAccount(channel.apiId) : null;
 
 	return {
 		form,
-		channel,
+		channel: {
+			channelId: channel.channelId,
+			channelName: channel.channelName,
+			username: channel.username,
+			bias: channel.bias,
+			invite: channel.invite,
+			avatar: channel.avatar
+		},
 		pendingEdit,
 		isAdmin,
 		existingBloats: bloatPatterns,
