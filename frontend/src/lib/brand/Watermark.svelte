@@ -5,7 +5,8 @@
 		normalizeChartWatermark,
 		watermarkAspect,
 		watermarkSrc,
-		type ChartWatermark
+		type ChartWatermark,
+		type WatermarkPosition
 	} from '#lib/brandWatermark.js';
 
 	let {
@@ -30,30 +31,32 @@
 				: DEFAULT_CHART_WATERMARK)
 	);
 	const src = $derived(watermarkSrc(config.asset));
-	const corner = $derived(
-		{
-			'top-left': 'top-0 left-0 rounded-br-lg',
-			'top-right': 'top-0 right-0 rounded-bl-lg',
-			'bottom-left': 'bottom-0 left-0 rounded-tr-lg',
-			'bottom-right': 'bottom-0 right-0 rounded-tl-lg'
-		}[config.position]
-	);
+	const CORNERS: Record<WatermarkPosition, string> = {
+		'top-left': 'top-0 left-0 rounded-br-lg',
+		'top-right': 'top-0 right-0 rounded-bl-lg',
+		'bottom-left': 'bottom-0 left-0 rounded-tr-lg',
+		'bottom-right': 'bottom-0 right-0 rounded-tl-lg'
+	};
 </script>
 
 {#if src}
-	<div
-		class="pointer-events-none absolute z-10 px-3 py-2 {corner} {panel
-			? 'bg-[#06142a]'
-			: ''} {className}"
-		data-watermark={config.asset}
-	>
-		<img
-			{src}
-			alt="MilitärNews"
-			style:height="{height}px"
-			style:width="{height * watermarkAspect(config.asset)}px"
-			style:opacity={config.opacity}
-			draggable="false"
-		/>
-	</div>
+	{#each config.positions as position, index (position)}
+		<div
+			class="pointer-events-none absolute z-10 px-3 py-2 {CORNERS[position]} {panel
+				? 'bg-[#06142a]'
+				: ''} {className}"
+			data-watermark={config.asset}
+			data-corner={position}
+		>
+			<!-- One copy is enough for screen readers. -->
+			<img
+				{src}
+				alt={index === 0 ? 'MilitärNews' : ''}
+				style:height="{height}px"
+				style:width="{height * watermarkAspect(config.asset)}px"
+				style:opacity={config.opacity}
+				draggable="false"
+			/>
+		</div>
+	{/each}
 {/if}
