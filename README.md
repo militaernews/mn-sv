@@ -38,9 +38,16 @@ the test layout, conventions and what is intentionally verified outside CI.
 
 ## Brand editor
 
-The editor at `/brand` exports editable SVG and PNG. It places the green/white MilitärNews
-watermark in the bottom-right corner by default; watermark can be set to none, or to a custom image
-by Telegram admins (verified from the session/WebApp data on the server).
+`/brand` lists every brand asset (wordmarks, posters, logos, social images, channel avatars and app
+icons) with previews on light, dark and transparent backgrounds. The editor changes colours,
+background, size, padding, text and the poster watermark, and downloads SVG (text stays editable)
+or PNG at 512, 1024, 2048 px or a custom width. PNGs are rendered in the browser; if that fails the
+page falls back to `/api/brand/render`. "Download all" saves each asset as a separate file.
+
+The same page sets the watermark that Chart and Geo draw (asset, corner and opacity). It is stored
+in the data API under the `chart_watermark` setting (`GET`/`POST /setting`) and served through
+`/api/brand/config`; everyone reads it, only users with the brand right can change it. Without a
+stored value or a reachable backend the tools use the green/white wordmark in the bottom-left corner.
 
 ## Attributions
 
