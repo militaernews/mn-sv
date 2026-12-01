@@ -14,16 +14,17 @@ Every post appears first in the German main channel [@MilitaerNews](https://t.me
 
 ## The tools
 
-The tools run in the browser and, where it makes sense, as a Mini App inside Telegram. All of them need a [plan](plans.md).
+The tools run in the browser and, where it makes sense, as a Mini App inside Telegram. All of them except litfass need a [plan](plans.md).
 
-| Tool                  | What it is for                                    |
-| --------------------- | ------------------------------------------------- |
-| [Newsmix](newsmix.md) | Find, rate and submit Telegram channels           |
-| [viz](viz.md)         | Find out where a picture first appeared           |
-| [Geo](maps.md)        | Draw situation maps and download them as pictures |
-| [Chart](charts.md)    | Turn figures into a chart in the channel style    |
-| [SocMed](socmed.md)   | OSINT searches for social networks                |
-| [Fwd](fwd.md)         | Short links with click statistics                 |
+| Tool                  | What it is for                                                            |
+| --------------------- | ------------------------------------------------------------------------- |
+| [Newsmix](newsmix.md) | Find, rate and submit Telegram channels                                   |
+| [viz](viz.md)         | Find out where a picture first appeared                                   |
+| [Geo](maps.md)        | Draw situation maps and download them as pictures                         |
+| [Chart](charts.md)    | Turn figures into a chart in the channel style                            |
+| [SocMed](socmed.md)   | OSINT searches for social networks                                        |
+| [Fwd](fwd.md)         | Short links with click statistics                                         |
+| [litfass](litfass.md) | House adverts for your channels and bots (sign-in with Telegram, no plan) |
 
 ## The bots
 

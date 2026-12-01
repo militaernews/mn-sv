@@ -1,0 +1,100 @@
+---
+title: litfass
+description: House adverts for your channels, bots and web apps
+section: tools
+order: 7
+icon: sparkles
+app: /litfass
+---
+
+litfass shows adverts for your own channels, projects and partners in games, Mini Apps, bots and channels whose content fits. There is no ad network behind it and no tracking: the statistics are daily totals per advert and placement, without cookies, IP addresses or user profiles.
+
+You manage everything on [litfass](/litfass) here on the site or in [@litfass_advertisement_bot](https://t.me/litfass_advertisement_bot).
+
+> [!NOTE]
+> litfass needs a [sign-in](account.md) with **Telegram**. Adverts, placements and Stars belong to your Telegram account, so a Google sign-in is not enough.
+
+## Creating an advert
+
+1. Open [litfass](/litfass) and tap **New advert**.
+2. **Link**: the page or channel the advert leads to (https only), an emoji, and optionally a join task or a video.
+3. **Texts**: title, text and button label in English, and optionally in German and as an A/B variant.
+4. **Look**: card, banner or poster, the colours, the placements (rewarded, banner, chat) and the content categories.
+5. **Review** the preview and save.
+
+New adverts start paused. Open an advert under **Adverts** to edit it, publish it or delete it. **Boost** puts it in front for a while and costs Stars.
+
+Every advert is labelled **Anzeige** (advert), as German law requires.
+
+## Showing adverts
+
+A **placement** is a spot where adverts appear: a group or channel, a website or Mini App, or your own Telegram bot. Each placement has a feed URL that only carries adverts matching its content. Keep the feed URL to yourself, because it identifies your placement in the statistics.
+
+### In a group or channel
+
+1. [Add the bot](https://t.me/litfass_advertisement_bot?startgroup=new) to your group or channel.
+2. Make it an admin with permission to send messages.
+3. Send `/post` in the chat. An advert with a button appears. If nothing happens, there is no published advert yet.
+4. Send `/register` to the bot in a private chat to name the placement and pick its content.
+
+### On a website or in a Mini App
+
+Send `/register` to the bot and copy the feed URL from its reply. Install the package:
+
+```sh
+bun add github:militaernews/litfass#v0.2.1
+```
+
+Then pick an advert and render it. Views and clicks are reported automatically:
+
+```ts
+import {
+	createReporter,
+	eventUrl,
+	fetchFeed,
+	injectAdStyles,
+	pickAd,
+	renderAd
+} from '@militaernews/litfass';
+
+const feed = await fetchFeed(FEED_URL);
+const reporter = createReporter(eventUrl(FEED_URL));
+const ad = pickAd(feed, { placement: 'banner' });
+if (ad) {
+	injectAdStyles();
+	slot.append(renderAd(ad, { onClick: (ad) => reporter.report(ad, 'click') }));
+	reporter.report(ad, 'view');
+}
+```
+
+### In your own Telegram bot
+
+```sh
+pip install "litfass[telegram] @ https://github.com/militaernews/litfass/archive/refs/tags/v0.2.1.tar.gz#subdirectory=python"
+```
+
+```python
+from litfass import FrequencyCap, fetch_feed, pick_ad, report_events, send_ad
+
+CAP = FrequencyCap(max_views=1, window=6 * 3600)  # one advert per chat every six hours
+
+feed = await fetch_feed(FEED_URL)
+ad = pick_ad(feed, "chat")
+if ad and CAP.record(chat_id):
+    await send_ad(bot, chat_id, ad, lang)
+    await report_events(FEED_URL, [(ad.id, "view")])
+```
+
+## Placements
+
+**Placements** lists your placements with their feed key. There you decide whether free adverts may run, what a click costs and whether only boosted adverts appear.
+
+## Statistics
+
+**Statistics** shows views, clicks, rewarded views and the click rate for the last 7, 30 or 90 days, compared with the period before, as well as:
+
+- a daily trend and the funnel from view to reward,
+- the top adverts and the numbers per placement,
+- the last 14 days as a table.
+
+**Export CSV** downloads the daily numbers.
