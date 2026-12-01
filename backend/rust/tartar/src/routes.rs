@@ -2,13 +2,13 @@ use axum::extract::Path;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Redirect};
 use axum::{Extension, Json};
-use sqlx::{query, query_as, PgPool};
+use sqlx::PgPool;
 use teloxide::adaptors::DefaultParseMode;
 use teloxide::payloads::SendMessageSetters;
 use teloxide::prelude::{ChatId, Requester};
 use teloxide::types::{InlineKeyboardButton, InlineKeyboardMarkup};
 use teloxide::Bot;
-use tracing::{info, warn};
+use tracing::info;
 
 use crate::error::AppError;
 use crate::models::{InputReport, Report};

@@ -10,8 +10,9 @@ use axum::Json as AxumJson;
 use axum::Json;
 use serde_json::{json, Value};
 
-use crate::dbutil::{self, ApiResult, Rows};
+use crate::dbutil::{all, ApiResult};
 use crate::AppState;
+use mn_core::http;
 use sqlx::Row;
 
 type Params = HashMap<String, String>;
@@ -20,9 +21,6 @@ fn now() -> i64 {
     chrono::Utc::now().timestamp_millis()
 }
 
-async fn all(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<Rows> {
-    dbutil::all(state, sql, params).await
-}
 
 fn link_json(row: &sqlx::postgres::PgRow) -> Value {
     json!({
@@ -96,7 +94,7 @@ pub async fn list(State(state): State<Arc<AppState>>, Query(query): Query<Params
             .await?
         }
     };
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "links": rows.iter().map(link_json).collect::<Vec<_>>()
     })))
 }
@@ -160,7 +158,7 @@ pub async fn stats(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
         vec![],
     )
     .await?;
-    Ok(mn_core::http::ok(json!({
+    Ok(http::ok(json!({
         "links": totals[0].get::<i64, _>("links"),
         "clicks": totals[0].get::<i64, _>("clicks"),
         "perDay": per_day.iter().map(|r| json!({ "day": r.get::<String, _>("day"), "clicks": r.get::<i64, _>("clicks") })).collect::<Vec<_>>(),

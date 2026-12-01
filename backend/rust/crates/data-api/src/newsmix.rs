@@ -11,7 +11,9 @@ use serde_json::{json, Map, Value};
 use sqlx::Row;
 
 use crate::dbutil::{self, ApiResult, Param, Rows};
+use crate::dbutil::{all, execute};
 use crate::AppState;
+use mn_core::http;
 
 type Params = HashMap<String, String>;
 
@@ -41,13 +43,7 @@ fn writable(table: &str, values: &Map<String, Value>) -> Map<String, Value> {
         .map(|(key, value)| (key.clone(), value.clone())).collect()
 }
 
-async fn all(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<Rows> {
-    dbutil::all(state, sql, params).await
-}
 
-async fn write(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<u64> {
-    dbutil::execute(state, sql, params).await
-}
 
 /// sqlx sends every parameter with an explicit type, so bind values must
 /// match the target column (text does not compare to `integer`, nor assign
@@ -148,29 +144,29 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             }
             let where_clause = if clauses.is_empty() { String::new() } else { format!("where {}", clauses.join(" and ")) };
             let rows = all(&state, &format!("select {SOURCE_FIELDS} {SOURCE_JOINS} {where_clause} order by s.channel_name"), params).await?;
-            Ok(mn_core::http::ok(json!({"sources": rows_json(&rows)})))
+            Ok(http::ok(json!({"sources": rows_json(&rows)})))
         }
         "/newsmix/network" => {
             let channels = all(&state, "select s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
                 s.display_name AS \"displayName\", s.username, s.bias, s.rating from sources s where s.is_active = true", vec![]).await?;
             let edges = all(&state, "select citing_id, cited_id, weight from citation_edges", vec![]).await?;
             let stats = all(&state, "select channel_id, posts from channel_stats", vec![]).await?;
-            Ok(mn_core::http::ok(json!({"channels": rows_json(&channels), "edges": rows_json(&edges), "stats": rows_json(&stats)})))
+            Ok(http::ok(json!({"channels": rows_json(&channels), "edges": rows_json(&edges), "stats": rows_json(&stats)})))
         }
         "/newsmix/destinations" => {
             let rows = all(&state, "select channel_id AS \"channelId\", name, group_id AS \"groupId\", footer from destinations", vec![]).await?;
-            Ok(mn_core::http::ok(json!({"destinations": rows_json(&rows)})))
+            Ok(http::ok(json!({"destinations": rows_json(&rows)})))
         }
         "/newsmix/account" => {
             let id = one(&query, "id").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
             let rows = all(&state, "select account_id AS \"accountId\", api_id AS \"apiId\", name from accounts where account_id=$1", vec![json!(id)]).await?;
-            Ok(mn_core::http::ok(json!({"account": rows.first().map(dbutil::row_to_json)})))
+            Ok(http::ok(json!({"account": rows.first().map(dbutil::row_to_json)})))
         }
         "/newsmix/bloats" => {
             let id = one(&query, "channelId").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
             let rows = all(&state, "select pattern from bloats where channel_id=$1 order by pattern", vec![json!(id)]).await?;
             let patterns: Vec<String> = rows.iter().map(|row| row.get(0)).collect();
-            Ok(mn_core::http::ok(json!({"patterns": patterns})))
+            Ok(http::ok(json!({"patterns": patterns})))
         }
         "/newsmix/files" => {
             let rows = if let Some(key) = one(&query, "key") {
@@ -184,7 +180,7 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                     sqlx::query("select * from files where id = any($1)").bind(ids).fetch_all(&state.pool).await?
                 }
             } else { Vec::new() };
-            Ok(mn_core::http::ok(json!({"files": rows_json(&rows)})))
+            Ok(http::ok(json!({"files": rows_json(&rows)})))
         }
         "/newsmix/user" => {
             let (field, value) = if let Some(id) = one(&query, "telegramId") { ("telegram_id", id) }
@@ -193,16 +189,16 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             // telegram_id is bigint; id and email are text.
             let value = if field == "telegram_id" { json!(value.parse::<i64>().unwrap_or(0)) } else { json!(value) };
             let rows = all(&state, &format!("select * from users where {field}=$1"), vec![value]).await?;
-            Ok(mn_core::http::ok(json!({"user": rows.first().map(dbutil::row_to_json)})))
+            Ok(http::ok(json!({"user": rows.first().map(dbutil::row_to_json)})))
         }
         "/newsmix/session" => {
             let rows = all(&state, "select * from sessions where id=$1", vec![json!(one(&query, "id").unwrap_or(""))]).await?;
             let Some(session) = rows.first() else {
-                return Ok(mn_core::http::ok(json!({"session": Value::Null, "user": Value::Null})));
+                return Ok(http::ok(json!({"session": Value::Null, "user": Value::Null})));
             };
             let user_id = session.get::<String, _>("user_id");
             let users = all(&state, "select * from users where id=$1", vec![json!(user_id)]).await?;
-            Ok(mn_core::http::ok(json!({"session": dbutil::row_to_json(session), "user": users.first().map(dbutil::row_to_json)})))
+            Ok(http::ok(json!({"session": dbutil::row_to_json(session), "user": users.first().map(dbutil::row_to_json)})))
         }
         "/newsmix/submissions" => {
             let user = one(&query, "userId").unwrap_or("");
@@ -214,7 +210,7 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 "select e.*, f.id as avatar_file_id, f.key as avatar_file_key
                  from pending_edits e left join files f on e.avatar = f.id
                  where e.user_id=$1 order by e.created_at", vec![json!(user)]).await?;
-            Ok(mn_core::http::ok(json!({"creations": rows_json(&creations), "edits": rows_json(&edits)})))
+            Ok(http::ok(json!({"creations": rows_json(&creations), "edits": rows_json(&edits)})))
         }
         "/newsmix/pending" => {
             let status = one(&query, "status").unwrap_or("pending");
@@ -239,16 +235,16 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 "select c.*, u.username as user_username, f.id as avatar_file_id, f.key as avatar_file_key
                  from pending_creations c join users u on c.user_id = u.id
                  left join files f on c.avatar = f.id {where_clause} order by c.created_at"), params).await?;
-            Ok(mn_core::http::ok(json!({"edits": rows_json(&edits), "creations": rows_json(&creations)})))
+            Ok(http::ok(json!({"edits": rows_json(&edits), "creations": rows_json(&creations)})))
         }
-        _ => Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found")),
+        _ => Ok(http::not_found()),
     }
 }
 
 pub async fn post(Path(path): Path<String>, State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let route = format!("/newsmix/{path}");
     let Some(map) = data.as_object() else {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "expected object"));
+        return Ok(http::bad_request("expected object"));
     };
     match route.as_str() {
         "/newsmix/source" => insert(&state, "sources", map).await?,
@@ -259,20 +255,17 @@ pub async fn post(Path(path): Path<String>, State(state): State<Arc<AppState>>, 
         "/newsmix/pending-creation" => insert(&state, "pending_creations", map).await?,
         "/newsmix/bloats" => {
             let channel = data.get("channelId").and_then(Value::as_i64).unwrap_or(0);
-            execute_simple(&state, "delete from bloats where channel_id=$1", vec![json!(channel)]).await?;
+            execute(&state, "delete from bloats where channel_id=$1", vec![json!(channel)]).await?;
             for pattern in data.get("patterns").and_then(Value::as_array).cloned().unwrap_or_default() {
-                write(&state, "insert into bloats (channel_id, pattern) values ($1,$2)",
+                execute(&state, "insert into bloats (channel_id, pattern) values ($1,$2)",
                     vec![json!(channel), pattern]).await?;
             }
         }
-        _ => return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found")),
+        _ => return Ok(http::not_found()),
     }
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
-async fn execute_simple(state: &Arc<AppState>, sql: &str, params: Vec<Value>) -> ApiResult<u64> {
-    write(state, sql, params).await
-}
 
 pub async fn patch(Path(path): Path<String>, State(state): State<Arc<AppState>>, Json(mut data): Json<Value>) -> ApiResult<Response> {
     let route = format!("/newsmix/{path}");
@@ -281,16 +274,16 @@ pub async fn patch(Path(path): Path<String>, State(state): State<Arc<AppState>>,
         "/newsmix/user" => ("users", "id"),
         "/newsmix/pending-edit" => ("pending_edits", "id"),
         "/newsmix/pending-creation" => ("pending_creations", "id"),
-        _ => return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found")),
+        _ => return Ok(http::not_found()),
     };
     let Some(map) = data.as_object_mut() else {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "expected object"));
+        return Ok(http::bad_request("expected object"));
     };
     let Some(key) = map.remove("id") else {
-        return Ok(dbutil::err(axum::http::StatusCode::BAD_REQUEST, "missing id"));
+        return Ok(http::bad_request("missing id"));
     };
     update(&state, table, map, key_column, key).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }
 
 pub async fn delete(Path(path): Path<String>, Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -300,11 +293,11 @@ pub async fn delete(Path(path): Path<String>, Query(query): Query<Params>, State
         "/newsmix/session" => ("sessions", "id"),
         "/newsmix/pending-edit" => ("pending_edits", "id"),
         "/newsmix/pending-creation" => ("pending_creations", "id"),
-        _ => return Ok(dbutil::err(axum::http::StatusCode::NOT_FOUND, "not found")),
+        _ => return Ok(http::not_found()),
     };
     // pending_* ids are serial integers, files/sessions use text ids.
     let types = column_types(&state, table).await?;
     let key = typed_param(kind(&types, column), &json!(one(&query, "id").unwrap_or("")));
     dbutil::query(&format!("delete from {table} where {column}=$1"), vec![key]).execute(&state.pool).await?;
-    Ok(mn_core::http::ok(json!({"ok": true})))
+    Ok(http::ok(json!({"ok": true})))
 }

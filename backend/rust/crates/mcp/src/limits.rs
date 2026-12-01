@@ -2,7 +2,6 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::Arc;
 
 use anyhow::Result;
 use tokio::fs;
@@ -21,32 +20,27 @@ pub struct Limits {
 }
 
 impl Limits {
-    pub fn from_env() -> Result<Self> {
-        let file = std::env::var("MCP_USAGE_FILE").unwrap_or_else(|_| ".mcp-usage.json".into());
-        Ok(Self {
-            file: PathBuf::from(file),
-            state: Mutex::new(HashMap::new()),
-            call_limit: std::env::var("MCP_MAX_CALLS").ok().and_then(|v| v.parse().ok()).unwrap_or(60),
-            export_limit: std::env::var("MCP_MAX_EXPORTS").ok().and_then(|v| v.parse().ok()).unwrap_or(10),
-        })
-    }
-
-    async fn load(&self) {
-        let Ok(text) = fs::read_to_string(&self.file).await else { return };
-        let Ok(values) = serde_json::from_str::<serde_json::Value>(&text) else { return };
-        let mut state = self.state.lock().await;
-        for (key, value) in values.as_object().cloned().unwrap_or_default() {
-            let entry = Entry {
-                call: numbers(value.get("call")),
-                export: numbers(value.get("export")),
-            };
-            state.insert(key, entry);
+    /// Read the persisted usage once; afterwards memory is the source of truth
+    /// and every accepted call is written back.
+    pub async fn from_env() -> Result<Self> {
+        let file = PathBuf::from(mn_core::config::var_or("MCP_USAGE_FILE", ".mcp-usage.json"));
+        let mut state = HashMap::new();
+        if let Ok(text) = fs::read_to_string(&file).await {
+            let values: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+            for (key, value) in values.as_object().cloned().unwrap_or_default() {
+                state.insert(key, Entry { call: numbers(value.get("call")), export: numbers(value.get("export")) });
+            }
         }
+        Ok(Self {
+            file,
+            state: Mutex::new(state),
+            call_limit: mn_core::config::parse_or("MCP_MAX_CALLS", 60),
+            export_limit: mn_core::config::parse_or("MCP_MAX_EXPORTS", 10),
+        })
     }
 
     pub async fn take(&self, source: &str, uid: i64, kind: &str) -> bool {
         if source != "max" { return true; }
-        self.load().await;
         let now = chrono::Utc::now().timestamp_millis();
         let cutoff = now - WINDOW_MS;
         let mut state = self.state.lock().await;
@@ -69,7 +63,6 @@ impl Limits {
         if source != "max" {
             return (0, 0, "unlimited".into(), "unlimited".into());
         }
-        self.load().await;
         let cutoff = chrono::Utc::now().timestamp_millis() - WINDOW_MS;
         let state = self.state.lock().await;
         let entry = state.get(&uid.to_string());

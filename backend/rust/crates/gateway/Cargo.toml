@@ -10,6 +10,6 @@ publish.workspace = true
 mn-core = { workspace = true }
 axum = { workspace = true }
 tokio = { workspace = true }
-reqwest = { workspace = true }
+reqwest = { workspace = true, features = ["stream"] }
 anyhow = { workspace = true }
 tracing = { workspace = true }
