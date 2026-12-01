@@ -5,6 +5,7 @@
 	import IconRadio from '~icons/lucide/radio';
 	import IconUsers from '~icons/lucide/users';
 	import IconTrophy from '~icons/lucide/trophy';
+	import IconX from '~icons/simple-icons/x';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -21,9 +22,8 @@
 	const reach = $derived(data.reach);
 	const numberLocale = $derived(lang === 'de' ? 'de-DE' : 'en-GB');
 	const fmt = (value: number) => value.toLocaleString(numberLocale);
-	const counts = $derived(
-		new Map(reach.channels.map((channel) => [channel.username, channel.subscribers]))
-	);
+	const stats = $derived(new Map(reach.channels.map((channel) => [channel.username, channel])));
+	const onX = CHANNELS.filter((channel) => channel.x);
 	const asOf = $derived(
 		new Date(reach.asOf).toLocaleString(numberLocale, {
 			dateStyle: 'medium',
@@ -177,7 +177,8 @@
 				</h3>
 				<ul class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
 					{#each group.list as channel (channel.username)}
-						{@const count = counts.get(channel.username)}
+						{@const count = stats.get(channel.username)?.subscribers}
+						{@const rate = stats.get(channel.username)?.err}
 						{@const featured = channel.username === 'MilitaerNews'}
 						<li>
 							<a
@@ -193,12 +194,19 @@
 									width="32"
 									height="32"
 									loading="lazy"
-									class="size-8 shrink-0 rounded-full ring-2 ring-[var(--accent)]/20"
+									class="size-8 shrink-0 rounded-full object-cover"
 								/>
 								<span class="min-w-0 flex-1">
 									<span class="block truncate text-sm font-bold">{channel.language[lang]}</span>
 									{#if count != null}
-										<span class="block text-xs text-[var(--muted)]">{fmt(count)}</span>
+										<span
+											class="block text-xs text-[var(--muted)]"
+											title={rate
+												? m.aboutViewRate({ rate: rate.toLocaleString(numberLocale) })
+												: undefined}
+										>
+											{fmt(count)}
+										</span>
 									{/if}
 								</span>
 								{#if featured}
@@ -209,22 +217,48 @@
 					{/each}
 				</ul>
 			{/each}
-			<ul class="mt-4 flex flex-wrap gap-2 text-xs">
-				{#each CHANNELS.filter((channel) => channel.x) as channel (channel.x)}
-					<li>
-						<a
-							href="https://x.com/{channel.x}"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="inline-block rounded-full border border-[var(--line)] px-3 py-1.5 font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						>
-							@{channel.x} on X
-						</a>
-					</li>
-				{/each}
-			</ul>
 			<p class="mt-4 text-xs text-[var(--muted)]">{m.aboutReachNote()}</p>
 		</section>
+
+		{#if onX.length}
+			<section class="card-section about-rise" aria-labelledby="about-x">
+				<h2 id="about-x" class="flex items-center gap-2">
+					<IconX class="size-4 text-[var(--strong)]" aria-hidden="true" />
+					{m.aboutXTitle()}
+				</h2>
+				<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutXText()}</p>
+				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+					{#each onX as channel (channel.x)}
+						<li class="x-card">
+							<LoadingImage
+								src="/img/channels/{channel.username}.webp"
+								alt=""
+								width="48"
+								height="48"
+								loading="lazy"
+								class="size-12 shrink-0 rounded-full object-cover"
+							/>
+							<div class="min-w-0 flex-1">
+								<p class="truncate font-extrabold text-[var(--strong)]">
+									MilitärNews · {channel.language[lang]}
+								</p>
+								<p class="truncate text-sm text-[var(--muted)]">@{channel.x}</p>
+							</div>
+							<a
+								href="https://x.com/{channel.x}"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="x-follow"
+								aria-label="{m.aboutXFollow()} @{channel.x}"
+							>
+								<IconX class="size-3.5" aria-hidden="true" />
+								{m.aboutXFollow()}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<section class="card-section about-rise">
 			<h2>{m.aboutReportTitle()}</h2>
@@ -295,6 +329,36 @@
 	.channel.is-featured {
 		border-color: var(--accent);
 		background: var(--accent-soft);
+	}
+	.x-card {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.875rem;
+		border-radius: 1rem;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.875rem 1rem;
+	}
+	.x-follow {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 0.375rem;
+		border-radius: 999px;
+		background: var(--strong);
+		color: var(--bg);
+		padding: 0.5rem 0.9rem;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		transition: opacity 150ms ease;
+	}
+	.x-follow:hover {
+		opacity: 0.85;
+	}
+	.x-follow:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	@media (min-width: 640px) {
 		.card-section {
