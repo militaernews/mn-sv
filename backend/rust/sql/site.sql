@@ -30,3 +30,15 @@ create table if not exists mn_rewards (
 create table if not exists mn_roles (
   subject text primary key, role text not null check (role in ('admin', 'editor')),
   granted_at bigint not null);
+create table if not exists mn_fwd_links (
+  id bigserial primary key,
+  author text not null,
+  target text not null,
+  title text not null,
+  created_at bigint not null default (extract(epoch from now()) * 1000)::bigint);
+create table if not exists mn_fwd_clicks (
+  id bigserial primary key,
+  link_id bigint not null references mn_fwd_links(id) on delete cascade,
+  address text not null default '',
+  accessed_at bigint not null default (extract(epoch from now()) * 1000)::bigint);
+create index if not exists mn_fwd_clicks_link_at_idx on mn_fwd_clicks (link_id, accessed_at desc);
