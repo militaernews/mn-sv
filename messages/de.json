@@ -215,6 +215,7 @@
 	"giftRedeem": "Einlösen",
 	"giftLoading": "Geschenk wird eingelöst …",
 	"giftDone": "Geschenk aktiviert. Weiter zu deinem Profil …",
+	"giftSignIn": "Melde dich an, um das Geschenk einzulösen. Weiter zur Anmeldung …",
 	"giftError": "Code ungültig oder bereits eingelöst.",
 	"giftRedeemed": "Geschenk aktiviert!",
 	"giftResetDone": "Dein tägliches Limit wurde zurückgesetzt.",
