@@ -41,7 +41,6 @@
 >
 	<IconHeart
 		class="size-5 transition-[fill] duration-200 sm:size-[18px] {pop ? 'nm-pop' : ''}"
-		fill={active ? 'currentColor' : 'none'}
 		aria-hidden="true"
 	/>
 	{#if variant === 'button'}
@@ -52,6 +51,14 @@
 <style>
 	.nm-fav:not(:hover):not([aria-pressed='true']) {
 		opacity: 0.55;
+	}
+	/* Outline when not saved, filled when saved. The icon's path sets its own
+	   `fill="none"`, so a fill on the <svg> would never reach it. */
+	.nm-fav :global(path) {
+		transition: fill 200ms ease;
+	}
+	.nm-fav[aria-pressed='true'] :global(path) {
+		fill: currentColor;
 	}
 	.nm-fav.btn-circle[disabled] {
 		background: transparent;
