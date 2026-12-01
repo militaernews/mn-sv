@@ -11,3 +11,5 @@ backend/rust/target
 backend/rust/viz
 
 backend/rust/tartar/brand/brand.json
+litfass/dist
+**/.pytest_cache
