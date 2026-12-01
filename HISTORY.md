@@ -17,3 +17,7 @@ The Newsmix web app (`PXNX/mix-sv`) was first moved into `tg-nn/mix`, then `tg-n
 this repository, and its source now lives in `frontend/src/lib/apps/newsmix/` with routes at `/newsmix`.
 All of those commits remain ancestors of `main`. The source repositories are archived.
 `tartaros` and `litfass` remain separate apps/bots.
+
+The imported `apps/viz`, `apps/geo` and `apps/chart` copies were later removed: the site runs its own
+versions from `frontend/src/lib/apps/`, and the standalone apps deploy from their own repositories.
+Their history stays reachable in this repository's log.

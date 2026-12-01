@@ -3,7 +3,6 @@ bun.lock
 build
 .vercel
 frontend/static
-apps/*/static
 brand/posters/*.html
 vercel.json
 tg-nn
