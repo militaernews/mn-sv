@@ -33,6 +33,6 @@
 	],
 	"shortcuts": [
 		{ "name": "Newsmix", "short_name": "Newsmix", "url": "/newsmix/stats" },
-		{ "name": "Handbook", "short_name": "Handbook", "url": "/docs" }
+		{ "name": "Docs", "short_name": "Docs", "url": "/docs" }
 	]
 }

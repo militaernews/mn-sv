@@ -213,8 +213,9 @@ describe('site routes', () => {
 			expect(response.status).toBe(200);
 		}
 		const docs = await (await request('/docs')).text();
+		expect(docs).toContain('Getting started');
 		expect(docs).toContain('Plans and limits');
-		expect(docs).toContain('60 calls');
+		expect(docs).toContain('href="/docs/mcp"');
 		expect((await request('/api/push')).status).toBe(401);
 		const changelog = await (await request('/changelog')).text();
 		expect(changelog).toContain('30 NOV 2026');
@@ -334,6 +335,25 @@ describe('site routes', () => {
 			expect(response.status).toBe(302);
 			expect(decodeURIComponent(response.headers.get('location') || '')).toContain(`next=${route}`);
 		}
+	});
+
+	test('docs pages render with navigation and old slugs redirect', async () => {
+		const plans = await (await request('/docs/plans')).text();
+		expect(plans).toContain('60 calls');
+		expect(plans).toContain('On this page');
+		expect(plans).toContain('rel="next"');
+		expect(plans).toContain('class="heading-anchor"');
+		for (const [old, target] of [
+			['ptb-mn', '/docs/posting-bot'],
+			['ptb-mnchat', '/docs/community-bot'],
+			['ptb-suggest', '/docs/suggest-bot'],
+			['index', '/docs']
+		]) {
+			const response = await fetch(`${origin}/docs/${old}`, { redirect: 'manual' });
+			expect(response.status).toBe(308);
+			expect(response.headers.get('location')).toBe(target);
+		}
+		expect((await request('/docs/not-a-page')).status).toBe(404);
 	});
 
 	test('every response carries a short request id', async () => {

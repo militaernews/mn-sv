@@ -1,0 +1,388 @@
+<script lang="ts">
+	import IconArrowLeft from '~icons/lucide/arrow-left';
+	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconChevronRight from '~icons/lucide/chevron-right';
+	import IconCheck from '~icons/lucide/check';
+	import IconCopy from '~icons/lucide/copy';
+	import IconExternalLink from '~icons/lucide/external-link';
+	import IconListTree from '~icons/lucide/list-tree';
+	import IconMessage from '~icons/lucide/message-circle';
+	import IconSend from '~icons/lucide/send';
+	import DocIcon from './DocIcon.svelte';
+	import LoadingImage from './LoadingImage.svelte';
+	import SeoHead from './SeoHead.svelte';
+	import SiteFooter from './SiteFooter.svelte';
+	import { groupDocs, sortDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
+	import { localeState } from './locale.svelte.js';
+	import { m } from './paraglide/messages.js';
+	import { isDark } from './prefs.svelte.js';
+	import type { Doc } from './server/content/docs.js';
+
+	let { docs, nav }: { docs: Record<'en' | 'de', Doc>; nav: DocMeta[] } = $props();
+
+	const lang = $derived(localeState.value);
+	const doc = $derived(docs[lang]);
+	const groups = $derived(groupDocs(nav));
+	const ordered = $derived(sortDocs(nav));
+	const index = $derived(ordered.findIndex((page) => page.slug === doc.slug));
+	const prev = $derived(index > 0 ? ordered[index - 1] : undefined);
+	const next = $derived(index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined);
+
+	const SECTION_TITLE: Record<DocSectionId, () => string> = {
+		start: m.docsSectionStart,
+		tools: m.docsSectionTools,
+		bots: m.docsSectionBots,
+		developers: m.docsSectionDevelopers,
+		help: m.docsSectionHelp
+	};
+
+	let body = $state<HTMLElement>();
+	let active = $state('');
+	let copied = $state(false);
+	let renders = 0;
+
+	async function copyForLlm() {
+		try {
+			await navigator.clipboard.writeText(m.docsLlmSnippet());
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {
+			// Clipboard blocked: nothing to do, the snippet is also on the page
+		}
+	}
+
+	// Copy buttons for code blocks, labelled in the current language
+	$effect(() => {
+		void doc.html;
+		const label = m.docsCopyCode();
+		const done = m.docsCopied();
+		const blocks = Array.from(body?.querySelectorAll<HTMLElement>('.code-block') ?? []);
+		for (const block of blocks) {
+			if (block.querySelector('.code-copy')) continue;
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'code-copy';
+			button.textContent = label;
+			button.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(block.querySelector('code')?.textContent ?? '');
+					button.textContent = done;
+					setTimeout(() => (button.textContent = label), 1800);
+				} catch {
+					// Clipboard blocked
+				}
+			});
+			block.append(button);
+		}
+	});
+
+	// Highlight the section being read in the table of contents
+	$effect(() => {
+		void doc.html;
+		const headings = Array.from(body?.querySelectorAll<HTMLElement>('h2[id], h3[id]') ?? []);
+		active = headings[0]?.id ?? '';
+		if (!headings.length || !('IntersectionObserver' in window)) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) if (entry.isIntersecting) active = entry.target.id;
+			},
+			{ rootMargin: '-96px 0px -70% 0px' }
+		);
+		for (const heading of headings) observer.observe(heading);
+		return () => observer.disconnect();
+	});
+
+	// Flowcharts are drawn in the browser, in the colours of the current scheme
+	$effect(() => {
+		const dark = isDark();
+		void doc.html;
+		const blocks = Array.from(body?.querySelectorAll<HTMLElement>('[data-mermaid]') ?? []);
+		if (!blocks.length) return;
+		let cancelled = false;
+		(async () => {
+			const { default: mermaid } = await import('mermaid');
+			const css = getComputedStyle(document.documentElement);
+			const v = (name: string) => css.getPropertyValue(name).trim();
+			mermaid.initialize({
+				startOnLoad: false,
+				securityLevel: 'strict',
+				theme: 'base',
+				fontFamily: 'Noto Sans, system-ui, sans-serif',
+				themeVariables: {
+					darkMode: dark,
+					background: v('--card'),
+					primaryColor: v('--bg-2'),
+					primaryBorderColor: v('--accent'),
+					primaryTextColor: v('--ink'),
+					lineColor: v('--accent'),
+					textColor: v('--ink'),
+					edgeLabelBackground: v('--card'),
+					tertiaryColor: v('--card')
+				}
+			});
+			for (const block of blocks) {
+				if (cancelled) return;
+				try {
+					const { svg } = await mermaid.render(`flow-${++renders}`, block.dataset.mermaid ?? '');
+					if (!cancelled) block.innerHTML = svg;
+				} catch (error) {
+					console.warn('Flowchart left as text:', error);
+				}
+			}
+		})();
+		return () => (cancelled = true);
+	});
+</script>
+
+{#snippet toc(compact: boolean)}
+	<ul class="space-y-0.5 border-l border-[var(--line)] text-sm">
+		{#each doc.toc as entry (entry.id)}
+			<li>
+				<a
+					href="#{entry.id}"
+					class="-ml-px block border-l-2 py-1 transition-colors hover:text-[var(--accent)] {entry.depth ===
+					3
+						? 'pl-6'
+						: 'pl-3'} {!compact && active === entry.id
+						? 'border-[var(--accent)] font-semibold text-[var(--strong)]'
+						: 'border-transparent text-[var(--muted)]'}"
+					aria-current={!compact && active === entry.id ? 'location' : undefined}
+				>
+					{entry.text}
+				</a>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
+{#key localeState.value}
+	<SeoHead
+		title="{doc.title} · {m.navDocs()} · MilitärNews"
+		description={doc.description}
+		path={doc.href}
+		type="article"
+	/>
+
+	<div
+		class="mx-auto w-full max-w-7xl px-4 pt-6 pb-6 sm:px-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[14rem_minmax(0,1fr)_13rem]"
+	>
+		<!-- Section navigation: wide screens only; small screens use the breadcrumb and pager -->
+		<aside class="hidden lg:block">
+			<nav
+				aria-label={m.docsNav()}
+				class="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-2 pb-6"
+			>
+				<a
+					href="/docs"
+					class="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--strong)] hover:text-[var(--accent)]"
+				>
+					<IconArrowLeft class="size-4" aria-hidden="true" />
+					{m.docsAllPages()}
+				</a>
+				{#each groups as group (group.id)}
+					<p class="mt-5 mb-1.5 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+						{SECTION_TITLE[group.id]()}
+					</p>
+					<ul class="space-y-0.5">
+						{#each group.docs as page (page.slug)}
+							{@const current = page.slug === doc.slug}
+							<li>
+								<a
+									href={page.href}
+									class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors {current
+										? 'bg-[var(--accent-soft)] font-semibold text-[var(--strong)]'
+										: 'text-[var(--muted)] hover:bg-[var(--card)] hover:text-[var(--strong)]'}"
+									aria-current={current ? 'page' : undefined}
+								>
+									<DocIcon
+										name={page.icon}
+										class="size-4 shrink-0 {current ? 'text-[var(--accent)]' : ''}"
+									/>
+									{page.text[lang].name}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{/each}
+			</nav>
+		</aside>
+
+		<main id="main" class="min-w-0">
+			<nav aria-label={m.docsBreadcrumb()}>
+				<ol class="flex flex-wrap items-center gap-1 text-sm text-[var(--muted)]">
+					<li><a href="/docs" class="hover:text-[var(--accent)]">{m.navDocs()}</a></li>
+					<li aria-hidden="true"><IconChevronRight class="size-3.5" /></li>
+					<li>{SECTION_TITLE[doc.section]()}</li>
+				</ol>
+			</nav>
+
+			<article class="mt-4 max-w-3xl">
+				<header class="flex flex-wrap items-start gap-4">
+					{#if doc.bot}
+						<LoadingImage
+							src={doc.bot.avatar}
+							alt=""
+							width="64"
+							height="64"
+							class="size-14 shrink-0 rounded-full shadow-lg ring-4 ring-[var(--accent)]/30 sm:size-16"
+						/>
+					{:else}
+						<span
+							class="grid size-14 shrink-0 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] sm:size-16"
+						>
+							<DocIcon name={doc.icon} class="size-7" />
+						</span>
+					{/if}
+					<div class="min-w-0 flex-1 basis-60">
+						<h1
+							class="text-3xl font-extrabold tracking-tight break-words text-[var(--strong)] sm:text-4xl"
+						>
+							{doc.title}
+						</h1>
+						<p class="mt-2 text-lg leading-relaxed text-[var(--muted)]">{doc.description}</p>
+						<div class="mt-4 flex flex-wrap gap-2">
+							{#if doc.app}
+								<a
+									href={doc.app}
+									class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+								>
+									{m.docsOpenTool({ name: doc.title })}
+									<IconArrowRight class="size-4" aria-hidden="true" />
+								</a>
+							{/if}
+							{#if doc.bot}
+								<a
+									href="https://t.me/{doc.bot.username}"
+									target="_blank"
+									rel="noopener"
+									class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+								>
+									<IconSend class="size-4" aria-hidden="true" />
+									@{doc.bot.username}
+								</a>
+							{/if}
+							{#if doc.slug === 'mcp'}
+								<button
+									type="button"
+									onclick={copyForLlm}
+									class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
+								>
+									{#if copied}
+										<IconCheck class="size-4" aria-hidden="true" />
+										{m.docsCopied()}
+									{:else}
+										<IconCopy class="size-4" aria-hidden="true" />
+										{m.docsCopyLlm()}
+									{/if}
+								</button>
+							{/if}
+						</div>
+					</div>
+				</header>
+
+				{#if doc.toc.length}
+					<details
+						class="group mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] xl:hidden"
+					>
+						<summary
+							class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-bold text-[var(--strong)] [&::-webkit-details-marker]:hidden"
+						>
+							<IconListTree class="size-4 text-[var(--accent)]" aria-hidden="true" />
+							{m.docsOnThisPage()}
+							<IconChevronRight
+								class="ml-auto size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+								aria-hidden="true"
+							/>
+						</summary>
+						<div class="px-4 pb-4">{@render toc(true)}</div>
+					</details>
+				{/if}
+
+				<div class="doc mt-8" bind:this={body}>
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own markdown, rendered at build time -->
+					{@html doc.html}
+				</div>
+
+				<aside
+					class="mt-12 flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"
+				>
+					<IconMessage class="mt-0.5 size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+					<div class="text-sm">
+						<p class="font-bold text-[var(--strong)]">{m.docsHelpTitle()}</p>
+						<p class="mt-1 text-[var(--muted)]">
+							{m.docsHelpText()}
+							<a
+								href="https://t.me/MilitaernewsKontakt"
+								target="_blank"
+								rel="noopener"
+								class="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+							>
+								t.me/MilitaernewsKontakt
+								<IconExternalLink class="size-3.5" aria-hidden="true" />
+							</a>
+						</p>
+					</div>
+				</aside>
+
+				{#if prev || next}
+					<nav aria-label={m.docsPagerLabel()} class="mt-8 grid gap-3 sm:grid-cols-2">
+						{#if prev}
+							<a
+								href={prev.href}
+								rel="prev"
+								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 transition hover:border-[var(--accent)]"
+							>
+								<span class="flex items-center gap-1 text-xs font-semibold text-[var(--muted)]">
+									<IconArrowLeft class="size-3.5" aria-hidden="true" />
+									{m.docsPrev()}
+								</span>
+								<span class="mt-1 font-bold text-[var(--strong)] group-hover:text-[var(--accent)]">
+									{prev.text[lang].name}
+								</span>
+							</a>
+						{:else}
+							<span class="hidden sm:block"></span>
+						{/if}
+						{#if next}
+							<a
+								href={next.href}
+								rel="next"
+								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 text-right transition hover:border-[var(--accent)]"
+							>
+								<span
+									class="flex items-center justify-end gap-1 text-xs font-semibold text-[var(--muted)]"
+								>
+									{m.docsNext()}
+									<IconArrowRight class="size-3.5" aria-hidden="true" />
+								</span>
+								<span class="mt-1 font-bold text-[var(--strong)] group-hover:text-[var(--accent)]">
+									{next.text[lang].name}
+								</span>
+							</a>
+						{/if}
+					</nav>
+				{/if}
+
+				<a
+					href="/docs"
+					class="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--strong)] hover:text-[var(--accent)]"
+				>
+					<IconArrowLeft class="size-4" aria-hidden="true" />
+					{m.docsAllPages()}
+				</a>
+			</article>
+		</main>
+
+		{#if doc.toc.length}
+			<aside class="hidden xl:block">
+				<nav aria-label={m.docsOnThisPage()} class="sticky top-24">
+					<p class="mb-2 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+						{m.docsOnThisPage()}
+					</p>
+					<div class="max-h-[calc(100dvh-8rem)] overflow-y-auto">{@render toc(false)}</div>
+				</nav>
+			</aside>
+		{/if}
+	</div>
+	<div class="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6"><SiteFooter /></div>
+{/key}
