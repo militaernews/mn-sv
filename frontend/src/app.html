@@ -13,7 +13,25 @@
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 		<meta name="apple-mobile-web-app-title" content="MilitärNews" />
 		<meta name="color-scheme" content="dark light" />
-		<script src="https://telegram.org/js/telegram-web-app.js"></script>
+		%sveltekit.head%
+		<script>
+			// Load the Telegram SDK only inside Telegram. In a normal browser it still defines
+			// window.Telegram.WebApp, which made the site paint Telegram's fallback colours and
+			// blocked the first render on a third-party script. Telegram passes tgWebApp* in the
+			// hash on launch, and the SDK keeps it in sessionStorage across reloads.
+			(function () {
+				var inTelegram = Boolean(window.TelegramWebviewProxy);
+				try {
+					inTelegram =
+						inTelegram ||
+						/[#&]tgWebApp[A-Za-z]*=/.test(location.hash) ||
+						Boolean(sessionStorage.getItem('__telegram__initParams'));
+				} catch (e) {}
+				if (inTelegram) {
+					document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+				}
+			})();
+		</script>
 		<script>
 			// Apply the remembered scheme before the first paint. Inside Telegram the WebApp colours
 			// are the real system setting, so they win over the browser's prefers-color-scheme.
@@ -68,7 +86,6 @@
 				if (meta && params.bg_color) meta.setAttribute('content', params.bg_color);
 			})();
 		</script>
-		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">%sveltekit.body%</div>
