@@ -33,7 +33,7 @@ Jeder deiner Kanäle kann einen eigenen Footer haben. Alben bekommen den Footer 
 - Aufrufe und Klicks als Tagesübersicht im Bot.
 - Ohne Tracking, ohne Cookies, ohne Profile.
 
-Anzeigen sind immer als **Anzeige** gekennzeichnet.
+Anzeigen sind immer als **Anzeige** gekennzeichnet. Du kannst sie auch auf der Seite verwalten, siehe [litfass](litfass.md).
 
 ## Tartaros
 

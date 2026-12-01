@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'litfass is now part of the site: sign in with Telegram to create adverts, manage your placements and see their statistics under /litfass.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Your profile shows the Telegram account or email you signed in with, blurred until you tap it.'
 			},
 			{
