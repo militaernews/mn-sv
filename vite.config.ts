@@ -26,6 +26,8 @@ export default defineConfig({
 			// then fires for signed-in users too. Prerender the static pages from
 			// explicit entries instead; routes with `prerender = false` stay dynamic.
 			prerender: { crawl: false, entries: ['*'] },
+			// Notice new deploys so navigation can reload instead of requesting removed chunks.
+			version: { pollInterval: 5 * 60 * 1000 },
 			// Every page is prerendered; the fallback function runs on Vercel's Bun runtime (bunVersion in vercel.json)
 			adapter: vercelAdapter({ runtime: 'bun1.x' })
 		}),
