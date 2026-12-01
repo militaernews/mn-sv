@@ -102,7 +102,8 @@ fn router(state: Arc<AppState>, cfg: &Config) -> Result<Router> {
 /// Only viz-sv's server (which holds BACKEND_API_KEY privately) may call the search routes.
 async fn require_api_key(State(state): State<Arc<AppState>>, request: Request, next: Next) -> Response {
     let provided = request.headers().get(API_KEY_HEADER).map(HeaderValue::as_bytes).unwrap_or_default();
-    if mn_core::auth::constant_eq(provided, state.api_key.as_bytes()) {
+    let known = state.api_keys.iter().any(|key| mn_core::auth::constant_eq(provided, key.as_bytes()));
+    if !provided.is_empty() && known {
         next.run(request).await
     } else {
         ApiError::Unauthorized.into_response()
