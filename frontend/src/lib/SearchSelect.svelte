@@ -182,6 +182,8 @@
 {#snippet optionRow(option: SelectOption)}
 	{@const index = flat.indexOf(option)}
 	{@const selected = isSelected(option)}
+	<!-- Focus stays on the input (aria-activedescendant), which handles the keyboard. -->
+	<!-- svelte-ignore a11y_interactive_supports_focus, a11y_click_events_have_key_events -->
 	<div
 		id={optionId(index)}
 		role="option"
@@ -211,6 +213,8 @@
 		if (!root?.contains(event.relatedTarget as Node | null)) close();
 	}}
 >
+	<!-- A tap anywhere on the field focuses the input; the keyboard goes there directly. -->
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="ss-field"
 		class:ss-invalid={invalid}
