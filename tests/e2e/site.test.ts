@@ -418,26 +418,32 @@ describe('site routes', () => {
 			expect(denied.status).toBe(403);
 			const deniedApi = await request('/api/admin/telemetry');
 			expect(deniedApi.status).toBe(403);
-			expect((await request('/admin/health')).status).toBe(403);
-			expect((await request('/admin/gifts')).status).toBe(403);
+			for (const path of ['/admin/health', '/admin/gifts', '/admin/usage', '/admin/access']) {
+				expect((await request(path)).status).toBe(403);
+			}
 			const adminCookie = accessCookie('admin', 42);
-			expect((await request('/admin', { headers: { cookie: adminCookie } })).status).toBe(200);
-			expect((await request('/admin/health', { headers: { cookie: adminCookie } })).status).toBe(
-				200
-			);
+			for (const path of ['/admin', '/admin/health', '/admin/usage', '/admin/access']) {
+				const response = await request(path, { headers: { cookie: adminCookie } });
+				expect(response.status).toBe(200);
+				expect(response.headers.get('cache-control')).toBe('private, no-store');
+			}
 			const gifts = await request('/admin/gifts', { headers: { cookie: adminCookie } });
 			expect(gifts.status).toBe(200);
 			const giftsHtml = await gifts.text();
-			expect(giftsHtml).toContain('Generate a code');
-			expect(giftsHtml).toContain('Use a custom code');
+			expect(giftsHtml).toContain('Create gift code');
+			expect(giftsHtml).toContain('Custom code (optional)');
+			// One console: every page carries the section navigation, none a back link.
+			expect(giftsHtml).toContain('aria-label="Admin console"');
+			expect(giftsHtml).toMatch(/href="\/admin\/gifts"[^>]*aria-current="page"/);
+			expect(giftsHtml).toContain('noindex');
 			const health = await (
 				await request('/admin/health', { headers: { cookie: adminCookie } })
 			).text();
-			expect(health).toContain('CPU usage');
-			expect(health).toContain('Memory used');
-			// The backend is unreachable in tests: the page explains it instead of failing.
+			// The backend is unreachable in tests: each panel says so instead of failing the page.
 			expect(health).toContain('No status data');
 			expect(health).toContain('The backend did not answer');
+			expect(health).toContain('This section is unavailable right now.');
+			expect(health).toContain('Recent server errors');
 			const response = await request('/api/admin/telemetry', {
 				headers: { cookie: adminCookie }
 			});
