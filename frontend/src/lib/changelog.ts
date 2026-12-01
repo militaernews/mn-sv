@@ -39,6 +39,21 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-01',
 		changes: [
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The Newsmix stats page now shows how big Newsmix is: tracked sources and their audience, posts collected and sent to each feed, what the sources posted over the last 30 days, the most active sources, covered regions and languages, our channels’ subscriber trends and often shared channels Newsmix does not follow yet.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'A new channel network: see who forwards or mentions whom, clustered by region, sized by influence or activity, with search, zoom and a side panel listing a channel’s top links and similar channels. Works on phones too.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Channel pages show a reliability section: an editorial score with a short reason, clearly marked as the editors’ assessment, next to measured signals such as how often a channel’s stories are confirmed by other sources and how much of it is its own content. The network can be coloured and filtered by it.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Admins can open any user to see their account, role, usage, passes and recent activity.'
