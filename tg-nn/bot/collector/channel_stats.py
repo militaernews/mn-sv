@@ -33,7 +33,8 @@ DEFAULT_CHANNELS = [
     "MilitaerNews", "MilitaryNewsEN", "MilitaryNewsTR", "MilitaryNewsFA", "MilitaryNewsRU",
     "MilitaryNewsBR", "MilitaryNewsES", "MilitaryNewsFR", "MilitaryNewsITA", "MilitaryNewsAR",
     "MilitaryNewsIDN", "MilitaerMemes", "newsmix_ukraine", "newsmix_kaukasus", "newsmix_afrika",
-    "newsmix_israel", "newsmix_suedamerika",
+    "newsmix_israel", "newsmix_suedamerika", "newsmix_asien", "blog_itisinteresting",
+    "FinanzPionier",
 ]
 
 
