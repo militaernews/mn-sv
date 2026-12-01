@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { getEditorInvite, redeemEditorInvite } from '#lib/server/data/dataApi.js';
 import { readSession } from '#lib/server/auth/auth.js';
 import { setAccess } from '#lib/server/auth/access.js';
-import { syncTelegramUser } from '#mix/server/telegram-auth.js';
+import { syncTelegramUser } from '#lib/server/newsmix/telegram-auth.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { logError } from '#lib/server/core/errorLog.js';
 

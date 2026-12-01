@@ -7,17 +7,17 @@
 	import IconNetwork from '~icons/lucide/network';
 	import SimpleIconsTelegram from '~icons/simple-icons/telegram';
 	import type { PageData } from './$types';
-	import ChannelAvatar from '#mix/component/ChannelAvatar.svelte';
-	import CitationFlow from '#mix/component/CitationFlow.svelte';
-	import { channelLanguage } from '#mix/languages.js';
-	import { favoritesStore } from '#mix/stores/favorites.svelte';
+	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
+	import CitationFlow from '#lib/newsmix/components/CitationFlow.svelte';
+	import { channelLanguage } from '#lib/newsmix/languages.js';
+	import { favoritesStore } from '#lib/newsmix/stores/favorites.svelte';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
-	const { channel } = data;
+	const channel = $derived(data.channel);
 
 	const BIAS_MAP: Record<string, string> = {
 		'🇺🇦': 'Ukraine',

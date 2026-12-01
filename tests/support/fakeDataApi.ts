@@ -1,0 +1,97 @@
+/** A fake data API for frontend tests.
+ *
+ * The site only reaches data over HTTP (`API_BASE_URL`), so frontend and
+ * server-layer tests run against this stub instead of a database, and the Rust
+ * backend is tested on its own. Responses use the backend's lower-case column
+ * names, exactly like the real endpoints.
+ */
+
+export const NEWSMIX_SOURCES = [
+	{
+		channelid: 42,
+		channelname: 'Front Report',
+		displayname: 'Front Report',
+		username: 'frontreport',
+		bias: 'Ukraine',
+		language: 'English',
+		invite: null,
+		avatarfileid: null,
+		description: 'Daily front-line summaries.',
+		rating: 7,
+		isactive: true,
+		isspread: false,
+		destination: 3,
+		destinationname: 'Secret Destination',
+		apiid: 9,
+		accountname: 'Collector Account Nine'
+	},
+	{
+		channelid: 43,
+		channelname: 'Map Watch',
+		displayname: null,
+		username: 'mapwatch',
+		bias: 'Ukraine',
+		language: 'German',
+		invite: null,
+		avatarfileid: null,
+		description: null,
+		rating: 3,
+		isactive: true,
+		isspread: true,
+		destination: 3,
+		destinationname: 'Secret Destination',
+		apiid: 9,
+		accountname: 'Collector Account Nine'
+	}
+];
+
+type Handler = (url: URL, request: Request) => Response | Promise<Response> | undefined;
+
+function newsmix(url: URL): Response | undefined {
+	const query = url.searchParams;
+	switch (url.pathname) {
+		case '/newsmix/sources': {
+			const id = Number(query.get('id') ?? 0);
+			const name = (query.get('name') ?? '').toLowerCase();
+			return Response.json({
+				sources: NEWSMIX_SOURCES.filter(
+					(row) =>
+						(!id || row.channelid === id) && (!name || row.channelname.toLowerCase().includes(name))
+				)
+			});
+		}
+		case '/newsmix/network':
+			return Response.json({
+				channels: NEWSMIX_SOURCES,
+				edges: [{ citingid: 43, citedid: 42, weight: 5 }],
+				stats: NEWSMIX_SOURCES.map((row) => ({ channelid: row.channelid, posts: 10 }))
+			});
+		case '/newsmix/submissions':
+		case '/newsmix/pending':
+			return Response.json({ creations: [], edits: [] });
+		case '/newsmix/files':
+			return Response.json({ files: [] });
+		case '/newsmix/bloats':
+			return Response.json({ patterns: [] });
+		case '/newsmix/destinations':
+			return Response.json({ destinations: [] });
+		case '/newsmix/user':
+		case '/newsmix/session':
+			return Response.json({ user: null, session: null });
+	}
+	return undefined;
+}
+
+/** Start the stub on `port`; `extra` handles anything a test needs beyond Newsmix. */
+export function startFakeDataApi(port: number, extra?: Handler) {
+	return Bun.serve({
+		port,
+		hostname: '127.0.0.1',
+		async fetch(request) {
+			const url = new URL(request.url);
+			return (
+				(await extra?.(url, request)) ?? newsmix(url) ?? new Response('not found', { status: 404 })
+			);
+		}
+	});
+}

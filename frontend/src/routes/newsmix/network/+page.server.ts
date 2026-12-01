@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { network as loadNetwork } from '#mix/server/newsmixApi';
+import { network as loadNetwork } from '#lib/server/newsmix/newsmixApi';
 import { logError } from '#lib/server/core/errorLog.js';
 import { cached } from '#lib/server/core/cache.js';
-import { networkNode } from '#mix/server/visibility.js';
+import { networkNode } from '#lib/server/newsmix/visibility.js';
 
 interface EdgeRow {
 	citing_id: number;

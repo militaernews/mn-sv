@@ -14,9 +14,9 @@ import {
 	replaceBloats,
 	insertPendingEdit,
 	updatePendingEdit
-} from '#mix/server/newsmixApi';
+} from '#lib/server/newsmix/newsmixApi';
 import { channelSchema } from './schema';
-import { uploadImageWithPreset } from '#mix/server/backblaze';
+import { uploadImageWithPreset } from '#lib/server/newsmix/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {

@@ -6,7 +6,7 @@ import {
 	insertSource,
 	replaceBloats,
 	insertPendingCreation
-} from '#mix/server/newsmixApi';
+} from '#lib/server/newsmix/newsmixApi';
 import { superValidate } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { channelSchema } from './schema';
