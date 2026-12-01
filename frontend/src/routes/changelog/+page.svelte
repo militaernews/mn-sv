@@ -80,13 +80,6 @@
 			{/each}
 		</div>
 
-		<nav
-			class="mt-10 flex flex-wrap gap-4 border-t border-[var(--line)] pt-6 text-sm font-semibold"
-		>
-			<a class="text-[var(--accent)] hover:underline" href="/about">{s('navAbout')}</a>
-			<a class="text-[var(--accent)] hover:underline" href="/docs">{s('navDocs')}</a>
-			<a class="text-[var(--accent)] hover:underline" href="/settings">{s('navSettings')}</a>
-		</nav>
 		<SiteFooter />
 	</main>
 {/key}

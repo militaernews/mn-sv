@@ -59,6 +59,21 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
+				text: 'Pages no longer flash unstyled on reload: the Telegram script only loads inside Telegram, so browsers keep their own colour scheme.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Faster navigation: app pages no longer wait for telemetry, the login page is static, and an open tab reloads cleanly after a new release instead of failing to load the next page.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A tidier footer with the tools, About and Handbook, and the legal links in their own columns.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
 				text: 'Slow backend reads are cached and keep serving the last good result during an outage.'
 			},
 			{
