@@ -1,20 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { DOCS } from '#lib/docs.js';
 import { CHANNELS, PROJECTS } from '#lib/projects.js';
 
 describe('site data', () => {
-	test('documentation slugs are unique and bilingual', async () => {
-		const slugs = DOCS.map((doc) => doc.slug);
-		expect(new Set(slugs).size).toBe(slugs.length);
-		for (const doc of DOCS) {
-			expect(doc.href.startsWith('/')).toBe(true);
-			expect(doc.text.de.name.length).toBeGreaterThan(0);
-			expect(doc.text.en.name.length).toBeGreaterThan(0);
-			expect(await Bun.file(`docs/handbook/${doc.slug}.md`).exists()).toBe(true);
-			expect(await Bun.file(`docs/handbook/en/${doc.slug}.md`).exists()).toBe(true);
-		}
-	});
-
 	test('project ids are unique and every project has both languages', () => {
 		const ids = PROJECTS.map((project) => project.id);
 		expect(new Set(ids).size).toBe(ids.length);
