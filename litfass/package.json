@@ -4,14 +4,24 @@
 	"description": "House adverts for web games and Telegram Mini Apps: a JSON feed, weighted picking, frequency caps and rewarded countdowns. No ad network, no tracking.",
 	"license": "MIT",
 	"type": "module",
-	"repository": "github:militaernews/litfass",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/militaernews/mn-sv.git",
+		"directory": "litfass"
+	},
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"exports": {
-		".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
 		"./feed.schema.json": "./feed.schema.json"
 	},
-	"files": ["dist", "feed.schema.json"],
+	"files": [
+		"dist",
+		"feed.schema.json"
+	],
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
 		"test": "bun test src",
