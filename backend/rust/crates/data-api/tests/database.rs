@@ -26,7 +26,7 @@ async fn applies_site_and_newsmix_schema() {
 		.await
 		.expect("list tables");
 	let tables: Vec<&str> = rows.iter().map(|row| row.get::<_, &str>(0)).collect();
-	for table in ["mn_usage", "mn_events", "mn_roles", "sources", "files"] {
+	for table in ["mn_usage", "mn_events", "mn_roles", "mn_fwd_links", "mn_fwd_clicks", "sources", "files"] {
 		assert!(tables.contains(&table), "missing table {table}");
 	}
 }

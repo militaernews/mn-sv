@@ -1,5 +1,8 @@
 //! @MilitaerBot: website login deep links, gifts and Telegram Stars invoices.
 
+use std::collections::HashMap;
+use std::sync::Mutex;
+
 use anyhow::Result;
 use base64::Engine;
 use hmac::{Hmac, KeyInit, Mac};
@@ -15,6 +18,10 @@ struct Bot {
     site: String,
     name: String,
     admins: Vec<i64>,
+    data_base: String,
+    data_key: String,
+    fwd_base: String,
+    drafts: Mutex<HashMap<i64, String>>,
 }
 
 impl Bot {
@@ -32,6 +39,15 @@ impl Bot {
             name: std::env::var("MN_BOT_NAME").unwrap_or_else(|_| "MilitärNews".into()),
             admins: std::env::var("ADMIN_TELEGRAM_IDS").unwrap_or_default()
                 .split(',').filter_map(|v| v.trim().parse().ok()).collect(),
+            data_base: std::env::var("API_BASE_URL")
+                .or_else(|_| std::env::var("MN_DATA_API_URL")).unwrap_or_default()
+                .trim_end_matches('/').to_string(),
+            data_key: std::env::var("BACKEND_API_KEY")
+                .or_else(|_| std::env::var("TELEGRAM_BOT_TOKEN")).unwrap_or_default(),
+            fwd_base: std::env::var("FWD_BASE_URL")
+                .unwrap_or_else(|_| "https://mn.tail865185.ts.net:8443/s".into())
+                .trim_end_matches('/').to_string(),
+            drafts: Mutex::new(HashMap::new()),
         })
     }
 
@@ -78,6 +94,8 @@ impl Bot {
         let public = [
             json!({"command": "start", "description": "Open the MilitärNews login page"}),
             json!({"command": "webapp", "description": "Open the MilitärNews WebApp"}),
+            json!({"command": "shorten", "description": "Create a short link (Pro and up)"}),
+            json!({"command": "links", "description": "List your short links"}),
         ];
         let mut commands = public.to_vec();
         commands.push(json!({"command": "gift", "description": "Redeem a gift code"}));
@@ -97,6 +115,81 @@ impl Bot {
                 "web_app": {"url": format!("{}/auth/webapp", self.site)}}
         })).await;
         tracing::info!("bot profile applied");
+    }
+
+    /// Call the shared data API with the site's bearer key.
+    async fn data(&self, path: &str, body: Option<Value>) -> Result<Value> {
+        if self.data_base.is_empty() { anyhow::bail!("data API is not configured"); }
+        let mut request = self.client
+            .post(format!("{}{}", self.data_base, path))
+            .header("authorization", format!("Bearer {}", self.data_key));
+        if let Some(body) = body { request = request.json(&body); }
+        let response = request.send().await?;
+        let status = response.status();
+        let value: Value = response.json().await.unwrap_or(Value::Null);
+        if !status.is_success() { anyhow::bail!("data API {path}: {status}"); }
+        Ok(value)
+    }
+
+    async fn handle_fwd(&self, chat: i64, target: Option<&str>, text: &str) {
+        let draft = target.map(str::to_string);
+        match draft {
+            None => {
+                if let Ok(mut drafts) = self.drafts.lock() { drafts.insert(chat, String::new()); }
+                let _ = self.reply(chat, "Send me the URL you want to shorten.", None).await;
+            }
+            Some(target) if target.is_empty() => {
+                if !text.starts_with("http") {
+                    let _ = self.reply(chat, "That is not a URL. Send a link starting with http.", None).await;
+                    return;
+                }
+                if let Ok(mut drafts) = self.drafts.lock() { drafts.insert(chat, target.to_string()); }
+                let _ = self.reply(chat, "Now send the title for this link.", None).await;
+            }
+            Some(target) => {
+                if let Ok(mut drafts) = self.drafts.lock() { drafts.remove(&chat); }
+                match self.data("/fwd/links", Some(json!({
+                    "author": format!("tg:{chat}"),
+                    "target": target,
+                    "title": text.trim()
+                }))).await {
+                    Ok(link) => {
+                        let short = format!("{}/{}", self.fwd_base, link.get("id").cloned().unwrap_or(Value::Null));
+                        let _ = self.reply(chat, &format!("✅ Short link: {}", short),
+                            Some(self.link_button("Copy / open link", &short))).await;
+                    }
+                    Err(error) => {
+                        tracing::warn!(%error, "fwd create failed");
+                        let _ = self.reply(chat, "Could not create the link. Try again later.", None).await;
+                    }
+                }
+            }
+        }
+    }
+
+    async fn handle_links(&self, chat: i64) {
+        match self.data(&format!("/fwd/links?author=tg%3A{chat}"), None).await {
+            Ok(value) => {
+                let links = value.get("links").and_then(Value::as_array).cloned().unwrap_or_default();
+                let text = if links.is_empty() {
+                    "You have no short links yet. Use /shorten to create one.".to_string()
+                } else {
+                    let mut lines = vec!["Your short links:".to_string()];
+                    for link in links.iter().take(20) {
+                        lines.push(format!("• {} → {}/{}", 
+                            link.get("title").and_then(Value::as_str).unwrap_or("untitled"),
+                            self.fwd_base,
+                            link.get("id").cloned().unwrap_or(Value::Null)));
+                    }
+                    lines.join("\n")
+                };
+                let _ = self.reply(chat, &text, None).await;
+            }
+            Err(error) => {
+                tracing::warn!(%error, "fwd list failed");
+                let _ = self.reply(chat, "Could not load your links.", None).await;
+            }
+        }
     }
 
     async fn handle_start(&self, chat: i64, text: &str) -> Result<()> {
@@ -160,6 +253,14 @@ impl Bot {
         let text = message.get("text").and_then(Value::as_str).unwrap_or("");
         let user = message.get("from").and_then(|v| v.get("id")).and_then(Value::as_i64).unwrap_or(chat);
         let (command, args) = text.split_once(' ').unwrap_or((text, ""));
+        // Continue an active /shorten dialogue before treating input as a command.
+        if !command.starts_with('/') {
+            let draft = self.drafts.lock().ok().and_then(|d| d.get(&chat).cloned());
+            if let Some(target) = draft {
+                self.handle_fwd(chat, Some(&target), text).await;
+                return;
+            }
+        }
         match command {
             "/start" => { let _ = self.handle_start(chat, text).await; }
             "/webapp" => {
@@ -175,6 +276,8 @@ impl Bot {
                         Some(self.webapp_button("🎁 Redeem gift", &format!("{}/gift/{code}", self.site)))).await;
                 }
             }
+            "/shorten" => { self.handle_fwd(chat, None, "").await; }
+            "/links" => { self.handle_links(chat).await; }
             "/set_cmd" if self.admins.contains(&user) => {
                 self.apply_profile(Some(chat)).await;
                 let _ = self.reply(chat, "Bot profile updated.", None).await;

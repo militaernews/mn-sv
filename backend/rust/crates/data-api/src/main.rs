@@ -1,4 +1,5 @@
 mod dbutil;
+mod fwd;
 mod newsmix;
 mod routes;
 
@@ -8,7 +9,7 @@ use axum::extract::State;
 use axum::http::{Request, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use mn_core::http::{ok, unauthorized};
 use mn_core::{auth, db, logging, Config};
@@ -62,10 +63,18 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/push/all", get(routes::push_all))
         .route("/favorites", get(routes::favorites_get))
         .route("/favorite", post(routes::favorite_post).delete(routes::favorite_delete))
-        .route("/newsmix/{*path}", get(newsmix::get).post(newsmix::post).patch(newsmix::patch).delete(newsmix::delete));
+        .route("/newsmix/{*path}", get(newsmix::get).post(newsmix::post).patch(newsmix::patch).delete(newsmix::delete))
+        .route("/fwd/links", get(fwd::list).post(fwd::create))
+        .route("/fwd/links/{id}", delete(fwd::delete))
+        .route("/fwd/stats", get(fwd::stats));
 
-    api.layer(middleware::from_fn(mn_core::logging::trace_request))
-        .layer(middleware::from_fn_with_state((*state).clone(), authorize_request))
+    // Short links are public; management and stats stay behind the bearer allowlist.
+    let api = api.layer(middleware::from_fn_with_state((*state).clone(), authorize_request));
+    Router::new()
+        .route("/s/{id}", get(fwd::redirect))
+        .route("/s/{id}/{title}", get(fwd::redirect))
+        .merge(api)
+        .layer(middleware::from_fn(mn_core::logging::trace_request))
         .with_state(state)
 }
 
