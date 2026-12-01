@@ -7,7 +7,7 @@ import { fallbackRole } from '#lib/server/auth/identityGrants.js';
 import { rightsFor } from '#lib/rights.js';
 import { readGithubStats } from '#lib/server/admin/console.js';
 import { readMcpUsage } from '#lib/server/telemetry/telemetry.js';
-import { paymentsFromUpdates, subscriptionStats } from '#lib/server/billing/subscriptions.js';
+import { fetchRecentPayments, subscriptionStats } from '#lib/server/billing/subscriptions.js';
 
 /** Admins only: by site session, or by verified Telegram WebApp launch data. */
 export async function GET({ request, locals }) {
@@ -23,15 +23,7 @@ export async function GET({ request, locals }) {
 
 	const github = await readGithubStats().catch(() => ({ stars: 0, forks: 0, issues: 0 }));
 
-	const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
-	let subscriptions = subscriptionStats([]);
-	if (token) {
-		try {
-			const response = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`);
-			if (response.ok)
-				subscriptions = subscriptionStats(paymentsFromUpdates(await response.json()));
-		} catch {}
-	}
+	const subscriptions = subscriptionStats(await fetchRecentPayments());
 
 	// MCP usage is written by the local/server-side MCP process, not by Vercel.
 	const mcp = await readMcpUsage();
