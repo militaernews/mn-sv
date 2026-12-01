@@ -6,6 +6,7 @@
 	import IconUsers from '~icons/lucide/users';
 	import IconTrophy from '~icons/lucide/trophy';
 	import IconX from '~icons/simple-icons/x';
+	import IconInstagram from '~icons/simple-icons/instagram';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -40,10 +41,14 @@
 		m.aboutExpertIT(),
 		m.aboutExpertPolitics()
 	]);
-	const languages = CHANNELS.filter((channel) => channel.kind === 'language');
-	const topics = CHANNELS.filter((channel) => channel.kind !== 'language');
-	const channelHref = (channel: (typeof CHANNELS)[number]) =>
-		channel.url ?? `https://t.me/${channel.username}`;
+	// Telegram channels are listed with their counts; other platforms get their own sections.
+	const telegram = CHANNELS.filter((channel) => !channel.url);
+	const languages = telegram.filter((channel) => channel.kind === 'language');
+	const topics = telegram.filter((channel) => channel.kind !== 'language');
+	const onInstagram = CHANNELS.filter((channel) => channel.url?.includes('instagram.com'));
+	const instagramHandle = (channel: (typeof CHANNELS)[number]) =>
+		channel.url?.match(/instagram\.com\/([^/?#]+)/)?.[1] ?? channel.username;
+	const channelHref = (channel: (typeof CHANNELS)[number]) => `https://t.me/${channel.username}`;
 </script>
 
 {#key localeState.value}
@@ -219,6 +224,46 @@
 			{/each}
 			<p class="mt-4 text-xs text-[var(--muted)]">{m.aboutReachNote()}</p>
 		</section>
+
+		{#if onInstagram.length}
+			<section class="card-section about-rise" aria-labelledby="about-instagram">
+				<h2 id="about-instagram" class="flex items-center gap-2">
+					<IconInstagram class="size-4 text-[var(--strong)]" aria-hidden="true" />
+					{m.aboutInstagramTitle()}
+				</h2>
+				<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutInstagramText()}</p>
+				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+					{#each onInstagram as channel (channel.username)}
+						<li class="x-card">
+							<LoadingImage
+								src="/img/channels/{channel.username}.webp"
+								alt=""
+								width="48"
+								height="48"
+								loading="lazy"
+								class="size-12 shrink-0 rounded-full object-cover"
+							/>
+							<div class="min-w-0 flex-1">
+								<p class="truncate font-extrabold text-[var(--strong)]">
+									{channel.language[lang]}
+								</p>
+								<p class="truncate text-sm text-[var(--muted)]">@{instagramHandle(channel)}</p>
+							</div>
+							<a
+								href={channel.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="x-follow"
+								aria-label="{m.aboutXFollow()} @{instagramHandle(channel)}"
+							>
+								<IconInstagram class="size-3.5" aria-hidden="true" />
+								{m.aboutXFollow()}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		{#if onX.length}
 			<section class="card-section about-rise" aria-labelledby="about-x">
