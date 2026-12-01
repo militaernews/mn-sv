@@ -6,6 +6,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { viewer } from '#lib/viewer.svelte.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -43,9 +44,8 @@
 		let polls = 0;
 		const poll = async () => {
 			try {
-				const response = await fetch('/api/me', { cache: 'no-store' });
-				const result = (await response.json()) as { user: unknown };
-				if (result.user) {
+				await viewer.refresh();
+				if (viewer.signedIn) {
 					awaitingBot = false;
 					await goto(next, { invalidateAll: true });
 					return;

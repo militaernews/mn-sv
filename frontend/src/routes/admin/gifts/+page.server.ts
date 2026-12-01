@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { fail } from '@sveltejs/kit';
-import { requireAdmin } from '#lib/server/billing/admin.js';
+import { requireRight } from '#lib/server/auth/viewer.js';
 import { createGift } from '#lib/server/data/dataApi.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 
@@ -8,14 +8,14 @@ export const prerender = false;
 
 const KINDS = ['pro', 'max', 'reset'] as const;
 
-export const load = ({ request, cookies }) => {
-	requireAdmin(request, cookies);
+export const load = ({ locals }) => {
+	requireRight(locals, 'admin');
 	return {};
 };
 
 export const actions = {
-	create: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
+	create: async ({ request, cookies, locals }) => {
+		requireRight(locals, 'admin');
 		const form = await request.formData();
 		const code = String(form.get('code') ?? '')
 			.trim()
@@ -29,8 +29,8 @@ export const actions = {
 		await track(request, cookies, 'gift_create', code, { kind, days });
 		return { success: true, code, kind, days };
 	},
-	generate: async ({ request, cookies }) => {
-		requireAdmin(request, cookies);
+	generate: async ({ request, cookies, locals }) => {
+		requireRight(locals, 'admin');
 		const form = await request.formData();
 		const kind = String(form.get('kind') ?? '');
 		const days = Math.min(Math.max(Number(form.get('days')) || 30, 1), 90);

@@ -1,12 +1,10 @@
-import { readAccess } from '#lib/server/auth/access.js';
 import { getChannelStats } from '#lib/server/data/dataApi.js';
 import { REACH } from '#lib/reach.js';
 
 export const prerender = false;
 
-export const load = async ({ cookies }) => {
-	const plan = readAccess(cookies)?.plan ?? 'free';
-	const paid = plan !== 'free';
+export const load = async ({ locals }) => {
+	const paid = locals.viewer.rights.has('apps');
 	return {
 		paid,
 		samples: paid ? await getChannelStats('MilitaerNews', 24) : [],

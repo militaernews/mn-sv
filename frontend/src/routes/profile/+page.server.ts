@@ -2,7 +2,8 @@ import { readSession } from '#lib/server/auth/auth.js';
 import { PRO_DAILY_LIMIT, readAccess, setAccess, usageOf } from '#lib/server/auth/access.js';
 import { claimReferralReward, getUsage } from '#lib/server/data/dataApi.js';
 import { dailyLimit } from '#lib/limits.js';
-import { canManageUsers, canUseBrandTools, roleLabel } from '#lib/server/auth/roles.js';
+import { roleLabel } from '#lib/server/auth/roles.js';
+import { rightsFor } from '#lib/rights.js';
 import { recordInvite, referralId, referralStats } from '#lib/server/billing/referrals.js';
 import { DOCS } from '#lib/docs.js';
 import { SITE_URL } from '#lib/site.js';
@@ -56,8 +57,8 @@ export const load = async ({ url, cookies }) => {
 		vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? '',
 		plan: shownPlan,
 		role: roleLabel(shownPlan),
-		canBrand: canUseBrandTools(shownPlan),
-		canManage: canManageUsers(shownPlan),
+		canBrand: rightsFor(shownPlan).has('brand'),
+		canManage: rightsFor(shownPlan).has('admin'),
 		exp: access?.exp ?? 0,
 		usage: access ? await usageOf(access) : { used: 0, limit: 0, unlimited: false },
 		docs,

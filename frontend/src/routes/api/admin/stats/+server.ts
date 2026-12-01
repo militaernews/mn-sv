@@ -6,17 +6,18 @@ import { DOCS } from '#lib/docs.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { getRole, roleSubject } from '#lib/server/data/dataApi.js';
 import { fallbackRole } from '#lib/server/auth/identityGrants.js';
-import { readAccess } from '#lib/server/auth/access.js';
+import { rightsFor } from '#lib/rights.js';
 import { paymentsFromUpdates, subscriptionStats } from '#lib/server/billing/subscriptions.js';
 
-export async function GET({ request, cookies }) {
+/** Admins only: by site session, or by verified Telegram WebApp launch data. */
+export async function GET({ request, locals }) {
 	const uid = verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
-	const byPass = readAccess(cookies)?.plan === 'admin';
+	const byPass = locals.viewer.rights.has('admin');
 	let byRole = false;
 	if (uid !== null) {
 		const subject = roleSubject({ provider: 'telegram', sub: String(uid) });
 		const role = await getRole(subject).catch(() => null);
-		byRole = (role ?? fallbackRole(subject)) === 'admin';
+		byRole = rightsFor(role ?? fallbackRole(subject)).has('admin');
 	}
 	if (!byPass && !byRole) throw error(403, 'Admins only');
 
