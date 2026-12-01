@@ -1,25 +1,22 @@
-//! PostgreSQL pool and idempotent schema application shared by the services.
+//! PostgreSQL connection pool shared by the services.
 
 use anyhow::Result;
-use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod};
-use tokio_postgres::NoTls;
+use sqlx::postgres::PgPoolOptions;
 
-pub type Db = Pool;
+pub type Db = sqlx::postgres::PgPool;
 
-pub fn connect(database_url: &str, max_size: usize) -> Result<Db> {
-    let config = database_url.parse::<tokio_postgres::Config>()?;
-    let manager = Manager::from_config(
-        config,
-        NoTls,
-        ManagerConfig { recycling_method: RecyclingMethod::Fast },
-    );
-    Ok(Pool::builder(manager).max_size(max_size).build()?)
+pub async fn connect(database_url: &str, max_size: usize) -> Result<Db> {
+    let pool = PgPoolOptions::new()
+        .max_connections(max_size as u32)
+        .connect(database_url)
+        .await
+        .map_err(|e| anyhow::anyhow!("db connect: {e}"))?;
+    Ok(pool)
 }
 
 /// Run a SQL script whose statements are separated by semicolons. Each
 /// statement is individually idempotent (`if not exists`, `on conflict`, …).
 pub async fn apply_script(db: &Db, script: &str) -> Result<()> {
-    let client = db.get().await?;
     for raw in script.split(';') {
         let statement = raw
             .lines()
@@ -29,7 +26,8 @@ pub async fn apply_script(db: &Db, script: &str) -> Result<()> {
             .trim()
             .to_string();
         if statement.is_empty() { continue; }
-        client.execute(&statement, &[]).await?;
+        // Schema scripts are compiled into the binary, never user input.
+        sqlx::raw_sql(sqlx::AssertSqlSafe(statement)).execute(db).await?;
     }
     Ok(())
 }
