@@ -62,3 +62,19 @@ def test_status_plan_counts_and_picks_joins():
     assert result["active_ids"] == {-1, -4, -5}
     assert [row["channel_id"] for row in result["missing"]] == [-4, -5]
     assert [row["channel_id"] for row in result["join"]] == [-4]
+
+
+def test_engagement_reading_and_window():
+    from types import SimpleNamespace
+    from bot.collector.engagement import in_window, reading
+
+    date = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+    reactions = SimpleNamespace(reactions=[SimpleNamespace(count=3), SimpleNamespace(count=4)])
+    post = SimpleNamespace(id=7, service=None, views=120, forwards=5, reactions=reactions, date=date)
+    assert reading(post) == {"message_id": 7, "posted_at": int(date.timestamp()), "views": 120,
+                             "reactions": 7, "forwards": 5}
+    assert reading(SimpleNamespace(id=8, service=None, views=None, forwards=0, reactions=None, date=date)) is None
+    posted = int(date.timestamp())
+    assert in_window(posted, posted + 24 * 3600)
+    assert not in_window(posted, posted + 22 * 3600)
+    assert not in_window(posted, posted + 25 * 3600)
