@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { error, json } from '@sveltejs/kit';
-import { adminUid, requireAdmin } from '#lib/server/billing/admin.js';
+import { requireRight } from '#lib/server/auth/viewer.js';
 import {
 	createEditorInvite,
 	listEditorInvites,
@@ -17,13 +17,13 @@ const withUrl = (invite: EditorInvite) => ({
 	url: `${SITE_URL}/invite/${invite.code}`
 });
 
-export async function GET({ request, cookies }) {
-	requireAdmin(request, cookies);
+export async function GET({ locals }) {
+	requireRight(locals, 'admin');
 	return json({ invites: (await listEditorInvites()).map(withUrl) });
 }
 
-export async function POST({ request, cookies }) {
-	requireAdmin(request, cookies);
+export async function POST({ request, cookies, locals }) {
+	requireRight(locals, 'admin');
 	const body = (await request.json().catch(() => ({}))) as {
 		telegramId?: number;
 		days?: number;
@@ -37,7 +37,7 @@ export async function POST({ request, cookies }) {
 			.slice(0, 64) || null;
 	const code = randomBytes(12).toString('base64url');
 	const days = Math.min(Math.max(Number(body.days) || 7, 1), 90);
-	const createdBy = adminUid(cookies);
+	const createdBy = requireRight(locals, 'admin').uid;
 	await createEditorInvite(code, telegramId, createdBy, days, username);
 	await track(request, cookies, 'editor_invite_create', code, { telegramId, createdBy, username });
 	return json({
@@ -54,8 +54,8 @@ export async function POST({ request, cookies }) {
 	});
 }
 
-export async function DELETE({ request, cookies }) {
-	requireAdmin(request, cookies);
+export async function DELETE({ request, cookies, locals }) {
+	requireRight(locals, 'admin');
 	const body = (await request.json().catch(() => ({}))) as { code?: string };
 	const code = String(body.code ?? '').slice(0, 64);
 	if (!code) throw error(400, 'Missing code');
