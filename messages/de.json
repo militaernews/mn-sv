@@ -1099,5 +1099,10 @@
 	"nmSignalOriginal": "Eigene Beiträge",
 	"nmSignalOriginalHint": "Anteil der neuesten Beiträge des Kanals, die nicht von anderswo weitergeleitet sind",
 	"nmSignalPostsPerDay": "Beiträge pro Tag",
-	"nmSignalLastPost": "Letzter Beitrag am {date}"
+	"nmSignalLastPost": "Letzter Beitrag am {date}",
+	"selectSearch": "Tippen zum Suchen …",
+	"selectNoResults": "Keine Treffer",
+	"selectClear": "Auswahl löschen",
+	"selectRemove": "{label} entfernen",
+	"selectResults": "{count} Treffer"
 }
