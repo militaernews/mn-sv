@@ -441,13 +441,10 @@
 </svelte:head>
 
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-	<div class="mb-4">
-		<p class="text-sm text-[var(--muted)]">{s('vizText')}</p>
-	</div>
-
 	<!-- Compact search bar, pinned while results scroll -->
 	<div class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--card)]">
-		<div class="container mx-auto max-w-7xl px-3 py-3">
+		<div class="container mx-auto max-w-6xl px-4 py-3 sm:px-6">
+			<p class="mb-2 text-sm text-[var(--muted)]">{s('vizText')}</p>
 			<form onsubmit={handleSubmit} class="flex flex-col gap-2">
 				<!-- Row 1: tag input, image upload, search - all in one row -->
 				<div
@@ -541,7 +538,7 @@
 
 	<!-- Error -->
 	{#if searchError}
-		<div class="container mx-auto max-w-7xl px-4 py-4">
+		<div class="container mx-auto max-w-6xl px-4 py-4 sm:px-6">
 			<div class="panel border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-300">
 				{searchError}
 			</div>
@@ -550,14 +547,14 @@
 
 	<!-- Results -->
 	{#if isSearching}
-		<div class="container mx-auto max-w-7xl px-4 py-16">
+		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
 			<div class="flex items-center justify-center gap-2 text-base-content/70">
 				<span class="loading loading-md loading-spinner text-primary"></span>
 				<span class="text-sm">Searching…</span>
 			</div>
 		</div>
 	{:else if searchResults.length > 0}
-		<div class="fade_in container mx-auto max-w-7xl px-4 py-4">
+		<div class="fade_in container mx-auto max-w-6xl px-4 py-4 sm:px-6">
 			<div class="mb-3 flex items-center justify-between">
 				<div class="text-sm text-base-content/70">
 					Found {searchResults.length} result{searchResults.length === 1 ? '' : 's'}
@@ -572,12 +569,22 @@
 			</div>
 		</div>
 	{:else if hasSearched}
-		<div class="container mx-auto max-w-7xl px-4 py-16">
+		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
 			<div class="mx-auto max-w-md panel-muted p-12 text-center">
 				<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
 				<h3 class="editorial-title mt-4 text-lg text-base-content">No matches found</h3>
 				<p class="mt-2 text-sm text-base-content/60">
 					Try different tags, a wider date range, or another image.
+				</p>
+			</div>
+		</div>
+	{:else}
+		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
+			<div class="mx-auto max-w-md panel-muted p-12 text-center">
+				<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
+				<h3 class="editorial-title mt-4 text-lg text-base-content">Start a search</h3>
+				<p class="mt-2 text-sm text-base-content/60">
+					Type a tag such as a vehicle or place, or drop a photo to find similar visuals.
 				</p>
 			</div>
 		</div>

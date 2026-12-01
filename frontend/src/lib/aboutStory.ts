@@ -43,8 +43,8 @@ export const ABOUT_STORY: Record<
 			{
 				title: 'How we work',
 				paragraphs: [
-					'We at MN also cannot always report the full truth when verifiable facts are scarce, but we try to limit the risk of false reports. My posts may step on some toes when I report “against” one side. In the end, most of it leaves me cold – there is nothing I can change about it anyway.',
-					'Sadly, nobody sponsors our work. What drives me personally is an interest in the situation and the will to explain what really happens within this channel’s topics (military, protest, economy). Fair, constructive criticism matters to us, and we revise posts accordingly.'
+					'Our editors gather facts from the military, the economy and politics, check sources against each other and publish what can be traced. Where the picture stays unclear we say so explicitly – better too careful once than too fast.',
+					'Our strength is expertise: specialists in finance, defence production, IT and politics help us put reports in context and explain the background. We take fair, constructive criticism seriously and improve our posts accordingly.'
 				]
 			}
 		]

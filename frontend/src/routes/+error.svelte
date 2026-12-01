@@ -10,7 +10,7 @@
 	import ErrorArt from '#lib/ErrorArt.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { SUPPORT_USERNAME } from '#lib/projects.js';
+	import { SUPPORT_USERNAME } from '#lib/site.js';
 
 	const AUTH_BOT = 'MilitaerBot';
 	const s = (key: string) =>

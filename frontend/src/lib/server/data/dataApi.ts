@@ -1,5 +1,6 @@
 /** Typed data-API endpoints. All transport concerns live in the shared backend client. */
 import { backendConfigured, backendJson, backendTokenConfigured } from '../core/backend.js';
+import { cached, invalidate } from '../core/cache.js';
 
 export interface UsageRow {
 	uid: number;
@@ -65,7 +66,12 @@ export interface EventInput {
 export async function recordEvent(input: EventInput): Promise<void> {
 	if (!backendConfigured()) return;
 	try {
-		await backendJson('/event', { method: 'POST', body: JSON.stringify(input) });
+		// Short timeout: page responses wait for this call.
+		await backendJson('/event', {
+			method: 'POST',
+			body: JSON.stringify(input),
+			signal: AbortSignal.timeout(1_500)
+		});
 	} catch {
 		// Telemetry is best-effort by design.
 	}
@@ -282,11 +288,16 @@ export function roleSubject(session: {
 
 export async function getRole(subject: string): Promise<IdentityRole | null> {
 	if (!backendConfigured()) return null;
-	// Network errors must not be mistaken for a revoked grant.
-	const data = (await backendJson('/role', {
-		query: { subject: subject.toLowerCase() }
-	})) as { role: IdentityRole | null };
-	return data.role === 'admin' || data.role === 'editor' ? data.role : null;
+	// Network errors must not be mistaken for a revoked grant: they throw, and the
+	// cache keeps serving the last known role for up to an hour.
+	const key = subject.toLowerCase();
+	return cached(`role:${key}`, { ttlMs: 60_000, staleMs: 3_600_000 }, async () => {
+		const data = (await backendJson('/role', {
+			query: { subject: key },
+			signal: AbortSignal.timeout(2_000)
+		})) as { role: IdentityRole | null };
+		return data.role === 'admin' || data.role === 'editor' ? data.role : null;
+	});
 }
 
 export async function listRoles(): Promise<IdentityRoleRow[]> {
@@ -304,6 +315,7 @@ export async function setRole(subject: string, role: IdentityRole | null): Promi
 		method: 'POST',
 		body: JSON.stringify({ subject: subject.toLowerCase(), role: role ?? '' })
 	});
+	invalidate(`role:${subject.toLowerCase()}`);
 }
 
 export interface EditorInvite {

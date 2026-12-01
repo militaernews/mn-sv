@@ -2,6 +2,7 @@
 	import LoadingImage from '#lib/LoadingImage.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
 	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconMenu from '~icons/lucide/menu';
 	import IconSettings from '~icons/lucide/settings';
@@ -33,7 +34,7 @@
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 	const toolActive = $derived(tools.some((tool) => active(tool.href)));
 
-	onMount(() => {
+	function loadMe() {
 		fetch('/api/me')
 			.then((response) => (response.ok ? response.json() : { user: null }))
 			.then((data: { user: unknown; role?: string }) => {
@@ -41,6 +42,12 @@
 				isAdmin = data.role === 'admin';
 			})
 			.catch(() => (signedIn = false));
+	}
+
+	onMount(loadMe);
+	// Coming back from a sign-in or sign-out flow changes the session cookie.
+	afterNavigate(({ from }) => {
+		if (from && /^\/(login|logout|auth|account)/.test(from.url.pathname)) loadMe();
 	});
 
 	$effect(() => {

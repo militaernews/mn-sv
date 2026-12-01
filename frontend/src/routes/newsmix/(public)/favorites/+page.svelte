@@ -44,7 +44,7 @@
 		}
 
 		try {
-			const response = await fetch(`/api/favorites?ids=${favoriteIds.join(',')}`);
+			const response = await fetch(`/newsmix/api/favorites?ids=${favoriteIds.join(',')}`);
 			const result = await response.json();
 			channels = result.channels || [];
 		} catch (error) {

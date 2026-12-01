@@ -517,23 +517,23 @@
 
 {#snippet infoContent()}
 	<div class="space-y-4 p-4">
-		<div class="divider my-2">Koordinaten</div>
+		<div class="divider my-2">Coordinates</div>
 		<div class="space-y-2 text-xs">
 			<div class="flex justify-between">
-				<span class="opacity-70">Breite:</span>
+				<span class="opacity-70">Latitude</span>
 				<span class="font-mono">{(mapLat ?? 0).toFixed(6)}</span>
 			</div>
 			<div class="flex justify-between">
-				<span class="opacity-70">Länge:</span>
+				<span class="opacity-70">Longitude</span>
 				<span class="font-mono">{(mapLng ?? 0).toFixed(6)}</span>
 			</div>
 			<div class="flex justify-between">
-				<span class="opacity-70">Zoom:</span>
+				<span class="opacity-70">Zoom</span>
 				<span class="font-mono">{mapZoom}</span>
 			</div>
 		</div>
 
-		<div class="divider my-2">Marker ({$circles.length})</div>
+		<div class="divider my-2">Markers ({$circles.length})</div>
 		<div class="max-h-48 space-y-2 overflow-y-auto">
 			{#each $circles as circle}
 				<div class="rounded bg-[var(--bg-2)] p-2 text-xs">
@@ -545,7 +545,7 @@
 			{/each}
 		</div>
 
-		<div class="divider my-2">Legende</div>
+		<div class="divider my-2">Legend</div>
 		<div class="space-y-1">
 			{#each $activeLegendEntries as [colorIndex, text]}
 				<div class="flex items-center gap-2 text-xs">
