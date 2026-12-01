@@ -74,6 +74,16 @@ export const CHANGELOG: Release[] = [
 				text: 'The social media toolkit has a tool finder: search all pages by tool, platform or what you have, and values you type fill every matching field.'
 			},
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Newsmix redesign: channel cards, a section bar for channels, favourites, network and stats, instant search, filters by region and language you can share as a link, and more channels loading as you scroll.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Saving a channel edit works again, new submissions appear on the pending page and avatars load from the browser cache.'
+			},
+			{
 				scope: 'fwd',
 				kind: 'added',
 				text: 'Fwd loads links and statistics faster, accepts addresses without https:// and shows clicks for the last 14 days.'
