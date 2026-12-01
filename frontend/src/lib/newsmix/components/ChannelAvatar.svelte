@@ -1,137 +1,112 @@
-<!-- src/lib/component/ChannelAvatar.svelte -->
 <script lang="ts">
+	/** A round channel logo. Tries the stored avatar, then Telegram's public
+	 * userpic, then falls back to a coloured circle with the initial, like
+	 * Telegram itself. The box is always round and has a fixed size, so nothing
+	 * shifts while the image loads. */
+	type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 	interface Props {
 		username?: string | null;
-		alt: string;
+		name: string;
 		avatarUrl?: string | null;
-		size?: 'md' | 'lg';
+		size?: Size;
 		priority?: boolean;
+		/** Channel id; marks the element for list ↔ detail view transitions. */
+		transitionId?: number;
 	}
 
-	let { username = null, alt, avatarUrl = null, size = 'md', priority = false }: Props = $props();
+	let {
+		username = null,
+		name,
+		avatarUrl = null,
+		size = 'md',
+		priority = false,
+		transitionId
+	}: Props = $props();
 
-	let loaded = $state(false);
-	let currentSource = $state<'avatar' | 'telegram' | 'none'>('avatar');
-
-	const sizeClasses = {
-		md: 'size-16',
-		lg: 'size-24'
+	const PIXELS: Record<Size, number> = { xs: 28, sm: 40, md: 48, lg: 64, xl: 96 };
+	const TEXT: Record<Size, string> = {
+		xs: 'text-xs',
+		sm: 'text-base',
+		md: 'text-lg',
+		lg: 'text-2xl',
+		xl: 'text-4xl'
 	};
+	const COLORS = ['#e17076', '#faa774', '#a695e7', '#7bc862', '#6ec9cb', '#65aadd', '#ee7aae'];
 
-	const textSizes = {
-		md: 'text-xl',
-		lg: 'text-3xl'
-	};
-
-	const containerClass = $derived(`${sizeClasses[size]} rounded-full`);
-	const textClass = $derived(textSizes[size]);
-
-	// Clean username and construct Telegram avatar URL
-	const cleanUsername = $derived(username?.replace('@', ''));
-	const telegramAvatarUrl = $derived(
-		cleanUsername ? `https://t.me/i/userpic/160/${cleanUsername}.jpg` : null
+	const handle = $derived(username?.replace(/^@/, '') || null);
+	const sources = $derived(
+		[avatarUrl, handle ? `https://t.me/i/userpic/160/${handle}.jpg` : null].filter(
+			(source): source is string => Boolean(source)
+		)
 	);
 
-	// Determine which avatar to display based on current source
-	const currentAvatarUrl = $derived(() => {
-		if (currentSource === 'avatar' && avatarUrl) {
-			return avatarUrl;
-		}
-		if (currentSource === 'telegram' && telegramAvatarUrl) {
-			return telegramAvatarUrl;
-		}
-		return null;
+	let attempt = $state(0);
+	let loaded = $state(false);
+	const src = $derived(sources[attempt] ?? null);
+
+	// New props start over with the first source.
+	$effect.pre(() => {
+		void sources;
+		attempt = 0;
+		loaded = false;
 	});
 
-	// Telegram itself falls back to a colored circle with the peer's initial
-	// whenever there's no profile photo - same idea here instead of a broken-
-	// image icon, both while a photo is loading and if every source fails.
-	const AVATAR_COLORS = [
-		'#e17076',
-		'#faa774',
-		'#a695e7',
-		'#7bc862',
-		'#6ec9cb',
-		'#65aadd',
-		'#ee7aae'
-	];
-
-	const initial = $derived(alt?.trim()?.[0]?.toUpperCase() || '#');
-
-	const avatarColor = $derived.by(() => {
-		const key = username || alt || '';
+	const initial = $derived(name?.trim()?.[0]?.toUpperCase() || '#');
+	const color = $derived.by(() => {
+		const key = handle || name || '';
 		let hash = 0;
-		for (let i = 0; i < key.length; i++) {
-			hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
-		}
-		return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+		for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+		return COLORS[hash % COLORS.length];
 	});
 
-	function handleImageLoad(e: Event) {
-		settle(e.currentTarget as HTMLImageElement);
+	function settle(img: HTMLImageElement) {
+		// Telegram answers unknown handles with a 1×1 transparent image.
+		if (img.naturalWidth <= 1 || img.naturalHeight <= 1) fail();
+		else loaded = true;
 	}
 
-	/** Images that finished before hydration never fire `load`; check them on mount too. */
+	function fail() {
+		loaded = false;
+		attempt += 1;
+	}
+
+	/** Images that finished before hydration never fire `load`. */
 	function checkComplete(img: HTMLImageElement) {
 		if (img.complete && img.naturalWidth > 0) settle(img);
 	}
-
-	function settle(img: HTMLImageElement) {
-		// Telegram returns 1x1 transparent image for non-existent users
-		if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
-			handleImageError();
-		} else {
-			loaded = true;
-		}
-	}
-
-	function handleImageError() {
-		// Try fallback sources in order: avatar -> telegram -> none
-		if (currentSource === 'avatar' && telegramAvatarUrl) {
-			currentSource = 'telegram';
-			loaded = false;
-		} else {
-			currentSource = 'none';
-			loaded = false;
-		}
-	}
-
-	// Reset state when props change
-	$effect(() => {
-		if (avatarUrl) {
-			currentSource = 'avatar';
-		} else if (telegramAvatarUrl) {
-			currentSource = 'telegram';
-		} else {
-			currentSource = 'none';
-		}
-		loaded = false;
-	});
 </script>
 
-<div class="relative {containerClass} overflow-hidden shadow-sm">
-	<div
-		class="absolute inset-0 flex items-center justify-center font-semibold text-white {textClass} {currentAvatarUrl() &&
-		!loaded
-			? 'animate-pulse'
-			: ''}"
-		style="background-color: {avatarColor}"
+<span
+	class="relative inline-flex shrink-0 overflow-hidden rounded-full select-none"
+	style:width="{PIXELS[size]}px"
+	style:height="{PIXELS[size]}px"
+	data-nm-avatar={transitionId}
+>
+	<span
+		class="absolute inset-0 flex items-center justify-center font-semibold text-white {TEXT[size]}"
+		style:background-color={color}
+		aria-hidden="true"
 	>
 		{initial}
-	</div>
-
-	{#if currentAvatarUrl()}
-		<img
-			src={currentAvatarUrl()}
-			{alt}
-			loading={priority ? 'eager' : 'lazy'}
-			decoding="async"
-			class="relative h-full w-full object-cover transition-opacity duration-300 {loaded
-				? 'opacity-100'
-				: 'opacity-0'}"
-			use:checkComplete
-			onload={handleImageLoad}
-			onerror={handleImageError}
-		/>
+	</span>
+	{#if src}
+		{#key src}
+			<img
+				{src}
+				alt=""
+				width={PIXELS[size]}
+				height={PIXELS[size]}
+				loading={priority ? 'eager' : 'lazy'}
+				fetchpriority={priority ? 'high' : 'auto'}
+				decoding="async"
+				referrerpolicy="no-referrer"
+				class="relative size-full rounded-full object-cover transition-opacity duration-300 motion-reduce:transition-none {loaded
+					? 'opacity-100'
+					: 'opacity-0'}"
+				use:checkComplete
+				onload={(event) => settle(event.currentTarget as HTMLImageElement)}
+				onerror={fail}
+			/>
+		{/key}
 	{/if}
-</div>
+</span>

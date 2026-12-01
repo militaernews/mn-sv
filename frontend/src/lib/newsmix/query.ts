@@ -1,0 +1,62 @@
+/** The Newsmix channel index query: what the URL says, parsed and serialised the
+ * same way on the server and in the browser so every view is shareable. */
+
+export const SORTS = ['cited', 'posts', 'name', 'relevance'] as const;
+export type Sort = (typeof SORTS)[number];
+
+export interface ChannelQuery {
+	/** Free-text search over name, handle and description. */
+	q: string;
+	/** Region (stored as `bias`, usually a flag emoji). Empty means all. */
+	region: string;
+	/** Content language. Empty means all. */
+	lang: string;
+	sort: Sort;
+}
+
+export const PAGE_SIZE = 40;
+const MAX_QUERY = 80;
+
+export const DEFAULT_QUERY: ChannelQuery = { q: '', region: '', lang: '', sort: 'cited' };
+
+const clip = (value: string | null) => (value ?? '').trim().slice(0, MAX_QUERY);
+
+export function parseQuery(params: URLSearchParams): ChannelQuery {
+	const sort = params.get('sort') as Sort | null;
+	const q = clip(params.get('q') ?? params.get('name'));
+	return {
+		q,
+		region: clip(params.get('region') ?? params.get('bias')),
+		lang: clip(params.get('lang')),
+		// A search defaults to relevance; browsing defaults to the most cited channels.
+		sort: sort && SORTS.includes(sort) ? sort : q ? 'relevance' : 'cited'
+	};
+}
+
+/** URL parameters for `query`, leaving out every default so links stay short. */
+export function queryParams(query: ChannelQuery): URLSearchParams {
+	const params = new URLSearchParams();
+	if (query.q) params.set('q', query.q);
+	if (query.region) params.set('region', query.region);
+	if (query.lang) params.set('lang', query.lang);
+	const defaultSort = query.q ? 'relevance' : 'cited';
+	if (query.sort !== defaultSort) params.set('sort', query.sort);
+	return params;
+}
+
+export function queryHref(base: string, query: ChannelQuery): string {
+	const search = queryParams(query).toString();
+	return search ? `${base}?${search}` : base;
+}
+
+export function isFiltered(query: ChannelQuery): boolean {
+	return Boolean(query.q || query.region || query.lang);
+}
+
+/** Lower-case and strip accents, so "Militär" matches "militar" and "MILITÄR". */
+export function fold(value: string): string {
+	return value
+		.normalize('NFD')
+		.replace(/\p{Diacritic}/gu, '')
+		.toLowerCase();
+}
