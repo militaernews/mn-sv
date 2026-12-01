@@ -169,7 +169,7 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             let channels = all(&state, "select s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
                 s.display_name AS \"displayName\", s.username, s.bias, s.language, s.rating, s.reliability \
                 from sources s where s.is_active = true", vec![]).await?;
-            let edges = all(&state, "select citing_id, cited_id, weight from citation_edges", vec![]).await?;
+            let edges = insights::edges(&state).await?;
             let stats = all(&state, "select channel_id, posts from channel_stats", vec![]).await?;
             let signals = insights::signals(&state).await?;
             Ok(http::ok(json!({"channels": rows_json(&channels), "edges": rows_json(&edges),
