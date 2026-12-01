@@ -27,3 +27,16 @@ def test_summarise_counts_days_forwards_and_last_post():
 def test_summarise_without_posts():
     result = summarise([], datetime.now(timezone.utc))
     assert result["posts_per_day"] == 0.0 and result["daily"] == {}
+
+
+def test_new_channels_keeps_joined_unknown_broadcasts():
+    from bot.collector.crawl import new_channels
+
+    entries = [
+        {"id": -1001, "type": "channel"},
+        {"id": -1002, "type": "channel", "left": True},
+        {"id": -1003, "type": "supergroup"},
+        {"id": -1004, "type": "channel"},
+        {"id": 5, "type": "private"},
+    ]
+    assert [entry["id"] for entry in new_channels(entries, {-1004})] == [-1001]
