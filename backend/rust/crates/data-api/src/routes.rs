@@ -29,6 +29,18 @@ fn uid(query: &Params) -> i64 {
 
 
 
+/// Unauthenticated liveness for the gateway's status probe: only whether the
+/// database answers, no details.
+pub async fn livez(State(state): State<Arc<AppState>>) -> Response {
+    match sqlx::query("select 1").execute(&state.pool).await {
+        Ok(_) => http::ok(json!({"ok": true})),
+        Err(error) => {
+            tracing::warn!(%error, "liveness check failed");
+            http::error(axum::http::StatusCode::SERVICE_UNAVAILABLE, "database unavailable")
+        }
+    }
+}
+
 pub async fn health(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let row = sqlx::query(
         "select pg_database_size(current_database()), pg_size_pretty(pg_database_size(current_database())), version()",
@@ -50,7 +62,8 @@ pub async fn health(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
         "postgresVersion": row.get::<String, _>(2),
         "tables": table_values,
         "connections": connections,
-        "host": mn_core::metrics::host_metrics(),
+        // Sampling CPU sleeps briefly; keep it off the async workers.
+        "host": tokio::task::spawn_blocking(mn_core::metrics::host_metrics).await.unwrap_or(Value::Null),
         "at": now()
     })))
 }

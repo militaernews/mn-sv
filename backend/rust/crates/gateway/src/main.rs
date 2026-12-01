@@ -5,16 +5,18 @@
 //! ignores the header it does not use. Only the path decides the destination.
 
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use axum::body::Body;
 use axum::extract::{Request, State};
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
+use axum::routing::get;
 use axum::Router;
 use mn_core::config::{parse_or, var_or};
 use mn_core::logging;
 use reqwest::Client;
+use serde_json::{json, Value};
 use tracing::warn;
 
 struct GatewayState {
@@ -106,6 +108,36 @@ async fn proxy(State(state): State<Arc<GatewayState>>, request: Request) -> Resp
         .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response())
 }
 
+/// Probe one upstream health endpoint with a short timeout.
+async fn probe(client: &Client, name: &str, url: String) -> Value {
+    let started = Instant::now();
+    let result = client.get(&url).timeout(Duration::from_secs(3)).send().await;
+    let ms = started.elapsed().as_millis() as u64;
+    match result {
+        Ok(response) => {
+            let status = response.status().as_u16();
+            json!({"name": name, "ok": response.status().is_success(), "status": status, "ms": ms})
+        }
+        Err(error) => {
+            warn!(%error, service = name, "health probe failed");
+            json!({"name": name, "ok": false, "status": null, "ms": ms, "error": "unreachable"})
+        }
+    }
+}
+
+/// Liveness of every upstream in one call, probed in parallel. Only up/down
+/// and latency are exposed; the data API's own `/health` carries the details.
+async fn status(State(state): State<Arc<GatewayState>>) -> Response {
+    let base = |url: &str| url.trim_end_matches('/').to_string();
+    let (data, viz, tartar, mcp) = tokio::join!(
+        probe(&state.client, "data", format!("{}/livez", base(&state.data_url))),
+        probe(&state.client, "viz", format!("{}/healthz", base(&state.viz_url))),
+        probe(&state.client, "tartar", format!("{}/tartar/health", base(&state.tartar_url))),
+        probe(&state.client, "mcp", format!("{}/health", base(&state.mcp_url))),
+    );
+    mn_core::http::ok(json!({"services": [data, viz, tartar, mcp]}))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -159,6 +191,9 @@ async fn main() -> anyhow::Result<()> {
         mcp_url: var_or("MCP_API_URL", "http://mn-mcp:3099"),
     });
     tracing::info!(data = %state.data_url, viz = %state.viz_url, tartar = %state.tartar_url, mcp = %state.mcp_url, "upstreams");
-    let app = Router::new().fallback(proxy).with_state(state);
+    let app = Router::new()
+        .route("/gateway/status", get(status))
+        .fallback(proxy)
+        .with_state(state);
     mn_core::http::serve(app, parse_or("PORT", 8080)).await
 }

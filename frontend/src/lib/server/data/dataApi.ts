@@ -1,6 +1,5 @@
 /** Typed data-API endpoints. All transport concerns live in the shared backend client. */
 import { backendConfigured, backendJson, backendTokenConfigured } from '../core/backend.js';
-import { logError } from '#lib/server/core/errorLog.js';
 
 export interface UsageRow {
 	uid: number;
@@ -186,6 +185,27 @@ export interface HealthData {
 	};
 }
 
+export interface ServiceStatus {
+	name: string;
+	ok: boolean;
+	status: number | null;
+	ms: number;
+}
+
+/** Up/down and latency of every backend service, probed by the gateway. */
+export async function getServiceStatus(): Promise<ServiceStatus[] | null> {
+	if (!backendConfigured()) return null;
+	try {
+		const body = await backendJson<{ services: ServiceStatus[] }>('/gateway/status', {
+			signal: AbortSignal.timeout(6_000)
+		});
+		return body.services;
+	} catch {
+		// backendJson already logged the failure with full context.
+		return null;
+	}
+}
+
 /** Non-secret configuration flags, so the admin page can explain an outage. */
 export function dataApiStatus(): { configured: boolean; tokenConfigured: boolean } {
 	return { configured: backendConfigured(), tokenConfigured: backendTokenConfigured() };
@@ -194,9 +214,9 @@ export function dataApiStatus(): { configured: boolean; tokenConfigured: boolean
 export async function getHealth(): Promise<HealthData | null> {
 	if (!backendConfigured()) return null;
 	try {
-		return (await backendJson('/health')) as HealthData;
-	} catch (err) {
-		logError('[health] data API unavailable', err);
+		return await backendJson<HealthData>('/health', { signal: AbortSignal.timeout(6_000) });
+	} catch {
+		// backendJson already logged the failure with full context.
 		return null;
 	}
 }
