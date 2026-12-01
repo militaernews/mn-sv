@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Admins can open any user to see their account, role, usage, passes and recent activity.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Your profile shows the Telegram account or email you signed in with, blurred until you tap it.'
 			},
 			{
