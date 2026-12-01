@@ -26,7 +26,7 @@ async fn applies_site_and_newsmix_schema() {
 	.fetch_all(&db)
 	.await
 	.expect("list tables");
-	for table in ["mn_usage", "mn_events", "mn_roles", "mn_fwd_links", "mn_fwd_clicks", "sources", "files"] {
+	for table in ["mn_usage", "mn_events", "mn_roles", "mn_fwd_links", "mn_fwd_clicks", "mn_settings", "sources", "files"] {
 		assert!(tables.iter().any(|name| name == table), "missing table {table}");
 	}
 }
