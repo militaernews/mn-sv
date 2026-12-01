@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DocPage from '#lib/DocPage.svelte';
+	import DocsIndex from '#lib/DocsIndex.svelte';
 
 	let { data } = $props();
 </script>
 
-<DocPage docs={data.docs} />
+<DocsIndex nav={data.nav} />

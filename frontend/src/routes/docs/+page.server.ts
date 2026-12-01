@@ -1,3 +1,3 @@
-import { loadDocs } from '#lib/server/content/docs.js';
+import { docNav } from '#lib/server/content/docs.js';
 
-export const load = () => ({ docs: loadDocs('index')! });
+export const load = () => ({ nav: docNav() });
