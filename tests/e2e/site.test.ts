@@ -497,6 +497,76 @@ describe('site routes', () => {
 			expect(html).toContain('Admin Info');
 		});
 
+		describe('channel index at scale', () => {
+			const channels = (query: string) =>
+				request(`/newsmix/api/channels?${query}`, { headers: { cookie: pass } });
+			// 2 hand-written channels plus 240 generated ones.
+			const TOTAL = 242;
+
+			test('the first page is server-rendered and only one page long', async () => {
+				const html = await (await request('/newsmix', { headers: { cookie: pass } })).text();
+				expect(html).toContain('Front Report');
+				expect(html).toContain('Bulk Channel 039');
+				expect(html).not.toContain('Bulk Channel 040');
+				expect(html).not.toContain('Bulk Channel 240');
+			});
+
+			test('further pages load from the API until the end', async () => {
+				const first = await channels('offset=40');
+				expect(first.status).toBe(200);
+				expect(first.headers.get('cache-control')).toContain('private');
+				const page = await first.json();
+				expect(page).toMatchObject({ total: TOTAL, offset: 40, next: 80 });
+				expect(page.items).toHaveLength(40);
+				expect(page.items[0].name).toBe('Bulk Channel 040');
+
+				const last = await (await channels('offset=240')).json();
+				expect(last.items.map((item: { name: string }) => item.name)).toEqual([
+					'Bulk Channel 240',
+					'Map Watch'
+				]);
+				expect(last.next).toBeNull();
+			});
+
+			test('filters, search and sort apply on the server', async () => {
+				// Bulk channel i is Russian-flagged when i % 3 == 1 and Russian when i is odd.
+				const both = await (
+					await channels(`region=${encodeURIComponent('🇷🇺')}&lang=Russian`)
+				).json();
+				expect(both.total).toBe(40);
+				expect(both.next).toBeNull();
+
+				const search = await (await channels('q=ARTILLERY')).json();
+				expect(search.total).toBe(24);
+
+				const posts = await (await channels('sort=posts')).json();
+				expect(posts.items[0].name).toBe('Bulk Channel 240');
+
+				const named = await (await channels('q=front')).json();
+				expect(named.items[0].name).toBe('Front Report');
+
+				const legacy = await (
+					await request('/newsmix?name=map', { headers: { cookie: pass } })
+				).text();
+				expect(legacy).toContain('Map Watch');
+				expect(legacy).not.toContain('Bulk Channel 001');
+			});
+
+			test('pages carry no internal fields and need a paid pass', async () => {
+				const body = await (await channels('offset=0')).text();
+				for (const secret of ['rating', 'accountName', 'destination', 'Secret Destination']) {
+					expect(body).not.toContain(secret);
+				}
+				const anonymous = await fetch(`${origin}/newsmix/api/channels`, { redirect: 'manual' });
+				expect(anonymous.status).not.toBe(200);
+				const free = await request('/newsmix/api/channels', {
+					redirect: 'manual',
+					headers: { cookie: sessionCookie('free-user') }
+				});
+				expect(free.status).not.toBe(200);
+			});
+		});
+
 		test('a signed-in admin can search without a separate pass', async () => {
 			const cookie = sessionCookie('200000000000000000002');
 			const response = await fetch(`${origin}/newsmix?/search`, {
