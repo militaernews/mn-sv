@@ -1,21 +1,91 @@
 <script lang="ts">
-	/** The advert form, split into sections so the wizard can show one at a time. */
+	/** The advert form in sections (link, texts, look, settings), so the wizard can show one
+	 * step at a time and the editor all of them. */
 	import IconSparkles from '~icons/lucide/sparkles';
-	import { CATEGORIES, PLACEMENTS, type Draft } from './adForm.js';
+	import IconLink from '~icons/lucide/link';
+	import IconLanguages from '~icons/lucide/languages';
+	import IconPalette from '~icons/lucide/palette';
+	import IconCalendarClock from '~icons/lucide/calendar-clock';
+	import IconCircleAlert from '~icons/lucide/circle-alert';
+	import SearchSelect from '#lib/SearchSelect.svelte';
+	import {
+		CATEGORIES,
+		CATEGORY_ICONS,
+		PLACEMENTS,
+		PLACEMENT_ICONS,
+		STYLE_PRESETS,
+		draftProblem,
+		presetColours,
+		presetOf,
+		type Draft
+	} from './adForm.js';
 	import { t } from './i18n.js';
 
 	type Section = 'link' | 'texts' | 'look' | 'settings';
 	let {
 		draft = $bindable(),
-		sections = ['link', 'texts', 'look', 'settings']
-	}: { draft: Draft; sections?: Section[] } = $props();
+		sections = ['link', 'texts', 'look', 'settings'],
+		showErrors = false
+	}: { draft: Draft; sections?: Section[]; showErrors?: boolean } = $props();
 
 	const show = (name: Section) => sections.includes(name);
+	const capital = (key: string) => key[0].toUpperCase() + key.slice(1);
 	const LANGS = [
 		{ key: 'en', legend: 'englishText' },
 		{ key: 'de', legend: 'germanText' },
 		{ key: 'ab', legend: 'abVariant' }
 	] as const;
+	const PRESET_ICONS: Record<string, string> = {
+		navy: '🌊',
+		night: '🌙',
+		paper: '📜',
+		forest: '🌲',
+		crimson: '🍷',
+		mono: '⚫'
+	};
+
+	const variantOptions = $derived(
+		(['card', 'banner', 'poster'] as const).map((value) => ({
+			value,
+			label: t(`variant${capital(value)}`),
+			hint: t(`variant${capital(value)}Hint`),
+			icon: { card: '🃏', banner: '➖', poster: '🖼️' }[value]
+		}))
+	);
+	const presetOptions = $derived(
+		STYLE_PRESETS.map((preset) => ({
+			value: preset.key,
+			label: t(`preset${capital(preset.key)}`),
+			icon: PRESET_ICONS[preset.key],
+			keywords: preset.key
+		}))
+	);
+	const placementOptions = $derived(
+		PLACEMENTS.map((value) => ({
+			value,
+			label: t(`placement${capital(value)}`),
+			hint: t(`placement${capital(value)}Hint`),
+			icon: PLACEMENT_ICONS[value],
+			keywords: value
+		}))
+	);
+	const categoryOptions = $derived(
+		CATEGORIES.map((value) => ({
+			value,
+			label: t(`cat${capital(value)}`),
+			icon: CATEGORY_ICONS[value],
+			keywords: value
+		}))
+	);
+
+	/** Fields left once; their problems show from then on, or all at once after a failed step. */
+	let touched = $state({ link: false, texts: false });
+	const linkProblem = $derived(
+		(showErrors || touched.link) && draftProblem(draft, 'link') ? t('eHttps') : ''
+	);
+	const textProblem = $derived(
+		(showErrors || touched.texts) && draftProblem(draft, 'texts') ? t('needText') : ''
+	);
 
 	/** Fill empty texts from a t.me link, so a first draft takes one click. */
 	function suggest() {
@@ -26,147 +96,258 @@
 	}
 </script>
 
-<div class="grid gap-4 sm:grid-cols-2">
-	{#if show('link')}
-		<label class="field sm:col-span-2">
-			{t('link')}
-			<input
-				class="input-lf"
-				type="url"
-				inputmode="url"
-				autocapitalize="off"
-				bind:value={draft.url}
-			/>
-		</label>
-		<label class="field">
-			{t('emoji')}
-			<input class="input-lf" bind:value={draft.emoji} maxlength="8" />
-		</label>
-		<label class="field">
-			{t('taskField')}
-			<input class="input-lf" bind:value={draft.taskChat} placeholder="@channel" />
-			<small>{t('taskHint')}</small>
-		</label>
-		<label class="field sm:col-span-2">
-			{t('videoField')}
-			<input
-				class="input-lf"
-				type="url"
-				bind:value={draft.video}
-				placeholder="https://t.me/channel/123"
-			/>
-			<small>{t('videoHint')}</small>
-		</label>
-		<div class="sm:col-span-2">
-			<button type="button" class="btn min-h-10 rounded-full btn-outline btn-sm" onclick={suggest}>
-				<IconSparkles class="size-4" aria-hidden="true" />
-				{t('suggest')}
-			</button>
+{#snippet heading(id: string, Icon: typeof IconLink, title: string, text: string)}
+	<header class="mb-4 flex items-start gap-3">
+		<span class="lf-badge" aria-hidden="true"><Icon class="size-4" /></span>
+		<div>
+			<h2 {id} class="text-base leading-tight font-extrabold text-[var(--strong)]">{title}</h2>
+			<p class="mt-0.5 text-xs text-[var(--muted)]">{text}</p>
 		</div>
+	</header>
+{/snippet}
+
+{#snippet problem(id: string, text: string)}
+	{#if text}
+		<p {id} class="flex items-center gap-1 text-xs font-semibold text-error">
+			<IconCircleAlert class="size-3.5 shrink-0" aria-hidden="true" />{text}
+		</p>
+	{/if}
+{/snippet}
+
+<div class="space-y-4">
+	{#if show('link')}
+		<section class="lf-panel" aria-labelledby="lf-sec-link">
+			{@render heading('lf-sec-link', IconLink, t('sectionLink'), t('sectionLinkHint'))}
+			<div class="grid gap-4 sm:grid-cols-2">
+				<label class="field sm:col-span-2">
+					{t('link')} *
+					<input
+						class="input-lf"
+						class:invalid={linkProblem}
+						type="url"
+						inputmode="url"
+						autocapitalize="off"
+						aria-invalid={Boolean(linkProblem)}
+						aria-describedby="lf-link-problem"
+						bind:value={draft.url}
+						onblur={() => (touched.link = true)}
+					/>
+					{@render problem('lf-link-problem', linkProblem)}
+				</label>
+				<label class="field">
+					{t('emoji')}
+					<input class="input-lf" bind:value={draft.emoji} maxlength="8" />
+				</label>
+				<label class="field">
+					{t('taskField')}
+					<input class="input-lf" bind:value={draft.taskChat} placeholder="@channel" />
+					<small>{t('taskHint')}</small>
+				</label>
+				<label class="field sm:col-span-2">
+					{t('videoField')}
+					<input
+						class="input-lf"
+						type="url"
+						bind:value={draft.video}
+						placeholder="https://t.me/channel/123"
+					/>
+					<small>{t('videoHint')}</small>
+				</label>
+				<div class="sm:col-span-2">
+					<button
+						type="button"
+						class="btn min-h-11 rounded-full btn-outline btn-sm"
+						onclick={suggest}
+					>
+						<IconSparkles class="size-4" aria-hidden="true" />
+						{t('suggest')}
+					</button>
+				</div>
+			</div>
+		</section>
 	{/if}
 
 	{#if show('texts')}
-		{#each LANGS as lang (lang.key)}
-			<fieldset class="group sm:col-span-2">
-				<legend>{t(lang.legend)}</legend>
-				<div class="grid gap-3 sm:grid-cols-[1fr_1.6fr_0.8fr]">
-					<label class="field">
-						{t('titleLabel')}
-						<input class="input-lf" bind:value={draft[lang.key].title} maxlength="60" />
-					</label>
-					<label class="field">
-						{t('bodyLabel')}
-						<input class="input-lf" bind:value={draft[lang.key].body} maxlength="200" />
-					</label>
-					<label class="field">
-						{t('buttonLabel')}
-						<input class="input-lf" bind:value={draft[lang.key].cta} maxlength="30" />
-					</label>
-				</div>
-			</fieldset>
-		{/each}
+		<section class="lf-panel" aria-labelledby="lf-sec-texts">
+			{@render heading('lf-sec-texts', IconLanguages, t('sectionTexts'), t('sectionTextsHint'))}
+			<div class="space-y-4">
+				{#each LANGS as lang (lang.key)}
+					<fieldset class="group">
+						<legend>{t(lang.legend)}</legend>
+						<div class="grid gap-3 sm:grid-cols-[1fr_1.6fr_0.8fr]">
+							<label class="field">
+								{t('titleLabel')}{lang.key === 'en' ? ' *' : ''}
+								<input
+									class="input-lf"
+									class:invalid={lang.key === 'en' && textProblem && !draft.en.title.trim()}
+									bind:value={draft[lang.key].title}
+									maxlength="60"
+									onblur={() => lang.key === 'en' && (touched.texts = true)}
+								/>
+							</label>
+							<label class="field">
+								{t('bodyLabel')}{lang.key === 'en' ? ' *' : ''}
+								<input
+									class="input-lf"
+									class:invalid={lang.key === 'en' && textProblem && !draft.en.body.trim()}
+									bind:value={draft[lang.key].body}
+									maxlength="200"
+									onblur={() => lang.key === 'en' && (touched.texts = true)}
+								/>
+							</label>
+							<label class="field">
+								{t('buttonLabel')}{lang.key === 'en' ? ' *' : ''}
+								<input
+									class="input-lf"
+									class:invalid={lang.key === 'en' && textProblem && !draft.en.cta.trim()}
+									bind:value={draft[lang.key].cta}
+									maxlength="30"
+									onblur={() => lang.key === 'en' && (touched.texts = true)}
+								/>
+							</label>
+						</div>
+						{#if lang.key === 'en'}
+							<div class="mt-2">{@render problem('lf-text-problem', textProblem)}</div>
+						{/if}
+					</fieldset>
+				{/each}
+			</div>
+		</section>
 	{/if}
 
 	{#if show('look')}
-		<fieldset class="group sm:col-span-2">
-			<legend>{t('look')}</legend>
-			<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-				<label class="field">
-					{t('variant')}
-					<select class="input-lf" bind:value={draft.variant}>
-						<option value="card">{t('variantCard')}</option>
-						<option value="banner">{t('variantBanner')}</option>
-						<option value="poster">{t('variantPoster')}</option>
-					</select>
-				</label>
-				<label class="field">
-					{t('background')}
-					<input class="colour" type="color" bind:value={draft.background} />
-				</label>
-				<label class="field">
-					{t('textColor')}
-					<input class="colour" type="color" bind:value={draft.color} />
-				</label>
-				<label class="field">
-					{t('accent')}
-					<input class="colour" type="color" bind:value={draft.accent} />
-				</label>
-			</div>
-		</fieldset>
-		<fieldset class="group">
-			<legend>{t('placements')}</legend>
-			<div class="flex flex-wrap gap-2">
-				{#each PLACEMENTS as item (item)}
-					<label class="chip">
-						<input type="checkbox" value={item} bind:group={draft.placements} />
-						{item}
+		<section class="lf-panel" aria-labelledby="lf-sec-look">
+			{@render heading('lf-sec-look', IconPalette, t('sectionLook'), t('sectionLookHint'))}
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="field">
+					<label for="lf-variant">{t('variant')}</label>
+					<SearchSelect
+						id="lf-variant"
+						label={t('variant')}
+						options={variantOptions}
+						clearable={false}
+						bind:value={() => draft.variant, (value) => (draft.variant = value as Draft['variant'])}
+					/>
+				</div>
+				<div class="field">
+					<label for="lf-preset">{t('preset')}</label>
+					<SearchSelect
+						id="lf-preset"
+						label={t('preset')}
+						options={presetOptions}
+						clearable={false}
+						placeholder={t('presetCustom')}
+						bind:value={
+							() => presetOf(draft),
+							(key) => {
+								const colours = presetColours(key);
+								if (colours) Object.assign(draft, colours);
+							}
+						}
+					/>
+				</div>
+				<div class="grid grid-cols-3 gap-3 sm:col-span-2">
+					<label class="field">
+						{t('background')}
+						<input class="colour" type="color" bind:value={draft.background} />
 					</label>
-				{/each}
-			</div>
-		</fieldset>
-		<fieldset class="group">
-			<legend>{t('categories')}</legend>
-			<div class="flex flex-wrap gap-2">
-				{#each CATEGORIES as item (item)}
-					<label class="chip">
-						<input type="checkbox" value={item} bind:group={draft.categories} />
-						{item}
+					<label class="field">
+						{t('textColor')}
+						<input class="colour" type="color" bind:value={draft.color} />
 					</label>
-				{/each}
+					<label class="field">
+						{t('accent')}
+						<input class="colour" type="color" bind:value={draft.accent} />
+					</label>
+				</div>
+				<div class="field">
+					<label for="lf-placements">{t('placements')}</label>
+					<SearchSelect
+						id="lf-placements"
+						label={t('placements')}
+						options={placementOptions}
+						multiple
+						placeholder={t('placementsAny')}
+						bind:values={draft.placements}
+					/>
+				</div>
+				<div class="field">
+					<label for="lf-categories">{t('categories')}</label>
+					<SearchSelect
+						id="lf-categories"
+						label={t('categories')}
+						options={categoryOptions}
+						multiple
+						placeholder={t('categoriesPick')}
+						bind:values={draft.categories}
+					/>
+				</div>
 			</div>
-		</fieldset>
+		</section>
 	{/if}
 
 	{#if show('settings')}
-		<label class="field">
-			{t('weightLabel')}
-			<input class="input-lf" type="number" min="0" max="1000" bind:value={draft.weight} />
-		</label>
-		<div class="grid grid-cols-2 gap-3">
-			<label class="field">
-				{t('start')}
-				<input class="input-lf" type="date" bind:value={draft.start} />
-			</label>
-			<label class="field">
-				{t('end')}
-				<input class="input-lf" type="date" bind:value={draft.end} />
-			</label>
-		</div>
-		<label class="check">
-			<input type="checkbox" class="toggle toggle-sm" bind:checked={draft.paused} />
-			{t('startPaused')}
-		</label>
-		<label class="check">
-			<input type="checkbox" class="toggle toggle-sm" bind:checked={draft.paid} />
-			{t('paidCampaign')}
-		</label>
-		<p class="text-xs text-[var(--muted)] sm:col-span-2">
-			{draft.paid ? t('paidHint') : t('freeHint')}
-		</p>
+		<section class="lf-panel" aria-labelledby="lf-sec-settings">
+			{@render heading(
+				'lf-sec-settings',
+				IconCalendarClock,
+				t('sectionSchedule'),
+				t('sectionScheduleHint')
+			)}
+			<div class="grid gap-4 sm:grid-cols-2">
+				<label class="field">
+					{t('weightLabel')}
+					<input class="input-lf" type="number" min="0" max="1000" bind:value={draft.weight} />
+				</label>
+				<div class="grid grid-cols-2 gap-3">
+					<label class="field">
+						{t('start')}
+						<input class="input-lf" type="date" bind:value={draft.start} />
+					</label>
+					<label class="field">
+						{t('end')}
+						<input
+							class="input-lf"
+							type="date"
+							min={draft.start || undefined}
+							bind:value={draft.end}
+						/>
+					</label>
+				</div>
+				<label class="check">
+					<input type="checkbox" class="toggle toggle-sm" bind:checked={draft.paused} />
+					{t('startPaused')}
+				</label>
+				<label class="check">
+					<input type="checkbox" class="toggle toggle-sm" bind:checked={draft.paid} />
+					{t('paidCampaign')}
+				</label>
+				<p class="text-xs text-[var(--muted)] sm:col-span-2">
+					{draft.paid ? t('paidHint') : t('freeHint')}
+				</p>
+			</div>
+		</section>
 	{/if}
 </div>
 
 <style>
+	.lf-panel {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1.25rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	.lf-badge {
+		display: grid;
+		width: 2.25rem;
+		height: 2.25rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
 	.field {
 		display: flex;
 		flex-direction: column;
@@ -185,9 +366,13 @@
 		border: 1px solid var(--line);
 		background: var(--bg-2);
 		padding: 0 0.8rem;
-		font-size: 0.875rem;
+		/* 16px keeps mobile browsers from zooming on focus. */
+		font-size: 1rem;
 		font-weight: 400;
 		color: var(--ink);
+	}
+	.input-lf.invalid {
+		border-color: var(--color-error, #d2544a);
 	}
 	.input-lf:focus-visible,
 	.colour:focus-visible {
@@ -216,28 +401,9 @@
 		text-transform: uppercase;
 		color: var(--strong);
 	}
-	.chip {
-		display: inline-flex;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.4rem;
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		padding: 0.3rem 0.75rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.chip:has(input:checked) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.chip input {
-		accent-color: var(--accent);
-	}
 	.check {
 		display: flex;
+		min-height: 2.75rem;
 		align-items: center;
 		gap: 0.6rem;
 		font-size: 0.875rem;
