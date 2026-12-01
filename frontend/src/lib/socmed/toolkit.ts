@@ -1160,7 +1160,7 @@ export const TOOLKIT: ToolkitPage[] = [
 				]
 			},
 			{
-				title: 'Bing:',
+				title: 'Bing',
 				tools: [
 					{
 						fields: [
@@ -1580,7 +1580,7 @@ export const TOOLKIT: ToolkitPage[] = [
 				]
 			},
 			{
-				title: 'LinkedIn:',
+				title: 'LinkedIn',
 				tools: [
 					{
 						fields: [
@@ -1934,7 +1934,7 @@ export const TOOLKIT: ToolkitPage[] = [
 				]
 			},
 			{
-				title: 'Email:',
+				title: 'Email',
 				tools: [
 					{
 						fields: [
