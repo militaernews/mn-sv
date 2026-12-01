@@ -37,7 +37,9 @@ function backendHeaders(options: BackendOptions): Record<string, string> {
 		headers[key] = value;
 	});
 	const token = env.BACKEND_API_KEY || env.TELEGRAM_BOT_TOKEN;
-	if (token) {
+	// A caller (e.g. an MCP client) may supply its own identity pass; do not
+	// overwrite it with the site's service key.
+	if (token && !headers.authorization) {
 		headers.authorization = `Bearer ${token}`;
 		headers['x-api-key'] = token;
 	}
