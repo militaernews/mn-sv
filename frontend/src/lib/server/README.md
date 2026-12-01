@@ -11,7 +11,7 @@ group owns one concern; cross-cutting transport lives in `core/`.
 | `billing/`   | Usage quotas, subscriptions, referrals and admin metrics                                                                          |
 | `telemetry/` | Event recording and the admin telemetry view                                                                                      |
 | `push/`      | Web Push subscriptions and delivery                                                                                               |
-| `content/`   | Handbook and legal-document loading                                                                                               |
+| `content/`   | Docs and legal-document loading                                                                                                   |
 | `newsmix/`   | Newsmix REST client (`newsmixApi.ts`), file storage, Telegram login and `visibility.ts` (which channel fields non-admins may see) |
 
 Import with the `#lib/server/<group>/<module>.js` alias. Never import these

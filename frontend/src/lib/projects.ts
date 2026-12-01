@@ -598,32 +598,32 @@ export const PROJECTS: Project[] = [
 		href: '/docs',
 		text: {
 			de: {
-				name: 'Handbuch',
-				audience: 'Für Redaktion und Admins',
-				tagline: 'Die Anleitung zu den MilitärNews-Bots',
+				name: 'Doku',
+				audience: 'Für alle Nutzer',
+				tagline: 'Anleitungen zu Werkzeugen, Bots und MCP-Server',
 				description:
-					'Wie Redaktion, Admins und Community die Bots im Alltag nutzen: Beiträge in elf Sprachen veröffentlichen, KI-Vorschläge übernehmen und die Community-Gruppe moderieren. Mit Abläufen, Befehlen und Hilfe bei Problemen.',
+					'Schritt-für-Schritt-Anleitungen für alle Werkzeuge und Bots: Konto und Pläne, Newsmix, viz, Karten und Diagramme, Posten in elf Sprachen, Moderation und der MCP-Server für KI-Assistenten. Mit Antworten auf häufige Fragen.',
 				features: [
-					'Posten in elf Sprachen und auf X',
-					'Nachrichtenvorschläge, mit KI formuliert',
-					'Karma, Moderation, Captcha und Freigaben',
-					'Tipps und Lösungen für häufige Probleme'
+					'Erste Schritte, Konto und Pläne',
+					'Eine Seite pro Werkzeug und Bot',
+					'MCP-Server für KI-Assistenten',
+					'Antworten auf häufige Fragen'
 				],
-				cta: 'Handbuch lesen'
+				cta: 'Doku lesen'
 			},
 			en: {
-				name: 'Handbook',
-				audience: 'For editors and admins',
-				tagline: 'The guide to the MilitärNews bots',
+				name: 'Docs',
+				audience: 'For everyone',
+				tagline: 'Guides to the tools, bots and MCP server',
 				description:
-					'How editors, admins and the community use the bots day to day: publishing posts in eleven languages, taking over AI suggestions and moderating the community group. With workflows, commands and help with problems.',
+					'Step-by-step guides to every tool and bot: account and plans, Newsmix, viz, maps and charts, posting in eleven languages, moderation and the MCP server for AI assistants. With answers to common questions.',
 				features: [
-					'Posting in eleven languages and to X',
-					'News suggestions written with AI',
-					'Karma, moderation, captcha and whitelists',
-					'Tips and fixes for common problems'
+					'Getting started, account and plans',
+					'One page per tool and bot',
+					'MCP server for AI assistants',
+					'Answers to common questions'
 				],
-				cta: 'Read the handbook'
+				cta: 'Read the docs'
 			}
 		}
 	}
@@ -670,8 +670,8 @@ export const UI: Record<
 		statsTitle: 'Kanäle in Zahlen',
 		statsText:
 			'Elf Sprachausgaben, vier Themen-Feeds und drei Specials – alle Kanäle auf einen Blick.',
-		guideTitle: 'Handbuch',
-		guideText: 'Alles Wichtige zur Arbeit mit den Bots – auf Deutsch und Englisch.',
+		guideTitle: 'Doku',
+		guideText: 'Anleitungen zu allen Werkzeugen und Bots – auf Deutsch und Englisch.',
 		contactTitle: 'Fragen oder Interesse?',
 		contactText:
 			'Du möchtest Zugang zu Newsmix, Werbung über litfass schalten oder einen der Bots in deinem Kanal einsetzen? Schreib uns.',
@@ -697,8 +697,8 @@ export const UI: Record<
 		statsTitle: 'Channels in numbers',
 		statsText:
 			'Eleven language editions, four topic feeds and three specials — every channel at a glance.',
-		guideTitle: 'Handbook',
-		guideText: 'Everything you need to work with the bots — in German and English.',
+		guideTitle: 'Docs',
+		guideText: 'Guides to every tool and bot — in German and English.',
 		contactTitle: 'Questions or interested?',
 		contactText:
 			'Want access to Newsmix, adverts through litfass or one of the bots in your channel? Write to us.',
