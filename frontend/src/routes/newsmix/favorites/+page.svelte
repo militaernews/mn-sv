@@ -43,7 +43,7 @@
 		{/each}
 	</ul>
 {:else}
-	<div class="tg-panel px-6 py-14 text-center">
+	<div class="tg-panel px-6 py-10 text-center sm:py-14">
 		<span
 			class="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-base-300/60 text-base-content/50"
 		>

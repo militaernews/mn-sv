@@ -135,14 +135,15 @@
 
 <SeoHead title={m.nmIndexTitle()} description={m.nmIndexDescription()} path="/newsmix" />
 
-<header class="mb-4 flex items-end justify-between gap-3">
+<header class="mb-3 flex items-center justify-between gap-3 sm:mb-4 sm:items-end">
 	<div class="min-w-0">
 		<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.nmIndexHeading()}</h1>
-		<p class="mt-1 text-sm text-base-content/60">
+		<!-- Phones show the same count in the results line below. -->
+		<p class="mt-1 hidden text-sm text-base-content/60 sm:block">
 			{m.nmIndexLead({ count: full(data.channelCount, locale) })}
 		</p>
 	</div>
-	<a href="/newsmix/channel/new" class="btn shrink-0 rounded-full btn-primary btn-sm sm:btn-md">
+	<a href="/newsmix/channel/new" class="btn shrink-0 rounded-full btn-md btn-primary">
 		<IconPlus class="size-4" aria-hidden="true" />
 		<span class="hidden sm:inline">{m.nmAddChannel()}</span>
 		<span class="sm:hidden">{m.nmAddChannelShort()}</span>
@@ -280,7 +281,7 @@
 		</button>
 	</div>
 {:else if items.length === 0}
-	<div class="tg-panel px-6 py-14 text-center">
+	<div class="tg-panel px-6 py-10 text-center sm:py-14">
 		<span
 			class="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-base-300/60 text-base-content/50"
 		>

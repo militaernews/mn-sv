@@ -157,7 +157,7 @@
 							<form method="POST" action="?/rejectCreation" use:enhance={act(`rc${item.id}`)}>
 								<input type="hidden" name="creationId" value={item.id} />
 								<button
-									class="btn rounded-full btn-outline btn-error btn-sm"
+									class="btn rounded-full btn-outline btn-error btn-sm max-sm:btn-md"
 									disabled={busy !== null}
 								>
 									<IconX class="size-4" aria-hidden="true" />{m.nmReject()}
@@ -165,7 +165,10 @@
 							</form>
 							<form method="POST" action="?/approveCreation" use:enhance={act(`ac${item.id}`)}>
 								<input type="hidden" name="creationId" value={item.id} />
-								<button class="btn rounded-full btn-sm btn-success" disabled={busy !== null}>
+								<button
+									class="btn rounded-full btn-sm btn-success max-sm:btn-md"
+									disabled={busy !== null}
+								>
 									{#if busy === `ac${item.id}`}
 										<span class="loading loading-xs loading-spinner"></span>
 									{:else}
@@ -269,7 +272,7 @@
 							<form method="POST" action="?/reject" use:enhance={act(`re${edit.id}`)}>
 								<input type="hidden" name="editId" value={edit.id} />
 								<button
-									class="btn rounded-full btn-outline btn-error btn-sm"
+									class="btn rounded-full btn-outline btn-error btn-sm max-sm:btn-md"
 									disabled={busy !== null}
 								>
 									<IconX class="size-4" aria-hidden="true" />{m.nmReject()}
@@ -277,7 +280,10 @@
 							</form>
 							<form method="POST" action="?/approve" use:enhance={act(`ae${edit.id}`)}>
 								<input type="hidden" name="editId" value={edit.id} />
-								<button class="btn rounded-full btn-sm btn-success" disabled={busy !== null}>
+								<button
+									class="btn rounded-full btn-sm btn-success max-sm:btn-md"
+									disabled={busy !== null}
+								>
 									{#if busy === `ae${edit.id}`}
 										<span class="loading loading-xs loading-spinner"></span>
 									{:else}
@@ -329,7 +335,7 @@
 							value={item.id}
 						/>
 						<button
-							class="btn btn-circle btn-ghost btn-sm hover:text-error"
+							class="btn btn-circle btn-ghost btn-sm hover:text-error max-sm:btn-md"
 							aria-label={m.nmWithdraw()}
 							title={m.nmWithdraw()}
 							disabled={busy !== null}
@@ -342,7 +348,7 @@
 		{/each}
 	</ul>
 {:else}
-	<div class="tg-panel px-6 py-14 text-center">
+	<div class="tg-panel px-6 py-10 text-center sm:py-14">
 		<span
 			class="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-base-300/60 text-base-content/50"
 		>
