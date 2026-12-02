@@ -12,6 +12,7 @@ use crate::config::Settings;
 use crate::db::Account;
 use crate::logic::error_report;
 use crate::tg::Tg;
+use crate::viz::Viz;
 
 /// At most one error report per this interval reaches the log group; the rest are only logged.
 const REPORT_EVERY: Duration = Duration::from_secs(10);
@@ -26,11 +27,14 @@ pub struct App {
     pub albums: Mutex<AlbumBuffer>,
     /// The account's own username, for `/chats@username`.
     pub me_username: RwLock<Option<String>>,
+    /// Sends the photos and videos of new posts to viz; `None` when that is off.
+    pub viz: Option<Arc<Viz>>,
     last_report: Mutex<Option<Instant>>,
 }
 
 impl App {
     pub fn new(settings: Settings, account: Account, db: Db, tg: Arc<Tg>) -> Arc<Self> {
+        let viz = Viz::start(settings.viz.clone(), Arc::clone(&tg));
         Arc::new(Self {
             settings,
             account,
@@ -39,6 +43,7 @@ impl App {
             sources: RwLock::new(HashSet::new()),
             albums: Mutex::new(AlbumBuffer::default()),
             me_username: RwLock::new(None),
+            viz,
             last_report: Mutex::new(None),
         })
     }

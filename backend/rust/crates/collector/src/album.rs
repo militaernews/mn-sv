@@ -11,12 +11,14 @@ pub const QUIET: Duration = Duration::from_secs(2);
 pub const MAX_WAIT: Duration = Duration::from_secs(10);
 
 /// The parts of a post the collector records.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Part {
     pub chat_id: i64,
     pub message_id: i32,
     pub reply_to: Option<i32>,
     pub text: Option<String>,
+    /// The photo or video to send to viz once the part is stored.
+    pub viz: Option<crate::viz::Pending>,
 }
 
 #[derive(Debug)]
@@ -28,7 +30,7 @@ struct Pending {
 }
 
 /// A complete album, parts sorted by message id.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 pub struct Album {
     pub chat_id: i64,
     pub grouped_id: i64,
@@ -91,7 +93,7 @@ mod tests {
     use super::*;
 
     fn part(chat_id: i64, message_id: i32) -> Part {
-        Part { chat_id, message_id, reply_to: None, text: None }
+        Part { chat_id, message_id, reply_to: None, text: None, viz: None }
     }
 
     #[test]

@@ -36,7 +36,70 @@ pub struct Settings {
     /// Read each joined source's history back to `backfill_days` (off with `BACKFILL_OFF=1`).
     pub backfill: bool,
     pub backfill_days: f64,
+    /// Send the photos and videos of new posts to viz (`None` when off).
+    pub viz: Option<VizSettings>,
 }
+
+/// viz's ingest endpoint and how hard the collector may use it.
+#[derive(Clone, Debug)]
+pub struct VizSettings {
+    /// Base URL without a trailing slash; the collector posts to `{url}/api/ingest`.
+    pub url: String,
+    pub key: String,
+    pub collection: String,
+    /// Media above this size is neither downloaded nor sent.
+    pub max_bytes: usize,
+    /// Downloads per minute at most.
+    pub per_minute: u32,
+    /// Jobs waiting for the worker; more are dropped.
+    pub queue: usize,
+}
+
+/// Default of `VIZ_MAX_BYTES`: 20 MiB.
+pub const DEFAULT_VIZ_MAX_BYTES: usize = 20 * 1024 * 1024;
+
+impl VizSettings {
+    /// On when `VIZ_API_URL` and `VIZ_API_KEY` are set, unless `VIZ_INGEST=0`; `VIZ_INGEST=1`
+    /// without them is an error.
+    pub fn from_env() -> Result<Option<Self>> {
+        let (url, key) = (var("VIZ_API_URL"), var("VIZ_API_KEY"));
+        if !viz_wanted(var("VIZ_INGEST").as_deref(), url.is_some() && key.is_some())? {
+            return Ok(None);
+        }
+        let (Some(url), Some(key)) = (url, key) else { return Ok(None) };
+        let collection = var_or("VIZ_COLLECTION", "newsmix");
+        if !valid_collection(&collection) {
+            bail!("VIZ_COLLECTION={collection:?} is not a valid collection name");
+        }
+        Ok(Some(Self {
+            url: url.trim_end_matches('/').to_string(),
+            key,
+            collection,
+            max_bytes: parse_or("VIZ_MAX_BYTES", DEFAULT_VIZ_MAX_BYTES).max(1024),
+            per_minute: parse_or("VIZ_PER_MINUTE", 20u32).max(1),
+            queue: parse_or("VIZ_QUEUE", 200usize).max(1),
+        }))
+    }
+}
+
+/// Whether viz ingest runs: by default when URL and key are set; `VIZ_INGEST=0` turns it
+/// off, and `VIZ_INGEST=1` without URL or key is a configuration error.
+pub fn viz_wanted(flag: Option<&str>, configured: bool) -> Result<bool> {
+    match flag.map(str::to_ascii_lowercase).as_deref() {
+        None => Ok(configured),
+        Some("0" | "false" | "no" | "off") => Ok(false),
+        Some("1" | "true" | "yes" | "on") if configured => Ok(true),
+        Some("1" | "true" | "yes" | "on") => bail!("VIZ_INGEST=1 needs VIZ_API_URL and VIZ_API_KEY"),
+        Some(other) => bail!("VIZ_INGEST={other:?} must be 0 or 1"),
+    }
+}
+
+/// Same rule as viz: 1-32 lowercase ASCII letters, digits, `_` or `-`.
+pub fn valid_collection(name: &str) -> bool {
+    (1..=32).contains(&name.len())
+        && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+}
+
 
 fn flag(name: &str, default: bool) -> bool {
     match var(name).as_deref().map(str::to_ascii_lowercase).as_deref() {
@@ -75,6 +138,7 @@ impl Settings {
                 .collect(),
             backfill: !flag("BACKFILL_OFF", false),
             backfill_days: parse_or("BACKFILL_DAYS", 365.0f64).max(1.0),
+            viz: VizSettings::from_env()?,
         })
     }
 
@@ -83,5 +147,28 @@ impl Settings {
         self.session_path
             .clone()
             .unwrap_or_else(|| self.session_dir.join(format!("collector_{account_name}.grammers.session")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn viz_ingest_follows_the_configuration() {
+        assert!(viz_wanted(None, true).unwrap());
+        assert!(!viz_wanted(None, false).unwrap());
+        assert!(!viz_wanted(Some("0"), true).unwrap());
+        assert!(viz_wanted(Some("1"), true).unwrap());
+        assert!(viz_wanted(Some("1"), false).is_err());
+        assert!(viz_wanted(Some("maybe"), true).is_err());
+    }
+
+    #[test]
+    fn collection_names_follow_viz() {
+        assert!(valid_collection("newsmix"));
+        assert!(!valid_collection(""));
+        assert!(!valid_collection("News"));
+        assert!(!valid_collection(&"x".repeat(33)));
     }
 }
