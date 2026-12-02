@@ -54,6 +54,11 @@ export const CHANGELOG: Release[] = [
 				text: 'Channel pages show how engaged a channel’s audience is: reach rate (ERR), reach after 24 hours (ERR24) and interaction rate (ER), each compared with the previous week or month, with a chart by day, week or month. The stats page ranks the sources by engagement.'
 			},
 			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Newsmix fits phones better: channel pages, stats and the network show more at a glance with smaller headers, the network map sits higher and is larger, buttons are easier to tap, and wide tables and chart labels stay on screen. Channel names in lists, rankings and the network now link to the channel, or to Telegram for channels Newsmix does not follow.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'A new Tools page lists every tool, bot and game with what it does, filterable by kind. The home page now leads with Newsmix, picture search and live maps, and the footer links to the Tools page instead of listing every app.'
