@@ -153,7 +153,7 @@
 	method="GET"
 	action="/newsmix"
 	role="search"
-	class="sticky top-2 z-20 mb-3"
+	class="sticky top-[calc(var(--site-header,0px)+0.5rem)] z-20 mb-3"
 	onsubmit={(event) => {
 		event.preventDefault();
 		clearTimeout(timer);

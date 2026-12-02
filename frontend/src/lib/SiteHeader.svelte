@@ -24,6 +24,11 @@
 	let menuOpen = $state(false);
 	let toolsOpen = $state(false);
 	let toolsMenu = $state<HTMLElement>();
+	// Sticky toolbars further down the page stick below the header, not under it.
+	let headerHeight = $state(0);
+	$effect(() => {
+		document.documentElement.style.setProperty('--site-header', `${headerHeight}px`);
+	});
 
 	const secondary = $derived([{ href: '/about', label: m.navAbout() }]);
 
@@ -92,13 +97,14 @@
 {#key localeState.value}
 	{#if menuOpen}
 		<button
-			class="fixed inset-0 z-10 cursor-default bg-[var(--bg)]/70 backdrop-blur-sm md:hidden"
+			class="fixed inset-0 z-[44] cursor-default bg-[var(--bg)]/70 backdrop-blur-sm md:hidden"
 			aria-label={m.navClose()}
 			onclick={() => (menuOpen = false)}
 		></button>
 	{/if}
 	<header
-		class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl"
+		bind:offsetHeight={headerHeight}
+		class="sticky top-0 z-[45] border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl"
 	>
 		<div
 			class="mx-auto flex max-w-6xl items-center gap-1 px-4 sm:px-6 {prefs.telegram
