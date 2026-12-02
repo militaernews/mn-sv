@@ -577,34 +577,35 @@
 
 <div class="network">
 	<!-- Stats -->
-	<dl class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-		<div class="tg-panel p-3">
+	<!-- Phones: three slim counters in a row, the hints only from sm up. -->
+	<dl class="mb-3 grid grid-cols-3 gap-2 sm:mb-4 sm:grid-cols-4">
+		<div class="tg-panel p-2.5 sm:p-3">
 			<dt class="text-xs text-base-content/60">{m.nmNetStatChannels()}</dt>
-			<dd class="text-2xl font-extrabold tabular-nums">{full(nodes.length, locale)}</dd>
+			<dd class="text-xl font-extrabold tabular-nums sm:text-2xl">{full(nodes.length, locale)}</dd>
 			{#if outside}
-				<dd class="text-xs text-base-content/60">
+				<dd class="hidden text-xs text-base-content/60 sm:block">
 					{m.nmNetStatOutside({ count: full(outside, locale) })}
 				</dd>
 			{/if}
 		</div>
-		<div class="tg-panel p-3">
+		<div class="tg-panel p-2.5 sm:p-3">
 			<dt class="text-xs text-base-content/60">{m.nmNetStatLinks()}</dt>
-			<dd class="text-2xl font-extrabold tabular-nums">{full(edges.length, locale)}</dd>
-			<dd class="text-xs text-base-content/60">
+			<dd class="text-xl font-extrabold tabular-nums sm:text-2xl">{full(edges.length, locale)}</dd>
+			<dd class="hidden text-xs text-base-content/60 sm:block">
 				{m.nmNetForwardsMentions({
 					forwards: full(data.totals.forwards, locale),
 					mentions: full(data.totals.mentions, locale)
 				})}
 			</dd>
 		</div>
-		<div class="tg-panel p-3">
+		<div class="tg-panel p-2.5 sm:p-3">
 			<dt class="text-xs text-base-content/60">{m.nmNetStatCommunities()}</dt>
-			<dd class="text-2xl font-extrabold tabular-nums">
+			<dd class="text-xl font-extrabold tabular-nums sm:text-2xl">
 				{full(data.communities.length, locale)}
 			</dd>
-			<dd class="text-xs text-base-content/60">{m.nmNetStatCommunitiesHint()}</dd>
+			<dd class="hidden text-xs text-base-content/60 sm:block">{m.nmNetStatCommunitiesHint()}</dd>
 		</div>
-		<div class="tg-panel col-span-2 p-3 sm:col-span-1">
+		<div class="tg-panel col-span-3 p-2.5 sm:col-span-1 sm:p-3">
 			<dt class="text-xs text-base-content/60">{m.nmNetStatTopCited()}</dt>
 			<dd>
 				<ol class="mt-1 space-y-1">
@@ -636,7 +637,7 @@
 	<section class="tg-panel min-w-0 overflow-hidden" aria-label={m.nmNetworkTitle()}>
 		<!-- Controls -->
 		<div class="flex flex-wrap items-center gap-2 border-b border-base-300/40 p-3">
-			<div class="relative min-w-0 flex-1 basis-48">
+			<div class="relative min-w-0 flex-1 basis-40">
 				<label class="input w-full input-sm">
 					<IconSearch class="size-4 opacity-60" aria-hidden="true" />
 					<input
@@ -969,7 +970,7 @@
 				<div class="absolute bottom-2 left-2 flex flex-col gap-1">
 					<button
 						type="button"
-						class="btn btn-square btn-sm"
+						class="btn btn-square btn-sm pointer-coarse:btn-md"
 						onclick={() => zoomCentre(1 / 1.5)}
 						aria-label={m.nmNetZoomIn()}
 					>
@@ -977,7 +978,7 @@
 					</button>
 					<button
 						type="button"
-						class="btn btn-square btn-sm"
+						class="btn btn-square btn-sm pointer-coarse:btn-md"
 						onclick={() => zoomCentre(1.5)}
 						aria-label={m.nmNetZoomOut()}
 					>
@@ -985,7 +986,7 @@
 					</button>
 					<button
 						type="button"
-						class="btn btn-square btn-sm"
+						class="btn btn-square btn-sm pointer-coarse:btn-md"
 						onclick={reset}
 						aria-label={m.nmNetReset()}
 					>
@@ -1224,7 +1225,7 @@
 
 	/* A fixed-height drawing box; the camera takes its shape, so nothing is letterboxed. */
 	.map {
-		height: min(calc(100vw - 2rem), 70vh);
+		height: min(calc(100vw + 3rem), 62svh);
 	}
 	@media (min-width: 640px) {
 		.map {
