@@ -1,7 +1,12 @@
-//! HTTP-only MCP server (Streamable HTTP JSON-RPC) for geo and chart tools.
+//! HTTP-only MCP server (Streamable HTTP JSON-RPC): geo and chart tools plus
+//! read-mostly access to Newsmix, fwd short links and litfass adverts.
 
+mod fwd;
 mod limits;
+mod litfass;
+mod newsmix;
 mod tools;
+mod upstream;
 
 use std::sync::Arc;
 
@@ -15,22 +20,32 @@ use mn_core::logging;
 use serde_json::{json, Value};
 
 const PROTOCOL: &str = "2025-06-18";
+/// The data API's service name on the container network, used when no URL is configured.
+const DEFAULT_DATA_URL: &str = "http://mn-data:3793";
 
 pub struct AppState {
     pub site_url: String,
     pub bot_token: String,
     pub admin_ids: Vec<i64>,
     pub limits: limits::Limits,
-    /// Shared client for telemetry calls to the data API.
+    /// Short client for fire-and-forget telemetry.
     pub http: reqwest::Client,
-    pub data_url: Option<String>,
+    /// Client for tool calls that wait on the data API or litfass.
+    pub api: reqwest::Client,
+    pub data_url: String,
     pub data_key: String,
+    /// Public prefix of fwd short links (`<prefix>/<id>`).
+    pub fwd_base: String,
+    pub litfass: litfass::Config,
 }
 
 #[derive(Debug)]
-struct Caller {
-    uid: i64,
-    source: &'static str,
+pub struct Caller {
+    pub uid: i64,
+    pub source: &'static str,
+    /// Whether `uid` is a Telegram user id proven by Telegram's signature (Mini App
+    /// init data). A site pass carries a numeric id that is not always one.
+    pub telegram: bool,
 }
 
 fn authorize(headers: &HeaderMap, state: &AppState) -> Option<Caller> {
@@ -41,14 +56,14 @@ fn authorize(headers: &HeaderMap, state: &AppState) -> Option<Caller> {
         .map(str::trim)
         .unwrap_or("");
     if let Some(pass) = auth::verify_pass(bearer, &state.bot_token, &["admin", "editor", "max"]) {
-        return Some(Caller { uid: pass.uid, source: match pass.plan.as_str() {
+        return Some(Caller { uid: pass.uid, telegram: false, source: match pass.plan.as_str() {
             "admin" => "admin", "editor" => "editor", _ => "max"
         }});
     }
     let init = headers.get("x-telegram-init-data").and_then(|v| v.to_str().ok()).unwrap_or("");
     let uid = auth::verify_telegram_init(init, &state.bot_token)?;
     if state.admin_ids.contains(&uid) {
-        return Some(Caller { uid, source: "admin" });
+        return Some(Caller { uid, source: "admin", telegram: true });
     }
     None
 }
@@ -68,8 +83,9 @@ async fn handle_rpc(body: &Value, caller: &Caller, state: &AppState) -> Response
         "initialize" => result(id, json!({
             "protocolVersion": PROTOCOL,
             "capabilities": {"tools": {"listChanged": false}},
-            "serverInfo": {"name": "mn-mcp", "version": "0.1.0"},
-            "instructions": "Draw on MilitärNews geo maps or create chart. Admins, editors and Max-plan users only."
+            "serverInfo": {"name": "mn-mcp", "version": "0.2.0"},
+            "instructions": "Draw on MilitärNews geo maps, create charts, search Newsmix channels and their figures, \
+                manage your fwd short links and read your litfass adverts. Admins, editors and Max-plan users only."
         })),
         "notifications/initialized" => StatusCode::ACCEPTED.into_response(),
         "tools/list" => result(id, json!({"tools": tools::list()})),
@@ -102,20 +118,31 @@ async fn health() -> Response {
     mn_core::http::ok(json!({"ok": true, "service": "mn-mcp"}))
 }
 
+fn trimmed(url: String) -> String {
+    url.trim_end_matches('/').to_string()
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     logging::init("mn-mcp");
     let config = mn_core::Config::from_env()?;
+    let data_url = mn_core::config::var("MN_DATA_API_URL")
+        .or_else(|| mn_core::config::var("API_BASE_URL"))
+        .unwrap_or_else(|| DEFAULT_DATA_URL.to_string());
+    let fwd_base = mn_core::config::var("FWD_BASE_URL").unwrap_or_else(|| format!("{}/s", trimmed(config.site_url.clone())));
     let state = Arc::new(AppState {
         site_url: config.site_url,
         bot_token: config.bot_token,
         admin_ids: config.admin_ids,
         limits: limits::Limits::from_env().await?,
         http: reqwest::Client::builder().timeout(std::time::Duration::from_secs(2)).build()?,
-        data_url: mn_core::config::var("API_BASE_URL"),
+        api: reqwest::Client::builder().timeout(std::time::Duration::from_secs(15)).build()?,
+        data_url: trimmed(data_url),
         data_key: mn_core::config::var("BACKEND_API_KEY")
             .or_else(|| mn_core::config::var("TELEGRAM_BOT_TOKEN"))
             .unwrap_or_default(),
+        fwd_base: trimmed(fwd_base),
+        litfass: litfass::Config::from_env(),
     });
     let app = Router::new()
         .route("/health", axum::routing::get(health))

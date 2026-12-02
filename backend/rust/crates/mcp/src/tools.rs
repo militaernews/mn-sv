@@ -1,4 +1,5 @@
-//! MCP tool definitions: draw on geo, create a chart, inspect usage.
+//! MCP tool definitions and the helpers they share. Geo, chart and usage live here;
+//! Newsmix, fwd and litfass have their own modules.
 
 use base64::Engine;
 use serde_json::{json, Value};
@@ -15,7 +16,15 @@ pub struct Tool {
     pub run: Run,
 }
 
-pub static TOOLS: std::sync::LazyLock<Vec<Tool>> = std::sync::LazyLock::new(|| vec![
+pub static TOOLS: std::sync::LazyLock<Vec<Tool>> = std::sync::LazyLock::new(|| {
+    let mut tools = base();
+    tools.extend(crate::newsmix::tools());
+    tools.extend(crate::fwd::tools());
+    tools.extend(crate::litfass::tools());
+    tools
+});
+
+fn base() -> Vec<Tool> { vec![
     Tool {
         name: "geo_draw",
         description: "Draw markers, circles, polylines and polygons on a MilitärNews geo map. Returns a shareable geo URL. Requires admin or an active Max pass.",
@@ -53,7 +62,7 @@ pub static TOOLS: std::sync::LazyLock<Vec<Tool>> = std::sync::LazyLock::new(|| v
             let payload = json!({"center": center, "zoom": args.get("zoom").and_then(Value::as_f64).unwrap_or(8.0), "shapes": shapes});
             let encoded = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(payload.to_string().as_bytes());
             let url = format!("{}/geo?draw={}", state.site_url, encoded);
-            report(caller, state, "geo_draw").await;
+            report(caller, state, "export", "geo_draw").await;
             text(&format!("Open this map in geo ({} shapes): {url}", shapes.len()))
         }),
     },
@@ -85,7 +94,7 @@ pub static TOOLS: std::sync::LazyLock<Vec<Tool>> = std::sync::LazyLock::new(|| v
             if !allowed(caller, "export", state).await { return denied(state, "export").await; }
             let svg = chart_svg(args);
             let encoded = base64::engine::general_purpose::STANDARD.encode(svg.as_bytes());
-            report(caller, state, "chart_create").await;
+            report(caller, state, "export", "chart_create").await;
             text(&format!("Chart ready: {}\ndata:image/svg+xml;base64,{encoded}",
                 args.get("title").and_then(Value::as_str).unwrap_or("")))
         }),
@@ -100,7 +109,7 @@ pub static TOOLS: std::sync::LazyLock<Vec<Tool>> = std::sync::LazyLock::new(|| v
             text(&format!("Tool calls: {calls}/{call_limit}\nExports: {exports}/{export_limit}"))
         }),
     },
-]);
+]}
 
 pub fn list() -> Vec<Value> {
     TOOLS.iter().map(|tool| json!({
@@ -108,33 +117,72 @@ pub fn list() -> Vec<Value> {
     })).collect()
 }
 
-fn text(message: &str) -> Value {
+pub fn text(message: &str) -> Value {
     json!({"content": [{"type": "text", "text": message}]})
 }
 
-async fn allowed(caller: &Caller, kind: &str, state: &AppState) -> bool {
+/// A structured result: the JSON as text for every client plus `structuredContent`.
+pub fn data(value: Value) -> Value {
+    let rendered = serde_json::to_string_pretty(&value).unwrap_or_default();
+    json!({"content": [{"type": "text", "text": rendered}], "structuredContent": value})
+}
+
+/// A tool-level failure the assistant can read and explain.
+pub fn error(message: &str) -> Value {
+    json!({"content": [{"type": "text", "text": message}], "isError": true})
+}
+
+/// Take one unit of `kind` (`call` or `export`) from the caller's hourly budget.
+pub async fn allowed(caller: &Caller, kind: &str, state: &AppState) -> bool {
     state.limits.take(caller.source, caller.uid, kind).await
 }
 
-async fn denied(state: &AppState, kind: &str) -> Value {
+pub async fn denied(state: &AppState, kind: &str) -> Value {
     let limit = if kind == "export" { state.limits.export_limit } else { state.limits.call_limit };
-    json!({
-        "content": [{"type": "text", "text": format!("Usage limit reached ({limit} per hour). Admins are unlimited.")}],
-        "isError": true
-    })
+    error(&format!("Usage limit reached ({limit} per hour). Admins are unlimited."))
 }
 
-async fn report(caller: &Caller, state: &AppState, target: &str) {
-    let Some(base) = &state.data_url else { return };
-    let result = state.http.post(format!("{base}/event"))
+/// Record a tool use in the site telemetry (`kind` is `call` or `export`).
+pub async fn report(caller: &Caller, state: &AppState, kind: &str, target: &str) {
+    let result = state.http.post(format!("{}/event", state.data_url))
         .bearer_auth(&state.data_key)
         .json(&json!({"uid": caller.uid, "role": caller.source,
-            "kind": if target == "mcp_usage" { "mcp_call" } else { "mcp_export" },
+            "kind": if kind == "export" { "mcp_export" } else { "mcp_call" },
             "target": target, "at": chrono::Utc::now().timestamp_millis()}))
         .send().await;
     if let Err(error) = result {
         tracing::warn!(%error, "MCP telemetry skipped");
     }
+}
+
+/// Argument checks shared by the validators. A missing or null optional argument passes.
+pub fn opt_str(args: &Value, key: &str, max: usize) -> bool {
+    match args.get(key) {
+        None | Some(Value::Null) => true,
+        Some(Value::String(value)) => value.chars().count() <= max,
+        _ => false,
+    }
+}
+
+pub fn opt_int(args: &Value, key: &str, min: i64, max: i64) -> bool {
+    match args.get(key) {
+        None | Some(Value::Null) => true,
+        Some(value) => value.as_i64().is_some_and(|number| (min..=max).contains(&number)),
+    }
+}
+
+pub fn opt_bool(args: &Value, key: &str) -> bool {
+    matches!(args.get(key), None | Some(Value::Null) | Some(Value::Bool(_)))
+}
+
+/// A trimmed, non-empty string argument.
+pub fn arg_str<'a>(args: &'a Value, key: &str) -> Option<&'a str> {
+    args.get(key).and_then(Value::as_str).map(str::trim).filter(|value| !value.is_empty())
+}
+
+/// The arguments are a JSON object (clients may also omit them, which arrives as `{}`).
+pub fn is_object(args: &Value) -> bool {
+    args.is_object()
 }
 
 fn esc(value: &str) -> String {
@@ -224,5 +272,34 @@ mod tests {
     fn validators_reject_bad_arguments() {
         assert!(!(TOOLS[0].valid)(&json!({"shapes": []})));
         assert!(!(TOOLS[1].valid)(&json!({"title": "", "type": "bar", "labels": ["a"], "series": []})));
+    }
+
+    #[test]
+    fn tool_names_are_unique_and_schemas_are_objects() {
+        let mut names: Vec<&str> = TOOLS.iter().map(|tool| tool.name).collect();
+        let count = names.len();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), count);
+        assert!(TOOLS.iter().all(|tool| tool.schema["type"] == "object"));
+    }
+
+    #[test]
+    fn optional_argument_checks() {
+        let args = json!({"s": "abc", "n": 5, "b": true, "z": null});
+        assert!(opt_str(&args, "s", 3) && !opt_str(&args, "s", 2) && opt_str(&args, "missing", 1));
+        assert!(!opt_str(&args, "n", 10));
+        assert!(opt_int(&args, "n", 1, 5) && !opt_int(&args, "n", 6, 9) && !opt_int(&args, "s", 0, 9));
+        assert!(opt_bool(&args, "b") && opt_bool(&args, "z") && !opt_bool(&args, "n"));
+        assert_eq!(arg_str(&json!({"s": "  x "}), "s"), Some("x"));
+        assert_eq!(arg_str(&json!({"s": "  "}), "s"), None);
+    }
+
+    #[test]
+    fn structured_results_carry_text_and_data() {
+        let value = data(json!({"a": 1}));
+        assert_eq!(value["structuredContent"]["a"], 1);
+        assert!(value["content"][0]["text"].as_str().unwrap().contains("\"a\": 1"));
+        assert_eq!(error("no")["isError"], true);
     }
 }
