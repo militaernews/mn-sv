@@ -47,3 +47,31 @@ Mit dem Herz merkst du dir einen Kanal. Deine [Favoriten](/newsmix/favorites) we
 
 - Das [Zitat-Netzwerk](/newsmix/network) zeigt, welche Kanäle sich gegenseitig verlinken. Es entsteht aus den Links in den gesammelten Beiträgen.
 - Die [Statistik](/newsmix/stats) zeigt die Entwicklung des deutschen Hauptkanals. Sie ist auch ohne Anmeldung erreichbar.
+
+## So werden die Zahlen gemessen
+
+### Zuverlässigkeit
+
+Die Zuverlässigkeitsbewertung ist eine Einschätzung der Newsmix-Redaktion, keine Messung. Die Signale daneben werden automatisch gemessen:
+
+- **Bestätigt:** Ein Beitrag gilt als bestätigt, wenn ein anderer verfolgter Kanal innerhalb von 12 Stunden eine Meldung mit weitgehend gleichem Wortlaut bringt. Das findet nur Treffer in derselben Sprache.
+- **Eigene Beiträge:** der Anteil der neuesten Beiträge des Kanals, die keine Weiterleitungen sind.
+- Bearbeitete oder gelöschte Beiträge werden nicht gemessen.
+
+### Automatisches Profil
+
+Kategorien, die Kennzeichnung als offiziell, Themen und Sprachen der Beiträge können automatisch aus den neuesten Beiträgen eines Kanals abgeleitet werden. Sie sind als automatisch markiert, bis die Redaktion sie festlegt. Die automatische Faktentreue-Bewertung stammt von einem Sprachmodell, das eine Auswahl neuer Beiträge liest. Sie ist keine Einschätzung der Redaktion und kann falsch sein.
+
+### Interaktion
+
+| Kennzahl                   | Bedeutung                                                                                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ERR** (Reichweitenquote) | Durchschnittliche Aufrufe pro Beitrag im Verhältnis zu den Abonnenten des Kanals.                                                                     |
+| **ERR24**                  | Dasselbe, aber nur mit den Aufrufen der ersten 24 Stunden eines Beitrags.                                                                             |
+| **ER** (Interaktionsquote) | Reaktionen und Weiterleitungen im Verhältnis zu den Aufrufen: wie viele Leser etwas mit einem Beitrag gemacht haben. Kommentare werden nicht gezählt. |
+
+Aufrufe, Reaktionen und Weiterleitungen werden 30 Tage lang einmal täglich von den Beiträgen des Kanals gelesen. Als Abonnenten zählt der Stand des Kanals am Tag des Beitrags. Der laufende Tag fehlt, weil seine Beiträge noch Aufrufe sammeln. Ranglisten enthalten nur Kanäle mit mindestens 1.000 Abonnenten und 5 Beiträgen im Zeitraum.
+
+### Netzwerk
+
+Eine Verbindung zählt Weiterleitungen und t.me-Erwähnungen von einem Kanal zu einem anderen. Einfluss gewichtet eine Verbindung danach, wie oft der verlinkende Kanal selbst verlinkt wird. Gemeinschaften fassen Kanäle zusammen, die sich viel häufiger gegenseitig verlinken als den Rest.
