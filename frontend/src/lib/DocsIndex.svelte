@@ -6,6 +6,7 @@
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { groupDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
+	import { docLogo } from './docLogo.js';
 	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 
@@ -77,6 +78,14 @@
 											width="44"
 											height="44"
 											class="size-11 shrink-0 rounded-full ring-2 ring-[var(--accent)]/30"
+										/>
+									{:else if docLogo(doc)}
+										<LoadingImage
+											src={docLogo(doc) ?? ''}
+											alt=""
+											width="44"
+											height="44"
+											class="size-11 shrink-0 rounded-xl object-cover shadow-sm"
 										/>
 									{:else}
 										<span

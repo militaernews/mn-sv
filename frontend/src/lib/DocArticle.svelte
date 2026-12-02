@@ -13,6 +13,7 @@
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { groupDocs, sortDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
+	import { docLogo } from './docLogo.js';
 	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { isDark } from './prefs.svelte.js';
@@ -194,10 +195,21 @@
 										: 'text-[var(--muted)] hover:bg-[var(--card)] hover:text-[var(--strong)]'}"
 									aria-current={current ? 'page' : undefined}
 								>
-									<DocIcon
-										name={page.icon}
-										class="size-4 shrink-0 {current ? 'text-[var(--accent)]' : ''}"
-									/>
+									{#if docLogo(page)}
+										<img
+											src={docLogo(page)}
+											alt=""
+											width="16"
+											height="16"
+											loading="lazy"
+											class="size-4 shrink-0 rounded object-cover"
+										/>
+									{:else}
+										<DocIcon
+											name={page.icon}
+											class="size-4 shrink-0 {current ? 'text-[var(--accent)]' : ''}"
+										/>
+									{/if}
 									{page.text[lang].name}
 								</a>
 							</li>
@@ -225,6 +237,14 @@
 							width="64"
 							height="64"
 							class="size-14 shrink-0 rounded-full shadow-lg ring-4 ring-[var(--accent)]/30 sm:size-16"
+						/>
+					{:else if docLogo(doc)}
+						<LoadingImage
+							src={docLogo(doc) ?? ''}
+							alt=""
+							width="64"
+							height="64"
+							class="size-14 shrink-0 rounded-2xl object-cover shadow-lg sm:size-16"
 						/>
 					{:else}
 						<span
