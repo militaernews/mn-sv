@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'newsmix',
 				kind: 'added',
+				text: 'The channel network groups channels that often forward or mention each other into coloured communities of bubbles with avatars. Tap a bubble to see whom it cites and who cites it, split into forwards and mentions, hide weak links, or browse the communities as a list. Often cited channels outside the Newsmix feeds are shown too, clearly marked.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
 				text: 'Channel pages show how engaged a channel’s audience is: reach rate (ERR), reach after 24 hours (ERR24) and interaction rate (ER), each compared with the previous week or month, with a chart by day, week or month. The stats page ranks the sources by engagement.'
 			},
 			{
@@ -67,11 +72,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'A new channel network: see who forwards or mentions whom, clustered by region, sized by influence or activity, with search, zoom and a side panel listing a channel’s top links and similar channels. Works on phones too.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The channel network groups channels that often forward or mention each other into coloured communities of bubbles with avatars. Tap a bubble to see whom it cites and who cites it, split into forwards and mentions, hide weak links, or browse the communities as a list. Often cited channels outside the Newsmix feeds are shown too, clearly marked.'
 			},
 			{
 				scope: 'newsmix',
