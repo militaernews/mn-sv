@@ -11,6 +11,8 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDateTime } from '#lib/date.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
+	import ChannelLink from '#lib/newsmix/components/ChannelLink.svelte';
+	import { channelLink } from '#lib/newsmix/links.js';
 	import { regionName } from '#lib/newsmix/regions.js';
 	import type { PageProps } from './$types';
 
@@ -117,7 +119,13 @@
 								size="md"
 							/>
 							<div class="min-w-0 flex-1">
-								<p class="truncate font-semibold">{item.channelName}</p>
+								<p class="truncate font-semibold">
+									<!-- Not in Newsmix yet: the handle opens the channel on Telegram. -->
+									<ChannelLink
+										link={channelLink(item.channelId ?? 0, item.username, false)}
+										class="hover:underline">{item.channelName}</ChannelLink
+									>
+								</p>
 								<p class="truncate text-sm text-base-content/60">
 									{item.username ? `@${item.username}` : m.nmPrivate()} · {region(item.bias)}
 								</p>

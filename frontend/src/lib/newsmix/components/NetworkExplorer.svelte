@@ -8,11 +8,13 @@
 	import IconPlus from '~icons/lucide/plus';
 	import IconMinus from '~icons/lucide/minus';
 	import IconMaximize from '~icons/lucide/maximize-2';
+	import IconCrosshair from '~icons/lucide/crosshair';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { fold } from '#lib/newsmix/query.js';
+	import { channelLink } from '#lib/newsmix/links.js';
 	import { RELIABILITY_SCORES, scoreColor, score } from '#lib/newsmix/reliability.js';
 	import { bubbleRadius } from '#lib/newsmix/bubbleLayout.js';
 	import {
@@ -29,6 +31,7 @@
 	} from '#lib/newsmix/networkUi.js';
 	import type { NetworkCommunity, NetworkNode, NetworkView } from '#lib/newsmix/types.js';
 	import ChannelAvatar from './ChannelAvatar.svelte';
+	import ChannelLink from './ChannelLink.svelte';
 	import NetworkChannelPanel from './NetworkChannelPanel.svelte';
 	import NetworkCommunityList from './NetworkCommunityList.svelte';
 
@@ -564,8 +567,7 @@
 			.filter(Boolean)
 			.join(', ');
 	};
-	const href = (node: NetworkNode) =>
-		`/newsmix/channel/${node.username ? `@${node.username}` : node.id}`;
+	const linkOf = (node: NetworkNode) => channelLink(node.id, node.username, node.inFeeds);
 	const focusCommunity = $derived(
 		focus
 			? { label: communityLabel(focus.community), color: communityColor(focus.community) }
@@ -574,6 +576,19 @@
 </script>
 
 <svelte:window onkeydown={onWindowKey} />
+
+<!-- Names in the lists open the channel; the crosshair shows it on the map instead. -->
+{#snippet locate(node: NetworkNode)}
+	<button
+		type="button"
+		class="btn btn-square shrink-0 btn-ghost btn-xs pointer-coarse:btn-sm"
+		aria-label="{m.nmNetShowOnMap()}: {node.name}"
+		title={m.nmNetShowOnMap()}
+		onclick={() => select(node, { centre: true })}
+	>
+		<IconCrosshair class="size-3.5" aria-hidden="true" />
+	</button>
+{/snippet}
 
 <div class="network">
 	<!-- Stats -->
@@ -610,11 +625,10 @@
 			<dd>
 				<ol class="mt-1 space-y-1">
 					{#each topCited as node (node.id)}
-						<li>
-							<button
-								type="button"
-								class="flex w-full items-center gap-1.5 rounded-md text-left text-sm hover:bg-base-200"
-								onclick={() => select(node, { centre: true })}
+						<li class="flex items-center gap-1.5 rounded-md text-sm hover:bg-base-200">
+							<ChannelLink
+								link={linkOf(node)}
+								class="flex min-w-0 flex-1 items-center gap-1.5 hover:underline"
 							>
 								<ChannelAvatar
 									username={node.username}
@@ -623,10 +637,11 @@
 									size="xs"
 								/>
 								<span class="min-w-0 flex-1 truncate">{node.name}</span>
-								<span class="text-xs text-base-content/60 tabular-nums"
-									>{full(node.cited, locale)}</span
-								>
-							</button>
+							</ChannelLink>
+							<span class="text-xs text-base-content/60 tabular-nums"
+								>{full(node.cited, locale)}</span
+							>
+							{@render locate(node)}
 						</li>
 					{/each}
 				</ol>
@@ -1073,7 +1088,6 @@
 					label={communityLabel}
 					color={communityColor}
 					selected={focusId}
-					onselect={(node) => select(node)}
 					onshow={showCommunity}
 				/>
 			</div>
@@ -1091,18 +1105,15 @@
 				<h2 class="text-sm font-bold">{ranking.label}</h2>
 				<ol class="mt-2 space-y-0.5 text-sm">
 					{#each ranking.list as node, index (node.id)}
-						<li>
-							<button
-								type="button"
-								class="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-base-200"
-								onclick={() => select(node, { centre: true })}
+						<li class="flex items-center gap-2 rounded px-1 hover:bg-base-200">
+							<span class="w-4 text-xs opacity-50">{index + 1}</span>
+							<ChannelLink
+								link={linkOf(node)}
+								class="min-w-0 flex-1 truncate py-0.5 hover:underline pointer-coarse:py-2"
+								>{node.name}</ChannelLink
 							>
-								<span class="w-4 text-xs opacity-50">{index + 1}</span>
-								<span class="min-w-0 flex-1 truncate">{node.name}</span>
-								<span class="text-xs tabular-nums opacity-60"
-									>{full(node[ranking.key], locale)}</span
-								>
-							</button>
+							<span class="text-xs tabular-nums opacity-60">{full(node[ranking.key], locale)}</span>
+							{@render locate(node)}
 						</li>
 					{/each}
 				</ol>
@@ -1155,7 +1166,7 @@
 					{#each [...nodes].sort((a, b) => b.influence - a.influence) as node (node.id)}
 						<tr>
 							<td>
-								<a class="link" href={href(node)}>{node.name}</a>
+								<ChannelLink link={linkOf(node)} class="link">{node.name}</ChannelLink>
 								{#if !node.inFeeds}<span class="text-base-content/50">
 										· {m.nmNetNotInFeeds()}</span
 									>{/if}

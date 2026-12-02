@@ -8,19 +8,19 @@
 	import { full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import type { CommunitySummary } from '#lib/newsmix/networkUi.js';
-	import type { NetworkNode } from '#lib/newsmix/types.js';
+	import { channelLink } from '#lib/newsmix/links.js';
 	import ChannelAvatar from './ChannelAvatar.svelte';
+	import ChannelLink from './ChannelLink.svelte';
 
 	interface Props {
 		summaries: CommunitySummary[];
 		label: (id: number) => string;
 		color: (id: number) => string;
 		selected: number | null;
-		onselect: (node: NetworkNode) => void;
 		onshow: (id: number) => void;
 	}
 
-	let { summaries, label, color, selected, onselect, onshow }: Props = $props();
+	let { summaries, label, color, selected, onshow }: Props = $props();
 
 	const locale = $derived(localeState.value);
 	const LIMIT = 12;
@@ -81,14 +81,12 @@
 			<ul class="mt-2 flex flex-wrap gap-1.5">
 				{#each shown as node (node.id)}
 					<li>
-						<button
-							type="button"
-							class="flex max-w-[14rem] items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-xs hover:bg-base-200 {node.id ===
+						<ChannelLink
+							link={channelLink(node.id, node.username, node.inFeeds)}
+							class="flex max-w-[14rem] items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-xs hover:bg-base-200 pointer-coarse:py-1.5 {node.id ===
 							selected
 								? 'border-[var(--accent)] bg-[var(--accent-soft)]'
 								: 'border-base-300/70'} {node.inFeeds ? '' : 'border-dashed'}"
-							aria-pressed={node.id === selected}
-							onclick={() => onselect(node)}
 						>
 							<ChannelAvatar
 								username={node.username}
@@ -98,7 +96,7 @@
 							/>
 							<span class="truncate">{node.name}</span>
 							{#if !node.inFeeds}<span class="sr-only">({m.nmNetNotInFeeds()})</span>{/if}
-						</button>
+						</ChannelLink>
 					</li>
 				{/each}
 			</ul>

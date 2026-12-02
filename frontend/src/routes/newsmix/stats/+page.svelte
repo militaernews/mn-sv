@@ -8,6 +8,7 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { compact, full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { channelPath } from '#lib/newsmix/links.js';
 	import { CHANNELS } from '#lib/projects.js';
 	import type { PageProps } from './$types';
 
@@ -118,7 +119,7 @@
 	const regionLabel = (region: string) =>
 		region ? `${regionFlag(region) ?? ''} ${regionName(region, locale)}`.trim() : m.nmNetNoRegion();
 	const channelHref = (row: { channelId: number; username: string | null }) =>
-		`/newsmix/channel/${row.username ? `@${row.username}` : row.channelId}`;
+		channelPath(row.channelId, row.username);
 </script>
 
 <SeoHead title={m.statsTitle()} description={m.statsText()} path="/newsmix/stats" />
