@@ -1,12 +1,12 @@
 ---
 title: MCP server
-description: Maps and charts straight from your AI assistant
+description: Maps, charts, Newsmix, fwd and litfass straight from your AI assistant
 section: developers
 order: 1
 icon: plug
 ---
 
-The MCP server offers maps and charts through the Model Context Protocol (MCP). An AI assistant such as Claude, or any other MCP client, can draw a MilitärNews situation map or create a chart in the channel style without you opening the website.
+The MCP server offers the MilitärNews tools through the Model Context Protocol (MCP). An AI assistant such as Claude, or any other MCP client, can draw a situation map, create a chart in the channel style, look up Newsmix channels and their figures, shorten links with fwd and read your litfass adverts without you opening the website.
 
 ## Who can use it
 
@@ -115,11 +115,53 @@ Creates a bar or line chart in the MilitärNews style and returns it as an SVG d
 
 Shows the calls and exports left in the current hour. Takes no arguments.
 
+### Newsmix
+
+The [Newsmix](newsmix.md) tools only read. Their answers are JSON, as text and as `structuredContent`.
+
+| Tool               | Arguments                                                                            | Returns                                                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `newsmix_search`   | `query`, `region`, `language`, `active` (default `true`), `limit` (1–50, default 20) | Matching channels: id, name, username, region, language, reliability (1–5) and rating. `query` matches name, display name and username.                                                                           |
+| `newsmix_channel`  | `channel_id` **or** `username`; `days` (7–365, default 30)                           | One channel: description, reliability note, engagement (ERR, ERR24, ER) for 7 and 30 days against the period before, a daily series, measured signals and the channels it links to most and that link to it most. |
+| `newsmix_overview` | none                                                                                 | Sources, regions, languages, posts, reach, posts per day, feeds, most active channels, much-cited untracked channels and citation totals.                                                                         |
+| `newsmix_ranking`  | `region`, `limit` (1–50, default 20)                                                 | Active channels with at least 1,000 subscribers and 5 posts in 30 days, ranked by ERR.                                                                                                                            |
+
+ERR is the average views per post relative to subscribers, ERR24 the same after about 24 hours, ER reactions and forwards relative to views; all in percent.
+
+```json
+{ "name": "newsmix_search", "arguments": { "query": "rybar", "region": "ru", "limit": 5 } }
+```
+
+### fwd
+
+The [fwd](fwd.md) tools work on **your** short links only.
+
+| Tool         | Arguments                                                                          | Returns                                                                            |
+| ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `fwd_links`  | `query`, `limit` (1–200, default 50)                                               | Your links, newest first, with short URL, target, title, creation time and clicks. |
+| `fwd_stats`  | none                                                                               | Your links and clicks, clicks per day, your top ten links and the latest clicks.   |
+| `fwd_create` | `target` (required, an http(s) URL or bare domain), `title` (up to 200 characters) | The new short link. Counts as an export.                                           |
+
+Links you create through MCP with your pass also show up on the fwd page when you are signed in with that pass, and you can delete them there.
+
+```json
+{ "name": "fwd_create", "arguments": { "target": "example.org/report", "title": "Report" } }
+```
+
+### litfass
+
+The [litfass](litfass.md) tools read your adverts. Adverts belong to a Telegram account, and a site pass does not prove which one, so these tools only work when you connect with Telegram Mini App data. With a site pass they answer with a hint instead.
+
+| Tool            | Arguments                              | Returns                                                                                                         |
+| --------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `litfass_ads`   | none                                   | Your adverts with texts, link, schedule, placements and status, plus your Stars balance and publisher earnings. |
+| `litfass_stats` | `days`: `7`, `30` or `90` (default 30) | Views, clicks and rewards against the previous period, a daily series, breakdowns and per-campaign CTR.         |
+
 ## Session flow
 
 1. `initialize`: replies with the protocol version and the server name `mn-mcp`.
 2. `notifications/initialized`: acknowledged with HTTP `202`.
-3. `tools/list`: the three tools with their JSON schemas.
+3. `tools/list`: all tools with their JSON schemas.
 4. `tools/call`: runs a tool.
 
 To try it with `curl`:
@@ -133,7 +175,7 @@ curl -s https://militaernews.vercel.app/mcp \
 
 ## Limits and errors
 
-- Counters are per hour and account. Every map and chart counts as a call **and** as an export.
+- Counters are per hour and account. Maps, charts and new short links count as exports; every other tool call counts as a call.
 - When the limit is reached, the tool replies with `isError: true` and a hint.
 - Unknown tools or invalid arguments give JSON-RPC error `-32602`, unknown methods `-32601`.
 - If the server is briefly unavailable you get `503` with error `-32000`. Try again after 30 seconds.

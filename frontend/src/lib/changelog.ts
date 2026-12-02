@@ -56,6 +56,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The MCP server lets your AI assistant search Newsmix channels and read their reliability and engagement figures, list, count and create your fwd short links, and read your litfass adverts and their statistics.'
+			},
+			{
+				scope: 'fwd',
+				kind: 'added',
+				text: 'Short links you create through the MCP server show up in your fwd list.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The litfass advert manager shows views, clicks and CTR for each advert, lets you pause, resume and duplicate adverts, search, filter and sort them, and set a placement’s price per click right in the list.'
 			},
 			{
