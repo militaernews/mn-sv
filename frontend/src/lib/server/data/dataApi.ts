@@ -340,6 +340,18 @@ export async function createEditorInvite(
 	});
 }
 
+/** The data API stores invite times in unix seconds; the site works in milliseconds. */
+export function inviteFromApi<T extends Omit<EditorInvite, 'code'>>(invite: T): T {
+	const ms = (value: number | null) => (value == null ? null : value * 1000);
+	return {
+		...invite,
+		createdAt: invite.createdAt * 1000,
+		expiresAt: invite.expiresAt * 1000,
+		usedAt: ms(invite.usedAt),
+		revokedAt: ms(invite.revokedAt)
+	};
+}
+
 export async function getEditorInvite(code: string): Promise<EditorInvite | null> {
 	if (!backendConfigured()) return null;
 	try {
@@ -347,7 +359,7 @@ export async function getEditorInvite(code: string): Promise<EditorInvite | null
 			EditorInvite,
 			'code'
 		>;
-		return { ...data, code };
+		return { ...inviteFromApi(data), code };
 	} catch {
 		return null;
 	}
@@ -356,7 +368,7 @@ export async function getEditorInvite(code: string): Promise<EditorInvite | null
 /** All editor invites. Throws when the backend is not configured or does not answer. */
 export async function listEditorInvites(): Promise<EditorInvite[]> {
 	const data = await backendJson<{ invites?: EditorInvite[] }>('/editor-invites');
-	return data.invites ?? [];
+	return (data.invites ?? []).map(inviteFromApi);
 }
 
 export async function redeemEditorInvite(code: string, telegramId: number): Promise<boolean> {
