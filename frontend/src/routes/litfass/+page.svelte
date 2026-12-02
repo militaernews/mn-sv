@@ -574,8 +574,8 @@
 				<p class="mt-4 text-sm text-[var(--muted)]">{t('noStats')}</p>
 			{/if}
 		</Gate>
+		<SiteFooter />
 	</main>
-	<SiteFooter />
 {/key}
 
 <style>
