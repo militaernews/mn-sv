@@ -15,10 +15,13 @@
 	import IconLock from '~icons/lucide/lock';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { regionFlag, regionName, regionOptions } from '#lib/newsmix/regions.js';
+	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { hasNonLatin } from '#lib/newsmix/analysis.js';
 	import { parseChannelLink } from '#lib/newsmix/channelForm.js';
 	import SearchSelect from '#lib/SearchSelect.svelte';
 	import ChannelAvatar from './ChannelAvatar.svelte';
+	import BiasSelect from './BiasSelect.svelte';
+	import ChannelClassificationFields from './ChannelClassificationFields.svelte';
 
 	type Values = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 	interface Props {
@@ -36,6 +39,8 @@
 		account?: string | null;
 		/** False while nothing differs from the stored channel. */
 		dirty?: boolean;
+		/** Edit only: the automated category and official suggestion. */
+		suggestion?: { category: string | null; official: boolean | null } | null;
 	}
 
 	let {
@@ -49,7 +54,8 @@
 		currentAvatar = null,
 		destinations = [],
 		account = null,
-		dirty = true
+		dirty = true,
+		suggestion = null
 	}: Props = $props();
 
 	let pattern = $state('');
@@ -62,7 +68,6 @@
 
 	const locale = $derived(localeState.value);
 	const admin = $derived(mode === 'edit' && canModerate);
-	const regions = $derived(regionOptions(locale, $form.bias as string));
 	const destinationOptions = $derived(
 		destinations.map((destination) => ({
 			value: String(destination.channelId),
@@ -364,20 +369,13 @@
 					<label for="nm-region" class="mb-1.5 block text-sm font-medium"
 						>{m.nmFieldRegion()} *</label
 					>
-					<SearchSelect
+					<BiasSelect
 						id="nm-region"
-						name="bias"
-						label={m.nmFieldRegion()}
-						options={regions}
 						bind:value={$form.bias}
-						placeholder={m.nmFieldRegionSearch()}
-						groupLabel={(group) =>
-							group === 'suggested' ? m.nmRegionSuggested() : m.nmRegionAll()}
-						required
 						invalid={Boolean(error('bias'))}
 						describedby="nm-hint-bias"
 					/>
-					{@render hint('bias')}
+					{@render hint('bias', m.nmFieldRegionMulti())}
 				</div>
 
 				{#if admin}
@@ -446,8 +444,21 @@
 						class="input w-full rounded-field text-base"
 						bind:value={$form.displayName}
 					/>
+					{#if hasNonLatin($form.displayName || $form.channelName)}
+						<p class="mt-1 flex items-center gap-1 text-xs text-warning" role="status">
+							<IconCircleAlert
+								class="size-3.5 shrink-0"
+								aria-hidden="true"
+							/>{m.nmDisplayNameNotLatin()}
+						</p>
+					{/if}
 					<p class="mt-1 text-xs text-base-content/60">{m.nmFieldDisplayNameHint()}</p>
 				</div>
+				<ChannelClassificationFields
+					bind:category={$form.category}
+					bind:official={$form.official}
+					{suggestion}
+				/>
 				<div>
 					<label for="nm-description" class="mb-1.5 block text-sm font-medium">
 						{m.nmFieldDescription()}

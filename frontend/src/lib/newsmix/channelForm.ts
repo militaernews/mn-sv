@@ -3,6 +3,7 @@
  * when a check fails, so they follow the viewer's language. */
 import * as v from 'valibot';
 import { m } from '#lib/paraglide/messages.js';
+import { isCategory } from './analysis.js';
 
 const USERNAME = /^@?[a-zA-Z0-9_]{1,64}$/;
 
@@ -60,7 +61,18 @@ export const editChannelSchema = v.pipe(
 		rating: v.optional(v.pipe(v.string(), v.trim()), ''),
 		destination: v.optional(v.pipe(v.string(), v.trim()), ''),
 		isActive: v.optional(v.boolean(), false),
-		isSpread: v.optional(v.boolean(), true)
+		isSpread: v.optional(v.boolean(), true),
+		// Category key or '' to leave it to the automated suggestion.
+		category: v.optional(
+			v.pipe(
+				v.string(),
+				v.trim(),
+				v.check((value) => !value || isCategory(value))
+			),
+			''
+		),
+		// 'yes', 'no' or '' to leave it to the automated suggestion.
+		official: v.optional(v.picklist(['', 'yes', 'no']), '')
 	}),
 	v.forward(
 		v.partialCheck([['username'], ['invite']], hasInviteOrUsername, () => m.nmErrInvite()),

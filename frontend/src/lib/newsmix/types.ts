@@ -3,8 +3,15 @@ export interface ChannelSummary {
 	channelId: number;
 	name: string;
 	username: string | null;
+	/** The stored `bias`: one or more country flags, the first being the primary one. */
 	region: string | null;
+	/** The countries in `region`, primary first (see `parseBias`). */
+	regions: string[];
 	language: string | null;
+	/** Primary category (editors' or suggested), see `#lib/newsmix/analysis.js`. */
+	category: string | null;
+	/** An official account (government, armed forces, ministry …). */
+	official: boolean;
 	/** Stable same-origin avatar URL, or null to fall back to Telegram's userpic. */
 	avatar: string | null;
 	/** Citations of this channel in collected posts. */
@@ -33,7 +40,11 @@ export interface NetworkNode {
 	name: string;
 	username: string | null;
 	region: string | null;
+	/** The countries in `region`, primary first. */
+	regions: string[];
 	language: string | null;
+	category: string | null;
+	official: boolean;
 	/** Stable same-origin avatar URL, or null to show the initial. */
 	avatar: string | null;
 	/** False for crawled sources that are not forwarded into any Newsmix feed. */

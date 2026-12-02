@@ -31,6 +31,20 @@ export interface SourceRow {
 	isSpread: boolean | null;
 	destinationName?: string | null;
 	accountName?: string | null;
+	/** Editors' primary category and official mark; null leaves it to the suggestion. */
+	category?: string | null;
+	official?: boolean | null;
+	/** Automated profile (mn_channel_analysis); see `#lib/newsmix/analysis.js`. */
+	suggestedCategory?: string | null;
+	suggestedOfficial?: boolean | null;
+	topics?: unknown;
+	postLanguages?: unknown;
+	factuality?: number | null;
+	factualityNote?: string | null;
+	analysisModel?: string | null;
+	analysedAt?: string | null;
+	/** The non-Latin name the automated Latin display name replaced. */
+	originalName?: string | null;
 }
 export interface FileRow {
 	id: string;
@@ -145,8 +159,11 @@ export interface OverviewRanked {
 
 /** How big Newsmix is: sources, posts, feeds and their audiences. */
 export interface NewsmixOverview {
-	sources: { total: number; active: number; regions: number; rated: number };
+	sources: { total: number; active: number; regions: number; rated: number; official: number };
+	/** Active sources per country; a source filed under several countries counts for each. */
 	regions: { region: string; sources: number }[];
+	/** Active sources per category (the editors' or else the suggested one; '' for none). */
+	categories: { category: string; sources: number }[];
 	languages: { language: string; sources: number }[];
 	/** Posts collected, and how many of them went out to a feed. */
 	posts: { total: number; forwarded: number };
@@ -515,10 +532,15 @@ export async function overview(): Promise<NewsmixOverview> {
 			total: int(sources.total),
 			active: int(sources.active),
 			regions: int(sources.regions),
-			rated: int(sources.rated)
+			rated: int(sources.rated),
+			official: int(sources.official)
 		},
 		regions: ((r.regions ?? []) as Row[]).map((row) => ({
 			region: String(row.region ?? ''),
+			sources: int(row.sources)
+		})),
+		categories: ((r.categories ?? []) as Row[]).map((row) => ({
+			category: String(row.category ?? ''),
 			sources: int(row.sources)
 		})),
 		languages: ((r.languages ?? []) as Row[]).map((row) => ({

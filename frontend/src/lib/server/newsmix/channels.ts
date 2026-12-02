@@ -10,6 +10,8 @@ import { logError } from '#lib/server/core/errorLog.js';
 import { fold, PAGE_SIZE, type ChannelQuery } from '#lib/newsmix/query.js';
 import type { ChannelPage, ChannelSummary, Facet } from '#lib/newsmix/types.js';
 import { channelLanguage } from '#lib/newsmix/languages.js';
+import { parseBias } from '#lib/newsmix/regions.js';
+import { effectiveCategory, isOfficial, postLanguages } from '#lib/newsmix/analysis.js';
 import {
 	listFiles,
 	listSources,
@@ -79,7 +81,14 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 			name,
 			username,
 			region: row.bias?.trim() || null,
-			language: channelLanguage(username, row.language),
+			regions: parseBias(row.bias),
+			language: channelLanguage(
+				username,
+				row.language,
+				postLanguages(row.postLanguages).map((item) => item.code)
+			),
+			category: effectiveCategory(row)?.value ?? null,
+			official: isOfficial(row),
 			cited: cited.get(channelId) ?? 0,
 			posts: posts.get(channelId) ?? 0
 		};
@@ -98,7 +107,8 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 	return {
 		entries,
 		byId,
-		regions: facets(entries.map((entry) => entry.summary.region)),
+		// A channel filed under several countries counts for each of them.
+		regions: facets(entries.flatMap((entry) => entry.summary.regions)),
 		languages: facets(entries.map((entry) => entry.summary.language)),
 		graph
 	};
@@ -126,7 +136,9 @@ export function filterIndex(entries: IndexEntry[], query: ChannelQuery): IndexEn
 	const terms = fold(query.q).split(/\s+/).filter(Boolean);
 	const matches = entries.filter(
 		(entry) =>
-			(!query.region || entry.summary.region === query.region) &&
+			(!query.region ||
+				entry.summary.regions.includes(query.region) ||
+				entry.summary.region === query.region) &&
 			(!query.lang || entry.summary.language === query.lang) &&
 			terms.every((term) => entry.haystack.includes(term))
 	);
