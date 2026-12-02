@@ -56,12 +56,13 @@ def test_status_plan_counts_and_picks_joins():
         {"channel_id": -4, "username": "d", "channel_name": "D", "is_active": True},
         {"channel_id": -5, "username": None, "channel_name": "E", "is_active": True},
         {"channel_id": -6, "username": "f", "channel_name": "F", "is_active": False},
+        {"channel_id": -7, "username": "g", "channel_name": "G", "is_active": False, "collect": True},
     ]
     result = plan(entries, assigned, premium=False)
     assert (result["channels"], result["supergroups"], result["slot_limit"]) == (1, 1, 500)
     assert result["active_ids"] == {-1, -4, -5}
-    assert [row["channel_id"] for row in result["missing"]] == [-4, -5]
-    assert [row["channel_id"] for row in result["join"]] == [-4]
+    assert [row["channel_id"] for row in result["missing"]] == [-4, -5, -7]
+    assert [row["channel_id"] for row in result["join"]] == [-4, -7]
 
 
 def test_engagement_reading_and_window():
