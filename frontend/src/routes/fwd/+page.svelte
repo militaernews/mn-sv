@@ -12,7 +12,6 @@
 	import IconAlert from '~icons/lucide/circle-alert';
 	import IconTrophy from '~icons/lucide/trophy';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -154,13 +153,7 @@
 	<SeoHead title={m.fwdTitle()} description={m.fwdText()} path="/fwd" />
 
 	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-		<ToolHeader
-			image="/img/fwd.svg"
-			eyebrow={m.navFwd()}
-			title={m.fwdTitle()}
-			purpose={m.fwdText()}
-			note={m.fwdProOnly()}
-		/>
+		<h1 class="sr-only">{m.fwdTitle()}</h1>
 
 		<div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
 			<div class="flex min-w-0 flex-col gap-6">

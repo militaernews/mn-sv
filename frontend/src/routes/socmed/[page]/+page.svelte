@@ -6,7 +6,6 @@
 	import IconInfo from '~icons/lucide/info';
 	import IconX from '~icons/lucide/x';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import ToolCard from '#lib/socmed/ToolCard.svelte';
 	import PageIcon from '#lib/socmed/PageIcon.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -64,13 +63,7 @@
 	/>
 
 	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<ToolHeader
-			image="/img/socmed.svg"
-			eyebrow={m.socmedTitle()}
-			title={data.page.title}
-			purpose={m.socmedPagePurpose()}
-			note={m.socmedToolCount({ count: total })}
-		/>
+		<h1 class="sr-only">{data.page.title}</h1>
 
 		{#if data.page.intro}
 			<details class="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-5 py-1">
