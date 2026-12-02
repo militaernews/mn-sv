@@ -16,14 +16,18 @@ Each instance:
   join limit (500, or 1000 with Premium, keeping 10 slots free) and joins at most 5 missing public
   sources per run: active sources first, then sources collected for statistics only
   (`sources.collect`). If a username now leads to another channel, the account leaves that channel
-  again and records an error. Writes `mn_collector_status`.
+  again and records an error. Before that it resolves up to 5 pending usernames from
+  `mn_collect_requests` into statistics-only sources (`collect = true`). Writes
+  `mn_collector_status`.
 - **Daily crawl** of the account's own sources (`CRAWL_INTERVAL_HOURS`). It skips channels that were
   crawled less than 20 h ago, adds joined broadcast channels that are not sources yet as inactive
   sources, and writes `mn_source_profiles` (including the verified, scam and fake marks),
   `mn_source_posts_daily`, `mn_source_links`, `mn_post_engagement`, `mn_post_text` and
   `mn_source_subscribers_daily`. If a source's username now belongs to another channel, the crawl
-  drops that source's crawl data instead of storing the other channel's profile. Each run is
-  recorded in `mn_collector_runs`.
+  drops that source's crawl data instead of storing the other channel's profile. It also fills each
+  profile's creation date once (the earliest existing message among ids 1–20) and, for private
+  channels, an invite link: Telegram's own when visible, else the most-posted `t.me/+…` link that
+  opens to the same channel, rechecked weekly. Each run is recorded in `mn_collector_runs`.
 - **Engagement sampler** (every 2 h): the 24-hour reading of every post of the last day in the
   account's joined sources.
 - **History backfill**: reads each joined source back `BACKFILL_DAYS` days, 500 posts per visit
