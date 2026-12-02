@@ -30,6 +30,8 @@ jobs:
             bin: mn-mcp
           - name: mn-bot
             bin: mn-bot
+          - name: mn-collector
+            bin: mn-collector
           - name: viz-rs
             bin: api
     steps:
