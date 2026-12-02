@@ -71,6 +71,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'newsmix',
 				kind: 'added',
+				text: 'The channel network groups channels that often forward or mention each other into coloured communities of bubbles with avatars. Tap a bubble to see whom it cites and who cites it, split into forwards and mentions, hide weak links, or browse the communities as a list. Often cited channels outside the Newsmix feeds are shown too, clearly marked.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
 				text: 'Channel pages show a reliability section: an editorial score with a short reason, clearly marked as the editors’ assessment, next to measured signals such as how often a channel’s stories are confirmed by other sources and how much of it is its own content. The network can be coloured and filtered by it.'
 			},
 			{
