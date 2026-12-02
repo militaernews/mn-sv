@@ -1,0 +1,23 @@
+<!-- Icon fragment for the brand generator: drawn in a 512×512 box, may use #col, #glow, #screen, #sweep -->
+<g filter="url(#glow)">
+	<g fill="none" stroke="#bdefff" stroke-width="8">
+		<circle cx="172" cy="256" r="74" fill="url(#col)"/>
+		<ellipse cx="172" cy="256" rx="32" ry="74"/>
+		<path d="M98 256H246M110 218H234M110 294H234"/>
+	</g>
+	<g fill="none" stroke="#2ec5ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M254 222H292M280 208L294 222L280 236"/>
+		<path d="M258 256H292M280 242L294 256L280 270"/>
+		<path d="M254 290H292M280 276L294 290L280 304"/>
+	</g>
+	<rect x="304" y="150" width="114" height="212" rx="14" fill="url(#col)" stroke="#bdefff" stroke-width="8"/>
+	<rect x="322" y="172" width="78" height="40" rx="5" fill="#2ec5ff" fill-opacity=".85"/>
+	<g fill="#bdefff">
+		<rect x="322" y="226" width="78" height="9" rx="3"/>
+		<rect x="322" y="244" width="56" height="9" rx="3" fill-opacity=".7"/>
+		<rect x="322" y="272" width="78" height="9" rx="3"/>
+		<rect x="322" y="290" width="64" height="9" rx="3" fill-opacity=".7"/>
+		<rect x="322" y="318" width="78" height="9" rx="3"/>
+		<rect x="322" y="336" width="48" height="9" rx="3" fill-opacity=".7"/>
+	</g>
+</g>

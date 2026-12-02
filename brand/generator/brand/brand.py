@@ -145,8 +145,10 @@ def load_icon(value: str, base: Path) -> str:
     return "\n".join(line for line in text.splitlines() if not line.strip().startswith("<!--"))
 
 
-def logo(icon: str, wordmark_lines: list[str] | None = None, center: bool = False) -> str:
-    """The square app logo. `wordmark_lines` draws the project name over the radar."""
+def logo(icon: str, wordmark_lines: list[str] | None = None, center: bool = False, square: bool = False) -> str:
+    """The app logo: a round radar disc with transparent corners, or the radar on a dark square
+    with `square` (for app icons that must fill their tile). `wordmark_lines` draws the project
+    name over the radar."""
     mark = ""
     lines = wordmark_lines or []
     if lines:
@@ -159,7 +161,9 @@ def logo(icon: str, wordmark_lines: list[str] | None = None, center: bool = Fals
             width = wordmark_width(line) / 100 * height
             mark += wordmark(line, 256 - width / 2, y, height)
             y += height + gap
-    return svg(512, 512, f'<rect width="512" height="512" fill="{BACKGROUND}"/>{radar(256, 256, 240)}{icon}{mark}')
+    if square:
+        return svg(512, 512, f'<rect width="512" height="512" fill="{BACKGROUND}"/>{radar(256, 256, 240)}{icon}{mark}')
+    return svg(512, 512, f"{radar(256, 256, 254)}{icon}{mark}")
 
 
 def social(icon: str, name: str, tagline: list[str], tags: str) -> str:
@@ -204,7 +208,12 @@ def build(config_path: Path) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     icon = load_icon(config["icon"], base)
     (out / "logo.svg").write_text(
-        logo(icon, config.get("wordmark", []), center=bool(config.get("center_wordmark", False))),
+        logo(
+            icon,
+            config.get("wordmark", []),
+            center=bool(config.get("center_wordmark", False)),
+            square=bool(config.get("square", False)),
+        ),
         encoding="utf-8",
     )
     (out / "social.svg").write_text(social(icon, config["name"], config.get("tagline", []), config.get("tags", "")), encoding="utf-8")
