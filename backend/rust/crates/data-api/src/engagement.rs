@@ -24,7 +24,8 @@ const DAY: i64 = 86_400;
 const RANKING_DAYS: i64 = 30;
 /// The channel summary compares two 30-day windows, so read at least this many days.
 const MIN_FETCH_DAYS: i64 = 2 * RANKING_DAYS;
-const MAX_DAYS: i64 = 365;
+/// Two years, so the one-year view can be compared with the year before.
+const MAX_DAYS: i64 = 730;
 /// The ranking leaves out tiny channels, whose ERR is noise (old posts shared widely
 /// reach far more readers than a handful of subscribers).
 const RANKING_MIN_SUBSCRIBERS: i64 = 1_000;

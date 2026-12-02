@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import {
+	SPANS,
 	bucketStart,
 	change,
+	compareSpan,
 	figures,
 	group,
+	groupingFor,
 	linePaths,
 	niceMax,
+	today,
+	window,
 	type EngagementDay
 } from '#lib/newsmix/engagement.js';
 
@@ -108,5 +113,40 @@ describe('newsmix engagement chart', () => {
 		expect(niceMax(37)).toBe(50);
 		expect(niceMax(2.1)).toBe(2.5);
 		expect(niceMax(0.8)).toBe(1);
+	});
+});
+
+describe('newsmix engagement timespans', () => {
+	test('compares a span with the span before it', () => {
+		const end = at('2026-12-15');
+		const days = [
+			day('2026-12-01', { views: 100 }),
+			day('2026-12-07', { views: 100 }),
+			day('2026-12-08', { views: 300 }),
+			day('2026-12-14', { views: 300 }),
+			day('2026-12-15', { views: 900 })
+		];
+		const { current, previous } = compareSpan(days, end, 7);
+		expect(current.posts).toBe(2);
+		expect(current.err).toBeCloseTo(30);
+		expect(previous.posts).toBe(2);
+		expect(previous.err).toBeCloseTo(10);
+		expect(window(days, end, 7).map((entry) => entry.day)).toEqual([
+			at('2026-12-08'),
+			at('2026-12-14')
+		]);
+	});
+
+	test('a span without earlier data has nothing to compare with', () => {
+		const { previous } = compareSpan([day('2026-12-14')], at('2026-12-15'), 30);
+		expect(previous.posts).toBe(0);
+		expect(change(10, previous.err)).toBeNull();
+	});
+
+	test('a year is drawn by week, shorter spans by day', () => {
+		expect(SPANS).toEqual([7, 30, 90, 365]);
+		expect(groupingFor(365)).toBe('week');
+		expect(groupingFor(90)).toBe('day');
+		expect(today(Date.parse('2026-12-15T13:00:00Z'))).toBe(at('2026-12-15'));
 	});
 });

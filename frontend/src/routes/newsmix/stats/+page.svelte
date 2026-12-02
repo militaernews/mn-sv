@@ -7,6 +7,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { compact, full } from '#lib/newsmix/format.js';
+	import { TREND_COLOUR, chartDate, spansYears, trend } from '#lib/trend.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { channelPath } from '#lib/newsmix/links.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
@@ -38,13 +39,8 @@
 	let hoverDay = $state<number | null>(null);
 	const hovered = $derived(hoverDay == null ? null : days[hoverDay]);
 
-	const dateLabel = (seconds: number, opts: Intl.DateTimeFormatOptions = {}) =>
-		new Date(seconds * 1000).toLocaleDateString(locale, {
-			day: 'numeric',
-			month: 'short',
-			timeZone: 'UTC',
-			...opts
-		});
+	const withYear = $derived(spansYears(days.map((day) => day.day)));
+	const dateLabel = (seconds: number) => chartDate(seconds, locale, { year: withYear });
 
 	let topTab = $state<'recent' | 'all'>('recent');
 	const top = $derived(o ? (topTab === 'recent' ? o.topRecent : o.topAll) : []);
@@ -208,7 +204,7 @@
 						style:left="{((hoverDay! + 0.5) / 30) * 100}%"
 						style:transform="translateX(-{((hoverDay! + 0.5) / 30) * 100}%)"
 					>
-						<p class="font-semibold">{dateLabel(hovered.day, { weekday: 'short' })}</p>
+						<p class="font-semibold">{dateLabel(hovered.day)}</p>
 						<p>{m.statsPublished()}: <b class="tabular-nums">{full(hovered.posts, locale)}</b></p>
 						<p>{m.statsForwards()}: <b class="tabular-nums">{full(hovered.forwards, locale)}</b></p>
 					</div>
@@ -441,7 +437,7 @@
 									<polyline
 										points={sparkline(points)}
 										fill="none"
-										stroke={POSTS}
+										stroke={TREND_COLOUR[trend(points.map((point) => point[1]))]}
 										stroke-width="2"
 										vector-effect="non-scaling-stroke"
 									/>

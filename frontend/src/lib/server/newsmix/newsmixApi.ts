@@ -611,7 +611,7 @@ const engagementFigures = (row: Row = {}): EngagementFigures => ({
 });
 
 /** ERR, ERR24 and ER of one channel per day, with 7- and 30-day summaries. */
-export async function channelEngagement(channelId: number, days = 90): Promise<ChannelEngagement> {
+export async function channelEngagement(channelId: number, days = 730): Promise<ChannelEngagement> {
 	const r = await call<Row>('GET', '/newsmix/engagement', { channelId, days });
 	const summary = (r.summary ?? {}) as Record<string, Record<string, Row>>;
 	const period = (key: string) => ({
