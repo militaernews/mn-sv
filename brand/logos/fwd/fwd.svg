@@ -1,0 +1,6 @@
+<!-- Icon fragment for the brand generator: drawn in a 512×512 box, may use #col, #glow, #screen, #sweep -->
+<g filter="url(#glow)" fill="none" stroke-linecap="round" transform="translate(256 256) scale(.86) translate(-256 -256)">
+	<path d="M214 298L170 342a64 64 0 0 1-90-90l58-58" stroke="#bdefff" stroke-width="28"/>
+	<path d="M298 214L342 170a64 64 0 0 1 90 90l-58 58" stroke="#bdefff" stroke-width="28"/>
+	<path d="M208 304L304 208" stroke="#2ec5ff" stroke-width="32"/>
+</g>

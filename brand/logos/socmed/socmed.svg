@@ -1,0 +1,7 @@
+<!-- Icon fragment for the brand generator: drawn in a 512×512 box, may use #col, #glow, #screen, #sweep -->
+<g filter="url(#glow)">
+	<path d="M162 176h188a26 26 0 0 1 26 26v98a26 26 0 0 1-26 26H250l-58 46v-46h-30a26 26 0 0 1-26-26v-98a26 26 0 0 1 26-26z" fill="#2ec5ff" stroke="#bdefff" stroke-width="6" stroke-linejoin="round"/>
+	<circle cx="200" cy="251" r="15" fill="#06142a"/>
+	<circle cx="256" cy="251" r="15" fill="#06142a"/>
+	<circle cx="312" cy="251" r="15" fill="#06142a"/>
+</g>
