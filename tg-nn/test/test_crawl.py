@@ -90,3 +90,12 @@ def test_backfill_horizon():
 
     assert stops_at(100, 200)
     assert not stops_at(200, 200)
+
+
+def test_badges():
+    from types import SimpleNamespace
+    from bot.collector.crawl import badges
+
+    status = SimpleNamespace(is_verified=True, is_scam=False, is_fake=None)
+    assert badges(SimpleNamespace(verification_status=status)) == (True, False, False)
+    assert badges(SimpleNamespace()) == (False, False, False)

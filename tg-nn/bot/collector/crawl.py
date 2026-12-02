@@ -67,6 +67,9 @@ CREATE TABLE IF NOT EXISTS mn_source_links (
     PRIMARY KEY (from_channel_id, to_channel_id)
 );
 CREATE INDEX IF NOT EXISTS mn_source_links_to ON mn_source_links (to_channel_id);
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS verified BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS scam BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS fake BOOLEAN;
 CREATE TABLE IF NOT EXISTS mn_source_posts_daily (
     channel_id BIGINT NOT NULL,
     day DATE NOT NULL,
@@ -159,19 +162,29 @@ async def crawl_by_refs(client: Client, refs: list, tracked: dict[str, int], now
     return await crawl_channel(client, refs[-1], tracked, now)
 
 
+def badges(chat) -> tuple[bool, bool, bool]:
+    """Telegram's verified, scam and fake marks of a chat. Pure."""
+    status = getattr(chat, "verification_status", None)
+    return (bool(getattr(status, "is_verified", False)), bool(getattr(status, "is_scam", False)),
+            bool(getattr(status, "is_fake", False)))
+
+
 async def store(result: dict, source_id: int, now: datetime) -> None:
     chat, summary = result["chat"], result["summary"]
+    verified, scam, fake = badges(chat)
     stamp = int(now.timestamp())
     async with DBPool.connection() as conn:
         async with conn.transaction():
             await conn.execute(
                 """INSERT INTO mn_source_profiles (channel_id, title, username, description, subscribers,
-                       posts_per_day, forward_share, last_post_at, crawled_at)
-                   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                       posts_per_day, forward_share, last_post_at, crawled_at, verified, scam, fake)
+                   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
                    ON CONFLICT (channel_id) DO UPDATE SET title = $2, username = $3, description = $4,
-                       subscribers = $5, posts_per_day = $6, forward_share = $7, last_post_at = $8, crawled_at = $9""",
+                       subscribers = $5, posts_per_day = $6, forward_share = $7, last_post_at = $8, crawled_at = $9,
+                       verified = $10, scam = $11, fake = $12""",
                 source_id, chat.title, chat.username, chat.description, chat.members_count,
                 summary["posts_per_day"], summary["forward_share"], summary["last_post_at"], stamp,
+                verified, scam, fake,
             )
             for day, (count, forwarded) in summary["daily"].items():
                 await conn.execute(
