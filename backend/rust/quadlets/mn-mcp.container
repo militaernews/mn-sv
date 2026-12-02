@@ -12,6 +12,7 @@ Volume=mn-rust-target:/app/backend/rust/target:Z
 EnvironmentFile=%h/projects/mn-sv/backend/server/.env
 Environment=RUST_LOG=info
 Environment=PORT=3099
+Environment=MN_DATA_API_URL=http://mn-data:3793
 Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq perl make >/dev/null && cargo build --release --locked --bin mn-mcp && exec ./target/release/mn-mcp"
 PublishPort=127.0.0.1:3099:3099
 Network=pgnet.network

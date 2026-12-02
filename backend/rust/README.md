@@ -33,6 +33,24 @@ HTTP paths, JSON shapes and cookie signing are unchanged, so the SvelteKit site 
 WebApp keep working without code changes. The data API still applies its idempotent schema on
 startup. `MN_DATA_API_TOKENS` is a comma-separated bearer-key allowlist.
 
+## MCP server settings
+
+`mn-mcp` reads the shared settings (`TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_IDS`, `MN_SITE_URL`) plus:
+
+| Variable                                     | Default                     | Used for                                                                                     |
+| -------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
+| `MN_DATA_API_URL`, else `API_BASE_URL`       | `http://mn-data:3793`       | Newsmix and fwd tools, telemetry                                                             |
+| `BACKEND_API_KEY`, else `TELEGRAM_BOT_TOKEN` | –                           | bearer key for the data API (one of the keys it accepts)                                     |
+| `FWD_BASE_URL`                               | `<MN_SITE_URL>/s`           | short URLs returned by the fwd tools                                                         |
+| `LITFASS_API_ORIGIN`, `LITFASS_SITE_TOKEN`   | unset (litfass tools off)   | litfass tools; the same values as on the site                                                |
+| `MCP_USAGE_FILE`                             | `.mcp-usage.json`           | persisted hourly usage                                                                       |
+| `MCP_MAX_CALLS`, `MCP_MAX_EXPORTS`           | `60`, `10`                  | hourly limits for Max-plan callers (admins and editors are unlimited)                        |
+
+fwd links created through MCP are filed under the author `mcp:<pass uid>`; callers authenticated
+with Telegram Mini App data use their Telegram id, like a Telegram sign-in on the site. The litfass
+tools only act for Telegram-signed ids, because a site pass does not prove which Telegram account it
+belongs to.
+
 ## Build and test
 
 ```sh
