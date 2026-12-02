@@ -190,3 +190,6 @@ CREATE TABLE IF NOT EXISTS mn_collect_requests (
     error TEXT,
     updated_at BIGINT
 );
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS created_at BIGINT;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS invite_link TEXT;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS invite_fetched_at BIGINT;

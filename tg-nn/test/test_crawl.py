@@ -106,3 +106,10 @@ def test_same_channel_rejects_reused_username():
     from bot.collector.crawl import same_channel
     assert same_channel(-1001, -1001)
     assert not same_channel(-1002, -1001)
+
+
+def test_invite_hashes():
+    from bot.collector.crawl import invite_hashes
+    text = "Join https://t.me/+AbCdEfGhIjK12345 or t.me/joinchat/ZYXWVUTSRQ_-98 but not t.me/+short"
+    assert invite_hashes(text) == ["AbCdEfGhIjK12345", "ZYXWVUTSRQ_-98"]
+    assert invite_hashes("") == []

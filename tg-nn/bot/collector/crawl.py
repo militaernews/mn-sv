@@ -70,6 +70,9 @@ CREATE INDEX IF NOT EXISTS mn_source_links_to ON mn_source_links (to_channel_id)
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS verified BOOLEAN;
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS scam BOOLEAN;
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS fake BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS created_at BIGINT;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS invite_link TEXT;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS invite_fetched_at BIGINT;
 CREATE TABLE IF NOT EXISTS mn_source_posts_daily (
     channel_id BIGINT NOT NULL,
     day DATE NOT NULL,
@@ -85,6 +88,24 @@ MENTION = re.compile(r"(?<![\w@])@([A-Za-z][A-Za-z0-9_]{3,31})")
 
 def utc(moment: datetime) -> datetime:
     return moment.replace(tzinfo=timezone.utc) if moment.tzinfo is None else moment
+
+
+INVITE = re.compile(r"(?:t\.me|telegram\.me|telegram\.dog)/(?:\+|joinchat/)([A-Za-z0-9_-]{10,40})")
+INVITE_RECHECK = 7 * 86400
+
+
+def invite_hashes(text: str) -> list[str]:
+    """Invite link hashes (t.me/+HASH or t.me/joinchat/HASH) in a text. Pure."""
+    return INVITE.findall(text or "")
+
+
+def message_invites(message) -> list[str]:
+    """Invite hashes in a post's text and in its hidden text links."""
+    found = invite_hashes(str(message.text or message.caption or ""))
+    for entity in (message.entities or []) + (message.caption_entities or []):
+        if getattr(entity, "url", None):
+            found += invite_hashes(entity.url)
+    return found
 
 
 def mentioned_usernames(text: str) -> set[str]:
@@ -116,7 +137,7 @@ def summarise(posts: list[dict], now: datetime, days: int = DAYS) -> dict:
 
 async def crawl_channel(client: Client, ref: int | str, tracked: dict[str, int], now: datetime) -> dict:
     chat = await client.get_chat(ref)
-    posts, forwards, mentions, readings = [], Counter(), Counter(), []
+    posts, forwards, mentions, readings, invites = [], Counter(), Counter(), [], Counter()
     titles: dict[int, tuple[str | None, str | None]] = {}
     seen_albums = set()
     async for message in client.get_chat_history(chat.id, limit=HISTORY_LIMIT):
@@ -137,6 +158,7 @@ async def crawl_channel(client: Client, ref: int | str, tracked: dict[str, int],
         if origin is not None and origin.id != chat.id:
             forwards[origin.id] += 1
             titles[origin.id] = (origin.username, origin.title)
+        invites.update(message_invites(message))
         text = message.text or message.caption or ""
         for name in mentioned_usernames(str(text)):
             target = tracked.get(name)
@@ -150,6 +172,7 @@ async def crawl_channel(client: Client, ref: int | str, tracked: dict[str, int],
         "mentions": mentions,
         "titles": titles,
         "readings": readings,
+        "invites": invites,
     }
 
 
@@ -172,6 +195,59 @@ def badges(chat) -> tuple[bool, bool, bool]:
     status = getattr(chat, "verification_status", None)
     return (bool(getattr(status, "is_verified", False)), bool(getattr(status, "is_scam", False)),
             bool(getattr(status, "is_fake", False)))
+
+
+async def first_post_at(client: Client, chat_id: int) -> int | None:
+    """When a channel started: the date of its first message that still exists
+    (message 1 is the "channel created" service message unless it was deleted)."""
+    messages = await client.get_messages(chat_id, list(range(1, 21)))
+    dates = [int(utc(m.date).timestamp()) for m in messages if m and not m.empty and m.date]
+    return min(dates) if dates else None
+
+
+async def store_created(client: Client, source_id: int) -> None:
+    """Fill a profile's creation date once."""
+    async with DBPool.connection() as conn:
+        known = await conn.fetchval(
+            "SELECT created_at FROM mn_source_profiles WHERE channel_id = $1", source_id)
+    if known is not None:
+        return
+    created = await first_post_at(client, source_id)
+    if created is not None:
+        async with DBPool.connection() as conn:
+            await conn.execute("UPDATE mn_source_profiles SET created_at = $2 WHERE channel_id = $1",
+                               source_id, created)
+
+
+async def store_invite(client: Client, source_id: int, chat, invites: Counter) -> None:
+    """For a private channel, keep an invite link that leads to it: Telegram's own
+    (when the account may see it) or the one the channel posts most, checked by
+    opening it. Rechecked weekly."""
+    async with DBPool.connection() as conn:
+        fetched = await conn.fetchval(
+            "SELECT invite_fetched_at FROM mn_source_profiles WHERE channel_id = $1", source_id)
+    if fetched and time.time() - fetched < INVITE_RECHECK:
+        return
+    link = chat.invite_link
+    if not link:
+        for invite, _ in invites.most_common(3):
+            candidate = f"https://t.me/+{invite}"
+            try:
+                found = await client.get_chat(candidate)
+            except FloodWait:
+                raise
+            except Exception:
+                continue
+            # A member gets the chat itself, anyone else a preview with its title.
+            if getattr(found, "id", None) == source_id or (
+                    getattr(found, "id", None) is None and getattr(found, "title", None) == chat.title):
+                link = candidate
+                break
+            await asyncio.sleep(2)
+    async with DBPool.connection() as conn:
+        await conn.execute(
+            """UPDATE mn_source_profiles SET invite_link = COALESCE($2, invite_link), invite_fetched_at = $3
+               WHERE channel_id = $1""", source_id, link, int(time.time()))
 
 
 async def forget(source_id: int) -> None:
@@ -302,6 +378,14 @@ async def crawl_once(clients: dict[int, Client], fallback: Client) -> tuple[int,
                     await forget(row["channel_id"])
                     break
                 await store(result, row["channel_id"], now)
+                try:
+                    await store_created(client, row["channel_id"])
+                    if not result["chat"].username:
+                        await store_invite(client, row["channel_id"], result["chat"], result["invites"])
+                except FloodWait:
+                    raise
+                except Exception as e:
+                    logging.debug(f"Creation date of {ref} failed: {e}")
                 done += 1
                 break
             except FloodWait as wait:
