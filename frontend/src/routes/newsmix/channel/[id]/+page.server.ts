@@ -1,6 +1,12 @@
 import type { Actions, PageServerLoad } from './$types';
 import { error, fail } from '@sveltejs/kit';
-import { getChannelDetail, updateSource } from '#lib/server/newsmix/newsmixApi';
+import {
+	channelEngagement,
+	getChannelDetail,
+	updateSource,
+	type ChannelEngagement
+} from '#lib/server/newsmix/newsmixApi';
+import { cached } from '#lib/server/core/cache.js';
 import { REACH } from '#lib/reach.js';
 import { getReach } from '#lib/server/data/reach.js';
 import { channelNote } from '#lib/newsmix/channelNotes.js';
@@ -76,6 +82,18 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 	return { incoming: links(incoming), outgoing: links(outgoing), citing, similar };
 }
 
+/** Engagement figures; the page simply leaves the section out when they fail. */
+async function loadEngagement(channelId: number): Promise<ChannelEngagement | null> {
+	try {
+		return await cached(`newsmix:engagement:${channelId}`, { ttlMs: 600_000 }, () =>
+			channelEngagement(channelId)
+		);
+	} catch (err) {
+		logError('newsmix channel page: engagement', err, { detail: { channel: channelId } });
+		return null;
+	}
+}
+
 export const load: PageServerLoad = async (event) => {
 	const { params } = event;
 	const isAdmin = hasRight(event, 'moderate');
@@ -97,9 +115,10 @@ export const load: PageServerLoad = async (event) => {
 
 	const { row, summary } = entry;
 	const links = related(index, entry);
-	const [avatars, similar] = await Promise.all([
+	const [avatars, similar, engagement] = await Promise.all([
 		avatarUrls([entry.avatarFileId]),
-		summarise(links.similar)
+		summarise(links.similar),
+		loadEngagement(summary.channelId)
 	]);
 	const isFlagship = summary.username?.toLowerCase() === 'militaernews';
 
@@ -129,6 +148,7 @@ export const load: PageServerLoad = async (event) => {
 		incoming: links.incoming,
 		outgoing: links.outgoing,
 		similar,
+		engagement,
 		// Streamed: the flagship's live reach must not hold up the page.
 		reach: isFlagship
 			? getReach()
