@@ -20,8 +20,8 @@ uuid.workspace = true
 image.workspace = true
 tempfile.workspace = true
 qdrant-client.workspace = true
-ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "tracing", "download-binaries", "tls-native-vendored", "copy-dylibs", "api-24"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "tracing", "download-binaries", "tls-native-vendored", "copy-dylibs", "api-24"] }
 tokenizers = { version = "0.23.2", default-features = false, features = ["onig"] }
-aws-config = "1.12.0"
-aws-sdk-s3 = "1.150.0"
+aws-config = "1.13.4"
+aws-sdk-s3 = "1.163.0"
 webp = "0.3.1"
