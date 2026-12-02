@@ -45,7 +45,7 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
-				kind: 'changed',
+				kind: 'fixed',
 				text: 'Tool pages such as litfass, fwd and socmed no longer end with the site footer.'
 			},
 			{
