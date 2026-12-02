@@ -78,10 +78,23 @@ impl ClipTextEmbedder {
     }
 }
 
+/// The process-wide ONNX Runtime environment. ort allows only one per process, and both CLIP
+/// towers need it, so it is built on first use and shared after that.
+fn environment() -> Result<ort::environment::Environment> {
+    static ENVIRONMENT: Mutex<Option<ort::environment::Environment>> = Mutex::new(None);
+    let mut slot = ENVIRONMENT.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(environment) = slot.as_ref() {
+        return Ok(environment.clone());
+    }
+    let environment = ort::init().build().map_err(|e| anyhow!("configuring ONNX session: {e}"))?;
+    *slot = Some(environment.clone());
+    Ok(environment)
+}
+
 fn load_session(model_path: &str) -> Result<Session> {
     let configure = |e: &dyn std::fmt::Display| anyhow!("configuring ONNX session: {e}");
     // The session builder keeps its own handle to the environment.
-    let environment = ort::init().build().map_err(|e| configure(&e))?;
+    let environment = environment()?;
     Session::builder(&environment)
         .map_err(|e| configure(&e))?
         .with_optimization_level(GraphOptimizationLevel::Level3)
@@ -156,6 +169,14 @@ fn l2_normalize(mut v: Vec<f32>) -> Vec<f32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn environment_is_shared_between_sessions() {
+        // Both CLIP towers load a session; the second used to fail with
+        // "only one environment is allowed per process".
+        environment().expect("first environment");
+        environment().expect("second environment");
+    }
 
     #[test]
     fn preprocess_shape_and_normalization() {
