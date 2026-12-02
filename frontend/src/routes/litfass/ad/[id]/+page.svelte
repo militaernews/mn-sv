@@ -150,8 +150,8 @@
 				<div class="mt-6 h-64 animate-pulse rounded-2xl bg-[var(--bg-2)]" aria-busy="true"></div>
 			{/if}
 		</Gate>
+		<SiteFooter />
 	</main>
-	<SiteFooter />
 {/key}
 
 <style>
