@@ -8,6 +8,7 @@ export const load: LayoutServerLoad = ({ locals }) => {
 	const env = litfassEnv();
 	return {
 		signedIn: Boolean(locals.viewer?.signedIn),
+		// Only Telegram accounts can buy Stars (through the bot); everyone can manage adverts.
 		hasTelegram: telegramUid(locals.viewer) !== null,
 		configured: Boolean(env.origin && env.siteToken)
 	};

@@ -25,7 +25,7 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
-	const ready = $derived(data.signedIn && data.hasTelegram && data.configured);
+	const ready = $derived(data.signedIn && data.configured);
 
 	let me = $state<Me | null>(null);
 	let ads = $state<ManagedAd[]>([]);
@@ -197,7 +197,6 @@
 
 		<Gate
 			signedIn={data.signedIn}
-			hasTelegram={data.hasTelegram}
 			configured={data.configured}
 			next="/litfass"
 		>
@@ -216,12 +215,16 @@
 						><IconGift class="inline size-3.5" aria-hidden="true" />
 						{me.earnings ?? 0} · {t('earnings')}</span
 					>
-					<a
-						class="text-sm font-semibold text-[var(--accent)] hover:underline"
-						href="https://t.me/litfass_advertisement_bot?start=stars"
-						target="_blank"
-						rel="noreferrer">{t('buyStars')}</a
-					>
+					{#if data.hasTelegram}
+						<a
+							class="text-sm font-semibold text-[var(--accent)] hover:underline"
+							href="https://t.me/litfass_advertisement_bot?start=stars"
+							target="_blank"
+							rel="noreferrer">{t('buyStars')}</a
+						>
+					{:else}
+						<span class="text-xs text-[var(--muted)]">{t('starsNeedTelegram')}</span>
+					{/if}
 				</div>
 			{/if}
 

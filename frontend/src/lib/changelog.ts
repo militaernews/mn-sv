@@ -71,7 +71,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'litfass is now part of the site: sign in with Telegram to create adverts, manage your placements and see their statistics under /litfass.'
+				text: 'litfass is now part of the site: sign in with Telegram or Google to create adverts, manage your placements and see their statistics under /litfass.'
 			},
 			{
 				scope: 'general',

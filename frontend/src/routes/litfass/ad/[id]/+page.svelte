@@ -19,7 +19,7 @@
 
 	let { data }: { data: PageData } = $props();
 	const id = $derived(page.params.id ?? '');
-	const ready = $derived(data.signedIn && data.hasTelegram && data.configured);
+	const ready = $derived(data.signedIn && data.configured);
 
 	let draft = $state<Draft | null>(null);
 	let error = $state('');
@@ -91,7 +91,6 @@
 
 		<Gate
 			signedIn={data.signedIn}
-			hasTelegram={data.hasTelegram}
 			configured={data.configured}
 			next="/litfass/ad/{id}"
 		>

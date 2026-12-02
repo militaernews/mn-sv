@@ -64,14 +64,16 @@ def verify_init_data(raw: str | None, token: str, now: int | None = None) -> dic
 def site_user(headers, site_token: str) -> dict | None:
     """A user vouched for by the MilitärNews site, server to server.
 
-    The site signs users in itself and forwards their Telegram id with a shared secret
-    (`LITFASS_SITE_TOKEN`); without that secret configured, this path is off.
+    The site signs users in itself (Telegram or Google) and forwards their id with a
+    shared secret (`LITFASS_SITE_TOKEN`); without that secret configured, this path is off.
+    Telegram accounts arrive with their Telegram id; other accounts with a stable
+    negative id derived by the site, which never collides with a Telegram id.
     """
     given = headers.get("x-litfass-site-token") or ""
     if not site_token or not given or not hmac.compare_digest(given.encode(), site_token.encode()):
         return None
     raw = headers.get("x-litfass-uid") or ""
-    if not raw.isdigit() or not 0 < int(raw) < 2**53:
+    if not re.fullmatch(r"-?[0-9]{1,16}", raw) or not 0 < abs(int(raw)) < 2**53:
         return None
     username = headers.get("x-litfass-username") or None
     if username is not None and not re.fullmatch(r"[A-Za-z0-9_]{4,32}", username):

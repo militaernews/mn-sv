@@ -996,9 +996,6 @@
 	"litfassTabsStats": "Statistics",
 	"litfassTaskField": "Required task (join channel)",
 	"litfassTaskHint": "The bot must be a member of that channel so the join can be verified.",
-	"litfassTelegramSignIn": "Sign in with Telegram",
-	"litfassTelegramText": "litfass links adverts, placements and Stars to your Telegram account. You signed in with Google, so there is no Telegram account to use. Sign in with Telegram instead, or manage your adverts in the bot.",
-	"litfassTelegramTitle": "Telegram sign-in needed",
 	"litfassTextColor": "Text",
 	"litfassTitleLabel": "Title",
 	"litfassTopCampaigns": "Top campaigns",
@@ -1230,5 +1227,6 @@
 	"adminCollectorsInvalidSource": "That is not a valid source.",
 	"adminCollectorsNoneSelected": "Select at least one source.",
 	"adminCollectorsTooMany": "Move at most 1000 sources at once.",
-	"adminCollectorsInvalidAccount": "Choose an account to move the sources to."
+	"adminCollectorsInvalidAccount": "Choose an account to move the sources to.",
+	"litfassStarsNeedTelegram": "Stars are bought through the Telegram bot; sign in with Telegram to use them."
 }
