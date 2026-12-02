@@ -1,0 +1,11 @@
+<!-- Icon fragment for the brand generator: drawn in a 512×512 box, may use #col, #glow, #screen, #sweep -->
+<g filter="url(#glow)">
+	<g transform="rotate(-8 230 230)">
+		<rect x="110" y="140" width="240" height="176" rx="14" fill="url(#col)" stroke="#bdefff" stroke-width="9"/>
+		<path d="M128 298L196 222L244 270L276 240L334 298Z" fill="#1f6fae" stroke="#2ec5ff" stroke-width="5" stroke-linejoin="round"/>
+		<circle cx="300" cy="186" r="20" fill="#bdefff"/>
+	</g>
+	<circle cx="316" cy="316" r="66" fill="#061a36" fill-opacity=".75" stroke="#2ec5ff" stroke-width="14"/>
+	<path d="M286 296A40 40 0 0 1 330 280" fill="none" stroke="#bdefff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/>
+	<path d="M364 364L414 414" stroke="#bdefff" stroke-width="26" stroke-linecap="round"/>
+</g>

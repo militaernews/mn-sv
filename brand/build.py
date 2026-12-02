@@ -18,7 +18,7 @@ import brand as generator  # noqa: E402
 
 
 def main() -> None:
-    static = HERE.parent / "static"
+    static = HERE.parent / "frontend" / "static"
     for config in sorted((HERE / "logos").glob("*/brand.json")):
         name = config.parent.name
         written = generator.build(config)

@@ -4,5 +4,6 @@
 	"tagline": ["Nachrichten aus aller Welt", "in elf Sprachen"],
 	"tags": "RADAR · EILMELDUNG · ANALYSE",
 	"wordmark": ["MILITÄR", "NEWS"],
-	"center_wordmark": true
+	"center_wordmark": true,
+	"square": true
 }

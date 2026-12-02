@@ -18,7 +18,8 @@ and copies them to `frontend/static/img/<name>.svg`. The main logo is also writt
 `render-icons.ts` makes `frontend/static/icon.png`, `frontend/static/favicon.png` and `frontend/static/img/mn-social.png`.
 
 A `brand.json` can set `name`, `icon`, `tagline`, `tags`, `wordmark` (lines drawn over the radar),
-`center_wordmark` and `out`. Icons are either built into `generator/brand/icons/` or a path to an
+`center_wordmark`, `square` and `out`. Logos are a round radar disc with transparent corners;
+`square: true` puts the radar on a dark square instead (the main logo, which is also the app icon). Icons are either built into `generator/brand/icons/` or a path to an
 SVG fragment in 512×512 coordinates. The wordmark uses the geometric stroke letters of the real
 MilitärNews logo; `MILITÄR NEWS` is generated with `wordmark: ["MILITÄR", "NEWS"]` and
 `center_wordmark: true`.

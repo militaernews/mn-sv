@@ -31,3 +31,8 @@ def test_long_names_shrink_to_fit():
     social = brand.social("", "MILITAERNEWS TOOLS", [], "")
     scale = float(re.search(r'translate\(660 [\d.]+\) scale\(([\d.]+)\)', social).group(1))
     assert scale < 0.96 and brand.wordmark_width("MILITAERNEWS TOOLS") * scale <= 561
+
+
+def test_logo_is_round_unless_square():
+    assert "<rect" not in brand.logo("")
+    assert '<rect width="512" height="512"' in brand.logo("", square=True)
