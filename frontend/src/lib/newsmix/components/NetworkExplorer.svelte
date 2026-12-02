@@ -1245,9 +1245,13 @@
 		transition: opacity 160ms ease;
 	}
 	.disc {
-		transition:
-			r 300ms ease,
-			fill 200ms ease;
+		transition: fill 200ms ease;
+		/* Growing and shrinking bubbles is movement: only when motion is welcome. */
+		@media (prefers-reduced-motion: no-preference) {
+			transition:
+				r 300ms ease,
+				fill 200ms ease;
+		}
 	}
 	.focus-ring {
 		opacity: 0;
@@ -1286,14 +1290,6 @@
 	@media (pointer: coarse) {
 		.touch-hint {
 			display: inline;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.bubble,
-		.disc,
-		.links,
-		.blobs path {
-			transition: none;
 		}
 	}
 </style>
