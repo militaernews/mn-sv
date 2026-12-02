@@ -1,12 +1,12 @@
 ---
 title: MCP-Server
-description: Karten und Diagramme direkt aus deinem KI-Assistenten
+description: Karten, Diagramme, Newsmix, fwd und litfass direkt aus deinem KI-Assistenten
 section: developers
 order: 1
 icon: plug
 ---
 
-Der MCP-Server stellt Karten und Diagramme über das Model Context Protocol (MCP) bereit. Ein KI-Assistent wie Claude oder ein anderer MCP-Client kann damit eine MilitärNews-Lagekarte zeichnen oder ein Diagramm im Kanal-Stil erzeugen, ohne dass du die Website öffnest.
+Der MCP-Server stellt die MilitärNews-Werkzeuge über das Model Context Protocol (MCP) bereit. Ein KI-Assistent wie Claude oder ein anderer MCP-Client kann damit eine Lagekarte zeichnen, ein Diagramm im Kanal-Stil erzeugen, Newsmix-Kanäle und ihre Kennzahlen nachschlagen, Links mit fwd kürzen und deine litfass-Anzeigen lesen, ohne dass du die Website öffnest.
 
 ## Wer ihn nutzen kann
 
@@ -115,11 +115,53 @@ Erzeugt ein Balken- oder Liniendiagramm im MilitärNews-Stil und gibt es als SVG
 
 Zeigt die verbleibenden Aufrufe und Exporte der laufenden Stunde. Braucht keine Argumente.
 
+### Newsmix
+
+Die [Newsmix](newsmix.md)-Werkzeuge lesen nur. Sie antworten mit JSON, als Text und als `structuredContent`.
+
+| Werkzeug           | Argumente                                                                              | Ergebnis                                                                                                                                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `newsmix_search`   | `query`, `region`, `language`, `active` (Standard `true`), `limit` (1–50, Standard 20) | Passende Kanäle: ID, Name, Username, Region, Sprache, Verlässlichkeit (1–5) und Bewertung. `query` durchsucht Name, Anzeigename und Username.                                                                                                              |
+| `newsmix_channel`  | `channel_id` **oder** `username`; `days` (7–365, Standard 30)                          | Ein Kanal: Beschreibung, Notiz zur Verlässlichkeit, Engagement (ERR, ERR24, ER) für 7 und 30 Tage im Vergleich zum Zeitraum davor, eine Tagesreihe, gemessene Signale und die Kanäle, auf die er am meisten verweist und die am meisten auf ihn verweisen. |
+| `newsmix_overview` | keine                                                                                  | Quellen, Regionen, Sprachen, Beiträge, Reichweite, Beiträge pro Tag, Feeds, aktivste Kanäle, oft zitierte nicht erfasste Kanäle und Zitatsummen.                                                                                                           |
+| `newsmix_ranking`  | `region`, `limit` (1–50, Standard 20)                                                  | Aktive Kanäle mit mindestens 1.000 Abonnenten und 5 Beiträgen in 30 Tagen, nach ERR sortiert.                                                                                                                                                              |
+
+ERR sind die durchschnittlichen Aufrufe pro Beitrag im Verhältnis zu den Abonnenten, ERR24 dasselbe nach etwa 24 Stunden, ER Reaktionen und Weiterleitungen im Verhältnis zu den Aufrufen; alles in Prozent.
+
+```json
+{ "name": "newsmix_search", "arguments": { "query": "rybar", "region": "ru", "limit": 5 } }
+```
+
+### fwd
+
+Die [fwd](fwd.md)-Werkzeuge arbeiten nur mit **deinen** Kurzlinks.
+
+| Werkzeug     | Argumente                                                                   | Ergebnis                                                                                    |
+| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `fwd_links`  | `query`, `limit` (1–200, Standard 50)                                       | Deine Links, neueste zuerst, mit Kurz-URL, Ziel, Titel, Erstellzeit und Klicks.             |
+| `fwd_stats`  | keine                                                                       | Deine Links und Klicks, Klicks pro Tag, deine zehn meistgeklickten Links und letzte Klicks. |
+| `fwd_create` | `target` (Pflicht, eine http(s)-URL oder Domain), `title` (bis 200 Zeichen) | Der neue Kurzlink. Zählt als Export.                                                        |
+
+Links, die du per MCP mit deinem Pass anlegst, erscheinen auch auf der fwd-Seite, wenn du dort mit demselben Pass angemeldet bist, und lassen sich dort löschen.
+
+```json
+{ "name": "fwd_create", "arguments": { "target": "example.org/report", "title": "Bericht" } }
+```
+
+### litfass
+
+Die [litfass](litfass.md)-Werkzeuge lesen deine Anzeigen. Anzeigen gehören zu einem Telegram-Konto, und ein Website-Pass belegt nicht, zu welchem. Deshalb funktionieren diese Werkzeuge nur, wenn du dich mit Telegram-Mini-App-Daten verbindest. Mit einem Website-Pass antworten sie mit einem Hinweis.
+
+| Werkzeug        | Argumente                                 | Ergebnis                                                                                                                  |
+| --------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `litfass_ads`   | keine                                     | Deine Anzeigen mit Texten, Link, Zeitraum, Platzierungen und Status, dazu dein Stars-Guthaben und deine Publisher-Erlöse. |
+| `litfass_stats` | `days`: `7`, `30` oder `90` (Standard 30) | Aufrufe, Klicks und Belohnungen im Vergleich zum Zeitraum davor, eine Tagesreihe, Aufschlüsselungen und CTR je Kampagne.  |
+
 ## Ablauf einer Sitzung
 
 1. `initialize`: Antwort mit Protokollversion und Servername `mn-mcp`.
 2. `notifications/initialized`: Bestätigung mit HTTP `202`.
-3. `tools/list`: die drei Werkzeuge mit ihren JSON-Schemas.
+3. `tools/list`: alle Werkzeuge mit ihren JSON-Schemas.
 4. `tools/call`: ein Werkzeug ausführen.
 
 Zum Ausprobieren mit `curl`:
@@ -133,7 +175,7 @@ curl -s https://militaernews.vercel.app/mcp \
 
 ## Limits und Fehler
 
-- Die Zähler gelten pro Stunde und Konto. Jede Karte und jedes Diagramm zählt als Aufruf **und** als Export.
+- Die Zähler gelten pro Stunde und Konto. Karten, Diagramme und neue Kurzlinks zählen als Export, jeder andere Werkzeugaufruf als Aufruf.
 - Ist das Limit erreicht, antwortet das Werkzeug mit `isError: true` und einem Hinweis.
 - Unbekannte Werkzeuge oder ungültige Argumente ergeben den JSON-RPC-Fehler `-32602`, unbekannte Methoden `-32601`.
 - Ist der Server vorübergehend nicht erreichbar, kommt `503` mit dem Fehler `-32000`. Versuch es nach 30 Sekunden erneut.
