@@ -1,0 +1,115 @@
+# mn-collector
+
+The Newsmix collector in Rust ([grammers](https://github.com/Lonami/grammers) MTProto client), a port
+of `tg-nn/bot/collector`. One process runs **one Telegram account**. Run one instance per row of
+`accounts` that should collect.
+
+Each instance:
+
+- **Listener**: forwards every new post of the account's active sources (`sources.api_id` = this
+  account, `is_active`) to the backup channel and records it in `posts`. Forwarded and outgoing
+  messages and service messages are skipped. An album is buffered until all of its parts have
+  arrived (2 s of quiet, at most 10 s) and forwarded in one call, so it stays grouped. Each part
+  gets its own `posts` row, but `mn_collector_daily` counts the album once. Posts already in `posts`
+  are not forwarded again, so the updates replayed after a restart do not create duplicates.
+- **Status** (every 15 min): reloads the source filter, counts the account's dialogs against the
+  join limit (500, or 1000 with Premium, keeping 10 slots free), joins at most 5 missing public
+  sources per run and writes `mn_collector_status`.
+- **Daily crawl** of the account's own sources (`CRAWL_INTERVAL_HOURS`). It skips channels that were
+  crawled less than 20 h ago, adds joined broadcast channels that are not sources yet as inactive
+  sources, and writes `mn_source_profiles` (including the verified, scam and fake marks),
+  `mn_source_posts_daily`, `mn_source_links`, `mn_post_engagement`, `mn_post_text` and
+  `mn_source_subscribers_daily`. Each run is recorded in `mn_collector_runs`.
+- **Engagement sampler** (every 2 h): the 24-hour reading of every post of the last day in the
+  account's joined sources.
+- **History backfill**: reads each joined source back `BACKFILL_DAYS` days, 500 posts per visit
+  and channel, round robin. It resumes from `mn_source_backfill` after a restart.
+- **`/chats`** in the log group: an admin gets a JSON file with every chat of the account.
+- **Heartbeat**: if Telegram stops answering, the process exits so the service manager restarts
+  it. Errors go to the log and, at most one every 10 s, to the log group topic. A single failure
+  never stops the process. A flood wait is slept out and the call is retried once.
+
+The tables and columns are the same as in the Python collector. The DDL is idempotent
+(`CREATE … IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`), so both versions can share a database.
+
+## Configuration
+
+| Variable                                | Default          | Meaning                                                                        |
+| --------------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
+| `DATABASE_URL`                          | required         | Postgres with the tg-nn schema                                                 |
+| `COLLECTOR_ACCOUNT`                     | required         | `accounts.name` or `accounts.api_id`. The API hash and phone come from the row |
+| `COLLECTOR_SESSION_DIR`                 | `sessions`       | holds `collector_<name>.grammers.session`                                      |
+| `COLLECTOR_SESSION`                     |                  | explicit session file path, overrides the directory                            |
+| `BACKUP_CHANNEL_ID`                     | `-1001861018052` | channel that receives the forwards                                             |
+| `LOG_GROUP_ID` / `THREAD_ID`            | tg-nn defaults   | error reports and `/chats`                                                     |
+| `ADMIN_TELEGRAM_IDS`                    |                  | comma-separated user ids allowed to use `/chats`                               |
+| `COLLECTOR_CATCH_UP`                    | `1`              | replay updates missed while the process was down                               |
+| `CRAWL_OFF`                             | `0`              | `1` disables the daily crawl                                                   |
+| `CRAWL_INTERVAL_HOURS`                  | `24`             | time between crawl runs                                                        |
+| `BACKFILL_OFF`                          | `0`              | `1` disables the history backfill                                              |
+| `BACKFILL_DAYS`                         | `365`            | how far back the backfill reads                                                |
+| `COLLECTOR_CRAWL_UNASSIGNED`            | `0`              | **one instance only**: also crawl sources with no running account              |
+| `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                    |
+| `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                 |
+| `STATS_CHANNELS`                        | built-in list    | comma-separated usernames for the channel stats                                |
+| `RUST_LOG`                              | `info`           | log level                                                                      |
+
+The Python collector ran every account in one process, so a few jobs ran once globally. Here they
+are opt-in. Set `COLLECTOR_CHANNEL_STATS=1`, and `COLLECTOR_CRAWL_UNASSIGNED=1` if some sources
+have no `api_id` or an account that no instance runs, on exactly one instance.
+
+## Sessions
+
+Each instance needs a logged-in grammers session file. There are two ways to get one.
+
+**Import the existing Pyrogram session.** No login code is needed and the account stays logged in:
+
+```sh
+mn-collector import-pyrogram path/to/<account>.session sessions/collector_<name>.grammers.session
+```
+
+This copies the home datacenter, its authorization key and the cached peers with their access
+hashes. The Pyrogram file is only read. The command refuses to overwrite an existing target.
+
+Stop the Python collector before you start the Rust instance on the imported session. Two clients
+must not use the same authorization key at the same time. When they do, Telegram can revoke the
+key, and the account then has to log in again.
+
+**Log in interactively:**
+
+```sh
+COLLECTOR_ACCOUNT=<name> DATABASE_URL=… mn-collector login
+```
+
+The command asks for the login code and, if 2FA is on, for the password (or reads it from
+`PASSWORD`). Without a terminal, for example inside a container, set `TG_CODE_FILE=/sessions/code`
+and write the code (then the password) into that file. After the login, the command loads the
+dialogs once so that the session caches every peer.
+
+## Running
+
+Build the image with `docker/Dockerfile` and `BIN=mn-collector`. CI publishes it as `mn-collector`.
+`quadlets/images/mn-collector@.container` is a systemd template whose instance name is the account,
+for example `mn-collector@main`. It reads shared settings from an env file and mounts the session
+directory at `/sessions`. Put one-instance settings in a drop-in for that instance.
+
+Locally:
+
+```sh
+COLLECTOR_ACCOUNT=<name> DATABASE_URL=postgres://… cargo run -p mn-collector
+```
+
+## Cutover from the Python collector
+
+1. Deploy the image and the quadlet template, but do not start any instance yet.
+2. Stop the Python collector. From now on no client may use the Pyrogram sessions.
+3. For each collecting account, run `mn-collector import-pyrogram` on its Pyrogram session file into
+   the session directory as `collector_<name>.grammers.session`. If a session cannot be imported,
+   use `mn-collector login` instead.
+4. Choose one account for the global jobs. Give its instance `COLLECTOR_CHANNEL_STATS=1` and, if
+   needed, `COLLECTOR_CRAWL_UNASSIGNED=1`.
+5. Start `mn-collector@<name>` for each account. Check the `collector started` log line (sources
+   and dialogs > 0), then check that new posts arrive in the backup channel and in `posts`.
+   `mn_collector_status.updated_at` should advance within 2 minutes.
+6. Keep the Python collector and its sessions until the Rust instances have run cleanly for a few
+   days. To roll back, stop every `mn-collector@` instance first, then start the Python collector.
