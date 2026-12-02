@@ -162,11 +162,25 @@ async def crawl_by_refs(client: Client, refs: list, tracked: dict[str, int], now
     return await crawl_channel(client, refs[-1], tracked, now)
 
 
+def same_channel(found_id: int, source_id: int) -> bool:
+    """Whether a crawled chat is the source itself. Pure."""
+    return found_id == source_id
+
+
 def badges(chat) -> tuple[bool, bool, bool]:
     """Telegram's verified, scam and fake marks of a chat. Pure."""
     status = getattr(chat, "verification_status", None)
     return (bool(getattr(status, "is_verified", False)), bool(getattr(status, "is_scam", False)),
             bool(getattr(status, "is_fake", False)))
+
+
+async def forget(source_id: int) -> None:
+    """Drop a source's crawled profile, daily counts and links (they may belong to another channel)."""
+    async with DBPool.connection() as conn:
+        async with conn.transaction():
+            await conn.execute("DELETE FROM mn_source_profiles WHERE channel_id = $1", source_id)
+            await conn.execute("DELETE FROM mn_source_posts_daily WHERE channel_id = $1", source_id)
+            await conn.execute("DELETE FROM mn_source_links WHERE from_channel_id = $1", source_id)
 
 
 async def store(result: dict, source_id: int, now: datetime) -> None:
@@ -186,6 +200,11 @@ async def store(result: dict, source_id: int, now: datetime) -> None:
                 summary["posts_per_day"], summary["forward_share"], summary["last_post_at"], stamp,
                 verified, scam, fake,
             )
+            if chat.username:
+                # Renamed channels: later lookups by username must find this channel, not a newcomer.
+                await conn.execute(
+                    "UPDATE sources SET username = $2 WHERE channel_id = $1 AND username IS DISTINCT FROM $2",
+                    source_id, chat.username)
             for day, (count, forwarded) in summary["daily"].items():
                 await conn.execute(
                     """INSERT INTO mn_source_posts_daily (channel_id, day, posts, forwards) VALUES ($1, $2, $3, $4)
@@ -276,6 +295,12 @@ async def crawl_once(clients: dict[int, Client], fallback: Client) -> tuple[int,
         for attempt in range(2):
             try:
                 result = await crawl_by_refs(client, refs, tracked, now)
+                if not same_channel(result["chat"].id, row["channel_id"]):
+                    # The stored username now belongs to another channel; never file its
+                    # profile under this source.
+                    failed.append(f"{ref}: username now points to {result['chat'].id}")
+                    await forget(row["channel_id"])
+                    break
                 await store(result, row["channel_id"], now)
                 done += 1
                 break
