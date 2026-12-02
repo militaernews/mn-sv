@@ -64,20 +64,34 @@ create table if not exists pending_creations (
   reviewed_by text references users(id)
 );
 
-create materialized view if not exists citation_edges as
-with mentions as (
-  select p.source_channel_id as citing_id, lower((m.match)[1]) as cited_username
+-- Which tracked channel links to which, from the text of collected posts.
+-- `message_text` is Newsmix's own output: the post, then "Quelle: <a href=…>" with
+-- links to the source and its nn_backup copy, then the feed's footer. Only the part
+-- before that attribution is the source's own text, and links to Newsmix's own
+-- channels (the backup and the feeds) never count. `citation_edges` (without
+-- these rules) is replaced by `citation_edges_v2`.
+drop materialized view if exists citation_edges;
+
+create materialized view if not exists citation_edges_v2 as
+with own_text as (
+  select p.source_channel_id as citing_id,
+         regexp_replace(p.message_text, '\n\nQuelle: <a href=.*$', '') as body
   from posts p
-  cross join lateral regexp_matches(p.message_text, 't[.]me/([A-Za-z0-9_]{2,})', 'g') as m(match)
   where p.message_text is not null
+), mentions as (
+  select own_text.citing_id, lower((m.match)[1]) as cited_username
+  from own_text
+  cross join lateral regexp_matches(own_text.body, 't[.]me/([A-Za-z0-9_]{2,})', 'g') as m(match)
 )
 select mentions.citing_id, sources.channel_id as cited_id, count(*)::integer as weight
 from mentions
 join sources on lower(sources.username) = mentions.cited_username
 where sources.channel_id <> mentions.citing_id
+  and lower(sources.username) <> 'nn_backup'
+  and sources.channel_id not in (select channel_id from destinations)
 group by mentions.citing_id, sources.channel_id;
 
-create unique index if not exists citation_edges_pair on citation_edges (citing_id, cited_id);
+create unique index if not exists citation_edges_v2_pair on citation_edges_v2 (citing_id, cited_id);
 
 create materialized view if not exists channel_stats as
 select source_channel_id as channel_id, count(*)::integer as posts
