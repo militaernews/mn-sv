@@ -14,6 +14,8 @@ Tables:
 - `mn_post_engagement`: one row per post, latest and 24-hour readings.
 - `mn_source_subscribers_daily`: subscriber count per channel and day, so ERR
   can be divided by the audience a channel had at the time.
+- `mn_post_text`: the first TEXT_LIMIT characters of each post's text or caption,
+  for the topic and language analysis (`language` and `topics` are filled there).
 """
 
 import asyncio
@@ -31,6 +33,7 @@ SAMPLE_INTERVAL = 2 * 3600
 # as wide as the interval, so every post is read once inside it.
 WINDOW = (23 * 3600, 25 * 3600)
 FIRST_RUN_DELAY = 120
+TEXT_LIMIT = 1000
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS mn_post_engagement (
@@ -48,6 +51,17 @@ CREATE TABLE IF NOT EXISTS mn_post_engagement (
     PRIMARY KEY (channel_id, message_id)
 );
 CREATE INDEX IF NOT EXISTS mn_post_engagement_time ON mn_post_engagement (channel_id, posted_at);
+ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS is_forward BOOLEAN;
+CREATE TABLE IF NOT EXISTS mn_post_text (
+    channel_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    posted_at BIGINT NOT NULL,
+    text TEXT NOT NULL,
+    language TEXT,
+    topics TEXT[],
+    PRIMARY KEY (channel_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS mn_post_text_time ON mn_post_text (channel_id, posted_at);
 CREATE TABLE IF NOT EXISTS mn_source_subscribers_daily (
     channel_id BIGINT NOT NULL,
     day DATE NOT NULL,
@@ -67,7 +81,10 @@ def reading(message) -> dict | None:
     if message.service or message.views is None:
         return None
     reactions = getattr(message.reactions, "reactions", None) or []
+    text = message.text or message.caption or ""
     return {
+        "forward": message.forward_from_chat is not None or message.forward_date is not None,
+        "text": str(text)[:TEXT_LIMIT],
         "message_id": message.id,
         "posted_at": int(message.date.replace(tzinfo=message.date.tzinfo or timezone.utc).timestamp()),
         "views": int(message.views or 0),
@@ -81,17 +98,23 @@ def in_window(posted_at: int, now: int) -> bool:
 
 
 async def store_latest(channel_id: int, readings: list[dict], now: int) -> None:
-    """Latest readings from the daily crawl."""
+    """Latest readings (daily crawl and history backfill), with the post's text."""
     if not readings:
         return
     async with DBPool.connection() as conn:
         await conn.executemany(
-            """INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards, updated_at)
-               VALUES ($1, $2, $3, $4, $5, $6, $7)
+            """INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
+                   updated_at, is_forward)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                ON CONFLICT (channel_id, message_id) DO UPDATE SET views = $4, reactions = $5, forwards = $6,
-                   updated_at = $7""",
-            [(channel_id, r["message_id"], r["posted_at"], r["views"], r["reactions"], r["forwards"], now)
-             for r in readings],
+                   updated_at = $7, is_forward = $8""",
+            [(channel_id, r["message_id"], r["posted_at"], r["views"], r["reactions"], r["forwards"], now,
+              r.get("forward")) for r in readings],
+        )
+        await conn.executemany(
+            """INSERT INTO mn_post_text (channel_id, message_id, posted_at, text) VALUES ($1, $2, $3, $4)
+               ON CONFLICT (channel_id, message_id) DO NOTHING""",
+            [(channel_id, r["message_id"], r["posted_at"], r["text"]) for r in readings if r.get("text")],
         )
 
 
