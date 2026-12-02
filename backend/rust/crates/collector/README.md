@@ -19,7 +19,9 @@ Each instance:
   crawled less than 20 h ago, adds joined broadcast channels that are not sources yet as inactive
   sources, and writes `mn_source_profiles` (including the verified, scam and fake marks),
   `mn_source_posts_daily`, `mn_source_links`, `mn_post_engagement`, `mn_post_text` and
-  `mn_source_subscribers_daily`. Each run is recorded in `mn_collector_runs`.
+  `mn_source_subscribers_daily`. If a source's username now belongs to another channel, the crawl
+  drops that source's crawl data instead of storing the other channel's profile. Each run is
+  recorded in `mn_collector_runs`.
 - **Engagement sampler** (every 2 h): the 24-hour reading of every post of the last day in the
   account's joined sources.
 - **History backfill**: reads each joined source back `BACKFILL_DAYS` days, 500 posts per visit
