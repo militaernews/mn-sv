@@ -22,6 +22,31 @@ pub const TEXT_LIMIT: usize = 1000;
 
 static LINK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)(?:https?://)?t\.me/(?:s/)?([A-Za-z][A-Za-z0-9_]{3,31})").expect("valid regex"));
+/// Private invite links: t.me/+HASH or t.me/joinchat/HASH.
+static INVITE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?:t\.me|telegram\.me|telegram\.dog)/(?:\+|joinchat/)([A-Za-z0-9_-]{10,40})").expect("valid regex")
+});
+/// A private channel's invite link is checked again after this many seconds.
+pub const INVITE_RECHECK: i64 = 7 * 86_400;
+
+/// Invite link hashes (t.me/+HASH or t.me/joinchat/HASH) in a text.
+pub fn invite_hashes(text: &str) -> Vec<String> {
+    INVITE.captures_iter(text).map(|c| c[1].to_string()).collect()
+}
+
+/// The `n` most-posted invite hashes; ties keep the order in which they were first seen.
+pub fn top_invites<'a>(hashes: impl IntoIterator<Item = &'a str>, n: usize) -> Vec<String> {
+    let mut counts: Vec<(&str, usize)> = Vec::new();
+    for hash in hashes {
+        match counts.iter_mut().find(|(seen, _)| *seen == hash) {
+            Some((_, count)) => *count += 1,
+            None => counts.push((hash, 1)),
+        }
+    }
+    counts.sort_by_key(|(_, count)| std::cmp::Reverse(*count));
+    counts.into_iter().take(n).map(|(hash, _)| hash.to_string()).collect()
+}
+
 static MENTION: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"@([A-Za-z][A-Za-z0-9_]{3,31})").expect("valid regex"));
 
 /// Lower-cased channel usernames referenced by t.me links or @mentions.
@@ -246,6 +271,8 @@ pub struct HistoryItem {
     pub forwards: Option<i32>,
     /// Sum of all reaction counts, `None` without reactions.
     pub reactions: Option<i64>,
+    /// Invite link hashes in the text and in its hidden text-link URLs.
+    pub invites: Vec<String>,
 }
 
 /// Views, reactions and forwards of a channel post.
@@ -401,6 +428,20 @@ pub fn same_channel(found_id: i64, source_id: i64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn invite_hashes_finds_private_links() {
+        let text = "Join https://t.me/+AbCdEfGhIjK12345 or t.me/joinchat/ZYXWVUTSRQ_-98 but not t.me/+short";
+        assert_eq!(invite_hashes(text), vec!["AbCdEfGhIjK12345", "ZYXWVUTSRQ_-98"]);
+        assert!(invite_hashes("").is_empty());
+    }
+
+    #[test]
+    fn top_invites_orders_by_count_then_first_seen() {
+        let posted = ["bbbbbbbbbb", "aaaaaaaaaa", "cccccccccc", "aaaaaaaaaa", "dddddddddd"];
+        assert_eq!(top_invites(posted, 3), vec!["aaaaaaaaaa", "bbbbbbbbbb", "cccccccccc"]);
+        assert!(top_invites([], 3).is_empty());
+    }
 
     #[test]
     fn same_channel_rejects_reused_username() {

@@ -13,10 +13,11 @@ use serde_json::json;
 use crate::app::App;
 use crate::db::{self, BackfillState, Link, Profile, StatusRow};
 use crate::logic::{
-    in_window, mentioned_usernames, missing_sample, new_channels, percent, plan, reading, same_channel, stops_at, summarise,
-    ChatKind, CrawledPost, DAYS, WINDOW,
+    in_window, mentioned_usernames, missing_sample, new_channels, percent, plan, reading, same_channel, stops_at, summarise, top_invites,
+    ChatKind, CrawledPost, DAYS, INVITE_RECHECK, JOINS_PER_RUN, WINDOW,
 };
-use crate::tg::{flood_wait_of, History};
+use crate::tg::{flood_wait_of, FullChannel, History};
+use grammers_client::session::types::PeerRef;
 
 const STATUS_INTERVAL: Duration = Duration::from_secs(15 * 60);
 const STATUS_FIRST_RUN: Duration = Duration::from_secs(90);
@@ -107,6 +108,7 @@ pub async fn status_loop(app: Arc<App>) {
 async fn account_status(app: &App) -> Result<()> {
     let (user_id, username, premium) = app.tg.me().await?;
     *app.me_username.write().await = username.clone();
+    resolve_requests(app).await;
     let entries = app.tg.dialogs().await?;
     let assigned = db::assigned_sources(&app.db, app.account.api_id).await?;
     let result = plan(&entries, &assigned, premium);
@@ -172,6 +174,44 @@ async fn account_status(app: &App) -> Result<()> {
         },
     )
     .await
+}
+
+/// Turns this account's pending username requests into statistics-only sources. Stops at a
+/// flood wait; other failures are recorded on the request.
+async fn resolve_requests(app: &App) {
+    let pending = match db::pending_requests(&app.db, app.account.api_id, JOINS_PER_RUN as i64).await {
+        Ok(pending) => pending,
+        Err(error) => {
+            tracing::warn!(error = format!("{error:#}"), "reading collect requests failed");
+            return;
+        }
+    };
+    for username in pending {
+        let outcome = async {
+            let peer = app.tg.resolve(&username).await?.ok_or_else(|| anyhow!("username not found"))?;
+            let channel_id = peer.id.bot_api_dialog_id().ok_or_else(|| anyhow!("not a chat"))?;
+            let full = app.tg.full_channel(peer).await?;
+            db::resolve_request(
+                &app.db,
+                &username,
+                channel_id,
+                full.title.as_deref(),
+                full.username.as_deref(),
+                app.account.api_id,
+            )
+            .await
+        }
+        .await;
+        if let Err(error) = outcome {
+            if flood_wait_of(&error).is_some() {
+                return;
+            }
+            if let Err(e) = db::request_error(&app.db, &username, &format!("{error:#}")).await {
+                tracing::debug!(error = %e, "recording the request error failed");
+            }
+        }
+        tokio::time::sleep(Duration::from_secs(5)).await;
+    }
 }
 
 // ── Daily crawl ──────────────────────────────────────────────────────────────
@@ -286,6 +326,7 @@ async fn crawl_channel(app: &App, channel_id: i64, username: Option<&str>, track
     let mut forwards: HashMap<i64, i32> = HashMap::new();
     let mut mentions: HashMap<i64, i32> = HashMap::new();
     let mut titles: HashMap<i64, (Option<String>, Option<String>)> = HashMap::new();
+    let mut invites: Vec<&str> = Vec::new();
     let mut albums = HashSet::new();
     for item in &items {
         if item.service {
@@ -306,6 +347,7 @@ async fn crawl_channel(app: &App, channel_id: i64, username: Option<&str>, track
             *forwards.entry(origin).or_default() += 1;
             titles.insert(origin, chats.get(&origin).cloned().unwrap_or_default());
         }
+        invites.extend(item.invites.iter().map(String::as_str));
         for name in mentioned_usernames(&item.text) {
             if let Some(&target) = tracked.get(&name)
                 && target != channel_id
@@ -325,9 +367,9 @@ async fn crawl_channel(app: &App, channel_id: i64, username: Option<&str>, track
         })
         .collect();
     let profile = Profile {
-        title: full.title,
-        username: full.username,
-        description: full.about,
+        title: full.title.clone(),
+        username: full.username.clone(),
+        description: full.about.clone(),
         subscribers: full.subscribers,
         verified: full.verified,
         scam: full.scam,
@@ -337,7 +379,57 @@ async fn crawl_channel(app: &App, channel_id: i64, username: Option<&str>, track
     db::store_crawl(&app.db, channel_id, &profile, &summary, &links, stamp).await?;
     db::store_latest(&app.db, channel_id, &readings, stamp).await?;
     db::store_subscribers(&app.db, channel_id, profile.subscribers).await?;
+    let extras = async {
+        store_created(app, peer, channel_id).await?;
+        if full.username.is_none() {
+            store_invite(app, channel_id, &full, top_invites(invites, 3)).await?;
+        }
+        anyhow::Ok(())
+    }
+    .await;
+    if let Err(error) = extras {
+        if flood_wait_of(&error).is_some() {
+            return Err(error);
+        }
+        tracing::debug!(channel_id, error = format!("{error:#}"), "creation date or invite link failed");
+    }
     Ok(())
+}
+
+/// Fills a profile's creation date once.
+async fn store_created(app: &App, peer: PeerRef, channel_id: i64) -> Result<()> {
+    if db::profile_extras(&app.db, channel_id).await?.0.is_some() {
+        return Ok(());
+    }
+    if let Some(created) = app.tg.first_post_at(peer).await? {
+        db::set_created(&app.db, channel_id, created).await?;
+    }
+    Ok(())
+}
+
+/// For a private channel, keeps an invite link that leads to it: Telegram's own (when the account
+/// may see it) or the one the channel posts most, checked by opening it. Rechecked weekly.
+async fn store_invite(app: &App, channel_id: i64, full: &FullChannel, candidates: Vec<String>) -> Result<()> {
+    let (_, fetched) = db::profile_extras(&app.db, channel_id).await?;
+    if fetched.is_some_and(|at| now() - at < INVITE_RECHECK) {
+        return Ok(());
+    }
+    let mut link = full.invite_link.clone();
+    if link.is_none() {
+        for hash in candidates {
+            match app.tg.check_invite(&hash).await {
+                Ok(preview) if preview.leads_to(channel_id, full.title.as_deref()) => {
+                    link = Some(format!("https://t.me/+{hash}"));
+                    break;
+                }
+                Ok(_) => {}
+                Err(error) if flood_wait_of(&error).is_some() => return Err(error),
+                Err(_) => continue,
+            }
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        }
+    }
+    db::set_invite(&app.db, channel_id, link.as_deref()).await
 }
 
 // ── Engagement sampler ───────────────────────────────────────────────────────
