@@ -276,7 +276,6 @@
 			series={data.engagement.series}
 			since={data.engagement.since}
 			since24={data.engagement.since24}
-			summary={data.engagement.summary}
 		/>
 	{/if}
 

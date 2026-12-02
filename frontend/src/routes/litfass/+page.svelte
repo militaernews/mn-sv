@@ -21,6 +21,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { chartDate, spansYears } from '#lib/trend.js';
 	import { call, problem } from '#lib/litfass/api.js';
 	import { fromAd, toPayload } from '#lib/litfass/adForm.js';
 	import { t } from '#lib/litfass/i18n.js';
@@ -679,7 +680,12 @@
 						{/each}
 					</svg>
 					<div class="flex justify-between text-xs text-[var(--muted)]">
-						<span>{stats.series[0]?.day}</span><span>{stats.series.at(-1)?.day}</span>
+						{#if stats.series.length}
+							{@const year = spansYears(stats.series.map((day) => day.day))}
+							<span>{chartDate(stats.series[0].day, localeState.value, { year })}</span><span
+								>{chartDate(stats.series.at(-1)!.day, localeState.value, { year })}</span
+							>
+						{/if}
 					</div>
 				</section>
 

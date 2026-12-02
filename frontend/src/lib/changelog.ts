@@ -39,6 +39,16 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-02',
 		changes: [
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The engagement section is simpler: pick ERR, ER or ERR24 by tapping its figure, and one timespan switch (7 days, 30 days, 90 days or a year) sets both the figures and the chart.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Charts turn green when a value grew from the first to the last day shown and red when it fell. Chart dates read like 21 DEC, with the year added when a chart spans two years.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Newsmix, viz, geo, chart, fwd, socmed, litfass, Tartaros and PTB kit use matching round radar icons now, sharp at any size. The brand page offers all of them as logos and social cards.'
