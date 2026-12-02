@@ -178,6 +178,8 @@ pub struct AssignedSource {
     pub username: Option<String>,
     pub channel_name: String,
     pub is_active: bool,
+    /// Collected for statistics only (not forwarded to a feed); joined after the active sources.
+    pub collect: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -191,14 +193,15 @@ pub struct StatusPlan {
     pub join: Vec<AssignedSource>,
 }
 
-/// Counts, missing channels and which of them to join now.
+/// Counts, missing channels and which of them to join now. Active sources are joined first,
+/// then the ones collected for statistics only.
 pub fn plan(entries: &[ChatEntry], assigned: &[AssignedSource], premium: bool) -> StatusPlan {
     let joined: HashSet<i64> = entries.iter().filter(|e| e.uses_slot()).map(|e| e.id).collect();
     let count = |kind: ChatKind| entries.iter().filter(|e| e.kind == kind && !e.left).count();
     let limit = if premium { CHANNEL_LIMIT * 2 } else { CHANNEL_LIMIT };
     let active: Vec<&AssignedSource> = assigned.iter().filter(|row| row.is_active).collect();
-    let missing: Vec<AssignedSource> =
-        active.iter().filter(|row| !joined.contains(&row.channel_id)).map(|row| (*row).clone()).collect();
+    let wanted = active.iter().copied().chain(assigned.iter().filter(|row| !row.is_active && row.collect));
+    let missing: Vec<AssignedSource> = wanted.filter(|row| !joined.contains(&row.channel_id)).cloned().collect();
     let free = limit as i64 - joined.len() as i64 - MIN_FREE_SLOTS as i64;
     let take = free.clamp(0, JOINS_PER_RUN as i64) as usize;
     let join = missing.iter().filter(|row| row.username.as_deref().is_some_and(|u| !u.is_empty())).take(take).cloned().collect();
@@ -460,7 +463,13 @@ mod tests {
     }
 
     fn source(id: i64, username: Option<&str>, name: &str, active: bool) -> AssignedSource {
-        AssignedSource { channel_id: id, username: username.map(str::to_string), channel_name: name.to_string(), is_active: active }
+        AssignedSource {
+            channel_id: id,
+            username: username.map(str::to_string),
+            channel_name: name.to_string(),
+            is_active: active,
+            collect: false,
+        }
     }
 
     #[test]
@@ -476,13 +485,14 @@ mod tests {
             source(-4, Some("d"), "D", true),
             source(-5, None, "E", true),
             source(-6, Some("f"), "F", false),
+            AssignedSource { collect: true, ..source(-7, Some("g"), "G", false) },
         ];
         let result = plan(&entries, &assigned, false);
         assert_eq!((result.channels, result.supergroups, result.slot_limit), (1, 1, 500));
         assert_eq!(result.active_ids, HashSet::from([-1, -4, -5]));
-        assert_eq!(result.missing.iter().map(|r| r.channel_id).collect::<Vec<_>>(), vec![-4, -5]);
-        assert_eq!(result.join.iter().map(|r| r.channel_id).collect::<Vec<_>>(), vec![-4]);
-        assert_eq!(missing_sample(&result.missing).as_deref(), Some("@d, E"));
+        assert_eq!(result.missing.iter().map(|r| r.channel_id).collect::<Vec<_>>(), vec![-4, -5, -7]);
+        assert_eq!(result.join.iter().map(|r| r.channel_id).collect::<Vec<_>>(), vec![-4, -7]);
+        assert_eq!(missing_sample(&result.missing).as_deref(), Some("@d, E, @g"));
     }
 
     #[test]
