@@ -7,12 +7,13 @@ use anyhow::{Context, Result, bail};
 use std::sync::Arc;
 use tokio::sync::mpsc;
 use viz_core::embed::ClipVisionEmbedder;
+use viz_core::index::{Indexer, VideoSettings};
 use viz_core::ocr::Ocr;
 use viz_core::storage::ThumbStore;
 use viz_core::vector::VectorIndex;
 
 use crate::config::{Config, TelegramConfig, normalize_username};
-use crate::pipeline::{Indexer, PipelineCtx};
+use crate::pipeline::PipelineCtx;
 
 const QUEUE_CAPACITY: usize = 256;
 
@@ -74,9 +75,13 @@ async fn main() -> Result<()> {
     let ctx = Arc::new(PipelineCtx {
         indexer: build_indexer(&cfg, pool).await?,
         client: client.clone(),
-        ffmpeg_bin: cfg.ffmpeg_bin.clone(),
-        frame_timeout_secs: cfg.frame_extract_timeout_secs,
+        video: VideoSettings {
+            ffmpeg_bin: cfg.ffmpeg_bin.clone(),
+            frame_timeout_secs: cfg.frame_extract_timeout_secs,
+            max_frames: viz_core::ffmpeg::MAX_FRAMES_PER_VIDEO,
+        },
         max_media_bytes: cfg.max_media_bytes,
+        collection: cfg.collection.clone(),
     });
 
     match mode {

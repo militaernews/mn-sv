@@ -10,15 +10,17 @@ pub struct CollectionInfo {
     count: i64,
 }
 
-/// The current index is exposed under its legacy name for the collection selector.
+/// Every collection with its number of media items; "memes" is always listed.
 pub async fn list_collections(
     State(state): State<Arc<AppState>>,
 ) -> Result<Json<Vec<CollectionInfo>>, ApiError> {
-    let count = viz_core::db::media_count(&state.pool)
+    let counts = viz_core::db::collection_counts(&state.pool)
         .await
         .map_err(ApiError::internal)?;
-    Ok(Json(vec![CollectionInfo {
-        name: "memes".into(),
-        count,
-    }]))
+    Ok(Json(
+        counts
+            .into_iter()
+            .map(|(name, count)| CollectionInfo { name, count })
+            .collect(),
+    ))
 }

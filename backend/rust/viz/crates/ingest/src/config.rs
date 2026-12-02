@@ -37,6 +37,8 @@ pub struct Config {
     pub max_media_bytes: usize,
     pub tesseract_bin: Option<String>,
     pub tesseract_langs: String,
+    /// viz collection the watched channels' media is recorded in (INGEST_COLLECTION).
+    pub collection: String,
 }
 
 impl Config {
@@ -55,8 +57,17 @@ impl Config {
             max_media_bytes: parsed_or("INGEST_MAX_MEDIA_BYTES", 200 * 1024 * 1024)?,
             tesseract_bin: optional("TESSERACT_BIN"),
             tesseract_langs: optional("TESSERACT_LANGS").unwrap_or_else(|| "eng".into()),
+            collection: collection(optional("INGEST_COLLECTION"))?,
         })
     }
+}
+
+fn collection(raw: Option<String>) -> Result<String> {
+    let name = raw.unwrap_or_else(|| viz_core::collection::DEFAULT_COLLECTION.to_string());
+    if !viz_core::collection::is_valid_name(&name) {
+        bail!("INGEST_COLLECTION={name:?} is not a valid collection name (a-z, 0-9, _ and -, at most 32)");
+    }
+    Ok(name)
 }
 
 #[derive(Debug, Deserialize)]

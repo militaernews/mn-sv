@@ -67,6 +67,7 @@ pub struct NewSighting {
     pub message_id: i64,
     pub is_backup_channel: bool,
     pub posted_at: DateTime<Utc>,
+    pub collection: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

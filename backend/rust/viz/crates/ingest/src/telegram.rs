@@ -15,6 +15,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
+use viz_core::index::{MediaClass, Origin};
 
 use crate::config::normalize_username;
 use crate::pipeline::{self, PipelineCtx};
@@ -186,12 +187,6 @@ fn channel(peer_id: PeerId, peer_ref: PeerRef, username: Option<String>, joined:
     })
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MediaClass {
-    Photo,
-    Video,
-}
-
 pub fn classify(media: &Media) -> Option<MediaClass> {
     match media {
         Media::Photo(_) => Some(MediaClass::Photo),
@@ -230,6 +225,19 @@ impl PendingMedia {
             class,
             media,
         })
+    }
+
+    pub fn origin(&self, collection: &str) -> Origin {
+        Origin {
+            channel_id: self.channel_id,
+            channel_username: self.channel_username.clone(),
+            message_id: self.message_id,
+            posted_at: self.posted_at,
+            is_backup: self.is_backup,
+            caption: self.caption.clone(),
+            collection: collection.to_string(),
+            backup_copy: None,
+        }
     }
 }
 
