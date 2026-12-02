@@ -51,8 +51,23 @@ export function proxyThumbUrl(thumbUrl: string, base = '/viz'): string {
 	}
 }
 
+/**
+ * Proxies every thumbnail and drops repeated results. The same media item can come
+ * back more than once (e.g. seen in several collections), and the result grid is
+ * keyed by thumbnail, so a duplicate would crash the page. The first, best-scored
+ * hit wins.
+ */
 export function proxyThumbs(hits: SearchHit[], base = '/viz'): SearchHit[] {
-	return hits.map((hit) => ({ ...hit, thumb_url: proxyThumbUrl(hit.thumb_url, base) }));
+	const seen = new Set<string>();
+	const unique: SearchHit[] = [];
+	for (const hit of hits) {
+		const proxied = { ...hit, thumb_url: proxyThumbUrl(hit.thumb_url, base) };
+		const key = hitKey(proxied);
+		if (seen.has(key)) continue;
+		seen.add(key);
+		unique.push(proxied);
+	}
+	return unique;
 }
 
 /** thumb_url is content-addressed, so it's unique per result. */
