@@ -180,3 +180,13 @@ CREATE TABLE IF NOT EXISTS mn_source_backfill (
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS verified BOOLEAN;
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS scam BOOLEAN;
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS fake BOOLEAN;
+
+-- Statistics-only sources (joined and measured, not forwarded to a feed)
+ALTER TABLE sources ADD COLUMN IF NOT EXISTS collect BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS mn_collect_requests (
+    username TEXT PRIMARY KEY,
+    api_id BIGINT NOT NULL,
+    channel_id BIGINT,
+    error TEXT,
+    updated_at BIGINT
+);

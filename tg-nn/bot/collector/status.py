@@ -28,6 +28,15 @@ JOINS_PER_RUN = 5
 FIRST_RUN_DELAY = 90
 
 SCHEMA = """
+-- Channels to collect that are known only by username; the status loop resolves
+-- them to an id and adds them as statistics-only sources of that account.
+CREATE TABLE IF NOT EXISTS mn_collect_requests (
+    username TEXT PRIMARY KEY,
+    api_id BIGINT NOT NULL,
+    channel_id BIGINT,
+    error TEXT,
+    updated_at BIGINT
+);
 -- Channels collected for statistics only (not forwarded to a feed) are joined too.
 ALTER TABLE sources ADD COLUMN IF NOT EXISTS collect BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS mn_collector_status (
@@ -126,9 +135,38 @@ def plan(entries: list[dict], assigned: list[dict], premium: bool) -> dict:
     }
 
 
+async def resolve_requests(client: Client, api_id: int) -> None:
+    """Turn this account's pending username requests into statistics-only sources."""
+    async with DBPool.connection() as conn:
+        pending = await conn.fetch(
+            "SELECT username FROM mn_collect_requests WHERE api_id = $1 AND channel_id IS NULL AND error IS NULL "
+            "LIMIT $2", api_id, JOINS_PER_RUN)
+    for row in pending:
+        try:
+            chat = await client.get_chat(row["username"])
+            async with DBPool.connection() as conn:
+                await conn.execute(
+                    """INSERT INTO sources (channel_id, channel_name, display_name, username, api_id, is_active, collect)
+                       VALUES ($1, $2, $2, $3, $4, FALSE, TRUE)
+                       ON CONFLICT (channel_id) DO UPDATE SET collect = TRUE""",
+                    chat.id, (chat.title or row["username"])[:128], chat.username, api_id)
+                await conn.execute(
+                    "UPDATE mn_collect_requests SET channel_id = $2, updated_at = $3 WHERE username = $1",
+                    row["username"], chat.id, int(time.time()))
+        except FloodWait:
+            return
+        except Exception as e:
+            async with DBPool.connection() as conn:
+                await conn.execute(
+                    "UPDATE mn_collect_requests SET error = $2, updated_at = $3 WHERE username = $1",
+                    row["username"], f"{type(e).__name__}: {e}"[:300], int(time.time()))
+        await asyncio.sleep(5)
+
+
 async def account_status(client: Client, api_id: int, name: str, chat_filter: filters.chat) -> None:
     error = None
     me = await client.get_me()
+    await resolve_requests(client, api_id)
     users, chats, dialogs = await _dialogs(client)
     entries = [_chat_entry(utils.get_peer_id(d.peer), users, chats) for d in dialogs]
     async with DBPool.connection() as conn:
