@@ -1125,6 +1125,8 @@
 	"nmSignalOriginalHint": "Share of the channel’s latest posts that are not forwarded from elsewhere",
 	"nmSignalPostsPerDay": "Posts per day",
 	"nmSignalLastPost": "Latest post on {date}",
+	"nmSignalCreated": "Channel started on {date}",
+	"nmInviteFetched": "checked on {date}",
 	"selectSearch": "Type to search…",
 	"selectNoResults": "No matches",
 	"selectClear": "Clear selection",

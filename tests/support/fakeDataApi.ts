@@ -108,7 +108,10 @@ function newsmix(url: URL): Response | undefined {
 						subscribers: 12_000,
 						postsPerDay: 6.5,
 						forwardShare: 0.2,
-						lastPostAt: 1_790_000_000
+						lastPostAt: 1_790_000_000,
+						createdAt: 1_600_000_000,
+						inviteLink: null,
+						inviteFetchedAt: null
 					}
 				]
 			});

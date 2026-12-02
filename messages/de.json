@@ -1125,6 +1125,8 @@
 	"nmSignalOriginalHint": "Anteil der neuesten Beiträge des Kanals, die nicht von anderswo weitergeleitet sind",
 	"nmSignalPostsPerDay": "Beiträge pro Tag",
 	"nmSignalLastPost": "Letzter Beitrag am {date}",
+	"nmSignalCreated": "Kanal gestartet am {date}",
+	"nmInviteFetched": "geprüft am {date}",
 	"selectSearch": "Tippen zum Suchen …",
 	"selectNoResults": "Keine Treffer",
 	"selectClear": "Auswahl löschen",

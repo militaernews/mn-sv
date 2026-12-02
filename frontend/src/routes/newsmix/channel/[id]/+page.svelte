@@ -46,7 +46,7 @@
 			? `https://t.me/${channel.username}`
 			: channel.invite
 				? `https://t.me/+${channel.invite}`
-				: null
+				: (reliability.signals?.inviteLink ?? null)
 	);
 	const about = $derived(data.note?.paragraphs[0] ?? channel.description ?? m.nmAboutDefault());
 
@@ -119,6 +119,19 @@
 					</span>
 				{/if}
 			</div>
+			{#if !channel.username && reliability.signals?.inviteLink}
+				<p class="text-center text-xs text-base-content/60">
+					<a
+						href={reliability.signals.inviteLink}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="link break-all">{reliability.signals.inviteLink.replace('https://', '')}</a
+					>
+					{#if reliability.signals.inviteFetchedAt}
+						· {m.nmInviteFetched({ date: dateLabel(reliability.signals.inviteFetchedAt) })}
+					{/if}
+				</p>
+			{/if}
 			<div class="mt-1 flex flex-wrap justify-center gap-2">
 				{#if telegram}
 					<a
@@ -300,6 +313,11 @@
 					{#if signals.lastPostAt}
 						<p class="mt-1 text-xs text-base-content/50">
 							{m.nmSignalLastPost({ date: dateLabel(signals.lastPostAt) })}
+						</p>
+					{/if}
+					{#if signals.createdAt}
+						<p class="mt-1 text-xs text-base-content/50">
+							{m.nmSignalCreated({ date: dateLabel(signals.createdAt) })}
 						</p>
 					{/if}
 				{:else}
