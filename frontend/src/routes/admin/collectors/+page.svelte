@@ -21,6 +21,7 @@
 		sparkline
 	} from '#lib/admin/collectors.js';
 	import { formatDateTime } from '#lib/date.js';
+	import { TREND_COLOUR, trend } from '#lib/trend.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -188,7 +189,10 @@
 										count: number.format(account.posts30d)
 									})}"
 								>
-									<polyline points={sparkline(days.map((day) => day.posts))} />
+									<polyline
+										points={sparkline(days.map((day) => day.posts))}
+										style:stroke={TREND_COLOUR[trend(days.map((day) => day.posts))]}
+									/>
 								</svg>
 							</div>
 

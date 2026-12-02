@@ -143,3 +143,32 @@ export function niceMax(value: number): number {
 	const nice = scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 2.5 ? 2.5 : scaled <= 5 ? 5 : 10;
 	return nice * power;
 }
+
+/** Timespans the engagement section offers, in days. The longest one is shown by week. */
+export const SPANS = [7, 30, 90, 365] as const;
+export type Span = (typeof SPANS)[number];
+
+/** Unix seconds of today's midnight (UTC): the data API leaves the current day out. */
+export function today(now = Date.now()): number {
+	return Math.floor(now / 1000 / DAY) * DAY;
+}
+
+/** The days in the `length` days before `end` (exclusive). */
+export function window(days: EngagementDay[], end: number, length: number): EngagementDay[] {
+	const from = end - length * DAY;
+	return days.filter((day) => day.day >= from && day.day < end);
+}
+
+/** Figures for the span ending at `end` and for the span before it, like the data API's
+ * own summary. The earlier figures are empty when the series does not reach back that far. */
+export function compareSpan(days: EngagementDay[], end: number, length: number) {
+	return {
+		current: figures(window(days, end, length)),
+		previous: figures(window(days, end - length * DAY, length))
+	};
+}
+
+/** Day buckets up to 90 days, weeks beyond. */
+export function groupingFor(length: number): Grouping {
+	return length > 90 ? 'week' : 'day';
+}

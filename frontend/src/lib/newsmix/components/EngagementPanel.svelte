@@ -1,36 +1,41 @@
 <script lang="ts">
+	/** ERR, ERR24 and ER of a channel. The timespan sets both the figures and the chart;
+	 * the figure tiles pick what the chart shows. */
 	import IconTrendingUp from '~icons/lucide/trending-up';
 	import IconTrendingDown from '~icons/lucide/trending-down';
 	import IconInfo from '~icons/lucide/info';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
+	import { TREND_COLOUR, chartDate, spansYears, trend } from '#lib/trend.js';
 	import {
 		METRICS,
+		SPANS,
 		change,
+		compareSpan,
 		group,
+		groupingFor,
 		linePaths,
 		niceMax,
+		today,
+		window,
 		type EngagementDay,
-		type EngagementFigures,
-		type Grouping,
-		type Metric
+		type Metric,
+		type Span
 	} from '#lib/newsmix/engagement.js';
 
 	interface Props {
 		series: EngagementDay[];
 		since: number | null;
 		since24: number | null;
-		summary: Record<'week' | 'month', { current: EngagementFigures; previous: EngagementFigures }>;
 	}
 
-	let { series, since, since24, summary }: Props = $props();
+	let { series, since, since24 }: Props = $props();
 	const locale = $derived(localeState.value);
 	const uid = $props.id();
 
-	let period = $state<'week' | 'month'>('week');
+	let span = $state<Span>(30);
 	let metric = $state<Metric>('err');
-	let grouping = $state<Grouping>('day');
 	let hover = $state<number | null>(null);
 
 	const short: Record<Metric, () => string> = {
@@ -48,11 +53,7 @@
 		err24: m.nmEngErr24Hint,
 		er: m.nmEngErHint
 	};
-	const groupings: { value: Grouping; label: () => string }[] = [
-		{ value: 'day', label: m.nmEngDay },
-		{ value: 'week', label: m.nmEngWeekly },
-		{ value: 'month', label: m.nmEngMonthly }
-	];
+	const spanLabel = (days: Span) => (days === 365 ? m.nmEngSpanYear() : m.nmEngSpanDays({ days }));
 
 	const pct = (value: number | null) =>
 		value == null
@@ -67,26 +68,25 @@
 			maximumFractionDigits: 0,
 			signDisplay: 'exceptZero'
 		}).format(value / 100);
-	const dateLabel = (seconds: number, g: Grouping = 'day') =>
-		new Date(seconds * 1000).toLocaleDateString(
-			locale,
-			g === 'month'
-				? { month: 'short', year: 'numeric', timeZone: 'UTC' }
-				: { day: 'numeric', month: 'short', timeZone: 'UTC' }
-		);
 
-	const days = $derived(period === 'week' ? 7 : 30);
-	const current = $derived(summary[period].current);
-	const previous = $derived(summary[period].previous);
+	const end = today();
 	const hasData = $derived(series.length > 0);
+	const compared = $derived(compareSpan(series, end, span));
+	const current = $derived(compared.current);
+	const previous = $derived(compared.previous);
 
-	const points = $derived(group(series, grouping));
+	const grouping = $derived(groupingFor(span));
+	const points = $derived(group(window(series, end, span), grouping));
 	const values = $derived(points.map((point) => point[metric]));
 	const defined = $derived(values.filter((value): value is number => value != null));
 	const max = $derived(niceMax(Math.max(0, ...defined)));
 	const paths = $derived(linePaths(values, max, 300, 100));
 	const latestIndex = $derived(values.findLastIndex((value) => value != null));
 	const hovered = $derived(hover == null ? null : points[hover]);
+	/** The whole chart turns green or red with the change from its first to its last value. */
+	const colour = $derived(TREND_COLOUR[trend(values)]);
+	const withYear = $derived(spansYears(points.map((point) => point.start)));
+	const dateLabel = (seconds: number) => chartDate(seconds, locale, { year: withYear });
 	const xOf = (i: number) => (points.length > 1 ? (i / (points.length - 1)) * 100 : 50);
 	const yOf = (value: number) => 100 - (Math.max(0, value) / max) * 100;
 
@@ -109,10 +109,10 @@
 		defined.length
 			? m.nmEngChartLabel({
 					metric: names[metric](),
-					grouping: groupings.find((item) => item.value === grouping)!.label(),
+					grouping: grouping === 'week' ? m.nmEngWeekly() : m.nmEngDay(),
 					count: points.length,
-					from: dateLabel(points[0].start, grouping),
-					to: dateLabel(points[points.length - 1].start, grouping),
+					from: dateLabel(points[0].start),
+					to: dateLabel(points[points.length - 1].start),
 					latest: pct(values[latestIndex] ?? null)
 				})
 			: m.nmEngNoLine()
@@ -127,13 +127,17 @@
 		</div>
 		{#if hasData}
 			<div role="group" aria-label={m.nmEngPeriod()} class="join">
-				{#each [{ value: 'week', label: m.nmEngWeek() }, { value: 'month', label: m.nmEngMonth() }] as const as item (item.value)}
+				{#each SPANS as days (days)}
 					<button
 						type="button"
 						class="btn join-item btn-sm sm:btn-xs"
-						class:btn-active={period === item.value}
-						aria-pressed={period === item.value}
-						onclick={() => (period = item.value)}>{item.label}</button
+						class:btn-active={span === days}
+						aria-pressed={span === days}
+						title={m.nmEngSpanName({ days })}
+						onclick={() => {
+							span = days;
+							hover = null;
+						}}>{spanLabel(days)}</button
 					>
 				{/each}
 			</div>
@@ -143,22 +147,32 @@
 	{#if !hasData}
 		<p class="mt-3 text-sm text-base-content/70">{m.nmEngNoData()}</p>
 	{:else}
-		<!-- Phones: one compact row per figure; the explanations are in the Newsmix docs. -->
-		<dl class="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-3">
+		<!-- Each figure is a button that puts it in the chart below. Phones: one compact row per
+		     figure; the explanations are in the Newsmix docs. -->
+		<div
+			role="group"
+			aria-label={m.nmEngMetric()}
+			class="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-3"
+		>
 			{#each METRICS as key (key)}
 				{@const value = current[key]}
 				{@const delta = change(value, previous[key])}
-				<div class="nm-eng-tile grid grid-cols-[1fr_auto] items-center gap-x-3 sm:block">
-					<dt class="col-start-1 flex min-w-0 items-center gap-1 text-xs text-base-content/60">
+				<button
+					type="button"
+					class="nm-eng-tile grid grid-cols-[1fr_auto] items-center gap-x-3 text-left sm:block"
+					aria-pressed={metric === key}
+					onclick={() => (metric = key)}
+				>
+					<span class="col-start-1 flex min-w-0 items-center gap-1 text-xs text-base-content/60">
 						<abbr title={names[key]()} class="font-semibold no-underline">{short[key]()}</abbr>
 						<span class="truncate">· {names[key]()}</span>
-					</dt>
-					<dd
-						class="col-start-2 row-span-2 row-start-1 font-mono text-xl font-bold tabular-nums sm:mt-1 sm:text-2xl"
+					</span>
+					<span
+						class="col-start-2 row-span-2 row-start-1 block font-mono text-xl font-bold tabular-nums sm:mt-1 sm:text-2xl"
 					>
 						{pct(value)}
-					</dd>
-					<dd class="col-start-1 mt-0.5 text-xs">
+					</span>
+					<span class="col-start-1 mt-0.5 block text-xs">
 						{#if delta != null}
 							<span
 								class="inline-flex items-center gap-1"
@@ -170,7 +184,7 @@
 								{:else if delta < 0}
 									<IconTrendingDown class="size-3.5" aria-hidden="true" />
 								{/if}
-								{m.nmEngChange({ change: signedPct(delta), days })}
+								{m.nmEngChange({ change: signedPct(delta), days: span })}
 							</span>
 						{:else if value == null && key === 'err24'}
 							<span class="text-base-content/60">
@@ -179,43 +193,17 @@
 						{:else}
 							<span class="text-base-content/50">{m.nmEngNoChange()}</span>
 						{/if}
-					</dd>
-					<dd class="mt-1 hidden text-xs text-base-content/60 sm:block">{hints[key]()}</dd>
-				</div>
+					</span>
+					<span class="mt-1 hidden text-xs text-base-content/60 sm:block">{hints[key]()}</span>
+				</button>
 			{/each}
-		</dl>
+		</div>
 		<p class="mt-2 text-xs text-base-content/50">
 			{m.nmEngPosts({ count: full(current.posts, locale) })}
 			{#if since}· {m.nmEngSince({ date: dateLabel(since) })}{/if}
 		</p>
 
-		<div class="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-5">
-			<div role="group" aria-label={m.nmEngMetric()} class="join">
-				{#each METRICS as key (key)}
-					<button
-						type="button"
-						class="btn join-item btn-sm sm:btn-xs"
-						class:btn-active={metric === key}
-						aria-pressed={metric === key}
-						title={names[key]()}
-						onclick={() => (metric = key)}>{short[key]()}</button
-					>
-				{/each}
-			</div>
-			<div role="group" aria-label={m.nmEngGrouping()} class="join">
-				{#each groupings as item (item.value)}
-					<button
-						type="button"
-						class="btn join-item btn-sm sm:btn-xs"
-						class:btn-active={grouping === item.value}
-						aria-pressed={grouping === item.value}
-						onclick={() => (grouping = item.value)}>{item.label()}</button
-					>
-				{/each}
-			</div>
-		</div>
-
-		<figure class="mt-3">
+		<figure class="mt-4 sm:mt-5" style:--nm-trend={colour}>
 			{#if defined.length}
 				<div class="relative pl-12">
 					{#each [1, 0.5, 0] as share (share)}
@@ -285,7 +273,7 @@
 								style:transform="translateX(-{xOf(hover)}%)"
 								aria-hidden="true"
 							>
-								<p class="font-semibold">{dateLabel(hovered.start, grouping)}</p>
+								<p class="font-semibold">{dateLabel(hovered.start)}</p>
 								{#each METRICS as key (key)}
 									<p class:font-bold={key === metric}>
 										{short[key]()}: <span class="tabular-nums">{pct(hovered[key])}</span>
@@ -301,9 +289,9 @@
 						class="mt-1 flex justify-between text-[11px] text-base-content/50"
 						aria-hidden="true"
 					>
-						<span>{dateLabel(points[0].start, grouping)}</span>
+						<span>{dateLabel(points[0].start)}</span>
 						{#if points.length > 1}
-							<span>{dateLabel(points[points.length - 1].start, grouping)}</span>
+							<span>{dateLabel(points[points.length - 1].start)}</span>
 						{/if}
 					</div>
 				</div>
@@ -343,7 +331,7 @@
 						<tbody>
 							{#each points.toReversed() as point (point.start)}
 								<tr>
-									<th scope="row" class="font-normal">{dateLabel(point.start, grouping)}</th>
+									<th scope="row" class="font-normal">{dateLabel(point.start)}</th>
 									<td class="text-right tabular-nums">{full(point.posts, locale)}</td>
 									{#each METRICS as key (key)}
 										<td class="text-right tabular-nums">{pct(point[key])}</td>
@@ -385,18 +373,36 @@
 			padding: 0.875rem 1rem;
 		}
 	}
+	.nm-eng-tile {
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background-color 0.15s;
+	}
+	.nm-eng-tile:hover {
+		border-color: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+	}
+	.nm-eng-tile[aria-pressed='true'] {
+		border-color: var(--color-primary);
+		background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-200));
+		box-shadow: inset 0 0 0 1px var(--color-primary);
+	}
+	.nm-eng-tile:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
 	.nm-eng-line {
-		stroke: var(--color-primary);
+		stroke: var(--nm-trend);
 	}
 	.nm-eng-area {
-		fill: color-mix(in oklab, var(--color-primary) 14%, transparent);
+		fill: color-mix(in oklab, var(--nm-trend) 16%, transparent);
 	}
 	.nm-eng-dot {
 		position: absolute;
 		width: 0.5rem;
 		height: 0.5rem;
 		border-radius: 9999px;
-		background: var(--color-primary);
+		background: var(--nm-trend);
 		box-shadow: 0 0 0 2px var(--color-base-100);
 		transform: translate(-50%, -50%);
 		pointer-events: none;
