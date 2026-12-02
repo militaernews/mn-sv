@@ -10,6 +10,7 @@ import { backendFetch } from '#lib/server/core/backend.js';
 import { errorMessage, filterByDate, textQuery } from '#lib/viz/search';
 import { logError } from '#lib/server/core/errorLog.js';
 import { cached } from '#lib/server/core/cache.js';
+import { hitsWithUsernames, knownUsernames } from '#lib/server/viz/channelNames.js';
 
 export const load: PageServerLoad = async () => {
 	const form = await superValidate(valibot(searchFormSchema));
@@ -90,7 +91,10 @@ export const actions = {
 				});
 			}
 
-			const hits: SearchHit[] = await response.json();
+			const hits = hitsWithUsernames(
+				(await response.json()) as SearchHit[],
+				await knownUsernames()
+			);
 			const searchResults = filterByDate(hits, form.data.startDate, form.data.endDate);
 
 			return message(form, {
