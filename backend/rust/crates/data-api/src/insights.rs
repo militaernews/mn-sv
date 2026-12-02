@@ -117,7 +117,7 @@ pub fn compute(samples: &[Sample]) -> HashMap<i64, Signals> {
 
 /// Refresh the citation views and the signals table. Errors are logged by the caller.
 pub async fn refresh(state: &AppState) -> anyhow::Result<()> {
-    for view in ["citation_edges", "channel_stats"] {
+    for view in ["citation_edges_v2", "channel_stats"] {
         sqlx::raw_sql(sqlx::AssertSqlSafe(format!("refresh materialized view concurrently {view}")))
             .execute(&state.pool)
             .await?;
@@ -207,7 +207,7 @@ pub async fn edges(state: &AppState) -> ApiResult<Rows> {
     if !has_table(state, "mn_source_links").await? {
         return all(state,
             "select citing_id, cited_id, 0::bigint as forwards, weight::bigint as mentions, weight::bigint as weight
-             from citation_edges", vec![]).await;
+             from citation_edges_v2", vec![]).await;
     }
     all(state,
         "select coalesce(c.citing_id, l.from_channel_id) as citing_id,
@@ -215,7 +215,7 @@ pub async fn edges(state: &AppState) -> ApiResult<Rows> {
                 coalesce(l.forwards, 0)::bigint as forwards,
                 greatest(coalesce(c.weight, 0), coalesce(l.mentions, 0))::bigint as mentions,
                 (coalesce(l.forwards, 0) + greatest(coalesce(c.weight, 0), coalesce(l.mentions, 0)))::bigint as weight
-         from citation_edges c
+         from citation_edges_v2 c
          full join (select from_channel_id, to_channel_id, forwards, mentions from mn_source_links
                     where to_channel_id in (select channel_id from sources)) l
            on l.from_channel_id = c.citing_id and l.to_channel_id = c.cited_id", vec![]).await
@@ -249,7 +249,7 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
          order by c.posts desc limit 10", vec![]).await?;
     let citations = all(state,
         "select count(*) as links, coalesce(sum(weight), 0)::bigint as mentions,
-                count(distinct cited_id) as cited from citation_edges", vec![]).await?;
+                count(distinct cited_id) as cited from citation_edges_v2", vec![]).await?;
 
     // What the tracked sources publish themselves, from the crawler.
     let daily = optional(state, "mn_source_posts_daily",
