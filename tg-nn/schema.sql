@@ -155,3 +155,25 @@ CREATE TABLE IF NOT EXISTS mn_source_subscribers_daily (
     subscribers INT NOT NULL,
     PRIMARY KEY (channel_id, day)
 );
+ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS is_forward BOOLEAN;
+CREATE TABLE IF NOT EXISTS mn_post_text (
+    channel_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    posted_at BIGINT NOT NULL,
+    text TEXT NOT NULL,
+    language TEXT,
+    topics TEXT[],
+    PRIMARY KEY (channel_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS mn_post_text_time ON mn_post_text (channel_id, posted_at);
+
+-- History backfill progress per source (bot/collector/backfill.py)
+CREATE TABLE IF NOT EXISTS mn_source_backfill (
+    channel_id BIGINT PRIMARY KEY,
+    oldest_id BIGINT,
+    oldest_at BIGINT,
+    posts INT NOT NULL DEFAULT 0,
+    done BOOLEAN NOT NULL DEFAULT FALSE,
+    error TEXT,
+    updated_at BIGINT NOT NULL
+);
