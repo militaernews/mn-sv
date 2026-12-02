@@ -5,13 +5,16 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconArrowDownLeft from '~icons/lucide/arrow-down-left';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
+	import IconCrosshair from '~icons/lucide/crosshair';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { channelLink } from '#lib/newsmix/links.js';
 	import type { Partner } from '#lib/newsmix/networkUi.js';
 	import type { NetworkNode } from '#lib/newsmix/types.js';
 	import ChannelAvatar from './ChannelAvatar.svelte';
+	import ChannelLink from './ChannelLink.svelte';
 	import ReliabilityBadge from './ReliabilityBadge.svelte';
 
 	interface Props {
@@ -29,8 +32,9 @@
 
 	const locale = $derived(localeState.value);
 	const LIMIT = 6;
-	const href = (channel: NetworkNode) =>
-		`/newsmix/channel/${channel.username ? `@${channel.username}` : channel.id}`;
+	const linkOf = (channel: NetworkNode) =>
+		channelLink(channel.id, channel.username, channel.inFeeds);
+	const link = $derived(linkOf(node));
 	const region = $derived(
 		node.region
 			? `${regionFlag(node.region) ?? ''} ${regionName(node.region, locale)}`.trim()
@@ -61,10 +65,25 @@
 	const max = $derived(Math.max(1, ...[...incoming, ...outgoing].map((entry) => entry.weight)));
 </script>
 
+<!-- Names open the channel; the crosshair walks the map over to it instead. -->
+{#snippet locate(other: NetworkNode)}
+	<button
+		type="button"
+		class="btn btn-square shrink-0 btn-ghost btn-xs pointer-coarse:btn-sm"
+		aria-label="{m.nmNetShowOnMap()}: {other.name}"
+		title={m.nmNetShowOnMap()}
+		onclick={() => onselect(other)}
+	>
+		<IconCrosshair class="size-3.5" aria-hidden="true" />
+	</button>
+{/snippet}
+
 <div class="flex items-start gap-3">
 	<ChannelAvatar username={node.username} name={node.name} avatarUrl={node.avatar} size="sm" />
 	<div class="min-w-0 flex-1">
-		<h2 class="truncate text-lg leading-tight font-bold">{node.name}</h2>
+		<h2 class="truncate text-lg leading-tight font-bold">
+			<ChannelLink {link} class="hover:underline">{node.name}</ChannelLink>
+		</h2>
 		<p class="truncate text-xs text-base-content/60">
 			{#if node.username}@{node.username} ·
 			{/if}{region}
@@ -131,35 +150,34 @@
 			{#each group.list as entry (entry.id)}
 				{@const other = byId.get(entry.id)}
 				{#if other}
-					<li>
-						<button
-							type="button"
-							class="w-full rounded-md px-1.5 py-1 text-left hover:bg-base-200 focus-visible:bg-base-200"
-							onclick={() => onselect(other)}
-						>
-							<span class="flex items-baseline gap-2">
-								<span class="min-w-0 flex-1 truncate">{other.name}</span>
-								<span class="text-xs font-semibold tabular-nums">{full(entry.weight, locale)}</span>
-							</span>
-							<!-- Forwards (solid) and mentions (light), relative to the strongest link. -->
-							<span
-								class="mt-1 flex h-1.5 overflow-hidden rounded-full bg-base-200"
-								style:width="{Math.max(4, (entry.weight / max) * 100)}%"
-								aria-hidden="true"
+					<li class="rounded-md px-1.5 pb-1 hover:bg-base-200">
+						<span class="flex items-center gap-2">
+							<ChannelLink
+								link={linkOf(other)}
+								class="min-w-0 flex-1 truncate py-1 hover:underline pointer-coarse:py-2"
+								>{other.name}</ChannelLink
 							>
-								<span
-									class="h-full bg-current {group.tone}"
-									style:width="{(entry.forwards / entry.weight) * 100}%"
-								></span>
-								<span class="h-full flex-1 bg-current opacity-35 {group.tone}"></span>
-							</span>
-							<span class="mt-0.5 block text-[11px] text-base-content/60">
-								{m.nmNetForwardsMentions({
-									forwards: full(entry.forwards, locale),
-									mentions: full(entry.mentions, locale)
-								})}
-							</span>
-						</button>
+							<span class="text-xs font-semibold tabular-nums">{full(entry.weight, locale)}</span>
+							{@render locate(other)}
+						</span>
+						<!-- Forwards (solid) and mentions (light), relative to the strongest link. -->
+						<span
+							class="mt-1 flex h-1.5 overflow-hidden rounded-full bg-base-200"
+							style:width="{Math.max(4, (entry.weight / max) * 100)}%"
+							aria-hidden="true"
+						>
+							<span
+								class="h-full bg-current {group.tone}"
+								style:width="{(entry.forwards / entry.weight) * 100}%"
+							></span>
+							<span class="h-full flex-1 bg-current opacity-35 {group.tone}"></span>
+						</span>
+						<span class="mt-0.5 block text-[11px] text-base-content/60">
+							{m.nmNetForwardsMentions({
+								forwards: full(entry.forwards, locale),
+								mentions: full(entry.mentions, locale)
+							})}
+						</span>
 					</li>
 				{/if}
 			{/each}
@@ -175,23 +193,24 @@
 	</h3>
 	<ul class="mt-1 space-y-0.5 text-sm">
 		{#each similar as entry (entry.node.id)}
-			<li>
-				<button
-					type="button"
-					class="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-base-200"
-					onclick={() => onselect(entry.node)}
+			<li class="flex items-center gap-2 rounded-md px-1.5 hover:bg-base-200">
+				<ChannelLink
+					link={linkOf(entry.node)}
+					class="min-w-0 flex-1 truncate py-1 hover:underline pointer-coarse:py-2"
+					>{entry.node.name}</ChannelLink
 				>
-					<span class="min-w-0 flex-1 truncate">{entry.node.name}</span>
-					<span class="text-xs text-base-content/60 tabular-nums"
-						>{Math.round(entry.value * 100)}%</span
-					>
-				</button>
+				<span class="text-xs text-base-content/60 tabular-nums"
+					>{Math.round(entry.value * 100)}%</span
+				>
+				{@render locate(entry.node)}
 			</li>
 		{/each}
 	</ul>
 {/if}
 
-<a href={href(node)} class="btn mt-4 w-full btn-primary btn-sm">
-	{m.nmNetOpenChannel()}
-	<IconArrowRight class="size-4" aria-hidden="true" />
-</a>
+{#if link}
+	<ChannelLink {link} class="btn mt-4 w-full btn-primary btn-sm pointer-coarse:btn-md">
+		{link.external ? m.nmOpenTelegram() : m.nmNetOpenChannel()}
+		<IconArrowRight class="size-4" aria-hidden="true" />
+	</ChannelLink>
+{/if}
