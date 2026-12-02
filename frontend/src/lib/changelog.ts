@@ -39,6 +39,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-02',
 		changes: [
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Channel pages show how engaged a channel’s audience is: reach rate (ERR), reach after 24 hours (ERR24) and interaction rate (ER), each compared with the previous week or month, with a chart by day, week or month. The stats page ranks the sources by engagement.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'A new Tools page lists every tool, bot and game with what it does, filterable by kind. The home page now leads with Newsmix, picture search and live maps, and the footer links to the Tools page instead of listing every app.'
@@ -53,11 +58,6 @@ export const CHANGELOG: Release[] = [
 	{
 		date: '2026-12-01',
 		changes: [
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channel pages show how engaged a channel’s audience is: reach rate (ERR), reach after 24 hours (ERR24) and interaction rate (ER), each compared with the previous week or month, with a chart by day, week or month. The stats page ranks the sources by engagement.'
-			},
 			{
 				scope: 'newsmix',
 				kind: 'added',
