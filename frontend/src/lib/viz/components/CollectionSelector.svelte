@@ -8,7 +8,16 @@
 
 	let { collections, selectedCollection = $bindable() }: Props = $props();
 
-	const sorted = $derived([...collections].sort((a, b) => a.name.localeCompare(b.name)));
+	/** The default collection: the memes channels. Others, like newsmix, are opt-in. */
+	const DEFAULT_COLLECTION = 'memes';
+
+	const sorted = $derived(
+		[...collections].sort(
+			(a, b) =>
+				Number(b.name === DEFAULT_COLLECTION) - Number(a.name === DEFAULT_COLLECTION) ||
+				a.name.localeCompare(b.name)
+		)
+	);
 
 	$effect(() => {
 		if (!selectedCollection && sorted.length > 0) {
