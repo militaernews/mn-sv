@@ -390,6 +390,63 @@ body.app-shell [data-mn-app] {
 .doc .code-block code {
 	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+
+/* Syntax colours (highlight.js classes, added at build time). light-dark() follows the
+   color-scheme each theme sets on :root, so one rule covers light, dark and Telegram. */
+.doc .hljs-comment,
+.doc .hljs-quote {
+	color: var(--muted);
+	font-style: italic;
+}
+.doc .hljs-keyword,
+.doc .hljs-selector-tag,
+.doc .hljs-built_in,
+.doc .hljs-meta .hljs-keyword {
+	color: light-dark(#8a2bb8, #d6a2ff);
+}
+.doc .hljs-string,
+.doc .hljs-regexp,
+.doc .hljs-template-string {
+	color: light-dark(#1d7a34, #8ee59b);
+}
+.doc .hljs-number,
+.doc .hljs-literal,
+.doc .hljs-symbol {
+	color: light-dark(#b45309, #ffc46b);
+}
+.doc .hljs-attr,
+.doc .hljs-attribute,
+.doc .hljs-property,
+.doc .hljs-variable,
+.doc .hljs-template-variable {
+	color: light-dark(#0a6aa1, #7dd3fc);
+}
+.doc .hljs-title,
+.doc .hljs-title.function_,
+.doc .hljs-section {
+	color: light-dark(#0c3a6b, #9be7ff);
+	font-weight: 600;
+}
+.doc .hljs-title.class_,
+.doc .hljs-type,
+.doc .hljs-name,
+.doc .hljs-tag {
+	color: light-dark(#b42318, #ff9b8f);
+}
+.doc .hljs-meta,
+.doc .hljs-punctuation,
+.doc .hljs-operator {
+	color: light-dark(#4a5d73, #9fb6c9);
+}
+.doc .hljs-params {
+	color: inherit;
+}
+.doc .hljs-emphasis {
+	font-style: italic;
+}
+.doc .hljs-strong {
+	font-weight: 700;
+}
 .doc .code-copy {
 	position: absolute;
 	top: 0.4rem;

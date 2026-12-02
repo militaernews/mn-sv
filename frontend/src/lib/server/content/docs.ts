@@ -1,8 +1,45 @@
 import { Marked, type Tokens } from 'marked';
+import hljs from 'highlight.js/lib/core';
+import bash from 'highlight.js/lib/languages/bash';
+import json from 'highlight.js/lib/languages/json';
+import python from 'highlight.js/lib/languages/python';
+import typescript from 'highlight.js/lib/languages/typescript';
+import xml from 'highlight.js/lib/languages/xml';
+import css from 'highlight.js/lib/languages/css';
+import yaml from 'highlight.js/lib/languages/yaml';
+import rust from 'highlight.js/lib/languages/rust';
+import sql from 'highlight.js/lib/languages/sql';
 import { DOC_SOURCES, DOCS, type DocMeta } from '../../docs.js';
 import { parseFrontmatter } from '../../docsMeta.js';
 import { m } from '../../paraglide/messages.js';
 import type { Lang } from '../../projects.js';
+
+// Only the languages the docs use, so the build stays small. Pages are prerendered, so
+// highlighting happens once at build time and ships no script.
+for (const [name, language] of Object.entries({
+	bash,
+	json,
+	python,
+	typescript,
+	xml,
+	css,
+	yaml,
+	rust,
+	sql
+}))
+	hljs.registerLanguage(name, language);
+hljs.registerAliases(['sh', 'shell', 'console'], { languageName: 'bash' });
+hljs.registerAliases(['ts', 'js', 'javascript'], { languageName: 'typescript' });
+hljs.registerAliases(['html', 'svelte'], { languageName: 'xml' });
+hljs.registerAliases(['py'], { languageName: 'python' });
+hljs.registerAliases(['yml'], { languageName: 'yaml' });
+
+/** Highlighted HTML for a code block, or the escaped text for unknown languages. */
+export function highlight(code: string, language: string): string {
+	if (language && hljs.getLanguage(language))
+		return hljs.highlight(code, { language, ignoreIllegals: true }).value;
+	return escape(code);
+}
 
 const escape = (text: string) =>
 	text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -109,7 +146,7 @@ function render(source: string, lang: Lang) {
 				}
 				const name = (language ?? '').split(/\s/)[0];
 				const tag = name ? ` data-lang="${escape(name)}"` : '';
-				return `<div class="code-block"${tag}><pre><code>${escape(code)}</code></pre></div>\n`;
+				return `<div class="code-block"${tag}><pre><code class="hljs">${highlight(code, name)}</code></pre></div>\n`;
 			}
 		}
 	});
