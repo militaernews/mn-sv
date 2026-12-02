@@ -176,8 +176,8 @@
 			</div>
 			<p class="mt-4 text-xs text-[var(--muted)]">{t('privacyNote')}</p>
 		</Gate>
+		<SiteFooter />
 	</main>
-	<SiteFooter />
 {/key}
 
 <style>
