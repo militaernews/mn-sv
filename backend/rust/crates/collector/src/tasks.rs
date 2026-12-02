@@ -13,7 +13,7 @@ use serde_json::json;
 use crate::app::App;
 use crate::db::{self, BackfillState, Link, Profile, StatusRow};
 use crate::logic::{
-    in_window, mentioned_usernames, missing_sample, new_channels, percent, plan, reading, stops_at, summarise,
+    in_window, mentioned_usernames, missing_sample, new_channels, percent, plan, reading, same_channel, stops_at, summarise,
     ChatKind, CrawledPost, DAYS, WINDOW,
 };
 use crate::tg::{flood_wait_of, History};
@@ -259,6 +259,12 @@ async fn channel_ref(app: &App, channel_id: i64, username: Option<&str>) -> Resu
 
 async fn crawl_channel(app: &App, channel_id: i64, username: Option<&str>, tracked: &HashMap<String, i64>) -> Result<()> {
     let peer = channel_ref(app, channel_id, username).await?;
+    let found = peer.id.bot_api_dialog_id().unwrap_or_default();
+    if !same_channel(found, channel_id) {
+        // The stored username now belongs to another channel; never file its profile under this source.
+        db::forget(&app.db, channel_id).await?;
+        return Err(anyhow!("username now points to {found}"));
+    }
     let full = app.tg.full_channel(peer).await?;
     let now_at = Utc::now();
     let age_days = |date: i64| (now_at.timestamp() - date).div_euclid(86_400);
