@@ -8,6 +8,11 @@ use viz_core::storage::{S3Settings, ThumbStore, encode_thumbnail};
 use viz_core::types::{MediaKind, NewMediaItem, NewSighting, WatchedChannel};
 use viz_core::vector::VectorIndex;
 
+fn sorted(mut ids: Vec<i64>) -> Vec<i64> {
+    ids.sort_unstable();
+    ids
+}
+
 fn env_or(name: &str, default: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| default.to_string())
 }
@@ -56,6 +61,7 @@ async fn postgres_round_trip() {
         message_id,
         is_backup_channel,
         posted_at,
+        collection: "memes".into(),
     };
     assert!(!db::sighting_exists(&pool, origin_channel, message_id).await.unwrap());
     let sightings = [sighting(backup_channel, true, now), sighting(origin_channel, false, now - Duration::hours(1))];
@@ -71,7 +77,23 @@ async fn postgres_round_trip() {
     assert_eq!(photo_sightings[0].channel_id, origin_channel);
     assert!(photo_sightings[1].is_backup_channel);
 
-    assert_eq!(db::search_caption_fts(&pool, &word, 10).await.unwrap(), vec![photo]);
+    assert_eq!(db::search_caption_fts(&pool, &word, 10, None).await.unwrap(), vec![photo]);
+    assert_eq!(db::search_caption_fts(&pool, &word, 10, Some("memes")).await.unwrap(), vec![photo]);
+    assert!(db::search_caption_fts(&pool, &word, 10, Some("newsmix")).await.unwrap().is_empty());
+
+    // The frame has no sighting, so it counts as memes until a newsmix post shows it.
+    let memes = db::items_in_collection(&pool, &[photo, frame], "memes").await.unwrap();
+    assert_eq!(sorted(memes), sorted(vec![photo, frame]));
+    assert!(db::items_in_collection(&pool, &[photo, frame], "newsmix").await.unwrap().is_empty());
+    let newsmix =
+        NewSighting { media_item_id: frame, collection: "newsmix".into(), ..sighting(origin_channel, false, now) };
+    db::insert_sightings(&pool, &[NewSighting { message_id: 43, ..newsmix }]).await.unwrap();
+    assert_eq!(db::items_in_collection(&pool, &[photo, frame], "newsmix").await.unwrap(), vec![frame]);
+    assert_eq!(db::items_in_collection(&pool, &[photo, frame], "memes").await.unwrap(), vec![photo]);
+    assert_eq!(db::item_collections(&pool, frame).await.unwrap().1, vec!["newsmix".to_string()]);
+    let counts = db::collection_counts(&pool).await.unwrap();
+    assert!(counts.iter().any(|(name, count)| name == "memes" && *count >= 1));
+    assert!(counts.iter().any(|(name, count)| name == "newsmix" && *count >= 1));
     assert!(db::fetch_all_dhashes(&pool).await.unwrap().contains(&(photo, dhash)));
 
     let watched = WatchedChannel {
@@ -111,11 +133,17 @@ async fn qdrant_round_trip() {
     index.ensure_collection(4).await.unwrap();
     index.ensure_collection(4).await.unwrap();
     let (near, far) = (Uuid::new_v4(), Uuid::new_v4());
-    index.upsert(near, vec![1.0, 0.0, 0.0, 0.0], 1).await.unwrap();
-    index.upsert(far, vec![0.0, 1.0, 0.0, 0.0], 2).await.unwrap();
-    let results = index.search(vec![0.9, 0.1, 0.0, 0.0], 2).await.unwrap();
+    index.upsert(near, vec![1.0, 0.0, 0.0, 0.0], 1, &["memes".into()]).await.unwrap();
+    index.upsert(far, vec![0.0, 1.0, 0.0, 0.0], 2, &["newsmix".into()]).await.unwrap();
+    let results = index.search(vec![0.9, 0.1, 0.0, 0.0], 2, None).await.unwrap();
     assert_eq!(results.iter().map(|(id, _)| *id).collect::<Vec<_>>(), vec![near, far]);
     assert!(results[0].1 > 0.9);
+
+    let ids = |results: Vec<(Uuid, f32)>| results.into_iter().map(|(id, _)| id).collect::<Vec<_>>();
+    assert_eq!(ids(index.search(vec![0.9, 0.1, 0.0, 0.0], 2, Some("newsmix")).await.unwrap()), vec![far]);
+    assert_eq!(ids(index.search(vec![0.9, 0.1, 0.0, 0.0], 2, Some("memes")).await.unwrap()), vec![near]);
+    index.set_collections(far, &["memes".into(), "newsmix".into()]).await.unwrap();
+    assert_eq!(ids(index.search(vec![0.9, 0.1, 0.0, 0.0], 2, Some("memes")).await.unwrap()), vec![near, far]);
 }
 
 #[tokio::test]

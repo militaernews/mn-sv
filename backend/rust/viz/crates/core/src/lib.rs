@@ -1,9 +1,11 @@
+pub mod collection;
 pub mod config;
 pub mod db;
 pub mod embed;
 pub mod error;
 pub mod ffmpeg;
 pub mod hash;
+pub mod index;
 pub mod media;
 pub mod ocr;
 pub mod storage;

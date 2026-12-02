@@ -5,7 +5,10 @@ use std::sync::Arc;
 use viz_core::types::SearchHit;
 use viz_core::{db, ffmpeg, hash, media};
 
-use super::{HashParams, MAX_RESULTS, Ranked, add_vector_hits, build_search_hits, read_file_field};
+use super::{
+    CollectionParams, HashParams, MAX_RESULTS, Ranked, add_vector_hits, build_search_hits, collection_param,
+    read_file_field, restrict,
+};
 use crate::error::ApiError;
 use crate::state::AppState;
 
@@ -19,6 +22,7 @@ pub async fn search_image(
     Query(params): Query<HashParams>,
     multipart: Multipart,
 ) -> Result<Json<Vec<SearchHit>>, ApiError> {
+    let collection = collection_param(params.collection.as_deref())?;
     let bytes = read_file_field(multipart).await?;
     if !media::is_image(&bytes) {
         return Err(ApiError::BadImage);
@@ -35,11 +39,13 @@ pub async fn search_image(
     for (item_id, distance) in state.hash_index.read().await.find(dhash, params.max_distance()) {
         ranked.add(item_id, hash::similarity(distance));
     }
+    restrict(&state, &mut ranked, collection).await?;
     // Near-duplicates win outright; semantic neighbours only when nothing matched by hash.
     if ranked.is_empty() {
         let vision = Arc::clone(&state.vision);
         let vector = tokio::task::spawn_blocking(move || vision.embed(&img)).await??;
-        add_vector_hits(&state, vector, &mut ranked).await?;
+        add_vector_hits(&state, vector, &mut ranked, collection).await?;
+        restrict(&state, &mut ranked, collection).await?;
     }
     Ok(Json(build_search_hits(&state, &ranked.into_sorted()).await?))
 }
@@ -49,6 +55,7 @@ pub async fn search_video(
     Query(params): Query<HashParams>,
     multipart: Multipart,
 ) -> Result<Json<Vec<SearchHit>>, ApiError> {
+    let collection = collection_param(params.collection.as_deref())?;
     let bytes = read_file_field(multipart).await?;
     if !media::is_video(&bytes) {
         return Err(ApiError::BadImage);
@@ -87,6 +94,7 @@ pub async fn search_video(
             }
         }
     }
+    restrict(&state, &mut ranked, collection).await?;
     if ranked.is_empty() {
         let vision = Arc::clone(&state.vision);
         let vectors = tokio::task::spawn_blocking(move || {
@@ -94,8 +102,9 @@ pub async fn search_video(
         })
         .await??;
         for vector in vectors {
-            add_vector_hits(&state, vector, &mut ranked).await?;
+            add_vector_hits(&state, vector, &mut ranked, collection).await?;
         }
+        restrict(&state, &mut ranked, collection).await?;
     }
     Ok(Json(build_search_hits(&state, &ranked.into_sorted()).await?))
 }
@@ -107,8 +116,10 @@ pub struct TextQuery {
 
 pub async fn search_text(
     State(state): State<Arc<AppState>>,
+    Query(params): Query<CollectionParams>,
     Json(query): Json<TextQuery>,
 ) -> Result<Json<Vec<SearchHit>>, ApiError> {
+    let collection = collection_param(params.collection.as_deref())?;
     let q = query.q.trim().to_string();
     if q.is_empty() || q.chars().count() > MAX_QUERY_CHARS {
         return Err(ApiError::BadRequest(format!("query must be 1-{MAX_QUERY_CHARS} characters")));
@@ -117,12 +128,13 @@ pub async fn search_text(
     let text = Arc::clone(&state.text);
     let clip_query = q.clone();
     let (fts_ids, vector) = tokio::try_join!(
-        async { Ok::<_, ApiError>(db::search_caption_fts(&state.pool, &q, FTS_CANDIDATES).await?) },
+        async { Ok::<_, ApiError>(db::search_caption_fts(&state.pool, &q, FTS_CANDIDATES, collection).await?) },
         async { Ok(tokio::task::spawn_blocking(move || text.embed_text(&clip_query)).await??) },
     )?;
 
     let mut clip = Ranked::default();
-    add_vector_hits(&state, vector, &mut clip).await?;
+    add_vector_hits(&state, vector, &mut clip, collection).await?;
+    restrict(&state, &mut clip, collection).await?;
 
     // Caption/OCR matches rank above CLIP neighbours, whose cosine scores stay below 1.0.
     let mut merged: Vec<(i64, f32)> = fts_ids.iter().map(|id| (*id, 1.0)).collect();
