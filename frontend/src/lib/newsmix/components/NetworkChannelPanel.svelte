@@ -16,6 +16,7 @@
 	import ChannelAvatar from './ChannelAvatar.svelte';
 	import ChannelLink from './ChannelLink.svelte';
 	import ReliabilityBadge from './ReliabilityBadge.svelte';
+	import OfficialBadge from './OfficialBadge.svelte';
 
 	interface Props {
 		node: NetworkNode;
@@ -88,6 +89,7 @@
 			{#if node.username}@{node.username} ·
 			{/if}{region}
 		</p>
+		{#if node.official}<span class="mt-1 inline-flex"><OfficialBadge size="xs" /></span>{/if}
 	</div>
 	<button
 		type="button"

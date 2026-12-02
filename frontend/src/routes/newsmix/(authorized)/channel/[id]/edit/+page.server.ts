@@ -67,7 +67,10 @@ export const load: PageServerLoad = async (event) => {
 					rating: channel.rating?.toString() ?? '',
 					destination: channel.destination?.toString() ?? '',
 					isActive: channel.isActive ?? false,
-					isSpread: channel.isSpread ?? true
+					isSpread: channel.isSpread ?? true,
+					category: channel.category ?? '',
+					official: (channel.official == null ? '' : channel.official ? 'yes' : 'no') as
+						'' | 'yes' | 'no'
 				}
 			: {})
 	};
@@ -88,6 +91,13 @@ export const load: PageServerLoad = async (event) => {
 			name: channel.displayName || channel.channelName,
 			username: channel.username
 		},
+		// The automated suggestion, shown next to the editors' category and official mark.
+		suggestion: canModerate
+			? {
+					category: channel.suggestedCategory ?? null,
+					official: channel.suggestedOfficial ?? null
+				}
+			: null,
 		currentAvatar: values.avatar ? (avatars.get(values.avatar) ?? null) : null,
 		destinations: destinations.map((destination) => ({
 			channelId: destination.channelId,
@@ -153,7 +163,9 @@ export const actions: Actions = {
 					rating: number(data.rating),
 					destination: number(data.destination),
 					isActive: data.isActive,
-					isSpread: data.isSpread
+					isSpread: data.isSpread,
+					category: data.category || null,
+					official: data.official ? data.official === 'yes' : null
 				});
 				await replaceBloats(channelId, data.bloats ?? []);
 				refreshChannels();

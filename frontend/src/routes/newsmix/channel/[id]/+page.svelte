@@ -17,6 +17,8 @@
 	import CitationFlow from '#lib/newsmix/components/CitationFlow.svelte';
 	import EngagementPanel from '#lib/newsmix/components/EngagementPanel.svelte';
 	import FavoriteButton from '#lib/newsmix/components/FavoriteButton.svelte';
+	import ChannelProfile from '#lib/newsmix/components/ChannelProfile.svelte';
+	import OfficialBadge from '#lib/newsmix/components/OfficialBadge.svelte';
 	import { full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import type { PageProps } from './$types';
@@ -108,10 +110,18 @@
 							@{channel.username}
 						</p>
 					{/if}
+					{#if data.profile.originalTitle}
+						<p class="mt-0.5 text-xs break-words text-base-content/50">
+							{m.nmOriginalTitle({ title: data.profile.originalTitle })}
+						</p>
+					{/if}
 				</div>
 			</div>
-			{#if channel.region || channel.language || !channel.username}
+			{#if data.profile.official || channel.region || channel.language || !channel.username}
 				<div class="flex flex-wrap gap-2 text-sm sm:justify-center">
+					{#if data.profile.official}
+						<OfficialBadge automated={data.profile.officialAutomated} />
+					{/if}
 					{#if channel.region}
 						<span class="badge badge-outline">
 							{#if flag}<span aria-hidden="true">{flag}</span>{/if}
@@ -257,6 +267,8 @@
 			{m.nmChannelId()} <span class="font-mono">{channel.channelId}</span>
 		</p>
 	</section>
+
+	<ChannelProfile profile={data.profile} />
 
 	{#if data.engagement}
 		<EngagementPanel

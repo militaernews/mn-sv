@@ -1,15 +1,56 @@
 /** Regions are stored as flag emoji (the channel's `bias`). Flags turn into
  * ISO codes and from there into a localised country name, so no region list
- * has to be translated by hand. Anything else is shown as stored. */
+ * has to be translated by hand. Anything else is shown as stored.
+ *
+ * A channel can be filed under several countries: `bias` then holds several
+ * flags in a row, e.g. "🇸🇩🇷🇺" for Sudan and Russia. The first country is the
+ * primary one: it colours the channel in the network and leads every list.
+ * Statistics and filters count a channel once for each of its countries.
+ * The data API reads `bias` the same way (backend/rust/crates/data-api/src/bias.rs). */
 
 const REGIONAL_A = 0x1f1e6;
+
+const isRegional = (point: number) => point >= REGIONAL_A && point < REGIONAL_A + 26;
 
 /** "🇺🇦" → "UA"; null for anything that is not exactly one flag. */
 export function flagToCode(value: string | null | undefined): string | null {
 	const points = [...(value ?? '').trim()].map((char) => char.codePointAt(0) ?? 0);
 	if (points.length !== 2) return null;
-	if (!points.every((point) => point >= REGIONAL_A && point < REGIONAL_A + 26)) return null;
+	if (!points.every(isRegional)) return null;
 	return String.fromCharCode(...points.map((point) => point - REGIONAL_A + 65));
+}
+
+/**
+ * The countries in a stored `bias`, in order and without duplicates: "🇸🇩🇷🇺" →
+ * ["🇸🇩", "🇷🇺"]. Flags are read two symbols at a time from the start, so the
+ * symbols of two neighbouring flags never form a third. A value without any
+ * flag (legacy free text) is kept whole as a single entry.
+ */
+export function parseBias(value: string | null | undefined): string[] {
+	const raw = (value ?? '').trim();
+	const symbols = [...raw].filter((char) => isRegional(char.codePointAt(0) ?? 0));
+	if (symbols.length < 2) return raw ? [raw] : [];
+	const countries: string[] = [];
+	for (let i = 0; i + 1 < symbols.length; i += 2) {
+		const flag = symbols[i] + symbols[i + 1];
+		if (!countries.includes(flag)) countries.push(flag);
+	}
+	return countries;
+}
+
+/** The stored form of a list of countries: the flags in a row. */
+export function joinBias(countries: string[]): string {
+	return [...new Set(countries.map((country) => country.trim()).filter(Boolean))].join('');
+}
+
+/** The primary (first) country of a stored `bias`, or null. */
+export function primaryRegion(value: string | null | undefined): string | null {
+	return parseBias(value)[0] ?? null;
+}
+
+/** True when the stored `bias` includes `country`. */
+export function hasRegion(value: string | null | undefined, country: string): boolean {
+	return parseBias(value).includes(country.trim());
 }
 
 const names = new Map<string, Intl.DisplayNames | null>();
@@ -25,17 +66,26 @@ function displayNames(locale: string): Intl.DisplayNames | null {
 	return names.get(locale) ?? null;
 }
 
-/** A readable region name in `locale`, e.g. "Ukraine" for "🇺🇦". */
-export function regionName(value: string | null | undefined, locale: string): string {
-	const raw = (value ?? '').trim();
-	const code = flagToCode(raw);
-	if (!code) return raw;
-	return displayNames(locale)?.of(code) ?? raw;
+function countryName(value: string, locale: string): string {
+	const code = flagToCode(value);
+	if (!code) return value;
+	return displayNames(locale)?.of(code) ?? value;
 }
 
-/** The flag for a region, if it is stored as one. */
+/** A readable region name in `locale`, e.g. "Ukraine" for "🇺🇦" and
+ * "Sudan / Russia" for "🇸🇩🇷🇺". */
+export function regionName(value: string | null | undefined, locale: string): string {
+	return parseBias(value)
+		.map((country) => countryName(country, locale))
+		.join(' / ');
+}
+
+/** The flag(s) for a region, if it is stored as flags. */
 export function regionFlag(value: string | null | undefined): string | null {
-	return flagToCode(value) ? (value ?? '').trim() : null;
+	const countries = parseBias(value);
+	return countries.length && countries.every((country) => flagToCode(country))
+		? countries.join('')
+		: null;
 }
 
 /** Regions offered when submitting or editing a channel. */
@@ -73,7 +123,7 @@ export interface RegionOption {
 
 /**
  * Every country as a pickable region: the usual choices first ("suggested"), then all
- * others sorted by their name in `locale`. A stored value that is not a flag is kept.
+ * others sorted by their name in `locale`. Stored values that are not flags are kept.
  * English names and ISO codes are searchable in every language.
  */
 export function regionOptions(locale: string, current?: string | null): RegionOption[] {
@@ -88,8 +138,9 @@ export function regionOptions(locale: string, current?: string | null): RegionOp
 		};
 	};
 	const suggested: string[] = [...REGION_CHOICES];
-	const raw = (current ?? '').trim();
-	if (raw && !flagToCode(raw)) suggested.push(raw);
+	for (const country of parseBias(current)) {
+		if (!flagToCode(country) && !suggested.includes(country)) suggested.push(country);
+	}
 	const rest = COUNTRY_CODES.map(codeToFlag)
 		.filter((flag) => !suggested.includes(flag))
 		.map((flag) => option(flag, 'all'))
