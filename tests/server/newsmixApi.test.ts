@@ -115,6 +115,49 @@ describe('Newsmix data API client', () => {
 		await expect(listSources()).rejects.toThrow('Newsmix data API GET');
 	});
 
+	test('reads channel engagement and keeps missing figures null', async () => {
+		mockApi({
+			channelId: 42,
+			days: 90,
+			series: [
+				{
+					day: 1764547200,
+					posts: 3,
+					viewed: 3,
+					views: 900,
+					interactions: 12,
+					sampled24: 0,
+					views24: 0,
+					subscribers: null
+				}
+			],
+			since: 1764547200,
+			since24: null,
+			summary: { week: { current: { posts: 3, err: 30.5, err24: null, er: 1.3 } } }
+		});
+		const { channelEngagement } = await import('#lib/server/newsmix/newsmixApi.js');
+		const result = await channelEngagement(42);
+		expect(calls[0].url).toContain('/newsmix/engagement?');
+		expect(calls[0].url).toContain('channelId=42');
+		expect(result.series[0]).toMatchObject({ posts: 3, views: 900, subscribers: null });
+		expect(result.since24).toBeNull();
+		expect(result.summary.week.current).toEqual({ posts: 3, err: 30.5, err24: null, er: 1.3 });
+		expect(result.summary.month.previous).toEqual({ posts: 0, err: null, err24: null, er: null });
+	});
+
+	test('reads the engagement ranking', async () => {
+		mockApi({
+			days: 30,
+			channels: [
+				{ channelId: 7, name: 'A', username: 'a', bias: '', err: 41.2, err24: null, er: 2 }
+			]
+		});
+		const { engagementRanking } = await import('#lib/server/newsmix/newsmixApi.js');
+		const result = await engagementRanking();
+		expect(new URL(calls[0].url).search).toBe('');
+		expect(result.channels[0]).toMatchObject({ channelId: 7, bias: null, err: 41.2, err24: null });
+	});
+
 	test('uses concrete write endpoints with the right methods', async () => {
 		mockApi({ ok: true });
 		const api = await import('#lib/server/newsmix/newsmixApi.js');

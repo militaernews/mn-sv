@@ -2,6 +2,7 @@
  * site never talks to the database directly, so this layer can be tested
  * against a fake backend and the backend on its own. */
 import { backendJson } from '#lib/server/core/backend.js';
+import type { EngagementDay, EngagementFigures } from '#lib/newsmix/engagement.js';
 
 type Row = Record<string, unknown>;
 
@@ -557,5 +558,75 @@ export async function overview(): Promise<NewsmixOverview> {
 			cited: int(citations.cited)
 		},
 		subscribers: (r.subscribers ?? {}) as unknown as Record<string, [number, number][]>
+	};
+}
+
+export interface ChannelEngagement {
+	channelId: number;
+	/** Days the series covers. */
+	days: number;
+	/** Per day of publication (UTC), oldest first; today is left out. */
+	series: EngagementDay[];
+	/** Unix seconds of the first day with data, and of the first with a 24-hour reading. */
+	since: number | null;
+	since24: number | null;
+	summary: Record<'week' | 'month', { current: EngagementFigures; previous: EngagementFigures }>;
+}
+
+export interface EngagementRank extends EngagementFigures {
+	channelId: number;
+	name: string;
+	username: string | null;
+	bias: string | null;
+	subscribers: number | null;
+}
+
+const engagementFigures = (row: Row = {}): EngagementFigures => ({
+	posts: int(row.posts),
+	err: nullable(row.err),
+	err24: nullable(row.err24),
+	er: nullable(row.er)
+});
+
+/** ERR, ERR24 and ER of one channel per day, with 7- and 30-day summaries. */
+export async function channelEngagement(channelId: number, days = 90): Promise<ChannelEngagement> {
+	const r = await call<Row>('GET', '/newsmix/engagement', { channelId, days });
+	const summary = (r.summary ?? {}) as Record<string, Record<string, Row>>;
+	const period = (key: string) => ({
+		current: engagementFigures(summary[key]?.current),
+		previous: engagementFigures(summary[key]?.previous)
+	});
+	return {
+		channelId: int(r.channelId ?? channelId),
+		days: int(r.days ?? days),
+		series: ((r.series ?? []) as Row[]).map((row) => ({
+			day: int(row.day),
+			posts: int(row.posts),
+			viewed: int(row.viewed),
+			views: int(row.views),
+			interactions: int(row.interactions),
+			sampled24: int(row.sampled24),
+			views24: int(row.views24),
+			subscribers: nullable(row.subscribers)
+		})),
+		since: nullable(r.since),
+		since24: nullable(r.since24),
+		summary: { week: period('week'), month: period('month') }
+	};
+}
+
+/** Every active source with posts in the last `days` days, best ERR first. */
+export async function engagementRanking(): Promise<{ days: number; channels: EngagementRank[] }> {
+	const r = await call<{ days?: number; channels?: Row[] }>('GET', '/newsmix/engagement');
+	return {
+		days: int(r.days ?? 30),
+		channels: (r.channels ?? []).map((row) => ({
+			...engagementFigures(row),
+			channelId: int(row.channelId ?? row.channelid),
+			name: String(row.name || row.username || row.channelId || ''),
+			username: typeof row.username === 'string' && row.username ? row.username : null,
+			bias: typeof row.bias === 'string' && row.bias ? row.bias : null,
+			subscribers: nullable(row.subscribers)
+		}))
 	};
 }
