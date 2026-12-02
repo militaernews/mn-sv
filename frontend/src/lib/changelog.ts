@@ -36,6 +36,21 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-02',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A new Tools page lists every tool, bot and game with what it does, filterable by kind. The home page now leads with Newsmix, picture search and live maps, and the footer links to the Tools page instead of listing every app.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'litfass also works with a Google sign-in. Buying Stars still goes through the Telegram bot.'
+			}
+		]
+	},
+	{
 		date: '2026-12-01',
 		changes: [
 			{
@@ -71,7 +86,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'litfass is now part of the site: sign in with Telegram or Google to create adverts, manage your placements and see their statistics under /litfass.'
+				text: 'litfass is now part of the site: sign in with Telegram to create adverts, manage your placements and see their statistics under /litfass.'
 			},
 			{
 				scope: 'general',
