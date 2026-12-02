@@ -57,7 +57,7 @@
 </script>
 
 <AppTheme>
-	<main class="nm-main mx-auto flex w-full max-w-4xl min-w-0 flex-col px-4 pt-5 sm:px-6 sm:pt-6">
+	<main class="nm-main mx-auto flex w-full max-w-4xl min-w-0 flex-col px-4 pt-3 sm:px-6 sm:pt-6">
 		<NewsmixNav member={data.member} canModerate={data.canModerate} />
 		{@render children()}
 	</main>
@@ -66,7 +66,7 @@
 <style>
 	/* Room for the fixed bottom navigation on phones. */
 	.nm-main {
-		padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+		padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
 	}
 	@media (min-width: 640px) {
 		.nm-main {
