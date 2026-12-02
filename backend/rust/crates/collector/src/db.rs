@@ -11,6 +11,8 @@ use sqlx::Row;
 use crate::logic::{AssignedSource, ChatEntry, Reading, Summary};
 
 pub const SCHEMA: &str = r#"
+-- Channels collected for statistics only (not forwarded to a feed) are joined too.
+ALTER TABLE sources ADD COLUMN IF NOT EXISTS collect BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS mn_collector_status (
     api_id BIGINT PRIMARY KEY,
     name TEXT,
@@ -170,7 +172,7 @@ pub async fn active_source_ids(db: &Db, api_id: i64) -> Result<HashSet<i64>> {
 pub async fn assigned_sources(db: &Db, api_id: i64) -> Result<Vec<AssignedSource>> {
     let rows = sqlx::query(
         "SELECT channel_id::bigint AS channel_id, username::text AS username, channel_name::text AS channel_name,
-                COALESCE(is_active, FALSE) AS is_active
+                COALESCE(is_active, FALSE) AS is_active, COALESCE(collect, FALSE) AS collect
          FROM sources WHERE api_id = $1",
     )
     .bind(api_id)
@@ -183,6 +185,7 @@ pub async fn assigned_sources(db: &Db, api_id: i64) -> Result<Vec<AssignedSource
                 username: row.try_get("username")?,
                 channel_name: row.try_get::<Option<String>, _>("channel_name")?.unwrap_or_default(),
                 is_active: row.try_get("is_active")?,
+                collect: row.try_get("collect")?,
             })
         })
         .collect()
