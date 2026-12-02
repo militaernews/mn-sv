@@ -1,4 +1,4 @@
-# One Dockerfile for every backend binary. Pass BIN=mn-data-api|mn-gateway|mn-mcp|mn-bot|api.
+# One Dockerfile for every backend binary. Pass BIN=mn-data-api|mn-gateway|mn-mcp|mn-bot|mn-collector|api.
 FROM rust:1-slim AS builder
 ARG BIN
 RUN apt-get update \
