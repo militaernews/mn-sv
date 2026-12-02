@@ -85,7 +85,7 @@
 											alt=""
 											width="44"
 											height="44"
-											class="size-11 shrink-0 rounded-xl object-cover shadow-sm"
+											class="size-11 shrink-0 rounded-full object-cover shadow-sm"
 										/>
 									{:else}
 										<span
