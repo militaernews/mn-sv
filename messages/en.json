@@ -1367,5 +1367,6 @@
 	"nmDisplayNameNotLatin": "This name is not in Latin letters. Please add a display name in Latin letters (translated or transliterated).",
 	"nmFieldRegionMulti": "One or more countries. The first one is the main country.",
 	"statsCategories": "Categories",
-	"statsOfficial": "{count} official accounts"
+	"statsOfficial": "{count} official accounts",
+	"nmEngHowAnchor": "how-the-figures-are-measured"
 }

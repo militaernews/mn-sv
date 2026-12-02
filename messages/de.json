@@ -1367,5 +1367,6 @@
 	"nmDisplayNameNotLatin": "Dieser Name ist nicht in lateinischen Buchstaben. Bitte einen Anzeigenamen in lateinischen Buchstaben eintragen (übersetzt oder transliteriert).",
 	"nmFieldRegionMulti": "Ein oder mehrere Länder. Das erste ist das Hauptland.",
 	"statsCategories": "Kategorien",
-	"statsOfficial": "{count} offizielle Kanäle"
+	"statsOfficial": "{count} offizielle Kanäle",
+	"nmEngHowAnchor": "so-werden-die-zahlen-gemessen"
 }

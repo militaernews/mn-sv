@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconInfo from '~icons/lucide/info';
 	import { invalidateAll } from '$app/navigation';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -22,12 +23,13 @@
 			links: full(data.view.totals.links, locale)
 		})}
 	</p>
-	<p class="mt-1 hidden text-xs text-base-content/50 sm:block">{m.nmNetworkMethod()}</p>
-	<!-- Phones fold the method note away to bring the map up. -->
-	<details class="mt-1 text-xs text-base-content/50 sm:hidden">
-		<summary class="cursor-pointer py-1 text-base-content/70">{m.nmEngHow()}</summary>
-		<p>{m.nmNetworkMethod()}</p>
-	</details>
+	<p class="mt-1 text-xs">
+		<a
+			href="/docs/newsmix#{m.nmEngHowAnchor()}"
+			class="inline-flex items-center gap-1 py-1 text-base-content/60 hover:underline"
+			><IconInfo class="size-3.5" aria-hidden="true" />{m.nmEngHow()}</a
+		>
+	</p>
 </header>
 
 {#if data.loadError}
