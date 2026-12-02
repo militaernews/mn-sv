@@ -47,3 +47,31 @@ Tap the heart to keep a channel. Your [favourites](/newsmix/favorites) are saved
 
 - The [citation network](/newsmix/network) shows which channels link to each other. It is built from the links inside collected posts.
 - The [statistics](/newsmix/stats) show how the German main channel develops. They are available without signing in.
+
+## How the figures are measured
+
+### Reliability
+
+The reliability score is an opinion of the Newsmix editors, not a measurement. The signals next to it are measured automatically:
+
+- **Corroborated:** a post counts as corroborated when another tracked channel posts a story with largely the same wording within 12 hours. This only finds matches in the same language.
+- **Own posts:** the share of the channel’s latest posts that are not forwards.
+- Edited or deleted posts are not measured.
+
+### Automated profile
+
+Categories, the official mark, topics and post languages can be derived automatically from a channel’s recent posts. They are marked as automated until an editor sets them. The automated factuality rating is given by a language model from a sample of recent posts. It is not the editors’ assessment and can be wrong.
+
+### Engagement
+
+| Figure                    | Meaning                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **ERR** (reach rate)      | Average views per post as a share of the channel’s subscribers.                                                   |
+| **ERR24**                 | The same, counting only the views of a post’s first 24 hours.                                                     |
+| **ER** (interaction rate) | Reactions and forwards as a share of views: how many readers did something with a post. Comments are not counted. |
+
+Views, reactions and forwards are read from the channel’s posts once a day for 30 days after publication. Subscribers are the channel’s count on the day a post appeared. The current day is left out because its posts are still collecting views. Rankings only include channels with at least 1,000 subscribers and 5 posts in the period.
+
+### Network
+
+A link counts forwards and t.me mentions from one channel to another. Influence weighs a link by how often the linking channel is linked itself. Communities group channels that link to each other much more than to the rest.

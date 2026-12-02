@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconInfo from '~icons/lucide/info';
 	import IconSend from '~icons/lucide/send';
 	import IconPencil from '~icons/lucide/pencil';
 	import IconShare from '~icons/lucide/share-2';
@@ -357,10 +358,13 @@
 				{/if}
 			</div>
 		</div>
-		<details class="mt-4 border-t border-base-300/60 pt-3 text-xs text-base-content/50">
-			<summary class="cursor-pointer py-1 text-base-content/70">{m.nmEngHow()}</summary>
-			<p class="mt-1">{m.nmReliabilityMethod()}</p>
-		</details>
+		<p class="mt-4 border-t border-base-300/60 pt-3 text-xs">
+			<a
+				href="/docs/newsmix#{m.nmEngHowAnchor()}"
+				class="inline-flex items-center gap-1 py-1 text-base-content/70 hover:underline"
+				><IconInfo class="size-3.5" aria-hidden="true" />{m.nmEngHow()}</a
+			>
+		</p>
 		{#if data.canRate}
 			<form
 				method="POST"

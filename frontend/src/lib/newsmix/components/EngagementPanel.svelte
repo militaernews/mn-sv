@@ -143,7 +143,7 @@
 	{#if !hasData}
 		<p class="mt-3 text-sm text-base-content/70">{m.nmEngNoData()}</p>
 	{:else}
-		<!-- Phones: one compact row per figure; the hints live under "How these figures are measured". -->
+		<!-- Phones: one compact row per figure; the explanations are in the Newsmix docs. -->
 		<dl class="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-3">
 			{#each METRICS as key (key)}
 				{@const value = current[key]}
@@ -357,20 +357,13 @@
 		{/if}
 	{/if}
 
-	<details class="mt-3 border-t border-base-300/60 pt-3 text-xs text-base-content/60">
-		<summary class="flex cursor-pointer items-center gap-1">
-			<IconInfo class="size-3.5" aria-hidden="true" />{m.nmEngHow()}
-		</summary>
-		<dl class="mt-2 space-y-1.5">
-			{#each METRICS as key (key)}
-				<div>
-					<dt class="inline font-semibold">{short[key]()} · {names[key]()}:</dt>
-					<dd class="inline">{hints[key]()}</dd>
-				</div>
-			{/each}
-		</dl>
-		<p class="mt-2">{m.nmEngMethod()}</p>
-	</details>
+	<p class="mt-3 border-t border-base-300/60 pt-3 text-xs">
+		<a
+			href="/docs/newsmix#{m.nmEngHowAnchor()}"
+			class="inline-flex items-center gap-1 text-base-content/60 hover:underline"
+			><IconInfo class="size-3.5" aria-hidden="true" />{m.nmEngHow()}</a
+		>
+	</p>
 </section>
 
 <style>
