@@ -3,6 +3,7 @@
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import LoadingImage from '#lib/LoadingImage.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { compact, full } from '#lib/newsmix/format.js';
@@ -397,33 +398,48 @@
 				{#each audiences as { channel, points } (channel.username)}
 					{@const last = points.at(-1)![1]}
 					{@const change = last - points[0][1]}
-					<li class="rounded-lg bg-base-200 p-3">
-						<div class="flex items-baseline gap-2">
-							<span aria-hidden="true">{channel.flag}</span>
-							<span class="min-w-0 flex-1 truncate text-sm font-semibold"
-								>{channel.language[locale === 'de' ? 'de' : 'en']}</span
-							>
-							<span class="text-sm font-bold tabular-nums">{full(last, locale)}</span>
-						</div>
-						<p class="text-xs text-base-content/60">
-							@{channel.username} · {m.statsChange30({ change: signed(change) })}
-						</p>
-						{#if points.length > 1}
-							<svg
-								viewBox="0 0 100 24"
-								preserveAspectRatio="none"
-								class="mt-1 h-8 w-full"
-								aria-hidden="true"
-							>
-								<polyline
-									points={sparkline(points)}
-									fill="none"
-									stroke={POSTS}
-									stroke-width="2"
-									vector-effect="non-scaling-stroke"
+					<li>
+						<a
+							href={channel.url ?? `https://t.me/${channel.username}`}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="block rounded-lg bg-base-200 p-3 transition-colors hover:bg-base-300"
+						>
+							<div class="flex items-center gap-2">
+								<LoadingImage
+									src="/img/channels/{channel.username}.webp"
+									alt=""
+									width="28"
+									height="28"
+									loading="lazy"
+									class="size-7 shrink-0 rounded-full object-cover"
 								/>
-							</svg>
-						{/if}
+								<span class="min-w-0 flex-1 truncate text-sm font-semibold"
+									><span aria-hidden="true">{channel.flag}</span>
+									{channel.language[locale === 'de' ? 'de' : 'en']}</span
+								>
+								<span class="text-sm font-bold tabular-nums">{full(last, locale)}</span>
+							</div>
+							<p class="mt-0.5 text-xs text-base-content/60">
+								@{channel.username} · {m.statsChange30({ change: signed(change) })}
+							</p>
+							{#if points.length > 1}
+								<svg
+									viewBox="0 0 100 24"
+									preserveAspectRatio="none"
+									class="mt-1 h-8 w-full"
+									aria-hidden="true"
+								>
+									<polyline
+										points={sparkline(points)}
+										fill="none"
+										stroke={POSTS}
+										stroke-width="2"
+										vector-effect="non-scaling-stroke"
+									/>
+								</svg>
+							{/if}
+						</a>
 					</li>
 				{/each}
 			</ul>
