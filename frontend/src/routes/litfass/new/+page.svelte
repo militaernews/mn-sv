@@ -91,11 +91,7 @@
 			purpose={t('stepOf', { n: String(step + 1), total: String(STEPS.length) })}
 		/>
 
-		<Gate
-			signedIn={data.signedIn}
-			configured={data.configured}
-			next="/litfass/new"
-		>
+		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass/new">
 			<ol class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
 				{#each STEPS as item, index (item.key)}
 					<li

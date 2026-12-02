@@ -89,11 +89,7 @@
 			purpose={id}
 		/>
 
-		<Gate
-			signedIn={data.signedIn}
-			configured={data.configured}
-			next="/litfass/ad/{id}"
-		>
+		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass/ad/{id}">
 			{#if draft}
 				<div class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
 					<div class="min-w-0">
