@@ -1,0 +1,26 @@
+[Unit]
+# One collector per Telegram account: the instance name is `accounts.name` (or `api_id`),
+# e.g. `systemctl --user start mn-collector@main`.
+Description="mn-sv Newsmix collector for account %i (Rust image from CI)"
+After=local-fs.target network-online.target pgnet-network.service
+Wants=network-online.target pgnet-network.service
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/mn-collector:latest
+ContainerName=mn-collector-%i
+# DATABASE_URL and the optional settings shared by all instances (see crates/collector/README.md).
+EnvironmentFile=%h/.config/mn-collector/collector.env
+# Settings for one instance only (COLLECTOR_CHANNEL_STATS=1, COLLECTOR_CRAWL_UNASSIGNED=1) go in a
+# drop-in: mn-collector@<account>.container.d/global-jobs.conf with a [Container] Environment= line.
+Environment=COLLECTOR_ACCOUNT=%i
+Environment=COLLECTOR_SESSION_DIR=/sessions
+Environment=RUST_LOG=info
+Volume=%h/.config/mn-collector/sessions:/sessions:Z
+Network=pgnet.network
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
