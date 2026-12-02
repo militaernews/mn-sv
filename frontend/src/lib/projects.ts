@@ -199,7 +199,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'newsmix',
 		kind: 'tool',
-		image: '/img/newsmix.webp',
+		image: '/img/newsmix.svg',
 		href: '/newsmix',
 		text: {
 			de: {
@@ -235,7 +235,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'viz',
 		kind: 'tool',
-		image: '/img/viz.webp',
+		image: '/img/viz.svg',
 		href: '/viz',
 		text: {
 			de: {
@@ -307,7 +307,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'litfass',
 		kind: 'tool',
-		image: '/img/litfass.webp',
+		image: '/img/litfass.svg',
 		href: '/litfass',
 		text: {
 			de: {
@@ -343,7 +343,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'tartaros',
 		kind: 'bot',
-		image: '/img/tartaros.webp',
+		image: '/img/tartaros.svg',
 		href: 'https://t.me/tartaros_report_bot',
 		text: {
 			de: {

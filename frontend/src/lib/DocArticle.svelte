@@ -202,7 +202,7 @@
 											width="16"
 											height="16"
 											loading="lazy"
-											class="size-4 shrink-0 rounded object-cover"
+											class="size-4 shrink-0 rounded-full object-cover"
 										/>
 									{:else}
 										<DocIcon
@@ -244,7 +244,7 @@
 							alt=""
 							width="64"
 							height="64"
-							class="size-14 shrink-0 rounded-2xl object-cover shadow-lg sm:size-16"
+							class="size-14 shrink-0 rounded-full object-cover shadow-lg sm:size-16"
 						/>
 					{:else}
 						<span
