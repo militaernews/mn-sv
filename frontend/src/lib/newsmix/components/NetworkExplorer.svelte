@@ -1166,7 +1166,9 @@
 					{#each [...nodes].sort((a, b) => b.influence - a.influence) as node (node.id)}
 						<tr>
 							<td>
-								<ChannelLink link={linkOf(node)} class="link">{node.name}</ChannelLink>
+								<span class="block max-w-[14rem] truncate" title={node.name}>
+									<ChannelLink link={linkOf(node)} class="link">{node.name}</ChannelLink>
+								</span>
 								{#if !node.inFeeds}<span class="text-base-content/50">
 										· {m.nmNetNotInFeeds()}</span
 									>{/if}

@@ -359,8 +359,12 @@
 						{#each engagementRows as row, i (row.channelId)}
 							<tr>
 								<td class="text-xs text-base-content/50 tabular-nums">{i + 1}</td>
-								<td class="max-w-48 truncate">
-									<a href={channelHref(row)} class="hover:underline">
+								<td>
+									<a
+										href={channelHref(row)}
+										class="block max-w-[11rem] truncate hover:underline sm:max-w-[16rem]"
+										title={row.name}
+									>
 										{#if row.bias}<span aria-hidden="true">{regionFlag(row.bias)}</span>{/if}
 										{row.name}
 									</a>
