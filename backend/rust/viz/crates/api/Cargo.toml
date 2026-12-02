@@ -26,3 +26,4 @@ tower = "0.5.3"
 tower-http = { version = "0.7.1", features = ["cors", "timeout", "compression-gzip"] }
 tower_governor = { version = "0.8.0", default-features = false, features = ["axum"] }
 uuid.workspace = true
+chrono.workspace = true
