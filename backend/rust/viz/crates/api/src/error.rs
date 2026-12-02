@@ -11,6 +11,8 @@ pub enum ApiError {
     Unauthorized,
     NotFound,
     RateLimited,
+    /// The ingest queue is full; the client should retry later.
+    Busy,
     /// The real error is logged server-side; the client only ever sees "internal error".
     Internal,
 }
@@ -46,6 +48,14 @@ impl From<tokio::task::JoinError> for ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
+        if let ApiError::Busy = self {
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                [(axum::http::header::RETRY_AFTER, "30")],
+                Json(json!({ "error": "ingest queue is full" })),
+            )
+                .into_response();
+        }
         let (status, msg) = match self {
             ApiError::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
             ApiError::BadImage => (StatusCode::UNPROCESSABLE_ENTITY, "could not decode media".into()),
@@ -53,7 +63,7 @@ impl IntoResponse for ApiError {
             ApiError::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized".into()),
             ApiError::NotFound => (StatusCode::NOT_FOUND, "not found".into()),
             ApiError::RateLimited => (StatusCode::TOO_MANY_REQUESTS, "slow down".into()),
-            ApiError::Internal => (StatusCode::INTERNAL_SERVER_ERROR, "internal error".into()),
+            ApiError::Internal | ApiError::Busy => (StatusCode::INTERNAL_SERVER_ERROR, "internal error".into()),
         };
         (status, Json(json!({ "error": msg }))).into_response()
     }

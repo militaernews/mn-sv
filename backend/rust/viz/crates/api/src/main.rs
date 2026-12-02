@@ -33,8 +33,12 @@ async fn main() -> Result<()> {
     mn_core::logging::init("viz-api");
 
     let cfg = Config::from_env()?;
-    let state = Arc::new(AppState::init(&cfg).await?);
+    let (state, ingest_rx) = AppState::init(&cfg).await?;
+    let state = Arc::new(state);
     state::spawn_hash_index_refresh(Arc::clone(&state));
+    if let (Some(rx), Some(ingest)) = (ingest_rx, &state.ingest) {
+        routes::ingest::spawn_workers(Arc::clone(&state), rx, ingest.workers);
+    }
 
     let app = router(Arc::clone(&state), &cfg)?;
     let listener =
@@ -82,6 +86,15 @@ fn router(state: Arc<AppState>, cfg: &Config) -> Result<Router> {
         // Outermost, so unauthenticated requests are rejected before they touch the limiter.
         .route_layer(middleware::from_fn_with_state(Arc::clone(&state), require_api_key));
 
+    // Service-to-service, so no per-IP limit: the bounded queue keeps the load in check.
+    let mut ingest = Router::new();
+    if state.ingest.is_some() {
+        ingest = ingest
+            .route("/api/ingest", post(routes::ingest::ingest))
+            .layer(DefaultBodyLimit::max(cfg.max_upload_bytes))
+            .route_layer(middleware::from_fn_with_state(Arc::clone(&state), require_api_key));
+    }
+
     let cors = CorsLayer::new()
         .allow_origin(cfg.allowed_origin.parse::<HeaderValue>().context("API_ALLOWED_ORIGIN is not a valid origin")?)
         .allow_methods([Method::GET, Method::POST])
@@ -89,6 +102,7 @@ fn router(state: Arc<AppState>, cfg: &Config) -> Result<Router> {
 
     Ok(Router::new()
         .merge(search)
+        .merge(ingest)
         .route("/healthz", get(routes::health::healthz))
         // Public like the bucket it stands in for; thumbnails are what search results link to.
         .route("/thumbs/{key}", get(routes::thumbs::get_thumb))
@@ -99,7 +113,8 @@ fn router(state: Arc<AppState>, cfg: &Config) -> Result<Router> {
         .with_state(state))
 }
 
-/// Only viz-sv's server (which holds BACKEND_API_KEY privately) may call the search routes.
+/// Only services holding one of the BACKEND_API_KEY keys (viz-sv's server, the Newsmix
+/// collectors) may call the search and ingest routes.
 async fn require_api_key(State(state): State<Arc<AppState>>, request: Request, next: Next) -> Response {
     let provided = request.headers().get(API_KEY_HEADER).map(HeaderValue::as_bytes).unwrap_or_default();
     let known = state.api_keys.iter().any(|key| mn_core::auth::constant_eq(provided, key.as_bytes()));
