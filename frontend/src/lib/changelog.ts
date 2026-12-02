@@ -49,6 +49,11 @@ export const CHANGELOG: Release[] = [
 				text: 'The media search opens again when tags from your last search are remembered'
 			},
 			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Media search results from public channels such as @NYX_Memes show the channel name and link to the public post instead of a private channel'
+			},
+			{
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The engagement section is simpler: pick ERR, ER or ERR24 by tapping its figure, and one timespan switch (7 days, 30 days, 90 days or a year) sets both the figures and the chart.'
