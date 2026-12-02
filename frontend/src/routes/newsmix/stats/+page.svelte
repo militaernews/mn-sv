@@ -9,6 +9,7 @@
 	import { compact, full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { channelPath } from '#lib/newsmix/links.js';
+	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { CHANNELS } from '#lib/projects.js';
 	import type { PageProps } from './$types';
 
@@ -477,6 +478,22 @@
 					</li>
 				{/each}
 			</ul>
+			{#if o.categories.some((row) => row.category)}
+				<h3 class="mt-3 text-xs font-bold tracking-wide text-base-content/60 uppercase">
+					{m.statsCategories()}
+				</h3>
+				<ul class="mt-1 flex flex-wrap gap-1.5">
+					{#each o.categories as row (row.category)}
+						<li class="badge badge-sm">
+							{isCategory(row.category) ? categoryLabel(row.category) : m.statsUnknown()}
+							<span class="tabular-nums opacity-60">{row.sources}</span>
+						</li>
+					{/each}
+				</ul>
+				<p class="mt-2 text-xs text-base-content/60">
+					{m.statsOfficial({ count: full(o.sources.official, locale) })}
+				</p>
+			{/if}
 		</section>
 
 		<section class="tg-panel min-w-0 p-4" aria-labelledby="stats-links">

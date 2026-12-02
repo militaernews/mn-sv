@@ -59,7 +59,10 @@ describe('newsmix channel index', () => {
 			name: 'Front Report',
 			username: 'frontreport',
 			region: '🇺🇦',
+			regions: ['🇺🇦'],
 			language: 'English',
+			category: null,
+			official: false,
 			cited: 5,
 			posts: 0
 		});
@@ -68,6 +71,32 @@ describe('newsmix channel index', () => {
 		);
 		expect(index.byId.get(4)!.summary.name).toBe('Shown Name');
 		expect(index.regions[0]).toEqual({ value: '🇺🇦', count: 2 });
+	});
+
+	test('counts and filters a channel under each of its countries', () => {
+		const multi = buildIndex(
+			[
+				row(1, 'Sudan Watch', {
+					bias: '🇸🇩🇷🇺',
+					suggestedCategory: 'osint',
+					suggestedOfficial: false
+				}),
+				row(2, 'Moscow Desk', { bias: '🇷🇺', category: 'government', suggestedOfficial: true })
+			],
+			graph
+		);
+		expect(multi.regions).toEqual([
+			{ value: '🇷🇺', count: 2 },
+			{ value: '🇸🇩', count: 1 }
+		]);
+		const pick = (region: string) =>
+			filterIndex(multi.entries, { q: '', region, lang: '', sort: 'name' }).map(
+				(entry) => entry.summary.name
+			);
+		expect(pick('🇷🇺')).toEqual(['Moscow Desk', 'Sudan Watch']);
+		expect(pick('🇸🇩')).toEqual(['Sudan Watch']);
+		expect(multi.byId.get(1)!.summary).toMatchObject({ category: 'osint', official: false });
+		expect(multi.byId.get(2)!.summary).toMatchObject({ category: 'government', official: true });
 	});
 
 	test('sorts by citations, posts and name', () => {

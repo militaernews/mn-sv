@@ -70,5 +70,6 @@
 	currentAvatar={data.currentAvatar}
 	destinations={data.destinations}
 	account={data.account}
+	suggestion={data.suggestion}
 	dirty={Boolean($tainted)}
 />

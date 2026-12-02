@@ -111,8 +111,9 @@ export function summarise(
 		lead: lead == null ? null : (byId.get(lead) ?? null),
 		members: [...members].sort((a, b) => b.influence - a.influence || a.id - b.id),
 		internal,
+		// A channel filed under several countries counts for each of them.
 		regions: top(
-			members.map((node) => node.region),
+			members.flatMap((node) => node.regions ?? (node.region ? [node.region] : [])),
 			3
 		),
 		languages: top(

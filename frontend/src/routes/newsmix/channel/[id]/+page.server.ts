@@ -22,7 +22,7 @@ import {
 	summarise,
 	type IndexEntry
 } from '#lib/server/newsmix/channels.js';
-import { channelLanguage } from '#lib/newsmix/languages.js';
+import { channelProfile } from '#lib/newsmix/analysis.js';
 import { rates, score } from '#lib/newsmix/reliability.js';
 
 export interface CitationLink {
@@ -60,15 +60,15 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 			.sort((a, b) => b.citations - a.citations || a.name.localeCompare(b.name))
 			.slice(0, 8);
 
-	// Same region (or, without one, the same destination), best rated first. The
+	// Same country (or, without one, the same destination), best rated first. The
 	// rating only orders the list; it never leaves the server.
-	const region = entry.summary.region;
+	const regions = entry.summary.regions;
 	const similar = index.entries
 		.filter(
 			(other) =>
 				other !== entry &&
-				(region
-					? other.summary.region === region
+				(regions.length
+					? other.summary.regions.some((region) => regions.includes(region))
 					: (other.row.destination ?? null) === (entry.row.destination ?? null))
 		)
 		.sort(
@@ -126,12 +126,14 @@ export const load: PageServerLoad = async (event) => {
 		channel: {
 			...summary,
 			channelName: row.channelName,
-			language: channelLanguage(summary.username, row.language),
+			language: summary.language,
 			invite: row.invite ?? null,
 			description: row.description ?? null,
 			avatar: entry.avatarFileId ? (avatars.get(entry.avatarFileId) ?? null) : null
 		},
 		note: channelNote(summary.username),
+		// Category, official mark, topics, languages and the automated factuality score.
+		profile: channelProfile(row, summary.name),
 		// Rating, posting account, destination and flags never reach non-admins.
 		admin: adminInfo(row as unknown as Record<string, unknown>, isAdmin),
 		stats: { posts: summary.posts, cited: summary.cited, citing: links.citing },

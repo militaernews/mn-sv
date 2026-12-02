@@ -11,6 +11,7 @@
 	import type { ChannelSummary } from '#lib/newsmix/types.js';
 	import ChannelAvatar from './ChannelAvatar.svelte';
 	import FavoriteButton from './FavoriteButton.svelte';
+	import OfficialBadge from './OfficialBadge.svelte';
 
 	interface Props {
 		channel: ChannelSummary;
@@ -46,7 +47,10 @@
 			transitionId={channel.channelId}
 		/>
 		<span class="min-w-0 flex-1">
-			<span class="block truncate leading-tight font-semibold">{channel.name}</span>
+			<span class="flex min-w-0 items-center gap-1.5">
+				<span class="truncate leading-tight font-semibold">{channel.name}</span>
+				{#if channel.official}<OfficialBadge size="xs" />{/if}
+			</span>
 			<span class="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-base-content/60">
 				{#if channel.username}
 					<span class="truncate">@{channel.username}</span>

@@ -147,8 +147,9 @@
 	// Colours
 	const regions = $derived.by(() => {
 		const counts = new Map<string, number>();
+		// Every country of a channel counts; the colour follows its primary (first) one.
 		for (const node of nodes)
-			if (node.region) counts.set(node.region, (counts.get(node.region) ?? 0) + 1);
+			for (const region of node.regions ?? []) counts.set(region, (counts.get(region) ?? 0) + 1);
 		return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 	});
 	/** The three biggest regions get a colour each, the rest share a neutral one. */
@@ -157,7 +158,7 @@
 	);
 	function fill(node: NetworkNode): string {
 		if (colorBy === 'community') return communityColor(node.community);
-		if (colorBy === 'region') return regionColor.get(node.region ?? '') ?? 'var(--nm-other)';
+		if (colorBy === 'region') return regionColor.get(node.regions?.[0] ?? '') ?? 'var(--nm-other)';
 		return node.reliability ? scoreColor(score(node.reliability)) : 'var(--nm-other)';
 	}
 	const regionLabel = (region: string | null) =>
