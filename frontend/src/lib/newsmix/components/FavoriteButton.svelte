@@ -28,7 +28,7 @@
 	type="button"
 	class={variant === 'icon'
 		? 'nm-fav btn btn-circle size-11 btn-ghost btn-sm sm:size-9'
-		: 'nm-fav btn rounded-full btn-sm sm:btn-md ' +
+		: 'nm-fav btn rounded-full btn-md max-sm:btn-square ' +
 			(active ? 'border-error/40 bg-error/10 text-error' : 'btn-outline')}
 	class:text-error={active}
 	class:text-base-content={!active && variant === 'icon'}
@@ -44,7 +44,7 @@
 		aria-hidden="true"
 	/>
 	{#if variant === 'button'}
-		<span>{active ? m.nmFavSaved() : m.nmFavSave()}</span>
+		<span class="max-sm:sr-only">{active ? m.nmFavSaved() : m.nmFavSave()}</span>
 	{/if}
 </button>
 

@@ -75,7 +75,7 @@
 	path="/newsmix/channel/{channel.channelId}"
 />
 
-<article class="space-y-5">
+<article class="space-y-3 sm:space-y-5">
 	{#if page.url.searchParams.has('suggested')}
 		<div role="status" class="alert rounded-box alert-success">
 			<IconCircleCheck class="size-5" aria-hidden="true" />
@@ -83,44 +83,53 @@
 		</div>
 	{/if}
 	<header class="tg-panel overflow-hidden">
-		<div class="nm-hero h-16 sm:h-20" aria-hidden="true"></div>
-		<div class="-mt-12 flex flex-col items-center gap-3 px-5 pb-5 text-center sm:-mt-14">
-			<span class="rounded-full ring-4 ring-base-200">
-				<ChannelAvatar
-					name={channel.name}
-					username={channel.username}
-					avatarUrl={channel.avatar}
-					size="xl"
-					priority
-					transitionId={channel.channelId}
-				/>
-			</span>
-			<div class="min-w-0">
-				<h1 class="text-2xl font-extrabold tracking-tight break-words sm:text-3xl">
-					{channel.name}
-				</h1>
-				{#if channel.username}
-					<p class="mt-0.5 text-base-content/60">@{channel.username}</p>
-				{/if}
+		<div class="nm-hero h-12 sm:h-20" aria-hidden="true"></div>
+		<!-- Phones: avatar beside the name, everything left-aligned; wider: centred. -->
+		<div
+			class="-mt-9 flex flex-col gap-3 px-4 pb-4 sm:-mt-14 sm:items-center sm:px-5 sm:pb-5 sm:text-center"
+		>
+			<div class="flex items-end gap-3 sm:flex-col sm:items-center">
+				<span class="shrink-0 rounded-full ring-4 ring-base-200">
+					<ChannelAvatar
+						name={channel.name}
+						username={channel.username}
+						avatarUrl={channel.avatar}
+						size="xl"
+						priority
+						transitionId={channel.channelId}
+					/>
+				</span>
+				<div class="min-w-0 pb-1 sm:pb-0">
+					<h1 class="text-xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">
+						{channel.name}
+					</h1>
+					{#if channel.username}
+						<p class="mt-0.5 truncate text-sm text-base-content/60 sm:text-base">
+							@{channel.username}
+						</p>
+					{/if}
+				</div>
 			</div>
-			<div class="flex flex-wrap justify-center gap-2 text-sm">
-				{#if channel.region}
-					<span class="badge badge-outline">
-						{#if flag}<span aria-hidden="true">{flag}</span>{/if}
-						{regionName(channel.region, locale)}
-					</span>
-				{/if}
-				{#if channel.language}
-					<span class="badge badge-outline">{channel.language}</span>
-				{/if}
-				{#if !channel.username}
-					<span class="badge badge-outline">
-						<IconLock class="size-3" aria-hidden="true" />{m.nmPrivate()}
-					</span>
-				{/if}
-			</div>
+			{#if channel.region || channel.language || !channel.username}
+				<div class="flex flex-wrap gap-2 text-sm sm:justify-center">
+					{#if channel.region}
+						<span class="badge badge-outline">
+							{#if flag}<span aria-hidden="true">{flag}</span>{/if}
+							{regionName(channel.region, locale)}
+						</span>
+					{/if}
+					{#if channel.language}
+						<span class="badge badge-outline">{channel.language}</span>
+					{/if}
+					{#if !channel.username}
+						<span class="badge badge-outline">
+							<IconLock class="size-3" aria-hidden="true" />{m.nmPrivate()}
+						</span>
+					{/if}
+				</div>
+			{/if}
 			{#if !channel.username && reliability.signals?.inviteLink}
-				<p class="text-center text-xs text-base-content/60">
+				<p class="text-xs text-base-content/60 sm:text-center">
 					<a
 						href={reliability.signals.inviteLink}
 						target="_blank"
@@ -132,32 +141,43 @@
 					{/if}
 				</p>
 			{/if}
-			<div class="mt-1 flex flex-wrap justify-center gap-2">
+			<div class="flex flex-wrap gap-2 sm:mt-1 sm:justify-center">
 				{#if telegram}
 					<a
 						href={telegram}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="btn rounded-full btn-primary btn-sm sm:btn-md"
+						class="btn flex-1 rounded-full btn-md btn-primary sm:flex-none"
 					>
 						<IconSend class="size-4" aria-hidden="true" />
 						{channel.username ? m.nmOpenTelegram() : m.nmJoinChannel()}
 					</a>
 				{/if}
 				<FavoriteButton channelId={channel.channelId} name={channel.name} variant="button" />
-				<button type="button" class="btn rounded-full btn-outline btn-sm sm:btn-md" onclick={share}>
+				<button
+					type="button"
+					class="btn rounded-full btn-outline btn-md max-sm:btn-square"
+					aria-label={shared ? m.nmLinkCopied() : m.nmShare()}
+					title={shared ? m.nmLinkCopied() : m.nmShare()}
+					onclick={share}
+				>
 					{#if shared}
-						<IconCheck class="size-4" aria-hidden="true" />{m.nmLinkCopied()}
+						<IconCheck class="size-4" aria-hidden="true" /><span class="max-sm:sr-only"
+							>{m.nmLinkCopied()}</span
+						>
 					{:else}
-						<IconShare class="size-4" aria-hidden="true" />{m.nmShare()}
+						<IconShare class="size-4" aria-hidden="true" /><span class="max-sm:sr-only"
+							>{m.nmShare()}</span
+						>
 					{/if}
 				</button>
 				<a
 					href="/newsmix/channel/{channel.channelId}/edit"
-					class="btn rounded-full btn-ghost btn-sm sm:btn-md"
+					class="btn rounded-full btn-ghost btn-md max-sm:btn-square"
+					title={data.canModerate ? m.nmEdit() : m.nmSuggestEdit()}
 				>
 					<IconPencil class="size-4" aria-hidden="true" />
-					{data.canModerate ? m.nmEdit() : m.nmSuggestEdit()}
+					<span class="max-sm:sr-only">{data.canModerate ? m.nmEdit() : m.nmSuggestEdit()}</span>
 				</a>
 			</div>
 			{#if !telegram}
@@ -168,7 +188,7 @@
 
 	<section aria-labelledby="nm-figures">
 		<h2 id="nm-figures" class="sr-only">{m.nmFigures()}</h2>
-		<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+		<dl class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
 			<div class="nm-stat">
 				<dt>{m.nmPostsTracked()}</dt>
 				<dd>{full(data.stats.posts, locale)}</dd>
@@ -201,7 +221,7 @@
 		</dl>
 	</section>
 
-	<section class="tg-panel p-5" aria-labelledby="nm-about">
+	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-about">
 		<h2 id="nm-about" class="nm-section-title">{data.note?.heading ?? m.nmAboutTitle()}</h2>
 		{#if data.note}
 			{#each data.note.paragraphs as paragraph, i (i)}
@@ -247,7 +267,7 @@
 		/>
 	{/if}
 
-	<section class="tg-panel p-5" aria-labelledby="nm-citations">
+	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-citations">
 		<h2 id="nm-citations" class="nm-section-title">{m.nmCitationsTitle()}</h2>
 		<p class="mt-1 mb-4 text-xs text-base-content/60">{m.nmCitationsText()}</p>
 		<CitationFlow incoming={data.incoming} outgoing={data.outgoing} />
@@ -256,7 +276,7 @@
 		</a>
 	</section>
 
-	<section class="tg-panel p-5" aria-labelledby="nm-reliability">
+	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-reliability">
 		<h2 id="nm-reliability" class="nm-section-title">{m.nmReliability()}</h2>
 		<div class="mt-3 grid gap-4 sm:grid-cols-2">
 			<div>
@@ -325,9 +345,10 @@
 				{/if}
 			</div>
 		</div>
-		<p class="mt-4 border-t border-base-300/60 pt-3 text-xs text-base-content/50">
-			{m.nmReliabilityMethod()}
-		</p>
+		<details class="mt-4 border-t border-base-300/60 pt-3 text-xs text-base-content/50">
+			<summary class="cursor-pointer py-1 text-base-content/70">{m.nmEngHow()}</summary>
+			<p class="mt-1">{m.nmReliabilityMethod()}</p>
+		</details>
 		{#if data.canRate}
 			<form
 				method="POST"
@@ -370,7 +391,7 @@
 
 	{#if data.admin}
 		{@const admin = data.admin}
-		<section class="tg-panel border-warning/40 p-5" aria-labelledby="nm-admin">
+		<section class="tg-panel border-warning/40 p-4 sm:p-5" aria-labelledby="nm-admin">
 			<h2 id="nm-admin" class="nm-section-title flex items-center gap-1.5">
 				<IconShield class="size-4 text-warning" aria-hidden="true" />{m.nmAdminInfo()}
 			</h2>
@@ -441,7 +462,7 @@
 		border-radius: var(--radius-box);
 		border: 1px solid color-mix(in oklab, var(--color-base-300) 60%, transparent);
 		background: var(--color-base-200);
-		padding: 0.875rem 1rem;
+		padding: 0.625rem 0.875rem;
 	}
 	.nm-stat dt {
 		font-size: 0.75rem;
@@ -450,8 +471,16 @@
 	.nm-stat dd {
 		margin-top: 0.125rem;
 		font-family: ui-monospace, monospace;
-		font-size: 1.375rem;
+		font-size: 1.125rem;
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
+	}
+	@media (min-width: 640px) {
+		.nm-stat {
+			padding: 0.875rem 1rem;
+		}
+		.nm-stat dd {
+			font-size: 1.375rem;
+		}
 	}
 </style>
