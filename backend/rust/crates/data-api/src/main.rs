@@ -1,3 +1,4 @@
+mod analysis;
 mod bias;
 mod collectors;
 mod dbutil;
@@ -100,5 +101,6 @@ async fn main() -> anyhow::Result<()> {
     let port = config.port;
     let state = Arc::new(AppState { config, pool });
     insights::spawn_refresh(state.clone());
+    analysis::spawn(state.clone());
     mn_core::http::serve(app(state), port).await
 }
