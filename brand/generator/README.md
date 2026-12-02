@@ -33,7 +33,7 @@ python brand/brand.py path/to/brand.json
 
 The text uses Noto Sans (looked up in `~/.local/share/fonts` and `/usr/share/fonts`).
 
-Used by [litfass](https://github.com/militaernews/litfass) and [ptb-kit](https://github.com/militaernews/ptb-kit).
+Used by [litfass](../../litfass) and [ptb-kit](https://github.com/militaernews/ptb-kit).
 
 ## Development
 

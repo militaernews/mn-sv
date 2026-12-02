@@ -99,10 +99,10 @@ Routes also answer under `/litfass/…` for reverse proxies that keep the prefix
 
 ## Web
 
-Released versions install from the tags of the former repository:
+Released versions install from the GitHub releases of this repository (tags `litfass-v…`):
 
 ```sh
-bun add github:militaernews/litfass#v0.2.1
+bun add https://github.com/militaernews/mn-sv/releases/download/litfass-v0.2.1/militaernews-litfass-0.2.1.tgz
 ```
 
 ```ts
@@ -139,7 +139,7 @@ Nothing is logged, but if you want to avoid even that, fetch the feed (and send 
 ## Telegram bots
 
 ```sh
-pip install "litfass[telegram] @ https://github.com/militaernews/litfass/archive/refs/tags/v0.2.1.tar.gz#subdirectory=python"   # no git needed
+pip install "litfass[telegram] @ https://github.com/militaernews/mn-sv/releases/download/litfass-v0.2.1/litfass-0.2.1.tar.gz"   # no git needed
 ```
 
 ```python
