@@ -126,3 +126,40 @@ create table if not exists source_signals (
 alter table if exists mn_source_profiles add column if not exists created_at bigint;
 alter table if exists mn_source_profiles add column if not exists invite_link text;
 alter table if exists mn_source_profiles add column if not exists invite_fetched_at bigint;
+
+-- Editorial classification of a source: one primary category (the list is in
+-- frontend/src/lib/newsmix/analysis.ts and crates/data-api/src/analysis) and
+-- whether it is an official account. NULL means the editors left it open, so
+-- the automated suggestion in mn_channel_analysis applies.
+alter table sources add column if not exists category text;
+alter table sources add column if not exists official boolean;
+
+-- Automated profile of a source, written by the data API's analysis job.
+-- Kept apart from the editors' fields: the job never writes `rating`,
+-- `reliability`, `category` or `official`.
+--   category, official, topics, factuality, factuality_note: suggested by a
+--     free LLM from a sample of recent posts (`model`, `analysed_at`);
+--     factuality is 1 (often false) to 5 (consistently factual), re-rated
+--     about monthly.
+--   languages: usual languages of the posts, [{"code": "uk", "share": 0.8}],
+--     from the per-post language detection in mn_post_text.
+--   latin_name, original_name: the Latin display name the job set and the
+--     non-Latin name it replaced.
+create table if not exists mn_channel_analysis (
+  channel_id bigint primary key,
+  category text,
+  official boolean,
+  topics jsonb,
+  factuality smallint,
+  factuality_note text,
+  posts_sampled integer,
+  model text,
+  analysed_at timestamptz,
+  attempted_at timestamptz,
+  error text,
+  languages jsonb,
+  languages_at timestamptz,
+  latin_name text,
+  original_name text,
+  latin_at timestamptz
+);

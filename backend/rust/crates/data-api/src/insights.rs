@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use sqlx::Row;
 
 use crate::dbutil::{all, rows_to_json, ApiResult, Rows};
-use crate::AppState;
+use crate::{bias, AppState};
 use mn_core::http;
 
 /// Posts from this many recent days feed the signals.
@@ -187,8 +187,8 @@ pub fn daily_last(samples: &[(String, i64, i64)]) -> HashMap<String, Vec<(i64, i
 
 /// Tables filled by the collector's crawler. They may not exist yet on a fresh
 /// database, so every query against them goes through [`optional`].
-const CRAWLER_TABLES: [&str; 5] = ["mn_source_profiles", "mn_source_links", "mn_source_posts_daily",
-    "mn_post_engagement", "mn_source_subscribers_daily"];
+const CRAWLER_TABLES: [&str; 6] = ["mn_source_profiles", "mn_source_links", "mn_source_posts_daily",
+    "mn_post_engagement", "mn_source_subscribers_daily", "mn_post_text"];
 
 pub(crate) async fn has_table(state: &AppState, table: &str) -> ApiResult<bool> {
     debug_assert!(CRAWLER_TABLES.contains(&table));
@@ -226,12 +226,23 @@ pub async fn edges(state: &AppState) -> ApiResult<Rows> {
 pub async fn overview(state: &AppState) -> ApiResult<Response> {
     let sources = all(state,
         "select count(*) as total, count(*) filter (where is_active) as active,
-                count(distinct bias) filter (where is_active and bias is not null and bias <> '') as regions,
-                count(*) filter (where reliability is not null) as rated
-         from sources", vec![]).await?;
-    let regions = all(state,
-        "select coalesce(nullif(bias, ''), '') as region, count(*) as sources from sources
-         where is_active group by 1 order by 2 desc", vec![]).await?;
+                count(*) filter (where reliability is not null) as rated,
+                count(*) filter (where is_active and coalesce(s.official, a.official, false)) as official
+         from sources s left join mn_channel_analysis a on a.channel_id = s.channel_id", vec![]).await?;
+    // A source filed under several countries counts once for each of them.
+    let biases = all(state, "select bias, count(*) from sources where is_active group by bias", vec![]).await?;
+    let biases: Vec<(Option<String>, i64)> = biases.iter().map(|row| (row.get(0), row.get(1))).collect();
+    let region_counts = bias::count(&biases);
+    let regions: Vec<Value> = region_counts.iter()
+        .map(|(region, sources)| json!({"region": region, "sources": sources}))
+        .collect();
+    let mut sources_json = sources.first().map(crate::dbutil::row_to_json).unwrap_or_else(|| json!({}));
+    sources_json["regions"] = json!(region_counts.iter().filter(|(region, _)| !region.is_empty()).count());
+    // The editors' category where set, else the automated suggestion.
+    let categories = all(state,
+        "select coalesce(nullif(s.category, ''), a.category, '') as category, count(*) as sources
+         from sources s left join mn_channel_analysis a on a.channel_id = s.channel_id
+         where s.is_active group by 1 order by 2 desc, 1", vec![]).await?;
     let languages = all(state,
         "select coalesce(nullif(language, ''), '') as language, count(*) as sources from sources
          where is_active group by 1 order by 2 desc", vec![]).await?;
@@ -293,8 +304,9 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
 
     let first = |rows: &Rows| rows.first().map(crate::dbutil::row_to_json).unwrap_or(Value::Null);
     Ok(http::ok(json!({
-        "sources": first(&sources),
-        "regions": rows_to_json(&regions),
+        "sources": sources_json,
+        "regions": regions,
+        "categories": rows_to_json(&categories),
         "languages": rows_to_json(&languages),
         "posts": first(&posts),
         "reach": first(&reach),
