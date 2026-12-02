@@ -20,6 +20,11 @@ export interface Signals {
 	/** Share of the latest posts that are forwards, 0–1. */
 	forwardShare?: number | null;
 	lastPostAt?: number | null;
+	/** When the channel started (its first message still there), unix seconds. */
+	createdAt?: number | null;
+	/** Invite link of a private channel, found in its posts and checked, and when. */
+	inviteLink?: string | null;
+	inviteFetchedAt?: number | null;
 }
 
 export interface SignalRates {
@@ -35,6 +40,9 @@ export interface SignalRates {
 	subscribers: number | null;
 	postsPerDay: number | null;
 	lastPostAt: number | null;
+	createdAt: number | null;
+	inviteLink: string | null;
+	inviteFetchedAt: number | null;
 }
 
 /** A valid score, or null for anything else (unset, out of range, garbage). */
@@ -42,6 +50,13 @@ export function score(value: unknown): ReliabilityScore | null {
 	const number = Number(value);
 	return value != null && value !== '' && Number.isInteger(number) && number >= 1 && number <= 5
 		? (number as ReliabilityScore)
+		: null;
+}
+
+/** Only Telegram invite links are shown as links. */
+export function inviteUrl(value: unknown): string | null {
+	return typeof value === 'string' && /^https:\/\/t\.me\/(\+|joinchat\/)[\w-]{10,40}$/.test(value)
+		? value
 		: null;
 }
 
@@ -64,7 +79,10 @@ export function rates(signals: Signals | null | undefined): SignalRates | null {
 		original: share == null ? null : Math.round((1 - Math.min(1, Math.max(0, share))) * 100),
 		subscribers: finite(signals.subscribers),
 		postsPerDay: finite(signals.postsPerDay),
-		lastPostAt: finite(signals.lastPostAt)
+		lastPostAt: finite(signals.lastPostAt),
+		createdAt: finite(signals.createdAt),
+		inviteLink: inviteUrl(signals.inviteLink),
+		inviteFetchedAt: finite(signals.inviteFetchedAt)
 	};
 	const measured =
 		result.corroborated != null ||

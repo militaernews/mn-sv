@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'newsmix',
 				kind: 'added',
+				text: 'Channel pages show when a channel started and, for private channels, an invite link taken from the channel’s own posts with the date it was last checked. The audience of our own channels shows their logos and links to them.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
 				text: 'The channel network groups channels that often forward or mention each other into coloured communities of bubbles with avatars. Tap a bubble to see whom it cites and who cites it, split into forwards and mentions, hide weak links, or browse the communities as a list. Often cited channels outside the Newsmix feeds are shown too, clearly marked.'
 			},
 			{
