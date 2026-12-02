@@ -4,7 +4,6 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import AdFields from '#lib/litfass/AdFields.svelte';
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
@@ -176,7 +175,6 @@
 			</div>
 			<p class="mt-4 text-xs text-[var(--muted)]">{t('privacyNote')}</p>
 		</Gate>
-		<SiteFooter />
 	</main>
 {/key}
 

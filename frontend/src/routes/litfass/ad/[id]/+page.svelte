@@ -5,7 +5,6 @@
 	import IconCheck from '~icons/lucide/check';
 	import IconTrash2 from '~icons/lucide/trash-2';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import AdFields from '#lib/litfass/AdFields.svelte';
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
@@ -150,7 +149,6 @@
 				<div class="mt-6 h-64 animate-pulse rounded-2xl bg-[var(--bg-2)]" aria-busy="true"></div>
 			{/if}
 		</Gate>
-		<SiteFooter />
 	</main>
 {/key}
 
