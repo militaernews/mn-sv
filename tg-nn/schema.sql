@@ -177,3 +177,6 @@ CREATE TABLE IF NOT EXISTS mn_source_backfill (
     error TEXT,
     updated_at BIGINT NOT NULL
 );
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS verified BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS scam BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS fake BOOLEAN;
