@@ -14,7 +14,7 @@
 
 <SeoHead title={m.nmNetworkTitle()} description={m.nmNetworkText()} path="/newsmix/network" />
 
-<header class="mb-4">
+<header class="mb-3 sm:mb-4">
 	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.nmNetworkTitle()}</h1>
 	<p class="mt-1 text-sm text-base-content/60">
 		{m.nmNetworkLead({
@@ -22,7 +22,12 @@
 			links: full(data.view.totals.links, locale)
 		})}
 	</p>
-	<p class="mt-1 text-xs text-base-content/50">{m.nmNetworkMethod()}</p>
+	<p class="mt-1 hidden text-xs text-base-content/50 sm:block">{m.nmNetworkMethod()}</p>
+	<!-- Phones fold the method note away to bring the map up. -->
+	<details class="mt-1 text-xs text-base-content/50 sm:hidden">
+		<summary class="cursor-pointer py-1 text-base-content/70">{m.nmEngHow()}</summary>
+		<p>{m.nmNetworkMethod()}</p>
+	</details>
 </header>
 
 {#if data.loadError}
