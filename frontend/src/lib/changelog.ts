@@ -41,6 +41,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The docs show each tool’s own logo and colour the code examples. The tool pages for litfass, fwd and socmed start straight with the tool, without the big title box.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'How reliability, engagement and the network are measured is now explained in the Newsmix docs, linked from the figures.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The litfass advert manager shows views, clicks and CTR for each advert, lets you pause, resume and duplicate adverts, search, filter and sort them, and set a placement’s price per click right in the list.'
 			},
 			{
