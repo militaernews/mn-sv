@@ -146,7 +146,7 @@ export interface BubbleLayout {
 export function packBubbles(
 	bubbles: Bubble[],
 	links: WeightedLink[],
-	{ rounds = 320, margin = 24 } = {}
+	{ rounds = 320, margin = 40 } = {}
 ): BubbleLayout {
 	const nodes = [...bubbles]
 		.sort((a, b) => a.id - b.id)
