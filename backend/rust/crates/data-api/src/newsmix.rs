@@ -18,7 +18,7 @@ use mn_core::http;
 type Params = HashMap<String, String>;
 
 const SOURCE_FIELDS: &str = "s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
-    s.display_name AS \"displayName\", s.username, s.bias, s.invite, s.avatar AS \"avatarFileId\", \
+    s.display_name AS \"displayName\", s.username, s.bias, s.language, s.invite, s.avatar AS \"avatarFileId\", \
     s.description, s.rating, s.is_active AS \"isActive\", s.is_spread AS \"isSpread\", \
     s.reliability, s.reliability_note AS \"reliabilityNote\", s.reliability_at AS \"reliabilityAt\", \
     d.name AS \"destinationName\", a.name AS \"accountName\", s.language, \
