@@ -1,6 +1,7 @@
 pub mod collections;
 pub mod health;
 pub mod history;
+pub mod ingest;
 pub mod search;
 pub mod thumbs;
 
@@ -60,7 +61,7 @@ pub async fn read_file_field(mut multipart: Multipart) -> Result<Vec<u8>, ApiErr
     Err(ApiError::BadRequest("missing multipart field \"file\"".into()))
 }
 
-fn multipart_error(e: axum::extract::multipart::MultipartError) -> ApiError {
+pub(crate) fn multipart_error(e: axum::extract::multipart::MultipartError) -> ApiError {
     if e.status() == axum::http::StatusCode::PAYLOAD_TOO_LARGE {
         ApiError::PayloadTooLarge
     } else {
