@@ -80,7 +80,9 @@ impl ClipTextEmbedder {
 
 fn load_session(model_path: &str) -> Result<Session> {
     let configure = |e: &dyn std::fmt::Display| anyhow!("configuring ONNX session: {e}");
-    Session::builder()
+    // The session builder keeps its own handle to the environment.
+    let environment = ort::init().build().map_err(|e| configure(&e))?;
+    Session::builder(&environment)
         .map_err(|e| configure(&e))?
         .with_optimization_level(GraphOptimizationLevel::Level3)
         .map_err(|e| configure(&e))?
