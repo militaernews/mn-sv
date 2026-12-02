@@ -71,6 +71,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'newsmix',
 				kind: 'added',
+				text: 'Channels have a category such as News, Milblog, OSINT or Government, and official accounts like ministries or armed forces carry an “Official” badge. Channel pages also show the languages and topics of recent posts and an automated factuality rating, clearly marked as automated and kept apart from the editors’ rating.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Every channel is now listed under a name in Latin letters, with the original title shown on its page. A channel can be filed under several countries, and the statistics, filters and network count it for each of them.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
 				text: 'The channel network groups channels that often forward or mention each other into coloured communities of bubbles with avatars. Tap a bubble to see whom it cites and who cites it, split into forwards and mentions, hide weak links, or browse the communities as a list. Often cited channels outside the Newsmix feeds are shown too, clearly marked.'
 			},
 			{
