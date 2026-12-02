@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { readAccess } from '#lib/server/auth/access.js';
 import { readSession } from '#lib/server/auth/auth.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import {
@@ -9,7 +10,7 @@ import {
 	listFwdLinks,
 	type FwdLink
 } from '#lib/server/data/dataApi.js';
-import { defaultTitle, normalizeTarget } from '#lib/fwd/links.js';
+import { defaultTitle, fwdAuthors, normalizeTarget } from '#lib/fwd/links.js';
 
 // Paid app: access is checked per request, never baked into a static build.
 export const prerender = false;
@@ -25,13 +26,24 @@ const shortBase = () =>
 
 const withShort = (link: FwdLink) => ({ ...link, short: `${shortBase()}/${link.id}` });
 
+/** Every link the viewer owns, newest first: their sign-in's and their MCP pass's. */
+async function ownLinks(cookies: Parameters<typeof readSession>[0]): Promise<FwdLink[]> {
+	const authors = fwdAuthors(authorOf(cookies), readAccess(cookies)?.uid);
+	const lists = await Promise.all(authors.map((author) => listFwdLinks(author)));
+	// The author check keeps the list safe even if the data API ever ignored the filter.
+	return lists
+		.flat()
+		.filter((link) => authors.includes(link.author))
+		.sort((a, b) => b.id - a.id);
+}
+
 export const load: PageServerLoad = async ({ cookies, locals }) => {
 	const author = authorOf(cookies);
 	// Both calls go to the data API. They are streamed so the page (and the form to
 	// create a link) shows at once; the list and the statistics fill in when ready.
 	return {
 		author,
-		links: listFwdLinks(author).then((links) => links.map(withShort)),
+		links: ownLinks(cookies).then((links) => links.map(withShort)),
 		stats: getFwdStats(),
 		requestId: locals.requestId
 	};
@@ -59,12 +71,11 @@ export const actions: Actions = {
 		}
 	},
 	delete: async ({ request, cookies, locals }) => {
-		const author = authorOf(cookies);
 		const id = Number((await request.formData()).get('id'));
 		if (!Number.isInteger(id) || id <= 0) return fail(400, { error: 'fwdError' as const });
 		// The data API deletes by id alone, so only let people delete their own links.
-		const own = await listFwdLinks(author);
-		if (!author || !own.some((link) => link.id === id)) {
+		const own = await ownLinks(cookies);
+		if (!own.some((link) => link.id === id)) {
 			return fail(403, { error: 'fwdNotYours' as const });
 		}
 		try {

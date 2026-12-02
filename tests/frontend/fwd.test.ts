@@ -3,10 +3,18 @@ import {
 	defaultTitle,
 	fillDays,
 	filterLinks,
+	fwdAuthors,
 	normalizeTarget
 } from '../../frontend/src/lib/fwd/links.js';
 
 describe('fwd helpers', () => {
+	test('fwdAuthors adds the MCP pass author and never an empty one', () => {
+		expect(fwdAuthors('a@b.org', 42)).toEqual(['a@b.org', 'mcp:42']);
+		expect(fwdAuthors('', 42)).toEqual(['mcp:42']);
+		expect(fwdAuthors('  ', null)).toEqual([]);
+		expect(fwdAuthors('123', undefined)).toEqual(['123']);
+	});
+
 	test('normalizeTarget accepts http(s) and bare domains only', () => {
 		expect(normalizeTarget('https://example.com/a')).toBe('https://example.com/a');
 		expect(normalizeTarget('  example.com/a?b=1 ')).toBe('https://example.com/a?b=1');
