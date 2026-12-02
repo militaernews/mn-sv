@@ -19,7 +19,6 @@
 	import IconSearch from '~icons/lucide/search';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { call, problem } from '#lib/litfass/api.js';
@@ -248,12 +247,8 @@
 	<SeoHead title={t('managerTitle')} description={t('introText')} path="/litfass" />
 
 	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-		<ToolHeader
-			image="/img/litfass.webp"
-			eyebrow="litfass"
-			title={t('managerTitle')}
-			purpose={t('managerPurpose')}
-		>
+		<h1 class="sr-only">{t('managerTitle')}</h1>
+		<div class="flex flex-wrap justify-end gap-2">
 			<a class="btn min-h-11 rounded-full btn-outline btn-sm" href="/docs/litfass">
 				<IconBookOpen class="size-4" aria-hidden="true" />
 				{t('guide')}
@@ -264,7 +259,7 @@
 					{t('newAdvert')}
 				</a>
 			{/if}
-		</ToolHeader>
+		</div>
 
 		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass">
 			{#if me}
