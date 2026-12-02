@@ -309,7 +309,6 @@ export const PROJECTS: Project[] = [
 		kind: 'tool',
 		image: '/img/litfass.webp',
 		href: '/litfass',
-		requiresLogin: true,
 		text: {
 			de: {
 				name: 'litfass',
