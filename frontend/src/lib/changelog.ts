@@ -56,6 +56,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'newsmix',
 				kind: 'added',
+				text: 'Channel pages show how engaged a channel’s audience is: reach rate (ERR), reach after 24 hours (ERR24) and interaction rate (ER), each compared with the previous week or month, with a chart by day, week or month. The stats page ranks the sources by engagement.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
 				text: 'The Newsmix stats page now shows how big Newsmix is: tracked sources and their audience, posts collected and sent to each feed, what the sources posted over the last 30 days, the most active sources, covered regions and languages, our channels’ subscriber trends and often shared channels Newsmix does not follow yet.'
 			},
 			{
