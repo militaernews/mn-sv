@@ -93,7 +93,6 @@
 
 		<Gate
 			signedIn={data.signedIn}
-			hasTelegram={data.hasTelegram}
 			configured={data.configured}
 			next="/litfass/new"
 		>

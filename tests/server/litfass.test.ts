@@ -1,7 +1,7 @@
 /** The litfass bridge: public pass-through and the manager call made on behalf of the viewer. */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { ANONYMOUS, type Viewer } from '#lib/rights.js';
-import { callAsViewer, forward, telegramUid, type LitfassEnv } from '#lib/server/litfass.js';
+import { callAsViewer, forward, litfassUid, telegramUid, type LitfassEnv } from '#lib/server/litfass.js';
 import { POST as managerPost } from '../../frontend/src/routes/api/litfass/+server.js';
 
 const ENV: LitfassEnv = { origin: 'https://ads.example.test', siteToken: 'site-secret' };
@@ -67,6 +67,19 @@ describe('telegramUid', () => {
 		expect(telegramUid(ANONYMOUS)).toBeNull();
 		expect(telegramUid({ ...telegramViewer, sub: 'not-a-number' })).toBeNull();
 		expect(telegramUid(undefined)).toBeNull();
+	});
+});
+
+describe('litfassUid', () => {
+	test('Telegram keeps its id; Google gets a stable negative id', () => {
+		expect(litfassUid(telegramViewer)).toBe(4242);
+		const google = litfassUid(googleViewer)!;
+		expect(google).toBeLessThan(0);
+		expect(Number.isSafeInteger(google)).toBe(true);
+		expect(litfassUid({ ...googleViewer })).toBe(google);
+		expect(litfassUid({ ...googleViewer, sub: 'someone-else' })).not.toBe(google);
+		expect(litfassUid(ANONYMOUS)).toBeNull();
+		expect(litfassUid(undefined)).toBeNull();
 	});
 });
 
@@ -158,13 +171,17 @@ describe('callAsViewer', () => {
 		expect(JSON.parse(seen[0].body)).toEqual({ action: 'me' });
 	});
 
-	test('signed-out, Google-only and unconfigured calls never reach the server', async () => {
+	test('Google sign-ins reach the server with their site id', async () => {
+		stubFetch();
+		const response = await callAsViewer(googleViewer, { action: 'me' }, ENV);
+		expect(response.status).toBe(200);
+		expect(seen[0].headers.get('x-litfass-uid')).toBe(String(litfassUid(googleViewer)));
+	});
+
+	test('signed-out and unconfigured calls never reach the server', async () => {
 		stubFetch();
 		const anonymous = await callAsViewer(ANONYMOUS, { action: 'me' }, ENV);
 		expect(anonymous.status).toBe(401);
-		const google = await callAsViewer(googleViewer, { action: 'me' }, ENV);
-		expect(google.status).toBe(403);
-		expect(await google.json()).toEqual({ ok: false, error: 'telegram_required' });
 		const noToken = await callAsViewer(telegramViewer, { action: 'me' }, { ...ENV, siteToken: '' });
 		expect(noToken.status).toBe(503);
 		expect(seen).toHaveLength(0);

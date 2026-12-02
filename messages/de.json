@@ -996,9 +996,6 @@
 	"litfassTabsStats": "Statistik",
 	"litfassTaskField": "Pflicht-Task (Kanal beitreten)",
 	"litfassTaskHint": "Der Bot muss Mitglied dieses Kanals sein, damit der Beitritt geprüft werden kann.",
-	"litfassTelegramSignIn": "Mit Telegram anmelden",
-	"litfassTelegramText": "litfass verknüpft Anzeigen, Werbeplätze und Stars mit deinem Telegram-Konto. Du bist mit Google angemeldet, daher gibt es kein Telegram-Konto, das wir nutzen können. Melde dich stattdessen mit Telegram an oder verwalte deine Anzeigen im Bot.",
-	"litfassTelegramTitle": "Telegram-Anmeldung nötig",
 	"litfassTextColor": "Text",
 	"litfassTitleLabel": "Titel",
 	"litfassTopCampaigns": "Top-Kampagnen",
@@ -1230,5 +1227,6 @@
 	"adminCollectorsInvalidSource": "Das ist keine gültige Quelle.",
 	"adminCollectorsNoneSelected": "Wähle mindestens eine Quelle aus.",
 	"adminCollectorsTooMany": "Verschiebe höchstens 1000 Quellen auf einmal.",
-	"adminCollectorsInvalidAccount": "Wähle das Konto, zu dem die Quellen sollen."
+	"adminCollectorsInvalidAccount": "Wähle das Konto, zu dem die Quellen sollen.",
+	"litfassStarsNeedTelegram": "Stars kaufst du über den Telegram-Bot; melde dich dafür mit Telegram an."
 }
