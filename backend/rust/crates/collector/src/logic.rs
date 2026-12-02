@@ -390,9 +390,20 @@ pub fn chats_caption(account: &str, user_id: i64, entries: &[ChatEntry], premium
     ))
 }
 
+/// Whether a crawled chat is the source itself (a username can be taken over by another channel).
+pub fn same_channel(found_id: i64, source_id: i64) -> bool {
+    found_id == source_id
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn same_channel_rejects_reused_username() {
+        assert!(same_channel(-1001, -1001));
+        assert!(!same_channel(-1002, -1001));
+    }
     use chrono::{Duration, TimeZone};
 
     #[test]

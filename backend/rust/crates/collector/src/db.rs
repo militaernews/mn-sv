@@ -444,6 +444,14 @@ pub async fn store_crawl(db: &Db, source_id: i64, profile: &Profile, summary: &S
     .bind(profile.fake)
     .execute(&mut *tx)
     .await?;
+    if let Some(username) = profile.username.as_deref() {
+        // Renamed channels: later lookups by username must find this channel, not a newcomer.
+        sqlx::query("UPDATE sources SET username = $2 WHERE channel_id = $1 AND username IS DISTINCT FROM $2")
+            .bind(source_id)
+            .bind(username)
+            .execute(&mut *tx)
+            .await?;
+    }
     for (day, (posts, forwards)) in &summary.daily {
         sqlx::query(
             "INSERT INTO mn_source_posts_daily (channel_id, day, posts, forwards) VALUES ($1, $2, $3, $4)
@@ -487,6 +495,20 @@ pub async fn store_crawl(db: &Db, source_id: i64, profile: &Profile, summary: &S
     .bind(profile.description.as_deref())
     .execute(&mut *tx)
     .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Drops a source's crawled profile, daily counts and links (they may belong to another channel).
+pub async fn forget(db: &Db, source_id: i64) -> Result<()> {
+    let mut tx = db.begin().await?;
+    for sql in [
+        "DELETE FROM mn_source_profiles WHERE channel_id = $1",
+        "DELETE FROM mn_source_posts_daily WHERE channel_id = $1",
+        "DELETE FROM mn_source_links WHERE from_channel_id = $1",
+    ] {
+        sqlx::query(sql).bind(source_id).execute(&mut *tx).await?;
+    }
     tx.commit().await?;
     Ok(())
 }
