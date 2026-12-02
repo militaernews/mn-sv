@@ -195,11 +195,7 @@
 			{/if}
 		</ToolHeader>
 
-		<Gate
-			signedIn={data.signedIn}
-			configured={data.configured}
-			next="/litfass"
-		>
+		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass">
 			{#if me}
 				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
 					<span class="text-[var(--muted)]">

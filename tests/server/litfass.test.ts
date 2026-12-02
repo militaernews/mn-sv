@@ -1,7 +1,13 @@
 /** The litfass bridge: public pass-through and the manager call made on behalf of the viewer. */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { ANONYMOUS, type Viewer } from '#lib/rights.js';
-import { callAsViewer, forward, litfassUid, telegramUid, type LitfassEnv } from '#lib/server/litfass.js';
+import {
+	callAsViewer,
+	forward,
+	litfassUid,
+	telegramUid,
+	type LitfassEnv
+} from '#lib/server/litfass.js';
 import { POST as managerPost } from '../../frontend/src/routes/api/litfass/+server.js';
 
 const ENV: LitfassEnv = { origin: 'https://ads.example.test', siteToken: 'site-secret' };
