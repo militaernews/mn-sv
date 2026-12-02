@@ -39,6 +39,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-02',
 		changes: [
 			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Editor invite links show the right expiry date and can be used again; they had been treated as expired since 1970.'
+			},
+			{
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Channel pages show when a channel started and, for private channels, an invite link taken from the channel’s own posts with the date it was last checked. The audience of our own channels shows their logos and links to them.'
