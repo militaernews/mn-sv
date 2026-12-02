@@ -15,6 +15,7 @@
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import ChannelCard from '#lib/newsmix/components/ChannelCard.svelte';
 	import CitationFlow from '#lib/newsmix/components/CitationFlow.svelte';
+	import EngagementPanel from '#lib/newsmix/components/EngagementPanel.svelte';
 	import FavoriteButton from '#lib/newsmix/components/FavoriteButton.svelte';
 	import { full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
@@ -223,6 +224,15 @@
 			{m.nmChannelId()} <span class="font-mono">{channel.channelId}</span>
 		</p>
 	</section>
+
+	{#if data.engagement}
+		<EngagementPanel
+			series={data.engagement.series}
+			since={data.engagement.since}
+			since24={data.engagement.since24}
+			summary={data.engagement.summary}
+		/>
+	{/if}
 
 	<section class="tg-panel p-5" aria-labelledby="nm-citations">
 		<h2 id="nm-citations" class="nm-section-title">{m.nmCitationsTitle()}</h2>
