@@ -1,3 +1,4 @@
+use crate::collection::DEFAULT_COLLECTION;
 use crate::types::{MediaItem, MediaKind, NewMediaItem, NewSighting, Sighting, WatchedChannel};
 use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
@@ -70,9 +71,54 @@ struct WatchedChannelRow {
     last_message_id: i64,
 }
 
-/// Number of indexed media items, shown next to the collection in the selector.
-pub async fn media_count(pool: &PgPool) -> Result<i64> {
-    Ok(sqlx::query_scalar("select count(*) from media_items").fetch_one(pool).await?)
+/// Number of media items per collection, for the selector. The default collection is always
+/// listed, also while it is empty.
+pub async fn collection_counts(pool: &PgPool) -> Result<Vec<(String, i64)>> {
+    let mut rows: Vec<(String, i64)> = sqlx::query_as(
+        "select coalesce(s.collection, $1) as name, count(distinct i.id)
+         from media_items i left join media_sightings s on s.media_item_id = i.id
+         group by 1 order by 1",
+    )
+    .bind(DEFAULT_COLLECTION)
+    .fetch_all(pool)
+    .await?;
+    if !rows.iter().any(|(name, _)| name == DEFAULT_COLLECTION) {
+        rows.insert(0, (DEFAULT_COLLECTION.to_string(), 0));
+    }
+    Ok(rows)
+}
+
+/// The subset of `item_ids` that belongs to `collection`.
+pub async fn items_in_collection(pool: &PgPool, item_ids: &[i64], collection: &str) -> Result<Vec<i64>> {
+    if item_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    // Membership as described in `crate::collection`: a sighting in the collection, or no
+    // sighting at all for the default collection ($3).
+    Ok(sqlx::query_scalar(
+        "select i.id from media_items i
+         where i.id = any($1)
+           and (exists(select 1 from media_sightings s where s.media_item_id = i.id and s.collection = $2)
+                or ($2 = $3 and not exists(select 1 from media_sightings s where s.media_item_id = i.id)))",
+    )
+    .bind(item_ids)
+    .bind(collection)
+    .bind(DEFAULT_COLLECTION)
+    .fetch_all(pool)
+    .await?)
+}
+
+/// An item's embedding id and the distinct collections of its sightings, for the vector payload.
+pub async fn item_collections(pool: &PgPool, item_id: i64) -> Result<(Uuid, Vec<String>)> {
+    let embedding_id: Uuid =
+        sqlx::query_scalar("select embedding_id from media_items where id = $1").bind(item_id).fetch_one(pool).await?;
+    let collections = sqlx::query_scalar(
+        "select distinct collection from media_sightings where media_item_id = $1 order by collection",
+    )
+    .bind(item_id)
+    .fetch_all(pool)
+    .await?;
+    Ok((embedding_id, collections))
 }
 
 pub async fn find_item_by_dhash(pool: &PgPool, dhash: i64, frame_offset_ms: Option<i64>) -> Result<Option<i64>> {
@@ -110,8 +156,8 @@ pub async fn insert_sightings(pool: &PgPool, sightings: &[NewSighting]) -> Resul
     let mut tx = pool.begin().await?;
     for s in sightings {
         sqlx::query(
-            "insert into media_sightings (media_item_id, channel_id, channel_username, message_id, is_backup_channel, posted_at)
-             values ($1, $2, $3, $4, $5, $6)
+            "insert into media_sightings (media_item_id, channel_id, channel_username, message_id, is_backup_channel, posted_at, collection)
+             values ($1, $2, $3, $4, $5, $6, $7)
              on conflict (channel_id, message_id, media_item_id) do nothing",
         )
         .bind(s.media_item_id)
@@ -120,6 +166,7 @@ pub async fn insert_sightings(pool: &PgPool, sightings: &[NewSighting]) -> Resul
         .bind(s.message_id)
         .bind(s.is_backup_channel)
         .bind(s.posted_at)
+        .bind(&s.collection)
         .execute(&mut *tx)
         .await?;
     }
@@ -218,15 +265,21 @@ pub async fn item_ids_by_embedding_ids(pool: &PgPool, embedding_ids: &[Uuid]) ->
 }
 
 /// Full-text search over caption + OCR text; `query` uses web-search syntax (quotes, `-word`, `or`).
-pub async fn search_caption_fts(pool: &PgPool, query: &str, limit: i64) -> Result<Vec<i64>> {
+/// With a `collection`, only items of that collection are returned.
+pub async fn search_caption_fts(pool: &PgPool, query: &str, limit: i64, collection: Option<&str>) -> Result<Vec<i64>> {
     Ok(sqlx::query_scalar(
-        "select id from media_items, websearch_to_tsquery('simple', $1) q
-         where search_vec @@ q
-         order by ts_rank(search_vec, q) desc, id desc
+        "select i.id from media_items i, websearch_to_tsquery('simple', $1) q
+         where i.search_vec @@ q
+           and ($3::text is null
+                or exists(select 1 from media_sightings s where s.media_item_id = i.id and s.collection = $3)
+                or ($3 = $4 and not exists(select 1 from media_sightings s where s.media_item_id = i.id)))
+         order by ts_rank(i.search_vec, q) desc, i.id desc
          limit $2",
     )
     .bind(query)
     .bind(limit)
+    .bind(collection)
+    .bind(DEFAULT_COLLECTION)
     .fetch_all(pool)
     .await?)
 }

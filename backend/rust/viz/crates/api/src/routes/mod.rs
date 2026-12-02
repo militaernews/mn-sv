@@ -6,9 +6,9 @@ pub mod thumbs;
 
 use axum::extract::Multipart;
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use viz_core::types::{Link, SearchHit};
-use viz_core::{db, hash, storage};
+use viz_core::{collection, db, hash, storage};
 
 use crate::error::ApiError;
 use crate::state::AppState;
@@ -23,11 +23,26 @@ const MAX_DISTANCE_CAP: u32 = 16;
 pub struct HashParams {
     /// Hamming radius for the perceptual hash match (default 8, capped at 16).
     pub max_distance: Option<u32>,
+    pub collection: Option<String>,
 }
 
 impl HashParams {
     pub fn max_distance(&self) -> u32 {
         self.max_distance.unwrap_or(hash::DEFAULT_MAX_DISTANCE).min(MAX_DISTANCE_CAP)
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CollectionParams {
+    pub collection: Option<String>,
+}
+
+/// The `?collection=` a search is limited to; absent or empty searches every collection.
+pub fn collection_param(raw: Option<&str>) -> Result<Option<&str>, ApiError> {
+    match raw.map(str::trim).filter(|name| !name.is_empty()) {
+        None => Ok(None),
+        Some(name) if collection::is_valid_name(name) => Ok(Some(name)),
+        Some(_) => Err(ApiError::BadRequest("invalid collection".into())),
     }
 }
 
@@ -75,6 +90,16 @@ impl Ranked {
         self.order.is_empty()
     }
 
+    pub fn ids(&self) -> &[i64] {
+        &self.order
+    }
+
+    /// Drops every item not in `keep`.
+    pub fn retain(&mut self, keep: &HashSet<i64>) {
+        self.order.retain(|id| keep.contains(id));
+        self.scores.retain(|id, _| keep.contains(id));
+    }
+
     pub fn into_sorted(self) -> Vec<(i64, f32)> {
         let mut ranked: Vec<(i64, f32)> = self.order.iter().map(|id| (*id, self.scores[id])).collect();
         ranked.sort_by(|a, b| b.1.total_cmp(&a.1));
@@ -83,9 +108,26 @@ impl Ranked {
     }
 }
 
+/// Keeps only the items of `collection` (no-op without one).
+pub async fn restrict(state: &AppState, ranked: &mut Ranked, collection: Option<&str>) -> Result<(), ApiError> {
+    let Some(collection) = collection else { return Ok(()) };
+    if ranked.is_empty() {
+        return Ok(());
+    }
+    let keep: HashSet<i64> =
+        db::items_in_collection(&state.pool, ranked.ids(), collection).await?.into_iter().collect();
+    ranked.retain(&keep);
+    Ok(())
+}
+
 /// Adds the Qdrant neighbours of `vector` to `ranked`, scored by cosine similarity.
-pub async fn add_vector_hits(state: &AppState, vector: Vec<f32>, ranked: &mut Ranked) -> Result<(), ApiError> {
-    let neighbours = state.vectors.search(vector, VECTOR_CANDIDATES).await?;
+pub async fn add_vector_hits(
+    state: &AppState,
+    vector: Vec<f32>,
+    ranked: &mut Ranked,
+    collection: Option<&str>,
+) -> Result<(), ApiError> {
+    let neighbours = state.vectors.search(vector, VECTOR_CANDIDATES, collection).await?;
     let ids: Vec<_> = neighbours.iter().map(|(id, _)| *id).collect();
     let item_ids = db::item_ids_by_embedding_ids(&state.pool, &ids).await?;
     for (embedding_id, score) in neighbours {
@@ -129,8 +171,27 @@ mod tests {
     }
 
     #[test]
+    fn ranked_retain_drops_other_items() {
+        let mut ranked = Ranked::default();
+        ranked.add(1, 0.5);
+        ranked.add(2, 0.9);
+        ranked.add(3, 0.7);
+        ranked.retain(&HashSet::from([1, 3]));
+        assert_eq!(ranked.ids(), &[1, 3]);
+        assert_eq!(ranked.into_sorted(), vec![(3, 0.7), (1, 0.5)]);
+    }
+
+    #[test]
     fn max_distance_is_capped() {
-        assert_eq!(HashParams { max_distance: None }.max_distance(), hash::DEFAULT_MAX_DISTANCE);
-        assert_eq!(HashParams { max_distance: Some(64) }.max_distance(), MAX_DISTANCE_CAP);
+        assert_eq!(HashParams { max_distance: None, collection: None }.max_distance(), hash::DEFAULT_MAX_DISTANCE);
+        assert_eq!(HashParams { max_distance: Some(64), collection: None }.max_distance(), MAX_DISTANCE_CAP);
+    }
+
+    #[test]
+    fn collection_param_is_optional_and_validated() {
+        assert_eq!(collection_param(None).unwrap(), None);
+        assert_eq!(collection_param(Some(" ")).unwrap(), None);
+        assert_eq!(collection_param(Some("newsmix")).unwrap(), Some("newsmix"));
+        assert!(collection_param(Some("News Mix")).is_err());
     }
 }

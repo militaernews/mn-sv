@@ -10,10 +10,10 @@ use qdrant_client::Qdrant;
 use qdrant_client::qdrant::value::Kind;
 use qdrant_client::qdrant::{ScrollPointsBuilder, Value};
 use std::collections::HashMap;
+use viz_core::collection::DEFAULT_COLLECTION;
 use viz_core::db;
+use viz_core::index::Indexer;
 use viz_core::types::NewSighting;
-
-use crate::pipeline::Indexer;
 
 const PAGE_SIZE: u32 = 64;
 
@@ -69,19 +69,18 @@ pub async fn import(indexer: &Indexer, qdrant_url: &str, collection: &str) -> Re
 }
 
 async fn import_point(indexer: &Indexer, point: LegacyPoint) -> Result<()> {
-    let media_item_id = indexer.index_visual(None, None, point.image).await?;
-    db::insert_sightings(
-        &indexer.pool,
-        &[NewSighting {
+    let media_item_id = indexer.index_visual(None, None, point.image, DEFAULT_COLLECTION).await?.item_id;
+    indexer
+        .record_sightings(&[NewSighting {
             media_item_id,
             channel_id: point.channel_id,
             channel_username: None,
             message_id: point.message_id,
             is_backup_channel: false,
             posted_at: point.posted_at,
-        }],
-    )
-    .await
+            collection: DEFAULT_COLLECTION.to_string(),
+        }])
+        .await
 }
 
 fn parse_point(payload: HashMap<String, Value>) -> Result<LegacyPoint> {
