@@ -54,6 +54,11 @@ export const CHANGELOG: Release[] = [
 				text: 'Newsmix, viz, geo, chart, fwd, socmed, litfass, Tartaros and PTB kit use matching round radar icons now, sharp at any size. The brand page offers all of them as logos and social cards.'
 			},
 			{
+				scope: 'viz',
+				kind: 'added',
+				text: 'The media search can now also search the photos and videos posted in Newsmix channels: pick the newsmix collection. Memes stay the default.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'The docs show each tool’s own logo and colour the code examples. The tool pages for litfass, fwd and socmed start straight with the tool, without the big title box.'
