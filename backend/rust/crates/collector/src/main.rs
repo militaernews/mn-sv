@@ -18,6 +18,7 @@ mod logic;
 mod session;
 mod tasks;
 mod tg;
+mod viz;
 
 use std::path::PathBuf;
 
