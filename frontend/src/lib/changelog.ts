@@ -44,6 +44,11 @@ export const CHANGELOG: Release[] = [
 				text: 'The media search no longer shows an error page when a search returned the same picture twice'
 			},
 			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'The media search opens again when tags from your last search are remembered'
+			},
+			{
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The engagement section is simpler: pick ERR, ER or ERR24 by tapping its figure, and one timespan switch (7 days, 30 days, 90 days or a year) sets both the figures and the chart.'
