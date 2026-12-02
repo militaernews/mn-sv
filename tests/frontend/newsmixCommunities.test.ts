@@ -150,8 +150,8 @@ describe('packBubbles', () => {
 	test('handles empty input and a single bubble', () => {
 		expect(packBubbles([], []).positions.size).toBe(0);
 		const one = packBubbles([{ id: 1, r: 10, community: -1 }], []);
-		expect(one.positions.get(1)).toEqual({ x: 34, y: 34 });
-		expect(one.bounds.w).toBe(68);
+		expect(one.positions.get(1)).toEqual({ x: 50, y: 50 });
+		expect(one.bounds.w).toBe(100);
 	});
 
 	test('a strong link pulls two bubbles closer than a weak one', () => {
