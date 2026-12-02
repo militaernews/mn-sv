@@ -5,7 +5,6 @@
 	import IconCheck from '~icons/lucide/check';
 	import IconTrash2 from '~icons/lucide/trash-2';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import AdFields from '#lib/litfass/AdFields.svelte';
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
@@ -81,12 +80,7 @@
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{t('backToManager')}
 		</a>
-		<ToolHeader
-			image="/img/litfass.webp"
-			eyebrow="litfass"
-			title={t('editAdvertPage')}
-			purpose={id}
-		/>
+		<h1 class="sr-only">{t('editAdvertPage')}</h1>
 
 		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass/ad/{id}">
 			{#if draft}

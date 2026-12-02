@@ -8,7 +8,6 @@
 	import IconX from '~icons/lucide/x';
 	import IconHistory from '~icons/lucide/history';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import ToolCard from '#lib/socmed/ToolCard.svelte';
 	import PageIcon from '#lib/socmed/PageIcon.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -119,13 +118,7 @@
 	<SeoHead title={m.socmedTitle()} description={m.socmedText()} path="/socmed" />
 
 	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<ToolHeader
-			image="/img/socmed.svg"
-			eyebrow="socmed"
-			title={m.socmedTitle()}
-			purpose={m.socmedText()}
-			note={m.socmedStats({ tools: totalTools, pages: pages.length })}
-		/>
+		<h1 class="sr-only">{m.socmedTitle()}</h1>
 
 		<div class="mt-6 grid gap-6 lg:grid-cols-2">
 			<section
