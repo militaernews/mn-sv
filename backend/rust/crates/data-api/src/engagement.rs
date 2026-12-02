@@ -25,6 +25,10 @@ const RANKING_DAYS: i64 = 30;
 /// The channel summary compares two 30-day windows, so read at least this many days.
 const MIN_FETCH_DAYS: i64 = 2 * RANKING_DAYS;
 const MAX_DAYS: i64 = 365;
+/// The ranking leaves out tiny channels, whose ERR is noise (old posts shared widely
+/// reach far more readers than a handful of subscribers).
+const RANKING_MIN_SUBSCRIBERS: i64 = 1_000;
+const RANKING_MIN_POSTS: i64 = 5;
 
 /// Posts published on one day (UTC), summed.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -223,6 +227,7 @@ pub async fn ranking(state: &AppState) -> ApiResult<Response> {
             let f = figures(&channel.days.iter().collect::<Vec<_>>());
             (id, channel, f)
         })
+        .filter(|(_, channel, f)| ranked(channel.days.iter().rev().find_map(|day| day.subscribers), f.posts))
         .collect();
     list.sort_by(|a, b| b.2.err.unwrap_or(-1.0).total_cmp(&a.2.err.unwrap_or(-1.0)));
     let channels: Vec<Value> = list
@@ -234,6 +239,11 @@ pub async fn ranking(state: &AppState) -> ApiResult<Response> {
         })
         .collect();
     Ok(http::ok(json!({"days": RANKING_DAYS, "channels": channels})))
+}
+
+/// Whether a channel is big and active enough to be ranked. Pure.
+fn ranked(subscribers: Option<i64>, posts: i64) -> bool {
+    subscribers.is_some_and(|s| s >= RANKING_MIN_SUBSCRIBERS) && posts >= RANKING_MIN_POSTS
 }
 
 #[cfg(test)]
@@ -283,5 +293,13 @@ mod tests {
         assert!((previous.err.unwrap() - 10.0).abs() < 1e-9);
         let (_, before) = compare(&days, 7, 7);
         assert_eq!(before.err, None);
+    }
+
+    #[test]
+    fn ranking_skips_tiny_channels() {
+        assert!(!ranked(Some(35), 9));
+        assert!(!ranked(None, 50));
+        assert!(!ranked(Some(5_000), 2));
+        assert!(ranked(Some(5_000), 9));
     }
 }
