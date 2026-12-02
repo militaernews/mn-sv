@@ -29,7 +29,18 @@ fn link_json(row: &sqlx::postgres::PgRow) -> Value {
         "target": row.get::<String, _>("target"),
         "title": row.get::<String, _>("title"),
         "createdAt": row.get::<i64, _>("created_at"),
+        "clicks": row.try_get::<i64, _>("clicks").unwrap_or(0),
     })
+}
+
+/// The `author` filter of a request, when one is given.
+fn author(query: &Params) -> Option<&str> {
+    query.get("author").map(|value| value.trim()).filter(|value| !value.is_empty())
+}
+
+/// `$1` of the author-scoped statements: the author, or NULL for every link.
+fn author_param(author: Option<&str>) -> Vec<Value> {
+    vec![author.map_or(Value::Null, |author| json!(author))]
 }
 
 /// Public short link. Records the click and redirects to the stored target.
@@ -74,26 +85,16 @@ pub async fn redirect(
     Redirect::temporary(&target).into_response()
 }
 
-/// List links, optionally filtered by author.
+/// List links with their click counts, optionally filtered by author.
 pub async fn list(State(state): State<Arc<AppState>>, Query(query): Query<Params>) -> ApiResult<Response> {
-    let rows = match query.get("author") {
-        Some(author) if !author.is_empty() => {
-            all(
-                &state,
-                "select id, author, target, title, created_at from mn_fwd_links where author = $1 order by id desc",
-                vec![json!(author)],
-            )
-            .await?
-        }
-        _ => {
-            all(
-                &state,
-                "select id, author, target, title, created_at from mn_fwd_links order by id desc",
-                vec![],
-            )
-            .await?
-        }
-    };
+    let rows = all(
+        &state,
+        "select l.id, l.author, l.target, l.title, l.created_at,
+                (select count(*) from mn_fwd_clicks c where c.link_id = l.id)::bigint as clicks
+         from mn_fwd_links l where $1::text is null or l.author = $1 order by l.id desc",
+        author_param(author(&query)),
+    )
+    .await?;
     Ok(http::ok(json!({
         "links": rows.iter().map(link_json).collect::<Vec<_>>()
     })))
@@ -132,30 +133,40 @@ pub async fn delete(State(state): State<Arc<AppState>>, Path(id): Path<i64>) -> 
     }
 }
 
-/// Aggregate click statistics for the fwd dashboard.
-pub async fn stats(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
+/// Aggregate click statistics for the fwd dashboard; `author` limits them to one author's links.
+pub async fn stats(State(state): State<Arc<AppState>>, Query(query): Query<Params>) -> ApiResult<Response> {
+    let author = author(&query);
     let totals = all(
         &state,
-        "select count(*)::bigint as links, (select count(*) from mn_fwd_clicks)::bigint as clicks from mn_fwd_links",
-        vec![],
+        "select count(*)::bigint as links,
+                (select count(*) from mn_fwd_clicks c join mn_fwd_links l on l.id = c.link_id
+                 where $1::text is null or l.author = $1)::bigint as clicks
+         from mn_fwd_links where $1::text is null or author = $1",
+        author_param(author),
     )
     .await?;
     let per_day = all(
         &state,
-        "select to_char(to_timestamp(accessed_at / 1000.0), 'YYYY-MM-DD') as day, count(*)::bigint as clicks from mn_fwd_clicks group by day order by day desc limit 14",
-        vec![],
+        "select to_char(to_timestamp(c.accessed_at / 1000.0), 'YYYY-MM-DD') as day, count(*)::bigint as clicks
+         from mn_fwd_clicks c join mn_fwd_links l on l.id = c.link_id
+         where $1::text is null or l.author = $1 group by day order by day desc limit 14",
+        author_param(author),
     )
     .await?;
     let top = all(
         &state,
-        "select l.id, l.title, l.target, count(c.id)::bigint as clicks from mn_fwd_links l left join mn_fwd_clicks c on c.link_id = l.id group by l.id, l.title, l.target order by clicks desc limit 10",
-        vec![],
+        "select l.id, l.title, l.target, count(c.id)::bigint as clicks from mn_fwd_links l
+         left join mn_fwd_clicks c on c.link_id = l.id where $1::text is null or l.author = $1
+         group by l.id, l.title, l.target order by clicks desc limit 10",
+        author_param(author),
     )
     .await?;
     let recent = all(
         &state,
-        "select c.link_id, c.address, c.accessed_at, l.title from mn_fwd_clicks c join mn_fwd_links l on l.id = c.link_id order by c.accessed_at desc limit 20",
-        vec![],
+        "select c.link_id, c.address, c.accessed_at, l.title from mn_fwd_clicks c
+         join mn_fwd_links l on l.id = c.link_id where $1::text is null or l.author = $1
+         order by c.accessed_at desc limit 20",
+        author_param(author),
     )
     .await?;
     Ok(http::ok(json!({
