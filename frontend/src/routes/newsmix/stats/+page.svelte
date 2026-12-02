@@ -75,6 +75,45 @@
 	}
 	const signed = (value: number) => `${value > 0 ? '+' : ''}${full(value, locale)}`;
 
+	/** Engagement ranking: sortable by any figure, best first. */
+	type EngagementKey = 'err' | 'err24' | 'er' | 'subscribers';
+	const ENGAGEMENT_COLUMNS: { key: EngagementKey; label: () => string; title: () => string }[] = [
+		{ key: 'subscribers', label: m.nmSubscribers, title: m.nmSubscribers },
+		{ key: 'err', label: m.nmEngErr, title: m.nmEngErrName },
+		{ key: 'err24', label: m.nmEngErr24, title: m.nmEngErr24Name },
+		{ key: 'er', label: m.nmEngEr, title: m.nmEngErName }
+	];
+	const ENGAGEMENT_TOP = 15;
+	let engagementSort = $state<{ key: EngagementKey; descending: boolean }>({
+		key: 'err',
+		descending: true
+	});
+	let engagementAll = $state(false);
+	const engagementRows = $derived.by(() => {
+		const { key, descending } = engagementSort;
+		const rows = [...data.engagement.channels].sort((a, b) => {
+			// Missing figures always go last.
+			const x = a[key];
+			const y = b[key];
+			if (x == null || y == null) return Number(x == null) - Number(y == null);
+			return descending ? y - x : x - y;
+		});
+		return engagementAll ? rows : rows.slice(0, ENGAGEMENT_TOP);
+	});
+	function sortEngagement(key: EngagementKey) {
+		engagementSort =
+			engagementSort.key === key
+				? { key, descending: !engagementSort.descending }
+				: { key, descending: true };
+	}
+	const percent = (value: number | null) =>
+		value == null
+			? '—'
+			: new Intl.NumberFormat(locale, {
+					style: 'percent',
+					maximumFractionDigits: value < 1 ? 2 : 1
+				}).format(value / 100);
+
 	const regionLabel = (region: string) =>
 		region ? `${regionFlag(region) ?? ''} ${regionName(region, locale)}`.trim() : m.nmNetNoRegion();
 	const channelHref = (row: { channelId: number; username: string | null }) =>
@@ -260,6 +299,95 @@
 			</div>
 		</section>
 	</div>
+
+	<section class="tg-panel mt-4 p-4" aria-labelledby="stats-engagement">
+		<h2 id="stats-engagement" class="text-lg font-bold">{m.statsEngagement()}</h2>
+		<p class="mt-1 text-xs text-base-content/60">
+			{m.statsEngagementText({ days: data.engagement.days })}
+		</p>
+		{#if data.engagement.channels.length}
+			<!-- The scrollable region must be focusable so keyboard users can scroll it. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div
+				class="mt-2 overflow-x-auto"
+				role="region"
+				tabindex="0"
+				aria-labelledby="stats-engagement-caption"
+			>
+				<table class="table min-w-md table-sm">
+					<caption id="stats-engagement-caption" class="sr-only">
+						{m.statsEngagementCaption({ days: data.engagement.days })}
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col" class="w-6">#</th>
+							<th scope="col">{m.statsChannel()}</th>
+							{#each ENGAGEMENT_COLUMNS as column (column.key)}
+								<th
+									scope="col"
+									class="p-0 text-right"
+									aria-sort={engagementSort.key === column.key
+										? engagementSort.descending
+											? 'descending'
+											: 'ascending'
+										: undefined}
+								>
+									<button
+										type="button"
+										class="inline-flex min-h-6 w-full items-center justify-end gap-1 px-3 py-1.5 font-semibold hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary"
+										title={column.title()}
+										onclick={() => sortEngagement(column.key)}
+									>
+										{column.label()}
+										<span aria-hidden="true" class="w-2 text-[10px]">
+											{engagementSort.key === column.key
+												? engagementSort.descending
+													? '▼'
+													: '▲'
+												: ''}
+										</span>
+									</button>
+								</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each engagementRows as row, i (row.channelId)}
+							<tr>
+								<td class="text-xs text-base-content/50 tabular-nums">{i + 1}</td>
+								<td class="max-w-48 truncate">
+									<a href={channelHref(row)} class="hover:underline">
+										{#if row.bias}<span aria-hidden="true">{regionFlag(row.bias)}</span>{/if}
+										{row.name}
+									</a>
+								</td>
+								<td class="text-right tabular-nums">
+									{row.subscribers == null ? '—' : compact(row.subscribers, locale)}
+								</td>
+								<td class="text-right font-semibold tabular-nums">{percent(row.err)}</td>
+								<td class="text-right tabular-nums">{percent(row.err24)}</td>
+								<td class="text-right tabular-nums">{percent(row.er)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			{#if data.engagement.channels.length > ENGAGEMENT_TOP}
+				<button
+					type="button"
+					class="btn mt-2 btn-ghost btn-sm"
+					aria-expanded={engagementAll}
+					onclick={() => (engagementAll = !engagementAll)}
+				>
+					{engagementAll
+						? m.statsShowFewer()
+						: m.statsShowAll({ count: full(data.engagement.channels.length, locale) })}
+				</button>
+			{/if}
+		{:else}
+			<p class="mt-3 text-sm text-base-content/60">{m.statsEngagementEmpty()}</p>
+		{/if}
+	</section>
 
 	{#if audiences.length}
 		<section class="tg-panel mt-4 p-4" aria-labelledby="stats-audience">
