@@ -99,3 +99,9 @@ def test_badges():
     status = SimpleNamespace(is_verified=True, is_scam=False, is_fake=None)
     assert badges(SimpleNamespace(verification_status=status)) == (True, False, False)
     assert badges(SimpleNamespace()) == (False, False, False)
+
+
+def test_same_channel_rejects_reused_username():
+    from bot.collector.crawl import same_channel
+    assert same_channel(-1001, -1001)
+    assert not same_channel(-1002, -1001)
