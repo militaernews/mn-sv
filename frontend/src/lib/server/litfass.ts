@@ -4,8 +4,10 @@
  * - `forward` passes public requests through unchanged (feeds, media, events, Mini App calls),
  *   so feed URLs that point at this site keep working.
  * - `callAsViewer` is the manager on this site: it vouches for the signed-in user server to
- *   server with `LITFASS_SITE_TOKEN` and their Telegram id. The browser never sees the token.
+ *   server with `LITFASS_SITE_TOKEN` and their litfass id (see `litfassUid`). The browser
+ *   never sees the token.
  */
+import { createHash } from 'node:crypto';
 import type { Viewer } from '#lib/rights.js';
 
 const TIMEOUT_MS = 25_000;
@@ -38,6 +40,18 @@ export function telegramUid(viewer: Viewer | null | undefined): number | null {
 	if (!viewer?.signedIn || viewer.provider !== 'telegram') return null;
 	const uid = Number(viewer.sub);
 	return Number.isSafeInteger(uid) && uid > 0 ? uid : null;
+}
+
+/** The viewer's id on the litfass server: the Telegram user id for Telegram sign-ins, and
+ * for any other account (Google) a stable negative id derived from its provider subject.
+ * Telegram ids are positive, so the two never collide. Null when signed out. */
+export function litfassUid(viewer: Viewer | null | undefined): number | null {
+	const telegram = telegramUid(viewer);
+	if (telegram !== null) return telegram;
+	if (!viewer?.signedIn || !viewer.provider || !viewer.sub) return null;
+	const digest = createHash('sha256').update(`site:${viewer.provider}:${viewer.sub}`).digest();
+	// 48 bits: well inside both Number.MAX_SAFE_INTEGER and the server's 2**53 bound.
+	return -(digest.readUIntBE(0, 6) || 1);
 }
 
 function reply(status: number, error: string): Response {
@@ -89,8 +103,8 @@ export async function callAsViewer(
 	env: LitfassEnv = litfassEnv()
 ): Promise<Response> {
 	if (!viewer.signedIn) return reply(401, 'unauthorized');
-	const uid = telegramUid(viewer);
-	if (uid === null) return reply(403, 'telegram_required');
+	const uid = litfassUid(viewer);
+	if (uid === null) return reply(401, 'unauthorized');
 	if (!env.origin || !env.siteToken) return reply(503, 'api_not_configured');
 	const headers = new Headers({
 		'content-type': 'application/json',

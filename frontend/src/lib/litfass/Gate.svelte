@@ -1,9 +1,8 @@
 <script lang="ts">
 	/** What the litfass pages show before the manager can load: a short intro with a
-	 * sign-in link, a note for accounts without Telegram, or that the server is not set up. */
+	 * sign-in link (Telegram or Google, the site's own login), or that the server is not set up. */
 	import type { Snippet } from 'svelte';
 	import IconLogIn from '~icons/lucide/log-in';
-	import IconSend from '~icons/lucide/send';
 	import IconBookOpen from '~icons/lucide/book-open';
 	import IconMegaphone from '~icons/lucide/megaphone';
 	import IconLayoutGrid from '~icons/lucide/layout-grid';
@@ -12,13 +11,11 @@
 
 	let {
 		signedIn,
-		hasTelegram,
 		configured,
 		next,
 		children
 	}: {
 		signedIn: boolean;
-		hasTelegram: boolean;
 		configured: boolean;
 		next: string;
 		children: Snippet;
@@ -31,7 +28,7 @@
 	];
 </script>
 
-{#if signedIn && hasTelegram && configured}
+{#if signedIn && configured}
 	{@render children()}
 {:else}
 	<section
@@ -61,27 +58,6 @@
 				<a class="btn min-h-11 rounded-full btn-outline btn-sm" href="/docs/litfass">
 					<IconBookOpen class="size-4" aria-hidden="true" />
 					{t('readGuide')}
-				</a>
-			</div>
-		{:else if !hasTelegram}
-			<h2 class="text-lg font-extrabold text-[var(--strong)]">{t('telegramTitle')}</h2>
-			<p class="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{t('telegramText')}</p>
-			<div class="mt-5 flex flex-wrap gap-2">
-				<a
-					class="btn min-h-11 rounded-full btn-primary btn-sm"
-					href={`/login?next=${encodeURIComponent(next)}`}
-					data-sveltekit-reload
-				>
-					<IconSend class="size-4" aria-hidden="true" />
-					{t('telegramSignIn')}
-				</a>
-				<a
-					class="btn min-h-11 rounded-full btn-outline btn-sm"
-					href="https://t.me/litfass_advertisement_bot"
-					target="_blank"
-					rel="noreferrer"
-				>
-					{t('openBot')}
 				</a>
 			</div>
 		{:else}

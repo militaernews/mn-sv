@@ -159,6 +159,11 @@ def test_site_user_needs_the_shared_secret_and_a_numeric_id() -> None:
     assert site_user(site_headers(token="wrong"), "site-secret") is None
     assert site_user(site_headers(uid="abc"), "site-secret") is None
     assert site_user(site_headers(uid="0"), "site-secret") is None
+    assert site_user(site_headers(uid="-0"), "site-secret") is None
+    # Accounts without Telegram (Google) arrive with a negative id derived by the site
+    assert site_user(site_headers(uid="-123456789012"), "site-secret")["user"]["id"] == -123456789012
+    assert site_user(site_headers(uid=str(-(2**53))), "site-secret") is None
+    assert site_user(site_headers(uid="--5"), "site-secret") is None
     assert site_user({"x-litfass-uid": "77"}, "site-secret") is None
     named = site_user(site_headers(**{"x-litfass-username": "bad name!"}), "site-secret")
     assert named["user"]["username"] is None
