@@ -42,7 +42,7 @@ Ein **Werbeplatz** ist eine Stelle, an der Anzeigen erscheinen: eine Gruppe oder
 Sende dem Bot `/register` und kopiere die Feed-URL aus seiner Antwort. Installiere das Paket:
 
 ```sh
-bun add github:militaernews/litfass#v0.2.1
+bun add https://github.com/militaernews/mn-sv/releases/download/litfass-v0.2.1/militaernews-litfass-0.2.1.tgz
 ```
 
 Dann wählst du eine Anzeige und zeigst sie an. Aufrufe und Klicks werden automatisch gemeldet:
@@ -70,7 +70,7 @@ if (ad) {
 ### In deinem eigenen Telegram-Bot
 
 ```sh
-pip install "litfass[telegram] @ https://github.com/militaernews/litfass/archive/refs/tags/v0.2.1.tar.gz#subdirectory=python"
+pip install "litfass[telegram] @ https://github.com/militaernews/mn-sv/releases/download/litfass-v0.2.1/litfass-0.2.1.tar.gz"
 ```
 
 ```python
