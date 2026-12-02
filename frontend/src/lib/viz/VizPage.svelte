@@ -22,6 +22,7 @@
 	import TagsInput from '#lib/viz/components/TagsInput.svelte';
 	import Button from '#lib/viz/components/ui/Button.svelte';
 	import IconButton from '#lib/viz/components/ui/IconButton.svelte';
+	import { onMount } from 'svelte';
 	import { superForm } from 'sveltekit-superforms/client';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -172,7 +173,9 @@
 		}
 	}
 
-	$effect(() => {
+	// Restore once on mount. These write to the form store, so running them inside
+	// an effect that also reads it would loop until Svelte aborts the page.
+	onMount(() => {
 		restoreImage();
 		restoreSearchInputs();
 		restoreLastResults();
@@ -223,7 +226,7 @@
 		try {
 			let response: Response;
 
-			if ($form.searchType === 'tags') {
+			if (searchType === 'tags') {
 				const q = textQuery($form.tags ?? []);
 				if (!q) {
 					throw new Error('No tags provided for tag search');
@@ -268,7 +271,7 @@
 
 			// Save to history
 			await saveToHistory(results, {
-				searchType: $form.searchType,
+				searchType,
 				imageFileName: $form.image?.name || ''
 			});
 		} catch (error) {
@@ -395,6 +398,11 @@
 	// Tag input and media upload sit side by side now (no mode toggle) - either
 	// one satisfies search readiness.
 	const canSearch = $derived(() => hasImage || ($form.tags?.length || 0) > 0);
+	// Tag input and media upload are both visible at once; the backend only
+	// supports one mode per request, so an attached image takes priority. Derived
+	// rather than written to the form store from an effect: such a write re-ran
+	// every effect reading $form and looped until Svelte aborted the page.
+	const searchType = $derived<'image' | 'tags'>(hasImage ? 'image' : 'tags');
 	const missingBoth = $derived(showValidationError && !hasImage && ($form.tags?.length || 0) === 0);
 
 	let inTelegram = $state(false);
@@ -425,16 +433,6 @@
 			loading: isSearching,
 			onClick: performSearch
 		});
-	});
-
-	// Tag input and media upload are both visible at once; the backend only
-	// supports one mode per request, so an attached image takes priority.
-	$effect(() => {
-		if (hasImage) {
-			$form.searchType = 'image';
-		} else if (($form.tags?.length || 0) > 0) {
-			$form.searchType = 'tags';
-		}
 	});
 </script>
 
