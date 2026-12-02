@@ -160,7 +160,9 @@
 		try {
 			const raw = localStorage.getItem(LAST_RESULTS_STORAGE_KEY);
 			if (!raw) return;
-			const results: SearchHit[] = proxyThumbs(JSON.parse(raw));
+			const stored: unknown = JSON.parse(raw);
+			if (!Array.isArray(stored)) return;
+			const results: SearchHit[] = proxyThumbs(stored);
 			if (results.length > 0) {
 				searchResults = results;
 				hasSearched = true;
