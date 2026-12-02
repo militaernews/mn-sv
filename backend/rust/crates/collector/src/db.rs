@@ -1,0 +1,645 @@
+//! Tables and queries of the collector. Same tables and columns as the Python collector, so both
+//! can run against the live database; every statement of the schema is idempotent.
+
+use std::collections::{HashMap, HashSet};
+
+use anyhow::{Context, Result};
+use chrono::{NaiveDate, Utc};
+use mn_core::db::Db;
+use sqlx::Row;
+
+use crate::logic::{AssignedSource, ChatEntry, Reading, Summary};
+
+pub const SCHEMA: &str = r#"
+CREATE TABLE IF NOT EXISTS mn_collector_status (
+    api_id BIGINT PRIMARY KEY,
+    name TEXT,
+    user_id BIGINT,
+    username TEXT,
+    premium BOOLEAN,
+    channels INT,
+    supergroups INT,
+    groups INT,
+    slot_limit INT,
+    sources_assigned INT,
+    sources_active INT,
+    sources_missing INT,
+    missing_sample TEXT,
+    last_error TEXT,
+    updated_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mn_collector_daily (
+    api_id BIGINT NOT NULL,
+    day DATE NOT NULL,
+    posts INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (api_id, day)
+);
+CREATE TABLE IF NOT EXISTS mn_collector_runs (
+    kind TEXT NOT NULL,
+    started_at BIGINT NOT NULL,
+    finished_at BIGINT,
+    done INT,
+    failed INT,
+    added INT,
+    PRIMARY KEY (kind, started_at)
+);
+CREATE TABLE IF NOT EXISTS mn_source_profiles (
+    channel_id BIGINT PRIMARY KEY,
+    title TEXT,
+    username TEXT,
+    description TEXT,
+    subscribers INT,
+    posts_per_day REAL,
+    forward_share REAL,
+    last_post_at BIGINT,
+    crawled_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mn_source_links (
+    from_channel_id BIGINT NOT NULL,
+    to_channel_id BIGINT NOT NULL,
+    to_username TEXT,
+    to_title TEXT,
+    forwards INT NOT NULL DEFAULT 0,
+    mentions INT NOT NULL DEFAULT 0,
+    last_seen BIGINT,
+    PRIMARY KEY (from_channel_id, to_channel_id)
+);
+CREATE INDEX IF NOT EXISTS mn_source_links_to ON mn_source_links (to_channel_id);
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS verified BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS scam BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS fake BOOLEAN;
+CREATE TABLE IF NOT EXISTS mn_source_posts_daily (
+    channel_id BIGINT NOT NULL,
+    day DATE NOT NULL,
+    posts INT NOT NULL,
+    forwards INT NOT NULL,
+    PRIMARY KEY (channel_id, day)
+);
+CREATE TABLE IF NOT EXISTS mn_post_engagement (
+    channel_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    posted_at BIGINT NOT NULL,
+    views INT,
+    reactions INT,
+    forwards INT,
+    updated_at BIGINT,
+    views_24h INT,
+    reactions_24h INT,
+    forwards_24h INT,
+    age_24h INT,
+    PRIMARY KEY (channel_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS mn_post_engagement_time ON mn_post_engagement (channel_id, posted_at);
+ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS is_forward BOOLEAN;
+CREATE TABLE IF NOT EXISTS mn_post_text (
+    channel_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    posted_at BIGINT NOT NULL,
+    text TEXT NOT NULL,
+    language TEXT,
+    topics TEXT[],
+    PRIMARY KEY (channel_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS mn_post_text_time ON mn_post_text (channel_id, posted_at);
+CREATE TABLE IF NOT EXISTS mn_source_subscribers_daily (
+    channel_id BIGINT NOT NULL,
+    day DATE NOT NULL,
+    subscribers INT NOT NULL,
+    PRIMARY KEY (channel_id, day)
+);
+CREATE TABLE IF NOT EXISTS mn_source_backfill (
+    channel_id BIGINT PRIMARY KEY,
+    oldest_id BIGINT,
+    oldest_at BIGINT,
+    posts INT NOT NULL DEFAULT 0,
+    done BOOLEAN NOT NULL DEFAULT FALSE,
+    error TEXT,
+    updated_at BIGINT NOT NULL
+);
+"#;
+
+pub async fn ensure_schema(db: &Db) -> Result<()> {
+    mn_core::db::apply_script(db, SCHEMA).await.context("applying the collector schema")
+}
+
+fn now() -> i64 {
+    Utc::now().timestamp()
+}
+
+fn today() -> NaiveDate {
+    Utc::now().date_naive()
+}
+
+/// A row of `accounts` (the phone number is only needed for an interactive login).
+#[derive(Clone, Debug)]
+pub struct Account {
+    pub api_id: i64,
+    pub api_hash: String,
+    pub name: String,
+    pub phone_number: String,
+}
+
+/// The account named by `key`: its `name` or its `api_id`.
+pub async fn account(db: &Db, key: &str) -> Result<Account> {
+    let row = sqlx::query(
+        "SELECT api_id::bigint AS api_id, api_hash::text AS api_hash, name::text AS name,
+                phone_number::text AS phone_number
+         FROM accounts WHERE name = $1 OR api_id::text = $1 LIMIT 1",
+    )
+    .bind(key)
+    .fetch_optional(db)
+    .await?
+    .with_context(|| format!("no row in accounts with name or api_id {key:?}"))?;
+    Ok(Account {
+        api_id: row.try_get("api_id")?,
+        api_hash: row.try_get("api_hash")?,
+        name: row.try_get("name")?,
+        phone_number: row.try_get::<Option<String>, _>("phone_number")?.unwrap_or_default(),
+    })
+}
+
+/// Active sources assigned to the account: the chats the listener forwards from.
+pub async fn active_source_ids(db: &Db, api_id: i64) -> Result<HashSet<i64>> {
+    let rows = sqlx::query("SELECT channel_id::bigint AS id FROM sources WHERE api_id = $1 AND is_active = TRUE")
+        .bind(api_id)
+        .fetch_all(db)
+        .await?;
+    rows.iter().map(|row| Ok(row.try_get("id")?)).collect()
+}
+
+pub async fn assigned_sources(db: &Db, api_id: i64) -> Result<Vec<AssignedSource>> {
+    let rows = sqlx::query(
+        "SELECT channel_id::bigint AS channel_id, username::text AS username, channel_name::text AS channel_name,
+                COALESCE(is_active, FALSE) AS is_active
+         FROM sources WHERE api_id = $1",
+    )
+    .bind(api_id)
+    .fetch_all(db)
+    .await?;
+    rows.iter()
+        .map(|row| {
+            Ok(AssignedSource {
+                channel_id: row.try_get("channel_id")?,
+                username: row.try_get("username")?,
+                channel_name: row.try_get::<Option<String>, _>("channel_name")?.unwrap_or_default(),
+                is_active: row.try_get("is_active")?,
+            })
+        })
+        .collect()
+}
+
+/// Every source channel id with whether it is active (for the `/chats` dump).
+pub async fn source_flags(db: &Db) -> Result<HashMap<i64, (bool, bool, Option<i64>)>> {
+    let rows = sqlx::query(
+        "SELECT channel_id::bigint AS id, COALESCE(is_active, FALSE) AS active, COALESCE(is_spread, TRUE) AS spread,
+                destination::bigint AS destination FROM sources",
+    )
+    .fetch_all(db)
+    .await?;
+    rows.iter()
+        .map(|row| Ok((row.try_get("id")?, (row.try_get("active")?, row.try_get("spread")?, row.try_get("destination")?))))
+        .collect()
+}
+
+/// The backup message id of an already recorded source post.
+pub async fn backup_id(db: &Db, chat_id: i64, message_id: i32) -> Result<Option<i32>> {
+    let row = sqlx::query(
+        "SELECT backup_id::int AS backup_id FROM posts WHERE source_channel_id = $1 AND source_message_id = $2",
+    )
+    .bind(chat_id)
+    .bind(message_id)
+    .fetch_optional(db)
+    .await?;
+    Ok(match row {
+        Some(row) => row.try_get("backup_id")?,
+        None => None,
+    })
+}
+
+/// A collected post, backed up but not routed yet (`destination` NULL; the processor fills it in).
+pub struct NewPost<'a> {
+    pub chat_id: i64,
+    pub message_id: i32,
+    pub backup_id: i32,
+    pub reply_id: Option<i32>,
+    pub text: Option<&'a str>,
+}
+
+/// Same statement as `set_post` of the Python bot: a post with a real destination is never overwritten.
+pub async fn record_post(db: &Db, post: &NewPost<'_>) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO posts
+           (destination, message_id, source_channel_id, source_message_id,
+            backup_id, reply_id, message_text, file_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (source_channel_id, source_message_id) DO UPDATE SET
+             destination = EXCLUDED.destination,
+             message_id = EXCLUDED.message_id,
+             backup_id = EXCLUDED.backup_id,
+             reply_id = EXCLUDED.reply_id,
+             message_text = EXCLUDED.message_text,
+             file_id = EXCLUDED.file_id
+         WHERE posts.destination IS NULL",
+    )
+    .bind(None::<i64>)
+    .bind(post.backup_id)
+    .bind(post.chat_id)
+    .bind(post.message_id)
+    .bind(post.backup_id)
+    .bind(post.reply_id)
+    .bind(post.text)
+    .bind(None::<i64>)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// Adds one collected post to today's count of the account.
+pub async fn count_post(db: &Db, api_id: i64) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO mn_collector_daily (api_id, day, posts) VALUES ($1, $2, 1)
+         ON CONFLICT (api_id, day) DO UPDATE SET posts = mn_collector_daily.posts + 1",
+    )
+    .bind(api_id)
+    .bind(today())
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+pub struct StatusRow<'a> {
+    pub api_id: i64,
+    pub name: &'a str,
+    pub user_id: i64,
+    pub username: Option<&'a str>,
+    pub premium: bool,
+    pub channels: i32,
+    pub supergroups: i32,
+    pub groups: i32,
+    pub slot_limit: i32,
+    pub sources_assigned: i32,
+    pub sources_active: i32,
+    pub sources_missing: i32,
+    pub missing_sample: Option<&'a str>,
+    pub last_error: Option<&'a str>,
+}
+
+pub async fn write_status(db: &Db, s: &StatusRow<'_>) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO mn_collector_status (api_id, name, user_id, username, premium, channels, supergroups,
+             groups, slot_limit, sources_assigned, sources_active, sources_missing, missing_sample,
+             last_error, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+         ON CONFLICT (api_id) DO UPDATE SET name = $2, user_id = $3, username = $4, premium = $5,
+             channels = $6, supergroups = $7, groups = $8, slot_limit = $9, sources_assigned = $10,
+             sources_active = $11, sources_missing = $12, missing_sample = $13, last_error = $14,
+             updated_at = $15",
+    )
+    .bind(s.api_id)
+    .bind(s.name)
+    .bind(s.user_id)
+    .bind(s.username)
+    .bind(s.premium)
+    .bind(s.channels)
+    .bind(s.supergroups)
+    .bind(s.groups)
+    .bind(s.slot_limit)
+    .bind(s.sources_assigned)
+    .bind(s.sources_active)
+    .bind(s.sources_missing)
+    .bind(s.missing_sample)
+    .bind(s.last_error)
+    .bind(now())
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+pub async fn status_error(db: &Db, api_id: i64, error: &str) -> Result<()> {
+    sqlx::query("UPDATE mn_collector_status SET last_error = $2 WHERE api_id = $1")
+        .bind(api_id)
+        .bind(crate::logic::truncate(error, 500))
+        .execute(db)
+        .await?;
+    Ok(())
+}
+
+/// One finished run. Several instances may start a run in the same second; their counts add up.
+pub async fn record_run(db: &Db, kind: &str, started: i64, done: i32, failed: i32, added: i32) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO mn_collector_runs (kind, started_at, finished_at, done, failed, added)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (kind, started_at) DO UPDATE SET finished_at = EXCLUDED.finished_at,
+             done = mn_collector_runs.done + EXCLUDED.done, failed = mn_collector_runs.failed + EXCLUDED.failed,
+             added = mn_collector_runs.added + EXCLUDED.added",
+    )
+    .bind(kind)
+    .bind(started)
+    .bind(now())
+    .bind(done)
+    .bind(failed)
+    .bind(added)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+pub async fn known_source_ids(db: &Db) -> Result<HashSet<i64>> {
+    let rows = sqlx::query("SELECT channel_id::bigint AS id FROM sources").fetch_all(db).await?;
+    rows.iter().map(|row| Ok(row.try_get("id")?)).collect()
+}
+
+/// Adds a joined channel as an inactive source of the account.
+pub async fn add_source(db: &Db, entry: &ChatEntry, api_id: i64) -> Result<()> {
+    let name = crate::logic::truncate(entry.title.as_deref().filter(|t| !t.is_empty()).unwrap_or(&entry.id.to_string()), 128);
+    sqlx::query(
+        "INSERT INTO sources (channel_id, channel_name, display_name, username, api_id, is_active)
+         VALUES ($1, $2, $2, $3, $4, FALSE) ON CONFLICT (channel_id) DO NOTHING",
+    )
+    .bind(entry.id)
+    .bind(name)
+    .bind(entry.username.as_deref())
+    .bind(api_id)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// A source due for the daily crawl.
+#[derive(Clone, Debug)]
+pub struct CrawlRow {
+    pub channel_id: i64,
+    pub username: Option<String>,
+    pub crawled_at: Option<i64>,
+    pub mine: bool,
+}
+
+/// Every source (for the username -> id map) and which of them this instance crawls: its own
+/// and, with `unassigned`, those whose account runs no collector.
+pub async fn crawl_rows(db: &Db, api_id: i64, unassigned: bool) -> Result<Vec<CrawlRow>> {
+    let rows = sqlx::query(
+        "SELECT s.channel_id::bigint AS channel_id, s.username::text AS username, p.crawled_at::bigint AS crawled_at,
+                (s.api_id = $1 OR ($2 AND (s.api_id IS NULL OR s.api_id NOT IN (SELECT api_id FROM accounts)))) AS mine
+         FROM sources s LEFT JOIN mn_source_profiles p ON p.channel_id = s.channel_id
+         ORDER BY s.is_active DESC, s.channel_id",
+    )
+    .bind(api_id)
+    .bind(unassigned)
+    .fetch_all(db)
+    .await?;
+    rows.iter()
+        .map(|row| {
+            Ok(CrawlRow {
+                channel_id: row.try_get("channel_id")?,
+                username: row.try_get::<Option<String>, _>("username")?.filter(|u| !u.is_empty()),
+                crawled_at: row.try_get("crawled_at")?,
+                mine: row.try_get::<Option<bool>, _>("mine")?.unwrap_or(false),
+            })
+        })
+        .collect()
+}
+
+/// A crawled channel profile.
+pub struct Profile {
+    pub title: Option<String>,
+    pub username: Option<String>,
+    pub description: Option<String>,
+    pub subscribers: Option<i32>,
+    /// Telegram's verified, scam and fake marks.
+    pub verified: bool,
+    pub scam: bool,
+    pub fake: bool,
+}
+
+/// A link from the crawled channel to another channel.
+pub struct Link {
+    pub to: i64,
+    pub username: Option<String>,
+    pub title: Option<String>,
+    pub forwards: i32,
+    pub mentions: i32,
+}
+
+pub async fn store_crawl(db: &Db, source_id: i64, profile: &Profile, summary: &Summary, links: &[Link], stamp: i64) -> Result<()> {
+    let mut tx = db.begin().await?;
+    sqlx::query(
+        "INSERT INTO mn_source_profiles (channel_id, title, username, description, subscribers,
+             posts_per_day, forward_share, last_post_at, crawled_at, verified, scam, fake)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         ON CONFLICT (channel_id) DO UPDATE SET title = $2, username = $3, description = $4,
+             subscribers = $5, posts_per_day = $6, forward_share = $7, last_post_at = $8, crawled_at = $9,
+             verified = $10, scam = $11, fake = $12",
+    )
+    .bind(source_id)
+    .bind(profile.title.as_deref())
+    .bind(profile.username.as_deref())
+    .bind(profile.description.as_deref())
+    .bind(profile.subscribers)
+    .bind(summary.posts_per_day as f32)
+    .bind(summary.forward_share.map(|v| v as f32))
+    .bind(summary.last_post_at)
+    .bind(stamp)
+    .bind(profile.verified)
+    .bind(profile.scam)
+    .bind(profile.fake)
+    .execute(&mut *tx)
+    .await?;
+    for (day, (posts, forwards)) in &summary.daily {
+        sqlx::query(
+            "INSERT INTO mn_source_posts_daily (channel_id, day, posts, forwards) VALUES ($1, $2, $3, $4)
+             ON CONFLICT (channel_id, day) DO UPDATE SET posts = $3, forwards = $4",
+        )
+        .bind(source_id)
+        .bind(day)
+        .bind(posts)
+        .bind(forwards)
+        .execute(&mut *tx)
+        .await?;
+    }
+    // Links describe the current window, so replace this source's edges.
+    sqlx::query("DELETE FROM mn_source_links WHERE from_channel_id = $1").bind(source_id).execute(&mut *tx).await?;
+    for link in links {
+        sqlx::query(
+            "INSERT INTO mn_source_links (from_channel_id, to_channel_id, to_username, to_title,
+                 forwards, mentions, last_seen) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(source_id)
+        .bind(link.to)
+        .bind(link.username.as_deref())
+        .bind(link.title.as_deref())
+        .bind(link.forwards)
+        .bind(link.mentions)
+        .bind(stamp)
+        .execute(&mut *tx)
+        .await?;
+    }
+    // Fill gaps only; editors' values stay.
+    let title = profile.title.as_deref().map(|t| crate::logic::truncate(t, 128)).filter(|t| !t.is_empty());
+    sqlx::query(
+        "UPDATE sources SET display_name = COALESCE(NULLIF(display_name, ''), $2),
+             username = COALESCE(NULLIF(username, ''), $3),
+             description = COALESCE(NULLIF(description, ''), $4)
+         WHERE channel_id = $1",
+    )
+    .bind(source_id)
+    .bind(title)
+    .bind(profile.username.as_deref())
+    .bind(profile.description.as_deref())
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Latest readings (daily crawl and history backfill) with the post's text. Analysis columns of
+/// `mn_post_text` (language, topics) are never touched.
+pub async fn store_latest(db: &Db, channel_id: i64, readings: &[Reading], now: i64) -> Result<()> {
+    if readings.is_empty() {
+        return Ok(());
+    }
+    let mut tx = db.begin().await?;
+    for r in readings {
+        sqlx::query(
+            "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
+                 updated_at, is_forward)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+             ON CONFLICT (channel_id, message_id) DO UPDATE SET views = $4, reactions = $5, forwards = $6,
+                 updated_at = $7, is_forward = $8",
+        )
+        .bind(channel_id)
+        .bind(r.message_id)
+        .bind(r.posted_at)
+        .bind(r.views)
+        .bind(r.reactions)
+        .bind(r.forwards)
+        .bind(now)
+        .bind(r.forward)
+        .execute(&mut *tx)
+        .await?;
+        if !r.text.is_empty() {
+            sqlx::query(
+                "INSERT INTO mn_post_text (channel_id, message_id, posted_at, text) VALUES ($1, $2, $3, $4)
+                 ON CONFLICT (channel_id, message_id) DO NOTHING",
+            )
+            .bind(channel_id)
+            .bind(r.message_id)
+            .bind(r.posted_at)
+            .bind(&r.text)
+            .execute(&mut *tx)
+            .await?;
+        }
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+/// 24-hour readings; a reading closer to 24 hours replaces an earlier one.
+pub async fn store_24h(db: &Db, channel_id: i64, readings: &[Reading], now: i64) -> Result<()> {
+    if readings.is_empty() {
+        return Ok(());
+    }
+    let mut tx = db.begin().await?;
+    for r in readings {
+        let age = i32::try_from(now - r.posted_at).unwrap_or(i32::MAX);
+        sqlx::query(
+            "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
+                 updated_at, views_24h, reactions_24h, forwards_24h, age_24h)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $4, $5, $6, $8)
+             ON CONFLICT (channel_id, message_id) DO UPDATE SET
+                 views = $4, reactions = $5, forwards = $6, updated_at = $7,
+                 views_24h = $4, reactions_24h = $5, forwards_24h = $6, age_24h = $8
+             WHERE mn_post_engagement.age_24h IS NULL
+                OR abs($8 - 86400) < abs(mn_post_engagement.age_24h - 86400)",
+        )
+        .bind(channel_id)
+        .bind(r.message_id)
+        .bind(r.posted_at)
+        .bind(r.views)
+        .bind(r.reactions)
+        .bind(r.forwards)
+        .bind(now)
+        .bind(age)
+        .execute(&mut *tx)
+        .await?;
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn store_subscribers(db: &Db, channel_id: i64, subscribers: Option<i32>) -> Result<()> {
+    let Some(subscribers) = subscribers else { return Ok(()) };
+    sqlx::query(
+        "INSERT INTO mn_source_subscribers_daily (channel_id, day, subscribers) VALUES ($1, $2, $3)
+         ON CONFLICT (channel_id, day) DO UPDATE SET subscribers = $3",
+    )
+    .bind(channel_id)
+    .bind(today())
+    .bind(subscribers)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// The account's sources, for the engagement sampler.
+pub async fn account_source_ids(db: &Db, api_id: i64) -> Result<Vec<i64>> {
+    let rows = sqlx::query("SELECT channel_id::bigint AS id FROM sources WHERE api_id = $1 ORDER BY channel_id")
+        .bind(api_id)
+        .fetch_all(db)
+        .await?;
+    rows.iter().map(|row| Ok(row.try_get("id")?)).collect()
+}
+
+/// The account's sources whose history backfill is not finished, with where it stopped.
+pub async fn backfill_rows(db: &Db, api_id: i64) -> Result<Vec<(i64, Option<i64>)>> {
+    let rows = sqlx::query(
+        "SELECT s.channel_id::bigint AS channel_id, b.oldest_id::bigint AS oldest_id FROM sources s
+         LEFT JOIN mn_source_backfill b ON b.channel_id = s.channel_id
+         WHERE s.api_id = $1 AND NOT COALESCE(b.done, FALSE)
+         ORDER BY s.is_active DESC, s.channel_id",
+    )
+    .bind(api_id)
+    .fetch_all(db)
+    .await?;
+    rows.iter().map(|row| Ok((row.try_get("channel_id")?, row.try_get("oldest_id")?))).collect()
+}
+
+/// Progress of one backfill visit.
+pub struct BackfillState {
+    pub oldest_id: Option<i64>,
+    pub oldest_at: Option<i64>,
+    pub posts: i32,
+    pub done: bool,
+}
+
+pub async fn save_backfill(db: &Db, channel_id: i64, state: &BackfillState) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO mn_source_backfill (channel_id, oldest_id, oldest_at, posts, done, error, updated_at)
+         VALUES ($1, $2, $3, $4, $5, NULL, $6)
+         ON CONFLICT (channel_id) DO UPDATE SET
+             oldest_id = COALESCE($2, mn_source_backfill.oldest_id),
+             oldest_at = COALESCE($3, mn_source_backfill.oldest_at),
+             posts = mn_source_backfill.posts + $4, done = $5, error = NULL, updated_at = $6",
+    )
+    .bind(channel_id)
+    .bind(state.oldest_id)
+    .bind(state.oldest_at)
+    .bind(state.posts)
+    .bind(state.done)
+    .bind(now())
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+pub async fn backfill_error(db: &Db, channel_id: i64, error: &str) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO mn_source_backfill (channel_id, error, updated_at) VALUES ($1, $2, $3)
+         ON CONFLICT (channel_id) DO UPDATE SET error = $2, updated_at = $3",
+    )
+    .bind(channel_id)
+    .bind(crate::logic::truncate(error, 500))
+    .bind(now())
+    .execute(db)
+    .await?;
+    Ok(())
+}

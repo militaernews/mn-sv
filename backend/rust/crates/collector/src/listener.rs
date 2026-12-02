@@ -1,0 +1,184 @@
+//! New posts in the account's active sources: forward them to the backup channel (albums in
+//! one call so they stay grouped), record them in `posts` and count them. Also answers the
+//! `/chats` admin command in the log group.
+
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use anyhow::{anyhow, Result};
+use grammers_client::message::Message;
+use grammers_client::sender::UpdatesConfiguration;
+use grammers_client::session::updates::UpdatesLike;
+use grammers_client::update::Update;
+use serde_json::json;
+use tokio::sync::mpsc;
+
+use crate::album::Part;
+use crate::app::App;
+use crate::db::{self, NewPost};
+use crate::logic::{chats_caption, is_command};
+use crate::tg::retry_flood;
+
+const SYNC_STATE_EVERY: Duration = Duration::from_secs(30);
+const SWEEP_EVERY: Duration = Duration::from_millis(500);
+/// Longest flood wait a forward sleeps out before giving up.
+const FORWARD_MAX_WAIT: u64 = 120;
+
+/// Runs until the update stream cannot be started; read errors are retried.
+pub async fn run(app: Arc<App>, updates: mpsc::Receiver<UpdatesLike>) -> Result<()> {
+    let config = UpdatesConfiguration { catch_up: app.settings.catch_up };
+    let mut stream =
+        app.tg.client.stream_updates(updates, config).await.map_err(|e| anyhow!("starting the update stream: {e}"))?;
+    let mut sync = tokio::time::interval(SYNC_STATE_EVERY);
+    let mut sweep = tokio::time::interval(SWEEP_EVERY);
+    tracing::info!(account = %app.account.name, sources = app.sources.read().await.len(), "listening for new posts");
+    loop {
+        tokio::select! {
+            update = stream.next() => match update {
+                Ok(Update::NewMessage(message)) => handle(&app, message.into_inner()).await,
+                Ok(_) => {}
+                Err(error) => {
+                    tracing::warn!(error = %error, "update stream error, backing off");
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                }
+            },
+            _ = sync.tick() => {
+                // Persisting the state lets `catch_up` replay posts missed during a restart.
+                if let Err(error) = stream.sync_update_state().await {
+                    tracing::warn!(error = %error, "saving the update state failed");
+                }
+            }
+            _ = sweep.tick() => {
+                let due = app.albums.lock().await.take_due(Instant::now());
+                for album in due {
+                    let app = Arc::clone(&app);
+                    tokio::spawn(async move { forward(&app, album.chat_id, album.parts).await });
+                }
+            }
+        }
+    }
+}
+
+async fn handle(app: &Arc<App>, message: Message) {
+    let Some(chat_id) = message.peer_id().bot_api_dialog_id() else { return };
+    if chat_id == app.settings.log_group {
+        admin_command(app, &message).await;
+        return;
+    }
+    if message.outgoing() || message.forward_header().is_some() || message.action().is_some() {
+        return;
+    }
+    if !app.sources.read().await.contains(&chat_id) {
+        return;
+    }
+    let text = message.text();
+    let part = Part {
+        chat_id,
+        message_id: message.id(),
+        reply_to: message.reply_to_message_id(),
+        text: (!text.is_empty()).then(|| text.to_string()),
+    };
+    if let Some(grouped_id) = message.grouped_id() {
+        app.albums.lock().await.push(grouped_id, part, Instant::now());
+        return;
+    }
+    let app = Arc::clone(app);
+    tokio::spawn(async move { forward(&app, chat_id, vec![part]).await });
+}
+
+/// Forwards a post (one part, or every part of an album) to the backup channel in one call and
+/// records each part. Parts recorded before (e.g. replayed after a restart) are skipped.
+async fn forward(app: &App, chat_id: i64, parts: Vec<Part>) {
+    if let Err(error) = try_forward(app, chat_id, parts).await {
+        app.report(&format!("forwarding a post of {chat_id}"), &error).await;
+    }
+}
+
+async fn try_forward(app: &App, chat_id: i64, parts: Vec<Part>) -> Result<()> {
+    let mut fresh = Vec::with_capacity(parts.len());
+    for part in parts {
+        if db::backup_id(&app.db, chat_id, part.message_id).await?.is_none() {
+            fresh.push(part);
+        }
+    }
+    if fresh.is_empty() {
+        return Ok(());
+    }
+    let backup = app
+        .tg
+        .peer_ref(app.settings.backup_channel)
+        .await
+        .ok_or_else(|| anyhow!("backup channel {} is not in the account's dialogs", app.settings.backup_channel))?;
+    let source = app.tg.peer_ref(chat_id).await.ok_or_else(|| anyhow!("source {chat_id} has no access hash"))?;
+    let ids: Vec<i32> = fresh.iter().map(|part| part.message_id).collect();
+    let forwarded = retry_flood("forward", FORWARD_MAX_WAIT, || app.tg.client.forward_messages(backup, &ids, source)).await?;
+    let mut recorded = 0;
+    for (part, copy) in fresh.iter().zip(forwarded) {
+        let Some(copy) = copy else {
+            tracing::warn!(chat_id, message_id = part.message_id, "Telegram did not forward this part");
+            continue;
+        };
+        let reply_id = match part.reply_to {
+            Some(reply) => db::backup_id(&app.db, chat_id, reply).await?,
+            None => None,
+        };
+        db::record_post(
+            &app.db,
+            &NewPost { chat_id, message_id: part.message_id, backup_id: copy.id(), reply_id, text: part.text.as_deref() },
+        )
+        .await?;
+        recorded += 1;
+    }
+    tracing::info!(chat_id, ids = ?ids, recorded, "forwarded to backup");
+    if recorded > 0 {
+        // An album is one post.
+        if let Err(error) = db::count_post(&app.db, app.account.api_id).await {
+            tracing::debug!(error = %error, "count_post failed");
+        }
+    }
+    Ok(())
+}
+
+async fn admin_command(app: &Arc<App>, message: &Message) {
+    let me = app.me_username.read().await.clone();
+    if !is_command(message.text(), "chats", me.as_deref()) {
+        return;
+    }
+    let sender = message.sender_id().and_then(|id| id.bot_api_dialog_id());
+    if !sender.is_some_and(|id| app.settings.admins.contains(&id)) {
+        return;
+    }
+    let app = Arc::clone(app);
+    let reply_to = message.id();
+    tokio::spawn(async move {
+        if let Err(error) = dump_chats(&app, reply_to).await {
+            app.report("/chats", &error).await;
+        }
+    });
+}
+
+/// Every chat the account is in, annotated with its tg-nn source config, as a JSON file.
+async fn dump_chats(app: &App, reply_to: i32) -> Result<()> {
+    let (user_id, _, premium) = app.tg.me().await?;
+    let entries = app.tg.dialogs().await?;
+    let flags = db::source_flags(&app.db).await?;
+    let mut sources = 0;
+    let mut active = 0;
+    let dump: Vec<serde_json::Value> = entries
+        .iter()
+        .map(|entry| {
+            let mut value = entry.to_json();
+            if let Some((is_active, spread, destination)) = flags.get(&entry.id) {
+                sources += 1;
+                active += usize::from(*is_active);
+                value["source"] = json!({"active": is_active, "spread": spread, "destination": destination});
+            }
+            value
+        })
+        .collect();
+    let caption = chats_caption(&app.account.name, user_id, &entries, premium, sources, active);
+    let name = format!("chats_{}_{}.json", app.account.name, chrono::Utc::now().format("%Y-%m-%d_%H%M"));
+    let bytes = serde_json::to_vec_pretty(&dump)?;
+    let group = app.tg.peer_ref(app.settings.log_group).await.ok_or_else(|| anyhow!("log group not found"))?;
+    app.tg.send_document(group, &name, bytes, &caption, reply_to).await
+}
