@@ -14,12 +14,16 @@
 	import IconDownload from '~icons/lucide/download';
 	import IconStar from '~icons/lucide/star';
 	import IconBookOpen from '~icons/lucide/book-open';
+	import IconPause from '~icons/lucide/pause';
+	import IconPlay from '~icons/lucide/play';
+	import IconSearch from '~icons/lucide/search';
+	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { call, problem } from '#lib/litfass/api.js';
+	import { fromAd, toPayload } from '#lib/litfass/adForm.js';
 	import { t } from '#lib/litfass/i18n.js';
 	import type { Events, ManagedAd, Me, Publisher, Stats } from '#lib/litfass/types.js';
 	import type { PageData } from './$types';
@@ -34,7 +38,14 @@
 	let loaded = $state(false);
 	let days = $state<7 | 30 | 90>(30);
 	let visible = $state({ view: true, click: true, reward: true });
-	let tab = $state<'ads' | 'placements' | 'stats'>('ads');
+	type Tab = 'ads' | 'placements' | 'stats';
+	const TAB_IDS: Tab[] = ['ads', 'placements', 'stats'];
+	let tab = $state<Tab>('ads');
+	let query = $state('');
+	let status = $state<'all' | 'live' | 'paused'>('all');
+	let sort = $state<'name' | 'views' | 'clicks' | 'ctr'>('views');
+	let copiedKey = $state('');
+	let prices = $state<Record<number, string>>({});
 	let error = $state('');
 	let notice = $state('');
 	let busy = $state(false);
@@ -69,6 +80,17 @@
 		}
 	}
 
+	// Keep the open tab in the URL hash, so reloads and shared links return to it.
+	$effect(() => {
+		const fromHash = location.hash.slice(1) as Tab;
+		if (TAB_IDS.includes(fromHash)) tab = fromHash;
+	});
+
+	function openTab(next: Tab) {
+		tab = next;
+		history.replaceState(history.state, '', `#${next}`);
+	}
+
 	$effect(() => {
 		if (!ready) return;
 		reload()
@@ -82,11 +104,40 @@
 	const setPublisher = (publisher: Publisher, fields: Record<string, unknown>) =>
 		run(() => call('set_publisher', { id: publisher.id, ...fields }));
 
-	function setPrice(publisher: Publisher) {
-		const value = prompt(t('pricePerClick'), String(publisher.price_per_click ?? 1));
-		if (value && Number.isFinite(Number(value)))
-			setPublisher(publisher, { price_per_click: Number(value) });
+	function savePrice(publisher: Publisher) {
+		const value = Number(prices[publisher.id] ?? publisher.price_per_click ?? 1);
+		if (!Number.isFinite(value) || value < 0) return;
+		run(() => call('set_publisher', { id: publisher.id, price_per_click: value }), t('priceSaved'));
 	}
+
+	const togglePause = (ad: ManagedAd) =>
+		run(
+			() => call('update_ad', { ...toPayload(fromAd(ad), ad.id), paused: !ad.paused }),
+			ad.paused ? t('adResumed') : t('adPaused')
+		);
+	const duplicate = (ad: ManagedAd) =>
+		run(() => call('create_ad', { ...toPayload(fromAd(ad)), paused: true }), t('duplicated'));
+
+	async function copyKey(publisher: Publisher) {
+		await navigator.clipboard.writeText(publisher.key);
+		copiedKey = publisher.key;
+		setTimeout(() => (copiedKey = ''), 2000);
+	}
+
+	/** Where an advert stands right now: paused, not started, past its end, or live. */
+	function adState(ad: ManagedAd): 'paused' | 'scheduled' | 'ended' | 'live' {
+		if (ad.paused) return 'paused';
+		const now = Date.now();
+		if (ad.start && Date.parse(ad.start) > now) return 'scheduled';
+		if (ad.end && Date.parse(ad.end) < now) return 'ended';
+		return 'live';
+	}
+	const STATE_CLASS = {
+		paused: 'text-[var(--muted)]',
+		scheduled: 'text-info',
+		ended: 'text-[var(--muted)]',
+		live: 'text-success'
+	} as const;
 
 	async function setDays(value: 7 | 30 | 90) {
 		days = value;
@@ -98,6 +149,26 @@
 	const title = (ad: ManagedAd) =>
 		ad.text?.[localeState.value]?.title ?? ad.text?.en?.title ?? ad.id;
 	const number = (value: number) => value.toLocaleString(localeState.value);
+
+	const metrics = $derived(new Map((stats?.ads ?? []).map((row) => [row.id, row])));
+
+	const shown = $derived.by(() => {
+		const needle = query.trim().toLowerCase();
+		const metric = (ad: ManagedAd, key: 'views' | 'clicks' | 'ctr') =>
+			metrics.get(ad.id)?.[key] ?? 0;
+		return ads
+			.filter((ad) => status === 'all' || (status === 'paused') === Boolean(ad.paused))
+			.filter(
+				(ad) =>
+					!needle ||
+					[title(ad), ad.url, ad.id, ...(ad.categories ?? [])].some((field) =>
+						String(field).toLowerCase().includes(needle)
+					)
+			)
+			.sort((a, b) =>
+				sort === 'name' ? title(a).localeCompare(title(b)) : metric(b, sort) - metric(a, sort)
+			);
+	});
 
 	const lines = $derived.by(() => {
 		const series = stats?.series ?? [];
@@ -238,7 +309,7 @@
 						role="tab"
 						aria-selected={tab === item.id}
 						class="btn min-h-10 rounded-full btn-sm {tab === item.id ? 'btn-primary' : 'btn-ghost'}"
-						onclick={() => (tab = item.id)}
+						onclick={() => openTab(item.id)}
 					>
 						<item.icon class="size-4" aria-hidden="true" />
 						{t(item.label)}
@@ -276,17 +347,75 @@
 					{/if}
 				</section>
 
+				{#if stats && ads.length}
+					<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+						{#each tiles as tile (tile.label)}
+							<button
+								type="button"
+								class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 text-left shadow-sm transition hover:border-[var(--accent)]"
+								onclick={() => openTab('stats')}
+							>
+								<span class="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
+									<tile.icon class="size-4" aria-hidden="true" />
+									{tile.label}
+								</span>
+								<strong class="mt-1 block text-xl font-extrabold text-[var(--strong)]"
+									>{tile.value}</strong
+								>
+								<small class="text-xs text-[var(--muted)]"
+									>{t('overview', { days: String(days) })}</small
+								>
+							</button>
+						{/each}
+					</div>
+				{/if}
+
 				<p class="mt-6 text-sm text-[var(--muted)]">{t('adsHint')}</p>
 				{#if ads.length === 0}
 					<p class="mt-3 text-sm text-[var(--muted)]">{t('noAds')}</p>
 				{:else}
+					<div class="mt-3 flex flex-wrap items-center gap-2">
+						<label class="input min-h-10 min-w-0 flex-1 rounded-full input-sm sm:max-w-xs">
+							<IconSearch class="size-4 opacity-60" aria-hidden="true" />
+							<input type="search" bind:value={query} placeholder={t('searchAds')} />
+						</label>
+						<div class="join" role="group" aria-label={t('live')}>
+							{#each [['all', 'filterAll'], ['live', 'live'], ['paused', 'paused']] as const as [value, label] (value)}
+								<button
+									type="button"
+									class="btn join-item min-h-10 btn-sm {status === value
+										? 'btn-primary'
+										: 'btn-outline'}"
+									aria-pressed={status === value}
+									onclick={() => (status = value)}>{t(label)}</button
+								>
+							{/each}
+						</div>
+						<label class="flex items-center gap-2 text-sm text-[var(--muted)]">
+							{t('sortBy')}
+							<select class="select min-h-10 w-auto rounded-full select-sm" bind:value={sort}>
+								<option value="views">{t('sortViews')}</option>
+								<option value="clicks">{t('sortClicks')}</option>
+								<option value="ctr">{t('sortCtr')}</option>
+								<option value="name">{t('sortName')}</option>
+							</select>
+						</label>
+						<span class="text-xs text-[var(--muted)] sm:ml-auto">
+							{t('adCount', { shown: String(shown.length), total: String(ads.length) })}
+						</span>
+					</div>
+					{#if shown.length === 0}
+						<p class="mt-3 text-sm text-[var(--muted)]">{t('noMatches')}</p>
+					{/if}
 					<ul class="mt-3 grid gap-3">
-						{#each ads as ad (ad.id)}
-							<li class="flex flex-col gap-4 {card} sm:flex-row sm:items-center">
+						{#each shown as ad (ad.id)}
+							{@const metric = metrics.get(ad.id)}
+							{@const current = adState(ad)}
+							<li class="flex flex-col gap-4 {card} lg:flex-row lg:items-center">
 								<div class="flex min-w-0 flex-1 gap-3">
 									<span class="text-3xl" aria-hidden="true">{ad.emoji ?? '📰'}</span>
 									<div class="min-w-0">
-										<strong class="block text-[var(--strong)]">{title(ad)}</strong>
+										<strong class="block break-words text-[var(--strong)]">{title(ad)}</strong>
 										<a
 											class="block truncate text-xs text-[var(--accent)] hover:underline"
 											href={ad.url}
@@ -299,17 +428,57 @@
 											>
 										{/if}
 										<div class="mt-2 flex flex-wrap gap-1.5">
-											<span class="{pill} {ad.paused ? 'text-[var(--muted)]' : 'text-success'}">
-												{ad.paused ? t('paused') : t('live')}
-											</span>
+											<span class="{pill} {STATE_CLASS[current]}">{t(current)}</span>
 											<span class={pill}>{t('weight')} {ad.weight ?? 1}</span>
 											{#each ad.categories ?? [] as category (category)}
 												<span class={pill}>{category}</span>
 											{/each}
 										</div>
+										{#if metric}
+											<dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
+												<div class="flex gap-1">
+													<dt>{t('views')}</dt>
+													<dd class="font-semibold text-[var(--strong)]">{number(metric.views)}</dd>
+												</div>
+												<div class="flex gap-1">
+													<dt>{t('clicks')}</dt>
+													<dd class="font-semibold text-[var(--strong)]">
+														{number(metric.clicks)}
+													</dd>
+												</div>
+												<div class="flex gap-1">
+													<dt>{t('ctr')}</dt>
+													<dd class="font-semibold text-[var(--strong)]">{metric.ctr}%</dd>
+												</div>
+											</dl>
+										{/if}
 									</div>
 								</div>
 								<div class="flex flex-wrap gap-2">
+									<button
+										type="button"
+										class="btn min-h-10 rounded-full btn-outline btn-sm"
+										disabled={busy}
+										aria-pressed={!ad.paused}
+										onclick={() => togglePause(ad)}
+									>
+										{#if ad.paused}
+											<IconPlay class="size-4" aria-hidden="true" />
+											{t('resume')}
+										{:else}
+											<IconPause class="size-4" aria-hidden="true" />
+											{t('pause')}
+										{/if}
+									</button>
+									<button
+										type="button"
+										class="btn min-h-10 rounded-full btn-ghost btn-sm"
+										disabled={busy}
+										onclick={() => duplicate(ad)}
+									>
+										<IconCopy class="size-4" aria-hidden="true" />
+										{t('duplicate')}
+									</button>
 									<button
 										type="button"
 										class="btn min-h-10 rounded-full btn-ghost btn-sm"
@@ -361,7 +530,7 @@
 						{#each publishers as publisher (publisher.id)}
 							<li class="flex flex-col gap-4 {card} sm:flex-row sm:items-center">
 								<div class="min-w-0 flex-1">
-									<strong class="text-[var(--strong)]">{publisher.name}</strong>
+									<strong class="block break-words text-[var(--strong)]">{publisher.name}</strong>
 									<div class="mt-2 flex flex-wrap gap-1.5">
 										<span class={pill}>{publisher.kind}</span>
 										{#if publisher.blocked}<span class="{pill} text-error">{t('blocked')}</span
@@ -378,10 +547,15 @@
 									<button
 										type="button"
 										class="btn min-h-10 rounded-full btn-outline btn-sm"
-										onclick={() => navigator.clipboard.writeText(publisher.key)}
+										onclick={() => copyKey(publisher)}
 									>
-										<IconCopy class="size-4" aria-hidden="true" />
-										{t('copyKey')}
+										{#if copiedKey === publisher.key}
+											<IconCheck class="size-4" aria-hidden="true" />
+											{t('copied')}
+										{:else}
+											<IconCopy class="size-4" aria-hidden="true" />
+											{t('copyKey')}
+										{/if}
 									</button>
 									<button
 										type="button"
@@ -391,14 +565,32 @@
 									>
 										{publisher.allow_free ? t('deny') : t('allow')} · {t('allowFree')}
 									</button>
-									<button
-										type="button"
-										class="btn min-h-10 rounded-full btn-ghost btn-sm"
-										disabled={busy}
-										onclick={() => setPrice(publisher)}
+									<form
+										class="join"
+										onsubmit={(event) => {
+											event.preventDefault();
+											savePrice(publisher);
+										}}
 									>
-										{t('pricePerClick')}
-									</button>
+										<label class="input join-item min-h-10 w-36 input-sm">
+											<span class="sr-only">{t('pricePerClick')}</span>
+											<IconSparkles class="size-3.5 opacity-60" aria-hidden="true" />
+											<input
+												type="number"
+												min="0"
+												step="1"
+												inputmode="numeric"
+												value={prices[publisher.id] ?? publisher.price_per_click ?? 1}
+												oninput={(event) => (prices[publisher.id] = event.currentTarget.value)}
+												title={t('pricePerClick')}
+											/>
+										</label>
+										<button
+											type="submit"
+											class="btn join-item min-h-10 btn-outline btn-sm"
+											disabled={busy}>{t('save')}</button
+										>
+									</form>
 									<button
 										type="button"
 										class="btn min-h-10 rounded-full btn-ghost btn-sm"
@@ -535,8 +727,9 @@
 									<tbody>
 										{#each table.rows as row (row.key)}
 											<tr>
-												<td>{row.name}</td><td>{number(row.views)}</td><td>{number(row.clicks)}</td
-												><td>{row.ctr}%</td>
+												<td><span class="block max-w-[16rem] break-words">{row.name}</span></td><td
+													>{number(row.views)}</td
+												><td>{number(row.clicks)}</td><td>{row.ctr}%</td>
 											</tr>
 										{/each}
 									</tbody>
@@ -574,7 +767,6 @@
 				<p class="mt-4 text-sm text-[var(--muted)]">{t('noStats')}</p>
 			{/if}
 		</Gate>
-		<SiteFooter />
 	</main>
 {/key}
 
