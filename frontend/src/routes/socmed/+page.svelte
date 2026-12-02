@@ -8,7 +8,6 @@
 	import IconX from '~icons/lucide/x';
 	import IconHistory from '~icons/lucide/history';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import ToolCard from '#lib/socmed/ToolCard.svelte';
 	import PageIcon from '#lib/socmed/PageIcon.svelte';
@@ -338,7 +337,5 @@
 				{/each}
 			</section>
 		{/if}
-
-		<SiteFooter />
 	</main>
 {/key}

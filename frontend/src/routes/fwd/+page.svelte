@@ -12,7 +12,6 @@
 	import IconAlert from '~icons/lucide/circle-alert';
 	import IconTrophy from '~icons/lucide/trophy';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
@@ -534,7 +533,5 @@
 				{/if}
 			</aside>
 		</div>
-
-		<SiteFooter />
 	</main>
 {/key}

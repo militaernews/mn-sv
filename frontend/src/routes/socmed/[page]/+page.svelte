@@ -6,7 +6,6 @@
 	import IconInfo from '~icons/lucide/info';
 	import IconX from '~icons/lucide/x';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import ToolHeader from '#lib/tool/ToolHeader.svelte';
 	import ToolCard from '#lib/socmed/ToolCard.svelte';
 	import PageIcon from '#lib/socmed/PageIcon.svelte';
@@ -225,6 +224,5 @@
 				<IconExternal class="size-3.5" aria-hidden="true" />
 			</a>
 		</p>
-		<SiteFooter />
 	</main>
 {/key}
