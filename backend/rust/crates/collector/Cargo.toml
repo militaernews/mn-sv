@@ -1,0 +1,28 @@
+[package]
+name = "mn-collector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "mn-collector"
+path = "src/main.rs"
+
+[dependencies]
+mn-core.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+sqlx.workspace = true
+reqwest.workspace = true
+regex.workspace = true
+grammers-client.workspace = true
+grammers-session.workspace = true
+libsql.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

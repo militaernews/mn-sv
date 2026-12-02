@@ -6,6 +6,7 @@ members = [
     "crates/gateway",
     "crates/mcp",
     "crates/bot",
+    "crates/collector",
     "tartar",
     "viz/crates/core",
     "viz/crates/api",
@@ -46,9 +47,11 @@ tempfile = "3.27.0"
 futures = "0.3.34"
 qdrant-client = { version = "1.20.0", default-features = false }
 
-# Telegram MTProto
+# Telegram MTProto (viz ingest and the Newsmix collector)
 grammers-client = "0.12.0"
 grammers-session = { version = "0.12.0", features = ["sqlite-storage"] }
+libsql = { version = "0.10.0", default-features = false, features = ["core"] }
+regex = "1.13.2"
 
 [profile.dev.package.sqlx-macros]
 opt-level = 3
