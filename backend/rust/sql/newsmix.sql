@@ -121,3 +121,8 @@ create table if not exists source_signals (
   window_days integer not null,
   computed_at timestamptz not null default now()
 );
+
+-- Channel creation dates, filled by the collector (the table belongs to it).
+alter table if exists mn_source_profiles add column if not exists created_at bigint;
+alter table if exists mn_source_profiles add column if not exists invite_link text;
+alter table if exists mn_source_profiles add column if not exists invite_fetched_at bigint;

@@ -321,7 +321,9 @@ pub async fn signals(state: &AppState) -> ApiResult<Rows> {
         "select coalesce(g.channel_id, p.channel_id) as \"channelId\", g.posts, g.corroborated, g.sourced,
                 g.window_days as \"windowDays\", extract(epoch from g.computed_at)::bigint as \"computedAt\",
                 p.subscribers, p.posts_per_day::float8 as \"postsPerDay\",
-                p.forward_share::float8 as \"forwardShare\", p.last_post_at as \"lastPostAt\"
+                p.forward_share::float8 as \"forwardShare\", p.last_post_at as \"lastPostAt\",
+                p.created_at as \"createdAt\", p.invite_link as \"inviteLink\",
+                p.invite_fetched_at as \"inviteFetchedAt\"
          from source_signals g full join mn_source_profiles p on p.channel_id = g.channel_id", vec![]).await
 }
 
