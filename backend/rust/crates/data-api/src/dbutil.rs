@@ -17,10 +17,11 @@ pub type PgQuery = Query<'static, Postgres, PgArguments>;
 #[derive(Debug, Clone)]
 pub enum Param {
     Null,
-    /// NULL for an integer, bigint or timestamptz column (a text NULL is not assignable).
+    /// NULL for an integer, bigint, timestamptz or boolean column (a text NULL is not assignable).
     NullI32,
     NullI64,
     NullTimestamptz,
+    NullBool,
     Bool(bool),
     I32(i32),
     I64(i64),
@@ -37,6 +38,7 @@ impl Param {
             Param::NullI32 => query.bind(Option::<i32>::None),
             Param::NullI64 => query.bind(Option::<i64>::None),
             Param::NullTimestamptz => query.bind(Option::<DateTime<Utc>>::None),
+            Param::NullBool => query.bind(Option::<bool>::None),
             Param::Bool(v) => query.bind(v),
             Param::I32(v) => query.bind(v),
             Param::I64(v) => query.bind(v),

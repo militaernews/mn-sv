@@ -21,16 +21,21 @@ const SOURCE_FIELDS: &str = "s.channel_id AS \"channelId\", s.channel_name AS \"
     s.display_name AS \"displayName\", s.username, s.bias, s.invite, s.avatar AS \"avatarFileId\", \
     s.description, s.rating, s.is_active AS \"isActive\", s.is_spread AS \"isSpread\", \
     s.reliability, s.reliability_note AS \"reliabilityNote\", s.reliability_at AS \"reliabilityAt\", \
-    d.name AS \"destinationName\", a.name AS \"accountName\"";
+    d.name AS \"destinationName\", a.name AS \"accountName\", s.language, \
+    s.category, s.official, an.category AS \"suggestedCategory\", an.official AS \"suggestedOfficial\", \
+    an.topics, an.languages AS \"postLanguages\", an.factuality, an.factuality_note AS \"factualityNote\", \
+    an.model AS \"analysisModel\", an.analysed_at AS \"analysedAt\", \
+    an.original_name AS \"originalName\"";
 const SOURCE_JOINS: &str = "from sources s \
     left join destinations d on s.destination = d.channel_id \
-    left join accounts a on s.api_id = a.account_id";
+    left join accounts a on s.api_id = a.account_id \
+    left join mn_channel_analysis an on an.channel_id = s.channel_id";
 
 fn writable(table: &str, values: &Map<String, Value>) -> Map<String, Value> {
     let allowed: &[&str] = match table {
         "sources" => &["channel_id", "channel_name", "display_name", "username", "bias", "language",
             "invite", "api_id", "description", "rating", "destination", "detail_id", "is_active",
-            "is_spread", "avatar", "reliability", "reliability_note", "reliability_at"],
+            "is_spread", "avatar", "reliability", "reliability_note", "reliability_at", "category", "official"],
         "users" => &["id", "email", "telegram_id", "username", "picture", "is_admin", "created_at"],
         "sessions" => &["id", "user_id", "expires_at"],
         "files" => &["id", "key", "file_name", "content_type", "size_bytes", "uploaded_by", "uploaded_at"],
@@ -83,6 +88,7 @@ fn typed_param(kind: &str, value: &Value) -> Param {
         "bigint" if value.is_null() => Param::NullI64,
         "integer" | "smallint" if value.is_null() => Param::NullI32,
         "timestamp with time zone" if value.is_null() => Param::NullTimestamptz,
+        "boolean" if value.is_null() => Param::NullBool,
         "bigint" => Param::I64(int()),
         "integer" | "smallint" => Param::I32(int() as i32),
         "real" => Param::F32(float() as f32),
@@ -153,8 +159,16 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 params.push(json!(format!("%{name}%")));
             }
             if let Some(bias) = one(&query, "bias") {
-                clauses.push(format!("s.bias = ${}", params.len() + 1));
-                params.push(json!(bias));
+                // One country matches every source filed under it, also among several
+                // countries. Flags are read pair by pair from the start, so the
+                // symbols of two neighbouring flags never match a third one.
+                if crate::bias::is_flag(bias) {
+                    clauses.push(format!("s.bias ~ ('^(..)*' || ${})", params.len() + 1));
+                    params.push(json!(bias.trim()));
+                } else {
+                    clauses.push(format!("s.bias = ${}", params.len() + 1));
+                    params.push(json!(bias));
+                }
             }
             if one(&query, "active") == Some("true") { clauses.push("s.is_active = true".into()); }
             if let Some(id) = one(&query, "id") {
@@ -352,5 +366,7 @@ mod tests {
         assert!(matches!(typed_param("bigint", &Value::Null), Param::NullI64));
         assert!(matches!(typed_param("timestamp with time zone", &Value::Null), Param::NullTimestamptz));
         assert!(matches!(typed_param("smallint", &json!(4)), Param::I32(4)));
+        // An editor clearing the official mark hands the decision back to the suggestion.
+        assert!(matches!(typed_param("boolean", &Value::Null), Param::NullBool));
     }
 }
