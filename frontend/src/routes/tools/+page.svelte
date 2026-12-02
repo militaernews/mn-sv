@@ -1,0 +1,128 @@
+<script lang="ts">
+	/** Every MilitärNews tool, bot and game in one place, filterable by kind. */
+	import ProjectCard from '#lib/ProjectCard.svelte';
+	import SeoHead from '#lib/SeoHead.svelte';
+	import SiteFooter from '#lib/SiteFooter.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { PROJECTS, type Project } from '#lib/projects.js';
+	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
+
+	const lang = $derived(localeState.value);
+	let filter = $state<ToolGroupId | 'all'>('all');
+
+	const groups = toolGroups(PROJECTS);
+	const titles: Record<ToolGroupId, () => string> = {
+		site: () => m.uiToolsTitle(),
+		bots: () => m.uiBotsTitle(),
+		games: () => m.uiGamesTitle(),
+		more: () => m.toolsMoreTitle()
+	};
+	const texts: Record<ToolGroupId, () => string> = {
+		site: () => m.uiToolsText(),
+		bots: () => m.uiBotsText(),
+		games: () => m.uiGamesText(),
+		more: () => m.toolsMoreText()
+	};
+	const shown = $derived(groups.filter((group) => filter === 'all' || group.id === filter));
+	const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
+	const wide = (projects: Project[]) => projects.length > 1;
+</script>
+
+{#key localeState.value}
+	<SeoHead title={m.toolsTitle()} description={m.toolsLead()} path="/tools" />
+
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pb-16 sm:px-6">
+		<header class="py-8 sm:py-12">
+			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{m.toolsTitle()}
+			</h1>
+			<p class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]">{m.toolsLead()}</p>
+
+			<div class="filters mt-6" role="group" aria-label={m.toolsFilterLabel()}>
+				<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
+					{m.toolsFilterAll()} <span class="count">{total}</span>
+				</button>
+				{#each groups as group (group.id)}
+					<button
+						type="button"
+						aria-pressed={filter === group.id}
+						onclick={() => (filter = group.id)}
+					>
+						{titles[group.id]()} <span class="count">{group.projects.length}</span>
+					</button>
+				{/each}
+			</div>
+		</header>
+
+		{#each shown as group (group.id)}
+			<section aria-labelledby="tools-{group.id}" class="mb-12 scroll-mt-24">
+				<div class="mb-4">
+					<h2
+						id="tools-{group.id}"
+						class="text-xl font-extrabold tracking-tight text-[var(--strong)] sm:text-2xl"
+					>
+						{titles[group.id]()}
+					</h2>
+					<p class="mt-1 text-sm text-[var(--muted)]">{texts[group.id]()}</p>
+				</div>
+				<ul
+					class="grid grid-cols-1 gap-3 {wide(group.projects)
+						? 'sm:grid-cols-2 lg:grid-cols-3'
+						: 'max-w-xl'}"
+				>
+					{#each group.projects as project (project.id)}
+						<li><ProjectCard {project} {lang} features /></li>
+					{/each}
+				</ul>
+			</section>
+		{/each}
+
+		<SiteFooter />
+	</main>
+{/key}
+
+<style>
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.filters button {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding: 0 1rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--strong);
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.filters button:hover {
+		border-color: var(--accent);
+	}
+	.filters button[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	.count {
+		border-radius: 999px;
+		background: color-mix(in srgb, currentColor 14%, transparent);
+		padding: 0 0.45rem;
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.filters button {
+			transition: none;
+		}
+	}
+</style>

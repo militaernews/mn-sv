@@ -1,34 +1,25 @@
 <script lang="ts">
-	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
-	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconBook from '~icons/lucide/book-open';
-	import IconLock from '~icons/lucide/lock';
-	import IconSend from '~icons/lucide/send';
+	import IconLayoutGrid from '~icons/lucide/layout-grid';
+	import ProjectCard from './ProjectCard.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
-	import { openExternal } from './telegram.js';
-	import { PROJECTS, type Project } from './projects.js';
+	import { PROJECTS } from './projects.js';
+	import { featuredFirst } from './toolGroups.js';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
 
-	/** Telegram handles external URLs itself; a target="_blank" opens a separate browser there. */
-	const external = (href: string) => (event: MouseEvent) => {
-		if (!inTg || href.startsWith('/')) return;
-		event.preventDefault();
-		openExternal(href);
-	};
-	const isExternal = (href: string) => !href.startsWith('/');
-
-	const tools = PROJECTS.filter((project) => project.kind === 'tool');
-	const more = [
-		...PROJECTS.filter((project) => project.kind === 'bot'),
-		...PROJECTS.filter((project) => project.kind === 'game')
-	];
+	/** The three tools most people come for; everything else is one click away on /tools. */
+	const FEATURED = ['newsmix', 'viz', 'geo'];
+	const MORE_SHOWN = 5;
+	const listed = PROJECTS.filter((project) => project.kind !== 'guide');
+	const { featured, rest } = featuredFirst(listed, FEATURED);
+	const more = rest.slice(0, MORE_SHOWN);
 </script>
 
 {#key localeState.value}
@@ -54,8 +45,8 @@
 					{m.uiLead()}
 				</p>
 				<div class="mt-6 flex flex-wrap gap-3">
-					<a href="#tools" class="cta">
-						{m.uiToolsTitle()}
+					<a href="/tools" class="cta">
+						{m.uiAllTools({ count: String(listed.length) })}
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
 					<a href="/about" class="cta-quiet">
@@ -68,102 +59,43 @@
 
 		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">
 			<div class="section-head">
-				<h2 id="tools-title">{m.uiToolsTitle()}</h2>
-				<p>{m.uiToolsText()}</p>
+				<h2 id="tools-title">{m.uiFeaturedTitle()}</h2>
+				<p>{m.uiFeaturedText()}</p>
 			</div>
 			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{#each tools as project (project.id)}
-					{@const text = project.text[lang]}
-					<li>
-						<a
-							id={project.id}
-							href={project.href}
-							onclick={external(project.href)}
-							class="tile group"
-							rel={isExternal(project.href) ? 'noopener' : undefined}
-						>
-							<div class="flex items-center gap-3">
-								{#if project.image}
-									<LoadingImage
-										src={project.image}
-										alt=""
-										width="48"
-										height="48"
-										class="size-12 shrink-0 rounded-full object-cover"
-									/>
-								{/if}
-								<div class="min-w-0">
-									<h3 class="text-lg font-extrabold tracking-tight text-[var(--strong)]">
-										{text.name}
-									</h3>
-									<p class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
-										{text.audience}
-									</p>
-									{#if project.requiresLogin}
-										<p class="mt-0.5 flex items-center gap-1 text-xs text-[var(--muted)]">
-											<IconLock class="size-3" aria-hidden="true" />
-											{m.uiNeedsLogin()}
-										</p>
-									{/if}
-								</div>
-								{#if isExternal(project.href)}
-									<IconArrowUpRight class="tile-arrow" aria-hidden="true" />
-								{:else}
-									<IconArrowRight class="tile-arrow" aria-hidden="true" />
-								{/if}
-							</div>
-							<p class="mt-3 text-sm font-semibold text-[var(--strong)]">{text.tagline}</p>
-							<p class="mt-1 line-clamp-3 text-sm leading-relaxed text-[var(--muted)]">
-								{text.description}
-							</p>
-						</a>
-					</li>
+				{#each featured as project (project.id)}
+					<li><ProjectCard {project} {lang} /></li>
 				{/each}
 			</ul>
 		</section>
 
 		<section aria-labelledby="more-title" class="mt-12 sm:mt-16">
-			<div class="section-head">
-				<h2 id="more-title">{m.uiMoreTitle()}</h2>
-				<p>{m.uiMoreText()}</p>
+			<div class="section-head flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+				<div>
+					<h2 id="more-title">{m.uiMoreToolsTitle()}</h2>
+					<p>{m.uiMoreToolsText()}</p>
+				</div>
+				<a href="/tools" class="all-link">
+					{m.uiAllTools({ count: String(listed.length) })}
+					<IconArrowRight class="size-4" aria-hidden="true" />
+				</a>
 			</div>
-			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				{#each more as project (project.id)}
-					{@const text = project.text[lang]}
-					<li>
-						<a
-							id={project.id}
-							href={project.href}
-							onclick={external(project.href)}
-							class="row group"
-							rel="noopener"
-						>
-							{#if project.image}
-								<LoadingImage
-									src={project.image}
-									alt=""
-									width="40"
-									height="40"
-									class="size-10 shrink-0 rounded-full object-cover"
-								/>
-							{/if}
-							<span class="min-w-0 flex-1">
-								<span
-									class="block font-bold text-[var(--strong)]"
-									style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
-								>
-									{text.name}
-								</span>
-								<span class="block truncate text-sm text-[var(--muted)]">{text.tagline}</span>
-							</span>
-							{#if project.href.startsWith('https://t.me/')}
-								<IconSend class="tile-arrow" aria-hidden="true" />
-							{:else}
-								<IconArrowUpRight class="tile-arrow" aria-hidden="true" />
-							{/if}
-						</a>
-					</li>
+					<li><ProjectCard {project} {lang} variant="row" /></li>
 				{/each}
+				<li>
+					<a href="/tools" class="all-tile group">
+						<IconLayoutGrid class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+						<span class="min-w-0 flex-1">
+							<span class="block font-bold text-[var(--strong)]">
+								{m.uiAllTools({ count: String(listed.length) })}
+							</span>
+							<span class="block truncate text-sm text-[var(--muted)]">{m.toolsLead()}</span>
+						</span>
+						<IconArrowRight class="all-arrow" aria-hidden="true" />
+					</a>
+				</li>
 			</ul>
 		</section>
 
@@ -236,47 +168,45 @@
 		font-size: 0.875rem;
 		color: var(--muted);
 	}
-	.tile,
-	.row {
-		display: block;
-		height: 100%;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease,
-			transform 150ms ease;
+	.all-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 2.75rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--accent);
 	}
-	.tile {
-		padding: 1.125rem;
+	.all-link:hover {
+		text-decoration: underline;
 	}
-	.row {
+	.all-tile {
 		display: flex;
+		height: 100%;
 		align-items: center;
 		gap: 0.75rem;
+		border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
+		border-radius: 1rem;
+		background: color-mix(in srgb, var(--accent) 6%, var(--card));
 		padding: 0.75rem 1rem;
+		transition:
+			border-color 150ms ease,
+			transform 150ms ease;
 	}
-	.tile:hover,
-	.row:hover,
-	.tile:focus-visible,
-	.row:focus-visible {
-		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-		box-shadow: 0 12px 36px #0002;
+	.all-tile:hover,
+	.all-tile:focus-visible {
+		border-style: solid;
+		border-color: var(--accent);
 		transform: translateY(-2px);
 	}
-	:global(.tile-arrow) {
-		margin-left: auto;
+	.all-tile :global(.all-arrow) {
 		width: 1.125rem;
 		height: 1.125rem;
 		flex-shrink: 0;
-		color: var(--muted);
-		transition:
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	.group:hover :global(.tile-arrow) {
 		color: var(--accent);
+		transition: transform 150ms ease;
+	}
+	.all-tile:hover :global(.all-arrow) {
 		transform: translateX(2px);
 	}
 	.cta,
@@ -313,13 +243,11 @@
 		.radar .sweep {
 			animation: none;
 		}
-		.tile,
-		.row,
-		:global(.tile-arrow) {
+		.all-tile,
+		.all-tile :global(.all-arrow) {
 			transition: none;
 		}
-		.tile:hover,
-		.row:hover {
+		.all-tile:hover {
 			transform: none;
 		}
 	}

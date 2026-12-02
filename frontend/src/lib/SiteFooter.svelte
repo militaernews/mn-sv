@@ -2,20 +2,13 @@
 	import IconSend from '~icons/lucide/send';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { PROJECTS } from '#lib/projects.js';
 	import { CONTACT } from '#lib/site.js';
 
-	const tools = $derived(
-		PROJECTS.filter((project) => project.kind === 'tool' && project.href.startsWith('/')).map(
-			(project) => ({ href: project.href, label: project.text[localeState.value].name })
-		)
-	);
-
 	const groups = $derived([
-		{ title: m.footerApps(), links: tools },
 		{
 			title: m.footerExplore(),
 			links: [
+				{ href: '/tools', label: m.navTools() },
 				{ href: '/about', label: m.navAbout() },
 				{ href: '/docs', label: m.navDocs() }
 			]
@@ -36,12 +29,10 @@
 	<footer
 		class="mt-10 border-t border-[var(--line)] pt-5 pb-5 text-sm text-[var(--muted)] sm:mt-16 sm:pt-8 sm:pb-8"
 	>
-		<!-- Phones: the brand row on top, then the three link groups side by side. -->
-		<div
-			class="grid grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-2 sm:gap-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr]"
-		>
+		<!-- Phones: the brand row on top, then the two link groups side by side. -->
+		<div class="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:gap-8">
 			<div
-				class="col-span-3 flex flex-wrap items-center justify-between gap-3 sm:col-span-1 sm:max-w-xs sm:flex-col sm:flex-nowrap sm:items-start sm:justify-start"
+				class="col-span-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-1 sm:max-w-xs sm:flex-col sm:flex-nowrap sm:items-start sm:justify-start"
 			>
 				<a href="/" class="brand flex items-center gap-2.5 font-extrabold">
 					<img

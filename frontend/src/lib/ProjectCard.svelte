@@ -1,0 +1,187 @@
+<script lang="ts">
+	/** One tool, bot or game: a large tile (optionally with its feature list) or a compact row. */
+	import LoadingImage from '#lib/LoadingImage.svelte';
+	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
+	import IconCheck from '~icons/lucide/check';
+	import IconLock from '~icons/lucide/lock';
+	import IconSend from '~icons/lucide/send';
+	import { m } from './paraglide/messages.js';
+	import { prefs } from './prefs.svelte.js';
+	import { openExternal } from './telegram.js';
+	import type { Lang, Project } from './projects.js';
+
+	let {
+		project,
+		lang,
+		variant = 'tile',
+		features = false
+	}: {
+		project: Project;
+		lang: Lang;
+		variant?: 'tile' | 'row';
+		/** Show the project's feature list under the description (tiles only). */
+		features?: boolean;
+	} = $props();
+
+	const text = $derived(project.text[lang]);
+	const external = $derived(!project.href.startsWith('/'));
+	const telegram = $derived(project.href.startsWith('https://t.me/'));
+
+	/** Telegram handles external URLs itself; a target="_blank" opens a separate browser there. */
+	function open(event: MouseEvent) {
+		if (!prefs.telegram || !external) return;
+		event.preventDefault();
+		openExternal(project.href);
+	}
+</script>
+
+{#snippet arrow()}
+	{#if telegram}
+		<IconSend class="card-arrow" aria-hidden="true" />
+	{:else if external}
+		<IconArrowUpRight class="card-arrow" aria-hidden="true" />
+	{:else}
+		<IconArrowRight class="card-arrow" aria-hidden="true" />
+	{/if}
+{/snippet}
+
+{#snippet picture(size: 40 | 48)}
+	{@const box = size === 48 ? 'size-12' : 'size-10'}
+	{#if project.image}
+		<LoadingImage
+			src={project.image}
+			alt=""
+			width={String(size)}
+			height={String(size)}
+			class="{box} shrink-0 rounded-full object-cover"
+		/>
+	{:else if project.icon}
+		<span
+			class="{box} grid shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--accent)]"
+		>
+			<project.icon class="size-1/2" aria-hidden="true" />
+		</span>
+	{/if}
+{/snippet}
+
+{#if variant === 'row'}
+	<a
+		id={project.id}
+		href={project.href}
+		onclick={open}
+		class="row group card"
+		rel={external ? 'noopener' : undefined}
+	>
+		{@render picture(40)}
+		<span class="min-w-0 flex-1">
+			<span
+				class="flex items-center gap-1.5 font-bold text-[var(--strong)]"
+				style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
+			>
+				{text.name}
+				{#if project.requiresLogin}
+					<IconLock class="size-3 text-[var(--muted)]" aria-label={m.uiNeedsLogin()} />
+				{/if}
+			</span>
+			<span class="block truncate text-sm text-[var(--muted)]">{text.tagline}</span>
+		</span>
+		{@render arrow()}
+	</a>
+{:else}
+	<a
+		id={project.id}
+		href={project.href}
+		onclick={open}
+		class="tile group card"
+		rel={external ? 'noopener' : undefined}
+	>
+		<div class="flex items-center gap-3">
+			{@render picture(48)}
+			<div class="min-w-0">
+				<h3
+					class="text-lg font-extrabold tracking-tight text-[var(--strong)]"
+					style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
+				>
+					{text.name}
+				</h3>
+				<p class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
+					{text.audience}
+				</p>
+				{#if project.requiresLogin}
+					<p class="mt-0.5 flex items-center gap-1 text-xs text-[var(--muted)]">
+						<IconLock class="size-3" aria-hidden="true" />
+						{m.uiNeedsLogin()}
+					</p>
+				{/if}
+			</div>
+			{@render arrow()}
+		</div>
+		<p class="mt-3 text-sm font-semibold text-[var(--strong)]">{text.tagline}</p>
+		<p class="mt-1 text-sm leading-relaxed text-[var(--muted)] {features ? '' : 'line-clamp-3'}">
+			{text.description}
+		</p>
+		{#if features && text.features.length}
+			<ul class="mt-3 grid gap-1.5 text-sm text-[var(--strong)]">
+				{#each text.features as feature (feature)}
+					<li class="flex items-start gap-2">
+						<IconCheck class="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+						<span>{feature}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</a>
+{/if}
+
+<style>
+	.card {
+		display: block;
+		height: 100%;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		transition:
+			border-color 150ms ease,
+			box-shadow 150ms ease,
+			transform 150ms ease;
+	}
+	.tile {
+		padding: 1.125rem;
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.75rem 1rem;
+	}
+	.card:hover,
+	.card:focus-visible {
+		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+		box-shadow: 0 12px 36px #0002;
+		transform: translateY(-2px);
+	}
+	.card :global(.card-arrow) {
+		margin-left: auto;
+		width: 1.125rem;
+		height: 1.125rem;
+		flex-shrink: 0;
+		color: var(--muted);
+		transition:
+			color 150ms ease,
+			transform 150ms ease;
+	}
+	.group:hover :global(.card-arrow) {
+		color: var(--accent);
+		transform: translateX(2px);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.card,
+		.card :global(.card-arrow) {
+			transition: none;
+		}
+		.card:hover {
+			transform: none;
+		}
+	}
+</style>
