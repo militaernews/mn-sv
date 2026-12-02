@@ -137,12 +137,12 @@
 		</button>
 	</div>
 {:else}
-	<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+	<dl class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
 		{#each [{ label: m.statsSources(), value: o.sources.active, note: m.statsSourcesKnown( { total: full(o.sources.total, locale) } ) }, o.reach.profiled ? { label: m.statsAudienceSources(), value: o.reach.subscribers, note: m.statsProfiled( { count: full(o.reach.profiled, locale) } ) } : { label: m.statsFeeds(), value: o.feeds.length, note: m.statsRegionsCount( { count: full(o.sources.regions, locale) } ) }, { label: m.statsPosts(), value: o.posts.total, note: m.statsForwardedCount( { count: full(o.posts.forwarded, locale) } ) }, hasDaily ? { label: m.statsWeek(), value: week, note: m.statsWeekNote() } : { label: m.statsRegions(), value: o.sources.regions, note: m.statsLanguagesCount( { count: full(o.languages.length, locale) } ) }] as tile (tile.label)}
-			<div class="tg-panel p-4">
+			<div class="tg-panel p-3 sm:p-4">
 				<dt class="text-xs font-semibold text-base-content/60">{tile.label}</dt>
 				<dd
-					class="mt-1 text-2xl font-extrabold tabular-nums sm:text-3xl"
+					class="mt-0.5 text-xl font-extrabold tabular-nums sm:mt-1 sm:text-3xl"
 					title={full(tile.value, locale)}
 				>
 					{compact(tile.value, locale)}
@@ -152,7 +152,7 @@
 		{/each}
 	</dl>
 
-	<section class="tg-panel mt-4 p-4" aria-labelledby="stats-activity">
+	<section class="tg-panel mt-3 p-4 sm:mt-4" aria-labelledby="stats-activity">
 		<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
 			<h2 id="stats-activity" class="text-lg font-bold">{m.statsActivity()}</h2>
 			<span class="flex items-center gap-1.5 text-xs">
@@ -167,7 +167,7 @@
 				<svg
 					viewBox="0 0 300 120"
 					preserveAspectRatio="none"
-					class="block h-40 w-full"
+					class="block h-32 w-full sm:h-40"
 					role="img"
 					aria-label={m.statsActivity()}
 					onpointerleave={() => (hoverDay = null)}
@@ -200,9 +200,11 @@
 					{/each}
 				</svg>
 				{#if hovered}
+					<!-- Shifted by its own width share, so it never leaves the chart. -->
 					<div
-						class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs shadow"
-						style:left="{Math.min(70, (hoverDay! / 30) * 100)}%"
+						class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs whitespace-nowrap shadow"
+						style:left="{((hoverDay! + 0.5) / 30) * 100}%"
+						style:transform="translateX(-{((hoverDay! + 0.5) / 30) * 100}%)"
 					>
 						<p class="font-semibold">{dateLabel(hovered.day, { weekday: 'short' })}</p>
 						<p>{m.statsPublished()}: <b class="tabular-nums">{full(hovered.posts, locale)}</b></p>
@@ -224,11 +226,11 @@
 		{/if}
 	</section>
 
-	<div class="mt-4 grid gap-4 lg:grid-cols-2">
-		<section class="tg-panel p-4" aria-labelledby="stats-top">
+	<div class="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
+		<section class="tg-panel min-w-0 p-4" aria-labelledby="stats-top">
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h2 id="stats-top" class="text-lg font-bold">{m.statsTopSources()}</h2>
-				<div role="tablist" class="tabs-box tabs tabs-xs">
+				<div role="tablist" class="tabs-box tabs tabs-sm sm:tabs-xs">
 					<button
 						type="button"
 						role="tab"
@@ -248,10 +250,10 @@
 				</div>
 			</div>
 			{#if top.length}
-				<ol class="mt-3 space-y-1.5">
+				<ol class="mt-2 space-y-0.5 sm:mt-3 sm:space-y-1">
 					{#each top as row, i (row.channelId)}
 						<li class="text-sm">
-							<a href={channelHref(row)} class="flex items-center gap-2 hover:underline">
+							<a href={channelHref(row)} class="flex items-center gap-2 py-1 hover:underline">
 								<span class="w-4 text-xs text-base-content/50">{i + 1}</span>
 								<span class="min-w-0 flex-1 truncate">
 									{#if row.bias}<span aria-hidden="true">{regionFlag(row.bias)}</span>{/if}
@@ -276,10 +278,10 @@
 			{/if}
 		</section>
 
-		<section class="tg-panel p-4" aria-labelledby="stats-feeds">
+		<section class="tg-panel min-w-0 p-4" aria-labelledby="stats-feeds">
 			<h2 id="stats-feeds" class="text-lg font-bold">{m.statsFeeds()}</h2>
 			<div class="mt-2 overflow-x-auto">
-				<table class="table table-sm">
+				<table class="table table-xs sm:table-sm">
 					<thead>
 						<tr>
 							<th>{m.statsFeed()}</th>
@@ -301,7 +303,7 @@
 		</section>
 	</div>
 
-	<section class="tg-panel mt-4 p-4" aria-labelledby="stats-engagement">
+	<section class="tg-panel mt-3 p-4 sm:mt-4" aria-labelledby="stats-engagement">
 		<h2 id="stats-engagement" class="text-lg font-bold">{m.statsEngagement()}</h2>
 		<p class="mt-1 text-xs text-base-content/60">
 			{m.statsEngagementText({ days: data.engagement.days })}
@@ -315,7 +317,7 @@
 				tabindex="0"
 				aria-labelledby="stats-engagement-caption"
 			>
-				<table class="table min-w-md table-sm">
+				<table class="table min-w-md table-xs sm:table-sm">
 					<caption id="stats-engagement-caption" class="sr-only">
 						{m.statsEngagementCaption({ days: data.engagement.days })}
 					</caption>
@@ -391,7 +393,7 @@
 	</section>
 
 	{#if audiences.length}
-		<section class="tg-panel mt-4 p-4" aria-labelledby="stats-audience">
+		<section class="tg-panel mt-3 p-4 sm:mt-4" aria-labelledby="stats-audience">
 			<h2 id="stats-audience" class="text-lg font-bold">{m.statsAudience()}</h2>
 			<p class="mt-1 text-xs text-base-content/60">{m.statsAudienceText()}</p>
 			<ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -446,8 +448,8 @@
 		</section>
 	{/if}
 
-	<div class="mt-4 grid gap-4 lg:grid-cols-2">
-		<section class="tg-panel p-4" aria-labelledby="stats-coverage">
+	<div class="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
+		<section class="tg-panel min-w-0 p-4" aria-labelledby="stats-coverage">
 			<h2 id="stats-coverage" class="text-lg font-bold">{m.statsCoverage()}</h2>
 			<h3 class="mt-3 text-xs font-bold tracking-wide text-base-content/60 uppercase">
 				{m.statsRegions()}
@@ -472,7 +474,7 @@
 			</ul>
 		</section>
 
-		<section class="tg-panel p-4" aria-labelledby="stats-links">
+		<section class="tg-panel min-w-0 p-4" aria-labelledby="stats-links">
 			<h2 id="stats-links" class="text-lg font-bold">{m.statsCitations()}</h2>
 			<dl class="mt-3 grid grid-cols-3 gap-2 text-xs">
 				{#each [{ label: m.statsMentions(), value: o.citations.mentions }, { label: m.statsLinks(), value: o.citations.links }, { label: m.statsCited(), value: o.citations.cited }] as cell (cell.label)}
@@ -493,11 +495,11 @@
 	</div>
 
 	{#if o.untracked.length}
-		<section class="tg-panel mt-4 p-4" aria-labelledby="stats-untracked">
+		<section class="tg-panel mt-3 p-4 sm:mt-4" aria-labelledby="stats-untracked">
 			<h2 id="stats-untracked" class="text-lg font-bold">{m.statsUntracked()}</h2>
 			<p class="mt-1 text-xs text-base-content/60">{m.statsUntrackedText()}</p>
 			<div class="mt-2 overflow-x-auto">
-				<table class="table table-sm">
+				<table class="table table-xs sm:table-sm">
 					<thead>
 						<tr>
 							<th>{m.statsChannel()}</th>
