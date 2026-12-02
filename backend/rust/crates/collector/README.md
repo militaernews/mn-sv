@@ -13,8 +13,10 @@ Each instance:
   gets its own `posts` row, but `mn_collector_daily` counts the album once. Posts already in `posts`
   are not forwarded again, so the updates replayed after a restart do not create duplicates.
 - **Status** (every 15 min): reloads the source filter, counts the account's dialogs against the
-  join limit (500, or 1000 with Premium, keeping 10 slots free), joins at most 5 missing public
-  sources per run and writes `mn_collector_status`.
+  join limit (500, or 1000 with Premium, keeping 10 slots free) and joins at most 5 missing public
+  sources per run: active sources first, then sources collected for statistics only
+  (`sources.collect`). If a username now leads to another channel, the account leaves that channel
+  again and records an error. Writes `mn_collector_status`.
 - **Daily crawl** of the account's own sources (`CRAWL_INTERVAL_HOURS`). It skips channels that were
   crawled less than 20 h ago, adds joined broadcast channels that are not sources yet as inactive
   sources, and writes `mn_source_profiles` (including the verified, scam and fake marks),

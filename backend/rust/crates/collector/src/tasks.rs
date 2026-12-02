@@ -117,14 +117,24 @@ async fn account_status(app: &App) -> Result<()> {
         let name = row.username.clone().unwrap_or_default();
         let outcome = async {
             let peer = app.tg.resolve(&name).await?.ok_or_else(|| anyhow!("username not found"))?;
-            app.tg.client.join_chat(peer).await?;
-            anyhow::Ok(())
+            let chat = app.tg.client.join_chat(peer).await?;
+            let found = chat.map(|chat| chat.id()).unwrap_or(peer.id).bot_api_dialog_id().unwrap_or_default();
+            if same_channel(found, row.channel_id) {
+                return anyhow::Ok(true);
+            }
+            // The username now belongs to another channel: leave it again.
+            app.tg.client.delete_dialog(peer).await?;
+            anyhow::Ok(false)
         }
         .await;
         match outcome {
-            Ok(()) => {
+            Ok(true) => {
                 joined_now.insert(row.channel_id);
                 tracing::info!(account = %app.account.name, username = %name, "joined assigned source");
+            }
+            Ok(false) => {
+                tracing::warn!(account = %app.account.name, username = %name, "username points to another channel, left it");
+                error = Some(format!("join @{name}: username now points to another channel"));
             }
             Err(e) => {
                 if let Some(seconds) = flood_wait_of(&e) {
