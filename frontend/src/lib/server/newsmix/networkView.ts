@@ -1,20 +1,34 @@
-/** The Newsmix network view: which tracked channels link to which, laid out
- * once on the server so the browser only draws.
+/** The Newsmix network view: which channels link to which, grouped into
+ * communities and laid out once on the server so the browser only draws.
  *
- * A link counts the forwards and `t.me/…` mentions from one tracked channel to
- * another. Influence is a PageRank over those links: a link from a channel that
- * is itself often linked weighs more, similar to TGStat's citation index. */
+ * A link counts the forwards and `t.me/…` mentions from one source to another.
+ * Influence is a PageRank over those links: a link from a channel that is
+ * itself often linked weighs more, similar to TGStat's citation index.
+ * Communities are Louvain clusters of the symmetrised link weights. */
+import { blobPath, bubbleRadius, GAP, packBubbles } from '#lib/newsmix/bubbleLayout.js';
+import { detectCommunities } from '#lib/newsmix/communities.js';
 import { rates, score } from '#lib/newsmix/reliability.js';
-import type { NetworkEdge, NetworkNode, NetworkView } from '#lib/newsmix/types.js';
+import type {
+	NetworkCommunity,
+	NetworkEdge,
+	NetworkNode,
+	NetworkView
+} from '#lib/newsmix/types.js';
 import type { ChannelIndex } from './channels.js';
 
 /** Largest number of channels and links sent to the browser. */
 export const MAX_NODES = 160;
 export const MAX_EDGES = 900;
-/** Layout canvas, in SVG units. */
-export const SIZE = 1000;
+/** Sources outside the Newsmix feeds need at least this many forwards and
+ * mentions with feed sources to be shown. */
+export const MIN_OUTSIDE_WEIGHT = 5;
 
-export type { NetworkEdge, NetworkNode, NetworkView } from '#lib/newsmix/types.js';
+export type {
+	NetworkCommunity,
+	NetworkEdge,
+	NetworkNode,
+	NetworkView
+} from '#lib/newsmix/types.js';
 
 interface Link {
 	from: number;
@@ -57,101 +71,8 @@ export function influence(ids: number[], links: Link[], damping = 0.85, rounds =
 	return result;
 }
 
-/** A stable pseudo-random number in [0, 1) for `seed`. */
-function noise(seed: number): number {
-	const x = Math.sin(seed * 12.9898) * 43758.5453;
-	return x - Math.floor(x);
-}
-
-/** Force-directed layout with one gravity well per group, so channels of the
- * same region cluster together. Deterministic and pure. */
-export function layout(
-	nodes: { id: number; group: string }[],
-	links: Link[],
-	{ size = SIZE, rounds = 260 } = {}
-): Map<number, { x: number; y: number }> {
-	const n = nodes.length;
-	const positions = new Map<number, { x: number; y: number }>();
-	if (!n) return positions;
-	const center = size / 2;
-	const margin = size * 0.05;
-
-	// Group wells on a ring, largest groups first.
-	const sizes = new Map<string, number>();
-	for (const node of nodes) sizes.set(node.group, (sizes.get(node.group) ?? 0) + 1);
-	const groups = [...sizes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-	const wells = new Map<string, { x: number; y: number }>();
-	groups.forEach(([group], i) => {
-		if (groups.length === 1) return wells.set(group, { x: center, y: center });
-		const angle = (i / groups.length) * Math.PI * 2 - Math.PI / 2;
-		const ring = size * 0.3;
-		wells.set(group, { x: center + Math.cos(angle) * ring, y: center + Math.sin(angle) * ring });
-	});
-
-	const x = new Float64Array(n);
-	const y = new Float64Array(n);
-	const index = new Map(nodes.map((node, i) => [node.id, i]));
-	nodes.forEach((node, i) => {
-		const well = wells.get(node.group)!;
-		x[i] = well.x + (noise(node.id) - 0.5) * size * 0.2;
-		y[i] = well.y + (noise(node.id + 7) - 0.5) * size * 0.2;
-	});
-	const pairs = links
-		.map((link) => ({ a: index.get(link.from), b: index.get(link.to), w: link.weight }))
-		.filter(
-			(pair): pair is { a: number; b: number; w: number } =>
-				pair.a !== undefined && pair.b !== undefined && pair.a !== pair.b
-		);
-
-	const k = Math.sqrt((size * size) / n) * 0.55;
-	const dx = new Float64Array(n);
-	const dy = new Float64Array(n);
-	for (let round = 0; round < rounds; round++) {
-		const temperature = (size / 12) * (1 - round / rounds) + 0.5;
-		dx.fill(0);
-		dy.fill(0);
-		for (let i = 0; i < n; i++) {
-			for (let j = i + 1; j < n; j++) {
-				let ddx = x[i] - x[j];
-				let ddy = y[i] - y[j];
-				let distance = Math.hypot(ddx, ddy);
-				if (distance < 0.01) {
-					ddx = noise(i * 31 + j) - 0.5;
-					ddy = noise(j * 17 + i) - 0.5;
-					distance = Math.hypot(ddx, ddy) || 0.01;
-				}
-				const force = (k * k) / distance;
-				dx[i] += (ddx / distance) * force;
-				dy[i] += (ddy / distance) * force;
-				dx[j] -= (ddx / distance) * force;
-				dy[j] -= (ddy / distance) * force;
-			}
-		}
-		for (const { a, b, w } of pairs) {
-			const ddx = x[a] - x[b];
-			const ddy = y[a] - y[b];
-			const distance = Math.hypot(ddx, ddy) || 0.01;
-			const force = ((distance * distance) / k) * (0.4 + Math.log1p(w) * 0.25);
-			dx[a] -= (ddx / distance) * force;
-			dy[a] -= (ddy / distance) * force;
-			dx[b] += (ddx / distance) * force;
-			dy[b] += (ddy / distance) * force;
-		}
-		nodes.forEach((node, i) => {
-			const well = wells.get(node.group)!;
-			dx[i] += (well.x - x[i]) * 0.3;
-			dy[i] += (well.y - y[i]) * 0.3;
-			const length = Math.hypot(dx[i], dy[i]) || 1;
-			const step = Math.min(length, temperature);
-			x[i] = Math.min(size - margin, Math.max(margin, x[i] + (dx[i] / length) * step));
-			y[i] = Math.min(size - margin, Math.max(margin, y[i] + (dy[i] / length) * step));
-		});
-	}
-	nodes.forEach((node, i) => positions.set(node.id, { x: Math.round(x[i]), y: Math.round(y[i]) }));
-	return positions;
-}
-
-/** Build the view from the channel index. Pure apart from the inputs. */
+/** Build the view from the channel index. Pure apart from the inputs; avatars
+ * are left null for the caller to fill in. */
 export function buildNetworkView(index: ChannelIndex): NetworkView {
 	const active = new Set(index.graph.channels.map((channel) => Number(channel.channelId)));
 	const links: Link[] = index.graph.edges
@@ -165,47 +86,76 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 	const signals = new Map(
 		(index.graph.signals ?? []).map((signal) => [Number(signal.channelId), signal])
 	);
+	const isActive = (id: number) =>
+		active.has(id) || (index.byId.get(id)?.row.isActive ?? false) === true;
 
 	const cited = new Map<number, number>();
 	const citing = new Map<number, number>();
-	const citedBy = new Map<number, number>();
+	/** Weight of links with feed sources, for sources outside the feeds. */
+	const withFeeds = new Map<number, number>();
 	for (const link of links) {
 		cited.set(link.to, (cited.get(link.to) ?? 0) + link.weight);
 		citing.set(link.from, (citing.get(link.from) ?? 0) + link.weight);
+		if (isActive(link.from)) withFeeds.set(link.to, (withFeeds.get(link.to) ?? 0) + link.weight);
+		if (isActive(link.to)) withFeeds.set(link.from, (withFeeds.get(link.from) ?? 0) + link.weight);
+	}
+
+	// Channels taking part: linked feed sources, plus sources outside the feeds
+	// with a meaningful number of links to feed sources. Ranked by how linked
+	// and active they are; outside sources count half.
+	const candidates = index.entries.filter((entry) => {
+		const id = entry.summary.channelId;
+		if (!cited.has(id) && !citing.has(id)) return false;
+		return isActive(id) || (withFeeds.get(id) ?? 0) >= MIN_OUTSIDE_WEIGHT;
+	});
+	const rankOf = (id: number, posts: number) =>
+		((cited.get(id) ?? 0) * 3 + (citing.get(id) ?? 0) + Math.log1p(posts)) *
+		(isActive(id) ? 1 : 0.5);
+	const ranked = candidates
+		.sort(
+			(a, b) =>
+				rankOf(b.summary.channelId, b.summary.posts) -
+					rankOf(a.summary.channelId, a.summary.posts) || a.summary.channelId - b.summary.channelId
+		)
+		.slice(0, MAX_NODES);
+	const ranks = new Set(ranked.map((entry) => entry.summary.channelId));
+	const kept = links
+		.filter((link) => ranks.has(link.from) && ranks.has(link.to))
+		.sort((a, b) => b.weight - a.weight || a.from - b.from || a.to - b.to)
+		.slice(0, MAX_EDGES);
+	// Drop channels left without any link among the ones shown.
+	const linked = new Set(kept.flatMap((link) => [link.from, link.to]));
+	const chosen = ranked.filter((entry) => linked.has(entry.summary.channelId));
+	const ids = chosen.map((entry) => entry.summary.channelId);
+
+	const keptCited = new Map<number, number>();
+	const keptCiting = new Map<number, number>();
+	const citedBy = new Map<number, number>();
+	for (const link of kept) {
+		keptCited.set(link.to, (keptCited.get(link.to) ?? 0) + link.weight);
+		keptCiting.set(link.from, (keptCiting.get(link.from) ?? 0) + link.weight);
 		citedBy.set(link.to, (citedBy.get(link.to) ?? 0) + 1);
 	}
 
-	// Channels taking part in the network: active sources plus anything they cite
-	// that is tracked, ranked by how connected and active they are.
-	const candidates = index.entries.filter(
-		(entry) =>
-			active.has(entry.summary.channelId) ||
-			cited.has(entry.summary.channelId) ||
-			citing.has(entry.summary.channelId)
+	const rank = influence(ids, kept);
+	const { of: communityOf, count } = detectCommunities(ids, kept);
+	const subscribers = new Map(ids.map((id) => [id, rates(signals.get(id))?.subscribers ?? null]));
+	const maxSubscribers = Math.max(0, ...[...subscribers.values()].map((value) => value ?? 0));
+	// One layout serves both sizings: each bubble gets room for its larger size.
+	const radius = new Map(
+		ids.map((id) => [
+			id,
+			Math.max(bubbleRadius(subscribers.get(id), maxSubscribers), bubbleRadius(rank.get(id), 100))
+		])
 	);
-	const weight = (id: number, posts: number) =>
-		(cited.get(id) ?? 0) * 3 + (citing.get(id) ?? 0) + Math.log1p(posts);
-	const chosen = candidates
-		.sort(
-			(a, b) =>
-				weight(b.summary.channelId, b.summary.posts) -
-					weight(a.summary.channelId, a.summary.posts) || a.summary.channelId - b.summary.channelId
-		)
-		.slice(0, MAX_NODES);
-	const ids = new Set(chosen.map((entry) => entry.summary.channelId));
-	const kept = links
-		.filter((link) => ids.has(link.from) && ids.has(link.to))
-		.sort((a, b) => b.weight - a.weight || a.from - b.from || a.to - b.to)
-		.slice(0, MAX_EDGES);
-
-	const rank = influence([...ids], kept);
-	const positions = layout(
-		chosen.map((entry) => ({ id: entry.summary.channelId, group: entry.summary.region ?? '' })),
+	const { positions, bounds } = packBubbles(
+		ids.map((id) => ({ id, r: radius.get(id)!, community: communityOf.get(id) ?? -1 })),
 		kept
 	);
+
 	const nodes: NetworkNode[] = chosen.map((entry) => {
 		const id = entry.summary.channelId;
-		const position = positions.get(id) ?? { x: SIZE / 2, y: SIZE / 2 };
+		const position = positions.get(id) ?? { x: 0, y: 0 };
 		const measured = rates(signals.get(id));
 		return {
 			id,
@@ -213,22 +163,50 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 			username: entry.summary.username,
 			region: entry.summary.region,
 			language: entry.summary.language,
+			avatar: null,
+			inFeeds: isActive(id),
 			posts: entry.summary.posts,
-			cited: cited.get(id) ?? 0,
-			citing: citing.get(id) ?? 0,
+			cited: keptCited.get(id) ?? 0,
+			citing: keptCiting.get(id) ?? 0,
 			citedBy: citedBy.get(id) ?? 0,
 			influence: rank.get(id) ?? 0,
 			reliability: score(entry.row.reliability),
 			corroborated: measured?.corroborated ?? null,
 			original: measured?.original ?? null,
 			subscribers: measured?.subscribers ?? null,
+			community: communityOf.get(id) ?? -1,
 			...position
 		};
 	});
+
+	const communities: NetworkCommunity[] = Array.from({ length: count }, (_, id) => {
+		const members = nodes.filter((node) => node.community === id);
+		const lead = [...members].sort(
+			(a, b) => b.influence - a.influence || b.cited - a.cited || a.id - b.id
+		)[0];
+		const circles = members.map((node) => ({ x: node.x, y: node.y, r: radius.get(node.id)! }));
+		const padding = GAP * 3;
+		const top = Math.min(...circles.map((circle) => circle.y - circle.r)) - padding;
+		const memberIds = new Set(members.map((node) => node.id));
+		return {
+			id,
+			lead: lead.id,
+			size: members.length,
+			internal: kept
+				.filter((link) => memberIds.has(link.from) && memberIds.has(link.to))
+				.reduce((sum, link) => sum + link.weight, 0),
+			path: blobPath(circles, padding),
+			labelX: Math.round(members.reduce((sum, node) => sum + node.x, 0) / members.length),
+			labelY: Math.round(top - 4)
+		};
+	});
+
 	const forwards = links.reduce((sum, link) => sum + (link.forwards ?? 0), 0);
 	return {
 		nodes,
 		edges: kept.map((link) => [link.from, link.to, link.weight, link.forwards ?? 0]),
+		communities,
+		bounds,
 		totals: {
 			channels: active.size,
 			links: links.length,
