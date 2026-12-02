@@ -9,6 +9,7 @@ ContainerName=mn-mcp
 EnvironmentFile=%h/projects/mn-sv/backend/server/.env
 Environment=RUST_LOG=info
 Environment=PORT=3099
+Environment=MN_DATA_API_URL=http://mn-data:3793
 PublishPort=127.0.0.1:3099:3099
 Network=pgnet.network
 
