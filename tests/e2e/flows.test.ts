@@ -961,6 +961,34 @@ describe('fwd URL shortener', () => {
 		fwdLinks.delete(900);
 	}, 30_000);
 
+	test('links made through MCP with the same pass are listed and deletable', async () => {
+		const viaMcp = {
+			id: 903,
+			author: 'mcp:42',
+			target: 'https://c.com',
+			title: 'Via MCP',
+			createdAt: 3
+		};
+		const otherPass = {
+			id: 904,
+			author: 'mcp:77',
+			target: 'https://d.com',
+			title: 'Other pass',
+			createdAt: 4
+		};
+		fwdLinks.set(viaMcp.id, viaMcp);
+		fwdLinks.set(otherPass.id, otherPass);
+		const html = await (await request('/fwd', { headers: { cookie: cookie('pro', 42) } })).text();
+		expect(html).toContain('Via MCP');
+		// The team statistics on the page list every link, so ownership shows in what may be deleted.
+		const refused = await action('delete', { id: String(otherPass.id) });
+		expect(refused.status).toBe(403);
+		const removed = await action('delete', { id: String(viaMcp.id) });
+		expect(removed.type).toBe('success');
+		expect(fwdLinks.has(viaMcp.id)).toBe(false);
+		fwdLinks.delete(otherPass.id);
+	}, 30_000);
+
 	test('create accepts a bare domain and fills a missing title', async () => {
 		const result = await action('create', { target: 'example.org/report/1', title: '' });
 		expect(result.type).toBe('success');

@@ -18,6 +18,17 @@ export function normalizeTarget(input: string): string | null {
 	}
 }
 
+/**
+ * The authors whose links a viewer owns: their sign-in (email or provider id) and, with an
+ * access pass, `mcp:<pass uid>` for the links they created through the MCP server with that
+ * pass. Empty values are left out, so nobody is ever listed under an empty author.
+ */
+export function fwdAuthors(signIn: string, passUid: number | null | undefined): string[] {
+	const authors = signIn.trim() ? [signIn.trim()] : [];
+	if (typeof passUid === 'number' && Number.isFinite(passUid)) authors.push(`mcp:${passUid}`);
+	return authors;
+}
+
 /** A readable default title from the URL: host plus the first path segment. */
 export function defaultTitle(target: string): string {
 	try {
