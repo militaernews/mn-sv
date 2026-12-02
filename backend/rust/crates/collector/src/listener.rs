@@ -18,6 +18,7 @@ use crate::app::App;
 use crate::db::{self, NewPost};
 use crate::logic::{chats_caption, is_command};
 use crate::tg::retry_flood;
+use crate::viz::Job;
 
 const SYNC_STATE_EVERY: Duration = Duration::from_secs(30);
 const SWEEP_EVERY: Duration = Duration::from_millis(500);
@@ -72,11 +73,15 @@ async fn handle(app: &Arc<App>, message: Message) {
         return;
     }
     let text = message.text();
+    let viz = app.viz.as_ref().and_then(|viz| {
+        viz.pick(message.media(), message.date().as_second(), crate::viz::channel_username(message.peer()))
+    });
     let part = Part {
         chat_id,
         message_id: message.id(),
         reply_to: message.reply_to_message_id(),
         text: (!text.is_empty()).then(|| text.to_string()),
+        viz,
     };
     if let Some(grouped_id) = message.grouped_id() {
         app.albums.lock().await.push(grouped_id, part, Instant::now());
@@ -128,6 +133,18 @@ async fn try_forward(app: &App, chat_id: i64, parts: Vec<Part>) -> Result<()> {
         )
         .await?;
         recorded += 1;
+        if let (Some(viz), Some(pending)) = (&app.viz, &part.viz) {
+            viz.offer(Job {
+                chat_id,
+                username: pending.username.clone(),
+                message_id: part.message_id,
+                posted_at: pending.posted_at,
+                caption: part.text.clone(),
+                backup: Some((app.settings.backup_channel, copy.id())),
+                kind: pending.kind,
+                media: pending.media.clone(),
+            });
+        }
     }
     tracing::info!(chat_id, ids = ?ids, recorded, "forwarded to backup");
     if recorded > 0 {
