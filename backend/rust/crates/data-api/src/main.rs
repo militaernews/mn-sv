@@ -1,5 +1,6 @@
 mod collectors;
 mod dbutil;
+mod engagement;
 mod fwd;
 mod insights;
 mod newsmix;

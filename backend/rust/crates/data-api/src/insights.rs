@@ -187,9 +187,10 @@ pub fn daily_last(samples: &[(String, i64, i64)]) -> HashMap<String, Vec<(i64, i
 
 /// Tables filled by the collector's crawler. They may not exist yet on a fresh
 /// database, so every query against them goes through [`optional`].
-const CRAWLER_TABLES: [&str; 3] = ["mn_source_profiles", "mn_source_links", "mn_source_posts_daily"];
+const CRAWLER_TABLES: [&str; 5] = ["mn_source_profiles", "mn_source_links", "mn_source_posts_daily",
+    "mn_post_engagement", "mn_source_subscribers_daily"];
 
-async fn has_table(state: &AppState, table: &str) -> ApiResult<bool> {
+pub(crate) async fn has_table(state: &AppState, table: &str) -> ApiResult<bool> {
     debug_assert!(CRAWLER_TABLES.contains(&table));
     let rows = all(state, "select to_regclass($1) is not null", vec![json!(table)]).await?;
     Ok(rows.first().map(|row| row.get::<bool, _>(0)).unwrap_or(false))

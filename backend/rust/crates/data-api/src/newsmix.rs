@@ -12,7 +12,7 @@ use sqlx::Row;
 
 use crate::dbutil::{self, ApiResult, Param, Rows};
 use crate::dbutil::{all, execute};
-use crate::{insights, AppState};
+use crate::{engagement, insights, AppState};
 use mn_core::http;
 
 type Params = HashMap<String, String>;
@@ -176,6 +176,13 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 "stats": rows_json(&stats), "signals": rows_json(&signals)})))
         }
         "/newsmix/overview" => insights::overview(&state).await,
+        "/newsmix/engagement" => match one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()) {
+            Some(channel) => {
+                let days = one(&query, "days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(90);
+                engagement::channel(&state, channel, days).await
+            }
+            None => engagement::ranking(&state).await,
+        },
 
         "/newsmix/destinations" => {
             let rows = all(&state, "select channel_id AS \"channelId\", name, group_id AS \"groupId\", footer from destinations", vec![]).await?;
