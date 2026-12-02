@@ -1,13 +1,13 @@
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{DateTime, Utc};
 use futures::StreamExt;
-use grammers_client::client::UpdatesConfiguration;
 use grammers_client::media::Media;
 use grammers_client::message::Message;
 use grammers_client::session::storages::SqliteSession;
 use grammers_client::session::types::{PeerId, PeerRef};
 use grammers_client::session::updates::UpdatesLike;
 use grammers_client::update::Update;
+use grammers_client::sender::{ConnectionParams, UpdatesConfiguration};
 use grammers_client::{Client, SenderPool, SignInError};
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
@@ -21,10 +21,12 @@ use crate::pipeline::{self, PipelineCtx};
 
 const BACKFILL_BATCH: usize = 100;
 const UPDATE_STATE_SYNC_INTERVAL: Duration = Duration::from_secs(30);
+/// Workers apply backpressure through the queue; buffer this many updates while they catch up.
+const UPDATE_QUEUE_LIMIT: usize = 10_000;
 
 pub struct Connection {
     pub client: Client,
-    pub updates: mpsc::UnboundedReceiver<UpdatesLike>,
+    pub updates: mpsc::Receiver<UpdatesLike>,
 }
 
 /// Opens (or creates) the SQLite session and starts the MTProto sender pool.
@@ -35,7 +37,11 @@ pub async fn connect(api_id: i32, session_path: &str) -> Result<Connection> {
     let session = Arc::new(
         SqliteSession::open(session_path).await.with_context(|| format!("opening Telegram session {session_path}"))?,
     );
-    let SenderPool { runner, updates, handle } = SenderPool::new(Arc::clone(&session), api_id);
+    let params = ConnectionParams {
+        updates_channel_capacity: UPDATE_QUEUE_LIMIT.try_into().expect("non-zero capacity"),
+        ..Default::default()
+    };
+    let SenderPool { runner, updates, handle } = SenderPool::with_configuration(Arc::clone(&session), api_id, params);
     let client = Client::new(handle);
     tokio::spawn(runner.run());
     Ok(Connection { client, updates })
@@ -219,7 +225,7 @@ impl PendingMedia {
             channel_username: channel.username.clone(),
             message_id: i64::from(msg.id()),
             caption: (!caption.is_empty()).then(|| caption.to_string()),
-            posted_at: msg.date(),
+            posted_at: DateTime::<Utc>::from_timestamp(msg.date().as_second(), 0).unwrap_or_default(),
             is_backup: channel.is_backup,
             class,
             media,
@@ -231,16 +237,12 @@ impl PendingMedia {
 /// inline: one slow video must not stall the update stream.
 pub async fn event_loop(
     client: &Client,
-    updates: mpsc::UnboundedReceiver<UpdatesLike>,
+    updates: mpsc::Receiver<UpdatesLike>,
     channels: &[Channel],
     tx: mpsc::Sender<PendingMedia>,
 ) -> Result<()> {
     let by_peer: HashMap<PeerId, &Channel> = channels.iter().map(|c| (c.peer_id, c)).collect();
-    let config = UpdatesConfiguration {
-        catch_up: true,
-        // Workers apply backpressure through `tx`; don't drop updates while they catch up.
-        update_queue_limit: Some(10_000),
-    };
+    let config = UpdatesConfiguration { catch_up: true };
     let mut stream =
         client.stream_updates(updates, config).await.map_err(|e| anyhow!("starting update stream: {e}"))?;
     let mut sync = tokio::time::interval(UPDATE_STATE_SYNC_INTERVAL);
