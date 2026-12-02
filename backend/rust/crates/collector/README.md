@@ -32,6 +32,11 @@ Each instance:
   account's joined sources.
 - **History backfill**: reads each joined source back `BACKFILL_DAYS` days, 500 posts per visit
   and channel, round robin. It resumes from `mn_source_backfill` after a restart.
+- **viz ingest** (optional, `VIZ_*`): the photo or video of every new post (and of each album
+  part) goes to viz's `POST /api/ingest` once the post is stored, so it can be found in viz's
+  `newsmix` collection. Stickers, GIFs and files are skipped. One background worker downloads at
+  most `VIZ_PER_MINUTE` media and retries failed uploads twice; when its queue is full, media is
+  dropped instead of slowing the listener.
 - **`/chats`** in the log group: an admin gets a JSON file with every chat of the account.
 - **Heartbeat**: if Telegram stops answering, the process exits so the service manager restarts
   it. Errors go to the log and, at most one every 10 s, to the log group topic. A single failure
@@ -60,6 +65,12 @@ The tables and columns are the same as in the Python collector. The DDL is idemp
 | `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                    |
 | `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                 |
 | `STATS_CHANNELS`                        | built-in list    | comma-separated usernames for the channel stats                                |
+| `VIZ_API_URL` / `VIZ_API_KEY`           |                  | viz API base URL and an `x-api-key` it accepts; viz ingest is off without them |
+| `VIZ_INGEST`                            | auto             | `0` turns viz ingest off, `1` requires URL and key; auto: on when both are set |
+| `VIZ_COLLECTION`                        | `newsmix`        | viz collection the media is recorded in                                        |
+| `VIZ_MAX_BYTES`                         | `20971520`       | photos and videos above this size are skipped                                  |
+| `VIZ_PER_MINUTE`                        | `20`             | media downloads per minute at most                                             |
+| `VIZ_QUEUE`                             | `200`            | media waiting for upload; more are dropped                                     |
 | `RUST_LOG`                              | `info`           | log level                                                                      |
 
 The Python collector ran every account in one process, so a few jobs ran once globally. Here they
