@@ -34,7 +34,7 @@
 		</button>
 	</div>
 {:else if data.view.nodes.length}
-	<NetworkExplorer nodes={data.view.nodes} edges={data.view.edges} />
+	<NetworkExplorer view={data.view} />
 {:else}
 	<div class="tg-panel p-6 text-center text-sm text-base-content/70">{m.nmNetworkEmpty()}</div>
 {/if}
