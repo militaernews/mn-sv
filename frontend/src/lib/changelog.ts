@@ -40,6 +40,26 @@ export const CHANGELOG: Release[] = [
 		changes: [
 			{
 				scope: 'general',
+				kind: 'added',
+				text: 'The litfass advert manager shows views, clicks and CTR for each advert, lets you pause, resume and duplicate adverts, search, filter and sort them, and set a placement’s price per click right in the list.'
+			},
+			{
+				scope: 'general',
+				kind: 'changed',
+				text: 'Tool pages such as litfass, fwd and socmed no longer end with the site footer.'
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Meme search works again; the search service had been rejecting the site’s requests.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Very long channel names no longer stretch tables in the statistics and network views.'
+			},
+			{
+				scope: 'general',
 				kind: 'fixed',
 				text: 'Editor invite links show the right expiry date and can be used again; they had been treated as expired since 1970.'
 			},
