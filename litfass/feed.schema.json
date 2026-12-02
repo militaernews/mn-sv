@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://github.com/militaernews/litfass/feed.schema.json",
+	"$id": "https://github.com/militaernews/mn-sv/blob/main/litfass/feed.schema.json",
 	"title": "litfass feed",
 	"type": "object",
 	"required": ["version", "ads"],
