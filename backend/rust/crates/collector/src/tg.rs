@@ -17,7 +17,7 @@ use grammers_client::{tl, Client, SenderPool};
 use grammers_session::storages::SqliteSession;
 use tokio::sync::{mpsc, Mutex, RwLock};
 
-use crate::logic::{ChatEntry, ChatKind, HistoryItem, Rich, Style};
+use crate::logic::{invite_hashes, ChatEntry, ChatKind, HistoryItem, Rich, Style};
 
 /// Updates buffered while the listener is busy forwarding.
 const UPDATE_QUEUE: usize = 10_000;
@@ -152,6 +152,12 @@ pub fn history_item(message: &tl::enums::Message) -> Option<HistoryItem> {
                 .and_then(|h| h.from_id.as_ref())
                 .filter(|peer| matches!(peer, tl::enums::Peer::Channel(_)))
                 .and_then(raw_peer_id);
+            let mut invites = invite_hashes(&m.message);
+            for entity in m.entities.iter().flatten() {
+                if let tl::enums::MessageEntity::TextUrl(link) = entity {
+                    invites.extend(invite_hashes(&link.url));
+                }
+            }
             let reactions = m.reactions.as_ref().map(|tl::enums::MessageReactions::Reactions(r)| {
                 r.results.iter().map(|tl::enums::ReactionCount::Count(c)| i64::from(c.count)).sum()
             });
@@ -166,6 +172,7 @@ pub fn history_item(message: &tl::enums::Message) -> Option<HistoryItem> {
                 views: m.views,
                 forwards: m.forwards,
                 reactions,
+                invites,
             })
         }
     }
@@ -201,6 +208,28 @@ pub struct FullChannel {
     pub verified: bool,
     pub scam: bool,
     pub fake: bool,
+    /// The channel's own invite link, when the account may see it.
+    pub invite_link: Option<String>,
+}
+
+impl InvitePreview {
+    /// Whether the link leads to the source: a member sees the chat itself, anyone else a
+    /// preview with the same title.
+    pub fn leads_to(&self, source_id: i64, title: Option<&str>) -> bool {
+        match self {
+            Self::Member(id) => *id == source_id,
+            Self::Title(found) => title == Some(found.as_str()),
+        }
+    }
+}
+
+/// What opening an invite link shows.
+#[derive(Debug, PartialEq, Eq)]
+pub enum InvitePreview {
+    /// The account is a member: the chat's Bot API id.
+    Member(i64),
+    /// A preview with the chat's title.
+    Title(String),
 }
 
 impl Tg {
@@ -311,10 +340,16 @@ impl Tg {
         let request = tl::functions::channels::GetFullChannel { channel: peer.into() };
         let tl::enums::messages::ChatFull::Full(full) =
             retry_flood("full channel", 300, || self.client.invoke(&request)).await?;
-        let (about, subscribers) = match full.full_chat {
-            tl::enums::ChatFull::ChannelFull(channel) => (Some(channel.about), channel.participants_count),
-            tl::enums::ChatFull::Full(chat) => (Some(chat.about), None),
-            tl::enums::ChatFull::CommunityFull(_) => (None, None),
+        let exported = |invite: Option<tl::enums::ExportedChatInvite>| match invite {
+            Some(tl::enums::ExportedChatInvite::ChatInviteExported(invite)) => Some(invite.link),
+            _ => None,
+        };
+        let (about, subscribers, invite_link) = match full.full_chat {
+            tl::enums::ChatFull::ChannelFull(channel) => {
+                (Some(channel.about), channel.participants_count, exported(channel.exported_invite))
+            }
+            tl::enums::ChatFull::Full(chat) => (Some(chat.about), None, exported(chat.exported_invite)),
+            tl::enums::ChatFull::CommunityFull(_) => (None, None, None),
         };
         let bare = peer.id.bare_id();
         let channel = full.chats.iter().find_map(|chat| match chat {
@@ -329,7 +364,40 @@ impl Tg {
             verified: channel.is_some_and(|c| c.verified),
             scam: channel.is_some_and(|c| c.scam),
             fake: channel.is_some_and(|c| c.fake),
+            invite_link: invite_link.filter(|link| !link.is_empty()),
         })
+    }
+
+    /// When a channel started: the date of its first message that still exists among ids 1..20
+    /// (message 1 is the "channel created" service message unless it was deleted).
+    pub async fn first_post_at(&self, peer: PeerRef) -> Result<Option<i64>> {
+        let request = tl::functions::channels::GetMessages {
+            channel: peer.into(),
+            id: (1..=20).map(|id| tl::types::InputMessageId { id }.into()).collect(),
+        };
+        let messages = match retry_flood("first posts", 300, || self.client.invoke(&request)).await? {
+            tl::enums::messages::Messages::Messages(m) => m.messages,
+            tl::enums::messages::Messages::Slice(m) => m.messages,
+            tl::enums::messages::Messages::ChannelMessages(m) => m.messages,
+            tl::enums::messages::Messages::NotModified(_) => Vec::new(),
+        };
+        Ok(messages.iter().filter_map(history_item).map(|item| item.date).filter(|date| *date > 0).min())
+    }
+
+    /// Opens an invite link by its hash without joining.
+    pub async fn check_invite(&self, hash: &str) -> Result<InvitePreview> {
+        let request = tl::functions::messages::CheckChatInvite { hash: hash.to_string() };
+        let chat = match self.client.invoke(&request).await? {
+            tl::enums::ChatInvite::Already(already) => already.chat,
+            tl::enums::ChatInvite::Peek(peek) => peek.chat,
+            tl::enums::ChatInvite::Invite(invite) => return Ok(InvitePreview::Title(invite.title)),
+        };
+        let id = match &chat {
+            tl::enums::Chat::Channel(channel) => PeerId::channel(channel.id).and_then(PeerId::bot_api_dialog_id),
+            tl::enums::Chat::Chat(chat) => PeerId::chat(chat.id).and_then(PeerId::bot_api_dialog_id),
+            _ => None,
+        };
+        id.map(InvitePreview::Member).ok_or_else(|| anyhow!("invite leads to an unavailable chat"))
     }
 
     /// Whether the account has Telegram Premium, its user id and username.
@@ -372,4 +440,18 @@ pub fn entities(rich: &Rich) -> Vec<tl::enums::MessageEntity> {
             Style::Pre => tl::types::MessageEntityPre { offset, length, language: String::new() }.into(),
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::InvitePreview;
+
+    #[test]
+    fn invite_preview_matches_the_source() {
+        assert!(InvitePreview::Member(-1001).leads_to(-1001, Some("A")));
+        assert!(!InvitePreview::Member(-1002).leads_to(-1001, Some("A")));
+        assert!(InvitePreview::Title("A".into()).leads_to(-1001, Some("A")));
+        assert!(!InvitePreview::Title("B".into()).leads_to(-1001, Some("A")));
+        assert!(!InvitePreview::Title("A".into()).leads_to(-1001, None));
+    }
 }

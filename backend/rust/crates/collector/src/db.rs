@@ -11,6 +11,15 @@ use sqlx::Row;
 use crate::logic::{AssignedSource, ChatEntry, Reading, Summary};
 
 pub const SCHEMA: &str = r#"
+-- Channels to collect that are known only by username; the status loop resolves
+-- them to an id and adds them as statistics-only sources of that account.
+CREATE TABLE IF NOT EXISTS mn_collect_requests (
+    username TEXT PRIMARY KEY,
+    api_id BIGINT NOT NULL,
+    channel_id BIGINT,
+    error TEXT,
+    updated_at BIGINT
+);
 -- Channels collected for statistics only (not forwarded to a feed) are joined too.
 ALTER TABLE sources ADD COLUMN IF NOT EXISTS collect BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS mn_collector_status (
@@ -70,6 +79,9 @@ CREATE INDEX IF NOT EXISTS mn_source_links_to ON mn_source_links (to_channel_id)
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS verified BOOLEAN;
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS scam BOOLEAN;
 ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS fake BOOLEAN;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS created_at BIGINT;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS invite_link TEXT;
+ALTER TABLE mn_source_profiles ADD COLUMN IF NOT EXISTS invite_fetched_at BIGINT;
 CREATE TABLE IF NOT EXISTS mn_source_posts_daily (
     channel_id BIGINT NOT NULL,
     day DATE NOT NULL,
@@ -363,6 +375,100 @@ pub async fn add_source(db: &Db, entry: &ChatEntry, api_id: i64) -> Result<()> {
     .bind(name)
     .bind(entry.username.as_deref())
     .bind(api_id)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// Usernames this account should resolve into statistics-only sources.
+pub async fn pending_requests(db: &Db, api_id: i64, limit: i64) -> Result<Vec<String>> {
+    let rows = sqlx::query(
+        "SELECT username::text AS username FROM mn_collect_requests
+         WHERE api_id = $1 AND channel_id IS NULL AND error IS NULL LIMIT $2",
+    )
+    .bind(api_id)
+    .bind(limit)
+    .fetch_all(db)
+    .await?;
+    rows.iter().map(|row| Ok(row.try_get("username")?)).collect()
+}
+
+/// Adds a resolved request as a statistics-only source (or marks an existing source collected)
+/// and records the channel id on the request.
+pub async fn resolve_request(
+    db: &Db,
+    username: &str,
+    channel_id: i64,
+    title: Option<&str>,
+    channel_username: Option<&str>,
+    api_id: i64,
+) -> Result<()> {
+    let name = crate::logic::truncate(title.filter(|t| !t.is_empty()).unwrap_or(username), 128);
+    let mut tx = db.begin().await?;
+    sqlx::query(
+        "INSERT INTO sources (channel_id, channel_name, display_name, username, api_id, is_active, collect)
+         VALUES ($1, $2, $2, $3, $4, FALSE, TRUE)
+         ON CONFLICT (channel_id) DO UPDATE SET collect = TRUE",
+    )
+    .bind(channel_id)
+    .bind(name)
+    .bind(channel_username)
+    .bind(api_id)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query("UPDATE mn_collect_requests SET channel_id = $2, updated_at = $3 WHERE username = $1")
+        .bind(username)
+        .bind(channel_id)
+        .bind(Utc::now().timestamp())
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn request_error(db: &Db, username: &str, error: &str) -> Result<()> {
+    sqlx::query("UPDATE mn_collect_requests SET error = $2, updated_at = $3 WHERE username = $1")
+        .bind(username)
+        .bind(crate::logic::truncate(error, 300))
+        .bind(Utc::now().timestamp())
+        .execute(db)
+        .await?;
+    Ok(())
+}
+
+/// `created_at` and `invite_fetched_at` of a crawled profile.
+pub async fn profile_extras(db: &Db, channel_id: i64) -> Result<(Option<i64>, Option<i64>)> {
+    let row = sqlx::query(
+        "SELECT created_at::bigint AS created_at, invite_fetched_at::bigint AS invite_fetched_at
+         FROM mn_source_profiles WHERE channel_id = $1",
+    )
+    .bind(channel_id)
+    .fetch_optional(db)
+    .await?;
+    match row {
+        Some(row) => Ok((row.try_get("created_at")?, row.try_get("invite_fetched_at")?)),
+        None => Ok((None, None)),
+    }
+}
+
+pub async fn set_created(db: &Db, channel_id: i64, created_at: i64) -> Result<()> {
+    sqlx::query("UPDATE mn_source_profiles SET created_at = $2 WHERE channel_id = $1")
+        .bind(channel_id)
+        .bind(created_at)
+        .execute(db)
+        .await?;
+    Ok(())
+}
+
+/// Records an invite check; a check that found no link keeps the previous one.
+pub async fn set_invite(db: &Db, channel_id: i64, link: Option<&str>) -> Result<()> {
+    sqlx::query(
+        "UPDATE mn_source_profiles SET invite_link = COALESCE($2, invite_link), invite_fetched_at = $3
+         WHERE channel_id = $1",
+    )
+    .bind(channel_id)
+    .bind(link)
+    .bind(Utc::now().timestamp())
     .execute(db)
     .await?;
     Ok(())
