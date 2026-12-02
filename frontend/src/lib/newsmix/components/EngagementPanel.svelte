@@ -119,7 +119,7 @@
 	);
 </script>
 
-<section class="tg-panel p-5" aria-labelledby="{uid}-title">
+<section class="tg-panel p-4 sm:p-5" aria-labelledby="{uid}-title">
 	<div class="flex flex-wrap items-start justify-between gap-2">
 		<div>
 			<h2 id="{uid}-title" class="nm-eng-title">{m.nmEngTitle()}</h2>
@@ -130,7 +130,7 @@
 				{#each [{ value: 'week', label: m.nmEngWeek() }, { value: 'month', label: m.nmEngMonth() }] as const as item (item.value)}
 					<button
 						type="button"
-						class="btn join-item btn-xs"
+						class="btn join-item btn-sm sm:btn-xs"
 						class:btn-active={period === item.value}
 						aria-pressed={period === item.value}
 						onclick={() => (period = item.value)}>{item.label}</button
@@ -143,17 +143,22 @@
 	{#if !hasData}
 		<p class="mt-3 text-sm text-base-content/70">{m.nmEngNoData()}</p>
 	{:else}
-		<dl class="mt-4 grid gap-3 sm:grid-cols-3">
+		<!-- Phones: one compact row per figure; the hints live under "How these figures are measured". -->
+		<dl class="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-3">
 			{#each METRICS as key (key)}
 				{@const value = current[key]}
 				{@const delta = change(value, previous[key])}
-				<div class="nm-eng-tile">
-					<dt class="flex items-center gap-1 text-xs text-base-content/60">
+				<div class="nm-eng-tile grid grid-cols-[1fr_auto] items-center gap-x-3 sm:block">
+					<dt class="col-start-1 flex min-w-0 items-center gap-1 text-xs text-base-content/60">
 						<abbr title={names[key]()} class="font-semibold no-underline">{short[key]()}</abbr>
-						<span>· {names[key]()}</span>
+						<span class="truncate">· {names[key]()}</span>
 					</dt>
-					<dd class="mt-1 font-mono text-2xl font-bold tabular-nums">{pct(value)}</dd>
-					<dd class="mt-0.5 text-xs">
+					<dd
+						class="col-start-2 row-span-2 row-start-1 font-mono text-xl font-bold tabular-nums sm:mt-1 sm:text-2xl"
+					>
+						{pct(value)}
+					</dd>
+					<dd class="col-start-1 mt-0.5 text-xs">
 						{#if delta != null}
 							<span
 								class="inline-flex items-center gap-1"
@@ -175,7 +180,7 @@
 							<span class="text-base-content/50">{m.nmEngNoChange()}</span>
 						{/if}
 					</dd>
-					<dd class="mt-1 text-xs text-base-content/60">{hints[key]()}</dd>
+					<dd class="mt-1 hidden text-xs text-base-content/60 sm:block">{hints[key]()}</dd>
 				</div>
 			{/each}
 		</dl>
@@ -184,12 +189,12 @@
 			{#if since}· {m.nmEngSince({ date: dateLabel(since) })}{/if}
 		</p>
 
-		<div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+		<div class="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-5">
 			<div role="group" aria-label={m.nmEngMetric()} class="join">
 				{#each METRICS as key (key)}
 					<button
 						type="button"
-						class="btn join-item btn-xs"
+						class="btn join-item btn-sm sm:btn-xs"
 						class:btn-active={metric === key}
 						aria-pressed={metric === key}
 						title={names[key]()}
@@ -201,7 +206,7 @@
 				{#each groupings as item (item.value)}
 					<button
 						type="button"
-						class="btn join-item btn-xs"
+						class="btn join-item btn-sm sm:btn-xs"
 						class:btn-active={grouping === item.value}
 						aria-pressed={grouping === item.value}
 						onclick={() => (grouping = item.value)}>{item.label()}</button
@@ -273,9 +278,11 @@
 								style:left="{xOf(hover)}%"
 								aria-hidden="true"
 							></span>
+							<!-- Shifted by its own width share, so it never leaves the chart. -->
 							<div
-								class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs shadow"
-								style:left="{Math.min(62, Math.max(0, xOf(hover) - 18))}%"
+								class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs whitespace-nowrap shadow"
+								style:left="{xOf(hover)}%"
+								style:transform="translateX(-{xOf(hover)}%)"
 								aria-hidden="true"
 							>
 								<p class="font-semibold">{dateLabel(hovered.start, grouping)}</p>
@@ -378,7 +385,12 @@
 		border-radius: var(--radius-box);
 		border: 1px solid color-mix(in oklab, var(--color-base-300) 60%, transparent);
 		background: var(--color-base-200);
-		padding: 0.875rem 1rem;
+		padding: 0.625rem 0.875rem;
+	}
+	@media (min-width: 640px) {
+		.nm-eng-tile {
+			padding: 0.875rem 1rem;
+		}
 	}
 	.nm-eng-line {
 		stroke: var(--color-primary);
