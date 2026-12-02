@@ -3,9 +3,8 @@ import { buildIndex } from '#lib/server/newsmix/channels.js';
 import {
 	buildNetworkView,
 	influence,
-	layout,
 	MAX_NODES,
-	SIZE
+	MIN_OUTSIDE_WEIGHT
 } from '#lib/server/newsmix/networkView.js';
 import { MIN_POSTS_FOR_RATES, rates, score, scoreColor } from '#lib/newsmix/reliability.js';
 import type { NetworkGraph, SourceRow } from '#lib/server/newsmix/newsmixApi.js';
@@ -42,44 +41,6 @@ describe('influence', () => {
 	});
 });
 
-describe('layout', () => {
-	const nodes = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, group: i < 15 ? 'a' : 'b' }));
-	const links = [
-		{ from: 1, to: 2, weight: 5 },
-		{ from: 16, to: 17, weight: 5 }
-	];
-
-	test('is deterministic and stays on the canvas', () => {
-		const first = layout(nodes, links);
-		const second = layout(nodes, links);
-		expect([...first.entries()]).toEqual([...second.entries()]);
-		for (const { x, y } of first.values()) {
-			expect(x).toBeGreaterThanOrEqual(0);
-			expect(x).toBeLessThanOrEqual(SIZE);
-			expect(y).toBeGreaterThanOrEqual(0);
-			expect(y).toBeLessThanOrEqual(SIZE);
-		}
-	});
-
-	test('keeps a region together', () => {
-		const positions = layout(nodes, links);
-		const centre = (group: string) => {
-			const points = nodes.filter((n) => n.group === group).map((n) => positions.get(n.id)!);
-			return {
-				x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
-				y: points.reduce((sum, p) => sum + p.y, 0) / points.length
-			};
-		};
-		const a = centre('a');
-		const b = centre('b');
-		const spread = (group: string, c: { x: number; y: number }) => {
-			const points = nodes.filter((n) => n.group === group).map((n) => positions.get(n.id)!);
-			return points.reduce((sum, p) => sum + Math.hypot(p.x - c.x, p.y - c.y), 0) / points.length;
-		};
-		expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(spread('a', a));
-	});
-});
-
 describe('buildNetworkView', () => {
 	test('keeps public fields only and counts links', () => {
 		const rows = [row(1, { reliability: 4 }), row(2), row(3, { isActive: false })];
@@ -87,7 +48,7 @@ describe('buildNetworkView', () => {
 			channels: rows.filter((r) => r.isActive),
 			edges: [
 				{ citing_id: 1, cited_id: 2, weight: 3, forwards: 2, mentions: 1 },
-				{ citing_id: 2, cited_id: 3, weight: 1 },
+				{ citing_id: 2, cited_id: 3, weight: MIN_OUTSIDE_WEIGHT },
 				{ citing_id: 2, cited_id: 2, weight: 9 }
 			],
 			stats: [{ channel_id: 1, posts: 50 }],
@@ -107,8 +68,16 @@ describe('buildNetworkView', () => {
 			]
 		};
 		const view = buildNetworkView(buildIndex(rows, graph));
-		expect(view.totals).toEqual({ channels: 2, links: 2, mentions: 2, forwards: 2 });
+		expect(view.totals).toEqual({
+			channels: 2,
+			links: 2,
+			mentions: 1 + MIN_OUTSIDE_WEIGHT,
+			forwards: 2
+		});
 		expect(view.nodes.map((n) => n.id).sort()).toEqual([1, 2, 3]);
+		// Channel 3 is crawled but not in any feed: shown, and marked.
+		expect(view.nodes.find((n) => n.id === 3)).toMatchObject({ inFeeds: false });
+		expect(view.nodes.find((n) => n.id === 2)).toMatchObject({ inFeeds: true, avatar: null });
 		const one = view.nodes.find((n) => n.id === 1)!;
 		expect(one).toMatchObject({
 			citing: 3,
@@ -125,10 +94,62 @@ describe('buildNetworkView', () => {
 		expect(view.edges.some(([from, to]) => from === to)).toBe(false);
 	});
 
-	test('caps the number of channels', () => {
+	test('caps the number of channels and leaves out unlinked ones', () => {
 		const rows = Array.from({ length: MAX_NODES + 40 }, (_, i) => row(i + 1));
-		const graph: NetworkGraph = { channels: rows, edges: [], stats: [], signals: [] };
-		expect(buildNetworkView(buildIndex(rows, graph)).nodes).toHaveLength(MAX_NODES);
+		// A chain 1→2→3→… through every channel but the last ten.
+		const edges = rows
+			.slice(0, -11)
+			.map((r) => ({ citing_id: r.channelId, cited_id: r.channelId + 1, weight: 1 }));
+		const graph: NetworkGraph = { channels: rows, edges, stats: [], signals: [] };
+		const view = buildNetworkView(buildIndex(rows, graph));
+		expect(view.nodes.length).toBeLessThanOrEqual(MAX_NODES);
+		expect(view.nodes.length).toBeGreaterThan(MAX_NODES - 10);
+		const ids = new Set(view.nodes.map((n) => n.id));
+		expect(ids.has(MAX_NODES + 40)).toBe(false);
+		for (const [from, to] of view.edges) expect(ids.has(from) && ids.has(to)).toBe(true);
+	});
+
+	test('outside sources need enough links with feed sources', () => {
+		const rows = [row(1), row(2), row(3, { isActive: false }), row(4, { isActive: false })];
+		const graph: NetworkGraph = {
+			channels: rows.slice(0, 2),
+			edges: [
+				{ citing_id: 1, cited_id: 2, weight: 2 },
+				{ citing_id: 1, cited_id: 3, weight: MIN_OUTSIDE_WEIGHT - 1 },
+				{ citing_id: 4, cited_id: 2, weight: MIN_OUTSIDE_WEIGHT }
+			],
+			stats: [],
+			signals: []
+		};
+		const ids = buildNetworkView(buildIndex(rows, graph)).nodes.map((n) => n.id);
+		expect(ids.sort()).toEqual([1, 2, 4]);
+	});
+
+	test('groups channels that link a lot into communities with outlines', () => {
+		const rows = Array.from({ length: 8 }, (_, i) => row(i + 1));
+		const edges = [];
+		for (const base of [0, 4])
+			for (let a = 1; a <= 4; a++)
+				for (let b = 1; b <= 4; b++)
+					if (a !== b) edges.push({ citing_id: base + a, cited_id: base + b, weight: 6 });
+		edges.push({ citing_id: 1, cited_id: 5, weight: 1 });
+		const graph: NetworkGraph = { channels: rows, edges, stats: [], signals: [] };
+		const view = buildNetworkView(buildIndex(rows, graph));
+		expect(view.communities).toHaveLength(2);
+		const of = new Map(view.nodes.map((n) => [n.id, n.community]));
+		expect(new Set([1, 2, 3, 4].map((id) => of.get(id))).size).toBe(1);
+		expect(of.get(1)).not.toBe(of.get(5));
+		for (const community of view.communities) {
+			expect(community.size).toBe(4);
+			expect(community.internal).toBe(12 * 6);
+			expect(community.path).toMatch(/^M.*Z$/);
+			expect(of.get(community.lead)).toBe(community.id);
+		}
+		for (const node of view.nodes) {
+			expect(node.x).toBeGreaterThan(0);
+			expect(node.x).toBeLessThan(view.bounds.w);
+			expect(node.y).toBeLessThan(view.bounds.h);
+		}
 	});
 });
 

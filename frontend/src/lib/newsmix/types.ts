@@ -27,19 +27,23 @@ export interface ChannelPage {
 	next: number | null;
 }
 
-/** One channel in the network view, laid out on a 1000×1000 canvas. */
+/** One channel in the network view, placed by the server's bubble layout. */
 export interface NetworkNode {
 	id: number;
 	name: string;
 	username: string | null;
 	region: string | null;
 	language: string | null;
+	/** Stable same-origin avatar URL, or null to show the initial. */
+	avatar: string | null;
+	/** False for crawled sources that are not forwarded into any Newsmix feed. */
+	inFeeds: boolean;
 	posts: number;
-	/** Mentions received from other tracked channels. */
+	/** Forwards and mentions received from other channels in the network. */
 	cited: number;
-	/** Mentions of other tracked channels. */
+	/** Forwards and mentions of other channels in the network. */
 	citing: number;
-	/** Distinct channels mentioning this one. */
+	/** Distinct channels linking to this one. */
 	citedBy: number;
 	/** Influence, 0–100 (100 = most influential channel). */
 	influence: number;
@@ -49,8 +53,25 @@ export interface NetworkNode {
 	/** Share of the channel's own posts (not forwards), 0–100, once crawled. */
 	original: number | null;
 	subscribers: number | null;
+	/** Index into `NetworkView.communities`, or -1 for loosely linked channels. */
+	community: number;
 	x: number;
 	y: number;
+}
+
+/** Channels that forward or mention each other a lot. */
+export interface NetworkCommunity {
+	id: number;
+	/** The community's most influential channel; it names the community. */
+	lead: number;
+	size: number;
+	/** Forwards and mentions between members. */
+	internal: number;
+	/** Soft outline around the members, as an SVG path. */
+	path: string;
+	/** Where the label sits: above the outline. */
+	labelX: number;
+	labelY: number;
 }
 
 /** [from id, to id, forwards + mentions, forwards] */
@@ -59,5 +80,8 @@ export type NetworkEdge = [number, number, number, number];
 export interface NetworkView {
 	nodes: NetworkNode[];
 	edges: NetworkEdge[];
+	communities: NetworkCommunity[];
+	/** Layout box the nodes sit in. */
+	bounds: { x: number; y: number; w: number; h: number };
 	totals: { channels: number; links: number; mentions: number; forwards: number };
 }
