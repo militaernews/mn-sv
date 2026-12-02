@@ -28,6 +28,8 @@ JOINS_PER_RUN = 5
 FIRST_RUN_DELAY = 90
 
 SCHEMA = """
+-- Channels collected for statistics only (not forwarded to a feed) are joined too.
+ALTER TABLE sources ADD COLUMN IF NOT EXISTS collect BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS mn_collector_status (
     api_id BIGINT PRIMARY KEY,
     name TEXT,
@@ -103,12 +105,14 @@ def plan(entries: list[dict], assigned: list[dict], premium: bool) -> dict:
     """Counts, missing channels and which of them to join now. Pure.
 
     `entries` come from the dialog dump, `assigned` are source rows
-    ({channel_id, username, channel_name, is_active})."""
+    ({channel_id, username, channel_name, is_active, collect}). Active sources are
+    joined first, then the ones collected for statistics only."""
     joined = {e["id"] for e in entries if e.get("type") in ("channel", "supergroup") and not e.get("left")}
     count = lambda kind: sum(e.get("type") == kind and not e.get("left") for e in entries)
     limit = CHANNEL_LIMIT * 2 if premium else CHANNEL_LIMIT
     active = [row for row in assigned if row["is_active"]]
-    missing = [row for row in active if row["channel_id"] not in joined]
+    wanted = active + [row for row in assigned if not row["is_active"] and row.get("collect")]
+    missing = [row for row in wanted if row["channel_id"] not in joined]
     free = limit - len(joined) - MIN_FREE_SLOTS
     joinable = [row for row in missing if row.get("username")][: max(0, min(free, JOINS_PER_RUN))]
     return {
@@ -129,15 +133,20 @@ async def account_status(client: Client, api_id: int, name: str, chat_filter: fi
     entries = [_chat_entry(utils.get_peer_id(d.peer), users, chats) for d in dialogs]
     async with DBPool.connection() as conn:
         assigned = [dict(row) for row in await conn.fetch(
-            "SELECT channel_id, username, channel_name, is_active FROM sources WHERE api_id = $1", api_id)]
+            "SELECT channel_id, username, channel_name, is_active, collect FROM sources WHERE api_id = $1", api_id)]
     result = plan(entries, assigned, bool(me.is_premium))
 
     joined_now = set()
     for row in result["join"]:
         try:
-            await client.join_chat(row["username"])
-            joined_now.add(row["channel_id"])
-            logging.info(f"{name} joined @{row['username']} (assigned source)")
+            chat = await client.join_chat(row["username"])
+            if chat.id != row["channel_id"]:
+                # The username now belongs to another channel: leave it again.
+                await client.leave_chat(chat.id)
+                error = f"join @{row['username']}: username now points to another channel"
+            else:
+                joined_now.add(row["channel_id"])
+                logging.info(f"{name} joined @{row['username']} (assigned source)")
         except FloodWait as wait:
             error = f"flood wait {wait.value}s while joining"
             break
