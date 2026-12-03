@@ -6,6 +6,7 @@
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { reveal } from './reveal.js';
+	import { tilt } from './tilt.js';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
@@ -97,7 +98,7 @@
 					<li use:reveal={{ y: 18, delay: i * 55 }}><ProjectCard {project} {lang} variant="row" /></li>
 				{/each}
 				<li use:reveal={{ y: 18, delay: more.length * 55 }}>
-					<a href="/tools" class="all-tile group">
+					<a href="/tools" class="all-tile group" use:tilt={{ max: 4, scale: 1.01 }}>
 						<IconLayoutGrid class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 						<span class="min-w-0 flex-1">
 							<span class="block font-bold text-[var(--strong)]">
@@ -238,11 +239,16 @@
 			border-color 150ms ease,
 			transform 150ms ease;
 	}
-	.all-tile:hover,
-	.all-tile:focus-visible {
+	.all-tile:not(:global([data-tilt])):hover,
+	.all-tile:not(:global([data-tilt])):focus-visible {
 		border-style: solid;
 		border-color: var(--accent);
 		transform: translateY(-2px);
+	}
+	.all-tile:global([data-tilt]) {
+		border-style: solid;
+		border-color: var(--accent);
+		box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 12%, transparent);
 	}
 	.all-tile :global(.all-arrow) {
 		width: 1.125rem;

@@ -6,6 +6,7 @@
 	import IconCheck from '~icons/lucide/check';
 	import IconLock from '~icons/lucide/lock';
 	import IconSend from '~icons/lucide/send';
+	import { tilt } from './tilt.js';
 	import { m } from './paraglide/messages.js';
 	import { prefs } from './prefs.svelte.js';
 	import { openExternal } from './telegram.js';
@@ -93,6 +94,7 @@
 		id={project.id}
 		href={project.href}
 		onclick={open}
+		use:tilt
 		class="tile group card"
 		rel={external ? 'noopener' : undefined}
 	>
@@ -155,11 +157,15 @@
 		gap: 0.75rem;
 		padding: 0.75rem 1rem;
 	}
-	.card:hover,
-	.card:focus-visible {
+	.card:not(:global([data-tilt])):hover,
+	.card:not(:global([data-tilt])):focus-visible {
 		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
 		box-shadow: 0 12px 36px #0002;
 		transform: translateY(-2px);
+	}
+	.card:global([data-tilt]) {
+		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+		box-shadow: 0 16px 44px #0003;
 	}
 	.card :global(.card-arrow) {
 		margin-left: auto;
