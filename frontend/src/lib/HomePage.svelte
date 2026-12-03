@@ -36,6 +36,14 @@
 				{/each}
 				<path class="sweep" d="M200 200 L200 4 A196 196 0 0 1 339 61 Z" />
 				<circle cx="200" cy="200" r="5" class="radar-dot" />
+				<g class="blips">
+					<circle cx="278" cy="122" r="3.5" class="blip" style="--d: 0s" />
+					<circle cx="278" cy="122" r="3.5" class="blip-ring" style="--d: 0s" />
+					<circle cx="86" cy="132" r="3" class="blip" style="--d: 2.2s" />
+					<circle cx="86" cy="132" r="3" class="blip-ring" style="--d: 2.2s" />
+					<circle cx="238" cy="318" r="3" class="blip" style="--d: 4.6s" />
+					<circle cx="238" cy="318" r="3" class="blip-ring" style="--d: 4.6s" />
+				</g>
 			</svg>
 			<div class="relative max-w-2xl">
 				<h1
@@ -191,6 +199,55 @@
 			transform: scale(1.6);
 		}
 	}
+	.blip {
+		fill: var(--accent);
+		opacity: 0;
+		animation: blip-appear 6.5s ease-out infinite;
+		animation-delay: var(--d, 0s);
+	}
+	.blip-ring {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 1.5;
+		opacity: 0;
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: blip-ring 6.5s ease-out infinite;
+		animation-delay: var(--d, 0s);
+	}
+	@keyframes blip-appear {
+		0%,
+		8% {
+			opacity: 0;
+		}
+		14%,
+		45% {
+			opacity: 0.9;
+		}
+		70%,
+		100% {
+			opacity: 0;
+		}
+	}
+	@keyframes blip-ring {
+		0%,
+		8% {
+			opacity: 0;
+			transform: scale(0.5);
+		}
+		14% {
+			opacity: 0.7;
+			transform: scale(1);
+		}
+		55% {
+			opacity: 0;
+			transform: scale(3.2);
+		}
+		100% {
+			opacity: 0;
+			transform: scale(3.2);
+		}
+	}
 	@media (max-width: 640px) {
 		.radar {
 			opacity: 0.25;
@@ -301,8 +358,14 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.radar .sweep,
-		.radar-dot {
+		.radar-dot,
+		.blip,
+		.blip-ring {
 			animation: none;
+		}
+		.blip,
+		.blip-ring {
+			opacity: 0;
 		}
 		.all-tile,
 		.all-tile :global(.all-arrow),
