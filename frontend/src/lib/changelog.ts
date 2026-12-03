@@ -52,11 +52,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The mobile menu and the tools dropdown open and close with smooth animations.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A back-to-top button appears when you scroll down long pages.'
 			}
 		]
 	},
