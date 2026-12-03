@@ -36,6 +36,31 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-03',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Pages now ease in with smooth scroll-reveal animations, and moving between pages fades softly instead of jumping.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Project cards on the home and tools pages react to your pointer with a gentle spring tilt.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The mobile menu and the tools dropdown open and close with smooth animations.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A back-to-top button appears when you scroll down long pages.'
+			}
+		]
+	},
+	{
 		date: '2026-12-02',
 		changes: [
 			{
