@@ -5,6 +5,7 @@
 	import ProjectCard from './ProjectCard.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
+	import { reveal } from './reveal.js';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
@@ -27,24 +28,30 @@
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 sm:px-6 {inTg ? 'pb-8' : 'pb-16'}">
 		<header class="intro {inTg ? 'py-6' : 'py-10 sm:py-16'}">
+			<div class="hero-glow" aria-hidden="true"></div>
 			<svg class="radar" viewBox="0 0 400 400" aria-hidden="true">
 				{#each [60, 110, 160, 196] as r (r)}
 					<circle cx="200" cy="200" {r} />
 				{/each}
 				<path class="sweep" d="M200 200 L200 4 A196 196 0 0 1 339 61 Z" />
+				<circle cx="200" cy="200" r="5" class="radar-dot" />
 			</svg>
 			<div class="relative max-w-2xl">
 				<h1
+					use:reveal={{ y: 24, delay: 0 }}
 					class="text-3xl font-extrabold tracking-tight text-[var(--strong)] {inTg
 						? 'sm:text-4xl'
 						: 'sm:text-5xl'}"
 				>
 					{m.uiTitle()}
 				</h1>
-				<p class="mt-4 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+				<p
+					use:reveal={{ y: 20, delay: 80 }}
+					class="mt-4 text-base leading-relaxed text-[var(--muted)] sm:text-lg"
+				>
 					{m.uiLead()}
 				</p>
-				<div class="mt-6 flex flex-wrap gap-3">
+				<div use:reveal={{ y: 16, delay: 160 }} class="mt-6 flex flex-wrap gap-3">
 					<a href="/tools" class="cta">
 						{m.uiAllTools({ count: String(listed.length) })}
 						<IconArrowRight class="size-4" aria-hidden="true" />
@@ -58,19 +65,24 @@
 		</header>
 
 		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">
-			<div class="section-head">
+			<div class="section-head" use:reveal={{ y: 16 }}>
 				<h2 id="tools-title">{m.uiFeaturedTitle()}</h2>
 				<p>{m.uiFeaturedText()}</p>
 			</div>
 			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{#each featured as project (project.id)}
-					<li><ProjectCard {project} {lang} /></li>
+				{#each featured as project, i (project.id)}
+					<li use:reveal={{ y: 24, delay: i * 90, scale: 0.985 }}>
+						<ProjectCard {project} {lang} />
+					</li>
 				{/each}
 			</ul>
 		</section>
 
 		<section aria-labelledby="more-title" class="mt-12 sm:mt-16">
-			<div class="section-head flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+			<div
+				class="section-head flex flex-wrap items-end justify-between gap-x-4 gap-y-1"
+				use:reveal={{ y: 16 }}
+			>
 				<div>
 					<h2 id="more-title">{m.uiMoreToolsTitle()}</h2>
 					<p>{m.uiMoreToolsText()}</p>
@@ -81,10 +93,10 @@
 				</a>
 			</div>
 			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-				{#each more as project (project.id)}
-					<li><ProjectCard {project} {lang} variant="row" /></li>
+				{#each more as project, i (project.id)}
+					<li use:reveal={{ y: 18, delay: i * 55 }}><ProjectCard {project} {lang} variant="row" /></li>
 				{/each}
-				<li>
+				<li use:reveal={{ y: 18, delay: more.length * 55 }}>
 					<a href="/tools" class="all-tile group">
 						<IconLayoutGrid class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 						<span class="min-w-0 flex-1">
@@ -101,7 +113,8 @@
 
 		<section
 			aria-labelledby="about-title"
-			class="mt-12 flex flex-col items-start gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:mt-16 sm:flex-row sm:items-center sm:p-8"
+			use:reveal={{ y: 20 }}
+			class="about-cta mt-12 flex flex-col items-start gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:mt-16 sm:flex-row sm:items-center sm:p-8"
 		>
 			<div class="flex-1">
 				<h2 id="about-title" class="text-xl font-extrabold text-[var(--strong)]">
@@ -124,6 +137,15 @@
 		position: relative;
 		overflow: clip;
 	}
+	.hero-glow {
+		position: absolute;
+		inset: -20% -10% auto auto;
+		width: min(38rem, 80vw);
+		height: min(28rem, 60vw);
+		background: radial-gradient(ellipse at 60% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
+		pointer-events: none;
+		filter: blur(2px);
+	}
 	.radar {
 		position: absolute;
 		right: 0;
@@ -143,15 +165,38 @@
 		transform-origin: 200px 200px;
 		animation: sweep 8s linear infinite;
 	}
+	.radar-dot {
+		fill: var(--accent);
+		stroke: none;
+		opacity: 0.9;
+		filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent));
+		animation: radar-pulse 2.4s ease-in-out infinite;
+	}
 	@keyframes sweep {
 		to {
 			transform: rotate(360deg);
+		}
+	}
+	@keyframes radar-pulse {
+		0%,
+		100% {
+			opacity: 0.55;
+			transform-origin: 200px 200px;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 1;
+			transform-origin: 200px 200px;
+			transform: scale(1.6);
 		}
 	}
 	@media (max-width: 640px) {
 		.radar {
 			opacity: 0.25;
 			right: -6rem;
+		}
+		.hero-glow {
+			opacity: 0.7;
 		}
 	}
 	.section-head {
@@ -239,12 +284,23 @@
 		border-color: var(--accent);
 		color: var(--accent);
 	}
+	.about-cta {
+		transition:
+			border-color 200ms ease,
+			box-shadow 200ms ease;
+	}
+	.about-cta:hover {
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+		box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 10%, transparent);
+	}
 	@media (prefers-reduced-motion: reduce) {
-		.radar .sweep {
+		.radar .sweep,
+		.radar-dot {
 			animation: none;
 		}
 		.all-tile,
-		.all-tile :global(.all-arrow) {
+		.all-tile :global(.all-arrow),
+		.about-cta {
 			transition: none;
 		}
 		.all-tile:hover {
