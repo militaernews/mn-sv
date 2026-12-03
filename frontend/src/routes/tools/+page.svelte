@@ -3,6 +3,7 @@
 	import ProjectCard from '#lib/ProjectCard.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { PROJECTS, type Project } from '#lib/projects.js';
@@ -34,12 +35,25 @@
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pb-16 sm:px-6">
 		<header class="py-8 sm:py-12">
-			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+			<h1
+				use:reveal={{ y: 20 }}
+				class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
+			>
 				{m.toolsTitle()}
 			</h1>
-			<p class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]">{m.toolsLead()}</p>
+			<p
+				use:reveal={{ y: 16, delay: 60 }}
+				class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]"
+			>
+				{m.toolsLead()}
+			</p>
 
-			<div class="filters mt-6" role="group" aria-label={m.toolsFilterLabel()}>
+			<div
+				class="filters mt-6"
+				role="group"
+				aria-label={m.toolsFilterLabel()}
+				use:reveal={{ y: 12, delay: 120 }}
+			>
 				<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
 					{m.toolsFilterAll()} <span class="count">{total}</span>
 				</button>
@@ -57,7 +71,7 @@
 
 		{#each shown as group (group.id)}
 			<section aria-labelledby="tools-{group.id}" class="mb-12 scroll-mt-24">
-				<div class="mb-4">
+				<div class="mb-4" use:reveal={{ y: 14 }}>
 					<h2
 						id="tools-{group.id}"
 						class="text-xl font-extrabold tracking-tight text-[var(--strong)] sm:text-2xl"
@@ -71,8 +85,10 @@
 						? 'sm:grid-cols-2 lg:grid-cols-3'
 						: 'max-w-xl'}"
 				>
-					{#each group.projects as project (project.id)}
-						<li><ProjectCard {project} {lang} features /></li>
+					{#each group.projects as project, i (project.id)}
+						<li use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}>
+							<ProjectCard {project} {lang} features />
+						</li>
 					{/each}
 				</ul>
 			</section>
