@@ -3,6 +3,8 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
+	import { fade, fly } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
 	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconLock from '~icons/lucide/lock';
 	import IconMenu from '~icons/lucide/menu';
@@ -35,6 +37,7 @@
 	const active = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 	const toolActive = $derived(tools.some((tool) => active(tool.href)));
+	const rm = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	onMount(() => void viewer.ensure());
 	// Coming back from a sign-in or sign-out flow changes the session cookie.
@@ -97,6 +100,7 @@
 {#key localeState.value}
 	{#if menuOpen}
 		<button
+			transition:fade={{ duration: rm() ? 0 : 150 }}
 			class="fixed inset-0 z-[44] cursor-default bg-[var(--bg)]/70 backdrop-blur-sm md:hidden"
 			aria-label={m.navClose()}
 			onclick={() => (menuOpen = false)}
@@ -104,7 +108,7 @@
 	{/if}
 	<header
 		bind:offsetHeight={headerHeight}
-		class="sticky top-0 z-[45] border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl"
+		class="site-header sticky top-0 z-[45] border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl"
 	>
 		<div
 			class="mx-auto flex max-w-6xl items-center gap-1 px-4 sm:px-6 {prefs.telegram
@@ -141,6 +145,7 @@
 					{#if toolsOpen}
 						<div
 							id="tools-menu"
+							transition:fly={{ y: -8, duration: rm() ? 0 : 180, easing: cubicOut }}
 							class="absolute top-full left-0 mt-2 grid w-[34rem] grid-cols-2 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-2 shadow-2xl"
 						>
 							{#each tools as tool (tool.id)}
@@ -222,6 +227,7 @@
 			<nav
 				id="mobile-menu"
 				aria-label={m.navMenu()}
+				transition:fly={{ y: -12, duration: rm() ? 0 : 220, easing: cubicOut }}
 				class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-xl md:hidden"
 			>
 				<p class="px-1 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
