@@ -2,6 +2,7 @@
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconHistory from '~icons/lucide/history';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
@@ -32,17 +33,22 @@
 	<SeoHead {title} {description} path="/changelog" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<h1
-			class="mt-5 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
-		>
-			<IconHistory class="size-8 text-[var(--accent)]" />
-			{title}
-		</h1>
-		<p class="mt-2 text-[var(--muted)]">{description}</p>
+		<div use:reveal={{ y: 18 }}>
+			<h1
+				class="mt-5 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
+			>
+				<IconHistory class="size-8 text-[var(--accent)]" />
+				{title}
+			</h1>
+			<p class="mt-2 text-[var(--muted)]">{description}</p>
+		</div>
 
 		<div class="mt-8 space-y-5">
-			{#each data.releases as release (release.date)}
-				<section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
+			{#each data.releases as release, i (release.date)}
+				<section
+					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
+					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+				>
 					<h2 class="text-lg font-extrabold text-[var(--accent)]">
 						{formatDate(release.date)}
 					</h2>

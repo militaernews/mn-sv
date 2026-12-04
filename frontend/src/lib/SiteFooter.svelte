@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconSend from '~icons/lucide/send';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { CONTACT } from '#lib/site.js';
@@ -27,6 +28,7 @@
 
 {#key localeState.value}
 	<footer
+		use:reveal={{ y: 14 }}
 		class="mt-10 border-t border-[var(--line)] pt-5 pb-5 text-sm text-[var(--muted)] sm:mt-16 sm:pt-8 sm:pb-8"
 	>
 		<!-- Phones: the brand row on top, then the two link groups side by side. -->
