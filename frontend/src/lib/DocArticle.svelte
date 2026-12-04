@@ -12,6 +12,7 @@
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
+	import { reveal } from './reveal.js';
 	import { groupDocs, sortDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
 	import { docLogo } from './docLogo.js';
 	import { localeState } from './locale.svelte.js';
@@ -229,7 +230,7 @@
 			</nav>
 
 			<article class="mt-4 max-w-3xl">
-				<header class="flex flex-wrap items-start gap-4">
+				<header class="flex flex-wrap items-start gap-4" use:reveal={{ y: 18 }}>
 					{#if doc.bot}
 						<LoadingImage
 							src={doc.bot.avatar}
@@ -318,13 +319,14 @@
 					</details>
 				{/if}
 
-				<div class="doc mt-8" bind:this={body}>
+				<div class="doc mt-8" bind:this={body} use:reveal={{ y: 14, delay: 60 }}>
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own markdown, rendered at build time -->
 					{@html doc.html}
 				</div>
 
 				<aside
-					class="mt-12 flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"
+					use:reveal={{ y: 14 }}
+					class="mt-12 flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_30%,var(--line))]"
 				>
 					<IconMessage class="mt-0.5 size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 					<div class="text-sm">
@@ -350,7 +352,7 @@
 							<a
 								href={prev.href}
 								rel="prev"
-								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 transition hover:border-[var(--accent)]"
+								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
 							>
 								<span class="flex items-center gap-1 text-xs font-semibold text-[var(--muted)]">
 									<IconArrowLeft class="size-3.5" aria-hidden="true" />
@@ -367,7 +369,7 @@
 							<a
 								href={next.href}
 								rel="next"
-								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 text-right transition hover:border-[var(--accent)]"
+								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
 							>
 								<span
 									class="flex items-center justify-end gap-1 text-xs font-semibold text-[var(--muted)]"
