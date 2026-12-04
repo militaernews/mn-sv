@@ -9,6 +9,7 @@
 	import IconInstagram from '~icons/simple-icons/instagram';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { ABOUT_STORY } from '#lib/aboutStory.js';
@@ -137,7 +138,7 @@
 			</div>
 		</section>
 
-		<section class="card-section about-rise">
+		<section class="card-section" use:reveal={{ y: 20 }}>
 			<h2>{m.aboutStoryTitle()}</h2>
 			{#each story.sections as section (section.title)}
 				<h3 class="mt-5 text-base font-extrabold text-[var(--strong)]">{section.title}</h3>
@@ -156,7 +157,7 @@
 			</ul>
 		</section>
 
-		<section class="card-section about-rise">
+		<section class="card-section" use:reveal={{ y: 20 }}>
 			<h2>{m.aboutWorkTitle()}</h2>
 			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutWorkText()}</p>
 			<ol class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -169,7 +170,7 @@
 			</ol>
 		</section>
 
-		<section class="card-section about-rise">
+		<section class="card-section" use:reveal={{ y: 20 }}>
 			<h2 class="flex items-center gap-2">
 				<IconUsers class="size-5 text-[var(--accent)]" aria-hidden="true" />
 				{m.aboutNetworkTitle()}
@@ -226,7 +227,7 @@
 		</section>
 
 		{#if onInstagram.length}
-			<section class="card-section about-rise" aria-labelledby="about-instagram">
+			<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-instagram">
 				<h2 id="about-instagram" class="flex items-center gap-2">
 					<IconInstagram class="size-4 text-[var(--strong)]" aria-hidden="true" />
 					{m.aboutInstagramTitle()}
@@ -266,7 +267,7 @@
 		{/if}
 
 		{#if onX.length}
-			<section class="card-section about-rise" aria-labelledby="about-x">
+			<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-x">
 				<h2 id="about-x" class="flex items-center gap-2">
 					<IconX class="size-4 text-[var(--strong)]" aria-hidden="true" />
 					{m.aboutXTitle()}
@@ -305,7 +306,7 @@
 			</section>
 		{/if}
 
-		<section class="card-section about-rise">
+		<section class="card-section" use:reveal={{ y: 20 }}>
 			<h2>{m.aboutReportTitle()}</h2>
 			<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
 				{#each [{ label: m.aboutErr(), value: `${REACH.err}%` }, { label: m.aboutErr24(), value: `${REACH.err24}%` }, { label: m.aboutCitationIndex(), value: String(REACH.citationIndex) }, { label: m.aboutMentions(), value: fmt(REACH.mentions) }] as stat (stat.label)}
