@@ -350,6 +350,13 @@
 		border: 1px solid var(--line);
 		background: var(--card);
 		padding: 1.5rem;
+		transition:
+			border-color 200ms ease,
+			box-shadow 200ms ease;
+	}
+	.card-section:hover {
+		border-color: color-mix(in srgb, var(--accent) 20%, var(--line));
+		box-shadow: 0 4px 20px color-mix(in srgb, var(--bg) 30%, transparent);
 	}
 	.card-section h2 {
 		font-size: 1.25rem;
@@ -366,7 +373,13 @@
 		padding: 0.5rem 0.75rem;
 		transition:
 			border-color 150ms ease,
-			color 150ms ease;
+			color 150ms ease,
+			transform 150ms ease,
+			background-color 150ms ease;
+	}
+	.channel:hover {
+		transform: translateY(-1px);
+		background: color-mix(in srgb, var(--accent) 4%, transparent);
 	}
 	.channel:hover {
 		border-color: var(--accent);
@@ -412,8 +425,12 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.channel {
+		.channel,
+		.card-section {
 			transition: none;
+		}
+		.channel:hover {
+			transform: none;
 		}
 	}
 </style>
