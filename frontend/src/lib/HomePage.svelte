@@ -7,6 +7,7 @@
 	import SiteFooter from './SiteFooter.svelte';
 	import { reveal } from './reveal.js';
 	import { tilt } from './tilt.js';
+	import { magnetic } from './magnetic.js';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
@@ -61,11 +62,11 @@
 					{m.uiLead()}
 				</p>
 				<div use:reveal={{ y: 16, delay: 160 }} class="mt-6 flex flex-wrap gap-3">
-					<a href="/tools" class="cta">
+					<a href="/tools" class="cta" use:magnetic={{ strength: 5 }}>
 						{m.uiAllTools({ count: String(listed.length) })}
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
-					<a href="/about" class="cta-quiet">
+					<a href="/about" class="cta-quiet" use:magnetic={{ strength: 4 }}>
 						<IconBook class="size-4" aria-hidden="true" />
 						{m.uiAboutCta()}
 					</a>
@@ -131,7 +132,7 @@
 				</h2>
 				<p class="mt-1 text-[var(--muted)]">{m.uiAboutText()}</p>
 			</div>
-			<a href="/about" class="cta">
+			<a href="/about" class="cta" use:magnetic={{ strength: 5 }}>
 				{m.uiAboutCta()}
 				<IconArrowRight class="size-4" aria-hidden="true" />
 			</a>
