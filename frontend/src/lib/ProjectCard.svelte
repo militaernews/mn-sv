@@ -50,16 +50,18 @@
 {#snippet picture(size: 40 | 48)}
 	{@const box = size === 48 ? 'size-12' : 'size-10'}
 	{#if project.image}
-		<LoadingImage
-			src={project.image}
-			alt=""
-			width={String(size)}
-			height={String(size)}
-			class="{box} shrink-0 rounded-full object-cover"
-		/>
+		<span class="{box} inline-block shrink-0 overflow-hidden rounded-full">
+			<LoadingImage
+				src={project.image}
+				alt=""
+				width={String(size)}
+				height={String(size)}
+				class="{box} rounded-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
+			/>
+		</span>
 	{:else if project.icon}
 		<span
-			class="{box} grid shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--accent)]"
+			class="{box} grid shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
 		>
 			<project.icon class="size-1/2" aria-hidden="true" />
 		</span>
