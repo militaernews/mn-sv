@@ -284,6 +284,8 @@
 		text-decoration: underline;
 	}
 	.all-tile {
+		position: relative;
+		overflow: hidden;
 		display: flex;
 		height: 100%;
 		align-items: center;
@@ -295,6 +297,24 @@
 		transition:
 			border-color 150ms ease,
 			transform 150ms ease;
+	}
+	.all-tile::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			360px circle at var(--px, 50%) var(--py, 50%),
+			color-mix(in srgb, var(--accent) 14%, transparent),
+			transparent 60%
+		);
+		opacity: 0;
+		transition: opacity 180ms ease;
+		pointer-events: none;
+	}
+	.all-tile:hover::before,
+	.all-tile:focus-visible::before,
+	.all-tile:global([data-tilt])::before {
+		opacity: 1;
 	}
 	.all-tile:not(:global([data-tilt])):hover,
 	.all-tile:not(:global([data-tilt])):focus-visible {
@@ -368,6 +388,7 @@
 			opacity: 0;
 		}
 		.all-tile,
+		.all-tile::before,
 		.all-tile :global(.all-arrow),
 		.about-cta {
 			transition: none;

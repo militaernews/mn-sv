@@ -138,6 +138,8 @@
 
 <style>
 	.card {
+		position: relative;
+		overflow: hidden;
 		display: block;
 		height: 100%;
 		border: 1px solid var(--line);
@@ -147,6 +149,24 @@
 			border-color 150ms ease,
 			box-shadow 150ms ease,
 			transform 150ms ease;
+	}
+	.card::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			420px circle at var(--px, 50%) var(--py, 50%),
+			color-mix(in srgb, var(--accent) 14%, transparent),
+			transparent 60%
+		);
+		opacity: 0;
+		transition: opacity 180ms ease;
+		pointer-events: none;
+	}
+	.card:hover::before,
+	.card:focus-visible::before,
+	.card:global([data-tilt])::before {
+		opacity: 1;
 	}
 	.tile {
 		padding: 1.125rem;
@@ -183,6 +203,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.card,
+		.card::before,
 		.card :global(.card-arrow) {
 			transition: none;
 		}

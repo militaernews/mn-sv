@@ -75,6 +75,8 @@ export function tilt(node: HTMLElement, options: TiltOptions = {}) {
 		const py = (e.clientY - r.top) / r.height - 0.5;
 		ty = px * opts.max;
 		tx = -py * opts.max;
+		node.style.setProperty('--px', `${((px + 0.5) * 100).toFixed(2)}%`);
+		node.style.setProperty('--py', `${((py + 0.5) * 100).toFixed(2)}%`);
 		schedule();
 	};
 
