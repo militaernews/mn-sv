@@ -399,6 +399,15 @@
 		border: 1px solid var(--line);
 		background: var(--bg-2);
 		padding: 0.875rem 1rem;
+		transition:
+			border-color 180ms ease,
+			transform 180ms ease,
+			box-shadow 180ms ease;
+	}
+	.x-card:hover {
+		border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+		transform: translateY(-1px);
+		box-shadow: 0 4px 16px color-mix(in srgb, var(--bg) 30%, transparent);
 	}
 	.x-follow {
 		display: inline-flex;
@@ -427,10 +436,12 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.channel,
-		.card-section {
+		.card-section,
+		.x-card {
 			transition: none;
 		}
-		.channel:hover {
+		.channel:hover,
+		.x-card:hover {
 			transform: none;
 		}
 	}
