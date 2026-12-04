@@ -10,6 +10,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { reveal } from '#lib/reveal.js';
+	import { countup } from '#lib/countup.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { ABOUT_STORY } from '#lib/aboutStory.js';
@@ -96,15 +97,15 @@
 
 				<dl class="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
 					<div class="hero-stat">
-						<dd>{fmt(reach.flagship)}</dd>
+						<dd use:countup={{ value: reach.flagship, format: fmt }}>{fmt(reach.flagship)}</dd>
 						<dt>{m.aboutReachSubscribers()}</dt>
 					</div>
 					<div class="hero-stat">
-						<dd>{fmt(reach.network)}</dd>
+						<dd use:countup={{ value: reach.network, format: fmt }}>{fmt(reach.network)}</dd>
 						<dt>{m.aboutNetworkSubscribers()}</dt>
 					</div>
 					<div class="hero-stat">
-						<dd>{CHANNELS.length}</dd>
+						<dd use:countup={{ value: CHANNELS.length }}>{CHANNELS.length}</dd>
 						<dt>{m.aboutReachChannels()}</dt>
 					</div>
 				</dl>
@@ -182,11 +183,11 @@
 					{group.title}
 				</h3>
 				<ul class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
-					{#each group.list as channel (channel.username)}
+					{#each group.list as channel, i (channel.username)}
 						{@const count = stats.get(channel.username)?.subscribers}
 						{@const rate = stats.get(channel.username)?.err}
 						{@const featured = channel.username === 'MilitaerNews'}
-						<li>
+						<li use:reveal={{ y: 12, delay: Math.min(i * 30, 240) }}>
 							<a
 								href={channelHref(channel)}
 								target="_blank"
@@ -234,8 +235,8 @@
 				</h2>
 				<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutInstagramText()}</p>
 				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
-					{#each onInstagram as channel (channel.username)}
-						<li class="x-card">
+					{#each onInstagram as channel, i (channel.username)}
+						<li class="x-card" use:reveal={{ y: 14, delay: Math.min(i * 40, 200) }}>
 							<LoadingImage
 								src="/img/channels/{channel.username}.webp"
 								alt=""
@@ -274,8 +275,8 @@
 				</h2>
 				<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutXText()}</p>
 				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
-					{#each onX as channel (channel.x)}
-						<li class="x-card">
+					{#each onX as channel, i (channel.x)}
+						<li class="x-card" use:reveal={{ y: 14, delay: Math.min(i * 40, 200) }}>
 							<LoadingImage
 								src="/img/channels/{channel.username}.webp"
 								alt=""
