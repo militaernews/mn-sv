@@ -3,6 +3,7 @@
 	import IconExternal from '~icons/lucide/external-link';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { ATTRIBUTIONS, ATTRIBUTION_GROUPS } from '#lib/attributions.js';
@@ -15,19 +16,21 @@
 	<SeoHead title={s('aboutLicenses')} description={s('aboutLicensesText')} path="/about/licenses" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-			{s('aboutLicenses')}
-		</h1>
-		<p class="mt-3 leading-relaxed text-[var(--muted)]">{s('aboutLicensesText')}</p>
+		<div use:reveal={{ y: 18 }}>
+			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{s('aboutLicenses')}
+			</h1>
+			<p class="mt-3 leading-relaxed text-[var(--muted)]">{s('aboutLicensesText')}</p>
+		</div>
 
 		{#each ATTRIBUTION_GROUPS as group}
 			{@const items = ATTRIBUTIONS.filter((item) => item.group === group.key)}
 			{#if items.length}
-				<section class="mt-8">
+				<section class="mt-8" use:reveal={{ y: 16 }}>
 					<h2 class="text-lg font-extrabold text-[var(--strong)]">{group.label}</h2>
 					<ul class="mt-3 grid gap-3">
-						{#each items as item}
-							<li class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm">
+						{#each items as item, i}
+							<li class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent)_25%,var(--line))] hover:shadow-md" use:reveal={{ y: 12, delay: Math.min(i * 30, 150) }}>
 								<div class="flex flex-wrap items-center gap-2">
 									<a
 										href={item.url}
