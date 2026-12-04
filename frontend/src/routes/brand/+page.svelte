@@ -4,6 +4,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Watermark from '#lib/brand/Watermark.svelte';
 	import CornerPicker from '#lib/brand/CornerPicker.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { getInitData } from '#lib/telegram.js';
@@ -515,10 +516,12 @@
 	<SeoHead {title} {description} path="/brand" />
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 py-10 sm:px-6 sm:py-12">
-		<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-			{title}
-		</h1>
-		<p class="mt-2 max-w-2xl text-[var(--muted)]">{description}</p>
+		<div use:reveal={{ y: 18 }}>
+			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{title}
+			</h1>
+			<p class="mt-2 max-w-2xl text-[var(--muted)]">{description}</p>
+		</div>
 
 		<div class="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
 			<!-- ── Editor -->

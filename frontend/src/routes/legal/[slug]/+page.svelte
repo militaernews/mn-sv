@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
@@ -21,19 +22,22 @@
 	<SeoHead title={label} description={summary} path={LEGAL_HREF(slug)} />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-			{label}
-		</h1>
-		<p class="mt-2 text-[var(--muted)]">{summary}</p>
+		<div use:reveal={{ y: 18 }}>
+			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{label}
+			</h1>
+			<p class="mt-2 text-[var(--muted)]">{summary}</p>
+		</div>
 
 		<div
+			use:reveal={{ y: 14, delay: 50 }}
 			class="mt-4 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent)]"
 			role="note"
 		>
 			{notice}
 		</div>
 
-		<article class="doc mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
+		<article use:reveal={{ y: 14, delay: 80 }} class="doc mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
 			{@html data.docs[localeState.value]}
 			<p class="mt-8 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
 				{s('legalUpdated')}: {formatDate(LAST_UPDATED)}

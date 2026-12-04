@@ -28,6 +28,7 @@
 	let toolsMenu = $state<HTMLElement>();
 	// Sticky toolbars further down the page stick below the header, not under it.
 	let headerHeight = $state(0);
+	let scrolled = $state(false);
 	$effect(() => {
 		document.documentElement.style.setProperty('--site-header', `${headerHeight}px`);
 	});
@@ -39,7 +40,13 @@
 	const toolActive = $derived(tools.some((tool) => active(tool.href)));
 	const rm = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	onMount(() => void viewer.ensure());
+	onMount(() => {
+		void viewer.ensure();
+		const onScroll = () => (scrolled = window.scrollY > 8);
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => window.removeEventListener('scroll', onScroll);
+	});
 	// Coming back from a sign-in or sign-out flow changes the session cookie.
 	afterNavigate(({ from }) => {
 		if (from && AUTH_FLOW.test(from.url.pathname)) void viewer.refresh();
@@ -109,6 +116,7 @@
 	<header
 		bind:offsetHeight={headerHeight}
 		class="site-header sticky top-0 z-[45] border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl"
+		class:scrolled
 	>
 		<div
 			class="mx-auto flex max-w-6xl items-center gap-1 px-4 sm:px-6 {prefs.telegram
@@ -318,10 +326,20 @@
 		font-weight: 600;
 		text-align: center;
 	}
+	.site-header {
+		transition:
+			box-shadow 250ms ease,
+			border-color 250ms ease;
+	}
+	.site-header.scrolled {
+		box-shadow: 0 4px 24px color-mix(in srgb, var(--bg) 50%, transparent);
+		border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.nav-link,
 		.icon-button,
-		.tool-row {
+		.tool-row,
+		.site-header {
 			transition: none;
 		}
 	}
