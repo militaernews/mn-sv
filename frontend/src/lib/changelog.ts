@@ -36,6 +36,21 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-04',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Project cards show a soft spotlight that follows your pointer as you hover them.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Pages load their interactive features more reliably on first visit.'
+			}
+		]
+	},
+	{
 		date: '2026-12-03',
 		changes: [
 			{
