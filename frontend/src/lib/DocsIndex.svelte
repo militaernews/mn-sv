@@ -5,6 +5,7 @@
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
+	import { reveal } from './reveal.js';
 	import { groupDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
 	import { docLogo } from './docLogo.js';
 	import { localeState } from './locale.svelte.js';
@@ -29,7 +30,7 @@
 	<SeoHead title="{m.navDocs()} · MilitärNews" description={m.docsDescription()} path="/docs" />
 
 	<main id="main" class="mx-auto w-full max-w-6xl px-4 pt-10 pb-6 sm:px-6">
-		<header class="max-w-3xl">
+		<header class="max-w-3xl" use:reveal={{ y: 20 }}>
 			<p
 				class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
 			>
@@ -57,6 +58,7 @@
 				{@const section = SECTION_TEXT[group.id]}
 				<section aria-labelledby="section-{group.id}">
 					<div
+						use:reveal={{ y: 14 }}
 						class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--line)] pb-3"
 					>
 						<h2 id="section-{group.id}" class="text-xl font-extrabold text-[var(--strong)]">
@@ -65,8 +67,8 @@
 						<p class="text-sm text-[var(--muted)]">{section.text()}</p>
 					</div>
 					<ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						{#each group.docs as doc (doc.slug)}
-							<li>
+						{#each group.docs as doc, i (doc.slug)}
+							<li use:reveal={{ y: 16, delay: Math.min(i * 45, 180) }}>
 								<a
 									href={doc.href}
 									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
