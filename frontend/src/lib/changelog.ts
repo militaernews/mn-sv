@@ -41,7 +41,22 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'A slim scroll progress bar shows how far you are down long pages.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Home page buttons gently follow your pointer with springy motion.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Project cards show a soft spotlight that follows your pointer as you hover them.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The docs, changelog and footer ease into view as you scroll.'
 			},
 			{
 				scope: 'general',
