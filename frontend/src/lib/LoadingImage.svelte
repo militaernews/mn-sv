@@ -3,6 +3,7 @@
 	 * once loaded. The `class` and remaining attributes go to the <img>; its
 	 * `rounded-*` and `size-*`/`w-*`/`h-*` classes also shape the placeholder, so a
 	 * round logo never sits in a square box. */
+	import { tick } from 'svelte';
 	interface Props {
 		src: string;
 		alt?: string;
@@ -38,10 +39,14 @@
 
 	// A new source starts a new load. Images that finished before hydration
 	// (cache, fast network) never fire `load` again, so check `complete` too.
+	// Defer the check so it does not flip state during hydration.
 	$effect(() => {
 		void src;
 		failed = false;
-		loaded = Boolean(img?.complete && img.naturalWidth > 0);
+		loaded = false;
+		tick().then(() => {
+			if (img?.complete && img.naturalWidth > 0) loaded = true;
+		});
 	});
 </script>
 
@@ -49,12 +54,11 @@
 	class="relative inline-block align-middle {shape} {block ? 'block w-full' : ''}"
 	aria-busy={!loaded && !failed}
 >
-	{#if !loaded}
-		<span
-			class="absolute inset-0 rounded-[inherit] bg-[var(--bg-2)] {failed ? '' : 'pulse'}"
-			aria-hidden="true"
-		></span>
-	{/if}
+	<span
+		class="absolute inset-0 rounded-[inherit] bg-[var(--bg-2)] {failed ? '' : 'pulse'}"
+		class:hidden={loaded}
+		aria-hidden="true"
+	></span>
 	<img
 		{...rest}
 		bind:this={img}
