@@ -3,6 +3,7 @@
 	import IconLock from '~icons/lucide/lock-keyhole';
 	import SubscriptionPlans from '#lib/SubscriptionPlans.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import type { PageData } from './$types';
@@ -15,21 +16,23 @@
 {#key localeState.value}
 	<SeoHead title={s('plansTitle')} description={s('plansText')} path="/pricing" />
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		{#if data.gated}
-			<p
-				class="flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
-			>
-				<IconLock class="size-4" aria-hidden="true" />
-				{s('pricingRequired')}
-			</p>
-		{/if}
-		<SubscriptionPlans
-			plan={data.plan}
-			role={data.role}
-			exp={data.exp}
-			telegram={data.telegram}
-			showHeading={!data.gated}
-		/>
+		<div use:reveal={{ y: 18 }}>
+			{#if data.gated}
+				<p
+					class="flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
+				>
+					<IconLock class="size-4" aria-hidden="true" />
+					{s('pricingRequired')}
+				</p>
+			{/if}
+			<SubscriptionPlans
+				plan={data.plan}
+				role={data.role}
+				exp={data.exp}
+				telegram={data.telegram}
+				showHeading={!data.gated}
+			/>
+		</div>
 		<SiteFooter />
 	</main>
 {/key}

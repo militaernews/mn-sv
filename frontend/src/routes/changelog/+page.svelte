@@ -47,7 +47,7 @@
 			{#each data.releases as release, i (release.date)}
 				<section
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
-					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] sm:p-6"
 				>
 					<h2 class="text-lg font-extrabold text-[var(--accent)]">
 						{formatDate(release.date)}
