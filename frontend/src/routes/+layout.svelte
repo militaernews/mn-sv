@@ -5,6 +5,7 @@
 	import { page, updated } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
+	import ScrollProgress from '#lib/ScrollProgress.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { startPrefs } from '#lib/prefs.svelte.js';
 	import { startTelegram } from '#lib/telegram.js';
@@ -48,6 +49,7 @@
 	});
 </script>
 
+<ScrollProgress />
 <SiteHeader />
 
 {@render children()}
