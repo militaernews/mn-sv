@@ -10,7 +10,11 @@
 	"orientation": "any",
 	"background_color": "#06142a",
 	"theme_color": "#06142a",
-	"categories": ["news", "productivity", "utilities"],
+	"categories": [
+		"news",
+		"productivity",
+		"utilities"
+	],
 	"icons": [
 		{
 			"src": "/icon-192.png",
@@ -32,7 +36,29 @@
 		}
 	],
 	"shortcuts": [
-		{ "name": "Newsmix", "short_name": "Newsmix", "url": "/newsmix/stats" },
-		{ "name": "Docs", "short_name": "Docs", "url": "/docs" }
-	]
+		{
+			"name": "Newsmix",
+			"short_name": "Newsmix",
+			"url": "/newsmix/stats",
+			"description": "Live channel stats"
+		},
+		{
+			"name": "Docs",
+			"short_name": "Docs",
+			"url": "/docs",
+			"description": "Guides and documentation"
+		},
+		{
+			"name": "Tools",
+			"short_name": "Tools",
+			"url": "/tools",
+			"description": "All tools"
+		}
+	],
+	"id": "/",
+	"display_override": [
+		"standalone",
+		"minimal-ui"
+	],
+	"prefer_related_applications": false
 }

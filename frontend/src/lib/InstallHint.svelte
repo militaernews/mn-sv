@@ -25,7 +25,7 @@
 		Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
 
 	function maybeShow() {
-		visible = !dismissed && viewer.signedIn && (deferred !== null || ios);
+		visible = !dismissed && (deferred !== null || ios);
 	}
 
 	onMount(() => {
@@ -40,7 +40,8 @@
 		const onPrompt = (event: Event) => {
 			event.preventDefault();
 			deferred = event as InstallEvent;
-			maybeShow();
+			// Show after a short delay so it doesn't pop up immediately on load.
+			setTimeout(maybeShow, 3000);
 		};
 		const onInstalled = () => {
 			deferred = null;
@@ -49,11 +50,24 @@
 		window.addEventListener('beforeinstallprompt', onPrompt);
 		window.addEventListener('appinstalled', onInstalled);
 
-		void viewer.ensure().then(maybeShow);
+		let iosTimer: ReturnType<typeof setTimeout> | undefined;
+		let revealIos: (() => void) | undefined;
+		// iOS has no beforeinstallprompt; show the hint after the user has engaged a bit.
+		if (ios) {
+			revealIos = () => {
+				setTimeout(maybeShow, 4000);
+				if (revealIos) window.removeEventListener('scroll', revealIos);
+			};
+			window.addEventListener('scroll', revealIos, { passive: true, once: true });
+			// Fallback: show after 12s even without scroll.
+			iosTimer = setTimeout(maybeShow, 12000);
+		}
 
 		return () => {
 			window.removeEventListener('beforeinstallprompt', onPrompt);
 			window.removeEventListener('appinstalled', onInstalled);
+			if (revealIos) window.removeEventListener('scroll', revealIos);
+			clearTimeout(iosTimer);
 		};
 	});
 
@@ -79,7 +93,7 @@
 {#key localeState.value}
 	{#if visible}
 		<div
-			class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-2xl"
+			class="install-hint fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-2xl"
 			role="status"
 		>
 			<span
@@ -111,3 +125,24 @@
 		</div>
 	{/if}
 {/key}
+
+<style>
+	.install-hint {
+		animation: install-slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	@keyframes install-slide-up {
+		from {
+			opacity: 0;
+			transform: translateY(1rem);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.install-hint {
+			animation: none;
+		}
+	}
+</style>
