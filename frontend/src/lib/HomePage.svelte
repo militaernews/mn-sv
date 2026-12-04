@@ -340,6 +340,8 @@
 	}
 	.cta,
 	.cta-quiet {
+		position: relative;
+		overflow: hidden;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -350,14 +352,33 @@
 		transition:
 			filter 150ms ease,
 			border-color 150ms ease,
-			color 150ms ease;
+			color 150ms ease,
+			box-shadow 200ms ease;
 	}
 	.cta {
 		background: var(--accent);
 		color: var(--accent-ink);
 	}
+	.cta::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			105deg,
+			transparent 35%,
+			color-mix(in srgb, white 35%, transparent) 50%,
+			transparent 65%
+		);
+		transform: translateX(-120%);
+		transition: transform 500ms ease;
+		pointer-events: none;
+	}
 	.cta:hover {
-		filter: brightness(1.1);
+		filter: brightness(1.08);
+		box-shadow: 0 4px 20px color-mix(in srgb, var(--accent) 30%, transparent);
+	}
+	.cta:hover::after {
+		transform: translateX(120%);
 	}
 	.cta-quiet {
 		border: 1px solid var(--line);
@@ -391,8 +412,14 @@
 		.all-tile,
 		.all-tile::before,
 		.all-tile :global(.all-arrow),
-		.about-cta {
+		.about-cta,
+		.cta,
+		.cta-quiet,
+		.cta::after {
 			transition: none;
+		}
+		.cta:hover::after {
+			transform: translateX(-120%);
 		}
 		.all-tile:hover {
 			transform: none;
