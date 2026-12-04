@@ -529,6 +529,7 @@
 				id="brand-editor"
 				aria-labelledby="brand-editor-title"
 				class="panel min-w-0 scroll-mt-20 lg:sticky lg:top-20 lg:self-start"
+				use:reveal={{ y: 18, delay: 60 }}
 			>
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div class="min-w-0">
@@ -829,7 +830,7 @@
 			</section>
 
 			<!-- ── Asset library -->
-			<section aria-labelledby="brand-library-title" class="min-w-0 lg:order-first">
+			<section aria-labelledby="brand-library-title" class="min-w-0 lg:order-first" use:reveal={{ y: 18 }}>
 				<h2
 					id="brand-library-title"
 					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
@@ -881,7 +882,7 @@
 					{/each}
 				</ul>
 
-				<div class="panel mt-6">
+				<div class="panel mt-6" use:reveal={{ y: 16, delay: 80 }}>
 					<h3 class="flex items-center gap-2 font-extrabold text-[var(--strong)]">
 						<IconDownload class="size-4 text-[var(--accent)]" aria-hidden="true" />
 						{s('brandDownloadAll')}
@@ -913,7 +914,7 @@
 		</div>
 
 		<!-- ── Chart watermark -->
-		<section aria-labelledby="brand-chart-watermark" class="panel mt-10">
+		<section aria-labelledby="brand-chart-watermark" class="panel mt-10" use:reveal={{ y: 18 }}>
 			<h2
 				id="brand-chart-watermark"
 				class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
@@ -1019,7 +1020,7 @@
 		</section>
 
 		<!-- ── Source files -->
-		<section aria-labelledby="brand-sources" class="mt-10">
+		<section aria-labelledby="brand-sources" class="mt-10" use:reveal={{ y: 18 }}>
 			<h2
 				id="brand-sources"
 				class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
@@ -1061,6 +1062,13 @@
 		border-radius: 1.25rem;
 		padding: 1.25rem;
 		box-shadow: 0 12px 36px #0002;
+		transition:
+			border-color 200ms ease,
+			box-shadow 200ms ease;
+	}
+	.panel:hover {
+		border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+		box-shadow: 0 16px 40px #0003;
 	}
 	.field-label {
 		margin-bottom: 0.35rem;
@@ -1210,7 +1218,8 @@
 		box-shadow: inset 0 0 0 1px #1c3a63;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.asset-card {
+		.asset-card,
+		.panel {
 			transition: none;
 		}
 	}
