@@ -785,3 +785,24 @@ body.app-shell [data-mn-app] {
 	animation: none;
 	mix-blend-mode: normal;
 }
+
+/* Subtle micro-interactions */
+:where(a, button, [role='button']) {
+	-webkit-tap-highlight-color: transparent;
+}
+:where(.cta, .cta-quiet, .icon-button, .nav-link, .sheet-link, .all-link, .contact) {
+	transition-property: color, background-color, border-color, box-shadow, transform, filter, opacity;
+	transition-duration: 180ms;
+	transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:where(.cta, .cta-quiet):active {
+	transform: scale(0.985);
+}
+:where(.icon-button):active {
+	transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+	:where(.cta, .cta-quiet, .icon-button):active {
+		transform: none;
+	}
+}
