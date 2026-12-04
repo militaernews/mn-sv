@@ -1,5 +1,5 @@
 /* MilitärNews app shell. Bump VERSION whenever the precache list changes. */
-const VERSION = 'mn-sv-v2';
+const VERSION = 'mn-sv-v3';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const SHELL = [
@@ -12,7 +12,7 @@ const SHELL = [
 	'/icon.svg'
 ];
 // Only public, non-personal pages may be stored for offline use.
-const PUBLIC_PAGE = /^\/(?:|about(?:\/|$)|legal(?:\/|$)|docs(?:\/|$)|changelog|settings|login|pricing|newsmix\/stats$)/;
+const PUBLIC_PAGE = /^\/(?:|about(?:\/|$)|legal(?:\/|$)|docs(?:\/|$)|changelog|settings|login|pricing|tools|brand|newsmix\/stats$)/;
 // Hashed build output never changes, so it is served cache-first. `_app/version.json`
 // is not hashed and must always come from the network, or new deploys go unnoticed.
 const IMMUTABLE = /^\/_app\/immutable\//;
