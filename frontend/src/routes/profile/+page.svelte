@@ -15,6 +15,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import RevealValue from '#lib/RevealValue.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
@@ -178,7 +179,7 @@
 	<SeoHead title={m.profileTitle()} description={m.profileText()} path="/profile" />
 	<main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
 		<!-- Identity -->
-		<header class="flex flex-wrap items-center gap-4">
+		<header class="flex flex-wrap items-center gap-4" use:reveal={{ y: 18 }}>
 			<span
 				class="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-2xl font-extrabold text-[var(--accent-ink)] shadow-sm"
 				aria-hidden="true"
@@ -260,7 +261,7 @@
 
 		<div class="mt-8 grid gap-4">
 			<!-- Plan and usage -->
-			<section class={card} aria-labelledby="plan-title">
+			<section class={card} aria-labelledby="plan-title" use:reveal={{ y: 18, delay: 60 }}>
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div>
 						<h2 id="plan-title" class={heading}>
@@ -366,7 +367,7 @@
 			</section>
 
 			<!-- Invitations -->
-			<section class={card} aria-labelledby="invite-title">
+			<section class={card} aria-labelledby="invite-title" use:reveal={{ y: 18, delay: 100 }}>
 				<h2 id="invite-title" class={heading}>
 					<IconGift class="size-5 text-[var(--accent)]" aria-hidden="true" />
 					{m.profileReferral()}
@@ -449,7 +450,7 @@
 
 			<!-- Notifications: only when the server can send them. -->
 			{#if data.vapidPublicKey}
-				<section class={card} aria-labelledby="notify-title">
+				<section class={card} aria-labelledby="notify-title" use:reveal={{ y: 18, delay: 140 }}>
 					<h2 id="notify-title" class={heading}>
 						<IconBell class="size-5 text-[var(--accent)]" aria-hidden="true" />
 						{m.profileNotificationsTitle()}
@@ -486,7 +487,7 @@
 
 			<!-- Role shortcuts -->
 			{#if data.canBrand || data.canManage}
-				<section class={card} aria-labelledby="tools-title">
+				<section class={card} aria-labelledby="tools-title" use:reveal={{ y: 18, delay: 180 }}>
 					<h2 id="tools-title" class={heading}>
 						<IconShield class="size-5 text-[var(--accent)]" aria-hidden="true" />
 						{m.profileShortcuts()}

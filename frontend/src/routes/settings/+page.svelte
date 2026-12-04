@@ -6,6 +6,7 @@
 	import IconMoon from '~icons/lucide/moon';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { locales } from '#lib/paraglide/runtime.js';
 	import { changeLocale, localeState } from '#lib/locale.svelte.js';
@@ -30,12 +31,14 @@
 	<SeoHead {title} {description} path="/settings" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<h1 class="mt-5 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-			{title}
-		</h1>
-		<p class="mt-2 text-[var(--muted)]">{description}</p>
+		<div use:reveal={{ y: 18 }}>
+			<h1 class="mt-5 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{title}
+			</h1>
+			<p class="mt-2 text-[var(--muted)]">{description}</p>
+		</div>
 
-		<section class="mt-10" aria-labelledby="appearance-title">
+		<section class="mt-10" aria-labelledby="appearance-title" use:reveal={{ y: 18, delay: 60 }}>
 			<h2 id="appearance-title" class="text-xl font-extrabold text-[var(--strong)]">
 				{s('settingsAppearance')}
 			</h2>
@@ -68,7 +71,7 @@
 			</div>
 		</section>
 
-		<section class="mt-10" aria-labelledby="language-title">
+		<section class="mt-10" aria-labelledby="language-title" use:reveal={{ y: 18, delay: 120 }}>
 			<h2 id="language-title" class="text-xl font-extrabold text-[var(--strong)]">
 				{s('settingsLanguage')}
 			</h2>

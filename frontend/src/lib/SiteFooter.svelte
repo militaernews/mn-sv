@@ -100,6 +100,17 @@
 		padding: 0;
 		list-style: none;
 	}
+	footer .group-links a {
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 3px;
+		transition:
+			color 150ms ease,
+			text-decoration-color 150ms ease;
+	}
+	footer .group-links a:hover {
+		text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+	}
 	@media (min-width: 40rem) {
 		footer .group-title {
 			margin-bottom: 0.75rem;
