@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'A back-to-top button appears when you scroll down long pages.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'A slim scroll progress bar shows how far you are down long pages.'
 			},
 			{
@@ -56,7 +61,12 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'The docs, changelog and footer ease into view as you scroll.'
+				text: 'More pages ease into view as you scroll, with subtle hover and press feedback throughout the site.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The app install hint now appears for everyone and the app works better when installed.'
 			},
 			{
 				scope: 'general',
