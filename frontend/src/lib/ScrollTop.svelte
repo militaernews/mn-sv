@@ -65,12 +65,22 @@
 		border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
 		box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 15%, transparent);
 	}
+	.scroll-top:hover :global(svg) {
+		transform: translateY(-2px);
+	}
+	.scroll-top :global(svg) {
+		transition: transform 200ms ease;
+	}
 	.scroll-top:active {
 		transform: scale(0.94);
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.scroll-top {
+		.scroll-top,
+		.scroll-top :global(svg) {
 			transition: none;
+		}
+		.scroll-top:hover :global(svg) {
+			transform: none;
 		}
 	}
 </style>
