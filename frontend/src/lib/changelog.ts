@@ -61,6 +61,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Key numbers on the about page count up when they come into view.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'More pages ease into view as you scroll, with subtle hover and press feedback throughout the site.'
 			},
 			{
