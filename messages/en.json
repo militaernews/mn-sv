@@ -711,6 +711,8 @@
 	"docsCopyLlm": "Copy for LLM",
 	"docsCopyLink": "Copy link",
 	"docsLinkCopied": "Link copied",
+	"docsMinRead": "{minutes} min read",
+	"docsSections": "{count} sections",
 	"docsLlmSnippet": "Connect to the MilitärNews MCP server at https://militaernews.vercel.app/mcp using Streamable HTTP (JSON-RPC). Send Authorization: Bearer <mn-access pass>. Tools: geo_draw (maps), chart_create (charts), mcp_usage (limits). Requires Max, editor or admin access.",
 	"adminConsole": "Admin console",
 	"adminNavOverview": "Overview",
