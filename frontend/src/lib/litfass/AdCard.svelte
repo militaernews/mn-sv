@@ -2,6 +2,7 @@
 	/** A preview of one advert as card, banner or poster, in the advert's own colours. */
 	import IconMegaphone from '~icons/lucide/megaphone';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
+	import IconNewspaper from '~icons/fluent-emoji/newspaper';
 	import type { Ad } from './types.js';
 	import { t } from './i18n.js';
 
@@ -27,8 +28,10 @@
 			<video src={ad.video} autoplay muted loop playsinline></video>
 		{:else if ad.video || ad.image}
 			<img src={ad.video ?? ad.image} alt="" loading="lazy" />
+		{:else if ad.emoji && ad.emoji !== '📰'}
+			<span>{ad.emoji}</span>
 		{:else}
-			<span>{ad.emoji ?? '📰'}</span>
+			<IconNewspaper class="size-8" aria-hidden="true" />
 		{/if}
 	</div>
 	<div class="ad-body">

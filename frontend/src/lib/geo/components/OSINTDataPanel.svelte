@@ -1,10 +1,12 @@
 <script lang="ts">
-	import FluentEmojiXMark from '~icons/lucide/x';
-	import FluentEmojiDatabase from '~icons/lucide/database';
-	import FluentEmojiFire from '~icons/lucide/flame';
-	import FluentEmojiAirplane from '~icons/lucide/plane';
-	import FluentEmojiShip from '~icons/lucide/ship';
-	import FluentEmojiSatellite from '~icons/lucide/satellite';
+	import IconX from '~icons/lucide/x';
+	import IconDatabase from '~icons/lucide/database';
+	import IconFire from '~icons/fluent-emoji/fire';
+	import IconPlane from '~icons/fluent-emoji/airplane';
+	import IconShip from '~icons/fluent-emoji/ship';
+	import IconSatellite from '~icons/fluent-emoji/satellite-antenna';
+	import IconBulb from '~icons/fluent-emoji/light-bulb';
+	import IconWarn from '~icons/fluent-emoji/warning';
 
 	let {
 		onClose
@@ -52,11 +54,11 @@
 		class="flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg-2)] px-4 py-3"
 	>
 		<div class="flex items-center gap-2">
-			<FluentEmojiDatabase class="size-5 text-primary" />
+			<IconDatabase class="size-5 text-primary" />
 			<h3 class="text-sm font-bold">OSINT Data Sources</h3>
 		</div>
 		<button class="btn h-6 w-6 btn-ghost p-0 btn-xs" onclick={onClose}>
-			<FluentEmojiXMark class="size-4" />
+			<IconX class="size-4" />
 		</button>
 	</div>
 
@@ -208,8 +210,9 @@
 					</select>
 				</div>
 
-				<div class="rounded p-2 text-xs opacity-60">
-					⚠️ More frequent updates consume more bandwidth. Adjust based on your needs.
+				<div class="flex gap-2 rounded p-2 text-xs opacity-60">
+					<IconWarn class="mt-0.5 size-4 shrink-0" />
+					<span>More frequent updates consume more bandwidth. Adjust based on your needs.</span>
 				</div>
 			</div>
 		{/if}

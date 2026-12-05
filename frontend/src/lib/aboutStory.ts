@@ -10,7 +10,7 @@ export const ABOUT_STORY: Record<
 	{ headline: string; lead: string; sections: StorySection[] }
 > = {
 	de: {
-		headline: '🕊 Täglich grüßt der Propaghandi',
+		headline: 'Täglich grüßt der Propaghandi',
 		lead: 'MilitärNews sortiert das, was von der Wahrheit übrig bleibt – und macht es nutzbar.',
 		sections: [
 			{
@@ -30,7 +30,7 @@ export const ABOUT_STORY: Record<
 		]
 	},
 	en: {
-		headline: '🕊 Daily greetings from the propaganda machine',
+		headline: 'Daily greetings from the propaganda machine',
 		lead: 'MilitärNews sorts out what remains of the truth – and makes it useful.',
 		sections: [
 			{
