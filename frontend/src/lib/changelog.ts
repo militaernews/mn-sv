@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The changelog page now has a copy-link button for easy sharing.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The tools page now has a random tool button and clearer search controls.'
 			},
 			{
