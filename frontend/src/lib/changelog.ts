@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The tools page now has a clear-filters button when a filter is active.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The home page more-tools section can now be expanded in place.'
 			},
 			{
