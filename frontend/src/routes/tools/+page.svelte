@@ -8,7 +8,7 @@
 	import IconShuffle from '~icons/lucide/shuffle';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -83,7 +83,7 @@
 		else url.searchParams.delete('group');
 		const next = url.pathname + url.search + url.hash;
 		const current = page.url.pathname + page.url.search + page.url.hash;
-		if (next !== current) replaceState(next, {});
+		if (next !== current) goto(next, { replaceState: true });
 	});
 </script>
 

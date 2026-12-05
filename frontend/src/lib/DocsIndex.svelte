@@ -10,7 +10,7 @@
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { reveal } from './reveal.js';
 	import { groupDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
@@ -66,7 +66,7 @@
 		else url.searchParams.delete('q');
 		const next = url.pathname + url.search + url.hash;
 		const current = page.url.pathname + page.url.search + page.url.hash;
-		if (next !== current) replaceState(next, {});
+		if (next !== current) goto(next, { replaceState: true });
 	});
 
 	const SECTION_TEXT: Record<DocSectionId, { title: () => string; text: () => string }> = {
