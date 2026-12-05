@@ -3,6 +3,8 @@
 	import IconBookOpen from '~icons/lucide/book-open';
 	import IconSearch from '~icons/lucide/search';
 	import IconX from '~icons/lucide/x';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
@@ -18,6 +20,14 @@
 	let { nav }: { nav: DocMeta[] } = $props();
 
 	let q = $state(page.url.searchParams.get('q') ?? '');
+	let copied = $state(false);
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {}
+	}
 	const lang = $derived(localeState.value);
 	const groups = $derived(groupDocs(nav));
 	const first = $derived(groups[0]?.docs[0]);
@@ -86,22 +96,39 @@
 		</header>
 
 		<div class="mt-8 max-w-md" use:reveal={{ y: 12, delay: 40 }}>
-			<label class="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
-				<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
-				<input
-					bind:value={q}
-					onkeydown={(e) => { if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
-					type="search"
-					placeholder={m.docsSearch()}
-					class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
-				/>
+			<div class="flex flex-wrap items-center gap-2">
+				<label class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
+					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+					<input
+						bind:value={q}
+						onkeydown={(e) => { if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
+						type="search"
+						placeholder={m.docsSearch()}
+						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
+					/>
+					{#if q}
+						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{filtered.reduce((n,g)=>n+g.docs.length,0)}</span>
+						<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (q = '')}>
+							<IconX class="size-4" />
+						</button>
+					{/if}
+				</label>
 				{#if q}
-					<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{filtered.reduce((n,g)=>n+g.docs.length,0)}</span>
-					<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (q = '')}>
-						<IconX class="size-4" />
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						onclick={copyLink}
+					>
+						{#if copied}
+							<IconCheck class="size-4" aria-hidden="true" />
+							{m.docsLinkCopied()}
+						{:else}
+							<IconCopy class="size-4" aria-hidden="true" />
+							{m.docsCopyLink()}
+						{/if}
 					</button>
 				{/if}
-			</label>
+			</div>
 		</div>
 
 		<nav aria-label={m.docsNav()} class="mt-10 space-y-12">
