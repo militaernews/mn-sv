@@ -56,16 +56,6 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'A back-to-top button appears when you scroll down long pages.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A slim scroll progress bar shows how far you are down long pages.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Home page buttons gently follow your pointer with springy motion.'
 			},
 			{
