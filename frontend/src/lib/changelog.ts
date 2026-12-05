@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The docs page now has a search field to quickly filter guides.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'A “What’s new” card on the home page links to the latest updates.'
 			},
 			{
