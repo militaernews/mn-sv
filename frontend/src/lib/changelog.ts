@@ -40,6 +40,16 @@ export const CHANGELOG: Release[] = [
 		changes: [
 			{
 				scope: 'general',
+				kind: 'fixed',
+				text: 'Decorative emojis were replaced with consistent icons across the site.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Docs search now stays in the URL so you can share filtered results.'
+			},
+			{
+				scope: 'general',
 				kind: 'added',
 				text: 'Tools search and category filters now stay in the URL so you can share filtered views.'
 			},
