@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The home page now shows the latest updates as a quick list.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The docs page now has a random guide button for quick discovery.'
 			},
 			{
