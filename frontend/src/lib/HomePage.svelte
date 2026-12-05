@@ -24,7 +24,8 @@
 	const MORE_SHOWN = 5;
 	const listed = PROJECTS.filter((project) => project.kind !== 'guide');
 	const { featured, rest } = featuredFirst(listed, FEATURED);
-	const more = rest.slice(0, MORE_SHOWN);
+	let showAllMore = $state(false);
+	const more = $derived(showAllMore ? rest : rest.slice(0, MORE_SHOWN));
 	const latest = CHANGELOG[0];
 	const latestItems = latest?.changes.slice(0, 3) ?? [];
 </script>
@@ -129,10 +130,17 @@
 					<h2 id="more-title">{m.uiMoreToolsTitle()}</h2>
 					<p>{m.uiMoreToolsText()}</p>
 				</div>
-				<a href="/tools" class="all-link">
-					{m.uiAllTools({ count: String(listed.length) })}
-					<IconArrowRight class="size-4" aria-hidden="true" />
-				</a>
+				<div class="flex flex-wrap items-center gap-3">
+					{#if rest.length > MORE_SHOWN}
+						<button type="button" class="all-link" onclick={() => (showAllMore = !showAllMore)}>
+							{showAllMore ? m.showLess() : m.uiShowMore()}
+						</button>
+					{/if}
+					<a href="/tools" class="all-link">
+						{m.uiAllTools({ count: String(listed.length) })}
+						<IconArrowRight class="size-4" aria-hidden="true" />
+					</a>
+				</div>
 			</div>
 			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				{#each more as project, i (project.id)}
