@@ -21,6 +21,12 @@
 	let { nav }: { nav: DocMeta[] } = $props();
 
 	let q = $state(page.url.searchParams.get('q') ?? '');
+	const initialSection = page.url.searchParams.get('section') ?? 'all';
+	let section = $state<'all' | DocSectionId>(
+		initialSection === 'start' || initialSection === 'tools' || initialSection === 'bots' || initialSection === 'developers' || initialSection === 'help'
+			? initialSection
+			: 'all'
+	);
 	let copied = $state(false);
 	let searchInput = $state<HTMLInputElement | null>(null);
 
@@ -43,20 +49,20 @@
 	const first = $derived(groups[0]?.docs[0]);
 	const needle = $derived(q.trim().toLowerCase());
 	const filtered = $derived(
-		needle
-			? groups
-					.map((g) => ({
-						...g,
-						docs: g.docs.filter((d) => {
-							const t = d.text[lang];
-							return (
-								t.name.toLowerCase().includes(needle) ||
-								t.summary.toLowerCase().includes(needle)
-							);
-						})
-					}))
-					.filter((g) => g.docs.length > 0)
-			: groups
+		groups
+			.map((g) => ({
+				...g,
+				docs: g.docs.filter((d) => {
+					if (section !== 'all' && g.id !== section) return false;
+					if (!needle) return true;
+					const t = d.text[lang];
+					return (
+						t.name.toLowerCase().includes(needle) ||
+						t.summary.toLowerCase().includes(needle)
+					);
+				})
+			}))
+			.filter((g) => g.docs.length > 0)
 	);
 
 	$effect(() => {
@@ -64,6 +70,8 @@
 		const nextQ = q.trim();
 		if (nextQ) url.searchParams.set('q', nextQ);
 		else url.searchParams.delete('q');
+		if (section !== 'all') url.searchParams.set('section', section);
+		else url.searchParams.delete('section');
 		const next = url.pathname + url.search + url.hash;
 		const current = page.url.pathname + page.url.search + page.url.hash;
 		if (next !== current) goto(next, { replaceState: true });
@@ -155,6 +163,16 @@
 						{/if}
 					</button>
 				{/if}
+			</div>
+			<div class="mt-4 flex flex-wrap gap-2" role="group" aria-label={m.toolsFilterLabel?.() ?? 'Filter'}>
+				<button type="button" class="inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]" aria-pressed={section === 'all'} onclick={() => (section = 'all')}>
+					{m.toolsFilterAll()}
+				</button>
+				{#each groups as g (g.id)}
+					<button type="button" class="inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]" aria-pressed={section === g.id} onclick={() => (section = g.id)}>
+						{SECTION_TEXT[g.id].title()}
+					</button>
+				{/each}
 			</div>
 		</div>
 
