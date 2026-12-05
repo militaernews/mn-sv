@@ -7,6 +7,8 @@
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { reveal } from './reveal.js';
 	import { groupDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
 	import { docLogo } from './docLogo.js';
@@ -15,7 +17,7 @@
 
 	let { nav }: { nav: DocMeta[] } = $props();
 
-	let q = $state('');
+	let q = $state(page.url.searchParams.get('q') ?? '');
 	const lang = $derived(localeState.value);
 	const groups = $derived(groupDocs(nav));
 	const first = $derived(groups[0]?.docs[0]);
@@ -36,6 +38,16 @@
 					.filter((g) => g.docs.length > 0)
 			: groups
 	);
+
+	$effect(() => {
+		const url = new URL(page.url.href);
+		const nextQ = q.trim();
+		if (nextQ) url.searchParams.set('q', nextQ);
+		else url.searchParams.delete('q');
+		const next = url.pathname + url.search + url.hash;
+		const current = page.url.pathname + page.url.search + page.url.hash;
+		if (next !== current) replaceState(next, {});
+	});
 
 	const SECTION_TEXT: Record<DocSectionId, { title: () => string; text: () => string }> = {
 		start: { title: m.docsSectionStart, text: m.docsSectionStartText },
