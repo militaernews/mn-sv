@@ -26,7 +26,7 @@
 	const { featured, rest } = featuredFirst(listed, FEATURED);
 	const more = rest.slice(0, MORE_SHOWN);
 	const latest = CHANGELOG[0];
-	const latestItems = latest?.changes.slice(0, 2) ?? [];
+	const latestItems = latest?.changes.slice(0, 3) ?? [];
 </script>
 
 {#key localeState.value}
@@ -90,11 +90,16 @@
 						{m.whatsNew()}
 						<span class="font-semibold tracking-normal text-[var(--muted)] normal-case">{formatDate(latest.date)}</span>
 					</p>
-					<p class="mt-1 truncate text-sm text-[var(--muted)]">
-						{latestItems.map((c) => c.text).join(' · ')}
-					</p>
+					<ul class="mt-2 space-y-1.5">
+						{#each latestItems as item, i (item.text)}
+							<li class="flex items-start gap-2 text-sm text-[var(--muted)]" style:animation-delay="{i * 60}ms">
+								<span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--accent)]/70" aria-hidden="true"></span>
+								<span class="min-w-0">{item.text}</span>
+							</li>
+						{/each}
+					</ul>
 				</div>
-				<span class="whats-new-link">
+				<span class="whats-new-link self-center">
 					{m.whatsNewAll()}
 					<IconArrowRight class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
 				</span>
