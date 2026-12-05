@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Tools search and category filters now stay in the URL so you can share filtered views.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The changelog page now has a copy-link button for easy sharing.'
 			},
 			{
