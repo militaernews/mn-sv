@@ -703,6 +703,8 @@
 	"docsCopyCode": "Code kopieren",
 	"docsCopied": "Kopiert",
 	"docsCopyLlm": "Für LLM kopieren",
+	"docsCopyLink": "Link kopieren",
+	"docsLinkCopied": "Link kopiert",
 	"docsLlmSnippet": "Verbinde dich mit dem MilitärNews-MCP-Server unter https://militaernews.vercel.app/mcp über Streamable HTTP (JSON-RPC). Sende Authorization: Bearer <mn-access-Pass>. Werkzeuge: geo_draw (Karten), chart_create (Diagramme), mcp_usage (Limits). Erfordert Max-, Redakteur- oder Admin-Zugang.",
 	"adminConsole": "Admin-Konsole",
 	"adminNavOverview": "Übersicht",
