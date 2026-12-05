@@ -8,6 +8,7 @@
 	import IconRadio from '~icons/lucide/radio';
 	import IconUsers from '~icons/lucide/users';
 	import IconTrophy from '~icons/lucide/trophy';
+	import IconSearch from '~icons/lucide/search';
 	import IconX from '~icons/simple-icons/x';
 	import IconInstagram from '~icons/simple-icons/instagram';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -25,6 +26,7 @@
 
 	const lang = $derived(localeState.value);
 	let copied = $state(false);
+	let channelQ = $state('');
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -56,8 +58,14 @@
 	]);
 	// Telegram channels are listed with their counts; other platforms get their own sections.
 	const telegram = CHANNELS.filter((channel) => !channel.url);
-	const languages = telegram.filter((channel) => channel.kind === 'language');
-	const topics = telegram.filter((channel) => channel.kind !== 'language');
+	const channelNeedle = $derived(channelQ.trim().toLowerCase());
+	const matchesChannel = (channel: (typeof CHANNELS)[number]) => {
+		if (!channelNeedle) return true;
+		const hay = [channel.username, channel.language.de, channel.language.en, channel.x ?? ''].join(' ').toLowerCase();
+		return hay.includes(channelNeedle);
+	};
+	const languages = $derived(telegram.filter((channel) => channel.kind === 'language' && matchesChannel(channel)));
+	const topics = $derived(telegram.filter((channel) => channel.kind !== 'language' && matchesChannel(channel)));
 	const onInstagram = CHANNELS.filter((channel) => channel.url?.includes('instagram.com'));
 	const instagramHandle = (channel: (typeof CHANNELS)[number]) =>
 		channel.url?.match(/instagram\.com\/([^/?#]+)/)?.[1] ?? channel.username;
@@ -197,18 +205,35 @@
 		</section>
 
 		<section class="card-section" use:reveal={{ y: 20 }}>
-			<h2 class="flex items-center gap-2">
-				<IconUsers class="size-5 text-[var(--accent)]" aria-hidden="true" />
-				{m.aboutNetworkTitle()}
-			</h2>
-			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutNetworkText()}</p>
+			<div class="flex flex-wrap items-end justify-between gap-3">
+				<div>
+					<h2 class="flex items-center gap-2">
+						<IconUsers class="size-5 text-[var(--accent)]" aria-hidden="true" />
+						{m.aboutNetworkTitle()}
+					</h2>
+					<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutNetworkText()}</p>
+				</div>
+				<label class="flex w-full max-w-xs items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 transition-colors focus-within:border-[var(--accent)]">
+					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+					<input
+						bind:value={channelQ}
+						type="search"
+						placeholder={m.aboutChannelsSearch()}
+						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
+					/>
+					{#if channelQ}
+						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{languages.length + topics.length}</span>
+					{/if}
+				</label>
+			</div>
 
 			{#each [{ title: m.aboutLanguagesTitle(), list: languages }, { title: m.aboutTopicsTitle(), list: topics }] as group (group.title)}
-				<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
-					{group.title}
-				</h3>
-				<ul class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
-					{#each group.list as channel, i (channel.username)}
+				{#if group.list.length > 0}
+					<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+						{group.title}
+					</h3>
+					<ul class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
+						{#each group.list as channel, i (channel.username)}
 						{@const count = stats.get(channel.username)?.subscribers}
 						{@const rate = stats.get(channel.username)?.err}
 						{@const featured = channel.username === 'MilitaerNews'}
@@ -246,9 +271,13 @@
 								{/if}
 							</a>
 						</li>
-					{/each}
-				</ul>
+						{/each}
+					</ul>
+				{/if}
 			{/each}
+			{#if languages.length === 0 && topics.length === 0}
+				<p class="mt-4 text-sm text-[var(--muted)]">{m.aboutChannelsNoResults()}</p>
+			{/if}
 			<p class="mt-4 text-xs text-[var(--muted)]">{m.aboutReachNote()}</p>
 		</section>
 

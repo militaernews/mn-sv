@@ -310,6 +310,8 @@
 	"aboutChannelsMentioning": "Channels mentioning",
 	"aboutNetworkTitle": "The network",
 	"aboutNetworkText": "Language editions, topic feeds and specials — one source, many audiences.",
+	"aboutChannelsSearch": "Search channels…",
+	"aboutChannelsNoResults": "No channels match your search.",
 	"aboutWhyTitle": "Why we do this",
 	"aboutWhyText": "Cross-checked sources, fast multilingual publishing and a community that keeps us honest.",
 	"aboutLanguageCount": "language editions",
