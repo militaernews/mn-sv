@@ -1264,6 +1264,8 @@
 	"adminCollectorsInvalidAccount": "Choose an account to move the sources to.",
 	"litfassStarsNeedTelegram": "Stars are bought through the Telegram bot; sign in with Telegram to use them.",
 	"toolsTitle": "All tools",
+	"toolsSearch": "Search tools…",
+	"toolsNoResults": "No tools match your search.",
 	"toolsLead": "Everything MilitärNews builds: tools in the browser, Telegram bots, games and open-source code.",
 	"toolsFilterLabel": "Show tools by kind",
 	"toolsFilterAll": "All",

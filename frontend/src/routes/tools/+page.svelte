@@ -3,6 +3,7 @@
 	import ProjectCard from '#lib/ProjectCard.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import IconSearch from '~icons/lucide/search';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -11,6 +12,7 @@
 
 	const lang = $derived(localeState.value);
 	let filter = $state<ToolGroupId | 'all'>('all');
+	let q = $state('');
 
 	const groups = toolGroups(PROJECTS);
 	const titles: Record<ToolGroupId, () => string> = {
@@ -25,8 +27,22 @@
 		games: () => m.uiGamesText(),
 		more: () => m.toolsMoreText()
 	};
-	const shown = $derived(groups.filter((group) => filter === 'all' || group.id === filter));
+	const needle = $derived(q.trim().toLowerCase());
+	const matches = (project: Project) => {
+		if (!needle) return true;
+		const name = project.text[lang].name.toLowerCase();
+		const desc = project.text[lang].description.toLowerCase();
+		const tagline = project.text[lang].tagline.toLowerCase();
+		return name.includes(needle) || desc.includes(needle) || tagline.includes(needle);
+	};
+	const shown = $derived(
+		groups
+			.filter((group) => filter === 'all' || group.id === filter)
+			.map((group) => ({ ...group, projects: group.projects.filter(matches) }))
+			.filter((group) => group.projects.length > 0)
+	);
 	const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
+	const shownCount = $derived(shown.reduce((sum, group) => sum + group.projects.length, 0));
 	const wide = (projects: Project[]) => projects.length > 1;
 </script>
 
@@ -48,11 +64,26 @@
 				{m.toolsLead()}
 			</p>
 
+			<div class="mt-6 max-w-md" use:reveal={{ y: 12, delay: 100 }}>
+				<label class="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
+					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+					<input
+						bind:value={q}
+						type="search"
+						placeholder={m.toolsSearch()}
+						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
+					/>
+					{#if q}
+						<span class="text-xs font-semibold text-[var(--muted)]">{shownCount}</span>
+					{/if}
+				</label>
+			</div>
+
 			<div
-				class="filters mt-6"
+				class="filters mt-4"
 				role="group"
 				aria-label={m.toolsFilterLabel()}
-				use:reveal={{ y: 12, delay: 120 }}
+				use:reveal={{ y: 12, delay: 140 }}
 			>
 				<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
 					{m.toolsFilterAll()} <span class="count">{total}</span>
@@ -93,6 +124,11 @@
 				</ul>
 			</section>
 		{/each}
+		{#if shown.length === 0}
+			<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]" use:reveal={{ y: 10 }}>
+				{m.toolsNoResults()}
+			</p>
+		{/if}
 
 		<SiteFooter />
 	</main>
