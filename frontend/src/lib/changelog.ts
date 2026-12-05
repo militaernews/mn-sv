@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The home page more-tools section can now be expanded in place.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The about page channel search now has a quick clear control.'
 			},
 			{
