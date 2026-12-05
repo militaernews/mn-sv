@@ -21,6 +21,15 @@
 
 	let q = $state(page.url.searchParams.get('q') ?? '');
 	let copied = $state(false);
+	let searchInput = $state<HTMLInputElement | null>(null);
+
+	function onWindowKeydown(e: KeyboardEvent) {
+		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+		const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+		if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target as HTMLElement | null)?.isContentEditable) return;
+		e.preventDefault();
+		searchInput?.focus();
+	}
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -68,6 +77,8 @@
 	};
 </script>
 
+<svelte:window onkeydown={onWindowKeydown} />
+
 {#key localeState.value}
 	<SeoHead title="{m.navDocs()} · MilitärNews" description={m.docsDescription()} path="/docs" />
 
@@ -100,6 +111,7 @@
 				<label class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
+						bind:this={searchInput}
 						bind:value={q}
 						onkeydown={(e) => { if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
 						type="search"
