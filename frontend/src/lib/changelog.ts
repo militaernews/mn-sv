@@ -40,6 +40,11 @@ export const CHANGELOG: Release[] = [
 		changes: [
 			{
 				scope: 'general',
+				kind: 'added',
+				text: 'Filtered tools views now have a copy-link button for easy sharing.'
+			},
+			{
+				scope: 'general',
 				kind: 'fixed',
 				text: 'Decorative emojis were replaced with consistent icons across the site.'
 			},
