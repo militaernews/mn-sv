@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Search fields on docs and tools pages now show a keyboard shortcut hint.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Press / on docs and tools pages to jump straight to search.'
 			},
 			{
