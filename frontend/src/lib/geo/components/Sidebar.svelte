@@ -220,7 +220,7 @@
 					onclick={onToggleUnchecked}
 				>
 					<IconCircleCheck class="size-5" />
-					Unchecked only ({checkedSpots} ✓)
+					Unchecked only ({checkedSpots})
 				</button>
 			</li>
 

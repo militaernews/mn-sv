@@ -1,6 +1,7 @@
 <script lang="ts">
 	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconDove from '~icons/fluent-emoji/dove';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconRadio from '~icons/lucide/radio';
 	import IconUsers from '~icons/lucide/users';
@@ -88,10 +89,11 @@
 					</div>
 				</div>
 				<h1
-					class="mt-7 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl"
+					class="mt-7 flex items-start gap-3 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl"
 					style="font-family:var(--font-display)"
 				>
-					{story.headline}
+					<IconDove class="mt-1 size-10 shrink-0 sm:size-12" aria-hidden="true" />
+					<span>{story.headline}</span>
 				</h1>
 				<p class="mt-4 max-w-2xl text-lg leading-relaxed text-[#9fb6c9]">{story.lead}</p>
 

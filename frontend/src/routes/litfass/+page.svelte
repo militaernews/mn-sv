@@ -9,6 +9,7 @@
 	import IconChart from '~icons/lucide/chart-no-axes-column-increasing';
 	import IconLayoutGrid from '~icons/lucide/layout-grid';
 	import IconMapPin from '~icons/lucide/map-pinned';
+	import IconNewspaper from '~icons/fluent-emoji/newspaper';
 	import IconSparkles from '~icons/lucide/sparkles';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconDownload from '~icons/lucide/download';
@@ -409,7 +410,11 @@
 							{@const current = adState(ad)}
 							<li class="flex flex-col gap-4 {card} lg:flex-row lg:items-center">
 								<div class="flex min-w-0 flex-1 gap-3">
-									<span class="text-3xl" aria-hidden="true">{ad.emoji ?? '📰'}</span>
+									{#if !ad.emoji || ad.emoji === '📰'}
+										<IconNewspaper class="size-8 shrink-0" aria-hidden="true" />
+									{:else}
+										<span class="text-3xl" aria-hidden="true">{ad.emoji}</span>
+									{/if}
 									<div class="min-w-0">
 										<strong class="block break-words text-[var(--strong)]">{title(ad)}</strong>
 										<a
