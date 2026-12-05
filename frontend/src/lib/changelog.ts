@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Docs filters can now be cleared quickly, and filtered docs links can be copied.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The docs page now has section filters for faster browsing.'
 			},
 			{
