@@ -1,6 +1,8 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconHistory from '~icons/lucide/history';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -13,6 +15,16 @@
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	const title = $derived(s('changelogTitle'));
 	const description = $derived(s('changelogText'));
+	let copied = $state(false);
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {
+			// Clipboard unavailable.
+		}
+	}
 
 	const SCOPE_NAMES: Record<string, string> = {
 		newsmix: 'Newsmix',
@@ -33,14 +45,29 @@
 	<SeoHead {title} {description} path="/changelog" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-		<div use:reveal={{ y: 18 }}>
-			<h1
-				class="mt-5 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
+		<div use:reveal={{ y: 18 }} class="flex flex-wrap items-start justify-between gap-4">
+			<div>
+				<h1
+					class="mt-5 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
+				>
+					<IconHistory class="size-8 text-[var(--accent)]" />
+					{title}
+				</h1>
+				<p class="mt-2 text-[var(--muted)]">{description}</p>
+			</div>
+			<button
+				type="button"
+				onclick={copyLink}
+				class="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
 			>
-				<IconHistory class="size-8 text-[var(--accent)]" />
-				{title}
-			</h1>
-			<p class="mt-2 text-[var(--muted)]">{description}</p>
+				{#if copied}
+					<IconCheck class="size-4" aria-hidden="true" />
+					{m.docsLinkCopied()}
+				{:else}
+					<IconCopy class="size-4" aria-hidden="true" />
+					{m.docsCopyLink()}
+				{/if}
+			</button>
 		</div>
 
 		<div class="mt-8 space-y-5">
