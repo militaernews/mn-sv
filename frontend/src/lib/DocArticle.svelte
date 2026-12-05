@@ -29,6 +29,13 @@
 	const index = $derived(ordered.findIndex((page) => page.slug === doc.slug));
 	const prev = $derived(index > 0 ? ordered[index - 1] : undefined);
 	const next = $derived(index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined);
+	const reading = $derived.by(() => {
+		const text = doc.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+		const words = text ? text.split(' ').length : 0;
+		const minutes = Math.max(1, Math.round(words / 220));
+		const sections = (doc.html.match(/<h2[\s>]/g) || []).length;
+		return { minutes, sections };
+	});
 
 	const SECTION_TITLE: Record<DocSectionId, () => string> = {
 		start: m.docsSectionStart,
@@ -279,6 +286,13 @@
 							{doc.title}
 						</h1>
 						<p class="mt-2 text-lg leading-relaxed text-[var(--muted)]">{doc.description}</p>
+						<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]">
+							<span>{m.docsMinRead({ minutes: String(reading.minutes) })}</span>
+							{#if reading.sections > 0}
+								<span aria-hidden="true">·</span>
+								<span>{m.docsSections({ count: String(reading.sections) })}</span>
+							{/if}
+						</p>
 						<div class="mt-4 flex flex-wrap gap-2">
 							{#if doc.app}
 								<a
