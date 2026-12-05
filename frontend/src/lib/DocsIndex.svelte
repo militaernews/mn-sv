@@ -5,6 +5,7 @@
 	import IconX from '~icons/lucide/x';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
+	import IconShuffle from '~icons/lucide/shuffle';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
@@ -128,6 +129,17 @@
 						</button>
 					{/if}
 				</label>
+				<button
+					type="button"
+					class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+					onclick={() => {
+						const pick = nav[Math.floor(Math.random() * nav.length)];
+						if (pick) window.location.href = `/docs/${pick.slug}`;
+					}}
+				>
+					<IconShuffle class="size-4" aria-hidden="true" />
+					{m.docsRandom()}
+				</button>
 				{#if q}
 					<button
 						type="button"
