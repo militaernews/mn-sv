@@ -6,6 +6,8 @@
 	import IconSearch from '~icons/lucide/search';
 	import IconX from '~icons/lucide/x';
 	import IconShuffle from '~icons/lucide/shuffle';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -13,8 +15,14 @@
 	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
 
 	const lang = $derived(localeState.value);
-	let filter = $state<ToolGroupId | 'all'>('all');
-	let q = $state('');
+	const initialQ = page.url.searchParams.get('q') ?? '';
+	const initialFilter = page.url.searchParams.get('group');
+	let filter = $state<ToolGroupId | 'all'>(
+		initialFilter === 'site' || initialFilter === 'bots' || initialFilter === 'games' || initialFilter === 'more'
+			? initialFilter
+			: 'all'
+	);
+	let q = $state(initialQ);
 
 	const groups = toolGroups(PROJECTS);
 	const titles: Record<ToolGroupId, () => string> = {
@@ -46,6 +54,18 @@
 	const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
 	const shownCount = $derived(shown.reduce((sum, group) => sum + group.projects.length, 0));
 	const wide = (projects: Project[]) => projects.length > 1;
+
+	$effect(() => {
+		const url = new URL(page.url.href);
+		const nextQ = q.trim();
+		if (nextQ) url.searchParams.set('q', nextQ);
+		else url.searchParams.delete('q');
+		if (filter !== 'all') url.searchParams.set('group', filter);
+		else url.searchParams.delete('group');
+		const next = url.pathname + url.search + url.hash;
+		const current = page.url.pathname + page.url.search + page.url.hash;
+		if (next !== current) replaceState(next, {});
+	});
 </script>
 
 {#key localeState.value}
