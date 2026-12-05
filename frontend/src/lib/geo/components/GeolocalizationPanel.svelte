@@ -1,8 +1,10 @@
 <script lang="ts">
-	import FluentEmojiXMark from '~icons/lucide/x';
-	import FluentEmojiCamera from '~icons/lucide/camera';
-	import FluentEmojiSun from '~icons/lucide/sun';
-	import FluentEmojiRuler from '~icons/lucide/ruler';
+	import IconX from '~icons/lucide/x';
+	import IconCamera from '~icons/lucide/camera';
+	import IconSun from '~icons/fluent-emoji/sun';
+	import IconMoon from '~icons/fluent-emoji/crescent-moon';
+	import IconBulb from '~icons/fluent-emoji/light-bulb';
+	import IconRuler from '~icons/lucide/ruler';
 
 	let {
 		mapLat,
@@ -156,7 +158,7 @@
 	>
 		<h3 class="text-sm font-bold">Geolocalization Tools</h3>
 		<button class="btn h-6 w-6 btn-ghost p-0 btn-xs" onclick={onClose}>
-			<FluentEmojiXMark class="size-4" />
+			<IconX class="size-4" />
 		</button>
 	</div>
 
@@ -169,7 +171,7 @@
 				: 'border-transparent opacity-60'}"
 			onclick={() => (selectedTool = 'image-overlay')}
 		>
-			<FluentEmojiCamera class="mr-1 inline size-4" />
+			<IconCamera class="mr-1 inline size-4" />
 			Image
 		</button>
 		<button
@@ -178,7 +180,7 @@
 				: 'border-transparent opacity-60'}"
 			onclick={() => (selectedTool = 'sun')}
 		>
-			<FluentEmojiSun class="mr-1 inline size-4" />
+			<IconSun class="mr-1 inline size-4" />
 			Sun & Shadows
 		</button>
 	</div>
@@ -221,9 +223,9 @@
 							/>
 						</div>
 
-						<div class="rounded p-2 text-xs opacity-60">
-							💡 Align the image with map features to verify location. Use markers to pinpoint exact
-							matches.
+						<div class="flex gap-2 rounded p-2 text-xs opacity-60">
+							<IconBulb class="mt-0.5 size-4 shrink-0" />
+							<span>Align the image with map features to verify location. Use markers to pinpoint exact matches.</span>
 						</div>
 					</div>
 				{:else}
@@ -261,19 +263,23 @@
 					</div>
 					<div class="flex justify-between text-xs">
 						<span class="opacity-70">Status:</span>
-						<span class="font-mono font-bold">
-							{sunPosition.elevationDeg > 0 ? '☀️ Daytime' : '🌙 Nighttime'}
+						<span class="inline-flex items-center gap-1.5 font-mono font-bold">
+							{#if sunPosition.elevationDeg > 0}
+								<IconSun class="size-4" /> Daytime
+							{:else}
+								<IconMoon class="size-4" /> Nighttime
+							{/if}
 						</span>
 					</div>
 				</div>
 
-				<div class="rounded p-2 text-xs opacity-60">
-					💡 Match this azimuth/elevation against shadow direction and length in the footage to
-					narrow down capture time and confirm the location.
+				<div class="flex gap-2 rounded p-2 text-xs opacity-60">
+					<IconBulb class="mt-0.5 size-4 shrink-0" />
+					<span>Match this azimuth/elevation against shadow direction and length in the footage to narrow down capture time and confirm the location.</span>
 				</div>
 
 				<div class="divider my-1 text-xs opacity-50">
-					<FluentEmojiRuler class="mr-1 inline size-4" />Shadow calculator
+					<IconRuler class="mr-1 inline size-4" />Shadow calculator
 				</div>
 
 				<div class="space-y-2">

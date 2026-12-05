@@ -234,7 +234,7 @@
 					<Marker latLng={[fire.lat, fire.lng]}>
 						<DivIcon
 							options={{
-								html: `<div style="background-color: #ff6b35; width: 20px; height: 20px; border: 2px solid white; border-radius: 50%; display: flex; items-center; justify-content: center; color: white; font-weight: bold; font-size: 10px;">🔥</div>`,
+								html: `<div style="background-color: #ff6b35; width: 22px; height: 22px; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 32 32"><path fill="#fff" d="M16 3c-1 4-4 6-6 9-2.5 3.5-3 7 0 11 1.5 2 4 3 6 3s4.5-1 6-3c3-4 2.5-7.5 0-11-2-3-5-5-6-9z"/><path fill="#ffcc4d" d="M16 10c-.5 2-2 3-3 4.5-1.3 1.8-1.5 3.5 0 5.5.8 1 2 1.5 3 1.5s2.2-.5 3-1.5c1.5-2 1.3-3.7 0-5.5-1-1.5-2.5-2.5-3-4.5z"/></svg></div>`,
 								className: 'fire-marker',
 								iconSize: [20, 20],
 								iconAnchor: [10, 10]
@@ -256,7 +256,7 @@
 					<Marker latLng={[flight.lat, flight.lng]}>
 						<DivIcon
 							options={{
-								html: `<div style="background-color: #4a90e2; width: 20px; height: 20px; border: 2px solid white; border-radius: 50%; display: flex; items-center; justify-content: center; color: white; font-weight: bold; font-size: 10px;">✈️</div>`,
+								html: `<div style="background-color: #4a90e2; width: 22px; height: 22px; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 32 32"><path fill="#fff" d="M28 14 18 11V5l2-1V2l-4 1-4-1v2l2 1v6L4 14v2l10-2v7l-3 2v2l5-1 5 1v-2l-3-2v-7l10 2z"/></svg></div>`,
 								className: 'flight-marker',
 								iconSize: [20, 20],
 								iconAnchor: [10, 10]
@@ -279,7 +279,7 @@
 					<Marker latLng={[vessel.lat, vessel.lng]}>
 						<DivIcon
 							options={{
-								html: `<div style="background-color: #2ecc71; width: 20px; height: 20px; border: 2px solid white; border-radius: 50%; display: flex; items-center; justify-content: center; color: white; font-weight: bold; font-size: 10px;">⛴️</div>`,
+								html: `<div style="background-color: #2ecc71; width: 22px; height: 22px; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 32 32"><path fill="#fff" d="M4 20h24l-3 6H7zM6 10h4v8H6zm7-4h6v12h-6zm9 2h4v10h-4z"/><path fill="#fff" opacity=".7" d="M2 24c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2v2c-2 0-2-2-4-2s-2 2-4 2-2-2-4-2-2 2-4 2-2-2-4-2-2 2-4 2-2-2-4-2z"/></svg></div>`,
 								className: 'vessel-marker',
 								iconSize: [20, 20],
 								iconAnchor: [10, 10]
