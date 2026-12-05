@@ -118,6 +118,9 @@
 						placeholder={m.toolsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 					/>
+					{#if !q}
+						<kbd class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--bg-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block" aria-hidden="true">/</kbd>
+					{/if}
 					{#if q}
 						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{shownCount}</span>
 						<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (q = '')}>
