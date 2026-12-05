@@ -9,6 +9,7 @@
 	import IconUsers from '~icons/lucide/users';
 	import IconTrophy from '~icons/lucide/trophy';
 	import IconSearch from '~icons/lucide/search';
+	import IconClose from '~icons/lucide/x';
 	import IconX from '~icons/simple-icons/x';
 	import IconInstagram from '~icons/simple-icons/instagram';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -217,12 +218,16 @@
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
 						bind:value={channelQ}
+						onkeydown={(e) => { if (e.key === 'Escape') { channelQ = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
 						type="search"
 						placeholder={m.aboutChannelsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 					/>
 					{#if channelQ}
 						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{languages.length + topics.length}</span>
+						<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (channelQ = '')}>
+							<IconClose class="size-4" />
+						</button>
 					{/if}
 				</label>
 			</div>
