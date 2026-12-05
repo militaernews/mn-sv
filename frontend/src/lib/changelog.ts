@@ -36,6 +36,21 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-05',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The brand, licenses, and profile pages feel more lively with scroll reveals and hover feedback.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Social cards on the about page lift subtly when you hover them.'
+			}
+		]
+	},
+	{
 		date: '2026-12-04',
 		changes: [
 			{
