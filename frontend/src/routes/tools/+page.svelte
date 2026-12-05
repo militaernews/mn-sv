@@ -4,6 +4,8 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconSearch from '~icons/lucide/search';
+	import IconX from '~icons/lucide/x';
+	import IconShuffle from '~icons/lucide/shuffle';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -64,19 +66,35 @@
 				{m.toolsLead()}
 			</p>
 
-			<div class="mt-6 max-w-md" use:reveal={{ y: 12, delay: 100 }}>
-				<label class="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
+			<div class="mt-6 flex max-w-xl flex-wrap items-center gap-2" use:reveal={{ y: 12, delay: 100 }}>
+				<label class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
 						bind:value={q}
+						onkeydown={(e) => { if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
 						type="search"
 						placeholder={m.toolsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 					/>
 					{#if q}
-						<span class="text-xs font-semibold text-[var(--muted)]">{shownCount}</span>
+						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{shownCount}</span>
+						<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (q = '')}>
+							<IconX class="size-4" />
+						</button>
 					{/if}
 				</label>
+				<button
+					type="button"
+					class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+					onclick={() => {
+						const all = PROJECTS.filter((p) => p.kind !== 'guide');
+						const pick = all[Math.floor(Math.random() * all.length)];
+						if (pick) window.location.href = pick.href;
+					}}
+				>
+					<IconShuffle class="size-4" aria-hidden="true" />
+					{m.toolsRandom()}
+				</button>
 			</div>
 
 			<div
