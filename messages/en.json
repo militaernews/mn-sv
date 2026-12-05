@@ -1272,6 +1272,8 @@
 	"uiMoreToolsTitle": "More tools, bots and games",
 	"uiMoreToolsText": "For channels, adverts, groups, and a little satire.",
 	"uiAllTools": "All {count} tools",
+	"whatsNew": "What's new",
+	"whatsNewAll": "All updates",
 	"nmEngTitle": "Engagement",
 	"nmEngText": "How strongly the channel’s audience responds to its posts, counted by day of publication.",
 	"nmEngPeriod": "Timespan",
