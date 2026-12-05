@@ -39,6 +39,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-05',
 		changes: [
 			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The tools page now has a random tool button and clearer search controls.'
+			},
+			{
 				scope: 'fwd',
 				kind: 'added',
 				text: 'Recent fwd link clicks now show a masked visitor address for better tracking.'
