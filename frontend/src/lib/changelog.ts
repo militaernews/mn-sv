@@ -41,6 +41,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'A “What’s new” card on the home page links to the latest updates.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A copy-link button on documentation pages makes sharing easier.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The brand, licenses, and profile pages feel more lively with scroll reveals and hover feedback.'
 			},
 			{
