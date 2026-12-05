@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Doc pages now show an estimated reading time and section count.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Docs filters can now be cleared quickly, and filtered docs links can be copied.'
 			},
 			{
