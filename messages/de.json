@@ -674,6 +674,8 @@
 	"docsTitle": "MilitärNews-Dokumentation",
 	"docsDescription": "So nutzt du die Werkzeuge, Bots und den MCP-Server von MilitärNews: Konto und Pläne, Schritt-für-Schritt-Anleitungen und Antworten auf häufige Fragen.",
 	"docsLead": "Anleitungen für die Werkzeuge und Bots von MilitärNews, von der ersten Anmeldung bis zum MCP-Server. Jede Seite gibt es auf Deutsch und Englisch.",
+	"docsSearch": "Doku durchsuchen…",
+	"docsNoResults": "Keine passenden Doku-Seiten gefunden.",
 	"docsStartHere": "Neu hier? Fang an mit",
 	"docsNav": "Doku-Navigation",
 	"docsBreadcrumb": "Pfad",
