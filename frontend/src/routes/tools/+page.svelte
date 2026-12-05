@@ -6,6 +6,8 @@
 	import IconSearch from '~icons/lucide/search';
 	import IconX from '~icons/lucide/x';
 	import IconShuffle from '~icons/lucide/shuffle';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { reveal } from '#lib/reveal.js';
@@ -23,6 +25,14 @@
 			: 'all'
 	);
 	let q = $state(initialQ);
+	let copied = $state(false);
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {}
+	}
 
 	const groups = toolGroups(PROJECTS);
 	const titles: Record<ToolGroupId, () => string> = {
@@ -115,6 +125,21 @@
 					<IconShuffle class="size-4" aria-hidden="true" />
 					{m.toolsRandom()}
 				</button>
+				{#if q || filter !== 'all'}
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						onclick={copyLink}
+					>
+						{#if copied}
+							<IconCheck class="size-4" aria-hidden="true" />
+							{m.docsLinkCopied()}
+						{:else}
+							<IconCopy class="size-4" aria-hidden="true" />
+							{m.docsCopyLink()}
+						{/if}
+					</button>
+				{/if}
 			</div>
 
 			<div
