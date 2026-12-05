@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The docs page now has a random guide button for quick discovery.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Search fields on docs and tools pages now show a keyboard shortcut hint.'
 			},
 			{
