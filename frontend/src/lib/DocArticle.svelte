@@ -41,6 +41,7 @@
 	let body = $state<HTMLElement>();
 	let active = $state('');
 	let copied = $state(false);
+	let linkCopied = $state(false);
 	let renders = 0;
 
 	async function copyForLlm() {
@@ -50,6 +51,23 @@
 			setTimeout(() => (copied = false), 1800);
 		} catch {
 			// Clipboard blocked: nothing to do, the snippet is also on the page
+		}
+	}
+
+	async function copyLink() {
+		const url = window.location.href;
+		try {
+			await navigator.clipboard.writeText(url);
+			linkCopied = true;
+			setTimeout(() => (linkCopied = false), 1800);
+			return;
+		} catch {
+			// Clipboard blocked; fall back to native share when available.
+		}
+		try {
+			if (navigator.share) await navigator.share({ title: doc.title, url });
+		} catch {
+			// Share dismissed or unavailable.
 		}
 	}
 
@@ -297,6 +315,19 @@
 									{/if}
 								</button>
 							{/if}
+							<button
+								type="button"
+								onclick={copyLink}
+								class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							>
+								{#if linkCopied}
+									<IconCheck class="size-4" aria-hidden="true" />
+									{m.docsLinkCopied()}
+								{:else}
+									<IconCopy class="size-4" aria-hidden="true" />
+									{m.docsCopyLink()}
+								{/if}
+							</button>
 						</div>
 					</div>
 				</header>
