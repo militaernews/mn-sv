@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Press / on docs and tools pages to jump straight to search.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Docs search results now have a copy-link button for easy sharing.'
 			},
 			{
