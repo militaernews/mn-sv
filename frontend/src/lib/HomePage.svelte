@@ -13,6 +13,8 @@
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
 	import { featuredFirst } from './toolGroups.js';
+	import { CHANGELOG } from './changelog.js';
+	import { formatDate } from './date.js';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
@@ -23,6 +25,8 @@
 	const listed = PROJECTS.filter((project) => project.kind !== 'guide');
 	const { featured, rest } = featuredFirst(listed, FEATURED);
 	const more = rest.slice(0, MORE_SHOWN);
+	const latest = CHANGELOG[0];
+	const latestItems = latest?.changes.slice(0, 2) ?? [];
 </script>
 
 {#key localeState.value}
@@ -73,6 +77,29 @@
 				</div>
 			</div>
 		</header>
+
+		{#if latest}
+			<a
+				href="/changelog"
+				class="whats-new group"
+				use:reveal={{ y: 16, delay: 40 }}
+			>
+				<div class="min-w-0 flex-1">
+					<p class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
+						<span class="pulse-dot" aria-hidden="true"></span>
+						{m.whatsNew()}
+						<span class="font-semibold tracking-normal text-[var(--muted)] normal-case">{formatDate(latest.date)}</span>
+					</p>
+					<p class="mt-1 truncate text-sm text-[var(--muted)]">
+						{latestItems.map((c) => c.text).join(' · ')}
+					</p>
+				</div>
+				<span class="whats-new-link">
+					{m.whatsNewAll()}
+					<IconArrowRight class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+				</span>
+			</a>
+		{/if}
 
 		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">
 			<div class="section-head" use:reveal={{ y: 16 }}>
@@ -398,11 +425,55 @@
 		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 		box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 10%, transparent);
 	}
+	.whats-new {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 1.25rem;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: color-mix(in srgb, var(--card) 85%, transparent);
+		text-decoration: none;
+		transition:
+			border-color 180ms ease,
+			transform 180ms ease,
+			box-shadow 180ms ease;
+	}
+	.whats-new:hover {
+		border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+		transform: translateY(-1px);
+		box-shadow: 0 8px 24px color-mix(in srgb, var(--bg) 30%, transparent);
+	}
+	.whats-new-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		flex-shrink: 0;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.pulse-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: var(--accent);
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+		animation: pulse-dot 2s ease-out infinite;
+		flex-shrink: 0;
+	}
+	@keyframes pulse-dot {
+		0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+		70% { box-shadow: 0 0 0 7px transparent; }
+		100% { box-shadow: 0 0 0 0 transparent; }
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.radar .sweep,
 		.radar-dot,
 		.blip,
-		.blip-ring {
+		.blip-ring,
+		.pulse-dot {
 			animation: none;
 		}
 		.blip,
@@ -415,8 +486,12 @@
 		.about-cta,
 		.cta,
 		.cta-quiet,
-		.cta::after {
+		.cta::after,
+		.whats-new {
 			transition: none;
+		}
+		.whats-new:hover {
+			transform: none;
 		}
 		.cta:hover::after {
 			transform: translateX(-120%);
