@@ -3,6 +3,8 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconDove from '~icons/fluent-emoji/dove';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
 	import IconRadio from '~icons/lucide/radio';
 	import IconUsers from '~icons/lucide/users';
 	import IconTrophy from '~icons/lucide/trophy';
@@ -22,6 +24,14 @@
 	let { data }: { data: PageData } = $props();
 
 	const lang = $derived(localeState.value);
+	let copied = $state(false);
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {}
+	}
 	const story = $derived(ABOUT_STORY[lang]);
 	const reach = $derived(data.reach);
 	const numberLocale = $derived(lang === 'de' ? 'de-DE' : 'en-GB');
@@ -137,6 +147,19 @@
 						{m.aboutChannelStats()}
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
+					<button
+						type="button"
+						onclick={copyLink}
+						class="inline-flex items-center gap-2 rounded-full border border-[#2ec5ff]/30 px-5 py-2.5 text-sm font-bold text-[#9fb6c9] transition hover:bg-[#2ec5ff]/10 hover:text-[#e6f6ff]"
+					>
+						{#if copied}
+							<IconCheck class="size-4" aria-hidden="true" />
+							{m.docsLinkCopied()}
+						{:else}
+							<IconCopy class="size-4" aria-hidden="true" />
+							{m.docsCopyLink()}
+						{/if}
+					</button>
 				</div>
 			</div>
 		</section>
