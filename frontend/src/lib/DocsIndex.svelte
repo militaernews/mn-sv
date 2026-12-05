@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconBookOpen from '~icons/lucide/book-open';
+	import IconSearch from '~icons/lucide/search';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
@@ -13,9 +14,27 @@
 
 	let { nav }: { nav: DocMeta[] } = $props();
 
+	let q = $state('');
 	const lang = $derived(localeState.value);
 	const groups = $derived(groupDocs(nav));
 	const first = $derived(groups[0]?.docs[0]);
+	const needle = $derived(q.trim().toLowerCase());
+	const filtered = $derived(
+		needle
+			? groups
+					.map((g) => ({
+						...g,
+						docs: g.docs.filter((d) => {
+							const t = d.text[lang];
+							return (
+								t.name.toLowerCase().includes(needle) ||
+								t.summary.toLowerCase().includes(needle)
+							);
+						})
+					}))
+					.filter((g) => g.docs.length > 0)
+			: groups
+	);
 
 	const SECTION_TEXT: Record<DocSectionId, { title: () => string; text: () => string }> = {
 		start: { title: m.docsSectionStart, text: m.docsSectionStartText },
@@ -53,8 +72,20 @@
 			{/if}
 		</header>
 
-		<nav aria-label={m.docsNav()} class="mt-12 space-y-12">
-			{#each groups as group (group.id)}
+		<div class="mt-8 max-w-md" use:reveal={{ y: 12, delay: 40 }}>
+			<label class="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
+				<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+				<input
+					bind:value={q}
+					type="search"
+					placeholder={m.docsSearch()}
+					class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
+				/>
+			</label>
+		</div>
+
+		<nav aria-label={m.docsNav()} class="mt-10 space-y-12">
+			{#each filtered as group (group.id)}
 				{@const section = SECTION_TEXT[group.id]}
 				<section aria-labelledby="section-{group.id}">
 					<div
@@ -116,6 +147,11 @@
 					</ul>
 				</section>
 			{/each}
+			{#if filtered.length === 0}
+				<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]">
+					{m.docsNoResults()}
+				</p>
+			{/if}
 		</nav>
 
 		<SiteFooter />
