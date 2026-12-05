@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The about page now has a channel search to quickly filter channels.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The about page now has a copy-link button for easy sharing.'
 			},
 			{
