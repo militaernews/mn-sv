@@ -16,7 +16,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { canShare, copyText, shareLink } from '#lib/tool/clipboard.js';
-	import { fillDays, filterLinks } from '#lib/fwd/links.js';
+	import { fillDays, filterLinks, maskAddress } from '#lib/fwd/links.js';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -512,10 +512,15 @@
 						</h2>
 						<ul class="mt-3 flex flex-col gap-1.5 text-sm">
 							{#each stats.recent.slice(0, 8) as click, index (index)}
-								<li class="flex items-center justify-between gap-3">
-									<span class="min-w-0 truncate text-[var(--ink)]">{click.title}</span>
+								<li class="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 -mx-2 hover:bg-[var(--bg-2)] transition-colors">
+									<div class="min-w-0">
+										<span class="block truncate text-[var(--ink)]">{click.title}</span>
+										{#if click.address}
+											<span class="block truncate font-mono text-[0.7rem] text-[var(--muted)]" title={click.address}>{maskAddress(click.address)}</span>
+										{/if}
+									</div>
 									<time
-										class="shrink-0 text-xs text-[var(--muted)]"
+										class="shrink-0 text-xs text-[var(--muted)] tabular-nums"
 										datetime={new Date(click.at).toISOString()}
 										title={dateTime(click.at)}>{relative(click.at)}</time
 									>

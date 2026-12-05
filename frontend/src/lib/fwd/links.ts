@@ -68,3 +68,19 @@ export function filterLinks<T extends { title: string; target: string; short: st
 		return words.every((word) => text.includes(word));
 	});
 }
+
+/** Mask an IP address for display (privacy-friendly). Keeps enough to distinguish visitors. */
+export function maskAddress(value: string): string {
+	const addr = value.trim();
+	if (!addr) return '';
+	// IPv4
+	const v4 = addr.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+	if (v4) return `${v4[1]}.${v4[2]}.${v4[3]}.•`;
+	// IPv6 (show first 2 groups)
+	if (addr.includes(':')) {
+		const parts = addr.split(':').filter(Boolean);
+		if (parts.length >= 2) return `${parts[0]}:${parts[1]}:•••`;
+		return '•••';
+	}
+	return addr.length > 8 ? `${addr.slice(0, 4)}…${addr.slice(-2)}` : addr;
+}
