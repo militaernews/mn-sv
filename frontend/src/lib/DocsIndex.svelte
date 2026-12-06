@@ -208,7 +208,10 @@
 
 			{#if recentPages.length > 0 && !q && section === 'all'}
 				<div class="mt-6" use:reveal={{ y: 10, delay: 140 }}>
-					<p class="mb-2 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">{m.docsRecentTitle()}</p>
+					<div class="mb-2 flex items-center justify-between gap-3">
+						<p class="text-xs font-bold tracking-widest text-[var(--muted)] uppercase">{m.docsRecentTitle()}</p>
+						<button type="button" class="text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent)]" onclick={() => recentDocs.clear()}>{m.homeRecentClear()}</button>
+					</div>
 					<div class="flex flex-wrap gap-2">
 						{#each recentPages as rp (rp.slug)}
 							<a href="/docs/{rp.slug}" class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--strong)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
