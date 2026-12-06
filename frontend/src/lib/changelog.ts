@@ -41,6 +41,26 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'A slim progress bar at the top of the screen shows while the next page loads.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Doc pages can be copied as Markdown, ready to paste into notes or another editor.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'You can star a doc right from its page, not just from the docs list.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Press Enter in the tools or docs search to open the top result.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The home page now shows quick stats, and recent history can be cleared from home and docs.'
 			},
 			{
