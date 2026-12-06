@@ -4,6 +4,7 @@
 	import { beforeNavigate, onNavigate } from '$app/navigation';
 	import { page, updated } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import CommandPalette from '#lib/CommandPalette.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { startPrefs } from '#lib/prefs.svelte.js';
@@ -53,3 +54,4 @@
 {@render children()}
 
 <InstallHint />
+<CommandPalette />
