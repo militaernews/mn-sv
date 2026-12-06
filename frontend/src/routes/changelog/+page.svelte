@@ -17,6 +17,8 @@
 	const description = $derived(s('changelogText'));
 	let copied = $state(false);
 	let scope = $state('all');
+	let showAll = $state(false);
+	const PAGE = 5;
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -53,6 +55,8 @@
 				.map((r) => ({ ...r, scopes: r.scopes.filter((g) => g.scope === scope) }))
 				.filter((r) => r.scopes.length > 0)
 	);
+	const visibleReleases = $derived(showAll ? filteredReleases : filteredReleases.slice(0, PAGE));
+	const hasMore = $derived(filteredReleases.length > PAGE);
 </script>
 
 {#key localeState.value}
@@ -96,7 +100,7 @@
 		</div>
 
 		<div class="mt-8 space-y-5">
-			{#each filteredReleases as release, i (release.date)}
+			{#each visibleReleases as release, i (release.date)}
 				<section
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
 					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] sm:p-6"
@@ -139,6 +143,18 @@
 				<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]">{m.toolsNoResults()}</p>
 			{/if}
 		</div>
+		{#if hasMore}
+			<div class="mt-6 flex justify-center">
+				<button
+					type="button"
+					class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+					onclick={() => (showAll = !showAll)}
+				>
+					{showAll ? s('changelogShowLess') : s('changelogShowMore')}
+					<span class="rounded-full bg-[var(--bg-2)] px-2 py-0.5 text-xs tabular-nums">{filteredReleases.length}</span>
+				</button>
+			</div>
+		{/if}
 
 		<SiteFooter />
 	</main>
