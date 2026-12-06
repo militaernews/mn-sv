@@ -28,6 +28,15 @@
 	const lang = $derived(localeState.value);
 	let copied = $state(false);
 	let channelQ = $state('');
+	let channelSearchInput = $state<HTMLInputElement | null>(null);
+
+	function onWindowKeydown(e: KeyboardEvent) {
+		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+		const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+		if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target as HTMLElement | null)?.isContentEditable) return;
+		e.preventDefault();
+		channelSearchInput?.focus();
+	}
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -72,6 +81,8 @@
 		channel.url?.match(/instagram\.com\/([^/?#]+)/)?.[1] ?? channel.username;
 	const channelHref = (channel: (typeof CHANNELS)[number]) => `https://t.me/${channel.username}`;
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 {#key localeState.value}
 	<SeoHead title={m.aboutTitle()} description={m.aboutDescription()} path="/about" />
@@ -217,12 +228,16 @@
 				<label class="flex w-full max-w-xs items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 transition-colors focus-within:border-[var(--accent)]">
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
+						bind:this={channelSearchInput}
 						bind:value={channelQ}
 						onkeydown={(e) => { if (e.key === 'Escape') { channelQ = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
 						type="search"
 						placeholder={m.aboutChannelsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 					/>
+					{#if !channelQ}
+						<kbd class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block" aria-hidden="true">/</kbd>
+					{/if}
 					{#if channelQ}
 						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{languages.length + topics.length}</span>
 						<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (channelQ = '')}>
