@@ -85,6 +85,7 @@
 	$effect(() => { favorites.ensureLoaded(); });
 	const favCount = $derived(favorites.count);
 	const wide = (projects: Project[]) => projects.length > 1;
+	const firstMatch = $derived(shown[0]?.projects[0] ?? null);
 
 	$effect(() => {
 		const url = new URL(page.url.href);
@@ -125,7 +126,10 @@
 					<input
 						bind:this={searchInput}
 						bind:value={q}
-						onkeydown={(e) => { if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
+						onkeydown={(e) => {
+							if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); }
+							if (e.key === 'Enter' && q.trim() && firstMatch) { e.preventDefault(); window.location.href = firstMatch.href; }
+						}}
 						type="search"
 						placeholder={m.toolsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"

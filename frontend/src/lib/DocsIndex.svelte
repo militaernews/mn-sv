@@ -74,6 +74,7 @@
 			}))
 			.filter((g) => g.docs.length > 0)
 	);
+	const firstMatch = $derived(filtered[0]?.docs[0] ?? null);
 
 	$effect(() => {
 		const url = new URL(page.url.href);
@@ -132,7 +133,10 @@
 					<input
 						bind:this={searchInput}
 						bind:value={q}
-						onkeydown={(e) => { if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
+						onkeydown={(e) => {
+							if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); }
+							if (e.key === 'Enter' && q.trim() && firstMatch) { e.preventDefault(); window.location.href = firstMatch.href; }
+						}}
 						type="search"
 						placeholder={m.docsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
