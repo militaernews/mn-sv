@@ -680,6 +680,7 @@
 	"docsLead": "Guides for the MilitärNews tools and bots, from your first sign-in to the MCP server. Every page is available in German and English.",
 	"docsSearch": "Search docs…",
 	"docsRandom": "Random guide",
+	"docsRecentTitle": "Recently viewed",
 	"searchClear": "Clear search",
 	"cmdPalette": "Quick search",
 	"cmdPalettePlaceholder": "Search tools and docs…",

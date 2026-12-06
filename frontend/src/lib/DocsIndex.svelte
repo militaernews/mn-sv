@@ -17,6 +17,8 @@
 	import { docLogo } from './docLogo.js';
 	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
+	import { recentDocs } from './recentDocs.svelte.js';
+	import { onMount } from 'svelte';
 
 	let { nav }: { nav: DocMeta[] } = $props();
 
@@ -46,6 +48,10 @@
 	}
 	const lang = $derived(localeState.value);
 	const groups = $derived(groupDocs(nav));
+	onMount(() => { recentDocs.ensureLoaded(); });
+	const recentPages = $derived(
+		recentDocs.ids.map((slug) => nav.find((p) => p.slug === slug)).filter((p): p is DocMeta => !!p).slice(0, 4)
+	);
 	const first = $derived(groups[0]?.docs[0]);
 	const needle = $derived(q.trim().toLowerCase());
 	const filtered = $derived(
@@ -182,6 +188,20 @@
 					</button>
 				{/each}
 			</div>
+
+			{#if recentPages.length > 0 && !q && section === 'all'}
+				<div class="mt-6" use:reveal={{ y: 10, delay: 140 }}>
+					<p class="mb-2 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">{m.docsRecentTitle()}</p>
+					<div class="flex flex-wrap gap-2">
+						{#each recentPages as rp (rp.slug)}
+							<a href="/docs/{rp.slug}" class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--strong)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
+								<span class="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+								{rp.text[lang].name}
+							</a>
+						{/each}
+					</div>
+				</div>
+			{/if}
 		</div>
 
 		<nav aria-label={m.docsNav()} class="mt-10 space-y-12">
