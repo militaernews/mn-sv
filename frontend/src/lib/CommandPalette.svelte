@@ -102,7 +102,7 @@
 
 {#if open}
 	<div class="cp-backdrop" role="presentation" onclick={hide}>
-		<div class="cp" role="dialog" aria-modal="true" aria-label={m.cmdPalette()} onclick={(e) => e.stopPropagation()}>
+		<div class="cp" role="dialog" aria-modal="true" aria-label={m.cmdPalette()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
 			<label class="cp-input-row">
 				<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 				<input
