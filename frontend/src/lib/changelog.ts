@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'You can now save favorite docs and see your favorite tools on the home page.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The home and docs pages now surface recently used tools and recently viewed guides.'
 			},
 			{
