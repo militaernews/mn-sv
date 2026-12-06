@@ -21,13 +21,21 @@ function write(ids: string[]) {
 }
 
 class FavoritesStore {
-	ids = $state<string[]>(read());
+	ids = $state<string[]>([]);
+	#loaded = false;
+
+	ensureLoaded() {
+		if (this.#loaded || typeof window === 'undefined') return;
+		this.#loaded = true;
+		this.ids = read();
+	}
 
 	has(id: string) {
 		return this.ids.includes(id);
 	}
 
 	toggle(id: string) {
+		this.ensureLoaded();
 		this.ids = this.has(id) ? this.ids.filter((x) => x !== id) : [...this.ids, id];
 		write(this.ids);
 	}

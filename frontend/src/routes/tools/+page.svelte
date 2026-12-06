@@ -77,6 +77,7 @@
 	);
 	const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
 	const shownCount = $derived(shown.reduce((sum, group) => sum + group.projects.length, 0));
+	$effect(() => { favorites.ensureLoaded(); });
 	const favCount = $derived(favorites.count);
 	const wide = (projects: Project[]) => projects.length > 1;
 
