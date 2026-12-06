@@ -29,6 +29,7 @@
 	let q = $state(initialQ);
 	let copied = $state(false);
 	let searchInput = $state<HTMLInputElement | null>(null);
+	let sort = $state<'featured' | 'az'>('featured');
 
 	function onWindowKeydown(e: KeyboardEvent) {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -66,12 +67,16 @@
 		const tagline = project.text[lang].tagline.toLowerCase();
 		return name.includes(needle) || desc.includes(needle) || tagline.includes(needle);
 	};
+	const sortProjects = (list: Project[]) => {
+		if (sort !== 'az') return list;
+		return [...list].sort((a, b) => a.text[lang].name.localeCompare(b.text[lang].name, lang));
+	};
 	const shown = $derived(
 		groups
 			.filter((group) => filter === 'all' || filter === 'favorites' || group.id === filter)
 			.map((group) => ({
 				...group,
-				projects: group.projects.filter((p) => matches(p) && (filter !== 'favorites' || favorites.has(p.id)))
+				projects: sortProjects(group.projects.filter((p) => matches(p) && (filter !== 'favorites' || favorites.has(p.id))))
 			}))
 			.filter((group) => group.projects.length > 0)
 	);
@@ -182,11 +187,11 @@
 				{/if}
 			</div>
 
+			<div class="mt-4 flex flex-wrap items-center gap-3" use:reveal={{ y: 12, delay: 140 }}>
 			<div
-				class="filters mt-4"
+				class="filters"
 				role="group"
 				aria-label={m.toolsFilterLabel()}
-				use:reveal={{ y: 12, delay: 140 }}
 			>
 				<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
 					{m.toolsFilterAll()} <span class="count">{total}</span>
@@ -203,6 +208,14 @@
 						{titles[group.id]()} <span class="count">{group.projects.length}</span>
 					</button>
 				{/each}
+			</div>
+			<div class="flex items-center gap-2 text-sm">
+				<span class="text-[var(--muted)] font-semibold">{m.toolsSort()}</span>
+				<div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1">
+					<button type="button" class="sort-btn" aria-pressed={sort === 'featured'} onclick={() => (sort = 'featured')}>{m.toolsSortFeatured()}</button>
+					<button type="button" class="sort-btn" aria-pressed={sort === 'az'} onclick={() => (sort = 'az')}>{m.toolsSortAz()}</button>
+				</div>
+			</div>
 			</div>
 		</header>
 
@@ -304,6 +317,21 @@
 	.fav-btn:hover :global(svg) {
 		transform: scale(1.12);
 	}
+	.sort-btn {
+		min-height: 2rem;
+		padding: 0 0.75rem;
+		border-radius: 0.6rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+	}
+	.sort-btn:hover { color: var(--strong); }
+	.sort-btn[aria-pressed='true'] {
+		background: var(--accent-soft);
+		color: var(--accent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+	}
 	@keyframes fav-pop {
 		0% { transform: scale(0.7); }
 		60% { transform: scale(1.25); }
@@ -312,7 +340,8 @@
 	@media (prefers-reduced-motion: reduce) {
 		.filters button,
 		.fav-btn,
-		.fav-btn :global(svg) {
+		.fav-btn :global(svg),
+		.sort-btn {
 			transition: none;
 			animation: none;
 		}
