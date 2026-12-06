@@ -80,6 +80,8 @@
 	"planPriority": "Everything",
 	"navChangelog": "Changelog",
 	"changelogTitle": "Changelog",
+	"changelogShowMore": "Show older releases",
+	"changelogShowLess": "Show fewer releases",
 	"changelogText": "What changed in MilitärNews — grouped by date.",
 	"brandTitle": "Brand assets",
 	"brandText": "Logos, wordmarks, posters and channel avatars. Adjust colours, background and size, then download SVG or PNG.",

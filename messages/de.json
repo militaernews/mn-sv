@@ -80,6 +80,8 @@
 	"planPriority": "Alle Funktionen",
 	"navChangelog": "Änderungen",
 	"changelogTitle": "Änderungsprotokoll",
+	"changelogShowMore": "Ältere Versionen anzeigen",
+	"changelogShowLess": "Weniger Versionen anzeigen",
 	"changelogText": "Was sich an MilitärNews geändert hat – nach Datum sortiert.",
 	"brandTitle": "Brand-Assets",
 	"brandText": "Logos, Schriftzüge, Poster und Kanal-Avatare. Farben, Hintergrund und Größe anpassen, dann als SVG oder PNG laden.",
