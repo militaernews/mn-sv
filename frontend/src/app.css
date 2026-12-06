@@ -467,6 +467,38 @@ body.app-shell [data-mn-app] {
 	color: var(--accent);
 	border-color: var(--accent);
 }
+.doc h2[id],
+.doc h3[id] {
+	scroll-margin-top: 6rem;
+}
+.doc .heading-copy {
+	margin-left: 0.45rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.6rem;
+	min-height: 1.6rem;
+	padding: 0 0.35rem;
+	border: 1px solid transparent;
+	border-radius: 0.45rem;
+	background: transparent;
+	color: var(--muted);
+	font-size: 0.8em;
+	font-weight: 700;
+	opacity: 0.35;
+	transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+	vertical-align: middle;
+}
+.doc h2[id]:hover .heading-copy,
+.doc h3[id]:hover .heading-copy,
+.doc .heading-copy:focus-visible {
+	opacity: 1;
+}
+.doc .heading-copy:hover {
+	color: var(--accent);
+	border-color: var(--line);
+	background: var(--card);
+}
 
 /* Callouts: > [!NOTE], > [!TIP], > [!WARNING] */
 .doc .callout {

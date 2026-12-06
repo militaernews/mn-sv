@@ -103,6 +103,34 @@
 		}
 	});
 
+	// Quick "copy link to section" buttons for headings
+	$effect(() => {
+		void doc.html;
+		const headings = Array.from(body?.querySelectorAll<HTMLElement>('h2[id], h3[id]') ?? []);
+		for (const heading of headings) {
+			if (heading.querySelector('.heading-copy')) continue;
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'heading-copy';
+			button.setAttribute('aria-label', m.docsCopyLink());
+			button.title = m.docsCopyLink();
+			button.textContent = '#';
+			button.addEventListener('click', async (e) => {
+				e.preventDefault();
+				const url = new URL(window.location.href);
+				url.hash = heading.id;
+				try {
+					await navigator.clipboard.writeText(url.href);
+					button.textContent = '✓';
+					setTimeout(() => (button.textContent = '#'), 1400);
+				} catch {
+					window.location.hash = heading.id;
+				}
+			});
+			heading.append(button);
+		}
+	});
+
 	// Highlight the section being read in the table of contents
 	$effect(() => {
 		void doc.html;
