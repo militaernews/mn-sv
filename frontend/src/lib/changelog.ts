@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Doc headings now have quick copy-link buttons for easy sharing.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Doc pages now show an estimated reading time and section count.'
 			},
 			{
