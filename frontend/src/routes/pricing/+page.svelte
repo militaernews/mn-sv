@@ -1,6 +1,8 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconLock from '~icons/lucide/lock-keyhole';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
 	import SubscriptionPlans from '#lib/SubscriptionPlans.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { reveal } from '#lib/reveal.js';
@@ -9,6 +11,14 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	let copied = $state(false);
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {}
+	}
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 </script>
@@ -32,6 +42,21 @@
 				telegram={data.telegram}
 				showHeading={!data.gated}
 			/>
+			<div class="mt-6 flex justify-end">
+				<button
+					type="button"
+					onclick={copyLink}
+					class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+				>
+					{#if copied}
+						<IconCheck class="size-4" aria-hidden="true" />
+						{m.docsLinkCopied()}
+					{:else}
+						<IconCopy class="size-4" aria-hidden="true" />
+						{m.docsCopyLink()}
+					{/if}
+				</button>
+			</div>
 		</div>
 		<SiteFooter />
 	</main>
