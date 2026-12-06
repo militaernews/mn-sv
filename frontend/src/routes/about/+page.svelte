@@ -33,7 +33,13 @@
 	function onWindowKeydown(e: KeyboardEvent) {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
 		const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-		if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target as HTMLElement | null)?.isContentEditable) return;
+		if (
+			tag === 'input' ||
+			tag === 'textarea' ||
+			tag === 'select' ||
+			(e.target as HTMLElement | null)?.isContentEditable
+		)
+			return;
 		e.preventDefault();
 		channelSearchInput?.focus();
 	}
@@ -71,11 +77,17 @@
 	const channelNeedle = $derived(channelQ.trim().toLowerCase());
 	const matchesChannel = (channel: (typeof CHANNELS)[number]) => {
 		if (!channelNeedle) return true;
-		const hay = [channel.username, channel.language.de, channel.language.en, channel.x ?? ''].join(' ').toLowerCase();
+		const hay = [channel.username, channel.language.de, channel.language.en, channel.x ?? '']
+			.join(' ')
+			.toLowerCase();
 		return hay.includes(channelNeedle);
 	};
-	const languages = $derived(telegram.filter((channel) => channel.kind === 'language' && matchesChannel(channel)));
-	const topics = $derived(telegram.filter((channel) => channel.kind !== 'language' && matchesChannel(channel)));
+	const languages = $derived(
+		telegram.filter((channel) => channel.kind === 'language' && matchesChannel(channel))
+	);
+	const topics = $derived(
+		telegram.filter((channel) => channel.kind !== 'language' && matchesChannel(channel))
+	);
 	const onInstagram = CHANNELS.filter((channel) => channel.url?.includes('instagram.com'));
 	const instagramHandle = (channel: (typeof CHANNELS)[number]) =>
 		channel.url?.match(/instagram\.com\/([^/?#]+)/)?.[1] ?? channel.username;
@@ -225,22 +237,39 @@
 					</h2>
 					<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutNetworkText()}</p>
 				</div>
-				<label class="flex w-full max-w-xs items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 transition-colors focus-within:border-[var(--accent)]">
+				<label
+					class="flex w-full max-w-xs items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 transition-colors focus-within:border-[var(--accent)]"
+				>
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
 						bind:this={channelSearchInput}
 						bind:value={channelQ}
-						onkeydown={(e) => { if (e.key === 'Escape') { channelQ = ''; (e.currentTarget as HTMLInputElement).blur(); } }}
+						onkeydown={(e) => {
+							if (e.key === 'Escape') {
+								channelQ = '';
+								(e.currentTarget as HTMLInputElement).blur();
+							}
+						}}
 						type="search"
 						placeholder={m.aboutChannelsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 					/>
 					{#if !channelQ}
-						<kbd class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block" aria-hidden="true">/</kbd>
+						<kbd
+							class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block"
+							aria-hidden="true">/</kbd
+						>
 					{/if}
 					{#if channelQ}
-						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{languages.length + topics.length}</span>
-						<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (channelQ = '')}>
+						<span class="shrink-0 text-xs font-semibold text-[var(--muted)] tabular-nums"
+							>{languages.length + topics.length}</span
+						>
+						<button
+							type="button"
+							class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--strong)]"
+							aria-label={m.searchClear()}
+							onclick={() => (channelQ = '')}
+						>
 							<IconClose class="size-4" />
 						</button>
 					{/if}
@@ -254,43 +283,43 @@
 					</h3>
 					<ul class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
 						{#each group.list as channel, i (channel.username)}
-						{@const count = stats.get(channel.username)?.subscribers}
-						{@const rate = stats.get(channel.username)?.err}
-						{@const featured = channel.username === 'MilitaerNews'}
-						<li use:reveal={{ y: 12, delay: Math.min(i * 30, 240) }}>
-							<a
-								href={channelHref(channel)}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="channel"
-								class:is-featured={featured}
-							>
-								<LoadingImage
-									src="/img/channels/{channel.username}.webp"
-									alt=""
-									width="32"
-									height="32"
-									loading="lazy"
-									class="size-8 shrink-0 rounded-full object-cover"
-								/>
-								<span class="min-w-0 flex-1">
-									<span class="block truncate text-sm font-bold">{channel.language[lang]}</span>
-									{#if count != null}
-										<span
-											class="block text-xs text-[var(--muted)]"
-											title={rate
-												? m.aboutViewRate({ rate: rate.toLocaleString(numberLocale) })
-												: undefined}
-										>
-											{fmt(count)}
-										</span>
+							{@const count = stats.get(channel.username)?.subscribers}
+							{@const rate = stats.get(channel.username)?.err}
+							{@const featured = channel.username === 'MilitaerNews'}
+							<li use:reveal={{ y: 12, delay: Math.min(i * 30, 240) }}>
+								<a
+									href={channelHref(channel)}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="channel"
+									class:is-featured={featured}
+								>
+									<LoadingImage
+										src="/img/channels/{channel.username}.webp"
+										alt=""
+										width="32"
+										height="32"
+										loading="lazy"
+										class="size-8 shrink-0 rounded-full object-cover"
+									/>
+									<span class="min-w-0 flex-1">
+										<span class="block truncate text-sm font-bold">{channel.language[lang]}</span>
+										{#if count != null}
+											<span
+												class="block text-xs text-[var(--muted)]"
+												title={rate
+													? m.aboutViewRate({ rate: rate.toLocaleString(numberLocale) })
+													: undefined}
+											>
+												{fmt(count)}
+											</span>
+										{/if}
+									</span>
+									{#if featured}
+										<IconTrophy class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 									{/if}
-								</span>
-								{#if featured}
-									<IconTrophy class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-								{/if}
-							</a>
-						</li>
+								</a>
+							</li>
 						{/each}
 					</ul>
 				{/if}

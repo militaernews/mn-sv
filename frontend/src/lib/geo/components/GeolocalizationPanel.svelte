@@ -225,7 +225,10 @@
 
 						<div class="flex gap-2 rounded p-2 text-xs opacity-60">
 							<IconBulb class="mt-0.5 size-4 shrink-0" />
-							<span>Align the image with map features to verify location. Use markers to pinpoint exact matches.</span>
+							<span
+								>Align the image with map features to verify location. Use markers to pinpoint exact
+								matches.</span
+							>
 						</div>
 					</div>
 				{:else}
@@ -275,7 +278,10 @@
 
 				<div class="flex gap-2 rounded p-2 text-xs opacity-60">
 					<IconBulb class="mt-0.5 size-4 shrink-0" />
-					<span>Match this azimuth/elevation against shadow direction and length in the footage to narrow down capture time and confirm the location.</span>
+					<span
+						>Match this azimuth/elevation against shadow direction and length in the footage to
+						narrow down capture time and confirm the location.</span
+					>
 				</div>
 
 				<div class="divider my-1 text-xs opacity-50">

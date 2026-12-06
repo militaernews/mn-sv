@@ -830,7 +830,11 @@
 			</section>
 
 			<!-- ── Asset library -->
-			<section aria-labelledby="brand-library-title" class="min-w-0 lg:order-first" use:reveal={{ y: 18 }}>
+			<section
+				aria-labelledby="brand-library-title"
+				class="min-w-0 lg:order-first"
+				use:reveal={{ y: 18 }}
+			>
 				<h2
 					id="brand-library-title"
 					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"

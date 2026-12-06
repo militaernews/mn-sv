@@ -15,7 +15,9 @@ function read(): string[] {
 
 function write(ids: string[]) {
 	if (typeof window === 'undefined') return;
-	try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch {}
+	try {
+		localStorage.setItem(KEY, JSON.stringify(ids));
+	} catch {}
 }
 
 class DocFavoritesStore {

@@ -34,7 +34,10 @@
 	const prev = $derived(index > 0 ? ordered[index - 1] : undefined);
 	const next = $derived(index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined);
 	const reading = $derived.by(() => {
-		const text = doc.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+		const text = doc.html
+			.replace(/<[^>]+>/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim();
 		const words = text ? text.split(' ').length : 0;
 		const minutes = Math.max(1, Math.round(words / 220));
 		const sections = (doc.html.match(/<h2[\s>]/g) || []).length;
@@ -108,22 +111,36 @@
 				lines.push('\n> ' + (el.textContent ?? '').replace(/\s+/g, ' ').trim());
 			} else if (tag === 'FIGURE') {
 				const img = el.querySelector('img');
-				if (img) lines.push(`![${img.getAttribute('alt') ?? ''}](${img.getAttribute('src') ?? ''})`);
+				if (img)
+					lines.push(`![${img.getAttribute('alt') ?? ''}](${img.getAttribute('src') ?? ''})`);
 			} else if (tag === 'TABLE') {
 				Array.from(el.querySelectorAll('tr')).forEach((tr) => {
-					lines.push('| ' + Array.from(tr.children).map((c) => (c.textContent ?? '').trim()).join(' | ') + ' |');
+					lines.push(
+						'| ' +
+							Array.from(tr.children)
+								.map((c) => (c.textContent ?? '').trim())
+								.join(' | ') +
+							' |'
+					);
 				});
 			} else {
 				Array.from(el.children).forEach(block);
 			}
 		};
 		Array.from(root.children).forEach(block);
-		return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+		return (
+			lines
+				.join('\n')
+				.replace(/\n{3,}/g, '\n\n')
+				.trim() + '\n'
+		);
 	}
 
 	async function copyMarkdown() {
 		try {
-			await navigator.clipboard.writeText(`# ${doc.title}\n\n${doc.description}\n\n${htmlToMarkdown(doc.html)}`);
+			await navigator.clipboard.writeText(
+				`# ${doc.title}\n\n${doc.description}\n\n${htmlToMarkdown(doc.html)}`
+			);
 			mdCopied = true;
 			setTimeout(() => (mdCopied = false), 1800);
 		} catch {}
@@ -386,16 +403,23 @@
 								type="button"
 								class="fav-btn mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
 								class:is-fav={docFavorites.has(doc.slug)}
-								aria-label={docFavorites.has(doc.slug) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+								aria-label={docFavorites.has(doc.slug)
+									? m.toolsFavoriteRemove()
+									: m.toolsFavoriteAdd()}
 								aria-pressed={docFavorites.has(doc.slug)}
 								title={docFavorites.has(doc.slug) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
 								onclick={() => docFavorites.toggle(doc.slug)}
 							>
-								<IconStar class="size-5 {docFavorites.has(doc.slug) ? 'fill-current' : ''}" aria-hidden="true" />
+								<IconStar
+									class="size-5 {docFavorites.has(doc.slug) ? 'fill-current' : ''}"
+									aria-hidden="true"
+								/>
 							</button>
 						</div>
 						<p class="mt-2 text-lg leading-relaxed text-[var(--muted)]">{doc.description}</p>
-						<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]">
+						<p
+							class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]"
+						>
 							<span>{m.docsMinRead({ minutes: String(reading.minutes) })}</span>
 							{#if reading.sections > 0}
 								<span aria-hidden="true">·</span>
@@ -577,14 +601,39 @@
 {/key}
 
 <style>
-	.fav-btn :global(svg) { transition: transform 180ms ease, fill 180ms ease; }
+	.fav-btn :global(svg) {
+		transition:
+			transform 180ms ease,
+			fill 180ms ease;
+	}
 	.fav-btn.is-fav {
 		color: #f5b301;
 		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
 		background: color-mix(in srgb, #f5b301 10%, var(--card));
 	}
-	.fav-btn.is-fav :global(svg) { fill: currentColor; animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1); }
-	.fav-btn:hover :global(svg) { transform: scale(1.12); }
-	@keyframes fav-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
-	@media (prefers-reduced-motion: reduce) { .fav-btn, .fav-btn :global(svg) { transition: none; animation: none; } }
+	.fav-btn.is-fav :global(svg) {
+		fill: currentColor;
+		animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
+	}
+	.fav-btn:hover :global(svg) {
+		transform: scale(1.12);
+	}
+	@keyframes fav-pop {
+		0% {
+			transform: scale(0.7);
+		}
+		60% {
+			transform: scale(1.25);
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.fav-btn,
+		.fav-btn :global(svg) {
+			transition: none;
+			animation: none;
+		}
+	}
 </style>
