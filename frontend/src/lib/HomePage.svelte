@@ -17,6 +17,7 @@
 	import { CHANGELOG } from './changelog.js';
 	import { formatDate } from './date.js';
 	import { recentTools } from './recent.svelte.js';
+	import { favorites } from './favorites.svelte.js';
 	import { onMount } from 'svelte';
 
 	const lang = $derived(localeState.value);
@@ -31,9 +32,12 @@
 	const more = $derived(showAllMore ? rest : rest.slice(0, MORE_SHOWN));
 	const latest = CHANGELOG[0];
 	const latestItems = latest?.changes.slice(0, 3) ?? [];
-	onMount(() => { recentTools.ensureLoaded(); });
+	onMount(() => { recentTools.ensureLoaded(); favorites.ensureLoaded(); });
 	const recentProjects = $derived(
 		recentTools.ids.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is (typeof PROJECTS)[number] => !!p).slice(0, 4)
+	);
+	const favoriteProjects = $derived(
+		favorites.ids.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is (typeof PROJECTS)[number] => !!p).slice(0, 4)
 	);
 </script>
 
@@ -124,6 +128,22 @@
 					<IconArrowRight class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
 				</span>
 			</a>
+		{/if}
+
+		{#if favoriteProjects.length > 0}
+			<section aria-labelledby="favorites-title" class="mt-10 scroll-mt-24">
+				<div class="section-head" use:reveal={{ y: 16 }}>
+					<h2 id="favorites-title">{m.toolsFavorites()}</h2>
+					<p>{m.homeFavoritesText()}</p>
+				</div>
+				<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+					{#each favoriteProjects as project, i (project.id)}
+						<li use:reveal={{ y: 20, delay: i * 70, scale: 0.985 }}>
+							<ProjectCard {project} {lang} />
+						</li>
+					{/each}
+				</ul>
+			</section>
 		{/if}
 
 		{#if recentProjects.length > 0}
