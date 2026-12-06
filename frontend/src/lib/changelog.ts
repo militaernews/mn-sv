@@ -41,6 +41,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'You can now star favorite tools and quickly filter to them on the tools page.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The home page now shows recently used tools so you can jump back in faster.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'A quick search palette (Ctrl+K) now lets you jump to tools and docs.'
 			},
 			{
