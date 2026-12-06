@@ -36,8 +36,18 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
-		date: '2026-12-05',
+		date: '2026-12-06',
 		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A quick search palette (Ctrl+K) now lets you jump to tools and docs.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Pricing and about pages got copy-link actions and a faster channel search shortcut.'
+			},
 			{
 				scope: 'general',
 				kind: 'added',
