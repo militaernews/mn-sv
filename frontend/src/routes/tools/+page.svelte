@@ -12,8 +12,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { flip } from 'svelte/animate';
-	import { fade } from 'svelte/transition';
 	import { reveal } from '#lib/reveal.js';
+	import { openHref } from '#lib/navigate.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { PROJECTS, type Project } from '#lib/projects.js';
@@ -120,7 +120,7 @@
 		else url.searchParams.delete('group');
 		const next = url.pathname + url.search + url.hash;
 		const current = page.url.pathname + page.url.search + page.url.hash;
-		if (next !== current) goto(next, { replaceState: true });
+		if (next !== current) goto(next, { replace: true });
 	});
 </script>
 
@@ -162,7 +162,7 @@
 							}
 							if (e.key === 'Enter' && q.trim() && firstMatch) {
 								e.preventDefault();
-								window.location.href = firstMatch.href;
+								void openHref(firstMatch.href);
 							}
 						}}
 						type="search"
@@ -195,7 +195,7 @@
 					onclick={() => {
 						const all = PROJECTS.filter((p) => p.kind !== 'guide');
 						const pick = all[Math.floor(Math.random() * all.length)];
-						if (pick) window.location.href = pick.href;
+						if (pick) void openHref(pick.href);
 					}}
 				>
 					<IconShuffle class="size-4" aria-hidden="true" />

@@ -21,6 +21,7 @@
 	import { formatDate } from './date.js';
 	import { recentTools } from './recent.svelte.js';
 	import { favorites } from './favorites.svelte.js';
+	import { openHref } from './navigate.js';
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 
@@ -112,7 +113,7 @@
 						use:magnetic={{ strength: 4 }}
 						onclick={() => {
 							const pick = listed[Math.floor(Math.random() * listed.length)];
-							if (pick) window.location.href = pick.href;
+							if (pick) void openHref(pick.href);
 						}}
 					>
 						<IconShuffle class="size-4" aria-hidden="true" />
