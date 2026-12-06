@@ -19,6 +19,8 @@
 	import { m } from './paraglide/messages.js';
 	import { isDark } from './prefs.svelte.js';
 	import { recentDocs } from './recentDocs.svelte.js';
+	import { docFavorites } from './docFavorites.svelte.js';
+	import IconStar from '~icons/lucide/star';
 	import type { Doc } from './server/content/docs.js';
 
 	let { docs, nav }: { docs: Record<'en' | 'de', Doc>; nav: DocMeta[] } = $props();
@@ -55,6 +57,7 @@
 	$effect(() => {
 		if (typeof window === 'undefined') return;
 		recentDocs.add(doc.slug);
+		docFavorites.ensureLoaded();
 	});
 
 	async function copyForLlm() {
@@ -314,11 +317,24 @@
 						</span>
 					{/if}
 					<div class="min-w-0 flex-1 basis-60">
-						<h1
-							class="text-3xl font-extrabold tracking-tight break-words text-[var(--strong)] sm:text-4xl"
-						>
-							{doc.title}
-						</h1>
+						<div class="flex items-start gap-3">
+							<h1
+								class="min-w-0 text-3xl font-extrabold tracking-tight break-words text-[var(--strong)] sm:text-4xl"
+							>
+								{doc.title}
+							</h1>
+							<button
+								type="button"
+								class="fav-btn mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+								class:is-fav={docFavorites.has(doc.slug)}
+								aria-label={docFavorites.has(doc.slug) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+								aria-pressed={docFavorites.has(doc.slug)}
+								title={docFavorites.has(doc.slug) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+								onclick={() => docFavorites.toggle(doc.slug)}
+							>
+								<IconStar class="size-5 {docFavorites.has(doc.slug) ? 'fill-current' : ''}" aria-hidden="true" />
+							</button>
+						</div>
 						<p class="mt-2 text-lg leading-relaxed text-[var(--muted)]">{doc.description}</p>
 						<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]">
 							<span>{m.docsMinRead({ minutes: String(reading.minutes) })}</span>
@@ -487,3 +503,16 @@
 	</div>
 	<div class="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6"><SiteFooter /></div>
 {/key}
+
+<style>
+	.fav-btn :global(svg) { transition: transform 180ms ease, fill 180ms ease; }
+	.fav-btn.is-fav {
+		color: #f5b301;
+		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
+		background: color-mix(in srgb, #f5b301 10%, var(--card));
+	}
+	.fav-btn.is-fav :global(svg) { fill: currentColor; animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+	.fav-btn:hover :global(svg) { transform: scale(1.12); }
+	@keyframes fav-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+	@media (prefers-reduced-motion: reduce) { .fav-btn, .fav-btn :global(svg) { transition: none; animation: none; } }
+</style>
