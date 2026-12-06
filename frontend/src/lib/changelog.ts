@@ -41,6 +41,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The home and docs pages now surface recently used tools and recently viewed guides.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Added a random tool button on home and direct copy links for changelog releases.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The tools page can now be sorted A–Z and the changelog can be filtered and expanded.'
 			},
 			{
