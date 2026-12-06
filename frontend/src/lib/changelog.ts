@@ -41,6 +41,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The tools page can now be sorted A–Z and the changelog can be filtered and expanded.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'You can now star favorite tools and quickly filter to them on the tools page.'
 			},
 			{
