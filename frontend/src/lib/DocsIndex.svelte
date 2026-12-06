@@ -148,7 +148,15 @@
 					<IconShuffle class="size-4" aria-hidden="true" />
 					{m.docsRandom()}
 				</button>
-				{#if q}
+				{#if q || section !== 'all'}
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						onclick={() => { q = ''; section = 'all'; }}
+					>
+						<IconX class="size-4" aria-hidden="true" />
+						{m.searchClear()}
+					</button>
 					<button
 						type="button"
 						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
