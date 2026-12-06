@@ -16,6 +16,7 @@
 	const title = $derived(s('changelogTitle'));
 	const description = $derived(s('changelogText'));
 	let copied = $state(false);
+	let copiedDate = $state('');
 	let scope = $state('all');
 	let showAll = $state(false);
 	const PAGE = 5;
@@ -102,12 +103,36 @@
 		<div class="mt-8 space-y-5">
 			{#each visibleReleases as release, i (release.date)}
 				<section
+					id="release-{release.date}"
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
 					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] sm:p-6"
 				>
-					<h2 class="text-lg font-extrabold text-[var(--accent)]">
-						{formatDate(release.date)}
-					</h2>
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<h2 class="text-lg font-extrabold text-[var(--accent)]">
+							{formatDate(release.date)}
+						</h2>
+						<button
+							type="button"
+							class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] px-3 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							onclick={async () => {
+								try {
+									const url = new URL(window.location.href);
+									url.hash = `release-${release.date}`;
+									await navigator.clipboard.writeText(url.toString());
+									copiedDate = release.date;
+									setTimeout(() => { if (copiedDate === release.date) copiedDate = ''; }, 1800);
+								} catch {}
+							}}
+						>
+							{#if copiedDate === release.date}
+								<IconCheck class="size-3.5" aria-hidden="true" />
+								{m.docsLinkCopied()}
+							{:else}
+								<IconCopy class="size-3.5" aria-hidden="true" />
+								{m.docsCopyLink()}
+							{/if}
+						</button>
+					</div>
 					<div class="mt-4 space-y-6">
 						{#each release.scopes as group (group.scope)}
 							<section id="{release.date}-{group.scope}" data-scope={group.scope}>
