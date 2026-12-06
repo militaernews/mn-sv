@@ -44,6 +44,12 @@ class RecentDocsStore {
 			this.ids = current;
 		}
 	}
+
+	clear() {
+		this.ids = [];
+		this.#loaded = true;
+		write(this.ids);
+	}
 }
 
 export const recentDocs = new RecentDocsStore();
