@@ -4,6 +4,7 @@
 	import IconChevronRight from '~icons/lucide/chevron-right';
 	import IconCheck from '~icons/lucide/check';
 	import IconCopy from '~icons/lucide/copy';
+	import IconFileText from '~icons/lucide/file-text';
 	import IconExternalLink from '~icons/lucide/external-link';
 	import IconListTree from '~icons/lucide/list-tree';
 	import IconMessage from '~icons/lucide/message-circle';
@@ -52,6 +53,7 @@
 	let active = $state('');
 	let copied = $state(false);
 	let linkCopied = $state(false);
+	let mdCopied = $state(false);
 	let renders = 0;
 
 	$effect(() => {
@@ -68,6 +70,63 @@
 		} catch {
 			// Clipboard blocked: nothing to do, the snippet is also on the page
 		}
+	}
+
+	/** Turn the rendered article back into pasteable Markdown (headings, lists, code, links). */
+	function htmlToMarkdown(html: string): string {
+		const root = document.createElement('div');
+		root.innerHTML = html;
+		const inline = (node: Node): string => {
+			if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+			if (node.nodeType !== Node.ELEMENT_NODE) return '';
+			const el = node as HTMLElement;
+			if (el.tagName === 'A') {
+				const label = Array.from(el.childNodes).map(inline).join('').trim();
+				const href = el.getAttribute('href') ?? '';
+				return href && !href.startsWith('#') ? `[${label}](${href})` : label;
+			}
+			if (el.tagName === 'CODE') return '`' + el.textContent + '`';
+			if (el.tagName === 'BR') return '\n';
+			return Array.from(el.childNodes).map(inline).join('');
+		};
+		const lines: string[] = [];
+		const block = (el: Element) => {
+			const tag = el.tagName;
+			if (/^H[1-6]$/.test(tag)) {
+				lines.push('\n' + '#'.repeat(Number(tag[1])) + ' ' + inline(el).trim());
+			} else if (tag === 'P' || tag === 'FIGCAPTION') {
+				lines.push(inline(el).trim());
+			} else if (tag === 'UL' || tag === 'OL') {
+				Array.from(el.children).forEach((li, i) => {
+					lines.push((tag === 'UL' ? '- ' : `${i + 1}. `) + inline(li).trim());
+				});
+			} else if (tag === 'PRE' || el.classList.contains('code-block')) {
+				const code = el.querySelector('code')?.textContent ?? el.textContent ?? '';
+				const lang = el.getAttribute('data-lang') ?? '';
+				lines.push('\n```' + lang + '\n' + code.trimEnd() + '\n```');
+			} else if (tag === 'BLOCKQUOTE' || tag === 'ASIDE') {
+				lines.push('\n> ' + (el.textContent ?? '').replace(/\s+/g, ' ').trim());
+			} else if (tag === 'FIGURE') {
+				const img = el.querySelector('img');
+				if (img) lines.push(`![${img.getAttribute('alt') ?? ''}](${img.getAttribute('src') ?? ''})`);
+			} else if (tag === 'TABLE') {
+				Array.from(el.querySelectorAll('tr')).forEach((tr) => {
+					lines.push('| ' + Array.from(tr.children).map((c) => (c.textContent ?? '').trim()).join(' | ') + ' |');
+				});
+			} else {
+				Array.from(el.children).forEach(block);
+			}
+		};
+		Array.from(root.children).forEach(block);
+		return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+	}
+
+	async function copyMarkdown() {
+		try {
+			await navigator.clipboard.writeText(`# ${doc.title}\n\n${doc.description}\n\n${htmlToMarkdown(doc.html)}`);
+			mdCopied = true;
+			setTimeout(() => (mdCopied = false), 1800);
+		} catch {}
 	}
 
 	async function copyLink() {
@@ -379,6 +438,19 @@
 									{/if}
 								</button>
 							{/if}
+							<button
+								type="button"
+								onclick={copyMarkdown}
+								class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							>
+								{#if mdCopied}
+									<IconCheck class="size-4" aria-hidden="true" />
+									{m.docsCopiedMd()}
+								{:else}
+									<IconFileText class="size-4" aria-hidden="true" />
+									{m.docsCopyMd()}
+								{/if}
+							</button>
 							<button
 								type="button"
 								onclick={copyLink}
