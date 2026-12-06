@@ -719,6 +719,8 @@
 	"docsCopyCode": "Copy code",
 	"docsCopied": "Copied",
 	"docsCopyLlm": "Copy for LLM",
+	"docsCopyMd": "Copy as Markdown",
+	"docsCopiedMd": "Copied Markdown!",
 	"docsCopyLink": "Copy link",
 	"docsLinkCopied": "Link copied",
 	"docsMinRead": "{minutes} min read",

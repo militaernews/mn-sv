@@ -719,6 +719,8 @@
 	"docsCopyCode": "Code kopieren",
 	"docsCopied": "Kopiert",
 	"docsCopyLlm": "Für LLM kopieren",
+	"docsCopyMd": "Als Markdown kopieren",
+	"docsCopiedMd": "Markdown kopiert!",
 	"docsCopyLink": "Link kopieren",
 	"docsLinkCopied": "Link kopiert",
 	"docsMinRead": "{minutes} Min. Lesezeit",
