@@ -15,6 +15,8 @@
 	import { featuredFirst } from './toolGroups.js';
 	import { CHANGELOG } from './changelog.js';
 	import { formatDate } from './date.js';
+	import { recentTools } from './recent.svelte.js';
+	import { onMount } from 'svelte';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
@@ -28,6 +30,10 @@
 	const more = $derived(showAllMore ? rest : rest.slice(0, MORE_SHOWN));
 	const latest = CHANGELOG[0];
 	const latestItems = latest?.changes.slice(0, 3) ?? [];
+	onMount(() => { recentTools.ensureLoaded(); });
+	const recentProjects = $derived(
+		recentTools.ids.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is (typeof PROJECTS)[number] => !!p).slice(0, 4)
+	);
 </script>
 
 {#key localeState.value}
@@ -105,6 +111,22 @@
 					<IconArrowRight class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
 				</span>
 			</a>
+		{/if}
+
+		{#if recentProjects.length > 0}
+			<section aria-labelledby="recent-title" class="mt-10 scroll-mt-24">
+				<div class="section-head" use:reveal={{ y: 16 }}>
+					<h2 id="recent-title">{m.homeRecentTitle()}</h2>
+					<p>{m.homeRecentText()}</p>
+				</div>
+				<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+					{#each recentProjects as project, i (project.id)}
+						<li use:reveal={{ y: 20, delay: i * 70, scale: 0.985 }}>
+							<ProjectCard {project} {lang} />
+						</li>
+					{/each}
+				</ul>
+			</section>
 		{/if}
 
 		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">

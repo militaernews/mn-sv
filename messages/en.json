@@ -1297,6 +1297,8 @@
 	"uiAllTools": "All {count} tools",
 	"whatsNew": "What's new",
 	"whatsNewAll": "All updates",
+	"homeRecentTitle": "Recently used",
+	"homeRecentText": "Jump back into tools you opened recently.",
 	"nmEngTitle": "Engagement",
 	"nmEngText": "How strongly the channel’s audience responds to its posts, counted by day of publication.",
 	"nmEngPeriod": "Timespan",

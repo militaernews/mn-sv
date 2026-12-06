@@ -10,6 +10,7 @@
 	import { m } from './paraglide/messages.js';
 	import { prefs } from './prefs.svelte.js';
 	import { openExternal } from './telegram.js';
+	import { recentTools } from './recent.svelte.js';
 	import type { Lang, Project } from './projects.js';
 
 	let {
@@ -31,6 +32,7 @@
 
 	/** Telegram handles external URLs itself; a target="_blank" opens a separate browser there. */
 	function open(event: MouseEvent) {
+		recentTools.add(project.id);
 		if (!prefs.telegram || !external) return;
 		event.preventDefault();
 		openExternal(project.href);
