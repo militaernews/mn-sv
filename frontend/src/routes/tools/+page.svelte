@@ -11,6 +11,8 @@
 	import IconStar from '~icons/lucide/star';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -22,7 +24,11 @@
 	const initialQ = page.url.searchParams.get('q') ?? '';
 	const initialFilter = page.url.searchParams.get('group');
 	let filter = $state<ToolGroupId | 'all' | 'favorites'>(
-		initialFilter === 'site' || initialFilter === 'bots' || initialFilter === 'games' || initialFilter === 'more' || initialFilter === 'favorites'
+		initialFilter === 'site' ||
+			initialFilter === 'bots' ||
+			initialFilter === 'games' ||
+			initialFilter === 'more' ||
+			initialFilter === 'favorites'
 			? initialFilter
 			: 'all'
 	);
@@ -34,7 +40,13 @@
 	function onWindowKeydown(e: KeyboardEvent) {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
 		const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-		if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target as HTMLElement | null)?.isContentEditable) return;
+		if (
+			tag === 'input' ||
+			tag === 'textarea' ||
+			tag === 'select' ||
+			(e.target as HTMLElement | null)?.isContentEditable
+		)
+			return;
 		e.preventDefault();
 		searchInput?.focus();
 	}
@@ -76,16 +88,28 @@
 			.filter((group) => filter === 'all' || filter === 'favorites' || group.id === filter)
 			.map((group) => ({
 				...group,
-				projects: sortProjects(group.projects.filter((p) => matches(p) && (filter !== 'favorites' || favorites.has(p.id))))
+				projects: sortProjects(
+					group.projects.filter(
+						(p) => matches(p) && (filter !== 'favorites' || favorites.has(p.id))
+					)
+				)
 			}))
 			.filter((group) => group.projects.length > 0)
 	);
 	const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
 	const shownCount = $derived(shown.reduce((sum, group) => sum + group.projects.length, 0));
-	$effect(() => { favorites.ensureLoaded(); });
+	$effect(() => {
+		favorites.ensureLoaded();
+	});
 	const favCount = $derived(favorites.count);
 	const wide = (projects: Project[]) => projects.length > 1;
 	const firstMatch = $derived(shown[0]?.projects[0] ?? null);
+
+	/** Cards glide to their new place when a filter or sort changes the list. */
+	const flipOptions = () =>
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			? { duration: 0 }
+			: { duration: 260, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
 
 	$effect(() => {
 		const url = new URL(page.url.href);
@@ -120,26 +144,47 @@
 				{m.toolsLead()}
 			</p>
 
-			<div class="mt-6 flex max-w-xl flex-wrap items-center gap-2" use:reveal={{ y: 12, delay: 100 }}>
-				<label class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]">
+			<div
+				class="mt-6 flex max-w-xl flex-wrap items-center gap-2"
+				use:reveal={{ y: 12, delay: 100 }}
+			>
+				<label
+					class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]"
+				>
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
 						bind:this={searchInput}
 						bind:value={q}
 						onkeydown={(e) => {
-							if (e.key === 'Escape') { q = ''; (e.currentTarget as HTMLInputElement).blur(); }
-							if (e.key === 'Enter' && q.trim() && firstMatch) { e.preventDefault(); window.location.href = firstMatch.href; }
+							if (e.key === 'Escape') {
+								q = '';
+								(e.currentTarget as HTMLInputElement).blur();
+							}
+							if (e.key === 'Enter' && q.trim() && firstMatch) {
+								e.preventDefault();
+								window.location.href = firstMatch.href;
+							}
 						}}
 						type="search"
 						placeholder={m.toolsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 					/>
 					{#if !q}
-						<kbd class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--bg-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block" aria-hidden="true">/</kbd>
+						<kbd
+							class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--bg-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block"
+							aria-hidden="true">/</kbd
+						>
 					{/if}
 					{#if q}
-						<span class="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{shownCount}</span>
-						<button type="button" class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]" aria-label={m.searchClear()} onclick={() => (q = '')}>
+						<span class="shrink-0 text-xs font-semibold text-[var(--muted)] tabular-nums"
+							>{shownCount}</span
+						>
+						<button
+							type="button"
+							class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]"
+							aria-label={m.searchClear()}
+							onclick={() => (q = '')}
+						>
 							<IconX class="size-4" />
 						</button>
 					{/if}
@@ -160,7 +205,9 @@
 					<button
 						type="button"
 						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-red-400 hover:text-red-500"
-						onclick={() => { favorites.clear(); }}
+						onclick={() => {
+							favorites.clear();
+						}}
 					>
 						<IconX class="size-4" aria-hidden="true" />
 						{m.toolsFavoritesClear()}
@@ -170,7 +217,10 @@
 					<button
 						type="button"
 						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						onclick={() => { q = ''; filter = 'all'; }}
+						onclick={() => {
+							q = '';
+							filter = 'all';
+						}}
 					>
 						<IconX class="size-4" aria-hidden="true" />
 						{m.searchClear()}
@@ -192,39 +242,53 @@
 			</div>
 
 			<div class="mt-4 flex flex-wrap items-center gap-3" use:reveal={{ y: 12, delay: 140 }}>
-			<div
-				class="filters"
-				role="group"
-				aria-label={m.toolsFilterLabel()}
-			>
-				<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
-					{m.toolsFilterAll()} <span class="count">{total}</span>
-				</button>
-				<button type="button" aria-pressed={filter === 'favorites'} onclick={() => (filter = 'favorites')}>
-					{m.toolsFavorites()} <span class="count">{favCount}</span>
-				</button>
-				{#each groups as group (group.id)}
+				<div class="filters" role="group" aria-label={m.toolsFilterLabel()}>
+					<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
+						{m.toolsFilterAll()} <span class="count">{total}</span>
+					</button>
 					<button
 						type="button"
-						aria-pressed={filter === group.id}
-						onclick={() => (filter = group.id)}
+						aria-pressed={filter === 'favorites'}
+						onclick={() => (filter = 'favorites')}
 					>
-						{titles[group.id]()} <span class="count">{group.projects.length}</span>
+						{m.toolsFavorites()} <span class="count">{favCount}</span>
 					</button>
-				{/each}
-			</div>
-			<div class="flex items-center gap-2 text-sm">
-				<span class="text-[var(--muted)] font-semibold">{m.toolsSort()}</span>
-				<div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1">
-					<button type="button" class="sort-btn" aria-pressed={sort === 'featured'} onclick={() => (sort = 'featured')}>{m.toolsSortFeatured()}</button>
-					<button type="button" class="sort-btn" aria-pressed={sort === 'az'} onclick={() => (sort = 'az')}>{m.toolsSortAz()}</button>
+					{#each groups as group (group.id)}
+						<button
+							type="button"
+							aria-pressed={filter === group.id}
+							onclick={() => (filter = group.id)}
+						>
+							{titles[group.id]()} <span class="count">{group.projects.length}</span>
+						</button>
+					{/each}
 				</div>
-			</div>
+				<div class="flex items-center gap-2 text-sm">
+					<span class="font-semibold text-[var(--muted)]">{m.toolsSort()}</span>
+					<div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1">
+						<button
+							type="button"
+							class="sort-btn"
+							aria-pressed={sort === 'featured'}
+							onclick={() => (sort = 'featured')}>{m.toolsSortFeatured()}</button
+						>
+						<button
+							type="button"
+							class="sort-btn"
+							aria-pressed={sort === 'az'}
+							onclick={() => (sort = 'az')}>{m.toolsSortAz()}</button
+						>
+					</div>
+				</div>
 			</div>
 		</header>
 
 		{#each shown as group (group.id)}
-			<section aria-labelledby="tools-{group.id}" class="mb-12 scroll-mt-24">
+			<section
+				aria-labelledby="tools-{group.id}"
+				class="mb-12 scroll-mt-24"
+				animate:flip={flipOptions()}
+			>
 				<div class="mb-4" use:reveal={{ y: 14 }}>
 					<h2
 						id="tools-{group.id}"
@@ -240,18 +304,31 @@
 						: 'max-w-xl'}"
 				>
 					{#each group.projects as project, i (project.id)}
-						<li class="relative" use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}>
+						<li
+							class="relative"
+							animate:flip={flipOptions()}
+							use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}
+						>
 							<ProjectCard {project} {lang} features />
 							<button
 								type="button"
-								class="fav-btn absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+								class="fav-btn absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
 								class:is-fav={favorites.has(project.id)}
-								aria-label={favorites.has(project.id) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+								aria-label={favorites.has(project.id)
+									? m.toolsFavoriteRemove()
+									: m.toolsFavoriteAdd()}
 								aria-pressed={favorites.has(project.id)}
 								title={favorites.has(project.id) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
-								onclick={(e) => { e.preventDefault(); e.stopPropagation(); favorites.toggle(project.id); }}
+								onclick={(e) => {
+									e.preventDefault();
+									e.stopPropagation();
+									favorites.toggle(project.id);
+								}}
 							>
-								<IconStar class="size-4 {favorites.has(project.id) ? 'fill-current' : ''}" aria-hidden="true" />
+								<IconStar
+									class="size-4 {favorites.has(project.id) ? 'fill-current' : ''}"
+									aria-hidden="true"
+								/>
 							</button>
 						</li>
 					{/each}
@@ -259,7 +336,10 @@
 			</section>
 		{/each}
 		{#if shown.length === 0}
-			<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]" use:reveal={{ y: 10 }}>
+			<p
+				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
+				use:reveal={{ y: 10 }}
+			>
 				{filter === 'favorites' && !q ? m.toolsNoFavorites() : m.toolsNoResults()}
 			</p>
 		{/if}
@@ -307,7 +387,9 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.fav-btn :global(svg) {
-		transition: transform 180ms ease, fill 180ms ease;
+		transition:
+			transform 180ms ease,
+			fill 180ms ease;
 	}
 	.fav-btn.is-fav {
 		color: #f5b301;
@@ -328,18 +410,29 @@
 		font-size: 0.8rem;
 		font-weight: 700;
 		color: var(--muted);
-		transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease,
+			transform 150ms ease;
 	}
-	.sort-btn:hover { color: var(--strong); }
+	.sort-btn:hover {
+		color: var(--strong);
+	}
 	.sort-btn[aria-pressed='true'] {
 		background: var(--accent-soft);
 		color: var(--accent);
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
 	}
 	@keyframes fav-pop {
-		0% { transform: scale(0.7); }
-		60% { transform: scale(1.25); }
-		100% { transform: scale(1); }
+		0% {
+			transform: scale(0.7);
+		}
+		60% {
+			transform: scale(1.25);
+		}
+		100% {
+			transform: scale(1);
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.filters button,

@@ -22,6 +22,7 @@
 	import { recentTools } from './recent.svelte.js';
 	import { favorites } from './favorites.svelte.js';
 	import { onMount } from 'svelte';
+	import { flip } from 'svelte/animate';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
@@ -37,13 +38,27 @@
 	const latestItems = latest?.changes.slice(0, 3) ?? [];
 	const botCount = PROJECTS.filter((p) => p.kind === 'bot').length;
 	const docCount = DOCS.length;
-	onMount(() => { recentTools.ensureLoaded(); favorites.ensureLoaded(); });
+	onMount(() => {
+		recentTools.ensureLoaded();
+		favorites.ensureLoaded();
+	});
 	const recentProjects = $derived(
-		recentTools.ids.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is (typeof PROJECTS)[number] => !!p).slice(0, 4)
+		recentTools.ids
+			.map((id) => PROJECTS.find((p) => p.id === id))
+			.filter((p): p is (typeof PROJECTS)[number] => !!p)
+			.slice(0, 4)
 	);
 	const favoriteProjects = $derived(
-		favorites.ids.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is (typeof PROJECTS)[number] => !!p).slice(0, 4)
+		favorites.ids
+			.map((id) => PROJECTS.find((p) => p.id === id))
+			.filter((p): p is (typeof PROJECTS)[number] => !!p)
+			.slice(0, 4)
 	);
+	/** Rows glide down when the "show more" list expands. */
+	const flipOptions = () =>
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			? { duration: 0 }
+			: { duration: 240, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
 </script>
 
 {#key localeState.value}
@@ -122,21 +137,27 @@
 		</header>
 
 		{#if latest}
-			<a
-				href="/changelog"
-				class="whats-new group"
-				use:reveal={{ y: 16, delay: 40 }}
-			>
+			<a href="/changelog" class="whats-new group" use:reveal={{ y: 16, delay: 40 }}>
 				<div class="min-w-0 flex-1">
-					<p class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
+					<p
+						class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
+					>
 						<span class="pulse-dot" aria-hidden="true"></span>
 						{m.whatsNew()}
-						<span class="font-semibold tracking-normal text-[var(--muted)] normal-case">{formatDate(latest.date)}</span>
+						<span class="font-semibold tracking-normal text-[var(--muted)] normal-case"
+							>{formatDate(latest.date)}</span
+						>
 					</p>
 					<ul class="mt-2 space-y-1.5">
 						{#each latestItems as item, i (item.text)}
-							<li class="flex items-start gap-2 text-sm text-[var(--muted)]" style:animation-delay="{i * 60}ms">
-								<span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--accent)]/70" aria-hidden="true"></span>
+							<li
+								class="flex items-start gap-2 text-sm text-[var(--muted)]"
+								style:animation-delay="{i * 60}ms"
+							>
+								<span
+									class="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--accent)]/70"
+									aria-hidden="true"
+								></span>
 								<span class="min-w-0">{item.text}</span>
 							</li>
 						{/each}
@@ -144,7 +165,10 @@
 				</div>
 				<span class="whats-new-link self-center">
 					{m.whatsNewAll()}
-					<IconArrowRight class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+					<IconArrowRight
+						class="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+						aria-hidden="true"
+					/>
 				</span>
 			</a>
 		{/if}
@@ -167,7 +191,10 @@
 
 		{#if recentProjects.length > 0}
 			<section aria-labelledby="recent-title" class="mt-10 scroll-mt-24">
-				<div class="section-head flex flex-wrap items-end justify-between gap-3" use:reveal={{ y: 16 }}>
+				<div
+					class="section-head flex flex-wrap items-end justify-between gap-3"
+					use:reveal={{ y: 16 }}
+				>
 					<div>
 						<h2 id="recent-title">{m.homeRecentTitle()}</h2>
 						<p>{m.homeRecentText()}</p>
@@ -228,7 +255,9 @@
 			</div>
 			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				{#each more as project, i (project.id)}
-					<li use:reveal={{ y: 18, delay: i * 55 }}><ProjectCard {project} {lang} variant="row" /></li>
+					<li animate:flip={flipOptions()} use:reveal={{ y: 18, delay: i * 55 }}>
+						<ProjectCard {project} {lang} variant="row" />
+					</li>
 				{/each}
 				<li use:reveal={{ y: 18, delay: more.length * 55 }}>
 					<a href="/tools" class="all-tile group" use:tilt={{ max: 4, scale: 1.01 }}>
@@ -276,7 +305,11 @@
 		inset: -20% -10% auto auto;
 		width: min(38rem, 80vw);
 		height: min(28rem, 60vw);
-		background: radial-gradient(ellipse at 60% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
+		background: radial-gradient(
+			ellipse at 60% 40%,
+			color-mix(in srgb, var(--accent) 18%, transparent),
+			transparent 68%
+		);
 		pointer-events: none;
 		filter: blur(2px);
 	}
@@ -561,9 +594,15 @@
 		flex-shrink: 0;
 	}
 	@keyframes pulse-dot {
-		0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
-		70% { box-shadow: 0 0 0 7px transparent; }
-		100% { box-shadow: 0 0 0 0 transparent; }
+		0% {
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+		}
+		70% {
+			box-shadow: 0 0 0 7px transparent;
+		}
+		100% {
+			box-shadow: 0 0 0 0 transparent;
+		}
 	}
 	.stat-num {
 		font-size: clamp(1.5rem, 4vw, 2rem);
