@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { beforeNavigate, onNavigate } from '$app/navigation';
-	import { page, updated } from '$app/state';
+	import { navigating, page, updated } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import CommandPalette from '#lib/CommandPalette.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
@@ -11,6 +11,24 @@
 	import { startTelegram } from '#lib/telegram.js';
 
 	let { children } = $props();
+
+	// Top progress bar: grows while a navigation is in flight, snaps to the end
+	// and fades out when it lands. Kept out of the flow so nothing shifts.
+	let progress = $state<'idle' | 'loading' | 'done'>('idle');
+	let wasNavigating = false;
+
+	$effect(() => {
+		// `navigating` is never null in Kit 3; `to` is set only while a navigation runs.
+		if (navigating.to) {
+			wasNavigating = true;
+			progress = 'loading';
+		} else if (wasNavigating) {
+			wasNavigating = false;
+			progress = 'done';
+			const timer = setTimeout(() => (progress = 'idle'), 320);
+			return () => clearTimeout(timer);
+		}
+	});
 
 	// After a deploy the old build's chunks are gone. Instead of failing to load the
 	// next page's module, switch to a full page load that picks up the new build.
@@ -48,6 +66,17 @@
 		document.body.classList.toggle('app-shell', appShell);
 	});
 </script>
+
+<div
+	class="nav-progress"
+	class:is-loading={progress === 'loading'}
+	class:is-done={progress === 'done'}
+	role="progressbar"
+	aria-label="Loading page"
+	aria-hidden={progress === 'idle'}
+>
+	<div class="nav-progress-fill"></div>
+</div>
 
 <SiteHeader />
 

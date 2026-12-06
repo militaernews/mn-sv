@@ -838,3 +838,47 @@ body.app-shell [data-mn-app] {
 		transform: none;
 	}
 }
+
+/* Navigation progress: a slim bar at the top that grows while the next page
+   loads, snaps to the end and hides. Purely decorative, never blocks clicks. */
+.nav-progress {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 70;
+	height: 3px;
+	pointer-events: none;
+	opacity: 0;
+}
+.nav-progress.is-loading,
+.nav-progress.is-done {
+	opacity: 1;
+}
+.nav-progress-fill {
+	height: 100%;
+	width: 0;
+	border-radius: 0 999px 999px 0;
+	background: linear-gradient(
+		90deg,
+		var(--accent),
+		color-mix(in srgb, var(--accent) 50%, var(--strong))
+	);
+	box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.nav-progress.is-loading .nav-progress-fill {
+	width: 85%;
+	transition: width 9s cubic-bezier(0.15, 0.6, 0.2, 1);
+}
+.nav-progress.is-done .nav-progress-fill {
+	width: 100%;
+	transition: width 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+	.nav-progress.is-loading .nav-progress-fill {
+		width: 50%;
+		transition: none;
+	}
+	.nav-progress.is-done .nav-progress-fill {
+		width: 100%;
+		transition: none;
+	}
+}
