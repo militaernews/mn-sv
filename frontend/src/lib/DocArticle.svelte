@@ -18,6 +18,7 @@
 	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { isDark } from './prefs.svelte.js';
+	import { recentDocs } from './recentDocs.svelte.js';
 	import type { Doc } from './server/content/docs.js';
 
 	let { docs, nav }: { docs: Record<'en' | 'de', Doc>; nav: DocMeta[] } = $props();
@@ -50,6 +51,11 @@
 	let copied = $state(false);
 	let linkCopied = $state(false);
 	let renders = 0;
+
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		recentDocs.add(doc.slug);
+	});
 
 	async function copyForLlm() {
 		try {
