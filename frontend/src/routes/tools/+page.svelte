@@ -8,6 +8,7 @@
 	import IconShuffle from '~icons/lucide/shuffle';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
+	import IconStar from '~icons/lucide/star';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { reveal } from '#lib/reveal.js';
@@ -15,12 +16,13 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { PROJECTS, type Project } from '#lib/projects.js';
 	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
+	import { favorites } from '#lib/favorites.svelte.js';
 
 	const lang = $derived(localeState.value);
 	const initialQ = page.url.searchParams.get('q') ?? '';
 	const initialFilter = page.url.searchParams.get('group');
-	let filter = $state<ToolGroupId | 'all'>(
-		initialFilter === 'site' || initialFilter === 'bots' || initialFilter === 'games' || initialFilter === 'more'
+	let filter = $state<ToolGroupId | 'all' | 'favorites'>(
+		initialFilter === 'site' || initialFilter === 'bots' || initialFilter === 'games' || initialFilter === 'more' || initialFilter === 'favorites'
 			? initialFilter
 			: 'all'
 	);
@@ -66,12 +68,16 @@
 	};
 	const shown = $derived(
 		groups
-			.filter((group) => filter === 'all' || group.id === filter)
-			.map((group) => ({ ...group, projects: group.projects.filter(matches) }))
+			.filter((group) => filter === 'all' || filter === 'favorites' || group.id === filter)
+			.map((group) => ({
+				...group,
+				projects: group.projects.filter((p) => matches(p) && (filter !== 'favorites' || favorites.has(p.id)))
+			}))
 			.filter((group) => group.projects.length > 0)
 	);
 	const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
 	const shownCount = $derived(shown.reduce((sum, group) => sum + group.projects.length, 0));
+	const favCount = $derived(favorites.count);
 	const wide = (projects: Project[]) => projects.length > 1;
 
 	$effect(() => {
@@ -174,6 +180,9 @@
 				<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
 					{m.toolsFilterAll()} <span class="count">{total}</span>
 				</button>
+				<button type="button" aria-pressed={filter === 'favorites'} onclick={() => (filter = 'favorites')}>
+					{m.toolsFavorites()} <span class="count">{favCount}</span>
+				</button>
 				{#each groups as group (group.id)}
 					<button
 						type="button"
@@ -203,8 +212,19 @@
 						: 'max-w-xl'}"
 				>
 					{#each group.projects as project, i (project.id)}
-						<li use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}>
+						<li class="relative" use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}>
 							<ProjectCard {project} {lang} features />
+							<button
+								type="button"
+								class="fav-btn absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+								class:is-fav={favorites.has(project.id)}
+								aria-label={favorites.has(project.id) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+								aria-pressed={favorites.has(project.id)}
+								title={favorites.has(project.id) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+								onclick={(e) => { e.preventDefault(); e.stopPropagation(); favorites.toggle(project.id); }}
+							>
+								<IconStar class="size-4 {favorites.has(project.id) ? 'fill-current' : ''}" aria-hidden="true" />
+							</button>
 						</li>
 					{/each}
 				</ul>
@@ -212,7 +232,7 @@
 		{/each}
 		{#if shown.length === 0}
 			<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]" use:reveal={{ y: 10 }}>
-				{m.toolsNoResults()}
+				{filter === 'favorites' && !q ? m.toolsNoFavorites() : m.toolsNoResults()}
 			</p>
 		{/if}
 
@@ -258,9 +278,32 @@
 		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
 	}
+	.fav-btn :global(svg) {
+		transition: transform 180ms ease, fill 180ms ease;
+	}
+	.fav-btn.is-fav {
+		color: #f5b301;
+		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
+		background: color-mix(in srgb, #f5b301 10%, var(--card));
+	}
+	.fav-btn.is-fav :global(svg) {
+		fill: currentColor;
+		animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
+	}
+	.fav-btn:hover :global(svg) {
+		transform: scale(1.12);
+	}
+	@keyframes fav-pop {
+		0% { transform: scale(0.7); }
+		60% { transform: scale(1.25); }
+		100% { transform: scale(1); }
+	}
 	@media (prefers-reduced-motion: reduce) {
-		.filters button {
+		.filters button,
+		.fav-btn,
+		.fav-btn :global(svg) {
 			transition: none;
+			animation: none;
 		}
 	}
 </style>
