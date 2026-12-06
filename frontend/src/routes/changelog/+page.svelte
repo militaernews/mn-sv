@@ -16,6 +16,7 @@
 	const title = $derived(s('changelogTitle'));
 	const description = $derived(s('changelogText'));
 	let copied = $state(false);
+	let scope = $state('all');
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -33,12 +34,25 @@
 		geo: 'Geo',
 		fwd: 'Fwd'
 	};
-	const scopeLabel = (scope: string) =>
-		scope === 'general'
+	const scopeLabel = (name: string) =>
+		name === 'general'
 			? s('changelogScopeGeneral')
-			: scope === 'bots'
+			: name === 'bots'
 				? s('changelogScopeBots')
-				: (SCOPE_NAMES[scope] ?? scope);
+				: (SCOPE_NAMES[name] ?? name);
+
+	const allScopes = $derived.by(() => {
+		const seen = new Set<string>();
+		for (const r of data.releases) for (const g of r.scopes) seen.add(g.scope);
+		return [...seen];
+	});
+	const filteredReleases = $derived(
+		scope === 'all'
+			? data.releases
+			: data.releases
+				.map((r) => ({ ...r, scopes: r.scopes.filter((g) => g.scope === scope) }))
+				.filter((r) => r.scopes.length > 0)
+	);
 </script>
 
 {#key localeState.value}
@@ -70,8 +84,19 @@
 			</button>
 		</div>
 
+		<div class="filters mt-6" role="group" aria-label={s('changelogFilterLabel') || 'Filter'}>
+			<button type="button" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>
+				{m.toolsFilterAll()}
+			</button>
+			{#each allScopes as name (name)}
+				<button type="button" aria-pressed={scope === name} onclick={() => (scope = name)}>
+					{scopeLabel(name)}
+				</button>
+			{/each}
+		</div>
+
 		<div class="mt-8 space-y-5">
-			{#each data.releases as release, i (release.date)}
+			{#each filteredReleases as release, i (release.date)}
 				<section
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
 					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] sm:p-6"
@@ -110,8 +135,42 @@
 					</div>
 				</section>
 			{/each}
+			{#if filteredReleases.length === 0}
+				<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]">{m.toolsNoResults()}</p>
+			{/if}
 		</div>
 
 		<SiteFooter />
 	</main>
 {/key}
+
+<style>
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.filters button {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding: 0 1rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--strong);
+		transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+	}
+	.filters button:hover { border-color: var(--accent); }
+	.filters button[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.filters button { transition: none; }
+	}
+</style>
