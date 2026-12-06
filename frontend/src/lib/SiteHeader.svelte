@@ -10,6 +10,7 @@
 	import IconMenu from '~icons/lucide/menu';
 	import IconSettings from '~icons/lucide/settings';
 	import IconShield from '~icons/lucide/shield';
+	import IconSearch from '~icons/lucide/search';
 	import IconUser from '~icons/lucide/user-round';
 	import IconX from '~icons/lucide/x';
 	import { m } from './paraglide/messages.js';
@@ -175,6 +176,15 @@
 			</nav>
 
 			<div class="ml-auto flex items-center gap-1.5">
+				<button
+					type="button"
+					class="icon-button grid"
+					title={m.cmdPalette() + ' (Ctrl+K)'}
+					aria-label={m.cmdPalette()}
+					onclick={() => window.dispatchEvent(new Event('open-command-palette'))}
+				>
+					<IconSearch class="size-4" aria-hidden="true" />
+				</button>
 				{#if viewer.isAdmin}
 					<a
 						href="/admin"
