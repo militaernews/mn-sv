@@ -10,6 +10,7 @@
 	import IconCheck from '~icons/lucide/check';
 	import IconStar from '~icons/lucide/star';
 	import { goto } from '$app/navigation';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { flip } from 'svelte/animate';
 	import { reveal } from '#lib/reveal.js';
@@ -21,8 +22,10 @@
 	import { favorites } from '#lib/favorites.svelte.js';
 
 	const lang = $derived(localeState.value);
-	const initialQ = page.url.searchParams.get('q') ?? '';
-	const initialFilter = page.url.searchParams.get('group');
+	// Search params are unavailable while prerendering the page to a static file.
+	const initialParams = browser ? page.url.searchParams : new URLSearchParams();
+	const initialQ = initialParams.get('q') ?? '';
+	const initialFilter = initialParams.get('group');
 	let filter = $state<ToolGroupId | 'all' | 'favorites'>(
 		initialFilter === 'site' ||
 			initialFilter === 'bots' ||

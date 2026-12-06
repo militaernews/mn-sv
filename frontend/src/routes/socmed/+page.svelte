@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import IconArrowRight from '~icons/lucide/arrow-right';
@@ -34,7 +35,8 @@
 
 	let term = $state('');
 	let platform = $state(DEFAULT_QUICK_PLATFORM);
-	let filter = $state(page.url.searchParams.get('q') ?? '');
+	// Search params are unavailable while prerendering the page to a static file.
+	let filter = $state(browser ? (page.url.searchParams.get('q') ?? '') : '');
 	let showAll = $state(false);
 	let lastPageId = $state<string | null>(null);
 	let filterInput = $state<HTMLInputElement>();

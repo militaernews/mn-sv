@@ -12,6 +12,7 @@
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { goto } from '$app/navigation';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { reveal } from './reveal.js';
 	import { groupDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
@@ -25,8 +26,10 @@
 
 	let { nav }: { nav: DocMeta[] } = $props();
 
-	let q = $state(page.url.searchParams.get('q') ?? '');
-	const initialSection = page.url.searchParams.get('section') ?? 'all';
+	// Search params are unavailable while prerendering the page to a static file.
+	const initialParams = browser ? page.url.searchParams : new URLSearchParams();
+	let q = $state(initialParams.get('q') ?? '');
+	const initialSection = initialParams.get('section') ?? 'all';
 	let section = $state<'all' | DocSectionId | 'favorites'>(
 		initialSection === 'start' ||
 			initialSection === 'tools' ||
