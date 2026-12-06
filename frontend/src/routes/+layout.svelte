@@ -19,10 +19,13 @@
 
 	$effect(() => {
 		// `navigating` is never null in Kit 3; `to` is set only while a navigation runs.
-		if (navigating.to) {
+		const to = navigating.to;
+		// Query/hash-only updates (a search syncing to the URL) are not page loads.
+		const isPageLoad = !!to && to.url.pathname !== navigating.from?.url.pathname;
+		if (isPageLoad) {
 			wasNavigating = true;
 			progress = 'loading';
-		} else if (wasNavigating) {
+		} else if (wasNavigating && !to) {
 			wasNavigating = false;
 			progress = 'done';
 			const timer = setTimeout(() => (progress = 'idle'), 320);
@@ -71,9 +74,7 @@
 	class="nav-progress"
 	class:is-loading={progress === 'loading'}
 	class:is-done={progress === 'done'}
-	role="progressbar"
-	aria-label="Loading page"
-	aria-hidden={progress === 'idle'}
+	aria-hidden="true"
 >
 	<div class="nav-progress-fill"></div>
 </div>
