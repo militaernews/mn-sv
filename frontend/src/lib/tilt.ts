@@ -43,7 +43,12 @@ export function tilt(node: HTMLElement, options: TiltOptions = {}) {
 			rx += vx;
 			ry += vy;
 		}
-		const moving = hovering || Math.abs(rx) > 0.01 || Math.abs(ry) > 0.01 || Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01;
+		const moving =
+			hovering ||
+			Math.abs(rx) > 0.01 ||
+			Math.abs(ry) > 0.01 ||
+			Math.abs(vx) > 0.01 ||
+			Math.abs(vy) > 0.01;
 		if (moving) {
 			node.style.transform = `perspective(${opts.perspective}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) scale(${hovering ? opts.scale : 1 + (opts.scale - 1) * Math.max(0, 1 - Math.hypot(rx, ry) / opts.max)})`;
 			raf = requestAnimationFrame(frame);

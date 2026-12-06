@@ -53,8 +53,8 @@
 		scope === 'all'
 			? data.releases
 			: data.releases
-				.map((r) => ({ ...r, scopes: r.scopes.filter((g) => g.scope === scope) }))
-				.filter((r) => r.scopes.length > 0)
+					.map((r) => ({ ...r, scopes: r.scopes.filter((g) => g.scope === scope) }))
+					.filter((r) => r.scopes.length > 0)
 	);
 	const visibleReleases = $derived(showAll ? filteredReleases : filteredReleases.slice(0, PAGE));
 	const hasMore = $derived(filteredReleases.length > PAGE);
@@ -120,7 +120,9 @@
 									url.hash = `release-${release.date}`;
 									await navigator.clipboard.writeText(url.toString());
 									copiedDate = release.date;
-									setTimeout(() => { if (copiedDate === release.date) copiedDate = ''; }, 1800);
+									setTimeout(() => {
+										if (copiedDate === release.date) copiedDate = '';
+									}, 1800);
 								} catch {}
 							}}
 						>
@@ -165,7 +167,11 @@
 				</section>
 			{/each}
 			{#if filteredReleases.length === 0}
-				<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]">{m.toolsNoResults()}</p>
+				<p
+					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
+				>
+					{m.toolsNoResults()}
+				</p>
 			{/if}
 		</div>
 		{#if hasMore}
@@ -176,7 +182,9 @@
 					onclick={() => (showAll = !showAll)}
 				>
 					{showAll ? s('changelogShowLess') : s('changelogShowMore')}
-					<span class="rounded-full bg-[var(--bg-2)] px-2 py-0.5 text-xs tabular-nums">{filteredReleases.length}</span>
+					<span class="rounded-full bg-[var(--bg-2)] px-2 py-0.5 text-xs tabular-nums"
+						>{filteredReleases.length}</span
+					>
 				</button>
 			</div>
 		{/if}
@@ -203,15 +211,22 @@
 		font-size: 0.875rem;
 		font-weight: 700;
 		color: var(--strong);
-		transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease,
+			color 150ms ease;
 	}
-	.filters button:hover { border-color: var(--accent); }
+	.filters button:hover {
+		border-color: var(--accent);
+	}
 	.filters button[aria-pressed='true'] {
 		border-color: var(--accent);
 		background: var(--accent);
 		color: var(--accent-ink);
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.filters button { transition: none; }
+		.filters button {
+			transition: none;
+		}
 	}
 </style>

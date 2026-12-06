@@ -8,7 +8,9 @@ function read(): string[] {
 		const raw = localStorage.getItem(KEY);
 		if (!raw) return [];
 		const v = JSON.parse(raw);
-		return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, MAX) : [];
+		return Array.isArray(v)
+			? v.filter((x): x is string => typeof x === 'string').slice(0, MAX)
+			: [];
 	} catch {
 		return [];
 	}

@@ -30,9 +30,7 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 			? `opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) ${opts.delay}ms, transform 520ms cubic-bezier(0.22, 1, 0.36, 1) ${opts.delay}ms`
 			: 'none';
 		node.style.opacity = visible ? '1' : '0';
-		node.style.transform = visible
-			? 'none'
-			: `translateY(${opts.y}px) scale(${opts.scale})`;
+		node.style.transform = visible ? 'none' : `translateY(${opts.y}px) scale(${opts.scale})`;
 	};
 
 	if (reduced() || typeof IntersectionObserver === 'undefined') {

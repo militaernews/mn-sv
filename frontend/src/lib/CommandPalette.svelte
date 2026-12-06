@@ -77,13 +77,21 @@
 			active = Math.max(active - 1, 0);
 		} else if (e.key === 'Enter') {
 			const item = items[active];
-			if (item) { e.preventDefault(); go(item); }
+			if (item) {
+				e.preventDefault();
+				go(item);
+			}
 		}
 	}
 
 	function isTypingTarget(target: EventTarget | null) {
 		const tag = (target as HTMLElement | null)?.tagName?.toLowerCase();
-		return tag === 'input' || tag === 'textarea' || tag === 'select' || !!(target as HTMLElement | null)?.isContentEditable;
+		return (
+			tag === 'input' ||
+			tag === 'textarea' ||
+			tag === 'select' ||
+			!!(target as HTMLElement | null)?.isContentEditable
+		);
 	}
 
 	$effect(() => {
@@ -102,7 +110,15 @@
 
 {#if open}
 	<div class="cp-backdrop" role="presentation" onclick={hide}>
-		<div class="cp" role="dialog" aria-modal="true" aria-label={m.cmdPalette()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+		<div
+			class="cp"
+			role="dialog"
+			aria-modal="true"
+			aria-label={m.cmdPalette()}
+			tabindex="-1"
+			onclick={(e) => e.stopPropagation()}
+			onkeydown={(e) => e.stopPropagation()}
+		>
 			<label class="cp-input-row">
 				<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 				<input
@@ -175,8 +191,14 @@
 		animation: cp-in 160ms ease-out;
 	}
 	@keyframes cp-in {
-		from { opacity: 0; transform: translateY(-8px) scale(0.985); }
-		to { opacity: 1; transform: translateY(0) scale(1); }
+		from {
+			opacity: 0;
+			transform: translateY(-8px) scale(0.985);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
 	}
 	.cp-input-row {
 		display: flex;
@@ -193,8 +215,11 @@
 		font-size: 0.95rem;
 		outline: none;
 	}
-	.cp-input::placeholder { color: var(--muted); }
-	.cp-kbd, .cp-foot kbd {
+	.cp-input::placeholder {
+		color: var(--muted);
+	}
+	.cp-kbd,
+	.cp-foot kbd {
 		border: 1px solid var(--line);
 		border-bottom-width: 2px;
 		border-radius: 0.35rem;
@@ -229,7 +254,8 @@
 		cursor: pointer;
 		transition: background-color 120ms ease;
 	}
-	.cp-item:hover, .cp-item.is-active {
+	.cp-item:hover,
+	.cp-item.is-active {
 		background: var(--accent-soft);
 	}
 	.cp-icon {
@@ -242,7 +268,10 @@
 		background: var(--card);
 		color: var(--accent);
 	}
-	.cp-body { min-width: 0; flex: 1; }
+	.cp-body {
+		min-width: 0;
+		flex: 1;
+	}
 	.cp-title {
 		display: block;
 		font-size: 0.88rem;
@@ -275,5 +304,9 @@
 		font-size: 0.72rem;
 		color: var(--muted);
 	}
-	.cp-foot span { display: inline-flex; align-items: center; gap: 0.35rem; }
+	.cp-foot span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
 </style>

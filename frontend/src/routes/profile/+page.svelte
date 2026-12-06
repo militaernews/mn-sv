@@ -24,7 +24,8 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const card = 'rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent)_25%,var(--line))] hover:shadow-md sm:p-6';
+	const card =
+		'rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent)_25%,var(--line))] hover:shadow-md sm:p-6';
 	const heading = 'flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]';
 	const primary =
 		'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110 disabled:opacity-50';

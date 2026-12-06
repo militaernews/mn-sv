@@ -30,7 +30,10 @@
 					<h2 class="text-lg font-extrabold text-[var(--strong)]">{group.label}</h2>
 					<ul class="mt-3 grid gap-3">
 						{#each items as item, i}
-							<li class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent)_25%,var(--line))] hover:shadow-md" use:reveal={{ y: 12, delay: Math.min(i * 30, 150) }}>
+							<li
+								class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent)_25%,var(--line))] hover:shadow-md"
+								use:reveal={{ y: 12, delay: Math.min(i * 30, 150) }}
+							>
 								<div class="flex flex-wrap items-center gap-2">
 									<a
 										href={item.url}

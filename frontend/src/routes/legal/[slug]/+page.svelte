@@ -37,7 +37,10 @@
 			{notice}
 		</div>
 
-		<article use:reveal={{ y: 14, delay: 80 }} class="doc mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6">
+		<article
+			use:reveal={{ y: 14, delay: 80 }}
+			class="doc mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+		>
 			{@html data.docs[localeState.value]}
 			<p class="mt-8 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
 				{s('legalUpdated')}: {formatDate(LAST_UPDATED)}
