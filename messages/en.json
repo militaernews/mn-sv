@@ -689,6 +689,7 @@
 	"cmdPaletteOpen": "open",
 	"cmdPaletteClose": "close",
 	"docsNoResults": "No docs match your search.",
+	"docsNoFavorites": "No favorite docs yet. Tap the star on a guide to save it here.",
 	"docsStartHere": "New here? Start with",
 	"docsNav": "Docs navigation",
 	"docsBreadcrumb": "Breadcrumb",

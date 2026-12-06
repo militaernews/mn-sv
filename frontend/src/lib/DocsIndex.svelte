@@ -6,6 +6,7 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import IconShuffle from '~icons/lucide/shuffle';
+	import IconStar from '~icons/lucide/star';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
@@ -18,14 +19,15 @@
 	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { recentDocs } from './recentDocs.svelte.js';
+	import { docFavorites } from './docFavorites.svelte.js';
 	import { onMount } from 'svelte';
 
 	let { nav }: { nav: DocMeta[] } = $props();
 
 	let q = $state(page.url.searchParams.get('q') ?? '');
 	const initialSection = page.url.searchParams.get('section') ?? 'all';
-	let section = $state<'all' | DocSectionId>(
-		initialSection === 'start' || initialSection === 'tools' || initialSection === 'bots' || initialSection === 'developers' || initialSection === 'help'
+	let section = $state<'all' | DocSectionId | 'favorites'>(
+		initialSection === 'start' || initialSection === 'tools' || initialSection === 'bots' || initialSection === 'developers' || initialSection === 'help' || initialSection === 'favorites'
 			? initialSection
 			: 'all'
 	);
@@ -48,10 +50,11 @@
 	}
 	const lang = $derived(localeState.value);
 	const groups = $derived(groupDocs(nav));
-	onMount(() => { recentDocs.ensureLoaded(); });
+	onMount(() => { recentDocs.ensureLoaded(); docFavorites.ensureLoaded(); });
 	const recentPages = $derived(
 		recentDocs.ids.map((slug) => nav.find((p) => p.slug === slug)).filter((p): p is DocMeta => !!p).slice(0, 4)
 	);
+	const favCount = $derived(docFavorites.count);
 	const first = $derived(groups[0]?.docs[0]);
 	const needle = $derived(q.trim().toLowerCase());
 	const filtered = $derived(
@@ -59,7 +62,8 @@
 			.map((g) => ({
 				...g,
 				docs: g.docs.filter((d) => {
-					if (section !== 'all' && g.id !== section) return false;
+					if (section === 'favorites' && !docFavorites.has(d.slug)) return false;
+					if (section !== 'all' && section !== 'favorites' && g.id !== section) return false;
 					if (!needle) return true;
 					const t = d.text[lang];
 					return (
@@ -182,6 +186,9 @@
 				<button type="button" class="inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]" aria-pressed={section === 'all'} onclick={() => (section = 'all')}>
 					{m.toolsFilterAll()}
 				</button>
+				<button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]" aria-pressed={section === 'favorites'} onclick={() => (section = 'favorites')}>
+					{m.toolsFavorites()} <span class="opacity-70">{favCount}</span>
+				</button>
 				{#each groups as g (g.id)}
 					<button type="button" class="inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]" aria-pressed={section === g.id} onclick={() => (section = g.id)}>
 						{SECTION_TEXT[g.id].title()}
@@ -219,10 +226,10 @@
 					</div>
 					<ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{#each group.docs as doc, i (doc.slug)}
-							<li use:reveal={{ y: 16, delay: Math.min(i * 45, 180) }}>
+							<li class="relative" use:reveal={{ y: 16, delay: Math.min(i * 45, 180) }}>
 								<a
 									href={doc.href}
-									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 pr-12 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
 								>
 									{#if doc.bot}
 										<LoadingImage
@@ -262,6 +269,17 @@
 										</span>
 									</span>
 								</a>
+								<button
+									type="button"
+									class="fav-btn absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+									class:is-fav={docFavorites.has(doc.slug)}
+									aria-label={docFavorites.has(doc.slug) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+									aria-pressed={docFavorites.has(doc.slug)}
+									title={docFavorites.has(doc.slug) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
+									onclick={(e) => { e.preventDefault(); e.stopPropagation(); docFavorites.toggle(doc.slug); }}
+								>
+									<IconStar class="size-4 {docFavorites.has(doc.slug) ? 'fill-current' : ''}" aria-hidden="true" />
+								</button>
 							</li>
 						{/each}
 					</ul>
@@ -269,7 +287,7 @@
 			{/each}
 			{#if filtered.length === 0}
 				<p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]">
-					{m.docsNoResults()}
+					{section === 'favorites' && !q ? m.docsNoFavorites() : m.docsNoResults()}
 				</p>
 			{/if}
 		</nav>
@@ -277,3 +295,29 @@
 		<SiteFooter />
 	</main>
 {/key}
+
+<style>
+	.fav-btn :global(svg) {
+		transition: transform 180ms ease, fill 180ms ease;
+	}
+	.fav-btn.is-fav {
+		color: #f5b301;
+		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
+		background: color-mix(in srgb, #f5b301 10%, var(--card));
+	}
+	.fav-btn.is-fav :global(svg) {
+		fill: currentColor;
+		animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
+	}
+	.fav-btn:hover :global(svg) {
+		transform: scale(1.12);
+	}
+	@keyframes fav-pop {
+		0% { transform: scale(0.7); }
+		60% { transform: scale(1.25); }
+		100% { transform: scale(1); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.fav-btn, .fav-btn :global(svg) { transition: none; animation: none; }
+	}
+</style>

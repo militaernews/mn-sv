@@ -689,6 +689,7 @@
 	"cmdPaletteOpen": "öffnen",
 	"cmdPaletteClose": "schließen",
 	"docsNoResults": "Keine passenden Doku-Seiten gefunden.",
+	"docsNoFavorites": "Noch keine Lieblings-Dokus. Tippe auf den Stern bei einer Anleitung, um sie hier zu speichern.",
 	"docsStartHere": "Neu hier? Fang an mit",
 	"docsNav": "Doku-Navigation",
 	"docsBreadcrumb": "Pfad",
