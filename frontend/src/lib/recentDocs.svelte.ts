@@ -32,9 +32,17 @@ class RecentDocsStore {
 	}
 
 	add(slug: string) {
-		this.ensureLoaded();
-		this.ids = [slug, ...this.ids.filter((x) => x !== slug)].slice(0, MAX);
-		write(this.ids);
+		if (typeof window === 'undefined') return;
+		const current = read();
+		const next = [slug, ...current.filter((x) => x !== slug)].slice(0, MAX);
+		const same = current.length === next.length && current.every((v, i) => v === next[i]);
+		this.#loaded = true;
+		if (!same) {
+			this.ids = next;
+			write(next);
+		} else if (this.ids.length === 0) {
+			this.ids = current;
+		}
 	}
 }
 
