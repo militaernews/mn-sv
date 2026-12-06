@@ -9,10 +9,12 @@
 	import { reveal } from './reveal.js';
 	import { tilt } from './tilt.js';
 	import { magnetic } from './magnetic.js';
+	import { countup } from './countup.js';
 	import { m } from './paraglide/messages.js';
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
+	import { DOCS } from './docs.js';
 	import { featuredFirst } from './toolGroups.js';
 	import { CHANGELOG } from './changelog.js';
 	import { formatDate } from './date.js';
@@ -32,6 +34,8 @@
 	const more = $derived(showAllMore ? rest : rest.slice(0, MORE_SHOWN));
 	const latest = CHANGELOG[0];
 	const latestItems = latest?.changes.slice(0, 3) ?? [];
+	const botCount = PROJECTS.filter((p) => p.kind === 'bot').length;
+	const docCount = DOCS.length;
 	onMount(() => { recentTools.ensureLoaded(); favorites.ensureLoaded(); });
 	const recentProjects = $derived(
 		recentTools.ids.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is (typeof PROJECTS)[number] => !!p).slice(0, 4)
@@ -98,6 +102,20 @@
 						<IconShuffle class="size-4" aria-hidden="true" />
 						{m.toolsRandom()}
 					</button>
+				</div>
+				<div class="mt-8 grid max-w-md grid-cols-3 gap-4" use:reveal={{ y: 14, delay: 220 }}>
+					<div>
+						<p class="stat-num" use:countup={{ value: listed.length }}>0</p>
+						<p class="stat-label">{m.navTools()}</p>
+					</div>
+					<div>
+						<p class="stat-num" use:countup={{ value: botCount }}>0</p>
+						<p class="stat-label">{m.uiBotsTitle()}</p>
+					</div>
+					<div>
+						<p class="stat-num" use:countup={{ value: docCount }}>0</p>
+						<p class="stat-label">{m.navDocs()}</p>
+					</div>
 				</div>
 			</div>
 		</header>
@@ -535,6 +553,20 @@
 		0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
 		70% { box-shadow: 0 0 0 7px transparent; }
 		100% { box-shadow: 0 0 0 0 transparent; }
+	}
+	.stat-num {
+		font-size: clamp(1.5rem, 4vw, 2rem);
+		font-weight: 900;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		color: var(--strong);
+		font-variant-numeric: tabular-nums;
+	}
+	.stat-label {
+		margin-top: 0.35rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--muted);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.radar .sweep,
