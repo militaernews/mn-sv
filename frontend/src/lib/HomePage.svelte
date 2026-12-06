@@ -2,6 +2,7 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconBook from '~icons/lucide/book-open';
 	import IconLayoutGrid from '~icons/lucide/layout-grid';
+	import IconShuffle from '~icons/lucide/shuffle';
 	import ProjectCard from './ProjectCard.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
@@ -81,6 +82,18 @@
 						<IconBook class="size-4" aria-hidden="true" />
 						{m.uiAboutCta()}
 					</a>
+					<button
+						type="button"
+						class="cta-quiet"
+						use:magnetic={{ strength: 4 }}
+						onclick={() => {
+							const pick = listed[Math.floor(Math.random() * listed.length)];
+							if (pick) window.location.href = pick.href;
+						}}
+					>
+						<IconShuffle class="size-4" aria-hidden="true" />
+						{m.toolsRandom()}
+					</button>
 				</div>
 			</div>
 		</header>
