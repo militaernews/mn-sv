@@ -3,6 +3,7 @@
 	import IconBook from '~icons/lucide/book-open';
 	import IconLayoutGrid from '~icons/lucide/layout-grid';
 	import IconShuffle from '~icons/lucide/shuffle';
+	import IconX from '~icons/lucide/x';
 	import ProjectCard from './ProjectCard.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
@@ -166,9 +167,19 @@
 
 		{#if recentProjects.length > 0}
 			<section aria-labelledby="recent-title" class="mt-10 scroll-mt-24">
-				<div class="section-head" use:reveal={{ y: 16 }}>
-					<h2 id="recent-title">{m.homeRecentTitle()}</h2>
-					<p>{m.homeRecentText()}</p>
+				<div class="section-head flex flex-wrap items-end justify-between gap-3" use:reveal={{ y: 16 }}>
+					<div>
+						<h2 id="recent-title">{m.homeRecentTitle()}</h2>
+						<p>{m.homeRecentText()}</p>
+					</div>
+					<button
+						type="button"
+						class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						onclick={() => recentTools.clear()}
+					>
+						<IconX class="size-3.5" aria-hidden="true" />
+						{m.homeRecentClear()}
+					</button>
 				</div>
 				<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 					{#each recentProjects as project, i (project.id)}
