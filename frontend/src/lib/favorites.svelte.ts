@@ -1,0 +1,40 @@
+/** Local favorite tool ids (browser-only, persisted). */
+const KEY = 'mn:favorites:v1';
+
+function read(): string[] {
+	if (typeof window === 'undefined') return [];
+	try {
+		const raw = localStorage.getItem(KEY);
+		if (!raw) return [];
+		const v = JSON.parse(raw);
+		return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+	} catch {
+		return [];
+	}
+}
+
+function write(ids: string[]) {
+	if (typeof window === 'undefined') return;
+	try {
+		localStorage.setItem(KEY, JSON.stringify(ids));
+	} catch {}
+}
+
+class FavoritesStore {
+	ids = $state<string[]>(read());
+
+	has(id: string) {
+		return this.ids.includes(id);
+	}
+
+	toggle(id: string) {
+		this.ids = this.has(id) ? this.ids.filter((x) => x !== id) : [...this.ids, id];
+		write(this.ids);
+	}
+
+	get count() {
+		return this.ids.length;
+	}
+}
+
+export const favorites = new FavoritesStore();
