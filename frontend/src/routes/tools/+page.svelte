@@ -147,6 +147,16 @@
 					<IconShuffle class="size-4" aria-hidden="true" />
 					{m.toolsRandom()}
 				</button>
+				{#if filter === 'favorites' && favCount > 0}
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-red-400 hover:text-red-500"
+						onclick={() => { favorites.clear(); }}
+					>
+						<IconX class="size-4" aria-hidden="true" />
+						{m.toolsFavoritesClear()}
+					</button>
+				{/if}
 				{#if q || filter !== 'all'}
 					<button
 						type="button"

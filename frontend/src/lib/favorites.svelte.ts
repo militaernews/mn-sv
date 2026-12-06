@@ -40,6 +40,11 @@ class FavoritesStore {
 		write(this.ids);
 	}
 
+	clear() {
+		this.ids = [];
+		write(this.ids);
+	}
+
 	get count() {
 		return this.ids.length;
 	}
