@@ -44,6 +44,12 @@ class RecentStore {
 			this.ids = current;
 		}
 	}
+
+	clear() {
+		this.ids = [];
+		this.#loaded = true;
+		write(this.ids);
+	}
 }
 
 export const recentTools = new RecentStore();
