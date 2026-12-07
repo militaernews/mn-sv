@@ -1,9 +1,13 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import ChannelCard from '#lib/newsmix/components/ChannelCard.svelte';
 	import { full } from '#lib/newsmix/format.js';
+	import { sortChannels, type ChannelSort } from '#lib/newsmix/sortChannels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -16,6 +20,23 @@
 		{ value: 'name', label: m.nmLanguageSortName() }
 	]);
 	const path = $derived(`/newsmix/language/${encodeURIComponent(data.language)}`);
+
+	// Sorting happens here, not on the server: the list is already loaded.
+	let sort = $state<ChannelSort>(untrack(() => data.sort));
+	const channels = $derived(sortChannels(data.channels, sort));
+
+	// Deep links and back/forward keep the buttons in step with the URL.
+	$effect(() => {
+		sort = data.sort;
+	});
+
+	/** Re-sorts instantly and makes the choice shareable through the URL. */
+	function setSort(value: ChannelSort) {
+		sort = value;
+		const url = new URL(page.url.href);
+		url.searchParams.set('sort', value);
+		void goto(url.href, { state: page.state, shallow: true, replace: true });
+	}
 </script>
 
 <SeoHead
@@ -56,21 +77,22 @@
 
 	<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={m.nmSortLabel()}>
 		<span class="mr-1 text-xs font-semibold text-base-content/60">{m.nmSortLabel()}</span>
-		{#each sorts as sort (sort.value)}
-			<a
-				href="?sort={sort.value}"
-				class="btn rounded-full transition-colors btn-xs {data.sort === sort.value
+		{#each sorts as sortOption (sortOption.value)}
+			<button
+				type="button"
+				class="btn rounded-full transition-colors btn-xs {sort === sortOption.value
 					? 'btn-primary'
 					: 'btn-ghost'}"
-				aria-current={data.sort === sort.value ? 'true' : undefined}
+				aria-current={sort === sortOption.value ? 'true' : undefined}
+				onclick={() => setSort(sortOption.value as ChannelSort)}
 			>
-				{sort.label}
-			</a>
+				{sortOption.label}
+			</button>
 		{/each}
 	</div>
 
 	<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
-		{#each data.channels as channel, index (channel.channelId)}
+		{#each channels as channel, index (channel.channelId)}
 			<ChannelCard {channel} index={index % 40} />
 		{/each}
 	</ul>

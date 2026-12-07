@@ -1,0 +1,41 @@
+import { describe, expect, test } from 'bun:test';
+import { isChannelSort, sortChannels } from '#lib/newsmix/sortChannels.js';
+
+const rows = [
+	{ name: 'Beta', cited: 5, posts: 100, subscribers: 8_000 },
+	{ name: 'alpha', cited: 30, posts: 40, subscribers: null },
+	{ name: 'Gamma', cited: 12, posts: 250, subscribers: 5_000 }
+];
+
+const names = (sort: Parameters<typeof sortChannels>[1]) =>
+	sortChannels(rows, sort).map((row) => row.name);
+
+describe('channel sorting', () => {
+	test('accepts only the known sort values', () => {
+		expect(isChannelSort('cited')).toBe(true);
+		expect(isChannelSort('whatever')).toBe(false);
+	});
+
+	test('sorts by each figure, best first', () => {
+		expect(names('subscribers')).toEqual(['Beta', 'Gamma', 'alpha']);
+		expect(names('cited')).toEqual(['alpha', 'Gamma', 'Beta']);
+		expect(names('posts')).toEqual(['Gamma', 'Beta', 'alpha']);
+	});
+
+	test('sorts names case-insensitively', () => {
+		expect(names('name')).toEqual(['alpha', 'Beta', 'Gamma']);
+	});
+
+	test('breaks ties by citations, then name, and leaves the input alone', () => {
+		const tied = [
+			{ name: 'Zeta', cited: 1, posts: 10, subscribers: 100 },
+			{ name: 'Eta', cited: 9, posts: 10, subscribers: 100 }
+		];
+		expect(sortChannels(tied, 'posts').map((row) => row.name)).toEqual(['Eta', 'Zeta']);
+		expect(tied.map((row) => row.name)).toEqual(['Zeta', 'Eta']);
+	});
+
+	test('sinks channels without subscribers', () => {
+		expect(sortChannels(rows, 'subscribers').at(-1)?.name).toBe('alpha');
+	});
+});
