@@ -61,3 +61,9 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
       in production, and debug detail is only built when enabled. Debug shows backend timings and
       cache hits and misses.
 - [x] `RUST_LOG` for the Rust services and `LOG_LEVEL` for the tg-nn collector and processor.
+
+## Infrastructure
+
+- [ ] **Move the Newsmix database and the viz object storage to the app server.** Dump the
+      database, copy the S3 bucket, repoint the `.env` files and restart the services. Waiting on
+      operator access (an SSH key or a sudo password) to be provisioned.
