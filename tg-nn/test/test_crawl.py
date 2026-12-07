@@ -87,10 +87,14 @@ def test_engagement_reading_and_window():
 
 
 def test_backfill_horizon():
-    from bot.collector.backfill import stops_at
+    from bot.collector.backfill import horizon, stops_at
 
     assert stops_at(100, 200)
     assert not stops_at(200, 200)
+    # The default reads every source back to its first post.
+    assert horizon(1_000_000, 0) == 0
+    assert horizon(1_000_000, -1) == 0
+    assert horizon(1_000_000, 2) == 1_000_000 - 2 * 86400
 
 
 def test_badges():

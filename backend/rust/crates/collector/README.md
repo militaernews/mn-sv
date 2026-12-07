@@ -30,8 +30,9 @@ Each instance:
   opens to the same channel, rechecked weekly. Each run is recorded in `mn_collector_runs`.
 - **Engagement sampler** (every 2 h): the 24-hour reading of every post of the last day in the
   account's joined sources.
-- **History backfill**: reads each joined source back `BACKFILL_DAYS` days, 500 posts per visit
-  and channel, round robin. It resumes from `mn_source_backfill` after a restart.
+- **History backfill**: reads each joined source back to its first post (`BACKFILL_DAYS`
+  bounds the depth), 500 posts per visit and channel, round robin. It resumes from
+  `mn_source_backfill` after a restart.
 - **viz ingest** (optional, `VIZ_*`): the photo or video of every new post (and of each album
   part) goes to viz's `POST /api/ingest` once the post is stored, so it can be found in viz's
   `newsmix` collection. Stickers, GIFs and files are skipped. One background worker downloads at
@@ -60,7 +61,7 @@ The tables and columns are the same as in the Python collector. The DDL is idemp
 | `CRAWL_OFF`                             | `0`              | `1` disables the daily crawl                                                   |
 | `CRAWL_INTERVAL_HOURS`                  | `24`             | time between crawl runs                                                        |
 | `BACKFILL_OFF`                          | `0`              | `1` disables the history backfill                                              |
-| `BACKFILL_DAYS`                         | `365`            | how far back the backfill reads                                                |
+| `BACKFILL_DAYS`                         | `0`              | how far back the backfill reads; `0` reads the whole history                  |
 | `COLLECTOR_CRAWL_UNASSIGNED`            | `0`              | **one instance only**: also crawl sources with no running account              |
 | `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                    |
 | `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                 |
