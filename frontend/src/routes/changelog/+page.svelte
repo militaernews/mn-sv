@@ -10,6 +10,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
+	import { highlight } from '#lib/highlight.js';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -86,6 +87,11 @@
 		if (el instanceof HTMLDetailsElement) el.open = true;
 	});
 </script>
+
+{#snippet hi(value: string)}
+	{#each highlight(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
+			>{:else}{seg.text}{/if}{/each}
+{/snippet}
 
 {#key localeState.value}
 	<SeoHead {title} {description} path="/changelog" />
@@ -166,7 +172,7 @@
 								{formatDate(release.date)}
 							</span>
 							<span class="mt-0.5 line-clamp-2 block text-base font-extrabold text-[var(--strong)]">
-								{release.title ?? release.first}
+								{@render hi(release.title ?? release.first)}
 							</span>
 						</h2>
 						<IconChevronDown
@@ -220,7 +226,7 @@
 													class="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--muted)] marker:text-[var(--accent)]"
 												>
 													{#each kindGroup.changes as change (change.text)}
-														<li>{change.text}</li>
+														<li>{@render hi(change.text)}</li>
 													{/each}
 												</ul>
 											</div>
@@ -265,6 +271,12 @@
 		.release::details-content {
 			transition: none;
 		}
+	}
+	.hl {
+		border-radius: 0.3em;
+		padding: 0 0.12em;
+		background: color-mix(in srgb, var(--accent) 24%, transparent);
+		color: inherit;
 	}
 	.release summary::-webkit-details-marker {
 		display: none;
