@@ -6,7 +6,7 @@
 	import BarChart from '#lib/admin/BarChart.svelte';
 	import Stat from '#lib/admin/Stat.svelte';
 	import { USAGE_RANGES } from '#lib/admin/section.js';
-	import { formatDateTime } from '#lib/date.js';
+	import { formatDate, formatDateTime } from '#lib/date.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -44,11 +44,24 @@
 		section={data.telemetry}
 	>
 		{#snippet children(tel)}
+			{@const peak = tel.series.reduce((best, row) => (row.count > best.count ? row : best), {
+				date: '',
+				count: 0
+			})}
+			{@const avg = tel.series.length ? tel.total / tel.series.length : 0}
+			{@const perUser = tel.uniqueUsers ? tel.total / tel.uniqueUsers : 0}
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
 				<Stat label={m.adminTelemetryEvents()} value={tel.total} />
 				<Stat label={m.adminTelemetryUsers()} value={tel.uniqueUsers} />
 				<Stat label={m.adminTelemetryMcp()} value={tel.mcp.calls} />
 				<Stat label={m.adminTelemetryExports()} value={tel.mcp.exports} />
+				<Stat label={m.adminTelemetryAvgDay()} value={avg.toFixed(1)} />
+				<Stat
+					label={m.adminTelemetryPeakDay()}
+					value={peak.count}
+					hint={peak.date ? formatDate(peak.date) : undefined}
+				/>
+				<Stat label={m.adminTelemetryPerUser()} value={perUser.toFixed(1)} />
 			</div>
 			<div class="mt-5">
 				{#if tel.series.length}
@@ -69,10 +82,20 @@
 						<h3 class="text-sm font-bold text-[var(--strong)]">{heading}</h3>
 						<ul class="mt-2 space-y-2 text-sm">
 							{#each rows.slice(0, 10) as [key, count] (key)}
+								{@const share = Math.round(
+									(count /
+										Math.max(
+											1,
+											rows.reduce((sum, [, c]) => sum + c, 0)
+										)) *
+										100
+								)}
 								<li>
 									<div class="flex justify-between gap-3">
 										<span class="truncate font-mono text-xs">{key || '—'}</span>
-										<strong class="font-mono text-xs">{count}</strong>
+										<strong class="font-mono text-xs"
+											>{count} <span class="text-[var(--muted)]">({share}%)</span></strong
+										>
 									</div>
 									<div class="admin-meter mt-1 h-1!">
 										<span style:width="{(count / top) * 100}%"></span>

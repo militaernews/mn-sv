@@ -11,6 +11,8 @@
 	import IconClock from '~icons/lucide/clock';
 	import IconAlert from '~icons/lucide/circle-alert';
 	import IconTrophy from '~icons/lucide/trophy';
+	import IconTrendUp from '~icons/lucide/trending-up';
+	import IconTrendDown from '~icons/lucide/trending-down';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
@@ -77,14 +79,44 @@
 	const maxDay = $derived(Math.max(1, ...days.map((row) => row.clicks)));
 	const recentDays = $derived(days.reduce((sum, row) => sum + row.clicks, 0));
 	const maxTop = $derived(Math.max(1, ...(stats?.top ?? []).map((row) => row.clicks)));
+	// Deeper figures, all derived from the same stats payload.
+	const avgPerDay = $derived(days.length ? recentDays / days.length : 0);
+	const busiest = $derived(
+		days.reduce(
+			(best, row) => (row.clicks > best.clicks ? row : best),
+			days[0] ?? { day: '', clicks: 0 }
+		)
+	);
+	const perLink = $derived(stats && stats.links ? stats.clicks / stats.links : 0);
+	const weekNow = $derived(days.slice(-7).reduce((sum, row) => sum + row.clicks, 0));
+	const weekBefore = $derived(days.slice(0, 7).reduce((sum, row) => sum + row.clicks, 0));
+	const trendPct = $derived(
+		weekBefore ? Math.round(((weekNow - weekBefore) / weekBefore) * 100) : weekNow ? 100 : 0
+	);
+	const clickedLinks = $derived(new Set((stats?.top ?? []).map((row) => row.id)));
+	const neverClicked = $derived((links ?? []).filter((link) => !clickedLinks.has(link.id)).length);
+	/** Stat tiles: numbers only, with an optional second line of context. */
+	const tiles = $derived([
+		{ label: m.fwdTotalLinks(), value: stats?.links, text: '' },
+		{ label: m.fwdTotalClicks(), value: stats?.clicks, text: '' },
+		{ label: m.fwdLast14(), value: stats ? recentDays : undefined, text: '' },
+		{ label: m.fwdAvgPerDay(), value: stats ? Number(avgPerDay.toFixed(1)) : undefined, text: '' },
+		{
+			label: m.fwdBusiestDay(),
+			value: stats ? busiest.clicks : undefined,
+			text: busiest.day ? dayLabel(busiest.day, true) : ''
+		},
+		{ label: m.fwdPerLink(), value: stats ? Number(perLink.toFixed(1)) : undefined, text: '' }
+	]);
 
 	const number = (value: number) => new Intl.NumberFormat(localeState.value).format(value);
-	const dayLabel = (day: string, long = false) =>
-		new Intl.DateTimeFormat(localeState.value, {
+	function dayLabel(day: string, long = false) {
+		return new Intl.DateTimeFormat(localeState.value, {
 			day: 'numeric',
 			month: long ? 'long' : 'numeric',
 			timeZone: 'UTC'
 		}).format(new Date(`${day}T00:00:00Z`));
+	}
 	const dateTime = (ms: number) =>
 		new Intl.DateTimeFormat(localeState.value, { dateStyle: 'medium', timeStyle: 'short' }).format(
 			ms
@@ -267,6 +299,13 @@
 									>{number(links.length)}</span
 								>
 							{/if}
+							{#if links?.length && neverClicked > 0}
+								<span
+									class="ml-2 inline-flex items-center rounded-full bg-[var(--bg-2)] px-2 py-0.5 text-xs font-semibold text-[var(--muted)]"
+								>
+									{m.fwdNeverClicked({ count: neverClicked })}
+								</span>
+							{/if}
 						</h2>
 						{#if (links?.length ?? 0) > 3}
 							<div class="relative w-full sm:w-64">
@@ -415,8 +454,8 @@
 					{#if statsFailed}
 						<p class="mt-4 text-sm text-[var(--muted)]">{m.fwdLoadError()}</p>
 					{:else}
-						<dl class="mt-4 grid grid-cols-3 gap-2">
-							{#each [{ label: m.fwdTotalLinks(), value: stats?.links }, { label: m.fwdTotalClicks(), value: stats?.clicks }, { label: m.fwdLast14(), value: stats ? recentDays : undefined }] as tile (tile.label)}
+						<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+							{#each tiles as tile (tile.label)}
 								<div class="rounded-xl bg-[var(--bg-2)] p-3">
 									<dt class="text-[0.7rem] leading-tight text-[var(--muted)]">{tile.label}</dt>
 									<dd class="mt-1 text-xl font-extrabold text-[var(--strong)] tabular-nums">
@@ -425,6 +464,11 @@
 											></span>
 										{:else}
 											{number(tile.value)}
+											{#if tile.text}
+												<span class="mt-0.5 block text-[0.65rem] font-semibold text-[var(--muted)]"
+													>{tile.text}</span
+												>
+											{/if}
 										{/if}
 									</dd>
 								</div>
@@ -461,6 +505,21 @@
 							<span>{dayLabel(days[0].day)}</span>
 							<span>{dayLabel(days[days.length - 1].day)}</span>
 						</div>
+						{#if stats}
+							<p
+								class="mt-2 flex items-center gap-1.5 text-xs font-bold {trendPct >= 0
+									? 'text-[var(--color-success)]'
+									: 'text-[var(--color-warning)]'}"
+							>
+								{#if trendPct >= 0}
+									<IconTrendUp class="size-3.5" aria-hidden="true" />
+								{:else}
+									<IconTrendDown class="size-3.5" aria-hidden="true" />
+								{/if}
+								{Math.abs(trendPct)}%
+								<span class="font-semibold text-[var(--muted)]">{m.fwdVsPrevWeek()}</span>
+							</p>
+						{/if}
 					{/if}
 				</section>
 
@@ -488,9 +547,14 @@
 										<span class="min-w-0 truncate text-[var(--ink)]" title={row.target}
 											>{row.title}</span
 										>
-										<span class="shrink-0 font-bold text-[var(--accent)] tabular-nums"
-											>{m.fwdClickCount({ count: number(row.clicks) })}</span
-										>
+										<span class="shrink-0 text-right">
+											<span class="block font-bold text-[var(--accent)] tabular-nums"
+												>{m.fwdClickCount({ count: number(row.clicks) })}</span
+											>
+											<span class="block text-[0.65rem] text-[var(--muted)] tabular-nums"
+												>{stats.clicks ? Math.round((row.clicks / stats.clicks) * 100) : 0}%</span
+											>
+										</span>
 									</span>
 								</li>
 							{/each}
