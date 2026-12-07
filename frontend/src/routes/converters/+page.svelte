@@ -134,7 +134,7 @@
 			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.convLead()}</p>
 		</header>
 
-		<div class="mt-8 grid gap-4">
+		<div class="mt-8 grid grid-cols-1 gap-4">
 			<!-- Timestamp -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
@@ -164,7 +164,7 @@
 					</button>
 				</div>
 				{#if timeRows.length}
-					<dl class="mt-4 grid gap-2">
+					<dl class="mt-4 grid grid-cols-1 gap-2">
 						{#each timeRows as row (row.key)}
 							<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
 								<dt
@@ -215,7 +215,7 @@
 					aria-label={m.convCoordTitle()}
 				/>
 				{#if coordRows.length}
-					<dl class="mt-4 grid gap-2">
+					<dl class="mt-4 grid grid-cols-1 gap-2">
 						{#each coordRows as row (row.key)}
 							<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
 								<dt
@@ -271,7 +271,7 @@
 					{m.convDistTitle()}
 				</h2>
 				<p class="mt-1 text-sm text-[var(--muted)]">{m.convDistText()}</p>
-				<div class="mt-4 grid gap-2 sm:grid-cols-2">
+				<div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
 					<label class="grid gap-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
 						{m.convFrom()}
 						<input
@@ -297,7 +297,7 @@
 								<path class="cmp-arrow" d="M18 4 L22.5 21 L18 17.5 L13.5 21 Z" />
 							</g>
 						</svg>
-						<dl class="grid flex-1 gap-2 sm:grid-cols-2">
+						<dl class="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
 							{#each distanceRows as row (row.key)}
 								<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
 									<dt

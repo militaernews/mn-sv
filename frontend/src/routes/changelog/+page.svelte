@@ -121,7 +121,7 @@
 							<span class="block text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
 								{formatDate(release.date)}
 							</span>
-							<span class="mt-0.5 block truncate text-base font-extrabold text-[var(--strong)]">
+							<span class="mt-0.5 line-clamp-2 block text-base font-extrabold text-[var(--strong)]">
 								{release.title ?? release.first}
 							</span>
 						</h2>
