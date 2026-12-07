@@ -207,6 +207,8 @@ static FOOTER_WORDS: &[&str] = &[
     "abonnier", "folge uns", "folgen sie", "unserem kanal", "unser kanal", "liebe leser",
     "liebe abonnenten",
     "rejoignez", "abonnez", "suscríbete", "siga",
+    // Payment and support asks, the same ones the forwarder blacklists.
+    "paypal", "patreon",
 ];
 
 /// Whether a line is a footer, advert or bare handle rather than content.
@@ -629,12 +631,13 @@ mod tests {
             Подписывайтесь на нас\n\
             Follow us at @example\n\
             https://t.me/example\n\
+            Support us on PayPal or Patreon\n\
             #Ukraine #War\n\
             Artillery followed.";
         let got = meaningful_text(text, &bloats);
         assert!(got.contains("Drone strike on the depot"));
         assert!(got.contains("Artillery followed."));
-        for gone in ["Example News", "Subscribe", "Подписывайтесь", "@example", "t.me", "#Ukraine"] {
+        for gone in ["Example News", "Subscribe", "Подписывайтесь", "@example", "t.me", "#Ukraine", "PayPal", "Patreon"] {
             assert!(!got.contains(gone), "{gone} survived: {got}");
         }
     }
