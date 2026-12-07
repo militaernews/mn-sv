@@ -12,6 +12,7 @@ from pyrogram.enums import ParseMode
 from pyrogram.types import Message, InputMediaVideo, InputMediaPhoto
 
 from bot.config import CHANNEL_BACKUP, PASSWORD, CONTAINER, GROUP_LOG, CHANNEL_UA, GIVEAWAY_DESTINATION
+from bot.regions import display_bias
 from bot.db import get_accounts, get_post, set_post, DBPool
 from bot.db_cache import get_cache
 from bot.destination import get_destination
@@ -112,7 +113,7 @@ async def handle_giveaway_logic(client: Client, message: Message, cache) -> bool
 
         detail_text = f"Giveaway von: <a href='{message.link}'>{source.display_name}"
         if source.bias:
-            detail_text += f" {source.bias}"
+            detail_text += f" {display_bias(source.bias)}"
         detail_text += "</a>"
         if source.username is None and source.invite is not None:
             detail_text += f" | <a href='https://t.me/+{source.invite}'>🔗</a>"

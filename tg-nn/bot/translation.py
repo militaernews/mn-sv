@@ -13,6 +13,7 @@ from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from bot.config import DEEPL, GROUP_PATTERN, OPENROUTER_API_KEY
+from bot.regions import display_bias
 from bot.constant import (PLACEHOLDER, PATTERN_REPLACEMENT, PATTERN_HTMLTAG, PATTERN_HASHTAG, emoji_space_pattern,
                       emoji_pattern, PATTERN_FITZPATRICK, REPLACEMENTS, PATTERN_PARAGRAPH)
 from bot.model import SourceDisplay
@@ -289,7 +290,7 @@ async def format_text(text: str, message: Message, source: SourceDisplay, backup
     """
     formatted = f"{text}\n\nQuelle: <a href='{message.link}'>{source.display_name}"
     if source.bias is not None:
-        formatted += f" {source.bias}"
+        formatted += f" {display_bias(source.bias)}"
     formatted += f"</a> |<a href='https://t.me/nn_backup/{backup_id}'> 💾 </a>"
 
     if source.username is None and source.invite is not None:
