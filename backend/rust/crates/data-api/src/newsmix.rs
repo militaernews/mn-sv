@@ -221,6 +221,13 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 if crate::bias::is_flag(bias) {
                     clauses.push(format!("s.bias ~ ('^(..)*' || ${})", params.len() + 1));
                     params.push(json!(bias.trim()));
+                } else if crate::bias::is_country(bias) {
+                    // A stored ISO code, alone or among others ("UA RU").
+                    clauses.push(format!("upper(s.bias) ~ ${}", params.len() + 1));
+                    params.push(json!(format!(
+                        "(^|[^A-Z]){}([^A-Z]|$)",
+                        bias.trim().to_uppercase()
+                    )));
                 } else {
                     clauses.push(format!("s.bias = ${}", params.len() + 1));
                     params.push(json!(bias));
