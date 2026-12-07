@@ -8,6 +8,13 @@
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import {
+		bearingDeg as bearingBetween,
+		compassPoint,
+		distanceKm,
+		parseLatLon,
+		toDms
+	} from '#lib/coords.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 
@@ -48,52 +55,13 @@
 	// ── Coordinates ──────────────────────────────────────────────────────────
 	let coordInput = $state('52.5200, 13.4050');
 
-	function parseLatLon(text: string): { lat: number; lon: number } | null {
-		const valid = (lat: number, lon: number) => Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
-		const raw = text.trim();
-		if (!raw) return null;
-		// Decimal pair, with an optional comma as decimal separator.
-		if (!/[NSEWnsew]/.test(raw)) {
-			const pair = raw.match(/(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)/);
-			if (!pair) return null;
-			const lat = Number(pair[1].replace(',', '.'));
-			const lon = Number(pair[2].replace(',', '.'));
-			return valid(lat, lon) ? { lat, lon } : null;
-		}
-		// Degrees/minutes/seconds, each part optionally followed by a hemisphere.
-		const part =
-			/(\d+(?:[.,]\d+)?)\s*[°d]?\s*(?:(\d+(?:[.,]\d+)?)\s*['′m]?\s*)?(?:(\d+(?:[.,]\d+)?)\s*["″s]?\s*)?([NSEWnsew])/g;
-		const found: number[] = [];
-		let match: RegExpExecArray | null;
-		while ((match = part.exec(raw)) && found.length < 2) {
-			const deg = Number(match[1].replace(',', '.'));
-			const min = Number((match[2] ?? '0').replace(',', '.'));
-			const sec = Number((match[3] ?? '0').replace(',', '.'));
-			let value = deg + min / 60 + sec / 3600;
-			if (/[SW]/i.test(match[4])) value = -value;
-			found.push(value);
-		}
-		return found.length === 2 && valid(found[0], found[1])
-			? { lat: found[0], lon: found[1] }
-			: null;
-	}
-
 	const coords = $derived(parseLatLon(coordInput));
-	const dms = (value: number, axis: 'lat' | 'lon') => {
-		const hemi = axis === 'lat' ? (value >= 0 ? 'N' : 'S') : value >= 0 ? 'E' : 'W';
-		const abs = Math.abs(value);
-		const deg = Math.floor(abs);
-		const minFloat = (abs - deg) * 60;
-		const min = Math.floor(minFloat);
-		const sec = ((minFloat - min) * 60).toFixed(1);
-		return `${deg}° ${min}′ ${sec}″ ${hemi}`;
-	};
 	const coordRows = $derived.by(() => {
 		const c = coords;
 		if (!c) return [];
 		return [
 			{ key: 'dec', label: m.convDecimal(), value: `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}` },
-			{ key: 'dms', label: m.convDms(), value: `${dms(c.lat, 'lat')} ${dms(c.lon, 'lon')}` }
+			{ key: 'dms', label: m.convDms(), value: `${toDms(c.lat, 'lat')} ${toDms(c.lon, 'lon')}` }
 		];
 	});
 	const mapLinks = $derived.by(() => {
@@ -121,59 +89,18 @@
 	const from = $derived(parseLatLon(fromInput));
 	const to = $derived(parseLatLon(toInput));
 
-	const EARTH_KM = 6371.0088;
-	const rad = (deg: number) => (deg * Math.PI) / 180;
-	const distanceKm = $derived.by(() => {
-		const a = from;
-		const b = to;
-		if (!a || !b) return null;
-		const dLat = rad(b.lat - a.lat);
-		const dLon = rad(b.lon - a.lon);
-		const h =
-			Math.sin(dLat / 2) ** 2 +
-			Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
-		return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-	});
-	const bearingDeg = $derived.by(() => {
-		const a = from;
-		const b = to;
-		if (!a || !b) return null;
-		const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));
-		const x =
-			Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) -
-			Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
-		return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-	});
-	const compass = (deg: number) => {
-		const points = [
-			'N',
-			'NNE',
-			'NE',
-			'ENE',
-			'E',
-			'ESE',
-			'SE',
-			'SSE',
-			'S',
-			'SSW',
-			'SW',
-			'WSW',
-			'W',
-			'WNW',
-			'NW',
-			'NNW'
-		];
-		return points[Math.round(deg / 22.5) % 16];
-	};
+	const distance = $derived(from && to ? distanceKm(from, to) : null);
+	const bearing = $derived(from && to ? bearingBetween(from, to) : null);
+
 	const distanceRows = $derived.by(() => {
-		const km = distanceKm;
-		const brg = bearingDeg;
+		const km = distance;
+		const brg = bearing;
 		if (km === null || brg === null) return [];
 		return [
 			{ key: 'km', label: m.convKm(), value: `${km.toFixed(1)} km` },
 			{ key: 'nm', label: m.convNm(), value: `${(km / 1.852).toFixed(1)} nm` },
 			{ key: 'mi', label: m.convMi(), value: `${(km / 1.609344).toFixed(1)} mi` },
-			{ key: 'brg', label: m.convBearing(), value: `${brg.toFixed(0)}° ${compass(brg)}` }
+			{ key: 'brg', label: m.convBearing(), value: `${brg.toFixed(0)}° ${compassPoint(brg)}` }
 		];
 	});
 
@@ -366,7 +293,7 @@
 					<div class="mt-4 flex items-center gap-4">
 						<svg class="size-11 shrink-0" viewBox="0 0 36 36" aria-hidden="true">
 							<circle class="cmp-track" cx="18" cy="18" r="16" />
-							<g class="cmp-needle" style={`transform: rotate(${bearingDeg ?? 0}deg)`}>
+							<g class="cmp-needle" style={`transform: rotate(${bearing ?? 0}deg)`}>
 								<path class="cmp-arrow" d="M18 4 L22.5 21 L18 17.5 L13.5 21 Z" />
 							</g>
 						</svg>
