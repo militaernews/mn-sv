@@ -6,6 +6,8 @@ import {
 	bubbleRadius,
 	countryCentroid,
 	findCountry,
+	findCountryForRegion,
+	heatLevel,
 	normalizeName,
 	project,
 	ringPath
@@ -88,5 +90,31 @@ describe('bubbleRadius', () => {
 		// Degenerate input does not produce NaN or Infinity.
 		expect(Number.isFinite(bubbleRadius(0, 0))).toBe(true);
 		expect(Number.isFinite(bubbleRadius(5, 0))).toBe(true);
+	});
+});
+
+describe('findCountryForRegion', () => {
+	test('maps stored flag regions to the map', () => {
+		expect(findCountryForRegion('🇺🇦')?.name).toBe('Ukraine');
+		expect(findCountryForRegion('🇩🇪')?.name).toBe('Germany');
+		expect(findCountryForRegion('🇺🇸')?.name).toBe('United States of America');
+		// Multi-country values use the first flag.
+		expect(findCountryForRegion('🇸🇩🇷🇺')?.name).toBe('Sudan');
+	});
+
+	test('falls back to plain names and rejects unknown values', () => {
+		expect(findCountryForRegion('France')?.name).toBe('France');
+		expect(findCountryForRegion('')).toBeNull();
+		expect(findCountryForRegion('Atlantis')).toBeNull();
+	});
+});
+
+describe('heatLevel', () => {
+	test('is zero without activity and grows sublinearly', () => {
+		expect(heatLevel(0, 100)).toBe(0);
+		expect(heatLevel(25, 100)).toBeCloseTo(0.5, 6);
+		expect(heatLevel(100, 100)).toBe(1);
+		expect(heatLevel(50, 100)).toBeLessThan(1);
+		expect(heatLevel(1, 0)).toBe(1);
 	});
 });
