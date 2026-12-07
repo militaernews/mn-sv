@@ -128,28 +128,42 @@
 					{:else if history.length === 0}
 						<p class="text-xs opacity-60">No channel history available for this image.</p>
 					{:else}
-						<ol class="space-y-2">
-							{#each history as sighting, index}
-								<li class="flex items-start gap-2 text-xs">
+						<ol class="origin-flow">
+							{#each history as sighting, index (index)}
+								{@const role = sighting.is_backup_channel
+									? 'backup'
+									: index === 0
+										? 'origin'
+										: 'repost'}
+								<li class="flow-step" style="--i: {index}">
 									<span
-										class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/20 text-[10px] font-bold text-primary"
+										class="flow-avatar"
+										class:is-origin={role === 'origin'}
+										style:--hue={hueFor(sighting.channel_id)}
+										aria-hidden="true">{initial(sighting)}</span
 									>
-										{index + 1}
-									</span>
-									<div class="min-w-0">
+									<div class="min-w-0 flex-1">
 										<a
 											href={messageUrl(sighting)}
 											target="_blank"
 											rel="noopener noreferrer"
-											class="font-semibold text-primary hover:underline"
+											class="block truncate text-sm font-semibold text-primary hover:underline"
 										>
 											{channelLabel(sighting)}
 										</a>
-										<span class="opacity-60">
-											· {formatDate(sighting.posted_at)}
-											· {sighting.is_backup_channel ? 'backup' : index === 0 ? 'origin' : 'repost'}
+										<span class="text-[0.7rem] opacity-60">
+											{formatDate(sighting.posted_at)}
 										</span>
 									</div>
+									<span
+										class="badge shrink-0 badge-xs {role === 'origin'
+											? 'badge-success'
+											: role === 'backup'
+												? 'badge-warning'
+												: 'badge-ghost'}"
+									>
+										{role}
+									</span>
 								</li>
 							{/each}
 						</ol>
@@ -221,5 +235,74 @@
 			hsl(calc(var(--hue) + 40) 70% 35%)
 		);
 		box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.15);
+	}
+
+	/* Origin flow: each sighting as a step, linked by a flowing line. */
+	.origin-flow {
+		display: flex;
+		flex-direction: column;
+	}
+	.flow-step {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.3rem 0;
+		animation: flow-in 340ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+		animation-delay: calc(var(--i) * 70ms);
+	}
+	.flow-step:not(:last-child)::before {
+		content: '';
+		position: absolute;
+		left: 1.09rem;
+		top: 2.5rem;
+		bottom: -0.35rem;
+		width: 2px;
+		border-radius: 999px;
+		background-image: linear-gradient(
+			to bottom,
+			var(--color-primary) 0 40%,
+			transparent 40% 60%,
+			var(--color-primary) 60% 100%
+		);
+		background-size: 100% 10px;
+		opacity: 0.55;
+		animation: flow-down 1.1s linear infinite;
+	}
+	.flow-avatar {
+		display: grid;
+		place-items: center;
+		width: 2.2rem;
+		height: 2.2rem;
+		flex-shrink: 0;
+		border-radius: 999px;
+		font-size: 0.85rem;
+		font-weight: 800;
+		color: white;
+		background: linear-gradient(
+			135deg,
+			hsl(var(--hue) 70% 45%),
+			hsl(calc(var(--hue) + 40) 70% 35%)
+		);
+	}
+	.flow-avatar.is-origin {
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 45%, transparent);
+	}
+	@keyframes flow-in {
+		from {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.97);
+		}
+	}
+	@keyframes flow-down {
+		to {
+			background-position: 0 10px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.flow-step,
+		.flow-step:not(:last-child)::before {
+			animation: none;
+		}
 	}
 </style>
