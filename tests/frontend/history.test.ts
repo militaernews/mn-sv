@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { barHeight, historyRange, historyTotal, monthLabel } from '#lib/newsmix/history.js';
+import {
+	barHeight,
+	historyRange,
+	historyTotal,
+	monthLabel,
+	yearTicks
+} from '#lib/newsmix/history.js';
 
 const months = [
 	{ month: 1704067200, posts: 8 },
@@ -27,5 +33,21 @@ describe('history strip', () => {
 	test('labels a month in the reader’s locale', () => {
 		expect(monthLabel(1704067200, 'en')).toBe('Jan 2024');
 		expect(monthLabel(1704067200, 'de')).toContain('2024');
+	});
+
+	test('puts one year tick at the first month of each year', () => {
+		const span = [
+			{ month: 1730419200, posts: 1 }, // Nov 2024
+			{ month: 1733011200, posts: 2 }, // Dec 2024
+			{ month: 1735689600, posts: 3 }, // Jan 2025
+			{ month: 1738368000, posts: 4 }, // Feb 2025
+			{ month: 1767225600, posts: 5 } // Jan 2026
+		];
+		expect(yearTicks(span)).toEqual([
+			{ year: 2024, index: 0 },
+			{ year: 2025, index: 2 },
+			{ year: 2026, index: 4 }
+		]);
+		expect(yearTicks([])).toEqual([]);
 	});
 });
