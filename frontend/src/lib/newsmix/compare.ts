@@ -30,6 +30,16 @@ export function rankPair(
 	};
 }
 
+/** Which side wins a figure: 'a', 'b', 'tie', or null when either side is missing. */
+export function duel(
+	a: number | null | undefined,
+	b: number | null | undefined
+): 'a' | 'b' | 'tie' | null {
+	if (a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) return null;
+	if (a === b) return 'tie';
+	return a > b ? 'a' : 'b';
+}
+
 /** Rank `value` among `values` (which should include it). Null when nothing to compare. */
 export function rankOf(
 	value: number | null | undefined,

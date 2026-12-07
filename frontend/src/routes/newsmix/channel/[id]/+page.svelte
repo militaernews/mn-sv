@@ -328,6 +328,7 @@
 		{/if}
 		<p class="mt-4 text-xs text-base-content/50">
 			{m.nmChannelId()} <span class="font-mono">{channel.channelId}</span>
+			· <a class="link" href="/newsmix/compare?a={channel.channelId}">{m.nmCompareOpen()}</a>
 		</p>
 	</section>
 
