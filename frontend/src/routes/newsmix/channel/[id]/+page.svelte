@@ -20,6 +20,7 @@
 	import FavoriteButton from '#lib/newsmix/components/FavoriteButton.svelte';
 	import ChannelProfile from '#lib/newsmix/components/ChannelProfile.svelte';
 	import ChannelScores from '#lib/newsmix/components/ChannelScores.svelte';
+	import WordCloud from '#lib/newsmix/components/WordCloud.svelte';
 	import { advertiserScore, osintScore } from '#lib/newsmix/scores.js';
 	import OfficialBadge from '#lib/newsmix/components/OfficialBadge.svelte';
 	import { full } from '#lib/newsmix/format.js';
@@ -320,6 +321,10 @@
 			since={data.engagement.since}
 			since24={data.engagement.since24}
 		/>
+	{/if}
+
+	{#if data.words?.words.length}
+		<WordCloud words={data.words.words} posts={data.words.posts} />
 	{/if}
 
 	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-citations">

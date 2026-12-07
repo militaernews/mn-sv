@@ -1477,5 +1477,7 @@
 	"nmScoresTitle": "Channel scores",
 	"nmScoresText": "One number per audience, from this channel's public figures - bigger bars are better.",
 	"nmScoreAdvertisers": "For advertisers",
-	"nmScoreOsint": "For OSINT"
+	"nmScoreOsint": "For OSINT",
+	"nmWordsTitle": "Frequent words",
+	"nmWordsText": "The most common words in the channel's collected posts ({posts} posts, in their original languages)."
 }

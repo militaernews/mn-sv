@@ -2,6 +2,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import {
 	channelEngagement,
+	channelWords,
 	getChannelDetail,
 	updateSource,
 	type ChannelEngagement
@@ -123,10 +124,13 @@ export const load: PageServerLoad = async (event) => {
 
 	const { row, summary } = entry;
 	const links = related(index, entry);
-	const [avatars, similar, engagement] = await Promise.all([
+	const [avatars, similar, engagement, words] = await Promise.all([
 		avatarUrls([entry.avatarFileId]),
 		summarise(links.similar),
-		loadEngagement(summary.channelId)
+		loadEngagement(summary.channelId),
+		cached(`newsmix:words:${summary.channelId}`, { ttlMs: 600_000 }, () =>
+			channelWords(summary.channelId)
+		).catch(() => null)
 	]);
 	const isFlagship = summary.username?.toLowerCase() === 'militaernews';
 
@@ -159,6 +163,7 @@ export const load: PageServerLoad = async (event) => {
 		outgoing: links.outgoing,
 		similar,
 		engagement,
+		words,
 		// Streamed: the flagship's live reach must not hold up the page.
 		reach: isFlagship
 			? getReach()
