@@ -17,7 +17,7 @@ export const NEWSMIX_SOURCES = [
 		channelname: 'Front Report',
 		displayname: 'Front Report',
 		username: 'frontreport',
-		bias: 'Ukraine',
+		bias: 'UA',
 		language: 'English',
 		invite: null,
 		avatarfileid: null,
@@ -35,7 +35,7 @@ export const NEWSMIX_SOURCES = [
 		channelname: 'Map Watch',
 		displayname: null,
 		username: 'mapwatch',
-		bias: 'Ukraine',
+		bias: 'UA',
 		language: 'German',
 		invite: null,
 		avatarfileid: null,
@@ -53,7 +53,7 @@ export const NEWSMIX_SOURCES = [
 /** A long tail of generated channels, so list tests cover pagination and
  * filtering at a realistic size. Regions cycle through three flags, languages
  * through two, and post counts grow with the number. */
-export const BULK_REGIONS = ['🇺🇦', '🇷🇺', '🇬🇧'] as const;
+export const BULK_REGIONS = ['UA', 'RU', 'GB'] as const;
 export const BULK_LANGUAGES = ['English', 'Russian'] as const;
 export const NEWSMIX_BULK = Array.from({ length: 240 }, (_, i) => {
 	const n = String(i + 1).padStart(3, '0');

@@ -45,8 +45,18 @@ cancelled.
 
 - Put a test next to the layer it exercises: `tests/frontend/<feature>.test.ts` or
   `tests/server/<feature>.test.ts`. Keep them framework-free and fast.
-- Server tests replace `globalThis.fetch`; e2e tests extend `startFakeDataApi` when a page needs
-  more backend data. Never point a test at a real backend.
+- Server tests replace `globalThis.fetch`; e2e tests use `startFakeDataApi` when a page needs
+  backend data. Never point a test at a real backend.
+- `startFakeDataApi` returns a `FakeDataApi`: its `requests` log, mutable `state` (favourites,
+  telemetry events), `override(path, handler)` / `fail(path, status)` for error paths and `reset()`
+  between cases. Prefer it over hand-written mocks for anything that goes through the site's HTTP
+  layer; `tests/server/fakeDataApi.test.ts` covers the stub itself.
+- `bun run dev:mock [role]` starts the same stub next to a signed-in dev server (default `pro`) for
+  browsing and browser previews, so a page can be checked without a real backend. It needs no
+  database and leaves no state behind.
+- A stale `node_modules/.vite` cache can make the first dev server of a run re-optimize dependencies
+  for minutes on a loaded machine. Delete the folder and start one dev server once to warm it
+  before running e2e again.
 - E2E tests share **one** dev server per file. Pick a random port, poll until it answers, and kill
   it in `afterAll` (see `tests/e2e/site.test.ts`). Set all needed env vars in `Bun.spawn`'s `env`.
 - Use `mkdtempSync(join(tmpdir(), ...))` for files a test writes. Never use a fixed path under
