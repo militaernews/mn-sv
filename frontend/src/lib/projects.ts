@@ -1,6 +1,7 @@
 import type { Component } from 'svelte';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconScanEye from '~icons/lucide/scan-eye';
+import IconCalculator from '~icons/lucide/calculator';
 
 export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
@@ -626,6 +627,40 @@ export const PROJECTS: Project[] = [
 					'Answers to common questions'
 				],
 				cta: 'Read the docs'
+			}
+		}
+	},
+	{
+		id: 'converters',
+		kind: 'tool',
+		icon: IconCalculator,
+		href: '/converters',
+		text: {
+			de: {
+				name: 'Umrechner',
+				audience: 'Für alle',
+				tagline: 'Zeitstempel, Koordinaten und Links umrechnen',
+				description:
+					'Kleine Helfer direkt im Browser: Unix-Zeit in lesbare Daten umwandeln, Koordinaten zwischen Dezimalgrad und Grad/Minuten/Sekunden umrechnen und Tracking-Anhänge aus Links entfernen.',
+				features: [
+					'Zeitstempel in UTC, lokal und ISO',
+					'Koordinaten als Dezimalgrad oder DMS',
+					'Tracking-Parameter aus Links entfernen'
+				],
+				cta: 'Öffnen'
+			},
+			en: {
+				name: 'Converters',
+				audience: 'For everyone',
+				tagline: 'Convert timestamps, coordinates and links',
+				description:
+					'Small helpers right in the browser: turn Unix time into readable dates, convert coordinates between decimal degrees and degrees/minutes/seconds, and strip tracking junk from links.',
+				features: [
+					'Timestamps in UTC, local time and ISO',
+					'Coordinates as decimal degrees or DMS',
+					'Remove tracking parameters from links'
+				],
+				cta: 'Open'
 			}
 		}
 	}

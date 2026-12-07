@@ -77,6 +77,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The tools filter bar stays pinned under the header while you scroll.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A converters page turns timestamps and coordinates into readable values and cleans tracking junk out of links.'
 			}
 		]
 	},
