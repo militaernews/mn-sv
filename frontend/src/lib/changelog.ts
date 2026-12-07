@@ -160,6 +160,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Sorting the stats tables glides the rows to their new places.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The section links on the stats page highlight where you are as you scroll.'
 			}
 		]
 	},
