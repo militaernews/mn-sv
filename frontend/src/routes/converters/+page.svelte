@@ -3,6 +3,7 @@
 	import IconClock from '~icons/lucide/clock';
 	import IconMapPin from '~icons/lucide/map-pin';
 	import IconRuler from '~icons/lucide/ruler';
+	import IconSwap from '~icons/lucide/arrow-left-right';
 	import IconLink from '~icons/lucide/link';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
@@ -289,6 +290,18 @@
 						/>
 					</label>
 				</div>
+				<button
+					type="button"
+					class="swap-btn mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+					onclick={() => {
+						const swap = fromInput;
+						fromInput = toInput;
+						toInput = swap;
+					}}
+				>
+					<IconSwap class="size-3.5" aria-hidden="true" />
+					{m.convSwap()}
+				</button>
 				{#if distanceRows.length}
 					<div class="mt-4 flex items-center gap-4">
 						<svg class="size-11 shrink-0" viewBox="0 0 36 36" aria-hidden="true">
@@ -369,6 +382,12 @@
 {/key}
 
 <style>
+	.swap-btn :global(svg) {
+		transition: transform 260ms cubic-bezier(0.2, 1.4, 0.3, 1);
+	}
+	.swap-btn:active :global(svg) {
+		transform: rotate(180deg);
+	}
 	.cmp-track {
 		fill: none;
 		stroke: var(--line);
