@@ -20,6 +20,7 @@
 	import { PROJECTS, type Project } from '#lib/projects.js';
 	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
 	import { favorites } from '#lib/favorites.svelte.js';
+	import { recentTools } from '#lib/recent.svelte.js';
 	import { recentSearches } from '#lib/recentSearches.svelte.js';
 
 	const lang = $derived(localeState.value);
@@ -39,7 +40,7 @@
 	let q = $state(initialQ);
 	let copied = $state(false);
 	let searchInput = $state<HTMLInputElement | null>(null);
-	let sort = $state<'featured' | 'az'>('featured');
+	let sort = $state<'featured' | 'az' | 'recent'>('featured');
 
 	function onWindowKeydown(e: KeyboardEvent) {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -84,8 +85,19 @@
 		return name.includes(needle) || desc.includes(needle) || tagline.includes(needle);
 	};
 	const sortProjects = (list: Project[]) => {
-		if (sort !== 'az') return list;
-		return [...list].sort((a, b) => a.text[lang].name.localeCompare(b.text[lang].name, lang));
+		if (sort === 'az') {
+			return [...list].sort((a, b) => a.text[lang].name.localeCompare(b.text[lang].name, lang));
+		}
+		if (sort === 'recent') {
+			// Used tools first, in the order they were last opened; the rest keep their order.
+			const order = recentTools.ids;
+			const place = (project: Project) => {
+				const index = order.indexOf(project.id);
+				return index === -1 ? order.length : index;
+			};
+			return [...list].sort((a, b) => place(a) - place(b));
+		}
+		return list;
 	};
 	const shown = $derived(
 		groups
@@ -105,6 +117,7 @@
 	$effect(() => {
 		favorites.ensureLoaded();
 		recentSearches.ensureLoaded();
+		recentTools.ensureLoaded();
 	});
 	const favCount = $derived(favorites.count);
 	const wide = (projects: Project[]) => projects.length > 1;
@@ -358,6 +371,12 @@
 							class="sort-btn"
 							aria-pressed={sort === 'az'}
 							onclick={() => (sort = 'az')}>{m.toolsSortAz()}</button
+						>
+						<button
+							type="button"
+							class="sort-btn"
+							aria-pressed={sort === 'recent'}
+							onclick={() => (sort = 'recent')}>{m.toolsSortRecent()}</button
 						>
 					</div>
 				</div>

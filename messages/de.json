@@ -1503,5 +1503,6 @@
 	"convClock": "Uhrzeit",
 	"convLongForm": "Ausgeschrieben",
 	"intelMapEmpty": "Noch keine Regionen gesammelt.",
-	"changelogSearch": "Changelog durchsuchen"
+	"changelogSearch": "Changelog durchsuchen",
+	"toolsSortRecent": "Zuletzt benutzt"
 }
