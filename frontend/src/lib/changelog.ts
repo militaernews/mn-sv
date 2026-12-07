@@ -195,6 +195,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Two channels can be compared side by side on a new page, open from a channel’s id line.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The channel comparison shows both logos and swaps the two sides with one button.'
 			}
 		]
 	},
