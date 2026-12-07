@@ -1503,5 +1503,6 @@
 	"convClock": "Clock",
 	"convLongForm": "Long form",
 	"intelMapEmpty": "No regions collected yet.",
-	"changelogSearch": "Search the changelog"
+	"changelogSearch": "Search the changelog",
+	"toolsSortRecent": "Recently used"
 }
