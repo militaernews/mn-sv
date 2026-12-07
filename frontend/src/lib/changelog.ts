@@ -39,7 +39,7 @@ export interface ScopeGroup {
 export const CHANGELOG: Release[] = [
 	{
 		date: '2026-12-07',
-		title: 'Search highlights, reading ring and converters',
+		title: 'Search highlights, converters and channel ranks',
 		changes: [
 			{
 				scope: 'general',
@@ -115,6 +115,26 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Long titles and wide cards no longer make pages scroll sideways on phones.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Channel figures show how a channel ranks both among all channels and among those in the same language.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Tap a channel’s language to list every channel in it, sorted by subscribers or citations.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Channel pages chart the posts collected per month over the channel’s whole history.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Frequent words ignore footers and promo lines, and the citation figures no longer appear twice.'
 			}
 		]
 	},
