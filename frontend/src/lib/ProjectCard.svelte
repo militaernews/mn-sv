@@ -19,7 +19,8 @@
 		lang,
 		variant = 'tile',
 		features = false,
-		query = ''
+		query = '',
+		active = false
 	}: {
 		project: Project;
 		lang: Lang;
@@ -28,6 +29,8 @@
 		features?: boolean;
 		/** Search text to highlight inside the name, tagline and description. */
 		query?: string;
+		/** Chosen with the arrow keys in the search box. */
+		active?: boolean;
 	} = $props();
 
 	const text = $derived(project.text[lang]);
@@ -85,6 +88,7 @@
 		href={project.href}
 		onclick={open}
 		class="row group card"
+		class:kb-active={active}
 		rel={external ? 'noopener' : undefined}
 	>
 		{@render picture(40)}
@@ -109,6 +113,7 @@
 		onclick={open}
 		use:tilt
 		class="tile group card"
+		class:kb-active={active}
 		rel={external ? 'noopener' : undefined}
 	>
 		<div class="flex items-center gap-3">
@@ -213,6 +218,12 @@
 	.group:hover :global(.card-arrow) {
 		color: var(--accent);
 		transform: translateX(2px);
+	}
+	.card.kb-active {
+		border-color: var(--accent);
+		box-shadow:
+			0 0 0 3px var(--ring),
+			0 12px 36px #0002;
 	}
 	.hl {
 		border-radius: 0.3em;
