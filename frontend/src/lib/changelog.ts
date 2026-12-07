@@ -47,6 +47,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Search results in the tools and docs lists highlight the words you typed.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Doc pages show how far you have read in a ring beside the table of contents.'
 			}
 		]
 	},

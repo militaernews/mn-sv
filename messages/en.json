@@ -723,6 +723,7 @@
 	"docsCopiedMd": "Copied Markdown!",
 	"docsZoomImage": "Enlarge image",
 	"docsCloseImage": "Close image",
+	"docsReadProgress": "Read",
 	"docsCopyLink": "Copy link",
 	"docsLinkCopied": "Link copied",
 	"docsMinRead": "{minutes} min read",
