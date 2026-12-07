@@ -52,6 +52,11 @@
 						value: String(data.overview.sources.active)
 					},
 					{ key: 'regions', label: m.intelRegions(), value: String(data.overview.regions.length) },
+					{
+						key: 'languages',
+						label: m.intelLanguages(),
+						value: String(data.overview.languages.length)
+					},
 					{ key: 'posts', label: m.intelPosts(), value: String(data.overview.posts.total) },
 					{
 						key: 'forwarded',
