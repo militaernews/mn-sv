@@ -5,6 +5,8 @@
 	import IconShare from '~icons/lucide/share-2';
 	import IconCheck from '~icons/lucide/check';
 	import IconLock from '~icons/lucide/lock';
+	import IconGlobe from '~icons/lucide/globe';
+	import IconLanguages from '~icons/lucide/languages';
 	import IconShield from '~icons/lucide/shield';
 	import IconCircleCheck from '~icons/lucide/circle-check';
 	import { page } from '$app/state';
@@ -309,6 +311,20 @@
 					</p>
 				{/if}
 			{/await}
+		{/if}
+		{#if data.ranks.posts.global || data.ranks.cited.global}
+			<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-base-content/50">
+				<span class="inline-flex items-center gap-1">
+					<IconGlobe class="size-3" aria-hidden="true" />
+					{m.nmRankCompare()}
+				</span>
+				{#if channel.language}
+					<span class="inline-flex items-center gap-1">
+						<IconLanguages class="size-3" aria-hidden="true" />
+						{m.nmRankLanguage({ language: channel.language })}
+					</span>
+				{/if}
+			</p>
 		{/if}
 		<p class="mt-4 text-xs text-base-content/50">
 			{m.nmChannelId()} <span class="font-mono">{channel.channelId}</span>
