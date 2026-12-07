@@ -75,6 +75,11 @@ pub fn clean(text: &str, patterns: &[String], username: Option<&str>, limit: usi
     Cleaned::Text(out)
 }
 
+/// The shortest text worth forwarding: a caption can be shorter than a text.
+pub fn minimum_length(is_caption: bool) -> usize {
+    if is_caption { 20 } else { 30 }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -100,6 +105,12 @@ mod tests {
             Cleaned::Rejected(Reject::AdLink)
         );
         assert_eq!(clean("hi", &[], None, 5), Cleaned::Rejected(Reject::TooShort));
+    }
+
+    #[test]
+    fn captions_may_be_shorter_than_texts() {
+        assert_eq!(minimum_length(true), 20);
+        assert_eq!(minimum_length(false), 30);
     }
 
     #[test]
