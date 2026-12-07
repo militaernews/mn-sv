@@ -167,7 +167,10 @@
 {#key localeState.value}
 	<SeoHead title="{m.navDocs()} · MilitärNews" description={m.docsDescription()} path="/docs" />
 
-	<main id="main" class="mx-auto w-full max-w-6xl px-4 pt-10 pb-6 sm:px-6">
+	<main
+		id="main"
+		class="mx-auto w-full max-w-6xl px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10"
+	>
 		<header class="max-w-3xl" use:reveal={{ y: 20 }}>
 			<p
 				class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
@@ -307,7 +310,7 @@
 				</div>
 			{/if}
 			<div
-				class="mt-4 flex flex-wrap gap-2"
+				class="mt-4 flex [scrollbar-width:none] flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
 				role="group"
 				aria-label={m.toolsFilterLabel?.() ?? 'Filter'}
 			>
@@ -428,7 +431,7 @@
 								</a>
 								<button
 									type="button"
-									class="fav-btn absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+									class="fav-btn absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)] pointer-coarse:size-11 pointer-coarse:hover:scale-100"
 									class:is-fav={docFavorites.has(doc.slug)}
 									aria-label={docFavorites.has(doc.slug)
 										? m.toolsFavoriteRemove()

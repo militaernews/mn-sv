@@ -380,7 +380,7 @@
 	/>
 
 	<div
-		class="mx-auto w-full max-w-7xl px-4 pt-6 pb-6 sm:px-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[14rem_minmax(0,1fr)_13rem]"
+		class="mx-auto w-full max-w-7xl px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[14rem_minmax(0,1fr)_13rem]"
 	>
 		<!-- Section navigation: wide screens only; small screens use the breadcrumb and pager -->
 		<aside class="hidden lg:block">
@@ -434,7 +434,7 @@
 			</nav>
 		</aside>
 
-		<main id="main" class="min-w-0">
+		<main id="main" class="mx-auto w-full max-w-3xl min-w-0 lg:mx-0 lg:max-w-none">
 			<nav aria-label={m.docsBreadcrumb()}>
 				<ol class="flex flex-wrap items-center gap-1 text-sm text-[var(--muted)]">
 					<li><a href="/docs" class="hover:text-[var(--accent)]">{m.navDocs()}</a></li>
@@ -477,7 +477,7 @@
 							</h1>
 							<button
 								type="button"
-								class="fav-btn mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+								class="fav-btn mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)] pointer-coarse:size-12 pointer-coarse:hover:scale-100"
 								class:is-fav={docFavorites.has(doc.slug)}
 								aria-label={docFavorites.has(doc.slug)
 									? m.toolsFavoriteRemove()
