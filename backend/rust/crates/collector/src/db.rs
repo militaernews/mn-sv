@@ -774,3 +774,130 @@ pub async fn backfill_error(db: &Db, channel_id: i64, error: &str) -> Result<()>
     .await?;
     Ok(())
 }
+
+// ── Processor lookups ───────────────────────────────────────────────────────
+
+/// One source with everything the processor's cache needs.
+pub async fn source_info(db: &Db, channel_id: i64) -> Result<Option<crate::cache::SourceInfo>> {
+    let row = sqlx::query(
+        "SELECT channel_id::bigint AS channel_id,
+                COALESCE(NULLIF(display_name, ''), NULLIF(channel_name, ''), channel_id::text) AS display_name,
+                destination::bigint AS destination,
+                COALESCE(is_active, FALSE) AS is_active,
+                COALESCE(is_spread, TRUE) AS is_spread,
+                bias, username, invite, detail_id
+         FROM sources WHERE channel_id = $1",
+    )
+    .bind(channel_id)
+    .fetch_optional(db)
+    .await?;
+    let Some(row) = row else { return Ok(None) };
+    Ok(Some(crate::cache::SourceInfo {
+        channel_id: row.try_get("channel_id")?,
+        display_name: row.try_get("display_name")?,
+        destination: row.try_get("destination")?,
+        is_active: row.try_get("is_active")?,
+        is_spread: row.try_get("is_spread")?,
+        bias: row.try_get("bias")?,
+        username: row.try_get("username")?,
+        invite: row.try_get("invite")?,
+        detail_id: row.try_get("detail_id")?,
+    }))
+}
+
+/// A source's promo patterns, the `bloats` table the editors maintain.
+pub async fn promo_patterns(db: &Db, channel_id: i64) -> Result<Vec<String>> {
+    let rows = sqlx::query("SELECT pattern FROM bloats WHERE channel_id = $1 ORDER BY pattern")
+        .bind(channel_id)
+        .fetch_all(db)
+        .await?;
+    rows.iter().map(|row| Ok(row.try_get("pattern")?)).collect()
+}
+
+/// A destination's footer.
+pub async fn destination_footer(db: &Db, channel_id: i64) -> Result<Option<String>> {
+    let row = sqlx::query("SELECT footer FROM destinations WHERE channel_id = $1")
+        .bind(channel_id)
+        .fetch_optional(db)
+        .await?;
+    Ok(match row {
+        Some(row) => row.try_get("footer")?,
+        None => None,
+    })
+}
+
+/// Region and topic names of every destination, lowercased for routing.
+pub async fn destinations(db: &Db) -> Result<HashMap<String, i64>> {
+    let rows = sqlx::query("SELECT channel_id::bigint AS id, name FROM destinations")
+        .fetch_all(db)
+        .await?;
+    rows.iter()
+        .map(|row| Ok((row.try_get::<String, _>("name")?.to_lowercase(), row.try_get("id")?)))
+        .collect()
+}
+
+/// A stored post, as the processor's checks read it.
+pub struct StoredPost {
+    /// NULL until the post was delivered.
+    pub destination: Option<i64>,
+    pub message_id: i64,
+}
+
+pub async fn source_post(db: &Db, chat_id: i64, message_id: i32) -> Result<Option<StoredPost>> {
+    let row = sqlx::query(
+        "SELECT destination::bigint AS destination, message_id FROM posts
+         WHERE source_channel_id = $1 AND source_message_id = $2",
+    )
+    .bind(chat_id)
+    .bind(message_id)
+    .fetch_optional(db)
+    .await?;
+    Ok(match row {
+        Some(row) => Some(StoredPost {
+            destination: row.try_get("destination")?,
+            message_id: row.try_get::<Option<i32>, _>("message_id")?.map_or(0, i64::from),
+        }),
+        None => None,
+    })
+}
+
+/// The source message a backup message came from.
+pub async fn backup_post(db: &Db, backup_id: i32) -> Result<Option<(i64, i32)>> {
+    let row = sqlx::query(
+        "SELECT source_channel_id::bigint AS channel, source_message_id AS message FROM posts
+         WHERE backup_id = $1 ORDER BY created_at DESC LIMIT 1",
+    )
+    .bind(backup_id)
+    .fetch_optional(db)
+    .await?;
+    Ok(match row {
+        Some(row) => Some((row.try_get("channel")?, row.try_get("message")?)),
+        None => None,
+    })
+}
+
+/// Fills in where a backed-up post was delivered (the Python `set_post`).
+pub async fn record_delivery(db: &Db, post: &crate::delivery::PostRecord) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO posts
+           (destination, message_id, source_channel_id, source_message_id,
+            backup_id, reply_id, message_text, file_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, NULL)
+         ON CONFLICT (source_channel_id, source_message_id) DO UPDATE SET
+             destination = EXCLUDED.destination,
+             message_id = EXCLUDED.message_id,
+             backup_id = EXCLUDED.backup_id,
+             reply_id = EXCLUDED.reply_id,
+             message_text = EXCLUDED.message_text",
+    )
+    .bind(post.destination)
+    .bind(post.message_id)
+    .bind(post.source_channel_id)
+    .bind(post.source_message_id)
+    .bind(post.backup_id)
+    .bind(post.reply_id)
+    .bind(&post.message_text)
+    .execute(db)
+    .await?;
+    Ok(())
+}

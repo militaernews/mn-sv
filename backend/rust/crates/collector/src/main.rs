@@ -22,6 +22,7 @@ mod llm;
 mod pipeline;
 mod post;
 mod processor;
+mod processor_runtime;
 mod route;
 mod db;
 mod dedup;

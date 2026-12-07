@@ -65,6 +65,10 @@ The tables and columns are the same as in the Python collector. The DDL is idemp
 | `COLLECTOR_CRAWL_UNASSIGNED`            | `0`              | **one instance only**: also crawl sources with no running account              |
 | `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                    |
 | `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                 |
+| `COLLECTOR_PROCESSOR`                   | `0`              | `1` runs the processor loop here; turn the Python processor off then           |
+| `GIVEAWAY_DESTINATION`                  |                  | where giveaways are forwarded; unset disables that handling                    |
+| `ROUTE_MODELS`                          | free models      | OpenRouter models tried for region routing, comma separated                    |
+| `OPENROUTER_API_KEY`                    |                  | key for routing; unset keeps every source's destination                        |
 | `STATS_CHANNELS`                        | built-in list    | comma-separated usernames for the channel stats                                |
 | `VIZ_API_URL` / `VIZ_API_KEY`           |                  | viz API base URL and an `x-api-key` it accepts; viz ingest is off without them |
 | `VIZ_INGEST`                            | auto             | `0` turns viz ingest off, `1` requires URL and key; auto: on when both are set |

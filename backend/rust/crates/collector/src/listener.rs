@@ -17,6 +17,7 @@ use crate::album::Part;
 use crate::app::App;
 use crate::db::{self, NewPost};
 use crate::logic::{chats_caption, is_command};
+use crate::processor_runtime::{Runtime, backup_message, run_one};
 use crate::tg::retry_flood;
 use crate::viz::Job;
 
@@ -32,11 +33,20 @@ pub async fn run(app: Arc<App>, updates: mpsc::Receiver<UpdatesLike>) -> Result<
         app.tg.client.stream_updates(updates, config).await.map_err(|e| anyhow!("starting the update stream: {e}"))?;
     let mut sync = tokio::time::interval(SYNC_STATE_EVERY);
     let mut sweep = tokio::time::interval(SWEEP_EVERY);
+    // The processor delivers the posts the listener forwards to the backup
+    // channel. Off by default: the Python processor must not run alongside.
+    let runtime = app
+        .settings
+        .processor
+        .then(|| Arc::new(Runtime::new(Arc::clone(&app))));
+    if runtime.is_some() {
+        tracing::info!("processor loop on: delivering backup posts");
+    }
     tracing::info!(account = %app.account.name, sources = app.sources.read().await.len(), "listening for new posts");
     loop {
         tokio::select! {
             update = stream.next() => match update {
-                Ok(Update::NewMessage(message)) => handle(&app, message.into_inner()).await,
+                Ok(Update::NewMessage(message)) => handle(&app, runtime.as_ref(), message.into_inner()).await,
                 Ok(_) => {}
                 Err(error) => {
                     tracing::warn!(error = %error, "update stream error, backing off");
@@ -55,15 +65,42 @@ pub async fn run(app: Arc<App>, updates: mpsc::Receiver<UpdatesLike>) -> Result<
                     let app = Arc::clone(&app);
                     tokio::spawn(async move { forward(&app, album.chat_id, album.parts).await });
                 }
+                if let Some(runtime) = &runtime {
+                    let due = app.backup_albums.lock().await.take_due(Instant::now());
+                    for message in due {
+                        let runtime = Arc::clone(runtime);
+                        tokio::spawn(async move { run_one(&runtime, &message).await });
+                    }
+                }
             }
         }
     }
 }
 
-async fn handle(app: &Arc<App>, message: Message) {
+async fn handle(app: &Arc<App>, runtime: Option<&Arc<Runtime>>, message: Message) {
     let Some(chat_id) = message.peer_id().bot_api_dialog_id() else { return };
     if chat_id == app.settings.log_group {
         admin_command(app, &message).await;
+        return;
+    }
+    if chat_id == app.settings.backup_channel {
+        // Our own forwarded posts come back here: hand them to the processor,
+        // which delivers them to their destinations.
+        if let Some(runtime) = runtime
+            && message.outgoing()
+            && message.action().is_none()
+            && let Some(backup) = backup_message(&message)
+        {
+            match message.grouped_id() {
+                Some(grouped) => {
+                    app.backup_albums.lock().await.push(grouped, backup, Instant::now());
+                }
+                None => {
+                    let runtime = Arc::clone(runtime);
+                    tokio::spawn(async move { run_one(&runtime, &backup).await });
+                }
+            }
+        }
         return;
     }
     if message.outgoing() || message.forward_header().is_some() || message.action().is_some() {
