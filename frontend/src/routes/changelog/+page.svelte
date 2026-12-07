@@ -115,10 +115,15 @@
 					class="release group rounded-2xl border border-[var(--line)] bg-[var(--card)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))]"
 				>
 					<summary
-						class="flex cursor-pointer list-none items-center justify-between gap-2 p-5 sm:p-6"
+						class="flex cursor-pointer list-none items-center justify-between gap-3 p-5 sm:p-6"
 					>
-						<h2 class="text-lg font-extrabold text-[var(--accent)]">
-							{formatDate(release.date)}
+						<h2 class="min-w-0">
+							<span class="block text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
+								{formatDate(release.date)}
+							</span>
+							<span class="mt-0.5 block truncate text-base font-extrabold text-[var(--strong)]">
+								{release.title ?? release.first}
+							</span>
 						</h2>
 						<IconChevronDown
 							class="size-5 shrink-0 text-[var(--muted)] transition-transform duration-300 ease-out group-open:rotate-180"

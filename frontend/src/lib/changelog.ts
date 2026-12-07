@@ -21,6 +21,8 @@ export interface Change {
 
 export interface Release {
 	date: string;
+	/** One line that sums up the day, shown when the entry is folded. */
+	title?: string;
 	changes: Change[];
 }
 
@@ -37,6 +39,7 @@ export interface ScopeGroup {
 export const CHANGELOG: Release[] = [
 	{
 		date: '2026-12-07',
+		title: 'Search highlights, reading ring and converters',
 		changes: [
 			{
 				scope: 'general',
@@ -92,6 +95,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-12-06',
+		title: 'Enter to open, doc stars and a progress bar',
 		changes: [
 			{
 				scope: 'general',
@@ -297,6 +301,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-12-04',
+		title: 'Springy motion across the site',
 		changes: [
 			{
 				scope: 'general',
@@ -332,6 +337,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-12-03',
+		title: 'Smooth reveals and animated menus',
 		changes: [
 			{
 				scope: 'general',
@@ -352,6 +358,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-12-02',
+		title: 'Newsmix engagement, icons and MCP tools',
 		changes: [
 			{
 				scope: 'viz',
@@ -477,6 +484,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-12-01',
+		title: 'Docs, litfass and admin pages',
 		changes: [
 			{
 				scope: 'newsmix',
@@ -667,6 +675,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-11-30',
+		title: 'Shared login and Newsmix stats',
 		changes: [
 			{
 				scope: 'general',
@@ -772,6 +781,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-11-27',
+		title: 'Cleaner loading, fewer stray links',
 		changes: [
 			{
 				scope: 'general',
@@ -792,6 +802,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-11-28',
+		title: 'Settings, legal pages and Telegram themes',
 		changes: [
 			{
 				scope: 'general',
@@ -817,6 +828,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-12-05',
+		title: 'Add copy link button to doc pages',
 		changes: [
 			{
 				scope: 'general',
@@ -947,6 +959,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-11-29',
+		title: 'Add dedicated @MilitaerBot login bot',
 		changes: [
 			{
 				scope: 'general',
@@ -1087,6 +1100,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-11-24',
+		title: 'Management bot, placements matched by content, styled adverts…',
 		changes: [
 			{
 				scope: 'general',
@@ -1137,6 +1151,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-11-12',
+		title: 'Route IT/cyber/AI posts to the IT is interesting topic channel',
 		changes: [
 			{
 				scope: 'general',
@@ -1152,6 +1167,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-10-13',
+		title: 'Add collection selector to search UI',
 		changes: [
 			{
 				scope: 'general',
@@ -1162,6 +1178,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-10-05',
+		title: 'Changes',
 		changes: [
 			{
 				scope: 'general',
@@ -1172,6 +1189,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-10-01',
+		title: 'Add heartbeat watchdog to recover from silently wedged pyrogram…',
 		changes: [
 			{
 				scope: 'general',
@@ -1182,6 +1200,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-30',
+		title: 'Only allow image uploads',
 		changes: [
 			{
 				scope: 'general',
@@ -1197,6 +1216,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-22',
+		title: 'Redesign search header, add image crop picker and result persistence',
 		changes: [
 			{
 				scope: 'general',
@@ -1237,6 +1257,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-16',
+		title: 'Rearrange search header: type/collection top-left, history…',
 		changes: [
 			{
 				scope: 'general',
@@ -1267,6 +1288,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-15',
+		title: 'Preserve mediagroup grouping from collector to destination',
 		changes: [
 			{
 				scope: 'general',
@@ -1277,6 +1299,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-13',
+		title: 'Repair broken translation fallback chain',
 		changes: [
 			{
 				scope: 'general',
@@ -1287,6 +1310,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-11',
+		title: 'Add more LLM fallback models and a second Google Translate client',
 		changes: [
 			{
 				scope: 'general',
@@ -1302,6 +1326,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-09',
+		title: 'Replace nonexistent Message.giveaway_result with giveaway_completed',
 		changes: [
 			{
 				scope: 'general',
@@ -1322,6 +1347,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-07',
+		title: 'Report errors to the shared ptb-* Telegram log group',
 		changes: [
 			{
 				scope: 'general',
@@ -1337,6 +1363,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-05',
+		title: 'Cascade translation fallbacks instead of trusting Google blindly',
 		changes: [
 			{
 				scope: 'general',
@@ -1357,6 +1384,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-04',
+		title: 'Hide top toolbar on mobile, move its tools into the bottom sheet',
 		changes: [
 			{
 				scope: 'general',
@@ -1382,6 +1410,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-04-29',
+		title: 'Add poll forwarding with source details to POLL_DESTINATION',
 		changes: [
 			{
 				scope: 'general',
@@ -1402,6 +1431,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-03-28',
+		title: 'Added telegram login',
 		changes: [
 			{
 				scope: 'general',
@@ -1432,6 +1462,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-03-15',
+		title: 'Enhance: Collector saves reply IDs, Processor supports MediaGroups…',
 		changes: [
 			{
 				scope: 'general',
@@ -1442,6 +1473,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-03-11',
+		title: 'Integrate grouped maps from ptb-mn repository',
 		changes: [
 			{
 				scope: 'general',
@@ -1492,6 +1524,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-03-10',
+		title: 'Add StreetView, Leaflet, Infrastructure Search, Ruler and Checked…',
 		changes: [
 			{
 				scope: 'general',
@@ -1567,6 +1600,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-03-04',
+		title: 'Add line charts',
 		changes: [
 			{
 				scope: 'general',
@@ -1617,6 +1651,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-02-23',
+		title: 'Apply .gitattributes normalization (LF line endings)',
 		changes: [
 			{
 				scope: 'general',
@@ -1637,6 +1672,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-01-16',
+		title: 'Llm based routing',
 		changes: [
 			{
 				scope: 'general',
@@ -1662,6 +1698,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-01-15',
+		title: 'Source extraction',
 		changes: [
 			{
 				scope: 'general',
@@ -1672,6 +1709,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-12-03',
+		title: 'Removing files if not needed anymore',
 		changes: [
 			{
 				scope: 'general',
@@ -1707,6 +1745,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-12-02',
+		title: 'Adding bloats, loading public avatar',
 		changes: [
 			{
 				scope: 'general',
@@ -1717,6 +1756,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-12-01',
+		title: 'Editing and submitting channels',
 		changes: [
 			{
 				scope: 'general',
@@ -1727,6 +1767,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-11-24',
+		title: 'Adding meta pages',
 		changes: [
 			{
 				scope: 'general',
@@ -1737,6 +1778,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-11-18',
+		title: 'Making it pwa',
 		changes: [
 			{
 				scope: 'general',
@@ -1762,6 +1804,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-11-17',
+		title: '/refresh',
 		changes: [
 			{
 				scope: 'general',
@@ -1772,6 +1815,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-11-12',
+		title: 'Making it a pwa',
 		changes: [
 			{
 				scope: 'general',
@@ -1787,6 +1831,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-11-10',
+		title: 'Adding pytube dependency',
 		changes: [
 			{
 				scope: 'general',
@@ -1802,6 +1847,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-11-08',
+		title: 'First commit',
 		changes: [
 			{
 				scope: 'general',
@@ -1832,6 +1878,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-09-25',
+		title: 'Nicer ui',
 		changes: [
 			{
 				scope: 'general',
@@ -1872,6 +1919,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-09-24',
+		title: 'Trying',
 		changes: [
 			{
 				scope: 'general',
@@ -1882,6 +1930,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-08-25',
+		title: 'First commit',
 		changes: [
 			{
 				scope: 'general',
@@ -1892,6 +1941,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-08-18',
+		title: 'Mobile nav',
 		changes: [
 			{
 				scope: 'general',
@@ -1902,6 +1952,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-07-28',
+		title: 'Search works',
 		changes: [
 			{
 				scope: 'general',
@@ -1912,6 +1963,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-07-27',
+		title: 'FUCK SUPERFORMS',
 		changes: [
 			{
 				scope: 'general',
@@ -1927,6 +1979,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-07-26',
+		title: 'Img as base64',
 		changes: [
 			{
 				scope: 'general',
@@ -1947,6 +2000,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-07-25',
+		title: 'Random ui fun',
 		changes: [
 			{
 				scope: 'general',
@@ -1957,6 +2011,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-07-19',
+		title: 'Saving state',
 		changes: [
 			{
 				scope: 'general',
@@ -1992,6 +2047,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-07-18',
+		title: 'First commit',
 		changes: [
 			{
 				scope: 'general',
@@ -2027,6 +2083,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-06-26',
+		title: 'Trying to figure out why it does not run',
 		changes: [
 			{
 				scope: 'general',
@@ -2037,6 +2094,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-06-25',
+		title: 'Migrate to asyncpg',
 		changes: [
 			{
 				scope: 'general',
@@ -2047,6 +2105,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-06-12',
+		title: 'Fixes?',
 		changes: [
 			{
 				scope: 'general',
@@ -2057,6 +2116,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-06-09',
+		title: 'Migrating to podman',
 		changes: [
 			{
 				scope: 'general',
@@ -2067,6 +2127,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-05-09',
+		title: 'Works locally now',
 		changes: [
 			{
 				scope: 'general',
@@ -2077,6 +2138,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-05-08',
+		title: 'Fun with podman',
 		changes: [
 			{
 				scope: 'general',
@@ -2087,6 +2149,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-05-02',
+		title: 'Fun with podman',
 		changes: [
 			{
 				scope: 'general',
@@ -2097,6 +2160,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-05-01',
+		title: 'Fun with podman',
 		changes: [
 			{
 				scope: 'general',
@@ -2107,6 +2171,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-02-17',
+		title: 'Trying to change form',
 		changes: [
 			{
 				scope: 'general',
@@ -2117,6 +2182,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-02-16',
+		title: 'Trying to change form',
 		changes: [
 			{
 				scope: 'general',
@@ -2127,6 +2193,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-02-14',
+		title: 'Extracting from tg',
 		changes: [
 			{
 				scope: 'general',
@@ -2137,6 +2204,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2025-02-11',
+		title: 'Resnet34',
 		changes: [
 			{
 				scope: 'general',
@@ -2147,6 +2215,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2024-10-26',
+		title: 'Handling joining',
 		changes: [
 			{
 				scope: 'general',
@@ -2157,6 +2226,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2024-08-26',
+		title: 'Handling abbreviations',
 		changes: [
 			{
 				scope: 'general',
@@ -2167,6 +2237,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2024-07-05',
+		title: 'Handling is_spread',
 		changes: [
 			{
 				scope: 'general',
@@ -2177,6 +2248,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2024-06-03',
+		title: 'Switching to pyrogram fork',
 		changes: [
 			{
 				scope: 'general',
@@ -2187,6 +2259,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2024-06-02',
+		title: 'Trying to fix',
 		changes: [
 			{
 				scope: 'general',
@@ -2197,6 +2270,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2024-05-30',
+		title: 'Trying to fix',
 		changes: [
 			{
 				scope: 'general',
@@ -2207,6 +2281,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2023-04-16',
+		title: 'Still not perfect, but should work now',
 		changes: [
 			{
 				scope: 'general',
@@ -2217,6 +2292,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2023-04-10',
+		title: 'Initial',
 		changes: [
 			{
 				scope: 'general',
@@ -2227,6 +2303,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2023-03-15',
+		title: 'Needs fix for emoji',
 		changes: [
 			{
 				scope: 'general',
@@ -2237,6 +2314,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2023-03-09',
+		title: 'More fixes',
 		changes: [
 			{
 				scope: 'general',
@@ -2247,6 +2325,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2023-03-08',
+		title: 'Needs fix for emoji',
 		changes: [
 			{
 				scope: 'general',
@@ -2257,6 +2336,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2023-03-01',
+		title: 'Fixing a couple things',
 		changes: [
 			{
 				scope: 'general',
@@ -2267,6 +2347,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2023-02-28',
+		title: 'Added destinations, improved multiaccounting',
 		changes: [
 			{
 				scope: 'general',
@@ -2277,6 +2358,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2022-07-25',
+		title: 'Users by id',
 		changes: [
 			{
 				scope: 'general',
@@ -2287,6 +2369,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2022-07-22',
+		title: 'Cnnot bind - address already in use',
 		changes: [
 			{
 				scope: 'general',
@@ -2297,6 +2380,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2022-07-11',
+		title: 'Should work now',
 		changes: [
 			{
 				scope: 'general',
@@ -2307,6 +2391,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2022-07-10',
+		title: 'Base structure works',
 		changes: [
 			{
 				scope: 'general',
@@ -2317,6 +2402,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2022-07-09',
+		title: 'Tartaros-Telegram',
 		changes: [
 			{
 				scope: 'general',
@@ -2327,6 +2413,7 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2022-07-06',
+		title: 'Actix works',
 		changes: [
 			{
 				scope: 'general',
