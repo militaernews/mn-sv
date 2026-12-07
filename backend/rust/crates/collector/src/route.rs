@@ -106,6 +106,31 @@ pub fn pick_answer(
     None
 }
 
+/// Whether a destination is one of the subject channels (which always get
+/// their sources' posts).
+pub fn is_topic_destination(destination: i64, destinations: &HashMap<String, i64>) -> bool {
+    TOPIC_DESTINATIONS
+        .iter()
+        .any(|(name, _)| destinations.get(*name) == Some(&destination))
+}
+
+/// What the source says about where its posts go.
+pub struct SourceRoute {
+    /// The source's default destination.
+    pub destination: Option<i64>,
+    /// Whether that destination is a subject channel.
+    pub topic: bool,
+}
+
+/// The destination for a source's post, like the Python `get_destination`:
+/// nothing without a source or default, the source's own destination for a
+/// subject channel, otherwise the routed one.
+pub fn destination_for(source: Option<&SourceRoute>, routed: Option<i64>) -> Option<i64> {
+    let source = source?;
+    let default = source.destination?;
+    if source.topic { Some(default) } else { routed.or(Some(default)) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -165,5 +190,25 @@ mod tests {
         ];
         assert_eq!(pick_answer(answers), None);
         assert_eq!(pick_answer(Vec::<Option<(String, f64)>>::new()), None);
+    }
+
+    #[test]
+    fn topic_destinations_are_recognised() {
+        let map = HashMap::from([("it is interesting".to_string(), 3), ("ukraine".to_string(), 1)]);
+        assert!(is_topic_destination(3, &map));
+        assert!(!is_topic_destination(1, &map));
+        assert!(!is_topic_destination(9, &map));
+    }
+
+    #[test]
+    fn destination_prefers_the_route_but_keeps_the_default() {
+        let normal = SourceRoute { destination: Some(7), topic: false };
+        assert_eq!(destination_for(Some(&normal), Some(5)), Some(5));
+        assert_eq!(destination_for(Some(&normal), None), Some(7));
+        let topic = SourceRoute { destination: Some(3), topic: true };
+        assert_eq!(destination_for(Some(&topic), Some(5)), Some(3));
+        let lost = SourceRoute { destination: None, topic: false };
+        assert_eq!(destination_for(Some(&lost), Some(5)), None);
+        assert_eq!(destination_for(None, Some(5)), None);
     }
 }
