@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconArrowRight from '~icons/lucide/arrow-right';
@@ -143,6 +144,51 @@
 	const regionLabel = (region: string) =>
 		region ? `${regionFlag(region) ?? ''} ${regionName(region, locale)}`.trim() : m.nmNetNoRegion();
 
+	/** Which section the reader is looking at, tracked while scrolling. */
+	let activeSection = $state<string | null>(null);
+	let navEl = $state<HTMLElement | null>(null);
+
+	onMount(() => {
+		let frame = 0;
+		// A section becomes current once its heading crosses the reading line.
+		const measure = () => {
+			frame = 0;
+			let current: string | null = sections[0]?.id ?? null;
+			for (const { id } of sections) {
+				const top = document.getElementById(id)?.getBoundingClientRect().top;
+				if (top != null && top <= 160) current = id;
+			}
+			// At the very bottom the remaining sections never cross the line, so the last wins.
+			const root = document.documentElement;
+			if (Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 2) {
+				current = sections.at(-1)?.id ?? current;
+			}
+			activeSection = current;
+		};
+		const schedule = () => {
+			if (!frame) frame = requestAnimationFrame(measure);
+		};
+		measure();
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener('scroll', schedule);
+			window.removeEventListener('resize', schedule);
+		};
+	});
+
+	// Keep the active chip visible in the sideways-scrolling nav, centred.
+	$effect(() => {
+		const active = activeSection;
+		if (!active || !navEl) return;
+		const chip = navEl.querySelector<HTMLElement>(`[data-section="${active}"]`);
+		if (!chip) return;
+		const left = chip.offsetLeft - navEl.clientWidth / 2 + chip.clientWidth / 2;
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		navEl.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' });
+	});
+
 	/** Rows glide to their new place when a sort or the show-all toggle changes the list. */
 	const flipOptions = () =>
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -183,9 +229,19 @@
 		</button>
 	</div>
 {:else}
-	<nav class="-mt-1 mb-3 flex gap-1 overflow-x-auto pb-1" aria-label={m.statsSections()}>
+	<nav
+		class="-mt-1 mb-3 flex gap-1 overflow-x-auto pb-1"
+		aria-label={m.statsSections()}
+		bind:this={navEl}
+	>
 		{#each sections as section (section.id)}
-			<a class="btn shrink-0 rounded-full btn-ghost btn-xs" href="#{section.id}">
+			<a
+				class="btn shrink-0 rounded-full btn-ghost btn-xs"
+				class:btn-active={activeSection === section.id}
+				href="#{section.id}"
+				data-section={section.id}
+				aria-current={activeSection === section.id ? 'true' : undefined}
+			>
 				{section.label}
 			</a>
 		{/each}
