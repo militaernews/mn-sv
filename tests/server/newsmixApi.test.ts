@@ -158,6 +158,26 @@ describe('Newsmix data API client', () => {
 		expect(result.channels[0]).toMatchObject({ channelId: 7, bias: null, err: 41.2, err24: null });
 	});
 
+	test('reads a channel history oldest first and drops empty months', async () => {
+		mockApi({
+			months: [
+				{ month: 1706745600, posts: 14 },
+				{ month: 1704067200, posts: 8 },
+				{ month: 0, posts: 3 },
+				{ month: 1711929600, posts: null }
+			]
+		});
+		const { channelHistory } = await import('#lib/server/newsmix/newsmixApi.js');
+		const months = await channelHistory(42);
+		expect(calls[0].url).toContain('/newsmix/history?');
+		expect(calls[0].url).toContain('channelId=42');
+		expect(months).toEqual([
+			{ month: 1704067200, posts: 8 },
+			{ month: 1706745600, posts: 14 },
+			{ month: 1711929600, posts: 0 }
+		]);
+	});
+
 	test('uses concrete write endpoints with the right methods', async () => {
 		mockApi({ ok: true });
 		const api = await import('#lib/server/newsmix/newsmixApi.js');

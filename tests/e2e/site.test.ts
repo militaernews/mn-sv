@@ -493,6 +493,38 @@ describe('site routes', () => {
 			expect(html).toContain('Admin Info');
 		});
 
+		test('the language badge opens the list of a language’s channels', async () => {
+			const channel = await (
+				await request('/newsmix/channel/42', { headers: { cookie: pass } })
+			).text();
+			expect(channel).toContain('/newsmix/language/English');
+			for (const query of ['', '?sort=cited', '?sort=name']) {
+				const response = await request(`/newsmix/language/English${query}`, {
+					headers: { cookie: pass }
+				});
+				expect(response.status).toBe(200);
+				const html = await response.text();
+				expect(html).toContain('Channels in English');
+				expect(html).toContain('Front Report');
+			}
+			// Every language of the index is offered as a switch.
+			const html = await (
+				await request('/newsmix/language/English', { headers: { cookie: pass } })
+			).text();
+			expect(html).toContain('/newsmix/language/German');
+			expect(
+				(await request('/newsmix/language/Klingon', { headers: { cookie: pass } })).status
+			).toBe(404);
+		});
+
+		test('channel pages chart the collected history', async () => {
+			const html = await (
+				await request('/newsmix/channel/42', { headers: { cookie: pass } })
+			).text();
+			expect(html).toContain('Collected history');
+			expect(html).toContain('posts between');
+		});
+
 		test('channel pages show the reliability signals; only moderators can rate', async () => {
 			const html = await (
 				await request('/newsmix/channel/42', { headers: { cookie: pass } })

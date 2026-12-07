@@ -4,6 +4,7 @@ import {
 	paymentsFromUpdates,
 	subscriptionStats
 } from '#lib/server/billing/subscriptions.js';
+import { PLANS } from '#lib/plans.js';
 
 const now = new Date('2026-11-28T12:00:00Z').getTime();
 const day = 86_400_000;
@@ -31,7 +32,7 @@ describe('subscription stats', () => {
 		expect(stats.pro).toBe(2);
 		expect(stats.max).toBe(1);
 		expect(stats.renewals).toBe(1);
-		expect(stats.stars).toBe(200 + 200 + 500 + 200 + 200);
+		expect(stats.stars).toBe(4 * PLANS.pro.stars + PLANS.max.stars);
 		expect(stats.expiring7d).toBe(1);
 		expect(stats.new7d).toBe(2);
 	});

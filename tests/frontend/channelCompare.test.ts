@@ -1,6 +1,6 @@
 /** Ranking one channel's figure among all channels. */
 import { describe, expect, test } from 'bun:test';
-import { rankOf } from '#lib/newsmix/compare.js';
+import { rankOf, rankPair } from '#lib/newsmix/compare.js';
 
 describe('rankOf', () => {
 	test('ranks higher values better', () => {
@@ -25,5 +25,23 @@ describe('rankOf', () => {
 	test('ties share the same rank', () => {
 		expect(rankOf(10, [10, 10, 30])?.rank).toBe(2);
 		expect(rankOf(10, [10, 10, 30])?.total).toBe(3);
+	});
+});
+
+describe('rankPair', () => {
+	test('compares globally and within the language', () => {
+		const pair = rankPair(20, [10, 20, 30, 40], [10, 20, 30]);
+		expect(pair.global?.rank).toBe(3);
+		expect(pair.language?.rank).toBe(2);
+	});
+
+	test('leaves the language percentile out with too few peers', () => {
+		const pair = rankPair(20, [10, 20, 30], [10, 20]);
+		expect(pair.global?.rank).toBe(2);
+		expect(pair.language).toBeNull();
+	});
+
+	test('a missing value ranks nowhere', () => {
+		expect(rankPair(null, [1, 2, 3], [1, 2, 3])).toEqual({ global: null, language: null });
 	});
 });

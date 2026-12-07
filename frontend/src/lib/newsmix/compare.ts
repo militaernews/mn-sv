@@ -16,6 +16,20 @@ export interface RankPair {
 	language: Rank | null;
 }
 
+/** Rank `value` among all peers and among the same-language ones. A language
+ * percentile only appears once there are `minPeers` channels to compare with. */
+export function rankPair(
+	value: number | null | undefined,
+	all: (number | null | undefined)[],
+	language: (number | null | undefined)[],
+	minPeers = 3
+): RankPair {
+	return {
+		global: rankOf(value, all),
+		language: language.length >= minPeers ? rankOf(value, language) : null
+	};
+}
+
 /** Rank `value` among `values` (which should include it). Null when nothing to compare. */
 export function rankOf(
 	value: number | null | undefined,
