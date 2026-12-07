@@ -5,17 +5,8 @@
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import {
-		MAP_H,
-		MAP_W,
-		bubbleRadius,
-		countryCentroid,
-		countryPath,
-		findCountryForRegion,
-		heatLevel,
-		project
-	} from '#lib/intel/geo.js';
-	import { WORLD } from '#lib/intel/world.js';
+	import { countryCentroid, findCountryForRegion, heatLevel } from '#lib/intel/geo.js';
+	import IntelMap from '#lib/intel/IntelMap.svelte';
 	import { full } from '#lib/newsmix/format.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
@@ -46,14 +37,6 @@
 		}
 		return map;
 	});
-	const maxHeat = $derived(Math.max(1, ...heat.values()));
-	const heatFill = (name: string) => {
-		const level = heatLevel(heat.get(name) ?? 0, maxHeat);
-		return level
-			? `color-mix(in srgb, var(--accent) ${Math.round(12 + level * 58)}%, var(--line))`
-			: undefined;
-	};
-
 	let feedTab = $state<'recent' | 'all'>('recent');
 	const feed = $derived(
 		data.overview ? (feedTab === 'recent' ? data.overview.topRecent : data.overview.topAll) : []
@@ -117,36 +100,14 @@
 			aria-labelledby="intel-map-title"
 		>
 			<h2 id="intel-map-title" class="sr-only">{m.intelMapLabel()}</h2>
-			<svg
-				class="block h-auto w-full"
-				viewBox="0 0 {MAP_W} {MAP_H}"
-				role="img"
-				aria-label={m.intelMapLabel()}
-			>
-				<g class="land">
-					{#each WORLD as shape (shape.name)}
-						{@const count = heat.get(shape.name) ?? 0}
-						<path d={countryPath(shape)} style:fill={heatFill(shape.name)}>
-							{#if count}<title>{shape.name}: {count}</title>{/if}
-						</path>
-					{/each}
-				</g>
-				<g class="pins">
-					{#each regions as region, i (region.region)}
-						{@const [x, y] = project(region.point[0], region.point[1])}
-						<circle
-							cx={x}
-							cy={y}
-							r={bubbleRadius(region.sources, maxSources)}
-							class="pin"
-							class:hot={i < 3}
-							style="--delay: {i * 0.12}s"
-						>
-							<title>{region.region}: {region.sources}</title>
-						</circle>
-					{/each}
-				</g>
-			</svg>
+			<IntelMap
+				heat={[...heat.entries()].map(([name, sources]) => ({ name, sources }))}
+				bubbles={regions.map((row) => ({
+					region: row.region,
+					sources: row.sources,
+					point: row.point
+				}))}
+			/>
 		</section>
 
 		{#if data.overview}
@@ -353,49 +314,23 @@
 		color: var(--accent);
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
 	}
-	.land path {
-		fill: color-mix(in srgb, var(--line) 65%, var(--card));
-		stroke: var(--card);
-		stroke-width: 0.5;
+	.feed-tab {
+		min-height: 2rem;
+		padding: 0 0.75rem;
+		border-radius: 0.6rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
 	}
-	.pin {
-		fill: color-mix(in srgb, var(--accent) 55%, transparent);
-		stroke: var(--accent);
-		stroke-width: 1.2;
-		transform-box: fill-box;
-		transform-origin: center;
-		animation: pin-in 480ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
-		animation-delay: var(--delay, 0s);
+	.feed-tab:hover {
+		color: var(--strong);
 	}
-	.pin.hot {
-		fill: color-mix(in srgb, var(--accent) 72%, transparent);
-		animation:
-			pin-in 480ms cubic-bezier(0.2, 1.4, 0.3, 1) both var(--delay, 0s),
-			pin-pulse 2.6s ease-in-out infinite calc(480ms + var(--delay, 0s));
-	}
-	@keyframes pin-in {
-		from {
-			opacity: 0;
-			transform: scale(0.2);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
-	}
-	@keyframes pin-pulse {
-		0%,
-		100% {
-			opacity: 0.85;
-		}
-		50% {
-			opacity: 1;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.pin,
-		.pin.hot {
-			animation: none;
-		}
+	.feed-tab[aria-pressed='true'] {
+		background: var(--accent-soft);
+		color: var(--accent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
 	}
 </style>
