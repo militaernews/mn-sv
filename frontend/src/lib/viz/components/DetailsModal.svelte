@@ -7,7 +7,13 @@
 	import IconHistory from '~icons/lucide/history';
 
 	import { formatDate } from '#lib/viz/util';
-	import { channelLabel, messageUrl, primaryLink, type SearchHit } from '#lib/viz/SearchHit';
+	import {
+		channelLabel,
+		messageUrl,
+		primaryLink,
+		type Link,
+		type SearchHit
+	} from '#lib/viz/SearchHit';
 	import { fetchHistory, type Sighting } from '#lib/viz/history';
 	import BottomSheet from '#lib/viz/components/BottomSheet.svelte';
 	import Button from '#lib/viz/components/ui/Button.svelte';
@@ -52,6 +58,11 @@
 			target.src = '/placeholder.svg';
 		}
 	}
+
+	/** Stable hue per channel so its initial-avatar keeps a colour across visits. */
+	const hueFor = (id: number) => Math.abs(id) % 360;
+	const initial = (link: Link | null) =>
+		link?.channel_username?.replace(/^@/, '')?.charAt(0).toUpperCase() || '#';
 </script>
 
 <BottomSheet bind:open title={channelLabel(link)}>
@@ -65,6 +76,37 @@
 					<span class="text-xs text-base-content/60">{formatDate(link.posted_at)}</span>
 				{/if}
 			</div>
+
+			{#if link}
+				<div class="flex items-center gap-3 rounded-xl bg-base-200/70 p-3">
+					<span class="avatar-initial" style:--hue={hueFor(link.channel_id)} aria-hidden="true"
+						>{initial(link)}</span
+					>
+					<div class="min-w-0 flex-1">
+						<a
+							href={messageUrl(link)}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="block truncate font-bold text-primary hover:underline"
+						>
+							{channelLabel(link)}
+						</a>
+						<span class="text-xs text-base-content/60">
+							{details.origin?.channel_id === link.channel_id ? 'Origin channel' : 'Backup channel'} ·
+							{formatDate(link.posted_at)}
+						</span>
+					</div>
+					<a
+						href={messageUrl(link)}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Open post in {channelLabel(link)}"
+						class="btn btn-circle btn-ghost btn-sm"
+					>
+						<IconExternal class="size-4" aria-hidden="true" />
+					</a>
+				</div>
+			{/if}
 
 			<div class="overflow-hidden panel-muted">
 				<LoadingImage
@@ -161,3 +203,23 @@
 		</div>
 	{/if}
 </BottomSheet>
+
+<style>
+	.avatar-initial {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		flex-shrink: 0;
+		border-radius: 999px;
+		font-weight: 800;
+		font-size: 1.05rem;
+		color: white;
+		background: linear-gradient(
+			135deg,
+			hsl(var(--hue) 70% 45%),
+			hsl(calc(var(--hue) + 40) 70% 35%)
+		);
+		box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.15);
+	}
+</style>
