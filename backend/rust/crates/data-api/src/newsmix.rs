@@ -180,10 +180,16 @@ static STOPWORDS: LazyLock<HashSet<&'static str>> = LazyLock::new(|| {
 });
 
 /// Meaningful words of a text: letters only, lowercased, at least three letters,
-/// without the common stopwords. Links are dropped as whole tokens.
+/// without the common stopwords. Links, handles, emails and domains are dropped
+/// as whole tokens.
 pub fn words(text: &str) -> Vec<String> {
     text.split_whitespace()
-        .filter(|token| !token.contains("://") && !token.starts_with("http"))
+        .filter(|token| {
+            !token.contains("://")
+                && !token.starts_with("http")
+                && !token.contains('@')
+                && !token.contains('.')
+        })
         .flat_map(|token| token.split(|c: char| !c.is_alphabetic()))
         .map(str::to_lowercase)
         .filter(|word| word.chars().count() >= 3 && !STOPWORDS.contains(word.as_str()))
@@ -194,9 +200,12 @@ pub fn words(text: &str) -> Vec<String> {
 /// is the source's footer or advert, not its reporting.
 static FOOTER_WORDS: &[&str] = &[
     "subscribe", "follow us", "join us", "our channel", "our telegram", "read us",
-    "подпис", "присоедин", "читайте", "наш канал", "наши канал", "больше новостей",
+    "dear readers", "dear subscribers",
+    "подпис", "присоедин", "читайте", "наш канал", "наши канал", "больше новостей", "друзья",
+    "дорогие подписчики",
     "підпис", "долучай", "наш канал", "більше новин",
-    "abonnier", "folge uns", "folgen sie", "unserem kanal", "unser kanal",
+    "abonnier", "folge uns", "folgen sie", "unserem kanal", "unser kanal", "liebe leser",
+    "liebe abonnenten",
     "rejoignez", "abonnez", "suscríbete", "siga",
 ];
 
@@ -562,6 +571,16 @@ mod tests {
         assert!(!got.contains(&"the".to_string()));
         assert!(!got.contains(&"in".to_string()));
         assert!(!got.iter().any(|word| word.contains("http") || word.chars().all(char::is_numeric)));
+    }
+
+    #[test]
+    fn words_drop_handles_emails_and_domains() {
+        let got = words("Write to blazhslvk@gmail.com or @editor, see example.com for more");
+        assert!(got.contains(&"write".to_string()));
+        assert!(got.contains(&"see".to_string()));
+        for junk in ["blazhslvk", "gmail", "com", "editor", "example"] {
+            assert!(!got.contains(&junk.to_string()), "{junk} survived: {got:?}");
+        }
     }
 
     #[test]
