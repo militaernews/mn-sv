@@ -18,6 +18,7 @@
 		toDms
 	} from '#lib/coords.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { reveal } from '#lib/reveal.js';
 	import { localeState } from '#lib/locale.svelte.js';
 
 	let copiedKey = $state('');
@@ -185,6 +186,7 @@
 			<!-- Timestamp -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+			use:reveal={{ y: 16, delay: 0 }}
 				aria-labelledby="conv-time"
 			>
 				<h2
@@ -245,6 +247,7 @@
 			<!-- Coordinates -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+			use:reveal={{ y: 16, delay: 40 }}
 				aria-labelledby="conv-coords"
 			>
 				<h2
@@ -308,6 +311,7 @@
 			<!-- Distance and bearing -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+			use:reveal={{ y: 16, delay: 80 }}
 				aria-labelledby="conv-dist"
 			>
 				<h2
@@ -379,6 +383,7 @@
 			<!-- Duration -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+			use:reveal={{ y: 16, delay: 120 }}
 				aria-labelledby="conv-duration"
 			>
 				<h2
@@ -430,6 +435,7 @@
 			<!-- Link cleaning -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+			use:reveal={{ y: 16, delay: 160 }}
 				aria-labelledby="conv-url"
 			>
 				<h2
