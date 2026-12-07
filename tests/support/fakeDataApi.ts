@@ -149,6 +149,18 @@ function newsmix(url: URL): Response | undefined {
 				}
 			});
 		}
+		case '/newsmix/words':
+			return Response.json({
+				words: [
+					{ word: 'ukraine', count: 42 },
+					{ word: 'drone', count: 31 },
+					{ word: 'russia', count: 27 },
+					{ word: 'missile', count: 19 },
+					{ word: 'frontline', count: 14 },
+					{ word: 'sanctions', count: 9 }
+				],
+				posts: 320
+			});
 		case '/newsmix/submissions':
 		case '/newsmix/pending':
 			return Response.json({ creations: [], edits: [] });
