@@ -17,25 +17,37 @@
 	const total = $derived(historyTotal(months));
 	const range = $derived(historyRange(months));
 	const label = (month: number) => monthLabel(month, locale);
+	let hovered = $state<number | null>(null);
 </script>
 
 {#if months.length && range}
 	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-history">
 		<h2 id="nm-history" class="nm-section-title">{m.nmHistoryTitle()}</h2>
-		<p class="mt-1 text-xs text-base-content/60">
-			{m.nmHistoryText({
-				posts: full(total, locale),
-				first: label(range.first),
-				last: label(range.last)
-			})}
+		<p class="mt-1 min-h-4 text-xs text-base-content/60">
+			{#if hovered != null}
+				<span class="nm-history-readout font-semibold text-base-content/80"
+					>{label(months[hovered].month)}</span
+				>
+				· {m.nmPosts()}: {full(months[hovered].posts, locale)}
+			{:else}
+				{m.nmHistoryText({
+					posts: full(total, locale),
+					first: label(range.first),
+					last: label(range.last)
+				})}
+			{/if}
 		</p>
-		<ol class="nm-history mt-4 flex items-end gap-px overflow-x-auto pb-1">
+		<ol
+			class="nm-history mt-4 flex items-end gap-px overflow-x-auto pb-1"
+			onpointerleave={() => (hovered = null)}
+		>
 			{#each months as row, index (row.month)}
 				<li
 					class="min-w-[3px] flex-1 rounded-t-sm"
 					style:height="{barHeight(row.posts, max)}px"
 					style:--delay="{Math.min(index, 48) * 10}ms"
 					title="{label(row.month)}: {full(row.posts, locale)}"
+					onpointerenter={() => (hovered = index)}
 				>
 					<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
 				</li>
@@ -50,10 +62,21 @@
 		background: linear-gradient(to top, var(--nm-c2), var(--nm-c3));
 		animation: nm-history-grow 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 		animation-delay: var(--delay);
-		transition: filter 120ms ease-out;
+		transition:
+			filter 120ms ease-out,
+			transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 	.nm-history li:hover {
 		filter: brightness(1.25);
+		transform: scaleY(1.08);
+	}
+	.nm-history-readout {
+		animation: nm-history-fade 140ms ease-out;
+	}
+	@keyframes nm-history-fade {
+		from {
+			opacity: 0;
+		}
 	}
 	@keyframes nm-history-grow {
 		from {
