@@ -61,9 +61,10 @@ mod tests {
     #[test]
     fn stops_before_the_limit() {
         let long = "x".repeat(POST_LIMIT - 40);
-        let got = assemble("T", &[long.clone(), "does not fit".into()], "u", &[]);
+        let too_long = "y".repeat(100);
+        let got = assemble("T", &[long.clone(), too_long.clone()], "u", &[]);
         assert!(got.contains(&long));
-        assert!(!got.contains("does not fit"));
+        assert!(!got.contains(&too_long));
         // The link is always there, even past the limit.
         assert!(got.ends_with("Mehr lesen...</a>"));
     }
