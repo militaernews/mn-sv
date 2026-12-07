@@ -425,9 +425,21 @@ pub fn same_channel(found_id: i64, source_id: i64) -> bool {
     found_id == source_id
 }
 
+/// Oldest post timestamp a backfill still reads: 0 or less days means the whole history.
+pub fn backfill_horizon(now: i64, days: f64) -> i64 {
+    if days <= 0.0 { 0 } else { now - (days * 86_400.0) as i64 }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn backfill_horizon_reads_everything_by_default() {
+        assert_eq!(backfill_horizon(1_000_000, 0.0), 0);
+        assert_eq!(backfill_horizon(1_000_000, -3.0), 0);
+        assert_eq!(backfill_horizon(1_000_000, 2.0), 1_000_000 - 172_800);
+    }
 
     #[test]
     fn invite_hashes_finds_private_links() {
@@ -578,7 +590,7 @@ mod tests {
     }
 
     #[test]
-    fn backfill_horizon() {
+    fn stops_at_the_backfill_horizon() {
         assert!(stops_at(100, 200));
         assert!(!stops_at(200, 200));
     }

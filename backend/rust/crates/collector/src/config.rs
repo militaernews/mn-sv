@@ -33,7 +33,8 @@ pub struct Settings {
     pub data_api_url: Option<String>,
     pub data_api_token: Option<String>,
     pub stats_channels: Vec<String>,
-    /// Read each joined source's history back to `backfill_days` (off with `BACKFILL_OFF=1`).
+    /// Read each joined source's history back `backfill_days` days; 0 reads to the first post
+    /// (off with `BACKFILL_OFF=1`).
     pub backfill: bool,
     pub backfill_days: f64,
     /// Send the photos and videos of new posts to viz (`None` when off).
@@ -137,7 +138,7 @@ impl Settings {
                 .filter(|name| !name.is_empty())
                 .collect(),
             backfill: !flag("BACKFILL_OFF", false),
-            backfill_days: parse_or("BACKFILL_DAYS", 365.0f64).max(1.0),
+            backfill_days: parse_or("BACKFILL_DAYS", 0.0f64).max(0.0),
             viz: VizSettings::from_env()?,
         })
     }

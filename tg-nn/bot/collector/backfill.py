@@ -8,7 +8,8 @@ flag and text). Progress lives in `mn_source_backfill`, so a restart resumes.
 
 Runs only for channels the account has joined (by id, no username lookups) and
 slowly (PAUSE between pages of 100), next to the live collector.
-`BACKFILL_DAYS` changes the depth (default 365), `BACKFILL_OFF=1` disables it.
+`BACKFILL_DAYS` bounds the depth in days (default 0: every source is read
+back to its first post), `BACKFILL_OFF=1` disables it.
 """
 
 import asyncio
@@ -39,6 +40,11 @@ CREATE TABLE IF NOT EXISTS mn_source_backfill (
     updated_at BIGINT NOT NULL
 );
 """
+
+
+def horizon(now: int, days: float) -> int:
+    """Oldest post timestamp the backfill still reads. 0 or less days reads everything."""
+    return 0 if days <= 0 else int(now - days * 86400)
 
 
 def stops_at(posted_at: int, horizon: int) -> bool:
@@ -123,7 +129,10 @@ async def backfill_loop(clients: dict[int, Client]) -> None:
     if os.getenv("BACKFILL_OFF") == "1":
         logging.info("History backfill off: BACKFILL_OFF=1")
         return
-    days = float(os.getenv("BACKFILL_DAYS", "365"))
+    days = float(os.getenv("BACKFILL_DAYS", "0"))
+    # 0 or less reads every source back to its first post; a positive value
+    # bounds the depth in days.
+    depth = horizon(int(time.time()), days)
     try:
         await ensure_schema()
         async with DBPool.connection() as conn:
@@ -144,7 +153,7 @@ async def backfill_loop(clients: dict[int, Client]) -> None:
             refreshed = time.monotonic()
         started = time.monotonic()
         try:
-            visited, stored = await backfill_round(clients, joined, int(time.time() - days * 86400))
+            visited, stored = await backfill_round(clients, joined, depth)
             if visited:
                 logging.info(f"Backfill: {stored} posts from {visited} channels in {time.monotonic() - started:.0f}s")
         except Exception as e:
