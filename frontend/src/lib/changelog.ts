@@ -185,6 +185,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'A language’s channel list can be filtered by name, handle or region.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The history chart marks the years, so long histories are easy to place.'
 			}
 		]
 	},
