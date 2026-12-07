@@ -36,6 +36,16 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-07',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Images in the docs open in a full-screen view; click beside the picture or press Escape to close.'
+			}
+		]
+	},
+	{
 		date: '2026-12-06',
 		changes: [
 			{

@@ -721,6 +721,8 @@
 	"docsCopyLlm": "Copy for LLM",
 	"docsCopyMd": "Copy as Markdown",
 	"docsCopiedMd": "Copied Markdown!",
+	"docsZoomImage": "Enlarge image",
+	"docsCloseImage": "Close image",
 	"docsCopyLink": "Copy link",
 	"docsLinkCopied": "Link copied",
 	"docsMinRead": "{minutes} min read",

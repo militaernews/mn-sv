@@ -9,6 +9,7 @@
 	import IconListTree from '~icons/lucide/list-tree';
 	import IconMessage from '~icons/lucide/message-circle';
 	import IconSend from '~icons/lucide/send';
+	import IconX from '~icons/lucide/x';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
@@ -57,6 +58,9 @@
 	let copied = $state(false);
 	let linkCopied = $state(false);
 	let mdCopied = $state(false);
+	let zoomed = $state<{ src: string; alt: string } | null>(null);
+	let closeButton = $state<HTMLButtonElement>();
+	let zoomTrigger: HTMLElement | null = null;
 	let renders = 0;
 
 	$effect(() => {
@@ -214,6 +218,50 @@
 			});
 			heading.append(button);
 		}
+	});
+
+	// Images in the article open in a full-screen view
+	$effect(() => {
+		void doc.html;
+		const images = Array.from(body?.querySelectorAll<HTMLImageElement>('.doc img') ?? []);
+		const cleanups: (() => void)[] = [];
+		for (const img of images) {
+			if (img.dataset.zoom) continue;
+			img.dataset.zoom = '1';
+			img.tabIndex = 0;
+			img.setAttribute('role', 'button');
+			img.setAttribute('aria-label', m.docsZoomImage());
+			const open = () => {
+				zoomTrigger = img;
+				zoomed = { src: img.currentSrc || img.src, alt: img.alt };
+			};
+			const onKey = (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					open();
+				}
+			};
+			img.addEventListener('click', open);
+			img.addEventListener('keydown', onKey);
+			cleanups.push(() => {
+				img.removeEventListener('click', open);
+				img.removeEventListener('keydown', onKey);
+			});
+		}
+		return () => cleanups.forEach((fn) => fn());
+	});
+
+	// While the image view is open: focus its close button, lock page scroll,
+	// and give focus back to the image it was opened from.
+	$effect(() => {
+		if (!zoomed) return;
+		closeButton?.focus();
+		const overflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		return () => {
+			document.body.style.overflow = overflow;
+			zoomTrigger?.focus();
+		};
 	});
 
 	// Highlight the section being read in the table of contents
@@ -600,6 +648,40 @@
 	<div class="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6"><SiteFooter /></div>
 {/key}
 
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && zoomed) zoomed = null;
+	}}
+/>
+
+{#if zoomed}
+	<div class="zoom-layer">
+		<button
+			type="button"
+			class="zoom-backdrop"
+			aria-label={m.docsCloseImage()}
+			onclick={() => (zoomed = null)}
+		></button>
+		<div
+			class="zoom-figure"
+			role="dialog"
+			aria-modal="true"
+			aria-label={zoomed.alt || m.docsZoomImage()}
+		>
+			<img src={zoomed.src} alt={zoomed.alt} />
+			<button
+				bind:this={closeButton}
+				type="button"
+				class="zoom-close"
+				aria-label={m.docsCloseImage()}
+				onclick={() => (zoomed = null)}
+			>
+				<IconX class="size-5" aria-hidden="true" />
+			</button>
+		</div>
+	</div>
+{/if}
+
 <style>
 	.fav-btn :global(svg) {
 		transition:
@@ -634,6 +716,102 @@
 		.fav-btn :global(svg) {
 			transition: none;
 			animation: none;
+		}
+	}
+
+	/* Click-to-zoom images in the article */
+	:global(.doc img[data-zoom]) {
+		cursor: zoom-in;
+		transition: filter 150ms ease;
+	}
+	:global(.doc img[data-zoom]:hover),
+	:global(.doc img[data-zoom]:focus-visible) {
+		filter: brightness(1.06);
+	}
+	.zoom-layer {
+		position: fixed;
+		inset: 0;
+		z-index: 80;
+		display: grid;
+		place-items: center;
+		padding: 1.25rem;
+	}
+	.zoom-backdrop {
+		position: absolute;
+		inset: 0;
+		border: 0;
+		cursor: zoom-out;
+		background: color-mix(in srgb, var(--bg) 42%, black);
+		backdrop-filter: blur(6px);
+		animation: zoom-fade 200ms ease both;
+	}
+	.zoom-figure {
+		position: relative;
+		display: flex;
+		max-width: min(92vw, 64rem);
+		max-height: 88dvh;
+		align-items: center;
+		justify-content: center;
+		animation: zoom-pop 340ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
+	}
+	.zoom-figure img {
+		max-width: 100%;
+		max-height: 88dvh;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+	}
+	.zoom-close {
+		position: absolute;
+		top: -0.85rem;
+		right: -0.85rem;
+		display: grid;
+		place-items: center;
+		width: 2.6rem;
+		height: 2.6rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		color: var(--strong);
+		box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+		transition:
+			transform 160ms ease,
+			border-color 160ms ease,
+			color 160ms ease;
+	}
+	.zoom-close:hover {
+		transform: rotate(90deg) scale(1.06);
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	@keyframes zoom-fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@keyframes zoom-pop {
+		from {
+			opacity: 0;
+			transform: scale(0.92) translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.zoom-backdrop,
+		.zoom-figure,
+		.zoom-close {
+			animation: none;
+			transition: none;
+		}
+		.zoom-close:hover {
+			transform: none;
 		}
 	}
 </style>
