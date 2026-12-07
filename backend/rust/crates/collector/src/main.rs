@@ -11,6 +11,7 @@
 
 mod album;
 mod app;
+mod cache;
 mod config;
 mod debloat;
 mod extension;
