@@ -478,6 +478,18 @@
 		box-shadow:
 			0 0 0 3px var(--ring),
 			0 12px 36px #0002;
+		animation: kb-pop 260ms cubic-bezier(0.2, 1.4, 0.3, 1);
+	}
+	@keyframes kb-pop {
+		0% {
+			transform: scale(0.985);
+		}
+		60% {
+			transform: scale(1.012);
+		}
+		100% {
+			transform: scale(1);
+		}
 	}
 	@keyframes hl-in {
 		from {
@@ -491,6 +503,9 @@
 			animation: none;
 		}
 		.hl {
+			animation: none;
+		}
+		.kb-active {
 			animation: none;
 		}
 	}
