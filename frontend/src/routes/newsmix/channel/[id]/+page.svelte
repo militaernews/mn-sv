@@ -19,6 +19,8 @@
 	import EngagementPanel from '#lib/newsmix/components/EngagementPanel.svelte';
 	import FavoriteButton from '#lib/newsmix/components/FavoriteButton.svelte';
 	import ChannelProfile from '#lib/newsmix/components/ChannelProfile.svelte';
+	import ChannelScores from '#lib/newsmix/components/ChannelScores.svelte';
+	import { advertiserScore, osintScore } from '#lib/newsmix/scores.js';
 	import OfficialBadge from '#lib/newsmix/components/OfficialBadge.svelte';
 	import { full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
@@ -43,6 +45,29 @@
 
 	const locale = $derived(localeState.value);
 	const channel = $derived(data.channel);
+	// The month's current engagement figures feed the advertiser score.
+	const month = $derived(data.engagement?.summary.month.current ?? null);
+	const advertiser = $derived(
+		advertiserScore({
+			err: month?.err,
+			err24: month?.err24,
+			er: month?.er,
+			posts: data.stats.posts
+		})
+	);
+	const osint = $derived(
+		osintScore({
+			reliability: data.reliability.score,
+			factuality: data.profile.factuality?.score,
+			official: data.profile.official,
+			cited: data.stats.incoming,
+			citing: data.stats.outgoing,
+			citingChannels: data.stats.citingChannels,
+			languages: data.profile.languages.length,
+			topics: data.profile.topics.length,
+			posts: data.stats.posts
+		})
+	);
 	const flag = $derived(regionFlag(channel.region));
 	const telegram = $derived(
 		channel.username
@@ -286,6 +311,8 @@
 	</section>
 
 	<ChannelProfile profile={data.profile} />
+
+	<ChannelScores {advertiser} {osint} />
 
 	{#if data.engagement}
 		<EngagementPanel

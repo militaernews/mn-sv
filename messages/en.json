@@ -1472,5 +1472,10 @@
 	"nmCitationsOut": "Citations given",
 	"nmCitingChannels": "Channels citing it",
 	"nmCitedChannels": "Channels it cites",
-	"nmNetFullscreen": "Fullscreen"
+	"nmNetFullscreen": "Fullscreen",
+	"nmLanguages": "Languages",
+	"nmScoresTitle": "Channel scores",
+	"nmScoresText": "One number per audience, from this channel's public figures - bigger bars are better.",
+	"nmScoreAdvertisers": "For advertisers",
+	"nmScoreOsint": "For OSINT"
 }
