@@ -2,11 +2,14 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import IconSearch from '~icons/lucide/search';
+	import IconX from '~icons/lucide/x';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import ChannelCard from '#lib/newsmix/components/ChannelCard.svelte';
 	import { full } from '#lib/newsmix/format.js';
+	import { regionName } from '#lib/newsmix/regions.js';
 	import { sortChannels, type ChannelSort } from '#lib/newsmix/sortChannels.js';
 	import type { PageProps } from './$types';
 
@@ -24,6 +27,19 @@
 	// Sorting happens here, not on the server: the list is already loaded.
 	let sort = $state<ChannelSort>(untrack(() => data.sort));
 	const channels = $derived(sortChannels(data.channels, sort));
+
+	// A quick name/handle/region filter for long language lists.
+	let filter = $state('');
+	const visible = $derived.by(() => {
+		const needle = filter.trim().toLowerCase();
+		if (!needle) return channels;
+		return channels.filter((channel) =>
+			[channel.name, channel.username ?? '', regionName(channel.region ?? '', locale)]
+				.join(' ')
+				.toLowerCase()
+				.includes(needle)
+		);
+	});
 
 	// Deep links and back/forward keep the buttons in step with the URL.
 	$effect(() => {
@@ -89,11 +105,44 @@
 				{sortOption.label}
 			</button>
 		{/each}
+		<div class="ml-auto flex items-center gap-2">
+			{#if filter.trim()}
+				<span class="text-xs text-base-content/60 tabular-nums"
+					>{visible.length} / {channels.length}</span
+				>
+			{/if}
+			<label class="input w-44 rounded-full input-sm">
+				<IconSearch class="size-4 opacity-50" aria-hidden="true" />
+				<input
+					type="search"
+					class="grow"
+					placeholder={m.nmSearchPlaceholder()}
+					aria-label={m.nmSearchLabel()}
+					bind:value={filter}
+				/>
+				{#if filter}
+					<button
+						type="button"
+						class="btn btn-circle btn-ghost btn-xs"
+						aria-label={m.nmSearchClear()}
+						onclick={() => (filter = '')}
+					>
+						<IconX class="size-3.5" aria-hidden="true" />
+					</button>
+				{/if}
+			</label>
+		</div>
 	</div>
 
-	<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
-		{#each channels as channel, index (channel.channelId)}
-			<ChannelCard {channel} index={index % 40} />
-		{/each}
-	</ul>
+	{#if visible.length}
+		<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
+			{#each visible as channel, index (channel.channelId)}
+				<ChannelCard {channel} index={index % 40} />
+			{/each}
+		</ul>
+	{:else}
+		<p class="tg-panel p-6 text-center text-sm text-base-content/60">
+			{m.nmEmptySearch({ query: filter.trim() })}
+		</p>
+	{/if}
 </article>
