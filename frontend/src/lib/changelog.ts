@@ -52,6 +52,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Doc pages show how far you have read in a ring beside the table of contents.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Press the arrow keys in the tools or docs search to pick a result and open it with Enter.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Copy-link buttons and the tools search field stay out of the way on phones.'
 			}
 		]
 	},

@@ -46,7 +46,7 @@
 				<button
 					type="button"
 					onclick={copyLink}
-					class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+					class="hidden min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
 				>
 					{#if copied}
 						<IconCheck class="size-4" aria-hidden="true" />

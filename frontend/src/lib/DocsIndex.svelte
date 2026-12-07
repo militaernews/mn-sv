@@ -94,6 +94,44 @@
 			.filter((g) => g.docs.length > 0)
 	);
 	const firstMatch = $derived(filtered[0]?.docs[0] ?? null);
+	/** Flat list in DOM order, for arrow-key selection in the search box. */
+	const flat = $derived(filtered.flatMap((group) => group.docs));
+	let activeIndex = $state(-1);
+
+	$effect(() => {
+		// A new query or filter starts the selection over.
+		void q;
+		void section;
+		activeIndex = -1;
+	});
+
+	$effect(() => {
+		const doc = flat[activeIndex];
+		if (!doc) return;
+		document.getElementById(`doc-${doc.slug}`)?.scrollIntoView({ block: 'nearest' });
+	});
+
+	function onSearchKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape') {
+			q = '';
+			activeIndex = -1;
+			(e.currentTarget as HTMLInputElement).blur();
+			return;
+		}
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			if (!flat.length) return;
+			e.preventDefault();
+			const step = e.key === 'ArrowDown' ? 1 : -1;
+			activeIndex = Math.min(Math.max(activeIndex + step, 0), flat.length - 1);
+			return;
+		}
+		if (e.key === 'Enter') {
+			const target = flat[activeIndex] ?? firstMatch;
+			if (!q.trim() || !target) return;
+			e.preventDefault();
+			void openHref(target.href);
+		}
+	}
 
 	$effect(() => {
 		const url = new URL(page.url.href);
@@ -159,16 +197,12 @@
 					<input
 						bind:this={searchInput}
 						bind:value={q}
-						onkeydown={(e) => {
-							if (e.key === 'Escape') {
-								q = '';
-								(e.currentTarget as HTMLInputElement).blur();
-							}
-							if (e.key === 'Enter' && q.trim() && firstMatch) {
-								e.preventDefault();
-								void openHref(firstMatch.href);
-							}
-						}}
+						onkeydown={onSearchKeydown}
+						aria-activedescendant={activeIndex >= 0
+							? flat[activeIndex]
+								? `doc-${flat[activeIndex].slug}`
+								: undefined
+							: undefined}
 						type="search"
 						placeholder={m.docsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
@@ -230,7 +264,7 @@
 					</button>
 					<button
 						type="button"
-						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						class="hidden min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
 						onclick={copyLink}
 					>
 						{#if copied}
@@ -320,8 +354,10 @@
 						{#each group.docs as doc, i (doc.slug)}
 							<li class="relative" use:reveal={{ y: 16, delay: Math.min(i * 45, 180) }}>
 								<a
+									id={`doc-${doc.slug}`}
 									href={doc.href}
 									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 pr-12 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+									class:kb-active={flat[activeIndex]?.slug === doc.slug}
 								>
 									{#if doc.bot}
 										<LoadingImage
@@ -436,6 +472,12 @@
 		background: color-mix(in srgb, var(--accent) 24%, transparent);
 		color: inherit;
 		animation: hl-in 180ms ease-out;
+	}
+	.kb-active {
+		border-color: var(--accent);
+		box-shadow:
+			0 0 0 3px var(--ring),
+			0 12px 36px #0002;
 	}
 	@keyframes hl-in {
 		from {

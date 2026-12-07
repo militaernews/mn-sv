@@ -107,6 +107,44 @@
 	const favCount = $derived(favorites.count);
 	const wide = (projects: Project[]) => projects.length > 1;
 	const firstMatch = $derived(shown[0]?.projects[0] ?? null);
+	/** Flat list in DOM order, for arrow-key selection in the search box. */
+	const flat = $derived(shown.flatMap((group) => group.projects));
+	let activeIndex = $state(-1);
+
+	$effect(() => {
+		// A new query or filter starts the selection over.
+		void q;
+		void filter;
+		activeIndex = -1;
+	});
+
+	$effect(() => {
+		const project = flat[activeIndex];
+		if (!project) return;
+		document.getElementById(project.id)?.scrollIntoView({ block: 'nearest' });
+	});
+
+	function onSearchKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape') {
+			q = '';
+			activeIndex = -1;
+			(e.currentTarget as HTMLInputElement).blur();
+			return;
+		}
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			if (!flat.length) return;
+			e.preventDefault();
+			const step = e.key === 'ArrowDown' ? 1 : -1;
+			activeIndex = Math.min(Math.max(activeIndex + step, 0), flat.length - 1);
+			return;
+		}
+		if (e.key === 'Enter') {
+			const target = flat[activeIndex] ?? firstMatch;
+			if (!q.trim() || !target) return;
+			e.preventDefault();
+			void openHref(target.href);
+		}
+	}
 
 	/** Cards glide to their new place when a filter or sort changes the list. */
 	const flipOptions = () =>
@@ -152,22 +190,14 @@
 				use:reveal={{ y: 12, delay: 100 }}
 			>
 				<label
-					class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]"
+					class="hidden min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)] sm:flex"
 				>
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
 						bind:this={searchInput}
 						bind:value={q}
-						onkeydown={(e) => {
-							if (e.key === 'Escape') {
-								q = '';
-								(e.currentTarget as HTMLInputElement).blur();
-							}
-							if (e.key === 'Enter' && q.trim() && firstMatch) {
-								e.preventDefault();
-								void openHref(firstMatch.href);
-							}
-						}}
+						onkeydown={onSearchKeydown}
+						aria-activedescendant={activeIndex >= 0 ? flat[activeIndex]?.id : undefined}
 						type="search"
 						placeholder={m.toolsSearch()}
 						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
@@ -230,7 +260,7 @@
 					</button>
 					<button
 						type="button"
-						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						class="hidden min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
 						onclick={copyLink}
 					>
 						{#if copied}
@@ -312,7 +342,13 @@
 							animate:flip={flipOptions()}
 							use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}
 						>
-							<ProjectCard {project} {lang} features query={q} />
+							<ProjectCard
+								{project}
+								{lang}
+								features
+								query={q}
+								active={flat[activeIndex]?.id === project.id}
+							/>
 							<button
 								type="button"
 								class="fav-btn absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"

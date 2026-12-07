@@ -541,7 +541,7 @@
 							<button
 								type="button"
 								onclick={copyMarkdown}
-								class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+								class="hidden min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
 							>
 								{#if mdCopied}
 									<IconCheck class="size-4" aria-hidden="true" />
@@ -554,7 +554,7 @@
 							<button
 								type="button"
 								onclick={copyLink}
-								class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+								class="hidden min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
 							>
 								{#if linkCopied}
 									<IconCheck class="size-4" aria-hidden="true" />
