@@ -1,9 +1,73 @@
 //! Article extensions: special sources whose posts are rebuilt from their
-//! website. Ported from the Python `extension/postillon.py` (fetching stays in
-//! the caller; this module only assembles the text).
+//! website. Ported from the Python `extension/postillon.py`: the page is
+//! fetched (following one redirect), read with CSS selectors, and assembled
+//! into a post.
+
+use std::time::Duration;
+
+use reqwest::header::LOCATION;
+use scraper::{Html, Selector};
 
 /// Longer posts are cut: only whole paragraphs that still fit are added.
 pub const POST_LIMIT: usize = 920;
+/// A page that takes longer is skipped.
+const FETCH_TIMEOUT: Duration = Duration::from_secs(15);
+
+/// One article read from a source's website.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Article {
+    pub title: String,
+    pub paragraphs: Vec<String>,
+    /// The first image of the article, when it has one.
+    pub photo: Option<String>,
+}
+
+/// Fetch an article page, following one redirect like the Python extension.
+/// None on any transport, status or decoding failure.
+pub async fn fetch_article(http: &reqwest::Client, url: &str) -> Option<String> {
+    let mut response = http.get(url).timeout(FETCH_TIMEOUT).send().await.ok()?;
+    if response.status().is_redirection()
+        && let Some(location) = response
+            .headers()
+            .get(LOCATION)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_string)
+    {
+        response = http.get(location).timeout(FETCH_TIMEOUT).send().await.ok()?;
+    }
+    if !response.status().is_success() {
+        return None;
+    }
+    response.text().await.ok()
+}
+
+/// Read the Postillon-style article: the entry title, the body paragraphs and
+/// its first image. None when the page has no title.
+pub fn parse_article(html: &str) -> Option<Article> {
+    let doc = Html::parse_document(html);
+    let selector = |css: &str| Selector::parse(css).ok();
+    let title_selector = selector("h1.entry-title")?;
+    let title = doc
+        .select(&title_selector)
+        .next()?
+        .text()
+        .collect::<String>()
+        .trim()
+        .to_string();
+    let photo_selector = selector("div.post-body.entry-content img")?;
+    let photo = doc
+        .select(&photo_selector)
+        .next()
+        .and_then(|img| img.value().attr("src"))
+        .map(str::to_string);
+    let paragraph_selector = selector("div.post-body.entry-content p")?;
+    let paragraphs = doc
+        .select(&paragraph_selector)
+        .map(|p| p.text().collect::<String>().trim().to_string())
+        .filter(|text| !text.is_empty())
+        .collect();
+    Some(Article { title, paragraphs, photo })
+}
 
 /// Assemble a post from an article: a bold title, then every paragraph that is
 /// neither empty nor boilerplate while the whole stays under [`POST_LIMIT`]
@@ -67,5 +131,28 @@ mod tests {
         assert!(!got.contains(&too_long));
         // The link is always there, even past the limit.
         assert!(got.ends_with("Mehr lesen...</a>"));
+    }
+
+    #[test]
+    fn reads_title_paragraphs_and_photo() {
+        let html = r#"
+            <html><body><main><div>
+            <h1 class="entry-title"> Big news </h1>
+            <div class="post-body entry-content">
+                <img src="https://example.org/a.jpg">
+                <p>First part.</p>
+                <p>   </p>
+                <p>Second <b>part</b>.</p>
+            </div>
+            </div></main></body></html>"#;
+        let article = parse_article(html).expect("article");
+        assert_eq!(article.title, "Big news");
+        assert_eq!(article.paragraphs, vec!["First part.", "Second part."]);
+        assert_eq!(article.photo.as_deref(), Some("https://example.org/a.jpg"));
+    }
+
+    #[test]
+    fn a_page_without_a_title_is_not_an_article() {
+        assert!(parse_article("<html><body><main><div><p>hi</p></div></main></body></html>").is_none());
     }
 }

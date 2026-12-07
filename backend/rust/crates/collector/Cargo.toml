@@ -19,6 +19,7 @@ anyhow.workspace = true
 chrono.workspace = true
 sqlx.workspace = true
 reqwest.workspace = true
+scraper.workspace = true
 regex.workspace = true
 grammers-client.workspace = true
 grammers-session.workspace = true
