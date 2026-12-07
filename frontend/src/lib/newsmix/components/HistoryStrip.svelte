@@ -3,7 +3,13 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
-	import { barHeight, historyRange, historyTotal, monthLabel } from '#lib/newsmix/history.js';
+	import {
+		barHeight,
+		historyRange,
+		historyTotal,
+		monthLabel,
+		yearTicks
+	} from '#lib/newsmix/history.js';
 	import type { HistoryMonth } from '#lib/newsmix/types.js';
 
 	interface Props {
@@ -38,7 +44,7 @@
 			{/if}
 		</p>
 		<ol
-			class="nm-history mt-4 flex items-end gap-px overflow-x-auto pb-1"
+			class="nm-history relative mt-4 flex items-end gap-px overflow-x-auto pb-4"
 			onpointerleave={() => (hovered = null)}
 		>
 			{#each months as row, index (row.month)}
@@ -51,6 +57,20 @@
 				>
 					<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
 				</li>
+			{/each}
+			{#each yearTicks(months) as tick (tick.year)}
+				<span
+					aria-hidden="true"
+					class="pointer-events-none absolute bottom-0 text-[10px] leading-none text-base-content/40 tabular-nums"
+					style:left="{((tick.index + 0.5) / months.length) * 100}%"
+					style:transform="translateX({tick.index === 0
+						? '0'
+						: tick.index >= months.length - 2
+							? '-100%'
+							: '-50%'})"
+				>
+					{tick.year}
+				</span>
 			{/each}
 		</ol>
 	</section>
