@@ -1454,5 +1454,13 @@
 	"intelByRegion": "Nach Region",
 	"intelEmpty": "Gerade keine Sammelzahlen. Der Datendienst ist vielleicht nicht erreichbar - später noch einmal versuchen.",
 	"planMaxBadge": "Voller Zugang",
-	"planMaxPlus": "Alles aus Pro, dazu"
+	"planMaxPlus": "Alles aus Pro, dazu",
+	"fwdAvgPerDay": "Pro Tag (Durchschnitt)",
+	"fwdBusiestDay": "Stärkster Tag",
+	"fwdPerLink": "Pro Link",
+	"fwdVsPrevWeek": "zur Vorwoche",
+	"fwdNeverClicked": "{count} noch nie geklickt",
+	"adminTelemetryAvgDay": "Events pro Tag (Durchschnitt)",
+	"adminTelemetryPeakDay": "Stärkster Tag",
+	"adminTelemetryPerUser": "Events pro Nutzer"
 }

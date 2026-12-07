@@ -1454,5 +1454,13 @@
 	"intelByRegion": "By region",
 	"intelEmpty": "No collection figures right now. The data service may be unreachable - try again later.",
 	"planMaxBadge": "Full access",
-	"planMaxPlus": "Everything in Pro, plus"
+	"planMaxPlus": "Everything in Pro, plus",
+	"fwdAvgPerDay": "Per day (average)",
+	"fwdBusiestDay": "Busiest day",
+	"fwdPerLink": "Per link",
+	"fwdVsPrevWeek": "vs the week before",
+	"fwdNeverClicked": "{count} never clicked",
+	"adminTelemetryAvgDay": "Events per day (average)",
+	"adminTelemetryPeakDay": "Busiest day",
+	"adminTelemetryPerUser": "Events per user"
 }
