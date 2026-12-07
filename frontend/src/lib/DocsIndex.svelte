@@ -21,6 +21,7 @@
 	import { m } from './paraglide/messages.js';
 	import { recentDocs } from './recentDocs.svelte.js';
 	import { docFavorites } from './docFavorites.svelte.js';
+	import { recentSearches } from './recentSearches.svelte.js';
 	import { openHref } from './navigate.js';
 	import { highlight } from './highlight.js';
 	import { onMount } from 'svelte';
@@ -69,6 +70,7 @@
 	onMount(() => {
 		recentDocs.ensureLoaded();
 		docFavorites.ensureLoaded();
+		recentSearches.ensureLoaded();
 	});
 	const recentPages = $derived(
 		recentDocs.ids
@@ -129,6 +131,7 @@
 			const target = flat[activeIndex] ?? firstMatch;
 			if (!q.trim() || !target) return;
 			e.preventDefault();
+			recentSearches.add('docs', q);
 			void openHref(target.href);
 		}
 	}
@@ -277,6 +280,32 @@
 					</button>
 				{/if}
 			</div>
+			{#if recentSearches.list('docs').length && !q}
+				<div
+					class="mt-3 hidden flex-wrap items-center gap-1.5 sm:flex"
+					role="group"
+					aria-label={m.searchRecent()}
+				>
+					{#each recentSearches.list('docs') as term (term)}
+						<button
+							type="button"
+							class="chip-in inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							onclick={() => (q = term)}
+						>
+							<IconSearch class="size-3" aria-hidden="true" />
+							{term}
+						</button>
+					{/each}
+					<button
+						type="button"
+						class="grid size-6 place-items-center rounded-full text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]"
+						aria-label={m.searchClear()}
+						onclick={() => recentSearches.clear('docs')}
+					>
+						<IconX class="size-3.5" aria-hidden="true" />
+					</button>
+				</div>
+			{/if}
 			<div
 				class="mt-4 flex flex-wrap gap-2"
 				role="group"

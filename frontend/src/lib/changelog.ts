@@ -67,6 +67,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Changelog days fold to just their date; click one to open it.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Recent searches appear as chips under the tools and docs search.'
 			}
 		]
 	},

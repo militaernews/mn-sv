@@ -20,6 +20,7 @@
 	import { PROJECTS, type Project } from '#lib/projects.js';
 	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
 	import { favorites } from '#lib/favorites.svelte.js';
+	import { recentSearches } from '#lib/recentSearches.svelte.js';
 
 	const lang = $derived(localeState.value);
 	// Search params are unavailable while prerendering the page to a static file.
@@ -103,6 +104,7 @@
 	const shownCount = $derived(shown.reduce((sum, group) => sum + group.projects.length, 0));
 	$effect(() => {
 		favorites.ensureLoaded();
+		recentSearches.ensureLoaded();
 	});
 	const favCount = $derived(favorites.count);
 	const wide = (projects: Project[]) => projects.length > 1;
@@ -142,6 +144,7 @@
 			const target = flat[activeIndex] ?? firstMatch;
 			if (!q.trim() || !target) return;
 			e.preventDefault();
+			recentSearches.add('tools', q);
 			void openHref(target.href);
 		}
 	}
@@ -273,6 +276,33 @@
 					</button>
 				{/if}
 			</div>
+
+			{#if recentSearches.list('tools').length && !q}
+				<div
+					class="mt-3 hidden flex-wrap items-center gap-1.5 sm:flex"
+					role="group"
+					aria-label={m.searchRecent()}
+				>
+					{#each recentSearches.list('tools') as term (term)}
+						<button
+							type="button"
+							class="chip-in inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							onclick={() => (q = term)}
+						>
+							<IconSearch class="size-3" aria-hidden="true" />
+							{term}
+						</button>
+					{/each}
+					<button
+						type="button"
+						class="grid size-6 place-items-center rounded-full text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]"
+						aria-label={m.searchClear()}
+						onclick={() => recentSearches.clear('tools')}
+					>
+						<IconX class="size-3.5" aria-hidden="true" />
+					</button>
+				</div>
+			{/if}
 
 			<div class="mt-4 flex flex-wrap items-center gap-3" use:reveal={{ y: 12, delay: 140 }}>
 				<div class="filters" role="group" aria-label={m.toolsFilterLabel()}>
