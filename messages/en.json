@@ -1502,5 +1502,6 @@
 	"convDurationHint": "5400 or 1h 30m",
 	"convClock": "Clock",
 	"convLongForm": "Long form",
-	"intelMapEmpty": "No regions collected yet."
+	"intelMapEmpty": "No regions collected yet.",
+	"changelogSearch": "Search the changelog"
 }

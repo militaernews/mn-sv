@@ -1502,5 +1502,6 @@
 	"convDurationHint": "5400 oder 1h 30m",
 	"convClock": "Uhrzeit",
 	"convLongForm": "Ausgeschrieben",
-	"intelMapEmpty": "Noch keine Regionen gesammelt."
+	"intelMapEmpty": "Noch keine Regionen gesammelt.",
+	"changelogSearch": "Changelog durchsuchen"
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconHistory from '~icons/lucide/history';
+	import IconSearch from '~icons/lucide/search';
 	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
@@ -49,12 +50,24 @@
 		for (const r of data.releases) for (const g of r.scopes) seen.add(g.scope);
 		return [...seen];
 	});
+	let query = $state('');
+	const needle = $derived(query.trim().toLowerCase());
+	/** Matches the day's title or any of its entries. */
+	const matches = (release: PageData['releases'][number]) =>
+		!needle ||
+		(release.title ?? release.first).toLowerCase().includes(needle) ||
+		release.scopes.some((group) =>
+			group.kinds.some((kind) =>
+				kind.changes.some((change) => change.text.toLowerCase().includes(needle))
+			)
+		);
 	const filteredReleases = $derived(
-		scope === 'all'
+		(scope === 'all'
 			? data.releases
 			: data.releases
 					.map((r) => ({ ...r, scopes: r.scopes.filter((g) => g.scope === scope) }))
 					.filter((r) => r.scopes.length > 0)
+		).filter(matches)
 	);
 
 	// A copied link such as #release-2026-11-30 should open that day.
@@ -95,7 +108,19 @@
 			</button>
 		</div>
 
-		<div class="filters mt-6" role="group" aria-label={s('changelogFilterLabel') || 'Filter'}>
+		<label
+			class="mt-6 flex max-w-sm items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]"
+		>
+			<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+			<input
+				bind:value={query}
+				type="search"
+				placeholder={m.changelogSearch()}
+				class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
+			/>
+		</label>
+
+		<div class="filters mt-4" role="group" aria-label={s('changelogFilterLabel') || 'Filter'}>
 			<button type="button" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>
 				{m.toolsFilterAll()}
 			</button>
@@ -111,7 +136,7 @@
 				<details
 					id="release-{release.date}"
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
-					open={scope !== 'all' || i === 0}
+					open={scope !== 'all' || !!needle || i === 0}
 					class="release group rounded-2xl border border-[var(--line)] bg-[var(--card)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))]"
 				>
 					<summary
