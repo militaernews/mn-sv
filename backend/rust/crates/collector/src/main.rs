@@ -12,6 +12,7 @@
 mod album;
 mod app;
 mod config;
+mod format;
 mod db;
 mod listener;
 mod logic;
