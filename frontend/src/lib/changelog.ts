@@ -135,6 +135,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'fixed',
 				text: 'Frequent words ignore footers and promo lines, and the citation figures no longer appear twice.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Headline figures on the stats page count up with a springy little animation.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Hover a month in the history chart to read its post count.'
 			}
 		]
 	},
