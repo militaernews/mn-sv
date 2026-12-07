@@ -590,10 +590,8 @@ describe('site routes', () => {
 			});
 
 			test('filters, search and sort apply on the server', async () => {
-				// Bulk channel i is Russian-flagged when i % 3 == 1 and Russian when i is odd.
-				const both = await (
-					await channels(`region=${encodeURIComponent('🇷🇺')}&lang=Russian`)
-				).json();
+				// Bulk channel i is Russian when i % 3 == 1 (region) and when i is odd (language).
+				const both = await (await channels('region=RU&lang=Russian')).json();
 				expect(both.total).toBe(40);
 				expect(both.next).toBeNull();
 
