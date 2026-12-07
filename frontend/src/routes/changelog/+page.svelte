@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconHistory from '~icons/lucide/history';
+	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -8,6 +9,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
+	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -54,6 +56,14 @@
 					.map((r) => ({ ...r, scopes: r.scopes.filter((g) => g.scope === scope) }))
 					.filter((r) => r.scopes.length > 0)
 	);
+
+	// A copied link such as #release-2026-11-30 should open that day.
+	onMount(() => {
+		const match = /^#release-(\d{4}-\d{2}-\d{2})$/.exec(window.location.hash);
+		if (!match) return;
+		const el = document.getElementById(`release-${match[1]}`);
+		if (el instanceof HTMLDetailsElement) el.open = true;
+	});
 </script>
 
 {#key localeState.value}
@@ -98,69 +108,80 @@
 
 		<div class="mt-8 space-y-5">
 			{#each filteredReleases as release, i (release.date)}
-				<section
+				<details
 					id="release-{release.date}"
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
-					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] sm:p-6"
+					open={scope !== 'all' || i === 0}
+					class="release group rounded-2xl border border-[var(--line)] bg-[var(--card)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))]"
 				>
-					<div class="flex flex-wrap items-center justify-between gap-2">
+					<summary
+						class="flex cursor-pointer list-none items-center justify-between gap-2 p-5 sm:p-6"
+					>
 						<h2 class="text-lg font-extrabold text-[var(--accent)]">
 							{formatDate(release.date)}
 						</h2>
-						<button
-							type="button"
-							class="hidden min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] px-3 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
-							onclick={async () => {
-								try {
-									const url = new URL(window.location.href);
-									url.hash = `release-${release.date}`;
-									await navigator.clipboard.writeText(url.toString());
-									copiedDate = release.date;
-									setTimeout(() => {
-										if (copiedDate === release.date) copiedDate = '';
-									}, 1800);
-								} catch {}
-							}}
-						>
-							{#if copiedDate === release.date}
-								<IconCheck class="size-3.5" aria-hidden="true" />
-								{m.docsLinkCopied()}
-							{:else}
-								<IconCopy class="size-3.5" aria-hidden="true" />
-								{m.docsCopyLink()}
-							{/if}
-						</button>
+						<IconChevronDown
+							class="size-5 shrink-0 text-[var(--muted)] transition-transform duration-300 ease-out group-open:rotate-180"
+							aria-hidden="true"
+						/>
+					</summary>
+					<div class="px-5 pb-5 sm:px-6 sm:pb-6">
+						<div class="hidden justify-end sm:flex">
+							<button
+								type="button"
+								class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] px-3 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+								onclick={async () => {
+									try {
+										const url = new URL(window.location.href);
+										url.hash = `release-${release.date}`;
+										await navigator.clipboard.writeText(url.toString());
+										copiedDate = release.date;
+										setTimeout(() => {
+											if (copiedDate === release.date) copiedDate = '';
+										}, 1800);
+									} catch {}
+								}}
+							>
+								{#if copiedDate === release.date}
+									<IconCheck class="size-3.5" aria-hidden="true" />
+									{m.docsLinkCopied()}
+								{:else}
+									<IconCopy class="size-3.5" aria-hidden="true" />
+									{m.docsCopyLink()}
+								{/if}
+							</button>
+						</div>
+						<div class="mt-2 space-y-6">
+							{#each release.scopes as group (group.scope)}
+								<section id="{release.date}-{group.scope}" data-scope={group.scope}>
+									<h3 class="text-base font-extrabold text-[var(--strong)]">
+										{scopeLabel(group.scope)}
+									</h3>
+									<div class="mt-2 space-y-3">
+										{#each group.kinds as kindGroup (kindGroup.kind)}
+											<div>
+												<h4
+													class="badge badge-sm {kindGroup.kind === 'added'
+														? 'badge-success'
+														: 'badge-warning'} font-bold"
+												>
+													{kindGroup.kind === 'added' ? s('changelogAdded') : s('changelogFixed')}
+												</h4>
+												<ul
+													class="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--muted)] marker:text-[var(--accent)]"
+												>
+													{#each kindGroup.changes as change (change.text)}
+														<li>{change.text}</li>
+													{/each}
+												</ul>
+											</div>
+										{/each}
+									</div>
+								</section>
+							{/each}
+						</div>
 					</div>
-					<div class="mt-4 space-y-6">
-						{#each release.scopes as group (group.scope)}
-							<section id="{release.date}-{group.scope}" data-scope={group.scope}>
-								<h3 class="text-base font-extrabold text-[var(--strong)]">
-									{scopeLabel(group.scope)}
-								</h3>
-								<div class="mt-2 space-y-3">
-									{#each group.kinds as kindGroup (kindGroup.kind)}
-										<div>
-											<h4
-												class="badge badge-sm {kindGroup.kind === 'added'
-													? 'badge-success'
-													: 'badge-warning'} font-bold"
-											>
-												{kindGroup.kind === 'added' ? s('changelogAdded') : s('changelogFixed')}
-											</h4>
-											<ul
-												class="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--muted)] marker:text-[var(--accent)]"
-											>
-												{#each kindGroup.changes as change (change.text)}
-													<li>{change.text}</li>
-												{/each}
-											</ul>
-										</div>
-									{/each}
-								</div>
-							</section>
-						{/each}
-					</div>
-				</section>
+				</details>
 			{/each}
 			{#if filteredReleases.length === 0}
 				<p
@@ -176,6 +197,9 @@
 {/key}
 
 <style>
+	.release summary::-webkit-details-marker {
+		display: none;
+	}
 	.filters {
 		display: flex;
 		flex-wrap: wrap;

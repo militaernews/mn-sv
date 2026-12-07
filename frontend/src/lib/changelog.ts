@@ -62,6 +62,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Copy-link buttons and the tools search field stay out of the way on phones.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Changelog days fold to just their date; click one to open it.'
 			}
 		]
 	},
