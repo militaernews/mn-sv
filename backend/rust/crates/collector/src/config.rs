@@ -37,6 +37,14 @@ pub struct Settings {
     /// (off with `BACKFILL_OFF=1`).
     pub backfill: bool,
     pub backfill_days: f64,
+    /// Where giveaways go; `None` turns that handling off.
+    pub giveaway_destination: Option<i64>,
+    /// Run the processor loop (the Python processor must be off then).
+    pub processor: bool,
+    /// Routing models tried in order; empty keeps every source's destination.
+    pub route_models: Vec<String>,
+    /// OpenRouter key for routing; without it the source destination is kept.
+    pub openrouter_api_key: Option<String>,
     /// Send the photos and videos of new posts to viz (`None` when off).
     pub viz: Option<VizSettings>,
 }
@@ -58,6 +66,14 @@ pub struct VizSettings {
 
 /// Default of `VIZ_MAX_BYTES`: 20 MiB.
 pub const DEFAULT_VIZ_MAX_BYTES: usize = 20 * 1024 * 1024;
+
+/// The free OpenRouter models the Python processor routes with, in its order.
+pub const DEFAULT_ROUTE_MODELS: [&str; 4] = [
+    "google/gemini-2.0-flash-lite-preview-02-05:free",
+    "google/gemini-2.0-flash-exp:free",
+    "meta-llama/llama-3.1-8b-instruct:free",
+    "mistralai/mistral-7b-instruct:free",
+];
 
 impl VizSettings {
     /// On when `VIZ_API_URL` and `VIZ_API_KEY` are set, unless `VIZ_INGEST=0`; `VIZ_INGEST=1`
@@ -139,6 +155,15 @@ impl Settings {
                 .collect(),
             backfill: !flag("BACKFILL_OFF", false),
             backfill_days: parse_or("BACKFILL_DAYS", 0.0f64).max(0.0),
+            giveaway_destination: var("GIVEAWAY_DESTINATION").and_then(|v| v.trim().parse().ok()),
+            processor: flag("COLLECTOR_PROCESSOR", false),
+            route_models: var("ROUTE_MODELS")
+                .unwrap_or_else(|| DEFAULT_ROUTE_MODELS.join(","))
+                .split(',')
+                .map(|name| name.trim().to_string())
+                .filter(|name| !name.is_empty())
+                .collect(),
+            openrouter_api_key: var("OPENROUTER_API_KEY").filter(|key| !key.trim().is_empty()),
             viz: VizSettings::from_env()?,
         })
     }

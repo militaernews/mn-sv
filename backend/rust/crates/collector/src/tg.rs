@@ -135,7 +135,7 @@ pub fn peer_entry(id: i64, peer: &Peer) -> ChatEntry {
 }
 
 /// Bot API id of a peer of a raw `Peer`.
-fn raw_peer_id(peer: &tl::enums::Peer) -> Option<i64> {
+pub(crate) fn raw_peer_id(peer: &tl::enums::Peer) -> Option<i64> {
     PeerId::from(peer.clone()).bot_api_dialog_id()
 }
 

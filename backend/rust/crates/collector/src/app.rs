@@ -25,6 +25,8 @@ pub struct App {
     /// Active sources assigned to this account; the listener forwards from these chats only.
     pub sources: RwLock<HashSet<i64>>,
     pub albums: Mutex<AlbumBuffer>,
+    /// Backup-channel albums waiting for their remaining parts, for the processor.
+    pub backup_albums: Mutex<crate::processor_runtime::BackupAlbums>,
     /// The account's own username, for `/chats@username`.
     pub me_username: RwLock<Option<String>>,
     /// Sends the photos and videos of new posts to viz; `None` when that is off.
@@ -42,6 +44,7 @@ impl App {
             tg,
             sources: RwLock::new(HashSet::new()),
             albums: Mutex::new(AlbumBuffer::default()),
+            backup_albums: Mutex::new(crate::processor_runtime::BackupAlbums::default()),
             me_username: RwLock::new(None),
             viz,
             last_report: Mutex::new(None),
