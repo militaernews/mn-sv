@@ -26,7 +26,7 @@ import {
 	type IndexEntry
 } from '#lib/server/newsmix/channels.js';
 import { channelProfile } from '#lib/newsmix/analysis.js';
-import { rankOf } from '#lib/newsmix/compare.js';
+import { rankPair } from '#lib/newsmix/compare.js';
 import { rates, score } from '#lib/newsmix/reliability.js';
 
 export interface CitationLink {
@@ -146,17 +146,11 @@ export const load: PageServerLoad = async (event) => {
 	const inLanguage = summary.language
 		? index.entries.filter((other) => other.summary.language === summary.language)
 		: [];
-	// A language percentile needs a few peers before it means anything.
-	const languageRank = (value: number | null | undefined, values: (number | null)[]) =>
-		inLanguage.length >= 3 ? rankOf(value, values) : null;
 	const pair = (
 		value: number | null | undefined,
 		globalValues: (number | null)[],
 		languageValues: (number | null)[]
-	) => ({
-		global: rankOf(value, globalValues),
-		language: languageRank(value, languageValues)
-	});
+	) => rankPair(value, globalValues, languageValues);
 	const ranked = ranking?.channels ?? [];
 	const rankedLanguage = summary.language
 		? ranked.filter((row) => index.byId.get(row.channelId)?.summary.language === summary.language)

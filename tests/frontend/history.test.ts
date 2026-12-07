@@ -1,0 +1,31 @@
+import { describe, expect, test } from 'bun:test';
+import { barHeight, historyRange, historyTotal, monthLabel } from '#lib/newsmix/history.js';
+
+const months = [
+	{ month: 1704067200, posts: 8 },
+	{ month: 1706745600, posts: 26 }
+];
+
+describe('history strip', () => {
+	test('scales bars to the busiest month with a visible floor', () => {
+		expect(barHeight(26, 26)).toBe(72);
+		expect(barHeight(8, 26)).toBe(22);
+		expect(barHeight(1, 1000)).toBe(4);
+		expect(barHeight(0, 26)).toBe(4);
+		expect(barHeight(Number.NaN, 26)).toBe(4);
+		// A broken max never divides by zero.
+		expect(barHeight(5, 0)).toBeGreaterThanOrEqual(4);
+	});
+
+	test('adds the months up and names the covered range', () => {
+		expect(historyTotal(months)).toBe(34);
+		expect(historyTotal([])).toBe(0);
+		expect(historyRange(months)).toEqual({ first: 1704067200, last: 1706745600 });
+		expect(historyRange([])).toBeNull();
+	});
+
+	test('labels a month in the reader’s locale', () => {
+		expect(monthLabel(1704067200, 'en')).toBe('Jan 2024');
+		expect(monthLabel(1704067200, 'de')).toContain('2024');
+	});
+});

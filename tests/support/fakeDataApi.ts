@@ -1,9 +1,14 @@
-/** A fake data API for frontend tests.
+/** A fake data API for frontend tests and the dev sandbox.
  *
  * The site only reaches data over HTTP (`API_BASE_URL`), so frontend and
  * server-layer tests run against this stub instead of a database, and the Rust
  * backend is tested on its own. Responses use the backend's lower-case column
  * names, exactly like the real endpoints.
+ *
+ * Beyond the fixed Newsmix fixtures it behaves like a small stateful backend:
+ * favourites and telemetry events are stored, every request is recorded, and a
+ * test can override or fail single paths. `bun run dev:mock` starts it next to a
+ * signed-in dev server for browsing.
  */
 
 export const NEWSMIX_SOURCES = [
@@ -74,18 +79,69 @@ export const NEWSMIX_BULK = Array.from({ length: 240 }, (_, i) => {
 
 const ALL_SOURCES = [...NEWSMIX_SOURCES, ...NEWSMIX_BULK];
 
-type Handler = (url: URL, request: Request) => Response | Promise<Response> | undefined;
+export interface RecordedRequest {
+	method: string;
+	path: string;
+	query: Record<string, string>;
+	/** Parsed JSON body, when the request had one. */
+	body?: unknown;
+}
 
-function newsmix(url: URL): Response | undefined {
+export interface RecordedEvent {
+	uid?: number;
+	role?: string;
+	kind: string;
+	target?: string;
+	at?: number;
+}
+
+/** Mutable state a running fake keeps, so tests can inspect and reset it. */
+export interface FakeState {
+	/** Channel ids saved per user id. */
+	favorites: Map<string, Set<number>>;
+	/** Telemetry events the app recorded, oldest first. */
+	events: RecordedEvent[];
+}
+
+export type Handler = (url: URL, request: Request) => Response | Promise<Response> | undefined;
+
+export interface FakeDataApi {
+	port: number;
+	url: string;
+	state: FakeState;
+	/** Every request the site sent, oldest first. */
+	requests: RecordedRequest[];
+	/** Answer `path` with `handler` for the next `times` requests (default: once). */
+	override(path: string, handler: Handler, times?: number): void;
+	/** Answer `path` with a bare `status` for the next `times` requests (default: once). */
+	fail(path: string, status?: number, times?: number): void;
+	/** Forget recorded requests, overrides and state changes. */
+	reset(): void;
+	stop(force?: boolean): void;
+}
+
+const jsonBody = async (request: Request): Promise<unknown> => {
+	if (request.method === 'GET' || request.method === 'HEAD' || !request.body) return undefined;
+	const copy = request.clone();
+	return copy.json().catch(() => undefined);
+};
+
+/** Fixed Newsmix fixtures, plus the parts that change state. */
+function newsmix(url: URL, state: FakeState): Response | undefined {
 	const query = url.searchParams;
 	switch (url.pathname) {
 		case '/newsmix/sources': {
 			const id = Number(query.get('id') ?? 0);
 			const name = (query.get('name') ?? '').toLowerCase();
+			const bias = query.get('bias') ?? '';
+			const active = query.get('active');
 			return Response.json({
 				sources: ALL_SOURCES.filter(
 					(row) =>
-						(!id || row.channelid === id) && (!name || row.channelname.toLowerCase().includes(name))
+						(!id || row.channelid === id) &&
+						(!name || row.channelname.toLowerCase().includes(name)) &&
+						(!bias || String(row.bias ?? '').includes(bias)) &&
+						(active !== 'true' || row.isactive)
 				)
 			});
 		}
@@ -245,11 +301,50 @@ function newsmix(url: URL): Response | undefined {
 		case '/newsmix/user':
 		case '/newsmix/session':
 			return Response.json({ user: null, session: null });
+		case '/favorites': {
+			const userId = query.get('userId') ?? '';
+			return Response.json({ ids: [...(state.favorites.get(userId) ?? [])] });
+		}
 	}
 	return undefined;
 }
 
-/** Read-only account data the profile shows: no usage and no invites yet. */
+/** Read and write endpoints that change the fake's state. */
+async function stateful(
+	url: URL,
+	request: Request,
+	state: FakeState,
+	body: unknown
+): Promise<Response | undefined> {
+	switch (`${request.method} ${url.pathname}`) {
+		case 'POST /event': {
+			const event = (body ?? {}) as RecordedEvent;
+			if (typeof event.kind === 'string') state.events.push(event);
+			return Response.json({ ok: true });
+		}
+		case 'POST /favorite':
+		case 'DELETE /favorite': {
+			const { userId, channelId } = (body ?? {}) as { userId?: string; channelId?: number };
+			if (!userId || !Number.isFinite(Number(channelId))) {
+				return Response.json({ error: 'userId and channelId are required' }, { status: 400 });
+			}
+			const ids = state.favorites.get(userId) ?? new Set<number>();
+			if (request.method === 'POST') ids.add(Number(channelId));
+			else ids.delete(Number(channelId));
+			state.favorites.set(userId, ids);
+			return Response.json({ ok: true });
+		}
+		case 'POST /usage':
+			return Response.json({ ok: true });
+		case 'POST /usage/reset':
+			return Response.json({ ok: true });
+		case 'POST /referrals':
+			return Response.json({ ok: true });
+	}
+	return undefined;
+}
+
+/** Read-only account data the profile shows. */
 function account(url: URL, request: Request): Response | undefined {
 	if (request.method !== 'GET') return undefined;
 	switch (url.pathname) {
@@ -286,21 +381,66 @@ export function settingsHandler(store = new Map<string, unknown>()) {
 	};
 }
 
-/** Start the stub on `port`; `extra` handles anything a test needs beyond Newsmix, account data and settings. */
-export function startFakeDataApi(port: number, extra?: Handler) {
-	const settings = settingsHandler();
-	return Bun.serve({
+/** Start the stub on `port`; `extra` handles anything a test needs beyond Newsmix,
+ * account data and settings. Port 0 picks a free port. */
+export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
+	let settings = settingsHandler();
+	const state: FakeState = { favorites: new Map(), events: [] };
+	const requests: RecordedRequest[] = [];
+	let overrides = new Map<string, { handler: Handler; times: number }>();
+
+	const server = Bun.serve({
 		port,
 		hostname: '127.0.0.1',
 		async fetch(request) {
 			const url = new URL(request.url);
+			const body = await jsonBody(request);
+			requests.push({
+				method: request.method,
+				path: url.pathname,
+				query: Object.fromEntries(url.searchParams),
+				body
+			});
+			const queued = overrides.get(url.pathname);
+			if (queued) {
+				if (--queued.times <= 0) overrides.delete(url.pathname);
+				const answer = await queued.handler(url, request);
+				if (answer) return answer;
+			}
 			return (
 				(await extra?.(url, request)) ??
+				(await stateful(url, request, state, body)) ??
 				(await settings(url, request)) ??
-				newsmix(url) ??
+				newsmix(url, state) ??
 				account(url, request) ??
 				new Response('not found', { status: 404 })
 			);
 		}
 	});
+
+	return {
+		port: server.port,
+		url: `http://127.0.0.1:${server.port}`,
+		state,
+		requests,
+		override(path, handler, times = 1) {
+			overrides.set(path, { handler, times });
+		},
+		fail(path, status = 500, times = 1) {
+			overrides.set(path, {
+				handler: () => Response.json({ error: 'injected failure' }, { status }),
+				times
+			});
+		},
+		reset() {
+			requests.length = 0;
+			overrides = new Map();
+			settings = settingsHandler();
+			state.favorites.clear();
+			state.events.length = 0;
+		},
+		stop(force?: boolean) {
+			void server.stop(force);
+		}
+	};
 }
