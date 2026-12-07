@@ -89,6 +89,15 @@ if ad and CAP.record(chat_id):
 
 **Werbeplätze** listet deine Werbeplätze mit ihrem Feed-Schlüssel. Dort legst du fest, ob kostenlose Anzeigen laufen dürfen, was ein Klick kostet und ob nur geboostete Anzeigen erscheinen.
 
+### Einen Kanal auswählen
+
+Bevor du einen Werbeplatz buchst, lohnt ein Blick auf den Kanal. Newsmix-Kanalseiten zeigen zwei Wertungen von 100:
+
+- **Für Werbetreibende** – wie weit ein Beitrag reicht und wie Leser reagieren: Reichweite, Interaktionsrate, 24-Stunden-Reichweite und Aktivität.
+- **Für OSINT** – wie sehr einem Kanal vertraut und wie oft er zitiert wird: Zuverlässigkeit, Faktentreue, Zitate und Abdeckung.
+
+Eine höhere Werbe-Wertung heißt mehr Augen pro Beitrag. Die Wertungen stammen aus öffentlichen Zahlen und sind ein Anhaltspunkt, kein Versprechen.
+
 ## Statistik
 
 **Statistik** zeigt Aufrufe, Klicks, Belohnungen und die Klickrate der letzten 7, 30 oder 90 Tage im Vergleich zum Zeitraum davor, außerdem:
