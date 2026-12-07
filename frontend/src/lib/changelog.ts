@@ -175,6 +175,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The channel score cards count up and their bars fill in.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The engagement chart draws its line in when you switch figures.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'A language’s channel list can be filtered by name, handle or region.'
 			}
 		]
 	},
