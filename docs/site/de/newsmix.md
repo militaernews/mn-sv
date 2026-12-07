@@ -60,7 +60,27 @@ Die Zuverlässigkeitsbewertung ist eine Einschätzung der Newsmix-Redaktion, kei
 
 ### Automatisches Profil
 
-Kategorien, die Kennzeichnung als offiziell, Themen und Sprachen der Beiträge können automatisch aus den neuesten Beiträgen eines Kanals abgeleitet werden. Sie sind als automatisch markiert, bis die Redaktion sie festlegt. Die automatische Faktentreue-Bewertung stammt von einem Sprachmodell, das eine Auswahl neuer Beiträge liest. Sie ist keine Einschätzung der Redaktion und kann falsch sein.
+Kategorien, die Kennzeichnung als offiziell, Themen und Sprachen der Beiträge können automatisch aus den neuesten Beiträgen eines Kanals abgeleitet werden. Sie sind als automatisch markiert, bis die Redaktion sie festlegt.
+
+### Faktentreue-Bewertung
+
+Die Faktentreue-Bewertung ist eine automatische Einschätzung, wie verlässlich ein Kanal berichtet. Ein Sprachmodell liest eine Auswahl der neuesten Beiträge und vergibt eine Note von 1 bis 5:
+
+| Note | Bedeutung            |
+| ---- | -------------------- |
+| 1    | Oft falsch           |
+| 2    | Oft irreführend      |
+| 3    | Gemischt             |
+| 4    | Überwiegend sachlich |
+| 5    | Durchweg sachlich    |
+
+Zur Note gehören eine kurze Begründung, das Datum der Bewertung und das Modell, das sie erstellt hat. Sobald neue Beiträge eintreffen, wird der Kanal neu bewertet – die Note kann sich also ändern.
+
+Was die Bewertung nicht ist:
+
+- Sie ist **keine Einschätzung der Redaktion**. Die redaktionelle Zuverlässigkeit ist getrennt davon und bleibt eine Meinung der Newsmix-Redaktion.
+- Sie beurteilt eine **Auswahl**, nicht jeden Beitrag, und ein Sprachmodell kann sich irren – besonders bei Satire, Meinungsstücken oder Zitaten, die es als Behauptungen liest.
+- Sie sagt nichts darüber, ob ein Kanal offiziell ist oder wer ihn betreibt – die Offiziell-Kennzeichnung ist ein eigenes, geprüftes Feld.
 
 ### Interaktion
 

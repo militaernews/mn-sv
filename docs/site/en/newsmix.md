@@ -60,7 +60,27 @@ The reliability score is an opinion of the Newsmix editors, not a measurement. T
 
 ### Automated profile
 
-Categories, the official mark, topics and post languages can be derived automatically from a channel’s recent posts. They are marked as automated until an editor sets them. The automated factuality rating is given by a language model from a sample of recent posts. It is not the editors’ assessment and can be wrong.
+Categories, the official mark, topics and post languages can be derived automatically from a channel’s recent posts. They are marked as automated until an editor sets them.
+
+### Factuality rating
+
+The factuality rating is an automated assessment of how trustworthy a channel’s reporting is. A language model reads a sample of the channel’s recent posts and gives a score from 1 to 5:
+
+| Score | Meaning              |
+| ----- | -------------------- |
+| 1     | Often false          |
+| 2     | Often misleading     |
+| 3     | Mixed                |
+| 4     | Mostly factual       |
+| 5     | Consistently factual |
+
+The score comes with a short note explaining it, the date it was rated and the model that gave it. A channel is rated again when new posts arrive, so the score can change.
+
+Keep in mind what the rating is not:
+
+- It is **not the editors’ assessment**. The editorial reliability score is separate and stays an opinion of the Newsmix editors.
+- It is a judgement of a **sample**, not of every post, and a language model can be wrong, especially with satire, opinion pieces or quotes that it reads as claims.
+- It says nothing about whether a channel is official or who runs it - the official mark is a separate, verified field.
 
 ### Engagement
 
