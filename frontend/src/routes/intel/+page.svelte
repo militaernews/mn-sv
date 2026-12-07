@@ -17,7 +17,8 @@
 	} from '#lib/intel/geo.js';
 	import { WORLD } from '#lib/intel/world.js';
 	import { full } from '#lib/newsmix/format.js';
-	import { regionFlag } from '#lib/newsmix/regions.js';
+	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
+	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -159,7 +160,8 @@
 							class="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2"
 						>
 							<span class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)]">
-								{region.region}
+								{regionFlag(region.region) ?? ''}
+								{regionName(region.region, locale)}
 							</span>
 							<span class="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--bg-2)]">
 								<span
@@ -175,6 +177,94 @@
 						</li>
 					{/each}
 				</ul>
+				<div class="mt-3 grid gap-2 sm:grid-cols-3">
+					{#if data.overview.languages.length}
+						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">
+							<h3 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+								{m.intelLanguages()}
+							</h3>
+							<ul class="mt-2 flex flex-wrap gap-1.5">
+								{#each data.overview.languages.slice(0, 8) as row (row.language)}
+									<li class="badge badge-sm">
+										{row.language || '?'} <span class="tabular-nums opacity-60">{row.sources}</span>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+					{#if data.overview.categories.length}
+						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">
+							<h3 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+								{m.intelCategories()}
+							</h3>
+							<ul class="mt-2 flex flex-wrap gap-1.5">
+								{#each data.overview.categories.slice(0, 8) as row (row.category)}
+									<li class="badge badge-sm">
+										{isCategory(row.category) ? categoryLabel(row.category) : '?'}
+										<span class="tabular-nums opacity-60">{row.sources}</span>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+					{#if data.overview.reach.profiled}
+						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">
+							<h3 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+								{m.intelReach()}
+							</h3>
+							<dl class="mt-2 grid grid-cols-2 gap-2 text-sm">
+								<div>
+									<dt class="text-xs text-[var(--muted)]">{m.intelProfiled()}</dt>
+									<dd class="font-extrabold text-[var(--strong)] tabular-nums">
+										{full(data.overview.reach.profiled, locale)}
+									</dd>
+								</div>
+								<div>
+									<dt class="text-xs text-[var(--muted)]">{m.intelSubscribers()}</dt>
+									<dd class="font-extrabold text-[var(--strong)] tabular-nums">
+										{full(data.overview.reach.subscribers, locale)}
+									</dd>
+								</div>
+								{#if data.overview.reach.forwardShare != null}
+									<div class="col-span-2">
+										<dt class="text-xs text-[var(--muted)]">{m.intelForwardShare()}</dt>
+										<dd class="font-extrabold text-[var(--strong)] tabular-nums">
+											{Math.round(data.overview.reach.forwardShare * 100)}%
+										</dd>
+									</div>
+								{/if}
+							</dl>
+						</div>
+					{/if}
+				</div>
+				{#if data.overview.untracked.length}
+					<section
+						class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--card)] p-3"
+						aria-labelledby="intel-untracked"
+					>
+						<h3
+							id="intel-untracked"
+							class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+						>
+							{m.intelUntracked()}
+						</h3>
+						<p class="mt-1 text-xs text-[var(--muted)]">{m.intelUntrackedText()}</p>
+						<ul class="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+							{#each data.overview.untracked.slice(0, 6) as row (row.channelId)}
+								<li
+									class="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-2)]/60 px-2 py-1"
+								>
+									<span class="min-w-0 flex-1 truncate font-semibold text-[var(--strong)]">
+										{row.title}
+									</span>
+									<span class="shrink-0 text-xs text-[var(--muted)] tabular-nums">
+										↑{full(row.forwards, locale)} · @{full(row.mentions, locale)}
+									</span>
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
 			</section>
 			<section class="mt-8" aria-labelledby="intel-feed-title">
 				<div class="flex flex-wrap items-end justify-between gap-3">

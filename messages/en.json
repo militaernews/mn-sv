@@ -1485,5 +1485,14 @@
 	"intelFeedRecent": "Last 30 days",
 	"intelFeedAll": "All time",
 	"nmRankTop": "Top {percent}%",
-	"nmRankCompare": "Compared with all Newsmix channels"
+	"nmRankCompare": "Compared with all Newsmix channels",
+	"intelLanguages": "Languages",
+	"intelCategories": "Categories",
+	"intelReach": "Reach",
+	"intelProfiled": "Profiled sources",
+	"intelSubscribers": "Subscribers",
+	"intelForwardShare": "Forward share",
+	"intelUntracked": "Often shared, not tracked yet",
+	"intelUntrackedText": "Channels that sources forward or mention most, without being in Newsmix themselves.",
+	"convSwap": "Swap"
 }
