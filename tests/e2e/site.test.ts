@@ -283,6 +283,23 @@ describe('site routes', () => {
 		expect(html).not.toContain('Requires a Pro pass');
 	});
 
+	test('the channel compare page puts two picked channels side by side', async () => {
+		const first = await request('/newsmix/compare');
+		expect(first.status).toBe(200);
+		const html = await first.text();
+		expect(html).toContain('Compare channels');
+		expect(html).toContain('Pick two channels');
+
+		// The picker itself names the channels to try, so the test needs no fixture ids.
+		const ids = [...html.matchAll(/<option value="(\d+)"/g)].slice(0, 2).map((match) => match[1]);
+		expect(ids).toHaveLength(2);
+		const paired = await request(`/newsmix/compare?a=${ids[0]}&b=${ids[1]}`);
+		expect(paired.status).toBe(200);
+		const pairedHtml = await paired.text();
+		expect(pairedHtml).toContain('Times cited');
+		expect(pairedHtml).not.toContain('Pick two channels');
+	});
+
 	test('licences page lists real dependencies without the old MiniMap footer', async () => {
 		const response = await request('/about/licenses');
 		expect(response.status).toBe(200);
