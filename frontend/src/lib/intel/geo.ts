@@ -1,5 +1,6 @@
 /** Pure map helpers for the Intel page (equirectangular projection). */
 import { WORLD, type CountryShape } from './world.js';
+import { flagToCode, parseBias } from '#lib/newsmix/regions.js';
 
 export const MAP_W = 1000;
 export const MAP_H = 500;
@@ -91,4 +92,33 @@ export function findCountry(region: string): CountryShape | null {
 /** Bubble radius grows with the area, not the radius, of the source count. */
 export function bubbleRadius(sources: number, max: number): number {
 	return 4 + 16 * Math.sqrt(Math.max(sources, 0) / Math.max(max, 1));
+}
+
+/**
+ * Find the country shape for a stored region value. Regions are flag emoji
+ * (one or more), so the first flag becomes an ISO code and then an English
+ * country name; free text falls back to matching the name itself.
+ */
+export function findCountryForRegion(region: string): CountryShape | null {
+	const first = parseBias(region)[0] ?? region;
+	const code = flagToCode(first);
+	if (code) {
+		try {
+			const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+			const shape = name ? findCountry(name) : null;
+			if (shape) return shape;
+		} catch {
+			// Unknown code: fall through to the text match.
+		}
+	}
+	return findCountry(region);
+}
+
+/**
+ * Opacity of a region on the heat map: the square root softens the scale, so a
+ * big source count does not wash out everything smaller. 0 for no activity.
+ */
+export function heatLevel(sources: number, max: number): number {
+	if (sources <= 0) return 0;
+	return Math.min(1, Math.sqrt(sources / Math.max(max, 1)));
 }
