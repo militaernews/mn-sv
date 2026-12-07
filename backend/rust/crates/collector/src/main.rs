@@ -13,6 +13,7 @@ mod album;
 mod app;
 mod config;
 mod debloat;
+mod extension;
 mod format;
 mod llm;
 mod post;
