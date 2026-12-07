@@ -1494,5 +1494,7 @@
 	"intelForwardShare": "Forward share",
 	"intelUntracked": "Often shared, not tracked yet",
 	"intelUntrackedText": "Channels that sources forward or mention most, without being in Newsmix themselves.",
-	"convSwap": "Swap"
+	"convSwap": "Swap",
+	"intelMapLoading": "Loading map…",
+	"intelMapFailed": "The map needs a connection and WebGL."
 }

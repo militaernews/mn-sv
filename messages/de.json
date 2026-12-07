@@ -1494,5 +1494,7 @@
 	"intelForwardShare": "Weiterleitungsanteil",
 	"intelUntracked": "Oft geteilt, noch nicht verfolgt",
 	"intelUntrackedText": "Kanäle, die Quellen am häufigsten weiterleiten oder erwähnen, ohne selbst in Newsmix zu sein.",
-	"convSwap": "Tauschen"
+	"convSwap": "Tauschen",
+	"intelMapLoading": "Karte wird geladen…",
+	"intelMapFailed": "Die Karte braucht eine Verbindung und WebGL."
 }

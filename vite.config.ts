@@ -11,6 +11,8 @@ export default defineConfig({
 	// checkouts on this machine (tests and `--port` still override it).
 	server: { port: 5188 },
 	preview: { port: 5188 },
+	// MapLibre resolves its worker next to its own module; pre-bundling breaks that URL.
+	optimizeDeps: { exclude: ['maplibre-gl'] },
 	plugins: [
 		paraglideVitePlugin({
 			project: './project.inlang',

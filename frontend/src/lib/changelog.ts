@@ -99,6 +99,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The Intel map is interactive: zoom, pan and hover the region bubbles.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'A new Intel page shows what Newsmix collects by region on a world map.'
 			},
 			{
