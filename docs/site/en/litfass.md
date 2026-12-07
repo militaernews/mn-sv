@@ -89,6 +89,15 @@ if ad and CAP.record(chat_id):
 
 **Placements** lists your placements with their feed key. There you decide whether free adverts may run, what a click costs and whether only boosted adverts appear.
 
+### Choosing a channel
+
+Before you book a placement, look at the channel. Newsmix channel pages show two scores out of 100:
+
+- **For advertisers** – how far a post reaches and how readers react: reach rate, interaction rate, 24-hour reach and activity.
+- **For OSINT** – how much a channel is trusted and cited: reliability, factuality, citations and coverage.
+
+A higher advertiser score means more eyes per post. The scores come from public figures and are a guide, not a promise.
+
 ## Statistics
 
 **Statistics** shows views, clicks, rewarded views and the click rate for the last 7, 30 or 90 days, compared with the period before, as well as:
