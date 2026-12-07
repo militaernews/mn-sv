@@ -21,8 +21,6 @@
 	import { m } from './paraglide/messages.js';
 	import { isDark } from './prefs.svelte.js';
 	import { recentDocs } from './recentDocs.svelte.js';
-	import { docFavorites } from './docFavorites.svelte.js';
-	import IconStar from '~icons/lucide/star';
 	import type { Doc } from './server/content/docs.js';
 
 	let { docs, nav }: { docs: Record<'en' | 'de', Doc>; nav: DocMeta[] } = $props();
@@ -67,7 +65,6 @@
 	$effect(() => {
 		if (typeof window === 'undefined') return;
 		recentDocs.add(doc.slug);
-		docFavorites.ensureLoaded();
 	});
 
 	async function copyForLlm() {
@@ -469,29 +466,11 @@
 						</span>
 					{/if}
 					<div class="min-w-0 flex-1 basis-60">
-						<div class="flex items-start gap-3">
-							<h1
-								class="min-w-0 text-3xl font-extrabold tracking-tight break-words text-[var(--strong)] sm:text-4xl"
-							>
-								{doc.title}
-							</h1>
-							<button
-								type="button"
-								class="fav-btn mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)] pointer-coarse:size-12 pointer-coarse:hover:scale-100"
-								class:is-fav={docFavorites.has(doc.slug)}
-								aria-label={docFavorites.has(doc.slug)
-									? m.toolsFavoriteRemove()
-									: m.toolsFavoriteAdd()}
-								aria-pressed={docFavorites.has(doc.slug)}
-								title={docFavorites.has(doc.slug) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
-								onclick={() => docFavorites.toggle(doc.slug)}
-							>
-								<IconStar
-									class="size-5 {docFavorites.has(doc.slug) ? 'fill-current' : ''}"
-									aria-hidden="true"
-								/>
-							</button>
-						</div>
+						<h1
+							class="text-3xl font-extrabold tracking-tight break-words text-[var(--strong)] sm:text-4xl"
+						>
+							{doc.title}
+						</h1>
 						<p class="mt-2 text-lg leading-relaxed text-[var(--muted)]">{doc.description}</p>
 						<p
 							class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]"
@@ -619,14 +598,21 @@
 							<a
 								href={prev.href}
 								rel="prev"
-								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+								class="group flex items-center gap-3 rounded-2xl border border-[var(--line)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-start"
 							>
-								<span class="flex items-center gap-1 text-xs font-semibold text-[var(--muted)]">
-									<IconArrowLeft class="size-3.5" aria-hidden="true" />
-									{m.docsPrev()}
+								<span
+									class="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:size-auto sm:bg-transparent"
+								>
+									<IconArrowLeft class="size-4" aria-hidden="true" />
 								</span>
-								<span class="mt-1 font-bold text-[var(--strong)] group-hover:text-[var(--accent)]">
-									{prev.text[lang].name}
+								<span class="min-w-0 flex-1 sm:mt-2 sm:flex-none">
+									<span class="block text-xs font-semibold text-[var(--muted)]">{m.docsPrev()}</span
+									>
+									<span
+										class="mt-0.5 block truncate font-bold text-[var(--strong)] group-hover:text-[var(--accent)] sm:mt-1 sm:whitespace-normal"
+									>
+										{prev.text[lang].name}
+									</span>
 								</span>
 							</a>
 						{:else}
@@ -636,16 +622,21 @@
 							<a
 								href={next.href}
 								rel="next"
-								class="group flex flex-col rounded-2xl border border-[var(--line)] p-4 text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+								class="group flex items-center gap-3 rounded-2xl border border-[var(--line)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-end sm:text-right"
 							>
-								<span
-									class="flex items-center justify-end gap-1 text-xs font-semibold text-[var(--muted)]"
-								>
-									{m.docsNext()}
-									<IconArrowRight class="size-3.5" aria-hidden="true" />
+								<span class="min-w-0 flex-1 sm:order-1 sm:mt-2 sm:flex-none">
+									<span class="block text-xs font-semibold text-[var(--muted)]">{m.docsNext()}</span
+									>
+									<span
+										class="mt-0.5 block truncate font-bold text-[var(--strong)] group-hover:text-[var(--accent)] sm:mt-1 sm:whitespace-normal"
+									>
+										{next.text[lang].name}
+									</span>
 								</span>
-								<span class="mt-1 font-bold text-[var(--strong)] group-hover:text-[var(--accent)]">
-									{next.text[lang].name}
+								<span
+									class="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:order-0 sm:size-auto sm:bg-transparent"
+								>
+									<IconArrowRight class="size-4" aria-hidden="true" />
 								</span>
 							</a>
 						{/if}
@@ -732,61 +723,6 @@
 {/if}
 
 <style>
-	.fav-btn :global(svg) {
-		transition:
-			transform 180ms ease,
-			fill 180ms ease;
-	}
-	.fav-btn.is-fav {
-		color: #f5b301;
-		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
-		background: color-mix(in srgb, #f5b301 10%, var(--card));
-	}
-	.fav-btn.is-fav :global(svg) {
-		fill: currentColor;
-		animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
-	}
-	.fav-btn:hover :global(svg) {
-		transform: scale(1.12);
-	}
-	@keyframes fav-pop {
-		0% {
-			transform: scale(0.7);
-		}
-		60% {
-			transform: scale(1.25);
-		}
-		100% {
-			transform: scale(1);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.fav-btn,
-		.fav-btn :global(svg) {
-			transition: none;
-			animation: none;
-		}
-	}
-
-	.ring-track {
-		fill: none;
-		stroke: var(--line);
-		stroke-width: 3;
-	}
-	.ring-fill {
-		fill: none;
-		stroke: var(--accent);
-		stroke-width: 3;
-		stroke-linecap: round;
-		stroke-dasharray: 100;
-		transition: stroke-dashoffset 120ms linear;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.ring-fill {
-			transition: none;
-		}
-	}
-
 	/* Click-to-zoom images in the article */
 	:global(.doc img[data-zoom]) {
 		cursor: zoom-in;
