@@ -102,6 +102,12 @@ describe('findCountryForRegion', () => {
 		expect(findCountryForRegion('🇸🇩🇷🇺')?.name).toBe('Sudan');
 	});
 
+	test('maps canonical ISO codes too', () => {
+		expect(findCountryForRegion('UA')?.name).toBe('Ukraine');
+		expect(findCountryForRegion('DE')?.name).toBe('Germany');
+		expect(findCountryForRegion('UA RU')?.name).toBe('Ukraine');
+	});
+
 	test('falls back to plain names and rejects unknown values', () => {
 		expect(findCountryForRegion('France')?.name).toBe('France');
 		expect(findCountryForRegion('')).toBeNull();
