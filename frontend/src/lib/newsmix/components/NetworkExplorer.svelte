@@ -8,6 +8,7 @@
 	import IconPlus from '~icons/lucide/plus';
 	import IconMinus from '~icons/lucide/minus';
 	import IconMaximize from '~icons/lucide/maximize-2';
+	import IconMinimize from '~icons/lucide/minimize-2';
 	import IconCrosshair from '~icons/lucide/crosshair';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -55,6 +56,24 @@
 	const sizeBy = $derived<SizeBy>(sizeChoice ?? (knownAudience ? 'subscribers' : 'influence'));
 	let colorBy = $state<ColorBy>('community');
 	let mode = $state<Mode>('map');
+	let mapSection = $state<HTMLElement>();
+	let fullscreen = $state(false);
+
+	/** Fullscreen on the whole map card, so the controls stay usable. */
+	async function toggleFullscreen() {
+		if (!mapSection) return;
+		try {
+			if (document.fullscreenElement === mapSection) await document.exitFullscreen();
+			else await mapSection.requestFullscreen();
+		} catch {
+			// Fullscreen can be refused (permissions, iOS Safari); the map still works inline.
+		}
+	}
+	$effect(() => {
+		const onChange = () => (fullscreen = document.fullscreenElement === mapSection);
+		document.addEventListener('fullscreenchange', onChange);
+		return () => document.removeEventListener('fullscreenchange', onChange);
+	});
 	let query = $state('');
 	let focusId = $state<number | null>(null);
 	let hoverId = $state<number | null>(null);
@@ -650,7 +669,11 @@
 		</div>
 	</dl>
 
-	<section class="tg-panel min-w-0 overflow-hidden" aria-label={m.nmNetworkTitle()}>
+	<section
+		bind:this={mapSection}
+		class="tg-panel min-w-0 overflow-hidden"
+		aria-label={m.nmNetworkTitle()}
+	>
 		<!-- Controls -->
 		<div class="flex flex-wrap items-center gap-2 border-b border-base-300/40 p-3">
 			<div class="relative min-w-0 flex-1 basis-40">
@@ -693,6 +716,22 @@
 					onclick={() => (mode = 'list')}>{m.nmNetCommunities()}</button
 				>
 			</div>
+			{#if mode === 'map'}
+				<button
+					type="button"
+					class="btn btn-square btn-ghost btn-sm"
+					aria-pressed={fullscreen}
+					aria-label={m.nmNetFullscreen()}
+					title={m.nmNetFullscreen()}
+					onclick={toggleFullscreen}
+				>
+					{#if fullscreen}
+						<IconMinimize class="size-4" aria-hidden="true" />
+					{:else}
+						<IconMaximize class="size-4" aria-hidden="true" />
+					{/if}
+				</button>
+			{/if}
 			{#if mode === 'map'}
 				<div class="flex w-full flex-wrap items-center gap-2">
 					<select
@@ -1245,6 +1284,20 @@
 		.map {
 			height: min(78vh, 46rem);
 		}
+	}
+	/* Fullscreen: the card fills the screen and the drawing box takes the rest. */
+	section:fullscreen {
+		display: flex;
+		flex-direction: column;
+		width: 100vw;
+		height: 100dvh;
+		border-radius: 0;
+		background: var(--card);
+	}
+	section:fullscreen .map {
+		flex: 1;
+		height: auto;
+		min-height: 0;
 	}
 	.pill {
 		fill: var(--card);
