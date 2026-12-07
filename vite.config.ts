@@ -7,6 +7,10 @@ import vercelAdapter from '@sveltejs/adapter-vercel';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
+	// One fixed dev port for this project so it never collides with the other
+	// checkouts on this machine (tests and `--port` still override it).
+	server: { port: 5188 },
+	preview: { port: 5188 },
 	plugins: [
 		paraglideVitePlugin({
 			project: './project.inlang',
