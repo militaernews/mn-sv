@@ -37,6 +37,21 @@ pub struct Album {
     pub parts: Vec<Part>,
 }
 
+/// The part whose caption is formatted: Telegram puts the caption on one part
+/// only, not necessarily the first. Falls back to the first part.
+pub fn caption_part(parts: &[Part]) -> Option<&Part> {
+    parts
+        .iter()
+        .find(|part| part.text.as_deref().is_some_and(|text| !text.trim().is_empty()))
+        .or_else(|| parts.first())
+}
+
+/// The part a forwarded album is anchored on: always the first, so the caption
+/// ends up on the first entry in the destination.
+pub fn anchor(parts: &[Part]) -> Option<&Part> {
+    parts.first()
+}
+
 #[derive(Debug, Default)]
 pub struct AlbumBuffer {
     pending: HashMap<(i64, i64), Pending>,
@@ -136,4 +151,23 @@ mod tests {
         assert_eq!(albums.len(), 1);
         assert_eq!(albums[0].parts.len(), 10);
     }
+    #[test]
+    fn caption_comes_from_the_part_that_has_one() {
+        let mut parts = vec![part(1, 10), part(1, 11), part(1, 12)];
+        assert_eq!(caption_part(&parts).map(|p| p.message_id), Some(10));
+        parts[1].text = Some("the caption".into());
+        assert_eq!(caption_part(&parts).map(|p| p.message_id), Some(11));
+        // Blank text is not a caption.
+        parts[1].text = Some("   ".into());
+        assert_eq!(caption_part(&parts).map(|p| p.message_id), Some(10));
+        assert_eq!(caption_part(&[]), None);
+    }
+
+    #[test]
+    fn the_group_is_anchored_on_its_first_part() {
+        let parts = vec![part(1, 10), part(1, 11)];
+        assert_eq!(anchor(&parts).map(|p| p.message_id), Some(10));
+        assert_eq!(anchor(&[]), None);
+    }
+
 }
