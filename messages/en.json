@@ -1479,5 +1479,9 @@
 	"nmScoreAdvertisers": "For advertisers",
 	"nmScoreOsint": "For OSINT",
 	"nmWordsTitle": "Frequent words",
-	"nmWordsText": "The most common words in the channel's collected posts ({posts} posts, in their original languages)."
+	"nmWordsText": "The most common words in the channel's collected posts ({posts} posts, in their original languages).",
+	"intelFeedTitle": "Top channels",
+	"intelFeedText": "The channels behind the most collected posts.",
+	"intelFeedRecent": "Last 30 days",
+	"intelFeedAll": "All time"
 }

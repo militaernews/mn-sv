@@ -11,10 +11,13 @@
 		bubbleRadius,
 		countryCentroid,
 		countryPath,
-		findCountry,
+		findCountryForRegion,
+		heatLevel,
 		project
 	} from '#lib/intel/geo.js';
 	import { WORLD } from '#lib/intel/world.js';
+	import { full } from '#lib/newsmix/format.js';
+	import { regionFlag } from '#lib/newsmix/regions.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -24,13 +27,37 @@
 		(data.overview?.regions ?? [])
 			.filter((region) => region.sources > 0)
 			.map((region) => {
-				const shape = findCountry(region.region);
+				const shape = findCountryForRegion(region.region);
 				return { ...region, point: shape ? countryCentroid(shape) : null };
 			})
 			.filter((region): region is typeof region & { point: [number, number] } => !!region.point)
 			.sort((a, b) => b.sources - a.sources)
 	);
 	const maxSources = $derived(Math.max(1, ...regions.map((region) => region.sources)));
+	const locale = $derived(localeState.value);
+
+	/** Active sources per map country, for the choropleth. */
+	const heat = $derived.by(() => {
+		const map = new Map<string, number>();
+		for (const region of data.overview?.regions ?? []) {
+			const shape = findCountryForRegion(region.region);
+			if (shape) map.set(shape.name, (map.get(shape.name) ?? 0) + region.sources);
+		}
+		return map;
+	});
+	const maxHeat = $derived(Math.max(1, ...heat.values()));
+	const heatFill = (name: string) => {
+		const level = heatLevel(heat.get(name) ?? 0, maxHeat);
+		return level
+			? `color-mix(in srgb, var(--accent) ${Math.round(12 + level * 58)}%, var(--line))`
+			: undefined;
+	};
+
+	let feedTab = $state<'recent' | 'all'>('recent');
+	const feed = $derived(
+		data.overview ? (feedTab === 'recent' ? data.overview.topRecent : data.overview.topAll) : []
+	);
+	const feedMax = $derived(Math.max(1, ...feed.map((row) => row.posts)));
 	const stats = $derived(
 		data.overview
 			? [
@@ -97,7 +124,10 @@
 			>
 				<g class="land">
 					{#each WORLD as shape (shape.name)}
-						<path d={countryPath(shape)} />
+						{@const count = heat.get(shape.name) ?? 0}
+						<path d={countryPath(shape)} style:fill={heatFill(shape.name)}>
+							{#if count}<title>{shape.name}: {count}</title>{/if}
+						</path>
 					{/each}
 				</g>
 				<g class="pins">
@@ -146,6 +176,61 @@
 					{/each}
 				</ul>
 			</section>
+			<section class="mt-8" aria-labelledby="intel-feed-title">
+				<div class="flex flex-wrap items-end justify-between gap-3">
+					<div>
+						<h2 id="intel-feed-title" class="text-xl font-extrabold text-[var(--strong)]">
+							{m.intelFeedTitle()}
+						</h2>
+						<p class="mt-1 text-sm text-[var(--muted)]">{m.intelFeedText()}</p>
+					</div>
+					<div
+						class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1"
+						role="group"
+					>
+						<button
+							type="button"
+							class="feed-tab"
+							aria-pressed={feedTab === 'recent'}
+							onclick={() => (feedTab = 'recent')}>{m.intelFeedRecent()}</button
+						>
+						<button
+							type="button"
+							class="feed-tab"
+							aria-pressed={feedTab === 'all'}
+							onclick={() => (feedTab = 'all')}>{m.intelFeedAll()}</button
+						>
+					</div>
+				</div>
+				<ol class="mt-3 grid gap-2 sm:grid-cols-2">
+					{#each feed as row, i (row.channelId)}
+						<li
+							class="relative overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2"
+						>
+							<span
+								class="absolute inset-y-0 left-0 bg-[var(--accent-soft)]"
+								style="width: {(row.posts / feedMax) * 100}%"
+								aria-hidden="true"
+							></span>
+							<span class="relative flex items-center gap-2.5">
+								<span class="w-5 shrink-0 text-xs font-bold text-[var(--muted)] tabular-nums"
+									>{i + 1}</span
+								>
+								<span class="shrink-0 text-sm" aria-hidden="true"
+									>{regionFlag(row.bias) ?? '•'}</span
+								>
+								<a
+									class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
+									href="/newsmix/channel/{row.channelId}">{row.name}</a
+								>
+								<span class="shrink-0 text-xs font-bold text-[var(--accent)] tabular-nums"
+									>{full(row.posts, locale)}</span
+								>
+							</span>
+						</li>
+					{/each}
+				</ol>
+			</section>
 		{:else}
 			<p
 				class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
@@ -159,6 +244,25 @@
 {/key}
 
 <style>
+	.feed-tab {
+		min-height: 2rem;
+		padding: 0 0.75rem;
+		border-radius: 0.6rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.feed-tab:hover {
+		color: var(--strong);
+	}
+	.feed-tab[aria-pressed='true'] {
+		background: var(--accent-soft);
+		color: var(--accent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+	}
 	.land path {
 		fill: color-mix(in srgb, var(--line) 65%, var(--card));
 		stroke: var(--card);

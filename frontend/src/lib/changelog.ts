@@ -94,6 +94,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The Intel map shades regions by activity and lists the top channels.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'A new Intel page shows what Newsmix collects by region on a world map.'
 			},
 			{
