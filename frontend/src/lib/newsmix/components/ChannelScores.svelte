@@ -1,6 +1,7 @@
 <script lang="ts">
 	/** The two audience scores for a channel, with the parts that carry them. */
 	import { m } from '#lib/paraglide/messages.js';
+	import CountUp from '#lib/CountUp.svelte';
 	import type { AudienceScore } from '#lib/newsmix/scores.js';
 
 	interface Props {
@@ -34,12 +35,14 @@
 	<h2 id="nm-scores" class="nm-section-title">{m.nmScoresTitle()}</h2>
 	<p class="mt-1 text-xs text-base-content/60">{m.nmScoresText()}</p>
 	<div class="mt-4 grid gap-3 sm:grid-cols-2">
-		{#each rows as row (row.key)}
-			<div class="rounded-lg bg-base-200 p-3">
+		{#each rows as row, i (row.key)}
+			<div class="rounded-lg bg-base-200 p-3" style:--delay="{i * 140}ms">
 				<div class="flex items-baseline justify-between gap-2">
 					<span class="min-w-0 truncate text-sm font-semibold">{row.label}</span>
 					<span class="shrink-0 text-2xl font-extrabold tabular-nums" style:color={row.tone}>
-						{row.score.score}<span class="text-xs font-semibold text-base-content/50">/100</span>
+						<CountUp value={row.score.score} /><span
+							class="text-xs font-semibold text-base-content/50">/100</span
+						>
 					</span>
 				</div>
 				<div
@@ -48,7 +51,7 @@
 					aria-label="{row.label}: {row.score.score} / 100"
 				>
 					<div
-						class="h-full rounded-full transition-[width] duration-500 ease-out"
+						class="nm-score-bar h-full rounded-full"
 						style:width="{row.score.score}%"
 						style:background={row.tone}
 					></div>
@@ -67,3 +70,21 @@
 		{/each}
 	</div>
 </section>
+
+<style>
+	/* The bar fills from zero to its score, a beat after the first one starts. */
+	.nm-score-bar {
+		animation: nm-score-fill 700ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+		animation-delay: var(--delay, 0ms);
+	}
+	@keyframes nm-score-fill {
+		from {
+			width: 0%;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nm-score-bar {
+			animation: none;
+		}
+	}
+</style>
