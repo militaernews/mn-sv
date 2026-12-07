@@ -694,6 +694,8 @@
 	<title>MN Chart</title>
 </svelte:head>
 
+<h1 class="sr-only">MN Chart</h1>
+
 <!-- ── COLUMN SETTINGS MODAL -->
 <dialog id="col_settings_modal" class="modal" class:modal-open={modalOpen}>
 	<div class="modal-box w-80" onclick={(e) => e.stopPropagation()}>

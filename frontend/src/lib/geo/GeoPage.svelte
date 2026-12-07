@@ -361,6 +361,8 @@
 	<title>OSINT Geolocalization Tool</title>
 </svelte:head>
 
+<h1 class="sr-only">OSINT Geolocalization Tool</h1>
+
 <div class="flex min-h-0 w-full flex-1 flex-col text-[var(--ink)]">
 	<!-- Main Content Area -->
 	<div class="flex flex-1 overflow-hidden">

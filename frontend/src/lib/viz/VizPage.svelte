@@ -440,6 +440,8 @@
 	<title>MN Viz</title>
 </svelte:head>
 
+<h1 class="sr-only">MN Viz</h1>
+
 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
 	<!-- Compact search bar, pinned while results scroll -->
 	<div class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--card)]">
