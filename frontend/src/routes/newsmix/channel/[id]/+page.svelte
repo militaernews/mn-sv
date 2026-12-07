@@ -104,7 +104,7 @@
 	path="/newsmix/channel/{channel.channelId}"
 />
 
-<article class="space-y-3 sm:space-y-5">
+<article class="space-y-3 overflow-x-clip break-words sm:space-y-5">
 	{#if page.url.searchParams.has('suggested')}
 		<div role="status" class="alert rounded-box alert-success">
 			<IconCircleCheck class="size-5" aria-hidden="true" />
@@ -150,16 +150,16 @@
 						<OfficialBadge automated={data.profile.officialAutomated} />
 					{/if}
 					{#if channel.region}
-						<span class="badge badge-outline">
+						<span class="badge max-w-full truncate badge-outline">
 							{#if flag}<span aria-hidden="true">{flag}</span>{/if}
 							{regionName(channel.region, locale)}
 						</span>
 					{/if}
 					{#if channel.language}
-						<span class="badge badge-outline">{channel.language}</span>
+						<span class="badge max-w-full truncate badge-outline">{channel.language}</span>
 					{/if}
 					{#if !channel.username}
-						<span class="badge badge-outline">
+						<span class="badge max-w-full truncate badge-outline">
 							<IconLock class="size-3" aria-hidden="true" />{m.nmPrivate()}
 						</span>
 					{/if}

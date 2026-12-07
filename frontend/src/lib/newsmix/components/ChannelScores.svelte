@@ -37,8 +37,8 @@
 		{#each rows as row (row.key)}
 			<div class="rounded-lg bg-base-200 p-3">
 				<div class="flex items-baseline justify-between gap-2">
-					<span class="text-sm font-semibold">{row.label}</span>
-					<span class="text-2xl font-extrabold tabular-nums" style:color={row.tone}>
+					<span class="min-w-0 truncate text-sm font-semibold">{row.label}</span>
+					<span class="shrink-0 text-2xl font-extrabold tabular-nums" style:color={row.tone}>
 						{row.score.score}<span class="text-xs font-semibold text-base-content/50">/100</span>
 					</span>
 				</div>
