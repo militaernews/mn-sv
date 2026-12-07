@@ -1,6 +1,6 @@
 /** Ranking one channel's figure among all channels. */
 import { describe, expect, test } from 'bun:test';
-import { rankOf, rankPair } from '#lib/newsmix/compare.js';
+import { duel, rankOf, rankPair } from '#lib/newsmix/compare.js';
 
 describe('rankOf', () => {
 	test('ranks higher values better', () => {
@@ -43,5 +43,14 @@ describe('rankPair', () => {
 
 	test('a missing value ranks nowhere', () => {
 		expect(rankPair(null, [1, 2, 3], [1, 2, 3])).toEqual({ global: null, language: null });
+	});
+
+	test('duels pick the higher side, a tie, or nothing', () => {
+		expect(duel(5, 3)).toBe('a');
+		expect(duel(3, 5)).toBe('b');
+		expect(duel(4, 4)).toBe('tie');
+		expect(duel(null, 5)).toBeNull();
+		expect(duel(5, null)).toBeNull();
+		expect(duel(Number.NaN, 2)).toBeNull();
 	});
 });
