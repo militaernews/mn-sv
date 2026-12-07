@@ -72,6 +72,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Recent searches appear as chips under the tools and docs search.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The tools filter bar stays pinned under the header while you scroll.'
 			}
 		]
 	},

@@ -113,6 +113,21 @@
 	const flat = $derived(shown.flatMap((group) => group.projects));
 	let activeIndex = $state(-1);
 
+	// The filter bar pins below the site header; a 1px sentinel above it tells
+	// us when it is stuck so the border and blur fade in.
+	let toolbarSentinel = $state<HTMLElement>();
+	let toolbarStuck = $state(false);
+
+	$effect(() => {
+		const el = toolbarSentinel;
+		if (!el || typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver(([entry]) => {
+			toolbarStuck = !entry.isIntersecting;
+		});
+		observer.observe(el);
+		return () => observer.disconnect();
+	});
+
 	$effect(() => {
 		// A new query or filter starts the selection over.
 		void q;
@@ -303,8 +318,11 @@
 					</button>
 				</div>
 			{/if}
+		</header>
 
-			<div class="mt-4 flex flex-wrap items-center gap-3" use:reveal={{ y: 12, delay: 140 }}>
+		<div class="h-px" bind:this={toolbarSentinel} aria-hidden="true"></div>
+		<div class="toolbar" class:is-stuck={toolbarStuck}>
+			<div class="toolbar-row">
 				<div class="filters" role="group" aria-label={m.toolsFilterLabel()}>
 					<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
 						{m.toolsFilterAll()} <span class="count">{total}</span>
@@ -344,12 +362,12 @@
 					</div>
 				</div>
 			</div>
-		</header>
+		</div>
 
 		{#each shown as group (group.id)}
 			<section
 				aria-labelledby="tools-{group.id}"
-				class="mb-12 scroll-mt-24"
+				class="mb-12 scroll-mt-36"
 				animate:flip={flipOptions()}
 			>
 				<div class="mb-4" use:reveal={{ y: 14 }}>
@@ -420,8 +438,50 @@
 <style>
 	.filters {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		gap: 0.5rem;
+		overflow-x: auto;
+		padding-bottom: 0.15rem;
+		scrollbar-width: none;
+	}
+	.filters::-webkit-scrollbar {
+		display: none;
+	}
+	@media (min-width: 640px) {
+		.filters {
+			flex-wrap: wrap;
+			overflow: visible;
+		}
+	}
+	.toolbar {
+		position: sticky;
+		top: var(--site-header, 4rem);
+		z-index: 30;
+		margin: 0 -1rem;
+		padding: 0.6rem 1rem 0.65rem;
+		border-bottom: 1px solid transparent;
+		transition:
+			border-color 200ms ease,
+			background-color 200ms ease,
+			box-shadow 200ms ease;
+	}
+	.toolbar.is-stuck {
+		border-bottom-color: var(--line);
+		background: color-mix(in srgb, var(--bg) 82%, transparent);
+		backdrop-filter: blur(14px);
+		box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--bg) 70%, transparent);
+	}
+	.toolbar-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	@media (min-width: 640px) {
+		.toolbar {
+			margin: 0 -1.5rem;
+			padding-inline: 1.5rem;
+		}
 	}
 	.filters button {
 		display: inline-flex;
@@ -507,7 +567,8 @@
 		.filters button,
 		.fav-btn,
 		.fav-btn :global(svg),
-		.sort-btn {
+		.sort-btn,
+		.toolbar {
 			transition: none;
 			animation: none;
 		}
