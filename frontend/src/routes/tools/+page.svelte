@@ -312,7 +312,7 @@
 							animate:flip={flipOptions()}
 							use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}
 						>
-							<ProjectCard {project} {lang} features />
+							<ProjectCard {project} {lang} features query={q} />
 							<button
 								type="button"
 								class="fav-btn absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
