@@ -1,7 +1,7 @@
 <script lang="ts">
 	/** A world map of what Newsmix and MilitärNews collect, from the Newsmix overview figures. */
-	import IconGlobe from '~icons/lucide/globe';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import ToolLogo from '#lib/ToolLogo.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -73,13 +73,8 @@
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
 		<header class="max-w-2xl">
-			<p
-				class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
-			>
-				<IconGlobe class="size-4" aria-hidden="true" />
-				{m.intelTitle()}
-			</p>
-			<h1 class="mt-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+			<ToolLogo id="intel" />
+			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
 				{m.intelTitle()}
 			</h1>
 			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.intelLead()}</p>
