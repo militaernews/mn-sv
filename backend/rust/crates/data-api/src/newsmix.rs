@@ -254,6 +254,15 @@ pub fn meaningful_text(text: &str, bloats: &[String]) -> String {
         .join("\n")
 }
 
+/// Posts read per channel for the word cloud.
+const WORDS_SAMPLE: i64 = 2000;
+
+/// Step through message ids so a channel's whole history is sampled evenly.
+/// 1 reads every post when there are fewer posts than the sample.
+pub fn sample_stride(total: i64, sample: i64) -> i64 {
+    if sample <= 0 || total <= sample { 1 } else { total / sample }
+}
+
 /// The most frequent words across posts with their counts, most frequent
 /// first, ties alphabetical. Translation happens in [`crate::wordcloud`].
 pub fn word_cloud(posts: &[(String, String)], limit: usize) -> Vec<(String, i64)> {
@@ -323,9 +332,15 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
             let limit = one(&query, "limit").and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(60).clamp(10, 120);
             let rows = if channel != 0 && insights::has_table(&state, "mn_post_text").await? {
-                // A bounded sample keeps the query fast on channels with many posts.
+                // A bounded sample spread over the whole history: the cloud then
+                // reflects the channel, not only its newest posts, and the query
+                // stays fast on channels with hundreds of thousands of posts.
+                let total = all(&state, "select count(*) from mn_post_text where channel_id=$1", vec![json!(channel)]).await?
+                    .first().and_then(|row| row.get::<Option<i64>, _>(0)).unwrap_or(0);
+                let stride = sample_stride(total, WORDS_SAMPLE);
                 all(&state, "select text, language from mn_post_text where channel_id=$1 \
-                    order by posted_at desc limit 800", vec![json!(channel)]).await?
+                    and message_id % $2 = 0 order by posted_at desc limit $3",
+                    vec![json!(channel), json!(stride), json!(WORDS_SAMPLE)]).await?
             } else {
                 Vec::new()
             };
@@ -563,6 +578,13 @@ mod tests {
     fn word_cloud_of_nothing_is_empty() {
         assert!(word_cloud(&[], 10).is_empty());
         assert!(word_cloud(&[("the and in".to_string(), "en".to_string())], 10).is_empty());
+    }
+
+    #[test]
+    fn sample_stride_spreads_over_history() {
+        assert_eq!(sample_stride(0, WORDS_SAMPLE), 1);
+        assert_eq!(sample_stride(500, WORDS_SAMPLE), 1);
+        assert_eq!(sample_stride(10_000, WORDS_SAMPLE), 5);
     }
 
     #[test]
