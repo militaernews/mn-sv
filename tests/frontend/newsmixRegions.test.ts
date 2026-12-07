@@ -32,6 +32,17 @@ describe('bias parsing', () => {
 		expect(regionFlag('pro-Kremlin')).toBeNull();
 	});
 
+	test('accepts ISO codes as well as flags', () => {
+		expect(parseBias('UA')).toEqual(['UA']);
+		expect(parseBias('ua, ru')).toEqual(['UA', 'RU']);
+		expect(parseBias('UA RU UA')).toEqual(['UA', 'RU']);
+		expect(regionFlag('UA')).toBe('🇺🇦');
+		expect(regionFlag('UA,RU')).toBe('🇺🇦🇷🇺');
+		expect(regionFlag('🇺🇦')).toBe('🇺🇦');
+		expect(regionName('UA', 'en')).toBe('Ukraine');
+		expect(regionName('UA RU', 'en')).toBe('Ukraine / Russia');
+	});
+
 	test('joins countries back into the stored form', () => {
 		expect(joinBias(['🇸🇩', '🇷🇺', '🇸🇩', ''])).toBe('🇸🇩🇷🇺');
 		expect(joinBias(parseBias('🇸🇩🇷🇺'))).toBe('🇸🇩🇷🇺');
