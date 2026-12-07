@@ -23,7 +23,7 @@ describe('route table', () => {
 			'/newsmix/api/avatar/abc',
 			'/newsmix/privacy-policy',
 			'/newsmix/terms-of-service',
-			'/newsmix/contact',
+			'/newsmix/compare',
 			'/newsmix/stats',
 			'/viz/api/search/text',
 			'/viz/api/thumbs/key'

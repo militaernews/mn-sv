@@ -30,7 +30,6 @@ export const ROUTE_RULES: readonly RouteRule[] = [
 	{ prefix: '/newsmix/api/avatar', right: null },
 	{ prefix: '/newsmix/privacy-policy', right: null },
 	{ prefix: '/newsmix/terms-of-service', right: null },
-	{ prefix: '/newsmix/contact', right: null },
 	{ prefix: '/newsmix/stats', right: null },
 	{ prefix: '/newsmix/compare', right: null },
 
