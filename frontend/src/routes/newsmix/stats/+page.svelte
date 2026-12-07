@@ -53,6 +53,21 @@
 	const withYear = $derived(spansYears(days.map((day) => day.day)));
 	const dateLabel = (seconds: number) => chartDate(seconds, locale, { year: withYear });
 
+	/** Arrow keys walk the chart, Home/End jump, Escape drops the selection. */
+	function onChartKey(event: KeyboardEvent) {
+		const last = days.length - 1;
+		const at = hoverDay ?? last;
+		let next: number | null = at;
+		if (event.key === 'ArrowLeft') next = Math.max(0, at - 1);
+		else if (event.key === 'ArrowRight') next = Math.min(last, at + 1);
+		else if (event.key === 'Home') next = 0;
+		else if (event.key === 'End') next = last;
+		else if (event.key === 'Escape') next = null;
+		else return;
+		event.preventDefault();
+		hoverDay = next;
+	}
+
 	let topTab = $state<'recent' | 'all'>('recent');
 	const top = $derived(o ? (topTab === 'recent' ? o.topRecent : o.topAll) : []);
 	const topMax = $derived(Math.max(1, ...top.map((row) => row.posts)));
@@ -198,18 +213,35 @@
 				<svg
 					viewBox="0 0 300 120"
 					preserveAspectRatio="none"
-					class="block h-32 w-full sm:h-40"
-					role="img"
+					class="block h-32 w-full rounded focus-visible:outline-2 focus-visible:outline-primary sm:h-40"
+					role="slider"
 					aria-label={m.statsActivity()}
-					onpointerleave={() => (hoverDay = null)}
+					aria-valuemin="0"
+					aria-valuemax={days.length - 1}
+					aria-valuenow={hoverDay ?? days.length - 1}
+					aria-valuetext={hovered
+						? `${dateLabel(hovered.day)}: ${m.statsPublished()} ${full(hovered.posts, locale)}, ${m.statsForwards()} ${full(hovered.forwards, locale)}`
+						: undefined}
+					tabindex="0"
+					onpointerleave={(event) => {
+						if (event.pointerType === 'mouse') hoverDay = null;
+					}}
+					onkeydown={onChartKey}
+					onblur={() => (hoverDay = null)}
 				>
 					<line x1="0" x2="300" y1="119.5" y2="119.5" stroke="currentColor" stroke-opacity="0.2" />
 					{#each days as day, i (day.day)}
 						{@const h = (day.posts / dayMax) * 112}
 						{@const f = (day.forwards / dayMax) * 112}
-						<g onpointerenter={() => (hoverDay = i)} role="presentation">
+						<g
+							onpointerenter={() => (hoverDay = i)}
+							onpointerdown={() => (hoverDay = i)}
+							role="presentation"
+							style:--delay="{i * 14}ms"
+						>
 							<rect x={i * 10} y="0" width="10" height="120" fill="transparent" />
 							<rect
+								class="nm-day-bar"
 								x={i * 10 + 1}
 								y={120 - h}
 								width="4"
@@ -219,6 +251,7 @@
 								opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
 							/>
 							<rect
+								class="nm-day-bar"
 								x={i * 10 + 5}
 								y={120 - f}
 								width="4"
@@ -233,6 +266,7 @@
 				{#if hovered}
 					<!-- Shifted by its own width share, so it never leaves the chart. -->
 					<div
+						aria-hidden="true"
 						class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs whitespace-nowrap shadow"
 						style:left="{((hoverDay! + 0.5) / 30) * 100}%"
 						style:transform="translateX(-{((hoverDay! + 0.5) / 30) * 100}%)"
@@ -449,7 +483,7 @@
 			<h2 id="stats-audience" class="text-lg font-bold">{m.statsAudience()}</h2>
 			<p class="mt-1 text-xs text-base-content/60">{m.statsAudienceText()}</p>
 			<ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{#each audiences as { channel, points } (channel.username)}
+				{#each audiences as { channel, points }, index (channel.username)}
 					{@const last = points.at(-1)![1]}
 					{@const change = last - points[0][1]}
 					<li>
@@ -485,7 +519,10 @@
 									aria-hidden="true"
 								>
 									<polyline
+										class="nm-spark"
+										style:--delay="{index * 60}ms"
 										points={sparkline(points)}
+										pathLength="1"
 										fill="none"
 										stroke={TREND_COLOUR[trend(points.map((point) => point[1]))]}
 										stroke-width="2"
@@ -638,8 +675,38 @@
 			transform: scaleX(0);
 		}
 	}
+	/* The daily bars rise from the baseline, each a beat after the previous one. */
+	.nm-day-bar {
+		transform-box: fill-box;
+		transform-origin: bottom;
+		animation: nm-day-rise 480ms cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
+		animation-delay: var(--delay, 0ms);
+		transition: opacity 140ms ease-out;
+	}
+	@keyframes nm-day-rise {
+		from {
+			transform: scaleY(0);
+		}
+	}
+	/* Sparklines draw themselves in; pathLength="1" normalises the dash to the whole line. */
+	.nm-spark {
+		animation: nm-spark-draw 900ms ease-out backwards;
+		animation-delay: var(--delay, 0ms);
+	}
+	@keyframes nm-spark-draw {
+		from {
+			stroke-dasharray: 1;
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dasharray: 1;
+			stroke-dashoffset: 0;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
-		.nm-top-bar {
+		.nm-top-bar,
+		.nm-day-bar,
+		.nm-spark {
 			animation: none;
 		}
 	}
