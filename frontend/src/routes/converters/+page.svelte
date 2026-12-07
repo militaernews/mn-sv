@@ -9,6 +9,7 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import ToolLogo from '#lib/ToolLogo.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import {
 		bearingDeg as bearingBetween,
@@ -176,7 +177,8 @@
 
 	<main class="mx-auto w-full max-w-4xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
 		<header class="max-w-2xl">
-			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+			<ToolLogo id="converters" />
+			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
 				{m.convTitle()}
 			</h1>
 			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.convLead()}</p>
