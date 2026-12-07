@@ -91,6 +91,21 @@ pub fn route(
     }
 }
 
+/// Try the models' answers in order, like the Python fallback: an unusable
+/// answer (failed parse) moves on to the next model; a parsed answer ends the
+/// loop, kept only when it is confident - a low-confidence first answer means
+/// the text is ambiguous, so later models are not asked.
+pub fn pick_answer(
+    answers: impl IntoIterator<Item = Option<(String, f64)>>,
+) -> Option<(String, f64)> {
+    for answer in answers {
+        if let Some((region, confidence)) = answer {
+            return (confidence >= MIN_CONFIDENCE).then_some((region, confidence));
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -130,5 +145,25 @@ mod tests {
         assert_eq!(route(Some(("ukraine", 0.3)), &map, 9), 9);
         assert_eq!(route(Some(("atlantis", 0.9)), &map, 9), 9);
         assert_eq!(route(None, &map, 9), 9);
+    }
+
+    #[test]
+    fn fallback_keeps_the_first_usable_answer() {
+        let answers = vec![
+            None,
+            Some(("ukraine".to_string(), 0.8)),
+            Some(("afrika".to_string(), 0.9)),
+        ];
+        assert_eq!(pick_answer(answers), Some(("ukraine".to_string(), 0.8)));
+    }
+
+    #[test]
+    fn a_low_confidence_answer_stops_the_fallback() {
+        let answers = vec![
+            Some(("ukraine".to_string(), 0.2)),
+            Some(("afrika".to_string(), 0.9)),
+        ];
+        assert_eq!(pick_answer(answers), None);
+        assert_eq!(pick_answer(Vec::<Option<(String, f64)>>::new()), None);
     }
 }
