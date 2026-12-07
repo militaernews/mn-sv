@@ -2,6 +2,7 @@ import type { Component } from 'svelte';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconScanEye from '~icons/lucide/scan-eye';
 import IconCalculator from '~icons/lucide/calculator';
+import IconRadar from '~icons/lucide/radar';
 
 export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
@@ -661,6 +662,40 @@ export const PROJECTS: Project[] = [
 					'Remove tracking parameters from links'
 				],
 				cta: 'Open'
+			}
+		}
+	},
+	{
+		id: 'intel',
+		kind: 'tool',
+		icon: IconRadar,
+		href: '/intel',
+		text: {
+			de: {
+				name: 'Intel',
+				audience: 'Für alle',
+				tagline: 'Was Newsmix sammelt, auf einer Weltkarte',
+				description:
+					'Die Quellen hinter Newsmix als Weltkarte: je Region, wie viele Kanäle gesammelt werden, dazu Beiträge und Sprachen aus derselben Statistik.',
+				features: [
+					'Quellen je Region auf der Karte',
+					'Sammelzahlen auf einen Blick',
+					'Ohne Konto lesbar'
+				],
+				cta: 'Karte öffnen'
+			},
+			en: {
+				name: 'Intel',
+				audience: 'For everyone',
+				tagline: 'What Newsmix collects, on a world map',
+				description:
+					'The sources behind Newsmix as a world map: how many channels are collected per region, plus posts and languages from the same figures.',
+				features: [
+					'Sources per region on the map',
+					'Collection figures at a glance',
+					'Readable without an account'
+				],
+				cta: 'Open the map'
 			}
 		}
 	}

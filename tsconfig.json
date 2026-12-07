@@ -3,6 +3,7 @@
 	"compilerOptions": {
 		"sourceMap": true,
 		"strict": true,
+		"resolveJsonModule": true,
 		"types": ["$app/types", "unplugin-icons/types/svelte"],
 		"paths": {
 			"#lib/*": ["./frontend/src/lib/*"]

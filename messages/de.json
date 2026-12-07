@@ -1442,5 +1442,17 @@
 	"convKm": "Kilometer",
 	"convNm": "Seemeilen",
 	"convMi": "Meilen",
-	"convBearing": "Peilung"
+	"convBearing": "Peilung",
+	"intelTitle": "Intel",
+	"intelLead": "Was Newsmix gerade sammelt: Quellen je Region auf einer Karte, aus denselben Zahlen wie die Newsmix-Statistik.",
+	"intelMapLabel": "Weltkarte der aktiven Newsmix-Quellen je Region",
+	"intelSources": "Quellen",
+	"intelActiveSources": "Aktiv",
+	"intelRegions": "Regionen",
+	"intelPosts": "Gesammelte Beiträge",
+	"intelForwarded": "An Feeds gesendet",
+	"intelByRegion": "Nach Region",
+	"intelEmpty": "Gerade keine Sammelzahlen. Der Datendienst ist vielleicht nicht erreichbar - später noch einmal versuchen.",
+	"planMaxBadge": "Voller Zugang",
+	"planMaxPlus": "Alles aus Pro, dazu"
 }

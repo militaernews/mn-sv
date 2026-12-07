@@ -90,6 +90,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The converters also measure distance and bearing between two points.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A new Intel page shows what Newsmix collects by region on a world map.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Long titles and wide cards no longer make pages scroll sideways on phones.'
 			}
 		]
 	},

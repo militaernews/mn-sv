@@ -1442,5 +1442,17 @@
 	"convKm": "Kilometres",
 	"convNm": "Nautical miles",
 	"convMi": "Miles",
-	"convBearing": "Bearing"
+	"convBearing": "Bearing",
+	"intelTitle": "Intel",
+	"intelLead": "What Newsmix is collecting right now: sources per region on one map, from the same figures as the Newsmix stats.",
+	"intelMapLabel": "World map of active Newsmix sources per region",
+	"intelSources": "Sources",
+	"intelActiveSources": "Active",
+	"intelRegions": "Regions",
+	"intelPosts": "Posts collected",
+	"intelForwarded": "Sent to feeds",
+	"intelByRegion": "By region",
+	"intelEmpty": "No collection figures right now. The data service may be unreachable - try again later.",
+	"planMaxBadge": "Full access",
+	"planMaxPlus": "Everything in Pro, plus"
 }
