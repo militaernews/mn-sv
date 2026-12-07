@@ -18,6 +18,7 @@ mod delivery;
 mod format;
 mod giveaway;
 mod llm;
+mod pipeline;
 mod post;
 mod route;
 mod db;
