@@ -35,6 +35,7 @@ hex = "0.4.3"
 anyhow = "1.0.105"
 thiserror = "2.0.21"
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls", "multipart", "form"] }
+scraper = "0.29.0"
 chrono = { version = "0.4.45", features = ["serde"] }
 
 # viz-rs libraries, now built as part of this workspace
