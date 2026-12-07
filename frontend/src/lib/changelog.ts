@@ -914,34 +914,9 @@ export const CHANGELOG: Release[] = [
 		date: '2026-11-29',
 		changes: [
 			{
-				scope: 'viz',
-				kind: 'fixed',
-				text: 'Restore the collections migration in the backend'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Store usage and referrals in Postgres; merge duplicate env keys'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Move usage and referrals behind a server-side API'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Add error handling and correct the data API workdir'
-			},
-			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Add dedicated @MilitaerBot login bot'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Build the PTB application before adding handlers'
 			},
 			{
 				scope: 'general',
@@ -951,47 +926,12 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Keep the bot token out of auth-bot logs'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Allow Google OAuth redirects, add error pages and next-flow'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
 				text: 'Allow the Google redirect origin and rebuild the error page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Log session context and add Telegram error reports'
 			},
 			{
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Integrate Newsmix as native SvelteKit routes'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Give the e2e server hook time to boot on runners'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add editor role, invite flow and admin telemetry'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Report tool usage to shared admin telemetry'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Replace SQL proxy with concrete data API endpoints'
 			},
 			{
 				scope: 'general',
@@ -1030,18 +970,8 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
-				kind: 'fixed',
-				text: 'Avoid payload name shadowing in Newsmix POST handler'
-			},
-			{
-				scope: 'general',
 				kind: 'added',
 				text: 'Add shared footer with settings and legal links'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Normalize telemetry timestamps before aggregating'
 			},
 			{
 				scope: 'general',
@@ -1052,11 +982,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'chart',
 				kind: 'added',
 				text: 'Rename charts to chart, add Area/Scatter and geo export'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Update lockfile for the chart workspace rename'
 			},
 			{
 				scope: 'general',
@@ -1082,11 +1007,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Animate incoming and outgoing citation flows'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Issue roles at login and refresh stale sessions'
 			},
 			{
 				scope: 'general',
@@ -1127,11 +1047,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Add English-month date and time formatter'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add caching service worker and install hint'
 			}
 		]
 	},
@@ -1141,27 +1056,12 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'House adverts for web and Telegram bots from one JSON feed'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Management bot, placements matched by content, styled adverts, stats, CI and landing page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Statistics endpoints for placements and for admin dashboards'
 			},
 			{
 				scope: 'bots',
 				kind: 'added',
 				text: 'German translation from res/strings, loaded with ptb-kit'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Brand: logos and social images in the radar look, from a small JSON config'
 			},
 			{
 				scope: 'general',
@@ -1251,47 +1151,12 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Add container setup, RustFS compose stack and service tests'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Serve thumbnails from the api and import the legacy Qdrant collection'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Ignore rustfs.env'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Only allow image uploads'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Limit image uploads to 4 MB'
-			}
-		]
-	},
-	{
-		date: '2026-09-29',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Switch to the viz-rs reverse search API'
-			}
-		]
-	},
-	{
-		date: '2026-09-28',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Restructure into core/ingest/api workspace for Telegram reverse search'
 			}
 		]
 	},
@@ -1307,16 +1172,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Add hero search state, fix panel theming, shrink crop uploads'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix stale service worker deploys, add upload size error, kill hero flash'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix broken history-image fetch, actively self-update the service worker'
 			},
 			{
 				scope: 'general',
@@ -1348,16 +1203,6 @@ export const CHANGELOG: Release[] = [
 	{
 		date: '2026-09-16',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add API-key auth, configurable CORS/Qdrant URL, Telegram post watcher'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Redesign UI, hide backend behind server-side proxy, add Telegram Mini App support'
-			},
 			{
 				scope: 'general',
 				kind: 'fixed',
@@ -1437,11 +1282,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Represent pending posts with destination=NULL, not a fake channel'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Stop logging full environment (leaked DB password, API keys)'
 			}
 		]
 	},
@@ -1491,11 +1331,6 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Consolidate to a single database'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Hide top toolbar on mobile, move its tools into the bottom sheet'
 			},
 			{
@@ -1507,36 +1342,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Wire up Sun button, drop Compass, add shadow-based time estimation'
-			}
-		]
-	},
-	{
-		date: '2026-09-03',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: "Proxy ptb-suggest's newsmix data feed"
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'POST /api/render - chart config in, PNG image out'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'POST /api/render - marker coordinates in, PNG image out'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: "Split database into ptb_nn (sources/accounts/destinations/bloats) and mix-sv's own Neon DB (auth/moderation), add Telegram WebApp login"
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Revert: drop server-side /api/render, Puppeteer/Chromium not needed'
 			}
 		]
 	},
@@ -1557,11 +1362,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Forward giveaways via backup channel to GIVEAWAY_DESTINATION'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Db pool fixes'
 			}
 		]
 	},
@@ -1577,11 +1377,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Telegram login with callback'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Implement Telegram login with callback and update user schema'
 			},
 			{
 				scope: 'general',
@@ -1721,17 +1516,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Tile url syntax and refactor UI for max map space'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
 				text: 'Increase plus menu z-index to 4000 for maximum visibility'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Enable google street view without api key via iframe embed'
 			},
 			{
 				scope: 'general',
@@ -1892,11 +1677,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Adding bloats, loading public avatar'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Files upload for diting, fixing schemas to either go for invite or username'
 			}
 		]
 	},
@@ -1976,11 +1756,6 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Adding db cache'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Adding pytube dependency'
 			},
 			{
@@ -2027,11 +1802,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Nicer ui'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Use db'
 			},
 			{
 				scope: 'general',
@@ -2136,11 +1906,6 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Querying dates, tags'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Fiddle'
 			}
 		]
@@ -2171,11 +1936,6 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Needs refactor'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Fuc this'
 			},
 			{
@@ -2187,11 +1947,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Export, but sadly without iframe'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Migrate to vercel'
 			},
 			{
 				scope: 'general',
@@ -2242,11 +1997,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Trying to figure out why it does not run'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix db'
 			}
 		]
 	},
@@ -2286,11 +2036,6 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Play with frontend podman'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Works locally now'
 			}
 		]
@@ -2302,11 +2047,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Fun with podman'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying frontend'
 			}
 		]
 	},
@@ -2346,27 +2086,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Adding frontend'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixing frontend'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Trying to change form'
-			}
-		]
-	},
-	{
-		date: '2025-02-15',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Adding frontend'
 			}
 		]
 	},
@@ -2377,26 +2097,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Extracting from tg'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Adding frontend'
-			}
-		]
-	},
-	{
-		date: '2025-02-12',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Qdrant kinda works'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Qdrant works'
 			}
 		]
 	},
@@ -2447,11 +2147,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Switching to pyrogram fork'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Simplifying db'
 			}
 		]
 	},
@@ -2476,16 +2171,6 @@ export const CHANGELOG: Release[] = [
 		]
 	},
 	{
-		date: '2023-04-18',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix -- but somehow DB doesnt quite owkr anymore?'
-			}
-		]
-	},
-	{
 		date: '2023-04-16',
 		changes: [
 			{
@@ -2496,27 +2181,12 @@ export const CHANGELOG: Release[] = [
 		]
 	},
 	{
-		date: '2023-04-14',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixes, refactoring'
-			}
-		]
-	},
-	{
 		date: '2023-04-10',
 		changes: [
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Initial'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Using secrets now'
 			}
 		]
 	},
@@ -2571,36 +2241,6 @@ export const CHANGELOG: Release[] = [
 		]
 	},
 	{
-		date: '2023-02-27',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix crawl'
-			}
-		]
-	},
-	{
-		date: '2023-02-26',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix, militarnij crawl'
-			}
-		]
-	},
-	{
-		date: '2023-02-21',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix, trying militarnij crawl'
-			}
-		]
-	},
-	{
 		date: '2022-07-25',
 		changes: [
 			{
@@ -2616,27 +2256,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Removed webhook'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Cnnot bind - address already in use'
-			}
-		]
-	},
-	{
-		date: '2022-07-21',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Webhook locally'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Server + bot work locally'
 			}
 		]
 	},
@@ -2657,11 +2277,6 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Base structure works'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Webhook not functional yet'
 			}
 		]
 	},
