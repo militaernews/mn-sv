@@ -163,3 +163,11 @@ create table if not exists mn_channel_analysis (
   original_name text,
   latin_at timestamptz
 );
+
+-- English translations of the most frequent post words, so the word cloud can
+-- show them without asking the LLM again. One row per word, written once.
+create table if not exists mn_word_translations (
+  word text primary key,
+  english text not null,
+  at timestamptz not null default now()
+);
