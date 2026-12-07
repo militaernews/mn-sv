@@ -13,6 +13,26 @@ pub const POST_LIMIT: usize = 920;
 /// A page that takes longer is skipped.
 const FETCH_TIMEOUT: Duration = Duration::from_secs(15);
 
+/// A special source whose posts are rebuilt from its website.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Extension {
+    Militarnyi,
+    Postillon,
+}
+
+/// Source channel ids that have an extension (from the Python processor).
+const MILITARNYI: i64 = -1_001_011_817_559;
+const POSTILLON: i64 = -1_001_123_527_809;
+
+/// Which extension, if any, handles a source channel.
+pub fn extension_for(chat_id: i64) -> Option<Extension> {
+    match chat_id {
+        MILITARNYI => Some(Extension::Militarnyi),
+        POSTILLON => Some(Extension::Postillon),
+        _ => None,
+    }
+}
+
 /// One article read from a source's website.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Article {
@@ -154,5 +174,12 @@ mod tests {
     #[test]
     fn a_page_without_a_title_is_not_an_article() {
         assert!(parse_article("<html><body><main><div><p>hi</p></div></main></body></html>").is_none());
+    }
+
+    #[test]
+    fn only_known_sources_have_an_extension() {
+        assert_eq!(extension_for(-1_001_011_817_559), Some(Extension::Militarnyi));
+        assert_eq!(extension_for(-1_001_123_527_809), Some(Extension::Postillon));
+        assert_eq!(extension_for(-1_002_000_000_000), None);
     }
 }
