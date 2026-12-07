@@ -170,6 +170,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Sorting a language’s channel list is instant now, and the chosen order stays in the URL.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The channel score cards count up and their bars fill in.'
 			}
 		]
 	},
