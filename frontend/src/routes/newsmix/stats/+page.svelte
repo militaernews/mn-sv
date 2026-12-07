@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { flip } from 'svelte/animate';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -141,6 +142,12 @@
 
 	const regionLabel = (region: string) =>
 		region ? `${regionFlag(region) ?? ''} ${regionName(region, locale)}`.trim() : m.nmNetNoRegion();
+
+	/** Rows glide to their new place when a sort or the show-all toggle changes the list. */
+	const flipOptions = () =>
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			? { duration: 0 }
+			: { duration: 320, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
 	const channelHref = (row: { channelId: number; username: string | null }) =>
 		channelPath(row.channelId, row.username);
 
@@ -333,7 +340,7 @@
 			{#if top.length}
 				<ol class="mt-2 space-y-0.5 sm:mt-3 sm:space-y-1">
 					{#each top as row, i (row.channelId)}
-						<li class="text-sm">
+						<li class="text-sm" animate:flip={flipOptions()}>
 							<a href={channelHref(row)} class="flex items-center gap-2 py-1 hover:underline">
 								<span class="w-4 text-xs text-base-content/50">{i + 1}</span>
 								<span class="min-w-0 flex-1 truncate">
@@ -438,7 +445,7 @@
 					</thead>
 					<tbody>
 						{#each engagementRows as row, i (row.channelId)}
-							<tr>
+							<tr animate:flip={flipOptions()}>
 								<td class="text-xs text-base-content/50 tabular-nums">{i + 1}</td>
 								<td>
 									<a
