@@ -267,13 +267,22 @@
 								<span class="w-5 shrink-0 text-xs font-bold text-[var(--muted)] tabular-nums"
 									>{i + 1}</span
 								>
-								<span class="shrink-0 text-sm" aria-hidden="true"
-									>{regionFlag(row.bias) ?? '•'}</span
+								<span
+									class="feed-avatar shrink-0"
+									style:--hue={Math.abs(row.channelId) % 360}
+									aria-hidden="true"
 								>
+									{row.name.trim().charAt(0).toUpperCase()}
+								</span>
 								<a
 									class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
-									href="/newsmix/channel/{row.channelId}">{row.name}</a
+									href="/newsmix/channel/{row.channelId}"
 								>
+									{#if regionFlag(row.bias)}
+										<span aria-hidden="true">{regionFlag(row.bias)}</span>
+									{/if}
+									{row.name}
+								</a>
 								<span class="shrink-0 text-xs font-bold text-[var(--accent)] tabular-nums"
 									>{full(row.posts, locale)}</span
 								>
@@ -295,24 +304,20 @@
 {/key}
 
 <style>
-	.feed-tab {
-		min-height: 2rem;
-		padding: 0 0.75rem;
-		border-radius: 0.6rem;
+	.feed-avatar {
+		display: grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 999px;
 		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.feed-tab:hover {
-		color: var(--strong);
-	}
-	.feed-tab[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--accent);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+		font-weight: 800;
+		color: white;
+		background: linear-gradient(
+			135deg,
+			hsl(var(--hue) 70% 45%),
+			hsl(calc(var(--hue) + 40) 70% 35%)
+		);
 	}
 	.feed-tab {
 		min-height: 2rem;
