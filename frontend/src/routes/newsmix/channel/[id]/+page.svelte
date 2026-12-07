@@ -223,16 +223,31 @@
 		</div>
 	</header>
 
+	{#snippet rankBadge(r: { verdict: string; topShare: number } | null)}
+		{#if r}
+			<span
+				class="ml-1 align-middle text-[0.65rem] font-bold {r.verdict === 'better'
+					? 'text-success'
+					: r.verdict === 'worse'
+						? 'text-warning'
+						: 'text-base-content/50'}"
+				title={m.nmRankCompare()}
+			>
+				{m.nmRankTop({ percent: String(Math.max(1, 100 - r.topShare)) })}
+			</span>
+		{/if}
+	{/snippet}
+
 	<section aria-labelledby="nm-figures">
 		<h2 id="nm-figures" class="sr-only">{m.nmFigures()}</h2>
 		<dl class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
 			<div class="nm-stat">
 				<dt>{m.nmPostsTracked()}</dt>
-				<dd>{full(data.stats.posts, locale)}</dd>
+				<dd>{full(data.stats.posts, locale)} {@render rankBadge(data.ranks.posts)}</dd>
 			</div>
 			<div class="nm-stat">
 				<dt>{m.nmTimesCited()}</dt>
-				<dd>{full(data.stats.cited, locale)}</dd>
+				<dd>{full(data.stats.cited, locale)} {@render rankBadge(data.ranks.cited)}</dd>
 			</div>
 			<div class="nm-stat">
 				<dt>{m.nmTimesCiting()}</dt>

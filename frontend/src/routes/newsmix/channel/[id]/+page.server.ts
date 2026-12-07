@@ -3,6 +3,7 @@ import { error, fail } from '@sveltejs/kit';
 import {
 	channelEngagement,
 	channelWords,
+	engagementRanking,
 	getChannelDetail,
 	updateSource,
 	type ChannelEngagement
@@ -24,6 +25,7 @@ import {
 	type IndexEntry
 } from '#lib/server/newsmix/channels.js';
 import { channelProfile } from '#lib/newsmix/analysis.js';
+import { rankOf } from '#lib/newsmix/compare.js';
 import { rates, score } from '#lib/newsmix/reliability.js';
 
 export interface CitationLink {
@@ -124,14 +126,35 @@ export const load: PageServerLoad = async (event) => {
 
 	const { row, summary } = entry;
 	const links = related(index, entry);
-	const [avatars, similar, engagement, words] = await Promise.all([
+	const [avatars, similar, engagement, words, ranking] = await Promise.all([
 		avatarUrls([entry.avatarFileId]),
 		summarise(links.similar),
 		loadEngagement(summary.channelId),
 		cached(`newsmix:words:${summary.channelId}`, { ttlMs: 600_000 }, () =>
 			channelWords(summary.channelId)
-		).catch(() => null)
+		).catch(() => null),
+		cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking).catch(() => null)
 	]);
+
+	// Where this channel's figures sit among all channels, for the badges next to them.
+	const rank = (value: number | null | undefined, values: (number | null)[]) =>
+		rankOf(value, values);
+	const ranks = {
+		posts: rank(
+			summary.posts,
+			index.entries.map((other) => other.summary.posts)
+		),
+		cited: rank(
+			summary.cited,
+			index.entries.map((other) => other.summary.cited)
+		),
+		err: rank(engagement?.summary.month.current.err, ranking?.channels.map((row) => row.err) ?? []),
+		err24: rank(
+			engagement?.summary.month.current.err24,
+			ranking?.channels.map((row) => row.err24) ?? []
+		),
+		er: rank(engagement?.summary.month.current.er, ranking?.channels.map((row) => row.er) ?? [])
+	};
 	const isFlagship = summary.username?.toLowerCase() === 'militaernews';
 
 	return {
@@ -164,6 +187,7 @@ export const load: PageServerLoad = async (event) => {
 		similar,
 		engagement,
 		words,
+		ranks,
 		// Streamed: the flagship's live reach must not hold up the page.
 		reach: isFlagship
 			? getReach()
