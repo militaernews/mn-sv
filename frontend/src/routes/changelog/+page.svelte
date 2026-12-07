@@ -52,6 +52,16 @@
 		return [...seen];
 	});
 	let query = $state('');
+	let searchInput = $state<HTMLInputElement | null>(null);
+	/** `/` jumps to the search, like on the tools and docs pages. */
+	function onWindowKeydown(event: KeyboardEvent) {
+		if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+		const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase();
+		if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+		if ((event.target as HTMLElement | null)?.isContentEditable) return;
+		event.preventDefault();
+		searchInput?.focus();
+	}
 	let allOpen = $state(false);
 	/** Opens or closes every visible day at once. */
 	function toggleAll() {
@@ -87,6 +97,8 @@
 		if (el instanceof HTMLDetailsElement) el.open = true;
 	});
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 {#snippet hi(value: string)}
 	{#each highlight(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
@@ -127,7 +139,14 @@
 		>
 			<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 			<input
+				bind:this={searchInput}
 				bind:value={query}
+				onkeydown={(event) => {
+					if (event.key === 'Escape') {
+						query = '';
+						(event.currentTarget as HTMLInputElement).blur();
+					}
+				}}
 				type="search"
 				placeholder={m.changelogSearch()}
 				class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
