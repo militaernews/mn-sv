@@ -1462,5 +1462,10 @@
 	"fwdNeverClicked": "{count} noch nie geklickt",
 	"adminTelemetryAvgDay": "Events pro Tag (Durchschnitt)",
 	"adminTelemetryPeakDay": "Stärkster Tag",
-	"adminTelemetryPerUser": "Events pro Nutzer"
+	"adminTelemetryPerUser": "Events pro Nutzer",
+	"nmFactualityMore": "Wie die Bewertung funktioniert",
+	"statsMonthPosts": "Beiträge (30 Tage)",
+	"statsMonthForwards": "Weiterleitungen (30 Tage)",
+	"statsBusiestDay": "Stärkster Tag",
+	"statsAvgDay": "Beiträge pro Tag (Durchschnitt)"
 }

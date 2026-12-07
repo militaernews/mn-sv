@@ -1462,5 +1462,10 @@
 	"fwdNeverClicked": "{count} never clicked",
 	"adminTelemetryAvgDay": "Events per day (average)",
 	"adminTelemetryPeakDay": "Busiest day",
-	"adminTelemetryPerUser": "Events per user"
+	"adminTelemetryPerUser": "Events per user",
+	"nmFactualityMore": "How the rating works",
+	"statsMonthPosts": "Posts (30 days)",
+	"statsMonthForwards": "Forwards (30 days)",
+	"statsBusiestDay": "Busiest day",
+	"statsAvgDay": "Posts per day (average)"
 }
