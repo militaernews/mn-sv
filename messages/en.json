@@ -682,6 +682,7 @@
 	"docsRandom": "Random guide",
 	"docsRecentTitle": "Recently viewed",
 	"searchClear": "Clear search",
+	"searchRecent": "Recent searches",
 	"cmdPalette": "Quick search",
 	"cmdPalettePlaceholder": "Search tools and docs…",
 	"cmdPaletteEmpty": "No results found.",
