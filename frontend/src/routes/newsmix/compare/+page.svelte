@@ -2,9 +2,11 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import IconArrowLeftRight from '~icons/lucide/arrow-left-right';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import { compact, full } from '#lib/newsmix/format.js';
 	import { duel } from '#lib/newsmix/compare.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
@@ -25,9 +27,8 @@
 		picked = { a: String(data.a?.channelId ?? ''), b: String(data.b?.channelId ?? '') };
 	});
 
-	/** Keeps both selections in the URL so a comparison can be shared. */
-	function pick(side: 'a' | 'b', value: string) {
-		picked = { ...picked, [side]: value };
+	/** Puts both selections in the URL so a comparison can be shared. */
+	function syncUrl() {
 		const url = new URL(page.url.href);
 		for (const key of sides) {
 			if (picked[key]) url.searchParams.set(key, picked[key]);
@@ -35,6 +36,26 @@
 		}
 		// A real (replacing) navigation, so the load re-runs for the picked pair.
 		void goto(url.href, { replace: true, reset: false });
+	}
+
+	function pick(side: 'a' | 'b', value: string) {
+		picked = { ...picked, [side]: value };
+		syncUrl();
+	}
+
+	function swap() {
+		picked = { a: picked.b, b: picked.a };
+		syncUrl();
+	}
+
+	/** Keeps a select showing the picked channel; a member-expression bind did not update. */
+	function showPick(node: HTMLSelectElement, value: string) {
+		node.value = value;
+		return {
+			update(next: string) {
+				node.value = next;
+			}
+		};
 	}
 
 	const figures = $derived(
@@ -80,7 +101,7 @@
 	<p class="mt-1 text-sm text-base-content/60">{m.nmCompareText()}</p>
 </header>
 
-<div class="grid gap-3 sm:grid-cols-2">
+<div class="grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
 	{#each sides as side, i (side)}
 		<label class="tg-panel flex flex-col gap-1 p-3">
 			<span class="text-xs font-semibold text-base-content/60"
@@ -88,7 +109,7 @@
 			>
 			<select
 				class="select w-full select-sm"
-				bind:value={picked[side]}
+				use:showPick={picked[side]}
 				onchange={(event) => pick(side, event.currentTarget.value)}
 			>
 				<option value="">…</option>
@@ -99,6 +120,17 @@
 				{/each}
 			</select>
 		</label>
+		{#if i === 0}
+			<button
+				type="button"
+				class="btn mx-auto btn-circle btn-ghost btn-sm"
+				aria-label={m.nmCompareSwap()}
+				title={m.nmCompareSwap()}
+				onclick={swap}
+			>
+				<IconArrowLeftRight class="size-4" aria-hidden="true" />
+			</button>
+		{/if}
 	{/each}
 </div>
 
@@ -106,13 +138,18 @@
 	<div class="mt-3 grid gap-3 sm:grid-cols-2">
 		{#each [data.a, data.b] as channel (channel.channelId)}
 			<div class="tg-panel p-3">
-				<a
-					class="font-semibold hover:underline"
-					href={channelPath(channel.channelId, channel.username)}>{channel.name}</a
-				>
-				{#if channel.username}
-					<p class="text-xs text-base-content/60">@{channel.username}</p>
-				{/if}
+				<div class="flex items-center gap-2">
+					<ChannelAvatar username={channel.username} name={channel.name} size="sm" />
+					<div class="min-w-0">
+						<a
+							class="font-semibold hover:underline"
+							href={channelPath(channel.channelId, channel.username)}>{channel.name}</a
+						>
+						{#if channel.username}
+							<p class="truncate text-xs text-base-content/60">@{channel.username}</p>
+						{/if}
+					</div>
+				</div>
 				<ul class="mt-1 flex flex-wrap gap-1">
 					{#each meta(channel) as tag (tag)}
 						<li class="badge badge-xs">{tag}</li>

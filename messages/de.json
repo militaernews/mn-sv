@@ -387,6 +387,7 @@
 	"nmCompareTitle": "Kanäle vergleichen",
 	"nmCompareText": "Zwei Kanäle nebeneinander: Reichweite, Output und wie oft andere sie zitieren.",
 	"nmComparePick": "Kanal {n}",
+	"nmCompareSwap": "Seiten tauschen",
 	"nmCompareEmpty": "Wähle oben zwei Kanäle aus, um sie zu vergleichen.",
 	"nmCompareOpen": "Vergleichen",
 	"nmSearchLabel": "Kanäle suchen",
