@@ -1472,5 +1472,10 @@
 	"nmCitationsOut": "Vergebene Zitate",
 	"nmCitingChannels": "Zitierende Kanäle",
 	"nmCitedChannels": "Zitierte Kanäle",
-	"nmNetFullscreen": "Vollbild"
+	"nmNetFullscreen": "Vollbild",
+	"nmLanguages": "Sprachen",
+	"nmScoresTitle": "Kanal-Wertung",
+	"nmScoresText": "Eine Zahl je Zielgruppe, aus den öffentlichen Werten dieses Kanals - vollere Balken sind besser.",
+	"nmScoreAdvertisers": "Für Werbetreibende",
+	"nmScoreOsint": "Für OSINT"
 }
