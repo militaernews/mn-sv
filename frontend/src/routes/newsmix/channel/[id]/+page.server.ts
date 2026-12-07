@@ -2,6 +2,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import {
 	channelEngagement,
+	channelHistory,
 	channelWords,
 	engagementRanking,
 	getChannelDetail,
@@ -126,14 +127,17 @@ export const load: PageServerLoad = async (event) => {
 
 	const { row, summary } = entry;
 	const links = related(index, entry);
-	const [avatars, similar, engagement, words, ranking] = await Promise.all([
+	const [avatars, similar, engagement, words, ranking, history] = await Promise.all([
 		avatarUrls([entry.avatarFileId]),
 		summarise(links.similar),
 		loadEngagement(summary.channelId),
 		cached(`newsmix:words:${summary.channelId}`, { ttlMs: 600_000 }, () =>
 			channelWords(summary.channelId)
 		).catch(() => null),
-		cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking).catch(() => null)
+		cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking).catch(() => null),
+		cached(`newsmix:history:${summary.channelId}`, { ttlMs: 600_000 }, () =>
+			channelHistory(summary.channelId)
+		).catch(() => null)
 	]);
 
 	// Where this channel's figures sit among all channels and among the channels
@@ -216,6 +220,7 @@ export const load: PageServerLoad = async (event) => {
 		similar,
 		engagement,
 		words,
+		history,
 		ranks,
 		// Streamed: the flagship's live reach must not hold up the page.
 		reach: isFlagship

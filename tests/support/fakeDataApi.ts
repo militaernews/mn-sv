@@ -222,6 +222,17 @@ function newsmix(url: URL): Response | undefined {
 				],
 				posts: 320
 			});
+		case '/newsmix/history':
+			return Response.json({
+				months: [
+					{ month: 1704067200, posts: 8 },
+					{ month: 1706745600, posts: 14 },
+					{ month: 1709251200, posts: 11 },
+					{ month: 1711929600, posts: 22 },
+					{ month: 1714521600, posts: 17 },
+					{ month: 1717200000, posts: 26 }
+				]
+			});
 		case '/newsmix/submissions':
 		case '/newsmix/pending':
 			return Response.json({ creations: [], edits: [] });

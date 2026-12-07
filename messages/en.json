@@ -1482,6 +1482,8 @@
 	"nmLanguageSortPosts": "Posts",
 	"nmLanguageSortName": "Name",
 	"nmLanguageAll": "All languages",
+	"nmHistoryTitle": "Collected history",
+	"nmHistoryText": "{posts} posts between {first} and {last}.",
 	"nmScoresTitle": "Channel scores",
 	"nmScoresText": "One number per audience, from this channel's public figures - bigger bars are better.",
 	"nmScoreAdvertisers": "For advertisers",
