@@ -21,6 +21,7 @@ mod giveaway;
 mod llm;
 mod pipeline;
 mod post;
+mod processor;
 mod route;
 mod db;
 mod dedup;
