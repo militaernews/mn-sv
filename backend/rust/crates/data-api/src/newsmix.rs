@@ -1,7 +1,7 @@
 //! Newsmix REST operations. Only whitelisted columns are ever written.
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, LazyLock};
 
 use axum::extract::{Path, Query, State};
 use axum::response::Response;
@@ -148,6 +148,62 @@ fn one<'a>(query: &'a Params, key: &str) -> Option<&'a str> {
 
 fn rows_json(rows: &Rows) -> Value { dbutil::rows_to_json(rows) }
 
+/// Very common words across the languages Newsmix collects; they say nothing
+/// about a channel. One merged list keeps the filter cheap and predictable.
+static STOPWORDS: LazyLock<HashSet<&'static str>> = LazyLock::new(|| {
+    "the and for that with this from have are was were will would can could should not you your \
+     our their they them there here what when where which who how why all any both each few more \
+     most other some such only own same than too very just about into over under again further \
+     once during before after above below between out off then also has had been its it's don't \
+     does did doing new one two get got may might must shall \
+     der die das den dem des ein eine einer eines einem einen und oder aber nicht mit von zu im in \
+     am an auf aus bei nach vor über unter durch gegen ohne um ist sind war waren wird werden \
+     wurde wurden hat haben hatte hatten kann können muss müssen soll sollen will wollen ich du er \
+     sie es wir ihr mein dein sein ihre unser eure auch noch nur schon sehr wie was wer wo wann \
+     warum jetzt hier dort diese dieser dieses diese
+     и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне \
+     было вот от меня еще нет о из ему теперь когда даже ну вдруг ли если уже или ни быть был него \
+     до вас опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы \
+     тебя их чем была сам чтоб без будто чего раз тоже себе под будет ж тогда кто этот того потому \
+     этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех \
+     никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них \
+     какая много разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя \
+     такой им более всегда конечно всю между это
+     і та й в не на що з до як а це у за від вона але ти к же ви б по тільки її мені було ще ні із \
+     йому тепер коли навіть чи вже або бути був нього вас бо там потім себе нічого їй може вони тут \
+     де є треба неї для ми тебе їх чим була сам щоб без наче чого раз теж собі під буде тоді хто \
+     цей того тому цього який зовсім ним цьому майже мій тим щоб зараз були куди навіщо всіх \
+     ніколи можна при нарешті про всього них яка багато разів три цю моя втім добре свою цієї \
+     перед іноді краще трохи не можна такий їм більше завжди звичайно всю між"
+        .split_whitespace()
+        .collect()
+});
+
+/// Meaningful words of a text: letters only, lowercased, at least three letters,
+/// without the common stopwords. Links are dropped as whole tokens.
+pub fn words(text: &str) -> Vec<String> {
+    text.split_whitespace()
+        .filter(|token| !token.contains("://") && !token.starts_with("http"))
+        .flat_map(|token| token.split(|c: char| !c.is_alphabetic()))
+        .map(str::to_lowercase)
+        .filter(|word| word.chars().count() >= 3 && !STOPWORDS.contains(word.as_str()))
+        .collect()
+}
+
+/// The most frequent words across posts, most frequent first, ties alphabetical.
+pub fn word_cloud(posts: &[(String, String)], limit: usize) -> Vec<Value> {
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for (text, _language) in posts {
+        for word in words(text) {
+            *counts.entry(word).or_default() += 1;
+        }
+    }
+    let mut rows: Vec<(String, usize)> = counts.into_iter().collect();
+    rows.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    rows.truncate(limit);
+    rows.into_iter().map(|(word, count)| json!({"word": word, "count": count})).collect()
+}
+
 pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let route = format!("/newsmix/{path}");
     match route.as_str() {
@@ -190,6 +246,23 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 "stats": rows_json(&stats), "signals": rows_json(&signals)})))
         }
         "/newsmix/overview" => insights::overview(&state).await,
+        "/newsmix/words" => {
+            // The most frequent words of one channel's collected post texts.
+            let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
+            let limit = one(&query, "limit").and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(60).clamp(10, 120);
+            let rows = if channel != 0 && insights::has_table(&state, "mn_post_text").await? {
+                // A bounded sample keeps the query fast on channels with many posts.
+                all(&state, "select text, language from mn_post_text where channel_id=$1 \
+                    order by posted_at desc limit 800", vec![json!(channel)]).await?
+            } else {
+                Vec::new()
+            };
+            let posts: Vec<(String, String)> = rows.iter()
+                .map(|row| (row.get::<Option<String>, _>(0).unwrap_or_default(),
+                            row.get::<Option<String>, _>(1).unwrap_or_default()))
+                .collect();
+            Ok(http::ok(json!({"words": word_cloud(&posts, limit), "posts": posts.len()})))
+        }
         "/newsmix/engagement" => match one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()) {
             Some(channel) => {
                 let days = one(&query, "days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(90);
@@ -368,5 +441,45 @@ mod tests {
         assert!(matches!(typed_param("smallint", &json!(4)), Param::I32(4)));
         // An editor clearing the official mark hands the decision back to the suggestion.
         assert!(matches!(typed_param("boolean", &Value::Null), Param::NullBool));
+    }
+
+    #[test]
+    fn words_keeps_content_and_drops_noise() {
+        let got = words("The drone hit THE warehouse in Kyiv, 2 times! https://t.me/x");
+        assert!(got.contains(&"drone".to_string()));
+        assert!(got.contains(&"warehouse".to_string()));
+        assert!(got.contains(&"kyiv".to_string()));
+        assert!(!got.contains(&"the".to_string()));
+        assert!(!got.contains(&"in".to_string()));
+        assert!(!got.iter().any(|word| word.contains("http") || word.chars().all(char::is_numeric)));
+    }
+
+    #[test]
+    fn words_handle_cyrillic_stopwords_and_case() {
+        let got = words("ЗАПОРОЖЬЕ и Говорит Запорожье");
+        assert_eq!(got.iter().filter(|word| *word == "запорожье").count(), 2);
+        assert!(got.iter().any(|word| word == "говорит"));
+        assert!(!got.contains(&"и".to_string()));
+    }
+
+    #[test]
+    fn word_cloud_orders_by_count_then_name() {
+        let posts = vec![
+            ("missile missile drone".to_string(), "en".to_string()),
+            ("missile drone artillery".to_string(), "en".to_string()),
+            ("artillery".to_string(), "en".to_string()),
+        ];
+        let cloud = word_cloud(&posts, 2);
+        // missile 3, then artillery and drone tie at 2 (alphabetical keeps artillery).
+        assert_eq!(cloud.len(), 2);
+        assert_eq!(cloud[0]["word"], "missile");
+        assert_eq!(cloud[0]["count"], 3);
+        assert_eq!(cloud[1]["word"], "artillery");
+    }
+
+    #[test]
+    fn word_cloud_of_nothing_is_empty() {
+        assert!(word_cloud(&[], 10).is_empty());
+        assert!(word_cloud(&[("the and in".to_string(), "en".to_string())], 10).is_empty());
     }
 }
