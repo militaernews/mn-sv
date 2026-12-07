@@ -1,0 +1,92 @@
+/** Map helpers behind the Intel page. */
+import { describe, expect, test } from 'bun:test';
+import {
+	MAP_H,
+	MAP_W,
+	bubbleRadius,
+	countryCentroid,
+	findCountry,
+	normalizeName,
+	project,
+	ringPath
+} from '#lib/intel/geo.js';
+
+describe('project', () => {
+	test('maps the whole world onto the view box', () => {
+		expect(project(-180, 90)).toEqual([0, 0]);
+		expect(project(180, -90)).toEqual([MAP_W, MAP_H]);
+		expect(project(0, 0)).toEqual([MAP_W / 2, MAP_H / 2]);
+	});
+
+	test('is linear in both axes', () => {
+		const [x1, y1] = project(-90, 45);
+		const [x2, y2] = project(-45, 0);
+		expect(x2 - x1).toBeCloseTo(MAP_W / 8, 6);
+		expect(y2 - y1).toBeCloseTo(MAP_H / 4, 6);
+	});
+});
+
+describe('ringPath', () => {
+	test('draws a closed path from the points', () => {
+		const path = ringPath([
+			[-180, 90],
+			[180, 90],
+			[0, 0]
+		]);
+		expect(path.startsWith('M0.0 0.0L')).toBe(true);
+		expect(path.endsWith('Z')).toBe(true);
+		expect(path.match(/L/g)).toHaveLength(2);
+	});
+});
+
+describe('normalizeName', () => {
+	test('drops case, accents, flags and punctuation', () => {
+		expect(normalizeName('🇩🇪 Germany')).toBe('germany');
+		expect(normalizeName('Côte d\u2019Ivoire')).toBe('cote d ivoire');
+		expect(normalizeName('  United-States ')).toBe('united states');
+	});
+});
+
+describe('findCountry', () => {
+	test('finds countries by their map name', () => {
+		expect(findCountry('Germany')?.name).toBe('Germany');
+		expect(findCountry('france')?.name).toBe('France');
+	});
+
+	test('tolerates flags and common aliases', () => {
+		expect(findCountry('🇩🇪 Germany')?.name).toBe('Germany');
+		expect(findCountry('United States')?.name).toBe('United States of America');
+		expect(findCountry('USA')?.name).toBe('United States of America');
+		expect(findCountry('UK')?.name).toBe('United Kingdom');
+		expect(findCountry('Czech Republic')?.name).toBe('Czechia');
+	});
+
+	test('returns null for empty or unknown names', () => {
+		expect(findCountry('')).toBeNull();
+		expect(findCountry('Atlantis')).toBeNull();
+	});
+});
+
+describe('countryCentroid', () => {
+	test('lands inside the country', () => {
+		const germany = findCountry('Germany');
+		expect(germany).not.toBeNull();
+		const [lon, lat] = countryCentroid(germany!);
+		expect(lon).toBeGreaterThan(5);
+		expect(lon).toBeLessThan(16);
+		expect(lat).toBeGreaterThan(47);
+		expect(lat).toBeLessThan(56);
+	});
+});
+
+describe('bubbleRadius', () => {
+	test('grows with the source count and stays bounded', () => {
+		const max = 100;
+		expect(bubbleRadius(100, max)).toBeGreaterThan(bubbleRadius(25, max));
+		expect(bubbleRadius(25, max)).toBeGreaterThan(bubbleRadius(1, max));
+		expect(bubbleRadius(100, max)).toBeCloseTo(20, 6);
+		// Degenerate input does not produce NaN or Infinity.
+		expect(Number.isFinite(bubbleRadius(0, 0))).toBe(true);
+		expect(Number.isFinite(bubbleRadius(5, 0))).toBe(true);
+	});
+});
