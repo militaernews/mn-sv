@@ -14,6 +14,7 @@ mod app;
 mod config;
 mod debloat;
 mod format;
+mod llm;
 mod post;
 mod route;
 mod db;
