@@ -101,7 +101,7 @@ export function bubbleRadius(sources: number, max: number): number {
  */
 export function findCountryForRegion(region: string): CountryShape | null {
 	const first = parseBias(region)[0] ?? region;
-	const code = flagToCode(first);
+	const code = flagToCode(first) ?? (/^[A-Za-z]{2}$/.test(first) ? first.toUpperCase() : null);
 	if (code) {
 		try {
 			const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
