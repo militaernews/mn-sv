@@ -1467,5 +1467,9 @@
 	"statsMonthPosts": "Posts (30 days)",
 	"statsMonthForwards": "Forwards (30 days)",
 	"statsBusiestDay": "Busiest day",
-	"statsAvgDay": "Posts per day (average)"
+	"statsAvgDay": "Posts per day (average)",
+	"nmCitationsIn": "Citations received",
+	"nmCitationsOut": "Citations given",
+	"nmCitingChannels": "Channels citing it",
+	"nmCitedChannels": "Channels it cites"
 }

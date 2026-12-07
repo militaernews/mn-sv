@@ -1467,5 +1467,9 @@
 	"statsMonthPosts": "Beiträge (30 Tage)",
 	"statsMonthForwards": "Weiterleitungen (30 Tage)",
 	"statsBusiestDay": "Stärkster Tag",
-	"statsAvgDay": "Beiträge pro Tag (Durchschnitt)"
+	"statsAvgDay": "Beiträge pro Tag (Durchschnitt)",
+	"nmCitationsIn": "Erhaltene Zitate",
+	"nmCitationsOut": "Vergebene Zitate",
+	"nmCitingChannels": "Zitierende Kanäle",
+	"nmCitedChannels": "Zitierte Kanäle"
 }

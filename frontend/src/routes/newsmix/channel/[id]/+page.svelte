@@ -212,6 +212,22 @@
 				<dt>{m.nmTimesCiting()}</dt>
 				<dd>{full(data.stats.citing, locale)}</dd>
 			</div>
+			<div class="nm-stat">
+				<dt>{m.nmCitationsIn()}</dt>
+				<dd>{full(data.stats.incoming, locale)}</dd>
+			</div>
+			<div class="nm-stat">
+				<dt>{m.nmCitationsOut()}</dt>
+				<dd>{full(data.stats.outgoing, locale)}</dd>
+			</div>
+			<div class="nm-stat">
+				<dt>{m.nmCitingChannels()}</dt>
+				<dd>{full(data.stats.citingChannels, locale)}</dd>
+			</div>
+			<div class="nm-stat">
+				<dt>{m.nmCitedChannels()}</dt>
+				<dd>{full(data.stats.citedChannels, locale)}</dd>
+			</div>
 			{#if data.reach}
 				<div class="nm-stat">
 					<dt>{m.nmSubscribers()}</dt>
