@@ -92,6 +92,10 @@ Keep in mind what the rating is not:
 
 Views, reactions and forwards are read from the channel’s posts once a day for 30 days after publication. Subscribers are the channel’s count on the day a post appeared. The current day is left out because its posts are still collecting views. Rankings only include channels with at least 1,000 subscribers and 5 posts in the period.
 
+The small badges next to a figure say where the channel stands: **Top X%** ranks it among all channels, and the badge with the speech-bubble icon ranks it among channels in the same language. Tap the language badge at the top of a channel to list every channel in that language, sorted by subscribers or citations.
+
+The **collected history** chart counts the posts Newsmix has stored per month for the channel, from its first tracked post to the last.
+
 ### Network
 
 A link counts forwards and t.me mentions from one channel to another. Influence weighs a link by how often the linking channel is linked itself. Communities group channels that link to each other much more than to the rest.
