@@ -1504,5 +1504,7 @@
 	"convLongForm": "Ausgeschrieben",
 	"intelMapEmpty": "Noch keine Regionen gesammelt.",
 	"changelogSearch": "Changelog durchsuchen",
-	"toolsSortRecent": "Zuletzt benutzt"
+	"toolsSortRecent": "Zuletzt benutzt",
+	"changelogExpandAll": "Alle Tage öffnen",
+	"changelogCollapseAll": "Alle Tage schließen"
 }

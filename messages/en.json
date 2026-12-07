@@ -1504,5 +1504,7 @@
 	"convLongForm": "Long form",
 	"intelMapEmpty": "No regions collected yet.",
 	"changelogSearch": "Search the changelog",
-	"toolsSortRecent": "Recently used"
+	"toolsSortRecent": "Recently used",
+	"changelogExpandAll": "Open all days",
+	"changelogCollapseAll": "Close all days"
 }
