@@ -190,6 +190,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The history chart marks the years, so long histories are easy to place.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Two channels can be compared side by side on a new page, open from a channel’s id line.'
 			}
 		]
 	},
