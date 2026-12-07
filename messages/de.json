@@ -1485,5 +1485,14 @@
 	"intelFeedRecent": "Letzte 30 Tage",
 	"intelFeedAll": "Gesamt",
 	"nmRankTop": "Top {percent} %",
-	"nmRankCompare": "Im Vergleich zu allen Newsmix-Kanälen"
+	"nmRankCompare": "Im Vergleich zu allen Newsmix-Kanälen",
+	"intelLanguages": "Sprachen",
+	"intelCategories": "Kategorien",
+	"intelReach": "Reichweite",
+	"intelProfiled": "Erfasste Quellen",
+	"intelSubscribers": "Abonnenten",
+	"intelForwardShare": "Weiterleitungsanteil",
+	"intelUntracked": "Oft geteilt, noch nicht verfolgt",
+	"intelUntrackedText": "Kanäle, die Quellen am häufigsten weiterleiten oder erwähnen, ohne selbst in Newsmix zu sein.",
+	"convSwap": "Tauschen"
 }
