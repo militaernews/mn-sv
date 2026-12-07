@@ -1471,5 +1471,6 @@
 	"nmCitationsIn": "Erhaltene Zitate",
 	"nmCitationsOut": "Vergebene Zitate",
 	"nmCitingChannels": "Zitierende Kanäle",
-	"nmCitedChannels": "Zitierte Kanäle"
+	"nmCitedChannels": "Zitierte Kanäle",
+	"nmNetFullscreen": "Vollbild"
 }
