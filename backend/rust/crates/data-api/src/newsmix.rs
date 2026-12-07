@@ -190,6 +190,70 @@ pub fn words(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// Promo and sign-off phrases of forwarded posts. A line carrying one of them
+/// is the source's footer or advert, not its reporting.
+static FOOTER_WORDS: &[&str] = &[
+    "subscribe", "follow us", "join us", "our channel", "our telegram", "read us",
+    "подпис", "присоедин", "читайте", "наш канал", "наши канал", "больше новостей",
+    "підпис", "долучай", "наш канал", "більше новин",
+    "abonnier", "folge uns", "folgen sie", "unserem kanal", "unser kanal",
+    "rejoignez", "abonnez", "suscríbete", "siga",
+];
+
+/// Whether a line is a footer, advert or bare handle rather than content.
+fn is_footer(line: &str) -> bool {
+    let lower = line.trim().to_lowercase();
+    if lower.is_empty() {
+        return false;
+    }
+    if lower.contains("http") || lower.contains("t.me/") || lower.contains("www.") {
+        return true;
+    }
+    // Lines that only carry a handle or hashtags.
+    if lower.starts_with('@') || lower.starts_with('#') {
+        return true;
+    }
+    FOOTER_WORDS.iter().any(|word| lower.contains(word))
+}
+
+/// Case-insensitive removal of `needle` from `text`. Byte offsets of the
+/// lowercased copy only line up when case mapping kept the length, so a
+/// pattern is skipped for the remainder on unusual scripts.
+fn remove_ci(text: &str, needle: &str) -> String {
+    let needle = needle.trim().to_lowercase();
+    if needle.is_empty() {
+        return text.to_string();
+    }
+    let mut out = String::new();
+    let mut rest = text;
+    loop {
+        let lower = rest.to_lowercase();
+        match lower.find(&needle) {
+            Some(at) if lower.len() == rest.len() => {
+                out.push_str(&rest[..at]);
+                rest = &rest[at + needle.len()..];
+            }
+            _ => break,
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// A post text without the channel's promo patterns and without footer,
+/// advert and handle lines - what the word cloud should be built from.
+pub fn meaningful_text(text: &str, bloats: &[String]) -> String {
+    let mut cleaned = text.to_string();
+    for pattern in bloats {
+        cleaned = remove_ci(&cleaned, pattern);
+    }
+    cleaned
+        .lines()
+        .filter(|line| !is_footer(line))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// The most frequent words across posts with their counts, most frequent
 /// first, ties alphabetical. Translation happens in [`crate::wordcloud`].
 pub fn word_cloud(posts: &[(String, String)], limit: usize) -> Vec<(String, i64)> {
@@ -268,6 +332,16 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             let posts: Vec<(String, String)> = rows.iter()
                 .map(|row| (row.get::<Option<String>, _>(0).unwrap_or_default(),
                             row.get::<Option<String>, _>(1).unwrap_or_default()))
+                .collect();
+            // The channel's promo patterns and footers never belong in a word cloud.
+            let bloats: Vec<String> = if channel != 0 && insights::has_table(&state, "bloats").await? {
+                all(&state, "select pattern from bloats where channel_id=$1", vec![json!(channel)]).await?
+                    .iter().map(|row| row.get::<String, _>(0)).collect()
+            } else {
+                Vec::new()
+            };
+            let posts: Vec<(String, String)> = posts.into_iter()
+                .map(|(text, language)| (meaningful_text(&text, &bloats), language))
                 .collect();
             let translated = crate::wordcloud::translate(&state, word_cloud(&posts, limit)).await;
             Ok(http::ok(json!({"words": translated, "posts": posts.len()})))
@@ -489,5 +563,24 @@ mod tests {
     fn word_cloud_of_nothing_is_empty() {
         assert!(word_cloud(&[], 10).is_empty());
         assert!(word_cloud(&[("the and in".to_string(), "en".to_string())], 10).is_empty());
+    }
+
+    #[test]
+    fn meaningful_text_drops_bloats_and_footers() {
+        let bloats = vec!["Example News – always first".to_string()];
+        let text = "Drone strike on the depot\n\
+            example news – ALWAYS first\n\
+            Subscribe to our channel\n\
+            Подписывайтесь на нас\n\
+            Follow us at @example\n\
+            https://t.me/example\n\
+            #Ukraine #War\n\
+            Artillery followed.";
+        let got = meaningful_text(text, &bloats);
+        assert!(got.contains("Drone strike on the depot"));
+        assert!(got.contains("Artillery followed."));
+        for gone in ["Example News", "Subscribe", "Подписывайтесь", "@example", "t.me", "#Ukraine"] {
+            assert!(!got.contains(gone), "{gone} survived: {got}");
+        }
     }
 }
