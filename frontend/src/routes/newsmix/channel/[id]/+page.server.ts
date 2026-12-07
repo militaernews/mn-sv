@@ -60,6 +60,14 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 			.sort((a, b) => b.citations - a.citations || a.name.localeCompare(b.name))
 			.slice(0, 8);
 
+	// Totals over every edge, not just the eight shown per direction.
+	const totals = {
+		incoming: [...incoming.values()].reduce((sum, value) => sum + value, 0),
+		outgoing: [...outgoing.values()].reduce((sum, value) => sum + value, 0),
+		citingChannels: incoming.size,
+		citedChannels: outgoing.size
+	};
+
 	// Same country (or, without one, the same destination), best rated first. The
 	// rating only orders the list; it never leaves the server.
 	const regions = entry.summary.regions;
@@ -79,7 +87,7 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 		)
 		.slice(0, 6);
 
-	return { incoming: links(incoming), outgoing: links(outgoing), citing, similar };
+	return { incoming: links(incoming), outgoing: links(outgoing), citing, similar, totals };
 }
 
 /** Engagement figures; the page simply leaves the section out when they fail. */
@@ -136,7 +144,7 @@ export const load: PageServerLoad = async (event) => {
 		profile: channelProfile(row, summary.name),
 		// Rating, posting account, destination and flags never reach non-admins.
 		admin: adminInfo(row as unknown as Record<string, unknown>, isAdmin),
-		stats: { posts: summary.posts, cited: summary.cited, citing: links.citing },
+		stats: { posts: summary.posts, cited: summary.cited, citing: links.citing, ...links.totals },
 		// The editorial score is public on purpose; the measured signals sit next to it.
 		reliability: {
 			score: score(row.reliability),
