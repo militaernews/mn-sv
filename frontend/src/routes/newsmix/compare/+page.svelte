@@ -65,18 +65,24 @@
 						label: m.nmSubscribers(),
 						a: data.a.subscribers,
 						b: data.b.subscribers,
+						rankA: data.a.ranks.subscribers?.rank,
+						rankB: data.b.ranks.subscribers?.rank,
 						format: (value: number) => compact(value, locale)
 					},
 					{
 						label: m.nmPosts(),
 						a: data.a.posts,
 						b: data.b.posts,
+						rankA: data.a.ranks.posts?.rank,
+						rankB: data.b.ranks.posts?.rank,
 						format: (value: number) => full(value, locale)
 					},
 					{
 						label: m.nmTimesCited(),
 						a: data.a.cited,
 						b: data.b.cited,
+						rankA: data.a.ranks.cited?.rank,
+						rankB: data.b.ranks.cited?.rank,
 						format: (value: number) => full(value, locale)
 					}
 				]
@@ -169,6 +175,9 @@
 						: ''} {winner === 'a' ? 'font-extrabold' : ''}"
 				>
 					{row.a == null ? '—' : row.format(row.a)}
+					{#if row.rankA}<span class="ml-1 font-sans text-[10px] font-normal text-base-content/50"
+							>#{row.rankA}</span
+						>{/if}
 				</span>
 				<span class="text-xs text-base-content/60">{row.label}</span>
 				<span
@@ -178,6 +187,9 @@
 						: ''}"
 				>
 					{row.b == null ? '—' : row.format(row.b)}
+					{#if row.rankB}<span class="ml-1 font-sans text-[10px] font-normal text-base-content/50"
+							>#{row.rankB}</span
+						>{/if}
 				</span>
 			</li>
 		{/each}
