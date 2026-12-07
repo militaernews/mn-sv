@@ -536,7 +536,7 @@ describe('Telegram WebApp login', () => {
 		expect(response.status).toBe(200);
 		const html = await response.text();
 		expect(html).toContain('200 / per 30 days');
-		expect(html).toContain('500 / per 30 days');
+		expect(html).toContain('900 / per 30 days');
 		expect(html).toContain('tg-star');
 		expect(html).toContain('t.me/MilitaerBot?start=buy_pro');
 		expect(html).toContain('t.me/MilitaerBot?start=buy_max');
