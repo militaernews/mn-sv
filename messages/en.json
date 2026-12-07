@@ -387,6 +387,7 @@
 	"nmCompareTitle": "Compare channels",
 	"nmCompareText": "Put two channels side by side: audience, output and how often others cite them.",
 	"nmComparePick": "Channel {n}",
+	"nmCompareSwap": "Swap sides",
 	"nmCompareEmpty": "Pick two channels above to compare them.",
 	"nmCompareOpen": "Compare",
 	"nmSearchLabel": "Search channels",
