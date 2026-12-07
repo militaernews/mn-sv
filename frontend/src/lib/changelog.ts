@@ -82,6 +82,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'A converters page turns timestamps and coordinates into readable values and cleans tracking junk out of links.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The converters also measure distance and bearing between two points.'
 			}
 		]
 	},

@@ -2,6 +2,7 @@
 	/** Three small client-side helpers: timestamp, coordinates and URL cleaning. */
 	import IconClock from '~icons/lucide/clock';
 	import IconMapPin from '~icons/lucide/map-pin';
+	import IconRuler from '~icons/lucide/ruler';
 	import IconLink from '~icons/lucide/link';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
@@ -111,6 +112,68 @@
 				label: m.convOpenGoogle(),
 				href: `https://www.google.com/maps?q=${lat},${lon}`
 			}
+		];
+	});
+
+	// ── Distance and bearing ────────────────────────────────────────────────
+	let fromInput = $state('52.5200, 13.4050');
+	let toInput = $state('48.8566, 2.3522');
+	const from = $derived(parseLatLon(fromInput));
+	const to = $derived(parseLatLon(toInput));
+
+	const EARTH_KM = 6371.0088;
+	const rad = (deg: number) => (deg * Math.PI) / 180;
+	const distanceKm = $derived.by(() => {
+		const a = from;
+		const b = to;
+		if (!a || !b) return null;
+		const dLat = rad(b.lat - a.lat);
+		const dLon = rad(b.lon - a.lon);
+		const h =
+			Math.sin(dLat / 2) ** 2 +
+			Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+		return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
+	});
+	const bearingDeg = $derived.by(() => {
+		const a = from;
+		const b = to;
+		if (!a || !b) return null;
+		const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));
+		const x =
+			Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) -
+			Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
+		return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+	});
+	const compass = (deg: number) => {
+		const points = [
+			'N',
+			'NNE',
+			'NE',
+			'ENE',
+			'E',
+			'ESE',
+			'SE',
+			'SSE',
+			'S',
+			'SSW',
+			'SW',
+			'WSW',
+			'W',
+			'WNW',
+			'NW',
+			'NNW'
+		];
+		return points[Math.round(deg / 22.5) % 16];
+	};
+	const distanceRows = $derived.by(() => {
+		const km = distanceKm;
+		const brg = bearingDeg;
+		if (km === null || brg === null) return [];
+		return [
+			{ key: 'km', label: m.convKm(), value: `${km.toFixed(1)} km` },
+			{ key: 'nm', label: m.convNm(), value: `${(km / 1.852).toFixed(1)} nm` },
+			{ key: 'mi', label: m.convMi(), value: `${(km / 1.609344).toFixed(1)} mi` },
+			{ key: 'brg', label: m.convBearing(), value: `${brg.toFixed(0)}° ${compass(brg)}` }
 		];
 	});
 
@@ -268,6 +331,65 @@
 				{/if}
 			</section>
 
+			<!-- Distance and bearing -->
+			<section
+				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+				aria-labelledby="conv-dist"
+			>
+				<h2
+					id="conv-dist"
+					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+				>
+					<IconRuler class="size-5 text-[var(--accent)]" aria-hidden="true" />
+					{m.convDistTitle()}
+				</h2>
+				<p class="mt-1 text-sm text-[var(--muted)]">{m.convDistText()}</p>
+				<div class="mt-4 grid gap-2 sm:grid-cols-2">
+					<label class="grid gap-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+						{m.convFrom()}
+						<input
+							bind:value={fromInput}
+							placeholder={m.convCoordHint()}
+							class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm font-normal tracking-normal text-[var(--strong)] normal-case transition-colors outline-none placeholder:font-sans placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+						/>
+					</label>
+					<label class="grid gap-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+						{m.convTo()}
+						<input
+							bind:value={toInput}
+							placeholder={m.convCoordHint()}
+							class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm font-normal tracking-normal text-[var(--strong)] normal-case transition-colors outline-none placeholder:font-sans placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+						/>
+					</label>
+				</div>
+				{#if distanceRows.length}
+					<div class="mt-4 flex items-center gap-4">
+						<svg class="size-11 shrink-0" viewBox="0 0 36 36" aria-hidden="true">
+							<circle class="cmp-track" cx="18" cy="18" r="16" />
+							<g class="cmp-needle" style={`transform: rotate(${bearingDeg ?? 0}deg)`}>
+								<path class="cmp-arrow" d="M18 4 L22.5 21 L18 17.5 L13.5 21 Z" />
+							</g>
+						</svg>
+						<dl class="grid flex-1 gap-2 sm:grid-cols-2">
+							{#each distanceRows as row (row.key)}
+								<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
+									<dt
+										class="w-24 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+									>
+										{row.label}
+									</dt>
+									<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
+										{row.value}
+									</dd>
+								</div>
+							{/each}
+						</dl>
+					</div>
+				{:else}
+					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
+				{/if}
+			</section>
+
 			<!-- Link cleaning -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
@@ -318,3 +440,24 @@
 		<SiteFooter />
 	</main>
 {/key}
+
+<style>
+	.cmp-track {
+		fill: none;
+		stroke: var(--line);
+		stroke-width: 1.5;
+	}
+	.cmp-arrow {
+		fill: var(--accent);
+	}
+	.cmp-needle {
+		transform-box: view-box;
+		transform-origin: 18px 18px;
+		transition: transform 420ms cubic-bezier(0.2, 1.4, 0.3, 1);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.cmp-needle {
+			transition: none;
+		}
+	}
+</style>
