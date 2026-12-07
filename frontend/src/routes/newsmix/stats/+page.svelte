@@ -36,6 +36,15 @@
 	const dayMax = $derived(Math.max(1, ...days.map((day) => day.posts)));
 	const hasDaily = $derived(days.some((day) => day.posts > 0));
 	const week = $derived(days.slice(-7).reduce((sum, day) => sum + day.posts, 0));
+	const monthPosts = $derived(days.reduce((sum, day) => sum + day.posts, 0));
+	const monthForwards = $derived(days.reduce((sum, day) => sum + day.forwards, 0));
+	const busiest = $derived(
+		days.reduce(
+			(best, day) => (day.posts > best.posts ? day : best),
+			days[0] ?? { day: 0, posts: 0, forwards: 0 }
+		)
+	);
+	const avgPosts = $derived(days.length ? monthPosts / days.length : 0);
 	let hoverDay = $state<number | null>(null);
 	const hovered = $derived(hoverDay == null ? null : days[hoverDay]);
 
@@ -221,6 +230,16 @@
 			<p class="mt-2 text-xs text-base-content/50">
 				{m.statsForwardShare({ share: Math.round(o.reach.forwardShare * 100) })}
 			</p>
+		{/if}
+		{#if hasDaily}
+			<dl class="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+				{#each [{ label: m.statsMonthPosts(), value: full(monthPosts, locale) }, { label: m.statsMonthForwards(), value: full(monthForwards, locale) }, { label: m.statsBusiestDay(), value: `${full(busiest.posts, locale)} · ${dateLabel(busiest.day)}` }, { label: m.statsAvgDay(), value: avgPosts.toFixed(1) }] as cell (cell.label)}
+					<div class="rounded-lg bg-base-200 p-2">
+						<dt class="text-base-content/60">{cell.label}</dt>
+						<dd class="font-bold tabular-nums">{cell.value}</dd>
+					</div>
+				{/each}
+			</dl>
 		{/if}
 	</section>
 
