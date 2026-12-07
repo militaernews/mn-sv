@@ -10,6 +10,10 @@ Commit in small, logical steps, but **do not push after every commit**. Pushing 
 site, so push once a batch of related work is finished and verified (`bun run ci` passes), not per
 commit.
 
+Every push to `main` starts a Vercel deployment. Pushing many times in quick succession hits
+Vercel's rate limits, and the later CI runs and deployments then fail. Batch several commits into
+one push, and wait for that deployment to finish before the next push.
+
 ### Commit messages
 
 Every commit must use this exact format:
