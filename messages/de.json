@@ -1496,5 +1496,10 @@
 	"intelUntrackedText": "Kanäle, die Quellen am häufigsten weiterleiten oder erwähnen, ohne selbst in Newsmix zu sein.",
 	"convSwap": "Tauschen",
 	"intelMapLoading": "Karte wird geladen…",
-	"intelMapFailed": "Die Karte braucht eine Verbindung und WebGL."
+	"intelMapFailed": "Die Karte braucht eine Verbindung und WebGL.",
+	"convDurationTitle": "Dauer",
+	"convDurationText": "Sekunden oder eine Spanne wie 1h 30m 10s einfügen.",
+	"convDurationHint": "5400 oder 1h 30m",
+	"convClock": "Uhrzeit",
+	"convLongForm": "Ausgeschrieben"
 }

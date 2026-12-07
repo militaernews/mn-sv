@@ -5,6 +5,7 @@
 	import IconRuler from '~icons/lucide/ruler';
 	import IconSwap from '~icons/lucide/arrow-left-right';
 	import IconLink from '~icons/lucide/link';
+	import IconTimer from '~icons/lucide/timer';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -102,6 +103,51 @@
 			{ key: 'nm', label: m.convNm(), value: `${(km / 1.852).toFixed(1)} nm` },
 			{ key: 'mi', label: m.convMi(), value: `${(km / 1.609344).toFixed(1)} mi` },
 			{ key: 'brg', label: m.convBearing(), value: `${brg.toFixed(0)}° ${compassPoint(brg)}` }
+		];
+	});
+
+	// ── Duration ────────────────────────────────────────────────────────────
+	let durationInput = $state('5400');
+
+	/** Seconds from a bare number or a span like "1h 30m 10s" (d, h, m, s or words). */
+	function parseDuration(text: string): number | null {
+		const raw = text.trim();
+		if (!raw) return null;
+		if (/^\d+([.,]\d+)?$/.test(raw)) return Math.round(Number(raw.replace(',', '.')));
+		const units: Record<string, number> = { d: 86_400, h: 3_600, m: 60, s: 1 };
+		let total = 0;
+		let matched = false;
+		for (const match of raw.matchAll(
+			/(\d+(?:[.,]\d+)?)\s*(d|h|m|s|days?|hours?|min(?:utes?)?|sec(?:onds?)?)/gi
+		)) {
+			matched = true;
+			total += Number(match[1].replace(',', '.')) * (units[match[2][0].toLowerCase()] ?? 1);
+		}
+		return matched ? Math.round(total) : null;
+	}
+
+	const durationSeconds = $derived(parseDuration(durationInput));
+	const durationRows = $derived.by(() => {
+		const seconds = durationSeconds;
+		if (seconds == null) return [];
+		const hours = Math.floor(seconds / 3600);
+		const minutes = Math.floor((seconds % 3600) / 60);
+		const rest = seconds % 60;
+		const clock = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
+		const days = Math.floor(hours / 24);
+		const spareHours = hours % 24;
+		const long =
+			[
+				days ? `${days} d` : '',
+				spareHours ? `${spareHours} h` : '',
+				minutes ? `${minutes} min` : '',
+				rest ? `${rest} s` : ''
+			]
+				.filter(Boolean)
+				.join(' ') || '0 s';
+		return [
+			{ key: 'clock', label: m.convClock(), value: clock },
+			{ key: 'long', label: m.convLongForm(), value: long }
 		];
 	});
 
@@ -325,6 +371,57 @@
 							{/each}
 						</dl>
 					</div>
+				{:else}
+					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
+				{/if}
+			</section>
+
+			<!-- Duration -->
+			<section
+				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+				aria-labelledby="conv-duration"
+			>
+				<h2
+					id="conv-duration"
+					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+				>
+					<IconTimer class="size-5 text-[var(--accent)]" aria-hidden="true" />
+					{m.convDurationTitle()}
+				</h2>
+				<p class="mt-1 text-sm text-[var(--muted)]">{m.convDurationText()}</p>
+				<input
+					bind:value={durationInput}
+					placeholder={m.convDurationHint()}
+					class="mt-4 w-full rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm text-[var(--strong)] transition-colors outline-none placeholder:font-sans placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+					aria-label={m.convDurationTitle()}
+				/>
+				{#if durationRows.length}
+					<dl class="mt-4 grid grid-cols-1 gap-2">
+						{#each durationRows as row (row.key)}
+							<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
+								<dt
+									class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+								>
+									{row.label}
+								</dt>
+								<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
+									{row.value}
+								</dd>
+								<button
+									type="button"
+									class="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--accent)]"
+									aria-label="{m.convCopy()}: {row.label}"
+									onclick={() => copy(row.value, `dur-${row.key}`)}
+								>
+									{#if copiedKey === `dur-${row.key}`}
+										<IconCheck class="size-4" aria-hidden="true" />
+									{:else}
+										<IconCopy class="size-4" aria-hidden="true" />
+									{/if}
+								</button>
+							</div>
+						{/each}
+					</dl>
 				{:else}
 					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
 				{/if}
