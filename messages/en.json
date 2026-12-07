@@ -1483,5 +1483,7 @@
 	"intelFeedTitle": "Top channels",
 	"intelFeedText": "The channels behind the most collected posts.",
 	"intelFeedRecent": "Last 30 days",
-	"intelFeedAll": "All time"
+	"intelFeedAll": "All time",
+	"nmRankTop": "Top {percent}%",
+	"nmRankCompare": "Compared with all Newsmix channels"
 }

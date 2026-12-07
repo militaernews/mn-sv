@@ -1483,5 +1483,7 @@
 	"intelFeedTitle": "Top-Kanäle",
 	"intelFeedText": "Die Kanäle mit den meisten gesammelten Beiträgen.",
 	"intelFeedRecent": "Letzte 30 Tage",
-	"intelFeedAll": "Gesamt"
+	"intelFeedAll": "Gesamt",
+	"nmRankTop": "Top {percent} %",
+	"nmRankCompare": "Im Vergleich zu allen Newsmix-Kanälen"
 }
