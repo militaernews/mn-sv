@@ -179,13 +179,56 @@ impl Effects for Runtime {
 
     async fn extended(
         &self,
-        _message: &BackupMessage,
+        message: &BackupMessage,
         _extension: Extension,
     ) -> Result<Option<Delivered>> {
-        // Rebuilding an extension post needs media sending (photo and video
-        // groups), which the collector has not ported. Failing loudly keeps a
-        // half article out of the destination.
-        anyhow::bail!("extension posting is not ported to the Rust collector yet")
+        // Rebuild the post from the article the source linked to.
+        let Some(url) = crate::processor::first_link(&message.text) else {
+            return Ok(None);
+        };
+        let Some(html) = crate::extension::fetch_article(&self.http, &url).await else {
+            return Ok(None);
+        };
+        let Some(article) = crate::extension::parse_article(&html) else {
+            return Ok(None);
+        };
+        let assembled = crate::extension::assemble(&article.title, &article.paragraphs, &url, &[]);
+        let Some(source) = self.source(message.source_channel).await else {
+            return Ok(None);
+        };
+        let Some(destination) = source.destination else {
+            return Ok(None);
+        };
+        let footer = self.footer(destination).await;
+        let link = crate::processor::post_link(&source, message.source_message);
+        let formatted = crate::format::format_post(
+            &assembled,
+            &link,
+            &crate::format::SourceLine {
+                display_name: &source.display_name,
+                bias: source.bias.as_deref(),
+                username: source.username.as_deref(),
+                invite: source.invite.as_deref(),
+                detail_id: source.detail_id,
+            },
+            i64::from(message.id),
+            footer.as_deref(),
+        );
+        // The article photo goes with the caption; a page without one is text.
+        let message_id = match &article.photo {
+            Some(photo) if photo.starts_with("http") => {
+                let bytes = self.http.get(photo).send().await?.bytes().await?.to_vec();
+                let peer = self
+                    .app
+                    .tg
+                    .peer_ref(destination)
+                    .await
+                    .ok_or_else(|| anyhow::anyhow!("destination {destination} is not in the dialogs"))?;
+                self.app.tg.send_photo(peer, "photo.jpg", bytes, &formatted).await?
+            }
+            _ => self.send_text(destination, &formatted, None).await?,
+        };
+        Ok(Some(Delivered { destination, message_id, text: formatted }))
     }
 
     fn giveaway_destination(&self) -> Option<i64> {

@@ -428,6 +428,16 @@ impl Tg {
         retry_flood("send document", 60, || self.client.send_message(chat, message.clone())).await?;
         Ok(())
     }
+
+    /// Sends a photo with an HTML caption, uploading the image bytes.
+    pub async fn send_photo(&self, chat: PeerRef, name: &str, bytes: Vec<u8>, caption: &str) -> Result<i32> {
+        let size = bytes.len();
+        let mut stream = std::io::Cursor::new(bytes);
+        let uploaded = self.client.upload_stream(&mut stream, size, name.to_string()).await?;
+        let message = InputMessage::new().html(caption).photo(uploaded).link_preview(false);
+        let sent = retry_flood("send photo", 60, || self.client.send_message(chat, message.clone())).await?;
+        Ok(sent.id())
+    }
 }
 
 /// Telegram message entities of a [`Rich`] text.
