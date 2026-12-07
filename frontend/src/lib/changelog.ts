@@ -155,6 +155,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The stats activity chart works with the keyboard (arrow keys walk the days) and on touch screens.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Sorting the stats tables glides the rows to their new places.'
 			}
 		]
 	},
