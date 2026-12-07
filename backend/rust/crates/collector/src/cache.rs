@@ -52,9 +52,86 @@ impl<T> TtlCache<T> {
     }
 }
 
+/// A channel's facts as the pipeline needs them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SourceInfo {
+    pub channel_id: i64,
+    pub display_name: String,
+    pub destination: Option<i64>,
+    pub is_active: bool,
+    pub is_spread: bool,
+    /// Stored region value: flags or ISO codes.
+    pub bias: Option<String>,
+    pub username: Option<String>,
+    pub invite: Option<String>,
+    pub detail_id: Option<i64>,
+}
+
+/// The pipeline's cached lookups. Each loads on a miss through the caller's
+/// function, so the database is only asked once per TTL.
+pub struct Lookups {
+    pub sources: TtlCache<SourceInfo>,
+    pub patterns: TtlCache<Vec<String>>,
+    pub footers: TtlCache<String>,
+}
+
+impl Lookups {
+    pub fn new(ttl: Duration) -> Self {
+        Self {
+            sources: TtlCache::new(ttl),
+            patterns: TtlCache::new(ttl),
+            footers: TtlCache::new(ttl),
+        }
+    }
+
+    /// A channel's facts, loaded by `load` when the cache has none.
+    pub fn source(
+        &mut self,
+        id: i64,
+        now: Instant,
+        load: impl FnOnce() -> Option<SourceInfo>,
+    ) -> Option<SourceInfo> {
+        if let Some(value) = self.sources.get(id, now) {
+            return Some(value.clone());
+        }
+        let value = load()?;
+        self.sources.put(id, value.clone(), now);
+        Some(value)
+    }
+
+    /// A channel's promo patterns; an empty list is cached like any other.
+    pub fn patterns_of(
+        &mut self,
+        id: i64,
+        now: Instant,
+        load: impl FnOnce() -> Vec<String>,
+    ) -> Vec<String> {
+        if let Some(value) = self.patterns.get(id, now) {
+            return value.clone();
+        }
+        let value = load();
+        self.patterns.put(id, value.clone(), now);
+        value
+    }
+
+    /// A destination's footer.
+    pub fn footer_of(
+        &mut self,
+        id: i64,
+        now: Instant,
+        load: impl FnOnce() -> Option<String>,
+    ) -> Option<String> {
+        if let Some(value) = self.footers.get(id, now) {
+            return Some(value.clone());
+        }
+        let value = load()?;
+        self.footers.put(id, value.clone(), now);
+        Some(value)
+    }
+}
+
 #[cfg(test)]
-mod tests {
-    use super::*;
+mod tests {    use super::*;
 
     #[test]
     fn a_value_is_served_within_the_ttl_only() {
@@ -88,5 +165,57 @@ mod tests {
         assert_eq!(cache.prune(now + Duration::from_secs(11)), 1);
         assert_eq!(cache.len(), 1);
         assert_eq!(cache.get(2, now + Duration::from_secs(11)), Some(&'b'));
+    }
+
+    #[test]
+    fn source_lookups_load_once_and_keep_the_row() {
+        let now = Instant::now();
+        let mut lookups = Lookups::new(Duration::from_secs(60));
+        let row = SourceInfo {
+            channel_id: 7,
+            display_name: "Example".into(),
+            destination: Some(3),
+            is_active: true,
+            is_spread: true,
+            bias: Some("UA".into()),
+            username: None,
+            invite: Some("AbC".into()),
+            detail_id: Some(9),
+        };
+        let mut loads = 0;
+        let first = lookups.source(7, now, || {
+            loads += 1;
+            Some(row.clone())
+        });
+        assert_eq!(first, Some(row.clone()));
+        // Within the TTL the loader is not called again.
+        let second = lookups.source(7, now + Duration::from_secs(30), || {
+            loads += 1;
+            None
+        });
+        assert_eq!(second, Some(row));
+        assert_eq!(loads, 1);
+        // After the TTL it is.
+        assert_eq!(lookups.source(7, now + Duration::from_secs(61), || None), None);
+    }
+
+    #[test]
+    fn missing_values_are_not_cached_and_empty_lists_are() {
+        let now = Instant::now();
+        let mut lookups = Lookups::new(Duration::from_secs(60));
+        let mut calls = 0;
+        for _ in 0..2 {
+            assert_eq!(
+                lookups.footer_of(1, now, || {
+                    calls += 1;
+                    None
+                }),
+                None
+            );
+        }
+        assert_eq!(calls, 2);
+        assert_eq!(lookups.patterns_of(1, now, Vec::new), Vec::<String>::new());
+        // The empty list is cached: the loader (a panic) is never called again.
+        assert_eq!(lookups.patterns_of(1, now + Duration::from_secs(1), || panic!()), Vec::<String>::new());
     }
 }
