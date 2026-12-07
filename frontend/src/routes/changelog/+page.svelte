@@ -197,6 +197,26 @@
 {/key}
 
 <style>
+	/* Days ease open and closed where ::details-content is supported;
+	   elsewhere the native instant toggle stays. */
+	.release {
+		interpolate-size: allow-keywords;
+	}
+	.release::details-content {
+		block-size: 0;
+		overflow-y: clip;
+		transition:
+			block-size 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			content-visibility 320ms allow-discrete;
+	}
+	.release[open]::details-content {
+		block-size: auto;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.release::details-content {
+			transition: none;
+		}
+	}
 	.release summary::-webkit-details-marker {
 		display: none;
 	}
