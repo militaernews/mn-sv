@@ -1501,5 +1501,6 @@
 	"convDurationText": "Paste seconds or a span like 1h 30m 10s.",
 	"convDurationHint": "5400 or 1h 30m",
 	"convClock": "Clock",
-	"convLongForm": "Long form"
+	"convLongForm": "Long form",
+	"intelMapEmpty": "No regions collected yet."
 }
