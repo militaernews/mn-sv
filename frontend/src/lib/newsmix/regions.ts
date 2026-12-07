@@ -12,6 +12,9 @@ const REGIONAL_A = 0x1f1e6;
 
 const isRegional = (point: number) => point >= REGIONAL_A && point < REGIONAL_A + 26;
 
+/** Two ASCII letters, e.g. "UA": an ISO 3166-1 alpha-2 country code. */
+const isCode = (value: string) => /^[A-Za-z]{2}$/.test(value);
+
 /** "🇺🇦" → "UA"; null for anything that is not exactly one flag. */
 export function flagToCode(value: string | null | undefined): string | null {
 	const points = [...(value ?? '').trim()].map((char) => char.codePointAt(0) ?? 0);
@@ -23,13 +26,21 @@ export function flagToCode(value: string | null | undefined): string | null {
 /**
  * The countries in a stored `bias`, in order and without duplicates: "🇸🇩🇷🇺" →
  * ["🇸🇩", "🇷🇺"]. Flags are read two symbols at a time from the start, so the
- * symbols of two neighbouring flags never form a third. A value without any
- * flag (legacy free text) is kept whole as a single entry.
+ * symbols of two neighbouring flags never form a third. Plain ISO codes are
+ * accepted too and uppercased ("ua, ru" → ["UA", "RU"]). A value without any
+ * flag or code (legacy free text) is kept whole as a single entry.
  */
 export function parseBias(value: string | null | undefined): string[] {
 	const raw = (value ?? '').trim();
 	const symbols = [...raw].filter((char) => isRegional(char.codePointAt(0) ?? 0));
-	if (symbols.length < 2) return raw ? [raw] : [];
+	if (symbols.length < 2) {
+		if (!raw) return [];
+		const tokens = raw.split(/[,;\s]+/).filter(Boolean);
+		if (tokens.length > 1 || isCode(tokens[0] ?? '')) {
+			return [...new Set(tokens.map((token) => (isCode(token) ? token.toUpperCase() : token)))];
+		}
+		return [raw];
+	}
 	const countries: string[] = [];
 	for (let i = 0; i + 1 < symbols.length; i += 2) {
 		const flag = symbols[i] + symbols[i + 1];
@@ -67,7 +78,7 @@ function displayNames(locale: string): Intl.DisplayNames | null {
 }
 
 function countryName(value: string, locale: string): string {
-	const code = flagToCode(value);
+	const code = flagToCode(value) ?? (isCode(value) ? value.toUpperCase() : null);
 	if (!code) return value;
 	return displayNames(locale)?.of(code) ?? value;
 }
@@ -80,12 +91,15 @@ export function regionName(value: string | null | undefined, locale: string): st
 		.join(' / ');
 }
 
-/** The flag(s) for a region, if it is stored as flags. */
+/** The flag(s) for a region, whether it is stored as flags or ISO codes. */
 export function regionFlag(value: string | null | undefined): string | null {
 	const countries = parseBias(value);
-	return countries.length && countries.every((country) => flagToCode(country))
-		? countries.join('')
-		: null;
+	if (!countries.length) return null;
+	const flags = countries.map((country) => {
+		const code = flagToCode(country) ?? (isCode(country) ? country.toUpperCase() : null);
+		return code ? codeToFlag(code) : null;
+	});
+	return flags.every((flag): flag is string => !!flag) ? flags.join('') : null;
 }
 
 /** Regions offered when submitting or editing a channel. */
