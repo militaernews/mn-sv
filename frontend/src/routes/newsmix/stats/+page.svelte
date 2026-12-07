@@ -4,6 +4,7 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import LoadingImage from '#lib/LoadingImage.svelte';
+	import CountUp from '#lib/CountUp.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { compact, full } from '#lib/newsmix/format.js';
@@ -175,7 +176,7 @@
 					class="mt-0.5 text-xl font-extrabold tabular-nums sm:mt-1 sm:text-3xl"
 					title={full(tile.value, locale)}
 				>
-					{compact(tile.value, locale)}
+					<CountUp value={tile.value} format={(n) => compact(n, locale)} />
 				</dd>
 				<dd class="mt-0.5 text-xs text-base-content/60">{tile.note}</dd>
 			</div>
@@ -311,9 +312,10 @@
 							</a>
 							<div class="mt-0.5 ml-6 h-1 rounded-full bg-base-200">
 								<div
-									class="h-1 rounded-full"
+									class="nm-top-bar h-1 rounded-full"
 									style:width="{(row.posts / topMax) * 100}%"
 									style:background={POSTS}
+									style:--delay="{Math.min(i, 12) * 35}ms"
 								></div>
 							</div>
 						</li>
@@ -566,7 +568,9 @@
 				{#each [{ label: m.statsMentions(), value: o.citations.mentions }, { label: m.statsLinks(), value: o.citations.links }, { label: m.statsCited(), value: o.citations.cited }] as cell (cell.label)}
 					<div class="rounded-lg bg-base-200 p-3">
 						<dt class="text-base-content/60">{cell.label}</dt>
-						<dd class="text-lg font-bold tabular-nums">{full(cell.value, locale)}</dd>
+						<dd class="text-lg font-bold tabular-nums">
+							<CountUp value={cell.value} format={(n) => full(Math.round(n), locale)} />
+						</dd>
 					</div>
 				{/each}
 			</dl>
@@ -622,3 +626,21 @@
 
 	<p class="mt-4 text-xs text-base-content/50">{m.statsNote()}</p>
 {/if}
+
+<style>
+	.nm-top-bar {
+		transform-origin: left;
+		animation: nm-top-grow 560ms cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+		animation-delay: var(--delay);
+	}
+	@keyframes nm-top-grow {
+		from {
+			transform: scaleX(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nm-top-bar {
+			animation: none;
+		}
+	}
+</style>
