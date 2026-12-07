@@ -39,28 +39,46 @@
 	<div class="mt-4 grid gap-4 sm:grid-cols-2">
 		{#each Object.entries(PLANS) as [id, details] (id)}
 			{@const selected = id as PaidPlan}
-			<div class="flex flex-col rounded-xl border border-[var(--line)] bg-[var(--bg-2)] p-4">
+			{@const isMax = id === 'max'}
+			<div
+				class="flex flex-col rounded-xl border p-4 {isMax
+					? 'border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,var(--bg-2))] shadow-[0_10px_30px_color-mix(in_srgb,var(--accent)_16%,transparent)]'
+					: 'border-[var(--line)] bg-[var(--bg-2)]'}"
+			>
 				<div class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
-					{#if id === 'max'}
+					{#if isMax}
 						<IconCrown class="size-5 text-[var(--accent)]" aria-hidden="true" />
 					{:else}
 						<IconSparkles class="size-5 text-[var(--accent)]" aria-hidden="true" />
 					{/if}
-					{s(id === 'pro' ? 'planPro' : 'planMax')}
+					{s(isMax ? 'planMax' : 'planPro')}
+					{#if isMax}
+						<span class="ml-auto badge badge-sm font-bold badge-primary">{s('planMaxBadge')}</span>
+					{/if}
 				</div>
+				{#if isMax}
+					<p class="mt-1 text-xs font-bold tracking-wider text-[var(--accent)] uppercase">
+						{s('planMaxPlus')}
+					</p>
+				{/if}
 				<ul class="mt-3 flex-1 space-y-1 text-sm text-[var(--muted)]">
 					{#each details.features as feature}
-						<li class="flex items-center gap-2"><IconCheck class="size-4" /> {s(feature)}</li>
+						<li class="flex items-center gap-2">
+							<IconCheck class="size-4 {isMax ? 'text-[var(--accent)]' : ''}" />
+							{s(feature)}
+						</li>
 					{/each}
 				</ul>
 				<a
 					href="https://t.me/MilitaerBot?start=buy_{selected}"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="btn mt-4 w-full btn-primary btn-sm"
+					class="btn mt-4 w-full btn-sm {isMax ? 'btn-primary' : 'btn-outline btn-primary'}"
 				>
 					<span class="tg-star" aria-hidden="true"></span>
-					<span>{details.stars} / {s('perMonth')}</span>
+					<span class={isMax ? 'text-base font-extrabold' : ''}
+						>{details.stars} / {s('perMonth')}</span
+					>
 					<IconArrowRight class="ml-auto size-4" aria-hidden="true" />
 				</a>
 			</div>

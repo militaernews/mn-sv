@@ -8,7 +8,7 @@ use mn_core::auth::{sign_pass, Pass};
 use mn_core::config::{list, var, var_or};
 use serde_json::{json, Value};
 
-const STAR_PRICES: [(&str, i64); 2] = [("pro", 200), ("max", 500)];
+const STAR_PRICES: [(&str, i64); 2] = [("pro", 200), ("max", 900)];
 
 struct Bot {
     api: String,
