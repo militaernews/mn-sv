@@ -48,11 +48,11 @@
 	<ul class="flex gap-1 rounded-full border border-base-300/60 bg-base-200 p-1">
 		{#each sections.filter((section) => section.show) as section (section.href)}
 			{@const Icon = section.icon}
-			<li class="flex-1">
+			<li class="min-w-0 flex-1">
 				<a
 					href={section.href}
 					aria-current={active(section.href) ? 'page' : undefined}
-					class="nm-tab flex h-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-base-content/70 transition-colors hover:text-base-content"
+					class="nm-tab flex h-10 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-base-content/70 transition-colors hover:text-base-content"
 				>
 					<Icon class="size-[18px]" aria-hidden="true" />
 					<span class="truncate">{section.label}</span>
@@ -70,11 +70,11 @@
 	<ul class="mx-auto flex max-w-lg">
 		{#each sections.filter((section) => section.show) as section (section.href)}
 			{@const Icon = section.icon}
-			<li class="flex-1">
+			<li class="min-w-0 flex-1">
 				<a
 					href={section.href}
 					aria-current={active(section.href) ? 'page' : undefined}
-					class="nm-tab relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-base-content/60"
+					class="nm-tab relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-base-content/60"
 				>
 					<span class="relative">
 						<Icon class="size-5" aria-hidden="true" />

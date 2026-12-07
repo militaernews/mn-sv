@@ -37,6 +37,8 @@
 
 <style>
 	.word {
+		max-width: 100%;
+		overflow-wrap: anywhere;
 		line-height: 1.2;
 		animation: word-in 420ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
 		animation-delay: calc(var(--i) * 18ms);
