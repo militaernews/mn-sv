@@ -256,6 +256,7 @@
 								<path d={area(path)} class="nm-eng-area" />
 								<polyline
 									points={path}
+									pathLength="1"
 									fill="none"
 									class="nm-eng-line"
 									stroke-width="2"
@@ -407,9 +408,33 @@
 	}
 	.nm-eng-line {
 		stroke: var(--nm-trend);
+		/* pathLength="1" normalises the dash so the line draws itself in. */
+		animation: nm-eng-draw 650ms cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
 	}
 	.nm-eng-area {
 		fill: color-mix(in oklab, var(--nm-trend) 16%, transparent);
+		animation: nm-eng-fade 650ms ease-out backwards;
+	}
+	@keyframes nm-eng-draw {
+		from {
+			stroke-dasharray: 1;
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dasharray: 1;
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes nm-eng-fade {
+		from {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nm-eng-line,
+		.nm-eng-area {
+			animation: none;
+		}
 	}
 	.nm-eng-dot {
 		position: absolute;
