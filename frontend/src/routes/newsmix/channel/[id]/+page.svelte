@@ -21,6 +21,7 @@
 	import ChannelProfile from '#lib/newsmix/components/ChannelProfile.svelte';
 	import ChannelScores from '#lib/newsmix/components/ChannelScores.svelte';
 	import WordCloud from '#lib/newsmix/components/WordCloud.svelte';
+	import HistoryStrip from '#lib/newsmix/components/HistoryStrip.svelte';
 	import { advertiserScore, osintScore } from '#lib/newsmix/scores.js';
 	import OfficialBadge from '#lib/newsmix/components/OfficialBadge.svelte';
 	import RankBadges from '#lib/newsmix/components/RankBadges.svelte';
@@ -330,6 +331,10 @@
 
 	{#if data.words?.words.length}
 		<WordCloud words={data.words.words} posts={data.words.posts} />
+	{/if}
+
+	{#if data.history?.length}
+		<HistoryStrip months={data.history} />
 	{/if}
 
 	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-citations">

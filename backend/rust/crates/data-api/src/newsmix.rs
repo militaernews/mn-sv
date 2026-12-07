@@ -361,6 +361,18 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             let translated = crate::wordcloud::translate(&state, word_cloud(&posts, limit)).await;
             Ok(http::ok(json!({"words": translated, "posts": posts.len()})))
         }
+        "/newsmix/history" => {
+            // Monthly post counts over a channel's whole collected history.
+            let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
+            let rows = if channel != 0 && insights::has_table(&state, "mn_post_engagement").await? {
+                all(&state, "select extract(epoch from date_trunc('month', to_timestamp(posted_at)))::bigint AS month, \
+                    count(*) AS posts from mn_post_engagement where channel_id=$1 group by 1 order by 1",
+                    vec![json!(channel)]).await?
+            } else {
+                Vec::new()
+            };
+            Ok(http::ok(json!({"months": rows_json(&rows)})))
+        }
         "/newsmix/engagement" => match one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()) {
             Some(channel) => {
                 let days = one(&query, "days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(90);

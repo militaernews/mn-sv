@@ -25,6 +25,13 @@ export interface Facet {
 	count: number;
 }
 
+/** One month of a channel's collected history. */
+export interface HistoryMonth {
+	/** Unix seconds of the month's first day. */
+	month: number;
+	posts: number;
+}
+
 export interface ChannelPage {
 	items: ChannelSummary[];
 	/** Matches for the whole query, not just this page. */

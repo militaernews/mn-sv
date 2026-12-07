@@ -3,6 +3,7 @@
  * against a fake backend and the backend on its own. */
 import { backendJson } from '#lib/server/core/backend.js';
 import type { EngagementDay, EngagementFigures } from '#lib/newsmix/engagement.js';
+import type { HistoryMonth } from '#lib/newsmix/types.js';
 
 type Row = Record<string, unknown>;
 
@@ -656,6 +657,15 @@ export async function channelWords(
 			.filter((row) => row.word),
 		posts: int(r.posts)
 	};
+}
+
+/** Monthly post counts over a channel's whole collected history, oldest first. */
+export async function channelHistory(channelId: number): Promise<HistoryMonth[]> {
+	const r = await call<{ months?: Row[] }>('GET', '/newsmix/history', { channelId });
+	return (r.months ?? [])
+		.map((row) => ({ month: int(row.month), posts: int(row.posts) }))
+		.filter((row) => row.month > 0)
+		.sort((a, b) => a.month - b.month);
 }
 
 /** Every active source with posts in the last `days` days, best ERR first. */
