@@ -1,4 +1,4 @@
-mod analysis;
+pub(crate) mod analysis;
 mod bias;
 mod collectors;
 mod dbutil;
@@ -9,6 +9,7 @@ mod newsmix;
 mod routes;
 mod settings;
 mod users;
+mod wordcloud;
 
 use std::sync::Arc;
 
@@ -24,6 +25,9 @@ use mn_core::{auth, db, logging, Config};
 pub struct AppState {
     pub config: Config,
     pub pool: db::Db,
+    /// The free-LLM client, shared by the analysis job and word translation
+    /// so both count against the same daily allowance.
+    pub llm: Option<Arc<analysis::llm::OpenRouter>>,
 }
 
 /// Tables owned by the site itself; the Newsmix schema has its own file.
@@ -99,7 +103,8 @@ async fn main() -> anyhow::Result<()> {
     db::apply_script(&pool, SITE_SCHEMA).await?;
     db::apply_script(&pool, NEWSMIX_SCHEMA).await?;
     let port = config.port;
-    let state = Arc::new(AppState { config, pool });
+    let llm = analysis::llm::OpenRouter::from_env().map(Arc::new);
+    let state = Arc::new(AppState { config, pool, llm });
     insights::spawn_refresh(state.clone());
     analysis::spawn(state.clone());
     mn_core::http::serve(app(state), port).await

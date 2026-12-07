@@ -190,18 +190,19 @@ pub fn words(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The most frequent words across posts, most frequent first, ties alphabetical.
-pub fn word_cloud(posts: &[(String, String)], limit: usize) -> Vec<Value> {
-    let mut counts: HashMap<String, usize> = HashMap::new();
+/// The most frequent words across posts with their counts, most frequent
+/// first, ties alphabetical. Translation happens in [`crate::wordcloud`].
+pub fn word_cloud(posts: &[(String, String)], limit: usize) -> Vec<(String, i64)> {
+    let mut counts: HashMap<String, i64> = HashMap::new();
     for (text, _language) in posts {
         for word in words(text) {
             *counts.entry(word).or_default() += 1;
         }
     }
-    let mut rows: Vec<(String, usize)> = counts.into_iter().collect();
+    let mut rows: Vec<(String, i64)> = counts.into_iter().collect();
     rows.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     rows.truncate(limit);
-    rows.into_iter().map(|(word, count)| json!({"word": word, "count": count})).collect()
+    rows
 }
 
 pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -268,7 +269,8 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 .map(|row| (row.get::<Option<String>, _>(0).unwrap_or_default(),
                             row.get::<Option<String>, _>(1).unwrap_or_default()))
                 .collect();
-            Ok(http::ok(json!({"words": word_cloud(&posts, limit), "posts": posts.len()})))
+            let translated = crate::wordcloud::translate(&state, word_cloud(&posts, limit)).await;
+            Ok(http::ok(json!({"words": translated, "posts": posts.len()})))
         }
         "/newsmix/engagement" => match one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()) {
             Some(channel) => {
@@ -479,9 +481,8 @@ mod tests {
         let cloud = word_cloud(&posts, 2);
         // missile 3, then artillery and drone tie at 2 (alphabetical keeps artillery).
         assert_eq!(cloud.len(), 2);
-        assert_eq!(cloud[0]["word"], "missile");
-        assert_eq!(cloud[0]["count"], 3);
-        assert_eq!(cloud[1]["word"], "artillery");
+        assert_eq!(cloud[0], ("missile".to_string(), 3));
+        assert_eq!(cloud[1], ("artillery".to_string(), 2));
     }
 
     #[test]

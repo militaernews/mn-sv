@@ -29,9 +29,9 @@ use serde_json::{json, Value};
 use sqlx::types::Json;
 use sqlx::Row;
 
+use llm::OpenRouter;
 use crate::insights::has_table;
 use crate::AppState;
-use llm::OpenRouter;
 
 /// Posts given a language per batch, and batches per minute at most.
 const DETECT_BATCH: i64 = 5_000;
@@ -48,7 +48,7 @@ const PROFILE_EVERY_DAYS: i32 = 30;
 /// Start the job: language detection every minute, usual languages hourly and,
 /// with a key, one LLM request per interval.
 pub fn spawn(state: Arc<AppState>) {
-    let llm = OpenRouter::from_env();
+    let llm = state.llm.clone();
     if llm.is_none() {
         tracing::info!("OPENROUTER_API_KEY not set: channel profiles and Latin names are off");
     }
