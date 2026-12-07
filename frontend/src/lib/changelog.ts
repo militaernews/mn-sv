@@ -145,6 +145,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Hover a month in the history chart to read its post count.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The activity chart and the audience sparklines on the stats page animate in as they load.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The stats activity chart works with the keyboard (arrow keys walk the days) and on touch screens.'
 			}
 		]
 	},
