@@ -92,6 +92,10 @@ Was die Bewertung nicht ist:
 
 Aufrufe, Reaktionen und Weiterleitungen werden 30 Tage lang einmal täglich von den Beiträgen des Kanals gelesen. Als Abonnenten zählt der Stand des Kanals am Tag des Beitrags. Der laufende Tag fehlt, weil seine Beiträge noch Aufrufe sammeln. Ranglisten enthalten nur Kanäle mit mindestens 1.000 Abonnenten und 5 Beiträgen im Zeitraum.
 
+Die kleinen Abzeichen neben einer Kennzahl zeigen, wo der Kanal steht: **Top X %** ist sein Rang unter allen Kanälen, das Abzeichen mit der Sprechblase rangiert ihn unter den Kanälen derselben Sprache. Ein Tipp auf das Sprach-Abzeichen oben am Kanal listet alle Kanäle dieser Sprache auf, sortiert nach Abonnenten oder Zitierungen.
+
+Das Diagramm **Erfasste Historie** zählt die gespeicherten Beiträge pro Monat, vom ersten erfassten Beitrag des Kanals bis zum letzten.
+
 ### Netzwerk
 
 Eine Verbindung zählt Weiterleitungen und t.me-Erwähnungen von einem Kanal zu einem anderen. Einfluss gewichtet eine Verbindung danach, wie oft der verlinkende Kanal selbst verlinkt wird. Gemeinschaften fassen Kanäle zusammen, die sich viel häufiger gegenseitig verlinken als den Rest.
