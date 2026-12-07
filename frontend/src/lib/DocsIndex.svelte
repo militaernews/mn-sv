@@ -6,7 +6,6 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import IconShuffle from '~icons/lucide/shuffle';
-	import IconStar from '~icons/lucide/star';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
@@ -20,7 +19,6 @@
 	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { recentDocs } from './recentDocs.svelte.js';
-	import { docFavorites } from './docFavorites.svelte.js';
 	import { recentSearches } from './recentSearches.svelte.js';
 	import { openHref } from './navigate.js';
 	import { highlight } from './highlight.js';
@@ -32,13 +30,12 @@
 	const initialParams = building ? new URLSearchParams() : page.url.searchParams;
 	let q = $state(initialParams.get('q') ?? '');
 	const initialSection = initialParams.get('section') ?? 'all';
-	let section = $state<'all' | DocSectionId | 'favorites'>(
+	let section = $state<'all' | DocSectionId>(
 		initialSection === 'start' ||
 			initialSection === 'tools' ||
 			initialSection === 'bots' ||
 			initialSection === 'developers' ||
-			initialSection === 'help' ||
-			initialSection === 'favorites'
+			initialSection === 'help'
 			? initialSection
 			: 'all'
 	);
@@ -69,7 +66,6 @@
 	const groups = $derived(groupDocs(nav));
 	onMount(() => {
 		recentDocs.ensureLoaded();
-		docFavorites.ensureLoaded();
 		recentSearches.ensureLoaded();
 	});
 	const recentPages = $derived(
@@ -78,7 +74,6 @@
 			.filter((p): p is DocMeta => !!p)
 			.slice(0, 4)
 	);
-	const favCount = $derived(docFavorites.count);
 	const first = $derived(groups[0]?.docs[0]);
 	const needle = $derived(q.trim().toLowerCase());
 	const filtered = $derived(
@@ -86,8 +81,7 @@
 			.map((g) => ({
 				...g,
 				docs: g.docs.filter((d) => {
-					if (section === 'favorites' && !docFavorites.has(d.slug)) return false;
-					if (section !== 'all' && section !== 'favorites' && g.id !== section) return false;
+					if (section !== 'all' && g.id !== section) return false;
 					if (!needle) return true;
 					const t = d.text[lang];
 					return t.name.toLowerCase().includes(needle) || t.summary.toLowerCase().includes(needle);
@@ -244,18 +238,6 @@
 					<IconShuffle class="size-4" aria-hidden="true" />
 					{m.docsRandom()}
 				</button>
-				{#if section === 'favorites' && favCount > 0}
-					<button
-						type="button"
-						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-red-400 hover:text-red-500"
-						onclick={() => {
-							docFavorites.clear();
-						}}
-					>
-						<IconX class="size-4" aria-hidden="true" />
-						{m.toolsFavoritesClear()}
-					</button>
-				{/if}
 				{#if q || section !== 'all'}
 					<button
 						type="button"
@@ -322,14 +304,6 @@
 				>
 					{m.toolsFilterAll()}
 				</button>
-				<button
-					type="button"
-					class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]"
-					aria-pressed={section === 'favorites'}
-					onclick={() => (section = 'favorites')}
-				>
-					{m.toolsFavorites()} <span class="opacity-70">{favCount}</span>
-				</button>
 				{#each groups as g (g.id)}
 					<button
 						type="button"
@@ -388,7 +362,7 @@
 								<a
 									id={`doc-${doc.slug}`}
 									href={doc.href}
-									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 pr-12 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
 									class:kb-active={flat[activeIndex]?.slug === doc.slug}
 								>
 									{#if doc.bot}
@@ -429,28 +403,6 @@
 										</span>
 									</span>
 								</a>
-								<button
-									type="button"
-									class="fav-btn absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)] pointer-coarse:size-11 pointer-coarse:hover:scale-100"
-									class:is-fav={docFavorites.has(doc.slug)}
-									aria-label={docFavorites.has(doc.slug)
-										? m.toolsFavoriteRemove()
-										: m.toolsFavoriteAdd()}
-									aria-pressed={docFavorites.has(doc.slug)}
-									title={docFavorites.has(doc.slug)
-										? m.toolsFavoriteRemove()
-										: m.toolsFavoriteAdd()}
-									onclick={(e) => {
-										e.preventDefault();
-										e.stopPropagation();
-										docFavorites.toggle(doc.slug);
-									}}
-								>
-									<IconStar
-										class="size-4 {docFavorites.has(doc.slug) ? 'fill-current' : ''}"
-										aria-hidden="true"
-									/>
-								</button>
 							</li>
 						{/each}
 					</ul>
@@ -460,7 +412,7 @@
 				<p
 					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
 				>
-					{section === 'favorites' && !q ? m.docsNoFavorites() : m.docsNoResults()}
+					{m.docsNoResults()}
 				</p>
 			{/if}
 		</nav>
@@ -470,34 +422,6 @@
 {/key}
 
 <style>
-	.fav-btn :global(svg) {
-		transition:
-			transform 180ms ease,
-			fill 180ms ease;
-	}
-	.fav-btn.is-fav {
-		color: #f5b301;
-		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
-		background: color-mix(in srgb, #f5b301 10%, var(--card));
-	}
-	.fav-btn.is-fav :global(svg) {
-		fill: currentColor;
-		animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
-	}
-	.fav-btn:hover :global(svg) {
-		transform: scale(1.12);
-	}
-	@keyframes fav-pop {
-		0% {
-			transform: scale(0.7);
-		}
-		60% {
-			transform: scale(1.25);
-		}
-		100% {
-			transform: scale(1);
-		}
-	}
 	.hl {
 		border-radius: 0.3em;
 		padding: 0 0.12em;
@@ -529,11 +453,6 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.fav-btn,
-		.fav-btn :global(svg) {
-			transition: none;
-			animation: none;
-		}
 		.hl {
 			animation: none;
 		}
