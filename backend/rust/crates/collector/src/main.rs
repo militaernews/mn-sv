@@ -16,6 +16,7 @@ mod debloat;
 mod extension;
 mod delivery;
 mod format;
+mod giveaway;
 mod llm;
 mod post;
 mod route;
