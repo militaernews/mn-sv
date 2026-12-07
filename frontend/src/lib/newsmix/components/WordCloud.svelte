@@ -5,6 +5,8 @@
 	interface Word {
 		word: string;
 		count: number;
+		/** English translation, when one is known. */
+		en?: string;
 	}
 	interface Props {
 		words: Word[];
@@ -27,9 +29,9 @@
 			<li
 				class="word font-bold text-primary"
 				style="--i: {i}; font-size: {size(row.count)}; opacity: {fade(row.count)}"
-				title="{row.word}: {row.count}"
+				title="{row.en ? `${row.word} → ` : ''}{row.en ?? row.word}: {row.count}"
 			>
-				{row.word}
+				{row.en ?? row.word}
 			</li>
 		{/each}
 	</ul>

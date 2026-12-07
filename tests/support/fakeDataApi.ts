@@ -152,7 +152,7 @@ function newsmix(url: URL): Response | undefined {
 		case '/newsmix/words':
 			return Response.json({
 				words: [
-					{ word: 'ukraine', count: 42 },
+					{ word: 'ukraine', count: 42, en: 'Ukraine' },
 					{ word: 'drone', count: 31 },
 					{ word: 'russia', count: 27 },
 					{ word: 'missile', count: 19 },

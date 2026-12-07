@@ -641,14 +641,18 @@ export async function channelEngagement(channelId: number, days = 730): Promise<
 export async function channelWords(
 	channelId: number,
 	limit = 60
-): Promise<{ words: { word: string; count: number }[]; posts: number }> {
+): Promise<{ words: { word: string; count: number; en?: string }[]; posts: number }> {
 	const r = await call<{ words?: Row[]; posts?: number }>('GET', '/newsmix/words', {
 		channelId,
 		limit
 	});
 	return {
 		words: (r.words ?? [])
-			.map((row) => ({ word: String(row.word ?? ''), count: int(row.count) }))
+			.map((row) => ({
+				word: String(row.word ?? ''),
+				count: int(row.count),
+				en: typeof row.en === 'string' && row.en ? row.en : undefined
+			}))
 			.filter((row) => row.word),
 		posts: int(r.posts)
 	};

@@ -104,6 +104,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Word clouds show English translations for words that have one.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'A new Intel page shows what Newsmix collects by region on a world map.'
 			},
 			{
