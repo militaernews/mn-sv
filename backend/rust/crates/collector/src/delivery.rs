@@ -117,6 +117,40 @@ impl Deliverer for TgDeliverer<'_> {
     }
 }
 
+/// The stored row after a post was delivered, as the Python `Post`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PostRecord {
+    pub destination: i64,
+    pub message_id: i32,
+    pub source_channel_id: i64,
+    pub source_message_id: i32,
+    pub backup_id: i32,
+    pub reply_id: Option<i32>,
+    pub message_text: String,
+}
+
+impl PostRecord {
+    /// The record for a delivered post: where it went, which source post it
+    /// came from, the backup copy and the formatted text.
+    pub fn delivered(
+        target: Target,
+        message_id: i32,
+        source: (i64, i32),
+        backup_id: i32,
+        text: &str,
+    ) -> Self {
+        Self {
+            destination: target.destination,
+            message_id,
+            source_channel_id: source.0,
+            source_message_id: source.1,
+            backup_id,
+            reply_id: target.reply_to,
+            message_text: text.to_string(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Mutex;
@@ -172,5 +206,23 @@ mod tests {
         deliver(&rec, &Ready::Album(vec![13, 11, 12]), target).await.unwrap();
         let calls = rec.calls.lock().unwrap().clone();
         assert_eq!(calls, vec!["forward 7 from 9 [11, 12, 13] reply=None"]);
+    }
+
+    #[test]
+    fn a_delivered_post_maps_to_its_record() {
+        let target = Target { destination: 5, backup: 9, reply_to: Some(3) };
+        let record = PostRecord::delivered(target, 70, (-100, 12), 9, "text");
+        assert_eq!(
+            record,
+            PostRecord {
+                destination: 5,
+                message_id: 70,
+                source_channel_id: -100,
+                source_message_id: 12,
+                backup_id: 9,
+                reply_id: Some(3),
+                message_text: "text".into()
+            }
+        );
     }
 }
