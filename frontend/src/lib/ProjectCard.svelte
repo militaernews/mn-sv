@@ -7,6 +7,7 @@
 	import IconLock from '~icons/lucide/lock';
 	import IconSend from '~icons/lucide/send';
 	import { tilt } from './tilt.js';
+	import { highlight } from './highlight.js';
 	import { m } from './paraglide/messages.js';
 	import { prefs } from './prefs.svelte.js';
 	import { openExternal } from './telegram.js';
@@ -17,13 +18,16 @@
 		project,
 		lang,
 		variant = 'tile',
-		features = false
+		features = false,
+		query = ''
 	}: {
 		project: Project;
 		lang: Lang;
 		variant?: 'tile' | 'row';
 		/** Show the project's feature list under the description (tiles only). */
 		features?: boolean;
+		/** Search text to highlight inside the name, tagline and description. */
+		query?: string;
 	} = $props();
 
 	const text = $derived(project.text[lang]);
@@ -38,6 +42,11 @@
 		openExternal(project.href);
 	}
 </script>
+
+{#snippet hi(value: string)}
+	{#each highlight(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
+			>{:else}{seg.text}{/if}{/each}
+{/snippet}
 
 {#snippet arrow()}
 	{#if telegram}
@@ -84,12 +93,12 @@
 				class="flex items-center gap-1.5 font-bold text-[var(--strong)]"
 				style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
 			>
-				{text.name}
+				{@render hi(text.name)}
 				{#if project.requiresLogin}
 					<IconLock class="size-3 text-[var(--muted)]" aria-label={m.uiNeedsLogin()} />
 				{/if}
 			</span>
-			<span class="block truncate text-sm text-[var(--muted)]">{text.tagline}</span>
+			<span class="block truncate text-sm text-[var(--muted)]">{@render hi(text.tagline)}</span>
 		</span>
 		{@render arrow()}
 	</a>
@@ -109,7 +118,7 @@
 					class="text-lg font-extrabold tracking-tight text-[var(--strong)]"
 					style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
 				>
-					{text.name}
+					{@render hi(text.name)}
 				</h3>
 				<p class="text-[0.7rem] font-bold tracking-widest text-[var(--accent)] uppercase">
 					{text.audience}
@@ -123,9 +132,9 @@
 			</div>
 			{@render arrow()}
 		</div>
-		<p class="mt-3 text-sm font-semibold text-[var(--strong)]">{text.tagline}</p>
+		<p class="mt-3 text-sm font-semibold text-[var(--strong)]">{@render hi(text.tagline)}</p>
 		<p class="mt-1 text-sm leading-relaxed text-[var(--muted)] {features ? '' : 'line-clamp-3'}">
-			{text.description}
+			{@render hi(text.description)}
 		</p>
 		{#if features && text.features.length}
 			<ul class="mt-3 grid gap-1.5 text-sm text-[var(--strong)]">
@@ -204,6 +213,23 @@
 	.group:hover :global(.card-arrow) {
 		color: var(--accent);
 		transform: translateX(2px);
+	}
+	.hl {
+		border-radius: 0.3em;
+		padding: 0 0.12em;
+		background: color-mix(in srgb, var(--accent) 24%, transparent);
+		color: inherit;
+		animation: hl-in 180ms ease-out;
+	}
+	@keyframes hl-in {
+		from {
+			background: transparent;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.hl {
+			animation: none;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.card,

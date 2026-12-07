@@ -22,6 +22,7 @@
 	import { recentDocs } from './recentDocs.svelte.js';
 	import { docFavorites } from './docFavorites.svelte.js';
 	import { openHref } from './navigate.js';
+	import { highlight } from './highlight.js';
 	import { onMount } from 'svelte';
 
 	let { nav }: { nav: DocMeta[] } = $props();
@@ -116,6 +117,11 @@
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
+
+{#snippet hi(value: string)}
+	{#each highlight(value, q) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
+			>{:else}{seg.text}{/if}{/each}
+{/snippet}
 
 {#key localeState.value}
 	<SeoHead title="{m.navDocs()} · MilitärNews" description={m.docsDescription()} path="/docs" />
@@ -344,14 +350,14 @@
 										<span
 											class="flex items-center gap-1.5 font-bold text-[var(--strong)] group-hover:text-[var(--accent)]"
 										>
-											{doc.text[lang].name}
+											{@render hi(doc.text[lang].name)}
 											<IconArrowRight
 												class="size-4 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
 												aria-hidden="true"
 											/>
 										</span>
 										<span class="mt-1 block text-sm leading-relaxed text-[var(--muted)]">
-											{doc.text[lang].summary}
+											{@render hi(doc.text[lang].summary)}
 										</span>
 									</span>
 								</a>
@@ -424,10 +430,25 @@
 			transform: scale(1);
 		}
 	}
+	.hl {
+		border-radius: 0.3em;
+		padding: 0 0.12em;
+		background: color-mix(in srgb, var(--accent) 24%, transparent);
+		color: inherit;
+		animation: hl-in 180ms ease-out;
+	}
+	@keyframes hl-in {
+		from {
+			background: transparent;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.fav-btn,
 		.fav-btn :global(svg) {
 			transition: none;
+			animation: none;
+		}
+		.hl {
 			animation: none;
 		}
 	}
