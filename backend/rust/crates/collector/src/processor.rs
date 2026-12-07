@@ -351,6 +351,20 @@ pub fn post_link(source: &SourceInfo, message_id: i32) -> String {
     format!("https://t.me/c/{internal}/{message_id}")
 }
 
+/// The first http(s) link in a text, without surrounding punctuation.
+pub fn first_link(text: &str) -> Option<String> {
+    text.split_whitespace()
+        .find_map(|token| {
+            let token = token.trim_start_matches(['(', '[', '<', '"', '\'', '«', '„']);
+            (token.starts_with("http://") || token.starts_with("https://")).then(|| {
+                token
+                    .trim_end_matches(['.', ',', ')', ']', '>', '"', '\'', ';', ':', '»', '“'])
+                    .to_string()
+            })
+        })
+        .filter(|link| link.len() > "https://".len())
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Mutex;
@@ -690,5 +704,15 @@ mod tests {
         assert_eq!(post_link(&source(), 7), "https://t.me/example/7");
         let private = SourceInfo { username: None, channel_id: -1_001_240_262_412, ..source() };
         assert_eq!(post_link(&private, 7), "https://t.me/c/1240262412/7");
+    }
+
+    #[test]
+    fn the_first_link_is_found_without_surrounding_punctuation() {
+        assert_eq!(
+            first_link("Read (https://example.com/a).").as_deref(),
+            Some("https://example.com/a")
+        );
+        assert_eq!(first_link("no link here"), None);
+        assert_eq!(first_link("http://"), None);
     }
 }
