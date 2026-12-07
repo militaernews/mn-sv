@@ -335,6 +335,7 @@
 			series={data.engagement.series}
 			since={data.engagement.since}
 			since24={data.engagement.since24}
+			ranks={data.ranks}
 		/>
 	{/if}
 

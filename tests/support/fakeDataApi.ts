@@ -149,6 +149,67 @@ function newsmix(url: URL): Response | undefined {
 				}
 			});
 		}
+		case '/newsmix/engagement': {
+			const channelId = Number(url.searchParams.get('channelId') || 0);
+			const day = Math.floor(Date.now() / 86_400_000) * 86_400;
+			const figure = { posts: 12, err: 12, err24: 8, er: 2.5 };
+			const previous = { posts: 10, err: 10, err24: 7, er: 2.1 };
+			if (channelId) {
+				return Response.json({
+					channelId,
+					days: 3,
+					series: [3, 2, 1].map((back, i) => ({
+						day: day - back * 86_400,
+						posts: 4 + i,
+						viewed: 4 + i,
+						views: 400 + i * 100,
+						interactions: 20 + i * 5,
+						sampled24: 3,
+						views24: 300 + i * 40,
+						subscribers: 12_000 + i * 100
+					})),
+					since: day - 3 * 86_400,
+					since24: day - 2 * 86_400,
+					summary: {
+						week: { current: figure, previous },
+						month: { current: figure, previous }
+					}
+				});
+			}
+			return Response.json({
+				days: 3,
+				channels: [
+					{
+						channelId: 42,
+						name: 'Alpha',
+						username: 'alpha',
+						bias: '🇺🇦',
+						subscribers: 12_000,
+						...figure
+					},
+					{
+						channelId: 43,
+						name: 'Beta',
+						username: 'beta',
+						bias: '🇩🇪',
+						subscribers: 8_000,
+						err: 6,
+						err24: 4,
+						er: 1.2
+					},
+					{
+						channelId: 44,
+						name: 'Gamma',
+						username: 'gamma',
+						bias: '🇬🇧',
+						subscribers: 5_000,
+						err: 3,
+						err24: 2,
+						er: 0.6
+					}
+				]
+			});
+		}
 		case '/newsmix/words':
 			return Response.json({
 				words: [

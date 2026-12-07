@@ -5,6 +5,7 @@
 	import IconTrendingDown from '~icons/lucide/trending-down';
 	import IconInfo from '~icons/lucide/info';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { Rank } from '#lib/newsmix/compare.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
 	import { TREND_COLOUR, chartDate, spansYears, trend } from '#lib/trend.js';
@@ -28,9 +29,15 @@
 		series: EngagementDay[];
 		since: number | null;
 		since24: number | null;
+		/** Where each figure sits among all channels, for the comparison badges. */
+		ranks?: {
+			err: Rank | null;
+			err24: Rank | null;
+			er: Rank | null;
+		} | null;
 	}
 
-	let { series, since, since24 }: Props = $props();
+	let { series, since, since24, ranks }: Props = $props();
 	const locale = $derived(localeState.value);
 	const uid = $props.id();
 
@@ -157,6 +164,7 @@
 			{#each METRICS as key (key)}
 				{@const value = current[key]}
 				{@const delta = change(value, previous[key])}
+				{@const rank = ranks?.[key]}
 				<button
 					type="button"
 					class="nm-eng-tile grid grid-cols-[1fr_auto] items-center gap-x-3 text-left sm:block"
@@ -172,7 +180,15 @@
 					>
 						{pct(value)}
 					</span>
-					<span class="col-start-1 mt-0.5 block text-xs">
+					<span class="col-start-1 mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
+						{#if rank}
+							<span
+								class="inline-flex rounded-full bg-base-300/60 px-1.5 py-0.5 text-[0.65rem] font-bold tabular-nums"
+								title={m.nmRankCompare()}
+							>
+								{m.nmRankTop({ percent: String(Math.max(1, 100 - rank.topShare)) })}
+							</span>
+						{/if}
 						{#if delta != null}
 							<span
 								class="inline-flex items-center gap-1"
