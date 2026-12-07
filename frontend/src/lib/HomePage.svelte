@@ -2,8 +2,6 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconBook from '~icons/lucide/book-open';
 	import IconLayoutGrid from '~icons/lucide/layout-grid';
-	import IconShuffle from '~icons/lucide/shuffle';
-	import IconX from '~icons/lucide/x';
 	import ProjectCard from './ProjectCard.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
@@ -17,11 +15,7 @@
 	import { PROJECTS } from './projects.js';
 	import { DOCS } from './docs.js';
 	import { featuredFirst } from './toolGroups.js';
-	import { CHANGELOG } from './changelog.js';
-	import { formatDate } from './date.js';
-	import { recentTools } from './recent.svelte.js';
 	import { favorites } from './favorites.svelte.js';
-	import { openHref } from './navigate.js';
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 
@@ -35,20 +29,11 @@
 	const { featured, rest } = featuredFirst(listed, FEATURED);
 	let showAllMore = $state(false);
 	const more = $derived(showAllMore ? rest : rest.slice(0, MORE_SHOWN));
-	const latest = CHANGELOG[0];
-	const latestItems = latest?.changes.slice(0, 3) ?? [];
 	const botCount = PROJECTS.filter((p) => p.kind === 'bot').length;
 	const docCount = DOCS.length;
 	onMount(() => {
-		recentTools.ensureLoaded();
 		favorites.ensureLoaded();
 	});
-	const recentProjects = $derived(
-		recentTools.ids
-			.map((id) => PROJECTS.find((p) => p.id === id))
-			.filter((p): p is (typeof PROJECTS)[number] => !!p)
-			.slice(0, 4)
-	);
 	const favoriteProjects = $derived(
 		favorites.ids
 			.map((id) => PROJECTS.find((p) => p.id === id))
@@ -107,18 +92,6 @@
 						<IconBook class="size-4" aria-hidden="true" />
 						{m.uiAboutCta()}
 					</a>
-					<button
-						type="button"
-						class="cta-quiet"
-						use:magnetic={{ strength: 4 }}
-						onclick={() => {
-							const pick = listed[Math.floor(Math.random() * listed.length)];
-							if (pick) void openHref(pick.href);
-						}}
-					>
-						<IconShuffle class="size-4" aria-hidden="true" />
-						{m.toolsRandom()}
-					</button>
 				</div>
 				<div class="mt-8 grid max-w-md grid-cols-3 gap-4" use:reveal={{ y: 14, delay: 220 }}>
 					<div>
@@ -137,43 +110,6 @@
 			</div>
 		</header>
 
-		{#if latest}
-			<a href="/changelog" class="whats-new group" use:reveal={{ y: 16, delay: 40 }}>
-				<div class="min-w-0 flex-1">
-					<p
-						class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
-					>
-						<span class="pulse-dot" aria-hidden="true"></span>
-						{m.whatsNew()}
-						<span class="font-semibold tracking-normal text-[var(--muted)] normal-case"
-							>{formatDate(latest.date)}</span
-						>
-					</p>
-					<ul class="mt-2 space-y-1.5">
-						{#each latestItems as item, i (item.text)}
-							<li
-								class="flex items-start gap-2 text-sm text-[var(--muted)]"
-								style:animation-delay="{i * 60}ms"
-							>
-								<span
-									class="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--accent)]/70"
-									aria-hidden="true"
-								></span>
-								<span class="min-w-0">{item.text}</span>
-							</li>
-						{/each}
-					</ul>
-				</div>
-				<span class="whats-new-link self-center">
-					{m.whatsNewAll()}
-					<IconArrowRight
-						class="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
-						aria-hidden="true"
-					/>
-				</span>
-			</a>
-		{/if}
-
 		{#if favoriteProjects.length > 0}
 			<section aria-labelledby="favorites-title" class="mt-10 scroll-mt-24">
 				<div class="section-head" use:reveal={{ y: 16 }}>
@@ -182,35 +118,6 @@
 				</div>
 				<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 					{#each favoriteProjects as project, i (project.id)}
-						<li use:reveal={{ y: 20, delay: i * 70, scale: 0.985 }}>
-							<ProjectCard {project} {lang} />
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
-
-		{#if recentProjects.length > 0}
-			<section aria-labelledby="recent-title" class="mt-10 scroll-mt-24">
-				<div
-					class="section-head flex flex-wrap items-end justify-between gap-3"
-					use:reveal={{ y: 16 }}
-				>
-					<div>
-						<h2 id="recent-title">{m.homeRecentTitle()}</h2>
-						<p>{m.homeRecentText()}</p>
-					</div>
-					<button
-						type="button"
-						class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						onclick={() => recentTools.clear()}
-					>
-						<IconX class="size-3.5" aria-hidden="true" />
-						{m.homeRecentClear()}
-					</button>
-				</div>
-				<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-					{#each recentProjects as project, i (project.id)}
 						<li use:reveal={{ y: 20, delay: i * 70, scale: 0.985 }}>
 							<ProjectCard {project} {lang} />
 						</li>
@@ -556,55 +463,7 @@
 		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 		box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 10%, transparent);
 	}
-	.whats-new {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		margin-top: 1.25rem;
-		padding: 0.9rem 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: color-mix(in srgb, var(--card) 85%, transparent);
-		text-decoration: none;
-		transition:
-			border-color 180ms ease,
-			transform 180ms ease,
-			box-shadow 180ms ease;
-	}
-	.whats-new:hover {
-		border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
-		transform: translateY(-1px);
-		box-shadow: 0 8px 24px color-mix(in srgb, var(--bg) 30%, transparent);
-	}
-	.whats-new-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		flex-shrink: 0;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.pulse-dot {
-		width: 0.45rem;
-		height: 0.45rem;
-		border-radius: 999px;
-		background: var(--accent);
-		box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
-		animation: pulse-dot 2s ease-out infinite;
-		flex-shrink: 0;
-	}
-	@keyframes pulse-dot {
-		0% {
-			box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
-		}
-		70% {
-			box-shadow: 0 0 0 7px transparent;
-		}
-		100% {
-			box-shadow: 0 0 0 0 transparent;
-		}
-	}
+
 	.stat-num {
 		font-size: clamp(1.5rem, 4vw, 2rem);
 		font-weight: 900;
@@ -624,9 +483,6 @@
 		.radar-dot,
 		.blip,
 		.blip-ring,
-		.pulse-dot {
-			animation: none;
-		}
 		.blip,
 		.blip-ring {
 			opacity: 0;
@@ -638,12 +494,6 @@
 		.cta,
 		.cta-quiet,
 		.cta::after,
-		.whats-new {
-			transition: none;
-		}
-		.whats-new:hover {
-			transform: none;
-		}
 		.cta:hover::after {
 			transform: translateX(-120%);
 		}
