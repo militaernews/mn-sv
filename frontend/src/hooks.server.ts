@@ -1,16 +1,40 @@
 import { randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { dev } from '$app/env';
 import { readAccess } from '#lib/server/auth/access.js';
 import { readSession } from '#lib/server/auth/auth.js';
 import { denialFor, ruleFor } from '#lib/server/auth/routes.js';
 import { resolveViewer } from '#lib/server/auth/viewer.js';
+import { rightsFor, type Viewer } from '#lib/rights.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { logError, withRequestId } from '#lib/server/core/errorLog.js';
 
 /** App opens are counted for telemetry. */
 const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
+
+/**
+ * A fake signed-in viewer for local testing, enabled with MN_DEV_AUTH=<role>
+ * (e.g. admin, editor, pro). Only ever active in `vite dev`: `dev` is false in
+ * every production build, so the switch cannot open a deployed site.
+ */
+function devViewer(role: string): Viewer {
+	return {
+		signedIn: true,
+		id: `dev-${role}`,
+		sub: '4242',
+		provider: 'telegram',
+		name: `Dev ${role}`,
+		email: null,
+		username: 'dev',
+		uid: 4242,
+		role: role as Viewer['role'],
+		rights: rightsFor(role),
+		pass: { uid: 4242, plan: role as Viewer['role'], exp: Math.floor(Date.now() / 1000) + 86_400 },
+		sessionExpires: Date.now() + 86_400_000
+	};
+}
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
@@ -21,7 +45,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.requestId = requestId;
 
 	// One viewer per request: session, pass, role and rights, resolved once.
-	const viewer = await resolveViewer(event.cookies);
+	// In local development MN_DEV_AUTH=<role> fakes a signed-in viewer instead.
+	const mockRole = dev ? (process.env.MN_DEV_AUTH ?? '').trim() : '';
+	const viewer = mockRole ? devViewer(mockRole) : await resolveViewer(event.cookies);
 	event.locals.viewer = viewer;
 
 	// Newsmix has no login of its own: present the shared identity in the shape

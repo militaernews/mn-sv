@@ -66,6 +66,9 @@ deployment.
 See `TESTING.md` for the layers and commands. Practical hints:
 
 - Use `bun --smol run <script>` for memory-heavy runs (svelte-check, vite, tests) on smaller machines.
+- To open signed-in pages locally, start the dev server with `MN_DEV_AUTH=<role>` (for example
+  `MN_DEV_AUTH=admin bun run dev`). It fakes a signed-in viewer and is only honoured in `vite dev`,
+  never in a production build.
 - Run one heavy job at a time (check, test, build) - don't run several suites in parallel.
 - A production `bun run build` leaves the generated paraglide files in build mode; run
   `bun run i18n:compile` before unit tests again or they fail on missing virtual modules.
