@@ -61,7 +61,7 @@ The tables and columns are the same as in the Python collector. The DDL is idemp
 | `CRAWL_OFF`                             | `0`              | `1` disables the daily crawl                                                   |
 | `CRAWL_INTERVAL_HOURS`                  | `24`             | time between crawl runs                                                        |
 | `BACKFILL_OFF`                          | `0`              | `1` disables the history backfill                                              |
-| `BACKFILL_DAYS`                         | `0`              | how far back the backfill reads; `0` reads the whole history                  |
+| `BACKFILL_DAYS`                         | `0`              | how far back the backfill reads; `0` reads the whole history                   |
 | `COLLECTOR_CRAWL_UNASSIGNED`            | `0`              | **one instance only**: also crawl sources with no running account              |
 | `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                    |
 | `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                 |
