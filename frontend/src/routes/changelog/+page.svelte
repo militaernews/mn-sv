@@ -51,6 +51,14 @@
 		return [...seen];
 	});
 	let query = $state('');
+	let allOpen = $state(false);
+	/** Opens or closes every visible day at once. */
+	function toggleAll() {
+		allOpen = !allOpen;
+		for (const day of document.querySelectorAll<HTMLDetailsElement>('details.release')) {
+			day.open = allOpen;
+		}
+	}
 	const needle = $derived(query.trim().toLowerCase());
 	/** Matches the day's title or any of its entries. */
 	const matches = (release: PageData['releases'][number]) =>
@@ -119,6 +127,17 @@
 				class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 			/>
 		</label>
+
+		<div class="mt-4 flex flex-wrap items-center gap-2">
+			<button
+				type="button"
+				class="admin-button-quiet inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+				aria-expanded={allOpen}
+				onclick={toggleAll}
+			>
+				{allOpen ? s('changelogCollapseAll') : s('changelogExpandAll')}
+			</button>
+		</div>
 
 		<div class="filters mt-4" role="group" aria-label={s('changelogFilterLabel') || 'Filter'}>
 			<button type="button" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>
