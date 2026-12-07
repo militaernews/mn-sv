@@ -1479,5 +1479,9 @@
 	"nmScoreAdvertisers": "Für Werbetreibende",
 	"nmScoreOsint": "Für OSINT",
 	"nmWordsTitle": "Häufige Wörter",
-	"nmWordsText": "Die häufigsten Wörter in den gesammelten Beiträgen des Kanals ({posts} Beiträge, in ihrer Originalsprache)."
+	"nmWordsText": "Die häufigsten Wörter in den gesammelten Beiträgen des Kanals ({posts} Beiträge, in ihrer Originalsprache).",
+	"intelFeedTitle": "Top-Kanäle",
+	"intelFeedText": "Die Kanäle mit den meisten gesammelten Beiträgen.",
+	"intelFeedRecent": "Letzte 30 Tage",
+	"intelFeedAll": "Gesamt"
 }
