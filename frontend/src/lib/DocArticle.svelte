@@ -61,6 +61,7 @@
 	let zoomed = $state<{ src: string; alt: string } | null>(null);
 	let closeButton = $state<HTMLButtonElement>();
 	let zoomTrigger: HTMLElement | null = null;
+	let readProgress = $state(0);
 	let renders = 0;
 
 	$effect(() => {
@@ -261,6 +262,33 @@
 		return () => {
 			document.body.style.overflow = overflow;
 			zoomTrigger?.focus();
+		};
+	});
+
+	// How far the article has been read, for the ring in the table of contents
+	$effect(() => {
+		const el = body;
+		if (!el || typeof window === 'undefined') return;
+		let raf = 0;
+		const update = () => {
+			raf = 0;
+			const rect = el.getBoundingClientRect();
+			// Reading starts below the sticky header and ends when the article's
+			// bottom reaches the bottom of the viewport.
+			const passed = -rect.top + 96;
+			const total = Math.max(rect.height - window.innerHeight + 96, 1);
+			readProgress = Math.min(Math.max(passed / total, 0), 1);
+		};
+		const onScroll = () => {
+			if (!raf) raf = requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll);
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('resize', onScroll);
+			cancelAnimationFrame(raf);
 		};
 	});
 
@@ -637,6 +665,27 @@
 		{#if doc.toc.length}
 			<aside class="hidden xl:block">
 				<nav aria-label={m.docsOnThisPage()} class="sticky top-24">
+					<div class="mb-3 flex items-center gap-2.5">
+						<svg class="size-9 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+							<circle class="ring-track" cx="18" cy="18" r="15.5" />
+							<circle
+								class="ring-fill"
+								cx="18"
+								cy="18"
+								r="15.5"
+								pathLength="100"
+								style="stroke-dashoffset:{100 - Math.round(readProgress * 100)}"
+							/>
+						</svg>
+						<div class="min-w-0">
+							<p class="text-sm font-extrabold text-[var(--strong)] tabular-nums">
+								{Math.round(readProgress * 100)}%
+							</p>
+							<p class="text-[10px] font-bold tracking-widest text-[var(--muted)] uppercase">
+								{m.docsReadProgress()}
+							</p>
+						</div>
+					</div>
 					<p class="mb-2 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
 						{m.docsOnThisPage()}
 					</p>
@@ -716,6 +765,25 @@
 		.fav-btn :global(svg) {
 			transition: none;
 			animation: none;
+		}
+	}
+
+	.ring-track {
+		fill: none;
+		stroke: var(--line);
+		stroke-width: 3;
+	}
+	.ring-fill {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-dasharray: 100;
+		transition: stroke-dashoffset 120ms linear;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ring-fill {
+			transition: none;
 		}
 	}
 
