@@ -43,14 +43,46 @@ Use `bun fmt` to format and `bun lint` to lint; don't call prettier or other too
 in the bots, in plain words. Leave out internals: backend services, APIs, refactors, tooling, tests and
 deployment.
 
+- One entry per UTC day: merge new changes into the day's existing release object instead of adding
+  a second one with the same date (dates are used as keys and anchors).
+- No SemVer releases: don't bump `package.json` or add "Release version x" commits. Just keep the
+  daily changelog entries and commit features normally.
+
+## SvelteKit notes (Kit 3)
+
+- `$app/environment` does not exist; import from `$app/env` (`browser`, `building`, `dev`) and
+  `$app/state` (`page`, `navigating`, `updated`).
+- `navigating` is never `null` - it is an object of getters that return `null` while idle. Test
+  `navigating.to`, not `if (navigating)`.
+- Prerendered pages cannot access `page.url.searchParams` (the build fails with
+  `url_search_unavailable_prerender`). Guard the initial read with `building`, not `browser`, so
+  normal SSR keeps the params: `const params = building ? new URLSearchParams() : page.url.searchParams`.
+- `goto(url, { replaceState: true })` is deprecated; use `{ replace: true }`.
+- Prefer client-side `goto` for internal links (see `#lib/navigate.js` `openHref`) over
+  `window.location.href`, which forces a full reload.
+
+## Testing and builds
+
+See `TESTING.md` for the layers and commands. Practical hints:
+
+- Use `bun --smol run <script>` for memory-heavy runs (svelte-check, vite, tests) on smaller machines.
+- Run one heavy job at a time (check, test, build) - don't run several suites in parallel.
+- A production `bun run build` leaves the generated paraglide files in build mode; run
+  `bun run i18n:compile` before unit tests again or they fail on missing virtual modules.
+- The e2e tests spawn their own dev server on a random port and wait ~20s for it. Leftover dev
+  servers from aborted runs can break the next run - check and kill strays before retrying.
+- Before pushing: `bun run check`, `bun lint`, `bun run fmt:check`, `bun run test`, and a
+  `bun run build`.
+
 ## Browser previews
 
 When a change needs visual verification, use the in-app preview tools (Code Mode `t3-code-*` tools), not Playwright or another browser automation library.
 
-1. Start the dev server in the background and note the port: `bun run dev` from the repo root (Vite prints the local URL, often `http://localhost:5173/`).
-2. Open a preview tab: `preview_open({ url: "http://localhost:<port>/", open: true, reuseExistingTab: false })` (or `target: { kind: "environment-port", port }`). Keep the returned `tabId`.
+1. Start the dev server in the background: `bun --smol run dev` from the repo root. The dev port is
+   fixed at `5188` in `vite.config.ts` (`http://localhost:5188/`); a CLI `--port` still overrides it.
+2. Open a preview tab: `preview_open({ url: "http://localhost:5188/", open: true, reuseExistingTab: false })` (or `target: { kind: "environment-port", port: 5188 }`). Keep the returned `tabId`.
 3. After navigation or actions settle, snapshot: `preview_snapshot({ tabId, includeImage: true, save: true })` for a screenshot (save returns a file path). Use `includeImage: false` when only DOM/text/accessibility data is needed.
 4. Interact with `preview_act` (click/type/press/scroll) using `aria-ref` locators from the snapshot; re-snapshot after refs expire (navigation or a new snapshot).
 5. Close the tab you opened when done with `t3_preview_close({ tabId })`, and stop the dev server.
 
-For quick non-visual checks, `curl -s -o /dev/null -w "%{http_code}" http://localhost:<port>/` is enough; use the browser preview for rendered UI and animation checks.
+For quick non-visual checks, `curl -s -o /dev/null -w "%{http_code}" http://localhost:5188/` is enough; use the browser preview for rendered UI and animation checks.
