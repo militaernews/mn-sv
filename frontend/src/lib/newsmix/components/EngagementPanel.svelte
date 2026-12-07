@@ -5,7 +5,8 @@
 	import IconTrendingDown from '~icons/lucide/trending-down';
 	import IconInfo from '~icons/lucide/info';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Rank } from '#lib/newsmix/compare.js';
+	import type { RankPair } from '#lib/newsmix/compare.js';
+	import RankBadges from './RankBadges.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
 	import { TREND_COLOUR, chartDate, spansYears, trend } from '#lib/trend.js';
@@ -29,15 +30,17 @@
 		series: EngagementDay[];
 		since: number | null;
 		since24: number | null;
-		/** Where each figure sits among all channels, for the comparison badges. */
+		/** Where each figure sits among all channels and its language, for the comparison badges. */
 		ranks?: {
-			err: Rank | null;
-			err24: Rank | null;
-			er: Rank | null;
+			err: RankPair;
+			err24: RankPair;
+			er: RankPair;
 		} | null;
+		/** The channel's language, named in the language badge's tooltip. */
+		language?: string | null;
 	}
 
-	let { series, since, since24, ranks }: Props = $props();
+	let { series, since, since24, ranks, language }: Props = $props();
 	const locale = $derived(localeState.value);
 	const uid = $props.id();
 
@@ -182,12 +185,7 @@
 					</span>
 					<span class="col-start-1 mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
 						{#if rank}
-							<span
-								class="inline-flex rounded-full bg-base-300/60 px-1.5 py-0.5 text-[0.65rem] font-bold tabular-nums"
-								title={m.nmRankCompare()}
-							>
-								{m.nmRankTop({ percent: String(Math.max(1, 100 - rank.topShare)) })}
-							</span>
+							<RankBadges {rank} {language} variant="pill" />
 						{/if}
 						{#if delta != null}
 							<span

@@ -10,6 +10,12 @@ export interface Rank {
 	verdict: 'better' | 'worse' | 'level';
 }
 
+/** One figure ranked twice: among all channels and among the channel's language. */
+export interface RankPair {
+	global: Rank | null;
+	language: Rank | null;
+}
+
 /** Rank `value` among `values` (which should include it). Null when nothing to compare. */
 export function rankOf(
 	value: number | null | undefined,
