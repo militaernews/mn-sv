@@ -40,7 +40,11 @@
 	let q = $state(initialQ);
 	let copied = $state(false);
 	let searchInput = $state<HTMLInputElement | null>(null);
-	let sort = $state<'featured' | 'az' | 'recent'>('featured');
+	let sort = $state<'featured' | 'az' | 'recent'>(
+		initialParams.get('sort') === 'az' || initialParams.get('sort') === 'recent'
+			? (initialParams.get('sort') as 'az' | 'recent')
+			: 'featured'
+	);
 
 	function onWindowKeydown(e: KeyboardEvent) {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -190,6 +194,8 @@
 		else url.searchParams.delete('q');
 		if (filter !== 'all') url.searchParams.set('group', filter);
 		else url.searchParams.delete('group');
+		if (sort !== 'featured') url.searchParams.set('sort', sort);
+		else url.searchParams.delete('sort');
 		const next = url.pathname + url.search + url.hash;
 		const current = page.url.pathname + page.url.search + page.url.hash;
 		if (next !== current) goto(next, { replace: true });
