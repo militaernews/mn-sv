@@ -3,16 +3,16 @@
 The repo is organised by runtime role. Build configuration stays at the root so Vercel, Bun and
 SvelteKit keep working without changing the deployment target.
 
-| Folder      | What lives here                                                              |
-| ----------- | ---------------------------------------------------------------------------- |
-| `frontend/` | The SvelteKit site: routes, `$lib`, hooks, `static/` assets and app CSS.     |
-| `backend/`  | Rust backend workspace: services, gateway and all SQL schemas under `rust/`. |
-| `bot/`      | Telegram auth bot and its container unit.                                    |
-| `brand/`    | Logos, masters, fonts and the brand generator.                               |
-| `docs/`     | This map plus the bilingual site docs (`site/de`, `site/en`).                |
-| `tests/`    | Unit and end-to-end tests for the SvelteKit app.                             |
-| `tg-nn/`    | The collector/news monorepo imported with its history.                       |
-| `todo/`     | Research captures (for example the TGStat pages).                            |
+| Folder      | What lives here                                                                       |
+| ----------- | ------------------------------------------------------------------------------------- |
+| `frontend/` | The SvelteKit site: routes, `$lib`, hooks, `static/` assets and app CSS.              |
+| `backend/`  | Rust backend workspace: services, gateway and all SQL schemas under `rust/`.          |
+| `bot/`      | Telegram auth bot and its container unit.                                             |
+| `brand/`    | Logos, masters, fonts and the brand generator.                                        |
+| `docs/`     | This map, agent notes (`agents/`) and the bilingual site docs (`site/de`, `site/en`). |
+| `tests/`    | Unit and end-to-end tests for the SvelteKit app.                                      |
+| `tg-nn/`    | The collector/news monorepo imported with its history.                                |
+| `todo/`     | Research captures (for example the TGStat pages).                                     |
 
 ## Why this shape
 
