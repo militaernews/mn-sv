@@ -371,12 +371,14 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             Ok(http::ok(json!({"words": translated, "posts": posts.len()})))
         }
         "/newsmix/history" => {
-            // Monthly post counts over a channel's whole collected history.
+            // Monthly post counts over one channel's history, or all of Newsmix
+            // without a channelId.
             let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
-            let rows = if channel != 0 && insights::has_table(&state, "mn_post_engagement").await? {
-                all(&state, "select extract(epoch from date_trunc('month', to_timestamp(posted_at)))::bigint AS month, \
-                    count(*) AS posts from mn_post_engagement where channel_id=$1 group by 1 order by 1",
-                    vec![json!(channel)]).await?
+            let rows = if insights::has_table(&state, "mn_post_engagement").await? {
+                let filter = if channel != 0 { "where channel_id=$1" } else { "" };
+                all(&state, &format!("select extract(epoch from date_trunc('month', to_timestamp(posted_at)))::bigint AS month, \
+                    count(*) AS posts from mn_post_engagement {filter} group by 1 order by 1"),
+                    if channel != 0 { vec![json!(channel)] } else { vec![] }).await?
             } else {
                 Vec::new()
             };

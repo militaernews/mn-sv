@@ -659,9 +659,14 @@ export async function channelWords(
 	};
 }
 
-/** Monthly post counts over a channel's whole collected history, oldest first. */
-export async function channelHistory(channelId: number): Promise<HistoryMonth[]> {
-	const r = await call<{ months?: Row[] }>('GET', '/newsmix/history', { channelId });
+/** Monthly post counts over one channel's collected history, or all of Newsmix
+ * when no channel is given, oldest first. */
+export async function channelHistory(channelId?: number): Promise<HistoryMonth[]> {
+	const r = await call<{ months?: Row[] }>(
+		'GET',
+		'/newsmix/history',
+		channelId ? { channelId } : {}
+	);
 	return (r.months ?? [])
 		.map((row) => ({ month: int(row.month), posts: int(row.posts) }))
 		.filter((row) => row.month > 0)

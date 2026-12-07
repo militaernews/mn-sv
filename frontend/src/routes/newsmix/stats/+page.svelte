@@ -9,6 +9,7 @@
 	import { compact, full } from '#lib/newsmix/format.js';
 	import { TREND_COLOUR, chartDate, spansYears, trend } from '#lib/trend.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import HistoryStrip from '#lib/newsmix/components/HistoryStrip.svelte';
 	import { channelPath } from '#lib/newsmix/links.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { CHANNELS } from '#lib/projects.js';
@@ -126,6 +127,22 @@
 		region ? `${regionFlag(region) ?? ''} ${regionName(region, locale)}`.trim() : m.nmNetNoRegion();
 	const channelHref = (row: { channelId: number; username: string | null }) =>
 		channelPath(row.channelId, row.username);
+
+	/** Jump links for the long page, in the order the sections appear. */
+	const sections = $derived.by(() =>
+		o
+			? [
+					{ id: 'stats-activity', label: m.statsActivity() },
+					{ id: 'stats-top', label: m.statsTopSources() },
+					{ id: 'stats-feeds', label: m.statsFeeds() },
+					{ id: 'stats-engagement', label: m.statsEngagement() },
+					...(audiences.length ? [{ id: 'stats-audience', label: m.statsAudience() }] : []),
+					{ id: 'stats-coverage', label: m.statsCoverage() },
+					{ id: 'stats-links', label: m.statsCitations() },
+					...(o.untracked.length ? [{ id: 'stats-untracked', label: m.statsUntracked() }] : [])
+				]
+			: []
+	);
 </script>
 
 <SeoHead title={m.statsTitle()} description={m.statsText()} path="/newsmix/stats" />
@@ -134,7 +151,6 @@
 	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.statsTitle()}</h1>
 	<p class="mt-1 text-sm text-base-content/60">{m.statsText()}</p>
 </header>
-
 {#if data.loadError || !o}
 	<div role="alert" class="alert rounded-box alert-warning">
 		<IconCircleAlert class="size-5" aria-hidden="true" />
@@ -144,6 +160,13 @@
 		</button>
 	</div>
 {:else}
+	<nav class="-mt-1 mb-3 flex gap-1 overflow-x-auto pb-1" aria-label={m.statsSections()}>
+		{#each sections as section (section.id)}
+			<a class="btn shrink-0 rounded-full btn-ghost btn-xs" href="#{section.id}">
+				{section.label}
+			</a>
+		{/each}
+	</nav>
 	<dl class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
 		{#each [{ label: m.statsSources(), value: o.sources.active, note: m.statsSourcesKnown( { total: full(o.sources.total, locale) } ) }, o.reach.profiled ? { label: m.statsAudienceSources(), value: o.reach.subscribers, note: m.statsProfiled( { count: full(o.reach.profiled, locale) } ) } : { label: m.statsFeeds(), value: o.feeds.length, note: m.statsRegionsCount( { count: full(o.sources.regions, locale) } ) }, { label: m.statsPosts(), value: o.posts.total, note: m.statsForwardedCount( { count: full(o.posts.forwarded, locale) } ) }, hasDaily ? { label: m.statsWeek(), value: week, note: m.statsWeekNote() } : { label: m.statsRegions(), value: o.sources.regions, note: m.statsLanguagesCount( { count: full(o.languages.length, locale) } ) }] as tile (tile.label)}
 			<div class="tg-panel p-3 sm:p-4">
@@ -242,6 +265,12 @@
 			</dl>
 		{/if}
 	</section>
+
+	{#if data.history?.length}
+		<div class="mt-3 sm:mt-4">
+			<HistoryStrip months={data.history} />
+		</div>
+	{/if}
 
 	<div class="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
 		<section class="tg-panel min-w-0 p-4" aria-labelledby="stats-top">
@@ -477,8 +506,15 @@
 			</h3>
 			<ul class="mt-1 flex flex-wrap gap-1.5">
 				{#each o.regions as row (row.region)}
-					<li class="badge badge-sm">
-						{regionLabel(row.region)} <span class="tabular-nums opacity-60">{row.sources}</span>
+					<li>
+						<a
+							class="badge badge-sm transition-colors hover:bg-primary hover:text-primary-content"
+							href="/newsmix?region={encodeURIComponent(row.region)}"
+							title={m.statsOpenRegion({ region: regionLabel(row.region) })}
+						>
+							{regionLabel(row.region)}
+							<span class="tabular-nums opacity-60">{row.sources}</span>
+						</a>
 					</li>
 				{/each}
 			</ul>
@@ -487,9 +523,22 @@
 			</h3>
 			<ul class="mt-1 flex flex-wrap gap-1.5">
 				{#each o.languages as row (row.language)}
-					<li class="badge badge-sm">
-						{row.language || m.statsUnknown()}
-						<span class="tabular-nums opacity-60">{row.sources}</span>
+					<li>
+						{#if row.language}
+							<a
+								class="badge badge-sm transition-colors hover:bg-primary hover:text-primary-content"
+								href="/newsmix/language/{encodeURIComponent(row.language)}"
+								title={m.statsOpenLanguage({ language: row.language })}
+							>
+								{row.language}
+								<span class="tabular-nums opacity-60">{row.sources}</span>
+							</a>
+						{:else}
+							<span class="badge badge-sm">
+								{m.statsUnknown()}
+								<span class="tabular-nums opacity-60">{row.sources}</span>
+							</span>
+						{/if}
 					</li>
 				{/each}
 			</ul>
