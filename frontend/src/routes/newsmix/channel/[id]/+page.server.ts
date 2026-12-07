@@ -136,24 +136,53 @@ export const load: PageServerLoad = async (event) => {
 		cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking).catch(() => null)
 	]);
 
-	// Where this channel's figures sit among all channels, for the badges next to them.
-	const rank = (value: number | null | undefined, values: (number | null)[]) =>
-		rankOf(value, values);
+	// Where this channel's figures sit among all channels and among the channels
+	// sharing its language, for the two badges next to them.
+	const current = engagement?.summary.month.current;
+	const inLanguage = summary.language
+		? index.entries.filter((other) => other.summary.language === summary.language)
+		: [];
+	// A language percentile needs a few peers before it means anything.
+	const languageRank = (value: number | null | undefined, values: (number | null)[]) =>
+		inLanguage.length >= 3 ? rankOf(value, values) : null;
+	const pair = (
+		value: number | null | undefined,
+		globalValues: (number | null)[],
+		languageValues: (number | null)[]
+	) => ({
+		global: rankOf(value, globalValues),
+		language: languageRank(value, languageValues)
+	});
+	const ranked = ranking?.channels ?? [];
+	const rankedLanguage = summary.language
+		? ranked.filter((row) => index.byId.get(row.channelId)?.summary.language === summary.language)
+		: [];
 	const ranks = {
-		posts: rank(
+		posts: pair(
 			summary.posts,
-			index.entries.map((other) => other.summary.posts)
+			index.entries.map((other) => other.summary.posts),
+			inLanguage.map((other) => other.summary.posts)
 		),
-		cited: rank(
+		cited: pair(
 			summary.cited,
-			index.entries.map((other) => other.summary.cited)
+			index.entries.map((other) => other.summary.cited),
+			inLanguage.map((other) => other.summary.cited)
 		),
-		err: rank(engagement?.summary.month.current.err, ranking?.channels.map((row) => row.err) ?? []),
-		err24: rank(
-			engagement?.summary.month.current.err24,
-			ranking?.channels.map((row) => row.err24) ?? []
+		err: pair(
+			current?.err,
+			ranked.map((row) => row.err),
+			rankedLanguage.map((row) => row.err)
 		),
-		er: rank(engagement?.summary.month.current.er, ranking?.channels.map((row) => row.er) ?? [])
+		err24: pair(
+			current?.err24,
+			ranked.map((row) => row.err24),
+			rankedLanguage.map((row) => row.err24)
+		),
+		er: pair(
+			current?.er,
+			ranked.map((row) => row.er),
+			rankedLanguage.map((row) => row.er)
+		)
 	};
 	const isFlagship = summary.username?.toLowerCase() === 'militaernews';
 

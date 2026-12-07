@@ -1,0 +1,77 @@
+<script lang="ts">
+	import SeoHead from '#lib/SeoHead.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import ChannelCard from '#lib/newsmix/components/ChannelCard.svelte';
+	import { full } from '#lib/newsmix/format.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const locale = $derived(localeState.value);
+	const sorts = $derived([
+		{ value: 'subscribers', label: m.nmLanguageSortSubscribers() },
+		{ value: 'cited', label: m.nmLanguageSortCited() },
+		{ value: 'posts', label: m.nmLanguageSortPosts() },
+		{ value: 'name', label: m.nmLanguageSortName() }
+	]);
+	const path = $derived(`/newsmix/language/${encodeURIComponent(data.language)}`);
+</script>
+
+<SeoHead
+	title={m.nmLanguageTitle({ language: data.language })}
+	description={m.nmLanguageText({ language: data.language })}
+	{path}
+/>
+
+<article class="space-y-3 sm:space-y-4">
+	<header class="tg-panel p-4 sm:p-5">
+		<p class="text-xs text-base-content/50">
+			<a class="link" href="/newsmix">{m.nmNavLabel()}</a>
+		</p>
+		<h1 class="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
+			{m.nmLanguageTitle({ language: data.language })}
+		</h1>
+		<p class="mt-1 max-w-xl text-sm text-base-content/60">
+			{m.nmLanguageText({ language: data.language })}
+		</p>
+		<p class="mt-2 text-sm font-semibold tabular-nums">
+			{m.nmLanguageCount({ count: full(data.total, locale) })}
+		</p>
+		<div class="mt-3 flex flex-wrap gap-1.5">
+			{#each data.languages as language (language.value)}
+				<a
+					href="/newsmix/language/{encodeURIComponent(language.value)}"
+					class="badge max-w-full truncate badge-sm transition-colors {language.value ===
+					data.language
+						? 'badge-primary'
+						: 'badge-outline hover:border-primary hover:text-primary'}"
+				>
+					{language.value}
+					<span class="tabular-nums opacity-60">{language.count}</span>
+				</a>
+			{/each}
+		</div>
+	</header>
+
+	<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={m.nmSortLabel()}>
+		<span class="mr-1 text-xs font-semibold text-base-content/60">{m.nmSortLabel()}</span>
+		{#each sorts as sort (sort.value)}
+			<a
+				href="?sort={sort.value}"
+				class="btn rounded-full transition-colors btn-xs {data.sort === sort.value
+					? 'btn-primary'
+					: 'btn-ghost'}"
+				aria-current={data.sort === sort.value ? 'true' : undefined}
+			>
+				{sort.label}
+			</a>
+		{/each}
+	</div>
+
+	<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
+		{#each data.channels as channel, index (channel.channelId)}
+			<ChannelCard {channel} index={index % 40} />
+		{/each}
+	</ul>
+</article>

@@ -23,6 +23,8 @@
 	import WordCloud from '#lib/newsmix/components/WordCloud.svelte';
 	import { advertiserScore, osintScore } from '#lib/newsmix/scores.js';
 	import OfficialBadge from '#lib/newsmix/components/OfficialBadge.svelte';
+	import RankBadges from '#lib/newsmix/components/RankBadges.svelte';
+	import type { RankPair } from '#lib/newsmix/compare.js';
 	import { full } from '#lib/newsmix/format.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import type { PageProps } from './$types';
@@ -156,7 +158,12 @@
 						</span>
 					{/if}
 					{#if channel.language}
-						<span class="badge max-w-full truncate badge-outline">{channel.language}</span>
+						<a
+							href="/newsmix/language/{encodeURIComponent(channel.language)}"
+							class="badge max-w-full truncate badge-outline transition-colors hover:border-primary hover:text-primary"
+						>
+							{channel.language}
+						</a>
 					{/if}
 					{#if !channel.username}
 						<span class="badge max-w-full truncate badge-outline">
@@ -223,19 +230,8 @@
 		</div>
 	</header>
 
-	{#snippet rankBadge(r: { verdict: string; topShare: number } | null)}
-		{#if r}
-			<span
-				class="ml-1 align-middle text-[0.65rem] font-bold {r.verdict === 'better'
-					? 'text-success'
-					: r.verdict === 'worse'
-						? 'text-warning'
-						: 'text-base-content/50'}"
-				title={m.nmRankCompare()}
-			>
-				{m.nmRankTop({ percent: String(Math.max(1, 100 - r.topShare)) })}
-			</span>
-		{/if}
+	{#snippet rankBadge(r: RankPair | null)}
+		<RankBadges rank={r} language={channel.language} />
 	{/snippet}
 
 	<section aria-labelledby="nm-figures">
@@ -252,14 +248,6 @@
 			<div class="nm-stat">
 				<dt>{m.nmTimesCiting()}</dt>
 				<dd>{full(data.stats.citing, locale)}</dd>
-			</div>
-			<div class="nm-stat">
-				<dt>{m.nmCitationsIn()}</dt>
-				<dd>{full(data.stats.incoming, locale)}</dd>
-			</div>
-			<div class="nm-stat">
-				<dt>{m.nmCitationsOut()}</dt>
-				<dd>{full(data.stats.outgoing, locale)}</dd>
 			</div>
 			<div class="nm-stat">
 				<dt>{m.nmCitingChannels()}</dt>
@@ -336,6 +324,7 @@
 			since={data.engagement.since}
 			since24={data.engagement.since24}
 			ranks={data.ranks}
+			language={channel.language}
 		/>
 	{/if}
 
