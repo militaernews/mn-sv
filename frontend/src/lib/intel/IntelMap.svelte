@@ -163,6 +163,16 @@
 			{failed ? m.intelMapFailed() : m.intelMapLoading()}
 		</p>
 	{/if}
+	{#if ready && heat.length}
+		<div class="map-legend" aria-hidden="true">
+			<span class="map-legend-caption">{m.intelSources()}</span>
+			<span class="map-legend-bar"></span>
+			<span class="map-legend-ticks"><span>1</span><span>{maxHeat}</span></span>
+		</div>
+	{/if}
+	{#if ready && !heat.length && !bubbles.length}
+		<p class="map-empty">{m.intelMapEmpty()}</p>
+	{/if}
 </div>
 
 <style>
@@ -180,6 +190,45 @@
 		inset: 0;
 		display: grid;
 		place-items: center;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--muted);
+		pointer-events: none;
+	}
+	.map-legend {
+		position: absolute;
+		left: 0.75rem;
+		bottom: 0.75rem;
+		display: grid;
+		gap: 0.2rem;
+		padding: 0.45rem 0.6rem;
+		border-radius: 0.65rem;
+		background: color-mix(in srgb, var(--bg) 78%, transparent);
+		backdrop-filter: blur(6px);
+		font-size: 0.65rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.map-legend-caption {
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.map-legend-bar {
+		display: block;
+		width: 8rem;
+		height: 0.4rem;
+		border-radius: 999px;
+		background: linear-gradient(90deg, rgba(46, 197, 255, 0.08), rgba(46, 197, 255, 0.55));
+	}
+	.map-legend-ticks {
+		display: flex;
+		justify-content: space-between;
+		font-variant-numeric: tabular-nums;
+	}
+	.map-empty {
+		position: absolute;
+		inset: auto 0 45%;
+		text-align: center;
 		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--muted);
