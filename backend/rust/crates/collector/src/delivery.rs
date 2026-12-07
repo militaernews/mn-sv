@@ -64,6 +64,59 @@ pub async fn deliver<D: Deliverer>(deliverer: &D, ready: &Ready, target: Target)
     }
 }
 
+/// The real Deliverer over the collector's Telegram client.
+pub struct TgDeliverer<'a> {
+    pub tg: &'a crate::tg::Tg,
+}
+
+impl TgDeliverer<'_> {
+    async fn peer(&self, channel: i64) -> Result<grammers_client::session::types::PeerRef> {
+        self.tg
+            .peer_ref(channel)
+            .await
+            .ok_or_else(|| anyhow::anyhow!("channel {channel} is not in the account's dialogs"))
+    }
+}
+
+impl Deliverer for TgDeliverer<'_> {
+    async fn send_text(&self, destination: i64, text: &str, reply_to: Option<i32>) -> Result<i32> {
+        let peer = self.peer(destination).await?;
+        // The text is our own formatted HTML: bold and anchors stay intact.
+        let message = grammers_client::message::InputMessage::new()
+            .html(text)
+            .reply_to(reply_to)
+            .link_preview(false);
+        let sent = crate::tg::retry_flood("post text", 60, || {
+            self.tg.client.send_message(peer, message.clone())
+        })
+        .await?;
+        Ok(sent.id())
+    }
+
+    async fn forward(
+        &self,
+        destination: i64,
+        backup: i64,
+        ids: &[i32],
+        _reply_to: Option<i32>,
+    ) -> Result<i32> {
+        let to = self.peer(destination).await?;
+        let from = self.peer(backup).await?;
+        // Telegram's forward call has no reply parameter; albums stay grouped
+        // because all their parts go in one call.
+        let copies = crate::tg::retry_flood("post forward", 60, || {
+            self.tg.client.forward_messages(to, ids, from)
+        })
+        .await?;
+        copies
+            .into_iter()
+            .flatten()
+            .next()
+            .map(|message| message.id())
+            .ok_or_else(|| anyhow::anyhow!("Telegram forwarded nothing"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Mutex;
