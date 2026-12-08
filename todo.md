@@ -67,3 +67,21 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
 - [ ] **Move the Newsmix database and the viz object storage to the app server.** Dump the
       database, copy the S3 bucket, repoint the `.env` files and restart the services. Waiting on
       operator access (an SSH key or a sudo password) to be provisioned.
+
+## New tools
+
+Ideas for the tools page, each doable fully client-side without external APIs.
+
+- [ ] **Photo metadata scrubber.** Drop an image, show its EXIF (camera, date, GPS) and strip it
+      before posting. Channel admins leak coordinates by accident all the time.
+- [ ] **Homoglyph / spoof detector.** Paste a channel name, flag mixed scripts and look-alikes
+      (`Аlpһa` with a Cyrillic А), warn about impersonation.
+- [ ] **MGRS / UTM to lat-lon converter.** Military grid coordinates are standard on this beat and
+      pair with the existing distance and bearing converter.
+- [ ] **Telegram link toolkit.** Normalise `t.me/c/<id>/<msg>` and `t.me/<name>/<msg>`, extract the
+      channel and message ids, show the post time in UTC.
+- [ ] **Military DTG parser.** Decode date-time groups like `071430ZDEC2026`, with a UTC/local
+      toggle.
+- [ ] **Post checker.** Count characters against Telegram's message and caption limits, clean
+      tracking parameters from URLs, warn about invisible characters.
+- [ ] **Transcript cleaner.** `.vtt` in, clean plain text out (timestamps dropped, repeats merged).
