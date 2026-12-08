@@ -12,6 +12,7 @@
 	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { RELIABILITY_SCORES, scoreColor } from '#lib/newsmix/reliability.js';
+	import { displayName } from '#lib/newsmix/names.js';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -83,13 +84,15 @@
 				: (reliability.signals?.inviteLink ?? null)
 	);
 	const about = $derived(data.note?.paragraphs[0] ?? channel.description ?? m.nmAboutDefault());
+	// A readable Latin label when the stored name uses another script.
+	const label = $derived(displayName(channel.name, channel.username));
 
 	let shared = $state(false);
 	async function share() {
 		const url = `${location.origin}/newsmix/channel/${channel.username ? `@${channel.username}` : channel.channelId}`;
 		try {
 			if (navigator.share) {
-				await navigator.share({ title: channel.name, url });
+				await navigator.share({ title: label, url });
 				return;
 			}
 			await navigator.clipboard.writeText(url);
@@ -104,7 +107,7 @@
 </script>
 
 <SeoHead
-	title={m.nmChannelTitle({ name: channel.name })}
+	title={m.nmChannelTitle({ name: label })}
 	description={about}
 	path="/newsmix/channel/{channel.channelId}"
 />
@@ -125,7 +128,7 @@
 			<div class="flex items-end gap-3 sm:flex-col sm:items-center">
 				<span class="shrink-0 rounded-full ring-4 ring-base-200">
 					<ChannelAvatar
-						name={channel.name}
+						name={label}
 						username={channel.username}
 						avatarUrl={channel.avatar}
 						size="xl"
@@ -134,8 +137,11 @@
 					/>
 				</span>
 				<div class="min-w-0 pb-1 sm:pb-0">
-					<h1 class="text-xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">
-						{channel.name}
+					<h1
+						class="text-xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl"
+						title={label === channel.name ? undefined : channel.name}
+					>
+						{label}
 					</h1>
 					{#if channel.username}
 						<p class="mt-0.5 truncate text-sm text-base-content/60 sm:text-base">
@@ -200,7 +206,7 @@
 						{channel.username ? m.nmOpenTelegram() : m.nmJoinChannel()}
 					</a>
 				{/if}
-				<FavoriteButton channelId={channel.channelId} name={channel.name} variant="button" />
+				<FavoriteButton channelId={channel.channelId} name={label} variant="button" />
 				<button
 					type="button"
 					class="btn rounded-full btn-outline btn-md max-sm:btn-square"

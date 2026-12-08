@@ -8,6 +8,7 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { compact } from '#lib/newsmix/format.js';
+	import { displayName } from '#lib/newsmix/names.js';
 	import type { ChannelSummary } from '#lib/newsmix/types.js';
 	import ChannelAvatar from './ChannelAvatar.svelte';
 	import FavoriteButton from './FavoriteButton.svelte';
@@ -19,9 +20,11 @@
 		figures?: boolean;
 		/** Position in a freshly shown batch; staggers the entrance a little. */
 		index?: number;
+		/** A figure to show in place of the handle, e.g. the one a list is sorted by. */
+		metric?: { value: number | null; label: string } | null;
 	}
 
-	let { channel, figures = true, index = 0 }: Props = $props();
+	let { channel, figures = true, index = 0, metric = null }: Props = $props();
 
 	const enter = $derived(
 		prefersReducedMotion.current
@@ -32,6 +35,8 @@
 	const locale = $derived(localeState.value);
 	const flag = $derived(regionFlag(channel.region));
 	const region = $derived(regionName(channel.region, locale));
+	// Channels named in another script get a readable Latin label.
+	const label = $derived(displayName(channel.name, channel.username));
 </script>
 
 <li class="nm-card group relative" in:fly={enter}>
@@ -40,7 +45,7 @@
 		class="flex min-h-[72px] items-center gap-3 rounded-[inherit] py-3 pr-14 pl-3 transition-colors hover:bg-base-300/40 focus-visible:bg-base-300/40 sm:pr-24 sm:pl-4"
 	>
 		<ChannelAvatar
-			name={channel.name}
+			name={label}
 			username={channel.username}
 			avatarUrl={channel.avatar}
 			size="md"
@@ -48,11 +53,19 @@
 		/>
 		<span class="min-w-0 flex-1">
 			<span class="flex min-w-0 items-center gap-1.5">
-				<span class="truncate leading-tight font-semibold">{channel.name}</span>
+				<span
+					class="truncate leading-tight font-semibold"
+					title={label === channel.name ? undefined : channel.name}>{label}</span
+				>
 				{#if channel.official}<OfficialBadge size="xs" />{/if}
 			</span>
 			<span class="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-base-content/60">
-				{#if channel.username}
+				{#if metric}
+					<span class="truncate font-mono tabular-nums" title={metric.label}>
+						{metric.value == null ? '—' : compact(metric.value, locale)}
+						<span class="font-sans">{metric.label}</span>
+					</span>
+				{:else if channel.username}
 					<span class="truncate">@{channel.username}</span>
 				{/if}
 				{#if channel.region}
@@ -88,7 +101,7 @@
 		/>
 	</a>
 	<span class="absolute top-1/2 right-2 -translate-y-1/2 sm:right-10">
-		<FavoriteButton channelId={channel.channelId} name={channel.name} />
+		<FavoriteButton channelId={channel.channelId} name={label} />
 	</span>
 </li>
 

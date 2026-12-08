@@ -12,6 +12,7 @@
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { channelPath } from '#lib/newsmix/links.js';
+	import { displayName } from '#lib/newsmix/names.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -121,7 +122,9 @@
 				<option value="">…</option>
 				{#each data.options as option (option.channelId)}
 					<option value={option.channelId}
-						>{option.name}{option.username ? ` @${option.username}` : ''}</option
+						>{displayName(option.name, option.username)}{option.username
+							? ` @${option.username}`
+							: ''}</option
 					>
 				{/each}
 			</select>
@@ -145,11 +148,18 @@
 		{#each [data.a, data.b] as channel (channel.channelId)}
 			<div class="tg-panel p-3">
 				<div class="flex items-center gap-2">
-					<ChannelAvatar username={channel.username} name={channel.name} size="sm" />
+					<ChannelAvatar
+						username={channel.username}
+						name={displayName(channel.name, channel.username)}
+						size="sm"
+					/>
 					<div class="min-w-0">
 						<a
 							class="font-semibold hover:underline"
-							href={channelPath(channel.channelId, channel.username)}>{channel.name}</a
+							href={channelPath(channel.channelId, channel.username)}
+							title={displayName(channel.name, channel.username) === channel.name
+								? undefined
+								: channel.name}>{displayName(channel.name, channel.username)}</a
 						>
 						{#if channel.username}
 							<p class="truncate text-xs text-base-content/60">@{channel.username}</p>

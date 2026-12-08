@@ -28,6 +28,14 @@
 	let sort = $state<ChannelSort>(untrack(() => data.sort));
 	const channels = $derived(sortChannels(data.channels, sort));
 
+	/** The figure the list is sorted by, shown on each card in place of the handle. */
+	function metricFor(channel: (typeof data.channels)[number]) {
+		if (sort === 'name') return null;
+		if (sort === 'subscribers') return { value: channel.subscribers, label: m.nmSubscribers() };
+		if (sort === 'cited') return { value: channel.cited, label: m.nmTimesCited() };
+		return { value: channel.posts, label: m.nmPosts() };
+	}
+
 	// A quick name/handle/region filter for long language lists.
 	let filter = $state('');
 	const visible = $derived.by(() => {
@@ -137,7 +145,7 @@
 	{#if visible.length}
 		<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
 			{#each visible as channel, index (channel.channelId)}
-				<ChannelCard {channel} index={index % 40} />
+				<ChannelCard {channel} index={index % 40} metric={metricFor(channel)} />
 			{/each}
 		</ul>
 	{:else}
