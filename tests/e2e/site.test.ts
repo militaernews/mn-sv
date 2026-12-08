@@ -301,6 +301,16 @@ describe('site routes', () => {
 		expect(pairedHtml).not.toContain('Pick two channels');
 	});
 
+	test('a language list shows the figure it is sorted by', async () => {
+		const byCited = await request('/newsmix/language/German?sort=cited');
+		expect(byCited.status).toBe(200);
+		const citedHtml = await byCited.text();
+		// The figure label from the card ("Times cited"), not the sort button ("Citations").
+		expect(citedHtml).toContain('Times cited');
+		const byName = await request('/newsmix/language/German?sort=name');
+		expect(await byName.text()).not.toContain('Times cited');
+	});
+
 	test('licences page lists real dependencies without the old MiniMap footer', async () => {
 		const response = await request('/about/licenses');
 		expect(response.status).toBe(200);
