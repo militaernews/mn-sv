@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { displayName, hasLatin, transliterate } from '#lib/newsmix/names.js';
+import { displayName, hasLatin, schemeFor, transliterate } from '#lib/newsmix/names.js';
 
 describe('channel display names', () => {
 	test('keeps names that are already Latin', () => {
@@ -45,7 +45,24 @@ describe('channel display names', () => {
 
 	test('leaves mixed-script names alone and tidies spacing', () => {
 		expect(displayName('  TG:   Новости  ', 'tgnews')).toBe('TG: Новости');
-		expect(displayName('Новини   України', null)).toBe('Novini Ukrayini');
+		expect(displayName('Новини   України', null)).toBe('Novyny Ukrayiny');
 		expect(displayName('🚀', 'rocket')).toBe('@rocket');
+	});
+
+	test('follows the channel language when it is known', () => {
+		expect(transliterate('Новини', 'Ukrainian')).toBe('Novyny');
+		expect(transliterate('Новини', 'Russian')).toBe('Novini');
+		expect(transliterate('Микола', 'Ukrainisch')).toBe('Mykola');
+		expect(transliterate('Микола', 'Russisch')).toBe('Mikola');
+		expect(transliterate('Ганок', 'Ukrainian')).toBe('Hanok');
+		expect(transliterate('Ганок', 'Russian')).toBe('Ganok');
+		expect(displayName('Новини', null, 'Ukrainian')).toBe('Novyny');
+	});
+
+	test('picks the scheme from the letters when the language is unknown', () => {
+		expect(schemeFor(null, 'Привіт')).toBe('uk');
+		expect(schemeFor(null, 'Привет')).toBe('ru');
+		expect(schemeFor('Ukrainian')).toBe('uk');
+		expect(schemeFor('Russian')).toBe('ru');
 	});
 });

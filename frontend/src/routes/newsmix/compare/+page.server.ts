@@ -42,7 +42,12 @@ export const load: PageServerLoad = async ({ url }) => {
 		};
 	};
 	const options = summaries
-		.map((row) => ({ channelId: row.channelId, name: row.name, username: row.username }))
+		.map((row) => ({
+			channelId: row.channelId,
+			name: row.name,
+			username: row.username,
+			language: row.language
+		}))
 		.sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
 
 	return {

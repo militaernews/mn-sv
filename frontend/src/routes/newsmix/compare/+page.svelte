@@ -122,7 +122,7 @@
 				<option value="">…</option>
 				{#each data.options as option (option.channelId)}
 					<option value={option.channelId}
-						>{displayName(option.name, option.username)}{option.username
+						>{displayName(option.name, option.username, option.language)}{option.username
 							? ` @${option.username}`
 							: ''}</option
 					>
@@ -150,16 +150,16 @@
 				<div class="flex items-center gap-2">
 					<ChannelAvatar
 						username={channel.username}
-						name={displayName(channel.name, channel.username)}
+						name={displayName(channel.name, channel.username, channel.language)}
 						size="sm"
 					/>
 					<div class="min-w-0">
 						<a
 							class="font-semibold hover:underline"
 							href={channelPath(channel.channelId, channel.username)}
-							title={displayName(channel.name, channel.username) === channel.name
+							title={displayName(channel.name, channel.username, channel.language) === channel.name
 								? undefined
-								: channel.name}>{displayName(channel.name, channel.username)}</a
+								: channel.name}>{displayName(channel.name, channel.username, channel.language)}</a
 						>
 						{#if channel.username}
 							<p class="truncate text-xs text-base-content/60">@{channel.username}</p>

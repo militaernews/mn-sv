@@ -85,7 +85,7 @@
 	);
 	const about = $derived(data.note?.paragraphs[0] ?? channel.description ?? m.nmAboutDefault());
 	// A readable Latin label when the stored name uses another script.
-	const label = $derived(displayName(channel.name, channel.username));
+	const label = $derived(displayName(channel.name, channel.username, channel.language));
 
 	let shared = $state(false);
 	async function share() {
