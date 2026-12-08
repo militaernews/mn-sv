@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isChannelSort, sortChannels } from '#lib/newsmix/sortChannels.js';
+import { isChannelSort, sortChannels, sortedFigure } from '#lib/newsmix/sortChannels.js';
 
 const rows = [
 	{ name: 'Beta', cited: 5, posts: 100, subscribers: 8_000 },
@@ -37,5 +37,18 @@ describe('channel sorting', () => {
 
 	test('sinks channels without subscribers', () => {
 		expect(sortChannels(rows, 'subscribers').at(-1)?.name).toBe('alpha');
+	});
+
+	test('shows the figure the list is sorted by, and the handle for name', () => {
+		const row = { name: 'x', cited: 7, posts: 90, subscribers: 500 };
+		expect(sortedFigure('subscribers', row)).toEqual({ key: 'subscribers', value: 500 });
+		expect(sortedFigure('cited', row)).toEqual({ key: 'cited', value: 7 });
+		expect(sortedFigure('posts', row)).toEqual({ key: 'posts', value: 90 });
+		expect(sortedFigure('name', row)).toBeNull();
+		// A missing figure is still a figure: the card shows a dash.
+		expect(sortedFigure('subscribers', { ...row, subscribers: null })).toEqual({
+			key: 'subscribers',
+			value: null
+		});
 	});
 });
