@@ -32,4 +32,20 @@ describe('channel display names', () => {
 		expect(hasLatin('Привет')).toBe(false);
 		expect(hasLatin('123 🚀')).toBe(false);
 	});
+
+	test('covers the Ukrainian and Russian alphabets', () => {
+		expect(transliterate('Ґанок')).toBe('Ganok');
+		expect(transliterate('Єдність')).toBe('Yednist');
+		expect(transliterate('Їжак')).toBe('Yizhak');
+		expect(transliterate('Схід')).toBe('Skhid');
+		expect(transliterate('Мысль')).toBe('Mysl');
+		expect(transliterate('Съезд')).toBe('Sezd');
+		expect(transliterate('Подъём')).toBe('Podyom');
+	});
+
+	test('leaves mixed-script names alone and tidies spacing', () => {
+		expect(displayName('  TG:   Новости  ', 'tgnews')).toBe('TG: Новости');
+		expect(displayName('Новини   України', null)).toBe('Novini Ukrayini');
+		expect(displayName('🚀', 'rocket')).toBe('@rocket');
+	});
 });
