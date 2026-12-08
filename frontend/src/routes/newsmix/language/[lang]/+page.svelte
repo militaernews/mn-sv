@@ -10,7 +10,7 @@
 	import ChannelCard from '#lib/newsmix/components/ChannelCard.svelte';
 	import { full } from '#lib/newsmix/format.js';
 	import { regionName } from '#lib/newsmix/regions.js';
-	import { sortChannels, type ChannelSort } from '#lib/newsmix/sortChannels.js';
+	import { sortChannels, sortedFigure, type ChannelSort } from '#lib/newsmix/sortChannels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -30,10 +30,14 @@
 
 	/** The figure the list is sorted by, shown on each card in place of the handle. */
 	function metricFor(channel: (typeof data.channels)[number]) {
-		if (sort === 'name') return null;
-		if (sort === 'subscribers') return { value: channel.subscribers, label: m.nmSubscribers() };
-		if (sort === 'cited') return { value: channel.cited, label: m.nmTimesCited() };
-		return { value: channel.posts, label: m.nmPosts() };
+		const figure = sortedFigure(sort, channel);
+		if (!figure) return null;
+		const labels = {
+			subscribers: m.nmSubscribers(),
+			cited: m.nmTimesCited(),
+			posts: m.nmPosts()
+		};
+		return { value: figure.value, label: labels[figure.key] };
 	}
 
 	// A quick name/handle/region filter for long language lists.
