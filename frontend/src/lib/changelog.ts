@@ -38,6 +38,22 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-08',
+		title: 'Readable channel names and visible sort figures',
+		changes: [
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Channels with Russian or Ukrainian names show a Latin spelling, with the original on hover.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'A language’s channel list shows the figure you sorted by on every card, in place of the handle.'
+			}
+		]
+	},
+	{
 		date: '2026-12-07',
 		title: 'Search highlights, converters and channel ranks',
 		changes: [
