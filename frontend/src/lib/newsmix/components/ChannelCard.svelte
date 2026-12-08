@@ -36,7 +36,7 @@
 	const flag = $derived(regionFlag(channel.region));
 	const region = $derived(regionName(channel.region, locale));
 	// Channels named in another script get a readable Latin label.
-	const label = $derived(displayName(channel.name, channel.username));
+	const label = $derived(displayName(channel.name, channel.username, channel.language));
 </script>
 
 <li class="nm-card group relative" in:fly={enter}>
