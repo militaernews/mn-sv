@@ -73,7 +73,8 @@ beforeAll(async () => {
 		stdout: 'ignore',
 		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
 	});
-	for (let attempt = 0; attempt < 80; attempt++) {
+	// Vite can take minutes to boot on a loaded machine, so wait generously.
+	for (let attempt = 0; attempt < 480; attempt++) {
 		try {
 			const response = await fetch(origin, { signal: AbortSignal.timeout(1000) });
 			if (response.ok) return;
@@ -83,7 +84,7 @@ beforeAll(async () => {
 		await Bun.sleep(250);
 	}
 	throw new Error('Dev server did not become ready');
-}, 90_000);
+}, 300_000);
 
 afterAll(() => {
 	server?.kill();
