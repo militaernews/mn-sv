@@ -43,7 +43,12 @@
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+		const from = navigation.from?.url.pathname ?? '';
+		const to = navigation.to?.url.pathname ?? '';
+		if (from === to) return;
+		// Newsmix runs its own transition (with the avatar morph) between its pages;
+		// a second one here would cancel it.
+		if (from.startsWith('/newsmix') && to.startsWith('/newsmix')) return;
 		return new Promise((resolve) => {
 			document.startViewTransition(async () => {
 				resolve();
