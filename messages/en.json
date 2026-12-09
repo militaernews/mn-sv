@@ -79,6 +79,7 @@
 	"planTeam": "Team access",
 	"planPriority": "Everything",
 	"navChangelog": "Changelog",
+	"changelogFilterLabel": "Filter changes",
 	"changelogTitle": "Changelog",
 	"changelogShowMore": "Show older releases",
 	"changelogShowLess": "Show fewer releases",

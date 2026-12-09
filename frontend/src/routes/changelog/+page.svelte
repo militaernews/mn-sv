@@ -164,7 +164,7 @@
 			</button>
 		</div>
 
-		<div class="filters mt-4" role="group" aria-label={s('changelogFilterLabel') || 'Filter'}>
+		<div class="filters mt-4" role="group" aria-label={m.changelogFilterLabel()}>
 			<button type="button" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>
 				{m.toolsFilterAll()}
 			</button>
