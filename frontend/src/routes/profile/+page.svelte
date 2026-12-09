@@ -10,7 +10,7 @@
 	import IconShare from '~icons/lucide/share-2';
 	import IconShield from '~icons/lucide/shield';
 	import IconSparkles from '~icons/lucide/sparkles';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
@@ -95,7 +95,7 @@
 			const result = await response.json();
 			giftNotice = result.kind === 'reset' ? m.giftResetDone() : m.giftRedeemed();
 			giftCode = '';
-			await invalidateAll();
+			await refreshAll();
 		} catch {
 			giftNotice = m.giftFailed();
 		} finally {

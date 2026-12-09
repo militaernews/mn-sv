@@ -1,6 +1,6 @@
 <script lang="ts">
 	import IconInfo from '~icons/lucide/info';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -36,7 +36,7 @@
 	<div role="alert" class="alert rounded-box alert-warning">
 		<IconCircleAlert class="size-5" aria-hidden="true" />
 		<span class="text-sm">{m.nmLoadError()}</span>
-		<button type="button" class="btn btn-ghost btn-sm" onclick={() => invalidateAll()}>
+		<button type="button" class="btn btn-ghost btn-sm" onclick={() => refreshAll()}>
 			{m.nmRetry()}
 		</button>
 	</div>

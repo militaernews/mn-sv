@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { afterNavigate, goto, invalidateAll } from '$app/navigation';
+	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { navigating } from '$app/state';
 	import { untrack } from 'svelte';
 	import IconSearch from '~icons/lucide/search';
@@ -276,7 +276,7 @@
 	<div role="alert" class="mb-4 alert rounded-box alert-warning">
 		<IconCircleAlert class="size-5" aria-hidden="true" />
 		<span class="text-sm">{m.nmLoadError()}</span>
-		<button type="button" class="btn btn-ghost btn-sm" onclick={() => invalidateAll()}>
+		<button type="button" class="btn btn-ghost btn-sm" onclick={() => refreshAll()}>
 			{m.nmRetry()}
 		</button>
 	</div>
