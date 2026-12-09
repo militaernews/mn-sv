@@ -5,7 +5,7 @@
 	import IconWrench from '~icons/lucide/wrench';
 	import { goto } from '$app/navigation';
 	import { PROJECTS } from './projects.js';
-	import { DOCS } from './docs.js';
+	import type { DocMeta } from './docsMeta.js';
 	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 
@@ -16,6 +16,14 @@
 	let active = $state(0);
 	let inputEl = $state<HTMLInputElement | null>(null);
 	const lang = $derived(localeState.value);
+	// The docs list bundles every markdown page, so it loads on first open, not with every page.
+	let docList = $state<DocMeta[]>([]);
+	let docsLoading: Promise<void> | null = null;
+	function loadDocs() {
+		docsLoading ??= import('./docs.js').then(({ DOCS }) => {
+			docList = DOCS;
+		});
+	}
 
 	const all = $derived.by<Item[]>(() => {
 		const tools: Item[] = PROJECTS.filter((p) => p.kind !== 'guide').map((p) => ({
@@ -25,7 +33,7 @@
 			href: p.href,
 			meta: p.kind
 		}));
-		const docs: Item[] = DOCS.map((d) => ({
+		const docs: Item[] = docList.map((d) => ({
 			kind: 'doc',
 			title: d.text[lang].name,
 			text: d.text[lang].summary,
@@ -44,6 +52,7 @@
 	});
 
 	function show() {
+		loadDocs();
 		open = true;
 		q = '';
 		active = 0;

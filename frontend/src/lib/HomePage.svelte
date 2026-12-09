@@ -13,24 +13,23 @@
 	import { localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
-	import { DOCS } from './docs.js';
 	import { featuredFirst } from './toolGroups.js';
 	import { favorites } from './favorites.svelte.js';
 	import { onMount } from 'svelte';
-	import { flip } from 'svelte/animate';
+	import { page } from '$app/state';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
 
 	/** The three tools most people come for; everything else is one click away on /tools. */
 	const FEATURED = ['newsmix', 'viz', 'geo'];
-	const MORE_SHOWN = 5;
 	const listed = PROJECTS.filter((project) => project.kind !== 'guide');
 	const { featured, rest } = featuredFirst(listed, FEATURED);
-	let showAllMore = $state(false);
-	const more = $derived(showAllMore ? rest : rest.slice(0, MORE_SHOWN));
+	/** Five rows plus the "all tools" tile fill two rows of three. */
+	const more = rest.slice(0, 5);
+	const siteToolCount = PROJECTS.filter((p) => p.kind === 'tool' && p.href.startsWith('/')).length;
 	const botCount = PROJECTS.filter((p) => p.kind === 'bot').length;
-	const docCount = DOCS.length;
+	const docCount = $derived(page.data.docCount ?? 0);
 	onMount(() => {
 		favorites.ensureLoaded();
 	});
@@ -40,11 +39,6 @@
 			.filter((p): p is (typeof PROJECTS)[number] => !!p)
 			.slice(0, 4)
 	);
-	/** Rows glide down when the "show more" list expands. */
-	const flipOptions = () =>
-		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-			? { duration: 0 }
-			: { duration: 240, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
 </script>
 
 {#key localeState.value}
@@ -95,7 +89,7 @@
 				</div>
 				<div class="mt-8 grid max-w-md grid-cols-3 gap-4" use:reveal={{ y: 14, delay: 220 }}>
 					<div>
-						<p class="stat-num" use:countup={{ value: listed.length }}>0</p>
+						<p class="stat-num" use:countup={{ value: siteToolCount }}>0</p>
 						<p class="stat-label">{m.navTools()}</p>
 					</div>
 					<div>
@@ -141,29 +135,13 @@
 		</section>
 
 		<section aria-labelledby="more-title" class="mt-12 sm:mt-16">
-			<div
-				class="section-head flex flex-wrap items-end justify-between gap-x-4 gap-y-1"
-				use:reveal={{ y: 16 }}
-			>
-				<div>
-					<h2 id="more-title">{m.uiMoreToolsTitle()}</h2>
-					<p>{m.uiMoreToolsText()}</p>
-				</div>
-				<div class="flex flex-wrap items-center gap-3">
-					{#if rest.length > MORE_SHOWN}
-						<button type="button" class="all-link" onclick={() => (showAllMore = !showAllMore)}>
-							{showAllMore ? m.showLess() : m.uiShowMore()}
-						</button>
-					{/if}
-					<a href="/tools" class="all-link">
-						{m.uiAllTools({ count: String(listed.length) })}
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</a>
-				</div>
+			<div class="section-head" use:reveal={{ y: 16 }}>
+				<h2 id="more-title">{m.uiMoreToolsTitle()}</h2>
+				<p>{m.uiMoreToolsText()}</p>
 			</div>
 			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				{#each more as project, i (project.id)}
-					<li animate:flip={flipOptions()} use:reveal={{ y: 18, delay: i * 55 }}>
+					<li use:reveal={{ y: 18, delay: i * 55 }}>
 						<ProjectCard {project} {lang} variant="row" />
 					</li>
 				{/each}
@@ -336,18 +314,6 @@
 		margin-top: 0.25rem;
 		font-size: 0.875rem;
 		color: var(--muted);
-	}
-	.all-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		min-height: 2.75rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.all-link:hover {
-		text-decoration: underline;
 	}
 	.all-tile {
 		position: relative;
