@@ -302,12 +302,14 @@ describe('site routes', () => {
 	});
 
 	test('a language list shows the figure it is sorted by', async () => {
-		const byCited = await request('/newsmix/language/German?sort=cited');
+		// Language lists are members-only.
+		const headers = { cookie: accessCookie('pro', 9) };
+		const byCited = await request('/newsmix/language/German?sort=cited', { headers });
 		expect(byCited.status).toBe(200);
 		const citedHtml = await byCited.text();
 		// The figure label from the card ("Times cited"), not the sort button ("Citations").
 		expect(citedHtml).toContain('Times cited');
-		const byName = await request('/newsmix/language/German?sort=name');
+		const byName = await request('/newsmix/language/German?sort=name', { headers });
 		expect(await byName.text()).not.toContain('Times cited');
 	});
 
