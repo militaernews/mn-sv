@@ -14,7 +14,7 @@
 		onClose: () => void;
 	} = $props();
 
-	const categories = [...new Set(sources.map((source) => source.category ?? 'Other'))];
+	const categories = $derived([...new Set(sources.map((source) => source.category ?? 'Other'))]);
 </script>
 
 <div
