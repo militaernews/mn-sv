@@ -44,6 +44,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Converters and Intel now have their own logos, on the site and in the brand assets.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The converters check a channel name for look-alike letters from other scripts and invisible characters.'
 			},
 			{
