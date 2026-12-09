@@ -9,7 +9,7 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import IconStar from '~icons/lucide/star';
-	import { goto } from '$app/navigation';
+	import { replaceState } from '$app/navigation';
 	import { building } from '$app/env';
 	import { page } from '$app/state';
 	import { flip } from 'svelte/animate';
@@ -198,7 +198,17 @@
 		else url.searchParams.delete('sort');
 		const next = url.pathname + url.search + url.hash;
 		const current = page.url.pathname + page.url.search + page.url.hash;
-		if (next !== current) goto(next, { replace: true });
+		if (next === current) return;
+		// A shallow update keeps focus and scroll while typing; written once typing pauses,
+		// since browsers throttle history updates.
+		const timer = setTimeout(() => {
+			try {
+				replaceState(next, page.state);
+			} catch {
+				// router not ready yet; the filter still applies
+			}
+		}, 250);
+		return () => clearTimeout(timer);
 	});
 </script>
 
