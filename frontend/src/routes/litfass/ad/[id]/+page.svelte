@@ -115,6 +115,13 @@
 								<IconTrash2 class="size-4" aria-hidden="true" />
 								{t('deleteConfirm', { title: draft.en.title || id })}
 							</button>
+							<button
+								type="button"
+								class="btn min-h-11 rounded-full btn-ghost btn-sm"
+								onclick={() => (confirming = false)}
+							>
+								{t('cancel')}
+							</button>
 						{:else}
 							<button
 								type="button"

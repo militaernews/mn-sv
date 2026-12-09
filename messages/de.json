@@ -1043,6 +1043,8 @@
 	"litfassVideoHint": "Füge die URL eines Telegram-Kanalposts ein – litfass liest das Medium daraus.",
 	"litfassViews": "Views",
 	"litfassViewsSeries": "Views",
+	"litfassNewVsPrevious": "Neu in diesem Zeitraum",
+	"litfassCancel": "Abbrechen",
 	"litfassVsPrevious": "gegenüber Vorperiode",
 	"litfassWeight": "Gewicht",
 	"litfassWeightLabel": "Gewicht",

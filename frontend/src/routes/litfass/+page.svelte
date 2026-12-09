@@ -119,10 +119,16 @@
 	const duplicate = (ad: ManagedAd) =>
 		run(() => call('create_ad', { ...toPayload(fromAd(ad)), paused: true }), t('duplicated'));
 
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	async function copyKey(publisher: Publisher) {
-		await navigator.clipboard.writeText(publisher.key);
+		try {
+			await navigator.clipboard.writeText(publisher.key);
+		} catch {
+			return;
+		}
 		copiedKey = publisher.key;
-		setTimeout(() => (copiedKey = ''), 2000);
+		clearTimeout(copyTimer);
+		copyTimer = setTimeout(() => (copiedKey = ''), 2000);
 	}
 
 	/** Where an advert stands right now: paused, not started, past its end, or live. */
@@ -145,8 +151,9 @@
 		await run(async () => {});
 	}
 
+	/** Change against the previous period in percent; null when there was nothing before. */
 	const delta = (current: number, previous: number) =>
-		previous ? Math.round(((current - previous) / previous) * 100) : 0;
+		previous ? Math.round(((current - previous) / previous) * 100) : current ? null : 0;
 	const title = (ad: ManagedAd) =>
 		ad.text?.[localeState.value]?.title ?? ad.text?.en?.title ?? ad.id;
 	const number = (value: number) => value.toLocaleString(localeState.value);
@@ -158,7 +165,11 @@
 		const metric = (ad: ManagedAd, key: 'views' | 'clicks' | 'ctr') =>
 			metrics.get(ad.id)?.[key] ?? 0;
 		return ads
-			.filter((ad) => status === 'all' || (status === 'paused') === Boolean(ad.paused))
+			.filter(
+				(ad) =>
+					status === 'all' ||
+					(status === 'paused' ? Boolean(ad.paused) : adState(ad) === 'live')
+			)
 			.filter(
 				(ad) =>
 					!needle ||
@@ -209,7 +220,9 @@
 						icon: IconChart,
 						label: t('avgCtr'),
 						value: `${stats.ctr}%`,
-						change: Math.round(stats.ctr - stats.previousCtr)
+						// CTR is already a rate, so its change is in percentage points.
+						change: Math.round((stats.ctr - stats.previousCtr) * 10) / 10,
+						unit: 'pp'
 					}
 				]
 			: []
@@ -226,7 +239,8 @@
 		link.href = url;
 		link.download = `litfass-stats-${days}d.csv`;
 		link.click();
-		URL.revokeObjectURL(url);
+		// Some browsers start the download after this tick; free the URL afterwards.
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
 
 	const TABS = [
@@ -507,6 +521,13 @@
 											<IconTrash2 class="size-4" aria-hidden="true" />
 											{t('deleteConfirm', { title: title(ad) })}
 										</button>
+										<button
+											type="button"
+											class="btn min-h-10 rounded-full btn-ghost btn-sm"
+											onclick={() => (confirmId = null)}
+										>
+											{t('cancel')}
+										</button>
 									{:else}
 										<button
 											type="button"
@@ -641,9 +662,14 @@
 							<strong class="mt-1 block text-2xl font-extrabold text-[var(--strong)]"
 								>{tile.value}</strong
 							>
-							<small class={tile.change >= 0 ? 'text-success' : 'text-error'}>
-								{tile.change}% {t('vsPrevious')}
-							</small>
+							{#if tile.change === null}
+								<small class="text-success">{t('newVsPrevious')}</small>
+							{:else}
+								<small class={tile.change >= 0 ? 'text-success' : 'text-error'}>
+									{tile.change > 0 ? '+' : ''}{tile.change}{'unit' in tile ? ' pp' : '%'}
+									{t('vsPrevious')}
+								</small>
+							{/if}
 						</div>
 					{/each}
 				</div>

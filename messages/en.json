@@ -1043,6 +1043,8 @@
 	"litfassVideoHint": "Paste a Telegram channel post URL — litfass resolves the media from the post.",
 	"litfassViews": "views",
 	"litfassViewsSeries": "Views",
+	"litfassNewVsPrevious": "New this period",
+	"litfassCancel": "Cancel",
 	"litfassVsPrevious": "vs previous period",
 	"litfassWeight": "weight",
 	"litfassWeightLabel": "Weight",
