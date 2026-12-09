@@ -93,8 +93,17 @@
 	const trendPct = $derived(
 		weekBefore ? Math.round(((weekNow - weekBefore) / weekBefore) * 100) : weekNow ? 100 : 0
 	);
-	const clickedLinks = $derived(new Set((stats?.top ?? []).map((row) => row.id)));
-	const neverClicked = $derived((links ?? []).filter((link) => !clickedLinks.has(link.id)).length);
+	const clickedLinks = $derived(
+		new Set((stats?.top ?? []).filter((row) => row.clicks > 0).map((row) => row.id))
+	);
+	/** The stats list only the top links (capped at 10 by the data API), so "never clicked" is only certain while that list
+	 * is shorter than its cap (every clicked link is then in it). */
+	const TOP_CAP = 10;
+	const neverClicked = $derived(
+		(stats?.top.length ?? TOP_CAP) < TOP_CAP
+			? (links ?? []).filter((link) => !clickedLinks.has(link.id)).length
+			: 0
+	);
 	/** Stat tiles: numbers only, with an optional second line of context. */
 	const tiles = $derived([
 		{ label: m.fwdTotalLinks(), value: stats?.links, text: '' },
@@ -584,7 +593,7 @@
 										{#if click.address}
 											<span
 												class="block truncate font-mono text-[0.7rem] text-[var(--muted)]"
-												title={click.address}>{maskAddress(click.address)}</span
+												>{maskAddress(click.address)}</span
 											>
 										{/if}
 									</div>
