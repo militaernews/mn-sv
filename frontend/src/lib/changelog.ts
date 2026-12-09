@@ -84,6 +84,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
+				text: 'The Intel map draws its countries and bubbles again, and its top channels show their logos.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
 				text: 'The quick search works fully by keyboard, and filtering tools or docs keeps the cursor in the search field.'
 			},
 			{
