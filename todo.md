@@ -83,6 +83,7 @@ The bot's Python moves out: long-running workers to Rust, small scripts to TypeS
 ## New tools
 
 Ideas for the tools page, each doable fully client-side without external APIs.
+
 - [ ] **Photo metadata scrubber.** Drop an image, show its EXIF (camera, date, GPS) and strip it
       before posting. Channel admins leak coordinates by accident all the time.
 - [ ] **Homoglyph / spoof detector.** Paste a channel name, flag mixed scripts and look-alikes
