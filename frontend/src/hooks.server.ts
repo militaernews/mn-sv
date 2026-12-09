@@ -14,6 +14,13 @@ import { logError, withRequestId } from '#lib/server/core/errorLog.js';
 const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed', '/fwd'];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 
+/** Old Newsmix pages whose content now lives on the shared site; links to them still work. */
+const MOVED: Record<string, string> = {
+	'/newsmix/about': '/about',
+	'/newsmix/privacy-policy': '/legal/privacy',
+	'/newsmix/terms-of-service': '/legal/terms'
+};
+
 /**
  * A fake signed-in viewer for local testing, enabled with MN_DEV_AUTH=<role>
  * (e.g. admin, editor, pro). Only ever active in `vite dev`: `dev` is false in
@@ -38,6 +45,8 @@ function devViewer(role: string): Viewer {
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
+	const moved = MOVED[path.replace(/\/$/, '')];
+	if (moved) redirect(308, moved);
 
 	// Reuse a caller-supplied id when it is well-formed, so logs and traces line up.
 	const supplied = event.request.headers.get('x-request-id') ?? '';

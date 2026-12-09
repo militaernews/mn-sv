@@ -26,10 +26,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
 	{ prefix: '/viz/api', right: null },
 	{ prefix: '/viz/api/history', right: 'history' },
 
-	// Newsmix keeps its avatars, legal pages and public stats reachable without a pass.
+	// Newsmix keeps its avatars and public stats reachable without a pass.
 	{ prefix: '/newsmix/api/avatar', right: null },
-	{ prefix: '/newsmix/privacy-policy', right: null },
-	{ prefix: '/newsmix/terms-of-service', right: null },
 	{ prefix: '/newsmix/stats', right: null },
 	{ prefix: '/newsmix/compare', right: null },
 

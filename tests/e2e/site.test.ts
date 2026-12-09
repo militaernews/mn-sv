@@ -437,10 +437,22 @@ describe('site routes', () => {
 		const pass = accessCookie('pro', 9);
 
 		test('content requires a paid pass', async () => {
-			for (const route of ['/newsmix', '/newsmix/network', '/newsmix/about']) {
+			for (const route of ['/newsmix', '/newsmix/network']) {
 				const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
 				expect(response.status).toBe(302);
 				expect(response.headers.get('location')).toContain('/login?next=');
+			}
+		});
+
+		test('old Newsmix pages point to the shared site', async () => {
+			for (const [from, to] of [
+				['/newsmix/about', '/about'],
+				['/newsmix/privacy-policy', '/legal/privacy'],
+				['/newsmix/terms-of-service', '/legal/terms']
+			]) {
+				const response = await fetch(`${origin}${from}`, { redirect: 'manual' });
+				expect(response.status).toBe(308);
+				expect(response.headers.get('location')).toBe(to);
 			}
 		});
 
@@ -452,7 +464,7 @@ describe('site routes', () => {
 		});
 
 		test('a Pro pass unlocks the content', async () => {
-			for (const route of ['/newsmix', '/newsmix/network', '/newsmix/about']) {
+			for (const route of ['/newsmix', '/newsmix/network']) {
 				const response = await request(route, { headers: { cookie: pass } });
 				expect(response.status).toBe(200);
 			}
