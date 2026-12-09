@@ -6,7 +6,7 @@
 	import IconRefreshCw from '~icons/lucide/refresh-cw';
 	import IconTriangleAlert from '~icons/lucide/triangle-alert';
 	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
 	import Stat from '#lib/admin/Stat.svelte';
@@ -62,7 +62,7 @@
 		if (refreshing) return;
 		refreshing = true;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			refreshing = false;
 		}

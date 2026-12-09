@@ -1,9 +1,6 @@
-import type { Lang } from './projects.js';
-
 export type Theme = 'system' | 'light' | 'dark';
 export const THEMES: Theme[] = ['system', 'light', 'dark'];
 
-const LANG_KEY = 'mn-sv:lang';
 const THEME_KEY = 'mn-sv:theme';
 
 /** Only the WebApp fields the theme needs; the real SDK has many more. */
@@ -18,7 +15,6 @@ interface TelegramThemeApp {
 }
 
 export const prefs = $state({
-	lang: 'de' as Lang,
 	theme: 'system' as Theme,
 	/** Darkness of the current "system" source: Telegram when open there, otherwise the browser. */
 	systemDark: false,
@@ -145,13 +141,6 @@ function applyScheme() {
 export function startPrefs() {
 	if (started) return;
 	started = true;
-	const lang = read(LANG_KEY);
-	prefs.lang =
-		lang === 'de' || lang === 'en'
-			? lang
-			: navigator.language?.toLowerCase().startsWith('de')
-				? 'de'
-				: 'en';
 	const theme = read(THEME_KEY);
 	prefs.theme = theme === 'light' || theme === 'dark' ? theme : 'system';
 	media = matchMedia('(prefers-color-scheme: dark)');
@@ -159,12 +148,6 @@ export function startPrefs() {
 	tg = telegramApp();
 	tg?.onEvent?.('themeChanged', applyScheme);
 	applyScheme();
-}
-
-export function setLang(lang: Lang) {
-	prefs.lang = lang;
-	document.documentElement.lang = lang;
-	write(LANG_KEY, lang);
 }
 
 export function setTheme(theme: Theme) {

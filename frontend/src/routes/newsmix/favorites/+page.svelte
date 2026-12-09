@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import IconHeart from '~icons/lucide/heart';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -32,7 +32,7 @@
 	<div role="alert" class="alert rounded-box alert-warning">
 		<IconCircleAlert class="size-5" aria-hidden="true" />
 		<span class="text-sm">{m.nmLoadError()}</span>
-		<button type="button" class="btn btn-ghost btn-sm" onclick={() => invalidateAll()}>
+		<button type="button" class="btn btn-ghost btn-sm" onclick={() => refreshAll()}>
 			{m.nmRetry()}
 		</button>
 	</div>
