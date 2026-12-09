@@ -130,6 +130,8 @@ export const BRAND_ASSETS: BrandAsset[] = [
 	logo('logo-litfass', 'Litfass', '/img/litfass.svg'),
 	logo('logo-tartaros', 'Tartaros', '/img/tartaros.svg'),
 	logo('logo-ptb-kit', 'PTB kit', '/img/ptb-kit.svg'),
+	logo('logo-converters', 'Converters', '/img/converters.svg'),
+	logo('logo-intel', 'Intel', '/img/intel.svg'),
 	{ ...logo('logo-ww3', 'WW3', '/img/ww3.svg'), width: 64, height: 64 },
 	social('social-mn', 'MilitärNews', '/img/mn-social.svg'),
 	social('social-newsmix', 'Newsmix', '/img/newsmix-social.svg'),
@@ -141,6 +143,8 @@ export const BRAND_ASSETS: BrandAsset[] = [
 	social('social-litfass', 'Litfass', '/img/litfass-social.svg'),
 	social('social-tartaros', 'Tartaros', '/img/tartaros-social.svg'),
 	social('social-ptb-kit', 'PTB kit', '/img/ptb-kit-social.svg'),
+	social('social-converters', 'Converters', '/img/converters-social.svg'),
+	social('social-intel', 'Intel', '/img/intel-social.svg'),
 	...CHANNELS.map((name): BrandAsset => ({
 		id: `channel-${name}`,
 		group: 'channels',

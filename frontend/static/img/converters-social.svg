@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640"><defs>
+	<radialGradient id="screen" cx=".45" cy=".4" r=".7">
+		<stop offset="0" stop-color="#1f6fae"/><stop offset=".55" stop-color="#0c3a6b"/><stop offset="1" stop-color="#061a36"/>
+	</radialGradient>
+	<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+		<feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+	</filter>
+</defs><rect width="1280" height="640" fill="#061a36"/><circle cx="320" cy="320" r="290" fill="url(#screen)"/><circle cx="320" cy="320" r="72.5" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="320" cy="320" r="145.0" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><circle cx="320" cy="320" r="217.5" fill="none" stroke="#5fd0ff" stroke-opacity=".28" stroke-width="2"/><line x1="320" y1="320" x2="610" y2="320" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="320" y1="320" x2="320" y2="610" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="320" y1="320" x2="30" y2="320" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><line x1="320" y1="320" x2="320" y2="30" stroke="#5fd0ff" stroke-opacity="0.3" stroke-width="2"/><circle cx="320" cy="320" r="280.0" fill="none" stroke="#7fdcff" stroke-opacity=".45" stroke-width="6" stroke-dasharray="1.5 12.5"/><circle cx="320" cy="320" r="290" fill="none" stroke="#2ec5ff" stroke-opacity=".7" stroke-width="3"/><g transform="translate(320 320) scale(0.8) translate(-256 -256)" filter="url(#glow)">
+	<rect x="156" y="116" width="200" height="280" rx="28" fill="#04122a" stroke="#bdefff" stroke-width="8"/>
+	<rect x="184" y="146" width="144" height="62" rx="10" fill="#2ec5ff" fill-opacity=".85"/>
+	<g fill="#bdefff">
+		<circle cx="208" cy="248" r="13"/><circle cx="256" cy="248" r="13"/><circle cx="304" cy="248" r="13"/>
+		<circle cx="208" cy="292" r="13"/><circle cx="256" cy="292" r="13"/><circle cx="304" cy="292" r="13"/>
+		<circle cx="208" cy="336" r="13"/><circle cx="256" cy="336" r="13"/><circle cx="304" cy="336" r="13"/>
+	</g>
+	<rect x="194" y="360" width="124" height="18" rx="6" fill="#2ec5ff"/>
+</g><text x="662" y="300" font-family="Noto Sans" font-weight="700" font-size="64" fill="#cfefff">Converters</text><text x="662" y="356" font-family="Noto Sans" font-size="36" fill="#cfefff">Zeitstempel, Koordinaten</text><text x="662" y="402" font-family="Noto Sans" font-size="36" fill="#cfefff">und Links umrechnen</text><text x="662" y="468" font-family="Noto Sans" font-weight="700" font-size="22" fill="#2ec5ff" letter-spacing="1">KLEINE HELFER · DIREKT IM BROWSER</text></svg>
