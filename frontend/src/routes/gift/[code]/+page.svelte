@@ -1,6 +1,6 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import IconGift from '~icons/lucide/gift';
 	import IconCheck from '~icons/lucide/check';
@@ -17,6 +17,14 @@
 	let state = $state<'loading' | 'signin' | 'done' | 'error'>('loading');
 	const loginHref = $derived(`/login?next=${encodeURIComponent(page.url.pathname)}`);
 
+	// Leaving the page cancels the pending redirect.
+	let redirect: ReturnType<typeof setTimeout> | undefined;
+	let alive = true;
+	onDestroy(() => {
+		alive = false;
+		clearTimeout(redirect);
+	});
+
 	onMount(async () => {
 		try {
 			const response = await fetch('/api/gift', {
@@ -31,12 +39,13 @@
 		} catch {
 			state = 'error';
 		}
+		if (!alive) return;
 		if (state === 'done') {
 			void viewer.refresh();
-			setTimeout(() => void goto('/profile'), 1200);
+			redirect = setTimeout(() => void goto('/profile'), 1200);
 		}
 		// Signed out: log in first, then come straight back here to redeem.
-		if (state === 'signin') setTimeout(() => void goto(loginHref, { replace: true }), 1500);
+		if (state === 'signin') redirect = setTimeout(() => void goto(loginHref, { replace: true }), 1500);
 	});
 </script>
 
