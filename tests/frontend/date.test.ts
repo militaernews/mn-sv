@@ -2,6 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { formatDate, formatDateTime } from '#lib/date.js';
 
 describe('formatDate', () => {
+	test('a bare day keeps its date in every time zone', () => {
+		expect(formatDate('2026-12-08')).toBe('08 DEC 2026');
+	});
+
 	test('formats full dates with an uppercase English month', () => {
 		expect(formatDate('28 November 2026')).toBe('28 NOV 2026');
 		expect(formatDate('2026-11-28')).toBe('28 NOV 2026');

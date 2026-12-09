@@ -54,7 +54,13 @@ export function formatDate(value: string | number | Date | null | undefined): st
 			? new Date(value)
 			: new Date(NaN);
 	if (!Number.isNaN(date.getTime())) {
-		return `${String(date.getDate()).padStart(2, '0')} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+		// A bare day ("2026-12-08") is parsed as UTC midnight: read it back in UTC, or it
+		// shows a day early west of Greenwich.
+		const utc = /^\d{4}-\d{2}-\d{2}$/.test(text);
+		const day = utc ? date.getUTCDate() : date.getDate();
+		const month = utc ? date.getUTCMonth() : date.getMonth();
+		const year = utc ? date.getUTCFullYear() : date.getFullYear();
+		return `${String(day).padStart(2, '0')} ${MONTHS[month]} ${year}`;
 	}
 	// Text with a date inside keeps its wording, e.g. "Stand: 28. November 2026".
 	return text
