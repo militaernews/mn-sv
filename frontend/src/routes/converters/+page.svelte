@@ -6,6 +6,7 @@
 	import IconSwap from '~icons/lucide/arrow-left-right';
 	import IconLink from '~icons/lucide/link';
 	import IconTimer from '~icons/lucide/timer';
+	import IconEye from '~icons/lucide/eye';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -19,6 +20,7 @@
 		toDms
 	} from '#lib/coords.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { checkName, type Script } from '#lib/homoglyphs.js';
 	import { reveal } from '#lib/reveal.js';
 	import { localeState } from '#lib/locale.svelte.js';
 
@@ -170,6 +172,17 @@
 			return null;
 		}
 	});
+
+	// ── Name spoof check ─────────────────────────────────────────────────────
+	let spoofName = $state('');
+	const spoof = $derived(checkName(spoofName));
+	const scriptLabel = (script: Script) =>
+		({
+			latin: m.convScriptLatin(),
+			cyrillic: m.convScriptCyrillic(),
+			greek: m.convScriptGreek(),
+			other: m.convScriptOther()
+		})[script];
 </script>
 
 {#key localeState.value}
@@ -478,6 +491,69 @@
 					</div>
 				{:else if urlInput.trim()}
 					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
+				{/if}
+			</section>
+
+			<!-- Name spoof check -->
+			<section
+				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
+				use:reveal={{ y: 16, delay: 160 }}
+				aria-labelledby="conv-spoof"
+			>
+				<h2
+					id="conv-spoof"
+					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+				>
+					<IconEye class="size-5 text-[var(--accent)]" aria-hidden="true" />
+					{m.convSpoofTitle()}
+				</h2>
+				<p class="mt-1 text-sm text-[var(--muted)]">{m.convSpoofText()}</p>
+				<input
+					bind:value={spoofName}
+					class="mt-4 w-full rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm text-[var(--strong)] transition-colors outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+					placeholder={m.convSpoofPlaceholder()}
+					aria-label={m.convSpoofPlaceholder()}
+				/>
+				{#if spoofName.trim()}
+					<dl class="mt-4 grid grid-cols-1 gap-2">
+						<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
+							<dt
+								class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+							>
+								{m.convSpoofSkeleton()}
+							</dt>
+							<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
+								{spoof.skeleton}
+							</dd>
+						</div>
+						<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
+							<dt
+								class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+							>
+								{m.convSpoofScripts()}
+							</dt>
+							<dd class="min-w-0 flex-1 text-sm text-[var(--strong)]">
+								{spoof.scripts.map(scriptLabel).join(' · ') || '–'}
+							</dd>
+						</div>
+					</dl>
+					{#if spoof.mixed}
+						<p
+							class="mt-2 rounded-xl border border-[var(--line)] px-3 py-2 text-sm font-semibold text-[var(--strong)]"
+						>
+							⚠ {m.convSpoofMixed()}
+						</p>
+					{/if}
+					{#if spoof.invisible.length}
+						<p
+							class="mt-2 rounded-xl border border-[var(--line)] px-3 py-2 text-sm font-semibold text-[var(--strong)]"
+						>
+							⚠ {m.convSpoofInvisible({ chars: spoof.invisible.join(', ') })}
+						</p>
+					{/if}
+					{#if !spoof.mixed && !spoof.invisible.length}
+						<p class="mt-2 text-sm text-[var(--muted)]">{m.convSpoofClean()}</p>
+					{/if}
 				{/if}
 			</section>
 		</div>
