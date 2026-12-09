@@ -668,7 +668,20 @@ export async function channelHistory(channelId?: number): Promise<HistoryMonth[]
 		channelId ? { channelId } : {}
 	);
 	return (r.months ?? [])
-		.map((row) => ({ month: int(row.month), posts: int(row.posts) }))
+		.map((row) => {
+			const media = row.media as { text?: number; image?: number; video?: number } | undefined;
+			return {
+				month: int(row.month),
+				posts: int(row.posts),
+				media: media
+					? {
+							text: int(media.text ?? 0),
+							image: int(media.image ?? 0),
+							video: int(media.video ?? 0)
+						}
+					: null
+			};
+		})
 		.filter((row) => row.month > 0)
 		.sort((a, b) => a.month - b.month);
 }

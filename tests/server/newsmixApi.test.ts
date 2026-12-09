@@ -161,7 +161,7 @@ describe('Newsmix data API client', () => {
 	test('reads a channel history oldest first and drops empty months', async () => {
 		mockApi({
 			months: [
-				{ month: 1706745600, posts: 14 },
+				{ month: 1706745600, posts: 14, media: { text: 7, image: 4, video: 3 } },
 				{ month: 1704067200, posts: 8 },
 				{ month: 0, posts: 3 },
 				{ month: 1711929600, posts: null }
@@ -172,9 +172,9 @@ describe('Newsmix data API client', () => {
 		expect(calls[0].url).toContain('/newsmix/history?');
 		expect(calls[0].url).toContain('channelId=42');
 		expect(months).toEqual([
-			{ month: 1704067200, posts: 8 },
-			{ month: 1706745600, posts: 14 },
-			{ month: 1711929600, posts: 0 }
+			{ month: 1704067200, posts: 8, media: null },
+			{ month: 1706745600, posts: 14, media: { text: 7, image: 4, video: 3 } },
+			{ month: 1711929600, posts: 0, media: null }
 		]);
 	});
 

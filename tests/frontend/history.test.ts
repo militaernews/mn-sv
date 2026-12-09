@@ -3,6 +3,7 @@ import {
 	barHeight,
 	historyRange,
 	historyTotal,
+	mediaSegments,
 	monthLabel,
 	yearTicks
 } from '#lib/newsmix/history.js';
@@ -49,5 +50,22 @@ describe('history strip', () => {
 			{ year: 2026, index: 4 }
 		]);
 		expect(yearTicks([])).toEqual([]);
+	});
+
+	test('splits a month into media shares', () => {
+		expect(mediaSegments({ month: 0, posts: 10, media: { text: 5, image: 3, video: 2 } })).toEqual([
+			{ key: 'text', share: 0.5 },
+			{ key: 'image', share: 0.3 },
+			{ key: 'video', share: 0.2 }
+		]);
+		// Nothing to draw without a split, or when every kind is zero.
+		expect(mediaSegments({ month: 0, posts: 10 })).toEqual([]);
+		expect(mediaSegments({ month: 0, posts: 0, media: { text: 0, image: 0, video: 0 } })).toEqual(
+			[]
+		);
+		// Only the kinds that occur.
+		expect(mediaSegments({ month: 0, posts: 4, media: { text: 4, image: 0, video: 0 } })).toEqual([
+			{ key: 'text', share: 1 }
+		]);
 	});
 });
