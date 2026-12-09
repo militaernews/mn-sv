@@ -49,6 +49,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
+				text: 'Tool rows on the home page line their icon up beside the text again.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Every tool in the Tools menu shows its icon.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
 				text: 'Pages load lighter: the docs are fetched only when the quick search opens.'
 			},
 			{
