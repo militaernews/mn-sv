@@ -3,7 +3,7 @@
 	import IconCornerDownLeft from '~icons/lucide/corner-down-left';
 	import IconFileText from '~icons/lucide/file-text';
 	import IconWrench from '~icons/lucide/wrench';
-	import { goto } from '$app/navigation';
+	import { openHref } from './navigate.js';
 	import { PROJECTS } from './projects.js';
 	import type { DocMeta } from './docsMeta.js';
 	import { localeState } from './locale.svelte.js';
@@ -51,6 +51,15 @@
 		return list.slice(0, 14);
 	});
 
+	const kindLabel = (item: Item) =>
+		item.kind === 'doc'
+			? m.navDocs()
+			: item.meta === 'bot'
+				? m.uiBotsTitle()
+				: item.meta === 'game'
+					? m.uiGamesTitle()
+					: m.uiToolsTitle();
+
 	function show() {
 		loadDocs();
 		open = true;
@@ -65,7 +74,8 @@
 
 	function go(item: Item) {
 		hide();
-		goto(item.href);
+		// Bots, games and code live on other sites; goto() only handles this one.
+		void openHref(item.href);
 	}
 
 	function onWindowKeydown(e: KeyboardEvent) {
@@ -93,16 +103,6 @@
 		}
 	}
 
-	function isTypingTarget(target: EventTarget | null) {
-		const tag = (target as HTMLElement | null)?.tagName?.toLowerCase();
-		return (
-			tag === 'input' ||
-			tag === 'textarea' ||
-			tag === 'select' ||
-			!!(target as HTMLElement | null)?.isContentEditable
-		);
-	}
-
 	$effect(() => {
 		// keep active in range
 		if (active >= items.length) active = Math.max(0, items.length - 1);
@@ -126,7 +126,6 @@
 			aria-label={m.cmdPalette()}
 			tabindex="-1"
 			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => e.stopPropagation()}
 		>
 			<label class="cp-input-row">
 				<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
@@ -135,6 +134,7 @@
 					bind:value={q}
 					type="text"
 					placeholder={m.cmdPalettePlaceholder()}
+					aria-label={m.cmdPalettePlaceholder()}
 					class="cp-input"
 					oninput={() => (active = 0)}
 				/>
@@ -164,7 +164,7 @@
 								<span class="cp-title">{item.title}</span>
 								<span class="cp-text">{item.text}</span>
 							</span>
-							<span class="cp-meta">{item.kind === 'doc' ? m.navDocs() : item.meta}</span>
+							<span class="cp-meta">{kindLabel(item)}</span>
 						</button>
 					{/each}
 				{/if}
