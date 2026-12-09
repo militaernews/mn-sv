@@ -1231,51 +1231,6 @@
 </div>
 
 <style>
-	/* Community palette, stepped separately for light and dark surfaces. */
-	.network {
-		--nm-c1: #257de0;
-		--nm-c2: #f47230;
-		--nm-c3: #00b894;
-		--nm-c4: #f2a600;
-		--nm-c5: #ee7fac;
-		--nm-c6: #008a17;
-		--nm-c7: #6a4ce2;
-		--nm-c8: #ec4647;
-		--nm-other: #9aa3ad;
-		--nm-link: var(--ink);
-		--nm-in: #0a7fbf;
-		--nm-out: #d9480f;
-	}
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme]):not([data-tg-theme='light'])) .network {
-			--nm-c1: #338ced;
-			--nm-c2: #e76624;
-			--nm-c3: #00a888;
-			--nm-c4: #d28e05;
-			--nm-c5: #e24d8b;
-			--nm-c6: #0aac23;
-			--nm-c7: #9887ef;
-			--nm-c8: #eb6263;
-			--nm-other: #6b7785;
-			--nm-in: #2ec5ff;
-			--nm-out: #ff8a4c;
-		}
-	}
-	:global(:root[data-theme='dark']) .network,
-	:global(:root[data-tg-theme='dark']:not([data-theme='light'])) .network {
-		--nm-c1: #338ced;
-		--nm-c2: #e76624;
-		--nm-c3: #00a888;
-		--nm-c4: #d28e05;
-		--nm-c5: #e24d8b;
-		--nm-c6: #0aac23;
-		--nm-c7: #9887ef;
-		--nm-c8: #eb6263;
-		--nm-other: #6b7785;
-		--nm-in: #2ec5ff;
-		--nm-out: #ff8a4c;
-	}
-
 	/* A fixed-height drawing box; the camera takes its shape, so nothing is letterboxed. */
 	.map {
 		height: min(calc(100vw + 3rem), 62svh);
