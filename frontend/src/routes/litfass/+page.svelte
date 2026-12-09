@@ -722,7 +722,7 @@
 				<section class="mt-4 {card}">
 					<h2 class="font-bold text-[var(--strong)]">{t('funnel')}</h2>
 					<div class="mt-3 grid gap-3">
-						{#each [{ label: t('views'), value: stats.totals.view }, { label: `${t('clicks')} · ${stats.ctr}% CTR`, value: stats.totals.click }, { label: t('rewardSeries'), value: stats.totals.reward }] as step (step.label)}
+						{#each [{ label: t('views'), value: stats.totals.view }, { label: `${t('clicks')} · ${stats.ctr}% ${t('ctr')}`, value: stats.totals.click }, { label: t('rewardSeries'), value: stats.totals.reward }] as step (step.label)}
 							<div>
 								<div class="flex justify-between text-sm">
 									<span class="text-[var(--muted)]">{step.label}</span>
@@ -786,7 +786,8 @@
 							<tbody>
 								{#each [...stats.series].reverse().slice(0, 14) as day (day.day)}
 									<tr
-										><td>{day.day}</td><td>{day.view}</td><td>{day.click}</td><td>{day.reward}</td
+										><td>{day.day}</td><td>{number(day.view)}</td><td>{number(day.click)}</td><td
+											>{number(day.reward)}</td
 										></tr
 									>
 								{/each}
