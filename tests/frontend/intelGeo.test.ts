@@ -79,6 +79,19 @@ describe('countryCentroid', () => {
 		expect(lat).toBeGreaterThan(47);
 		expect(lat).toBeLessThan(56);
 	});
+
+	test('ignores far-away parts of a country', () => {
+		const [usLon, usLat] = countryCentroid(findCountry('United States of America')!);
+		expect(usLon).toBeGreaterThan(-125);
+		expect(usLon).toBeLessThan(-66);
+		expect(usLat).toBeGreaterThan(25);
+		expect(usLat).toBeLessThan(49);
+		const [frLon, frLat] = countryCentroid(findCountry('France')!);
+		expect(frLon).toBeGreaterThan(-5);
+		expect(frLon).toBeLessThan(8);
+		expect(frLat).toBeGreaterThan(42);
+		expect(frLat).toBeLessThan(51);
+	});
 });
 
 describe('bubbleRadius', () => {
