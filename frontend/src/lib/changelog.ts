@@ -38,6 +38,52 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-09',
+		title: 'A name spoof check and a round of fixes',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The converters check a channel name for look-alike letters from other scripts and invisible characters.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Pages load lighter: the docs are fetched only when the quick search opens.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Cards lift and tilt on hover again after their entrance animation, with the same feel on fast screens.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Score bars and the history strip on channel and stats pages show their colours again.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'The large network table is built only once you open it.'
+			},
+			{
+				scope: 'fwd',
+				kind: 'fixed',
+				text: '“Never clicked” no longer counts links that were clicked, and visitor addresses stay masked.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'litfass: the Live filter shows only running adverts, CTR changes are in points, and deletes can be cancelled.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Intel map bubbles sit on the country itself, not between its far-flung parts.'
+			}
+		]
+	},
+	{
 		date: '2026-12-08',
 		title: 'Readable channel names and visible sort figures',
 		changes: [
