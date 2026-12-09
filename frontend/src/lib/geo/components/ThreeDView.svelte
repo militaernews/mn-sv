@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import * as maplibregl from 'maplibre-gl';
 	import 'maplibre-gl/dist/maplibre-gl.css';
+	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 	import IconDismiss from '~icons/lucide/x';
 
 	let { lat, lng, zoom, onClose }: { lat: number; lng: number; zoom: number; onClose: () => void } =
@@ -11,6 +12,8 @@
 	let note = $state('');
 
 	onMount(() => {
+		// See #lib/maplibre.ts: the bundled build needs the worker URL set by hand.
+		maplibregl.setWorkerUrl(workerUrl);
 		const map = new maplibregl.Map({
 			container,
 			style: 'https://tiles.openfreemap.org/styles/liberty',
