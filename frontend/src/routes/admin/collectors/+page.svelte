@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { untrack } from 'svelte';
 	import IconRadar from '~icons/lucide/radar';
 	import IconHistory from '~icons/lucide/history';
 	import IconListTree from '~icons/lucide/list-tree';
@@ -47,6 +48,14 @@
 			: 1
 	);
 	const number = new Intl.NumberFormat('en-US');
+
+	// Paging or filtering swaps the rows; drop picks that are no longer shown so a
+	// bulk action never touches channels the admin cannot see.
+	$effect(() => {
+		const shown = new Set(pageIds);
+		const kept = untrack(() => selected).filter((id) => shown.has(id));
+		if (kept.length !== untrack(() => selected).length) selected = kept;
+	});
 
 	function toggleAll(event: Event) {
 		selected = (event.currentTarget as HTMLInputElement).checked ? [...pageIds] : [];
