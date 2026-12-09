@@ -24,19 +24,38 @@ export function countryPath(shape: CountryShape): string {
 	return shape.rings.map(ringPath).join('');
 }
 
-/** Rough centre of a country: the mean of its ring points. */
-export function countryCentroid(shape: CountryShape): [number, number] {
-	let lon = 0;
-	let lat = 0;
-	let count = 0;
-	for (const ring of shape.rings) {
-		for (const [x, y] of ring) {
-			lon += x;
-			lat += y;
-			count++;
-		}
+/** Signed area and area centroid of one ring (shoelace formula, in degrees). */
+function ringCentroid(ring: [number, number][]): { area: number; x: number; y: number } {
+	let area = 0;
+	let x = 0;
+	let y = 0;
+	for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+		const [x0, y0] = ring[j];
+		const [x1, y1] = ring[i];
+		const cross = x0 * y1 - x1 * y0;
+		area += cross;
+		x += (x0 + x1) * cross;
+		y += (y0 + y1) * cross;
 	}
-	return count ? [lon / count, lat / count] : [0, 0];
+	area /= 2;
+	return area ? { area, x: x / (6 * area), y: y / (6 * area) } : { area: 0, x: 0, y: 0 };
+}
+
+/** Centre of a country's largest part, so overseas territories and islands (Alaska,
+ * French Guiana) do not pull it out to sea. */
+export function countryCentroid(shape: CountryShape): [number, number] {
+	let best: { area: number; x: number; y: number } | null = null;
+	for (const ring of shape.rings) {
+		if (ring.length < 3) continue;
+		const centre = ringCentroid(ring);
+		if (!best || Math.abs(centre.area) > Math.abs(best.area)) best = centre;
+	}
+	if (best && best.area) return [best.x, best.y];
+	// Degenerate shapes: fall back to the mean of the points.
+	const points = shape.rings.flat();
+	if (!points.length) return [0, 0];
+	const sum = points.reduce((acc, [x, y]) => [acc[0] + x, acc[1] + y], [0, 0]);
+	return [sum[0] / points.length, sum[1] / points.length];
 }
 
 /** Lowercase, accent-free, punctuation-free name for matching. */
