@@ -31,45 +31,53 @@
 
 	let awaitingBot = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	/** Bumped on every start and stop, so a poll still in flight knows it is stale. */
+	let generation = 0;
 
 	function stopWaiting() {
+		generation++;
 		clearTimeout(timer);
 		awaitingBot = false;
 	}
 
 	/** Poll for the session the bot creates; back off gently and give up after ~2 minutes. */
-	function startWaiting() {
+	function startWaiting(polls = 0) {
 		stopWaiting();
 		awaitingBot = true;
-		let polls = 0;
+		const run = generation;
 		const poll = async () => {
 			try {
 				await viewer.refresh();
+				if (run !== generation) return;
 				if (viewer.signedIn) {
-					awaitingBot = false;
-					await goto(next, { invalidateAll: true });
+					stopWaiting();
+					await goto(next, { refreshAll: true });
 					return;
 				}
 			} catch {
 				// Keep waiting; a dropped poll is not a failed login.
 			}
-			if (++polls >= 40 || !awaitingBot) return stopWaiting();
+			if (run !== generation) return;
+			if (++polls >= 40) return stopWaiting();
 			timer = setTimeout(poll, polls < 10 ? 2000 : 4000);
 		};
-		timer = setTimeout(poll, 2000);
+		timer = setTimeout(poll, polls ? 0 : 2000);
+		pollCount = () => polls;
 	}
+	let pollCount = () => 0;
 
 	onMount(() => {
 		params = new URLSearchParams(window.location.search);
 		document.cookie = `mn-next=${encodeURIComponent(next)}; path=/; max-age=600; SameSite=Lax`;
 		// Coming back from the Telegram app: check right away instead of waiting for the next poll.
 		const onVisible = () => {
-			if (awaitingBot && document.visibilityState === 'visible') startWaiting();
+			// Keeps the poll count, so returning to the tab does not extend the time limit.
+			if (awaitingBot && document.visibilityState === 'visible') startWaiting(pollCount() || 1);
 		};
 		document.addEventListener('visibilitychange', onVisible);
 		return () => {
 			document.removeEventListener('visibilitychange', onVisible);
-			clearTimeout(timer);
+			stopWaiting();
 		};
 	});
 </script>
@@ -115,7 +123,7 @@
 							href={botLink}
 							target="_blank"
 							rel="noopener noreferrer"
-							onclick={startWaiting}
+							onclick={() => startWaiting()}
 							class="login-button login-telegram"
 						>
 							<svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
