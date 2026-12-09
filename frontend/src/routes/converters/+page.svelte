@@ -43,9 +43,11 @@
 		if (!raw) return null;
 		const n = Number(raw);
 		if (!Number.isFinite(n)) return null;
-		// Seconds since 1970 are ~1e9 today, milliseconds ~1e12.
-		const date = new Date(Math.abs(n) >= 1e12 ? n : n * 1000);
-		return Number.isNaN(date.getTime()) ? null : date;
+		// Seconds since 1970 are ~1e9 today, milliseconds ~1e12; 1e11 splits them
+		// (year 5138 in seconds, 1973 in milliseconds).
+		const date = new Date(Math.abs(n) >= 1e11 ? n : n * 1000);
+		const year = date.getUTCFullYear();
+		return Number.isNaN(date.getTime()) || year < 1 || year > 9999 ? null : date;
 	});
 	const timeRows = $derived.by(() => {
 		const date = parsed;

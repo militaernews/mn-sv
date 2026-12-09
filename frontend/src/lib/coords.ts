@@ -12,7 +12,8 @@ const EARTH_KM = 6371.0088;
 /**
  * Parse a coordinate pair. Accepts decimal degrees (`52.52, 13.405`,
  * `52.52 13.405`, comma decimals) and degrees/minutes/seconds with a
- * hemisphere letter on each part (`52°31′12″ N 13°24′18″ E`).
+ * hemisphere letter before or after each part (`52°31′12″ N 13°24′18″ E`,
+ * `N 52°31′12″ E 13°24′18″`).
  * Returns null for empty, unreadable or out-of-range input.
  */
 export function parseLatLon(text: string): LatLon | null {
@@ -26,30 +27,39 @@ export function parseLatLon(text: string): LatLon | null {
 		const lon = Number(pair[2].replace(',', '.'));
 		return valid(lat, lon) ? { lat, lon } : null;
 	}
-	// Degrees/minutes/seconds, each part optionally followed by a hemisphere.
-	const part =
-		/(\d+(?:[.,]\d+)?)\s*[°d]?\s*(?:(\d+(?:[.,]\d+)?)\s*['′m]?\s*)?(?:(\d+(?:[.,]\d+)?)\s*["″s]?\s*)?([NSEWnsew])/g;
-	const found: number[] = [];
-	let match: RegExpExecArray | null;
-	while ((match = part.exec(raw)) && found.length < 2) {
-		const deg = Number(match[1].replace(',', '.'));
-		const min = Number((match[2] ?? '0').replace(',', '.'));
-		const sec = Number((match[3] ?? '0').replace(',', '.'));
-		let value = deg + min / 60 + sec / 3600;
-		if (/[SW]/i.test(match[4])) value = -value;
-		found.push(value);
+	// Degrees/minutes/seconds, each part with a hemisphere letter before or after it.
+	// The letters decide the axis, so `13°E 52°N` reads the same as `52°N 13°E`.
+	const num = String.raw`(\d+(?:[.,]\d+)?)`;
+	const dms = String.raw`${num}\s*[°d]?\s*(?:${num}\s*['′m]?\s*)?(?:${num}\s*["″s]?\s*)?`;
+	const part = new RegExp(String.raw`([NSEW])\s*${dms}|${dms}([NSEW])`, 'gi');
+	let lat: number | null = null;
+	let lon: number | null = null;
+	for (const match of raw.matchAll(part)) {
+		const before = match[1] !== undefined;
+		const [d, m, s] = before ? match.slice(2, 5) : match.slice(5, 8);
+		const hemi = (before ? match[1] : match[8]).toUpperCase();
+		const n = (t: string | undefined) => Number((t ?? '0').replace(',', '.'));
+		let value = n(d) + n(m) / 60 + n(s) / 3600;
+		if (hemi === 'S' || hemi === 'W') value = -value;
+		if (hemi === 'N' || hemi === 'S') {
+			if (lat !== null) return null;
+			lat = value;
+		} else {
+			if (lon !== null) return null;
+			lon = value;
+		}
 	}
-	return found.length === 2 && valid(found[0], found[1]) ? { lat: found[0], lon: found[1] } : null;
+	return lat !== null && lon !== null && valid(lat, lon) ? { lat, lon } : null;
 }
 
 /** Format one part of a coordinate as degrees, minutes, seconds and hemisphere. */
 export function toDms(value: number, axis: 'lat' | 'lon'): string {
 	const hemi = axis === 'lat' ? (value >= 0 ? 'N' : 'S') : value >= 0 ? 'E' : 'W';
-	const abs = Math.abs(value);
-	const deg = Math.floor(abs);
-	const minFloat = (abs - deg) * 60;
-	const min = Math.floor(minFloat);
-	const sec = ((minFloat - min) * 60).toFixed(1);
+	// Round once, in tenths of a second, so 59.96″ carries over instead of showing 60.0″.
+	const tenths = Math.round(Math.abs(value) * 36000);
+	const deg = Math.floor(tenths / 36000);
+	const min = Math.floor((tenths % 36000) / 600);
+	const sec = ((tenths % 600) / 10).toFixed(1);
 	return `${deg}° ${min}′ ${sec}″ ${hemi}`;
 }
 

@@ -33,6 +33,20 @@ describe('parseLatLon', () => {
 		expect(got!.lon).toBeCloseTo(-151.21, 2);
 	});
 
+	test('reads hemisphere letters before the numbers and in either order', () => {
+		const before = parseLatLon('N 52°31′12″ E 13°24′18″');
+		expect(before!.lat).toBeCloseTo(52.52, 2);
+		expect(before!.lon).toBeCloseTo(13.405, 2);
+		const swapped = parseLatLon('13°24′18″ E 52°31′12″ N');
+		expect(swapped!.lat).toBeCloseTo(52.52, 2);
+		expect(swapped!.lon).toBeCloseTo(13.405, 2);
+		expect(parseLatLon('52 31 12 S 13 24 18 W')!.lat).toBeCloseTo(-52.52, 2);
+	});
+
+	test('rejects two parts on the same axis', () => {
+		expect(parseLatLon('52° N 13° N')).toBeNull();
+	});
+
 	test('rejects empty, unreadable and out-of-range input', () => {
 		expect(parseLatLon('')).toBeNull();
 		expect(parseLatLon('nonsense')).toBeNull();
@@ -48,6 +62,10 @@ describe('toDms', () => {
 		expect(toDms(13.405, 'lon')).toBe('13° 24′ 18.0″ E');
 		expect(toDms(-33.865, 'lat')).toBe('33° 51′ 54.0″ S');
 		expect(toDms(-151.21, 'lon')).toBe('151° 12′ 36.0″ W');
+	});
+
+	test('carries rounded seconds instead of showing 60″', () => {
+		expect(toDms(10.99999, 'lat')).toBe('11° 0′ 0.0″ N');
 	});
 });
 
