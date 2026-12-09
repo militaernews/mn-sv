@@ -1422,6 +1422,7 @@
 	"nmFieldRegionMulti": "Ein oder mehrere Länder. Das erste ist das Hauptland.",
 	"statsCategories": "Kategorien",
 	"statsOfficial": "{count} offizielle Kanäle",
+	"nmFactualityAnchor": "faktentreue-bewertung",
 	"nmEngHowAnchor": "so-werden-die-zahlen-gemessen",
 	"convTitle": "Umrechner",
 	"convLead": "Kleine Helfer für den Alltag: Zeitstempel und Koordinaten umrechnen, Tracking-Anhänge aus Links entfernen. Alles läuft im Browser, nichts wird gesendet.",
