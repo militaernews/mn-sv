@@ -45,13 +45,21 @@
 	const stats = $derived(
 		data.overview
 			? [
-					{ key: 'sources', label: m.intelSources(), value: full(data.overview.sources.total, locale) },
+					{
+						key: 'sources',
+						label: m.intelSources(),
+						value: full(data.overview.sources.total, locale)
+					},
 					{
 						key: 'active',
 						label: m.intelActiveSources(),
 						value: full(data.overview.sources.active, locale)
 					},
-					{ key: 'regions', label: m.intelRegions(), value: full(data.overview.regions.length, locale) },
+					{
+						key: 'regions',
+						label: m.intelRegions(),
+						value: full(data.overview.regions.length, locale)
+					},
 					{
 						key: 'languages',
 						label: m.intelLanguages(),

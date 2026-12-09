@@ -167,8 +167,7 @@
 		return ads
 			.filter(
 				(ad) =>
-					status === 'all' ||
-					(status === 'paused' ? Boolean(ad.paused) : adState(ad) === 'live')
+					status === 'all' || (status === 'paused' ? Boolean(ad.paused) : adState(ad) === 'live')
 			)
 			.filter(
 				(ad) =>
