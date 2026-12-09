@@ -1,6 +1,7 @@
 <script lang="ts">
 	/** The advert form in sections (link, texts, look, settings), so the wizard can show one
 	 * step at a time and the editor all of them. */
+	import { untrack } from 'svelte';
 	import IconSparkles from '~icons/lucide/sparkles';
 	import IconLink from '~icons/lucide/link';
 	import IconLanguages from '~icons/lucide/languages';
@@ -14,6 +15,7 @@
 		PLACEMENTS,
 		PLACEMENT_ICONS,
 		STYLE_PRESETS,
+		hasAb,
 		presetColours,
 		presetOf,
 		type Draft,
@@ -29,6 +31,8 @@
 	}: { draft: Draft; sections?: Section[]; errors?: DraftErrors } = $props();
 
 	const show = (name: Section) => sections.includes(name);
+	// The A/B variant fields stay folded until wanted (or until the draft has some).
+	let abOpen = $state(untrack(() => hasAb(draft)));
 	const capital = (key: string) => key[0].toUpperCase() + key.slice(1);
 	const LANGS = [
 		{ key: 'en', legend: 'englishText' },
@@ -108,6 +112,50 @@
 	{/if}
 {/snippet}
 
+{#snippet textFields(key: 'en' | 'de' | 'ab', legend: string)}
+	<fieldset class="group">
+		<legend>{legend}</legend>
+		<div class="grid gap-3 sm:grid-cols-[1fr_1.6fr_0.8fr]">
+			<label class="field">
+				{t('titleLabel')}{key === 'en' ? ' *' : ''}
+				<input
+					class="input-lf"
+					class:invalid={problemOf(`${key}.title`)}
+					aria-invalid={Boolean(problemOf(`${key}.title`))}
+					aria-describedby="lf-err-{key}-title"
+					bind:value={draft[key].title}
+					maxlength="60"
+				/>
+				{@render problem(`lf-err-${key}-title`, problemOf(`${key}.title`))}
+			</label>
+			<label class="field">
+				{t('bodyLabel')}{key === 'en' ? ' *' : ''}
+				<input
+					class="input-lf"
+					class:invalid={problemOf(`${key}.body`)}
+					aria-invalid={Boolean(problemOf(`${key}.body`))}
+					aria-describedby="lf-err-{key}-body"
+					bind:value={draft[key].body}
+					maxlength="200"
+				/>
+				{@render problem(`lf-err-${key}-body`, problemOf(`${key}.body`))}
+			</label>
+			<label class="field">
+				{t('buttonLabel')}{key === 'en' ? ' *' : ''}
+				<input
+					class="input-lf"
+					class:invalid={problemOf(`${key}.cta`)}
+					aria-invalid={Boolean(problemOf(`${key}.cta`))}
+					aria-describedby="lf-err-{key}-cta"
+					bind:value={draft[key].cta}
+					maxlength="30"
+				/>
+				{@render problem(`lf-err-${key}-cta`, problemOf(`${key}.cta`))}
+			</label>
+		</div>
+	</fieldset>
+{/snippet}
+
 <div class="space-y-4">
 	{#if show('link')}
 		<section class="lf-panel" aria-labelledby="lf-sec-link">
@@ -176,49 +224,22 @@
 		<section class="lf-panel" aria-labelledby="lf-sec-texts">
 			{@render heading('lf-sec-texts', IconLanguages, t('sectionTexts'), t('sectionTextsHint'))}
 			<div class="space-y-4">
-				{#each LANGS as lang (lang.key)}
-					<fieldset class="group">
-						<legend>{t(lang.legend)}</legend>
-						<div class="grid gap-3 sm:grid-cols-[1fr_1.6fr_0.8fr]">
-							<label class="field">
-								{t('titleLabel')}{lang.key === 'en' ? ' *' : ''}
-								<input
-									class="input-lf"
-									class:invalid={problemOf(`${lang.key}.title`)}
-									aria-invalid={Boolean(problemOf(`${lang.key}.title`))}
-									aria-describedby="lf-err-{lang.key}-title"
-									bind:value={draft[lang.key].title}
-									maxlength="60"
-								/>
-								{@render problem(`lf-err-${lang.key}-title`, problemOf(`${lang.key}.title`))}
-							</label>
-							<label class="field">
-								{t('bodyLabel')}{lang.key === 'en' ? ' *' : ''}
-								<input
-									class="input-lf"
-									class:invalid={problemOf(`${lang.key}.body`)}
-									aria-invalid={Boolean(problemOf(`${lang.key}.body`))}
-									aria-describedby="lf-err-{lang.key}-body"
-									bind:value={draft[lang.key].body}
-									maxlength="200"
-								/>
-								{@render problem(`lf-err-${lang.key}-body`, problemOf(`${lang.key}.body`))}
-							</label>
-							<label class="field">
-								{t('buttonLabel')}{lang.key === 'en' ? ' *' : ''}
-								<input
-									class="input-lf"
-									class:invalid={problemOf(`${lang.key}.cta`)}
-									aria-invalid={Boolean(problemOf(`${lang.key}.cta`))}
-									aria-describedby="lf-err-{lang.key}-cta"
-									bind:value={draft[lang.key].cta}
-									maxlength="30"
-								/>
-								{@render problem(`lf-err-${lang.key}-cta`, problemOf(`${lang.key}.cta`))}
-							</label>
-						</div>
-					</fieldset>
+				{#each LANGS.filter((lang) => lang.key !== 'ab') as lang (lang.key)}
+					{@render textFields(lang.key, t(lang.legend))}
 				{/each}
+
+				<div class="rounded-2xl border border-dashed border-[var(--line)] p-3">
+					<label class="check">
+						<input type="checkbox" class="toggle toggle-sm" bind:checked={abOpen} />
+						{t('abToggle')}
+					</label>
+					<p class="mt-1 text-xs text-[var(--muted)]">{t('abHint')}</p>
+					{#if abOpen}
+						<div class="mt-3">
+							{@render textFields('ab', t('abVariant'))}
+						</div>
+					{/if}
+				</div>
 			</div>
 		</section>
 	{/if}
