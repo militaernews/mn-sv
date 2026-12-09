@@ -295,6 +295,8 @@
 		return kept;
 	});
 
+	let tableOpen = $state(false);
+
 	// Search
 	const matches = $derived.by(() => {
 		const terms = fold(query).split(/\s+/).filter(Boolean);
@@ -311,6 +313,7 @@
 	const MIN_ZOOM = 0.12;
 	const MAX_OUT = 1.5;
 	let animation = 0;
+	$effect(() => () => cancelAnimationFrame(animation));
 	function moveTo(target: { x: number; y: number; w: number; h: number }) {
 		fitted = false;
 		cancelAnimationFrame(animation);
@@ -1186,8 +1189,10 @@
 		</div>
 	{/if}
 
-	<details class="tg-panel mt-4 p-4">
+	<details class="tg-panel mt-4 p-4" bind:open={tableOpen}>
 		<summary class="cursor-pointer text-sm font-semibold">{m.nmNetTable()}</summary>
+		<!-- Every node gets a row, so the table is only built once it is opened. -->
+		{#if tableOpen}
 		<div class="mt-3 overflow-x-auto">
 			<table class="table table-xs">
 				<thead>
@@ -1227,6 +1232,7 @@
 				</tbody>
 			</table>
 		</div>
+		{/if}
 	</details>
 </div>
 
