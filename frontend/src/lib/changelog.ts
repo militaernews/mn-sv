@@ -42,6 +42,11 @@ export const CHANGELOG: Release[] = [
 		title: 'A name spoof check and a round of fixes',
 		changes: [
 			{
+				scope: 'litfass',
+				kind: 'fixed',
+				text: 'The advert form checks every field as you go and lists what to fix, instead of one message at the bottom.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Converters and Intel now have their own logos, on the site and in the brand assets.'
