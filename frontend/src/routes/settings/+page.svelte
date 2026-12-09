@@ -17,10 +17,11 @@
 	const title = $derived(s('settingsTitle'));
 	const description = $derived(s('settingsDescription'));
 	const ICON: Record<Theme, Component> = { system: IconMonitor, light: IconSun, dark: IconMoon };
-	const HINT: Record<Theme, string> = {
-		system: s('themeSystemHint'),
-		light: s('themeLightHint'),
-		dark: s('themeDarkHint')
+	// Looked up while rendering, so the hints follow a language switch.
+	const HINT_KEY: Record<Theme, string> = {
+		system: 'themeSystemHint',
+		light: 'themeLightHint',
+		dark: 'themeDarkHint'
 	};
 	const option = 'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors';
 	const active = 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--strong)]';
@@ -61,7 +62,7 @@
 							<span class="block text-sm font-bold"
 								>{s(`theme${theme[0].toUpperCase()}${theme.slice(1)}`)}</span
 							>
-							<span class="block text-xs text-[var(--muted)]">{HINT[theme]}</span>
+							<span class="block text-xs text-[var(--muted)]">{s(HINT_KEY[theme])}</span>
 						</span>
 						{#if prefs.theme === theme}
 							<IconCheck class="ml-auto size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
