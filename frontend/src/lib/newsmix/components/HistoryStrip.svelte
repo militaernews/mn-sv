@@ -7,6 +7,7 @@
 		barHeight,
 		historyRange,
 		historyTotal,
+		mediaSegments,
 		monthLabel,
 		yearTicks
 	} from '#lib/newsmix/history.js';
@@ -48,13 +49,25 @@
 			onpointerleave={() => (hovered = null)}
 		>
 			{#each months as row, index (row.month)}
+				{@const segments = mediaSegments(row)}
 				<li
-					class="min-w-[3px] flex-1 rounded-t-sm"
+					class="flex min-w-[3px] flex-1 flex-col-reverse overflow-hidden rounded-t-sm"
 					style:height="{barHeight(row.posts, max)}px"
 					style:--delay="{Math.min(index, 48) * 10}ms"
 					title="{label(row.month)}: {full(row.posts, locale)}"
 					onpointerenter={() => (hovered = index)}
 				>
+					{#each segments as segment (segment.key)}
+						<span
+							class="w-full"
+							style:flex-grow={segment.share}
+							style:background="var(--nm-{segment.key === 'text'
+								? 'c1'
+								: segment.key === 'image'
+									? 'c3'
+									: 'c2'})"
+						></span>
+					{/each}
 					<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
 				</li>
 			{/each}
@@ -73,6 +86,21 @@
 				</span>
 			{/each}
 		</ol>
+		{#if months.some((row) => row.media)}
+			<ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-base-content/50">
+				{#each [{ key: 'text', colour: 'var(--nm-c1)' }, { key: 'image', colour: 'var(--nm-c3)' }, { key: 'video', colour: 'var(--nm-c2)' }] as media (media.key)}
+					<li class="inline-flex items-center gap-1">
+						<span class="size-2 rounded-sm" style:background={media.colour} aria-hidden="true"
+						></span>
+						{media.key === 'text'
+							? m.nmMediaText()
+							: media.key === 'image'
+								? m.nmMediaImage()
+								: m.nmMediaVideo()}
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	</section>
 {/if}
 

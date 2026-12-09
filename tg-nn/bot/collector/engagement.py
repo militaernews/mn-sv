@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS mn_post_engagement (
 );
 CREATE INDEX IF NOT EXISTS mn_post_engagement_time ON mn_post_engagement (channel_id, posted_at);
 ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS is_forward BOOLEAN;
+ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS media_type TEXT;
 CREATE TABLE IF NOT EXISTS mn_post_text (
     channel_id BIGINT NOT NULL,
     message_id BIGINT NOT NULL,
@@ -76,6 +77,21 @@ async def ensure_schema() -> None:
         await conn.execute(SCHEMA)
 
 
+def media_kind(message) -> str:
+    """What a post carries, for the history chart: image, video or text."""
+    if message.photo or message.sticker:
+        return "image"
+    if message.video or message.video_note or message.animation:
+        return "video"
+    document = getattr(message, "document", None)
+    mime = str(getattr(document, "mime_type", "") or "") if document else ""
+    if mime.startswith("video/"):
+        return "video"
+    if mime.startswith("image/"):
+        return "image"
+    return "text"
+
+
 def reading(message) -> dict | None:
     """Views, reactions and forwards of a channel post, or None without a view count. Pure."""
     if message.service or message.views is None:
@@ -84,6 +100,7 @@ def reading(message) -> dict | None:
     text = message.text or message.caption or ""
     return {
         "forward": message.forward_from_chat is not None or message.forward_date is not None,
+        "media": media_kind(message),
         "text": str(text)[:TEXT_LIMIT],
         "message_id": message.id,
         "posted_at": int(message.date.replace(tzinfo=message.date.tzinfo or timezone.utc).timestamp()),
@@ -104,12 +121,13 @@ async def store_latest(channel_id: int, readings: list[dict], now: int) -> None:
     async with DBPool.connection() as conn:
         await conn.executemany(
             """INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
-                   updated_at, is_forward)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                   updated_at, is_forward, media_type)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                ON CONFLICT (channel_id, message_id) DO UPDATE SET views = $4, reactions = $5, forwards = $6,
-                   updated_at = $7, is_forward = $8""",
+                   updated_at = $7, is_forward = $8,
+                   media_type = coalesce(excluded.media_type, mn_post_engagement.media_type)""",
             [(channel_id, r["message_id"], r["posted_at"], r["views"], r["reactions"], r["forwards"], now,
-              r.get("forward")) for r in readings],
+              r.get("forward"), r.get("media")) for r in readings],
         )
         await conn.executemany(
             """INSERT INTO mn_post_text (channel_id, message_id, posted_at, text) VALUES ($1, $2, $3, $4)
@@ -125,15 +143,16 @@ async def store_24h(channel_id: int, readings: list[dict], now: int) -> None:
     async with DBPool.connection() as conn:
         await conn.executemany(
             """INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
-                   updated_at, views_24h, reactions_24h, forwards_24h, age_24h)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $4, $5, $6, $8)
+                   updated_at, views_24h, reactions_24h, forwards_24h, age_24h, media_type)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $4, $5, $6, $8, $9)
                ON CONFLICT (channel_id, message_id) DO UPDATE SET
                    views = $4, reactions = $5, forwards = $6, updated_at = $7,
-                   views_24h = $4, reactions_24h = $5, forwards_24h = $6, age_24h = $8
+                   views_24h = $4, reactions_24h = $5, forwards_24h = $6, age_24h = $8,
+                   media_type = coalesce(excluded.media_type, mn_post_engagement.media_type)
                WHERE mn_post_engagement.age_24h IS NULL
                   OR abs($8 - 86400) < abs(mn_post_engagement.age_24h - 86400)""",
             [(channel_id, r["message_id"], r["posted_at"], r["views"], r["reactions"], r["forwards"], now,
-              now - r["posted_at"]) for r in readings],
+              now - r["posted_at"], r.get("media")) for r in readings],
         )
 
 

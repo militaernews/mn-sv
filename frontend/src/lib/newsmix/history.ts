@@ -35,3 +35,16 @@ export function yearTicks(months: HistoryMonth[]): { year: number; index: number
 	});
 	return ticks;
 }
+
+export type MediaKind = 'text' | 'image' | 'video';
+
+/** A month's media split as shares of its bar (each 0..1, summing to 1), or none when unknown. */
+export function mediaSegments(row: HistoryMonth): { key: MediaKind; share: number }[] {
+	const media = row.media;
+	if (!media) return [];
+	const total = (media.text ?? 0) + (media.image ?? 0) + (media.video ?? 0);
+	if (total <= 0) return [];
+	return (['text', 'image', 'video'] as const)
+		.map((key) => ({ key, share: (media[key] ?? 0) / total }))
+		.filter((segment) => segment.share > 0);
+}

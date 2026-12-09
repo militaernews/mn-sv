@@ -374,17 +374,41 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
         }
         "/newsmix/history" => {
             // Monthly post counts over one channel's history, or all of Newsmix
-            // without a channelId.
+            // without a channelId, split by what the posts carried.
             let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
-            let rows = if insights::has_table(&state, "mn_post_engagement").await? {
+            let mut months: Vec<(i64, i64, i64, i64, i64)> = Vec::new(); // month, posts, text, image, video
+            if insights::has_table(&state, "mn_post_engagement").await? {
                 let filter = if channel != 0 { "where channel_id=$1" } else { "" };
-                all(&state, &format!("select extract(epoch from date_trunc('month', to_timestamp(posted_at)))::bigint AS month, \
-                    count(*) AS posts from mn_post_engagement {filter} group by 1 order by 1"),
-                    if channel != 0 { vec![json!(channel)] } else { vec![] }).await?
-            } else {
-                Vec::new()
-            };
-            Ok(http::ok(json!({"months": rows_json(&rows)})))
+                let params = if channel != 0 { vec![json!(channel)] } else { vec![] };
+                // Older databases have no media column yet: every post counts as text then.
+                let has_media = all(&state, "select 1 from information_schema.columns \
+                    where table_name='mn_post_engagement' and column_name='media_type'", vec![]).await?
+                    .first().is_some();
+                let media = if has_media { "coalesce(media_type, 'text')" } else { "'text'" };
+                let rows = all(&state, &format!("select extract(epoch from date_trunc('month', to_timestamp(posted_at)))::bigint AS month, \
+                    {media} AS media, count(*) AS posts from mn_post_engagement {filter} group by 1, 2 order by 1"),
+                    params).await?;
+                let mut by_month: HashMap<i64, (i64, i64, i64, i64)> = HashMap::new();
+                for row in &rows {
+                    let entry = by_month.entry(row.get("month")).or_default();
+                    let posts: i64 = row.get("posts");
+                    entry.0 += posts;
+                    match row.get::<String, _>("media").as_str() {
+                        "image" => entry.2 += posts,
+                        "video" => entry.3 += posts,
+                        _ => entry.1 += posts,
+                    }
+                }
+                months = by_month.into_iter()
+                    .map(|(month, (posts, text, image, video))| (month, posts, text, image, video))
+                    .collect();
+                months.sort_by_key(|row| row.0);
+            }
+            let months: Vec<Value> = months.into_iter().map(|(month, posts, text, image, video)| json!({
+                "month": month, "posts": posts,
+                "media": {"text": text, "image": image, "video": video}
+            })).collect();
+            Ok(http::ok(json!({"months": months})))
         }
         "/newsmix/engagement" => match one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()) {
             Some(channel) => {

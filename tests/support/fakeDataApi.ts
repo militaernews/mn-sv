@@ -281,12 +281,12 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 		case '/newsmix/history':
 			return Response.json({
 				months: [
-					{ month: 1704067200, posts: 8 },
-					{ month: 1706745600, posts: 14 },
-					{ month: 1709251200, posts: 11 },
-					{ month: 1711929600, posts: 22 },
-					{ month: 1714521600, posts: 17 },
-					{ month: 1717200000, posts: 26 }
+					{ month: 1704067200, posts: 8, media: { text: 5, image: 2, video: 1 } },
+					{ month: 1706745600, posts: 14, media: { text: 7, image: 4, video: 3 } },
+					{ month: 1709251200, posts: 11, media: { text: 9, image: 2, video: 0 } },
+					{ month: 1711929600, posts: 22, media: { text: 10, image: 6, video: 6 } },
+					{ month: 1714521600, posts: 17, media: { text: 8, image: 8, video: 1 } },
+					{ month: 1717200000, posts: 26, media: { text: 12, image: 7, video: 7 } }
 				]
 			});
 		case '/newsmix/submissions':
