@@ -45,23 +45,23 @@
 	const stats = $derived(
 		data.overview
 			? [
-					{ key: 'sources', label: m.intelSources(), value: String(data.overview.sources.total) },
+					{ key: 'sources', label: m.intelSources(), value: full(data.overview.sources.total, locale) },
 					{
 						key: 'active',
 						label: m.intelActiveSources(),
-						value: String(data.overview.sources.active)
+						value: full(data.overview.sources.active, locale)
 					},
-					{ key: 'regions', label: m.intelRegions(), value: String(data.overview.regions.length) },
+					{ key: 'regions', label: m.intelRegions(), value: full(data.overview.regions.length, locale) },
 					{
 						key: 'languages',
 						label: m.intelLanguages(),
-						value: String(data.overview.languages.length)
+						value: full(data.overview.languages.length, locale)
 					},
-					{ key: 'posts', label: m.intelPosts(), value: String(data.overview.posts.total) },
+					{ key: 'posts', label: m.intelPosts(), value: full(data.overview.posts.total, locale) },
 					{
 						key: 'forwarded',
 						label: m.intelForwarded(),
-						value: String(data.overview.posts.forwarded)
+						value: full(data.overview.posts.forwarded, locale)
 					}
 				]
 			: []
@@ -219,7 +219,9 @@
 										{row.title}
 									</span>
 									<span class="shrink-0 text-xs text-[var(--muted)] tabular-nums">
-										↑{full(row.forwards, locale)} · @{full(row.mentions, locale)}
+										<span title={m.intelForwarded()}>↑{full(row.forwards, locale)}</span>
+										·
+										<span title={m.intelMentions()}>@{full(row.mentions, locale)}</span>
 									</span>
 								</li>
 							{/each}
@@ -238,6 +240,7 @@
 					<div
 						class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1"
 						role="group"
+						aria-label={m.intelFeedTitle()}
 					>
 						<button
 							type="button"
