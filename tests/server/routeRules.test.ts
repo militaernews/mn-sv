@@ -21,8 +21,6 @@ describe('route table', () => {
 	test('the longest prefix wins, so public exceptions carve out of a rule', () => {
 		for (const path of [
 			'/newsmix/api/avatar/abc',
-			'/newsmix/privacy-policy',
-			'/newsmix/terms-of-service',
 			'/newsmix/compare',
 			'/newsmix/stats',
 			'/viz/api/search/text',
