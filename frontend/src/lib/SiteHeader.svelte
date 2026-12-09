@@ -91,6 +91,13 @@
 				height="36"
 				class="size-9 shrink-0 rounded-full object-cover"
 			/>
+		{:else if tool.icon}
+			{@const Icon = tool.icon}
+			<span
+				class="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--accent)]"
+			>
+				<Icon class="size-5" aria-hidden="true" />
+			</span>
 		{/if}
 		<span class="min-w-0">
 			<span class="flex items-center gap-1 text-sm font-bold text-[var(--strong)]">
