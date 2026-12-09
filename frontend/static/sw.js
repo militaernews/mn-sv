@@ -1,16 +1,11 @@
 /* MilitärNews app shell. Bump VERSION whenever the precache list changes. */
-const VERSION = 'mn-sv-v3';
+const VERSION = 'mn-sv-v4';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
-const SHELL = [
-	'/',
-	'/offline.html',
-	'/manifest.json',
-	'/favicon.png',
-	'/icon-192.png',
-	'/icon-512.png',
-	'/icon.svg'
-];
+// Pages are not precached: they change with every deploy, and a cached home page
+// kept showing an old layout. Navigations are network-first and only fall back
+// to the page cache (or the offline page) when offline.
+const SHELL = ['/offline.html', '/manifest.json', '/favicon.png', '/icon-192.png', '/icon-512.png', '/icon.svg'];
 // Only public, non-personal pages may be stored for offline use.
 const PUBLIC_PAGE = /^\/(?:|about(?:\/|$)|legal(?:\/|$)|docs(?:\/|$)|changelog|settings|login|pricing|tools|brand|newsmix\/stats$)/;
 // Hashed build output never changes, so it is served cache-first. `_app/version.json`
