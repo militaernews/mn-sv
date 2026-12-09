@@ -51,7 +51,8 @@
 		loaded = false;
 	});
 
-	const initial = $derived(name?.trim()?.[0]?.toUpperCase() || '#');
+	// By code point, so a name that starts with an emoji does not show half of it.
+	const initial = $derived(Array.from(name?.trim() ?? '')[0]?.toUpperCase() || '#');
 	const color = $derived.by(() => {
 		const key = handle || name || '';
 		let hash = 0;
