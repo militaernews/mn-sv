@@ -180,6 +180,16 @@ export function asAd(draft: Draft, id = 'preview'): Ad {
 	};
 }
 
+/** Whether a second text variant is being edited at all. */
+export function hasAb(draft: Draft): boolean {
+	return Boolean(draft.ab.title.trim() || draft.ab.body.trim() || draft.ab.cta.trim());
+}
+
+/** The draft as one side of the A/B test: `b` swaps the English text for the variant. */
+export function previewDraft(draft: Draft, variant: 'a' | 'b'): Draft {
+	return variant === 'a' ? draft : { ...draft, en: { ...draft.ab } };
+}
+
 /** Field-level problems of a draft, keyed by field (`en.title`, `url`…), as message keys. */
 export type DraftErrors = Record<string, string>;
 
@@ -189,7 +199,17 @@ export type DraftStep = (typeof STEPS)[number];
 /** Which fields each wizard step owns, so a step only reports its own problems. */
 export const STEP_FIELDS: Record<DraftStep, string[]> = {
 	link: ['url', 'video', 'taskChat'],
-	texts: ['en.title', 'en.body', 'en.cta', 'de.title', 'de.body', 'de.cta'],
+	texts: [
+		'en.title',
+		'en.body',
+		'en.cta',
+		'de.title',
+		'de.body',
+		'de.cta',
+		'ab.title',
+		'ab.body',
+		'ab.cta'
+	],
 	look: ['background', 'color', 'accent'],
 	settings: ['weight', 'start', 'end']
 };
@@ -222,6 +242,17 @@ export function validateDraft(draft: Draft): DraftErrors {
 		for (const field of ['title', 'body', 'cta'] as const) {
 			if (!draft.de[field].trim()) errors[`de.${field}`] = 'eRequired';
 		}
+	}
+
+	// The A/B variant is optional too, but once started it must be complete and different.
+	if (hasAb(draft)) {
+		for (const field of ['title', 'body', 'cta'] as const) {
+			if (!draft.ab[field].trim()) errors[`ab.${field}`] = 'eRequired';
+		}
+		const same = (['title', 'body', 'cta'] as const).every(
+			(field) => draft.ab[field].trim() === draft.en[field].trim()
+		);
+		if (same) errors['ab.title'] = 'eSameVariant';
 	}
 
 	if (draft.video.trim() && !HTTPS(draft.video.trim())) errors.video = 'eHttps';

@@ -10,6 +10,7 @@ import {
 	PLACEMENTS,
 	presetColours,
 	presetOf,
+	previewDraft,
 	stepErrors,
 	STYLE_PRESETS,
 	toPayload,
@@ -71,6 +72,31 @@ describe('litfass advert form', () => {
 		draft.weight = 0;
 		expect(stepErrors(draft, 'settings')).toEqual({ weight: 'eWeight' });
 		expect(stepErrors(draft, 'link')).toEqual({ url: 'eHttps' });
+	});
+
+	test('a partial or identical A/B variant is an error', () => {
+		const draft = emptyDraft();
+		draft.url = 'https://t.me/channel';
+		draft.en = { title: 'A', body: 'B', cta: 'C' };
+		draft.ab = { title: 'A', body: '', cta: '' };
+		expect(validateDraft(draft)).toMatchObject({ 'ab.body': 'eRequired', 'ab.cta': 'eRequired' });
+		// Complete but the same as the main text: no test at all.
+		draft.ab = { title: 'A', body: 'B', cta: 'C' };
+		expect(validateDraft(draft)['ab.title']).toBe('eSameVariant');
+		draft.ab = { title: 'X', body: 'Y', cta: 'Z' };
+		expect(validateDraft(draft)['ab.title']).toBeUndefined();
+		// An empty variant is simply no test.
+		draft.ab = { title: '', body: '', cta: '' };
+		expect(validateDraft(draft)).toEqual({});
+	});
+
+	test('the preview can show either A/B side without touching the draft', () => {
+		const draft = emptyDraft();
+		draft.en = { title: 'A', body: 'B', cta: 'C' };
+		draft.ab = { title: 'X', body: 'Y', cta: 'Z' };
+		expect(previewDraft(draft, 'a').en.title).toBe('A');
+		expect(previewDraft(draft, 'b').en).toEqual({ title: 'X', body: 'Y', cta: 'Z' });
+		expect(draft.en.title).toBe('A');
 	});
 
 	test('payload leaves out empty German and A/B texts and nulls empty fields', () => {

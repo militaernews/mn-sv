@@ -48,6 +48,10 @@
 			label: t('germanText'),
 			value: [draft.de.title, draft.de.cta].filter(Boolean).join(' · ') || '–'
 		},
+		{
+			label: t('abVariant'),
+			value: [draft.ab.title, draft.ab.cta].filter(Boolean).join(' · ') || '–'
+		},
 		{ label: t('variant'), value: t(`variant${capital(draft.variant)}`) },
 		{
 			label: t('categories'),
@@ -77,7 +81,8 @@
 		};
 		if (field in fixed) return fixed[field];
 		const [lang, part] = field.split('.');
-		const legend = lang === 'de' ? t('germanText') : t('englishText');
+		const legend =
+			lang === 'de' ? t('germanText') : lang === 'ab' ? t('abVariant') : t('englishText');
 		const label =
 			part === 'title' ? t('titleLabel') : part === 'body' ? t('bodyLabel') : t('buttonLabel');
 		return `${legend} · ${label}`;
