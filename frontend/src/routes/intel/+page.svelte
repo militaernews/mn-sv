@@ -7,6 +7,7 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { countryCentroid, findCountryForRegion, heatLevel } from '#lib/intel/geo.js';
 	import IntelMap from '#lib/intel/IntelMap.svelte';
+	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import { full } from '#lib/newsmix/format.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
@@ -278,13 +279,7 @@
 								<span class="w-5 shrink-0 text-xs font-bold text-[var(--muted)] tabular-nums"
 									>{i + 1}</span
 								>
-								<span
-									class="feed-avatar shrink-0"
-									style:--hue={Math.abs(row.channelId) % 360}
-									aria-hidden="true"
-								>
-									{row.name.trim().charAt(0).toUpperCase()}
-								</span>
+								<ChannelAvatar username={row.username} name={row.name} size="xs" />
 								<a
 									class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
 									href="/newsmix/channel/{row.channelId}"
@@ -315,21 +310,6 @@
 {/key}
 
 <style>
-	.feed-avatar {
-		display: grid;
-		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		border-radius: 999px;
-		font-size: 0.8rem;
-		font-weight: 800;
-		color: white;
-		background: linear-gradient(
-			135deg,
-			hsl(var(--hue) 70% 45%),
-			hsl(calc(var(--hue) + 40) 70% 35%)
-		);
-	}
 	.feed-tab {
 		min-height: 2rem;
 		padding: 0 0.75rem;
