@@ -68,10 +68,21 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
       database, copy the S3 bucket, repoint the `.env` files and restart the services. Waiting on
       operator access (an SSH key or a sudo password) to be provisioned.
 
+## Python migration
+
+The bot's Python moves out: long-running workers to Rust, small scripts to TypeScript.
+
+- [x] Worker code in Rust: `backend/rust/crates/collector` runs the crawl, sampler, backfill, status
+      and channel-stats loops, the processor runtime, the listener and extension posting, and
+      `regions.py`'s flag display already lives in its `format.rs`.
+- [ ] Cut the bot over to the Rust collector and retire `tg-nn/bot`. Needs a live-account
+      end-to-end run before the switch.
+- [ ] Remaining dev scripts (`tg-nn/tools/genjson.py`, `get_emojis.py`, `input.py`,
+      `chat_dump.py`): port to TypeScript or Rust, or delete when unused, with their tests.
+
 ## New tools
 
 Ideas for the tools page, each doable fully client-side without external APIs.
-
 - [ ] **Photo metadata scrubber.** Drop an image, show its EXIF (camera, date, GPS) and strip it
       before posting. Channel admins leak coordinates by accident all the time.
 - [ ] **Homoglyph / spoof detector.** Paste a channel name, flag mixed scripts and look-alikes
