@@ -45,7 +45,8 @@
 			redirect = setTimeout(() => void goto('/profile'), 1200);
 		}
 		// Signed out: log in first, then come straight back here to redeem.
-		if (state === 'signin') redirect = setTimeout(() => void goto(loginHref, { replace: true }), 1500);
+		if (state === 'signin')
+			redirect = setTimeout(() => void goto(loginHref, { replace: true }), 1500);
 	});
 </script>
 
