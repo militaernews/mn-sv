@@ -68,7 +68,7 @@
 		{height}
 		{loading}
 		decoding="async"
-		class="{className} relative transition-opacity duration-500 ease-out {loaded
+		class="{className} relative transition-[opacity,transform] duration-500 ease-out {loaded
 			? 'opacity-100'
 			: 'opacity-0'}"
 		onload={() => (loaded = true)}
