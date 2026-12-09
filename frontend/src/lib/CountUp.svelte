@@ -22,7 +22,7 @@
 
 	function animate(from: number, to: number) {
 		cancelAnimationFrame(frame);
-		if (from === to) {
+		if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			current = shown = to;
 			return;
 		}
@@ -37,7 +37,6 @@
 	}
 
 	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		animate(0, value);
 		return () => cancelAnimationFrame(frame);
 	});
