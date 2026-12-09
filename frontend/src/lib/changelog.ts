@@ -80,6 +80,21 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Intel map bubbles sit on the country itself, not between its far-flung parts.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The quick search works fully by keyboard, and filtering tools or docs keeps the cursor in the search field.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Sign-in by bot stops checking once you leave the page, and dates no longer show a day early west of UTC.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The coordinate converter reads N/S/E/W before or after the numbers, and the timestamp converter tells seconds from milliseconds reliably.'
 			}
 		]
 	},
