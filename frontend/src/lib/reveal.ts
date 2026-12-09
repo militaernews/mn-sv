@@ -19,11 +19,18 @@ const reduced = () =>
 export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 	let opts = { once: true, threshold: 0.15, y: 18, scale: 1, delay: 0, ...options };
 
+	let settle: ReturnType<typeof setTimeout> | undefined;
+	/** Hand opacity, transform and transitions back to the stylesheet, so hover effects work. */
+	const clear = () => {
+		node.style.opacity = '';
+		node.style.transform = '';
+		node.style.transition = '';
+	};
+
 	const apply = (visible: boolean) => {
+		clearTimeout(settle);
 		if (reduced()) {
-			node.style.opacity = '';
-			node.style.transform = '';
-			node.style.transition = '';
+			clear();
 			return;
 		}
 		node.style.transition = visible
@@ -31,6 +38,7 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 			: 'none';
 		node.style.opacity = visible ? '1' : '0';
 		node.style.transform = visible ? 'none' : `translateY(${opts.y}px) scale(${opts.scale})`;
+		if (visible) settle = setTimeout(clear, opts.delay + 560);
 	};
 
 	if (reduced() || typeof IntersectionObserver === 'undefined') {
@@ -59,6 +67,7 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 			opts = { once: true, threshold: 0.15, y: 18, scale: 1, delay: 0, ...next };
 		},
 		destroy() {
+			clearTimeout(settle);
 			observer.disconnect();
 		}
 	};

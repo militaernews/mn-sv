@@ -89,15 +89,15 @@
 				</div>
 				<div class="mt-8 grid max-w-md grid-cols-3 gap-4" use:reveal={{ y: 14, delay: 220 }}>
 					<div>
-						<p class="stat-num" use:countup={{ value: siteToolCount }}>0</p>
+						<p class="stat-num" use:countup={{ value: siteToolCount }}>{siteToolCount}</p>
 						<p class="stat-label">{m.navTools()}</p>
 					</div>
 					<div>
-						<p class="stat-num" use:countup={{ value: botCount }}>0</p>
+						<p class="stat-num" use:countup={{ value: botCount }}>{botCount}</p>
 						<p class="stat-label">{m.uiBotsTitle()}</p>
 					</div>
 					<div>
-						<p class="stat-num" use:countup={{ value: docCount }}>0</p>
+						<p class="stat-num" use:countup={{ value: docCount }}>{docCount}</p>
 						<p class="stat-label">{m.navDocs()}</p>
 					</div>
 				</div>
