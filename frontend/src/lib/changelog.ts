@@ -7,7 +7,16 @@
 export type ChangeKind = 'added' | 'fixed';
 
 /** Display order of the scopes on the changelog page. */
-export const SCOPES = ['general', 'newsmix', 'viz', 'chart', 'geo', 'fwd', 'bots'] as const;
+export const SCOPES = [
+	'general',
+	'newsmix',
+	'viz',
+	'chart',
+	'geo',
+	'fwd',
+	'litfass',
+	'bots'
+] as const;
 
 export type ChangeScope = (typeof SCOPES)[number];
 
@@ -41,6 +50,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-09',
 		title: 'A name spoof check and a round of fixes',
 		changes: [
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Adverts can test a second text (A/B): both variants are checked and the preview switches between them.'
+			},
 			{
 				scope: 'litfass',
 				kind: 'fixed',
