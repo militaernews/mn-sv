@@ -116,10 +116,10 @@
 					aria-label={m.socmedSections()}
 				>
 					<ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-						{#each data.page.sections as section, index (index)}
+						{#each sections as section (section.sectionIndex)}
 							<li>
 								<a
-									href="#section-{index}"
+									href="#section-{section.sectionIndex}"
 									class="inline-flex min-h-11 items-center rounded-full border border-[var(--line)] px-4 text-sm font-semibold whitespace-nowrap text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
 								>
 									{section.title}
