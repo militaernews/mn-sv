@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { WORLD } from './world.js';
+	import { loadMaplibre } from '#lib/maplibre.js';
 
 	interface Heat {
 		name: string;
@@ -50,7 +51,7 @@
 	onMount(() => {
 		let map: { remove: () => void } | undefined;
 		let disposed = false;
-		import('maplibre-gl')
+		loadMaplibre()
 			.then(({ Map, Popup, NavigationControl }) => {
 				import('maplibre-gl/dist/maplibre-gl.css');
 				if (disposed || !container) return;
