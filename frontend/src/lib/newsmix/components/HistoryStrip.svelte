@@ -113,4 +113,14 @@
 			animation: none;
 		}
 	}
+	@media (prefers-reduced-motion: reduce) {
+		.nm-history li,
+		.nm-history-readout {
+			animation: none;
+			transition: none;
+		}
+		.nm-history li:hover {
+			transform: none;
+		}
+	}
 </style>

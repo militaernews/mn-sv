@@ -1,6 +1,8 @@
 <script lang="ts">
 	/** Frequent words of a channel's collected posts, bigger where they occur more. */
 	import { m } from '#lib/paraglide/messages.js';
+	import { full } from '#lib/newsmix/format.js';
+	import { localeState } from '#lib/locale.svelte.js';
 
 	interface Word {
 		word: string;
@@ -35,7 +37,7 @@
 
 <section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-words">
 	<h2 id="nm-words" class="nm-section-title">{m.nmWordsTitle()}</h2>
-	<p class="mt-1 text-xs text-base-content/60">{m.nmWordsText({ posts: String(posts) })}</p>
+	<p class="mt-1 text-xs text-base-content/60">{m.nmWordsText({ posts: full(posts, localeState.value) })}</p>
 	<ul class="mt-4 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1.5">
 		{#each words as row, i (row.word)}
 			<li>
@@ -89,8 +91,10 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.word {
+		.word,
+		.word.copied {
 			animation: none;
+			transition: none;
 		}
 	}
 </style>
