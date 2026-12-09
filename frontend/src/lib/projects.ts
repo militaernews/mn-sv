@@ -1,8 +1,6 @@
 import type { Component } from 'svelte';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconScanEye from '~icons/lucide/scan-eye';
-import IconCalculator from '~icons/lucide/calculator';
-import IconRadar from '~icons/lucide/radar';
 
 export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
@@ -634,7 +632,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'converters',
 		kind: 'tool',
-		icon: IconCalculator,
+		image: '/img/converters.svg',
 		href: '/converters',
 		text: {
 			de: {
@@ -668,7 +666,7 @@ export const PROJECTS: Project[] = [
 	{
 		id: 'intel',
 		kind: 'tool',
-		icon: IconRadar,
+		image: '/img/intel.svg',
 		href: '/intel',
 		text: {
 			de: {

@@ -12,12 +12,23 @@
 	const project = $derived(PROJECTS.find((row) => row.id === id));
 </script>
 
-{#if project?.icon}
+{#if project?.image || project?.icon}
 	<span
 		class="tool-logo {size === 'lg' ? 'size-14 rounded-2xl' : 'size-10 rounded-xl'}"
+		class:plain={!!project.image}
 		aria-hidden="true"
 	>
-		<project.icon class={size === 'lg' ? 'size-7' : 'size-5'} />
+		{#if project.image}
+			<img
+				src={project.image}
+				alt=""
+				class="size-full rounded-[inherit] object-cover"
+				loading="lazy"
+				decoding="async"
+			/>
+		{:else if project.icon}
+			<project.icon class={size === 'lg' ? 'size-7' : 'size-5'} />
+		{/if}
 	</span>
 {/if}
 
@@ -25,6 +36,7 @@
 	.tool-logo {
 		display: grid;
 		place-items: center;
+		overflow: hidden;
 		color: var(--accent);
 		background:
 			radial-gradient(
@@ -35,6 +47,10 @@
 			var(--bg-2);
 		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent);
 		animation: tool-logo-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+	}
+	.tool-logo.plain {
+		background: none;
+		box-shadow: none;
 	}
 	@keyframes tool-logo-in {
 		from {
