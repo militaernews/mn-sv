@@ -28,7 +28,7 @@
 		}
 	}
 
-	const currency = getCurrencyFromCountry(country);
+	const currency = $derived(getCurrencyFromCountry(country));
 </script>
 
 <div class="flex flex-col items-end gap-2">

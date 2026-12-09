@@ -60,6 +60,9 @@
 						class:shadow-md={circle?.colorIndex === index}
 						class:animate-bounce-once={circle?.colorIndex === index}
 						style="background-color: {colorOption.color};"
+						type="button"
+						aria-label="Colour {colorOption.color}"
+						aria-pressed={circle?.colorIndex === index}
 						onclick={() => onColorSelect(index)}
 					></button>
 				{/each}
