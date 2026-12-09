@@ -1,32 +1,44 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconCheck from '~icons/lucide/check';
+	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdFields from '#lib/litfass/AdFields.svelte';
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { call, problem } from '#lib/litfass/api.js';
-	import { draftProblem, emptyDraft, toPayload, type Draft } from '#lib/litfass/adForm.js';
+	import {
+		emptyDraft,
+		stepErrors,
+		toPayload,
+		validateDraft,
+		type Draft,
+		type DraftStep
+	} from '#lib/litfass/adForm.js';
 	import { t } from '#lib/litfass/i18n.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	const STEPS = [
-		{ key: 'stepLink', sections: ['link'] },
-		{ key: 'stepTexts', sections: ['texts'] },
-		{ key: 'stepLook', sections: ['look', 'settings'] },
-		{ key: 'stepReview', sections: [] }
+		{ key: 'stepLink', step: 'link', sections: ['link'] },
+		{ key: 'stepTexts', step: 'texts', sections: ['texts'] },
+		{ key: 'stepLook', step: 'look', sections: ['look', 'settings'] },
+		{ key: 'stepReview', step: 'settings', sections: [] }
 	] as const;
 
 	let draft = $state<Draft>(emptyDraft());
 	let step = $state(0);
 	let busy = $state(false);
 	let error = $state('');
-	let showErrors = $state(false);
+	let attempted = $state(false);
+	let summary = $state<HTMLElement>();
+	let saved = $state(false);
 
 	const capital = (key: string) => key[0].toUpperCase() + key.slice(1);
 	const review = $derived([
@@ -50,19 +62,91 @@
 		{ label: t('paidCampaign'), value: draft.paid ? t('paidHint') : t('freeHint') }
 	]);
 
-	function next() {
-		const blocker =
-			step === 0 ? draftProblem(draft, 'link') : step === 1 ? draftProblem(draft, 'texts') : null;
-		error = blocker ? t(blocker) : '';
-		showErrors = Boolean(blocker);
-		if (!blocker && step < STEPS.length - 1) step += 1;
+	/** Short names for the fields in the error summary. */
+	function fieldLabel(field: string): string {
+		const fixed: Record<string, string> = {
+			url: t('link'),
+			video: t('videoField'),
+			taskChat: t('taskField'),
+			weight: t('weightLabel'),
+			start: t('start'),
+			end: t('end'),
+			background: t('background'),
+			color: t('textColor'),
+			accent: t('accent')
+		};
+		if (field in fixed) return fixed[field];
+		const [lang, part] = field.split('.');
+		const legend = lang === 'de' ? t('germanText') : t('englishText');
+		const label =
+			part === 'title' ? t('titleLabel') : part === 'body' ? t('bodyLabel') : t('buttonLabel');
+		return `${legend} · ${label}`;
+	}
+
+	/** The problems of the current step, shown once the user tried to leave it. */
+	const shown = $derived(attempted ? stepErrors(draft, STEPS[step].step) : {});
+	const summaryRows = $derived(
+		Object.entries(shown).map(([field, key]) => ({ field, label: fieldLabel(field), text: t(key) }))
+	);
+
+	/** Steps whose draft has content, so a reload or a closed tab is not a silent loss. */
+	const dirty = $derived(!saved && JSON.stringify(draft) !== JSON.stringify(emptyDraft()));
+
+	onMount(() => {
+		const warn = (event: BeforeUnloadEvent) => {
+			if (!dirty) return;
+			event.preventDefault();
+		};
+		window.addEventListener('beforeunload', warn);
+		return () => window.removeEventListener('beforeunload', warn);
+	});
+
+	function leave(event: MouseEvent) {
+		if (!dirty) return;
+		if (!confirm(t('leaveConfirm'))) event.preventDefault();
+	}
+
+	async function check(stepIndex: number): Promise<boolean> {
+		attempted = true;
+		if (Object.keys(stepErrors(draft, STEPS[stepIndex].step)).length === 0) return true;
+		// Bring the summary (and with it the problems) into view and focus.
+		await tick();
+		summary?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		summary?.focus();
+		return false;
+	}
+
+	async function next() {
+		error = '';
+		if (await check(step)) {
+			if (step < STEPS.length - 1) {
+				step += 1;
+				attempted = false;
+			}
+		}
+	}
+
+	async function back() {
+		error = '';
+		attempted = false;
+		if (step > 0) step -= 1;
 	}
 
 	async function save() {
-		busy = true;
 		error = '';
+		// Jump to the first step that still has a problem instead of failing on the server.
+		for (let index = 0; index < STEPS.length - 1; index++) {
+			if (Object.keys(stepErrors(draft, STEPS[index].step)).length > 0) {
+				step = index;
+				await check(index);
+				return;
+			}
+		}
+		if (Object.keys(validateDraft(draft)).length > 0) return;
+		busy = true;
 		try {
 			await call('create_ad', toPayload(draft));
+			saved = true;
 			await goto('/litfass');
 		} catch (cause) {
 			error = problem(cause, t);
@@ -78,7 +162,7 @@
 	<SeoHead title={t('createAdvertPage')} description={t('introText')} path="/litfass/new" />
 
 	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<a class="btn mb-4 min-h-10 rounded-full btn-ghost btn-sm" href="/litfass">
+		<a class="btn mb-4 min-h-10 rounded-full btn-ghost btn-sm" href="/litfass" onclick={leave}>
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{t('backToManager')}
 		</a>
@@ -103,8 +187,30 @@
 
 			<div class="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
 				<div class="min-w-0">
+					{#if summaryRows.length}
+						<div
+							bind:this={summary}
+							class="mb-3 rounded-2xl border border-error/40 bg-error/5 p-4"
+							role="alert"
+							tabindex="-1"
+						>
+							<p class="flex items-center gap-2 text-sm font-extrabold text-error">
+								<IconCircleAlert class="size-4" aria-hidden="true" />
+								{t('fixErrors')}
+							</p>
+							<ul class="mt-1.5 space-y-0.5 text-sm">
+								{#each summaryRows as row (row.field)}
+									<li>
+										<span class="font-semibold text-[var(--strong)]">{row.label}:</span>
+										{row.text}
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+
 					{#if step < STEPS.length - 1}
-						<AdFields bind:draft sections={[...STEPS[step].sections]} {showErrors} />
+						<AdFields bind:draft sections={[...STEPS[step].sections]} errors={shown} />
 					{:else}
 						<section
 							class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"
@@ -139,7 +245,7 @@
 						<button
 							type="button"
 							class="btn min-h-11 rounded-full btn-outline btn-sm"
-							onclick={() => ((step -= 1), (error = ''), (showErrors = false))}
+							onclick={back}
 						>
 							<IconArrowLeft class="size-4" aria-hidden="true" />
 							{t('back')}
@@ -159,6 +265,7 @@
 							type="button"
 							class="btn ml-auto min-h-11 rounded-full btn-primary btn-sm"
 							disabled={busy}
+							aria-busy={busy}
 							onclick={save}
 						>
 							<IconCheck class="size-4" aria-hidden="true" />

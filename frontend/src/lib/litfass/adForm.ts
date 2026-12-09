@@ -180,14 +180,76 @@ export function asAd(draft: Draft, id = 'preview'): Ad {
 	};
 }
 
-/** Why a step of the form cannot be left yet, as a message key, or null. */
-export function draftProblem(draft: Draft, step: 'link' | 'texts'): string | null {
-	if (step === 'link') {
-		const url = draft.url.trim();
-		if (!url.startsWith('https://') || url.includes(' ') || !URL.canParse(url)) return 'eHttps';
+/** Field-level problems of a draft, keyed by field (`en.title`, `url`…), as message keys. */
+export type DraftErrors = Record<string, string>;
+
+const STEPS = ['link', 'texts', 'look', 'settings'] as const;
+export type DraftStep = (typeof STEPS)[number];
+
+/** Which fields each wizard step owns, so a step only reports its own problems. */
+export const STEP_FIELDS: Record<DraftStep, string[]> = {
+	link: ['url', 'video', 'taskChat'],
+	texts: ['en.title', 'en.body', 'en.cta', 'de.title', 'de.body', 'de.cta'],
+	look: ['background', 'color', 'accent'],
+	settings: ['weight', 'start', 'end']
+};
+
+const HTTPS = (value: string) => value.startsWith('https://') && !value.includes(' ');
+
+const HANDLE = /^(?:@?[A-Za-z][A-Za-z0-9_]{3,31}|https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31})$/;
+
+const COLOUR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/** Every problem in the draft, so the wizard can gate each step and the save button. */
+export function validateDraft(draft: Draft): DraftErrors {
+	const errors: DraftErrors = {};
+
+	const url = draft.url.trim();
+	if (!HTTPS(url) || !URL.canParse(url)) errors.url = 'eHttps';
+	else {
 		const { hostname, pathname } = new URL(url);
 		// The form starts at `https://t.me/`; that alone is not a destination yet.
-		return hostname.includes('.') && !(hostname === 't.me' && pathname === '/') ? null : 'eHttps';
+		if (!hostname.includes('.') || (hostname === 't.me' && pathname === '/')) errors.url = 'eHttps';
 	}
-	return draft.en.title.trim() && draft.en.body.trim() && draft.en.cta.trim() ? null : 'needText';
+
+	for (const field of ['title', 'body', 'cta'] as const) {
+		if (!draft.en[field].trim()) errors[`en.${field}`] = 'eRequired';
+	}
+
+	// German is optional as a whole, but a half-filled German text would ship broken.
+	const german = (['title', 'body', 'cta'] as const).map((field) => draft.de[field].trim());
+	if (german.some(Boolean)) {
+		for (const field of ['title', 'body', 'cta'] as const) {
+			if (!draft.de[field].trim()) errors[`de.${field}`] = 'eRequired';
+		}
+	}
+
+	if (draft.video.trim() && !HTTPS(draft.video.trim())) errors.video = 'eHttps';
+	if (draft.taskChat.trim() && !HANDLE.test(draft.taskChat.trim())) errors.taskChat = 'eHandle';
+
+	for (const key of ['background', 'color', 'accent'] as const) {
+		if (!COLOUR.test(draft[key].trim())) errors[key] = 'eColour';
+	}
+
+	if (!Number.isInteger(draft.weight) || draft.weight < 1 || draft.weight > 10) {
+		errors.weight = 'eWeight';
+	}
+	if (draft.start && draft.end) {
+		const start = Date.parse(draft.start);
+		const end = Date.parse(draft.end);
+		if (!Number.isFinite(start) || !Number.isFinite(end)) errors.end = 'eDate';
+		else if (end <= start) errors.end = 'eDateOrder';
+	} else if (draft.end && Number.isNaN(Date.parse(draft.end))) {
+		errors.end = 'eDate';
+	}
+
+	return errors;
+}
+
+/** Just the problems of one wizard step. */
+export function stepErrors(draft: Draft, step: DraftStep): DraftErrors {
+	const all = validateDraft(draft);
+	return Object.fromEntries(
+		Object.entries(all).filter(([field]) => STEP_FIELDS[step].includes(field))
+	);
 }
