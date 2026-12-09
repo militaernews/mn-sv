@@ -4,34 +4,73 @@ import {
 	asAd,
 	CATEGORIES,
 	CATEGORY_ICONS,
-	draftProblem,
 	emptyDraft,
 	fromAd,
 	PLACEMENT_ICONS,
 	PLACEMENTS,
 	presetColours,
 	presetOf,
+	stepErrors,
 	STYLE_PRESETS,
-	toPayload
+	toPayload,
+	validateDraft
 } from '#lib/litfass/adForm.js';
 import { parseFeed } from '../../litfass/src/index.js';
 
 describe('litfass advert form', () => {
-	test('the link step needs an https URL', () => {
+	test('the link field needs a real https destination', () => {
 		const draft = emptyDraft();
-		expect(draftProblem(draft, 'link')).toBe('eHttps');
+		expect(validateDraft(draft).url).toBe('eHttps');
 		draft.url = 'http://t.me/channel';
-		expect(draftProblem(draft, 'link')).toBe('eHttps');
+		expect(validateDraft(draft).url).toBe('eHttps');
 		draft.url = 'https://t.me/channel';
-		expect(draftProblem(draft, 'link')).toBeNull();
+		expect(validateDraft(draft).url).toBeUndefined();
 	});
 
-	test('the text step needs an English title, text and button', () => {
+	test('the text fields are required in English', () => {
 		const draft = emptyDraft();
-		draft.en = { title: 'Our channel', body: '', cta: 'Open' };
-		expect(draftProblem(draft, 'texts')).toBe('needText');
-		draft.en.body = 'Daily updates.';
-		expect(draftProblem(draft, 'texts')).toBeNull();
+		draft.url = 'https://t.me/channel';
+		expect(validateDraft(draft)).toMatchObject({
+			'en.title': 'eRequired',
+			'en.body': 'eRequired',
+			'en.cta': 'eRequired'
+		});
+		draft.en = { title: 'Our channel', body: 'Daily updates.', cta: 'Open' };
+		expect(validateDraft(draft)).toEqual({});
+	});
+
+	test('a half-filled German text is an error, an empty one is fine', () => {
+		const draft = emptyDraft();
+		draft.de = { title: '', body: 'Nur der Text', cta: '' };
+		expect(validateDraft(draft)['de.title']).toBe('eRequired');
+		draft.de = { title: 'Unser Kanal', body: 'Täglich.', cta: 'Öffnen' };
+		expect(validateDraft(draft)['de.title']).toBeUndefined();
+		draft.de = { title: '', body: '', cta: '' };
+		expect(validateDraft(draft)['de.title']).toBeUndefined();
+	});
+
+	test('checks the video link, task chat, colours, weight and dates', () => {
+		const draft = emptyDraft();
+		draft.video = 'ftp://clip.mp4';
+		draft.taskChat = 'no space allowed';
+		draft.background = 'navy';
+		draft.weight = 0;
+		draft.start = '2026-12-10T10:00';
+		draft.end = '2026-12-09T10:00';
+		expect(validateDraft(draft)).toMatchObject({
+			video: 'eHttps',
+			taskChat: 'eHandle',
+			background: 'eColour',
+			weight: 'eWeight',
+			end: 'eDateOrder'
+		});
+	});
+
+	test('steps only report their own fields', () => {
+		const draft = emptyDraft();
+		draft.weight = 0;
+		expect(stepErrors(draft, 'settings')).toEqual({ weight: 'eWeight' });
+		expect(stepErrors(draft, 'link')).toEqual({ url: 'eHttps' });
 	});
 
 	test('payload leaves out empty German and A/B texts and nulls empty fields', () => {

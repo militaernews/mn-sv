@@ -10,7 +10,13 @@
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { call, problem } from '#lib/litfass/api.js';
-	import { draftProblem, fromAd, toPayload, type Draft } from '#lib/litfass/adForm.js';
+	import {
+		fromAd,
+		toPayload,
+		validateDraft,
+		type Draft,
+		type DraftErrors
+	} from '#lib/litfass/adForm.js';
 	import { t } from '#lib/litfass/i18n.js';
 	import type { ManagedAd } from '#lib/litfass/types.js';
 	import type { PageData } from './$types';
@@ -26,9 +32,8 @@
 	let confirming = $state(false);
 	let showErrors = $state(false);
 
-	const blocker = $derived(
-		draft ? (draftProblem(draft, 'link') ?? draftProblem(draft, 'texts')) : null
-	);
+	/** Problems only show once the user tried to save, then follow every edit. */
+	const errors = $derived<DraftErrors>(draft && showErrors ? validateDraft(draft) : {});
 
 	$effect(() => {
 		if (!ready || !id) return;
@@ -39,9 +44,9 @@
 
 	async function save() {
 		if (!draft) return;
-		if (blocker) {
-			error = t(blocker);
-			showErrors = true;
+		showErrors = true;
+		if (Object.keys(validateDraft(draft)).length > 0) {
+			error = t('fixErrors');
 			return;
 		}
 		busy = true;
@@ -86,7 +91,7 @@
 			{#if draft}
 				<div class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
 					<div class="min-w-0">
-						<AdFields bind:draft {showErrors} />
+						<AdFields bind:draft {errors} />
 					</div>
 
 					<div class="lg:sticky lg:top-20">
@@ -99,8 +104,8 @@
 								<span class="font-semibold text-error" role="alert">{error}</span>
 							{:else if notice}
 								<span class="font-semibold text-success">{notice}</span>
-							{:else if blocker}
-								<span class="text-[var(--muted)]">{t(blocker)}</span>
+							{:else if showErrors && Object.keys(errors).length}
+								<span class="text-[var(--muted)]">{t('fixErrors')}</span>
 							{:else}
 								<span class="text-[var(--muted)]">{t('readyToSave')}</span>
 							{/if}

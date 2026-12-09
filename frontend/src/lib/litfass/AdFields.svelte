@@ -14,10 +14,10 @@
 		PLACEMENTS,
 		PLACEMENT_ICONS,
 		STYLE_PRESETS,
-		draftProblem,
 		presetColours,
 		presetOf,
-		type Draft
+		type Draft,
+		type DraftErrors
 	} from './adForm.js';
 	import { t } from './i18n.js';
 
@@ -25,8 +25,8 @@
 	let {
 		draft = $bindable(),
 		sections = ['link', 'texts', 'look', 'settings'],
-		showErrors = false
-	}: { draft: Draft; sections?: Section[]; showErrors?: boolean } = $props();
+		errors = {}
+	}: { draft: Draft; sections?: Section[]; errors?: DraftErrors } = $props();
 
 	const show = (name: Section) => sections.includes(name);
 	const capital = (key: string) => key[0].toUpperCase() + key.slice(1);
@@ -78,14 +78,8 @@
 		}))
 	);
 
-	/** Fields left once; their problems show from then on, or all at once after a failed step. */
-	let touched = $state({ link: false, texts: false });
-	const linkProblem = $derived(
-		(showErrors || touched.link) && draftProblem(draft, 'link') ? t('eHttps') : ''
-	);
-	const textProblem = $derived(
-		(showErrors || touched.texts) && draftProblem(draft, 'texts') ? t('needText') : ''
-	);
+	/** The message for a field's problem, or an empty string. */
+	const problemOf = (field: string) => (errors[field] ? t(errors[field]) : '');
 
 	/** Fill empty texts from a t.me link, so a first draft takes one click. */
 	function suggest() {
@@ -123,16 +117,15 @@
 					{t('link')} *
 					<input
 						class="input-lf"
-						class:invalid={linkProblem}
+						class:invalid={problemOf('url')}
 						type="url"
 						inputmode="url"
 						autocapitalize="off"
-						aria-invalid={Boolean(linkProblem)}
-						aria-describedby="lf-link-problem"
+						aria-invalid={Boolean(problemOf('url'))}
+						aria-describedby="lf-err-url"
 						bind:value={draft.url}
-						onblur={() => (touched.link = true)}
 					/>
-					{@render problem('lf-link-problem', linkProblem)}
+					{@render problem('lf-err-url', problemOf('url'))}
 				</label>
 				<label class="field">
 					{t('emoji')}
@@ -140,17 +133,29 @@
 				</label>
 				<label class="field">
 					{t('taskField')}
-					<input class="input-lf" bind:value={draft.taskChat} placeholder="@channel" />
+					<input
+						class="input-lf"
+						class:invalid={problemOf('taskChat')}
+						aria-invalid={Boolean(problemOf('taskChat'))}
+						aria-describedby="lf-err-taskChat"
+						bind:value={draft.taskChat}
+						placeholder="@channel"
+					/>
+					{@render problem('lf-err-taskChat', problemOf('taskChat'))}
 					<small>{t('taskHint')}</small>
 				</label>
 				<label class="field sm:col-span-2">
 					{t('videoField')}
 					<input
 						class="input-lf"
+						class:invalid={problemOf('video')}
 						type="url"
+						aria-invalid={Boolean(problemOf('video'))}
+						aria-describedby="lf-err-video"
 						bind:value={draft.video}
 						placeholder="https://t.me/channel/123"
 					/>
+					{@render problem('lf-err-video', problemOf('video'))}
 					<small>{t('videoHint')}</small>
 				</label>
 				<div class="sm:col-span-2">
@@ -179,36 +184,39 @@
 								{t('titleLabel')}{lang.key === 'en' ? ' *' : ''}
 								<input
 									class="input-lf"
-									class:invalid={lang.key === 'en' && textProblem && !draft.en.title.trim()}
+									class:invalid={problemOf(`${lang.key}.title`)}
+									aria-invalid={Boolean(problemOf(`${lang.key}.title`))}
+									aria-describedby="lf-err-{lang.key}-title"
 									bind:value={draft[lang.key].title}
 									maxlength="60"
-									onblur={() => lang.key === 'en' && (touched.texts = true)}
 								/>
+								{@render problem(`lf-err-${lang.key}-title`, problemOf(`${lang.key}.title`))}
 							</label>
 							<label class="field">
 								{t('bodyLabel')}{lang.key === 'en' ? ' *' : ''}
 								<input
 									class="input-lf"
-									class:invalid={lang.key === 'en' && textProblem && !draft.en.body.trim()}
+									class:invalid={problemOf(`${lang.key}.body`)}
+									aria-invalid={Boolean(problemOf(`${lang.key}.body`))}
+									aria-describedby="lf-err-{lang.key}-body"
 									bind:value={draft[lang.key].body}
 									maxlength="200"
-									onblur={() => lang.key === 'en' && (touched.texts = true)}
 								/>
+								{@render problem(`lf-err-${lang.key}-body`, problemOf(`${lang.key}.body`))}
 							</label>
 							<label class="field">
 								{t('buttonLabel')}{lang.key === 'en' ? ' *' : ''}
 								<input
 									class="input-lf"
-									class:invalid={lang.key === 'en' && textProblem && !draft.en.cta.trim()}
+									class:invalid={problemOf(`${lang.key}.cta`)}
+									aria-invalid={Boolean(problemOf(`${lang.key}.cta`))}
+									aria-describedby="lf-err-{lang.key}-cta"
 									bind:value={draft[lang.key].cta}
 									maxlength="30"
-									onblur={() => lang.key === 'en' && (touched.texts = true)}
 								/>
+								{@render problem(`lf-err-${lang.key}-cta`, problemOf(`${lang.key}.cta`))}
 							</label>
 						</div>
-						{#if lang.key === 'en'}
-							<div class="mt-2">{@render problem('lf-text-problem', textProblem)}</div>
-						{/if}
 					</fieldset>
 				{/each}
 			</div>
@@ -297,21 +305,40 @@
 			<div class="grid gap-4 sm:grid-cols-2">
 				<label class="field">
 					{t('weightLabel')}
-					<input class="input-lf" type="number" min="0" max="1000" bind:value={draft.weight} />
+					<input
+						class="input-lf"
+						class:invalid={problemOf('weight')}
+						type="number"
+						min="1"
+						max="10"
+						aria-invalid={Boolean(problemOf('weight'))}
+						aria-describedby="lf-err-weight"
+						bind:value={draft.weight}
+					/>
+					{@render problem('lf-err-weight', problemOf('weight'))}
 				</label>
 				<div class="grid grid-cols-2 gap-3">
 					<label class="field">
 						{t('start')}
-						<input class="input-lf" type="date" bind:value={draft.start} />
+						<input
+							class="input-lf"
+							class:invalid={problemOf('start')}
+							type="date"
+							bind:value={draft.start}
+						/>
 					</label>
 					<label class="field">
 						{t('end')}
 						<input
 							class="input-lf"
+							class:invalid={problemOf('end')}
 							type="date"
 							min={draft.start || undefined}
+							aria-invalid={Boolean(problemOf('end'))}
+							aria-describedby="lf-err-end"
 							bind:value={draft.end}
 						/>
+						{@render problem('lf-err-end', problemOf('end'))}
 					</label>
 				</div>
 				<label class="check">
