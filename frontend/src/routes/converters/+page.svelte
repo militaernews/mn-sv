@@ -53,7 +53,7 @@
 		const iso = date.toISOString();
 		return [
 			{ key: 'utc', label: m.convUtc(), value: iso.slice(0, 19).replace('T', ' ') + ' UTC' },
-			{ key: 'local', label: m.convLocal(), value: date.toLocaleString() },
+			{ key: 'local', label: m.convLocal(), value: date.toLocaleString(localeState.value) },
 			{ key: 'iso', label: m.convIso(), value: iso }
 		];
 	});
