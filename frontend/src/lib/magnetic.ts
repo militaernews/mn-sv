@@ -24,20 +24,31 @@ export function magnetic(node: HTMLElement, options: MagneticOptions = {}) {
 
 	const ok = () => !reduced() && finePointer();
 
-	const frame = () => {
-		raf = 0;
+	/** Fixed 60 Hz physics steps: the same feel on every refresh rate. */
+	const STEP = 1000 / 60;
+	let last = 0;
+	let carry = 0;
+	const step = () => {
 		if (active) {
 			x += (tx - x) * 0.2;
 			y += (ty - y) * 0.2;
 		} else {
 			const k = 0.14;
 			const d = 0.68;
-			vx += -x * k;
-			vy += -y * k;
-			vx *= d;
-			vy *= d;
+			vx = (vx - x * k) * d;
+			vy = (vy - y * k) * d;
 			x += vx;
 			y += vy;
+		}
+	};
+
+	const frame = (now: number) => {
+		raf = 0;
+		carry += Math.min(now - (last || now - STEP), 4 * STEP);
+		last = now;
+		while (carry >= STEP) {
+			step();
+			carry -= STEP;
 		}
 		const moving =
 			active ||
@@ -50,6 +61,7 @@ export function magnetic(node: HTMLElement, options: MagneticOptions = {}) {
 			raf = requestAnimationFrame(frame);
 		} else {
 			x = y = vx = vy = 0;
+			last = carry = 0;
 			node.style.transform = '';
 			node.style.willChange = '';
 		}

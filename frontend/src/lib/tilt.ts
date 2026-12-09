@@ -26,22 +26,35 @@ export function tilt(node: HTMLElement, options: TiltOptions = {}) {
 
 	const active = () => !reduced() && finePointer();
 
-	const frame = () => {
-		raf = 0;
+	/** Physics runs in fixed 60 Hz steps, so the feel is the same on 60, 120 and 144 Hz screens. */
+	const STEP = 1000 / 60;
+	let last = 0;
+	let carry = 0;
+
+	const step = () => {
 		if (hovering) {
 			// Follow the target directly while hovered for responsiveness.
 			rx += (tx - rx) * 0.18;
 			ry += (ty - ry) * 0.18;
 		} else {
-			// Damped spring back to rest: proper physics, no abrupt snap.
+			// Damped spring back to rest: a little overshoot, no abrupt snap.
 			const k = 0.12;
 			const d = 0.72;
-			vx += -rx * k;
-			vy += -ry * k;
-			vx *= d;
-			vy *= d;
+			vx = (vx - rx * k) * d;
+			vy = (vy - ry * k) * d;
 			rx += vx;
 			ry += vy;
+		}
+	};
+
+	const frame = (now: number) => {
+		raf = 0;
+		// A background tab or a long frame must not fire a burst of catch-up steps.
+		carry += Math.min(now - (last || now - STEP), 4 * STEP);
+		last = now;
+		while (carry >= STEP) {
+			step();
+			carry -= STEP;
 		}
 		const moving =
 			hovering ||
@@ -54,8 +67,11 @@ export function tilt(node: HTMLElement, options: TiltOptions = {}) {
 			raf = requestAnimationFrame(frame);
 		} else {
 			rx = ry = vx = vy = 0;
+			last = carry = 0;
 			node.style.transform = '';
 			node.style.willChange = '';
+			// Hand transitions back to the stylesheet.
+			node.style.transition = '';
 			delete node.dataset.tilt;
 		}
 	};

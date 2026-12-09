@@ -33,13 +33,17 @@ export function countup(node: HTMLElement, options: CountUpOptions) {
 		raf = requestAnimationFrame(step);
 	};
 
-	if (typeof IntersectionObserver === 'undefined') {
+	// The server renders the real figure (for crawlers and no-JS); start from zero here.
+	let obs: IntersectionObserver | undefined;
+	if (typeof IntersectionObserver === 'undefined' || reduced()) {
 		node.textContent = opts.format(opts.value);
+		started = true;
 	} else {
-		const obs = new IntersectionObserver(
+		node.textContent = opts.format(0);
+		obs = new IntersectionObserver(
 			(entries) => {
 				if (entries.some((e) => e.isIntersecting)) {
-					obs.disconnect();
+					obs?.disconnect();
 					run();
 				}
 			},
@@ -54,6 +58,7 @@ export function countup(node: HTMLElement, options: CountUpOptions) {
 			if (started) node.textContent = opts.format(opts.value);
 		},
 		destroy() {
+			obs?.disconnect();
 			cancelAnimationFrame(raf);
 		}
 	};
