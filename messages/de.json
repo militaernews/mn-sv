@@ -79,6 +79,7 @@
 	"planTeam": "Team-Zugang",
 	"planPriority": "Alle Funktionen",
 	"navChangelog": "Änderungen",
+	"changelogFilterLabel": "Änderungen filtern",
 	"changelogTitle": "Änderungsprotokoll",
 	"changelogShowMore": "Ältere Versionen anzeigen",
 	"changelogShowLess": "Weniger Versionen anzeigen",
