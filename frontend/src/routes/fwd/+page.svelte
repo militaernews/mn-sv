@@ -591,8 +591,7 @@
 									<div class="min-w-0">
 										<span class="block truncate text-[var(--ink)]">{click.title}</span>
 										{#if click.address}
-											<span
-												class="block truncate font-mono text-[0.7rem] text-[var(--muted)]"
+											<span class="block truncate font-mono text-[0.7rem] text-[var(--muted)]"
 												>{maskAddress(click.address)}</span
 											>
 										{/if}

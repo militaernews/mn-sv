@@ -37,7 +37,9 @@
 
 <section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-words">
 	<h2 id="nm-words" class="nm-section-title">{m.nmWordsTitle()}</h2>
-	<p class="mt-1 text-xs text-base-content/60">{m.nmWordsText({ posts: full(posts, localeState.value) })}</p>
+	<p class="mt-1 text-xs text-base-content/60">
+		{m.nmWordsText({ posts: full(posts, localeState.value) })}
+	</p>
 	<ul class="mt-4 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1.5">
 		{#each words as row, i (row.word)}
 			<li>

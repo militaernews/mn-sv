@@ -1193,45 +1193,45 @@
 		<summary class="cursor-pointer text-sm font-semibold">{m.nmNetTable()}</summary>
 		<!-- Every node gets a row, so the table is only built once it is opened. -->
 		{#if tableOpen}
-		<div class="mt-3 overflow-x-auto">
-			<table class="table table-xs">
-				<thead>
-					<tr>
-						<th>{m.statsChannel()}</th>
-						<th>{m.nmNetCommunity()}</th>
-						<th>{m.nmNetRegion()}</th>
-						<th class="text-right">{m.nmSubscribers()}</th>
-						<th class="text-right">{m.nmNetInfluence()}</th>
-						<th class="text-right">{m.nmMetricCited()}</th>
-						<th class="text-right">{m.nmMetricCiting()}</th>
-						<th class="text-right">{m.nmReliability()}</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each [...nodes].sort((a, b) => b.influence - a.influence) as node (node.id)}
+			<div class="mt-3 overflow-x-auto">
+				<table class="table table-xs">
+					<thead>
 						<tr>
-							<td>
-								<span class="block max-w-[14rem] truncate" title={node.name}>
-									<ChannelLink link={linkOf(node)} class="link">{node.name}</ChannelLink>
-								</span>
-								{#if !node.inFeeds}<span class="text-base-content/50">
-										· {m.nmNetNotInFeeds()}</span
-									>{/if}
-							</td>
-							<td>{communityLabel(node.community)}</td>
-							<td>{regionLabel(node.region)}</td>
-							<td class="text-right tabular-nums"
-								>{node.subscribers == null ? '–' : full(node.subscribers, locale)}</td
-							>
-							<td class="text-right tabular-nums">{full(node.influence, locale)}</td>
-							<td class="text-right tabular-nums">{full(node.cited, locale)}</td>
-							<td class="text-right tabular-nums">{full(node.citing, locale)}</td>
-							<td class="text-right">{node.reliability ?? '–'}</td>
+							<th>{m.statsChannel()}</th>
+							<th>{m.nmNetCommunity()}</th>
+							<th>{m.nmNetRegion()}</th>
+							<th class="text-right">{m.nmSubscribers()}</th>
+							<th class="text-right">{m.nmNetInfluence()}</th>
+							<th class="text-right">{m.nmMetricCited()}</th>
+							<th class="text-right">{m.nmMetricCiting()}</th>
+							<th class="text-right">{m.nmReliability()}</th>
 						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+					</thead>
+					<tbody>
+						{#each [...nodes].sort((a, b) => b.influence - a.influence) as node (node.id)}
+							<tr>
+								<td>
+									<span class="block max-w-[14rem] truncate" title={node.name}>
+										<ChannelLink link={linkOf(node)} class="link">{node.name}</ChannelLink>
+									</span>
+									{#if !node.inFeeds}<span class="text-base-content/50">
+											· {m.nmNetNotInFeeds()}</span
+										>{/if}
+								</td>
+								<td>{communityLabel(node.community)}</td>
+								<td>{regionLabel(node.region)}</td>
+								<td class="text-right tabular-nums"
+									>{node.subscribers == null ? '–' : full(node.subscribers, locale)}</td
+								>
+								<td class="text-right tabular-nums">{full(node.influence, locale)}</td>
+								<td class="text-right tabular-nums">{full(node.cited, locale)}</td>
+								<td class="text-right tabular-nums">{full(node.citing, locale)}</td>
+								<td class="text-right">{node.reliability ?? '–'}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		{/if}
 	</details>
 </div>
