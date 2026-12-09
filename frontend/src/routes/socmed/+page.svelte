@@ -84,17 +84,23 @@
 	}
 
 	/** Keep the filter in the address bar so a search can be shared or restored. */
+	let urlTimer: ReturnType<typeof setTimeout> | undefined;
 	function syncFilter() {
 		showAll = false;
-		const url = new URL(page.url.href);
-		if (filter.trim()) url.searchParams.set('q', filter.trim());
-		else url.searchParams.delete('q');
-		try {
-			replaceState(url, page.state);
-		} catch {
-			// router not ready yet; the filter still applies
-		}
+		// Browsers throttle history updates, so write the URL once typing pauses.
+		clearTimeout(urlTimer);
+		urlTimer = setTimeout(() => {
+			const url = new URL(page.url.href);
+			if (filter.trim()) url.searchParams.set('q', filter.trim());
+			else url.searchParams.delete('q');
+			try {
+				replaceState(url, page.state);
+			} catch {
+				// router not ready yet; the filter still applies
+			}
+		}, 250);
 	}
+	$effect(() => () => clearTimeout(urlTimer));
 
 	function clearFilter() {
 		filter = '';

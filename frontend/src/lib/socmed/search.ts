@@ -33,7 +33,8 @@ const normalise = (text: string) => text.toLowerCase().normalize('NFKD').replace
 
 /** Does a tool match every word of the query (label, section, page or field names)? */
 export function toolMatches(words: string[], haystack: string): boolean {
-	return words.every((word) => haystack.includes(word));
+	const text = normalise(haystack);
+	return words.every((word) => text.includes(word));
 }
 
 export const queryWords = (query: string) => normalise(query).split(/\s+/).filter(Boolean);
