@@ -118,15 +118,14 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 {#if open}
-	<div class="cp-backdrop" role="presentation" onclick={hide}>
-		<div
-			class="cp"
-			role="dialog"
-			aria-modal="true"
-			aria-label={m.cmdPalette()}
-			tabindex="-1"
-			onclick={(e) => e.stopPropagation()}
-		>
+	<div
+		class="cp-backdrop"
+		role="presentation"
+		onclick={(e) => {
+			if (e.target === e.currentTarget) hide();
+		}}
+	>
+		<div class="cp" role="dialog" aria-modal="true" aria-label={m.cmdPalette()} tabindex="-1">
 			<label class="cp-input-row">
 				<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 				<input
