@@ -380,6 +380,9 @@
 		padding: 0.625rem 1.125rem;
 		font-size: 0.875rem;
 		font-weight: 700;
+		/* The label never wraps or gets clipped by the pill's overflow. */
+		white-space: nowrap;
+		max-width: 100%;
 		transition:
 			filter 150ms ease,
 			border-color 150ms ease,
