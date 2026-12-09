@@ -109,7 +109,7 @@
 				{/if}
 				<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/50">
 					<a
-						href="/docs/newsmix#factuality-rating"
+						href="/docs/newsmix#{m.nmFactualityAnchor()}"
 						class="underline decoration-dotted underline-offset-2 hover:text-base-content"
 					>
 						{m.nmFactualityMore()}

@@ -1422,6 +1422,7 @@
 	"nmFieldRegionMulti": "One or more countries. The first one is the main country.",
 	"statsCategories": "Categories",
 	"statsOfficial": "{count} official accounts",
+	"nmFactualityAnchor": "factuality-rating",
 	"nmEngHowAnchor": "how-the-figures-are-measured",
 	"convTitle": "Converters",
 	"convLead": "Small everyday helpers: convert timestamps and coordinates, clean tracking junk out of links. Everything runs in your browser, nothing is sent anywhere.",
