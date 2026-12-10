@@ -10,6 +10,7 @@
 			title: m.footerExplore(),
 			links: [
 				{ href: '/tools', label: m.navTools() },
+				{ href: '/pricing', label: m.navPricing() },
 				{ href: '/about', label: m.navAbout() },
 				{ href: '/docs', label: m.navDocs() }
 			]
