@@ -19,8 +19,10 @@
 	interface Props {
 		heat?: Heat[];
 		bubbles?: Bubble[];
+		/** Called with the region code when a country bubble is clicked. */
+		onSelect?: (region: string) => void;
 	}
-	let { heat = [], bubbles = [] }: Props = $props();
+	let { heat = [], bubbles = [], onSelect }: Props = $props();
 
 	let container = $state<HTMLDivElement>();
 	let ready = $state(false);
@@ -138,6 +140,14 @@
 						instance.getCanvas().style.cursor = '';
 						popup.remove();
 					});
+					instance.on(
+						'click',
+						'intel-bubbles',
+						(event: { features?: { properties: Record<string, unknown> }[] }) => {
+							const region = event.features?.[0]?.properties?.region;
+							if (typeof region === 'string' && region) onSelect?.(region);
+						}
+					);
 					ready = true;
 					// What the map was handed, for quick checks in the browser.
 					if (container) {

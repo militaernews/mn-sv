@@ -58,6 +58,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Every country on the Intel map has its own page now: stability, power figures, latest reports, its channels and the official government and military ones.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The Intel page gives each country a short brief with a stability score, from its sources’ activity over four weeks.'
 			},
 			{
