@@ -6,7 +6,7 @@
 		title,
 		description,
 		path,
-		image = '/img/channels/MilitaerNews.webp',
+		image,
 		imageAlt = 'MilitärNews',
 		type = 'website'
 	}: {
@@ -19,7 +19,29 @@
 	} = $props();
 
 	const canonical = $derived(SITE_URL + path);
-	const imageUrl = $derived(SITE_URL + image);
+
+	/** Tools with a 1200×600 social banner under /img/og. */
+	const BANNERS = new Set([
+		'newsmix',
+		'viz',
+		'geo',
+		'chart',
+		'fwd',
+		'socmed',
+		'litfass',
+		'tartaros',
+		'ptb-kit',
+		'converters',
+		'intel',
+		'mn'
+	]);
+	// A page without its own image gets the banner of its tool, else the channel avatar.
+	const resolvedImage = $derived.by(() => {
+		if (image) return image;
+		const first = path.split('/').filter(Boolean)[0] ?? 'mn';
+		return BANNERS.has(first) ? `/img/og/${first}.png` : '/img/channels/MilitaerNews.webp';
+	});
+	const imageUrl = $derived(SITE_URL + resolvedImage);
 </script>
 
 <svelte:head>
