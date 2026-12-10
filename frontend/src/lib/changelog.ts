@@ -53,6 +53,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The Intel page gives each country a short brief with a stability score, from its sources’ activity over four weeks.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The footer links to the Pricing page.'
 			},
 			{
