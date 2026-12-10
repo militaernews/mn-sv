@@ -260,10 +260,40 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
             }
         }
     }
+    // The newest reports per country, so the situation card has something to read.
+    let headlines = optional(state, "mn_post_text",
+        "select bias, channel_name, text, posted_at from (
+             select s.bias, coalesce(nullif(s.display_name, ''), s.channel_name) as channel_name,
+                    t.text, t.posted_at,
+                    row_number() over (partition by s.bias order by t.posted_at desc) as rn
+             from mn_post_text t join sources s on s.channel_id = t.channel_id
+             where s.is_active and t.posted_at >= extract(epoch from now())::bigint - 1209600
+         ) recent where rn <= 3").await?;
+    let mut news: HashMap<String, Vec<Value>> = HashMap::new();
+    for row in &headlines {
+        let bias: Option<String> = row.get(0);
+        let channel: String = row.get(1);
+        let text: String = row.get(2);
+        let at: i64 = row.get(3);
+        let line = text.replace(['\n', '\r'], " ");
+        let line = line.trim();
+        let line = if line.chars().count() > 180 {
+            format!("{}…", line.chars().take(180).collect::<String>().trim_end())
+        } else {
+            line.to_string()
+        };
+        for code in bias::codes(bias.as_deref().unwrap_or("")) {
+            let list = news.entry(code).or_default();
+            if list.len() < 3 {
+                list.push(json!({"text": line, "at": at, "channel": channel}));
+            }
+        }
+    }
     let regions: Vec<Value> = region_counts.iter()
         .map(|(region, sources)| {
             let (posts, active, weeks) = per_region.get(region).copied().unwrap_or((0, 0, [0; 4]));
-            json!({"region": region, "sources": sources, "posts": posts, "active": active, "weeks": weeks})
+            let headlines = news.get(region).cloned().unwrap_or_default();
+            json!({"region": region, "sources": sources, "posts": posts, "active": active, "weeks": weeks, "headlines": headlines})
         })
         .collect();
     let mut sources_json = sources.first().map(crate::dbutil::row_to_json).unwrap_or_else(|| json!({}));

@@ -1481,6 +1481,7 @@
 	"intelPowerEconomy": "Wirtschaft",
 	"intelPowerStrategy": "Strategische Lage",
 	"intelStabilityHint": "Aus dem Anteil aktiver Quellen, der Gleichmäßigkeit über vier Wochen und dem Trend.",
+	"intelBriefNews": "Neueste Meldungen",
 	"intelBriefText": "{sources} Quellen, {active} mit Beiträgen in den letzten vier Wochen, {posts} Beiträge.",
 	"intelSteady": "Stabil",
 	"intelMixed": "Gemischt",
