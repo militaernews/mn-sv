@@ -38,7 +38,7 @@ estimate)_.
 | Technology          | World-class land systems and submarines; no own nuclear deterrent; US-dependent strategic reach and ISR |                   65 |           9.75 |
 | Economic backing    | GDP ≈ USD 4.7trn _(external estimate)_                                                                  | 100·√(4.7/30) = 39.6 |           7.92 |
 | Strategic position  | NATO core, hosts US nuclear sharing, EU leader, leads ESSI                                              |                   60 |           9.00 |
-|                     |                                                                                                         |             **MNPX** | **38.1 / 100** |
+|                     |                                                                                                         |             **MNPX** | **38.0 / 100** |
 
 ## Calibration
 
@@ -51,7 +51,7 @@ Same formulas and anchors; personnel and GDP marked estimates where not in the s
 | Russia         |    43.6 |        55 |    16.2 |   65 | 27.1 |       90 | 47.5 |
 | France         |    26.1 |      10.2 |    23.3 |   72 | 32.7 |       78 | 40.1 |
 | United Kingdom |    29.8 |       7.2 |     8.1 |   70 | 35.6 |       75 | 38.3 |
-| Germany        |    33.8 |       9.1 |    13.6 |   65 | 39.6 |       60 | 38.1 |
+| Germany        |    33.8 |       9.1 |    13.6 |   65 | 39.6 |       60 | 38.0 |
 | Italy          |    21.9 |       8.0 |    12.1 |   55 | 28.3 |       55 | 30.3 |
 | Poland         |    21.6 |       5.0 |     0.2 |   35 | 17.3 |       45 | 21.4 |
 

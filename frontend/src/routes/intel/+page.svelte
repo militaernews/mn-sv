@@ -6,6 +6,7 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { countryCentroid, findCountryForRegion, heatLevel } from '#lib/intel/geo.js';
 	import { brief, level } from '#lib/intel/brief.js';
+	import { powerIndex, type PowerPillar } from '#lib/intel/power.js';
 	import IntelMap from '#lib/intel/IntelMap.svelte';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import { full } from '#lib/newsmix/format.js';
@@ -43,6 +44,17 @@
 			: null
 	);
 	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
+
+	/** The MNPX power index for the selected country, when figures are recorded. */
+	const selectedPower = $derived(selectedRegion ? powerIndex(selectedRegion.region) : null);
+	const POWER_PILLARS: { key: PowerPillar; label: () => string }[] = [
+		{ key: 'outlays', label: m.intelPowerOutlays },
+		{ key: 'forces', label: m.intelPowerForces },
+		{ key: 'exports', label: m.intelPowerExports },
+		{ key: 'tech', label: m.intelPowerTech },
+		{ key: 'economy', label: m.intelPowerEconomy },
+		{ key: 'strategy', label: m.intelPowerStrategy }
+	];
 
 	/** Active sources per map country, for the choropleth. */
 	const heat = $derived.by(() => {
@@ -234,6 +246,34 @@
 								></span>
 							{/each}
 						</div>
+						{#if selectedPower}
+							<div class="mt-3 border-t border-[var(--line)] pt-3">
+								<div class="flex items-baseline justify-between gap-2">
+									<h4 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+										{m.intelPowerTitle()}
+									</h4>
+									<span class="text-lg font-extrabold text-[var(--strong)] tabular-nums"
+										>{selectedPower.score.toFixed(1)}</span
+									>
+								</div>
+								<ul class="mt-1.5 grid gap-1 sm:grid-cols-2">
+									{#each POWER_PILLARS as pillar (pillar.key)}
+										{@const value = selectedPower.pillars[pillar.key]}
+										<li class="flex items-center gap-2 text-xs text-[var(--muted)]">
+											<span class="w-28 shrink-0 truncate">{pillar.label()}</span>
+											<span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-2)]">
+												<span
+													class="block h-full rounded-full bg-[var(--accent)]"
+													style="width: {value}%"
+												></span>
+											</span>
+											<span class="w-8 text-right tabular-nums">{Math.round(value)}</span>
+										</li>
+									{/each}
+								</ul>
+								<p class="mt-1.5 text-[11px] text-[var(--muted)]">{m.intelPowerHint()}</p>
+							</div>
+						{/if}
 					</section>
 				{/if}
 				<div class="mt-3 grid gap-2 sm:grid-cols-3">
