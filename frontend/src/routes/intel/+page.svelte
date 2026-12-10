@@ -2,7 +2,6 @@
 	/** A world map of what Newsmix and MilitärNews collect, from the Newsmix overview figures. */
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ToolLogo from '#lib/ToolLogo.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { countryCentroid, findCountryForRegion, heatLevel } from '#lib/intel/geo.js';
@@ -304,8 +303,6 @@
 				{m.intelEmpty()}
 			</p>
 		{/if}
-
-		<SiteFooter />
 	</main>
 {/key}
 

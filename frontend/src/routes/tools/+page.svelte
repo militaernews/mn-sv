@@ -2,7 +2,6 @@
 	/** Every MilitärNews tool, bot and game in one place, filterable by kind. */
 	import ProjectCard from '#lib/ProjectCard.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconSearch from '~icons/lucide/search';
 	import IconX from '~icons/lucide/x';
 	import IconShuffle from '~icons/lucide/shuffle';
@@ -465,8 +464,6 @@
 				{filter === 'favorites' && !q ? m.toolsNoFavorites() : m.toolsNoResults()}
 			</p>
 		{/if}
-
-		<SiteFooter />
 	</main>
 {/key}
 

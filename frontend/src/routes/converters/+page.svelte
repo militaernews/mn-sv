@@ -11,7 +11,6 @@
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ToolLogo from '#lib/ToolLogo.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import {
 		bearingDeg as bearingBetween,
 		compassPoint,
@@ -559,8 +558,6 @@
 				{/if}
 			</section>
 		</div>
-
-		<SiteFooter />
 	</main>
 {/key}
 
