@@ -519,6 +519,40 @@ export async function network(): Promise<NetworkGraph> {
 	};
 }
 
+/** One tracked source, as the country overview lists it. */
+export interface RegionSource {
+	channelId: number;
+	name: string;
+	username: string | null;
+	/** A government, military or other official account. */
+	official: boolean;
+	category: string | null;
+	language: string | null;
+}
+
+/** The active sources filed under a country (ISO code), official accounts marked. */
+export async function regionSources(region: string): Promise<RegionSource[]> {
+	const r = await call<{ sources?: Row[] }>('GET', '/newsmix/sources', {
+		bias: region,
+		active: 'true'
+	});
+	return (r.sources ?? []).map((row) => ({
+		channelId: int(row.channelId ?? row.channelid),
+		name: String(
+			row.displayName ||
+				row.displayname ||
+				row.channelName ||
+				row.channelname ||
+				row.channelId ||
+				''
+		),
+		username: typeof row.username === 'string' && row.username ? row.username : null,
+		official: Boolean(row.official ?? row.suggestedOfficial),
+		category: typeof row.category === 'string' && row.category ? row.category : null,
+		language: typeof row.language === 'string' && row.language ? row.language : null
+	}));
+}
+
 const int = (value: unknown) => (value == null ? 0 : Number(value) || 0);
 const ranked = (rows: Row[] = []): OverviewRanked[] =>
 	rows.map((row) => ({

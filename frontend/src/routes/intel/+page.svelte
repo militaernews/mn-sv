@@ -1,12 +1,11 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	/** A world map of what Newsmix and MilitärNews collect, from the Newsmix overview figures. */
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ToolLogo from '#lib/ToolLogo.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { countryCentroid, findCountryForRegion, heatLevel } from '#lib/intel/geo.js';
-	import { brief, level } from '#lib/intel/brief.js';
-	import { powerIndex, type PowerPillar } from '#lib/intel/power.js';
 	import IntelMap from '#lib/intel/IntelMap.svelte';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import { full } from '#lib/newsmix/format.js';
@@ -29,32 +28,6 @@
 	);
 	const maxSources = $derived(Math.max(1, ...regions.map((region) => region.sources)));
 	const locale = $derived(localeState.value);
-
-	/** The country whose brief is open, and its figures. */
-	let selected = $state<string | null>(null);
-	const selectedRegion = $derived(regions.find((region) => region.region === selected) ?? null);
-	const selectedBrief = $derived(
-		selectedRegion
-			? brief({
-					sources: selectedRegion.sources,
-					active: selectedRegion.active,
-					posts: selectedRegion.posts,
-					weeks: selectedRegion.weeks
-				})
-			: null
-	);
-	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
-
-	/** The MNPX power index for the selected country, when figures are recorded. */
-	const selectedPower = $derived(selectedRegion ? powerIndex(selectedRegion.region) : null);
-	const POWER_PILLARS: { key: PowerPillar; label: () => string }[] = [
-		{ key: 'outlays', label: m.intelPowerOutlays },
-		{ key: 'forces', label: m.intelPowerForces },
-		{ key: 'exports', label: m.intelPowerExports },
-		{ key: 'tech', label: m.intelPowerTech },
-		{ key: 'economy', label: m.intelPowerEconomy },
-		{ key: 'strategy', label: m.intelPowerStrategy }
-	];
 
 	/** Active sources per map country, for the choropleth. */
 	const heat = $derived.by(() => {
@@ -137,6 +110,7 @@
 		>
 			<h2 id="intel-map-title" class="sr-only">{m.intelMapLabel()}</h2>
 			<IntelMap
+				onSelect={(region) => goto(`/intel/${region}`)}
 				heat={[...heat.entries()].map(([name, sources]) => ({ name, sources }))}
 				bubbles={regions.map((row) => ({
 					region: row.region,
@@ -154,14 +128,9 @@
 				<ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 					{#each regions as region (region.region)}
 						<li>
-							<button
-								type="button"
-								class="flex w-full items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)] {selected ===
-								region.region
-									? 'border-[var(--accent)]'
-									: ''}"
-								aria-pressed={selected === region.region}
-								onclick={() => (selected = selected === region.region ? null : region.region)}
+							<a
+								href="/intel/{region.region}"
+								class="flex w-full items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)]"
 							>
 								<span class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)]">
 									{regionFlag(region.region) ?? ''}
@@ -178,123 +147,10 @@
 								>
 									{region.sources}
 								</span>
-							</button>
+							</a>
 						</li>
 					{/each}
 				</ul>
-				{#if selectedRegion && selectedBrief}
-					<section
-						class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4"
-						aria-live="polite"
-						aria-labelledby="intel-brief-title"
-					>
-						<div class="flex items-center gap-4">
-							<svg
-								viewBox="0 0 40 40"
-								class="size-16 shrink-0 -rotate-90"
-								role="img"
-								aria-label="{m.intelStability()}: {selectedBrief.score}"
-							>
-								<circle
-									cx="20"
-									cy="20"
-									r="16"
-									fill="none"
-									stroke="currentColor"
-									stroke-opacity=".15"
-									stroke-width="5"
-								/>
-								<circle
-									cx="20"
-									cy="20"
-									r="16"
-									fill="none"
-									stroke="var(--accent)"
-									stroke-width="5"
-									stroke-linecap="round"
-									pathLength="100"
-									stroke-dasharray="{selectedBrief.score} 100"
-								/>
-							</svg>
-							<div class="min-w-0">
-								<h3 id="intel-brief-title" class="text-base font-extrabold text-[var(--strong)]">
-									{regionFlag(selectedRegion.region) ?? ''}
-									{regionName(selectedRegion.region, locale)}
-									<span class="ml-1 text-sm font-semibold text-[var(--muted)]">
-										· {LEVELS[level(selectedBrief.score)]()} · {m.intelStability()}
-										{selectedBrief.score}
-									</span>
-								</h3>
-								<p class="mt-0.5 text-sm text-[var(--muted)]">
-									{m.intelBriefText({
-										sources: full(selectedRegion.sources, locale),
-										active: full(selectedRegion.active, locale),
-										posts: full(selectedRegion.posts, locale)
-									})}
-								</p>
-								<p class="mt-1 text-xs text-[var(--muted)]">{m.intelStabilityHint()}</p>
-							</div>
-						</div>
-						<div class="mt-3 flex items-end gap-1" aria-hidden="true">
-							{#each selectedRegion.weeks as week, index (index)}
-								<span
-									class="flex-1 rounded-t bg-[var(--accent)]"
-									style="height: {4 +
-										Math.round(
-											(week / Math.max(1, ...selectedRegion.weeks)) * 28
-										)}px; opacity: {0.35 + index * 0.2}"
-								></span>
-							{/each}
-						</div>
-						{#if selectedPower}
-							<div class="mt-3 border-t border-[var(--line)] pt-3">
-								<div class="flex items-baseline justify-between gap-2">
-									<h4 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-										{m.intelPowerTitle()}
-									</h4>
-									<span class="text-lg font-extrabold text-[var(--strong)] tabular-nums"
-										>{selectedPower.score.toFixed(1)}</span
-									>
-								</div>
-								<ul class="mt-1.5 grid gap-1 sm:grid-cols-2">
-									{#each POWER_PILLARS as pillar (pillar.key)}
-										{@const value = selectedPower.pillars[pillar.key]}
-										<li class="flex items-center gap-2 text-xs text-[var(--muted)]">
-											<span class="w-28 shrink-0 truncate">{pillar.label()}</span>
-											<span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-2)]">
-												<span
-													class="block h-full rounded-full bg-[var(--accent)]"
-													style="width: {value}%"
-												></span>
-											</span>
-											<span class="w-8 text-right tabular-nums">{Math.round(value)}</span>
-										</li>
-									{/each}
-								</ul>
-								<p class="mt-1.5 text-[11px] text-[var(--muted)]">{m.intelPowerHint()}</p>
-							</div>
-						{:else}
-							<p class="mt-3 border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)]">
-								{m.intelPowerMissing()}
-							</p>
-						{/if}
-						{#if selectedRegion.headlines.length}
-							<div class="mt-3 border-t border-[var(--line)] pt-3">
-								<h4 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-									{m.intelBriefNews()}
-								</h4>
-								<ul class="mt-1.5 space-y-1 text-sm">
-									{#each selectedRegion.headlines as line (line.at + line.text)}
-										<li class="leading-snug text-[var(--muted)]">
-											<span class="font-semibold text-[var(--strong)]">{line.channel}</span>
-											· {line.text}
-										</li>
-									{/each}
-								</ul>
-							</div>
-						{/if}
-					</section>
-				{/if}
 				<div class="mt-3 grid gap-2 sm:grid-cols-3">
 					{#if data.overview.languages.length}
 						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">
