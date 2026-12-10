@@ -53,6 +53,16 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'A country’s Intel overview can be shared or saved as an image.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Link previews of each tool show its own banner image.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The Intel country brief lists the latest reports from that country’s tracked sources.'
 			},
 			{
