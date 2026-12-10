@@ -1,6 +1,9 @@
 <script lang="ts">
 	/** One country as a situation overview: brief, power index, reports and channels. */
+	import html2canvas from 'html2canvas-pro';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
+	import IconShare from '~icons/lucide/share-2';
+	import IconCheck from '~icons/lucide/check';
 	import IconShield from '~icons/lucide/shield';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -36,6 +39,42 @@
 	];
 	const official = $derived(data.sources.filter((source) => source.official));
 	const others = $derived(data.sources.filter((source) => !source.official));
+
+	/** The overview card, exported as a picture to share or keep. */
+	let shareCard = $state<HTMLElement>();
+	let sharing = $state(false);
+	let shared = $state<'' | 'done' | 'failed'>('');
+
+	async function shareImage() {
+		if (!shareCard || sharing) return;
+		sharing = true;
+		shared = '';
+		try {
+			const canvas = await html2canvas(shareCard, {
+				backgroundColor: getComputedStyle(document.body).backgroundColor,
+				scale: 2,
+				useCORS: true
+			});
+			const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+			if (!blob) throw new Error('no image');
+			const file = new File([blob], `intel-${data.region}.png`, { type: 'image/png' });
+			if (navigator.canShare?.({ files: [file] })) {
+				await navigator.share({ files: [file], title: regionName(data.region, locale) });
+			} else {
+				const url = URL.createObjectURL(blob);
+				const link = document.createElement('a');
+				link.href = url;
+				link.download = file.name;
+				link.click();
+				URL.revokeObjectURL(url);
+			}
+			shared = 'done';
+		} catch {
+			shared = 'failed';
+		} finally {
+			sharing = false;
+		}
+	}
 </script>
 
 <SeoHead
@@ -63,11 +102,31 @@
 				</p>
 			{/if}
 		</div>
-		<a class="btn ml-auto rounded-full btn-outline btn-xs" href="/docs/intel">{m.intelMethod()}</a>
+		<div class="ml-auto flex items-center gap-2">
+			<button
+				type="button"
+				class="btn rounded-full btn-primary btn-xs"
+				disabled={sharing}
+				aria-busy={sharing}
+				onclick={shareImage}
+			>
+				{#if shared === 'done'}
+					<IconCheck class="size-3.5" aria-hidden="true" />
+				{:else}
+					<IconShare class="size-3.5" aria-hidden="true" />
+				{/if}
+				{sharing ? m.intelSharing() : m.intelShareImage()}
+			</button>
+			<a class="btn rounded-full btn-outline btn-xs" href="/docs/intel">{m.intelMethod()}</a>
+		</div>
+		{#if shared === 'failed'}
+			<p class="w-full text-xs font-semibold text-error" role="alert">{m.intelShareFailed()}</p>
+		{/if}
 	</header>
 
 	{#if row && summary}
 		<section
+			bind:this={shareCard}
 			class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
 			aria-labelledby="country-brief"
 		>
