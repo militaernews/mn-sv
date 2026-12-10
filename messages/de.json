@@ -1474,6 +1474,7 @@
 	"intelStability": "Stabilität",
 	"intelPowerTitle": "Machtindex",
 	"intelPowerHint": "MNPX aus veröffentlichten Machtdaten; die Methode steht in POWER_INDEX.md.",
+	"intelPowerMissing": "Für dieses Land liegen noch keine Machtdaten vor - Quellen und Meldungen stehen trotzdem oben.",
 	"intelPowerOutlays": "Verteidigungsausgaben",
 	"intelPowerForces": "Truppenstärke",
 	"intelPowerExports": "Waffenexporte",
