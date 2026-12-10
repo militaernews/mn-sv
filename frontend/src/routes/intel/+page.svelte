@@ -273,6 +273,10 @@
 								</ul>
 								<p class="mt-1.5 text-[11px] text-[var(--muted)]">{m.intelPowerHint()}</p>
 							</div>
+						{:else}
+							<p class="mt-3 border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)]">
+								{m.intelPowerMissing()}
+							</p>
 						{/if}
 						{#if selectedRegion.headlines.length}
 							<div class="mt-3 border-t border-[var(--line)] pt-3">

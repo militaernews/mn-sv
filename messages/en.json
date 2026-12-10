@@ -1474,6 +1474,7 @@
 	"intelStability": "Stability",
 	"intelPowerTitle": "Power index",
 	"intelPowerHint": "MNPX from published hard-power figures; the method is in POWER_INDEX.md.",
+	"intelPowerMissing": "No hard-power figures recorded for this country yet - its sources and reports are still covered above.",
 	"intelPowerOutlays": "Defence outlays",
 	"intelPowerForces": "Force size",
 	"intelPowerExports": "Arms exports",
