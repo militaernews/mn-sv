@@ -162,7 +162,15 @@ export interface OverviewRanked {
 export interface NewsmixOverview {
 	sources: { total: number; active: number; regions: number; rated: number; official: number };
 	/** Active sources per country; a source filed under several countries counts for each. */
-	regions: { region: string; sources: number; posts: number; active: number; weeks: number[] }[];
+	regions: {
+		region: string;
+		sources: number;
+		posts: number;
+		active: number;
+		weeks: number[];
+		/** The newest reports from the country's tracked sources. */
+		headlines: { text: string; at: number; channel: string }[];
+	}[];
 	/** Active sources per category (the editors' or else the suggested one; '' for none). */
 	categories: { category: string; sources: number }[];
 	languages: { language: string; sources: number }[];
@@ -541,7 +549,14 @@ export async function overview(): Promise<NewsmixOverview> {
 			sources: int(row.sources),
 			posts: int(row.posts),
 			active: int(row.active),
-			weeks: Array.isArray(row.weeks) ? (row.weeks as unknown[]).map((week) => int(week)) : []
+			weeks: Array.isArray(row.weeks) ? (row.weeks as unknown[]).map((week) => int(week)) : [],
+			headlines: Array.isArray(row.headlines)
+				? (row.headlines as Row[]).map((line) => ({
+						text: String(line.text ?? ''),
+						at: int(line.at),
+						channel: String(line.channel ?? '')
+					}))
+				: []
 		})),
 		categories: ((r.categories ?? []) as Row[]).map((row) => ({
 			category: String(row.category ?? ''),

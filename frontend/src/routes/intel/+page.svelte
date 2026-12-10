@@ -274,6 +274,21 @@
 								<p class="mt-1.5 text-[11px] text-[var(--muted)]">{m.intelPowerHint()}</p>
 							</div>
 						{/if}
+						{#if selectedRegion.headlines.length}
+							<div class="mt-3 border-t border-[var(--line)] pt-3">
+								<h4 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+									{m.intelBriefNews()}
+								</h4>
+								<ul class="mt-1.5 space-y-1 text-sm">
+									{#each selectedRegion.headlines as line (line.at + line.text)}
+										<li class="leading-snug text-[var(--muted)]">
+											<span class="font-semibold text-[var(--strong)]">{line.channel}</span>
+											· {line.text}
+										</li>
+									{/each}
+								</ul>
+							</div>
+						{/if}
 					</section>
 				{/if}
 				<div class="mt-3 grid gap-2 sm:grid-cols-3">

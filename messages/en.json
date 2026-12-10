@@ -1481,6 +1481,7 @@
 	"intelPowerEconomy": "Economy",
 	"intelPowerStrategy": "Strategic position",
 	"intelStabilityHint": "From the share of sources still posting, how evenly the four weeks are filled, and the trend.",
+	"intelBriefNews": "Latest reports",
 	"intelBriefText": "{sources} sources, {active} posting in the last four weeks, {posts} posts.",
 	"intelSteady": "Steady",
 	"intelMixed": "Mixed",
