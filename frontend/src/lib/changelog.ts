@@ -47,6 +47,22 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-10',
+		title: 'Lighter tool pages',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The footer links to the Pricing page.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The tool pages end without the footer again, so the tools get the room.'
+			}
+		]
+	},
+	{
 		date: '2026-12-09',
 		title: 'A name spoof check and a round of fixes',
 		changes: [
