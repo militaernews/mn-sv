@@ -29,6 +29,9 @@
 		{ key: 'exports', label: m.intelPowerExports },
 		{ key: 'tech', label: m.intelPowerTech },
 		{ key: 'economy', label: m.intelPowerEconomy },
+		{ key: 'fiscal', label: m.intelPowerFiscal },
+		{ key: 'society', label: m.intelPowerSociety },
+		{ key: 'press', label: m.intelPowerPress },
 		{ key: 'strategy', label: m.intelPowerStrategy }
 	];
 	const official = $derived(data.sources.filter((source) => source.official));
@@ -162,8 +165,8 @@
 		</div>
 		{#if power}
 			<ul class="mt-2 grid gap-1.5 sm:grid-cols-2">
-				{#each POWER_PILLARS as pillar (pillar.key)}
-					{@const value = power.pillars[pillar.key]}
+				{#each POWER_PILLARS.filter((pillar) => power.pillars[pillar.key] != null) as pillar (pillar.key)}
+					{@const value = power.pillars[pillar.key]!}
 					<li class="flex items-center gap-2 text-xs text-[var(--muted)]">
 						<span class="w-28 shrink-0 truncate">{pillar.label()}</span>
 						<span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-2)]">
