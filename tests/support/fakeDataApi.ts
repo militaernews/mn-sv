@@ -175,7 +175,7 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 			const day = Math.floor(Date.now() / 86_400_000) * 86_400;
 			return Response.json({
 				sources: { total: ALL_SOURCES.length, active: 2, regions: 1, rated: 0 },
-				regions: [{ region: 'UA', sources: 2 }],
+				regions: [{ region: 'UA', sources: 2, posts: 84, active: 2, weeks: [18, 26, 22, 18] }],
 				languages: [{ language: 'German', sources: 2 }],
 				posts: { total: 120, forwarded: 12 },
 				reach: { profiled: 2, subscribers: 54_321, forwardShare: 0.25 },

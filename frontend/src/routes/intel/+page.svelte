@@ -5,6 +5,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { countryCentroid, findCountryForRegion, heatLevel } from '#lib/intel/geo.js';
+	import { brief, level } from '#lib/intel/brief.js';
 	import IntelMap from '#lib/intel/IntelMap.svelte';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import { full } from '#lib/newsmix/format.js';
@@ -27,6 +28,21 @@
 	);
 	const maxSources = $derived(Math.max(1, ...regions.map((region) => region.sources)));
 	const locale = $derived(localeState.value);
+
+	/** The country whose brief is open, and its figures. */
+	let selected = $state<string | null>(null);
+	const selectedRegion = $derived(regions.find((region) => region.region === selected) ?? null);
+	const selectedBrief = $derived(
+		selectedRegion
+			? brief({
+					sources: selectedRegion.sources,
+					active: selectedRegion.active,
+					posts: selectedRegion.posts,
+					weeks: selectedRegion.weeks
+				})
+			: null
+	);
+	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
 
 	/** Active sources per map country, for the choropleth. */
 	const heat = $derived.by(() => {
@@ -125,27 +141,101 @@
 				</h2>
 				<ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 					{#each regions as region (region.region)}
-						<li
-							class="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2"
-						>
-							<span class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)]">
-								{regionFlag(region.region) ?? ''}
-								{regionName(region.region, locale)}
-							</span>
-							<span class="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--bg-2)]">
-								<span
-									class="block h-full rounded-full bg-[var(--accent)]"
-									style="width: {(region.sources / maxSources) * 100}%"
-								></span>
-							</span>
-							<span
-								class="w-8 shrink-0 text-right text-sm font-bold text-[var(--muted)] tabular-nums"
+						<li>
+							<button
+								type="button"
+								class="flex w-full items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)] {selected ===
+								region.region
+									? 'border-[var(--accent)]'
+									: ''}"
+								aria-pressed={selected === region.region}
+								onclick={() => (selected = selected === region.region ? null : region.region)}
 							>
-								{region.sources}
-							</span>
+								<span class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)]">
+									{regionFlag(region.region) ?? ''}
+									{regionName(region.region, locale)}
+								</span>
+								<span class="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--bg-2)]">
+									<span
+										class="block h-full rounded-full bg-[var(--accent)]"
+										style="width: {(region.sources / maxSources) * 100}%"
+									></span>
+								</span>
+								<span
+									class="w-8 shrink-0 text-right text-sm font-bold text-[var(--muted)] tabular-nums"
+								>
+									{region.sources}
+								</span>
+							</button>
 						</li>
 					{/each}
 				</ul>
+				{#if selectedRegion && selectedBrief}
+					<section
+						class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4"
+						aria-live="polite"
+						aria-labelledby="intel-brief-title"
+					>
+						<div class="flex items-center gap-4">
+							<svg
+								viewBox="0 0 40 40"
+								class="size-16 shrink-0 -rotate-90"
+								role="img"
+								aria-label="{m.intelStability()}: {selectedBrief.score}"
+							>
+								<circle
+									cx="20"
+									cy="20"
+									r="16"
+									fill="none"
+									stroke="currentColor"
+									stroke-opacity=".15"
+									stroke-width="5"
+								/>
+								<circle
+									cx="20"
+									cy="20"
+									r="16"
+									fill="none"
+									stroke="var(--accent)"
+									stroke-width="5"
+									stroke-linecap="round"
+									pathLength="100"
+									stroke-dasharray="{selectedBrief.score} 100"
+								/>
+							</svg>
+							<div class="min-w-0">
+								<h3 id="intel-brief-title" class="text-base font-extrabold text-[var(--strong)]">
+									{regionFlag(selectedRegion.region) ?? ''}
+									{regionName(selectedRegion.region, locale)}
+									<span class="ml-1 text-sm font-semibold text-[var(--muted)]">
+										· {LEVELS[level(selectedBrief.score)]()} · {m.intelStability()}
+										{selectedBrief.score}
+									</span>
+								</h3>
+								<p class="mt-0.5 text-sm text-[var(--muted)]">
+									{m.intelBriefText({
+										sources: full(selectedRegion.sources, locale),
+										active: full(selectedRegion.active, locale),
+										posts: full(selectedRegion.posts, locale)
+									})}
+								</p>
+								<p class="mt-1 text-xs text-[var(--muted)]">{m.intelStabilityHint()}</p>
+							</div>
+						</div>
+						<div class="mt-3 flex items-end gap-1" aria-hidden="true">
+							{#each selectedRegion.weeks as week, index (index)}
+								<span
+									class="flex-1 rounded-t bg-[var(--accent)]"
+									style="height: {4 +
+										Math.round(
+											(week / Math.max(1, ...selectedRegion.weeks)) * 28
+										)}px; opacity: {0.35 + index * 0.2}"
+								></span>
+							{/each}
+						</div>
+					</section>
+				{/if}
 				<div class="mt-3 grid gap-2 sm:grid-cols-3">
 					{#if data.overview.languages.length}
 						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">

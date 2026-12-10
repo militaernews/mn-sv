@@ -162,7 +162,7 @@ export interface OverviewRanked {
 export interface NewsmixOverview {
 	sources: { total: number; active: number; regions: number; rated: number; official: number };
 	/** Active sources per country; a source filed under several countries counts for each. */
-	regions: { region: string; sources: number }[];
+	regions: { region: string; sources: number; posts: number; active: number; weeks: number[] }[];
 	/** Active sources per category (the editors' or else the suggested one; '' for none). */
 	categories: { category: string; sources: number }[];
 	languages: { language: string; sources: number }[];
@@ -538,7 +538,10 @@ export async function overview(): Promise<NewsmixOverview> {
 		},
 		regions: ((r.regions ?? []) as Row[]).map((row) => ({
 			region: String(row.region ?? ''),
-			sources: int(row.sources)
+			sources: int(row.sources),
+			posts: int(row.posts),
+			active: int(row.active),
+			weeks: Array.isArray(row.weeks) ? (row.weeks as unknown[]).map((week) => int(week)) : []
 		})),
 		categories: ((r.categories ?? []) as Row[]).map((row) => ({
 			category: String(row.category ?? ''),

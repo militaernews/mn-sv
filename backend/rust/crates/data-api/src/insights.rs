@@ -233,8 +233,38 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
     let biases = all(state, "select bias, count(*) from sources where is_active group by bias", vec![]).await?;
     let biases: Vec<(Option<String>, i64)> = biases.iter().map(|row| (row.get(0), row.get(1))).collect();
     let region_counts = bias::count(&biases);
+    // Publishing activity per country over the last four weeks, for the country
+    // briefs on Intel: total posts, how many sources were active, and each week.
+    let activity = optional(state, "mn_source_posts_daily",
+        "select s.bias, sum(d.posts)::bigint as posts, count(distinct d.channel_id) as active,
+                sum(case when d.day >= current_date - 7 then d.posts else 0 end)::bigint as week1,
+                sum(case when d.day >= current_date - 14 and d.day < current_date - 7 then d.posts else 0 end)::bigint as week2,
+                sum(case when d.day >= current_date - 21 and d.day < current_date - 14 then d.posts else 0 end)::bigint as week3,
+                sum(case when d.day < current_date - 21 then d.posts else 0 end)::bigint as week4
+         from sources s join mn_source_posts_daily d on d.channel_id = s.channel_id
+         where s.is_active and d.day >= current_date - 28
+         group by s.bias").await?;
+    let mut per_region: HashMap<String, (i64, i64, [i64; 4])> = HashMap::new();
+    for row in &activity {
+        let bias: Option<String> = row.get(0);
+        let posts: i64 = row.get(1);
+        let active: i64 = row.get(2);
+        // Oldest week first.
+        let weeks = [row.get(6), row.get(5), row.get(4), row.get(3)];
+        for code in bias::codes(bias.as_deref().unwrap_or("")) {
+            let entry = per_region.entry(code).or_default();
+            entry.0 += posts;
+            entry.1 += active;
+            for (index, week) in weeks.iter().enumerate() {
+                entry.2[index] += week;
+            }
+        }
+    }
     let regions: Vec<Value> = region_counts.iter()
-        .map(|(region, sources)| json!({"region": region, "sources": sources}))
+        .map(|(region, sources)| {
+            let (posts, active, weeks) = per_region.get(region).copied().unwrap_or((0, 0, [0; 4]));
+            json!({"region": region, "sources": sources, "posts": posts, "active": active, "weeks": weeks})
+        })
         .collect();
     let mut sources_json = sources.first().map(crate::dbutil::row_to_json).unwrap_or_else(|| json!({}));
     sources_json["regions"] = json!(region_counts.iter().filter(|(region, _)| !region.is_empty()).count());
