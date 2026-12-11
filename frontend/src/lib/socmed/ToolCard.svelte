@@ -69,7 +69,7 @@
 
 <article
 	id={anchor}
-	class="flex scroll-mt-24 flex-col rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition-colors target:border-[var(--accent)] hover:border-[var(--accent)]/40"
+	class="flex scroll-mt-24 flex-col rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition-all target:border-[var(--accent)] hover:border-[var(--accent)]/40 hover:shadow-md"
 	aria-labelledby="{uid}-label"
 >
 	<div class="flex items-start justify-between gap-2">
@@ -152,7 +152,12 @@
 				<IconExternal class="size-4" aria-hidden="true" />
 				<span class="sr-only">({m.socmedNewTab()})</span>
 			</a>
-			<button type="button" class="btn min-h-11 rounded-full btn-outline btn-sm" onclick={copyUrl}>
+			<button
+				type="button"
+				class="btn min-h-11 rounded-full btn-outline transition-colors btn-sm"
+				class:text-success={copied === 'url'}
+				onclick={copyUrl}
+			>
 				{#if copied === 'url'}
 					<IconCheck class="size-4" aria-hidden="true" />{m.socmedCopied()}
 				{:else}
@@ -163,7 +168,12 @@
 	{:else}
 		<p class="mt-2 text-xs text-[var(--muted)]">{m.socmedBookmarkletHint()}</p>
 		<div class="mt-3 flex flex-wrap gap-2">
-			<button type="button" class="btn min-h-11 rounded-full btn-primary btn-sm" onclick={copyCode}>
+			<button
+				type="button"
+				class="btn min-h-11 rounded-full transition-colors btn-primary btn-sm"
+				class:btn-success={copied === 'code'}
+				onclick={copyCode}
+			>
 				{#if copied === 'code'}
 					<IconCheck class="size-4" aria-hidden="true" />{m.socmedCopied()}
 				{:else}

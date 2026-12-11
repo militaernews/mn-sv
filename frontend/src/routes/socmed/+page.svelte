@@ -127,7 +127,7 @@
 {#key localeState.value}
 	<SeoHead title={m.socmedTitle()} description={m.socmedText()} path="/socmed" />
 
-	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 sm:px-6 sm:py-10">
 		<header class="max-w-2xl" use:reveal={{ y: 18 }}>
 			<ToolLogo id="socmed" />
 			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
@@ -139,10 +139,10 @@
 			</p>
 		</header>
 
-		<div class="mt-6 grid gap-6 lg:grid-cols-2">
+		<div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
 			<section
 				aria-labelledby="quick-search-title"
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
+				class="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
 			>
 				<h2
 					id="quick-search-title"
@@ -159,12 +159,14 @@
 						runQuickSearch();
 					}}
 				>
-					<fieldset>
+					<fieldset class="min-w-0">
 						<legend class="sr-only">{m.socmedPlatform()}</legend>
-						<div class="flex flex-wrap gap-1.5">
+						<div
+							class="-mx-1 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+						>
 							{#each QUICK_PLATFORMS as item (item.id)}
 								<label
-									class="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent)] {platform ===
+									class="relative cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent)] {platform ===
 									item.id
 										? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
 										: 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]'}"
@@ -182,7 +184,9 @@
 							{/each}
 						</div>
 					</fieldset>
-					<div class="flex flex-col gap-2 sm:flex-row">
+					<div
+						class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-1 sm:rounded-full sm:border sm:border-[var(--line)] sm:bg-[var(--bg-2)] sm:py-1 sm:pr-1 sm:pl-4 sm:focus-within:border-[var(--accent)]"
+					>
 						<label class="sr-only" for="quick-term">{m.socmedSearchPlaceholder()}</label>
 						<input
 							id="quick-term"
@@ -191,11 +195,11 @@
 							required
 							enterkeyhint="search"
 							placeholder={m.socmedSearchPlaceholder()}
-							class="input h-11 w-full rounded-full border-[var(--line)] bg-[var(--bg-2)]"
+							class="input h-11 w-full rounded-full border-[var(--line)] bg-[var(--bg-2)] sm:h-9 sm:border-0 sm:bg-transparent sm:px-0 sm:focus:outline-none"
 						/>
 						<button
 							type="submit"
-							class="btn min-h-11 rounded-full border-none bg-[var(--accent)] px-5 text-[var(--accent-ink)] hover:brightness-110"
+							class="btn min-h-11 rounded-full border-none bg-[var(--accent)] px-5 text-[var(--accent-ink)] hover:brightness-110 sm:min-h-9"
 						>
 							<IconSearch class="size-4" aria-hidden="true" />
 							{m.socmedSearch()}
@@ -207,7 +211,7 @@
 
 			<section
 				aria-labelledby="finder-title"
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
+				class="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
 			>
 				<h2
 					id="finder-title"
@@ -226,8 +230,8 @@
 						oninput={syncFilter}
 						type="search"
 						autocomplete="off"
+						aria-keyshortcuts="/"
 						placeholder={m.socmedFinderPlaceholder()}
-						aria-describedby="finder-shortcut"
 						class="input h-11 w-full rounded-full border-[var(--line)] bg-[var(--bg-2)] pr-10"
 					/>
 					{#if filter}
@@ -239,11 +243,13 @@
 						>
 							<IconX class="size-4" aria-hidden="true" />
 						</button>
+					{:else}
+						<kbd
+							class="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block"
+							aria-hidden="true">/</kbd
+						>
 					{/if}
 				</div>
-				<p id="finder-shortcut" class="mt-2 hidden text-xs text-[var(--muted)] sm:block">
-					{m.socmedFinderShortcut()}
-				</p>
 				{#if lastPage && !filtering}
 					<a
 						href={pagePath(lastPage)}
