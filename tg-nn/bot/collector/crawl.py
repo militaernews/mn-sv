@@ -35,6 +35,7 @@ from pyrogram.errors import ChannelInvalid, FloodWait, PeerIdInvalid
 
 from bot.chat_dump import _chat_entry, _dialogs
 from bot.db import DBPool
+from bot.forwarding import forwarded_chat
 from bot.collector.engagement import ensure_schema as engagement_schema, reading, store_latest, store_subscribers
 from bot.collector.status import record_run
 
@@ -153,7 +154,7 @@ async def crawl_channel(client: Client, ref: int | str, tracked: dict[str, int],
         item = reading(message)
         if item:
             readings.append(item)
-        origin = message.forward_from_chat
+        origin = forwarded_chat(message)
         posts.append({"at": at, "forward": origin is not None})
         if origin is not None and origin.id != chat.id:
             forwards[origin.id] += 1

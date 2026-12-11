@@ -27,6 +27,7 @@ from pyrogram import Client
 from pyrogram.errors import FloodWait
 
 from bot.db import DBPool
+from bot.forwarding import is_forwarded
 
 SAMPLE_INTERVAL = 2 * 3600
 # A post read between these ages counts as its 24-hour reading. The window is
@@ -99,7 +100,7 @@ def reading(message) -> dict | None:
     reactions = getattr(message.reactions, "reactions", None) or []
     text = message.text or message.caption or ""
     return {
-        "forward": message.forward_from_chat is not None or message.forward_date is not None,
+        "forward": is_forwarded(message),
         "media": media_kind(message),
         "text": str(text)[:TEXT_LIMIT],
         "message_id": message.id,
