@@ -563,6 +563,7 @@
 	"socmedCopied": "Kopiert",
 	"socmedBookmarklet": "Bookmarklet-Code",
 	"socmedPages": "Werkzeug-Seiten",
+	"socmedStats": "{tools} Werkzeuge auf {pages} Seiten",
 	"socmedPagesText": "Plattform oder Suchart wählen, um die Werkzeuge zu sehen.",
 	"adminHealthCpu": "CPU-Auslastung",
 	"adminHealthMemory": "Speicher belegt",
