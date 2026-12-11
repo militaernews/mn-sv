@@ -13,6 +13,7 @@ from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from bot.config import DEEPL, GROUP_PATTERN, OPENROUTER_API_KEY
+from bot.forwarding import forwarded_chat
 from bot.regions import display_bias
 from bot.constant import (PLACEHOLDER, PATTERN_REPLACEMENT, PATTERN_HTMLTAG, PATTERN_HASHTAG, emoji_space_pattern,
                       emoji_pattern, PATTERN_FITZPATRICK, REPLACEMENTS, PATTERN_PARAGRAPH)
@@ -321,8 +322,9 @@ async def debloat_message(message: Message, client: Client, cache: DBCache) -> b
         return False
 
     # Identify the original source chat ID for pattern matching
-    source_chat_id = message.forward_from_chat.id if message.forward_from_chat else message.chat.id
-    source_username = message.forward_from_chat.username if message.forward_from_chat else message.chat.username
+    origin_chat = forwarded_chat(message)
+    source_chat_id = origin_chat.id if origin_chat else message.chat.id
+    source_username = origin_chat.username if origin_chat else message.chat.username
 
     # Use cached patterns instead of direct db call
     patterns = await cache.get_patterns(source_chat_id)

@@ -72,11 +72,11 @@ def test_engagement_reading_and_window():
     date = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
     reactions = SimpleNamespace(reactions=[SimpleNamespace(count=3), SimpleNamespace(count=4)])
     post = SimpleNamespace(id=7, service=None, views=120, forwards=5, reactions=reactions, date=date,
-                           text="Hello", caption=None, forward_from_chat=None, forward_date=None)
+                           text="Hello", caption=None, forward_origin=None)
     assert reading(post) == {"forward": False, "text": "Hello", "message_id": 7,
                              "posted_at": int(date.timestamp()), "views": 120, "reactions": 7, "forwards": 5}
     forwarded = SimpleNamespace(**{**vars(post), "text": None, "caption": "x" * 1500,
-                                   "forward_from_chat": SimpleNamespace(id=1)})
+                                   "forward_origin": SimpleNamespace(chat=SimpleNamespace(id=1))})
     assert reading(forwarded)["forward"] is True
     assert len(reading(forwarded)["text"]) == 1000
     assert reading(SimpleNamespace(id=8, service=None, views=None, forwards=0, reactions=None, date=date)) is None

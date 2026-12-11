@@ -9,9 +9,10 @@ from pathlib import Path
 
 from pyrogram import Client, filters
 from pyrogram.enums import ParseMode
-from pyrogram.types import Message, InputMediaVideo, InputMediaPhoto
+from pyrogram.types import Message, InputMediaVideo, InputMediaPhoto, LinkPreviewOptions
 
 from bot.config import CHANNEL_BACKUP, PASSWORD, CONTAINER, GROUP_LOG, CHANNEL_UA, GIVEAWAY_DESTINATION
+from bot.forwarding import forwarded_chat, forwarded_message_id
 from bot.regions import display_bias
 from bot.db import get_accounts, get_post, set_post, DBPool
 from bot.db_cache import get_cache
@@ -49,7 +50,8 @@ def add_logging():
 
 async def handle_extensions(client: Client, message: Message, cache) -> bool:
     """Handle special sources like Militarnyi or Postillon."""
-    source_chat_id = message.forward_from_chat.id if message.forward_from_chat else message.chat.id
+    origin_chat = forwarded_chat(message)
+    source_chat_id = origin_chat.id if origin_chat else message.chat.id
 
     if source_chat_id == -1001011817559:
         logging.info(f"Processing Militarnyi extension for {message.id}")
@@ -69,7 +71,7 @@ async def handle_extensions(client: Client, message: Message, cache) -> bool:
                 text = await format_text(translate(text), message, source, message.id, cache)
                 await client.send_message(CHANNEL_UA, text,
                                           reply_to_message_id=msg.id,
-                                          disable_web_page_preview=True)
+                                          link_preview_options=LinkPreviewOptions(is_disabled=True))
 
             for f in cp.image_urls + cp.video_urls:
                 Path(f).unlink(missing_ok=True)
@@ -94,11 +96,12 @@ async def handle_giveaway_logic(client: Client, message: Message, cache) -> bool
         return False
     if not (message.giveaway or message.giveaway_completed or message.giveaway_winners):
         return False
-    if not message.forward_from_chat:
+    origin_chat = forwarded_chat(message)
+    if not origin_chat:
         return False
 
-    source_chat_id = message.forward_from_chat.id
-    source_msg_id = message.forward_from_message_id
+    source_chat_id = origin_chat.id
+    source_msg_id = forwarded_message_id(message)
 
     existing_post = await get_post(source_chat_id, source_msg_id)
     if existing_post and existing_post.destination == GIVEAWAY_DESTINATION:
@@ -121,7 +124,7 @@ async def handle_giveaway_logic(client: Client, message: Message, cache) -> bool
             detail_text += f" | <a href='https://t.me/nn_sources/{source.detail_id}'>ℹ️</a>"
 
         new_msg = await client.send_message(GIVEAWAY_DESTINATION, detail_text,
-                                            disable_web_page_preview=True)
+                                            link_preview_options=LinkPreviewOptions(is_disabled=True))
         await set_post(Post(
             destination=GIVEAWAY_DESTINATION,
             message_id=new_msg.id,
@@ -149,12 +152,13 @@ async def process_message_logic(client: Client, message: Message, cache,
             return
 
     # 1. Must be a forward
-    if not message.forward_from_chat:
+    origin_chat = forwarded_chat(message)
+    if not origin_chat:
         logging.warning(f"Message {message.id} is not a forward, skipping")
         return
 
-    source_chat_id = message.forward_from_chat.id
-    source_msg_id = message.forward_from_message_id
+    source_chat_id = origin_chat.id
+    source_msg_id = forwarded_message_id(message)
 
     # 2. Dedup — cheap memory check before any DB call
     cache_obj = cache  # cache is already a DBCache instance
@@ -220,7 +224,7 @@ async def process_message_logic(client: Client, message: Message, cache,
             new_msg = await client.send_message(
                 destination, formatted_text,
                 reply_to_message_id=reply_to_id,
-                disable_web_page_preview=True,
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
             )
         else:
             new_msg = await message.copy(
