@@ -93,3 +93,12 @@ When a change needs visual verification, use the in-app preview tools (Code Mode
 5. Close the tab you opened when done with `t3_preview_close({ tabId })`, and stop the dev server.
 
 For quick non-visual checks, `curl -s -o /dev/null -w "%{http_code}" http://localhost:5188/` is enough; use the browser preview for rendered UI and animation checks.
+
+Every UI change gets a visual check before it is pushed, across viewports, not just the default one:
+
+- Sweep at least a narrow phone (320-360 px wide, portrait), a phone in landscape, a tablet (768 px) and a desktop (1280 px) with `preview_resize` (`mode: "freeform"` takes an explicit width and height).
+- At each size check `document.documentElement.scrollWidth - innerWidth`: it must be 0 on every page you touched, or horizontal layout is broken.
+- Measure instead of guessing: read element boxes, computed styles and text with `preview_evaluate`, and hide or restyle candidates live in the page to pin a culprit down before editing source.
+- Common culprits seen here: `auto` grid tracks growing to max-content (force `minmax(0, 1fr)`), `fieldset`'s default `min-width: min-content`, absolutely positioned `sr-only` inputs escaping a scroll container (make the pill `relative`), and flex items missing `min-w-0`.
+- Also check an empty/error state and the page at both ends of its content (few and many rows) where the page has lists.
+- Report what was measured (viewport, overflow, key boxes), not just "looks fine".
