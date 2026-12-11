@@ -48,17 +48,27 @@ export interface ScopeGroup {
 export const CHANGELOG: Release[] = [
 	{
 		date: '2026-12-11',
-		title: 'Richer settings and fwd screens',
+		title: 'Richer settings, fwd and socmed screens',
 		changes: [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Settings shows a preview of each theme and which one the system choice means right now.'
+				text: 'Settings shows a preview of each theme and which one the system choice means right now, plus the latest changes right on the page.'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'The fwd page has a proper header, a clearer “link created” banner, ranked top links and friendlier empty states.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The Social media OSINT page has a real header, counted sections, a swipeable platform row on phones and one unified search bar.'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Pages stay inside the screen on narrow phones again.'
 			}
 		]
 	},
