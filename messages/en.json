@@ -640,6 +640,7 @@
 	"fwdLoadError": "Could not load this right now. Reload the page to try again.",
 	"fwdLoading": "Loading links",
 	"fwdNoMatch": "No link matches the filter.",
+	"fwdClearFilter": "Clear filter",
 	"fwdClickCount": "{count} clicks",
 	"fwdConfirmDelete": "Delete link",
 	"fwdCancel": "Cancel",

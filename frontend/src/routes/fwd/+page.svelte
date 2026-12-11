@@ -14,6 +14,8 @@
 	import IconTrendUp from '~icons/lucide/trending-up';
 	import IconTrendDown from '~icons/lucide/trending-down';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import ToolLogo from '#lib/ToolLogo.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -194,13 +196,20 @@
 	<SeoHead title={m.fwdTitle()} description={m.fwdText()} path="/fwd" />
 
 	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-		<h1 class="sr-only">{m.fwdTitle()}</h1>
+		<header class="max-w-2xl" use:reveal={{ y: 18 }}>
+			<ToolLogo id="fwd" />
+			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{m.fwdTitle()}
+			</h1>
+			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.fwdText()}</p>
+		</header>
 
-		<div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+		<div class="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
 			<div class="flex min-w-0 flex-col gap-6">
 				<section
 					aria-labelledby="create-title"
 					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm sm:p-6"
+					use:reveal={{ y: 16, delay: 60 }}
 				>
 					<h2
 						id="create-title"
@@ -277,18 +286,26 @@
 							</p>
 						{:else if created}
 							<div
-								class="mt-4 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4"
+								class="mt-4 flex items-start gap-3 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4 shadow-sm ring-1 ring-[var(--accent)]/25"
+								role="status"
 							>
-								<p class="text-sm font-bold text-[var(--strong)]">
-									{m.fwdCreated()}: {created.title}
-								</p>
-								<div class="mt-2 flex flex-wrap items-center gap-2">
-									<code
-										class="min-w-0 rounded-lg bg-[var(--code)] px-2.5 py-1.5 text-sm break-all text-[var(--accent)]"
-										>{created.short}</code
-									>
-									{@render copyButton(created.short, true)}
-									{@render shareButton(created.short, created.title)}
+								<span
+									class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]"
+								>
+									<IconCheck class="size-4" aria-hidden="true" />
+								</span>
+								<div class="min-w-0 flex-1">
+									<p class="text-sm font-bold text-[var(--strong)]">
+										{m.fwdCreated()}: {created.title}
+									</p>
+									<div class="mt-2 flex flex-wrap items-center gap-2">
+										<code
+											class="min-w-0 rounded-lg bg-[var(--code)] px-2.5 py-1.5 text-sm break-all text-[var(--accent)]"
+											>{created.short}</code
+										>
+										{@render copyButton(created.short, true)}
+										{@render shareButton(created.short, created.title)}
+									</div>
 								</div>
 							</div>
 						{/if}
@@ -299,6 +316,7 @@
 					aria-labelledby="links-title"
 					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm sm:p-6"
 					aria-busy={links === undefined && !linksFailed}
+					use:reveal={{ y: 16, delay: 120 }}
 				>
 					<div class="flex flex-wrap items-center justify-between gap-3">
 						<h2 id="links-title" class="text-lg font-extrabold text-[var(--strong)]">
@@ -353,13 +371,35 @@
 							{/each}
 						</ul>
 					{:else if !links.length}
-						<p
-							class="mt-4 rounded-xl border border-dashed border-[var(--line)] p-5 text-sm text-[var(--muted)]"
+						<div
+							class="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg-2)]/40 p-8 text-center"
 						>
-							{m.fwdNoLinks()}
-						</p>
+							<span
+								class="mx-auto grid size-12 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
+							>
+								<IconLink class="size-5" aria-hidden="true" />
+							</span>
+							<p class="mt-3 text-sm text-[var(--muted)]">{m.fwdNoLinks()}</p>
+							<a class="btn mt-3 rounded-full btn-ghost btn-sm" href="#create-title"
+								>{m.fwdShorten()}</a
+							>
+						</div>
 					{:else if !visible.length}
-						<p class="mt-4 text-sm text-[var(--muted)]">{m.fwdNoMatch()}</p>
+						<div
+							class="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg-2)]/40 p-8 text-center"
+						>
+							<span
+								class="mx-auto grid size-12 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
+							>
+								<IconFilter class="size-5" aria-hidden="true" />
+							</span>
+							<p class="mt-3 text-sm text-[var(--muted)]">{m.fwdNoMatch()}</p>
+							<button
+								type="button"
+								class="btn mt-3 rounded-full btn-ghost btn-sm"
+								onclick={() => (filter = '')}>{m.fwdClearFilter()}</button
+							>
+						</div>
 					{:else}
 						<ul class="mt-4 divide-y divide-[var(--line)]">
 							{#each visible as link (link.id)}
@@ -381,9 +421,17 @@
 										<p
 											class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted)]"
 										>
-											<code class="rounded bg-[var(--code)] px-1.5 py-0.5 text-[var(--accent)]"
-												>{link.short.replace(/^https?:\/\//, '')}</code
+											<button
+												type="button"
+												class="inline-flex items-center gap-1 rounded bg-[var(--code)] px-1.5 py-0.5 font-mono text-[var(--accent)] transition-colors hover:text-[var(--strong)]"
+												title={link.short}
+												onclick={() => copy(link.short)}
 											>
+												{link.short.replace(/^https?:\/\//, '')}
+												{#if copied === link.short}
+													<IconCheck class="size-3" aria-hidden="true" />
+												{/if}
+											</button>
 											<span title={dateTime(link.createdAt)}>{relative(link.createdAt)}</span>
 											{#if clicks !== undefined}
 												<span class="inline-flex items-center gap-1">
@@ -545,17 +593,25 @@
 							{m.fwdTopLinks()}
 						</h2>
 						<ol class="mt-3 flex flex-col gap-2">
-							{#each stats.top as row (row.id)}
+							{#each stats.top as row, i (row.id)}
 								<li class="relative overflow-hidden rounded-xl bg-[var(--bg-2)] px-3 py-2 text-sm">
 									<span
-										class="absolute inset-y-0 left-0 bg-[var(--accent-soft)]"
+										class="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500 motion-reduce:transition-none"
 										style:width="{(row.clicks / maxTop) * 100}%"
 										aria-hidden="true"
 									></span>
 									<span class="relative flex items-center justify-between gap-3">
-										<span class="min-w-0 truncate text-[var(--ink)]" title={row.target}
-											>{row.title}</span
-										>
+										<span class="flex min-w-0 items-center gap-2">
+											<span
+												class="grid size-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-bold {i <
+												3
+													? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+													: 'bg-[var(--card)] text-[var(--muted)]'}">{i + 1}</span
+											>
+											<span class="min-w-0 truncate text-[var(--ink)]" title={row.target}
+												>{row.title}</span
+											>
+										</span>
 										<span class="shrink-0 text-right">
 											<span class="block font-bold text-[var(--accent)] tabular-nums"
 												>{m.fwdClickCount({ count: number(row.clicks) })}</span
