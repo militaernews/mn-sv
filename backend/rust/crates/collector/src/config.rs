@@ -37,6 +37,8 @@ pub struct Settings {
     /// (off with `BACKFILL_OFF=1`).
     pub backfill: bool,
     pub backfill_days: f64,
+    /// Stop reading history before this date (`BACKFILL_SINCE`, `YYYY-MM-DD`), if set.
+    pub backfill_since: Option<String>,
     /// Where giveaways go; `None` turns that handling off.
     pub giveaway_destination: Option<i64>,
     /// Run the processor loop (the Python processor must be off then).
@@ -155,6 +157,7 @@ impl Settings {
                 .collect(),
             backfill: !flag("BACKFILL_OFF", false),
             backfill_days: parse_or("BACKFILL_DAYS", 0.0f64).max(0.0),
+            backfill_since: var("BACKFILL_SINCE").filter(|value| !value.trim().is_empty()),
             giveaway_destination: var("GIVEAWAY_DESTINATION").and_then(|v| v.trim().parse().ok()),
             processor: flag("COLLECTOR_PROCESSOR", false),
             route_models: var("ROUTE_MODELS")
