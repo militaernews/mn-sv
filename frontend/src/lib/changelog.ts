@@ -47,6 +47,22 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-11',
+		title: 'Richer settings and fwd screens',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Settings shows a preview of each theme and which one the system choice means right now.'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The fwd page has a proper header, a clearer “link created” banner, ranked top links and friendlier empty states.'
+			}
+		]
+	},
+	{
 		date: '2026-12-10',
 		title: 'Lighter tool pages',
 		changes: [
