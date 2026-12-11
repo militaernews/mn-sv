@@ -343,7 +343,7 @@
 							>
 							<span class="h-px flex-1 bg-[var(--line)]" aria-hidden="true"></span>
 						</h3>
-						<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<ul class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
 							{#each group.pages as item, index (item.id)}
 								<li use:reveal={{ y: 14, delay: Math.min(index * 40, 200) }}>
 									<a
