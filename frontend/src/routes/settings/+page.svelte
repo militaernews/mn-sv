@@ -15,6 +15,7 @@
 	import { locales } from '#lib/paraglide/runtime.js';
 	import { changeLocale, localeState } from '#lib/locale.svelte.js';
 	import { prefs, setTheme, THEMES, type Theme } from '#lib/prefs.svelte.js';
+	import { CHANGELOG } from '#lib/changelog.js';
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
@@ -180,6 +181,18 @@
 						>{s('settingsChangelog')}</strong
 					>
 					<span class="mt-1 block text-sm text-[var(--muted)]">{s('settingsChangelogText')}</span>
+					<span class="mt-3 block space-y-1 border-t border-[var(--line)] pt-3">
+						{#each CHANGELOG.slice(0, 2) as release (release.date)}
+							<span class="flex items-baseline gap-2 text-sm">
+								<span class="shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+									>{release.date}</span
+								>
+								<span class="min-w-0 truncate text-[var(--ink)]"
+									>{release.title ?? release.changes[0]?.text ?? ''}</span
+								>
+							</span>
+						{/each}
+					</span>
 				</span>
 				<IconArrowRight
 					class="size-5 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-1"
