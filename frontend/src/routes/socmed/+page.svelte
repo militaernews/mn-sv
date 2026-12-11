@@ -9,6 +9,8 @@
 	import IconX from '~icons/lucide/x';
 	import IconHistory from '~icons/lucide/history';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import ToolLogo from '#lib/ToolLogo.svelte';
+	import { reveal } from '#lib/reveal.js';
 	import ToolCard from '#lib/socmed/ToolCard.svelte';
 	import PageIcon from '#lib/socmed/PageIcon.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -125,8 +127,17 @@
 {#key localeState.value}
 	<SeoHead title={m.socmedTitle()} description={m.socmedText()} path="/socmed" />
 
-	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<h1 class="sr-only">{m.socmedTitle()}</h1>
+	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+		<header class="max-w-2xl" use:reveal={{ y: 18 }}>
+			<ToolLogo id="socmed" />
+			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{m.socmedTitle()}
+			</h1>
+			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.socmedText()}</p>
+			<p class="mt-2 text-xs font-semibold text-[var(--muted)] tabular-nums">
+				{m.socmedStats({ tools: String(totalTools), pages: String(pages.length) })}
+			</p>
+		</header>
 
 		<div class="mt-6 grid gap-6 lg:grid-cols-2">
 			<section
@@ -251,9 +262,19 @@
 
 		{#if filtering}
 			<section class="mt-8" aria-labelledby="results-title">
-				<h2 id="results-title" class="text-lg font-extrabold text-[var(--strong)]">
-					{m.socmedResults({ count: hits.length })}
-				</h2>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h2 id="results-title" class="text-lg font-extrabold text-[var(--strong)]">
+						{m.socmedResults({ count: hits.length })}
+					</h2>
+					<button
+						type="button"
+						class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-bold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						onclick={clearFilter}
+					>
+						<IconX class="size-3.5" aria-hidden="true" />
+						{m.socmedClearFilter()}
+					</button>
+				</div>
 				{#if hits.length}
 					<div class="mt-4 grid gap-3 md:grid-cols-2">
 						{#each shownHits as hit (hit.page.id + hit.sectionIndex + '-' + hit.toolIndex)}
@@ -278,9 +299,16 @@
 					{/if}
 				{:else}
 					<div
-						class="mt-4 rounded-2xl border border-dashed border-[var(--line)] p-6 text-sm text-[var(--muted)]"
+						class="mt-4 rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-8 text-center"
 					>
-						<p>{m.socmedNoResults({ query: filter.trim() })}</p>
+						<span
+							class="mx-auto grid size-11 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
+						>
+							<IconSearch class="size-5" aria-hidden="true" />
+						</span>
+						<p class="mt-3 text-sm text-[var(--muted)]">
+							{m.socmedNoResults({ query: filter.trim() })}
+						</p>
 						<button
 							type="button"
 							class="btn mt-3 min-h-11 rounded-full btn-outline btn-sm"
@@ -299,16 +327,23 @@
 				<p class="mt-1 text-sm text-[var(--muted)]">{m.socmedPagesText()}</p>
 				{#each groups as group (group.id)}
 					<div class="mt-6">
-						<h3 class="mb-3 text-xs font-bold tracking-widest text-[var(--accent)] uppercase">
+						<h3
+							class="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
+						>
 							{group.label}
+							<span
+								class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[0.65rem] font-extrabold tabular-nums"
+								>{group.pages.reduce((sum, item) => sum + toolCount(item), 0)}</span
+							>
+							<span class="h-px flex-1 bg-[var(--line)]" aria-hidden="true"></span>
 						</h3>
 						<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-							{#each group.pages as item (item.id)}
-								<li>
+							{#each group.pages as item, index (item.id)}
+								<li use:reveal={{ y: 14, delay: Math.min(index * 40, 200) }}>
 									<a
 										href={pagePath(item)}
 										data-sveltekit-preload-code="viewport"
-										class="group flex h-full min-h-16 items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition-colors hover:border-[var(--accent)]"
+										class="group flex h-full min-h-16 items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md motion-reduce:hover:translate-y-0"
 									>
 										<span
 											class="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"

@@ -563,6 +563,7 @@
 	"socmedCopied": "Copied",
 	"socmedBookmarklet": "Bookmarklet code",
 	"socmedPages": "Tool pages",
+	"socmedStats": "{tools} tools on {pages} pages",
 	"socmedPagesText": "Pick a platform or search type to see its tools.",
 	"adminHealthCpu": "CPU usage",
 	"adminHealthMemory": "Memory used",
