@@ -15,6 +15,7 @@
 	import IconTrendDown from '~icons/lucide/trending-down';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ToolLogo from '#lib/ToolLogo.svelte';
+	import CountUp from '#lib/CountUp.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
@@ -79,6 +80,7 @@
 	const clicksById = $derived(new Map((stats?.top ?? []).map((row) => [row.id, row.clicks])));
 	const days = $derived(fillDays(stats?.perDay ?? []));
 	const maxDay = $derived(Math.max(1, ...days.map((row) => row.clicks)));
+	const peakDay = $derived(Math.max(0, ...days.map((row) => row.clicks)));
 	const recentDays = $derived(days.reduce((sum, row) => sum + row.clicks, 0));
 	const maxTop = $derived(Math.max(1, ...(stats?.top ?? []).map((row) => row.clicks)));
 	// Deeper figures, all derived from the same stats payload.
@@ -108,16 +110,27 @@
 	);
 	/** Stat tiles: numbers only, with an optional second line of context. */
 	const tiles = $derived([
-		{ label: m.fwdTotalLinks(), value: stats?.links, text: '' },
-		{ label: m.fwdTotalClicks(), value: stats?.clicks, text: '' },
-		{ label: m.fwdLast14(), value: stats ? recentDays : undefined, text: '' },
-		{ label: m.fwdAvgPerDay(), value: stats ? Number(avgPerDay.toFixed(1)) : undefined, text: '' },
+		{ label: m.fwdTotalLinks(), value: stats?.links, text: '', icon: IconLink },
+		{ label: m.fwdTotalClicks(), value: stats?.clicks, text: '', icon: IconMouse },
+		{ label: m.fwdLast14(), value: stats ? recentDays : undefined, text: '', icon: IconClock },
+		{
+			label: m.fwdAvgPerDay(),
+			value: stats ? Number(avgPerDay.toFixed(1)) : undefined,
+			text: '',
+			icon: IconTrendUp
+		},
 		{
 			label: m.fwdBusiestDay(),
 			value: stats ? busiest.clicks : undefined,
-			text: busiest.day ? dayLabel(busiest.day, true) : ''
+			text: busiest.day ? dayLabel(busiest.day, true) : '',
+			icon: IconTrophy
 		},
-		{ label: m.fwdPerLink(), value: stats ? Number(perLink.toFixed(1)) : undefined, text: '' }
+		{
+			label: m.fwdPerLink(),
+			value: stats ? Number(perLink.toFixed(1)) : undefined,
+			text: '',
+			icon: IconChart
+		}
 	]);
 
 	const number = (value: number) => new Intl.NumberFormat(localeState.value).format(value);
@@ -166,28 +179,33 @@
 	}
 </script>
 
-{#snippet copyButton(short: string, primary = false)}
+{#snippet copyButton(short: string, primary = false, compact = false)}
 	<button
 		type="button"
 		onclick={() => copy(short)}
+		aria-label={compact ? m.fwdCopy() : undefined}
 		class="btn min-h-11 rounded-full btn-sm {primary ? 'btn-primary' : 'btn-outline'}"
 	>
 		{#if copied === short}
-			<IconCheck class="size-4" aria-hidden="true" />{m.fwdCopied()}
+			<IconCheck class="size-4" aria-hidden="true" />
+			{#if !compact}<span class="hidden sm:inline">{m.fwdCopied()}</span>{/if}
 		{:else}
-			<IconCopy class="size-4" aria-hidden="true" />{m.fwdCopy()}
+			<IconCopy class="size-4" aria-hidden="true" />
+			{#if !compact}<span class="hidden sm:inline">{m.fwdCopy()}</span>{/if}
 		{/if}
 	</button>
 {/snippet}
 
-{#snippet shareButton(short: string, title: string)}
+{#snippet shareButton(short: string, title: string, compact = false)}
 	{#if shareable}
 		<button
 			type="button"
 			onclick={() => shareLink(short, title)}
+			aria-label={compact ? m.fwdShare() : undefined}
 			class="btn min-h-11 rounded-full btn-outline btn-sm"
 		>
-			<IconShare class="size-4" aria-hidden="true" />{m.fwdShare()}
+			<IconShare class="size-4" aria-hidden="true" />
+			{#if !compact}<span class="hidden sm:inline">{m.fwdShare()}</span>{/if}
 		</button>
 	{/if}
 {/snippet}
@@ -442,8 +460,8 @@
 										</p>
 									</div>
 									<div class="flex flex-wrap items-center gap-2">
-										{@render copyButton(link.short)}
-										{@render shareButton(link.short, link.title)}
+										{@render copyButton(link.short, false, true)}
+										{@render shareButton(link.short, link.title, true)}
 										{#if confirmId === link.id}
 											<form
 												method="POST"
@@ -513,14 +531,21 @@
 					{:else}
 						<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
 							{#each tiles as tile (tile.label)}
-								<div class="rounded-xl bg-[var(--bg-2)] p-3">
+								{@const Icon = tile.icon}
+								<div
+									class="relative rounded-xl bg-[var(--bg-2)] p-3 transition-colors hover:bg-[var(--accent-soft)]"
+								>
+									<Icon
+										class="absolute top-2 right-2 size-3.5 text-[var(--accent)] opacity-70"
+										aria-hidden="true"
+									/>
 									<dt class="text-[0.7rem] leading-tight text-[var(--muted)]">{tile.label}</dt>
 									<dd class="mt-1 text-xl font-extrabold text-[var(--strong)] tabular-nums">
 										{#if tile.value === undefined}
 											<span class="inline-block h-6 w-10 animate-pulse rounded bg-[var(--card)]"
 											></span>
 										{:else}
-											{number(tile.value)}
+											<CountUp value={tile.value} format={number} />
 											{#if tile.text}
 												<span class="mt-0.5 block text-[0.65rem] font-semibold text-[var(--muted)]"
 													>{tile.text}</span
@@ -533,27 +558,40 @@
 						</dl>
 
 						<h3 class="mt-5 text-sm font-bold text-[var(--strong)]">{m.fwdClicksPerDay()}</h3>
-						<div
-							class="mt-3 flex h-32 items-end gap-1"
-							role="img"
-							aria-label={m.fwdChartSummary({
-								total: number(recentDays),
-								peak: number(Math.max(0, ...days.map((row) => row.clicks)))
-							})}
-						>
-							{#each days as row (row.day)}
-								<div
-									class="flex h-full flex-1 flex-col justify-end"
-									title="{dayLabel(row.day, true)}: {number(row.clicks)}"
-								>
+						<div class="relative mt-3">
+							<div
+								class="pointer-events-none absolute inset-0 flex flex-col justify-between"
+								aria-hidden="true"
+							>
+								{#each [0, 1, 2, 3] as line (line)}
+									<span class="border-t border-[var(--line)]/60"></span>
+								{/each}
+							</div>
+							<div
+								class="relative flex h-32 items-end gap-1"
+								role="img"
+								aria-label={m.fwdChartSummary({
+									total: number(recentDays),
+									peak: number(peakDay)
+								})}
+							>
+								{#each days as row (row.day)}
 									<div
-										class="w-full rounded-t transition-[height] duration-300 motion-reduce:transition-none {row.clicks
-											? 'bg-[var(--accent)]'
-											: 'bg-[var(--line)]'}"
-										style:height="{stats ? Math.max(3, (row.clicks / maxDay) * 100) : 3}%"
-									></div>
-								</div>
-							{/each}
+										class="group flex h-full flex-1 flex-col justify-end"
+										title="{dayLabel(row.day, true)}: {number(row.clicks)}"
+									>
+										<div
+											class="w-full rounded-t transition-[height] duration-300 group-hover:brightness-125 motion-reduce:transition-none {row.clicks ===
+												peakDay && peakDay > 0
+												? 'bg-[var(--strong)]'
+												: row.clicks
+													? 'bg-[var(--accent)]'
+													: 'bg-[var(--line)]'}"
+											style:height="{stats ? Math.max(3, (row.clicks / maxDay) * 100) : 3}%"
+										></div>
+									</div>
+								{/each}
+							</div>
 						</div>
 						<div
 							class="mt-1 flex justify-between text-[0.65rem] text-[var(--muted)]"
@@ -642,9 +680,16 @@
 						<ul class="mt-3 flex flex-col gap-1.5 text-sm">
 							{#each stats.recent.slice(0, 8) as click, index (index)}
 								<li
-									class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--bg-2)]"
+									class="group -mx-2 flex items-center justify-between gap-3 rounded-lg py-1.5 pr-2 pl-7 transition-colors hover:bg-[var(--bg-2)]"
 								>
-									<div class="min-w-0">
+									<span
+										class="relative before:absolute before:top-1.5 before:-left-4 before:size-1.5 before:rounded-full before:bg-[var(--accent)] before:opacity-60 group-hover:before:opacity-100 {index <
+										stats.recent.slice(0, 8).length - 1
+											? 'after:absolute after:top-4 after:-left-[13px] after:h-4 after:w-px after:bg-[var(--line)]'
+											: ''}"
+										aria-hidden="true"
+									></span>
+									<div class="min-w-0 flex-1">
 										<span class="block truncate text-[var(--ink)]">{click.title}</span>
 										{#if click.address}
 											<span class="block truncate font-mono text-[0.7rem] text-[var(--muted)]"
@@ -653,7 +698,7 @@
 										{/if}
 									</div>
 									<time
-										class="shrink-0 text-xs text-[var(--muted)] tabular-nums"
+										class="shrink-0 rounded-full bg-[var(--bg-2)] px-2 py-0.5 text-[0.65rem] font-semibold text-[var(--muted)] tabular-nums"
 										datetime={new Date(click.at).toISOString()}
 										title={dateTime(click.at)}>{relative(click.at)}</time
 									>
