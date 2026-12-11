@@ -430,6 +430,32 @@ pub fn backfill_horizon(now: i64, days: f64) -> i64 {
     if days <= 0.0 { 0 } else { now - (days * 86_400.0) as i64 }
 }
 
+/// Unix seconds of a civil date at midnight UTC (Howard Hinnant's days_from_civil).
+pub fn date_stamp(year: i64, month: i64, day: i64) -> i64 {
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let mp = (month + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    (era * 146_097 + doe - 719_468) * 86_400
+}
+
+/// The backfill floor from `BACKFILL_DAYS` and an optional `BACKFILL_SINCE` date
+/// (`YYYY-MM-DD`): whichever bound is reached first wins.
+pub fn backfill_floor(now: i64, days: f64, since: Option<&str>) -> i64 {
+    let horizon = backfill_horizon(now, days);
+    let Some(since) = since.map(str::trim).filter(|value| !value.is_empty()) else {
+        return horizon;
+    };
+    let parts: Vec<i64> = since.split('-').filter_map(|part| part.parse().ok()).collect();
+    if parts.len() != 3 {
+        return horizon;
+    }
+    let stamp = date_stamp(parts[0], parts[1], parts[2]);
+    if horizon == 0 { stamp } else { horizon.max(stamp) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -439,6 +465,21 @@ mod tests {
         assert_eq!(backfill_horizon(1_000_000, 0.0), 0);
         assert_eq!(backfill_horizon(1_000_000, -3.0), 0);
         assert_eq!(backfill_horizon(1_000_000, 2.0), 1_000_000 - 172_800);
+    }
+
+    #[test]
+    fn backfill_floor_stops_at_a_fixed_date() {
+        let since = date_stamp(2020, 1, 1);
+        assert_eq!(since, 1_577_836_800);
+        // No day bound: read back to the date.
+        assert_eq!(backfill_floor(2_000_000_000, 0.0, Some("2020-01-01")), since);
+        // A shallower day bound wins over the older date.
+        assert_eq!(backfill_floor(2_000_000_000, 2.0, Some("2020-01-01")), 2_000_000_000 - 172_800);
+        // An older date wins over the day bound.
+        assert_eq!(backfill_floor(2_000_000_000, 6000.0, Some("2020-01-01")), since);
+        // Missing or broken values fall back to the day bound.
+        assert_eq!(backfill_floor(2_000_000_000, 2.0, None), 2_000_000_000 - 172_800);
+        assert_eq!(backfill_floor(2_000_000_000, 2.0, Some("soon")), 2_000_000_000 - 172_800);
     }
 
     #[test]

@@ -13,7 +13,7 @@ use serde_json::json;
 use crate::app::App;
 use crate::db::{self, BackfillState, Link, Profile, StatusRow};
 use crate::logic::{
-    backfill_horizon, in_window, mentioned_usernames, missing_sample, new_channels, percent, plan, reading, same_channel, stops_at, summarise, top_invites,
+    backfill_floor, in_window, mentioned_usernames, missing_sample, new_channels, percent, plan, reading, same_channel, stops_at, summarise, top_invites,
     ChatKind, CrawledPost, DAYS, INVITE_RECHECK, JOINS_PER_RUN, WINDOW,
 };
 use crate::tg::{flood_wait_of, FullChannel, History};
@@ -541,7 +541,7 @@ pub async fn backfill_loop(app: Arc<App>) {
         joined.refresh(&app).await;
         let started = Instant::now();
         // 0 days reads each source back to its first post.
-        let horizon = backfill_horizon(now(), app.settings.backfill_days);
+        let horizon = backfill_floor(now(), app.settings.backfill_days, app.settings.backfill_since.as_deref());
         let visited = match backfill_round(&app, &joined.ids, horizon).await {
             Ok((visited, stored)) => {
                 if visited > 0 {
