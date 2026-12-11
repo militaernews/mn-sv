@@ -640,6 +640,7 @@
 	"fwdLoadError": "Konnte gerade nicht geladen werden. Lade die Seite neu, um es nochmal zu versuchen.",
 	"fwdLoading": "Links werden geladen",
 	"fwdNoMatch": "Kein Link passt zum Filter.",
+	"fwdClearFilter": "Filter zurücksetzen",
 	"fwdClickCount": "{count} Klicks",
 	"fwdConfirmDelete": "Link löschen",
 	"fwdCancel": "Abbrechen",
