@@ -308,6 +308,29 @@
 			})
 			.slice(0, 8);
 	});
+	/** The keyboard-highlighted match, clamped to the list. */
+	let matchIndex = $state(0);
+	const activeMatch = $derived(matches[Math.min(matchIndex, Math.max(0, matches.length - 1))]);
+
+	/** Arrow keys walk the matches, Enter opens one, Escape clears. */
+	function onSearchKey(event: KeyboardEvent) {
+		if (!matches.length) return;
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			matchIndex = (Math.min(matchIndex, matches.length - 1) + 1) % matches.length;
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			matchIndex = (Math.min(matchIndex, matches.length - 1) - 1 + matches.length) % matches.length;
+		} else if (event.key === 'Enter') {
+			event.preventDefault();
+			if (activeMatch) {
+				select(activeMatch, { centre: true });
+				query = '';
+			}
+		} else if (event.key === 'Escape') {
+			query = '';
+		}
+	}
 
 	// Camera
 	const MIN_ZOOM = 0.12;
@@ -688,15 +711,36 @@
 						placeholder={m.nmNetSearch()}
 						aria-label={m.nmNetSearch()}
 						autocomplete="off"
+						role="combobox"
+						aria-expanded={matches.length > 0}
+						aria-controls="nm-network-matches"
+						aria-autocomplete="list"
+						aria-activedescendant={activeMatch ? `nm-match-${activeMatch.id}` : undefined}
+						oninput={() => (matchIndex = 0)}
+						onkeydown={onSearchKey}
 					/>
 				</label>
 				{#if matches.length}
 					<ul
+						id="nm-network-matches"
+						role="listbox"
+						aria-label={m.nmNetSearch()}
 						class="menu absolute inset-x-0 top-full z-10 mt-1 rounded-box border border-base-300 bg-base-100 p-1 shadow-lg"
 					>
-						{#each matches as node (node.id)}
-							<li>
-								<button type="button" onclick={() => select(node, { centre: true })}>
+						{#each matches as node, index (node.id)}
+							<li role="presentation">
+								<button
+									id="nm-match-{node.id}"
+									type="button"
+									role="option"
+									aria-selected={index === Math.min(matchIndex, matches.length - 1)}
+									class:bg-base-200={index === Math.min(matchIndex, matches.length - 1)}
+									onmousedown={(event) => event.preventDefault()}
+									onclick={() => {
+										select(node, { centre: true });
+										query = '';
+									}}
+								>
 									<span class="truncate">{node.name}</span>
 									{#if node.username}<span class="text-xs opacity-60">@{node.username}</span>{/if}
 								</button>
