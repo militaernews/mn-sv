@@ -388,6 +388,60 @@ async function stateful(
 	return undefined;
 }
 
+/** A valid 1x1 PNG, so thumbnails render in the mock. */
+const MOCK_PNG = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+	'base64'
+);
+
+/** The viz search index: collections, two mock hits and their thumbnails. */
+function viz(url: URL, request: Request): Response | undefined {
+	switch (url.pathname) {
+		case '/api/collections':
+			return Response.json([
+				{ name: 'memes', count: 2 },
+				{ name: 'media', count: 1 },
+				{ name: 'newsmix', count: 1 }
+			]);
+		case '/api/search/text':
+		case '/api/search/image':
+			if (request.method !== 'POST') return undefined;
+			return Response.json([
+				{
+					item_id: 1,
+					thumb_url: '/viz/api/thumbs/mock-1',
+					score: 0.93,
+					origin: {
+						channel_id: -1001240262412,
+						channel_username: 'frontreport',
+						message_id: 1188,
+						posted_at: '2024-06-04T05:46:40Z'
+					},
+					backup: null
+				},
+				{
+					item_id: 2,
+					thumb_url: '/viz/api/thumbs/mock-2',
+					score: 0.81,
+					origin: null,
+					backup: {
+						channel_id: -1001861018052,
+						channel_username: null,
+						message_id: 2201,
+						posted_at: '2024-06-03T18:02:00Z'
+					}
+				}
+			]);
+		case '/api/history/1':
+		case '/api/history/2':
+			return Response.json([]);
+	}
+	if (url.pathname.startsWith('/api/thumbs/')) {
+		return new Response(MOCK_PNG, { headers: { 'content-type': 'image/png' } });
+	}
+	return undefined;
+}
+
 /** Read-only account data the profile shows. */
 function account(url: URL, request: Request): Response | undefined {
 	if (request.method !== 'GET') return undefined;
@@ -456,6 +510,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 				(await stateful(url, request, state, body)) ??
 				(await settings(url, request)) ??
 				newsmix(url, state) ??
+				viz(url, request) ??
 				account(url, request) ??
 				new Response('not found', { status: 404 })
 			);
