@@ -57,7 +57,9 @@
 </script>
 
 <AppTheme>
-	<main class="nm-main mx-auto flex w-full max-w-4xl min-w-0 flex-col px-4 pt-3 sm:px-6 sm:pt-6">
+	<main
+		class="nm-main mx-auto flex w-full max-w-5xl min-w-0 flex-col px-4 pt-3 sm:px-6 sm:pt-6 lg:max-w-6xl"
+	>
 		<NewsmixNav member={data.member} canModerate={data.canModerate} />
 		{@render children()}
 	</main>
