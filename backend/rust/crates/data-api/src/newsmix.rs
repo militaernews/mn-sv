@@ -337,7 +337,10 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             Ok(http::ok(json!({"channels": rows_json(&channels), "edges": rows_json(&edges),
                 "stats": rows_json(&stats), "signals": rows_json(&signals)})))
         }
-        "/newsmix/overview" => insights::overview(&state).await,
+        "/newsmix/overview" => {
+            let days = one(&query, "days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(30);
+            insights::overview(&state, days).await
+        }
         "/newsmix/words" => {
             // The most frequent words of one channel's collected post texts.
             let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);

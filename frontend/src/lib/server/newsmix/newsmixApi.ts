@@ -588,8 +588,10 @@ const ranked = (rows: Row[] = []): OverviewRanked[] =>
 	}));
 
 /** The aggregated Newsmix figures for the stats page. */
-export async function overview(): Promise<NewsmixOverview> {
-	const r = await call<Record<string, Row & Row[]>>('GET', '/newsmix/overview');
+export async function overview(days = 30): Promise<NewsmixOverview> {
+	const r = await call<Record<string, Row & Row[]>>('GET', '/newsmix/overview', {
+		days: String(days)
+	});
 	const sources = (r.sources ?? {}) as Row;
 	const posts = (r.posts ?? {}) as Row;
 	const reach = (r.reach ?? {}) as Row;
