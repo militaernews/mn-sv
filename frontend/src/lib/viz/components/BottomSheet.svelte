@@ -37,13 +37,16 @@
 			role="presentation"
 		></div>
 
-		<div class="animate-slide-up absolute inset-x-0 bottom-0">
+		<!-- A bottom sheet on phones, a right-hand drawer on desktop. -->
+		<div
+			class="animate-slide-up absolute inset-x-0 bottom-0 md:inset-y-0 md:right-0 md:left-auto md:w-[28rem] md:animate-none"
+		>
 			<div
-				class="mx-auto flex max-h-[85vh] w-full max-w-3xl flex-col rounded-t-2xl border-t border-base-content/20 bg-base-100"
+				class="mx-auto flex max-h-[85vh] w-full max-w-3xl flex-col rounded-t-2xl border-t border-base-content/20 bg-base-100 md:mx-0 md:h-full md:max-h-none md:max-w-none md:rounded-none md:rounded-l-2xl md:border-t-0 md:border-l"
 			>
 				<div class="relative flex shrink-0 items-center justify-between px-5 pt-5 pb-3">
 					<div
-						class="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-base-content/25"
+						class="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-base-content/25 md:hidden"
 					></div>
 					{#if title}
 						<h3 class="editorial-title text-lg font-bold text-base-content">{title}</h3>
