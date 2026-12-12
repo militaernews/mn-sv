@@ -51,7 +51,11 @@ async fn main() {
             (Some(source), Some(dest)) => import(PathBuf::from(source), PathBuf::from(dest)).await,
             _ => Err(anyhow::anyhow!("usage: mn-collector import-pyrogram <pyrogram.session> <dest.session>")),
         },
-        Some(other) => Err(anyhow::anyhow!("unknown command {other:?}; expected run, login or import-pyrogram")),
+        Some("chats") => match args.get(1) {
+            Some(session) => chats(PathBuf::from(session)).await,
+            None => Err(anyhow::anyhow!("usage: mn-collector chats <session>")),
+        },
+        Some(other) => Err(anyhow::anyhow!("unknown command {other:?}; expected run, login, import-pyrogram or chats")),
     };
     if let Err(error) = outcome {
         tracing::error!(error = format!("{error:#}"), "mn-collector stopped");
@@ -91,6 +95,38 @@ async fn login() -> Result<()> {
 
 fn api_id(api_id: i64) -> Result<i32> {
     i32::try_from(api_id).context("accounts.api_id does not fit an i32")
+}
+
+/// Every dialog of a session as JSON, so an account's channels can be listed and
+/// saved without the bot: `TG_API_ID` and `TG_API_HASH` come from the environment.
+async fn chats(session: PathBuf) -> Result<()> {
+    if !session.exists() {
+        bail!("no session at {}", session.display());
+    }
+    let api_id: i32 = std::env::var("TG_API_ID")
+        .context("TG_API_ID is not set")?
+        .parse()
+        .context("TG_API_ID is not a number")?;
+    let (tg, _updates) = tg::connect(api_id, &session).await?;
+    if !tg.client.is_authorized().await.context("checking the session")? {
+        bail!("session {} is not logged in", session.display());
+    }
+    let entries = tg.dialogs().await.context("loading dialogs")?;
+    let rows: Vec<serde_json::Value> = entries
+        .iter()
+        .map(|entry| {
+            serde_json::json!({
+                "id": entry.id,
+                "kind": format!("{:?}", entry.kind).to_lowercase(),
+                "title": entry.title,
+                "username": entry.username,
+                "members": entry.members,
+                "left": entry.left
+            })
+        })
+        .collect();
+    println!("{}", serde_json::to_string_pretty(&rows)?);
+    Ok(())
 }
 
 async fn run() -> Result<()> {
