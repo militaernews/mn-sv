@@ -3,7 +3,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { startFakeDataApi } from '../support/fakeDataApi.js';
+import { NEWSMIX_SOURCES, startFakeDataApi } from '../support/fakeDataApi.js';
 
 const BOT_TOKEN = 'test-bot-token';
 const tmp = mkdtempSync(join(tmpdir(), 'mn-e2e-'));
@@ -291,8 +291,8 @@ describe('site routes', () => {
 		expect(html).toContain('Compare channels');
 		expect(html).toContain('Pick two channels');
 
-		// The picker itself names the channels to try, so the test needs no fixture ids.
-		const ids = [...html.matchAll(/<option value="(\d+)"/g)].slice(0, 2).map((match) => match[1]);
+		// The picker is a combobox rendered client-side, so the ids come from the mock's sources.
+		const ids = NEWSMIX_SOURCES.map((source) => String(source.channelid));
 		expect(ids).toHaveLength(2);
 		const paired = await request(`/newsmix/compare?a=${ids[0]}&b=${ids[1]}`);
 		expect(paired.status).toBe(200);
@@ -778,11 +778,18 @@ describe('site routes', () => {
 			const health = await (
 				await request('/admin/health', { headers: { cookie: adminCookie } })
 			).text();
-			// The backend is unreachable in tests: each panel says so instead of failing the page.
-			expect(health).toContain('No status data');
-			expect(health).toContain('The backend did not answer');
-			expect(health).toContain('This section is unavailable right now.');
+			// The mock answers: the panels show the service, database and host figures.
+			expect(health).toContain('data-api');
+			expect(health).toContain('1 MB');
 			expect(health).toContain('Recent server errors');
+			// And when the backend fails, each panel says so instead of failing the page.
+			dataApi?.fail('/health', 500, 1);
+			dataApi?.fail('/gateway/status', 500, 1);
+			const down = await (
+				await request('/admin/health', { headers: { cookie: adminCookie } })
+			).text();
+			expect(down).toContain('No status data');
+			expect(down).toContain('The backend did not answer');
 			const response = await request('/api/admin/telemetry', {
 				headers: { cookie: adminCookie }
 			});
