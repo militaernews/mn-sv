@@ -314,6 +314,25 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 					{ month: 1717200000, posts: 26, media: { text: 12, image: 7, video: 7 } }
 				]
 			});
+		case '/newsmix/post-events':
+			return Response.json({
+				events: [
+					{
+						channelId: 42,
+						messageId: 1201,
+						kind: 'edit',
+						text: 'Air defence engaged over the capital overnight. Correction: it was a drone, not a missile.',
+						at: 1717500000
+					},
+					{
+						channelId: 42,
+						messageId: 1188,
+						kind: 'delete',
+						text: 'Rail link to the west reopened after repairs.',
+						at: 1717480000
+					}
+				]
+			});
 		case '/newsmix/submissions':
 		case '/newsmix/pending':
 			return Response.json({ creations: [], edits: [] });

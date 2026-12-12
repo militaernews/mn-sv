@@ -372,6 +372,19 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             let translated = crate::wordcloud::translate(&state, word_cloud(&posts, limit)).await;
             Ok(http::ok(json!({"words": translated, "posts": posts.len()})))
         }
+        "/newsmix/post-events" => {
+            // Edits and deletions of one channel's posts, newest first, with the
+            // content each post had before the event.
+            let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
+            let rows = if channel != 0 && insights::has_table(&state, "mn_post_events").await? {
+                all(&state, "select e.channel_id AS \"channelId\", e.message_id AS \"messageId\", e.kind, e.text, e.at \
+                    from mn_post_events e where e.channel_id = $1 order by e.at desc, e.message_id desc limit 100",
+                    vec![json!(channel)]).await?
+            } else {
+                Vec::new()
+            };
+            Ok(http::ok(json!({"events": rows_json(&rows)})))
+        }
         "/newsmix/history" => {
             // Monthly post counts over one channel's history, or all of Newsmix
             // without a channelId, split by what the posts carried.

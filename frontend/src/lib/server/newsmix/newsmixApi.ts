@@ -519,6 +519,30 @@ export async function network(): Promise<NetworkGraph> {
 	};
 }
 
+/** One edit or deletion of a collected post. */
+export interface PostEvent {
+	channelId: number;
+	messageId: number;
+	/** `edit` or `delete`. */
+	kind: string;
+	/** The content the post had before the event. */
+	text: string | null;
+	/** Unix seconds of the event. */
+	at: number;
+}
+
+/** The edit and deletion history of a channel's posts, newest first. */
+export async function postEvents(channelId: number): Promise<PostEvent[]> {
+	const r = await call<{ events?: Row[] }>('GET', '/newsmix/post-events', { channelId });
+	return (r.events ?? []).map((row) => ({
+		channelId: int(row.channelId ?? row.channelid),
+		messageId: int(row.messageId ?? row.messageid),
+		kind: String(row.kind ?? ''),
+		text: typeof row.text === 'string' && row.text ? row.text : null,
+		at: int(row.at)
+	}));
+}
+
 /** One tracked source, as the country overview lists it. */
 export interface RegionSource {
 	channelId: number;

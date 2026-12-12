@@ -55,39 +55,36 @@
 				{#each months as row, index (row.month)}
 					{@const segments = mediaSegments(row)}
 					<li
-						class="flex min-w-[3px] flex-1 flex-col-reverse overflow-hidden rounded-t-sm {pinned ===
-						index
-							? 'ring-1 ring-[var(--nm-c3)]'
-							: ''}"
+						class="flex min-w-[3px] flex-1 flex-col-reverse"
 						style:height="{barHeight(row.posts, max)}px"
 						style:--delay="{Math.min(index, 48) * 10}ms"
-						title="{label(row.month)}: {full(row.posts, locale)}"
-						role="button"
-						tabindex="0"
-						aria-pressed={pinned === index}
-						aria-label="{label(row.month)}: {full(row.posts, locale)}"
-						onpointerenter={() => (hovered = index)}
-						onclick={() => (pinned = pinned === index ? null : index)}
-						onkeydown={(event) => {
-							if (event.key !== 'Enter' && event.key !== ' ') return;
-							event.preventDefault();
-							pinned = pinned === index ? null : index;
-						}}
-						onfocus={() => (hovered = index)}
-						onblur={() => (hovered = null)}
 					>
-						{#each segments as segment (segment.key)}
-							<span
-								class="w-full"
-								style:flex-grow={segment.share}
-								style:background="var(--nm-{segment.key === 'text'
-									? 'c1'
-									: segment.key === 'image'
-										? 'c3'
-										: 'c2'})"
-							></span>
-						{/each}
-						<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
+						<button
+							type="button"
+							class="flex h-full w-full flex-col-reverse overflow-hidden rounded-t-sm {pinned ===
+							index
+								? 'ring-1 ring-[var(--nm-c3)]'
+								: ''}"
+							title="{label(row.month)}: {full(row.posts, locale)}"
+							aria-pressed={pinned === index}
+							onpointerenter={() => (hovered = index)}
+							onclick={() => (pinned = pinned === index ? null : index)}
+							onfocus={() => (hovered = index)}
+							onblur={() => (hovered = null)}
+						>
+							{#each segments as segment (segment.key)}
+								<span
+									class="w-full"
+									style:flex-grow={segment.share}
+									style:background="var(--nm-{segment.key === 'text'
+										? 'c1'
+										: segment.key === 'image'
+											? 'c3'
+											: 'c2'})"
+								></span>
+							{/each}
+							<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
+						</button>
 					</li>
 				{/each}
 				{#each yearTicks(months) as tick (tick.year)}
@@ -110,8 +107,8 @@
 				{@const segments = mediaSegments(row)}
 				<div
 					class="pointer-events-none absolute top-0 z-10 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs shadow-lg"
-					style:left="{((hovered + 0.5) / months.length) * 100}%"
-					style:transform="translateX(-{((hovered + 0.5) / months.length) * 100}%)"
+					style:left="{((shown + 0.5) / months.length) * 100}%"
+					style:transform="translateX(-{((shown + 0.5) / months.length) * 100}%)"
 				>
 					<p class="font-semibold text-[var(--strong)]">{label(row.month)}</p>
 					{#if segments.length}
