@@ -92,6 +92,20 @@
 		history.replaceState(history.state, '', `#${next}`);
 	}
 
+	/** Roving focus: arrows, Home and End move between the tabs. */
+	function onTabKey(event: KeyboardEvent) {
+		const index = TAB_IDS.indexOf(tab);
+		let next = index;
+		if (event.key === 'ArrowRight') next = (index + 1) % TAB_IDS.length;
+		else if (event.key === 'ArrowLeft') next = (index - 1 + TAB_IDS.length) % TAB_IDS.length;
+		else if (event.key === 'Home') next = 0;
+		else if (event.key === 'End') next = TAB_IDS.length - 1;
+		else return;
+		event.preventDefault();
+		openTab(TAB_IDS[next]);
+		document.getElementById(`lf-tab-${TAB_IDS[next]}`)?.focus();
+	}
+
 	$effect(() => {
 		if (!ready) return;
 		reload()
@@ -317,9 +331,13 @@
 					<button
 						type="button"
 						role="tab"
+						id="lf-tab-{item.id}"
+						aria-controls="lf-panel-{item.id}"
 						aria-selected={tab === item.id}
+						tabindex={tab === item.id ? 0 : -1}
 						class="btn min-h-10 rounded-full btn-sm {tab === item.id ? 'btn-primary' : 'btn-ghost'}"
 						onclick={() => openTab(item.id)}
+						onkeydown={onTabKey}
 					>
 						<item.icon class="size-4" aria-hidden="true" />
 						{t(item.label)}
@@ -330,7 +348,13 @@
 			{#if !loaded}
 				<div class="mt-4 h-40 animate-pulse rounded-2xl bg-[var(--bg-2)]" aria-busy="true"></div>
 			{:else if tab === 'ads'}
-				<section class="mt-4 {card}">
+				<div
+					class="mt-4 {card}"
+					role="tabpanel"
+					id="lf-panel-ads"
+					aria-labelledby="lf-tab-ads"
+					tabindex="0"
+				>
 					<h2 class="text-sm font-bold tracking-wide text-[var(--strong)] uppercase">
 						{t('nextSteps')}
 					</h2>
@@ -355,7 +379,7 @@
 					{:else}
 						<p class="mt-2 text-sm text-[var(--muted)]">{t('stepAllDone')}</p>
 					{/if}
-				</section>
+				</div>
 
 				{#if stats && ads.length}
 					<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -544,257 +568,269 @@
 					</ul>
 				{/if}
 			{:else if tab === 'placements'}
-				{#if publishers.length === 0}
-					<p class="mt-4 text-sm text-[var(--muted)]">{t('noPlacements')}</p>
-				{:else}
-					<ul class="mt-4 grid gap-3">
-						{#each publishers as publisher (publisher.id)}
-							<li class="flex flex-col gap-4 {card} sm:flex-row sm:items-center">
-								<div class="min-w-0 flex-1">
-									<strong class="block break-words text-[var(--strong)]">{publisher.name}</strong>
-									<div class="mt-2 flex flex-wrap gap-1.5">
-										<span class={pill}>{publisher.kind}</span>
-										{#if publisher.blocked}<span class="{pill} text-error">{t('blocked')}</span
-											>{/if}
-										<span class={pill}>{t('pricePerClick')}: {publisher.price_per_click ?? 1}</span>
-										<span class={pill}>{t('audienceSize')}: {publisher.audience_size ?? 0}</span>
-										{#if publisher.boost_only}<span class={pill}>{t('boostOnly')}</span>{/if}
-									</div>
-									<code class="mt-2 block truncate text-xs text-[var(--muted)]"
-										>{publisher.key}</code
-									>
-								</div>
-								<div class="flex flex-wrap gap-2">
-									<button
-										type="button"
-										class="btn min-h-10 rounded-full btn-outline btn-sm"
-										onclick={() => copyKey(publisher)}
-									>
-										{#if copiedKey === publisher.key}
-											<IconCheck class="size-4" aria-hidden="true" />
-											{t('copied')}
-										{:else}
-											<IconCopy class="size-4" aria-hidden="true" />
-											{t('copyKey')}
-										{/if}
-									</button>
-									<button
-										type="button"
-										class="btn min-h-10 rounded-full btn-ghost btn-sm"
-										disabled={busy}
-										onclick={() => setPublisher(publisher, { allow_free: !publisher.allow_free })}
-									>
-										{publisher.allow_free ? t('deny') : t('allow')} · {t('allowFree')}
-									</button>
-									<form
-										class="join"
-										onsubmit={(event) => {
-											event.preventDefault();
-											savePrice(publisher);
-										}}
-									>
-										<label class="input join-item min-h-10 w-36 input-sm">
-											<span class="sr-only">{t('pricePerClick')}</span>
-											<IconSparkles class="size-3.5 opacity-60" aria-hidden="true" />
-											<input
-												type="number"
-												min="0"
-												step="1"
-												inputmode="numeric"
-												value={prices[publisher.id] ?? publisher.price_per_click ?? 1}
-												oninput={(event) => (prices[publisher.id] = event.currentTarget.value)}
-												title={t('pricePerClick')}
-											/>
-										</label>
-										<button
-											type="submit"
-											class="btn join-item min-h-10 btn-outline btn-sm"
-											disabled={busy}>{t('save')}</button
+				<div
+					role="tabpanel"
+					id="lf-panel-placements"
+					aria-labelledby="lf-tab-placements"
+					tabindex="0"
+				>
+					{#if publishers.length === 0}
+						<p class="mt-4 text-sm text-[var(--muted)]">{t('noPlacements')}</p>
+					{:else}
+						<ul class="mt-4 grid gap-3">
+							{#each publishers as publisher (publisher.id)}
+								<li class="flex flex-col gap-4 {card} sm:flex-row sm:items-center">
+									<div class="min-w-0 flex-1">
+										<strong class="block break-words text-[var(--strong)]">{publisher.name}</strong>
+										<div class="mt-2 flex flex-wrap gap-1.5">
+											<span class={pill}>{publisher.kind}</span>
+											{#if publisher.blocked}<span class="{pill} text-error">{t('blocked')}</span
+												>{/if}
+											<span class={pill}
+												>{t('pricePerClick')}: {publisher.price_per_click ?? 1}</span
+											>
+											<span class={pill}>{t('audienceSize')}: {publisher.audience_size ?? 0}</span>
+											{#if publisher.boost_only}<span class={pill}>{t('boostOnly')}</span>{/if}
+										</div>
+										<code class="mt-2 block truncate text-xs text-[var(--muted)]"
+											>{publisher.key}</code
 										>
-									</form>
-									<button
-										type="button"
-										class="btn min-h-10 rounded-full btn-ghost btn-sm"
-										disabled={busy}
-										onclick={() => setPublisher(publisher, { boost_only: !publisher.boost_only })}
-									>
-										{t('boostOnly')}
-									</button>
-								</div>
-							</li>
-						{/each}
-					</ul>
-				{/if}
+									</div>
+									<div class="flex flex-wrap gap-2">
+										<button
+											type="button"
+											class="btn min-h-10 rounded-full btn-outline btn-sm"
+											onclick={() => copyKey(publisher)}
+										>
+											{#if copiedKey === publisher.key}
+												<IconCheck class="size-4" aria-hidden="true" />
+												{t('copied')}
+											{:else}
+												<IconCopy class="size-4" aria-hidden="true" />
+												{t('copyKey')}
+											{/if}
+										</button>
+										<button
+											type="button"
+											class="btn min-h-10 rounded-full btn-ghost btn-sm"
+											disabled={busy}
+											onclick={() => setPublisher(publisher, { allow_free: !publisher.allow_free })}
+										>
+											{publisher.allow_free ? t('deny') : t('allow')} · {t('allowFree')}
+										</button>
+										<form
+											class="join"
+											onsubmit={(event) => {
+												event.preventDefault();
+												savePrice(publisher);
+											}}
+										>
+											<label class="input join-item min-h-10 w-36 input-sm">
+												<span class="sr-only">{t('pricePerClick')}</span>
+												<IconSparkles class="size-3.5 opacity-60" aria-hidden="true" />
+												<input
+													type="number"
+													min="0"
+													step="1"
+													inputmode="numeric"
+													value={prices[publisher.id] ?? publisher.price_per_click ?? 1}
+													oninput={(event) => (prices[publisher.id] = event.currentTarget.value)}
+													title={t('pricePerClick')}
+												/>
+											</label>
+											<button
+												type="submit"
+												class="btn join-item min-h-10 btn-outline btn-sm"
+												disabled={busy}>{t('save')}</button
+											>
+										</form>
+										<button
+											type="button"
+											class="btn min-h-10 rounded-full btn-ghost btn-sm"
+											disabled={busy}
+											onclick={() => setPublisher(publisher, { boost_only: !publisher.boost_only })}
+										>
+											{t('boostOnly')}
+										</button>
+									</div>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
 			{:else if stats}
-				<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-					<div class="join">
-						{#each [7, 30, 90] as const as range (range)}
-							<button
-								type="button"
-								class="btn join-item min-h-10 btn-sm {days === range
-									? 'btn-primary'
-									: 'btn-outline'}"
-								disabled={busy}
-								onclick={() => setDays(range)}
-							>
-								{t(`last${range}`)}
-							</button>
+				<div role="tabpanel" id="lf-panel-stats" aria-labelledby="lf-tab-stats" tabindex="0">
+					<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+						<div class="join">
+							{#each [7, 30, 90] as const as range (range)}
+								<button
+									type="button"
+									class="btn join-item min-h-10 btn-sm {days === range
+										? 'btn-primary'
+										: 'btn-outline'}"
+									disabled={busy}
+									onclick={() => setDays(range)}
+								>
+									{t(`last${range}`)}
+								</button>
+							{/each}
+						</div>
+						<button
+							type="button"
+							class="btn min-h-10 rounded-full btn-outline btn-sm"
+							onclick={exportCsv}
+						>
+							<IconDownload class="size-4" aria-hidden="true" />
+							{t('exportCsv')}
+						</button>
+					</div>
+
+					<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+						{#each tiles as tile (tile.label)}
+							<div class={card}>
+								<span class="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
+									<tile.icon class="size-4" aria-hidden="true" />
+									{tile.label}
+								</span>
+								<strong class="mt-1 block text-2xl font-extrabold text-[var(--strong)]"
+									>{tile.value}</strong
+								>
+								{#if tile.change === null}
+									<small class="text-success">{t('newVsPrevious')}</small>
+								{:else}
+									<small class={tile.change >= 0 ? 'text-success' : 'text-error'}>
+										{tile.change > 0 ? '+' : ''}{tile.change}{'unit' in tile ? ' pp' : '%'}
+										{t('vsPrevious')}
+									</small>
+								{/if}
+							</div>
 						{/each}
 					</div>
-					<button
-						type="button"
-						class="btn min-h-10 rounded-full btn-outline btn-sm"
-						onclick={exportCsv}
-					>
-						<IconDownload class="size-4" aria-hidden="true" />
-						{t('exportCsv')}
-					</button>
-				</div>
 
-				<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-					{#each tiles as tile (tile.label)}
-						<div class={card}>
-							<span class="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
-								<tile.icon class="size-4" aria-hidden="true" />
-								{tile.label}
-							</span>
-							<strong class="mt-1 block text-2xl font-extrabold text-[var(--strong)]"
-								>{tile.value}</strong
-							>
-							{#if tile.change === null}
-								<small class="text-success">{t('newVsPrevious')}</small>
-							{:else}
-								<small class={tile.change >= 0 ? 'text-success' : 'text-error'}>
-									{tile.change > 0 ? '+' : ''}{tile.change}{'unit' in tile ? ' pp' : '%'}
-									{t('vsPrevious')}
-								</small>
+					<section class="mt-4 {card}">
+						<h2 class="font-bold text-[var(--strong)]">{t('trend')}</h2>
+						<div class="mt-2 flex flex-wrap gap-2">
+							{#each SERIES as series (series.key)}
+								<button
+									type="button"
+									class="btn min-h-9 rounded-full btn-xs {visible[series.key]
+										? 'btn-outline'
+										: 'btn-ghost opacity-60'}"
+									aria-pressed={visible[series.key]}
+									onclick={() => (visible[series.key] = !visible[series.key])}
+								>
+									<span class="size-2.5 rounded-full" style:background={series.colour}></span>
+									{t(series.label)}
+								</button>
+							{/each}
+						</div>
+						<svg
+							class="mt-3 h-48 w-full"
+							viewBox="0 0 100 100"
+							preserveAspectRatio="none"
+							role="img"
+							aria-label={t('trend')}
+						>
+							{#each SERIES as series (series.key)}
+								{#if visible[series.key]}
+									<polyline
+										points={lines[series.key]}
+										fill="none"
+										stroke={series.colour}
+										stroke-width="2"
+										vector-effect="non-scaling-stroke"
+									/>
+								{/if}
+							{/each}
+						</svg>
+						<div class="flex justify-between text-xs text-[var(--muted)]">
+							{#if stats.series.length}
+								{@const year = spansYears(stats.series.map((day) => day.day))}
+								<span>{chartDate(stats.series[0].day, localeState.value, { year })}</span><span
+									>{chartDate(stats.series.at(-1)!.day, localeState.value, { year })}</span
+								>
 							{/if}
 						</div>
-					{/each}
-				</div>
-
-				<section class="mt-4 {card}">
-					<h2 class="font-bold text-[var(--strong)]">{t('trend')}</h2>
-					<div class="mt-2 flex flex-wrap gap-2">
-						{#each SERIES as series (series.key)}
-							<button
-								type="button"
-								class="btn min-h-9 rounded-full btn-xs {visible[series.key]
-									? 'btn-outline'
-									: 'btn-ghost opacity-60'}"
-								aria-pressed={visible[series.key]}
-								onclick={() => (visible[series.key] = !visible[series.key])}
-							>
-								<span class="size-2.5 rounded-full" style:background={series.colour}></span>
-								{t(series.label)}
-							</button>
-						{/each}
-					</div>
-					<svg
-						class="mt-3 h-48 w-full"
-						viewBox="0 0 100 100"
-						preserveAspectRatio="none"
-						role="img"
-						aria-label={t('trend')}
-					>
-						{#each SERIES as series (series.key)}
-							{#if visible[series.key]}
-								<polyline
-									points={lines[series.key]}
-									fill="none"
-									stroke={series.colour}
-									stroke-width="2"
-									vector-effect="non-scaling-stroke"
-								/>
-							{/if}
-						{/each}
-					</svg>
-					<div class="flex justify-between text-xs text-[var(--muted)]">
-						{#if stats.series.length}
-							{@const year = spansYears(stats.series.map((day) => day.day))}
-							<span>{chartDate(stats.series[0].day, localeState.value, { year })}</span><span
-								>{chartDate(stats.series.at(-1)!.day, localeState.value, { year })}</span
-							>
-						{/if}
-					</div>
-				</section>
-
-				<section class="mt-4 {card}">
-					<h2 class="font-bold text-[var(--strong)]">{t('funnel')}</h2>
-					<div class="mt-3 grid gap-3">
-						{#each [{ label: t('views'), value: stats.totals.view }, { label: `${t('clicks')} · ${stats.ctr}% ${t('ctr')}`, value: stats.totals.click }, { label: t('rewardSeries'), value: stats.totals.reward }] as step (step.label)}
-							<div>
-								<div class="flex justify-between text-sm">
-									<span class="text-[var(--muted)]">{step.label}</span>
-									<strong class="text-[var(--strong)]">{number(step.value)}</strong>
-								</div>
-								<div class="mt-1 h-2 rounded-full bg-[var(--bg-2)]">
-									<div
-										class="h-2 rounded-full bg-[var(--accent)]"
-										style:width="{Math.max(
-											2,
-											(step.value / Math.max(1, stats.totals.view)) * 100
-										)}%"
-									></div>
-								</div>
-							</div>
-						{/each}
-					</div>
-				</section>
-
-				{#each [{ heading: 'topCampaigns', first: 'campaigns', rows: stats.ads.map( (row) => ({ key: row.id, name: row.title, views: row.views, clicks: row.clicks, ctr: row.ctr }) ) }, { heading: 'placementsBreakdown', first: 'tabsPlacements', rows: stats.placements.map( (row) => ({ key: String(row.id), name: row.name, views: row.views, clicks: row.clicks, ctr: row.ctr }) ) }] as table (table.heading)}
-					<section class="mt-4 {card}">
-						<h2 class="font-bold text-[var(--strong)]">{t(table.heading)}</h2>
-						{#if table.rows.length}
-							<div class="mt-3 overflow-x-auto">
-								<table class="table table-sm">
-									<thead>
-										<tr
-											><th>{t(table.first)}</th><th>{t('views')}</th><th>{t('clicks')}</th><th
-												>{t('ctr')}</th
-											></tr
-										>
-									</thead>
-									<tbody>
-										{#each table.rows as row (row.key)}
-											<tr>
-												<td><span class="block max-w-[16rem] break-words">{row.name}</span></td><td
-													>{number(row.views)}</td
-												><td>{number(row.clicks)}</td><td>{row.ctr}%</td>
-											</tr>
-										{/each}
-									</tbody>
-								</table>
-							</div>
-						{:else}
-							<p class="mt-2 text-sm text-[var(--muted)]">{t('noData')}</p>
-						{/if}
 					</section>
-				{/each}
 
-				<section class="mt-4 {card}">
-					<h2 class="font-bold text-[var(--strong)]">{t('daily')}</h2>
-					<div class="mt-3 overflow-x-auto">
-						<table class="table table-sm">
-							<thead>
-								<tr
-									><th>{t('day')}</th><th>{t('views')}</th><th>{t('clicks')}</th><th
-										>{t('rewardSeries')}</th
-									></tr
-								>
-							</thead>
-							<tbody>
-								{#each [...stats.series].reverse().slice(0, 14) as day (day.day)}
+					<section class="mt-4 {card}">
+						<h2 class="font-bold text-[var(--strong)]">{t('funnel')}</h2>
+						<div class="mt-3 grid gap-3">
+							{#each [{ label: t('views'), value: stats.totals.view }, { label: `${t('clicks')} · ${stats.ctr}% ${t('ctr')}`, value: stats.totals.click }, { label: t('rewardSeries'), value: stats.totals.reward }] as step (step.label)}
+								<div>
+									<div class="flex justify-between text-sm">
+										<span class="text-[var(--muted)]">{step.label}</span>
+										<strong class="text-[var(--strong)]">{number(step.value)}</strong>
+									</div>
+									<div class="mt-1 h-2 rounded-full bg-[var(--bg-2)]">
+										<div
+											class="h-2 rounded-full bg-[var(--accent)]"
+											style:width="{Math.max(
+												2,
+												(step.value / Math.max(1, stats.totals.view)) * 100
+											)}%"
+										></div>
+									</div>
+								</div>
+							{/each}
+						</div>
+					</section>
+
+					{#each [{ heading: 'topCampaigns', first: 'campaigns', rows: stats.ads.map( (row) => ({ key: row.id, name: row.title, views: row.views, clicks: row.clicks, ctr: row.ctr }) ) }, { heading: 'placementsBreakdown', first: 'tabsPlacements', rows: stats.placements.map( (row) => ({ key: String(row.id), name: row.name, views: row.views, clicks: row.clicks, ctr: row.ctr }) ) }] as table (table.heading)}
+						<section class="mt-4 {card}">
+							<h2 class="font-bold text-[var(--strong)]">{t(table.heading)}</h2>
+							{#if table.rows.length}
+								<div class="mt-3 overflow-x-auto">
+									<table class="table table-sm">
+										<thead>
+											<tr
+												><th>{t(table.first)}</th><th>{t('views')}</th><th>{t('clicks')}</th><th
+													>{t('ctr')}</th
+												></tr
+											>
+										</thead>
+										<tbody>
+											{#each table.rows as row (row.key)}
+												<tr>
+													<td><span class="block max-w-[16rem] break-words">{row.name}</span></td
+													><td>{number(row.views)}</td><td>{number(row.clicks)}</td><td
+														>{row.ctr}%</td
+													>
+												</tr>
+											{/each}
+										</tbody>
+									</table>
+								</div>
+							{:else}
+								<p class="mt-2 text-sm text-[var(--muted)]">{t('noData')}</p>
+							{/if}
+						</section>
+					{/each}
+
+					<section class="mt-4 {card}">
+						<h2 class="font-bold text-[var(--strong)]">{t('daily')}</h2>
+						<div class="mt-3 overflow-x-auto">
+							<table class="table table-sm">
+								<thead>
 									<tr
-										><td>{day.day}</td><td>{number(day.view)}</td><td>{number(day.click)}</td><td
-											>{number(day.reward)}</td
+										><th>{t('day')}</th><th>{t('views')}</th><th>{t('clicks')}</th><th
+											>{t('rewardSeries')}</th
 										></tr
 									>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				</section>
+								</thead>
+								<tbody>
+									{#each [...stats.series].reverse().slice(0, 14) as day (day.day)}
+										<tr
+											><td>{day.day}</td><td>{number(day.view)}</td><td>{number(day.click)}</td><td
+												>{number(day.reward)}</td
+											></tr
+										>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					</section>
+				</div>
 			{:else}
 				<p class="mt-4 text-sm text-[var(--muted)]">{t('noStats')}</p>
 			{/if}

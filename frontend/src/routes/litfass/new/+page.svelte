@@ -131,6 +131,13 @@
 		}
 	}
 
+	/** Enter in a field moves the wizard on, or saves on the review step. */
+	function submit(event: SubmitEvent) {
+		event.preventDefault();
+		if (step < STEPS.length - 1) void next();
+		else void save();
+	}
+
 	async function back() {
 		error = '';
 		attempted = false;
@@ -191,7 +198,7 @@
 			</ol>
 
 			<div class="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-				<div class="min-w-0">
+				<form class="min-w-0" onsubmit={submit} novalidate>
 					{#if summaryRows.length}
 						<div
 							bind:this={summary}
@@ -234,7 +241,7 @@
 							</dl>
 						</section>
 					{/if}
-				</div>
+				</form>
 
 				<div class="lg:sticky lg:top-20">
 					<AdPreview {draft} />
