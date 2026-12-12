@@ -82,7 +82,7 @@
 				{#each shown as node (node.id)}
 					<li>
 						<ChannelLink
-							link={channelLink(node.id, node.username, node.inFeeds)}
+							link={channelLink(node.id, node.username)}
 							class="flex max-w-[14rem] items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-xs hover:bg-base-200 pointer-coarse:py-1.5 {node.id ===
 							selected
 								? 'border-[var(--accent)] bg-[var(--accent-soft)]'
