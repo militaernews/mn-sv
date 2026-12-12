@@ -244,7 +244,7 @@
 	>
 		{#each sections as section (section.id)}
 			<a
-				class="btn btn-ghost btn-xs shrink-0 rounded-full"
+				class="btn shrink-0 rounded-full btn-ghost btn-xs"
 				class:btn-active={activeSection === section.id}
 				href="#{section.id}"
 				data-section={section.id}
@@ -254,7 +254,7 @@
 			</a>
 		{/each}
 	</nav>
-	<dl class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+	<dl class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
 		{#each [{ label: m.statsSources(), value: o.sources.active, note: m.statsSourcesKnown( { total: full(o.sources.total, locale) } ) }, o.reach.profiled ? { label: m.statsAudienceSources(), value: o.reach.subscribers, note: m.statsProfiled( { count: full(o.reach.profiled, locale) } ) } : { label: m.statsFeeds(), value: o.feeds.length, note: m.statsRegionsCount( { count: full(o.sources.regions, locale) } ) }, { label: m.statsPosts(), value: o.posts.total, note: m.statsForwardedCount( { count: full(o.posts.forwarded, locale) } ) }, hasDaily ? { label: m.statsWeek(), value: week, note: m.statsWeekNote() } : { label: m.statsRegions(), value: o.sources.regions, note: m.statsLanguagesCount( { count: full(o.languages.length, locale) } ) }] as tile (tile.label)}
 			<div class="tg-panel p-3 sm:p-4">
 				<dt class="text-xs font-semibold text-base-content/60">{tile.label}</dt>
@@ -575,7 +575,7 @@
 			{#if data.engagement.channels.length > ENGAGEMENT_TOP}
 				<button
 					type="button"
-					class="btn btn-ghost btn-sm mt-2"
+					class="btn mt-2 btn-ghost btn-sm"
 					aria-expanded={engagementAll}
 					onclick={() => (engagementAll = !engagementAll)}
 				>
@@ -725,7 +725,7 @@
 			<p class="mt-3 text-xs text-base-content/60">
 				{m.statsRated({ count: full(o.sources.rated, locale) })}
 			</p>
-			<a href="/newsmix/network" class="btn btn-primary btn-sm mt-3">
+			<a href="/newsmix/network" class="btn mt-3 btn-primary btn-sm">
 				{m.statsOpenNetwork()}
 				<IconArrowRight class="size-4" aria-hidden="true" />
 			</a>
