@@ -12,6 +12,7 @@
 		name: string;
 		username: string | null;
 		citations: number;
+		avatar: string | null;
 	}
 
 	let { incoming, outgoing }: { incoming: Link[]; outgoing: Link[] } = $props();
@@ -62,7 +63,12 @@
 									aria-hidden="true"
 								></span>
 								<span class="relative"
-									><ChannelAvatar name={link.name} username={link.username} size="xs" /></span
+									><ChannelAvatar
+										name={link.name}
+										username={link.username}
+										avatarUrl={link.avatar}
+										size="xs"
+									/></span
 								>
 								<span class="relative min-w-0 flex-1 truncate">{link.name}</span>
 								<span class="relative font-mono text-xs tabular-nums opacity-70">

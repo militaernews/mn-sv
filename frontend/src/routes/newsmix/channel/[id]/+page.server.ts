@@ -35,6 +35,8 @@ export interface CitationLink {
 	name: string;
 	username: string | null;
 	citations: number;
+	/** Stored avatar URL, when the channel has one. */
+	avatar: string | null;
 }
 
 /** Citation links, related channels and the flagship's reach for one channel. */
@@ -59,7 +61,8 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 					channelId: otherId,
 					name: other?.name ?? String(otherId),
 					username: other?.username ?? null,
-					citations
+					citations,
+					avatar: null
 				};
 			})
 			.sort((a, b) => b.citations - a.citations || a.name.localeCompare(b.name))
@@ -128,8 +131,15 @@ export const load: PageServerLoad = async (event) => {
 
 	const { row, summary } = entry;
 	const links = related(index, entry);
+	// Avatars for the channel itself and for everyone in its citation lists.
+	const avatarIds = [
+		entry.avatarFileId,
+		...[...links.incoming, ...links.outgoing].map(
+			(link) => index.byId.get(link.channelId)?.avatarFileId
+		)
+	].filter((id): id is string => !!id);
 	const [avatars, similar, engagement, words, ranking, history, events] = await Promise.all([
-		avatarUrls([entry.avatarFileId]),
+		avatarUrls(avatarIds),
 		summarise(links.similar),
 		loadEngagement(summary.channelId),
 		cached(`newsmix:words:${summary.channelId}`, { ttlMs: 600_000 }, () =>
@@ -143,6 +153,11 @@ export const load: PageServerLoad = async (event) => {
 			postEvents(summary.channelId)
 		).catch(() => [])
 	]);
+
+	for (const link of [...links.incoming, ...links.outgoing]) {
+		const fileId = index.byId.get(link.channelId)?.avatarFileId;
+		link.avatar = fileId ? (avatars.get(fileId) ?? null) : null;
+	}
 
 	// Where this channel's figures sit among all channels and among the channels
 	// sharing its language, for the two badges next to them.
