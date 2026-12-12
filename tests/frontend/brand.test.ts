@@ -9,6 +9,7 @@ import {
 	wordmarkSvg
 } from '#lib/brandWatermark.js';
 import { existsSync } from 'node:fs';
+import { decompress } from 'wawoff2';
 
 const base = {
 	line1: 'MILITÄR',
@@ -19,6 +20,13 @@ const base = {
 };
 
 const fontSize = (svg: string) => Number(svg.match(/font-size="([\d.]+)"/)?.[1] ?? 0);
+
+/** The brand fonts ship as woff2; opentype.js needs the raw TTF. */
+async function loadFont(file: string): Promise<ArrayBuffer> {
+	const bytes = new Uint8Array(await Bun.file(`frontend/static/fonts/${file}`).arrayBuffer());
+	const ttf = await decompress(bytes);
+	return ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength) as ArrayBuffer;
+}
 
 describe('brand template', () => {
 	test('uses the wide canvas and keeps text editable', () => {
@@ -45,14 +53,14 @@ describe('brand template', () => {
 	});
 
 	test('draws glyph outlines in PNG mode', async () => {
-		const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+		const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
 		const svg = renderBrandSvg({ ...base, line1: 'Ä–G', fontBuffer, outlineText: true });
 		expect(svg).not.toContain('<text');
 		expect((svg.match(/<path/g) ?? []).length).toBeGreaterThan(4);
 	});
 
 	test('shrinks long lines to fit the canvas', async () => {
-		const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+		const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
 		const short = fontSize(renderBrandSvg({ ...base, fontBuffer }));
 		const long = fontSize(
 			renderBrandSvg({ ...base, line1: 'MILITÄR–NEWS MILITÄR–NEWS MILITÄR–NEWS', fontBuffer })
@@ -62,7 +70,7 @@ describe('brand template', () => {
 	});
 
 	test('keeps descenders inside the canvas', async () => {
-		const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+		const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
 		const svg = renderBrandSvg({ ...base, line2: 'ÄÖÜß g', fontBuffer, outlineText: true });
 		const baselines = [...svg.matchAll(/<path d="[^"]*" fill="#f2fbff"/g)].length;
 		expect(baselines).toBeGreaterThan(0);
@@ -71,7 +79,7 @@ describe('brand template', () => {
 });
 
 test('umlaut glyphs do not inflate the layout of later lines', async () => {
-	const fontBuffer = await Bun.file('frontend/static/fonts/BlackedOut-Regular.otf').arrayBuffer();
+	const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
 	const svg = renderBrandSvg({
 		...base,
 		line1: 'ä',
@@ -163,7 +171,7 @@ describe('brand editor rendering', () => {
 	});
 
 	test('custom wordmark text is editable or outlined', async () => {
-		const fontBuffer = await Bun.file('frontend/static/fonts/HPSimplified.ttf').arrayBuffer();
+		const fontBuffer = await loadFont('HPSimplified.woff2');
 		const input = { ...base, variant: 'wordmark' as const, line1: 'Military', line2: 'News' };
 		const editable = renderBrandSvg({ ...input, fontBuffer });
 		expect(editable.match(/<text/g)).toHaveLength(2);

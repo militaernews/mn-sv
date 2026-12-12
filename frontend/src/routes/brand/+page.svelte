@@ -41,9 +41,9 @@
 
 	type FontId = 'hp' | 'blackout' | 'noto';
 	const FONTS: Record<FontId, { file: string; mime: string }> = {
-		hp: { file: 'HPSimplified.ttf', mime: 'font/ttf' },
-		blackout: { file: 'BlackedOut-Regular.otf', mime: 'font/otf' },
-		noto: { file: 'NotoSans-Regular.ttf', mime: 'font/ttf' }
+		hp: { file: 'HPSimplified.woff2', mime: 'font/woff2' },
+		blackout: { file: 'BlackedOut-Regular.woff2', mime: 'font/woff2' },
+		noto: { file: 'NotoSans-Regular.woff2', mime: 'font/woff2' }
 	};
 	const fontCache = new Map<FontId, Promise<ArrayBuffer | null>>();
 	let loadedFonts = $state<Partial<Record<FontId, ArrayBuffer>>>({});
