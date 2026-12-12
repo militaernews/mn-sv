@@ -4,6 +4,11 @@
    point at the MilitärNews variables, so they follow the site's light/dark setting. */
 @plugin 'daisyui' {
 	themes: mn --default;
+	/* Only the components the app uses, so the bundle stays small. */
+	include:
+		alert, avatar, badge, btn, calendar, card, checkbox, collapse, divider, dropdown, file-input,
+		hero, input, join, kbd, label, link, loading, menu, modal, radio, range, select, stat, tab,
+		table, textarea, toast, toggle;
 }
 @plugin 'daisyui/theme' {
 	name: 'mn';
