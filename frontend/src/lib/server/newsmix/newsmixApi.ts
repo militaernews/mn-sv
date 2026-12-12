@@ -577,6 +577,37 @@ export async function regionSources(region: string): Promise<RegionSource[]> {
 	}));
 }
 
+/** One word of a talking-points window and how often it appeared. */
+export interface TalkingPoint {
+	word: string;
+	count: number;
+}
+
+/** What one country's channels said today and this week, from their texts. */
+export interface TalkingPoints {
+	region: string;
+	today: { posts: number; words: TalkingPoint[] };
+	week: { posts: number; words: TalkingPoint[] };
+}
+
+/** The most frequent words of a country's post texts of the last day and week. */
+export async function talkingPoints(region: string): Promise<TalkingPoints> {
+	const r = await call<Record<string, unknown>>('GET', '/newsmix/talking-points', { region });
+	const window = (value: unknown): { posts: number; words: TalkingPoint[] } => {
+		const row = (value ?? {}) as Row;
+		return {
+			posts: int(row.posts),
+			words: Array.isArray(row.words)
+				? (row.words as Row[]).map((word) => ({
+						word: String(word.word ?? ''),
+						count: int(word.count)
+					}))
+				: []
+		};
+	};
+	return { region: String(r.region ?? region), today: window(r.today), week: window(r.week) };
+}
+
 const int = (value: unknown) => (value == null ? 0 : Number(value) || 0);
 const ranked = (rows: Row[] = []): OverviewRanked[] =>
 	rows.map((row) => ({

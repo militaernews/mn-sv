@@ -210,6 +210,43 @@
 		</p>
 	{/if}
 
+	{#if data.points}
+		<section
+			class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
+			aria-labelledby="country-topics"
+		>
+			<h2 id="country-topics" class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+				{m.intelTalkingPoints()}
+			</h2>
+			<div class="mt-3 grid gap-4 sm:grid-cols-2">
+				{#each [{ key: 'today', label: m.intelTalkingToday(), window: data.points.today }, { key: 'week', label: m.intelTalkingWeek(), window: data.points.week }] as entry (entry.key)}
+					<div class="min-w-0">
+						<h3 class="flex items-baseline gap-1.5 text-sm font-bold text-[var(--strong)]">
+							{entry.label}
+							<span class="text-xs font-normal text-[var(--muted)]">
+								{m.intelTalkingPosts({ count: full(entry.window.posts, locale) })}
+							</span>
+						</h3>
+						{#if entry.window.words.length}
+							<ul class="mt-2 flex flex-wrap gap-1.5">
+								{#each entry.window.words as word (word.word)}
+									<li
+										class="badge border-[var(--line)] bg-[var(--bg-2)] badge-sm text-[var(--muted)]"
+									>
+										{word.word}
+										<span class="ml-0.5 tabular-nums opacity-70">{word.count}</span>
+									</li>
+								{/each}
+							</ul>
+						{:else}
+							<p class="mt-1.5 text-xs text-[var(--muted)]">{m.intelTalkingNone()}</p>
+						{/if}
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
 	<section
 		class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
 		aria-labelledby="country-power"
