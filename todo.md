@@ -97,3 +97,40 @@ Ideas for the tools page, each doable fully client-side without external APIs.
 - [ ] **Post checker.** Count characters against Telegram's message and caption limits, clean
       tracking parameters from URLs, warn about invisible characters.
 - [ ] **Transcript cleaner.** `.vtt` in, clean plain text out (timestamps dropped, repeats merged).
+
+## Knowledge RAG
+
+A retrieval-augmented knowledge base for mn-sv: deep military knowledge plus the news already
+collected, queryable by the bots and agents.
+
+**Sources**
+
+- [ ] News from Postgres: `mn_post_text` (~484k texts) and the related tables (`posts`, `sources`,
+      `mn_source_profiles`, `mn_channel_analysis`).
+- [ ] The datasources behind the power index - **where do they live?** Not found in mn-sv,
+      psyops-sv, ww3-sv or words-sv yet.
+- [ ] Public-domain military documents (US Army/DoD publications and similar, which are public
+      domain) downloaded into a `rag/docs/` folder; also accept PDFs and Markdown dropped in by hand.
+
+**Storage**
+
+- [ ] A new Qdrant collection `knowledge` on the Qdrant instance running on `apps`
+      (`100.116.152.38:6333`, already used by viz for `media` and `memes`).
+- [ ] Text embeddings from the local Ollama on `mn` (`http://ollama:11434` on pgnet). It currently
+      only has `qwen2.5:3b`, so an embedding model has to be pulled first.
+
+**Service**
+
+- [ ] `mn-rag` service on `pgnet`: chunking with overlap, metadata per chunk (source, channel,
+      date, language, doc title), idempotent ingest keyed by content hash.
+- [ ] HTTP API: `POST /ingest` (documents or a news query), `POST /search`
+      (`{query, k, filters}`), `GET /health`.
+- [ ] MCP tools for the bots/agents: `knowledge_search`, `knowledge_ingest` (see the `mn-mcp` tool
+      registry in `backend/rust/crates/mcp`).
+- [ ] Quadlet `mn-rag.container` on `pgnet`, with a memory cap like the other side services.
+
+**Open questions**
+
+- [ ] Where do the power-index datasources live?
+- [ ] Which embedding model to standardise on (multilingual matters: de/en/ru/uk at least).
+- [ ] How much history to index first (all 484k texts or the last N months)?
