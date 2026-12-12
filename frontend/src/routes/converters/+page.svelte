@@ -189,7 +189,7 @@
 {#key localeState.value}
 	<SeoHead title={m.convTitle()} description={m.convLead()} path="/converters" />
 
-	<main class="mx-auto w-full max-w-4xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
 		<header class="max-w-2xl">
 			<ToolLogo id="converters" />
 			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
@@ -198,7 +198,7 @@
 			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.convLead()}</p>
 		</header>
 
-		<div class="mt-8 grid grid-cols-1 gap-4">
+		<div class="mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
 			<!-- Timestamp -->
 			<section
 				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
