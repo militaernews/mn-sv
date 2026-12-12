@@ -85,6 +85,21 @@
 	let hoverBar = $state<number | null>(null);
 	let pinnedBar = $state<number | null>(null);
 	const shownBar = $derived(hoverBar ?? pinnedBar);
+	/** Roving focus: the bars are one tab stop, arrow keys move between them. */
+	let barFocus = $state(0);
+	function onBarKey(event: KeyboardEvent, index: number) {
+		const last = days.length - 1;
+		let next = index;
+		if (event.key === 'ArrowLeft') next = Math.max(0, index - 1);
+		else if (event.key === 'ArrowRight') next = Math.min(last, index + 1);
+		else if (event.key === 'Home') next = 0;
+		else if (event.key === 'End') next = last;
+		else return;
+		event.preventDefault();
+		barFocus = next;
+		hoverBar = next;
+		document.querySelectorAll<HTMLElement>('[data-fwd-bar]')[next]?.focus();
+	}
 	const recentDays = $derived(days.reduce((sum, row) => sum + row.clicks, 0));
 	const maxTop = $derived(Math.max(1, ...(stats?.top ?? []).map((row) => row.clicks)));
 	// Deeper figures, all derived from the same stats payload.
@@ -584,7 +599,8 @@
 									<div
 										class="group flex h-full flex-1 flex-col justify-end"
 										role="button"
-										tabindex="0"
+										data-fwd-bar={index}
+										tabindex={index === barFocus ? 0 : -1}
 										aria-pressed={pinnedBar === index}
 										aria-label="{dayLabel(row.day, true)}: {m.fwdClickCount({
 											count: number(row.clicks)
@@ -592,11 +608,14 @@
 										onpointerenter={() => (hoverBar = index)}
 										onclick={() => (pinnedBar = pinnedBar === index ? null : index)}
 										onkeydown={(event) => {
-											if (event.key !== 'Enter' && event.key !== ' ') return;
-											event.preventDefault();
-											pinnedBar = pinnedBar === index ? null : index;
+											if (event.key === 'Enter' || event.key === ' ') {
+												event.preventDefault();
+												pinnedBar = pinnedBar === index ? null : index;
+												return;
+											}
+											onBarKey(event, index);
 										}}
-										onfocus={() => (hoverBar = index)}
+										onfocus={() => ((barFocus = index), (hoverBar = index))}
 										onblur={() => (hoverBar = null)}
 									>
 										<div

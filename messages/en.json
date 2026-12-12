@@ -374,6 +374,7 @@
 	"profileNotificationsTest": "A test notification is on its way.",
 	"profileNotificationsDenied": "Notification permission was not granted.",
 	"vizText": "Search by tags or a reference image.",
+	"vizDropHere": "Drop an image to search",
 	"nmNavLabel": "Newsmix sections",
 	"nmNavChannels": "Channels",
 	"nmNavFavorites": "Favorites",
