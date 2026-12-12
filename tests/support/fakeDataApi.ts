@@ -384,6 +384,31 @@ async function stateful(
 			return Response.json({ ok: true });
 		case 'POST /referrals':
 			return Response.json({ ok: true });
+		case 'POST /newsmix/source':
+		case 'PATCH /newsmix/source':
+		case 'POST /newsmix/file':
+		case 'DELETE /newsmix/file':
+		case 'POST /newsmix/pending-creation':
+		case 'PATCH /newsmix/pending-creation':
+		case 'DELETE /newsmix/pending-creation':
+		case 'POST /newsmix/pending-edit':
+		case 'PATCH /newsmix/pending-edit':
+		case 'DELETE /newsmix/pending-edit':
+		case 'POST /push':
+		case 'DELETE /push':
+		case 'POST /role':
+		case 'POST /editor-invite':
+		case 'POST /editor-invite/redeem':
+		case 'POST /editor-invite/revoke':
+		case 'POST /gift/create':
+			return Response.json({ ok: true });
+		case 'POST /gift/redeem':
+			return Response.json({ kind: 'pro', days: 30 });
+		case 'POST /reward/referral':
+			return Response.json({ granted: true });
+	}
+	if (request.method === 'DELETE' && url.pathname.startsWith('/fwd/links/')) {
+		return Response.json({ ok: true });
 	}
 	return undefined;
 }
@@ -442,7 +467,7 @@ function viz(url: URL, request: Request): Response | undefined {
 	return undefined;
 }
 
-/** Read-only account data the profile shows. */
+/** Read-only account and system data: the profile, editor roles, push, health. */
 function account(url: URL, request: Request): Response | undefined {
 	if (request.method !== 'GET') return undefined;
 	switch (url.pathname) {
@@ -450,6 +475,71 @@ function account(url: URL, request: Request): Response | undefined {
 			return Response.json({ used: 0, exported: 0, usedAt: [] });
 		case '/referrals':
 			return Response.json({ invited: 0, converted: 0 });
+		case '/newsmix/account':
+			return Response.json({ account: null });
+		case '/newsmix/collections':
+			return Response.json({
+				collections: [
+					{ name: 'memes', points: 120 },
+					{ name: 'media', points: 640 },
+					{ name: 'newsmix', points: 0 }
+				]
+			});
+		case '/fwd/stats': {
+			const day = new Date().toISOString().slice(0, 10);
+			return Response.json({
+				links: 2,
+				clicks: 34,
+				perDay: [
+					{ day, clicks: 12 },
+					{ day, clicks: 22 }
+				],
+				top: [
+					{ id: 1, title: 'Ukraine briefing', target: 'https://example.com/a', clicks: 21 },
+					{ id: 2, title: 'Frontline map', target: 'https://example.com/b', clicks: 13 }
+				],
+				recent: [{ linkId: 1, title: 'Ukraine briefing', address: 'https://example.com/a', at: 1_790_000_000 }]
+			});
+		}
+		case '/push':
+		case '/push/all':
+			return Response.json({ subscriptions: [] });
+		case '/roles':
+			return Response.json({ roles: [] });
+		case '/editor-invites':
+			return Response.json({ invites: [] });
+		case '/editor-invite':
+			return Response.json({
+				telegramId: 1,
+				createdBy: 2,
+				createdAt: 1_790_000_000,
+				expiresAt: 1_790_086_400,
+				usedAt: null,
+				revokedAt: null
+			});
+		case '/gateway/status':
+			return Response.json({
+				services: [{ name: 'data-api', ok: true, status: 200, ms: 3 }]
+			});
+		case '/health':
+			return Response.json({
+				dbBytes: 1_048_576,
+				dbPretty: '1 MB',
+				postgresVersion: '17',
+				tables: [['posts', 1200]],
+				connections: 3,
+				at: Math.floor(Date.now() / 1000),
+				host: {
+					cpuPercent: 12,
+					memory: {
+						totalBytes: 12_884_901_888,
+						availableBytes: 8_589_934_592,
+						percent: 33
+					},
+					disk: { totalBytes: 107_374_182_400, freeBytes: 64_424_509_440, percent: 40 },
+					uptimeSeconds: 86_400
+				}
+			});
 	}
 	return undefined;
 }
