@@ -18,7 +18,6 @@
 
 	// Svelte Stores and Utilities
 	import { writable, derived } from 'svelte/store';
-	import html2canvas from 'html2canvas-pro';
 	import { applyExportFonts, ensureExportFonts } from '#lib/exportFonts.js';
 	import { createPersistentState } from '#lib/geo/utils/storeutils';
 	import { defaultMapSources } from '#lib/geo/defaults';
@@ -282,6 +281,7 @@
 		isCapturingScreenshot = true;
 		try {
 			await ensureExportFonts();
+			const { default: html2canvas } = await import('html2canvas-pro');
 			const canvas = await html2canvas(mapElement, {
 				backgroundColor: '#06142a',
 				scale: 2,

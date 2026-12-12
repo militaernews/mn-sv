@@ -1,7 +1,6 @@
 <!-- +page.svelte -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import html2canvas from 'html2canvas-pro';
 	import { applyExportFonts, ensureExportFonts } from '#lib/exportFonts.js';
 	import Branding from '#lib/chart/Branding.svelte';
 	import { Plot, BarX, BarY, Cell, RuleX, AxisX, AxisY, Line, Dot, Text, AreaY } from 'svelteplot';
@@ -661,6 +660,7 @@
 		isExporting = true;
 		try {
 			await ensureExportFonts();
+			const { default: html2canvas } = await import('html2canvas-pro');
 			const canvas = await html2canvas(chartElement, {
 				backgroundColor: '#06142a',
 				scale: 2,

@@ -1,6 +1,5 @@
 <script lang="ts">
 	/** One country as a situation overview: brief, power index, reports and channels. */
-	import html2canvas from 'html2canvas-pro';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconShare from '~icons/lucide/share-2';
 	import IconCheck from '~icons/lucide/check';
@@ -50,6 +49,7 @@
 		sharing = true;
 		shared = '';
 		try {
+			const { default: html2canvas } = await import('html2canvas-pro');
 			const canvas = await html2canvas(shareCard, {
 				backgroundColor: getComputedStyle(document.body).backgroundColor,
 				scale: 2,
