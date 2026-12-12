@@ -3,6 +3,8 @@
 interface TelegramWebApp {
 	expand?: () => void;
 	ready?: () => void;
+	/** Bot API 7.7+: stops the swipe-down gesture from closing the Mini App. */
+	disableVerticalSwipes?: () => void;
 	openLink?: (url: string, options?: { try_instant_view?: boolean }) => void;
 	openTelegramLink?: (url: string) => void;
 	openInvoice?: (url: string, callback?: (status: string) => void) => void;
@@ -29,6 +31,10 @@ export function startTelegram() {
 	if (!tg) return;
 	tg.expand?.();
 	tg.ready?.();
+	// Inside Telegram a pull-down closes the Mini App; the page keeps its own
+	// scrolling and refresh instead. Outside Telegram nothing is touched, so
+	// the browser's pull-to-refresh still works.
+	tg.disableVerticalSwipes?.();
 }
 
 /** In Telegram, use the native link opener; elsewhere keep the normal new tab. */
