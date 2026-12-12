@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS mn_post_engagement (
 );
 CREATE INDEX IF NOT EXISTS mn_post_engagement_time ON mn_post_engagement (channel_id, posted_at);
 ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS is_forward BOOLEAN;
+ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS media_type TEXT;
 CREATE TABLE IF NOT EXISTS mn_post_text (
     channel_id BIGINT NOT NULL,
     message_id BIGINT NOT NULL,
@@ -632,10 +633,10 @@ pub async fn store_latest(db: &Db, channel_id: i64, readings: &[Reading], now: i
     for r in readings {
         sqlx::query(
             "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
-                 updated_at, is_forward)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                 updated_at, is_forward, media_type)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
              ON CONFLICT (channel_id, message_id) DO UPDATE SET views = $4, reactions = $5, forwards = $6,
-                 updated_at = $7, is_forward = $8",
+                 updated_at = $7, is_forward = $8, media_type = $9",
         )
         .bind(channel_id)
         .bind(r.message_id)
@@ -645,6 +646,7 @@ pub async fn store_latest(db: &Db, channel_id: i64, readings: &[Reading], now: i
         .bind(r.forwards)
         .bind(now)
         .bind(r.forward)
+        .bind(r.media.as_str())
         .execute(&mut *tx)
         .await?;
         if !r.text.is_empty() {
@@ -674,11 +676,12 @@ pub async fn store_24h(db: &Db, channel_id: i64, readings: &[Reading], now: i64)
         let age = i32::try_from(now - r.posted_at).unwrap_or(i32::MAX);
         sqlx::query(
             "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
-                 updated_at, views_24h, reactions_24h, forwards_24h, age_24h)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $4, $5, $6, $8)
+                 updated_at, views_24h, reactions_24h, forwards_24h, age_24h, media_type)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $4, $5, $6, $8, $9)
              ON CONFLICT (channel_id, message_id) DO UPDATE SET
                  views = $4, reactions = $5, forwards = $6, updated_at = $7,
-                 views_24h = $4, reactions_24h = $5, forwards_24h = $6, age_24h = $8
+                 views_24h = $4, reactions_24h = $5, forwards_24h = $6, age_24h = $8,
+                 media_type = coalesce($9, mn_post_engagement.media_type)
              WHERE mn_post_engagement.age_24h IS NULL
                 OR abs($8 - 86400) < abs(mn_post_engagement.age_24h - 86400)",
         )
@@ -690,6 +693,7 @@ pub async fn store_24h(db: &Db, channel_id: i64, readings: &[Reading], now: i64)
         .bind(r.forwards)
         .bind(now)
         .bind(age)
+        .bind(r.media.as_str())
         .execute(&mut *tx)
         .await?;
     }
