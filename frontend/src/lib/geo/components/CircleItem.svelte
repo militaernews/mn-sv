@@ -5,14 +5,32 @@
 	const {
 		circle,
 		onDragStart,
+		onNudge,
 		onEdit,
 		onToggleChecked
 	}: {
 		circle: Circle;
 		onDragStart: (e: PointerEvent) => void;
+		/** Moves the marker by a step in percent of the map. */
+		onNudge: (circle: Circle, dx: number, dy: number) => void;
 		onEdit: (circle: Circle) => void;
 		onToggleChecked: (circle: Circle) => void;
 	} = $props();
+
+	/** Arrow keys move the marker; Shift moves it further. */
+	function handleKeydown(event: KeyboardEvent) {
+		const step = event.shiftKey ? 5 : 1;
+		const moves: Record<string, [number, number]> = {
+			ArrowLeft: [-step, 0],
+			ArrowRight: [step, 0],
+			ArrowUp: [0, -step],
+			ArrowDown: [0, step]
+		};
+		const move = moves[event.key];
+		if (!move) return;
+		event.preventDefault();
+		onNudge(circle, move[0], move[1]);
+	}
 
 	const fontColor = $derived(presetColors[circle.colorIndex]?.useDarkFont ? '#000000' : '#ffffff');
 	const backgroundColor = $derived(presetColors[circle.colorIndex]?.color);
@@ -42,15 +60,20 @@
 	style="top: {circle.y}%; left: {circle.x}%; transform: translate(-50%, -50%);"
 >
 	<div
-		class="size-16 cursor-move touch-none rounded-full border-4"
+		class="size-16 cursor-move touch-none rounded-full border-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 		style="border-color: {backgroundColor};"
+		role="button"
+		tabindex="0"
+		aria-label="Move marker {circle.id}: drag, or use the arrow keys"
+		title="Drag, or move with the arrow keys (Shift for bigger steps)"
 		onpointerdown={onDragStart}
+		onkeydown={handleKeydown}
 		class:border-dotted={circle.useDottedBorder}
 		class:border-solid={!circle.useDottedBorder}
 	></div>
 	<button
 		type="button"
-		class="btn absolute -top-2 -left-2 z-20 rounded-full btn-xs"
+		class="btn absolute -top-2 -left-2 z-20 rounded-full btn-sm"
 		class:btn-success={circle.isChecked}
 		class:btn-ghost={!circle.isChecked}
 		title="Toggle checked"
