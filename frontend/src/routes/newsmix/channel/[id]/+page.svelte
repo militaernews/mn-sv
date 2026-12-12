@@ -200,7 +200,7 @@
 						href={telegram}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="btn flex-1 rounded-full btn-md btn-primary sm:flex-none"
+						class="btn btn-md btn-primary flex-1 rounded-full sm:flex-none"
 					>
 						<IconSend class="size-4" aria-hidden="true" />
 						{channel.username ? m.nmOpenTelegram() : m.nmJoinChannel()}
@@ -209,7 +209,7 @@
 				<FavoriteButton channelId={channel.channelId} name={label} variant="button" />
 				<button
 					type="button"
-					class="btn rounded-full btn-outline btn-md max-sm:btn-square"
+					class="btn btn-outline btn-md max-sm:btn-square rounded-full"
 					aria-label={shared ? m.nmLinkCopied() : m.nmShare()}
 					title={shared ? m.nmLinkCopied() : m.nmShare()}
 					onclick={share}
@@ -226,7 +226,7 @@
 				</button>
 				<a
 					href="/newsmix/channel/{channel.channelId}/edit"
-					class="btn rounded-full btn-ghost btn-md max-sm:btn-square"
+					class="btn btn-ghost btn-md max-sm:btn-square rounded-full"
 					title={data.canModerate ? m.nmEdit() : m.nmSuggestEdit()}
 				>
 					<IconPencil class="size-4" aria-hidden="true" />

@@ -126,7 +126,7 @@
 		{#if i === 0}
 			<button
 				type="button"
-				class="btn mx-auto btn-circle btn-ghost btn-sm"
+				class="btn btn-circle btn-ghost btn-sm mx-auto"
 				aria-label={m.nmCompareSwap()}
 				title={m.nmCompareSwap()}
 				onclick={swap}

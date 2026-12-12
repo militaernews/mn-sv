@@ -73,7 +73,7 @@
 	></div>
 	<button
 		type="button"
-		class="btn absolute -top-2 -left-2 z-20 rounded-full btn-sm"
+		class="btn btn-sm absolute -top-2 -left-2 z-20 rounded-full"
 		class:btn-success={circle.isChecked}
 		class:btn-ghost={!circle.isChecked}
 		title="Toggle checked"

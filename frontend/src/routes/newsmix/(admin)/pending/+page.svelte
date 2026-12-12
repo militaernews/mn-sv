@@ -165,7 +165,7 @@
 							<form method="POST" action="?/rejectCreation" use:enhance={act(`rc${item.id}`)}>
 								<input type="hidden" name="creationId" value={item.id} />
 								<button
-									class="btn rounded-full btn-outline btn-error btn-sm max-sm:btn-md"
+									class="btn btn-outline btn-error btn-sm max-sm:btn-md rounded-full"
 									disabled={busy !== null}
 								>
 									<IconX class="size-4" aria-hidden="true" />{m.nmReject()}
@@ -174,7 +174,7 @@
 							<form method="POST" action="?/approveCreation" use:enhance={act(`ac${item.id}`)}>
 								<input type="hidden" name="creationId" value={item.id} />
 								<button
-									class="btn rounded-full btn-sm btn-success max-sm:btn-md"
+									class="btn btn-sm btn-success max-sm:btn-md rounded-full"
 									disabled={busy !== null}
 								>
 									{#if busy === `ac${item.id}`}
@@ -280,7 +280,7 @@
 							<form method="POST" action="?/reject" use:enhance={act(`re${edit.id}`)}>
 								<input type="hidden" name="editId" value={edit.id} />
 								<button
-									class="btn rounded-full btn-outline btn-error btn-sm max-sm:btn-md"
+									class="btn btn-outline btn-error btn-sm max-sm:btn-md rounded-full"
 									disabled={busy !== null}
 								>
 									<IconX class="size-4" aria-hidden="true" />{m.nmReject()}
@@ -289,7 +289,7 @@
 							<form method="POST" action="?/approve" use:enhance={act(`ae${edit.id}`)}>
 								<input type="hidden" name="editId" value={edit.id} />
 								<button
-									class="btn rounded-full btn-sm btn-success max-sm:btn-md"
+									class="btn btn-sm btn-success max-sm:btn-md rounded-full"
 									disabled={busy !== null}
 								>
 									{#if busy === `ae${edit.id}`}
@@ -343,7 +343,7 @@
 							value={item.id}
 						/>
 						<button
-							class="btn btn-circle btn-ghost btn-sm hover:text-error max-sm:btn-md"
+							class="btn btn-circle btn-ghost btn-sm max-sm:btn-md hover:text-error"
 							aria-label={m.nmWithdraw()}
 							title={m.nmWithdraw()}
 							disabled={busy !== null}
@@ -366,7 +366,7 @@
 		<p class="mx-auto mt-1 max-w-sm text-sm text-base-content/60">
 			{m.nmSubmissionsEmptyText()}
 		</p>
-		<a href="/newsmix/channel/new" class="btn mt-5 rounded-full btn-primary btn-sm">
+		<a href="/newsmix/channel/new" class="btn btn-primary btn-sm mt-5 rounded-full">
 			{m.nmAddChannel()}
 		</a>
 	</div>

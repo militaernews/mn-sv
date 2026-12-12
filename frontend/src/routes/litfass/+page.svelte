@@ -278,12 +278,12 @@
 	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
 		<h1 class="sr-only">{t('managerTitle')}</h1>
 		<div class="flex flex-wrap justify-end gap-2">
-			<a class="btn min-h-11 rounded-full btn-outline btn-sm" href="/docs/litfass">
+			<a class="btn btn-outline btn-sm min-h-11 rounded-full" href="/docs/litfass">
 				<IconBookOpen class="size-4" aria-hidden="true" />
 				{t('guide')}
 			</a>
 			{#if ready}
-				<a class="btn min-h-11 rounded-full btn-primary btn-sm" href="/litfass/new">
+				<a class="btn btn-primary btn-sm min-h-11 rounded-full" href="/litfass/new">
 					<IconPlus class="size-4" aria-hidden="true" />
 					{t('newAdvert')}
 				</a>
@@ -335,7 +335,7 @@
 						aria-controls="lf-panel-{item.id}"
 						aria-selected={tab === item.id}
 						tabindex={tab === item.id ? 0 : -1}
-						class="btn min-h-10 rounded-full btn-sm {tab === item.id ? 'btn-primary' : 'btn-ghost'}"
+						class="btn btn-sm min-h-10 rounded-full {tab === item.id ? 'btn-primary' : 'btn-ghost'}"
 						onclick={() => openTab(item.id)}
 						onkeydown={onTabKey}
 					>
@@ -417,7 +417,7 @@
 							{#each [['all', 'filterAll'], ['live', 'live'], ['paused', 'paused']] as const as [value, label] (value)}
 								<button
 									type="button"
-									class="btn join-item min-h-10 btn-sm {status === value
+									class="btn btn-sm join-item min-h-10 {status === value
 										? 'btn-primary'
 										: 'btn-outline'}"
 									aria-pressed={status === value}
@@ -495,7 +495,7 @@
 								<div class="flex flex-wrap gap-2">
 									<button
 										type="button"
-										class="btn min-h-10 rounded-full btn-outline btn-sm"
+										class="btn btn-outline btn-sm min-h-10 rounded-full"
 										disabled={busy}
 										aria-pressed={!ad.paused}
 										onclick={() => togglePause(ad)}
@@ -510,7 +510,7 @@
 									</button>
 									<button
 										type="button"
-										class="btn min-h-10 rounded-full btn-ghost btn-sm"
+										class="btn btn-ghost btn-sm min-h-10 rounded-full"
 										disabled={busy}
 										onclick={() => duplicate(ad)}
 									>
@@ -519,7 +519,7 @@
 									</button>
 									<button
 										type="button"
-										class="btn min-h-10 rounded-full btn-ghost btn-sm"
+										class="btn btn-ghost btn-sm min-h-10 rounded-full"
 										disabled={busy}
 										title={t('boostCost')}
 										onclick={() => boost(ad)}
@@ -528,7 +528,7 @@
 										{ad.boosted ? t('boosted') : t('boost')}
 									</button>
 									<a
-										class="btn min-h-10 rounded-full btn-outline btn-sm"
+										class="btn btn-outline btn-sm min-h-10 rounded-full"
 										href="/litfass/ad/{ad.id}"
 									>
 										<IconPencil class="size-4" aria-hidden="true" />
@@ -537,7 +537,7 @@
 									{#if confirmId === ad.id}
 										<button
 											type="button"
-											class="btn min-h-10 rounded-full border-0 bg-error text-error-content btn-sm"
+											class="btn btn-sm min-h-10 rounded-full border-0 bg-error text-error-content"
 											disabled={busy}
 											onclick={() => remove(ad)}
 										>
@@ -546,7 +546,7 @@
 										</button>
 										<button
 											type="button"
-											class="btn min-h-10 rounded-full btn-ghost btn-sm"
+											class="btn btn-ghost btn-sm min-h-10 rounded-full"
 											onclick={() => (confirmId = null)}
 										>
 											{t('cancel')}
@@ -554,7 +554,7 @@
 									{:else}
 										<button
 											type="button"
-											class="btn min-h-10 rounded-full btn-ghost text-error btn-sm"
+											class="btn btn-ghost btn-sm min-h-10 rounded-full text-error"
 											disabled={busy}
 											onclick={() => (confirmId = ad.id)}
 										>
@@ -599,7 +599,7 @@
 									<div class="flex flex-wrap gap-2">
 										<button
 											type="button"
-											class="btn min-h-10 rounded-full btn-outline btn-sm"
+											class="btn btn-outline btn-sm min-h-10 rounded-full"
 											onclick={() => copyKey(publisher)}
 										>
 											{#if copiedKey === publisher.key}
@@ -612,7 +612,7 @@
 										</button>
 										<button
 											type="button"
-											class="btn min-h-10 rounded-full btn-ghost btn-sm"
+											class="btn btn-ghost btn-sm min-h-10 rounded-full"
 											disabled={busy}
 											onclick={() => setPublisher(publisher, { allow_free: !publisher.allow_free })}
 										>
@@ -640,13 +640,13 @@
 											</label>
 											<button
 												type="submit"
-												class="btn join-item min-h-10 btn-outline btn-sm"
+												class="btn btn-outline btn-sm join-item min-h-10"
 												disabled={busy}>{t('save')}</button
 											>
 										</form>
 										<button
 											type="button"
-											class="btn min-h-10 rounded-full btn-ghost btn-sm"
+											class="btn btn-ghost btn-sm min-h-10 rounded-full"
 											disabled={busy}
 											onclick={() => setPublisher(publisher, { boost_only: !publisher.boost_only })}
 										>
@@ -665,7 +665,7 @@
 							{#each [7, 30, 90] as const as range (range)}
 								<button
 									type="button"
-									class="btn join-item min-h-10 btn-sm {days === range
+									class="btn btn-sm join-item min-h-10 {days === range
 										? 'btn-primary'
 										: 'btn-outline'}"
 									disabled={busy}
@@ -677,7 +677,7 @@
 						</div>
 						<button
 							type="button"
-							class="btn min-h-10 rounded-full btn-outline btn-sm"
+							class="btn btn-outline btn-sm min-h-10 rounded-full"
 							onclick={exportCsv}
 						>
 							<IconDownload class="size-4" aria-hidden="true" />
@@ -713,7 +713,7 @@
 							{#each SERIES as series (series.key)}
 								<button
 									type="button"
-									class="btn min-h-9 rounded-full btn-xs {visible[series.key]
+									class="btn btn-xs min-h-9 rounded-full {visible[series.key]
 										? 'btn-outline'
 										: 'btn-ghost opacity-60'}"
 									aria-pressed={visible[series.key]}

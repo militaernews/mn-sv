@@ -1043,7 +1043,7 @@
 							<span class="text-xs text-[var(--muted)]">{file.description}</span>
 						</div>
 						<a
-							class="btn ml-auto btn-square btn-ghost btn-sm"
+							class="btn btn-square btn-ghost btn-sm ml-auto"
 							href={`/brand/${file.name}`}
 							download
 							aria-label="{s('brandDownload')}: {file.name}"

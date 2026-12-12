@@ -103,7 +103,7 @@
 			{#if summary.members.length > LIMIT}
 				<button
 					type="button"
-					class="btn mt-2 btn-ghost btn-xs"
+					class="btn btn-ghost btn-xs mt-2"
 					aria-expanded={open}
 					onclick={() => (open ? expanded.delete(summary.id) : expanded.add(summary.id))}
 				>

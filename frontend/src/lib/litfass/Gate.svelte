@@ -48,14 +48,14 @@
 			</ul>
 			<div class="mt-5 flex flex-wrap gap-2">
 				<a
-					class="btn min-h-11 rounded-full btn-primary btn-sm"
+					class="btn btn-primary btn-sm min-h-11 rounded-full"
 					href={`/login?next=${encodeURIComponent(next)}`}
 					data-sveltekit-reload
 				>
 					<IconLogIn class="size-4" aria-hidden="true" />
 					{t('signInToManage')}
 				</a>
-				<a class="btn min-h-11 rounded-full btn-outline btn-sm" href="/docs/litfass">
+				<a class="btn btn-outline btn-sm min-h-11 rounded-full" href="/docs/litfass">
 					<IconBookOpen class="size-4" aria-hidden="true" />
 					{t('readGuide')}
 				</a>

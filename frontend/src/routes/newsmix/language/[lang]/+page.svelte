@@ -108,7 +108,7 @@
 		{#each sorts as sortOption (sortOption.value)}
 			<button
 				type="button"
-				class="btn rounded-full transition-colors btn-xs {sort === sortOption.value
+				class="btn btn-xs rounded-full transition-colors {sort === sortOption.value
 					? 'btn-primary'
 					: 'btn-ghost'}"
 				aria-current={sort === sortOption.value ? 'true' : undefined}

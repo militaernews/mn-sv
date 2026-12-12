@@ -317,7 +317,7 @@
 								/>
 							{/if}
 							<div class="flex flex-wrap gap-2">
-								<label class="btn min-h-11 rounded-full btn-outline btn-sm">
+								<label class="btn btn-outline btn-sm min-h-11 rounded-full">
 									<IconImage class="size-4" aria-hidden="true" />{m.nmAvatarPick()}
 									<input
 										bind:this={fileInput}
@@ -331,7 +331,7 @@
 								{#if avatarPreview || $form.avatar}
 									<button
 										type="button"
-										class="btn min-h-11 rounded-full btn-ghost btn-sm"
+										class="btn btn-ghost btn-sm min-h-11 rounded-full"
 										onclick={() => {
 											clearAvatar();
 											$form.avatar = '';
@@ -501,7 +501,7 @@
 					/>
 					<button
 						type="button"
-						class="btn rounded-full btn-outline"
+						class="btn btn-outline rounded-full"
 						onclick={addPattern}
 						disabled={!pattern.trim()}
 					>
@@ -616,7 +616,7 @@
 		</p>
 		<button
 			type="submit"
-			class="btn min-h-11 rounded-full btn-primary"
+			class="btn btn-primary min-h-11 rounded-full"
 			disabled={$submitting || unchanged}
 		>
 			{#if $submitting}

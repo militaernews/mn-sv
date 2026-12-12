@@ -143,7 +143,7 @@
 			{m.nmIndexLead({ count: full(data.channelCount, locale) })}
 		</p>
 	</div>
-	<a href="/newsmix/channel/new" class="btn shrink-0 rounded-full btn-md btn-primary">
+	<a href="/newsmix/channel/new" class="btn btn-md btn-primary shrink-0 rounded-full">
 		<IconPlus class="size-4" aria-hidden="true" />
 		<span class="hidden sm:inline">{m.nmAddChannel()}</span>
 		<span class="sm:hidden">{m.nmAddChannelShort()}</span>
@@ -181,7 +181,7 @@
 		{#if search}
 			<button
 				type="button"
-				class="btn absolute top-1/2 right-1.5 btn-circle -translate-y-1/2 btn-ghost btn-sm"
+				class="btn btn-circle btn-ghost btn-sm absolute top-1/2 right-1.5 -translate-y-1/2"
 				aria-label={m.nmSearchClear()}
 				onclick={clearSearch}
 			>
@@ -293,11 +293,11 @@
 		</p>
 		<div class="mt-5 flex flex-wrap justify-center gap-2">
 			{#if filtered}
-				<button type="button" class="btn rounded-full btn-sm" onclick={reset}>
+				<button type="button" class="btn btn-sm rounded-full" onclick={reset}>
 					{m.nmFilterReset()}
 				</button>
 			{/if}
-			<a href="/newsmix/channel/new" class="btn rounded-full btn-primary btn-sm">
+			<a href="/newsmix/channel/new" class="btn btn-primary btn-sm rounded-full">
 				{m.nmAddChannel()}
 			</a>
 		</div>
@@ -327,7 +327,7 @@
 			{/if}
 			<button
 				type="button"
-				class="btn rounded-full btn-sm"
+				class="btn btn-sm rounded-full"
 				onclick={loadMore}
 				disabled={loadingMore}
 			>

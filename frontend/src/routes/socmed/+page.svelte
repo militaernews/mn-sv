@@ -318,7 +318,7 @@
 					{#if hits.length > shownHits.length}
 						<button
 							type="button"
-							class="btn mt-4 min-h-11 rounded-full btn-outline btn-sm"
+							class="btn btn-outline btn-sm mt-4 min-h-11 rounded-full"
 							onclick={() => (showAll = true)}
 						>
 							{m.socmedShowAll({ count: hits.length })}
@@ -338,7 +338,7 @@
 						</p>
 						<button
 							type="button"
-							class="btn mt-3 min-h-11 rounded-full btn-outline btn-sm"
+							class="btn btn-outline btn-sm mt-3 min-h-11 rounded-full"
 							onclick={clearFilter}
 						>
 							{m.socmedClearFilter()}

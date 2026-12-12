@@ -209,7 +209,7 @@
 				<div class="sm:col-span-2">
 					<button
 						type="button"
-						class="btn min-h-11 rounded-full btn-outline btn-sm"
+						class="btn btn-outline btn-sm min-h-11 rounded-full"
 						onclick={suggest}
 					>
 						<IconSparkles class="size-4" aria-hidden="true" />

@@ -57,7 +57,7 @@
 			<IconDatabase class="size-5 text-primary" />
 			<h3 class="text-sm font-bold">OSINT Data Sources</h3>
 		</div>
-		<button class="btn h-6 w-6 btn-ghost p-0 btn-xs" onclick={onClose}>
+		<button class="btn btn-ghost btn-xs h-6 w-6 p-0" onclick={onClose}>
 			<IconX class="size-4" />
 		</button>
 	</div>
@@ -116,7 +116,7 @@
 					</div>
 				</div>
 
-				<button class="btn w-full btn-primary btn-sm" onclick={loadOSINTData}>
+				<button class="btn btn-primary btn-sm w-full" onclick={loadOSINTData}>
 					Refresh Data
 				</button>
 

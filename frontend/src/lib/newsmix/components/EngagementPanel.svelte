@@ -162,7 +162,7 @@
 				{#each SPANS as days (days)}
 					<button
 						type="button"
-						class="btn join-item btn-sm sm:btn-xs"
+						class="btn btn-sm sm:btn-xs join-item"
 						class:btn-active={span === days}
 						aria-pressed={span === days}
 						title={m.nmEngSpanName({ days })}

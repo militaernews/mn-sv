@@ -627,7 +627,7 @@
 {#snippet locate(node: NetworkNode)}
 	<button
 		type="button"
-		class="btn btn-square shrink-0 btn-ghost btn-xs pointer-coarse:btn-sm"
+		class="btn btn-square btn-ghost btn-xs pointer-coarse:btn-sm shrink-0"
 		aria-label="{m.nmNetShowOnMap()}: {node.name}"
 		title={m.nmNetShowOnMap()}
 		onclick={() => select(node, { centre: true })}
@@ -752,13 +752,13 @@
 			<div class="join" role="group" aria-label={m.nmNetViewAs()}>
 				<button
 					type="button"
-					class="btn join-item btn-sm {mode === 'map' ? 'btn-active' : ''}"
+					class="btn btn-sm join-item {mode === 'map' ? 'btn-active' : ''}"
 					aria-pressed={mode === 'map'}
 					onclick={() => (mode = 'map')}>{m.nmNetMap()}</button
 				>
 				<button
 					type="button"
-					class="btn join-item btn-sm {mode === 'list' ? 'btn-active' : ''}"
+					class="btn btn-sm join-item {mode === 'list' ? 'btn-active' : ''}"
 					aria-pressed={mode === 'list'}
 					onclick={() => (mode = 'list')}>{m.nmNetCommunities()}</button
 				>

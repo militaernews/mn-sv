@@ -17,7 +17,7 @@
 	{#each options as option (option)}
 		<button
 			type="button"
-			class="btn join-item btn-xs"
+			class="btn btn-xs join-item"
 			class:btn-primary={value === option}
 			aria-pressed={value === option}
 			onclick={() => onchange?.(option)}

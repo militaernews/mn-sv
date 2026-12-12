@@ -122,14 +122,14 @@
 				{/each}
 			</div>
 			<div class="mt-auto flex flex-wrap gap-2 pt-1">
-				<button type="submit" class="btn min-h-11 rounded-full btn-primary btn-sm">
+				<button type="submit" class="btn btn-primary btn-sm min-h-11 rounded-full">
 					{m.socmedOpenTool()}
 					<IconExternal class="size-4" aria-hidden="true" />
 					<span class="sr-only">({m.socmedNewTab()})</span>
 				</button>
 				<button
 					type="button"
-					class="btn min-h-11 rounded-full btn-outline btn-sm"
+					class="btn btn-outline btn-sm min-h-11 rounded-full"
 					onclick={copyUrl}
 				>
 					{#if copied === 'url'}
@@ -146,7 +146,7 @@
 				href={tool.url}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="btn min-h-11 rounded-full btn-primary btn-sm"
+				class="btn btn-primary btn-sm min-h-11 rounded-full"
 			>
 				{m.socmedOpenTool()}
 				<IconExternal class="size-4" aria-hidden="true" />
@@ -154,7 +154,7 @@
 			</a>
 			<button
 				type="button"
-				class="btn min-h-11 rounded-full btn-outline transition-colors btn-sm"
+				class="btn btn-outline btn-sm min-h-11 rounded-full transition-colors"
 				class:text-success={copied === 'url'}
 				onclick={copyUrl}
 			>
@@ -170,7 +170,7 @@
 		<div class="mt-3 flex flex-wrap gap-2">
 			<button
 				type="button"
-				class="btn min-h-11 rounded-full transition-colors btn-primary btn-sm"
+				class="btn btn-primary btn-sm min-h-11 rounded-full transition-colors"
 				class:btn-success={copied === 'code'}
 				onclick={copyCode}
 			>
@@ -186,7 +186,7 @@
 				draggable="true"
 				onclick={(event) => event.preventDefault()}
 				title={m.socmedDragHint()}
-				class="btn min-h-11 cursor-grab rounded-full btn-outline btn-sm"
+				class="btn btn-outline btn-sm min-h-11 cursor-grab rounded-full"
 			>
 				<IconBookmark class="size-4" aria-hidden="true" />
 				{tool.label}

@@ -203,7 +203,7 @@
 		type="button"
 		onclick={() => copy(short)}
 		aria-label={compact ? m.fwdCopy() : undefined}
-		class="btn min-h-11 rounded-full btn-sm {primary ? 'btn-primary' : 'btn-outline'}"
+		class="btn btn-sm min-h-11 rounded-full {primary ? 'btn-primary' : 'btn-outline'}"
 	>
 		{#if copied === short}
 			<IconCheck class="size-4" aria-hidden="true" />
@@ -221,7 +221,7 @@
 			type="button"
 			onclick={() => shareLink(short, title)}
 			aria-label={compact ? m.fwdShare() : undefined}
-			class="btn min-h-11 rounded-full btn-outline btn-sm"
+			class="btn btn-outline btn-sm min-h-11 rounded-full"
 		>
 			<IconShare class="size-4" aria-hidden="true" />
 			{#if !compact}<span class="hidden sm:inline">{m.fwdShare()}</span>{/if}
@@ -417,7 +417,7 @@
 								<IconLink class="size-5" aria-hidden="true" />
 							</span>
 							<p class="mt-3 text-sm text-[var(--muted)]">{m.fwdNoLinks()}</p>
-							<a class="btn mt-3 rounded-full btn-ghost btn-sm" href="#create-title"
+							<a class="btn btn-ghost btn-sm mt-3 rounded-full" href="#create-title"
 								>{m.fwdShorten()}</a
 							>
 						</div>
@@ -433,7 +433,7 @@
 							<p class="mt-3 text-sm text-[var(--muted)]">{m.fwdNoMatch()}</p>
 							<button
 								type="button"
-								class="btn mt-3 rounded-full btn-ghost btn-sm"
+								class="btn btn-ghost btn-sm mt-3 rounded-full"
 								onclick={() => (filter = '')}>{m.fwdClearFilter()}</button
 							>
 						</div>
@@ -500,14 +500,14 @@
 												<input type="hidden" name="id" value={link.id} />
 												<button
 													type="submit"
-													class="btn min-h-11 rounded-full border-none bg-error text-error-content btn-sm"
+													class="btn btn-sm min-h-11 rounded-full border-none bg-error text-error-content"
 												>
 													<IconTrash class="size-4" aria-hidden="true" />
 													{m.fwdConfirmDelete()}
 												</button>
 												<button
 													type="button"
-													class="btn min-h-11 rounded-full btn-ghost btn-sm"
+													class="btn btn-ghost btn-sm min-h-11 rounded-full"
 													onclick={() => (confirmId = null)}
 												>
 													{m.fwdCancel()}
@@ -518,7 +518,7 @@
 												type="button"
 												onclick={() => (confirmId = link.id)}
 												aria-label="{m.fwdDelete()}: {link.title}"
-												class="btn min-h-11 min-w-11 rounded-full btn-outline btn-sm hover:border-error hover:bg-transparent hover:text-error"
+												class="btn btn-outline btn-sm min-h-11 min-w-11 rounded-full hover:border-error hover:bg-transparent hover:text-error"
 											>
 												<IconTrash class="size-4" aria-hidden="true" />
 											</button>
