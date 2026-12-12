@@ -28,6 +28,8 @@ pub struct AppState {
     /// The free-LLM client, shared by the analysis job and word translation
     /// so both count against the same daily allowance.
     pub llm: Option<Arc<analysis::llm::OpenRouter>>,
+    /// The viz vector store (Qdrant), when this deployment knows where it is.
+    pub qdrant: Option<String>,
 }
 
 /// Tables owned by the site itself; the Newsmix schema has its own file.
@@ -104,7 +106,9 @@ async fn main() -> anyhow::Result<()> {
     db::apply_script(&pool, NEWSMIX_SCHEMA).await?;
     let port = config.port;
     let llm = analysis::llm::OpenRouter::from_env().map(Arc::new);
-    let state = Arc::new(AppState { config, pool, llm });
+    // Optional: without it the collection stats simply stay empty.
+    let qdrant = std::env::var("QDRANT_URL").ok().filter(|value| !value.trim().is_empty());
+    let state = Arc::new(AppState { config, pool, llm, qdrant });
     insights::spawn_refresh(state.clone());
     analysis::spawn(state.clone());
     mn_core::http::serve(app(state), port).await
