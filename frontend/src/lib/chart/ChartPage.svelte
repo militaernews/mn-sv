@@ -102,6 +102,12 @@
 	let csvPasteError = $state('');
 	let toast = $state('');
 	let examplePickerOpen = $state(false);
+	let exampleDialog = $state<HTMLDialogElement>();
+	$effect(() => {
+		if (!exampleDialog) return;
+		if (examplePickerOpen && !exampleDialog.open) exampleDialog.showModal();
+		else if (!examplePickerOpen && exampleDialog.open) exampleDialog.close();
+	});
 
 	function notify(message: string) {
 		toast = message;
@@ -148,6 +154,13 @@
 	// ── COLUMN SETTINGS MODAL ─────────────────────────────────────────────────
 
 	let modalOpen = $state(false);
+	/** The native dialog, so focus is trapped and Escape works while it is open. */
+	let settingsDialog = $state<HTMLDialogElement>();
+	$effect(() => {
+		if (!settingsDialog) return;
+		if (modalOpen && !settingsDialog.open) settingsDialog.showModal();
+		else if (!modalOpen && settingsDialog.open) settingsDialog.close();
+	});
 	let modalColIdx = $state(0);
 
 	const modalColType = $derived(
@@ -697,7 +710,15 @@
 <h1 class="sr-only">MN Chart</h1>
 
 <!-- ── COLUMN SETTINGS MODAL -->
-<dialog id="col_settings_modal" class="modal" class:modal-open={modalOpen}>
+<dialog
+	id="col_settings_modal"
+	class="modal"
+	bind:this={settingsDialog}
+	onclose={() => (modalOpen = false)}
+	onclick={(event) => {
+		if (event.target === event.currentTarget) modalOpen = false;
+	}}
+>
 	<div class="modal-box w-80" onclick={(e) => e.stopPropagation()}>
 		<div class="mb-4 flex items-center justify-between">
 			<h3 class="text-base font-semibold">Column Settings</h3>
@@ -1363,53 +1384,50 @@
 	</div>
 </div>
 
-{#if examplePickerOpen}
-	<div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-		<button
-			type="button"
-			aria-label="Close example picker"
-			class="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm"
-			onclick={() => (examplePickerOpen = false)}
-		></button>
-		<div
-			class="relative z-10 max-h-[80vh] w-full overflow-y-auto rounded-t-2xl border border-base-300 bg-base-100 p-5 shadow-2xl sm:max-w-md sm:rounded-2xl"
-			role="dialog"
-			aria-modal="true"
-			aria-label="Choose an example chart"
-		>
-			<div class="mb-4 flex items-center justify-between gap-3">
-				<div>
-					<h2 class="text-base font-bold">Choose an example</h2>
-					<p class="text-xs opacity-60">Each preset loads its own data and chart type.</p>
-				</div>
+<dialog
+	class="modal"
+	bind:this={exampleDialog}
+	onclose={() => (examplePickerOpen = false)}
+	onclick={(event) => {
+		if (event.target === event.currentTarget) examplePickerOpen = false;
+	}}
+>
+	<div
+		class="modal-box max-h-[80vh] overflow-y-auto sm:max-w-md"
+		aria-label="Choose an example chart"
+	>
+		<div class="mb-4 flex items-center justify-between gap-3">
+			<div>
+				<h2 class="text-base font-bold">Choose an example</h2>
+				<p class="text-xs opacity-60">Each preset loads its own data and chart type.</p>
+			</div>
+			<button
+				type="button"
+				class="btn btn-square btn-ghost btn-sm"
+				aria-label="Close"
+				onclick={() => (examplePickerOpen = false)}
+			>
+				<IDismiss class="size-4" />
+			</button>
+		</div>
+		<div class="grid gap-2">
+			{#each EXAMPLES as example (example.id)}
+				{@const Icon = example.icon}
 				<button
 					type="button"
-					class="btn btn-square btn-ghost btn-sm"
-					aria-label="Close"
-					onclick={() => (examplePickerOpen = false)}
+					class="btn justify-start gap-3 btn-outline"
+					onclick={() => {
+						example.load();
+						notify('Example loaded');
+						examplePickerOpen = false;
+					}}
 				>
-					<IDismiss class="size-4" />
+					<Icon class="size-4 shrink-0" />
+					<span class="truncate">{example.label}</span>
 				</button>
-			</div>
-			<div class="grid gap-2">
-				{#each EXAMPLES as example (example.id)}
-					{@const Icon = example.icon}
-					<button
-						type="button"
-						class="btn justify-start gap-3 btn-outline"
-						onclick={() => {
-							example.load();
-							notify('Example loaded');
-							examplePickerOpen = false;
-						}}
-					>
-						<Icon class="size-4 shrink-0" />
-						<span class="truncate">{example.label}</span>
-					</button>
-				{/each}
-			</div>
+			{/each}
 		</div>
 	</div>
-{/if}
+</dialog>
 
 {#if toast}<div class="toast toast-end"><div class="alert alert-success">{toast}</div></div>{/if}
