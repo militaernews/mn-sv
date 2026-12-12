@@ -21,7 +21,7 @@ instead of repeating it.
   configuration in `vite.config.ts` / `tsconfig.json`.
 - Rust backend workspace in `backend/rust/` (data API, MCP server, login bot, viz). The site only
   talks to it over HTTP through `API_BASE_URL`.
-- Telegram bots in `bot/` and `tg-nn/`; the advert stack in `litfass/`.
+- Telegram bots in `bot/`; the advert stack in `litfass/`.
 - Docs you read on the site are markdown in `docs/site/{de,en}/` (same slug in both languages).
 - History is fully preserved in git – use `git log` before assuming something never existed.
 

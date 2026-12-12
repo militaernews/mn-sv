@@ -18,7 +18,6 @@ Postgres.
 | `brand/`    | Logos, masters, fonts and the brand generator.                                  |
 | `docs/`     | Repository map, agent notes and the bilingual site docs (`site/de`, `site/en`). |
 | `tests/`    | Unit and end-to-end tests for the SvelteKit app.                                |
-| `tg-nn/`    | The collector/news monorepo imported with its history.                          |
 | `litfass/`  | Advert packages, bot and feed server.                                           |
 
 `docs/README.md` has the full map and explains why the repo is shaped this way.

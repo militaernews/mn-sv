@@ -1,7 +1,6 @@
 # mn-collector
 
-The Newsmix collector in Rust ([grammers](https://github.com/Lonami/grammers) MTProto client), a port
-of `tg-nn/bot/collector`. One process runs **one Telegram account**. Run one instance per row of
+The Newsmix collector in Rust ([grammers](https://github.com/Lonami/grammers) MTProto client). One process runs **one Telegram account**. Run one instance per row of
 `accounts` that should collect.
 
 Each instance:
@@ -50,12 +49,12 @@ The tables and columns are the same as in the Python collector. The DDL is idemp
 
 | Variable                                | Default          | Meaning                                                                        |
 | --------------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
-| `DATABASE_URL`                          | required         | Postgres with the tg-nn schema                                                 |
+| `DATABASE_URL`                          | required         | Postgres with the Newsmix schema                                               |
 | `COLLECTOR_ACCOUNT`                     | required         | `accounts.name` or `accounts.api_id`. The API hash and phone come from the row |
 | `COLLECTOR_SESSION_DIR`                 | `sessions`       | holds `collector_<name>.grammers.session`                                      |
 | `COLLECTOR_SESSION`                     |                  | explicit session file path, overrides the directory                            |
 | `BACKUP_CHANNEL_ID`                     | `-1001861018052` | channel that receives the forwards                                             |
-| `LOG_GROUP_ID` / `THREAD_ID`            | tg-nn defaults   | error reports and `/chats`                                                     |
+| `LOG_GROUP_ID` / `THREAD_ID`            | Newsmix defaults | error reports and `/chats`                                                     |
 | `ADMIN_TELEGRAM_IDS`                    |                  | comma-separated user ids allowed to use `/chats`                               |
 | `COLLECTOR_CATCH_UP`                    | `1`              | replay updates missed while the process was down                               |
 | `CRAWL_OFF`                             | `0`              | `1` disables the daily crawl                                                   |

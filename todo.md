@@ -47,7 +47,7 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
 - [ ] **Stop formatting on Vercel.** `buildCommand` runs `bun fmt && bun run build`; formatting
       belongs in CI (`fmt:check`), not in every deploy.
 - [ ] **Skip unrelated deploys.** Add an `ignoreCommand` so commits that only touch
-      `backend/` or `tg-nn/` do not rebuild the website.
+      `backend/` do not rebuild the website.
 - [ ] **Faster local checks.** Run `svelte-check` with `--incremental` (or only on changed files)
       in pre-commit, and keep the full run in CI.
 - [ ] **Faster e2e tests.** Start the dev server once for both e2e files instead of once each, and
@@ -60,7 +60,7 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
 - [x] Leveled site logger: `LOG_LEVEL` = `error`, `warn`, `info` or `debug`. The default is `warn`
       in production, and debug detail is only built when enabled. Debug shows backend timings and
       cache hits and misses.
-- [x] `RUST_LOG` for the Rust services and `LOG_LEVEL` for the tg-nn collector and processor.
+- [x] `RUST_LOG` for the Rust services.
 
 ## Infrastructure
 
@@ -70,15 +70,15 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
 
 ## Python migration
 
-The bot's Python moves out: long-running workers to Rust, small scripts to TypeScript.
+The bot's Python has moved out: long-running workers in Rust, small scripts in TypeScript.
 
 - [x] Worker code in Rust: `backend/rust/crates/collector` runs the crawl, sampler, backfill, status
-      and channel-stats loops, the processor runtime, the listener and extension posting, and
-      `regions.py`'s flag display already lives in its `format.rs`.
-- [ ] Cut the bot over to the Rust collector and retire `tg-nn/bot`. Needs a live-account
-      end-to-end run before the switch.
-- [ ] Remaining dev scripts (`tg-nn/tools/genjson.py`, `get_emojis.py`, `input.py`,
-      `chat_dump.py`): port to TypeScript or Rust, or delete when unused, with their tests.
+      and channel-stats loops, the processor runtime, the listener, extension posting and the media
+      type of each post; `regions.py`'s flag display lives in its `format.rs`.
+- [x] The bot runs from the Rust collector (`mn-collector@<account>` units) and `tg-nn/` is gone
+      from the repository.
+- [ ] The old dev scripts (`genjson`, `get_emojis`, `input`, `chat_dump`) went with it; re-add one
+      as TypeScript or a Rust subcommand if it is needed again.
 
 ## New tools
 
