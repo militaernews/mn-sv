@@ -142,7 +142,7 @@
 	@media (min-width: 1024px) {
 		.admin-nav ul {
 			position: sticky;
-			top: 5.5rem;
+			top: calc(var(--site-header, 4.5rem) + 0.75rem);
 			flex-direction: column;
 			margin: 0;
 			padding: 0;
