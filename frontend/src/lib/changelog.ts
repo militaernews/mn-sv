@@ -2,6 +2,9 @@
  * Features and fixes shipped. Each release (date) is shown grouped by scope
  * (general, an app or the bots), then by kind (new/fixed). Entries describe
  * what users notice; internal changes (services, refactors, tooling) stay out.
+ *
+ * Generated from the commits on main: one release per day a change landed,
+ * duplicates merged into their first day.
  */
 
 export type ChangeKind = 'added' | 'fixed';
@@ -48,1282 +51,1374 @@ export interface ScopeGroup {
 export const CHANGELOG: Release[] = [
 	{
 		date: '2026-12-12',
-		title: 'A live feed',
 		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add a desktop navigation rail' },
+			{ scope: 'general', kind: 'added', text: 'Add a live feed command center' },
+			{ scope: 'general', kind: 'added', text: 'Add a read-only Telegram MCP server' },
+			{ scope: 'general', kind: 'added', text: 'Add a skip link to the content' },
+			{ scope: 'general', kind: 'added', text: 'Add knowledge search and ingest tools' },
+			{ scope: 'general', kind: 'added', text: 'Add the knowledge base service' },
+			{ scope: 'general', kind: 'added', text: 'Add time ranges to the stats activity chart' },
+			{ scope: 'general', kind: 'added', text: 'Give the feed tool a branded mark' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'A skip link jumps keyboard users straight to the content.'
+				text: 'Improve desktop keyboard and layout on charts and viz'
 			},
+			{ scope: 'general', kind: 'added', text: 'Keep a history of edited and deleted posts' },
+			{ scope: 'general', kind: 'added', text: 'Let chart bars be clicked to keep their popup' },
+			{ scope: 'general', kind: 'added', text: 'Let the overview window follow a day count' },
+			{ scope: 'general', kind: 'added', text: "List an account's chats from the command line" },
+			{ scope: 'general', kind: 'added', text: 'Mark each quick-search platform with its icon' },
 			{
-				scope: 'newsmix',
+				scope: 'general',
 				kind: 'added',
-				text: 'Citation lists on channel pages show each channel’s avatar.'
+				text: "Point the quadlets at mn's Ollama and apps' Qdrant"
+			},
+			{ scope: 'general', kind: 'added', text: 'Record the media type of each post' },
+			{ scope: 'general', kind: 'added', text: 'Serve viz collection stats from Qdrant' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Show how much is ingested into each viz collection'
 			},
 			{
-				scope: 'newsmix',
+				scope: 'general',
+				kind: 'added',
+				text: "Summarise a country's talking points from its texts"
+			},
+			{ scope: 'general', kind: 'added', text: 'Tell GIF animations apart from videos' },
+			{ scope: 'general', kind: 'added', text: 'Use the desktop width on docs and changelog' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Use two columns for settings and profile on desktop'
+			},
+			{ scope: 'general', kind: 'added', text: 'Use two columns on desktop' },
+			{
+				scope: 'general',
 				kind: 'fixed',
-				text: 'Channel names always open the Newsmix page first; Telegram is one tap away from there.'
+				text: 'Give pricing a heading and pin the admin rail to the header'
 			},
+			{ scope: 'general', kind: 'fixed', text: 'Include only the used daisyUI components' },
+			{ scope: 'general', kind: 'fixed', text: 'Load html2canvas only when exporting' },
+			{ scope: 'general', kind: 'fixed', text: 'Name the daisyUI components by their real names' },
 			{
 				scope: 'general',
-				kind: 'added',
-				text: 'The stats activity chart has time ranges from 24 hours to all time; Pro passes stay on 24h, 7d and 30d.'
+				kind: 'fixed',
+				text: 'Ship fonts as woff2 and preload the critical ones'
 			},
+			{ scope: 'general', kind: 'fixed', text: 'Stop the swipe-down from closing the Mini App' },
+			{ scope: 'general', kind: 'fixed', text: "Unpack the woff2 fonts for the editor's exports" },
+			{ scope: 'newsmix', kind: 'added', text: 'Drive the network search with the keyboard' },
+			{ scope: 'newsmix', kind: 'added', text: 'Link every channel to its Newsmix page first' },
+			{ scope: 'newsmix', kind: 'added', text: 'Make the engagement chart keyboard readable' },
+			{ scope: 'newsmix', kind: 'added', text: 'Pick compare channels with a searchable combobox' },
 			{
 				scope: 'newsmix',
 				kind: 'added',
-				text: 'Channel pages show a post history: edited and deleted posts keep the content they had before.'
+				text: 'Rebuild the citation flow as an expandable citation map'
 			},
+			{ scope: 'newsmix', kind: 'added', text: "Show a channel's post history" },
+			{ scope: 'newsmix', kind: 'added', text: 'Show avatars in the citation network' },
+			{ scope: 'newsmix', kind: 'added', text: 'Show GIFs as their own media kind in the history' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Stack the stats tiles and tidy the range chips' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Use the desktop width for the Newsmix shell' },
 			{
-				scope: 'general',
+				scope: 'viz',
 				kind: 'added',
-				text: 'A new Live feed page: activity level, a country monitor with stability scores, and the latest reports, refreshed every minute.'
+				text: 'Add quick date ranges and a calendar to the date filter'
+			},
+			{ scope: 'viz', kind: 'added', text: 'Rebuild the result details as a real bottom sheet' },
+			{ scope: 'viz', kind: 'added', text: 'Show the details sheet as a drawer on desktop' },
+			{ scope: 'viz', kind: 'fixed', text: 'Wrap the date row instead of squeezing it' },
+			{ scope: 'chart', kind: 'added', text: 'Open both chart modals as native dialogs' },
+			{ scope: 'geo', kind: 'added', text: 'Move map markers with the keyboard' },
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Give the manager real tabs and the wizard Enter-to-submit'
 			}
 		]
 	},
 	{
 		date: '2026-12-11',
-		title: 'Richer settings, fwd and socmed screens',
 		changes: [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Settings shows a preview of each theme and which one the system choice means right now, plus the latest changes right on the page.'
+				text: 'Contain the platform row and unify the search bar'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'The fwd page has a proper header, a clearer “link created” banner, ranked top links and friendlier empty states.'
+				text: 'Give settings theme previews and a clearer hierarchy'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'The Social media OSINT page has a real header, counted sections, a swipeable platform row on phones and one unified search bar.'
+				text: 'Give the toolkit a visible hero and structured sections'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Show the latest changes inside the changelog card'
+			},
+			{ scope: 'general', kind: 'added', text: 'Stop the history backfill at a fixed date' },
+			{ scope: 'general', kind: 'fixed', text: 'Keep the toolkit inside narrow phone widths' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Strip SQL comments before splitting a schema script'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Pages stay inside the screen on narrow phones again.'
-			}
+				text: 'Use forward_origin instead of the deprecated forward_* fields'
+			},
+			{
+				scope: 'fwd',
+				kind: 'added',
+				text: 'Give the shortener a header, ranked links and real empty states'
+			},
+			{ scope: 'fwd', kind: 'added', text: 'Round out the shortener with chart and feed polish' }
 		]
 	},
 	{
 		date: '2026-12-10',
-		title: 'Lighter tool pages',
 		changes: [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'A country’s Intel overview can be shared or saved as an image.'
+				text: 'Add fiscal, equality and press pillars to the power index'
+			},
+			{ scope: 'general', kind: 'added', text: 'Brief each country with a stability score' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Cover all European countries in the power index, with a fallback'
+			},
+			{ scope: 'general', kind: 'added', text: 'Drop the footer from the tool pages' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Embed the latest country reports in the situation brief'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Link previews of each tool show its own banner image.'
+				text: 'Extend the power index to the countries the sources cover'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The Intel country brief lists the latest reports from that country’s tracked sources.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Every country on the Intel map has its own page now: stability, power figures, latest reports, its channels and the official government and military ones.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The Intel page gives each country a short brief with a stability score, from its sources’ activity over four weeks.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The footer links to the Pricing page.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'The tool pages end without the footer again, so the tools get the room.'
-			}
+			{ scope: 'general', kind: 'added', text: 'Give each country its own overview page' },
+			{ scope: 'general', kind: 'added', text: 'Give each tool page its own social banner' },
+			{ scope: 'general', kind: 'added', text: 'Link Pricing from the footer' },
+			{ scope: 'general', kind: 'added', text: 'Share a country overview as an image' },
+			{ scope: 'general', kind: 'added', text: 'Show the MNPX power index in the country brief' }
 		]
 	},
 	{
 		date: '2026-12-09',
-		title: 'A name spoof check and a round of fixes',
 		changes: [
 			{
-				scope: 'litfass',
-				kind: 'added',
-				text: 'Adverts can test a second text (A/B): both variants are checked and the preview switches between them.'
-			},
-			{
-				scope: 'litfass',
-				kind: 'fixed',
-				text: 'The advert form checks every field as you go and lists what to fix, instead of one message at the bottom.'
-			},
-			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Converters and Intel now have their own logos, on the site and in the brand assets.'
+				text: 'Check channel names for look-alike letters and invisible characters'
 			},
+			{ scope: 'general', kind: 'added', text: 'Give Converters and Intel their own logos' },
 			{
 				scope: 'general',
-				kind: 'added',
-				text: 'The converters check a channel name for look-alike letters from other scripts and invisible characters.'
+				kind: 'fixed',
+				text: 'Cancel gift redirects on leave and translate theme hints after a language switch'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Tool rows on the home page line their icon up beside the text again.'
+				text: 'Close the quick search only on a click outside it'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Every tool in the Tools menu shows its icon.'
+				text: 'Drop collector picks that paging or filtering hides'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Pages load lighter: the docs are fetched only when the quick search opens.'
+				text: 'Format the overview figures and label the feed glyphs'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Give the filter group a translated label' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Hand hover effects back after reveal animations and run tilt and magnetic physics at a fixed step'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Cards lift and tilt on hover again after their entrance animation, with the same feel on fast screens.'
+				text: 'Keep counters still under reduced motion when their value changes'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: "Keep the docs markdown out of every page's bundle"
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Keep the logo hover scale animated while images fade in'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Lay tool rows out horizontally again' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Make the quick search usable by keyboard and keep focus while filtering tools and docs'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Match accented tool names, list only matching sections and write the URL once typing pauses'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Never wrap or clip the hero call-to-action labels'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Place country bubbles at the centre of the largest landmass'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Read hemisphere letters on either side, never show 60 seconds and split seconds from milliseconds at 1e11'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Ship the MapLibre worker with the build so the map draws its countries and bubbles'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Show bare dates on their own day west of UTC and log the real short-link visitor'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Show channel logos in the top channels and never split an emoji initial'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Show icon-only tools in the tools menu' },
+			{ scope: 'general', kind: 'fixed', text: "Show the local time in the site's language" },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Stop polling for the bot sign-in when leaving the page'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Stop the service worker from caching the home page'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Colour the collected history by post type' },
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Build the network table only when it is opened and stop camera animations on leave'
 			},
 			{
 				scope: 'newsmix',
 				kind: 'fixed',
-				text: 'Score bars and the history strip on channel and stats pages show their colours again.'
+				text: 'Colour the score bars and history strips outside the network map'
 			},
 			{
 				scope: 'newsmix',
 				kind: 'fixed',
-				text: 'The large network table is built only once you open it.'
+				text: 'Point the German factuality link at its docs section'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Respect reduced motion in the history strip and word cloud'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Stop the site transition from cancelling the avatar morph'
+			},
+			{
+				scope: 'geo',
+				kind: 'fixed',
+				text: 'Track layer and price props reactively and label the colour swatches'
 			},
 			{
 				scope: 'fwd',
 				kind: 'fixed',
-				text: '“Never clicked” no longer counts links that were clicked, and visitor addresses stay masked.'
+				text: 'Count never-clicked links only when the stats hold every link, and keep IPs masked'
+			},
+			{ scope: 'litfass', kind: 'added', text: 'Add A/B text variants to the advert form' },
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Rework the advert form with field-level validation'
 			},
 			{
-				scope: 'general',
+				scope: 'litfass',
 				kind: 'fixed',
-				text: 'litfass: the Live filter shows only running adverts, CTR changes are in points, and deletes can be cancelled.'
+				text: 'Correct the live filter, period changes and CTR points, and let deletes be cancelled'
 			},
 			{
-				scope: 'general',
+				scope: 'litfass',
 				kind: 'fixed',
-				text: 'Intel map bubbles sit on the country itself, not between its far-flung parts.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'The Intel map draws its countries and bubbles again, and its top channels show their logos.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'The quick search works fully by keyboard, and filtering tools or docs keeps the cursor in the search field.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Sign-in by bot stops checking once you leave the page, and dates no longer show a day early west of UTC.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'The coordinate converter reads N/S/E/W before or after the numbers, and the timestamp converter tells seconds from milliseconds reliably.'
+				text: 'Translate the CTR label and group digits in the daily table'
 			}
 		]
 	},
 	{
 		date: '2026-12-08',
-		title: 'Readable channel names and visible sort figures',
 		changes: [
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channels with Russian or Ukrainian names show a Latin spelling, with the original on hover.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'A language’s channel list shows the figure you sorted by on every card, in place of the handle.'
-			}
+			{ scope: 'newsmix', kind: 'added', text: 'Latin names and sorted figures on channel lists' },
+			{ scope: 'newsmix', kind: 'added', text: 'Transliterate channel names in their own language' }
 		]
 	},
 	{
 		date: '2026-12-07',
-		title: 'Search highlights, converters and channel ranks',
 		changes: [
+			{ scope: 'general', kind: 'added', text: 'Accept ISO region codes in the region helpers' },
+			{ scope: 'general', kind: 'added', text: 'Add a colour legend and empty hint to the map' },
+			{ scope: 'general', kind: 'added', text: 'Add a duration converter' },
+			{ scope: 'general', kind: 'added', text: 'Add converters for time, coordinates and links' },
+			{ scope: 'general', kind: 'added', text: 'Add search shortcuts to the changelog' },
+			{ scope: 'general', kind: 'added', text: 'Add the Intel map tool' },
+			{ scope: 'general', kind: 'added', text: "Aggregate a channel's most frequent post words" },
+			{ scope: 'general', kind: 'added', text: 'Call submissions pending submissions' },
+			{ scope: 'general', kind: 'added', text: 'Count headline figures up with a spring' },
+			{ scope: 'general', kind: 'added', text: 'Count languages in the overview tiles' },
+			{ scope: 'general', kind: 'added', text: 'Deepen the fwd and admin statistics' },
+			{ scope: 'general', kind: 'added', text: 'Deliver posts through the Telegram client' },
+			{ scope: 'general', kind: 'added', text: 'Draw the Intel map with MapLibre' },
+			{ scope: 'general', kind: 'added', text: 'Drop doc favoriting and tidy the mobile pager' },
+			{ scope: 'general', kind: 'added', text: 'Fold changelog days into collapsible entries' },
+			{ scope: 'general', kind: 'added', text: 'Give feed channels an avatar' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Images in the docs open in a full-screen view; click beside the picture or press Escape to close.'
+				text: 'Give the converters and intel pages their tool logos'
 			},
+			{ scope: 'general', kind: 'added', text: 'Highlight changelog search matches' },
+			{ scope: 'general', kind: 'added', text: 'Highlight search matches in tools and docs lists' },
+			{ scope: 'general', kind: 'added', text: 'Keep the tools sort in the URL' },
+			{ scope: 'general', kind: 'added', text: 'Map a delivered post to its stored record' },
+			{ scope: 'general', kind: 'added', text: 'Map stored flag regions onto the world map' },
+			{ scope: 'general', kind: 'added', text: 'Measure distance and bearing between points' },
+			{ scope: 'general', kind: 'added', text: 'Mock a signed-in viewer for local testing' },
+			{ scope: 'general', kind: 'added', text: 'Offer recent searches as chips' },
+			{ scope: 'general', kind: 'added', text: 'Open doc images in a full-screen view' },
+			{ scope: 'general', kind: 'added', text: 'Open or close every changelog day at once' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Search results in the tools and docs lists highlight the words you typed.'
+				text: 'Orchestrate the processor pipeline behind an effects trait'
 			},
+			{ scope: 'general', kind: 'added', text: 'Pick search results with the arrow keys' },
+			{ scope: 'general', kind: 'added', text: 'Pin the tools filter bar while scrolling' },
+			{ scope: 'general', kind: 'added', text: 'Pop the selected search result with a spring' },
+			{ scope: 'general', kind: 'added', text: 'Port album caption and anchor choice to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port article extension assembly to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port article fetching and parsing to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port destination posting to Rust' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Doc pages show how far you have read in a ring beside the table of contents.'
+				text: 'Port destination routing and posting choice to Rust'
 			},
+			{ scope: 'general', kind: 'added', text: 'Port extension dispatch and length limits' },
+			{ scope: 'general', kind: 'added', text: 'Port giveaway handling to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port post formatting to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port the debloat pipeline to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port the destination decision to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port the duplicate gate to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port the model fallback for routing' },
+			{ scope: 'general', kind: 'added', text: "Port the pipeline's lookup cache to Rust" },
+			{ scope: 'general', kind: 'added', text: 'Port the processor pipeline to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Port the routing LLM call to Rust' },
+			{ scope: 'general', kind: 'added', text: 'Post extension articles with their photo' },
+			{ scope: 'general', kind: 'added', text: 'Price Max higher and highlight it' },
+			{ scope: 'general', kind: 'added', text: "Read each source's full history by default" },
+			{ scope: 'general', kind: 'added', text: 'Read regions as ISO codes as well as flags' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Press the arrow keys in the tools or docs search to pick a result and open it with Enter.'
+				text: "Remove what's new, random tool and recent from home"
 			},
+			{ scope: 'general', kind: 'added', text: 'Reveal the cards as they scroll into view' },
+			{ scope: 'general', kind: 'added', text: 'Search the changelog' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Copy-link buttons and the tools search field stay out of the way on phones.'
+				text: 'Shade regions by activity and feed the top channels'
 			},
+			{ scope: 'general', kind: 'added', text: 'Show languages, reach and untracked channels' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Changelog days fold to just their date; click one to open it.'
+				text: 'Show reading progress in the doc table of contents'
 			},
+			{ scope: 'general', kind: 'added', text: 'Sort the tools by recently used' },
+			{ scope: 'general', kind: 'added', text: 'Swap the distance points' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Recent searches appear as chips under the tools and docs search.'
+				text: 'Title every changelog day and document converters'
 			},
+			{ scope: 'general', kind: 'added', text: 'Translate word-cloud words once and cache them' },
+			{ scope: 'general', kind: 'added', text: 'Wire source, patterns and footer lookups' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'The tools filter bar stays pinned under the header while you scroll.'
+				text: 'Wire the processor runtime over Telegram, the database and the caches'
 			},
+			{ scope: 'general', kind: 'fixed', text: 'Correct the extension limit test' },
+			{ scope: 'general', kind: 'fixed', text: 'Give the app pages a heading' },
+			{ scope: 'general', kind: 'fixed', text: 'Keep the channel compare page public' },
+			{ scope: 'general', kind: 'fixed', text: 'List every changelog day without pagination' },
+			{ scope: 'general', kind: 'fixed', text: 'Match ISO codes directly to countries' },
+			{ scope: 'general', kind: 'fixed', text: 'Skip search params only while building' },
+			{ scope: 'general', kind: 'fixed', text: 'Stop long titles from scrolling pages sideways' },
+			{ scope: 'newsmix', kind: 'added', text: 'Add more activity figures to the stats page' },
 			{
-				scope: 'general',
+				scope: 'newsmix',
 				kind: 'added',
-				text: 'A converters page turns timestamps and coordinates into readable values and cleans tracking junk out of links.'
+				text: 'Animate the activity chart and make it keyboard friendly'
 			},
+			{ scope: 'newsmix', kind: 'added', text: "Chart a channel's monthly history" },
+			{ scope: 'newsmix', kind: 'added', text: 'Compare two channels side by side' },
+			{ scope: 'newsmix', kind: 'added', text: 'Copy a word-cloud word on click' },
+			{ scope: 'newsmix', kind: 'added', text: "Count a channel's citations in full" },
+			{ scope: 'newsmix', kind: 'added', text: 'Count the channel scores up and fill their bars' },
 			{
-				scope: 'general',
+				scope: 'newsmix',
 				kind: 'added',
-				text: 'The converters also measure distance and bearing between two points.'
+				text: 'Draw the engagement chart in when the figure changes'
 			},
 			{
-				scope: 'general',
+				scope: 'newsmix',
 				kind: 'added',
-				text: 'The Intel map shades regions by activity and lists the top channels.'
+				text: "Explain the rank badges next to a channel's figures"
 			},
 			{
-				scope: 'general',
+				scope: 'newsmix',
 				kind: 'added',
-				text: 'The Intel map is interactive: zoom, pan and hover the region bubbles.'
+				text: "Filter a language's channel list by name, handle or region"
 			},
+			{ scope: 'newsmix', kind: 'added', text: 'Glide stats rows to their new place when sorting' },
+			{ scope: 'newsmix', kind: 'added', text: 'Mark the years under the history chart' },
+			{ scope: 'newsmix', kind: 'added', text: 'Rank channel figures against all channels' },
+			{ scope: 'newsmix', kind: 'added', text: 'Rank engagement figures against all channels' },
 			{
-				scope: 'general',
+				scope: 'newsmix',
 				kind: 'added',
-				text: 'Word clouds show English translations for words that have one.'
+				text: 'Rank figures by language and list channels per language'
 			},
 			{
-				scope: 'general',
+				scope: 'newsmix',
 				kind: 'added',
-				text: 'A new Intel page shows what Newsmix collects by region on a world map.'
+				text: 'Rework the stats page with jump links, history and linked facets'
 			},
 			{
-				scope: 'general',
+				scope: 'newsmix',
+				kind: 'added',
+				text: "Sample a channel's whole history for its word cloud"
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Score channels for advertisers and OSINT' },
+			{ scope: 'newsmix', kind: 'added', text: "Show a channel's frequent post words as a cloud" },
+			{ scope: 'newsmix', kind: 'added', text: 'Show a hover readout on the history chart' },
+			{ scope: 'newsmix', kind: 'added', text: 'Show English word translations in the cloud' },
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Show logos and a swap button on the channel comparison'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Show ranks next to the compared figures' },
+			{ scope: 'newsmix', kind: 'added', text: 'Sort the language channel list in the browser' },
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Track the current section in the stats jump links'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'View the citation network in fullscreen' },
+			{
+				scope: 'newsmix',
 				kind: 'fixed',
-				text: 'Long titles and wide cards no longer make pages scroll sideways on phones.'
+				text: 'Drop handles, emails and domains from frequent words'
 			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channel figures show how a channel ranks both among all channels and among those in the same language.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Tap a channel’s language to list every channel in it, sorted by subscribers or citations.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channel pages chart the posts collected per month over the channel’s whole history.'
-			},
+			{ scope: 'newsmix', kind: 'fixed', text: 'Drop payment asks from frequent words' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Drop the old contact page that only redirected' },
 			{
 				scope: 'newsmix',
 				kind: 'fixed',
-				text: 'Frequent words ignore footers and promo lines, and the citation figures no longer appear twice.'
+				text: 'Keep footers and promo lines out of frequent words'
 			},
+			{ scope: 'newsmix', kind: 'fixed', text: 'Keep long text inside the channel page' },
+			{ scope: 'viz', kind: 'added', text: 'Show the origin and repost history as a flow' },
 			{
-				scope: 'newsmix',
+				scope: 'viz',
 				kind: 'added',
-				text: 'Headline figures on the stats page count up with a springy little animation.'
+				text: 'Show the source channel with an avatar in the result sheet'
 			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Hover a month in the history chart to read its post count.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The activity chart and the audience sparklines on the stats page animate in as they load.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The stats activity chart works with the keyboard (arrow keys walk the days) and on touch screens.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Sorting the stats tables glides the rows to their new places.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The section links on the stats page highlight where you are as you scroll.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Sorting a language’s channel list is instant now, and the chosen order stays in the URL.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The channel score cards count up and their bars fill in.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The engagement chart draws its line in when you switch figures.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'A language’s channel list can be filtered by name, handle or region.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The history chart marks the years, so long histories are easy to place.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Two channels can be compared side by side on a new page, open from a channel’s id line.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The channel comparison shows both logos and swaps the two sides with one button.'
-			}
+			{ scope: 'chart', kind: 'fixed', text: 'Give the chart app a page title' },
+			{ scope: 'bots', kind: 'added', text: 'Show region codes as flags in forwarded posts' }
 		]
 	},
 	{
 		date: '2026-12-06',
-		title: 'Enter to open, doc stars and a progress bar',
 		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add alphabetical sorting to tools page' },
+			{ scope: 'general', kind: 'added', text: 'Add animated stats strip to home page' },
+			{ scope: 'general', kind: 'added', text: 'Add clear favorites action for docs' },
+			{ scope: 'general', kind: 'added', text: 'Add clear favorites action on tools page' },
+			{ scope: 'general', kind: 'added', text: 'Add clear history action for recent docs' },
+			{ scope: 'general', kind: 'added', text: 'Add clear history action for recent tools' },
+			{ scope: 'general', kind: 'added', text: 'Add command palette quick search' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link action to pricing page' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link buttons to changelog releases' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link buttons to doc headings' },
+			{ scope: 'general', kind: 'added', text: 'Add copy-as-Markdown button to doc pages' },
+			{ scope: 'general', kind: 'added', text: 'Add favorite docs filter and star buttons' },
+			{ scope: 'general', kind: 'added', text: 'Add favorite star to doc article headers' },
+			{ scope: 'general', kind: 'added', text: 'Add favorite tools filter and star buttons' },
+			{ scope: 'general', kind: 'added', text: 'Add random tool button on home page' },
+			{ scope: 'general', kind: 'added', text: 'Add scope filters to changelog page' },
+			{ scope: 'general', kind: 'added', text: 'Add show more toggle to changelog' },
+			{ scope: 'general', kind: 'added', text: 'Add slash shortcut to about channel search' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'A slim progress bar at the top of the screen shows while the next page loads.'
+				text: 'Glide list items when filtering, sorting or expanding'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Doc pages can be copied as Markdown, ready to paste into notes or another editor.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'You can star a doc right from its page, not just from the docs list.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Press Enter in the tools or docs search to open the top result.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The home page now shows quick stats, and recent history can be cleared from home and docs.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'You can now save favorite docs and see your favorite tools on the home page.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The home and docs pages now surface recently used tools and recently viewed guides.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Added a random tool button on home and direct copy links for changelog releases.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The tools page can now be sorted A–Z and the changelog can be filtered and expanded.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'You can now star favorite tools and quickly filter to them on the tools page.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The home page now shows recently used tools so you can jump back in faster.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A quick search palette (Ctrl+K) now lets you jump to tools and docs.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Pricing and about pages got copy-link actions and a faster channel search shortcut.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Doc headings now have quick copy-link buttons for easy sharing.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Doc pages now show an estimated reading time and section count.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Docs filters can now be cleared quickly, and filtered docs links can be copied.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The docs page now has section filters for faster browsing.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The tools page now has a clear-filters button when a filter is active.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The home page more-tools section can now be expanded in place.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The about page channel search now has a quick clear control.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The about page now has a channel search to quickly filter channels.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The about page now has a copy-link button for easy sharing.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The home page now shows the latest updates as a quick list.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The docs page now has a random guide button for quick discovery.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Search fields on docs and tools pages now show a keyboard shortcut hint.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Press / on docs and tools pages to jump straight to search.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Docs search results now have a copy-link button for easy sharing.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Filtered tools views now have a copy-link button for easy sharing.'
-			},
+			{ scope: 'general', kind: 'added', text: 'Open first result with Enter in search' },
+			{ scope: 'general', kind: 'added', text: 'Show a progress bar during page navigation' },
+			{ scope: 'general', kind: 'added', text: 'Show clear and copy actions for filtered docs' },
+			{ scope: 'general', kind: 'added', text: 'Show favorite tools on home page' },
+			{ scope: 'general', kind: 'added', text: 'Show recently used tools on home page' },
+			{ scope: 'general', kind: 'added', text: 'Show recently viewed docs' },
+			{ scope: 'general', kind: 'fixed', text: 'Improve command palette dialog accessibility' },
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Decorative emojis were replaced with consistent icons across the site.'
+				text: 'Polish navigation, search and progress bar behaviour'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Docs search now stays in the URL so you can share filtered results.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Tools search and category filters now stay in the URL so you can share filtered views.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The changelog page now has a copy-link button for easy sharing.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The tools page now has a random tool button and clearer search controls.'
-			},
-			{
-				scope: 'fwd',
-				kind: 'added',
-				text: 'Recent fwd link clicks now show a masked visitor address for better tracking.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The tools page now has a search field to quickly filter tools, bots, and games.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The docs page now has a search field to quickly filter guides.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A “What’s new” card on the home page links to the latest updates.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A copy-link button on documentation pages makes sharing easier.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The brand, licenses, and profile pages feel more lively with scroll reveals and hover feedback.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Social cards on the about page lift subtly when you hover them.'
-			}
-		]
-	},
-	{
-		date: '2026-12-04',
-		title: 'Springy motion across the site',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Home page buttons gently follow your pointer with springy motion.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Project cards show a soft spotlight that follows your pointer as you hover them.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Key numbers on the about page count up when they come into view.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'More pages ease into view as you scroll, with subtle hover and press feedback throughout the site.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'The app install hint now appears for everyone and the app works better when installed.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Pages load their interactive features more reliably on first visit.'
-			}
-		]
-	},
-	{
-		date: '2026-12-03',
-		title: 'Smooth reveals and animated menus',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Pages now ease in with smooth scroll-reveal animations, and moving between pages fades softly instead of jumping.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Project cards on the home and tools pages react to your pointer with a gentle spring tilt.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The mobile menu and the tools dropdown open and close with smooth animations.'
-			}
-		]
-	},
-	{
-		date: '2026-12-02',
-		title: 'Newsmix engagement, icons and MCP tools',
-		changes: [
-			{
-				scope: 'viz',
-				kind: 'fixed',
-				text: 'The media search no longer shows an error page when a search returned the same picture twice'
-			},
-			{
-				scope: 'viz',
-				kind: 'fixed',
-				text: 'The media search opens again when tags from your last search are remembered'
-			},
-			{
-				scope: 'viz',
-				kind: 'fixed',
-				text: 'Media search results from public channels such as @NYX_Memes show the channel name and link to the public post instead of a private channel'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The engagement section is simpler: pick ERR, ER or ERR24 by tapping its figure, and one timespan switch (7 days, 30 days, 90 days or a year) sets both the figures and the chart.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Charts turn green when a value grew from the first to the last day shown and red when it fell. Chart dates read like 21 DEC, with the year added when a chart spans two years.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Newsmix, viz, geo, chart, fwd, socmed, litfass, Tartaros and PTB kit use matching round radar icons now, sharp at any size. The brand page offers all of them as logos and social cards.'
-			},
-			{
-				scope: 'viz',
-				kind: 'added',
-				text: 'The media search can now also search the photos and videos posted in Newsmix channels: pick the newsmix collection. Memes stay the default.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The docs show each tool’s own logo and colour the code examples. The tool pages for litfass, fwd and socmed start straight with the tool, without the big title box.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'How reliability, engagement and the network are measured is now explained in the Newsmix docs, linked from the figures.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The MCP server lets your AI assistant search Newsmix channels and read their reliability and engagement figures, list, count and create your fwd short links, and read your litfass adverts and their statistics.'
-			},
-			{
-				scope: 'fwd',
-				kind: 'added',
-				text: 'Short links you create through the MCP server show up in your fwd list.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The litfass advert manager shows views, clicks and CTR for each advert, lets you pause, resume and duplicate adverts, search, filter and sort them, and set a placement’s price per click right in the list.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Tool pages such as litfass, fwd and socmed no longer end with the site footer.'
-			},
-			{
-				scope: 'viz',
-				kind: 'fixed',
-				text: 'Meme search works again; the search service had been rejecting the site’s requests.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Very long channel names no longer stretch tables in the statistics and network views.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Editor invite links show the right expiry date and can be used again; they had been treated as expired since 1970.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channel pages show when a channel started and, for private channels, an invite link taken from the channel’s own posts with the date it was last checked. The audience of our own channels shows their logos and links to them.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channels have a category such as News, Milblog, OSINT or Government, and official accounts like ministries or armed forces carry an “Official” badge. Channel pages also show the languages and topics of recent posts and an automated factuality rating, clearly marked as automated and kept apart from the editors’ rating.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Every channel is now listed under a name in Latin letters, with the original title shown on its page. A channel can be filed under several countries, and the statistics, filters and network count it for each of them.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The channel network groups channels that often forward or mention each other into coloured communities of bubbles with avatars. Tap a bubble to see whom it cites and who cites it, split into forwards and mentions, hide weak links, or browse the communities as a list. Often cited channels outside the Newsmix feeds are shown too, clearly marked.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channel pages show how engaged a channel’s audience is: reach rate (ERR), reach after 24 hours (ERR24) and interaction rate (ER), each compared with the previous week or month, with a chart by day, week or month. The stats page ranks the sources by engagement.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Newsmix fits phones better: channel pages, stats and the network show more at a glance with smaller headers, the network map sits higher and is larger, buttons are easier to tap, and wide tables and chart labels stay on screen. Channel names in lists, rankings and the network now link to the channel, or to Telegram for channels Newsmix does not follow.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A new Tools page lists every tool, bot and game with what it does, filterable by kind. The home page now leads with Newsmix, picture search and live maps, and the footer links to the Tools page instead of listing every app.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'litfass also works with a Google sign-in. Buying Stars still goes through the Telegram bot.'
-			}
-		]
-	},
-	{
-		date: '2026-12-01',
-		title: 'Docs, litfass and admin pages',
-		changes: [
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'The Newsmix stats page now shows how big Newsmix is: tracked sources and their audience, posts collected and sent to each feed, what the sources posted over the last 30 days, the most active sources, covered regions and languages, our channels’ subscriber trends and often shared channels Newsmix does not follow yet.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'A new channel network: see who forwards or mentions whom, clustered by region, sized by influence or activity, with search, zoom and a side panel listing a channel’s top links and similar channels. Works on phones too.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Channel pages show a reliability section: an editorial score with a short reason, clearly marked as the editors’ assessment, next to measured signals such as how often a channel’s stories are confirmed by other sources and how much of it is its own content. The network can be coloured and filtered by it.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'A clearer form for adding and editing channels: sections, a live preview, hints for missing fields, a save bar that stays in reach on phones, and a searchable list of every country as region.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The litfass advert wizard and editor show a live preview in English or German, colour styles to start from, and searchable pickers for layout, placements and categories.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Admins can open any user to see their account, role, usage, passes and recent activity.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'litfass is now part of the site: sign in with Telegram to create adverts, manage your placements and see their statistics under /litfass.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Your profile shows the Telegram account or email you signed in with, blurred until you tap it.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The about page shows subscriber counts for every Telegram channel and lists Instagram and X in their own sections.'
-			},
-			{
-				scope: 'chart',
-				kind: 'added',
-				text: 'The watermark can sit in several corners at once; by default bottom left and top right.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Gift links work when you are signed out: they take you to the login and redeem the code afterwards.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Error pages scroll again, and the footer takes less room on phones.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A redesigned sign-in page that explains what an account gives you and links the terms, privacy policy and withdrawal notice you accept by using it.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The about page lists the X profiles as cards with a follow button.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'New docs: guides for every tool and bot grouped by topic, with a table of contents, previous and next links and copyable code. Old links still work.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The brand page is now an editor: preview logos, wordmarks and posters on light or dark backgrounds, adjust colours and sizes, and download single files or everything at once.'
-			},
-			{
-				scope: 'chart',
-				kind: 'added',
-				text: 'Chart and Geo use the watermark chosen on the brand page.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A redesigned admin area with an overview and separate pages for health, usage, access and gifts.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The social media toolkit has a tool finder: search all pages by tool, platform or what you have, and values you type fill every matching field.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Newsmix redesign: channel cards, a section bar for channels, favourites, network and stats, instant search, filters by region and language you can share as a link, and more channels loading as you scroll.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Saving a channel edit works again, new submissions appear on the pending page and avatars load from the browser cache.'
-			},
-			{
-				scope: 'fwd',
-				kind: 'added',
-				text: 'Fwd loads links and statistics faster, accepts addresses without https:// and shows clicks for the last 14 days.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Images fade in over a soft shimmer while loading, and round logos are no longer drawn inside a square box.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'A clearer profile page without repeated information, and sign-in state and permissions update reliably across all pages.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Back links are gone; the header and your browser handle navigation. Docs moved from the header to the footer.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Maps is now called Geo and fwd is now Fwd.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'The about page shows subscriber counts for every channel, updated every hour.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Pages no longer flash unstyled on reload: the Telegram script only loads inside Telegram, so browsers keep their own colour scheme.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Faster navigation: app pages no longer wait for telemetry, the login page is static, and an open tab reloads cleanly after a new release instead of failing to load the next page.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A tidier footer with the tools, About and Docs, and the legal links in their own columns; fonts are no longer loaded from Google.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Pages load faster and keep showing the last known data during an outage.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Newsmix starts at the top of the page like the other tools, and favorites load again.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Channel ratings, collector accounts and destinations are only sent to admins, not just hidden from other users.'
-			},
-			{
-				scope: 'viz',
-				kind: 'fixed',
-				text: 'The search bar lines up with the site header and an empty search shows a hint.'
-			},
-			{
-				scope: 'geo',
-				kind: 'fixed',
-				text: 'The info panel is labelled in English like the rest of the tool.'
-			},
-			{
-				scope: 'fwd',
-				kind: 'added',
-				text: 'Fwd: a URL shortener for Pro, Max, editors and admins, with click statistics and link management in the browser and Militärbot.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Looking up users by Telegram ID, files by ID and deleting pending submissions work again.'
-			}
-		]
-	},
-	{
-		date: '2026-11-30',
-		title: 'Shared login and Newsmix stats',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Viz, Newsmix and the other apps no longer send signed-in users to the login page.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'One site login now covers every app; Newsmix no longer keeps its own session.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Newsmix search and other tools use the shared site session without a second login.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Health page explains missing configuration instead of showing blank metrics.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Public channel stats with reach, ERR and ERR24.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Related and similar channels with animated citation flows.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Submissions moved onto the root page, with edit and delete actions.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Shared site login now signs into Newsmix; the separate login page is gone.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'The channel list stays available during short outages.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Invites can carry a username, shown in the greeting and OG tags.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Admin sign-in works reliably.'
-			},
-			{
-				scope: 'chart',
-				kind: 'added',
-				text: 'Column, heatmap, step and pie chart types, plus a chart-type switch.'
-			},
-			{
-				scope: 'chart',
-				kind: 'fixed',
-				text: 'Automatic axis titles and the watermark gear no longer clutter the chart.'
-			},
-			{
-				scope: 'geo',
-				kind: 'added',
-				text: 'Desktop controls moved from a floating menu into a left panel.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'A redesigned About page, footer and tool-focused home page.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Installable PWA with offline caching and install hints for signed-in users.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Complete Open Graph and Twitter tags on every page.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Plan limits explained, with links to the handbook in the footer.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Proper section sign, ampersand and at sign in the BlackedOut typeface.'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'fixed',
-				text: 'Removed unused hero branding from the search page.'
-			}
-		]
-	},
-	{
-		date: '2026-11-27',
-		title: 'Cleaner loading, fewer stray links',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Pages inside Telegram no longer show a flash of unstyled content.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Pages no longer show a short unstyled preview while loading.'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Removed jump-to-top button, home/back links, logout in Newsmix/viz, and the daily-usage progress bar for unlimited plans.'
-			}
-		]
-	},
-	{
-		date: '2026-11-28',
-		title: 'Settings, legal pages and Telegram themes',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Settings for appearance and language.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Legal pages for imprint, privacy, terms and withdrawal.'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Telegram WebApp themes and a compact layout inside Telegram.'
-			},
-			{
-				scope: 'bots',
-				kind: 'added',
-				text: 'Bilingual handbook for the posting, community and suggestion bots.'
-			}
+			{ scope: 'general', kind: 'fixed', text: 'Prevent recent-tracking effect loop' },
+			{ scope: 'general', kind: 'fixed', text: 'Read search params only in the browser' }
 		]
 	},
 	{
 		date: '2026-12-05',
-		title: 'Add copy link button to doc pages',
 		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add channel search to about page' },
+			{ scope: 'general', kind: 'added', text: 'Add clear control to about channel search' },
+			{ scope: 'general', kind: 'added', text: 'Add clear filters action to tools page' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link action to about page' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link button for filtered tools views' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link button to changelog page' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link button to doc pages' },
+			{ scope: 'general', kind: 'added', text: 'Add copy link button to docs search results' },
+			{ scope: 'general', kind: 'added', text: 'Add random guide button to docs index' },
+			{ scope: 'general', kind: 'added', text: 'Add search clear buttons and random tool action' },
+			{ scope: 'general', kind: 'added', text: 'Add search filter to docs index' },
+			{ scope: 'general', kind: 'added', text: 'Add search filter to tools page' },
+			{ scope: 'general', kind: 'added', text: 'Add section filters to docs index' },
+			{ scope: 'general', kind: 'added', text: 'Add show more toggle on home page' },
+			{ scope: 'general', kind: 'added', text: 'Add slash shortcut to focus search' },
+			{ scope: 'general', kind: 'added', text: 'Add whats new teaser to the home page' },
+			{ scope: 'general', kind: 'added', text: 'Show latest updates in home teaser' },
+			{ scope: 'general', kind: 'added', text: 'Show masked visitor info in fwd recent clicks' },
+			{ scope: 'general', kind: 'added', text: 'Show reading time on doc pages' },
+			{ scope: 'general', kind: 'added', text: 'Show slash shortcut hint in search fields' },
+			{ scope: 'general', kind: 'added', text: 'Sync docs search to the URL' },
+			{ scope: 'general', kind: 'added', text: 'Sync tools filters to the URL' },
 			{
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Remove scroll progress bar and back-to-top button'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add copy link button to doc pages'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add whats new teaser to the home page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add search filter to docs index'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add search filter to tools page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Show masked visitor info in fwd recent clicks'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add search clear buttons and random tool action'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add copy link button to changelog page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Sync tools filters to the URL'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Sync docs search to the URL'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Replace UI emojis with fluent-emoji icons'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add copy link button for filtered tools views'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add copy link button to docs search results'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add slash shortcut to focus search'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Show slash shortcut hint in search fields'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add random guide button to docs index'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Show latest updates in home teaser'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add copy link action to about page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add channel search to about page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add clear control to about channel search'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add show more toggle on home page'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add clear filters action to tools page'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Use goto for URL filter sync'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add section filters to docs index'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Show reading time on doc pages'
-			}
+			{ scope: 'general', kind: 'fixed', text: 'Replace UI emojis with fluent-emoji icons' },
+			{ scope: 'general', kind: 'fixed', text: 'Use goto for URL filter sync' }
 		]
 	},
 	{
-		date: '2026-11-29',
-		title: 'Add dedicated @MilitaerBot login bot',
+		date: '2026-12-04',
+		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add a scroll progress bar at the top of pages' },
+			{ scope: 'general', kind: 'added', text: 'Add cursor spotlight to project cards' },
+			{ scope: 'general', kind: 'added', text: 'Add hover feedback to profile cards' },
+			{ scope: 'general', kind: 'added', text: 'Add hover lift to about page social cards' },
+			{ scope: 'general', kind: 'added', text: 'Add hover nudge to back-to-top button' },
+			{ scope: 'general', kind: 'added', text: 'Add magnetic spring physics to hero buttons' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add scroll reveals and hover lift to doc articles'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add scroll reveals and hover polish to brand page'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add scroll reveals and hover polish to licenses page'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add scroll reveals and subtle polish across pages'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add scroll reveals to docs, changelog and footer' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add shine hover effect to hero call-to-action buttons'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add subtle hover feedback to about page cards' },
+			{ scope: 'general', kind: 'added', text: 'Add subtle press feedback and image hover zoom' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Animate about page stats and reveal channel cards'
+			},
+			{ scope: 'general', kind: 'added', text: 'Reveal about page sections on scroll' },
+			{ scope: 'general', kind: 'added', text: 'Show PWA install hint and add back-to-top button' },
+			{ scope: 'general', kind: 'fixed', text: 'Prevent LoadingImage hydration mismatch' }
+		]
+	},
+	{
+		date: '2026-12-03',
+		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add a back-to-top button on long pages' },
+			{ scope: 'general', kind: 'added', text: 'Add animated radar blips to the home hero' },
+			{ scope: 'general', kind: 'added', text: 'Add scroll-reveal animations to the home page' },
+			{ scope: 'general', kind: 'added', text: 'Add spring tilt physics to project cards' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add view transitions and animated navigation menus'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Remove broken scroll-to-top button' }
+		]
+	},
+	{
+		date: '2026-12-02',
 		changes: [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Add dedicated @MilitaerBot login bot'
+				text: 'Add a Rust Newsmix collector with one instance per Telegram account'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Add admin /set_cmd to MilitaerBot'
+				text: "Add a Tools page, lead the home page with three tools and drop the footer's app list"
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add channel analysis job for post languages, Latin names and automated profiles'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add channels to collect by username, resolved by the collector'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add click counts and an author filter to fwd links and stats, and language to Newsmix sources'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add Newsmix engagement endpoint with ERR, ERR24 and ER per channel'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add Newsmix, fwd and litfass tools' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "Backfill a year of every source's posts with views, reactions and text"
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Build round radar logos for every tool and fix the logo build paths'
+			},
+			{ scope: 'general', kind: 'added', text: 'Highlight code blocks at build time' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Join sources collected for statistics only and leave channels whose username was taken over'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Log browser errors to the server error log with the reference shown on the error page'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Read bias as a list of countries and serve channel categories and official marks'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "Record each source's creation date and the invite link private channels post"
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "Record Telegram's verified, scam and fake marks of each source"
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Resolve channels to collect by username and record creation dates and invite links'
+			},
+			{ scope: 'general', kind: 'added', text: 'Send photos and videos of new posts to viz' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "Show each tool's own logo on its docs page and in the docs navigation"
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Use the round radar SVG icons for the tools, docs and brand page'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Align the litfass footer with the page content' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Keep the site header above sticky search bars and their suggestions'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Allow the Google redirect origin and rebuild the error page'
+				text: "Never file another channel's profile under a source whose username was taken over"
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Read editor invite times in seconds so they no longer expire in 1970'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Use an allowed kind for the tool page footer entry'
 			},
 			{
 				scope: 'newsmix',
 				kind: 'added',
-				text: 'Integrate Newsmix as native SvelteKit routes'
+				text: 'Add a sortable engagement ranking to the stats page'
 			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Add data API client for channel engagement and the ranking'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Add engagement grouping and change helpers with tests'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Add network helpers for link curves, partners, community summaries and labels'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Group network channels into communities with a bubble layout'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Let the figures and one timespan drive the engagement section, colour charts by trend and format chart dates'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Link channel names wherever they are listed' },
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Redesign the network as community bubbles with a channel panel and list view'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Serve channel creation dates and invite links of private channels'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Show categories, official marks, post languages, topics and automated factuality, and allow several countries per channel'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Show channel creation dates and invite links of private channels'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Show ERR, ERR24 and ER with a trend chart on channel pages'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Show logos and link our channels in the audience section'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Animate network bubble sizes only without reduced motion'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: "Count citations only in a post's own text, not in Newsmix's source attribution"
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Keep the stats page within phone widths and tighten its tiles'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Leave channels under 1,000 subscribers out of the engagement ranking'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Truncate long channel names in the statistics and network tables'
+			},
+			{
+				scope: 'viz',
+				kind: 'added',
+				text: 'Add an authenticated ingest endpoint with a bounded background queue'
+			},
+			{
+				scope: 'viz',
+				kind: 'added',
+				text: 'Add collections to sightings, filter searches by collection and share the indexer'
+			},
+			{
+				scope: 'viz',
+				kind: 'added',
+				text: 'Keep memes first and the default in the collection selector'
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Drop repeated search results so the keyed result grid no longer crashes the page'
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Fill missing channel usernames from the newsmix channel list'
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Share one ONNX Runtime environment between the CLIP sessions'
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Stop effects from looping on the form store when remembered tags are restored'
+			},
+			{
+				scope: 'fwd',
+				kind: 'added',
+				text: 'List and delete short links created through MCP with the same pass'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Add per-advert stats, pause, duplicate, search, sort and inline prices to the manager'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: "Sign in to litfass with the site's Telegram or Google login"
+			}
+		]
+	},
+	{
+		date: '2026-12-01',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add a configurable log level with lazy debug detail'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add a searchable select component' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add a shared tool header and clipboard helpers for the team tools'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add a site settings endpoint for the chart watermark'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add a users page with a detail view for identity, rank, usage and passes'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add admin endpoints for collector accounts and source assignment'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add admin user list and detail endpoints to the data API'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add an admin page for collector accounts, crawl runs and sources'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add asset catalogue, watermark variants and frame options to the brand template'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add channels the collector accounts follow as inactive sources'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add fwd tool with statistics and link management' },
+			{ scope: 'general', kind: 'added', text: 'Add fwd URL shortener endpoints and bot commands' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add Newsmix overview, reliability fields and corroboration signals to the data API'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add pulse-to-fade loading images and MCP copy button'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Crawl every source daily for profile, activity and channel links'
+			},
+			{ scope: 'general', kind: 'added', text: 'Embed fwd-rs URL shortener with full history' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Group releases by scope and kind with bullet lists'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Keep the latest logged server errors in memory for admins'
+			},
+			{ scope: 'general', kind: 'added', text: 'List litfass as a tool that needs sign-in' },
+			{ scope: 'general', kind: 'added', text: 'Merge the admin console overhaul' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Merge the brand asset editor and chart watermark setting'
+			},
+			{ scope: 'general', kind: 'added', text: 'Merge the profile page overhaul' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Merge the rewritten docs and the Handbook to Docs rename'
+			},
+			{ scope: 'general', kind: 'added', text: 'Merge the simpler auth state and rights model' },
+			{ scope: 'general', kind: 'added', text: 'Merge the socmed and Fwd tool overhaul' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Organise the footer into tool, explore and legal columns'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Proxy MCP and short links through the site domain'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Read channel figures from the hourly collector samples'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rebuild the admin area as one console with isolated sections'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rebuild the profile as compact plan, invite and notification cards'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Record the identity with logins and track Stars purchases'
+			},
+			{ scope: 'general', kind: 'added', text: 'Redesign header and home page as a tool launcher' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Redesign the docs index and article pages with section nav, TOC and pager'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Redesign the toolkit with a tool finder, shared field values and copy actions'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rename Maps to Geo and fwd to Fwd and drop Docs from the header'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rename the handbook to docs across messages, projects and READMEs'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Report collector account status and follow source reassignments'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Resolve one viewer per request with named rights and a route table'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rework /brand into an asset editor with downloads and watermark settings'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rework the login page and name the legal terms accepted by signing in'
+			},
+			{ scope: 'general', kind: 'added', text: 'Run tartar behind the gateway; enrich error logs' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Sample post views, reactions and forwards for ERR and ERR24'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Share one client viewer store for sign-in and rights'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "Show every channel's count and list Instagram and X separately on About"
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Show live channel reach, compact footer and align the tools'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Show the paywall notice on /pricing only when a tool sent the visitor there'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Show the sign-in Telegram account and email, blurred until tapped'
+			},
+			{ scope: 'general', kind: 'added', text: 'Show the watermark in several corners at once' },
+			{ scope: 'general', kind: 'added', text: 'Show the X profiles as cards on the about page' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Store the chart watermark through the brand config endpoint'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "Use the crawler's links, profiles and daily counts in the Newsmix data API"
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Apply schema statement by statement' },
+			{ scope: 'general', kind: 'fixed', text: 'Commit missing data service files' },
+			{ scope: 'general', kind: 'fixed', text: 'Keep error pages scrollable on Geo and viz paths' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Keep reports across restarts and seed the report account'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Load the Telegram SDK only inside Telegram and reload cleanly after a deploy'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Log only server faults, not expected 4xx answers' },
+			{ scope: 'general', kind: 'fixed', text: 'Make schema drops idempotent' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Make the status page show live service, server and database state'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Remove personal identifiers from fallback grants and tests'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Send signed-out visitors from gift links to the login and back'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Show round logos without boxes and keep image placeholders in their shape'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Stop navigation waiting on telemetry and prerender the login page'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Add a cached channel index with server-side filtering'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Add editorial reliability ratings with measured signals to channel pages'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Add German and English texts for the redesigned app'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Add section navigation, channel cards and synced favourites'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Merge the Newsmix redesign with a cached, paged channel index'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Read the overview, reliability and link signals from the data API'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Rebuild the channel index with shareable filters and paging'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Record channel subscribers and reach every hour in the collector'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Redesign the channel form with sections, a live preview and searchable selects'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Redesign the channel page' },
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Redo the channel network with clusters, search and a focus panel'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Share one form for adding and editing channels' },
+			{ scope: 'newsmix', kind: 'added', text: 'Show how big Newsmix is on the stats page' },
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Show submissions and real diffs on the pending page'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Trim the network payload and translate its texts' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Fill the favourite heart when a channel is saved' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Keep internal channel data away from non-admins' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Let the CDN cache avatar redirects' },
+			{ scope: 'viz', kind: 'fixed', text: 'Accept a comma-separated list of API keys' },
+			{ scope: 'chart', kind: 'added', text: 'Draw the configured watermark in Chart and Geo' },
+			{
+				scope: 'fwd',
+				kind: 'added',
+				text: 'Stream links and stats, accept bare domains and only delete own links'
+			},
+			{
+				scope: 'fwd',
+				kind: 'fixed',
+				text: 'Treat 204 answers as success so deleting a link works'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Accept users forwarded by the site with a shared token'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Add the advert manager at /litfass for signed-in users'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Forward feeds and manager calls to the litfass server'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Merge litfass into the site as a tool for signed-in users'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Redesign the advert wizard and editor with sections, a live preview and searchable selects'
+			},
+			{
+				scope: 'litfass',
+				kind: 'fixed',
+				text: 'Decode percent-encoded names forwarded by the site'
+			}
+		]
+	},
+	{
+		date: '2026-11-30',
+		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add admin toolbar section and harden Newsmix' },
+			{ scope: 'general', kind: 'added', text: 'Add app posters for all five web tools' },
+			{ scope: 'general', kind: 'added', text: 'Add gift code creator subpage' },
+			{ scope: 'general', kind: 'added', text: 'Add hourly channel samples and paid insights' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add Rust workspace with shared core and subservices'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add server health page and stop login redirects' },
+			{ scope: 'general', kind: 'added', text: 'Add social media OSINT toolkit page' },
+			{ scope: 'general', kind: 'added', text: 'Add Web Push opt-in and limit-reset hook' },
+			{ scope: 'general', kind: 'added', text: 'Embed tartar-rs with full history' },
+			{ scope: 'general', kind: 'added', text: 'Group dated releases by scope' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Move admin to database roles and add invite usernames'
+			},
+			{ scope: 'general', kind: 'added', text: 'Port OSINT toolkit into native routes' },
+			{ scope: 'general', kind: 'added', text: 'Redesign about page and highlight flagship stats' },
+			{ scope: 'general', kind: 'added', text: 'Rephrase about page and persist favorites' },
+			{ scope: 'general', kind: 'added', text: 'Show live CPU, memory, disk and uptime' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Accept shared backend key for hosted health checks'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Correct HP Simplified glyph bounds and guard WebApp colors'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Embolden digits and normalise glyph spacing' },
+			{ scope: 'general', kind: 'fixed', text: 'Install libstdc++ for the viz image build' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Link tool cards to integrated routes with shared login'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Make admin login independent of role API' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Prerender from entries so app routes stay dynamic'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Redraw the BlackedOut at sign' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Remove home back links, hide unlimited bar, load push lazily'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Remove scroll-linked header progress bar' },
+			{ scope: 'general', kind: 'fixed', text: 'Restore time import for health endpoint' },
+			{ scope: 'general', kind: 'fixed', text: 'Trust shared session and explain health outages' },
+			{ scope: 'general', kind: 'fixed', text: 'Try each shared key when calling the data API' },
+			{ scope: 'general', kind: 'fixed', text: 'Use a runtime image matching the builder glibc' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Use API_BASE_URL for all backend calls; restructure changelog by kind'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Use one site session for every app' },
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Resolve channel ids or usernames and add source notes'
+			},
+			{ scope: 'newsmix', kind: 'added', text: 'Show content language and fix schedules' },
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Simplify search UI and expose network on channel detail'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Use data API on hosted deploys and fix push import'
+			},
+			{ scope: 'viz', kind: 'fixed', text: 'Proxy thumbnails to avoid local network prompt' },
+			{ scope: 'viz', kind: 'fixed', text: 'Restore collections endpoint and memes fallback' },
+			{ scope: 'chart', kind: 'added', text: 'Add example picker and remove redundant controls' },
+			{ scope: 'chart', kind: 'fixed', text: 'Show quarter markers on the x axis' },
+			{
+				scope: 'geo',
+				kind: 'fixed',
+				text: 'Fill remaining viewport instead of guessing header height'
+			},
+			{ scope: 'geo', kind: 'fixed', text: 'Fit map height below the site toolbar' }
+		]
+	},
+	{
+		date: '2026-11-29',
+		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add admin /set_cmd to MilitaerBot' },
+			{ scope: 'general', kind: 'added', text: 'Add caching service worker and install hint' },
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Add daily rolling-limit card with projection marker'
 			},
+			{ scope: 'general', kind: 'added', text: 'Add dedicated @MilitaerBot login bot' },
+			{ scope: 'general', kind: 'added', text: 'Add editor role, invite flow and admin telemetry' },
+			{ scope: 'general', kind: 'added', text: 'Add English-month date and time formatter' },
+			{ scope: 'general', kind: 'added', text: 'Add gift codes and a ten-invite Pro reward' },
+			{ scope: 'general', kind: 'added', text: 'Add shared footer with settings and legal links' },
+			{ scope: 'general', kind: 'added', text: 'Gate Newsmix and add Telegram WebApp login' },
+			{ scope: 'general', kind: 'added', text: 'Grant roles equally by email or Telegram id' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Gate Newsmix and add Telegram WebApp login'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Remove the Telegram WebApp button'
+				text: 'Log session context and add Telegram error reports'
 			},
 			{
 				scope: 'general',
@@ -1337,28 +1432,24 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
-				kind: 'fixed',
-				text: 'Keep signed-in free users on the app gate'
+				kind: 'added',
+				text: 'Move usage and referrals behind a server-side API'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Add gift codes and a ten-invite Pro reward'
+				text: 'Redo home and about pages with footer and SEO tags'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add shared footer with settings and legal links'
-			},
+			{ scope: 'general', kind: 'added', text: 'Report tool usage to shared admin telemetry' },
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Simplify to bot checkout and use the real Stars icon'
 			},
 			{
-				scope: 'chart',
+				scope: 'general',
 				kind: 'added',
-				text: 'Rename charts to chart, add Area/Scatter and geo export'
+				text: 'Store usage and referrals in Postgres; merge duplicate env keys'
 			},
 			{
 				scope: 'general',
@@ -1366,95 +1457,268 @@ export const CHANGELOG: Release[] = [
 				text: 'Tell the MilitärNews story with animated TGStat section'
 			},
 			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Add error handling and correct the data API workdir'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Allow Google OAuth redirects, add error pages and next-flow'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Allow the Google redirect origin and rebuild the error page'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Avoid payload name shadowing in Newsmix POST handler'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Build the PTB application before adding handlers' },
+			{ scope: 'general', kind: 'fixed', text: 'Give the e2e server hook time to boot on runners' },
+			{ scope: 'general', kind: 'fixed', text: 'Issue roles at login and refresh stale sessions' },
+			{ scope: 'general', kind: 'fixed', text: 'Keep signed-in free users on the app gate' },
+			{ scope: 'general', kind: 'fixed', text: 'Keep the bot token out of auth-bot logs' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Normalize telemetry timestamps before aggregating'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Redraw the BlackedOut section sign' },
+			{ scope: 'general', kind: 'fixed', text: 'Remove the Telegram WebApp button' },
+			{ scope: 'general', kind: 'fixed', text: 'Update lockfile for the chart workspace rename' },
+			{ scope: 'newsmix', kind: 'added', text: 'Add public channel stats page' },
+			{
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Add related and similar channels with TGStat figures'
 			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Redraw the BlackedOut section sign'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Grant roles equally by email or Telegram id'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Animate incoming and outgoing citation flows'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Redraw the BlackedOut ampersand'
-			},
+			{ scope: 'newsmix', kind: 'added', text: 'Animate incoming and outgoing citation flows' },
+			{ scope: 'newsmix', kind: 'added', text: 'Integrate Newsmix as native SvelteKit routes' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Animate citation flows automatically' },
 			{
 				scope: 'newsmix',
 				kind: 'fixed',
-				text: 'Animate citation flows automatically'
+				text: 'Replace SQL proxy with concrete data API endpoints'
 			},
+			{ scope: 'viz', kind: 'fixed', text: 'Restore the collections migration in the backend' },
+			{ scope: 'chart', kind: 'added', text: 'Add column, heatmap and step chart modes' },
+			{ scope: 'chart', kind: 'added', text: 'Add pie mode and switch chart types with a select' },
 			{
 				scope: 'chart',
+				kind: 'added',
+				text: 'Rename charts to chart, add Area/Scatter and geo export'
+			},
+			{ scope: 'chart', kind: 'fixed', text: 'Remove settings gear from chart branding' }
+		]
+	},
+	{
+		date: '2026-11-28',
+		changes: [
+			{ scope: 'general', kind: 'added', text: 'Add channel citation network view' },
+			{ scope: 'general', kind: 'added', text: 'Add configurable admin watermarks' },
+			{ scope: 'general', kind: 'added', text: 'Add editable SVG export and real font digits' },
+			{ scope: 'general', kind: 'added', text: 'Add German umlauts and sharp s to BlackedOut' },
+			{ scope: 'general', kind: 'added', text: 'Add HTTP MCP server for geo drawings and charts' },
+			{ scope: 'general', kind: 'added', text: 'Add mock mode with throwaway PGlite database' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add profile, referrals and shared watermark settings'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add read-only asset downloads page' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add seven channels and refocus stats on the channels'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add Telegram and Google login to mn-sv' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Awesome visual workflow pipeline with step icons and animated track'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Checked spots, OSM/Overpass search, extra layers and 3D buildings'
+			},
+			{ scope: 'general', kind: 'added', text: 'Complete font coverage and add font selector' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Dedicated advert editor page and step-by-step creation'
+			},
+			{ scope: 'general', kind: 'added', text: 'Dedicated date-grouped changelog page' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Deeper manager analytics with ranges, deltas and breakdowns'
+			},
+			{ scope: 'general', kind: 'added', text: 'English URLs, site polish, and app icons' },
+			{ scope: 'general', kind: 'added', text: 'Gate paid apps by plan with a Pro daily quota' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Highlight code samples, polish ad previews, link Militär News'
+			},
+			{ scope: 'general', kind: 'added', text: 'In-app setup guide and /post command' },
+			{ scope: 'general', kind: 'added', text: 'Installable PWA with service worker caching' },
+			{ scope: 'general', kind: 'added', text: 'Link ptb-kit as a project with its own logo' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Marketplace, boosts, tracking IDs, A/B creatives and daily digest'
+			},
+			{ scope: 'general', kind: 'added', text: 'More brand logos' },
+			{ scope: 'general', kind: 'added', text: 'Move tg-nn in and add subscriber statistics' },
+			{ scope: 'general', kind: 'added', text: 'Open viz, geo and charts under site subpaths' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Paraglide i18n with browser locale and mn-sv dark theme'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Paraglide locales with browser detection and language setting'
+			},
+			{ scope: 'general', kind: 'added', text: 'Proxy the feed under /litfass via Vercel' },
+			{ scope: 'general', kind: 'added', text: 'Real Telegram channel avatars in the overview' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Restore radar, use brand fonts and verify Stars payments'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rethink UI with Lucide icons and Telegram sign-up'
+			},
+			{ scope: 'general', kind: 'added', text: 'Rounded app icon' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Separate Tools/Games sections, channel overview, TGStat stats, advertiser flow'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Settings, about and legal pages, Telegram theme and compact layout'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Stars payments, campaign stats, free-ad opt-in; simplify UI'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Stars plans, channel additions and history record'
+			},
+			{ scope: 'general', kind: 'added', text: 'Styled 404 and error pages' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'SvelteKit landing page, feed proxy and Telegram ad manager'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Telegram login page and 401 redirect for the manager'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Telegram theming, settings page with changelog, about page'
+			},
+			{ scope: 'general', kind: 'added', text: 'Use @militaernewskontakt as support contact' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Use real logos, move generator in and fix umlaut spacing'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Verified join tasks with non-skippable interstitials'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Video adverts from Telegram posts with modal/fullscreen interstitials'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Canonical URL is militaernews.vercel.app' },
+			{ scope: 'general', kind: 'fixed', text: 'Correct bottom-nav icon sizing' },
+			{ scope: 'general', kind: 'fixed', text: 'Guard the dev API origin in vite config' },
+			{ scope: 'general', kind: 'fixed', text: 'Keep Python sources out of the Vercel build' },
+			{
+				scope: 'general',
 				kind: 'fixed',
-				text: 'Remove settings gear from chart branding'
+				text: 'Keep tool logos icon-only and restore footer artwork'
 			},
-			{
-				scope: 'chart',
-				kind: 'added',
-				text: 'Add column, heatmap and step chart modes'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Redo home and about pages with footer and SEO tags'
-			},
-			{
-				scope: 'newsmix',
-				kind: 'added',
-				text: 'Add public channel stats page'
-			},
-			{
-				scope: 'chart',
-				kind: 'added',
-				text: 'Add pie mode and switch chart types with a select'
-			},
+			{ scope: 'general', kind: 'fixed', text: 'Prerender both pages without a fallback' },
+			{ scope: 'general', kind: 'fixed', text: 'Put config in the site root directory' },
+			{ scope: 'general', kind: 'fixed', text: 'Redraw the BlackedOut ampersand' },
+			{ scope: 'general', kind: 'fixed', text: 'Remove bun lint from the Vercel build command' },
 			{
 				scope: 'general',
+				kind: 'fixed',
+				text: 'Restore original logos and tighten charts/viz layouts'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Route /login to the prerendered page' },
+			{ scope: 'general', kind: 'fixed', text: 'Use site as the build root directory' },
+			{ scope: 'newsmix', kind: 'added', text: 'Move mix app in, add sources and brand masters' },
+			{ scope: 'viz', kind: 'added', text: 'Show origin and reposts for Max and admins' },
+			{ scope: 'geo', kind: 'added', text: 'Use MiniMap providers and add a licences page' },
+			{
+				scope: 'bots',
 				kind: 'added',
-				text: 'Add English-month date and time formatter'
+				text: 'Main menu, campaign stats, Stars and free-ad controls'
 			}
 		]
 	},
 	{
-		date: '2026-11-24',
-		title: 'Management bot, placements matched by content, styled adverts…',
+		date: '2026-11-27',
 		changes: [
+			{ scope: 'general', kind: 'added', text: 'English handbook, Apps section and site polish' }
+		]
+	},
+	{
+		date: '2026-11-24',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Brand: logos and social images in the radar look, from a small JSON config'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Brand: show the spammer dumped head first into the trash can'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'House adverts for web and Telegram bots from one JSON feed'
+			},
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Management bot, placements matched by content, styled adverts, stats, CI and landing page'
 			},
 			{
-				scope: 'bots',
-				kind: 'added',
-				text: 'German translation from res/strings, loaded with ptb-kit'
-			},
-			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Overview of the MilitärNews tools for editors and customers'
 			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Load daisyUI again so sheets, header and buttons get their surfaces; new radar icon'
-			},
+			{ scope: 'general', kind: 'added', text: 'Radar icons for Newsmix, viz and Tartaros' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Radar icons for Newsmix, viz and Tartaros'
+				text: 'Statistics endpoints for placements and for admin dashboards'
 			},
 			{
 				scope: 'general',
@@ -1463,54 +1727,46 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
+				kind: 'fixed',
+				text: 'Load daisyUI again so sheets, header and buttons get their surfaces; new radar icon'
+			},
+			{
+				scope: 'bots',
 				kind: 'added',
-				text: 'Brand: show the spammer dumped head first into the trash can'
+				text: 'German translation from res/strings, loaded with ptb-kit'
 			},
 			{
 				scope: 'bots',
 				kind: 'added',
 				text: "Handle commands and add an admin /set_cmd for the bot's profile and menu"
 			},
-			{
-				scope: 'bots',
-				kind: 'fixed',
-				text: 'Compare admin ids as unsigned Telegram ids'
-			}
+			{ scope: 'bots', kind: 'fixed', text: 'Compare admin ids as unsigned Telegram ids' }
 		]
 	},
 	{
 		date: '2026-11-12',
-		title: 'Route IT/cyber/AI posts to the IT is interesting topic channel',
 		changes: [
 			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Route IT/cyber/AI posts to the IT is interesting topic channel'
-			},
-			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'added',
 				text: 'Add /chats command that makes each collector account dump all its chats'
+			},
+			{
+				scope: 'bots',
+				kind: 'added',
+				text: 'Route IT/cyber/AI posts to the IT is interesting topic channel'
 			}
 		]
 	},
 	{
 		date: '2026-10-13',
-		title: 'Add collection selector to search UI',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add collection selector to search UI'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Add collection selector to search UI' }]
 	},
 	{
 		date: '2026-10-05',
-		title: 'Changes',
 		changes: [
 			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'fixed',
 				text: "Stop MyMemory 'auto' source error text from leaking into captions"
 			}
@@ -1518,10 +1774,9 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-10-01',
-		title: 'Add heartbeat watchdog to recover from silently wedged pyrogram…',
 		changes: [
 			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'fixed',
 				text: 'Add heartbeat watchdog to recover from silently wedged pyrogram clients'
 			}
@@ -1529,24 +1784,27 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-30',
-		title: 'Only allow image uploads',
 		changes: [
+			{ scope: 'general', kind: 'added', text: 'Ignore rustfs.env' },
+			{ scope: 'general', kind: 'added', text: 'Limit image uploads to 4 MB' },
+			{ scope: 'general', kind: 'added', text: 'Only allow image uploads' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Only allow image uploads'
+				text: 'Serve thumbnails from the api and import the legacy Qdrant collection'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Limit image uploads to 4 MB'
-			}
+			{ scope: 'general', kind: 'added', text: 'Switch to the viz-rs reverse search API' }
 		]
 	},
 	{
 		date: '2026-09-22',
-		title: 'Redesign search header, add image crop picker and result persistence',
 		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Declare color-scheme explicitly to stop browser auto-dark rewriting'
+			},
+			{ scope: 'general', kind: 'added', text: 'Force LF line endings for tracked text files' },
 			{
 				scope: 'general',
 				kind: 'added',
@@ -1555,23 +1813,9 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Add hero search state, fix panel theming, shrink crop uploads'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Declare color-scheme explicitly to stop browser auto-dark rewriting'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Remove the fabricated Backup button'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
 				text: 'Reinstate the Backup button using the real backup_msg_id field'
 			},
+			{ scope: 'general', kind: 'added', text: 'Remove the fabricated Backup button' },
 			{
 				scope: 'general',
 				kind: 'added',
@@ -1579,29 +1823,28 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
-				kind: 'added',
-				text: 'Force LF line endings for tracked text files'
+				kind: 'fixed',
+				text: 'Add hero search state, fix panel theming, shrink crop uploads'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Fix broken history-image fetch, actively self-update the service worker'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Fix stale service worker deploys, add upload size error, kill hero flash'
 			}
 		]
 	},
 	{
 		date: '2026-09-16',
-		title: 'Rearrange search header: type/collection top-left, history…',
 		changes: [
 			{
 				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix resnet34 weights never being mounted/loadable in the runtime container'
-			},
-			{
-				scope: 'general',
 				kind: 'added',
-				text: 'Rearrange search header: type/collection top-left, history top-right, date+search+button below'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Log the real cause behind AppError::Unknown instead of discarding it'
+				text: 'Add API-key auth, configurable CORS/Qdrant URL, Telegram post watcher'
 			},
 			{
 				scope: 'general',
@@ -1611,16 +1854,40 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Log the real cause behind AppError::Unknown instead of discarding it'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rearrange search header: type/collection top-left, history top-right, date+search+button below'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Redesign UI, hide backend behind server-side proxy, add Telegram Mini App support'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Fix resnet34 weights never being mounted/loadable in the runtime container'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Rewrite telegram.rs for grammers 0.10 (Codeberg), fix collection route/Dockerfile'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
 				text: 'Widen date range field and fix filename truncation'
 			}
 		]
 	},
 	{
 		date: '2026-09-15',
-		title: 'Preserve mediagroup grouping from collector to destination',
 		changes: [
 			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'fixed',
 				text: 'Preserve mediagroup grouping from collector to destination'
 			}
@@ -1628,173 +1895,170 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-09-13',
-		title: 'Repair broken translation fallback chain',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Repair broken translation fallback chain'
-			}
-		]
+		changes: [{ scope: 'bots', kind: 'fixed', text: 'Repair broken translation fallback chain' }]
 	},
 	{
 		date: '2026-09-11',
-		title: 'Add more LLM fallback models and a second Google Translate client',
 		changes: [
 			{
-				scope: 'general',
-				kind: 'fixed',
-				text: "Don't post untranslated English text when all translators fail"
-			},
-			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'added',
 				text: 'Add more LLM fallback models and a second Google Translate client'
+			},
+			{
+				scope: 'bots',
+				kind: 'fixed',
+				text: "Don't post untranslated English text when all translators fail"
 			}
 		]
 	},
 	{
 		date: '2026-09-09',
-		title: 'Replace nonexistent Message.giveaway_result with giveaway_completed',
 		changes: [
 			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'fixed',
 				text: 'Replace nonexistent Message.giveaway_result with giveaway_completed'
 			},
 			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Upsert posts instead of plain insert to avoid pkey conflicts'
-			},
-			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'fixed',
 				text: 'Represent pending posts with destination=NULL, not a fake channel'
+			},
+			{
+				scope: 'bots',
+				kind: 'fixed',
+				text: 'Stop logging full environment (leaked DB password, API keys)'
+			},
+			{
+				scope: 'bots',
+				kind: 'fixed',
+				text: 'Upsert posts instead of plain insert to avoid pkey conflicts'
 			}
 		]
 	},
 	{
+		date: '2026-09-08',
+		changes: [
+			{ scope: 'bots', kind: 'added', text: 'Report errors to the shared ptb-* Telegram log group' }
+		]
+	},
+	{
 		date: '2026-09-07',
-		title: 'Report errors to the shared ptb-* Telegram log group',
 		changes: [
 			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'fixed',
 				text: 'Startup crashes in collector/processor (never actually ran)'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Report errors to the shared ptb-* Telegram log group'
 			}
 		]
 	},
 	{
 		date: '2026-09-05',
-		title: 'Cascade translation fallbacks instead of trusting Google blindly',
 		changes: [
 			{
-				scope: 'general',
-				kind: 'fixed',
-				text: "Don't drop forwarded giveaways in collector"
-			},
-			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'fixed',
 				text: 'Cascade translation fallbacks instead of trusting Google blindly'
 			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Exclude forwarded messages from collector'
-			}
+			{ scope: 'bots', kind: 'fixed', text: "Don't drop forwarded giveaways in collector" },
+			{ scope: 'bots', kind: 'fixed', text: 'Exclude forwarded messages from collector' }
 		]
 	},
 	{
 		date: '2026-09-04',
-		title: 'Hide top toolbar on mobile, move its tools into the bottom sheet',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Mobile menu now a bottom sheet, no more blur over the menu itself'
-			},
+			{ scope: 'general', kind: 'added', text: 'Consolidate to a single database' },
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Hide top toolbar on mobile, move its tools into the bottom sheet'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'More tg styling'
-			},
+			{ scope: 'general', kind: 'added', text: 'More tg styling' },
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Wire up Sun button, drop Compass, add shadow-based time estimation'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Mobile menu now a bottom sheet, no more blur over the menu itself'
 			}
+		]
+	},
+	{
+		date: '2026-09-03',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'POST /api/render - chart config in, PNG image out'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'POST /api/render - marker coordinates in, PNG image out'
+			},
+			{ scope: 'general', kind: 'added', text: "Proxy ptb-suggest's newsmix data feed" },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Replace sharp with Bun.Image, bump dependencies, add per-item loading spinner to search results'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Revert: drop server-side /api/render, Puppeteer/Chromium not needed'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Dependency bump, some mapping fixes' }
 		]
 	},
 	{
 		date: '2026-04-29',
-		title: 'Add poll forwarding with source details to POLL_DESTINATION',
 		changes: [
 			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'added',
 				text: 'Add poll forwarding with source details to POLL_DESTINATION'
 			},
 			{
-				scope: 'general',
+				scope: 'bots',
+				kind: 'added',
+				text: 'Forward giveaways via backup channel to GIVEAWAY_DESTINATION'
+			},
+			{
+				scope: 'bots',
 				kind: 'added',
 				text: 'Forward polls via backup channel to POLL_DESTINATION'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Forward giveaways via backup channel to GIVEAWAY_DESTINATION'
-			}
+			{ scope: 'bots', kind: 'fixed', text: 'Db pool fixes' }
 		]
 	},
 	{
 		date: '2026-03-28',
-		title: 'Added telegram login',
 		changes: [
+			{ scope: 'general', kind: 'added', text: 'Added telegram login' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Added telegram login'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Telegram login with callback'
+				text: 'Implement Telegram login with callback and update user schema'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Integrate Telegram Web App SDK and initialization'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Dependency fix'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Lock cock'
-			}
+			{ scope: 'general', kind: 'added', text: 'Lock cock' },
+			{ scope: 'general', kind: 'added', text: 'Telegram login with callback' },
+			{ scope: 'general', kind: 'fixed', text: 'Dependency fix' }
 		]
 	},
 	{
 		date: '2026-03-15',
-		title: 'Enhance: Collector saves reply IDs, Processor supports MediaGroups…',
 		changes: [
 			{
-				scope: 'general',
+				scope: 'bots',
 				kind: 'added',
 				text: 'Enhance: Collector saves reply IDs, Processor supports MediaGroups, Replies and Extensions'
 			}
@@ -1802,98 +2066,26 @@ export const CHANGELOG: Release[] = [
 	},
 	{
 		date: '2026-03-11',
-		title: 'Integrate grouped maps from ptb-mn repository',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Integrate grouped maps from ptb-mn repository'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Correct marker positioning and add NASA EONET as free alternative'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Complete integration of all maps from ptb-mn repository'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Transform into professional OSINT geolocalization tool'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Replace invalid DaisyUI color classes (bg-base-900, bg-base-800, bg-base-700)'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Replace all DaisyUI base colors with Tailwind Slate palette'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Color change'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Icon fix'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Tofixed'
-			}
+			{ scope: 'general', kind: 'added', text: 'Color change' },
+			{ scope: 'general', kind: 'added', text: 'K' },
+			{ scope: 'general', kind: 'added', text: 'Mhm' },
+			{ scope: 'general', kind: 'added', text: 'Tofixed' },
+			{ scope: 'general', kind: 'added', text: 'Ugh' }
 		]
 	},
 	{
 		date: '2026-03-10',
-		title: 'Add StreetView, Leaflet, Infrastructure Search, Ruler and Checked…',
 		changes: [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Add StreetView, Leaflet, Infrastructure Search, Ruler and Checked Location status'
+				text: 'Add marker import/export, nato symbols and full-size map'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Implement advanced Leaflet mapping, area measurement, and PNG export'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix SSR issues in LeafletMap.svelte and add leaflet-geometryutil'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Replace direct Leaflet imports with Sveaflet to fix SSR window error'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: "Disable SSR to resolve 'window is not defined' error in Leaflet/Sveaflet"
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Use exact vite and svelte config from working doener-sv project'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Map visibility and initialization in LeafletMap.svelte'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Z-index, event handling and search markers'
+				text: 'Add marker placement and external data sources integration'
 			},
 			{
 				scope: 'general',
@@ -1903,12 +2095,44 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Synchronize map position across all views'
+				text: 'Add StreetView, Leaflet, Infrastructure Search, Ruler and Checked Location status'
 			},
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Add marker import/export, nato symbols and full-size map'
+				text: 'Complete integration of all maps from ptb-mn repository'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Enable google street view without api key via iframe embed'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Implement advanced Leaflet mapping, area measurement, and PNG export'
+			},
+			{ scope: 'general', kind: 'added', text: 'Integrate grouped maps from ptb-mn repository' },
+			{ scope: 'general', kind: 'added', text: 'Synchronize map position across all views' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Transform into professional OSINT geolocalization tool'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Correct marker positioning and add NASA EONET as free alternative'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: "Disable SSR to resolve 'window is not defined' error in Leaflet/Sveaflet"
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Fix SSR issues in LeafletMap.svelte and add leaflet-geometryutil'
 			},
 			{
 				scope: 'general',
@@ -1918,838 +2142,396 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Set map containers to lowest z-index layer'
+				text: 'Map visibility and initialization in LeafletMap.svelte'
 			},
 			{
 				scope: 'general',
-				kind: 'added',
-				text: 'Add marker placement and external data sources integration'
-			}
+				kind: 'fixed',
+				text: 'Replace all DaisyUI base colors with Tailwind Slate palette'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Replace direct Leaflet imports with Sveaflet to fix SSR window error'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Replace invalid DaisyUI color classes (bg-base-900, bg-base-800, bg-base-700)'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Set map containers to lowest z-index layer' },
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Tile url syntax and refactor UI for max map space'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Use exact vite and svelte config from working doener-sv project'
+			},
+			{ scope: 'general', kind: 'fixed', text: 'Z-index, event handling and search markers' }
 		]
 	},
 	{
 		date: '2026-03-04',
-		title: 'Add line charts',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Add line charts'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Table for inputs'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Datatypes for table cells'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Using icons instead of emojis'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Making chart cleaner'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Editing table cells'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixing cell editing'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'More fixes'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Ui simplifications'
-			}
+			{ scope: 'general', kind: 'added', text: 'Add line charts' },
+			{ scope: 'general', kind: 'added', text: 'Datatypes for table cells' },
+			{ scope: 'general', kind: 'added', text: 'Editing table cells' },
+			{ scope: 'general', kind: 'added', text: 'Fixing cell editing' },
+			{ scope: 'general', kind: 'added', text: 'Making chart cleaner' },
+			{ scope: 'general', kind: 'added', text: 'Table for inputs' },
+			{ scope: 'general', kind: 'added', text: 'Ui simplifications' }
 		]
 	},
 	{
 		date: '2026-02-23',
-		title: 'Apply .gitattributes normalization (LF line endings)',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixing keys for loops'
-			},
 			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Apply .gitattributes normalization (LF line endings)'
 			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Keys for loops'
-			}
+			{ scope: 'general', kind: 'added', text: 'Fixing keys for loops' },
+			{ scope: 'general', kind: 'added', text: 'Keys for loops' }
 		]
 	},
 	{
 		date: '2026-01-16',
-		title: 'Llm based routing',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Llm based routing'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Performance improvements'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Additional logging'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Avoid cpation length errors'
-			}
+			{ scope: 'bots', kind: 'added', text: 'Additional logging' },
+			{ scope: 'bots', kind: 'added', text: 'Avoid cpation length errors' },
+			{ scope: 'bots', kind: 'added', text: 'Llm based routing' },
+			{ scope: 'bots', kind: 'added', text: 'Wtf?' },
+			{ scope: 'bots', kind: 'fixed', text: 'Performance improvements' }
 		]
 	},
 	{
 		date: '2026-01-15',
-		title: 'Source extraction',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Source extraction'
-			}
-		]
+		changes: [{ scope: 'bots', kind: 'added', text: 'Source extraction' }]
 	},
 	{
 		date: '2025-12-03',
-		title: 'Removing files if not needed anymore',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixing file uploads'
-			},
+			{ scope: 'general', kind: 'added', text: 'Avatars for pending and submission' },
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Removing files if not needed anymore'
+				text: 'Files upload for diting, fixing schemas to either go for invite or username'
 			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix import'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Avatars for pending and submission'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Toggle favorite'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Sharing'
-			}
+			{ scope: 'general', kind: 'added', text: 'Fixing file uploads' },
+			{ scope: 'general', kind: 'added', text: 'Removing files if not needed anymore' },
+			{ scope: 'general', kind: 'added', text: 'Sharing' },
+			{ scope: 'general', kind: 'added', text: 'Toggle favorite' },
+			{ scope: 'general', kind: 'fixed', text: 'Fix import' }
 		]
 	},
 	{
 		date: '2025-12-02',
-		title: 'Adding bloats, loading public avatar',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Adding bloats, loading public avatar'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Adding bloats, loading public avatar' }]
 	},
 	{
 		date: '2025-12-01',
-		title: 'Editing and submitting channels',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Editing and submitting channels'
-			}
+			{ scope: 'general', kind: 'added', text: 'Auth' },
+			{ scope: 'general', kind: 'added', text: 'Editing and submitting channels' }
 		]
 	},
 	{
 		date: '2025-11-24',
-		title: 'Adding meta pages',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Adding meta pages'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Adding meta pages' }]
 	},
 	{
 		date: '2025-11-18',
-		title: 'Making it pwa',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Making it pwa'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Make this a pwa'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Using drizzle now'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'More tasteful ui'
-			}
+			{ scope: 'general', kind: 'added', text: 'Make this a pwa' },
+			{ scope: 'general', kind: 'added', text: 'Making it pwa' },
+			{ scope: 'general', kind: 'added', text: 'More tasteful ui' },
+			{ scope: 'general', kind: 'added', text: 'Using drizzle now' }
 		]
 	},
 	{
 		date: '2025-11-17',
-		title: '/refresh',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: '/refresh'
-			}
-		]
+		changes: [{ scope: 'bots', kind: 'added', text: 'Add /refresh' }]
 	},
 	{
 		date: '2025-11-12',
-		title: 'Making it a pwa',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Making it a pwa'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying better drag on mobile'
-			}
+			{ scope: 'general', kind: 'added', text: 'Making it a pwa' },
+			{ scope: 'general', kind: 'added', text: 'Trying better drag on mobile' },
+			{ scope: 'general', kind: 'fixed', text: 'Fix?' }
 		]
 	},
 	{
 		date: '2025-11-10',
-		title: 'Adding pytube dependency',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Adding pytube dependency'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Using locks for mssage processing'
-			}
+			{ scope: 'bots', kind: 'added', text: 'Adding db cache' },
+			{ scope: 'bots', kind: 'added', text: 'Using locks for mssage processing' }
 		]
 	},
 	{
 		date: '2025-11-08',
-		title: 'First commit',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'First commit'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Export works'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Cuatomizable legend colors'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'More padding to right'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Background fix'
-			}
+			{ scope: 'general', kind: 'added', text: 'Cuatomizable legend colors' },
+			{ scope: 'general', kind: 'added', text: 'Export works' },
+			{ scope: 'general', kind: 'added', text: 'More padding to right' },
+			{ scope: 'general', kind: 'fixed', text: 'Background fix' }
 		]
 	},
 	{
+		date: '2025-10-09',
+		changes: [{ scope: 'general', kind: 'added', text: 'A' }]
+	},
+	{
 		date: '2025-09-25',
-		title: 'Nicer ui',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Nicer ui'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'PRETTIER'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Pretty'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix height'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Heeight fix'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Search without debounce'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Meh select'
-			}
+			{ scope: 'general', kind: 'added', text: 'Meh select' },
+			{ scope: 'general', kind: 'added', text: 'Nicer ui' },
+			{ scope: 'general', kind: 'added', text: 'Pretty' },
+			{ scope: 'general', kind: 'added', text: 'Search without debounce' },
+			{ scope: 'general', kind: 'added', text: 'Use db' },
+			{ scope: 'general', kind: 'fixed', text: 'Fix height' },
+			{ scope: 'general', kind: 'fixed', text: 'Heeight fix' }
 		]
 	},
 	{
 		date: '2025-09-24',
-		title: 'Trying',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying'
-			}
-		]
-	},
-	{
-		date: '2025-08-25',
-		title: 'First commit',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'First commit'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Trying' }]
 	},
 	{
 		date: '2025-08-18',
-		title: 'Mobile nav',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Mobile nav'
-			}
+			{ scope: 'general', kind: 'added', text: 'Fab' },
+			{ scope: 'general', kind: 'added', text: 'Hhm' },
+			{ scope: 'general', kind: 'added', text: 'Mobile nav' },
+			{ scope: 'general', kind: 'added', text: 'Ups' }
 		]
 	},
 	{
 		date: '2025-07-28',
-		title: 'Search works',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Search works'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Search works' }]
 	},
 	{
 		date: '2025-07-27',
-		title: 'FUCK SUPERFORMS',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'FUCK SUPERFORMS'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Needs more fixing aaaaaaaaa'
-			}
+			{ scope: 'general', kind: 'added', text: 'FUCK SUPERFORMS' },
+			{ scope: 'general', kind: 'added', text: 'Needs more fixing aaaaaaaaa' }
 		]
 	},
 	{
 		date: '2025-07-26',
-		title: 'Img as base64',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Img as base64'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Initial'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Fiddle'
-			}
+			{ scope: 'general', kind: 'added', text: 'Fiddle' },
+			{ scope: 'general', kind: 'added', text: 'Img as base64' },
+			{ scope: 'general', kind: 'added', text: 'Querying dates, tags' }
 		]
 	},
 	{
 		date: '2025-07-25',
-		title: 'Random ui fun',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Random ui fun'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Random ui fun' }]
 	},
 	{
 		date: '2025-07-19',
-		title: 'Saving state',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fix icons'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Saving state'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Fuc this'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Capture screen'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Export, but sadly without iframe'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Cookie banner'
-			}
+			{ scope: 'general', kind: 'added', text: 'Capture screen' },
+			{ scope: 'general', kind: 'added', text: 'Clr' },
+			{ scope: 'general', kind: 'added', text: 'Cookie banner' },
+			{ scope: 'general', kind: 'added', text: 'Export, but sadly without iframe' },
+			{ scope: 'general', kind: 'added', text: 'Fixies' },
+			{ scope: 'general', kind: 'added', text: 'Fuc this' },
+			{ scope: 'general', kind: 'added', text: 'Idk' },
+			{ scope: 'general', kind: 'added', text: 'Migrate to vercel' },
+			{ scope: 'general', kind: 'added', text: 'Saving state' },
+			{ scope: 'general', kind: 'added', text: 'Switching mapds' }
 		]
 	},
 	{
 		date: '2025-07-18',
-		title: 'First commit',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'First commit'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Legend'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Playing'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Needs cleanup'
-			},
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixies'
-			},
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Switching mapds'
-			}
+			{ scope: 'general', kind: 'added', text: 'First commit' },
+			{ scope: 'general', kind: 'added', text: 'Legend' },
+			{ scope: 'general', kind: 'added', text: 'Playing' }
 		]
 	},
 	{
 		date: '2025-06-26',
-		title: 'Trying to figure out why it does not run',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying to figure out why it does not run'
-			}
+			{ scope: 'bots', kind: 'added', text: 'Trying to figure out why it does not run' },
+			{ scope: 'bots', kind: 'fixed', text: 'Fix db' }
 		]
 	},
 	{
 		date: '2025-06-25',
-		title: 'Migrate to asyncpg',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Migrate to asyncpg'
-			}
-		]
-	},
-	{
-		date: '2025-06-12',
-		title: 'Fixes?',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixes?'
-			}
-		]
+		changes: [{ scope: 'bots', kind: 'added', text: 'Migrate to asyncpg' }]
 	},
 	{
 		date: '2025-06-09',
-		title: 'Migrating to podman',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Migrating to podman'
-			}
-		]
+		changes: [{ scope: 'bots', kind: 'added', text: 'Migrating to podman' }]
+	},
+	{
+		date: '2025-06-08',
+		changes: [{ scope: 'general', kind: 'fixed', text: 'Fixes' }]
 	},
 	{
 		date: '2025-05-09',
-		title: 'Works locally now',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Works locally now'
-			}
-		]
-	},
-	{
-		date: '2025-05-08',
-		title: 'Fun with podman',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Fun with podman'
-			}
-		]
-	},
-	{
-		date: '2025-05-02',
-		title: 'Fun with podman',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Fun with podman'
-			}
+			{ scope: 'general', kind: 'added', text: 'Play with frontend podman' },
+			{ scope: 'general', kind: 'added', text: 'Trying frontend' },
+			{ scope: 'general', kind: 'added', text: 'Works locally now' }
 		]
 	},
 	{
 		date: '2025-05-01',
-		title: 'Fun with podman',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Fun with podman'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Fun with podman' }]
 	},
 	{
-		date: '2025-02-17',
-		title: 'Trying to change form',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying to change form'
-			}
-		]
+		date: '2025-04-12',
+		changes: [{ scope: 'general', kind: 'added', text: 'Moving to docker' }]
 	},
 	{
 		date: '2025-02-16',
-		title: 'Trying to change form',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying to change form'
-			}
+			{ scope: 'general', kind: 'added', text: 'Fixing frontend' },
+			{ scope: 'general', kind: 'added', text: 'Trying to change form' }
 		]
 	},
 	{
 		date: '2025-02-14',
-		title: 'Extracting from tg',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Extracting from tg'
-			}
+			{ scope: 'general', kind: 'added', text: 'Adding frontend' },
+			{ scope: 'general', kind: 'added', text: 'Extracting from tg' }
+		]
+	},
+	{
+		date: '2025-02-12',
+		changes: [
+			{ scope: 'general', kind: 'added', text: 'Qdrant kinda works' },
+			{ scope: 'general', kind: 'added', text: 'Qdrant works' }
 		]
 	},
 	{
 		date: '2025-02-11',
-		title: 'Resnet34',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Resnet34'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Resnet34' }]
 	},
 	{
-		date: '2024-10-26',
-		title: 'Handling joining',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Handling joining'
-			}
-		]
+		date: '2024-10-27',
+		changes: [{ scope: 'general', kind: 'added', text: 'Handling joining' }]
 	},
 	{
 		date: '2024-08-26',
-		title: 'Handling abbreviations',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Handling abbreviations'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Handling abbreviations' }]
 	},
 	{
 		date: '2024-07-05',
-		title: 'Handling is_spread',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Handling is_spread'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Handling is_spread' }]
 	},
 	{
 		date: '2024-06-03',
-		title: 'Switching to pyrogram fork',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Switching to pyrogram fork'
-			}
-		]
-	},
-	{
-		date: '2024-06-02',
-		title: 'Trying to fix',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying to fix'
-			}
+			{ scope: 'general', kind: 'added', text: 'Minor' },
+			{ scope: 'general', kind: 'added', text: 'Simplifying db' },
+			{ scope: 'general', kind: 'added', text: 'Switching to pyrogram fork' }
 		]
 	},
 	{
 		date: '2024-05-30',
-		title: 'Trying to fix',
+		changes: [{ scope: 'general', kind: 'fixed', text: 'Trying to fix' }]
+	},
+	{
+		date: '2023-04-18',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Trying to fix'
-			}
+			{ scope: 'general', kind: 'fixed', text: 'Fix -- but somehow DB doesnt quite owkr anymore?' }
 		]
 	},
 	{
 		date: '2023-04-16',
-		title: 'Still not perfect, but should work now',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Still not perfect, but should work now'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Still not perfect, but should work now' }]
+	},
+	{
+		date: '2023-04-15',
+		changes: [{ scope: 'general', kind: 'fixed', text: 'Fixes, refactoring' }]
 	},
 	{
 		date: '2023-04-10',
-		title: 'Initial',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Initial'
-			}
-		]
-	},
-	{
-		date: '2023-03-15',
-		title: 'Needs fix for emoji',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Needs fix for emoji'
-			}
+			{ scope: 'general', kind: 'added', text: 'Initial' },
+			{ scope: 'general', kind: 'added', text: 'Using secrets now' }
 		]
 	},
 	{
 		date: '2023-03-09',
-		title: 'More fixes',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'More fixes'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'fixed', text: 'More fixes' }]
 	},
 	{
 		date: '2023-03-08',
-		title: 'Needs fix for emoji',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Needs fix for emoji'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'fixed', text: 'Needs fix for emoji' }]
 	},
 	{
 		date: '2023-03-01',
-		title: 'Fixing a couple things',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'fixed',
-				text: 'Fixing a couple things'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Fixing a couple things' }]
 	},
 	{
 		date: '2023-02-28',
-		title: 'Added destinations, improved multiaccounting',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Added destinations, improved multiaccounting'
-			}
+			{ scope: 'general', kind: 'added', text: 'Added destinations, improved multiaccounting' }
 		]
+	},
+	{
+		date: '2023-02-27',
+		changes: [{ scope: 'general', kind: 'fixed', text: 'Fix crawl' }]
+	},
+	{
+		date: '2023-02-26',
+		changes: [{ scope: 'general', kind: 'fixed', text: 'Fix, militarnij crawl' }]
+	},
+	{
+		date: '2023-02-22',
+		changes: [{ scope: 'general', kind: 'fixed', text: 'Fix, trying militarnij crawl' }]
 	},
 	{
 		date: '2022-07-25',
-		title: 'Users by id',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Users by id'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Users by id' }]
 	},
 	{
 		date: '2022-07-22',
-		title: 'Cnnot bind - address already in use',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Cnnot bind - address already in use'
-			}
+			{ scope: 'general', kind: 'added', text: 'Cnnot bind - address already in use' },
+			{ scope: 'general', kind: 'added', text: 'Create rust.yml' },
+			{ scope: 'general', kind: 'added', text: 'Docker fiddling' },
+			{ scope: 'general', kind: 'added', text: 'Removed webhook' }
+		]
+	},
+	{
+		date: '2022-07-21',
+		changes: [
+			{ scope: 'general', kind: 'added', text: 'Fiddling' },
+			{ scope: 'general', kind: 'added', text: 'Server + bot work locally' },
+			{ scope: 'general', kind: 'added', text: 'Webhook locally' }
 		]
 	},
 	{
 		date: '2022-07-11',
-		title: 'Should work now',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Should work now'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Should work now' }]
 	},
 	{
 		date: '2022-07-10',
-		title: 'Base structure works',
 		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Base structure works'
-			}
+			{ scope: 'general', kind: 'added', text: 'Base structure works' },
+			{ scope: 'general', kind: 'added', text: 'Webhook not functional yet' }
 		]
 	},
 	{
 		date: '2022-07-09',
-		title: 'Tartaros-Telegram',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Tartaros-Telegram'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Tartaros-Telegram' }]
 	},
 	{
 		date: '2022-07-06',
-		title: 'Actix works',
-		changes: [
-			{
-				scope: 'general',
-				kind: 'added',
-				text: 'Actix works'
-			}
-		]
+		changes: [{ scope: 'general', kind: 'added', text: 'Actix works' }]
+	},
+	{
+		date: '2022-07-03',
+		changes: [{ scope: 'general', kind: 'added', text: 'Initial commit' }]
 	}
 ];
 
