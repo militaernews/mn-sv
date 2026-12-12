@@ -10,6 +10,7 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { startPrefs } from '#lib/prefs.svelte.js';
 	import { startTelegram } from '#lib/telegram.js';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let { children } = $props();
 
@@ -87,10 +88,19 @@
 
 <SiteRail />
 
+<a
+	href="#main"
+	class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[var(--accent-ink)]"
+	onclick={() => document.getElementById('main')?.focus()}>{m.skipToContent()}</a
+>
+
 <div class="lg:pl-[var(--rail-width)]">
 	<SiteHeader />
 
-	{@render children()}
+	<!-- The skip link's target; focusable so keyboard users land here. -->
+	<div id="main" tabindex="-1" class="outline-none">
+		{@render children()}
+	</div>
 </div>
 
 <InstallHint />
