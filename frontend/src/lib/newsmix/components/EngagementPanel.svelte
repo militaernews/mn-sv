@@ -115,6 +115,28 @@
 		hover = points.length > 1 ? Math.round(ratio * (points.length - 1)) : 0;
 	}
 
+	/** Arrow keys walk the points, Home/End jump, Escape clears. */
+	function onChartKey(event: KeyboardEvent) {
+		if (!points.length) return;
+		const at = hover ?? points.length - 1;
+		let next: number | null = at;
+		if (event.key === 'ArrowLeft') next = Math.max(0, at - 1);
+		else if (event.key === 'ArrowRight') next = Math.min(points.length - 1, at + 1);
+		else if (event.key === 'Home') next = 0;
+		else if (event.key === 'End') next = points.length - 1;
+		else if (event.key === 'Escape') next = null;
+		else return;
+		event.preventDefault();
+		hover = next;
+	}
+
+	/** What the focused point reads as, for screen readers. */
+	const hoverText = $derived(
+		hovered && hover != null
+			? `${dateLabel(hovered.start)}: ${short[metric]()} ${pct(hovered[metric])}`
+			: undefined
+	);
+
 	const chartLabel = $derived(
 		defined.length
 			? m.nmEngChartLabel({
@@ -228,11 +250,19 @@
 						>
 					{/each}
 					<div
-						class="relative h-44 touch-pan-y"
-						role="presentation"
+						class="relative h-44 touch-pan-y focus:outline-none"
+						role="slider"
+						aria-label={chartLabel}
+						aria-valuemin="0"
+						aria-valuemax={Math.max(0, points.length - 1)}
+						aria-valuenow={hover ?? points.length - 1}
+						aria-valuetext={hoverText}
+						tabindex="0"
 						onpointermove={track}
 						onpointerdown={track}
 						onpointerleave={() => (hover = null)}
+						onkeydown={onChartKey}
+						onblur={() => (hover = null)}
 					>
 						<svg
 							viewBox="0 0 300 100"
