@@ -17,7 +17,7 @@ use grammers_client::{tl, Client, SenderPool};
 use grammers_session::storages::SqliteSession;
 use tokio::sync::{mpsc, Mutex, RwLock};
 
-use crate::logic::{invite_hashes, media_kind, ChatEntry, ChatKind, HistoryItem, Rich, Style};
+use crate::logic::{invite_hashes, media_kind_in, ChatEntry, ChatKind, HistoryItem, Rich, Style};
 
 /// Updates buffered while the listener is busy forwarding.
 const UPDATE_QUEUE: usize = 10_000;
@@ -161,17 +161,20 @@ pub fn history_item(message: &tl::enums::Message) -> Option<HistoryItem> {
             let reactions = m.reactions.as_ref().map(|tl::enums::MessageReactions::Reactions(r)| {
                 r.results.iter().map(|tl::enums::ReactionCount::Count(c)| i64::from(c.count)).sum()
             });
-            // Photos are images; everything else is classified by a document's mime type.
-            let (photo, mime) = match m.media.as_ref() {
-                Some(tl::enums::MessageMedia::Photo(_)) => (true, None),
-                Some(tl::enums::MessageMedia::Document(media)) => (
-                    false,
-                    match media.document.as_ref() {
-                        Some(tl::enums::Document::Document(doc)) => Some(doc.mime_type.as_str()),
+            // Photos are images, animations (GIFs) their own kind, the rest by mime type.
+            let (photo, animated, mime) = match m.media.as_ref() {
+                Some(tl::enums::MessageMedia::Photo(_)) => (true, false, None),
+                Some(tl::enums::MessageMedia::Document(media)) => {
+                    let doc = match media.document.as_ref() {
+                        Some(tl::enums::Document::Document(doc)) => Some(doc),
                         _ => None,
-                    },
-                ),
-                _ => (false, None),
+                    };
+                    let animated = doc
+                        .map(|doc| doc.attributes.iter().any(|attr| matches!(attr, tl::enums::DocumentAttribute::Animated)))
+                        .unwrap_or(false);
+                    (false, animated, doc.map(|doc| doc.mime_type.as_str()))
+                }
+                _ => (false, false, None),
             };
             Some(HistoryItem {
                 id: m.id,
@@ -185,7 +188,7 @@ pub fn history_item(message: &tl::enums::Message) -> Option<HistoryItem> {
                 forwards: m.forwards,
                 reactions,
                 invites,
-                media: media_kind(photo, false, mime),
+                media: media_kind_in(photo, false, mime, animated),
             })
         }
     }
