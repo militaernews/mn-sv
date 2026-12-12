@@ -40,10 +40,11 @@
 	// ── Fonts and images, loaded once and reused for previews and exports.
 
 	type FontId = 'hp' | 'blackout' | 'noto';
+	// The server unpacks the shipped woff2 into a TTF: opentype.js cannot parse woff2.
 	const FONTS: Record<FontId, { file: string; mime: string }> = {
-		hp: { file: 'HPSimplified.woff2', mime: 'font/woff2' },
-		blackout: { file: 'BlackedOut-Regular.woff2', mime: 'font/woff2' },
-		noto: { file: 'NotoSans-Regular.woff2', mime: 'font/woff2' }
+		hp: { file: '/api/brand/font/hp', mime: 'font/ttf' },
+		blackout: { file: '/api/brand/font/blackout', mime: 'font/ttf' },
+		noto: { file: '/api/brand/font/noto', mime: 'font/ttf' }
 	};
 	const fontCache = new Map<FontId, Promise<ArrayBuffer | null>>();
 	let loadedFonts = $state<Partial<Record<FontId, ArrayBuffer>>>({});
@@ -51,7 +52,7 @@
 	function loadFont(id: FontId): Promise<ArrayBuffer | null> {
 		let pending = fontCache.get(id);
 		if (!pending) {
-			pending = fetch(`/fonts/${FONTS[id].file}`)
+			pending = fetch(FONTS[id].file)
 				.then((response) => (response.ok ? response.arrayBuffer() : null))
 				.then((buffer) => {
 					if (buffer) loadedFonts = { ...loadedFonts, [id]: buffer };
@@ -1043,7 +1044,7 @@
 							<span class="text-xs text-[var(--muted)]">{file.description}</span>
 						</div>
 						<a
-							class="btn btn-square btn-ghost btn-sm ml-auto"
+							class="btn ml-auto btn-square btn-ghost btn-sm"
 							href={`/brand/${file.name}`}
 							download
 							aria-label="{s('brandDownload')}: {file.name}"
