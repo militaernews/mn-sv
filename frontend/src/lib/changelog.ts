@@ -51,6 +51,11 @@ export const CHANGELOG: Release[] = [
 		title: 'A live feed',
 		changes: [
 			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The stats activity chart has time ranges from 24 hours to all time; Pro passes stay on 24h, 7d and 30d.'
+			},
+			{
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Channel pages show a post history: edited and deleted posts keep the content they had before.'

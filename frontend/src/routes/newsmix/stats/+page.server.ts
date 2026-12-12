@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import { channelHistory, engagementRanking, overview } from '#lib/server/newsmix/newsmixApi.js';
+import { RANGE_DAYS, rangeFrom, rangesFor } from '#lib/ranges.js';
 
 /** The engagement ranking, or an empty one when it cannot be read. */
 async function ranking() {
@@ -21,18 +22,33 @@ function history() {
 	});
 }
 
-/** Aggregates only, so one cached copy serves every viewer. */
-export const load: PageServerLoad = async () => {
+/** Aggregates only, so one cached copy per range serves every viewer. */
+export const load: PageServerLoad = async ({ url, locals }) => {
+	const plan = locals.viewer.pass?.plan ?? null;
+	const range = rangeFrom(url.searchParams.get('range'), plan);
+	const days = RANGE_DAYS[range];
 	const [engagement, months] = await Promise.all([ranking(), history()]);
 	try {
+		const figures = await cached(`newsmix:overview:${days}`, { ttlMs: 600_000 }, () =>
+			overview(days)
+		);
 		return {
-			overview: await cached('newsmix:overview', { ttlMs: 600_000 }, overview),
+			overview: figures,
 			engagement,
 			history: months,
+			range,
+			options: rangesFor(plan),
 			loadError: false
 		};
 	} catch (error) {
 		logError('newsmix stats page: overview', error);
-		return { overview: null, engagement, history: months, loadError: true };
+		return {
+			overview: null,
+			engagement,
+			history: months,
+			range,
+			options: rangesFor(plan),
+			loadError: true
+		};
 	}
 };
