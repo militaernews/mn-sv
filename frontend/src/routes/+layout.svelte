@@ -4,6 +4,7 @@
 	import { beforeNavigate, onNavigate } from '$app/navigation';
 	import { navigating, page, updated } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import SiteRail from '#lib/SiteRail.svelte';
 	import CommandPalette from '#lib/CommandPalette.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -84,9 +85,13 @@
 	<div class="nav-progress-fill"></div>
 </div>
 
-<SiteHeader />
+<SiteRail />
 
-{@render children()}
+<div class="lg:pl-[var(--rail-width)]">
+	<SiteHeader />
+
+	{@render children()}
+</div>
 
 <InstallHint />
 <CommandPalette />

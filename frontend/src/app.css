@@ -158,6 +158,10 @@ h3,
 	color-scheme: light;
 }
 
+:root {
+	--rail-width: 4.5rem;
+}
+
 /* Newsmix palette (communities, score bars, history strips), stepped for light and dark. */
 :root {
 	--nm-c1: #257de0;

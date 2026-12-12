@@ -132,7 +132,10 @@
 				? 'py-1.5'
 				: 'py-2.5'}"
 		>
-			<a href="/" class="mr-3 flex items-center gap-2.5 font-extrabold text-[var(--strong)]">
+			<a
+				href="/"
+				class="mr-3 flex items-center gap-2.5 font-extrabold text-[var(--strong)] lg:hidden"
+			>
 				<LoadingImage
 					src="/img/channels/MilitaerNews.webp"
 					alt=""
@@ -143,7 +146,7 @@
 				<span class="text-sm sm:text-base">MilitärNews</span>
 			</a>
 
-			<nav class="hidden items-center gap-0.5 md:flex" aria-label={m.navMenu()}>
+			<nav class="hidden items-center gap-0.5 md:flex lg:hidden" aria-label={m.navMenu()}>
 				<div class="relative" bind:this={toolsMenu}>
 					<button
 						type="button"
