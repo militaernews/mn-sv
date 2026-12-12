@@ -273,12 +273,16 @@ pub struct HistoryItem {
     pub reactions: Option<i64>,
     /// Invite link hashes in the text and in its hidden text-link URLs.
     pub invites: Vec<String>,
+    /// What the post carries: text, an image or a video.
+    pub media: MediaKind,
 }
 
 /// Views, reactions and forwards of a channel post.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reading {
     pub forward: bool,
+    /// What the post carries: text, an image or a video.
+    pub media: MediaKind,
     /// The first TEXT_LIMIT characters of the text or caption.
     pub text: String,
     pub message_id: i64,
@@ -286,6 +290,41 @@ pub struct Reading {
     pub views: i32,
     pub reactions: i32,
     pub forwards: i32,
+}
+
+/// What a post carries, for the history chart's colours.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MediaKind {
+    #[default]
+    Text,
+    Image,
+    Video,
+}
+
+impl MediaKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Image => "image",
+            Self::Video => "video",
+        }
+    }
+}
+
+/// What a post carries from what the message shows: photos win, then videos,
+/// then a document's mime type. Pure.
+pub fn media_kind(photo: bool, video: bool, mime: Option<&str>) -> MediaKind {
+    if photo {
+        return MediaKind::Image;
+    }
+    if video {
+        return MediaKind::Video;
+    }
+    match mime {
+        Some(mime) if mime.starts_with("video/") => MediaKind::Video,
+        Some(mime) if mime.starts_with("image/") => MediaKind::Image,
+        _ => MediaKind::Text,
+    }
 }
 
 /// The engagement reading of a post, or `None` for service messages and posts without a view count.
@@ -296,6 +335,7 @@ pub fn reading(item: &HistoryItem) -> Option<Reading> {
     let views = item.views?;
     Some(Reading {
         forward: item.forwarded || item.forward_from.is_some(),
+        media: item.media,
         text: truncate(&item.text, TEXT_LIMIT),
         message_id: i64::from(item.id),
         posted_at: item.date,
@@ -410,7 +450,7 @@ pub fn chats_caption(account: &str, user_id: i64, entries: &[ChatEntry], premium
     let free = limit as i64 - used as i64;
     let warning = if free < MIN_FREE_SLOTS as i64 { format!(" ⚠️ below minimum of {MIN_FREE_SLOTS}") } else { String::new() };
     Rich::default().styled(Style::Bold, account).plain(&format!(
-        " ({user_id}): {} chats\n{} channels, {} supergroups, {} groups, {} private, {} bots\nSlots: {used}/{limit} used, {free} free{warning}\n{sources} tg-nn sources, {active} active",
+        " ({user_id}): {} chats\n{} channels, {} supergroups, {} groups, {} private, {} bots\nSlots: {used}/{limit} used, {free} free{warning}\n{sources} Newsmix sources, {active} active",
         entries.len(),
         count(ChatKind::Channel),
         count(ChatKind::Supergroup),
@@ -459,6 +499,21 @@ pub fn backfill_floor(now: i64, days: f64, since: Option<&str>) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn media_kinds_follow_photos_videos_and_mime_types() {
+        use super::{media_kind, MediaKind};
+        assert_eq!(media_kind(true, false, None), MediaKind::Image);
+        assert_eq!(media_kind(false, true, None), MediaKind::Video);
+        assert_eq!(media_kind(false, false, Some("video/mp4")), MediaKind::Video);
+        assert_eq!(media_kind(false, false, Some("image/png")), MediaKind::Image);
+        assert_eq!(media_kind(false, false, Some("application/pdf")), MediaKind::Text);
+        assert_eq!(media_kind(false, false, None), MediaKind::Text);
+        // A photo wins over a stray mime type.
+        assert_eq!(media_kind(true, false, Some("video/mp4")), MediaKind::Image);
+        assert_eq!(MediaKind::Image.as_str(), "image");
+        assert_eq!(MediaKind::default(), MediaKind::Text);
+    }
 
     #[test]
     fn backfill_horizon_reads_everything_by_default() {
@@ -613,7 +668,7 @@ mod tests {
         };
         assert_eq!(
             reading(&post),
-            Some(Reading { forward: false, text: "Hello".into(), message_id: 7, posted_at: date, views: 120, reactions: 7, forwards: 5 })
+            Some(Reading { forward: false, media: MediaKind::Text, text: "Hello".into(), message_id: 7, posted_at: date, views: 120, reactions: 7, forwards: 5 })
         );
         let forwarded = HistoryItem { text: "x".repeat(1500), forward_from: Some(-1001), ..post.clone() };
         let forwarded = reading(&forwarded).unwrap();
@@ -664,7 +719,7 @@ mod tests {
         let entries: Vec<ChatEntry> = (0..495).map(|i| ChatEntry::new(-i - 1, ChatKind::Channel)).collect();
         let caption = chats_caption("acc", 1, &entries, false, 3, 2);
         assert!(caption.text.contains("Slots: 495/500 used, 5 free ⚠️ below minimum of 10"));
-        assert!(caption.text.ends_with("3 tg-nn sources, 2 active"));
+        assert!(caption.text.ends_with("3 Newsmix sources, 2 active"));
         assert_eq!(caption.spans, vec![(Style::Bold, 0, 3)]);
     }
 }
