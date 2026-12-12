@@ -1,6 +1,7 @@
 import type { Component } from 'svelte';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconScanEye from '~icons/lucide/scan-eye';
+import IconRss from '~icons/lucide/rss';
 
 export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
@@ -660,6 +661,40 @@ export const PROJECTS: Project[] = [
 					'Remove tracking parameters from links'
 				],
 				cta: 'Open'
+			}
+		}
+	},
+	{
+		id: 'feed',
+		kind: 'tool',
+		icon: IconRss,
+		href: '/feed',
+		text: {
+			de: {
+				name: 'Live-Feed',
+				audience: 'Für alle',
+				tagline: 'Was die Quellen gerade melden',
+				description:
+					'Das Kommandozentrum zu den gesammelten Quellen: Aktivitätsgrad über 30 Tage, ein Monitor je Land mit Stabilitätswert und die neuesten Meldungen, jede Minute aktualisiert.',
+				features: [
+					'Aktivitätsgrad aus Abdeckung und Tempo',
+					'Länder-Monitor mit Stabilitätswert',
+					'Neueste Meldungen mit Quelle und Zeit'
+				],
+				cta: 'Feed öffnen'
+			},
+			en: {
+				name: 'Live feed',
+				audience: 'For everyone',
+				tagline: 'What the sources report right now',
+				description:
+					'A command center over the collected sources: a 30-day activity level, a country monitor with a stability score, and the latest reports, refreshed every minute.',
+				features: [
+					'Activity level from coverage and pace',
+					'Country monitor with a stability score',
+					'Latest reports with source and time'
+				],
+				cta: 'Open the feed'
 			}
 		}
 	},
