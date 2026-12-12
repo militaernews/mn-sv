@@ -105,7 +105,7 @@ collected, queryable by the bots and agents.
 
 **Sources**
 
-- [ ] News from Postgres: `mn_post_text` (~484k texts) and the related tables (`posts`, `sources`,
+- [x] News from Postgres: `mn_post_text` (~484k texts) and the related tables (`posts`, `sources`,
       `mn_source_profiles`, `mn_channel_analysis`).
 - [ ] The datasources behind the power index - **where do they live?** Not found in mn-sv,
       psyops-sv, ww3-sv or words-sv yet.
@@ -116,21 +116,22 @@ collected, queryable by the bots and agents.
 
 - [ ] A new Qdrant collection `knowledge` on the Qdrant instance running on `apps`
       (`100.116.152.38:6333`, already used by viz for `media` and `memes`).
-- [ ] Text embeddings from the local Ollama on `mn` (`http://ollama:11434` on pgnet). It currently
-      only has `qwen2.5:3b`, so an embedding model has to be pulled first.
+- [x] Text embeddings from the local Ollama on `mn` (`http://ollama:11434` on pgnet), with
+      `qwen3-embedding:0.6b` pulled.
 
 **Service**
 
-- [ ] `mn-rag` service on `pgnet`: chunking with overlap, metadata per chunk (source, channel,
+- [x] `mn-rag` service on `pgnet`: chunking with overlap, metadata per chunk (source, channel,
       date, language, doc title), idempotent ingest keyed by content hash.
-- [ ] HTTP API: `POST /ingest` (documents or a news query), `POST /search`
+- [x] HTTP API: `POST /ingest` (documents or a news query), `POST /search`
       (`{query, k, filters}`), `GET /health`.
-- [ ] MCP tools for the bots/agents: `knowledge_search`, `knowledge_ingest` (see the `mn-mcp` tool
+- [x] MCP tools for the bots/agents: `knowledge_search`, `knowledge_ingest` (see the `mn-mcp` tool
       registry in `backend/rust/crates/mcp`).
-- [ ] Quadlet `mn-rag.container` on `pgnet`, with a memory cap like the other side services.
+- [x] Quadlet `mn-rag.container` on `pgnet`, with a memory cap like the other side services.
 
 **Open questions**
 
 - [ ] Where do the power-index datasources live?
-- [ ] Which embedding model to standardise on (multilingual matters: de/en/ru/uk at least).
+- [x] Which embedding model to standardise on: `qwen3-embedding:0.6b`, small and multilingual
+      (de/en/ru/uk).
 - [ ] How much history to index first (all 484k texts or the last N months)?
