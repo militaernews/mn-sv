@@ -178,7 +178,7 @@
 
 {#key localeState.value}
 	<SeoHead title={m.profileTitle()} description={m.profileText()} path="/profile" />
-	<main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+	<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
 		<!-- Identity -->
 		<header class="flex flex-wrap items-center gap-4" use:reveal={{ y: 18 }}>
 			<span
@@ -260,7 +260,7 @@
 			</p>
 		{/if}
 
-		<div class="mt-8 grid gap-4">
+		<div class="mt-8 grid gap-4 lg:grid-cols-2 lg:items-start">
 			<!-- Plan and usage -->
 			<section class={card} aria-labelledby="plan-title" use:reveal={{ y: 18, delay: 60 }}>
 				<div class="flex flex-wrap items-start justify-between gap-3">

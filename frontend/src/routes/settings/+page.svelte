@@ -47,7 +47,7 @@
 {#key localeState.value}
 	<SeoHead {title} {description} path="/settings" />
 
-	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+	<main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
 		<div use:reveal={{ y: 18 }}>
 			<span
 				class="grid size-11 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]"
@@ -63,113 +63,116 @@
 			></span>
 		</div>
 
-		<section class="mt-10" aria-labelledby="appearance-title" use:reveal={{ y: 18, delay: 60 }}>
-			<h2
-				id="appearance-title"
-				class="flex items-center gap-2.5 text-xl font-extrabold text-[var(--strong)]"
-			>
-				<span
-					class="grid size-8 place-items-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"
+		<div class="mt-10 grid gap-8 lg:grid-cols-2 lg:items-start">
+			<section aria-labelledby="appearance-title" use:reveal={{ y: 18, delay: 60 }}>
+				<h2
+					id="appearance-title"
+					class="flex items-center gap-2.5 text-xl font-extrabold text-[var(--strong)]"
 				>
-					<IconPalette class="size-4" aria-hidden="true" />
-				</span>
-				{s('settingsAppearance')}
-			</h2>
-			<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsAppearanceText')}</p>
-			<div class="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label={s('appearance')}>
-				{#each THEMES as theme (theme)}
-					{@const Icon = ICON[theme]}
-					{@const chosen = prefs.theme === theme}
-					<button
-						type="button"
-						class="{option} flex-col {chosen ? active : idle}"
-						aria-pressed={chosen}
-						onclick={() => setTheme(theme)}
+					<span
+						class="grid size-8 place-items-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"
 					>
-						<span
-							class="flex h-14 w-full overflow-hidden rounded-lg border border-[var(--line)]"
-							style:background={previewOf(theme)}
-							aria-hidden="true"
+						<IconPalette class="size-4" aria-hidden="true" />
+					</span>
+					{s('settingsAppearance')}
+				</h2>
+				<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsAppearanceText')}</p>
+				<div class="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label={s('appearance')}>
+					{#each THEMES as theme (theme)}
+						{@const Icon = ICON[theme]}
+						{@const chosen = prefs.theme === theme}
+						<button
+							type="button"
+							class="{option} flex-col {chosen ? active : idle}"
+							aria-pressed={chosen}
+							onclick={() => setTheme(theme)}
 						>
-							<span class="flex flex-1 flex-col gap-1.5 p-2.5">
-								<span class="h-1.5 w-8 rounded-full" style:background={SWATCH[theme].accent}></span>
-								<span
-									class="h-4 w-full rounded border"
-									style:background={SWATCH[theme].card}
-									style:border-color={SWATCH[theme].line}
-								></span>
-							</span>
-						</span>
-						<span class="flex items-center gap-3">
 							<span
-								class="grid size-9 shrink-0 place-items-center rounded-lg {chosen
-									? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-									: 'bg-[var(--bg-2)] text-[var(--muted)]'}"
+								class="flex h-14 w-full overflow-hidden rounded-lg border border-[var(--line)]"
+								style:background={previewOf(theme)}
+								aria-hidden="true"
 							>
-								<Icon class="size-4" aria-hidden="true" />
+								<span class="flex flex-1 flex-col gap-1.5 p-2.5">
+									<span class="h-1.5 w-8 rounded-full" style:background={SWATCH[theme].accent}
+									></span>
+									<span
+										class="h-4 w-full rounded border"
+										style:background={SWATCH[theme].card}
+										style:border-color={SWATCH[theme].line}
+									></span>
+								</span>
 							</span>
-							<span class="min-w-0">
-								<span class="block text-sm font-bold"
-									>{s(`theme${theme[0].toUpperCase()}${theme.slice(1)}`)}</span
+							<span class="flex items-center gap-3">
+								<span
+									class="grid size-9 shrink-0 place-items-center rounded-lg {chosen
+										? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+										: 'bg-[var(--bg-2)] text-[var(--muted)]'}"
 								>
-								<span class="block text-xs text-[var(--muted)]">{s(HINT_KEY[theme])}</span>
+									<Icon class="size-4" aria-hidden="true" />
+								</span>
+								<span class="min-w-0">
+									<span class="block text-sm font-bold"
+										>{s(`theme${theme[0].toUpperCase()}${theme.slice(1)}`)}</span
+									>
+									<span class="block text-xs text-[var(--muted)]">{s(HINT_KEY[theme])}</span>
+								</span>
+								<span class="ml-auto grid w-4 shrink-0 place-items-center">
+									{#if chosen}
+										<IconCheck class="size-4 text-[var(--accent)]" aria-hidden="true" />
+									{/if}
+								</span>
+							</span>
+						</button>
+					{/each}
+				</div>
+				{#if prefs.theme === 'system'}
+					<p class="mt-2 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+						<IconMonitor class="size-3.5" aria-hidden="true" />
+						{prefs.systemDark ? s('themeDark') : s('themeLight')}
+						{prefs.telegram ? ' · Telegram' : ''}
+					</p>
+				{/if}
+			</section>
+
+			<section aria-labelledby="language-title" use:reveal={{ y: 18, delay: 120 }}>
+				<h2
+					id="language-title"
+					class="flex items-center gap-2.5 text-xl font-extrabold text-[var(--strong)]"
+				>
+					<span
+						class="grid size-8 place-items-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"
+					>
+						<IconLanguages class="size-4" aria-hidden="true" />
+					</span>
+					{s('settingsLanguage')}
+				</h2>
+				<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsLanguageText')}</p>
+				<div class="mt-4 grid gap-3 sm:grid-cols-2" role="group" aria-label={s('language')}>
+					{#each locales as locale (locale)}
+						{@const chosen = localeState.value === locale}
+						<button
+							type="button"
+							class="{option} items-center {chosen ? active : idle}"
+							aria-pressed={chosen}
+							onclick={() => changeLocale(locale)}
+						>
+							<span
+								class="rounded-md bg-[var(--bg-2)] px-1.5 py-0.5 text-xs font-bold tracking-wide uppercase"
+								>{locale}</span
+							>
+							<span class="text-sm text-[var(--muted)]">
+								{locale === 'de' ? 'Deutsch' : 'English'}
 							</span>
 							<span class="ml-auto grid w-4 shrink-0 place-items-center">
 								{#if chosen}
 									<IconCheck class="size-4 text-[var(--accent)]" aria-hidden="true" />
 								{/if}
 							</span>
-						</span>
-					</button>
-				{/each}
-			</div>
-			{#if prefs.theme === 'system'}
-				<p class="mt-2 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-					<IconMonitor class="size-3.5" aria-hidden="true" />
-					{prefs.systemDark ? s('themeDark') : s('themeLight')}
-					{prefs.telegram ? ' · Telegram' : ''}
-				</p>
-			{/if}
-		</section>
-
-		<section class="mt-10" aria-labelledby="language-title" use:reveal={{ y: 18, delay: 120 }}>
-			<h2
-				id="language-title"
-				class="flex items-center gap-2.5 text-xl font-extrabold text-[var(--strong)]"
-			>
-				<span
-					class="grid size-8 place-items-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"
-				>
-					<IconLanguages class="size-4" aria-hidden="true" />
-				</span>
-				{s('settingsLanguage')}
-			</h2>
-			<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsLanguageText')}</p>
-			<div class="mt-4 grid gap-3 sm:grid-cols-2" role="group" aria-label={s('language')}>
-				{#each locales as locale (locale)}
-					{@const chosen = localeState.value === locale}
-					<button
-						type="button"
-						class="{option} items-center {chosen ? active : idle}"
-						aria-pressed={chosen}
-						onclick={() => changeLocale(locale)}
-					>
-						<span
-							class="rounded-md bg-[var(--bg-2)] px-1.5 py-0.5 text-xs font-bold tracking-wide uppercase"
-							>{locale}</span
-						>
-						<span class="text-sm text-[var(--muted)]">
-							{locale === 'de' ? 'Deutsch' : 'English'}
-						</span>
-						<span class="ml-auto grid w-4 shrink-0 place-items-center">
-							{#if chosen}
-								<IconCheck class="size-4 text-[var(--accent)]" aria-hidden="true" />
-							{/if}
-						</span>
-					</button>
-				{/each}
-			</div>
-		</section>
+						</button>
+					{/each}
+				</div>
+			</section>
+		</div>
 
 		<section class="mt-10" use:reveal={{ y: 18, delay: 180 }}>
 			<a
