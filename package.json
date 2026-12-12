@@ -80,6 +80,7 @@
 		"sveltekit-superforms": "^3.1.0",
 		"svelteplot": "^0.14.2",
 		"valibot": "^1.6.0",
+		"wawoff2": "^2.0.1",
 		"web-push": "^4.0.0"
 	}
 }

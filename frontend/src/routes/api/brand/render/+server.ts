@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
+import { decompress } from 'wawoff2';
 import { resolve } from 'node:path';
 import {
 	brandBackground,
@@ -66,17 +67,21 @@ export async function POST({ request, cookies, locals }) {
 	const font: 'hp' | 'blackout' | 'noto' =
 		body.font === 'blackout' || body.font === 'noto' ? body.font : 'hp';
 	const files = {
-		hp: ['HPSimplified.ttf', 'font/ttf'],
-		blackout: ['BlackedOut-Regular.otf', 'font/otf'],
-		noto: ['NotoSans-Regular.ttf', 'font/ttf']
+		hp: 'HPSimplified.woff2',
+		blackout: 'BlackedOut-Regular.woff2',
+		noto: 'NotoSans-Regular.woff2'
 	} as const;
-	const [fontFile, fontMime] = files[font];
+	const fontFile = files[font];
+	const fontMime = 'font/woff2';
 	let fontData = '';
 	let fontBuffer: ArrayBuffer | undefined;
 	try {
 		const bytes = await readFile(resolve(process.cwd(), 'frontend/static/fonts', fontFile));
 		fontData = bytes.toString('base64');
-		fontBuffer = Uint8Array.from(bytes).buffer;
+		// The SVG embeds the woff2 as-is; opentype.js only reads raw TTF for the
+		// outlined PNG, so the woff2 is unpacked for that path.
+		const ttf = await decompress(bytes);
+		fontBuffer = ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength) as ArrayBuffer;
 	} catch {
 		throw error(500, 'Brand font could not be loaded');
 	}
