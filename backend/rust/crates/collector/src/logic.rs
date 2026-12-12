@@ -299,6 +299,8 @@ pub enum MediaKind {
     Text,
     Image,
     Video,
+    /// An animated GIF, sent by Telegram as an MP4 animation.
+    Gif,
 }
 
 impl MediaKind {
@@ -307,6 +309,7 @@ impl MediaKind {
             Self::Text => "text",
             Self::Image => "image",
             Self::Video => "video",
+            Self::Gif => "gif",
         }
     }
 }
@@ -314,8 +317,16 @@ impl MediaKind {
 /// What a post carries from what the message shows: photos win, then videos,
 /// then a document's mime type. Pure.
 pub fn media_kind(photo: bool, video: bool, mime: Option<&str>) -> MediaKind {
+    media_kind_in(photo, video, mime, false)
+}
+
+/// As [`media_kind`], with `animated` for Telegram animations (GIFs).
+pub fn media_kind_in(photo: bool, video: bool, mime: Option<&str>, animated: bool) -> MediaKind {
     if photo {
         return MediaKind::Image;
+    }
+    if animated {
+        return MediaKind::Gif;
     }
     if video {
         return MediaKind::Video;
@@ -509,6 +520,8 @@ mod tests {
         assert_eq!(media_kind(false, false, Some("image/png")), MediaKind::Image);
         assert_eq!(media_kind(false, false, Some("application/pdf")), MediaKind::Text);
         assert_eq!(media_kind(false, false, None), MediaKind::Text);
+        assert_eq!(super::media_kind_in(false, false, Some("video/mp4"), true), MediaKind::Gif);
+        assert_eq!(MediaKind::Gif.as_str(), "gif");
         // A photo wins over a stray mime type.
         assert_eq!(media_kind(true, false, Some("video/mp4")), MediaKind::Image);
         assert_eq!(MediaKind::Image.as_str(), "image");
