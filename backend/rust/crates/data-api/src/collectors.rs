@@ -1,4 +1,4 @@
-//! Admin overview of the tg-nn collector accounts and the sources they follow.
+//! Admin overview of the Newsmix collector accounts and the sources they follow.
 //!
 //! The collector writes `mn_collector_status`, `mn_collector_daily` and
 //! `mn_collector_runs` itself (created with IF NOT EXISTS on its side), so every

@@ -10,7 +10,7 @@ it can be restarted independently.
 | `crates/gateway`   | `mn-gateway`    | one URL/port routing to both the data API and viz-rs                             |
 | `crates/mcp`       | `mn-mcp`        | `backend/mcp` (TypeScript MCP server)                                            |
 | `crates/bot`       | `mn-bot`        | `bot/` (python-telegram-bot login bot)                                           |
-| `crates/collector` | `mn-collector`  | `tg-nn/bot/collector` (Newsmix collector, one process per Telegram account)      |
+| `crates/collector` | `mn-collector`  | Newsmix collector, one process per Telegram account                              |
 | `viz/crates/*`     | `api`, `ingest` | the standalone viz-rs repository, now built here                                 |
 
 ## Logging

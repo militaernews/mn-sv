@@ -7,7 +7,7 @@ use mn_core::config::{list, parse_or, var, var_or};
 
 /// Channel that receives a forward of every collected post (the processor reads it from there).
 pub const DEFAULT_BACKUP_CHANNEL: i64 = -1001861018052;
-/// Shared error-log group and its tg-nn topic.
+/// Shared error-log group and its Newsmix topic.
 pub const DEFAULT_LOG_GROUP: i64 = -1001338514957;
 pub const DEFAULT_LOG_THREAD: i32 = 488;
 

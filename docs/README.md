@@ -11,7 +11,6 @@ SvelteKit keep working without changing the deployment target.
 | `brand/`    | Logos, masters, fonts and the brand generator.                                        |
 | `docs/`     | This map, agent notes (`agents/`) and the bilingual site docs (`site/de`, `site/en`). |
 | `tests/`    | Unit and end-to-end tests for the SvelteKit app.                                      |
-| `tg-nn/`    | The collector/news monorepo imported with its history.                                |
 | `todo/`     | Research captures (for example the TGStat pages).                                     |
 
 ## Why this shape
@@ -44,7 +43,5 @@ quadlet's `WorkingDir`/`EnvironmentFile` and restart the service; the schema is 
 
 ## Possible next moves
 
-- Move `tg-nn/`'s collector bots under `bot/` after their systemd units are updated — currently their
-  paths are part of the deployment on the server.
 - Move `messages/` and `project.inlang/` under `frontend/i18n/` so all front-end sources sit in one
   folder; the Inlang path pattern would need to change with it.

@@ -211,7 +211,7 @@ async fn admin_command(app: &Arc<App>, message: &Message) {
     });
 }
 
-/// Every chat the account is in, annotated with its tg-nn source config, as a JSON file.
+/// Every chat the account is in, annotated with its Newsmix source config, as a JSON file.
 async fn dump_chats(app: &App, reply_to: i32) -> Result<()> {
     let (user_id, _, premium) = app.tg.me().await?;
     let entries = app.tg.dialogs().await?;
