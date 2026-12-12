@@ -295,10 +295,19 @@
 		await performSearch();
 	}
 
+	let detailsIndex = $state(0);
+
 	const showModal = (index: number) => {
+		detailsIndex = index;
 		details = searchResults[index];
 		detailsOpen = true;
 		haptic('light');
+	};
+
+	const showAdjacent = (step: number) => {
+		const next = detailsIndex + step;
+		if (next < 0 || next >= searchResults.length) return;
+		showModal(next);
 	};
 
 	// Only images can be searched; they go through the crop picker first.
@@ -604,7 +613,15 @@
 		</div>
 	{/if}
 
-	<DetailsModal {details} bind:open={detailsOpen} {historyAllowed} />
+	<DetailsModal
+		{details}
+		bind:open={detailsOpen}
+		{historyAllowed}
+		index={detailsIndex}
+		total={searchResults.length}
+		onPrevious={() => showAdjacent(-1)}
+		onNext={() => showAdjacent(1)}
+	/>
 	<ImageCropPicker
 		bind:open={cropPickerOpen}
 		file={cropSourceFile}

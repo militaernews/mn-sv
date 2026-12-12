@@ -5,6 +5,10 @@
 	import IconLanguages from '~icons/lucide/languages';
 	import IconDatabase from '~icons/lucide/database';
 	import IconHistory from '~icons/lucide/history';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
+	import IconChevronLeft from '~icons/lucide/chevron-left';
+	import IconChevronRight from '~icons/lucide/chevron-right';
 
 	import { formatDate } from '#lib/viz/util';
 	import {
@@ -24,11 +28,25 @@
 		open: boolean;
 		details: SearchHit | null;
 		historyAllowed?: boolean;
+		/** Position in the result list, for the previous/next controls. */
+		index?: number;
+		total?: number;
+		onPrevious?: () => void;
+		onNext?: () => void;
 	}
 
-	let { open = $bindable(), details, historyAllowed = false }: Props = $props();
+	let {
+		open = $bindable(),
+		details,
+		historyAllowed = false,
+		index = 0,
+		total = 0,
+		onPrevious,
+		onNext
+	}: Props = $props();
 	let history = $state<Sighting[]>([]);
 	let historyLoading = $state(false);
+	let copied = $state(false);
 
 	$effect(() => {
 		history = [];
@@ -59,13 +77,24 @@
 		}
 	}
 
+	async function copyLink() {
+		if (!link) return;
+		try {
+			await navigator.clipboard.writeText(messageUrl(link));
+			copied = true;
+			setTimeout(() => (copied = false), 1500);
+		} catch {
+			copied = false;
+		}
+	}
+
 	/** Stable hue per channel so its initial-avatar keeps a colour across visits. */
 	const hueFor = (id: number) => Math.abs(id) % 360;
-	const initial = (link: Link | null) =>
+	const initial = (link: Link | Sighting | null) =>
 		link?.channel_username?.replace(/^@/, '')?.charAt(0).toUpperCase() || '#';
 </script>
 
-<BottomSheet bind:open title={channelLabel(link)}>
+<BottomSheet bind:open title={link ? channelLabel(link) : 'Search result'}>
 	{#if details}
 		<div class="space-y-4">
 			<div class="flex flex-wrap items-center gap-2">
@@ -74,6 +103,31 @@
 				</Badge>
 				{#if link}
 					<span class="text-xs text-base-content/60">{formatDate(link.posted_at)}</span>
+				{/if}
+				{#if total > 1}
+					<div class="ml-auto flex items-center gap-0.5">
+						<button
+							type="button"
+							class="btn btn-circle btn-ghost btn-xs"
+							aria-label="Previous result"
+							disabled={index <= 0}
+							onclick={onPrevious}
+						>
+							<IconChevronLeft class="size-4" aria-hidden="true" />
+						</button>
+						<span class="min-w-12 text-center text-xs text-base-content/60 tabular-nums">
+							{index + 1} / {total}
+						</span>
+						<button
+							type="button"
+							class="btn btn-circle btn-ghost btn-xs"
+							aria-label="Next result"
+							disabled={index >= total - 1}
+							onclick={onNext}
+						>
+							<IconChevronRight class="size-4" aria-hidden="true" />
+						</button>
+					</div>
 				{/if}
 			</div>
 
@@ -96,6 +150,18 @@
 							{formatDate(link.posted_at)}
 						</span>
 					</div>
+					<button
+						type="button"
+						class="btn btn-circle btn-ghost btn-sm"
+						aria-label={copied ? 'Link copied' : 'Copy link to post'}
+						onclick={copyLink}
+					>
+						{#if copied}
+							<IconCheck class="size-4 text-success" aria-hidden="true" />
+						{:else}
+							<IconCopy class="size-4" aria-hidden="true" />
+						{/if}
+					</button>
 					<a
 						href={messageUrl(link)}
 						target="_blank"
@@ -108,10 +174,10 @@
 				</div>
 			{/if}
 
-			<div class="overflow-hidden panel-muted">
+			<div class="overflow-hidden rounded-xl border border-base-300 bg-base-200/50">
 				<LoadingImage
 					src={details.thumb_url}
-					class="h-auto max-h-[50vh] w-full object-contain"
+					class="h-auto max-h-[50dvh] w-full object-contain"
 					alt="Thumbnail from {channelLabel(link)}"
 					onerror={handleImageError}
 					block
@@ -119,23 +185,25 @@
 			</div>
 
 			{#if historyAllowed}
-				<section class="panel-muted p-3">
+				<section class="rounded-xl bg-base-200/50 p-3">
 					<h3 class="mb-2 flex items-center gap-2 text-sm font-semibold">
 						<IconHistory class="size-4" aria-hidden="true" /> Origin & reposts
 					</h3>
 					{#if historyLoading}
-						<p class="text-xs opacity-60">Loading history…</p>
+						<div class="flex items-center gap-2 text-xs opacity-60" role="status">
+							<span class="loading loading-xs loading-spinner"></span> Loading history…
+						</div>
 					{:else if history.length === 0}
 						<p class="text-xs opacity-60">No channel history available for this image.</p>
 					{:else}
 						<ol class="origin-flow">
-							{#each history as sighting, index (index)}
+							{#each history as sighting, i (i)}
 								{@const role = sighting.is_backup_channel
 									? 'backup'
-									: index === 0
+									: i === 0
 										? 'origin'
 										: 'repost'}
-								<li class="flow-step" style="--i: {index}">
+								<li class="flow-step" style="--i: {i}">
 									<span
 										class="flow-avatar"
 										class:is-origin={role === 'origin'}
@@ -171,21 +239,7 @@
 				</section>
 			{/if}
 
-			<div class="flex flex-wrap gap-3">
-				{#if sourceLink}
-					<Button
-						href={sourceLink}
-						target="_blank"
-						rel="noopener noreferrer"
-						variant="secondary"
-						icon={IconChat}
-						iconRight={IconExternal}
-						grow
-					>
-						Original Message
-					</Button>
-				{/if}
-
+			<div class="flex flex-wrap gap-2">
 				{#if backupLink}
 					<Button
 						href={backupLink}
@@ -215,6 +269,23 @@
 				{/if}
 			</div>
 		</div>
+
+		{#if sourceLink}
+			<div
+				class="sticky bottom-0 z-10 -mx-5 mt-4 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-base-300 bg-base-100/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur"
+			>
+				<Button
+					href={sourceLink}
+					target="_blank"
+					rel="noopener noreferrer"
+					icon={IconChat}
+					iconRight={IconExternal}
+					block
+				>
+					Original Message
+				</Button>
+			</div>
+		{/if}
 	{/if}
 </BottomSheet>
 
