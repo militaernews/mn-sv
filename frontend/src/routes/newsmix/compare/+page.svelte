@@ -7,6 +7,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
+	import SearchSelect from '#lib/SearchSelect.svelte';
 	import { compact, full } from '#lib/newsmix/format.js';
 	import { duel } from '#lib/newsmix/compare.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
@@ -21,6 +22,15 @@
 	const sides: ('a' | 'b')[] = ['a', 'b'];
 	let picked = $state(
 		untrack(() => ({ a: String(data.a?.channelId ?? ''), b: String(data.b?.channelId ?? '') }))
+	);
+
+	/** Every channel as a searchable option, by name and @handle. */
+	const channelOptions = $derived(
+		data.options.map((option) => ({
+			value: String(option.channelId),
+			label: `${displayName(option.name, option.username, option.language)}${option.username ? ` @${option.username}` : ''}`,
+			keywords: `${option.name} ${option.username ?? ''}`
+		}))
 	);
 
 	// Back/forward and shared links keep the selects in step with the URL.
@@ -47,16 +57,6 @@
 	function swap() {
 		picked = { a: picked.b, b: picked.a };
 		syncUrl();
-	}
-
-	/** Keeps a select showing the picked channel; a member-expression bind did not update. */
-	function showPick(node: HTMLSelectElement, value: string) {
-		node.value = value;
-		return {
-			update(next: string) {
-				node.value = next;
-			}
-		};
 	}
 
 	const figures = $derived(
@@ -114,20 +114,14 @@
 			<span class="text-xs font-semibold text-base-content/60"
 				>{m.nmComparePick({ n: String(i + 1) })}</span
 			>
-			<select
-				class="select w-full select-sm"
-				use:showPick={picked[side]}
-				onchange={(event) => pick(side, event.currentTarget.value)}
-			>
-				<option value="">…</option>
-				{#each data.options as option (option.channelId)}
-					<option value={option.channelId}
-						>{displayName(option.name, option.username, option.language)}{option.username
-							? ` @${option.username}`
-							: ''}</option
-					>
-				{/each}
-			</select>
+			<SearchSelect
+				id="nm-compare-{side}"
+				label={m.nmComparePick({ n: String(i + 1) })}
+				options={channelOptions}
+				placeholder="…"
+				clearable
+				bind:value={() => picked[side], (value) => pick(side, value ?? '')}
+			/>
 		</label>
 		{#if i === 0}
 			<button
