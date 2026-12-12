@@ -385,6 +385,36 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             };
             Ok(http::ok(json!({"events": rows_json(&rows)})))
         }
+        "/newsmix/collections" => {
+            // How much is ingested into each viz collection, straight from Qdrant.
+            // Best effort: the admin view shows nothing rather than failing.
+            let mut collections: Vec<Value> = Vec::new();
+            if let Some(base) = state.qdrant.as_deref().map(|value| value.trim_end_matches('/')) {
+                let client = reqwest::Client::builder()
+                    .timeout(std::time::Duration::from_secs(5))
+                    .build().ok();
+                if let Some(client) = client {
+                    if let Ok(response) = client.get(format!("{base}/collections")).send().await {
+                        if let Ok(body) = response.json::<Value>().await {
+                            let names: Vec<String> = body["result"]["collections"].as_array()
+                                .map(|rows| rows.iter().filter_map(|row| row["name"].as_str().map(String::from)).collect())
+                                .unwrap_or_default();
+                            for name in names {
+                                let points = match client.get(format!("{base}/collections/{name}")).send().await {
+                                    Ok(response) => match response.json::<Value>().await {
+                                        Ok(info) => info["result"]["points_count"].as_i64().unwrap_or(0),
+                                        Err(_) => 0,
+                                    },
+                                    Err(_) => 0,
+                                };
+                                collections.push(json!({"name": name, "points": points}));
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(http::ok(json!({"collections": collections})))
+        }
         "/newsmix/history" => {
             // Monthly post counts over one channel's history, or all of Newsmix
             // without a channelId, split by what the posts carried.
