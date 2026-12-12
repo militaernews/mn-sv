@@ -1,0 +1,21 @@
+[Unit]
+Description="mn-sv knowledge RAG (Rust image from CI)"
+After=local-fs.target network-online.target pgnet-network.service
+Wants=pgnet-network.service
+
+[Container]
+Image=ghcr.io/militaernews/mn-sv/mn-rag:latest
+ContainerName=mn-rag
+EnvironmentFile=%h/projects/mn-sv/backend/server/.env
+Environment=RUST_LOG=info
+Environment=RAG_BIND=0.0.0.0:8088
+Environment=QDRANT_COLLECTION=knowledge
+PublishPort=127.0.0.1:8088:8088
+Network=pgnet.network
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

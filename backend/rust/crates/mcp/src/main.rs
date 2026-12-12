@@ -2,6 +2,7 @@
 //! read-mostly access to Newsmix, fwd short links and litfass adverts.
 
 mod fwd;
+mod knowledge;
 mod limits;
 mod litfass;
 mod newsmix;
@@ -37,6 +38,9 @@ pub struct AppState {
     /// Public prefix of fwd short links (`<prefix>/<id>`).
     pub fwd_base: String,
     pub litfass: litfass::Config,
+    /// The mn-rag service the knowledge tools call.
+    pub rag_url: String,
+    pub rag_token: Option<String>,
 }
 
 #[derive(Debug)]
@@ -143,6 +147,10 @@ async fn main() -> anyhow::Result<()> {
             .unwrap_or_default(),
         fwd_base: trimmed(fwd_base),
         litfass: litfass::Config::from_env(),
+        rag_url: trimmed(
+            mn_core::config::var("RAG_URL").unwrap_or_else(|| "http://mn-rag:8088".to_string()),
+        ),
+        rag_token: mn_core::config::var("RAG_API_TOKEN"),
     });
     let app = Router::new()
         .route("/health", axum::routing::get(health))

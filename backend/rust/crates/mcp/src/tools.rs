@@ -21,6 +21,7 @@ pub static TOOLS: std::sync::LazyLock<Vec<Tool>> = std::sync::LazyLock::new(|| {
     tools.extend(crate::newsmix::tools());
     tools.extend(crate::fwd::tools());
     tools.extend(crate::litfass::tools());
+    tools.extend(crate::knowledge::tools());
     tools
 });
 
