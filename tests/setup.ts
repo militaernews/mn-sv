@@ -32,7 +32,8 @@ for (const name of [
 	'megaphone',
 	'users-round',
 	'calculator',
-	'radar'
+	'radar',
+	'rss'
 ]) {
 	mock.module(`~icons/lucide/${name}`, () => ({ default: () => null }));
 }
