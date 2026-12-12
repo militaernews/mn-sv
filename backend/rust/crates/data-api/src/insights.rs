@@ -223,7 +223,7 @@ pub async fn edges(state: &AppState) -> ApiResult<Rows> {
 }
 
 /// Everything the stats page shows, in one response.
-pub async fn overview(state: &AppState) -> ApiResult<Response> {
+pub async fn overview(state: &AppState, days: i64) -> ApiResult<Response> {
     let sources = all(state,
         "select count(*) as total, count(*) filter (where is_active) as active,
                 count(*) filter (where reliability is not null) as rated,
@@ -324,11 +324,14 @@ pub async fn overview(state: &AppState) -> ApiResult<Response> {
                 count(distinct cited_id) as cited from citation_edges_v2", vec![]).await?;
 
     // What the tracked sources publish themselves, from the crawler.
+    // 0 days means the whole collected history.
+    // 0 days means the whole collected history.
+    let window = if days > 0 { format!(" and day >= current_date - {days}") } else { String::new() };
     let daily = optional(state, "mn_source_posts_daily",
-        "select extract(epoch from day)::bigint as day, sum(posts)::bigint as posts,
+        &format!("select extract(epoch from day)::bigint as day, sum(posts)::bigint as posts,
                 sum(forwards)::bigint as forwards
-         from mn_source_posts_daily where day >= current_date - 30 and day < current_date
-         group by day order by day").await?;
+         from mn_source_posts_daily where day < current_date{window}
+         group by day order by day")).await?;
     let top_recent = optional(state, "mn_source_posts_daily",
         "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
                 s.username, s.bias, sum(d.posts)::bigint as posts
