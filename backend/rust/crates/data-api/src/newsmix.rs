@@ -289,6 +289,55 @@ pub fn word_cloud(posts: &[(String, String)], limit: usize) -> Vec<(String, i64)
     rows
 }
 
+/// The windows of the country page's talking points: label and length in days.
+const TALKING_POINTS_WINDOWS: [(&str, i64); 2] = [("today", 1), ("week", 7)];
+/// Posts read per window: enough to rank the words without loading history.
+const TALKING_POINTS_SAMPLE: i64 = 5_000;
+
+/// What the channels filed under one country talk about, from their post texts:
+/// the most frequent meaningful words of the last day and of the last week.
+pub async fn talking_points(state: &AppState, region: &str) -> ApiResult<Response> {
+    let sources = all(state, "select channel_id, bias from sources where is_active", vec![]).await?;
+    let ids: Vec<i64> = sources
+        .iter()
+        .filter(|row| {
+            let bias: Option<String> = row.get(1);
+            crate::bias::codes(bias.as_deref().unwrap_or("")).iter().any(|code| code == region)
+        })
+        .map(|row| row.get::<i64, _>(0))
+        .collect();
+    let mut body = serde_json::Map::new();
+    body.insert("region".to_string(), json!(region));
+    for (label, days) in TALKING_POINTS_WINDOWS {
+        let mut posts = 0;
+        let mut cloud: Vec<Value> = Vec::new();
+        if !ids.is_empty() && insights::has_table(state, "mn_post_text").await? {
+            let sql = format!(
+                "select text from mn_post_text where channel_id in ({}) and posted_at >= $1 \
+                 order by posted_at desc limit $2",
+                (2..=ids.len() + 1).map(|index| format!("${index}")).collect::<Vec<_>>().join(", ")
+            );
+            let mut params: Vec<Value> = vec![
+                json!(chrono::Utc::now().timestamp() - days * 86_400),
+                json!(TALKING_POINTS_SAMPLE),
+            ];
+            params.extend(ids.iter().map(|id| json!(id)));
+            let texts: Vec<(String, String)> = all(state, &sql, params)
+                .await?
+                .iter()
+                .map(|row| (row.get::<Option<String>, _>(0).unwrap_or_default(), String::new()))
+                .collect();
+            posts = texts.len();
+            cloud = word_cloud(&texts, 12)
+                .into_iter()
+                .map(|(word, count)| json!({"word": word, "count": count}))
+                .collect();
+        }
+        body.insert(label.to_string(), json!({"posts": posts, "words": cloud}));
+    }
+    Ok(http::ok(Value::Object(body)))
+}
+
 pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let route = format!("/newsmix/{path}");
     match route.as_str() {
@@ -340,6 +389,14 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
         "/newsmix/overview" => {
             let days = one(&query, "days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(30);
             insights::overview(&state, days).await
+        }
+        "/newsmix/talking-points" => {
+            // What one country's channels talk about today and this week.
+            let region = one(&query, "region").map(|value| value.trim().to_uppercase()).unwrap_or_default();
+            if region.chars().count() != 2 || !region.chars().all(|c| c.is_ascii_uppercase()) {
+                return Ok(http::bad_request("region must be a two-letter country code"));
+            }
+            talking_points(&state, &region).await
         }
         "/newsmix/words" => {
             // The most frequent words of one channel's collected post texts.

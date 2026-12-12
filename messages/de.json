@@ -565,7 +565,7 @@
 	"socmedCopied": "Kopiert",
 	"socmedBookmarklet": "Bookmarklet-Code",
 	"socmedPages": "Werkzeug-Seiten",
-	"socmedStats": "{tools} Werkzeuge auf {pages} Seiten",
+	"socmedStats": "{tools} Werkzeuge auf {pages} Seiten. Alles öffnet sich in einem neuen Tab.",
 	"socmedPagesText": "Plattform oder Suchart wählen, um die Werkzeuge zu sehen.",
 	"adminHealthCpu": "CPU-Auslastung",
 	"adminHealthMemory": "Speicher belegt",
@@ -607,7 +607,6 @@
 	"socmedPlatformVideo": "Video & Streaming",
 	"socmedPlatformIdentity": "Konten & Identität",
 	"socmedPlatformOther": "Weitere Werkzeuge",
-	"socmedStats": "{tools} Werkzeuge auf {pages} Seiten. Alles öffnet sich in einem neuen Tab.",
 	"socmedNewTab": "öffnet in neuem Tab",
 	"socmedCopyUrl": "Link kopieren",
 	"socmedBookmarkletHint": "Zieh den Button in deine Lesezeichenleiste oder kopiere den Code in ein neues Lesezeichen.",
@@ -1610,5 +1609,10 @@
 	"changelogSearch": "Changelog durchsuchen",
 	"toolsSortRecent": "Zuletzt benutzt",
 	"changelogExpandAll": "Alle Tage öffnen",
-	"changelogCollapseAll": "Alle Tage schließen"
+	"changelogCollapseAll": "Alle Tage schließen",
+	"intelTalkingPoints": "Gesprächsthemen",
+	"intelTalkingToday": "Heute",
+	"intelTalkingWeek": "Diese Woche",
+	"intelTalkingPosts": "aus {count} Texten",
+	"intelTalkingNone": "In diesem Zeitraum noch nichts gesammelt."
 }

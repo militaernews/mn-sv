@@ -565,7 +565,7 @@
 	"socmedCopied": "Copied",
 	"socmedBookmarklet": "Bookmarklet code",
 	"socmedPages": "Tool pages",
-	"socmedStats": "{tools} tools on {pages} pages",
+	"socmedStats": "{tools} tools on {pages} pages. Everything opens in a new tab.",
 	"socmedPagesText": "Pick a platform or search type to see its tools.",
 	"adminHealthCpu": "CPU usage",
 	"adminHealthMemory": "Memory used",
@@ -607,7 +607,6 @@
 	"socmedPlatformVideo": "Video & streaming",
 	"socmedPlatformIdentity": "Accounts & identity",
 	"socmedPlatformOther": "Other tools",
-	"socmedStats": "{tools} tools on {pages} pages. Everything opens in a new tab.",
 	"socmedNewTab": "opens in a new tab",
 	"socmedCopyUrl": "Copy link",
 	"socmedBookmarkletHint": "Drag the button to your bookmarks bar, or copy the code into a new bookmark.",
@@ -1610,5 +1609,10 @@
 	"changelogSearch": "Search the changelog",
 	"toolsSortRecent": "Recently used",
 	"changelogExpandAll": "Open all days",
-	"changelogCollapseAll": "Close all days"
+	"changelogCollapseAll": "Close all days",
+	"intelTalkingPoints": "Talking points",
+	"intelTalkingToday": "Today",
+	"intelTalkingWeek": "This week",
+	"intelTalkingPosts": "from {count} texts",
+	"intelTalkingNone": "Nothing collected in this window yet."
 }

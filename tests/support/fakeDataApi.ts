@@ -291,6 +291,27 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 				]
 			});
 		}
+		case '/newsmix/talking-points':
+			return Response.json({
+				region: (url.searchParams.get('region') ?? 'UA').toUpperCase(),
+				today: {
+					posts: 12,
+					words: [
+						{ word: 'drone', count: 5 },
+						{ word: 'attack', count: 4 },
+						{ word: 'defence', count: 3 }
+					]
+				},
+				week: {
+					posts: 84,
+					words: [
+						{ word: 'frontline', count: 21 },
+						{ word: 'drone', count: 18 },
+						{ word: 'sanctions', count: 9 },
+						{ word: 'grain', count: 6 }
+					]
+				}
+			});
 		case '/newsmix/words':
 			return Response.json({
 				words: [
@@ -498,7 +519,14 @@ function account(url: URL, request: Request): Response | undefined {
 					{ id: 1, title: 'Ukraine briefing', target: 'https://example.com/a', clicks: 21 },
 					{ id: 2, title: 'Frontline map', target: 'https://example.com/b', clicks: 13 }
 				],
-				recent: [{ linkId: 1, title: 'Ukraine briefing', address: 'https://example.com/a', at: 1_790_000_000 }]
+				recent: [
+					{
+						linkId: 1,
+						title: 'Ukraine briefing',
+						address: 'https://example.com/a',
+						at: 1_790_000_000
+					}
+				]
 			});
 		}
 		case '/push':
