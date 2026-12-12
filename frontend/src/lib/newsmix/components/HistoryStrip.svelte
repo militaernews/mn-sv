@@ -58,7 +58,7 @@
 		</p>
 		<div class="relative">
 			<ol
-				class="nm-history relative mt-4 flex items-end gap-px overflow-x-auto pb-4"
+				class="nm-history relative mt-4 flex items-end gap-px overflow-x-auto overflow-y-hidden pb-4"
 				onpointerleave={() => (hovered = null)}
 			>
 				{#each months as row, index (row.month)}

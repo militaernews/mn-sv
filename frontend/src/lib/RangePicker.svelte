@@ -13,11 +13,11 @@
 	const label = (range: Range) => (range === 'all' ? m.rangeAll() : range);
 </script>
 
-<div class="join" role="group" aria-label={m.rangeLabel()}>
+<div class="join max-w-full overflow-x-auto" role="group" aria-label={m.rangeLabel()}>
 	{#each options as option (option)}
 		<button
 			type="button"
-			class="btn btn-xs join-item"
+			class="join-item btn whitespace-nowrap btn-xs"
 			class:btn-primary={value === option}
 			aria-pressed={value === option}
 			onclick={() => onchange?.(option)}
