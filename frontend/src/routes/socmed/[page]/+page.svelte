@@ -100,7 +100,7 @@
 				</div>
 				<button
 					type="button"
-					class="btn min-h-11 rounded-full btn-outline btn-sm"
+					class="btn btn-outline btn-sm min-h-11 rounded-full"
 					disabled={!remembered}
 					onclick={() => fieldMemory.clear(data.page.id)}
 				>
@@ -171,7 +171,7 @@
 					<p>{m.socmedNoResults({ query: filter.trim() })}</p>
 					<button
 						type="button"
-						class="btn mt-3 min-h-11 rounded-full btn-outline btn-sm"
+						class="btn btn-outline btn-sm mt-3 min-h-11 rounded-full"
 						onclick={() => (filter = '')}
 					>
 						<IconX class="size-4" aria-hidden="true" />
@@ -179,7 +179,7 @@
 					</button>
 				{:else}
 					<p>{m.socmedPageEmpty()}</p>
-					<a href="/socmed" class="btn mt-3 min-h-11 rounded-full btn-outline btn-sm">
+					<a href="/socmed" class="btn btn-outline btn-sm mt-3 min-h-11 rounded-full">
 						{m.socmedAllPages()}
 					</a>
 				{/if}

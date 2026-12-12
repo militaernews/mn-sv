@@ -51,6 +51,6 @@
 		</span>
 		<h2 class="text-lg font-semibold">{m.nmFavoritesEmptyTitle()}</h2>
 		<p class="mx-auto mt-1 max-w-sm text-sm text-base-content/60">{m.nmFavoritesEmptyText()}</p>
-		<a href="/newsmix" class="btn mt-5 rounded-full btn-primary btn-sm">{m.nmBrowseChannels()}</a>
+		<a href="/newsmix" class="btn btn-primary btn-sm mt-5 rounded-full">{m.nmBrowseChannels()}</a>
 	</div>
 {/if}

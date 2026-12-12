@@ -142,7 +142,7 @@
 			</span>
 			<button
 				type="button"
-				class="btn rounded-full btn-ghost btn-xs"
+				class="btn btn-ghost btn-xs rounded-full"
 				onclick={() => {
 					updates += 1;
 					void invalidateAll();

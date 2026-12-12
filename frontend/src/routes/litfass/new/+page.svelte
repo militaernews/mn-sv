@@ -174,7 +174,7 @@
 	<SeoHead title={t('createAdvertPage')} description={t('introText')} path="/litfass/new" />
 
 	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<a class="btn mb-4 min-h-10 rounded-full btn-ghost btn-sm" href="/litfass" onclick={leave}>
+		<a class="btn btn-ghost btn-sm mb-4 min-h-10 rounded-full" href="/litfass" onclick={leave}>
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{t('backToManager')}
 		</a>
@@ -256,7 +256,7 @@
 					{#if step > 0}
 						<button
 							type="button"
-							class="btn min-h-11 rounded-full btn-outline btn-sm"
+							class="btn btn-outline btn-sm min-h-11 rounded-full"
 							onclick={back}
 						>
 							<IconArrowLeft class="size-4" aria-hidden="true" />
@@ -266,7 +266,7 @@
 					{#if step < STEPS.length - 1}
 						<button
 							type="button"
-							class="btn ml-auto min-h-11 rounded-full btn-primary btn-sm"
+							class="btn btn-primary btn-sm ml-auto min-h-11 rounded-full"
 							onclick={next}
 						>
 							{t('next')}
@@ -275,7 +275,7 @@
 					{:else}
 						<button
 							type="button"
-							class="btn ml-auto min-h-11 rounded-full btn-primary btn-sm"
+							class="btn btn-primary btn-sm ml-auto min-h-11 rounded-full"
 							disabled={busy}
 							aria-busy={busy}
 							onclick={save}

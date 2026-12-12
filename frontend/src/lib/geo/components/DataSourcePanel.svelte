@@ -74,7 +74,7 @@
 </script>
 
 <div class="absolute top-4 right-4 z-[400]">
-	<button class="btn shadow-lg btn-primary btn-sm" onclick={() => (showPanel = !showPanel)}>
+	<button class="btn btn-primary btn-sm shadow-lg" onclick={() => (showPanel = !showPanel)}>
 		{#if showPanel}<IconX class="size-4" />{:else}<IconRadio class="size-4" />{/if}
 		Data sources
 	</button>
@@ -121,7 +121,7 @@
 			</label>
 
 			<button
-				class="btn mb-3 w-full btn-sm btn-success"
+				class="btn btn-sm btn-success mb-3 w-full"
 				onclick={loadData}
 				disabled={isLoading ||
 					(!includeFires && !includeFlights && !includeVessels && !includeInfrastructure)}

@@ -60,7 +60,7 @@
 				onkeydown={(e) => e.key === 'Enter' && handleSearch()}
 			/>
 			<button
-				class="hover:btn-primary-focus btn join-item transition-all duration-200 btn-primary btn-sm"
+				class="hover:btn-primary-focus btn btn-primary btn-sm join-item transition-all duration-200"
 				onclick={handleSearch}
 			>
 				Search
@@ -70,9 +70,9 @@
 		<div class="grid grid-cols-2 gap-2">
 			{#each infrastructureTypes as type}
 				<button
-					class="btn flex items-center justify-start gap-2 transition-all duration-200 btn-xs {selectedType ===
+					class="btn btn-xs flex items-center justify-start gap-2 transition-all duration-200 {selectedType ===
 					type.id
-						? 'shadow-md btn-primary'
+						? 'btn-primary shadow-md'
 						: 'btn-ghost hover:bg-base-200'}"
 					onclick={() => (selectedType = type.id)}
 				>

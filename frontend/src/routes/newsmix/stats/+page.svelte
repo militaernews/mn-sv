@@ -244,7 +244,7 @@
 	>
 		{#each sections as section (section.id)}
 			<a
-				class="btn shrink-0 rounded-full btn-ghost btn-xs"
+				class="btn btn-ghost btn-xs shrink-0 rounded-full"
 				class:btn-active={activeSection === section.id}
 				href="#{section.id}"
 				data-section={section.id}
@@ -575,7 +575,7 @@
 			{#if data.engagement.channels.length > ENGAGEMENT_TOP}
 				<button
 					type="button"
-					class="btn mt-2 btn-ghost btn-sm"
+					class="btn btn-ghost btn-sm mt-2"
 					aria-expanded={engagementAll}
 					onclick={() => (engagementAll = !engagementAll)}
 				>
@@ -725,7 +725,7 @@
 			<p class="mt-3 text-xs text-base-content/60">
 				{m.statsRated({ count: full(o.sources.rated, locale) })}
 			</p>
-			<a href="/newsmix/network" class="btn mt-3 btn-primary btn-sm">
+			<a href="/newsmix/network" class="btn btn-primary btn-sm mt-3">
 				{m.statsOpenNetwork()}
 				<IconArrowRight class="size-4" aria-hidden="true" />
 			</a>

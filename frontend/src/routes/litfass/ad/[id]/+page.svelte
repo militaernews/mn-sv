@@ -81,7 +81,7 @@
 	<SeoHead title={t('editAdvertPage')} description={t('introText')} path="/litfass/ad/{id}" />
 
 	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<a class="btn mb-4 min-h-10 rounded-full btn-ghost btn-sm" href="/litfass">
+		<a class="btn btn-ghost btn-sm mb-4 min-h-10 rounded-full" href="/litfass">
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{t('backToManager')}
 		</a>
@@ -113,7 +113,7 @@
 						{#if confirming}
 							<button
 								type="button"
-								class="btn min-h-11 rounded-full border-0 bg-error text-error-content btn-sm"
+								class="btn btn-sm min-h-11 rounded-full border-0 bg-error text-error-content"
 								disabled={busy}
 								onclick={remove}
 							>
@@ -122,7 +122,7 @@
 							</button>
 							<button
 								type="button"
-								class="btn min-h-11 rounded-full btn-ghost btn-sm"
+								class="btn btn-ghost btn-sm min-h-11 rounded-full"
 								onclick={() => (confirming = false)}
 							>
 								{t('cancel')}
@@ -130,7 +130,7 @@
 						{:else}
 							<button
 								type="button"
-								class="btn min-h-11 rounded-full btn-ghost text-error btn-sm"
+								class="btn btn-ghost btn-sm min-h-11 rounded-full text-error"
 								disabled={busy}
 								onclick={() => (confirming = true)}
 							>
@@ -140,7 +140,7 @@
 						{/if}
 						<button
 							type="button"
-							class="btn ml-auto min-h-11 rounded-full btn-primary btn-sm sm:ml-0"
+							class="btn btn-primary btn-sm ml-auto min-h-11 rounded-full sm:ml-0"
 							disabled={busy}
 							onclick={save}
 						>

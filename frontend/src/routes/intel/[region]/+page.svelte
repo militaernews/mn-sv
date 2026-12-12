@@ -84,7 +84,7 @@
 />
 
 <main class="mx-auto w-full max-w-4xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
-	<a class="btn min-h-10 rounded-full btn-ghost btn-sm" href="/intel">
+	<a class="btn btn-ghost btn-sm min-h-10 rounded-full" href="/intel">
 		<IconArrowLeft class="size-4" aria-hidden="true" />
 		{m.intelBackToMap()}
 	</a>
@@ -105,7 +105,7 @@
 		<div class="ml-auto flex items-center gap-2">
 			<button
 				type="button"
-				class="btn rounded-full btn-primary btn-xs"
+				class="btn btn-primary btn-xs rounded-full"
 				disabled={sharing}
 				aria-busy={sharing}
 				onclick={shareImage}
@@ -117,7 +117,7 @@
 				{/if}
 				{sharing ? m.intelSharing() : m.intelShareImage()}
 			</button>
-			<a class="btn rounded-full btn-outline btn-xs" href="/docs/intel">{m.intelMethod()}</a>
+			<a class="btn btn-outline btn-xs rounded-full" href="/docs/intel">{m.intelMethod()}</a>
 		</div>
 		{#if shared === 'failed'}
 			<p class="w-full text-xs font-semibold text-error" role="alert">{m.intelShareFailed()}</p>

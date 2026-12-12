@@ -448,7 +448,7 @@
 				<!-- Portrait keeps the export on the map; desktop uses the left menu. -->
 				<button
 					type="button"
-					class="btn absolute right-4 z-[1002] shadow-lg btn-primary btn-sm {showLayers
+					class="btn btn-primary btn-sm absolute right-4 z-[1002] shadow-lg {showLayers
 						? 'top-20'
 						: 'top-4'}"
 					onclick={captureScreenshot}

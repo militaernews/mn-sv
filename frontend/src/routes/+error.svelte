@@ -119,7 +119,7 @@
 		{/if}
 
 		<div class="about-rise flex flex-wrap justify-center gap-2.5">
-			<a href="/" class="btn rounded-full btn-primary">
+			<a href="/" class="btn btn-primary rounded-full">
 				<IconHouse class="size-4" aria-hidden="true" />
 				{s('errorHome')}
 			</a>
@@ -127,7 +127,7 @@
 				<button
 					type="button"
 					onclick={() => location.reload()}
-					class="btn rounded-full btn-outline"
+					class="btn btn-outline rounded-full"
 				>
 					<IconRotateCcw class="size-4" aria-hidden="true" />
 					{s('errorRetry')}
@@ -137,12 +137,12 @@
 				href={reportLink}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="btn rounded-full btn-outline"
+				class="btn btn-outline rounded-full"
 			>
 				<IconSend class="size-4" aria-hidden="true" />
 				{s('errorReport')}
 			</a>
-			<button type="button" onclick={copyReport} class="btn rounded-full btn-outline">
+			<button type="button" onclick={copyReport} class="btn btn-outline rounded-full">
 				{#if copied}<IconCheck class="size-4" aria-hidden="true" />{:else}<IconCopy
 						class="size-4"
 						aria-hidden="true"

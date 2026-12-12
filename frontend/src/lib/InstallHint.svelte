@@ -109,14 +109,14 @@
 					{ios ? s('installIosText') : s('installText')}
 				</p>
 				{#if deferred}
-					<button type="button" class="btn mt-3 btn-primary btn-sm" onclick={install}>
+					<button type="button" class="btn btn-primary btn-sm mt-3" onclick={install}>
 						{s('installCta')}
 					</button>
 				{/if}
 			</div>
 			<button
 				type="button"
-				class="btn btn-ghost px-1 text-[var(--muted)] btn-sm"
+				class="btn btn-ghost btn-sm px-1 text-[var(--muted)]"
 				aria-label={s('installDismiss')}
 				onclick={close}
 			>

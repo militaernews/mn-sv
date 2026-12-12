@@ -69,7 +69,7 @@
 {#snippet locate(other: NetworkNode)}
 	<button
 		type="button"
-		class="btn btn-square shrink-0 btn-ghost btn-xs pointer-coarse:btn-sm"
+		class="btn btn-square btn-ghost btn-xs pointer-coarse:btn-sm shrink-0"
 		aria-label="{m.nmNetShowOnMap()}: {other.name}"
 		title={m.nmNetShowOnMap()}
 		onclick={() => onselect(other)}
@@ -210,7 +210,7 @@
 {/if}
 
 {#if link}
-	<ChannelLink {link} class="btn mt-4 w-full btn-primary btn-sm pointer-coarse:btn-md">
+	<ChannelLink {link} class="btn btn-primary btn-sm pointer-coarse:btn-md mt-4 w-full">
 		{link.external ? m.nmOpenTelegram() : m.nmNetOpenChannel()}
 		<IconArrowRight class="size-4" aria-hidden="true" />
 	</ChannelLink>

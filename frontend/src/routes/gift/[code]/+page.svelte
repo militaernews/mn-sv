@@ -68,7 +68,7 @@
 					)}{:else if state === 'done'}{s('giftDone')}{:else}{s('giftError')}{/if}
 			</p>
 			{#if state === 'signin'}
-				<a href={loginHref} class="btn mt-6 rounded-full btn-primary">
+				<a href={loginHref} class="btn btn-primary mt-6 rounded-full">
 					<IconLogIn class="size-4" aria-hidden="true" />
 					{s('navLogin')}
 				</a>

@@ -49,14 +49,14 @@
 		<div class="join" role="group" aria-label={t('abVariant')}>
 			<button
 				type="button"
-				class="btn join-item btn-xs"
+				class="btn btn-xs join-item"
 				class:btn-primary={variant === 'a'}
 				aria-pressed={variant === 'a'}
 				onclick={() => (variant = 'a')}>A</button
 			>
 			<button
 				type="button"
-				class="btn join-item btn-xs"
+				class="btn btn-xs join-item"
 				class:btn-primary={variant === 'b'}
 				aria-pressed={variant === 'b'}
 				onclick={() => (variant = 'b')}>B</button

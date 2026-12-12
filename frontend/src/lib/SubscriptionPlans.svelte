@@ -73,7 +73,7 @@
 					href="https://t.me/MilitaerBot?start=buy_{selected}"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="btn mt-4 w-full btn-sm {isMax ? 'btn-primary' : 'btn-outline btn-primary'}"
+					class="btn btn-sm mt-4 w-full {isMax ? 'btn-primary' : 'btn-outline btn-primary'}"
 				>
 					<span class="tg-star" aria-hidden="true"></span>
 					<span class={isMax ? 'text-base font-extrabold' : ''}

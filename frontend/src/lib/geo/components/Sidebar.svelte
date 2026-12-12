@@ -332,7 +332,7 @@
 										</button>
 										{#if map.isCustom}
 											<button
-												class="btn h-6 w-6 btn-ghost p-0 btn-xs"
+												class="btn btn-ghost btn-xs h-6 w-6 p-0"
 												onclick={(e) => {
 													e.stopPropagation();
 													onRemoveCustomMap(map.index);
@@ -362,7 +362,7 @@
 			<li class="p-2">
 				<button
 					type="button"
-					class="btn w-full btn-primary btn-sm"
+					class="btn btn-primary btn-sm w-full"
 					onclick={onCaptureScreenshot}
 					disabled={isCapturingScreenshot}
 				>
@@ -394,7 +394,7 @@
 		<!-- Action buttons -->
 		<div class="mb-4 grid grid-cols-2 gap-3">
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10"
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10"
 				onclick={handleActionClick(onAddCircle)}
 			>
 				<FluentEmojiRoundPushpin class="size-6 text-primary" />
@@ -402,7 +402,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {displayLegend
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {displayLegend
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleLegend)}
@@ -412,7 +412,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isLeafletActive
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isLeafletActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleLeaflet)}
@@ -424,7 +424,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isInfraSearchActive
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isInfraSearchActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleInfraSearch)}
@@ -436,7 +436,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10"
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10"
 				onclick={handleActionClick(onCaptureScreenshot)}
 				disabled={isCapturingScreenshot}
 			>
@@ -449,7 +449,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10"
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10"
 				onclick={handleActionClick(onOpenMapModal)}
 			>
 				<FluentEmojiPlus class="size-6 text-primary" />
@@ -457,7 +457,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isSunToolActive
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isSunToolActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onOpenSunTool)}
@@ -467,7 +467,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isGeolocalizationActive
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isGeolocalizationActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleGeolocalization)}
@@ -479,7 +479,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {isLayersActive
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isLayersActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleLayers)}
@@ -489,7 +489,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {is3DActive
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {is3DActive
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggle3D)}
@@ -499,7 +499,7 @@
 			</button>
 
 			<button
-				class="btn h-16 flex-col gap-1 rounded-xl btn-ghost hover:bg-primary/10 {uncheckedOnly
+				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {uncheckedOnly
 					? 'bg-primary/20'
 					: ''}"
 				onclick={handleActionClick(onToggleUnchecked)}
@@ -532,7 +532,7 @@
 							</button>
 							{#if map.isCustom}
 								<button
-									class="btn h-6 w-6 btn-ghost p-0 text-error btn-xs"
+									class="btn btn-ghost btn-xs h-6 w-6 p-0 text-error"
 									onclick={(e) => {
 										e.stopPropagation();
 										onRemoveCustomMap(map.index);
@@ -549,7 +549,7 @@
 
 		<!-- Clear button -->
 		<button
-			class="btn mt-3 w-full rounded-xl btn-ghost text-error hover:bg-error/10"
+			class="btn btn-ghost mt-3 w-full rounded-xl text-error hover:bg-error/10"
 			onclick={handleActionClick(onClearCirclesAndLegend)}
 		>
 			<FluentEmojiWastebasket class="size-5" />

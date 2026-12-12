@@ -157,7 +157,7 @@
 		class="flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg-2)] px-4 py-3"
 	>
 		<h3 class="text-sm font-bold">Geolocalization Tools</h3>
-		<button class="btn h-6 w-6 btn-ghost p-0 btn-xs" onclick={onClose}>
+		<button class="btn btn-ghost btn-xs h-6 w-6 p-0" onclick={onClose}>
 			<IconX class="size-4" />
 		</button>
 	</div>
@@ -197,7 +197,7 @@
 						type="file"
 						accept="image/*"
 						onchange={handleImageUpload}
-						class="file-input-bordered file-input w-full file-input-sm"
+						class="file-input-bordered file-input file-input-sm w-full"
 					/>
 				</div>
 

@@ -756,7 +756,7 @@
 				{#each COL_TYPE_CYCLE as t}
 					<button
 						type="button"
-						class="btn join-item flex-1 btn-sm {modalColType === t ? 'btn-primary' : 'btn-outline'}"
+						class="btn btn-sm join-item flex-1 {modalColType === t ? 'btn-primary' : 'btn-outline'}"
 						onclick={() => setModalColType(t)}
 					>
 						{t === 'date' ? '📅' : t === 'number' ? '#' : 'T'}&nbsp;{t}
@@ -785,7 +785,7 @@
 		{#if (isBarMode ? barTable.headers : lineTable.headers).length > 2 && modalColIdx > 0}
 			<button
 				type="button"
-				class="btn mb-3 w-full btn-outline btn-error btn-sm"
+				class="btn btn-outline btn-error btn-sm mb-3 w-full"
 				onclick={() => {
 					removeColumn(modalColIdx);
 					modalOpen = false;
@@ -795,7 +795,7 @@
 			</button>
 		{/if}
 
-		<button type="button" class="btn w-full btn-primary btn-sm" onclick={() => (modalOpen = false)}>
+		<button type="button" class="btn btn-primary btn-sm w-full" onclick={() => (modalOpen = false)}>
 			Done
 		</button>
 	</div>
@@ -819,7 +819,7 @@
 					<span class="label-text text-xs">Chart type</span>
 				</label>
 				<div class="join w-full">
-					<span class="btn pointer-events-none join-item btn-primary btn-sm">
+					<span class="btn btn-primary btn-sm pointer-events-none join-item">
 						{#if CurrentIcon}<CurrentIcon class="size-4" />{/if}
 					</span>
 					<select
@@ -839,7 +839,7 @@
 				<div class="join w-full">
 					<button
 						type="button"
-						class="btn join-item flex-1 btn-sm {orientation === 'landscape'
+						class="btn btn-sm join-item flex-1 {orientation === 'landscape'
 							? 'btn-primary'
 							: 'btn-outline'}"
 						onclick={() => (orientation = 'landscape')}
@@ -848,7 +848,7 @@
 					</button>
 					<button
 						type="button"
-						class="btn join-item flex-1 btn-sm {orientation === 'portrait'
+						class="btn btn-sm join-item flex-1 {orientation === 'portrait'
 							? 'btn-primary'
 							: 'btn-outline'}"
 						onclick={() => (orientation = 'portrait')}
@@ -932,7 +932,7 @@
 
 			<button
 				type="button"
-				class="btn w-full btn-primary btn-sm"
+				class="btn btn-primary btn-sm w-full"
 				onclick={exportAsImage}
 				disabled={isExporting}
 			>
@@ -1252,7 +1252,7 @@
 												/>
 												<button
 													type="button"
-													class="btn shrink-0 btn-ghost px-1 text-base-content/50 btn-sm hover:text-primary"
+													class="btn btn-ghost btn-sm shrink-0 px-1 text-base-content/50 hover:text-primary"
 													onclick={(e) => openColModal(e, colIdx)}
 													title="Column settings"
 												>
@@ -1285,7 +1285,7 @@
 										<td class="w-6 p-0">
 											<button
 												type="button"
-												class="btn btn-ghost px-1 text-error opacity-0 btn-sm group-hover:opacity-100 focus-visible:opacity-100"
+												class="btn btn-ghost btn-sm px-1 text-error opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
 												onclick={() => removeRow(rowIdx)}
 												title="Delete row"
 											>
@@ -1312,7 +1312,7 @@
 												/>
 												<button
 													type="button"
-													class="btn shrink-0 btn-ghost px-1 text-base-content/50 btn-sm hover:text-primary"
+													class="btn btn-ghost btn-sm shrink-0 px-1 text-base-content/50 hover:text-primary"
 													onclick={(e) => openColModal(e, colIdx)}
 													title="Column settings"
 												>
@@ -1345,7 +1345,7 @@
 										<td class="w-6 p-0">
 											<button
 												type="button"
-												class="btn btn-ghost px-1 text-error opacity-0 btn-sm group-hover:opacity-100 focus-visible:opacity-100"
+												class="btn btn-ghost btn-sm px-1 text-error opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
 												onclick={() => removeRow(rowIdx)}
 												title="Delete row"
 											>
@@ -1369,7 +1369,7 @@
 				{@const Icon = example.icon}
 				<button
 					type="button"
-					class="btn justify-start gap-1 btn-outline btn-xs"
+					class="btn btn-outline btn-xs justify-start gap-1"
 					title={example.label}
 					onclick={() => {
 						example.load();
@@ -1415,7 +1415,7 @@
 				{@const Icon = example.icon}
 				<button
 					type="button"
-					class="btn justify-start gap-3 btn-outline"
+					class="btn btn-outline justify-start gap-3"
 					onclick={() => {
 						example.load();
 						notify('Example loaded');

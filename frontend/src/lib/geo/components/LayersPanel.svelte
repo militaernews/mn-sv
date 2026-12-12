@@ -36,7 +36,7 @@
 					{#each sources as source, index}
 						{#if (source.category ?? 'Other') === category}
 							<button
-								class="btn w-full justify-start btn-xs {index === selectedIndex
+								class="btn btn-xs w-full justify-start {index === selectedIndex
 									? 'btn-primary'
 									: 'btn-ghost'}"
 								onclick={() => {
