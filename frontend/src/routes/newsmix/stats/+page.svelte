@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { refreshAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
@@ -13,6 +13,8 @@
 	import { TREND_COLOUR, chartDate, spansYears, trend } from '#lib/trend.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import HistoryStrip from '#lib/newsmix/components/HistoryStrip.svelte';
+	import RangePicker from '#lib/RangePicker.svelte';
+	import { RANGE_DAYS } from '#lib/ranges.js';
 	import { channelPath } from '#lib/newsmix/links.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { CHANNELS } from '#lib/projects.js';
@@ -26,18 +28,24 @@
 	const POSTS = '#257de0';
 	const FORWARDS = '#f47230';
 
-	/** The last 30 full days, with empty days filled in so gaps are visible. */
+	/** The chosen window in days; all time uses what the API sent. */
+	const span = $derived(
+		data.range === 'all' ? (o?.daily.length ?? 30) : (RANGE_DAYS[data.range] ?? 30)
+	);
+	/** The window's full days, with empty days filled in so gaps are visible. */
 	const days = $derived.by(() => {
 		if (!o) return [];
 		const byDay = new Map(o.daily.map((row) => [row.day, row]));
 		const today = Math.floor(Date.now() / 1000 / DAY) * DAY;
-		return Array.from({ length: 30 }, (_, i) => {
-			const day = today - (30 - i) * DAY;
+		return Array.from({ length: span }, (_, i) => {
+			const day = today - (span - i) * DAY;
 			const row = byDay.get(day);
 			return { day, posts: row?.posts ?? 0, forwards: row?.forwards ?? 0 };
 		});
 	});
 	const dayMax = $derived(Math.max(1, ...days.map((day) => day.posts)));
+	/** Width of one day in the chart's 300-unit viewBox. */
+	const step = $derived(300 / Math.max(1, days.length));
 	const hasDaily = $derived(days.some((day) => day.posts > 0));
 	const week = $derived(days.slice(-7).reduce((sum, day) => sum + day.posts, 0));
 	const monthPosts = $derived(days.reduce((sum, day) => sum + day.posts, 0));
@@ -263,85 +271,125 @@
 
 	<section class="tg-panel mt-3 p-4 sm:mt-4" aria-labelledby="stats-activity">
 		<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-			<h2 id="stats-activity" class="text-lg font-bold">{m.statsActivity()}</h2>
+			<h2 id="stats-activity" class="text-lg font-bold">
+				{data.range === '30d'
+					? m.statsActivity()
+					: m.statsActivityRange({
+							range: data.range === 'all' ? m.rangeAll() : data.range
+						})}
+			</h2>
 			<span class="flex items-center gap-1.5 text-xs">
 				<span class="size-2.5 rounded-sm" style:background={POSTS}></span>{m.statsPublished()}
 			</span>
 			<span class="flex items-center gap-1.5 text-xs">
 				<span class="size-2.5 rounded-sm" style:background={FORWARDS}></span>{m.statsForwards()}
 			</span>
+			<div class="ml-auto">
+				<RangePicker
+					value={data.range}
+					options={data.options}
+					onchange={(range) => void goto(`?range=${range}`, { replace: true, reset: false })}
+				/>
+			</div>
 		</div>
 		{#if hasDaily}
-			<div class="relative mt-3">
-				<svg
-					viewBox="0 0 300 120"
-					preserveAspectRatio="none"
-					class="block h-32 w-full rounded focus-visible:outline-2 focus-visible:outline-primary sm:h-40"
-					role="slider"
-					aria-label={m.statsActivity()}
-					aria-valuemin="0"
-					aria-valuemax={days.length - 1}
-					aria-valuenow={hoverDay ?? days.length - 1}
-					aria-valuetext={hovered
-						? `${dateLabel(hovered.day)}: ${m.statsPublished()} ${full(hovered.posts, locale)}, ${m.statsForwards()} ${full(hovered.forwards, locale)}`
-						: undefined}
-					tabindex="0"
-					onpointerleave={(event) => {
-						if (event.pointerType === 'mouse') hoverDay = null;
-					}}
-					onkeydown={onChartKey}
-					onblur={() => (hoverDay = null)}
+			<div class="mt-3 flex gap-2">
+				<!-- Scale down the side, like the reference charts. -->
+				<div
+					class="flex h-32 w-9 shrink-0 flex-col justify-between text-right text-[10px] text-base-content/50 tabular-nums sm:h-40"
+					aria-hidden="true"
 				>
-					<line x1="0" x2="300" y1="119.5" y2="119.5" stroke="currentColor" stroke-opacity="0.2" />
-					{#each days as day, i (day.day)}
-						{@const h = (day.posts / dayMax) * 112}
-						{@const f = (day.forwards / dayMax) * 112}
-						<g
-							onpointerenter={() => (hoverDay = i)}
-							onpointerdown={() => (hoverDay = i)}
-							role="presentation"
-							style:--delay="{i * 14}ms"
-						>
-							<rect x={i * 10} y="0" width="10" height="120" fill="transparent" />
-							<rect
-								class="nm-day-bar"
-								x={i * 10 + 1}
-								y={120 - h}
-								width="4"
-								height={h}
-								rx="1"
-								fill={POSTS}
-								opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
-							/>
-							<rect
-								class="nm-day-bar"
-								x={i * 10 + 5}
-								y={120 - f}
-								width="4"
-								height={f}
-								rx="1"
-								fill={FORWARDS}
-								opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
-							/>
-						</g>
-					{/each}
-				</svg>
-				{#if hovered}
-					<!-- Shifted by its own width share, so it never leaves the chart. -->
-					<div
-						aria-hidden="true"
-						class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs whitespace-nowrap shadow"
-						style:left="{((hoverDay! + 0.5) / 30) * 100}%"
-						style:transform="translateX(-{((hoverDay! + 0.5) / 30) * 100}%)"
+					<span>{compact(dayMax, locale)}</span>
+					<span>{compact(Math.round(dayMax / 2), locale)}</span>
+					<span>0</span>
+				</div>
+				<div class="relative min-w-0 flex-1">
+					<svg
+						viewBox="0 0 300 120"
+						preserveAspectRatio="none"
+						class="block h-32 w-full rounded focus:outline-none sm:h-40"
+						role="slider"
+						aria-label={m.statsActivity()}
+						aria-valuemin="0"
+						aria-valuemax={days.length - 1}
+						aria-valuenow={hoverDay ?? days.length - 1}
+						aria-valuetext={hovered
+							? `${dateLabel(hovered.day)}: ${m.statsPublished()} ${full(hovered.posts, locale)}, ${m.statsForwards()} ${full(hovered.forwards, locale)}`
+							: undefined}
+						tabindex="0"
+						onpointerleave={(event) => {
+							if (event.pointerType === 'mouse') hoverDay = null;
+						}}
+						onkeydown={onChartKey}
+						onblur={() => (hoverDay = null)}
 					>
-						<p class="font-semibold">{dateLabel(hovered.day)}</p>
-						<p>{m.statsPublished()}: <b class="tabular-nums">{full(hovered.posts, locale)}</b></p>
-						<p>{m.statsForwards()}: <b class="tabular-nums">{full(hovered.forwards, locale)}</b></p>
+						{#each [8, 64, 119.5] as y (y)}
+							<line
+								x1="0"
+								x2="300"
+								y1={y}
+								y2={y}
+								stroke="currentColor"
+								stroke-opacity={y === 119.5 ? 0.2 : 0.1}
+								vector-effect="non-scaling-stroke"
+							/>
+						{/each}
+						{#each days as day, i (day.day)}
+							{@const h = (day.posts / dayMax) * 112}
+							{@const f = (day.forwards / dayMax) * 112}
+							<g
+								onpointerenter={() => (hoverDay = i)}
+								onpointerdown={() => (hoverDay = i)}
+								role="presentation"
+								style:--delay="{Math.min(i, 48) * 14}ms"
+							>
+								<rect x={i * step} y="0" width={step} height="120" fill="transparent" />
+								<rect
+									class="nm-day-bar"
+									x={i * step + step * 0.12}
+									y={120 - h}
+									width={step * 0.36}
+									height={h}
+									rx="1"
+									fill={POSTS}
+									opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
+								/>
+								<rect
+									class="nm-day-bar"
+									x={i * step + step * 0.52}
+									y={120 - f}
+									width={step * 0.36}
+									height={f}
+									rx="1"
+									fill={FORWARDS}
+									opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
+								/>
+							</g>
+						{/each}
+					</svg>
+					{#if hovered}
+						<!-- Shifted by its own width share, so it never leaves the chart. -->
+						<div
+							aria-hidden="true"
+							class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs whitespace-nowrap shadow"
+							style:left="{((hoverDay! + 0.5) / days.length) * 100}%"
+							style:transform="translateX(-{((hoverDay! + 0.5) / days.length) * 100}%)"
+						>
+							<p class="font-semibold">{dateLabel(hovered.day)}</p>
+							<p>
+								{m.statsPublished()}:
+								<b class="text-[#257de0] tabular-nums">{full(hovered.posts, locale)}</b>
+							</p>
+							<p>
+								{m.statsForwards()}:
+								<b class="text-[#f47230] tabular-nums">{full(hovered.forwards, locale)}</b>
+							</p>
+						</div>
+					{/if}
+					<div class="mt-1 flex justify-between text-[11px] text-base-content/50">
+						<span>{dateLabel(days[0].day)}</span>
+						<span>{dateLabel(days[days.length - 1].day)}</span>
 					</div>
-				{/if}
-				<div class="mt-1 flex justify-between text-[11px] text-base-content/50">
-					<span>{dateLabel(days[0].day)}</span>
-					<span>{dateLabel(days[days.length - 1].day)}</span>
 				</div>
 			</div>
 		{:else}
