@@ -106,6 +106,17 @@ CREATE TABLE IF NOT EXISTS mn_post_engagement (
 CREATE INDEX IF NOT EXISTS mn_post_engagement_time ON mn_post_engagement (channel_id, posted_at);
 ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS is_forward BOOLEAN;
 ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS media_type TEXT;
+-- Edits and deletions of collected posts. The text column keeps the content
+-- the post had *before* the event, so a deleted or rewritten post stays readable.
+CREATE TABLE IF NOT EXISTS mn_post_events (
+    channel_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    kind TEXT NOT NULL,
+    text TEXT,
+    at BIGINT NOT NULL,
+    PRIMARY KEY (channel_id, message_id, kind, at)
+);
+CREATE INDEX IF NOT EXISTS mn_post_events_post ON mn_post_events (channel_id, message_id, at);
 CREATE TABLE IF NOT EXISTS mn_post_text (
     channel_id BIGINT NOT NULL,
     message_id BIGINT NOT NULL,
@@ -620,6 +631,52 @@ pub async fn forget(db: &Db, source_id: i64) -> Result<()> {
         sqlx::query(sql).bind(source_id).execute(&mut *tx).await?;
     }
     tx.commit().await?;
+    Ok(())
+}
+
+/// The stored text of a post, if it was collected.
+pub async fn post_text(db: &Db, channel_id: i64, message_id: i64) -> Result<Option<String>> {
+    let row: Option<String> = sqlx::query_scalar(
+        "SELECT text FROM mn_post_text WHERE channel_id = $1 AND message_id = $2",
+    )
+    .bind(channel_id)
+    .bind(message_id)
+    .fetch_optional(db)
+    .await?;
+    Ok(row)
+}
+
+/// Stores a post's edited text.
+pub async fn store_edited_text(db: &Db, channel_id: i64, message_id: i64, text: &str) -> Result<()> {
+    sqlx::query("UPDATE mn_post_text SET text = $3 WHERE channel_id = $1 AND message_id = $2")
+        .bind(channel_id)
+        .bind(message_id)
+        .bind(text)
+        .execute(db)
+        .await?;
+    Ok(())
+}
+
+/// Records an edit or deletion, keeping the content the post had before it.
+pub async fn record_post_event(
+    db: &Db,
+    channel_id: i64,
+    message_id: i64,
+    kind: &str,
+    text: Option<&str>,
+    at: i64,
+) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO mn_post_events (channel_id, message_id, kind, text, at) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (channel_id, message_id, kind, at) DO NOTHING",
+    )
+    .bind(channel_id)
+    .bind(message_id)
+    .bind(kind)
+    .bind(text)
+    .bind(at)
+    .execute(db)
+    .await?;
     Ok(())
 }
 

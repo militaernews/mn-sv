@@ -10,6 +10,8 @@ use grammers_client::message::Message;
 use grammers_client::sender::UpdatesConfiguration;
 use grammers_client::session::updates::UpdatesLike;
 use grammers_client::update::Update;
+use grammers_client::update::MessageDeletion;
+use grammers_client::session::types::PeerId;
 use serde_json::json;
 use tokio::sync::mpsc;
 
@@ -47,6 +49,8 @@ pub async fn run(app: Arc<App>, updates: mpsc::Receiver<UpdatesLike>) -> Result<
         tokio::select! {
             update = stream.next() => match update {
                 Ok(Update::NewMessage(message)) => handle(&app, runtime.as_ref(), message.into_inner()).await,
+                Ok(Update::MessageEdited(message)) => handle_edit(&app, message.into_inner()).await,
+                Ok(Update::MessageDeleted(deletion)) => handle_delete(&app, &deletion).await,
                 Ok(_) => {}
                 Err(error) => {
                     tracing::warn!(error = %error, "update stream error, backing off");
@@ -73,6 +77,58 @@ pub async fn run(app: Arc<App>, updates: mpsc::Receiver<UpdatesLike>) -> Result<
                     }
                 }
             }
+        }
+    }
+}
+
+fn now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+/// An edited post: keep the text it had, then store the new one.
+async fn handle_edit(app: &Arc<App>, message: Message) {
+    let Some(chat_id) = message.peer_id().bot_api_dialog_id() else { return };
+    if !app.sources.read().await.contains(&chat_id) {
+        return;
+    }
+    let message_id = i64::from(message.id());
+    let text = message.text();
+    match db::post_text(&app.db, chat_id, message_id).await {
+        Ok(Some(previous)) if previous != text => {
+            let at = now();
+            if let Err(error) =
+                db::record_post_event(&app.db, chat_id, message_id, "edit", Some(&previous), at).await
+            {
+                tracing::warn!(error = %error, "recording a post edit failed");
+                return;
+            }
+            match db::store_edited_text(&app.db, chat_id, message_id, &text).await {
+                Ok(()) => tracing::info!(channel = chat_id, post = message_id, "post edited"),
+                Err(error) => tracing::warn!(error = %error, "storing an edited text failed"),
+            }
+        }
+        Ok(_) => {}
+        Err(error) => tracing::warn!(error = %error, "reading a post for its edit failed"),
+    }
+}
+
+/// A deleted post: keep the content captured before it went.
+async fn handle_delete(app: &Arc<App>, deletion: &MessageDeletion) {
+    let Some(raw) = deletion.channel_id() else { return };
+    let Some(chat_id) = PeerId::channel(raw).and_then(PeerId::bot_api_dialog_id) else { return };
+    if !app.sources.read().await.contains(&chat_id) {
+        return;
+    }
+    let at = now();
+    for id in deletion.messages() {
+        let message_id = i64::from(*id);
+        let text = db::post_text(&app.db, chat_id, message_id).await.ok().flatten();
+        match db::record_post_event(&app.db, chat_id, message_id, "delete", text.as_deref(), at).await {
+            Ok(()) => tracing::info!(channel = chat_id, post = message_id, "post deleted"),
+            Err(error) => tracing::warn!(error = %error, "recording a post deletion failed"),
         }
     }
 }
