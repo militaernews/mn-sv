@@ -7,11 +7,13 @@
 		barHeight,
 		historyRange,
 		historyTotal,
+		MEDIA_COLOUR,
 		mediaSegments,
 		monthLabel,
 		yearTicks
 	} from '#lib/newsmix/history.js';
 	import type { HistoryMonth } from '#lib/newsmix/types.js';
+	import type { MediaKind } from '#lib/newsmix/history.js';
 
 	interface Props {
 		months: HistoryMonth[];
@@ -25,6 +27,13 @@
 	const range = $derived(historyRange(months));
 	const label = (month: number) => monthLabel(month, locale);
 	let hovered = $state<number | null>(null);
+	const MEDIA_KINDS: MediaKind[] = ['text', 'image', 'video', 'gif'];
+	const MEDIA_LABEL = {
+		text: m.nmMediaText,
+		image: m.nmMediaImage,
+		video: m.nmMediaVideo,
+		gif: m.nmMediaGif
+	} as const;
 	// A clicked bar stays open, so its figures can be read without holding the pointer.
 	let pinned = $state<number | null>(null);
 	const shown = $derived(hovered ?? pinned);
@@ -76,11 +85,7 @@
 								<span
 									class="w-full"
 									style:flex-grow={segment.share}
-									style:background="var(--nm-{segment.key === 'text'
-										? 'c1'
-										: segment.key === 'image'
-											? 'c3'
-											: 'c2'})"
+									style:background={MEDIA_COLOUR[segment.key]}
 								></span>
 							{/each}
 							<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
@@ -116,18 +121,10 @@
 							<p class="mt-0.5 flex items-center gap-1.5 text-[var(--muted)]">
 								<span
 									class="size-2 rounded-sm"
-									style:background="var(--nm-{segment.key === 'text'
-										? 'c1'
-										: segment.key === 'image'
-											? 'c3'
-											: 'c2'})"
+									style:background={MEDIA_COLOUR[segment.key]}
 									aria-hidden="true"
 								></span>
-								{segment.key === 'text'
-									? m.nmMediaText()
-									: segment.key === 'image'
-										? m.nmMediaImage()
-										: m.nmMediaVideo()}
+								{MEDIA_LABEL[segment.key]()}
 								{Math.round(segment.share * row.posts)}
 							</p>
 						{/each}
@@ -144,15 +141,11 @@
 		</div>
 		{#if months.some((row) => row.media)}
 			<ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-base-content/50">
-				{#each [{ key: 'text', colour: 'var(--nm-c1)' }, { key: 'image', colour: 'var(--nm-c3)' }, { key: 'video', colour: 'var(--nm-c2)' }] as media (media.key)}
+				{#each MEDIA_KINDS as key (key)}
 					<li class="inline-flex items-center gap-1">
-						<span class="size-2 rounded-sm" style:background={media.colour} aria-hidden="true"
+						<span class="size-2 rounded-sm" style:background={MEDIA_COLOUR[key]} aria-hidden="true"
 						></span>
-						{media.key === 'text'
-							? m.nmMediaText()
-							: media.key === 'image'
-								? m.nmMediaImage()
-								: m.nmMediaVideo()}
+						{MEDIA_LABEL[key]()}
 					</li>
 				{/each}
 			</ul>

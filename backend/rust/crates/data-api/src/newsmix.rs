@@ -419,7 +419,7 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             // Monthly post counts over one channel's history, or all of Newsmix
             // without a channelId, split by what the posts carried.
             let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
-            let mut months: Vec<(i64, i64, i64, i64, i64)> = Vec::new(); // month, posts, text, image, video
+            let mut months: Vec<(i64, i64, i64, i64, i64, i64)> = Vec::new(); // month, posts, text, image, video, gif
             if insights::has_table(&state, "mn_post_engagement").await? {
                 let filter = if channel != 0 { "where channel_id=$1" } else { "" };
                 let params = if channel != 0 { vec![json!(channel)] } else { vec![] };
@@ -431,7 +431,7 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                 let rows = all(&state, &format!("select extract(epoch from date_trunc('month', to_timestamp(posted_at)))::bigint AS month, \
                     {media} AS media, count(*) AS posts from mn_post_engagement {filter} group by 1, 2 order by 1"),
                     params).await?;
-                let mut by_month: HashMap<i64, (i64, i64, i64, i64)> = HashMap::new();
+                let mut by_month: HashMap<i64, (i64, i64, i64, i64, i64)> = HashMap::new();
                 for row in &rows {
                     let entry = by_month.entry(row.get("month")).or_default();
                     let posts: i64 = row.get("posts");
@@ -439,17 +439,18 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                     match row.get::<String, _>("media").as_str() {
                         "image" => entry.2 += posts,
                         "video" => entry.3 += posts,
+                        "gif" => entry.4 += posts,
                         _ => entry.1 += posts,
                     }
                 }
                 months = by_month.into_iter()
-                    .map(|(month, (posts, text, image, video))| (month, posts, text, image, video))
+                    .map(|(month, (posts, text, image, video, gif))| (month, posts, text, image, video, gif))
                     .collect();
                 months.sort_by_key(|row| row.0);
             }
-            let months: Vec<Value> = months.into_iter().map(|(month, posts, text, image, video)| json!({
+            let months: Vec<Value> = months.into_iter().map(|(month, posts, text, image, video, gif)| json!({
                 "month": month, "posts": posts,
-                "media": {"text": text, "image": image, "video": video}
+                "media": {"text": text, "image": image, "video": video, "gif": gif}
             })).collect();
             Ok(http::ok(json!({"months": months})))
         }

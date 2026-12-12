@@ -31,7 +31,7 @@ export interface HistoryMonth {
 	month: number;
 	posts: number;
 	/** Posts by what they carried, when the API knows. */
-	media?: { text: number; image: number; video: number } | null;
+	media?: { text: number; image: number; video: number; gif?: number } | null;
 }
 
 export interface ChannelPage {

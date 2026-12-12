@@ -1555,6 +1555,7 @@
 	"nmMediaText": "Text",
 	"nmMediaImage": "Bild",
 	"nmMediaVideo": "Video",
+	"nmMediaGif": "GIF",
 	"nmPostHistory": "Beitragsverlauf",
 	"nmPostHistoryText": "Bearbeitungen und Löschungen der gesammelten Beiträge dieses Kanals, mit dem Inhalt davor.",
 	"nmPostEdited": "Bearbeitet",
