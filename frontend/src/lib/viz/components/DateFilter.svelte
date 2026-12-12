@@ -58,9 +58,9 @@
 </script>
 
 <div class="flex min-w-0 gap-1.5">
-	<details class="dropdown dropdown-end shrink-0" bind:open>
+	<details class="dropdown shrink-0" bind:open>
 		<summary
-			class="btn btn-ghost btn-xs h-full min-h-0 rounded-full border border-[var(--line)] bg-transparent px-2.5"
+			class="btn h-full min-h-0 rounded-full border border-[var(--line)] bg-transparent btn-ghost px-2.5 btn-xs"
 			title="Quick date range"
 		>
 			<IconCalendar class="size-3.5" aria-hidden="true" />
