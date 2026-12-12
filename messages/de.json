@@ -1614,5 +1614,8 @@
 	"intelTalkingToday": "Heute",
 	"intelTalkingWeek": "Diese Woche",
 	"intelTalkingPosts": "aus {count} Texten",
-	"intelTalkingNone": "In diesem Zeitraum noch nichts gesammelt."
+	"intelTalkingNone": "In diesem Zeitraum noch nichts gesammelt.",
+	"nmCitationFullscreen": "Vollbild",
+	"nmCitationMap": "Zitatkarte",
+	"nmCitationClose": "Schließen"
 }

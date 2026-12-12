@@ -1614,5 +1614,8 @@
 	"intelTalkingToday": "Today",
 	"intelTalkingWeek": "This week",
 	"intelTalkingPosts": "from {count} texts",
-	"intelTalkingNone": "Nothing collected in this window yet."
+	"intelTalkingNone": "Nothing collected in this window yet.",
+	"nmCitationFullscreen": "Fullscreen",
+	"nmCitationMap": "Citation map",
+	"nmCitationClose": "Close"
 }
