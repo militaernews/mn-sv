@@ -108,7 +108,7 @@
 {#key localeState.value}
 	<SeoHead {title} {description} path="/changelog" />
 
-	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+	<main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
 		<div use:reveal={{ y: 18 }} class="flex flex-wrap items-start justify-between gap-4">
 			<div>
 				<h1
