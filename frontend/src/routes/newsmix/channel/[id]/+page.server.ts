@@ -6,6 +6,7 @@ import {
 	channelWords,
 	engagementRanking,
 	getChannelDetail,
+	postEvents,
 	updateSource,
 	type ChannelEngagement
 } from '#lib/server/newsmix/newsmixApi';
@@ -127,7 +128,7 @@ export const load: PageServerLoad = async (event) => {
 
 	const { row, summary } = entry;
 	const links = related(index, entry);
-	const [avatars, similar, engagement, words, ranking, history] = await Promise.all([
+	const [avatars, similar, engagement, words, ranking, history, events] = await Promise.all([
 		avatarUrls([entry.avatarFileId]),
 		summarise(links.similar),
 		loadEngagement(summary.channelId),
@@ -137,7 +138,10 @@ export const load: PageServerLoad = async (event) => {
 		cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking).catch(() => null),
 		cached(`newsmix:history:${summary.channelId}`, { ttlMs: 600_000 }, () =>
 			channelHistory(summary.channelId)
-		).catch(() => null)
+		).catch(() => null),
+		cached(`newsmix:events:${summary.channelId}`, { ttlMs: 120_000 }, () =>
+			postEvents(summary.channelId)
+		).catch(() => [])
 	]);
 
 	// Where this channel's figures sit among all channels and among the channels
@@ -215,6 +219,7 @@ export const load: PageServerLoad = async (event) => {
 		engagement,
 		words,
 		history,
+		events,
 		ranks,
 		// Streamed: the flagship's live reach must not hold up the page.
 		reach: isFlagship

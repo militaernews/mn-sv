@@ -360,6 +360,34 @@
 		<HistoryStrip months={data.history} />
 	{/if}
 
+	{#if data.events.length}
+		<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-events">
+			<h2 id="nm-events" class="nm-section-title">{m.nmPostHistory()}</h2>
+			<p class="mt-1 text-xs text-base-content/60">{m.nmPostHistoryText()}</p>
+			<ul class="mt-3 divide-y divide-base-300/40">
+				{#each data.events as event (event.kind + event.messageId + event.at)}
+					<li class="flex gap-3 py-2 text-sm">
+						<span
+							class="mt-0.5 badge shrink-0 badge-xs {event.kind === 'delete'
+								? 'badge-error'
+								: 'badge-warning'}"
+						>
+							{event.kind === 'delete' ? m.nmPostDeleted() : m.nmPostEdited()}
+						</span>
+						<span class="min-w-0 flex-1">
+							<span class="text-xs text-base-content/50 tabular-nums">
+								#{event.messageId} · {new Date(event.at * 1000).toLocaleString(locale)}
+							</span>
+							{#if event.text}
+								<p class="mt-0.5 line-clamp-3 text-base-content/75">{event.text}</p>
+							{/if}
+						</span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-citations">
 		<h2 id="nm-citations" class="nm-section-title">{m.nmCitationsTitle()}</h2>
 		<p class="mt-1 mb-4 text-xs text-base-content/60">{m.nmCitationsText()}</p>
