@@ -63,6 +63,11 @@ describe('history strip', () => {
 		expect(mediaSegments({ month: 0, posts: 0, media: { text: 0, image: 0, video: 0 } })).toEqual(
 			[]
 		);
+		expect(
+			mediaSegments({ month: 0, posts: 10, media: { text: 5, image: 2, video: 1, gif: 2 } }).map(
+				(segment) => segment.key
+			)
+		).toEqual(['text', 'image', 'video', 'gif']);
 		// Only the kinds that occur.
 		expect(mediaSegments({ month: 0, posts: 4, media: { text: 4, image: 0, video: 0 } })).toEqual([
 			{ key: 'text', share: 1 }

@@ -36,15 +36,23 @@ export function yearTicks(months: HistoryMonth[]): { year: number; index: number
 	return ticks;
 }
 
-export type MediaKind = 'text' | 'image' | 'video';
+export type MediaKind = 'text' | 'image' | 'video' | 'gif';
+
+/** CSS variable carrying each media kind's colour, shared by bar, popup and legend. */
+export const MEDIA_COLOUR: Record<MediaKind, string> = {
+	text: 'var(--nm-c1)',
+	image: 'var(--nm-c3)',
+	video: 'var(--nm-c2)',
+	gif: 'var(--nm-c5)'
+};
 
 /** A month's media split as shares of its bar (each 0..1, summing to 1), or none when unknown. */
 export function mediaSegments(row: HistoryMonth): { key: MediaKind; share: number }[] {
 	const media = row.media;
 	if (!media) return [];
-	const total = (media.text ?? 0) + (media.image ?? 0) + (media.video ?? 0);
+	const total = (media.text ?? 0) + (media.image ?? 0) + (media.video ?? 0) + (media.gif ?? 0);
 	if (total <= 0) return [];
-	return (['text', 'image', 'video'] as const)
+	return (['text', 'image', 'video', 'gif'] as const)
 		.map((key) => ({ key, share: (media[key] ?? 0) / total }))
 		.filter((segment) => segment.share > 0);
 }

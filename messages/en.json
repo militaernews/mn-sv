@@ -1555,6 +1555,7 @@
 	"nmMediaText": "Text",
 	"nmMediaImage": "Image",
 	"nmMediaVideo": "Video",
+	"nmMediaGif": "GIF",
 	"nmPostHistory": "Post history",
 	"nmPostHistoryText": "Edits and deletions of this channel’s collected posts, with the content they had before.",
 	"nmPostEdited": "Edited",
