@@ -122,7 +122,7 @@
 								<p class="truncate font-semibold">
 									<!-- Not in Newsmix yet: the handle opens the channel on Telegram. -->
 									<ChannelLink
-										link={channelLink(item.channelId ?? 0, item.username, false)}
+										link={channelLink(item.channelId ?? 0, item.username)}
 										class="hover:underline">{item.channelName}</ChannelLink
 									>
 								</p>

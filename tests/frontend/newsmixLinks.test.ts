@@ -9,19 +9,17 @@ describe('channelPath', () => {
 });
 
 describe('channelLink', () => {
-	test('tracked sources open their Newsmix page', () => {
+	test('every channel opens its Newsmix page first', () => {
 		expect(channelLink(42, 'alpha')).toEqual({
 			href: '/newsmix/channel/@alpha',
 			external: false
 		});
-		expect(channelLink(42, null, true)).toEqual({ href: '/newsmix/channel/42', external: false });
-	});
-
-	test('channels outside Newsmix open on Telegram, or nowhere without a handle', () => {
-		expect(channelLink(900, 'outsider', false)).toEqual({
-			href: 'https://t.me/outsider',
-			external: true
+		expect(channelLink(42, null)).toEqual({ href: '/newsmix/channel/42', external: false });
+		// Also channels outside Newsmix: Telegram is only linked from that page.
+		expect(channelLink(900, 'outsider')).toEqual({
+			href: '/newsmix/channel/@outsider',
+			external: false
 		});
-		expect(channelLink(900, null, false)).toBeNull();
+		expect(channelLink(900, null)).toEqual({ href: '/newsmix/channel/900', external: false });
 	});
 });

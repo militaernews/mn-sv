@@ -33,8 +33,7 @@
 
 	const locale = $derived(localeState.value);
 	const LIMIT = 6;
-	const linkOf = (channel: NetworkNode) =>
-		channelLink(channel.id, channel.username, channel.inFeeds);
+	const linkOf = (channel: NetworkNode) => channelLink(channel.id, channel.username);
 	const link = $derived(linkOf(node));
 	const region = $derived(
 		node.region

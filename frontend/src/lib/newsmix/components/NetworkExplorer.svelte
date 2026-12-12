@@ -590,7 +590,7 @@
 			.filter(Boolean)
 			.join(', ');
 	};
-	const linkOf = (node: NetworkNode) => channelLink(node.id, node.username, node.inFeeds);
+	const linkOf = (node: NetworkNode) => channelLink(node.id, node.username);
 	const focusCommunity = $derived(
 		focus
 			? { label: communityLabel(focus.community), color: communityColor(focus.community) }
