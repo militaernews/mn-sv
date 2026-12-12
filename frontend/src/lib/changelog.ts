@@ -51,6 +51,11 @@ export const CHANGELOG: Release[] = [
 		title: 'A live feed',
 		changes: [
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Channel pages show a post history: edited and deleted posts keep the content they had before.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'A new Live feed page: activity level, a country monitor with stability scores, and the latest reports, refreshed every minute.'
