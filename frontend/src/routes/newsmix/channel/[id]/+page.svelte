@@ -200,7 +200,7 @@
 						href={telegram}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="btn btn-md btn-primary flex-1 rounded-full sm:flex-none"
+						class="btn flex-1 rounded-full btn-md btn-primary sm:flex-none"
 					>
 						<IconSend class="size-4" aria-hidden="true" />
 						{channel.username ? m.nmOpenTelegram() : m.nmJoinChannel()}
@@ -209,7 +209,7 @@
 				<FavoriteButton channelId={channel.channelId} name={label} variant="button" />
 				<button
 					type="button"
-					class="btn btn-outline btn-md max-sm:btn-square rounded-full"
+					class="btn rounded-full btn-outline btn-md max-sm:btn-square"
 					aria-label={shared ? m.nmLinkCopied() : m.nmShare()}
 					title={shared ? m.nmLinkCopied() : m.nmShare()}
 					onclick={share}
@@ -226,7 +226,7 @@
 				</button>
 				<a
 					href="/newsmix/channel/{channel.channelId}/edit"
-					class="btn btn-ghost btn-md max-sm:btn-square rounded-full"
+					class="btn rounded-full btn-ghost btn-md max-sm:btn-square"
 					title={data.canModerate ? m.nmEdit() : m.nmSuggestEdit()}
 				>
 					<IconPencil class="size-4" aria-hidden="true" />
@@ -391,7 +391,12 @@
 	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-citations">
 		<h2 id="nm-citations" class="nm-section-title">{m.nmCitationsTitle()}</h2>
 		<p class="mt-1 mb-4 text-xs text-base-content/60">{m.nmCitationsText()}</p>
-		<CitationFlow incoming={data.incoming} outgoing={data.outgoing} />
+		<CitationFlow
+			incoming={data.incoming}
+			outgoing={data.outgoing}
+			totals={data.stats}
+			channel={data.channel}
+		/>
 		<a href="/newsmix/network" class="mt-4 inline-block link text-sm link-primary">
 			{m.nmOpenNetwork()}
 		</a>
