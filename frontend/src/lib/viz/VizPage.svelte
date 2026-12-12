@@ -442,22 +442,34 @@
 
 <h1 class="sr-only">MN Viz</h1>
 
-<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+<div
+	class="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
+	ondragenter={handleDrag}
+	ondragover={handleDrag}
+	ondragleave={handleDrag}
+	ondrop={handleDrop}
+>
+	{#if dragActive}
+		<div
+			class="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-[var(--bg)]/80 p-6 backdrop-blur-sm"
+		>
+			<div class="rounded-2xl border-2 border-dashed border-[var(--accent)] px-8 py-10 text-center">
+				<IconImage class="mx-auto size-8 text-[var(--accent)]" aria-hidden="true" />
+				<p class="mt-2 text-sm font-bold text-[var(--strong)]">{s('vizDropHere')}</p>
+				<p class="mt-1 text-xs text-[var(--muted)]">
+					JPEG · PNG · WebP · GIF · max {Math.round(MAX_UPLOAD_BYTES / 1024 / 1024)} MB
+				</p>
+			</div>
+		</div>
+	{/if}
+
 	<!-- Compact search bar, pinned while results scroll -->
 	<div class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--card)]">
 		<div class="container mx-auto max-w-6xl px-4 py-3 sm:px-6">
 			<p class="mb-2 text-sm text-[var(--muted)]">{s('vizText')}</p>
 			<form onsubmit={handleSubmit} class="flex flex-col gap-2">
 				<!-- Row 1: tag input, image upload, search - all in one row -->
-				<div
-					class="flex items-center gap-1.5 rounded-full transition-shadow {dragActive
-						? 'ring-2 ring-primary'
-						: ''}"
-					ondragenter={handleDrag}
-					ondragover={handleDrag}
-					ondragleave={handleDrag}
-					ondrop={handleDrop}
-				>
+				<div class="flex items-center gap-1.5 rounded-full">
 					<div class="min-w-0 flex-1">
 						<TagsInput
 							tags={$form.tags || []}

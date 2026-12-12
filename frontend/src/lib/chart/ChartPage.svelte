@@ -808,7 +808,7 @@
 
 <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
 	<!-- ── CONFIG PANEL ── -->
-	<div class="card bg-base-100 shadow-xl xl:sticky xl:top-4">
+	<div class="card bg-base-100 shadow-xl xl:sticky xl:top-[calc(var(--site-header,4rem)+1rem)]">
 		<div class="card-body space-y-3 p-4">
 			<h2 class="card-title gap-2 text-lg">
 				<ITune class="size-5 text-primary" /> Configuration
@@ -1252,7 +1252,7 @@
 												/>
 												<button
 													type="button"
-													class="btn shrink-0 btn-ghost px-0.5 text-base-content/30 btn-xs hover:text-primary"
+													class="btn shrink-0 btn-ghost px-1 text-base-content/50 btn-sm hover:text-primary"
 													onclick={(e) => openColModal(e, colIdx)}
 													title="Column settings"
 												>
@@ -1285,7 +1285,7 @@
 										<td class="w-6 p-0">
 											<button
 												type="button"
-												class="btn btn-ghost px-1 text-error opacity-0 btn-xs group-hover:opacity-100"
+												class="btn btn-ghost px-1 text-error opacity-0 btn-sm group-hover:opacity-100 focus-visible:opacity-100"
 												onclick={() => removeRow(rowIdx)}
 												title="Delete row"
 											>
@@ -1312,7 +1312,7 @@
 												/>
 												<button
 													type="button"
-													class="btn shrink-0 btn-ghost px-0.5 text-base-content/30 btn-xs hover:text-primary"
+													class="btn shrink-0 btn-ghost px-1 text-base-content/50 btn-sm hover:text-primary"
 													onclick={(e) => openColModal(e, colIdx)}
 													title="Column settings"
 												>
@@ -1345,7 +1345,7 @@
 										<td class="w-6 p-0">
 											<button
 												type="button"
-												class="btn btn-ghost px-1 text-error opacity-0 btn-xs group-hover:opacity-100"
+												class="btn btn-ghost px-1 text-error opacity-0 btn-sm group-hover:opacity-100 focus-visible:opacity-100"
 												onclick={() => removeRow(rowIdx)}
 												title="Delete row"
 											>
