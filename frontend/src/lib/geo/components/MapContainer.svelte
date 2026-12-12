@@ -75,6 +75,13 @@
 		onCirclesUpdate(updatedCircles);
 	}
 
+	/** Keyboard move of a marker, kept off the map's edges. */
+	function nudge(circle: Circle, dx: number, dy: number) {
+		const x = Math.min(98, Math.max(2, circle.x + dx));
+		const y = Math.min(98, Math.max(2, circle.y + dy));
+		onCirclesUpdate(circles.map((row) => (row.id === circle.id ? { ...row, x, y } : row)));
+	}
+
 	function handlePointerUp() {
 		if (draggingId === null) return;
 
@@ -156,6 +163,7 @@
 		<CircleItem
 			{circle}
 			onDragStart={(e) => handlePointerDown(e, circle.id)}
+			onNudge={nudge}
 			onEdit={onCircleEdit}
 			{onToggleChecked}
 		/>
