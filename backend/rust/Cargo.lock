@@ -3465,6 +3465,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "mn-tgmcp"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "grammers-client",
+ "grammers-session",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "monostate"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"

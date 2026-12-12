@@ -8,6 +8,7 @@ members = [
     "crates/bot",
     "crates/collector",
     "crates/rag",
+    "crates/tgmcp",
     "tartar",
     "viz/crates/core",
     "viz/crates/api",
