@@ -51,6 +51,11 @@ export const CHANGELOG: Release[] = [
 		title: 'A live feed',
 		changes: [
 			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A skip link jumps keyboard users straight to the content.'
+			},
+			{
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'Citation lists on channel pages show each channel’s avatar.'
