@@ -13,53 +13,198 @@
 		children: Snippet;
 	} = $props();
 
-	function handleClose() {
+	const titleId = $props.id();
+	let dialog = $state<HTMLDialogElement>();
+	/** How far the sheet has been pulled down, in pixels. */
+	let pull = $state(0);
+
+	// The dialog element is the source of truth for modality: showModal gives
+	// the focus trap, Escape and the inert background for free.
+	$effect.pre(() => {
+		if (!dialog) return;
+		if (open && !dialog.open) dialog.showModal();
+		else if (!open && dialog.open) dialog.close();
+	});
+
+	function close() {
 		open = false;
 	}
 
-	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') handleClose();
+	// Escape and the close button both land here; the binding follows the dialog.
+	function onCancel(event: Event) {
+		event.preventDefault();
+		close();
+	}
+
+	// A click on the backdrop (the dialog itself, outside the panel) closes.
+	function onClick(event: MouseEvent) {
+		if (event.target === dialog) close();
+	}
+
+	// Swipe the handle down to dismiss on touch screens; the sheet follows the
+	// finger with resistance and snaps back below the threshold.
+	const DISMISS_AT = 110;
+
+	function onHandleDown(event: PointerEvent) {
+		if (event.pointerType === 'mouse' || !dialog) return;
+		const handle = event.currentTarget as HTMLElement;
+		const startY = event.clientY;
+		handle.setPointerCapture(event.pointerId);
+		const move = (move: PointerEvent) => {
+			pull = Math.max(0, move.clientY - startY);
+		};
+		const up = () => {
+			handle.removeEventListener('pointermove', move);
+			handle.removeEventListener('pointerup', up);
+			handle.removeEventListener('pointercancel', up);
+			if (pull > DISMISS_AT) close();
+			pull = 0;
+		};
+		handle.addEventListener('pointermove', move);
+		handle.addEventListener('pointerup', up);
+		handle.addEventListener('pointercancel', up);
 	}
 </script>
 
-{#if open}
-	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	<div
-		class="fixed inset-0 z-50"
-		role="dialog"
-		aria-modal="true"
-		tabindex="-1"
-		onkeydown={handleKeydown}
-	>
-		<div
-			class="absolute inset-0 cursor-pointer bg-black/60"
-			onclick={handleClose}
-			role="presentation"
-		></div>
-
-		<!-- A bottom sheet on phones, a right-hand drawer on desktop. -->
-		<div
-			class="animate-slide-up absolute inset-x-0 bottom-0 md:inset-y-0 md:right-0 md:left-auto md:w-[28rem] md:animate-none"
-		>
-			<div
-				class="mx-auto flex max-h-[85vh] w-full max-w-3xl flex-col rounded-t-2xl border-t border-base-content/20 bg-base-100 md:mx-0 md:h-full md:max-h-none md:max-w-none md:rounded-none md:rounded-l-2xl md:border-t-0 md:border-l"
-			>
-				<div class="relative flex shrink-0 items-center justify-between px-5 pt-5 pb-3">
-					<div
-						class="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-base-content/25 md:hidden"
-					></div>
-					{#if title}
-						<h3 class="editorial-title text-lg font-bold text-base-content">{title}</h3>
-					{:else}
-						<div></div>
-					{/if}
-					<IconButton icon={IconX} label="Close" variant="subtle" size="sm" onclick={handleClose} />
-				</div>
-
-				<div class="overflow-y-auto px-5 pb-5">
-					{@render children()}
-				</div>
-			</div>
+<dialog
+	bind:this={dialog}
+	class="viz-sheet"
+	aria-labelledby={titleId}
+	oncancel={onCancel}
+	onclick={onClick}
+>
+	<div class="viz-sheet-panel" style:--pull="{pull}px">
+		<div class="viz-sheet-handle md:hidden" onpointerdown={onHandleDown} aria-hidden="true">
+			<span></span>
+		</div>
+		<header class="flex shrink-0 items-center justify-between gap-3 px-5 pt-2 pb-2 md:pt-5">
+			<h3 id={titleId} class="editorial-title min-w-0 truncate text-lg font-bold text-base-content">
+				{title}
+			</h3>
+			<IconButton icon={IconX} label="Close" variant="subtle" size="sm" onclick={close} />
+		</header>
+		<div class="viz-sheet-body">
+			{@render children()}
 		</div>
 	</div>
-{/if}
+</dialog>
+
+<style>
+	/* A full-screen transparent dialog that hosts the sheet: bottom sheet on
+	   phones, right-hand drawer from md. The panel slides in with @starting-style
+	   and slides out through the discrete display/overlay transition. */
+	.viz-sheet {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		transition:
+			display 0.25s allow-discrete,
+			overlay 0.25s allow-discrete;
+	}
+	.viz-sheet::backdrop {
+		background: rgb(0 0 0 / 0.6);
+		opacity: 0;
+		transition:
+			opacity 0.2s ease,
+			display 0.25s allow-discrete,
+			overlay 0.25s allow-discrete;
+	}
+	.viz-sheet[open]::backdrop {
+		opacity: 1;
+	}
+	@starting-style {
+		.viz-sheet[open]::backdrop {
+			opacity: 0;
+		}
+	}
+
+	.viz-sheet-panel {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		max-width: 48rem;
+		max-height: 85dvh;
+		translate: 0 calc(100% + var(--pull, 0px));
+		transition: translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+		border-top: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
+		border-radius: var(--radius-box) var(--radius-box) 0 0;
+		background: var(--color-base-100);
+	}
+	.viz-sheet[open] .viz-sheet-panel {
+		translate: 0 var(--pull, 0px);
+	}
+	@starting-style {
+		.viz-sheet[open] .viz-sheet-panel {
+			translate: 0 100%;
+		}
+	}
+	/* While dragging the finger, follow it without the easing. */
+	.viz-sheet-panel:has(.viz-sheet-handle:active) {
+		transition: none;
+	}
+
+	@media (width >= 48rem) {
+		.viz-sheet {
+			justify-content: flex-end;
+			align-items: stretch;
+		}
+		.viz-sheet-panel {
+			max-width: 28rem;
+			max-height: none;
+			border-top: 0;
+			border-left: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
+			border-radius: var(--radius-box) 0 0 var(--radius-box);
+		}
+		.viz-sheet[open] .viz-sheet-panel {
+			translate: 0 0;
+		}
+		@starting-style {
+			.viz-sheet[open] .viz-sheet-panel {
+				translate: 100% 0;
+			}
+		}
+	}
+
+	.viz-sheet-handle {
+		display: flex;
+		justify-content: center;
+		padding: 0.5rem 0 0.125rem;
+		cursor: grab;
+		touch-action: none;
+	}
+	.viz-sheet-handle span {
+		display: block;
+		width: 2.5rem;
+		height: 0.25rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+	}
+
+	.viz-sheet-body {
+		min-height: 0;
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-inline: 1.25rem;
+		padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.viz-sheet,
+		.viz-sheet::backdrop,
+		.viz-sheet-panel {
+			transition: none;
+		}
+	}
+</style>
