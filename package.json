@@ -5,8 +5,8 @@
 	"type": "module",
 	"packageManager": "bun@1.4.5",
 	"scripts": {
-		"dev": "vite dev --host",
-		"dev:mock": "bun tests/support/devMock.ts",
+		"dev": "bun --smol x vite dev --host",
+		"dev:mock": "bun --smol tests/support/devMock.ts",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
