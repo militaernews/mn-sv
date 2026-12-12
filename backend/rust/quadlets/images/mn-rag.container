@@ -13,6 +13,8 @@ Environment=QDRANT_COLLECTION=knowledge
 Environment=QDRANT_URL=http://100.116.152.38:6334
 Environment=OLLAMA_URL=http://ollama:11434
 Environment=EMBEDDING_MODEL=qwen3-embedding:0.6b
+# A thin API client: the models run in Ollama, this only moves vectors.
+PodmanArgs=--memory=512m
 PublishPort=127.0.0.1:8088:8088
 Network=pgnet.network
 
