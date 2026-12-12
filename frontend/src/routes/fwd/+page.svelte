@@ -81,6 +81,10 @@
 	const days = $derived(fillDays(stats?.perDay ?? []));
 	const maxDay = $derived(Math.max(1, ...days.map((row) => row.clicks)));
 	const peakDay = $derived(Math.max(0, ...days.map((row) => row.clicks)));
+	/** The bar under the pointer (or clicked), for its popup. */
+	let hoverBar = $state<number | null>(null);
+	let pinnedBar = $state<number | null>(null);
+	const shownBar = $derived(hoverBar ?? pinnedBar);
 	const recentDays = $derived(days.reduce((sum, row) => sum + row.clicks, 0));
 	const maxTop = $derived(Math.max(1, ...(stats?.top ?? []).map((row) => row.clicks)));
 	// Deeper figures, all derived from the same stats payload.
@@ -574,11 +578,26 @@
 									total: number(recentDays),
 									peak: number(peakDay)
 								})}
+								onpointerleave={() => (hoverBar = null)}
 							>
-								{#each days as row (row.day)}
+								{#each days as row, index (row.day)}
 									<div
 										class="group flex h-full flex-1 flex-col justify-end"
-										title="{dayLabel(row.day, true)}: {number(row.clicks)}"
+										role="button"
+										tabindex="0"
+										aria-pressed={pinnedBar === index}
+										aria-label="{dayLabel(row.day, true)}: {m.fwdClickCount({
+											count: number(row.clicks)
+										})}"
+										onpointerenter={() => (hoverBar = index)}
+										onclick={() => (pinnedBar = pinnedBar === index ? null : index)}
+										onkeydown={(event) => {
+											if (event.key !== 'Enter' && event.key !== ' ') return;
+											event.preventDefault();
+											pinnedBar = pinnedBar === index ? null : index;
+										}}
+										onfocus={() => (hoverBar = index)}
+										onblur={() => (hoverBar = null)}
 									>
 										<div
 											class="w-full rounded-t transition-[height] duration-300 group-hover:brightness-125 motion-reduce:transition-none {row.clicks ===
@@ -592,6 +611,21 @@
 									</div>
 								{/each}
 							</div>
+							{#if shownBar != null && days[shownBar]}
+								<div
+									class="pointer-events-none absolute top-0 z-10 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs shadow-lg"
+									style:left="{((shownBar + 0.5) / days.length) * 100}%"
+									style:transform="translateX(-{((shownBar + 0.5) / days.length) * 100}%)"
+								>
+									<p class="font-semibold text-[var(--strong)]">
+										{dayLabel(days[shownBar].day, true)}
+									</p>
+									<p class="mt-0.5 flex items-center gap-1.5 text-[var(--muted)]">
+										<span class="size-2 rounded-sm bg-[var(--accent)]" aria-hidden="true"></span>
+										{m.fwdClickCount({ count: number(days[shownBar].clicks) })}
+									</p>
+								</div>
+							{/if}
 						</div>
 						<div
 							class="mt-1 flex justify-between text-[0.65rem] text-[var(--muted)]"

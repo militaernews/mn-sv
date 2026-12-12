@@ -25,17 +25,20 @@
 	const range = $derived(historyRange(months));
 	const label = (month: number) => monthLabel(month, locale);
 	let hovered = $state<number | null>(null);
+	// A clicked bar stays open, so its figures can be read without holding the pointer.
+	let pinned = $state<number | null>(null);
+	const shown = $derived(hovered ?? pinned);
 </script>
 
 {#if months.length && range}
 	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-history">
 		<h2 id="nm-history" class="nm-section-title">{m.nmHistoryTitle()}</h2>
 		<p class="mt-1 min-h-4 text-xs text-base-content/60">
-			{#if hovered != null}
+			{#if shown != null}
 				<span class="nm-history-readout font-semibold text-base-content/80"
-					>{label(months[hovered].month)}</span
+					>{label(months[shown].month)}</span
 				>
-				· {m.nmPosts()}: {full(months[hovered].posts, locale)}
+				· {m.nmPosts()}: {full(months[shown].posts, locale)}
 			{:else}
 				{m.nmHistoryText({
 					posts: full(total, locale),
@@ -44,48 +47,104 @@
 				})}
 			{/if}
 		</p>
-		<ol
-			class="nm-history relative mt-4 flex items-end gap-px overflow-x-auto pb-4"
-			onpointerleave={() => (hovered = null)}
-		>
-			{#each months as row, index (row.month)}
+		<div class="relative">
+			<ol
+				class="nm-history relative mt-4 flex items-end gap-px overflow-x-auto pb-4"
+				onpointerleave={() => (hovered = null)}
+			>
+				{#each months as row, index (row.month)}
+					{@const segments = mediaSegments(row)}
+					<li
+						class="flex min-w-[3px] flex-1 flex-col-reverse overflow-hidden rounded-t-sm {pinned ===
+						index
+							? 'ring-1 ring-[var(--nm-c3)]'
+							: ''}"
+						style:height="{barHeight(row.posts, max)}px"
+						style:--delay="{Math.min(index, 48) * 10}ms"
+						title="{label(row.month)}: {full(row.posts, locale)}"
+						role="button"
+						tabindex="0"
+						aria-pressed={pinned === index}
+						aria-label="{label(row.month)}: {full(row.posts, locale)}"
+						onpointerenter={() => (hovered = index)}
+						onclick={() => (pinned = pinned === index ? null : index)}
+						onkeydown={(event) => {
+							if (event.key !== 'Enter' && event.key !== ' ') return;
+							event.preventDefault();
+							pinned = pinned === index ? null : index;
+						}}
+						onfocus={() => (hovered = index)}
+						onblur={() => (hovered = null)}
+					>
+						{#each segments as segment (segment.key)}
+							<span
+								class="w-full"
+								style:flex-grow={segment.share}
+								style:background="var(--nm-{segment.key === 'text'
+									? 'c1'
+									: segment.key === 'image'
+										? 'c3'
+										: 'c2'})"
+							></span>
+						{/each}
+						<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
+					</li>
+				{/each}
+				{#each yearTicks(months) as tick (tick.year)}
+					<span
+						aria-hidden="true"
+						class="pointer-events-none absolute bottom-0 text-[10px] leading-none text-base-content/40 tabular-nums"
+						style:left="{((tick.index + 0.5) / months.length) * 100}%"
+						style:transform="translateX({tick.index === 0
+							? '0'
+							: tick.index >= months.length - 2
+								? '-100%'
+								: '-50%'})"
+					>
+						{tick.year}
+					</span>
+				{/each}
+			</ol>
+			{#if shown != null}
+				{@const row = months[shown]}
 				{@const segments = mediaSegments(row)}
-				<li
-					class="flex min-w-[3px] flex-1 flex-col-reverse overflow-hidden rounded-t-sm"
-					style:height="{barHeight(row.posts, max)}px"
-					style:--delay="{Math.min(index, 48) * 10}ms"
-					title="{label(row.month)}: {full(row.posts, locale)}"
-					onpointerenter={() => (hovered = index)}
+				<div
+					class="pointer-events-none absolute top-0 z-10 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs shadow-lg"
+					style:left="{((hovered + 0.5) / months.length) * 100}%"
+					style:transform="translateX(-{((hovered + 0.5) / months.length) * 100}%)"
 				>
-					{#each segments as segment (segment.key)}
-						<span
-							class="w-full"
-							style:flex-grow={segment.share}
-							style:background="var(--nm-{segment.key === 'text'
-								? 'c1'
-								: segment.key === 'image'
-									? 'c3'
-									: 'c2'})"
-						></span>
-					{/each}
-					<span class="sr-only">{label(row.month)}: {full(row.posts, locale)}</span>
-				</li>
-			{/each}
-			{#each yearTicks(months) as tick (tick.year)}
-				<span
-					aria-hidden="true"
-					class="pointer-events-none absolute bottom-0 text-[10px] leading-none text-base-content/40 tabular-nums"
-					style:left="{((tick.index + 0.5) / months.length) * 100}%"
-					style:transform="translateX({tick.index === 0
-						? '0'
-						: tick.index >= months.length - 2
-							? '-100%'
-							: '-50%'})"
-				>
-					{tick.year}
-				</span>
-			{/each}
-		</ol>
+					<p class="font-semibold text-[var(--strong)]">{label(row.month)}</p>
+					{#if segments.length}
+						{#each segments as segment (segment.key)}
+							<p class="mt-0.5 flex items-center gap-1.5 text-[var(--muted)]">
+								<span
+									class="size-2 rounded-sm"
+									style:background="var(--nm-{segment.key === 'text'
+										? 'c1'
+										: segment.key === 'image'
+											? 'c3'
+											: 'c2'})"
+									aria-hidden="true"
+								></span>
+								{segment.key === 'text'
+									? m.nmMediaText()
+									: segment.key === 'image'
+										? m.nmMediaImage()
+										: m.nmMediaVideo()}
+								{Math.round(segment.share * row.posts)}
+							</p>
+						{/each}
+					{:else}
+						<p class="mt-0.5 flex items-center gap-1.5 text-[var(--muted)]">
+							<span class="size-2 rounded-sm" style:background="var(--nm-c2)" aria-hidden="true"
+							></span>
+							{m.nmPosts()}
+							{full(row.posts, locale)}
+						</p>
+					{/if}
+				</div>
+			{/if}
+		</div>
 		{#if months.some((row) => row.media)}
 			<ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-base-content/50">
 				{#each [{ key: 'text', colour: 'var(--nm-c1)' }, { key: 'image', colour: 'var(--nm-c3)' }, { key: 'video', colour: 'var(--nm-c2)' }] as media (media.key)}
