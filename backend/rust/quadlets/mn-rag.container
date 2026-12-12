@@ -13,6 +13,9 @@ EnvironmentFile=%h/projects/mn-sv/backend/server/.env
 Environment=RUST_LOG=info
 Environment=RAG_BIND=0.0.0.0:8088
 Environment=QDRANT_COLLECTION=knowledge
+Environment=QDRANT_URL=http://100.116.152.38:6334
+Environment=OLLAMA_URL=http://ollama:11434
+Environment=EMBEDDING_MODEL=qwen3-embedding:0.6b
 Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq perl make >/dev/null && cargo build --release --locked --bin mn-rag && exec ./target/release/mn-rag"
 PublishPort=127.0.0.1:8088:8088
 Network=pgnet.network
