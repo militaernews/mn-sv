@@ -534,7 +534,7 @@
 				{/if}
 
 				<!-- Row 2: collection + date range (applied to the results' post dates) -->
-				<div class="flex items-center gap-1.5">
+				<div class="flex flex-wrap items-center gap-1.5">
 					<div class="w-40 min-w-0 shrink-0 sm:w-56">
 						<CollectionSelector
 							bind:selectedCollection={$form.collection}
@@ -542,7 +542,7 @@
 						/>
 					</div>
 
-					<div class="min-w-0 flex-1">
+					<div class="min-w-56 flex-1">
 						<DateFilter bind:startDate={$form.startDate} bind:endDate={$form.endDate} />
 					</div>
 				</div>
@@ -569,7 +569,7 @@
 		</div>
 	{:else if searchResults.length > 0}
 		<div class="fade_in container mx-auto max-w-6xl px-4 py-4 sm:px-6">
-			<div class="mb-3 flex items-center justify-between">
+			<div class="mb-3 flex items-center justify-between gap-2">
 				<div class="text-sm text-base-content/70">
 					Found {searchResults.length} result{searchResults.length === 1 ? '' : 's'}
 				</div>
