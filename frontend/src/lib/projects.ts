@@ -668,6 +668,7 @@ export const PROJECTS: Project[] = [
 		id: 'feed',
 		kind: 'tool',
 		icon: IconRss,
+		image: '/img/feed.svg',
 		href: '/feed',
 		text: {
 			de: {
