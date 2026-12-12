@@ -10,6 +10,7 @@
 	import IconGift from '~icons/lucide/gift';
 	import IconActivity from '~icons/lucide/activity';
 	import IconRadar from '~icons/lucide/radar';
+	import IconDatabase from '~icons/lucide/database';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { ADMIN_SECTIONS, adminHref, type AdminSection } from '#lib/admin/section.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -24,6 +25,7 @@
 		access: IconUsers,
 		gifts: IconGift,
 		collectors: IconRadar,
+		viz: IconDatabase,
 		health: IconActivity
 	};
 	const labels: Record<AdminSection, () => string> = {
@@ -33,6 +35,7 @@
 		access: m.adminNavAccess,
 		gifts: m.adminNavGifts,
 		collectors: m.adminNavCollectors,
+		viz: m.adminNavViz,
 		health: m.adminNavHealth
 	};
 

@@ -222,6 +222,15 @@ export async function getHealth(): Promise<HealthData> {
 	return backendJson<HealthData>('/health', { signal: AbortSignal.timeout(6_000) });
 }
 
+/** Points stored per viz search collection, from the vector store. */
+export async function getVizCollections(): Promise<{ name: string; points: number }[]> {
+	const data = await backendJson<{ collections?: { name: string; points: number }[] }>(
+		'/newsmix/collections',
+		{ signal: AbortSignal.timeout(8_000) }
+	);
+	return data.collections ?? [];
+}
+
 export interface Telemetry {
 	total: number;
 	uniqueUsers: number;

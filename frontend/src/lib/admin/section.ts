@@ -22,6 +22,7 @@ export const ADMIN_SECTIONS = [
 	'access',
 	'gifts',
 	'collectors',
+	'viz',
 	'health'
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
