@@ -47,6 +47,17 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-12',
+		title: 'A live feed',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A new Live feed page: activity level, a country monitor with stability scores, and the latest reports, refreshed every minute.'
+			}
+		]
+	},
+	{
 		date: '2026-12-11',
 		title: 'Richer settings, fwd and socmed screens',
 		changes: [
