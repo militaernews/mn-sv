@@ -198,7 +198,7 @@
 			{/if}
 		</header>
 
-		<div class="mt-8 max-w-md" use:reveal={{ y: 12, delay: 40 }}>
+		<div class="mt-8" use:reveal={{ y: 12, delay: 40 }}>
 			<div class="flex flex-wrap items-center gap-2">
 				<label
 					class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]"
