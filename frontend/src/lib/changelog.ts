@@ -51,6 +51,16 @@ export const CHANGELOG: Release[] = [
 		title: 'A live feed',
 		changes: [
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Citation lists on channel pages show each channel’s avatar.'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Channel names always open the Newsmix page first; Telegram is one tap away from there.'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'The stats activity chart has time ranges from 24 hours to all time; Pro passes stay on 24h, 7d and 30d.'
