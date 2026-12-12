@@ -8,6 +8,14 @@
 	import IconFilter from '~icons/lucide/filter';
 	import IconX from '~icons/lucide/x';
 	import IconHistory from '~icons/lucide/history';
+	import IconTwitter from '~icons/lucide/twitter';
+	import IconSend from '~icons/lucide/send';
+	import IconFacebook from '~icons/lucide/facebook';
+	import IconInstagram from '~icons/lucide/instagram';
+	import IconMusic from '~icons/lucide/music-2';
+	import IconYoutube from '~icons/lucide/youtube';
+	import IconMessage from '~icons/lucide/message-circle';
+	import IconGlobe from '~icons/lucide/globe';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ToolLogo from '#lib/ToolLogo.svelte';
 	import { reveal } from '#lib/reveal.js';
@@ -34,6 +42,17 @@
 	import type { ToolkitPlatform } from '#lib/socmed/types.js';
 
 	const RESULT_LIMIT = 24;
+	/** A recognisable mark for each quick-search platform. */
+	const PLATFORM_ICON: Record<string, typeof IconGlobe> = {
+		x: IconTwitter,
+		telegram: IconSend,
+		facebook: IconFacebook,
+		instagram: IconInstagram,
+		tiktok: IconMusic,
+		youtube: IconYoutube,
+		reddit: IconMessage,
+		web: IconGlobe
+	};
 
 	let term = $state('');
 	let platform = $state(DEFAULT_QUICK_PLATFORM);
@@ -165,8 +184,9 @@
 							class="-mx-1 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
 						>
 							{#each QUICK_PLATFORMS as item (item.id)}
+								{@const PlatformIcon = PLATFORM_ICON[item.id] ?? IconGlobe}
 								<label
-									class="relative cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent)] {platform ===
+									class="relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent)] {platform ===
 									item.id
 										? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
 										: 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]'}"
@@ -179,6 +199,7 @@
 										onchange={() => choosePlatform(item.id)}
 										class="sr-only"
 									/>
+									<PlatformIcon class="size-3.5" aria-hidden="true" />
 									{item.id === 'web' ? m.socmedPlatformWeb() : item.label}
 								</label>
 							{/each}
