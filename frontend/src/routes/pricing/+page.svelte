@@ -27,6 +27,10 @@
 	<SeoHead title={s('plansTitle')} description={s('plansText')} path="/pricing" />
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
 		<div use:reveal={{ y: 18 }}>
+			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{s('plansTitle')}
+			</h1>
+			<p class="mt-2 text-[var(--muted)]">{s('plansText')}</p>
 			{#if data.gated}
 				<p
 					class="flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
@@ -40,7 +44,7 @@
 				role={data.role}
 				exp={data.exp}
 				telegram={data.telegram}
-				showHeading={!data.gated}
+				showHeading={false}
 			/>
 			<div class="mt-6 flex justify-end">
 				<button
