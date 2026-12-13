@@ -213,10 +213,12 @@
 				<ul class="mt-3 space-y-2">
 					{#each reports as line (line.at + line.text)}
 						<li class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2">
-							<p class="text-xs text-[var(--muted)]">
-								<span aria-hidden="true">{regionFlag(line.region) ?? ''}</span>
-								<span class="font-semibold text-[var(--strong)]">{line.channel}</span>
-								· {when(line.at)}
+							<p class="flex min-w-0 items-center gap-1 text-xs text-[var(--muted)]">
+								<span class="shrink-0" aria-hidden="true">{regionFlag(line.region) ?? ''}</span>
+								<span class="min-w-0 truncate font-semibold text-[var(--strong)]"
+									>{line.channel}</span
+								>
+								<span class="shrink-0">· {when(line.at)}</span>
 							</p>
 							<p class="mt-0.5 text-sm leading-snug text-[var(--ink)]">{line.text}</p>
 						</li>

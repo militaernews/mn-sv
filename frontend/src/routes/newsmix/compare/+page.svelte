@@ -149,7 +149,7 @@
 					/>
 					<div class="min-w-0">
 						<a
-							class="font-semibold hover:underline"
+							class="block truncate font-semibold hover:underline"
 							href={channelPath(channel.channelId, channel.username)}
 							title={displayName(channel.name, channel.username, channel.language) === channel.name
 								? undefined

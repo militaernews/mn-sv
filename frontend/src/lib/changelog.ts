@@ -110,6 +110,11 @@ export const CHANGELOG: Release[] = [
 				kind: 'fixed',
 				text: 'Make the error page compact and simpler'
 			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Truncate long channel names with an ellipsis'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',
