@@ -105,12 +105,16 @@
 		border: 0;
 		background: transparent;
 		color: inherit;
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
 		transition:
 			display 0.25s allow-discrete,
 			overlay 0.25s allow-discrete;
+	}
+	/* Only while open: a closed dialog must keep the browser's display: none,
+	   or it stays an invisible full-screen layer over the page. */
+	.viz-sheet[open] {
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
 	}
 	.viz-sheet::backdrop {
 		background: rgb(0 0 0 / 0.6);
@@ -155,7 +159,7 @@
 	}
 
 	@media (width >= 48rem) {
-		.viz-sheet {
+		.viz-sheet[open] {
 			justify-content: flex-end;
 			align-items: stretch;
 		}
