@@ -398,6 +398,7 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             }
             talking_points(&state, &region).await
         }
+        "/newsmix/corpus" => insights::corpus(&state).await,
         "/newsmix/words" => {
             // The most frequent words of one channel's collected post texts.
             let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);

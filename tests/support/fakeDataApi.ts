@@ -291,6 +291,19 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 				]
 			});
 		}
+		case '/newsmix/corpus':
+			return Response.json({
+				corpus: {
+					channels: 242,
+					active: 2,
+					texts: 120_480,
+					languages: 6,
+					readings: 310_220,
+					citations: 41,
+					first_post: 1_446_240_854,
+					last_post: 1_797_000_000
+				}
+			});
 		case '/newsmix/talking-points':
 			return Response.json({
 				region: (url.searchParams.get('region') ?? 'UA').toUpperCase(),

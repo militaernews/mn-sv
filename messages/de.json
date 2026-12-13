@@ -1626,5 +1626,8 @@
 	"homeToolsIntro": "Weil wir glauben, dass unsere Arbeitsabläufe ziemlich cool sind, wollen wir anderen Zugang zu den Tools geben, die wir über die Jahre gebaut haben.",
 	"homeBotsText": "Und dann die Bots: Sie halten unsere Kanäle Tag und Nacht am Laufen - und jede und jeder kann sie nutzen.",
 	"homeGamesTitle": "Spiele",
-	"homeGamesText": "Und Spiele, weil wir unserer Kreativität auch eine Chance geben wollten."
+	"homeGamesText": "Und Spiele, weil wir unserer Kreativität auch eine Chance geben wollten.",
+	"navResearch": "Forschung",
+	"researchTitle": "Forschung",
+	"researchText": "Was der MilitärNews-Korpus messbar macht: Newsmix als Langzeitstichprobe von Telegram-Nachrichtenkanälen, viz als Suche nach Bildherkunft und die lokalen LLM-Chats, mit denen sich die Sammlung befragen lässt."
 }

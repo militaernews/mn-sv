@@ -10,6 +10,7 @@
 	import IconBook from '~icons/lucide/book-open';
 	import IconScroll from '~icons/lucide/scroll-text';
 	import IconInfo from '~icons/lucide/info';
+	import IconFlask from '~icons/lucide/flask-conical';
 	import IconGem from '~icons/lucide/gem';
 	import IconSettings from '~icons/lucide/settings';
 	import { m } from '#lib/paraglide/messages.js';
@@ -25,6 +26,7 @@
 		{ href: '/tools', label: m.navTools(), icon: IconGrid },
 		{ href: '/newsmix', label: m.nmNavChannels(), icon: IconNewspaper },
 		{ href: '/intel', label: m.intelTitle(), icon: IconRadar },
+		{ href: '/research', label: m.navResearch(), icon: IconFlask },
 		{ href: '/docs', label: m.navDocs(), icon: IconBook },
 		{ href: '/changelog', label: m.navChangelog(), icon: IconScroll },
 		{ href: '/about', label: m.navAbout(), icon: IconInfo }

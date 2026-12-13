@@ -543,6 +543,34 @@ export async function postEvents(channelId: number): Promise<PostEvent[]> {
 	}));
 }
 
+/** The size of the collected corpus, as the research page shows it. */
+export interface Corpus {
+	channels: number;
+	active: number;
+	texts: number;
+	languages: number;
+	readings: number;
+	citations: number;
+	/** Unix seconds of the oldest and newest collected text. */
+	firstPost: number;
+	lastPost: number;
+}
+
+export async function corpus(): Promise<Corpus> {
+	const r = await call<{ corpus?: Row }>('GET', '/newsmix/corpus');
+	const row = r.corpus ?? {};
+	return {
+		channels: int(row.channels),
+		active: int(row.active),
+		texts: int(row.texts),
+		languages: int(row.languages),
+		readings: int(row.readings),
+		citations: int(row.citations),
+		firstPost: int(row.first_post ?? row.firstPost),
+		lastPost: int(row.last_post ?? row.lastPost)
+	};
+}
+
 /** One tracked source, as the country overview lists it. */
 export interface RegionSource {
 	channelId: number;

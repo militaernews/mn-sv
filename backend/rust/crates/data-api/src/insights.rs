@@ -27,6 +27,32 @@ const MIN_JACCARD: f64 = 0.2;
 /// Upper bound on posts read per run, to keep memory flat.
 const MAX_POSTS: i64 = 200_000;
 
+/// The size of the collected corpus, for the research page: channels, texts,
+/// languages, readings, citations and the covered time span. Each optional
+/// table drops out on its own when it is missing.
+pub async fn corpus(state: &AppState) -> ApiResult<Response> {
+    let channels = all(state, "select count(*)::bigint as channels, \
+        (count(*) filter (where is_active))::bigint as active from sources", vec![]).await?;
+    let texts = optional(state, "mn_post_text",
+        "select count(*)::bigint as texts, \
+                (count(distinct language) filter (where coalesce(language, '') <> ''))::bigint as languages, \
+                min(posted_at)::bigint as first_post, max(posted_at)::bigint as last_post from mn_post_text").await?;
+    let readings = optional(state, "mn_post_engagement",
+        "select count(*)::bigint as readings from mn_post_engagement").await?;
+    let citations = optional(state, "citation_edges_v2",
+        "select count(*)::bigint as citations from citation_edges_v2").await?;
+    let mut body = channels
+        .first()
+        .map(crate::dbutil::row_to_json)
+        .unwrap_or_else(|| json!({}));
+    for row in [texts.first(), readings.first(), citations.first()].into_iter().flatten() {
+        if let (Value::Object(target), Value::Object(part)) = (&mut body, crate::dbutil::row_to_json(row)) {
+            target.extend(part);
+        }
+    }
+    Ok(http::ok(json!({ "corpus": body })))
+}
+
 /// One recent post, reduced to what the signals need.
 #[derive(Debug, Clone)]
 pub struct Sample {
