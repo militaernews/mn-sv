@@ -75,19 +75,19 @@
 		{
 			file: 'newsmix.pdf',
 			title: 'Newsmix',
-			pages: 20,
+			pages: 24,
 			text: 'Continuous observation of Telegram news channels: acquisition, data model, metrics, interfaces and data quality.'
 		},
 		{
 			file: 'viz.pdf',
 			title: 'Viz',
-			pages: 16,
+			pages: 25,
 			text: 'Reverse media search and provenance tracking: CLIP embeddings, Qdrant, ingest, search API and the details sheet.'
 		},
 		{
 			file: 'mnchat.pdf',
 			title: 'MNChat',
-			pages: 15,
+			pages: 17,
 			text: 'The two chat clients - Bot API bot and userbot - and the mn-rag knowledge base that grounds them.'
 		},
 		{
