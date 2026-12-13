@@ -88,6 +88,36 @@
 	const topics = $derived(
 		telegram.filter((channel) => channel.kind !== 'language' && matchesChannel(channel))
 	);
+
+	// The network as a constellation: the flagship in the hub, the language
+	// channels on the outer ring, the topic feeds on the inner one.
+	interface NetworkNode {
+		channel: (typeof CHANNELS)[number];
+		ring: 'language' | 'topic';
+		key: string;
+		x: number;
+		y: number;
+	}
+	const RING_RADIUS = { language: 46, topic: 28 } as const;
+	const networkNodes: NetworkNode[] = $derived.by(() => {
+		const place = (list: (typeof CHANNELS)[number][], ring: 'language' | 'topic', start: number) =>
+			list.map((channel, index) => {
+				const angle = start + (index / Math.max(1, list.length)) * Math.PI * 2;
+				return {
+					channel,
+					ring,
+					key: `${ring}-${channel.username}`,
+					x: 50 + Math.cos(angle) * RING_RADIUS[ring],
+					y: 50 + Math.sin(angle) * RING_RADIUS[ring]
+				};
+			});
+		return [
+			...place(languages, 'language', -Math.PI / 2),
+			...place(topics, 'topic', -Math.PI / 2 + Math.PI / Math.max(1, topics.length))
+		];
+	});
+	const hubChannel = CHANNELS.find((channel) => channel.username === 'MilitaerNews');
+	let hoveredNode = $state<string | null>(null);
 	const onInstagram = CHANNELS.filter((channel) => channel.url?.includes('instagram.com'));
 	const instagramHandle = (channel: (typeof CHANNELS)[number]) =>
 		channel.url?.match(/instagram\.com\/([^/?#]+)/)?.[1] ?? channel.username;
@@ -283,54 +313,102 @@
 				</label>
 			</div>
 
-			{#each [{ title: m.aboutLanguagesTitle(), list: languages }, { title: m.aboutTopicsTitle(), list: topics }] as group (group.title)}
-				{#if group.list.length > 0}
-					<h3 class="mt-6 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
-						{group.title}
-					</h3>
-					<ul class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
-						{#each group.list as channel, i (channel.username)}
-							{@const count = stats.get(channel.username)?.subscribers}
-							{@const rate = stats.get(channel.username)?.err}
-							{@const featured = channel.username === 'MilitaerNews'}
-							<li use:reveal={{ y: 12, delay: Math.min(i * 30, 240) }}>
-								<a
-									href={channelHref(channel)}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="channel"
-									class:is-featured={featured}
-								>
-									<LoadingImage
-										src="/img/channels/{channel.username}.webp"
-										alt=""
-										width="32"
-										height="32"
-										loading="lazy"
-										class="size-8 shrink-0 rounded-full object-cover"
-									/>
-									<span class="min-w-0 flex-1">
-										<span class="block truncate text-sm font-bold">{channel.language[lang]}</span>
-										{#if count != null}
-											<span
-												class="block text-xs text-[var(--muted)]"
-												title={rate
-													? m.aboutViewRate({ rate: rate.toLocaleString(numberLocale) })
-													: undefined}
-											>
-												{fmt(count)}
-											</span>
-										{/if}
-									</span>
-									{#if featured}
-										<IconTrophy class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-									{/if}
-								</a>
-							</li>
-						{/each}
-					</ul>
+			<div class="constellation mt-6" role="group" aria-label={m.aboutNetworkTitle()}>
+				<svg
+					class="constellation-lines"
+					viewBox="0 0 100 100"
+					preserveAspectRatio="none"
+					aria-hidden="true"
+				>
+					<g class="constellation-rings">
+						<circle cx="50" cy="50" r={RING_RADIUS.language}></circle>
+						<circle class="reverse" cx="50" cy="50" r={RING_RADIUS.topic}></circle>
+					</g>
+					{#each networkNodes as node (node.key)}
+						<line
+							x1="50"
+							y1="50"
+							x2={node.x}
+							y2={node.y}
+							class="constellation-edge"
+							class:is-hot={hoveredNode === node.key}
+							class:is-cold={hoveredNode != null && hoveredNode !== node.key}
+							stroke={node.ring === 'language' ? 'var(--accent)' : 'var(--strong)'}
+							vector-effect="non-scaling-stroke"
+						></line>
+					{/each}
+				</svg>
+
+				{#if hubChannel}
+					<a
+						class="constellation-hub"
+						href={channelHref(hubChannel)}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<span class="relative">
+							<span
+								class="absolute inset-0 -z-10 animate-ping rounded-full bg-[var(--accent)]/20 motion-reduce:animate-none"
+							></span>
+							<LoadingImage
+								src="/img/channels/MilitaerNews.webp"
+								alt=""
+								width="64"
+								height="64"
+								class="size-14 rounded-full object-cover ring-2 ring-[var(--accent)] sm:size-16"
+							/>
+						</span>
+						<span class="constellation-hub-label">
+							<IconTrophy class="size-3 text-[var(--accent)]" aria-hidden="true" />
+							@MilitaerNews
+						</span>
+					</a>
 				{/if}
-			{/each}
+
+				{#each networkNodes as node (node.key)}
+					{@const count = stats.get(node.channel.username)?.subscribers}
+					{@const rate = stats.get(node.channel.username)?.err}
+					<a
+						href={channelHref(node.channel)}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="constellation-node"
+						class:is-dimmed={hoveredNode != null && hoveredNode !== node.key}
+						style:left="{node.x}%"
+						style:top="{node.y}%"
+						onpointerenter={() => (hoveredNode = node.key)}
+						onpointerleave={() => (hoveredNode = null)}
+						onfocus={() => (hoveredNode = node.key)}
+						onblur={() => (hoveredNode = null)}
+						aria-label="{node.channel.language[lang]}{count
+							? ` · ${fmt(count)} ${m.aboutReachSubscribers()}`
+							: ''}"
+						title={rate ? m.aboutViewRate({ rate: rate.toLocaleString(numberLocale) }) : undefined}
+					>
+						<LoadingImage
+							src="/img/channels/{node.channel.username}.webp"
+							alt=""
+							width="40"
+							height="40"
+							loading="lazy"
+							class="size-8 rounded-full object-cover sm:size-10 {node.ring === 'language'
+								? 'ring-2 ring-[var(--accent)]/50'
+								: 'ring-2 ring-[var(--strong)]/30'}"
+						/>
+						<span class="constellation-label hidden sm:block">{node.channel.language[lang]}</span>
+					</a>
+				{/each}
+			</div>
+			<div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
+				<span class="flex items-center gap-1.5 font-semibold text-[var(--muted)]">
+					<span class="size-2.5 rounded-full bg-[var(--accent)]"></span>
+					{m.aboutLanguagesTitle()}
+				</span>
+				<span class="flex items-center gap-1.5 font-semibold text-[var(--muted)]">
+					<span class="size-2.5 rounded-full bg-[var(--strong)]"></span>
+					{m.aboutTopicsTitle()}
+				</span>
+			</div>
 			{#if languages.length === 0 && topics.length === 0}
 				<p class="mt-4 text-sm text-[var(--muted)]">{m.aboutChannelsNoResults()}</p>
 			{/if}
@@ -438,6 +516,103 @@
 {/key}
 
 <style>
+	.constellation {
+		position: relative;
+		width: 100%;
+		max-width: 34rem;
+		margin-inline: auto;
+		aspect-ratio: 1;
+	}
+	.constellation-lines {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.constellation-rings circle {
+		fill: none;
+		stroke: color-mix(in srgb, var(--accent) 24%, transparent);
+		stroke-dasharray: 2 6;
+		transform-origin: 50px 50px;
+		animation: constellation-spin 90s linear infinite;
+	}
+	.constellation-rings circle.reverse {
+		animation-direction: reverse;
+		animation-duration: 60s;
+	}
+	.constellation-edge {
+		stroke-width: 1;
+		stroke-opacity: 0.18;
+		transition: stroke-opacity 180ms ease;
+	}
+	.constellation-edge.is-hot {
+		stroke-opacity: 0.7;
+	}
+	.constellation-edge.is-cold {
+		stroke-opacity: 0.05;
+	}
+	.constellation-hub,
+	.constellation-node {
+		position: absolute;
+		translate: -50% -50%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.constellation-hub {
+		left: 50%;
+		top: 50%;
+		z-index: 4;
+	}
+	.constellation-hub-label {
+		margin-top: 0.25rem;
+		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+		font-size: 0.65rem;
+		font-weight: 800;
+		color: var(--strong);
+		white-space: nowrap;
+	}
+	.constellation-node {
+		z-index: 3;
+		transition:
+			left 500ms cubic-bezier(0.2, 0.9, 0.3, 1),
+			top 500ms cubic-bezier(0.2, 0.9, 0.3, 1),
+			opacity 200ms ease,
+			scale 200ms ease;
+	}
+	.constellation-node:hover,
+	.constellation-node:focus-visible {
+		scale: 1.15;
+		z-index: 6;
+	}
+	.constellation-node.is-dimmed {
+		opacity: 0.3;
+	}
+	.constellation-label {
+		margin-top: 0.15rem;
+		max-width: 4.5rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.6rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	@keyframes constellation-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.constellation-rings circle {
+			animation: none;
+		}
+		.constellation-node {
+			transition: none;
+		}
+	}
 	.hero-stat {
 		border-radius: 0.875rem;
 		border: 1px solid rgb(46 197 255 / 0.25);
@@ -473,32 +648,6 @@
 		font-size: 1.25rem;
 		font-weight: 800;
 		color: var(--strong);
-	}
-	.channel {
-		display: flex;
-		height: 100%;
-		align-items: center;
-		gap: 0.75rem;
-		border-radius: 0.75rem;
-		border: 1px solid var(--line);
-		padding: 0.5rem 0.75rem;
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease,
-			background-color 150ms ease;
-	}
-	.channel:hover {
-		transform: translateY(-1px);
-		background: color-mix(in srgb, var(--accent) 4%, transparent);
-	}
-	.channel:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.channel.is-featured {
-		border-color: var(--accent);
-		background: var(--accent-soft);
 	}
 	.x-card {
 		display: flex;
@@ -545,12 +694,10 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.channel,
 		.card-section,
 		.x-card {
 			transition: none;
 		}
-		.channel:hover,
 		.x-card:hover {
 			transform: none;
 		}
