@@ -121,6 +121,11 @@ export const CHANGELOG: Release[] = [
 				text: 'Keep long channel names inside the citations and network lists'
 			},
 			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Make the navigation dock a little less transparent'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Add a paper on the language of the channel and its audience'

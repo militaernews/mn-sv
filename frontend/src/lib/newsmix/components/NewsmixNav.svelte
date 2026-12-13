@@ -104,7 +104,7 @@
 		isolation: isolate;
 		background:
 			linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 45%),
-			color-mix(in oklab, var(--color-base-100) 45%, transparent);
+			color-mix(in oklab, var(--color-base-100) 60%, transparent);
 		backdrop-filter: blur(32px) saturate(1.8);
 		-webkit-backdrop-filter: blur(32px) saturate(1.8);
 		border: 1px solid color-mix(in oklab, white 26%, transparent);
