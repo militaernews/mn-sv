@@ -1493,7 +1493,7 @@
 	"feedRefresh": "Aktualisieren",
 	"feedNoData": "Noch nichts gesammelt.",
 	"intelPowerTitle": "Machtindex",
-	"intelPowerHint": "MNPX aus veröffentlichten Machtdaten; die Methode steht in POWER_INDEX.md.",
+	"intelPowerHint": "MNPX aus veröffentlichten Machtdaten; die Methode steht in docs/agents/POWER_INDEX.md.",
 	"intelPowerMissing": "Für dieses Land liegen noch keine Machtdaten vor - Quellen und Meldungen stehen trotzdem oben.",
 	"intelBackToMap": "Zurück zur Karte",
 	"intelMethod": "Methode",

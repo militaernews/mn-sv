@@ -53,7 +53,7 @@ export const POWER_WEIGHTS: Record<PowerPillar, number> = {
  * estimates. Missing optional figures simply leave their pillar out.
  */
 export const POWER_DATA: Record<string, PowerFigures> = {
-	// The worked example of POWER_INDEX.md.
+	// The worked example of docs/agents/POWER_INDEX.md.
 	DE: {
 		spend: 114,
 		personnel: 181_000,

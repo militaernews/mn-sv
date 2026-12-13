@@ -1493,7 +1493,7 @@
 	"feedRefresh": "Refresh",
 	"feedNoData": "Nothing collected yet.",
 	"intelPowerTitle": "Power index",
-	"intelPowerHint": "MNPX from published hard-power figures; the method is in POWER_INDEX.md.",
+	"intelPowerHint": "MNPX from published hard-power figures; the method is in docs/agents/POWER_INDEX.md.",
 	"intelPowerMissing": "No hard-power figures recorded for this country yet - its sources and reports are still covered above.",
 	"intelBackToMap": "Back to the map",
 	"intelMethod": "Method",

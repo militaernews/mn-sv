@@ -72,7 +72,7 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
 
 The bot's Python has moved out: long-running workers in Rust, small scripts in TypeScript.
 
-- [x] Worker code in Rust: `backend/rust/crates/collector` runs the crawl, sampler, backfill, status
+- [x] Worker code in Rust: `backend/crates/collector` runs the crawl, sampler, backfill, status
       and channel-stats loops, the processor runtime, the listener, extension posting and the media
       type of each post; `regions.py`'s flag display lives in its `format.rs`.
 - [x] The bot runs from the Rust collector (`mn-collector@<account>` units) and `tg-nn/` is gone
@@ -126,7 +126,7 @@ collected, queryable by the bots and agents.
 - [x] HTTP API: `POST /ingest` (documents or a news query), `POST /search`
       (`{query, k, filters}`), `GET /health`.
 - [x] MCP tools for the bots/agents: `knowledge_search`, `knowledge_ingest` (see the `mn-mcp` tool
-      registry in `backend/rust/crates/mcp`).
+      registry in `backend/crates/mcp`).
 - [x] Quadlet `mn-rag.container` on `pgnet`, with a memory cap like the other side services.
 
 **Open questions**

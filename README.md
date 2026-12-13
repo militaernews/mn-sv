@@ -42,7 +42,7 @@ bun --smol run check    # svelte-check + translation compilation
 bun --smol run test     # unit and e2e tests
 ```
 
-[TESTING.md](TESTING.md) covers the layers, conventions and what is intentionally verified outside
+[TESTING.md](docs/agents/TESTING.md) covers the layers, conventions and what is intentionally verified outside
 CI. GitHub Actions runs one job per layer (`.github/workflows/ci.yml`).
 
 ## Documentation
@@ -50,8 +50,8 @@ CI. GitHub Actions runs one job per layer (`.github/workflows/ci.yml`).
 - [AGENTS.md](AGENTS.md) – rules for AI agents: commit format, formatting, changelog, pushing.
 - [docs/agents/](docs/agents/README.md) – orientation and workflow notes for AI agents.
 - [docs/site/](docs/site/README.md) – the pages served at `/docs` (one markdown file per language).
-- [STYLEGUIDE.md](STYLEGUIDE.md) – brand, tone and design rules for every app and bot.
-- [HISTORY.md](HISTORY.md) – where the merged repositories and their histories came from.
+- [STYLEGUIDE.md](docs/agents/STYLEGUIDE.md) – brand, tone and design rules for every app and bot.
+- [HISTORY.md](docs/agents/HISTORY.md) – where the merged repositories and their histories came from.
 
 ## Deployment
 

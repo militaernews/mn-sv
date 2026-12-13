@@ -67,7 +67,7 @@ deployment.
 
 ## Testing and builds
 
-See `TESTING.md` for the layers and commands. Practical hints:
+See `docs/agents/TESTING.md` for the layers and commands. Practical hints:
 
 - Use `bun --smol run <script>` for memory-heavy runs (svelte-check, vite, tests) on smaller machines.
 - To open signed-in pages locally, start the dev server with `MN_DEV_AUTH=<role>` (for example
