@@ -254,7 +254,7 @@
 			</a>
 		{/each}
 	</nav>
-	<dl class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+	<dl class="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3 lg:grid-cols-4">
 		{#each [{ label: m.statsSources(), value: o.sources.active, note: m.statsSourcesKnown( { total: full(o.sources.total, locale) } ) }, o.reach.profiled ? { label: m.statsAudienceSources(), value: o.reach.subscribers, note: m.statsProfiled( { count: full(o.reach.profiled, locale) } ) } : { label: m.statsFeeds(), value: o.feeds.length, note: m.statsRegionsCount( { count: full(o.sources.regions, locale) } ) }, { label: m.statsPosts(), value: o.posts.total, note: m.statsForwardedCount( { count: full(o.posts.forwarded, locale) } ) }, hasDaily ? { label: m.statsWeek(), value: week, note: m.statsWeekNote() } : { label: m.statsRegions(), value: o.sources.regions, note: m.statsLanguagesCount( { count: full(o.languages.length, locale) } ) }] as tile (tile.label)}
 			<div class="tg-panel p-3 sm:p-4">
 				<dt class="text-xs font-semibold text-base-content/60">{tile.label}</dt>
@@ -401,7 +401,7 @@
 			</p>
 		{/if}
 		{#if hasDaily}
-			<dl class="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+			<dl class="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-4">
 				{#each [{ label: m.statsMonthPosts(), value: full(monthPosts, locale) }, { label: m.statsMonthForwards(), value: full(monthForwards, locale) }, { label: m.statsBusiestDay(), value: `${full(busiest.posts, locale)} · ${dateLabel(busiest.day)}` }, { label: m.statsAvgDay(), value: avgPosts.toFixed(1) }] as cell (cell.label)}
 					<div class="rounded-lg bg-base-200 p-2">
 						<dt class="text-base-content/60">{cell.label}</dt>
@@ -712,7 +712,7 @@
 
 		<section class="tg-panel min-w-0 p-4" aria-labelledby="stats-links">
 			<h2 id="stats-links" class="text-lg font-bold">{m.statsCitations()}</h2>
-			<dl class="mt-3 grid grid-cols-3 gap-2 text-xs">
+			<dl class="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
 				{#each [{ label: m.statsMentions(), value: o.citations.mentions }, { label: m.statsLinks(), value: o.citations.links }, { label: m.statsCited(), value: o.citations.cited }] as cell (cell.label)}
 					<div class="rounded-lg bg-base-200 p-3">
 						<dt class="text-base-content/60">{cell.label}</dt>
