@@ -76,6 +76,7 @@ fn base() -> Vec<Tool> { vec![
                 "title": {"type": "string", "minLength": 1, "maxLength": 120},
                 "subtitle": {"type": "string", "maxLength": 160},
                 "paper": {"type": "string", "maxLength": 40},
+                "watermark": {"type": "string", "maxLength": 40},
                 "type": {"type": "string", "enum": ["bar", "line"]},
                 "labels": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"type": "string"}},
                 "series": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object"}},
@@ -220,8 +221,11 @@ fn chart_svg(args: &Value) -> String {
         parts.push(format!("<text x=\"24\" y=\"34\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"#9fb6c9\">{}</text>",
             esc(paper)));
     }
-    parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"#9fb6c9\">MILITÄRNEWS</text>",
-        width - 24));
+    let watermark = args.get("watermark").and_then(Value::as_str).unwrap_or("MILITÄRNEWS");
+    if !watermark.is_empty() {
+        parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"#9fb6c9\">{}</text>",
+            width - 24, esc(watermark)));
+    }
     for index in 0..=4 {
         let y = top + plot_h * index as f64 / 4.0;
         parts.push(format!("<line x1=\"{left}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\" stroke=\"#1c3a63\" stroke-width=\"2\"/>", width as f64 - right));
@@ -271,13 +275,24 @@ mod tests {
 
     #[test]
     fn chart_renders_svg() {
-        let svg = chart_svg(&json!({"title": "Test", "paper": "Testblatt", "type": "bar",
-            "labels": ["a", "b"], "series": [{"name": "s", "values": [1, 2]}]}));
+        let svg = chart_svg(&json!({"title": "Test", "paper": "Testblatt", "watermark": "Musterblatt",
+            "type": "bar", "labels": ["a", "b"], "series": [{"name": "s", "values": [1, 2]}]}));
         assert!(svg.starts_with("<svg"));
         assert!(svg.contains("Test"));
-        assert!(svg.contains("MILITÄRNEWS"));
+        assert!(svg.contains("Musterblatt"));
+        assert!(!svg.contains("MILITÄRNEWS"));
         assert!(svg.contains("Testblatt"));
         assert!(svg.contains("rx=\"4\""));
+    }
+
+    #[test]
+    fn chart_watermark_defaults_and_can_be_hidden() {
+        let base = json!({"title": "Test", "type": "bar",
+            "labels": ["a"], "series": [{"name": "s", "values": [1]}]});
+        assert!(chart_svg(&base).contains("MILITÄRNEWS"));
+        let mut hidden = base;
+        hidden["watermark"] = json!("");
+        assert!(!chart_svg(&hidden).contains("MILITÄRNEWS"));
     }
 
     #[test]
