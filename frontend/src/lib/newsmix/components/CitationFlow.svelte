@@ -161,7 +161,7 @@
 		</button>
 	</div>
 
-	<div class="grid gap-4 sm:grid-cols-2">
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
 		{#each columns as column (column.key)}
 			{@const Icon = column.icon}
 			<div class="min-w-0">
@@ -191,7 +191,7 @@
 										/></span
 									>
 									<span class="relative min-w-0 flex-1 truncate">{entry.name}</span>
-									<span class="relative font-mono text-xs tabular-nums opacity-70">
+									<span class="relative shrink-0 font-mono text-xs tabular-nums opacity-70">
 										{full(entry.citations, locale)}
 									</span>
 								</a>
@@ -250,7 +250,7 @@
 		<div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-8">
 			<div
 				bind:this={mapEl}
-				class="citation-stage relative mx-auto grid min-h-full max-w-6xl content-center items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+				class="citation-stage relative mx-auto grid min-h-full max-w-6xl grid-cols-[minmax(0,1fr)] content-center items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
 			>
 				<svg
 					class="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
@@ -294,7 +294,7 @@
 							>
 								<a
 									href="/newsmix/channel/{entry.channelId}"
-									class="flex items-center gap-2.5 rounded-field border border-base-300 bg-base-100 px-2.5 py-2 transition-colors hover:border-primary/50 hover:bg-base-200"
+									class="flex min-w-0 items-center gap-2.5 rounded-field border border-base-300 bg-base-100 px-2.5 py-2 transition-colors hover:border-primary/50 hover:bg-base-200"
 								>
 									<ChannelAvatar
 										name={entry.name}

@@ -116,6 +116,11 @@ export const CHANGELOG: Release[] = [
 				text: 'Truncate long channel names with an ellipsis'
 			},
 			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Keep long channel names inside the citations and network lists'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Add a paper on the language of the channel and its audience'

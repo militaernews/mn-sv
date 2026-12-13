@@ -288,7 +288,7 @@
 				id: node.id,
 				x: (node.x - camera.x) * scale,
 				y: (node.y + r(node) - camera.y) * scale + FONT * 0.9,
-				width: Math.min(shorten(node.name, 18).length, 18) * 6.4,
+				width: Math.min(shorten(node.name, 40).length, 40) * 6.4,
 				height: FONT + 2
 			}))
 		]);
@@ -741,8 +741,10 @@
 										query = '';
 									}}
 								>
-									<span class="truncate">{node.name}</span>
-									{#if node.username}<span class="text-xs opacity-60">@{node.username}</span>{/if}
+									<span class="min-w-0 flex-1 truncate">{node.name}</span>
+									{#if node.username}<span class="min-w-0 truncate text-xs opacity-60"
+											>@{node.username}</span
+										>{/if}
 								</button>
 							</li>
 						{/each}
@@ -1035,7 +1037,7 @@
 									font-weight={node.id === active ? 800 : 600}
 									opacity={active != null && node.id !== active && !neighbours.has(node.id)
 										? 0.3
-										: 1}>{shorten(node.name, 18)}</text
+										: 1}>{shorten(node.name, 40)}</text
 								>
 							{/if}
 						{/each}
@@ -1183,7 +1185,7 @@
 
 	<p class="sr-only" role="status">{focus ? focus.name : ''}</p>
 
-	<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+	<div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		<section class="tg-panel p-4 sm:col-span-2 lg:col-span-3">
 			<p class="text-sm text-base-content/70">{m.nmNetHint()}</p>
 		</section>
