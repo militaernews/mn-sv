@@ -75,6 +75,11 @@ export const CHANGELOG: Release[] = [
 				kind: 'added',
 				text: 'Gather all about-page statistics in one place and link them to Newsmix'
 			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Redesign the research page as a research note with a corpus table'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',
