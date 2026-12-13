@@ -1,7 +1,6 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import IconHistory from '~icons/lucide/history';
-	import IconSearch from '~icons/lucide/search';
 	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
@@ -10,7 +9,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
-	import { highlight } from '#lib/highlight.js';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -21,7 +19,6 @@
 	const description = $derived(s('changelogText'));
 	let copied = $state(false);
 	let copiedDate = $state('');
-	let scope = $state('all');
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -46,22 +43,6 @@
 				? s('changelogScopeBots')
 				: (SCOPE_NAMES[name] ?? name);
 
-	const allScopes = $derived.by(() => {
-		const seen = new Set<string>();
-		for (const r of data.releases) for (const g of r.scopes) seen.add(g.scope);
-		return [...seen];
-	});
-	let query = $state('');
-	let searchInput = $state<HTMLInputElement | null>(null);
-	/** `/` jumps to the search, like on the tools and docs pages. */
-	function onWindowKeydown(event: KeyboardEvent) {
-		if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-		const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase();
-		if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-		if ((event.target as HTMLElement | null)?.isContentEditable) return;
-		event.preventDefault();
-		searchInput?.focus();
-	}
 	let allOpen = $state(false);
 	/** Opens or closes every visible day at once. */
 	function toggleAll() {
@@ -70,24 +51,6 @@
 			day.open = allOpen;
 		}
 	}
-	const needle = $derived(query.trim().toLowerCase());
-	/** Matches the day's title or any of its entries. */
-	const matches = (release: PageData['releases'][number]) =>
-		!needle ||
-		(release.title ?? release.first).toLowerCase().includes(needle) ||
-		release.scopes.some((group) =>
-			group.kinds.some((kind) =>
-				kind.changes.some((change) => change.text.toLowerCase().includes(needle))
-			)
-		);
-	const filteredReleases = $derived(
-		(scope === 'all'
-			? data.releases
-			: data.releases
-					.map((r) => ({ ...r, scopes: r.scopes.filter((g) => g.scope === scope) }))
-					.filter((r) => r.scopes.length > 0)
-		).filter(matches)
-	);
 
 	// A copied link such as #release-2026-11-30 should open that day.
 	onMount(() => {
@@ -97,13 +60,6 @@
 		if (el instanceof HTMLDetailsElement) el.open = true;
 	});
 </script>
-
-<svelte:window onkeydown={onWindowKeydown} />
-
-{#snippet hi(value: string)}
-	{#each highlight(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
-			>{:else}{seg.text}{/if}{/each}
-{/snippet}
 
 {#key localeState.value}
 	<SeoHead {title} {description} path="/changelog" />
@@ -134,25 +90,6 @@
 			</button>
 		</div>
 
-		<label
-			class="mt-6 flex max-w-sm items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)]"
-		>
-			<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
-			<input
-				bind:this={searchInput}
-				bind:value={query}
-				onkeydown={(event) => {
-					if (event.key === 'Escape') {
-						query = '';
-						(event.currentTarget as HTMLInputElement).blur();
-					}
-				}}
-				type="search"
-				placeholder={m.changelogSearch()}
-				class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
-			/>
-		</label>
-
 		<div class="mt-4 flex flex-wrap items-center gap-2">
 			<button
 				type="button"
@@ -164,23 +101,12 @@
 			</button>
 		</div>
 
-		<div class="filters mt-4" role="group" aria-label={m.changelogFilterLabel()}>
-			<button type="button" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>
-				{m.toolsFilterAll()}
-			</button>
-			{#each allScopes as name (name)}
-				<button type="button" aria-pressed={scope === name} onclick={() => (scope = name)}>
-					{scopeLabel(name)}
-				</button>
-			{/each}
-		</div>
-
 		<div class="mt-8 space-y-5">
-			{#each filteredReleases as release, i (release.date)}
+			{#each data.releases as release, i (release.date)}
 				<details
 					id="release-{release.date}"
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
-					open={scope !== 'all' || !!needle || i === 0}
+					open={i === 0}
 					class="release group rounded-2xl border border-[var(--line)] bg-[var(--card)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))]"
 				>
 					<summary
@@ -191,7 +117,7 @@
 								{formatDate(release.date)}
 							</span>
 							<span class="mt-0.5 line-clamp-2 block text-base font-extrabold text-[var(--strong)]">
-								{@render hi(release.title ?? release.first)}
+								{release.title ?? release.first}
 							</span>
 						</h2>
 						<IconChevronDown
@@ -245,7 +171,7 @@
 													class="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--muted)] marker:text-[var(--accent)]"
 												>
 													{#each kindGroup.changes as change (change.text)}
-														<li>{@render hi(change.text)}</li>
+														<li>{change.text}</li>
 													{/each}
 												</ul>
 											</div>
@@ -257,13 +183,6 @@
 					</div>
 				</details>
 			{/each}
-			{#if filteredReleases.length === 0}
-				<p
-					class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
-				>
-					{m.toolsNoResults()}
-				</p>
-			{/if}
 		</div>
 
 		<SiteFooter />
@@ -291,48 +210,7 @@
 			transition: none;
 		}
 	}
-	.hl {
-		border-radius: 0.3em;
-		padding: 0 0.12em;
-		background: color-mix(in srgb, var(--accent) 24%, transparent);
-		color: inherit;
-	}
 	.release summary::-webkit-details-marker {
 		display: none;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.filters button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.filters button:hover {
-		border-color: var(--accent);
-	}
-	.filters button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.filters button {
-			transition: none;
-		}
 	}
 </style>
