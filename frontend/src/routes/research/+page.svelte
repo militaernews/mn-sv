@@ -1,7 +1,7 @@
 <script lang="ts">
 	/** Why the MilitärNews corpus exists: what Newsmix and viz make measurable,
 	 *  and where the local-LLM chat interfaces come in. */
-	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconChevronRight from '~icons/lucide/chevron-right';
 	import IconNewspaper from '~icons/lucide/newspaper';
 	import IconScanSearch from '~icons/lucide/scan-search';
 	import IconMessagesSquare from '~icons/lucide/messages-square';
@@ -162,25 +162,30 @@
 		</p>
 		<ul class="mt-4 grid gap-3 sm:grid-cols-2">
 			{#each PAPERS as paper (paper.slug)}
-				<li class="tg-panel flex flex-col p-4">
-					<div class="flex items-start justify-between gap-2">
-						<h3 class="font-bold text-[var(--strong)]">
-							<a href="/research/{paper.slug}" class="hover:underline">{paper.title}</a>
-						</h3>
-						<span
-							class="badge shrink-0 badge-sm border-[var(--line)] bg-[var(--bg-2)] text-[var(--muted)]"
-							>{paper.pages} pp.</span
-						>
-					</div>
-					<p class="mt-0.5 text-[0.7rem] font-semibold tracking-wide text-[var(--muted)] uppercase">
-						{paper.date}
-					</p>
-					<p class="mt-1 flex-1 text-xs leading-relaxed text-[var(--muted)]">{paper.summary}</p>
+				<li>
 					<a
-						class="mt-3 inline-flex w-fit items-center gap-1 text-xs font-bold text-[var(--accent)] hover:underline"
 						href="/research/{paper.slug}"
+						class="tg-panel group relative flex h-full flex-col p-4 pr-10"
 					>
-						Read the paper <IconArrowRight class="size-3" aria-hidden="true" />
+						<span class="flex items-start justify-between gap-2">
+							<span class="font-bold text-[var(--strong)]">{paper.title}</span>
+							<span
+								class="badge shrink-0 badge-sm border-[var(--line)] bg-[var(--bg-2)] text-[var(--muted)]"
+								>{paper.pages} pp.</span
+							>
+						</span>
+						<span
+							class="mt-0.5 text-[0.7rem] font-semibold tracking-wide text-[var(--muted)] uppercase"
+						>
+							{paper.date}
+						</span>
+						<span class="mt-1 flex-1 text-xs leading-relaxed text-[var(--muted)]"
+							>{paper.summary}</span
+						>
+						<IconChevronRight
+							class="absolute top-1/2 right-3 size-5 -translate-y-1/2 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-0.5"
+							aria-hidden="true"
+						/>
 					</a>
 				</li>
 			{/each}
@@ -295,26 +300,31 @@
 		<ul class="mt-4 grid gap-3 sm:grid-cols-2">
 			{#each bots as bot (bot.name)}
 				{@const Icon = bot.icon}
-				<li class="tg-panel flex flex-col p-4">
-					<div class="flex items-center gap-2">
-						<span class="flex size-9 items-center justify-center rounded-full bg-[var(--bg-2)]">
-							<Icon class="size-4.5 text-[var(--accent)]" aria-hidden="true" />
-						</span>
-						<div class="min-w-0">
-							<p class="truncate font-bold text-[var(--strong)]">{bot.name}</p>
-							<p class="text-[0.7rem] font-semibold tracking-wide text-[var(--accent)] uppercase">
-								{bot.kind}
-							</p>
-						</div>
-					</div>
-					<p class="mt-2 flex-1 text-xs leading-relaxed text-[var(--muted)]">{bot.text}</p>
+				<li>
 					<a
-						class="mt-3 inline-flex w-fit items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+						class="tg-panel group relative flex h-full flex-col p-4 pr-10"
 						href={bot.href}
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						GitHub <IconArrowRight class="size-3" aria-hidden="true" />
+						<span class="flex items-center gap-2">
+							<span class="flex size-9 items-center justify-center rounded-full bg-[var(--bg-2)]">
+								<Icon class="size-4.5 text-[var(--accent)]" aria-hidden="true" />
+							</span>
+							<span class="min-w-0">
+								<span class="block truncate font-bold text-[var(--strong)]">{bot.name}</span>
+								<span
+									class="block text-[0.7rem] font-semibold tracking-wide text-[var(--accent)] uppercase"
+								>
+									{bot.kind}
+								</span>
+							</span>
+						</span>
+						<span class="mt-2 flex-1 text-xs leading-relaxed text-[var(--muted)]">{bot.text}</span>
+						<IconChevronRight
+							class="absolute top-1/2 right-3 size-5 -translate-y-1/2 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-0.5"
+							aria-hidden="true"
+						/>
 					</a>
 				</li>
 			{/each}

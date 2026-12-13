@@ -1,6 +1,7 @@
 <script lang="ts">
 	import LoadingImage from '#lib/LoadingImage.svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconChevronRight from '~icons/lucide/chevron-right';
 	import IconDove from '~icons/fluent-emoji/dove';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconCopy from '~icons/lucide/copy';
@@ -510,27 +511,27 @@
 			<h2 id="about-additional">{m.aboutAdditionalTitle()}</h2>
 			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutAdditionalText()}</p>
 			<div class="mt-4 grid gap-3 sm:grid-cols-2">
-				<a href="/mcp" class="extra-card">
-					<span class="extra-icon">
-						<IconCodeXml class="size-5" aria-hidden="true" />
+				<a href="/docs/mcp" class="extra-card group">
+					<span class="extra-head">
+						<span class="extra-icon">
+							<IconCodeXml class="size-5" aria-hidden="true" />
+						</span>
+						<span class="extra-chevron"><IconChevronRight class="size-5" aria-hidden="true" /></span
+						>
 					</span>
 					<span class="extra-title">{m.aboutToolsHeading()}</span>
-					<span class="text-sm text-[var(--muted)]">{m.aboutDevToolsText()}</span>
-					<span class="extra-cta">
-						{m.aboutDevToolsCta()}
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</span>
+					<span class="text-sm leading-relaxed text-[var(--muted)]">{m.aboutDevToolsText()}</span>
 				</a>
-				<a href="/research" class="extra-card">
-					<span class="extra-icon">
-						<IconFlask class="size-5" aria-hidden="true" />
+				<a href="/research" class="extra-card group">
+					<span class="extra-head">
+						<span class="extra-icon">
+							<IconFlask class="size-5" aria-hidden="true" />
+						</span>
+						<span class="extra-chevron"><IconChevronRight class="size-5" aria-hidden="true" /></span
+						>
 					</span>
 					<span class="extra-title">{m.navResearch()}</span>
-					<span class="text-sm text-[var(--muted)]">{m.aboutResearchText()}</span>
-					<span class="extra-cta">
-						{m.aboutResearchCta()}
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</span>
+					<span class="text-sm leading-relaxed text-[var(--muted)]">{m.aboutResearchText()}</span>
 				</a>
 			</div>
 		</section>
@@ -718,44 +719,76 @@
 		rotate: 90deg;
 	}
 	.extra-card {
+		position: relative;
 		display: flex;
+		min-width: 0;
 		flex-direction: column;
-		gap: 0.35rem;
-		border-radius: 1rem;
+		gap: 0.4rem;
+		overflow: hidden;
+		border-radius: 1.1rem;
 		border: 1px solid var(--line);
-		background: var(--bg-2);
-		padding: 1rem;
+		background:
+			radial-gradient(
+				circle at 100% 0%,
+				color-mix(in srgb, var(--accent) 14%, transparent),
+				transparent 55%
+			),
+			var(--bg-2);
+		padding: 1.1rem;
 		transition:
-			border-color 180ms ease,
-			transform 180ms ease,
-			box-shadow 180ms ease;
+			border-color 200ms ease,
+			transform 200ms ease,
+			box-shadow 200ms ease;
+	}
+	.extra-card::after {
+		content: '';
+		position: absolute;
+		right: -2.5rem;
+		bottom: -4rem;
+		width: 9rem;
+		height: 9rem;
+		border-radius: 999px;
+		border: 1px dashed color-mix(in srgb, var(--accent) 30%, transparent);
+		pointer-events: none;
+		transition: transform 400ms ease;
 	}
 	.extra-card:hover {
-		border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
-		transform: translateY(-1px);
-		box-shadow: 0 6px 20px color-mix(in srgb, var(--bg) 35%, transparent);
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+		transform: translateY(-2px);
+		box-shadow: 0 10px 28px color-mix(in srgb, var(--bg) 40%, transparent);
+	}
+	.extra-card:hover::after {
+		transform: rotate(45deg) scale(1.15);
+	}
+	.extra-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
 	}
 	.extra-icon {
 		display: grid;
 		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 0.75rem;
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 0.8rem;
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
 		color: var(--accent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+	}
+	.extra-chevron {
+		flex-shrink: 0;
+		color: var(--accent);
+		transition: transform 200ms ease;
+	}
+	.extra-card:hover .extra-chevron {
+		transform: translateX(3px);
 	}
 	.extra-title {
+		margin-top: 0.35rem;
+		font-size: 1.05rem;
 		font-weight: 800;
 		color: var(--strong);
-	}
-	.extra-cta {
-		margin-top: 0.25rem;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--accent);
 	}
 	@keyframes constellation-spin {
 		to {

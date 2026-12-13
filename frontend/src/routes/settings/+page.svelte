@@ -8,7 +8,7 @@
 	import IconSettings from '~icons/lucide/settings';
 	import IconPalette from '~icons/lucide/palette';
 	import IconLanguages from '~icons/lucide/languages';
-	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconChevronRight from '~icons/lucide/chevron-right';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -177,16 +177,16 @@
 		<section class="mt-10" use:reveal={{ y: 18, delay: 180 }}>
 			<a
 				href="/changelog"
-				class="group flex items-center justify-between rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+				class="group flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
 			>
-				<span>
+				<span class="min-w-0 flex-1">
 					<strong class="block text-lg font-extrabold text-[var(--strong)]"
 						>{s('settingsChangelog')}</strong
 					>
 					<span class="mt-1 block text-sm text-[var(--muted)]">{s('settingsChangelogText')}</span>
 					<span class="mt-3 block space-y-1 border-t border-[var(--line)] pt-3">
 						{#each CHANGELOG.slice(0, 2) as release (release.date)}
-							<span class="flex items-baseline gap-2 text-sm">
+							<span class="flex min-w-0 items-baseline gap-2 text-sm">
 								<span class="shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
 									>{release.date}</span
 								>
@@ -197,7 +197,7 @@
 						{/each}
 					</span>
 				</span>
-				<IconArrowRight
+				<IconChevronRight
 					class="size-5 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-1"
 					aria-hidden="true"
 				/>

@@ -80,6 +80,21 @@ export const CHANGELOG: Release[] = [
 				kind: 'added',
 				text: 'Redesign the research page as a research note with a corpus table'
 			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Give every research paper its own page with abstract and topics'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Use blue chevrons on cards that lead to another page'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Clip long changelog entries in the settings card'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',
