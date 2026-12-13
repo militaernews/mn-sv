@@ -1,18 +1,18 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/core",
-    "crates/data-api",
-    "crates/gateway",
-    "crates/mcp",
-    "crates/bot",
-    "crates/collector",
-    "crates/rag",
-    "crates/tgmcp",
-    "tartar",
-    "viz/crates/core",
-    "viz/crates/api",
-    "viz/crates/ingest",
+	"crates/core",
+	"crates/data-api",
+	"crates/gateway",
+	"crates/mcp",
+	"crates/bot",
+	"crates/collector",
+	"crates/rag",
+	"crates/tgmcp",
+	"tartar",
+	"viz/crates/core",
+	"viz/crates/api",
+	"viz/crates/ingest"
 ]
 
 [workspace.package]
@@ -36,13 +36,27 @@ base64 = "0.23.1"
 hex = "0.4.3"
 anyhow = "1.0.105"
 thiserror = "2.0.21"
-reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls", "multipart", "form"] }
+reqwest = { version = "0.13.5", default-features = false, features = [
+	"json",
+	"rustls",
+	"multipart",
+	"form"
+] }
 scraper = "0.29.0"
 chrono = { version = "0.4.45", features = ["serde"] }
 
 # viz-rs libraries, now built as part of this workspace
 viz-core = { path = "viz/crates/core" }
-sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "json", "uuid", "migrate", "macros"] }
+sqlx = { version = "0.9.1", default-features = false, features = [
+	"runtime-tokio",
+	"tls-rustls",
+	"postgres",
+	"chrono",
+	"json",
+	"uuid",
+	"migrate",
+	"macros"
+] }
 uuid = { version = "1.29.3", features = ["v4", "serde"] }
 image = "0.25.10"
 dotenvy = "0.15.7"

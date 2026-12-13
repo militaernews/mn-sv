@@ -7,9 +7,9 @@ Requires=viz-qdrant.service viz-rustfs.service nn-db.service
 [Container]
 Image=docker.io/library/rust:1-slim
 ContainerName=viz-rs
-WorkingDir=/app/backend/rust
+WorkingDir=/app/backend
 Volume=%h/projects/mn-sv:/app:ro,Z
-Volume=mn-rust-target:/app/backend/rust/target:Z
+Volume=mn-rust-target:/app/backend/target:Z
 Volume=%h/projects/viz-rs/models:/app/models:ro,Z
 EnvironmentFile=%h/projects/viz-rs/.env
 Exec=/bin/sh -c "apt-get update -qq && apt-get install -y -qq perl make >/dev/null && cargo build --release --locked --bin api && exec ./target/release/api"

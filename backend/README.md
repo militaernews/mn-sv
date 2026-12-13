@@ -54,7 +54,7 @@ belongs to.
 ## Build and test
 
 ```sh
-cd backend/rust
+cd backend
 cargo build --release --workspace
 cargo test --workspace
 ```

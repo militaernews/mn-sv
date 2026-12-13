@@ -23,8 +23,8 @@
 		"fmt:check": "bun --smol fmt --check frontend/src tests messages",
 		"lint": "bun --smol lint --no-script --quiet frontend/src tests",
 		"ci": "bun --smol run ci:site && bun --smol run test:rust",
-		"test:rust": "cd backend/rust && ~/.cargo/bin/cargo test --workspace",
-		"build:rust": "cd backend/rust && ~/.cargo/bin/cargo build --release --workspace",
+		"test:rust": "cd backend && ~/.cargo/bin/cargo test --workspace",
+		"build:rust": "cd backend && ~/.cargo/bin/cargo build --release --workspace",
 		"ci:site": "bun --smol run check && bun --smol run fmt:check && bun --smol lint && bun --smol run test && bun --smol run build && bun --smol run verify:build",
 		"verify:build": "bun --smol tests/verify-build.ts",
 		"format": "bun --smol fmt frontend/src tests messages"

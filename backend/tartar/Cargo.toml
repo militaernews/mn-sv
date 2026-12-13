@@ -9,7 +9,12 @@ publish.workspace = true
 [dependencies]
 mn-core.workspace = true
 tracing.workspace = true
-teloxide = { version = "0.17.0", default-features = false, features = ["macros", "webhooks-axum", "rustls", "ctrlc_handler"] }
+teloxide = { version = "0.17.0", default-features = false, features = [
+	"macros",
+	"webhooks-axum",
+	"rustls",
+	"ctrlc_handler"
+] }
 teloxide-core = { version = "0.13.0", default-features = false, features = ["rustls"] }
 reqwest = { workspace = true, features = ["multipart"] }
 anyhow.workspace = true

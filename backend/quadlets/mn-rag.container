@@ -6,9 +6,9 @@ Wants=pgnet-network.service
 [Container]
 Image=docker.io/library/rust:1-slim
 ContainerName=mn-rag
-WorkingDir=/app/backend/rust
+WorkingDir=/app/backend
 Volume=%h/projects/mn-sv:/app:ro,Z
-Volume=mn-rust-target:/app/backend/rust/target:Z
+Volume=mn-rust-target:/app/backend/target:Z
 EnvironmentFile=%h/projects/mn-sv/backend/server/.env
 Environment=RUST_LOG=info
 Environment=RAG_BIND=0.0.0.0:8088

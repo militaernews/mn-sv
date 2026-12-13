@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'backend/rust/**'
+      - 'backend/**'
       - '.github/workflows/images.yml'
       - '.dockerignore'
   workflow_dispatch:
@@ -48,7 +48,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: backend/rust/docker/Dockerfile
+          file: backend/docker/Dockerfile
           build-args: BIN=${{ matrix.bin }}
           push: true
           tags: ghcr.io/${{ github.repository }}/${{ matrix.name }}:latest

@@ -10,16 +10,16 @@ instead of repeating it.
 2. This folder:
    - [workflow.md](workflow.md) – how to change, verify and ship work here.
 3. As needed:
-   - [TESTING.md](../../TESTING.md) – test layers and conventions.
+   - [TESTING.md](TESTING.md) – test layers and conventions.
    - [docs/README.md](../README.md) – the repository map and deployment environment.
-   - [STYLEGUIDE.md](../../STYLEGUIDE.md) – brand, tone and design rules for apps and bots.
-   - [HISTORY.md](../../HISTORY.md) – where merged repositories came from.
+   - [STYLEGUIDE.md](STYLEGUIDE.md) – brand, tone and design rules for apps and bots.
+   - [HISTORY.md](HISTORY.md) – where merged repositories came from.
 
 ## At a glance
 
 - One SvelteKit site at the repo root: sources in `frontend/src`, assets in `frontend/static`,
   configuration in `vite.config.ts` / `tsconfig.json`.
-- Rust backend workspace in `backend/rust/` (data API, MCP server, login bot, viz). The site only
+- Rust backend workspace in `backend/` (data API, MCP server, login bot, viz). The site only
   talks to it over HTTP through `API_BASE_URL`.
 - Telegram bots in `bot/`; the advert stack in `litfass/`.
 - Docs you read on the site are markdown in `docs/site/{de,en}/` (same slug in both languages).

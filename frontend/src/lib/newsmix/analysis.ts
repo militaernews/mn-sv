@@ -7,7 +7,7 @@
 import { m } from '#lib/paraglide/messages.js';
 
 /** Primary categories. Keep in sync with the data API's
- * `backend/rust/crates/data-api/src/analysis/prompt.rs`. */
+ * `backend/crates/data-api/src/analysis/prompt.rs`. */
 export const CATEGORIES = [
 	'news',
 	'media',

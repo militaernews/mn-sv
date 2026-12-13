@@ -5,11 +5,9 @@ build
 frontend/static
 brand/posters/*.html
 vercel.json
-tg-nn
-todo
-backend/rust/target
-backend/rust/viz
+backend/target
+backend/viz
 
-backend/rust/tartar/brand/brand.json
+backend/tartar/brand/brand.json
 litfass/dist
 **/.pytest_cache

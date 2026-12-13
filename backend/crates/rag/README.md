@@ -62,7 +62,7 @@ replaced. A text that got shorter can leave its old trailing chunks behind.
 
 ## Deployment
 
-`backend/rust/quadlets/mn-rag.container` (source build) and
+`backend/quadlets/mn-rag.container` (source build) and
 `quadlets/images/mn-rag.container` (CI image) run it on the `pgnet` network;
 `quadlets/mn-mcp.container` points the MCP knowledge tools at it with
 `RAG_URL=http://mn-rag:8088`. The backend Dockerfile builds it with

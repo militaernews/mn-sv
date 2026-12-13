@@ -6,7 +6,7 @@
  * flags in a row, e.g. "🇸🇩🇷🇺" for Sudan and Russia. The first country is the
  * primary one: it colours the channel in the network and leads every list.
  * Statistics and filters count a channel once for each of its countries.
- * The data API reads `bias` the same way (backend/rust/crates/data-api/src/bias.rs). */
+ * The data API reads `bias` the same way (backend/crates/data-api/src/bias.rs). */
 
 const REGIONAL_A = 0x1f1e6;
 

@@ -2,7 +2,7 @@
 .vercel
 .svelte-kit
 node_modules
-backend/rust/target
+backend/target
 **/target
 frontend/static
 todo

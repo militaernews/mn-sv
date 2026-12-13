@@ -1,6 +1,6 @@
 # @MilitaerBot
 
-The website's Telegram login bot, implemented in the Rust workspace at `backend/rust/crates/bot`
+The website's Telegram login bot, implemented in the Rust workspace at `backend/crates/bot`
 (binary `mn-bot`). It is unrelated to `MNPostingBot` (ptb-mn).
 
 - `/start login` / `/start webapp` — open the MilitärNews WebApp, signed in with Telegram.
@@ -8,4 +8,4 @@ The website's Telegram login bot, implemented in the Rust workspace at `backend/
 - `/set_cmd` — admin-only; refreshes the bot's command menu, name and menu button.
 
 Environment: `TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_IDS`, `MN_SITE_URL`, and optionally
-`MN_BOT_NAME`. The deployment unit is `backend/rust/quadlets/mn-auth-bot.container`.
+`MN_BOT_NAME`. The deployment unit is `backend/quadlets/mn-auth-bot.container`.
