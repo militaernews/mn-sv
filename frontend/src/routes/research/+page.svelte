@@ -8,12 +8,12 @@
 	import IconBot from '~icons/lucide/bot';
 	import IconUserRound from '~icons/lucide/user-round';
 	import IconShieldCheck from '~icons/lucide/shield-check';
-	import IconDownload from '~icons/lucide/download';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
+	import { PAPERS } from '#lib/research.js';
 	import { reveal } from '#lib/reveal.js';
 	import type { PageData } from './$types';
 
@@ -76,38 +76,6 @@
 		}
 	];
 
-	// Compiled with tectonic from the sources in the research repository.
-	const PAPERS = [
-		{
-			file: 'newsmix.pdf',
-			title: 'Newsmix',
-			date: 'December 2026',
-			pages: 9,
-			text: 'Continuous observation of Telegram news channels: acquisition, data model, metrics, interfaces and data quality.'
-		},
-		{
-			file: 'viz.pdf',
-			title: 'Viz',
-			date: 'October 2026',
-			pages: 7,
-			text: 'Reverse media search and provenance tracking: CLIP embeddings, Qdrant, ingest, search API and the details sheet.'
-		},
-		{
-			file: 'mnchat.pdf',
-			title: 'MNChat',
-			date: 'September 2026',
-			pages: 7,
-			text: 'The two chat clients - Bot API bot and userbot - and the mn-rag knowledge base that grounds them.'
-		},
-		{
-			file: 'fakenews.pdf',
-			title: 'How false news spreads',
-			date: 'December 2026',
-			pages: 14,
-			text: 'Mechanisms and measurements from the corpora, with a casebook of traceable copy clusters from the Russia/Ukraine material.'
-		}
-	];
-
 	const layers = [
 		{
 			name: 'Newsmix',
@@ -160,7 +128,7 @@
 
 	{#if figures.length}
 		<section class="mt-10" aria-labelledby="research-corpus" use:reveal={{ y: 16 }}>
-			<h2 id="research-corpus" class="research-heading">1 · Corpus at a glance</h2>
+			<h2 id="research-corpus" class="research-heading">Corpus at a glance</h2>
 			<p class="mt-1 text-sm text-[var(--muted)]">
 				Live figures from the production database, sampled at page load.
 			</p>
@@ -188,44 +156,41 @@
 	{/if}
 
 	<section class="mt-10" aria-labelledby="research-papers" use:reveal={{ y: 16 }}>
-		<h2 id="research-papers" class="research-heading">2 · Papers</h2>
+		<h2 id="research-papers" class="research-heading">Papers</h2>
 		<p class="mt-1 text-sm text-[var(--muted)]">
 			Four technical papers, typeset in LaTeX; the sources live in the research repository.
 		</p>
-		<ol class="mt-4 grid gap-3 sm:grid-cols-2">
-			{#each PAPERS as paper, index (paper.file)}
+		<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+			{#each PAPERS as paper (paper.slug)}
 				<li class="tg-panel flex flex-col p-4">
 					<div class="flex items-start justify-between gap-2">
 						<h3 class="font-bold text-[var(--strong)]">
-							<span class="mr-1.5 font-mono text-xs text-[var(--accent)]">[P{index + 1}]</span>
-							{paper.title}
+							<a href="/research/{paper.slug}" class="hover:underline">{paper.title}</a>
 						</h3>
 						<span
 							class="badge shrink-0 badge-sm border-[var(--line)] bg-[var(--bg-2)] text-[var(--muted)]"
 							>{paper.pages} pp.</span
 						>
 					</div>
-					<p class="mt-0.5 font-mono text-[0.7rem] text-[var(--muted)]">
-						{paper.date} · latex/{paper.file.replace('.pdf', '.tex')}
+					<p class="mt-0.5 text-[0.7rem] font-semibold tracking-wide text-[var(--muted)] uppercase">
+						{paper.date}
 					</p>
-					<p class="mt-1 flex-1 text-xs leading-relaxed text-[var(--muted)]">{paper.text}</p>
+					<p class="mt-1 flex-1 text-xs leading-relaxed text-[var(--muted)]">{paper.summary}</p>
 					<a
-						class="btn mt-3 w-fit btn-sm btn-primary gap-1.5"
-						href="/research/{paper.file}"
-						download
+						class="mt-3 inline-flex w-fit items-center gap-1 text-xs font-bold text-[var(--accent)] hover:underline"
+						href="/research/{paper.slug}"
 					>
-						<IconDownload class="size-3.5" aria-hidden="true" />
-						PDF
+						Read the paper <IconArrowRight class="size-3" aria-hidden="true" />
 					</a>
 				</li>
 			{/each}
-		</ol>
+		</ul>
 	</section>
 
 	<section class="mt-10" aria-labelledby="research-newsmix" use:reveal={{ y: 16 }}>
 		<h2 id="research-newsmix" class="research-heading">
 			<span class="research-heading-icon"><IconNewspaper class="size-5" aria-hidden="true" /></span
-			>3.1 · Newsmix: the textual record
+			>Newsmix: the textual record
 		</h2>
 		<div class="mt-3 space-y-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
 			<p>
@@ -277,7 +242,7 @@
 	<section class="mt-10" aria-labelledby="research-viz" use:reveal={{ y: 16 }}>
 		<h2 id="research-viz" class="research-heading">
 			<span class="research-heading-icon"><IconScanSearch class="size-5" aria-hidden="true" /></span
-			>3.2 · viz: the visual record
+			>viz: the visual record
 		</h2>
 		<div class="mt-3 space-y-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
 			<p>
@@ -320,7 +285,7 @@
 		<h2 id="research-llm" class="research-heading">
 			<span class="research-heading-icon"
 				><IconMessagesSquare class="size-5" aria-hidden="true" /></span
-			>3.3 · The LLM chats: asking the corpus
+			>The LLM chats: asking the corpus
 		</h2>
 		<p class="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
 			Collecting is half the work; the other half is interrogating the collection. Two small
@@ -373,7 +338,7 @@
 	</section>
 
 	<section class="mt-10" aria-labelledby="research-stack" use:reveal={{ y: 16 }}>
-		<h2 id="research-stack" class="research-heading">4 · How the layers fit</h2>
+		<h2 id="research-stack" class="research-heading">How the layers fit</h2>
 		<p class="mt-1 text-sm text-[var(--muted)]">
 			Each layer answers one kind of question, and every layer keeps its provenance.
 		</p>
@@ -402,7 +367,7 @@
 		<h2 id="research-ethics" class="research-heading">
 			<span class="research-heading-icon"
 				><IconShieldCheck class="size-5" aria-hidden="true" /></span
-			>5 · Ground rules
+			>Ground rules
 		</h2>
 		<div class="mt-3 space-y-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
 			<p>
