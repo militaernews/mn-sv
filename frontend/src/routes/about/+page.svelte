@@ -80,6 +80,9 @@
 		y: number;
 	}
 	const RING_RADIUS = { language: 46, topic: 28 } as const;
+	const hubChannel = CHANNELS.find((channel) => channel.username === 'MilitaerNews');
+	// The hub already links the flagship, so it is not repeated on a ring.
+	const ringLanguages = languages.filter((channel) => channel.username !== hubChannel?.username);
 	const networkNodes: NetworkNode[] = $derived.by(() => {
 		const place = (list: (typeof CHANNELS)[number][], ring: 'language' | 'topic', start: number) =>
 			list.map((channel, index) => {
@@ -93,11 +96,10 @@
 				};
 			});
 		return [
-			...place(languages, 'language', -Math.PI / 2),
+			...place(ringLanguages, 'language', -Math.PI / 2),
 			...place(topics, 'topic', -Math.PI / 2 + Math.PI / Math.max(1, topics.length))
 		];
 	});
-	const hubChannel = CHANNELS.find((channel) => channel.username === 'MilitaerNews');
 	let hoveredNode = $state<string | null>(null);
 	// Curved spokes: language edges bow one way, topic edges the other.
 	const edgePath = (node: NetworkNode) => {
@@ -168,29 +170,6 @@
 				</h1>
 				<p class="mt-4 max-w-2xl text-lg leading-relaxed text-[#9fb6c9]">{story.lead}</p>
 
-				<dl class="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
-					<div class="hero-stat">
-						<dd use:countup={{ value: reach.flagship, format: fmt }}>{fmt(reach.flagship)}</dd>
-						<dt>{m.aboutReachSubscribers()}</dt>
-					</div>
-					<div class="hero-stat">
-						<dd use:countup={{ value: reach.network, format: fmt }}>{fmt(reach.network)}</dd>
-						<dt>{m.aboutNetworkSubscribers()}</dt>
-					</div>
-					<div class="hero-stat">
-						<dd use:countup={{ value: CHANNELS.length }}>{CHANNELS.length}</dd>
-						<dt>{m.aboutReachChannels()}</dt>
-					</div>
-				</dl>
-				<p class="mt-3 flex items-center gap-1.5 text-xs text-[#9fb6c9]">
-					{#if reach.live}
-						<IconRadio class="size-3.5 text-[#2ec5ff]" aria-hidden="true" />
-						{m.aboutReachLive({ time: asOf })}
-					{:else}
-						{m.aboutReachSnapshot({ date: asOf })}
-					{/if}
-				</p>
-
 				<div class="mt-7 flex flex-wrap gap-3">
 					<a
 						href="https://t.me/MilitaerNews"
@@ -200,13 +179,6 @@
 					>
 						{m.aboutStatsCta()}
 						<IconArrowUpRight class="size-4" aria-hidden="true" />
-					</a>
-					<a
-						href="/newsmix/channel/@militaernews"
-						class="inline-flex items-center gap-2 rounded-full border border-[#2ec5ff]/50 px-5 py-2.5 text-sm font-bold text-[#e6f6ff] transition hover:bg-[#2ec5ff]/10"
-					>
-						{m.aboutChannelStats()}
-						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
 					<button
 						type="button"
@@ -239,6 +211,55 @@
 					</li>
 				{/each}
 			</ul>
+
+			<div class="mt-6 rounded-2xl bg-[var(--bg-2)] p-4 sm:p-5">
+				<dl class="grid grid-cols-3 gap-2">
+					<div class="who-stat">
+						<dd use:countup={{ value: reach.flagship, format: fmt }}>{fmt(reach.flagship)}</dd>
+						<dt>{m.aboutReachSubscribers()}</dt>
+					</div>
+					<div class="who-stat">
+						<dd use:countup={{ value: reach.network, format: fmt }}>{fmt(reach.network)}</dd>
+						<dt>{m.aboutNetworkSubscribers()}</dt>
+					</div>
+					<div class="who-stat">
+						<dd use:countup={{ value: CHANNELS.length }}>{CHANNELS.length}</dd>
+						<dt>{m.aboutReachChannels()}</dt>
+					</div>
+				</dl>
+				<p class="mt-3 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+					{#if reach.live}
+						<IconRadio class="size-3.5 text-[var(--accent)]" aria-hidden="true" />
+						{m.aboutReachLive({ time: asOf })}
+					{:else}
+						{m.aboutReachSnapshot({ date: asOf })}
+					{/if}
+				</p>
+
+				<div class="mt-4 border-t border-[var(--line)] pt-4">
+					<h3 class="text-sm font-extrabold text-[var(--strong)]">{m.aboutReportTitle()}</h3>
+					<dl class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+						{#each [{ label: m.aboutErr(), value: `${REACH.err}%` }, { label: m.aboutErr24(), value: `${REACH.err24}%` }, { label: m.aboutCitationIndex(), value: String(REACH.citationIndex) }, { label: m.aboutMentions(), value: fmt(REACH.mentions) }] as stat (stat.label)}
+							<div class="rounded-xl bg-[var(--card)] px-3 py-3 text-center">
+								<dd class="about-stat-value text-2xl font-extrabold">{stat.value}</dd>
+								<dt class="mt-0.5 text-xs text-[var(--muted)]">{stat.label}</dt>
+							</div>
+						{/each}
+					</dl>
+					<p class="mt-3 text-xs text-[var(--muted)]">
+						{REACH.rank} · {m.aboutChannelsMentioning()}
+						{REACH.mentioningChannels} · {m.aboutReportNote({ date: reportDate })}
+					</p>
+				</div>
+
+				<a
+					href="/newsmix/channel/@militaernews"
+					class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--accent)] hover:underline"
+				>
+					{m.aboutChannelStats()}
+					<IconArrowRight class="size-4" aria-hidden="true" />
+				</a>
+			</div>
 		</section>
 
 		<section class="card-section" use:reveal={{ y: 20 }}>
@@ -483,22 +504,6 @@
 				{/if}
 			</div>
 			<p class="mt-4 text-xs text-[var(--muted)]">{m.aboutReachNote()}</p>
-		</section>
-
-		<section class="card-section" use:reveal={{ y: 20 }}>
-			<h2>{m.aboutReportTitle()}</h2>
-			<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-				{#each [{ label: m.aboutErr(), value: `${REACH.err}%` }, { label: m.aboutErr24(), value: `${REACH.err24}%` }, { label: m.aboutCitationIndex(), value: String(REACH.citationIndex) }, { label: m.aboutMentions(), value: fmt(REACH.mentions) }] as stat (stat.label)}
-					<div class="rounded-xl bg-[var(--bg-2)] px-3 py-3 text-center">
-						<dd class="about-stat-value text-2xl font-extrabold">{stat.value}</dd>
-						<dt class="mt-0.5 text-xs text-[var(--muted)]">{stat.label}</dt>
-					</div>
-				{/each}
-			</dl>
-			<p class="mt-3 text-xs text-[var(--muted)]">
-				{REACH.rank} · {m.aboutChannelsMentioning()}
-				{REACH.mentioningChannels} · {m.aboutReportNote({ date: reportDate })}
-			</p>
 		</section>
 
 		<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-additional">
@@ -799,22 +804,23 @@
 			transition: none;
 		}
 	}
-	.hero-stat {
+	.who-stat {
 		border-radius: 0.875rem;
-		border: 1px solid rgb(46 197 255 / 0.25);
-		background: rgb(46 197 255 / 0.08);
+		border: 1px solid var(--line);
+		background: var(--card);
 		padding: 0.75rem 0.5rem;
 		text-align: center;
 	}
-	.hero-stat dd {
-		font-size: clamp(1.125rem, 4.5vw, 1.75rem);
+	.who-stat dd {
+		font-size: clamp(1.125rem, 4.5vw, 1.6rem);
 		font-weight: 800;
 		font-variant-numeric: tabular-nums;
+		color: var(--strong);
 	}
-	.hero-stat dt {
+	.who-stat dt {
 		margin-top: 0.125rem;
 		font-size: 0.7rem;
-		color: #9fb6c9;
+		color: var(--muted);
 	}
 	.card-section {
 		margin-top: 1.25rem;
