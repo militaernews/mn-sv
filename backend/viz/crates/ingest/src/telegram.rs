@@ -141,11 +141,17 @@ impl DialogIndex {
 }
 
 /// Finds a channel by Bot API id or username, preferring the account's own dialogs.
+/// Username resolution is a network RPC (`contacts.resolveUsername`) with a tight flood
+/// budget: callers pass `allow_rpc = false` once `flooded` has tripped so a long channel
+/// list stops hammering Telegram after the first FLOOD_WAIT instead of burning through
+/// every remaining entry (which also prolonged the 2026-12-13 lockout).
 pub async fn resolve_channel(
     client: &Client,
     dialogs: &DialogIndex,
     channel_id: Option<i64>,
     username: Option<&str>,
+    allow_rpc: bool,
+    flooded: &mut bool,
 ) -> Result<Option<Channel>> {
     let joined_peer = channel_id
         .and_then(PeerId::from_bot_api_dialog_id)
@@ -159,10 +165,17 @@ pub async fn resolve_channel(
     let Some(name) = username else {
         return Ok(None);
     };
+    if !allow_rpc {
+        tracing::warn!(username = name, "username resolution skipped: RPC flood limit already hit");
+        return Ok(None);
+    }
     let peer = match client.resolve_username(name).await {
         Ok(Some(peer)) => peer,
         Ok(None) => return Ok(None),
         Err(e) => {
+            if e.to_string().contains("FLOOD_WAIT") {
+                *flooded = true;
+            }
             tracing::warn!(username = name, error = %e, "resolving username failed");
             return Ok(None);
         }

@@ -106,18 +106,35 @@ fn load_seed_file(path: &str) -> Result<Vec<ChannelSeed>> {
     Ok(file.channels)
 }
 
+/// Normalized wanted tokens (Bot API ids as decimal strings, usernames via
+/// `normalize_username`) for an `INGEST_CHANNELS_ONLY` value or a backfill target.
+pub fn wanted_tokens(raw: &str) -> std::collections::HashSet<String> {
+    raw.split(',')
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .map(|part| {
+            if part.parse::<i64>().is_ok() {
+                part.to_string()
+            } else {
+                normalize_username(part)
+            }
+        })
+        .collect()
+}
+
+fn matches_wanted(channel_id: i64, username: Option<&str>, wanted: &std::collections::HashSet<String>) -> bool {
+    wanted.contains(&channel_id.to_string())
+        || username.is_some_and(|name| wanted.contains(&normalize_username(name)))
+}
+
 /// Keeps channels whose Bot API id or username appears in `only` (comma separated in
 /// `INGEST_CHANNELS_ONLY`). Lets one watched table serve several ingest instances that
 /// each watch a slice of it (e.g. the memes live watcher next to a newsmix backfill).
 pub fn filter_only_channels(channels: Vec<telegram::Channel>, only: &str) -> Vec<telegram::Channel> {
-    let wanted: std::collections::HashSet<String> =
-        only.split(',').map(|part| part.trim().to_ascii_lowercase()).filter(|part| !part.is_empty()).collect();
+    let wanted = wanted_tokens(only);
     channels
         .into_iter()
-        .filter(|c| {
-            wanted.contains(&c.channel_id.to_string())
-                || c.username.as_deref().is_some_and(|name| wanted.contains(&normalize_username(name)))
-        })
+        .filter(|c| matches_wanted(c.channel_id, c.username.as_deref(), &wanted))
         .collect()
 }
 
@@ -127,15 +144,56 @@ pub fn normalize_username(name: &str) -> String {
     name.trim_start_matches('@').trim_end_matches('/').to_ascii_lowercase()
 }
 
-/// Upserts the seed file into `watched_channels`, then resolves every enabled channel in
-/// the table to a Telegram peer. Channels that can't be resolved are logged and skipped.
-pub async fn sync_channels(client: &Client, pool: &PgPool, seed_file: Option<&str>) -> Result<Vec<Channel>> {
+/// Upserts the seed file into `watched_channels`, then resolves the enabled channels to
+/// Telegram peers. When `only` is set (backfill target or INGEST_CHANNELS_ONLY), only the
+/// selected channels are upserted/resolved — with 885 seeds, resolving everything tripped
+/// Telegram's `contacts.resolveUsername` flood limit (13,575s on 2026-12-13) before the
+/// wanted channel was even reached. Seeds that carry a Bot API id are upserted directly
+/// (the id is canonical; the upsert keeps the stored watermark), so they never cost an RPC.
+/// Channels that can't be resolved are logged and skipped.
+pub async fn sync_channels(
+    client: &Client,
+    pool: &PgPool,
+    seed_file: Option<&str>,
+    only: Option<&std::collections::HashSet<String>>,
+) -> Result<Vec<Channel>> {
     let dialogs = DialogIndex::load(client).await?;
+    let mut flooded = false;
 
     if let Some(path) = seed_file {
+        // Existing usernames, so id-only seeds (66 in prod) don't null the column out.
+        let existing: std::collections::HashMap<i64, Option<String>> = viz_core::db::fetch_watched_channels(pool)
+            .await?
+            .into_iter()
+            .map(|w| (w.channel_id, w.channel_username))
+            .collect();
         for seed in load_seed_file(path)? {
             let username = seed.username.as_deref().map(normalize_username);
-            let Some(resolved) = telegram::resolve_channel(client, &dialogs, seed.id, username.as_deref()).await?
+            let selected = only.is_none_or(|wanted| match seed.id {
+                Some(id) => matches_wanted(id, username.as_deref(), wanted),
+                None => username.as_deref().is_some_and(|name| wanted.contains(name)),
+            });
+            if !selected {
+                continue;
+            }
+            if let Some(id) = seed.id {
+                let name = username.clone().or_else(|| existing.get(&id).cloned().flatten());
+                viz_core::db::upsert_watched_channel(
+                    pool,
+                    &WatchedChannel {
+                        channel_id: id,
+                        channel_username: name,
+                        is_backup: seed.is_backup,
+                        is_private: seed.is_private,
+                        enabled: seed.enabled,
+                        last_message_id: 0,
+                    },
+                )
+                .await?;
+                continue;
+            }
+            let Some(resolved) =
+                telegram::resolve_channel(client, &dialogs, None, username.as_deref(), !flooded, &mut flooded).await?
             else {
                 tracing::warn!(?seed, "seed channel could not be resolved; skipping");
                 continue;
@@ -161,7 +219,21 @@ pub async fn sync_channels(client: &Client, pool: &PgPool, seed_file: Option<&st
             continue;
         }
         let username = watched.channel_username.as_deref().map(normalize_username);
-        match telegram::resolve_channel(client, &dialogs, Some(watched.channel_id), username.as_deref()).await? {
+        if let Some(wanted) = only {
+            if !matches_wanted(watched.channel_id, username.as_deref(), wanted) {
+                continue;
+            }
+        }
+        match telegram::resolve_channel(
+            client,
+            &dialogs,
+            Some(watched.channel_id),
+            username.as_deref(),
+            !flooded,
+            &mut flooded,
+        )
+        .await?
+        {
             Some(mut channel) => {
                 channel.is_backup = watched.is_backup;
                 channel.last_message_id = watched.last_message_id;
@@ -210,5 +282,14 @@ mod tests {
         assert_eq!(normalize_username("@NN_Backup"), "nn_backup");
         assert_eq!(normalize_username("https://t.me/nn_backup/"), "nn_backup");
         assert_eq!(normalize_username(" t.me/Foo "), "foo");
+    }
+
+    #[test]
+    fn wanted_tokens_and_matching() {
+        let wanted = wanted_tokens(" -1001482614635, @NYX_Memes ,arturtalanov,,");
+        assert!(matches_wanted(-1001482614635, None, &wanted));
+        assert!(matches_wanted(-1009999999999, Some("nyx_memes"), &wanted));
+        assert!(matches_wanted(-1009999999999, Some("@ArturTalanov"), &wanted));
+        assert!(!matches_wanted(-1009999999999, Some("someone_else"), &wanted));
     }
 }

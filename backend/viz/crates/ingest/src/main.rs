@@ -67,7 +67,17 @@ async fn main() -> Result<()> {
     let cfg = Config::from_env()?;
     // Separate pool from the API, sized to the workers so search traffic can't starve writes.
     let pool = viz_core::db::connect(&cfg.database_url, cfg.workers as u32 + 2).await?;
-    let channels = config::sync_channels(&client, &pool, cfg.channels_file.as_deref()).await?;
+    // Resolve only what this run actually needs: the backfill target, or the live
+    // restrict-list. Resolving every watched channel tripped Telegram's flood limit.
+    let only = match &mode {
+        Mode::Backfill(target) => Some(config::wanted_tokens(target)),
+        Mode::Live => std::env::var("INGEST_CHANNELS_ONLY")
+            .ok()
+            .filter(|value| !value.trim().is_empty())
+            .map(|value| config::wanted_tokens(&value)),
+        Mode::Login | Mode::ImportLegacy(_) => None,
+    };
+    let channels = config::sync_channels(&client, &pool, cfg.channels_file.as_deref(), only.as_ref()).await?;
     if channels.is_empty() {
         bail!("no enabled channels resolved; add some via CHANNELS_FILE (see channels.example.toml)");
     }
