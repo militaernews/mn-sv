@@ -92,8 +92,6 @@
 	--font-ww3: 'Baloo 2', 'HP Simplified', sans-serif;
 }
 h1,
-h2,
-h3,
 .font-display,
 .editorial-title {
 	font-family: var(--font-display);
@@ -669,8 +667,6 @@ body.app-shell [data-mn-app] {
 	color: var(--ink);
 }
 [data-mn-app] h1,
-[data-mn-app] h2,
-[data-mn-app] h3,
 [data-mn-app] .font-display,
 [data-mn-app] .brand-name {
 	font-family: var(--font-display);

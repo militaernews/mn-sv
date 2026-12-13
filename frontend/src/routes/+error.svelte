@@ -85,7 +85,7 @@
 				</div>
 				<div class="mt-6 flex flex-col items-center gap-2 text-center">
 					<span
-						class="badge border-none bg-[var(--accent-soft)] font-display text-sm font-bold text-[var(--accent)]"
+						class="badge border-none bg-[var(--accent-soft)] text-sm font-bold text-[var(--accent)]"
 					>
 						{status}
 					</span>

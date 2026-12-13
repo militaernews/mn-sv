@@ -595,7 +595,7 @@
 		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
 			<div class="mx-auto max-w-md panel-muted p-12 text-center">
 				<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
-				<h3 class="editorial-title mt-4 text-lg text-base-content">No matches found</h3>
+				<h3 class="mt-4 text-lg text-base-content">No matches found</h3>
 				<p class="mt-2 text-sm text-base-content/60">
 					Try different tags, a wider date range, or another image.
 				</p>
@@ -605,7 +605,7 @@
 		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
 			<div class="mx-auto max-w-md panel-muted p-12 text-center">
 				<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
-				<h3 class="editorial-title mt-4 text-lg text-base-content">Start a search</h3>
+				<h3 class="mt-4 text-lg text-base-content">Start a search</h3>
 				<p class="mt-2 text-sm text-base-content/60">
 					Type a tag such as a vehicle or place, or drop a photo to find similar visuals.
 				</p>

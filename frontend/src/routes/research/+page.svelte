@@ -168,7 +168,7 @@
 						class="tg-panel group relative flex h-full flex-col p-4 pr-10"
 					>
 						<span class="flex items-start justify-between gap-2">
-							<span class="font-bold text-[var(--strong)]">{paper.title}</span>
+							<span class="font-display font-bold text-[var(--strong)]">{paper.title}</span>
 							<span
 								class="badge shrink-0 badge-sm border-[var(--line)] bg-[var(--bg-2)] text-[var(--muted)]"
 								>{paper.pages} pp.</span

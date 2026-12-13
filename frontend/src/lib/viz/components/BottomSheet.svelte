@@ -78,7 +78,7 @@
 			<span></span>
 		</div>
 		<header class="flex shrink-0 items-center justify-between gap-3 px-5 pt-2 pb-2 md:pt-5">
-			<h3 id={titleId} class="editorial-title min-w-0 truncate text-lg font-bold text-base-content">
+			<h3 id={titleId} class="min-w-0 truncate text-lg font-bold text-base-content">
 				{title}
 			</h3>
 			<IconButton icon={IconX} label="Close" variant="subtle" size="sm" onclick={close} />

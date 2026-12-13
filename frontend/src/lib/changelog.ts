@@ -95,6 +95,11 @@ export const CHANGELOG: Release[] = [
 				kind: 'fixed',
 				text: 'Clip long changelog entries in the settings card'
 			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Use the display typeface only for page headlines and tool or paper titles'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',

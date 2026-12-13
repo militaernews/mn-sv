@@ -226,7 +226,7 @@
 		<header
 			class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-base-300 px-4 py-3 sm:px-6"
 		>
-			<h2 id="citation-map-title" class="editorial-title text-lg font-extrabold sm:text-xl">
+			<h2 id="citation-map-title" class="text-lg font-extrabold sm:text-xl">
 				{m.nmCitationMap()}
 			</h2>
 			<span class="badge gap-1 border-info/30 bg-info/10 badge-sm text-info">

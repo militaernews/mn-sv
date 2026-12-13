@@ -120,7 +120,7 @@
 			{@render picture(48)}
 			<div class="min-w-0">
 				<h3
-					class="text-lg font-extrabold tracking-tight text-[var(--strong)]"
+					class="font-display text-lg font-extrabold tracking-tight text-[var(--strong)]"
 					style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
 				>
 					{@render hi(text.name)}
