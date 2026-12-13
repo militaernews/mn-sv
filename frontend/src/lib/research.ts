@@ -59,7 +59,7 @@ export const PAPERS: Paper[] = [
 		title: 'MNChat',
 		kind: 'Technical paper',
 		date: 'December 2026',
-		pages: 11,
+		pages: 12,
 		summary:
 			'The two chat clients, persona mode, the exam that scores it and the mn-rag knowledge base that grounds it.',
 		abstract:
@@ -80,7 +80,7 @@ export const PAPERS: Paper[] = [
 		title: 'What a news channel highlights',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 8,
+		pages: 9,
 		summary:
 			'Framing markers in the MilitärNews posts, their drift over six years and the audience response in reactions and the MNChat group.',
 		abstract:
