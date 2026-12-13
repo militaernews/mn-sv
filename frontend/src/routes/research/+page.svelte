@@ -75,25 +75,25 @@
 		{
 			file: 'newsmix.pdf',
 			title: 'Newsmix',
-			pages: 24,
+			pages: 9,
 			text: 'Continuous observation of Telegram news channels: acquisition, data model, metrics, interfaces and data quality.'
 		},
 		{
 			file: 'viz.pdf',
 			title: 'Viz',
-			pages: 25,
+			pages: 7,
 			text: 'Reverse media search and provenance tracking: CLIP embeddings, Qdrant, ingest, search API and the details sheet.'
 		},
 		{
 			file: 'mnchat.pdf',
 			title: 'MNChat',
-			pages: 17,
+			pages: 7,
 			text: 'The two chat clients - Bot API bot and userbot - and the mn-rag knowledge base that grounds them.'
 		},
 		{
 			file: 'fakenews.pdf',
 			title: 'How false news spreads',
-			pages: 19,
+			pages: 14,
 			text: 'Mechanisms and measurements from the corpora, with a casebook of traceable copy clusters from the Russia/Ukraine material.'
 		}
 	];
