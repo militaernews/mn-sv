@@ -106,6 +106,21 @@ fn load_seed_file(path: &str) -> Result<Vec<ChannelSeed>> {
     Ok(file.channels)
 }
 
+/// Keeps channels whose Bot API id or username appears in `only` (comma separated in
+/// `INGEST_CHANNELS_ONLY`). Lets one watched table serve several ingest instances that
+/// each watch a slice of it (e.g. the memes live watcher next to a newsmix backfill).
+pub fn filter_only_channels(channels: Vec<telegram::Channel>, only: &str) -> Vec<telegram::Channel> {
+    let wanted: std::collections::HashSet<String> =
+        only.split(',').map(|part| part.trim().to_ascii_lowercase()).filter(|part| !part.is_empty()).collect();
+    channels
+        .into_iter()
+        .filter(|c| {
+            wanted.contains(&c.channel_id.to_string())
+                || c.username.as_deref().is_some_and(|name| wanted.contains(&normalize_username(name)))
+        })
+        .collect()
+}
+
 pub fn normalize_username(name: &str) -> String {
     let name = name.trim();
     let name = name.strip_prefix("https://t.me/").or_else(|| name.strip_prefix("t.me/")).unwrap_or(name);

@@ -97,6 +97,17 @@ async fn main() -> Result<()> {
             telegram::backfill(&ctx, channel, cfg.workers).await
         }
         Mode::Live => {
+            let channels = match std::env::var("INGEST_CHANNELS_ONLY") {
+                Ok(only) if !only.trim().is_empty() => {
+                    let channels = config::filter_only_channels(channels, &only);
+                    if channels.is_empty() {
+                        bail!("INGEST_CHANNELS_ONLY={only:?} matched no enabled channels");
+                    }
+                    tracing::info!(matched = channels.len(), "live ingest restricted by INGEST_CHANNELS_ONLY");
+                    channels
+                }
+                _ => channels,
+            };
             let (tx, rx) = mpsc::channel(QUEUE_CAPACITY);
             let _workers = pipeline::spawn_workers(Arc::clone(&ctx), rx, cfg.workers);
             tokio::select! {
