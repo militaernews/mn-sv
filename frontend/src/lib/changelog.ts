@@ -100,6 +100,11 @@ export const CHANGELOG: Release[] = [
 				kind: 'fixed',
 				text: 'Use the display typeface only for page headlines and tool or paper titles'
 			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Link the channel name to its Newsmix data instead of a separate button'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',

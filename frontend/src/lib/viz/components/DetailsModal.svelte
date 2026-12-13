@@ -3,7 +3,6 @@
 	import IconExternal from '~icons/lucide/external-link';
 	import IconChat from '~icons/lucide/message-circle';
 	import IconLanguages from '~icons/lucide/languages';
-	import IconDatabase from '~icons/lucide/database';
 	import IconHistory from '~icons/lucide/history';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
@@ -63,11 +62,6 @@
 	// backup channel; either can be missing if that side was never indexed.
 	const sourceLink: string = $derived(details?.origin ? messageUrl(details.origin) : '');
 	const backupLink: string = $derived(details?.backup ? messageUrl(details.backup) : '');
-
-	// mix-sv is the companion admin tool that holds full source/channel metadata.
-	const channelLink: string = $derived(
-		details?.origin ? `/newsmix/channel/${details.origin.channel_id}` : ''
-	);
 
 	function handleImageError(event: Event): void {
 		const target = event.target as HTMLImageElement;
@@ -138,10 +132,9 @@
 					>
 					<div class="min-w-0 flex-1">
 						<a
-							href={messageUrl(link)}
-							target="_blank"
-							rel="noopener noreferrer"
+							href="/newsmix/channel/{link.channel_id}"
 							class="block truncate font-bold text-primary hover:underline"
+							title="Channel data for {channelLabel(link)}"
 						>
 							{channelLabel(link)}
 						</a>
@@ -251,20 +244,6 @@
 						grow
 					>
 						Backup
-					</Button>
-				{/if}
-
-				{#if channelLink}
-					<Button
-						href={channelLink}
-						target="_blank"
-						rel="noopener noreferrer"
-						variant="subtle"
-						icon={IconDatabase}
-						iconRight={IconExternal}
-						grow
-					>
-						Channel Data
 					</Button>
 				{/if}
 			</div>
