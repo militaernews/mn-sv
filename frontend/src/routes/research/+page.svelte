@@ -158,7 +158,7 @@
 	<section class="mt-10" aria-labelledby="research-papers" use:reveal={{ y: 16 }}>
 		<h2 id="research-papers" class="research-heading">Papers</h2>
 		<p class="mt-1 text-sm text-[var(--muted)]">
-			Four technical papers, typeset in LaTeX; the sources live in the research repository.
+			The technical papers, typeset in LaTeX; the sources live in the research repository.
 		</p>
 		<ul class="mt-4 grid gap-3 sm:grid-cols-2">
 			{#each PAPERS as paper (paper.slug)}

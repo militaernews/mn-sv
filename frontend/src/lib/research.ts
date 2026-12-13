@@ -75,6 +75,26 @@ export const PAPERS: Paper[] = [
 		]
 	},
 	{
+		slug: 'framing',
+		file: 'framing.pdf',
+		title: 'What a news channel highlights',
+		kind: 'Research paper',
+		date: 'December 2026',
+		pages: 8,
+		summary:
+			'Framing markers in the MilitärNews posts, their drift over six years and the audience response in reactions and the MNChat group.',
+		abstract:
+			'This paper analyses the linguistic framing of the MilitärNews channel (@militaernews) and the response it receives: 25,509 posts from 2020 to 2026, of which 24,929 are German, matched against their view, reaction and forward counts, and 89,057 messages of the MNChat discussion group from a three-month window. We measure what a post opens with, which markers it carries (flags, emoji, quotations, attribution, hedging, calls to action, hashtags), how that style drifts over the years, and how each feature relates to the reaction and forward rates of the post. The group is analysed separately: its volume, its reply structure, its correlation with the channel posting rhythm, and the handful of posts that can be linked to a channel post with certainty. The paper is deliberately descriptive: the corpus shows what was highlighted and what the audience did, not why a single post worked.',
+		tags: [
+			'news framing',
+			'corpus linguistics',
+			'style drift',
+			'engagement',
+			'MNChat audience',
+			'Telegram'
+		]
+	},
+	{
 		slug: 'fakenews',
 		file: 'fakenews.pdf',
 		title: 'How false news spreads',

@@ -115,6 +115,11 @@ export const CHANGELOG: Release[] = [
 				kind: 'fixed',
 				text: 'Truncate long channel names with an ellipsis'
 			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add a paper on the language of the channel and its audience'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',
