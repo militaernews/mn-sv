@@ -75,6 +75,7 @@ fn base() -> Vec<Tool> { vec![
             "properties": {
                 "title": {"type": "string", "minLength": 1, "maxLength": 120},
                 "subtitle": {"type": "string", "maxLength": 160},
+                "paper": {"type": "string", "maxLength": 40},
                 "type": {"type": "string", "enum": ["bar", "line"]},
                 "labels": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"type": "string"}},
                 "series": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object"}},
@@ -214,6 +215,13 @@ fn chart_svg(args: &Value) -> String {
         parts.push(format!("<text x=\"{}\" y=\"112\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"22\" fill=\"#9fb6c9\">{}</text>",
             width / 2, esc(subtitle)));
     }
+    // Optional paper name in the top left corner, the brand watermark in the top right.
+    if let Some(paper) = args.get("paper").and_then(Value::as_str).filter(|paper| !paper.is_empty()) {
+        parts.push(format!("<text x=\"24\" y=\"34\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"#9fb6c9\">{}</text>",
+            esc(paper)));
+    }
+    parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"#9fb6c9\">MILITÄRNEWS</text>",
+        width - 24));
     for index in 0..=4 {
         let y = top + plot_h * index as f64 / 4.0;
         parts.push(format!("<line x1=\"{left}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\" stroke=\"#1c3a63\" stroke-width=\"2\"/>", width as f64 - right));
@@ -250,7 +258,7 @@ fn chart_svg(args: &Value) -> String {
         }
         let x = left + series_index as f64 * 260.0;
         let name = item.get("name").and_then(Value::as_str).unwrap_or("");
-        parts.push(format!("<rect x=\"{x}\" y=\"{}\" width=\"22\" height=\"22\" fill=\"{color}\"/>", height - 44));
+        parts.push(format!("<rect x=\"{x}\" y=\"{}\" width=\"22\" height=\"22\" rx=\"4\" fill=\"{color}\"/>", height - 44));
         parts.push(format!("<text x=\"{}\" y=\"{}\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" fill=\"#e6f6ff\">{}</text>",
             x + 32.0, height - 26, esc(name)));
     }
@@ -263,10 +271,13 @@ mod tests {
 
     #[test]
     fn chart_renders_svg() {
-        let svg = chart_svg(&json!({"title": "Test", "type": "bar",
+        let svg = chart_svg(&json!({"title": "Test", "paper": "Testblatt", "type": "bar",
             "labels": ["a", "b"], "series": [{"name": "s", "values": [1, 2]}]}));
         assert!(svg.starts_with("<svg"));
         assert!(svg.contains("Test"));
+        assert!(svg.contains("MILITÄRNEWS"));
+        assert!(svg.contains("Testblatt"));
+        assert!(svg.contains("rx=\"4\""));
     }
 
     #[test]

@@ -110,6 +110,7 @@ Erzeugt ein Balken- oder Liniendiagramm im MilitärNews-Stil und gibt es als SVG
 
 - `type`: `bar` oder `line`; `orientation`: `landscape` oder `portrait`.
 - Titel bis 120 Zeichen, Untertitel bis 160, bis zu 40 Beschriftungen und 8 Reihen.
+- `paper` ist ein optionaler Name der Publikation oben links (bis 40 Zeichen); oben rechts steht immer das MilitärNews-Wasserzeichen.
 
 ### `mcp_usage`
 

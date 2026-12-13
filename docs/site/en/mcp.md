@@ -110,6 +110,7 @@ Creates a bar or line chart in the MilitärNews style and returns it as an SVG d
 
 - `type`: `bar` or `line`; `orientation`: `landscape` or `portrait`.
 - Title up to 120 characters, subtitle up to 160, up to 40 labels and 8 series.
+- `paper` is an optional publication name in the top left corner (up to 40 characters); the MilitärNews watermark is always in the top right.
 
 ### `mcp_usage`
 

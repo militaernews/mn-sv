@@ -102,6 +102,11 @@ export const CHANGELOG: Release[] = [
 				text: 'Load maps and image capture only when they are used'
 			},
 			{ scope: 'chart', kind: 'added', text: 'Export charts as SVG' },
+			{
+				scope: 'chart',
+				kind: 'added',
+				text: 'Watermark chart exports with MilitärNews and name the paper in the corner'
+			},
 			{ scope: 'newsmix', kind: 'fixed', text: 'Stack every stats grid on phones' },
 			{ scope: 'viz', kind: 'fixed', text: 'Keep the closed details dialog out of the page' }
 		]
