@@ -128,6 +128,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'Add five research papers on audiences, images, retrieval, collection and reliability'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'Add a paper on the language of the channel and its audience'
 			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },

@@ -114,6 +114,98 @@ export const PAPERS: Paper[] = [
 			'casebook',
 			'lifecycle'
 		]
+	},
+	{
+		slug: 'zombie',
+		file: 'zombie.pdf',
+		title: 'Zombie audiences',
+		kind: 'Research paper',
+		date: 'December 2026',
+		pages: 6,
+		summary:
+			'Subscriber counts vs realised reach across 637 active channels, plus a 90/9/1 test on the MNChat group.',
+		abstract:
+			'A subscriber count is a stock, not an audience. This paper measures how many of the people a Telegram news channel claims actually show up, using 885 tracked sources and 30 days of engagement readings: the median active channel reaches 9.6% of its subscribers per post within 24 hours, and a quarter reach under 5%. It then tests the 90/9/1 participation rule on the MNChat discussion group, where the top 1% of authors write 62.8% of all messages. A low view ratio alone does not prove a bought or dead audience, but it does prove that subscriber counts cannot be read as reach.',
+		tags: [
+			'audience measurement',
+			'subscriber counts',
+			'view ratio',
+			'participation inequality',
+			'90/9/1 rule',
+			'engagement funnel'
+		]
+	},
+	{
+		slug: 'same-photo',
+		file: 'samephoto.pdf',
+		title: 'Same photo, different caption',
+		kind: 'Research paper',
+		date: 'December 2026',
+		pages: 5,
+		summary:
+			'Image reuse and caption drift measured two ways: perceptual hashes in Viz and copy clusters in Newsmix.',
+		abstract:
+			'When a photograph spreads across Telegram channels, does its caption travel with it, or does each channel reframe the same image in its own words? The Viz media archive (1,577 perceptual hashes) contains not a single exact image shared by two channels, and its near-duplicate clusters are mostly within-channel reposts and meme templates. Newsmix copy clusters show the forwarded-news regime: in 1,284 clusters where at least two posts carry the image, 96.1% of later copies reproduce the first caption byte-for-byte. Genuine recaptioning exists but is the exception; media dropping and punctuation-level noise are far more common.',
+		tags: [
+			'image reuse',
+			'perceptual hashing',
+			'dHash',
+			'caption drift',
+			'media provenance',
+			'memes'
+		]
+	},
+	{
+		slug: 'retrieval',
+		file: 'retrieval.pdf',
+		title: 'Retrieval over a war corpus',
+		kind: 'Research paper',
+		date: 'December 2026',
+		pages: 5,
+		summary:
+			'BM25 and TF-IDF baselines for copy-finding over 146,531 posts, and what they imply for the embedding stack.',
+		abstract:
+			'Before paying for embeddings, it is worth asking what plain lexical methods already achieve on this corpus. We index 146,531 posts and evaluate BM25 and TF-IDF cosine on 300 copy clusters. Copy-finding turns out to be solved: with a full-text query both methods reach Recall@10 of 1.000, and BM25 degrades more gracefully under realistic query damage (MRR 0.89 vs 0.85 at 50% keywords). The evaluation is a silver standard over verbatim copies, so its message is about the bar dense retrieval must clear: embeddings must justify themselves on paraphrase, questions and cross-language matching, not on finding copies.',
+		tags: ['information retrieval', 'BM25', 'TF-IDF', 'copy-finding', 'evaluation', 'multilingual']
+	},
+	{
+		slug: 'blind-spots',
+		file: 'blindspots.pdf',
+		title: "The collector's blind spots",
+		kind: 'Research paper',
+		date: 'December 2026',
+		pages: 5,
+		summary:
+			'An audit of the collection itself: catalogue vs wanted vs observed, incomplete backfills, unjoinable channels.',
+		abstract:
+			'Every other paper in this series reports measurements over the Newsmix collection; this one audits the collection itself. The catalogue holds 885 sources, but only 394 are currently wanted by the collector, 856 have posts ever, and 746 posted within 30 days. Around that core sit further blind spots: 227 of 854 backfills incomplete (3.6 million posts still missing), invite-only channels that cannot be joined at all, empty source-level language and category fields, and media sightings from just two channels. The reporting rule that follows: every number needs its denominator stated next to it.',
+		tags: [
+			'data collection',
+			'corpus bias',
+			'coverage audit',
+			'backfill',
+			'Telegram',
+			'missing data'
+		]
+	},
+	{
+		slug: 'reliability',
+		file: 'reliability.pdf',
+		title: 'Does the reliability score predict anything?',
+		kind: 'Research paper',
+		date: 'December 2026',
+		pages: 4,
+		summary:
+			'A calibration audit: the editorial rating is empty for all 885 sources, and the automated score tracks genre, not behaviour.',
+		abstract:
+			'Newsmix carries an editorial rating and an automated factuality score (1–5). The editorial columns are empty for all 885 sources. The automated score exists for 59 channels and shows no significant association with corroboration, sourcing, view ratio, engagement quality or edits and deletions. What it does track is institutional form: 50% of channels scored 4–5 are official, against 10% of channels scored 2–3, and the three scoring models disagree in distribution. The score currently predicts what kind of channel this is, not how its posts behave.',
+		tags: [
+			'reliability scoring',
+			'factuality',
+			'calibration',
+			'measurement validity',
+			'channel classification'
+		]
 	}
 ];
 
