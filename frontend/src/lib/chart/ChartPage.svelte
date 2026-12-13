@@ -42,6 +42,7 @@
 	let orientation = $state<Orientation>('landscape');
 	let title = $state('Russian Losses in Kharkiv');
 	let subtitle = $state('as of June 3, 2024');
+	let paper = $state('');
 	let maxScaleValue = $state(0);
 	let showAxisLabels = $state(false);
 	let xAxisLabel = $state('');
@@ -435,6 +436,7 @@
 				const data = JSON.parse(saved);
 				if (data.title) title = data.title;
 				if (data.subtitle !== undefined) subtitle = data.subtitle;
+				if (data.paper !== undefined) paper = data.paper;
 				if (data.maxScaleValue !== undefined) maxScaleValue = data.maxScaleValue;
 				if (data.showAxisLabels !== undefined) showAxisLabels = data.showAxisLabels;
 				if (data.xAxisLabel !== undefined) xAxisLabel = data.xAxisLabel;
@@ -457,6 +459,7 @@
 			JSON.stringify({
 				title,
 				subtitle,
+				paper,
 				maxScaleValue,
 				showAxisLabels,
 				xAxisLabel,
@@ -761,6 +764,20 @@
 				sub.textContent = subtitle;
 				root.appendChild(sub);
 			}
+			const corner = (x: number, anchor: string, text: string) => {
+				const node = document.createElementNS(ns, 'text');
+				node.setAttribute('x', String(x));
+				node.setAttribute('y', '22');
+				node.setAttribute('text-anchor', anchor);
+				node.setAttribute('fill', '#9fb6c9');
+				node.setAttribute('font-family', 'sans-serif');
+				node.setAttribute('font-size', '12');
+				node.setAttribute('font-weight', '700');
+				node.textContent = text;
+				root.appendChild(node);
+			};
+			corner(totalWidth - pad, 'end', 'MILITÄRNEWS');
+			if (paper?.trim()) corner(pad, 'start', paper.trim());
 			const clone = chart.cloneNode(true) as SVGSVGElement;
 			inlineSvgStyles(chart, clone);
 			clone.setAttribute('width', String(width));
@@ -808,8 +825,8 @@
 							if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)')
 								h.style.backgroundColor = cs.backgroundColor;
 							if (cs.color) h.style.color = cs.color;
-							// Exports are square-cornered; the on-screen preview keeps its styling.
-							h.style.borderRadius = '0';
+							// Exports are square-cornered, except for marked elements like legend swatches.
+							if (!h.hasAttribute('data-keep-radius')) h.style.borderRadius = '0';
 						});
 					applyExportFonts(doc.querySelector('[data-export-chart]'));
 				}
@@ -991,6 +1008,18 @@
 			</div>
 			<div class="form-control">
 				<label class="label py-1">
+					<span class="label-text text-xs">Paper (optional)</span>
+				</label>
+				<input
+					type="text"
+					bind:value={paper}
+					maxlength="40"
+					placeholder="e.g. MilitärNews"
+					class="input-bordered input input-sm"
+				/>
+			</div>
+			<div class="form-control">
+				<label class="label py-1">
 					<span class="label-text text-xs">Max Scale (0 = auto)</span>
 				</label>
 				<input
@@ -1086,6 +1115,14 @@
 					style={figureStyle}
 				>
 					<Branding isMobile={false} />
+					{#if paper?.trim()}
+						<div
+							class="pointer-events-none absolute top-0 left-0 z-10 px-3 py-2 text-xl font-semibold text-[#e6f6ff]"
+							style:font-family="'HP Simplified', sans-serif"
+						>
+							{paper}
+						</div>
+					{/if}
 					<div class="mb-6 text-center">
 						<h3 class="text-md font-semibold md:text-base">{title}</h3>
 						{#if subtitle?.trim()}
@@ -1243,7 +1280,8 @@
 								{#each pieSlices as slice (slice.label)}
 									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
 										<div
-											class="size-2.5 rounded-full"
+											class="size-2.5 rounded-sm"
+											data-keep-radius
 											style="background-color: {slice.color}"
 										></div>
 										<span class="text-[#e6f6ff]">{slice.label} · {slice.percent}%</span>
@@ -1253,7 +1291,8 @@
 								{#each legendItems as item (item)}
 									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
 										<div
-											class="size-2.5 rounded-full"
+											class="size-2.5 rounded-sm"
+											data-keep-radius
 											style="background-color: {legendColors[item]}"
 										></div>
 										<span class="text-[#e6f6ff]">{item}</span>
