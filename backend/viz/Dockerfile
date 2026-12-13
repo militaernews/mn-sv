@@ -1,21 +1,21 @@
 # One image with both binaries: `api` (default) and `ingest`.
 # Models are not baked in; mount them at /app/models (see README).
+# Build context is the repository root: the viz crates are members of the backend
+# workspace (backend/Cargo.toml), so the build needs the whole workspace.
 FROM docker.io/library/rust:1-slim-trixie AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        pkg-config libssl-dev cmake clang ca-certificates \
+        pkg-config libssl-dev cmake clang ca-certificates perl make \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY Cargo.toml Cargo.lock ./
-COPY crates crates
-COPY migrations migrations
+COPY backend backend
 
 # Cache mounts keep the registry and target dir between builds without putting them in a layer.
 # ort's download-binaries fetches ONNX Runtime at build time.
-RUN --mount=type=cache,id=viz-rs-cargo-registry,sharing=locked,target=/usr/local/cargo/registry \
-    --mount=type=cache,id=viz-rs-target,sharing=locked,target=/app/target \
-    cargo build --release --locked --bin api --bin ingest \
+RUN --mount=type=cache,id=backend-cargo-registry,sharing=locked,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=backend-target,sharing=locked,target=/app/backend/target \
+    cd backend && cargo build --release --locked -p viz-api -p viz-ingest \
     && mkdir -p /out \
     && cp target/release/api target/release/ingest /out/ \
     && (cp target/release/libonnxruntime*.so* /out/ 2>/dev/null || true)
