@@ -1617,5 +1617,14 @@
 	"intelTalkingNone": "Nothing collected in this window yet.",
 	"nmCitationFullscreen": "Fullscreen",
 	"nmCitationMap": "Citation map",
-	"nmCitationClose": "Close"
+	"nmCitationClose": "Close",
+	"homeEyebrow": "Independent news · built in the open",
+	"homeTitle": "MilitärNews",
+	"homeLead": "News from all over the world, collected around the clock by our own network of Telegram bots - and the tools we built around it, free for everyone.",
+	"homeToolsJump": "Browse the tools",
+	"homeToolsTitle": "The tools",
+	"homeToolsIntro": "Because we believe our workflows are pretty cool, we want to give others access to the tools we built over the years.",
+	"homeBotsText": "And then the bots: they keep our channels running day and night - and anyone can use them.",
+	"homeGamesTitle": "Games",
+	"homeGamesText": "And games, because we also wanted to give our creativity a shot."
 }

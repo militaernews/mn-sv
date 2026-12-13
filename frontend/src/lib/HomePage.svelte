@@ -1,12 +1,10 @@
 <script lang="ts">
 	import IconArrowRight from '~icons/lucide/arrow-right';
-	import IconBook from '~icons/lucide/book-open';
 	import IconLayoutGrid from '~icons/lucide/layout-grid';
 	import ProjectCard from './ProjectCard.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { reveal } from './reveal.js';
-	import { tilt } from './tilt.js';
 	import { magnetic } from './magnetic.js';
 	import { countup } from './countup.js';
 	import { m } from './paraglide/messages.js';
@@ -14,38 +12,35 @@
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
 	import { featuredFirst } from './toolGroups.js';
-	import { favorites } from './favorites.svelte.js';
-	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 
 	const lang = $derived(localeState.value);
 	const inTg = $derived(prefs.telegram);
 
-	/** The three tools most people come for; everything else is one click away on /tools. */
+	/** The three tools most people come for; the rest keeps its catalogue order. */
 	const FEATURED = ['newsmix', 'viz', 'geo'];
-	const listed = PROJECTS.filter((project) => project.kind !== 'guide');
-	const { featured, rest } = featuredFirst(listed, FEATURED);
-	/** Five rows plus the "all tools" tile fill two rows of three. */
-	const more = rest.slice(0, 5);
-	const siteToolCount = PROJECTS.filter((p) => p.kind === 'tool' && p.href.startsWith('/')).length;
-	const botCount = PROJECTS.filter((p) => p.kind === 'bot').length;
-	const docCount = $derived(page.data.docCount ?? 0);
-	onMount(() => {
-		favorites.ensureLoaded();
-	});
-	const favoriteProjects = $derived(
-		favorites.ids
-			.map((id) => PROJECTS.find((p) => p.id === id))
-			.filter((p): p is (typeof PROJECTS)[number] => !!p)
-			.slice(0, 4)
+	const ofKind = (kind: string) => PROJECTS.filter((project) => project.kind === kind);
+	const tools = featuredFirst(ofKind('tool'), FEATURED).featured.concat(
+		featuredFirst(ofKind('tool'), FEATURED).rest
 	);
+	const bots = ofKind('bot');
+	const games = ofKind('game');
+	const docCount = $derived(page.data.docCount ?? 0);
+
+	const stats = $derived([
+		{ value: tools.length, label: m.navTools() },
+		{ value: bots.length, label: m.uiBotsTitle() },
+		{ value: games.length, label: m.homeGamesTitle() },
+		{ value: docCount, label: m.navDocs() }
+	]);
 </script>
 
 {#key localeState.value}
 	<SeoHead title={m.uiTitle()} description={m.uiDescription()} path="/" />
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 sm:px-6 {inTg ? 'pb-8' : 'pb-16'}">
-		<header class="intro {inTg ? 'py-6' : 'py-10 sm:py-16'}">
+		<!-- 1. The showcase: what MilitärNews is, and the way to the about page. -->
+		<header class="intro {inTg ? 'py-6' : 'py-10 sm:py-14'}">
 			<div class="hero-glow" aria-hidden="true"></div>
 			<svg class="radar" viewBox="0 0 400 400" aria-hidden="true">
 				{#each [60, 110, 160, 196] as r (r)}
@@ -62,96 +57,63 @@
 					<circle cx="238" cy="318" r="3" class="blip-ring" style="--d: 4.6s" />
 				</g>
 			</svg>
-			<div class="relative max-w-2xl">
+			<div class="intro-body">
+				<p class="eyebrow" use:reveal={{ y: 12 }}>{m.homeEyebrow()}</p>
 				<h1
 					use:reveal={{ y: 24, delay: 0 }}
-					class="text-3xl font-extrabold tracking-tight text-[var(--strong)] {inTg
-						? 'sm:text-4xl'
-						: 'sm:text-5xl'}"
+					class="mt-2 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-5xl"
 				>
-					{m.uiTitle()}
+					{m.homeTitle()}
 				</h1>
 				<p
 					use:reveal={{ y: 20, delay: 80 }}
-					class="mt-4 text-base leading-relaxed text-[var(--muted)] sm:text-lg"
+					class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg"
 				>
-					{m.uiLead()}
+					{m.homeLead()}
 				</p>
 				<div use:reveal={{ y: 16, delay: 160 }} class="mt-6 flex flex-wrap gap-3">
-					<a href="/tools" class="cta" use:magnetic={{ strength: 5 }}>
-						{m.uiAllTools({ count: String(listed.length) })}
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</a>
-					<a href="/about" class="cta-quiet" use:magnetic={{ strength: 4 }}>
-						<IconBook class="size-4" aria-hidden="true" />
+					<a href="/about" class="cta" use:magnetic={{ strength: 5 }}>
 						{m.uiAboutCta()}
+						<IconArrowRight class="size-4 shrink-0" aria-hidden="true" />
+					</a>
+					<a href="#tools" class="cta-quiet" use:magnetic={{ strength: 4 }}>
+						<IconLayoutGrid class="size-4 shrink-0" aria-hidden="true" />
+						{m.homeToolsJump()}
 					</a>
 				</div>
-				<div class="mt-8 grid max-w-md grid-cols-3 gap-4" use:reveal={{ y: 14, delay: 220 }}>
-					<div>
-						<p class="stat-num" use:countup={{ value: siteToolCount }}>{siteToolCount}</p>
-						<p class="stat-label">{m.navTools()}</p>
-					</div>
-					<div>
-						<p class="stat-num" use:countup={{ value: botCount }}>{botCount}</p>
-						<p class="stat-label">{m.uiBotsTitle()}</p>
-					</div>
-					<div>
-						<p class="stat-num" use:countup={{ value: docCount }}>{docCount}</p>
-						<p class="stat-label">{m.navDocs()}</p>
-					</div>
-				</div>
+				<dl
+					class="mt-8 grid max-w-lg grid-cols-2 gap-4 sm:grid-cols-4"
+					use:reveal={{ y: 14, delay: 220 }}
+				>
+					{#each stats as stat (stat.label)}
+						<div class="min-w-0">
+							<dd class="stat-num" use:countup={{ value: stat.value }}>{stat.value}</dd>
+							<dt class="stat-label truncate">{stat.label}</dt>
+						</div>
+					{/each}
+				</dl>
 			</div>
 		</header>
 
-		{#if favoriteProjects.length > 0}
-			<section aria-labelledby="favorites-title" class="mt-10 scroll-mt-24">
-				<div class="section-head" use:reveal={{ y: 16 }}>
-					<h2 id="favorites-title">{m.toolsFavorites()}</h2>
-					<p>{m.homeFavoritesText()}</p>
-				</div>
-				<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-					{#each favoriteProjects as project, i (project.id)}
-						<li use:reveal={{ y: 20, delay: i * 70, scale: 0.985 }}>
-							<ProjectCard {project} {lang} />
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
-
+		<!-- 2. The tools we built over the years. -->
 		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">
 			<div class="section-head" use:reveal={{ y: 16 }}>
-				<h2 id="tools-title">{m.uiFeaturedTitle()}</h2>
-				<p>{m.uiFeaturedText()}</p>
+				<h2 id="tools-title">{m.homeToolsTitle()}</h2>
+				<p class="max-w-2xl">{m.homeToolsIntro()}</p>
 			</div>
 			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{#each featured as project, i (project.id)}
-					<li use:reveal={{ y: 24, delay: i * 90, scale: 0.985 }}>
+				{#each tools as project, i (project.id)}
+					<li use:reveal={{ y: 24, delay: i * 70, scale: 0.985 }}>
 						<ProjectCard {project} {lang} />
 					</li>
 				{/each}
-			</ul>
-		</section>
-
-		<section aria-labelledby="more-title" class="mt-12 sm:mt-16">
-			<div class="section-head" use:reveal={{ y: 16 }}>
-				<h2 id="more-title">{m.uiMoreToolsTitle()}</h2>
-				<p>{m.uiMoreToolsText()}</p>
-			</div>
-			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-				{#each more as project, i (project.id)}
-					<li use:reveal={{ y: 18, delay: i * 55 }}>
-						<ProjectCard {project} {lang} variant="row" />
-					</li>
-				{/each}
-				<li use:reveal={{ y: 18, delay: more.length * 55 }}>
-					<a href="/tools" class="all-tile group" use:tilt={{ max: 4, scale: 1.01 }}>
+				<li use:reveal={{ y: 24, delay: tools.length * 70 }}>
+					<a href="/tools" class="all-tile group">
 						<IconLayoutGrid class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 						<span class="min-w-0 flex-1">
-							<span class="block font-bold text-[var(--strong)]">
-								{m.uiAllTools({ count: String(listed.length) })}
-							</span>
+							<span class="block font-bold text-[var(--strong)]"
+								>{m.uiAllTools({ count: String(tools.length + bots.length + games.length) })}</span
+							>
 							<span class="block truncate text-sm text-[var(--muted)]">{m.toolsLead()}</span>
 						</span>
 						<IconArrowRight class="all-arrow" aria-hidden="true" />
@@ -160,21 +122,34 @@
 			</ul>
 		</section>
 
-		<section
-			aria-labelledby="about-title"
-			use:reveal={{ y: 20 }}
-			class="about-cta mt-12 flex flex-col items-start gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:mt-16 sm:flex-row sm:items-center sm:p-8"
-		>
-			<div class="flex-1">
-				<h2 id="about-title" class="text-xl font-extrabold text-[var(--strong)]">
-					{m.uiAboutTitle()}
-				</h2>
-				<p class="mt-1 text-[var(--muted)]">{m.uiAboutText()}</p>
+		<!-- 3. The bots. -->
+		<section aria-labelledby="bots-title" class="mt-12 sm:mt-16">
+			<div class="section-head" use:reveal={{ y: 16 }}>
+				<h2 id="bots-title">{m.uiBotsTitle()}</h2>
+				<p class="max-w-2xl">{m.homeBotsText()}</p>
 			</div>
-			<a href="/about" class="cta" use:magnetic={{ strength: 5 }}>
-				{m.uiAboutCta()}
-				<IconArrowRight class="size-4" aria-hidden="true" />
-			</a>
+			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				{#each bots as project, i (project.id)}
+					<li use:reveal={{ y: 20, delay: i * 80 }}>
+						<ProjectCard {project} {lang} />
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<!-- 4. Games: the creative side. -->
+		<section aria-labelledby="games-title" class="mt-12 sm:mt-16">
+			<div class="section-head" use:reveal={{ y: 16 }}>
+				<h2 id="games-title">{m.homeGamesTitle()}</h2>
+				<p class="max-w-2xl">{m.homeGamesText()}</p>
+			</div>
+			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				{#each games as project, i (project.id)}
+					<li use:reveal={{ y: 20, delay: i * 80 }}>
+						<ProjectCard {project} {lang} />
+					</li>
+				{/each}
+			</ul>
 		</section>
 
 		<SiteFooter />
@@ -292,6 +267,19 @@
 			transform: scale(3.2);
 		}
 	}
+	/* The text column stays clear of the decorative radar and never overflows. */
+	.intro-body {
+		position: relative;
+		max-width: 42rem;
+		min-width: 0;
+	}
+	.eyebrow {
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
 	@media (max-width: 640px) {
 		.radar {
 			opacity: 0.25;
@@ -330,34 +318,11 @@
 			border-color 150ms ease,
 			transform 150ms ease;
 	}
-	.all-tile::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(
-			360px circle at var(--px, 50%) var(--py, 50%),
-			color-mix(in srgb, var(--accent) 14%, transparent),
-			transparent 60%
-		);
-		opacity: 0;
-		transition: opacity 180ms ease;
-		pointer-events: none;
-	}
-	.all-tile:hover::before,
-	.all-tile:focus-visible::before,
-	.all-tile:global([data-tilt])::before {
-		opacity: 1;
-	}
-	.all-tile:not(:global([data-tilt])):hover,
-	.all-tile:not(:global([data-tilt])):focus-visible {
+	.all-tile:hover,
+	.all-tile:focus-visible {
 		border-style: solid;
 		border-color: var(--accent);
 		transform: translateY(-2px);
-	}
-	.all-tile:global([data-tilt]) {
-		border-style: solid;
-		border-color: var(--accent);
-		box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 12%, transparent);
 	}
 	.all-tile :global(.all-arrow) {
 		width: 1.125rem;
@@ -423,16 +388,6 @@
 		border-color: var(--accent);
 		color: var(--accent);
 	}
-	.about-cta {
-		transition:
-			border-color 200ms ease,
-			box-shadow 200ms ease;
-	}
-	.about-cta:hover {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-		box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 10%, transparent);
-	}
-
 	.stat-num {
 		font-size: clamp(1.5rem, 4vw, 2rem);
 		font-weight: 900;
@@ -451,23 +406,17 @@
 		.radar .sweep,
 		.radar-dot,
 		.blip,
-		.blip-ring,
-		.blip,
 		.blip-ring {
+			animation: none;
 			opacity: 0;
 		}
 		.all-tile,
-		.all-tile::before,
 		.all-tile :global(.all-arrow),
-		.about-cta,
 		.cta,
 		.cta-quiet,
 		.cta::after,
 		.cta:hover::after {
-			transform: translateX(-120%);
-		}
-		.all-tile:hover {
-			transform: none;
+			transition: none;
 		}
 	}
 </style>
