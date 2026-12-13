@@ -1,7 +1,9 @@
 <!-- +page.svelte -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { applyExportFonts, ensureExportFonts } from '#lib/exportFonts.js';
+	import { DEFAULT_CHART_WATERMARK, normalizeChartWatermark } from '#lib/brandWatermark.js';
 	import Branding from '#lib/chart/Branding.svelte';
 	import { Plot, BarX, BarY, Cell, RuleX, AxisX, AxisY, Line, Dot, Text, AreaY } from 'svelteplot';
 	import IBarChart from '~icons/lucide/chart-column';
@@ -40,6 +42,10 @@
 	let chartMode = $state<ChartMode>('bar');
 	const isBarMode = $derived(['bar', 'column', 'pie', 'heatmap'].includes(chartMode));
 	let orientation = $state<Orientation>('landscape');
+	let { canSvgExport = true }: { canSvgExport?: boolean } = $props();
+	const chartWatermark = $derived(
+		page.data?.watermark ? normalizeChartWatermark(page.data.watermark) : DEFAULT_CHART_WATERMARK
+	);
 	let title = $state('Russian Losses in Kharkiv');
 	let subtitle = $state('as of June 3, 2024');
 	let paper = $state('');
@@ -776,7 +782,7 @@
 				node.textContent = text;
 				root.appendChild(node);
 			};
-			corner(totalWidth - pad, 'end', 'MILITÄRNEWS');
+			if (chartWatermark.asset !== 'none') corner(totalWidth - pad, 'end', 'MILITÄRNEWS');
 			if (paper?.trim()) corner(pad, 'start', paper.trim());
 			const clone = chart.cloneNode(true) as SVGSVGElement;
 			inlineSvgStyles(chart, clone);
@@ -1082,7 +1088,7 @@
 				<button type="button" class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
 			</div>
 
-			<div class="grid w-full grid-cols-2 gap-2">
+			<div class="grid w-full gap-2 {canSvgExport ? 'grid-cols-2' : 'grid-cols-1'}">
 				<button
 					type="button"
 					class="btn btn-primary btn-sm"
@@ -1091,14 +1097,16 @@
 				>
 					{#if isExporting}Exporting…{:else}<ICamera class="mr-1 inline size-4" /> PNG{/if}
 				</button>
-				<button
-					type="button"
-					class="btn btn-outline btn-sm"
-					onclick={exportAsSvg}
-					disabled={isExporting}
-				>
-					<IDownload class="mr-1 inline size-4" /> SVG
-				</button>
+				{#if canSvgExport}
+					<button
+						type="button"
+						class="btn btn-outline btn-sm"
+						onclick={exportAsSvg}
+						disabled={isExporting}
+					>
+						<IDownload class="mr-1 inline size-4" /> SVG
+					</button>
+				{/if}
 			</div>
 		</div>
 	</div>
