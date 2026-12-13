@@ -1,2 +1,9 @@
 [test]
 preload = ["./tests/setup.ts"]
+
+[fmt]
+# The house style, applied by bun fmt (see AGENTS.md).
+printWidth = 100
+useTabs = true
+singleQuote = true
+trailingComma = "none"
