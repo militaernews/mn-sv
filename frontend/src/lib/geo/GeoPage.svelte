@@ -8,7 +8,6 @@
 	import InfrastructureSearch from '#lib/geo/components/InfrastructureSearch.svelte';
 	import Ruler from '#lib/geo/components/Ruler.svelte';
 	import GeolocalizationPanel from '#lib/geo/components/GeolocalizationPanel.svelte';
-	import ThreeDView from '#lib/geo/components/ThreeDView.svelte';
 	import LayersPanel from '#lib/geo/components/LayersPanel.svelte';
 	import IconFluentMap24Regular from '~icons/lucide/map';
 	import IconInfo from '~icons/lucide/info';
@@ -448,7 +447,7 @@
 				<!-- Portrait keeps the export on the map; desktop uses the left menu. -->
 				<button
 					type="button"
-					class="btn btn-primary btn-sm absolute right-4 z-[1002] shadow-lg {showLayers
+					class="btn absolute right-4 z-[1002] shadow-lg btn-primary btn-sm {showLayers
 						? 'top-20'
 						: 'top-4'}"
 					onclick={captureScreenshot}
@@ -469,7 +468,14 @@
 			{/if}
 
 			{#if show3D}
-				<ThreeDView lat={mapLat} lng={mapLng} zoom={mapZoom} onClose={() => (show3D = false)} />
+				<!-- MapLibre is heavy: only load it when the 3D view opens. -->
+				{#await import('#lib/geo/components/ThreeDView.svelte')}
+					<div class="absolute inset-0 z-20 flex items-center justify-center bg-base-100/70">
+						<span class="loading loading-lg loading-spinner text-primary"></span>
+					</div>
+				{:then { default: ThreeDView }}
+					<ThreeDView lat={mapLat} lng={mapLng} zoom={mapZoom} onClose={() => (show3D = false)} />
+				{/await}
 			{/if}
 
 			{#if showStreetView}

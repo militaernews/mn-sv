@@ -1,4 +1,3 @@
-import html2canvas from 'html2canvas-pro';
 import { applyExportFonts, ensureExportFonts } from '#lib/exportFonts.js';
 
 export function formatTime(time: Date | string | null) {
@@ -38,6 +37,7 @@ export async function captureScreenshot2(): Promise<void> {
 		container.classList.add('temp-screenshot');
 
 		await ensureExportFonts();
+		const { default: html2canvas } = await import('html2canvas-pro');
 		const canvas = await html2canvas(container, {
 			useCORS: true,
 			allowTaint: true,
