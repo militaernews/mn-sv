@@ -202,11 +202,14 @@ fn chart_svg(args: &Value) -> String {
     let plot_h = height as f64 - top - bottom;
     let labels = args.get("labels").and_then(Value::as_array).cloned().unwrap_or_default();
     let series = args.get("series").and_then(Value::as_array).cloned().unwrap_or_default();
+    // Scale to the data, not to a floor of one: a chart of rates below 1
+    // should use its whole height. An all-zero series still needs a divisor.
     let max = series.iter()
         .filter_map(|s| s.get("values").and_then(Value::as_array))
         .flatten()
         .filter_map(|v| v.as_f64())
-        .fold(1.0f64, f64::max);
+        .fold(0.0f64, f64::max);
+    let max = if max > 0.0 { max } else { 1.0 };
     // The default is the dark MilitärNews look; `"theme": "light"` is for print/PDF:
     // white paper, dark ink and deeper series colours that keep their contrast.
     let light = args.get("theme").and_then(Value::as_str) == Some("light");
@@ -239,11 +242,21 @@ fn chart_svg(args: &Value) -> String {
         parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"{muted}\">{}</text>",
             width - 24, esc(watermark)));
     }
+    // Ticks keep enough decimals that a small range does not collapse to 0/1.
+    let tick = |value: f64| -> String {
+        if max >= 100.0 {
+            format!("{}", value.round() as i64)
+        } else if max >= 10.0 {
+            format!("{value:.1}")
+        } else {
+            format!("{value:.2}")
+        }
+    };
     for index in 0..=4 {
         let y = top + plot_h * index as f64 / 4.0;
         parts.push(format!("<line x1=\"{left}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\" stroke=\"{grid}\" stroke-width=\"2\"/>", width as f64 - right));
         parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"{muted}\">{}</text>",
-            left - 14.0, y + 7.0, (max * (4 - index) as f64 / 4.0).round() as i64));
+            left - 14.0, y + 7.0, tick(max * (4 - index) as f64 / 4.0)));
     }
     let group_width = plot_w / labels.len().max(1) as f64;
     for (index, label) in labels.iter().enumerate() {
@@ -307,6 +320,17 @@ mod tests {
         assert!(light.contains("<rect width=\"1200\" height=\"700\" fill=\"#ffffff\"/>"));
         assert!(dark.contains("<rect width=\"1200\" height=\"700\" fill=\"#06142a\"/>"));
         assert!(!light.contains("#2ec5ff") && dark.contains("#2ec5ff"));
+    }
+
+    #[test]
+    fn chart_ticks_keep_decimals_for_small_ranges() {
+        let svg = chart_svg(&json!({"title": "Klein", "type": "bar",
+            "labels": ["a"], "series": [{"name": "s", "values": [0.346]}]}));
+        assert!(svg.contains(">0.35<"));
+        assert!(svg.contains(">0.00<"));
+        let big = chart_svg(&json!({"title": "Groß", "type": "bar",
+            "labels": ["a"], "series": [{"name": "s", "values": [2190257]}]}));
+        assert!(big.contains(">2190257<"));
     }
 
     #[test]
