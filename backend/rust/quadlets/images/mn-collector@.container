@@ -10,6 +10,9 @@ Image=ghcr.io/militaernews/mn-sv/mn-collector:latest
 ContainerName=mn-collector-%i
 # DATABASE_URL and the optional settings shared by all instances (see crates/collector/README.md).
 EnvironmentFile=%h/.config/mn-collector/collector.env
+# Per-account extras: processor-<account>.env (e.g. COLLECTOR_PROCESSOR=1 on one
+# instance - the Rust processor delivers backup posts to their destinations).
+EnvironmentFile=%h/.config/mn-collector/processor-%i.env
 # Settings for one instance only (COLLECTOR_CHANNEL_STATS=1, COLLECTOR_CRAWL_UNASSIGNED=1) go in a
 # drop-in: mn-collector@<account>.container.d/global-jobs.conf with a [Container] Environment= line.
 Environment=COLLECTOR_ACCOUNT=%i
