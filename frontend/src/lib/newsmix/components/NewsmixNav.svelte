@@ -45,9 +45,7 @@
 {/snippet}
 
 <nav aria-label={m.nmNavLabel()} class="nm-tabs mb-5 hidden sm:block">
-	<ul
-		class="flex gap-1 rounded-full border border-white/20 bg-base-200/45 p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_6px_24px_-12px_rgb(0_0_0/0.4)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10"
-	>
+	<ul class="nm-glass relative flex gap-1 rounded-full p-1">
 		{#each sections.filter((section) => section.show) as section (section.href)}
 			{@const Icon = section.icon}
 			{@const isActive = active(section.href)}
@@ -56,7 +54,7 @@
 					href={section.href}
 					aria-current={isActive ? 'page' : undefined}
 					class="nm-tab flex h-10 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium transition-all {isActive
-						? 'bg-base-100/85 text-base-content shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_2px_8px_-2px_rgb(0_0_0/0.25)] backdrop-blur-md'
+						? 'nm-lens bg-base-100/80 text-base-content'
 						: 'text-base-content/70 hover:bg-white/5 hover:text-base-content'}"
 				>
 					<Icon class="size-[18px]" aria-hidden="true" />
@@ -70,7 +68,7 @@
 
 <nav
 	aria-label={m.nmNavLabel()}
-	class="nm-bottom fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[1.6rem] border border-white/20 bg-base-100/55 shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-1px_0_rgb(0_0_0/0.12),0_16px_40px_-12px_rgb(0_0_0/0.5)] backdrop-blur-2xl backdrop-saturate-150 sm:hidden dark:border-white/10 dark:bg-base-200/45"
+	class="nm-bottom nm-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[1.75rem] sm:hidden"
 >
 	<ul class="mx-auto flex max-w-lg px-1">
 		{#each sections.filter((section) => section.show) as section (section.href)}
@@ -86,7 +84,7 @@
 				>
 					<span
 						class="relative flex min-w-11 items-center justify-center rounded-2xl px-3 py-1 transition-all {isActive
-							? 'bg-primary/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]'
+							? 'nm-lens bg-primary/20 ring-1 ring-primary/25'
 							: ''}"
 					>
 						<Icon class="size-5" aria-hidden="true" />
@@ -100,6 +98,50 @@
 </nav>
 
 <style>
+	/* Liquid glass: a frosted, saturated pane with a light sheen, a refractive
+	   rim and a soft shadow, over whatever the page shows behind it. */
+	.nm-glass {
+		isolation: isolate;
+		background:
+			linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 45%),
+			color-mix(in oklab, var(--color-base-100) 45%, transparent);
+		backdrop-filter: blur(32px) saturate(1.8);
+		-webkit-backdrop-filter: blur(32px) saturate(1.8);
+		border: 1px solid color-mix(in oklab, white 26%, transparent);
+		box-shadow:
+			inset 0 1px 1px rgb(255 255 255 / 0.35),
+			inset 0 -1px 1px rgb(255 255 255 / 0.08),
+			0 20px 50px -16px rgb(0 0 0 / 0.55);
+	}
+	.nm-glass::after {
+		/* The rim: a hairline that is bright at the top and fades to the sides. */
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		border-radius: inherit;
+		padding: 1px;
+		background: linear-gradient(
+			to bottom,
+			rgb(255 255 255 / 0.55),
+			rgb(255 255 255 / 0.06) 32%,
+			rgb(255 255 255 / 0.14)
+		);
+		-webkit-mask:
+			linear-gradient(#000 0 0) content-box,
+			linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+	/* The selected item is a small glass lens of its own. */
+	.nm-lens {
+		box-shadow:
+			inset 0 1px 1px rgb(255 255 255 / 0.4),
+			inset 0 -1px 1px rgb(255 255 255 / 0.1),
+			0 2px 10px -2px rgb(0 0 0 / 0.35);
+		backdrop-filter: blur(8px);
+	}
 	.nm-bottom {
 		view-transition-name: nm-bottom-nav;
 	}
