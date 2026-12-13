@@ -603,7 +603,7 @@ async fn backfill_channel(app: &App, channel_id: i64, oldest_id: Option<i64>, ho
         }
         found.extend(reading(item));
     }
-    if history.items.len() < BACKFILL_BATCH {
+    if history.exhausted {
         done = true; // reached the start of the channel
     }
     db::store_latest(&app.db, channel_id, &found, now()).await?;

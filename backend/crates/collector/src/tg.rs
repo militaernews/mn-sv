@@ -139,6 +139,15 @@ pub(crate) fn raw_peer_id(peer: &tl::enums::Peer) -> Option<i64> {
     PeerId::from(peer.clone()).bot_api_dialog_id()
 }
 
+/// Id of a raw history message, including empty ones `history_item` drops.
+pub fn raw_message_id(message: &tl::enums::Message) -> Option<i32> {
+    match message {
+        tl::enums::Message::Empty(m) => Some(m.id),
+        tl::enums::Message::Service(m) => Some(m.id),
+        tl::enums::Message::Message(m) => Some(m.id),
+    }
+}
+
 /// Converts one raw history message. `None` for empty messages.
 pub fn history_item(message: &tl::enums::Message) -> Option<HistoryItem> {
     match message {
@@ -335,8 +344,10 @@ impl Tg {
             chat_info(&chats, &mut history.chats);
             let count = messages.len();
             for message in &messages {
+                // Advance past every raw message, including empty ones, or a page of
+                // only empty (deleted) messages would be refetched forever.
+                offset = raw_message_id(message).unwrap_or(offset);
                 let Some(item) = history_item(message) else { continue };
-                offset = item.id;
                 let done = stop(&item);
                 history.items.push(item);
                 if done {
