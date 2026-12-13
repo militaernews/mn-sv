@@ -3,7 +3,7 @@
 	let { lost = false }: { lost?: boolean } = $props();
 </script>
 
-<svg viewBox="0 0 400 200" class="block h-auto w-full" aria-hidden="true">
+<svg viewBox="0 0 400 200" class="block h-full w-full" aria-hidden="true">
 	<rect width="400" height="200" fill="var(--bg-2)" />
 	{#each [40, 72, 104, 136] as r (r)}
 		<circle

@@ -105,6 +105,11 @@ export const CHANGELOG: Release[] = [
 				kind: 'fixed',
 				text: 'Link the channel name to its Newsmix data instead of a separate button'
 			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Make the error page compact and simpler'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',
