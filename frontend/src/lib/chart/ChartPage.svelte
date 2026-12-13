@@ -13,6 +13,7 @@
 	import IHeatmap from '~icons/lucide/grid-3x3';
 	import IPieChart from '~icons/lucide/chart-pie';
 	import ICamera from '~icons/lucide/camera';
+	import IDownload from '~icons/lucide/download';
 	import IClipboard from '~icons/lucide/clipboard';
 	import IDismiss from '~icons/lucide/x';
 	import ISettings from '~icons/lucide/settings';
@@ -655,6 +656,134 @@
 
 	// ── EXPORT
 
+	/** Saves a blob under the chart title, with the given file extension. */
+	function download(blob: Blob, extension: string) {
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${extension}`;
+		a.href = url;
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 100);
+	}
+
+	/** Presentation properties copied onto the SVG clone, so the file keeps its
+	 *  look without the page stylesheet. */
+	const SVG_STYLE_PROPERTIES = [
+		'fill',
+		'fill-opacity',
+		'stroke',
+		'stroke-width',
+		'stroke-opacity',
+		'stroke-dasharray',
+		'stroke-linecap',
+		'stroke-linejoin',
+		'font-family',
+		'font-size',
+		'font-weight',
+		'font-style',
+		'letter-spacing',
+		'text-anchor',
+		'dominant-baseline',
+		'opacity'
+	];
+
+	/** The chart's own SVG: the largest one in the export area (icons are small). */
+	function chartSvg(): SVGSVGElement | null {
+		if (!chartElement) return null;
+		let best: SVGSVGElement | null = null;
+		let bestArea = 0;
+		for (const svg of chartElement.querySelectorAll('svg')) {
+			const box = svg.getBoundingClientRect();
+			const area = box.width * box.height;
+			if (area > bestArea) {
+				best = svg;
+				bestArea = area;
+			}
+		}
+		return best;
+	}
+
+	function inlineSvgStyles(source: Element, clone: Element) {
+		const computed = getComputedStyle(source);
+		const target = clone as SVGElement;
+		for (const property of SVG_STYLE_PROPERTIES) {
+			const value = computed.getPropertyValue(property);
+			if (value) target.style.setProperty(property, value);
+		}
+		for (let index = 0; index < source.children.length; index++) {
+			inlineSvgStyles(source.children[index], clone.children[index]);
+		}
+	}
+
+	/** Vector export: the chart SVG with its title, on the dark background. */
+	async function exportAsSvg() {
+		if (!chartElement || isExporting) return;
+		isExporting = true;
+		try {
+			const chart = chartSvg();
+			if (!chart) throw new Error('No chart SVG to export');
+			const box = chart.getBoundingClientRect();
+			const width = Math.max(1, Math.round(box.width));
+			const height = Math.max(1, Math.round(box.height));
+			const pad = 16;
+			const header = subtitle?.trim() ? 56 : 36;
+			const totalWidth = width + pad * 2;
+			const totalHeight = height + header + pad;
+			const ns = 'http://www.w3.org/2000/svg';
+			const root = document.createElementNS(ns, 'svg');
+			root.setAttribute('xmlns', ns);
+			root.setAttribute('width', String(totalWidth));
+			root.setAttribute('height', String(totalHeight));
+			root.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
+			const background = document.createElementNS(ns, 'rect');
+			background.setAttribute('width', '100%');
+			background.setAttribute('height', '100%');
+			background.setAttribute('fill', '#06142a');
+			root.appendChild(background);
+			const heading = document.createElementNS(ns, 'text');
+			heading.setAttribute('x', String(totalWidth / 2));
+			heading.setAttribute('y', '22');
+			heading.setAttribute('text-anchor', 'middle');
+			heading.setAttribute('fill', '#e6f6ff');
+			heading.setAttribute('font-family', 'sans-serif');
+			heading.setAttribute('font-size', '14');
+			heading.setAttribute('font-weight', '600');
+			heading.textContent = title;
+			root.appendChild(heading);
+			if (subtitle?.trim()) {
+				const sub = document.createElementNS(ns, 'text');
+				sub.setAttribute('x', String(totalWidth / 2));
+				sub.setAttribute('y', '42');
+				sub.setAttribute('text-anchor', 'middle');
+				sub.setAttribute('fill', '#9fb6c9');
+				sub.setAttribute('font-family', 'sans-serif');
+				sub.setAttribute('font-size', '11');
+				sub.textContent = subtitle;
+				root.appendChild(sub);
+			}
+			const clone = chart.cloneNode(true) as SVGSVGElement;
+			inlineSvgStyles(chart, clone);
+			clone.setAttribute('width', String(width));
+			clone.setAttribute('height', String(height));
+			if (!clone.getAttribute('viewBox')) clone.setAttribute('viewBox', `0 0 ${width} ${height}`);
+			clone.removeAttribute('class');
+			const group = document.createElementNS(ns, 'g');
+			group.setAttribute('transform', `translate(${pad} ${header})`);
+			group.appendChild(clone);
+			root.appendChild(group);
+			const xml = new XMLSerializer().serializeToString(root);
+			download(
+				new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n`, xml], { type: 'image/svg+xml' }),
+				'svg'
+			);
+		} catch (e) {
+			console.error(e);
+			alert('Export failed.');
+		} finally {
+			isExporting = false;
+		}
+	}
+
 	async function exportAsImage() {
 		if (!chartElement) return;
 		isExporting = true;
@@ -686,13 +815,7 @@
 				}
 			});
 			canvas.toBlob((blob: Blob | null) => {
-				if (!blob) return;
-				const url = URL.createObjectURL(blob);
-				const a = document.createElement('a');
-				a.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.png`;
-				a.href = url;
-				a.click();
-				setTimeout(() => URL.revokeObjectURL(url), 100);
+				if (blob) download(blob, 'png');
 			}, 'image/png');
 		} catch (e) {
 			console.error(e);
@@ -930,14 +1053,24 @@
 				<button type="button" class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
 			</div>
 
-			<button
-				type="button"
-				class="btn btn-primary btn-sm w-full"
-				onclick={exportAsImage}
-				disabled={isExporting}
-			>
-				{#if isExporting}Exporting…{:else}<ICamera class="mr-1 inline size-4" /> Export PNG{/if}
-			</button>
+			<div class="grid w-full grid-cols-2 gap-2">
+				<button
+					type="button"
+					class="btn btn-primary btn-sm"
+					onclick={exportAsImage}
+					disabled={isExporting}
+				>
+					{#if isExporting}Exporting…{:else}<ICamera class="mr-1 inline size-4" /> PNG{/if}
+				</button>
+				<button
+					type="button"
+					class="btn btn-outline btn-sm"
+					onclick={exportAsSvg}
+					disabled={isExporting}
+				>
+					<IDownload class="mr-1 inline size-4" /> SVG
+				</button>
+			</div>
 		</div>
 	</div>
 
