@@ -63,7 +63,18 @@
 		startPrefs();
 		startTelegram();
 		if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-			navigator.serviceWorker.register('/sw.js').catch(() => {});
+			// SvelteKit registers /service-worker.js itself; drop the worker that
+			// older builds registered at /sw.js so only one stays active.
+			navigator.serviceWorker
+				.getRegistrations?.()
+				.then((registrations) => {
+					for (const registration of registrations) {
+						const url = (registration.active ?? registration.waiting ?? registration.installing)
+							?.scriptURL;
+						if (url?.endsWith('/sw.js')) registration.unregister();
+					}
+				})
+				.catch(() => {});
 		}
 	});
 

@@ -11,7 +11,7 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./frontend/src/lib/paraglide",
-		"check": "svelte-kit sync && bun run i18n:compile && svelte-check --tsconfig ./tsconfig.json",
+		"check": "svelte-kit sync && bun run i18n:compile && svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.worker.json",
 		"test": "bun run test:unit && bun run test:e2e",
 		"test:unit": "bun run test:frontend && bun run test:server && bun run test:litfass",
 		"test:frontend": "bun run i18n:compile && bun test tests/frontend",

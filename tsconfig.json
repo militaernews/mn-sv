@@ -10,5 +10,5 @@
 		}
 	},
 	"include": ["frontend/src", "vite.config.ts"],
-	"exclude": ["frontend/src/service-worker"]
+	"exclude": ["frontend/src/service-worker", "frontend/src/service-worker.ts"]
 }
