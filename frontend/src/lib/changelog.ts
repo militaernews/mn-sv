@@ -50,6 +50,33 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-13',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rebuild the home page around the showcase, tools, bots and games'
+			},
+			{ scope: 'general', kind: 'added', text: 'Add a research page about the corpus' },
+			{ scope: 'general', kind: 'added', text: 'Offer the four research papers as PDF downloads' },
+			{ scope: 'general', kind: 'added', text: 'Link the research page from the about page' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Show the channel network on the about page as a constellation'
+			},
+			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Load maps and image capture only when they are used'
+			},
+			{ scope: 'chart', kind: 'added', text: 'Export charts as SVG' },
+			{ scope: 'newsmix', kind: 'fixed', text: 'Stack every stats grid on phones' },
+			{ scope: 'viz', kind: 'fixed', text: 'Keep the closed details dialog out of the page' }
+		]
+	},
+	{
 		date: '2026-12-12',
 		changes: [
 			{ scope: 'general', kind: 'added', text: 'Add a desktop navigation rail' },
