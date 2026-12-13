@@ -7,9 +7,12 @@
 	import IconCheck from '~icons/lucide/check';
 	import IconRadio from '~icons/lucide/radio';
 	import IconUsers from '~icons/lucide/users';
-	import IconTrophy from '~icons/lucide/trophy';
-	import IconSearch from '~icons/lucide/search';
-	import IconClose from '~icons/lucide/x';
+	import IconRss from '~icons/lucide/rss';
+	import IconBadgeCheck from '~icons/lucide/badge-check';
+	import IconLanguages from '~icons/lucide/languages';
+	import IconSend from '~icons/lucide/send';
+	import IconCodeXml from '~icons/lucide/code-xml';
+	import IconFlask from '~icons/lucide/flask-conical';
 	import IconX from '~icons/simple-icons/x';
 	import IconInstagram from '~icons/simple-icons/instagram';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -27,22 +30,7 @@
 
 	const lang = $derived(localeState.value);
 	let copied = $state(false);
-	let channelQ = $state('');
-	let channelSearchInput = $state<HTMLInputElement | null>(null);
 
-	function onWindowKeydown(e: KeyboardEvent) {
-		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-		const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-		if (
-			tag === 'input' ||
-			tag === 'textarea' ||
-			tag === 'select' ||
-			(e.target as HTMLElement | null)?.isContentEditable
-		)
-			return;
-		e.preventDefault();
-		channelSearchInput?.focus();
-	}
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -65,7 +53,12 @@
 	const reportDate = $derived(
 		new Date(REACH.asOf).toLocaleDateString(numberLocale, { dateStyle: 'medium' })
 	);
-	const steps = $derived([m.aboutStep1(), m.aboutStep2(), m.aboutStep3(), m.aboutStep4()]);
+	const steps = $derived([
+		{ label: m.aboutStep1(), icon: IconRss },
+		{ label: m.aboutStep2(), icon: IconBadgeCheck },
+		{ label: m.aboutStep3(), icon: IconLanguages },
+		{ label: m.aboutStep4(), icon: IconSend }
+	]);
 	const experts = $derived([
 		m.aboutExpertFinance(),
 		m.aboutExpertDefence(),
@@ -74,20 +67,8 @@
 	]);
 	// Telegram channels are listed with their counts; other platforms get their own sections.
 	const telegram = CHANNELS.filter((channel) => !channel.url);
-	const channelNeedle = $derived(channelQ.trim().toLowerCase());
-	const matchesChannel = (channel: (typeof CHANNELS)[number]) => {
-		if (!channelNeedle) return true;
-		const hay = [channel.username, channel.language.de, channel.language.en, channel.x ?? '']
-			.join(' ')
-			.toLowerCase();
-		return hay.includes(channelNeedle);
-	};
-	const languages = $derived(
-		telegram.filter((channel) => channel.kind === 'language' && matchesChannel(channel))
-	);
-	const topics = $derived(
-		telegram.filter((channel) => channel.kind !== 'language' && matchesChannel(channel))
-	);
+	const languages = telegram.filter((channel) => channel.kind === 'language');
+	const topics = telegram.filter((channel) => channel.kind !== 'language');
 
 	// The network as a constellation: the flagship in the hub, the language
 	// channels on the outer ring, the topic feeds on the inner one.
@@ -118,13 +99,31 @@
 	});
 	const hubChannel = CHANNELS.find((channel) => channel.username === 'MilitaerNews');
 	let hoveredNode = $state<string | null>(null);
+	// Curved spokes: language edges bow one way, topic edges the other.
+	const edgePath = (node: NetworkNode) => {
+		const dx = node.x - 50;
+		const dy = node.y - 50;
+		const length = Math.hypot(dx, dy) || 1;
+		const bend = node.ring === 'language' ? 9 : -7;
+		const cx = (50 + node.x) / 2 - (dy / length) * bend;
+		const cy = (50 + node.y) / 2 + (dx / length) * bend;
+		return `M50 50 Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${node.x.toFixed(2)} ${node.y.toFixed(2)}`;
+	};
+	// A deterministic star field gives the constellation some depth.
+	const stars = Array.from({ length: 28 }, (_, index) => {
+		const angle = index * 2.399963; // golden angle
+		const radius = 14 + ((index * 37) % 38);
+		return {
+			x: 50 + Math.cos(angle) * radius,
+			y: 50 + Math.sin(angle) * radius,
+			r: 0.18 + (index % 4) * 0.09
+		};
+	});
 	const onInstagram = CHANNELS.filter((channel) => channel.url?.includes('instagram.com'));
 	const instagramHandle = (channel: (typeof CHANNELS)[number]) =>
 		channel.url?.match(/instagram\.com\/([^/?#]+)/)?.[1] ?? channel.username;
 	const channelHref = (channel: (typeof CHANNELS)[number]) => `https://t.me/${channel.username}`;
 </script>
-
-<svelte:window onkeydown={onWindowKeydown} />
 
 {#key localeState.value}
 	<SeoHead title={m.aboutTitle()} description={m.aboutDescription()} path="/about" />
@@ -209,13 +208,6 @@
 						{m.aboutChannelStats()}
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
-					<a
-						href="/research"
-						class="inline-flex items-center gap-2 rounded-full border border-[#2ec5ff]/50 px-5 py-2.5 text-sm font-bold text-[#e6f6ff] transition hover:bg-[#2ec5ff]/10"
-					>
-						{m.navResearch()}
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</a>
 					<button
 						type="button"
 						onclick={copyLink}
@@ -234,14 +226,11 @@
 		</section>
 
 		<section class="card-section" use:reveal={{ y: 20 }}>
-			<h2>{m.aboutStoryTitle()}</h2>
-			{#each story.sections as section (section.title)}
-				<h3 class="mt-5 text-base font-extrabold text-[var(--strong)]">{section.title}</h3>
-				{#each section.paragraphs as paragraph, index (index)}
-					<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
-				{/each}
+			<h2>{m.aboutWhoTitle()}</h2>
+			{#each story.who as paragraph, index (index)}
+				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
 			{/each}
-			<ul class="mt-5 flex flex-wrap gap-2">
+			<ul class="mt-5 flex flex-wrap gap-2" aria-label={m.aboutExpertsTitle()}>
 				{#each experts as expert (expert)}
 					<li
 						class="rounded-full bg-[var(--bg-2)] px-3 py-1 text-xs font-bold text-[var(--strong)]"
@@ -255,62 +244,51 @@
 		<section class="card-section" use:reveal={{ y: 20 }}>
 			<h2>{m.aboutWorkTitle()}</h2>
 			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutWorkText()}</p>
-			<ol class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-				{#each steps as step, index (step)}
-					<li class="rounded-xl bg-[var(--bg-2)] px-3 py-3 text-center">
-						<span class="text-xs font-bold text-[var(--accent)]">0{index + 1}</span>
-						<span class="mt-0.5 block text-sm font-semibold text-[var(--strong)]">{step}</span>
-					</li>
+			{#each story.what as paragraph, index (index)}
+				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
+			{/each}
+			<div class="workflow mt-6">
+				{#each steps as step, index (step.label)}
+					{@const Icon = step.icon}
+					<div class="workflow-step">
+						<span class="workflow-node">
+							<Icon class="size-5" aria-hidden="true" />
+						</span>
+						<span class="workflow-text">
+							<span class="workflow-index">0{index + 1}</span>
+							<span class="workflow-label">{step.label}</span>
+						</span>
+					</div>
+					{#if index < steps.length - 1}
+						<span class="workflow-arrow" aria-hidden="true">
+							<IconArrowRight class="size-4" />
+						</span>
+					{/if}
 				{/each}
-			</ol>
+			</div>
 		</section>
 
 		<section class="card-section" use:reveal={{ y: 20 }}>
+			<h2>{m.aboutWhyTitle()}</h2>
+			{#each story.why as paragraph, index (index)}
+				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
+			{/each}
+			<p
+				class="mt-4 rounded-xl bg-[var(--bg-2)] px-4 py-3 text-sm font-semibold text-[var(--strong)]"
+			>
+				{m.aboutWhyText()}
+			</p>
+		</section>
+
+		<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-network">
 			<div class="flex flex-wrap items-end justify-between gap-3">
 				<div>
-					<h2 class="flex items-center gap-2">
+					<h2 id="about-network" class="flex items-center gap-2">
 						<IconUsers class="size-5 text-[var(--accent)]" aria-hidden="true" />
 						{m.aboutNetworkTitle()}
 					</h2>
 					<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutNetworkText()}</p>
 				</div>
-				<label
-					class="flex w-full max-w-xs items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2 transition-colors focus-within:border-[var(--accent)]"
-				>
-					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
-					<input
-						bind:this={channelSearchInput}
-						bind:value={channelQ}
-						onkeydown={(e) => {
-							if (e.key === 'Escape') {
-								channelQ = '';
-								(e.currentTarget as HTMLInputElement).blur();
-							}
-						}}
-						type="search"
-						placeholder={m.aboutChannelsSearch()}
-						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
-					/>
-					{#if !channelQ}
-						<kbd
-							class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block"
-							aria-hidden="true">/</kbd
-						>
-					{/if}
-					{#if channelQ}
-						<span class="shrink-0 text-xs font-semibold text-[var(--muted)] tabular-nums"
-							>{languages.length + topics.length}</span
-						>
-						<button
-							type="button"
-							class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--strong)]"
-							aria-label={m.searchClear()}
-							onclick={() => (channelQ = '')}
-						>
-							<IconClose class="size-4" />
-						</button>
-					{/if}
-				</label>
 			</div>
 
 			<div class="constellation mt-6" role="group" aria-label={m.aboutNetworkTitle()}>
@@ -320,22 +298,37 @@
 					preserveAspectRatio="none"
 					aria-hidden="true"
 				>
+					<defs>
+						<radialGradient id="constellation-glow">
+							<stop offset="0%" stop-color="#2ec5ff" stop-opacity="0.3"></stop>
+							<stop offset="100%" stop-color="#2ec5ff" stop-opacity="0"></stop>
+						</radialGradient>
+					</defs>
+					<circle cx="50" cy="50" r="34" fill="url(#constellation-glow)"></circle>
+					{#each stars as star, index (index)}
+						<circle
+							class="constellation-star"
+							cx={star.x}
+							cy={star.y}
+							r={star.r}
+							style:animation-delay="{index * 0.55}s"
+						></circle>
+					{/each}
 					<g class="constellation-rings">
 						<circle cx="50" cy="50" r={RING_RADIUS.language}></circle>
+						<circle class="mid" cx="50" cy="50" r="36.5"></circle>
 						<circle class="reverse" cx="50" cy="50" r={RING_RADIUS.topic}></circle>
 					</g>
 					{#each networkNodes as node (node.key)}
-						<line
-							x1="50"
-							y1="50"
-							x2={node.x}
-							y2={node.y}
+						<path
+							d={edgePath(node)}
 							class="constellation-edge"
+							class:edge-language={node.ring === 'language'}
+							class:edge-topic={node.ring === 'topic'}
 							class:is-hot={hoveredNode === node.key}
 							class:is-cold={hoveredNode != null && hoveredNode !== node.key}
-							stroke={node.ring === 'language' ? 'var(--accent)' : 'var(--strong)'}
 							vector-effect="non-scaling-stroke"
-						></line>
+						></path>
 					{/each}
 				</svg>
 
@@ -345,22 +338,20 @@
 						href={channelHref(hubChannel)}
 						target="_blank"
 						rel="noopener noreferrer"
+						aria-label="MilitärNews"
 					>
+						<span class="constellation-hub-rings" aria-hidden="true"></span>
 						<span class="relative">
 							<span
-								class="absolute inset-0 -z-10 animate-ping rounded-full bg-[var(--accent)]/20 motion-reduce:animate-none"
+								class="absolute inset-0 -z-10 animate-ping rounded-full bg-[var(--accent)]/25 motion-reduce:animate-none"
 							></span>
 							<LoadingImage
 								src="/img/channels/MilitaerNews.webp"
 								alt=""
 								width="64"
 								height="64"
-								class="size-14 rounded-full object-cover ring-2 ring-[var(--accent)] sm:size-16"
+								class="size-16 rounded-full object-cover ring-2 ring-[var(--accent)] sm:size-20"
 							/>
-						</span>
-						<span class="constellation-hub-label">
-							<IconTrophy class="size-3 text-[var(--accent)]" aria-hidden="true" />
-							@MilitaerNews
 						</span>
 					</a>
 				{/if}
@@ -388,10 +379,10 @@
 						<LoadingImage
 							src="/img/channels/{node.channel.username}.webp"
 							alt=""
-							width="40"
-							height="40"
+							width="44"
+							height="44"
 							loading="lazy"
-							class="size-8 rounded-full object-cover sm:size-10 {node.ring === 'language'
+							class="size-8 rounded-full object-cover sm:size-11 {node.ring === 'language'
 								? 'ring-2 ring-[var(--accent)]/50'
 								: 'ring-2 ring-[var(--strong)]/30'}"
 						/>
@@ -399,101 +390,100 @@
 					</a>
 				{/each}
 			</div>
-			<div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
-				<span class="flex items-center gap-1.5 font-semibold text-[var(--muted)]">
-					<span class="size-2.5 rounded-full bg-[var(--accent)]"></span>
-					{m.aboutLanguagesTitle()}
+
+			<div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+				<span class="constellation-chip">
+					<span class="size-2 rounded-full bg-[var(--accent)]"></span>
+					{languages.length}
+					{m.aboutLanguageCount()}
 				</span>
-				<span class="flex items-center gap-1.5 font-semibold text-[var(--muted)]">
-					<span class="size-2.5 rounded-full bg-[var(--strong)]"></span>
-					{m.aboutTopicsTitle()}
+				<span class="constellation-chip">
+					<span class="size-2 rounded-full bg-[var(--strong)]"></span>
+					{topics.length}
+					{m.aboutFeedCount()}
 				</span>
 			</div>
-			{#if languages.length === 0 && topics.length === 0}
-				<p class="mt-4 text-sm text-[var(--muted)]">{m.aboutChannelsNoResults()}</p>
-			{/if}
+
+			<div class="mt-8 grid gap-3 sm:grid-cols-2">
+				{#if onInstagram.length}
+					<article class="platform-panel" aria-labelledby="about-instagram">
+						<h3 id="about-instagram" class="platform-title">
+							<IconInstagram class="size-4" aria-hidden="true" />
+							{m.aboutInstagramTitle()}
+						</h3>
+						<p class="mt-1 text-xs text-[var(--muted)]">{m.aboutInstagramText()}</p>
+						<ul class="mt-3 grid gap-2">
+							{#each onInstagram as channel (channel.username)}
+								<li class="x-card">
+									<LoadingImage
+										src="/img/channels/{channel.username}.webp"
+										alt=""
+										width="40"
+										height="40"
+										loading="lazy"
+										class="size-9 shrink-0 rounded-full object-cover"
+									/>
+									<div class="min-w-0 flex-1">
+										<p class="truncate text-sm font-extrabold text-[var(--strong)]">
+											{channel.language[lang]}
+										</p>
+										<p class="truncate text-xs text-[var(--muted)]">@{instagramHandle(channel)}</p>
+									</div>
+									<a
+										href={channel.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="x-follow"
+										aria-label="{m.aboutXFollow()} @{instagramHandle(channel)}"
+									>
+										{m.aboutXFollow()}
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</article>
+				{/if}
+				{#if onX.length}
+					<article class="platform-panel" aria-labelledby="about-x">
+						<h3 id="about-x" class="platform-title">
+							<IconX class="size-4" aria-hidden="true" />
+							{m.aboutXTitle()}
+						</h3>
+						<p class="mt-1 text-xs text-[var(--muted)]">{m.aboutXText()}</p>
+						<ul class="mt-3 grid gap-2">
+							{#each onX as channel (channel.x)}
+								<li class="x-card">
+									<LoadingImage
+										src="/img/channels/{channel.username}.webp"
+										alt=""
+										width="40"
+										height="40"
+										loading="lazy"
+										class="size-9 shrink-0 rounded-full object-cover"
+									/>
+									<div class="min-w-0 flex-1">
+										<p class="truncate text-sm font-extrabold text-[var(--strong)]">
+											MilitärNews · {channel.language[lang]}
+										</p>
+										<p class="truncate text-xs text-[var(--muted)]">@{channel.x}</p>
+									</div>
+									<a
+										href="https://x.com/{channel.x}"
+										target="_blank"
+										rel="noopener noreferrer"
+										class="x-follow"
+										aria-label="{m.aboutXFollow()} @{channel.x}"
+									>
+										{m.aboutXFollow()}
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</article>
+				{/if}
+			</div>
 			<p class="mt-4 text-xs text-[var(--muted)]">{m.aboutReachNote()}</p>
 		</section>
-
-		{#if onInstagram.length}
-			<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-instagram">
-				<h2 id="about-instagram" class="flex items-center gap-2">
-					<IconInstagram class="size-4 text-[var(--strong)]" aria-hidden="true" />
-					{m.aboutInstagramTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutInstagramText()}</p>
-				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
-					{#each onInstagram as channel, i (channel.username)}
-						<li class="x-card" use:reveal={{ y: 14, delay: Math.min(i * 40, 200) }}>
-							<LoadingImage
-								src="/img/channels/{channel.username}.webp"
-								alt=""
-								width="48"
-								height="48"
-								loading="lazy"
-								class="size-12 shrink-0 rounded-full object-cover"
-							/>
-							<div class="min-w-0 flex-1">
-								<p class="truncate font-extrabold text-[var(--strong)]">
-									{channel.language[lang]}
-								</p>
-								<p class="truncate text-sm text-[var(--muted)]">@{instagramHandle(channel)}</p>
-							</div>
-							<a
-								href={channel.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="x-follow"
-								aria-label="{m.aboutXFollow()} @{instagramHandle(channel)}"
-							>
-								<IconInstagram class="size-3.5" aria-hidden="true" />
-								{m.aboutXFollow()}
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
-
-		{#if onX.length}
-			<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-x">
-				<h2 id="about-x" class="flex items-center gap-2">
-					<IconX class="size-4 text-[var(--strong)]" aria-hidden="true" />
-					{m.aboutXTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutXText()}</p>
-				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
-					{#each onX as channel, i (channel.x)}
-						<li class="x-card" use:reveal={{ y: 14, delay: Math.min(i * 40, 200) }}>
-							<LoadingImage
-								src="/img/channels/{channel.username}.webp"
-								alt=""
-								width="48"
-								height="48"
-								loading="lazy"
-								class="size-12 shrink-0 rounded-full object-cover"
-							/>
-							<div class="min-w-0 flex-1">
-								<p class="truncate font-extrabold text-[var(--strong)]">
-									MilitärNews · {channel.language[lang]}
-								</p>
-								<p class="truncate text-sm text-[var(--muted)]">@{channel.x}</p>
-							</div>
-							<a
-								href="https://x.com/{channel.x}"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="x-follow"
-								aria-label="{m.aboutXFollow()} @{channel.x}"
-							>
-								<IconX class="size-3.5" aria-hidden="true" />
-								{m.aboutXFollow()}
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
 
 		<section class="card-section" use:reveal={{ y: 20 }}>
 			<h2>{m.aboutReportTitle()}</h2>
@@ -511,6 +501,35 @@
 			</p>
 		</section>
 
+		<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-additional">
+			<h2 id="about-additional">{m.aboutAdditionalTitle()}</h2>
+			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutAdditionalText()}</p>
+			<div class="mt-4 grid gap-3 sm:grid-cols-2">
+				<a href="/mcp" class="extra-card">
+					<span class="extra-icon">
+						<IconCodeXml class="size-5" aria-hidden="true" />
+					</span>
+					<span class="extra-title">{m.aboutToolsHeading()}</span>
+					<span class="text-sm text-[var(--muted)]">{m.aboutDevToolsText()}</span>
+					<span class="extra-cta">
+						{m.aboutDevToolsCta()}
+						<IconArrowRight class="size-4" aria-hidden="true" />
+					</span>
+				</a>
+				<a href="/research" class="extra-card">
+					<span class="extra-icon">
+						<IconFlask class="size-5" aria-hidden="true" />
+					</span>
+					<span class="extra-title">{m.navResearch()}</span>
+					<span class="text-sm text-[var(--muted)]">{m.aboutResearchText()}</span>
+					<span class="extra-cta">
+						{m.aboutResearchCta()}
+						<IconArrowRight class="size-4" aria-hidden="true" />
+					</span>
+				</a>
+			</div>
+		</section>
+
 		<SiteFooter />
 	</main>
 {/key}
@@ -519,7 +538,7 @@
 	.constellation {
 		position: relative;
 		width: 100%;
-		max-width: 34rem;
+		max-width: 40rem;
 		margin-inline: auto;
 		aspect-ratio: 1;
 	}
@@ -528,25 +547,50 @@
 		inset: 0;
 		width: 100%;
 		height: 100%;
+		overflow: visible;
 	}
 	.constellation-rings circle {
 		fill: none;
-		stroke: color-mix(in srgb, var(--accent) 24%, transparent);
+		stroke: color-mix(in srgb, var(--accent) 26%, transparent);
 		stroke-dasharray: 2 6;
 		transform-origin: 50px 50px;
 		animation: constellation-spin 90s linear infinite;
+	}
+	.constellation-rings circle.mid {
+		stroke: color-mix(in srgb, var(--strong) 18%, transparent);
+		stroke-dasharray: 1 9;
+		animation-duration: 130s;
+		animation-direction: reverse;
 	}
 	.constellation-rings circle.reverse {
 		animation-direction: reverse;
 		animation-duration: 60s;
 	}
+	.constellation-star {
+		fill: #e6f6ff;
+		opacity: 0.3;
+		animation: constellation-twinkle 5s ease-in-out infinite;
+	}
 	.constellation-edge {
+		fill: none;
 		stroke-width: 1;
-		stroke-opacity: 0.18;
-		transition: stroke-opacity 180ms ease;
+		stroke-opacity: 0.22;
+		stroke-dasharray: 1.5 3;
+		animation: constellation-flow 22s linear infinite;
+		transition:
+			stroke-opacity 180ms ease,
+			stroke-width 180ms ease;
+	}
+	.constellation-edge.edge-language {
+		stroke: var(--accent);
+	}
+	.constellation-edge.edge-topic {
+		stroke: var(--strong);
 	}
 	.constellation-edge.is-hot {
-		stroke-opacity: 0.7;
+		stroke-opacity: 0.85;
+		stroke-width: 1.6;
+		animation-duration: 6s;
 	}
 	.constellation-edge.is-cold {
 		stroke-opacity: 0.05;
@@ -564,18 +608,16 @@
 		top: 50%;
 		z-index: 4;
 	}
-	.constellation-hub-label {
-		margin-top: 0.25rem;
-		display: flex;
-		align-items: center;
-		gap: 0.2rem;
-		font-size: 0.65rem;
-		font-weight: 800;
-		color: var(--strong);
-		white-space: nowrap;
+	.constellation-hub-rings {
+		position: absolute;
+		inset: -1.75rem;
+		border-radius: 999px;
+		border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+		animation: constellation-spin 45s linear infinite;
 	}
 	.constellation-node {
 		z-index: 3;
+		filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
 		transition:
 			left 500ms cubic-bezier(0.2, 0.9, 0.3, 1),
 			top 500ms cubic-bezier(0.2, 0.9, 0.3, 1),
@@ -600,13 +642,157 @@
 		font-weight: 700;
 		color: var(--muted);
 	}
+	.constellation-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.35rem 0.7rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.platform-panel {
+		border-radius: 1rem;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.875rem;
+	}
+	.platform-title {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.8125rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.workflow {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.4rem;
+	}
+	.workflow-step {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.workflow-node {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		flex-shrink: 0;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+		background: color-mix(in srgb, var(--accent) 12%, transparent);
+		color: var(--accent);
+		box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 18%, transparent);
+	}
+	.workflow-text {
+		display: flex;
+		flex-direction: column;
+	}
+	.workflow-index {
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		color: var(--accent);
+	}
+	.workflow-label {
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--strong);
+	}
+	.workflow-arrow {
+		display: flex;
+		justify-content: center;
+		padding-left: 0.75rem;
+		color: color-mix(in srgb, var(--accent) 60%, var(--muted));
+		rotate: 90deg;
+	}
+	.extra-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		border-radius: 1rem;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 1rem;
+		transition:
+			border-color 180ms ease,
+			transform 180ms ease,
+			box-shadow 180ms ease;
+	}
+	.extra-card:hover {
+		border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+		transform: translateY(-1px);
+		box-shadow: 0 6px 20px color-mix(in srgb, var(--bg) 35%, transparent);
+	}
+	.extra-icon {
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 0.75rem;
+		background: color-mix(in srgb, var(--accent) 14%, transparent);
+		color: var(--accent);
+	}
+	.extra-title {
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.extra-cta {
+		margin-top: 0.25rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
 	@keyframes constellation-spin {
 		to {
 			transform: rotate(360deg);
 		}
 	}
+	@keyframes constellation-flow {
+		to {
+			stroke-dashoffset: -90;
+		}
+	}
+	@keyframes constellation-twinkle {
+		50% {
+			opacity: 0.9;
+		}
+	}
+	@media (min-width: 640px) {
+		.workflow {
+			flex-direction: row;
+			align-items: flex-start;
+			gap: 0.25rem;
+		}
+		.workflow-step {
+			flex: 1;
+			flex-direction: column;
+			gap: 0.5rem;
+			text-align: center;
+		}
+		.workflow-text {
+			align-items: center;
+		}
+		.workflow-arrow {
+			margin-top: 0.85rem;
+			padding-left: 0;
+			rotate: none;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
-		.constellation-rings circle {
+		.constellation-rings circle,
+		.constellation-hub-rings,
+		.constellation-edge,
+		.constellation-star {
 			animation: none;
 		}
 		.constellation-node {

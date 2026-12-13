@@ -65,6 +65,11 @@ export const CHANGELOG: Release[] = [
 				kind: 'added',
 				text: 'Show the channel network on the about page as a constellation'
 			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Rework the about page into who, what and why, with research at the bottom'
+			},
 			{ scope: 'general', kind: 'added', text: 'Give the nav dock a liquid glass look' },
 			{
 				scope: 'general',
