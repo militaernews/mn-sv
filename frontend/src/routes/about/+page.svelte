@@ -179,6 +179,13 @@
 						{m.aboutChannelStats()}
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
+					<a
+						href="/research"
+						class="inline-flex items-center gap-2 rounded-full border border-[#2ec5ff]/50 px-5 py-2.5 text-sm font-bold text-[#e6f6ff] transition hover:bg-[#2ec5ff]/10"
+					>
+						{m.navResearch()}
+						<IconArrowRight class="size-4" aria-hidden="true" />
+					</a>
 					<button
 						type="button"
 						onclick={copyLink}
