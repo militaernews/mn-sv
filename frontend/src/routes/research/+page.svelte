@@ -8,6 +8,7 @@
 	import IconBot from '~icons/lucide/bot';
 	import IconUserRound from '~icons/lucide/user-round';
 	import IconShieldCheck from '~icons/lucide/shield-check';
+	import IconDownload from '~icons/lucide/download';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -69,6 +70,34 @@
 		}
 	];
 
+	// Compiled with tectonic from the sources in the research repository.
+	const PAPERS = [
+		{
+			file: 'newsmix.pdf',
+			title: 'Newsmix',
+			pages: 20,
+			text: 'Continuous observation of Telegram news channels: acquisition, data model, metrics, interfaces and data quality.'
+		},
+		{
+			file: 'viz.pdf',
+			title: 'Viz',
+			pages: 16,
+			text: 'Reverse media search and provenance tracking: CLIP embeddings, Qdrant, ingest, search API and the details sheet.'
+		},
+		{
+			file: 'mnchat.pdf',
+			title: 'MNChat',
+			pages: 15,
+			text: 'The two chat clients - Bot API bot and userbot - and the mn-rag knowledge base that grounds them.'
+		},
+		{
+			file: 'fakenews.pdf',
+			title: 'How false news spreads',
+			pages: 19,
+			text: 'Mechanisms and measurements from the corpora, with a casebook of traceable copy clusters from the Russia/Ukraine material.'
+		}
+	];
+
 	const layers = [
 		{
 			name: 'Newsmix',
@@ -124,6 +153,35 @@
 			</dl>
 		{/if}
 	</header>
+
+	<section class="mt-10" aria-labelledby="research-papers" use:reveal={{ y: 16 }}>
+		<h2 id="research-papers" class="text-2xl font-extrabold text-[var(--strong)]">Papers</h2>
+		<p class="mt-2 text-sm text-[var(--muted)]">
+			Four technical papers, typeset in LaTeX; the sources live in the research repository.
+		</p>
+		<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+			{#each PAPERS as paper (paper.file)}
+				<li class="tg-panel flex flex-col p-4">
+					<div class="flex items-start justify-between gap-2">
+						<h3 class="font-bold text-[var(--strong)]">{paper.title}</h3>
+						<span
+							class="badge shrink-0 badge-sm border-[var(--line)] bg-[var(--bg-2)] text-[var(--muted)]"
+							>{paper.pages} pp.</span
+						>
+					</div>
+					<p class="mt-1 flex-1 text-xs leading-relaxed text-[var(--muted)]">{paper.text}</p>
+					<a
+						class="btn mt-3 w-fit btn-sm btn-primary gap-1.5"
+						href="/research/{paper.file}"
+						download
+					>
+						<IconDownload class="size-3.5" aria-hidden="true" />
+						PDF
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
 
 	<section class="mt-10" aria-labelledby="research-newsmix" use:reveal={{ y: 16 }}>
 		<h2
