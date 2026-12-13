@@ -77,6 +77,7 @@ fn base() -> Vec<Tool> { vec![
                 "subtitle": {"type": "string", "maxLength": 160},
                 "paper": {"type": "string", "maxLength": 40},
                 "watermark": {"type": "string", "maxLength": 40},
+                "theme": {"type": "string", "enum": ["dark", "light"]},
                 "type": {"type": "string", "enum": ["bar", "line"]},
                 "labels": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"type": "string"}},
                 "series": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object"}},
@@ -206,30 +207,42 @@ fn chart_svg(args: &Value) -> String {
         .flatten()
         .filter_map(|v| v.as_f64())
         .fold(1.0f64, f64::max);
-    let colors = ["#2ec5ff", "#4ade80", "#facc15", "#ff7a6b", "#c084fc"];
+    // The default is the dark MilitärNews look; `"theme": "light"` is for print/PDF:
+    // white paper, dark ink and deeper series colours that keep their contrast.
+    let light = args.get("theme").and_then(Value::as_str) == Some("light");
+    let background = if light { "#ffffff" } else { "#06142a" };
+    let heading = if light { "#06142a" } else { "#f2fbff" };
+    let muted = if light { "#41607d" } else { "#9fb6c9" };
+    let grid = if light { "#d8e3ee" } else { "#1c3a63" };
+    let ink = if light { "#06142a" } else { "#e6f6ff" };
+    let colors = if light {
+        ["#0284c7", "#16a34a", "#ca8a04", "#dc2626", "#9333ea"]
+    } else {
+        ["#2ec5ff", "#4ade80", "#facc15", "#ff7a6b", "#c084fc"]
+    };
     let mut parts = vec![
-        format!("<rect width=\"{width}\" height=\"{height}\" fill=\"#06142a\"/>"),
-        format!("<text x=\"{}\" y=\"70\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"38\" font-weight=\"700\" fill=\"#f2fbff\">{}</text>",
+        format!("<rect width=\"{width}\" height=\"{height}\" fill=\"{background}\"/>"),
+        format!("<text x=\"{}\" y=\"70\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"38\" font-weight=\"700\" fill=\"{heading}\">{}</text>",
             width / 2, esc(args.get("title").and_then(Value::as_str).unwrap_or(""))),
     ];
     if let Some(subtitle) = args.get("subtitle").and_then(Value::as_str) {
-        parts.push(format!("<text x=\"{}\" y=\"112\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"22\" fill=\"#9fb6c9\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"112\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"22\" fill=\"{muted}\">{}</text>",
             width / 2, esc(subtitle)));
     }
     // Optional paper name in the top left corner, the brand watermark in the top right.
     if let Some(paper) = args.get("paper").and_then(Value::as_str).filter(|paper| !paper.is_empty()) {
-        parts.push(format!("<text x=\"24\" y=\"34\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"#9fb6c9\">{}</text>",
+        parts.push(format!("<text x=\"24\" y=\"34\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"{muted}\">{}</text>",
             esc(paper)));
     }
     let watermark = args.get("watermark").and_then(Value::as_str).unwrap_or("MILITÄRNEWS");
     if !watermark.is_empty() {
-        parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"#9fb6c9\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"{muted}\">{}</text>",
             width - 24, esc(watermark)));
     }
     for index in 0..=4 {
         let y = top + plot_h * index as f64 / 4.0;
-        parts.push(format!("<line x1=\"{left}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\" stroke=\"#1c3a63\" stroke-width=\"2\"/>", width as f64 - right));
-        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"#9fb6c9\">{}</text>",
+        parts.push(format!("<line x1=\"{left}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\" stroke=\"{grid}\" stroke-width=\"2\"/>", width as f64 - right));
+        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"{muted}\">{}</text>",
             left - 14.0, y + 7.0, (max * (4 - index) as f64 / 4.0).round() as i64));
     }
     let group_width = plot_w / labels.len().max(1) as f64;
@@ -237,7 +250,7 @@ fn chart_svg(args: &Value) -> String {
         let x = left + group_width * (index as f64 + 0.5);
         let label = label.as_str().unwrap_or("");
         let short: String = label.chars().take(14).collect();
-        parts.push(format!("<text x=\"{x}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"#9fb6c9\">{}</text>",
+        parts.push(format!("<text x=\"{x}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"{muted}\">{}</text>",
             height as f64 - bottom + 36.0, esc(&short)));
     }
     let line = args.get("type").and_then(Value::as_str) == Some("line");
@@ -263,7 +276,7 @@ fn chart_svg(args: &Value) -> String {
         let x = left + series_index as f64 * 260.0;
         let name = item.get("name").and_then(Value::as_str).unwrap_or("");
         parts.push(format!("<rect x=\"{x}\" y=\"{}\" width=\"22\" height=\"22\" rx=\"4\" fill=\"{color}\"/>", height - 44));
-        parts.push(format!("<text x=\"{}\" y=\"{}\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" fill=\"#e6f6ff\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"{}\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" fill=\"{ink}\">{}</text>",
             x + 32.0, height - 26, esc(name)));
     }
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\">{}</svg>", parts.join(""))
@@ -283,6 +296,17 @@ mod tests {
         assert!(!svg.contains("MILITÄRNEWS"));
         assert!(svg.contains("Testblatt"));
         assert!(svg.contains("rx=\"4\""));
+    }
+
+    #[test]
+    fn chart_light_theme_uses_paper_colours() {
+        let light = chart_svg(&json!({"title": "Hell", "theme": "light", "type": "bar",
+            "labels": ["a"], "series": [{"name": "s", "values": [1]}]}));
+        let dark = chart_svg(&json!({"title": "Dunkel", "type": "bar",
+            "labels": ["a"], "series": [{"name": "s", "values": [1]}]}));
+        assert!(light.contains("<rect width=\"1200\" height=\"700\" fill=\"#ffffff\"/>"));
+        assert!(dark.contains("<rect width=\"1200\" height=\"700\" fill=\"#06142a\"/>"));
+        assert!(!light.contains("#2ec5ff") && dark.contains("#2ec5ff"));
     }
 
     #[test]

@@ -112,6 +112,7 @@ Creates a bar or line chart in the MilitärNews style and returns it as an SVG d
 - Title up to 120 characters, subtitle up to 160, up to 40 labels and 8 series.
 - `paper` is an optional publication name in the top left corner (up to 40 characters).
 - The MilitärNews watermark sits in the top right; `watermark` replaces its text (up to 40 characters), an empty value hides it.
+- `theme`: `dark` (default, the MilitärNews look) or `light` (white paper with dark ink for print and PDF).
 
 ### `mcp_usage`
 
