@@ -54,6 +54,11 @@ export const CHANGELOG: Release[] = [
 		changes: [
 			{
 				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Load the Newsmix stats page much faster: the history and the engagement ranking now arrive after the page instead of holding it up'
+			},
+			{
+				scope: 'newsmix',
 				kind: 'added',
 				text: 'Show hourly figures in the 24-hour view of “What the sources posted”, with forwards stacked on top of the own posts'
 			},
