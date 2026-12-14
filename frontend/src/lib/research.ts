@@ -80,11 +80,11 @@ export const PAPERS: Paper[] = [
 		title: 'What a news channel highlights',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 9,
+		pages: 10,
 		summary:
-			'Framing markers in the MilitärNews posts, their drift over six years and the audience response in reactions and the MNChat group.',
+			'Framing markers in the MilitärNews posts, their drift over six years, the audience response – and framing by filed bias camp across the whole corpus.',
 		abstract:
-			'This paper analyses the linguistic framing of the MilitärNews channel (@militaernews) and the response it receives: 25,509 posts from 2020 to 2026, of which 24,929 are German, matched against their view, reaction and forward counts, and 89,057 messages of the MNChat discussion group from a three-month window. We measure what a post opens with, which markers it carries (flags, emoji, quotations, attribution, hedging, calls to action, hashtags), how that style drifts over the years, and how each feature relates to the reaction and forward rates of the post. The group is analysed separately: its volume, its reply structure, its correlation with the channel posting rhythm, and the handful of posts that can be linked to a channel post with certainty. The paper is deliberately descriptive: the corpus shows what was highlighted and what the audience did, not why a single post worked.',
+			'This paper analyses the linguistic framing of the MilitärNews channel (@militaernews) and the response it receives: 25,509 posts from 2020 to 2026, of which 24,929 are German, matched against their view, reaction and forward counts, and 89,057 messages of the MNChat discussion group from a three-month window. We measure what a post opens with, which markers it carries (flags, emoji, quotations, attribution, hedging, calls to action, hashtags), how that style drifts over the years, and how each feature relates to the reaction and forward rates of the post. The group is analysed separately: its volume, its reply structure, its correlation with the channel posting rhythm, and the handful of posts that can be linked to a channel post with certainty. A corpus-wide section then compares the camps the sources are filed under (bias codes UA, RU and others; only 79 of 885 sources carry a filing): UA-filed posts are the shortest and most emoji-, flag- and link-bearing, RU-filed posts the emoji-poorest, while the flagship channel itself is unfiled. The paper is deliberately descriptive: the corpus shows what was highlighted and what the audience did, not why a single post worked.',
 		tags: [
 			'news framing',
 			'corpus linguistics',
@@ -128,7 +128,7 @@ export const PAPERS: Paper[] = [
 		date: 'December 2026',
 		pages: 10,
 		summary:
-			"Subscriber counts vs realised reach, the 90/9/1 participation test in MNChat, and an audit of the collector's own coverage – claimed numbers against observed ones.",
+			"Subscriber counts vs realised reach (including by filed bias camp), the 90/9/1 participation test in MNChat, and an audit of the collector's own coverage.",
 		abstract:
 			'A subscriber count is a stock, not an audience – and a catalogue count is a stock, not a collection. This paper puts claimed numbers next to observed ones for the Newsmix corpus. Among 637 active channels, the median post reaches 9.6% of the subscriber count within 24 hours, and a quarter of active channels reach under 5%. Per 1,000 views the typical post earns about 17 reactions and 3 forwards. Inside the MNChat discussion group, the top 1% of authors write 62.8% of all messages and the bottom 90% write 6.9% – participation inequality far steeper than the 90/9/1 rule suggests. The collection itself shows the same pattern: of 885 catalogued sources only 394 are currently wanted and 746 posted within 30 days; 213 of 854 backfills were still incomplete on the morning of 14 December, holding 55.0% of recorded backfill posts; invite-only channels are invisible by construction; and image coverage extends to two channels. The reporting rule that spans both halves: every claimed number needs its observed denominator stated next to it.',
 		tags: [

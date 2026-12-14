@@ -71,6 +71,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Merge the ten research papers into seven longer ones, with new long papers on verifying claims and on audiences'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Add bias-camp measurements to the research papers: framing markers and realised reach by filed group'
 			}
 		]
 	},
