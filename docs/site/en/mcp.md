@@ -92,7 +92,7 @@ Draws markers, circles, lines and areas on a MilitärNews map and returns a link
 
 ### `chart_create`
 
-Creates a bar or line chart in the MilitärNews style and returns it as an SVG data URL.
+Creates a bar or line chart in the MilitärNews style and returns it as an SVG data URL (a PNG data URL with `"format": "png"`).
 
 ```json
 {
@@ -115,6 +115,7 @@ Creates a bar or line chart in the MilitärNews style and returns it as an SVG d
 - `theme`: `dark` (default, the MilitärNews look) or `light` (white paper with dark ink for print and PDF).
 - `source`: source line in small print at the bottom right (e.g. `Source: https://t.me/mnchat`).
 - `stacked`: `true` stacks the series per group into one bar (only `bar`); the scale follows the sum.
+- `format`: `svg` (default) or `png` — with `png` the chart comes back as a PNG data URL, ready to use as a photo or attachment.
 
 ### `mcp_usage`
 

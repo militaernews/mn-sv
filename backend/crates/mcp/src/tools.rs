@@ -69,7 +69,7 @@ fn base() -> Vec<Tool> { vec![
     },
     Tool {
         name: "chart_create",
-        description: "Create a MilitärNews-style chart from labels and series. Returns an SVG data URL. Requires admin or an active Max pass.",
+        description: "Create a MilitärNews-style chart from labels and series. Returns an SVG data URL, or a PNG one with format=png. Requires admin or an active Max pass.",
         schema: json!({
             "type": "object",
             "properties": {
@@ -83,7 +83,8 @@ fn base() -> Vec<Tool> { vec![
                 "stacked": {"type": "boolean"},
                 "labels": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"type": "string"}},
                 "series": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object"}},
-                "orientation": {"type": "string", "enum": ["landscape", "portrait"]}
+                "orientation": {"type": "string", "enum": ["landscape", "portrait"]},
+                "format": {"type": "string", "enum": ["svg", "png"], "description": "Output format (default svg). With png the chart comes back as a PNG data URL instead of SVG."}
             },
             "required": ["title", "type", "labels", "series"]
         }),
@@ -99,10 +100,17 @@ fn base() -> Vec<Tool> { vec![
         run: |caller, args, state| Box::pin(async move {
             if !allowed(caller, "export", state).await { return denied(state, "export").await; }
             let svg = chart_svg(args);
-            let encoded = base64::engine::general_purpose::STANDARD.encode(svg.as_bytes());
+            let title = args.get("title").and_then(Value::as_str).unwrap_or("");
+            let (mime, encoded) = if args.get("format").and_then(Value::as_str) == Some("png") {
+                match chart_png(&svg) {
+                    Some(png) => ("image/png", base64::engine::general_purpose::STANDARD.encode(png)),
+                    None => ("image/svg+xml", base64::engine::general_purpose::STANDARD.encode(svg.as_bytes())),
+                }
+            } else {
+                ("image/svg+xml", base64::engine::general_purpose::STANDARD.encode(svg.as_bytes()))
+            };
             report(caller, state, "export", "chart_create").await;
-            text(&format!("Chart ready: {}\ndata:image/svg+xml;base64,{encoded}",
-                args.get("title").and_then(Value::as_str).unwrap_or("")))
+            text(&format!("Chart ready: {title}\ndata:{mime};base64,{encoded}"))
         }),
     },
     Tool {
@@ -337,6 +345,24 @@ fn chart_svg(args: &Value) -> String {
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\">{}</svg>", parts.join(""))
 }
 
+/// Rasterize a chart SVG to PNG. The brand fonts are embedded so the text
+/// keeps its look on a bare container without system fonts.
+fn chart_png(svg: &str) -> Option<Vec<u8>> {
+    let mut db = fontdb::Database::new();
+    db.load_system_fonts();
+    db.load_font_data(include_bytes!("../fonts/BlackedOut-Regular.otf").to_vec());
+    db.load_font_data(include_bytes!("../fonts/HPSimplified.ttf").to_vec());
+    db.set_sans_serif_family("HP Simplified");
+    let mut opt = usvg::Options::default();
+    opt.fontdb = std::sync::Arc::new(db);
+    // The heading stack says "BlackedOut"; the font's own family name has a space.
+    let tree = usvg::Tree::from_str(&svg.replace("BlackedOut", "Blacked Out"), &opt).ok()?;
+    let size = tree.size().to_int_size();
+    let mut pixmap = tiny_skia::Pixmap::new(size.width(), size.height())?;
+    resvg::render(&tree, tiny_skia::Transform::default(), &mut pixmap.as_mut());
+    pixmap.encode_png().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -411,6 +437,15 @@ mod tests {
             "labels": ["a"], "series": [{"name": "s1", "values": [30]}, {"name": "s2", "values": [20]}]}));
         assert!(svg.len() != grouped.len());
         assert!(grouped.contains(">30.0<"));
+    }
+
+    #[test]
+    fn chart_png_renders_a_real_png() {
+        let svg = chart_svg(&json!({"title": "Test", "type": "bar", "labels": ["a", "b"],
+            "series": [{"name": "s", "values": [1, 2]}]}));
+        let png = chart_png(&svg).expect("png renders");
+        assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
+        assert!(png.len() > 1000);
     }
 
     #[test]

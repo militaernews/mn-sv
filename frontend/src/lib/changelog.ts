@@ -53,6 +53,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-14',
 		changes: [
 			{
+				scope: 'chart',
+				kind: 'added',
+				text: 'MCP charts can now be requested as PNG instead of SVG'
+			},
+			{
 				scope: 'newsmix',
 				kind: 'fixed',
 				text: 'Publish posts to the regional channels in German translation again, including photo and video captions'
