@@ -80,7 +80,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Merge the ten research papers into seven longer ones, with new long papers on verifying claims and on audiences'
+				text: 'Merge the research papers into four longer ones on framing, verifying claims, audiences and retrieval; the Newsmix, Viz and MNChat papers now live inside them'
 			},
 			{
 				scope: 'general',
