@@ -1,31 +1,49 @@
 <script lang="ts">
-	/** Monthly post counts across a channel's whole collected history. */
+	/** Post counts across a channel's collected history, in a chosen window. */
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
+	import RangePicker from '#lib/RangePicker.svelte';
 	import {
 		barHeight,
+		bucketLabel,
+		bucketTicks,
+		fillBuckets,
+		HISTORY_BUCKET,
+		HISTORY_RANGES,
 		historyRange,
 		historyTotal,
 		MEDIA_COLOUR,
-		mediaSegments,
-		monthLabel,
-		yearTicks
+		mediaSegments
 	} from '#lib/newsmix/history.js';
 	import type { HistoryMonth } from '#lib/newsmix/types.js';
-	import type { MediaKind } from '#lib/newsmix/history.js';
+	import type { HistoryRange, MediaKind } from '#lib/newsmix/history.js';
 
 	interface Props {
 		months: HistoryMonth[];
+		/** The window the rows cover; all time counts months. */
+		range?: HistoryRange;
+		/** Shows the window toggle when given. */
+		onrange?: (range: HistoryRange) => void;
 	}
 
-	let { months }: Props = $props();
+	let { months: rows, range: span = 'all', onrange }: Props = $props();
 
 	const locale = $derived(localeState.value);
+	const bucket = $derived(HISTORY_BUCKET[span]);
+	const months = $derived(fillBuckets(rows, span, Date.now() / 1000));
 	const max = $derived(Math.max(1, ...months.map((row) => row.posts)));
 	const total = $derived(historyTotal(months));
 	const range = $derived(historyRange(months));
-	const label = (month: number) => monthLabel(month, locale);
+	const label = (start: number) => bucketLabel(start, bucket, locale);
+	/** Axis ticks, minus those crowding their neighbour; a cramped first one gives way. */
+	const ticks = $derived.by(() => {
+		const all = bucketTicks(months, bucket, locale);
+		const gap = months.length / 8;
+		const kept = all.filter((tick, i) => i === 0 || tick.index - all[i - 1].index >= gap);
+		if (all.length > 1 && all[1].index < gap && !kept.includes(all[1])) kept.splice(0, 1, all[1]);
+		return kept;
+	});
 	let hovered = $state<number | null>(null);
 	const MEDIA_KINDS: MediaKind[] = ['text', 'image', 'video', 'gif'];
 	const MEDIA_LABEL = {
@@ -37,13 +55,30 @@
 	// A clicked bar stays open, so its figures can be read without holding the pointer.
 	let pinned = $state<number | null>(null);
 	const shown = $derived(hovered ?? pinned);
+	// A new window has other bars: drop the selection.
+	$effect.pre(() => {
+		void span;
+		hovered = null;
+		pinned = null;
+	});
 </script>
 
-{#if months.length && range}
+{#if months.length || onrange}
 	<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-history">
-		<h2 id="nm-history" class="nm-section-title">{m.nmHistoryTitle()}</h2>
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<h2 id="nm-history" class="nm-section-title">{m.nmHistoryTitle()}</h2>
+			{#if onrange}
+				<RangePicker
+					value={span}
+					options={[...HISTORY_RANGES]}
+					onchange={(value) => onrange(value as HistoryRange)}
+				/>
+			{/if}
+		</div>
 		<p class="mt-1 min-h-4 text-xs text-base-content/60">
-			{#if shown != null}
+			{#if !range || total === 0}
+				{m.nmHistoryEmpty()}
+			{:else if shown != null}
 				<span class="nm-history-readout font-semibold text-base-content/80"
 					>{label(months[shown].month)}</span
 				>
@@ -51,12 +86,12 @@
 			{:else}
 				{m.nmHistoryText({
 					posts: full(total, locale),
-					first: label(range.first),
-					last: label(range.last)
+					first: label(range!.first),
+					last: label(range!.last)
 				})}
 			{/if}
 		</p>
-		<div class="relative">
+		<div class="relative" class:hidden={total === 0}>
 			<ol
 				class="nm-history relative mt-4 flex items-end gap-px overflow-x-auto overflow-y-hidden pb-4"
 				onpointerleave={() => (hovered = null)}
@@ -92,10 +127,10 @@
 						</button>
 					</li>
 				{/each}
-				{#each yearTicks(months) as tick (tick.year)}
+				{#each ticks as tick (tick.key)}
 					<span
 						aria-hidden="true"
-						class="pointer-events-none absolute bottom-0 text-[10px] leading-none text-base-content/40 tabular-nums"
+						class="pointer-events-none absolute bottom-0 text-[10px] leading-none whitespace-nowrap text-base-content/40 tabular-nums"
 						style:left="{((tick.index + 0.5) / months.length) * 100}%"
 						style:transform="translateX({tick.index === 0
 							? '0'
@@ -103,7 +138,7 @@
 								? '-100%'
 								: '-50%'})"
 					>
-						{tick.year}
+						{tick.label}
 					</span>
 				{/each}
 			</ol>
@@ -139,7 +174,7 @@
 				</div>
 			{/if}
 		</div>
-		{#if months.some((row) => row.media)}
+		{#if total > 0 && months.some((row) => row.media)}
 			<ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-base-content/50">
 				{#each MEDIA_KINDS as key (key)}
 					<li class="inline-flex items-center gap-1">

@@ -104,6 +104,7 @@ CREATE TABLE IF NOT EXISTS mn_post_engagement (
     PRIMARY KEY (channel_id, message_id)
 );
 CREATE INDEX IF NOT EXISTS mn_post_engagement_time ON mn_post_engagement (channel_id, posted_at);
+CREATE INDEX IF NOT EXISTS mn_post_engagement_posted ON mn_post_engagement (posted_at);
 ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS is_forward BOOLEAN;
 ALTER TABLE mn_post_engagement ADD COLUMN IF NOT EXISTS media_type TEXT;
 -- Edits and deletions of collected posts. The text column keeps the content

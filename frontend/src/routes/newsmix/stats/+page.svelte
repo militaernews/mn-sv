@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto, refreshAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
@@ -15,6 +16,7 @@
 	import HistoryStrip from '#lib/newsmix/components/HistoryStrip.svelte';
 	import RangePicker from '#lib/RangePicker.svelte';
 	import { RANGE_DAYS } from '#lib/ranges.js';
+	import { bucketLabel, type HistoryRange } from '#lib/newsmix/history.js';
 	import { channelPath } from '#lib/newsmix/links.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { CHANNELS } from '#lib/projects.js';
@@ -25,16 +27,28 @@
 	const o = $derived(data.overview);
 
 	const DAY = 86_400;
+	const HOUR = 3_600;
 	const POSTS = '#257de0';
 	const FORWARDS = '#f47230';
 
+	/** The one-day window counts hours: a single daily bar says nothing. */
+	const hourly = $derived(data.range === '24h');
 	/** The chosen window in days; all time uses what the API sent. */
 	const span = $derived(
 		data.range === 'all' ? (o?.daily.length ?? 30) : (RANGE_DAYS[data.range] ?? 30)
 	);
-	/** The window's full days, with empty days filled in so gaps are visible. */
+	/** The window's buckets, with empty ones filled in so gaps are visible. */
 	const days = $derived.by(() => {
 		if (!o) return [];
+		if (hourly) {
+			const byHour = new Map(o.hourly.map((row) => [row.hour, row]));
+			const end = Math.floor(Date.now() / 1000 / HOUR) * HOUR;
+			return Array.from({ length: 24 }, (_, i) => {
+				const day = end - (24 - i) * HOUR;
+				const row = byHour.get(day);
+				return { day, posts: row?.posts ?? 0, forwards: row?.forwards ?? 0 };
+			});
+		}
 		const byDay = new Map(o.daily.map((row) => [row.day, row]));
 		const today = Math.floor(Date.now() / 1000 / DAY) * DAY;
 		return Array.from({ length: span }, (_, i) => {
@@ -47,7 +61,10 @@
 	/** Width of one day in the chart's 300-unit viewBox. */
 	const step = $derived(300 / Math.max(1, days.length));
 	const hasDaily = $derived(days.some((day) => day.posts > 0));
-	const week = $derived(days.slice(-7).reduce((sum, day) => sum + day.posts, 0));
+	/** Last seven days, only when the window has seven daily buckets. */
+	const week = $derived(
+		!hourly && days.length >= 7 ? days.slice(-7).reduce((sum, day) => sum + day.posts, 0) : null
+	);
 	const monthPosts = $derived(days.reduce((sum, day) => sum + day.posts, 0));
 	const monthForwards = $derived(days.reduce((sum, day) => sum + day.forwards, 0));
 	const busiest = $derived(
@@ -61,7 +78,15 @@
 	const hovered = $derived(hoverDay == null ? null : days[hoverDay]);
 
 	const withYear = $derived(spansYears(days.map((day) => day.day)));
-	const dateLabel = (seconds: number) => chartDate(seconds, locale, { year: withYear });
+	const dateLabel = (seconds: number) =>
+		hourly ? bucketLabel(seconds, 'hour', locale) : chartDate(seconds, locale, { year: withYear });
+
+	/** A new query value, keeping the other one: both charts have their own window. */
+	function setParam(key: 'range' | 'history', value: string) {
+		const params = new URLSearchParams(page.url.search);
+		params.set(key, value);
+		void goto(`?${params}`, { replace: true, reset: false });
+	}
 
 	/** Arrow keys walk the chart, Home/End jump, Escape drops the selection. */
 	function onChartKey(event: KeyboardEvent) {
@@ -255,7 +280,7 @@
 		{/each}
 	</nav>
 	<dl class="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3 lg:grid-cols-4">
-		{#each [{ label: m.statsSources(), value: o.sources.active, note: m.statsSourcesKnown( { total: full(o.sources.total, locale) } ) }, o.reach.profiled ? { label: m.statsAudienceSources(), value: o.reach.subscribers, note: m.statsProfiled( { count: full(o.reach.profiled, locale) } ) } : { label: m.statsFeeds(), value: o.feeds.length, note: m.statsRegionsCount( { count: full(o.sources.regions, locale) } ) }, { label: m.statsPosts(), value: o.posts.total, note: m.statsForwardedCount( { count: full(o.posts.forwarded, locale) } ) }, hasDaily ? { label: m.statsWeek(), value: week, note: m.statsWeekNote() } : { label: m.statsRegions(), value: o.sources.regions, note: m.statsLanguagesCount( { count: full(o.languages.length, locale) } ) }] as tile (tile.label)}
+		{#each [{ label: m.statsSources(), value: o.sources.active, note: m.statsSourcesKnown( { total: full(o.sources.total, locale) } ) }, o.reach.profiled ? { label: m.statsAudienceSources(), value: o.reach.subscribers, note: m.statsProfiled( { count: full(o.reach.profiled, locale) } ) } : { label: m.statsFeeds(), value: o.feeds.length, note: m.statsRegionsCount( { count: full(o.sources.regions, locale) } ) }, { label: m.statsPosts(), value: o.posts.total, note: m.statsForwardedCount( { count: full(o.posts.forwarded, locale) } ) }, hasDaily && week != null ? { label: m.statsWeek(), value: week, note: m.statsWeekNote() } : { label: m.statsRegions(), value: o.sources.regions, note: m.statsLanguagesCount( { count: full(o.languages.length, locale) } ) }] as tile (tile.label)}
 			<div class="tg-panel p-3 sm:p-4">
 				<dt class="text-xs font-semibold text-base-content/60">{tile.label}</dt>
 				<dd
@@ -279,7 +304,7 @@
 						})}
 			</h2>
 			<span class="flex items-center gap-1.5 text-xs">
-				<span class="size-2.5 rounded-sm" style:background={POSTS}></span>{m.statsPublished()}
+				<span class="size-2.5 rounded-sm" style:background={POSTS}></span>{m.statsOwnPosts()}
 			</span>
 			<span class="flex items-center gap-1.5 text-xs">
 				<span class="size-2.5 rounded-sm" style:background={FORWARDS}></span>{m.statsForwards()}
@@ -288,7 +313,7 @@
 				<RangePicker
 					value={data.range}
 					options={data.options}
-					onchange={(range) => void goto(`?range=${range}`, { replace: true, reset: false })}
+					onchange={(range) => setParam('range', range)}
 				/>
 			</div>
 		</div>
@@ -335,35 +360,34 @@
 							/>
 						{/each}
 						{#each days as day, i (day.day)}
-							{@const h = (day.posts / dayMax) * 112}
-							{@const f = (day.forwards / dayMax) * 112}
+							{@const own = Math.max(0, day.posts - day.forwards)}
+							{@const h = (own / dayMax) * 112}
+							{@const f = (Math.min(day.forwards, day.posts) / dayMax) * 112}
+							<!-- Forwards are part of the posts, so they stack on the own posts. -->
 							<g
 								onpointerenter={() => (hoverDay = i)}
 								onpointerdown={() => (hoverDay = i)}
 								role="presentation"
 								style:--delay="{Math.min(i, 48) * 14}ms"
+								opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
 							>
 								<rect x={i * step} y="0" width={step} height="120" fill="transparent" />
-								<rect
-									class="nm-day-bar"
-									x={i * step + step * 0.12}
-									y={120 - h}
-									width={step * 0.36}
-									height={h}
-									rx="1"
-									fill={POSTS}
-									opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
-								/>
-								<rect
-									class="nm-day-bar"
-									x={i * step + step * 0.52}
-									y={120 - f}
-									width={step * 0.36}
-									height={f}
-									rx="1"
-									fill={FORWARDS}
-									opacity={hoverDay == null || hoverDay === i ? 1 : 0.45}
-								/>
+								<g class="nm-day-bar">
+									<rect
+										x={i * step + step * 0.15}
+										y={120 - h}
+										width={step * 0.7}
+										height={h}
+										fill={POSTS}
+									/>
+									<rect
+										x={i * step + step * 0.15}
+										y={120 - h - f}
+										width={step * 0.7}
+										height={f}
+										fill={FORWARDS}
+									/>
+								</g>
 							</g>
 						{/each}
 					</svg>
@@ -377,12 +401,18 @@
 						>
 							<p class="font-semibold">{dateLabel(hovered.day)}</p>
 							<p>
-								{m.statsPublished()}:
-								<b class="text-[#257de0] tabular-nums">{full(hovered.posts, locale)}</b>
+								{m.statsOwnPosts()}:
+								<b class="text-[#257de0] tabular-nums"
+									>{full(Math.max(0, hovered.posts - hovered.forwards), locale)}</b
+								>
 							</p>
 							<p>
 								{m.statsForwards()}:
 								<b class="text-[#f47230] tabular-nums">{full(hovered.forwards, locale)}</b>
+							</p>
+							<p>
+								{m.statsPublished()}:
+								<b class="tabular-nums">{full(hovered.posts, locale)}</b>
 							</p>
 						</div>
 					{/if}
@@ -402,7 +432,7 @@
 		{/if}
 		{#if hasDaily}
 			<dl class="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-4">
-				{#each [{ label: m.statsMonthPosts(), value: full(monthPosts, locale) }, { label: m.statsMonthForwards(), value: full(monthForwards, locale) }, { label: m.statsBusiestDay(), value: `${full(busiest.posts, locale)} · ${dateLabel(busiest.day)}` }, { label: m.statsAvgDay(), value: avgPosts.toFixed(1) }] as cell (cell.label)}
+				{#each [{ label: m.statsMonthPosts(), value: full(monthPosts, locale) }, { label: m.statsMonthForwards(), value: full(monthForwards, locale) }, { label: hourly ? m.statsBusiestHour() : m.statsBusiestDay(), value: `${full(busiest.posts, locale)} · ${dateLabel(busiest.day)}` }, { label: hourly ? m.statsAvgHour() : m.statsAvgDay(), value: avgPosts.toFixed(1) }] as cell (cell.label)}
 					<div class="rounded-lg bg-base-200 p-2">
 						<dt class="text-base-content/60">{cell.label}</dt>
 						<dd class="font-bold tabular-nums">{cell.value}</dd>
@@ -412,9 +442,13 @@
 		{/if}
 	</section>
 
-	{#if data.history?.length}
+	{#if data.history}
 		<div class="mt-3 sm:mt-4">
-			<HistoryStrip months={data.history} />
+			<HistoryStrip
+				months={data.history}
+				range={data.historyRange}
+				onrange={(range: HistoryRange) => setParam('history', range)}
+			/>
 		</div>
 	{/if}
 

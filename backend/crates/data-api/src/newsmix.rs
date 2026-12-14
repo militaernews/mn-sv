@@ -296,6 +296,17 @@ const TALKING_POINTS_SAMPLE: i64 = 5_000;
 
 /// What the channels filed under one country talk about, from their post texts:
 /// the most frequent meaningful words of the last day and of the last week.
+/// The date_trunc unit and window in seconds (0 = everything) of a history range.
+pub fn history_bucket(range: &str) -> (&'static str, i64) {
+    match range.trim() {
+        "24h" => ("hour", 86_400),
+        "7d" => ("day", 7 * 86_400),
+        "30d" => ("day", 30 * 86_400),
+        "1y" => ("week", 365 * 86_400),
+        _ => ("month", 0),
+    }
+}
+
 pub async fn talking_points(state: &AppState, region: &str) -> ApiResult<Response> {
     let sources = all(state, "select channel_id, bias from sources where is_active", vec![]).await?;
     let ids: Vec<i64> = sources
@@ -477,24 +488,36 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
             Ok(http::ok(json!({"collections": collections})))
         }
         "/newsmix/history" => {
-            // Monthly post counts over one channel's history, or all of Newsmix
-            // without a channelId, split by what the posts carried.
+            // Post counts over one channel's history, or all of Newsmix without a
+            // channelId, split by what the posts carried. `range` narrows the window
+            // and picks the bucket: hours for 24h, days for 7d/30d, weeks for 1y,
+            // months for everything (the default).
             let channel = one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0);
-            let mut months: Vec<(i64, i64, i64, i64, i64, i64)> = Vec::new(); // month, posts, text, image, video, gif
+            let (unit, window) = history_bucket(one(&query, "range").unwrap_or("all"));
+            let mut buckets: Vec<(i64, i64, i64, i64, i64, i64)> = Vec::new(); // start, posts, text, image, video, gif
             if insights::has_table(&state, "mn_post_engagement").await? {
-                let filter = if channel != 0 { "where channel_id=$1" } else { "" };
-                let params = if channel != 0 { vec![json!(channel)] } else { vec![] };
+                let mut clauses: Vec<String> = Vec::new();
+                let mut params = Vec::new();
+                if channel != 0 {
+                    params.push(json!(channel));
+                    clauses.push(format!("channel_id=${}", params.len()));
+                }
+                if window > 0 {
+                    params.push(json!(chrono::Utc::now().timestamp() - window));
+                    clauses.push(format!("posted_at >= ${}", params.len()));
+                }
+                let filter = if clauses.is_empty() { String::new() } else { format!("where {}", clauses.join(" and ")) };
                 // Older databases have no media column yet: every post counts as text then.
                 let has_media = all(&state, "select 1 from information_schema.columns \
                     where table_name='mn_post_engagement' and column_name='media_type'", vec![]).await?
                     .first().is_some();
                 let media = if has_media { "coalesce(media_type, 'text')" } else { "'text'" };
-                let rows = all(&state, &format!("select extract(epoch from date_trunc('month', to_timestamp(posted_at)))::bigint AS month, \
+                let rows = all(&state, &format!("select extract(epoch from date_trunc('{unit}', to_timestamp(posted_at)))::bigint AS month, \
                     {media} AS media, count(*) AS posts from mn_post_engagement {filter} group by 1, 2 order by 1"),
                     params).await?;
-                let mut by_month: HashMap<i64, (i64, i64, i64, i64, i64)> = HashMap::new();
+                let mut by_bucket: HashMap<i64, (i64, i64, i64, i64, i64)> = HashMap::new();
                 for row in &rows {
-                    let entry = by_month.entry(row.get("month")).or_default();
+                    let entry = by_bucket.entry(row.get("month")).or_default();
                     let posts: i64 = row.get("posts");
                     entry.0 += posts;
                     match row.get::<String, _>("media").as_str() {
@@ -504,16 +527,16 @@ pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(st
                         _ => entry.1 += posts,
                     }
                 }
-                months = by_month.into_iter()
-                    .map(|(month, (posts, text, image, video, gif))| (month, posts, text, image, video, gif))
+                buckets = by_bucket.into_iter()
+                    .map(|(start, (posts, text, image, video, gif))| (start, posts, text, image, video, gif))
                     .collect();
-                months.sort_by_key(|row| row.0);
+                buckets.sort_by_key(|row| row.0);
             }
-            let months: Vec<Value> = months.into_iter().map(|(month, posts, text, image, video, gif)| json!({
-                "month": month, "posts": posts,
+            let months: Vec<Value> = buckets.into_iter().map(|(start, posts, text, image, video, gif)| json!({
+                "month": start, "posts": posts,
                 "media": {"text": text, "image": image, "video": video, "gif": gif}
             })).collect();
-            Ok(http::ok(json!({"months": months})))
+            Ok(http::ok(json!({"months": months, "bucket": unit})))
         }
         "/newsmix/engagement" => match one(&query, "channelId").and_then(|v| v.trim().parse::<i64>().ok()) {
             Some(channel) => {
@@ -742,6 +765,15 @@ mod tests {
     fn word_cloud_of_nothing_is_empty() {
         assert!(word_cloud(&[], 10).is_empty());
         assert!(word_cloud(&[("the and in".to_string(), "en".to_string())], 10).is_empty());
+    }
+
+    #[test]
+    fn history_bucket_matches_the_range() {
+        assert_eq!(history_bucket("24h"), ("hour", 86_400));
+        assert_eq!(history_bucket("7d"), ("day", 604_800));
+        assert_eq!(history_bucket("1y").0, "week");
+        assert_eq!(history_bucket("all"), ("month", 0));
+        assert_eq!(history_bucket("nonsense"), ("month", 0));
     }
 
     #[test]

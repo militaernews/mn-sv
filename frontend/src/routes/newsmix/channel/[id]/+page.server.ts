@@ -1,4 +1,5 @@
 import type { Actions, PageServerLoad } from './$types';
+import { historyRangeFrom } from '#lib/newsmix/history.js';
 import { error, fail } from '@sveltejs/kit';
 import {
 	channelEngagement,
@@ -138,6 +139,7 @@ export const load: PageServerLoad = async (event) => {
 			(link) => index.byId.get(link.channelId)?.avatarFileId
 		)
 	].filter((id): id is string => !!id);
+	const historyWindow = historyRangeFrom(event.url.searchParams.get('history'));
 	const [avatars, similar, engagement, words, ranking, history, events] = await Promise.all([
 		avatarUrls(avatarIds),
 		summarise(links.similar),
@@ -146,8 +148,8 @@ export const load: PageServerLoad = async (event) => {
 			channelWords(summary.channelId)
 		).catch(() => null),
 		cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking).catch(() => null),
-		cached(`newsmix:history:${summary.channelId}`, { ttlMs: 600_000 }, () =>
-			channelHistory(summary.channelId)
+		cached(`newsmix:history:${summary.channelId}:${historyWindow}`, { ttlMs: 600_000 }, () =>
+			channelHistory(summary.channelId, historyWindow)
 		).catch(() => null),
 		cached(`newsmix:events:${summary.channelId}`, { ttlMs: 120_000 }, () =>
 			postEvents(summary.channelId)
@@ -234,6 +236,7 @@ export const load: PageServerLoad = async (event) => {
 		engagement,
 		words,
 		history,
+		historyRange: historyWindow,
 		events,
 		ranks,
 		// Streamed: the flagship's live reach must not hold up the page.

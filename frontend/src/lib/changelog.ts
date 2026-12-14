@@ -53,6 +53,16 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-14',
 		changes: [
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Show hourly figures in the 24-hour view of “What the sources posted”, with forwards stacked on top of the own posts'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Pick 24 hours, 7 days, 30 days, a year or all time for the collected history on the stats and channel pages'
+			},
+			{
 				scope: 'chart',
 				kind: 'added',
 				text: 'MCP charts can now be requested as PNG instead of SVG'

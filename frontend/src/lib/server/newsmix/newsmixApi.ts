@@ -4,6 +4,7 @@
 import { backendJson } from '#lib/server/core/backend.js';
 import type { EngagementDay, EngagementFigures } from '#lib/newsmix/engagement.js';
 import type { HistoryMonth } from '#lib/newsmix/types.js';
+import type { HistoryRange } from '#lib/newsmix/history.js';
 
 type Row = Record<string, unknown>;
 
@@ -180,6 +181,8 @@ export interface NewsmixOverview {
 	reach: { profiled: number; subscribers: number; forwardShare: number | null };
 	/** Posts the sources published per day (unix seconds of midnight UTC), last 30 days. */
 	daily: { day: number; posts: number; forwards: number }[];
+	/** Posts per hour (unix seconds of the hour) over the last 24 complete hours; only for the one-day window. */
+	hourly: { hour: number; posts: number; forwards: number }[];
 	feeds: { channelId: number; name: string; posts: number; sources: number }[];
 	topRecent: OverviewRanked[];
 	topAll: OverviewRanked[];
@@ -696,6 +699,11 @@ export async function overview(days = 30): Promise<NewsmixOverview> {
 			posts: int(row.posts),
 			forwards: int(row.forwards)
 		})),
+		hourly: ((r.hourly ?? []) as Row[]).map((row) => ({
+			hour: int(row.hour),
+			posts: int(row.posts),
+			forwards: int(row.forwards)
+		})),
 		feeds: ((r.feeds ?? []) as Row[]).map((row) => ({
 			channelId: int(row.channelId ?? row.channelid),
 			name: String(row.name ?? ''),
@@ -798,15 +806,18 @@ export async function channelWords(
 
 /** Monthly post counts over one channel's collected history, or all of Newsmix
  * when no channel is given, oldest first. */
-export async function channelHistory(channelId?: number): Promise<HistoryMonth[]> {
-	const r = await call<{ months?: Row[] }>(
-		'GET',
-		'/newsmix/history',
-		channelId ? { channelId } : {}
-	);
+export async function channelHistory(
+	channelId?: number,
+	range?: HistoryRange
+): Promise<HistoryMonth[]> {
+	const query: Row = {};
+	if (channelId) query.channelId = channelId;
+	if (range && range !== 'all') query.range = range;
+	const r = await call<{ months?: Row[] }>('GET', '/newsmix/history', query);
 	return (r.months ?? [])
 		.map((row) => {
-			const media = row.media as { text?: number; image?: number; video?: number } | undefined;
+			const media = row.media as
+				{ text?: number; image?: number; video?: number; gif?: number } | undefined;
 			return {
 				month: int(row.month),
 				posts: int(row.posts),
@@ -814,7 +825,8 @@ export async function channelHistory(channelId?: number): Promise<HistoryMonth[]
 					? {
 							text: int(media.text ?? 0),
 							image: int(media.image ?? 0),
-							video: int(media.video ?? 0)
+							video: int(media.video ?? 0),
+							...(media.gif != null ? { gif: int(media.gif) } : {})
 						}
 					: null
 			};

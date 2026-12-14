@@ -10,6 +10,7 @@
 	import IconShield from '~icons/lucide/shield';
 	import IconCircleCheck from '~icons/lucide/circle-check';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { RELIABILITY_SCORES, scoreColor } from '#lib/newsmix/reliability.js';
 	import { displayName } from '#lib/newsmix/names.js';
@@ -356,8 +357,16 @@
 		<WordCloud words={data.words.words} posts={data.words.posts} />
 	{/if}
 
-	{#if data.history?.length}
-		<HistoryStrip months={data.history} />
+	{#if data.history}
+		<HistoryStrip
+			months={data.history}
+			range={data.historyRange}
+			onrange={(range) => {
+				const params = new URLSearchParams(page.url.search);
+				params.set('history', range);
+				void goto(`?${params}`, { replace: true, reset: false });
+			}}
+		/>
 	{/if}
 
 	{#if data.events.length}

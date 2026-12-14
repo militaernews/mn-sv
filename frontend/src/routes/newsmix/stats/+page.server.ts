@@ -3,6 +3,7 @@ import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import { channelHistory, engagementRanking, overview } from '#lib/server/newsmix/newsmixApi.js';
 import { RANGE_DAYS, rangeFrom, rangesFor } from '#lib/ranges.js';
+import { historyRangeFrom, type HistoryRange } from '#lib/newsmix/history.js';
 
 /** The engagement ranking, or an empty one when it cannot be read. */
 async function ranking() {
@@ -14,9 +15,11 @@ async function ranking() {
 	}
 }
 
-/** Monthly posts over the whole collected history; the chart is optional. */
-function history() {
-	return cached('newsmix:history', { ttlMs: 600_000 }, () => channelHistory()).catch((error) => {
+/** Posts over the collected history in one window; the chart is optional. */
+function history(range: HistoryRange) {
+	return cached(`newsmix:history:${range}`, { ttlMs: 600_000 }, () =>
+		channelHistory(undefined, range)
+	).catch((error) => {
 		logError('newsmix stats page: history', error);
 		return null;
 	});
@@ -27,7 +30,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const plan = locals.viewer.pass?.plan ?? null;
 	const range = rangeFrom(url.searchParams.get('range'), plan);
 	const days = RANGE_DAYS[range];
-	const [engagement, months] = await Promise.all([ranking(), history()]);
+	const historyWindow = historyRangeFrom(url.searchParams.get('history'));
+	const [engagement, months] = await Promise.all([ranking(), history(historyWindow)]);
 	try {
 		const figures = await cached(`newsmix:overview:${days}`, { ttlMs: 600_000 }, () =>
 			overview(days)
@@ -36,6 +40,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			overview: figures,
 			engagement,
 			history: months,
+			historyRange: historyWindow,
 			range,
 			options: rangesFor(plan),
 			loadError: false
@@ -46,6 +51,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			overview: null,
 			engagement,
 			history: months,
+			historyRange: historyWindow,
 			range,
 			options: rangesFor(plan),
 			loadError: true

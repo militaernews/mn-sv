@@ -351,13 +351,24 @@ pub async fn overview(state: &AppState, days: i64) -> ApiResult<Response> {
 
     // What the tracked sources publish themselves, from the crawler.
     // 0 days means the whole collected history.
-    // 0 days means the whole collected history.
     let window = if days > 0 { format!(" and day >= current_date - {days}") } else { String::new() };
     let daily = optional(state, "mn_source_posts_daily",
         &format!("select extract(epoch from day)::bigint as day, sum(posts)::bigint as posts,
                 sum(forwards)::bigint as forwards
          from mn_source_posts_daily where day < current_date{window}
          group by day order by day")).await?;
+    // One day is a single daily bucket, so the 24-hour view reads the last 24
+    // complete hours from the per-post table instead.
+    let hourly = if days == 1 && has_table(state, "mn_post_engagement").await? {
+        let end = chrono::Utc::now().timestamp() / 3_600 * 3_600;
+        all(state,
+            "select (posted_at / 3600 * 3600)::bigint as hour, count(*)::bigint as posts,
+                    count(*) filter (where is_forward)::bigint as forwards
+             from mn_post_engagement where posted_at >= $1 and posted_at < $2
+             group by 1 order by 1", vec![json!(end - 24 * 3_600), json!(end)]).await?
+    } else {
+        Vec::new()
+    };
     let top_recent = optional(state, "mn_source_posts_daily",
         "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
                 s.username, s.bias, sum(d.posts)::bigint as posts
@@ -400,6 +411,7 @@ pub async fn overview(state: &AppState, days: i64) -> ApiResult<Response> {
         "posts": first(&posts),
         "reach": first(&reach),
         "daily": rows_to_json(&daily),
+        "hourly": rows_to_json(&hourly),
         "feeds": rows_to_json(&feeds),
         "topRecent": rows_to_json(&top_recent),
         "topAll": rows_to_json(&top_all),

@@ -208,6 +208,10 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 					{ day: day - 2 * 86_400, posts: 20, forwards: 8 },
 					{ day: day - 86_400, posts: 10, forwards: 4 }
 				],
+				hourly: Array.from({ length: 24 }, (_, i) => {
+					const hour = Math.floor(Date.now() / 3_600_000) * 3_600 - (24 - i) * 3_600;
+					return { hour, posts: (i * 7) % 11, forwards: (i * 3) % 4 };
+				}),
 				feeds: [{ channelId: 7, name: 'Newsmix Ukraine', posts: 12, sources: 2 }],
 				topRecent: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 20 }],
 				topAll: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 90 }],
@@ -337,7 +341,25 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 				],
 				posts: 320
 			});
-		case '/newsmix/history':
+		case '/newsmix/history': {
+			// A window gets a few recent buckets of its own unit; all time the fixed months.
+			const step = { '24h': 3_600, '7d': 86_400, '30d': 86_400, '1y': 7 * 86_400 }[
+				query.get('range') ?? ''
+			];
+			if (step) {
+				const now = Math.floor(Date.now() / 1000);
+				const unit = step === 7 * 86_400 ? 86_400 : step;
+				const latest = Math.floor(now / unit) * unit;
+				// Weeks start on Monday, like date_trunc('week').
+				const end = step === 7 * 86_400 ? latest - ((latest / 86_400 + 3) % 7) * 86_400 : latest;
+				return Response.json({
+					months: Array.from({ length: 6 }, (_, i) => ({
+						month: end - i * 2 * step,
+						posts: 4 + i * 3,
+						media: { text: 2 + i, image: 1 + i, video: 1 + i, gif: 0 }
+					}))
+				});
+			}
 			return Response.json({
 				months: [
 					{ month: 1704067200, posts: 8, media: { text: 5, image: 2, video: 1 } },
@@ -348,6 +370,7 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 					{ month: 1717200000, posts: 26, media: { text: 12, image: 7, video: 4, gif: 3 } }
 				]
 			});
+		}
 		case '/newsmix/post-events':
 			return Response.json({
 				events: [
