@@ -114,6 +114,7 @@ Erzeugt ein Balken- oder Liniendiagramm im MilitärNews-Stil und gibt es als SVG
 - Oben rechts steht das MilitärNews-Wasserzeichen; `watermark` ersetzt den Text (bis 40 Zeichen), ein leerer Wert blendet es aus.
 - `theme`: `dark` (Standard, MilitärNews-Look) oder `light` (weißes Papier mit dunkler Schrift für Druck und PDF).
 - `source`: Quellenangabe klein unten rechts (z. B. `Quelle: https://t.me/mnchat`).
+- `stacked`: `true` stapelt die Serien je Gruppe zu einem Balken (nur `bar`); die Skala richtet sich nach der Summe.
 
 ### `mcp_usage`
 

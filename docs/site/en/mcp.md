@@ -114,6 +114,7 @@ Creates a bar or line chart in the MilitärNews style and returns it as an SVG d
 - The MilitärNews watermark sits in the top right; `watermark` replaces its text (up to 40 characters), an empty value hides it.
 - `theme`: `dark` (default, the MilitärNews look) or `light` (white paper with dark ink for print and PDF).
 - `source`: source line in small print at the bottom right (e.g. `Source: https://t.me/mnchat`).
+- `stacked`: `true` stacks the series per group into one bar (only `bar`); the scale follows the sum.
 
 ### `mcp_usage`
 

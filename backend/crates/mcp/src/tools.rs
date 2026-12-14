@@ -80,6 +80,7 @@ fn base() -> Vec<Tool> { vec![
                 "theme": {"type": "string", "enum": ["dark", "light"]},
                 "source": {"type": "string", "maxLength": 80},
                 "type": {"type": "string", "enum": ["bar", "line"]},
+                "stacked": {"type": "boolean"},
                 "labels": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"type": "string"}},
                 "series": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object"}},
                 "orientation": {"type": "string", "enum": ["landscape", "portrait"]}
@@ -205,11 +206,25 @@ fn chart_svg(args: &Value) -> String {
     let series = args.get("series").and_then(Value::as_array).cloned().unwrap_or_default();
     // Scale to the data, not to a floor of one: a chart of rates below 1
     // should use its whole height. An all-zero series still needs a divisor.
-    let max = series.iter()
-        .filter_map(|s| s.get("values").and_then(Value::as_array))
-        .flatten()
-        .filter_map(|v| v.as_f64())
-        .fold(0.0f64, f64::max);
+    // Stacked bars scale to the tallest stack (the per-label sum), not to the
+    // largest single segment.
+    let stacked = args.get("stacked").and_then(Value::as_bool).unwrap_or(false)
+        && args.get("type").and_then(Value::as_str) == Some("bar");
+    let value_at = |item: &Value, index: usize| -> f64 {
+        item.get("values").and_then(Value::as_array)
+            .and_then(|values| values.get(index))
+            .and_then(Value::as_f64).unwrap_or(0.0).max(0.0)
+    };
+    let max = if stacked {
+        (0..labels.len())
+            .map(|index| series.iter().map(|item| value_at(item, index)).sum::<f64>())
+            .fold(0.0f64, f64::max)
+    } else {
+        series.iter()
+            .enumerate()
+            .flat_map(|(_, item)| (0..labels.len()).map(move |index| value_at(item, index).max(0.0)))
+            .fold(0.0f64, f64::max)
+    };
     let max = if max > 0.0 { max } else { 1.0 };
     // The default is the dark MilitärNews look; `"theme": "light"` is for print/PDF:
     // white paper, dark ink and deeper series colours that keep their contrast.
@@ -226,21 +241,21 @@ fn chart_svg(args: &Value) -> String {
     };
     let mut parts = vec![
         format!("<rect width=\"{width}\" height=\"{height}\" fill=\"{background}\"/>"),
-        format!("<text x=\"{}\" y=\"70\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"38\" font-weight=\"700\" fill=\"{heading}\">{}</text>",
+        format!("<text x=\"{}\" y=\"70\" text-anchor=\"middle\" font-family=\"BlackedOut, HP Simplified, sans-serif\" font-size=\"38\" font-weight=\"700\" fill=\"{heading}\">{}</text>",
             width / 2, esc(args.get("title").and_then(Value::as_str).unwrap_or(""))),
     ];
     if let Some(subtitle) = args.get("subtitle").and_then(Value::as_str) {
-        parts.push(format!("<text x=\"{}\" y=\"112\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"22\" fill=\"{muted}\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"112\" text-anchor=\"middle\" font-family=\"HP Simplified, Noto Sans, sans-serif\" font-size=\"22\" fill=\"{muted}\">{}</text>",
             width / 2, esc(subtitle)));
     }
     // Optional paper name in the top left corner, the brand watermark in the top right.
     if let Some(paper) = args.get("paper").and_then(Value::as_str).filter(|paper| !paper.is_empty()) {
-        parts.push(format!("<text x=\"24\" y=\"34\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"{muted}\">{}</text>",
+        parts.push(format!("<text x=\"24\" y=\"34\" font-family=\"HP Simplified, Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"{muted}\">{}</text>",
             esc(paper)));
     }
     let watermark = args.get("watermark").and_then(Value::as_str).unwrap_or("MILITÄRNEWS");
     if !watermark.is_empty() {
-        parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"{muted}\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"34\" text-anchor=\"end\" font-family=\"HP Simplified, Noto Sans, sans-serif\" font-size=\"20\" font-weight=\"700\" fill=\"{muted}\">{}</text>",
             width - 24, esc(watermark)));
     }
     // Ticks keep enough decimals that a small range does not collapse to 0/1.
@@ -256,7 +271,7 @@ fn chart_svg(args: &Value) -> String {
     for index in 0..=4 {
         let y = top + plot_h * index as f64 / 4.0;
         parts.push(format!("<line x1=\"{left}\" y1=\"{y}\" x2=\"{}\" y2=\"{y}\" stroke=\"{grid}\" stroke-width=\"2\"/>", width as f64 - right));
-        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"{muted}\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"HP Simplified, Noto Sans, sans-serif\" font-size=\"18\" fill=\"{muted}\">{}</text>",
             left - 14.0, y + 7.0, tick(max * (4 - index) as f64 / 4.0)));
     }
     let group_width = plot_w / labels.len().max(1) as f64;
@@ -264,21 +279,39 @@ fn chart_svg(args: &Value) -> String {
         let x = left + group_width * (index as f64 + 0.5);
         let label = label.as_str().unwrap_or("");
         let short: String = label.chars().take(14).collect();
-        parts.push(format!("<text x=\"{x}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Noto Sans, sans-serif\" font-size=\"18\" fill=\"{muted}\">{}</text>",
+        parts.push(format!("<text x=\"{x}\" y=\"{}\" text-anchor=\"middle\" font-family=\"HP Simplified, Noto Sans, sans-serif\" font-size=\"18\" fill=\"{muted}\">{}</text>",
             height as f64 - bottom + 36.0, esc(&short)));
     }
     let line = args.get("type").and_then(Value::as_str) == Some("line");
-    for (series_index, item) in series.iter().enumerate() {
-        let color = colors[series_index % colors.len()];
-        let values = item.get("values").and_then(Value::as_array).cloned().unwrap_or_default();
-        if line {
+    if line {
+        for (series_index, item) in series.iter().enumerate() {
+            let color = colors[series_index % colors.len()];
+            let values = item.get("values").and_then(Value::as_array).cloned().unwrap_or_default();
             let points = values.iter().enumerate().map(|(index, value)| {
                 let x = left + group_width * (index as f64 + 0.5);
                 let y = top + plot_h - value.as_f64().unwrap_or(0.0).max(0.0) / max * plot_h;
                 format!("{:.1},{:.1}", x, y)
             }).collect::<Vec<_>>().join(" ");
             parts.push(format!("<polyline points=\"{points}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"5\"/>"));
-        } else {
+        }
+    } else if stacked {
+        let bar_w = (group_width * 0.7).max(1.0);
+        for index in 0..labels.len() {
+            let x = left + group_width * index as f64 + group_width * 0.15;
+            let mut offset = 0.0;
+            for (series_index, item) in series.iter().enumerate() {
+                let color = colors[series_index % colors.len()];
+                let h = value_at(item, index) / max * plot_h;
+                let rx = if series_index + 1 == series.len() { 4 } else { 0 };
+                parts.push(format!("<rect x=\"{x}\" y=\"{}\" width=\"{bar_w}\" height=\"{h}\" rx=\"{rx}\" fill=\"{color}\"/>",
+                    top + plot_h - offset - h));
+                offset += h;
+            }
+        }
+    } else {
+        for (series_index, item) in series.iter().enumerate() {
+            let color = colors[series_index % colors.len()];
+            let values = item.get("values").and_then(Value::as_array).cloned().unwrap_or_default();
             let bar_w = group_width * 0.7 / series.len().max(1) as f64;
             for (index, value) in values.iter().enumerate() {
                 let h = value.as_f64().unwrap_or(0.0).max(0.0) / max * plot_h;
@@ -287,15 +320,18 @@ fn chart_svg(args: &Value) -> String {
                     top + plot_h - h, (bar_w - 4.0).max(1.0)));
             }
         }
+    }
+    for (series_index, item) in series.iter().enumerate() {
+        let color = colors[series_index % colors.len()];
         let x = left + series_index as f64 * 260.0;
         let name = item.get("name").and_then(Value::as_str).unwrap_or("");
         parts.push(format!("<rect x=\"{x}\" y=\"{}\" width=\"22\" height=\"22\" rx=\"4\" fill=\"{color}\"/>", height - 44));
-        parts.push(format!("<text x=\"{}\" y=\"{}\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" fill=\"{ink}\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"{}\" font-family=\"HP Simplified, Noto Sans, sans-serif\" font-size=\"20\" fill=\"{ink}\">{}</text>",
             x + 32.0, height - 26, esc(name)));
     }
     // Optional source line, small in the bottom right corner below the legend.
     if let Some(source) = args.get("source").and_then(Value::as_str).filter(|source| !source.is_empty()) {
-        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"14\" fill=\"{muted}\">{}</text>",
+        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"HP Simplified, Noto Sans, sans-serif\" font-size=\"14\" fill=\"{muted}\">{}</text>",
             width - 24, height - 10, esc(source)));
     }
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\">{}</svg>", parts.join(""))
@@ -358,6 +394,23 @@ mod tests {
         let plain = chart_svg(&json!({"title": "Test", "type": "bar",
             "labels": ["a"], "series": [{"name": "s", "values": [1]}]}));
         assert!(!plain.contains("Quelle:"));
+    }
+
+    #[test]
+    fn chart_stacked_bars_stack_and_scale_to_the_sum() {
+        let svg = chart_svg(&json!({"title": "Test", "type": "bar", "stacked": true,
+            "labels": ["a"], "series": [{"name": "s1", "values": [30]}, {"name": "s2", "values": [20]}]}));
+        // The axis reaches the stack total (50), not the largest segment (30), and
+        // the second segment sits on top of the first: plot is y 150..590, so the
+        // 30-segment is 264 high starting at 326 and the 20-segment starts at 150.
+        assert!(svg.contains(">50.0<"));
+        assert!(svg.contains("height=\"264"));
+        assert!(svg.contains("y=\"326"));
+        assert!(svg.contains("y=\"150\""));
+        let grouped = chart_svg(&json!({"title": "Test", "type": "bar",
+            "labels": ["a"], "series": [{"name": "s1", "values": [30]}, {"name": "s2", "values": [20]}]}));
+        assert!(svg.len() != grouped.len());
+        assert!(grouped.contains(">30.0<"));
     }
 
     #[test]
