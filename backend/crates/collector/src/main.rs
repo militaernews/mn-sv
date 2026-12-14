@@ -31,6 +31,7 @@ mod logic;
 mod session;
 mod tasks;
 mod tg;
+mod translate;
 mod viz;
 
 use std::path::PathBuf;

@@ -78,6 +78,26 @@ pub fn format_post(
     out
 }
 
+/// Shorten a post text to `max` characters, preferring a sentence end past
+/// 60% of the budget and otherwise the last word break; an ellipsis marks
+/// the cut. Used to keep a translated caption plus its source line and
+/// footer inside Telegram's 1024-char caption limit.
+pub fn truncate(text: &str, max: usize) -> String {
+    if text.chars().count() <= max {
+        return text.to_string();
+    }
+    let budget = max.saturating_sub(4);
+    let prefix: String = text.chars().take(budget).collect();
+    let cut = [". ", "! ", "? ", "\n\n", "\n"]
+        .iter()
+        .filter_map(|sep| prefix.rfind(sep).map(|i| i + sep.len()))
+        .max()
+        .filter(|&i| i > budget * 3 / 5)
+        .or_else(|| prefix.rfind(' ').map(|i| i + 1))
+        .unwrap_or(prefix.len());
+    format!("{} ...", prefix[..cut.min(prefix.len())].trim_end())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -121,6 +141,18 @@ mod tests {
         assert!(out.contains("|<a href='https://t.me/+AbCdEf'> 🔗️ </a>"));
         assert!(out.contains("|<a href='https://t.me/nn_sources/12'> ℹ️ </a>"));
         assert!(out.ends_with("\n\nFooter"));
+    }
+
+    #[test]
+    fn truncate_respects_the_budget() {
+        assert_eq!(truncate("short", 10), "short");
+        let long = "First sentence here. Second sentence follows with quite a few more words in it.";
+        let cut = truncate(long, 40);
+        assert!(cut.chars().count() <= 40, "{cut}");
+        assert!(cut.starts_with("First sentence here."), "{cut}");
+        let words = truncate(&"word ".repeat(30), 25);
+        assert!(words.chars().count() <= 25, "{words}");
+        assert!(words.ends_with(" ..."), "{words}");
     }
 
     #[test]

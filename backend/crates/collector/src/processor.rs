@@ -1,11 +1,10 @@
 //! The processor runtime, ported from the Python processor's message handler:
 //! one backup-channel message in, a delivered and recorded post (or a skip)
 //! out. Telegram, the database and the caches sit behind [`Effects`], so the
-//! whole orchestration is unit-tested with a recording fake.
-
-// The runtime still forwards through the Python processor; this port is wired
-// in next, so its items have no caller outside the tests yet.
-#![allow(dead_code)]
+//! whole orchestration is unit-tested with a recording fake. Posts are
+//! translated to German before routing and delivery — the destinations are
+//! German channels, and a post no provider can translate is dropped rather
+//! than published in the source language.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -75,6 +74,8 @@ pub enum Outcome {
 pub enum Drop {
     UnknownSource,
     EmptyText,
+    /// No translation provider produced a usable German text.
+    TranslationFailed,
     NoDestination,
     /// An extension ran but sent nothing.
     NothingSent,
@@ -106,6 +107,9 @@ pub trait Effects: Deliverer {
     fn record(&self, post: PostRecord) -> impl Future<Output = Result<()>>;
 
     // ── Model and extensions ────────────────────────────────────────────────
+    /// Translate a post to German; an error means no provider produced a
+    /// usable translation and the post must not be published as-is.
+    fn translate(&self, text: &str) -> impl Future<Output = Result<String>>;
     /// The models' parsed region answers, in fallback order.
     fn answers(&self, text: &str, source: i64) -> impl Future<Output = Vec<Option<(String, f64)>>>;
     /// The extension that rebuilds this source's posts, if any.
@@ -218,6 +222,14 @@ async fn post<E: Effects>(effects: &E, message: &BackupMessage, source: Option<S
         Cleaned::Rejected(_) => return Outcome::Dropped(Drop::EmptyText),
     };
 
+    // Translate to German (the destinations are German channels) before
+    // routing and publishing. When no provider can translate, drop the post
+    // rather than publish the source language.
+    let text = match effects.translate(&text).await {
+        Ok(translated) => translated,
+        Err(_) => return Outcome::Dropped(Drop::TranslationFailed),
+    };
+
     // Route: a confident region answer can override the source's destination,
     // except for subject channels, which always keep their own.
     let destinations = effects.destinations().await;
@@ -243,16 +255,23 @@ async fn post<E: Effects>(effects: &E, message: &BackupMessage, source: Option<S
 
     let footer = effects.footer(destination).await;
     let link = post_link(&source, message.source_message);
+    let source_line = SourceLine {
+        display_name: &source.display_name,
+        bias: source.bias.as_deref(),
+        username: source.username.as_deref(),
+        invite: source.invite.as_deref(),
+        detail_id: source.detail_id,
+    };
+    let method = post_method(!message.album_ids.is_empty(), !message.is_caption);
+    // Keep text plus source line and footer inside Telegram's limit (1024
+    // for captions, 4096 for text messages) by shortening the text itself.
+    let overhead = format_post("", &link, &source_line, i64::from(message.id), footer.as_deref()).chars().count();
+    let limit: usize = if method == crate::post::PostMethod::SendText { 4096 } else { 1024 };
+    let text = crate::format::truncate(&text, limit.saturating_sub(overhead));
     let formatted = format_post(
         &text,
         &link,
-        &SourceLine {
-            display_name: &source.display_name,
-            bias: source.bias.as_deref(),
-            username: source.username.as_deref(),
-            invite: source.invite.as_deref(),
-            detail_id: source.detail_id,
-        },
+        &source_line,
         i64::from(message.id),
         footer.as_deref(),
     );
@@ -271,7 +290,6 @@ async fn post<E: Effects>(effects: &E, message: &BackupMessage, source: Option<S
         None => None,
     };
 
-    let method = post_method(!message.album_ids.is_empty(), !message.is_caption);
     let backup_ids = if message.album_ids.is_empty() {
         vec![message.id]
     } else {
@@ -389,6 +407,8 @@ mod tests {
         giveaway_destination: Option<i64>,
         giveaway_posted: bool,
         fail_delivery: bool,
+        translated: Option<String>,
+        translate_error: bool,
     }
 
     impl Deliverer for Fake {
@@ -418,6 +438,25 @@ mod tests {
                 .unwrap()
                 .push(format!("forward {destination} from {backup} {ids:?} reply={reply_to:?}"));
             Ok(400)
+        }
+
+        async fn copy_media(
+            &self,
+            destination: i64,
+            backup: i64,
+            ids: &[i32],
+            caption: &str,
+            reply_to: Option<i32>,
+        ) -> Result<i32> {
+            if self.fail_delivery {
+                anyhow::bail!("telegram down");
+            }
+            self.calls
+                .lock()
+                .unwrap()
+                .push(format!("copy {destination} from {backup} {ids:?} caption-start reply={reply_to:?}"));
+            let _ = caption;
+            Ok(401)
         }
     }
 
@@ -457,6 +496,12 @@ mod tests {
         async fn record(&self, post: PostRecord) -> Result<()> {
             self.records.lock().unwrap().push(post);
             Ok(())
+        }
+        async fn translate(&self, text: &str) -> Result<String> {
+            if self.translate_error {
+                anyhow::bail!("all translation providers failed");
+            }
+            Ok(self.translated.clone().unwrap_or_else(|| text.to_string()))
         }
         async fn answers(&self, _text: &str, _source: i64) -> Vec<Option<(String, f64)>> {
             self.answers.clone()
@@ -572,7 +617,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_media_post_is_forwarded_from_the_backup() {
+    async fn a_media_post_is_copied_with_its_caption() {
         let fake = fixture();
         let message = BackupMessage {
             text: "A long caption about the front line".into(),
@@ -580,11 +625,11 @@ mod tests {
             ..message()
         };
         process(&fake, &message).await;
-        assert_eq!(calls(&fake), vec!["forward 5 from 10 [10] reply=None"]);
+        assert_eq!(calls(&fake), vec!["copy 5 from 10 [10] caption-start reply=None"]);
     }
 
     #[tokio::test]
-    async fn an_album_is_forwarded_as_one_group() {
+    async fn an_album_is_copied_as_one_group() {
         let fake = fixture();
         let message = BackupMessage {
             text: "A long caption about the front line".into(),
@@ -593,7 +638,23 @@ mod tests {
             ..message()
         };
         process(&fake, &message).await;
-        assert_eq!(calls(&fake), vec!["forward 5 from 10 [11, 12] reply=None"]);
+        assert_eq!(calls(&fake), vec!["copy 5 from 10 [11, 12] caption-start reply=None"]);
+    }
+
+    #[tokio::test]
+    async fn posts_are_translated_before_they_are_published() {
+        let mut fake = fixture();
+        fake.translated = Some("Drohnenangriff auf das Depot an der Front".into());
+        process(&fake, &message()).await;
+        let sent = calls(&fake);
+        assert!(sent[0].starts_with("text 5 Drohnenangriff auf das Depot"), "{sent:?}");
+
+        // When no provider can translate, the post is dropped, not published
+        // in the source language.
+        let mut fake = fixture();
+        fake.translate_error = true;
+        assert_eq!(process(&fake, &message()).await, Outcome::Dropped(Drop::TranslationFailed));
+        assert!(calls(&fake).is_empty());
     }
 
     #[tokio::test]

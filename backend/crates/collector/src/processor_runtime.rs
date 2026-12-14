@@ -34,16 +34,26 @@ pub struct Runtime {
     /// The destination map changes rarely; cached separately from the lookups.
     destinations: Mutex<Option<(Instant, HashMap<String, i64>)>>,
     http: reqwest::Client,
+    /// Translates posts to German before they are published.
+    translator: crate::translate::Translator,
 }
 
 impl Runtime {
     pub fn new(app: Arc<App>) -> Self {
+        let http = reqwest::Client::new();
+        let translator = crate::translate::Translator::new(
+            http.clone(),
+            app.settings.deepl_key.clone(),
+            app.settings.openrouter_api_key.clone(),
+            app.settings.libretranslate_url.clone(),
+        );
         Self {
             app,
             lookups: Mutex::new(Lookups::new(LOOKUP_TTL)),
             dedup: Mutex::new(Dedup::new(DEDUP_SIZE)),
             destinations: Mutex::new(None),
-            http: reqwest::Client::new(),
+            http,
+            translator,
         }
     }
 
@@ -84,6 +94,19 @@ impl Deliverer for Runtime {
     ) -> Result<i32> {
         TgDeliverer { tg: &self.app.tg }
             .forward(destination, backup, ids, reply_to)
+            .await
+    }
+
+    async fn copy_media(
+        &self,
+        destination: i64,
+        backup: i64,
+        ids: &[i32],
+        caption: &str,
+        reply_to: Option<i32>,
+    ) -> Result<i32> {
+        TgDeliverer { tg: &self.app.tg }
+            .copy_media(destination, backup, ids, caption, reply_to)
             .await
     }
 }
@@ -148,6 +171,10 @@ impl Effects for Runtime {
         crate::db::record_delivery(&self.app.db, &post).await
     }
 
+    async fn translate(&self, text: &str) -> Result<String> {
+        self.translator.to_german(text).await
+    }
+
     async fn answers(&self, text: &str, _source: i64) -> Vec<Option<(String, f64)>> {
         let Some(key) = self.app.settings.openrouter_api_key.as_deref() else {
             return Vec::new();
@@ -193,6 +220,9 @@ impl Effects for Runtime {
             return Ok(None);
         };
         let assembled = crate::extension::assemble(&article.title, &article.paragraphs, &url, &[]);
+        // Articles are rebuilt in the source's language; publish the German
+        // translation like every other post (an error drops the extension).
+        let assembled = self.translator.to_german(&assembled).await?;
         let Some(source) = self.source(message.source_channel).await else {
             return Ok(None);
         };

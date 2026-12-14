@@ -69,12 +69,14 @@ pub fn plan(facts: &Facts) -> Plan {
     Plan::Post
 }
 
-/// The ready post for a message: text as text, albums as a group, the rest as media.
+/// The ready post for a message: text as text, albums as a group, the rest as
+/// media. Media and albums carry the formatted text as their caption so the
+/// destination sees the translated post, not the source-language original.
 pub fn ready(method: PostMethod, text: String, backup_ids: Vec<i32>) -> Ready {
     match method {
         PostMethod::SendText => Ready::Text(text),
-        PostMethod::CopyMediaGroup => Ready::Album(backup_ids),
-        PostMethod::CopyMedia => Ready::Media(backup_ids),
+        PostMethod::CopyMediaGroup => Ready::Album(backup_ids, text),
+        PostMethod::CopyMedia => Ready::Media(backup_ids, text),
     }
 }
 
@@ -154,6 +156,21 @@ mod tests {
         async fn forward(&self, destination: i64, backup: i64, ids: &[i32], _reply: Option<i32>) -> anyhow::Result<i32> {
             self.calls.lock().unwrap().push(format!("forward {destination} from {backup} {ids:?}"));
             Ok(2)
+        }
+
+        async fn copy_media(
+            &self,
+            destination: i64,
+            backup: i64,
+            ids: &[i32],
+            caption: &str,
+            _reply: Option<i32>,
+        ) -> anyhow::Result<i32> {
+            self.calls
+                .lock()
+                .unwrap()
+                .push(format!("copy {destination} from {backup} {ids:?} caption={caption}"));
+            Ok(3)
         }
     }
 

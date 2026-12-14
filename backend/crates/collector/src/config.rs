@@ -47,6 +47,11 @@ pub struct Settings {
     pub route_models: Vec<String>,
     /// OpenRouter key for routing; without it the source destination is kept.
     pub openrouter_api_key: Option<String>,
+    /// DeepL key for translating posts to German; without it the cascade
+    /// falls back to Google, LibreTranslate and the LLM models.
+    pub deepl_key: Option<String>,
+    /// Self-hosted LibreTranslate base URL, when one is configured.
+    pub libretranslate_url: Option<String>,
     /// Send the photos and videos of new posts to viz (`None` when off).
     pub viz: Option<VizSettings>,
 }
@@ -167,6 +172,10 @@ impl Settings {
                 .filter(|name| !name.is_empty())
                 .collect(),
             openrouter_api_key: var("OPENROUTER_API_KEY").filter(|key| !key.trim().is_empty()),
+            deepl_key: var("DEEPL")
+                .or_else(|| var("DEEPL_API_KEY"))
+                .filter(|key| !key.trim().is_empty()),
+            libretranslate_url: var("LIBRETRANSLATE_URL").filter(|url| !url.trim().is_empty()),
             viz: VizSettings::from_env()?,
         })
     }
