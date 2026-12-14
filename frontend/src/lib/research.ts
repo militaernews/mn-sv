@@ -97,14 +97,14 @@ export const PAPERS: Paper[] = [
 	{
 		slug: 'fakenews',
 		file: 'fakenews.pdf',
-		title: 'How false news spreads',
+		title: 'Verifying the claim',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 14,
+		pages: 20,
 		summary:
-			'Mechanisms and measurements from the corpora, with a casebook of traceable copy clusters from the Russia/Ukraine material.',
+			'How false news spreads through Telegram channels – mechanisms and measurements, a casebook of traceable copy clusters, the picture trail, and a calibration audit of the reliability score.',
 		abstract:
-			'This paper looks at the spread of false and distorted news through Telegram channels, using the MilitärNews observation stack: Newsmix (continuous collection of public channels, with texts, engagement, edits and a citation graph), Viz (reverse media search and provenance) and the retrieval layer that lets agents query the corpus. We first separate the phenomena usually lumped together as "fake news", then describe the mechanisms that make spread measurable, and finally report what the corpus actually shows – verbatim copying across channels, its time scale, the near-absence of cross-citation between Russian- and Ukrainian-filed channels, media recycling, corrections and deletions – with the figures and their collection window stated. A deliberately sober conclusion: the corpus can show how claims move and who repeats whom, but it cannot by itself decide whether a claim is false; that still needs external verification.',
+			'This paper looks at the spread of false and distorted news through Telegram channels, using the MilitärNews observation stack: Newsmix (continuous collection of public channels, with texts, engagement, edits and a citation graph), Viz (reverse media search and provenance) and the retrieval layer that lets agents query the corpus. It separates the phenomena usually lumped together as "fake news", describes the mechanisms that make spread measurable, and reports what the corpus actually shows – verbatim copying across channels, its time scale, the near-absence of cross-citation between Russian- and Ukrainian-filed channels, corrections and deletions – with the figures and their collection window stated. Two measurement studies extend the picture. Following the matter of a claim, the paper tracks its images: exact images do not cross channels in the Viz hash archive, near-duplicate hashes at loose thresholds group template relatives rather than copies, and in Newsmix copy clusters captions travel verbatim (96.1% byte-identical) while media are shed instead of captions rewritten. Auditing the judge, it finds the corpus\'s automated factuality score predicts institutional form – official status, category, the scoring model – but no measured reliability behaviour, and the editorial rating columns are empty for all 885 sources. The sober conclusion throughout: the corpus can show how claims move, who repeats whom and what kind of channel presents itself, but it cannot by itself decide whether a claim is false; that still needs external verification.',
 		tags: [
 			'misinformation',
 			'propagation',
@@ -112,47 +112,35 @@ export const PAPERS: Paper[] = [
 			'media recycling',
 			'corrections',
 			'casebook',
-			'lifecycle'
+			'lifecycle',
+			'image provenance',
+			'perceptual hashing',
+			'caption drift',
+			'reliability scoring',
+			'calibration'
 		]
 	},
 	{
-		slug: 'zombie',
-		file: 'zombie.pdf',
-		title: 'Zombie audiences',
+		slug: 'audience',
+		file: 'audience.pdf',
+		title: "The audience that isn't there",
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 6,
+		pages: 10,
 		summary:
-			'Subscriber counts vs realised reach across 637 active channels, plus a 90/9/1 test on the MNChat group.',
+			"Subscriber counts vs realised reach, the 90/9/1 participation test in MNChat, and an audit of the collector's own coverage – claimed numbers against observed ones.",
 		abstract:
-			'A subscriber count is a stock, not an audience. This paper measures how many of the people a Telegram news channel claims actually show up, using 885 tracked sources and 30 days of engagement readings: the median active channel reaches 9.6% of its subscribers per post within 24 hours, and a quarter reach under 5%. It then tests the 90/9/1 participation rule on the MNChat discussion group, where the top 1% of authors write 62.8% of all messages. A low view ratio alone does not prove a bought or dead audience, but it does prove that subscriber counts cannot be read as reach.',
+			'A subscriber count is a stock, not an audience – and a catalogue count is a stock, not a collection. This paper puts claimed numbers next to observed ones for the Newsmix corpus. Among 637 active channels, the median post reaches 9.6% of the subscriber count within 24 hours, and a quarter of active channels reach under 5%. Per 1,000 views the typical post earns about 17 reactions and 3 forwards. Inside the MNChat discussion group, the top 1% of authors write 62.8% of all messages and the bottom 90% write 6.9% – participation inequality far steeper than the 90/9/1 rule suggests. The collection itself shows the same pattern: of 885 catalogued sources only 394 are currently wanted and 746 posted within 30 days; 213 of 854 backfills were still incomplete on the morning of 14 December, holding 55.0% of recorded backfill posts; invite-only channels are invisible by construction; and image coverage extends to two channels. The reporting rule that spans both halves: every claimed number needs its observed denominator stated next to it.',
 		tags: [
 			'audience measurement',
 			'subscriber counts',
 			'view ratio',
 			'participation inequality',
 			'90/9/1 rule',
-			'engagement funnel'
-		]
-	},
-	{
-		slug: 'same-photo',
-		file: 'samephoto.pdf',
-		title: 'Same photo, different caption',
-		kind: 'Research paper',
-		date: 'December 2026',
-		pages: 5,
-		summary:
-			'Image reuse and caption drift measured two ways: perceptual hashes in Viz and copy clusters in Newsmix.',
-		abstract:
-			'When a photograph spreads across Telegram channels, does its caption travel with it, or does each channel reframe the same image in its own words? The Viz media archive (1,577 perceptual hashes) contains not a single exact image shared by two channels, and its near-duplicate clusters are mostly within-channel reposts and meme templates. Newsmix copy clusters show the forwarded-news regime: in 1,284 clusters where at least two posts carry the image, 96.1% of later copies reproduce the first caption byte-for-byte. Genuine recaptioning exists but is the exception; media dropping and punctuation-level noise are far more common.',
-		tags: [
-			'image reuse',
-			'perceptual hashing',
-			'dHash',
-			'caption drift',
-			'media provenance',
-			'memes'
+			'corpus bias',
+			'coverage audit',
+			'backfill',
+			'missing data'
 		]
 	},
 	{
@@ -161,52 +149,21 @@ export const PAPERS: Paper[] = [
 		title: 'Retrieval over a war corpus',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 5,
+		pages: 6,
 		summary:
-			'BM25 and TF-IDF baselines for copy-finding over 146,531 posts, and what they imply for the embedding stack.',
+			'BM25 and TF-IDF baselines for copy-finding over 146,531 posts – recall at depth, failure distribution and cost – and what they imply for the embedding stack.',
 		abstract:
-			'Before paying for embeddings, it is worth asking what plain lexical methods already achieve on this corpus. We index 146,531 posts and evaluate BM25 and TF-IDF cosine on 300 copy clusters. Copy-finding turns out to be solved: with a full-text query both methods reach Recall@10 of 1.000, and BM25 degrades more gracefully under realistic query damage (MRR 0.89 vs 0.85 at 50% keywords). The evaluation is a silver standard over verbatim copies, so its message is about the bar dense retrieval must clear: embeddings must justify themselves on paraphrase, questions and cross-language matching, not on finding copies.',
+			'Before paying for embeddings, it is worth asking what plain lexical methods already achieve on this corpus. We index 146,531 posts and evaluate BM25 and TF-IDF cosine on 300 copy clusters. Copy-finding turns out to be solved: with a full-text query both methods reach Recall@10 of 1.000, and BM25 degrades more gracefully under realistic query damage (MRR 0.89 vs 0.85 at 50% keywords). The failures are concentrated in a few hard queries – the median query is retrieved perfectly under every variant – and the whole evaluation, index plus 3,000 queries, took 119.2 seconds. The evaluation is a silver standard over verbatim copies, so its message is about the bar dense retrieval must clear: embeddings must justify themselves on paraphrase, questions and cross-language matching, not on finding copies.',
 		tags: ['information retrieval', 'BM25', 'TF-IDF', 'copy-finding', 'evaluation', 'multilingual']
-	},
-	{
-		slug: 'blind-spots',
-		file: 'blindspots.pdf',
-		title: "The collector's blind spots",
-		kind: 'Research paper',
-		date: 'December 2026',
-		pages: 5,
-		summary:
-			'An audit of the collection itself: catalogue vs wanted vs observed, incomplete backfills, unjoinable channels.',
-		abstract:
-			'Every other paper in this series reports measurements over the Newsmix collection; this one audits the collection itself. The catalogue holds 885 sources, but only 394 are currently wanted by the collector, 856 have posts ever, and 746 posted within 30 days. Around that core sit further blind spots: 227 of 854 backfills incomplete (3.6 million posts still missing), invite-only channels that cannot be joined at all, empty source-level language and category fields, and media sightings from just two channels. The reporting rule that follows: every number needs its denominator stated next to it.',
-		tags: [
-			'data collection',
-			'corpus bias',
-			'coverage audit',
-			'backfill',
-			'Telegram',
-			'missing data'
-		]
-	},
-	{
-		slug: 'reliability',
-		file: 'reliability.pdf',
-		title: 'Does the reliability score predict anything?',
-		kind: 'Research paper',
-		date: 'December 2026',
-		pages: 4,
-		summary:
-			'A calibration audit: the editorial rating is empty for all 885 sources, and the automated score tracks genre, not behaviour.',
-		abstract:
-			'Newsmix carries an editorial rating and an automated factuality score (1–5). The editorial columns are empty for all 885 sources. The automated score exists for 59 channels and shows no significant association with corroboration, sourcing, view ratio, engagement quality or edits and deletions. What it does track is institutional form: 50% of channels scored 4–5 are official, against 10% of channels scored 2–3, and the three scoring models disagree in distribution. The score currently predicts what kind of channel this is, not how its posts behave.',
-		tags: [
-			'reliability scoring',
-			'factuality',
-			'calibration',
-			'measurement validity',
-			'channel classification'
-		]
 	}
 ];
+
+/** Papers merged into longer ones in December 2026: old slug -> current slug (permanent redirect). */
+export const PAPER_REDIRECTS: Record<string, string> = {
+	zombie: 'audience',
+	'blind-spots': 'audience',
+	'same-photo': 'fakenews',
+	reliability: 'fakenews'
+};
 
 export const paperBySlug = (slug: string) => PAPERS.find((paper) => paper.slug === slug);

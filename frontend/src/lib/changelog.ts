@@ -66,6 +66,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'fixed',
 				text: 'Deliver photo and video posts to the regional channels instead of dropping them'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Merge the ten research papers into seven longer ones, with new long papers on verifying claims and on audiences'
 			}
 		]
 	},
