@@ -50,6 +50,16 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-14',
+		changes: [
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Publish posts to the regional channels in German translation again, including photo and video captions'
+			}
+		]
+	},
+	{
 		date: '2026-12-13',
 		changes: [
 			{
