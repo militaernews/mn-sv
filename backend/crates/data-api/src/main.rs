@@ -6,6 +6,7 @@ mod engagement;
 mod fwd;
 mod insights;
 mod newsmix;
+mod respcache;
 mod routes;
 mod settings;
 mod users;
@@ -110,6 +111,7 @@ async fn main() -> anyhow::Result<()> {
     let qdrant = std::env::var("QDRANT_URL").ok().filter(|value| !value.trim().is_empty());
     let state = Arc::new(AppState { config, pool, llm, qdrant });
     insights::spawn_refresh(state.clone());
+    newsmix::spawn_warm(state.clone());
     analysis::spawn(state.clone());
     mn_core::http::serve(app(state), port).await
 }

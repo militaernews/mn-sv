@@ -12,7 +12,7 @@ use sqlx::Row;
 
 use crate::dbutil::{self, ApiResult, Param, Rows};
 use crate::dbutil::{all, execute};
-use crate::{engagement, insights, AppState};
+use crate::{engagement, insights, respcache, AppState};
 use mn_core::http;
 
 type Params = HashMap<String, String>;
@@ -350,6 +350,37 @@ pub async fn talking_points(state: &AppState, region: &str) -> ApiResult<Respons
 }
 
 pub async fn get(Path(path): Path<String>, Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
+    let full = format!("/newsmix/{path}");
+    // The heavy aggregates behind the stats page are cached and refreshed in the background.
+    if let Some(ttl) = respcache::ttl(&full, &query) {
+        let key = respcache::key(&full, &query);
+        let (again, query_again, state_again) = (path.clone(), query.clone(), state.clone());
+        return respcache::serve(key, ttl, route(path, query, state), move || route(again, query_again, state_again)).await;
+    }
+    route(path, query, state).await
+}
+
+/// The views a visitor of the stats page asks for first, kept warm in the cache.
+pub fn spawn_warm(state: Arc<AppState>) {
+    tokio::spawn(async move {
+        let views: [(&str, &[(&str, &str)]); 3] = [
+            ("history", &[]),
+            ("overview", &[("days", "30")]),
+            ("engagement", &[]),
+        ];
+        let mut tick = tokio::time::interval(std::time::Duration::from_secs(25 * 60));
+        loop {
+            tick.tick().await;
+            for (path, params) in views {
+                let query: Params = params.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+                let key = respcache::key(&format!("/newsmix/{path}"), &query);
+                respcache::warm(&key, route(path.to_string(), query, state.clone())).await;
+            }
+        }
+    });
+}
+
+async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<Response> {
     let route = format!("/newsmix/{path}");
     match route.as_str() {
         "/newsmix/sources" => {

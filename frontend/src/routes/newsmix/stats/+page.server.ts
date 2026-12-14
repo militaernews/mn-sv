@@ -31,7 +31,9 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const range = rangeFrom(url.searchParams.get('range'), plan);
 	const days = RANGE_DAYS[range];
 	const historyWindow = historyRangeFrom(url.searchParams.get('history'));
-	const [engagement, months] = await Promise.all([ranking(), history(historyWindow)]);
+	// Not awaited: SvelteKit streams them, so the page shows before the slow queries finish.
+	const engagement = ranking();
+	const months = history(historyWindow);
 	try {
 		const figures = await cached(`newsmix:overview:${days}`, { ttlMs: 600_000 }, () =>
 			overview(days)

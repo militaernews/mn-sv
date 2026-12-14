@@ -149,9 +149,30 @@
 		descending: true
 	});
 	let engagementAll = $state(false);
+	/** The ranking and the history arrive after the page: they are the slow queries. */
+	type Ranking = Awaited<PageProps['data']['engagement']>;
+	type History = Awaited<PageProps['data']['history']>;
+	let engagement = $state<Ranking | null>(null);
+	let history = $state<History | undefined>(undefined);
+	$effect(() => {
+		const pending = data.engagement;
+		let live = true;
+		void pending.then((value) => {
+			if (live) engagement = value;
+		});
+		return () => (live = false);
+	});
+	$effect(() => {
+		const pending = data.history;
+		let live = true;
+		void pending.then((value) => {
+			if (live) history = value;
+		});
+		return () => (live = false);
+	});
 	const engagementRows = $derived.by(() => {
 		const { key, descending } = engagementSort;
-		const rows = [...data.engagement.channels].sort((a, b) => {
+		const rows = [...(engagement?.channels ?? [])].sort((a, b) => {
 			// Missing figures always go last.
 			const x = a[key];
 			const y = b[key];
@@ -442,10 +463,12 @@
 		{/if}
 	</section>
 
-	{#if data.history}
+	{#if history === undefined}
+		<div class="tg-panel mt-3 h-44 animate-pulse sm:mt-4" aria-hidden="true"></div>
+	{:else if history}
 		<div class="mt-3 sm:mt-4">
 			<HistoryStrip
-				months={data.history}
+				months={history}
 				range={data.historyRange}
 				onrange={(range: HistoryRange) => setParam('history', range)}
 			/>
@@ -533,9 +556,11 @@
 	<section class="tg-panel mt-3 p-4 sm:mt-4" aria-labelledby="stats-engagement">
 		<h2 id="stats-engagement" class="text-lg font-bold">{m.statsEngagement()}</h2>
 		<p class="mt-1 text-xs text-base-content/60">
-			{m.statsEngagementText({ days: data.engagement.days })}
+			{m.statsEngagementText({ days: engagement?.days ?? 30 })}
 		</p>
-		{#if data.engagement.channels.length}
+		{#if !engagement}
+			<div class="mt-3 h-48 animate-pulse rounded-lg bg-base-200" aria-hidden="true"></div>
+		{:else if engagement.channels.length}
 			<!-- The scrollable region must be focusable so keyboard users can scroll it. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div
@@ -546,7 +571,7 @@
 			>
 				<table class="table min-w-md table-xs sm:table-sm">
 					<caption id="stats-engagement-caption" class="sr-only">
-						{m.statsEngagementCaption({ days: data.engagement.days })}
+						{m.statsEngagementCaption({ days: engagement.days })}
 					</caption>
 					<thead>
 						<tr>
@@ -606,7 +631,7 @@
 					</tbody>
 				</table>
 			</div>
-			{#if data.engagement.channels.length > ENGAGEMENT_TOP}
+			{#if engagement.channels.length > ENGAGEMENT_TOP}
 				<button
 					type="button"
 					class="btn mt-2 btn-ghost btn-sm"
@@ -615,7 +640,7 @@
 				>
 					{engagementAll
 						? m.statsShowFewer()
-						: m.statsShowAll({ count: full(data.engagement.channels.length, locale) })}
+						: m.statsShowAll({ count: full(engagement.channels.length, locale) })}
 				</button>
 			{/if}
 		{:else}
