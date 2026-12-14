@@ -78,6 +78,7 @@ fn base() -> Vec<Tool> { vec![
                 "paper": {"type": "string", "maxLength": 40},
                 "watermark": {"type": "string", "maxLength": 40},
                 "theme": {"type": "string", "enum": ["dark", "light"]},
+                "source": {"type": "string", "maxLength": 80},
                 "type": {"type": "string", "enum": ["bar", "line"]},
                 "labels": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"type": "string"}},
                 "series": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object"}},
@@ -292,6 +293,11 @@ fn chart_svg(args: &Value) -> String {
         parts.push(format!("<text x=\"{}\" y=\"{}\" font-family=\"Noto Sans, sans-serif\" font-size=\"20\" fill=\"{ink}\">{}</text>",
             x + 32.0, height - 26, esc(name)));
     }
+    // Optional source line, small in the bottom right corner below the legend.
+    if let Some(source) = args.get("source").and_then(Value::as_str).filter(|source| !source.is_empty()) {
+        parts.push(format!("<text x=\"{}\" y=\"{}\" text-anchor=\"end\" font-family=\"Noto Sans, sans-serif\" font-size=\"14\" fill=\"{muted}\">{}</text>",
+            width - 24, height - 10, esc(source)));
+    }
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\">{}</svg>", parts.join(""))
 }
 
@@ -341,6 +347,17 @@ mod tests {
         let mut hidden = base;
         hidden["watermark"] = json!("");
         assert!(!chart_svg(&hidden).contains("MILITÄRNEWS"));
+    }
+
+    #[test]
+    fn chart_source_sits_small_bottom_right() {
+        let svg = chart_svg(&json!({"title": "Test", "type": "bar", "source": "Quelle: MNChat-Archiv",
+            "labels": ["a"], "series": [{"name": "s", "values": [1]}]}));
+        assert!(svg.contains(">Quelle: MNChat-Archiv</text>"));
+        assert!(svg.contains("font-size=\"14\""));
+        let plain = chart_svg(&json!({"title": "Test", "type": "bar",
+            "labels": ["a"], "series": [{"name": "s", "values": [1]}]}));
+        assert!(!plain.contains("Quelle:"));
     }
 
     #[test]
