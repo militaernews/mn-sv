@@ -113,7 +113,7 @@ Creates a bar or line chart in the MilitärNews style and returns it as an SVG d
 - `paper` is an optional publication name in the top left corner (up to 40 characters).
 - The MilitärNews watermark sits in the top right; `watermark` replaces its text (up to 40 characters), an empty value hides it.
 - `theme`: `dark` (default, the MilitärNews look) or `light` (white paper with dark ink for print and PDF).
-- `source`: source line in small print at the bottom right (e.g. `@MNChat`).
+- `source`: source line in small print at the bottom right (e.g. `Source: https://t.me/mnchat`).
 
 ### `mcp_usage`
 

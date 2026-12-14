@@ -351,9 +351,9 @@ mod tests {
 
     #[test]
     fn chart_source_sits_small_bottom_right() {
-        let svg = chart_svg(&json!({"title": "Test", "type": "bar", "source": "@MNChat",
+        let svg = chart_svg(&json!({"title": "Test", "type": "bar", "source": "Quelle: https://t.me/mnchat",
             "labels": ["a"], "series": [{"name": "s", "values": [1]}]}));
-        assert!(svg.contains(">@MNChat</text>"));
+        assert!(svg.contains(">Quelle: https://t.me/mnchat</text>"));
         assert!(svg.contains("font-size=\"14\""));
         let plain = chart_svg(&json!({"title": "Test", "type": "bar",
             "labels": ["a"], "series": [{"name": "s", "values": [1]}]}));
