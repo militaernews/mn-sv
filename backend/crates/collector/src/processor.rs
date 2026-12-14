@@ -105,6 +105,8 @@ pub trait Effects: Deliverer {
     fn replied(&self, backup: i32) -> impl Future<Output = Option<Replied>>;
     /// Remember a delivered post.
     fn record(&self, post: PostRecord) -> impl Future<Output = Result<()>>;
+    /// The backup channel (Bot API id) that media is copied from.
+    fn backup_channel(&self) -> i64;
 
     // ── Model and extensions ────────────────────────────────────────────────
     /// Translate a post to German; an error means no provider produced a
@@ -296,7 +298,7 @@ async fn post<E: Effects>(effects: &E, message: &BackupMessage, source: Option<S
         message.album_ids.clone()
     };
     let ready = pipeline::ready(method, formatted.clone(), backup_ids);
-    let target = Target { destination, backup: i64::from(message.id), reply_to };
+    let target = Target { destination, backup: effects.backup_channel(), reply_to };
     let Ok(message_id) = deliver(effects, &ready, target).await else {
         return Outcome::Dropped(Drop::Failed);
     };
@@ -409,6 +411,7 @@ mod tests {
         fail_delivery: bool,
         translated: Option<String>,
         translate_error: bool,
+        backup_channel: i64,
     }
 
     impl Deliverer for Fake {
@@ -497,6 +500,9 @@ mod tests {
             self.records.lock().unwrap().push(post);
             Ok(())
         }
+        fn backup_channel(&self) -> i64 {
+            self.backup_channel
+        }
         async fn translate(&self, text: &str) -> Result<String> {
             if self.translate_error {
                 anyhow::bail!("all translation providers failed");
@@ -570,6 +576,7 @@ mod tests {
         Fake {
             source: Some(source()),
             destinations: HashMap::from([("ukraine".to_string(), 9)]),
+            backup_channel: 42,
             ..Fake::default()
         }
     }
@@ -625,7 +632,7 @@ mod tests {
             ..message()
         };
         process(&fake, &message).await;
-        assert_eq!(calls(&fake), vec!["copy 5 from 10 [10] caption-start reply=None"]);
+        assert_eq!(calls(&fake), vec!["copy 5 from 42 [10] caption-start reply=None"]);
     }
 
     #[tokio::test]
@@ -638,7 +645,7 @@ mod tests {
             ..message()
         };
         process(&fake, &message).await;
-        assert_eq!(calls(&fake), vec!["copy 5 from 10 [11, 12] caption-start reply=None"]);
+        assert_eq!(calls(&fake), vec!["copy 5 from 42 [11, 12] caption-start reply=None"]);
     }
 
     #[tokio::test]

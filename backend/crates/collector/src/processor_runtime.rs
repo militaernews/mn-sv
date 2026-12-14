@@ -261,6 +261,10 @@ impl Effects for Runtime {
         Ok(Some(Delivered { destination, message_id, text: formatted }))
     }
 
+    fn backup_channel(&self) -> i64 {
+        self.app.settings.backup_channel
+    }
+
     fn giveaway_destination(&self) -> Option<i64> {
         self.app.settings.giveaway_destination
     }
