@@ -56,6 +56,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'fixed',
 				text: 'Publish posts to the regional channels in German translation again, including photo and video captions'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Deliver photo and video posts to the regional channels instead of dropping them'
 			}
 		]
 	},
