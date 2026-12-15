@@ -64,13 +64,37 @@ describe('newsmix channel index', () => {
 			category: null,
 			official: false,
 			cited: 5,
-			posts: 0
+			posts: 0,
+			subscribers: null
 		});
 		expect(JSON.stringify(index.entries.map((entry) => entry.summary))).not.toMatch(
 			/Hidden|rating/
 		);
 		expect(index.byId.get(4)!.summary.name).toBe('Shown Name');
 		expect(index.regions[0]).toEqual({ value: '🇺🇦', count: 2 });
+	});
+
+	test('takes the latest logged subscriber count from the network signals', () => {
+		const withSignals = buildIndex([row(9, 'Big Channel', { username: 'big' })], {
+			channels: [],
+			edges: [],
+			stats: [],
+			signals: [
+				{
+					channelId: 9,
+					posts: 12,
+					corroborated: 0,
+					sourced: 3,
+					windowDays: 14,
+					computedAt: 1_797_000_000,
+					subscribers: 12_345,
+					postsPerDay: null,
+					forwardShare: null,
+					lastPostAt: null
+				}
+			]
+		});
+		expect(withSignals.byId.get(9)!.summary.subscribers).toBe(12_345);
 	});
 
 	test('counts and filters a channel under each of its countries', () => {
