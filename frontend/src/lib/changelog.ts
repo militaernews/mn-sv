@@ -86,6 +86,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Intel is a proper dashboard now: the world map up top, activity and figures next to it, and the country monitor, channel ranking and latest reports side by side'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'SocMed has a new look: a clearer header, quick search and the tool finder side by side, and tidier tool pages'
 			}
 		]
 	},

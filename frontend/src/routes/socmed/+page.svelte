@@ -142,36 +142,28 @@
 	}
 </script>
 
-<svelte:window onkeydown={onKeydown} />
-
 {#key localeState.value}
 	<SeoHead title={m.socmedTitle()} description={m.socmedText()} path="/socmed" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 sm:px-6 sm:py-10">
-		<header class="max-w-2xl" use:reveal={{ y: 18 }}>
-			<ToolLogo id="socmed" />
-			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-9 pb-16 sm:px-6">
+		<header class="max-w-2xl">
+			<p class="s-eyebrow">OSINT · {m.socmedTitle()}</p>
+			<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
 				{m.socmedTitle()}
 			</h1>
-			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.socmedText()}</p>
+			<p class="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">{m.socmedText()}</p>
 			<p class="mt-2 text-xs font-semibold text-[var(--muted)] tabular-nums">
 				{m.socmedStats({ tools: String(totalTools), pages: String(pages.length) })}
 			</p>
 		</header>
 
-		<div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-			<section
-				aria-labelledby="quick-search-title"
-				class="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
-			>
-				<h2
-					id="quick-search-title"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
+		<div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+			<section class="s-card" aria-labelledby="quick-search-title">
+				<h2 id="quick-search-title" class="s-h2">
 					<IconSearch class="size-5 text-[var(--accent)]" aria-hidden="true" />
 					{m.socmedSearchTitle()}
 				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.socmedSearchText()}</p>
+				<p class="s-sub">{m.socmedSearchText()}</p>
 				<form
 					class="mt-4 flex flex-col gap-3"
 					onsubmit={(event) => {
@@ -181,17 +173,10 @@
 				>
 					<fieldset class="min-w-0">
 						<legend class="sr-only">{m.socmedPlatform()}</legend>
-						<div
-							class="-mx-1 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
-						>
+						<div class="s-chips">
 							{#each QUICK_PLATFORMS as item (item.id)}
 								{@const PlatformIcon = PLATFORM_ICON[item.id] ?? IconGlobe}
-								<label
-									class="relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent)] {platform ===
-									item.id
-										? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-										: 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]'}"
-								>
+								<label class="s-chip" class:is-on={platform === item.id}>
 									<input
 										type="radio"
 										name="platform"
@@ -206,9 +191,7 @@
 							{/each}
 						</div>
 					</fieldset>
-					<div
-						class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-1 sm:rounded-full sm:border sm:border-[var(--line)] sm:bg-[var(--bg-2)] sm:py-1 sm:pr-1 sm:pl-4 sm:focus-within:border-[var(--accent)]"
-					>
+					<div class="s-search-row">
 						<label class="sr-only" for="quick-term">{m.socmedSearchPlaceholder()}</label>
 						<input
 							id="quick-term"
@@ -217,12 +200,9 @@
 							required
 							enterkeyhint="search"
 							placeholder={m.socmedSearchPlaceholder()}
-							class="input h-11 w-full rounded-full border-[var(--line)] bg-[var(--bg-2)] sm:h-9 sm:border-0 sm:bg-transparent sm:px-0 sm:focus:outline-none"
+							class="s-search-input"
 						/>
-						<button
-							type="submit"
-							class="btn min-h-11 rounded-full border-none bg-[var(--accent)] px-5 text-[var(--accent-ink)] hover:brightness-110 sm:min-h-9"
-						>
+						<button type="submit" class="s-search-button">
 							<IconSearch class="size-4" aria-hidden="true" />
 							{m.socmedSearch()}
 							<span class="sr-only">({m.socmedNewTab()})</span>
@@ -231,18 +211,12 @@
 				</form>
 			</section>
 
-			<section
-				aria-labelledby="finder-title"
-				class="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm"
-			>
-				<h2
-					id="finder-title"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
+			<section class="s-card" aria-labelledby="finder-title">
+				<h2 id="finder-title" class="s-h2">
 					<IconFilter class="size-5 text-[var(--accent)]" aria-hidden="true" />
 					{m.socmedFinderTitle()}
 				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.socmedFinderText()}</p>
+				<p class="s-sub">{m.socmedFinderText()}</p>
 				<div class="relative mt-4">
 					<label class="sr-only" for="tool-filter">{m.socmedFinderTitle()}</label>
 					<input
@@ -254,29 +228,23 @@
 						autocomplete="off"
 						aria-keyshortcuts="/"
 						placeholder={m.socmedFinderPlaceholder()}
-						class="input h-11 w-full rounded-full border-[var(--line)] bg-[var(--bg-2)] pr-10"
+						class="s-finder-input"
 					/>
 					{#if filter}
 						<button
 							type="button"
 							onclick={clearFilter}
 							aria-label={m.socmedClearFilter()}
-							class="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-[var(--muted)] hover:text-[var(--accent)]"
+							class="s-finder-clear"
 						>
 							<IconX class="size-4" aria-hidden="true" />
 						</button>
 					{:else}
-						<kbd
-							class="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block"
-							aria-hidden="true">/</kbd
-						>
+						<kbd class="s-kbd" aria-hidden="true">/</kbd>
 					{/if}
 				</div>
 				{#if lastPage && !filtering}
-					<a
-						href={pagePath(lastPage)}
-						class="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-					>
+					<a href={pagePath(lastPage)} class="s-last">
 						<IconHistory class="size-4 text-[var(--accent)]" aria-hidden="true" />
 						{m.socmedContinue({ page: lastPage.title })}
 					</a>
@@ -284,13 +252,8 @@
 			</section>
 		</div>
 
-		<a
-			href="/socmed/converters"
-			class="mt-6 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md motion-reduce:hover:translate-y-0"
-		>
-			<span
-				class="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
-			>
+		<a href="/socmed/converters" class="s-converters">
+			<span class="s-converters-icon">
 				<IconRuler class="size-5" aria-hidden="true" />
 			</span>
 			<span class="min-w-0 flex-1">
@@ -307,14 +270,8 @@
 		{#if filtering}
 			<section class="mt-8" aria-labelledby="results-title">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<h2 id="results-title" class="text-lg font-extrabold text-[var(--strong)]">
-						{m.socmedResults({ count: hits.length })}
-					</h2>
-					<button
-						type="button"
-						class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-bold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						onclick={clearFilter}
-					>
+					<h2 id="results-title" class="s-h2">{m.socmedResults({ count: hits.length })}</h2>
+					<button type="button" class="s-clear" onclick={clearFilter}>
 						<IconX class="size-3.5" aria-hidden="true" />
 						{m.socmedClearFilter()}
 					</button>
@@ -342,22 +299,14 @@
 						</button>
 					{/if}
 				{:else}
-					<div
-						class="mt-4 rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-8 text-center"
-					>
-						<span
-							class="mx-auto grid size-11 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
-						>
+					<div class="s-empty mt-4">
+						<span class="s-empty-icon">
 							<IconSearch class="size-5" aria-hidden="true" />
 						</span>
 						<p class="mt-3 text-sm text-[var(--muted)]">
 							{m.socmedNoResults({ query: filter.trim() })}
 						</p>
-						<button
-							type="button"
-							class="btn btn-outline btn-sm mt-3 min-h-11 rounded-full"
-							onclick={clearFilter}
-						>
+						<button type="button" class="s-clear mt-3" onclick={clearFilter}>
 							{m.socmedClearFilter()}
 						</button>
 					</div>
@@ -365,33 +314,26 @@
 			</section>
 		{:else}
 			<section class="mt-8" aria-labelledby="pages-title">
-				<h2 id="pages-title" class="text-lg font-extrabold text-[var(--strong)]">
-					{m.socmedPages()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.socmedPagesText()}</p>
+				<h2 id="pages-title" class="s-h2">{m.socmedPages()}</h2>
+				<p class="s-sub">{m.socmedPagesText()}</p>
 				{#each groups as group (group.id)}
 					<div class="mt-6">
-						<h3
-							class="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
-						>
+						<h3 class="s-group">
 							{group.label}
-							<span
-								class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[0.65rem] font-extrabold tabular-nums"
+							<span class="s-group-count"
 								>{group.pages.reduce((sum, item) => sum + toolCount(item), 0)}</span
 							>
 							<span class="h-px flex-1 bg-[var(--line)]" aria-hidden="true"></span>
 						</h3>
-						<ul class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<ul class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
 							{#each group.pages as item, index (item.id)}
 								<li use:reveal={{ y: 14, delay: Math.min(index * 40, 200) }}>
 									<a
 										href={pagePath(item)}
 										data-sveltekit-preload-code="viewport"
-										class="group flex h-full min-h-16 items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md motion-reduce:hover:translate-y-0"
+										class="s-page group"
 									>
-										<span
-											class="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
-										>
+										<span class="s-page-icon">
 											<PageIcon page={item} />
 										</span>
 										<span class="min-w-0 flex-1">
@@ -419,3 +361,325 @@
 		{/if}
 	</main>
 {/key}
+
+<style>
+	.s-eyebrow {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.s-card {
+		min-width: 0;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1.15rem 1.25rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	.s-h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 1.05rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.s-sub {
+		margin-top: 0.25rem;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.s-chips {
+		display: flex;
+		gap: 0.375rem;
+		overflow-x: auto;
+		padding-bottom: 0.25rem;
+		scrollbar-width: none;
+	}
+	.s-chips::-webkit-scrollbar {
+		display: none;
+	}
+	.s-chip {
+		position: relative;
+		display: inline-flex;
+		flex-shrink: 0;
+		cursor: pointer;
+		align-items: center;
+		gap: 0.375rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0.375rem 0.75rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.s-chip:hover {
+		border-color: var(--accent);
+	}
+	.s-chip.is-on {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.s-chip:has(:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.s-search-row {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+	.s-search-input {
+		height: 2.75rem;
+		width: 100%;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0 1rem;
+		font-size: 0.9rem;
+		color: var(--ink);
+	}
+	.s-search-input:focus {
+		border-color: var(--accent);
+		outline: none;
+	}
+	.s-search-button {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		background: var(--accent);
+		padding: 0 1.25rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--accent-ink);
+	}
+	.s-search-button:hover {
+		filter: brightness(1.08);
+	}
+	.s-finder-input {
+		height: 2.75rem;
+		width: 100%;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0 2.5rem;
+		font-size: 0.9rem;
+		color: var(--ink);
+	}
+	.s-finder-input:focus {
+		border-color: var(--accent);
+		outline: none;
+	}
+	.s-finder-clear {
+		position: absolute;
+		top: 50%;
+		right: 0.375rem;
+		display: grid;
+		width: 2rem;
+		height: 2rem;
+		transform: translateY(-50%);
+		place-items: center;
+		border-radius: 999px;
+		color: var(--muted);
+	}
+	.s-finder-clear:hover {
+		color: var(--accent);
+	}
+	.s-kbd {
+		pointer-events: none;
+		position: absolute;
+		top: 50%;
+		right: 0.75rem;
+		transform: translateY(-50%);
+		border-radius: 0.375rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.1rem 0.375rem;
+		font-size: 0.65rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.s-last {
+		margin-top: 0.75rem;
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0 1rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--ink);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.s-last:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.s-converters {
+		margin-top: 1rem;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		border-radius: 1rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.9rem 1.1rem;
+		transition:
+			border-color 150ms ease,
+			transform 150ms ease,
+			box-shadow 150ms ease;
+	}
+	.s-converters:hover {
+		transform: translateY(-1px);
+		border-color: var(--accent);
+		box-shadow: 0 8px 20px -14px rgb(0 0 0 / 0.4);
+	}
+	.s-converters-icon {
+		display: grid;
+		width: 2.5rem;
+		height: 2.5rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.s-clear {
+		display: inline-flex;
+		min-height: 2.25rem;
+		align-items: center;
+		gap: 0.375rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0 0.75rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.s-clear:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.s-empty {
+		border-radius: 1rem;
+		border: 1px dashed var(--line);
+		background: var(--card);
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+	.s-empty-icon {
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin: 0 auto;
+		place-items: center;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.s-group {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.s-group-count {
+		border-radius: 999px;
+		background: var(--accent-soft);
+		padding: 0 0.4rem;
+		font-size: 0.65rem;
+		font-weight: 800;
+		color: var(--accent);
+		font-variant-numeric: tabular-nums;
+	}
+	.s-page {
+		display: flex;
+		height: 100%;
+		min-height: 4rem;
+		align-items: center;
+		gap: 0.75rem;
+		border-radius: 1rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 1rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+		transition:
+			transform 150ms ease,
+			border-color 150ms ease,
+			box-shadow 150ms ease;
+	}
+	.s-page:hover {
+		transform: translateY(-2px);
+		border-color: var(--accent);
+		box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.5);
+	}
+	.s-page-icon {
+		display: grid;
+		width: 2.5rem;
+		height: 2.5rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	@media (min-width: 40rem) {
+		.s-search-row {
+			flex-direction: row;
+			align-items: center;
+			gap: 0.25rem;
+			border-radius: 999px;
+			border: 1px solid var(--line);
+			background: var(--bg-2);
+			padding: 0.25rem 0.25rem 0.25rem 1rem;
+		}
+		.s-search-input {
+			height: 2.25rem;
+			border: 0;
+			background: transparent;
+			padding: 0;
+		}
+		.s-search-button {
+			min-height: 2.25rem;
+		}
+		.s-chips {
+			flex-wrap: wrap;
+			overflow: visible;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.s-chip,
+		.s-page,
+		.s-converters,
+		.s-last,
+		.s-clear {
+			transition: none;
+		}
+		.s-page:hover,
+		.s-converters:hover {
+			transform: none;
+		}
+	}
+</style>

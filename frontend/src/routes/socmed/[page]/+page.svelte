@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconExternal from '~icons/lucide/external-link';
 	import IconFilter from '~icons/lucide/filter';
 	import IconEraser from '~icons/lucide/eraser';
@@ -62,8 +63,22 @@
 		path={pagePath(data.page)}
 	/>
 
-	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<h1 class="sr-only">{data.page.title}</h1>
+	<main class="mx-auto w-full max-w-5xl min-w-0 px-4 pt-9 pb-16 sm:px-6">
+		<a class="s-back" href="/socmed">
+			<IconArrowLeft class="size-4" aria-hidden="true" />
+			{m.socmedAllPages()}
+		</a>
+
+		<header class="mt-3 flex flex-wrap items-end justify-between gap-3">
+			<div class="min-w-0">
+				<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
+					{data.page.title}
+				</h1>
+				<p class="mt-1 text-sm text-[var(--muted)] tabular-nums">
+					{m.socmedToolCount({ count: total })}
+				</p>
+			</div>
+		</header>
 
 		{#if data.page.intro}
 			<details class="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-5 py-1">
@@ -81,7 +96,7 @@
 
 		{#if total > 0}
 			<div
-				class="mt-4 flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center"
+				class="mt-4 flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 sm:flex-row sm:items-center"
 			>
 				<div class="relative flex-1">
 					<IconFilter
@@ -118,12 +133,9 @@
 					<ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
 						{#each sections as section (section.sectionIndex)}
 							<li>
-								<a
-									href="#section-{section.sectionIndex}"
-									class="inline-flex min-h-11 items-center rounded-full border border-[var(--line)] px-4 text-sm font-semibold whitespace-nowrap text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-								>
+								<a href="#section-{section.sectionIndex}" class="s-section-chip">
 									{section.title}
-									<span class="ml-1.5 text-xs opacity-70">{section.tools.length}</span>
+									<span class="text-xs opacity-70 tabular-nums">{section.tools.length}</span>
 								</a>
 							</li>
 						{/each}
@@ -139,7 +151,7 @@
 		{#each sections as section (section.sectionIndex)}
 			<section
 				id="section-{section.sectionIndex}"
-				class="mt-6 scroll-mt-20"
+				class="mt-7 scroll-mt-20"
 				aria-labelledby="section-{section.sectionIndex}-title"
 			>
 				<div class="flex items-baseline justify-between gap-3">
@@ -149,7 +161,7 @@
 					>
 						{section.title}
 					</h2>
-					<span class="text-xs text-[var(--muted)]">
+					<span class="text-xs text-[var(--muted)] tabular-nums">
 						{m.socmedToolCount({ count: section.tools.length })}
 					</span>
 				</div>
@@ -165,7 +177,7 @@
 			</section>
 		{:else}
 			<div
-				class="mt-6 rounded-2xl border border-dashed border-[var(--line)] p-6 text-sm text-[var(--muted)]"
+				class="mt-6 rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
 			>
 				{#if total > 0}
 					<p>{m.socmedNoResults({ query: filter.trim() })}</p>
@@ -186,17 +198,17 @@
 			</div>
 		{/each}
 
-		<nav class="mt-10" aria-labelledby="other-pages-title">
-			<h2 id="other-pages-title" class="text-sm font-bold text-[var(--muted)]">
+		<nav class="mt-10 border-t border-[var(--line)] pt-6" aria-labelledby="other-pages-title">
+			<h2
+				id="other-pages-title"
+				class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+			>
 				{m.socmedOtherPages()}
 			</h2>
 			<ul class="mt-3 flex flex-wrap gap-2">
 				{#each data.others as other (other.id)}
 					<li>
-						<a
-							href={pagePath(other)}
-							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						>
+						<a href={pagePath(other)} class="s-other">
 							<PageIcon page={other} class="size-4 text-[var(--accent)]" />
 							{other.title}
 						</a>
@@ -219,3 +231,60 @@
 		</p>
 	</main>
 {/key}
+
+<style>
+	.s-back {
+		display: inline-flex;
+		min-height: 2.5rem;
+		align-items: center;
+		gap: 0.375rem;
+		border-radius: 999px;
+		padding: 0 0.75rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition: color 150ms ease;
+	}
+	.s-back:hover {
+		color: var(--accent);
+	}
+	.s-section-chip {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.375rem;
+		white-space: nowrap;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0 1rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--muted);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.s-section-chip:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.s-other {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0 1rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--ink);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.s-other:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+</style>
