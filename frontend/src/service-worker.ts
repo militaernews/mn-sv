@@ -7,20 +7,15 @@
 
 const worker = self as unknown as ServiceWorkerGlobalScope;
 
-const VERSION = 'mn-sv-v4';
+const VERSION = 'mn-sv-v5';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 // Pages are not precached: they change with every deploy, and a cached home page
 // kept showing an old layout. Navigations are network-first and only fall back
 // to the page cache (or the offline page) when offline.
-const SHELL = [
-	'/offline.html',
-	'/manifest.json',
-	'/favicon.png',
-	'/icon-192.png',
-	'/icon-512.png',
-	'/icon.svg'
-];
+// The 512 px icon is only referenced by the manifest (which the browser reads
+// when installing), so it is not precached: 190 kB nobody needs offline.
+const SHELL = ['/offline.html', '/manifest.json', '/favicon.png', '/icon-192.png', '/icon.svg'];
 // Only public, non-personal pages may be stored for offline use.
 const PUBLIC_PAGE =
 	/^\/(?:|about(?:\/|$)|legal(?:\/|$)|docs(?:\/|$)|changelog|settings|login|pricing|tools|brand|newsmix\/stats$)/;
