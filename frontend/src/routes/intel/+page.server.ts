@@ -1,13 +1,26 @@
 import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
-import { overview } from '#lib/server/newsmix/newsmixApi.js';
+import { latestStories, overview } from '#lib/server/newsmix/newsmixApi.js';
 
-/** Aggregated collection figures for the Intel map; no per-user data. */
+/** Answers null instead of failing the page when one aggregate is unavailable. */
+function guarded<T>(label: string, promise: Promise<T>): Promise<T | null> {
+	return promise.catch((error) => {
+		logError(label, error);
+		return null;
+	});
+}
+
+/** Aggregated collection figures for the Intel map and the cross-channel stories. */
 export const load = async () => {
-	try {
-		return { overview: await cached('newsmix:overview', { ttlMs: 600_000, swr: true }, overview) };
-	} catch (error) {
-		logError('intel page: overview', error);
-		return { overview: null };
-	}
+	const [overviewData, stories] = await Promise.all([
+		guarded(
+			'intel page: overview',
+			cached('newsmix:overview', { ttlMs: 600_000, swr: true }, overview)
+		),
+		guarded(
+			'intel page: stories',
+			cached('newsmix:stories', { ttlMs: 600_000, swr: true }, latestStories)
+		)
+	]);
+	return { overview: overviewData, stories };
 };

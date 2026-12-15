@@ -432,6 +432,12 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
             let days = one(&query, "days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(30);
             insights::overview(&state, days).await
         }
+        "/newsmix/stories" => {
+            // The same event as several channels reported it, newest first.
+            let hours = one(&query, "hours").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(24).clamp(6, 168);
+            let limit = one(&query, "limit").and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(12).clamp(1, 30);
+            crate::stories::latest(&state, hours, limit).await
+        }
         "/newsmix/talking-points" => {
             // What one country's channels talk about today and this week.
             let region = one(&query, "region").map(|value| value.trim().to_uppercase()).unwrap_or_default();

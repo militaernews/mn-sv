@@ -234,6 +234,37 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 				}
 			});
 		}
+		case '/newsmix/stories': {
+			const day = Math.floor(Date.now() / 86_400_000) * 86_400;
+			return Response.json({
+				stories: [
+					{
+						title: 'Air defence engaged over the capital overnight.',
+						firstAt: day - 3600,
+						lastAt: day - 1800,
+						channels: [
+							{
+								channelId: 42,
+								name: 'Front Report',
+								username: 'frontreport',
+								bias: 'UA',
+								messageId: 777,
+								postedAt: day - 3600
+							},
+							{
+								channelId: 43,
+								name: 'Map Watch',
+								username: null,
+								bias: 'UA',
+								messageId: 888,
+								postedAt: day - 1800
+							}
+						]
+					}
+				],
+				reports: 2
+			});
+		}
 		case '/newsmix/engagement': {
 			const channelId = Number(url.searchParams.get('channelId') || 0);
 			const day = Math.floor(Date.now() / 86_400_000) * 86_400;

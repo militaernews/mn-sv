@@ -110,6 +110,26 @@ describe('site routes', () => {
 		}
 	});
 
+	test('intel keeps rendering when the stories endpoint fails', async () => {
+		dataApi!.fail('/newsmix/stories', 500);
+		const response = await request('/intel');
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).not.toContain('Latest stories');
+		expect(html).toContain('By region');
+	});
+
+	test('intel lists cross-channel stories and links each report to its source', async () => {
+		const html = await (await request('/intel')).text();
+		expect(html).toContain('Latest stories');
+		expect(html).toContain('Air defence engaged over the capital overnight.');
+		expect(html).toContain('2 channels');
+		// A public channel opens its original post on Telegram.
+		expect(html).toContain('href="https://t.me/frontreport/777"');
+		// A channel without a handle falls back to its Newsmix page.
+		expect(html).toContain('href="/newsmix/channel/43"');
+	});
+
 	test('the profile sends signed-out visitors to the login', async () => {
 		const response = await fetch(`${origin}/profile`, { redirect: 'manual' });
 		expect(response.status).toBe(302);

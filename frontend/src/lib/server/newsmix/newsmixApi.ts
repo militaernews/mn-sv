@@ -5,6 +5,7 @@ import { backendJson } from '#lib/server/core/backend.js';
 import type { EngagementDay, EngagementFigures } from '#lib/newsmix/engagement.js';
 import type { HistoryMonth } from '#lib/newsmix/types.js';
 import type { HistoryRange } from '#lib/newsmix/history.js';
+import type { Stories } from '#lib/newsmix/stories.js';
 
 type Row = Record<string, unknown>;
 
@@ -648,6 +649,11 @@ const ranked = (rows: Row[] = []): OverviewRanked[] =>
 		bias: typeof row.bias === 'string' && row.bias ? row.bias : null,
 		posts: int(row.posts)
 	}));
+
+/** The same event as several channels reported it, newest first. */
+export async function latestStories(hours = 24, limit = 12): Promise<Stories> {
+	return call<Stories>('GET', '/newsmix/stories', { hours: String(hours), limit: String(limit) });
+}
 
 /** The aggregated Newsmix figures for the stats page. */
 export async function overview(days = 30): Promise<NewsmixOverview> {

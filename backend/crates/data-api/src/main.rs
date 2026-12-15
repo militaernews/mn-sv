@@ -9,6 +9,7 @@ mod newsmix;
 mod respcache;
 mod routes;
 mod settings;
+mod stories;
 mod users;
 mod wordcloud;
 

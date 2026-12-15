@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import IconRadio from '~icons/lucide/radio';
+	import IconNewspaper from '~icons/lucide/newspaper';
 	import IconRefresh from '~icons/lucide/refresh-cw';
 	import IconChevronRight from '~icons/lucide/chevron-right';
 	/** What Newsmix collects: a world map, the country monitor and the live feed of reports. */
@@ -16,6 +17,7 @@
 	import { full } from '#lib/newsmix/format.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { storyLink } from '#lib/newsmix/stories.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -301,6 +303,48 @@
 				</ul>
 			</section>
 
+			{#if data.stories && data.stories.stories.length}
+				<section class="mt-8" aria-labelledby="intel-stories-title">
+					<div class="flex flex-wrap items-end justify-between gap-2">
+						<div class="min-w-0">
+							<div class="flex items-center gap-2">
+								<IconNewspaper class="size-5 text-[var(--accent)]" aria-hidden="true" />
+								<h2 id="intel-stories-title" class="i-h2">{m.intelStories()}</h2>
+							</div>
+							<p class="mt-1 text-sm text-[var(--muted)]">{m.intelStoriesText()}</p>
+						</div>
+						<p class="text-xs text-[var(--muted)]">
+							{m.intelStoryReports({ count: data.stories.reports })}
+						</p>
+					</div>
+					<ul class="mt-3 grid gap-2 lg:grid-cols-2">
+						{#each data.stories.stories as story (story.firstAt + story.title)}
+							<li class="i-story">
+								<p class="text-sm leading-snug font-semibold text-[var(--strong)]">{story.title}</p>
+								<p class="mt-1 text-xs text-[var(--muted)]">
+									{m.intelStoryChannels({ count: story.channels.length })} · {when(story.firstAt)}
+								</p>
+								<div class="mt-2 flex flex-wrap gap-1.5">
+									{#each story.channels as channel (channel.channelId)}
+										<a
+											class="i-story-channel"
+											href={storyLink(channel)}
+											target={channel.username ? '_blank' : undefined}
+											rel={channel.username ? 'noreferrer' : undefined}
+										>
+											{#if regionFlag(channel.bias)}
+												<span aria-hidden="true">{regionFlag(channel.bias)}</span>
+											{/if}
+											{channel.name}
+										</a>
+									{/each}
+								</div>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+
 			<div class="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
 				<section aria-labelledby="intel-feed-title">
 					<div class="flex flex-wrap items-end justify-between gap-3">
@@ -500,6 +544,31 @@
 		font-size: 0.75rem;
 		font-weight: 700;
 		color: var(--muted);
+	}
+	.i-story {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 0.9rem 1.05rem;
+	}
+	.i-story-channel {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.15rem 0.55rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			color 150ms ease,
+			border-color 150ms ease;
+	}
+	.i-story-channel:hover {
+		color: var(--accent);
+		border-color: var(--accent);
 	}
 	.i-card {
 		border: 1px solid var(--line);

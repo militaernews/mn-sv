@@ -41,6 +41,7 @@ pub fn ttl(path: &str, query: &HashMap<String, String>) -> Option<Duration> {
     let minutes = |m: u64| Some(Duration::from_secs(m * 60));
     match path {
         "/newsmix/overview" => minutes(5),
+        "/newsmix/stories" => minutes(5),
         "/newsmix/history" => match query.get("range").map(String::as_str) {
             Some("24h") => minutes(2),
             Some("7d") | Some("30d") => minutes(10),
