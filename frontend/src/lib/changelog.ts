@@ -106,6 +106,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The citation network has a new look: a proper page header, a cleaner figures strip, and a tidier channel panel and community list'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Profile and settings are redesigned: one identity card, clearer plan, usage and invite blocks, a switch for notifications, and settings grouped into appearance, language and more'
 			}
 		]
 	},

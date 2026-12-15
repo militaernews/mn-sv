@@ -44,95 +44,79 @@
 		light: 'themeLightHint',
 		dark: 'themeDarkHint'
 	};
-	const option = 'flex gap-3 rounded-xl border px-4 py-3 text-left transition-colors';
-	const active =
-		'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--strong)] ring-1 ring-[var(--accent)]/25 shadow-sm';
-	const idle = 'border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)]/60';
 </script>
 
 {#key localeState.value}
 	<SeoHead {title} {description} path="/settings" />
 
-	<main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-		<div use:reveal={{ y: 18 }}>
-			<span
-				class="grid size-11 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]"
-			>
-				<IconSettings class="size-5" aria-hidden="true" />
-			</span>
-			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{title}
-			</h1>
+	<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+		<header class="max-w-2xl" use:reveal={{ y: 18 }}>
+			<p class="st-eyebrow">Preferences</p>
+			<h1 class="st-title">{title}</h1>
 			<p class="mt-2 text-[var(--muted)]">{description}</p>
-			<span
-				class="mt-5 block h-1 w-16 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--strong)]"
-			></span>
-		</div>
+		</header>
 
-		<div class="mt-10 grid gap-8 lg:grid-cols-2 lg:items-start">
-			<section aria-labelledby="appearance-title" use:reveal={{ y: 18, delay: 60 }}>
-				<h2
-					id="appearance-title"
-					class="flex items-center gap-2.5 text-xl font-extrabold text-[var(--strong)]"
-				>
-					<span
-						class="grid size-8 place-items-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"
-					>
-						<IconPalette class="size-4" aria-hidden="true" />
-					</span>
-					{s('settingsAppearance')}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsAppearanceText')}</p>
-				<div class="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label={s('appearance')}>
+		<div class="mt-8 grid gap-4 lg:grid-cols-2 lg:items-start">
+			<section class="st-card" aria-labelledby="appearance-title" use:reveal={{ y: 18, delay: 60 }}>
+				<div class="flex items-start gap-3">
+					<span class="st-icon"><IconPalette class="size-4" aria-hidden="true" /></span>
+					<div class="min-w-0">
+						<h2 id="appearance-title" class="st-card-title">{s('settingsAppearance')}</h2>
+						<p class="mt-0.5 text-sm text-[var(--muted)]">{s('settingsAppearanceText')}</p>
+					</div>
+				</div>
+				<div class="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label={s('appearance')}>
 					{#each THEMES as theme (theme)}
 						{@const Icon = ICON[theme]}
 						{@const chosen = prefs.theme === theme}
 						<button
 							type="button"
-							class="{option} flex-col {chosen ? active : idle}"
+							class="st-option flex-col {chosen ? 'is-on' : ''}"
 							aria-pressed={chosen}
 							onclick={() => setTheme(theme)}
 						>
 							<span
-								class="flex h-14 w-full overflow-hidden rounded-lg border border-[var(--line)]"
+								class="flex h-12 w-full overflow-hidden rounded-md border border-[var(--line)]"
 								style:background={previewOf(theme)}
 								aria-hidden="true"
 							>
-								<span class="flex flex-1 flex-col gap-1.5 p-2.5">
-									<span class="h-1.5 w-8 rounded-full" style:background={SWATCH[theme].accent}
-									></span>
+								<span class="flex flex-1 flex-col gap-1 p-2">
+									<span class="h-1 w-6 rounded-full" style:background={SWATCH[theme].accent}></span>
 									<span
-										class="h-4 w-full rounded border"
+										class="h-3 w-full rounded border"
 										style:background={SWATCH[theme].card}
 										style:border-color={SWATCH[theme].line}
 									></span>
 								</span>
 							</span>
-							<span class="flex items-center gap-3">
+							<span class="flex items-center gap-2">
 								<span
-									class="grid size-9 shrink-0 place-items-center rounded-lg {chosen
+									class="grid size-7 shrink-0 place-items-center rounded-md {chosen
 										? 'bg-[var(--accent)] text-[var(--accent-ink)]'
 										: 'bg-[var(--bg-2)] text-[var(--muted)]'}"
 								>
-									<Icon class="size-4" aria-hidden="true" />
+									<Icon class="size-3.5" aria-hidden="true" />
 								</span>
-								<span class="min-w-0">
-									<span class="block text-sm font-bold"
+								<span class="min-w-0 text-left">
+									<span class="block text-xs font-bold"
 										>{s(`theme${theme[0].toUpperCase()}${theme.slice(1)}`)}</span
 									>
-									<span class="block text-xs text-[var(--muted)]">{s(HINT_KEY[theme])}</span>
+									<span class="block truncate text-[0.65rem] text-[var(--muted)]"
+										>{s(HINT_KEY[theme])}</span
+									>
 								</span>
-								<span class="ml-auto grid w-4 shrink-0 place-items-center">
-									{#if chosen}
-										<IconCheck class="size-4 text-[var(--accent)]" aria-hidden="true" />
-									{/if}
-								</span>
+								{#if chosen}
+									<IconCheck
+										class="ml-auto size-3.5 shrink-0 text-[var(--accent)]"
+										aria-hidden="true"
+									/>
+								{/if}
 							</span>
 						</button>
 					{/each}
 				</div>
 				{#if prefs.theme === 'system'}
-					<p class="mt-2 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+					<p class="mt-3 flex items-center gap-1.5 text-xs text-[var(--muted)]">
 						<IconMonitor class="size-3.5" aria-hidden="true" />
 						{prefs.systemDark ? s('themeDark') : s('themeLight')}
 						{prefs.telegram ? ' · Telegram' : ''}
@@ -140,25 +124,20 @@
 				{/if}
 			</section>
 
-			<section aria-labelledby="language-title" use:reveal={{ y: 18, delay: 120 }}>
-				<h2
-					id="language-title"
-					class="flex items-center gap-2.5 text-xl font-extrabold text-[var(--strong)]"
-				>
-					<span
-						class="grid size-8 place-items-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"
-					>
-						<IconLanguages class="size-4" aria-hidden="true" />
-					</span>
-					{s('settingsLanguage')}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsLanguageText')}</p>
-				<div class="mt-4 grid gap-3 sm:grid-cols-2" role="group" aria-label={s('language')}>
+			<section class="st-card" aria-labelledby="language-title" use:reveal={{ y: 18, delay: 120 }}>
+				<div class="flex items-start gap-3">
+					<span class="st-icon"><IconLanguages class="size-4" aria-hidden="true" /></span>
+					<div class="min-w-0">
+						<h2 id="language-title" class="st-card-title">{s('settingsLanguage')}</h2>
+						<p class="mt-0.5 text-sm text-[var(--muted)]">{s('settingsLanguageText')}</p>
+					</div>
+				</div>
+				<div class="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label={s('language')}>
 					{#each locales as locale (locale)}
 						{@const chosen = localeState.value === locale}
 						<button
 							type="button"
-							class="{option} items-center {chosen ? active : idle}"
+							class="st-option items-center {chosen ? 'is-on' : ''}"
 							aria-pressed={chosen}
 							onclick={() => changeLocale(locale)}
 						>
@@ -169,22 +148,20 @@
 							<span class="text-sm text-[var(--muted)]">
 								{locale === 'de' ? 'Deutsch' : 'English'}
 							</span>
-							<span class="ml-auto grid w-4 shrink-0 place-items-center">
-								{#if chosen}
-									<IconCheck class="size-4 text-[var(--accent)]" aria-hidden="true" />
-								{/if}
-							</span>
+							{#if chosen}
+								<IconCheck
+									class="ml-auto size-4 shrink-0 text-[var(--accent)]"
+									aria-hidden="true"
+								/>
+							{/if}
 						</button>
 					{/each}
 				</div>
 			</section>
 		</div>
 
-		<section class="mt-10" use:reveal={{ y: 18, delay: 180 }}>
-			<a
-				href="/changelog"
-				class="group flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
-			>
+		<section class="mt-4" use:reveal={{ y: 18, delay: 180 }}>
+			<a href="/changelog" class="st-card st-link-card group">
 				<span class="min-w-0 flex-1">
 					<strong class="block text-lg font-extrabold text-[var(--strong)]"
 						>{s('settingsChangelog')}</strong
@@ -211,14 +188,114 @@
 		</section>
 
 		<nav
-			class="mt-10 flex flex-wrap gap-2 border-t border-[var(--line)] pt-6"
+			class="mt-8 flex flex-wrap gap-2 border-t border-[var(--line)] pt-6"
+			aria-label="Related pages"
 			use:reveal={{ y: 18, delay: 240 }}
 		>
-			<a
-				class="rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 py-1.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-				href="/brand">{s('brandTitle')}</a
-			>
+			<a class="st-pill" href="/brand">{s('brandTitle')}</a>
+			<a class="st-pill" href="/profile">{m.profileTitle()}</a>
+			<a class="st-pill" href="/changelog">{s('settingsChangelog')}</a>
 		</nav>
 		<SiteFooter />
 	</main>
 {/key}
+
+<style>
+	.st-eyebrow {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.st-title {
+		margin-top: 0.25rem;
+		font-size: 1.9rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--strong);
+	}
+	.st-card {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1.15rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	.st-icon {
+		display: grid;
+		width: 2.25rem;
+		height: 2.25rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 0.7rem;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.st-card-title {
+		font-size: 1rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.st-option {
+		display: flex;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 0.75rem;
+		padding: 0.6rem;
+		text-align: left;
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease;
+	}
+	.st-option:hover {
+		border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+	}
+	.st-option.is-on {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+	}
+	.st-link-card {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		overflow: hidden;
+		transition:
+			border-color 150ms ease,
+			transform 150ms ease,
+			box-shadow 150ms ease;
+	}
+	.st-link-card:hover {
+		transform: translateY(-2px);
+		border-color: var(--accent);
+		box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.5);
+	}
+	.st-pill {
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.4rem 0.9rem;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--ink);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.st-pill:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.st-option,
+		.st-link-card,
+		.st-pill {
+			transition: none;
+		}
+		.st-link-card:hover {
+			transform: none;
+		}
+	}
+</style>

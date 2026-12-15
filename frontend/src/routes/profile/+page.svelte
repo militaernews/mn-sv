@@ -24,9 +24,6 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const card =
-		'rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition-all duration-200 hover:border-[color-mix(in_srgb,var(--accent)_25%,var(--line))] hover:shadow-md sm:p-6';
-	const heading = 'flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]';
 	const primary =
 		'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110 disabled:opacity-50';
 	const secondary =
@@ -180,29 +177,14 @@
 	<SeoHead title={m.profileTitle()} description={m.profileText()} path="/profile" />
 	<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
 		<!-- Identity -->
-		<header class="flex flex-wrap items-center gap-4" use:reveal={{ y: 18 }}>
-			<span
-				class="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-2xl font-extrabold text-[var(--accent-ink)] shadow-sm"
-				aria-hidden="true"
-			>
-				{initial}
-			</span>
+		<header class="p-hero" use:reveal={{ y: 18 }}>
+			<span class="p-avatar" aria-hidden="true">{initial}</span>
 			<div class="min-w-0 flex-1">
-				<p class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-					{m.profileTitle()}
-				</p>
-				<h1
-					class="truncate text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl"
-				>
-					{data.user.name}
-				</h1>
+				<p class="p-eyebrow">{m.profileTitle()}</p>
+				<h1 class="p-title truncate">{data.user.name}</h1>
 				<p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
 					{m.profileSignedInWith({ provider })}
-					<span
-						class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-extrabold tracking-wide text-[var(--accent)] uppercase"
-					>
-						{planName}
-					</span>
+					<span class="p-badge">{planName}</span>
 				</p>
 			</div>
 			<a href="/auth/logout" class="{secondary} w-full sm:w-auto" data-sveltekit-reload>
@@ -212,11 +194,9 @@
 		</header>
 
 		{#if data.identity.telegram || data.identity.email}
-			<dl
-				class="mt-5 grid gap-1 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 text-sm sm:grid-cols-[auto_1fr] sm:items-center sm:gap-x-4"
-			>
+			<dl class="p-identity">
 				{#if data.identity.telegram}
-					<dt class="px-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+					<dt>
 						{data.identity.telegram.startsWith('@')
 							? m.profileTelegramUsername()
 							: m.profileTelegramId()}
@@ -234,9 +214,7 @@
 					</dd>
 				{/if}
 				{#if data.identity.email}
-					<dt class="px-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-						{m.profileEmail()}
-					</dt>
+					<dt>{m.profileEmail()}</dt>
 					<dd class="min-w-0">
 						<RevealValue
 							value={data.identity.email}
@@ -251,35 +229,32 @@
 		{/if}
 
 		{#if data.reward || data.paid}
-			<p
-				class="mt-6 flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
-				role="status"
-			>
+			<p class="p-notice" role="status">
 				<IconCheck class="size-4 shrink-0" aria-hidden="true" />
 				{data.reward ? m.rewardUnlocked() : m.profilePaid()}
 			</p>
 		{/if}
 
-		<div class="mt-8 grid gap-4 lg:grid-cols-2 lg:items-start">
+		<div class="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
 			<!-- Plan and usage -->
-			<section class={card} aria-labelledby="plan-title" use:reveal={{ y: 18, delay: 60 }}>
+			<section class="p-card" aria-labelledby="plan-title" use:reveal={{ y: 18, delay: 60 }}>
 				<div class="flex flex-wrap items-start justify-between gap-3">
-					<div>
-						<h2 id="plan-title" class={heading}>
+					<div class="min-w-0">
+						<h2 id="plan-title" class="p-card-title">
 							<IconSparkles class="size-5 text-[var(--accent)]" aria-hidden="true" />
 							{m.profilePlan()}
 						</h2>
-						<p class="mt-2 text-3xl font-extrabold tracking-tight text-[var(--strong)]">
+						<p class="mt-1 text-2xl font-extrabold tracking-tight text-[var(--strong)]">
 							{planName}
 						</p>
 						{#if data.exp && (data.plan === 'pro' || data.plan === 'max')}
-							<p class="mt-1 text-sm text-[var(--muted)]">
+							<p class="mt-0.5 text-sm text-[var(--muted)]">
 								{m.profileActiveUntil()}: {formatDate(data.exp)}
 							</p>
 						{:else if data.plan === 'free'}
-							<p class="mt-1 max-w-md text-sm text-[var(--muted)]">{m.profileFreeText()}</p>
+							<p class="mt-0.5 max-w-md text-sm text-[var(--muted)]">{m.profileFreeText()}</p>
 						{:else if staff}
-							<p class="mt-1 text-sm text-[var(--muted)]">{m.profileStaffText()}</p>
+							<p class="mt-0.5 text-sm text-[var(--muted)]">{m.profileStaffText()}</p>
 						{/if}
 					</div>
 					{#if !staff}
@@ -291,7 +266,7 @@
 				</div>
 
 				{#if daily}
-					<div class="mt-5 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] p-4">
+					<div class="p-usage">
 						<div class="flex items-baseline justify-between gap-3 text-sm">
 							<span id="usage-label" class="font-bold text-[var(--strong)]">
 								{m.profileUsesToday()}
@@ -301,7 +276,7 @@
 							</span>
 						</div>
 						<div
-							class="usage-hatch relative mt-3 h-3 overflow-hidden rounded-full border border-[var(--line)] bg-[var(--card)]"
+							class="p-meter"
 							role="meter"
 							aria-labelledby="usage-label"
 							aria-valuemin="0"
@@ -309,12 +284,9 @@
 							aria-valuenow={daily.remaining}
 							aria-valuetext="{percentLeft}% {m.profileLeft()}"
 						>
+							<div class="p-meter-fill" style="width: {daily.fraction * 100}%"></div>
 							<div
-								class="absolute inset-y-0 left-0 rounded-full bg-[var(--accent)] transition-[width] duration-500 motion-reduce:transition-none"
-								style="width: {daily.fraction * 100}%"
-							></div>
-							<div
-								class="absolute inset-y-0 w-0.5 bg-[var(--strong)]"
+								class="p-meter-mark"
 								style="left: {daily.projectedFraction * 100}%"
 								aria-hidden="true"
 							></div>
@@ -322,23 +294,21 @@
 						<p
 							class="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-[var(--muted)]"
 						>
-							<span>
-								{percentLeft}% {m.profileLeft()} · {m.profileProjected()}: {projectedLeft}%
-							</span>
+							<span
+								>{percentLeft}% {m.profileLeft()} · {m.profileProjected()}: {projectedLeft}%</span
+							>
 							<span>{m.profileResetIn()} {formatDuration(daily.resetInMs)}</span>
 						</p>
 					</div>
 				{:else if data.plan !== 'free'}
-					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">
+					<p class="mt-4 flex items-center gap-2 text-sm font-semibold text-[var(--muted)]">
 						<span class="text-lg font-extrabold text-[var(--strong)]" aria-hidden="true">∞</span>
 						{m.profileUnlimited()}
 					</p>
 				{/if}
 
-				<details class="group mt-5 border-t border-[var(--line)] pt-4">
-					<summary
-						class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-bold text-[var(--accent)] [&::-webkit-details-marker]:hidden"
-					>
+				<details class="group mt-4 border-t border-[var(--line)] pt-3">
+					<summary class="p-summary">
 						<IconGift class="size-4" aria-hidden="true" />
 						{m.giftTitle()}
 						<IconChevronRight
@@ -351,7 +321,7 @@
 						<div class="mt-2 flex flex-wrap gap-2">
 							<input
 								id="gift-code"
-								class="min-h-11 min-w-0 flex-1 basis-40 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 text-sm"
+								class="p-input min-w-0 flex-1 basis-40"
 								placeholder={m.giftPlaceholder()}
 								autocomplete="off"
 								bind:value={giftCode}
@@ -368,8 +338,8 @@
 			</section>
 
 			<!-- Invitations -->
-			<section class={card} aria-labelledby="invite-title" use:reveal={{ y: 18, delay: 100 }}>
-				<h2 id="invite-title" class={heading}>
+			<section class="p-card" aria-labelledby="invite-title" use:reveal={{ y: 18, delay: 100 }}>
+				<h2 id="invite-title" class="p-card-title">
 					<IconGift class="size-5 text-[var(--accent)]" aria-hidden="true" />
 					{m.profileReferral()}
 				</h2>
@@ -381,7 +351,7 @@
 				<div class="mt-1.5 flex flex-col gap-2 sm:flex-row">
 					<input
 						id="invite-link"
-						class="min-h-11 min-w-0 flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 font-mono text-xs"
+						class="p-input min-w-0 flex-1 font-mono text-xs"
 						value={referral.url}
 						readonly
 						onfocus={(event) => event.currentTarget.select()}
@@ -405,14 +375,14 @@
 				</div>
 				<p class="sr-only" role="status">{copied ? m.profileCopied() : ''}</p>
 
-				<dl class="mt-5 grid grid-cols-2 gap-3">
-					<div class="rounded-xl bg-[var(--bg-2)] p-3">
+				<dl class="mt-4 grid grid-cols-2 gap-3">
+					<div class="p-tile">
 						<dt class="text-xs text-[var(--muted)]">{m.profileInvited()}</dt>
 						<dd class="text-2xl font-extrabold text-[var(--strong)] tabular-nums">
 							{referral.invited}
 						</dd>
 					</div>
-					<div class="rounded-xl bg-[var(--bg-2)] p-3">
+					<div class="p-tile">
 						<dt class="text-xs text-[var(--muted)]">{m.profileConverted()}</dt>
 						<dd class="text-2xl font-extrabold text-[var(--strong)] tabular-nums">
 							{referral.converted}
@@ -451,35 +421,43 @@
 
 			<!-- Notifications: only when the server can send them. -->
 			{#if data.vapidPublicKey}
-				<section class={card} aria-labelledby="notify-title" use:reveal={{ y: 18, delay: 140 }}>
-					<h2 id="notify-title" class={heading}>
-						<IconBell class="size-5 text-[var(--accent)]" aria-hidden="true" />
-						{m.profileNotificationsTitle()}
-					</h2>
-					<p class="mt-1 text-sm text-[var(--muted)]">{m.profileNotificationsText()}</p>
+				<section class="p-card" aria-labelledby="notify-title" use:reveal={{ y: 18, delay: 140 }}>
+					<div class="flex items-start justify-between gap-3">
+						<div class="min-w-0">
+							<h2 id="notify-title" class="p-card-title">
+								<IconBell class="size-5 text-[var(--accent)]" aria-hidden="true" />
+								{m.profileNotificationsTitle()}
+							</h2>
+							<p class="mt-1 text-sm text-[var(--muted)]">{m.profileNotificationsText()}</p>
+						</div>
+						{#if pushSupported !== false}
+							<button
+								type="button"
+								class="p-switch shrink-0"
+								role="switch"
+								aria-checked={notifyEnabled}
+								aria-label={m.profileNotificationsTitle()}
+								disabled={!pushSupported || notifyBusy}
+								onclick={toggleNotifications}
+							>
+								<span class="p-switch-track" class:is-on={notifyEnabled} aria-hidden="true">
+									<span class="p-switch-dot"></span>
+								</span>
+							</button>
+						{/if}
+					</div>
 					<ul class="mt-3 flex flex-wrap gap-2 text-xs text-[var(--muted)]">
 						{#each [m.profileNotificationsUse1(), m.profileNotificationsUse2(), m.profileNotificationsUse3()] as use (use)}
 							<li class="rounded-full border border-[var(--line)] px-3 py-1">{use}</li>
 						{/each}
 					</ul>
 					{#if pushSupported === false}
-						<p class="mt-4 text-sm text-[var(--muted)]">{m.profileNotificationsUnavailable()}</p>
+						<p class="mt-3 text-sm text-[var(--muted)]">{m.profileNotificationsUnavailable()}</p>
 					{:else}
-						<div class="mt-4 flex flex-wrap items-center gap-3">
-							<button
-								type="button"
-								class={notifyEnabled ? secondary : primary}
-								aria-pressed={notifyEnabled}
-								disabled={!pushSupported || notifyBusy}
-								onclick={toggleNotifications}
-							>
-								{notifyEnabled ? m.profileNotificationsDisable() : m.profileNotificationsEnable()}
-							</button>
-							<span class="text-xs text-[var(--muted)]">
-								{notifyEnabled ? m.profileNotificationsOn() : m.profileNotificationsOff()}
-							</span>
-						</div>
-						<p class="mt-2 min-h-5 text-sm font-semibold text-[var(--accent)]" role="status">
+						<p class="mt-3 text-xs text-[var(--muted)]">
+							{notifyEnabled ? m.profileNotificationsOn() : m.profileNotificationsOff()}
+						</p>
+						<p class="mt-1 min-h-5 text-sm font-semibold text-[var(--accent)]" role="status">
 							{notifyNotice}
 						</p>
 					{/if}
@@ -488,8 +466,8 @@
 
 			<!-- Role shortcuts -->
 			{#if data.canBrand || data.canManage}
-				<section class={card} aria-labelledby="tools-title" use:reveal={{ y: 18, delay: 180 }}>
-					<h2 id="tools-title" class={heading}>
+				<section class="p-card" aria-labelledby="tools-title" use:reveal={{ y: 18, delay: 180 }}>
+					<h2 id="tools-title" class="p-card-title">
 						<IconShield class="size-5 text-[var(--accent)]" aria-hidden="true" />
 						{m.profileShortcuts()}
 					</h2>
@@ -537,6 +515,208 @@
 {/key}
 
 <style>
+	.p-hero {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem;
+		border: 1px solid var(--line);
+		border-radius: 1.25rem;
+		background: var(--card);
+		padding: 1.25rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	.p-avatar {
+		display: grid;
+		width: 3.5rem;
+		height: 3.5rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 999px;
+		background: linear-gradient(135deg, var(--accent), var(--strong));
+		color: var(--accent-ink);
+		font-size: 1.4rem;
+		font-weight: 800;
+		box-shadow: 0 0 0 4px var(--accent-soft);
+	}
+	.p-eyebrow {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.p-title {
+		font-size: 1.6rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--strong);
+	}
+	.p-badge {
+		border-radius: 999px;
+		background: var(--accent-soft);
+		padding: 0.1rem 0.6rem;
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.p-identity {
+		margin-top: 0.75rem;
+		display: grid;
+		gap: 0.35rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 0.85rem 1rem;
+		font-size: 0.85rem;
+	}
+	.p-identity dt {
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	@media (min-width: 40rem) {
+		.p-identity {
+			grid-template-columns: auto minmax(0, 1fr);
+			align-items: center;
+		}
+	}
+	.p-notice {
+		margin-top: 1rem;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		border: 1px solid var(--accent);
+		border-radius: 0.9rem;
+		background: var(--accent-soft);
+		padding: 0.7rem 1rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.p-card {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1.15rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	@media (min-width: 40rem) {
+		.p-card {
+			padding: 1.35rem;
+		}
+	}
+	.p-card-title {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 1.05rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.p-usage {
+		margin-top: 1rem;
+		border-radius: 0.8rem;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.85rem;
+	}
+	.p-meter {
+		position: relative;
+		margin-top: 0.6rem;
+		height: 0.6rem;
+		overflow: hidden;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+	}
+	.p-meter-fill {
+		position: absolute;
+		inset: 0 auto 0 0;
+		border-radius: 999px;
+		background: var(--accent);
+		transition: width 500ms ease;
+	}
+	.p-meter-mark {
+		position: absolute;
+		inset-block: 0;
+		width: 2px;
+		background: var(--strong);
+	}
+	.p-summary {
+		display: flex;
+		min-height: 2.5rem;
+		cursor: pointer;
+		list-style: none;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.p-summary::-webkit-details-marker {
+		display: none;
+	}
+	.p-input {
+		min-height: 2.75rem;
+		border-radius: 0.7rem;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0 0.75rem;
+		font-size: 0.85rem;
+		color: var(--ink);
+	}
+	.p-input:focus {
+		border-color: var(--accent);
+		outline: none;
+	}
+	.p-tile {
+		border-radius: 0.8rem;
+		background: var(--bg-2);
+		padding: 0.75rem;
+	}
+	.p-switch {
+		display: inline-flex;
+		cursor: pointer;
+	}
+	.p-switch-track {
+		position: relative;
+		display: block;
+		width: 2.6rem;
+		height: 1.45rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		transition: background-color 150ms ease;
+	}
+	.p-switch-dot {
+		position: absolute;
+		top: 0.16rem;
+		left: 0.16rem;
+		width: 1rem;
+		height: 1rem;
+		border-radius: 999px;
+		background: var(--muted);
+		transition:
+			transform 150ms ease,
+			background-color 150ms ease;
+	}
+	.p-switch-track.is-on {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	.p-switch-track.is-on .p-switch-dot {
+		transform: translateX(1.12rem);
+		background: var(--accent);
+	}
+	.p-switch:focus-visible .p-switch-track {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
 	.shortcut {
 		display: flex;
 		min-height: 44px;
@@ -551,5 +731,12 @@
 	.shortcut:hover,
 	.shortcut:focus-visible {
 		border-color: var(--accent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.p-meter-fill,
+		.p-switch-track,
+		.p-switch-dot {
+			transition: none;
+		}
 	}
 </style>
