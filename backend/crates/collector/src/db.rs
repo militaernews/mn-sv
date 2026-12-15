@@ -128,6 +128,7 @@ CREATE TABLE IF NOT EXISTS mn_post_text (
     PRIMARY KEY (channel_id, message_id)
 );
 CREATE INDEX IF NOT EXISTS mn_post_text_time ON mn_post_text (channel_id, posted_at);
+CREATE INDEX IF NOT EXISTS mn_post_text_posted ON mn_post_text (posted_at, channel_id);
 CREATE TABLE IF NOT EXISTS mn_source_subscribers_daily (
     channel_id BIGINT NOT NULL,
     day DATE NOT NULL,

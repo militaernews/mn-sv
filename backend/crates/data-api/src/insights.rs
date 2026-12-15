@@ -335,13 +335,21 @@ pub async fn overview(state: &AppState, days: i64) -> ApiResult<Response> {
              where s.is_active and d.day >= current_date - 28
              group by s.bias"),
         // The newest reports per country, so the situation card has something to read.
+        // Three per channel is enough: a post in a country's top three is always in
+        // its channel's top three, and the small sort then stays in memory.
         optional(state, "mn_post_text",
             "select bias, channel_name, text, posted_at from (
                  select s.bias, coalesce(nullif(s.display_name, ''), s.channel_name) as channel_name,
                         t.text, t.posted_at,
                         row_number() over (partition by s.bias order by t.posted_at desc) as rn
-                 from mn_post_text t join sources s on s.channel_id = t.channel_id
-                 where s.is_active and t.posted_at >= extract(epoch from now())::bigint - 1209600
+                 from sources s
+                 cross join lateral (
+                     select text, posted_at from mn_post_text t
+                     where t.channel_id = s.channel_id
+                       and t.posted_at >= extract(epoch from now())::bigint - 1209600
+                     order by t.posted_at desc limit 3
+                 ) t
+                 where s.is_active
              ) recent where rn <= 3"),
         // The editors' category where set, else the automated suggestion.
         all(state,
