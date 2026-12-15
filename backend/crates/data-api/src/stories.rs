@@ -30,6 +30,9 @@ const CONTAINMENT: f64 = 0.75;
 const MIN_TOKENS: usize = 3;
 /// How far apart two reports of the same story may be posted.
 const WINDOW: i64 = 36 * 3600;
+/// Newest reports clustered per request: clustering compares every report with
+/// every story, so a week-long window stays bounded.
+const MAX_REPORTS: usize = 4000;
 
 /// One post of a channel, as far as clustering needs it.
 #[derive(Debug, Clone, PartialEq)]
@@ -191,7 +194,12 @@ pub async fn latest(state: &Arc<AppState>, hours: i64, limit: usize) -> ApiResul
     let since = chrono::Utc::now().timestamp() - hours * 3600;
     let sql = format!("{SQL}{PER_CHANNEL}) t where s.is_active");
     let rows = all(state, &sql, vec![json!(since)]).await?;
-    let reports: Vec<Report> = rows.iter().map(Report::from_row).collect();
+    let mut reports: Vec<Report> = rows.iter().map(Report::from_row).collect();
+    // A long window over a busy day: keep the newest reports, clustering is quadratic.
+    if reports.len() > MAX_REPORTS {
+        reports.sort_by(|a, b| b.posted_at.cmp(&a.posted_at));
+        reports.truncate(MAX_REPORTS);
+    }
     let stories = cluster(&reports);
     let list: Vec<Value> = stories.iter().take(limit).map(Story::json).collect();
     Ok(http::ok(json!({"stories": list, "reports": reports.len()})))
