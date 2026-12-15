@@ -85,14 +85,14 @@
 			<ChannelLink {link} class="hover:underline">{node.name}</ChannelLink>
 		</h2>
 		<p class="truncate text-xs text-base-content/60">
-			{#if node.username}@{node.username} ·
-			{/if}{region}
+			{#if node.username}@{node.username} ·{/if}
+			{region}
 		</p>
 		{#if node.official}<span class="mt-1 inline-flex"><OfficialBadge size="xs" /></span>{/if}
 	</div>
 	<button
 		type="button"
-		class="btn btn-square btn-ghost btn-sm"
+		class="n-icon-button shrink-0"
 		onclick={onclose}
 		aria-label={m.nmNetClear()}
 	>
@@ -102,7 +102,7 @@
 
 <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
 	{#if community}
-		<span class="badge gap-1.5 badge-ghost badge-sm">
+		<span class="n-chip">
 			<span class="size-2.5 rounded-full" style:background={community.color} aria-hidden="true"
 			></span>
 			<span class="sr-only">{m.nmNetCommunity()}:</span>
@@ -110,9 +110,7 @@
 		</span>
 	{/if}
 	{#if !node.inFeeds}
-		<span class="badge border-dashed badge-outline badge-sm" title={m.nmNetNotInFeedsHint()}>
-			{m.nmNetNotInFeeds()}
-		</span>
+		<span class="n-chip is-dashed" title={m.nmNetNotInFeedsHint()}>{m.nmNetNotInFeeds()}</span>
 	{/if}
 </div>
 {#if !node.inFeeds}
@@ -121,9 +119,9 @@
 
 <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
 	{#each metrics as metric (metric.label)}
-		<div class="rounded-lg bg-base-200 p-2">
+		<div class="n-metric">
 			<dt class="text-base-content/60">{metric.label}</dt>
-			<dd class="font-bold tabular-nums">
+			<dd class="text-base font-extrabold tabular-nums">
 				{metric.value == null ? '–' : full(metric.value, locale)}
 			</dd>
 		</div>
@@ -140,22 +138,20 @@
 
 {#each groups as group (group.key)}
 	{@const Icon = group.icon}
-	<h3
-		class="mt-4 flex items-center gap-1 text-xs font-bold tracking-wide text-base-content/60 uppercase"
-	>
+	<h3 class="n-group-title">
 		<Icon class="size-3.5 {group.tone}" aria-hidden="true" />
 		{group.title}
 	</h3>
 	{#if group.list.length}
-		<ul class="mt-1 space-y-1 text-sm">
+		<ul class="mt-1.5 grid gap-1.5">
 			{#each group.list as entry (entry.id)}
 				{@const other = byId.get(entry.id)}
 				{#if other}
-					<li class="rounded-md px-1.5 pb-1 hover:bg-base-200">
+					<li class="n-partner">
 						<span class="flex items-center gap-2">
 							<ChannelLink
 								link={linkOf(other)}
-								class="min-w-0 flex-1 truncate py-1 hover:underline pointer-coarse:py-2"
+								class="min-w-0 flex-1 truncate text-sm font-semibold hover:underline pointer-coarse:py-2"
 								>{other.name}</ChannelLink
 							>
 							<span class="text-xs font-semibold tabular-nums">{full(entry.weight, locale)}</span>
@@ -189,15 +185,13 @@
 {/each}
 
 {#if similar.length}
-	<h3 class="mt-4 text-xs font-bold tracking-wide text-base-content/60 uppercase">
-		{m.nmNetSimilar()}
-	</h3>
-	<ul class="mt-1 space-y-0.5 text-sm">
+	<h3 class="n-group-title">{m.nmNetSimilar()}</h3>
+	<ul class="mt-1.5 grid gap-1">
 		{#each similar as entry (entry.node.id)}
-			<li class="flex items-center gap-2 rounded-md px-1.5 hover:bg-base-200">
+			<li class="flex items-center gap-2 rounded-lg px-1.5 hover:bg-base-200">
 				<ChannelLink
 					link={linkOf(entry.node)}
-					class="min-w-0 flex-1 truncate py-1 hover:underline pointer-coarse:py-2"
+					class="min-w-0 flex-1 truncate py-1 text-sm hover:underline pointer-coarse:py-2"
 					>{entry.node.name}</ChannelLink
 				>
 				<span class="text-xs text-base-content/60 tabular-nums"
@@ -210,8 +204,62 @@
 {/if}
 
 {#if link}
-	<ChannelLink {link} class="btn btn-primary btn-sm pointer-coarse:btn-md mt-4 w-full">
+	<ChannelLink
+		{link}
+		class="mt-4 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+	>
 		{link.external ? m.nmOpenTelegram() : m.nmNetOpenChannel()}
 		<IconArrowRight class="size-4" aria-hidden="true" />
 	</ChannelLink>
 {/if}
+
+<style>
+	.n-icon-button {
+		display: inline-grid;
+		width: 2rem;
+		height: 2rem;
+		place-items: center;
+		border-radius: 999px;
+		color: var(--muted);
+	}
+	.n-icon-button:hover {
+		background: var(--bg-2);
+		color: var(--strong);
+	}
+	.n-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0.1rem 0.5rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.n-chip.is-dashed {
+		border-style: dashed;
+	}
+	.n-metric {
+		border-radius: 0.55rem;
+		background: var(--bg-2);
+		padding: 0.4rem 0.5rem;
+	}
+	.n-group-title {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-top: 1rem;
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.n-partner {
+		border-radius: 0.5rem;
+		padding: 0 0.375rem 0.25rem;
+	}
+	.n-partner:hover {
+		background: var(--bg-2);
+	}
+</style>

@@ -101,6 +101,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'geo',
 				kind: 'added',
 				text: 'Geo has a new control panel and map info panel: grouped tools with clear on states, a searchable map source list, and marker and legend sections that say when they are empty'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The citation network has a new look: a proper page header, a cleaner figures strip, and a tidier channel panel and community list'
 			}
 		]
 	},

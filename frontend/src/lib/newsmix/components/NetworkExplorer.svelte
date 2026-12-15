@@ -638,40 +638,35 @@
 
 <div class="network">
 	<!-- Stats -->
-	<!-- Phones: three slim counters in a row, the hints only from sm up. -->
-	<dl class="mb-3 grid grid-cols-3 gap-2 sm:mb-4 sm:grid-cols-4">
-		<div class="tg-panel p-2.5 sm:p-3">
-			<dt class="text-xs text-base-content/60">{m.nmNetStatChannels()}</dt>
-			<dd class="text-xl font-extrabold tabular-nums sm:text-2xl">{full(nodes.length, locale)}</dd>
+	<dl class="mb-3 grid grid-cols-2 gap-2 sm:mb-4 sm:grid-cols-4">
+		<div class="n-card p-2.5">
+			<dt class="n-stat-label">{m.nmNetStatChannels()}</dt>
+			<dd class="n-stat-value">{full(nodes.length, locale)}</dd>
 			{#if outside}
-				<dd class="hidden text-xs text-base-content/60 sm:block">
-					{m.nmNetStatOutside({ count: full(outside, locale) })}
-				</dd>
+				<dd class="n-stat-hint">{m.nmNetStatOutside({ count: full(outside, locale) })}</dd>
 			{/if}
 		</div>
-		<div class="tg-panel p-2.5 sm:p-3">
-			<dt class="text-xs text-base-content/60">{m.nmNetStatLinks()}</dt>
-			<dd class="text-xl font-extrabold tabular-nums sm:text-2xl">{full(edges.length, locale)}</dd>
-			<dd class="hidden text-xs text-base-content/60 sm:block">
+		<div class="n-card p-2.5">
+			<dt class="n-stat-label">{m.nmNetStatLinks()}</dt>
+			<dd class="n-stat-value">{full(edges.length, locale)}</dd>
+			<dd class="n-stat-hint">
 				{m.nmNetForwardsMentions({
 					forwards: full(data.totals.forwards, locale),
 					mentions: full(data.totals.mentions, locale)
 				})}
 			</dd>
 		</div>
-		<div class="tg-panel p-2.5 sm:p-3">
-			<dt class="text-xs text-base-content/60">{m.nmNetStatCommunities()}</dt>
-			<dd class="text-xl font-extrabold tabular-nums sm:text-2xl">
-				{full(data.communities.length, locale)}
-			</dd>
-			<dd class="hidden text-xs text-base-content/60 sm:block">{m.nmNetStatCommunitiesHint()}</dd>
+		<div class="n-card p-2.5">
+			<dt class="n-stat-label">{m.nmNetStatCommunities()}</dt>
+			<dd class="n-stat-value">{full(data.communities.length, locale)}</dd>
+			<dd class="n-stat-hint">{m.nmNetStatCommunitiesHint()}</dd>
 		</div>
-		<div class="tg-panel col-span-3 p-2.5 sm:col-span-1 sm:p-3">
-			<dt class="text-xs text-base-content/60">{m.nmNetStatTopCited()}</dt>
+		<div class="n-card col-span-2 p-2.5 sm:col-span-1">
+			<dt class="n-stat-label">{m.nmNetStatTopCited()}</dt>
 			<dd>
-				<ol class="mt-1 space-y-1">
+				<ol class="mt-1.5 space-y-1">
 					{#each topCited as node (node.id)}
-						<li class="flex items-center gap-1.5 rounded-md text-sm hover:bg-base-200">
+						<li class="flex items-center gap-1.5 rounded-md px-1 text-sm hover:bg-base-200">
 							<ChannelLink
 								link={linkOf(node)}
 								class="flex min-w-0 flex-1 items-center gap-1.5 hover:underline"
@@ -697,7 +692,7 @@
 
 	<section
 		bind:this={mapSection}
-		class="tg-panel min-w-0 overflow-hidden"
+		class="n-card min-w-0 overflow-hidden"
 		aria-label={m.nmNetworkTitle()}
 	>
 		<!-- Controls -->
@@ -1186,12 +1181,12 @@
 	<p class="sr-only" role="status">{focus ? focus.name : ''}</p>
 
 	<div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-		<section class="tg-panel p-4 sm:col-span-2 lg:col-span-3">
+		<section class="n-card p-4 sm:col-span-2 lg:col-span-3">
 			<p class="text-sm text-base-content/70">{m.nmNetHint()}</p>
 		</section>
 		{#each rankings as ranking (ranking.key)}
-			<section class="tg-panel p-4">
-				<h2 class="text-sm font-bold">{ranking.label}</h2>
+			<section class="n-card p-4">
+				<h2 class="text-sm font-bold text-[var(--strong)]">{ranking.label}</h2>
 				<ol class="mt-2 space-y-0.5 text-sm">
 					{#each ranking.list as node, index (node.id)}
 						<li class="flex items-center gap-2 rounded px-1 hover:bg-base-200">
@@ -1235,7 +1230,7 @@
 		</div>
 	{/if}
 
-	<details class="tg-panel mt-4 p-4" bind:open={tableOpen}>
+	<details class="n-card mt-4 p-4" bind:open={tableOpen}>
 		<summary class="cursor-pointer text-sm font-semibold">{m.nmNetTable()}</summary>
 		<!-- Every node gets a row, so the table is only built once it is opened. -->
 		{#if tableOpen}
@@ -1366,5 +1361,29 @@
 		.touch-hint {
 			display: inline;
 		}
+	}
+
+	.n-card {
+		border: 1px solid var(--line);
+		border-radius: 0.9rem;
+		background: var(--card);
+	}
+	.n-stat-label {
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.n-stat-value {
+		margin-top: 0.15rem;
+		font-size: 1.3rem;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		color: var(--strong);
+	}
+	.n-stat-hint {
+		font-size: 0.7rem;
+		color: var(--muted);
 	}
 </style>

@@ -34,14 +34,18 @@
 	{#each summaries as summary (summary.id)}
 		{@const open = expanded.has(summary.id)}
 		{@const shown = open ? summary.members : summary.members.slice(0, LIMIT)}
-		<li
-			class="rounded-box border border-base-300/60 bg-base-100 p-3"
-			style:border-left="4px solid {color(summary.id)}"
-		>
+		<li class="nc-card" style="border-left-color: {color(summary.id)}">
 			<div class="flex items-start gap-2">
 				<div class="min-w-0 flex-1">
-					<h3 class="truncate font-bold">{label(summary.id)}</h3>
-					<p class="text-xs text-base-content/60">
+					<h3 class="flex items-center gap-1.5 font-bold">
+						<span
+							class="size-2 shrink-0 rounded-full"
+							style:background={color(summary.id)}
+							aria-hidden="true"
+						></span>
+						<span class="truncate">{label(summary.id)}</span>
+					</h3>
+					<p class="mt-0.5 text-xs text-base-content/60">
 						{m.nmNetMembers({ count: full(summary.members.length, locale) })}
 						{#if summary.internal}
 							· {m.nmNetInternal({ count: full(summary.internal, locale) })}
@@ -54,7 +58,7 @@
 				{#if summary.id >= 0}
 					<button
 						type="button"
-						class="btn btn-square btn-ghost btn-sm"
+						class="nc-icon"
 						onclick={() => onshow(summary.id)}
 						aria-label="{m.nmNetShowOnMap()}: {label(summary.id)}"
 						title={m.nmNetShowOnMap()}
@@ -103,7 +107,7 @@
 			{#if summary.members.length > LIMIT}
 				<button
 					type="button"
-					class="btn btn-ghost btn-xs mt-2"
+					class="nc-more"
 					aria-expanded={open}
 					onclick={() => (open ? expanded.delete(summary.id) : expanded.add(summary.id))}
 				>
@@ -115,3 +119,37 @@
 		</li>
 	{/each}
 </ol>
+
+<style>
+	.nc-card {
+		border: 1px solid var(--line);
+		border-left: 3px solid var(--line);
+		border-radius: 0.75rem;
+		background: var(--card);
+		padding: 0.75rem;
+	}
+	.nc-icon {
+		display: inline-grid;
+		width: 1.9rem;
+		height: 1.9rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 999px;
+		color: var(--muted);
+	}
+	.nc-icon:hover {
+		background: var(--bg-2);
+		color: var(--accent);
+	}
+	.nc-more {
+		margin-top: 0.5rem;
+		border-radius: 999px;
+		padding: 0.15rem 0.6rem;
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.nc-more:hover {
+		background: var(--accent-soft);
+	}
+</style>
