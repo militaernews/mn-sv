@@ -83,14 +83,22 @@
 
 	/** Overall pace of the collected sources, from the daily posting series. */
 	const pulse = $derived(activity(data.overview?.daily ?? []));
-	/** The newest headlines of every region, newest first. */
-	const reports = $derived(
-		(data.overview?.regions ?? [])
+	/** The newest headlines of every region, newest first. A post can be filed
+	 * under several regions, so identical reports are shown once. */
+	const reports = $derived.by(() => {
+		const seen = new Set<string>();
+		return (data.overview?.regions ?? [])
 			.filter((row) => row.sources > 0)
 			.flatMap((row) => row.headlines.map((line) => ({ ...line, region: row.region })))
 			.sort((a, b) => b.at - a.at)
-			.slice(0, 24)
-	);
+			.filter((line) => {
+				const key = `${line.at}:${line.text}`;
+				if (seen.has(key)) return false;
+				seen.add(key);
+				return true;
+			})
+			.slice(0, 24);
+	});
 	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
 	const when = (at: number) =>
 		new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(

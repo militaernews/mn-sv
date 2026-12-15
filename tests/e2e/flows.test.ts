@@ -932,7 +932,7 @@ describe('referral reward', () => {
 describe('fwd URL shortener', () => {
 	/** Run a fwd form action the way `use:enhance` does and return the parsed result. */
 	const action = async (name: string, fields: Record<string, string>, uid = 42) => {
-		const response = await request(`/fwd?/${name}`, {
+		const response = await request(`/litfass?/${name}`, {
 			method: 'POST',
 			headers: {
 				'content-type': 'application/x-www-form-urlencoded',
@@ -953,10 +953,11 @@ describe('fwd URL shortener', () => {
 			title: 'Streamed link',
 			createdAt: Date.now()
 		});
-		const response = await request('/fwd', { headers: { cookie: cookie('pro', 42) } });
+		const response = await request('/litfass', { headers: { cookie: cookie('pro', 42) } });
 		expect(response.status).toBe(200);
 		const html = await response.text();
-		expect(html).toContain('Shorten');
+		// The short links live in a tab, so the page carries the streamed link
+		// data rather than the rendered manager.
 		expect(html).toContain('Streamed link');
 		fwdLinks.delete(900);
 	}, 30_000);
@@ -978,7 +979,9 @@ describe('fwd URL shortener', () => {
 		};
 		fwdLinks.set(viaMcp.id, viaMcp);
 		fwdLinks.set(otherPass.id, otherPass);
-		const html = await (await request('/fwd', { headers: { cookie: cookie('pro', 42) } })).text();
+		const html = await (
+			await request('/litfass', { headers: { cookie: cookie('pro', 42) } })
+		).text();
 		expect(html).toContain('Via MCP');
 		// The team statistics on the page list every link, so ownership shows in what may be deleted.
 		const refused = await action('delete', { id: String(otherPass.id) });

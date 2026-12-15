@@ -103,7 +103,7 @@ describe('site routes', () => {
 	});
 
 	test('app subpages require login', async () => {
-		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed', '/fwd']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
 			expect(response.status).toBe(302);
 			expect(response.headers.get('location')).toContain('/login?next=');
@@ -163,7 +163,7 @@ describe('site routes', () => {
 		).toString('base64url');
 		const signature = createHmac('sha256', BOT_TOKEN).update(body).digest('base64url');
 		const cookie = `mn-session=${body}.${signature}`;
-		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed', '/fwd']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
 				headers: { cookie }
@@ -182,7 +182,7 @@ describe('site routes', () => {
 
 	test('a signed Pro pass unlocks the apps', async () => {
 		const cookie = accessCookie('pro', 42);
-		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed', '/fwd']) {
+		for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 			const response = await fetch(`${origin}${route}`, {
 				redirect: 'manual',
 				headers: { cookie }
@@ -506,7 +506,7 @@ describe('site routes', () => {
 		test('one site session unlocks every app without a separate login', async () => {
 			// Legacy admin Google session, no email claim and no access pass.
 			const cookie = sessionCookie('200000000000000000002');
-			for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed', '/fwd']) {
+			for (const route of ['/viz', '/geo', '/chart', '/newsmix', '/socmed']) {
 				const response = await fetch(`${origin}${route}`, {
 					redirect: 'manual',
 					headers: { cookie }

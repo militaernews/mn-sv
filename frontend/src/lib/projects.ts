@@ -313,30 +313,30 @@ export const PROJECTS: Project[] = [
 			de: {
 				name: 'litfass',
 				audience: 'Für Werbende und Kanäle',
-				tagline: 'Eigenwerbung ohne Werbenetzwerk',
+				tagline: 'Eigenwerbung und kurze Links',
 				description:
-					'Werbung für eigene Kanäle und Partner, verwaltet hier auf der Seite oder im Telegram-Bot und ausgespielt in Spielen, Mini Apps, Bots und Kanälen, die zum Inhalt passen. Ohne Tracking, ohne Cookies, ohne Profile.',
+					'Werbung für eigene Kanäle und Partner, verwaltet hier auf der Seite oder im Telegram-Bot und ausgespielt in Spielen, Mini Apps, Bots und Kanälen, die zum Inhalt passen. Dazu der Linkverkürzer fürs Team, mit Klickstatistik. Ohne Tracking, ohne Cookies, ohne Profile.',
 				features: [
 					'Anzeigen nur dort, wo sie thematisch passen',
 					'Als Karte, Banner oder Poster in deinen Farben',
 					'Aufrufe, Klicks und Klickraten je Anzeige und Werbeplatz',
-					'Klar als „Anzeige“ gekennzeichnet'
+					'Kurze Links mit Klicks pro Tag und beliebtesten Links'
 				],
-				cta: 'Anzeigen verwalten'
+				cta: 'litfass öffnen'
 			},
 			en: {
 				name: 'litfass',
 				audience: 'For advertisers and channels',
-				tagline: 'House adverts without an ad network',
+				tagline: 'House adverts and short links',
 				description:
-					'Adverts for your own channels and partners, managed here on the site or in a Telegram bot and shown in games, Mini Apps, bots and channels whose content fits. No tracking, no cookies, no profiles.',
+					'Adverts for your own channels and partners, managed here on the site or in a Telegram bot and shown in games, Mini Apps, bots and channels whose content fits. Plus the team link shortener, with click statistics. No tracking, no cookies, no profiles.',
 				features: [
 					'Adverts only where the topic fits',
 					'As a card, banner or poster in your colours',
 					'Views, clicks and click rates per advert and placement',
-					'Clearly labelled as an advert'
+					'Short links with clicks per day and most-clicked links'
 				],
-				cta: 'Manage adverts'
+				cta: 'Open litfass'
 			}
 		}
 	},
@@ -554,42 +554,6 @@ export const PROJECTS: Project[] = [
 					'Open source on GitHub'
 				],
 				cta: 'View on GitHub'
-			}
-		}
-	},
-	{
-		id: 'fwd',
-		kind: 'tool',
-		image: '/img/fwd.svg',
-		href: '/fwd',
-		text: {
-			de: {
-				name: 'Fwd',
-				audience: 'Für Pro, Max, Redakteure und Admins',
-				tagline: 'Kurze Links mit Klickstatistik',
-				description:
-					'fwd verkürzt Links für das Team und zählt jeden Klick. Erstelle Links im Browser oder direkt im Militärbot, und sieh in der Statistik, welche Links am häufigsten geöffnet werden.',
-				features: [
-					'Links in Sekunden erstellen und kopieren',
-					'Klicks pro Tag und beliebteste Links',
-					'Verwaltung im Browser und im Telegram-Bot',
-					'Nur für bezahlte Pläne und die Redaktion'
-				],
-				cta: 'fwd öffnen'
-			},
-			en: {
-				name: 'Fwd',
-				audience: 'For Pro, Max, editors and admins',
-				tagline: 'Short links with click statistics',
-				description:
-					'fwd shortens links for the team and counts every click. Create links in the browser or straight from Militärbot, and see in the statistics which links get opened most.',
-				features: [
-					'Create and copy links in seconds',
-					'Clicks per day and most-clicked links',
-					'Manage links in the browser and in Telegram',
-					'For paid plans and editors only'
-				],
-				cta: 'Open fwd'
 			}
 		}
 	},

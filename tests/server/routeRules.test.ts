@@ -3,7 +3,7 @@ import { denialFor, requiredRight, ruleFor } from '#lib/server/auth/routes.js';
 
 describe('route table', () => {
 	test('every app needs the apps right, including subpages and data requests', () => {
-		for (const app of ['/geo', '/viz', '/chart', '/socmed', '/fwd', '/newsmix']) {
+		for (const app of ['/geo', '/viz', '/chart', '/socmed', '/newsmix']) {
 			expect(requiredRight(app)).toBe('apps');
 			expect(requiredRight(`${app}/`)).toBe('apps');
 			expect(requiredRight(`${app}/some/page`)).toBe('apps');

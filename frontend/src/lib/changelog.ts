@@ -55,7 +55,12 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Intel and the live feed are one tool now: activity, the country monitor and the latest reports sit on the Intel page, and old /feed links open it too'
+				text: 'Intel and the live feed are one tool now: activity, the country monitor and the latest reports sit on the Intel page'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Short links live in litfass now: create, copy and check their clicks in the new Links tab, from the browser or the bot'
 			}
 		]
 	},

@@ -16,7 +16,7 @@ describe('site data', () => {
 	});
 
 	test('app subpages have native route files', async () => {
-		for (const route of ['viz', 'geo', 'chart', 'fwd']) {
+		for (const route of ['viz', 'geo', 'chart', 'litfass']) {
 			expect(await Bun.file(`frontend/src/routes/${route}/+page.svelte`).exists()).toBe(true);
 		}
 	});

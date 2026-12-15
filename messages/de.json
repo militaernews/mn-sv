@@ -1054,6 +1054,7 @@
 	"litfassTabsAds": "Anzeigen",
 	"litfassTabsPlacements": "Werbeplätze",
 	"litfassTabsStats": "Statistik",
+	"litfassTabsLinks": "Kurzlinks",
 	"litfassTaskField": "Pflicht-Task (Kanal beitreten)",
 	"litfassTaskHint": "Der Bot muss Mitglied dieses Kanals sein, damit der Beitritt geprüft werden kann.",
 	"litfassTextColor": "Text",

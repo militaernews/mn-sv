@@ -17,19 +17,21 @@
 	import IconBookOpen from '~icons/lucide/book-open';
 	import IconPause from '~icons/lucide/pause';
 	import IconPlay from '~icons/lucide/play';
+	import IconLink from '~icons/lucide/link';
 	import IconSearch from '~icons/lucide/search';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
+	import FwdManager from '#lib/fwd/FwdManager.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { chartDate, spansYears } from '#lib/trend.js';
 	import { call, problem } from '#lib/litfass/api.js';
 	import { fromAd, toPayload } from '#lib/litfass/adForm.js';
 	import { t } from '#lib/litfass/i18n.js';
 	import type { Events, ManagedAd, Me, Publisher, Stats } from '#lib/litfass/types.js';
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const ready = $derived(data.signedIn && data.configured);
 
 	let me = $state<Me | null>(null);
@@ -39,8 +41,7 @@
 	let loaded = $state(false);
 	let days = $state<7 | 30 | 90>(30);
 	let visible = $state({ view: true, click: true, reward: true });
-	type Tab = 'ads' | 'placements' | 'stats';
-	const TAB_IDS: Tab[] = ['ads', 'placements', 'stats'];
+	type Tab = 'ads' | 'placements' | 'stats' | 'links';
 	let tab = $state<Tab>('ads');
 	let query = $state('');
 	let status = $state<'all' | 'live' | 'paused'>('all');
@@ -259,8 +260,12 @@
 	const TABS = [
 		{ id: 'ads', icon: IconLayoutGrid, label: 'tabsAds' },
 		{ id: 'placements', icon: IconMapPin, label: 'tabsPlacements' },
-		{ id: 'stats', icon: IconChart, label: 'tabsStats' }
+		{ id: 'stats', icon: IconChart, label: 'tabsStats' },
+		{ id: 'links', icon: IconLink, label: 'tabsLinks' }
 	] as const;
+	// Short links are only offered to accounts with the apps right.
+	const tabs = $derived(TABS.filter((item) => item.id !== 'links' || data.canLinks));
+	const TAB_IDS = $derived(tabs.map((item) => item.id) as Tab[]);
 	const SERIES = [
 		{ key: 'view', label: 'viewsSeries', colour: 'var(--accent)' },
 		{ key: 'click', label: 'clicksSeries', colour: '#e5484d' },
@@ -327,7 +332,7 @@
 			{/if}
 
 			<div role="tablist" class="mt-6 flex flex-wrap gap-2" aria-label={t('managerTitle')}>
-				{#each TABS as item (item.id)}
+				{#each tabs as item (item.id)}
 					<button
 						type="button"
 						role="tab"
@@ -657,6 +662,10 @@
 							{/each}
 						</ul>
 					{/if}
+				</div>
+			{:else if tab === 'links' && data.canLinks}
+				<div role="tabpanel" id="lf-panel-links" aria-labelledby="lf-tab-links" tabindex="0">
+					<FwdManager links={data.links} stats={data.stats} {form} />
 				</div>
 			{:else if stats}
 				<div role="tabpanel" id="lf-panel-stats" aria-labelledby="lf-tab-stats" tabindex="0">

@@ -18,7 +18,6 @@ export const ROUTE_RULES: readonly RouteRule[] = [
 	{ prefix: '/viz', right: 'apps' },
 	{ prefix: '/chart', right: 'apps' },
 	{ prefix: '/socmed', right: 'apps' },
-	{ prefix: '/fwd', right: 'apps' },
 	{ prefix: '/newsmix', right: 'apps' },
 
 	// Viz data endpoints answer the gated viz page and shared thumbnails; only the

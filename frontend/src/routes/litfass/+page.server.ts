@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { readAccess } from '#lib/server/auth/access.js';
 import { readSession } from '#lib/server/auth/auth.js';
+import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import {
 	createFwdLink,
@@ -37,12 +38,27 @@ async function ownLinks(cookies: Parameters<typeof readSession>[0]): Promise<Fwd
 		.sort((a, b) => b.id - a.id);
 }
 
+/** The shape the links tab reads when the viewer has no access to it. */
+const EMPTY_STATS = { links: 0, clicks: 0, perDay: [], top: [], recent: [] };
+
 export const load: PageServerLoad = async ({ cookies, locals }) => {
 	const author = authorOf(cookies);
+	// Short links are a paid app feature; the rest of litfass stays open to
+	// every signed-in account.
+	if (!hasRight(locals, 'apps')) {
+		return {
+			author,
+			canLinks: false,
+			links: Promise.resolve([]),
+			stats: Promise.resolve(EMPTY_STATS),
+			requestId: locals.requestId
+		};
+	}
 	// Both calls go to the data API. They are streamed so the page (and the form to
 	// create a link) shows at once; the list and the statistics fill in when ready.
 	return {
 		author,
+		canLinks: true,
 		links: ownLinks(cookies).then((links) => links.map(withShort)),
 		stats: getFwdStats(),
 		requestId: locals.requestId
@@ -50,7 +66,9 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 };
 
 export const actions: Actions = {
-	create: async ({ request, cookies, locals }) => {
+	create: async (event) => {
+		requireRight(event, 'apps');
+		const { request, cookies, locals } = event;
 		const author = authorOf(cookies);
 		const form = await request.formData();
 		const rawTarget = String(form.get('target') ?? '').trim();
@@ -70,7 +88,9 @@ export const actions: Actions = {
 			return fail(500, { error: 'fwdError' as const, target: rawTarget, title: rawTitle });
 		}
 	},
-	delete: async ({ request, cookies, locals }) => {
+	delete: async (event) => {
+		requireRight(event, 'apps');
+		const { request, cookies, locals } = event;
 		const id = Number((await request.formData()).get('id'));
 		if (!Number.isInteger(id) || id <= 0) return fail(400, { error: 'fwdError' as const });
 		// The data API deletes by id alone, so only let people delete their own links.
