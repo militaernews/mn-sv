@@ -68,6 +68,10 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 		cited.set(id, (cited.get(id) ?? 0) + Number(edge.weight));
 	}
 	const posts = new Map(graph.stats.map((row) => [Number(row.channel_id), Number(row.posts)]));
+	// The crawler's latest subscriber sample per channel, logged in the profiles.
+	const subscribers = new Map(
+		(graph.signals ?? []).map((row) => [Number(row.channelId), row.subscribers])
+	);
 
 	const entries: IndexEntry[] = [];
 	const byId = new Map<number, IndexEntry>();
@@ -90,7 +94,8 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 			category: effectiveCategory(row)?.value ?? null,
 			official: isOfficial(row),
 			cited: cited.get(channelId) ?? 0,
-			posts: posts.get(channelId) ?? 0
+			posts: posts.get(channelId) ?? 0,
+			subscribers: subscribers.get(channelId) ?? null
 		};
 		const entry: IndexEntry = {
 			row,

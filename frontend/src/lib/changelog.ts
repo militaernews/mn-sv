@@ -71,6 +71,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'The latest reports on Intel no longer fail when one post is filed under several countries'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The channel list shows the latest logged subscriber count instead of the handle'
 			}
 		]
 	},

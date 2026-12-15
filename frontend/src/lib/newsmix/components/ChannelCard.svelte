@@ -4,6 +4,7 @@
 	import IconChevronRight from '~icons/lucide/chevron-right';
 	import IconQuote from '~icons/lucide/quote';
 	import IconFileText from '~icons/lucide/file-text';
+	import IconUsers from '~icons/lucide/users';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
@@ -64,6 +65,14 @@
 					<span class="truncate font-mono tabular-nums" title={metric.label}>
 						{metric.value == null ? '—' : compact(metric.value, locale)}
 						<span class="font-sans">{metric.label}</span>
+					</span>
+				{:else if channel.subscribers != null}
+					<span class="flex min-w-0 items-center gap-1" title={m.nmSubscribers()}>
+						<IconUsers class="size-3.5 shrink-0" aria-hidden="true" />
+						<span class="truncate font-mono tabular-nums"
+							>{compact(channel.subscribers, locale)}</span
+						>
+						<span class="sr-only">{m.nmSubscribers()}</span>
 					</span>
 				{:else if channel.username}
 					<span class="truncate">@{channel.username}</span>

@@ -18,6 +18,8 @@ export interface ChannelSummary {
 	cited: number;
 	/** Posts collected from this channel. */
 	posts: number;
+	/** Latest logged subscriber count, or null when the channel was never crawled. */
+	subscribers: number | null;
 }
 
 export interface Facet {
