@@ -4,7 +4,7 @@ description: Turn timestamps and coordinates into readable values and clean link
 section: tools
 order: 8
 icon: compass
-app: /converters
+app: /socmed/converters
 ---
 
 Converters bundles a few small helpers that come up every day in research and writing: Unix times, coordinates and messy links. Everything runs in your browser, so nothing you paste is sent anywhere.

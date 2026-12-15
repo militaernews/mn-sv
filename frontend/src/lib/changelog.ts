@@ -61,6 +61,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Short links live in litfass now: create, copy and check their clicks in the new Links tab, from the browser or the bot'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The converters are part of SocMed now: timestamps, coordinates and link cleaning sit under the toolkit'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The latest reports on Intel no longer fail when one post is filed under several countries'
 			}
 		]
 	},

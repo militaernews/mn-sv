@@ -187,11 +187,17 @@
 </script>
 
 {#key localeState.value}
-	<SeoHead title={m.convTitle()} description={m.convLead()} path="/converters" />
+	<SeoHead title={m.convTitle()} description={m.convLead()} path="/socmed/converters" />
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
 		<header class="max-w-2xl">
-			<ToolLogo id="converters" />
+			<a
+				href="/socmed"
+				class="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent)] hover:underline"
+			>
+				← {m.socmedTitle()}
+			</a>
+			<div class="mt-4"><ToolLogo id="socmed" /></div>
 			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
 				{m.convTitle()}
 			</h1>

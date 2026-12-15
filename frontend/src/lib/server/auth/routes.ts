@@ -18,6 +18,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
 	{ prefix: '/viz', right: 'apps' },
 	{ prefix: '/chart', right: 'apps' },
 	{ prefix: '/socmed', right: 'apps' },
+	// The converters are free helpers that now live inside the SocMed tool.
+	{ prefix: '/socmed/converters', right: null },
 	{ prefix: '/newsmix', right: 'apps' },
 
 	// Viz data endpoints answer the gated viz page and shared thumbnails; only the

@@ -459,11 +459,11 @@ export const PROJECTS: Project[] = [
 				audience: 'Für die Redaktion',
 				tagline: 'Konten und Beiträge auf sozialen Medien finden',
 				description:
-					'Eine Sammlung öffentlicher OSINT-Werkzeuge für Twitter, Facebook, Instagram und mehr. Suche nach Konten, Beiträgen und Mustern – direkt im Browser.',
+					'Eine Sammlung öffentlicher OSINT-Werkzeuge für Twitter, Facebook, Instagram und mehr, dazu kleine Umrechner für Zeitstempel, Koordinaten und Links. Suche nach Konten, Beiträgen und Mustern – direkt im Browser.',
 				features: [
 					'Recherchewerkzeuge für mehrere Plattformen',
 					'Gezielte Suche mit Operatoren',
-					'Sammlung nützlicher OSINT-Links',
+					'Zeitstempel, Koordinaten und Links umrechnen',
 					'Alles an einem Ort'
 				],
 				cta: 'Werkzeuge öffnen'
@@ -473,11 +473,11 @@ export const PROJECTS: Project[] = [
 				audience: 'For editors',
 				tagline: 'Find accounts and posts across social platforms',
 				description:
-					'A collection of public OSINT tools for Twitter, Facebook, Instagram and more. Search accounts, posts and patterns right in the browser.',
+					'A collection of public OSINT tools for Twitter, Facebook, Instagram and more, plus small converters for timestamps, coordinates and links. Search accounts, posts and patterns right in the browser.',
 				features: [
 					'Research tools for several platforms',
 					'Targeted searches with operators',
-					'A curated list of useful OSINT links',
+					'Convert timestamps, coordinates and links',
 					'Everything in one place'
 				],
 				cta: 'Open the tools'
@@ -590,40 +590,6 @@ export const PROJECTS: Project[] = [
 					'Answers to common questions'
 				],
 				cta: 'Read the docs'
-			}
-		}
-	},
-	{
-		id: 'converters',
-		kind: 'tool',
-		image: '/img/converters.svg',
-		href: '/converters',
-		text: {
-			de: {
-				name: 'Umrechner',
-				audience: 'Für alle',
-				tagline: 'Zeitstempel, Koordinaten und Links umrechnen',
-				description:
-					'Kleine Helfer direkt im Browser: Unix-Zeit in lesbare Daten umwandeln, Koordinaten zwischen Dezimalgrad und Grad/Minuten/Sekunden umrechnen und Tracking-Anhänge aus Links entfernen.',
-				features: [
-					'Zeitstempel in UTC, lokal und ISO',
-					'Koordinaten als Dezimalgrad oder DMS',
-					'Tracking-Parameter aus Links entfernen'
-				],
-				cta: 'Öffnen'
-			},
-			en: {
-				name: 'Converters',
-				audience: 'For everyone',
-				tagline: 'Convert timestamps, coordinates and links',
-				description:
-					'Small helpers right in the browser: turn Unix time into readable dates, convert coordinates between decimal degrees and degrees/minutes/seconds, and strip tracking junk from links.',
-				features: [
-					'Timestamps in UTC, local time and ISO',
-					'Coordinates as decimal degrees or DMS',
-					'Remove tracking parameters from links'
-				],
-				cta: 'Open'
 			}
 		}
 	},

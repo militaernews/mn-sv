@@ -4,7 +4,7 @@ description: Zeitstempel und Koordinaten lesbar machen und Links bereinigen
 section: tools
 order: 8
 icon: compass
-app: /converters
+app: /socmed/converters
 ---
 
 Der Umrechner bündelt ein paar kleine Helfer, die bei Recherche und Texten immer wieder auftauchen: Unix-Zeit, Koordinaten und unordentliche Links. Alles läuft im Browser, eingegebene Werte werden nirgendwohin gesendet.

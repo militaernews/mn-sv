@@ -16,6 +16,7 @@
 	import IconYoutube from '~icons/lucide/youtube';
 	import IconMessage from '~icons/lucide/message-circle';
 	import IconGlobe from '~icons/lucide/globe';
+	import IconRuler from '~icons/lucide/ruler';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ToolLogo from '#lib/ToolLogo.svelte';
 	import { reveal } from '#lib/reveal.js';
@@ -282,6 +283,22 @@
 				{/if}
 			</section>
 		</div>
+
+		<a
+			href="/socmed/converters"
+			class="mt-6 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md motion-reduce:hover:translate-y-0"
+		>
+			<span
+				class="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
+			>
+				<IconRuler class="size-5" aria-hidden="true" />
+			</span>
+			<span class="min-w-0 flex-1">
+				<strong class="block text-sm font-extrabold text-[var(--strong)]">{m.convTitle()}</strong>
+				<span class="mt-0.5 block text-xs text-[var(--muted)]">{m.convLead()}</span>
+			</span>
+			<IconArrowRight class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+		</a>
 
 		<p class="sr-only" aria-live="polite">
 			{filtering ? m.socmedResults({ count: hits.length }) : ''}
