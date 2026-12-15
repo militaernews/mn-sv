@@ -10,10 +10,12 @@
 	import { getInitData } from '#lib/telegram.js';
 	import {
 		brandFileName,
+		parseBrandFont,
 		renderBrandSvg,
 		type BrandInput,
 		type PosterWatermark
 	} from '#lib/brandTemplate.js';
+	import type opentype from 'opentype.js';
 	import { BRAND_ASSETS, BRAND_GROUPS, PNG_SIZES, type BrandAsset } from '#lib/brandAssets.js';
 	import {
 		DEFAULT_CHART_WATERMARK,
@@ -48,14 +50,19 @@
 	};
 	const fontCache = new Map<FontId, Promise<ArrayBuffer | null>>();
 	let loadedFonts = $state<Partial<Record<FontId, ArrayBuffer>>>({});
+	// Parsed lazily too: opentype.js is fetched with the first font, not with the page.
+	let parsedFonts = $state<Partial<Record<FontId, opentype.Font>>>({});
 
 	function loadFont(id: FontId): Promise<ArrayBuffer | null> {
 		let pending = fontCache.get(id);
 		if (!pending) {
 			pending = fetch(FONTS[id].file)
 				.then((response) => (response.ok ? response.arrayBuffer() : null))
-				.then((buffer) => {
-					if (buffer) loadedFonts = { ...loadedFonts, [id]: buffer };
+				.then(async (buffer) => {
+					if (buffer) {
+						loadedFonts = { ...loadedFonts, [id]: buffer };
+						parsedFonts = { ...parsedFonts, [id]: await parseBrandFont(buffer) };
+					}
 					return buffer;
 				})
 				.catch(() => null);
@@ -226,7 +233,7 @@
 		return {
 			...base,
 			...poster,
-			fontBuffer,
+			typeface: parsedFonts[opts.font],
 			outlineText: !editable,
 			...(editable && fontBuffer
 				? { fontData: base64(fontBuffer), fontMime: FONTS[opts.font].mime }
@@ -333,7 +340,7 @@
 
 	/** Server fallback: the render endpoint outlines the glyphs and rasterises with sharp. */
 	async function serverPng(input: BrandInput, width: number, font: FontId): Promise<Blob> {
-		const { fontBuffer: _buffer, fontData: _data, outlineText: _outline, ...body } = input;
+		const { typeface: _typeface, fontData: _data, outlineText: _outline, ...body } = input;
 		const response = await fetch('/api/brand/render', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },

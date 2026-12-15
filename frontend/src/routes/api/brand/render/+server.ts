@@ -1,4 +1,5 @@
 import { error, json } from '@sveltejs/kit';
+import opentype from 'opentype.js';
 import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { decompress } from 'wawoff2';
@@ -74,14 +75,15 @@ export async function POST({ request, cookies, locals }) {
 	const fontFile = files[font];
 	const fontMime = 'font/woff2';
 	let fontData = '';
-	let fontBuffer: ArrayBuffer | undefined;
+	let typeface: opentype.Font | undefined;
 	try {
 		const bytes = await readFile(resolve(process.cwd(), 'frontend/static/fonts', fontFile));
 		fontData = bytes.toString('base64');
 		// The SVG embeds the woff2 as-is; opentype.js only reads raw TTF for the
 		// outlined PNG, so the woff2 is unpacked for that path.
 		const ttf = await decompress(bytes);
-		fontBuffer = ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength) as ArrayBuffer;
+		const buffer = ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength);
+		typeface = opentype.parse(buffer as ArrayBuffer);
 	} catch {
 		throw error(500, 'Brand font could not be loaded');
 	}
@@ -94,7 +96,7 @@ export async function POST({ request, cookies, locals }) {
 		font,
 		fontData,
 		fontMime,
-		fontBuffer,
+		typeface,
 		watermark,
 		watermarkData,
 		// Older clients send one `watermarkPosition`; newer ones a list of corners.

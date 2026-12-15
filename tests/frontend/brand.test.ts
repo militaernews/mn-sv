@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import opentype from 'opentype.js';
 import { brandFileName, renderBrandSvg } from '#lib/brandTemplate.js';
 import { BRAND_ASSETS, BRAND_GROUPS } from '#lib/brandAssets.js';
 import {
@@ -28,6 +29,10 @@ async function loadFont(file: string): Promise<ArrayBuffer> {
 	return ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength) as ArrayBuffer;
 }
 
+async function parseFont(file: string) {
+	return opentype.parse(await loadFont(file));
+}
+
 describe('brand template', () => {
 	test('uses the wide canvas and keeps text editable', () => {
 		const svg = renderBrandSvg(base);
@@ -53,25 +58,25 @@ describe('brand template', () => {
 	});
 
 	test('draws glyph outlines in PNG mode', async () => {
-		const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
-		const svg = renderBrandSvg({ ...base, line1: 'Ä–G', fontBuffer, outlineText: true });
+		const typeface = await parseFont('BlackedOut-Regular.woff2');
+		const svg = renderBrandSvg({ ...base, line1: 'Ä–G', typeface, outlineText: true });
 		expect(svg).not.toContain('<text');
 		expect((svg.match(/<path/g) ?? []).length).toBeGreaterThan(4);
 	});
 
 	test('shrinks long lines to fit the canvas', async () => {
-		const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
-		const short = fontSize(renderBrandSvg({ ...base, fontBuffer }));
+		const typeface = await parseFont('BlackedOut-Regular.woff2');
+		const short = fontSize(renderBrandSvg({ ...base, typeface }));
 		const long = fontSize(
-			renderBrandSvg({ ...base, line1: 'MILITÄR–NEWS MILITÄR–NEWS MILITÄR–NEWS', fontBuffer })
+			renderBrandSvg({ ...base, line1: 'MILITÄR–NEWS MILITÄR–NEWS MILITÄR–NEWS', typeface })
 		);
 		expect(short).toBe(180);
 		expect(long).toBeLessThan(short);
 	});
 
 	test('keeps descenders inside the canvas', async () => {
-		const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
-		const svg = renderBrandSvg({ ...base, line2: 'ÄÖÜß g', fontBuffer, outlineText: true });
+		const typeface = await parseFont('BlackedOut-Regular.woff2');
+		const svg = renderBrandSvg({ ...base, line2: 'ÄÖÜß g', typeface, outlineText: true });
 		const baselines = [...svg.matchAll(/<path d="[^"]*" fill="#f2fbff"/g)].length;
 		expect(baselines).toBeGreaterThan(0);
 		expect(svg).toContain('viewBox="0 0 1600 900"');
@@ -79,12 +84,12 @@ describe('brand template', () => {
 });
 
 test('umlaut glyphs do not inflate the layout of later lines', async () => {
-	const fontBuffer = await loadFont('BlackedOut-Regular.woff2');
+	const typeface = await parseFont('BlackedOut-Regular.woff2');
 	const svg = renderBrandSvg({
 		...base,
 		line1: 'ä',
 		line2: 'NEWS',
-		fontBuffer,
+		typeface,
 		outlineText: true
 	});
 	const starts = [...svg.matchAll(/<path d="M([\d.]+) [^"]+" fill="#f2fbff"\/>/g)].map((match) =>
@@ -97,7 +102,7 @@ test('umlaut glyphs do not inflate the layout of later lines', async () => {
 });
 
 test('watermark defaults to the green/white wordmark', () => {
-	const baseInput = { ...base, fontBuffer: undefined };
+	const baseInput = { ...base, typeface: undefined };
 	expect(renderBrandSvg(baseInput)).toContain('#00ff00');
 	expect(renderBrandSvg({ ...baseInput, watermark: 'none' })).not.toContain('#00ff00');
 	const custom = renderBrandSvg({
@@ -171,12 +176,12 @@ describe('brand editor rendering', () => {
 	});
 
 	test('custom wordmark text is editable or outlined', async () => {
-		const fontBuffer = await loadFont('HPSimplified.woff2');
+		const typeface = await parseFont('HPSimplified.woff2');
 		const input = { ...base, variant: 'wordmark' as const, line1: 'Military', line2: 'News' };
-		const editable = renderBrandSvg({ ...input, fontBuffer });
+		const editable = renderBrandSvg({ ...input, typeface });
 		expect(editable.match(/<text/g)).toHaveLength(2);
 		expect(editable).toContain('Military');
-		const outlined = renderBrandSvg({ ...input, fontBuffer, outlineText: true });
+		const outlined = renderBrandSvg({ ...input, typeface, outlineText: true });
 		expect(outlined).not.toContain('<text');
 		expect(Number(outlined.match(/viewBox="0 0 (\d+) 64"/)?.[1])).toBeGreaterThan(200);
 	});

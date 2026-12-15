@@ -1,4 +1,4 @@
-import opentype from 'opentype.js';
+import type opentype from 'opentype.js';
 import {
 	DEFAULT_WATERMARK_POSITIONS,
 	parseWatermarkPositions,
@@ -20,8 +20,8 @@ export interface BrandInput {
 	font?: 'hp' | 'blackout' | 'noto';
 	fontData?: string;
 	fontMime?: string;
-	/** Font bytes used for measuring and, for PNG, for drawing glyph outlines. */
-	fontBuffer?: ArrayBuffer;
+	/** Parsed font used for measuring and, for PNG, for drawing glyph outlines. */
+	typeface?: opentype.Font;
 	/** Draw text as paths instead of editable <text>. Needed for renderers without @font-face. */
 	outlineText?: boolean;
 	watermark?: PosterWatermark;
@@ -292,9 +292,16 @@ function imageContent(input: BrandInput): Content {
 	return { width, height, body, background };
 }
 
+/** Parse a raw TTF/OTF buffer. opentype.js is several hundred kilobytes, so it is
+ * fetched only when a custom font is first used instead of on every page load. */
+export async function parseBrandFont(buffer: ArrayBuffer): Promise<opentype.Font> {
+	const { default: opentype } = await import('opentype.js');
+	return opentype.parse(buffer);
+}
+
 /** Render any brand asset as a standalone SVG: the artwork, then padding, scale and background. */
 export function renderBrandSvg(input: BrandInput): string {
-	const font = input.fontBuffer ? opentype.parse(input.fontBuffer) : undefined;
+	const font = input.typeface;
 	const content =
 		input.variant === 'wordmark'
 			? wordmarkContent(input, font)
