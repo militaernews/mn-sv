@@ -102,7 +102,7 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 /** Engagement figures; the page simply leaves the section out when they fail. */
 async function loadEngagement(channelId: number): Promise<ChannelEngagement | null> {
 	try {
-		return await cached(`newsmix:engagement:${channelId}`, { ttlMs: 600_000 }, () =>
+		return await cached(`newsmix:engagement:${channelId}`, { ttlMs: 600_000, swr: true }, () =>
 			channelEngagement(channelId)
 		);
 	} catch (err) {
@@ -144,14 +144,18 @@ export const load: PageServerLoad = async (event) => {
 		avatarUrls(avatarIds),
 		summarise(links.similar),
 		loadEngagement(summary.channelId),
-		cached(`newsmix:words:${summary.channelId}`, { ttlMs: 600_000 }, () =>
+		cached(`newsmix:words:${summary.channelId}`, { ttlMs: 600_000, swr: true }, () =>
 			channelWords(summary.channelId)
 		).catch(() => null),
-		cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking).catch(() => null),
-		cached(`newsmix:history:${summary.channelId}:${historyWindow}`, { ttlMs: 600_000 }, () =>
-			channelHistory(summary.channelId, historyWindow)
+		cached('newsmix:engagement', { ttlMs: 600_000, swr: true }, engagementRanking).catch(
+			() => null
+		),
+		cached(
+			`newsmix:history:${summary.channelId}:${historyWindow}`,
+			{ ttlMs: 600_000, swr: true },
+			() => channelHistory(summary.channelId, historyWindow)
 		).catch(() => null),
-		cached(`newsmix:events:${summary.channelId}`, { ttlMs: 120_000 }, () =>
+		cached(`newsmix:events:${summary.channelId}`, { ttlMs: 120_000, swr: true }, () =>
 			postEvents(summary.channelId)
 		).catch(() => [])
 	]);

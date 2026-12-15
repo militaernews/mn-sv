@@ -8,7 +8,7 @@ import { historyRangeFrom, type HistoryRange } from '#lib/newsmix/history.js';
 /** The engagement ranking, or an empty one when it cannot be read. */
 async function ranking() {
 	try {
-		return await cached('newsmix:engagement', { ttlMs: 600_000 }, engagementRanking);
+		return await cached('newsmix:engagement', { ttlMs: 600_000, swr: true }, engagementRanking);
 	} catch (error) {
 		logError('newsmix stats page: engagement', error);
 		return { days: 30, channels: [] };
@@ -17,7 +17,7 @@ async function ranking() {
 
 /** Posts over the collected history in one window; the chart is optional. */
 function history(range: HistoryRange) {
-	return cached(`newsmix:history:${range}`, { ttlMs: 600_000 }, () =>
+	return cached(`newsmix:history:${range}`, { ttlMs: 600_000, swr: true }, () =>
 		channelHistory(undefined, range)
 	).catch((error) => {
 		logError('newsmix stats page: history', error);
@@ -35,7 +35,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const engagement = ranking();
 	const months = history(historyWindow);
 	try {
-		const figures = await cached(`newsmix:overview:${days}`, { ttlMs: 600_000 }, () =>
+		const figures = await cached(`newsmix:overview:${days}`, { ttlMs: 600_000, swr: true }, () =>
 			overview(days)
 		);
 		return {

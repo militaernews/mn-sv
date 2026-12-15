@@ -7,7 +7,7 @@ import { buildNetworkView, type NetworkView } from '#lib/server/newsmix/networkV
 /** Laid out once per index snapshot and shared by every viewer: the view holds
  * only public fields (names, regions, link counts, editorial reliability). */
 function networkView(): Promise<NetworkView> {
-	return cached('newsmix:network-view', { ttlMs: 300_000 }, async () => {
+	return cached('newsmix:network-view', { ttlMs: 300_000, swr: true }, async () => {
 		const index = await channelIndex();
 		const view = buildNetworkView(index);
 		const fileIds = new Map(

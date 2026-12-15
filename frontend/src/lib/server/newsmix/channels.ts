@@ -44,12 +44,12 @@ const EMPTY_GRAPH: NetworkGraph = { channels: [], edges: [], stats: [], signals:
 
 /** The citation graph, shared by the index, the network page and channel pages. */
 export function citationGraph(): Promise<NetworkGraph> {
-	return cached('newsmix:network', { ttlMs: TTL }, network);
+	return cached('newsmix:network', { ttlMs: TTL, swr: true }, network);
 }
 
 /** Every source row, cached. Rows include internal fields: server use only. */
 export function allSources(): Promise<SourceRow[]> {
-	return cached('newsmix:sources', { ttlMs: TTL }, () => listSources());
+	return cached('newsmix:sources', { ttlMs: TTL, swr: true }, () => listSources());
 }
 
 function facets(values: (string | null)[]): Facet[] {
@@ -116,7 +116,7 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 
 /** The cached index. A missing citation graph only costs the figures, not the list. */
 export function channelIndex(): Promise<ChannelIndex> {
-	return cached('newsmix:index', { ttlMs: TTL }, async () => {
+	return cached('newsmix:index', { ttlMs: TTL, swr: true }, async () => {
 		const [rows, graph] = await Promise.all([
 			allSources(),
 			citationGraph().catch((err) => {

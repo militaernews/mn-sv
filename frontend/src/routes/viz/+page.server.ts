@@ -18,7 +18,7 @@ export const load: PageServerLoad = async () => {
 	// The legacy selector still expects at least the memes collection.
 	let collections: CollectionInfo[] = [{ name: 'memes', count: 0 }];
 	try {
-		collections = await cached('viz:collections', { ttlMs: 600_000 }, async () => {
+		collections = await cached('viz:collections', { ttlMs: 600_000, swr: true }, async () => {
 			const response = await backendFetch('/api/collections', {
 				signal: AbortSignal.timeout(5_000)
 			});

@@ -138,7 +138,7 @@ export async function getReach(): Promise<Reach> {
 	try {
 		return await cached(
 			'reach',
-			{ ttlMs: 15 * 60_000 },
+			{ ttlMs: 15 * 60_000, swr: true },
 			async () => (await storedReach()) ?? fetchReach()
 		);
 	} catch (error) {

@@ -2,6 +2,8 @@
  *
  * - Concurrent callers share one in-flight request instead of stampeding.
  * - A fresh value is served until `ttlMs` passes.
+ * - With `swr`, an expired value is served at once and refreshed in the
+ *   background, so no request waits for the refresh.
  * - When a refresh fails, the last good value keeps being served (stale-if-error)
  *   for up to `staleMs`, so an upstream outage degrades the page instead of
  *   breaking it. The failure is logged once by the caller's own error handling.
@@ -25,22 +27,37 @@ export interface CacheOptions {
 	ttlMs: number;
 	/** How long a stale value may still be served when a refresh fails. Default: 24 h. */
 	staleMs?: number;
+	/** Serve an expired value immediately and refresh it in the background. */
+	swr?: boolean;
 }
 
 export async function cached<T>(
 	key: string,
-	{ ttlMs, staleMs = 86_400_000 }: CacheOptions,
+	{ ttlMs, staleMs = 86_400_000, swr = false }: CacheOptions,
 	load: () => Promise<T>
 ): Promise<T> {
-	const now = Date.now();
 	const entry = entries.get(key) as Entry<T> | undefined;
-	if (entry && 'value' in entry && now - entry.at < ttlMs) {
+	const age = entry && 'value' in entry ? Date.now() - entry.at : Infinity;
+	if (entry && 'value' in entry && age < ttlMs) {
 		log('debug', 'cache', `hit ${key}`);
+		return entry.value as T;
+	}
+	// A stale value is good enough to answer with while one refresh runs.
+	if (swr && entry && 'value' in entry && age < staleMs) {
+		if (!entry.pending) {
+			log('debug', 'cache', `stale ${key}, refreshing`);
+			// Nobody waits for this one: failures keep the old value and are dropped.
+			refresh(key, load, staleMs).catch(() => {});
+		}
 		return entry.value as T;
 	}
 	if (entry?.pending) return entry.pending;
 	log('debug', 'cache', `miss ${key}`);
+	return refresh(key, load, staleMs);
+}
 
+/** Run `load`, keep its result, and fall back to the previous value on failure. */
+function refresh<T>(key: string, load: () => Promise<T>, staleMs: number): Promise<T> {
 	const pending = load()
 		.then((value) => {
 			if (entries.size >= MAX_ENTRIES && !entries.has(key))
@@ -49,19 +66,19 @@ export async function cached<T>(
 			return value;
 		})
 		.catch((error: unknown) => {
-			const previous = entries.get(key) as Entry<T> | undefined;
-			if (previous && 'value' in previous && Date.now() - previous.at < staleMs) {
-				entries.set(key, { value: previous.value, at: previous.at });
+			const old = entries.get(key) as Entry<T> | undefined;
+			if (old && 'value' in old && Date.now() - old.at < staleMs) {
+				entries.set(key, { value: old.value, at: old.at });
 				log('warn', 'cache', `serving stale ${key}`, () => ({
-					ageMs: Date.now() - previous.at,
+					ageMs: Date.now() - old.at,
 					error: error instanceof Error ? error.message : String(error)
 				}));
-				return previous.value as T;
+				return old.value as T;
 			}
 			entries.delete(key);
 			throw error;
 		});
-	entries.set(key, { ...(entry ?? { at: 0 }), pending });
+	entries.set(key, { ...(entries.get(key) ?? { at: 0 }), pending });
 	return pending;
 }
 
