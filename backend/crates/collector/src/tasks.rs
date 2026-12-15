@@ -554,8 +554,10 @@ pub async fn backfill_loop(app: Arc<App>) {
                 0
             }
         };
-        // Nothing left to read: look again tomorrow (new sources start their backfill then).
-        tokio::time::sleep(Duration::from_secs(if visited > 0 { 60 } else { 86_400 })).await;
+        // The per-page pause inside a visit is the flood control; between rounds
+        // only a short breath is needed, so a large channel's history fills fast.
+        // Nothing left to read: look again tomorrow (new sources start then).
+        tokio::time::sleep(Duration::from_secs(if visited > 0 { 5 } else { 86_400 })).await;
     }
 }
 
