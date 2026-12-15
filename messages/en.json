@@ -1055,6 +1055,7 @@
 	"litfassTabsPlacements": "Placements",
 	"litfassTabsStats": "Statistics",
 	"litfassTabsLinks": "Short links",
+	"litfassMoreActions": "More actions",
 	"litfassTaskField": "Required task (join channel)",
 	"litfassTaskHint": "The bot must be a member of that channel so the join can be verified.",
 	"litfassTextColor": "Text",

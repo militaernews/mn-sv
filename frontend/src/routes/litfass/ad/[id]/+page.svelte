@@ -81,11 +81,13 @@
 	<SeoHead title={t('editAdvertPage')} description={t('introText')} path="/litfass/ad/{id}" />
 
 	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<a class="btn btn-ghost btn-sm mb-4 min-h-10 rounded-full" href="/litfass">
+		<a class="btn btn-ghost btn-sm mb-3 min-h-10 rounded-full" href="/litfass">
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{t('backToManager')}
 		</a>
-		<h1 class="sr-only">{t('editAdvertPage')}</h1>
+		<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
+			{t('editAdvertPage')}
+		</h1>
 
 		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass/ad/{id}">
 			{#if draft}

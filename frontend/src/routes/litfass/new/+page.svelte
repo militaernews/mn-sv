@@ -174,11 +174,13 @@
 	<SeoHead title={t('createAdvertPage')} description={t('introText')} path="/litfass/new" />
 
 	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<a class="btn btn-ghost btn-sm mb-4 min-h-10 rounded-full" href="/litfass" onclick={leave}>
+		<a class="btn btn-ghost btn-sm mb-3 min-h-10 rounded-full" href="/litfass" onclick={leave}>
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{t('backToManager')}
 		</a>
-		<h1 class="sr-only">{t('createAdvertPage')}</h1>
+		<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
+			{t('createAdvertPage')}
+		</h1>
 
 		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass/new">
 			<ol class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">

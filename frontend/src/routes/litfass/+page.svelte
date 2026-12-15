@@ -18,6 +18,8 @@
 	import IconPause from '~icons/lucide/pause';
 	import IconPlay from '~icons/lucide/play';
 	import IconLink from '~icons/lucide/link';
+	import IconMore from '~icons/lucide/ellipsis';
+	import IconUsers from '~icons/lucide/users';
 	import IconSearch from '~icons/lucide/search';
 	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -52,6 +54,8 @@
 	let notice = $state('');
 	let busy = $state(false);
 	let confirmId = $state<string | null>(null);
+	/** The advert whose action menu is open, if any. */
+	let menuId = $state<string | null>(null);
 
 	async function reload() {
 		const [identity, adverts, placements, overview] = await Promise.all([
@@ -242,6 +246,17 @@
 			: []
 	);
 
+	/** The one thing worth doing next, or null when nothing needs attention. */
+	const nextStep = $derived(
+		publishers.length === 0
+			? { href: '/docs/litfass', icon: IconMapPin, text: 'stepNoPlacement' as const }
+			: ads.length === 0
+				? { href: '/litfass/new', icon: IconPlus, text: 'stepNoAds' as const }
+				: stats && stats.ctr < 2
+					? { href: '/litfass/new', icon: IconSparkles, text: 'stepLowCtr' as const }
+					: null
+	);
+
 	function exportCsv() {
 		const rows = [
 			['day', 'views', 'clicks', 'rewards'],
@@ -271,7 +286,6 @@
 		{ key: 'click', label: 'clicksSeries', colour: '#e5484d' },
 		{ key: 'reward', label: 'rewardSeries', colour: '#e8b13a' }
 	] as const;
-	const card = 'rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm sm:p-6';
 	const pill = 'rounded-full border border-[var(--line)] px-2.5 py-0.5 text-xs font-semibold';
 </script>
 
@@ -280,48 +294,78 @@
 {#key localeState.value}
 	<SeoHead title={t('managerTitle')} description={t('introText')} path="/litfass" />
 
-	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-		<h1 class="sr-only">{t('managerTitle')}</h1>
-		<div class="flex flex-wrap justify-end gap-2">
-			<a class="btn btn-outline btn-sm min-h-11 rounded-full" href="/docs/litfass">
-				<IconBookOpen class="size-4" aria-hidden="true" />
-				{t('guide')}
-			</a>
-			{#if ready}
-				<a class="btn btn-primary btn-sm min-h-11 rounded-full" href="/litfass/new">
-					<IconPlus class="size-4" aria-hidden="true" />
-					{t('newAdvert')}
+	<main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+		<header class="flex flex-wrap items-start justify-between gap-4">
+			<div class="min-w-0">
+				<p class="lf-eyebrow">{t('advertLabel')}</p>
+				<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+					{t('managerTitle')}
+				</h1>
+				<p class="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">{t('introText')}</p>
+			</div>
+			<div class="flex flex-wrap items-center gap-2">
+				<a class="btn btn-outline btn-sm min-h-11 rounded-full" href="/docs/litfass">
+					<IconBookOpen class="size-4" aria-hidden="true" />
+					{t('guide')}
 				</a>
-			{/if}
-		</div>
+				{#if ready}
+					<a class="btn btn-primary btn-sm min-h-11 rounded-full" href="/litfass/new">
+						<IconPlus class="size-4" aria-hidden="true" />
+						{t('newAdvert')}
+					</a>
+				{/if}
+			</div>
+		</header>
 
 		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass">
 			{#if me}
-				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
-					<span class="text-[var(--muted)]">
-						{t('signedInAs')}
-						<strong class="text-[var(--strong)]">{me.user.first_name ?? me.user.id}</strong>
-					</span>
-					{#if me.admin}<span class="{pill} text-[var(--accent)]">{t('admin')}</span>{/if}
-					<span class={pill}
-						><IconSparkles class="inline size-3.5" aria-hidden="true" />
-						{me.stars ?? 0} · {t('starsBalance')}</span
-					>
-					<span class={pill}
-						><IconGift class="inline size-3.5" aria-hidden="true" />
-						{me.earnings ?? 0} · {t('earnings')}</span
-					>
-					{#if data.hasTelegram}
-						<a
-							class="text-sm font-semibold text-[var(--accent)] hover:underline"
-							href="https://t.me/litfass_advertisement_bot?start=stars"
-							target="_blank"
-							rel="noreferrer">{t('buyStars')}</a
+				<section class="lf-account" aria-label={t('signedInAs')}>
+					<span class="flex min-w-0 items-center gap-2.5">
+						<span class="lf-avatar" aria-hidden="true"
+							>{(me.user.first_name ?? me.user.username ?? String(me.user.id))
+								.slice(0, 1)
+								.toUpperCase()}</span
 						>
-					{:else}
-						<span class="text-xs text-[var(--muted)]">{t('starsNeedTelegram')}</span>
-					{/if}
-				</div>
+						<span class="min-w-0">
+							<span
+								class="block text-[0.7rem] font-semibold tracking-wide text-[var(--muted)] uppercase"
+								>{t('signedInAs')}</span
+							>
+							<strong class="block truncate text-sm text-[var(--strong)]"
+								>{me.user.first_name ?? me.user.id}</strong
+							>
+						</span>
+						{#if me.admin}
+							<span
+								class="badge badge-sm border-none bg-[var(--accent-soft)] font-bold text-[var(--accent)]"
+								>{t('admin')}</span
+							>
+						{/if}
+					</span>
+					<span class="flex flex-wrap items-center gap-2 text-xs">
+						<span class="lf-chip">
+							<IconSparkles class="size-3.5" aria-hidden="true" />
+							<strong class="tabular-nums">{me.stars ?? 0}</strong>
+							{t('starsBalance')}
+						</span>
+						<span class="lf-chip">
+							<IconGift class="size-3.5" aria-hidden="true" />
+							<strong class="tabular-nums">{me.earnings ?? 0}</strong>
+							{t('earnings')}
+						</span>
+						{#if data.hasTelegram}
+							<a
+								class="lf-chip lf-chip-link"
+								href="https://t.me/litfass_advertisement_bot?start=stars"
+								target="_blank"
+								rel="noreferrer"
+								>{t('buyStars')}<IconArrowRight class="size-3.5" aria-hidden="true" /></a
+							>
+						{:else}
+							<span class="text-[var(--muted)]">{t('starsNeedTelegram')}</span>
+						{/if}
+					</span>
+				</section>
 			{/if}
 
 			{#if error}
@@ -331,89 +375,104 @@
 				<p class="mt-4 alert text-sm alert-success" role="status">{notice}</p>
 			{/if}
 
-			<div role="tablist" class="mt-6 flex flex-wrap gap-2" aria-label={t('managerTitle')}>
-				{#each tabs as item (item.id)}
-					<button
-						type="button"
-						role="tab"
-						id="lf-tab-{item.id}"
-						aria-controls="lf-panel-{item.id}"
-						aria-selected={tab === item.id}
-						tabindex={tab === item.id ? 0 : -1}
-						class="btn btn-sm min-h-10 rounded-full {tab === item.id ? 'btn-primary' : 'btn-ghost'}"
-						onclick={() => openTab(item.id)}
-						onkeydown={onTabKey}
-					>
-						<item.icon class="size-4" aria-hidden="true" />
-						{t(item.label)}
-					</button>
-				{/each}
+			<div class="lf-tabs-scroll mt-5">
+				<div role="tablist" class="lf-tabs" aria-label={t('managerTitle')}>
+					{#each tabs as item (item.id)}
+						{@const count =
+							item.id === 'ads' ? ads.length : item.id === 'placements' ? publishers.length : null}
+						<button
+							type="button"
+							role="tab"
+							id="lf-tab-{item.id}"
+							aria-controls="lf-panel-{item.id}"
+							aria-selected={tab === item.id}
+							tabindex={tab === item.id ? 0 : -1}
+							class="lf-tab"
+							class:is-active={tab === item.id}
+							onclick={() => openTab(item.id)}
+							onkeydown={onTabKey}
+						>
+							<item.icon class="size-4" aria-hidden="true" />
+							{t(item.label)}
+							{#if count != null}
+								<span class="lf-tab-count">{count}</span>
+							{/if}
+						</button>
+					{/each}
+				</div>
 			</div>
 
 			{#if !loaded}
-				<div class="mt-4 h-40 animate-pulse rounded-2xl bg-[var(--bg-2)]" aria-busy="true"></div>
+				<div class="mt-4 grid gap-3 sm:grid-cols-2" aria-busy="true">
+					{#each [0, 1, 2, 3] as i (i)}
+						<div class="h-24 animate-pulse rounded-2xl bg-[var(--bg-2)]"></div>
+					{/each}
+				</div>
 			{:else if tab === 'ads'}
 				<div
-					class="mt-4 {card}"
 					role="tabpanel"
 					id="lf-panel-ads"
 					aria-labelledby="lf-tab-ads"
 					tabindex="0"
+					class="mt-4"
 				>
-					<h2 class="text-sm font-bold tracking-wide text-[var(--strong)] uppercase">
-						{t('nextSteps')}
-					</h2>
-					{#if publishers.length === 0}
-						<a class="step" href="/docs/litfass"
-							><IconMapPin class="size-4" aria-hidden="true" />
-							{t('stepNoPlacement')}
-							<IconArrowRight class="ml-auto size-4" aria-hidden="true" /></a
-						>
-					{:else if ads.length === 0}
-						<a class="step" href="/litfass/new"
-							><IconPlus class="size-4" aria-hidden="true" />
-							{t('stepNoAds')}
-							<IconArrowRight class="ml-auto size-4" aria-hidden="true" /></a
-						>
-					{:else if stats && stats.ctr < 2}
-						<a class="step" href="/litfass/new"
-							><IconSparkles class="size-4" aria-hidden="true" />
-							{t('stepLowCtr')}
-							<IconArrowRight class="ml-auto size-4" aria-hidden="true" /></a
-						>
-					{:else}
-						<p class="mt-2 text-sm text-[var(--muted)]">{t('stepAllDone')}</p>
+					{#if stats && ads.length}
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<h2 class="text-sm font-bold text-[var(--strong)]">
+								{t('overview', { days: String(days) })}
+							</h2>
+							<div class="join" role="group" aria-label={t('tabsStats')}>
+								{#each [7, 30, 90] as const as range (range)}
+									<button
+										type="button"
+										class="btn btn-sm join-item min-h-9 {days === range
+											? 'btn-primary'
+											: 'btn-outline'}"
+										disabled={busy}
+										onclick={() => setDays(range)}>{t(`last${range}`)}</button
+									>
+								{/each}
+							</div>
+						</div>
+						<div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+							{#each tiles as tile (tile.label)}
+								<button type="button" class="lf-kpi" onclick={() => openTab('stats')}>
+									<span class="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
+										<tile.icon class="size-4" aria-hidden="true" />
+										{tile.label}
+									</span>
+									<strong
+										class="mt-1 block text-2xl font-extrabold text-[var(--strong)] tabular-nums"
+										>{tile.value}</strong
+									>
+									<span
+										class="text-xs {tile.change === null
+											? 'text-success'
+											: tile.change >= 0
+												? 'text-success'
+												: 'text-error'}"
+									>
+										{#if tile.change === null}
+											{t('newVsPrevious')}
+										{:else}
+											{tile.change > 0 ? '+' : ''}{tile.change}{'unit' in tile ? ' pp' : '%'}
+											{t('vsPrevious')}
+										{/if}
+									</span>
+								</button>
+							{/each}
+						</div>
 					{/if}
-				</div>
 
-				{#if stats && ads.length}
-					<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-						{#each tiles as tile (tile.label)}
-							<button
-								type="button"
-								class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 text-left shadow-sm transition hover:border-[var(--accent)]"
-								onclick={() => openTab('stats')}
-							>
-								<span class="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
-									<tile.icon class="size-4" aria-hidden="true" />
-									{tile.label}
-								</span>
-								<strong class="mt-1 block text-xl font-extrabold text-[var(--strong)]"
-									>{tile.value}</strong
-								>
-								<small class="text-xs text-[var(--muted)]"
-									>{t('overview', { days: String(days) })}</small
-								>
-							</button>
-						{/each}
-					</div>
-				{/if}
+					{#if nextStep}
+						<a class="lf-next" href={nextStep.href}>
+							<nextStep.icon class="size-4 shrink-0" aria-hidden="true" />
+							<span class="min-w-0 flex-1">{t(nextStep.text)}</span>
+							<IconArrowRight class="size-4 shrink-0" aria-hidden="true" />
+						</a>
+					{/if}
 
-				<p class="mt-6 text-sm text-[var(--muted)]">{t('adsHint')}</p>
-				{#if ads.length === 0}
-					<p class="mt-3 text-sm text-[var(--muted)]">{t('noAds')}</p>
-				{:else}
-					<div class="mt-3 flex flex-wrap items-center gap-2">
+					<div class="mt-5 flex flex-wrap items-center gap-2">
 						<label class="input min-h-10 min-w-0 flex-1 rounded-full input-sm sm:max-w-xs">
 							<IconSearch class="size-4 opacity-60" aria-hidden="true" />
 							<input type="search" bind:value={query} placeholder={t('searchAds')} />
@@ -439,172 +498,204 @@
 								<option value="name">{t('sortName')}</option>
 							</select>
 						</label>
-						<span class="text-xs text-[var(--muted)] sm:ml-auto">
+						<span class="ml-auto text-xs text-[var(--muted)] tabular-nums">
 							{t('adCount', { shown: String(shown.length), total: String(ads.length) })}
 						</span>
 					</div>
-					{#if shown.length === 0}
-						<p class="mt-3 text-sm text-[var(--muted)]">{t('noMatches')}</p>
-					{/if}
-					<ul class="mt-3 grid gap-3">
-						{#each shown as ad (ad.id)}
-							{@const metric = metrics.get(ad.id)}
-							{@const current = adState(ad)}
-							<li class="flex flex-col gap-4 {card} lg:flex-row lg:items-center">
-								<div class="flex min-w-0 flex-1 gap-3">
-									{#if !ad.emoji || ad.emoji === '📰'}
-										<IconNewspaper class="size-8 shrink-0" aria-hidden="true" />
-									{:else}
-										<span class="text-3xl" aria-hidden="true">{ad.emoji}</span>
-									{/if}
-									<div class="min-w-0">
-										<strong class="block break-words text-[var(--strong)]">{title(ad)}</strong>
-										<a
-											class="block truncate text-xs text-[var(--accent)] hover:underline"
-											href={ad.url}
-											target="_blank"
-											rel="noreferrer">{ad.url}</a
+					<p class="mt-3 text-sm text-[var(--muted)]">{t('adsHint')}</p>
+
+					{#if ads.length === 0}
+						<div class="lf-empty">
+							<span class="lf-empty-icon"><IconPlus class="size-5" aria-hidden="true" /></span>
+							<p class="mt-2 text-sm text-[var(--muted)]">{t('noAds')}</p>
+							<a class="btn btn-primary btn-sm mt-3 min-h-10 rounded-full" href="/litfass/new">
+								<IconPlus class="size-4" aria-hidden="true" />
+								{t('newAdvert')}
+							</a>
+						</div>
+					{:else if shown.length === 0}
+						<p class="mt-4 text-sm text-[var(--muted)]">{t('noMatches')}</p>
+					{:else}
+						<ul class="mt-3 grid gap-2">
+							{#each shown as ad (ad.id)}
+								{@const metric = metrics.get(ad.id)}
+								{@const current = adState(ad)}
+								<li class="lf-ad">
+									<div class="flex min-w-0 flex-1 items-start gap-3">
+										<span class="lf-ad-mark" aria-hidden="true"
+											>{#if !ad.emoji || ad.emoji === '📰'}<IconNewspaper class="size-6" />{:else}
+												{ad.emoji}
+											{/if}</span
 										>
-										{#if ad.trackId}
-											<code class="mt-1 block text-xs text-[var(--muted)]"
-												>{t('trackingId')}: {ad.trackId}</code
+										<div class="min-w-0">
+											<strong class="block break-words text-[var(--strong)]">{title(ad)}</strong>
+											<a
+												class="block truncate text-xs text-[var(--accent)] hover:underline"
+												href={ad.url}
+												target="_blank"
+												rel="noreferrer">{ad.url}</a
 											>
-										{/if}
-										<div class="mt-2 flex flex-wrap gap-1.5">
-											<span class="{pill} {STATE_CLASS[current]}">{t(current)}</span>
-											<span class={pill}>{t('weight')} {ad.weight ?? 1}</span>
-											{#each ad.categories ?? [] as category (category)}
-												<span class={pill}>{category}</span>
-											{/each}
+											<div class="mt-1.5 flex flex-wrap gap-1.5">
+												<span class="{pill} {STATE_CLASS[current]}">{t(current)}</span>
+												<span class={pill}>{t('weight')} {ad.weight ?? 1}</span>
+												{#each ad.categories ?? [] as category (category)}
+													<span class={pill}>{category}</span>
+												{/each}
+											</div>
 										</div>
-										{#if metric}
-											<dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
-												<div class="flex gap-1">
-													<dt>{t('views')}</dt>
-													<dd class="font-semibold text-[var(--strong)]">{number(metric.views)}</dd>
-												</div>
-												<div class="flex gap-1">
-													<dt>{t('clicks')}</dt>
-													<dd class="font-semibold text-[var(--strong)]">
-														{number(metric.clicks)}
-													</dd>
-												</div>
-												<div class="flex gap-1">
-													<dt>{t('ctr')}</dt>
-													<dd class="font-semibold text-[var(--strong)]">{metric.ctr}%</dd>
-												</div>
-											</dl>
-										{/if}
 									</div>
-								</div>
-								<div class="flex flex-wrap gap-2">
-									<button
-										type="button"
-										class="btn btn-outline btn-sm min-h-10 rounded-full"
-										disabled={busy}
-										aria-pressed={!ad.paused}
-										onclick={() => togglePause(ad)}
-									>
-										{#if ad.paused}
-											<IconPlay class="size-4" aria-hidden="true" />
-											{t('resume')}
-										{:else}
-											<IconPause class="size-4" aria-hidden="true" />
-											{t('pause')}
-										{/if}
-									</button>
-									<button
-										type="button"
-										class="btn btn-ghost btn-sm min-h-10 rounded-full"
-										disabled={busy}
-										onclick={() => duplicate(ad)}
-									>
-										<IconCopy class="size-4" aria-hidden="true" />
-										{t('duplicate')}
-									</button>
-									<button
-										type="button"
-										class="btn btn-ghost btn-sm min-h-10 rounded-full"
-										disabled={busy}
-										title={t('boostCost')}
-										onclick={() => boost(ad)}
-									>
-										<IconStar class="size-4" aria-hidden="true" />
-										{ad.boosted ? t('boosted') : t('boost')}
-									</button>
-									<a
-										class="btn btn-outline btn-sm min-h-10 rounded-full"
-										href="/litfass/ad/{ad.id}"
-									>
-										<IconPencil class="size-4" aria-hidden="true" />
-										{t('edit')}
-									</a>
-									{#if confirmId === ad.id}
-										<button
-											type="button"
-											class="btn btn-sm min-h-10 rounded-full border-0 bg-error text-error-content"
-											disabled={busy}
-											onclick={() => remove(ad)}
-										>
-											<IconTrash2 class="size-4" aria-hidden="true" />
-											{t('deleteConfirm', { title: title(ad) })}
-										</button>
-										<button
-											type="button"
-											class="btn btn-ghost btn-sm min-h-10 rounded-full"
-											onclick={() => (confirmId = null)}
-										>
-											{t('cancel')}
-										</button>
-									{:else}
-										<button
-											type="button"
-											class="btn btn-ghost btn-sm min-h-10 rounded-full text-error"
-											disabled={busy}
-											onclick={() => (confirmId = ad.id)}
-										>
-											<IconTrash2 class="size-4" aria-hidden="true" />
-											{t('delete')}
-										</button>
+									{#if metric}
+										<dl class="lf-metrics">
+											<div>
+												<dt>{t('views')}</dt>
+												<dd>{number(metric.views)}</dd>
+											</div>
+											<div>
+												<dt>{t('clicks')}</dt>
+												<dd>{number(metric.clicks)}</dd>
+											</div>
+											<div>
+												<dt>{t('ctr')}</dt>
+												<dd>{metric.ctr}%</dd>
+											</div>
+										</dl>
 									{/if}
-								</div>
-							</li>
-						{/each}
-					</ul>
-				{/if}
+									<div class="lf-ad-actions">
+										<a
+											class="btn btn-primary btn-sm min-h-10 rounded-full"
+											href="/litfass/ad/{ad.id}"
+										>
+											<IconPencil class="size-4" aria-hidden="true" />
+											{t('edit')}
+										</a>
+										<div class="relative">
+											<button
+												type="button"
+												class="btn btn-ghost btn-sm min-h-10 rounded-full"
+												aria-label={t('moreActions')}
+												aria-expanded={menuId === ad.id}
+												onclick={() => (menuId = menuId === ad.id ? null : ad.id)}
+											>
+												<IconMore class="size-4" aria-hidden="true" />
+											</button>
+											{#if menuId === ad.id}
+												<button
+													type="button"
+													class="fixed inset-0 z-30 cursor-default"
+													aria-label={t('cancel')}
+													onclick={() => (menuId = null)}
+												></button>
+												<div class="lf-menu">
+													<button
+														type="button"
+														disabled={busy}
+														onclick={() => {
+															togglePause(ad);
+															menuId = null;
+														}}
+													>
+														{#if ad.paused}
+															<IconPlay class="size-4" aria-hidden="true" />
+															{t('resume')}
+														{:else}
+															<IconPause class="size-4" aria-hidden="true" />
+															{t('pause')}
+														{/if}
+													</button>
+													<button
+														type="button"
+														disabled={busy}
+														onclick={() => {
+															duplicate(ad);
+															menuId = null;
+														}}
+													>
+														<IconCopy class="size-4" aria-hidden="true" />
+														{t('duplicate')}
+													</button>
+													<button
+														type="button"
+														disabled={busy}
+														title={t('boostCost')}
+														onclick={() => {
+															boost(ad);
+															menuId = null;
+														}}
+													>
+														<IconStar class="size-4" aria-hidden="true" />
+														{ad.boosted ? t('boosted') : t('boost')}
+													</button>
+													{#if confirmId === ad.id}
+														<button
+															type="button"
+															class="text-error"
+															disabled={busy}
+															onclick={() => remove(ad)}
+														>
+															<IconTrash2 class="size-4" aria-hidden="true" />
+															{t('deleteConfirm', { title: title(ad) })}
+														</button>
+														<button type="button" onclick={() => (confirmId = null)}>
+															{t('cancel')}
+														</button>
+													{:else}
+														<button
+															type="button"
+															class="text-error"
+															disabled={busy}
+															onclick={() => (confirmId = ad.id)}
+														>
+															<IconTrash2 class="size-4" aria-hidden="true" />
+															{t('delete')}
+														</button>
+													{/if}
+												</div>
+											{/if}
+										</div>
+									</div>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
 			{:else if tab === 'placements'}
 				<div
 					role="tabpanel"
 					id="lf-panel-placements"
 					aria-labelledby="lf-tab-placements"
 					tabindex="0"
+					class="mt-4"
 				>
 					{#if publishers.length === 0}
-						<p class="mt-4 text-sm text-[var(--muted)]">{t('noPlacements')}</p>
+						<p class="text-sm text-[var(--muted)]">{t('noPlacements')}</p>
 					{:else}
-						<ul class="mt-4 grid gap-3">
+						<ul class="grid gap-3">
 							{#each publishers as publisher (publisher.id)}
-								<li class="flex flex-col gap-4 {card} sm:flex-row sm:items-center">
-									<div class="min-w-0 flex-1">
-										<strong class="block break-words text-[var(--strong)]">{publisher.name}</strong>
-										<div class="mt-2 flex flex-wrap gap-1.5">
-											<span class={pill}>{publisher.kind}</span>
-											{#if publisher.blocked}<span class="{pill} text-error">{t('blocked')}</span
-												>{/if}
-											<span class={pill}
-												>{t('pricePerClick')}: {publisher.price_per_click ?? 1}</span
+								<li class="lf-card">
+									<div class="flex flex-wrap items-start justify-between gap-3">
+										<div class="min-w-0">
+											<div class="flex flex-wrap items-center gap-2">
+												<strong class="text-[var(--strong)]">{publisher.name}</strong>
+												<span class={pill}>{publisher.kind}</span>
+												{#if publisher.blocked}
+													<span class="{pill} text-error">{t('blocked')}</span>
+												{/if}
+												<span class={pill}>
+													<IconUsers class="size-3" aria-hidden="true" />
+													{t('audienceSize')}
+													{number(publisher.audience_size ?? 0)}
+												</span>
+												{#if publisher.boost_only}
+													<span class={pill}>{t('boostOnly')}</span>
+												{/if}
+											</div>
+											<code class="mt-2 block truncate text-xs text-[var(--muted)]"
+												>{publisher.key}</code
 											>
-											<span class={pill}>{t('audienceSize')}: {publisher.audience_size ?? 0}</span>
-											{#if publisher.boost_only}<span class={pill}>{t('boostOnly')}</span>{/if}
 										</div>
-										<code class="mt-2 block truncate text-xs text-[var(--muted)]"
-											>{publisher.key}</code
-										>
-									</div>
-									<div class="flex flex-wrap gap-2">
 										<button
 											type="button"
-											class="btn btn-outline btn-sm min-h-10 rounded-full"
+											class="btn btn-ghost btn-sm min-h-9 rounded-full"
 											onclick={() => copyKey(publisher)}
 										>
 											{#if copiedKey === publisher.key}
@@ -615,22 +706,46 @@
 												{t('copyKey')}
 											{/if}
 										</button>
+									</div>
+									<div
+										class="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3"
+									>
 										<button
 											type="button"
-											class="btn btn-ghost btn-sm min-h-10 rounded-full"
+											class="lf-toggle"
+											aria-pressed={Boolean(publisher.allow_free)}
 											disabled={busy}
 											onclick={() => setPublisher(publisher, { allow_free: !publisher.allow_free })}
 										>
-											{publisher.allow_free ? t('deny') : t('allow')} · {t('allowFree')}
+											<span
+												class="lf-toggle-dot"
+												class:on={Boolean(publisher.allow_free)}
+												aria-hidden="true"
+											></span>
+											{t('allowFree')}
+										</button>
+										<button
+											type="button"
+											class="lf-toggle"
+											aria-pressed={Boolean(publisher.boost_only)}
+											disabled={busy}
+											onclick={() => setPublisher(publisher, { boost_only: !publisher.boost_only })}
+										>
+											<span
+												class="lf-toggle-dot"
+												class:on={Boolean(publisher.boost_only)}
+												aria-hidden="true"
+											></span>
+											{t('boostOnly')}
 										</button>
 										<form
-											class="join"
+											class="join ml-auto"
 											onsubmit={(event) => {
 												event.preventDefault();
 												savePrice(publisher);
 											}}
 										>
-											<label class="input join-item min-h-10 w-36 input-sm">
+											<label class="input join-item min-h-9 w-36 input-sm">
 												<span class="sr-only">{t('pricePerClick')}</span>
 												<IconSparkles class="size-3.5 opacity-60" aria-hidden="true" />
 												<input
@@ -645,18 +760,10 @@
 											</label>
 											<button
 												type="submit"
-												class="btn btn-outline btn-sm join-item min-h-10"
+												class="btn btn-outline btn-sm join-item min-h-9"
 												disabled={busy}>{t('save')}</button
 											>
 										</form>
-										<button
-											type="button"
-											class="btn btn-ghost btn-sm min-h-10 rounded-full"
-											disabled={busy}
-											onclick={() => setPublisher(publisher, { boost_only: !publisher.boost_only })}
-										>
-											{t('boostOnly')}
-										</button>
 									</div>
 								</li>
 							{/each}
@@ -664,13 +771,19 @@
 					{/if}
 				</div>
 			{:else if tab === 'links' && data.canLinks}
-				<div role="tabpanel" id="lf-panel-links" aria-labelledby="lf-tab-links" tabindex="0">
+				<div
+					role="tabpanel"
+					id="lf-panel-links"
+					aria-labelledby="lf-tab-links"
+					tabindex="0"
+					class="mt-4"
+				>
 					<FwdManager links={data.links} stats={data.stats} {form} />
 				</div>
 			{:else if stats}
 				<div role="tabpanel" id="lf-panel-stats" aria-labelledby="lf-tab-stats" tabindex="0">
 					<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-						<div class="join">
+						<div class="join" role="group" aria-label={t('tabsStats')}>
 							{#each [7, 30, 90] as const as range (range)}
 								<button
 									type="button"
@@ -678,10 +791,8 @@
 										? 'btn-primary'
 										: 'btn-outline'}"
 									disabled={busy}
-									onclick={() => setDays(range)}
+									onclick={() => setDays(range)}>{t(`last${range}`)}</button
 								>
-									{t(`last${range}`)}
-								</button>
 							{/each}
 						</div>
 						<button
@@ -696,12 +807,12 @@
 
 					<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
 						{#each tiles as tile (tile.label)}
-							<div class={card}>
+							<div class="lf-card">
 								<span class="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
 									<tile.icon class="size-4" aria-hidden="true" />
 									{tile.label}
 								</span>
-								<strong class="mt-1 block text-2xl font-extrabold text-[var(--strong)]"
+								<strong class="mt-1 block text-2xl font-extrabold text-[var(--strong)] tabular-nums"
 									>{tile.value}</strong
 								>
 								{#if tile.change === null}
@@ -716,7 +827,7 @@
 						{/each}
 					</div>
 
-					<section class="mt-4 {card}">
+					<section class="lf-card mt-4">
 						<h2 class="font-bold text-[var(--strong)]">{t('trend')}</h2>
 						<div class="mt-2 flex flex-wrap gap-2">
 							{#each SERIES as series (series.key)}
@@ -740,6 +851,18 @@
 							role="img"
 							aria-label={t('trend')}
 						>
+							{#each [25, 50, 75] as y (y)}
+								<line
+									x1="0"
+									x2="100"
+									y1={y}
+									y2={y}
+									stroke="currentColor"
+									stroke-opacity="0.12"
+									stroke-width="0.3"
+									vector-effect="non-scaling-stroke"
+								/>
+							{/each}
 							{#each SERIES as series (series.key)}
 								{#if visible[series.key]}
 									<polyline
@@ -762,7 +885,7 @@
 						</div>
 					</section>
 
-					<section class="mt-4 {card}">
+					<section class="lf-card mt-4">
 						<h2 class="font-bold text-[var(--strong)]">{t('funnel')}</h2>
 						<div class="mt-3 grid gap-3">
 							{#each [{ label: t('views'), value: stats.totals.view }, { label: `${t('clicks')} · ${stats.ctr}% ${t('ctr')}`, value: stats.totals.click }, { label: t('rewardSeries'), value: stats.totals.reward }] as step (step.label)}
@@ -786,7 +909,7 @@
 					</section>
 
 					{#each [{ heading: 'topCampaigns', first: 'campaigns', rows: stats.ads.map( (row) => ({ key: row.id, name: row.title, views: row.views, clicks: row.clicks, ctr: row.ctr }) ) }, { heading: 'placementsBreakdown', first: 'tabsPlacements', rows: stats.placements.map( (row) => ({ key: String(row.id), name: row.name, views: row.views, clicks: row.clicks, ctr: row.ctr }) ) }] as table (table.heading)}
-						<section class="mt-4 {card}">
+						<section class="lf-card mt-4">
 							<h2 class="font-bold text-[var(--strong)]">{t(table.heading)}</h2>
 							{#if table.rows.length}
 								<div class="mt-3 overflow-x-auto">
@@ -816,7 +939,7 @@
 						</section>
 					{/each}
 
-					<section class="mt-4 {card}">
+					<section class="lf-card mt-4">
 						<h2 class="font-bold text-[var(--strong)]">{t('daily')}</h2>
 						<div class="mt-3 overflow-x-auto">
 							<table class="table table-sm">
@@ -848,20 +971,265 @@
 {/key}
 
 <style>
-	.step {
-		margin-top: 0.75rem;
+	.lf-eyebrow {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.lf-account {
+		margin-top: 1.25rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 0.75rem 1rem;
+	}
+	.lf-avatar {
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		flex-shrink: 0;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+		font-weight: 800;
+	}
+	.lf-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.25rem 0.6rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.lf-chip strong {
+		color: var(--strong);
+	}
+	.lf-chip-link {
+		border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+		background: transparent;
+		color: var(--accent);
+	}
+	.lf-tabs-scroll {
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.lf-tabs-scroll::-webkit-scrollbar {
+		display: none;
+	}
+	.lf-tabs {
+		display: flex;
+		min-width: max-content;
+		gap: 0.35rem;
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 0.5rem;
+	}
+	.lf-tab {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		padding: 0.45rem 0.8rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.lf-tab:hover {
+		background: var(--bg-2);
+		color: var(--strong);
+	}
+	.lf-tab.is-active {
+		background: var(--accent-soft);
+		color: var(--accent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+	}
+	.lf-tab-count {
+		border-radius: 999px;
+		background: var(--bg-2);
+		padding: 0 0.4rem;
+		font-size: 0.7rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.lf-tab.is-active .lf-tab-count {
+		background: var(--card);
+	}
+	.lf-kpi {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 0.9rem 1rem;
+		text-align: left;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+		transition:
+			border-color 150ms ease,
+			transform 150ms ease;
+	}
+	.lf-kpi:hover {
+		border-color: var(--accent);
+		transform: translateY(-1px);
+	}
+	.lf-next {
+		margin-top: 1rem;
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
 		border-radius: 0.9rem;
-		border: 1px solid var(--line);
-		background: var(--bg-2);
-		padding: 0.8rem 1rem;
-		font-size: 0.9rem;
+		border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+		background: var(--accent-soft);
+		padding: 0.7rem 0.9rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--strong);
 	}
-	.step:hover {
-		border-color: var(--accent);
+	.lf-ad {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 0.85rem 1rem;
+	}
+	.lf-ad-mark {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		flex-shrink: 0;
+		border-radius: 0.8rem;
+		background: var(--bg-2);
+		font-size: 1.35rem;
+	}
+	.lf-metrics {
+		display: flex;
+		gap: 1rem;
+		margin-left: auto;
+		font-size: 0.7rem;
+		color: var(--muted);
+	}
+	.lf-metrics dd {
+		font-weight: 700;
+		color: var(--strong);
+		font-variant-numeric: tabular-nums;
+	}
+	.lf-ad-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+	.lf-menu {
+		position: absolute;
+		top: calc(100% + 0.35rem);
+		right: 0;
+		z-index: 31;
+		min-width: 11rem;
+		border: 1px solid var(--line);
+		border-radius: 0.8rem;
+		background: var(--card);
+		padding: 0.3rem;
+		box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+	}
+	.lf-menu button {
+		display: flex;
+		width: 100%;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 0.55rem;
+		padding: 0.45rem 0.6rem;
+		text-align: left;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.lf-menu button:hover {
+		background: var(--bg-2);
+	}
+	.lf-menu button:disabled {
+		opacity: 0.5;
+	}
+	.lf-card {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1rem 1.15rem;
+	}
+	.lf-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0.25rem 0.7rem 0.25rem 0.35rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.lf-toggle-dot {
+		position: relative;
+		width: 1.5rem;
+		height: 0.9rem;
+		border-radius: 999px;
+		background: var(--bg-2);
+		transition: background-color 150ms ease;
+	}
+	.lf-toggle-dot::after {
+		content: '';
+		position: absolute;
+		top: 0.1rem;
+		left: 0.1rem;
+		width: 0.7rem;
+		height: 0.7rem;
+		border-radius: 999px;
+		background: var(--muted);
+		transition:
+			transform 150ms ease,
+			background-color 150ms ease;
+	}
+	.lf-toggle-dot.on {
+		background: var(--accent-soft);
+	}
+	.lf-toggle-dot.on::after {
+		transform: translateX(0.6rem);
+		background: var(--accent);
+	}
+	.lf-empty {
+		margin-top: 1rem;
+		border: 1px dashed var(--line);
+		border-radius: 1rem;
+		background: var(--bg-2);
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+	.lf-empty-icon {
+		display: grid;
+		place-items: center;
+		width: 3rem;
+		height: 3rem;
+		margin: 0 auto;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.lf-kpi,
+		.lf-tab,
+		.lf-toggle-dot,
+		.lf-toggle-dot::after {
+			transition: none;
+		}
 	}
 </style>

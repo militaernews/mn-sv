@@ -76,6 +76,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The channel list shows the latest logged subscriber count instead of the handle'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'litfass has a new look: a real page header, tabs with counts, a compact advert list with an actions menu, and the short links in their own tab'
 			}
 		]
 	},
