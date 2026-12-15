@@ -1486,7 +1486,7 @@
 	"convMi": "Meilen",
 	"convBearing": "Peilung",
 	"intelTitle": "Intel",
-	"intelLead": "Was Newsmix gerade sammelt: Quellen je Region auf einer Karte, aus denselben Zahlen wie die Newsmix-Statistik.",
+	"intelLead": "Was Newsmix gerade sammelt: Quellen je Region auf einer Karte, der Länder-Monitor und die neuesten Meldungen im Live-Feed, jede Minute aktualisiert.",
 	"intelMapLabel": "Weltkarte der aktiven Newsmix-Quellen je Region",
 	"intelSources": "Quellen",
 	"intelStability": "Stabilität",

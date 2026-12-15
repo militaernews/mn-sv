@@ -1486,7 +1486,7 @@
 	"convMi": "Miles",
 	"convBearing": "Bearing",
 	"intelTitle": "Intel",
-	"intelLead": "What Newsmix is collecting right now: sources per region on one map, from the same figures as the Newsmix stats.",
+	"intelLead": "What Newsmix is collecting right now: sources per region on one map, the country monitor and the latest reports in the live feed, refreshed every minute.",
 	"intelMapLabel": "World map of active Newsmix sources per region",
 	"intelSources": "Sources",
 	"intelStability": "Stability",

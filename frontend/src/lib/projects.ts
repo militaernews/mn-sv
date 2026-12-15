@@ -1,7 +1,6 @@
 import type { Component } from 'svelte';
 import IconBookOpen from '~icons/lucide/book-open';
 import IconScanEye from '~icons/lucide/scan-eye';
-import IconRss from '~icons/lucide/rss';
 
 export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
@@ -665,41 +664,6 @@ export const PROJECTS: Project[] = [
 		}
 	},
 	{
-		id: 'feed',
-		kind: 'tool',
-		icon: IconRss,
-		image: '/img/feed.svg',
-		href: '/feed',
-		text: {
-			de: {
-				name: 'Live-Feed',
-				audience: 'Für alle',
-				tagline: 'Was die Quellen gerade melden',
-				description:
-					'Das Kommandozentrum zu den gesammelten Quellen: Aktivitätsgrad über 30 Tage, ein Monitor je Land mit Stabilitätswert und die neuesten Meldungen, jede Minute aktualisiert.',
-				features: [
-					'Aktivitätsgrad aus Abdeckung und Tempo',
-					'Länder-Monitor mit Stabilitätswert',
-					'Neueste Meldungen mit Quelle und Zeit'
-				],
-				cta: 'Feed öffnen'
-			},
-			en: {
-				name: 'Live feed',
-				audience: 'For everyone',
-				tagline: 'What the sources report right now',
-				description:
-					'A command center over the collected sources: a 30-day activity level, a country monitor with a stability score, and the latest reports, refreshed every minute.',
-				features: [
-					'Activity level from coverage and pace',
-					'Country monitor with a stability score',
-					'Latest reports with source and time'
-				],
-				cta: 'Open the feed'
-			}
-		}
-	},
-	{
 		id: 'intel',
 		kind: 'tool',
 		image: '/img/intel.svg',
@@ -708,28 +672,28 @@ export const PROJECTS: Project[] = [
 			de: {
 				name: 'Intel',
 				audience: 'Für alle',
-				tagline: 'Was Newsmix sammelt, auf einer Weltkarte',
+				tagline: 'Was Newsmix sammelt: Weltkarte und Live-Feed',
 				description:
-					'Die Quellen hinter Newsmix als Weltkarte: je Region, wie viele Kanäle gesammelt werden, dazu Beiträge und Sprachen aus derselben Statistik.',
+					'Die Quellen hinter Newsmix auf einer Weltkarte: je Region, wie viele Kanäle gesammelt werden, dazu Aktivität, Länder-Monitor und die neuesten Meldungen im Live-Feed.',
 				features: [
 					'Quellen je Region auf der Karte',
-					'Sammelzahlen auf einen Blick',
-					'Ohne Konto lesbar'
+					'Aktivitätsgrad und Länder-Monitor',
+					'Neueste Meldungen, jede Minute aktualisiert'
 				],
-				cta: 'Karte öffnen'
+				cta: 'Intel öffnen'
 			},
 			en: {
 				name: 'Intel',
 				audience: 'For everyone',
-				tagline: 'What Newsmix collects, on a world map',
+				tagline: 'What Newsmix collects: world map and live feed',
 				description:
-					'The sources behind Newsmix as a world map: how many channels are collected per region, plus posts and languages from the same figures.',
+					'The sources behind Newsmix on a world map: how many channels are collected per region, plus activity, the country monitor and the latest reports in the live feed.',
 				features: [
 					'Sources per region on the map',
-					'Collection figures at a glance',
-					'Readable without an account'
+					'Activity level and country monitor',
+					'Latest reports, refreshed every minute'
 				],
-				cta: 'Open the map'
+				cta: 'Open Intel'
 			}
 		}
 	}

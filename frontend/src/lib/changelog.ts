@@ -50,6 +50,16 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-15',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Intel and the live feed are one tool now: activity, the country monitor and the latest reports sit on the Intel page, and old /feed links open it too'
+			}
+		]
+	},
+	{
 		date: '2026-12-14',
 		changes: [
 			{

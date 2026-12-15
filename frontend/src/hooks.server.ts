@@ -16,6 +16,7 @@ const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 
 /** Old Newsmix pages whose content now lives on the shared site; links to them still work. */
 const MOVED: Record<string, string> = {
+	'/feed': '/intel',
 	'/newsmix/about': '/about',
 	'/newsmix/privacy-policy': '/legal/privacy',
 	'/newsmix/terms-of-service': '/legal/terms'
