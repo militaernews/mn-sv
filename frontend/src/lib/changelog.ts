@@ -121,6 +121,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'On a channel page the avatar, name and handle stay at the top while you scroll'
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: 'Scroll the viz results again: the page no longer cuts them off below the search bar'
 			}
 		]
 	},

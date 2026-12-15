@@ -105,7 +105,7 @@
 	onclick={() => document.getElementById('main')?.focus()}>{m.skipToContent()}</a
 >
 
-<div class="lg:pl-[var(--rail-width)]">
+<div class="app-content lg:pl-[var(--rail-width)]">
 	<SiteHeader />
 
 	<!-- The skip link's target; focusable so keyboard users land here. -->

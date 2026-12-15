@@ -250,9 +250,19 @@ body.app-shell {
 	overflow: hidden;
 }
 
-/* The app wrapper becomes the flex column that fills the space below the
-   header; the tool inside it owns its own scrolling, so a sticky sub-bar (viz
-   search) pins below the site header instead of covering it. */
+/* The height passes down the whole chain - body → content wrapper → #main →
+   the app wrapper - so the tool inside owns its own scrolling and a sticky
+   sub-bar (viz search) pins below the site header instead of covering it.
+   Without the first two links the tool grows past the clipped body and
+   nothing scrolls. */
+body.app-shell .app-content,
+body.app-shell #main {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	flex-direction: column;
+}
+
 body.app-shell [data-mn-app] {
 	display: flex;
 	flex: 1;
