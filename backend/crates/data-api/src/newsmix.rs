@@ -419,13 +419,21 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
             Ok(http::ok(json!({"sources": rows_json(&rows)})))
         }
         "/newsmix/network" => {
+            // Active sources plus the Newsmix output channels: the graph shows the
+            // reporting side and where its posts are forwarded to.
             let channels = all(&state, "select s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
                 s.display_name AS \"displayName\", s.username, s.bias, s.language, s.rating, s.reliability \
-                from sources s where s.is_active = true", vec![]).await?;
+                from sources s where s.is_active = true \
+                   or s.channel_id in (select channel_id from destinations)", vec![]).await?;
             let edges = insights::edges(&state).await?;
+            // Forwards of published posts into the Newsmix channels, per source.
+            let routes = all(&state, "select source_channel_id as \"fromId\", destination as \"toId\", \
+                count(*)::bigint as forwards from posts where destination is not null \
+                group by 1, 2 order by 3 desc", vec![]).await?;
             let stats = all(&state, "select channel_id, posts from channel_stats", vec![]).await?;
             let signals = insights::signals(&state).await?;
             Ok(http::ok(json!({"channels": rows_json(&channels), "edges": rows_json(&edges),
+                "routes": rows_json(&routes),
                 "stats": rows_json(&stats), "signals": rows_json(&signals)})))
         }
         "/newsmix/overview" => {

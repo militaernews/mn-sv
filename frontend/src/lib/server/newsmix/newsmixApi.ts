@@ -149,6 +149,8 @@ export interface NetworkGraph {
 		mentions?: number;
 	}[];
 	stats: { channel_id: number; posts: number }[];
+	/** Forwards of published posts from a source into a Newsmix channel. */
+	routes?: { fromId: number; toId: number; forwards: number }[];
 	signals?: SourceSignals[];
 }
 
@@ -491,10 +493,13 @@ const nullable = (value: unknown) =>
 	value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
 
 export async function network(): Promise<NetworkGraph> {
-	const result = await call<{ channels: Row[]; edges: Row[]; stats: Row[]; signals?: Row[] }>(
-		'GET',
-		'/newsmix/network'
-	);
+	const result = await call<{
+		channels: Row[];
+		edges: Row[];
+		routes?: Row[];
+		stats: Row[];
+		signals?: Row[];
+	}>('GET', '/newsmix/network');
 	return {
 		channels: result.channels.map((row) => camel<SourceRow>(row)),
 		edges: result.edges.map((edge) => ({
@@ -503,6 +508,11 @@ export async function network(): Promise<NetworkGraph> {
 			weight: Number(edge.weight),
 			forwards: Number(edge.forwards ?? 0),
 			mentions: Number(edge.mentions ?? edge.weight ?? 0)
+		})),
+		routes: (result.routes ?? []).map((route) => ({
+			fromId: Number(route.fromId ?? route.fromid),
+			toId: Number(route.toId ?? route.toid),
+			forwards: Number(route.forwards)
 		})),
 		stats: result.stats.map((row) => ({
 			channel_id: Number(row.channelid ?? row.channel_id),

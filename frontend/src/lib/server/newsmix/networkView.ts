@@ -35,6 +35,8 @@ interface Link {
 	to: number;
 	weight: number;
 	forwards?: number;
+	/** A forward route into a Newsmix channel, not a citation. */
+	route?: boolean;
 }
 
 /** Weighted PageRank, scaled so the top node is 100. Pure. */
@@ -83,6 +85,16 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 			forwards: Number(edge.forwards ?? 0) || 0
 		}))
 		.filter((link) => link.from !== link.to && link.weight > 0);
+	// The Newsmix channels as the output side of the graph: a source that
+	// forwards into one links to it. One link per source and channel keeps the
+	// map citation-shaped; the forwards stay on the edge for the totals.
+	for (const route of index.graph.routes ?? []) {
+		const { fromId: from, toId: to, forwards } = route;
+		if (from === to || !Number.isFinite(from) || !Number.isFinite(to) || forwards <= 0) continue;
+		links.push({ from, to, weight: 1, forwards, route: true });
+	}
+	/** The Newsmix output channels: always on the map, so the routes stay visible. */
+	const destinations = new Set(links.filter((link) => link.route).map((link) => link.to));
 	const signals = new Map(
 		(index.graph.signals ?? []).map((signal) => [Number(signal.channelId), signal])
 	);
@@ -105,6 +117,7 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 	// and active they are; outside sources count half.
 	const candidates = index.entries.filter((entry) => {
 		const id = entry.summary.channelId;
+		if (destinations.has(id)) return true;
 		if (!cited.has(id) && !citing.has(id)) return false;
 		return isActive(id) || (withFeeds.get(id) ?? 0) >= MIN_OUTSIDE_WEIGHT;
 	});
@@ -114,14 +127,23 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 	const ranked = candidates
 		.sort(
 			(a, b) =>
+				Number(destinations.has(b.summary.channelId)) -
+					Number(destinations.has(a.summary.channelId)) ||
 				rankOf(b.summary.channelId, b.summary.posts) -
-					rankOf(a.summary.channelId, a.summary.posts) || a.summary.channelId - b.summary.channelId
+					rankOf(a.summary.channelId, a.summary.posts) ||
+				a.summary.channelId - b.summary.channelId
 		)
 		.slice(0, MAX_NODES);
 	const ranks = new Set(ranked.map((entry) => entry.summary.channelId));
 	const kept = links
 		.filter((link) => ranks.has(link.from) && ranks.has(link.to))
-		.sort((a, b) => b.weight - a.weight || a.from - b.from || a.to - b.to)
+		.sort(
+			(a, b) =>
+				Number(b.route ?? false) - Number(a.route ?? false) ||
+				b.weight - a.weight ||
+				a.from - b.from ||
+				a.to - b.to
+		)
 		.slice(0, MAX_EDGES);
 	// Drop channels left without any link among the ones shown.
 	const linked = new Set(kept.flatMap((link) => [link.from, link.to]));
@@ -213,7 +235,11 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 		totals: {
 			channels: active.size,
 			links: links.length,
-			mentions: links.reduce((sum, link) => sum + link.weight, 0) - forwards,
+			// A route is a forward, never a mention, whatever its weight.
+			mentions: links.reduce(
+				(sum, link) => sum + (link.route ? 0 : link.weight - (link.forwards ?? 0)),
+				0
+			),
 			forwards
 		}
 	};

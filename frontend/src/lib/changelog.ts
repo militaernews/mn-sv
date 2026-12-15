@@ -136,6 +136,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'newsmix',
 				kind: 'added',
 				text: 'The citation network filters by region, language, category, reliability, subscribers, official and feed channels, with a live count of what stays on the map'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The citation network now shows the Newsmix channels too, linked to the sources whose posts are forwarded into them'
 			}
 		]
 	},

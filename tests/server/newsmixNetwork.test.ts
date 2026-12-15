@@ -125,6 +125,55 @@ describe('buildNetworkView', () => {
 		expect(ids.sort()).toEqual([1, 2, 4]);
 	});
 
+	test('forward routes put the Newsmix channels into the graph', () => {
+		const rows = [row(1), row(2), row(5, { isActive: false, username: 'newsmix_ukraine' })];
+		const graph: NetworkGraph = {
+			channels: rows,
+			edges: [{ citing_id: 1, cited_id: 2, weight: 2 }],
+			routes: [
+				{ fromId: 1, toId: 5, forwards: 400 },
+				{ fromId: 2, toId: 5, forwards: 40 },
+				// Nothing to draw for an empty route or an unknown channel.
+				{ fromId: 2, toId: 5, forwards: 0 },
+				{ fromId: 2, toId: 99, forwards: 7 }
+			],
+			stats: [],
+			signals: []
+		};
+		const view = buildNetworkView(buildIndex(rows, graph));
+		expect(view.nodes.map((n) => n.id)).toContain(5);
+		expect(view.edges).toContainEqual([1, 5, 1, 400]);
+		expect(view.edges).toContainEqual([2, 5, 1, 40]);
+		expect(view.edges).toHaveLength(3);
+		const hub = view.nodes.find((n) => n.id === 5)!;
+		expect(hub.cited).toBe(2);
+		// The Newsmix channel is a destination, so it counts as part of the feeds.
+		expect(hub.inFeeds).toBe(true);
+		expect(view.totals).toEqual({ channels: 3, links: 4, mentions: 2, forwards: 447 });
+	});
+
+	test('keeps the Newsmix channels when the edge cap is full', () => {
+		// More citation links than MAX_EDGES, all heavier than a route.
+		const sources = Array.from({ length: 40 }, (_, i) => row(i + 1));
+		const rows = [...sources, row(999, { isActive: false, username: 'newsmix_ukraine' })];
+		const edges = sources.flatMap((a) =>
+			sources
+				.filter((b) => b.channelId !== a.channelId)
+				.map((b) => ({ citing_id: a.channelId, cited_id: b.channelId, weight: 2 }))
+		);
+		const graph: NetworkGraph = {
+			channels: rows,
+			edges,
+			routes: [{ fromId: 1, toId: 999, forwards: 10 }],
+			stats: [],
+			signals: []
+		};
+		const view = buildNetworkView(buildIndex(rows, graph));
+		expect(edges.length).toBeGreaterThan(900);
+		expect(view.nodes.map((n) => n.id)).toContain(999);
+		expect(view.edges).toContainEqual([1, 999, 1, 10]);
+	});
+
 	test('groups channels that link a lot into communities with outlines', () => {
 		const rows = Array.from({ length: 8 }, (_, i) => row(i + 1));
 		const edges = [];
