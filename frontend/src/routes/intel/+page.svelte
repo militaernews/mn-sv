@@ -3,12 +3,12 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import IconRadio from '~icons/lucide/radio';
 	import IconRefresh from '~icons/lucide/refresh-cw';
+	import IconChevronRight from '~icons/lucide/chevron-right';
 	/** What Newsmix collects: a world map, the country monitor and the live feed of reports. */
 	import SeoHead from '#lib/SeoHead.svelte';
-	import ToolLogo from '#lib/ToolLogo.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { countryCentroid, findCountryForRegion, heatLevel } from '#lib/intel/geo.js';
+	import { countryCentroid, findCountryForRegion } from '#lib/intel/geo.js';
 	import IntelMap from '#lib/intel/IntelMap.svelte';
 	import { brief, level } from '#lib/intel/brief.js';
 	import { activity } from '#lib/feed/activity.js';
@@ -120,114 +120,58 @@
 {#key localeState.value}
 	<SeoHead title={m.intelTitle()} description={m.intelLead()} path="/intel" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
-		<header class="max-w-2xl">
-			<ToolLogo id="intel" />
-			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{m.intelTitle()}
-			</h1>
-			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.intelLead()}</p>
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-9 pb-16 sm:px-6">
+		<header class="flex flex-wrap items-end justify-between gap-4">
+			<div class="min-w-0 max-w-2xl">
+				<p class="i-eyebrow">Newsmix · {m.intelTitle()}</p>
+				<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+					{m.intelTitle()}
+				</h1>
+				<p class="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+					{m.intelLead()}
+				</p>
+			</div>
+			<div class="flex items-center gap-2">
+				<span class="i-live">
+					<span class="relative flex size-2">
+						<span
+							class="absolute inline-flex size-full animate-ping rounded-full bg-[var(--accent)] opacity-60 motion-reduce:animate-none"
+						></span>
+						<span class="relative inline-flex size-2 rounded-full bg-[var(--accent)]"></span>
+					</span>
+					{m.feedLive()}{updates ? ` · ${updates}` : ''}
+				</span>
+				<button
+					type="button"
+					class="btn btn-outline btn-sm min-h-10 rounded-full"
+					onclick={() => {
+						updates += 1;
+						void invalidateAll();
+					}}
+				>
+					<IconRefresh class="size-4" aria-hidden="true" />
+					{m.feedRefresh()}
+				</button>
+			</div>
 		</header>
 
-		{#if data.overview}
-			<section
-				class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4"
-				aria-labelledby="intel-activity"
-			>
-				<svg
-					viewBox="0 0 40 40"
-					class="size-16 shrink-0 -rotate-90"
-					role="img"
-					aria-label="{m.feedActivity()}: {pulse.score}"
-				>
-					<circle
-						cx="20"
-						cy="20"
-						r="16"
-						fill="none"
-						stroke="currentColor"
-						stroke-opacity=".12"
-						stroke-width="4"
-					/>
-					<circle
-						cx="20"
-						cy="20"
-						r="16"
-						fill="none"
-						stroke="var(--accent)"
-						stroke-width="4"
-						stroke-linecap="round"
-						pathLength="100"
-						stroke-dasharray="{pulse.score} 100"
-					/>
-				</svg>
-				<div class="min-w-0 flex-1">
-					<h2
-						id="intel-activity"
-						class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-					>
-						{m.feedActivity()}
-					</h2>
-					<p class="text-2xl font-extrabold text-[var(--strong)] tabular-nums">{pulse.score}</p>
-					<p class="text-xs leading-snug text-[var(--muted)]">{m.feedActivityHint()}</p>
-					<dl class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-						<div class="flex gap-1">
-							<dt class="text-[var(--muted)]">{m.nmPosts()}:</dt>
-							<dd class="font-bold tabular-nums">{full(pulse.posts, locale)}</dd>
-						</div>
-						<div class="flex gap-1">
-							<dt class="text-[var(--muted)]">{m.statsForwards()}:</dt>
-							<dd class="font-bold tabular-nums">{full(pulse.forwards, locale)}</dd>
-						</div>
-						<div class="flex gap-1">
-							<dt class="text-[var(--muted)]">{m.statsBusiestDay()}:</dt>
-							<dd class="font-bold tabular-nums">{full(pulse.peak, locale)}</dd>
-						</div>
-					</dl>
-				</div>
-				<div class="flex items-center gap-2">
-					<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
-						<span class="relative flex size-2">
-							<span
-								class="absolute inline-flex size-full animate-ping rounded-full bg-[var(--accent)] opacity-60 motion-reduce:animate-none"
-							></span>
-							<span class="relative inline-flex size-2 rounded-full bg-[var(--accent)]"></span>
-						</span>
-						{m.feedLive()}{updates ? ` · ${updates}` : ''}
-					</span>
-					<button
-						type="button"
-						class="btn btn-ghost btn-xs rounded-full"
-						onclick={() => {
-							updates += 1;
-							void invalidateAll();
-						}}
-					>
-						<IconRefresh class="size-3.5" aria-hidden="true" />
-						{m.feedRefresh()}
-					</button>
-				</div>
-			</section>
-
-			<dl class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-				{#each stats as stat (stat.key)}
-					<div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-3">
-						<dt class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-							{stat.label}
-						</dt>
-						<dd class="mt-1 text-2xl font-extrabold text-[var(--strong)] tabular-nums">
-							{stat.value}
-						</dd>
-					</div>
-				{/each}
-			</dl>
-		{/if}
-
 		<section
-			class="mt-4 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]"
+			class="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]"
 			aria-labelledby="intel-map-title"
 		>
-			<h2 id="intel-map-title" class="sr-only">{m.intelMapLabel()}</h2>
+			<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+				<h2
+					id="intel-map-title"
+					class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+				>
+					{m.intelMapLabel()}
+				</h2>
+				{#if regions.length}
+					<span class="text-xs font-semibold text-[var(--muted)] tabular-nums">
+						{m.intelRegions()}: {regions.length}
+					</span>
+				{/if}
+			</div>
 			<IntelMap
 				onSelect={(region) => goto(`/intel/${region}`)}
 				heat={[...heat.entries()].map(([name, sources]) => ({ name, sources }))}
@@ -240,10 +184,79 @@
 		</section>
 
 		{#if data.overview}
+			<section class="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
+				<div class="i-card flex items-center gap-4" aria-labelledby="intel-activity">
+					<svg
+						viewBox="0 0 40 40"
+						class="size-16 shrink-0 -rotate-90"
+						role="img"
+						aria-label="{m.feedActivity()}: {pulse.score}"
+					>
+						<circle
+							cx="20"
+							cy="20"
+							r="16"
+							fill="none"
+							stroke="currentColor"
+							stroke-opacity=".12"
+							stroke-width="4"
+						/>
+						<circle
+							cx="20"
+							cy="20"
+							r="16"
+							fill="none"
+							stroke="var(--accent)"
+							stroke-width="4"
+							stroke-linecap="round"
+							pathLength="100"
+							stroke-dasharray="{pulse.score} 100"
+						/>
+					</svg>
+					<div class="min-w-0">
+						<h2
+							id="intel-activity"
+							class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
+						>
+							{m.feedActivity()}
+						</h2>
+						<p class="text-2xl font-extrabold text-[var(--strong)] tabular-nums">{pulse.score}</p>
+						<p class="text-xs leading-snug text-[var(--muted)]">{m.feedActivityHint()}</p>
+						<dl class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+							<div class="flex gap-1">
+								<dt class="text-[var(--muted)]">{m.nmPosts()}:</dt>
+								<dd class="font-bold tabular-nums">{full(pulse.posts, locale)}</dd>
+							</div>
+							<div class="flex gap-1">
+								<dt class="text-[var(--muted)]">{m.statsForwards()}:</dt>
+								<dd class="font-bold tabular-nums">{full(pulse.forwards, locale)}</dd>
+							</div>
+							<div class="flex gap-1">
+								<dt class="text-[var(--muted)]">{m.statsBusiestDay()}:</dt>
+								<dd class="font-bold tabular-nums">{full(pulse.peak, locale)}</dd>
+							</div>
+						</dl>
+					</div>
+				</div>
+				<dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+					{#each stats as stat (stat.key)}
+						<div class="i-tile">
+							<dt class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+								{stat.label}
+							</dt>
+							<dd class="mt-1 text-2xl font-extrabold text-[var(--strong)] tabular-nums">
+								{stat.value}
+							</dd>
+						</div>
+					{/each}
+				</dl>
+			</section>
+
 			<section class="mt-8" aria-labelledby="intel-regions-title">
-				<h2 id="intel-regions-title" class="text-xl font-extrabold text-[var(--strong)]">
-					{m.intelByRegion()}
-				</h2>
+				<div class="flex flex-wrap items-end justify-between gap-2">
+					<h2 id="intel-regions-title" class="i-h2">{m.intelByRegion()}</h2>
+					<p class="text-xs text-[var(--muted)]">{m.intelRegions()}: {regions.length}</p>
+				</div>
 				<ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 					{#each regions as region (region.region)}
 						{@const summary = brief({
@@ -253,13 +266,23 @@
 							weeks: region.weeks
 						})}
 						<li>
-							<a
-								href="/intel/{region.region}"
-								class="flex w-full items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)]"
-							>
-								<span class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)]">
-									{regionFlag(region.region) ?? ''}
-									{regionName(region.region, locale)}
+							<a href="/intel/{region.region}" class="i-region">
+								<span class="i-flag" aria-hidden="true">{regionFlag(region.region) ?? '🌐'}</span>
+								<span class="min-w-0 flex-1">
+									<span class="block truncate text-sm font-semibold text-[var(--strong)]">
+										{regionName(region.region, locale)}
+									</span>
+									<span class="mt-1.5 flex items-center gap-2">
+										<span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-2)]">
+											<span
+												class="block h-full rounded-full bg-[var(--accent)]"
+												style="width: {(region.sources / maxSources) * 100}%"
+											></span>
+										</span>
+										<span class="text-xs font-bold text-[var(--muted)] tabular-nums">
+											{region.sources}
+										</span>
+									</span>
 								</span>
 								<span
 									class="size-2 shrink-0 rounded-full {summary.score >= 70
@@ -271,94 +294,152 @@
 									title={LEVELS[level(summary.score)]()}
 									aria-label="{LEVELS[level(summary.score)]()}: {summary.score}"
 								></span>
-								<span class="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--bg-2)]">
-									<span
-										class="block h-full rounded-full bg-[var(--accent)]"
-										style="width: {(region.sources / maxSources) * 100}%"
-									></span>
-								</span>
-								<span
-									class="w-8 shrink-0 text-right text-sm font-bold text-[var(--muted)] tabular-nums"
-								>
-									{region.sources}
-								</span>
+								<IconChevronRight class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 							</a>
 						</li>
 					{/each}
 				</ul>
-				<div class="mt-3 grid gap-2 sm:grid-cols-3">
-					{#if data.overview.languages.length}
-						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">
-							<h3 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-								{m.intelLanguages()}
-							</h3>
-							<ul class="mt-2 flex flex-wrap gap-1.5">
-								{#each data.overview.languages.slice(0, 8) as row (row.language)}
-									<li class="badge badge-sm">
-										{row.language || '?'} <span class="tabular-nums opacity-60">{row.sources}</span>
-									</li>
-								{/each}
-							</ul>
+			</section>
+
+			<div class="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
+				<section aria-labelledby="intel-feed-title">
+					<div class="flex flex-wrap items-end justify-between gap-3">
+						<div>
+							<h2 id="intel-feed-title" class="i-h2">{m.intelFeedTitle()}</h2>
+							<p class="mt-1 text-sm text-[var(--muted)]">{m.intelFeedText()}</p>
 						</div>
+						<div
+							class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1"
+							role="group"
+							aria-label={m.intelFeedTitle()}
+						>
+							<button
+								type="button"
+								class="i-tab"
+								aria-pressed={feedTab === 'recent'}
+								onclick={() => (feedTab = 'recent')}>{m.intelFeedRecent()}</button
+							>
+							<button
+								type="button"
+								class="i-tab"
+								aria-pressed={feedTab === 'all'}
+								onclick={() => (feedTab = 'all')}>{m.intelFeedAll()}</button
+							>
+						</div>
+					</div>
+					<ol class="mt-3 grid gap-2">
+						{#each feed as row, i (row.channelId)}
+							<li class="i-rank">
+								<span
+									class="absolute inset-y-0 left-0 bg-[var(--accent-soft)]"
+									style="width: {(row.posts / feedMax) * 100}%"
+									aria-hidden="true"
+								></span>
+								<span class="relative flex items-center gap-2.5">
+									<span class="w-5 shrink-0 text-xs font-bold text-[var(--muted)] tabular-nums"
+										>{i + 1}</span
+									>
+									<ChannelAvatar username={row.username} name={row.name} size="xs" />
+									<a
+										class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
+										href="/newsmix/channel/{row.channelId}"
+									>
+										{#if regionFlag(row.bias)}
+											<span aria-hidden="true">{regionFlag(row.bias)}</span>
+										{/if}
+										{row.name}
+									</a>
+									<span class="shrink-0 text-xs font-bold text-[var(--accent)] tabular-nums"
+										>{full(row.posts, locale)}</span
+									>
+								</span>
+							</li>
+						{/each}
+					</ol>
+				</section>
+
+				<section aria-labelledby="intel-reports-title">
+					<div class="flex items-center gap-2">
+						<IconRadio class="size-5 text-[var(--accent)]" aria-hidden="true" />
+						<h2 id="intel-reports-title" class="i-h2">{m.feedReports()}</h2>
+					</div>
+					<ul class="mt-3 grid gap-2">
+						{#each reports as line (line.at + line.text)}
+							<li class="i-report">
+								<p class="flex min-w-0 items-center gap-1 text-xs text-[var(--muted)]">
+									<span class="shrink-0" aria-hidden="true">{regionFlag(line.region) ?? ''}</span>
+									<span class="min-w-0 truncate font-semibold text-[var(--strong)]"
+										>{line.channel}</span
+									>
+									<span class="shrink-0">· {when(line.at)}</span>
+								</p>
+								<p class="mt-1 text-sm leading-snug text-[var(--ink)]">{line.text}</p>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			</div>
+
+			<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				<section class="i-card" aria-labelledby="intel-languages-title">
+					<h2 id="intel-languages-title" class="i-h3">{m.intelLanguages()}</h2>
+					{#if data.overview.languages.length}
+						<ul class="mt-1.5 flex flex-wrap gap-1.5">
+							{#each data.overview.languages.slice(0, 8) as row (row.language)}
+								<li class="badge badge-sm">
+									{row.language || '?'} <span class="tabular-nums opacity-60">{row.sources}</span>
+								</li>
+							{/each}
+						</ul>
 					{/if}
 					{#if data.overview.categories.length}
-						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">
-							<h3 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-								{m.intelCategories()}
-							</h3>
-							<ul class="mt-2 flex flex-wrap gap-1.5">
-								{#each data.overview.categories.slice(0, 8) as row (row.category)}
-									<li class="badge badge-sm">
-										{isCategory(row.category) ? categoryLabel(row.category) : '?'}
-										<span class="tabular-nums opacity-60">{row.sources}</span>
-									</li>
-								{/each}
-							</ul>
-						</div>
-					{/if}
-					{#if data.overview.reach.profiled}
-						<div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3">
-							<h3 class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-								{m.intelReach()}
-							</h3>
-							<dl class="mt-2 grid grid-cols-2 gap-2 text-sm">
-								<div>
-									<dt class="text-xs text-[var(--muted)]">{m.intelProfiled()}</dt>
-									<dd class="font-extrabold text-[var(--strong)] tabular-nums">
-										{full(data.overview.reach.profiled, locale)}
-									</dd>
-								</div>
-								<div>
-									<dt class="text-xs text-[var(--muted)]">{m.intelSubscribers()}</dt>
-									<dd class="font-extrabold text-[var(--strong)] tabular-nums">
-										{full(data.overview.reach.subscribers, locale)}
-									</dd>
-								</div>
-								{#if data.overview.reach.forwardShare != null}
-									<div class="col-span-2">
-										<dt class="text-xs text-[var(--muted)]">{m.intelForwardShare()}</dt>
-										<dd class="font-extrabold text-[var(--strong)] tabular-nums">
-											{Math.round(data.overview.reach.forwardShare * 100)}%
-										</dd>
-									</div>
-								{/if}
-							</dl>
-						</div>
-					{/if}
-				</div>
-				{#if data.overview.untracked.length}
-					<section
-						class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--card)] p-3"
-						aria-labelledby="intel-untracked"
-					>
-						<h3
-							id="intel-untracked"
-							class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-						>
-							{m.intelUntracked()}
+						<h3 class="mt-3 text-xs font-bold text-[var(--muted)] uppercase">
+							{m.intelCategories()}
 						</h3>
+						<ul class="mt-1.5 flex flex-wrap gap-1.5">
+							{#each data.overview.categories.slice(0, 8) as row (row.category)}
+								<li class="badge badge-sm">
+									{isCategory(row.category) ? categoryLabel(row.category) : '?'}
+									<span class="tabular-nums opacity-60">{row.sources}</span>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</section>
+
+				{#if data.overview.reach.profiled}
+					<section class="i-card" aria-labelledby="intel-reach-title">
+						<h2 id="intel-reach-title" class="i-h3">{m.intelReach()}</h2>
+						<dl class="mt-2 grid grid-cols-2 gap-2 text-sm">
+							<div>
+								<dt class="text-xs text-[var(--muted)]">{m.intelProfiled()}</dt>
+								<dd class="font-extrabold text-[var(--strong)] tabular-nums">
+									{full(data.overview.reach.profiled, locale)}
+								</dd>
+							</div>
+							<div>
+								<dt class="text-xs text-[var(--muted)]">{m.intelSubscribers()}</dt>
+								<dd class="font-extrabold text-[var(--strong)] tabular-nums">
+									{full(data.overview.reach.subscribers, locale)}
+								</dd>
+							</div>
+							{#if data.overview.reach.forwardShare != null}
+								<div class="col-span-2">
+									<dt class="text-xs text-[var(--muted)]">{m.intelForwardShare()}</dt>
+									<dd class="font-extrabold text-[var(--strong)] tabular-nums">
+										{Math.round(data.overview.reach.forwardShare * 100)}%
+									</dd>
+								</div>
+							{/if}
+						</dl>
+					</section>
+				{/if}
+
+				{#if data.overview.untracked.length}
+					<section class="i-card" aria-labelledby="intel-untracked">
+						<h2 id="intel-untracked" class="i-h3">{m.intelUntracked()}</h2>
 						<p class="mt-1 text-xs text-[var(--muted)]">{m.intelUntrackedText()}</p>
-						<ul class="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+						<ul class="mt-2 grid gap-1 text-sm">
 							{#each data.overview.untracked.slice(0, 6) as row (row.channelId)}
 								<li
 									class="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-2)]/60 px-2 py-1"
@@ -376,90 +457,7 @@
 						</ul>
 					</section>
 				{/if}
-			</section>
-			<section class="mt-8" aria-labelledby="intel-feed-title">
-				<div class="flex flex-wrap items-end justify-between gap-3">
-					<div>
-						<h2 id="intel-feed-title" class="text-xl font-extrabold text-[var(--strong)]">
-							{m.intelFeedTitle()}
-						</h2>
-						<p class="mt-1 text-sm text-[var(--muted)]">{m.intelFeedText()}</p>
-					</div>
-					<div
-						class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1"
-						role="group"
-						aria-label={m.intelFeedTitle()}
-					>
-						<button
-							type="button"
-							class="feed-tab"
-							aria-pressed={feedTab === 'recent'}
-							onclick={() => (feedTab = 'recent')}>{m.intelFeedRecent()}</button
-						>
-						<button
-							type="button"
-							class="feed-tab"
-							aria-pressed={feedTab === 'all'}
-							onclick={() => (feedTab = 'all')}>{m.intelFeedAll()}</button
-						>
-					</div>
-				</div>
-				<ol class="mt-3 grid gap-2 sm:grid-cols-2">
-					{#each feed as row, i (row.channelId)}
-						<li
-							class="relative overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2"
-						>
-							<span
-								class="absolute inset-y-0 left-0 bg-[var(--accent-soft)]"
-								style="width: {(row.posts / feedMax) * 100}%"
-								aria-hidden="true"
-							></span>
-							<span class="relative flex items-center gap-2.5">
-								<span class="w-5 shrink-0 text-xs font-bold text-[var(--muted)] tabular-nums"
-									>{i + 1}</span
-								>
-								<ChannelAvatar username={row.username} name={row.name} size="xs" />
-								<a
-									class="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
-									href="/newsmix/channel/{row.channelId}"
-								>
-									{#if regionFlag(row.bias)}
-										<span aria-hidden="true">{regionFlag(row.bias)}</span>
-									{/if}
-									{row.name}
-								</a>
-								<span class="shrink-0 text-xs font-bold text-[var(--accent)] tabular-nums"
-									>{full(row.posts, locale)}</span
-								>
-							</span>
-						</li>
-					{/each}
-				</ol>
-			</section>
-
-			<section class="mt-8" aria-labelledby="intel-reports-title">
-				<h2
-					id="intel-reports-title"
-					class="flex items-center gap-2 text-xl font-extrabold text-[var(--strong)]"
-				>
-					<IconRadio class="size-5 text-[var(--accent)]" aria-hidden="true" />
-					{m.feedReports()}
-				</h2>
-				<ul class="mt-3 grid gap-2 sm:grid-cols-2">
-					{#each reports as line (line.at + line.text)}
-						<li class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2">
-							<p class="flex min-w-0 items-center gap-1 text-xs text-[var(--muted)]">
-								<span class="shrink-0" aria-hidden="true">{regionFlag(line.region) ?? ''}</span>
-								<span class="min-w-0 truncate font-semibold text-[var(--strong)]"
-									>{line.channel}</span
-								>
-								<span class="shrink-0">· {when(line.at)}</span>
-							</p>
-							<p class="mt-0.5 text-sm leading-snug text-[var(--ink)]">{line.text}</p>
-						</li>
-					{/each}
-				</ul>
-			</section>
+			</div>
 		{:else}
 			<p
 				class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
@@ -471,7 +469,74 @@
 {/key}
 
 <style>
-	.feed-tab {
+	.i-eyebrow {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.i-h2 {
+		font-size: 1.15rem;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+		color: var(--strong);
+	}
+	.i-h3 {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.i-live {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.3rem 0.7rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.i-card {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1rem 1.15rem;
+	}
+	.i-tile {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 0.75rem 1rem;
+	}
+	.i-region {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		border: 1px solid var(--line);
+		border-radius: 0.9rem;
+		background: var(--card);
+		padding: 0.6rem 0.75rem;
+		transition: border-color 150ms ease;
+	}
+	.i-region:hover {
+		border-color: var(--accent);
+	}
+	.i-flag {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+		border-radius: 0.65rem;
+		background: var(--bg-2);
+		font-size: 1.05rem;
+	}
+	.i-tab {
 		min-height: 2rem;
 		padding: 0 0.75rem;
 		border-radius: 0.6rem;
@@ -482,12 +547,32 @@
 			background-color 150ms ease,
 			color 150ms ease;
 	}
-	.feed-tab:hover {
+	.i-tab:hover {
 		color: var(--strong);
 	}
-	.feed-tab[aria-pressed='true'] {
+	.i-tab[aria-pressed='true'] {
 		background: var(--accent-soft);
 		color: var(--accent);
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+	}
+	.i-rank {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 0.75rem;
+		background: var(--card);
+		padding: 0.5rem 0.75rem;
+	}
+	.i-report {
+		border: 1px solid var(--line);
+		border-radius: 0.75rem;
+		background: var(--card);
+		padding: 0.6rem 0.75rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.i-tab,
+		.i-region {
+			transition: none;
+		}
 	}
 </style>

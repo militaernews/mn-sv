@@ -81,6 +81,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'litfass',
 				kind: 'added',
 				text: 'litfass has a new look: a real page header, tabs with counts, a compact advert list with an actions menu, and the short links in their own tab'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Intel is a proper dashboard now: the world map up top, activity and figures next to it, and the country monitor, channel ranking and latest reports side by side'
 			}
 		]
 	},
