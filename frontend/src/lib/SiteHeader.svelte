@@ -187,15 +187,27 @@
 			</nav>
 
 			<div class="ml-auto flex items-center gap-1.5">
-				<button
-					type="button"
-					class="icon-button grid"
-					title={m.cmdPalette() + ' (Ctrl+K)'}
-					aria-label={m.cmdPalette()}
-					onclick={() => window.dispatchEvent(new Event('open-command-palette'))}
-				>
-					<IconSearch class="size-4" aria-hidden="true" />
-				</button>
+				{#if viewer.signedIn}
+					<a
+						href="/profile"
+						class="icon-button grid"
+						class:is-active={active('/profile')}
+						title={m.navProfile()}
+						aria-label={m.navProfile()}
+					>
+						<IconUser class="size-4" aria-hidden="true" />
+					</a>
+				{:else}
+					<button
+						type="button"
+						class="icon-button grid"
+						title={m.cmdPalette() + ' (Ctrl+K)'}
+						aria-label={m.cmdPalette()}
+						onclick={() => window.dispatchEvent(new Event('open-command-palette'))}
+					>
+						<IconSearch class="size-4" aria-hidden="true" />
+					</button>
+				{/if}
 				{#if viewer.isAdmin}
 					<a
 						href="/admin"
@@ -216,17 +228,7 @@
 				>
 					<IconSettings class="size-4" aria-hidden="true" />
 				</a>
-				{#if viewer.signedIn}
-					<a
-						href="/profile"
-						class="icon-button hidden sm:grid"
-						class:is-active={active('/profile')}
-						title={m.navProfile()}
-						aria-label={m.navProfile()}
-					>
-						<IconUser class="size-4" aria-hidden="true" />
-					</a>
-				{:else}
+				{#if !viewer.signedIn}
 					<a
 						href="/login"
 						class="hidden items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110 sm:flex"
