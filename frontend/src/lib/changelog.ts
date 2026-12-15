@@ -116,6 +116,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Research has a new layout: the papers come first, the corpus figures are tiles, and a jump bar leads through the long note; paper pages get a download card and links to the other papers'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'On a channel page the avatar, name and handle stay at the top while you scroll'
 			}
 		]
 	},

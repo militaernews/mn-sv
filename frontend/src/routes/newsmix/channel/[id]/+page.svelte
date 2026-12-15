@@ -53,6 +53,20 @@
 
 	const locale = $derived(localeState.value);
 	const channel = $derived(data.channel);
+
+	// A compact identity bar that follows the page once the channel header has
+	// scrolled out from under the sticky site header.
+	let hero = $state<HTMLElement>();
+	let stuck = $state(false);
+	$effect(() => {
+		const element = hero;
+		if (!element || typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver(([entry]) => (stuck = !entry.isIntersecting), {
+			rootMargin: '-72px 0px 0px 0px'
+		});
+		observer.observe(element);
+		return () => observer.disconnect();
+	});
 	// The month's current engagement figures feed the advertiser score.
 	const month = $derived(data.engagement?.summary.month.current ?? null);
 	const advertiser = $derived(
@@ -120,7 +134,7 @@
 			<span class="text-sm">{m.nmEditSubmitted()}</span>
 		</div>
 	{/if}
-	<header class="tg-panel overflow-hidden">
+	<header class="tg-panel overflow-hidden" bind:this={hero}>
 		<div class="nm-hero h-12 sm:h-20" aria-hidden="true"></div>
 		<!-- Phones: avatar beside the name, everything left-aligned; wider: centred. -->
 		<div
@@ -239,6 +253,24 @@
 			{/if}
 		</div>
 	</header>
+
+	<!-- Avatar, name and handle stay in reach while the page scrolls. -->
+	<div class="nm-sticky" class:is-visible={stuck} aria-hidden={!stuck}>
+		<div class="mx-auto flex w-full max-w-5xl items-center gap-2.5 px-4 sm:px-6 lg:max-w-6xl">
+			<ChannelAvatar
+				name={label}
+				username={channel.username}
+				avatarUrl={channel.avatar}
+				size="sm"
+			/>
+			<span class="min-w-0 flex-1">
+				<span class="block truncate text-sm font-extrabold text-[var(--strong)]">{label}</span>
+				{#if channel.username}
+					<span class="block truncate text-xs text-base-content/60">@{channel.username}</span>
+				{/if}
+			</span>
+		</div>
+	</div>
 
 	{#snippet rankBadge(r: RankPair | null)}
 		<RankBadges rank={r} language={channel.language} />
@@ -576,6 +608,37 @@
 </article>
 
 <style>
+	.nm-sticky {
+		position: fixed;
+		inset-inline: 0;
+		top: var(--site-header, 3.25rem);
+		z-index: 40;
+		border-bottom: 1px solid var(--line);
+		background: var(--bg-glass);
+		padding-block: 0.45rem;
+		backdrop-filter: blur(12px);
+		transform: translateY(-100%);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			transform 200ms ease,
+			opacity 200ms ease;
+	}
+	.nm-sticky.is-visible {
+		transform: none;
+		opacity: 1;
+		pointer-events: auto;
+	}
+	@media (min-width: 64rem) {
+		.nm-sticky {
+			padding-left: var(--rail-width);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nm-sticky {
+			transition: none;
+		}
+	}
 	.nm-hero {
 		background:
 			radial-gradient(
