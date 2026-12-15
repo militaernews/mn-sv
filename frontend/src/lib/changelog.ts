@@ -126,6 +126,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'viz',
 				kind: 'fixed',
 				text: 'Scroll the viz results again: the page no longer cuts them off below the search bar'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Intel groups the same event across channels into stories: each channel name opens its original post on Telegram'
 			}
 		]
 	},
