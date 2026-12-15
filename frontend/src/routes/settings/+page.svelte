@@ -1,6 +1,6 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
-	import type { Component } from 'svelte';
+	import { onMount, type Component } from 'svelte';
 	import IconMonitor from '~icons/lucide/monitor';
 	import IconSun from '~icons/lucide/sun';
 	import IconMoon from '~icons/lucide/moon';
@@ -15,10 +15,16 @@
 	import { locales } from '#lib/paraglide/runtime.js';
 	import { changeLocale, localeState } from '#lib/locale.svelte.js';
 	import { prefs, setTheme, THEMES, type Theme } from '#lib/prefs.svelte.js';
-	import { CHANGELOG } from '#lib/changelog.js';
+	import type { Release } from '#lib/changelog.js';
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
+	// The full changelog is ~90 kB: fetch it after the page is interactive, when
+	// the two latest entries are actually needed for the card.
+	let recent = $state<Release[]>([]);
+	onMount(() => {
+		void import('#lib/changelog.js').then(({ CHANGELOG }) => (recent = CHANGELOG.slice(0, 2)));
+	});
 	const title = $derived(s('settingsTitle'));
 	const description = $derived(s('settingsDescription'));
 	const ICON: Record<Theme, Component> = { system: IconMonitor, light: IconSun, dark: IconMoon };
@@ -184,8 +190,8 @@
 						>{s('settingsChangelog')}</strong
 					>
 					<span class="mt-1 block text-sm text-[var(--muted)]">{s('settingsChangelogText')}</span>
-					<span class="mt-3 block space-y-1 border-t border-[var(--line)] pt-3">
-						{#each CHANGELOG.slice(0, 2) as release (release.date)}
+					<span class="mt-3 block min-h-14 space-y-1 border-t border-[var(--line)] pt-3">
+						{#each recent as release (release.date)}
 							<span class="flex min-w-0 items-baseline gap-2 text-sm">
 								<span class="shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
 									>{release.date}</span
