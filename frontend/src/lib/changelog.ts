@@ -96,6 +96,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'chart',
 				kind: 'added',
 				text: 'Chart is redesigned: a real page header with the export buttons on top, chart types as a picker grid, grouped settings and a tidier data table'
+			},
+			{
+				scope: 'geo',
+				kind: 'added',
+				text: 'Geo has a new control panel and map info panel: grouped tools with clear on states, a searchable map source list, and marker and legend sections that say when they are empty'
 			}
 		]
 	},

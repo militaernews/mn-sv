@@ -447,14 +447,17 @@
 				<!-- Portrait keeps the export on the map; desktop uses the left menu. -->
 				<button
 					type="button"
-					class="btn absolute right-4 z-[1002] shadow-lg btn-primary btn-sm {showLayers
-						? 'top-20'
-						: 'top-4'}"
+					class="g-export absolute right-4 z-[1002] {showLayers ? 'top-20' : 'top-4'}"
 					onclick={captureScreenshot}
 					disabled={isCapturingScreenshot}
 				>
-					<ICamera class="size-4" aria-hidden="true" />
-					{isCapturingScreenshot ? 'Exporting…' : 'Export PNG'}
+					{#if isCapturingScreenshot}
+						<span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+						Exporting…
+					{:else}
+						<ICamera class="size-4" aria-hidden="true" />
+						Export PNG
+					{/if}
 				</button>
 			{/if}
 
@@ -516,7 +519,10 @@
 
 		<!-- Landscape keeps the info panel at the side; portrait opens it from a FAB -->
 		{#if !useFab}
-			<aside class="w-64 shrink-0 overflow-y-auto border-l border-[var(--line)] bg-[var(--card)]">
+			<aside class="g-info" aria-labelledby="g-info-title">
+				<header class="g-info-head">
+					<h2 id="g-info-title" class="text-sm font-extrabold text-[var(--strong)]">Map info</h2>
+				</header>
 				{@render infoContent()}
 			</aside>
 		{/if}
@@ -524,58 +530,77 @@
 </div>
 
 {#snippet infoContent()}
-	<div class="space-y-4 p-4">
-		<div class="divider my-2">Coordinates</div>
-		<div class="space-y-2 text-xs">
-			<div class="flex justify-between">
-				<span class="opacity-70">Latitude</span>
-				<span class="font-mono">{(mapLat ?? 0).toFixed(6)}</span>
-			</div>
-			<div class="flex justify-between">
-				<span class="opacity-70">Longitude</span>
-				<span class="font-mono">{(mapLng ?? 0).toFixed(6)}</span>
-			</div>
-			<div class="flex justify-between">
-				<span class="opacity-70">Zoom</span>
-				<span class="font-mono">{mapZoom}</span>
-			</div>
-		</div>
-
-		<div class="divider my-2">Markers ({$circles.length})</div>
-		<div class="max-h-48 space-y-2 overflow-y-auto">
-			{#each $circles as circle}
-				<div class="rounded bg-[var(--bg-2)] p-2 text-xs">
-					<div class="truncate font-bold">{circle.text || 'Unnamed'}</div>
-					<div class="font-mono opacity-70">
-						{(circle.lat ?? 0).toFixed(4)}, {(circle.lng ?? 0).toFixed(4)}
-					</div>
+	<div class="g-info-body">
+		<section class="g-info-group" aria-labelledby="g-coords-title">
+			<h3 id="g-coords-title" class="g-info-label">Coordinates</h3>
+			<dl class="g-coords">
+				<div>
+					<dt>Latitude</dt>
+					<dd>{(mapLat ?? 0).toFixed(6)}</dd>
 				</div>
-			{/each}
-		</div>
-
-		<div class="divider my-2">Legend</div>
-		<div class="space-y-1">
-			{#each $activeLegendEntries as [colorIndex, text]}
-				<div class="flex items-center gap-2 text-xs">
-					<div
-						class="h-4 w-4 rounded"
-						style="background-color: {mapSources[selectedMapIndex]?.color || '#ffcc00'}"
-					></div>
-					<span>{text}</span>
+				<div>
+					<dt>Longitude</dt>
+					<dd>{(mapLng ?? 0).toFixed(6)}</dd>
 				</div>
-			{/each}
-		</div>
+				<div>
+					<dt>Zoom</dt>
+					<dd>{mapZoom}</dd>
+				</div>
+			</dl>
+		</section>
+
+		<section class="g-info-group" aria-labelledby="g-markers-title">
+			<h3 id="g-markers-title" class="g-info-label">
+				Markers <span class="g-info-count">{$circles.length}</span>
+			</h3>
+			{#if $circles.length}
+				<ul class="g-marker-list">
+					{#each $circles as circle (circle.id)}
+						<li class="g-marker">
+							<span class="g-marker-name">{circle.text || 'Unnamed'}</span>
+							<span class="g-marker-coords">
+								{(circle.lat ?? 0).toFixed(4)}, {(circle.lng ?? 0).toFixed(4)}
+							</span>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="g-info-empty">No markers yet. Add one from the menu.</p>
+			{/if}
+		</section>
+
+		<section class="g-info-group" aria-labelledby="g-legend-title">
+			<h3 id="g-legend-title" class="g-info-label">Legend</h3>
+			{#if $activeLegendEntries.length}
+				<ul class="grid gap-1">
+					{#each $activeLegendEntries as [colorIndex, text] (colorIndex)}
+						<li class="flex items-center gap-2 text-xs">
+							<span
+								class="size-3.5 rounded-sm"
+								style="background-color: {mapSources[selectedMapIndex]?.color || '#ffcc00'}"
+								aria-hidden="true"
+							></span>
+							<span class="min-w-0 truncate">{text}</span>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="g-info-empty">Entries appear once markers use a colour.</p>
+			{/if}
+		</section>
 	</div>
 {/snippet}
 
 {#if useFab}
 	<div class="fixed right-5 bottom-5 z-[4000]">
 		<button
-			class="btn btn-circle size-12 bg-base-100/90 shadow-xl backdrop-blur-xl transition-all hover:scale-105"
-			onclick={() => (showInfo = !showInfo)}
+			type="button"
+			class="g-fab"
+			aria-expanded={showInfo}
 			aria-label="Map info"
+			onclick={() => (showInfo = !showInfo)}
 		>
-			<IconInfo class="size-5 text-base-content" />
+			<IconInfo class="size-5" aria-hidden="true" />
 		</button>
 	</div>
 	<BottomSheet bind:open={showInfo} title="Map info">
@@ -603,3 +628,129 @@
 	onUpdateMapName={(n) => (newMapName = n)}
 	onUpdateMapUrl={(u) => (newMapUrl = u)}
 />
+
+<style>
+	.g-info {
+		width: 16rem;
+		flex-shrink: 0;
+		overflow-y: auto;
+		border-left: 1px solid var(--line);
+		background: var(--card);
+	}
+	.g-info-head {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		border-bottom: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.8rem 1rem;
+	}
+	.g-info-body {
+		display: grid;
+		gap: 1.1rem;
+		padding: 1rem;
+	}
+	.g-info-group {
+		display: grid;
+		gap: 0.45rem;
+	}
+	.g-info-label {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.g-info-count {
+		border-radius: 999px;
+		background: var(--bg-2);
+		padding: 0 0.4rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.g-coords {
+		display: grid;
+		gap: 0.3rem;
+		font-size: 0.72rem;
+	}
+	.g-coords div {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.g-coords dt {
+		color: var(--muted);
+	}
+	.g-coords dd {
+		font-family: var(--font-mono, monospace);
+		color: var(--strong);
+	}
+	.g-marker-list {
+		display: grid;
+		max-height: 12rem;
+		gap: 0.35rem;
+		overflow-y: auto;
+	}
+	.g-marker {
+		border-radius: 0.5rem;
+		background: var(--bg-2);
+		padding: 0.4rem 0.5rem;
+		font-size: 0.72rem;
+	}
+	.g-marker-name {
+		display: block;
+		overflow: hidden;
+		font-weight: 700;
+		color: var(--strong);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.g-marker-coords {
+		display: block;
+		font-family: var(--font-mono, monospace);
+		color: var(--muted);
+	}
+	.g-info-empty {
+		font-size: 0.72rem;
+		line-height: 1.4;
+		color: var(--muted);
+	}
+	.g-fab {
+		display: grid;
+		width: 3rem;
+		height: 3rem;
+		place-items: center;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.45);
+		color: var(--ink);
+	}
+	.g-fab:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.g-export {
+		display: inline-flex;
+		min-height: 2.25rem;
+		align-items: center;
+		gap: 0.35rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0 0.85rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--ink);
+		box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.45);
+	}
+	.g-export:hover:not(:disabled) {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.g-export:disabled {
+		opacity: 0.6;
+	}
+</style>

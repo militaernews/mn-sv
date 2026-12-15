@@ -1,7 +1,6 @@
 <script lang="ts">
 	import FluentEmojiFloppyDisk from '~icons/lucide/save';
 	import FluentEmojiRoundPushpin from '~icons/lucide/map-pin';
-	import FluentEmojiWorldMap from '~icons/lucide/map';
 	import FluentEmojiWastebasket from '~icons/lucide/trash';
 	import FluentEmojiEye from '~icons/lucide/eye';
 	import FluentEmojiPlus from '~icons/lucide/plus';
@@ -17,6 +16,8 @@
 	import IconSliders from '~icons/lucide/sliders-horizontal';
 	import IconBox from '~icons/lucide/box';
 	import IconCircleCheck from '~icons/lucide/circle-check';
+	import IconChevronDown from '~icons/lucide/chevron-down';
+	import IconCheck from '~icons/lucide/check';
 	import BottomSheet from '#lib/geo/components/BottomSheet.svelte';
 	import type { MapSource } from '#lib/geo/MapSource';
 
@@ -104,456 +105,601 @@
 		}
 	};
 
-	// Gruppiere Karten nach Kategorie
+	/** Map sources grouped by their category, in the order they were defined. */
 	const groupedMaps = $derived.by(() => {
 		const groups: Record<string, { name: string; index: number; isCustom: boolean }[]> = {};
 		mapSources.forEach((source, index) => {
-			const category = source.category || 'Andere';
+			const category = source.category || 'Other';
 			if (!groups[category]) groups[category] = [];
 			groups[category].push({ name: source.name, index, isCustom: source.isCustom });
 		});
 		return groups;
 	});
+
+	/** The tool switches, shared by the desktop sidebar and the mobile sheet. */
+	const tools = $derived.by(() => [
+		{ key: 'marker', icon: FluentEmojiRoundPushpin, label: 'Marker', on: false, run: onAddCircle },
+		{
+			key: 'legend',
+			icon: FluentEmojiEye,
+			label: 'Legend',
+			on: displayLegend,
+			run: onToggleLegend
+		},
+		{
+			key: 'leaflet',
+			icon: FluentEmojiMap,
+			label: 'Leaflet',
+			on: isLeafletActive,
+			run: onToggleLeaflet
+		},
+		{
+			key: 'search',
+			icon: FluentEmojiMagnifyingGlass,
+			label: 'Infrastructure',
+			on: isInfraSearchActive,
+			run: onToggleInfraSearch
+		},
+		{ key: 'sun', icon: FluentEmojiSun, label: 'Sun', on: isSunToolActive, run: onOpenSunTool },
+		{
+			key: 'geo',
+			icon: CrosshairsIcon,
+			label: 'Geolocate',
+			on: isGeolocalizationActive,
+			run: onToggleGeolocalization
+		},
+		{ key: 'layers', icon: IconLayers, label: 'Layers', on: isLayersActive, run: onToggleLayers },
+		{ key: '3d', icon: IconBox, label: '3D buildings', on: is3DActive, run: onToggle3D },
+		{
+			key: 'unchecked',
+			icon: IconCircleCheck,
+			label: 'Unchecked only',
+			on: uncheckedOnly,
+			run: onToggleUnchecked
+		}
+	]);
 </script>
 
-{#if !isMobile}
-	<aside
-		class="flex h-full w-72 shrink-0 flex-col overflow-y-auto border-r border-[var(--line)] bg-[var(--card)]"
-	>
-		<div class="sticky top-0 z-10 border-b border-[var(--line)] bg-[var(--card)] px-4 py-3">
-			<h2 class="flex items-center gap-2 text-sm font-extrabold text-[var(--strong)]">
-				<IconSliders class="size-4 text-[var(--accent)]" aria-hidden="true" />
-				Controls
-			</h2>
-		</div>
-		<ul class="menu w-full flex-1 flex-nowrap p-2">
-			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Tools</li>
-			<li>
-				<button class="transition-colors duration-150 hover:bg-primary/10" onclick={onAddCircle}>
-					<FluentEmojiRoundPushpin class="size-5" />
-					Add Marker
-				</button>
-			</li>
-			<li>
-				<button
-					class="{displayLegend
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onToggleLegend}
-				>
-					<FluentEmojiEye class="size-5" />
-					Toggle Legend
-				</button>
-			</li>
-			<li>
-				<button
-					class="{isLeafletActive
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onToggleLeaflet}
-				>
-					<FluentEmojiMap class="size-5" />
-					Advanced Leaflet
-				</button>
-			</li>
-			<li>
-				<button
-					class="{isInfraSearchActive
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onToggleInfraSearch}
-				>
-					<FluentEmojiMagnifyingGlass class="size-5" />
-					Infrastructure Search
-				</button>
-			</li>
-
-			<li>
-				<button
-					class="{isSunToolActive
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onOpenSunTool}
-				>
-					<FluentEmojiSun class="size-5" />
-					Sun position
-				</button>
-			</li>
-			<li>
-				<button
-					class="{isGeolocalizationActive
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onToggleGeolocalization}
-				>
-					<CrosshairsIcon class="size-5" />
-					Geolocalize
-				</button>
-			</li>
-			<li>
-				<button
-					class="{isLayersActive
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onToggleLayers}
-				>
-					<IconLayers class="size-5" />
-					Layers
-				</button>
-			</li>
-			<li>
-				<button
-					class="{is3DActive
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onToggle3D}
-				>
-					<IconBox class="size-5" />
-					3D buildings
-				</button>
-			</li>
-			<li>
-				<button
-					class="{uncheckedOnly
-						? 'bg-primary/20 text-primary'
-						: ''} transition-colors duration-150 hover:bg-primary/15"
-					onclick={onToggleUnchecked}
-				>
-					<IconCircleCheck class="size-5" />
-					Unchecked only ({checkedSpots})
-				</button>
-			</li>
-
-			<div class="divider my-2 opacity-10"></div>
-			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Measurement</li>
-			<li>
-				<button
-					class="{measureMode === 'distance'
-						? 'bg-primary text-primary-content'
-						: ''} transition-colors duration-150 hover:bg-primary/20"
-					onclick={() => onToggleMeasure('distance')}
-				>
-					<FluentEmojiStraightRuler class="size-5" />
-					Measure Distance
-				</button>
-			</li>
-			<li>
-				<button
-					class="{measureMode === 'area'
-						? 'bg-primary text-primary-content'
-						: ''} transition-colors duration-150 hover:bg-primary/20"
-					onclick={() => onToggleMeasure('area')}
-				>
-					<FluentEmojiTriangularRuler class="size-5" />
-					Measure Area
-				</button>
-			</li>
-
-			<div class="divider my-2 opacity-10"></div>
-			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Data</li>
-			<li>
-				<button
-					onclick={() => {
-						const data = JSON.stringify(circles);
-						const blob = new Blob([data], { type: 'application/json' });
-						const url = URL.createObjectURL(blob);
-						const a = document.createElement('a');
-						a.href = url;
-						a.download = 'markers.json';
-						a.click();
-					}}
-				>
-					<FluentEmojiFloppyDisk class="size-5" />
-					Export Markers
-				</button>
-			</li>
-			<li>
-				<button
-					onclick={() => {
-						const input = document.createElement('input');
-						input.type = 'file';
-						input.accept = '.json';
-						input.onchange = (e) => {
-							const file = (e.target as HTMLInputElement).files?.[0];
-							if (file) {
-								const reader = new FileReader();
-								reader.onload = (e) => {
-									const content = e.target?.result as string;
-									try {
-										const imported = JSON.parse(content);
-										onImportMarkers(imported);
-									} catch (err) {
-										console.error('Import failed', err);
-									}
-								};
-								reader.readAsText(file);
-							}
-						};
-						input.click();
-					}}
-				>
-					<FluentEmojiPlus class="size-5" />
-					Import Markers
-				</button>
-			</li>
-
-			<div class="divider my-2 opacity-10"></div>
-			<li class="menu-title text-xs font-semibold tracking-wide opacity-40">Maps</li>
-			<li>
-				<button onclick={onOpenMapModal}>
-					<FluentEmojiPlus class="size-5" />
-					Add Custom Map
-				</button>
-			</li>
-
-			{#each Object.entries(groupedMaps) as [category, maps]}
-				<div class="collapse-arrow collapse join-item border-b border-base-300 last:border-b-0">
-					<input type="checkbox" class="min-h-0" />
-					<div
-						class="collapse-title min-h-0 px-4 py-2 text-xs font-bold tracking-wider uppercase opacity-60"
-					>
-						{category}
-					</div>
-					<div class="collapse-content p-0">
-						<ul class="menu menu-sm p-0">
-							{#each maps as map}
-								<li>
-									<div
-										class="flex items-center justify-between p-2 {selectedMapIndex === map.index &&
-										!isLeafletActive
-											? 'bg-primary/10 font-bold text-primary'
-											: ''}"
-									>
-										<button
-											class="flex-1 truncate text-left text-xs"
-											onclick={() => onSwitchMap(map.index)}
-										>
-											{map.name}
-										</button>
-										{#if map.isCustom}
-											<button
-												class="btn btn-ghost btn-xs h-6 w-6 p-0"
-												onclick={(e) => {
-													e.stopPropagation();
-													onRemoveCustomMap(map.index);
-												}}
-											>
-												<FluentEmojiCrossMark class="size-3" />
-											</button>
-										{/if}
-									</div>
-								</li>
-							{/each}
-						</ul>
-					</div>
-				</div>
-			{/each}
-
-			<div class="divider my-2 opacity-10"></div>
-			<li>
-				<button
-					class="text-error transition-colors duration-150 hover:bg-error/10"
-					onclick={onClearCirclesAndLegend}
-				>
-					<FluentEmojiWastebasket class="size-5" />
-					Clear All
-				</button>
-			</li>
-			<li class="p-2">
-				<button
-					type="button"
-					class="btn btn-primary btn-sm w-full"
-					onclick={onCaptureScreenshot}
-					disabled={isCapturingScreenshot}
-				>
-					{#if isCapturingScreenshot}
-						<span class="loading loading-xs loading-spinner"></span>
-						Exporting…
-					{:else}
-						<IconCamera class="mr-1 size-4" />
-						Export PNG
-					{/if}
-				</button>
-			</li>
-		</ul>
-	</aside>
-{:else}
-	<!-- Mobile: FAB that opens a bottom sheet -->
-	<div class="fixed bottom-5 left-5 z-[4000]">
-		<button
-			class="btn btn-circle size-12 bg-base-100/90 shadow-xl backdrop-blur-xl transition-all duration-300 hover:scale-105"
-			onclick={() => (showMobilePanel = !showMobilePanel)}
-		>
-			<div class="transform transition-transform duration-300 {showMobilePanel ? 'rotate-45' : ''}">
-				<FluentEmojiPlus class="size-5 text-base-content" />
-			</div>
-		</button>
-	</div>
-
-	<BottomSheet bind:open={showMobilePanel} title="Menu">
-		<!-- Action buttons -->
-		<div class="mb-4 grid grid-cols-2 gap-3">
+{#snippet toolsGrid(sheet: boolean)}
+	<div class="g-grid" class:g-grid-sheet={sheet}>
+		{#each tools as tool (tool.key)}
 			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10"
-				onclick={handleActionClick(onAddCircle)}
+				type="button"
+				class="g-tool"
+				class:is-on={tool.on}
+				aria-pressed={tool.on}
+				onclick={sheet ? handleActionClick(tool.run) : tool.run}
 			>
-				<FluentEmojiRoundPushpin class="size-6 text-primary" />
-				<span class="text-xs">Marker</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {displayLegend
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onToggleLegend)}
-			>
-				<FluentEmojiEye class="size-6 {displayLegend ? 'text-primary' : 'text-base-content/70'}" />
-				<span class="text-xs">Legend</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isLeafletActive
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onToggleLeaflet)}
-			>
-				<FluentEmojiMap
-					class="size-6 {isLeafletActive ? 'text-primary' : 'text-base-content/70'}"
-				/>
-				<span class="text-xs">Leaflet</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isInfraSearchActive
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onToggleInfraSearch)}
-			>
-				<FluentEmojiMagnifyingGlass
-					class="size-6 {isInfraSearchActive ? 'text-primary' : 'text-base-content/70'}"
-				/>
-				<span class="text-xs">Search</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10"
-				onclick={handleActionClick(onCaptureScreenshot)}
-				disabled={isCapturingScreenshot}
-			>
-				{#if isCapturingScreenshot}
-					<span class="loading loading-sm loading-spinner text-primary"></span>
-				{:else}
-					<FluentEmojiFloppyDisk class="size-6 text-primary" />
+				<tool.icon class="size-4 shrink-0" aria-hidden="true" />
+				<span class="truncate">{tool.label}</span>
+				{#if tool.key === 'unchecked' && checkedSpots > 0}
+					<span class="g-tool-count">{checkedSpots}</span>
 				{/if}
-				<span class="text-xs">Export PNG</span>
 			</button>
+		{/each}
+	</div>
+{/snippet}
 
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10"
-				onclick={handleActionClick(onOpenMapModal)}
-			>
-				<FluentEmojiPlus class="size-6 text-primary" />
-				<span class="text-xs">Add Map</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isSunToolActive
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onOpenSunTool)}
-			>
-				<FluentEmojiSun class="size-6" />
-				<span class="text-xs">Sun</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isGeolocalizationActive
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onToggleGeolocalization)}
-			>
-				<CrosshairsIcon
-					class="size-6 {isGeolocalizationActive ? 'text-primary' : 'text-base-content/70'}"
-				/>
-				<span class="text-xs">Geolocalize</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {isLayersActive
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onToggleLayers)}
-			>
-				<IconLayers class="size-6" />
-				<span class="text-xs">Layers</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {is3DActive
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onToggle3D)}
-			>
-				<IconBox class="size-6" />
-				<span class="text-xs">3D</span>
-			</button>
-
-			<button
-				class="btn btn-ghost h-16 flex-col gap-1 rounded-xl hover:bg-primary/10 {uncheckedOnly
-					? 'bg-primary/20'
-					: ''}"
-				onclick={handleActionClick(onToggleUnchecked)}
-			>
-				<IconCircleCheck class="size-6" />
-				<span class="text-xs">Unchecked</span>
-			</button>
-		</div>
-
-		<!-- Map list grouped -->
-		<div class="space-y-2">
-			{#each Object.entries(groupedMaps) as [category, maps]}
-				<div class="px-2 text-[10px] font-bold uppercase opacity-40">{category}</div>
-				<div class="space-y-1">
-					{#each maps as map}
-						<div
-							class="flex items-center gap-2 rounded-lg p-2 hover:bg-base-200/50 {selectedMapIndex ===
-								map.index && !isLeafletActive
-								? 'bg-primary/20'
-								: ''}"
-						>
-							{#if selectedMapIndex === map.index && !isLeafletActive}<FluentEmojiWorldMap
-									class="size-5 text-primary"
-								/>{/if}
+{#snippet mapList(sheet: boolean)}
+	<div class="g-maps">
+		{#each Object.entries(groupedMaps) as [category, maps] (category)}
+			<details class="g-maps-group group" open>
+				<summary class="g-maps-summary">
+					<span class="truncate">{category}</span>
+					<span class="g-maps-count">{maps.length}</span>
+					<IconChevronDown
+						class="ml-auto size-3.5 transition-transform group-open:rotate-180"
+						aria-hidden="true"
+					/>
+				</summary>
+				<ul class="g-maps-list">
+					{#each maps as map (map.index)}
+						<li class="flex items-center gap-1">
 							<button
-								class="flex-1 truncate text-left text-sm"
-								onclick={() => handleMapSwitch(map.index)}
+								type="button"
+								class="g-map-item"
+								class:is-on={selectedMapIndex === map.index && !isLeafletActive}
+								aria-pressed={selectedMapIndex === map.index && !isLeafletActive}
+								onclick={() => (sheet ? handleMapSwitch(map.index) : onSwitchMap(map.index))}
 							>
-								{map.name}
+								{#if selectedMapIndex === map.index && !isLeafletActive}
+									<IconCheck class="size-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+								{:else}
+									<span class="g-map-dot" aria-hidden="true"></span>
+								{/if}
+								<span class="truncate">{map.name}</span>
 							</button>
 							{#if map.isCustom}
 								<button
-									class="btn btn-ghost btn-xs h-6 w-6 p-0 text-error"
+									type="button"
+									class="g-icon-button text-[var(--muted)] hover:text-[var(--color-error,#e5484d)]"
+									aria-label="Remove {map.name}"
 									onclick={(e) => {
 										e.stopPropagation();
 										onRemoveCustomMap(map.index);
 									}}
 								>
-									<FluentEmojiCrossMark class="size-3" />
+									<FluentEmojiCrossMark class="size-3.5" aria-hidden="true" />
 								</button>
 							{/if}
-						</div>
+						</li>
 					{/each}
+				</ul>
+			</details>
+		{/each}
+	</div>
+{/snippet}
+
+{#if !isMobile}
+	<aside class="g-side" aria-labelledby="g-controls-title">
+		<header class="g-head">
+			<span class="g-head-icon"><IconSliders class="size-4" aria-hidden="true" /></span>
+			<div class="min-w-0">
+				<h2 id="g-controls-title" class="g-title">Controls</h2>
+				<p class="g-subtitle">Tools, data and map sources</p>
+			</div>
+		</header>
+
+		<div class="g-body">
+			<section class="g-group" aria-labelledby="g-tools-title">
+				<h3 id="g-tools-title" class="g-label">Tools</h3>
+				{@render toolsGrid(false)}
+			</section>
+
+			<section class="g-group" aria-labelledby="g-measure-title">
+				<h3 id="g-measure-title" class="g-label">Measure</h3>
+				<div class="g-seg" role="group" aria-labelledby="g-measure-title">
+					<button
+						type="button"
+						class="g-seg-item"
+						class:is-on={measureMode === 'distance'}
+						aria-pressed={measureMode === 'distance'}
+						onclick={() => onToggleMeasure(measureMode === 'distance' ? 'none' : 'distance')}
+					>
+						<FluentEmojiStraightRuler class="size-4" aria-hidden="true" /> Distance
+					</button>
+					<button
+						type="button"
+						class="g-seg-item"
+						class:is-on={measureMode === 'area'}
+						aria-pressed={measureMode === 'area'}
+						onclick={() => onToggleMeasure(measureMode === 'area' ? 'none' : 'area')}
+					>
+						<FluentEmojiTriangularRuler class="size-4" aria-hidden="true" /> Area
+					</button>
 				</div>
-			{/each}
+			</section>
+
+			<section class="g-group" aria-labelledby="g-data-title">
+				<h3 id="g-data-title" class="g-label">Data</h3>
+				<div class="g-grid">
+					<button
+						type="button"
+						class="g-tool"
+						onclick={() => {
+							const data = JSON.stringify(circles);
+							const blob = new Blob([data], { type: 'application/json' });
+							const url = URL.createObjectURL(blob);
+							const a = document.createElement('a');
+							a.href = url;
+							a.download = 'markers.json';
+							a.click();
+						}}
+					>
+						<FluentEmojiFloppyDisk class="size-4 shrink-0" aria-hidden="true" />
+						<span class="truncate">Export markers</span>
+					</button>
+					<button
+						type="button"
+						class="g-tool"
+						onclick={() => {
+							const input = document.createElement('input');
+							input.type = 'file';
+							input.accept = '.json';
+							input.onchange = (e) => {
+								const file = (e.target as HTMLInputElement).files?.[0];
+								if (file) {
+									const reader = new FileReader();
+									reader.onload = (e) => {
+										const content = e.target?.result as string;
+										try {
+											onImportMarkers(JSON.parse(content));
+										} catch (err) {
+											console.error('Import failed', err);
+										}
+									};
+									reader.readAsText(file);
+								}
+							};
+							input.click();
+						}}
+					>
+						<FluentEmojiPlus class="size-4 shrink-0" aria-hidden="true" />
+						<span class="truncate">Import markers</span>
+					</button>
+				</div>
+			</section>
+
+			<section class="g-group" aria-labelledby="g-maps-title">
+				<div class="flex items-center justify-between gap-2">
+					<h3 id="g-maps-title" class="g-label">Map source</h3>
+					<button type="button" class="g-link" onclick={onOpenMapModal}>
+						<FluentEmojiPlus class="size-3.5" aria-hidden="true" /> Add
+					</button>
+				</div>
+				{@render mapList(false)}
+			</section>
 		</div>
 
-		<!-- Clear button -->
+		<footer class="g-foot">
+			<button
+				type="button"
+				class="g-primary"
+				onclick={onCaptureScreenshot}
+				disabled={isCapturingScreenshot}
+			>
+				{#if isCapturingScreenshot}
+					<span class="loading loading-xs loading-spinner" aria-hidden="true"></span>
+					Exporting…
+				{:else}
+					<IconCamera class="size-4" aria-hidden="true" />
+					Export PNG
+				{/if}
+			</button>
+			<button type="button" class="g-danger" onclick={onClearCirclesAndLegend}>
+				<FluentEmojiWastebasket class="size-4" aria-hidden="true" />
+				Clear all
+			</button>
+		</footer>
+	</aside>
+{:else}
+	<!-- Mobile: FAB that opens a bottom sheet with the same controls -->
+	<div class="fixed bottom-5 left-5 z-[4000]">
 		<button
-			class="btn btn-ghost mt-3 w-full rounded-xl text-error hover:bg-error/10"
-			onclick={handleActionClick(onClearCirclesAndLegend)}
+			type="button"
+			class="g-fab"
+			aria-expanded={showMobilePanel}
+			aria-label={showMobilePanel ? 'Close menu' : 'Open menu'}
+			onclick={() => (showMobilePanel = !showMobilePanel)}
 		>
-			<FluentEmojiWastebasket class="size-5" />
-			Clear
+			<span class="g-fab-icon" class:is-open={showMobilePanel}>
+				<FluentEmojiPlus class="size-5" aria-hidden="true" />
+			</span>
 		</button>
+	</div>
+
+	<BottomSheet bind:open={showMobilePanel} title="Menu">
+		<div class="g-sheet">
+			<section class="g-group" aria-labelledby="g-sheet-tools">
+				<h3 id="g-sheet-tools" class="g-label">Tools</h3>
+				{@render toolsGrid(true)}
+			</section>
+
+			<section class="g-group" aria-labelledby="g-sheet-maps">
+				<div class="flex items-center justify-between gap-2">
+					<h3 id="g-sheet-maps" class="g-label">Map source</h3>
+					<button type="button" class="g-link" onclick={handleActionClick(onOpenMapModal)}>
+						<FluentEmojiPlus class="size-3.5" aria-hidden="true" /> Add
+					</button>
+				</div>
+				{@render mapList(true)}
+			</section>
+
+			<div class="g-sheet-actions">
+				<button
+					type="button"
+					class="g-primary"
+					onclick={handleActionClick(onCaptureScreenshot)}
+					disabled={isCapturingScreenshot}
+				>
+					{#if isCapturingScreenshot}
+						<span class="loading loading-xs loading-spinner" aria-hidden="true"></span>
+						Exporting…
+					{:else}
+						<FluentEmojiFloppyDisk class="size-4" aria-hidden="true" />
+						Export PNG
+					{/if}
+				</button>
+				<button type="button" class="g-danger" onclick={handleActionClick(onClearCirclesAndLegend)}>
+					<FluentEmojiWastebasket class="size-4" aria-hidden="true" />
+					Clear
+				</button>
+			</div>
+		</div>
 	</BottomSheet>
 {/if}
+
+<style>
+	.g-side {
+		display: flex;
+		height: 100%;
+		width: 18rem;
+		flex-shrink: 0;
+		flex-direction: column;
+		border-right: 1px solid var(--line);
+		background: var(--card);
+	}
+	.g-head {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		border-bottom: 1px solid var(--line);
+		padding: 0.8rem 1rem;
+	}
+	.g-head-icon {
+		display: grid;
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 0.6rem;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.g-title {
+		font-size: 0.9rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.g-subtitle {
+		font-size: 0.7rem;
+		color: var(--muted);
+	}
+	.g-body {
+		display: grid;
+		align-content: start;
+		gap: 1.1rem;
+		flex: 1;
+		overflow-y: auto;
+		padding: 1rem;
+	}
+	.g-group {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.g-label {
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.g-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.35rem;
+	}
+	.g-grid-sheet {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+	.g-tool {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		border: 1px solid var(--line);
+		border-radius: 0.6rem;
+		padding: 0.45rem 0.5rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.g-grid-sheet .g-tool {
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.3rem;
+		min-height: 4rem;
+		padding: 0.5rem 0.25rem;
+		text-align: center;
+	}
+	.g-tool:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.g-tool.is-on {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.g-tool-count {
+		margin-left: auto;
+		border-radius: 999px;
+		background: var(--card);
+		padding: 0 0.35rem;
+		font-size: 0.65rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.g-seg {
+		display: flex;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding: 0.15rem;
+	}
+	.g-seg-item {
+		display: inline-flex;
+		min-height: 2rem;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem;
+		border-radius: 999px;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.g-seg-item.is-on {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.g-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.g-link:hover {
+		text-decoration: underline;
+	}
+	.g-maps {
+		display: grid;
+		gap: 0.35rem;
+	}
+	.g-maps-group {
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 0.65rem;
+	}
+	.g-maps-summary {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		cursor: pointer;
+		list-style: none;
+		padding: 0.45rem 0.6rem;
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--muted);
+		background: var(--bg-2);
+	}
+	.g-maps-summary::-webkit-details-marker {
+		display: none;
+	}
+	.g-maps-count {
+		border-radius: 999px;
+		background: var(--card);
+		padding: 0 0.35rem;
+		font-size: 0.62rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.g-maps-list {
+		display: grid;
+		gap: 0.1rem;
+		padding: 0.25rem;
+	}
+	.g-map-item {
+		display: flex;
+		min-width: 0;
+		flex: 1;
+		align-items: center;
+		gap: 0.4rem;
+		border-radius: 0.45rem;
+		padding: 0.3rem 0.4rem;
+		text-align: left;
+		font-size: 0.75rem;
+		color: var(--ink);
+	}
+	.g-map-item:hover {
+		background: var(--bg-2);
+	}
+	.g-map-item.is-on {
+		background: var(--accent-soft);
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.g-map-dot {
+		width: 0.35rem;
+		height: 0.35rem;
+		flex-shrink: 0;
+		margin: 0 0.15rem;
+		border-radius: 999px;
+		background: var(--line);
+	}
+	.g-icon-button {
+		display: inline-grid;
+		width: 1.6rem;
+		height: 1.6rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 0.4rem;
+	}
+	.g-icon-button:hover {
+		background: var(--bg-2);
+	}
+	.g-foot {
+		display: grid;
+		gap: 0.4rem;
+		border-top: 1px solid var(--line);
+		padding: 0.8rem 1rem;
+	}
+	.g-primary {
+		display: inline-flex;
+		min-height: 2.5rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		background: var(--accent);
+		padding: 0 1rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--accent-ink);
+	}
+	.g-primary:hover:not(:disabled) {
+		filter: brightness(1.08);
+	}
+	.g-primary:disabled {
+		opacity: 0.6;
+	}
+	.g-danger {
+		display: inline-flex;
+		min-height: 2.25rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--color-error, #e5484d);
+	}
+	.g-danger:hover {
+		background: color-mix(in srgb, var(--color-error, #e5484d) 10%, transparent);
+	}
+	.g-fab {
+		display: grid;
+		width: 3rem;
+		height: 3rem;
+		place-items: center;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.45);
+		color: var(--ink);
+	}
+	.g-fab:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.g-fab-icon {
+		display: grid;
+		place-items: center;
+		transition: transform 250ms ease;
+	}
+	.g-fab-icon.is-open {
+		transform: rotate(45deg);
+	}
+	.g-sheet {
+		display: grid;
+		gap: 1.1rem;
+	}
+	.g-sheet-actions {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.5rem;
+		border-top: 1px solid var(--line);
+		padding-top: 0.8rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.g-tool,
+		.g-fab-icon {
+			transition: none;
+		}
+	}
+</style>
