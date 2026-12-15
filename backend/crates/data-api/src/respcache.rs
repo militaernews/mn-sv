@@ -52,21 +52,29 @@ pub fn ttl(path: &str, query: &HashMap<String, String>) -> Option<Duration> {
     }
 }
 
-fn json(body: Bytes) -> Response {
+/// A cached body with a matching lifetime, so browsers and proxies can keep it
+/// for as long as this process would serve the same bytes.
+fn json(body: Bytes, max_age: u64) -> Response {
     let mut response = (StatusCode::OK, body).into_response();
-    response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    let headers = response.headers_mut();
+    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_str(&format!("private, max-age={max_age}, stale-while-revalidate=86400"))
+            .unwrap_or(HeaderValue::from_static("private, max-age=60")),
+    );
     response
 }
 
 /// Keeps a successful response's body under `key`; anything else is handed back untouched.
-async fn store(key: &str, response: Response) -> Response {
+async fn store(key: &str, response: Response, max_age: u64) -> Response {
     if response.status() != StatusCode::OK {
         return response;
     }
     match axum::body::to_bytes(response.into_body(), MAX_BODY).await {
         Ok(body) => {
             ENTRIES.lock().unwrap().insert(key.to_string(), Entry { at: Instant::now(), body: body.clone() });
-            json(body)
+            json(body, max_age)
         }
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "response too large").into_response(),
     }
@@ -77,7 +85,8 @@ async fn fill<F>(key: &str, compute: F) -> ApiResult<()>
 where
     F: Future<Output = ApiResult<Response>>,
 {
-    store(key, compute.await?).await;
+    // Nobody reads the headers of a background fill; only the body is kept.
+    store(key, compute.await?, 0).await;
     Ok(())
 }
 
@@ -89,10 +98,16 @@ where
     R: FnOnce() -> RF,
     RF: Future<Output = ApiResult<Response>> + Send + 'static,
 {
-    let cached = ENTRIES.lock().unwrap().get(&key).map(|entry| (entry.at.elapsed() < ttl, entry.body.clone()));
+    let cached = ENTRIES.lock().unwrap().get(&key).map(|entry| {
+        let elapsed = entry.at.elapsed();
+        (elapsed < ttl, elapsed, entry.body.clone())
+    });
     match cached {
-        Some((true, body)) => Ok(json(body)),
-        Some((false, body)) => {
+        Some((true, elapsed, body)) => {
+            let left = ttl.saturating_sub(elapsed).as_secs().max(1);
+            Ok(json(body, left))
+        }
+        Some((false, _, body)) => {
             if REFRESHING.lock().unwrap().insert(key.clone()) {
                 let future = refresh();
                 tokio::spawn(async move {
@@ -102,9 +117,9 @@ where
                     REFRESHING.lock().unwrap().remove(&key);
                 });
             }
-            Ok(json(body))
+            Ok(json(body, 0))
         }
-        None => Ok(store(&key, compute.await?).await),
+        None => Ok(store(&key, compute.await?, ttl.as_secs()).await),
     }
 }
 
@@ -127,6 +142,15 @@ mod tests {
         let a: HashMap<String, String> = [("range".into(), "7d".into()), ("channelId".into(), "4".into())].into();
         let b: HashMap<String, String> = [("channelId".into(), "4".into()), ("range".into(), "7d".into())].into();
         assert_eq!(key("/newsmix/history", &a), key("/newsmix/history", &b));
+    }
+
+    #[test]
+    fn cached_bodies_carry_their_lifetime() {
+        let response = json(Bytes::from_static(b"{}"), 120);
+        assert_eq!(
+            response.headers().get(header::CACHE_CONTROL).unwrap(),
+            "private, max-age=120, stale-while-revalidate=86400"
+        );
     }
 
     #[test]

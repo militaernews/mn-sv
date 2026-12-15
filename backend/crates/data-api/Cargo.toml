@@ -25,3 +25,4 @@ thiserror.workspace = true
 chrono.workspace = true
 reqwest.workspace = true
 whatlang = "0.18.0"
+tower-http = { version = "0.7.1", features = ["compression-gzip"] }

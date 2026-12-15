@@ -22,6 +22,7 @@ use axum::routing::{delete, get, post};
 use axum::Router;
 use mn_core::http::unauthorized;
 use mn_core::{auth, db, logging, Config};
+use tower_http::compression::CompressionLayer;
 
 pub struct AppState {
     pub config: Config,
@@ -95,6 +96,9 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/s/{id}/{title}", get(fwd::redirect))
         .route("/livez", get(routes::livez))
         .merge(api)
+        // Every response here is JSON, so the default predicate compresses all of
+        // them; the gateway forwards the encoding untouched.
+        .layer(CompressionLayer::new())
         .with_state(state)
 }
 
