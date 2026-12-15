@@ -849,720 +849,669 @@
 	}
 </script>
 
+{#snippet dataTable(table: TableState)}
+	<table class="ch-table">
+		<thead>
+			<tr>
+				{#each table.headers as _h, colIdx (colIdx)}
+					<th>
+						<div class="flex items-center gap-0.5">
+							<input
+								type="text"
+								bind:value={table.headers[colIdx]}
+								aria-label="Column name"
+								class="ch-cell is-head"
+							/>
+							<button
+								type="button"
+								class="ch-icon-button"
+								onclick={(e) => openColModal(e, colIdx)}
+								title="Column settings"
+								aria-label="Column settings for {table.headers[colIdx] ?? 'column'}"
+							>
+								<ISettings class="size-3.5" aria-hidden="true" />
+							</button>
+						</div>
+					</th>
+				{/each}
+				<th class="w-8"><span class="sr-only">Row actions</span></th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each table.rows as row, rowIdx (row)}
+				<tr class="group">
+					{#each row as _cell, colIdx (colIdx)}
+						{@const colType = table.colTypes[colIdx] ?? 'text'}
+						<td>
+							<input
+								type={colType === 'number' ? 'number' : colType === 'date' ? 'date' : 'text'}
+								bind:value={row[colIdx]}
+								class="ch-cell"
+								class:text-right={colType === 'number'}
+								aria-label="{table.headers[colIdx] ?? 'Value'}, row {rowIdx + 1}"
+							/>
+						</td>
+					{/each}
+					<td>
+						<button
+							type="button"
+							class="ch-icon-button ch-delete"
+							onclick={() => removeRow(rowIdx)}
+							title="Delete row"
+							aria-label="Delete row {rowIdx + 1}"
+						>
+							<IDismiss class="size-3.5" aria-hidden="true" />
+						</button>
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+{/snippet}
+
 <svelte:head>
 	<title>MN Chart</title>
 </svelte:head>
 
-<h1 class="sr-only">MN Chart</h1>
-
-<!-- ── COLUMN SETTINGS MODAL -->
-<dialog
-	id="col_settings_modal"
-	class="modal"
-	bind:this={settingsDialog}
-	onclose={() => (modalOpen = false)}
-	onclick={(event) => {
-		if (event.target === event.currentTarget) modalOpen = false;
-	}}
->
-	<div class="modal-box w-80" onclick={(e) => e.stopPropagation()}>
-		<div class="mb-4 flex items-center justify-between">
-			<h3 class="text-base font-semibold">Column Settings</h3>
+<main class="ch-shell">
+	<header class="ch-header">
+		<div class="min-w-0">
+			<p class="ch-eyebrow">Tool · Chart</p>
+			<h1 class="ch-title">Chart</h1>
+			<p class="ch-lead">
+				Paste a few rows, pick a chart type, and get a clean figure for your posts.
+			</p>
+		</div>
+		<div class="ch-header-actions">
 			<button
 				type="button"
-				class="btn btn-circle btn-ghost btn-xs"
-				onclick={() => (modalOpen = false)}
+				class="ch-action is-primary"
+				onclick={exportAsImage}
+				disabled={isExporting}
 			>
-				<IDismiss class="size-4" />
+				{#if isExporting}
+					<span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+					Exporting…
+				{:else}
+					<ICamera class="size-4" aria-hidden="true" />
+					PNG
+				{/if}
 			</button>
-		</div>
-
-		<!-- Column name -->
-		<div class="form-control mb-3 gap-1">
-			<label class="label py-0"><span class="label-text text-xs">Column name</span></label>
-			{#if isBarMode}
-				<input
-					type="text"
-					bind:value={barTable.headers[modalColIdx]}
-					class="input-bordered input input-sm"
-				/>
-			{:else}
-				<input
-					type="text"
-					bind:value={lineTable.headers[modalColIdx]}
-					class="input-bordered input input-sm"
-				/>
+			{#if canSvgExport}
+				<button type="button" class="ch-action" onclick={exportAsSvg} disabled={isExporting}>
+					<IDownload class="size-4" aria-hidden="true" />
+					SVG
+				</button>
 			{/if}
 		</div>
+	</header>
 
-		<!-- Data type -->
-		<div class="form-control mb-3 gap-1">
-			<label class="label py-0"><span class="label-text text-xs">Data type</span></label>
-			<div class="join w-full">
-				{#each COL_TYPE_CYCLE as t}
-					<button
-						type="button"
-						class="btn btn-sm join-item flex-1 {modalColType === t ? 'btn-primary' : 'btn-outline'}"
-						onclick={() => setModalColType(t)}
-					>
-						{t === 'date' ? '📅' : t === 'number' ? '#' : 'T'}&nbsp;{t}
-					</button>
-				{/each}
+	<!-- ── COLUMN SETTINGS MODAL -->
+	<dialog
+		id="col_settings_modal"
+		class="modal"
+		bind:this={settingsDialog}
+		onclose={() => (modalOpen = false)}
+		onclick={(event) => {
+			if (event.target === event.currentTarget) modalOpen = false;
+		}}
+	>
+		<div class="modal-box w-80" onclick={(e) => e.stopPropagation()}>
+			<div class="mb-4 flex items-center justify-between">
+				<h3 class="text-base font-semibold">Column Settings</h3>
+				<button
+					type="button"
+					class="btn btn-circle btn-ghost btn-xs"
+					onclick={() => (modalOpen = false)}
+				>
+					<IDismiss class="size-4" />
+				</button>
 			</div>
-		</div>
 
-		<!-- Series color -->
-		{#if modalColIdx > 0}
+			<!-- Column name -->
 			<div class="form-control mb-3 gap-1">
-				<label class="label py-0"><span class="label-text text-xs">Series color</span></label>
-				<div class="flex items-center gap-3">
+				<label class="label py-0"><span class="label-text text-xs">Column name</span></label>
+				{#if isBarMode}
 					<input
-						type="color"
-						value={modalColor}
-						oninput={(e) => setModalColor((e.target as HTMLInputElement).value)}
-						class="h-10 w-16 cursor-pointer rounded border"
+						type="text"
+						bind:value={barTable.headers[modalColIdx]}
+						class="input-bordered input input-sm"
 					/>
-					<span class="font-mono text-sm text-base-content/70">{modalColor}</span>
-				</div>
-			</div>
-		{/if}
-
-		<!-- Remove column -->
-		{#if (isBarMode ? barTable.headers : lineTable.headers).length > 2 && modalColIdx > 0}
-			<button
-				type="button"
-				class="btn btn-outline btn-error btn-sm mb-3 w-full"
-				onclick={() => {
-					removeColumn(modalColIdx);
-					modalOpen = false;
-				}}
-			>
-				<IDismiss class="mr-1 size-4" /> Remove this column
-			</button>
-		{/if}
-
-		<button type="button" class="btn btn-primary btn-sm w-full" onclick={() => (modalOpen = false)}>
-			Done
-		</button>
-	</div>
-
-	<!-- Click backdrop to close -->
-	<form method="dialog" class="modal-backdrop">
-		<button onclick={() => (modalOpen = false)}>close</button>
-	</form>
-</dialog>
-
-<div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
-	<!-- ── CONFIG PANEL ── -->
-	<div class="card bg-base-100 shadow-xl xl:sticky xl:top-[calc(var(--site-header,4rem)+1rem)]">
-		<div class="card-body space-y-3 p-4">
-			<h2 class="card-title gap-2 text-lg">
-				<ITune class="size-5 text-primary" /> Configuration
-			</h2>
-
-			<div class="form-control">
-				<label class="label py-0" for="chart-type">
-					<span class="label-text text-xs">Chart type</span>
-				</label>
-				<div class="join w-full">
-					<span class="btn btn-primary btn-sm pointer-events-none join-item">
-						{#if CurrentIcon}<CurrentIcon class="size-4" />{/if}
-					</span>
-					<select
-						id="chart-type"
-						bind:value={chartMode}
-						class="select-bordered select join-item flex-1 select-sm"
-					>
-						{#each MODES as mode (mode.id)}
-							<option value={mode.id}>{mode.label}</option>
-						{/each}
-					</select>
-				</div>
-			</div>
-
-			<div class="form-control gap-1">
-				<label class="label py-0"><span class="label-text text-xs">Orientation</span></label>
-				<div class="join w-full">
-					<button
-						type="button"
-						class="btn btn-sm join-item flex-1 {orientation === 'landscape'
-							? 'btn-primary'
-							: 'btn-outline'}"
-						onclick={() => (orientation = 'landscape')}
-					>
-						<ILandscape class="mr-1 inline size-4" /> Landscape
-					</button>
-					<button
-						type="button"
-						class="btn btn-sm join-item flex-1 {orientation === 'portrait'
-							? 'btn-primary'
-							: 'btn-outline'}"
-						onclick={() => (orientation = 'portrait')}
-					>
-						<IPortrait class="mr-1 inline size-4" /> Portrait
-					</button>
-				</div>
-			</div>
-
-			<div class="form-control">
-				<label class="label py-1"><span class="label-text text-xs">Chart Title</span></label>
-				<input type="text" bind:value={title} class="input-bordered input input-sm" />
-			</div>
-			<div class="form-control">
-				<label class="label py-1"><span class="label-text text-xs">Subtitle / Date</span></label>
-				<input type="text" bind:value={subtitle} class="input-bordered input input-sm" />
-			</div>
-			<div class="form-control">
-				<label class="label py-1">
-					<span class="label-text text-xs">Paper (optional)</span>
-				</label>
-				<input
-					type="text"
-					bind:value={paper}
-					maxlength="40"
-					placeholder="e.g. MilitärNews"
-					class="input-bordered input input-sm"
-				/>
-			</div>
-			<div class="form-control">
-				<label class="label py-1">
-					<span class="label-text text-xs">Max Scale (0 = auto)</span>
-				</label>
-				<input
-					type="number"
-					bind:value={maxScaleValue}
-					class="input-bordered input input-sm"
-					min="0"
-				/>
-			</div>
-
-			<!-- ── AXIS LABELS TOGGLE -->
-			<div class="form-control">
-				<label class="label cursor-pointer py-1">
-					<span class="label-text text-xs">Show Axis Labels</span>
+				{:else}
 					<input
-						type="checkbox"
-						bind:checked={showAxisLabels}
-						class="toggle toggle-primary toggle-sm"
+						type="text"
+						bind:value={lineTable.headers[modalColIdx]}
+						class="input-bordered input input-sm"
 					/>
-				</label>
-			</div>
-
-			{#if showAxisLabels}
-				<div class="space-y-2 rounded-lg border border-base-300 bg-base-200/50 p-3">
-					<div class="form-control">
-						<label class="label py-0.5">
-							<span class="label-text text-xs">X-axis label</span>
-						</label>
-						<input
-							type="text"
-							bind:value={xAxisLabel}
-							placeholder="e.g. Equipment Type"
-							class="input-bordered input input-xs"
-						/>
-					</div>
-					<div class="form-control">
-						<label class="label py-0.5">
-							<span class="label-text text-xs">Y-axis label</span>
-						</label>
-						<input
-							type="text"
-							bind:value={yAxisLabel}
-							placeholder="e.g. Count"
-							class="input-bordered input input-xs"
-						/>
-					</div>
-				</div>
-			{/if}
-
-			<div class="divider my-0"></div>
-
-			<div class="grid grid-cols-2 gap-2">
-				<button
-					type="button"
-					class="btn btn-outline btn-sm"
-					onclick={() => (examplePickerOpen = true)}
-				>
-					Example
-				</button>
-				<button type="button" class="btn btn-outline btn-sm" onclick={clearData}>Clear</button>
-			</div>
-
-			<div class="grid w-full gap-2 {canSvgExport ? 'grid-cols-2' : 'grid-cols-1'}">
-				<button
-					type="button"
-					class="btn btn-primary btn-sm"
-					onclick={exportAsImage}
-					disabled={isExporting}
-				>
-					{#if isExporting}Exporting…{:else}<ICamera class="mr-1 inline size-4" /> PNG{/if}
-				</button>
-				{#if canSvgExport}
-					<button
-						type="button"
-						class="btn btn-outline btn-sm"
-						onclick={exportAsSvg}
-						disabled={isExporting}
-					>
-						<IDownload class="mr-1 inline size-4" /> SVG
-					</button>
 				{/if}
 			</div>
-		</div>
-	</div>
 
-	<!-- ── CHART + TABLE PANEL ── -->
-	<div class="flex min-w-0 flex-col gap-4">
-		<!-- Chart -->
-		<div class="card bg-base-100 shadow-xl">
-			<div class="card-body items-center p-4">
-				<div
-					bind:this={chartElement}
-					data-export-chart
-					class="relative w-full rounded-lg bg-[#06142a] p-4 pr-6 text-[#e6f6ff] ring-1 ring-[#1c3a63]"
-					style={figureStyle}
-				>
-					<Branding isMobile={false} />
-					{#if paper?.trim()}
-						<div
-							class="pointer-events-none absolute top-0 left-0 z-10 px-3 py-2 text-xl font-semibold text-[#e6f6ff]"
-							style:font-family="'HP Simplified', sans-serif"
+			<!-- Data type -->
+			<div class="form-control mb-3 gap-1">
+				<label class="label py-0"><span class="label-text text-xs">Data type</span></label>
+				<div class="join w-full">
+					{#each COL_TYPE_CYCLE as t}
+						<button
+							type="button"
+							class="btn btn-sm join-item flex-1 {modalColType === t
+								? 'btn-primary'
+								: 'btn-outline'}"
+							onclick={() => setModalColType(t)}
 						>
-							{paper}
+							{t === 'date' ? '📅' : t === 'number' ? '#' : 'T'}&nbsp;{t}
+						</button>
+					{/each}
+				</div>
+			</div>
+
+			<!-- Series color -->
+			{#if modalColIdx > 0}
+				<div class="form-control mb-3 gap-1">
+					<label class="label py-0"><span class="label-text text-xs">Series color</span></label>
+					<div class="flex items-center gap-3">
+						<input
+							type="color"
+							value={modalColor}
+							oninput={(e) => setModalColor((e.target as HTMLInputElement).value)}
+							class="h-10 w-16 cursor-pointer rounded border"
+						/>
+						<span class="font-mono text-sm text-base-content/70">{modalColor}</span>
+					</div>
+				</div>
+			{/if}
+
+			<!-- Remove column -->
+			{#if (isBarMode ? barTable.headers : lineTable.headers).length > 2 && modalColIdx > 0}
+				<button
+					type="button"
+					class="btn btn-outline btn-error btn-sm mb-3 w-full"
+					onclick={() => {
+						removeColumn(modalColIdx);
+						modalOpen = false;
+					}}
+				>
+					<IDismiss class="mr-1 size-4" /> Remove this column
+				</button>
+			{/if}
+
+			<button
+				type="button"
+				class="btn btn-primary btn-sm w-full"
+				onclick={() => (modalOpen = false)}
+			>
+				Done
+			</button>
+		</div>
+
+		<!-- Click backdrop to close -->
+		<form method="dialog" class="modal-backdrop">
+			<button onclick={() => (modalOpen = false)}>close</button>
+		</form>
+	</dialog>
+
+	<div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
+		<!-- ── CONFIG PANEL ── -->
+		<aside class="ch-config" aria-labelledby="ch-config-title">
+			<div class="ch-config-head">
+				<h2 id="ch-config-title" class="ch-config-title">
+					<ITune class="size-4 text-[var(--accent)]" aria-hidden="true" />
+					Configuration
+				</h2>
+			</div>
+
+			<div class="ch-config-body">
+				<section class="ch-group" aria-labelledby="ch-type-title">
+					<h3 id="ch-type-title" class="ch-group-title">Chart type</h3>
+					<div class="ch-modes" role="radiogroup" aria-labelledby="ch-type-title">
+						{#each MODES as mode (mode.id)}
+							<button
+								type="button"
+								role="radio"
+								aria-checked={chartMode === mode.id}
+								title={mode.label}
+								class="ch-mode"
+								class:is-on={chartMode === mode.id}
+								onclick={() => (chartMode = mode.id)}
+							>
+								<mode.icon class="size-4" aria-hidden="true" />
+								<span>{mode.label}</span>
+							</button>
+						{/each}
+					</div>
+				</section>
+
+				<section class="ch-group" aria-labelledby="ch-orientation-title">
+					<h3 id="ch-orientation-title" class="ch-group-title">Orientation</h3>
+					<div class="ch-seg" role="group" aria-labelledby="ch-orientation-title">
+						<button
+							type="button"
+							class="ch-seg-item"
+							class:is-on={orientation === 'landscape'}
+							aria-pressed={orientation === 'landscape'}
+							onclick={() => (orientation = 'landscape')}
+						>
+							<ILandscape class="size-4" aria-hidden="true" /> Landscape
+						</button>
+						<button
+							type="button"
+							class="ch-seg-item"
+							class:is-on={orientation === 'portrait'}
+							aria-pressed={orientation === 'portrait'}
+							onclick={() => (orientation = 'portrait')}
+						>
+							<IPortrait class="size-4" aria-hidden="true" /> Portrait
+						</button>
+					</div>
+				</section>
+
+				<section class="ch-group" aria-labelledby="ch-text-title">
+					<h3 id="ch-text-title" class="ch-group-title">Text</h3>
+					<div class="ch-fields">
+						<label class="ch-field">
+							<span>Chart title</span>
+							<input type="text" bind:value={title} class="ch-input" />
+						</label>
+						<label class="ch-field">
+							<span>Subtitle / date</span>
+							<input type="text" bind:value={subtitle} class="ch-input" />
+						</label>
+						<label class="ch-field">
+							<span>Paper <em>optional</em></span>
+							<input
+								type="text"
+								bind:value={paper}
+								maxlength="40"
+								placeholder="e.g. MilitärNews"
+								class="ch-input"
+							/>
+						</label>
+					</div>
+				</section>
+
+				<section class="ch-group" aria-labelledby="ch-axes-title">
+					<div class="flex items-center justify-between gap-2">
+						<h3 id="ch-axes-title" class="ch-group-title">Axis labels</h3>
+						<label class="ch-switch">
+							<input type="checkbox" bind:checked={showAxisLabels} class="sr-only" />
+							<span class="ch-switch-track" class:is-on={showAxisLabels} aria-hidden="true">
+								<span class="ch-switch-dot"></span>
+							</span>
+							<span class="sr-only">Show axis labels</span>
+						</label>
+					</div>
+					{#if showAxisLabels}
+						<div class="ch-fields mt-2">
+							<label class="ch-field">
+								<span>X-axis label</span>
+								<input
+									type="text"
+									bind:value={xAxisLabel}
+									placeholder="e.g. Equipment type"
+									class="ch-input"
+								/>
+							</label>
+							<label class="ch-field">
+								<span>Y-axis label</span>
+								<input
+									type="text"
+									bind:value={yAxisLabel}
+									placeholder="e.g. Count"
+									class="ch-input"
+								/>
+							</label>
 						</div>
 					{/if}
-					<div class="mb-6 text-center">
-						<h3 class="text-md font-semibold md:text-base">{title}</h3>
-						{#if subtitle?.trim()}
-							<div class="mx-auto my-2 h-px w-48 bg-[#1c3a63]"></div>
-							<p class="text-xs text-[#9fb6c9] md:text-sm">{subtitle}</p>
-						{/if}
-					</div>
+				</section>
 
-					{#if isBarMode}
-						{#if barCategories.length > 0}
-							<div class="relative">
-								<!-- Y-axis label: rotated, positioned left of the chart -->
-								{#if showAxisLabels && yAxisLabel?.trim()}
-									<div
-										class="pointer-events-none absolute inset-y-0 left-0 flex items-center"
-										style="width:16px;"
-									>
-										<span
-											class="axis-label whitespace-nowrap text-[#9fb6c9]"
-											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
+				<section class="ch-group" aria-labelledby="ch-scale-title">
+					<h3 id="ch-scale-title" class="ch-group-title">Scale</h3>
+					<label class="ch-field">
+						<span>Max scale <em>0 = auto</em></span>
+						<input type="number" min="0" bind:value={maxScaleValue} class="ch-input" />
+					</label>
+				</section>
+
+				<section class="ch-group" aria-labelledby="ch-data-title">
+					<h3 id="ch-data-title" class="ch-group-title">Data</h3>
+					<div class="grid grid-cols-2 gap-2">
+						<button type="button" class="ch-action" onclick={() => (examplePickerOpen = true)}>
+							Example
+						</button>
+						<button type="button" class="ch-action" onclick={clearData}>Clear</button>
+					</div>
+				</section>
+			</div>
+		</aside>
+
+		<!-- ── CHART + TABLE PANEL ── -->
+		<div class="flex min-w-0 flex-col gap-4">
+			<!-- Chart -->
+			<section class="ch-card" aria-labelledby="ch-chart-title">
+				<div class="ch-card-head">
+					<h2 id="ch-chart-title" class="ch-card-title">
+						{#if CurrentIcon}<CurrentIcon class="size-4" aria-hidden="true" />{/if}
+						{MODES.find((mode) => mode.id === chartMode)?.label} chart
+					</h2>
+					<span class="ch-card-meta">
+						{orientation === 'landscape' ? 'Landscape' : 'Portrait'}
+					</span>
+				</div>
+				<div class="ch-card-body">
+					<div
+						bind:this={chartElement}
+						data-export-chart
+						class="relative w-full rounded-lg bg-[#06142a] p-4 pr-6 text-[#e6f6ff] ring-1 ring-[#1c3a63]"
+						style={figureStyle}
+					>
+						<Branding isMobile={false} />
+						{#if paper?.trim()}
+							<div
+								class="pointer-events-none absolute top-0 left-0 z-10 px-3 py-2 text-xl font-semibold text-[#e6f6ff]"
+								style:font-family="'HP Simplified', sans-serif"
+							>
+								{paper}
+							</div>
+						{/if}
+						<div class="mb-6 text-center">
+							<h3 class="text-md font-semibold md:text-base">{title}</h3>
+							{#if subtitle?.trim()}
+								<div class="mx-auto my-2 h-px w-48 bg-[#1c3a63]"></div>
+								<p class="text-xs text-[#9fb6c9] md:text-sm">{subtitle}</p>
+							{/if}
+						</div>
+
+						{#if isBarMode}
+							{#if barCategories.length > 0}
+								<div class="relative">
+									<!-- Y-axis label: rotated, positioned left of the chart -->
+									{#if showAxisLabels && yAxisLabel?.trim()}
+										<div
+											class="pointer-events-none absolute inset-y-0 left-0 flex items-center"
+											style="width:16px;"
 										>
-											{yAxisLabel}
-										</span>
-									</div>
+											<span
+												class="axis-label whitespace-nowrap text-[#9fb6c9]"
+												style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
+											>
+												{yAxisLabel}
+											</span>
+										</div>
+									{/if}
+									{#if chartMode === 'bar'}
+										<Plot
+											height={Math.max(200, barCategories.length * 36 + 60)}
+											marginLeft={showAxisLabels && yAxisLabel?.trim() ? 156 : 140}
+											marginBottom={showAxisLabels && xAxisLabel?.trim() ? 50 : 30}
+											marginRight={40}
+											x={{ domain: [0, effectiveBarMax], grid: true, ticks: barXQuarterTicks }}
+											y={{ domain: [...barCategories].reverse(), padding: 0.2 }}
+											class="color-gray-400 font-size-12 bg-transparent"
+										>
+											<BarX data={barChartData} x="value" y="category" fill={colorFill} inset={1} />
+											<Text
+												data={barSegmentLabels}
+												x="x"
+												y="category"
+												text="label"
+												fill="#e6f6ff"
+												fontSize={10}
+												fontWeight="600"
+												textAnchor="middle"
+												dy={1}
+											/>
+											<Text
+												data={barTotalLabels}
+												x="x"
+												y="category"
+												text="label"
+												fill="#9fb6c9"
+												fontSize={11}
+												fontWeight="700"
+												textAnchor="start"
+												dx={4}
+												dy={1}
+											/>
+											<AxisX
+												title={false}
+												tickFormat={(d) => String(d)}
+												style="color: #9fb6c9; font-size: 11px;"
+											/>
+											<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+											<RuleX x={0} />
+										</Plot>
+									{:else if chartMode === 'column'}
+										<Plot
+											height={Math.max(240, barCategories.length * 36)}
+											marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
+											marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 45}
+											marginRight={20}
+											x={{
+												domain: barCategories,
+												padding: 0.2,
+												ticks: quarterTicks(barCategories)
+											}}
+											y={{ domain: [0, effectiveBarMax], grid: true }}
+											class="color-gray-400 font-size-12 bg-transparent"
+										>
+											<BarY
+												data={barChartData}
+												x="category"
+												y="value"
+												fill={colorFill}
+												dodgeX="middle"
+											/>
+											<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
+											<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+										</Plot>
+									{:else if chartMode === 'pie'}
+										{#if pieSlices.length > 0}
+											<svg
+												viewBox="0 0 240 240"
+												class="mx-auto h-auto w-full max-w-md"
+												role="img"
+												aria-label="Pie chart of category shares"
+											>
+												{#each pieSlices as slice (slice.label)}
+													<path d={slice.path} fill={slice.color} stroke="#06142a" stroke-width="1">
+														<title>{slice.label}: {slice.percent}%</title>
+													</path>
+													{#if Number(slice.percent) >= 5}
+														<text
+															x={slice.labelX}
+															y={slice.labelY}
+															text-anchor="middle"
+															font-size="10"
+															font-weight="700"
+															fill="#06142a">{slice.percent}%</text
+														>
+													{/if}
+												{/each}
+											</svg>
+										{:else}
+											<p class="py-12 text-center text-sm text-base-content/40">
+												No data to display
+											</p>
+										{/if}
+									{:else}
+										<Plot
+											height={Math.max(240, barCategories.length * 34)}
+											marginLeft={showAxisLabels && yAxisLabel?.trim() ? 110 : 90}
+											marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 40}
+											marginRight={20}
+											x={{ domain: legendItems, padding: 0.1 }}
+											y={{ domain: [...barCategories].reverse(), padding: 0.1 }}
+											color={{ scheme: 'blues' }}
+											class="color-gray-400 font-size-12 bg-transparent"
+										>
+											<Cell data={heatmapData} x="type" y="category" fill="value" />
+											<Text
+												data={heatmapData}
+												x="type"
+												y="category"
+												text={(d) => String(d.value)}
+												fill="#06142a"
+												fontSize={10}
+												textAnchor="middle"
+											/>
+											<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
+											<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
+										</Plot>
+									{/if}
+									<!-- X-axis label below bar chart -->
+									{#if showAxisLabels && xAxisLabel?.trim()}
+										<div class="mt-1 text-center">
+											<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+												>{xAxisLabel}</span
+											>
+										</div>
+									{/if}
+								</div>
+								<!-- end relative wrapper -->
+							{:else}
+								<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
+							{/if}
+							<div class="mt-4 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
+								{#if chartMode === 'pie'}
+									{#each pieSlices as slice (slice.label)}
+										<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+											<div
+												class="size-2.5 rounded-sm"
+												data-keep-radius
+												style="background-color: {slice.color}"
+											></div>
+											<span class="text-[#e6f6ff]">{slice.label} · {slice.percent}%</span>
+										</div>
+									{/each}
+								{:else}
+									{#each legendItems as item (item)}
+										<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+											<div
+												class="size-2.5 rounded-sm"
+												data-keep-radius
+												style="background-color: {legendColors[item]}"
+											></div>
+											<span class="text-[#e6f6ff]">{item}</span>
+										</div>
+									{/each}
 								{/if}
-								{#if chartMode === 'bar'}
+							</div>
+						{:else}
+							{#if lineXDomain.length > 0}
+								<div class="relative">
+									<!-- Y-axis label rotated left -->
+									{#if showAxisLabels && yAxisLabel?.trim()}
+										<div
+											class="pointer-events-none absolute inset-y-0 left-0 flex items-center"
+											style="width:16px;"
+										>
+											<span
+												class="axis-label whitespace-nowrap text-[#9fb6c9]"
+												style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
+											>
+												{yAxisLabel}
+											</span>
+										</div>
+									{/if}
 									<Plot
-										height={Math.max(200, barCategories.length * 36 + 60)}
-										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 156 : 140}
-										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 50 : 30}
-										marginRight={40}
-										x={{ domain: [0, effectiveBarMax], grid: true, ticks: barXQuarterTicks }}
-										y={{ domain: [...barCategories].reverse(), padding: 0.2 }}
+										height={lineHeight}
+										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
+										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 65 : 50}
+										marginRight={20}
+										marginTop={10}
+										x={{ domain: lineXDomain, grid: true, padding: 0.05, ticks: lineXQuarterTicks }}
+										y={{ domain: [0, effectiveLineMax], grid: true }}
 										class="color-gray-400 font-size-12 bg-transparent"
 									>
-										<BarX data={barChartData} x="value" y="category" fill={colorFill} inset={1} />
-										<Text
-											data={barSegmentLabels}
-											x="x"
-											y="category"
-											text="label"
-											fill="#e6f6ff"
-											fontSize={10}
-											fontWeight="600"
-											textAnchor="middle"
-											dy={1}
-										/>
-										<Text
-											data={barTotalLabels}
-											x="x"
-											y="category"
-											text="label"
-											fill="#9fb6c9"
-											fontSize={11}
-											fontWeight="700"
-											textAnchor="start"
-											dx={4}
-											dy={1}
-										/>
+										{#each lineSeriesData as series (series.key)}
+											{#if chartMode === 'area'}
+												<AreaY
+													data={series.points}
+													x="x"
+													y="y"
+													fill={series.color}
+													fillOpacity={0.28}
+												/>
+											{/if}
+											{#if chartMode !== 'scatter'}
+												<Line
+													data={series.points}
+													x="x"
+													y="y"
+													curve={chartMode === 'step' ? 'step-after' : undefined}
+													stroke={series.color}
+													strokeWidth={2}
+												/>
+											{/if}
+											<Dot
+												data={series.points}
+												x="x"
+												y="y"
+												fill={series.color}
+												r={chartMode === 'scatter' ? 5 : 3}
+											/>
+										{/each}
 										<AxisX
 											title={false}
 											tickFormat={(d) => String(d)}
 											style="color: #9fb6c9; font-size: 11px;"
 										/>
-										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
-										<RuleX x={0} />
+										<AxisY title={false} ticks={6} style="color: #9be7ff; font-size: 11px;" />
 									</Plot>
-								{:else if chartMode === 'column'}
-									<Plot
-										height={Math.max(240, barCategories.length * 36)}
-										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
-										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 45}
-										marginRight={20}
-										x={{ domain: barCategories, padding: 0.2, ticks: quarterTicks(barCategories) }}
-										y={{ domain: [0, effectiveBarMax], grid: true }}
-										class="color-gray-400 font-size-12 bg-transparent"
-									>
-										<BarY
-											data={barChartData}
-											x="category"
-											y="value"
-											fill={colorFill}
-											dodgeX="middle"
-										/>
-										<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
-										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
-									</Plot>
-								{:else if chartMode === 'pie'}
-									{#if pieSlices.length > 0}
-										<svg
-											viewBox="0 0 240 240"
-											class="mx-auto h-auto w-full max-w-md"
-											role="img"
-											aria-label="Pie chart of category shares"
-										>
-											{#each pieSlices as slice (slice.label)}
-												<path d={slice.path} fill={slice.color} stroke="#06142a" stroke-width="1">
-													<title>{slice.label}: {slice.percent}%</title>
-												</path>
-												{#if Number(slice.percent) >= 5}
-													<text
-														x={slice.labelX}
-														y={slice.labelY}
-														text-anchor="middle"
-														font-size="10"
-														font-weight="700"
-														fill="#06142a">{slice.percent}%</text
-													>
-												{/if}
-											{/each}
-										</svg>
-									{:else}
-										<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
+									<!-- X-axis label below line chart -->
+									{#if showAxisLabels && xAxisLabel?.trim()}
+										<div class="mt-1 text-center">
+											<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
+												>{xAxisLabel}</span
+											>
+										</div>
 									{/if}
-								{:else}
-									<Plot
-										height={Math.max(240, barCategories.length * 34)}
-										marginLeft={showAxisLabels && yAxisLabel?.trim() ? 110 : 90}
-										marginBottom={showAxisLabels && xAxisLabel?.trim() ? 60 : 40}
-										marginRight={20}
-										x={{ domain: legendItems, padding: 0.1 }}
-										y={{ domain: [...barCategories].reverse(), padding: 0.1 }}
-										color={{ scheme: 'blues' }}
-										class="color-gray-400 font-size-12 bg-transparent"
-									>
-										<Cell data={heatmapData} x="type" y="category" fill="value" />
-										<Text
-											data={heatmapData}
-											x="type"
-											y="category"
-											text={(d) => String(d.value)}
-											fill="#06142a"
-											fontSize={10}
-											textAnchor="middle"
-										/>
-										<AxisX title={false} style="color: #9fb6c9; font-size: 11px;" />
-										<AxisY title={false} style="color: #9be7ff; font-size: 11px;" />
-									</Plot>
-								{/if}
-								<!-- X-axis label below bar chart -->
-								{#if showAxisLabels && xAxisLabel?.trim()}
-									<div class="mt-1 text-center">
-										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
-											>{xAxisLabel}</span
-										>
-									</div>
-								{/if}
-							</div>
-							<!-- end relative wrapper -->
-						{:else}
-							<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
-						{/if}
-						<div class="mt-4 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
-							{#if chartMode === 'pie'}
-								{#each pieSlices as slice (slice.label)}
-									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
-										<div
-											class="size-2.5 rounded-sm"
-											data-keep-radius
-											style="background-color: {slice.color}"
-										></div>
-										<span class="text-[#e6f6ff]">{slice.label} · {slice.percent}%</span>
-									</div>
-								{/each}
-							{:else}
-								{#each legendItems as item (item)}
-									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
-										<div
-											class="size-2.5 rounded-sm"
-											data-keep-radius
-											style="background-color: {legendColors[item]}"
-										></div>
-										<span class="text-[#e6f6ff]">{item}</span>
-									</div>
-								{/each}
-							{/if}
-						</div>
-					{:else}
-						{#if lineXDomain.length > 0}
-							<div class="relative">
-								<!-- Y-axis label rotated left -->
-								{#if showAxisLabels && yAxisLabel?.trim()}
-									<div
-										class="pointer-events-none absolute inset-y-0 left-0 flex items-center"
-										style="width:16px;"
-									>
-										<span
-											class="axis-label whitespace-nowrap text-[#9fb6c9]"
-											style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; line-height:1;"
-										>
-											{yAxisLabel}
-										</span>
-									</div>
-								{/if}
-								<Plot
-									height={lineHeight}
-									marginLeft={showAxisLabels && yAxisLabel?.trim() ? 70 : 50}
-									marginBottom={showAxisLabels && xAxisLabel?.trim() ? 65 : 50}
-									marginRight={20}
-									marginTop={10}
-									x={{ domain: lineXDomain, grid: true, padding: 0.05, ticks: lineXQuarterTicks }}
-									y={{ domain: [0, effectiveLineMax], grid: true }}
-									class="color-gray-400 font-size-12 bg-transparent"
-								>
-									{#each lineSeriesData as series (series.key)}
-										{#if chartMode === 'area'}
-											<AreaY
-												data={series.points}
-												x="x"
-												y="y"
-												fill={series.color}
-												fillOpacity={0.28}
-											/>
-										{/if}
-										{#if chartMode !== 'scatter'}
-											<Line
-												data={series.points}
-												x="x"
-												y="y"
-												curve={chartMode === 'step' ? 'step-after' : undefined}
-												stroke={series.color}
-												strokeWidth={2}
-											/>
-										{/if}
-										<Dot
-											data={series.points}
-											x="x"
-											y="y"
-											fill={series.color}
-											r={chartMode === 'scatter' ? 5 : 3}
-										/>
-									{/each}
-									<AxisX
-										title={false}
-										tickFormat={(d) => String(d)}
-										style="color: #9fb6c9; font-size: 11px;"
-									/>
-									<AxisY title={false} ticks={6} style="color: #9be7ff; font-size: 11px;" />
-								</Plot>
-								<!-- X-axis label below line chart -->
-								{#if showAxisLabels && xAxisLabel?.trim()}
-									<div class="mt-1 text-center">
-										<span class="axis-label text-[#9fb6c9]" style="font-size: 10px;"
-											>{xAxisLabel}</span
-										>
-									</div>
-								{/if}
-							</div>
-							<!-- end relative wrapper -->
-						{:else}
-							<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
-						{/if}
-						<div class="mt-3 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
-							{#each lineSeriesData as s (s.key)}
-								<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
-									<div class="h-0.5 w-4 rounded" style="background-color:{s.color}"></div>
-									<div class="size-2 rounded-full" style="background-color:{s.color}"></div>
-									<span class="text-[#e6f6ff]">{s.key}</span>
 								</div>
-							{/each}
-						</div>
-					{/if}
+								<!-- end relative wrapper -->
+							{:else}
+								<p class="py-12 text-center text-sm text-base-content/40">No data to display</p>
+							{/if}
+							<div class="mt-3 flex flex-wrap justify-center gap-2 text-xs md:text-sm">
+								{#each lineSeriesData as s (s.key)}
+									<div class="flex items-center gap-2 rounded-full bg-[#0d2648] px-3 py-1">
+										<div class="h-0.5 w-4 rounded" style="background-color:{s.color}"></div>
+										<div class="size-2 rounded-full" style="background-color:{s.color}"></div>
+										<span class="text-[#e6f6ff]">{s.key}</span>
+									</div>
+								{/each}
+							</div>
+						{/if}
+					</div>
 				</div>
-			</div>
-		</div>
+			</section>
 
-		<!-- Data Editor -->
-		<div class="card bg-base-100 shadow-xl">
-			<div class="card-body p-4">
-				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-					<h2 class="card-title gap-2 text-base">
-						<ITable class="size-4 text-primary" /> Data Editor
+			<!-- Data Editor -->
+			<section class="ch-card" aria-labelledby="ch-data-editor-title">
+				<div class="ch-card-head">
+					<h2 id="ch-data-editor-title" class="ch-card-title">
+						<ITable class="size-4" aria-hidden="true" /> Data editor
 					</h2>
 					<div class="flex flex-wrap gap-1">
-						<button type="button" class="btn btn-outline btn-xs" onclick={addRow}>+ Row</button>
-						<button type="button" class="btn btn-outline btn-xs" onclick={addColumn}>+ Col</button>
-						<button type="button" class="btn btn-outline btn-xs" onclick={pasteCSVFromClipboard}>
-							<IClipboard class="mr-1 inline size-4" /> Paste CSV
+						<button type="button" class="ch-action ch-action-sm" onclick={addRow}>+ Row</button>
+						<button type="button" class="ch-action ch-action-sm" onclick={addColumn}
+							>+ Column</button
+						>
+						<button type="button" class="ch-action ch-action-sm" onclick={pasteCSVFromClipboard}>
+							<IClipboard class="size-3.5" aria-hidden="true" /> Paste CSV
 						</button>
 					</div>
 				</div>
-
-				{#if csvPasteError}
-					<p class="mb-2 text-xs text-error">{csvPasteError}</p>
-				{/if}
-
-				{#if isBarMode}
-					<div class="overflow-x-auto rounded-lg border border-base-300">
-						<table class="table w-full table-xs">
-							<thead>
-								<tr class="bg-base-200">
-									{#each barTable.headers as _h, colIdx (colIdx)}
-										<th class="p-0">
-											<div class="flex items-center gap-0.5 px-1 pt-1 pb-0">
-												<input
-													type="text"
-													bind:value={barTable.headers[colIdx]}
-													class="input min-w-12 flex-1 input-ghost px-1 text-xs font-semibold input-xs focus:bg-base-100"
-												/>
-												<button
-													type="button"
-													class="btn btn-ghost btn-sm shrink-0 px-1 text-base-content/50 hover:text-primary"
-													onclick={(e) => openColModal(e, colIdx)}
-													title="Column settings"
-												>
-													<ISettings class="size-3.5" />
-												</button>
-											</div>
-										</th>
-									{/each}
-									<th class="w-6 p-0"></th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each barTable.rows as row, rowIdx (row)}
-									<tr class="group hover:bg-base-200/40">
-										{#each row as _cell, colIdx (colIdx)}
-											{@const colType = barTable.colTypes[colIdx] ?? 'text'}
-											<td class="p-0">
-												<input
-													type={colType === 'number'
-														? 'number'
-														: colType === 'date'
-															? 'date'
-															: 'text'}
-													bind:value={row[colIdx]}
-													class="input w-full min-w-12 input-ghost px-2 text-xs input-xs focus:bg-base-100
-														{colType === 'number' ? 'text-right tabular-nums' : ''}"
-												/>
-											</td>
-										{/each}
-										<td class="w-6 p-0">
-											<button
-												type="button"
-												class="btn btn-ghost btn-sm px-1 text-error opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-												onclick={() => removeRow(rowIdx)}
-												title="Delete row"
-											>
-												<IDismiss class="size-3.5" />
-											</button>
-										</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
+				<div class="ch-card-body">
+					{#if csvPasteError}
+						<p class="mb-2 text-xs text-error" role="alert">{csvPasteError}</p>
+					{/if}
+					<div class="ch-table-wrap">
+						{@render dataTable(isBarMode ? barTable : lineTable)}
 					</div>
-				{:else}
-					<div class="overflow-x-auto rounded-lg border border-base-300">
-						<table class="table w-full table-xs">
-							<thead>
-								<tr class="bg-base-200">
-									{#each lineTable.headers as _h, colIdx (colIdx)}
-										<th class="p-0">
-											<div class="flex items-center gap-0.5 px-1 pt-1 pb-0">
-												<input
-													type="text"
-													bind:value={lineTable.headers[colIdx]}
-													class="input min-w-12 flex-1 input-ghost px-1 text-xs font-semibold input-xs focus:bg-base-100"
-												/>
-												<button
-													type="button"
-													class="btn btn-ghost btn-sm shrink-0 px-1 text-base-content/50 hover:text-primary"
-													onclick={(e) => openColModal(e, colIdx)}
-													title="Column settings"
-												>
-													<ISettings class="size-3.5" />
-												</button>
-											</div>
-										</th>
-									{/each}
-									<th class="w-6 p-0"></th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each lineTable.rows as row, rowIdx (row)}
-									<tr class="group hover:bg-base-200/40">
-										{#each row as _cell, colIdx (colIdx)}
-											{@const colType = lineTable.colTypes[colIdx] ?? 'text'}
-											<td class="p-0">
-												<input
-													type={colType === 'number'
-														? 'number'
-														: colType === 'date'
-															? 'date'
-															: 'text'}
-													bind:value={row[colIdx]}
-													class="input w-full min-w-12 input-ghost px-2 text-xs input-xs focus:bg-base-100
-														{colType === 'number' ? 'text-right tabular-nums' : ''}"
-												/>
-											</td>
-										{/each}
-										<td class="w-6 p-0">
-											<button
-												type="button"
-												class="btn btn-ghost btn-sm px-1 text-error opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-												onclick={() => removeRow(rowIdx)}
-												title="Delete row"
-											>
-												<IDismiss class="size-3.5" />
-											</button>
-										</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				{/if}
-			</div>
+				</div>
+			</section>
 		</div>
 	</div>
-
-	<div>
-		<p class="mb-1 text-xs text-base-content/50">Try an example</p>
-		<div class="grid grid-cols-2 gap-1">
-			{#each EXAMPLES as example (example.id)}
-				{@const Icon = example.icon}
-				<button
-					type="button"
-					class="btn btn-outline btn-xs justify-start gap-1"
-					title={example.label}
-					onclick={() => {
-						example.load();
-						notify('Example loaded');
-					}}
-				>
-					<Icon class="size-3.5 shrink-0" />
-					<span class="truncate">{example.label}</span>
-				</button>
-			{/each}
-		</div>
-	</div>
-</div>
+</main>
 
 <dialog
 	class="modal"
@@ -1611,3 +1560,347 @@
 </dialog>
 
 {#if toast}<div class="toast toast-end"><div class="alert alert-success">{toast}</div></div>{/if}
+
+<style>
+	.ch-shell {
+		margin: 0 auto;
+		width: 100%;
+		max-width: 90rem;
+		padding: 1.5rem 1rem 4rem;
+	}
+	@media (min-width: 40rem) {
+		.ch-shell {
+			padding: 2rem 1.5rem 4rem;
+		}
+	}
+	.ch-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.25rem;
+	}
+	.ch-eyebrow {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.ch-title {
+		margin-top: 0.25rem;
+		font-size: 1.9rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--strong);
+	}
+	.ch-lead {
+		margin-top: 0.4rem;
+		max-width: 40rem;
+		font-size: 0.9rem;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.ch-header-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.ch-action {
+		display: inline-flex;
+		min-height: 2.5rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0 0.9rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--ink);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease,
+			background-color 150ms ease;
+	}
+	.ch-action:hover:not(:disabled) {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.ch-action:disabled {
+		opacity: 0.6;
+	}
+	.ch-action.is-primary {
+		border-color: transparent;
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	.ch-action.is-primary:hover:not(:disabled) {
+		filter: brightness(1.08);
+		color: var(--accent-ink);
+	}
+	.ch-action-sm {
+		min-height: 2rem;
+		padding: 0 0.7rem;
+		font-size: 0.72rem;
+	}
+	.ch-config {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	@media (min-width: 80rem) {
+		.ch-config {
+			position: sticky;
+			top: calc(var(--site-header, 4rem) + 1rem);
+		}
+	}
+	.ch-config-head {
+		border-bottom: 1px solid var(--line);
+		padding: 0.8rem 1rem;
+	}
+	.ch-config-title {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.95rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.ch-config-body {
+		display: grid;
+		gap: 1.1rem;
+		padding: 1rem;
+	}
+	.ch-group {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.ch-group-title {
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.ch-modes {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.35rem;
+	}
+	.ch-mode {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		border: 1px solid var(--line);
+		border-radius: 0.6rem;
+		padding: 0.4rem 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.ch-mode:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.ch-mode.is-on {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.ch-seg {
+		display: flex;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding: 0.15rem;
+	}
+	.ch-seg-item {
+		display: inline-flex;
+		min-height: 2rem;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.ch-seg-item.is-on {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.ch-fields {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.ch-field {
+		display: grid;
+		gap: 0.15rem;
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.ch-field em {
+		font-style: normal;
+		font-weight: 400;
+		opacity: 0.7;
+	}
+	.ch-input {
+		height: 2.25rem;
+		width: 100%;
+		border-radius: 0.55rem;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0 0.65rem;
+		font-size: 0.8rem;
+		font-weight: 400;
+		color: var(--ink);
+	}
+	.ch-input:focus {
+		border-color: var(--accent);
+		outline: none;
+	}
+	.ch-switch {
+		position: relative;
+		display: inline-flex;
+		cursor: pointer;
+	}
+	.ch-switch-track {
+		position: relative;
+		width: 2.2rem;
+		height: 1.25rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		transition: background-color 150ms ease;
+	}
+	.ch-switch-dot {
+		position: absolute;
+		top: 0.14rem;
+		left: 0.14rem;
+		width: 0.85rem;
+		height: 0.85rem;
+		border-radius: 999px;
+		background: var(--muted);
+		transition:
+			transform 150ms ease,
+			background-color 150ms ease;
+	}
+	.ch-switch-track.is-on {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	.ch-switch-track.is-on .ch-switch-dot {
+		transform: translateX(0.9rem);
+		background: var(--accent);
+	}
+	.ch-switch:has(:focus-visible) .ch-switch-track {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.ch-card {
+		min-width: 0;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	.ch-card-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		border-bottom: 1px solid var(--line);
+		padding: 0.7rem 1rem;
+	}
+	.ch-card-title {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.85rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.ch-card-meta {
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0.1rem 0.55rem;
+		font-size: 0.68rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.ch-card-body {
+		padding: 1rem;
+	}
+	.ch-table-wrap {
+		overflow-x: auto;
+		border: 1px solid var(--line);
+		border-radius: 0.75rem;
+	}
+	.ch-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.75rem;
+	}
+	.ch-table th {
+		background: var(--bg-2);
+		padding: 0.25rem;
+		text-align: left;
+	}
+	.ch-table td {
+		border-top: 1px solid var(--line);
+		padding: 0;
+	}
+	.ch-cell {
+		width: 100%;
+		min-width: 3rem;
+		border: 0;
+		background: transparent;
+		padding: 0.35rem 0.5rem;
+		font-size: 0.75rem;
+		color: var(--ink);
+	}
+	.ch-cell:focus {
+		background: var(--card);
+		outline: 1px solid var(--accent);
+	}
+	.ch-cell.is-head {
+		font-weight: 700;
+	}
+	.ch-icon-button {
+		display: inline-grid;
+		width: 1.75rem;
+		height: 1.75rem;
+		place-items: center;
+		border-radius: 0.45rem;
+		color: var(--muted);
+	}
+	.ch-icon-button:hover {
+		background: var(--card);
+		color: var(--accent);
+	}
+	.ch-delete {
+		opacity: 0.55;
+	}
+	.ch-delete:hover {
+		opacity: 1;
+		color: var(--color-error, #e5484d);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ch-action,
+		.ch-mode,
+		.ch-switch-track,
+		.ch-switch-dot {
+			transition: none;
+		}
+	}
+</style>

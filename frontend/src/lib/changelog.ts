@@ -91,6 +91,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'SocMed has a new look: a clearer header, quick search and the tool finder side by side, and tidier tool pages'
+			},
+			{
+				scope: 'chart',
+				kind: 'added',
+				text: 'Chart is redesigned: a real page header with the export buttons on top, chart types as a picker grid, grouped settings and a tidier data table'
 			}
 		]
 	},
