@@ -5,6 +5,8 @@
 	import { untrack } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import IconSearch from '~icons/lucide/search';
+	import IconFilter from '~icons/lucide/filter';
+	import IconX from '~icons/lucide/x';
 	import IconPlus from '~icons/lucide/plus';
 	import IconMinus from '~icons/lucide/minus';
 	import IconMaximize from '~icons/lucide/maximize-2';
@@ -18,6 +20,14 @@
 	import { channelLink } from '#lib/newsmix/links.js';
 	import { RELIABILITY_SCORES, scoreColor, score } from '#lib/newsmix/reliability.js';
 	import { bubbleRadius } from '#lib/newsmix/bubbleLayout.js';
+	import {
+		activeFilters,
+		facets,
+		filterNodes,
+		NO_FILTERS,
+		SUBSCRIBER_STEPS,
+		type NetworkFilters
+	} from '#lib/newsmix/networkFilter.js';
 	import {
 		communityColor,
 		COMMUNITY_SLOTS,
@@ -131,6 +141,72 @@
 	const focus = $derived(focusId == null ? null : (byId.get(focusId) ?? null));
 	const active = $derived(hoverId ?? keyboardId ?? focusId);
 
+	// Filters: faceted over the loaded view, so the map filters instantly
+	// without a server round trip or a new layout.
+	let filters = $state<NetworkFilters>({ ...NO_FILTERS });
+	let filtersOpen = $state(false);
+	/** The search box is also the free-text filter. */
+	const effective = $derived<NetworkFilters>({ ...filters, text: query });
+	const facetList = $derived(facets(nodes));
+	const filterCount = $derived(activeFilters(effective));
+	const visible = $derived(filterNodes(nodes, effective));
+	const visibleIds = $derived(new Set(visible.map((node) => node.id)));
+	const visibleEdges = $derived(
+		edges.filter(([from, to]) => visibleIds.has(from) && visibleIds.has(to))
+	);
+	/** Only communities that still have a visible member keep their outline. */
+	const shownCommunities = $derived(
+		data.communities.filter((community) => visible.some((node) => node.community === community.id))
+	);
+	function toggleFacet(list: string[], value: string): string[] {
+		return list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value];
+	}
+	function resetFilters() {
+		filters = { ...NO_FILTERS };
+	}
+	/** The set filters as removable chips, in the order they apply. */
+	const activeChips = $derived([
+		...filters.regions.map((value) => ({
+			key: `region:${value}`,
+			label: `${regionFlag(value) ?? ''} ${regionName(value, locale)}`.trim(),
+			clear: () => (filters.regions = toggleFacet(filters.regions, value))
+		})),
+		...filters.languages.map((value) => ({
+			key: `language:${value}`,
+			label: value,
+			clear: () => (filters.languages = toggleFacet(filters.languages, value))
+		})),
+		...filters.categories.map((value) => ({
+			key: `category:${value}`,
+			label: value,
+			clear: () => (filters.categories = toggleFacet(filters.categories, value))
+		})),
+		...(filters.inFeeds
+			? [{ key: 'feeds', label: m.nmFilterInFeeds(), clear: () => (filters.inFeeds = false) }]
+			: []),
+		...(filters.official
+			? [{ key: 'official', label: m.nmFilterOfficial(), clear: () => (filters.official = false) }]
+			: []),
+		...(filters.minReliability
+			? [
+					{
+						key: 'reliability',
+						label: `${m.nmReliability()} ≥ ${filters.minReliability}`,
+						clear: () => (filters.minReliability = 0)
+					}
+				]
+			: []),
+		...(filters.minSubscribers
+			? [
+					{
+						key: 'subscribers',
+						label: `≥ ${full(filters.minSubscribers, locale)} ${m.nmSubscribers()}`,
+						clear: () => (filters.minSubscribers = 0)
+					}
+				]
+			: [])
+	]);
+
 	/** Screen pixels per layout unit. */
 	const scale = $derived(boxWidth ? boxWidth / camera.w : 1);
 	const zoomed = $derived(camera.w < fit(bounds).w * 0.95);
@@ -154,7 +230,7 @@
 	const r = (node: NetworkNode) => radius.get(node.id) ?? 6;
 
 	// Communities
-	const summaries = $derived(summarise(nodes, edges, data.communities));
+	const summaries = $derived(summarise(visible, visibleEdges, data.communities));
 	const shorten = (name: string, max = 22) =>
 		name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name;
 	function communityLabel(id: number): string {
@@ -206,8 +282,15 @@
 			})
 			.filter((link) => link.d)
 	);
+	const visibleLinks = $derived(
+		links.filter((link) => visibleIds.has(link.from) && visibleIds.has(link.to))
+	);
+	// A focused channel filtered away would leave its panel over an empty spot.
+	$effect(() => {
+		if (focusId != null && !visibleIds.has(focusId)) focusId = null;
+	});
 	const highlighted = $derived(
-		active == null ? [] : links.filter((link) => link.from === active || link.to === active)
+		active == null ? [] : visibleLinks.filter((link) => link.from === active || link.to === active)
 	);
 	const neighbours = $derived.by(() => {
 		const ids = new Set<number>();
@@ -260,7 +343,7 @@
 		y >= camera.y - pad &&
 		y <= camera.y + camera.h + pad;
 	const communityLabels = $derived(
-		data.communities.filter(
+		shownCommunities.filter(
 			(community) => community.size >= 3 && inView(community.labelX, community.labelY)
 		)
 	);
@@ -809,6 +892,166 @@
 					{/if}
 				</div>
 			{/if}
+
+			<!-- Filters: every facet is a toggle, the map narrows as you go. -->
+			<div class="flex w-full flex-wrap items-center gap-2 border-t border-base-300/40 pt-2">
+				<button
+					type="button"
+					class="btn btn-sm gap-1.5"
+					aria-expanded={filtersOpen}
+					aria-controls="nm-network-filters"
+					onclick={() => (filtersOpen = !filtersOpen)}
+				>
+					<IconFilter class="size-4" aria-hidden="true" />
+					{m.nmFilterTitle()}
+					{#if filterCount}
+						<span class="badge badge-primary badge-sm">{filterCount}</span>
+					{/if}
+				</button>
+				<span class="text-xs text-base-content/60" aria-live="polite">
+					{m.nmFilterShowing({
+						shown: full(visible.length, locale),
+						total: full(nodes.length, locale)
+					})}
+				</span>
+				{#if filterCount}
+					<button type="button" class="btn btn-ghost btn-xs" onclick={resetFilters}>
+						{m.nmFilterReset()}
+					</button>
+				{/if}
+				{#if !filtersOpen}
+					{#each activeChips as chip (chip.key)}
+						<button
+							type="button"
+							class="chip"
+							aria-pressed="true"
+							aria-label={m.nmFilterRemove({ name: chip.label })}
+							onclick={chip.clear}
+						>
+							{chip.label}
+							<IconX class="size-3" aria-hidden="true" />
+						</button>
+					{/each}
+				{/if}
+			</div>
+
+			{#if filtersOpen}
+				<div
+					id="nm-network-filters"
+					class="grid w-full gap-2.5 rounded-box border border-base-300/60 bg-base-200/30 p-3"
+				>
+					{#if facetList.regions.length}
+						<div class="filter-row">
+							<span class="filter-label">{m.nmNetRegion()}</span>
+							<div class="flex flex-wrap gap-1">
+								{#each facetList.regions as facet (facet.value)}
+									<button
+										type="button"
+										class="chip"
+										aria-pressed={filters.regions.includes(facet.value)}
+										onclick={() => (filters.regions = toggleFacet(filters.regions, facet.value))}
+									>
+										<span aria-hidden="true">{regionFlag(facet.value) ?? '🌐'}</span>
+										{regionName(facet.value, locale)}
+										<span class="chip-count">{facet.count}</span>
+									</button>
+								{/each}
+							</div>
+						</div>
+					{/if}
+					{#if facetList.languages.length}
+						<div class="filter-row">
+							<span class="filter-label">{m.nmFilterLanguage()}</span>
+							<div class="flex flex-wrap gap-1">
+								{#each facetList.languages as facet (facet.value)}
+									<button
+										type="button"
+										class="chip"
+										aria-pressed={filters.languages.includes(facet.value)}
+										onclick={() =>
+											(filters.languages = toggleFacet(filters.languages, facet.value))}
+									>
+										{facet.value}
+										<span class="chip-count">{facet.count}</span>
+									</button>
+								{/each}
+							</div>
+						</div>
+					{/if}
+					{#if facetList.categories.length}
+						<div class="filter-row">
+							<span class="filter-label">{m.nmCategory()}</span>
+							<div class="flex flex-wrap gap-1">
+								{#each facetList.categories as facet (facet.value)}
+									<button
+										type="button"
+										class="chip"
+										aria-pressed={filters.categories.includes(facet.value)}
+										onclick={() =>
+											(filters.categories = toggleFacet(filters.categories, facet.value))}
+									>
+										{facet.value}
+										<span class="chip-count">{facet.count}</span>
+									</button>
+								{/each}
+							</div>
+						</div>
+					{/if}
+					<div class="filter-row">
+						<span class="filter-label">{m.nmFilterMore()}</span>
+						<div class="flex flex-wrap items-center gap-1">
+							<button
+								type="button"
+								class="chip"
+								aria-pressed={filters.inFeeds}
+								onclick={() => (filters.inFeeds = !filters.inFeeds)}
+							>
+								{m.nmFilterInFeeds()}
+							</button>
+							<button
+								type="button"
+								class="chip"
+								aria-pressed={filters.official}
+								onclick={() => (filters.official = !filters.official)}
+							>
+								{m.nmFilterOfficial()}
+							</button>
+							<span class="mx-1 inline-flex items-center gap-1">
+								<span class="text-xs text-base-content/60">{m.nmReliability()}</span>
+								<span class="join">
+									{#each RELIABILITY_SCORES as value (value)}
+										<button
+											type="button"
+											class="btn join-item btn-xs"
+											class:btn-active={filters.minReliability === value}
+											aria-pressed={filters.minReliability === value}
+											aria-label="{m.nmReliability()} ≥ {value}"
+											onclick={() =>
+												(filters.minReliability = filters.minReliability === value ? 0 : value)}
+										>
+											{value}
+										</button>
+									{/each}
+								</span>
+							</span>
+							<label class="ml-1 inline-flex items-center gap-1 text-xs text-base-content/60">
+								{m.nmSubscribers()}
+								<select
+									class="select w-auto select-xs"
+									bind:value={filters.minSubscribers}
+									aria-label={m.nmSubscribers()}
+								>
+									{#each SUBSCRIBER_STEPS as step (step)}
+										<option value={step}
+											>{step === 0 ? m.nmFilterAny() : `≥ ${full(step, locale)}`}</option
+										>
+									{/each}
+								</select>
+							</label>
+						</div>
+					</div>
+				</div>
+			{/if}
 		</div>
 
 		{#if mode === 'map'}
@@ -859,7 +1102,7 @@
 
 					<!-- Community outlines -->
 					<g class="blobs">
-						{#each data.communities as community (community.id)}
+						{#each shownCommunities as community (community.id)}
 							{@const color =
 								colorBy === 'community' ? communityColor(community.id) : 'var(--nm-other)'}
 							{@const dim = active != null && byId.get(active)?.community !== community.id}
@@ -876,7 +1119,7 @@
 
 					<!-- Links: faded at rest -->
 					<g fill="none" stroke-linecap="round" class="links" class:quiet={active != null}>
-						{#each links as link (link.key)}
+						{#each visibleLinks as link (link.key)}
 							<path
 								d={link.d}
 								stroke={link.same >= 0 && colorBy === 'community'
@@ -903,7 +1146,7 @@
 
 					<!-- Bubbles -->
 					<g role="listbox" aria-label={m.nmNetGraphLabel()}>
-						{#each nodes as node (node.id)}
+						{#each visible as node (node.id)}
 							{@const radiusUnits = r(node)}
 							{@const screen = radiusUnits * scale}
 							{@const color = fill(node)}
@@ -1022,7 +1265,7 @@
 								</g>
 							{/if}
 						{/each}
-						{#each nodes as node (node.id)}
+						{#each visible as node (node.id)}
 							{#if labelled.has(node.id)}
 								<text
 									class="label"
@@ -1249,7 +1492,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each [...nodes].sort((a, b) => b.influence - a.influence) as node (node.id)}
+						{#each [...visible].sort((a, b) => b.influence - a.influence) as node (node.id)}
 							<tr>
 								<td>
 									<span class="block max-w-[14rem] truncate" title={node.name}>
@@ -1367,6 +1610,48 @@
 		border: 1px solid var(--line);
 		border-radius: 0.9rem;
 		background: var(--card);
+	}
+	/* Filter chips: one look for facets, toggles and the active-filter row. */
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding: 0.2rem 0.6rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.chip:hover {
+		border-color: var(--accent);
+		color: var(--strong);
+	}
+	.chip[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.chip-count {
+		font-variant-numeric: tabular-nums;
+		opacity: 0.6;
+	}
+	.filter-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+	.filter-label {
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 	.n-stat-label {
 		font-size: 0.68rem;

@@ -131,6 +131,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Intel groups the same event across channels into stories: each channel name opens its original post on Telegram'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The citation network filters by region, language, category, reliability, subscribers, official and feed channels, with a live count of what stays on the map'
 			}
 		]
 	},

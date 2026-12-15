@@ -618,6 +618,9 @@ describe('site routes', () => {
 			const html = await (await request('/newsmix/network', { headers: { cookie: pass } })).text();
 			expect(html).toContain('Front Report');
 			expect(html).toContain('Find a channel');
+			// The filter bar starts collapsed, with the facet counts in the panel.
+			expect(html).toContain('aria-controls="nm-network-filters"');
+			expect(html).toContain('2 of 2 channels');
 		});
 
 		describe('channel index at scale', () => {
