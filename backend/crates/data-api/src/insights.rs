@@ -180,7 +180,46 @@ pub async fn refresh(state: &AppState) -> anyhow::Result<()> {
         .await?;
     }
     tx.commit().await?;
+    refresh_post_daily(state).await?;
     tracing::info!(posts = samples.len(), sources = signals.len(), "newsmix signals refreshed");
+    Ok(())
+}
+
+/// Daily post counts per media type, for the global history chart.
+///
+/// `mn_post_engagement` holds millions of rows, so grouping it by calendar
+/// bucket on every request took seconds. This tiny rollup is recomputed from
+/// the last stored day on: a normal run only reads the last day or two, and a
+/// gap (downtime, a fresh table) is filled from where the table actually ends.
+async fn refresh_post_daily(state: &AppState) -> anyhow::Result<()> {
+    if !has_table(state, "mn_post_engagement").await? {
+        return Ok(());
+    }
+    let mut tx = state.pool.begin().await?;
+    sqlx::query(
+        "create table if not exists mn_post_daily (
+           day bigint not null, media text not null, posts bigint not null,
+           primary key (day, media))",
+    )
+    .execute(&mut *tx)
+    .await?;
+    let last: Option<i64> =
+        sqlx::query_scalar("select max(day) from mn_post_daily").fetch_one(&mut *tx).await?;
+    // One day back also covers posts that arrived late, not just the newest day.
+    let from_day = last.map(|day| (day - 1).max(0));
+    if let Some(day) = from_day {
+        sqlx::query("delete from mn_post_daily where day >= $1").bind(day).execute(&mut *tx).await?;
+    }
+    sqlx::query(
+        "insert into mn_post_daily (day, media, posts)
+         select posted_at / 86400, coalesce(media_type, 'text'), count(*)
+         from mn_post_engagement where posted_at >= $1 and posted_at is not null group by 1, 2
+         on conflict (day, media) do update set posts = excluded.posts",
+    )
+    .bind(from_day.unwrap_or(0) * 86_400)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
     Ok(())
 }
 
@@ -250,26 +289,110 @@ pub async fn edges(state: &AppState) -> ApiResult<Rows> {
 
 /// Everything the stats page shows, in one response.
 pub async fn overview(state: &AppState, days: i64) -> ApiResult<Response> {
-    let sources = all(state,
-        "select count(*) as total, count(*) filter (where is_active) as active,
-                count(*) filter (where reliability is not null) as rated,
-                count(*) filter (where is_active and coalesce(s.official, a.official, false)) as official
-         from sources s left join mn_channel_analysis a on a.channel_id = s.channel_id", vec![]).await?;
-    // A source filed under several countries counts once for each of them.
-    let biases = all(state, "select bias, count(*) from sources where is_active group by bias", vec![]).await?;
+    // The queries are independent, so they all run at once: the response waits
+    // for the slowest one instead of for the sum of all of them.
+    let window = if days > 0 { format!(" and day >= current_date - {days}") } else { String::new() };
+    let daily_sql = format!(
+        "select extract(epoch from day)::bigint as day, sum(posts)::bigint as posts,
+                sum(forwards)::bigint as forwards
+         from mn_source_posts_daily where day < current_date{window}
+         group by day order by day"
+    );
+    let end = chrono::Utc::now().timestamp() / 3_600 * 3_600;
+    // One day is a single daily bucket, so the 24-hour view reads the last 24
+    // complete hours from the per-post table instead.
+    let hourly = async {
+        if days != 1 || !has_table(state, "mn_post_engagement").await? {
+            return Ok(Vec::new() as Rows);
+        }
+        all(state,
+            "select (posted_at / 3600 * 3600)::bigint as hour, count(*)::bigint as posts,
+                    count(*) filter (where is_forward)::bigint as forwards
+             from mn_post_engagement where posted_at >= $1 and posted_at < $2
+             group by 1 order by 1", vec![json!(end - 24 * 3_600), json!(end)]).await
+    };
+    let since = chrono::Utc::now().timestamp() - 30 * 86_400;
+    let (
+        sources, biases, activity, headlines, categories, languages, posts, feeds,
+        top_all, citations, daily, hourly, top_recent, reach, untracked, samples
+    ) = tokio::try_join!(
+        all(state,
+            "select count(*) as total, count(*) filter (where is_active) as active,
+                    count(*) filter (where reliability is not null) as rated,
+                    count(*) filter (where is_active and coalesce(s.official, a.official, false)) as official
+             from sources s left join mn_channel_analysis a on a.channel_id = s.channel_id", vec![]),
+        // A source filed under several countries counts once for each of them.
+        all(state, "select bias, count(*) from sources where is_active group by bias", vec![]),
+        // Publishing activity per country over the last four weeks, for the country
+        // briefs on Intel: total posts, how many sources were active, and each week.
+        optional(state, "mn_source_posts_daily",
+            "select s.bias, sum(d.posts)::bigint as posts, count(distinct d.channel_id) as active,
+                    sum(case when d.day >= current_date - 7 then d.posts else 0 end)::bigint as week1,
+                    sum(case when d.day >= current_date - 14 and d.day < current_date - 7 then d.posts else 0 end)::bigint as week2,
+                    sum(case when d.day >= current_date - 21 and d.day < current_date - 14 then d.posts else 0 end)::bigint as week3,
+                    sum(case when d.day < current_date - 21 then d.posts else 0 end)::bigint as week4
+             from sources s join mn_source_posts_daily d on d.channel_id = s.channel_id
+             where s.is_active and d.day >= current_date - 28
+             group by s.bias"),
+        // The newest reports per country, so the situation card has something to read.
+        optional(state, "mn_post_text",
+            "select bias, channel_name, text, posted_at from (
+                 select s.bias, coalesce(nullif(s.display_name, ''), s.channel_name) as channel_name,
+                        t.text, t.posted_at,
+                        row_number() over (partition by s.bias order by t.posted_at desc) as rn
+                 from mn_post_text t join sources s on s.channel_id = t.channel_id
+                 where s.is_active and t.posted_at >= extract(epoch from now())::bigint - 1209600
+             ) recent where rn <= 3"),
+        // The editors' category where set, else the automated suggestion.
+        all(state,
+            "select coalesce(nullif(s.category, ''), a.category, '') as category, count(*) as sources
+             from sources s left join mn_channel_analysis a on a.channel_id = s.channel_id
+             where s.is_active group by 1 order by 2 desc, 1", vec![]),
+        all(state,
+            "select coalesce(nullif(language, ''), '') as language, count(*) as sources from sources
+             where is_active group by 1 order by 2 desc", vec![]),
+        all(state,
+            "select count(*) as total, count(*) filter (where destination is not null) as forwarded from posts",
+            vec![]),
+        all(state,
+            "select d.channel_id as \"channelId\", d.name, count(p.destination) as posts,
+                    (select count(*) from sources s where s.destination = d.channel_id and s.is_active) as sources
+             from destinations d left join posts p on p.destination = d.channel_id
+             group by d.channel_id, d.name order by posts desc", vec![]),
+        all(state,
+            "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
+                    s.username, s.bias, c.posts
+             from channel_stats c join sources s on s.channel_id = c.channel_id
+             order by c.posts desc limit 10", vec![]),
+        all(state,
+            "select count(*) as links, coalesce(sum(weight), 0)::bigint as mentions,
+                    count(distinct cited_id) as cited from citation_edges_v2", vec![]),
+        // What the tracked sources publish themselves, from the crawler.
+        // 0 days means the whole collected history.
+        optional(state, "mn_source_posts_daily", &daily_sql),
+        hourly,
+        optional(state, "mn_source_posts_daily",
+            "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
+                    s.username, s.bias, sum(d.posts)::bigint as posts
+             from mn_source_posts_daily d join sources s on s.channel_id = d.channel_id
+             where d.day >= current_date - 30
+             group by 1, 2, 3, 4 order by posts desc limit 10"),
+        optional(state, "mn_source_profiles",
+            "select count(*) as profiled, coalesce(sum(p.subscribers), 0)::bigint as subscribers,
+                    avg(p.forward_share)::float8 as \"forwardShare\"
+             from mn_source_profiles p join sources s on s.channel_id = p.channel_id where s.is_active"),
+        optional(state, "mn_source_links",
+            "select to_channel_id as \"channelId\", max(to_username) as username, max(to_title) as title,
+                    sum(forwards)::bigint as forwards, sum(mentions)::bigint as mentions,
+                    count(*)::bigint as sources
+             from mn_source_links where to_channel_id not in (select channel_id from sources)
+             group by to_channel_id order by sum(forwards + mentions) desc limit 10"),
+        all(state,
+            "select username, recorded_at, subscribers::bigint from mn_channel_stats
+             where recorded_at >= $1 order by username, recorded_at", vec![json!(since)])
+    )?;
     let biases: Vec<(Option<String>, i64)> = biases.iter().map(|row| (row.get(0), row.get(1))).collect();
     let region_counts = bias::count(&biases);
-    // Publishing activity per country over the last four weeks, for the country
-    // briefs on Intel: total posts, how many sources were active, and each week.
-    let activity = optional(state, "mn_source_posts_daily",
-        "select s.bias, sum(d.posts)::bigint as posts, count(distinct d.channel_id) as active,
-                sum(case when d.day >= current_date - 7 then d.posts else 0 end)::bigint as week1,
-                sum(case when d.day >= current_date - 14 and d.day < current_date - 7 then d.posts else 0 end)::bigint as week2,
-                sum(case when d.day >= current_date - 21 and d.day < current_date - 14 then d.posts else 0 end)::bigint as week3,
-                sum(case when d.day < current_date - 21 then d.posts else 0 end)::bigint as week4
-         from sources s join mn_source_posts_daily d on d.channel_id = s.channel_id
-         where s.is_active and d.day >= current_date - 28
-         group by s.bias").await?;
     let mut per_region: HashMap<String, (i64, i64, [i64; 4])> = HashMap::new();
     for row in &activity {
         let bias: Option<String> = row.get(0);
@@ -286,15 +409,6 @@ pub async fn overview(state: &AppState, days: i64) -> ApiResult<Response> {
             }
         }
     }
-    // The newest reports per country, so the situation card has something to read.
-    let headlines = optional(state, "mn_post_text",
-        "select bias, channel_name, text, posted_at from (
-             select s.bias, coalesce(nullif(s.display_name, ''), s.channel_name) as channel_name,
-                    t.text, t.posted_at,
-                    row_number() over (partition by s.bias order by t.posted_at desc) as rn
-             from mn_post_text t join sources s on s.channel_id = t.channel_id
-             where s.is_active and t.posted_at >= extract(epoch from now())::bigint - 1209600
-         ) recent where rn <= 3").await?;
     let mut news: HashMap<String, Vec<Value>> = HashMap::new();
     for row in &headlines {
         let bias: Option<String> = row.get(0);
@@ -324,72 +438,6 @@ pub async fn overview(state: &AppState, days: i64) -> ApiResult<Response> {
         .collect();
     let mut sources_json = sources.first().map(crate::dbutil::row_to_json).unwrap_or_else(|| json!({}));
     sources_json["regions"] = json!(region_counts.iter().filter(|(region, _)| !region.is_empty()).count());
-    // The editors' category where set, else the automated suggestion.
-    let categories = all(state,
-        "select coalesce(nullif(s.category, ''), a.category, '') as category, count(*) as sources
-         from sources s left join mn_channel_analysis a on a.channel_id = s.channel_id
-         where s.is_active group by 1 order by 2 desc, 1", vec![]).await?;
-    let languages = all(state,
-        "select coalesce(nullif(language, ''), '') as language, count(*) as sources from sources
-         where is_active group by 1 order by 2 desc", vec![]).await?;
-    let posts = all(state,
-        "select count(*) as total, count(*) filter (where destination is not null) as forwarded from posts",
-        vec![]).await?;
-    let feeds = all(state,
-        "select d.channel_id as \"channelId\", d.name, count(p.destination) as posts,
-                (select count(*) from sources s where s.destination = d.channel_id and s.is_active) as sources
-         from destinations d left join posts p on p.destination = d.channel_id
-         group by d.channel_id, d.name order by posts desc", vec![]).await?;
-    let top_all = all(state,
-        "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
-                s.username, s.bias, c.posts
-         from channel_stats c join sources s on s.channel_id = c.channel_id
-         order by c.posts desc limit 10", vec![]).await?;
-    let citations = all(state,
-        "select count(*) as links, coalesce(sum(weight), 0)::bigint as mentions,
-                count(distinct cited_id) as cited from citation_edges_v2", vec![]).await?;
-
-    // What the tracked sources publish themselves, from the crawler.
-    // 0 days means the whole collected history.
-    let window = if days > 0 { format!(" and day >= current_date - {days}") } else { String::new() };
-    let daily = optional(state, "mn_source_posts_daily",
-        &format!("select extract(epoch from day)::bigint as day, sum(posts)::bigint as posts,
-                sum(forwards)::bigint as forwards
-         from mn_source_posts_daily where day < current_date{window}
-         group by day order by day")).await?;
-    // One day is a single daily bucket, so the 24-hour view reads the last 24
-    // complete hours from the per-post table instead.
-    let hourly = if days == 1 && has_table(state, "mn_post_engagement").await? {
-        let end = chrono::Utc::now().timestamp() / 3_600 * 3_600;
-        all(state,
-            "select (posted_at / 3600 * 3600)::bigint as hour, count(*)::bigint as posts,
-                    count(*) filter (where is_forward)::bigint as forwards
-             from mn_post_engagement where posted_at >= $1 and posted_at < $2
-             group by 1 order by 1", vec![json!(end - 24 * 3_600), json!(end)]).await?
-    } else {
-        Vec::new()
-    };
-    let top_recent = optional(state, "mn_source_posts_daily",
-        "select s.channel_id as \"channelId\", coalesce(nullif(s.display_name, ''), s.channel_name) as name,
-                s.username, s.bias, sum(d.posts)::bigint as posts
-         from mn_source_posts_daily d join sources s on s.channel_id = d.channel_id
-         where d.day >= current_date - 30
-         group by 1, 2, 3, 4 order by posts desc limit 10").await?;
-    let reach = optional(state, "mn_source_profiles",
-        "select count(*) as profiled, coalesce(sum(p.subscribers), 0)::bigint as subscribers,
-                avg(p.forward_share)::float8 as \"forwardShare\"
-         from mn_source_profiles p join sources s on s.channel_id = p.channel_id where s.is_active").await?;
-    let untracked = optional(state, "mn_source_links",
-        "select to_channel_id as \"channelId\", max(to_username) as username, max(to_title) as title,
-                sum(forwards)::bigint as forwards, sum(mentions)::bigint as mentions,
-                count(*)::bigint as sources
-         from mn_source_links where to_channel_id not in (select channel_id from sources)
-         group by to_channel_id order by sum(forwards + mentions) desc limit 10").await?;
-
-    let since = chrono::Utc::now().timestamp() - 30 * 86_400;
-    let samples = all(state,
-        "select username, recorded_at, subscribers::bigint from mn_channel_stats
-         where recorded_at >= $1 order by username, recorded_at", vec![json!(since)]).await?;
     let samples: Vec<(String, i64, i64)> = samples
         .iter()
         .map(|row| (row.get::<String, _>(0), row.get::<i64, _>(1), row.get::<i64, _>(2)))

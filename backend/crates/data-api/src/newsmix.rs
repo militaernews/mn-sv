@@ -527,25 +527,45 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
             let (unit, window) = history_bucket(one(&query, "range").unwrap_or("all"));
             let mut buckets: Vec<(i64, i64, i64, i64, i64, i64)> = Vec::new(); // start, posts, text, image, video, gif
             if insights::has_table(&state, "mn_post_engagement").await? {
-                let mut clauses: Vec<String> = Vec::new();
-                let mut params = Vec::new();
-                if channel != 0 {
-                    params.push(json!(channel));
-                    clauses.push(format!("channel_id=${}", params.len()));
-                }
-                if window > 0 {
-                    params.push(json!(chrono::Utc::now().timestamp() - window));
-                    clauses.push(format!("posted_at >= ${}", params.len()));
-                }
-                let filter = if clauses.is_empty() { String::new() } else { format!("where {}", clauses.join(" and ")) };
-                // Older databases have no media column yet: every post counts as text then.
-                let has_media = all(&state, "select 1 from information_schema.columns \
-                    where table_name='mn_post_engagement' and column_name='media_type'", vec![]).await?
-                    .first().is_some();
-                let media = if has_media { "coalesce(media_type, 'text')" } else { "'text'" };
-                let rows = all(&state, &format!("select extract(epoch from date_trunc('{unit}', to_timestamp(posted_at)))::bigint AS month, \
-                    {media} AS media, count(*) AS posts from mn_post_engagement {filter} group by 1, 2 order by 1"),
-                    params).await?;
+                // The global chart over a whole range reads the daily rollup kept
+                // by the refresh job; the hour view and one channel's history stay
+                // on the per-post table, where their indexes do the work.
+                let rollup = channel == 0
+                    && unit != "hour"
+                    && all(&state, "select to_regclass('mn_post_daily') is not null", vec![]).await?
+                        .first()
+                        .map(|row| row.get::<bool, _>(0))
+                        .unwrap_or(false);
+                let rows = if rollup {
+                    let filter = if window > 0 {
+                        format!("where day >= {}", (chrono::Utc::now().timestamp() - window) / 86_400)
+                    } else {
+                        String::new()
+                    };
+                    all(&state, &format!("select extract(epoch from date_trunc('{unit}', to_timestamp(day * 86400)))::bigint AS month, \
+                        media, sum(posts)::bigint AS posts from mn_post_daily {filter} group by 1, 2 order by 1"),
+                        vec![]).await?
+                } else {
+                    let mut clauses: Vec<String> = Vec::new();
+                    let mut params = Vec::new();
+                    if channel != 0 {
+                        params.push(json!(channel));
+                        clauses.push(format!("channel_id=${}", params.len()));
+                    }
+                    if window > 0 {
+                        params.push(json!(chrono::Utc::now().timestamp() - window));
+                        clauses.push(format!("posted_at >= ${}", params.len()));
+                    }
+                    let filter = if clauses.is_empty() { String::new() } else { format!("where {}", clauses.join(" and ")) };
+                    // Older databases have no media column yet: every post counts as text then.
+                    let has_media = all(&state, "select 1 from information_schema.columns \
+                        where table_name='mn_post_engagement' and column_name='media_type'", vec![]).await?
+                        .first().is_some();
+                    let media = if has_media { "coalesce(media_type, 'text')" } else { "'text'" };
+                    all(&state, &format!("select extract(epoch from date_trunc('{unit}', to_timestamp(posted_at)))::bigint AS month, \
+                        {media} AS media, count(*) AS posts from mn_post_engagement {filter} group by 1, 2 order by 1"),
+                        params).await?
+                };
                 let mut by_bucket: HashMap<i64, (i64, i64, i64, i64, i64)> = HashMap::new();
                 for row in &rows {
                     let entry = by_bucket.entry(row.get("month")).or_default();

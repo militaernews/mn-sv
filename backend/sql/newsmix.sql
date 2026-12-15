@@ -105,6 +105,8 @@ create unique index if not exists channel_stats_channel on channel_stats (channe
 alter table posts add column if not exists created_at timestamptz;
 alter table posts alter column created_at set default now();
 create index if not exists posts_created_at on posts (created_at);
+-- The stats overview counts forwarded posts per feed on every range.
+create index if not exists posts_destination on posts (destination);
 
 -- Editorial reliability assessment of a source (1 = unreliable … 5 = very
 -- reliable), with a short public reason and when it was last set.
