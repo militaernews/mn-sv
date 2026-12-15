@@ -111,6 +111,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Profile and settings are redesigned: one identity card, clearer plan, usage and invite blocks, a switch for notifications, and settings grouped into appearance, language and more'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Research has a new layout: the papers come first, the corpus figures are tiles, and a jump bar leads through the long note; paper pages get a download card and links to the other papers'
 			}
 		]
 	},
