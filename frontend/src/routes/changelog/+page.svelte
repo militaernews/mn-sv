@@ -194,6 +194,10 @@
 	   elsewhere the native instant toggle stays. */
 	.release {
 		interpolate-size: allow-keywords;
+		/* Ninety-odd releases, mostly closed: skip layout and paint for the ones
+		   off screen, remembering each one's real size once measured. */
+		content-visibility: auto;
+		contain-intrinsic-size: auto 6rem;
 	}
 	.release::details-content {
 		block-size: 0;
