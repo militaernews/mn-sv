@@ -20,6 +20,7 @@ const node = (id: number, extra: Partial<NetworkNode> = {}): NetworkNode => ({
 	language: 'English',
 	avatar: null,
 	inFeeds: true,
+	tracked: true,
 	posts: 0,
 	cited: 0,
 	citing: 0,

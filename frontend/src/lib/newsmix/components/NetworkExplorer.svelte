@@ -1158,6 +1158,7 @@
 							{@const avatar = node.avatar && screen >= 12}
 							<g
 								class="bubble"
+								class:untracked={!node.tracked}
 								transform="translate({node.x} {node.y})"
 								data-node={node.id}
 								role="option"
@@ -1190,7 +1191,11 @@
 									fill-opacity={node.inFeeds ? 1 : 0.4}
 									stroke={node.inFeeds ? 'var(--card)' : color}
 									stroke-width={(node.inFeeds ? 1.5 : 1.8) / Math.max(scale, 0.5)}
-									stroke-dasharray={node.inFeeds ? undefined : `${3 / scale} ${2 / scale}`}
+									stroke-dasharray={node.inFeeds
+										? undefined
+										: node.tracked
+											? `${3 / scale} ${2 / scale}`
+											: `${1 / scale} ${2.5 / scale}`}
 								/>
 								{#if avatar}
 									<image
@@ -1502,7 +1507,9 @@
 									<span class="block max-w-[14rem] truncate" title={node.name}>
 										<ChannelLink link={linkOf(node)} class="link">{node.name}</ChannelLink>
 									</span>
-									{#if !node.inFeeds}<span class="text-base-content/50">
+									{#if !node.tracked}<span class="text-base-content/50">
+											· {m.nmNetUntracked()}</span
+										>{:else if !node.inFeeds}<span class="text-base-content/50">
 											· {m.nmNetNotInFeeds()}</span
 										>{/if}
 								</td>

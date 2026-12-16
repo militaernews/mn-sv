@@ -1146,6 +1146,8 @@
 	"nmNetMinWeightValue": "At least {count} per link",
 	"nmNetNotInFeeds": "Not in Newsmix feeds",
 	"nmNetNotInFeedsHint": "Crawled for its links, but not forwarded into any Newsmix feed.",
+	"nmNetUntracked": "Not tracked yet",
+	"nmNetUntrackedHint": "This channel is not in the catalogue, so its posts are not collected. It appears because tracked channels forward from it or mention it.",
 	"nmNetForwardsMentions": "{forwards} forwards · {mentions} mentions",
 	"nmNetStatChannels": "Channels",
 	"nmNetStatOutside": "{count} outside the feeds",

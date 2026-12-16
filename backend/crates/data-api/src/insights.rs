@@ -268,7 +268,8 @@ async fn optional(state: &AppState, table: &str, sql: &str) -> ApiResult<Rows> {
 
 /// Links between tracked sources: forwards and mentions found by the crawler,
 /// merged with the mentions in collected posts (the larger mention count wins,
-/// as both see the same `t.me` links).
+/// as both see the same `t.me` links). Targets outside the catalogue are kept
+/// too, so the network can show them as untracked channels.
 pub async fn edges(state: &AppState) -> ApiResult<Rows> {
     if !has_table(state, "mn_source_links").await? {
         return all(state,
@@ -283,7 +284,7 @@ pub async fn edges(state: &AppState) -> ApiResult<Rows> {
                 (coalesce(l.forwards, 0) + greatest(coalesce(c.weight, 0), coalesce(l.mentions, 0)))::bigint as weight
          from citation_edges_v2 c
          full join (select from_channel_id, to_channel_id, forwards, mentions from mn_source_links
-                    where to_channel_id in (select channel_id from sources)) l
+                    where to_channel_id is not null) l
            on l.from_channel_id = c.citing_id and l.to_channel_id = c.cited_id", vec![]).await
 }
 

@@ -76,7 +76,13 @@ export function influence(ids: number[], links: Link[], damping = 0.85, rounds =
 /** Build the view from the channel index. Pure apart from the inputs; avatars
  * are left null for the caller to fill in. */
 export function buildNetworkView(index: ChannelIndex): NetworkView {
-	const active = new Set(index.graph.channels.map((channel) => Number(channel.channelId)));
+	// Channels the collector actually tracks; link-only channels are not in
+	// this set even though they are drawn.
+	const active = new Set(
+		index.graph.channels
+			.filter((channel) => channel.tracked !== false)
+			.map((channel) => Number(channel.channelId))
+	);
 	const links: Link[] = index.graph.edges
 		.map((edge) => ({
 			from: Number(edge.citing_id),
@@ -195,6 +201,7 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 			official: entry.summary.official,
 			avatar: null,
 			inFeeds: isActive(id),
+			tracked: entry.row.tracked !== false,
 			posts: entry.summary.posts,
 			cited: keptCited.get(id) ?? 0,
 			citing: keptCiting.get(id) ?? 0,

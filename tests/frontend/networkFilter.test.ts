@@ -21,6 +21,7 @@ const node = (over: Partial<NetworkNode> = {}): NetworkNode => ({
 	official: false,
 	avatar: null,
 	inFeeds: true,
+	tracked: true,
 	posts: 10,
 	cited: 5,
 	citing: 3,

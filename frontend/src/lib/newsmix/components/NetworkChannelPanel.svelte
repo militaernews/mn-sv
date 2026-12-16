@@ -109,11 +109,15 @@
 			{community.label}
 		</span>
 	{/if}
-	{#if !node.inFeeds}
+	{#if !node.tracked}
+		<span class="n-chip is-dashed" title={m.nmNetUntrackedHint()}>{m.nmNetUntracked()}</span>
+	{:else if !node.inFeeds}
 		<span class="n-chip is-dashed" title={m.nmNetNotInFeedsHint()}>{m.nmNetNotInFeeds()}</span>
 	{/if}
 </div>
-{#if !node.inFeeds}
+{#if !node.tracked}
+	<p class="mt-1 text-xs text-base-content/60">{m.nmNetUntrackedHint()}</p>
+{:else if !node.inFeeds}
 	<p class="mt-1 text-xs text-base-content/60">{m.nmNetNotInFeedsHint()}</p>
 {/if}
 

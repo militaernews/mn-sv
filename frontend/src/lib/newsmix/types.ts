@@ -60,6 +60,8 @@ export interface NetworkNode {
 	avatar: string | null;
 	/** False for crawled sources that are not forwarded into any Newsmix feed. */
 	inFeeds: boolean;
+	/** False for channels outside the catalogue, known only from links. */
+	tracked: boolean;
 	posts: number;
 	/** Forwards and mentions received from other channels in the network. */
 	cited: number;

@@ -34,6 +34,8 @@ export interface SourceRow {
 	isSpread: boolean | null;
 	/** Latest subscriber count from the profile crawl (only some endpoints return it). */
 	subscribers?: number | null;
+	/** False for channels known only from links, outside the catalogue (network only). */
+	tracked?: boolean | null;
 	destinationName?: string | null;
 	accountName?: string | null;
 	/** Editors' primary category and official mark; null leaves it to the suggestion. */

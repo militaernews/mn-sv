@@ -174,6 +174,22 @@ describe('buildNetworkView', () => {
 		expect(view.edges).toContainEqual([1, 999, 1, 10]);
 	});
 
+	test('link-only channels appear untracked', () => {
+		const rows = [row(1), row(2, { isActive: false, tracked: false })];
+		const graph: NetworkGraph = {
+			channels: rows,
+			edges: [{ citing_id: 1, cited_id: 2, weight: 6 }],
+			stats: [],
+			signals: []
+		};
+		const view = buildNetworkView(buildIndex(rows, graph));
+		const node = view.nodes.find((n) => n.id === 2)!;
+		expect(node.tracked).toBe(false);
+		expect(node.inFeeds).toBe(false);
+		// Only the tracked channel counts as active.
+		expect(view.totals.channels).toBe(1);
+	});
+
 	test('groups channels that link a lot into communities with outlines', () => {
 		const rows = Array.from({ length: 8 }, (_, i) => row(i + 1));
 		const edges = [];

@@ -421,12 +421,19 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
         "/newsmix/network" => {
             // Active sources plus the Newsmix output channels: the graph shows the
             // reporting side and where its posts are forwarded to.
-            let channels = all(&state, "select s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
+            let mut channels = all(&state, "select s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
                 s.display_name AS \"displayName\", s.username, s.bias, s.language, s.rating, s.reliability, \
-                p.subscribers \
+                p.subscribers, (s.is_active or s.collect) as tracked \
                 from sources s left join mn_source_profiles p on p.channel_id = s.channel_id \
                 where s.is_active = true \
                    or s.channel_id in (select channel_id from destinations)", vec![]).await?;
+            // Channels outside the catalogue that tracked sources forwarded from or
+            // mentioned: kept so the citation map can show them as untracked.
+            let untracked = all(&state, "select to_channel_id as \"channelId\", max(to_title) as \"channelName\", \
+                max(to_username) as username, false as tracked from mn_source_links \
+                where to_channel_id is not null and to_channel_id not in (select channel_id from sources) \
+                group by 1", vec![]).await?;
+            channels.extend(untracked);
             let edges = insights::edges(&state).await?;
             // Forwards of published posts into the Newsmix channels, per source.
             let routes = all(&state, "select source_channel_id as \"fromId\", destination as \"toId\", \

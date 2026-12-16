@@ -1146,6 +1146,8 @@
 	"nmNetMinWeightValue": "Mindestens {count} je Verbindung",
 	"nmNetNotInFeeds": "Nicht in Newsmix-Feeds",
 	"nmNetNotInFeedsHint": "Wird wegen seiner Verlinkungen mit erfasst, aber in keinen Newsmix-Feed weitergeleitet.",
+	"nmNetUntracked": "Noch nicht erfasst",
+	"nmNetUntrackedHint": "Dieser Kanal ist nicht im Katalog, seine Beiträge werden also nicht gesammelt. Er erscheint, weil erfasste Kanäle von ihm weiterleiten oder ihn erwähnen.",
 	"nmNetForwardsMentions": "{forwards} Weiterleitungen · {mentions} Erwähnungen",
 	"nmNetStatChannels": "Kanäle",
 	"nmNetStatOutside": "{count} außerhalb der Feeds",
