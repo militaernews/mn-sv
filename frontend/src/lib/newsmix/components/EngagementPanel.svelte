@@ -236,6 +236,9 @@
 		</div>
 		<p class="mt-2 text-xs text-base-content/50">
 			{m.nmEngPosts({ count: full(current.posts, locale) })}
+			{#if current.viewsPerPost != null}
+				· {m.nmEngViewsPerPost({ count: full(Math.round(current.viewsPerPost), locale) })}
+			{/if}
 			{#if since}· {m.nmEngSince({ date: dateLabel(since) })}{/if}
 		</p>
 

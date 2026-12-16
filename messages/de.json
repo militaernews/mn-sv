@@ -1382,6 +1382,7 @@
 	"nmEngChange": "{change} gegenüber den {days} Tagen davor",
 	"nmEngNoChange": "Noch kein früherer Zeitraum zum Vergleich",
 	"nmEngPosts": "{count} Beiträge",
+	"nmEngViewsPerPost": "{count} Aufrufe pro Beitrag",
 	"nmEngNoData": "Für diesen Kanal ist noch keine Interaktion gemessen.",
 	"nmEngSince": "Erfasst seit {date}",
 	"nmEngCollecting24": "Die Erfassung hat gerade begonnen; erste Werte erscheinen etwa einen Tag nach Veröffentlichung eines Beitrags.",

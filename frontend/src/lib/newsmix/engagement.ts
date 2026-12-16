@@ -23,6 +23,8 @@ export interface EngagementFigures {
 	err: number | null;
 	err24: number | null;
 	er: number | null;
+	/** Mean lifetime views per post in the window; set where the daily series is at hand. */
+	viewsPerPost?: number | null;
 }
 
 export interface EngagementPoint extends EngagementFigures {
@@ -57,11 +59,13 @@ function reach(days: EngagementDay[], pick: (day: EngagementDay) => [number, num
 export function figures(days: EngagementDay[]): EngagementFigures {
 	const views = days.reduce((sum, day) => sum + day.views, 0);
 	const interactions = days.reduce((sum, day) => sum + day.interactions, 0);
+	const posts = days.reduce((sum, day) => sum + day.posts, 0);
 	return {
-		posts: days.reduce((sum, day) => sum + day.posts, 0),
+		posts,
 		err: reach(days, (day) => [day.viewed, day.views]),
 		err24: reach(days, (day) => [day.sampled24, day.views24]),
-		er: views > 0 ? (interactions / views) * 100 : null
+		er: views > 0 ? (interactions / views) * 100 : null,
+		viewsPerPost: posts > 0 ? views / posts : null
 	};
 }
 

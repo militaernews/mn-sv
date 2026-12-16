@@ -40,10 +40,11 @@ describe('newsmix engagement figures', () => {
 		expect(result.err).toBeCloseTo(80 / 3);
 		expect(result.er).toBeCloseTo((15 / 1100) * 100);
 		expect(result.err24).toBeNull();
+		expect(result.viewsPerPost).toBeCloseTo(1100 / 3);
 	});
 
 	test('missing audiences and empty days give null, never NaN', () => {
-		expect(figures([])).toEqual({ posts: 0, err: null, err24: null, er: null });
+		expect(figures([])).toEqual({ posts: 0, err: null, err24: null, er: null, viewsPerPost: null });
 		const result = figures([day('2026-11-02', { subscribers: null, views: 0, viewed: 0 })]);
 		expect(result.err).toBeNull();
 		expect(result.er).toBeNull();

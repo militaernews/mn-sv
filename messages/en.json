@@ -1382,6 +1382,7 @@
 	"nmEngChange": "{change} vs the previous {days} days",
 	"nmEngNoChange": "No earlier period to compare yet",
 	"nmEngPosts": "{count} posts",
+	"nmEngViewsPerPost": "{count} views per post",
 	"nmEngNoData": "No engagement measured for this channel yet.",
 	"nmEngSince": "Collected since {date}",
 	"nmEngCollecting24": "Collection has just started; the first values appear about a day after a post is published.",
