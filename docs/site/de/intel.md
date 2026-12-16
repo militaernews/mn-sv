@@ -27,3 +27,23 @@ Die Liste zeigt die Kanäle mit den meisten gesammelten Beiträgen, wahlweise de
 
 > [!NOTE]
 > Ist der Datendienst nicht erreichbar, zeigt Intel die Karte ohne Zahlen statt einer Fehlerseite.
+
+## Der MNPX Power Index
+
+Jede Länderseite zeigt einen **MNPX**-Wert (MilitärNews Power Index): eine 0-100-Zusammenfassung veröffentlichter Macht-Kennzahlen, keine Messung der Stärke eines Landes. Neun Säulen werden gegen absolute Anker bewertet und gewichtet:
+
+| Säule                 | Gewicht | Aus                                             |
+| --------------------- | ------: | ----------------------------------------------- |
+| Verteidigungsausgaben |     22% | SIPRI-Militärausgaben, Mrd. USD, Wurzel-Skala   |
+| Truppenstärke         |      8% | Aktives Personal, gekappt bei zwei Millionen    |
+| Waffenexporte         |     12% | Anteil am Welthandel, USA = 42%                 |
+| Technologie           |     12% | Rubrik: volles Spektrum, breit, Nischen, Käufer |
+| Wirtschaft            |     15% | BIP in Bio. USD, Wurzel-Skala                   |
+| Haushaltslage         |     10% | Staatsverschuldung und Handelsbilanz            |
+| Gesellschaft          |      6% | Einkommensungleichheit (Gini)                   |
+| Pressefreiheit        |      6% | Pressefreiheits-Wert                            |
+| Strategische Lage     |      9% | Rubrik: Allianz, Stützpunkte und Nuklearstatus  |
+
+Ausgaben, Exporte und europäisches Personal stammen von SIPRI und dem IISS Military Balance; BIP, Schulden, Handel, Ungleichheit, Pressefreiheit, Personal außerhalb Europas und die beiden Rubriken sind Schätzungen. Fehlt eine Säule, entfällt sie und ihr Gewicht verteilt sich auf die übrigen - ein Land mit weniger bekannten Werten wird also auf weniger Säulen bewertet.
+
+Der Wert sagt ehrlich, was er ist: Ausgaben sind keine Fähigkeit, die Rubriken sind Einschätzung, und Bereitschaft, Bestände und Durchhaltefähigkeit fehlen in jeder Quelle. MNPX ist als Größenordnung zu lesen - und als Vergleich vieler Länder auf derselben Formel, nicht als Urteil.

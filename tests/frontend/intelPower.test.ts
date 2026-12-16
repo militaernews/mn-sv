@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { POWER_DATA, POWER_WEIGHTS, pillarScores, powerIndex } from '#lib/intel/power.js';
+import {
+	POWER_DATA,
+	POWER_WEIGHTS,
+	pillarScores,
+	powerIndex,
+	powerSensitivity
+} from '#lib/intel/power.js';
 
 describe('MNPX power index', () => {
 	test('weights add up to one', () => {
@@ -105,6 +111,49 @@ describe('MNPX power index', () => {
 
 	test('region codes are case-insensitive', () => {
 		expect(powerIndex('de')!.score).toBe(powerIndex('DE')!.score);
+	});
+
+	test('every anchor saturates at 100 instead of overshooting', () => {
+		const huge = pillarScores({
+			spend: 5000,
+			personnel: 9_000_000,
+			exports: 90,
+			tech: 180,
+			gdp: 120,
+			strategy: 140,
+			debt: -50,
+			trade: 30,
+			gini: -5,
+			press: 130
+		});
+		for (const value of Object.values(huge)) expect(value).toBeLessThanOrEqual(100);
+		expect(huge.outlays).toBe(100);
+		expect(huge.economy).toBe(100);
+		expect(huge.tech).toBe(100);
+		expect(huge.strategy).toBe(100);
+		expect(huge.press).toBe(100);
+		const broken = pillarScores({
+			spend: Number.NaN,
+			personnel: -1,
+			exports: -5,
+			tech: Number.POSITIVE_INFINITY,
+			gdp: Number.NaN,
+			strategy: -10
+		});
+		expect(broken.outlays).toBe(0);
+		expect(broken.economy).toBe(0);
+		expect(broken.exports).toBe(0);
+		expect(broken.forces).toBe(0);
+		expect(broken.strategy).toBe(0);
+	});
+
+	test('the weight sensitivity band brackets the score and is deterministic', () => {
+		const score = powerIndex('DE')!.score;
+		const band = powerSensitivity('DE')!;
+		expect(band.low).toBeLessThanOrEqual(score);
+		expect(band.high).toBeGreaterThanOrEqual(score);
+		expect(band).toEqual(powerSensitivity('DE'));
+		expect(powerSensitivity('XY')).toBeNull();
 	});
 
 	test('every recorded country scores between 0 and 100', () => {

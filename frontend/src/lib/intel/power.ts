@@ -307,17 +307,20 @@ export interface PowerResult {
 	pillars: Partial<Record<PowerPillar, number>>;
 }
 
-const clamp = (value: number) => Math.min(100, Math.max(0, value));
+const clamp = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0);
 
-/** The pillar scores for one country, each 0-100 against fixed anchors. */
+/** A square-root scale against an absolute anchor, saturated at 100. */
+const root = (value: number, anchor: number) => clamp(100 * Math.sqrt(Math.max(0, value) / anchor));
+
+/** The pillar scores for one country, each clamped to 0-100 against fixed anchors. */
 export function pillarScores(figures: PowerFigures): Partial<Record<PowerPillar, number>> {
 	const scores: Partial<Record<PowerPillar, number>> = {
-		outlays: 100 * Math.sqrt(figures.spend / 1000),
-		forces: 100 * Math.min(1, figures.personnel / 2_000_000),
-		exports: 100 * (figures.exports / 42),
-		tech: figures.tech,
-		economy: 100 * Math.sqrt(figures.gdp / 30),
-		strategy: figures.strategy
+		outlays: root(figures.spend, 1000),
+		forces: clamp(100 * Math.min(1, figures.personnel / 2_000_000)),
+		exports: clamp(100 * (figures.exports / 42)),
+		tech: clamp(figures.tech),
+		economy: root(figures.gdp, 30),
+		strategy: clamp(figures.strategy)
 	};
 	// Fiscal health: no debt is 100, 100% of GDP is 0; a surplus earns up to 100.
 	if (figures.debt != null || figures.trade != null) {
@@ -330,6 +333,38 @@ export function pillarScores(figures: PowerFigures): Partial<Record<PowerPillar,
 	if (figures.gini != null) scores.society = clamp(100 - figures.gini * 2);
 	if (figures.press != null) scores.press = clamp(figures.press);
 	return scores;
+}
+
+/** The 5-95% band of a country's score when every pillar weight is perturbed
+ * by up to ±`spread` (seeded, so the same country always gives the same band).
+ * It says how much of the ranking rests on the choice of weights. */
+export function powerSensitivity(
+	region: string,
+	rounds = 200,
+	spread = 0.25
+): { low: number; high: number } | null {
+	const result = powerIndex(region);
+	if (!result) return null;
+	const keys = Object.keys(result.pillars) as PowerPillar[];
+	let seed = 20261216;
+	// A tiny LCG: deterministic without depending on the host's Math.random.
+	const random = () => {
+		seed = (seed * 1664525 + 1013904223) % 4294967296;
+		return seed / 4294967296;
+	};
+	const scores: number[] = [];
+	for (let round = 0; round < rounds; round++) {
+		const factors = new Map(keys.map((key) => [key, 1 - spread + random() * 2 * spread]));
+		const weight = keys.reduce((sum, key) => sum + POWER_WEIGHTS[key] * factors.get(key)!, 0);
+		const total = keys.reduce(
+			(sum, key) => sum + result.pillars[key]! * POWER_WEIGHTS[key] * factors.get(key)!,
+			0
+		);
+		scores.push(total / weight);
+	}
+	scores.sort((a, b) => a - b);
+	const at = (q: number) => Math.round(scores[Math.floor(q * rounds)] * 10) / 10;
+	return { low: at(0.05), high: at(0.95) };
 }
 
 /** The weighted MNPX for a country, or null when no figures are recorded for it. */

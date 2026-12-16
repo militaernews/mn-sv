@@ -4,6 +4,7 @@
 	import IconShare from '~icons/lucide/share-2';
 	import IconCheck from '~icons/lucide/check';
 	import IconShield from '~icons/lucide/shield';
+	import IconInfo from '~icons/lucide/info';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -255,9 +256,18 @@
 			<h2 id="country-power" class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
 				{m.intelPowerTitle()}
 			</h2>
-			{#if power}<span class="text-lg font-extrabold text-[var(--strong)] tabular-nums"
-					>{power.score.toFixed(1)}</span
-				>{/if}
+			<div class="flex items-center gap-2">
+				{#if power}<span class="text-lg font-extrabold text-[var(--strong)] tabular-nums"
+						>{power.score.toFixed(1)}</span
+					>{/if}
+				<a
+					href="/docs/intel#{m.intelPowerAnchor()}"
+					class="inline-flex items-center gap-1 rounded-full border border-[var(--line)] px-2 py-0.5 text-[11px] font-semibold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+				>
+					<IconInfo class="size-3" aria-hidden="true" />
+					{m.intelPowerDocs()}
+				</a>
+			</div>
 		</div>
 		{#if power}
 			<ul class="mt-2 grid gap-1.5 sm:grid-cols-2">

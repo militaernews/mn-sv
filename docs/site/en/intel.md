@@ -27,3 +27,23 @@ The feed lists the channels behind the most collected posts, either for the last
 
 > [!NOTE]
 > When the data service cannot be reached, Intel shows the map without figures instead of an error page.
+
+## The MNPX power index
+
+Every country page shows a **MNPX** score (MilitärNews Power Index): a 0-100 composite of published hard-power figures, not a measurement of a country's strength. Nine pillars are scored against absolute anchors and weighted:
+
+| Pillar             | Weight | From                                               |
+| ------------------ | -----: | -------------------------------------------------- |
+| Defence outlays    |    22% | SIPRI military spending, USD bn, square-root scale |
+| Force size         |     8% | Active personnel, capped at two million            |
+| Arms exports       |    12% | Share of global exports, US = 42%                  |
+| Technology         |    12% | Rubric: full-spectrum, broad, niches, buyer        |
+| Economy            |    15% | GDP in USD trn, square-root scale                  |
+| Fiscal health      |    10% | Government debt and trade balance                  |
+| Society            |     6% | Income inequality (Gini)                           |
+| Press freedom      |     6% | Press-freedom score                                |
+| Strategic position |     9% | Rubric: alliance, basing and nuclear posture       |
+
+Spending, exports and European personnel come from SIPRI and the IISS Military Balance; GDP, debt, trade, inequality, press freedom, non-European personnel and the two rubrics are estimates. A pillar without figures is left out and its weight is shared among the rest, so a country with fewer known figures is scored on fewer pillars - compare scores within a country's own record with that in mind.
+
+The score is honest about what it is: spending is not capability, the rubrics are judgement, and readiness, stocks and sustainment are missing from every source. Treat MNPX as an order of magnitude and a way to compare countries on the same formula, not as a verdict.
