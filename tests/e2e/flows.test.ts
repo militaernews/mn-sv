@@ -811,7 +811,8 @@ describe('role changes', () => {
 	test('a purchased pass survives without any stored role', async () => {
 		const response = await request('/api/me', { headers: { cookie: cookie('max', 303) } });
 		expect(await response.json()).toMatchObject({ role: 'max' });
-		expect(response.headers.get('set-cookie')).toBeNull();
+		// The session may be renewed (sliding expiry), but the purchased pass is untouched.
+		expect(response.headers.get('set-cookie') ?? '').not.toContain('mn-access');
 	});
 });
 
