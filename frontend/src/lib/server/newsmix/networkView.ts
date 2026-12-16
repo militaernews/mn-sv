@@ -14,10 +14,13 @@ import type {
 	NetworkNode,
 	NetworkView
 } from '#lib/newsmix/types.js';
-import type { ChannelIndex } from './channels.js';
+import { fold } from '#lib/newsmix/query.js';
+import type { ChannelIndex, IndexEntry } from './channels.js';
 
 /** Largest number of channels and links sent to the browser. */
 export const MAX_NODES = 160;
+/** Slots kept for channels known only from links, out of MAX_NODES. */
+export const MAX_UNTRACKED = 24;
 export const MAX_EDGES = 900;
 /** Sources outside the Newsmix feeds need at least this many forwards and
  * mentions with feed sources to be shown. */
@@ -76,6 +79,38 @@ export function influence(ids: number[], links: Link[], damping = 0.85, rounds =
 /** Build the view from the channel index. Pure apart from the inputs; avatars
  * are left null for the caller to fill in. */
 export function buildNetworkView(index: ChannelIndex): NetworkView {
+	// Channels outside the catalogue (known only from links) are not in the
+	// index; they get a minimal entry so the map can still draw them.
+	const extra: IndexEntry[] = [];
+	for (const row of index.graph.channels) {
+		const channelId = Number(row.channelId);
+		if (!Number.isFinite(channelId) || index.byId.has(channelId)) continue;
+		const name = (row.displayName || row.channelName || String(channelId)).trim();
+		const username = row.username?.trim().replace(/^@/, '') || null;
+		extra.push({
+			row,
+			summary: {
+				channelId,
+				name,
+				username,
+				region: null,
+				regions: [],
+				language: null,
+				category: null,
+				official: false,
+				cited: 0,
+				posts: 0,
+				subscribers: null
+			},
+			avatarFileId: null,
+			title: fold(`${name} ${username ?? ''}`),
+			haystack: fold(`${name} ${username ?? ''} ${channelId}`)
+		});
+	}
+	const entries = extra.length ? [...index.entries, ...extra] : index.entries;
+	const entryById = new Map(index.byId);
+	for (const entry of extra) entryById.set(entry.summary.channelId, entry);
+
 	// Channels the collector actually tracks; link-only channels are not in
 	// this set even though they are drawn.
 	const active = new Set(
@@ -105,7 +140,7 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 		(index.graph.signals ?? []).map((signal) => [Number(signal.channelId), signal])
 	);
 	const isActive = (id: number) =>
-		active.has(id) || (index.byId.get(id)?.row.isActive ?? false) === true;
+		active.has(id) || (entryById.get(id)?.row.isActive ?? false) === true;
 
 	const cited = new Map<number, number>();
 	const citing = new Map<number, number>();
@@ -121,25 +156,34 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 	// Channels taking part: linked feed sources, plus sources outside the feeds
 	// with a meaningful number of links to feed sources. Ranked by how linked
 	// and active they are; outside sources count half.
-	const candidates = index.entries.filter((entry) => {
+	const candidates = entries.filter((entry) => {
 		const id = entry.summary.channelId;
 		if (destinations.has(id)) return true;
 		if (!cited.has(id) && !citing.has(id)) return false;
 		return isActive(id) || (withFeeds.get(id) ?? 0) >= MIN_OUTSIDE_WEIGHT;
 	});
+	// Link-only channels are ranked like tracked ones: they are the periphery
+	// the map exists to show, and the node cap is the real limit.
 	const rankOf = (id: number, posts: number) =>
 		((cited.get(id) ?? 0) * 3 + (citing.get(id) ?? 0) + Math.log1p(posts)) *
-		(isActive(id) ? 1 : 0.5);
-	const ranked = candidates
-		.sort(
-			(a, b) =>
-				Number(destinations.has(b.summary.channelId)) -
-					Number(destinations.has(a.summary.channelId)) ||
-				rankOf(b.summary.channelId, b.summary.posts) -
-					rankOf(a.summary.channelId, a.summary.posts) ||
-				a.summary.channelId - b.summary.channelId
-		)
-		.slice(0, MAX_NODES);
+		(isActive(id) || entryById.get(id)?.row.tracked === false ? 1 : 0.5);
+	const sorted = candidates.sort(
+		(a, b) =>
+			Number(destinations.has(b.summary.channelId)) -
+				Number(destinations.has(a.summary.channelId)) ||
+			rankOf(b.summary.channelId, b.summary.posts) - rankOf(a.summary.channelId, a.summary.posts) ||
+			a.summary.channelId - b.summary.channelId
+	);
+	// Reserve slots for link-only channels, so the node cap cannot squeeze the
+	// untracked periphery out entirely.
+	const isLinkOnly = (entry: IndexEntry) =>
+		!destinations.has(entry.summary.channelId) && entry.row.tracked === false;
+	const reserved = sorted.filter(isLinkOnly).slice(0, MAX_UNTRACKED);
+	const reservedIds = new Set(reserved.map((entry) => entry.summary.channelId));
+	const ranked = [
+		...reserved,
+		...sorted.filter((entry) => !reservedIds.has(entry.summary.channelId))
+	].slice(0, MAX_NODES);
 	const ranks = new Set(ranked.map((entry) => entry.summary.channelId));
 	const kept = links
 		.filter((link) => ranks.has(link.from) && ranks.has(link.to))
@@ -170,7 +214,7 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 	const subscribers = new Map(
 		ids.map((id) => [
 			id,
-			index.byId.get(id)?.summary.subscribers ?? rates(signals.get(id))?.subscribers ?? null
+			entryById.get(id)?.summary.subscribers ?? rates(signals.get(id))?.subscribers ?? null
 		])
 	);
 	const maxSubscribers = Math.max(0, ...[...subscribers.values()].map((value) => value ?? 0));
