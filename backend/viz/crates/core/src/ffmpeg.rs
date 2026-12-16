@@ -12,7 +12,17 @@ use tokio::time::timeout;
 pub const MAX_FRAMES_PER_VIDEO: usize = 40;
 
 const SCENE_THRESHOLD: &str = "0.3";
+/// Seconds between the extra frames taken where a stretch of video has no cut,
+/// so a still from a talking-head video can still find its video. Bounded by the
+/// same frame cap as the scene frames.
+pub const FRAME_INTERVAL_SECS: u64 = 90;
 const MAX_FRAME_WIDTH: u32 = 720;
+
+/// The ffmpeg `select` expression: the first frame, every scene cut, and at
+/// least one frame every `interval_secs` in between.
+fn select_expression(scene_threshold: &str, interval_secs: u64) -> String {
+    format!("eq(n,0)+gt(scene,{scene_threshold})+gte(t-prev_selected_t,{interval_secs})")
+}
 
 /// Extracts the first frame plus every scene-change frame (capped at `max_frames`) as PNG
 /// bytes with their offset in milliseconds. Frames are written to a fresh temp dir that is
@@ -34,8 +44,12 @@ pub async fn extract_scene_frames(
     }
 
     let out_dir = tempfile::tempdir()?;
-    // Frame 0 is always selected, otherwise a video without cuts would yield nothing.
-    let filter = format!("select='eq(n,0)+gt(scene,{SCENE_THRESHOLD})',scale='min({MAX_FRAME_WIDTH},iw)':-1,showinfo");
+    // Frame 0 is always selected, otherwise a video without cuts would yield
+    // nothing; the interval catches long uncut stretches.
+    let filter = format!(
+        "select='{}',scale='min({MAX_FRAME_WIDTH},iw)':-1,showinfo",
+        select_expression(SCENE_THRESHOLD, FRAME_INTERVAL_SECS)
+    );
     let output = Command::new(ffmpeg_bin)
         .arg("-nostdin")
         .arg("-hide_banner")
@@ -106,6 +120,11 @@ fn parse_showinfo_offsets(stderr: &str) -> Vec<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn selects_scene_cuts_and_an_interval() {
+        assert_eq!(select_expression("0.3", 90), "eq(n,0)+gt(scene,0.3)+gte(t-prev_selected_t,90)");
+    }
 
     #[test]
     fn parses_showinfo_lines() {

@@ -5,7 +5,7 @@ the earliest post of that media in an origin channel and in a backup channel.
 
 | Crate | Binary | Purpose |
 |---|---|---|
-| `crates/core` (`viz-core`) | – | CLIP ONNX embeddings, dhash + BK-tree, ffmpeg scene frames, S3 thumbnails, Qdrant, Postgres (migrations in `migrations/`) |
+| `crates/core` (`viz-core`) | – | CLIP ONNX embeddings, dhash + BK-tree, ffmpeg frames (scene cuts plus one every 90 s), S3 thumbnails, Qdrant, Postgres (migrations in `migrations/`) |
 | `crates/ingest` (`viz-ingest`) | `ingest` | Telegram (MTProto via grammers) watcher and backfill |
 | `crates/api` (`viz-api`) | `api` | axum search API used by viz-sv |
 
@@ -35,7 +35,7 @@ cargo run --release --bin ingest -- --import-legacy memes    # one-off: old viz-
 Log in from a residential connection: Telegram often silently withholds login codes for
 datacenter IPs. Copy the session file to the server afterwards; treat it like a password.
 
-Every photo, and every scene-change frame of a video (max 40), becomes a `media_items` row
+Every photo, and the frames of a video -- scene changes plus at least one frame every 90 s, max 40 -- becomes a `media_items` row
 (deduplicated by dhash + frame offset) with a CLIP vector in Qdrant and a WebP thumbnail in S3.
 Each post it appears in is a `media_sightings` row. Failures land in `failed_items`.
 

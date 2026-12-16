@@ -36,12 +36,16 @@ pub async fn search_image(
     .map_err(ApiError::from_media)?;
 
     let mut ranked = Ranked::default();
+    let mut exact = false;
     for (item_id, distance) in state.hash_index.read().await.find(dhash, params.max_distance()) {
+        exact |= distance == 0;
         ranked.add(item_id, hash::similarity(distance));
     }
     restrict(&state, &mut ranked, collection).await?;
-    // Near-duplicates win outright; semantic neighbours only when nothing matched by hash.
-    if ranked.is_empty() {
+    // An exact hash match is the best possible answer and needs no embedding.
+    // A looser match is merged with semantic neighbours, so a re-encoded or
+    // re-cropped still from a video still finds the video.
+    if !exact {
         let vision = Arc::clone(&state.vision);
         let vector = tokio::task::spawn_blocking(move || vision.embed(&img)).await??;
         add_vector_hits(&state, vector, &mut ranked, collection).await?;
