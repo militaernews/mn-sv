@@ -157,6 +157,26 @@ pub fn looks_german(text: &str) -> bool {
     umlauts >= 2 && german >= english && german >= 1
 }
 
+/// Providers that translate HTML wrap plain text in `<body>` tags
+/// (LibreTranslate answers `format=html` requests that way); drop the wrapper
+/// so it never reaches the destination as visible markup.
+fn unwrap_html(candidate: &str) -> String {
+    if !candidate.contains("<body") && !candidate.contains("</body>") {
+        return candidate.to_string();
+    }
+    let mut out = String::with_capacity(candidate.len());
+    let mut rest = candidate;
+    while let Some(start) = rest.find("<body") {
+        out.push_str(&rest[..start]);
+        match rest[start..].find('>') {
+            Some(end) => rest = &rest[start + end + 1..],
+            None => break,
+        }
+    }
+    out.push_str(rest);
+    out.replace("</body>", "").trim().to_string()
+}
+
 /// Whether a provider result may be published as the German translation.
 fn acceptable(candidate: &str, source: &str) -> bool {
     let candidate = candidate.trim();
@@ -321,7 +341,7 @@ impl Translator {
                         chars = text.chars().count(),
                         "translated post to German"
                     );
-                    return Ok(candidate.trim().to_string());
+                    return Ok(unwrap_html(candidate.trim()));
                 }
                 Some(_) => failures.push("deepl: unusable result".into()),
                 None => failures.push("deepl: request failed".into()),
@@ -337,7 +357,7 @@ impl Translator {
                     chars = text.chars().count(),
                     "translated post to German"
                 );
-                return Ok(candidate.trim().to_string());
+                return Ok(unwrap_html(candidate.trim()));
             }
             Some(_) => failures.push("google: unusable result".into()),
             None => failures.push("google: request failed".into()),
@@ -351,7 +371,7 @@ impl Translator {
                         chars = text.chars().count(),
                         "translated post to German"
                     );
-                    return Ok(candidate.trim().to_string());
+                    return Ok(unwrap_html(candidate.trim()));
                 }
                 Some(_) => failures.push("libretranslate: unusable result".into()),
                 None => failures.push("libretranslate: request failed".into()),
@@ -366,7 +386,7 @@ impl Translator {
                         chars = text.chars().count(),
                         "translated post to German"
                     );
-                    return Ok(candidate.trim().to_string());
+                    return Ok(unwrap_html(candidate.trim()));
                 }
                 Some(_) => failures.push("openrouter llm: unusable result".into()),
                 None => failures.push("openrouter llm: request failed".into()),
@@ -531,6 +551,24 @@ impl Translator {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn html_body_wrappers_are_dropped() {
+        assert_eq!(unwrap_html("Hallo Welt"), "Hallo Welt");
+        assert_eq!(
+            unwrap_html("<body translator=\"no\">Hallo Welt"),
+            "Hallo Welt"
+        );
+        assert_eq!(
+            unwrap_html("<body><body translator=\"no\">Hallo</body>"),
+            "Hallo"
+        );
+        // The source's own markup is untouched: only body tags are dropped.
+        assert_eq!(
+            unwrap_html("<a href='x'>Hallo</a>"),
+            "<a href='x'>Hallo</a>"
+        );
+    }
 
     #[test]
     fn german_text_is_recognised() {

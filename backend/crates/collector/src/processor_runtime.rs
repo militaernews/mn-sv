@@ -356,7 +356,10 @@ pub fn backup_message(message: &Message) -> Option<BackupMessage> {
         source_channel,
         source_message,
         text: message.text().to_string(),
-        is_caption: message.media().is_some(),
+        // A web page preview is not media: a text post with a link must still
+        // be sent as text (with its translated caption), not copied as media.
+        is_caption: matches!(message.media(), Some(media)
+            if !matches!(media, grammers_client::media::Media::WebPage(_))),
         reply_to: message.reply_to_message_id(),
         album_ids: Vec::new(),
         // grammers does not expose giveaways yet.
