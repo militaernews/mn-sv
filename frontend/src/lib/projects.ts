@@ -241,30 +241,30 @@ export const PROJECTS: Project[] = [
 			de: {
 				name: 'Viz',
 				audience: 'Für die Redaktion',
-				tagline: 'Wo ist dieses Bild zuerst aufgetaucht?',
+				tagline: 'Die einzige Reverse-Bildsuche auf Telegram, die wirklich funktioniert',
 				description:
-					'Lade ein Foto hoch oder beschreibe es in Worten: Viz durchsucht die Kanäle und zeigt den frühesten Beitrag mit diesem Bild, mit Vorschau und Link zum Post. So lässt sich die Herkunft eines Bildes in Sekunden prüfen.',
+					'Lade ein Foto hoch oder beschreibe es in Worten: Viz durchsucht die Kanäle und zeigt den frühesten Beitrag mit diesem Bild – und verfolgt die Quelle, wie Bild und Video von Kanal zu Kanal weiterwandern. So lässt sich die Herkunft eines Bildes in Sekunden prüfen.',
 				features: [
 					'Findet auch zugeschnittene und neu komprimierte Kopien',
 					'Suche per Foto oder per Beschreibung',
 					'Durchsucht die gesamte Geschichte der Kanäle',
-					'Neue Beiträge sind sofort auffindbar'
+					'Quellenverfolgung: wie Bilder und Videos sich verbreiten'
 				],
 				cta: 'Viz öffnen'
 			},
 			en: {
 				name: 'Viz',
 				audience: 'For editors',
-				tagline: 'Where did this picture show up first?',
+				tagline: 'The only reverse image search on Telegram that actually works',
 				description:
-					'Upload a photo or describe it in words: Viz searches the channels and shows the earliest post with that picture, with a preview and a link to the post. Checking where a picture comes from takes seconds.',
+					'Upload a photo or describe it in words: Viz searches the channels and shows the earliest post with that picture – and traces the source of how an image or video spread from channel to channel. Checking where a picture comes from takes seconds.',
 				features: [
 					'Also finds cropped and re-compressed copies',
 					'Search by photo or by description',
 					'Covers the channels’ whole history',
-					'New posts are searchable right away'
+					'Source trace: how images and videos spread'
 				],
-				cta: 'Open viz'
+				cta: 'Open Viz'
 			}
 		}
 	},
