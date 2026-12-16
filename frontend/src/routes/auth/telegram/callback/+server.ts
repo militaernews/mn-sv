@@ -11,7 +11,21 @@ export async function GET({ url, cookies, request }) {
 	const next = safeNext(cookies.get('mn-next'));
 	cookies.delete('mn-next', { path: '/' });
 	const user = verifyTelegramLogin(url.searchParams);
-	if (!user) loginError('telegram', next);
+	if (!user) {
+		// Log which check failed (never the values): the ref alone cannot say
+		// whether the hash was wrong, missing or signed by another bot.
+		const params = url.searchParams;
+		logError('Telegram login could not be verified', new Error('hash or id check failed'), {
+			status: 401,
+			detail: {
+				hasHash: params.has('hash'),
+				hasId: params.has('id'),
+				keys: [...new Set(params.keys())].sort(),
+				botTokenConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN)
+			}
+		});
+		loginError('telegram', next);
+	}
 	createSession(cookies, user);
 	try {
 		await issueRoleAccess(cookies, user);
