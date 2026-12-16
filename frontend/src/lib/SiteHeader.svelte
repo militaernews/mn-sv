@@ -10,7 +10,6 @@
 	import IconMenu from '~icons/lucide/menu';
 	import IconSettings from '~icons/lucide/settings';
 	import IconShield from '~icons/lucide/shield';
-	import IconSearch from '~icons/lucide/search';
 	import IconUser from '~icons/lucide/user-round';
 	import IconX from '~icons/lucide/x';
 	import { m } from './paraglide/messages.js';
@@ -197,16 +196,6 @@
 					>
 						<IconUser class="size-4" aria-hidden="true" />
 					</a>
-				{:else}
-					<button
-						type="button"
-						class="icon-button grid"
-						title={m.cmdPalette() + ' (Ctrl+K)'}
-						aria-label={m.cmdPalette()}
-						onclick={() => window.dispatchEvent(new Event('open-command-palette'))}
-					>
-						<IconSearch class="size-4" aria-hidden="true" />
-					</button>
 				{/if}
 				{#if viewer.isAdmin}
 					<a
@@ -231,7 +220,7 @@
 				{#if !viewer.signedIn}
 					<a
 						href="/login"
-						class="hidden items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110 sm:flex"
+						class="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110"
 					>
 						<IconUser class="size-4" aria-hidden="true" />
 						{m.navLogin()}
