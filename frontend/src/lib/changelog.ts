@@ -56,6 +56,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The framing research paper is deeper: every association now carries an interval, a corrected test and an effect size, with a regression that holds year, length and media kind constant and an audit of what the markers really detect'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The framing paper also measures sentiment now: a lexicon induced from the corpus itself, validated before use, linking the most positive posts to higher reaction rates but not higher forward rates'
 			}
 		]
 	},
