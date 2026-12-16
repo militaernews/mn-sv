@@ -37,8 +37,11 @@ pub struct ChannelInput {
 }
 
 /// Longest post excerpt sent; the sample fits small free models.
-pub const POST_CHARS: usize = 400;
-pub const MAX_POSTS: usize = 25;
+pub const POST_CHARS: usize = 320;
+/// More prior messages per channel than a single request could hold at full
+/// length: the daily request allowance is the scarce resource, so one request
+/// should carry as much evidence as the small models can take.
+pub const MAX_POSTS: usize = 40;
 
 pub const PROFILE_SYSTEM: &str = "You assess Telegram channels for a news monitoring site that tracks \
 the war in Ukraine and other conflicts. Judge only from the information given. Answer with one JSON \
