@@ -15,7 +15,7 @@ APPS = [
     {
         "id": "newsmix",
         "name": "Newsmix",
-        "logo": IMGS / "newsmix.webp",
+        "logo": IMGS / "newsmix.svg",
         "audience": "Für die Redaktion",
         "tagline": "Hunderte Nachrichtenkanäle, ein Feed je Region",
         "features": [
@@ -30,7 +30,7 @@ APPS = [
     {
         "id": "viz",
         "name": "viz",
-        "logo": IMGS / "viz.webp",
+        "logo": IMGS / "viz.svg",
         "audience": "Für die Redaktion",
         "tagline": "Wo ist dieses Bild zuerst aufgetaucht?",
         "features": [
@@ -41,6 +41,22 @@ APPS = [
         ],
         "path": "/viz",
         "cta": "viz öffnen",
+    },
+    {
+        "id": "viz-newsmix",
+        "name": "Viz + Newsmix",
+        "logo": IMGS / "viz.svg",
+        "extra_logo": IMGS / "newsmix.svg",
+        "audience": "Für die Redaktion",
+        "tagline": "Wo das Bild herkommt, wo die Meldung ankommt",
+        "features": [
+            "Reverse-Bildsuche nach Foto oder Beschreibung",
+            "Hunderte Nachrichtenkanäle, ein Feed je Region",
+            "Meldungen auf Deutsch, Minuten nach dem Original",
+            "Jede Quelle mit Einordnung auf einen Blick",
+        ],
+        "path": "/tools",
+        "cta": "Beide öffnen",
     },
     {
         "id": "geo",
@@ -104,9 +120,6 @@ APPS = [
     },
 ]
 
-# The viz app has no radar SVG of its own yet; reuse the Viz wordmark artwork.
-VIZ_LOGO_FALLBACK = IMGS / "viz.webp"
-
 TEMPLATE = """<!doctype html>
 <html lang="de">
 <head>
@@ -169,6 +182,10 @@ TEMPLATE = """<!doctype html>
     background: rgba(6,20,42,.55); border: 1px solid rgba(95,208,255,.22);
   }}
   .icon-wrap img, .icon-wrap svg {{ width: 218px; height: 218px; display: block; border-radius: 50%; }}
+  .icon-pair {{ display: flex; align-items: center; justify-content: center; gap: 26px; }}
+  .icon-pair .icon-wrap {{ width: 186px; height: 186px; margin: 0; }}
+  .icon-pair .icon-wrap img, .icon-pair .icon-wrap svg {{ width: 158px; height: 158px; }}
+  .icon-pair .plus {{ font-size: 54px; font-weight: 900; color: #2ec5ff; text-shadow: 0 0 24px rgba(46,197,255,.5); }}
   .audience {{
     margin-top: 34px; display: inline-block; padding: 9px 22px; border-radius: 999px;
     background: rgba(46,197,255,.10); border: 1px solid rgba(46,197,255,.35);
@@ -178,6 +195,7 @@ TEMPLATE = """<!doctype html>
     margin-top: 18px; font-size: 104px; line-height: 1.02; font-weight: 900;
     letter-spacing: -.04em; color: #f2fbff; text-shadow: 0 8px 40px rgba(0,0,0,.45);
   }}
+  .name.compact {{ font-size: 84px; }}
   .tagline {{
     margin: 18px auto 0; max-width: 860px; font-size: 34px; line-height: 1.25;
     font-weight: 650; color: #2ec5ff;
@@ -227,9 +245,9 @@ TEMPLATE = """<!doctype html>
     <div class="rule"></div>
 
     <div class="hero">
-      <div class="icon-wrap">{logo}</div>
+      {icon}
       <div class="audience">{audience}</div>
-      <div class="name">{name}</div>
+      <div class="name{compact}">{name}</div>
       <p class="tagline">{tagline}</p>
     </div>
 
@@ -283,14 +301,28 @@ for app in APPS:
         f'<div class="feature"><span class="check">✓</span><span>{esc(f)}</span></div>'
         for f in app["features"]
     )
+    if app.get("extra_logo"):
+        extra = app["extra_logo"]
+        if not extra.exists():
+            raise SystemExit(f"missing logo: {extra}")
+        icon = (
+            '<div class="icon-pair">'
+            f'<div class="icon-wrap">{logo_html(logo)}</div>'
+            '<div class="plus">+</div>'
+            f'<div class="icon-wrap">{logo_html(extra)}</div>'
+            '</div>'
+        )
+    else:
+        icon = f'<div class="icon-wrap">{logo_html(logo)}</div>'
     html = TEMPLATE.format(
         name=esc(app["name"]),
+        compact=" compact" if app.get("extra_logo") else "",
         audience=esc(app["audience"]),
         tagline=esc(app["tagline"]),
         features=features,
         cta=esc(app["cta"]),
         path=esc(app["path"]),
-        logo=logo_html(logo),
+        icon=icon,
         mark=MARK,
     )
     target = OUT / f"{app['id']}-poster.html"
