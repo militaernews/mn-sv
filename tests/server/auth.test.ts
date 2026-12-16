@@ -24,7 +24,11 @@ test('telegram login callbacks are verified', async () => {
 	const { createHash, createHmac } = await import('node:crypto');
 	const { verifyTelegramLogin } = await import('#lib/server/auth/auth.js');
 	const token = 'test-bot-token';
-	const params = new URLSearchParams({ id: '7', first_name: 'Ana', auth_date: '1' });
+	const params = new URLSearchParams({
+		id: '7',
+		first_name: 'Ana',
+		auth_date: String(Math.floor(Date.now() / 1000))
+	});
 	const check = [...params.entries()]
 		.sort(([a], [b]) => a.localeCompare(b))
 		.map(([k, v]) => `${k}=${v}`)
@@ -35,6 +39,52 @@ test('telegram login callbacks are verified', async () => {
 	expect(verifyTelegramLogin(params)?.sub).toBe('7');
 	params.set('first_name', 'Other');
 	expect(verifyTelegramLogin(params)).toBeNull();
+	delete process.env.TELEGRAM_BOT_TOKEN;
+});
+
+test('a session is renewed only when less than half of it is left', async () => {
+	const { createSession, renewSession, readSession } = await import('#lib/server/auth/auth.js');
+	const store = new Map<string, string>();
+	const cookies = {
+		get: (name: string) => store.get(name),
+		set: (name: string, value: string) => store.set(name, value),
+		delete: (name: string) => store.delete(name)
+	};
+	createSession(cookies as never, { sub: '42', name: 'Ana', provider: 'telegram' });
+	const fresh = readSession(cookies as never)!;
+	expect(renewSession(cookies as never, fresh)).toBe(false);
+	const old = { ...fresh, exp: Date.now() + 5 * 86_400_000 };
+	expect(renewSession(cookies as never, old)).toBe(true);
+	expect(readSession(cookies as never)!.exp).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+});
+
+test('stale telegram logins are refused', async () => {
+	const { createHash, createHmac } = await import('node:crypto');
+	const { verifyTelegramLogin } = await import('#lib/server/auth/auth.js');
+	const token = 'test-bot-token';
+	process.env.TELEGRAM_BOT_TOKEN = token;
+	const old = Math.floor(Date.now() / 1000) - 2 * 86_400;
+	const params = new URLSearchParams({ id: '7', auth_date: String(old) });
+	const check = [...params.entries()]
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([k, v]) => `${k}=${v}`)
+		.join('\n');
+	const secret = createHash('sha256').update(token).digest();
+	params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
+	expect(verifyTelegramLogin(params)).toBeNull();
+	delete process.env.TELEGRAM_BOT_TOKEN;
+});
+
+test('the bot-signed login query verifies (cross-language golden)', async () => {
+	// Built by mn_core::auth::telegram_login_query (Rust) with the token
+	// "test-token": if either side changes the scheme, this fails.
+	const { verifyTelegramLogin } = await import('#lib/server/auth/auth.js');
+	process.env.TELEGRAM_BOT_TOKEN = 'test-token';
+	const params = new URLSearchParams(
+		'auth_date=1797450000&id=123456789&username=test_user&hash=ac81ea1da10a9449fb0eb8bf8c74fc193bf58e217e7190e8eb2c74f421b0f5b1'
+	);
+	expect(verifyTelegramLogin(params, 1797450000 * 1000)?.sub).toBe('123456789');
+	expect(verifyTelegramLogin(params, (1797450000 + 2 * 86_400) * 1000)).toBeNull();
 	delete process.env.TELEGRAM_BOT_TOKEN;
 });
 
@@ -53,9 +103,10 @@ test('telegram logins keep a valid username in the session', async () => {
 		return params;
 	};
 	process.env.TELEGRAM_BOT_TOKEN = token;
-	const named = verifyTelegramLogin(signed({ id: '7', username: 'ana_news', auth_date: '1' }));
+	const fresh = String(Math.floor(Date.now() / 1000));
+	const named = verifyTelegramLogin(signed({ id: '7', username: 'ana_news', auth_date: fresh }));
 	expect(named).toMatchObject({ sub: '7', username: 'ana_news' });
-	const unnamed = verifyTelegramLogin(signed({ id: '7', first_name: 'Ana', auth_date: '1' }));
+	const unnamed = verifyTelegramLogin(signed({ id: '7', first_name: 'Ana', auth_date: fresh }));
 	expect(unnamed?.username).toBeUndefined();
 	delete process.env.TELEGRAM_BOT_TOKEN;
 

@@ -5,7 +5,7 @@
 import { error, type Cookies } from '@sveltejs/kit';
 import { ANONYMOUS, rightsFor, type Right, type Viewer } from '#lib/rights.js';
 import { clearAccess, readAccessCookie, type Access } from './access.js';
-import { clearSession, readSessionCookie, type AuthUser } from './auth.js';
+import { clearSession, readSessionCookie, renewSession, type AuthUser } from './auth.js';
 import { issueRoleAccess } from './identity.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
@@ -44,6 +44,9 @@ export async function resolveViewer(cookies: Cookies): Promise<Viewer> {
 		return ANONYMOUS;
 	}
 	if (stalePass) clearAccess(cookies);
+	// Sliding expiry: an active visitor stays signed in on the web, however
+	// they signed in, without keeping an abandoned session alive forever.
+	renewSession(cookies, session);
 
 	try {
 		access = await issueRoleAccess(cookies, session);

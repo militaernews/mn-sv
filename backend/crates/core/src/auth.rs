@@ -8,6 +8,63 @@ use tracing::warn;
 
 type HmacSha256 = Hmac<Sha256>;
 
+/// Percent-encodes a value for a query string (RFC 3986 unreserved kept).
+fn percent_encode(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
+            out.push(byte as char);
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
+/// The query string Telegram's Login Widget would send for this user, signed
+/// with the bot token (`hash = HMAC-SHA256(SHA256(token), sorted fields)`), so
+/// the bot's browser-login link can carry the same payload the widget does.
+pub fn telegram_login_query(
+    user_id: i64,
+    first_name: Option<&str>,
+    username: Option<&str>,
+    token: &str,
+    auth_date: i64,
+) -> String {
+    use sha2::Digest;
+    let mut fields: Vec<(String, String)> = vec![
+        ("id".to_string(), user_id.to_string()),
+        ("auth_date".to_string(), auth_date.to_string()),
+    ];
+    if let Some(name) = first_name.filter(|name| !name.is_empty()) {
+        fields.push(("first_name".to_string(), name.to_string()));
+    }
+    if let Some(handle) = username.filter(|handle| !handle.is_empty()) {
+        fields.push(("username".to_string(), handle.to_string()));
+    }
+    fields.sort();
+    let data = fields
+        .iter()
+        .map(|(key, value)| format!("{key}={value}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let secret = Sha256::digest(token.as_bytes());
+    let mut mac = HmacSha256::new_from_slice(&secret).expect("hmac accepts any key");
+    mac.update(data.as_bytes());
+    let hash = mac
+        .finalize()
+        .into_bytes()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    let query = fields
+        .iter()
+        .map(|(key, value)| format!("{key}={}", percent_encode(value)))
+        .collect::<Vec<_>>()
+        .join("&");
+    format!("{query}&hash={hash}")
+}
+
 pub fn authorized(authorization: Option<&str>, tokens: &[String]) -> bool {
     let Some(header) = authorization else { return false };
     let Some(supplied) = header.strip_prefix("Bearer ").map(str::trim) else { return false };

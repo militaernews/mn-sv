@@ -49,6 +49,16 @@ export function createSession(cookies: Cookies, user: Omit<AuthUser, 'exp'>) {
 	cookies.set(SESSION_COOKIE, `${body}.${sign(body)}`, cookiesOptions());
 }
 
+/** Re-issues the session cookie with a full lifetime once less than half of
+ * it is left, so an active visitor never gets signed out. Returns whether the
+ * cookie was renewed. */
+export function renewSession(cookies: Cookies, user: AuthUser, now = Date.now()): boolean {
+	if (user.exp - now > (MAX_AGE * 1000) / 2) return false;
+	const { exp: _expired, ...rest } = user;
+	createSession(cookies, rest);
+	return true;
+}
+
 export function verifySession(token: string | undefined | null, now = Date.now()): AuthUser | null {
 	if (!token || !secret()) return null;
 	const [body, signature] = token.split('.');
@@ -113,8 +123,15 @@ export function verifyGoogleState(cookies: Cookies, state: string | null): boole
 	return Boolean(expected && state && expected === state);
 }
 
-/** Verifies a Telegram Login Widget callback with the bot token. */
-export function verifyTelegramLogin(params: URLSearchParams): Omit<AuthUser, 'exp'> | null {
+/** How old a signed login payload may be before it is refused, in seconds. */
+export const LOGIN_MAX_AGE = 86_400;
+
+/** Verifies a Telegram Login Widget callback with the bot token. `now` is in
+ * milliseconds and only overridden in tests. */
+export function verifyTelegramLogin(
+	params: URLSearchParams,
+	now = Date.now()
+): Omit<AuthUser, 'exp'> | null {
 	const token = process.env.TELEGRAM_BOT_TOKEN;
 	const hash = params.get('hash') ?? '';
 	if (!token || !hash) return null;
@@ -129,6 +146,10 @@ export function verifyTelegramLogin(params: URLSearchParams): Omit<AuthUser, 'ex
 	if (expected !== hash) return null;
 	const id = params.get('id');
 	if (!id || !/^\d+$/.test(id)) return null;
+	// A signed payload is a bearer credential: refuse stale ones (a day is
+	// generous for a link sent in chat).
+	const authDate = Number(params.get('auth_date') ?? Number.NaN);
+	if (!Number.isFinite(authDate) || Math.abs(now / 1000 - authDate) > LOGIN_MAX_AGE) return null;
 	const username = telegramUsername(params.get('username'));
 	return {
 		sub: id,

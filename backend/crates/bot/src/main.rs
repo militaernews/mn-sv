@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use anyhow::Result;
-use mn_core::auth::{sign_pass, Pass};
+use mn_core::auth::{sign_pass, telegram_login_query, Pass};
 use mn_core::config::{list, var, var_or};
 use serde_json::{json, Value};
 
@@ -98,6 +98,10 @@ impl Bot {
             })).await;
         }
         let _ = self.call("setMyName", &json!({"name": self.name})).await;
+        let _ = self.call("setMyShortDescription", &json!({"short_description":
+            "Sign in to MilitärNews, redeem gift codes and buy Stars passes."})).await;
+        let _ = self.call("setMyDescription", &json!({"description":
+            "I am the MilitärNews helper. Open the app to sign in with your Telegram account, redeem a gift code or buy a Stars pass. Everything runs on militaernews.vercel.app."})).await;
         let _ = self.call("setChatMenuButton", &json!({
             "menu_button": {"type": "web_app", "text": self.name,
                 "web_app": {"url": format!("{}/auth/webapp", self.site)}}
@@ -180,7 +184,7 @@ impl Bot {
         }
     }
 
-    async fn handle_start(&self, chat: i64, text: &str) -> Result<()> {
+    async fn handle_start(&self, chat: i64, text: &str, from: &Value) -> Result<()> {
         let arg = text.split_whitespace().nth(1).unwrap_or("");
         if let Some(reference) = arg.strip_prefix("report_") {
             let clean: String = reference.chars().take(32).filter(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
@@ -207,14 +211,23 @@ impl Bot {
                 return self.reply(chat, &format!("After paying, open {}/profile and tap “Activate pass”.", self.site), None).await;
             }
         }
+        let name = from.get("first_name").and_then(Value::as_str).unwrap_or("");
+        let username = from.get("username").and_then(Value::as_str);
+        // The Login Widget's payload, signed by the bot itself: the browser
+        // callback verifies it with the same hash the widget would send.
+        let query = telegram_login_query(chat, Some(name), username, &self.token, chrono::Utc::now().timestamp());
+        let browser = format!("{}/auth/telegram/callback?{query}", self.site);
         if arg == "login" || arg == "webapp" {
-            self.reply(chat, "Welcome back. Tap below to open MilitärNews inside Telegram, signed in with your Telegram account.",
-                Some(self.webapp_button("🔐 Open MilitärNews WebApp", &format!("{}/auth/webapp", self.site)))).await?;
-            return self.reply(chat, "Prefer a browser window? Sign in with Telegram:",
-                Some(self.link_button("🔐 Log in to MilitärNews", &format!("{}/auth/telegram/callback", self.site)))).await;
+            let greeting = if name.is_empty() { "Welcome back!".to_string() } else { format!("Welcome back, {name}!") };
+            self.reply(chat, &format!("{greeting} Tap below to open MilitärNews inside Telegram -- you are signed in automatically."),
+                Some(self.webapp_button("🔐 Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await?;
+            return self.reply(chat, "Prefer a browser window? This link signs you in there:",
+                Some(self.link_button("🔐 Log in on the website", &browser))).await;
         }
-        self.reply(chat, &format!("MilitärNews login bot. Open {}/login to sign in.", self.site),
-            Some(self.webapp_button("Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await
+        self.reply(chat, &format!("MilitärNews\n\nI sign you in to {site}, redeem gift codes and handle Stars passes.\n\nTap below to open the app -- inside Telegram you are signed in automatically.",
+                site = self.site),
+            Some(self.webapp_button("Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await?;
+        self.reply(chat, "Or sign in in a browser window:", Some(self.link_button("🔐 Log in on the website", &browser))).await
     }
 
     async fn handle_update(&self, update: &Value) {
@@ -239,7 +252,8 @@ impl Bot {
             return;
         }
         let text = message.get("text").and_then(Value::as_str).unwrap_or("");
-        let user = message.get("from").and_then(|v| v.get("id")).and_then(Value::as_i64).unwrap_or(chat);
+        let from = message.get("from").cloned().unwrap_or_else(|| json!({}));
+        let user = from.get("id").and_then(Value::as_i64).unwrap_or(chat);
         let (command, args) = text.split_once(' ').unwrap_or((text, ""));
         // Continue an active /shorten dialogue before treating input as a command.
         if !command.starts_with('/') {
@@ -250,7 +264,7 @@ impl Bot {
             }
         }
         match command {
-            "/start" => { let _ = self.handle_start(chat, text).await; }
+            "/start" => { let _ = self.handle_start(chat, text, &from).await; }
             "/webapp" => {
                 let _ = self.reply(chat, "Open MilitärNews inside Telegram, signed in with your account.",
                     Some(self.webapp_button("Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await;
