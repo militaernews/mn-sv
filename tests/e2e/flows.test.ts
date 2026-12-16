@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 
 const BOT_TOKEN = 'flows-bot-token';
 const port = 5600 + Math.floor(Math.random() * 400);
@@ -97,6 +97,46 @@ function signedInitData(uid: number) {
 	params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
 	return params.toString();
 }
+
+/** A session with a chosen remaining lifetime (ms), signed with the bot token. */
+const agedSession = (uid: number, remainingMs: number) => {
+	const body = Buffer.from(
+		JSON.stringify({
+			sub: String(uid),
+			name: `User ${uid}`,
+			provider: 'telegram',
+			exp: Date.now() + remainingMs
+		})
+	).toString('base64url');
+	return `mn-session=${body}.${createHmac('sha256', BOT_TOKEN).update(body).digest('base64url')}`;
+};
+
+/** WebApp launch data signed the way Telegram does: HMAC('WebAppData', token). */
+const signInit = (fields: Record<string, string>) => {
+	const params = new URLSearchParams(fields);
+	const check = [...params.entries()]
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([key, value]) => `${key}=${value}`)
+		.join('\n');
+	const secret = createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+	params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
+	return params.toString();
+};
+
+/** Login Widget params signed the way Telegram does: HMAC(SHA256(token)). */
+const signWidget = (fields: Record<string, string>) => {
+	const params = new URLSearchParams({
+		auth_date: String(Math.floor(Date.now() / 1000)),
+		...fields
+	});
+	const check = [...params.entries()]
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([key, value]) => `${key}=${value}`)
+		.join('\n');
+	const secret = createHash('sha256').update(BOT_TOKEN).digest();
+	params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
+	return params.toString();
+};
 
 const request = (path: string, init: RequestInit = {}) =>
 	fetch(`${origin}${path}`, { ...init, signal: AbortSignal.timeout(30_000) });
@@ -1203,5 +1243,218 @@ describe('admin users', () => {
 		expect(editor.status).toBe(403);
 		const bad = await request('/admin/users/abc', { headers: { cookie: cookie('admin', 42) } });
 		expect(bad.status).toBe(404);
+	});
+});
+
+describe('web login and logout', () => {
+	test('a signed-in session reaches /api/me with role and rights', async () => {
+		const response = await request('/api/me', { headers: { cookie: cookie('pro', 401) } });
+		const body = await response.json();
+		expect(body.user).toMatchObject({ sub: '401', provider: 'telegram' });
+		expect(body.role).toBe('pro');
+		expect(body.rights).toContain('apps');
+		expect(body.rights).not.toContain('brand');
+	});
+
+	test('the pass alone is not a login', async () => {
+		const passOnly = cookie('admin', 402).split('; ')[1];
+		const response = await request('/api/me', { headers: { cookie: passOnly } });
+		expect((await response.json()).user).toBeNull();
+		expect(response.headers.get('set-cookie')).toContain('mn-access=;');
+	});
+
+	test('a tampered session is refused', async () => {
+		const [name, value] = sessionCookie(403).split('=');
+		const response = await request('/api/me', {
+			headers: { cookie: `${name}=${value.slice(0, -4)}abcd` }
+		});
+		expect((await response.json()).user).toBeNull();
+	});
+
+	test('an expired session is refused and cleared', async () => {
+		const response = await request('/api/me', { headers: { cookie: agedSession(404, -1000) } });
+		expect((await response.json()).user).toBeNull();
+		expect(response.headers.get('set-cookie')).toContain('mn-session=;');
+	});
+
+	test('logout clears the session and the pass', async () => {
+		const response = await request('/auth/logout', {
+			headers: { cookie: cookie('max', 405) },
+			redirect: 'manual'
+		});
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('/');
+		const headers = response.headers.getSetCookie?.() ?? [];
+		const joined = (headers.length ? headers : [response.headers.get('set-cookie') ?? '']).join(
+			'\n'
+		);
+		expect(joined).toContain('mn-session=');
+		expect(joined).toContain('mn-access=');
+	});
+
+	test('a session with less than half its life left is renewed, a fresh one is not', async () => {
+		const near = await request('/api/me', { headers: { cookie: agedSession(406, 3_600_000) } });
+		expect(near.headers.get('set-cookie')).toContain('mn-session=');
+		const fresh = await request('/api/me', {
+			headers: { cookie: agedSession(407, 29 * 86_400_000) }
+		});
+		expect(fresh.headers.get('set-cookie') ?? '').not.toContain('mn-session=');
+	});
+});
+
+describe('telegram login', () => {
+	test('the WebApp launch data signs a user in', async () => {
+		const initData = signInit({
+			auth_date: String(Math.floor(Date.now() / 1000)),
+			user: JSON.stringify({ id: 501, first_name: 'Tester', username: 'tester' })
+		});
+		const response = await json('/api/telegram/webapp', 'POST', { initData });
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ ok: true, uid: 501 });
+		expect(response.headers.get('set-cookie')).toContain('mn-session=');
+	});
+
+	test('tampered launch data is refused', async () => {
+		const params = new URLSearchParams(
+			signInit({
+				auth_date: String(Math.floor(Date.now() / 1000)),
+				user: JSON.stringify({ id: 502 })
+			})
+		);
+		params.set('user', JSON.stringify({ id: 999 }));
+		expect(
+			(await json('/api/telegram/webapp', 'POST', { initData: params.toString() })).status
+		).toBe(401);
+	});
+
+	test('missing launch data is refused', async () => {
+		expect((await json('/api/telegram/webapp', 'POST', {})).status).toBe(401);
+	});
+
+	test('the browser login link signs in and returns to the stored next path', async () => {
+		const query = signWidget({ id: '601', first_name: 'Ana' });
+		const response = await request(`/auth/telegram/callback?${query}`, {
+			headers: { cookie: 'mn-next=%2Fnewsmix' },
+			redirect: 'manual'
+		});
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('/newsmix');
+		expect(response.headers.get('set-cookie')).toContain('mn-session=');
+	});
+
+	test('an off-site next path is ignored', async () => {
+		const query = signWidget({ id: '602' });
+		const response = await request(`/auth/telegram/callback?${query}`, {
+			headers: { cookie: 'mn-next=https%3A%2F%2Fevil.example' },
+			redirect: 'manual'
+		});
+		expect(response.headers.get('location')).toBe('/');
+	});
+
+	test('a tampered payload falls back to the login page', async () => {
+		const params = new URLSearchParams(signWidget({ id: '603' }));
+		params.set('username', 'someone_else');
+		const response = await request(`/auth/telegram/callback?${params}`, { redirect: 'manual' });
+		expect(response.headers.get('location')).toMatch(/^\/login\?error=telegram/);
+	});
+
+	test('a stale payload is refused', async () => {
+		const query = signWidget({
+			id: '604',
+			auth_date: String(Math.floor(Date.now() / 1000) - 2 * 86_400)
+		});
+		const response = await request(`/auth/telegram/callback?${query}`, { redirect: 'manual' });
+		expect(response.headers.get('location')).toMatch(/^\/login\?error=telegram/);
+	});
+
+	test('a payload without any fields is refused', async () => {
+		const response = await request('/auth/telegram/callback', { redirect: 'manual' });
+		expect(response.headers.get('location')).toMatch(/^\/login\?error=telegram/);
+	});
+});
+
+describe('role matrix', () => {
+	test('anonymous visitors are sent to the login for gated pages', async () => {
+		for (const path of ['/newsmix', '/viz', '/geo', '/chart', '/socmed', '/admin']) {
+			const response = await request(path, { redirect: 'manual' });
+			expect({ path, status: response.status }).toEqual({ path, status: 302 });
+			expect(response.headers.get('location')).toBe(`/login?next=${encodeURIComponent(path)}`);
+		}
+	});
+
+	test('anonymous API calls answer 401, signed-in ones 403', async () => {
+		expect((await request('/api/admin/editor-invites')).status).toBe(401);
+		expect(
+			(await request('/api/admin/editor-invites', { headers: { cookie: cookie('pro', 711) } }))
+				.status
+		).toBe(403);
+	});
+
+	test('a free account is sent to the pricing page for the paid apps', async () => {
+		const response = await request('/newsmix', {
+			headers: { cookie: cookie('free', 712) },
+			redirect: 'manual'
+		});
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('/pricing?next=%2Fnewsmix');
+	});
+
+	test('pro opens the paid apps but not the admin area', async () => {
+		expect(
+			(
+				await request('/newsmix', {
+					headers: { cookie: cookie('pro', 713) },
+					redirect: 'manual'
+				})
+			).status
+		).toBe(200);
+		expect(
+			(
+				await request('/admin', {
+					headers: { cookie: cookie('pro', 713) },
+					redirect: 'manual'
+				})
+			).status
+		).toBe(403);
+	});
+
+	test('max adds the origin timeline that pro may not open', async () => {
+		const pro = await request('/viz/api/history/1', {
+			headers: { cookie: cookie('pro', 714) },
+			redirect: 'manual'
+		});
+		expect(pro.status).toBe(403);
+		const max = await request('/viz/api/history/1', {
+			headers: { cookie: cookie('max', 714) },
+			redirect: 'manual'
+		});
+		expect(max.status).not.toBe(403);
+	});
+
+	test('editor has the brand tools but never the admin area', async () => {
+		const body = await (
+			await request('/api/me', { headers: { cookie: cookie('editor', 715) } })
+		).json();
+		expect(body.rights).toContain('brand');
+		expect(body.rights).not.toContain('admin');
+		expect(
+			(
+				await request('/admin', {
+					headers: { cookie: cookie('editor', 715) },
+					redirect: 'manual'
+				})
+			).status
+		).toBe(403);
+	});
+
+	test('admin opens the admin area', async () => {
+		// Admin is role-backed: the pass is only trusted with a grant behind it.
+		roles.set('tg:716', 'admin');
+		const response = await request('/admin', {
+			headers: { cookie: sessionCookie(716) },
+			redirect: 'manual'
+		});
+		expect(response.status).toBe(200);
+		roles.delete('tg:716');
 	});
 });
