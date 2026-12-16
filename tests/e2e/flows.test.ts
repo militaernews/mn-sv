@@ -642,7 +642,9 @@ describe('editor invites', () => {
 	test('the bound user redeems a one-time invite and gets editor access', async () => {
 		const response = await formPost(`/invite/${code}`, sessionCookie(900, 'editor'));
 		const result = await response.json();
-		expect(result).toMatchObject({ type: 'redirect', status: 302, location: '/profile' });
+		// The page welcomes first and then opens the profile (no redirect).
+		expect(result).toMatchObject({ type: 'success' });
+		expect(JSON.stringify(result)).toContain('welcome');
 		expect(response.headers.get('set-cookie')).toContain('mn-access=');
 	});
 

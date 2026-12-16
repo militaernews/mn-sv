@@ -194,6 +194,8 @@
 	"inviteWrongUser": "Diese Einladung ist an einen anderen Telegram-Account gebunden.",
 	"inviteUsed": "Diese Einladung wurde bereits eingelöst, widerrufen oder ist abgelaufen.",
 	"inviteAccept": "Einladung annehmen",
+	"inviteWelcome": "Willkommen im Team!",
+	"inviteWelcomeText": "Dein Redaktions-Zugang ist aktiv. Weiter zu deinem Profil …",
 	"brandWatermark": "Wasserzeichen",
 	"brandWatermarkDefault": "MilitärNews (Grün/Weiß)",
 	"brandWatermarkNone": "Keines",

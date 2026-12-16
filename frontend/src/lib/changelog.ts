@@ -76,6 +76,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Dates no longer show up as 1 January 1970: times in seconds and milliseconds are told apart'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Accepting an editor invite greets you with a short welcome animation before your profile opens'
 			}
 		]
 	},

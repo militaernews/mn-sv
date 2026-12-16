@@ -194,6 +194,8 @@
 	"inviteWrongUser": "This invite is bound to a different Telegram account.",
 	"inviteUsed": "This invite was already redeemed, revoked or has expired.",
 	"inviteAccept": "Accept invite",
+	"inviteWelcome": "Welcome to the team!",
+	"inviteWelcomeText": "Your editor access is active. Taking you to your profile …",
 	"brandWatermark": "Watermark",
 	"brandWatermarkDefault": "MilitärNews (green/white)",
 	"brandWatermarkNone": "None",

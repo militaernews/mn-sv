@@ -70,6 +70,7 @@ export const actions = {
 			exp: Math.min(invite.expiresAt, Date.now() + 30 * 86_400_000)
 		});
 		await track(request, cookies, 'editor_invite_redeem', params.code, { uid });
-		redirect(302, '/profile');
+		// The page shows the welcome animation and then opens the profile.
+		return { welcome: true };
 	}
 };
