@@ -15,7 +15,7 @@ Source files and the generator for MilitärNews branding.
 
 `bun run logos` rebuilds every SVG from `brand/logos/<name>/brand.json` with `generator/brand.py`
 and copies them to `frontend/static/img/<name>.svg`. The main logo is also written to `frontend/static/icon.svg`, and
-`render-icons.ts` makes `frontend/static/icon.png`, `frontend/static/favicon.png` and `frontend/static/img/mn-social.png`.
+`render-icons.ts` makes `frontend/static/icon.png`, `frontend/static/favicon.png` and `frontend/static/img/mn-social.png`, plus a 2000×2000 transparent PNG master for every logo (`logos/<name>/<name>-2000.png`).
 
 A `brand.json` can set `name`, `icon`, `tagline`, `tags`, `wordmark` (lines drawn over the radar),
 `center_wordmark`, `square` and `out`. Logos are a round radar disc with transparent corners;
