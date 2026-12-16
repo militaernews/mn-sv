@@ -75,6 +75,7 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/gift", get(routes::gift_get))
         .route("/gift/create", post(routes::gift_create))
         .route("/gift/redeem", post(routes::gift_redeem))
+        .route("/account/delete", post(routes::account_delete))
         .route("/push", get(routes::push_get).post(routes::push_post).delete(routes::push_delete))
         .route("/push/all", get(routes::push_all))
         .route("/favorites", get(routes::favorites_get))

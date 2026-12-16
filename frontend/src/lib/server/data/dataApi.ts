@@ -397,6 +397,20 @@ export interface GiftResult {
 	days: number;
 }
 
+export interface AccountIds {
+	/** The session subject: `tg:<id>` or the Google email subject. */
+	subject: string;
+	/** The viewer id: the email or the Telegram id as text. */
+	userId: string;
+	/** The numeric Telegram id, 0 without one. */
+	uid: number;
+}
+
+/** Deletes an account and ends its subscription. Irreversible. */
+export async function deleteAccount(ids: AccountIds): Promise<void> {
+	await backendJson('/account/delete', { method: 'POST', body: JSON.stringify(ids) });
+}
+
 export async function redeemGift(code: string, uid: string | number): Promise<GiftResult> {
 	return (await backendJson('/gift/redeem', {
 		method: 'POST',

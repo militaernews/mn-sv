@@ -16,6 +16,8 @@
 	import { changeLocale, localeState } from '#lib/locale.svelte.js';
 	import { prefs, setTheme, THEMES, type Theme } from '#lib/prefs.svelte.js';
 	import type { Release } from '#lib/changelog.js';
+	import { viewer } from '#lib/viewer.svelte.js';
+	import { confirmsDelete, DELETE_PHRASE, passStillRuns } from '#lib/account.js';
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
@@ -44,6 +46,31 @@
 		light: 'themeLightHint',
 		dark: 'themeDarkHint'
 	};
+	// Account deletion: the dialog needs the exact phrase, and a running pass
+	// is called out before anything is removed.
+	let confirmDialog = $state<HTMLDialogElement | null>(null);
+	let typed = $state('');
+	let deleteFailed = $state(false);
+	const passRuns = $derived(passStillRuns(viewer.expires));
+	const allowed = $derived(confirmsDelete(typed));
+	const passUntil = $derived(
+		viewer.expires
+			? new Date(viewer.expires).toLocaleDateString(localeState.value, { dateStyle: 'medium' })
+			: ''
+	);
+	async function deleteAccount() {
+		if (!allowed) return;
+		deleteFailed = false;
+		const response = await fetch('/api/account', { method: 'DELETE' });
+		if (response.ok) {
+			location.href = '/';
+			return;
+		}
+		deleteFailed = true;
+	}
+	onMount(() => {
+		void viewer.ensure();
+	});
 </script>
 
 {#key localeState.value}
@@ -187,6 +214,22 @@
 			</a>
 		</section>
 
+		{#if viewer.signedIn}
+			<section class="mt-4" use:reveal={{ y: 18, delay: 210 }}>
+				<div class="st-card">
+					<h2 class="st-card-title" id="account-title">{s('settingsAccount')}</h2>
+					<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsDeleteText')}</p>
+					<button
+						type="button"
+						class="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--error,#dc2626)] px-4 py-2 text-sm font-bold text-[var(--error,#dc2626)] transition hover:bg-[var(--error,#dc2626)] hover:text-white"
+						onclick={() => confirmDialog?.showModal()}
+					>
+						{s('settingsDeleteAccount')}
+					</button>
+				</div>
+			</section>
+		{/if}
+
 		<nav
 			class="mt-8 flex flex-wrap gap-2 border-t border-[var(--line)] pt-6"
 			aria-label="Related pages"
@@ -198,6 +241,55 @@
 		</nav>
 		<SiteFooter />
 	</main>
+
+	<dialog
+		bind:this={confirmDialog}
+		class="m-auto w-[min(28rem,92vw)] rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-[var(--ink)] backdrop:bg-black/50"
+		aria-labelledby="delete-title"
+		onclick={(event) => {
+			if (event.target === confirmDialog) confirmDialog?.close();
+		}}
+	>
+		<h2 id="delete-title" class="text-lg font-extrabold text-[var(--strong)]">
+			{s('settingsDeleteAccount')}
+		</h2>
+		{#if passRuns}
+			<p
+				class="mt-3 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] p-3 text-sm font-semibold"
+			>
+				{m.settingsDeletePassWarning({ plan: viewer.role.toUpperCase(), date: passUntil })}
+			</p>
+		{/if}
+		<p class="mt-3 text-sm text-[var(--muted)]">{s('settingsDeletePushWarning')}</p>
+		<label class="mt-4 block text-sm font-semibold">
+			{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}
+			<input
+				class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 font-mono text-sm"
+				bind:value={typed}
+				autocomplete="off"
+				spellcheck="false"
+				placeholder={DELETE_PHRASE}
+			/>
+		</label>
+		{#if deleteFailed}
+			<p class="mt-2 text-sm font-semibold text-[var(--error,#dc2626)]">
+				{s('settingsDeleteFailed')}
+			</p>
+		{/if}
+		<div class="mt-5 flex flex-wrap justify-end gap-2">
+			<button
+				type="button"
+				class="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold"
+				onclick={() => confirmDialog?.close()}>{s('settingsDeleteCancel')}</button
+			>
+			<button
+				type="button"
+				class="rounded-full bg-[var(--error,#dc2626)] px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+				disabled={!allowed}
+				onclick={deleteAccount}>{s('settingsDeleteButton')}</button
+			>
+		</div>
+	</dialog>
 {/key}
 
 <style>

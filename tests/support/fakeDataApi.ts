@@ -97,6 +97,8 @@ export interface RecordedEvent {
 
 /** Mutable state a running fake keeps, so tests can inspect and reset it. */
 export interface FakeState {
+	/** Accounts deleted through /account/delete, for assertions. */
+	deletedAccounts?: { subject?: string; userId?: string; uid?: number }[];
 	/** Channel ids saved per user id. */
 	favorites: Map<string, Set<number>>;
 	/** Telemetry events the app recorded, oldest first. */
@@ -490,6 +492,14 @@ async function stateful(
 		case 'POST /editor-invite/revoke':
 		case 'POST /gift/create':
 			return Response.json({ ok: true });
+		case 'POST /account/delete': {
+			const ids = (body ?? {}) as { subject?: string; userId?: string; uid?: number };
+			if (!ids.userId && !ids.subject) {
+				return Response.json({ error: 'missing fields' }, { status: 400 });
+			}
+			state.deletedAccounts = [...(state.deletedAccounts ?? []), ids];
+			return Response.json({ ok: true });
+		}
 		case 'POST /gift/redeem':
 			return Response.json({ kind: 'pro', days: 30 });
 		case 'POST /reward/referral':

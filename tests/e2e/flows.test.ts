@@ -24,6 +24,7 @@ const invites = new Map<
 const referrals = new Map<number, { invited: number; converted: number }>();
 const gifts = new Map<string, { kind: string; days: number; redeemedBy?: string }>();
 const rewards = new Set<string>();
+const deletedAccounts: { subject?: string; userId?: string; uid?: number }[] = [];
 const fwdLinks = new Map<
 	number,
 	{ id: number; author: string; target: string; title: string; createdAt: number }
@@ -284,6 +285,14 @@ beforeAll(async () => {
 					byTarget: [],
 					recent: events.slice(-50)
 				});
+			}
+			if (url.pathname === '/account/delete' && req.method === 'POST') {
+				const ids = body as { subject?: string; userId?: string; uid?: number };
+				if (!ids.userId && !ids.subject) {
+					return Response.json({ error: 'missing fields' }, { status: 400 });
+				}
+				deletedAccounts.push(ids);
+				return Response.json({ ok: true });
 			}
 			if (url.pathname === '/editor-invite' && req.method === 'POST') {
 				const code = String(body.code);
@@ -855,6 +864,31 @@ describe('referrals', () => {
 			await request('/api/referrals', { headers: { cookie: referrerPass } })
 		).json();
 		expect(body.stats.invited).toBeGreaterThan(0);
+	});
+});
+
+describe('account deletion', () => {
+	test('the signed-in account is deleted and both cookies cleared', async () => {
+		const response = await fetch(`${origin}/api/account`, {
+			method: 'DELETE',
+			headers: { cookie: sessionCookie(701) }
+		});
+		expect(response.status).toBe(200);
+		const headers = response.headers.getSetCookie?.() ?? [];
+		const joined = (headers.length ? headers : [response.headers.get('set-cookie') ?? '']).join(
+			'\n'
+		);
+		expect(joined).toContain('mn-session=');
+		expect(joined).toContain('mn-access=');
+		// Cleared, not refreshed: empty value or an expiry in the past.
+		expect(joined).toMatch(
+			/mn-session=(;|[^\n]*Max-Age=0)|mn-session=(;|[^\n]*Expires=Thu, 01 Jan 1970)/
+		);
+	});
+
+	test('signed-out requests are refused', async () => {
+		const response = await fetch(`${origin}/api/account`, { method: 'DELETE' });
+		expect(response.status).toBe(401);
 	});
 });
 

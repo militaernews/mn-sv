@@ -49,3 +49,10 @@ test('zero and missing dates render as nothing, not 1970', () => {
 	expect(formatDate(null)).toBe('');
 	expect(formatDateTime('')).toBe('');
 });
+
+test('epoch seconds and milliseconds both parse', () => {
+	const seconds = 1_797_452_005;
+	expect(formatDate(seconds)).toBe(formatDate(seconds * 1000));
+	expect(formatDateTime(seconds)).toBe(formatDateTime(seconds * 1000));
+	expect(formatDate(seconds)).not.toContain('1970');
+});

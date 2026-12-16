@@ -61,6 +61,21 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The framing paper also measures sentiment now: a lexicon induced from the corpus itself, validated before use, linking the most positive posts to higher reaction rates but not higher forward rates'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'You can delete your account in the settings: type DELETE ME to confirm, and a pass that still runs is called out before it ends with the account'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Redeeming a gift now says what you got - the plan and its end date - and unboxes it in a small radar animation'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Dates no longer show up as 1 January 1970: times in seconds and milliseconds are told apart'
 			}
 		]
 	},

@@ -388,6 +388,55 @@ pub async fn gift_redeem(State(state): State<Arc<AppState>>, Json(data): Json<Va
     })))
 }
 
+/// Ends an account: the stored subscription (role), sessions, personal rows
+/// and authored short links. Gift redemptions are anonymised, not dropped, so
+/// the codes stay auditable.
+pub async fn account_delete(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
+    let text = |key: &str| data.get(key).and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let (subject, user) = (text("subject"), text("userId"));
+    let uid = data.get("uid").and_then(Value::as_i64).unwrap_or(0);
+    if user.is_empty() && subject.is_empty() {
+        return Ok(http::bad_request("missing fields"));
+    }
+    // Every key the account may appear under: the session subject (tg:<id> or
+    // email:<address>), the viewer id and the numeric id.
+    let subjects: Vec<String> = [subject, user.clone(), format!("tg:{uid}"), format!("email:{user}")]
+        .into_iter()
+        .filter(|s| !s.is_empty() && s != "tg:0" && s != "email:")
+        .collect();
+    let mut steps: Vec<(&str, Vec<Value>)> = vec![
+        ("delete from mn_roles where subject = any($1)", vec![json!(subjects)]),
+        ("delete from sessions where user_id=$1", vec![json!(user)]),
+        ("delete from mn_favorites where user_id=$1", vec![json!(user)]),
+        ("delete from mn_push_subscriptions where user_id=$1", vec![json!(user)]),
+        ("delete from mn_editor_invites where telegram_id=$1", vec![json!(uid)]),
+        ("delete from mn_fwd_clicks where link_id in (select id from mn_fwd_links where author=$1)",
+         vec![json!(user)]),
+        ("delete from mn_fwd_links where author=$1", vec![json!(user)]),
+        ("update mn_gift_codes set redeemed_by='deleted' where redeemed_by in ($1, $2)",
+         vec![json!(user), json!(uid.to_string())]),
+    ];
+    if uid > 0 {
+        // Never touch the uid-0 rows that belong to no one.
+        steps.extend([
+            ("delete from mn_usage where uid=$1", vec![json!(uid)]),
+            ("delete from mn_rewards where uid=$1", vec![json!(uid)]),
+            ("delete from mn_events where uid=$1", vec![json!(uid)]),
+            ("delete from mn_referrals where referrer=$1 or invited=$1", vec![json!(uid)]),
+        ]);
+    }
+    for (sql, params) in steps {
+        execute(&state, sql, params).await?;
+    }
+    if uid > 0 {
+        execute(&state, "delete from users where id=$1 or telegram_id=$2",
+            vec![json!(user), json!(uid)]).await?;
+    } else {
+        execute(&state, "delete from users where id=$1", vec![json!(user)]).await?;
+    }
+    Ok(http::ok(json!({"ok": true})))
+}
+
 fn subscription_json(row: &PgRow, with_user: bool) -> Value {
     let mut map = serde_json::Map::new();
     if with_user { map.insert("userId".into(), json!(row.get::<String, _>(0))); }

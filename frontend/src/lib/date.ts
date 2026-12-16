@@ -30,6 +30,15 @@ const DATED_MONTH = new RegExp(
 	'gi'
 );
 
+/** Epoch numbers arrive in seconds (Telegram, Postgres bigints) and in
+ * milliseconds (cookies, JavaScript); anything below 1e11 is seconds, since
+ * today's epoch seconds are ~1.8e9 and milliseconds ~1.8e12. */
+function asDate(value: string | number | Date): Date {
+	if (value instanceof Date) return value;
+	if (typeof value === 'number') return new Date(Math.abs(value) < 1e11 ? value * 1000 : value);
+	return new Date(value);
+}
+
 /** Date and 24-hour time, e.g. `26 NOV 2026, 22:15`, with English months in both languages. */
 export function formatDateTime(value: string | number | Date | null | undefined): string {
 	// 0 is the epoch placeholder the corpus uses for "unknown", never a real date.
@@ -38,7 +47,7 @@ export function formatDateTime(value: string | number | Date | null | undefined)
 	const text = String(value);
 	const date =
 		value instanceof Date || typeof value === 'number' || /^\d{4}-\d{2}-\d{2}/.test(text)
-			? new Date(value)
+			? asDate(value)
 			: new Date(NaN);
 	if (Number.isNaN(date.getTime())) return day;
 	const pad = (part: number) => String(part).padStart(2, '0');
@@ -52,7 +61,7 @@ export function formatDate(value: string | number | Date | null | undefined): st
 	// "Earlier in November 2026" into 1 November and would lose the wording.
 	const date =
 		value instanceof Date || typeof value === 'number' || /^\d{4}-\d{2}-\d{2}/.test(text)
-			? new Date(value)
+			? asDate(value)
 			: new Date(NaN);
 	if (!Number.isNaN(date.getTime())) {
 		// A bare day ("2026-12-08") is parsed as UTC midnight: read it back in UTC, or it
