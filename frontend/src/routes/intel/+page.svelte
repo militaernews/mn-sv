@@ -16,7 +16,7 @@
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import { full } from '#lib/newsmix/format.js';
 	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
-	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { COUNTRY_CODES, regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { storyLink } from '#lib/newsmix/stories.js';
 	import type { PageData } from './$types';
 
@@ -34,6 +34,15 @@
 			.sort((a, b) => b.sources - a.sources)
 	);
 	const maxSources = $derived(Math.max(1, ...regions.map((region) => region.sources)));
+	/** Every country on earth, those with collected channels first. */
+	const countries = $derived.by(() => {
+		const known = new Map((data.overview?.regions ?? []).map((region) => [region.region, region]));
+		return COUNTRY_CODES.map((code) => ({ code, row: known.get(code) ?? null })).sort(
+			(a, b) =>
+				(b.row?.sources ?? 0) - (a.row?.sources ?? 0) ||
+				regionName(a.code, locale).localeCompare(regionName(b.code, locale))
+		);
+	});
 	const locale = $derived(localeState.value);
 
 	/** Active sources per map country, for the choropleth. */
@@ -262,42 +271,51 @@
 					<p class="text-xs text-[var(--muted)]">{m.intelRegions()}: {regions.length}</p>
 				</div>
 				<ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-					{#each regions as region (region.region)}
-						{@const summary = brief({
-							sources: region.sources,
-							active: region.active,
-							posts: region.posts,
-							weeks: region.weeks
-						})}
+					{#each countries as country (country.code)}
+						{@const sources = country.row?.sources ?? 0}
+						{@const summary = country.row
+							? brief({
+									sources: country.row.sources,
+									active: country.row.active,
+									posts: country.row.posts,
+									weeks: country.row.weeks
+								})
+							: null}
 						<li>
-							<a href="/intel/{region.region}" class="i-region">
-								<span class="i-flag" aria-hidden="true">{regionFlag(region.region) ?? '🌐'}</span>
+							<a href="/intel/{country.code}" class="i-region">
+								<span class="i-flag" aria-hidden="true">{regionFlag(country.code) ?? '🌐'}</span>
 								<span class="min-w-0 flex-1">
-									<span class="block truncate text-sm font-semibold text-[var(--strong)]">
-										{regionName(region.region, locale)}
+									<span
+										class="block truncate text-sm font-semibold {sources
+											? 'text-[var(--strong)]'
+											: 'text-[var(--muted)]'}"
+									>
+										{regionName(country.code, locale)}
 									</span>
 									<span class="mt-1.5 flex items-center gap-2">
 										<span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-2)]">
 											<span
 												class="block h-full rounded-full bg-[var(--accent)]"
-												style="width: {(region.sources / maxSources) * 100}%"
+												style="width: {(sources / maxSources) * 100}%"
 											></span>
 										</span>
 										<span class="text-xs font-bold text-[var(--muted)] tabular-nums">
-											{region.sources}
+											{sources}
 										</span>
 									</span>
 								</span>
-								<span
-									class="size-2 shrink-0 rounded-full {summary.score >= 70
-										? 'bg-success'
-										: summary.score >= 40
-											? 'bg-warning'
-											: 'bg-base-content/30'}"
-									role="img"
-									title={LEVELS[level(summary.score)]()}
-									aria-label="{LEVELS[level(summary.score)]()}: {summary.score}"
-								></span>
+								{#if summary}
+									<span
+										class="size-2 shrink-0 rounded-full {summary.score >= 70
+											? 'bg-success'
+											: summary.score >= 40
+												? 'bg-warning'
+												: 'bg-base-content/30'}"
+										role="img"
+										title={LEVELS[level(summary.score)]()}
+										aria-label="{LEVELS[level(summary.score)]()}: {summary.score}"
+									></span>
+								{/if}
 								<IconChevronRight class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 							</a>
 						</li>

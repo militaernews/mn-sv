@@ -623,6 +623,29 @@ export async function regionSources(region: string): Promise<RegionSource[]> {
 	}));
 }
 
+/** One recent post that talks about a country, whatever channel wrote it. */
+export interface CountryPost {
+	channelId: number;
+	messageId: number;
+	postedAt: number;
+	text: string;
+	name: string;
+	username: string | null;
+}
+
+/** The latest posts carrying a country's flag, newest first. */
+export async function countryPosts(region: string, limit = 12): Promise<CountryPost[]> {
+	const r = await call<{ posts?: Row[] }>('GET', '/newsmix/country-posts', { region, limit });
+	return (r.posts ?? []).map((row) => ({
+		channelId: Number(row.channelId ?? row.channelid),
+		messageId: Number(row.messageId ?? row.messageid),
+		postedAt: Number(row.postedAt ?? row.postedat),
+		text: String(row.text ?? ''),
+		name: String(row.name ?? ''),
+		username: typeof row.username === 'string' && row.username ? row.username : null
+	}));
+}
+
 /** One word of a talking-points window and how often it appeared. */
 export interface TalkingPoint {
 	word: string;

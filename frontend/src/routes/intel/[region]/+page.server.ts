@@ -1,7 +1,14 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { overview, regionSources, talkingPoints } from '#lib/server/newsmix/newsmixApi.js';
+import {
+	countryPosts,
+	overview,
+	regionSources,
+	talkingPoints
+} from '#lib/server/newsmix/newsmixApi.js';
+import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
+import { isCountryCode } from '#lib/newsmix/regions.js';
 
 // The country pages are open-ended (one per region), so they render on demand.
 export const prerender = false;
@@ -9,8 +16,9 @@ export const prerender = false;
 /** One country: its brief, power figures, talking points and the channels filed under it. */
 export const load: PageServerLoad = async ({ params }) => {
 	const region = params.region.toUpperCase();
-	if (!/^[A-Z]{2}$/.test(region)) error(404, 'Country not found');
-	const [figures, sources, points] = await Promise.all([
+	// Every country on earth has a page, with or without collected channels.
+	if (!isCountryCode(region)) error(404, 'Country not found');
+	const [figures, sources, points, posts] = await Promise.all([
 		overview().catch((cause) => {
 			logError('intel country page: overview', cause, { detail: { region } });
 			return null;
@@ -22,9 +30,15 @@ export const load: PageServerLoad = async ({ params }) => {
 		talkingPoints(region).catch((cause) => {
 			logError('intel country page: talking points', cause, { detail: { region } });
 			return null;
-		})
+		}),
+		// The text scan behind it is not cheap, so one answer serves five minutes.
+		cached(`intel:country-posts:${region}`, { ttlMs: 300_000, swr: true }, () =>
+			countryPosts(region).catch((cause) => {
+				logError('intel country page: country posts', cause, { detail: { region } });
+				return [];
+			})
+		)
 	]);
 	const row = figures?.regions.find((entry) => entry.region === region) ?? null;
-	if (!row && !sources.length) error(404, 'Country not found');
-	return { region, row, sources, points };
+	return { region, row, sources, points, posts };
 };

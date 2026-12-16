@@ -4,6 +4,7 @@
 	import IconShield from '~icons/lucide/shield';
 	import IconInfo from '~icons/lucide/info';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import { formatDate } from '#lib/date.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
@@ -26,6 +27,8 @@
 	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
 	const power = $derived(powerIndex(data.region));
 	const facts = $derived(factsOf(data.region));
+	/** What the channel section lists: the channels filed here, or posts about it. */
+	let sourceTab = $state<'channels' | 'posts'>('channels');
 	const POWER_PILLARS: { key: PowerPillar; label: () => string }[] = [
 		{ key: 'outlays', label: m.intelPowerOutlays },
 		{ key: 'forces', label: m.intelPowerForces },
@@ -265,14 +268,72 @@
 
 	{#if data.sources.length}
 		<section class="mt-3" aria-labelledby="country-channels">
-			<h2 id="country-channels" class="text-xl font-extrabold text-[var(--strong)]">
-				{m.nmNavChannels()}
-				<span class="text-base font-bold text-[var(--muted)] tabular-nums"
-					>{data.sources.length}</span
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<h2 id="country-channels" class="text-xl font-extrabold text-[var(--strong)]">
+					{sourceTab === 'channels' ? m.nmNavChannels() : m.intelPostsAbout()}
+					<span class="text-base font-bold text-[var(--muted)] tabular-nums"
+						>{sourceTab === 'channels' ? data.sources.length : data.posts.length}</span
+					>
+				</h2>
+				<div
+					class="inline-flex rounded-full border border-[var(--line)] bg-[var(--card)] p-0.5 text-xs font-bold"
+					role="group"
+					aria-label={m.intelViewAs()}
 				>
-			</h2>
+					<button
+						type="button"
+						class="rounded-full px-3 py-1 transition-colors {sourceTab === 'channels'
+							? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+							: 'text-[var(--muted)] hover:text-[var(--strong)]'}"
+						aria-pressed={sourceTab === 'channels'}
+						onclick={() => (sourceTab = 'channels')}>{m.nmNavChannels()}</button
+					>
+					<button
+						type="button"
+						class="rounded-full px-3 py-1 transition-colors {sourceTab === 'posts'
+							? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+							: 'text-[var(--muted)] hover:text-[var(--strong)]'}"
+						aria-pressed={sourceTab === 'posts'}
+						onclick={() => (sourceTab = 'posts')}>{m.intelPostsAbout()}</button
+					>
+				</div>
+			</div>
 
-			{#if official.length}
+			{#if sourceTab === 'posts'}
+				{#if data.posts.length}
+					<ul
+						class="mt-2 divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]"
+					>
+						{#each data.posts as post (post.channelId + '-' + post.messageId)}
+							<li>
+								<a
+									class="block px-3 py-2.5 transition-colors hover:bg-[var(--bg-2)]/60"
+									href="/newsmix/channel/{post.channelId}"
+								>
+									<span class="flex min-w-0 items-baseline justify-between gap-2">
+										<span class="truncate text-sm font-semibold text-[var(--strong)]"
+											>{post.name}</span
+										>
+										<span class="shrink-0 text-[11px] text-[var(--muted)]"
+											>{formatDate(post.postedAt)}</span
+										>
+									</span>
+									<span class="mt-1 line-clamp-3 block text-xs leading-snug text-[var(--muted)]"
+										>{post.text}</span
+									>
+								</a>
+							</li>
+						{/each}
+					</ul>
+					<p class="mt-2 text-[11px] text-[var(--muted)]">{m.intelPostsAboutHint()}</p>
+				{:else}
+					<p class="mt-2 text-sm text-[var(--muted)]">{m.intelNoPostsAbout()}</p>
+				{/if}
+			{:else if !data.sources.length}
+				<p class="mt-2 text-sm text-[var(--muted)]">{m.intelNoChannels()}</p>
+			{/if}
+
+			{#if sourceTab === 'channels' && official.length}
 				<h3
 					class="mt-3 flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
 				>
@@ -288,7 +349,7 @@
 				</ul>
 			{/if}
 
-			{#if others.length}
+			{#if sourceTab === 'channels' && others.length}
 				<h3 class="mt-4 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
 					{m.intelOtherChannels()} <span class="tabular-nums">{others.length}</span>
 				</h3>

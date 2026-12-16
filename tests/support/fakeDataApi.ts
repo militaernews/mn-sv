@@ -147,6 +147,30 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 				)
 			});
 		}
+		case '/newsmix/country-posts':
+			return Response.json({
+				region: 'UA',
+				flag: '🇺🇦',
+				days: 7,
+				posts: [
+					{
+						channelId: 42,
+						messageId: 501,
+						postedAt: 1_797_400_000,
+						text: 'Mehrere Explosionen in der Nacht, Angriffe auf die Energieinfrastruktur werden gemeldet.',
+						name: 'Front Report',
+						username: 'frontreport'
+					},
+					{
+						channelId: 43,
+						messageId: 502,
+						postedAt: 1_797_300_000,
+						text: 'Evakuierungen im Osten laufen, die Lage bleibt angespannt.',
+						name: 'Map Watch',
+						username: 'mapwatch'
+					}
+				]
+			});
 		case '/newsmix/network':
 			return Response.json({
 				channels: ALL_SOURCES,

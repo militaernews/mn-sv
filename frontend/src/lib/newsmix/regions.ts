@@ -116,7 +116,7 @@ export function codeToFlag(code: string): string {
 }
 
 /** ISO 3166-1 alpha-2 codes (plus Kosovo), the countries a channel can be filed under. */
-const COUNTRY_CODES = (
+export const COUNTRY_CODES = (
 	'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS ' +
 	'BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE ' +
 	'EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM ' +
@@ -126,6 +126,9 @@ const COUNTRY_CODES = (
 	'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO ' +
 	'TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'
 ).split(' ');
+
+/** Whether a code is a country we know (ISO 3166-1 alpha-2, plus Kosovo). */
+export const isCountryCode = (code: string) => COUNTRY_CODES.includes(code.toUpperCase());
 
 export interface RegionOption {
 	value: string;

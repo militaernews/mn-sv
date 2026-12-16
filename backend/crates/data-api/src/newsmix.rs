@@ -463,6 +463,31 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
             }
             talking_points(&state, &region).await
         }
+        "/newsmix/country-posts" => {
+            // The latest posts that talk about one country, whatever channel
+            // wrote them: the country's flag in the text is the marker.
+            let region = one(&query, "region").map(|value| value.trim().to_uppercase()).unwrap_or_default();
+            if region.chars().count() != 2 || !region.chars().all(|c| c.is_ascii_uppercase()) {
+                return Ok(http::bad_request("region must be a two-letter country code"));
+            }
+            let days = one(&query, "days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(7).clamp(1, 30);
+            let limit = one(&query, "limit").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(12).clamp(1, 30);
+            if !insights::has_table(&state, "mn_post_text").await? {
+                return Ok(http::ok(json!({"region": region, "posts": []})));
+            }
+            let flag: String = region
+                .chars()
+                .filter_map(|c| char::from_u32(0x1F1E6 + (c as u32).saturating_sub('A' as u32)))
+                .collect();
+            let rows = all(&state,
+                "select t.channel_id as \"channelId\", t.message_id as \"messageId\", t.posted_at as \"postedAt\", \
+                        left(t.text, 400) as text, coalesce(nullif(s.display_name, ''), s.channel_name) as name, s.username \
+                 from mn_post_text t left join sources s on s.channel_id = t.channel_id \
+                 where t.posted_at >= $1 and t.text like $2 \
+                 order by t.posted_at desc limit $3",
+                vec![json!(chrono::Utc::now().timestamp() - days * 86_400), json!(format!("%{flag}%")), json!(limit)]).await?;
+            Ok(http::ok(json!({"region": region, "flag": flag, "days": days, "posts": rows_json(&rows)})))
+        }
         "/newsmix/corpus" => insights::corpus(&state).await,
         "/newsmix/words" => {
             // The most frequent words of one channel's collected post texts.
