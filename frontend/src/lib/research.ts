@@ -41,7 +41,7 @@ export const PAPERS: Paper[] = [
 		title: 'Verifying the claim',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 25,
+		pages: 24,
 		summary:
 			'How false news spreads through Telegram channels – mechanisms and measurements, a casebook of traceable copy clusters, the picture trail through the Viz provenance index, and a calibration audit of the reliability score.',
 		abstract:
@@ -69,7 +69,7 @@ export const PAPERS: Paper[] = [
 		title: "The audience that isn't there",
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 18,
+		pages: 22,
 		summary:
 			'Subscriber counts vs realised reach (including by filed bias camp), the 90/9/1 participation test in MNChat, and the Newsmix collection system – how it listens, backfills and crawls – with an audit of its own coverage.',
 		abstract:
@@ -95,9 +95,9 @@ export const PAPERS: Paper[] = [
 		date: 'December 2026',
 		pages: 18,
 		summary:
-			'Lexical baselines for copy-finding over 146,531 posts, the knowledge base that grounds the MNChat clients, and a 253-question persona exam with a model ranking.',
+			'Lexical baselines for copy-finding over 146,531 posts, the knowledge base that grounds the MNChat clients, and a 170-question persona exam with a model ranking.',
 		abstract:
-			'Before paying for embeddings, it is worth asking what plain lexical methods already achieve on this corpus. We index 146,531 posts and evaluate BM25 and TF-IDF cosine on 300 copy clusters. Copy-finding turns out to be solved: with a full-text query both methods reach Recall@10 of 1.000, and BM25 degrades more gracefully under realistic query damage (MRR 0.89 vs 0.85 at 50% keywords). The failures are concentrated in a few hard queries – the median query is retrieved perfectly under every variant – and the whole evaluation, index plus 3,000 queries, took 119.2 seconds. The evaluation is a silver standard over verbatim copies, so its message is about the bar dense retrieval must clear: embeddings must justify themselves on paraphrase, questions and cross-language matching, not on finding copies. The second half describes what is built on top: the knowledge base that grounds the MNChat chat clients (chunking, embedding, its HTTP and MCP interfaces – still a small pilot), retrieval-augmented answering in the clients, and a 253-question persona exam in which personas agreed with their user on 50–62% of political questions in the last complete real run, together with the ranking of the answering models.',
+			'Before paying for embeddings, it is worth asking what plain lexical methods already achieve on this corpus. We index 146,531 posts and evaluate BM25 and TF-IDF cosine on 300 copy clusters. Copy-finding turns out to be solved: with a full-text query both methods reach Recall@10 of 1.000, and BM25 degrades more gracefully under realistic query damage (MRR 0.89 vs 0.85 at 50% keywords). The failures are concentrated in a few hard queries – the median query is retrieved perfectly under every variant – and the whole evaluation, index plus 3,000 queries, took 119.2 seconds. The evaluation is a silver standard over verbatim copies, so its message is about the bar dense retrieval must clear: embeddings must justify themselves on paraphrase, questions and cross-language matching, not on finding copies. The second half describes what is built on top: the knowledge base that grounds the MNChat chat clients (chunking, embedding, its HTTP and MCP interfaces – still a small pilot), retrieval-augmented answering in the clients, and a 170-question persona exam in which personas agreed with their user on 50–62% of political questions in the last complete real run, together with the ranking of the answering models.',
 		tags: [
 			'information retrieval',
 			'BM25',
