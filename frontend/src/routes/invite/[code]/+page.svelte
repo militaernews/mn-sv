@@ -46,8 +46,6 @@
 					in:scale={{ ...t(340), start: 0.92 }}
 				>
 					<div class="welcome-radar" aria-hidden="true">
-						<span class="ring r1" style:--d="0s"></span>
-						<span class="ring r2" style:--d="0.35s"></span>
 						<span class="sweep"></span>
 						{#each [0, 1, 2, 3, 4, 5, 6, 7] as i (i)}
 							<span class="spark" style:--i={i}></span>
@@ -155,23 +153,6 @@
 		border: 1px solid var(--line);
 		background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
 	}
-	.welcome-radar .ring {
-		position: absolute;
-		border-radius: 50%;
-		border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
-	}
-	.welcome-radar .r1 {
-		width: 42%;
-		height: 42%;
-	}
-	.welcome-radar .r2 {
-		width: 74%;
-		height: 74%;
-	}
-	.welcome-radar .ring {
-		animation: pulse 2.4s ease-out infinite;
-		animation-delay: var(--d, 0s);
-	}
 	.welcome-radar .sweep {
 		position: absolute;
 		inset: -12%;
@@ -246,20 +227,6 @@
 		animation: progress 2.8s linear forwards;
 		opacity: 0.6;
 	}
-	@keyframes pulse {
-		0% {
-			transform: scale(0.92);
-			opacity: 0.9;
-		}
-		70% {
-			transform: scale(1.06);
-			opacity: 0.35;
-		}
-		100% {
-			transform: scale(0.92);
-			opacity: 0.9;
-		}
-	}
 	@keyframes progress {
 		from {
 			transform: scaleX(0);
@@ -270,7 +237,6 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.welcome-radar .sweep,
-		.welcome-radar .ring,
 		.welcome-icon,
 		.spark,
 		.welcome-progress {

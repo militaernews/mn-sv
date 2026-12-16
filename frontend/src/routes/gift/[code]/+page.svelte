@@ -73,8 +73,6 @@
 		>
 			<!-- The brand radar, with the gift at its centre unboxing on success. -->
 			<div class="gift-radar" class:unboxed={status === 'done'} aria-hidden="true">
-				<span class="ring r2"></span>
-				<span class="ring r1"></span>
 				<span class="sweep"></span>
 				{#each [0, 1, 2, 3, 4, 5, 6, 7] as i (i)}
 					<span class="spark" style:--i={i}></span>
@@ -128,19 +126,6 @@
 		border-radius: 50%;
 		border: 1px solid var(--line);
 		background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
-	}
-	.gift-radar .ring {
-		position: absolute;
-		border-radius: 50%;
-		border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
-	}
-	.gift-radar .r1 {
-		width: 42%;
-		height: 42%;
-	}
-	.gift-radar .r2 {
-		width: 74%;
-		height: 74%;
 	}
 	.gift-radar .sweep {
 		position: absolute;
