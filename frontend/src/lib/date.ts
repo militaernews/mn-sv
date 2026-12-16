@@ -32,7 +32,8 @@ const DATED_MONTH = new RegExp(
 
 /** Date and 24-hour time, e.g. `26 NOV 2026, 22:15`, with English months in both languages. */
 export function formatDateTime(value: string | number | Date | null | undefined): string {
-	if (value === null || value === undefined || value === '') return '';
+	// 0 is the epoch placeholder the corpus uses for "unknown", never a real date.
+	if (value === null || value === undefined || value === '' || value === 0) return '';
 	const day = formatDate(value);
 	const text = String(value);
 	const date =
@@ -45,7 +46,7 @@ export function formatDateTime(value: string | number | Date | null | undefined)
 }
 
 export function formatDate(value: string | number | Date | null | undefined): string {
-	if (value === null || value === undefined || value === '') return '';
+	if (value === null || value === undefined || value === '' || value === 0) return '';
 	const text = String(value);
 	// Only ISO timestamps and real Date objects are parsed — V8 happily turns
 	// "Earlier in November 2026" into 1 November and would lose the wording.

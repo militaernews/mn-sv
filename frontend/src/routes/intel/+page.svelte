@@ -103,9 +103,11 @@
 	});
 	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
 	const when = (at: number) =>
-		new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
-			new Date(at * 1000)
-		);
+		at
+			? new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
+					new Date(at * 1000)
+				)
+			: '–';
 
 	// Refreshes itself while the tab is open, like the live dashboard it is.
 	let updates = $state(0);

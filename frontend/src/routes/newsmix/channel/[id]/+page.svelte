@@ -44,12 +44,14 @@
 			m.nmReliability4(),
 			m.nmReliability5()
 		][value - 1];
-	const dateLabel = (value: string | number) =>
-		new Date(typeof value === 'number' ? value * 1000 : value).toLocaleDateString(locale, {
+	const dateLabel = (value: string | number) => {
+		if (!value) return '–';
+		return new Date(typeof value === 'number' ? value * 1000 : value).toLocaleDateString(locale, {
 			day: 'numeric',
 			month: 'short',
 			year: 'numeric'
 		});
+	};
 
 	const locale = $derived(localeState.value);
 	const channel = $derived(data.channel);

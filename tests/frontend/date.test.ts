@@ -42,3 +42,10 @@ test('formats dates embedded in a sentence', () => {
 	);
 	expect(formatDate('Last updated: 28 November 2026')).toBe('Last updated: 28 NOV 2026');
 });
+
+test('zero and missing dates render as nothing, not 1970', () => {
+	expect(formatDate(0)).toBe('');
+	expect(formatDateTime(0)).toBe('');
+	expect(formatDate(null)).toBe('');
+	expect(formatDateTime('')).toBe('');
+});

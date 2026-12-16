@@ -126,7 +126,7 @@
 										{#if status}
 											<span class="text-[var(--muted)]">
 												· {m.adminCollectorsUpdated({
-													time: formatDateTime(status.updatedAt * 1000)
+													time: status.updatedAt ? formatDateTime(status.updatedAt * 1000) : '–'
 												})}
 											</span>
 										{/if}
@@ -258,7 +258,7 @@
 								<tr>
 									<td class="font-semibold">{run.kind}</td>
 									<td class="font-mono text-xs whitespace-nowrap">
-										{formatDateTime(run.startedAt * 1000)}
+										{run.startedAt ? formatDateTime(run.startedAt * 1000) : '–'}
 									</td>
 									<td class="font-mono text-xs whitespace-nowrap">
 										{seconds === null ? m.adminCollectorsRunRunning() : formatSeconds(seconds)}

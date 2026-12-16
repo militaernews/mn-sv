@@ -14,7 +14,7 @@ export function filterByDate(hits: SearchHit[], startDate?: Date, endDate?: Date
 	return hits.filter((hit) => {
 		const link = primaryLink(hit);
 		if (!link) return false;
-		const postedAt = new Date(link.posted_at).getTime();
+		const postedAt = link.posted_at ? new Date(link.posted_at).getTime() : Number.NaN;
 		return (
 			(!startDate || postedAt >= startDate.getTime()) && (!endDate || postedAt <= endDate.getTime())
 		);

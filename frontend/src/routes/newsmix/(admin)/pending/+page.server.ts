@@ -33,8 +33,8 @@ function parseBloats(json: string | null): string[] | null {
 	}
 }
 
-const iso = (value: string | Date | null) =>
-	value ? new Date(value).toISOString() : new Date(0).toISOString();
+// Unknown dates stay empty: the page shows nothing rather than 1 Jan 1970.
+const iso = (value: string | Date | null) => (value ? new Date(value).toISOString() : '');
 
 /** Moderators review everything that is pending; everyone else sees what they submitted. */
 export const load: PageServerLoad = async (event) => {
@@ -62,7 +62,7 @@ export const load: PageServerLoad = async (event) => {
 					status: item.status,
 					createdAt: iso(item.createdAt)
 				}))
-			].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+			].sort((a, b) => (b.createdAt || '0').localeCompare(a.createdAt || '0'));
 			return { canModerate, mine, edits: [], creations: [], loadError: false };
 		} catch (err) {
 			logError('Newsmix submissions', err);
