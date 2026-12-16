@@ -10,6 +10,7 @@
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { brief, level } from '#lib/intel/brief.js';
 	import { powerIndex, type PowerPillar } from '#lib/intel/power.js';
+	import { FACT_META, factsOf, formatFact } from '#lib/intel/facts.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import type { PageProps } from './$types';
 
@@ -24,6 +25,7 @@
 	);
 	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
 	const power = $derived(powerIndex(data.region));
+	const facts = $derived(factsOf(data.region));
 	const POWER_PILLARS: { key: PowerPillar; label: () => string }[] = [
 		{ key: 'outlays', label: m.intelPowerOutlays },
 		{ key: 'forces', label: m.intelPowerForces },
@@ -228,6 +230,38 @@
 			<p class="mt-1 text-sm text-[var(--muted)]">{m.intelPowerMissing()}</p>
 		{/if}
 	</section>
+
+	{#if facts.length}
+		<section
+			class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
+			aria-labelledby="country-facts"
+		>
+			<h2 id="country-facts" class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
+				{m.intelFactsTitle()}
+			</h2>
+			<dl class="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+				{#each facts as { key, fact } (key)}
+					<div class="rounded-xl bg-[var(--bg-2)] px-3 py-2">
+						<dt class="text-[var(--muted)]">
+							{(m as unknown as Record<string, () => string>)[FACT_META[key].labelKey]?.() ?? key}
+						</dt>
+						<dd class="mt-0.5 text-sm font-extrabold text-[var(--strong)] tabular-nums">
+							{formatFact(fact.value, FACT_META[key].format, locale)}
+							<span class="ml-1 text-[10px] font-semibold text-[var(--muted)]">{fact.year}</span>
+						</dd>
+					</div>
+				{/each}
+			</dl>
+			<p class="mt-2 text-[11px] text-[var(--muted)]">
+				<a
+					class="underline decoration-dotted hover:text-[var(--accent)]"
+					href="https://data.worldbank.org/country/{data.region.toLowerCase()}"
+					target="_blank"
+					rel="noopener">{m.intelFactsSource()}</a
+				>
+			</p>
+		</section>
+	{/if}
 
 	{#if data.sources.length}
 		<section class="mt-3" aria-labelledby="country-channels">
