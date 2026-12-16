@@ -50,6 +50,16 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-16',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The framing research paper is deeper: every association now carries an interval, a corrected test and an effect size, with a regression that holds year, length and media kind constant and an audit of what the markers really detect'
+			}
+		]
+	},
+	{
 		date: '2026-12-15',
 		changes: [
 			{

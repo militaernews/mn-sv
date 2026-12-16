@@ -19,16 +19,18 @@ export const PAPERS: Paper[] = [
 		title: 'What a news channel highlights',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 11,
+		pages: 16,
 		summary:
-			'Framing markers in the MilitärNews posts, their drift over six years, the audience response – and framing by filed bias camp across the whole corpus.',
+			'Framing markers in the MilitärNews posts, their drift over six years, the audience response – now with bootstrap intervals, corrected tests, a median regression and a hand-coded audit of the markers – and framing by filed bias camp across the whole corpus.',
 		abstract:
-			'This paper analyses the linguistic framing of the MilitärNews channel (@militaernews) and the response it receives: 25,509 posts from 2020 to 2026, of which 24,929 are German, matched against their view, reaction and forward counts, and 89,057 messages of the MNChat discussion group from a three-month window. We measure what a post opens with, which markers it carries (flags, emoji, quotations, attribution, hedging, calls to action, hashtags), how that style drifts over the years, and how each feature relates to the reaction and forward rates of the post. The group is analysed separately: its volume, its reply structure, its correlation with the channel posting rhythm, and the handful of posts that can be linked to a channel post with certainty. A corpus-wide section then compares the camps the sources are filed under (bias codes UA, RU and others; only 79 of 885 sources carry a filing): UA-filed posts are the shortest and most emoji-, flag- and link-bearing, RU-filed posts the emoji-poorest, while the flagship channel itself is unfiled. The paper is deliberately descriptive: the corpus shows what was highlighted and what the audience did, not why a single post worked.',
+			'This paper analyses the linguistic framing of the MilitärNews channel (@militaernews) and the response it receives: 25,566 posts from 2020 to 2026, of which 24,986 are German, matched against their view, reaction and forward counts, and 89,058 messages of the MNChat discussion group from a three-month window. We measure what a post opens with, which markers it carries (flags, emoji, quotations, attribution, hedging, calls to action, hashtags), how that style drifts over the years, and how each feature relates to the reaction and forward rates of the post. Every association is reported with a bootstrap interval, a rank-based test, an effect size and a multiple-testing correction, and a median regression holds year, length and media kind constant. A hand-coded audit of the markers measures what the lexical heuristics actually detect: attribution is precise (94%), while the quotation marker is quoted speech only about half the time (43%) and the hedge list is dominated by soll, which mostly marks plans rather than uncertainty – the subscribe banner, by contrast, was missing from the call to action list although it appears in 71% of the posts. The group is analysed separately: its volume, reply structure, correlation with the channel rhythm, and the extreme concentration of authorship (Gini 0.93; the top 1% write 62% of the messages). A corpus-wide section compares the camps the sources are filed under (UA, RU and others; only 80 of 885 sources carry a filing): UA-filed posts are the shortest and most emoji-, flag- and link-bearing, RU-filed posts the emoji-poorest. The paper is deliberately descriptive: the corpus shows what was highlighted and what the audience did, not why a single post worked.',
 		tags: [
 			'news framing',
 			'corpus linguistics',
 			'style drift',
 			'engagement',
+			'statistical inference',
+			'marker validation',
 			'MNChat audience',
 			'Telegram'
 		]
