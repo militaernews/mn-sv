@@ -15,6 +15,7 @@ quoted in the sensitivity section.
 | SIPRI Yearbook 2026 summary       | Read                                                      | Germany USD 114bn in 2025, 4th worldwide (US 954, China 336, Russia 190), +24% year on year; world total USD 2,887bn (+2.9%); arms exports 5.7% of the global total, 4th supplier (+15%), 2nd supplier to Israel (31%); NATO's 5%-of-GDP goal by 2035                                                                                                                              |
 | EDA Defence Data 2025-2026        | Read                                                      | EU-27 total €418bn in 2025, 2.2% of GDP, +20% since 2024, projected €454bn (2.4%) in 2026; equipment >28% of spending; 24 member states increased real spending                                                                                                                                                                                                                    |
 | US 2026 NDS implementation update | **Not retrievable** (Access Denied from this environment) | Not counted as evidence                                                                                                                                                                                                                                                                                                                                                            |
+| World Bank API                    | Read (api.worldbank.org, 16 December 2026)                | GDP and Gini index per country, latest available year. The API's WAF blocks multi-country requests from this host; bulk `country/all` responses are filtered locally. The fiscal pillar uses the central-government debt where reported (27 countries) and the exports-minus-imports balance; the Intel page also shows trade openness, which is not a pillar input.               |
 
 Caveats: spending is not capability, and the sources do not contain GDP or
 personnel for every country. Values not in the sources are marked _(external
@@ -63,23 +64,23 @@ Same formulas and anchors; personnel and GDP marked estimates where not in the s
 
 | Country        | MNPX | Band        |
 | -------------- | ---: | ----------- |
-| United States  | 81.3 | 78.9 - 83.3 |
-| China          | 59.3 | 57.1 - 61.4 |
-| Russia         | 47.6 | 46.2 - 49.3 |
-| Germany        | 41.7 | 40.4 - 43.0 |
-| France         | 38.8 | 37.1 - 40.6 |
-| India          | 37.5 | 35.9 - 39.3 |
-| United Kingdom | 37.1 | 35.4 - 38.8 |
-| South Korea    | 36.6 | 35.0 - 38.2 |
-| Japan          | 36.1 | 34.2 - 37.9 |
-| Israel         | 34.6 | 32.6 - 36.5 |
-| Italy          | 31.5 | 30.1 - 32.7 |
-| Türkiye        | 28.6 | 27.1 - 30.1 |
+| United States  | 81.6 | 79.2 - 83.5 |
+| China          | 62.3 | 60.3 - 64.4 |
+| Russia         | 47.0 | 45.7 - 48.7 |
+| Germany        | 43.0 | 41.5 - 44.4 |
+| France         | 41.5 | 39.8 - 43.0 |
+| India          | 40.4 | 38.8 - 42.1 |
+| Japan          | 38.4 | 36.6 - 40.1 |
+| South Korea    | 37.8 | 36.1 - 39.5 |
+| United Kingdom | 37.5 | 35.8 - 39.2 |
+| Israel         | 33.3 | 31.2 - 35.2 |
+| Italy          | 32.9 | 31.6 - 34.1 |
+| Türkiye        | 29.4 | 27.8 - 31.0 |
 
 ## Sensitivity
 
-- Weight perturbation (±25%, 200 seeded draws): the band above; Germany 40.4 - 43.0
-  around 41.7, so the country order among neighbours is not resolved by the weights alone.
+- Weight perturbation (±25%, 200 seeded draws): the band above; Germany 41.5 - 44.4
+  around 43.0, so the country order among neighbours is not resolved by the weights alone.
 - Equal weights (all nine pillars 1/9): the ranking keeps the top three; mid-table moves by
   a few points.
 - The score is robust to weights but sensitive to the qualitative pillars: technology and
@@ -89,7 +90,7 @@ Same formulas and anchors; personnel and GDP marked estimates where not in the s
 
 - The US NDS update could not be read here, so US-side burden-sharing assumptions are unverified.
 - Pillars 4 and 9 are explicit rubrics, not measurements; pillars 6-8 are external estimates.
-- GDP and non-European personnel figures are external estimates, not from the attached documents.
+- GDP and Gini come from the World Bank API; debt, trade, press freedom, non-European personnel are external estimates, not from the attached documents.
 - Spending is commitments, not deployable capability: readiness, stocks and sustainment are missing from every source.
 - The score is a weighted mean over available pillars, so countries with fewer figures are not strictly comparable with fully scored ones.
 

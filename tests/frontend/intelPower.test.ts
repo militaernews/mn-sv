@@ -13,10 +13,10 @@ describe('MNPX power index', () => {
 		expect(total).toBeCloseTo(1, 10);
 	});
 
-	test('Germany scores 41.7 with the full pillar set', () => {
+	test('Germany scores 43.0 with the full pillar set', () => {
 		const result = powerIndex('DE');
 		expect(result).not.toBeNull();
-		expect(result!.score).toBe(41.7);
+		expect(result!.score).toBe(43);
 		expect(Math.round(result!.pillars.outlays!)).toBe(34);
 		expect(Math.round(result!.pillars.forces!)).toBe(9);
 		// The economic and civic pillars are all scored for Germany.

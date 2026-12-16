@@ -47,3 +47,15 @@ Every country page shows a **MNPX** score (MilitärNews Power Index): a 0-100 co
 Spending, exports and European personnel come from SIPRI and the IISS Military Balance; GDP, debt, trade, inequality, press freedom, non-European personnel and the two rubrics are estimates. A pillar without figures is left out and its weight is shared among the rest, so a country with fewer known figures is scored on fewer pillars - compare scores within a country's own record with that in mind.
 
 The score is honest about what it is: spending is not capability, the rubrics are judgement, and readiness, stocks and sustainment are missing from every source. Treat MNPX as an order of magnitude and a way to compare countries on the same formula, not as a verdict.
+
+### Where the MNPX figures come from
+
+- **Defence outlays**: SIPRI military expenditure data (USD bn).
+- **Arms exports**: SIPRI arms transfers, share of the global total.
+- **Force size**: IISS, The Military Balance, active personnel (European countries).
+- **GDP and inequality**: the World Bank (current US$ GDP, Gini index), latest available year.
+- **Government debt and trade balance**: the World Bank (central-government debt where reported, exports minus imports for the balance).
+- **Press freedom and non-European personnel**: external estimates from public press-freedom and military data.
+- **Technology and strategic position**: explicit rubrics, not measurements.
+
+Every pillar is clamped to 0-100 against absolute anchors, and a missing pillar's weight is shared by the rest. The bands published with the scores come from perturbing all weights by ±25% (200 seeded draws).

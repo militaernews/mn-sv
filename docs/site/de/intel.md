@@ -47,3 +47,15 @@ Jede Länderseite zeigt einen **MNPX**-Wert (MilitärNews Power Index): eine 0-1
 Ausgaben, Exporte und europäisches Personal stammen von SIPRI und dem IISS Military Balance; BIP, Schulden, Handel, Ungleichheit, Pressefreiheit, Personal außerhalb Europas und die beiden Rubriken sind Schätzungen. Fehlt eine Säule, entfällt sie und ihr Gewicht verteilt sich auf die übrigen - ein Land mit weniger bekannten Werten wird also auf weniger Säulen bewertet.
 
 Der Wert sagt ehrlich, was er ist: Ausgaben sind keine Fähigkeit, die Rubriken sind Einschätzung, und Bereitschaft, Bestände und Durchhaltefähigkeit fehlen in jeder Quelle. MNPX ist als Größenordnung zu lesen - und als Vergleich vieler Länder auf derselben Formel, nicht als Urteil.
+
+### Woher die MNPX-Werte kommen
+
+- **Verteidigungsausgaben**: SIPRI-Militärausgaben (Mrd. USD).
+- **Waffenexporte**: SIPRI-Waffentransfers, Anteil am Welthandel.
+- **Truppenstärke**: IISS, The Military Balance, aktives Personal (europäische Länder).
+- **BIP und Ungleichheit**: Weltbank (BIP in aktuellen USD, Gini-Index), aktuellstes verfügbares Jahr.
+- **Staatsverschuldung und Handelsbilanz**: Weltbank (Schulden der Zentralregierung, wo gemeldet; Bilanz als Exporte minus Importe).
+- **Pressefreiheit und Personal außerhalb Europas**: externe Schätzungen aus öffentlichen Pressefreiheits- und Militärdaten.
+- **Technologie und strategische Lage**: ausdrückliche Rubriken, keine Messungen.
+
+Jede Säule ist gegen absolute Anker auf 0-100 begrenzt, fehlt eine Säule, verteilt sich ihr Gewicht auf die übrigen. Die Schwankungsbreiten neben den Werten stammen aus einer Störung aller Gewichte um ±25% (200 gezogene Durchläufe).
