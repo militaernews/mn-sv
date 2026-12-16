@@ -33,7 +33,16 @@
 		'ptb-kit',
 		'converters',
 		'intel',
-		'mn'
+		'mn',
+		'invite',
+		'gift',
+		'pricing',
+		'about',
+		'research',
+		'docs',
+		'brand',
+		'tools',
+		'changelog'
 	]);
 	// A page without its own image gets the banner of its tool, else the channel avatar.
 	const resolvedImage = $derived.by(() => {

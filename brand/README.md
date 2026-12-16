@@ -10,6 +10,14 @@ Source files and the generator for MilitärNews branding.
 | `generator/`                                  | Radar-style logo generator (moved here from `militaernews/tools`). |
 | `logos/`                                      | One `brand.json` + icon fragment per logo.                         |
 | `build.py`, `render-icons.ts`                 | Build all logos and the PNG app icons.                             |
+| `og.py`, `render-og.ts`                       | Build the 1200×600 link preview banners in `frontend/static/img/og`. |
+
+## Link previews
+
+`bun run og` draws social banners for the pages that have no tool logo (`brand/og.py`, one entry
+per page in the `PAGES` table) and renders them to `frontend/static/img/og/<name>.png` at
+1200×600 (`brand/render-og.ts`). `frontend/src/lib/SeoHead.svelte` picks a banner by the first
+path segment, so a new page only needs its name in `BANNERS` and an entry here.
 
 ## Logos
 

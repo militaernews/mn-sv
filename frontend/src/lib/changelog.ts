@@ -81,6 +81,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Accepting an editor invite greets you with a short welcome animation before your profile opens'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Shared links to invites, gift codes, pricing, research, docs and the other pages now show their own preview image'
 			}
 		]
 	},

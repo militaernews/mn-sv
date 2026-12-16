@@ -20,6 +20,7 @@
 		"test:litfass:py": "cd litfass/python && python3 -m pytest -q && cd ../server && python3 -m pytest -q",
 		"test:e2e": "bun --smol test tests/e2e/site.test.ts && bun --smol test tests/e2e/flows.test.ts",
 		"logos": "python3 brand/build.py && bun --smol brand/render-icons.ts",
+		"og": "python3 brand/og.py && bun --smol brand/render-og.ts",
 		"fmt:check": "bun --smol fmt --check frontend/src tests messages",
 		"lint": "bun --smol lint --no-script --quiet frontend/src tests",
 		"ci": "bun --smol run ci:site && bun --smol run test:rust",
