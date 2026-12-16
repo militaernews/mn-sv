@@ -1074,18 +1074,21 @@
 						<clipPath id="{uid}-clip" clipPathUnits="objectBoundingBox">
 							<circle cx="0.5" cy="0.5" r="0.5" />
 						</clipPath>
-						{#each ['in', 'out'] as kind (kind)}
+						{#each ['in', 'out', 'link'] as kind (kind)}
 							<marker
 								id="{uid}-{kind}"
 								viewBox="0 0 10 10"
 								refX="10"
 								refY="5"
 								markerUnits="userSpaceOnUse"
-								markerWidth={8 / scale}
-								markerHeight={8 / scale}
+								markerWidth={(kind === 'link' ? 6 : 8) / scale}
+								markerHeight={(kind === 'link' ? 6 : 8) / scale}
 								orient="auto"
 							>
-								<path d="M0 0L10 5L0 10z" fill="var(--nm-{kind})" />
+								<path
+									d="M0 0L10 5L0 10z"
+									fill={kind === 'link' ? 'var(--nm-link)' : `var(--nm-${kind})`}
+								/>
 							</marker>
 						{/each}
 					</defs>
@@ -1127,6 +1130,7 @@
 									: 'var(--nm-link)'}
 								stroke-width={0.6 + link.share * 3}
 								opacity={0.1 + link.share * 0.35}
+								marker-end="url(#{uid}-link)"
 							/>
 						{/each}
 					</g>

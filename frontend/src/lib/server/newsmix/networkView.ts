@@ -161,7 +161,12 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 
 	const rank = influence(ids, kept);
 	const { of: communityOf, count } = detectCommunities(ids, kept);
-	const subscribers = new Map(ids.map((id) => [id, rates(signals.get(id))?.subscribers ?? null]));
+	const subscribers = new Map(
+		ids.map((id) => [
+			id,
+			index.byId.get(id)?.summary.subscribers ?? rates(signals.get(id))?.subscribers ?? null
+		])
+	);
 	const maxSubscribers = Math.max(0, ...[...subscribers.values()].map((value) => value ?? 0));
 	// One layout serves both sizings: each bubble gets room for its larger size.
 	const radius = new Map(

@@ -32,6 +32,8 @@ export interface SourceRow {
 	reliabilityAt?: string | null;
 	isActive: boolean | null;
 	isSpread: boolean | null;
+	/** Latest subscriber count from the profile crawl (only some endpoints return it). */
+	subscribers?: number | null;
 	destinationName?: string | null;
 	accountName?: string | null;
 	/** Editors' primary category and official mark; null leaves it to the suggestion. */

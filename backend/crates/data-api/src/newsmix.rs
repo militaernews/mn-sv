@@ -422,8 +422,10 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
             // Active sources plus the Newsmix output channels: the graph shows the
             // reporting side and where its posts are forwarded to.
             let channels = all(&state, "select s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
-                s.display_name AS \"displayName\", s.username, s.bias, s.language, s.rating, s.reliability \
-                from sources s where s.is_active = true \
+                s.display_name AS \"displayName\", s.username, s.bias, s.language, s.rating, s.reliability, \
+                p.subscribers \
+                from sources s left join mn_source_profiles p on p.channel_id = s.channel_id \
+                where s.is_active = true \
                    or s.channel_id in (select channel_id from destinations)", vec![]).await?;
             let edges = insights::edges(&state).await?;
             // Forwards of published posts into the Newsmix channels, per source.

@@ -68,10 +68,15 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 		cited.set(id, (cited.get(id) ?? 0) + Number(edge.weight));
 	}
 	const posts = new Map(graph.stats.map((row) => [Number(row.channel_id), Number(row.posts)]));
-	// The crawler's latest subscriber sample per channel, logged in the profiles.
-	const subscribers = new Map(
-		(graph.signals ?? []).map((row) => [Number(row.channelId), row.subscribers])
-	);
+	// The latest subscriber count: the profile crawl covers most channels, the
+	// per-source signals fill in the rest (and win where both exist).
+	const subscribers = new Map<number, number | null>();
+	for (const row of rows) {
+		if (row.subscribers != null) subscribers.set(Number(row.channelId), Number(row.subscribers));
+	}
+	for (const row of graph.signals ?? []) {
+		if (row.subscribers != null) subscribers.set(Number(row.channelId), row.subscribers);
+	}
 
 	const entries: IndexEntry[] = [];
 	const byId = new Map<number, IndexEntry>();
