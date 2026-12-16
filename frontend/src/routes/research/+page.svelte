@@ -83,7 +83,7 @@
 			role: 'The textual record'
 		},
 		{
-			name: 'viz',
+			name: 'Viz',
 			what: 'Every picture and video embedded with CLIP, searchable by image or by words, with the earliest known post and all reposts.',
 			role: 'The visual record'
 		},
@@ -123,7 +123,7 @@
 	</header>
 
 	<nav class="research-toc mt-6" aria-label="On this page">
-		{#each [['research-papers', 'Papers'], ['research-corpus', 'Corpus'], ['research-newsmix', 'Newsmix'], ['research-viz', 'viz'], ['research-llm', 'LLM chats'], ['research-stack', 'Layers'], ['research-ethics', 'Ground rules']] as [anchor, label] (anchor)}
+		{#each [['research-papers', 'Papers'], ['research-corpus', 'Corpus'], ['research-newsmix', 'Newsmix'], ['research-viz', 'Viz'], ['research-llm', 'LLM chats'], ['research-stack', 'Layers'], ['research-ethics', 'Ground rules']] as [anchor, label] (anchor)}
 			<a href="#{anchor}">{label}</a>
 		{/each}
 	</nav>

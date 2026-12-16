@@ -239,25 +239,25 @@ export const PROJECTS: Project[] = [
 		href: '/viz',
 		text: {
 			de: {
-				name: 'viz',
+				name: 'Viz',
 				audience: 'Für die Redaktion',
 				tagline: 'Wo ist dieses Bild zuerst aufgetaucht?',
 				description:
-					'Lade ein Foto hoch oder beschreibe es in Worten: viz durchsucht die Kanäle und zeigt den frühesten Beitrag mit diesem Bild, mit Vorschau und Link zum Post. So lässt sich die Herkunft eines Bildes in Sekunden prüfen.',
+					'Lade ein Foto hoch oder beschreibe es in Worten: Viz durchsucht die Kanäle und zeigt den frühesten Beitrag mit diesem Bild, mit Vorschau und Link zum Post. So lässt sich die Herkunft eines Bildes in Sekunden prüfen.',
 				features: [
 					'Findet auch zugeschnittene und neu komprimierte Kopien',
 					'Suche per Foto oder per Beschreibung',
 					'Durchsucht die gesamte Geschichte der Kanäle',
 					'Neue Beiträge sind sofort auffindbar'
 				],
-				cta: 'viz öffnen'
+				cta: 'Viz öffnen'
 			},
 			en: {
-				name: 'viz',
+				name: 'Viz',
 				audience: 'For editors',
 				tagline: 'Where did this picture show up first?',
 				description:
-					'Upload a photo or describe it in words: viz searches the channels and shows the earliest post with that picture, with a preview and a link to the post. Checking where a picture comes from takes seconds.',
+					'Upload a photo or describe it in words: Viz searches the channels and shows the earliest post with that picture, with a preview and a link to the post. Checking where a picture comes from takes seconds.',
 				features: [
 					'Also finds cropped and re-compressed copies',
 					'Search by photo or by description',

@@ -29,7 +29,7 @@ APPS = [
     },
     {
         "id": "viz",
-        "name": "viz",
+        "name": "Viz",
         "logo": IMGS / "viz.svg",
         "audience": "Für die Redaktion",
         "tagline": "Wo ist dieses Bild zuerst aufgetaucht?",
