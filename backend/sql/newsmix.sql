@@ -107,6 +107,9 @@ alter table posts alter column created_at set default now();
 create index if not exists posts_created_at on posts (created_at);
 -- The stats overview counts forwarded posts per feed on every range.
 create index if not exists posts_destination on posts (destination);
+-- The processor looks up the source post of every reply in the backup channel
+-- by its backup message id; without this each lookup scans the whole table.
+create index if not exists posts_backup_id on posts (backup_id);
 
 -- Editorial reliability assessment of a source (1 = unreliable … 5 = very
 -- reliable), with a short public reason and when it was last set.

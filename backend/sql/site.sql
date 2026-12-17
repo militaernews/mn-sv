@@ -20,6 +20,9 @@ create table if not exists mn_favorites (
 create table if not exists mn_channel_stats (
   username text not null, recorded_at bigint not null,
   subscribers integer, err real, err24 real, primary key (username, recorded_at));
+-- The stats overview reads the last 30 days of every channel; the primary key
+-- starts with the username and cannot serve that range.
+create index if not exists mn_channel_stats_recorded_idx on mn_channel_stats (recorded_at);
 create table if not exists mn_push_subscriptions (
   user_id text not null, endpoint text not null, p256dh text not null, auth text not null,
   plan text not null default 'free', created_at bigint not null, primary key (user_id, endpoint));
