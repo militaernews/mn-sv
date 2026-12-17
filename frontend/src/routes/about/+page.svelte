@@ -19,6 +19,7 @@
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { countup } from '#lib/countup.js';
+	import { pauseOffscreen } from '#lib/offscreen.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { ABOUT_STORY } from '#lib/aboutStory.js';
@@ -132,6 +133,7 @@
 
 	<main class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
 		<section
+			use:pauseOffscreen
 			class="about-rise relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[#06142a] text-[#e6f6ff] shadow-xl"
 		>
 			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
@@ -212,7 +214,7 @@
 				{/each}
 			</ul>
 
-			<div class="reach-panel mt-6">
+			<div class="reach-panel mt-6" use:pauseOffscreen>
 				<div class="about-ribbon h-1 w-full" aria-hidden="true"></div>
 				<svg class="reach-orbit" viewBox="0 0 460 460" aria-hidden="true">
 					{#each [92, 152, 212] as r (r)}
@@ -329,7 +331,12 @@
 				</div>
 			</div>
 
-			<div class="constellation mt-6" role="group" aria-label={m.aboutNetworkTitle()}>
+			<div
+				class="constellation mt-6"
+				use:pauseOffscreen
+				role="group"
+				aria-label={m.aboutNetworkTitle()}
+			>
 				<svg
 					class="constellation-lines"
 					viewBox="0 0 100 100"

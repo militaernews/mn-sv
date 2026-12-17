@@ -7,6 +7,7 @@
 	import { reveal } from './reveal.js';
 	import { magnetic } from './magnetic.js';
 	import { countup } from './countup.js';
+	import { pauseOffscreen } from './offscreen.js';
 	import { m } from './paraglide/messages.js';
 	import { contentLang, localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
@@ -43,6 +44,7 @@
 		<header class="intro {inTg ? 'py-6' : 'py-10 sm:py-14'}">
 			<div class="hero-glow" aria-hidden="true"></div>
 			<svg
+				use:pauseOffscreen
 				class="radar"
 				viewBox="0 0 800 800"
 				preserveAspectRatio="xMidYMid slice"

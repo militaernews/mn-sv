@@ -923,3 +923,9 @@ body.app-shell [data-mn-app] {
 		animation: none;
 	}
 }
+
+/* `use:pauseOffscreen` (lib/offscreen.ts): looping decorations stop while scrolled away. */
+[data-offscreen],
+[data-offscreen] * {
+	animation-play-state: paused !important;
+}
