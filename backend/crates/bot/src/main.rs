@@ -21,6 +21,12 @@ enum FwdStep {
     Create { target: String, title: String },
 }
 
+/// A reqwest error without its URL. Bot API URLs carry the bot token
+/// (`/bot<token>/method`), and these errors end up in the logs.
+fn hide_url(error: reqwest::Error) -> anyhow::Error {
+    error.without_url().into()
+}
+
 fn fwd_step(draft: Option<&str>, text: &str) -> FwdStep {
     match draft {
         None => FwdStep::AskUrl,
@@ -66,8 +72,8 @@ impl Bot {
     }
 
     async fn call(&self, method: &str, body: &Value) -> Result<Value> {
-        let response = self.client.post(format!("{}/{}", self.api, method)).json(body).send().await?;
-        let value: Value = response.json().await?;
+        let response = self.client.post(format!("{}/{}", self.api, method)).json(body).send().await.map_err(hide_url)?;
+        let value: Value = response.json().await.map_err(hide_url)?;
         if !value.get("ok").and_then(Value::as_bool).unwrap_or(false) {
             tracing::warn!(method, response = %value, "Telegram call failed");
         }
@@ -321,7 +327,9 @@ impl Bot {
             "{}/getUpdates?offset={offset}&timeout=25&allowed_updates=%5B%22message%22,%22pre_checkout_query%22%5D",
             self.api
         );
-        let body: Value = self.client.get(&url).send().await?.error_for_status()?.json().await?;
+        let body: Value = self.client.get(&url).send().await
+            .and_then(reqwest::Response::error_for_status).map_err(hide_url)?
+            .json().await.map_err(hide_url)?;
         Ok(body.get("result").and_then(Value::as_array).cloned().unwrap_or_default())
     }
 }
@@ -329,6 +337,17 @@ impl Bot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn logged_request_errors_leave_the_token_out() {
+        // Nothing listens on port 1, so the request fails with a URL-carrying error.
+        let error = reqwest::Client::new().get("http://127.0.0.1:1/bot123:SECRET/getUpdates")
+            .send().await.expect_err("connection refused");
+        assert!(format!("{error}").contains("SECRET"), "reqwest names the URL");
+        let hidden = hide_url(error);
+        assert!(!format!("{hidden:#}").contains("SECRET"));
+        assert!(!format!("{hidden:?}").contains("SECRET"));
+    }
 
     #[test]
     fn the_shorten_dialogue_keeps_the_url_for_the_title() {
