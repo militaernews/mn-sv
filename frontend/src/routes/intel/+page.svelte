@@ -251,7 +251,7 @@
 					<h2 id="intel-regions-title" class="i-h2">{m.intelByRegion()}</h2>
 					<p class="text-xs text-[var(--muted)]">{m.intelRegions()}: {regions.length}</p>
 				</div>
-				<ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+				<ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 					{#each countries as country (country.code)}
 						{@const sources = country.row?.sources ?? 0}
 						{@const summary = country.row
@@ -318,7 +318,7 @@
 							{m.intelStoryReports({ count: data.stories.reports })}
 						</p>
 					</div>
-					<ul class="mt-3 grid gap-2 lg:grid-cols-2">
+					<ul class="mt-3 grid grid-cols-1 gap-2 lg:grid-cols-2">
 						{#each data.stories.stories as story (story.firstAt + story.title)}
 							<li class="i-story">
 								<p class="text-sm leading-snug font-semibold text-[var(--strong)]">{story.title}</p>
@@ -346,7 +346,7 @@
 				</section>
 			{/if}
 
-			<div class="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
+			<div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
 				<section aria-labelledby="intel-feed-title">
 					<div class="flex flex-wrap items-end justify-between gap-3">
 						<div>
@@ -372,7 +372,7 @@
 							>
 						</div>
 					</div>
-					<ol class="mt-3 grid gap-2">
+					<ol class="mt-3 grid grid-cols-1 gap-2">
 						{#each feed as row, i (row.channelId)}
 							<li class="i-rank">
 								<span
@@ -408,7 +408,7 @@
 						<IconRadio class="size-5 text-[var(--accent)]" aria-hidden="true" />
 						<h2 id="intel-reports-title" class="i-h2">{m.feedReports()}</h2>
 					</div>
-					<ul class="mt-3 grid gap-2">
+					<ul class="mt-3 grid grid-cols-1 gap-2">
 						{#each reports as line (line.at + line.text)}
 							<li class="i-report">
 								<p class="flex min-w-0 items-center gap-1 text-xs text-[var(--muted)]">
@@ -425,7 +425,7 @@
 				</section>
 			</div>
 
-			<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				<section class="i-card" aria-labelledby="intel-languages-title">
 					<h2 id="intel-languages-title" class="i-h3">{m.intelLanguages()}</h2>
 					{#if data.overview.languages.length}
@@ -484,7 +484,7 @@
 					<section class="i-card" aria-labelledby="intel-untracked">
 						<h2 id="intel-untracked" class="i-h3">{m.intelUntracked()}</h2>
 						<p class="mt-1 text-xs text-[var(--muted)]">{m.intelUntrackedText()}</p>
-						<ul class="mt-2 grid gap-1 text-sm">
+						<ul class="mt-2 grid grid-cols-1 gap-1 text-sm">
 							{#each data.overview.untracked.slice(0, 6) as row (row.channelId)}
 								<li
 									class="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-2)]/60 px-2 py-1"
