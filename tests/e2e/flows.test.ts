@@ -605,6 +605,17 @@ describe('Telegram WebApp login', () => {
 
 		const bad = await request('/stars/activate?token=bad.token', { redirect: 'manual' });
 		expect(bad.status).toBe(400);
+
+		// A validly signed admin pass (an MCP token) is not an activation link.
+		const admin = Buffer.from(
+			JSON.stringify({ uid: 777, plan: 'admin', exp: Date.now() + 3_600_000, src: 'role' })
+		).toString('base64url');
+		const adminSignature = createHmac('sha256', BOT_TOKEN).update(admin).digest('base64url');
+		const refused = await request(`/stars/activate?token=${admin}.${adminSignature}`, {
+			redirect: 'manual'
+		});
+		expect(refused.status).toBe(400);
+		expect(refused.headers.get('set-cookie') ?? '').not.toContain('mn-access=');
 	});
 
 	test('a Telegram session is accepted as a Stars buyer', async () => {
