@@ -85,12 +85,26 @@ pub async fn redirect(
         vec![json!(id), json!(address), json!(now())],
     )
     .await;
-    let target = if target.contains("://") {
-        target
-    } else {
-        format!("https://{target}")
-    };
-    Redirect::temporary(&target).into_response()
+    // Older rows may hold anything; a target that is no http(s) URL (say
+    // `javascript:` or `data:`) is never sent to the visitor.
+    match redirect_target(&target) {
+        Some(target) => Redirect::temporary(&target).into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+/// The absolute http(s) URL a stored target redirects to (a bare domain gets
+/// `https://`), or None for other schemes (`javascript:`, `data:`, ...) and
+/// unparsable input. The serialised URL is ASCII-only, so it is always a valid
+/// `Location` header.
+fn redirect_target(target: &str) -> Option<String> {
+    let target = target.trim();
+    if target.is_empty() || target.chars().any(char::is_control) {
+        return None;
+    }
+    let absolute = if target.contains("://") { target.to_string() } else { format!("https://{target}") };
+    let url = reqwest::Url::parse(&absolute).ok()?;
+    (matches!(url.scheme(), "http" | "https") && url.host_str().is_some()).then(|| url.to_string())
 }
 
 /// List links with their click counts, optionally filtered by author.
@@ -116,6 +130,9 @@ pub async fn create(State(state): State<Arc<AppState>>, Json(body): Json<Value>)
     if author.is_empty() || target.is_empty() || title.is_empty() {
         let body = json!({ "error": "author, target and title are required" });
         return Ok((StatusCode::BAD_REQUEST, AxumJson(body)).into_response());
+    }
+    if redirect_target(&target).is_none() {
+        return Ok(http::bad_request("target must be an http(s) URL"));
     }
     let rows = all(
         &state,
@@ -213,6 +230,23 @@ mod tests {
         let status = response.status();
         let body = axum::body::to_bytes(response.into_body(), 1024).await.unwrap();
         (status, String::from_utf8_lossy(&body).into_owned())
+    }
+
+    #[test]
+    fn only_http_targets_are_redirected_to() {
+        assert_eq!(redirect_target("https://example.org/a?b=1").as_deref(), Some("https://example.org/a?b=1"));
+        assert_eq!(redirect_target("example.org/a").as_deref(), Some("https://example.org/a"));
+        assert_eq!(redirect_target("http://example.org").as_deref(), Some("http://example.org/"));
+        assert_eq!(redirect_target("javascript:alert(1)//x.org"), None);
+        assert_eq!(redirect_target("javascript://x.org/%0aalert(1)"), None);
+        assert_eq!(redirect_target("data:text/html,<script>"), None);
+        assert_eq!(redirect_target("ftp://example.org/file"), None);
+        assert_eq!(redirect_target("https://example.org/\r\nSet-Cookie: a=b"), None);
+        assert_eq!(redirect_target(""), None);
+        // Non-ASCII paths come out percent-encoded, so the header is always valid.
+        let encoded = redirect_target("https://example.org/ä").unwrap();
+        assert!(encoded.is_ascii());
+        assert!(axum::http::HeaderValue::from_str(&encoded).is_ok());
     }
 
     #[tokio::test]
