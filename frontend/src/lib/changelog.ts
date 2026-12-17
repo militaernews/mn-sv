@@ -136,6 +136,26 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Shared links to invites, gift codes, pricing, research, docs and the other pages now show their own preview image'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Every page loads less code: only the texts a page actually shows are downloaded, not the whole translation set, and the Intel world map loads its country outlines together with the map'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The research page opens right away and fills in the corpus figures once they are counted, instead of waiting for them'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The Intel page no longer runs wider than the screen on phones'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The radar and orbit animations on the home and about pages pause while they are scrolled out of view, which saves battery'
 			}
 		]
 	},
