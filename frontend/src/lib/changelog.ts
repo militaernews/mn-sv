@@ -61,6 +61,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The research pages read like a research note now: papers as a plain list, corpus figures in a table and each paper with its abstract, topics and details on one page'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The research page breaks the corpus down by every language and country the sources carry, not only Russia and Ukraine'
 			}
 		]
 	},

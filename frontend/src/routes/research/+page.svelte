@@ -6,6 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
+	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { PAPERS } from '#lib/research.js';
 	import { reveal } from '#lib/reveal.js';
 	import type { PageData } from './$types';
@@ -14,6 +15,14 @@
 	const locale = $derived(localeState.value);
 	const corpus = $derived(data.corpus);
 	const mediaPoints = $derived(data.media.reduce((sum, row) => sum + row.points, 0));
+	const languages = $derived(data.languages);
+	const regions = $derived(
+		data.regions.map((row) => ({
+			...row,
+			name: regionName(row.region, locale) || row.region,
+			flag: regionFlag(row.region)
+		}))
+	);
 	const year = (epoch: number) => new Date(epoch * 1000).getUTCFullYear();
 	const figures = $derived(
 		corpus
@@ -93,7 +102,7 @@
 		},
 		{
 			term: 'Cross-lingual framing',
-			text: 'The same event reported in German, English, Russian and Ukrainian by channels in different countries can be compared word by word, since every text keeps its language.'
+			text: 'The same event reported in different languages by channels in different countries can be compared word by word, since every text keeps its language.'
 		},
 		{
 			term: 'Attention and reach',
@@ -150,7 +159,7 @@
 
 	<nav class="mt-8 border-y border-[var(--line)] py-2" aria-label="On this page">
 		<ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-			{#each [['research-papers', 'Papers'], ['research-corpus', 'Corpus'], ['research-text', 'Text'], ['research-media', 'Media'], ['research-chats', 'Chats'], ['research-stack', 'Layers'], ['research-use', 'Collection and use']] as [anchor, label] (anchor)}
+			{#each [['research-papers', 'Papers'], ['research-corpus', 'Corpus'], ['research-languages', 'Languages and countries'], ['research-text', 'Text'], ['research-media', 'Media'], ['research-chats', 'Chats'], ['research-stack', 'Layers'], ['research-use', 'Collection and use']] as [anchor, label] (anchor)}
 				<li><a class="research-toc-link" href="#{anchor}">{label}</a></li>
 			{/each}
 		</ul>
@@ -199,6 +208,54 @@
 			{:else}
 				<p class="research-intro mt-3">The figures are unavailable right now.</p>
 			{/if}
+		</section>
+
+		<section aria-labelledby="research-languages" use:reveal={{ y: 16 }}>
+			<h2 id="research-languages" class="research-heading">Languages and countries</h2>
+			<p class="research-intro">
+				Every language and country the tracked sources are filed under: the full catalogue, not only
+				the channels that dominate the war coverage. Only filed sources have a country, and a
+				channel filed under several countries counts for each of them.
+			</p>
+			<div class="mt-4 grid gap-8 sm:grid-cols-2">
+				<div class="min-w-0">
+					<h3 class="research-subheading">Sources by language</h3>
+					{#if languages.length}
+						<ul class="research-composition">
+							{#each languages as row (row.language)}
+								<li>
+									<span class="min-w-0">{row.language || 'Unknown'}</span>
+									<span class="research-count"
+										>{full(row.sources, locale)}<span class="sr-only"> sources</span></span
+									>
+								</li>
+							{/each}
+						</ul>
+					{:else}
+						<p class="research-intro mt-2">Unavailable right now.</p>
+					{/if}
+				</div>
+				<div class="min-w-0">
+					<h3 class="research-subheading">Sources by country</h3>
+					{#if regions.length}
+						<ul class="research-composition">
+							{#each regions as row (row.region)}
+								<li>
+									<span class="flex min-w-0 items-baseline gap-2">
+										{#if row.flag}<span aria-hidden="true">{row.flag}</span>{/if}
+										<span class="min-w-0">{row.name}</span>
+									</span>
+									<span class="research-count"
+										>{full(row.sources, locale)}<span class="sr-only"> sources</span></span
+									>
+								</li>
+							{/each}
+						</ul>
+					{:else}
+						<p class="research-intro mt-2">Unavailable right now.</p>
+					{/if}
+				</div>
+			</div>
 		</section>
 
 		<section aria-labelledby="research-text" use:reveal={{ y: 16 }}>
@@ -399,6 +456,33 @@
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 		color: var(--strong);
+	}
+	.research-subheading {
+		font-size: 0.75rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.research-composition {
+		margin-top: 0.5rem;
+		border-top: 1px solid var(--line);
+	}
+	.research-composition li {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		border-bottom: 1px solid var(--line);
+		padding: 0.32rem 0;
+		font-size: 0.875rem;
+		color: var(--ink);
+	}
+	.research-count {
+		flex-shrink: 0;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
 	}
 	.research-prose {
 		margin-top: 0.75rem;
