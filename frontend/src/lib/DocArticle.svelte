@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { mount, unmount } from 'svelte';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconChevronRight from '~icons/lucide/chevron-right';
@@ -12,6 +13,7 @@
 	import IconX from '~icons/lucide/x';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
+	import McpToken from './McpToken.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { reveal } from './reveal.js';
@@ -316,6 +318,17 @@
 			}
 		})();
 		return () => (cancelled = true);
+	});
+
+	// The MCP token widget: a markdown page marks its place with `<div data-mcp-token></div>`
+	// and the component is mounted there in the browser. The token itself is fetched only
+	// when the reader asks for it.
+	$effect(() => {
+		void doc.html;
+		const target = body?.querySelector<HTMLElement>('[data-mcp-token]');
+		if (!target) return;
+		const widget = mount(McpToken, { target });
+		return () => unmount(widget);
 	});
 </script>
 

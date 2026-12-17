@@ -1158,6 +1158,21 @@ describe('admin users', () => {
 		expect(html).toContain('app_open');
 	});
 
+	test('the MCP token is handed out on demand, only to Max and above', async () => {
+		expect((await request('/api/mcp-token')).status).toBe(401);
+		expect(
+			(await request('/api/mcp-token', { headers: { cookie: cookie('pro', 7) } })).status
+		).toBe(403);
+
+		const response = await request('/api/mcp-token', {
+			headers: { cookie: cookie('max', 8) }
+		});
+		expect(response.status).toBe(200);
+		expect(response.headers.get('cache-control')).toBe('private, no-store');
+		const body = (await response.json()) as { token?: string };
+		expect(body.token?.split('.')).toHaveLength(2);
+	});
+
 	test('collector accounts, crawl runs and sources are listed for admins', async () => {
 		const response = await request('/admin/collectors', {
 			headers: { cookie: cookie('admin', 42) }

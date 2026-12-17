@@ -20,7 +20,10 @@ The MCP server offers the MilitärNews tools through the Model Context Protocol 
 ## Quick start
 
 1. Sign in on the site with an active Max pass or as an editor.
-2. Open your browser's developer tools and copy the value of the `mn-access` cookie. It is valid for 30 days.
+2. Copy your access token (valid for 30 days): use the button below, or open your browser's developer tools and copy the value of the `mn-access` cookie.
+
+   <div data-mcp-token></div>
+
 3. Add the server to your MCP client:
 
 ```json

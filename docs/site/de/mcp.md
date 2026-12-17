@@ -20,7 +20,10 @@ Der MCP-Server stellt die MilitärNews-Werkzeuge über das Model Context Protoco
 ## Schnellstart
 
 1. Melde dich auf der Seite an, mit einem aktiven Max-Pass oder als Redaktion.
-2. Öffne die Entwicklerwerkzeuge deines Browsers und kopiere den Wert des Cookies `mn-access`. Er gilt 30 Tage.
+2. Kopiere deinen Zugangs-Token (gültig 30 Tage): mit dem Button unten, oder öffne die Entwicklerwerkzeuge deines Browsers und kopiere den Wert des Cookies `mn-access`.
+
+   <div data-mcp-token></div>
+
 3. Trage den Server in deinem MCP-Client ein:
 
 ```json

@@ -66,6 +66,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The research page breaks the corpus down by every language and country the sources carry, not only Russia and Ukraine'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The MCP docs show your access token with one button, instead of copying the mn-access cookie from the browser developer tools'
 			}
 		]
 	},
