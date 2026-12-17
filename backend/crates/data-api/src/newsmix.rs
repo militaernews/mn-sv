@@ -240,7 +240,13 @@ fn remove_ci(text: &str, needle: &str) -> String {
     loop {
         let lower = rest.to_lowercase();
         match lower.find(&needle) {
-            Some(at) if lower.len() == rest.len() => {
+            // Equal total lengths do not guarantee equal offsets per character,
+            // so only cut where both ends fall on character boundaries.
+            Some(at)
+                if lower.len() == rest.len()
+                    && rest.is_char_boundary(at)
+                    && rest.is_char_boundary(at + needle.len()) =>
+            {
                 out.push_str(&rest[..at]);
                 rest = &rest[at + needle.len()..];
             }
@@ -875,6 +881,14 @@ mod tests {
         assert_eq!(sample_stride(0, WORDS_SAMPLE), 1);
         assert_eq!(sample_stride(500, WORDS_SAMPLE), 1);
         assert_eq!(sample_stride(10_000, WORDS_SAMPLE), 5);
+    }
+
+    #[test]
+    fn remove_ci_never_cuts_inside_a_character() {
+        // "İ" lowercases to two characters (3 bytes) and "ẞ" to "ß" (2 bytes):
+        // the lengths match, but the offsets of the lowercased copy do not.
+        assert_eq!(remove_ci("İẞ", "ß"), "İẞ");
+        assert_eq!(remove_ci("Promo text PROMO", "promo"), " text ");
     }
 
     #[test]
