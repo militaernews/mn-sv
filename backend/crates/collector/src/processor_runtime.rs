@@ -22,6 +22,8 @@ use crate::tg::raw_peer_id;
 
 /// How long a source, its patterns or a footer stay cached.
 const LOOKUP_TTL: Duration = Duration::from_secs(300);
+/// Upper bound for one outbound HTTP call of the processor.
+const HTTP_TIMEOUT: Duration = Duration::from_secs(60);
 /// Remembered source messages for the duplicate check.
 const DEDUP_SIZE: usize = 10_000;
 
@@ -40,7 +42,14 @@ pub struct Runtime {
 
 impl Runtime {
     pub fn new(app: Arc<App>) -> Self {
-        let http = reqwest::Client::new();
+        // A default deadline for every call that sets none (the article photo
+        // download): a stalled server must not hold the processor forever.
+        // Calls with their own `.timeout()` keep it.
+        let http = reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(10))
+            .timeout(HTTP_TIMEOUT)
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new());
         let translator = crate::translate::Translator::new(
             http.clone(),
             app.settings.deepl_key.clone(),
