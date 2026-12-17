@@ -35,6 +35,8 @@
 	}
 </script>
 
+<!-- The card behaves like a button (role, tabindex, Enter/Space), so the role is intended. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
 <article
 	class="panel-interactive flinch group relative overflow-hidden {className}"
 	onclick={handleClick}

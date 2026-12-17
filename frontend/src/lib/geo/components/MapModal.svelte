@@ -30,11 +30,12 @@
 
 			<div class="space-y-4">
 				<div class="form-control">
-					<label class="label">
+					<span class="label">
 						<span class="label-text font-medium">Map Name</span>
-					</label>
+					</span>
 					<input
 						type="text"
+						aria-label="Map Name"
 						placeholder="e.g., My Custom Map"
 						class="input-bordered input w-full focus:input-primary"
 						value={mapName}
@@ -43,12 +44,13 @@
 				</div>
 
 				<div class="form-control">
-					<label class="label">
+					<span class="label">
 						<span class="label-text font-medium">Map URL</span>
 						<span class="label-text-alt text-base-content/60">Embed or iframe URL</span>
-					</label>
+					</span>
 					<input
 						type="url"
+						aria-label="Map URL"
 						placeholder="https://example.com/map/embed"
 						class="input-bordered input w-full focus:input-primary"
 						value={mapUrl}
@@ -62,8 +64,8 @@
 				<button class="btn btn-primary" onclick={onAddMap}> Add Map </button>
 			</div>
 		</div>
-		<form method="dialog" class="modal-backdrop" onclick={onClose}>
-			<button type="button">close</button>
+		<form method="dialog" class="modal-backdrop">
+			<button type="button" onclick={onClose}>close</button>
 		</form>
 	</div>
 {/if}

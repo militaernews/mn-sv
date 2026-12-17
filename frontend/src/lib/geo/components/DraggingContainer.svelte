@@ -13,6 +13,7 @@
 <div
 	class="relative container h-screen w-full overflow-hidden"
 	id="container"
+	role="presentation"
 	onmousemove={onMouseMove}
 	onmouseup={onMouseUp}
 	onmouseleave={onMouseUp}

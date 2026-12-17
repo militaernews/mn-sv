@@ -170,11 +170,12 @@
 		{:else if activeTab === 'settings'}
 			<div class="space-y-3">
 				<div>
-					<label class="label">
+					<span class="label">
 						<span class="label-text text-xs font-bold">NASA API Key (Optional)</span>
-					</label>
+					</span>
 					<input
 						type="password"
+						aria-label="NASA API Key (Optional)"
 						placeholder="Leave empty to use EONET"
 						bind:value={nasaApiKey}
 						class="input-bordered input w-full input-sm"
@@ -187,10 +188,10 @@
 				<div class="divider my-2"></div>
 
 				<div>
-					<label class="label">
+					<span class="label">
 						<span class="label-text text-xs font-bold">Data Refresh Rate</span>
-					</label>
-					<select class="select-bordered select w-full select-sm">
+					</span>
+					<select class="select-bordered select w-full select-sm" aria-label="Data Refresh Rate">
 						<option>Every 5 minutes</option>
 						<option>Every 15 minutes</option>
 						<option>Every 30 minutes</option>
@@ -200,10 +201,10 @@
 				</div>
 
 				<div>
-					<label class="label">
+					<span class="label">
 						<span class="label-text text-xs font-bold">Data Retention</span>
-					</label>
-					<select class="select-bordered select w-full select-sm">
+					</span>
+					<select class="select-bordered select w-full select-sm" aria-label="Data Retention">
 						<option>Last 24 hours</option>
 						<option>Last 7 days</option>
 						<option>Last 30 days</option>

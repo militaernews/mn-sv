@@ -22,14 +22,15 @@
 	import TagsInput from '#lib/viz/components/TagsInput.svelte';
 	import Button from '#lib/viz/components/ui/Button.svelte';
 	import IconButton from '#lib/viz/components/ui/IconButton.svelte';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { superForm } from 'sveltekit-superforms/client';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { getTelegramWebApp, haptic, useMainButton } from '#lib/viz/telegram';
 
 	let { data }: { data: any } = $props();
-	const { form } = superForm(data.form);
+	// superForm is stateful: it keeps the initial form and never re-reads the prop.
+	const { form } = superForm(untrack(() => data.form));
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
@@ -453,6 +454,8 @@
 
 <div
 	class="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
+	role="region"
+	aria-label="MN Viz"
 	ondragenter={handleDrag}
 	ondragover={handleDrag}
 	ondragleave={handleDrag}

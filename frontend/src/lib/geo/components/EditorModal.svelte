@@ -23,11 +23,19 @@
 
 <div
 	class="bg-opacity- fixed inset-0 z-50 flex items-center justify-center bg-black"
-	onclick={onCancel}
+	role="presentation"
+	onclick={(e) => {
+		if (e.target === e.currentTarget) onCancel();
+	}}
+	onkeydown={(e) => {
+		if (e.key === 'Escape') onCancel();
+	}}
 >
 	<div
 		class="w-80 rounded bg-base-100 p-6 text-base-content shadow"
-		onclick={(e) => e.stopPropagation()}
+		role="dialog"
+		aria-modal="true"
+		aria-label={isNew ? 'Create point' : 'Edit point'}
 	>
 		<div class="mb-6 flex items-center gap-3">
 			{#if isNew}<FluentEmojiRoundPushpin class="size-5" />{:else}

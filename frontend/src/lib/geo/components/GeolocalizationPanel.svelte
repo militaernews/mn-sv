@@ -190,11 +190,12 @@
 		{#if selectedTool === 'image-overlay'}
 			<div class="space-y-3">
 				<div>
-					<label class="label">
+					<span class="label">
 						<span class="label-text text-xs font-bold">Upload Image for Overlay</span>
-					</label>
+					</span>
 					<input
 						type="file"
+						aria-label="Upload Image for Overlay"
 						accept="image/*"
 						onchange={handleImageUpload}
 						class="file-input-bordered file-input file-input-sm w-full"
@@ -242,12 +243,13 @@
 		{:else if selectedTool === 'sun'}
 			<div class="space-y-4">
 				<div>
-					<label class="label">
+					<span class="label">
 						<span class="label-text text-xs font-bold">Date / Time (UTC)</span>
-					</label>
+					</span>
 					<div class="flex gap-2">
 						<input
 							type="datetime-local"
+							aria-label="Date / Time (UTC)"
 							bind:value={sunDateTimeUtc}
 							class="input-bordered input flex-1 input-sm"
 						/>
@@ -289,11 +291,12 @@
 				</div>
 
 				<div class="space-y-2">
-					<label class="label py-0">
+					<span class="label py-0">
 						<span class="label-text text-xs">Object height (m)</span>
-					</label>
+					</span>
 					<input
 						type="number"
+						aria-label="Object height (m)"
 						min="0"
 						step="0.1"
 						bind:value={objectHeight}
@@ -311,12 +314,13 @@
 				</div>
 
 				<div class="space-y-2">
-					<label class="label py-0">
+					<span class="label py-0">
 						<span class="label-text text-xs">Observed shadow length (m)</span>
-					</label>
+					</span>
 					<div class="flex gap-2">
 						<input
 							type="number"
+							aria-label="Observed shadow length (m)"
 							min="0"
 							step="0.1"
 							bind:value={observedShadowLength}

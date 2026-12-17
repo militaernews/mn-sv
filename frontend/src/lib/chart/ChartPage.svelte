@@ -947,6 +947,8 @@
 	</header>
 
 	<!-- ── COLUMN SETTINGS MODAL -->
+	<!-- A click on the backdrop closes the dialog; Escape and the close button work for keyboards. -->
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<dialog
 		id="col_settings_modal"
 		class="modal"
@@ -956,7 +958,7 @@
 			if (event.target === event.currentTarget) modalOpen = false;
 		}}
 	>
-		<div class="modal-box w-80" onclick={(e) => e.stopPropagation()}>
+		<div class="modal-box w-80">
 			<div class="mb-4 flex items-center justify-between">
 				<h3 class="text-base font-semibold">Column Settings</h3>
 				<button
@@ -970,16 +972,18 @@
 
 			<!-- Column name -->
 			<div class="form-control mb-3 gap-1">
-				<label class="label py-0"><span class="label-text text-xs">Column name</span></label>
+				<span class="label py-0"><span class="label-text text-xs">Column name</span></span>
 				{#if isBarMode}
 					<input
 						type="text"
+						aria-label="Column name"
 						bind:value={barTable.headers[modalColIdx]}
 						class="input-bordered input input-sm"
 					/>
 				{:else}
 					<input
 						type="text"
+						aria-label="Column name"
 						bind:value={lineTable.headers[modalColIdx]}
 						class="input-bordered input input-sm"
 					/>
@@ -988,8 +992,8 @@
 
 			<!-- Data type -->
 			<div class="form-control mb-3 gap-1">
-				<label class="label py-0"><span class="label-text text-xs">Data type</span></label>
-				<div class="join w-full">
+				<span class="label py-0"><span class="label-text text-xs">Data type</span></span>
+				<div class="join w-full" role="group" aria-label="Data type">
 					{#each COL_TYPE_CYCLE as t}
 						<button
 							type="button"
@@ -1007,10 +1011,11 @@
 			<!-- Series color -->
 			{#if modalColIdx > 0}
 				<div class="form-control mb-3 gap-1">
-					<label class="label py-0"><span class="label-text text-xs">Series color</span></label>
+					<span class="label py-0"><span class="label-text text-xs">Series color</span></span>
 					<div class="flex items-center gap-3">
 						<input
 							type="color"
+							aria-label="Series color"
 							value={modalColor}
 							oninput={(e) => setModalColor((e.target as HTMLInputElement).value)}
 							class="h-10 w-16 cursor-pointer rounded border"

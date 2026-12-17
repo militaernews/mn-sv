@@ -134,6 +134,8 @@
 <div
 	class="relative z-0 h-full flex-grow overflow-hidden"
 	id="container"
+	role="application"
+	aria-label="Map"
 	onpointermove={handlePointerMove}
 	onpointerup={handlePointerUp}
 	onpointercancel={handlePointerUp}
