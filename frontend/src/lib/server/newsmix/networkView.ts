@@ -3,7 +3,9 @@
  *
  * A link counts the forwards and `t.me/…` mentions from one source to another.
  * Influence is a PageRank over those links: a link from a channel that is
- * itself often linked weighs more, similar to TGStat's citation index.
+ * itself often linked weighs more, and a link from a channel with a larger
+ * audience weighs more than the same link from a small one, similar to
+ * TGStat's citation index.
  * Communities are Louvain clusters of the symmetrised link weights. */
 import { blobPath, bubbleRadius, GAP, packBubbles } from '#lib/newsmix/bubbleLayout.js';
 import { detectCommunities } from '#lib/newsmix/communities.js';
@@ -42,12 +44,51 @@ interface Link {
 	route?: boolean;
 }
 
-/** Weighted PageRank, scaled so the top node is 100. Pure. */
-export function influence(ids: number[], links: Link[], damping = 0.85, rounds = 50) {
+/** How much a citation from a channel counts, by its audience. Logarithmic:
+ * 1k subscribers ≈ 3, 10k ≈ 4, 100k ≈ 5, 1M ≈ 6 - a million-strong channel
+ * weighs about twice a 10k one instead of a hundred times. Factors are centred
+ * on the median known channel and clamped, and a missing audience gets that
+ * median, so an unknown figure never silently down-ranks a source. Pure. */
+export function reachFactors(
+	subscribers: Map<number, number | null | undefined>
+): Map<number, number> {
+	const raw = new Map<number, number>();
+	for (const [id, value] of subscribers) {
+		if (value != null && Number.isFinite(value) && value >= 0) {
+			raw.set(id, Math.log10(10 + value));
+		}
+	}
+	const known = [...raw.values()].sort((a, b) => a - b);
+	const middle = known.length / 2;
+	const median = !known.length
+		? 1
+		: known.length % 2
+			? known[(known.length - 1) / 2]
+			: (known[middle - 1] + known[middle]) / 2;
+	const factors = new Map<number, number>();
+	for (const id of subscribers.keys()) {
+		const factor = (raw.get(id) ?? median) / median;
+		factors.set(id, Math.min(4, Math.max(0.25, factor)));
+	}
+	return factors;
+}
+
+/** Weighted PageRank, scaled so the top node is 100. `reach` multiplies how
+ * much rank a channel passes on per citation, so links from big channels count
+ * more; the flow is renormalised each round, since scaling one source's edges
+ * alone would cancel out in the out-degree. Pure. */
+export function influence(
+	ids: number[],
+	links: Link[],
+	damping = 0.85,
+	rounds = 50,
+	reach?: Map<number, number>
+) {
 	const n = ids.length;
 	const result = new Map<number, number>();
 	if (!n) return result;
 	const index = new Map(ids.map((id, i) => [id, i]));
+	const factor = (i: number) => (reach ? Math.min(4, Math.max(0.25, reach.get(ids[i]) ?? 1)) : 1);
 	const outWeight = new Float64Array(n);
 	for (const link of links) {
 		const from = index.get(link.from);
@@ -62,10 +103,14 @@ export function influence(ids: number[], links: Link[], damping = 0.85, rounds =
 			const from = index.get(link.from);
 			const to = index.get(link.to);
 			if (from === undefined || to === undefined) continue;
-			next[to] += (damping * rank[from] * link.weight) / outWeight[from];
+			next[to] += (damping * rank[from] * link.weight * factor(from)) / outWeight[from];
 		}
 		const base = (1 - damping) / n + (damping * dangling) / n;
 		for (let i = 0; i < n; i++) next[i] += base;
+		if (reach) {
+			const total = next.reduce((sum, value) => sum + value, 0);
+			if (total > 0) for (let i = 0; i < n; i++) next[i] /= total;
+		}
 		rank = next;
 	}
 	const max = Math.max(...rank);
@@ -209,14 +254,14 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 		citedBy.set(link.to, (citedBy.get(link.to) ?? 0) + 1);
 	}
 
-	const rank = influence(ids, kept);
-	const { of: communityOf, count } = detectCommunities(ids, kept);
 	const subscribers = new Map(
 		ids.map((id) => [
 			id,
 			entryById.get(id)?.summary.subscribers ?? rates(signals.get(id))?.subscribers ?? null
 		])
 	);
+	const rank = influence(ids, kept, 0.85, 50, reachFactors(subscribers));
+	const { of: communityOf, count } = detectCommunities(ids, kept);
 	const maxSubscribers = Math.max(0, ...[...subscribers.values()].map((value) => value ?? 0));
 	// One layout serves both sizings: each bubble gets room for its larger size.
 	const radius = new Map(

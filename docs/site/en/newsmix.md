@@ -98,4 +98,4 @@ The **collected history** chart counts the posts Newsmix has stored per month fo
 
 ### Network
 
-A link counts forwards and t.me mentions from one channel to another. Influence weighs a link by how often the linking channel is linked itself. Communities group channels that link to each other much more than to the rest.
+A link counts forwards and t.me mentions from one channel to another. Influence weighs a link by how often the linking channel is linked itself and by its audience: a mention from a large channel counts more than the same mention from a small one. Communities group channels that link to each other much more than to the rest.

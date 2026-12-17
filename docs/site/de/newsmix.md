@@ -98,4 +98,4 @@ Das Diagramm **Erfasste Historie** zählt die gespeicherten Beiträge pro Monat,
 
 ### Netzwerk
 
-Eine Verbindung zählt Weiterleitungen und t.me-Erwähnungen von einem Kanal zu einem anderen. Einfluss gewichtet eine Verbindung danach, wie oft der verlinkende Kanal selbst verlinkt wird. Gemeinschaften fassen Kanäle zusammen, die sich viel häufiger gegenseitig verlinken als den Rest.
+Eine Verbindung zählt Weiterleitungen und t.me-Erwähnungen von einem Kanal zu einem anderen. Einfluss gewichtet eine Verbindung danach, wie oft der verlinkende Kanal selbst verlinkt wird, und nach seiner Reichweite: Eine Erwähnung aus einem großen Kanal zählt mehr als dieselbe Erwähnung aus einem kleinen. Gemeinschaften fassen Kanäle zusammen, die sich viel häufiger gegenseitig verlinken als den Rest.

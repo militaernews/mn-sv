@@ -4,7 +4,8 @@ import {
 	buildNetworkView,
 	influence,
 	MAX_NODES,
-	MIN_OUTSIDE_WEIGHT
+	MIN_OUTSIDE_WEIGHT,
+	reachFactors
 } from '#lib/server/newsmix/networkView.js';
 import { MIN_POSTS_FOR_RATES, rates, score, scoreColor } from '#lib/newsmix/reliability.js';
 import type { NetworkGraph, SourceRow } from '#lib/server/newsmix/newsmixApi.js';
@@ -38,6 +39,40 @@ describe('influence', () => {
 
 	test('empty input gives an empty map', () => {
 		expect(influence([], []).size).toBe(0);
+	});
+
+	test('a citation from a bigger channel counts more', () => {
+		// 1 cites 3, 2 cites 4; otherwise 3 and 4 are symmetric.
+		const links = [
+			{ from: 1, to: 3, weight: 1 },
+			{ from: 2, to: 4, weight: 1 },
+			{ from: 3, to: 5, weight: 1 },
+			{ from: 4, to: 5, weight: 1 }
+		];
+		const ids = [1, 2, 3, 4, 5];
+		const plain = influence(ids, links);
+		expect(plain.get(3)).toBe(plain.get(4));
+		const reach = new Map([
+			[1, 4],
+			[2, 1]
+		]);
+		const weighted = influence(ids, links, 0.85, 50, reach);
+		expect(weighted.get(3)!).toBeGreaterThan(weighted.get(4)!);
+	});
+
+	test('reach factors are logarithmic, centred and default to the median', () => {
+		const factors = reachFactors(
+			new Map([
+				[1, 1_000],
+				[2, 100_000],
+				[3, null]
+			])
+		);
+		expect(factors.get(2)!).toBeGreaterThan(factors.get(1)!);
+		// A 100x audience is nowhere near 100x the weight.
+		expect(factors.get(2)! / factors.get(1)!).toBeLessThan(2);
+		// Unknown audience sits at the neutral median, not at the bottom.
+		expect(factors.get(3)).toBe(1);
 	});
 });
 
@@ -92,6 +127,50 @@ describe('buildNetworkView', () => {
 		expect(view.nodes.find((n) => n.id === 2)!.corroborated).toBeNull();
 		expect(view.edges).toContainEqual([1, 2, 3, 2]);
 		expect(view.edges.some(([from, to]) => from === to)).toBe(false);
+	});
+
+	test('a citation from a channel with more subscribers raises influence', () => {
+		const rows = [row(1), row(2), row(3), row(4), row(5)];
+		const graph: NetworkGraph = {
+			channels: rows,
+			edges: [
+				{ citing_id: 1, cited_id: 3, weight: 1 },
+				{ citing_id: 2, cited_id: 4, weight: 1 },
+				{ citing_id: 3, cited_id: 5, weight: 1 },
+				{ citing_id: 4, cited_id: 5, weight: 1 }
+			],
+			stats: [],
+			signals: [
+				{
+					channelId: 1,
+					posts: 20,
+					corroborated: 5,
+					sourced: 2,
+					windowDays: 14,
+					computedAt: 1,
+					subscribers: 1_000,
+					postsPerDay: 3,
+					forwardShare: 0.4,
+					lastPostAt: 1
+				},
+				{
+					channelId: 2,
+					posts: 20,
+					corroborated: 5,
+					sourced: 2,
+					windowDays: 14,
+					computedAt: 1,
+					subscribers: 1_000_000,
+					postsPerDay: 3,
+					forwardShare: 0.4,
+					lastPostAt: 1
+				}
+			]
+		};
+		const view = buildNetworkView(buildIndex(rows, graph));
+		const byId = (id: number) => view.nodes.find((node) => node.id === id)!.influence;
+		// 4 is cited by the million-subscriber channel, 3 by the 1k one.
+		expect(byId(4)).toBeGreaterThan(byId(3));
 	});
 
 	test('caps the number of channels and leaves out unlinked ones', () => {
