@@ -3,11 +3,13 @@
 	import IconLock from '~icons/lucide/lock-keyhole';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
+	import IconServer from '~icons/lucide/server';
 	import SubscriptionPlans from '#lib/SubscriptionPlans.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { projectForPath } from '#lib/projects.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -21,6 +23,9 @@
 	}
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
+	// A paywalled tool sent the visitor here: showcase that tool, not a bare lock.
+	const tool = $derived(data.next ? projectForPath(data.next) : undefined);
+	const lang = $derived(localeState.value);
 </script>
 
 {#key localeState.value}
@@ -31,7 +36,49 @@
 				{s('plansTitle')}
 			</h1>
 			<p class="mt-2 text-[var(--muted)]">{s('plansText')}</p>
-			{#if data.gated}
+			{#if tool}
+				<section
+					class="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm"
+					use:reveal={{ y: 18, delay: 60 }}
+				>
+					<header
+						class="flex items-center gap-3 border-b border-[var(--line)] bg-[var(--bg-2)] p-5"
+					>
+						{#if tool.image}
+							<img src={tool.image} alt="" class="size-11 shrink-0 rounded-xl" />
+						{/if}
+						<div class="min-w-0">
+							<p class="text-xs font-bold tracking-wider text-[var(--accent)] uppercase">
+								{tool.text[lang].audience}
+							</p>
+							<h2 class="text-xl font-extrabold text-[var(--strong)]">
+								{tool.text[lang].name}
+							</h2>
+						</div>
+					</header>
+					<div class="p-5">
+						<p class="font-bold text-[var(--strong)]">{tool.text[lang].tagline}</p>
+						<p class="mt-1 text-sm text-[var(--muted)]">{tool.text[lang].description}</p>
+						<ul class="mt-4 grid gap-2 sm:grid-cols-2">
+							{#each tool.text[lang].features as feature}
+								<li class="flex items-start gap-2 text-sm text-[var(--muted)]">
+									<IconCheck
+										class="mt-0.5 size-4 shrink-0 text-[var(--accent)]"
+										aria-hidden="true"
+									/>
+									{feature}
+								</li>
+							{/each}
+						</ul>
+						<p
+							class="mt-5 flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
+						>
+							<IconLock class="size-4 shrink-0" aria-hidden="true" />
+							{m.pricingToolLocked({ tool: tool.text[lang].name })}
+						</p>
+					</div>
+				</section>
+			{:else if data.gated}
 				<p
 					class="flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
 				>
@@ -46,6 +93,10 @@
 				telegram={data.telegram}
 				showHeading={false}
 			/>
+			<p class="mt-4 flex items-start gap-2 text-xs text-[var(--muted)]">
+				<IconServer class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+				{s('pricingCostNote')}
+			</p>
 			<div class="mt-6 flex justify-end">
 				<button
 					type="button"

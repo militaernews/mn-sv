@@ -14,6 +14,7 @@ export const load = ({ url, cookies }) => {
 		exp: access?.exp ?? 0,
 		telegram: session?.provider === 'telegram',
 		// Set when a paywalled tool sent the visitor here, not when they came to compare plans.
+		next: url.searchParams.get('next') ?? '',
 		gated: url.searchParams.has('next')
 	};
 };

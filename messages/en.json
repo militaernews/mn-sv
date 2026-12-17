@@ -276,6 +276,8 @@
 	"errorDeniedBody": "You do not have access to this page, or your session has expired.",
 	"planBotHint": "Purchase and activation happen in the Telegram bot. After paying, your pass is active automatically, on every device.",
 	"pricingRequired": "This tool requires a subscription. Unlock Pro or Max with Telegram Stars.",
+	"pricingToolLocked": "{tool} is part of Pro and Max - unlock it with Telegram Stars.",
+	"pricingCostNote": "The passes pay for the hardware and electricity behind MilitärNews.",
 	"aboutErr": "ERR",
 	"aboutErr24": "ERR24",
 	"aboutTgstat": "Channel stats on Newsmix",

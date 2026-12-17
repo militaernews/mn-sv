@@ -276,6 +276,8 @@
 	"errorDeniedBody": "Du hast keinen Zugriff auf diese Seite oder deine Sitzung ist abgelaufen.",
 	"planBotHint": "Kauf und Aktivierung laufen im Telegram-Bot. Nach der Zahlung ist dein Pass automatisch aktiv, auf jedem Gerät.",
 	"pricingRequired": "Dieses Werkzeug erfordert ein Abo. Mit Telegram Stars kannst du Pro oder Max freischalten.",
+	"pricingToolLocked": "{tool} gehört zu Pro und Max - mit Telegram Stars freischalten.",
+	"pricingCostNote": "Die Abos finanzieren Hardware und Strom für die Server, auf denen MilitärNews läuft.",
 	"aboutErr": "ERR",
 	"aboutErr24": "ERR24",
 	"aboutTgstat": "Kanalstatistik bei Newsmix",

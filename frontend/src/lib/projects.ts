@@ -706,3 +706,11 @@ export const UI: Record<
 		footer: 'MilitärNews'
 	}
 };
+
+/** The project a path belongs to: the longest matching internal href. */
+export function projectForPath(path: string): Project | undefined {
+	const clean = (path.split(/[?#]/)[0] || '/').replace(/\/+$/, '') || '/';
+	return PROJECTS.filter((project) => project.href.startsWith('/'))
+		.sort((a, b) => b.href.length - a.href.length)
+		.find((project) => clean === project.href || clean.startsWith(`${project.href}/`));
+}
