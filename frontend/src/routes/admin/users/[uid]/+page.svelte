@@ -4,6 +4,7 @@
 	import IconUserCog from '~icons/lucide/user-cog';
 	import IconGauge from '~icons/lucide/gauge';
 	import IconTicket from '~icons/lucide/ticket';
+	import IconGift from '~icons/lucide/gift';
 	import IconHistory from '~icons/lucide/history';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ActionNotice from '#lib/admin/ActionNotice.svelte';
@@ -48,6 +49,16 @@
 	);
 	const sourceLabel = (source: string) =>
 		source === 'gift' ? m.adminUsersSourceGift() : m.adminUsersSourcePurchase();
+	const giftStatus = (status: string) =>
+		status === 'active'
+			? m.adminUsersGiftActive()
+			: status === 'merged'
+				? m.adminUsersGiftMerged()
+				: status === 'reset'
+					? m.adminUsersGiftApplied()
+					: m.adminUsersGiftEnded();
+	const giftTone = (status: string) =>
+		status === 'active' ? 'ok' : status === 'merged' ? 'warn' : undefined;
 	const providerLabel = (provider: string | null) =>
 		provider === 'google' ? 'Google' : provider === 'telegram' ? 'Telegram' : m.adminUsersUnknown();
 	/** A compact, readable form of an event's detail object. */
@@ -322,6 +333,59 @@
 										<td class="font-mono text-xs whitespace-nowrap">{formatDateTime(pass.from)}</td>
 										<td class="font-mono text-xs whitespace-nowrap">{formatDateTime(pass.until)}</td
 										>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+			{/snippet}
+		</AdminCard>
+
+		<AdminCard
+			title={m.adminUsersGifts()}
+			icon={IconGift}
+			description={m.adminUsersGiftsText()}
+			id="gifts"
+		>
+			{#snippet children()}
+				{#if user.gifts.length === 0}
+					<p class="admin-empty">{m.adminUsersGiftsEmpty()}</p>
+				{:else}
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users must be able to scroll the table) -->
+					<div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="gifts">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th scope="col">{m.adminUsersGiftCode()}</th>
+									<th scope="col">{m.adminUsersPlan()}</th>
+									<th scope="col">{m.adminUsersGiftRedeemed()}</th>
+									<th scope="col">{m.adminUsersGiftUntil()}</th>
+									<th scope="col">{m.adminUsersGiftStatus()}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each user.gifts as gift (gift.code)}
+									<tr>
+										<td><code class="font-mono text-xs">{gift.code}</code></td>
+										<td>
+											{#if gift.kind === 'reset'}
+												{m.adminUsersGiftQuota()}
+											{:else}
+												{roleLabel(gift.kind)} · {m.adminUsersDays({ days: gift.days })}
+											{/if}
+										</td>
+										<td class="font-mono text-xs whitespace-nowrap">
+											{gift.redeemedAt ? formatDateTime(gift.redeemedAt) : '—'}
+										</td>
+										<td class="font-mono text-xs whitespace-nowrap">
+											{gift.until ? formatDateTime(gift.until) : '—'}
+										</td>
+										<td>
+											<span class="admin-pill" data-tone={giftTone(gift.status)}>
+												{giftStatus(gift.status)}
+											</span>
+										</td>
 									</tr>
 								{/each}
 							</tbody>

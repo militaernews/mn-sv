@@ -62,7 +62,7 @@ export interface PassEntry {
 export interface PassHistory {
 	entries: PassEntry[];
 	/** The pass in force now, if any. */
-	active: { plan: PaidPlan; until: number } | null;
+	active: { plan: PaidPlan; until: number; source: PassSource; ref: string } | null;
 }
 
 /** Gifts and Stars purchases for one uid, replayed the way the site grants them.
@@ -110,8 +110,47 @@ export function passHistory(
 
 	const last = entries.at(-1);
 	const active =
-		last && last.from <= now && last.until > now ? { plan: last.plan, until: last.until } : null;
+		last && last.from <= now && last.until > now
+			? { plan: last.plan, until: last.until, source: last.source, ref: last.ref }
+			: null;
 	return { entries: entries.reverse(), active };
+}
+
+export type GiftStatus = 'active' | 'merged' | 'ended' | 'reset';
+
+/** One redeemed gift code, with the window it covered and whether it still runs. */
+export interface GiftEntry {
+	code: string;
+	kind: string;
+	days: number;
+	redeemedAt: number | null;
+	/** End of the pass it was part of, or null for a quota reset or an unredeemed code. */
+	until: number | null;
+	status: GiftStatus;
+}
+
+/** Gift claims replayed against the pass history: `active` for the gift behind the
+ * pass in force, `merged` for one whose days were folded into a later pass,
+ * `ended` for an expired window and `reset` for a one-off quota reset. */
+export function giftHistory(
+	gifts: AdminUserDetail['gifts'],
+	passes: PassHistory,
+	now = Date.now()
+): GiftEntry[] {
+	return gifts.map((gift) => {
+		if (gift.kind === 'reset') {
+			return { ...gift, until: null, status: 'reset' as const };
+		}
+		const entry = passes.entries.find((pass) => pass.source === 'gift' && pass.ref === gift.code);
+		const until = entry?.until ?? (gift.redeemedAt ? gift.redeemedAt + gift.days * DAY : null);
+		const active = passes.active?.source === 'gift' && passes.active.ref === gift.code;
+		const status: GiftStatus = active
+			? 'active'
+			: until !== null && until > now
+				? 'merged'
+				: 'ended';
+		return { ...gift, until, status };
+	});
 }
 
 /** The stored admin/editor grant for this identity, if any. */

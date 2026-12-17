@@ -8,6 +8,7 @@ import {
 } from '#lib/server/admin/console.js';
 import { grantRoleAction, revokeRoleAction } from '#lib/server/admin/roleActions.js';
 import {
+	giftHistory,
 	grantFor,
 	passHistory,
 	routeUid,
@@ -36,6 +37,7 @@ export const load = async ({ parent, params }) => {
 	const identity = userIdentity(user.login);
 	const grant = roles.ok ? grantFor(identity, roles.data) : null;
 	const passes = passHistory(uid, user.gifts, payments);
+	const gifts = giftHistory(user.gifts, passes);
 	const limits = userLimits(grant, passes.active, user.usage.used24h, PRO_DAILY_LIMIT);
 	return {
 		uid,
@@ -55,6 +57,7 @@ export const load = async ({ parent, params }) => {
 				referrals: user.referrals,
 				rewards: user.rewards,
 				passes,
+				gifts,
 				history: user.history
 			}
 		}

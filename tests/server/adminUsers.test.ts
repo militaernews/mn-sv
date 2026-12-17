@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+	giftHistory,
 	grantFor,
 	passHistory,
 	routeUid,
@@ -86,7 +87,12 @@ describe('admin user passes', () => {
 		expect(max.until).toBe(now + 31 * day);
 		expect(pro.until).toBe(now + 28 * day);
 		expect(old.until).toBe(now - 33 * day);
-		expect(history.active).toEqual({ plan: 'max', until: now + 31 * day });
+		expect(history.active).toEqual({
+			plan: 'max',
+			until: now + 31 * day,
+			source: 'gift',
+			ref: 'MAX3'
+		});
 	});
 
 	test('a purchase runs from the moment of buying', () => {
@@ -96,11 +102,45 @@ describe('admin user passes', () => {
 			[{ payload: 'mn:max:5', date: now - 1000 }],
 			now
 		);
-		expect(history.active).toEqual({ plan: 'max', until: now - 1000 + 30 * day });
+		expect(history.active).toEqual({
+			plan: 'max',
+			until: now - 1000 + 30 * day,
+			source: 'purchase',
+			ref: ''
+		});
 	});
 
 	test('no passes means nothing active', () => {
 		expect(passHistory(1, [], [], now)).toEqual({ entries: [], active: null });
+	});
+});
+
+describe('admin user gifts', () => {
+	const gifts = [
+		{ code: 'OLD', kind: 'pro', days: 10, redeemedAt: now - 20 * day },
+		{ code: 'NEW', kind: 'max', days: 30, redeemedAt: now - day },
+		{ code: 'RESET', kind: 'reset', days: 1, redeemedAt: now - 5 * day }
+	];
+
+	test('shows which gift still runs and which ended', () => {
+		const passes = passHistory(42, gifts, [], now);
+		const rows = giftHistory(gifts, passes, now);
+		expect(rows.map((gift) => gift.status)).toEqual(['ended', 'active', 'reset']);
+		expect(rows[0].until).toBe(now - 10 * day);
+		expect(rows[1].until).toBe(now + 29 * day);
+		expect(rows[2].until).toBeNull();
+	});
+
+	test('a gift folded into a later pass is merged, not active', () => {
+		const chained = [
+			{ code: 'BASE', kind: 'pro', days: 30, redeemedAt: now - 10 * day },
+			{ code: 'TOP', kind: 'max', days: 5, redeemedAt: now - 5 * day }
+		];
+		const passes = passHistory(42, chained, [], now);
+		const rows = giftHistory(chained, passes, now);
+		expect(rows.map((gift) => gift.status)).toEqual(['merged', 'active']);
+		expect(rows[0].until).toBe(now + 20 * day);
+		expect(rows[1].until).toBe(now + 25 * day);
 	});
 });
 

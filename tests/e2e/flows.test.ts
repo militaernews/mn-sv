@@ -1153,6 +1153,8 @@ describe('admin users', () => {
 		const html = await detail.text();
 		expect(html).toContain('ada@example.org');
 		expect(html).toContain('ADA30');
+		expect(html).toContain('In effect until');
+		expect(html).toContain('Active');
 		expect(html).toContain('app_open');
 	});
 
