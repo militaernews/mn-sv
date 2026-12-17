@@ -4,29 +4,47 @@
 	 * The static region list below the map carries the same data without JS. */
 	import { onMount } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { WORLD } from './world.js';
 	import { loadMaplibre } from '#lib/maplibre.js';
 
-	interface Heat {
-		name: string;
-		sources: number;
-	}
-	interface Bubble {
+	interface Region {
 		region: string;
 		sources: number;
-		point: [number, number];
 	}
 	interface Props {
-		heat?: Heat[];
-		bubbles?: Bubble[];
+		/** Regions with their source count; the map finds each one's country. */
+		regions?: Region[];
 		/** Called with the region code when a country bubble is clicked. */
 		onSelect?: (region: string) => void;
 	}
-	let { heat = [], bubbles = [], onSelect }: Props = $props();
+	let { regions = [], onSelect }: Props = $props();
 
 	let container = $state<HTMLDivElement>();
 	let ready = $state(false);
 	let failed = $state(false);
+	/** The country outlines (~230 kB) load with MapLibre, not with the page. */
+	let geo = $state.raw<typeof import('./geo.js') | null>(null);
+	let world = $state.raw<typeof import('./world.js').WORLD>([]);
+
+	/** Active sources per map country, for the choropleth. */
+	const heat = $derived.by(() => {
+		const sources = new Map<string, number>();
+		if (!geo) return [];
+		for (const row of regions) {
+			const shape = geo.findCountryForRegion(row.region);
+			if (shape) sources.set(shape.name, (sources.get(shape.name) ?? 0) + row.sources);
+		}
+		return [...sources].map(([name, count]) => ({ name, sources: count }));
+	});
+	/** One bubble per region that has a place on the map. */
+	const bubbles = $derived.by(() => {
+		if (!geo) return [];
+		const out: (Region & { point: [number, number] })[] = [];
+		for (const row of regions) {
+			const shape = geo.findCountryForRegion(row.region);
+			if (shape) out.push({ ...row, point: geo.countryCentroid(shape) });
+		}
+		return out;
+	});
 
 	const maxHeat = $derived(Math.max(1, ...heat.map((row) => row.sources)));
 	const maxBubble = $derived(Math.max(1, ...bubbles.map((row) => row.sources)));
@@ -35,7 +53,7 @@
 	/** World outlines as GeoJSON, one feature per country with its source count. */
 	const countries = $derived({
 		type: 'FeatureCollection',
-		features: WORLD.map((shape) => ({
+		features: world.map((shape) => ({
 			type: 'Feature',
 			properties: { name: shape.name, sources: heatOf.get(shape.name) ?? 0 },
 			geometry: { type: 'MultiPolygon', coordinates: shape.rings.map((ring) => [ring]) }
@@ -53,10 +71,12 @@
 	onMount(() => {
 		let map: { remove: () => void } | undefined;
 		let disposed = false;
-		loadMaplibre()
-			.then(({ Map, Popup, NavigationControl }) => {
+		Promise.all([loadMaplibre(), import('./geo.js'), import('./world.js')])
+			.then(([{ Map, Popup, NavigationControl }, geoModule, worldModule]) => {
 				import('maplibre-gl/dist/maplibre-gl.css');
 				if (disposed || !container) return;
+				geo = geoModule;
+				world = worldModule.WORLD;
 				// A self-contained style: no tile provider, no network - just the
 				// page's own colours with our country outlines on top.
 				const css = getComputedStyle(container);

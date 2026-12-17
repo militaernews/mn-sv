@@ -9,7 +9,6 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { countryCentroid, findCountryForRegion } from '#lib/intel/geo.js';
 	import IntelMap from '#lib/intel/IntelMap.svelte';
 	import { brief, level } from '#lib/intel/brief.js';
 	import { activity } from '#lib/feed/activity.js';
@@ -22,15 +21,11 @@
 
 	let { data }: { data: PageData } = $props();
 
-	/** Regions with a source count and a place on the map, biggest first. */
+	/** Regions with a source count, biggest first. The map places them itself, once its
+	 *  country outlines have loaded, so the outlines stay out of the page bundle. */
 	const regions = $derived(
 		(data.overview?.regions ?? [])
 			.filter((region) => region.sources > 0)
-			.map((region) => {
-				const shape = findCountryForRegion(region.region);
-				return { ...region, point: shape ? countryCentroid(shape) : null };
-			})
-			.filter((region): region is typeof region & { point: [number, number] } => !!region.point)
 			.sort((a, b) => b.sources - a.sources)
 	);
 	const maxSources = $derived(Math.max(1, ...regions.map((region) => region.sources)));
@@ -45,15 +40,6 @@
 	});
 	const locale = $derived(localeState.value);
 
-	/** Active sources per map country, for the choropleth. */
-	const heat = $derived.by(() => {
-		const map = new Map<string, number>();
-		for (const region of data.overview?.regions ?? []) {
-			const shape = findCountryForRegion(region.region);
-			if (shape) map.set(shape.name, (map.get(shape.name) ?? 0) + region.sources);
-		}
-		return map;
-	});
 	let feedTab = $state<'recent' | 'all'>('recent');
 	const feed = $derived(
 		data.overview ? (feedTab === 'recent' ? data.overview.topRecent : data.overview.topAll) : []
@@ -187,12 +173,7 @@
 			</div>
 			<IntelMap
 				onSelect={(region) => goto(`/intel/${region}`)}
-				heat={[...heat.entries()].map(([name, sources]) => ({ name, sources }))}
-				bubbles={regions.map((row) => ({
-					region: row.region,
-					sources: row.sources,
-					point: row.point
-				}))}
+				regions={regions.map((row) => ({ region: row.region, sources: row.sources }))}
 			/>
 		</section>
 
