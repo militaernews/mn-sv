@@ -38,14 +38,17 @@ impl Dedup {
     }
 
     /// Whether the post is remembered without recording it.
+    #[cfg(test)]
     pub fn contains(&self, chat: i64, message: i32) -> bool {
         self.seen.contains(&(chat, message))
     }
 
+    #[cfg(test)]
     pub fn len(&self) -> usize {
         self.seen.len()
     }
 
+    #[cfg(test)]
     pub fn is_empty(&self) -> bool {
         self.seen.is_empty()
     }

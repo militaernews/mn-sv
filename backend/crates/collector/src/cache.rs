@@ -31,11 +31,13 @@ impl<T> TtlCache<T> {
         self.rows.insert(key, (now, value));
     }
 
+    #[cfg(test)]
     pub fn invalidate(&mut self, key: i64) {
         self.rows.remove(&key);
     }
 
     /// Drop expired rows; returns how many were removed.
+    #[cfg(test)]
     pub fn prune(&mut self, now: Instant) -> usize {
         let before = self.rows.len();
         self.rows
@@ -43,10 +45,12 @@ impl<T> TtlCache<T> {
         before - self.rows.len()
     }
 
+    #[cfg(test)]
     pub fn len(&self) -> usize {
         self.rows.len()
     }
 
+    #[cfg(test)]
     pub fn is_empty(&self) -> bool {
         self.rows.is_empty()
     }

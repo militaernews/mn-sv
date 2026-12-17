@@ -39,6 +39,7 @@ pub struct Album {
 
 /// The part whose caption is formatted: Telegram puts the caption on one part
 /// only, not necessarily the first. Falls back to the first part.
+#[cfg(test)]
 pub fn caption_part(parts: &[Part]) -> Option<&Part> {
     parts
         .iter()
@@ -48,6 +49,7 @@ pub fn caption_part(parts: &[Part]) -> Option<&Part> {
 
 /// The part a forwarded album is anchored on: always the first, so the caption
 /// ends up on the first entry in the destination.
+#[cfg(test)]
 pub fn anchor(parts: &[Part]) -> Option<&Part> {
     parts.first()
 }

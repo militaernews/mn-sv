@@ -15,6 +15,10 @@ use viz_core::vector::VectorIndex;
 use crate::config::{Config, TelegramConfig, normalize_username};
 use crate::pipeline::PipelineCtx;
 
+// Not called directly: the dependency turns on vendored OpenSSL for the build,
+// so no system libssl headers are needed.
+use openssl as _;
+
 const QUEUE_CAPACITY: usize = 256;
 
 const USAGE: &str = "usage: ingest              watch all enabled channels for new posts

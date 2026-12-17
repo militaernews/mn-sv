@@ -63,7 +63,8 @@ pub fn codes(bias: &str) -> Vec<String> {
 }
 
 /// The countries in `bias` as stored, in order and without duplicates: flags for
-/// flag input, codes for code input. Kept for display-oriented callers.
+/// flag input, codes for code input.
+#[cfg(test)]
 pub fn countries(bias: &str) -> Vec<String> {
     let trimmed = bias.trim();
     let symbols: Vec<char> = trimmed.chars().filter(|&c| is_regional(c)).collect();

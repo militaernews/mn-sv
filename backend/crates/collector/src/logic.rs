@@ -316,6 +316,7 @@ impl MediaKind {
 
 /// What a post carries from what the message shows: photos win, then videos,
 /// then a document's mime type. Pure.
+#[cfg(test)]
 pub fn media_kind(photo: bool, video: bool, mime: Option<&str>) -> MediaKind {
     media_kind_in(photo, video, mime, false)
 }
