@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use sqlx::Row;
 use sqlx::postgres::PgRow;
 
-use crate::dbutil::{all, execute, ApiResult};
+use crate::dbutil::{self, all, execute, ApiResult, Param};
 use crate::AppState;
 use mn_core::http;
 
@@ -439,38 +439,45 @@ pub async fn account_delete(State(state): State<Arc<AppState>>, Json(data): Json
         .into_iter()
         .filter(|s| !s.is_empty() && s != "tg:0" && s != "email:")
         .collect();
-    let mut steps: Vec<(&str, Vec<Value>)> = vec![
-        ("delete from mn_roles where subject = any($1)", vec![json!(subjects)]),
-        ("delete from sessions where user_id=$1", vec![json!(user)]),
-        ("delete from mn_favorites where user_id=$1", vec![json!(user)]),
-        ("delete from mn_push_subscriptions where user_id=$1", vec![json!(user)]),
-        ("delete from mn_editor_invites where telegram_id=$1", vec![json!(uid)]),
-        ("delete from mn_passes where uid=$1", vec![json!(uid)]),
+    let mut tx = state.pool.begin().await?;
+    for (sql, params) in account_delete_steps(subjects, &user, uid) {
+        dbutil::query(sql, params).execute(&mut *tx).await?;
+    }
+    tx.commit().await?;
+    Ok(http::ok(json!({"ok": true})))
+}
+
+/// The statements that end an account, in order, with their parameters. They
+/// run in one transaction, so a failing step leaves the account untouched.
+fn account_delete_steps(subjects: Vec<String>, user: &str, uid: i64) -> Vec<(&'static str, Vec<Param>)> {
+    let text = |value: &str| Param::Text(value.to_string());
+    let mut steps: Vec<(&'static str, Vec<Param>)> = vec![
+        // A text[]: a JSON array would bind as text and fail the whole deletion.
+        ("delete from mn_roles where subject = any($1)", vec![Param::TextArray(subjects)]),
+        ("delete from sessions where user_id=$1", vec![text(user)]),
+        ("delete from mn_favorites where user_id=$1", vec![text(user)]),
+        ("delete from mn_push_subscriptions where user_id=$1", vec![text(user)]),
+        ("delete from mn_editor_invites where telegram_id=$1", vec![Param::I64(uid)]),
+        ("delete from mn_passes where uid=$1", vec![Param::I64(uid)]),
         ("delete from mn_fwd_clicks where link_id in (select id from mn_fwd_links where author=$1)",
-         vec![json!(user)]),
-        ("delete from mn_fwd_links where author=$1", vec![json!(user)]),
+         vec![text(user)]),
+        ("delete from mn_fwd_links where author=$1", vec![text(user)]),
         ("update mn_gift_codes set redeemed_by='deleted' where redeemed_by in ($1, $2)",
-         vec![json!(user), json!(uid.to_string())]),
+         vec![text(user), Param::Text(uid.to_string())]),
     ];
     if uid > 0 {
         // Never touch the uid-0 rows that belong to no one.
         steps.extend([
-            ("delete from mn_usage where uid=$1", vec![json!(uid)]),
-            ("delete from mn_rewards where uid=$1", vec![json!(uid)]),
-            ("delete from mn_events where uid=$1", vec![json!(uid)]),
-            ("delete from mn_referrals where referrer=$1 or invited=$1", vec![json!(uid)]),
+            ("delete from mn_usage where uid=$1", vec![Param::I64(uid)]),
+            ("delete from mn_rewards where uid=$1", vec![Param::I64(uid)]),
+            ("delete from mn_events where uid=$1", vec![Param::I64(uid)]),
+            ("delete from mn_referrals where referrer=$1 or invited=$1", vec![Param::I64(uid)]),
+            ("delete from users where id=$1 or telegram_id=$2", vec![text(user), Param::I64(uid)]),
         ]);
-    }
-    for (sql, params) in steps {
-        execute(&state, sql, params).await?;
-    }
-    if uid > 0 {
-        execute(&state, "delete from users where id=$1 or telegram_id=$2",
-            vec![json!(user), json!(uid)]).await?;
     } else {
-        execute(&state, "delete from users where id=$1", vec![json!(user)]).await?;
+        steps.push(("delete from users where id=$1", vec![text(user)]));
     }
-    Ok(http::ok(json!({"ok": true})))
+    steps
 }
 
 fn subscription_json(row: &PgRow, with_user: bool) -> Value {
@@ -549,4 +556,31 @@ pub async fn favorite_delete(Query(query): Query<Params>, State(state): State<Ar
     execute(&state, "delete from mn_favorites where user_id=$1 and channel_id=$2",
         vec![json!(user), json!(channel)]).await?;
     Ok(http::ok(json!({"ok": true})))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn account_deletion_binds_subject_lists_as_arrays() {
+        let subjects = vec!["tg:7".to_string(), "u1".to_string()];
+        let steps = account_delete_steps(subjects.clone(), "u1", 7);
+        for (sql, params) in &steps {
+            if sql.contains("any($1)") {
+                assert!(matches!(&params[0], Param::TextArray(list) if *list == subjects), "{sql}");
+            }
+            // Every placeholder has a parameter.
+            let highest = (1..=params.len()).rev().find(|n| sql.contains(&format!("${n}")));
+            assert_eq!(highest, Some(params.len()), "{sql}");
+        }
+        assert!(steps.iter().any(|(sql, _)| sql.starts_with("delete from users where id=$1 or")));
+    }
+
+    #[test]
+    fn account_deletion_without_uid_keeps_the_shared_rows() {
+        let steps = account_delete_steps(vec!["u1".to_string()], "u1", 0);
+        assert!(!steps.iter().any(|(sql, _)| sql.contains("mn_usage") || sql.contains("mn_events")));
+        assert_eq!(steps.last().map(|(sql, _)| *sql), Some("delete from users where id=$1"));
+    }
 }

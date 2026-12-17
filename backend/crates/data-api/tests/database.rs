@@ -30,3 +30,24 @@ async fn applies_site_and_newsmix_schema() {
 		assert!(tables.iter().any(|name| name == table), "missing table {table}");
 	}
 }
+
+#[tokio::test]
+async fn text_lists_bind_as_arrays_but_not_as_json_text() {
+	if !test_db::configured() {
+		eprintln!("skipping: TEST_DATABASE_URL is not set");
+		return;
+	}
+	let db = test_db::connect().await.expect("connect to test database");
+	let words = vec!["drone".to_string(), "kyiv".to_string()];
+	// The data API binds lists for `= any($1)` as a text[] ...
+	let found: Vec<String> = sqlx::query_scalar("select w from unnest(array['drone', 'other']) w where w = any($1)")
+		.bind(&words)
+		.fetch_all(&db)
+		.await
+		.expect("text[] binds");
+	assert_eq!(found, vec!["drone".to_string()]);
+	// ... because the JSON text of the same list is rejected there.
+	let json = serde_json::to_string(&words).unwrap();
+	let rejected = sqlx::query("select 1 where 'drone' = any($1)").bind(json).fetch_all(&db).await;
+	assert!(rejected.is_err());
+}

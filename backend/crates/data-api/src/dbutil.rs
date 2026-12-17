@@ -28,6 +28,9 @@ pub enum Param {
     F32(f32),
     F64(f64),
     Text(String),
+    /// A `text[]`, e.g. for `= any($1)`. A JSON array passed through [`param`]
+    /// binds as its JSON text instead, which Postgres rejects there.
+    TextArray(Vec<String>),
     Timestamptz(DateTime<Utc>),
 }
 
@@ -45,6 +48,7 @@ impl Param {
             Param::F32(v) => query.bind(v),
             Param::F64(v) => query.bind(v),
             Param::Text(v) => query.bind(v),
+            Param::TextArray(v) => query.bind(v),
             Param::Timestamptz(v) => query.bind(v),
         }
     }

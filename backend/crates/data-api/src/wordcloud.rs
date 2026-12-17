@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use serde_json::{json, Value};
 use sqlx::Row;
 
-use crate::dbutil::all;
+use crate::dbutil::{self, Param};
 use crate::AppState;
 
 const SYSTEM: &str = "You translate single words from collected Telegram news posts to English. \
@@ -84,13 +84,13 @@ pub async fn translate(state: &AppState, words: Vec<(String, i64)>) -> Vec<Value
 }
 
 async fn stored(state: &AppState, words: &[String]) -> HashMap<String, String> {
-    match all(
-        state,
+    // The list must bind as a text[]: as JSON text `any($1)` fails, and every
+    // visit then asked the LLM again for words it had already translated.
+    let lookup = dbutil::query(
         "select word, english from mn_word_translations where word = any($1)",
-        vec![json!(words)],
-    )
-    .await
-    {
+        vec![Param::TextArray(words.to_vec())],
+    );
+    match lookup.fetch_all(&state.pool).await {
         Ok(rows) => rows.iter().map(|row| (row.get(0), row.get(1))).collect(),
         Err(_) => HashMap::new(),
     }
