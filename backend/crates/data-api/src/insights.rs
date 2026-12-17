@@ -5,7 +5,7 @@
 //! every hour; the overview is computed on request and cached by the site.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 
 use axum::response::Response;
@@ -267,10 +267,28 @@ pub fn daily_last(samples: &[(String, i64, i64)]) -> HashMap<String, Vec<(i64, i
 const CRAWLER_TABLES: [&str; 7] = ["mn_source_profiles", "mn_source_links", "mn_source_posts_daily",
     "mn_post_engagement", "mn_source_subscribers_daily", "mn_post_text", "mn_post_events"];
 
+/// Schema objects seen to exist. Tables and columns are only ever added, never
+/// dropped, so a positive answer stays true and is not asked again; a missing
+/// one is checked on every call until it appears.
+static EXISTING: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::default);
+
+/// Whether `key` is known to exist, else the answer of `sql` (one boolean
+/// column, `$1` bound to `param`), remembered once it is true.
+pub(crate) async fn exists(state: &AppState, key: &str, sql: &str, param: &str) -> ApiResult<bool> {
+    if EXISTING.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).contains(key) {
+        return Ok(true);
+    }
+    let rows = all(state, sql, vec![json!(param)]).await?;
+    let found = rows.first().map(|row| row.get::<Option<bool>, _>(0).unwrap_or(false)).unwrap_or(false);
+    if found {
+        EXISTING.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).insert(key.to_string());
+    }
+    Ok(found)
+}
+
 pub(crate) async fn has_table(state: &AppState, table: &str) -> ApiResult<bool> {
-    debug_assert!(CRAWLER_TABLES.contains(&table));
-    let rows = all(state, "select to_regclass($1) is not null", vec![json!(table)]).await?;
-    Ok(rows.first().map(|row| row.get::<bool, _>(0)).unwrap_or(false))
+    debug_assert!(CRAWLER_TABLES.contains(&table) || table == "mn_post_daily" || table == "bloats");
+    exists(state, table, "select to_regclass($1) is not null", table).await
 }
 
 /// Rows of `sql`, or none when `table` does not exist yet.
