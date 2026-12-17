@@ -2,10 +2,13 @@ import { error, json } from '@sveltejs/kit';
 import { readAccess, setAccess } from '#lib/server/auth/access.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { redeemGift, resetUsage } from '#lib/server/data/dataApi.js';
+import { rateLimiter } from '#lib/server/core/rateLimit.js';
 
 export const prerender = false;
 const CODE = /^[A-Za-z0-9_-]{4,64}$/;
 const DAY = 86_400_000;
+/** Failed redemptions allowed per address and per account in 15 minutes. */
+const failures = rateLimiter(10, 15 * 60_000);
 
 /** The signed-in account's id, or the Telegram user inside the Mini App. */
 function identity(request: Request, viewer: App.Locals['viewer']): number | null {
@@ -13,17 +16,32 @@ function identity(request: Request, viewer: App.Locals['viewer']): number | null
 	return verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
 }
 
-export async function POST({ request, cookies, locals }) {
+function address(get: () => string): string {
+	try {
+		return get();
+	} catch {
+		return 'unknown';
+	}
+}
+
+export async function POST({ request, cookies, locals, getClientAddress }) {
 	const body = (await request.json().catch(() => ({}))) as { code?: string };
 	const code = String(body.code ?? '');
 	if (!CODE.test(code)) throw error(400, 'Invalid gift code');
 	const uid = identity(request, locals.viewer);
 	if (!uid) throw error(401, 'Sign in to redeem a gift code');
 
+	// Codes are bearer secrets: slow down anyone trying to guess them.
+	const keys = [`ip:${address(getClientAddress)}`, `uid:${uid}`];
+	if (!keys.every((key) => failures.allowed(key))) {
+		throw error(429, 'Too many attempts, try again later');
+	}
+
 	let gift;
 	try {
 		gift = await redeemGift(code, uid);
 	} catch {
+		for (const key of keys) failures.hit(key);
 		throw error(409, 'Gift code already redeemed or invalid');
 	}
 

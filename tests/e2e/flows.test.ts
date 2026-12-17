@@ -997,6 +997,23 @@ describe('gift codes', () => {
 		const response = await json('/api/gift', 'POST', { code: 'GIFT-PRO-7' });
 		expect(response.status).toBe(401);
 	});
+
+	// Runs last in this group: it uses up the failed attempts of the test address.
+	test('guessing codes is slowed down after ten misses', async () => {
+		const statuses: number[] = [];
+		for (let i = 0; i < 11; i++) {
+			const response = await json(
+				'/api/gift',
+				'POST',
+				{ code: `GUESS-${i}` },
+				{ cookie: sessionCookie(603, 'guesser') }
+			);
+			statuses.push(response.status);
+		}
+		// Earlier tests in this group may already have used one miss of the address.
+		expect(statuses.slice(0, 8).every((status) => status === 409)).toBe(true);
+		expect(statuses[10]).toBe(429);
+	});
 });
 
 describe('referral reward', () => {
