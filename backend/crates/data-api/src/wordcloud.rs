@@ -97,14 +97,18 @@ async fn stored(state: &AppState, words: &[String]) -> HashMap<String, String> {
 }
 
 async fn store(state: &AppState, pairs: &[(String, String)]) {
-    for (word, english) in pairs {
-        let _ = sqlx::query(
-            "insert into mn_word_translations (word, english) values ($1, $2) on conflict (word) do nothing",
-        )
-        .bind(word)
-        .bind(english)
-        .execute(&state.pool)
-        .await;
+    if pairs.is_empty() {
+        return;
+    }
+    // One statement for the whole answer instead of one round trip per word.
+    let (words, english): (Vec<String>, Vec<String>) = pairs.iter().cloned().unzip();
+    let insert = dbutil::query(
+        "insert into mn_word_translations (word, english)
+         select * from unnest($1::text[], $2::text[]) on conflict (word) do nothing",
+        vec![Param::TextArray(words), Param::TextArray(english)],
+    );
+    if let Err(error) = insert.execute(&state.pool).await {
+        tracing::debug!(%error, "storing word translations failed");
     }
 }
 

@@ -162,26 +162,38 @@ pub async fn refresh(state: &AppState) -> anyhow::Result<()> {
         .iter()
         .map(|row| Sample { channel: row.get(0), at: row.get(1), text: row.get(2) })
         .collect();
-    let signals = compute(&samples);
+    drop(rows);
+    let posts = samples.len();
+    // Comparing up to MAX_POSTS posts takes seconds of CPU: keep it off the
+    // async workers that serve requests meanwhile.
+    let signals = tokio::task::spawn_blocking(move || compute(&samples)).await?;
 
+    // One statement for every source instead of one round trip each.
+    let mut channels = Vec::with_capacity(signals.len());
+    let (mut counts, mut corroborated, mut sourced) = (Vec::new(), Vec::new(), Vec::new());
+    for (channel, value) in &signals {
+        channels.push(*channel);
+        counts.push(i32::try_from(value.posts).unwrap_or(i32::MAX));
+        corroborated.push(i32::try_from(value.corroborated).unwrap_or(i32::MAX));
+        sourced.push(i32::try_from(value.sourced).unwrap_or(i32::MAX));
+    }
     let mut tx = state.pool.begin().await?;
     sqlx::query("delete from source_signals").execute(&mut *tx).await?;
-    for (channel, value) in &signals {
-        sqlx::query(
-            "insert into source_signals (channel_id, posts, corroborated, sourced, window_days)
-             values ($1, $2, $3, $4, $5)",
-        )
-        .bind(channel)
-        .bind(value.posts as i32)
-        .bind(value.corroborated as i32)
-        .bind(value.sourced as i32)
-        .bind(WINDOW_DAYS as i32)
-        .execute(&mut *tx)
-        .await?;
-    }
+    sqlx::query(
+        "insert into source_signals (channel_id, posts, corroborated, sourced, window_days)
+         select channel_id, posts, corroborated, sourced, $5
+         from unnest($1::bigint[], $2::int[], $3::int[], $4::int[]) as s(channel_id, posts, corroborated, sourced)",
+    )
+    .bind(&channels)
+    .bind(&counts)
+    .bind(&corroborated)
+    .bind(&sourced)
+    .bind(WINDOW_DAYS as i32)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
     refresh_post_daily(state).await?;
-    tracing::info!(posts = samples.len(), sources = signals.len(), "newsmix signals refreshed");
+    tracing::info!(posts, sources = signals.len(), "newsmix signals refreshed");
     Ok(())
 }
 

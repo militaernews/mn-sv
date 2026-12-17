@@ -200,9 +200,15 @@ pub async fn latest(state: &Arc<AppState>, hours: i64, limit: usize) -> ApiResul
         reports.sort_by(|a, b| b.posted_at.cmp(&a.posted_at));
         reports.truncate(MAX_REPORTS);
     }
-    let stories = cluster(&reports);
-    let list: Vec<Value> = stories.iter().take(limit).map(Story::json).collect();
-    Ok(http::ok(json!({"stories": list, "reports": reports.len()})))
+    let count = reports.len();
+    // Clustering compares every report with every story: CPU work that must
+    // not stall the async workers serving other requests.
+    let list: Vec<Value> = tokio::task::spawn_blocking(move || {
+        cluster(&reports).iter().take(limit).map(Story::json).collect()
+    })
+    .await
+    .map_err(anyhow::Error::from)?;
+    Ok(http::ok(json!({"stories": list, "reports": count})))
 }
 
 #[cfg(test)]
