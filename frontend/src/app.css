@@ -731,13 +731,6 @@ body.app-shell [data-mn-app] {
 		transform: rotate(360deg);
 	}
 }
-.about-stat-value {
-	background: linear-gradient(120deg, var(--strong), var(--accent), var(--strong));
-	background-size: 200% 100%;
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-}
 .about-feature {
 	background:
 		radial-gradient(circle at 15% 20%, var(--accent-soft), transparent 45%),

@@ -6,7 +6,6 @@
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
-	import IconRadio from '~icons/lucide/radio';
 	import IconUsers from '~icons/lucide/users';
 	import IconRss from '~icons/lucide/rss';
 	import IconBadgeCheck from '~icons/lucide/badge-check';
@@ -213,50 +212,67 @@
 				{/each}
 			</ul>
 
-			<div class="mt-6 rounded-2xl bg-[var(--bg-2)] p-4 sm:p-5">
-				<dl class="grid grid-cols-3 gap-2">
-					<div class="who-stat">
+			<div class="reach-panel mt-6">
+				<div class="about-ribbon h-1 w-full" aria-hidden="true"></div>
+				<svg class="reach-orbit" viewBox="0 0 460 460" aria-hidden="true">
+					{#each [92, 152, 212] as r (r)}
+						<circle cx="230" cy="230" {r} fill="none" stroke="currentColor" stroke-width="1" />
+					{/each}
+					<line x1="230" y1="8" x2="230" y2="452" stroke="currentColor" stroke-width="0.75" />
+					<line x1="8" y1="230" x2="452" y2="230" stroke="currentColor" stroke-width="0.75" />
+					<g class="reach-sweep">
+						<path d="M230 230 L230 18 A212 212 0 0 1 380 80 Z" fill="currentColor" opacity=".12" />
+						<line
+							x1="230"
+							y1="230"
+							x2="230"
+							y2="18"
+							stroke="currentColor"
+							stroke-width="1.5"
+							opacity=".5"
+						/>
+					</g>
+				</svg>
+
+				<p class="reach-live">
+					{#if reach.live}
+						<span class="reach-dot" aria-hidden="true"></span>
+					{/if}
+					{reach.live ? m.aboutReachLive({ time: asOf }) : m.aboutReachSnapshot({ date: asOf })}
+				</p>
+
+				<dl class="reach-figures">
+					<div class="reach-figure">
 						<dd use:countup={{ value: reach.flagship, format: fmt }}>{fmt(reach.flagship)}</dd>
 						<dt>{m.aboutReachSubscribers()}</dt>
 					</div>
-					<div class="who-stat">
+					<div class="reach-figure">
 						<dd use:countup={{ value: reach.network, format: fmt }}>{fmt(reach.network)}</dd>
 						<dt>{m.aboutNetworkSubscribers()}</dt>
 					</div>
-					<div class="who-stat">
+					<div class="reach-figure">
 						<dd use:countup={{ value: CHANNELS.length }}>{CHANNELS.length}</dd>
 						<dt>{m.aboutReachChannels()}</dt>
 					</div>
 				</dl>
-				<p class="mt-3 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-					{#if reach.live}
-						<IconRadio class="size-3.5 text-[var(--accent)]" aria-hidden="true" />
-						{m.aboutReachLive({ time: asOf })}
-					{:else}
-						{m.aboutReachSnapshot({ date: asOf })}
-					{/if}
-				</p>
 
-				<div class="mt-4 border-t border-[var(--line)] pt-4">
-					<h3 class="text-sm font-extrabold text-[var(--strong)]">{m.aboutReportTitle()}</h3>
-					<dl class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+				<div class="reach-report">
+					<p class="reach-report-title">{m.aboutReportTitle()}</p>
+					<dl class="reach-metrics">
 						{#each [{ label: m.aboutErr(), value: `${REACH.err}%` }, { label: m.aboutErr24(), value: `${REACH.err24}%` }, { label: m.aboutCitationIndex(), value: String(REACH.citationIndex) }, { label: m.aboutMentions(), value: fmt(REACH.mentions) }] as stat (stat.label)}
-							<div class="rounded-xl bg-[var(--card)] px-3 py-3 text-center">
-								<dd class="about-stat-value text-2xl font-extrabold">{stat.value}</dd>
-								<dt class="mt-0.5 text-xs text-[var(--muted)]">{stat.label}</dt>
+							<div>
+								<dd>{stat.value}</dd>
+								<dt>{stat.label}</dt>
 							</div>
 						{/each}
 					</dl>
-					<p class="mt-3 text-xs text-[var(--muted)]">
+					<p class="reach-note">
 						{REACH.rank} · {m.aboutChannelsMentioning()}
 						{REACH.mentioningChannels} · {m.aboutReportNote({ date: reportDate })}
 					</p>
 				</div>
 
-				<a
-					href="/newsmix/channel/@militaernews"
-					class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--accent)] hover:underline"
-				>
+				<a href="/newsmix/channel/@militaernews" class="reach-link">
 					{m.aboutChannelStats()}
 					<IconArrowRight class="size-4" aria-hidden="true" />
 				</a>
@@ -837,23 +853,203 @@
 			transition: none;
 		}
 	}
-	.who-stat {
-		border-radius: 0.875rem;
-		border: 1px solid var(--line);
-		background: var(--card);
-		padding: 0.75rem 0.5rem;
-		text-align: center;
+	.reach-panel {
+		position: relative;
+		overflow: hidden;
+		border-radius: 1rem;
+		background: #06142a;
+		color: #e6f6ff;
+		box-shadow: 0 14px 40px rgb(4 12 26 / 0.35);
 	}
-	.who-stat dd {
-		font-size: clamp(1.125rem, 4.5vw, 1.6rem);
-		font-weight: 800;
+	.reach-orbit {
+		position: absolute;
+		top: -8rem;
+		right: -7rem;
+		width: 24rem;
+		height: 24rem;
+		color: #2ec5ff;
+		opacity: 0.16;
+		pointer-events: none;
+	}
+	.reach-orbit line {
+		opacity: 0.5;
+	}
+	.reach-sweep {
+		transform-origin: 230px 230px;
+		animation: reach-sweep 14s linear infinite;
+	}
+	.reach-live,
+	.reach-figures,
+	.reach-report,
+	.reach-link {
+		position: relative;
+		margin-inline: 1.25rem;
+	}
+	.reach-live {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding-top: 1.1rem;
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #8fe3ff;
+	}
+	.reach-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: #2ec5ff;
+		box-shadow: 0 0 0 0 rgb(46 197 255 / 0.5);
+		animation: reach-ping 2.2s ease-out infinite;
+	}
+	.reach-figures {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		margin-top: 0.6rem;
+	}
+	.reach-figure {
+		min-width: 0;
+		padding-block: 0.5rem 0.35rem;
+	}
+	.reach-figure:first-child {
+		grid-column: 1 / -1;
+		margin-bottom: 0.3rem;
+		border-bottom: 1px solid rgb(46 197 255 / 0.18);
+		padding-bottom: 0.8rem;
+	}
+	.reach-figure:nth-child(2) {
+		padding-right: 0.6rem;
+	}
+	.reach-figure:nth-child(3) {
+		border-left: 1px solid rgb(46 197 255 / 0.18);
+		padding-left: 0.9rem;
+	}
+	.reach-figure dd {
+		font-family: var(--font-display);
+		font-size: clamp(1.3rem, 5.5vw, 2.4rem);
+		font-weight: 900;
+		line-height: 1;
 		font-variant-numeric: tabular-nums;
-		color: var(--strong);
+		background: linear-gradient(180deg, #f2fbff 15%, #8fe3ff 95%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
 	}
-	.who-stat dt {
-		margin-top: 0.125rem;
-		font-size: 0.7rem;
-		color: var(--muted);
+	.reach-figure:first-child dd {
+		font-size: clamp(1.7rem, 7.5vw, 2.4rem);
+	}
+	.reach-figure dt {
+		margin-top: 0.4rem;
+		font-size: 0.68rem;
+		line-height: 1.35;
+		color: #9fb6c9;
+	}
+	.reach-report {
+		margin-top: 0.9rem;
+		border-top: 1px solid rgb(46 197 255 / 0.16);
+		padding-top: 0.9rem;
+	}
+	.reach-report-title {
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #8fe3ff;
+	}
+	.reach-metrics {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem 0.75rem;
+		margin-top: 0.55rem;
+	}
+	.reach-metrics dd {
+		font-size: 1.15rem;
+		font-weight: 800;
+		line-height: 1.1;
+		font-variant-numeric: tabular-nums;
+	}
+	.reach-metrics dt {
+		margin-top: 0.1rem;
+		font-size: 0.65rem;
+		color: #9fb6c9;
+	}
+	.reach-note {
+		margin-top: 0.7rem;
+		font-size: 0.65rem;
+		line-height: 1.55;
+		color: #7e97ab;
+	}
+	.reach-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 0.9rem;
+		margin-bottom: 1.25rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: #8fe3ff;
+		transition: gap 180ms ease;
+	}
+	.reach-link:hover {
+		gap: 0.6rem;
+		text-decoration: underline;
+	}
+	.reach-link:focus-visible {
+		outline: 2px solid #2ec5ff;
+		outline-offset: 3px;
+		border-radius: 0.25rem;
+	}
+	@keyframes reach-sweep {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@keyframes reach-ping {
+		70% {
+			box-shadow: 0 0 0 0.45rem rgb(46 197 255 / 0);
+		}
+		100% {
+			box-shadow: 0 0 0 0 rgb(46 197 255 / 0);
+		}
+	}
+	@media (min-width: 640px) {
+		.reach-live,
+		.reach-figures,
+		.reach-report,
+		.reach-link {
+			margin-inline: 1.75rem;
+		}
+		.reach-figures {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.reach-figure:first-child {
+			grid-column: auto;
+			margin-bottom: 0;
+			border-bottom: none;
+			padding-bottom: 0.35rem;
+		}
+		.reach-figure:nth-child(2) {
+			border-left: 1px solid rgb(46 197 255 / 0.18);
+			padding-right: 0.75rem;
+			padding-left: 1rem;
+		}
+		.reach-figure:nth-child(3) {
+			padding-left: 1rem;
+		}
+		.reach-metrics {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.reach-sweep,
+		.reach-dot {
+			animation: none;
+		}
+		.reach-link {
+			transition: none;
+		}
 	}
 	.card-section {
 		margin-top: 1.25rem;

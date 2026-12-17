@@ -86,6 +86,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The interface is available in Ukrainian as well, next to German and English - pick it under Settings → Language'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The about page shows its reach and channel-report numbers in one dark radar panel: three big figures on top, the report below as a compact row'
 			}
 		]
 	},
