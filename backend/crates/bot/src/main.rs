@@ -346,7 +346,9 @@ mod tests {
     }
 }
 
-#[tokio::main]
+// One long-poll loop that handles updates one at a time: a single thread is
+// enough, and a multi-threaded runtime would start one idle worker per core.
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     mn_core::logging::init("mn-bot");
     let bot = Bot::new()?;
