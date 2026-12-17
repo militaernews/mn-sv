@@ -71,6 +71,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The MCP docs show your access token with one button, instead of copying the mn-access cookie from the browser developer tools'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The docs are quieter: no random-guide button, no cards jumping on hover, and the MCP access token sits in a code block with show and copy'
 			}
 		]
 	},

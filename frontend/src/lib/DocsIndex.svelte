@@ -5,7 +5,6 @@
 	import IconX from '~icons/lucide/x';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
-	import IconShuffle from '~icons/lucide/shuffle';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
@@ -187,14 +186,15 @@
 			</h1>
 			<p class="mt-3 text-lg leading-relaxed text-[var(--muted)]">{m.docsLead()}</p>
 			{#if first}
-				<a
-					href={first.href}
-					class="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
-				>
+				<p class="mt-4 text-sm text-[var(--muted)]">
 					{m.docsStartHere()}
-					<span class="underline-offset-2">{first.text[lang].name}</span>
-					<IconArrowRight class="size-4" aria-hidden="true" />
-				</a>
+					<a
+						href={first.href}
+						class="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+					>
+						{first.text[lang].name}
+					</a>
+				</p>
 			{/if}
 		</header>
 
@@ -237,17 +237,6 @@
 						</button>
 					{/if}
 				</label>
-				<button
-					type="button"
-					class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-					onclick={() => {
-						const pick = nav[Math.floor(Math.random() * nav.length)];
-						if (pick) void openHref(`/docs/${pick.slug}`);
-					}}
-				>
-					<IconShuffle class="size-4" aria-hidden="true" />
-					{m.docsRandom()}
-				</button>
 				{#if q || section !== 'all'}
 					<button
 						type="button"
@@ -372,7 +361,7 @@
 								<a
 									id={`doc-${doc.slug}`}
 									href={doc.href}
-									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+									class="group flex h-full gap-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition duration-200 hover:border-[var(--accent)] motion-reduce:transition-none"
 									class:kb-active={flat[activeIndex]?.slug === doc.slug}
 								>
 									{#if doc.bot}

@@ -1,14 +1,10 @@
 <script lang="ts">
-	import IconCheck from '~icons/lucide/check';
-	import IconCopy from '~icons/lucide/copy';
-	import IconEye from '~icons/lucide/eye';
-	import IconEyeOff from '~icons/lucide/eye-off';
 	import { m } from '#lib/paraglide/messages.js';
 
-	type State = 'idle' | 'loading' | 'shown' | 'signin' | 'upgrade' | 'error';
+	type Status = 'idle' | 'loading' | 'shown' | 'signin' | 'upgrade' | 'error';
 
 	let token = $state<string | null>(null);
-	let status = $state<State>('idle');
+	let status = $state<Status>('idle');
 	let copied = $state(false);
 
 	async function toggle() {
@@ -56,101 +52,126 @@
 </script>
 
 <div class="mcp-token">
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<p class="text-sm font-bold text-[var(--strong)]">{m.mcpTokenTitle()}</p>
-		<button
-			type="button"
-			class="mcp-token-button"
-			aria-pressed={status === 'shown'}
-			onclick={toggle}
-			disabled={status === 'loading'}
-		>
-			{#if status === 'shown'}
-				<IconEyeOff class="size-4" aria-hidden="true" />
-				{m.mcpTokenHide()}
-			{:else}
-				<IconEye class="size-4" aria-hidden="true" />
-				{m.mcpTokenShow()}
-			{/if}
-		</button>
-	</div>
-
-	{#if status === 'shown' && token}
-		<div class="mt-3 flex flex-wrap items-start gap-2">
-			<code class="mcp-token-value">{token}</code>
-			<button type="button" class="mcp-token-button shrink-0" onclick={copy}>
-				{#if copied}
-					<IconCheck class="size-4" aria-hidden="true" />
-					{m.mcpTokenCopied()}
-				{:else}
-					<IconCopy class="size-4" aria-hidden="true" />
-					{m.mcpTokenCopy()}
-				{/if}
+	<div class="mcp-token-bar">
+		<span class="mcp-token-name">mn-access</span>
+		<div class="mcp-token-actions">
+			<button
+				type="button"
+				onclick={toggle}
+				aria-pressed={status === 'shown'}
+				disabled={status === 'loading'}
+			>
+				{status === 'shown' ? m.mcpTokenHide() : m.mcpTokenShow()}
+			</button>
+			<button type="button" onclick={copy} disabled={!token || status !== 'shown'}>
+				{copied ? m.mcpTokenCopied() : m.mcpTokenCopy()}
 			</button>
 		</div>
-	{:else if status === 'signin'}
-		<p class="mt-2 text-sm text-[var(--muted)]">
+	</div>
+
+	<pre><code class:masked={status !== 'shown' || !token}
+			>{status === 'shown' && token ? token : '••••••••••••••••••••••••••••••••••••'}</code
+		></pre>
+
+	{#if status === 'signin'}
+		<p class="mcp-token-message">
 			{m.mcpTokenSignIn()}
-			<a class="font-semibold text-[var(--accent)] hover:underline" href="/login">{m.navLogin()}</a>
+			<a href="/login">{m.navLogin()}</a>
 		</p>
 	{:else if status === 'upgrade'}
-		<p class="mt-2 text-sm text-[var(--muted)]">
+		<p class="mcp-token-message">
 			{m.mcpTokenUpgrade()}
-			<a class="font-semibold text-[var(--accent)] hover:underline" href="/pricing">Max</a>
+			<a href="/pricing">Max</a>
 		</p>
 	{:else if status === 'error'}
-		<p class="mt-2 text-sm text-[var(--muted)]">{m.mcpTokenError()}</p>
+		<p class="mcp-token-message">{m.mcpTokenError()}</p>
+	{:else}
+		<p class="mcp-token-message">{m.mcpTokenNote()}</p>
 	{/if}
-
-	<p class="mt-2 text-xs leading-relaxed text-[var(--muted)]">{m.mcpTokenNote()}</p>
 </div>
 
 <style>
 	.mcp-token {
 		margin-top: 0.75rem;
+		overflow: hidden;
 		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding: 0.85rem 1rem;
+		border-radius: 0.875rem;
+		background: var(--code);
 	}
-	.mcp-token-button {
-		display: inline-flex;
-		min-height: 2.25rem;
+	.mcp-token-bar {
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 0.55rem;
-		padding: 0.25rem 0.7rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 120ms ease,
-			color 120ms ease,
-			background-color 120ms ease;
+		justify-content: space-between;
+		gap: 0.35rem 0.5rem;
+		border-bottom: 1px solid var(--line);
+		padding: 0.4rem 0.5rem 0.4rem 0.9rem;
 	}
-	.mcp-token-button:hover:not(:disabled) {
+	.mcp-token-name {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.mcp-token-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.mcp-token-actions button {
+		min-height: 2rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding: 0.2rem 0.65rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			color 150ms ease,
+			border-color 150ms ease;
+	}
+	.mcp-token-actions button:hover:not(:disabled) {
 		border-color: var(--accent);
-		background: var(--accent-soft);
 		color: var(--accent);
 	}
-	.mcp-token-button:focus-visible {
+	.mcp-token-actions button:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
-	.mcp-token-button:disabled {
-		opacity: 0.6;
+	.mcp-token-actions button:disabled {
+		opacity: 0.5;
 	}
-	.mcp-token-value {
-		min-width: 0;
-		flex: 1 1 12rem;
-		border-radius: 0.55rem;
-		background: var(--bg-2);
-		padding: 0.45rem 0.6rem;
-		font-size: 0.75rem;
-		line-height: 1.5;
+	.mcp-token pre {
+		overflow-x: auto;
+		padding: 0.8rem 0.9rem;
+		font-size: 0.8rem;
+		line-height: 1.6;
+		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-		color: var(--ink);
-		user-select: all;
+	}
+	.mcp-token code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	}
+	.mcp-token code.masked {
+		letter-spacing: 0.1em;
+		color: var(--muted);
+		user-select: none;
+	}
+	.mcp-token-message {
+		border-top: 1px solid var(--line);
+		padding: 0.5rem 0.9rem;
+		font-size: 0.75rem;
+		line-height: 1.6;
+		color: var(--muted);
+	}
+	.mcp-token-message a {
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.mcp-token-message a:hover {
+		text-decoration: underline;
 	}
 </style>

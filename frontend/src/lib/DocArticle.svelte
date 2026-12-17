@@ -55,7 +55,6 @@
 
 	let body = $state<HTMLElement>();
 	let active = $state('');
-	let copied = $state(false);
 	let linkCopied = $state(false);
 	let mdCopied = $state(false);
 	let zoomed = $state<{ src: string; alt: string } | null>(null);
@@ -68,16 +67,6 @@
 		if (typeof window === 'undefined') return;
 		recentDocs.add(doc.slug);
 	});
-
-	async function copyForLlm() {
-		try {
-			await navigator.clipboard.writeText(m.docsLlmSnippet());
-			copied = true;
-			setTimeout(() => (copied = false), 1800);
-		} catch {
-			// Clipboard blocked: nothing to do, the snippet is also on the page
-		}
-	}
 
 	/** Turn the rendered article back into pasteable Markdown (headings, lists, code, links). */
 	function htmlToMarkdown(html: string): string {
@@ -487,21 +476,6 @@
 									@{doc.bot.username}
 								</a>
 							{/if}
-							{#if doc.slug === 'mcp'}
-								<button
-									type="button"
-									onclick={copyForLlm}
-									class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
-								>
-									{#if copied}
-										<IconCheck class="size-4" aria-hidden="true" />
-										{m.docsCopied()}
-									{:else}
-										<IconCopy class="size-4" aria-hidden="true" />
-										{m.docsCopyLlm()}
-									{/if}
-								</button>
-							{/if}
 							<button
 								type="button"
 								onclick={copyMarkdown}
@@ -583,7 +557,7 @@
 							<a
 								href={prev.href}
 								rel="prev"
-								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-start sm:gap-3 sm:p-4"
+								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-colors duration-200 hover:border-[var(--accent)] sm:flex-col sm:items-start sm:gap-3 sm:p-4"
 							>
 								<span
 									class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:size-auto sm:bg-transparent"
@@ -607,7 +581,7 @@
 							<a
 								href={next.href}
 								rel="next"
-								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-end sm:gap-3 sm:p-4 sm:text-right"
+								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-colors duration-200 hover:border-[var(--accent)] sm:flex-col sm:items-end sm:gap-3 sm:p-4 sm:text-right"
 							>
 								<span class="min-w-0 flex-1 sm:order-1 sm:mt-2 sm:flex-none">
 									<span class="block text-xs font-semibold text-[var(--muted)]">{m.docsNext()}</span
