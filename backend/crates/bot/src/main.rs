@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use anyhow::Result;
-use mn_core::auth::{sign_pass, telegram_login_query, Pass};
+use mn_core::auth::{sign_pass, Pass};
 use mn_core::config::{list, var, var_or};
 use serde_json::{json, Value};
 
@@ -70,14 +70,6 @@ impl Bot {
 
     fn link_button(&self, label: &str, url: &str) -> Value {
         json!({"inline_keyboard": [[{"text": label, "url": url}]]})
-    }
-
-    /// One sign-in message: the in-Telegram app first, the browser login below.
-    fn login_keyboard(&self, webapp_label: &str, browser: &str) -> Value {
-        json!({"inline_keyboard": [
-            [{"text": webapp_label, "web_app": {"url": format!("{}/auth/webapp", self.site)}}],
-            [{"text": "🌐 Log in on the website", "url": browser}]
-        ]})
     }
 
     /// A 30-day pass the site redeems at /stars/activate (exp in seconds).
@@ -220,19 +212,14 @@ impl Bot {
             }
         }
         let name = from.get("first_name").and_then(Value::as_str).unwrap_or("");
-        let username = from.get("username").and_then(Value::as_str);
-        // The Login Widget's payload, signed by the bot itself: the browser
-        // callback verifies it with the same hash the widget would send.
-        let query = telegram_login_query(chat, Some(name), username, &self.token, chrono::Utc::now().timestamp());
-        let browser = format!("{}/auth/telegram/callback?{query}", self.site);
         if arg == "login" || arg == "webapp" {
             let greeting = if name.is_empty() { "Welcome back!".to_string() } else { format!("Welcome back, {name}!") };
-            return self.reply(chat, &format!("{greeting} Open MilitärNews below -- inside Telegram you are signed in automatically."),
-                Some(self.login_keyboard("🔐 Open MilitärNews", &browser))).await;
+            return self.reply(chat, &format!("{greeting} Tap below to open MilitärNews -- inside Telegram you are signed in automatically."),
+                Some(self.webapp_button("🔐 Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await;
         }
         self.reply(chat, &format!("MilitärNews\n\nI sign you in to {site}, redeem gift codes and handle Stars passes.\n\nTap below to open the app -- inside Telegram you are signed in automatically.",
                 site = self.site),
-            Some(self.login_keyboard("Open MilitärNews", &browser))).await
+            Some(self.webapp_button("Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await
     }
 
     async fn handle_update(&self, update: &Value) {
