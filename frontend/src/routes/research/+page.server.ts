@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { building } from '$app/env';
 import { corpus, overview } from '#lib/server/newsmix/newsmixApi.js';
 import { getVizCollections } from '#lib/server/data/dataApi.js';
 import { logError } from '#lib/server/core/errorLog.js';
@@ -37,5 +38,7 @@ export const load: PageServerLoad = async () => {
 		.filter((row) => row.sources > 0)
 		.map((row) => ({ region: row.region, sources: row.sources }))
 		.sort((a, b) => b.sources - a.sources || a.region.localeCompare(b.region));
-	return { corpus: figures, media, languages, regions };
+	// The page is prerendered: a streamed value would arrive as an inline script that
+	// the content security policy does not hash, so wait for it while building.
+	return { corpus: building ? await figures : figures, media, languages, regions };
 };

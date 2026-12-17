@@ -44,8 +44,12 @@
 		void src;
 		failed = false;
 		loaded = false;
+		// The pre-hydration `load`/`error` replay attributes are blocked by the
+		// content security policy, so a finished image is settled from its state.
 		tick().then(() => {
-			if (img?.complete && img.naturalWidth > 0) loaded = true;
+			if (!img?.complete) return;
+			if (img.naturalWidth > 0) loaded = true;
+			else if (img.currentSrc) failed = true;
 		});
 	});
 </script>
