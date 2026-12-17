@@ -56,6 +56,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'A bought pass now follows your Telegram account: after paying it is active on every device, without tapping an activation link'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The research pages read like a research note now: papers as a plain list, corpus figures in a table and each paper with its abstract, topics and details on one page'
 			}
 		]
 	},
