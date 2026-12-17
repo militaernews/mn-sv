@@ -6,7 +6,7 @@ import {
 	getPushSubscriptions,
 	savePushSubscription
 } from '#lib/server/data/dataApi.js';
-import { pushConfigured, sendPush } from '#lib/server/push/push.js';
+import { isPushSubscription, pushConfigured, sendPush } from '#lib/server/push/push.js';
 
 export const prerender = false;
 
@@ -31,7 +31,8 @@ export async function POST({ cookies, request, url }) {
 	const endpoint = String(body.endpoint ?? '');
 	const p256dh = String(body.keys?.p256dh ?? '');
 	const auth = String(body.keys?.auth ?? '');
-	if (!endpoint || !p256dh || !auth) throw error(400, 'Invalid push subscription');
+	if (!isPushSubscription({ endpoint, p256dh, auth }))
+		throw error(400, 'Invalid push subscription');
 	const plan = readAccess(cookies)?.plan ?? 'free';
 	await savePushSubscription(userId, { endpoint, p256dh, auth }, plan);
 	await sendPush(

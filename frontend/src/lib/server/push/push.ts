@@ -23,6 +23,48 @@ async function webpush(): Promise<WebPush | null> {
 	}
 }
 
+/** Hosts of the browsers' push services. The server posts to a subscription's
+ * endpoint, so any other URL would let a visitor make it call arbitrary hosts. */
+const PUSH_HOSTS = [
+	'fcm.googleapis.com',
+	'android.googleapis.com',
+	'updates.push.services.mozilla.com',
+	'push.services.mozilla.com',
+	'web.push.apple.com',
+	'.push.apple.com',
+	'.notify.windows.com'
+];
+const PUSH_KEY = /^[A-Za-z0-9_-]{16,128}={0,2}$/;
+
+/** Whether `endpoint` is an https URL of a known browser push service. */
+export function isPushEndpoint(endpoint: string): boolean {
+	if (endpoint.length > 2_048) return false;
+	let url: URL;
+	try {
+		url = new URL(endpoint);
+	} catch {
+		return false;
+	}
+	if (url.protocol !== 'https:' || url.username || url.password || url.port) return false;
+	const host = url.hostname.toLowerCase();
+	return PUSH_HOSTS.some((allowed) =>
+		allowed.startsWith('.') ? host.endsWith(allowed) : host === allowed
+	);
+}
+
+/** Whether a subscription's endpoint and keys look like a real browser subscription. */
+export function isPushSubscription(subscription: {
+	endpoint: string;
+	p256dh: string;
+	auth: string;
+}): boolean {
+	return (
+		isPushEndpoint(subscription.endpoint) &&
+		PUSH_KEY.test(subscription.p256dh) &&
+		PUSH_KEY.test(subscription.auth)
+	);
+}
+
 export interface PushPayload {
 	title: string;
 	body: string;
@@ -34,6 +76,7 @@ export async function sendPush(
 	subscription: PushSubscriptionRow,
 	payload: PushPayload
 ): Promise<boolean> {
+	if (!isPushEndpoint(subscription.endpoint)) return false;
 	const wp = await webpush();
 	if (!wp) return false;
 	try {
