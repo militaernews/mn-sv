@@ -144,14 +144,20 @@ fn event_seconds(at: i64) -> f64 {
 pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let days = one(&query, "days").and_then(|v| v.parse::<i64>().ok())
         .unwrap_or(14).clamp(1, 90);
+    let cutoff_seconds = (Utc::now() - Duration::days(days)).timestamp();
+    // Only the window is read: `at` holds seconds or milliseconds, so both
+    // ranges are asked for (the `at` index serves each).
     let rows = all(&state,
-        "select at, uid, role, kind, target, detail from mn_events order by at desc limit 5000",
-        vec![]).await?;
+        "select at, uid, role, kind, target, detail from mn_events
+         where (at >= $1 and at < 1000000000000) or at >= $1 * 1000
+         order by at desc limit 5000",
+        vec![json!(cutoff_seconds)]).await?;
     let today = Utc::now().date_naive();
     let mut series: Vec<(String, usize)> = (0..days).rev()
         .map(|offset| ((today - Duration::days(offset)).format("%Y-%m-%d").to_string(), 0))
         .collect();
-    let cutoff = (Utc::now() - Duration::days(days)).timestamp() as f64;
+    let cutoff = cutoff_seconds as f64;
+    let mut total = 0;
     let mut by_kind: HashMap<String, usize> = HashMap::new();
     let mut by_role: HashMap<String, usize> = HashMap::new();
     let mut by_target: HashMap<String, usize> = HashMap::new();
@@ -161,6 +167,7 @@ pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppS
         let at: i64 = row.get(0);
         let seconds = event_seconds(at);
         if seconds < cutoff { continue; }
+        total += 1;
         let day = DateTime::from_timestamp(seconds as i64, 0)
             .unwrap_or_else(Utc::now).format("%Y-%m-%d").to_string();
         if let Some(entry) = series.iter_mut().find(|(date, _)| *date == day) { entry.1 += 1; }
@@ -188,7 +195,8 @@ pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppS
     let mut by_target = ranked(by_target);
     by_target.truncate(10);
     Ok(http::ok(json!({
-        "total": rows.len(), "uniqueUsers": users.len(),
+        // Events of the window, like every other figure here.
+        "total": total, "uniqueUsers": users.len(),
         "series": series.into_iter().map(|(date, count)| json!({"date": date, "count": count})).collect::<Vec<_>>(),
         "byKind": by_kind, "byRole": by_role, "byTarget": by_target, "recent": recent
     })))
@@ -216,9 +224,10 @@ pub async fn channel_stats_get(Query(query): Query<Params>, State(state): State<
         "select recorded_at, subscribers, err, err24 from mn_channel_stats
          where username=$1 and recorded_at>=$2 order by recorded_at",
         vec![json!(username), json!(now() - hours * 3600)]).await?;
+    // The figures are nullable columns: a NULL must not fail the request.
     let samples: Vec<Value> = rows.iter().map(|row| {
-        json!({"at": row.get::<i64, _>(0), "subscribers": row.get::<i32, _>(1),
-               "err": row.get::<f32, _>(2), "err24": row.get::<f32, _>(3)})
+        json!({"at": row.get::<i64, _>(0), "subscribers": row.get::<Option<i32>, _>(1),
+               "err": row.get::<Option<f32>, _>(2), "err24": row.get::<Option<f32>, _>(3)})
     }).collect();
     Ok(http::ok(json!({"samples": samples})))
 }
@@ -412,12 +421,13 @@ pub async fn gift_redeem(State(state): State<Arc<AppState>>, Json(data): Json<Va
     if code.is_empty() || uid.is_empty() {
         return Ok(http::bad_request("missing fields"));
     }
-    let count = execute(&state,
-        "update mn_gift_codes set redeemed_by=$1, redeemed_at=$2 where code=$3 and redeemed_by is null",
+    // One statement claims the code and reads it back, so there is no window
+    // in which the row could change between the two.
+    let rows = all(&state,
+        "update mn_gift_codes set redeemed_by=$1, redeemed_at=$2 where code=$3 and redeemed_by is null
+         returning kind, days",
         vec![json!(uid), json!(now()), json!(code)]).await?;
-    if count == 0 { return Ok(http::conflict("already redeemed")); }
-    let rows = all(&state, "select kind, days from mn_gift_codes where code=$1", vec![json!(code)]).await?;
-    let row = &rows[0];
+    let Some(row) = rows.first() else { return Ok(http::conflict("already redeemed")); };
     Ok(http::ok(json!({
         "kind": row.get::<String, _>(0), "days": row.get::<i32, _>(1)
     })))
