@@ -66,6 +66,12 @@ fn snake(key: &str) -> String {
 
 
 
+/// One client for the Qdrant figures: it keeps its connections and TLS setup
+/// between requests instead of building both again on every call.
+static QDRANT_HTTP: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
+    reqwest::Client::builder().timeout(std::time::Duration::from_secs(5)).build().ok()
+});
+
 /// sqlx sends every parameter with an explicit type, so bind values must
 /// match the target column (text does not compare to `integer`, nor assign
 /// to `timestamptz`). Read the real column types once per statement.
@@ -547,10 +553,7 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
             // Best effort: the admin view shows nothing rather than failing.
             let mut collections: Vec<Value> = Vec::new();
             if let Some(base) = state.qdrant.as_deref().map(|value| value.trim_end_matches('/')) {
-                let client = reqwest::Client::builder()
-                    .timeout(std::time::Duration::from_secs(5))
-                    .build().ok();
-                if let Some(client) = client {
+                if let Some(client) = QDRANT_HTTP.as_ref() {
                     if let Ok(response) = client.get(format!("{base}/collections")).send().await {
                         if let Ok(body) = response.json::<Value>().await {
                             let names: Vec<String> = body["result"]["collections"].as_array()
