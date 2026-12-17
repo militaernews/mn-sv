@@ -39,6 +39,16 @@ export const ROUTE_RULES: readonly RouteRule[] = [
 	{ prefix: '/api/admin/stats', right: null }
 ];
 
+/** The pathname as the router sees it: percent-escapes decoded the way SvelteKit
+ * does before matching a route (`%25` stays escaped). `null` when malformed. */
+export function routePath(pathname: string): string | null {
+	try {
+		return pathname.split('%25').map(decodeURI).join('%25');
+	} catch {
+		return null;
+	}
+}
+
 function matches(path: string, prefix: string): boolean {
 	return path === prefix || path.startsWith(`${prefix}/`);
 }

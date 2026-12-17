@@ -4,7 +4,7 @@ import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
 import { readAccess } from '#lib/server/auth/access.js';
 import { readSession } from '#lib/server/auth/auth.js';
-import { denialFor, ruleFor } from '#lib/server/auth/routes.js';
+import { denialFor, routePath, ruleFor } from '#lib/server/auth/routes.js';
 import { resolveViewer } from '#lib/server/auth/viewer.js';
 import { rightsFor, type Viewer } from '#lib/rights.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
@@ -45,7 +45,10 @@ function devViewer(role: string): Viewer {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const path = event.url.pathname;
+	// Match rules against the path the router resolves: SvelteKit decodes
+	// percent-escapes before routing, so `/%67eo` must count as `/geo`. A path
+	// that cannot be decoded matches no route either.
+	const path = routePath(event.url.pathname) ?? event.url.pathname;
 	const moved = MOVED[path.replace(/\/$/, '')];
 	if (moved) redirect(308, moved);
 

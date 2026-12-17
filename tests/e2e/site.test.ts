@@ -110,6 +110,17 @@ describe('site routes', () => {
 		}
 	});
 
+	test('percent-encoded app paths still require login', async () => {
+		// The router decodes `%67` to `g`, so `/%67eo` is the geo page and must be gated too.
+		for (const route of ['/%67eo', '/%76iz', '/%63hart', '/%6eewsmix', '/%73ocmed', '/%61dmin']) {
+			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
+			expect(response.status).toBe(302);
+			expect(response.headers.get('location')).toContain('/login?next=');
+		}
+		const data = await fetch(`${origin}/%6eewsmix/__data.json`, { redirect: 'manual' });
+		expect(await data.json()).toMatchObject({ type: 'redirect' });
+	});
+
 	test('intel keeps rendering when the stories endpoint fails', async () => {
 		dataApi!.fail('/newsmix/stories', 500);
 		const response = await request('/intel');

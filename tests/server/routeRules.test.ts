@@ -1,7 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { denialFor, requiredRight, ruleFor } from '#lib/server/auth/routes.js';
+import { denialFor, requiredRight, routePath, ruleFor } from '#lib/server/auth/routes.js';
 
 describe('route table', () => {
+	test('paths are decoded like the router does before rules are matched', () => {
+		expect(routePath('/%67eo')).toBe('/geo');
+		expect(requiredRight(routePath('/%61dmin/users')!)).toBe('admin');
+		// Escaped slashes and percent signs stay escaped, as in SvelteKit's router.
+		expect(routePath('/geo%2Fx')).toBe('/geo%2Fx');
+		expect(routePath('/a%2567')).toBe('/a%2567');
+		expect(routePath('/%E0')).toBeNull();
+	});
+
 	test('every app needs the apps right, including subpages and data requests', () => {
 		for (const app of ['/geo', '/viz', '/chart', '/socmed', '/newsmix']) {
 			expect(requiredRight(app)).toBe('apps');
