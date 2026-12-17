@@ -272,17 +272,21 @@ async fn search(State(app): State<Arc<App>>, Json(body): Json<SearchRequest>) ->
 
 /// Requires the bearer token when one is configured.
 async fn auth(State(app): State<Arc<App>>, request: Request, next: Next) -> Response {
-    if let Some(token) = &app.config.api_token {
-        let given = request
-            .headers()
-            .get(axum::http::header::AUTHORIZATION)
-            .and_then(|value| value.to_str().ok())
-            .unwrap_or_default();
-        if given != format!("Bearer {token}") {
-            return http::unauthorized();
-        }
+    if !token_accepted(app.config.api_token.as_deref(), request.headers()) {
+        return http::unauthorized();
     }
     next.run(request).await
+}
+
+/// Whether the request may pass: always without a configured token, else only
+/// with that bearer token, compared in constant time so response timing does
+/// not reveal how much of a guess was right.
+fn token_accepted(token: Option<&str>, headers: &axum::http::HeaderMap) -> bool {
+    let Some(token) = token else { return true };
+    let given = headers
+        .get(axum::http::header::AUTHORIZATION)
+        .and_then(|value| value.to_str().ok());
+    mn_core::auth::authorized(given, &[token.to_string()])
 }
 
 fn router(app: Arc<App>) -> Router {
@@ -315,4 +319,26 @@ async fn main() -> anyhow::Result<()> {
         })
         .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::http::HeaderMap;
+
+    fn headers(value: &str) -> HeaderMap {
+        let mut headers = HeaderMap::new();
+        headers.insert(axum::http::header::AUTHORIZATION, value.parse().unwrap());
+        headers
+    }
+
+    #[test]
+    fn the_bearer_token_is_required_when_configured() {
+        assert!(token_accepted(None, &HeaderMap::new()));
+        assert!(token_accepted(Some("secret"), &headers("Bearer secret")));
+        assert!(!token_accepted(Some("secret"), &headers("Bearer secreT")));
+        assert!(!token_accepted(Some("secret"), &headers("Bearer secret2")));
+        assert!(!token_accepted(Some("secret"), &headers("secret")));
+        assert!(!token_accepted(Some("secret"), &HeaderMap::new()));
+    }
 }
