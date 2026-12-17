@@ -10,6 +10,11 @@ Commit in small, logical steps, but **do not push after every commit**. Pushing 
 site, so push once a batch of related work is finished and verified (`bun run ci` passes), not per
 commit.
 
+**One push per batch, strictly.** A follow-up fix, a wording tweak or a small bot change made right
+after a push stays local: it joins the *next* batch, not a new push. Never push twice in a row for
+the same task. When it is unclear whether the batch is finished, leave the commits local, report
+them and let the user push.
+
 Every push to `main` starts a Vercel deployment. Pushing many times in quick succession hits
 Vercel's rate limits, and the later CI runs and deployments then fail. Batch several commits into
 one push, and wait for that deployment to finish before the next push.
