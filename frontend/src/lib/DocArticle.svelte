@@ -565,15 +565,15 @@
 				</aside>
 
 				{#if prev || next}
-					<nav aria-label={m.docsPagerLabel()} class="mt-8 grid gap-3 sm:grid-cols-2">
+					<nav aria-label={m.docsPagerLabel()} class="mt-8 grid grid-cols-2 gap-3">
 						{#if prev}
 							<a
 								href={prev.href}
 								rel="prev"
-								class="group flex items-center gap-3 rounded-2xl border border-[var(--line)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-start"
+								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-start sm:gap-3 sm:p-4"
 							>
 								<span
-									class="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:size-auto sm:bg-transparent"
+									class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:size-auto sm:bg-transparent"
 								>
 									<IconArrowLeft class="size-4" aria-hidden="true" />
 								</span>
@@ -588,13 +588,13 @@
 								</span>
 							</a>
 						{:else}
-							<span class="hidden sm:block"></span>
+							<span class="block"></span>
 						{/if}
 						{#if next}
 							<a
 								href={next.href}
 								rel="next"
-								class="group flex items-center gap-3 rounded-2xl border border-[var(--line)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-end sm:text-right"
+								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md sm:flex-col sm:items-end sm:gap-3 sm:p-4 sm:text-right"
 							>
 								<span class="min-w-0 flex-1 sm:order-1 sm:mt-2 sm:flex-none">
 									<span class="block text-xs font-semibold text-[var(--muted)]">{m.docsNext()}</span
@@ -606,7 +606,7 @@
 									</span>
 								</span>
 								<span
-									class="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:order-0 sm:size-auto sm:bg-transparent"
+									class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:order-0 sm:size-auto sm:bg-transparent"
 								>
 									<IconArrowRight class="size-4" aria-hidden="true" />
 								</span>
