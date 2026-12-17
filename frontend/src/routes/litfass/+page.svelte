@@ -32,6 +32,7 @@
 	import { t } from '#lib/litfass/i18n.js';
 	import type { Events, ManagedAd, Me, Publisher, Stats } from '#lib/litfass/types.js';
 	import type { ActionData, PageData } from './$types';
+	import { httpUrl } from '#lib/safeUrl.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const ready = $derived(data.signedIn && data.configured);
@@ -531,7 +532,7 @@
 											<strong class="block break-words text-[var(--strong)]">{title(ad)}</strong>
 											<a
 												class="block truncate text-xs text-[var(--accent)] hover:underline"
-												href={ad.url}
+												href={httpUrl(ad.url)}
 												target="_blank"
 												rel="noreferrer">{ad.url}</a
 											>

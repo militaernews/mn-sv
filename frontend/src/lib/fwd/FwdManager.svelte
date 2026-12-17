@@ -20,6 +20,7 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { canShare, copyText, shareLink } from '#lib/tool/clipboard.js';
 	import { fillDays, filterLinks, maskAddress } from '#lib/fwd/links.js';
+	import { httpUrl } from '#lib/safeUrl.js';
 
 	interface Link {
 		id: number;
@@ -453,7 +454,7 @@
 						<li class="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-3">
 							<div class="min-w-0 flex-1">
 								<a
-									href={link.target}
+									href={httpUrl(link.target)}
 									target="_blank"
 									rel="noopener noreferrer"
 									class="inline-flex max-w-full items-center gap-1.5 font-semibold text-[var(--strong)] hover:text-[var(--accent)]"
