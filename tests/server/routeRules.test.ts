@@ -32,12 +32,15 @@ describe('route table', () => {
 			'/newsmix/api/avatar/abc',
 			'/newsmix/compare',
 			'/newsmix/stats',
-			'/viz/api/search/text',
+			'/viz/api/collections',
 			'/viz/api/thumbs/key'
 		]) {
 			expect(ruleFor(path), path).toBeNull();
 		}
 		expect(requiredRight('/viz/api/history/1')).toBe('history');
+		// The search is the paid app itself.
+		expect(requiredRight('/viz/api/search/text')).toBe('apps');
+		expect(requiredRight('/viz/api/search/image')).toBe('apps');
 	});
 
 	test('the admin area needs the admin right; admin stats check themselves', () => {

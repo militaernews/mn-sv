@@ -417,6 +417,20 @@ describe('site routes', () => {
 		// The backend may be unreachable in tests, but authorization must pass first.
 		expect(allowed.status).not.toBe(403);
 	});
+	test('viz search needs a paid pass', async () => {
+		const search = (cookie?: string) =>
+			fetch(`${origin}/viz/api/search/text`, {
+				method: 'POST',
+				redirect: 'manual',
+				headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+				body: JSON.stringify({ q: 'tank' })
+			});
+		expect((await search()).status).toBe(401);
+		expect((await search(sessionCookie('100000000000000000009'))).status).toBe(403);
+		// The backend may be unreachable in tests, but authorization must pass first.
+		const pro = await search(accessCookie('pro', 42));
+		expect([401, 403]).not.toContain(pro.status);
+	});
 	test('protected routes send a safe next URL to login', async () => {
 		for (const route of ['/viz', '/chart', '/newsmix']) {
 			const response = await fetch(`${origin}${route}`, { redirect: 'manual' });

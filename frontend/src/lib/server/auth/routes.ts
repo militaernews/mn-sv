@@ -22,9 +22,10 @@ export const ROUTE_RULES: readonly RouteRule[] = [
 	{ prefix: '/socmed/converters', right: null },
 	{ prefix: '/newsmix', right: 'apps' },
 
-	// Viz data endpoints answer the gated viz page and shared thumbnails; only the
-	// origin timeline is a paid feature of its own.
+	// Viz data endpoints answer the gated viz page and shared thumbnails; the
+	// search itself is the paid app, and the origin timeline a paid feature of its own.
 	{ prefix: '/viz/api', right: null },
+	{ prefix: '/viz/api/search', right: 'apps' },
 	{ prefix: '/viz/api/history', right: 'history' },
 
 	// Newsmix keeps its avatars and public stats reachable without a pass.
