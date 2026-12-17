@@ -68,6 +68,7 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/channel-stats", get(routes::channel_stats_get).post(routes::channel_stats_post))
         .route("/role", get(routes::role_get).post(routes::role_post))
         .route("/roles", get(routes::roles))
+        .route("/pass", get(routes::pass_get).post(routes::pass_post))
         .route("/editor-invite", get(routes::editor_invite_get).post(routes::editor_invite_post))
         .route("/editor-invites", get(routes::editor_invites))
         .route("/editor-invite/redeem", post(routes::editor_invite_redeem))

@@ -274,7 +274,7 @@
 	"errorSession": "Session",
 	"errorNoAccess": "No access",
 	"errorDeniedBody": "You do not have access to this page, or your session has expired.",
-	"planBotHint": "Purchase and activation happen in the Telegram bot. After paying you get a link that activates your pass here.",
+	"planBotHint": "Purchase and activation happen in the Telegram bot. After paying, your pass is active automatically, on every device.",
 	"pricingRequired": "This tool requires a subscription. Unlock Pro or Max with Telegram Stars.",
 	"aboutErr": "ERR",
 	"aboutErr24": "ERR24",

@@ -274,7 +274,7 @@
 	"errorSession": "Sitzung",
 	"errorNoAccess": "Kein Zugriff",
 	"errorDeniedBody": "Du hast keinen Zugriff auf diese Seite oder deine Sitzung ist abgelaufen.",
-	"planBotHint": "Kauf und Aktivierung laufen vollständig im Telegram-Bot. Nach der Zahlung erhältst du einen Link, der deinen Pass hier aktiviert.",
+	"planBotHint": "Kauf und Aktivierung laufen im Telegram-Bot. Nach der Zahlung ist dein Pass automatisch aktiv, auf jedem Gerät.",
 	"pricingRequired": "Dieses Werkzeug erfordert ein Abo. Mit Telegram Stars kannst du Pro oder Max freischalten.",
 	"aboutErr": "ERR",
 	"aboutErr24": "ERR24",

@@ -20,7 +20,7 @@ Dein Konto hat keinen aktiven Plan. Kauf Pro oder Max auf [Preise](/pricing) ode
 
 ### Ich habe mit Telegram bezahlt, aber mein Plan ist nicht aktiv.
 
-Öffne den Aktivierungslink, den dir der Bot nach der Zahlung schickt, oder tippe im [Profil](/profile) auf **Pass aktivieren**. Achte darauf, mit demselben Konto angemeldet zu sein, mit dem du den Pass nutzen willst.
+Nach der Zahlung ist dein Pass automatisch aktiv: Er hängt am Telegram-Konto, nicht am Gerät. Falls nicht, öffne den Aktivierungslink, den dir der Bot schickt. Achte darauf, mit demselben Konto angemeldet zu sein, mit dem du den Pass nutzen willst.
 
 ### Kann ich mich mit Telegram und Google anmelden?
 

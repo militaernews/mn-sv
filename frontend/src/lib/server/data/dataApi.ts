@@ -1,5 +1,10 @@
 /** Typed data-API endpoints. All transport concerns live in the shared backend client. */
-import { backendConfigured, backendJson, backendTokenConfigured } from '../core/backend.js';
+import {
+	backendConfigured,
+	backendFetch,
+	backendJson,
+	backendTokenConfigured
+} from '../core/backend.js';
 import { cached, invalidate } from '../core/cache.js';
 import {
 	DEFAULT_CHART_WATERMARK,
@@ -322,6 +327,43 @@ export async function setRole(subject: string, role: IdentityRole | null): Promi
 		body: JSON.stringify({ subject: subject.toLowerCase(), role: role ?? '' })
 	});
 	invalidate(`role:${subject.toLowerCase()}`);
+}
+
+/** A paid pass stored for a Telegram account, so it follows the person across devices. */
+export interface StoredPass {
+	plan: 'pro' | 'max';
+	exp: number;
+}
+
+export async function getPass(uid: number): Promise<StoredPass | null> {
+	if (!backendConfigured() || uid <= 0) return null;
+	return cached(`pass:${uid}`, { ttlMs: 60_000, staleMs: 3_600_000 }, async () => {
+		const response = await backendFetch('/pass', {
+			query: { uid },
+			signal: AbortSignal.timeout(2_000)
+		});
+		// A data API from before the pass store has no answer yet: no pass.
+		if (response.status === 404) return null;
+		if (!response.ok) throw new Error(`Data API GET /pass: ${response.status}`);
+		const data = (await response.json()) as { pass?: { plan?: string; exp?: number } | null };
+		const plan = data.pass?.plan;
+		const exp = data.pass?.exp;
+		return (plan === 'pro' || plan === 'max') && typeof exp === 'number' ? { plan, exp } : null;
+	});
+}
+
+export async function setPass(
+	uid: number,
+	plan: StoredPass['plan'],
+	exp: number,
+	source = 'stars'
+): Promise<void> {
+	if (!backendConfigured() || uid <= 0) return;
+	await backendJson('/pass', {
+		method: 'POST',
+		body: JSON.stringify({ uid, plan, exp, source })
+	});
+	invalidate(`pass:${uid}`);
 }
 
 export interface EditorInvite {

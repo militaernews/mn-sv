@@ -13,10 +13,16 @@
 import type { Cookies } from '@sveltejs/kit';
 import { clearAccess, readAccess, setAccess, uidForSubject, type Access } from './access.js';
 import type { AuthUser } from './auth.js';
-import { getRole, roleSubject, type IdentityRole } from '../data/dataApi.js';
+import {
+	getPass,
+	getRole,
+	roleSubject,
+	type IdentityRole,
+	type StoredPass
+} from '../data/dataApi.js';
 import { backendConfigured } from '../core/backend.js';
 import { fallbackRole } from './identityGrants.js';
-import { hasRole } from '#lib/rights.js';
+import { hasRole, isRole } from '#lib/rights.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
 const THIRTY_DAYS = 30 * 86_400_000;
@@ -77,7 +83,42 @@ export function reconcilePass(
 	};
 }
 
-/** Look up the identity's role and update the pass cookie when it changes. */
+/** The Telegram id a stored pass belongs to, or 0 for other sign-ins. */
+export function passAccount(session: Pick<AuthUser, 'provider' | 'sub'>): number {
+	const id = Number(session.sub);
+	return session.provider === 'telegram' && Number.isSafeInteger(id) && id > 0 ? id : 0;
+}
+
+/** Merge the pass stored for the account into the cookie pass.
+ *
+ * A role still wins while it runs, but the stored paid pass becomes the base it
+ * restores when revoked. Otherwise the later expiry wins, so a stored pass never
+ * shortens a running one. Pure. */
+export function mergeStoredPass(
+	access: Access | null,
+	stored: StoredPass | null,
+	uid: number,
+	now = Date.now()
+): Access | null {
+	if (!stored || stored.exp <= now) return access;
+	const better = (than: { plan: string; exp: number } | undefined) =>
+		!than ||
+		stored.exp > than.exp ||
+		(stored.exp === than.exp &&
+			stored.plan !== than.plan &&
+			isRole(than.plan) &&
+			hasRole(stored.plan, than.plan));
+	if (access?.src === 'role') {
+		return better(access.base)
+			? { ...access, base: { plan: stored.plan, exp: stored.exp } }
+			: access;
+	}
+	if (access && access.exp >= stored.exp) return access;
+	return { uid, plan: stored.plan, exp: stored.exp };
+}
+
+/** Look up the identity's role and stored pass and update the pass cookie when
+ * either changes. */
 export async function issueRoleAccess(
 	cookies: Cookies,
 	session: Pick<AuthUser, 'provider' | 'sub' | 'email'>,
@@ -97,7 +138,20 @@ export async function issueRoleAccess(
 			logError('[role] data API unavailable; keeping the current pass', err);
 		}
 	}
-	const next = reconcilePass(access, stored ?? fallbackRole(subject), known, subject, now);
+	const rolePass = reconcilePass(access, stored ?? fallbackRole(subject), known, subject, now);
+
+	// A paid pass follows the Telegram account: the bot stores it after a Stars
+	// payment, so it arrives here even when the activation link was never opened.
+	const account = passAccount(session);
+	let next = rolePass;
+	if (account) {
+		try {
+			next = mergeStoredPass(rolePass, await getPass(account), account, now);
+		} catch (err) {
+			logError('[pass] data API unavailable; keeping the current pass', err);
+		}
+	}
+
 	if (next !== access) {
 		if (next) setAccess(cookies, next);
 		else clearAccess(cookies);

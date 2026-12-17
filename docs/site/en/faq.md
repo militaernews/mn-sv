@@ -20,7 +20,7 @@ Your account has no active plan. Buy Pro or Max on [Pricing](/pricing) or redeem
 
 ### I paid in Telegram, but my plan is not active.
 
-Open the activation link the bot sends you after paying, or tap **Activate pass** in your [profile](/profile). Make sure you are signed in with the account you want to use the pass with.
+After paying, your pass is active automatically: it belongs to your Telegram account, not the device. If it is not, open the activation link the bot sends you. Make sure you are signed in with the account you want to use the pass with.
 
 ### Can I sign in with both Telegram and Google?
 

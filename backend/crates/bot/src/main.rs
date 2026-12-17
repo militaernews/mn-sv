@@ -208,7 +208,7 @@ impl Bot {
                     "currency": "XTR",
                     "prices": [{"label": format!("{} · 30 days", plan.to_uppercase()), "amount": stars}]
                 })).await;
-                return self.reply(chat, &format!("After paying, open {}/profile and tap “Activate pass”.", self.site), None).await;
+                return self.reply(chat, &format!("After paying, your pass activates automatically on {}.", self.site), None).await;
             }
         }
         let name = from.get("first_name").and_then(Value::as_str).unwrap_or("");
@@ -246,9 +246,24 @@ impl Bot {
                 parts[1]
             } else { "pro" };
             let uid = parts.get(2).and_then(|v| v.parse().ok()).unwrap_or(chat);
-            let token = self.activation_token(uid, plan);
-            let _ = self.reply(chat, "Payment received. Tap below to activate your pass on MilitärNews.",
-                Some(self.webapp_button("Activate pass", &format!("{}/stars/activate?token={}", self.site, token)))).await;
+            let exp = chrono::Utc::now().timestamp() + 30 * 86400;
+            // Store the pass on the account: the site picks it up on the next
+            // request, so no activation tap is needed after paying.
+            let stored = self.data("/pass", Some(json!({
+                "uid": uid, "plan": plan, "exp": exp, "source": "stars"
+            }))).await;
+            match stored {
+                Ok(_) => {
+                    let _ = self.reply(chat, "Payment received - your pass is active on MilitärNews.",
+                        Some(self.webapp_button("Open MilitärNews", &format!("{}/profile", self.site)))).await;
+                }
+                Err(error) => {
+                    tracing::warn!(%error, "pass store failed; falling back to the activation link");
+                    let token = self.activation_token(uid, plan);
+                    let _ = self.reply(chat, "Payment received. Tap below to activate your pass on MilitärNews.",
+                        Some(self.webapp_button("Activate pass", &format!("{}/stars/activate?token={}", self.site, token)))).await;
+                }
+            }
             return;
         }
         let text = message.get("text").and_then(Value::as_str).unwrap_or("");

@@ -328,6 +328,7 @@ flowchart LR
 	n_health["/health"]
 	n_push["/push"]
 	n_push_all["/push/all"]
+	n_pass["/pass"]
 	n_referral_convert["/referral/convert"]
 	n_referral_invite["/referral/invite"]
 	n_referrals["/referrals"]
@@ -1165,6 +1166,7 @@ Every source with its outgoing links, most frequent first.
 | `/health`                   |     1 |
 | `/push`                     |     1 |
 | `/push/all`                 |     1 |
+| `/pass`                     |     1 |
 | `/referral/convert`         |     1 |
 | `/referral/invite`          |     1 |
 | `/referrals`                |     1 |

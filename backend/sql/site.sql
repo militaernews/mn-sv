@@ -31,6 +31,9 @@ create table if not exists mn_rewards (
 create table if not exists mn_roles (
   subject text primary key, role text not null check (role in ('admin', 'editor')),
   granted_at bigint not null);
+create table if not exists mn_passes (
+  uid bigint primary key, plan text not null check (plan in ('pro', 'max')),
+  exp bigint not null, source text not null default 'stars', updated_at bigint not null);
 create table if not exists mn_fwd_links (
   id bigserial primary key,
   author text not null,

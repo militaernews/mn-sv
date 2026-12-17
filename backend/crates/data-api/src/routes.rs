@@ -274,6 +274,41 @@ pub async fn roles(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     Ok(http::ok(json!({"roles": values})))
 }
 
+/// `GET /pass?uid=`: the paid pass stored for a Telegram account, if any.
+pub async fn pass_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
+    let uid = uid(&query);
+    if uid <= 0 { return Ok(http::bad_request("missing uid")); }
+    let rows = all(&state,
+        "select plan, exp, source, updated_at from mn_passes where uid=$1", vec![json!(uid)]).await?;
+    let pass = rows.first().map(|row| json!({
+        "plan": row.get::<String, _>(0), "exp": row.get::<i64, _>(1),
+        "source": row.get::<String, _>(2), "updatedAt": row.get::<i64, _>(3)
+    }));
+    Ok(http::ok(json!({"pass": pass})))
+}
+
+/// `POST /pass`: store the pass a Stars payment bought. The longest expiry wins,
+/// so a repeated or out-of-order payment never shortens a running pass.
+pub async fn pass_post(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
+    let uid = data.get("uid").and_then(Value::as_i64).unwrap_or(0);
+    let plan = data.get("plan").and_then(Value::as_str).unwrap_or("");
+    let exp = data.get("exp").and_then(Value::as_i64).unwrap_or(0);
+    let source = data.get("source").and_then(Value::as_str).unwrap_or("stars");
+    let now = now();
+    if uid <= 0 || !["pro", "max"].contains(&plan) || exp <= now {
+        return Ok(http::bad_request("invalid pass"));
+    }
+    execute(&state,
+        "insert into mn_passes (uid, plan, exp, source, updated_at) values ($1,$2,$3,$4,$5)
+         on conflict (uid) do update set
+           plan = case when excluded.exp > mn_passes.exp then excluded.plan else mn_passes.plan end,
+           exp = greatest(mn_passes.exp, excluded.exp),
+           source = case when excluded.exp > mn_passes.exp then excluded.source else mn_passes.source end,
+           updated_at = excluded.updated_at",
+        vec![json!(uid), json!(plan), json!(exp), json!(source), json!(now)]).await?;
+    Ok(http::ok(json!({"ok": true})))
+}
+
 pub async fn editor_invite_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let code = one(&query, "code").unwrap_or("");
     let rows = all(&state,
@@ -410,6 +445,7 @@ pub async fn account_delete(State(state): State<Arc<AppState>>, Json(data): Json
         ("delete from mn_favorites where user_id=$1", vec![json!(user)]),
         ("delete from mn_push_subscriptions where user_id=$1", vec![json!(user)]),
         ("delete from mn_editor_invites where telegram_id=$1", vec![json!(uid)]),
+        ("delete from mn_passes where uid=$1", vec![json!(uid)]),
         ("delete from mn_fwd_clicks where link_id in (select id from mn_fwd_links where author=$1)",
          vec![json!(user)]),
         ("delete from mn_fwd_links where author=$1", vec![json!(user)]),

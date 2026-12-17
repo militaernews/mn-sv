@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
 import { signedAccess, verifyAccess, type Access } from '#lib/server/auth/access.js';
-import { ROLE_RECHECK_MS, isRoleBacked, reconcilePass } from '#lib/server/auth/identity.js';
+import {
+	ROLE_RECHECK_MS,
+	isRoleBacked,
+	mergeStoredPass,
+	reconcilePass
+} from '#lib/server/auth/identity.js';
 import { requireRight, requireSignedIn, resolveViewer } from '#lib/server/auth/viewer.js';
 import { invalidate } from '#lib/server/core/cache.js';
 import { ANONYMOUS } from '#lib/rights.js';
@@ -41,12 +46,15 @@ function session(sub: string, extra: Record<string, unknown> = {}) {
 	return `${body}.${sign(body)}`;
 }
 
-/** Serve `/role` from a map; `null` simulates an outage. */
-function roleStore(roles: Record<string, string> | null) {
+/** Serve `/role` and `/pass` from maps; `null` simulates an outage. */
+function roleStore(roles: Record<string, string> | null, passes: Record<string, unknown> = {}) {
 	globalThis.fetch = (async (url: string | URL) => {
 		if (!roles) throw new Error('connection refused');
-		const subject = new URL(String(url)).searchParams.get('subject') ?? '';
-		return Response.json({ role: roles[subject] ?? null });
+		const parsed = new URL(String(url));
+		if (parsed.pathname.endsWith('/pass')) {
+			return Response.json({ pass: passes[parsed.searchParams.get('uid') ?? ''] ?? null });
+		}
+		return Response.json({ role: roles[parsed.searchParams.get('subject') ?? ''] ?? null });
 	}) as typeof fetch;
 }
 
@@ -132,6 +140,53 @@ describe('role reconciliation', () => {
 		expect(isRoleBacked(invited)).toBe(false);
 		expect(reconcilePass(invited, null, true, subject, NOW)).toBe(invited);
 		expect(reconcilePass(invited, 'editor', true, subject, NOW)).toBe(invited);
+	});
+});
+
+describe('stored passes', () => {
+	const stored = { plan: 'max' as const, exp: NOW + HOUR };
+
+	test('a pass stored for the account restores a missing cookie pass', () => {
+		expect(mergeStoredPass(null, stored, 5, NOW)).toEqual({ uid: 5, plan: 'max', exp: stored.exp });
+	});
+
+	test('a stored pass never shortens or lowers a running one', () => {
+		const running: Access = { uid: 5, plan: 'max', exp: NOW + 2 * HOUR };
+		expect(mergeStoredPass(running, stored, 5, NOW)).toBe(running);
+		const pro: Access = { uid: 5, plan: 'pro', exp: NOW + HOUR };
+		expect(mergeStoredPass(pro, { plan: 'max', exp: NOW + 2 * HOUR }, 5, NOW)).toMatchObject({
+			plan: 'max'
+		});
+	});
+
+	test('a stored pass is kept as the base a role restores', () => {
+		const granted: Access = {
+			uid: 5,
+			plan: 'admin',
+			exp: NOW + HOUR,
+			src: 'role',
+			chk: NOW,
+			base: { plan: 'pro', exp: NOW + 1 }
+		};
+		expect(mergeStoredPass(granted, stored, 5, NOW)?.base).toEqual({
+			plan: 'max',
+			exp: stored.exp
+		});
+		// An older stored pass leaves the base alone.
+		const older = { plan: 'pro' as const, exp: NOW + 1 };
+		expect(mergeStoredPass(granted, older, 5, NOW)).toBe(granted);
+	});
+
+	test('an expired stored pass changes nothing', () => {
+		expect(mergeStoredPass(null, { plan: 'pro', exp: NOW - 1 }, 5, NOW)).toBeNull();
+	});
+
+	test('the bot-stored pass reaches the viewer cookie', async () => {
+		roleStore({}, { '42': { plan: 'max', exp: Date.now() + HOUR } });
+		const cookies = jar({ 'mn-session': session('42') });
+		const viewer = await resolveViewer(cookies as never);
+		expect(viewer).toMatchObject({ signedIn: true, role: 'max' });
+		expect(verifyAccess(cookies.store.get('mn-access'))).toMatchObject({ plan: 'max', uid: 42 });
 	});
 });
 

@@ -50,6 +50,16 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-17',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A bought pass now follows your Telegram account: after paying it is active on every device, without tapping an activation link'
+			}
+		]
+	},
+	{
 		date: '2026-12-16',
 		changes: [
 			{

@@ -31,7 +31,7 @@ Pro und Max sind Pässe für 30 Tage und werden mit Telegram Stars bezahlt:
 
 1. Öffne [Preise](/pricing) und wähle einen Plan.
 2. Bezahle im Telegram-Bot [@MilitaerBot](https://t.me/MilitaerBot).
-3. Nach der Zahlung bekommst du einen Link, der den Pass auf der Seite aktiviert. Alternativ tippst du im [Profil](/profile) auf **Pass aktivieren**.
+3. Nach der Zahlung ist dein Pass automatisch aktiv - auf jedem Gerät, auf dem du mit deinem Telegram-Konto angemeldet bist.
 
 ## So zählt das Pro-Limit
 

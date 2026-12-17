@@ -4,6 +4,7 @@ import { PLANS, type PaidPlan } from '#lib/plans.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { readSession } from '#lib/server/auth/auth.js';
 import { setAccess } from '#lib/server/auth/access.js';
+import { setPass } from '#lib/server/data/dataApi.js';
 import { recordConversion, referralId } from '#lib/server/billing/referrals.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 
@@ -57,6 +58,8 @@ export async function POST({ request, cookies }) {
 		const payload = Buffer.from(JSON.stringify({ plan: selected, uid, exp })).toString('base64url');
 		const sig = createHmac('sha256', token).update(payload).digest('base64url');
 		setAccess(cookies, { uid, plan: selected, exp });
+		// Store the pass on the account as well; the cookie alone dies with this browser.
+		await setPass(uid, selected, exp).catch(() => {});
 		const referrer = Number(cookies.get('mn-ref') ?? 0);
 		const buyer = referralId(cookies) ?? uid;
 		if (referrer) await recordConversion(referrer, buyer);
