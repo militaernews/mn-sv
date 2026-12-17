@@ -44,16 +44,18 @@ impl Limits {
         let now = chrono::Utc::now().timestamp_millis();
         let cutoff = now - WINDOW_MS;
         let mut state = self.state.lock().await;
+        // Every caller's old calls go, and callers left without any are dropped:
+        // the map and the file only hold the last hour.
+        prune(&mut state, cutoff);
         let entry = state.entry(uid.to_string()).or_default();
-        entry.call.retain(|time| *time > cutoff);
-        entry.export.retain(|time| *time > cutoff);
         let limit = if kind == "export" { self.export_limit } else { self.call_limit };
         let list = if kind == "export" { &mut entry.export } else { &mut entry.call };
         if list.len() >= limit { return false; }
         list.push(now);
-        let snapshot = snapshot(&state);
-        drop(state);
-        if let Err(error) = fs::write(&self.file, serde_json::to_vec(&snapshot).unwrap_or_default()).await {
+        // Written while the lock is held, so two calls never race and leave the
+        // older snapshot on disk.
+        let bytes = serde_json::to_vec(&snapshot(&state)).unwrap_or_default();
+        if let Err(error) = fs::write(&self.file, bytes).await {
             tracing::warn!(%error, "could not persist MCP usage");
         }
         true
@@ -72,6 +74,15 @@ impl Limits {
     }
 }
 
+/// Drops timestamps at or before `cutoff`, and callers with none left.
+fn prune(state: &mut HashMap<String, Entry>, cutoff: i64) {
+    state.retain(|_, entry| {
+        entry.call.retain(|time| *time > cutoff);
+        entry.export.retain(|time| *time > cutoff);
+        !entry.call.is_empty() || !entry.export.is_empty()
+    });
+}
+
 fn numbers(value: Option<&serde_json::Value>) -> Vec<i64> {
     value.and_then(serde_json::Value::as_array).cloned().unwrap_or_default()
         .into_iter().filter_map(|v| v.as_i64()).collect()
@@ -83,4 +94,20 @@ fn snapshot(state: &HashMap<String, Entry>) -> serde_json::Value {
         map.insert(key.clone(), serde_json::json!({"call": entry.call, "export": entry.export}));
     }
     serde_json::Value::Object(map)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prune_drops_old_calls_and_idle_callers() {
+        let mut state = HashMap::new();
+        state.insert("1".to_string(), Entry { call: vec![10, 50], export: vec![5] });
+        state.insert("2".to_string(), Entry { call: vec![10], export: vec![] });
+        prune(&mut state, 20);
+        assert_eq!(state.len(), 1);
+        assert_eq!(state["1"].call, vec![50]);
+        assert!(state["1"].export.is_empty());
+    }
 }
