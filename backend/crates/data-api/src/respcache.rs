@@ -45,6 +45,10 @@ pub fn ttl(path: &str, query: &HashMap<String, String>) -> Option<Duration> {
     match path {
         "/newsmix/overview" => minutes(5),
         "/newsmix/stories" => minutes(5),
+        // Whole-table counts of the post tables (millions of rows) behind the
+        // public research page, and the full citation graph.
+        "/newsmix/corpus" => minutes(10),
+        "/newsmix/network" => minutes(5),
         "/newsmix/history" => match query.get("range").map(String::as_str) {
             Some("24h") => minutes(2),
             Some("7d") | Some("30d") => minutes(10),
@@ -194,5 +198,7 @@ mod tests {
         assert_eq!(ttl("/newsmix/engagement", &none), Some(Duration::from_secs(600)));
         assert_eq!(ttl("/newsmix/engagement", &channel), None);
         assert_eq!(ttl("/newsmix/sources", &none), None);
+        assert_eq!(ttl("/newsmix/corpus", &none), Some(Duration::from_secs(600)));
+        assert_eq!(ttl("/newsmix/network", &none), Some(Duration::from_secs(300)));
     }
 }
