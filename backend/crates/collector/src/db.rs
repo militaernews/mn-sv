@@ -682,81 +682,143 @@ pub async fn record_post_event(
     Ok(())
 }
 
+/// Readings as column arrays for one `unnest` statement. Postgres refuses to
+/// update the same row twice in one `ON CONFLICT DO UPDATE`, so each message
+/// appears once: its last reading, as the row-by-row writes used to leave it.
+#[derive(Debug, Default, PartialEq)]
+struct ReadingColumns {
+    message_id: Vec<i64>,
+    posted_at: Vec<i64>,
+    views: Vec<i32>,
+    reactions: Vec<i32>,
+    forwards: Vec<i32>,
+    forward: Vec<bool>,
+    media: Vec<&'static str>,
+    /// Seconds between publication and `now`, for the 24-hour readings.
+    age: Vec<i32>,
+}
+
+impl ReadingColumns {
+    fn of(readings: &[Reading], now: i64) -> Self {
+        let mut last: HashMap<i64, usize> = HashMap::new();
+        for (index, r) in readings.iter().enumerate() {
+            last.insert(r.message_id, index);
+        }
+        let mut columns = Self::default();
+        for (index, r) in readings.iter().enumerate() {
+            if last[&r.message_id] != index {
+                continue;
+            }
+            columns.message_id.push(r.message_id);
+            columns.posted_at.push(r.posted_at);
+            columns.views.push(r.views);
+            columns.reactions.push(r.reactions);
+            columns.forwards.push(r.forwards);
+            columns.forward.push(r.forward);
+            columns.media.push(r.media.as_str());
+            columns.age.push(i32::try_from(now - r.posted_at).unwrap_or(i32::MAX));
+        }
+        columns
+    }
+}
+
+/// Post texts to keep: the first non-empty text of each message, as the
+/// row-by-row `DO NOTHING` inserts kept it.
+fn texts(readings: &[Reading]) -> (Vec<i64>, Vec<i64>, Vec<&str>) {
+    let mut seen = HashSet::new();
+    let (mut ids, mut posted, mut texts) = (Vec::new(), Vec::new(), Vec::new());
+    for r in readings.iter().filter(|r| !r.text.is_empty()) {
+        if seen.insert(r.message_id) {
+            ids.push(r.message_id);
+            posted.push(r.posted_at);
+            texts.push(r.text.as_str());
+        }
+    }
+    (ids, posted, texts)
+}
+
 /// Latest readings (daily crawl and history backfill) with the post's text. Analysis columns of
-/// `mn_post_text` (language, topics) are never touched.
+/// `mn_post_text` (language, topics) are never touched. Two statements per batch instead of up
+/// to two per post.
 pub async fn store_latest(db: &Db, channel_id: i64, readings: &[Reading], now: i64) -> Result<()> {
     if readings.is_empty() {
         return Ok(());
     }
+    let c = ReadingColumns::of(readings, now);
+    let (text_ids, text_posted, text_bodies) = texts(readings);
     let mut tx = db.begin().await?;
-    for r in readings {
+    sqlx::query(
+        "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
+             updated_at, is_forward, media_type)
+         SELECT $1, r.message_id, r.posted_at, r.views, r.reactions, r.forwards, $7, r.is_forward, r.media_type
+         FROM unnest($2::bigint[], $3::bigint[], $4::int[], $5::int[], $6::int[], $8::bool[], $9::text[])
+             AS r(message_id, posted_at, views, reactions, forwards, is_forward, media_type)
+         ON CONFLICT (channel_id, message_id) DO UPDATE SET views = EXCLUDED.views,
+             reactions = EXCLUDED.reactions, forwards = EXCLUDED.forwards, updated_at = EXCLUDED.updated_at,
+             is_forward = EXCLUDED.is_forward, media_type = EXCLUDED.media_type",
+    )
+    .bind(channel_id)
+    .bind(&c.message_id)
+    .bind(&c.posted_at)
+    .bind(&c.views)
+    .bind(&c.reactions)
+    .bind(&c.forwards)
+    .bind(now)
+    .bind(&c.forward)
+    .bind(&c.media)
+    .execute(&mut *tx)
+    .await?;
+    if !text_ids.is_empty() {
         sqlx::query(
-            "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
-                 updated_at, is_forward, media_type)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-             ON CONFLICT (channel_id, message_id) DO UPDATE SET views = $4, reactions = $5, forwards = $6,
-                 updated_at = $7, is_forward = $8, media_type = $9",
+            "INSERT INTO mn_post_text (channel_id, message_id, posted_at, text)
+             SELECT $1, t.message_id, t.posted_at, t.text
+             FROM unnest($2::bigint[], $3::bigint[], $4::text[]) AS t(message_id, posted_at, text)
+             ON CONFLICT (channel_id, message_id) DO NOTHING",
         )
         .bind(channel_id)
-        .bind(r.message_id)
-        .bind(r.posted_at)
-        .bind(r.views)
-        .bind(r.reactions)
-        .bind(r.forwards)
-        .bind(now)
-        .bind(r.forward)
-        .bind(r.media.as_str())
+        .bind(&text_ids)
+        .bind(&text_posted)
+        .bind(&text_bodies)
         .execute(&mut *tx)
         .await?;
-        if !r.text.is_empty() {
-            sqlx::query(
-                "INSERT INTO mn_post_text (channel_id, message_id, posted_at, text) VALUES ($1, $2, $3, $4)
-                 ON CONFLICT (channel_id, message_id) DO NOTHING",
-            )
-            .bind(channel_id)
-            .bind(r.message_id)
-            .bind(r.posted_at)
-            .bind(&r.text)
-            .execute(&mut *tx)
-            .await?;
-        }
     }
     tx.commit().await?;
     Ok(())
 }
 
-/// 24-hour readings; a reading closer to 24 hours replaces an earlier one.
+/// 24-hour readings; a reading closer to 24 hours replaces an earlier one. One statement per batch.
 pub async fn store_24h(db: &Db, channel_id: i64, readings: &[Reading], now: i64) -> Result<()> {
     if readings.is_empty() {
         return Ok(());
     }
-    let mut tx = db.begin().await?;
-    for r in readings {
-        let age = i32::try_from(now - r.posted_at).unwrap_or(i32::MAX);
-        sqlx::query(
-            "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
-                 updated_at, views_24h, reactions_24h, forwards_24h, age_24h, media_type)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $4, $5, $6, $8, $9)
-             ON CONFLICT (channel_id, message_id) DO UPDATE SET
-                 views = $4, reactions = $5, forwards = $6, updated_at = $7,
-                 views_24h = $4, reactions_24h = $5, forwards_24h = $6, age_24h = $8,
-                 media_type = coalesce($9, mn_post_engagement.media_type)
-             WHERE mn_post_engagement.age_24h IS NULL
-                OR abs($8 - 86400) < abs(mn_post_engagement.age_24h - 86400)",
-        )
-        .bind(channel_id)
-        .bind(r.message_id)
-        .bind(r.posted_at)
-        .bind(r.views)
-        .bind(r.reactions)
-        .bind(r.forwards)
-        .bind(now)
-        .bind(age)
-        .bind(r.media.as_str())
-        .execute(&mut *tx)
-        .await?;
-    }
-    tx.commit().await?;
+    let c = ReadingColumns::of(readings, now);
+    sqlx::query(
+        "INSERT INTO mn_post_engagement (channel_id, message_id, posted_at, views, reactions, forwards,
+             updated_at, views_24h, reactions_24h, forwards_24h, age_24h, media_type)
+         SELECT $1, r.message_id, r.posted_at, r.views, r.reactions, r.forwards, $7,
+                r.views, r.reactions, r.forwards, r.age, r.media_type
+         FROM unnest($2::bigint[], $3::bigint[], $4::int[], $5::int[], $6::int[], $8::int[], $9::text[])
+             AS r(message_id, posted_at, views, reactions, forwards, age, media_type)
+         ON CONFLICT (channel_id, message_id) DO UPDATE SET
+             views = EXCLUDED.views, reactions = EXCLUDED.reactions, forwards = EXCLUDED.forwards,
+             updated_at = EXCLUDED.updated_at,
+             views_24h = EXCLUDED.views_24h, reactions_24h = EXCLUDED.reactions_24h,
+             forwards_24h = EXCLUDED.forwards_24h, age_24h = EXCLUDED.age_24h,
+             media_type = coalesce(EXCLUDED.media_type, mn_post_engagement.media_type)
+         WHERE mn_post_engagement.age_24h IS NULL
+            OR abs(EXCLUDED.age_24h - 86400) < abs(mn_post_engagement.age_24h - 86400)",
+    )
+    .bind(channel_id)
+    .bind(&c.message_id)
+    .bind(&c.posted_at)
+    .bind(&c.views)
+    .bind(&c.reactions)
+    .bind(&c.forwards)
+    .bind(now)
+    .bind(&c.age)
+    .bind(&c.media)
+    .execute(db)
+    .await?;
     Ok(())
 }
 
@@ -963,4 +1025,46 @@ pub async fn record_delivery(db: &Db, post: &crate::delivery::PostRecord) -> Res
     .execute(db)
     .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::logic::MediaKind;
+
+    fn reading(message_id: i64, views: i32, text: &str) -> Reading {
+        Reading {
+            forward: false,
+            media: MediaKind::Image,
+            text: text.to_string(),
+            message_id,
+            posted_at: 1_000 + message_id,
+            views,
+            reactions: 1,
+            forwards: 2,
+        }
+    }
+
+    #[test]
+    fn a_batch_keeps_each_message_once_with_its_last_reading() {
+        let readings = [reading(1, 10, "first"), reading(2, 20, ""), reading(1, 15, "later")];
+        let columns = ReadingColumns::of(&readings, 87_401);
+        assert_eq!(columns.message_id, vec![2, 1]);
+        assert_eq!(columns.views, vec![20, 15]);
+        assert_eq!(columns.media, vec!["image", "image"]);
+        assert_eq!(columns.age, vec![86_399, 86_400]);
+        // Every column has one value per row.
+        for len in [columns.posted_at.len(), columns.reactions.len(), columns.forwards.len(), columns.forward.len()] {
+            assert_eq!(len, 2);
+        }
+    }
+
+    #[test]
+    fn texts_keep_the_first_non_empty_text_per_message() {
+        let readings = [reading(1, 10, ""), reading(1, 10, "first"), reading(2, 1, ""), reading(1, 10, "later")];
+        let (ids, posted, bodies) = texts(&readings);
+        assert_eq!(ids, vec![1]);
+        assert_eq!(posted, vec![1_001]);
+        assert_eq!(bodies, vec!["first"]);
+    }
 }
