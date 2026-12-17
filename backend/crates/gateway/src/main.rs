@@ -41,6 +41,16 @@ fn service_for(path: &str) -> &'static str {
     }
 }
 
+/// Whether the path has a `.` or `..` segment, also percent-encoded. The
+/// upstream URL would resolve it (`/api/../usage` becomes `/usage`), so the
+/// service chosen by prefix would see a path meant for another one.
+fn has_dot_segment(path: &str) -> bool {
+    path.split('/').any(|segment| {
+        let decoded = segment.to_ascii_lowercase().replace("%2e", ".");
+        decoded == "." || decoded == ".."
+    })
+}
+
 fn join(base: &str, uri: &Uri) -> String {
     let mut url = format!("{}{}", base.trim_end_matches('/'), uri.path());
     if let Some(query) = uri.query() {
@@ -71,6 +81,9 @@ fn forward_headers(headers: &HeaderMap) -> HeaderMap {
 /// and downloads never sit in memory. The access log line comes from
 /// `trace_request`; only upstream failures are logged here.
 async fn proxy(State(state): State<Arc<GatewayState>>, request: Request) -> Response {
+    if has_dot_segment(request.uri().path()) {
+        return mn_core::http::bad_request("invalid path");
+    }
     let service = service_for(request.uri().path());
     let base = match service {
         "viz" => &state.viz_url,
@@ -153,6 +166,20 @@ mod tests {
         assert_eq!(service_for("/usage"), "data");
         assert_eq!(service_for("/newsmix/submissions"), "data");
         assert_eq!(service_for("/s/42"), "data");
+    }
+
+    #[test]
+    fn dot_segments_are_refused() {
+        assert!(has_dot_segment("/api/../usage"));
+        assert!(has_dot_segment("/tartar/%2E%2E/admin/users"));
+        assert!(has_dot_segment("/s/.%2e/mcp"));
+        assert!(has_dot_segment("/api/./search"));
+        assert!(!has_dot_segment("/api/search/text"));
+        assert!(!has_dot_segment("/s/42/some.title..here"));
+        assert!(!has_dot_segment("/"));
+        // What the upstream URL would make of such a path.
+        let uri: Uri = "/api/../usage".parse().unwrap();
+        assert_eq!(reqwest::Url::parse(&join("http://viz:8080", &uri)).unwrap().path(), "/usage");
     }
 
     #[test]
