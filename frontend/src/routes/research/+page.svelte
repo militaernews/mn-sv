@@ -13,7 +13,6 @@
 
 	let { data }: { data: PageData } = $props();
 	const locale = $derived(localeState.value);
-	const corpus = $derived(data.corpus);
 	const mediaPoints = $derived(data.media.reduce((sum, row) => sum + row.points, 0));
 	const languages = $derived(data.languages);
 	const regions = $derived(
@@ -24,7 +23,7 @@
 		}))
 	);
 	const year = (epoch: number) => new Date(epoch * 1000).getUTCFullYear();
-	const figures = $derived(
+	const figuresOf = (corpus: Awaited<PageData['corpus']>) =>
 		corpus
 			? [
 					{
@@ -58,8 +57,7 @@
 						note: 'first to last stored post'
 					}
 				]
-			: []
-	);
+			: [];
 
 	const bots = [
 		{
@@ -193,21 +191,26 @@
 			<p class="research-intro">
 				Live figures from the production database, sampled when the page loads.
 			</p>
-			{#if figures.length}
-				<dl class="mt-4 border-t border-[var(--line)]">
-					{#each figures as figure (figure.label)}
-						<div class="research-figure">
-							<dt>
-								<span class="research-figure-label">{figure.label}</span>
-								<span class="research-figure-note">{figure.note}</span>
-							</dt>
-							<dd class="research-figure-value">{figure.value}</dd>
-						</div>
-					{/each}
-				</dl>
-			{:else}
-				<p class="research-intro mt-3">The figures are unavailable right now.</p>
-			{/if}
+			{#await data.corpus}
+				<p class="research-intro mt-3" aria-live="polite">{m.researchFiguresLoading()}</p>
+			{:then corpus}
+				{@const figures = figuresOf(corpus)}
+				{#if figures.length}
+					<dl class="mt-4 border-t border-[var(--line)]">
+						{#each figures as figure (figure.label)}
+							<div class="research-figure">
+								<dt>
+									<span class="research-figure-label">{figure.label}</span>
+									<span class="research-figure-note">{figure.note}</span>
+								</dt>
+								<dd class="research-figure-value">{figure.value}</dd>
+							</div>
+						{/each}
+					</dl>
+				{:else}
+					<p class="research-intro mt-3">The figures are unavailable right now.</p>
+				{/if}
+			{/await}
 		</section>
 
 		<section aria-labelledby="research-languages" use:reveal={{ y: 16 }}>

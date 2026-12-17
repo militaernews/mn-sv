@@ -1706,5 +1706,6 @@
 	"homeGamesText": "And games, because we also wanted to give our creativity a shot.",
 	"navResearch": "Research",
 	"researchTitle": "Research",
-	"researchText": "What the MilitärNews corpus makes measurable: Newsmix as a longitudinal sample of Telegram news channels, viz as visual provenance search, and the local-LLM chat interfaces that let you question the collection."
+	"researchText": "What the MilitärNews corpus makes measurable: Newsmix as a longitudinal sample of Telegram news channels, viz as visual provenance search, and the local-LLM chat interfaces that let you question the collection.",
+	"researchFiguresLoading": "Loading the live figures…"
 }

@@ -2,20 +2,27 @@ import type { PageServerLoad } from './$types';
 import { corpus, overview } from '#lib/server/newsmix/newsmixApi.js';
 import { getVizCollections } from '#lib/server/data/dataApi.js';
 import { logError } from '#lib/server/core/errorLog.js';
+import { cached } from '#lib/server/core/cache.js';
 
 /** The research page's figures: the corpus size, the media index per collection,
  *  and the language/country composition of the tracked sources. */
 export const load: PageServerLoad = async () => {
-	const [figures, collections, mix] = await Promise.all([
-		corpus().catch((cause) => {
+	// The corpus counts scan the whole archive and can take many seconds, so they
+	// are not awaited: SvelteKit streams them in after the rest of the page.
+	const figures = cached('newsmix:corpus', { ttlMs: 3_600_000, swr: true }, corpus).catch(
+		(cause) => {
 			logError('research page: corpus', cause);
 			return null;
-		}),
-		getVizCollections().catch((cause) => {
-			logError('research page: collections', cause);
-			return [];
-		}),
-		overview().catch((cause) => {
+		}
+	);
+	const [collections, mix] = await Promise.all([
+		cached('newsmix:collections', { ttlMs: 600_000, swr: true }, getVizCollections).catch(
+			(cause) => {
+				logError('research page: collections', cause);
+				return [];
+			}
+		),
+		cached('newsmix:overview', { ttlMs: 600_000, swr: true }, overview).catch((cause) => {
 			logError('research page: overview', cause);
 			return null;
 		})
