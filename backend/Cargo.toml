@@ -85,3 +85,9 @@ opt-level = 3
 lto = "thin"
 strip = true
 codegen-units = 2
+
+# Our own crates keep 2 codegen units, but dependencies are not the hot path:
+# more units lets rustc generate their code in parallel. Thin LTO still
+# optimizes across all crates when the final binaries are linked.
+[profile.release.package."*"]
+codegen-units = 16
