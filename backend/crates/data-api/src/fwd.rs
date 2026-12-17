@@ -43,10 +43,18 @@ fn author_param(author: Option<&str>) -> Vec<Value> {
     vec![author.map_or(Value::Null, |author| json!(author))]
 }
 
+/// The id of a public short link. `/s/{id}/{title}` carries a readable title
+/// too; a plain `Path<i64>` rejects that second segment, so the struct takes
+/// the id and ignores the rest.
+#[derive(serde::Deserialize)]
+pub struct ShortLink {
+    id: i64,
+}
+
 /// Public short link. Records the click and redirects to the stored target.
 pub async fn redirect(
     State(state): State<Arc<AppState>>,
-    Path(id): Path<i64>,
+    Path(ShortLink { id }): Path<ShortLink>,
     uri: Uri,
 ) -> Response {
     let rows = match all(
@@ -186,4 +194,31 @@ pub async fn stats(State(state): State<Arc<AppState>>, Query(query): Query<Param
             "at": r.get::<i64, _>("accessed_at")
         })).collect::<Vec<_>>()
     })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::Request;
+    use axum::routing::get;
+    use axum::Router;
+    use tower::ServiceExt;
+
+    async fn status(uri: &str) -> (StatusCode, String) {
+        let app = Router::new()
+            .route("/s/{id}", get(|Path(link): Path<ShortLink>| async move { link.id.to_string() }))
+            .route("/s/{id}/{title}", get(|Path(link): Path<ShortLink>| async move { link.id.to_string() }));
+        let response = app.oneshot(Request::get(uri).body(Body::empty()).unwrap()).await.unwrap();
+        let status = response.status();
+        let body = axum::body::to_bytes(response.into_body(), 1024).await.unwrap();
+        (status, String::from_utf8_lossy(&body).into_owned())
+    }
+
+    #[tokio::test]
+    async fn short_links_resolve_with_and_without_a_title() {
+        assert_eq!(status("/s/42").await, (StatusCode::OK, "42".to_string()));
+        assert_eq!(status("/s/42/some-title").await, (StatusCode::OK, "42".to_string()));
+        assert_eq!(status("/s/abc").await.0, StatusCode::BAD_REQUEST);
+    }
 }
