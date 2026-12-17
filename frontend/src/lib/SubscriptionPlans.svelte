@@ -15,25 +15,30 @@
 		showHeading?: boolean;
 	}
 	let { plan, role, exp, telegram, showHeading = true }: Props = $props();
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
+	const FEATURE_TEXT: Record<string, () => string> = {
+		planExports: m.planExports,
+		planHistory: m.planHistory,
+		planBranding: m.planBranding,
+		planTeam: m.planTeam,
+		planPriority: m.planPriority
+	};
 </script>
 
 <section class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
 	{#if showHeading}
 		<h2 class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
 			<IconSparkles class="size-5 text-[var(--accent)]" />
-			{s('plansTitle')}
+			{m.plansTitle()}
 		</h2>
-		<p class="mt-1 text-sm text-[var(--muted)]">{s('plansText')}</p>
+		<p class="mt-1 text-sm text-[var(--muted)]">{m.plansText()}</p>
 	{/if}
 	{#if plan !== 'free'}
 		<p
 			class="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-4 py-2 text-sm font-bold"
 		>
 			<IconCheck class="size-4" />
-			{s('currentPlan')}: {role}
-			{#if exp}· {s('activeUntil')} {formatDate(exp)}{/if}
+			{m.currentPlan()}: {role}
+			{#if exp}· {m.activeUntil()} {formatDate(exp)}{/if}
 		</p>
 	{/if}
 	<div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -51,21 +56,21 @@
 					{:else}
 						<IconSparkles class="size-5 text-[var(--accent)]" aria-hidden="true" />
 					{/if}
-					{s(isMax ? 'planMax' : 'planPro')}
+					{isMax ? m.planMax() : m.planPro()}
 					{#if isMax}
-						<span class="ml-auto badge badge-sm font-bold badge-primary">{s('planMaxBadge')}</span>
+						<span class="ml-auto badge badge-sm font-bold badge-primary">{m.planMaxBadge()}</span>
 					{/if}
 				</div>
 				{#if isMax}
 					<p class="mt-1 text-xs font-bold tracking-wider text-[var(--accent)] uppercase">
-						{s('planMaxPlus')}
+						{m.planMaxPlus()}
 					</p>
 				{/if}
 				<ul class="mt-3 flex-1 space-y-1 text-sm text-[var(--muted)]">
 					{#each details.features as feature}
 						<li class="flex items-center gap-2">
 							<IconCheck class="size-4 {isMax ? 'text-[var(--accent)]' : ''}" />
-							{s(feature)}
+							{FEATURE_TEXT[feature]?.() ?? ''}
 						</li>
 					{/each}
 				</ul>
@@ -77,7 +82,7 @@
 				>
 					<span class="tg-star" aria-hidden="true"></span>
 					<span class={isMax ? 'text-base font-extrabold' : ''}
-						>{details.stars} / {s('perMonth')}</span
+						>{details.stars} / {m.perMonth()}</span
 					>
 					<IconArrowRight class="ml-auto size-4" aria-hidden="true" />
 				</a>
@@ -85,6 +90,6 @@
 		{/each}
 	</div>
 	{#if !telegram}
-		<p class="mt-4 text-xs text-[var(--muted)]">{s('planBotHint')}</p>
+		<p class="mt-4 text-xs text-[var(--muted)]">{m.planBotHint()}</p>
 	{/if}
 </section>

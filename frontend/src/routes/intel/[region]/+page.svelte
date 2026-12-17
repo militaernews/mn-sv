@@ -11,9 +11,24 @@
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { brief, level } from '#lib/intel/brief.js';
 	import { powerIndex, type PowerPillar } from '#lib/intel/power.js';
-	import { FACT_META, factsOf, formatFact } from '#lib/intel/facts.js';
+	import { FACT_META, factsOf, formatFact, type FactKey } from '#lib/intel/facts.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
 	import type { PageProps } from './$types';
+
+	/** Fact labels, spelled out so only these messages end up in the page bundle. */
+	const FACT_LABEL: Record<FactKey, () => string> = {
+		population: m.intelFactPopulation,
+		gdpPerCapita: m.intelFactGdpPerCapita,
+		militaryBurden: m.intelFactMilitaryBurden,
+		armedForces: m.intelFactArmedForces,
+		inflation: m.intelFactInflation,
+		unemployment: m.intelFactUnemployment,
+		debt: m.intelFactDebt,
+		trade: m.intelFactTrade,
+		gini: m.intelFactGini,
+		urban: m.intelFactUrban,
+		lifeExpectancy: m.intelFactLifeExpectancy
+	};
 
 	let { data }: PageProps = $props();
 	const locale = $derived(localeState.value);
@@ -246,7 +261,7 @@
 				{#each facts as { key, fact } (key)}
 					<div class="rounded-xl bg-[var(--bg-2)] px-3 py-2">
 						<dt class="text-[var(--muted)]">
-							{(m as unknown as Record<string, () => string>)[FACT_META[key].labelKey]?.() ?? key}
+							{FACT_LABEL[key]?.() ?? key}
 						</dt>
 						<dd class="mt-0.5 text-sm font-extrabold text-[var(--strong)] tabular-nums">
 							{formatFact(fact.value, FACT_META[key].format, locale)}

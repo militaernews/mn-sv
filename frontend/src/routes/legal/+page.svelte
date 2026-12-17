@@ -4,19 +4,16 @@
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
-	import { LEGAL_HREF, LEGAL_LABELS, LEGAL_SLUGS } from '#lib/legal.js';
-
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
+	import { LEGAL_HREF, LEGAL_LABELS, LEGAL_SLUGS, LEGAL_SUMMARY } from '#lib/legal.js';
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('aboutLegal')} description={s('aboutLegalText')} path="/legal" />
+	<SeoHead title={m.aboutLegal()} description={m.aboutLegalText()} path="/legal" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
 		<div use:reveal={{ y: 18 }}>
-			<h1 class="text-3xl font-extrabold text-[var(--strong)] sm:text-4xl">{s('aboutLegal')}</h1>
-			<p class="mt-2 text-[var(--muted)]">{s('aboutLegalText')}</p>
+			<h1 class="text-3xl font-extrabold text-[var(--strong)] sm:text-4xl">{m.aboutLegal()}</h1>
+			<p class="mt-2 text-[var(--muted)]">{m.aboutLegalText()}</p>
 		</div>
 		<ul class="mt-8 grid gap-3 sm:grid-cols-2">
 			{#each LEGAL_SLUGS as slug, i (slug)}
@@ -28,7 +25,7 @@
 						<span class="block font-bold">{LEGAL_LABELS[slug][contentLang(localeState.value)]}</span
 						>
 						<span class="mt-1 block text-sm text-[var(--muted)]">
-							{s(`legal${slug[0].toUpperCase()}${slug.slice(1)}Summary`)}
+							{LEGAL_SUMMARY[slug]()}
 						</span>
 					</a>
 				</li>

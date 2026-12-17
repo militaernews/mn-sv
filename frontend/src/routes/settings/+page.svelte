@@ -19,8 +19,6 @@
 	import { viewer } from '#lib/viewer.svelte.js';
 	import { confirmsDelete, DELETE_PHRASE, passStillRuns } from '#lib/account.js';
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	/** Language names in their own language, for the language picker. */
 	const LANGUAGE_NAMES: Record<string, string> = { de: 'Deutsch', en: 'English', uk: 'Українська' };
 	// The full changelog is ~90 kB: fetch it after the page is interactive, when
@@ -29,8 +27,8 @@
 	onMount(() => {
 		void import('#lib/changelog.js').then(({ CHANGELOG }) => (recent = CHANGELOG.slice(0, 2)));
 	});
-	const title = $derived(s('settingsTitle'));
-	const description = $derived(s('settingsDescription'));
+	const title = $derived(m.settingsTitle());
+	const description = $derived(m.settingsDescription());
 	const ICON: Record<Theme, Component> = { system: IconMonitor, light: IconSun, dark: IconMoon };
 	/** The literal theme colours from app.css, for the little previews. */
 	const SWATCH: Record<Theme, { bg: string; card: string; line: string; accent: string }> = {
@@ -43,10 +41,10 @@
 			? `linear-gradient(90deg, ${SWATCH.light.bg} 50%, ${SWATCH.dark.bg} 50%)`
 			: SWATCH[theme].bg;
 	// Looked up while rendering, so the hints follow a language switch.
-	const HINT_KEY: Record<Theme, string> = {
-		system: 'themeSystemHint',
-		light: 'themeLightHint',
-		dark: 'themeDarkHint'
+	const THEME_TEXT: Record<Theme, { label: () => string; hint: () => string }> = {
+		system: { label: m.themeSystem, hint: m.themeSystemHint },
+		light: { label: m.themeLight, hint: m.themeLightHint },
+		dark: { label: m.themeDark, hint: m.themeDarkHint }
 	};
 	// Account deletion: the dialog needs the exact phrase, and a running pass
 	// is called out before anything is removed.
@@ -90,11 +88,11 @@
 				<div class="flex items-start gap-3">
 					<span class="st-icon"><IconPalette class="size-4" aria-hidden="true" /></span>
 					<div class="min-w-0">
-						<h2 id="appearance-title" class="st-card-title">{s('settingsAppearance')}</h2>
-						<p class="mt-0.5 text-sm text-[var(--muted)]">{s('settingsAppearanceText')}</p>
+						<h2 id="appearance-title" class="st-card-title">{m.settingsAppearance()}</h2>
+						<p class="mt-0.5 text-sm text-[var(--muted)]">{m.settingsAppearanceText()}</p>
 					</div>
 				</div>
-				<div class="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label={s('appearance')}>
+				<div class="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label={m.appearance()}>
 					{#each THEMES as theme (theme)}
 						{@const Icon = ICON[theme]}
 						{@const chosen = prefs.theme === theme}
@@ -127,11 +125,9 @@
 									<Icon class="size-3.5" aria-hidden="true" />
 								</span>
 								<span class="min-w-0 text-left">
-									<span class="block text-xs font-bold"
-										>{s(`theme${theme[0].toUpperCase()}${theme.slice(1)}`)}</span
-									>
+									<span class="block text-xs font-bold">{THEME_TEXT[theme].label()}</span>
 									<span class="block truncate text-[0.65rem] text-[var(--muted)]"
-										>{s(HINT_KEY[theme])}</span
+										>{THEME_TEXT[theme].hint()}</span
 									>
 								</span>
 								{#if chosen}
@@ -147,7 +143,7 @@
 				{#if prefs.theme === 'system'}
 					<p class="mt-3 flex items-center gap-1.5 text-xs text-[var(--muted)]">
 						<IconMonitor class="size-3.5" aria-hidden="true" />
-						{prefs.systemDark ? s('themeDark') : s('themeLight')}
+						{prefs.systemDark ? m.themeDark() : m.themeLight()}
 						{prefs.telegram ? ' · Telegram' : ''}
 					</p>
 				{/if}
@@ -157,11 +153,11 @@
 				<div class="flex items-start gap-3">
 					<span class="st-icon"><IconLanguages class="size-4" aria-hidden="true" /></span>
 					<div class="min-w-0">
-						<h2 id="language-title" class="st-card-title">{s('settingsLanguage')}</h2>
-						<p class="mt-0.5 text-sm text-[var(--muted)]">{s('settingsLanguageText')}</p>
+						<h2 id="language-title" class="st-card-title">{m.settingsLanguage()}</h2>
+						<p class="mt-0.5 text-sm text-[var(--muted)]">{m.settingsLanguageText()}</p>
 					</div>
 				</div>
-				<div class="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label={s('language')}>
+				<div class="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label={m.language()}>
 					{#each locales as locale (locale)}
 						{@const chosen = localeState.value === locale}
 						<button
@@ -193,9 +189,9 @@
 			<a href="/changelog" class="st-card st-link-card group">
 				<span class="min-w-0 flex-1">
 					<strong class="block text-lg font-extrabold text-[var(--strong)]"
-						>{s('settingsChangelog')}</strong
+						>{m.settingsChangelog()}</strong
 					>
-					<span class="mt-1 block text-sm text-[var(--muted)]">{s('settingsChangelogText')}</span>
+					<span class="mt-1 block text-sm text-[var(--muted)]">{m.settingsChangelogText()}</span>
 					<span class="mt-3 block min-h-14 space-y-1 border-t border-[var(--line)] pt-3">
 						{#each recent as release (release.date)}
 							<span class="flex min-w-0 items-baseline gap-2 text-sm">
@@ -219,14 +215,14 @@
 		{#if viewer.signedIn}
 			<section class="mt-4" use:reveal={{ y: 18, delay: 210 }}>
 				<div class="st-card">
-					<h2 class="st-card-title" id="account-title">{s('settingsAccount')}</h2>
-					<p class="mt-1 text-sm text-[var(--muted)]">{s('settingsDeleteText')}</p>
+					<h2 class="st-card-title" id="account-title">{m.settingsAccount()}</h2>
+					<p class="mt-1 text-sm text-[var(--muted)]">{m.settingsDeleteText()}</p>
 					<button
 						type="button"
 						class="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--error,#dc2626)] px-4 py-2 text-sm font-bold text-[var(--error,#dc2626)] transition hover:bg-[var(--error,#dc2626)] hover:text-white"
 						onclick={() => confirmDialog?.showModal()}
 					>
-						{s('settingsDeleteAccount')}
+						{m.settingsDeleteAccount()}
 					</button>
 				</div>
 			</section>
@@ -237,9 +233,9 @@
 			aria-label="Related pages"
 			use:reveal={{ y: 18, delay: 240 }}
 		>
-			<a class="st-pill" href="/brand">{s('brandTitle')}</a>
+			<a class="st-pill" href="/brand">{m.brandTitle()}</a>
 			<a class="st-pill" href="/profile">{m.profileTitle()}</a>
-			<a class="st-pill" href="/changelog">{s('settingsChangelog')}</a>
+			<a class="st-pill" href="/changelog">{m.settingsChangelog()}</a>
 		</nav>
 		<SiteFooter />
 	</main>
@@ -253,7 +249,7 @@
 		}}
 	>
 		<h2 id="delete-title" class="text-lg font-extrabold text-[var(--strong)]">
-			{s('settingsDeleteAccount')}
+			{m.settingsDeleteAccount()}
 		</h2>
 		{#if passRuns}
 			<p
@@ -262,7 +258,7 @@
 				{m.settingsDeletePassWarning({ plan: viewer.role.toUpperCase(), date: passUntil })}
 			</p>
 		{/if}
-		<p class="mt-3 text-sm text-[var(--muted)]">{s('settingsDeletePushWarning')}</p>
+		<p class="mt-3 text-sm text-[var(--muted)]">{m.settingsDeletePushWarning()}</p>
 		<label class="mt-4 block text-sm font-semibold">
 			{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}
 			<input
@@ -275,20 +271,20 @@
 		</label>
 		{#if deleteFailed}
 			<p class="mt-2 text-sm font-semibold text-[var(--error,#dc2626)]">
-				{s('settingsDeleteFailed')}
+				{m.settingsDeleteFailed()}
 			</p>
 		{/if}
 		<div class="mt-5 flex flex-wrap justify-end gap-2">
 			<button
 				type="button"
 				class="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold"
-				onclick={() => confirmDialog?.close()}>{s('settingsDeleteCancel')}</button
+				onclick={() => confirmDialog?.close()}>{m.settingsDeleteCancel()}</button
 			>
 			<button
 				type="button"
 				class="rounded-full bg-[var(--error,#dc2626)] px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
 				disabled={!allowed}
-				onclick={deleteAccount}>{s('settingsDeleteButton')}</button
+				onclick={deleteAccount}>{m.settingsDeleteButton()}</button
 			>
 		</div>
 	</dialog>

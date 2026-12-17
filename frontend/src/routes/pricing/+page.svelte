@@ -21,21 +21,19 @@
 			setTimeout(() => (copied = false), 1800);
 		} catch {}
 	}
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	// A paywalled tool sent the visitor here: showcase that tool, not a bare lock.
 	const tool = $derived(data.next ? projectForPath(data.next) : undefined);
 	const lang = $derived(contentLang(localeState.value));
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('plansTitle')} description={s('plansText')} path="/pricing" />
+	<SeoHead title={m.plansTitle()} description={m.plansText()} path="/pricing" />
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
 		<div use:reveal={{ y: 18 }}>
 			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{s('plansTitle')}
+				{m.plansTitle()}
 			</h1>
-			<p class="mt-2 text-[var(--muted)]">{s('plansText')}</p>
+			<p class="mt-2 text-[var(--muted)]">{m.plansText()}</p>
 			{#if tool}
 				<section
 					class="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm"
@@ -83,7 +81,7 @@
 					class="flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-bold text-[var(--accent)]"
 				>
 					<IconLock class="size-4" aria-hidden="true" />
-					{s('pricingRequired')}
+					{m.pricingRequired()}
 				</p>
 			{/if}
 			<SubscriptionPlans
@@ -95,7 +93,7 @@
 			/>
 			<p class="mt-4 flex items-start gap-2 text-xs text-[var(--muted)]">
 				<IconServer class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-				{s('pricingCostNote')}
+				{m.pricingCostNote()}
 			</p>
 			<div class="mt-6 flex justify-end">
 				<button

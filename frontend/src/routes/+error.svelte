@@ -9,8 +9,6 @@
 	import { localeState } from '#lib/locale.svelte.js';
 
 	const AUTH_BOT = 'MilitaerBot';
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	const status = $derived(page.status || 500);
 	const lost = $derived(status === 404);
 	const denied = $derived(status === 401 || status === 403);
@@ -21,17 +19,17 @@
 	const plan = $derived(page.error?.plan ?? 'free');
 	const title = $derived(
 		lost
-			? s('errorNotFoundTitle')
+			? m.errorNotFoundTitle()
 			: denied
-				? (s('errorNoAccess') ?? s('errorBrokenTitle'))
-				: s('errorBrokenTitle')
+				? (m.errorNoAccess() ?? m.errorBrokenTitle())
+				: m.errorBrokenTitle()
 	);
 	const body = $derived(
 		lost
-			? s('errorNotFoundBody')
+			? m.errorNotFoundBody()
 			: denied
-				? page.error?.message || s('errorDeniedBody') || s('errorBrokenBody')
-				: s('errorBrokenBody')
+				? page.error?.message || m.errorDeniedBody() || m.errorBrokenBody()
+				: m.errorBrokenBody()
 	);
 	const reportLink = $derived(
 		requestId
@@ -71,12 +69,12 @@
 					<p class="max-w-md text-sm leading-relaxed text-[var(--muted)]">{body}</p>
 					{#if session}
 						<p class="text-xs text-[var(--muted)]">
-							{s('errorSession')}: {session.provider} · {session.name} · {plan}
+							{m.errorSession()}: {session.provider} · {session.name} · {plan}
 						</p>
 					{/if}
 					{#if requestId}
 						<p class="font-mono text-[11px] text-[var(--muted)]">
-							{s('errorRef')}:
+							{m.errorRef()}:
 							<span class="font-bold text-[var(--strong)] select-all">{requestId}</span>
 						</p>
 					{/if}
@@ -85,7 +83,7 @@
 				<div class="mt-4 flex flex-wrap justify-center gap-2">
 					<a href="/" class="btn btn-primary btn-sm rounded-full">
 						<IconHouse class="size-4" aria-hidden="true" />
-						{s('errorHome')}
+						{m.errorHome()}
 					</a>
 					{#if !lost}
 						<button
@@ -94,7 +92,7 @@
 							class="btn btn-outline btn-sm rounded-full"
 						>
 							<IconRotateCcw class="size-4" aria-hidden="true" />
-							{s('errorRetry')}
+							{m.errorRetry()}
 						</button>
 					{/if}
 					<a
@@ -104,7 +102,7 @@
 						class="btn btn-outline btn-sm rounded-full"
 					>
 						<IconSend class="size-4" aria-hidden="true" />
-						{s('errorReport')}
+						{m.errorReport()}
 					</a>
 				</div>
 			</div>

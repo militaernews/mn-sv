@@ -6,8 +6,6 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { viewer } from '#lib/viewer.svelte.js';
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	const DISMISSED = 'mn-sv:install-dismissed';
 
 	interface InstallEvent extends Event {
@@ -103,21 +101,21 @@
 			</span>
 			<div class="min-w-0 flex-1">
 				<strong class="block text-sm font-extrabold text-[var(--strong)]">
-					{s('installTitle')}
+					{m.installTitle()}
 				</strong>
 				<p class="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-					{ios ? s('installIosText') : s('installText')}
+					{ios ? m.installIosText() : m.installText()}
 				</p>
 				{#if deferred}
 					<button type="button" class="btn btn-primary btn-sm mt-3" onclick={install}>
-						{s('installCta')}
+						{m.installCta()}
 					</button>
 				{/if}
 			</div>
 			<button
 				type="button"
 				class="btn btn-ghost btn-sm px-1 text-[var(--muted)]"
-				aria-label={s('installDismiss')}
+				aria-label={m.installDismiss()}
 				onclick={close}
 			>
 				<IconX class="size-4" />

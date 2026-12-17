@@ -12,8 +12,6 @@
 	import { telegramInitData } from '#lib/telegram.js';
 	import { page } from '$app/state';
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	let status = $state<'loading' | 'signin' | 'done' | 'error'>('loading');
 	/** What the code granted: the plan and its new end date, or a usage reset. */
 	let granted = $state<{ kind: string; days: number; exp?: number } | null>(null);
@@ -66,7 +64,7 @@
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('giftTitle')} description={s('giftText')} path="/gift/{page.params.code}" />
+	<SeoHead title={m.giftTitle()} description={m.giftText()} path="/gift/{page.params.code}" />
 	<main class="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
 		<div
 			class="mx-auto max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-8 text-center shadow-sm"
@@ -80,16 +78,14 @@
 				<span class="gift-icon"><IconGift class="size-7" /></span>
 				{#if status === 'done'}<span class="gift-check"><IconCheck class="size-4" /></span>{/if}
 			</div>
-			<h1 class="mt-5 text-xl font-extrabold text-[var(--strong)]">{s('giftTitle')}</h1>
+			<h1 class="mt-5 text-xl font-extrabold text-[var(--strong)]">{m.giftTitle()}</h1>
 			<p class="mt-2 text-sm text-[var(--muted)]" aria-live="polite">
-				{#if status === 'loading'}{s('giftLoading')}{:else if status === 'signin'}{s(
-						'giftSignIn'
-					)}{:else if status === 'done'}{s('giftDone')}{:else}{s('giftError')}{/if}
+				{#if status === 'loading'}{m.giftLoading()}{:else if status === 'signin'}{m.giftSignIn()}{:else if status === 'done'}{m.giftDone()}{:else}{m.giftError()}{/if}
 			</p>
 			{#if status === 'done' && granted}
 				<p class="mt-3 text-base font-extrabold text-[var(--accent)]">
 					{#if granted.kind === 'reset'}
-						{s('giftResetDone')}
+						{m.giftResetDone()}
 					{:else}
 						{granted.kind.toUpperCase()}
 						{#if until}· {m.giftActiveUntil({ date: until })}{/if}
@@ -99,14 +95,14 @@
 			{#if status === 'signin'}
 				<a href={loginHref} class="btn btn-primary mt-6 rounded-full">
 					<IconLogIn class="size-4" aria-hidden="true" />
-					{s('navLogin')}
+					{m.navLogin()}
 				</a>
 			{:else if status === 'error'}
 				<a
 					href="/profile"
 					class="mt-6 inline-block text-sm font-bold text-[var(--accent)] hover:underline"
 				>
-					{s('navProfile')} →
+					{m.navProfile()} →
 				</a>
 			{/if}
 		</div>

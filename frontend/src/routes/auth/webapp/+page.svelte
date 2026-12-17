@@ -9,8 +9,6 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { getInitData } from '#lib/telegram.js';
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	let status = $state<'loading' | 'browser' | 'error' | 'done'>('loading');
 
 	onMount(async () => {
@@ -42,7 +40,7 @@
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('webappTitle')} description={s('webappText')} path="/auth/webapp" />
+	<SeoHead title={m.webappTitle()} description={m.webappText()} path="/auth/webapp" />
 	<main class="mx-auto grid max-w-md place-items-center px-4 py-12">
 		<div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-8 text-center shadow-sm">
 			<span
@@ -54,16 +52,16 @@
 					<IconSend class="size-6" aria-hidden="true" />
 				{/if}
 			</span>
-			<h1 class="mt-4 text-xl font-extrabold text-[var(--strong)]">{s('webappTitle')}</h1>
+			<h1 class="mt-4 text-xl font-extrabold text-[var(--strong)]">{m.webappTitle()}</h1>
 			<p class="mt-2 text-sm text-[var(--muted)]">
 				{#if status === 'loading'}
-					{s('webappLoading')}
+					{m.webappLoading()}
 				{:else if status === 'done'}
-					{s('webappDone')}
+					{m.webappDone()}
 				{:else if status === 'error'}
-					{s('webappError')}
+					{m.webappError()}
 				{:else}
-					{s('webappBrowser')}
+					{m.webappBrowser()}
 				{/if}
 			</p>
 			{#if status !== 'loading' && status !== 'done'}
@@ -73,7 +71,7 @@
 					rel="noopener noreferrer"
 					class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#24A1DE] px-5 py-2.5 text-sm font-bold text-white"
 				>
-					{s('webappOpenBot')}
+					{m.webappOpenBot()}
 				</a>
 			{/if}
 		</div>

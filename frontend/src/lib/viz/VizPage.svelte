@@ -31,8 +31,6 @@
 	let { data }: { data: any } = $props();
 	// superForm is stateful: it keeps the initial form and never re-reads the prop.
 	const { form } = superForm(untrack(() => data.form));
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
 	// Search state using runes
 	let searchResults = $state<SearchHit[]>([]);
@@ -467,7 +465,7 @@
 		>
 			<div class="rounded-2xl border-2 border-dashed border-[var(--accent)] px-8 py-10 text-center">
 				<IconImage class="mx-auto size-8 text-[var(--accent)]" aria-hidden="true" />
-				<p class="mt-2 text-sm font-bold text-[var(--strong)]">{s('vizDropHere')}</p>
+				<p class="mt-2 text-sm font-bold text-[var(--strong)]">{m.vizDropHere()}</p>
 				<p class="mt-1 text-xs text-[var(--muted)]">
 					JPEG · PNG · WebP · GIF · max {Math.round(MAX_UPLOAD_BYTES / 1024 / 1024)} MB
 				</p>
@@ -478,7 +476,7 @@
 	<!-- Compact search bar, pinned while results scroll -->
 	<div class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--card)]">
 		<div class="container mx-auto max-w-6xl px-4 py-3 sm:px-6">
-			<p class="mb-2 text-sm text-[var(--muted)]">{s('vizText')}</p>
+			<p class="mb-2 text-sm text-[var(--muted)]">{m.vizText()}</p>
 			<form onsubmit={handleSubmit} class="flex flex-col gap-2">
 				<!-- Row 1: tag input, image upload, search - all in one row -->
 				<div class="flex items-center gap-1.5 rounded-full">

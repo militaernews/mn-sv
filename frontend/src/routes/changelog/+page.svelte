@@ -13,10 +13,8 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
-	const title = $derived(s('changelogTitle'));
-	const description = $derived(s('changelogText'));
+	const title = $derived(m.changelogTitle());
+	const description = $derived(m.changelogText());
 	let copied = $state(false);
 	let copiedDate = $state('');
 	async function copyLink() {
@@ -38,9 +36,9 @@
 	};
 	const scopeLabel = (name: string) =>
 		name === 'general'
-			? s('changelogScopeGeneral')
+			? m.changelogScopeGeneral()
 			: name === 'bots'
-				? s('changelogScopeBots')
+				? m.changelogScopeBots()
 				: (SCOPE_NAMES[name] ?? name);
 
 	let allOpen = $state(false);
@@ -97,7 +95,7 @@
 				aria-expanded={allOpen}
 				onclick={toggleAll}
 			>
-				{allOpen ? s('changelogCollapseAll') : s('changelogExpandAll')}
+				{allOpen ? m.changelogCollapseAll() : m.changelogExpandAll()}
 			</button>
 		</div>
 
@@ -165,7 +163,7 @@
 														? 'badge-success'
 														: 'badge-warning'} font-bold"
 												>
-													{kindGroup.kind === 'added' ? s('changelogAdded') : s('changelogFixed')}
+													{kindGroup.kind === 'added' ? m.changelogAdded() : m.changelogFixed()}
 												</h4>
 												<ul
 													class="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--muted)] marker:text-[var(--accent)]"

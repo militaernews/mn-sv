@@ -13,13 +13,11 @@
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 
 	const loginUrl = $derived(`https://t.me/${data.bot}?start=login`);
-	const greeting = $derived(data.username ? `${s('inviteHello')}, ${data.username}!` : '');
-	const ogTitle = $derived(greeting || s('inviteTitle'));
-	const ogDescription = $derived(greeting ? `${greeting} ${s('inviteText')}` : s('inviteText'));
+	const greeting = $derived(data.username ? `${m.inviteHello()}, ${data.username}!` : '');
+	const ogTitle = $derived(greeting || m.inviteTitle());
+	const ogDescription = $derived(greeting ? `${greeting} ${m.inviteText()}` : m.inviteText());
 
 	const reduced =
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,13 +54,13 @@
 						class="mt-5 text-2xl font-extrabold text-[var(--strong)]"
 						in:fly={{ ...t(320), y: 10, delay: reduced ? 0 : 180 }}
 					>
-						{s('inviteWelcome')}
+						{m.inviteWelcome()}
 					</h1>
 					<p
 						class="mt-2 text-sm text-[var(--muted)]"
 						in:fly={{ ...t(320), y: 8, delay: reduced ? 0 : 300 }}
 					>
-						{s('inviteWelcomeText')}
+						{m.inviteWelcomeText()}
 					</p>
 					<span class="welcome-progress" aria-hidden="true"></span>
 				</div>
@@ -74,18 +72,18 @@
 						<IconKeyRound class="size-6" aria-hidden="true" />
 					</span>
 					<h1 class="mt-4 text-2xl font-extrabold text-[var(--strong)]">
-						{greeting || s('inviteTitle')}
+						{greeting || m.inviteTitle()}
 					</h1>
 					<p class="mt-2 text-sm text-[var(--muted)]">
 						{#if greeting}<strong class="text-[var(--strong)]">{data.username}</strong> ·
 						{/if}
-						{s('inviteText')}
+						{m.inviteText()}
 					</p>
 					<p class="mt-4 text-sm text-[var(--muted)]">
-						{s('inviteBound')}: <strong class="text-[var(--strong)]">{data.telegramId}</strong>
+						{m.inviteBound()}: <strong class="text-[var(--strong)]">{data.telegramId}</strong>
 					</p>
 					<p class="mt-1 text-xs text-[var(--muted)]">
-						{s('inviteExpires')}: {formatDate(data.expiresAt)}
+						{m.inviteExpires()}: {formatDate(data.expiresAt)}
 					</p>
 
 					{#if form?.message}
@@ -106,21 +104,21 @@
 								(document.cookie = `mn-next=${encodeURIComponent(`/invite/${data.code}`)}; path=/; max-age=600; SameSite=Lax`)}
 							class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#24A1DE] px-5 py-3 text-sm font-semibold text-white"
 						>
-							{s('inviteLogin')}
+							{m.inviteLogin()}
 						</a>
 					{:else if data.wrongProvider || data.wrongUser}
 						<p
 							class="mt-6 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-4 py-3 text-sm"
 							role="alert"
 						>
-							{s('inviteWrongUser')}
+							{m.inviteWrongUser()}
 						</p>
 					{:else if !data.available}
 						<p
 							class="mt-6 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-4 py-3 text-sm"
 							role="alert"
 						>
-							{s('inviteUsed')}
+							{m.inviteUsed()}
 						</p>
 					{:else}
 						<form method="POST" use:enhance class="mt-6">
@@ -129,7 +127,7 @@
 								class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-bold text-[var(--card)]"
 							>
 								<IconUserCheck class="size-5" aria-hidden="true" />
-								{s('inviteAccept')}
+								{m.inviteAccept()}
 							</button>
 						</form>
 					{/if}

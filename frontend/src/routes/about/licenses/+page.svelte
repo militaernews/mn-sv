@@ -7,20 +7,17 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { ATTRIBUTIONS, ATTRIBUTION_GROUPS } from '#lib/attributions.js';
-
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 </script>
 
 {#key localeState.value}
-	<SeoHead title={s('aboutLicenses')} description={s('aboutLicensesText')} path="/about/licenses" />
+	<SeoHead title={m.aboutLicenses()} description={m.aboutLicensesText()} path="/about/licenses" />
 
 	<main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
 		<div use:reveal={{ y: 18 }}>
 			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{s('aboutLicenses')}
+				{m.aboutLicenses()}
 			</h1>
-			<p class="mt-3 leading-relaxed text-[var(--muted)]">{s('aboutLicensesText')}</p>
+			<p class="mt-3 leading-relaxed text-[var(--muted)]">{m.aboutLicensesText()}</p>
 		</div>
 
 		{#each ATTRIBUTION_GROUPS as group}
@@ -63,7 +60,7 @@
 											class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)]"
 										>
 											<IconCheck class="size-3.5" aria-hidden="true" />
-											{s('aboutLicensesIntegrated')}
+											{m.aboutLicensesIntegrated()}
 										</span>
 									{/if}
 								</div>

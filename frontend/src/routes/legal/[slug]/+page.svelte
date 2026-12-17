@@ -6,16 +6,20 @@
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
 	import { LAST_UPDATED } from '#lib/site.js';
-	import { LEGAL_HREF, LEGAL_LABELS, LEGAL_SLUGS, type LegalSlug } from '#lib/legal.js';
+	import {
+		LEGAL_HREF,
+		LEGAL_LABELS,
+		LEGAL_SLUGS,
+		LEGAL_SUMMARY,
+		type LegalSlug
+	} from '#lib/legal.js';
 
 	let { data }: { data: { slug: string; docs: Record<'de' | 'en', string> } } = $props();
 
-	const s = (key: string) =>
-		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	const slug = $derived(data.slug as LegalSlug);
 	const label = $derived(LEGAL_LABELS[slug][contentLang(localeState.value)]);
-	const summary = $derived(s(`legal${slug[0].toUpperCase()}${slug.slice(1)}Summary`));
-	const notice = $derived(s('legalNotice'));
+	const summary = $derived(LEGAL_SUMMARY[slug]());
+	const notice = $derived(m.legalNotice());
 </script>
 
 {#key localeState.value}
@@ -43,13 +47,13 @@
 		>
 			{@html data.docs[contentLang(localeState.value)]}
 			<p class="mt-8 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
-				{s('legalUpdated')}: {formatDate(LAST_UPDATED)}
+				{m.legalUpdated()}: {formatDate(LAST_UPDATED)}
 			</p>
 		</article>
 
 		<nav class="mt-10" aria-labelledby="legal-more-heading">
 			<h2 id="legal-more-heading" class="text-lg font-bold text-[var(--strong)]">
-				{s('legalMore')}
+				{m.legalMore()}
 			</h2>
 			<ul class="mt-3 grid gap-2 sm:grid-cols-2">
 				{#each LEGAL_SLUGS as other (other)}
