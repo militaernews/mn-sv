@@ -17,6 +17,9 @@ use crate::dbutil::ApiResult;
 
 /// Largest body kept; the aggregates are a few dozen kilobytes.
 const MAX_BODY: usize = 4 * 1024 * 1024;
+/// Most bodies kept. Keys include the query, so arbitrary parameters would
+/// otherwise add entries forever; the oldest is dropped beyond this.
+const MAX_ENTRIES: usize = 256;
 
 struct Entry {
     at: Instant,
@@ -67,6 +70,17 @@ fn json(body: Bytes, max_age: u64) -> Response {
     response
 }
 
+/// Stores `entry` under `key`, dropping the oldest entries beyond `limit`.
+fn keep(entries: &mut HashMap<String, Entry>, key: &str, entry: Entry, limit: usize) {
+    entries.insert(key.to_string(), entry);
+    while entries.len() > limit.max(1) {
+        let Some(oldest) = entries.iter().min_by_key(|(_, entry)| entry.at).map(|(key, _)| key.clone()) else {
+            break;
+        };
+        entries.remove(&oldest);
+    }
+}
+
 /// Keeps a successful response's body under `key`; anything else is handed back untouched.
 async fn store(key: &str, response: Response, max_age: u64) -> Response {
     if response.status() != StatusCode::OK {
@@ -74,7 +88,7 @@ async fn store(key: &str, response: Response, max_age: u64) -> Response {
     }
     match axum::body::to_bytes(response.into_body(), MAX_BODY).await {
         Ok(body) => {
-            ENTRIES.lock().unwrap().insert(key.to_string(), Entry { at: Instant::now(), body: body.clone() });
+            keep(&mut ENTRIES.lock().unwrap(), key, Entry { at: Instant::now(), body: body.clone() }, MAX_ENTRIES);
             json(body, max_age)
         }
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "response too large").into_response(),
@@ -152,6 +166,22 @@ mod tests {
             response.headers().get(header::CACHE_CONTROL).unwrap(),
             "private, max-age=120, stale-while-revalidate=86400"
         );
+    }
+
+    #[test]
+    fn keeps_at_most_the_limit_and_drops_the_oldest() {
+        let start = Instant::now();
+        let mut entries = HashMap::new();
+        let entry = |seconds: u64| Entry { at: start + Duration::from_secs(seconds), body: Bytes::new() };
+        keep(&mut entries, "a", entry(1), 2);
+        keep(&mut entries, "b", entry(2), 2);
+        keep(&mut entries, "c", entry(3), 2);
+        assert_eq!(entries.len(), 2);
+        assert!(!entries.contains_key("a"));
+        // Refreshing a key replaces it instead of adding one.
+        keep(&mut entries, "b", entry(4), 2);
+        assert_eq!(entries.len(), 2);
+        assert!(entries.contains_key("b") && entries.contains_key("c"));
     }
 
     #[test]
