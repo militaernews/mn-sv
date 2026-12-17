@@ -124,8 +124,7 @@
 		margin: 0 auto;
 		overflow: hidden;
 		border-radius: 50%;
-		border: 1px solid var(--line);
-		background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+		background: url('/img/radar.svg') center / cover no-repeat;
 	}
 	.gift-radar .sweep {
 		position: absolute;
@@ -143,7 +142,7 @@
 		z-index: 1;
 		display: grid;
 		place-items: center;
-		color: var(--accent);
+		color: #eaf7ff;
 	}
 	.gift-check {
 		position: absolute;

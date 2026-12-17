@@ -150,8 +150,7 @@
 		margin: 0 auto;
 		overflow: hidden;
 		border-radius: 50%;
-		border: 1px solid var(--line);
-		background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+		background: url('/img/radar.svg') center / cover no-repeat;
 	}
 	.welcome-radar .sweep {
 		position: absolute;
@@ -169,7 +168,7 @@
 		z-index: 1;
 		display: grid;
 		place-items: center;
-		color: var(--accent);
+		color: #eaf7ff;
 		animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
 	}
 	.spark {

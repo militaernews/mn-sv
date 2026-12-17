@@ -30,6 +30,10 @@ def main() -> None:
                 shutil.copyfile(path, static / "img" / f"{name}-social.svg")
     shutil.copyfile(HERE / "logos" / "mn" / "logo.svg", static / "icon.svg")
     print(static / "icon.svg")
+    # The bare radar, used as the background of the gift and invite page circles.
+    radar = generator.svg(512, 512, generator.radar(256, 256, 254))
+    (static / "img" / "radar.svg").write_text(radar, encoding="utf-8")
+    print(static / "img" / "radar.svg")
 
 
 if __name__ == "__main__":
