@@ -12,7 +12,7 @@ afterEach(() => {
 
 function signedInitData(userId = 42, overrides: Record<string, string> = {}) {
 	const params = new URLSearchParams({
-		auth_date: '1',
+		auth_date: String(Math.floor(Date.now() / 1000)),
 		user: JSON.stringify({ id: userId, first_name: 'A' }),
 		...overrides
 	});
@@ -38,6 +38,15 @@ describe('Telegram server auth', () => {
 		expect(verifyTelegram(tampered)).toBeNull();
 		expect(verifyTelegram('')).toBeNull();
 		expect(verifyTelegram('hash=deadbeef')).toBeNull();
+	});
+
+	test('refuses launch data older than a day', () => {
+		process.env.TELEGRAM_BOT_TOKEN = token;
+		const old = String(Math.floor(Date.now() / 1000) - 2 * 86_400);
+		expect(verifyTelegram(signedInitData(42, { auth_date: old }))).toBeNull();
+		expect(verifyTelegram(signedInitData(42, { auth_date: 'soon' }))).toBeNull();
+		const recent = String(Math.floor(Date.now() / 1000) - 3_600);
+		expect(verifyTelegram(signedInitData(42, { auth_date: recent }))).toBe(42);
 	});
 
 	test('requires a bot token', () => {

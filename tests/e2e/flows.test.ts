@@ -86,7 +86,7 @@ const sessionCookie = (uid: number, username = 'tester') => {
 
 function signedInitData(uid: number) {
 	const params = new URLSearchParams({
-		auth_date: '1',
+		auth_date: String(Math.floor(Date.now() / 1000)),
 		user: JSON.stringify({ id: uid, first_name: 'Tester', username: 'tester' })
 	});
 	const check = [...params.entries()]

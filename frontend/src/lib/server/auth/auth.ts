@@ -1,6 +1,7 @@
 /** Signed cookie sessions for the site's Google and Telegram logins. No database required. */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
+import { sameDigest } from './tg.js';
 
 export const SESSION_COOKIE = 'mn-session';
 export const STATE_COOKIE = 'mn-oauth-state';
@@ -143,7 +144,7 @@ export function verifyTelegramLogin(
 	// Login Widget uses SHA256(bot token) as the HMAC key (WebApp init data uses a different one).
 	const secret = createHash('sha256').update(token).digest();
 	const expected = createHmac('sha256', secret).update(data).digest('hex');
-	if (expected !== hash) return null;
+	if (!sameDigest(expected, hash)) return null;
 	const id = params.get('id');
 	if (!id || !/^\d+$/.test(id)) return null;
 	// A signed payload is a bearer credential: refuse stale ones (a day is
