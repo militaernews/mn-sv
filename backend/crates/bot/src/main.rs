@@ -10,6 +10,26 @@ use serde_json::{json, Value};
 
 const STAR_PRICES: [(&str, i64); 2] = [("pro", 200), ("max", 900)];
 
+/// The next step of the /shorten dialogue: the draft holds nothing (just
+/// started), an empty string (waiting for the URL) or the URL (waiting for the
+/// title).
+#[derive(Debug, PartialEq)]
+enum FwdStep {
+    AskUrl,
+    NotUrl,
+    AskTitle(String),
+    Create { target: String, title: String },
+}
+
+fn fwd_step(draft: Option<&str>, text: &str) -> FwdStep {
+    match draft {
+        None => FwdStep::AskUrl,
+        Some("") if text.trim().starts_with("http") => FwdStep::AskTitle(text.trim().to_string()),
+        Some("") => FwdStep::NotUrl,
+        Some(target) => FwdStep::Create { target: target.to_string(), title: text.trim().to_string() },
+    }
+}
+
 struct Bot {
     api: String,
     client: reqwest::Client,
@@ -123,27 +143,25 @@ impl Bot {
         Ok(value)
     }
 
-    async fn handle_fwd(&self, chat: i64, target: Option<&str>, text: &str) {
-        let draft = target.map(str::to_string);
-        match draft {
-            None => {
+    async fn handle_fwd(&self, chat: i64, draft: Option<&str>, text: &str) {
+        match fwd_step(draft, text) {
+            FwdStep::AskUrl => {
                 if let Ok(mut drafts) = self.drafts.lock() { drafts.insert(chat, String::new()); }
                 let _ = self.reply(chat, "Send me the URL you want to shorten.", None).await;
             }
-            Some(target) if target.is_empty() => {
-                if !text.starts_with("http") {
-                    let _ = self.reply(chat, "That is not a URL. Send a link starting with http.", None).await;
-                    return;
-                }
-                if let Ok(mut drafts) = self.drafts.lock() { drafts.insert(chat, target.to_string()); }
+            FwdStep::NotUrl => {
+                let _ = self.reply(chat, "That is not a URL. Send a link starting with http.", None).await;
+            }
+            FwdStep::AskTitle(target) => {
+                if let Ok(mut drafts) = self.drafts.lock() { drafts.insert(chat, target); }
                 let _ = self.reply(chat, "Now send the title for this link.", None).await;
             }
-            Some(target) => {
+            FwdStep::Create { target, title } => {
                 if let Ok(mut drafts) = self.drafts.lock() { drafts.remove(&chat); }
                 match self.data("/fwd/links", Some(json!({
                     "author": format!("tg:{chat}"),
                     "target": target,
-                    "title": text.trim()
+                    "title": title
                 }))).await {
                     Ok(link) => {
                         let short = format!("{}/{}", self.fwd_base, link.get("id").cloned().unwrap_or(Value::Null));
@@ -305,6 +323,26 @@ impl Bot {
         );
         let body: Value = self.client.get(&url).send().await?.error_for_status()?.json().await?;
         Ok(body.get("result").and_then(Value::as_array).cloned().unwrap_or_default())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_shorten_dialogue_keeps_the_url_for_the_title() {
+        assert_eq!(fwd_step(None, ""), FwdStep::AskUrl);
+        assert_eq!(fwd_step(Some(""), "not a link"), FwdStep::NotUrl);
+        // The URL the user sent is what the next step needs, not the empty draft.
+        let FwdStep::AskTitle(url) = fwd_step(Some(""), " https://example.org/a ") else {
+            panic!("expected the title question");
+        };
+        assert_eq!(url, "https://example.org/a");
+        assert_eq!(
+            fwd_step(Some(&url), " My link "),
+            FwdStep::Create { target: "https://example.org/a".into(), title: "My link".into() }
+        );
     }
 }
 
