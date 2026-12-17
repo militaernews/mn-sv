@@ -28,4 +28,14 @@ describe('viz channel usernames', () => {
 		expect(hit.origin?.channel_username).toBe('NYX_Memes');
 		expect(hit.backup).toBeNull();
 	});
+
+	test('returns the hits untouched when no usernames are known', () => {
+		const hits = [{ thumb_url: '/t.webp', score: 1, origin: link(-1001482614635), backup: null }];
+		expect(hitsWithUsernames(hits, new Map())).toBe(hits);
+	});
+
+	test('keeps the original link when its channel is not in the list', () => {
+		const original = link(-1009999999999);
+		expect(withUsername(original, names)).toBe(original);
+	});
 });

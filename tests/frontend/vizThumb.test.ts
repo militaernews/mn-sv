@@ -13,6 +13,15 @@ describe('viz thumbnails', () => {
 		expect(proxyThumbUrl('')).toBe('');
 	});
 
+	test('keeps URLs it cannot parse and accepts another base', () => {
+		expect(proxyThumbUrl('not a url')).toBe('not a url');
+		expect(proxyThumbUrl('https://backend.internal:8443/thumbs/abc.webp', '/x')).toBe(
+			'/x/api/thumbs/abc.webp'
+		);
+		// No thumbnail key in the path: nothing to proxy.
+		expect(proxyThumbUrl('https://backend.internal/')).toBe('https://backend.internal/');
+	});
+
 	test('drops repeated results so the keyed result grid cannot crash', () => {
 		const hit = (thumb_url: string, score: number) => ({
 			thumb_url,

@@ -17,6 +17,7 @@
 		"test:frontend": "bun --smol run i18n:compile && bun --smol test tests/frontend",
 		"test:server": "bun --smol run i18n:compile && bun --smol test tests/server",
 		"test:litfass": "bun --smol test litfass/src",
+		"test:coverage": "bun --smol run i18n:compile && bun --smol test --coverage tests/frontend tests/server litfass/src",
 		"test:litfass:py": "cd litfass/python && python3 -m pytest -q && cd ../server && python3 -m pytest -q",
 		"test:e2e": "bun --smol test tests/e2e/site.test.ts && bun --smol test tests/e2e/flows.test.ts",
 		"logos": "python3 brand/build.py && bun --smol brand/render-icons.ts",

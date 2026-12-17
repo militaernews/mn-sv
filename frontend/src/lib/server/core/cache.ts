@@ -60,9 +60,9 @@ export async function cached<T>(
 function refresh<T>(key: string, load: () => Promise<T>, staleMs: number): Promise<T> {
 	const pending = load()
 		.then((value) => {
-			if (entries.size >= MAX_ENTRIES && !entries.has(key))
-				entries.delete(entries.keys().next().value!);
 			entries.set(key, { value, at: Date.now() });
+			// Keep the map bounded: drop the oldest entries past the cap.
+			while (entries.size > MAX_ENTRIES) entries.delete(entries.keys().next().value!);
 			return value;
 		})
 		.catch((error: unknown) => {

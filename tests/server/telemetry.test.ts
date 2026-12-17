@@ -79,6 +79,41 @@ describe('telemetry and invite API client', () => {
 	});
 });
 
+describe('telemetry helpers', () => {
+	test('loginDetail names the identity behind a sign-in', async () => {
+		const { loginDetail } = await import('#lib/server/telemetry/telemetry.js');
+		expect(loginDetail({ provider: 'telegram', sub: '42', name: 'Ada' })).toEqual({
+			subject: 'tg:42',
+			name: 'Ada',
+			provider: 'telegram'
+		});
+		expect(
+			loginDetail({ provider: 'google', sub: 'x', name: 'Ada', email: ' Ada@Example.org ' })
+		).toMatchObject({ subject: 'email:ada@example.org', provider: 'google' });
+	});
+
+	test('readAdminTelemetry merges the MCP counters with the recorded events', async () => {
+		process.env.API_BASE_URL = 'http://data.test';
+		mockApi({
+			total: 2,
+			series: [],
+			byKind: [
+				['mcp_call', 5],
+				['mcp_export', 1],
+				['app_open', 9]
+			],
+			byRole: [],
+			byTarget: [],
+			recent: []
+		});
+		const { readAdminTelemetry } = await import('#lib/server/telemetry/telemetry.js');
+		const telemetry = await readAdminTelemetry(7);
+		expect(calls[0].url).toBe('http://data.test/telemetry?days=7');
+		expect(telemetry.total).toBe(2);
+		expect(telemetry.mcp).toEqual({ calls: 5, exports: 1 });
+	});
+});
+
 // Restore globals for other test files in the same process.
 const { afterAll } = await import('bun:test');
 afterAll(() => {

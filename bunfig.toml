@@ -1,5 +1,7 @@
 [test]
 preload = ["./tests/setup.ts"]
+# Generated Paraglide messages would otherwise dominate the coverage report.
+coveragePathIgnorePatterns = ["frontend/src/lib/paraglide/**"]
 
 [fmt]
 # The house style, applied by bun fmt (see AGENTS.md).

@@ -414,6 +414,15 @@ describe('site routes', () => {
 		}
 	});
 
+	test('the interface offers Ukrainian and the login page has its radar emblem', async () => {
+		const settings = await (await request('/settings')).text();
+		expect(settings).toContain('Українська');
+		const login = await (await request('/login')).text();
+		expect(login).toContain('login-emblem');
+		const about = await (await request('/about')).text();
+		expect(about).toContain('reach-panel');
+	});
+
 	test('docs pages render with navigation and old slugs redirect', async () => {
 		const plans = await (await request('/docs/plans')).text();
 		expect(plans).toContain('60 calls');
