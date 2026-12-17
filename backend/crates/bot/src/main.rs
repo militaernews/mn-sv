@@ -72,6 +72,14 @@ impl Bot {
         json!({"inline_keyboard": [[{"text": label, "url": url}]]})
     }
 
+    /// One sign-in message: the in-Telegram app first, the browser login below.
+    fn login_keyboard(&self, webapp_label: &str, browser: &str) -> Value {
+        json!({"inline_keyboard": [
+            [{"text": webapp_label, "web_app": {"url": format!("{}/auth/webapp", self.site)}}],
+            [{"text": "🌐 Log in on the website", "url": browser}]
+        ]})
+    }
+
     /// A 30-day pass the site redeems at /stars/activate (exp in seconds).
     fn activation_token(&self, uid: i64, plan: &str) -> String {
         let exp = chrono::Utc::now().timestamp() + 30 * 86400;
@@ -219,15 +227,12 @@ impl Bot {
         let browser = format!("{}/auth/telegram/callback?{query}", self.site);
         if arg == "login" || arg == "webapp" {
             let greeting = if name.is_empty() { "Welcome back!".to_string() } else { format!("Welcome back, {name}!") };
-            self.reply(chat, &format!("{greeting} Tap below to open MilitärNews inside Telegram -- you are signed in automatically."),
-                Some(self.webapp_button("🔐 Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await?;
-            return self.reply(chat, "Prefer a browser window? This link signs you in there:",
-                Some(self.link_button("🔐 Log in on the website", &browser))).await;
+            return self.reply(chat, &format!("{greeting} Open MilitärNews below -- inside Telegram you are signed in automatically."),
+                Some(self.login_keyboard("🔐 Open MilitärNews", &browser))).await;
         }
         self.reply(chat, &format!("MilitärNews\n\nI sign you in to {site}, redeem gift codes and handle Stars passes.\n\nTap below to open the app -- inside Telegram you are signed in automatically.",
                 site = self.site),
-            Some(self.webapp_button("Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await?;
-        self.reply(chat, "Or sign in in a browser window:", Some(self.link_button("🔐 Log in on the website", &browser))).await
+            Some(self.login_keyboard("Open MilitärNews", &browser))).await
     }
 
     async fn handle_update(&self, update: &Value) {
