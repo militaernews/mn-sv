@@ -5,6 +5,8 @@ import { sameDigest } from './tg.js';
 
 export const SESSION_COOKIE = 'mn-session';
 export const STATE_COOKIE = 'mn-oauth-state';
+/** PKCE code verifier of a running Google login. */
+export const VERIFIER_COOKIE = 'mn-oauth-verifier';
 const MAX_AGE = 60 * 60 * 24 * 30;
 
 export interface AuthUser {
@@ -107,21 +109,59 @@ export function googleConfigured(): boolean {
 
 export function startGoogleLogin(cookies: Cookies): string {
 	const state = randomBytes(16).toString('hex');
+	// PKCE binds the authorization code to this browser, so a code injected
+	// from elsewhere cannot be redeemed here.
+	const verifier = randomBytes(32).toString('base64url');
 	cookies.set(STATE_COOKIE, state, cookiesOptions(600));
+	cookies.set(VERIFIER_COOKIE, verifier, cookiesOptions(600));
 	const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
 	url.searchParams.set('client_id', process.env.GOOGLE_CLIENT_ID!);
 	url.searchParams.set('redirect_uri', process.env.GOOGLE_REDIRECT_URI!);
 	url.searchParams.set('response_type', 'code');
 	url.searchParams.set('scope', 'openid email profile');
 	url.searchParams.set('state', state);
+	url.searchParams.set('code_challenge', createHash('sha256').update(verifier).digest('base64url'));
+	url.searchParams.set('code_challenge_method', 'S256');
 	url.searchParams.set('prompt', 'select_account');
 	return url.toString();
 }
 
+/** Checks the OAuth state in constant time and consumes it. */
 export function verifyGoogleState(cookies: Cookies, state: string | null): boolean {
 	const expected = cookies.get(STATE_COOKIE);
 	cookies.delete(STATE_COOKIE, { path: '/' });
-	return Boolean(expected && state && expected === state);
+	return Boolean(expected && state && sameDigest(expected, state));
+}
+
+/** The PKCE verifier of the running login, consumed on read. */
+export function takeGoogleVerifier(cookies: Cookies): string | null {
+	const verifier = cookies.get(VERIFIER_COOKIE) ?? null;
+	cookies.delete(VERIFIER_COOKIE, { path: '/' });
+	return verifier;
+}
+
+/** The session identity for a Google userinfo answer. The email keys roles and
+ * grants, so it only counts when Google has verified it. */
+export function googleIdentity(
+	profile: {
+		sub?: unknown;
+		name?: unknown;
+		email?: unknown;
+		email_verified?: unknown;
+	} | null
+): Omit<AuthUser, 'exp'> | null {
+	if (!profile || typeof profile.sub !== 'string' || !profile.sub) return null;
+	const email =
+		profile.email_verified === true && typeof profile.email === 'string' && profile.email
+			? profile.email
+			: undefined;
+	const name = typeof profile.name === 'string' && profile.name ? profile.name : undefined;
+	return {
+		sub: profile.sub,
+		name: name || email || 'Google user',
+		provider: 'google',
+		...(email ? { email } : {})
+	};
 }
 
 /** How old a signed login payload may be before it is refused, in seconds. */

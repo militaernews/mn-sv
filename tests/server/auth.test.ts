@@ -128,3 +128,47 @@ test('telegram logins keep a valid username in the session', async () => {
 	expect(bad && 'username' in bad).toBe(false);
 	delete process.env.SESSION_SECRET;
 });
+
+test('Google logins use PKCE and a state that is consumed once', async () => {
+	const { createHash } = await import('node:crypto');
+	const { startGoogleLogin, takeGoogleVerifier, verifyGoogleState } =
+		await import('#lib/server/auth/auth.js');
+	process.env.GOOGLE_CLIENT_ID = 'client';
+	process.env.GOOGLE_REDIRECT_URI = 'https://site.example/auth/google/callback';
+	const store = new Map<string, string>();
+	const cookies = {
+		get: (name: string) => store.get(name),
+		set: (name: string, value: string) => void store.set(name, value),
+		delete: (name: string) => void store.delete(name)
+	};
+	const url = new URL(startGoogleLogin(cookies as never));
+	const state = url.searchParams.get('state')!;
+	expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+	const verifier = store.get('mn-oauth-verifier')!;
+	expect(url.searchParams.get('code_challenge')).toBe(
+		createHash('sha256').update(verifier).digest('base64url')
+	);
+	expect(verifyGoogleState(cookies as never, 'wrong')).toBe(false);
+	// A failed check still consumes the state.
+	expect(verifyGoogleState(cookies as never, state)).toBe(false);
+	expect(takeGoogleVerifier(cookies as never)).toBe(verifier);
+	expect(takeGoogleVerifier(cookies as never)).toBeNull();
+	delete process.env.GOOGLE_CLIENT_ID;
+	delete process.env.GOOGLE_REDIRECT_URI;
+});
+
+test('a Google email only counts once Google has verified it', async () => {
+	const { googleIdentity } = await import('#lib/server/auth/auth.js');
+	expect(
+		googleIdentity({ sub: '1', name: 'Ana', email: 'ana@example.com', email_verified: true })
+	).toEqual({ sub: '1', name: 'Ana', provider: 'google', email: 'ana@example.com' });
+	// An unverified address could belong to someone else, e.g. an admin.
+	expect(googleIdentity({ sub: '2', email: 'admin@example.com', email_verified: false })).toEqual({
+		sub: '2',
+		name: 'Google user',
+		provider: 'google'
+	});
+	expect(googleIdentity({ sub: '3', email: 'admin@example.com' })?.email).toBeUndefined();
+	expect(googleIdentity({ email: 'a@example.com', email_verified: true })).toBeNull();
+	expect(googleIdentity(null)).toBeNull();
+});
