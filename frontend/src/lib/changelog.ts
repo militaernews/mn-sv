@@ -91,6 +91,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The about page shows its reach and channel-report numbers in one dark radar panel: three big figures on top, the report below as a compact row'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The login page got an animated radar emblem around the logo - with a stronger sweep, glow and pulsing rings when it is opened inside Telegram'
 			}
 		]
 	},

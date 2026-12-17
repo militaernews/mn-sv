@@ -6,6 +6,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { prefs } from '#lib/prefs.svelte.js';
 	import { viewer } from '#lib/viewer.svelte.js';
 	import type { PageData } from './$types';
 
@@ -84,16 +85,29 @@
 
 {#key localeState.value}
 	<SeoHead title={m.loginTitle()} description={m.loginLead()} path="/login" />
-	<main class="mx-auto flex w-full max-w-md flex-col px-4 py-10 sm:py-16">
-		<div class="login-card">
+	<main class="login-page mx-auto flex w-full max-w-md flex-col px-4 py-10 sm:py-16">
+		{#if prefs.telegram}
+			<div class="login-aurora" aria-hidden="true">
+				<span></span>
+				<span></span>
+			</div>
+		{/if}
+		<div class="login-card" class:is-tg={prefs.telegram}>
 			<div class="flex flex-col items-center text-center">
-				<img
-					src="/img/channels/MilitaerNews.webp"
-					alt=""
-					width="64"
-					height="64"
-					class="size-16 rounded-full object-cover shadow-lg"
-				/>
+				<div class="login-emblem" class:is-tg={prefs.telegram}>
+					<span class="emblem-sweep" aria-hidden="true"></span>
+					<span class="emblem-ring" aria-hidden="true"></span>
+					<span class="emblem-ring is-outer" aria-hidden="true"></span>
+					<span class="emblem-pulse" aria-hidden="true"></span>
+					<span class="emblem-blip" aria-hidden="true"></span>
+					<img
+						src="/img/channels/MilitaerNews.webp"
+						alt=""
+						width="64"
+						height="64"
+						class="emblem-logo"
+					/>
+				</div>
 				<h1 class="mt-4 text-2xl font-extrabold text-[var(--strong)]">{m.loginTitle()}</h1>
 				<p class="mt-1.5 text-sm text-[var(--muted)]">{m.loginLead()}</p>
 			</div>
@@ -188,12 +202,206 @@
 {/key}
 
 <style>
+	.login-page {
+		position: relative;
+	}
+	.login-aurora {
+		position: absolute;
+		inset: -2rem -1rem auto;
+		height: 22rem;
+		overflow: hidden;
+		pointer-events: none;
+	}
+	.login-aurora span {
+		position: absolute;
+		border-radius: 999px;
+		filter: blur(64px);
+		opacity: 0.28;
+		animation: aurora-drift 16s ease-in-out infinite alternate;
+	}
+	.login-aurora span:first-child {
+		top: -3rem;
+		left: -3rem;
+		width: 16rem;
+		height: 16rem;
+		background: #24a1de;
+	}
+	.login-aurora span:last-child {
+		top: 3rem;
+		right: -2rem;
+		width: 14rem;
+		height: 14rem;
+		background: color-mix(in srgb, #24a1de 55%, #7b5cff);
+		animation-delay: -8s;
+	}
+	@keyframes aurora-drift {
+		to {
+			transform: translate3d(2rem, 2rem, 0) scale(1.18);
+		}
+	}
 	.login-card {
+		position: relative;
+		z-index: 1;
 		border-radius: 1.5rem;
 		border: 1px solid var(--line);
 		background: var(--card);
 		padding: 1.75rem 1.5rem;
 		box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.35);
+		animation: login-card-in 650ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+	}
+	.login-card.is-tg {
+		border-color: color-mix(in srgb, #24a1de 40%, var(--line));
+		box-shadow:
+			0 24px 70px -40px #24a1de,
+			0 10px 30px -18px rgb(0 0 0 / 0.35);
+	}
+	.login-card > * {
+		animation: login-item-in 550ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+	}
+	.login-card > :nth-child(1) {
+		animation-delay: 80ms;
+	}
+	.login-card > :nth-child(2) {
+		animation-delay: 150ms;
+	}
+	.login-card > :nth-child(3) {
+		animation-delay: 220ms;
+	}
+	.login-card > :nth-child(4) {
+		animation-delay: 290ms;
+	}
+	@keyframes login-card-in {
+		from {
+			opacity: 0;
+			transform: translateY(16px) scale(0.985);
+		}
+	}
+	@keyframes login-item-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+	.login-emblem {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 7rem;
+		height: 7rem;
+	}
+	.login-emblem.is-tg {
+		width: 8rem;
+		height: 8rem;
+	}
+	.emblem-logo {
+		position: relative;
+		z-index: 2;
+		width: 4rem;
+		height: 4rem;
+		border-radius: 999px;
+		object-fit: cover;
+		box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.55);
+		animation: emblem-pop 700ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both 120ms;
+	}
+	.login-emblem.is-tg .emblem-logo {
+		width: 4.5rem;
+		height: 4.5rem;
+	}
+	.emblem-ring,
+	.emblem-sweep,
+	.emblem-pulse,
+	.emblem-blip {
+		position: absolute;
+		border-radius: 999px;
+	}
+	.emblem-ring {
+		inset: 0.8rem;
+		border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+		animation: emblem-spin 26s linear infinite;
+	}
+	.emblem-ring.is-outer {
+		inset: 0;
+		border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+		animation-direction: reverse;
+		animation-duration: 44s;
+	}
+	.emblem-sweep {
+		inset: 0.8rem;
+		background: conic-gradient(
+			from 0deg,
+			transparent 0deg 290deg,
+			color-mix(in srgb, var(--accent) 25%, transparent) 360deg
+		);
+		mask: radial-gradient(circle, transparent 42%, #000 43%);
+		-webkit-mask: radial-gradient(circle, transparent 42%, #000 43%);
+		animation: emblem-spin 7s linear infinite;
+		opacity: 0.55;
+	}
+	.emblem-pulse {
+		inset: 1.6rem;
+		border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+		animation: emblem-ping 3.2s ease-out infinite;
+	}
+	.emblem-blip {
+		inset: 0;
+		animation: emblem-spin 9s linear infinite;
+	}
+	.emblem-blip::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 50%;
+		width: 0.4rem;
+		height: 0.4rem;
+		margin-left: -0.2rem;
+		border-radius: 999px;
+		background: var(--accent);
+		box-shadow: 0 0 10px var(--accent);
+	}
+	.login-emblem.is-tg .emblem-ring {
+		border-color: color-mix(in srgb, #24a1de 55%, transparent);
+		animation-duration: 18s;
+	}
+	.login-emblem.is-tg .emblem-ring.is-outer {
+		border-color: color-mix(in srgb, #24a1de 22%, transparent);
+	}
+	.login-emblem.is-tg .emblem-sweep {
+		background: conic-gradient(
+			from 0deg,
+			transparent 0deg 280deg,
+			color-mix(in srgb, #24a1de 40%, transparent) 360deg
+		);
+		animation-duration: 4s;
+		opacity: 0.9;
+	}
+	.login-emblem.is-tg .emblem-pulse {
+		border-color: color-mix(in srgb, #24a1de 65%, transparent);
+		animation-duration: 2.2s;
+	}
+	.login-emblem.is-tg .emblem-blip::after {
+		background: #24a1de;
+		box-shadow: 0 0 12px #24a1de;
+	}
+	@keyframes emblem-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@keyframes emblem-pop {
+		from {
+			opacity: 0;
+			transform: scale(0.5);
+		}
+	}
+	@keyframes emblem-ping {
+		0% {
+			transform: scale(0.9);
+			opacity: 0.9;
+		}
+		100% {
+			transform: scale(2.3);
+			opacity: 0;
+		}
 	}
 	.login-error {
 		margin-top: 1.25rem;
@@ -237,6 +445,16 @@
 	.login-telegram:hover {
 		background: #2094cc;
 	}
+	.login-card.is-tg .login-telegram {
+		animation: telegram-glow 2.8s ease-in-out infinite;
+	}
+	@keyframes telegram-glow {
+		50% {
+			box-shadow:
+				0 0 0 0.35rem color-mix(in srgb, #24a1de 14%, transparent),
+				0 8px 24px -8px #24a1de;
+		}
+	}
 	.login-google {
 		border: 1px solid var(--line);
 		background: var(--card);
@@ -246,6 +464,8 @@
 		border-color: var(--accent);
 	}
 	.login-waiting {
+		position: relative;
+		overflow: hidden;
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -253,6 +473,25 @@
 		border: 1px solid color-mix(in srgb, #24a1de 45%, var(--line));
 		background: color-mix(in srgb, #24a1de 8%, var(--card));
 		padding: 0.75rem 0.875rem;
+	}
+	.login-waiting::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			100deg,
+			transparent 30%,
+			color-mix(in srgb, #24a1de 20%, transparent) 50%,
+			transparent 70%
+		);
+		transform: translateX(-100%);
+		animation: waiting-scan 2.6s ease-in-out infinite;
+		pointer-events: none;
+	}
+	@keyframes waiting-scan {
+		to {
+			transform: translateX(100%);
+		}
 	}
 	.login-cancel {
 		flex-shrink: 0;
@@ -304,6 +543,18 @@
 		}
 		.login-button:hover {
 			transform: none;
+		}
+		.login-card,
+		.login-card > *,
+		.emblem-logo,
+		.emblem-ring,
+		.emblem-sweep,
+		.emblem-pulse,
+		.emblem-blip,
+		.login-aurora span,
+		.login-waiting::after,
+		.login-card.is-tg .login-telegram {
+			animation: none;
 		}
 	}
 </style>
