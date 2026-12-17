@@ -197,17 +197,52 @@ fn summarise(messages: tl::enums::messages::Messages) -> Vec<Value> {
         .collect()
 }
 
-/// Copies the collector's session beside the temp dir, so the live file is
-/// never opened by two processes.
-pub fn snapshot(account: &str, session_dir: &Path) -> Result<PathBuf> {
+/// A copy of the collector's session, so the live file is never opened by two
+/// processes. The copy lives in a fresh private (0700, randomly named) temp
+/// directory: a fixed name in the shared temp dir could be created first by
+/// another local user, who could then read or redirect the login session. The
+/// directory is removed when the returned guard is dropped.
+pub fn snapshot(account: &str, session_dir: &Path) -> Result<(tempfile::TempDir, PathBuf)> {
     let source = session_dir.join(format!("collector_{account}.grammers.session"));
     if !source.exists() {
         return Err(anyhow!("no session for {account} at {}", source.display()));
     }
-    let target_dir = std::env::temp_dir().join(format!("mn-tg-mcp-{account}"));
-    std::fs::create_dir_all(&target_dir)?;
-    let target = target_dir.join("session.sqlite");
+    let mut builder = tempfile::Builder::new();
+    builder.prefix("mn-tg-mcp-");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        builder.permissions(std::fs::Permissions::from_mode(0o700));
+    }
+    let target_dir = builder.tempdir()?;
+    let target = target_dir.path().join("session.sqlite");
     std::fs::copy(&source, &target)
         .with_context(|| format!("copying {} to {}", source.display(), target.display()))?;
-    Ok(target)
+    Ok((target_dir, target))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshots_go_to_a_private_directory_that_is_removed_afterwards() {
+        let sessions = tempfile::tempdir().unwrap();
+        std::fs::write(sessions.path().join("collector_Test.grammers.session"), b"session").unwrap();
+        let (guard, copy) = snapshot("Test", sessions.path()).unwrap();
+        assert_eq!(std::fs::read(&copy).unwrap(), b"session");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(guard.path()).unwrap().permissions().mode();
+            assert_eq!(mode & 0o077, 0, "only the owner may enter the snapshot directory");
+        }
+        // A second snapshot never reuses the first one's directory.
+        let (other, _) = snapshot("Test", sessions.path()).unwrap();
+        assert_ne!(guard.path(), other.path());
+        let dir = guard.path().to_path_buf();
+        drop(guard);
+        assert!(!dir.exists());
+        assert!(snapshot("Missing", sessions.path()).is_err());
+    }
 }

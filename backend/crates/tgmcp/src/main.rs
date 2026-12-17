@@ -73,7 +73,8 @@ async fn main() -> Result<()> {
         .parse()
         .map_err(|_| anyhow!("TG_API_ID is not a number"))?;
 
-    let snapshot = telegram::snapshot(&account, &session_dir)?;
+    // `_snapshot_dir` keeps the private copy alive until the server exits.
+    let (_snapshot_dir, snapshot) = telegram::snapshot(&account, &session_dir)?;
     tracing::info!(account, snapshot = %snapshot.display(), "connecting");
     let tg = Telegram::connect(api_id, &snapshot).await?;
 
