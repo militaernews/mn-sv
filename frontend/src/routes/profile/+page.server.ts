@@ -29,10 +29,22 @@ export const load = async ({ url, cookies, locals }) => {
 		});
 	}
 
-	const session = readSession(cookies);
+	// The viewer is resolved from the same cookies; it also carries the fake
+	// signed-in viewer of local development (MN_DEV_AUTH), which has no cookie.
+	const viewer = locals.viewer;
+	const session =
+		readSession(cookies) ??
+		(viewer.signedIn && viewer.provider
+			? {
+					sub: viewer.sub ?? '',
+					name: viewer.name ?? '',
+					provider: viewer.provider,
+					email: viewer.email ?? undefined
+				}
+			: null);
 	if (!session) redirect(302, '/login?next=%2Fprofile');
 
-	const access = readAccess(cookies);
+	const access = readAccess(cookies) ?? viewer.pass;
 	const plan: string = access?.plan ?? 'free';
 	const visitorId = referralId(cookies);
 	const metered = Boolean(access) && !rightsFor(plan).has('unlimited');
