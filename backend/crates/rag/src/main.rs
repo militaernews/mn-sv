@@ -89,6 +89,16 @@ struct SearchFilters {
     language: Option<String>,
 }
 
+/// The client for the embedding model. Loading a model into memory takes a
+/// while on the first call, so the deadline is generous; without one a hung
+/// model server would block ingestion and searches for good.
+fn embed_client() -> anyhow::Result<reqwest::Client> {
+    Ok(reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(10))
+        .timeout(std::time::Duration::from_secs(300))
+        .build()?)
+}
+
 /// Chunks one text and embeds every batch, writing the points as they come.
 async fn ingest_one(app: &App, origin: Origin, text: &str) -> anyhow::Result<(usize, usize)> {
     let pieces = chunk(text, app.config.chunk_size, app.config.chunk_overlap);
@@ -296,7 +306,7 @@ async fn main() -> anyhow::Result<()> {
         Some(url) => Some(PgPoolOptions::new().max_connections(4).connect_lazy(url)?),
         None => None,
     };
-    let app = Arc::new(App { config: config.clone(), index, pool, client: reqwest::Client::new() });
+    let app = Arc::new(App { config: config.clone(), index, pool, client: embed_client()? });
     let listener = tokio::net::TcpListener::bind(config.bind).await?;
     tracing::info!(bind = %config.bind, collection = %config.qdrant_collection, "mn-rag listening");
     axum::serve(listener, router(app))
