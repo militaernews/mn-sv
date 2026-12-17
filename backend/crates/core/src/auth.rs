@@ -106,7 +106,18 @@ pub fn verify_pass(token: &str, secret: &str, allowed: &[&str]) -> Option<Pass> 
     Some(pass)
 }
 
+/// How old signed Telegram data (Mini App init data) may be, in seconds. The
+/// signature never expires on its own, so without this a leaked init string
+/// would stay a valid credential forever. A day matches the site's login check.
+pub const TELEGRAM_INIT_MAX_AGE: i64 = 86_400;
+
+/// The Telegram user id of valid, fresh Mini App init data.
 pub fn verify_telegram_init(init_data: &str, token: &str) -> Option<i64> {
+    verify_telegram_init_at(init_data, token, chrono::Utc::now().timestamp())
+}
+
+/// [`verify_telegram_init`] at a given time (unix seconds), for tests.
+pub fn verify_telegram_init_at(init_data: &str, token: &str, now: i64) -> Option<i64> {
     if token.is_empty() || init_data.is_empty() { return None; }
     let mut hash = String::new();
     let mut parts: Vec<(String, String)> = Vec::new();
@@ -122,6 +133,8 @@ pub fn verify_telegram_init(init_data: &str, token: &str) -> Option<i64> {
     let mut mac = HmacSha256::new_from_slice(&key.finalize().into_bytes()).expect("hmac");
     mac.update(check.as_bytes());
     if !constant_eq(hex::encode(mac.finalize().into_bytes()).as_bytes(), hash.as_bytes()) { return None; }
+    let auth_date: i64 = parts.iter().find(|(k, _)| k == "auth_date")?.1.parse().ok()?;
+    if (now - auth_date).abs() > TELEGRAM_INIT_MAX_AGE { return None; }
     let user_part = parts.iter().find(|(k, _)| k == "user")?.1.clone();
     let user: serde_json::Value = serde_json::from_str(&user_part).ok()?;
     match user.get("id")?.as_i64() {
@@ -130,17 +143,23 @@ pub fn verify_telegram_init(init_data: &str, token: &str) -> Option<i64> {
     }
 }
 
+fn hex_digit(byte: u8) -> Option<u8> {
+    (byte as char).to_digit(16).map(|digit| digit as u8)
+}
+
 fn urlencoding_decode(value: &str) -> String {
     let bytes = value.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut index = 0;
     while index < bytes.len() {
         match bytes[index] {
+            // Decode on bytes: slicing the str here could cut a multi-byte
+            // character and panic on crafted input such as "%aé".
             b'%' if index + 2 < bytes.len() => {
-                if let Ok(byte) = u8::from_str_radix(&value[index + 1..index + 3], 16) {
-                    out.push(byte);
-                    index += 3;
-                } else { out.push(bytes[index]); index += 1; }
+                match (hex_digit(bytes[index + 1]), hex_digit(bytes[index + 2])) {
+                    (Some(high), Some(low)) => { out.push(high << 4 | low); index += 3; }
+                    _ => { out.push(bytes[index]); index += 1; }
+                }
             }
             b'+' => { out.push(b' '); index += 1; }
             byte => { out.push(byte); index += 1; }
@@ -158,6 +177,43 @@ mod tests {
         assert!(!authorized(Some("Bearer nope"), &["right".into()]));
         assert!(authorized(Some("Bearer right"), &["right".into()]));
         assert!(!authorized(Some("Bearer "), &["".into()]));
+    }
+
+    /// Mini App init data signed like Telegram does (values are left unencoded).
+    fn signed_init(fields: &[(&str, &str)], token: &str) -> String {
+        let mut sorted: Vec<_> = fields.to_vec();
+        sorted.sort();
+        let check = sorted.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n");
+        let mut key = HmacSha256::new_from_slice(b"WebAppData").unwrap();
+        key.update(token.as_bytes());
+        let mut mac = HmacSha256::new_from_slice(&key.finalize().into_bytes()).unwrap();
+        mac.update(check.as_bytes());
+        let hash = hex::encode(mac.finalize().into_bytes());
+        let query = fields.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("&");
+        format!("{query}&hash={hash}")
+    }
+
+    #[test]
+    fn telegram_init_data_must_be_signed_and_fresh() {
+        let now = 1_700_000_000;
+        let fresh = signed_init(&[("auth_date", &now.to_string()), ("user", r#"{"id":42}"#)], "tok");
+        assert_eq!(verify_telegram_init_at(&fresh, "tok", now + 60), Some(42));
+        assert_eq!(verify_telegram_init_at(&fresh, "other", now + 60), None);
+        // A captured init string stops working after a day, and so does one dated in the future.
+        assert_eq!(verify_telegram_init_at(&fresh, "tok", now + TELEGRAM_INIT_MAX_AGE + 1), None);
+        assert_eq!(verify_telegram_init_at(&fresh, "tok", now - TELEGRAM_INIT_MAX_AGE - 1), None);
+        // Signed but without auth_date: refused.
+        let undated = signed_init(&[("user", r#"{"id":42}"#)], "tok");
+        assert_eq!(verify_telegram_init_at(&undated, "tok", now), None);
+    }
+
+    #[test]
+    fn init_data_decoding_never_panics_on_crafted_escapes() {
+        assert_eq!(urlencoding_decode("%aé"), "%aé");
+        assert_eq!(urlencoding_decode("%é1"), "%é1");
+        assert_eq!(urlencoding_decode("a%20b+c%4"), "a b c%4");
+        assert_eq!(urlencoding_decode("%7B%22id%22%3A1%7D"), r#"{"id":1}"#);
+        assert_eq!(verify_telegram_init("user=%aé&hash=%", "tok"), None);
     }
 
     #[test]
