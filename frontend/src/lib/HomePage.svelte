@@ -42,19 +42,48 @@
 		<!-- 1. The showcase: what MilitärNews is, and the way to the about page. -->
 		<header class="intro {inTg ? 'py-6' : 'py-10 sm:py-14'}">
 			<div class="hero-glow" aria-hidden="true"></div>
-			<svg class="radar" viewBox="0 0 400 400" aria-hidden="true">
-				{#each [60, 110, 160, 196] as r (r)}
-					<circle cx="200" cy="200" {r} />
-				{/each}
-				<path class="sweep" d="M200 200 L200 4 A196 196 0 0 1 339 61 Z" />
-				<circle cx="200" cy="200" r="5" class="radar-dot" />
+			<svg
+				class="radar"
+				viewBox="0 0 800 800"
+				preserveAspectRatio="xMidYMid slice"
+				aria-hidden="true"
+			>
+				<g class="grid">
+					{#each [100, 200, 300, 396] as r (r)}
+						<circle cx="400" cy="400" {r} />
+					{/each}
+					<line x1="4" y1="400" x2="796" y2="400" />
+					<line x1="400" y1="4" x2="400" y2="796" />
+					{#each [45, 135] as angle (angle)}
+						<line x1="400" y1="4" x2="400" y2="796" transform="rotate({angle} 400 400)" />
+					{/each}
+					{#each Array(36) as _, i (i)}
+						<line
+							x1="400"
+							y1="10"
+							x2="400"
+							y2={i % 3 === 0 ? 28 : 18}
+							transform="rotate({i * 10} 400 400)"
+						/>
+					{/each}
+				</g>
+				<g class="sweep">
+					<path class="beam-outer" d="M400 400 L202 57 A396 396 0 0 1 400 4 Z" />
+					<path class="beam-inner" d="M400 400 L304 16 A396 396 0 0 1 400 4 Z" />
+					<line class="beam-edge" x1="400" y1="400" x2="400" y2="4" />
+				</g>
+				<circle cx="400" cy="400" r="5" class="radar-dot" />
 				<g class="blips">
-					<circle cx="278" cy="122" r="3.5" class="blip" style="--d: 0s" />
-					<circle cx="278" cy="122" r="3.5" class="blip-ring" style="--d: 0s" />
-					<circle cx="86" cy="132" r="3" class="blip" style="--d: 2.2s" />
-					<circle cx="86" cy="132" r="3" class="blip-ring" style="--d: 2.2s" />
-					<circle cx="238" cy="318" r="3" class="blip" style="--d: 4.6s" />
-					<circle cx="238" cy="318" r="3" class="blip-ring" style="--d: 4.6s" />
+					<circle cx="556" cy="244" r="4" class="blip" style="--d: 0s" />
+					<circle cx="556" cy="244" r="4" class="blip-ring" style="--d: 0s" />
+					<circle cx="172" cy="264" r="3.5" class="blip" style="--d: 2.2s" />
+					<circle cx="172" cy="264" r="3.5" class="blip-ring" style="--d: 2.2s" />
+					<circle cx="476" cy="636" r="3.5" class="blip" style="--d: 4.6s" />
+					<circle cx="476" cy="636" r="3.5" class="blip-ring" style="--d: 4.6s" />
+					<circle cx="300" cy="520" r="3" class="blip" style="--d: 1.4s" />
+					<circle cx="300" cy="520" r="3" class="blip-ring" style="--d: 1.4s" />
+					<circle cx="620" cy="470" r="3" class="blip" style="--d: 3.4s" />
+					<circle cx="620" cy="470" r="3" class="blip-ring" style="--d: 3.4s" />
 				</g>
 			</svg>
 			<div class="intro-body">
@@ -75,10 +104,6 @@
 					<a href="/about" class="cta" use:magnetic={{ strength: 5 }}>
 						{m.uiAboutCta()}
 						<IconArrowRight class="size-4 shrink-0" aria-hidden="true" />
-					</a>
-					<a href="#tools" class="cta-quiet" use:magnetic={{ strength: 4 }}>
-						<IconLayoutGrid class="size-4 shrink-0" aria-hidden="true" />
-						{m.homeToolsJump()}
 					</a>
 				</div>
 				<dl
@@ -176,22 +201,37 @@
 	}
 	.radar {
 		position: absolute;
-		right: 0;
-		top: 50%;
-		width: min(20rem, 70vw);
-		transform: translateY(-50%);
+		inset: 0;
+		width: 100%;
+		height: 100%;
 		pointer-events: none;
 		opacity: 0.55;
 	}
-	.radar circle {
+	.radar .grid circle,
+	.radar .grid line {
 		fill: none;
 		stroke: var(--ring);
 		stroke-width: 1.5;
 	}
+	.radar .grid line {
+		stroke-width: 1;
+	}
 	.radar .sweep {
-		fill: var(--ring);
-		transform-origin: 200px 200px;
+		transform-origin: 400px 400px;
 		animation: sweep 8s linear infinite;
+	}
+	.beam-outer {
+		fill: var(--accent);
+		opacity: 0.05;
+	}
+	.beam-inner {
+		fill: var(--accent);
+		opacity: 0.08;
+	}
+	.beam-edge {
+		stroke: var(--accent);
+		stroke-width: 2;
+		opacity: 0.35;
 	}
 	.radar-dot {
 		fill: var(--accent);
@@ -209,12 +249,12 @@
 		0%,
 		100% {
 			opacity: 0.55;
-			transform-origin: 200px 200px;
+			transform-origin: 400px 400px;
 			transform: scale(1);
 		}
 		50% {
 			opacity: 1;
-			transform-origin: 200px 200px;
+			transform-origin: 400px 400px;
 			transform: scale(1.6);
 		}
 	}
@@ -282,8 +322,7 @@
 	}
 	@media (max-width: 640px) {
 		.radar {
-			opacity: 0.25;
-			right: -6rem;
+			opacity: 0.4;
 		}
 		.hero-glow {
 			opacity: 0.7;
@@ -334,8 +373,7 @@
 	.all-tile:hover :global(.all-arrow) {
 		transform: translateX(2px);
 	}
-	.cta,
-	.cta-quiet {
+	.cta {
 		position: relative;
 		overflow: hidden;
 		display: inline-flex;
@@ -350,11 +388,7 @@
 		max-width: 100%;
 		transition:
 			filter 150ms ease,
-			border-color 150ms ease,
-			color 150ms ease,
 			box-shadow 200ms ease;
-	}
-	.cta {
 		background: var(--accent);
 		color: var(--accent-ink);
 	}
@@ -379,15 +413,6 @@
 	.cta:hover::after {
 		transform: translateX(120%);
 	}
-	.cta-quiet {
-		border: 1px solid var(--line);
-		background: var(--card);
-		color: var(--strong);
-	}
-	.cta-quiet:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
 	.stat-num {
 		font-size: clamp(1.5rem, 4vw, 2rem);
 		font-weight: 900;
@@ -408,12 +433,14 @@
 		.blip,
 		.blip-ring {
 			animation: none;
+		}
+		.blip,
+		.blip-ring {
 			opacity: 0;
 		}
 		.all-tile,
 		.all-tile :global(.all-arrow),
 		.cta,
-		.cta-quiet,
 		.cta::after,
 		.cta:hover::after {
 			transition: none;

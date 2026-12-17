@@ -76,6 +76,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The docs are quieter: no random-guide button, no cards jumping on hover, and the MCP access token sits in a code block with show and copy'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The home hero radar now covers the whole width and looks like a scope, with rings, ticks, a rotating sweep and blips - and the Browse the tools button is gone'
 			}
 		]
 	},

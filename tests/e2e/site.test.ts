@@ -193,10 +193,12 @@ describe('site routes', () => {
 		}
 		const pricing = await request('/pricing?next=%2Fviz', { headers: { cookie } });
 		expect(pricing.status).toBe(200);
-		expect(await pricing.text()).toContain('requires a subscription');
+		const pricingHtml = await pricing.text();
+		expect(pricingHtml).toContain('Viz');
+		expect(pricingHtml).toContain('is part of Pro and Max');
 		// Opened directly (e.g. from the profile), it is a plain plan overview.
 		const overview = await (await request('/pricing', { headers: { cookie } })).text();
-		expect(overview).not.toContain('requires a subscription');
+		expect(overview).not.toContain('is part of Pro and Max');
 		expect(overview).toContain('Subscriptions with Telegram Stars');
 	});
 
