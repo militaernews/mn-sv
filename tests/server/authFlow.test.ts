@@ -17,6 +17,26 @@ describe('safeNext', () => {
 		expect(safeNext('/geo\nheader: value')).toBe('/');
 		expect(safeNext('/geo\rheader: value')).toBe('/');
 	});
+
+	test('refuses paths that browsers read as another host', () => {
+		// Browsers treat `\` as `/` and drop tabs, so these all mean `//evil.example`.
+		for (const value of [
+			'/\\evil.example',
+			'/\\/evil.example',
+			'/\t/evil.example',
+			'/\n/evil.example',
+			'\\\\evil.example',
+			'/%09/evil.example/..'
+		]) {
+			expect(new URL(safeNext(value), 'https://site.example').host).toBe('site.example');
+		}
+		expect(safeNext('/\\evil.example')).toBe('/');
+		expect(safeNext('/\t/evil.example')).toBe('/');
+	});
+
+	test('keeps the hash of a local path', () => {
+		expect(safeNext('/docs/x#install')).toBe('/docs/x#install');
+	});
 });
 
 describe('login errors', () => {

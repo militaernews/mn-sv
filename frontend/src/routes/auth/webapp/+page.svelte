@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeNext } from '#lib/safeNext.js';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -28,7 +29,7 @@
 				return;
 			}
 			const raw = new URLSearchParams(window.location.search).get('next') || '/profile';
-			const next = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/profile';
+			const next = safeNext(raw);
 			status = 'done';
 			await goto(next);
 		} catch {

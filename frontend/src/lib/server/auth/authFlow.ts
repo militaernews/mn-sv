@@ -4,11 +4,7 @@ import { redirect } from '@sveltejs/kit';
 import { log } from '#lib/server/core/errorLog.js';
 
 /** Only allow same-site paths as `next`; no open redirects, no external URLs. */
-export function safeNext(value: string | null | undefined): string {
-	if (!value) return '/';
-	if (!value.startsWith('/') || value.startsWith('//') || /[\r\n]/.test(value)) return '/';
-	return value;
-}
+export { safeNext } from '#lib/safeNext.js';
 
 export function loginError(code: string, next = '/'): never {
 	const id = randomUUID().slice(0, 8);

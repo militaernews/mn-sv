@@ -8,6 +8,7 @@
 	import { localeState } from '#lib/locale.svelte.js';
 	import { prefs } from '#lib/prefs.svelte.js';
 	import { viewer } from '#lib/viewer.svelte.js';
+	import { safeNext } from '#lib/safeNext.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -22,11 +23,6 @@
 	const next = $derived(safeNext(params.get('next')));
 	const botLink = $derived(`https://t.me/${data.bot.replace(/^@/, '')}?start=login`);
 	const googleLink = $derived(`/auth/google?next=${encodeURIComponent(next)}`);
-
-	/** Only same-site paths; anything else returns home. */
-	function safeNext(value: string | null) {
-		return value && value.startsWith('/') && !value.startsWith('//') ? value : '/';
-	}
 
 	const benefits = $derived([m.loginBenefitSync(), m.loginBenefitPlan(), m.loginBenefitPassword()]);
 
