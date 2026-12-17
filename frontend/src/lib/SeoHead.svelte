@@ -20,6 +20,11 @@
 
 	const canonical = $derived(SITE_URL + path);
 
+	/** Open Graph locale tags for each UI language. */
+	const OG_LOCALES: Record<string, string> = { en: 'en_US', de: 'de_DE', uk: 'uk_UA' };
+	const ogLocale = $derived(OG_LOCALES[localeState.value] ?? 'en_US');
+	const ogAlternate = $derived(localeState.value === 'de' ? 'en_US' : 'de_DE');
+
 	/** Tools with a 1200×600 social banner under /img/og. */
 	const BANNERS = new Set([
 		'newsmix',
@@ -59,8 +64,8 @@
 	<link rel="canonical" href={canonical} />
 	<meta property="og:type" content={type} />
 	<meta property="og:site_name" content="MilitärNews" />
-	<meta property="og:locale" content={localeState.value === 'de' ? 'de_DE' : 'en_US'} />
-	<meta property="og:locale:alternate" content={localeState.value === 'de' ? 'en_US' : 'de_DE'} />
+	<meta property="og:locale" content={ogLocale} />
+	<meta property="og:locale:alternate" content={ogAlternate} />
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={canonical} />

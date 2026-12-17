@@ -19,7 +19,7 @@
 	import { reveal } from './reveal.js';
 	import { groupDocs, sortDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
 	import { docLogo } from './docLogo.js';
-	import { localeState } from './locale.svelte.js';
+	import { contentLang, localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { isDark } from './prefs.svelte.js';
 	import { recentDocs } from './recentDocs.svelte.js';
@@ -27,7 +27,7 @@
 
 	let { docs, nav }: { docs: Record<'en' | 'de', Doc>; nav: DocMeta[] } = $props();
 
-	const lang = $derived(localeState.value);
+	const lang = $derived(contentLang(localeState.value));
 	const doc = $derived(docs[lang]);
 	const groups = $derived(groupDocs(nav));
 	const ordered = $derived(sortDocs(nav));

@@ -15,14 +15,14 @@
 	import { reveal } from '#lib/reveal.js';
 	import { openHref } from '#lib/navigate.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
+	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { PROJECTS, type Project } from '#lib/projects.js';
 	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
 	import { favorites } from '#lib/favorites.svelte.js';
 	import { recentTools } from '#lib/recent.svelte.js';
 	import { recentSearches } from '#lib/recentSearches.svelte.js';
 
-	const lang = $derived(localeState.value);
+	const lang = $derived(contentLang(localeState.value));
 	// Search params are unavailable while prerendering the page to a static file.
 	const initialParams = building ? new URLSearchParams() : page.url.searchParams;
 	const initialQ = initialParams.get('q') ?? '';

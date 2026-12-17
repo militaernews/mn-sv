@@ -3,7 +3,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
+	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
 	import { LAST_UPDATED } from '#lib/site.js';
 	import { LEGAL_HREF, LEGAL_LABELS, LEGAL_SLUGS, type LegalSlug } from '#lib/legal.js';
@@ -13,7 +13,7 @@
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	const slug = $derived(data.slug as LegalSlug);
-	const label = $derived(LEGAL_LABELS[slug][localeState.value]);
+	const label = $derived(LEGAL_LABELS[slug][contentLang(localeState.value)]);
 	const summary = $derived(s(`legal${slug[0].toUpperCase()}${slug.slice(1)}Summary`));
 	const notice = $derived(s('legalNotice'));
 </script>
@@ -41,7 +41,7 @@
 			use:reveal={{ y: 14, delay: 80 }}
 			class="doc mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
 		>
-			{@html data.docs[localeState.value]}
+			{@html data.docs[contentLang(localeState.value)]}
 			<p class="mt-8 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
 				{s('legalUpdated')}: {formatDate(LAST_UPDATED)}
 			</p>
@@ -59,7 +59,7 @@
 							class="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
 							aria-current={other === slug ? 'page' : undefined}
 						>
-							{LEGAL_LABELS[other][localeState.value]}
+							{LEGAL_LABELS[other][contentLang(localeState.value)]}
 							{#if other === slug}<span class="text-xs text-[var(--muted)]">•</span>{/if}
 						</a>
 					</li>

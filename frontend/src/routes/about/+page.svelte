@@ -21,7 +21,7 @@
 	import { reveal } from '#lib/reveal.js';
 	import { countup } from '#lib/countup.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
+	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { ABOUT_STORY } from '#lib/aboutStory.js';
 	import { REACH } from '#lib/reach.js';
 	import { CHANNELS } from '#lib/projects.js';
@@ -29,7 +29,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const lang = $derived(localeState.value);
+	const lang = $derived(contentLang(localeState.value));
 	let copied = $state(false);
 
 	async function copyLink() {

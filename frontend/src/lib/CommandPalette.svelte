@@ -6,7 +6,7 @@
 	import { openHref } from './navigate.js';
 	import { PROJECTS } from './projects.js';
 	import type { DocMeta } from './docsMeta.js';
-	import { localeState } from './locale.svelte.js';
+	import { contentLang, localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 
 	type Item = { kind: 'tool' | 'doc'; title: string; text: string; href: string; meta: string };
@@ -15,7 +15,7 @@
 	let q = $state('');
 	let active = $state(0);
 	let inputEl = $state<HTMLInputElement | null>(null);
-	const lang = $derived(localeState.value);
+	const lang = $derived(contentLang(localeState.value));
 	// The docs list bundles every markdown page, so it loads on first open, not with every page.
 	let docList = $state<DocMeta[]>([]);
 	let docsLoading: Promise<void> | null = null;

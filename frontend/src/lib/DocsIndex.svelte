@@ -15,7 +15,7 @@
 	import { reveal } from './reveal.js';
 	import { groupDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
 	import { docLogo } from './docLogo.js';
-	import { localeState } from './locale.svelte.js';
+	import { contentLang, localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { recentDocs } from './recentDocs.svelte.js';
 	import { recentSearches } from './recentSearches.svelte.js';
@@ -61,7 +61,7 @@
 			setTimeout(() => (copied = false), 1800);
 		} catch {}
 	}
-	const lang = $derived(localeState.value);
+	const lang = $derived(contentLang(localeState.value));
 	const groups = $derived(groupDocs(nav));
 	onMount(() => {
 		recentDocs.ensureLoaded();

@@ -8,13 +8,13 @@
 	import { magnetic } from './magnetic.js';
 	import { countup } from './countup.js';
 	import { m } from './paraglide/messages.js';
-	import { localeState } from './locale.svelte.js';
+	import { contentLang, localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
 	import { featuredFirst } from './toolGroups.js';
 	import { page } from '$app/state';
 
-	const lang = $derived(localeState.value);
+	const lang = $derived(contentLang(localeState.value));
 	const inTg = $derived(prefs.telegram);
 
 	/** The three tools most people come for; the rest keeps its catalogue order. */

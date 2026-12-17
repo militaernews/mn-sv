@@ -13,7 +13,7 @@
 	import IconUser from '~icons/lucide/user-round';
 	import IconX from '~icons/lucide/x';
 	import { m } from './paraglide/messages.js';
-	import { localeState } from './locale.svelte.js';
+	import { contentLang, localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
 	import { AUTH_FLOW, viewer } from './viewer.svelte.js';
@@ -75,7 +75,7 @@
 />
 
 {#snippet toolRow(tool: (typeof tools)[number], compact: boolean)}
-	{@const text = tool.text[localeState.value]}
+	{@const text = tool.text[contentLang(localeState.value)]}
 	<a
 		href={tool.href}
 		class="tool-row"

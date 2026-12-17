@@ -21,6 +21,8 @@
 
 	const s = (key: string) =>
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
+	/** Language names in their own language, for the language picker. */
+	const LANGUAGE_NAMES: Record<string, string> = { de: 'Deutsch', en: 'English', uk: 'Українська' };
 	// The full changelog is ~90 kB: fetch it after the page is interactive, when
 	// the two latest entries are actually needed for the card.
 	let recent = $state<Release[]>([]);
@@ -173,7 +175,7 @@
 								>{locale}</span
 							>
 							<span class="text-sm text-[var(--muted)]">
-								{locale === 'de' ? 'Deutsch' : 'English'}
+								{LANGUAGE_NAMES[locale] ?? locale}
 							</span>
 							{#if chosen}
 								<IconCheck

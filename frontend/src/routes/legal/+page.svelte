@@ -3,7 +3,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
+	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { LEGAL_HREF, LEGAL_LABELS, LEGAL_SLUGS } from '#lib/legal.js';
 
 	const s = (key: string) =>
@@ -25,7 +25,8 @@
 						href={LEGAL_HREF(slug)}
 						class="block h-full rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
 					>
-						<span class="block font-bold">{LEGAL_LABELS[slug][localeState.value]}</span>
+						<span class="block font-bold">{LEGAL_LABELS[slug][contentLang(localeState.value)]}</span
+						>
 						<span class="mt-1 block text-sm text-[var(--muted)]">
 							{s(`legal${slug[0].toUpperCase()}${slug.slice(1)}Summary`)}
 						</span>

@@ -1,18 +1,30 @@
 import { describe, expect, test } from 'bun:test';
 
-const de = JSON.parse(await Bun.file('messages/de.json').text()) as Record<string, string>;
 const en = JSON.parse(await Bun.file('messages/en.json').text()) as Record<string, string>;
+const de = JSON.parse(await Bun.file('messages/de.json').text()) as Record<string, string>;
+const uk = JSON.parse(await Bun.file('messages/uk.json').text()) as Record<string, string>;
+const translations = { de, uk };
 
 describe('translations', () => {
-	test('both languages contain the same keys', () => {
-		const deKeys = Object.keys(de).sort();
+	test('all languages contain the same keys', () => {
 		const enKeys = Object.keys(en).sort();
-		expect(deKeys).toEqual(enKeys);
+		expect(Object.keys(de).sort()).toEqual(enKeys);
+		expect(Object.keys(uk).sort()).toEqual(enKeys);
 	});
 
 	test('no translation is empty', () => {
-		for (const [key, value] of Object.entries({ ...de, ...en })) {
+		for (const [key, value] of Object.entries({ ...de, ...uk, ...en })) {
 			expect(value.trim(), `${key} must not be empty`).not.toBe('');
+		}
+	});
+
+	test('every translation keeps the same placeholders', () => {
+		const placeholders = (value: string) =>
+			[...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+		for (const [code, messages] of Object.entries(translations)) {
+			for (const [key, value] of Object.entries(messages)) {
+				expect(placeholders(value), `${code}.${key}`).toEqual(placeholders(en[key] ?? ''));
+			}
 		}
 	});
 
@@ -31,16 +43,19 @@ describe('translations', () => {
 			'webappOpenBot'
 		]) {
 			expect(de[key], `de.${key}`).toBeTruthy();
+			expect(uk[key], `uk.${key}`).toBeTruthy();
 			expect(en[key], `en.${key}`).toBeTruthy();
 		}
 	});
 
-	test('German and English texts are actually different', () => {
-		let different = 0;
-		for (const key of Object.keys(de)) {
-			if (de[key] !== en[key]) different++;
+	test('German, Ukrainian and English texts are actually different', () => {
+		for (const [code, messages] of Object.entries(translations)) {
+			let different = 0;
+			for (const key of Object.keys(messages)) {
+				if (messages[key] !== en[key]) different++;
+			}
+			expect(different, `${code} differs from en`).toBeGreaterThan(100);
 		}
-		expect(different).toBeGreaterThan(100);
 	});
 
 	test('placeholder keys for error and login flows exist', () => {
@@ -53,6 +68,7 @@ describe('translations', () => {
 			'navSettings'
 		]) {
 			expect(de[key]).toBeTruthy();
+			expect(uk[key]).toBeTruthy();
 			expect(en[key]).toBeTruthy();
 		}
 	});

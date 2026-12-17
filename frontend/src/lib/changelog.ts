@@ -81,6 +81,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The home hero radar now covers the whole width and looks like a scope, with rings, ticks, a rotating sweep and blips - and the Browse the tools button is gone'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The interface is available in Ukrainian as well, next to German and English - pick it under Settings → Language'
 			}
 		]
 	},

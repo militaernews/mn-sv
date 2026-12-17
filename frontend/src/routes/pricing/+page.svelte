@@ -8,7 +8,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
+	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { projectForPath } from '#lib/projects.js';
 	import type { PageData } from './$types';
 
@@ -25,7 +25,7 @@
 		(m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? '';
 	// A paywalled tool sent the visitor here: showcase that tool, not a bare lock.
 	const tool = $derived(data.next ? projectForPath(data.next) : undefined);
-	const lang = $derived(localeState.value);
+	const lang = $derived(contentLang(localeState.value));
 </script>
 
 {#key localeState.value}
