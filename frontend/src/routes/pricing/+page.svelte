@@ -43,7 +43,15 @@
 						class="flex items-center gap-3 border-b border-[var(--line)] bg-[var(--bg-2)] p-5"
 					>
 						{#if tool.image}
-							<img src={tool.image} alt="" class="size-11 shrink-0 rounded-xl" />
+							<img
+								src={tool.image}
+								alt=""
+								width="44"
+								height="44"
+								decoding="async"
+								loading="lazy"
+								class="size-11 shrink-0 rounded-xl"
+							/>
 						{/if}
 						<div class="min-w-0">
 							<p class="text-xs font-bold tracking-wider text-[var(--accent)] uppercase">

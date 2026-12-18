@@ -284,6 +284,7 @@
 							a.href = url;
 							a.download = 'markers.json';
 							a.click();
+							URL.revokeObjectURL(url);
 						}}
 					>
 						<FluentEmojiFloppyDisk class="size-4 shrink-0" aria-hidden="true" />
