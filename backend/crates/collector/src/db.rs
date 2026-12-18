@@ -89,6 +89,9 @@ CREATE TABLE IF NOT EXISTS mn_source_posts_daily (
     forwards INT NOT NULL,
     PRIMARY KEY (channel_id, day)
 );
+-- The overview sums a day range across every channel; the primary key starts
+-- with the channel and cannot serve that.
+CREATE INDEX IF NOT EXISTS mn_source_posts_daily_day ON mn_source_posts_daily (day);
 CREATE TABLE IF NOT EXISTS mn_post_engagement (
     channel_id BIGINT NOT NULL,
     message_id BIGINT NOT NULL,

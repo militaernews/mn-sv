@@ -31,6 +31,8 @@ create table if not exists sessions (
   user_id text not null references users(id) on delete cascade,
   expires_at timestamptz not null
 );
+-- Deleting a user cascades into their sessions; without this each delete scans the table.
+create index if not exists sessions_user_idx on sessions (user_id);
 
 create table if not exists pending_edits (
   id serial primary key,
@@ -108,8 +110,10 @@ create index if not exists posts_created_at on posts (created_at);
 -- The stats overview counts forwarded posts per feed on every range.
 create index if not exists posts_destination on posts (destination);
 -- The processor looks up the source post of every reply in the backup channel
--- by its backup message id; without this each lookup scans the whole table.
-create index if not exists posts_backup_id on posts (backup_id);
+-- by its backup message id, newest first; this also serves plain id lookups, so
+-- the single-column index it replaces is dropped.
+drop index if exists posts_backup_id;
+create index if not exists posts_backup_created on posts (backup_id, created_at desc);
 
 -- Editorial reliability assessment of a source (1 = unreliable … 5 = very
 -- reliable), with a short public reason and when it was last set.

@@ -26,9 +26,13 @@ create index if not exists mn_channel_stats_recorded_idx on mn_channel_stats (re
 create table if not exists mn_push_subscriptions (
   user_id text not null, endpoint text not null, p256dh text not null, auth text not null,
   plan text not null default 'free', created_at bigint not null, primary key (user_id, endpoint));
+-- Unsubscribing deletes by endpoint alone, which the primary key cannot serve.
+create index if not exists mn_push_subscriptions_endpoint_idx on mn_push_subscriptions (endpoint);
 create table if not exists mn_gift_codes (
   code text primary key, kind text not null, days integer not null default 1,
   created_at bigint not null, redeemed_by text, redeemed_at bigint);
+-- The account page lists the gifts a user redeemed.
+create index if not exists mn_gift_codes_redeemed_idx on mn_gift_codes (redeemed_by);
 create table if not exists mn_rewards (
   uid bigint not null, kind text not null, granted_at bigint not null, primary key (uid, kind));
 create table if not exists mn_roles (
