@@ -165,8 +165,7 @@ impl Effects for Runtime {
     }
 
     async fn replied(&self, backup: i32) -> Option<Replied> {
-        let (channel, message) = crate::db::backup_post(&self.app.db, backup).await.ok().flatten()?;
-        let post = crate::db::source_post(&self.app.db, channel, message).await.ok().flatten()?;
+        let post = crate::db::backup_delivery(&self.app.db, backup).await.ok().flatten()?;
         let destination = post
             .destination
             .map(|destination| Posted { destination: Some(destination), message_id: post.message_id });
@@ -278,10 +277,8 @@ impl Effects for Runtime {
         self.app.settings.giveaway_destination
     }
 
-    async fn giveaway_posted(&self, source: i64, message: i32, destination: i64) -> bool {
-        self.existing_post(source, message)
-            .await
-            .is_some_and(|post| post.destination == Some(destination))
+    fn giveaway_posted(&self, existing: Option<&Posted>, destination: i64) -> bool {
+        existing.is_some_and(|post| post.destination == Some(destination))
     }
 
     async fn forward_giveaway(&self, backup: i32, destination: i64) -> Result<i32> {

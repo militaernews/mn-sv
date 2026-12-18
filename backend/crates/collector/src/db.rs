@@ -230,19 +230,21 @@ pub async fn source_flags(db: &Db) -> Result<HashMap<i64, (bool, bool, Option<i6
         .collect()
 }
 
-/// The backup message id of an already recorded source post.
-pub async fn backup_id(db: &Db, chat_id: i64, message_id: i32) -> Result<Option<i32>> {
-    let row = sqlx::query(
-        "SELECT backup_id::int AS backup_id FROM posts WHERE source_channel_id = $1 AND source_message_id = $2",
+/// The backup message ids of already recorded source posts, keyed by source message id.
+/// One query for a whole album instead of one per part.
+pub async fn backup_ids(db: &Db, chat_id: i64, message_ids: &[i32]) -> Result<HashMap<i32, i32>> {
+    if message_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let rows = sqlx::query(
+        "SELECT source_message_id AS id, backup_id::int AS backup_id FROM posts
+         WHERE source_channel_id = $1 AND source_message_id = ANY($2) AND backup_id IS NOT NULL",
     )
     .bind(chat_id)
-    .bind(message_id)
-    .fetch_optional(db)
+    .bind(message_ids)
+    .fetch_all(db)
     .await?;
-    Ok(match row {
-        Some(row) => row.try_get("backup_id")?,
-        None => None,
-    })
+    rows.iter().map(|row| Ok((row.try_get("id")?, row.try_get("backup_id")?))).collect()
 }
 
 /// A collected post, backed up but not routed yet (`destination` NULL; the processor fills it in).
@@ -254,13 +256,24 @@ pub struct NewPost<'a> {
     pub text: Option<&'a str>,
 }
 
-/// Same statement as `set_post` of the Python bot: a post with a real destination is never overwritten.
-pub async fn record_post(db: &Db, post: &NewPost<'_>) -> Result<()> {
+/// Records several forwarded posts in one statement (the same conflict rules as
+/// [`record_post`], applied per row).
+pub async fn record_posts(db: &Db, posts: &[NewPost<'_>]) -> Result<()> {
+    if posts.is_empty() {
+        return Ok(());
+    }
+    let chat: Vec<i64> = posts.iter().map(|p| p.chat_id).collect();
+    let message: Vec<i32> = posts.iter().map(|p| p.message_id).collect();
+    let backup: Vec<i32> = posts.iter().map(|p| p.backup_id).collect();
+    let reply: Vec<Option<i32>> = posts.iter().map(|p| p.reply_id).collect();
+    let text: Vec<Option<&str>> = posts.iter().map(|p| p.text).collect();
     sqlx::query(
         "INSERT INTO posts
            (destination, message_id, source_channel_id, source_message_id,
             backup_id, reply_id, message_text, file_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         SELECT NULL, p.backup_id, p.chat_id, p.message_id, p.backup_id, p.reply_id, p.text, NULL
+         FROM unnest($1::bigint[], $2::int[], $3::int[], $4::int[], $5::text[])
+             AS p(chat_id, message_id, backup_id, reply_id, text)
          ON CONFLICT (source_channel_id, source_message_id) DO UPDATE SET
              destination = EXCLUDED.destination,
              message_id = EXCLUDED.message_id,
@@ -270,14 +283,11 @@ pub async fn record_post(db: &Db, post: &NewPost<'_>) -> Result<()> {
              file_id = EXCLUDED.file_id
          WHERE posts.destination IS NULL",
     )
-    .bind(None::<i64>)
-    .bind(post.backup_id)
-    .bind(post.chat_id)
-    .bind(post.message_id)
-    .bind(post.backup_id)
-    .bind(post.reply_id)
-    .bind(post.text)
-    .bind(None::<i64>)
+    .bind(chat)
+    .bind(message)
+    .bind(backup)
+    .bind(reply)
+    .bind(text)
     .execute(db)
     .await?;
     Ok(())
@@ -986,17 +996,21 @@ pub async fn source_post(db: &Db, chat_id: i64, message_id: i32) -> Result<Optio
     })
 }
 
-/// The source message a backup message came from.
-pub async fn backup_post(db: &Db, backup_id: i32) -> Result<Option<(i64, i32)>> {
+/// The stored post a backup message came from, with where it was delivered.
+/// The backup row is the source row, so one query answers what used to take two.
+pub async fn backup_delivery(db: &Db, backup_id: i32) -> Result<Option<StoredPost>> {
     let row = sqlx::query(
-        "SELECT source_channel_id::bigint AS channel, source_message_id AS message FROM posts
+        "SELECT destination::bigint AS destination, message_id FROM posts
          WHERE backup_id = $1 ORDER BY created_at DESC LIMIT 1",
     )
     .bind(backup_id)
     .fetch_optional(db)
     .await?;
     Ok(match row {
-        Some(row) => Some((row.try_get("channel")?, row.try_get("message")?)),
+        Some(row) => Some(StoredPost {
+            destination: row.try_get("destination")?,
+            message_id: row.try_get::<Option<i32>, _>("message_id")?.map_or(0, i64::from),
+        }),
         None => None,
     })
 }

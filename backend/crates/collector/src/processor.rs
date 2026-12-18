@@ -126,35 +126,26 @@ pub trait Effects: Deliverer {
     // ── Giveaways ───────────────────────────────────────────────────────────
     /// Where giveaways go; none means the feature is off.
     fn giveaway_destination(&self) -> Option<i64>;
-    /// Whether this giveaway already went to `destination`.
-    fn giveaway_posted(
-        &self,
-        source: i64,
-        message: i32,
-        destination: i64,
-    ) -> impl Future<Output = bool>;
+    /// Whether this giveaway already went to `destination`, judged from the
+    /// stored post the caller already looked up.
+    fn giveaway_posted(&self, existing: Option<&Posted>, destination: i64) -> bool;
     /// Forward the giveaway itself to `destination`.
     fn forward_giveaway(&self, backup: i32, destination: i64) -> impl Future<Output = Result<i32>>;
 }
 
 /// Handle one backup message: decide, then post, forward or skip it.
 pub async fn process<E: Effects>(effects: &E, message: &BackupMessage) -> Outcome {
-    let source = effects.source(message.source_channel).await;
+    // The lookups are independent: run them together instead of one after another.
+    let (source, duplicate, existing) = tokio::join!(
+        effects.source(message.source_channel),
+        effects.is_duplicate(message.source_channel, message.source_message),
+        effects.existing_post(message.source_channel, message.source_message),
+    );
     let active = source.as_ref().is_some_and(|row| row.is_active);
-    let duplicate = effects
-        .is_duplicate(message.source_channel, message.source_message)
-        .await;
-    let existing = effects
-        .existing_post(message.source_channel, message.source_message)
-        .await;
     let already_posted = existing.as_ref().is_some_and(|post| post.destination.is_some());
     let giveaway_destination = effects.giveaway_destination();
     let giveaway_posted = match giveaway_destination {
-        Some(destination) => {
-            effects
-                .giveaway_posted(message.source_channel, message.source_message, destination)
-                .await
-        }
+        Some(destination) => effects.giveaway_posted(existing.as_ref(), destination),
         None => false,
     };
     let extension = match &source {
@@ -532,7 +523,7 @@ mod tests {
         fn giveaway_destination(&self) -> Option<i64> {
             self.giveaway_destination
         }
-        async fn giveaway_posted(&self, _source: i64, _message: i32, _destination: i64) -> bool {
+        fn giveaway_posted(&self, _existing: Option<&Posted>, _destination: i64) -> bool {
             self.giveaway_posted
         }
         async fn forward_giveaway(&self, backup: i32, destination: i64) -> Result<i32> {

@@ -193,12 +193,13 @@ async fn forward(app: &App, chat_id: i64, parts: Vec<Part>) {
 }
 
 async fn try_forward(app: &App, chat_id: i64, parts: Vec<Part>) -> Result<()> {
-    let mut fresh = Vec::with_capacity(parts.len());
-    for part in parts {
-        if db::backup_id(&app.db, chat_id, part.message_id).await?.is_none() {
-            fresh.push(part);
-        }
-    }
+    // One lookup for every part and reply target instead of one query per id.
+    let mut wanted: Vec<i32> = parts.iter().map(|part| part.message_id).collect();
+    wanted.extend(parts.iter().filter_map(|part| part.reply_to));
+    wanted.sort_unstable();
+    wanted.dedup();
+    let recorded = db::backup_ids(&app.db, chat_id, &wanted).await?;
+    let fresh: Vec<Part> = parts.into_iter().filter(|part| !recorded.contains_key(&part.message_id)).collect();
     if fresh.is_empty() {
         return Ok(());
     }
@@ -210,22 +211,14 @@ async fn try_forward(app: &App, chat_id: i64, parts: Vec<Part>) -> Result<()> {
     let source = app.tg.peer_ref(chat_id).await.ok_or_else(|| anyhow!("source {chat_id} has no access hash"))?;
     let ids: Vec<i32> = fresh.iter().map(|part| part.message_id).collect();
     let forwarded = retry_flood("forward", FORWARD_MAX_WAIT, || app.tg.client.forward_messages(backup, &ids, source)).await?;
-    let mut recorded = 0;
+    let mut new_posts = Vec::with_capacity(fresh.len());
     for (part, copy) in fresh.iter().zip(forwarded) {
         let Some(copy) = copy else {
             tracing::warn!(chat_id, message_id = part.message_id, "Telegram did not forward this part");
             continue;
         };
-        let reply_id = match part.reply_to {
-            Some(reply) => db::backup_id(&app.db, chat_id, reply).await?,
-            None => None,
-        };
-        db::record_post(
-            &app.db,
-            &NewPost { chat_id, message_id: part.message_id, backup_id: copy.id(), reply_id, text: part.text.as_deref() },
-        )
-        .await?;
-        recorded += 1;
+        let reply_id = part.reply_to.and_then(|reply| recorded.get(&reply).copied());
+        new_posts.push(NewPost { chat_id, message_id: part.message_id, backup_id: copy.id(), reply_id, text: part.text.as_deref() });
         if let (Some(viz), Some(pending)) = (&app.viz, &part.viz) {
             viz.offer(Job {
                 chat_id,
@@ -239,6 +232,8 @@ async fn try_forward(app: &App, chat_id: i64, parts: Vec<Part>) -> Result<()> {
             });
         }
     }
+    db::record_posts(&app.db, &new_posts).await?;
+    let recorded = new_posts.len();
     tracing::info!(chat_id, ids = ?ids, recorded, "forwarded to backup");
     if recorded > 0 {
         // An album is one post.
