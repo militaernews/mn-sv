@@ -3,12 +3,34 @@
 //! trailing hashtags and ad links, and reject blacklisted or too-short texts.
 
 use regex::Regex;
-use std::sync::LazyLock;
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
 
 /// Matches markup tags but not anchors (`<a href …>` stays).
 static HTML_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<[^a>]+>").unwrap());
 /// Trailing hashtags, e.g. " #Ukraine #War".
 static HASHTAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(\s+#\S*)*$").unwrap());
+
+/// Compiled promo and mention patterns, keyed by their regex source: the same few
+/// patterns are cleaned for every post of a source, so compile them once.
+static PATTERN_CACHE: LazyLock<Mutex<HashMap<String, Regex>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+const PATTERN_CACHE_MAX: usize = 256;
+
+fn cached_regex(source: String) -> Regex {
+    let mut cache = PATTERN_CACHE.lock().unwrap_or_else(|poison| poison.into_inner());
+    if let Some(re) = cache.get(&source) {
+        return re.clone();
+    }
+    let re = Regex::new(&source).unwrap();
+    // The cache only holds patterns of configured sources; clearing it when it
+    // grows past the cap keeps memory bounded without any eviction bookkeeping.
+    if cache.len() >= PATTERN_CACHE_MAX {
+        cache.clear();
+    }
+    cache.insert(source, re.clone());
+    re
+}
 
 /// Texts that never get forwarded (promos and paid placements).
 const BLACKLIST: [&str; 3] = ["Нічний чат, правила стандартні:", "paypal", "patreon"];
@@ -53,7 +75,7 @@ pub fn clean(text: &str, patterns: &[String], username: Option<&str>, limit: usi
             return Cleaned::Rejected(Reject::NoPatternMatch);
         }
         for pattern in &plain {
-            let re = Regex::new(&format!("(?i){}", regex::escape(pattern))).unwrap();
+            let re = cached_regex(format!("(?i){}", regex::escape(pattern)));
             out = re.replace_all(&out, "").into_owned();
         }
     }
@@ -61,7 +83,7 @@ pub fn clean(text: &str, patterns: &[String], username: Option<&str>, limit: usi
     if let Some(name) = username
         && !name.is_empty()
     {
-        let re = Regex::new(&format!("(?i)@{}$", regex::escape(name))).unwrap();
+        let re = cached_regex(format!("(?i)@{}$", regex::escape(name)));
         out = re.replace(&out, "").trim_end().to_string();
     }
     out = HASHTAG.replace(&out, "").trim_end().to_string();
