@@ -651,7 +651,8 @@ body.app-shell [data-mn-app] {
 [data-mn-app] svg text,
 [data-mn-app] .axis-label,
 [data-mn-app] .tick text {
-	font-family: 'Noto Sans', sans-serif;
+	/* HP first, so the 861 kB Noto Sans is only fetched for glyphs HP lacks. */
+	font-family: 'HP Simplified', 'Noto Sans', sans-serif;
 }
 
 /* Exported chart/map images get the same fonts, including inside cloned SVGs. */
@@ -667,7 +668,7 @@ body.app-shell [data-mn-app] {
 }
 [data-export-chart] svg text,
 [data-export-map] svg text {
-	font-family: 'Noto Sans', sans-serif;
+	font-family: 'HP Simplified', 'Noto Sans', sans-serif;
 }
 
 /* About page: slow colour flow and a gentle staggered entrance. */
