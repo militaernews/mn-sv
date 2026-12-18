@@ -15,18 +15,15 @@
 	import { locales } from '#lib/paraglide/runtime.js';
 	import { changeLocale, localeState } from '#lib/locale.svelte.js';
 	import { prefs, setTheme, THEMES, type Theme } from '#lib/prefs.svelte.js';
-	import type { Release } from '#lib/changelog.js';
 	import { viewer } from '#lib/viewer.svelte.js';
 	import { confirmsDelete, DELETE_PHRASE, passStillRuns } from '#lib/account.js';
+	import type { PageProps } from './$types';
 
 	/** Language names in their own language, for the language picker. */
 	const LANGUAGE_NAMES: Record<string, string> = { de: 'Deutsch', en: 'English', uk: 'Українська' };
-	// The full changelog is ~90 kB: fetch it after the page is interactive, when
-	// the two latest entries are actually needed for the card.
-	let recent = $state<Release[]>([]);
-	onMount(() => {
-		void import('#lib/changelog.js').then(({ CHANGELOG }) => (recent = CHANGELOG.slice(0, 2)));
-	});
+	// The two latest entries, sent with the page data (the full changelog is ~90 kB).
+	let { data }: PageProps = $props();
+	const recent = $derived(data.recent);
 	const title = $derived(m.settingsTitle());
 	const description = $derived(m.settingsDescription());
 	const ICON: Record<Theme, Component> = { system: IconMonitor, light: IconSun, dark: IconMoon };
