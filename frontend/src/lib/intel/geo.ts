@@ -113,6 +113,19 @@ export function bubbleRadius(sources: number, max: number): number {
 	return 4 + 16 * Math.sqrt(Math.max(sources, 0) / Math.max(max, 1));
 }
 
+/** English region names, built once: the constructor is not cheap and every map row asks. */
+let regionNames: Intl.DisplayNames | null | undefined;
+function englishRegionName(code: string): string | undefined {
+	if (regionNames === undefined) {
+		try {
+			regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+		} catch {
+			regionNames = null;
+		}
+	}
+	return regionNames?.of(code);
+}
+
 /**
  * Find the country shape for a stored region value. Regions are flag emoji
  * (one or more), so the first flag becomes an ISO code and then an English
@@ -123,7 +136,7 @@ export function findCountryForRegion(region: string): CountryShape | null {
 	const code = flagToCode(first) ?? (/^[A-Za-z]{2}$/.test(first) ? first.toUpperCase() : null);
 	if (code) {
 		try {
-			const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+			const name = englishRegionName(code);
 			const shape = name ? findCountry(name) : null;
 			if (shape) return shape;
 		} catch {

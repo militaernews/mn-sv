@@ -97,12 +97,17 @@
 			.slice(0, 24);
 	});
 	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
-	const when = (at: number) =>
-		at
-			? new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
-					new Date(at * 1000)
-				)
-			: '–';
+	// One formatter per locale instead of one per headline.
+	const dateFormats = new Map<string, Intl.DateTimeFormat>();
+	const when = (at: number) => {
+		if (!at) return '–';
+		let format = dateFormats.get(locale);
+		if (!format) {
+			format = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' });
+			dateFormats.set(locale, format);
+		}
+		return format.format(new Date(at * 1000));
+	};
 
 	// Refreshes itself while the tab is open, like the live dashboard it is.
 	let updates = $state(0);

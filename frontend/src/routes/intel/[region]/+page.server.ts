@@ -19,7 +19,8 @@ export const load: PageServerLoad = async ({ params }) => {
 	// Every country on earth has a page, with or without collected channels.
 	if (!isCountryCode(region)) error(404, 'Country not found');
 	const [figures, sources, points, posts] = await Promise.all([
-		overview().catch((cause) => {
+		// The same aggregate as the Intel index, so both pages share one answer.
+		cached('newsmix:overview', { ttlMs: 600_000, swr: true }, overview).catch((cause) => {
 			logError('intel country page: overview', cause, { detail: { region } });
 			return null;
 		}),

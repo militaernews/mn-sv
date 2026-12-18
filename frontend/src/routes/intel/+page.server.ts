@@ -11,6 +11,10 @@ function guarded<T>(label: string, promise: Promise<T>): Promise<T | null> {
 }
 
 /** Aggregated collection figures for the Intel map and the cross-channel stories. */
+// The page refreshes itself while open (and has a refresh button), which only
+// works when it is rendered on demand; the aggregates are cached for 10 minutes.
+export const prerender = false;
+
 export const load = async () => {
 	const [overviewData, stories] = await Promise.all([
 		guarded(

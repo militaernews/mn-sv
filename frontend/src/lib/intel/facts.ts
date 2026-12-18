@@ -545,25 +545,27 @@ export function factsOf(region: string): { key: FactKey; fact: Fact }[] {
 
 /** One fact as the reader sees it, in the page's locale. */
 export function formatFact(value: number, format: FactFormat, locale: string): string {
-	switch (format) {
-		case 'count':
-			return new Intl.NumberFormat(locale, {
-				notation: 'compact',
-				maximumFractionDigits: 1
-			}).format(value);
-		case 'money':
-			return new Intl.NumberFormat(locale, {
-				style: 'currency',
-				currency: 'USD',
-				maximumFractionDigits: 0
-			}).format(value);
-		case 'percent':
-			return new Intl.NumberFormat(locale, {
-				style: 'percent',
-				maximumFractionDigits: 1
-			}).format(value / 100);
-		case 'years':
-		case 'index':
-			return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
+	const options: Intl.NumberFormatOptions =
+		format === 'count'
+			? { notation: 'compact', maximumFractionDigits: 1 }
+			: format === 'money'
+				? { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }
+				: format === 'percent'
+					? { style: 'percent', maximumFractionDigits: 1 }
+					: { maximumFractionDigits: 1 };
+	return factFormat(locale, options).format(format === 'percent' ? value / 100 : value);
+}
+
+// Fact cards format many values per page; the formatter only depends on the
+// locale and the fixed option sets above.
+const factFormats = new Map<string, Intl.NumberFormat>();
+
+function factFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+	const key = `${locale}:${JSON.stringify(options)}`;
+	let format = factFormats.get(key);
+	if (!format) {
+		format = new Intl.NumberFormat(locale, options);
+		factFormats.set(key, format);
 	}
+	return format;
 }
