@@ -72,14 +72,28 @@ static QDRANT_HTTP: LazyLock<Option<reqwest::Client>> = LazyLock::new(|| {
     reqwest::Client::builder().timeout(std::time::Duration::from_secs(5)).build().ok()
 });
 
+/// Column types per table. The schema is fixed while the service runs, so the
+/// information_schema query runs once per table instead of once per write.
+static COLUMN_TYPES: LazyLock<std::sync::Mutex<HashMap<String, HashMap<String, String>>>> =
+    LazyLock::new(Default::default);
+
 /// sqlx sends every parameter with an explicit type, so bind values must
 /// match the target column (text does not compare to `integer`, nor assign
 /// to `timestamptz`). Read the real column types once per statement.
 async fn column_types(state: &Arc<AppState>, table: &str) -> ApiResult<HashMap<String, String>> {
+    if let Some(types) = COLUMN_TYPES.lock().unwrap().get(table) {
+        return Ok(types.clone());
+    }
     let rows = all(state,
         "select column_name::text, data_type::text from information_schema.columns where table_name=$1",
         vec![json!(table)]).await?;
-    Ok(rows.iter().map(|row| (row.get::<String, _>(0), row.get::<String, _>(1))).collect())
+    let types: HashMap<String, String> =
+        rows.iter().map(|row| (row.get::<String, _>(0), row.get::<String, _>(1))).collect();
+    // Only remember a table that exists: a missing one may still be created later.
+    if !types.is_empty() {
+        COLUMN_TYPES.lock().unwrap().insert(table.to_string(), types.clone());
+    }
+    Ok(types)
 }
 
 fn kind<'a>(types: &'a HashMap<String, String>, column: &str) -> &'a str {
@@ -559,14 +573,23 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
                             let names: Vec<String> = body["result"]["collections"].as_array()
                                 .map(|rows| rows.iter().filter_map(|row| row["name"].as_str().map(String::from)).collect())
                                 .unwrap_or_default();
+                            // One request per collection, all at once instead of one after another.
+                            let mut tasks = Vec::with_capacity(names.len());
                             for name in names {
-                                let points = match client.get(format!("{base}/collections/{name}")).send().await {
-                                    Ok(response) => match response.json::<Value>().await {
-                                        Ok(info) => info["result"]["points_count"].as_i64().unwrap_or(0),
+                                let client = client.clone();
+                                let url = format!("{base}/collections/{name}");
+                                tasks.push((name, tokio::spawn(async move {
+                                    match client.get(url).send().await {
+                                        Ok(response) => match response.json::<Value>().await {
+                                            Ok(info) => info["result"]["points_count"].as_i64().unwrap_or(0),
+                                            Err(_) => 0,
+                                        },
                                         Err(_) => 0,
-                                    },
-                                    Err(_) => 0,
-                                };
+                                    }
+                                })));
+                            }
+                            for (name, task) in tasks {
+                                let points = task.await.unwrap_or(0);
                                 collections.push(json!({"name": name, "points": points}));
                             }
                         }

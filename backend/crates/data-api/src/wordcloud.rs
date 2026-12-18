@@ -3,6 +3,8 @@
 //! once per visit. Everything degrades to the original words.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::Arc;
 
 use serde_json::{json, Value};
 use sqlx::Row;
@@ -57,30 +59,44 @@ pub fn merge(words: &[(String, i64)], known: &HashMap<String, String>) -> Vec<Va
 }
 
 /// Translate the words without a stored English yet, then return the merged rows.
-pub async fn translate(state: &AppState, words: Vec<(String, i64)>) -> Vec<Value> {
+/// The LLM is asked in the background: a slow model must not hold the response,
+/// and the next visit finds its answer stored in `mn_word_translations`.
+pub async fn translate(state: &Arc<AppState>, words: Vec<(String, i64)>) -> Vec<Value> {
     let list: Vec<String> = words.iter().map(|(word, _)| word.clone()).collect();
-    let mut known = stored(state, &list).await;
+    let known = stored(state, &list).await;
     let missing: Vec<String> = list.iter().filter(|word| !known.contains_key(*word)).cloned().collect();
-    if !missing.is_empty()
-        && let Some(llm) = &state.llm
-    {
-        let asked = llm
-            .ask(SYSTEM, &translation_prompt(&missing), |answer| {
-                let pairs = parse_translations(answer);
-                (!pairs.is_empty()).then_some(pairs)
-            })
-            .await;
-        match asked {
-            Ok((_model, pairs)) => {
-                store(state, &pairs).await;
-                for (word, english) in pairs {
-                    known.insert(word, english);
-                }
-            }
-            Err(error) => tracing::debug!(%error, "word translation skipped"),
+    if !missing.is_empty() && state.llm.is_some() {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_secs() as i64)
+            .unwrap_or(0);
+        // One background ask per minute: a burst of visits must not queue
+        // dozens of LLM calls that all spend the shared daily allowance.
+        let last = LAST_FILL.load(Ordering::Relaxed);
+        if now - last >= 60 && LAST_FILL.compare_exchange(last, now, Ordering::Relaxed, Ordering::Relaxed).is_ok() {
+            let state = Arc::clone(state);
+            tokio::spawn(async move { fill_translations(state, missing).await });
         }
     }
     merge(&words, &known)
+}
+
+/// Epoch seconds of the last background translation.
+static LAST_FILL: AtomicI64 = AtomicI64::new(0);
+
+/// Asks the LLM once for the missing words and stores the answer.
+async fn fill_translations(state: Arc<AppState>, missing: Vec<String>) {
+    let Some(llm) = &state.llm else { return };
+    let asked = llm
+        .ask(SYSTEM, &translation_prompt(&missing), |answer| {
+            let pairs = parse_translations(answer);
+            (!pairs.is_empty()).then_some(pairs)
+        })
+        .await;
+    match asked {
+        Ok((_model, pairs)) => store(&state, &pairs).await,
+        Err(error) => tracing::debug!(%error, "word translation skipped"),
+    }
 }
 
 async fn stored(state: &AppState, words: &[String]) -> HashMap<String, String> {

@@ -56,6 +56,11 @@ pub fn ttl(path: &str, query: &HashMap<String, String>) -> Option<Duration> {
         },
         // The all-channels ranking only; one channel's figures stay live.
         "/newsmix/engagement" if !query.contains_key("channelId") => minutes(10),
+        // Tokenising thousands of texts per request; the words also wait for LLM translations.
+        "/newsmix/words" => minutes(10),
+        "/newsmix/talking-points" => minutes(5),
+        // Qdrant figures for the admin view; a minute is enough to keep them current.
+        "/newsmix/collections" => minutes(1),
         _ => None,
     }
 }
