@@ -11,8 +11,9 @@
 	import { startPrefs } from '#lib/prefs.svelte.js';
 	import { startTelegram } from '#lib/telegram.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { LayoutProps } from './$types';
 
-	let { children } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// Top progress bar: grows while a navigation is in flight, snaps to the end
 	// and fades out when it lands. Kept out of the flow so nothing shifts.
@@ -106,7 +107,7 @@
 >
 
 <div class="app-content lg:pl-[var(--rail-width)]">
-	<SiteHeader />
+	<SiteHeader serverViewer={data.viewer} />
 
 	<!-- The skip link's target; focusable so keyboard users land here. -->
 	<div id="main" tabindex="-1" class="outline-none">

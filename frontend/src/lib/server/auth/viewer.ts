@@ -3,7 +3,7 @@
  * `hooks.server.ts` resolves it once per request into `locals.viewer`; pages and
  * endpoints read it from there and guard with `requireRight`/`requireSignedIn`. */
 import { error, type Cookies } from '@sveltejs/kit';
-import { ANONYMOUS, rightsFor, type Right, type Viewer } from '#lib/rights.js';
+import { ANONYMOUS, RIGHT_NAMES, rightsFor, type Right, type Viewer } from '#lib/rights.js';
 import { clearAccess, readAccessCookie, type Access } from './access.js';
 import { clearSession, readSessionCookie, renewSession, type AuthUser } from './auth.js';
 import { issueRoleAccess } from './identity.js';
@@ -80,4 +80,23 @@ export function requireRight(source: WithViewer, right: Right): Viewer {
 /** Whether the request's viewer holds `right`. */
 export function hasRight(source: WithViewer, right: Right): boolean {
 	return viewerOf(source).rights.has(right);
+}
+
+/** The viewer as the browser needs it: identity, role, named rights and pass
+ * expiry. Shared by `/api/me` and the root layout data, so the header can
+ * render the right button in its first paint. */
+export function viewerPayload(viewer: Viewer): {
+	user: { sub: string; name: string; provider: 'google' | 'telegram' } | null;
+	role: Viewer['role'];
+	rights: Right[];
+	expires: number | null;
+} {
+	return {
+		user: viewer.signedIn
+			? { sub: viewer.sub ?? '', name: viewer.name ?? '', provider: viewer.provider! }
+			: null,
+		role: viewer.role,
+		rights: RIGHT_NAMES.filter((right) => viewer.rights.has(right)),
+		expires: viewer.pass?.exp ?? null
+	};
 }

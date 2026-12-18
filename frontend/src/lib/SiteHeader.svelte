@@ -16,7 +16,30 @@
 	import { contentLang, localeState } from './locale.svelte.js';
 	import { prefs } from './prefs.svelte.js';
 	import { PROJECTS } from './projects.js';
-	import { AUTH_FLOW, viewer } from './viewer.svelte.js';
+	import { AUTH_FLOW, viewer, type ViewerPayload } from './viewer.svelte.js';
+
+	/**
+	 * The viewer the server rendered this page with, when the page was not
+	 * prerendered (see the root layout load). Prerendered pages are shared by
+	 * everyone, pass null here, and the browser resolves the viewer after load.
+	 */
+	let { serverViewer = null }: { serverViewer?: ViewerPayload | null } = $props();
+
+	/** What the header shows: a fresh browser answer wins (it follows sign-in
+	 * and sign-out), then the server render, and nothing before either. */
+	const shown = $derived.by(() => {
+		if (viewer.loaded) return { signedIn: viewer.signedIn, isAdmin: viewer.isAdmin };
+		if (serverViewer) {
+			return {
+				signedIn: serverViewer.user !== null,
+				isAdmin: serverViewer.rights.includes('admin')
+			};
+		}
+		return null;
+	});
+	const known = $derived(shown !== null);
+	const signedIn = $derived(shown?.signedIn ?? false);
+	const isAdmin = $derived(shown?.isAdmin ?? false);
 
 	/** On-site tools only: the header is for moving around this site. */
 	const tools = PROJECTS.filter(
@@ -42,7 +65,8 @@
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	onMount(() => {
-		void viewer.ensure();
+		// Prerendered pages carry no viewer with their data: ask once in the browser.
+		if (!serverViewer) void viewer.ensure();
 		const onScroll = () => (scrolled = window.scrollY > 8);
 		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -186,7 +210,7 @@
 			</nav>
 
 			<div class="ml-auto flex items-center gap-1.5">
-				{#if viewer.signedIn}
+				{#if signedIn}
 					<a
 						href="/profile"
 						class="icon-button grid"
@@ -197,7 +221,7 @@
 						<IconUser class="size-4" aria-hidden="true" />
 					</a>
 				{/if}
-				{#if viewer.isAdmin}
+				{#if isAdmin}
 					<a
 						href="/admin"
 						class="icon-button hidden sm:grid"
@@ -217,14 +241,14 @@
 				>
 					<IconSettings class="size-4" aria-hidden="true" />
 				</a>
-				{#if !viewer.known}
+				{#if !known}
 					<!-- The sign-in state is still being read: reserve the button's space
 					     instead of flashing the signed-out one. -->
 					<span
 						class="inline-block h-7 w-[4.75rem] animate-pulse rounded-full bg-[var(--line)] motion-reduce:animate-none"
 						aria-hidden="true"
 					></span>
-				{:else if !viewer.signedIn}
+				{:else if !signedIn}
 					<a
 						href="/login"
 						class="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110"
@@ -270,15 +294,15 @@
 						<a href={link.href} class="sheet-link">{link.label}</a>
 					{/each}
 					<a href="/settings" class="sheet-link">{m.navSettings()}</a>
-					{#if viewer.isAdmin}
+					{#if isAdmin}
 						<a href="/admin" class="sheet-link">{m.navAdmin()}</a>
 					{/if}
 					<a
-						href={viewer.signedIn ? '/profile' : '/login'}
+						href={signedIn ? '/profile' : '/login'}
 						class="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-2.5 text-sm font-bold text-[var(--accent-ink)]"
 					>
 						<IconUser class="size-4" aria-hidden="true" />
-						{viewer.signedIn ? m.navProfile() : m.navLogin()}
+						{signedIn ? m.navProfile() : m.navLogin()}
 					</a>
 				</div>
 			</nav>
