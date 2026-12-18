@@ -18,6 +18,28 @@ interface MeResponse {
 	expires?: number | null;
 }
 
+// The last answer of this tab, so a reload or client navigation shows the
+// right button at once instead of flashing the signed-out one. Reconciled by
+// the next /api/me request.
+const STORED_KEY = 'mn-sv:viewer';
+
+function readStored(): MeResponse | null {
+	try {
+		const raw = sessionStorage.getItem(STORED_KEY);
+		return raw ? (JSON.parse(raw) as MeResponse) : null;
+	} catch {
+		return null;
+	}
+}
+
+function store(data: MeResponse | null) {
+	try {
+		sessionStorage.setItem(STORED_KEY, JSON.stringify(data));
+	} catch {
+		// Storage blocked: the store just starts empty.
+	}
+}
+
 class ViewerStore {
 	user = $state<ViewerUser | null>(null);
 	role = $state<Role>('free');
@@ -25,11 +47,23 @@ class ViewerStore {
 	expires = $state<number | null>(null);
 	/** True once the first answer arrived (or failed). */
 	loaded = $state(false);
+	/** Something to show: a stored answer from this tab, or a fresh one. */
+	known = $state(false);
 
 	signedIn = $derived(this.user !== null);
 	isAdmin = $derived(this.rights.includes('admin'));
 
 	#pending: Promise<void> | null = null;
+
+	constructor() {
+		const stored = readStored();
+		if (!stored) return;
+		this.user = stored.user ?? null;
+		this.role = stored.role ?? 'free';
+		this.rights = stored.rights ?? [];
+		this.expires = stored.expires ?? null;
+		this.known = true;
+	}
 
 	can(right: Right): boolean {
 		return this.rights.includes(right);
@@ -46,10 +80,17 @@ class ViewerStore {
 				this.role = data.role ?? 'free';
 				this.rights = data.rights ?? [];
 				this.expires = data.expires ?? null;
+				store({
+					user: this.user,
+					role: this.role,
+					rights: this.rights,
+					expires: this.expires
+				});
 			})
 			.catch(() => {})
 			.finally(() => {
 				this.loaded = true;
+				this.known = true;
 				this.#pending = null;
 			});
 		return this.#pending;

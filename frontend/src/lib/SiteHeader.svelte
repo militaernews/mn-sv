@@ -217,7 +217,14 @@
 				>
 					<IconSettings class="size-4" aria-hidden="true" />
 				</a>
-				{#if !viewer.signedIn}
+				{#if !viewer.known}
+					<!-- The sign-in state is still being read: reserve the button's space
+					     instead of flashing the signed-out one. -->
+					<span
+						class="inline-block h-7 w-[4.75rem] animate-pulse rounded-full bg-[var(--line)] motion-reduce:animate-none"
+						aria-hidden="true"
+					></span>
+				{:else if !viewer.signedIn}
 					<a
 						href="/login"
 						class="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110"
