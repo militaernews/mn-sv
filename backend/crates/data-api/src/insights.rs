@@ -141,8 +141,20 @@ pub fn compute(samples: &[Sample]) -> HashMap<i64, Signals> {
     result
 }
 
+/// Newest post seen by the last successful refresh, so an idle hour does no work.
+static LAST_REFRESHED: std::sync::Mutex<Option<i64>> = std::sync::Mutex::new(None);
+
 /// Refresh the citation views and the signals table. Errors are logged by the caller.
 pub async fn refresh(state: &AppState) -> anyhow::Result<()> {
+    // Everything below derives from `posts`: with no new post since the last
+    // successful run the views and signals would come out identical.
+    let newest: Option<i64> =
+        sqlx::query_scalar("select extract(epoch from max(created_at))::bigint from posts")
+            .fetch_one(&state.pool)
+            .await?;
+    if newest.is_some() && *LAST_REFRESHED.lock().unwrap() == newest {
+        return Ok(());
+    }
     for view in ["citation_edges_v2", "channel_stats"] {
         sqlx::raw_sql(sqlx::AssertSqlSafe(format!("refresh materialized view concurrently {view}")))
             .execute(&state.pool)
@@ -193,6 +205,8 @@ pub async fn refresh(state: &AppState) -> anyhow::Result<()> {
     .await?;
     tx.commit().await?;
     refresh_post_daily(state).await?;
+    // Only a finished run may make the next one skip.
+    *LAST_REFRESHED.lock().unwrap() = newest;
     tracing::info!(posts, sources = signals.len(), "newsmix signals refreshed");
     Ok(())
 }
