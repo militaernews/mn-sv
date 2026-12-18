@@ -50,6 +50,13 @@ export const load: PageServerLoad = async (event) => {
 		canModerate ? null : getPendingEditForUser(channelId, viewer.id!)
 	]);
 	const avatarId = channel.avatarFileId ?? channel.avatar ?? null;
+	// Start these before the form is built: they only need the channel itself,
+	// and building the form is pure CPU time that would otherwise serialize them.
+	const destinations = canModerate ? listDestinations().catch(() => []) : Promise.resolve([]);
+	const account =
+		canModerate && channel.apiId
+			? getAccount(channel.apiId).catch(() => null)
+			: Promise.resolve(null);
 
 	// A pending suggestion of this viewer is edited further instead of starting over.
 	const values = {
@@ -76,9 +83,9 @@ export const load: PageServerLoad = async (event) => {
 	};
 	const form = await superValidate(values, valibot(editChannelSchema), { errors: false });
 
-	const [destinations, account, avatars] = await Promise.all([
-		canModerate ? listDestinations().catch(() => []) : [],
-		canModerate && channel.apiId ? getAccount(channel.apiId).catch(() => null) : null,
+	const [destinationRows, accountRow, avatars] = await Promise.all([
+		destinations,
+		account,
 		avatarUrls([values.avatar || null])
 	]);
 
@@ -99,13 +106,13 @@ export const load: PageServerLoad = async (event) => {
 				}
 			: null,
 		currentAvatar: values.avatar ? (avatars.get(values.avatar) ?? null) : null,
-		destinations: destinations.map((destination) => ({
+		destinations: destinationRows.map((destination) => ({
 			channelId: destination.channelId,
 			name: destination.name
 		})),
 		// Account attachment is read-only here: only the collector bot may attach
 		// or detach an account, since that account actually joins the channel.
-		account: account?.name ?? null
+		account: accountRow?.name ?? null
 	};
 };
 
