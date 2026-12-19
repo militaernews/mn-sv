@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { building } from '$app/env';
-import { corpus, overview } from '#lib/server/newsmix/newsmixApi.js';
+import { corpus, overview, overviewKey } from '#lib/server/newsmix/newsmixApi.js';
 import { getVizCollections } from '#lib/server/data/dataApi.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import { cached } from '#lib/server/core/cache.js';
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async () => {
 				return [];
 			}
 		),
-		cached('newsmix:overview', { ttlMs: 600_000, swr: true }, overview).catch((cause) => {
+		cached(overviewKey(), { ttlMs: 600_000, swr: true }, overview).catch((cause) => {
 			logError('research page: overview', cause);
 			return null;
 		})

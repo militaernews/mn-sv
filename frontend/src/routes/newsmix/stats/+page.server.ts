@@ -1,7 +1,12 @@
 import type { PageServerLoad } from './$types';
 import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
-import { channelHistory, engagementRanking, overview } from '#lib/server/newsmix/newsmixApi.js';
+import {
+	channelHistory,
+	engagementRanking,
+	overview,
+	overviewKey
+} from '#lib/server/newsmix/newsmixApi.js';
 import { RANGE_DAYS, rangeFrom, rangesFor } from '#lib/ranges.js';
 import { historyRangeFrom, type HistoryRange } from '#lib/newsmix/history.js';
 
@@ -35,7 +40,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const engagement = ranking();
 	const months = history(historyWindow);
 	try {
-		const figures = await cached(`newsmix:overview:${days}`, { ttlMs: 600_000, swr: true }, () =>
+		const figures = await cached(overviewKey(days), { ttlMs: 600_000, swr: true }, () =>
 			overview(days)
 		);
 		return {
