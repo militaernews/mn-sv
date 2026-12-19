@@ -57,6 +57,8 @@ class FieldMemory {
 		} catch {
 			// ignore malformed storage
 		}
+		// A pending write must not be lost when the page goes away.
+		window.addEventListener('pagehide', () => this.#flush());
 	}
 
 	get(pageId: string, placeholder: string): string {
@@ -84,7 +86,26 @@ class FieldMemory {
 		this.#save();
 	}
 
+	#saveTimer: ReturnType<typeof setTimeout> | null = null;
+
 	#save() {
+		// One write per pause instead of one per keystroke; the values themselves
+		// update immediately.
+		if (this.#saveTimer) clearTimeout(this.#saveTimer);
+		this.#saveTimer = setTimeout(() => {
+			this.#saveTimer = null;
+			this.#write();
+		}, 300);
+	}
+
+	#flush() {
+		if (!this.#saveTimer) return;
+		clearTimeout(this.#saveTimer);
+		this.#saveTimer = null;
+		this.#write();
+	}
+
+	#write() {
 		const entries = Object.entries(this.values).filter(([, value]) => value);
 		write(
 			'session',
