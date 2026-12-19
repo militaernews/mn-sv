@@ -29,7 +29,7 @@
 				href="?days={days}"
 				class="admin-button-quiet"
 				aria-current={data.days === days ? 'true' : undefined}
-				data-sveltekit-noscroll
+				data-sveltekit-reset="false"
 			>
 				{m.adminUsageDays({ days })}
 			</a>
