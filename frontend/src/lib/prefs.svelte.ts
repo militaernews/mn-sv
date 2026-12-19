@@ -62,7 +62,7 @@ function applyTelegramColors(dark: boolean) {
 		params.section_separator_color || params.separator_color,
 		dark ? '#1c3a63' : '#c9d9ea'
 	);
-	set('--accent', params.button_color, dark ? '#2ec5ff' : '#0a7fbf');
+	set('--accent', params.button_color, dark ? '#2ec5ff' : '#0974ad');
 	set('--accent-ink', params.button_text_color, dark ? '#04152b' : '#ffffff');
 	set('--strong', params.header_text_color || params.text_color, dark ? '#9be7ff' : '#0c3a6b');
 	root.style.setProperty('--ring', 'color-mix(in srgb, var(--accent) 18%, transparent)');

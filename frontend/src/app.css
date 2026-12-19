@@ -27,9 +27,9 @@
 	--color-neutral-content: var(--accent-ink);
 	--color-info: var(--accent);
 	--color-info-content: var(--accent-ink);
-	--color-success: #2f9e6f;
+	--color-success: #277f59;
 	--color-success-content: #ffffff;
-	--color-warning: #b07d16;
+	--color-warning: #96690f;
 	--color-warning-content: #ffffff;
 	--color-error: #d2544a;
 	--color-error-content: #ffffff;
@@ -105,7 +105,7 @@ h1,
 	--ink: #0b1d33;
 	--muted: #4a5d73;
 	--line: #c9d9ea;
-	--accent: #0a7fbf;
+	--accent: #0974ad;
 	--accent-ink: #ffffff;
 	--strong: #0c3a6b;
 	--ring: rgba(10, 127, 191, 0.18);

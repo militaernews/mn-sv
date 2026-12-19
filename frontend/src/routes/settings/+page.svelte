@@ -29,8 +29,8 @@
 	const ICON: Record<Theme, Component> = { system: IconMonitor, light: IconSun, dark: IconMoon };
 	/** The literal theme colours from app.css, for the little previews. */
 	const SWATCH: Record<Theme, { bg: string; card: string; line: string; accent: string }> = {
-		system: { bg: '#eef5fb', card: '#ffffff', line: '#c9d9ea', accent: '#0a7fbf' },
-		light: { bg: '#eef5fb', card: '#ffffff', line: '#c9d9ea', accent: '#0a7fbf' },
+		system: { bg: '#eef5fb', card: '#ffffff', line: '#c9d9ea', accent: '#0974ad' },
+		light: { bg: '#eef5fb', card: '#ffffff', line: '#c9d9ea', accent: '#0974ad' },
 		dark: { bg: '#06142a', card: '#0d2648', line: '#1c3a63', accent: '#2ec5ff' }
 	};
 	const previewOf = (theme: Theme) =>
