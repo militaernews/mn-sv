@@ -63,6 +63,18 @@
 
 	const MIN_SIZE = 32;
 
+	// The container is exactly as wide as it is high times the image ratio, so
+	// it can shrink on a resize (phone rotation, window drag) - keep the
+	// selection inside the image then.
+	$effect(() => {
+		if (!containerEl) return;
+		const observer = new ResizeObserver(() => {
+			rect = clampRect(rect);
+		});
+		observer.observe(containerEl);
+		return () => observer.disconnect();
+	});
+
 	function clampRect(r: { x: number; y: number; w: number; h: number }) {
 		if (!containerEl) return r;
 		const cw = containerEl.clientWidth;
@@ -185,8 +197,12 @@
 			</p>
 			<div
 				bind:this={containerEl}
-				class="relative mx-auto max-h-[60vh] w-full touch-none overflow-hidden rounded-xl bg-black select-none"
-				style="aspect-ratio: {naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 1};"
+				class="relative mx-auto touch-none overflow-hidden rounded-xl bg-black select-none"
+				style="aspect-ratio: {naturalWidth && naturalHeight
+					? naturalWidth / naturalHeight
+					: 1}; max-width: calc(60vh * {naturalWidth && naturalHeight
+					? naturalWidth / naturalHeight
+					: 1}); width: 100%;"
 			>
 				<img
 					bind:this={imgEl}
