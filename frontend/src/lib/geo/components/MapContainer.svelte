@@ -40,22 +40,37 @@
 	let iframeRef: HTMLIFrameElement | null = null;
 	let draggingId: number | null = $state(null);
 	let dragStarted = $state(false);
+	/** The map's box, read once per drag instead of on every pointer move. */
+	let dragRect: DOMRect | null = null;
+	/** Latest pointer position of a drag, applied at most once per frame. */
+	let pendingPoint: { x: number; y: number } | null = null;
+	let dragFrame = 0;
 
 	function handlePointerDown(event: PointerEvent, id: number) {
 		draggingId = id;
 		dragStarted = false;
+		dragRect = (event.currentTarget as HTMLElement).getBoundingClientRect();
 		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 	}
 
 	function handlePointerMove(event: PointerEvent) {
 		if (draggingId === null) return;
 		dragStarted = true;
+		// Pointer moves can come several times per frame: keep the last one and
+		// let one animation frame apply it, so the page updates at most 60×/s.
+		pendingPoint = { x: event.clientX, y: event.clientY };
+		dragFrame ||= requestAnimationFrame(applyDrag);
+	}
 
-		const container = event.currentTarget as HTMLElement;
-		const rect = container.getBoundingClientRect();
+	function applyDrag() {
+		dragFrame = 0;
+		const point = pendingPoint;
+		pendingPoint = null;
+		if (!point || draggingId === null || !dragRect) return;
 
-		let x = ((event.clientX - rect.left) / rect.width) * 100;
-		let y = ((event.clientY - rect.top) / rect.height) * 100;
+		const rect = dragRect;
+		let x = ((point.x - rect.left) / rect.width) * 100;
+		let y = ((point.y - rect.top) / rect.height) * 100;
 
 		const circleSizeX = (56 / rect.width) * 100;
 		const circleSizeY = (56 / rect.height) * 100;
@@ -84,6 +99,9 @@
 
 	function handlePointerUp() {
 		if (draggingId === null) return;
+		// Apply the last position before ending the drag.
+		if (dragFrame) cancelAnimationFrame(dragFrame);
+		applyDrag();
 
 		if (!dragStarted) {
 			const circle = circles.find((c) => c.id === draggingId);
@@ -92,6 +110,7 @@
 
 		draggingId = null;
 		dragStarted = false;
+		dragRect = null;
 	}
 
 	const finalMapUrl = $derived.by(() => {
@@ -109,15 +128,15 @@
 	});
 
 	$effect(() => {
+		const url = finalMapUrl;
 		isMapLoading = true;
-		if (iframeRef) {
-			iframeRef.src = '';
-			setTimeout(() => {
-				if (iframeRef) {
-					iframeRef.src = finalMapUrl;
-				}
-			}, 100);
-		}
+		if (!iframeRef) return;
+		// Debounced: the map URL changes rapidly while the position is picked.
+		// Never blank the iframe first - that loads it twice.
+		const timer = setTimeout(() => {
+			if (iframeRef && iframeRef.src !== url) iframeRef.src = url;
+		}, 100);
+		return () => clearTimeout(timer);
 	});
 
 	onMount(() => {
