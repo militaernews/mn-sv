@@ -171,7 +171,6 @@
 	<SeoHead title="{m.navDocs()} · MilitärNews" description={m.docsDescription()} path="/docs" />
 
 	<main
-		id="main"
 		class="mx-auto w-full max-w-6xl px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10"
 	>
 		<header class="max-w-3xl" use:reveal={{ y: 20 }}>

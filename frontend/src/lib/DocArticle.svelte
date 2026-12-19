@@ -405,7 +405,7 @@
 			</nav>
 		</aside>
 
-		<main id="main" class="mx-auto w-full max-w-3xl min-w-0 lg:mx-0 lg:max-w-none">
+		<main class="mx-auto w-full max-w-3xl min-w-0 lg:mx-0 lg:max-w-none">
 			<nav aria-label={m.docsBreadcrumb()}>
 				<ol class="flex flex-wrap items-center gap-1 text-sm text-[var(--muted)]">
 					<li><a href="/docs" class="hover:text-[var(--accent)]">{m.navDocs()}</a></li>
