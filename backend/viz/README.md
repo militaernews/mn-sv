@@ -35,6 +35,11 @@ cargo run --release --bin ingest -- --import-legacy memes    # one-off: old viz-
 Log in from a residential connection: Telegram often silently withholds login codes for
 datacenter IPs. Copy the session file to the server afterwards; treat it like a password.
 
+Downloads are paced across all workers (`INGEST_DOWNLOADS_PER_MINUTE`, default 10, at most
+`INGEST_CONCURRENT_DOWNLOADS`, default 2, at once). A flood wait from Telegram pauses and halves
+the rate, and each success creeps back up, so the ingest settles at what the account supports
+instead of a fixed guess; the item is retried after the wait instead of being written off.
+
 Every photo, and the frames of a video -- scene changes plus at least one frame every 90 s, max 40 -- becomes a `media_items` row
 (deduplicated by dhash + frame offset) with a CLIP vector in Qdrant and a WebP thumbnail in S3.
 Each post it appears in is a `media_sightings` row. Failures land in `failed_items`.

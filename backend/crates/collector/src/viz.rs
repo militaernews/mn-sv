@@ -22,6 +22,10 @@ const DOWNLOAD_MAX_WAIT: u64 = 300;
 const UPLOAD_BACKOFF: [Duration; 2] = [Duration::from_secs(5), Duration::from_secs(30)];
 const MAX_RETRY_AFTER: u64 = 120;
 const HTTP_TIMEOUT: Duration = Duration::from_secs(60);
+/// Pause added after a flood wait, so the retry does not land on its last second.
+const FLOOD_MARGIN: Duration = Duration::from_secs(3);
+/// Highest multiple of the configured gap the flood backoff may reach.
+const MAX_BACKOFF: u32 = 32;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -161,16 +165,20 @@ pub fn outcome(status: StatusCode, retry_after: Option<&str>) -> Outcome {
     }
 }
 
-/// Spaces downloads so at most `per_minute` start in any minute.
+/// Spaces downloads so at most `per_minute` start in any minute, and backs off
+/// when Telegram reports a flood wait.
 #[derive(Debug)]
 pub struct Pace {
+    base: Duration,
     gap: Duration,
+    max: Duration,
     next: Option<Instant>,
 }
 
 impl Pace {
     pub fn new(per_minute: u32) -> Self {
-        Self { gap: Duration::from_secs(60) / per_minute.max(1), next: None }
+        let base = Duration::from_secs(60) / per_minute.max(1);
+        Self { base, gap: base, max: base * MAX_BACKOFF, next: None }
     }
 
     /// How long to wait before the next download at `now`; books that slot.
@@ -178,6 +186,23 @@ impl Pace {
         let slot = self.next.filter(|next| *next > now).unwrap_or(now);
         self.next = Some(slot + self.gap);
         slot - now
+    }
+
+    /// Telegram asked for `seconds`: hold every download off and halve the rate.
+    pub fn flood(&mut self, seconds: u64) {
+        self.gap = (self.gap * 2).min(self.max);
+        let hold = Instant::now() + Duration::from_secs(seconds) + FLOOD_MARGIN;
+        self.next = Some(self.next.map_or(hold, |next| next.max(hold)));
+    }
+
+    /// A download went through: creep back towards the configured rate.
+    pub fn ok(&mut self) {
+        self.gap = (self.gap * 7 / 8).max(self.base);
+    }
+
+    /// The spacing currently applied, for logs and tests.
+    pub fn gap(&self) -> Duration {
+        self.gap
     }
 }
 
@@ -242,21 +267,30 @@ async fn worker(
     while let Some(job) = rx.recv().await {
         tokio::time::sleep(pace.wait(Instant::now())).await;
         let (chat_id, message_id) = (job.chat_id, job.message_id);
-        match send(&settings, &tg, &http, job).await {
-            Ok(()) => sent += 1,
+        match send(&settings, &tg, &http, job, &mut pace).await {
+            Ok(()) => {
+                sent += 1;
+                pace.ok();
+            }
             Err(error) => {
                 failed += 1;
                 tracing::warn!(chat_id, message_id, error = format!("{error:#}"), "viz ingest failed");
             }
         }
         if (sent + failed).is_multiple_of(100) {
-            tracing::info!(sent, failed, dropped = dropped.load(Ordering::Relaxed), "viz ingest");
+            tracing::info!(
+                sent,
+                failed,
+                dropped = dropped.load(Ordering::Relaxed),
+                gap_secs = pace.gap().as_secs_f32(),
+                "viz ingest"
+            );
         }
     }
 }
 
-async fn send(settings: &VizSettings, tg: &Tg, http: &reqwest::Client, job: Job) -> Result<()> {
-    let bytes = download(tg, &job.media, settings.max_bytes).await?;
+async fn send(settings: &VizSettings, tg: &Tg, http: &reqwest::Client, job: Job, pace: &mut Pace) -> Result<()> {
+    let bytes = download(tg, &job.media, settings.max_bytes, pace).await?;
     let url = format!("{}/api/ingest", settings.url);
     let mut attempt = 0;
     loop {
@@ -292,11 +326,15 @@ async fn send(settings: &VizSettings, tg: &Tg, http: &reqwest::Client, job: Job)
 }
 
 /// Downloads into memory, stopping once the file grows past `max_bytes`. A flood wait is
-/// slept out and the download restarted once.
-async fn download(tg: &Tg, media: &Media, max_bytes: usize) -> Result<Vec<u8>> {
+/// fed to the pace (which slows every later download) and slept out once before a retry.
+async fn download(tg: &Tg, media: &Media, max_bytes: usize, pace: &mut Pace) -> Result<Vec<u8>> {
     match try_download(tg, media, max_bytes).await {
-        Err(DownloadError::Flood(seconds)) if seconds <= DOWNLOAD_MAX_WAIT => {
-            tracing::info!(seconds, "viz: flood wait on download, retrying once");
+        Err(DownloadError::Flood(seconds)) => {
+            pace.flood(seconds);
+            if seconds > DOWNLOAD_MAX_WAIT {
+                return Err(DownloadError::Flood(seconds).into_anyhow());
+            }
+            tracing::info!(seconds, "viz: flood wait on download, slowing down and retrying once");
             tokio::time::sleep(Duration::from_secs(seconds + 5)).await;
             try_download(tg, media, max_bytes).await.map_err(DownloadError::into_anyhow)
         }
@@ -442,5 +480,20 @@ mod tests {
         // After a quiet spell the next download starts at once.
         assert_eq!(pace.wait(start + Duration::from_secs(60)), Duration::ZERO);
         assert_eq!(Pace::new(0).gap, Duration::from_secs(60));
+    }
+
+    #[test]
+    fn flood_slows_the_pace_and_success_recovers_it() {
+        let mut pace = Pace::new(60); // one every second
+        pace.flood(10);
+        assert_eq!(pace.gap(), Duration::from_secs(2));
+        // Nothing starts before the flood wait is over.
+        assert!(pace.wait(Instant::now()) >= Duration::from_secs(10));
+        pace.flood(10);
+        assert_eq!(pace.gap(), Duration::from_secs(4));
+        for _ in 0..100 {
+            pace.ok();
+        }
+        assert_eq!(pace.gap(), Duration::from_secs(1));
     }
 }

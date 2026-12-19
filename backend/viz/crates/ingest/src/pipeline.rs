@@ -1,13 +1,18 @@
 use anyhow::{Context, Result, bail};
 use grammers_client::Client;
 use grammers_client::media::Media;
+use grammers_client::sender::InvocationError;
 use std::sync::Arc;
 use tokio::sync::{Mutex, mpsc};
 use tokio::task::JoinHandle;
 use viz_core::db;
 use viz_core::index::{Indexer, VideoSettings};
 
+use crate::rate::DownloadGate;
 use crate::telegram::PendingMedia;
+
+/// How often one download is retried after a flood wait before it is recorded as failed.
+const FLOOD_RETRIES: u32 = 3;
 
 pub struct PipelineCtx {
     pub indexer: Indexer,
@@ -16,6 +21,8 @@ pub struct PipelineCtx {
     pub max_media_bytes: usize,
     /// viz collection the watched channels' media is recorded in.
     pub collection: String,
+    /// Shared pacing of every Telegram download in this process.
+    pub downloads: DownloadGate,
 }
 
 pub fn spawn_workers(ctx: Arc<PipelineCtx>, rx: mpsc::Receiver<PendingMedia>, count: usize) -> Vec<JoinHandle<()>> {
@@ -70,10 +77,49 @@ pub async fn process_one(ctx: &PipelineCtx, item: PendingMedia) -> Result<usize>
     // Temp dir is removed on drop, whatever happens below.
     let dir = tempfile::tempdir()?;
     let path = dir.path().join("media");
-    ctx.client.download_media(&item.media, &path).await.context("downloading media")?;
+
+    // Downloads are paced and capped across all workers; a flood wait slows the
+    // whole ingest down and the item is retried instead of being written off.
+    let mut attempt = 0;
+    loop {
+        let slot = ctx.downloads.acquire().await;
+        let result = ctx.client.download_media(&item.media, &path).await;
+        drop(slot);
+        match result {
+            Ok(()) => {
+                ctx.downloads.ok().await;
+                break;
+            }
+            Err(error) => {
+                let flood = flood_wait(&error).filter(|_| attempt < FLOOD_RETRIES);
+                let Some(seconds) = flood else {
+                    return Err(error).context("downloading media");
+                };
+                attempt += 1;
+                tracing::warn!(
+                    channel_id = item.channel_id,
+                    message_id = item.message_id,
+                    seconds,
+                    attempt,
+                    "flood wait on download, slowing the ingest down"
+                );
+                ctx.downloads.flood(seconds).await;
+            }
+        }
+    }
 
     let origin = item.origin(&ctx.collection);
     Ok(ctx.indexer.index_file(&origin, item.class, &path, &ctx.video).await?.len())
+}
+
+/// The flood wait Telegram asked for, if the error is one.
+fn flood_wait(error: &InvocationError) -> Option<u64> {
+    match error {
+        InvocationError::Rpc(rpc) if rpc.code == 420 || rpc.name.ends_with("_WAIT") => {
+            Some(u64::from(rpc.value.unwrap_or(30)))
+        }
+        _ => None,
+    }
 }
 
 fn media_size(media: &Media) -> Option<usize> {

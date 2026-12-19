@@ -34,6 +34,10 @@ pub struct Config {
     pub frame_extract_timeout_secs: u64,
     pub channels_file: Option<String>,
     pub workers: usize,
+    /// Telegram downloads started per minute at most, shared by every worker.
+    pub downloads_per_minute: u32,
+    /// Downloads running at the same time at most.
+    pub concurrent_downloads: usize,
     pub max_media_bytes: usize,
     pub tesseract_bin: Option<String>,
     pub tesseract_langs: String,
@@ -54,6 +58,8 @@ impl Config {
             frame_extract_timeout_secs: parsed_or("FRAME_EXTRACT_TIMEOUT_SECS", 60)?,
             channels_file: optional("CHANNELS_FILE"),
             workers: parsed_or("INGEST_WORKERS", cores)?.max(1),
+            downloads_per_minute: parsed_or("INGEST_DOWNLOADS_PER_MINUTE", 10u32)?.max(1),
+            concurrent_downloads: parsed_or("INGEST_CONCURRENT_DOWNLOADS", 2usize)?.max(1),
             max_media_bytes: parsed_or("INGEST_MAX_MEDIA_BYTES", 200 * 1024 * 1024)?,
             tesseract_bin: optional("TESSERACT_BIN"),
             tesseract_langs: optional("TESSERACT_LANGS").unwrap_or_else(|| "eng".into()),

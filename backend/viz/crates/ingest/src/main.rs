@@ -1,6 +1,7 @@
 mod config;
 mod legacy;
 mod pipeline;
+mod rate;
 mod telegram;
 
 use anyhow::{Context, Result, bail};
@@ -96,6 +97,7 @@ async fn main() -> Result<()> {
         },
         max_media_bytes: cfg.max_media_bytes,
         collection: cfg.collection.clone(),
+        downloads: crate::rate::DownloadGate::new(cfg.downloads_per_minute, cfg.concurrent_downloads),
     });
 
     match mode {
