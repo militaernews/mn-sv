@@ -27,6 +27,29 @@ fn hide_url(error: reqwest::Error) -> anyhow::Error {
     error.without_url().into()
 }
 
+/// Escape what Telegram's HTML parse mode treats as markup.
+fn escape_html(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+/// The text of an error report posted to the shared bot log group.
+fn error_report(context: &str, error: &str) -> String {
+    let clip = |text: &str, max: usize| -> String {
+        if text.chars().count() <= max {
+            text.to_string()
+        } else {
+            format!("{}…", text.chars().take(max).collect::<String>())
+        }
+    };
+    format!(
+        "<b>🚨 Error in @MilitaerBot</b>\n\n\
+         <b>Context:</b> {}\n\n\
+         <b>Error:</b>\n<pre>{}</pre>",
+        escape_html(&clip(context, 200)),
+        escape_html(&clip(error, 3000)),
+    )
+}
+
 fn fwd_step(draft: Option<&str>, text: &str) -> FwdStep {
     match draft {
         None => FwdStep::AskUrl,
@@ -47,6 +70,9 @@ struct Bot {
     data_key: String,
     fwd_base: String,
     drafts: Mutex<HashMap<i64, String>>,
+    /// Error-report group and its topic, if configured.
+    log_group: Option<i64>,
+    log_thread: Option<i64>,
 }
 
 impl Bot {
@@ -67,8 +93,32 @@ impl Bot {
             data_key: var("BACKEND_API_KEY").unwrap_or_else(|| token.clone()),
             fwd_base: trimmed(var_or("FWD_BASE_URL", "https://militaernews.vercel.app/s")),
             drafts: Mutex::new(HashMap::new()),
+            log_group: var("LOG_GROUP_ID").and_then(|value| value.parse().ok()),
+            log_thread: var("THREAD_ID").and_then(|value| value.parse().ok()),
             token,
         })
+    }
+
+    /// Post an error to the shared log group topic. Never fails the caller.
+    async fn report(&self, context: &str, error: &str) {
+        tracing::error!(context, error, "mn-bot error");
+        let Some(group) = self.log_group else { return };
+        let mut body = json!({
+            "chat_id": group,
+            "text": error_report(context, error),
+            "parse_mode": "HTML",
+        });
+        if let Some(thread) = self.log_thread {
+            body["message_thread_id"] = json!(thread);
+        }
+        // Raw client call instead of call(): a failing report must not try to report itself.
+        match self.client.post(format!("{}/sendMessage", self.api)).json(&body).send().await {
+            Ok(response) if !response.status().is_success() => {
+                tracing::warn!(status = %response.status(), "posting the error report failed");
+            }
+            Ok(_) => {}
+            Err(error) => tracing::warn!(error = %hide_url(error), "posting the error report failed"),
+        }
     }
 
     async fn call(&self, method: &str, body: &Value) -> Result<Value> {
@@ -176,6 +226,7 @@ impl Bot {
                     }
                     Err(error) => {
                         tracing::warn!(%error, "fwd create failed");
+                        self.report("short link create", &format!("{error:#}")).await;
                         let _ = self.reply(chat, "Could not create the link. Try again later.", None).await;
                     }
                 }
@@ -203,6 +254,7 @@ impl Bot {
             }
             Err(error) => {
                 tracing::warn!(%error, "fwd list failed");
+                self.report("short link list", &format!("{error:#}")).await;
                 let _ = self.reply(chat, "Could not load your links.", None).await;
             }
         }
@@ -275,6 +327,7 @@ impl Bot {
                 }
                 Err(error) => {
                     tracing::warn!(%error, "pass store failed; falling back to the activation link");
+                    self.report("Stars pass store", &format!("{error:#}")).await;
                     let token = self.activation_token(uid, plan);
                     let _ = self.reply(chat, "Payment received. Tap below to activate your pass on MilitärNews.",
                         Some(self.webapp_button("Activate pass", &format!("{}/stars/activate?token={}", self.site, token)))).await;
@@ -350,6 +403,25 @@ mod tests {
     }
 
     #[test]
+    fn error_reports_escape_html_and_clip_long_text() {
+        let report = error_report("short link create", "boom <script> & \"quotes\"");
+        assert!(report.contains("short link create"));
+        assert!(report.contains("boom &lt;script&gt; &amp; \"quotes\""));
+        assert!(!report.contains("<script>"));
+
+        let report = error_report("ctx", &"x".repeat(4000));
+        assert!(report.contains('…'));
+        assert!(report.chars().count() < 3500);
+    }
+
+    #[test]
+    fn error_reports_do_not_panic_on_multibyte_truncation() {
+        // Clipping by bytes would split a multibyte character here.
+        let report = error_report(&"ä".repeat(500), &"ü".repeat(4000));
+        assert!(report.contains('…'));
+    }
+
+    #[test]
     fn the_shorten_dialogue_keeps_the_url_for_the_title() {
         assert_eq!(fwd_step(None, ""), FwdStep::AskUrl);
         assert_eq!(fwd_step(Some(""), "not a link"), FwdStep::NotUrl);
@@ -389,6 +461,7 @@ async fn main() -> Result<()> {
                 }
                 Err(error) => {
                     tracing::warn!(%error, retry_in_s = backoff, "getUpdates failed");
+                    bot.report("getUpdates", &format!("{error:#}")).await;
                     tokio::time::sleep(std::time::Duration::from_secs(backoff)).await;
                     backoff = (backoff * 2).min(60);
                 }
