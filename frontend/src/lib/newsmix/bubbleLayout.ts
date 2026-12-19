@@ -176,7 +176,7 @@ export function packBubbles(
 		if (!byKey.has(key)) byKey.set(key, { key, members: [], radius: 0, x: 0, y: 0, vx: 0, vy: 0 });
 		byKey.get(key)!.members.push(i);
 	});
-	const groups = [...byKey.values()].sort((a, b) => a.key - b.key);
+	const groups = [...byKey.values()].toSorted((a, b) => a.key - b.key);
 	for (const group of groups) {
 		const area = group.members.reduce((sum, i) => sum + (nodes[i].r + GAP) ** 2, 0);
 		group.radius = Math.sqrt(area) * 1.2;
@@ -195,7 +195,7 @@ export function packBubbles(
 
 	// Seed members on a sunflower spiral inside their community, biggest in the middle.
 	for (const group of groups) {
-		const members = [...group.members].sort((a, b) => nodes[b].r - nodes[a].r || a - b);
+		const members = group.members.toSorted((a, b) => nodes[b].r - nodes[a].r || a - b);
 		const step = group.radius / Math.sqrt(members.length + 1);
 		members.forEach((i, rank) => {
 			const distance = Math.sqrt(rank) * step * 0.9;
@@ -314,7 +314,7 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** Convex hull (Andrew's monotone chain), counter-clockwise. */
 export function convexHull(points: Point[]): Point[] {
-	const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+	const sorted = points.toSorted((a, b) => a.x - b.x || a.y - b.y);
 	if (sorted.length < 3) return sorted;
 	const cross = (o: Point, a: Point, b: Point) =>
 		(a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -325,7 +325,7 @@ export function convexHull(points: Point[]): Point[] {
 		lower.push(point);
 	}
 	const upper: Point[] = [];
-	for (const point of [...sorted].reverse()) {
+	for (const point of sorted.toReversed()) {
 		while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0)
 			upper.pop();
 		upper.push(point);

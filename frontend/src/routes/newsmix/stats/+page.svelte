@@ -172,7 +172,7 @@
 	});
 	const engagementRows = $derived.by(() => {
 		const { key, descending } = engagementSort;
-		const rows = [...(engagement?.channels ?? [])].sort((a, b) => {
+		const rows = (engagement?.channels ?? []).toSorted((a, b) => {
 			// Missing figures always go last.
 			const x = a[key];
 			const y = b[key];

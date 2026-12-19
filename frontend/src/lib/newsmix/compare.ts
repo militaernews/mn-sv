@@ -50,7 +50,7 @@ export function rankOf(
 	if (!peers.length) return null;
 	const rank = 1 + peers.filter((v) => v > value).length;
 	const beaten = peers.filter((v) => v < value).length;
-	const median = [...peers].sort((a, b) => a - b)[Math.floor(peers.length / 2)];
+	const median = peers.toSorted((a, b) => a - b)[Math.floor(peers.length / 2)];
 	const delta = Math.abs(value - median) < 1e-9 ? 0 : value - median;
 	return {
 		rank,

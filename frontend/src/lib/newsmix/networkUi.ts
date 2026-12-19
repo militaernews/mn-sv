@@ -109,7 +109,7 @@ export function summarise(
 	const build = (id: number, members: NetworkNode[], internal: number, lead: number | null) => ({
 		id,
 		lead: lead == null ? null : (byId.get(lead) ?? null),
-		members: [...members].sort((a, b) => b.influence - a.influence || a.id - b.id),
+		members: members.toSorted((a, b) => b.influence - a.influence || a.id - b.id),
 		internal,
 		// A channel filed under several countries counts for each of them.
 		regions: top(

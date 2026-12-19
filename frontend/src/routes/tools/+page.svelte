@@ -91,7 +91,7 @@
 	};
 	const sortProjects = (list: Project[]) => {
 		if (sort === 'az') {
-			return [...list].sort((a, b) => a.text[lang].name.localeCompare(b.text[lang].name, lang));
+			return list.toSorted((a, b) => a.text[lang].name.localeCompare(b.text[lang].name, lang));
 		}
 		if (sort === 'recent') {
 			// Used tools first, in the order they were last opened; the rest keep their order.
@@ -100,7 +100,7 @@
 				const index = order.indexOf(project.id);
 				return index === -1 ? order.length : index;
 			};
-			return [...list].sort((a, b) => place(a) - place(b));
+			return list.toSorted((a, b) => place(a) - place(b));
 		}
 		return list;
 	};

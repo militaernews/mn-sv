@@ -44,7 +44,7 @@ export function sortChannels<T extends SortableChannel>(
 				: sort === 'posts'
 					? row.posts
 					: null;
-	return [...rows].sort((a, b) => {
+	return rows.toSorted((a, b) => {
 		if (sort === 'name') {
 			return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }) || b.cited - a.cited;
 		}

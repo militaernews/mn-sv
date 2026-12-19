@@ -58,7 +58,7 @@ export function reachFactors(
 			raw.set(id, Math.log10(10 + value));
 		}
 	}
-	const known = [...raw.values()].sort((a, b) => a - b);
+	const known = [...raw.values()].toSorted((a, b) => a - b);
 	const middle = known.length / 2;
 	const median = !known.length
 		? 1
@@ -307,7 +307,7 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 
 	const communities: NetworkCommunity[] = Array.from({ length: count }, (_, id) => {
 		const members = nodes.filter((node) => node.community === id);
-		const lead = [...members].sort(
+		const lead = members.toSorted(
 			(a, b) => b.influence - a.influence || b.cited - a.cited || a.id - b.id
 		)[0];
 		const circles = members.map((node) => ({ x: node.x, y: node.y, r: radius.get(node.id)! }));

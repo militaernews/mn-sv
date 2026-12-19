@@ -114,7 +114,7 @@ export function docMeta(
 
 /** Pages in reading order: by section, then by `order`. */
 export function sortDocs<T extends Pick<DocMeta, 'section' | 'order'>>(docs: T[]): T[] {
-	return [...docs].sort(
+	return docs.toSorted(
 		(a, b) => DOC_SECTIONS.indexOf(a.section) - DOC_SECTIONS.indexOf(b.section) || a.order - b.order
 	);
 }

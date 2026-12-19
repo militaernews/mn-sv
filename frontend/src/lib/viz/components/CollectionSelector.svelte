@@ -12,7 +12,7 @@
 	const DEFAULT_COLLECTION = 'memes';
 
 	const sorted = $derived(
-		[...collections].sort(
+		collections.toSorted(
 			(a, b) =>
 				Number(b.name === DEFAULT_COLLECTION) - Number(a.name === DEFAULT_COLLECTION) ||
 				a.name.localeCompare(b.name)

@@ -245,7 +245,7 @@
 		// Every country of a channel counts; the colour follows its primary (first) one.
 		for (const node of nodes)
 			for (const region of node.regions ?? []) counts.set(region, (counts.get(region) ?? 0) + 1);
-		return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+		return [...counts.entries()].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 	});
 	/** The three biggest regions get a colour each, the rest share a neutral one. */
 	const regionColor = $derived(
@@ -620,7 +620,7 @@
 
 	// Keyboard: one tab stop for the bubbles; arrow keys move by position.
 	const firstStop = $derived(
-		[...nodes].sort((a, b) => b.influence - a.influence || a.id - b.id)[0]?.id ?? null
+		nodes.toSorted((a, b) => b.influence - a.influence || a.id - b.id)[0]?.id ?? null
 	);
 	const stop = $derived(tabStop != null && byId.has(tabStop) ? tabStop : firstStop);
 	const DIRECTIONS: Record<string, Direction> = {
@@ -667,19 +667,17 @@
 
 	// Stats
 	const outside = $derived(nodes.filter((node) => !node.inFeeds).length);
-	const topCited = $derived(
-		[...nodes].sort((a, b) => b.cited - a.cited || a.id - b.id).slice(0, 3)
-	);
+	const topCited = $derived(nodes.toSorted((a, b) => b.cited - a.cited || a.id - b.id).slice(0, 3));
 	const rankings = $derived([
 		{
 			key: 'influence' as const,
 			label: m.nmNetInfluence(),
-			list: [...nodes].sort((a, b) => b.influence - a.influence).slice(0, 5)
+			list: nodes.toSorted((a, b) => b.influence - a.influence).slice(0, 5)
 		},
 		{
 			key: 'citing' as const,
 			label: m.nmMetricCiting(),
-			list: [...nodes].sort((a, b) => b.citing - a.citing).slice(0, 5)
+			list: nodes.toSorted((a, b) => b.citing - a.citing).slice(0, 5)
 		}
 	]);
 	const sizeLabel = $derived(sizeBy === 'subscribers' ? m.nmSubscribers() : m.nmNetInfluence());
@@ -1501,7 +1499,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each [...visible].sort((a, b) => b.influence - a.influence) as node (node.id)}
+						{#each visible.toSorted((a, b) => b.influence - a.influence) as node (node.id)}
 							<tr>
 								<td>
 									<span class="block max-w-[14rem] truncate" title={node.name}>

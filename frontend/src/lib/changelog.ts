@@ -2900,5 +2900,5 @@ export function groupRelease(release: Release): ScopeGroup[] {
 
 /** Releases newest first. */
 export function sortedReleases(releases: Release[] = CHANGELOG): Release[] {
-	return [...releases].sort((a, b) => b.date.localeCompare(a.date));
+	return releases.toSorted((a, b) => b.date.localeCompare(a.date));
 }
