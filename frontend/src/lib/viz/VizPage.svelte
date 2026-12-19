@@ -8,6 +8,8 @@
 	import IconImage from '~icons/lucide/image';
 	import IconCrop from '~icons/lucide/crop';
 	import IconX from '~icons/lucide/x';
+	import IconSparkles from '~icons/lucide/sparkles';
+	import IconRotateCcw from '~icons/lucide/rotate-ccw';
 	import { hitKey, proxyThumbs, type SearchHit } from '#lib/viz/SearchHit';
 	import type { SearchHistoryEntry } from '#lib/viz/SearchHistoryEntry';
 	import { errorMessage, filterByDate, textQuery } from '#lib/viz/search';
@@ -25,7 +27,6 @@
 	import { onMount, untrack } from 'svelte';
 	import { superForm } from 'sveltekit-superforms/client';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
 	import { getTelegramWebApp, haptic, useMainButton } from '#lib/viz/telegram';
 
 	let { data }: { data: any } = $props();
@@ -200,6 +201,19 @@
 		persistSearchInputs();
 	});
 
+	// A preview of the picked search image, kept as an object URL for its lifetime.
+	let imagePreview = $state('');
+	$effect(() => {
+		const file = $form.image;
+		if (!browser || !file) {
+			imagePreview = '';
+			return;
+		}
+		const url = URL.createObjectURL(file);
+		imagePreview = url;
+		return () => URL.revokeObjectURL(url);
+	});
+
 	// Save search results to history
 	async function saveToHistory(results: SearchHit[], searchParams?: Record<string, unknown>) {
 		if (!browser || results.length === 0) return;
@@ -225,7 +239,6 @@
 			const limitedHistory = updatedHistory.slice(0, 50);
 
 			localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(limitedHistory));
-			console.log('Search saved to history:', historyEntry.id);
 		} catch (error) {
 			console.error('Failed to save to history:', error);
 		}
@@ -244,7 +257,7 @@
 			if (searchType === 'tags') {
 				const q = textQuery($form.tags ?? []);
 				if (!q) {
-					throw new Error('No tags provided for tag search');
+					throw new Error('Add a keyword or an image first.');
 				}
 				if (q.length > MAX_QUERY_CHARS) {
 					throw new Error(`Tags must be at most ${MAX_QUERY_CHARS} characters in total`);
@@ -258,7 +271,7 @@
 			} else {
 				const upload = $form.image;
 				if (!upload) {
-					throw new Error('No image provided for image search');
+					throw new Error('Add a keyword or an image first.');
 				}
 				if (upload.size > MAX_UPLOAD_BYTES) {
 					throw new Error(UPLOAD_TOO_LARGE_MESSAGE);
@@ -291,6 +304,7 @@
 			});
 		} catch (error) {
 			searchError = error instanceof Error ? error.message : 'Search failed';
+			hasSearched = true;
 			haptic('error');
 		} finally {
 			isSearching = false;
@@ -403,6 +417,8 @@
 
 	function handleTagKeydown(e: KeyboardEvent) {
 		if (e.key === 'Enter' || e.key === ',') {
+			// An empty input submits the search instead of adding an empty tag.
+			if (e.key === 'Enter' && !tagInput.trim()) return;
 			e.preventDefault();
 			addTag();
 		} else if (e.key === 'Backspace' && tagInput === '' && ($form.tags?.length || 0) > 0) {
@@ -410,6 +426,24 @@
 			const tags = $form.tags || [];
 			removeTag(tags[tags.length - 1]);
 		}
+	}
+
+	/** Clears the results and every filter, back to the first-visit view. */
+	function clearSearch() {
+		$form.tags = [];
+		$form.startDate = undefined;
+		$form.endDate = undefined;
+		searchResults = [];
+		hasSearched = false;
+		searchError = null;
+		tagInput = '';
+		persistLastResults([]);
+	}
+
+	/** Runs a search for an example keyword from the start view. */
+	function exampleSearch(tag: string) {
+		$form.tags = [tag];
+		performSearch();
 	}
 
 	// Derived reactive values using runes
@@ -428,6 +462,7 @@
 	// every effect reading $form and looped until Svelte aborted the page.
 	const searchType = $derived<'image' | 'tags'>(hasImage ? 'image' : 'tags');
 	const missingBoth = $derived(showValidationError && !hasImage && ($form.tags?.length || 0) === 0);
+	const hasDateFilter = $derived(!!$form.startDate || !!$form.endDate);
 
 	let inTelegram = $state(false);
 	let historyAllowed = $state(false);
@@ -464,8 +499,6 @@
 	<title>MN Viz</title>
 </svelte:head>
 
-<h1 class="sr-only">MN Viz</h1>
-
 <div
 	class="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
 	role="region"
@@ -489,65 +522,120 @@
 		</div>
 	{/if}
 
-	<!-- Compact search bar, pinned while results scroll -->
-	<div class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--card)]">
-		<div class="container mx-auto max-w-6xl px-4 py-3 sm:px-6">
-			<p class="mb-2 text-sm text-[var(--muted)]">{m.vizText()}</p>
-			<form onsubmit={handleSubmit} class="flex flex-col gap-2">
-				<!-- Row 1: tag input, image upload, search - all in one row -->
-				<div class="flex items-center gap-1.5 rounded-full">
-					<div class="min-w-0 flex-1">
-						<TagsInput
-							tags={$form.tags || []}
-							bind:tagInput
-							bind:tagInputElement={tagInputElement!}
-							onAddTag={addTag}
-							onRemoveTag={removeTag}
-							onTagKeydown={handleTagKeydown}
-							invalid={missingBoth}
-						/>
-					</div>
+	<div class="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+		<header class="pt-6 pb-4 sm:pt-12 sm:pb-7">
+			<p
+				class="flex items-center gap-2 text-[0.7rem] font-bold tracking-[0.2em] text-primary uppercase"
+			>
+				<IconSparkles class="size-3.5" aria-hidden="true" />
+				Visual archive
+			</p>
+			<h1
+				class="mt-2 font-display text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
+			>
+				Media search
+			</h1>
+			<p class="mt-2 max-w-2xl text-sm text-[var(--muted)] sm:text-base">
+				Find photos and videos in the archived Telegram media - by keyword or by a reference image.
+				Each match links back to the earliest post and its backup copies.
+			</p>
+		</header>
 
-					<div class="relative shrink-0">
-						<IconButton
-							type="button"
-							size="lg"
-							icon={hasImage ? IconCrop : IconImage}
-							label={hasImage
-								? `Adjust image crop (${selectedFileName})`
-								: 'Upload an image to search'}
-							variant={hasImage ? 'primary' : 'subtle'}
-							onclick={() => (hasImage ? (cropPickerOpen = true) : initiateImageUpload())}
-							style={missingBoth ? 'box-shadow: 0 0 0 2px var(--color-error)' : undefined}
-						/>
-						{#if hasImage}
-							<button
-								type="button"
-								onclick={(e) => {
-									e.stopPropagation();
-									clearImage();
-								}}
-								class="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-error text-error-content"
-								aria-label="Remove image"
-							>
-								<IconX class="size-3" aria-hidden="true" />
-							</button>
-						{/if}
-					</div>
-
-					<input
-						bind:this={fileInput}
-						type="file"
-						accept={authorizedExtensions.join(',')}
-						class="hidden"
-						onchange={handleFileChange}
+		{#snippet uploadControl()}
+			<div class="relative shrink-0">
+				{#if hasImage && imagePreview}
+					<button
+						type="button"
+						onclick={() => (cropPickerOpen = true)}
+						class="group relative block size-12 overflow-hidden rounded-2xl border border-[var(--line)] flinch"
+						aria-label="Adjust image crop ({selectedFileName})"
+						title="Adjust crop"
+					>
+						<img src={imagePreview} alt="" class="h-full w-full object-cover" />
+						<span
+							class="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+						>
+							<IconCrop class="size-5" aria-hidden="true" />
+						</span>
+					</button>
+				{:else}
+					<IconButton
+						type="button"
+						size="lg"
+						icon={IconImage}
+						label="Upload an image to search"
+						variant="subtle"
+						onclick={initiateImageUpload}
+						class="size-12 rounded-2xl"
+						style={missingBoth ? 'box-shadow: 0 0 0 2px var(--color-error)' : undefined}
 					/>
+				{/if}
+				{#if hasImage}
+					<button
+						type="button"
+						onclick={(e) => {
+							e.stopPropagation();
+							clearImage();
+						}}
+						class="absolute -top-1 -right-1 z-10 flex size-4 items-center justify-center rounded-full bg-error text-error-content"
+						aria-label="Remove image"
+					>
+						<IconX class="size-3" aria-hidden="true" />
+					</button>
+				{/if}
+			</div>
+		{/snippet}
 
+		<form
+			onsubmit={handleSubmit}
+			aria-label="Search"
+			class="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-3 shadow-[0_1px_2px_var(--ring)] sm:p-4"
+		>
+			<div class="flex flex-wrap items-start gap-2">
+				<div class="min-w-0 flex-1 basis-full sm:basis-0">
+					<TagsInput
+						tags={$form.tags || []}
+						bind:tagInput
+						bind:tagInputElement={tagInputElement!}
+						onAddTag={addTag}
+						onRemoveTag={removeTag}
+						onTagKeydown={handleTagKeydown}
+						invalid={missingBoth}
+					/>
+				</div>
+
+				<!-- On phones the upload and search buttons move to the filter row. -->
+				<div class="hidden sm:block">
+					{@render uploadControl()}
+				</div>
+
+				<input
+					bind:this={fileInput}
+					type="file"
+					accept={authorizedExtensions.join(',')}
+					class="hidden"
+					onchange={handleFileChange}
+				/>
+			</div>
+			{#if showValidationError && missingBoth}
+				<p class="mt-2 text-xs text-error" role="alert">Add a tag or upload an image to search.</p>
+			{/if}
+
+			<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+				<CollectionSelector
+					bind:selectedCollection={$form.collection}
+					collections={data.collections ?? []}
+				/>
+				<DateFilter bind:startDate={$form.startDate} bind:endDate={$form.endDate} />
+
+				<div class="ml-auto flex items-center gap-2 sm:hidden">
+					{@render uploadControl()}
 					{#if !inTelegram}
 						<Button
 							type="submit"
 							size="lg"
 							shape="circle"
+							class="size-12"
 							disabled={isSearching}
 							loading={isSearching}
 							icon={IconSearch}
@@ -555,80 +643,127 @@
 						/>
 					{/if}
 				</div>
-				{#if showValidationError && missingBoth}
-					<p class="-mt-1 text-xs text-error">Add a tag or upload an image to search.</p>
+
+				{#if !inTelegram}
+					<div class="ml-auto hidden sm:block">
+						<Button type="submit" disabled={isSearching} loading={isSearching} icon={IconSearch}>
+							Search
+						</Button>
+					</div>
 				{/if}
+			</div>
+		</form>
 
-				<!-- Row 2: collection + date range (applied to the results' post dates) -->
-				<div class="flex flex-wrap items-center gap-1.5">
-					<div class="w-40 min-w-0 shrink-0 sm:w-56">
-						<CollectionSelector
-							bind:selectedCollection={$form.collection}
-							collections={data.collections ?? []}
-						/>
-					</div>
+		<section class="mt-6" aria-label="Results">
+			<p class="sr-only" aria-live="polite">
+				{isSearching
+					? 'Searching'
+					: searchError
+						? `Search failed: ${searchError}`
+						: hasSearched
+							? `${searchResults.length} results`
+							: ''}
+			</p>
 
-					<div class="min-w-56 flex-1">
-						<DateFilter bind:startDate={$form.startDate} bind:endDate={$form.endDate} />
+			{#if isSearching}
+				<!-- Skeleton grid: the result cards' shape, so the page does not jump. -->
+				<div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
+					{#each Array(8) as _, i (i)}
+						<div class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]">
+							<div class="aspect-square animate-pulse bg-[var(--bg-2)]"></div>
+							<div class="space-y-2 p-3">
+								<div class="h-4 w-2/3 animate-pulse rounded bg-[var(--bg-2)]"></div>
+								<div class="h-3 w-1/3 animate-pulse rounded bg-[var(--bg-2)]"></div>
+							</div>
+						</div>
+					{/each}
+				</div>
+			{:else if searchError}
+				<div class="rounded-2xl border border-error/30 bg-error/5 p-6 text-center sm:p-8">
+					<IconSearch class="mx-auto size-8 text-error/60" aria-hidden="true" />
+					<h2 class="mt-3 text-base font-bold text-[var(--strong)]">Search failed</h2>
+					<p class="mx-auto mt-1 max-w-md text-sm text-[var(--muted)]">{searchError}</p>
+					<div class="mt-4 flex flex-wrap justify-center gap-2">
+						<Button variant="primary" onclick={performSearch} icon={IconRotateCcw}>Try again</Button
+						>
+						<Button variant="subtle" onclick={clearSearch}>Start over</Button>
 					</div>
 				</div>
-			</form>
-		</div>
+			{:else if searchResults.length > 0}
+				<div
+					class="sticky top-0 z-20 -mx-4 mb-3 flex items-center gap-3 border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6"
+				>
+					<h2 class="text-sm font-semibold text-[var(--strong)]">
+						{searchResults.length}
+						{searchResults.length === 1 ? 'match' : 'matches'}
+					</h2>
+					{#if $form.collection}
+						<span class="text-xs text-[var(--muted)]">in {$form.collection}</span>
+					{/if}
+					<button
+						type="button"
+						class="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-error/10 hover:text-error"
+						onclick={clearSearch}
+					>
+						<IconX class="size-3.5" aria-hidden="true" /> Clear
+					</button>
+				</div>
+				<div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
+					{#each searchResults as result, index (hitKey(result))}
+						<SearchResultCell {result} onclick={() => showModal(index)} />
+					{/each}
+				</div>
+			{:else if hasSearched}
+				<div class="rounded-2xl panel-muted p-10 text-center sm:p-12">
+					<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
+					<h2 class="mt-4 text-lg font-bold text-[var(--strong)]">No matches found</h2>
+					<p class="mx-auto mt-2 max-w-sm text-sm text-[var(--muted)]">
+						Try a broader keyword, another image, or a wider date range.
+					</p>
+					<div class="mt-4 flex flex-wrap justify-center gap-2">
+						{#if hasDateFilter}
+							<Button
+								variant="subtle"
+								onclick={() => {
+									$form.startDate = undefined;
+									$form.endDate = undefined;
+								}}
+							>
+								Clear the date filter
+							</Button>
+						{/if}
+						<Button variant="subtle" onclick={clearSearch}>Start over</Button>
+					</div>
+				</div>
+			{:else}
+				<div class="rounded-2xl panel-muted px-6 py-10 text-center sm:py-12">
+					<div
+						class="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary"
+					>
+						<IconSearch class="size-6" aria-hidden="true" />
+					</div>
+					<h2 class="mt-4 text-lg font-bold text-[var(--strong)]">Search the archive</h2>
+					<p class="mx-auto mt-2 max-w-md text-sm text-[var(--muted)]">
+						Type one or more keywords, or drop a photo anywhere on this page to find the same visual
+						again.
+					</p>
+					{#if !hasImage}
+						<div class="mt-4 flex flex-wrap justify-center gap-1.5">
+							{#each ['tank', 'drone', 'aircraft', 'infantry'] as example (example)}
+								<button
+									type="button"
+									class="rounded-full border border-[var(--line)] px-2.5 py-1 text-xs font-medium text-[var(--muted)] flinch transition-colors hover:border-primary/40 hover:text-primary"
+									onclick={() => exampleSearch(example)}
+								>
+									{example}
+								</button>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</section>
 	</div>
-
-	<!-- Error -->
-	{#if searchError}
-		<div class="container mx-auto max-w-6xl px-4 py-4 sm:px-6">
-			<div class="panel border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
-				{searchError}
-			</div>
-		</div>
-	{/if}
-
-	<!-- Results -->
-	{#if isSearching}
-		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
-			<div class="flex items-center justify-center gap-2 text-base-content/70">
-				<span class="loading loading-md loading-spinner text-primary"></span>
-				<span class="text-sm">Searching…</span>
-			</div>
-		</div>
-	{:else if searchResults.length > 0}
-		<div class="fade_in container mx-auto max-w-6xl px-4 py-4 sm:px-6">
-			<div class="mb-3 flex items-center justify-between gap-2">
-				<div class="text-sm text-base-content/70">
-					Found {searchResults.length} result{searchResults.length === 1 ? '' : 's'}
-				</div>
-			</div>
-			<div
-				class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-			>
-				{#each searchResults as result, index (hitKey(result))}
-					<SearchResultCell {result} onclick={() => showModal(index)} />
-				{/each}
-			</div>
-		</div>
-	{:else if hasSearched}
-		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
-			<div class="mx-auto max-w-md panel-muted p-12 text-center">
-				<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
-				<h3 class="mt-4 text-lg text-base-content">No matches found</h3>
-				<p class="mt-2 text-sm text-base-content/60">
-					Try different tags, a wider date range, or another image.
-				</p>
-			</div>
-		</div>
-	{:else}
-		<div class="container mx-auto max-w-6xl px-4 py-16 sm:px-6">
-			<div class="mx-auto max-w-md panel-muted p-12 text-center">
-				<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
-				<h3 class="mt-4 text-lg text-base-content">Start a search</h3>
-				<p class="mt-2 text-sm text-base-content/60">
-					Type a tag such as a vehicle or place, or drop a photo to find similar visuals.
-				</p>
-			</div>
-		</div>
-	{/if}
 
 	<DetailsModal
 		{details}

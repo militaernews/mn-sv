@@ -764,6 +764,23 @@ body.app-shell [data-mn-app] {
 	border-radius: 1rem;
 }
 
+/* Press feedback for the tool pages' controls: a small squeeze on tap, none
+   when the user asked for reduced motion. */
+.flinch {
+	transition: transform 0.15s ease;
+}
+.flinch:active {
+	transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+	.flinch {
+		transition: none;
+	}
+	.flinch:active {
+		transform: none;
+	}
+}
+
 @utility field-control {
 	background-color: var(--bg-2);
 	color: var(--ink);

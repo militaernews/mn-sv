@@ -6,6 +6,7 @@
 	import IconTag from '~icons/lucide/tag';
 	import IconCrop from '~icons/lucide/crop';
 	import IconCalendar from '~icons/lucide/calendar-days';
+	import IconLayers from '~icons/lucide/layers';
 
 	const STORAGE_KEY = 'welcome_tutorial_seen_v1';
 
@@ -25,33 +26,40 @@
 
 <BottomSheet bind:open title="Welcome">
 	<div class="space-y-4">
-		<p class="text-sm text-base-content/80">Search by tags or a reference image.</p>
+		<p class="text-sm text-base-content/80">
+			Search the visual archive by keyword or by a reference image.
+		</p>
 		<ul class="space-y-3 text-sm text-base-content/80">
 			<li class="flex gap-3">
 				<IconTag class="h-5 w-5 shrink-0 text-primary" />
-				<span
-					>Switch to <strong class="text-base-content">Tags</strong> and add one or more keywords to search
-					by.</span
-				>
+				<span>
+					Type one or more keywords and press <strong class="text-base-content">Enter</strong> after each
+					- that is your tag search.
+				</span>
 			</li>
 			<li class="flex gap-3">
 				<IconImage class="h-5 w-5 shrink-0 text-primary" />
-				<span
-					>Upload or drop a picture to search by. Each result links to the earliest original post
-					and its backup copy.</span
-				>
+				<span>
+					Or upload or drop a picture: each result links to the earliest original post and its
+					backup copy.
+				</span>
 			</li>
 			<li class="flex gap-3">
 				<IconCrop class="h-5 w-5 shrink-0 text-primary" />
 				<span>After picking an image, drag the box over the exact area you want to search by.</span>
 			</li>
 			<li class="flex gap-3">
+				<IconLayers class="h-5 w-5 shrink-0 text-primary" />
+				<span>
+					Pick a collection to search one archive only - each pill shows how many items it holds.
+				</span>
+			</li>
+			<li class="flex gap-3">
 				<IconCalendar class="h-5 w-5 shrink-0 text-primary" />
-				<span
-					>Optionally narrow results to a date range, then tap <strong class="text-base-content"
-						>Search</strong
-					>.</span
-				>
+				<span>
+					Optionally narrow results to a date range, then tap
+					<strong class="text-base-content">Search</strong>.
+				</span>
 			</li>
 		</ul>
 		<Button variant="primary" block onclick={dismiss}>Got it</Button>

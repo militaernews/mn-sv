@@ -4,6 +4,7 @@
 	import { channelLabel, primaryLink, type SearchHit } from '#lib/viz/SearchHit';
 	import Badge from '#lib/viz/components/ui/Badge.svelte';
 	import { similarityTone } from '#lib/viz/components/ui/styles';
+	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 
 	interface Props {
 		result: SearchHit;
@@ -14,17 +15,7 @@
 	let { result, onclick, class: className = '' }: Props = $props();
 
 	const link = $derived(primaryLink(result));
-
-	function handleClick(): void {
-		onclick();
-	}
-
-	function handleKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Enter' || event.key === ' ') {
-			event.preventDefault();
-			onclick();
-		}
-	}
+	const percent = $derived(Math.round(result.score * 100));
 
 	function handleImageError(event: Event): void {
 		const target = event.target as HTMLImageElement;
@@ -35,56 +26,57 @@
 	}
 </script>
 
-<!-- The card behaves like a button (role, tabindex, Enter/Space), so the role is intended. -->
-<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
 <article
-	class="panel-interactive flinch group relative overflow-hidden {className}"
-	onclick={handleClick}
-	role="button"
-	tabindex="0"
-	onkeydown={handleKeydown}
+	class="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_10px_30px_-12px_var(--ring)] {className}"
 >
-	<div class="relative aspect-[4/3] overflow-hidden">
+	<div class="relative aspect-square overflow-hidden bg-[var(--bg-2)]">
 		<LoadingImage
 			src={result.thumb_url}
-			class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+			class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
 			alt="Search result from {channelLabel(link)}"
 			loading="lazy"
 			block
 			onerror={handleImageError}
 		/>
-
-		{#if link}
-			<div
-				class="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-			>
-				<div
-					class="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-1 text-xs font-medium text-white"
+		<div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-2">
+			{#if link}
+				<span
+					class="rounded-full bg-black/55 px-2 py-0.5 text-[0.65rem] font-semibold text-white backdrop-blur-sm"
 				>
 					#{link.message_id}
-				</div>
-			</div>
-		{/if}
+				</span>
+			{/if}
+			<Badge tone={similarityTone(result.score)} size="xs">{percent}%</Badge>
+		</div>
 	</div>
 
-	<div class="p-3">
+	<div class="flex flex-col gap-1 p-3">
 		<h3
-			class="mb-2 line-clamp-2 text-sm font-medium text-base-content transition-colors group-hover:text-primary"
+			class="truncate text-sm font-semibold text-[var(--ink)] transition-colors group-hover:text-primary"
 		>
 			{channelLabel(link)}
 		</h3>
-
-		<div class="flex items-center justify-between text-xs text-base-content/60">
+		<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
 			{#if link}
-				<time datetime={link.posted_at}>
-					{formatDate(link.posted_at)}
-				</time>
+				<time datetime={link.posted_at}>{formatDate(link.posted_at)}</time>
 			{:else}
-				<span></span>
+				<span>No post recorded</span>
 			{/if}
-			<Badge tone={similarityTone(result.score)} size="xs">
-				{Math.round(result.score * 100)}%
-			</Badge>
+			<IconArrowUpRight
+				class="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-70"
+				aria-hidden="true"
+			/>
 		</div>
 	</div>
+
+	<!-- The whole card opens the details: a real button over the content keeps
+	     click, Enter/Space and the focus ring while the card stays a plain article. -->
+	<button
+		type="button"
+		class="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
+		aria-label="Open result from {channelLabel(link)}{link
+			? `, ${formatDate(link.posted_at)}`
+			: ''}, {percent}% match"
+		{onclick}
+	></button>
 </article>

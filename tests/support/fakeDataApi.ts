@@ -535,11 +535,20 @@ async function stateful(
 	return undefined;
 }
 
-/** A valid 1x1 PNG, so thumbnails render in the mock. */
-const MOCK_PNG = Buffer.from(
-	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-	'base64'
-);
+/** A colourful SVG thumbnail per key, so the mock's result grid looks like real media. */
+function mockThumb(key: string): Response {
+	const hue = [...key].reduce((n, c) => n + c.charCodeAt(0), 0) % 360;
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">
+		<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="hsl(${hue} 70% 55%)"/>
+			<stop offset="1" stop-color="hsl(${(hue + 60) % 360} 70% 35%)"/>
+		</linearGradient></defs>
+		<rect width="640" height="640" fill="url(#g)"/>
+		<circle cx="320" cy="280" r="120" fill="rgb(255 255 255 / .25)"/>
+		<text x="320" y="520" font-family="sans-serif" font-size="48" fill="white" text-anchor="middle">${key}</text>
+	</svg>`;
+	return new Response(svg, { headers: { 'content-type': 'image/svg+xml' } });
+}
 
 /** The viz search index: collections, two mock hits and their thumbnails. */
 function viz(url: URL, request: Request): Response | undefined {
@@ -583,8 +592,8 @@ function viz(url: URL, request: Request): Response | undefined {
 		case '/api/history/2':
 			return Response.json([]);
 	}
-	if (url.pathname.startsWith('/api/thumbs/')) {
-		return new Response(MOCK_PNG, { headers: { 'content-type': 'image/png' } });
+	if (url.pathname.startsWith('/api/thumbs/') || url.pathname.startsWith('/thumbs/')) {
+		return mockThumb(url.pathname.split('/').pop() || 'mock');
 	}
 	return undefined;
 }

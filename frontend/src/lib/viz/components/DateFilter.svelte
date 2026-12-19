@@ -33,6 +33,19 @@
 
 	let open = $state(false);
 
+	const pad = (n: number) => String(n).padStart(2, '0');
+	const short = (date: Date) => `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.`;
+	const active = $derived(!!startDate || !!endDate);
+	const label = $derived(
+		startDate && endDate
+			? `${short(startDate)} - ${short(endDate)}`
+			: startDate
+				? `from ${short(startDate)}`
+				: endDate
+					? `until ${short(endDate)}`
+					: 'Any date'
+	);
+
 	/** Fill both inputs from a quick range, or clear them. */
 	function preset(days: number | null) {
 		open = false;
@@ -57,66 +70,68 @@
 	}
 </script>
 
-<div class="flex min-w-0 gap-1.5">
-	<details class="dropdown shrink-0" bind:open>
-		<summary
-			class="btn h-full min-h-0 rounded-full border border-[var(--line)] bg-transparent btn-ghost px-2.5 btn-xs"
-			title="Quick date range"
-		>
-			<IconCalendar class="size-3.5" aria-hidden="true" />
-			<IconChevron class="hidden size-3 sm:block" aria-hidden="true" />
-		</summary>
-		<div
-			class="dropdown-content z-20 mt-1 w-60 rounded-box border border-base-300 bg-base-100 p-1 shadow-lg"
-		>
-			<ul class="menu w-full p-0">
-				{#each PRESETS as item (item.days)}
-					<li><button type="button" onclick={() => preset(item.days)}>{item.label}</button></li>
-				{/each}
-				<li><button type="button" onclick={() => preset(null)}>Clear</button></li>
-			</ul>
-			<div class="divider my-1"></div>
-			<calendar-date class="block cally px-2 pb-1" onchange={pick}>
+<details class="dropdown" bind:open>
+	<summary
+		class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium flinch transition-colors {active
+			? 'border-primary/40 bg-primary/10 text-primary'
+			: 'border-[var(--line)] text-[var(--muted)] hover:border-primary/40 hover:text-[var(--ink)]'}"
+		title="Filter results by post date"
+	>
+		<IconCalendar class="size-3.5" aria-hidden="true" />
+		{label}
+		<IconChevron class="size-3 opacity-60" aria-hidden="true" />
+	</summary>
+	<div
+		class="dropdown-content z-30 mt-2 w-72 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 shadow-xl"
+	>
+		<p class="mb-1.5 text-[0.65rem] font-bold tracking-wider text-[var(--muted)] uppercase">
+			Quick range
+		</p>
+		<div class="flex flex-wrap gap-1">
+			{#each PRESETS as item (item.days)}
+				<button
+					type="button"
+					class="rounded-full bg-[var(--bg-2)] px-2.5 py-1 text-xs font-medium flinch transition-colors hover:bg-primary/15 hover:text-primary"
+					onclick={() => preset(item.days)}>{item.label}</button
+				>
+			{/each}
+			<button
+				type="button"
+				class="rounded-full px-2.5 py-1 text-xs font-medium text-[var(--muted)] flinch transition-colors hover:bg-error/10 hover:text-error"
+				onclick={() => preset(null)}>Clear</button
+			>
+		</div>
+		<div class="my-2.5 h-px bg-[var(--line)]"></div>
+		<div class="grid grid-cols-2 gap-2">
+			<label
+				class="flex flex-col gap-1 text-[0.65rem] font-bold tracking-wider text-[var(--muted)] uppercase"
+			>
+				From
+				<input
+					type="date"
+					value={toInputValue(startDate)}
+					oninput={(e) => (startDate = fromInputValue(e.currentTarget.value))}
+					name="startDate"
+					class="w-full rounded-lg field-control px-2 py-1.5 text-xs font-normal tracking-normal normal-case"
+				/>
+			</label>
+			<label
+				class="flex flex-col gap-1 text-[0.65rem] font-bold tracking-wider text-[var(--muted)] uppercase"
+			>
+				Until
+				<input
+					type="date"
+					value={toInputValue(endDate)}
+					oninput={(e) => (endDate = fromInputValue(e.currentTarget.value))}
+					name="endDate"
+					class="w-full rounded-lg field-control px-2 py-1.5 text-xs font-normal tracking-normal normal-case"
+				/>
+			</label>
+		</div>
+		<div class="mt-2">
+			<calendar-date class="block cally w-full" onchange={pick}>
 				<calendar-month></calendar-month>
 			</calendar-date>
 		</div>
-	</details>
-	<div class="relative min-w-0 flex-1">
-		<input
-			type="date"
-			value={toInputValue(startDate)}
-			oninput={(e) => (startDate = fromInputValue(e.currentTarget.value))}
-			name="startDate"
-			title="From"
-			class="w-full min-w-0 rounded-full field-control px-3 py-2 text-xs {startDate
-				? ''
-				: 'text-transparent'}"
-		/>
-		{#if !startDate}
-			<span
-				class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-base-content/60"
-			>
-				From
-			</span>
-		{/if}
 	</div>
-	<div class="relative min-w-0 flex-1">
-		<input
-			type="date"
-			value={toInputValue(endDate)}
-			oninput={(e) => (endDate = fromInputValue(e.currentTarget.value))}
-			name="endDate"
-			title="Until"
-			class="w-full min-w-0 rounded-full field-control px-3 py-2 text-xs {endDate
-				? ''
-				: 'text-transparent'}"
-		/>
-		{#if !endDate}
-			<span
-				class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-base-content/60"
-			>
-				Until
-			</span>
-		{/if}
-	</div>
-</div>
+</details>

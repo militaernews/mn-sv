@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconLayers from '~icons/lucide/layers';
 	import type { CollectionInfo } from '#lib/viz/CollectionInfo';
 
 	interface Props {
@@ -27,19 +28,27 @@
 </script>
 
 {#if sorted.length > 0}
-	<select
-		bind:value={selectedCollection}
-		name="collection"
-		class="w-full min-w-0 truncate rounded-full field-control py-2 pr-9 pl-4 text-sm"
-	>
+	<!-- Pills instead of a select: there are only a handful of collections and
+	     seeing them all at once makes the filter obvious. The hidden input keeps
+	     the no-JS form action working. -->
+	<div class="flex flex-wrap items-center gap-1" role="group" aria-label="Collection">
+		<IconLayers class="mr-0.5 size-3.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 		{#each sorted as { name, count } (name)}
-			<option value={name}>
-				{name} ({count.toLocaleString()})
-			</option>
+			<button
+				type="button"
+				aria-pressed={selectedCollection === name}
+				onclick={() => (selectedCollection = name)}
+				class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium flinch transition-colors {selectedCollection ===
+				name
+					? 'bg-primary text-primary-content'
+					: 'text-[var(--muted)] hover:bg-primary/10 hover:text-[var(--ink)]'}"
+			>
+				{name}
+				<span class="opacity-60 tabular-nums">{count.toLocaleString()}</span>
+			</button>
 		{/each}
-	</select>
-{:else}
-	<div class="panel-muted rounded-full px-4 py-2 text-xs text-base-content/60 italic">
-		No collections
 	</div>
+	<input type="hidden" name="collection" value={selectedCollection} />
+{:else}
+	<div class="rounded-full px-3 py-1 text-xs text-[var(--muted)] italic">No collections</div>
 {/if}

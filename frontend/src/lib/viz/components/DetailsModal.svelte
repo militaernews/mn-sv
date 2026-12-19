@@ -231,8 +231,12 @@
 					{/if}
 				</section>
 			{/if}
+		</div>
 
-			<div class="flex flex-wrap gap-2">
+		{#if sourceLink || backupLink}
+			<div
+				class="sticky bottom-0 z-10 -mx-5 mt-4 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-base-300 bg-base-100/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur"
+			>
 				{#if backupLink}
 					<Button
 						href={backupLink}
@@ -240,29 +244,23 @@
 						rel="noopener noreferrer"
 						variant="subtle"
 						icon={IconLanguages}
+						grow
+					>
+						Backup copy
+					</Button>
+				{/if}
+				{#if sourceLink}
+					<Button
+						href={sourceLink}
+						target="_blank"
+						rel="noopener noreferrer"
+						icon={IconChat}
 						iconRight={IconExternal}
 						grow
 					>
-						Backup
+						Original message
 					</Button>
 				{/if}
-			</div>
-		</div>
-
-		{#if sourceLink}
-			<div
-				class="sticky bottom-0 z-10 -mx-5 mt-4 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-base-300 bg-base-100/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur"
-			>
-				<Button
-					href={sourceLink}
-					target="_blank"
-					rel="noopener noreferrer"
-					icon={IconChat}
-					iconRight={IconExternal}
-					block
-				>
-					Original Message
-				</Button>
 			</div>
 		{/if}
 	{/if}

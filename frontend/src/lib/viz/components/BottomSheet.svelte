@@ -105,6 +105,8 @@
 		border: 0;
 		background: transparent;
 		color: inherit;
+		/* Scroll gestures inside the sheet must not chain to the page behind it. */
+		overscroll-behavior: contain;
 		transition:
 			display 0.25s allow-discrete,
 			overlay 0.25s allow-discrete;
@@ -118,6 +120,10 @@
 	}
 	.viz-sheet::backdrop {
 		background: rgb(0 0 0 / 0.6);
+		/* The backdrop is no scroll container by default, so it would ignore
+		   overscroll-behavior without this. */
+		overflow: hidden;
+		overscroll-behavior: contain;
 		opacity: 0;
 		transition:
 			opacity 0.2s ease,

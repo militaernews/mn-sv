@@ -50,6 +50,16 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-19',
+		changes: [
+			{
+				scope: 'viz',
+				kind: 'added',
+				text: 'Media search has a new look: one panel for keyword and image search, collection pills with their counts, a date-range picker and a result grid that opens each match in a detail sheet'
+			}
+		]
+	},
+	{
 		date: '2026-12-17',
 		changes: [
 			{
