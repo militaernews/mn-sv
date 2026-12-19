@@ -1,6 +1,7 @@
 <!-- +page.svelte -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { m } from '#lib/paraglide/messages.js';
 	import { page } from '$app/state';
 	import { applyExportFonts, ensureExportFonts } from '#lib/exportFonts.js';
 	import { DEFAULT_CHART_WATERMARK, normalizeChartWatermark } from '#lib/brandWatermark.js';
@@ -975,6 +976,7 @@
 				<button
 					type="button"
 					class="btn btn-circle btn-ghost btn-xs"
+					aria-label={m.uiClose()}
 					onclick={() => (modalOpen = false)}
 				>
 					<IDismiss class="size-4" />
@@ -1216,7 +1218,7 @@
 					<div
 						bind:this={chartElement}
 						data-export-chart
-						class="relative w-full rounded-lg bg-[#06142a] p-4 pr-6 text-[#e6f6ff] ring-1 ring-[#1c3a63]"
+						class="chart-frame relative w-full rounded-lg bg-[#06142a] p-4 pr-6 text-[#e6f6ff] ring-1 ring-[#1c3a63]"
 						style={figureStyle}
 					>
 						<Branding isMobile={false} />
@@ -1856,6 +1858,12 @@
 	}
 	.ch-card-body {
 		padding: 1rem;
+	}
+	.chart-frame {
+		/* The plot draws at a readable fixed width; narrow screens pan it
+		   instead of letting it widen the whole page. */
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
 	}
 	.ch-table-wrap {
 		overflow-x: auto;

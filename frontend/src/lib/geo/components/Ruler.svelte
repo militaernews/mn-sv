@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FluentEmojiStraightRuler from '~icons/lucide/ruler';
+	import { m } from '#lib/paraglide/messages.js';
 	import FluentEmojiCrossMark from '~icons/lucide/x';
 
 	const {
@@ -43,7 +44,7 @@
 	{#if isActive && distance > 0}
 		<div class="flex items-center gap-2">
 			<span class="font-mono text-sm font-bold">{formattedValue()}</span>
-			<button class="btn btn-ghost btn-xs" onclick={onClear}>
+			<button class="btn btn-ghost btn-xs" aria-label={m.uiClear()} onclick={onClear}>
 				<FluentEmojiCrossMark class="size-4" />
 			</button>
 		</div>

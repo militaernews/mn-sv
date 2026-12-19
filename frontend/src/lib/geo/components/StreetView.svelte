@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { m } from '#lib/paraglide/messages.js';
 	import FluentEmojiCrossMark from '~icons/lucide/x';
 
 	const {
@@ -32,7 +33,7 @@
 </script>
 
 <div
-	class="animate-in fade-in slide-in-from-bottom-4 absolute right-4 bottom-4 z-[30] flex h-64 w-96 flex-col overflow-hidden rounded-xl border border-base-300/50 bg-base-100 shadow-2xl duration-300"
+	class="animate-in fade-in slide-in-from-bottom-4 absolute right-4 bottom-4 z-[30] flex h-64 w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-base-300/50 bg-base-100 shadow-2xl duration-300"
 >
 	<div
 		class="flex items-center justify-between border-b border-base-300/30 bg-gradient-to-r from-base-200 to-base-100 p-3"
@@ -57,6 +58,7 @@
 		</div>
 		<button
 			class="btn btn-ghost btn-xs transition-colors duration-200 hover:bg-base-300/50"
+			aria-label={m.uiClose()}
 			onclick={onClose}
 		>
 			<FluentEmojiCrossMark class="size-4" />

@@ -225,7 +225,7 @@
 	<button
 		type="button"
 		onclick={() => copy(short)}
-		aria-label={compact ? m.fwdCopy() : undefined}
+		aria-label={m.fwdCopy()}
 		class="btn btn-sm min-h-11 rounded-full {primary ? 'btn-primary' : 'btn-outline'}"
 	>
 		{#if copied === short}
@@ -243,7 +243,7 @@
 		<button
 			type="button"
 			onclick={() => shareLink(short, title)}
-			aria-label={compact ? m.fwdShare() : undefined}
+			aria-label={m.fwdShare()}
 			class="btn btn-outline btn-sm min-h-11 rounded-full"
 		>
 			<IconShare class="size-4" aria-hidden="true" />

@@ -388,7 +388,7 @@
 
 	<!-- Layer Switcher UI -->
 	<div
-		class="animate-in fade-in slide-in-from-left-2 absolute bottom-4 left-4 z-[400] flex flex-col gap-2 duration-500"
+		class="animate-in fade-in slide-in-from-left-2 absolute bottom-4 left-4 z-[400] flex flex-col gap-2 duration-500 max-md:bottom-20"
 	>
 		<button
 			class="btn-glass btn btn-xs transition-all duration-200 hover:bg-base-300/50 hover:shadow-md"

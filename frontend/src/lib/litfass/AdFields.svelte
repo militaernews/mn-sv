@@ -115,7 +115,7 @@
 {#snippet textFields(key: 'en' | 'de' | 'ab', legend: string)}
 	<fieldset class="group">
 		<legend>{legend}</legend>
-		<div class="grid gap-3 sm:grid-cols-[1fr_1.6fr_0.8fr]">
+		<div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,0.8fr)]">
 			<label class="field">
 				{t('titleLabel')}{key === 'en' ? ' *' : ''}
 				<input

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconX from '~icons/lucide/x';
+	import { m } from '#lib/paraglide/messages.js';
 	import IconCamera from '~icons/lucide/camera';
 	import IconSun from '~icons/fluent-emoji/sun';
 	import IconMoon from '~icons/fluent-emoji/crescent-moon';
@@ -150,14 +151,14 @@
 </script>
 
 <div
-	class="absolute right-4 bottom-4 z-[300] flex max-h-[70vh] w-96 flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)] shadow-2xl"
+	class="absolute right-4 bottom-4 z-[300] flex max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)] shadow-2xl"
 >
 	<!-- Header -->
 	<div
 		class="flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg-2)] px-4 py-3"
 	>
 		<h3 class="text-sm font-bold">Geolocalization Tools</h3>
-		<button class="btn btn-ghost btn-xs h-6 w-6 p-0" onclick={onClose}>
+		<button class="btn btn-ghost btn-xs h-6 w-6 p-0" aria-label={m.uiClose()} onclick={onClose}>
 			<IconX class="size-4" />
 		</button>
 	</div>
