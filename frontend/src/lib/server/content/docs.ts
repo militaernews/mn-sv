@@ -10,6 +10,7 @@ import yaml from 'highlight.js/lib/languages/yaml';
 import rust from 'highlight.js/lib/languages/rust';
 import sql from 'highlight.js/lib/languages/sql';
 import { DOC_SOURCES, DOCS, type DocMeta } from '../../docs.js';
+import { imageSize } from './imageSize.js';
 import { parseFrontmatter } from '../../docsMeta.js';
 import { m } from '../../paraglide/messages.js';
 import type { Lang } from '../../projects.js';
@@ -123,7 +124,10 @@ function render(source: string, lang: Lang) {
 			},
 			image({ href, title, text: alt }: Tokens.Image) {
 				const caption = title ? `<figcaption>${escape(title)}</figcaption>` : '';
-				return `<figure class="figure"><img src="${escape(href)}" alt="${escape(alt)}" loading="lazy" decoding="async">${caption}</figure>`;
+				// width/height let the browser reserve the box before the image loads.
+				const size = imageSize(href);
+				const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
+				return `<figure class="figure"><img src="${escape(href)}" alt="${escape(alt)}"${dims} loading="lazy" decoding="async">${caption}</figure>`;
 			},
 			paragraph({ tokens }: Tokens.Paragraph) {
 				// A paragraph that holds only an image becomes a bare figure (no <p> around it)

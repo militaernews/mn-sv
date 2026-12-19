@@ -599,6 +599,7 @@ body.app-shell [data-mn-app] {
 }
 .doc .figure img {
 	width: 100%;
+	height: auto;
 	border: 1px solid var(--line);
 	border-radius: 0.875rem;
 }
