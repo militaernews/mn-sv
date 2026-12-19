@@ -6,6 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
+	import { languageName } from '#lib/newsmix/analysis.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { PAPERS } from '#lib/research.js';
 	import { reveal } from '#lib/reveal.js';
@@ -14,7 +15,12 @@
 	let { data }: { data: PageData } = $props();
 	const locale = $derived(localeState.value);
 	const mediaPoints = $derived(data.media.reduce((sum, row) => sum + row.points, 0));
-	const languages = $derived(data.languages);
+	const languages = $derived(
+		data.languages.map((row) => ({
+			...row,
+			name: row.language ? languageName(row.language, locale) : m.statsUnknown()
+		}))
+	);
 	const regions = $derived(
 		data.regions.map((row) => ({
 			...row,
@@ -227,9 +233,11 @@
 						<ul class="research-composition">
 							{#each languages as row (row.language)}
 								<li>
-									<span class="min-w-0">{row.language || 'Unknown'}</span>
+									<span class="min-w-0">{row.name}</span>
 									<span class="research-count"
-										>{full(row.sources, locale)}<span class="sr-only"> sources</span></span
+										>{full(row.sources, locale)}<span class="sr-only">
+											{m.researchSources()}</span
+										></span
 									>
 								</li>
 							{/each}
@@ -249,7 +257,9 @@
 										<span class="min-w-0">{row.name}</span>
 									</span>
 									<span class="research-count"
-										>{full(row.sources, locale)}<span class="sr-only"> sources</span></span
+										>{full(row.sources, locale)}<span class="sr-only">
+											{m.researchSources()}</span
+										></span
 									>
 								</li>
 							{/each}

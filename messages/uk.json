@@ -1720,5 +1720,17 @@
 	"navResearch": "Дослідження",
 	"researchTitle": "Дослідження",
 	"researchText": "Що робить вимірюваним корпус MilitärNews: Newsmix як поздовжня вибірка Telegram-каналів новин, viz як візуальний пошук походження й чат-інтерфейси з локальними LLM, що дозволяють розпитувати колекцію.",
-	"researchFiguresLoading": "Завантаження актуальних даних…"
+	"researchFiguresLoading": "Завантаження актуальних даних…",
+	"researchSources": "джерел",
+	"researchDownloadPdf": "Завантажити PDF",
+	"researchTypesetNote": "Набрано в LaTeX. Джерела лежать у дослідницькому репозиторії.",
+	"researchAbstract": "Анотація",
+	"researchTopics": "Теми",
+	"researchDetails": "Деталі",
+	"researchType": "Тип",
+	"researchPublished": "Опубліковано",
+	"researchLength": "Обсяг",
+	"researchPages": "{pages} сторінок",
+	"researchFile": "Файл",
+	"researchMorePapers": "Інші роботи"
 }

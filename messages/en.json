@@ -1720,5 +1720,17 @@
 	"navResearch": "Research",
 	"researchTitle": "Research",
 	"researchText": "What the MilitärNews corpus makes measurable: Newsmix as a longitudinal sample of Telegram news channels, viz as visual provenance search, and the local-LLM chat interfaces that let you question the collection.",
-	"researchFiguresLoading": "Loading the live figures…"
+	"researchFiguresLoading": "Loading the live figures…",
+	"researchSources": "sources",
+	"researchDownloadPdf": "Download PDF",
+	"researchTypesetNote": "Typeset in LaTeX. The sources live in the research repository.",
+	"researchAbstract": "Abstract",
+	"researchTopics": "Topics",
+	"researchDetails": "Details",
+	"researchType": "Type",
+	"researchPublished": "Published",
+	"researchLength": "Length",
+	"researchPages": "{pages} pages",
+	"researchFile": "File",
+	"researchMorePapers": "More papers"
 }

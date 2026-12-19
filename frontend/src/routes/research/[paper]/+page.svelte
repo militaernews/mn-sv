@@ -38,46 +38,48 @@
 		<div class="mt-5 flex flex-wrap items-center gap-3">
 			<a class="btn btn-primary gap-2" href="/research/{paper.file}" download>
 				<IconDownload class="size-4" aria-hidden="true" />
-				Download PDF
+				{m.researchDownloadPdf()}
 			</a>
 			<span class="text-xs text-[var(--muted)]">
-				Typeset in LaTeX. The sources live in the research repository.
+				{m.researchTypesetNote()}
 			</span>
 		</div>
 	</header>
 
 	<div class="mt-10 max-w-3xl">
 		<section aria-labelledby="paper-abstract">
-			<h2 class="paper-heading" id="paper-abstract">Abstract</h2>
+			<h2 class="paper-heading" id="paper-abstract">{m.researchAbstract()}</h2>
 			<p class="paper-abstract mt-3 text-[0.95rem] leading-relaxed text-[var(--muted)]">
 				{paper.abstract}
 			</p>
 		</section>
 
 		<section class="mt-8" aria-labelledby="paper-topics">
-			<h2 class="paper-heading" id="paper-topics">Topics</h2>
+			<h2 class="paper-heading" id="paper-topics">{m.researchTopics()}</h2>
 			<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
 				{paper.tags.join(', ')}
 			</p>
 		</section>
 
 		<section class="mt-8" aria-labelledby="paper-details">
-			<h2 class="paper-heading" id="paper-details">Details</h2>
+			<h2 class="paper-heading" id="paper-details">{m.researchDetails()}</h2>
 			<dl class="mt-2 border-t border-[var(--line)] text-sm">
 				<div class="flex justify-between gap-4 border-b border-[var(--line)] py-1.5">
-					<dt class="text-[var(--muted)]">Type</dt>
+					<dt class="text-[var(--muted)]">{m.researchType()}</dt>
 					<dd class="font-semibold text-[var(--strong)]">{paper.kind}</dd>
 				</div>
 				<div class="flex justify-between gap-4 border-b border-[var(--line)] py-1.5">
-					<dt class="text-[var(--muted)]">Published</dt>
+					<dt class="text-[var(--muted)]">{m.researchPublished()}</dt>
 					<dd class="font-semibold text-[var(--strong)]">{paper.date}</dd>
 				</div>
 				<div class="flex justify-between gap-4 border-b border-[var(--line)] py-1.5">
-					<dt class="text-[var(--muted)]">Length</dt>
-					<dd class="font-semibold text-[var(--strong)]">{paper.pages} pages</dd>
+					<dt class="text-[var(--muted)]">{m.researchLength()}</dt>
+					<dd class="font-semibold text-[var(--strong)]">
+						{m.researchPages({ pages: paper.pages })}
+					</dd>
 				</div>
 				<div class="flex justify-between gap-4 border-b border-[var(--line)] py-1.5">
-					<dt class="text-[var(--muted)]">File</dt>
+					<dt class="text-[var(--muted)]">{m.researchFile()}</dt>
 					<dd class="font-mono text-xs font-semibold text-[var(--strong)]">{paper.file}</dd>
 				</div>
 			</dl>
@@ -86,7 +88,7 @@
 
 	{#if others.length}
 		<section class="mt-12 border-t border-[var(--line)] pt-6" aria-labelledby="more-papers">
-			<h2 id="more-papers" class="paper-heading">More papers</h2>
+			<h2 id="more-papers" class="paper-heading">{m.researchMorePapers()}</h2>
 			<ul class="mt-3 divide-y divide-[var(--line)] border-y border-[var(--line)]">
 				{#each others as other (other.slug)}
 					<li>

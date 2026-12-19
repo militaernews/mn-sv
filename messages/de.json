@@ -1720,5 +1720,17 @@
 	"navResearch": "Forschung",
 	"researchTitle": "Forschung",
 	"researchText": "Was der MilitärNews-Korpus messbar macht: Newsmix als Langzeitstichprobe von Telegram-Nachrichtenkanälen, Viz als Suche nach Bildherkunft und die lokalen LLM-Chats, mit denen sich die Sammlung befragen lässt.",
-	"researchFiguresLoading": "Die aktuellen Zahlen werden geladen …"
+	"researchFiguresLoading": "Die aktuellen Zahlen werden geladen …",
+	"researchSources": "Quellen",
+	"researchDownloadPdf": "PDF herunterladen",
+	"researchTypesetNote": "In LaTeX gesetzt. Die Quellen liegen im Research-Repository.",
+	"researchAbstract": "Zusammenfassung",
+	"researchTopics": "Themen",
+	"researchDetails": "Details",
+	"researchType": "Typ",
+	"researchPublished": "Veröffentlicht",
+	"researchLength": "Umfang",
+	"researchPages": "{pages} Seiten",
+	"researchFile": "Datei",
+	"researchMorePapers": "Weitere Papers"
 }
