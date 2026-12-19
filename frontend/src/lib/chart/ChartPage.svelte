@@ -436,6 +436,11 @@
 	// ── STORAGE ───────────────────────────────────────────────────────────────
 
 	onMount(async () => {
+		const flush = () => {
+			if (pendingSave !== null) localStorage.setItem('chartDataV4', pendingSave);
+			pendingSave = null;
+		};
+		window.addEventListener('pagehide', flush);
 		const saved = localStorage.getItem('chartDataV4');
 		if (saved) {
 			try {
@@ -458,26 +463,32 @@
 		isLoaded = true;
 	});
 
+	let pendingSave: string | null = null;
+
 	$effect(() => {
 		if (!isLoaded) return;
-		localStorage.setItem(
-			'chartDataV4',
-			JSON.stringify({
-				title,
-				subtitle,
-				paper,
-				maxScaleValue,
-				showAxisLabels,
-				xAxisLabel,
-				yAxisLabel,
-				barTable,
-				lineTable,
-				legendColors,
-				lineColors,
-				chartMode,
-				orientation
-			})
-		);
+		pendingSave = JSON.stringify({
+			title,
+			subtitle,
+			paper,
+			maxScaleValue,
+			showAxisLabels,
+			xAxisLabel,
+			yAxisLabel,
+			barTable,
+			lineTable,
+			legendColors,
+			lineColors,
+			chartMode,
+			orientation
+		});
+		// Editing a table changes this on every keystroke; one write per pause is
+		// enough. A pending write is flushed on pagehide.
+		const timer = setTimeout(() => {
+			if (pendingSave !== null) localStorage.setItem('chartDataV4', pendingSave);
+			pendingSave = null;
+		}, 300);
+		return () => clearTimeout(timer);
 	});
 
 	// ── EXAMPLES ──────────────────────────────────────────────────────────────
