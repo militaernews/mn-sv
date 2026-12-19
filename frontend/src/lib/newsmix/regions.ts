@@ -64,6 +64,15 @@ export function hasRegion(value: string | null | undefined, country: string): bo
 	return parseBias(value).includes(country.trim());
 }
 
+/** The ISO codes of a stored `bias`, read like the data API does (backend
+ * `bias.rs`): flags turn into codes, plain code tokens are uppercased, free
+ * text stays as stored. Use this to match a region given as an ISO code. */
+export function regionCodes(value: string | null | undefined): string[] {
+	return parseBias(value).map(
+		(entry) => flagToCode(entry) ?? (isCode(entry) ? entry.toUpperCase() : entry)
+	);
+}
+
 const names = new Map<string, Intl.DisplayNames | null>();
 
 function displayNames(locale: string): Intl.DisplayNames | null {

@@ -4,6 +4,7 @@ import {
 	joinBias,
 	parseBias,
 	primaryRegion,
+	regionCodes,
 	regionFlag,
 	regionName,
 	regionOptions
@@ -59,5 +60,13 @@ describe('bias parsing', () => {
 		const options = regionOptions('en', '🇺🇦custom');
 		expect(options.some((option) => option.value === '🇺🇦custom')).toBe(false);
 		expect(regionOptions('en', 'custom').some((option) => option.value === 'custom')).toBe(true);
+	});
+
+	test('region codes read a stored bias like the data API', () => {
+		expect(regionCodes('🇸🇩🇷🇺')).toEqual(['SD', 'RU']);
+		expect(regionCodes('ua, ru')).toEqual(['UA', 'RU']);
+		expect(regionCodes('🇺🇦')).toEqual(['UA']);
+		expect(regionCodes('pro-Kremlin')).toEqual(['pro-Kremlin']);
+		expect(regionCodes(null)).toEqual([]);
 	});
 });

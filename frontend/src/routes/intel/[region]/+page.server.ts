@@ -3,9 +3,11 @@ import type { PageServerLoad } from './$types';
 import {
 	countryPosts,
 	overview,
-	regionSources,
+	overviewKey,
+	regionSourcesOf,
 	talkingPoints
 } from '#lib/server/newsmix/newsmixApi.js';
+import { allSources } from '#lib/server/newsmix/channels.js';
 import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import { isCountryCode } from '#lib/newsmix/regions.js';
@@ -20,15 +22,20 @@ export const load: PageServerLoad = async ({ params }) => {
 	if (!isCountryCode(region)) error(404, 'Country not found');
 	const [figures, sources, points, posts] = await Promise.all([
 		// The same aggregate as the Intel index, so both pages share one answer.
-		cached('newsmix:overview', { ttlMs: 600_000, swr: true }, overview).catch((cause) => {
+		cached(overviewKey(), { ttlMs: 600_000, swr: true }, overview).catch((cause) => {
 			logError('intel country page: overview', cause, { detail: { region } });
 			return null;
 		}),
-		regionSources(region).catch((cause) => {
-			logError('intel country page: sources', cause, { detail: { region } });
-			return [];
-		}),
-		talkingPoints(region).catch((cause) => {
+		// Derived from the cached source list: no extra upstream call per view.
+		allSources()
+			.then((rows) => regionSourcesOf(rows, region))
+			.catch((cause) => {
+				logError('intel country page: sources', cause, { detail: { region } });
+				return [];
+			}),
+		cached(`intel:talking-points:${region}`, { ttlMs: 300_000, swr: true }, () =>
+			talkingPoints(region)
+		).catch((cause) => {
 			logError('intel country page: talking points', cause, { detail: { region } });
 			return null;
 		}),

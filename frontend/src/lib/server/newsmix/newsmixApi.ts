@@ -2,6 +2,7 @@
  * site never talks to the database directly, so this layer can be tested
  * against a fake backend and the backend on its own. */
 import { backendJson } from '#lib/server/core/backend.js';
+import { regionCodes } from '#lib/newsmix/regions.js';
 import type { EngagementDay, EngagementFigures } from '#lib/newsmix/engagement.js';
 import type { HistoryMonth } from '#lib/newsmix/types.js';
 import type { HistoryRange } from '#lib/newsmix/history.js';
@@ -600,27 +601,19 @@ export interface RegionSource {
 	language: string | null;
 }
 
-/** The active sources filed under a country (ISO code), official accounts marked. */
-export async function regionSources(region: string): Promise<RegionSource[]> {
-	const r = await call<{ sources?: Row[] }>('GET', '/newsmix/sources', {
-		bias: region,
-		active: 'true'
-	});
-	return (r.sources ?? []).map((row) => ({
-		channelId: int(row.channelId ?? row.channelid),
-		name: String(
-			row.displayName ||
-				row.displayname ||
-				row.channelName ||
-				row.channelname ||
-				row.channelId ||
-				''
-		),
-		username: typeof row.username === 'string' && row.username ? row.username : null,
-		official: Boolean(row.official ?? row.suggestedOfficial),
-		category: typeof row.category === 'string' && row.category ? row.category : null,
-		language: typeof row.language === 'string' && row.language ? row.language : null
-	}));
+/** The active sources filed under a country (ISO code), official accounts marked,
+ * from the cached full source list instead of another upstream call. Pure. */
+export function regionSourcesOf(rows: SourceRow[], region: string): RegionSource[] {
+	return rows
+		.filter((row) => row.isActive && regionCodes(row.bias).includes(region))
+		.map((row) => ({
+			channelId: row.channelId,
+			name: String(row.displayName || row.channelName || row.channelId || ''),
+			username: row.username || null,
+			official: Boolean(row.official ?? row.suggestedOfficial),
+			category: row.category || null,
+			language: row.language || null
+		}));
 }
 
 /** One recent post that talks about a country, whatever channel wrote it. */
@@ -693,6 +686,9 @@ export async function latestStories(hours = 24, limit = 12): Promise<Stories> {
 }
 
 /** The aggregated Newsmix figures for the stats page. */
+/** Cache key of the overview aggregate, so every page shares one answer. */
+export const overviewKey = (days = 30) => `newsmix:overview:${days}`;
+
 export async function overview(days = 30): Promise<NewsmixOverview> {
 	const r = await call<Record<string, Row & Row[]>>('GET', '/newsmix/overview', {
 		days: String(days)
