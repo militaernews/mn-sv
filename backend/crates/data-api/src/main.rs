@@ -10,6 +10,7 @@ mod respcache;
 mod routes;
 mod settings;
 mod stories;
+mod telemetry;
 mod users;
 mod wordcloud;
 

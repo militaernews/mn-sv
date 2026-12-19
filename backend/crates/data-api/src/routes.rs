@@ -1,12 +1,12 @@
 //! Site endpoints. Every query is fixed and parameterised; no client SQL.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::extract::{Query, State};
 use axum::response::Response;
 use axum::Json;
-use chrono::{DateTime, Duration, Utc};
+use chrono::{Duration, Utc};
 use serde_json::{json, Value};
 use sqlx::Row;
 use sqlx::postgres::PgRow;
@@ -137,10 +137,6 @@ pub async fn reward_referral(State(state): State<Arc<AppState>>, Json(data): Jso
     Ok(http::ok(json!({"granted": count > 0})))
 }
 
-fn event_seconds(at: i64) -> f64 {
-    if at > 1_000_000_000_000 { at as f64 / 1000.0 } else { at as f64 }
-}
-
 pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let days = one(&query, "days").and_then(|v| v.parse::<i64>().ok())
         .unwrap_or(14).clamp(1, 90);
@@ -152,54 +148,15 @@ pub async fn telemetry(Query(query): Query<Params>, State(state): State<Arc<AppS
          where (at >= $1 and at < 1000000000000) or at >= $1 * 1000
          order by at desc limit 5000",
         vec![json!(cutoff_seconds)]).await?;
-    let today = Utc::now().date_naive();
-    let mut series: Vec<(String, usize)> = (0..days).rev()
-        .map(|offset| ((today - Duration::days(offset)).format("%Y-%m-%d").to_string(), 0))
-        .collect();
-    let cutoff = cutoff_seconds as f64;
-    let mut total = 0;
-    let mut by_kind: HashMap<String, usize> = HashMap::new();
-    let mut by_role: HashMap<String, usize> = HashMap::new();
-    let mut by_target: HashMap<String, usize> = HashMap::new();
-    let mut users = HashSet::new();
-    let mut recent = Vec::new();
-    for row in &rows {
-        let at: i64 = row.get(0);
-        let seconds = event_seconds(at);
-        if seconds < cutoff { continue; }
-        total += 1;
-        let day = DateTime::from_timestamp(seconds as i64, 0)
-            .unwrap_or_else(Utc::now).format("%Y-%m-%d").to_string();
-        if let Some(entry) = series.iter_mut().find(|(date, _)| *date == day) { entry.1 += 1; }
-        let uid: i64 = row.get(1);
-        let role: String = row.get(2);
-        let kind: String = row.get(3);
-        let target: String = row.get(4);
-        let detail: Value = row.get(5);
-        *by_kind.entry(kind.clone()).or_default() += 1;
-        *by_role.entry(role.clone()).or_default() += 1;
-        *by_target.entry(target.clone()).or_default() += 1;
-        if uid != 0 { users.insert(uid); }
-        if recent.len() < 50 {
-            recent.push(json!({"at": at, "uid": uid, "role": role, "kind": kind,
-                "target": target, "detail": detail}));
-        }
-    }
-    let ranked = |map: HashMap<String, usize>| -> Vec<Value> {
-        let mut items: Vec<(String, usize)> = map.into_iter().collect();
-        items.sort_by(|a, b| b.1.cmp(&a.1));
-        items.into_iter().map(|(name, count)| json!([name, count])).collect()
-    };
-    let by_kind = ranked(by_kind);
-    let by_role = ranked(by_role);
-    let mut by_target = ranked(by_target);
-    by_target.truncate(10);
-    Ok(http::ok(json!({
-        // Events of the window, like every other figure here.
-        "total": total, "uniqueUsers": users.len(),
-        "series": series.into_iter().map(|(date, count)| json!({"date": date, "count": count})).collect::<Vec<_>>(),
-        "byKind": by_kind, "byRole": by_role, "byTarget": by_target, "recent": recent
-    })))
+    let events: Vec<crate::telemetry::Event> = rows.iter().map(|row| crate::telemetry::Event {
+        at: row.get(0),
+        uid: row.get(1),
+        role: row.get(2),
+        kind: row.get(3),
+        target: row.get(4),
+        detail: row.get(5),
+    }).collect();
+    Ok(http::ok(crate::telemetry::summarise(&events, days, Utc::now())))
 }
 
 pub async fn event(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {

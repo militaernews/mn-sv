@@ -312,17 +312,34 @@ beforeAll(async () => {
 			if (url.pathname === '/telemetry') {
 				const byKind = new Map<string, number>();
 				const byRole = new Map<string, number>();
+				const byUid = new Map<number, { role: string; count: number }>();
 				for (const event of events) {
 					byKind.set(event.kind, (byKind.get(event.kind) ?? 0) + 1);
 					byRole.set(event.role, (byRole.get(event.role) ?? 0) + 1);
+					if (event.uid) {
+						const row = byUid.get(event.uid) ?? { role: event.role, count: 0 };
+						row.count += 1;
+						byUid.set(event.uid, row);
+					}
 				}
+				const today = new Date().toISOString().slice(0, 10);
 				return Response.json({
 					total: events.length,
 					uniqueUsers: new Set(events.map((event) => event.uid)).size,
-					series: [],
+					series: [
+						{
+							date: today,
+							count: events.length,
+							users: new Set(events.map((event) => event.uid)).size
+						}
+					],
 					byKind: [...byKind],
 					byRole: [...byRole],
 					byTarget: [],
+					byUid: [...byUid]
+						.map(([uid, row]) => ({ uid, ...row }))
+						.sort((a, b) => b.count - a.count)
+						.slice(0, 10),
 					recent: events.slice(-50)
 				});
 			}
@@ -819,6 +836,10 @@ describe('admin console', () => {
 		).text();
 		expect(html).toContain('7 days');
 		expect(html).toContain('Recent events');
+		// The summary sections: key events, per-day users and the busiest accounts.
+		expect(html).toContain('Key events');
+		expect(html).toContain('Active users per day');
+		expect(html).toContain('Most active users');
 	});
 });
 
@@ -849,6 +870,37 @@ describe('telemetry', () => {
 			const response = await request('/api/admin/telemetry', { headers: { cookie: pass } });
 			expect(response.status).toBe(403);
 		}
+	});
+
+	test('a redeemed gift code is recorded', async () => {
+		// A fresh code in the fake backend, so no earlier test has redeemed it.
+		gifts.set('TELEMETRY-GIFT', { kind: 'pro', days: 3 });
+		const redeemed = await (
+			await json('/api/gift', 'POST', { code: 'TELEMETRY-GIFT' }, { cookie: sessionCookie(77) })
+		).json();
+		expect(redeemed).toMatchObject({ kind: 'pro', days: 3 });
+		const body = await (
+			await request('/api/admin/telemetry?days=1', { headers: { cookie: cookie('admin', 42) } })
+		).json();
+		const kinds = new Map<string, number>(body.byKind);
+		expect(kinds.get('gift_redeem')).toBeGreaterThan(0);
+	});
+});
+
+describe('header viewer', () => {
+	/** Only the header, not page content that may link to the same pages. */
+	const headerOf = (html: string) => html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+
+	test('the server renders the sign-in state from the hook, not after load', async () => {
+		// A page rendered on demand carries the viewer in its first HTML answer.
+		const signedIn = headerOf(
+			await (await request('/settings', { headers: { cookie: sessionCookie(401) } })).text()
+		);
+		expect(signedIn).toContain('href="/profile"');
+		expect(signedIn).not.toContain('href="/login"');
+		const anonymous = headerOf(await (await request('/settings')).text());
+		expect(anonymous).toContain('href="/login"');
+		expect(anonymous).not.toContain('href="/profile"');
 	});
 });
 

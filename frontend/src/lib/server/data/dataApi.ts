@@ -244,10 +244,12 @@ export async function getVizCollections(): Promise<{ name: string; points: numbe
 export interface Telemetry {
 	total: number;
 	uniqueUsers: number;
-	series: { date: string; count: number }[];
+	series: { date: string; count: number; users: number }[];
 	byKind: [string, number][];
 	byRole: [string, number][];
 	byTarget: [string, number][];
+	/** Busiest accounts of the window, with their current role. */
+	byUid: { uid: number; role: string; count: number }[];
 	recent: {
 		at: number;
 		uid: number;
@@ -263,11 +265,12 @@ const emptyTelemetry = (days: number): Telemetry => ({
 	uniqueUsers: 0,
 	series: Array.from({ length: days }, (_, index) => {
 		const day = new Date(Date.now() - (days - 1 - index) * 86_400_000);
-		return { date: day.toISOString().slice(0, 10), count: 0 };
+		return { date: day.toISOString().slice(0, 10), count: 0, users: 0 };
 	}),
 	byKind: [],
 	byRole: [],
 	byTarget: [],
+	byUid: [],
 	recent: []
 });
 
