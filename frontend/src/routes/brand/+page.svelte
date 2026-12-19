@@ -484,14 +484,7 @@
 		}
 	});
 
-	const masters = [
-		{ name: 'mn-wide.xcf', description: 'Wide logo artwork' },
-		{
-			name: 'mn-talk-31-03-2023_font-hp-simplified-4.xcf',
-			description: 'Talk graphic · HP Simplified'
-		},
-		{ name: 'BlackedOut-Regular.otf', description: 'BlackedOut regular typeface' }
-	];
+	const masters = [{ name: 'BlackedOut-Regular.otf', description: 'BlackedOut regular typeface' }];
 
 	const title = $derived(s('brandTitle'));
 	const description = $derived(s('brandText'));
