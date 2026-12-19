@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::Result;
 use tokio::fs;
@@ -15,6 +16,11 @@ struct Entry { call: Vec<i64>, export: Vec<i64> }
 pub struct Limits {
     file: PathBuf,
     state: Mutex<HashMap<String, Entry>>,
+    /// Serializes the disk writes; the sequence numbers keep the newest
+    /// snapshot when two writes overlap.
+    writing: Mutex<()>,
+    queued: AtomicU64,
+    written: AtomicU64,
     pub call_limit: usize,
     pub export_limit: usize,
 }
@@ -34,6 +40,9 @@ impl Limits {
         Ok(Self {
             file,
             state: Mutex::new(state),
+            writing: Mutex::new(()),
+            queued: AtomicU64::new(0),
+            written: AtomicU64::new(0),
             call_limit: mn_core::config::parse_or("MCP_MAX_CALLS", 60),
             export_limit: mn_core::config::parse_or("MCP_MAX_EXPORTS", 10),
         })
@@ -52,11 +61,18 @@ impl Limits {
         let list = if kind == "export" { &mut entry.export } else { &mut entry.call };
         if list.len() >= limit { return false; }
         list.push(now);
-        // Written while the lock is held, so two calls never race and leave the
-        // older snapshot on disk.
+        // The snapshot is taken under the lock, the disk write is not: a slow
+        // file must not stall every other caller. The sequence numbers make
+        // sure an older snapshot never overwrites a newer one.
+        let seq = self.queued.fetch_add(1, Ordering::Relaxed) + 1;
         let bytes = serde_json::to_vec(&snapshot(&state)).unwrap_or_default();
-        if let Err(error) = fs::write(&self.file, bytes).await {
-            tracing::warn!(%error, "could not persist MCP usage");
+        drop(state);
+        let _writing = self.writing.lock().await;
+        if seq > self.written.load(Ordering::Relaxed) {
+            match fs::write(&self.file, bytes).await {
+                Ok(()) => self.written.store(seq, Ordering::Relaxed),
+                Err(error) => tracing::warn!(%error, "could not persist MCP usage"),
+            }
         }
         true
     }
