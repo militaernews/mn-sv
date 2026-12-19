@@ -9,7 +9,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { formatDate } from '#lib/date.js';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -50,10 +50,19 @@
 		}
 	}
 
+	// The full log is a hundred days and grows every day; render it in chunks so
+	// the page stays light. A deep link to an older day renders up to it.
+	const PAGE = 24;
+	let shown = $state(PAGE);
+	const visible = $derived(data.releases.slice(0, shown));
+
 	// A copied link such as #release-2026-11-30 should open that day.
-	onMount(() => {
+	onMount(async () => {
 		const match = /^#release-(\d{4}-\d{2}-\d{2})$/.exec(window.location.hash);
 		if (!match) return;
+		const index = data.releases.findIndex((release) => release.date === match[1]);
+		if (index >= shown) shown = index + 1;
+		await tick();
 		const el = document.getElementById(`release-${match[1]}`);
 		if (el instanceof HTMLDetailsElement) el.open = true;
 	});
@@ -100,7 +109,7 @@
 		</div>
 
 		<div class="mt-8 space-y-5">
-			{#each data.releases as release, i (release.date)}
+			{#each visible as release, i (release.date)}
 				<details
 					id="release-{release.date}"
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
@@ -181,6 +190,17 @@
 					</div>
 				</details>
 			{/each}
+			{#if shown < data.releases.length}
+				<div class="flex justify-center pt-2">
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						onclick={() => (shown += PAGE)}
+					>
+						{m.changelogShowOlder()}
+					</button>
+				</div>
+			{/if}
 		</div>
 
 		<SiteFooter />
