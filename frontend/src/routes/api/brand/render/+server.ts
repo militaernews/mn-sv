@@ -67,23 +67,12 @@ export async function POST({ request, cookies, locals }) {
 
 	const font: 'hp' | 'blackout' | 'noto' =
 		body.font === 'blackout' || body.font === 'noto' ? body.font : 'hp';
-	const files = {
-		hp: 'HPSimplified.woff2',
-		blackout: 'BlackedOut-Regular.woff2',
-		noto: 'NotoSans-Regular.woff2'
-	} as const;
-	const fontFile = files[font];
-	const fontMime = 'font/woff2';
 	let fontData = '';
 	let typeface: opentype.Font | undefined;
 	try {
-		const bytes = await readFile(resolve(process.cwd(), 'frontend/static/fonts', fontFile));
-		fontData = bytes.toString('base64');
-		// The SVG embeds the woff2 as-is; opentype.js only reads raw TTF for the
-		// outlined PNG, so the woff2 is unpacked for that path.
-		const ttf = await decompress(bytes);
-		const buffer = ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength);
-		typeface = opentype.parse(buffer as ArrayBuffer);
+		const loaded = await loadFont(font);
+		fontData = loaded.woff2.toString('base64');
+		typeface = loaded.typeface;
 	} catch {
 		throw error(500, 'Brand font could not be loaded');
 	}
@@ -95,7 +84,7 @@ export async function POST({ request, cookies, locals }) {
 		accent,
 		font,
 		fontData,
-		fontMime,
+		fontMime: 'font/woff2',
 		typeface,
 		watermark,
 		watermarkData,
@@ -131,4 +120,33 @@ export async function POST({ request, cookies, locals }) {
 		svgUrl: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`,
 		pngUrl: `data:image/png;base64,${png.toString('base64')}`
 	});
+}
+
+interface LoadedFont {
+	woff2: Buffer;
+	typeface: opentype.Font;
+}
+
+const FONT_FILES = {
+	hp: 'HPSimplified.woff2',
+	blackout: 'BlackedOut-Regular.woff2',
+	noto: 'NotoSans-Regular.woff2'
+} as const;
+
+/** Font bytes, unpacked TTF and parsed typeface per font, read once: the files
+ * never change while the server runs and every render would pay for them again. */
+const fonts = new Map<string, LoadedFont>();
+
+async function loadFont(font: keyof typeof FONT_FILES): Promise<LoadedFont> {
+	const file = FONT_FILES[font];
+	const kept = fonts.get(file);
+	if (kept) return kept;
+	const woff2 = await readFile(resolve(process.cwd(), 'frontend/static/fonts', file));
+	// The SVG embeds the woff2 as-is; opentype.js only reads raw TTF for the
+	// outlined PNG, so the woff2 is unpacked for that path.
+	const ttf = await decompress(woff2);
+	const buffer = ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength);
+	const loaded: LoadedFont = { woff2, typeface: opentype.parse(buffer as ArrayBuffer) };
+	fonts.set(file, loaded);
+	return loaded;
 }

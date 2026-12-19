@@ -14,13 +14,19 @@ const FONTS = {
 export const GET: RequestHandler = async ({ params }) => {
 	const file = FONTS[params.id as keyof typeof FONTS];
 	if (!file) error(404, 'Unknown font');
-	let ttf: Uint8Array;
-	try {
-		const bytes = await readFile(resolve(process.cwd(), 'frontend/static/fonts', file));
-		ttf = await decompress(bytes);
-	} catch {
-		error(500, 'Brand font could not be loaded');
+	// The files never change while the server runs: unpack each one once.
+	let ttf = decoded.get(file);
+	if (!ttf) {
+		try {
+			const bytes = await readFile(resolve(process.cwd(), 'frontend/static/fonts', file));
+			const unpacked = await decompress(bytes);
+			ttf = unpacked;
+			decoded.set(file, unpacked);
+		} catch {
+			error(500, 'Brand font could not be loaded');
+		}
 	}
+	if (!ttf) error(500, 'Brand font could not be loaded');
 	return new Response(ttf as BodyInit, {
 		headers: {
 			'content-type': 'font/ttf',
@@ -28,3 +34,6 @@ export const GET: RequestHandler = async ({ params }) => {
 		}
 	});
 };
+
+/** Raw TTF per font file, decompressed once. */
+const decoded = new Map<string, Uint8Array>();
