@@ -37,18 +37,36 @@ function parseBloats(json: string | null | undefined): string[] {
 	}
 }
 
+/** Answers 503 like the channel page when the data API is unreachable. */
+async function orUnavailable<T>(work: Promise<T>, label: string, channelId: number): Promise<T> {
+	try {
+		return await work;
+	} catch (cause) {
+		logError(label, cause, { detail: { channelId } });
+		error(503, 'Channels are unavailable right now');
+	}
+}
+
 export const load: PageServerLoad = async (event) => {
 	const viewer = requireRight(event, 'apps');
 	event.setHeaders({ 'cache-control': 'private, no-store' });
 	const channelId = channelIdOf(event.params.id);
 	const canModerate = hasRight(event, 'moderate');
 
-	const channel = await getSource(channelId);
+	const channel = await orUnavailable(
+		getSource(channelId),
+		'newsmix channel edit: source',
+		channelId
+	);
 	if (!channel) error(404, 'Channel not found');
-	const [bloats, pending] = await Promise.all([
-		getBloats(channelId),
-		canModerate ? null : getPendingEditForUser(channelId, viewer.id!)
-	]);
+	const [bloats, pending] = await orUnavailable(
+		Promise.all([
+			getBloats(channelId),
+			canModerate ? null : getPendingEditForUser(channelId, viewer.id!)
+		]),
+		'newsmix channel edit: form',
+		channelId
+	);
 	const avatarId = channel.avatarFileId ?? channel.avatar ?? null;
 	// Start these before the form is built: they only need the channel itself,
 	// and building the form is pure CPU time that would otherwise serialize them.

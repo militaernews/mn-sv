@@ -166,16 +166,20 @@ export async function deletePushSubscription(userId: string, endpoint: string): 
 	});
 }
 
-export async function getFavorites(userId: string): Promise<number[]> {
-	if (!backendConfigured()) return [];
-	try {
-		const data = (await backendJson('/favorites', { query: { userId } })) as {
-			ids: number[];
-		};
-		return data.ids ?? [];
-	} catch {
-		return [];
-	}
+export function getFavorites(userId: string): Promise<number[]> {
+	// Short cache: favourites change only when the viewer toggles one, which
+	// setFavorite invalidates, so every Newsmix navigation need not ask again.
+	return cached(`favorites:${userId}`, { ttlMs: 30_000 }, async () => {
+		if (!backendConfigured()) return [];
+		try {
+			const data = (await backendJson('/favorites', { query: { userId } })) as {
+				ids: number[];
+			};
+			return data.ids ?? [];
+		} catch {
+			return [];
+		}
+	});
 }
 
 export async function setFavorite(userId: string, channelId: number, add: boolean): Promise<void> {
@@ -184,6 +188,7 @@ export async function setFavorite(userId: string, channelId: number, add: boolea
 		method: add ? 'POST' : 'DELETE',
 		body: JSON.stringify({ userId, channelId })
 	});
+	invalidate(`favorites:${userId}`);
 }
 
 export interface HealthData {

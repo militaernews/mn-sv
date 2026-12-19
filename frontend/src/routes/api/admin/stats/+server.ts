@@ -5,6 +5,7 @@ import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { getRole, roleSubject } from '#lib/server/data/dataApi.js';
 import { fallbackRole } from '#lib/server/auth/identityGrants.js';
 import { rightsFor } from '#lib/rights.js';
+import { cached } from '#lib/server/core/cache.js';
 import { readGithubStats } from '#lib/server/admin/console.js';
 import { readMcpUsage } from '#lib/server/telemetry/telemetry.js';
 import { fetchRecentPayments, subscriptionStats } from '#lib/server/billing/subscriptions.js';
@@ -21,20 +22,26 @@ export async function GET({ request, locals }) {
 	}
 	if (!byPass && !byRole) throw error(403, 'Admins only');
 
-	const github = await readGithubStats().catch(() => ({ stars: 0, forks: 0, issues: 0 }));
-
-	const subscriptions = subscriptionStats(await fetchRecentPayments());
-
-	// MCP usage is written by the local/server-side MCP process, not by Vercel.
-	const mcp = await readMcpUsage();
-	subscriptions.mcpCalls = mcp.calls;
-	subscriptions.mcpExports = mcp.exports;
-
-	return json({
-		github,
-		channels: CHANNELS.length,
-		projects: PROJECTS.length,
-		docs: DOCS.length,
-		subscriptions
+	// The three network sources are independent, and the admin page asks often
+	// enough that a minute of cache is worth it.
+	const payload = await cached('admin:stats', { ttlMs: 60_000 }, async () => {
+		const [github, payments, mcp] = await Promise.all([
+			readGithubStats().catch(() => ({ stars: 0, forks: 0, issues: 0 })),
+			fetchRecentPayments(),
+			// MCP usage is written by the local/server-side MCP process, not by Vercel.
+			readMcpUsage()
+		]);
+		const subscriptions = subscriptionStats(payments);
+		subscriptions.mcpCalls = mcp.calls;
+		subscriptions.mcpExports = mcp.exports;
+		return {
+			github,
+			channels: CHANNELS.length,
+			projects: PROJECTS.length,
+			docs: DOCS.length,
+			subscriptions
+		};
 	});
+
+	return json(payload);
 }
