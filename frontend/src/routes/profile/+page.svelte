@@ -401,19 +401,12 @@
 							<p id="reward-label" class="text-sm text-[var(--muted)]">
 								{m.profileRewardProgress({ count: rewardProgress, goal: referral.goal })}
 							</p>
-							<div
-								class="mt-2 h-2 overflow-hidden rounded-full bg-[var(--bg-2)]"
-								role="progressbar"
+							<progress
+								class="reward-progress mt-2"
 								aria-labelledby="reward-label"
-								aria-valuemin="0"
-								aria-valuemax={referral.goal}
-								aria-valuenow={rewardProgress}
-							>
-								<div
-									class="h-full rounded-full bg-[var(--accent)]"
-									style="width: {(rewardProgress / referral.goal) * 100}%"
-								></div>
-							</div>
+								max={referral.goal}
+								value={rewardProgress}
+							></progress>
 						</div>
 					{/if}
 				{/if}
@@ -515,6 +508,31 @@
 {/key}
 
 <style>
+	/* Native progress bar: the browser keeps the semantics, these rules only
+	   paint it (each engine's fill pseudo-element needs its own rule). */
+	.reward-progress {
+		appearance: none;
+		border: 0 solid;
+		overflow: clip;
+		display: block;
+		width: 100%;
+		height: 0.5rem;
+		border-radius: 999px;
+		background: var(--bg-2);
+	}
+	.reward-progress::-webkit-progress-bar {
+		background: transparent;
+	}
+	.reward-progress::-webkit-progress-value {
+		background: var(--accent);
+		border-radius: 999px;
+		transition: inline-size 0.3s;
+	}
+	.reward-progress::-moz-progress-bar {
+		background: var(--accent);
+		border-radius: 999px;
+		transition: inline-size 0.3s;
+	}
 	.p-hero {
 		display: flex;
 		flex-wrap: wrap;
