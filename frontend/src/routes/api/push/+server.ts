@@ -7,6 +7,7 @@ import {
 	savePushSubscription
 } from '#lib/server/data/dataApi.js';
 import { isPushSubscription, pushConfigured, sendPush } from '#lib/server/push/push.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
 
 export const prerender = false;
 
@@ -35,6 +36,7 @@ export async function POST({ cookies, request, url }) {
 		throw error(400, 'Invalid push subscription');
 	const plan = readAccess(cookies)?.plan ?? 'free';
 	await savePushSubscription(userId, { endpoint, p256dh, auth }, plan);
+	void track(request, cookies, 'push_subscribe', plan).catch(() => {});
 	await sendPush(
 		userId,
 		{ endpoint, p256dh, auth },
@@ -56,5 +58,6 @@ export async function DELETE({ cookies, request }) {
 	const endpoint = String((await request.json().catch(() => ({})))?.endpoint ?? '');
 	if (!endpoint) throw error(400, 'Missing endpoint');
 	await deletePushSubscription(userId, endpoint);
+	void track(request, cookies, 'push_unsubscribe').catch(() => {});
 	return json({ ok: true });
 }

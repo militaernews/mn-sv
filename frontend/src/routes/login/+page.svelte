@@ -200,10 +200,12 @@
 <style>
 	.login-page {
 		position: relative;
+		/* The aurora glow is wider than the page on small screens; clip it. */
+		overflow-x: clip;
 	}
 	.login-aurora {
 		position: absolute;
-		inset: -2rem -1rem auto;
+		inset: -2rem 0 auto;
 		height: 22rem;
 		overflow: hidden;
 		pointer-events: none;

@@ -596,7 +596,7 @@
 		animation-duration: 60s;
 	}
 	.constellation-star {
-		fill: #e6f6ff;
+		fill: var(--strong);
 		opacity: 0.3;
 		animation: constellation-twinkle 5s ease-in-out infinite;
 	}

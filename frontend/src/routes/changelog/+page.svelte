@@ -105,7 +105,7 @@
 					id="release-{release.date}"
 					use:reveal={{ y: 18, delay: Math.min(i * 50, 200) }}
 					open={i === 0}
-					class="release group rounded-2xl border border-[var(--line)] bg-[var(--card)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))]"
+					class="release group scroll-mt-24 rounded-2xl border border-[var(--line)] bg-[var(--card)] transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))]"
 				>
 					<summary
 						class="flex cursor-pointer list-none items-center justify-between gap-3 p-5 sm:p-6"

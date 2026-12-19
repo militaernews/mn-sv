@@ -2,6 +2,7 @@ import { error, json } from '@sveltejs/kit';
 import { readAccess, setAccess } from '#lib/server/auth/access.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { redeemGift, resetUsage } from '#lib/server/data/dataApi.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
 import { rateLimiter } from '#lib/server/core/rateLimit.js';
 
 export const prerender = false;
@@ -47,11 +48,13 @@ export async function POST({ request, cookies, locals, getClientAddress }) {
 
 	if (gift.kind === 'reset') {
 		await resetUsage(uid).catch(() => undefined);
+		void track(request, cookies, 'gift_redeem', gift.kind, { days: 0 }).catch(() => {});
 		return json({ kind: gift.kind, days: 0 });
 	}
 
 	const access = readAccess(cookies);
 	const exp = Math.max(Date.now(), access?.exp ?? 0) + gift.days * DAY;
 	setAccess(cookies, { uid, plan: gift.kind, exp });
+	void track(request, cookies, 'gift_redeem', gift.kind, { days: gift.days }).catch(() => {});
 	return json({ kind: gift.kind, days: gift.days, exp });
 }

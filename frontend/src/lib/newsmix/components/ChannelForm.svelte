@@ -636,8 +636,9 @@
 <style>
 	.nm-savebar {
 		position: sticky;
-		/* Above the fixed bottom navigation (3.5rem + border) on phones. */
-		bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom) + 0.5rem);
+		/* Above the fixed bottom navigation: dock offset (0.75rem) + its height
+		   (3.5rem) + border + a little air, on phones with a safe area. */
+		bottom: calc(0.75rem + 3.5rem + 1px + env(safe-area-inset-bottom) + 0.5rem);
 		z-index: 20;
 		display: flex;
 		flex-wrap: wrap;

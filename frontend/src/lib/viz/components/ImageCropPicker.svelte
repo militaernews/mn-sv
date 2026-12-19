@@ -214,7 +214,7 @@
 			</div>
 
 			{#if sizeError}
-				<p class="text-xs text-red-400">{sizeError}</p>
+				<p class="text-xs text-error">{sizeError}</p>
 			{/if}
 
 			<div class="flex gap-3">

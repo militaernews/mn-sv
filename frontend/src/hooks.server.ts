@@ -164,6 +164,10 @@ export const handleError: HandleServerError = ({ error, event, kind }) => {
 				userAgent: (event.request.headers.get('user-agent') ?? '').slice(0, 120)
 			}
 		});
+	// Faults are also counted in the admin telemetry, so the error rate is visible there.
+	if (status >= 500) {
+		void track(event.request, event.cookies, 'error', route, { status }).catch(() => {});
+	}
 
 	if (kind === 'unknown') {
 		return {

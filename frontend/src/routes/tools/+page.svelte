@@ -55,8 +55,10 @@
 			(e.target as HTMLElement | null)?.isContentEditable
 		)
 			return;
+		// The search field is hidden on phones: never focus what cannot be seen.
+		if (!searchInput || searchInput.offsetParent === null) return;
 		e.preventDefault();
-		searchInput?.focus();
+		searchInput.focus();
 	}
 	async function copyLink() {
 		try {

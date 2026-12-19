@@ -556,7 +556,7 @@
 					{/if}
 				</div>
 				{#if showValidationError && missingBoth}
-					<p class="-mt-1 text-xs text-red-400">Add a tag or upload an image to search.</p>
+					<p class="-mt-1 text-xs text-error">Add a tag or upload an image to search.</p>
 				{/if}
 
 				<!-- Row 2: collection + date range (applied to the results' post dates) -->
@@ -579,7 +579,7 @@
 	<!-- Error -->
 	{#if searchError}
 		<div class="container mx-auto max-w-6xl px-4 py-4 sm:px-6">
-			<div class="panel border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-300">
+			<div class="panel border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
 				{searchError}
 			</div>
 		</div>
