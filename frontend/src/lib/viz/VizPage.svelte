@@ -55,15 +55,6 @@
 	const SEARCH_INPUTS_STORAGE_KEY = 'search_inputs_v1';
 	const LAST_RESULTS_STORAGE_KEY = 'last_search_results_v2';
 
-	function fileToDataUrl(file: File): Promise<string> {
-		return new Promise((resolve, reject) => {
-			const reader = new FileReader();
-			reader.onload = () => resolve(reader.result as string);
-			reader.onerror = reject;
-			reader.readAsDataURL(file);
-		});
-	}
-
 	/** Empty string when no collection is selected, so it drops out of the query string. */
 	function collectionQuery(collection: string | undefined): string {
 		return collection ? `?collection=${encodeURIComponent(collection)}` : '';
@@ -79,17 +70,41 @@
 
 	// Keeps the last picked image around (e.g. across a reload) so it isn't
 	// lost - image search inputs are otherwise the one piece of form state a
-	// refresh would silently wipe.
+	// refresh would silently wipe. It is shrunk first: a full-size photo is
+	// several MB, and it is decoded synchronously on the next load.
 	async function persistImage(file: File) {
 		if (!browser) return;
 		try {
-			const dataUrl = await fileToDataUrl(file);
+			const dataUrl = await shrinkImage(file);
+			if (!dataUrl) return;
 			localStorage.setItem(
 				IMAGE_STORAGE_KEY,
-				JSON.stringify({ name: file.name, type: file.type, dataUrl })
+				JSON.stringify({ name: file.name, type: 'image/webp', dataUrl })
 			);
 		} catch (error) {
 			console.error('Failed to persist uploaded image:', error);
+		}
+	}
+
+	/** The image as a small WebP data URL (longest side 1200 px), or null. */
+	async function shrinkImage(file: File): Promise<string | null> {
+		try {
+			const bitmap = await createImageBitmap(file);
+			const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+			const canvas = document.createElement('canvas');
+			canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+			canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+			const context = canvas.getContext('2d');
+			if (!context) {
+				bitmap.close();
+				return null;
+			}
+			context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+			bitmap.close();
+			return canvas.toDataURL('image/webp', 0.85);
+		} catch {
+			// Unsupported format or no canvas: keep nothing rather than the whole file.
+			return null;
 		}
 	}
 
@@ -190,11 +205,12 @@
 		if (!browser || results.length === 0) return;
 
 		try {
-			// Results only hold thumbnail URLs, so history entries stay small.
+			// Only the count is kept: storing every hit's links made each search
+			// re-serialise megabytes, and nothing reads them back.
 			const historyEntry: SearchHistoryEntry = {
 				id: crypto.randomUUID(),
 				timestamp: Date.now(),
-				results,
+				results: results.length,
 				searchParams: {
 					...searchParams,
 					tags: $form.tags ?? [],
@@ -206,7 +222,7 @@
 
 			const existingHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
 			const updatedHistory = [historyEntry, ...existingHistory];
-			const limitedHistory = updatedHistory.slice(0, 100);
+			const limitedHistory = updatedHistory.slice(0, 50);
 
 			localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(limitedHistory));
 			console.log('Search saved to history:', historyEntry.id);
