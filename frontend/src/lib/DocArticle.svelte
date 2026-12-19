@@ -17,6 +17,7 @@
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { reveal } from './reveal.js';
+	import { focusTrap } from './focusTrap.js';
 	import { groupDocs, sortDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
 	import { docLogo } from './docLogo.js';
 	import { contentLang, localeState } from './locale.svelte.js';
@@ -666,6 +667,7 @@
 			role="dialog"
 			aria-modal="true"
 			aria-label={zoomed.alt || m.docsZoomImage()}
+			use:focusTrap
 		>
 			<img src={zoomed.src} alt={zoomed.alt} />
 			<button

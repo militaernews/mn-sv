@@ -3,6 +3,7 @@
 	import { presetColors } from '#lib/geo/defaults';
 	import FluentEmojiPencil from '~icons/lucide/pencil';
 	import FluentEmojiRoundPushpin from '~icons/lucide/map-pin';
+	import { focusTrap } from '#lib/focusTrap.js';
 
 	const {
 		circle,
@@ -36,6 +37,7 @@
 		role="dialog"
 		aria-modal="true"
 		aria-label={isNew ? 'Create point' : 'Edit point'}
+		use:focusTrap
 	>
 		<div class="mb-6 flex items-center gap-3">
 			{#if isNew}<FluentEmojiRoundPushpin class="size-5" />{:else}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FluentEmojiCrossMark from '~icons/lucide/x';
+	import { focusTrap } from '#lib/focusTrap.js';
 
 	let {
 		open = $bindable(false),
@@ -27,6 +28,7 @@
 		role="dialog"
 		aria-modal="true"
 		tabindex="-1"
+		use:focusTrap
 		onkeydown={handleKeydown}
 	>
 		<div

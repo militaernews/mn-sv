@@ -4,6 +4,7 @@
 	import IconFileText from '~icons/lucide/file-text';
 	import IconWrench from '~icons/lucide/wrench';
 	import { openHref } from './navigate.js';
+	import { focusTrap } from './focusTrap.js';
 	import { PROJECTS } from './projects.js';
 	import type { DocMeta } from './docsMeta.js';
 	import { contentLang, localeState } from './locale.svelte.js';
@@ -129,7 +130,14 @@
 			if (e.target === e.currentTarget) hide();
 		}}
 	>
-		<div class="cp" role="dialog" aria-modal="true" aria-label={m.cmdPalette()} tabindex="-1">
+		<div
+			class="cp"
+			role="dialog"
+			aria-modal="true"
+			aria-label={m.cmdPalette()}
+			tabindex="-1"
+			use:focusTrap
+		>
 			<label class="cp-input-row">
 				<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 				<input
