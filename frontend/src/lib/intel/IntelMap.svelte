@@ -71,15 +71,59 @@
 	onMount(() => {
 		let map: { remove: () => void } | undefined;
 		let disposed = false;
+		// The map paints from the page's own palette, so a theme switch (or a
+		// Telegram theme update) has to repaint the layers, not just the CSS.
+		let observer: MutationObserver | undefined;
+		const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+		let repaint: (() => void) | undefined;
 		Promise.all([loadMaplibre(), import('./geo.js'), import('./world.js')])
 			.then(([{ Map, Popup, NavigationControl }, geoModule, worldModule]) => {
 				import('maplibre-gl/dist/maplibre-gl.css');
 				if (disposed || !container) return;
 				geo = geoModule;
 				world = worldModule.WORLD;
+				// MapLibre's paint properties only parse classic CSS colours, while
+				// the page may hand us any modern syntax - normalise through the
+				// browser and emit rgba() with an explicit alpha.
+				const probe = document.createElement('span');
+				container.appendChild(probe);
+				const toRgba = (value: string, alpha: number) => {
+					probe.style.color = value;
+					const computed = getComputedStyle(probe).color;
+					const rgb = computed.match(/^rgba?\(([^)]+)\)$/);
+					if (rgb) {
+						const [r, g, b] = rgb[1].split(/[,\s]+/).map((part) => parseFloat(part));
+						return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+					}
+					const srgb = computed.match(
+						/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*[\d.]+)?\)$/
+					);
+					if (srgb)
+						return `rgba(${Math.round(+srgb[1] * 255)}, ${Math.round(+srgb[2] * 255)}, ${Math.round(+srgb[3] * 255)}, ${alpha})`;
+					return computed;
+				};
+				const palette = () => {
+					const css = getComputedStyle(container!);
+					const accent = css.getPropertyValue('--accent').trim() || '#2ec5ff';
+					const muted = css.getPropertyValue('--muted').trim() || '#888888';
+					const opaque = (value: string) => {
+						probe.style.color = value;
+						return getComputedStyle(probe).color;
+					};
+					return {
+						background: css.getPropertyValue('--bg-2').trim() || '#0a1f3d',
+						accent: opaque(accent),
+						heat: toRgba(accent, 0.55),
+						heatZero: toRgba(accent, 0),
+						outline: toRgba(accent, 0.6),
+						countryLine: toRgba(muted, 0.35),
+						bubble: toRgba(accent, 0.45)
+					};
+				};
+				let colors = palette();
+				probe.remove();
 				// A self-contained style: no tile provider, no network - just the
 				// page's own colours with our country outlines on top.
-				const css = getComputedStyle(container);
 				const style = {
 					version: 8 as const,
 					sources: {},
@@ -87,7 +131,7 @@
 						{
 							id: 'intel-background',
 							type: 'background' as const,
-							paint: { 'background-color': css.getPropertyValue('--bg-2').trim() || '#0a1f3d' }
+							paint: { 'background-color': colors.background }
 						}
 					]
 				};
@@ -113,18 +157,18 @@
 								['linear'],
 								['get', 'sources'],
 								0,
-								'rgba(46, 197, 255, 0)',
+								colors.heatZero,
 								maxHeat,
-								'rgba(46, 197, 255, 0.55)'
+								colors.heat
 							],
-							'fill-outline-color': 'rgba(46, 197, 255, 0.6)'
+							'fill-outline-color': colors.outline
 						}
 					});
 					instance.addLayer({
 						id: 'intel-outline',
 						type: 'line',
 						source: 'intel-countries',
-						paint: { 'line-color': 'rgba(255, 255, 255, 0.18)', 'line-width': 0.6 }
+						paint: { 'line-color': colors.countryLine, 'line-width': 0.6 }
 					});
 					instance.addSource('intel-points', { type: 'geojson', data: points });
 					instance.addLayer({
@@ -133,11 +177,34 @@
 						source: 'intel-points',
 						paint: {
 							'circle-radius': ['interpolate', ['linear'], ['get', 'sources'], 1, 5, maxBubble, 18],
-							'circle-color': 'rgba(46, 197, 255, 0.45)',
-							'circle-stroke-color': '#2ec5ff',
+							'circle-color': colors.bubble,
+							'circle-stroke-color': colors.accent,
 							'circle-stroke-width': 1.5
 						}
 					});
+					repaint = () => {
+						colors = palette();
+						instance.setPaintProperty('intel-background', 'background-color', colors.background);
+						instance.setPaintProperty('intel-heat', 'fill-color', [
+							'interpolate',
+							['linear'],
+							['get', 'sources'],
+							0,
+							colors.heatZero,
+							maxHeat,
+							colors.heat
+						]);
+						instance.setPaintProperty('intel-heat', 'fill-outline-color', colors.outline);
+						instance.setPaintProperty('intel-outline', 'line-color', colors.countryLine);
+						instance.setPaintProperty('intel-bubbles', 'circle-color', colors.bubble);
+						instance.setPaintProperty('intel-bubbles', 'circle-stroke-color', colors.accent);
+					};
+					observer = new MutationObserver(repaint);
+					observer.observe(document.documentElement, {
+						attributes: true,
+						attributeFilter: ['data-theme', 'data-tg-theme']
+					});
+					darkQuery.addEventListener('change', repaint);
 					const popup = new Popup({ closeButton: false, offset: 10 });
 					instance.on(
 						'mousemove',
@@ -178,6 +245,8 @@
 			.catch(() => (failed = true));
 		return () => {
 			disposed = true;
+			observer?.disconnect();
+			if (repaint) darkQuery.removeEventListener('change', repaint);
 			map?.remove();
 		};
 	});
