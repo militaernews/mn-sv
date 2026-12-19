@@ -16,13 +16,17 @@
 	let active = $state(0);
 	let inputEl = $state<HTMLInputElement | null>(null);
 	const lang = $derived(contentLang(localeState.value));
-	// The docs list bundles every markdown page, so it loads on first open, not with every page.
+	// The docs list is a few kB of metadata from the server; it loads on first
+	// open instead of bundling every markdown page into the browser.
 	let docList = $state<DocMeta[]>([]);
 	let docsLoading: Promise<void> | null = null;
 	function loadDocs() {
-		docsLoading ??= import('./docs.js').then(({ DOCS }) => {
-			docList = DOCS;
-		});
+		docsLoading ??= fetch('/api/docs')
+			.then((response) => (response.ok ? (response.json() as Promise<DocMeta[]>) : []))
+			.then((list) => {
+				docList = list;
+			})
+			.catch(() => {});
 	}
 
 	const all = $derived.by<Item[]>(() => {
