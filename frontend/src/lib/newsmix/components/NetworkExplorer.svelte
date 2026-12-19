@@ -329,8 +329,27 @@
 
 	// Labels: community names first, then channel names by importance, never overlapping.
 	const FONT = 12;
+	// Collisions depend on how wide a label really is; measure with the page
+	// font once per string instead of estimating from the character count.
+	const widthCache = new Map<string, number>();
+	let measure: CanvasRenderingContext2D | null | undefined;
+	function textWidth(text: string, weight = 600): number {
+		const key = `${weight}:${text}`;
+		const cached = widthCache.get(key);
+		if (cached != null) return cached;
+		let width = text.length * 6.4;
+		if (typeof document !== 'undefined') {
+			measure ??= document.createElement('canvas').getContext('2d');
+			if (measure) {
+				measure.font = `${weight} ${FONT}px ${getComputedStyle(document.body).fontFamily}`;
+				width = measure.measureText(text).width;
+			}
+		}
+		widthCache.set(key, width);
+		return width;
+	}
 	/** Screen width of a community name pill (dot, name, padding). */
-	const pillWidth = (text: string) => text.length * 7 + 26;
+	const pillWidth = (text: string) => textWidth(text, 700) + 26;
 	/** Where a community's pill sits horizontally, kept inside the view. */
 	function pillX(community: NetworkCommunity) {
 		const half = (pillWidth(communityLabel(community.id)) / 2 + 4) / scale;
@@ -371,7 +390,7 @@
 				id: node.id,
 				x: (node.x - camera.x) * scale,
 				y: (node.y + r(node) - camera.y) * scale + FONT * 0.9,
-				width: Math.min(shorten(node.name, 40).length, 40) * 6.4,
+				width: textWidth(shorten(node.name, 40)),
 				height: FONT + 2
 			}))
 		]);
