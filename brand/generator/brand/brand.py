@@ -189,13 +189,26 @@ def escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def noto_fonts() -> list[str]:
+    """The Noto fonts resvg may need, found once: the directories are scanned
+    for every rendered logo otherwise."""
+    global _noto_fonts
+    if _noto_fonts is None:
+        fonts = [str(p) for p in Path.home().glob(".local/share/fonts/**/NotoSans-*.ttf")]
+        fonts += [str(p) for p in Path("/usr/share/fonts").glob("**/NotoSans-*.ttf")]
+        _noto_fonts = fonts
+    return _noto_fonts
+
+
+_noto_fonts: list[str] | None = None
+
+
 def render(out: Path, name: str, width: int) -> bool:
     try:
         import resvg_py
     except ImportError:
         return False
-    fonts = [str(p) for p in Path.home().glob(".local/share/fonts/**/NotoSans-*.ttf")]
-    fonts += [str(p) for p in Path("/usr/share/fonts").glob("**/NotoSans-*.ttf")]
+    fonts = noto_fonts()
     png = resvg_py.svg_to_bytes(svg_path=str(out / f"{name}.svg"), width=width, font_files=fonts or None)
     (out / f"{name}.png").write_bytes(bytes(png))
     return True
