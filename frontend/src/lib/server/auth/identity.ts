@@ -128,27 +128,30 @@ export async function issueRoleAccess(
 	if (isFresh(access, now)) return access;
 
 	const subject = roleSubject(session);
-	let stored: IdentityRole | null = null;
+	const account = passAccount(session);
+	// Both lookups are independent: ask once, together.
+	const [roleLookup, passLookup] = await Promise.allSettled([
+		backendConfigured() ? getRole(subject) : Promise.resolve(null),
+		account ? getPass(account) : Promise.resolve(null)
+	]);
 	let known = backendConfigured();
-	if (known) {
-		try {
-			stored = await getRole(subject);
-		} catch (err) {
-			known = false;
-			logError('[role] data API unavailable; keeping the current pass', err);
-		}
+	let stored: IdentityRole | null = null;
+	if (roleLookup.status === 'fulfilled') {
+		stored = roleLookup.value;
+	} else {
+		known = false;
+		logError('[role] data API unavailable; keeping the current pass', roleLookup.reason);
 	}
 	const rolePass = reconcilePass(access, stored ?? fallbackRole(subject), known, subject, now);
 
 	// A paid pass follows the Telegram account: the bot stores it after a Stars
 	// payment, so it arrives here even when the activation link was never opened.
-	const account = passAccount(session);
 	let next = rolePass;
 	if (account) {
-		try {
-			next = mergeStoredPass(rolePass, await getPass(account), account, now);
-		} catch (err) {
-			logError('[pass] data API unavailable; keeping the current pass', err);
+		if (passLookup.status === 'fulfilled') {
+			next = mergeStoredPass(rolePass, passLookup.value, account, now);
+		} else {
+			logError('[pass] data API unavailable; keeping the current pass', passLookup.reason);
 		}
 	}
 
