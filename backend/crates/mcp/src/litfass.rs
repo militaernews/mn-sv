@@ -54,7 +54,7 @@ pub fn tools() -> Vec<Tool> {
                     (Ok(me), Ok(ads)) => (me, ads),
                     (Err(message), _) | (_, Err(message)) => return error(&message),
                 };
-                report(caller, state, "call", "litfass_ads").await;
+                report(caller, state, "call", "litfass_ads");
                 data(adverts(&me, &ads))
             }),
         },
@@ -78,7 +78,7 @@ pub fn tools() -> Vec<Tool> {
                     Ok(body) => body,
                     Err(message) => return error(&message),
                 };
-                report(caller, state, "call", "litfass_stats").await;
+                report(caller, state, "call", "litfass_stats");
                 data(json!({"days": days, "stats": body.get("stats"), "campaigns": body.get("campaigns")}))
             }),
         },

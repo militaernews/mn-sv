@@ -63,7 +63,7 @@ fn base() -> Vec<Tool> { vec![
             let payload = json!({"center": center, "zoom": args.get("zoom").and_then(Value::as_f64).unwrap_or(8.0), "shapes": shapes});
             let encoded = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(payload.to_string().as_bytes());
             let url = format!("{}/geo?draw={}", state.site_url, encoded);
-            report(caller, state, "export", "geo_draw").await;
+            report(caller, state, "export", "geo_draw");
             text(&format!("Open this map in geo ({} shapes): {url}", shapes.len()))
         }),
     },
@@ -102,14 +102,17 @@ fn base() -> Vec<Tool> { vec![
             let svg = chart_svg(args);
             let title = args.get("title").and_then(Value::as_str).unwrap_or("");
             let (mime, encoded) = if args.get("format").and_then(Value::as_str) == Some("png") {
-                match chart_png(&svg) {
+                // Rasterizing is CPU work: keep it off the async worker.
+                let png_svg = svg.clone();
+                let png = tokio::task::spawn_blocking(move || chart_png(&png_svg)).await.ok().flatten();
+                match png {
                     Some(png) => ("image/png", base64::engine::general_purpose::STANDARD.encode(png)),
                     None => ("image/svg+xml", base64::engine::general_purpose::STANDARD.encode(svg.as_bytes())),
                 }
             } else {
                 ("image/svg+xml", base64::engine::general_purpose::STANDARD.encode(svg.as_bytes()))
             };
-            report(caller, state, "export", "chart_create").await;
+            report(caller, state, "export", "chart_create");
             text(&format!("Chart ready: {title}\ndata:{mime};base64,{encoded}"))
         }),
     },
@@ -157,16 +160,20 @@ pub async fn denied(state: &AppState, kind: &str) -> Value {
 }
 
 /// Record a tool use in the site telemetry (`kind` is `call` or `export`).
-pub async fn report(caller: &Caller, state: &AppState, kind: &str, target: &str) {
-    let result = state.http.post(format!("{}/event", state.data_url))
-        .bearer_auth(&state.data_key)
-        .json(&json!({"uid": caller.uid, "role": caller.source,
-            "kind": if kind == "export" { "mcp_export" } else { "mcp_call" },
-            "target": target, "at": chrono::Utc::now().timestamp_millis()}))
-        .send().await;
-    if let Err(error) = result {
-        tracing::warn!(%error, "MCP telemetry skipped");
-    }
+/// Fire and forget: the answer never waits for the telemetry round trip.
+pub fn report(caller: &Caller, state: &AppState, kind: &str, target: &str) {
+    let client = state.http.clone();
+    let url = format!("{}/event", state.data_url);
+    let key = state.data_key.clone();
+    let body = json!({"uid": caller.uid, "role": caller.source,
+        "kind": if kind == "export" { "mcp_export" } else { "mcp_call" },
+        "target": target, "at": chrono::Utc::now().timestamp_millis()});
+    tokio::spawn(async move {
+        let result = client.post(url).bearer_auth(key).json(&body).send().await;
+        if let Err(error) = result {
+            tracing::warn!(%error, "MCP telemetry skipped");
+        }
+    });
 }
 
 /// Argument checks shared by the validators. A missing or null optional argument passes.
@@ -345,16 +352,23 @@ fn chart_svg(args: &Value) -> String {
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\">{}</svg>", parts.join(""))
 }
 
+/// The fonts chart PNGs are drawn with: the system set plus the brand fonts,
+/// loaded once instead of on every render.
+static CHART_FONTS: std::sync::LazyLock<std::sync::Arc<fontdb::Database>> =
+    std::sync::LazyLock::new(|| {
+        let mut db = fontdb::Database::new();
+        db.load_system_fonts();
+        db.load_font_data(include_bytes!("../fonts/BlackedOut-Regular.otf").to_vec());
+        db.load_font_data(include_bytes!("../fonts/HPSimplified.ttf").to_vec());
+        db.set_sans_serif_family("HP Simplified");
+        std::sync::Arc::new(db)
+    });
+
 /// Rasterize a chart SVG to PNG. The brand fonts are embedded so the text
 /// keeps its look on a bare container without system fonts.
 fn chart_png(svg: &str) -> Option<Vec<u8>> {
-    let mut db = fontdb::Database::new();
-    db.load_system_fonts();
-    db.load_font_data(include_bytes!("../fonts/BlackedOut-Regular.otf").to_vec());
-    db.load_font_data(include_bytes!("../fonts/HPSimplified.ttf").to_vec());
-    db.set_sans_serif_family("HP Simplified");
     let mut opt = usvg::Options::default();
-    opt.fontdb = std::sync::Arc::new(db);
+    opt.fontdb = CHART_FONTS.clone();
     // The heading stack says "BlackedOut"; the font's own family name has a space.
     let tree = usvg::Tree::from_str(&svg.replace("BlackedOut", "Blacked Out"), &opt).ok()?;
     let size = tree.size().to_int_size();

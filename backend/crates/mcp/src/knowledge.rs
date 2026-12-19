@@ -60,7 +60,7 @@ pub fn tools() -> Vec<Tool> {
                 });
                 match knowledge(state, "/search", &body).await {
                     Ok(answer) => {
-                        report(caller, state, "call", "knowledge_search").await;
+                        report(caller, state, "call", "knowledge_search");
                         data(answer)
                     }
                     Err(message) => error(&message),
@@ -110,7 +110,7 @@ pub fn tools() -> Vec<Tool> {
                 });
                 match knowledge(state, "/ingest", &body).await {
                     Ok(answer) => {
-                        report(caller, state, "export", "knowledge_ingest").await;
+                        report(caller, state, "export", "knowledge_ingest");
                         data(answer)
                     }
                     Err(message) => error(&message),

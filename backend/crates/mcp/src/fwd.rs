@@ -40,7 +40,7 @@ pub fn tools() -> Vec<Tool> {
                 };
                 let limit = args.get("limit").and_then(Value::as_i64).unwrap_or(DEFAULT_LIMIT) as usize;
                 let found = filter(links.iter().map(|link| present(link, &state.fwd_base)).collect(), arg_str(args, "query"));
-                report(caller, state, "call", "fwd_links").await;
+                report(caller, state, "call", "fwd_links");
                 data(json!({"total": found.len(), "links": found.into_iter().take(limit).collect::<Vec<_>>()}))
             }),
         },
@@ -65,7 +65,7 @@ pub fn tools() -> Vec<Tool> {
                 let Some(value) = own_stats(&stats, &links, &state.fwd_base) else {
                     return error("The data service does not support per-user fwd statistics yet.");
                 };
-                report(caller, state, "call", "fwd_stats").await;
+                report(caller, state, "call", "fwd_stats");
                 data(value)
             }),
         },
@@ -95,7 +95,7 @@ pub fn tools() -> Vec<Tool> {
                     Ok(link) => link,
                     Err(message) => return error(&message),
                 };
-                report(caller, state, "export", "fwd_create").await;
+                report(caller, state, "export", "fwd_create");
                 data(present(&link, &state.fwd_base))
             }),
         },

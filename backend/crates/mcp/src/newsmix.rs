@@ -41,7 +41,7 @@ pub fn tools() -> Vec<Tool> {
                 };
                 let filter = Filter { query: arg_str(args, "query"), language: arg_str(args, "language") };
                 let limit = args.get("limit").and_then(Value::as_i64).unwrap_or(DEFAULT_LIMIT) as usize;
-                report(caller, state, "call", "newsmix_search").await;
+                report(caller, state, "call", "newsmix_search");
                 data(search(&sources, &filter, limit))
             }),
         },
@@ -92,7 +92,7 @@ pub fn tools() -> Vec<Tool> {
                 );
                 let engagement = match engagement { Ok(body) => body, Err(message) => return error(&message) };
                 let network = match network { Ok(body) => body, Err(message) => return error(&message) };
-                report(caller, state, "call", "newsmix_channel").await;
+                report(caller, state, "call", "newsmix_channel");
                 data(channel_report(&source, &engagement, &network))
             }),
         },
@@ -109,7 +109,7 @@ pub fn tools() -> Vec<Tool> {
                     Ok(body) => body,
                     Err(message) => return error(&message),
                 };
-                report(caller, state, "call", "newsmix_overview").await;
+                report(caller, state, "call", "newsmix_overview");
                 data(overview(body))
             }),
         },
@@ -133,7 +133,7 @@ pub fn tools() -> Vec<Tool> {
                     Err(message) => return error(&message),
                 };
                 let limit = args.get("limit").and_then(Value::as_i64).unwrap_or(DEFAULT_LIMIT) as usize;
-                report(caller, state, "call", "newsmix_ranking").await;
+                report(caller, state, "call", "newsmix_ranking");
                 data(ranking(&body, arg_str(args, "region"), limit))
             }),
         },
