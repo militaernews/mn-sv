@@ -173,10 +173,14 @@ def campaign_report(store: Store, owner_id: int | None = None, today: date | Non
     ads = store.list_ads()
     if owner_id is not None:
         ads = [ad for ad in ads if ad.get("created_by") == owner_id]
+    # One grouped query per period instead of two per advert.
+    ids = [ad["id"] for ad in ads]
+    month_by_ad = store.totals(since(30, today), ad_ids=ids, by="ad_id") if ids else {}
+    week_by_ad = store.totals(since(7, today), ad_ids=ids, by="ad_id") if ids else {}
     campaigns = []
     for ad in ads:
-        month = store.totals(since(30, today), ad_id=ad["id"]).get(None, empty)
-        week = store.totals(since(7, today), ad_id=ad["id"]).get(None, empty)
+        month = month_by_ad.get(ad["id"], empty)
+        week = week_by_ad.get(ad["id"], empty)
         campaigns.append(
             {
                 "id": ad["id"],
