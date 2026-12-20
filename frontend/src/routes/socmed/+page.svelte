@@ -2,7 +2,9 @@
 	import { onMount } from 'svelte';
 	import { building } from '$app/env';
 	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
+	import IconStar from '~icons/lucide/star';
+	import IconShuffle from '~icons/lucide/shuffle';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconSearch from '~icons/lucide/search';
 	import IconFilter from '~icons/lucide/filter';
@@ -40,6 +42,7 @@
 		readPlatform,
 		rememberPlatform
 	} from '#lib/socmed/memory.svelte.js';
+	import { pinned } from '#lib/socmed/pinned.svelte.js';
 	import type { ToolkitPlatform } from '#lib/socmed/types.js';
 
 	const RESULT_LIMIT = 24;
@@ -79,9 +82,18 @@
 			identity: m.socmedPlatformIdentity(),
 			other: m.socmedPlatformOther()
 		};
-		return (Object.keys(labels) as ToolkitPlatform[])
-			.map((id) => ({ id, label: labels[id], pages: pages.filter((item) => item.platform === id) }))
+		// A pinned page moves to the top group instead of appearing twice.
+		const rest = (Object.keys(labels) as ToolkitPlatform[])
+			.map((id) => ({
+				id,
+				label: labels[id],
+				pages: pages.filter((item) => item.platform === id && !pinned.has(item.id))
+			}))
 			.filter((group) => group.pages.length > 0);
+		const pinnedPages = pages.filter((item) => pinned.has(item.id));
+		return pinnedPages.length
+			? [{ id: 'pinned', label: m.socmedPinned(), pages: pinnedPages }, ...rest]
+			: rest;
 	});
 
 	const hits = $derived(searchToolkit(pages, filter));
@@ -90,10 +102,17 @@
 
 	onMount(() => {
 		fieldMemory.load();
+		pinned.ensureLoaded();
 		const stored = readPlatform();
 		if (stored && QUICK_PLATFORMS.some((item) => item.id === stored)) platform = stored;
 		lastPageId = readLastPage();
 	});
+
+	/** Opens a random toolkit page, for when you do not know where to start. */
+	function openRandom() {
+		const pick = pages[Math.floor(Math.random() * pages.length)];
+		if (pick) void goto(pagePath(pick));
+	}
 
 	function choosePlatform(id: string) {
 		platform = id;
@@ -244,11 +263,15 @@
 					{/if}
 				</div>
 				{#if lastPage && !filtering}
-					<a href={pagePath(lastPage)} class="s-last">
+					<a href={pagePath(lastPage)} class="s-last me-2">
 						<IconHistory class="size-4 text-[var(--accent)]" aria-hidden="true" />
 						{m.socmedContinue({ page: lastPage.title })}
 					</a>
 				{/if}
+				<button type="button" class="s-last" onclick={openRandom}>
+					<IconShuffle class="size-4 text-[var(--accent)]" aria-hidden="true" />
+					{m.socmedRandom()}
+				</button>
 			</section>
 		</div>
 
@@ -327,11 +350,11 @@
 						</h3>
 						<ul class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
 							{#each group.pages as item, index (item.id)}
-								<li use:reveal={{ y: 14, delay: Math.min(index * 40, 200) }}>
+								<li class="s-page group" use:reveal={{ y: 14, delay: Math.min(index * 40, 200) }}>
 									<a
 										href={pagePath(item)}
 										data-sveltekit-preload-code="viewport"
-										class="s-page group"
+										class="flex h-full min-w-0 flex-1 items-center gap-3"
 									>
 										<span class="s-page-icon">
 											<PageIcon page={item} />
@@ -352,6 +375,16 @@
 											aria-hidden="true"
 										/>
 									</a>
+									<button
+										type="button"
+										class="s-pin"
+										aria-pressed={pinned.has(item.id)}
+										aria-label={pinned.has(item.id) ? m.socmedUnpin() : m.socmedPin()}
+										title={pinned.has(item.id) ? m.socmedUnpin() : m.socmedPin()}
+										onclick={() => pinned.toggle(item.id)}
+									>
+										<IconStar class="size-4" aria-hidden="true" />
+									</button>
 								</li>
 							{/each}
 						</ul>
@@ -645,6 +678,31 @@
 		background: var(--accent-soft);
 		color: var(--accent);
 	}
+	.s-pin {
+		display: grid;
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+		place-items: center;
+		border-radius: 999px;
+		color: var(--muted);
+		transition:
+			color 150ms ease,
+			background-color 150ms ease,
+			transform 150ms ease;
+	}
+	.s-pin:hover {
+		transform: scale(1.08);
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.s-pin[aria-pressed='true'] {
+		background: color-mix(in srgb, #f5b301 12%, transparent);
+		color: #f5b301;
+	}
+	.s-pin[aria-pressed='true'] :global(svg) {
+		fill: currentColor;
+	}
 	@media (min-width: 40rem) {
 		.s-search-row {
 			flex-direction: row;
@@ -672,6 +730,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.s-chip,
 		.s-page,
+		.s-pin,
 		.s-converters,
 		.s-last,
 		.s-clear {
