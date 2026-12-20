@@ -274,6 +274,36 @@ body.app-shell [data-mn-app] {
 	color: var(--accent-ink);
 }
 
+/* Scrollbars follow the theme: an accent thumb on a soft track. The standard
+   properties are inherited from the root; WebKit-only browsers get the legacy
+   pseudo-elements. The width stays auto - a thin thumb is hard to hit. */
+:root {
+	--scrollbar-thumb: var(--accent);
+	--scrollbar-track: var(--bg-2);
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+@media (prefers-contrast: more) {
+	:root {
+		--scrollbar-thumb: light-dark(#000, #fff);
+		--scrollbar-track: light-dark(#fff, #000);
+	}
+}
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+	}
+	::-webkit-scrollbar-thumb {
+		border: 3px solid var(--scrollbar-track);
+		border-radius: 999px;
+		background: var(--scrollbar-thumb);
+	}
+	::-webkit-scrollbar-track,
+	::-webkit-scrollbar-corner {
+		background: var(--scrollbar-track);
+	}
+}
+
 /* Workflow pipeline: a flowing gradient along the connector track */
 @keyframes flow-dash {
 	to {

@@ -114,6 +114,11 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
+				kind: 'added',
+				text: 'Scrollbars follow the site theme with a branded accent thumb, including a high-contrast version when the system asks for more contrast'
+			},
+			{
+				scope: 'general',
 				kind: 'fixed',
 				text: 'The docs index no longer shows a page twice, and short links and converters now live inside the Litfass and SocMed pages'
 			}
