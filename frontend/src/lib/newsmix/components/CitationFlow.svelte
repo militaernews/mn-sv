@@ -163,7 +163,7 @@
 
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
 		{#each columns as column (column.key)}
-			{@const Icon = column.icon}
+			{const Icon = $derived(column.icon)}
 			<div class="min-w-0">
 				<h3 class="mb-2 flex items-center gap-1.5 text-sm font-semibold">
 					<Icon class="size-4 {column.tone}" aria-hidden="true" />
@@ -270,7 +270,7 @@
 				</svg>
 
 				{#each columns as column (column.key)}
-					{@const Icon = column.icon}
+					{const Icon = $derived(column.icon)}
 					<ol
 						class="relative z-10 flex min-w-0 flex-col gap-1.5 {column.key === 'in'
 							? 'md:order-1'

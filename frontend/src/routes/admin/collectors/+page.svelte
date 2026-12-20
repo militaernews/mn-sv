@@ -100,10 +100,10 @@
 			{:else}
 				<ul class="grid gap-3 md:grid-cols-2">
 					{#each overview.accounts as account (account.apiId)}
-						{@const status = account.status}
-						{@const percent = slotPercent(account.slotsUsed, status?.slotLimit ?? null)}
-						{@const days = fillDays(account.daily, today)}
-						{@const sample = missingSample(status?.missingSample)}
+						{const status = $derived(account.status)}
+						{const percent = $derived(slotPercent(account.slotsUsed, status?.slotLimit ?? null))}
+						{const days = $derived(fillDays(account.daily, today))}
+						{const sample = $derived(missingSample(status?.missingSample))}
 						<li class="collector-card" data-testid="collector-{account.apiId}">
 							<div class="flex items-start gap-2">
 								<span class="admin-dot mt-1.5" data-tone={healthTone(account)} aria-hidden="true"
@@ -254,7 +254,7 @@
 						</thead>
 						<tbody>
 							{#each overview.runs as run (`${run.kind}-${run.startedAt}`)}
-								{@const seconds = runSeconds(run)}
+								{const seconds = $derived(runSeconds(run))}
 								<tr>
 									<td class="font-semibold">{run.kind}</td>
 									<td class="font-mono text-xs whitespace-nowrap">
@@ -338,7 +338,7 @@
 				{:else if data.sources.data.sources.length === 0}
 					<p class="admin-empty">{m.adminCollectorsNoSources()}</p>
 				{:else}
-					{@const list = data.sources.data}
+					{const list = $derived(data.sources.data)}
 					<form
 						method="POST"
 						action="?/assign"
@@ -403,7 +403,7 @@
 								</thead>
 								<tbody>
 									{#each list.sources as source (source.channelId)}
-										{@const label = sourceLabel(source)}
+										{const label = $derived(sourceLabel(source))}
 										<tr>
 											<td>
 												<input

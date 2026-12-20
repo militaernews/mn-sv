@@ -379,8 +379,9 @@
 			<div class="lf-tabs-scroll mt-5">
 				<div role="tablist" class="lf-tabs" aria-label={t('managerTitle')}>
 					{#each tabs as item (item.id)}
-						{@const count =
-							item.id === 'ads' ? ads.length : item.id === 'placements' ? publishers.length : null}
+						{const count = $derived(
+							item.id === 'ads' ? ads.length : item.id === 'placements' ? publishers.length : null
+						)}
 						<button
 							type="button"
 							role="tab"
@@ -519,8 +520,8 @@
 					{:else}
 						<ul class="mt-3 grid gap-2">
 							{#each shown as ad (ad.id)}
-								{@const metric = metrics.get(ad.id)}
-								{@const current = adState(ad)}
+								{const metric = $derived(metrics.get(ad.id))}
+								{const current = $derived(adState(ad))}
 								<li class="lf-ad">
 									<div class="flex min-w-0 flex-1 items-start gap-3">
 										<span class="lf-ad-mark" aria-hidden="true"
@@ -878,7 +879,7 @@
 						</svg>
 						<div class="flex justify-between text-xs text-[var(--muted)]">
 							{#if stats.series.length}
-								{@const year = spansYears(stats.series.map((day) => day.day))}
+								{const year = $derived(spansYears(stats.series.map((day) => day.day)))}
 								<span>{chartDate(stats.series[0].day, localeState.value, { year })}</span><span
 									>{chartDate(stats.series.at(-1)!.day, localeState.value, { year })}</span
 								>

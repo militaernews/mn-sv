@@ -141,7 +141,7 @@
 </div>
 
 {#each groups as group (group.key)}
-	{@const Icon = group.icon}
+	{const Icon = $derived(group.icon)}
 	<h3 class="n-group-title">
 		<Icon class="size-3.5 {group.tone}" aria-hidden="true" />
 		{group.title}
@@ -149,7 +149,7 @@
 	{#if group.list.length}
 		<ul class="mt-1.5 grid gap-1.5">
 			{#each group.list as entry (entry.id)}
-				{@const other = byId.get(entry.id)}
+				{const other = $derived(byId.get(entry.id))}
 				{#if other}
 					<li class="n-partner">
 						<span class="flex items-center gap-2">

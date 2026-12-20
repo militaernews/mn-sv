@@ -71,7 +71,7 @@
 			<nav class="admin-nav" aria-label={m.adminConsole()}>
 				<ul>
 					{#each ADMIN_SECTIONS as section (section)}
-						{@const Icon = icons[section]}
+						{const Icon = $derived(icons[section])}
 						<li>
 							<a
 								href={adminHref(section)}

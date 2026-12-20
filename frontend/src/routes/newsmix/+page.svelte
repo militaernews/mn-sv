@@ -211,7 +211,7 @@
 			aria-current={!query.region ? 'true' : undefined}>{m.nmFilterAll()}</a
 		>
 		{#each topRegions as region (region.value)}
-			{@const flag = regionFlag(region.value)}
+			{const flag = $derived(regionFlag(region.value))}
 			<a
 				href={queryHref('/newsmix', {
 					...query,

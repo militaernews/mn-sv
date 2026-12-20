@@ -62,7 +62,7 @@
 				{/each}
 			</ul>
 			{#if data.health.ok}
-				{@const h = data.health.data}
+				{const h = $derived(data.health.data)}
 				<div class="mt-4 grid grid-cols-3 gap-2">
 					{#each [[m.adminHealthCpu(), h.cpuPercent], [m.adminHealthMemory(), h.memoryPercent], [m.adminHealthDisk(), h.diskPercent]] as const as [label, value] (label)}
 						<div>

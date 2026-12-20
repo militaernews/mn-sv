@@ -381,9 +381,9 @@
 							/>
 						{/each}
 						{#each days as day, i (day.day)}
-							{@const own = Math.max(0, day.posts - day.forwards)}
-							{@const h = (own / dayMax) * 112}
-							{@const f = (Math.min(day.forwards, day.posts) / dayMax) * 112}
+							{const own = $derived(Math.max(0, day.posts - day.forwards))}
+							{const h = $derived((own / dayMax) * 112)}
+							{const f = $derived((Math.min(day.forwards, day.posts) / dayMax) * 112)}
 							<!-- Forwards are part of the posts, so they stack on the own posts. -->
 							<g
 								onpointerenter={() => (hoverDay = i)}
@@ -654,8 +654,8 @@
 			<p class="mt-1 text-xs text-base-content/60">{m.statsAudienceText()}</p>
 			<ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{#each audiences as { channel, points }, index (channel.username)}
-					{@const last = points.at(-1)![1]}
-					{@const change = last - points[0][1]}
+					{const last = $derived(points.at(-1)![1])}
+					{const change = $derived(last - points[0][1])}
 					<li>
 						<a
 							href={channel.url ?? `https://t.me/${channel.username}`}

@@ -1123,9 +1123,10 @@
 					<!-- Community outlines -->
 					<g class="blobs">
 						{#each shownCommunities as community (community.id)}
-							{@const color =
-								colorBy === 'community' ? communityColor(community.id) : 'var(--nm-other)'}
-							{@const dim = active != null && byId.get(active)?.community !== community.id}
+							{const color = $derived(
+								colorBy === 'community' ? communityColor(community.id) : 'var(--nm-other)'
+							)}
+							{const dim = $derived(active != null && byId.get(active)?.community !== community.id)}
 							<path
 								d={community.path}
 								fill={color}
@@ -1154,7 +1155,7 @@
 					<!-- Links of the active channel, with direction -->
 					<g fill="none" stroke-linecap="round">
 						{#each highlighted as link (link.key)}
-							{@const kind = link.to === active ? 'in' : 'out'}
+							{const kind = $derived(link.to === active ? 'in' : 'out')}
 							<path
 								d={link.d}
 								stroke="var(--nm-{kind})"
@@ -1168,11 +1169,13 @@
 					<!-- Bubbles -->
 					<g role="listbox" aria-label={m.nmNetGraphLabel()}>
 						{#each visible as node (node.id)}
-							{@const radiusUnits = r(node)}
-							{@const screen = radiusUnits * scale}
-							{@const color = fill(node)}
-							{@const dim = active != null && node.id !== active && !neighbours.has(node.id)}
-							{@const avatar = node.avatar && screen >= 12}
+							{const radiusUnits = $derived(r(node))}
+							{const screen = $derived(radiusUnits * scale)}
+							{const color = $derived(fill(node))}
+							{const dim = $derived(
+								active != null && node.id !== active && !neighbours.has(node.id)
+							)}
+							{const avatar = $derived(node.avatar && screen >= 12)}
 							<g
 								class="bubble"
 								class:untracked={!node.tracked}
@@ -1259,8 +1262,8 @@
 					<g class="pointer-events-none" font-size={FONT / scale}>
 						{#each communityLabels as community (community.id)}
 							{#if labelled.has(-1 - community.id)}
-								{@const text = communityLabel(community.id)}
-								{@const width = pillWidth(text) / scale}
+								{const text = $derived(communityLabel(community.id))}
+								{const width = $derived(pillWidth(text) / scale)}
 								<g
 									transform="translate({pillX(community)} {community.labelY})"
 									opacity={active != null && byId.get(active)?.community !== community.id ? 0.3 : 1}

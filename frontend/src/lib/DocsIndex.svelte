@@ -343,7 +343,7 @@
 
 		<nav aria-label={m.docsNav()} class="mt-10 space-y-12">
 			{#each filtered as group (group.id)}
-				{@const section = SECTION_TEXT[group.id]}
+				{const section = $derived(SECTION_TEXT[group.id])}
 				<section aria-labelledby="section-{group.id}">
 					<div
 						use:reveal={{ y: 14 }}

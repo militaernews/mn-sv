@@ -198,13 +198,15 @@
 			</p>
 			<ul class="mt-4 grid gap-3">
 				{#each PAPERS as paper (paper.slug)}
-					{@const meta = PAPER_CONTENT[paper.slug]}
-					{@const counts = meta
-						? {
-								insights: meta.parts.reduce((sum, part) => sum + part.insights.length, 0),
-								references: paperReferences(paper.slug).length
-							}
-						: null}
+					{const meta = $derived(PAPER_CONTENT[paper.slug])}
+					{const counts = $derived(
+						meta
+							? {
+									insights: meta.parts.reduce((sum, part) => sum + part.insights.length, 0),
+									references: paperReferences(paper.slug).length
+								}
+							: null
+					)}
 					<li>
 						<a href="/research/{paper.slug}" class="research-paper-card group">
 							<span class="flex items-start justify-between gap-4">
@@ -245,7 +247,7 @@
 			{#await data.corpus}
 				<p class="research-intro mt-3" aria-live="polite">{m.researchFiguresLoading()}</p>
 			{:then corpus}
-				{@const figures = figuresOf(corpus)}
+				{const figures = $derived(figuresOf(corpus))}
 				{#if figures.length}
 					<dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{#each figures as figure (figure.label)}

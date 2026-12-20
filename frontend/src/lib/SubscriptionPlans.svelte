@@ -43,8 +43,8 @@
 	{/if}
 	<div class="mt-4 grid gap-4 sm:grid-cols-2">
 		{#each Object.entries(PLANS) as [id, details] (id)}
-			{@const selected = id as PaidPlan}
-			{@const isMax = id === 'max'}
+			{const selected = $derived(id as PaidPlan)}
+			{const isMax = $derived(id === 'max')}
 			<div
 				class="flex flex-col rounded-xl border p-4 {isMax
 					? 'border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,var(--bg-2))] shadow-[0_10px_30px_color-mix(in_srgb,var(--accent)_16%,transparent)]'

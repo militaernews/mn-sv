@@ -45,12 +45,14 @@
 		section={data.telemetry}
 	>
 		{#snippet children(tel)}
-			{@const peak = tel.series.reduce((best, row) => (row.count > best.count ? row : best), {
-				date: '',
-				count: 0
-			})}
-			{@const avg = tel.series.length ? tel.total / tel.series.length : 0}
-			{@const perUser = tel.uniqueUsers ? tel.total / tel.uniqueUsers : 0}
+			{const peak = $derived(
+				tel.series.reduce((best, row) => (row.count > best.count ? row : best), {
+					date: '',
+					count: 0
+				})
+			)}
+			{const avg = $derived(tel.series.length ? tel.total / tel.series.length : 0)}
+			{const perUser = $derived(tel.uniqueUsers ? tel.total / tel.uniqueUsers : 0)}
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
 				<Stat label={m.adminTelemetryEvents()} value={tel.total} />
 				<Stat label={m.adminTelemetryUsers()} value={tel.uniqueUsers} />
@@ -90,18 +92,20 @@
 
 			<div class="mt-6 grid gap-4 sm:grid-cols-3">
 				{#each [[m.adminTelemetryByKind(), tel.byKind], [m.adminTelemetryByRole(), tel.byRole], [m.adminTelemetryByTarget(), tel.byTarget]] as const as [heading, rows] (heading)}
-					{@const top = Math.max(1, ...rows.map(([, count]) => count))}
+					{const top = $derived(Math.max(1, ...rows.map(([, count]) => count)))}
 					<div class="min-w-0">
 						<h3 class="text-sm font-bold text-[var(--strong)]">{heading}</h3>
 						<ul class="mt-2 space-y-2 text-sm">
 							{#each rows.slice(0, 10) as [key, count] (key)}
-								{@const share = Math.round(
-									(count /
-										Math.max(
-											1,
-											rows.reduce((sum, [, c]) => sum + c, 0)
-										)) *
-										100
+								{const share = $derived(
+									Math.round(
+										(count /
+											Math.max(
+												1,
+												rows.reduce((sum, [, c]) => sum + c, 0)
+											)) *
+											100
+									)
 								)}
 								<li>
 									<div class="flex justify-between gap-3">
@@ -131,7 +135,7 @@
 		section={data.telemetry}
 	>
 		{#snippet children(tel)}
-			{@const count = (kind: string) => tel.byKind.find(([key]) => key === kind)?.[1] ?? 0}
+			{const count = $derived((kind: string) => tel.byKind.find(([key]) => key === kind)?.[1] ?? 0)}
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
 				<Stat label={m.adminTelemetryLogin()} value={count('login')} />
 				<Stat label={m.adminTelemetryAppOpen()} value={count('app_open')} />

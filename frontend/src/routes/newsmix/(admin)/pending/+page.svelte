@@ -204,7 +204,7 @@
 		{#if data.edits.length}
 			<ul class="space-y-3">
 				{#each data.edits as edit (edit.id)}
-					{@const rows = changes(edit)}
+					{const rows = $derived(changes(edit))}
 					<li class="tg-panel p-4" out:fade={out}>
 						<div class="flex items-start justify-between gap-3">
 							<div class="min-w-0">

@@ -97,7 +97,7 @@
 				onpointerleave={() => (hovered = null)}
 			>
 				{#each months as row, index (row.month)}
-					{@const segments = mediaSegments(row)}
+					{const segments = $derived(mediaSegments(row))}
 					<li
 						class="flex min-w-[3px] flex-1 flex-col-reverse"
 						style:height="{barHeight(row.posts, max)}px"
@@ -143,8 +143,8 @@
 				{/each}
 			</ol>
 			{#if shown != null}
-				{@const row = months[shown]}
-				{@const segments = mediaSegments(row)}
+				{const row = $derived(months[shown])}
+				{const segments = $derived(mediaSegments(row))}
 				<div
 					class="pointer-events-none absolute top-0 z-10 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs shadow-lg"
 					style:left="{((shown + 0.5) / months.length) * 100}%"

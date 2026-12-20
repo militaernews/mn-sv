@@ -254,7 +254,7 @@
 			{/each}
 			<div class="workflow mt-6">
 				{#each steps as step, index (step.label)}
-					{@const Icon = step.icon}
+					{const Icon = $derived(step.icon)}
 					<div class="workflow-step">
 						<span class="workflow-node">
 							<Icon class="size-5" aria-hidden="true" />
@@ -485,8 +485,8 @@
 				{/if}
 
 				{#each networkNodes as node (node.key)}
-					{@const count = stats.get(node.channel.username)?.subscribers}
-					{@const rate = stats.get(node.channel.username)?.err}
+					{const count = $derived(stats.get(node.channel.username)?.subscribers)}
+					{const rate = $derived(stats.get(node.channel.username)?.err)}
 					<a
 						href={channelHref(node.channel)}
 						target="_blank"

@@ -862,7 +862,7 @@
 					onkeydown={onGridKey}
 				>
 					{#each visibleAssets as asset (asset.id)}
-						{@const src = asset.variant === 'image' ? asset.src : thumbs[asset.id]}
+						{const src = $derived(asset.variant === 'image' ? asset.src : thumbs[asset.id])}
 						<li class="min-w-0">
 							<button
 								type="button"
@@ -934,7 +934,7 @@
 					<legend class="sr-only">{s('brandChartWatermark')}</legend>
 					<div role="radiogroup" aria-label={s('brandWatermark')} class="grid gap-2 sm:grid-cols-2">
 						{#each WATERMARK_ASSETS as asset (asset)}
-							{@const src = watermarkSrc(asset)}
+							{const src = $derived(watermarkSrc(asset))}
 							<label class="choice" class:choice-on={chartWatermark.asset === asset}>
 								<input
 									type="radio"

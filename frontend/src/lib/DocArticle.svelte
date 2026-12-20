@@ -373,7 +373,7 @@
 					</p>
 					<ul class="space-y-0.5">
 						{#each group.docs as page (page.slug)}
-							{@const current = page.slug === doc.slug}
+							{const current = $derived(page.slug === doc.slug)}
 							<li>
 								<a
 									href={page.href}

@@ -450,7 +450,7 @@
 			{:else}
 				<ul class="mt-4 divide-y divide-[var(--line)]">
 					{#each visible as link (link.id)}
-						{@const clicks = clicksById.get(link.id)}
+						{const clicks = $derived(clicksById.get(link.id))}
 						<li class="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-3">
 							<div class="min-w-0 flex-1">
 								<a
@@ -560,7 +560,7 @@
 			{:else}
 				<dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
 					{#each tiles as tile (tile.label)}
-						{@const Icon = tile.icon}
+						{const Icon = $derived(tile.icon)}
 						<div
 							class="relative rounded-xl bg-[var(--bg-2)] p-3 transition-colors hover:bg-[var(--accent-soft)]"
 						>

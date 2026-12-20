@@ -315,7 +315,9 @@
 							</thead>
 							<tbody>
 								{#each user.passes.entries as pass (`${pass.source}-${pass.at}-${pass.ref}`)}
-									{@const active = pass.from <= data.checkedAt && pass.until > data.checkedAt}
+									{const active = $derived(
+										pass.from <= data.checkedAt && pass.until > data.checkedAt
+									)}
 									<tr>
 										<td>
 											{sourceLabel(pass.source)}

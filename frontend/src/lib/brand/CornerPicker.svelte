@@ -27,7 +27,7 @@
 
 <div role="group" aria-label={label} class="corners" class:opacity-50={disabled}>
 	{#each GRID as position (position)}
-		{@const on = value.includes(position)}
+		{const on = $derived(value.includes(position))}
 		<button
 			type="button"
 			class="corner"

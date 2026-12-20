@@ -343,7 +343,7 @@
 				>
 					<span class="text-xs font-semibold text-[var(--muted)]">{m.homeRecentTitle()}</span>
 					{#each recentTools.ids as id (id)}
-						{@const project = PROJECTS.find((item) => item.id === id)}
+						{const project = $derived(PROJECTS.find((item) => item.id === id))}
 						{#if project}
 							<a
 								href={project.href}

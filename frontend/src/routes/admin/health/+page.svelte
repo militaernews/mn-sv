@@ -160,7 +160,7 @@
 
 	<AdminCard title={m.adminHealthDb()} icon={IconDatabase} section={data.health} id="database">
 		{#snippet children(health)}
-			{@const largest = Math.max(1, ...health.tables.map(([, bytes]) => bytes))}
+			{const largest = $derived(Math.max(1, ...health.tables.map(([, bytes]) => bytes)))}
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
 				<Stat label={m.adminHealthSize()} value={health.dbPretty} />
 				<Stat label={m.adminHealthConnections()} value={health.connections} />

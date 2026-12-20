@@ -194,7 +194,7 @@
 						<legend class="sr-only">{m.socmedPlatform()}</legend>
 						<div class="s-chips">
 							{#each QUICK_PLATFORMS as item (item.id)}
-								{@const PlatformIcon = PLATFORM_ICON[item.id] ?? IconGlobe}
+								{const PlatformIcon = $derived(PLATFORM_ICON[item.id] ?? IconGlobe)}
 								<label class="s-chip" class:is-on={platform === item.id}>
 									<input
 										type="radio"

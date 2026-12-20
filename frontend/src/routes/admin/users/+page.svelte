@@ -64,7 +64,7 @@
 							</thead>
 							<tbody>
 								{#each data.users.data as user (user.uid)}
-									{@const role = user.grant ?? user.lastRole}
+									{const role = $derived(user.grant ?? user.lastRole)}
 									<tr class="admin-row-link">
 										<td class="max-w-72">
 											<a

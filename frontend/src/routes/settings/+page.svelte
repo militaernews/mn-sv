@@ -107,8 +107,8 @@
 				</div>
 				<div class="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label={m.appearance()}>
 					{#each THEMES as theme (theme)}
-						{@const Icon = ICON[theme]}
-						{@const chosen = prefs.theme === theme}
+						{const Icon = $derived(ICON[theme])}
+						{const chosen = $derived(prefs.theme === theme)}
 						<button
 							type="button"
 							class="st-option flex-col {chosen ? 'is-on' : ''}"
@@ -181,7 +181,7 @@
 				</div>
 				<div class="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label={m.language()}>
 					{#each locales as locale (locale)}
-						{@const chosen = localeState.value === locale}
+						{const chosen = $derived(localeState.value === locale)}
 						<button
 							type="button"
 							class="st-option items-center {chosen ? 'is-on' : ''}"

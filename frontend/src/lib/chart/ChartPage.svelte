@@ -893,7 +893,7 @@
 			{#each table.rows as row, rowIdx (row)}
 				<tr class="group">
 					{#each row as _cell, colIdx (colIdx)}
-						{@const colType = table.colTypes[colIdx] ?? 'text'}
+						{const colType = $derived(table.colTypes[colIdx] ?? 'text')}
 						<td>
 							<input
 								type={colType === 'number' ? 'number' : colType === 'date' ? 'date' : 'text'}
@@ -1559,7 +1559,7 @@
 		</div>
 		<div class="grid gap-2">
 			{#each EXAMPLES as example (example.id)}
-				{@const Icon = example.icon}
+				{const Icon = $derived(example.icon)}
 				<button
 					type="button"
 					class="btn btn-outline justify-start gap-3"

@@ -187,9 +187,9 @@
 			class="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-3"
 		>
 			{#each METRICS as key (key)}
-				{@const value = current[key]}
-				{@const delta = change(value, previous[key])}
-				{@const rank = ranks?.[key]}
+				{const value = $derived(current[key])}
+				{const delta = $derived(change(value, previous[key]))}
+				{const rank = $derived(ranks?.[key])}
 				<button
 					type="button"
 					class="nm-eng-tile grid grid-cols-[1fr_auto] items-center gap-x-3 text-left sm:block"

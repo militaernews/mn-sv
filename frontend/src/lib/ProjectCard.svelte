@@ -62,7 +62,7 @@
 {/snippet}
 
 {#snippet picture(size: 40 | 48)}
-	{@const box = size === 48 ? 'size-12' : 'size-10'}
+	{const box = $derived(size === 48 ? 'size-12' : 'size-10')}
 	{#if project.image}
 		<span class="{box} inline-block shrink-0 overflow-hidden rounded-full">
 			<LoadingImage

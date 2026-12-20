@@ -171,7 +171,7 @@
 
 	<ul class="tg-panel mt-3 divide-y divide-base-300/40 px-4">
 		{#each figures as row (row.label)}
-			{@const winner = duel(row.a, row.b)}
+			{const winner = $derived(duel(row.a, row.b))}
 			<li class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2 text-sm">
 				<span
 					class="text-right font-mono tabular-nums {winner === 'b'

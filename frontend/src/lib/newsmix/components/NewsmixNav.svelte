@@ -47,8 +47,8 @@
 <nav aria-label={m.nmNavLabel()} class="nm-tabs mb-5 hidden sm:block">
 	<ul class="nm-glass relative flex gap-1 rounded-full p-1">
 		{#each sections.filter((section) => section.show) as section (section.href)}
-			{@const Icon = section.icon}
-			{@const isActive = active(section.href)}
+			{const Icon = $derived(section.icon)}
+			{const isActive = $derived(active(section.href))}
 			<li class="min-w-0 flex-1">
 				<a
 					href={section.href}
@@ -72,8 +72,8 @@
 >
 	<ul class="mx-auto flex max-w-lg px-1">
 		{#each sections.filter((section) => section.show) as section (section.href)}
-			{@const Icon = section.icon}
-			{@const isActive = active(section.href)}
+			{const Icon = $derived(section.icon)}
+			{const isActive = $derived(active(section.href))}
 			<li class="min-w-0 flex-1">
 				<a
 					href={section.href}

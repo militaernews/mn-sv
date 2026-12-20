@@ -99,7 +99,7 @@
 />
 
 {#snippet toolRow(tool: (typeof tools)[number], compact: boolean)}
-	{@const text = tool.text[contentLang(localeState.value)]}
+	{const text = $derived(tool.text[contentLang(localeState.value)])}
 	<a
 		href={tool.href}
 		class="tool-row"
@@ -115,7 +115,7 @@
 				class="size-9 shrink-0 rounded-full object-cover"
 			/>
 		{:else if tool.icon}
-			{@const Icon = tool.icon}
+			{const Icon = $derived(tool.icon)}
 			<span
 				class="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--accent)]"
 			>

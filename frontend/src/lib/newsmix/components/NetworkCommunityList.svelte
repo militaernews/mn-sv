@@ -32,8 +32,8 @@
 <p class="mb-3 text-sm text-base-content/70">{m.nmNetCommunitiesLead()}</p>
 <ol class="grid gap-3 sm:grid-cols-2">
 	{#each summaries as summary (summary.id)}
-		{@const open = expanded.has(summary.id)}
-		{@const shown = open ? summary.members : summary.members.slice(0, LIMIT)}
+		{const open = $derived(expanded.has(summary.id))}
+		{const shown = $derived(open ? summary.members : summary.members.slice(0, LIMIT))}
 		<li class="nc-card" style="border-left-color: {color(summary.id)}">
 			<div class="flex items-start gap-2">
 				<div class="min-w-0 flex-1">

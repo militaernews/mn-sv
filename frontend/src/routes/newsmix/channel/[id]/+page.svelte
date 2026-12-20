@@ -471,7 +471,7 @@
 			<div>
 				<p class="text-xs text-base-content/60">{m.nmSignalsTitle()}</p>
 				{#if reliability.signals}
-					{@const signals = reliability.signals}
+					{const signals = $derived(reliability.signals)}
 					<dl class="mt-1 grid grid-cols-2 gap-2 text-sm">
 						{#each [{ label: m.nmSignalCorroborated(), hint: m.nmSignalCorroboratedHint(), value: signals.corroborated }, { label: m.nmSignalSourced(), hint: m.nmSignalSourcedHint(), value: signals.sourced }, { label: m.nmSignalOriginal(), hint: m.nmSignalOriginalHint(), value: signals.original }] as item (item.label)}
 							{#if item.value != null}
@@ -562,7 +562,7 @@
 	</section>
 
 	{#if data.admin}
-		{@const admin = data.admin}
+		{const admin = $derived(data.admin)}
 		<section class="tg-panel border-warning/40 p-4 sm:p-5" aria-labelledby="nm-admin">
 			<h2 id="nm-admin" class="nm-section-title flex items-center gap-1.5">
 				<IconShield class="size-4 text-warning" aria-hidden="true" />{m.nmAdminInfo()}

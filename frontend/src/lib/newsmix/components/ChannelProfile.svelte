@@ -93,7 +93,7 @@
 			{/if}
 		</dl>
 		{#if profile.factuality}
-			{@const factuality = profile.factuality}
+			{const factuality = $derived(profile.factuality)}
 			<div class="mt-4 border-t border-base-300/60 pt-4">
 				<p class="flex items-center gap-2 text-xs text-base-content/60">
 					{m.nmFactualityTitle()}

@@ -180,8 +180,8 @@
 </script>
 
 {#snippet optionRow(option: SelectOption)}
-	{@const index = flat.indexOf(option)}
-	{@const selected = isSelected(option)}
+	{const index = $derived(flat.indexOf(option))}
+	{const selected = $derived(isSelected(option))}
 	<!-- Focus stays on the input (aria-activedescendant), which handles the keyboard. -->
 	<!-- svelte-ignore a11y_interactive_supports_focus, a11y_click_events_have_key_events -->
 	<div
