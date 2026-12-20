@@ -1,15 +1,18 @@
 <script lang="ts">
 	/** One country as a situation overview: brief, power index, reports and channels. */
 	import IconArrowLeft from '~icons/lucide/arrow-left';
+	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconShield from '~icons/lucide/shield';
 	import IconInfo from '~icons/lucide/info';
+	import IconCopy from '~icons/lucide/copy';
+	import IconCheck from '~icons/lucide/check';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { formatDate } from '#lib/date.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
-	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
-	import { brief, level } from '#lib/intel/brief.js';
+	import { COUNTRY_CODES, regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { brief, briefText, level } from '#lib/intel/brief.js';
 	import { powerIndex, type PowerPillar } from '#lib/intel/power.js';
 	import { FACT_META, factsOf, formatFact, type FactKey } from '#lib/intel/facts.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
@@ -57,6 +60,45 @@
 	];
 	const official = $derived(data.sources.filter((source) => source.official));
 	const others = $derived(data.sources.filter((source) => !source.official));
+
+	/** The country before and after this one, in the reader's alphabetical order. */
+	const neighbours = $derived.by(() => {
+		const sorted = [...COUNTRY_CODES].sort((a, b) =>
+			regionName(a, locale).localeCompare(regionName(b, locale), locale)
+		);
+		const index = sorted.indexOf(data.region);
+		if (index === -1) return { prev: null, next: null };
+		return {
+			prev: sorted[(index - 1 + sorted.length) % sorted.length],
+			next: sorted[(index + 1) % sorted.length]
+		};
+	});
+
+	/** The visible situation brief as plain text, for a chat or a report. */
+	let copied = $state(false);
+	async function copyBrief() {
+		if (!row || !summary) return;
+		const text = briefText({
+			name: regionName(data.region, locale),
+			score: summary.score,
+			sources: row.sources,
+			active: row.active,
+			posts: row.posts,
+			headlines: row.headlines.map((line) => ({ channel: line.channel, text: line.text })),
+			labels: {
+				stability: m.intelStability(),
+				sources: m.intelSources(),
+				active: m.intelActiveSources(),
+				posts: m.intelPosts(),
+				latest: m.intelBriefNews()
+			}
+		});
+		try {
+			await navigator.clipboard.writeText(text);
+			copied = true;
+			setTimeout(() => (copied = false), 1800);
+		} catch {}
+	}
 </script>
 
 <SeoHead
@@ -66,10 +108,32 @@
 />
 
 <main class="mx-auto w-full max-w-4xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
-	<a class="btn btn-ghost btn-sm min-h-10 rounded-full" href="/intel">
-		<IconArrowLeft class="size-4" aria-hidden="true" />
-		{m.intelBackToMap()}
-	</a>
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<a class="btn btn-ghost btn-sm min-h-10 rounded-full" href="/intel">
+			<IconArrowLeft class="size-4" aria-hidden="true" />
+			{m.intelBackToMap()}
+		</a>
+		{#if neighbours.prev && neighbours.next}
+			<div class="flex items-center gap-1" role="group" aria-label={m.intelByRegion()}>
+				<a
+					class="btn btn-ghost btn-sm min-h-10 rounded-full"
+					href="/intel/{neighbours.prev}"
+					title={regionName(neighbours.prev, locale)}
+					aria-label={regionName(neighbours.prev, locale)}
+				>
+					<IconArrowLeft class="size-4" aria-hidden="true" />
+				</a>
+				<a
+					class="btn btn-ghost btn-sm min-h-10 rounded-full"
+					href="/intel/{neighbours.next}"
+					title={regionName(neighbours.next, locale)}
+					aria-label={regionName(neighbours.next, locale)}
+				>
+					<IconArrowRight class="size-4" aria-hidden="true" />
+				</a>
+			</div>
+		{/if}
+	</div>
 
 	<header class="mt-4 flex flex-wrap items-center gap-3">
 		<span class="text-4xl" aria-hidden="true">{regionFlag(data.region) ?? '🌐'}</span>
@@ -84,6 +148,21 @@
 				</p>
 			{/if}
 		</div>
+		{#if row && summary}
+			<button
+				type="button"
+				class="btn btn-outline btn-sm ms-auto min-h-10 rounded-full"
+				onclick={copyBrief}
+			>
+				{#if copied}
+					<IconCheck class="size-4" aria-hidden="true" />
+					{m.intelBriefCopied()}
+				{:else}
+					<IconCopy class="size-4" aria-hidden="true" />
+					{m.intelBriefCopy()}
+				{/if}
+			</button>
+		{/if}
 	</header>
 
 	{#if row && summary}

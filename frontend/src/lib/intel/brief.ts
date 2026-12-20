@@ -48,3 +48,35 @@ export function brief(input: BriefInput): Brief {
 export function level(score: number): 'steady' | 'mixed' | 'thin' {
 	return score >= 70 ? 'steady' : score >= 40 ? 'mixed' : 'thin';
 }
+
+export interface BriefTextInput {
+	/** Country name in the reader's language. */
+	name: string;
+	score: number;
+	sources: number;
+	active: number;
+	posts: number;
+	headlines: { channel: string; text: string }[];
+	/** Translated section labels, so the copied text matches the page. */
+	labels: {
+		stability: string;
+		sources: string;
+		active: string;
+		posts: string;
+		latest: string;
+	};
+}
+
+/** A plain-text situation brief, ready to paste into a chat or a report. */
+export function briefText(input: BriefTextInput): string {
+	const lines = [
+		`${input.name} · ${input.labels.stability}: ${input.score}/100`,
+		`${input.labels.sources}: ${input.sources} (${input.labels.active}: ${input.active}) · ${input.labels.posts}: ${input.posts}`
+	];
+	const headlines = input.headlines.slice(0, 5);
+	if (headlines.length) {
+		lines.push('', `${input.labels.latest}:`);
+		for (const line of headlines) lines.push(`- ${line.channel}: ${line.text}`);
+	}
+	return lines.join('\n');
+}

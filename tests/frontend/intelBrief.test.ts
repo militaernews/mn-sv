@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { brief, level } from '#lib/intel/brief.js';
+import { brief, briefText, level } from '#lib/intel/brief.js';
+
+const LABELS = {
+	stability: 'Stability',
+	sources: 'Sources',
+	active: 'active',
+	posts: 'posts',
+	latest: 'Latest'
+};
 
 describe('country brief score', () => {
 	test('steady publishing scores high', () => {
@@ -39,5 +47,57 @@ describe('country brief score', () => {
 		const result = brief({ sources: 4, active: 4, posts: 8, weeks: [2, Number.NaN, 2, -3, 4] });
 		expect(result.score).toBeGreaterThan(0);
 		expect(Number.isFinite(result.score)).toBe(true);
+	});
+});
+
+describe('copied brief text', () => {
+	test('sums up the country in two lines', () => {
+		const text = briefText({
+			name: 'Germany',
+			score: 78,
+			sources: 42,
+			active: 12,
+			posts: 1234,
+			headlines: [],
+			labels: LABELS
+		});
+		expect(text.split('\n')).toEqual([
+			'Germany · Stability: 78/100',
+			'Sources: 42 (active: 12) · posts: 1234'
+		]);
+	});
+
+	test('lists at most five headlines', () => {
+		const headlines = Array.from({ length: 8 }, (_, i) => ({
+			channel: `C${i}`,
+			text: `News ${i}`
+		}));
+		const text = briefText({
+			name: 'Ukraine',
+			score: 50,
+			sources: 3,
+			active: 2,
+			posts: 9,
+			headlines,
+			labels: LABELS
+		});
+		const bullets = text.split('\n').filter((line) => line.startsWith('- '));
+		expect(bullets).toHaveLength(5);
+		expect(bullets[0]).toBe('- C0: News 0');
+		expect(text).toContain('\n\nLatest:\n');
+	});
+
+	test('no headlines, no empty section', () => {
+		const text = briefText({
+			name: 'Nowhere',
+			score: 10,
+			sources: 0,
+			active: 0,
+			posts: 0,
+			headlines: [],
+			labels: LABELS
+		});
+		expect(text).not.toContain('Latest');
+		expect(text.endsWith('posts: 0')).toBe(true);
 	});
 });
