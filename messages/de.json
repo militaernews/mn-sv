@@ -1774,5 +1774,21 @@
 	"researchIndexMeta": "{insights} Erkenntnisse · {references} Quellen",
 	"researchPreviousPaper": "Vorheriges Paper",
 	"researchNextPaper": "Nächstes Paper",
-	"researchBackToTop": "Nach oben"
+	"researchBackToTop": "Nach oben",
+	"aiProvidersTitle": "KI-Anbieter",
+	"aiProvidersText": "Eigener Schlüssel für die KI-Geolokalisierung. Schlüssel werden serverseitig verschlüsselt und nie wieder angezeigt.",
+	"aiProviderLinked": "Verbunden · {hint}",
+	"aiProviderNotLinked": "Nicht verbunden",
+	"aiProviderModel": "Modell",
+	"aiProviderKey": "API-Schlüssel",
+	"aiProviderKeyReplace": "Neuen Schlüssel einfügen, um ihn zu ersetzen",
+	"aiProviderSave": "Speichern",
+	"aiProviderRemove": "Entfernen",
+	"aiProviderSaved": "Gespeichert und geprüft.",
+	"aiProviderSavedUnverified": "Gespeichert. Der Anbieter antwortete mit HTTP {status} – prüfe den Schlüssel.",
+	"aiProviderSavedOffline": "Gespeichert, aber der Anbieter war zur Prüfung nicht erreichbar.",
+	"aiProviderInvalid": "Das sieht nicht wie ein API-Schlüssel aus.",
+	"aiProviderUnavailable": "Die Schlüsselablage ist gerade nicht erreichbar. Versuche es später erneut.",
+	"aiProviderGetKey": "Schlüssel holen",
+	"aiProviderPrivacy": "Nur deine eigenen Analysen nutzen deinen Schlüssel. Du kannst ihn jederzeit entfernen."
 }

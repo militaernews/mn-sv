@@ -91,6 +91,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Long paper pages link every part of the companion in their on-page navigation'
+			},
+			{
+				scope: 'geo',
+				kind: 'added',
+				text: 'AI geolocation reads a photo or a video frame and proposes candidate places with coordinates, evidence and next checks - a candidate can be dropped onto the map with one click'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Your profile links AI provider keys (OpenRouter, Anthropic, Google AI Studio, OpenAI): stored encrypted on the server, shown only as a masked hint, and used by your own analyses'
 			}
 		]
 	},

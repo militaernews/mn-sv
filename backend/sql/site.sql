@@ -55,3 +55,15 @@ create table if not exists mn_fwd_clicks (
 create index if not exists mn_fwd_clicks_link_at_idx on mn_fwd_clicks (link_id, accessed_at desc);
 create table if not exists mn_settings (
   key text primary key, value jsonb not null, updated_at bigint not null);
+-- AI provider keys (BYOK): the ciphertext is encrypted by the site server, so
+-- only a masked hint and the chosen model are ever readable back.
+create table if not exists mn_ai_keys (
+  subject text not null,
+  provider text not null check (provider in ('openrouter', 'anthropic', 'google', 'openai')),
+  key_ciphertext text not null,
+  hint text not null,
+  model text not null default '',
+  created_at bigint not null,
+  updated_at bigint not null,
+  last_used_at bigint,
+  primary key (subject, provider));

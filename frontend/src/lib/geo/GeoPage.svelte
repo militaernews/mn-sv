@@ -98,11 +98,40 @@
 	let show3D = $state(false);
 	let uncheckedOnly = $state(false);
 	let showLayers = $state(false);
-	let geoToolTab = $state<'image-overlay' | 'sun'>('image-overlay');
+	let geoToolTab = $state<'image-overlay' | 'sun' | 'ai'>('image-overlay');
 
 	function openSunTool() {
 		geoToolTab = 'sun';
 		showGeolocalization = true;
+	}
+
+	function openAiTool() {
+		geoToolTab = 'ai';
+		showGeolocalization = true;
+	}
+
+	/** Drop an AI candidate on the map: a marker with its name and the map centred there.
+	 * Coordinates only mean something on the geographic map, so it is switched on. */
+	function locateFromAi(target: { lat: number; lng: number; place: string; confidence: number }) {
+		mapLat = target.lat;
+		mapLng = target.lng;
+		mapZoom = Math.round(4 + target.confidence * 10);
+		useLeaflet = true;
+		const marker: Circle = {
+			id: nextId,
+			x: 0,
+			y: 0,
+			lat: target.lat,
+			lng: target.lng,
+			text: target.place,
+			symbol: String(Math.round(target.confidence * 100)),
+			colorIndex: 0,
+			rectExpandLeft: false,
+			useDottedBorder: false,
+			markerMode: 'leaflet'
+		};
+		nextId += 1;
+		circles.update((list) => [...list, marker]);
 	}
 
 	// Central map state for synchronization
@@ -400,6 +429,8 @@
 			isGeolocalizationActive={showGeolocalization}
 			onOpenSunTool={openSunTool}
 			isSunToolActive={showGeolocalization && geoToolTab === 'sun'}
+			onOpenAiTool={openAiTool}
+			isAiToolActive={showGeolocalization && geoToolTab === 'ai'}
 		/>
 
 		<!-- Map Container -->
@@ -512,6 +543,7 @@
 					{mapLng}
 					{mapZoom}
 					onClose={() => (showGeolocalization = false)}
+					onLocate={locateFromAi}
 					bind:selectedTool={geoToolTab}
 				/>
 			{/if}

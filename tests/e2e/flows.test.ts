@@ -32,6 +32,21 @@ const fwdLinks = new Map<
 const fwdClicks: { linkId: number; address: string; at: number }[] = [];
 let nextFwdId = 1;
 const roles = new Map<string, string>([['tg:42', 'admin']]);
+/** Provider keys stored through the site's API, per `subject:provider`. */
+const aiKeys = new Map<
+	string,
+	{
+		provider: string;
+		key: string;
+		hint: string;
+		model: string;
+		createdAt: number;
+		updatedAt: number;
+		lastUsedAt: number | null;
+	}
+>();
+/** Every request the fake AI provider received. */
+const providerCalls: { path: string; auth: string | null; body: unknown }[] = [];
 const collectorSources = new Map(
 	[-1001, -1002].map((channelId) => [
 		channelId,
@@ -53,6 +68,7 @@ const collectorSources = new Map(
 
 let server: ReturnType<typeof Bun.spawn> | undefined;
 let mockApi: ReturnType<typeof Bun.serve> | undefined;
+let aiProvider: ReturnType<typeof Bun.serve> | undefined;
 
 /** Site session is the login; the pass is the role cache derived from it. */
 const cookie = (plan: string, uid: number) => {
@@ -160,6 +176,51 @@ const formPost = (path: string, cookieValue: string) =>
 	});
 
 beforeAll(async () => {
+	// A fake AI provider: OpenRouter's shape, so the geolocation path runs end
+	// to end without a real key or network.
+	aiProvider = Bun.serve({
+		port: 0,
+		hostname: '127.0.0.1',
+		async fetch(req) {
+			const url = new URL(req.url);
+			const body = req.method === 'POST' ? await req.json().catch(() => null) : null;
+			providerCalls.push({ path: url.pathname, auth: req.headers.get('authorization'), body });
+			if (url.pathname === '/key') {
+				const ok = req.headers.get('authorization') === 'Bearer good-provider-key';
+				return Response.json(
+					ok ? { data: { label: 'test' } } : { error: { message: 'invalid key' } },
+					{
+						status: ok ? 200 : 401
+					}
+				);
+			}
+			if (url.pathname === '/chat/completions') {
+				const content = JSON.stringify({
+					summary: 'Warehouse district on the east bank.',
+					confidence: 0.55,
+					candidates: [
+						{
+							place: 'Exampleabad',
+							region: 'Example',
+							country: 'Testland',
+							lat: 50.1234,
+							lng: 30.5678,
+							radiusKm: 8,
+							confidence: 0.5,
+							evidence: ['Blue enamel sign']
+						}
+					],
+					clues: [{ kind: 'text', detail: 'Cyrillic sign' }],
+					textFound: ['ТЕСТ'],
+					timeEstimate: null,
+					nextSteps: ['Check rail lines'],
+					caveats: ['Low resolution']
+				});
+				return Response.json({ choices: [{ message: { content } }] });
+			}
+			return new Response('not found', { status: 404 });
+		}
+	});
 	mockApi = Bun.serve({
 		port: dataPort,
 		async fetch(req) {
@@ -480,6 +541,52 @@ beforeAll(async () => {
 					302
 				);
 			}
+			if (url.pathname === '/ai-keys' && req.method === 'GET') {
+				const subject = String(url.searchParams.get('subject') ?? '');
+				const keys = [...aiKeys.entries()]
+					.filter(([id]) => id.startsWith(`${subject}:`))
+					.map(([, row]) => ({
+						provider: row.provider,
+						hint: row.hint,
+						model: row.model,
+						createdAt: row.createdAt,
+						updatedAt: row.updatedAt,
+						lastUsedAt: row.lastUsedAt
+					}));
+				return Response.json({ keys });
+			}
+			if (url.pathname === '/ai-keys' && req.method === 'POST') {
+				const id = `${body.subject}:${body.provider}`;
+				const now = Math.floor(Date.now() / 1000);
+				const previous = aiKeys.get(id);
+				aiKeys.set(id, {
+					provider: String(body.provider),
+					key: String(body.key),
+					hint: String(body.hint),
+					model: String(body.model ?? ''),
+					createdAt: previous?.createdAt ?? now,
+					updatedAt: now,
+					lastUsedAt: previous?.lastUsedAt ?? null
+				});
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/ai-keys' && req.method === 'DELETE') {
+				aiKeys.delete(`${url.searchParams.get('subject')}:${url.searchParams.get('provider')}`);
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/ai-key' && req.method === 'GET') {
+				const row = aiKeys.get(
+					`${url.searchParams.get('subject')}:${url.searchParams.get('provider')}`
+				);
+				return row
+					? Response.json({ key: row.key, hint: row.hint, model: row.model })
+					: new Response('not found', { status: 404 });
+			}
+			if (url.pathname === '/ai-key/used' && req.method === 'POST') {
+				const row = aiKeys.get(`${body.subject}:${body.provider}`);
+				if (row) row.lastUsedAt = Math.floor(Date.now() / 1000);
+				return Response.json({ ok: true });
+			}
 			return new Response('not found', { status: 404 });
 		}
 	});
@@ -489,6 +596,7 @@ beforeAll(async () => {
 			...process.env,
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
 			API_BASE_URL: dataUrl,
+			OPENROUTER_BASE_URL: `http://127.0.0.1:${aiProvider.port}`,
 			MN_PRO_DAILY_LIMIT: '2',
 			GOOGLE_CLIENT_ID: 'x',
 			GOOGLE_CLIENT_SECRET: 'y',
@@ -511,6 +619,7 @@ beforeAll(async () => {
 afterAll(() => {
 	server?.kill();
 	mockApi?.stop();
+	aiProvider?.stop(true);
 }, 10_000);
 
 describe('usage and quota', () => {
@@ -1553,5 +1662,112 @@ describe('role matrix', () => {
 		});
 		expect(response.status).toBe(200);
 		roles.delete('tg:716');
+	});
+});
+
+describe('AI provider keys and geolocation', () => {
+	// A 1x1 JPEG is not needed: the server treats the frame as an opaque data URL.
+	const frame = `data:image/jpeg;base64,${Buffer.from('frame-bytes').toString('base64')}`;
+	const session = sessionCookie(777, 'analyst');
+
+	test('the profile offers the AI providers', async () => {
+		const response = await request('/profile', { headers: { cookie: session } });
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		expect(html).toContain('AI providers');
+	});
+
+	test('a key is stored encrypted and only its hint comes back', async () => {
+		const response = await json(
+			'/api/ai/keys',
+			'POST',
+			{ provider: 'openrouter', key: 'good-provider-key', model: 'test/model' },
+			{ cookie: session }
+		);
+		expect(response.status).toBe(200);
+		const result = await response.json();
+		expect(result).toMatchObject({ ok: true, verified: true });
+		expect(JSON.stringify(result)).not.toContain('good-provider-key');
+		expect(result.keys).toEqual([
+			expect.objectContaining({ provider: 'openrouter', hint: 'good-p…-key', model: 'test/model' })
+		]);
+		const stored = aiKeys.get('777:openrouter')!;
+		expect(stored.key.startsWith('v1.')).toBe(true);
+		expect(stored.key).not.toContain('good-provider-key');
+
+		// Another account sees nothing of it.
+		const other = await (
+			await request('/api/ai/keys', { headers: { cookie: sessionCookie(888) } })
+		).json();
+		expect(other.keys).toEqual([]);
+	});
+
+	test('an invalid key is refused before it is stored', async () => {
+		const response = await json(
+			'/api/ai/keys',
+			'POST',
+			{ provider: 'openrouter', key: 'short' },
+			{ cookie: session }
+		);
+		expect(response.status).toBe(400);
+		const anonymous = await request('/api/ai/keys');
+		expect(anonymous.status).toBe(401);
+	});
+
+	test('a frame is geolocated through the stored key', async () => {
+		const response = await json(
+			'/api/ai/geolocate',
+			'POST',
+			{ image: frame, hint: 'Coastal town, 2025' },
+			{ cookie: session }
+		);
+		expect(response.status).toBe(200);
+		const result = await response.json();
+		expect(result).toMatchObject({
+			provider: 'openrouter',
+			model: 'test/model',
+			analysis: {
+				candidates: [{ place: 'Exampleabad', lat: 50.1234, lng: 30.5678 }],
+				textFound: ['ТЕСТ']
+			}
+		});
+		const call = providerCalls.filter((row) => row.path === '/chat/completions').at(-1)!;
+		expect(call.auth).toBe('Bearer good-provider-key');
+		expect(JSON.stringify(call.body)).toContain('Coastal town, 2025');
+		expect(JSON.stringify(call.body)).toContain('image_url');
+		// The successful call is stamped on the stored key.
+		expect(aiKeys.get('777:openrouter')?.lastUsedAt).toBeTruthy();
+	});
+
+	test('without a key the tool says what to do', async () => {
+		const response = await json(
+			'/api/ai/geolocate',
+			'POST',
+			{ image: frame },
+			{ cookie: sessionCookie(999) }
+		);
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ error: 'no-key' });
+	});
+
+	test('a frame that is not an image is refused', async () => {
+		const response = await json(
+			'/api/ai/geolocate',
+			'POST',
+			{ image: 'not-an-image' },
+			{ cookie: session }
+		);
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ error: 'invalid-image' });
+	});
+
+	test('removing the key unlinks the provider', async () => {
+		const response = await request('/api/ai/keys?provider=openrouter', {
+			method: 'DELETE',
+			headers: { cookie: session }
+		});
+		expect(response.status).toBe(200);
+		expect((await response.json()).keys).toEqual([]);
+		expect(aiKeys.has('777:openrouter')).toBe(false);
 	});
 });

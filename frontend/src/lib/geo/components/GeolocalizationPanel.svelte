@@ -6,19 +6,23 @@
 	import IconMoon from '~icons/fluent-emoji/crescent-moon';
 	import IconBulb from '~icons/fluent-emoji/light-bulb';
 	import IconRuler from '~icons/lucide/ruler';
+	import IconSparkles from '~icons/lucide/sparkles';
+	import AiGeolocatePanel from '#lib/geo/components/AiGeolocatePanel.svelte';
 
 	let {
 		mapLat,
 		mapLng,
 		mapZoom,
 		onClose,
+		onLocate,
 		selectedTool = $bindable('image-overlay')
 	}: {
 		mapLat: number;
 		mapLng: number;
 		mapZoom: number;
 		onClose: () => void;
-		selectedTool?: 'image-overlay' | 'sun';
+		onLocate?: (target: { lat: number; lng: number; place: string; confidence: number }) => void;
+		selectedTool?: 'image-overlay' | 'sun' | 'ai';
 	} = $props();
 
 	let imageUrl = $state('');
@@ -184,6 +188,15 @@
 			<IconSun class="mr-1 inline size-4" />
 			Sun & Shadows
 		</button>
+		<button
+			class="flex-1 border-b-2 px-3 py-2 text-xs font-bold transition-colors {selectedTool === 'ai'
+				? 'border-primary text-primary'
+				: 'border-transparent opacity-60'}"
+			onclick={() => (selectedTool = 'ai')}
+		>
+			<IconSparkles class="mr-1 inline size-4" />
+			AI
+		</button>
 	</div>
 
 	<!-- Content Area -->
@@ -347,6 +360,8 @@
 					{/if}
 				</div>
 			</div>
+		{:else if selectedTool === 'ai'}
+			<AiGeolocatePanel {onLocate} />
 		{/if}
 	</div>
 </div>

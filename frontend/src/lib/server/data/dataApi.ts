@@ -6,6 +6,7 @@ import {
 	backendTokenConfigured
 } from '../core/backend.js';
 import { cached, invalidate } from '../core/cache.js';
+import { isAiProvider, type AiProvider } from '../../ai/providers.js';
 import {
 	DEFAULT_CHART_WATERMARK,
 	normalizeChartWatermark,
@@ -492,6 +493,63 @@ export async function revokeEditorInvite(code: string): Promise<void> {
 	await backendJson('/editor-invite/revoke', {
 		method: 'POST',
 		body: JSON.stringify({ code })
+	});
+}
+
+/** A stored AI provider key as the browser may see it: the key itself never. */
+export interface AiKeySummary {
+	provider: AiProvider;
+	hint: string;
+	model: string;
+	createdAt: number;
+	updatedAt: number;
+	lastUsedAt: number | null;
+}
+
+/** The encrypted key of one provider, for the server that calls the model. */
+export interface AiKeyRow {
+	key: string;
+	hint: string;
+	model: string;
+}
+
+export async function listAiKeys(subject: string): Promise<AiKeySummary[]> {
+	if (!backendConfigured() || !subject) return [];
+	const data = (await backendJson('/ai-keys', { query: { subject } })) as {
+		keys?: AiKeySummary[];
+	};
+	return (data.keys ?? []).filter((row) => isAiProvider(row.provider));
+}
+
+export async function getAiKey(subject: string, provider: AiProvider): Promise<AiKeyRow | null> {
+	if (!backendConfigured() || !subject) return null;
+	const response = await backendFetch('/ai-key', { query: { subject, provider } });
+	// A data API from before the key store has no answer yet: no key.
+	if (response.status === 404) return null;
+	if (!response.ok) throw new Error(`Data API GET /ai-key: ${response.status}`);
+	const data = (await response.json()) as { key?: string; hint?: string; model?: string };
+	if (!data.key) return null;
+	return { key: data.key, hint: data.hint ?? '', model: data.model ?? '' };
+}
+
+export async function saveAiKey(input: {
+	subject: string;
+	provider: AiProvider;
+	key: string;
+	hint: string;
+	model: string;
+}): Promise<void> {
+	await backendJson('/ai-keys', { method: 'POST', body: JSON.stringify(input) });
+}
+
+export async function deleteAiKey(subject: string, provider: AiProvider): Promise<void> {
+	await backendJson('/ai-keys', { method: 'DELETE', query: { subject, provider } });
+}
+
+export async function markAiKeyUsed(subject: string, provider: AiProvider): Promise<void> {
+	await backendJson('/ai-key/used', {
+		method: 'POST',
+		body: JSON.stringify({ subject, provider })
 	});
 }
 

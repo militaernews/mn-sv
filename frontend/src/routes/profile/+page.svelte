@@ -14,6 +14,7 @@
 	import { onMount } from 'svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import AiProvidersCard from '#lib/AiProvidersCard.svelte';
 	import RevealValue from '#lib/RevealValue.svelte';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -492,6 +493,11 @@
 					</ul>
 				</section>
 			{/if}
+
+			<!-- AI provider keys (BYOK): the account's own models and their keys. -->
+			<div class="lg:col-span-2">
+				<AiProvidersCard />
+			</div>
 		</div>
 
 		<a

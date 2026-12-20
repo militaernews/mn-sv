@@ -1774,5 +1774,21 @@
 	"researchIndexMeta": "{insights} висновків · {references} джерел",
 	"researchPreviousPaper": "Попередня робота",
 	"researchNextPaper": "Наступна робота",
-	"researchBackToTop": "Догори"
+	"researchBackToTop": "Догори",
+	"aiProvidersTitle": "Постачальники ШІ",
+	"aiProvidersText": "Власний ключ для геолокації за допомогою ШІ. Ключі шифруються на сервері й більше ніколи не показуються.",
+	"aiProviderLinked": "Підключено · {hint}",
+	"aiProviderNotLinked": "Не підключено",
+	"aiProviderModel": "Модель",
+	"aiProviderKey": "API-ключ",
+	"aiProviderKeyReplace": "Вставте новий ключ, щоб замінити його",
+	"aiProviderSave": "Зберегти",
+	"aiProviderRemove": "Видалити",
+	"aiProviderSaved": "Збережено й перевірено.",
+	"aiProviderSavedUnverified": "Збережено. Постачальник відповів HTTP {status} – перевірте ключ.",
+	"aiProviderSavedOffline": "Збережено, але постачальник недоступний для перевірки.",
+	"aiProviderInvalid": "Це не схоже на API-ключ.",
+	"aiProviderUnavailable": "Сховище ключів зараз недоступне. Спробуйте пізніше.",
+	"aiProviderGetKey": "Отримати ключ",
+	"aiProviderPrivacy": "Лише ваші власні аналізи використовують ваш ключ. Ви можете видалити його будь-коли."
 }

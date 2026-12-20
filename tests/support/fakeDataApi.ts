@@ -103,6 +103,19 @@ export interface FakeState {
 	favorites: Map<string, Set<number>>;
 	/** Telemetry events the app recorded, oldest first. */
 	events: RecordedEvent[];
+	/** AI provider keys per `subject:provider`, as the backend stores them. */
+	aiKeys: Map<string, FakeAiKey>;
+}
+
+/** One stored AI key: opaque ciphertext plus the masked hint. */
+export interface FakeAiKey {
+	provider: string;
+	key: string;
+	hint: string;
+	model: string;
+	createdAt: number;
+	updatedAt: number;
+	lastUsedAt: number | null;
 }
 
 export type Handler = (url: URL, request: Request) => Response | Promise<Response> | undefined;
@@ -528,6 +541,43 @@ async function stateful(
 			return Response.json({ kind: 'pro', days: 30 });
 		case 'POST /reward/referral':
 			return Response.json({ granted: true });
+		case 'POST /ai-keys': {
+			const input = (body ?? {}) as {
+				subject?: string;
+				provider?: string;
+				key?: string;
+				hint?: string;
+				model?: string;
+			};
+			if (!input.subject || !input.provider || !input.key || !input.hint) {
+				return Response.json({ error: 'invalid key' }, { status: 400 });
+			}
+			const id = `${input.subject}:${input.provider}`;
+			const now = Math.floor(Date.now() / 1000);
+			const previous = state.aiKeys.get(id);
+			state.aiKeys.set(id, {
+				provider: input.provider,
+				key: input.key,
+				hint: input.hint,
+				model: input.model ?? '',
+				createdAt: previous?.createdAt ?? now,
+				updatedAt: now,
+				lastUsedAt: previous?.lastUsedAt ?? null
+			});
+			return Response.json({ ok: true, updatedAt: now });
+		}
+		case 'DELETE /ai-keys': {
+			const subject = url.searchParams.get('subject') ?? '';
+			const provider = url.searchParams.get('provider') ?? '';
+			state.aiKeys.delete(`${subject}:${provider}`);
+			return Response.json({ ok: true });
+		}
+		case 'POST /ai-key/used': {
+			const { subject, provider } = (body ?? {}) as { subject?: string; provider?: string };
+			const row = state.aiKeys.get(`${subject}:${provider}`);
+			if (row) row.lastUsedAt = Math.floor(Date.now() / 1000);
+			return Response.json({ ok: true });
+		}
 	}
 	if (request.method === 'DELETE' && url.pathname.startsWith('/fwd/links/')) {
 		return Response.json({ ok: true });
@@ -682,6 +732,32 @@ function account(url: URL, request: Request): Response | undefined {
 	return undefined;
 }
 
+/** Stored AI keys: the list never carries ciphertext, one key does. */
+function aiKeys(url: URL, state: FakeState): Response | undefined {
+	if (url.pathname === '/ai-keys') {
+		const subject = url.searchParams.get('subject') ?? '';
+		const keys = [...state.aiKeys.entries()]
+			.filter(([id]) => id.startsWith(`${subject}:`))
+			.map(([, { provider, hint, model, createdAt, updatedAt, lastUsedAt }]) => ({
+				provider,
+				hint,
+				model,
+				createdAt,
+				updatedAt,
+				lastUsedAt
+			}));
+		return Response.json({ keys });
+	}
+	if (url.pathname === '/ai-key') {
+		const subject = url.searchParams.get('subject') ?? '';
+		const provider = url.searchParams.get('provider') ?? '';
+		const row = state.aiKeys.get(`${subject}:${provider}`);
+		if (!row) return new Response('not found', { status: 404 });
+		return Response.json({ key: row.key, hint: row.hint, model: row.model });
+	}
+	return undefined;
+}
+
 /** Site settings (`/setting`), kept in memory like the backend's `mn_settings` table. */
 export function settingsHandler(store = new Map<string, unknown>()) {
 	const KEYS = ['chart_watermark'];
@@ -711,7 +787,7 @@ export function settingsHandler(store = new Map<string, unknown>()) {
  * account data and settings. Port 0 picks a free port. */
 export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 	let settings = settingsHandler();
-	const state: FakeState = { favorites: new Map(), events: [] };
+	const state: FakeState = { favorites: new Map(), events: [], aiKeys: new Map() };
 	const requests: RecordedRequest[] = [];
 	let overrides = new Map<string, { handler: Handler; times: number }>();
 
@@ -736,6 +812,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			return (
 				(await extra?.(url, request)) ??
 				(await stateful(url, request, state, body)) ??
+				aiKeys(url, state) ??
 				(await settings(url, request)) ??
 				newsmix(url, state) ??
 				viz(url, request) ??
@@ -765,6 +842,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			settings = settingsHandler();
 			state.favorites.clear();
 			state.events.length = 0;
+			state.aiKeys.clear();
 		},
 		stop(force?: boolean) {
 			void server.stop(force);

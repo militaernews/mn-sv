@@ -16,6 +16,7 @@
 	import IconSliders from '~icons/lucide/sliders-horizontal';
 	import IconBox from '~icons/lucide/box';
 	import IconCircleCheck from '~icons/lucide/circle-check';
+	import IconSparkles from '~icons/lucide/sparkles';
 	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconCheck from '~icons/lucide/check';
 	import BottomSheet from '#lib/geo/components/BottomSheet.svelte';
@@ -46,6 +47,8 @@
 		isGeolocalizationActive,
 		onOpenSunTool,
 		isSunToolActive,
+		onOpenAiTool,
+		isAiToolActive,
 		onToggleLayers,
 		isLayersActive,
 		onToggle3D,
@@ -78,6 +81,8 @@
 		isGeolocalizationActive: boolean;
 		onOpenSunTool: () => void;
 		isSunToolActive: boolean;
+		onOpenAiTool: () => void;
+		isAiToolActive: boolean;
 		onToggleLayers: () => void;
 		isLayersActive: boolean;
 		onToggle3D: () => void;
@@ -141,6 +146,7 @@
 			run: onToggleInfraSearch
 		},
 		{ key: 'sun', icon: FluentEmojiSun, label: 'Sun', on: isSunToolActive, run: onOpenSunTool },
+		{ key: 'ai', icon: IconSparkles, label: 'AI geolocate', on: isAiToolActive, run: onOpenAiTool },
 		{
 			key: 'geo',
 			icon: CrosshairsIcon,

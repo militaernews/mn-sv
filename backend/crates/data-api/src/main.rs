@@ -1,3 +1,4 @@
+mod ai;
 pub(crate) mod analysis;
 mod bias;
 mod collectors;
@@ -78,6 +79,9 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/gift/create", post(routes::gift_create))
         .route("/gift/redeem", post(routes::gift_redeem))
         .route("/account/delete", post(routes::account_delete))
+        .route("/ai-keys", get(ai::keys_get).post(ai::key_post).delete(ai::key_delete))
+        .route("/ai-key", get(ai::key_get))
+        .route("/ai-key/used", post(ai::key_used))
         .route("/push", get(routes::push_get).post(routes::push_post).delete(routes::push_delete))
         .route("/push/all", get(routes::push_all))
         .route("/favorites", get(routes::favorites_get))

@@ -420,7 +420,8 @@ fn account_delete_steps(subjects: Vec<String>, user: &str, uid: i64) -> Vec<(&'s
     let text = |value: &str| Param::Text(value.to_string());
     let mut steps: Vec<(&'static str, Vec<Param>)> = vec![
         // A text[]: a JSON array would bind as text and fail the whole deletion.
-        ("delete from mn_roles where subject = any($1)", vec![Param::TextArray(subjects)]),
+        ("delete from mn_roles where subject = any($1)", vec![Param::TextArray(subjects.clone())]),
+        ("delete from mn_ai_keys where subject = any($1)", vec![Param::TextArray(subjects)]),
         ("delete from sessions where user_id=$1", vec![text(user)]),
         ("delete from mn_favorites where user_id=$1", vec![text(user)]),
         ("delete from mn_push_subscriptions where user_id=$1", vec![text(user)]),
@@ -542,6 +543,8 @@ mod tests {
             assert_eq!(highest, Some(params.len()), "{sql}");
         }
         assert!(steps.iter().any(|(sql, _)| sql.starts_with("delete from users where id=$1 or")));
+        // Stored AI provider keys end with the account.
+        assert!(steps.iter().any(|(sql, _)| sql.contains("mn_ai_keys")));
     }
 
     #[test]

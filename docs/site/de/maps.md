@@ -40,6 +40,20 @@ Die Werkzeuge unter **Geolocalize** helfen, den Aufnahmeort eines Fotos zu besti
 - **Bild-Overlay:** Ein Foto halbtransparent über die Karte legen.
 - **Street View und 3D-Ansicht:** Den Ort aus Bodenperspektive prüfen.
 
+## KI-Geolokalisierung
+
+Der Tab **AI** im Geolokalisierungs-Panel liest ein Standbild aus Material - ein Foto oder ein einzelnes Bild aus einem Video - und schlägt vor, wo es aufgenommen sein könnte.
+
+1. Hinterlege einen Schlüssel eines KI-Anbieters in deinem [Profil](/profile): OpenRouter, Anthropic, Google AI Studio oder OpenAI. Der Schlüssel wird serverseitig verschlüsselt gespeichert, nie wieder angezeigt und nur von deinen eigenen Analysen genutzt.
+2. Öffne [Geo](/geo) und wähle in der Seitenleiste **AI geolocate** oder den Tab **AI** im Panel.
+3. Wähle ein Bild oder ein Video, spule zum gewünschten Bild und drücke **Use this frame**.
+4. Ergänze bei Bedarf bekannten Kontext - das Ereignis, eine vermutete Region, das Datum.
+5. Drücke **Geolocate with AI**.
+
+Die Antwort listet mögliche Orte mit Koordinaten und Sicherheit, die Hinweise dahinter (Schilder, Architektur, Gelände, Fahrzeuge, Text im Bild), eine Schätzung der Tageszeit und nächste Prüfschritte. **Show on map** setzt einen Kandidaten auf die Karte; **Copy report** kopiert einen Belegblock mit Koordinaten, Hinweisen und Einschränkungen.
+
+Das Modell ist ein Ausgangspunkt, kein Beweis: Es kann überzeugt falsch liegen. Prüfe jede Koordinate gegen das Bildmaterial, bevor du sie veröffentlichst.
+
 ## Weitere Karten und Datenquellen
 
 - In der Seitenleiste wechselst du zu eingebundenen Lagekarten anderer Anbieter, etwa Deepstatemap oder OpenInfraMap, sortiert nach Themen wie Truppenpositionen, Ereignisse und Infrastruktur.

@@ -1774,5 +1774,21 @@
 	"researchIndexMeta": "{insights} insights · {references} references",
 	"researchPreviousPaper": "Previous paper",
 	"researchNextPaper": "Next paper",
-	"researchBackToTop": "Back to top"
+	"researchBackToTop": "Back to top",
+	"aiProvidersTitle": "AI providers",
+	"aiProvidersText": "Bring your own key for AI geolocation. Keys are encrypted on the server and never shown again.",
+	"aiProviderLinked": "Linked · {hint}",
+	"aiProviderNotLinked": "Not linked",
+	"aiProviderModel": "Model",
+	"aiProviderKey": "API key",
+	"aiProviderKeyReplace": "Paste a new key to replace it",
+	"aiProviderSave": "Save",
+	"aiProviderRemove": "Remove",
+	"aiProviderSaved": "Saved and verified.",
+	"aiProviderSavedUnverified": "Saved. The provider answered HTTP {status} - check the key.",
+	"aiProviderSavedOffline": "Saved, but the provider could not be reached to verify it.",
+	"aiProviderInvalid": "That does not look like an API key.",
+	"aiProviderUnavailable": "Key storage is unavailable right now. Try again later.",
+	"aiProviderGetKey": "Get a key",
+	"aiProviderPrivacy": "Only your own analyses use your key. Remove it at any time."
 }
