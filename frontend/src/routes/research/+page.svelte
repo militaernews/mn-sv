@@ -9,6 +9,8 @@
 	import { languageName } from '#lib/newsmix/analysis.js';
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { PAPERS } from '#lib/research.js';
+	import { PAPER_CONTENT } from '#lib/paperContent.js';
+	import { paperReferences } from '#lib/paperReferences.js';
 	import { reveal } from '#lib/reveal.js';
 	import type { PageData } from './$types';
 
@@ -177,11 +179,17 @@
 			</p>
 			<ul class="mt-4 divide-y divide-[var(--line)] border-y border-[var(--line)]">
 				{#each PAPERS as paper (paper.slug)}
+					{@const meta = PAPER_CONTENT[paper.slug]}
 					<li class="py-4">
 						<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 							<a href="/research/{paper.slug}" class="research-paper-title">{paper.title}</a>
 							<span class="text-xs text-[var(--muted)]">
-								{paper.kind} · {paper.date} · {paper.pages} pp. · PDF
+								{paper.kind} · {paper.date} · {paper.pages} pp. · PDF{#if meta}{' · '}{m.researchIndexMeta(
+										{
+											insights: meta.parts.reduce((sum, part) => sum + part.insights.length, 0),
+											references: paperReferences(paper.slug).length
+										}
+									)}{/if}
 							</span>
 						</div>
 						<p class="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">

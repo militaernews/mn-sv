@@ -15,6 +15,16 @@
 	const references = $derived(paperReferences(paper.slug));
 	const others = $derived(PAPERS.filter((other) => other.slug !== paper.slug));
 
+	/** The parts with continuously numbered insights. */
+	const parts = $derived.by(() => {
+		let n = 0;
+		return (content?.parts ?? []).map((part) => ({
+			title: part.title,
+			insights: part.insights.map((insight) => ({ ...insight, n: ++n }))
+		}));
+	});
+	const insightCount = $derived(parts.reduce((sum, part) => sum + part.insights.length, 0));
+
 	/** The domain of a reference link, for a short visible label. */
 	const host = (href: string) => {
 		try {
@@ -109,26 +119,33 @@
 			<section class="mt-10" aria-labelledby="paper-insights">
 				<h2 class="paper-heading" id="paper-insights">
 					{m.researchInsights()}
-					<span class="font-mono">({content.insights.length})</span>
+					<span class="font-mono">({insightCount})</span>
 				</h2>
 				<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{m.researchInsightsNote()}</p>
-				<ol class="mt-4 list-none space-y-6 p-0">
-					{#each content.insights as insight, index (insight.title)}
-						<li class="border-t border-[var(--line)] pt-4">
-							<h3 class="flex items-baseline gap-2.5 text-base font-bold text-[var(--strong)]">
-								<span class="text-xs font-extrabold tabular-nums text-[var(--accent)]"
-									>{String(index + 1).padStart(2, '0')}</span
-								>
-								<span>{insight.title}</span>
-							</h3>
-							<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{insight.text}</p>
-							<p class="mt-2 text-xs font-semibold text-[var(--muted)]">
-								<span class="uppercase tracking-wide">{m.researchInsightSource()}</span>
-								<span class="font-mono font-normal">{insight.source}</span>
-							</p>
-						</li>
-					{/each}
-				</ol>
+				{#each parts as part (part.title)}
+					<h3
+						class="mt-7 border-b border-[var(--line)] pb-1.5 text-sm font-extrabold tracking-[0.1em] text-[var(--strong)] uppercase"
+					>
+						{part.title}
+					</h3>
+					<ol class="mt-3 list-none space-y-5 p-0">
+						{#each part.insights as insight (insight.title)}
+							<li>
+								<h4 class="flex items-baseline gap-2.5 text-base font-bold text-[var(--strong)]">
+									<span class="text-xs font-extrabold tabular-nums text-[var(--accent)]"
+										>{String(insight.n).padStart(2, '0')}</span
+									>
+									<span>{insight.title}</span>
+								</h4>
+								<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{insight.text}</p>
+								<p class="mt-2 text-xs font-semibold text-[var(--muted)]">
+									<span class="uppercase tracking-wide">{m.researchInsightSource()}</span>
+									<span class="font-mono font-normal">{insight.source}</span>
+								</p>
+							</li>
+						{/each}
+					</ol>
+				{/each}
 			</section>
 		{/if}
 
