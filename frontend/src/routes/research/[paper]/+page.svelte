@@ -18,7 +18,8 @@
 	/** The parts with continuously numbered insights. */
 	const parts = $derived.by(() => {
 		let n = 0;
-		return (content?.parts ?? []).map((part) => ({
+		return (content?.parts ?? []).map((part, index) => ({
+			anchor: `part-${index + 1}`,
 			title: part.title,
 			insights: part.insights.map((insight) => ({ ...insight, n: ++n }))
 		}));
@@ -84,12 +85,25 @@
 				<li>
 					<a
 						href="#{entry.anchor}"
-						class="text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
+						class="inline-block py-1 text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
 						>{entry.label}</a
 					>
 				</li>
 			{/each}
 		</ul>
+		{#if parts.length}
+			<ul class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs" aria-label={m.researchInsights()}>
+				{#each parts as part (part.anchor)}
+					<li>
+						<a
+							href="#{part.anchor}"
+							class="inline-block py-0.5 text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
+							>{part.title}</a
+						>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	</nav>
 
 	<div class="mt-8 max-w-3xl">
@@ -124,7 +138,8 @@
 				<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{m.researchInsightsNote()}</p>
 				{#each parts as part (part.title)}
 					<h3
-						class="mt-7 border-b border-[var(--line)] pb-1.5 text-sm font-extrabold tracking-[0.1em] text-[var(--strong)] uppercase"
+						id={part.anchor}
+						class="mt-7 scroll-mt-20 border-b border-[var(--line)] pb-1.5 text-sm font-extrabold tracking-[0.1em] text-[var(--strong)] uppercase"
 					>
 						{part.title}
 					</h3>

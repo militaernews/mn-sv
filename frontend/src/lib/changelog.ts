@@ -81,6 +81,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'viz',
 				kind: 'fixed',
 				text: "Viz result cards show the channel's display name instead of its username, and every date uses the site format (12 DEC 2026, 11:59)"
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Long paper pages link every part of the companion in their on-page navigation'
 			}
 		]
 	},
