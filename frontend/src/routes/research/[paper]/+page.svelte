@@ -85,7 +85,7 @@
 				<li>
 					<a
 						href="#{entry.anchor}"
-						class="inline-block py-1 text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
+						class="paper-toc-link text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
 						>{entry.label}</a
 					>
 				</li>
@@ -97,7 +97,7 @@
 					<li>
 						<a
 							href="#{part.anchor}"
-							class="inline-block py-0.5 text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
+							class="paper-toc-link text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
 							>{part.title}</a
 						>
 					</li>
@@ -265,6 +265,15 @@
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--muted);
+	}
+	.paper-toc-link {
+		display: inline-block;
+		padding-block: 0.25rem;
+	}
+	@media (pointer: coarse) {
+		.paper-toc-link {
+			padding-block: 0.5rem;
+		}
 	}
 	.paper-abstract {
 		border-top: 1px solid var(--line);
