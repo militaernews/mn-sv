@@ -10,13 +10,8 @@
 	import IconChevronRight from '~icons/lucide/chevron-right';
 
 	import { formatDate } from '#lib/viz/util';
-	import {
-		channelLabel,
-		messageUrl,
-		primaryLink,
-		type Link,
-		type SearchHit
-	} from '#lib/viz/SearchHit';
+	import { messageUrl, primaryLink, type Link, type SearchHit } from '#lib/viz/SearchHit';
+	import { displayName as channelDisplayName } from '#lib/newsmix/names.js';
 	import { fetchHistory, type Sighting } from '#lib/viz/history';
 	import BottomSheet from '#lib/viz/components/BottomSheet.svelte';
 	import Button from '#lib/viz/components/ui/Button.svelte';
@@ -84,11 +79,49 @@
 
 	/** Stable hue per channel so its initial-avatar keeps a colour across visits. */
 	const hueFor = (id: number) => Math.abs(id) % 360;
+	/** What to call a channel: its display name (transliterated when needed), else its handle. */
+	function displayName(link: Link | Sighting | null): string {
+		if (!link) return 'Unknown channel';
+		const name = channelDisplayName(link.channel_name ?? '', link.channel_username);
+		if (name) return name;
+		return link.channel_username ? `@${link.channel_username}` : 'Private channel';
+	}
 	const initial = (link: Link | Sighting | null) =>
-		link?.channel_username?.replace(/^@/, '')?.charAt(0).toUpperCase() || '#';
+		displayName(link).replace(/^@/, '').charAt(0).toUpperCase() || '#';
+	/** Handle (when known), role and date, on one line. */
+	const linkMeta = (link: Link): string =>
+		[
+			link.channel_username && `@${link.channel_username}`,
+			details?.origin?.channel_id === link.channel_id ? 'Origin channel' : 'Backup channel',
+			formatDate(link.posted_at)
+		]
+			.filter(Boolean)
+			.join(' · ');
+	const sightingMeta = (sighting: Sighting): string =>
+		[sighting.channel_username && `@${sighting.channel_username}`, formatDate(sighting.posted_at)]
+			.filter(Boolean)
+			.join(' · ');
+	// Avatars that failed to load fall back to the initial, keyed by channel id.
+	let brokenAvatars = $state<Record<number, boolean>>({});
 </script>
 
-<BottomSheet bind:open title={link ? channelLabel(link) : 'Search result'}>
+{#snippet channelAvatar(link: Link | Sighting, size: string)}
+	{#if link.channel_avatar && !brokenAvatars[link.channel_id]}
+		<img
+			src={link.channel_avatar}
+			alt=""
+			class="{size} shrink-0 rounded-full bg-base-300 object-cover"
+			loading="lazy"
+			onerror={() => (brokenAvatars[link.channel_id] = true)}
+		/>
+	{:else}
+		<span class="avatar-initial {size}" style:--hue={hueFor(link.channel_id)} aria-hidden="true"
+			>{initial(link)}</span
+		>
+	{/if}
+{/snippet}
+
+<BottomSheet bind:open title={link ? displayName(link) : 'Search result'}>
 	{#if details}
 		<div class="space-y-4">
 			<div class="flex flex-wrap items-center gap-2">
@@ -127,20 +160,17 @@
 
 			{#if link}
 				<div class="flex items-center gap-3 rounded-xl bg-base-200/70 p-3">
-					<span class="avatar-initial" style:--hue={hueFor(link.channel_id)} aria-hidden="true"
-						>{initial(link)}</span
-					>
+					{@render channelAvatar(link, 'size-11 text-base')}
 					<div class="min-w-0 flex-1">
 						<a
 							href="/newsmix/channel/{link.channel_id}"
 							class="block truncate font-bold text-primary hover:underline"
-							title="Channel data for {channelLabel(link)}"
+							title="Channel data for {displayName(link)}"
 						>
-							{channelLabel(link)}
+							{displayName(link)}
 						</a>
-						<span class="text-xs text-base-content/60">
-							{details.origin?.channel_id === link.channel_id ? 'Origin channel' : 'Backup channel'} ·
-							{formatDate(link.posted_at)}
+						<span class="block truncate text-xs text-base-content/60">
+							{linkMeta(link)}
 						</span>
 					</div>
 					<button
@@ -159,7 +189,7 @@
 						href={messageUrl(link)}
 						target="_blank"
 						rel="noopener noreferrer"
-						aria-label="Open post in {channelLabel(link)}"
+						aria-label="Open post in {displayName(link)}"
 						class="btn btn-circle btn-ghost btn-sm"
 					>
 						<IconExternal class="size-4" aria-hidden="true" />
@@ -171,7 +201,7 @@
 				<LoadingImage
 					src={details.thumb_url}
 					class="h-auto max-h-[50dvh] w-full object-contain"
-					alt="Thumbnail from {channelLabel(link)}"
+					alt="Thumbnail from {displayName(link)}"
 					onerror={handleImageError}
 					block
 				/>
@@ -197,12 +227,9 @@
 										? 'origin'
 										: 'repost'}
 								<li class="flow-step" style="--i: {i}">
-									<span
-										class="flow-avatar"
-										class:is-origin={role === 'origin'}
-										style:--hue={hueFor(sighting.channel_id)}
-										aria-hidden="true">{initial(sighting)}</span
-									>
+									<span class="flow-step-avatar" class:is-origin={role === 'origin'}>
+										{@render channelAvatar(sighting, 'size-9 text-xs')}
+									</span>
 									<div class="min-w-0 flex-1">
 										<a
 											href={messageUrl(sighting)}
@@ -210,10 +237,10 @@
 											rel="noopener noreferrer"
 											class="block truncate text-sm font-semibold text-primary hover:underline"
 										>
-											{channelLabel(sighting)}
+											{displayName(sighting)}
 										</a>
-										<span class="text-[0.7rem] opacity-60">
-											{formatDate(sighting.posted_at)}
+										<span class="block truncate text-[0.7rem] opacity-60">
+											{sightingMeta(sighting)}
 										</span>
 									</div>
 									<span
@@ -270,12 +297,9 @@
 	.avatar-initial {
 		display: grid;
 		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
 		flex-shrink: 0;
 		border-radius: 999px;
 		font-weight: 800;
-		font-size: 1.05rem;
 		color: white;
 		background: linear-gradient(
 			135deg,
@@ -302,7 +326,7 @@
 	.flow-step:not(:last-child)::before {
 		content: '';
 		position: absolute;
-		left: 1.09rem;
+		left: 1.125rem;
 		top: 2.5rem;
 		bottom: -0.35rem;
 		width: 2px;
@@ -317,23 +341,11 @@
 		opacity: 0.55;
 		animation: flow-down 1.1s linear infinite;
 	}
-	.flow-avatar {
-		display: grid;
-		place-items: center;
-		width: 2.2rem;
-		height: 2.2rem;
+	.flow-step-avatar {
 		flex-shrink: 0;
 		border-radius: 999px;
-		font-size: 0.85rem;
-		font-weight: 800;
-		color: white;
-		background: linear-gradient(
-			135deg,
-			hsl(var(--hue) 70% 45%),
-			hsl(calc(var(--hue) + 40) 70% 35%)
-		);
 	}
-	.flow-avatar.is-origin {
+	.flow-step-avatar.is-origin {
 		box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 45%, transparent);
 	}
 	@keyframes flow-in {

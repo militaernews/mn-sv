@@ -568,7 +568,7 @@ function viz(url: URL, request: Request): Response | undefined {
 					thumb_url: '/viz/api/thumbs/mock-1',
 					score: 0.93,
 					origin: {
-						channel_id: -1001240262412,
+						channel_id: 42,
 						channel_username: 'frontreport',
 						message_id: 1188,
 						posted_at: '2024-06-04T05:46:40Z'
@@ -581,7 +581,7 @@ function viz(url: URL, request: Request): Response | undefined {
 					score: 0.81,
 					origin: null,
 					backup: {
-						channel_id: -1001861018052,
+						channel_id: 43,
 						channel_username: null,
 						message_id: 2201,
 						posted_at: '2024-06-03T18:02:00Z'

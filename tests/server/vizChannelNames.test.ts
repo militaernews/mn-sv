@@ -1,41 +1,70 @@
 import { describe, expect, test } from 'bun:test';
-import { hitsWithUsernames, withUsername } from '#lib/server/viz/channelNames.js';
+import {
+	hitChannelIds,
+	hitsWithChannels,
+	withChannel,
+	type ChannelDirectory
+} from '#lib/server/viz/channelNames.js';
+import type { SearchHit } from '#lib/viz/SearchHit.js';
+
+const directory: ChannelDirectory = new Map([
+	[42, { name: 'Front Report', username: 'frontreport', avatar: '/newsmix/api/avatar/aa' }],
+	[43, { name: 'Map Watch', username: null, avatar: null }]
+]);
 
 const link = (channel_id: number, channel_username: string | null = null) => ({
 	channel_id,
 	channel_username,
-	message_id: 10548,
-	posted_at: '2026-01-01T00:00:00Z'
+	message_id: 5,
+	posted_at: '2024-06-04T05:46:40Z'
 });
 
-const names = new Map([[-1001482614635, 'NYX_Memes']]);
+const hit = (
+	origin: ReturnType<typeof link> | null,
+	backup: ReturnType<typeof link> | null
+): SearchHit => ({
+	item_id: 1,
+	thumb_url: '',
+	score: 1,
+	origin,
+	backup
+});
 
-describe('viz channel usernames', () => {
-	test('fills a missing username from the newsmix channel list', () => {
-		expect(withUsername(link(-1001482614635), names).channel_username).toBe('NYX_Memes');
+describe('viz channel directory', () => {
+	test('fills name, username and avatar a link is missing', () => {
+		expect(withChannel(link(42), directory)).toMatchObject({
+			channel_username: 'frontreport',
+			channel_name: 'Front Report',
+			channel_avatar: '/newsmix/api/avatar/aa'
+		});
 	});
 
-	test('keeps a username viz-rs already knows and leaves unknown channels private', () => {
-		expect(withUsername(link(-1001482614635, 'other'), names).channel_username).toBe('other');
-		expect(withUsername(link(-1009999999999), names).channel_username).toBeNull();
+	test('keeps the username viz already knew', () => {
+		expect(withChannel(link(42, 'other'), directory).channel_username).toBe('other');
 	});
 
-	test('fills origin and backup of every hit', () => {
-		const [hit] = hitsWithUsernames(
-			[{ thumb_url: '/t.webp', score: 1, origin: link(-1001482614635), backup: null }],
-			names
-		);
-		expect(hit.origin?.channel_username).toBe('NYX_Memes');
-		expect(hit.backup).toBeNull();
+	test('leaves channels the directory does not know untouched', () => {
+		const unknown = link(99);
+		expect(withChannel(unknown, directory)).toBe(unknown);
 	});
 
-	test('returns the hits untouched when no usernames are known', () => {
-		const hits = [{ thumb_url: '/t.webp', score: 1, origin: link(-1001482614635), backup: null }];
-		expect(hitsWithUsernames(hits, new Map())).toBe(hits);
+	test('a source without a username gets its name but no handle', () => {
+		expect(withChannel(link(43), directory)).toMatchObject({
+			channel_name: 'Map Watch',
+			channel_username: null
+		});
 	});
 
-	test('keeps the original link when its channel is not in the list', () => {
-		const original = link(-1009999999999);
-		expect(withUsername(original, names)).toBe(original);
+	test('collects every channel id of the hits and enriches origin and backup', () => {
+		const hits = [hit(link(42), link(43))];
+		expect(hitChannelIds(hits).sort()).toEqual([42, 43]);
+		const [enriched] = hitsWithChannels(hits, directory);
+		expect(enriched.origin?.channel_name).toBe('Front Report');
+		expect(enriched.backup?.channel_name).toBe('Map Watch');
+	});
+
+	test('without a directory the hits are returned as they are', () => {
+		const hits = [hit(link(42), null)];
+		expect(hitsWithChannels(hits, new Map())).toBe(hits);
 	});
 });

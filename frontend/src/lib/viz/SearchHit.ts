@@ -3,6 +3,9 @@ export interface Link {
 	/** Bot API style id, e.g. -1001234567890. */
 	channel_id: number;
 	channel_username: string | null;
+	/** Display name and avatar of the source, filled in by the site when Newsmix knows the channel. */
+	channel_name?: string | null;
+	channel_avatar?: string | null;
 	message_id: number;
 	posted_at: string;
 }
