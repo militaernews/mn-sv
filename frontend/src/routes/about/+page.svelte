@@ -6,7 +6,6 @@
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
-	import IconUsers from '~icons/lucide/users';
 	import IconRss from '~icons/lucide/rss';
 	import IconBadgeCheck from '~icons/lucide/badge-check';
 	import IconLanguages from '~icons/lucide/languages';
@@ -217,8 +216,19 @@
 			</div>
 		</section>
 
-		<section class="card-section" use:reveal={{ y: 20 }}>
-			<h2>{m.aboutWhoTitle()}</h2>
+		<nav class="about-toc" aria-label={m.aboutOnThisPage()}>
+			<ul>
+				{#each [['about-who', m.aboutWhoTitle()], ['about-work', m.aboutWorkTitle()], ['about-why', m.aboutWhyTitle()], ['about-reach', m.aboutReach()], ['about-network', m.aboutNetworkTitle()], ['about-additional', m.aboutAdditionalTitle()]] as [anchor, label] (anchor)}
+					<li><a class="about-toc-link" href="#{anchor}">{label}</a></li>
+				{/each}
+			</ul>
+		</nav>
+
+		<section class="card-section" id="about-who" use:reveal={{ y: 20 }}>
+			<div class="section-head">
+				<span class="section-index" aria-hidden="true">01</span>
+				<h2>{m.aboutWhoTitle()}</h2>
+			</div>
 			{#each story.who as paragraph, index (index)}
 				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
 			{/each}
@@ -231,8 +241,60 @@
 					</li>
 				{/each}
 			</ul>
+		</section>
 
-			<div class="reach-panel mt-6" use:pauseOffscreen>
+		<section class="card-section" id="about-work" use:reveal={{ y: 20 }}>
+			<div class="section-head">
+				<span class="section-index" aria-hidden="true">02</span>
+				<h2>{m.aboutWorkTitle()}</h2>
+			</div>
+			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutWorkText()}</p>
+			{#each story.what as paragraph, index (index)}
+				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
+			{/each}
+			<div class="workflow mt-6">
+				{#each steps as step, index (step.label)}
+					{@const Icon = step.icon}
+					<div class="workflow-step">
+						<span class="workflow-node">
+							<Icon class="size-5" aria-hidden="true" />
+						</span>
+						<span class="workflow-text">
+							<span class="workflow-index">0{index + 1}</span>
+							<span class="workflow-label">{step.label}</span>
+						</span>
+					</div>
+					{#if index < steps.length - 1}
+						<span class="workflow-arrow" aria-hidden="true">
+							<IconArrowRight class="size-4" />
+						</span>
+					{/if}
+				{/each}
+			</div>
+		</section>
+
+		<section class="card-section" id="about-why" use:reveal={{ y: 20 }}>
+			<div class="section-head">
+				<span class="section-index" aria-hidden="true">03</span>
+				<h2>{m.aboutWhyTitle()}</h2>
+			</div>
+			{#each story.why as paragraph, index (index)}
+				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
+			{/each}
+			<p
+				class="mt-4 rounded-xl bg-[var(--bg-2)] px-4 py-3 text-sm font-semibold text-[var(--strong)]"
+			>
+				{m.aboutWhyText()}
+			</p>
+		</section>
+
+		<section class="card-section" id="about-reach" use:reveal={{ y: 20 }}>
+			<div class="section-head">
+				<span class="section-index" aria-hidden="true">04</span>
+				<h2>{m.aboutReach()}</h2>
+			</div>
+			<p class="section-intro">{m.aboutReachText()}</p>
+			<div class="reach-panel" use:pauseOffscreen>
 				<div class="about-ribbon h-1 w-full" aria-hidden="true"></div>
 				<div class="reach-body">
 					<div class="reach-head">
@@ -345,55 +407,12 @@
 			</div>
 		</section>
 
-		<section class="card-section" use:reveal={{ y: 20 }}>
-			<h2>{m.aboutWorkTitle()}</h2>
-			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutWorkText()}</p>
-			{#each story.what as paragraph, index (index)}
-				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
-			{/each}
-			<div class="workflow mt-6">
-				{#each steps as step, index (step.label)}
-					{@const Icon = step.icon}
-					<div class="workflow-step">
-						<span class="workflow-node">
-							<Icon class="size-5" aria-hidden="true" />
-						</span>
-						<span class="workflow-text">
-							<span class="workflow-index">0{index + 1}</span>
-							<span class="workflow-label">{step.label}</span>
-						</span>
-					</div>
-					{#if index < steps.length - 1}
-						<span class="workflow-arrow" aria-hidden="true">
-							<IconArrowRight class="size-4" />
-						</span>
-					{/if}
-				{/each}
+		<section class="card-section" id="about-network" use:reveal={{ y: 20 }}>
+			<div class="section-head">
+				<span class="section-index" aria-hidden="true">05</span>
+				<h2>{m.aboutNetworkTitle()}</h2>
 			</div>
-		</section>
-
-		<section class="card-section" use:reveal={{ y: 20 }}>
-			<h2>{m.aboutWhyTitle()}</h2>
-			{#each story.why as paragraph, index (index)}
-				<p class="mt-2 leading-relaxed text-[var(--muted)]">{paragraph}</p>
-			{/each}
-			<p
-				class="mt-4 rounded-xl bg-[var(--bg-2)] px-4 py-3 text-sm font-semibold text-[var(--strong)]"
-			>
-				{m.aboutWhyText()}
-			</p>
-		</section>
-
-		<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-network">
-			<div class="flex flex-wrap items-end justify-between gap-3">
-				<div>
-					<h2 id="about-network" class="flex items-center gap-2">
-						<IconUsers class="size-5 text-[var(--accent)]" aria-hidden="true" />
-						{m.aboutNetworkTitle()}
-					</h2>
-					<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutNetworkText()}</p>
-				</div>
-			</div>
+			<p class="section-intro">{m.aboutNetworkText()}</p>
 
 			<div
 				class="constellation mt-6"
@@ -594,8 +613,11 @@
 			<p class="mt-4 text-xs text-[var(--muted)]">{m.aboutReachNote()}</p>
 		</section>
 
-		<section class="card-section" use:reveal={{ y: 20 }} aria-labelledby="about-additional">
-			<h2 id="about-additional">{m.aboutAdditionalTitle()}</h2>
+		<section class="card-section" id="about-additional" use:reveal={{ y: 20 }}>
+			<div class="section-head">
+				<span class="section-index" aria-hidden="true">06</span>
+				<h2>{m.aboutAdditionalTitle()}</h2>
+			</div>
 			<p class="mt-1 text-sm text-[var(--muted)]">{m.aboutAdditionalText()}</p>
 			<div class="mt-4 grid gap-3 sm:grid-cols-2">
 				<a href="/docs/mcp" class="extra-card group">
@@ -1225,6 +1247,54 @@
 		font-size: 1.25rem;
 		font-weight: 800;
 		color: var(--strong);
+	}
+	.card-section {
+		scroll-margin-top: 5rem;
+	}
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+	}
+	.section-index {
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		color: var(--accent);
+	}
+	.section-intro {
+		margin-top: 0.35rem;
+		max-width: 46rem;
+		font-size: 0.9rem;
+		line-height: 1.6;
+		color: var(--muted);
+	}
+	.about-toc {
+		margin-top: 1rem;
+		border-block: 1px solid var(--line);
+		padding-block: 0.4rem;
+	}
+	.about-toc ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		font-size: 0.875rem;
+	}
+	.about-toc-link {
+		display: inline-block;
+		padding-block: 0.25rem;
+		color: var(--muted);
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 0.25em;
+		transition:
+			color 150ms ease,
+			text-decoration-color 150ms ease;
+	}
+	.about-toc-link:hover {
+		color: var(--strong);
+		text-decoration-color: currentcolor;
 	}
 	.x-card {
 		display: flex;
