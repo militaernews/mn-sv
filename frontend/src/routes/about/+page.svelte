@@ -54,6 +54,24 @@
 	const reportDate = $derived(
 		new Date(REACH.asOf).toLocaleDateString(numberLocale, { dateStyle: 'medium' })
 	);
+	// The German channel's share of the network, and how much it grew since the dated report.
+	const share = $derived(reach.network ? Math.round((reach.flagship / reach.network) * 100) : 0);
+	const restOfNetwork = $derived(Math.max(0, reach.network - reach.flagship));
+	const sinceReport = $derived(reach.live ? Math.max(0, reach.flagship - REACH.subscribers) : 0);
+	// Channels with a sampled subscriber count, largest first; in snapshot mode only the flagship has one.
+	const channelRows = $derived(
+		reach.channels
+			.filter((channel) => (channel.subscribers ?? 0) > 0)
+			.map((channel) => ({
+				username: channel.username,
+				subscribers: channel.subscribers ?? 0,
+				name:
+					CHANNELS.find((entry) => entry.username === channel.username)?.language[lang] ??
+					channel.username
+			}))
+			.sort((a, b) => b.subscribers - a.subscribers)
+	);
+	const maxChannel = $derived(Math.max(1, ...channelRows.map((row) => row.subscribers)));
 	const steps = $derived([
 		{ label: m.aboutStep1(), icon: IconRss },
 		{ label: m.aboutStep2(), icon: IconBadgeCheck },
@@ -216,68 +234,114 @@
 
 			<div class="reach-panel mt-6" use:pauseOffscreen>
 				<div class="about-ribbon h-1 w-full" aria-hidden="true"></div>
-				<svg class="reach-orbit" viewBox="0 0 460 460" aria-hidden="true">
-					{#each [92, 152, 212] as r (r)}
-						<circle cx="230" cy="230" {r} fill="none" stroke="currentColor" stroke-width="1" />
-					{/each}
-					<line x1="230" y1="8" x2="230" y2="452" stroke="currentColor" stroke-width="0.75" />
-					<line x1="8" y1="230" x2="452" y2="230" stroke="currentColor" stroke-width="0.75" />
-					<g class="reach-sweep">
-						<path d="M230 230 L230 18 A212 212 0 0 1 380 80 Z" fill="currentColor" opacity=".12" />
-						<line
-							x1="230"
-							y1="230"
-							x2="230"
-							y2="18"
-							stroke="currentColor"
-							stroke-width="1.5"
-							opacity=".5"
-						/>
-					</g>
-				</svg>
-
-				<p class="reach-live">
-					{#if reach.live}
-						<span class="reach-dot" aria-hidden="true"></span>
-					{/if}
-					{reach.live ? m.aboutReachLive({ time: asOf }) : m.aboutReachSnapshot({ date: asOf })}
-				</p>
-
-				<dl class="reach-figures">
-					<div class="reach-figure">
-						<dd use:countup={{ value: reach.flagship, format: fmt }}>{fmt(reach.flagship)}</dd>
-						<dt>{m.aboutReachSubscribers()}</dt>
+				<div class="reach-body">
+					<div class="reach-head">
+						<p class="reach-live">
+							{#if reach.live}
+								<span class="reach-dot" aria-hidden="true"></span>
+							{/if}
+							{reach.live ? m.aboutReachLive({ time: asOf }) : m.aboutReachSnapshot({ date: asOf })}
+						</p>
+						<a
+							class="reach-source"
+							href="https://t.me/MilitaerNews"
+							target="_blank"
+							rel="noopener noreferrer">@MilitaerNews ↗</a
+						>
 					</div>
-					<div class="reach-figure">
-						<dd use:countup={{ value: reach.network, format: fmt }}>{fmt(reach.network)}</dd>
-						<dt>{m.aboutNetworkSubscribers()}</dt>
-					</div>
-					<div class="reach-figure">
-						<dd use:countup={{ value: CHANNELS.length }}>{CHANNELS.length}</dd>
-						<dt>{m.aboutReachChannels()}</dt>
-					</div>
-				</dl>
 
-				<div class="reach-report">
-					<p class="reach-report-title">{m.aboutReportTitle()}</p>
-					<dl class="reach-metrics">
-						{#each [{ label: m.aboutErr(), value: `${REACH.err}%` }, { label: m.aboutErr24(), value: `${REACH.err24}%` }, { label: m.aboutCitationIndex(), value: String(REACH.citationIndex) }, { label: m.aboutMentions(), value: fmt(REACH.mentions) }] as stat (stat.label)}
-							<div>
-								<dd>{stat.value}</dd>
-								<dt>{stat.label}</dt>
-							</div>
-						{/each}
+					<div class="reach-hero">
+						<div class="min-w-0">
+							<p class="reach-hero-value" use:countup={{ value: reach.flagship, format: fmt }}>
+								{fmt(reach.flagship)}
+							</p>
+							<p class="reach-hero-label">{m.aboutReachSubscribers()}</p>
+						</div>
+						{#if sinceReport > 0}
+							<p class="reach-since">
+								{m.aboutReachSince({ count: fmt(sinceReport), date: reportDate })}
+							</p>
+						{/if}
+					</div>
+
+					<div class="reach-share">
+						<div
+							class="reach-share-bar"
+							role="img"
+							aria-label={m.aboutReachShareAria({
+								flagship: fmt(reach.flagship),
+								network: fmt(reach.network)
+							})}
+						>
+							<span style:width="{share}%"></span>
+						</div>
+						<div class="reach-share-legend">
+							<span class="reach-legend-key">
+								<span class="reach-legend-dot" aria-hidden="true"></span>
+								MilitärNews · {share}%
+							</span>
+							<span>{m.aboutReachOtherChannels()} · {fmt(restOfNetwork)}</span>
+						</div>
+					</div>
+
+					<dl class="reach-figures">
+						<div class="reach-figure">
+							<dd use:countup={{ value: reach.network, format: fmt }}>{fmt(reach.network)}</dd>
+							<dt>{m.aboutNetworkSubscribers()}</dt>
+						</div>
+						<div class="reach-figure">
+							<dd use:countup={{ value: CHANNELS.length }}>{CHANNELS.length}</dd>
+							<dt>{m.aboutReachChannels()}</dt>
+						</div>
 					</dl>
-					<p class="reach-note">
-						{REACH.rank} · {m.aboutChannelsMentioning()}
-						{REACH.mentioningChannels} · {m.aboutReportNote({ date: reportDate })}
-					</p>
-				</div>
 
-				<a href="/newsmix/channel/@militaernews" class="reach-link">
-					{m.aboutChannelStats()}
-					<IconArrowRight class="size-4" aria-hidden="true" />
-				</a>
+					{#if channelRows.length > 1}
+						<div class="reach-breakdown">
+							<p class="reach-section-title">{m.aboutReachByChannel()}</p>
+							<ul class="reach-bars">
+								{#each channelRows as row (row.username)}
+									<li>
+										<a
+											class="reach-bar-name"
+											href="https://t.me/{row.username}"
+											target="_blank"
+											rel="noopener noreferrer">{row.name}</a
+										>
+										<span class="reach-bar-track" aria-hidden="true">
+											<span style:width="{(row.subscribers / maxChannel) * 100}%"></span>
+										</span>
+										<span class="reach-bar-count">{fmt(row.subscribers)}</span>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+
+					<div class="reach-report">
+						<p class="reach-rank">
+							<IconBadgeCheck class="size-4 shrink-0" aria-hidden="true" />
+							{REACH.rank}
+						</p>
+						<p class="reach-report-title">{m.aboutReportTitle()}</p>
+						<dl class="reach-metrics">
+							{#each [{ label: m.aboutErr(), value: `${REACH.err}%` }, { label: m.aboutErr24(), value: `${REACH.err24}%` }, { label: m.aboutCitationIndex(), value: String(REACH.citationIndex) }, { label: m.aboutMentions(), value: fmt(REACH.mentions) }] as stat (stat.label)}
+								<div>
+									<dd>{stat.value}</dd>
+									<dt>{stat.label}</dt>
+								</div>
+							{/each}
+						</dl>
+						<p class="reach-note">
+							{m.aboutChannelsMentioning()}
+							{REACH.mentioningChannels} · {m.aboutReportNote({ date: reportDate })}
+						</p>
+					</div>
+
+					<a href="/newsmix/channel/@militaernews" class="reach-link">
+						{m.aboutChannelStats()}
+						<IconArrowRight class="size-4" aria-hidden="true" />
+					</a>
+				</div>
 			</div>
 		</section>
 
@@ -863,40 +927,26 @@
 	.reach-panel {
 		position: relative;
 		overflow: hidden;
-		border-radius: 1rem;
-		background: #06142a;
+		border-radius: 1.25rem;
+		background:
+			radial-gradient(circle at 100% 0%, rgb(46 197 255 / 0.18), transparent 42%), #06142a;
 		color: #e6f6ff;
 		box-shadow: 0 14px 40px rgb(4 12 26 / 0.35);
 	}
-	.reach-orbit {
-		position: absolute;
-		top: -8rem;
-		right: -7rem;
-		width: 24rem;
-		height: 24rem;
-		color: #2ec5ff;
-		opacity: 0.16;
-		pointer-events: none;
+	.reach-body {
+		padding: 1.1rem 1.25rem 1.25rem;
 	}
-	.reach-orbit line {
-		opacity: 0.5;
-	}
-	.reach-sweep {
-		transform-origin: 230px 230px;
-		animation: reach-sweep 14s linear infinite;
-	}
-	.reach-live,
-	.reach-figures,
-	.reach-report,
-	.reach-link {
-		position: relative;
-		margin-inline: 1.25rem;
+	.reach-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
 	}
 	.reach-live {
 		display: flex;
 		align-items: center;
 		gap: 0.45rem;
-		padding-top: 1.1rem;
 		font-size: 0.68rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
@@ -911,31 +961,28 @@
 		box-shadow: 0 0 0 0 rgb(46 197 255 / 0.5);
 		animation: reach-ping 2.2s ease-out infinite;
 	}
-	.reach-figures {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		margin-top: 0.6rem;
+	.reach-source {
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: #9fb6c9;
+		transition: color 150ms ease;
 	}
-	.reach-figure {
-		min-width: 0;
-		padding-block: 0.5rem 0.35rem;
+	.reach-source:hover {
+		color: #e6f6ff;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
-	.reach-figure:first-child {
-		grid-column: 1 / -1;
-		margin-bottom: 0.3rem;
-		border-bottom: 1px solid rgb(46 197 255 / 0.18);
-		padding-bottom: 0.8rem;
+	.reach-hero {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-top: 1rem;
 	}
-	.reach-figure:nth-child(2) {
-		padding-right: 0.6rem;
-	}
-	.reach-figure:nth-child(3) {
-		border-left: 1px solid rgb(46 197 255 / 0.18);
-		padding-left: 0.9rem;
-	}
-	.reach-figure dd {
+	.reach-hero-value {
 		font-family: var(--font-display);
-		font-size: clamp(1.3rem, 5.5vw, 2.4rem);
+		font-size: clamp(2.2rem, 9vw, 3.2rem);
 		font-weight: 900;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
@@ -944,21 +991,150 @@
 		background-clip: text;
 		color: transparent;
 	}
-	.reach-figure:first-child dd {
-		font-size: clamp(1.7rem, 7.5vw, 2.4rem);
+	.reach-hero-label {
+		margin-top: 0.35rem;
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #9fb6c9;
+	}
+	.reach-since {
+		border: 1px solid rgb(46 197 255 / 0.32);
+		border-radius: 999px;
+		padding: 0.25rem 0.65rem;
+		font-size: 0.68rem;
+		font-weight: 700;
+		color: #8fe3ff;
+	}
+	.reach-share {
+		margin-top: 1rem;
+	}
+	.reach-share-bar {
+		display: flex;
+		overflow: hidden;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: rgb(159 182 201 / 0.22);
+	}
+	.reach-share-bar > span {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: linear-gradient(90deg, #2ec5ff, #8fe3ff);
+	}
+	.reach-share-legend {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-top: 0.4rem;
+		font-size: 0.65rem;
+		color: #9fb6c9;
+	}
+	.reach-legend-key {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+	.reach-legend-dot {
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 999px;
+		background: #8fe3ff;
+	}
+	.reach-figures {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem;
+		margin-top: 1.1rem;
+	}
+	.reach-figure {
+		min-width: 0;
+		border: 1px solid rgb(46 197 255 / 0.16);
+		border-radius: 0.75rem;
+		background: rgb(46 197 255 / 0.06);
+		padding: 0.55rem 0.75rem;
+	}
+	.reach-figure dd {
+		font-size: 1.15rem;
+		font-weight: 800;
+		line-height: 1.1;
+		font-variant-numeric: tabular-nums;
 	}
 	.reach-figure dt {
-		margin-top: 0.4rem;
-		font-size: 0.68rem;
-		line-height: 1.35;
+		margin-top: 0.1rem;
+		font-size: 0.65rem;
+		color: #9fb6c9;
+	}
+	.reach-breakdown {
+		margin-top: 1.1rem;
+	}
+	.reach-section-title {
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #8fe3ff;
+	}
+	.reach-bars {
+		display: grid;
+		gap: 0.3rem;
+		margin-top: 0.5rem;
+	}
+	.reach-bars li {
+		display: grid;
+		grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.7rem;
+	}
+	.reach-bar-name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: #e6f6ff;
+	}
+	.reach-bar-name:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.reach-bar-track {
+		overflow: hidden;
+		height: 0.35rem;
+		border-radius: 999px;
+		background: rgb(159 182 201 / 0.18);
+	}
+	.reach-bar-track > span {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: #2ec5ff;
+		opacity: 0.8;
+	}
+	.reach-bar-count {
+		font-variant-numeric: tabular-nums;
 		color: #9fb6c9;
 	}
 	.reach-report {
-		margin-top: 0.9rem;
+		margin-top: 1.2rem;
 		border-top: 1px solid rgb(46 197 255 / 0.16);
 		padding-top: 0.9rem;
 	}
+	.reach-rank {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		border-radius: 999px;
+		background: rgb(46 197 255 / 0.14);
+		padding: 0.3rem 0.65rem;
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #8fe3ff;
+	}
 	.reach-report-title {
+		margin-top: 0.7rem;
 		font-size: 0.65rem;
 		font-weight: 800;
 		letter-spacing: 0.14em;
@@ -993,7 +1169,6 @@
 		align-items: center;
 		gap: 0.4rem;
 		margin-top: 0.9rem;
-		margin-bottom: 1.25rem;
 		font-size: 0.8rem;
 		font-weight: 700;
 		color: #8fe3ff;
@@ -1008,11 +1183,6 @@
 		outline-offset: 3px;
 		border-radius: 0.25rem;
 	}
-	@keyframes reach-sweep {
-		to {
-			transform: rotate(360deg);
-		}
-	}
 	@keyframes reach-ping {
 		70% {
 			box-shadow: 0 0 0 0.45rem rgb(46 197 255 / 0);
@@ -1022,35 +1192,14 @@
 		}
 	}
 	@media (min-width: 640px) {
-		.reach-live,
-		.reach-figures,
-		.reach-report,
-		.reach-link {
-			margin-inline: 1.75rem;
-		}
-		.reach-figures {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-		.reach-figure:first-child {
-			grid-column: auto;
-			margin-bottom: 0;
-			border-bottom: none;
-			padding-bottom: 0.35rem;
-		}
-		.reach-figure:nth-child(2) {
-			border-left: 1px solid rgb(46 197 255 / 0.18);
-			padding-right: 0.75rem;
-			padding-left: 1rem;
-		}
-		.reach-figure:nth-child(3) {
-			padding-left: 1rem;
+		.reach-body {
+			padding: 1.5rem 1.75rem 1.75rem;
 		}
 		.reach-metrics {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.reach-sweep,
 		.reach-dot {
 			animation: none;
 		}

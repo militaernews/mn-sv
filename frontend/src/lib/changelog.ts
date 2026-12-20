@@ -71,6 +71,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Research paper pages now show what each paper establishes, deeper insights traced to their sections, and the full bibliography, linked where it carries an address'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "The about page reach panel now shows the flagship channel's share of the network, subscribers per channel and the growth since the channel report"
 			}
 		]
 	},
