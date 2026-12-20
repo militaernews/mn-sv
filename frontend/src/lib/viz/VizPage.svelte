@@ -8,7 +8,6 @@
 	import IconImage from '~icons/lucide/image';
 	import IconCrop from '~icons/lucide/crop';
 	import IconX from '~icons/lucide/x';
-	import IconSparkles from '~icons/lucide/sparkles';
 	import IconRotateCcw from '~icons/lucide/rotate-ccw';
 	import { hitKey, proxyThumbs, type SearchHit } from '#lib/viz/SearchHit';
 	import type { SearchHistoryEntry } from '#lib/viz/SearchHistoryEntry';
@@ -522,24 +521,9 @@
 		</div>
 	{/if}
 
-	<div class="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-		<header class="pt-6 pb-4 sm:pt-12 sm:pb-7">
-			<p
-				class="flex items-center gap-2 text-[0.7rem] font-bold tracking-[0.2em] text-primary uppercase"
-			>
-				<IconSparkles class="size-3.5" aria-hidden="true" />
-				Visual archive
-			</p>
-			<h1
-				class="mt-2 font-display text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
-			>
-				Media search
-			</h1>
-			<p class="mt-2 max-w-2xl text-sm text-[var(--muted)] sm:text-base">
-				Find photos and videos in the archived Telegram media - by keyword or by a reference image.
-				Each match links back to the earliest post and its backup copies.
-			</p>
-		</header>
+	<div class="mx-auto w-full max-w-6xl px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
+		<!-- A search tool: no visible title block, the h1 is only for the outline. -->
+		<h1 class="sr-only">Media search</h1>
 
 		{#snippet uploadControl()}
 			<div class="relative shrink-0">
