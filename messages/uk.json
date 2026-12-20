@@ -1761,5 +1761,8 @@
 	"researchInsightSource": "Джерело",
 	"researchReferences": "Література",
 	"researchReferencesNote": "Бібліографія як надрукована у статті, з посиланнями там, де вказано адресу.",
-	"researchIndexMeta": "{insights} висновків · {references} джерел"
+	"researchIndexMeta": "{insights} висновків · {references} джерел",
+	"researchPreviousPaper": "Попередня робота",
+	"researchNextPaper": "Наступна робота",
+	"researchBackToTop": "Догори"
 }

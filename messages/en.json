@@ -1761,5 +1761,8 @@
 	"researchInsightSource": "Source",
 	"researchReferences": "References",
 	"researchReferencesNote": "The bibliography as printed in the paper, linked where it carries an address.",
-	"researchIndexMeta": "{insights} insights · {references} references"
+	"researchIndexMeta": "{insights} insights · {references} references",
+	"researchPreviousPaper": "Previous paper",
+	"researchNextPaper": "Next paper",
+	"researchBackToTop": "Back to top"
 }

@@ -3,6 +3,8 @@
 	 *  and where the local-LLM chat interfaces come in. */
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
+	import IconChevronRight from '~icons/lucide/chevron-right';
+	import IconFileText from '~icons/lucide/file-text';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
@@ -31,6 +33,18 @@
 		}))
 	);
 	const year = (epoch: number) => new Date(epoch * 1000).getUTCFullYear();
+	/** The companion totals across all papers, for the hero chips. */
+	const totals = PAPERS.reduce(
+		(sum, paper) => {
+			const content = PAPER_CONTENT[paper.slug];
+			if (content) {
+				sum.insights += content.parts.reduce((n, part) => n + part.insights.length, 0);
+				sum.references += paperReferences(paper.slug).length;
+			}
+			return sum;
+		},
+		{ insights: 0, references: 0 }
+	);
 	const figuresOf = (corpus: Awaited<PageData['corpus']>) =>
 		corpus
 			? [
@@ -161,6 +175,11 @@
 			also instruments for studying that record. This page describes what the corpus can measure and
 			how the parts fit together.
 		</p>
+		<ul class="mt-5 flex flex-wrap gap-2">
+			{#each [`${PAPERS.length} papers`, `${totals.insights} insights`, `${totals.references} references`] as chip (chip)}
+				<li class="research-hero-chip">{chip}</li>
+			{/each}
+		</ul>
 	</header>
 
 	<nav class="mt-8 border-y border-[var(--line)] py-2" aria-label="On this page">
@@ -177,24 +196,42 @@
 			<p class="research-intro">
 				The technical papers, typeset in LaTeX. The sources live in the research repository.
 			</p>
-			<ul class="mt-4 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+			<ul class="mt-4 grid gap-3">
 				{#each PAPERS as paper (paper.slug)}
 					{@const meta = PAPER_CONTENT[paper.slug]}
-					<li class="py-4">
-						<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-							<a href="/research/{paper.slug}" class="research-paper-title">{paper.title}</a>
-							<span class="text-xs text-[var(--muted)]">
-								{paper.kind} · {paper.date} · {paper.pages} pp. · PDF{#if meta}{' · '}{m.researchIndexMeta(
-										{
-											insights: meta.parts.reduce((sum, part) => sum + part.insights.length, 0),
-											references: paperReferences(paper.slug).length
-										}
-									)}{/if}
+					{@const counts = meta
+						? {
+								insights: meta.parts.reduce((sum, part) => sum + part.insights.length, 0),
+								references: paperReferences(paper.slug).length
+							}
+						: null}
+					<li>
+						<a href="/research/{paper.slug}" class="research-paper-card group">
+							<span class="flex items-start justify-between gap-4">
+								<span class="min-w-0">
+									<span class="research-paper-title block">{paper.title}</span>
+									<span class="mt-1 block text-xs text-[var(--muted)]">
+										{paper.kind} · {paper.date} · {paper.pages} pp. · PDF{#if counts}{' · '}{m.researchIndexMeta(
+												counts
+											)}{/if}
+									</span>
+								</span>
+								<span class="research-paper-chevron" aria-hidden="true">
+									<IconChevronRight class="size-4" />
+								</span>
 							</span>
-						</div>
-						<p class="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">
-							{paper.summary}
-						</p>
+							<span class="mt-2 block max-w-3xl text-sm leading-relaxed text-[var(--muted)]">
+								{paper.summary}
+							</span>
+							<span class="mt-3 flex flex-wrap gap-1.5">
+								{#each paper.tags.slice(0, 4) as tag (tag)}
+									<span class="research-tag">{tag}</span>
+								{/each}
+								{#if paper.tags.length > 4}
+									<span class="research-tag">+{paper.tags.length - 4}</span>
+								{/if}
+							</span>
+						</a>
 					</li>
 				{/each}
 			</ul>
@@ -210,14 +247,14 @@
 			{:then corpus}
 				{@const figures = figuresOf(corpus)}
 				{#if figures.length}
-					<dl class="mt-4 border-t border-[var(--line)]">
+					<dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{#each figures as figure (figure.label)}
-							<div class="research-figure">
+							<div class="research-stat">
+								<dd class="research-stat-value">{figure.value}</dd>
 								<dt>
-									<span class="research-figure-label">{figure.label}</span>
-									<span class="research-figure-note">{figure.note}</span>
+									<span class="research-stat-label">{figure.label}</span>
+									<span class="research-stat-note">{figure.note}</span>
 								</dt>
-								<dd class="research-figure-value">{figure.value}</dd>
 							</div>
 						{/each}
 					</dl>
@@ -445,38 +482,101 @@
 			color 150ms ease,
 			text-decoration-color 150ms ease;
 	}
-	.research-paper-title:hover {
+	a.research-paper-title:hover {
 		color: var(--accent);
 		text-decoration-color: currentcolor;
 	}
-	.research-figure {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
-		border-bottom: 1px solid var(--line);
-		padding: 0.55rem 0;
+	.research-hero-chip {
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.3rem 0.7rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
 	}
-	.research-figure dt {
+	.research-paper-card {
+		display: block;
+		border-radius: 1rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 1.1rem;
+		transition:
+			border-color 180ms ease,
+			transform 180ms ease,
+			box-shadow 180ms ease;
+	}
+	.research-paper-card:hover {
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+		transform: translateY(-1px);
+		box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--bg) 50%, transparent);
+	}
+	.research-paper-card:hover .research-paper-title {
+		color: var(--accent);
+		text-decoration-color: currentcolor;
+	}
+	.research-paper-chevron {
+		display: grid;
+		flex-shrink: 0;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		color: var(--muted);
+		transition:
+			color 180ms ease,
+			border-color 180ms ease,
+			translate 180ms ease;
+	}
+	.research-paper-card:hover .research-paper-chevron {
+		border-color: var(--accent);
+		color: var(--accent);
+		translate: 2px 0;
+	}
+	.research-tag {
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		padding: 0.1rem 0.5rem;
+		font-size: 0.68rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.research-stat {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		gap: 0.15rem;
+		border-radius: 0.9rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.75rem 0.9rem;
+	}
+	.research-stat dt {
 		display: flex;
 		min-width: 0;
 		flex-direction: column;
 	}
-	.research-figure-label {
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.research-figure-note {
-		font-size: 0.75rem;
+	.research-stat-label {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 		color: var(--muted);
 	}
-	.research-figure-value {
-		flex-shrink: 0;
-		font-size: 1.05rem;
-		font-weight: 700;
+	.research-stat-note {
+		font-size: 0.72rem;
+		color: var(--muted);
+		opacity: 0.85;
+	}
+	.research-stat-value {
+		font-size: clamp(1.15rem, 3vw, 1.45rem);
+		font-weight: 800;
+		line-height: 1.15;
 		font-variant-numeric: tabular-nums;
 		color: var(--strong);
+		overflow-wrap: anywhere;
 	}
 	.research-subheading {
 		font-size: 0.75rem;

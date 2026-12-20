@@ -1761,5 +1761,8 @@
 	"researchInsightSource": "Quelle",
 	"researchReferences": "Literatur",
 	"researchReferencesNote": "Die Bibliografie wie im Paper gedruckt, verlinkt wo sie eine Adresse nennt.",
-	"researchIndexMeta": "{insights} Erkenntnisse · {references} Quellen"
+	"researchIndexMeta": "{insights} Erkenntnisse · {references} Quellen",
+	"researchPreviousPaper": "Vorheriges Paper",
+	"researchNextPaper": "Nächstes Paper",
+	"researchBackToTop": "Nach oben"
 }
