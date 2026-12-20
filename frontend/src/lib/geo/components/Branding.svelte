@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import IconInfo from '~icons/lucide/info';
 	import Watermark from '#lib/brand/Watermark.svelte';
 	import { DEFAULT_CHART_WATERMARK, normalizeChartWatermark } from '#lib/brandWatermark.js';
 
@@ -22,7 +21,6 @@
 		<a href="/about" aria-label="About" class="link link-hover">
 			<span style="color:#00ff00">Militär</span><span class="text-white">News</span>
 		</a>
-		<a href="/about" aria-label="About" class="link link-hover sm:hidden"><IconInfo /></a>
 	</div>
 {/if}
 

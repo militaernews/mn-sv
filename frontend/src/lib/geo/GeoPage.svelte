@@ -11,7 +11,6 @@
 	import LayersPanel from '#lib/geo/components/LayersPanel.svelte';
 	import IconFluentMap24Regular from '~icons/lucide/map';
 	import IconInfo from '~icons/lucide/info';
-	import ICamera from '~icons/lucide/camera';
 	import BottomSheet from '#lib/geo/components/BottomSheet.svelte';
 	import type { Circle } from '#lib/geo/Circle';
 
@@ -474,24 +473,6 @@
 				/>
 			{/if}
 
-			{#if useFab}
-				<!-- Portrait keeps the export on the map; desktop uses the left menu. -->
-				<button
-					type="button"
-					class="g-export absolute right-4 z-[1002] {showLayers ? 'top-20' : 'top-4'}"
-					onclick={captureScreenshot}
-					disabled={isCapturingScreenshot}
-				>
-					{#if isCapturingScreenshot}
-						<span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-						Exporting…
-					{:else}
-						<ICamera class="size-4" aria-hidden="true" />
-						Export PNG
-					{/if}
-				</button>
-			{/if}
-
 			{#if showLayers}
 				<LayersPanel
 					sources={mapSources}
@@ -763,26 +744,5 @@
 	.g-fab:hover {
 		border-color: var(--accent);
 		color: var(--accent);
-	}
-	.g-export {
-		display: inline-flex;
-		min-height: 2.25rem;
-		align-items: center;
-		gap: 0.35rem;
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		background: var(--card);
-		padding: 0 0.85rem;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--ink);
-		box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.45);
-	}
-	.g-export:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.g-export:disabled {
-		opacity: 0.6;
 	}
 </style>

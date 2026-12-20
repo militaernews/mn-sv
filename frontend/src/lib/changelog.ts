@@ -98,6 +98,11 @@ export const CHANGELOG: Release[] = [
 				text: 'AI geolocation reads a photo or a video frame and proposes candidate places with coordinates, evidence and next checks - a candidate can be dropped onto the map with one click'
 			},
 			{
+				scope: 'geo',
+				kind: 'fixed',
+				text: 'On phones the map no longer stacks an Export PNG button and an info icon over the MilitärNews branding in the top right'
+			},
+			{
 				scope: 'general',
 				kind: 'added',
 				text: 'Your profile links AI provider keys (OpenRouter, Anthropic, Google AI Studio, OpenAI): stored encrypted on the server, shown only as a masked hint, and used by your own analyses'
