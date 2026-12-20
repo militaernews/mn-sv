@@ -275,9 +275,32 @@ const emptyTelemetry = (days: number): Telemetry => ({
 	recent: []
 });
 
+/** A backend answer made complete: a data API from before a field existed must
+ * not crash a page that reads it. Missing lists become empty, missing days zero. */
+export function completeTelemetry(
+	value: Partial<Telemetry> | null | undefined,
+	days: number
+): Telemetry {
+	const empty = emptyTelemetry(days);
+	if (!value || typeof value !== 'object') return empty;
+	const list = <T>(items: T[] | undefined): T[] => (Array.isArray(items) ? items : []);
+	const series = list(value.series);
+	return {
+		total: Number(value.total) || 0,
+		uniqueUsers: Number(value.uniqueUsers) || 0,
+		series: series.length ? series : empty.series,
+		byKind: list(value.byKind),
+		byRole: list(value.byRole),
+		byTarget: list(value.byTarget),
+		byUid: list(value.byUid),
+		recent: list(value.recent)
+	};
+}
+
 /** Strict read for the admin console: throws so the failing section can say why. */
 export async function fetchTelemetry(days = 14): Promise<Telemetry> {
-	return backendJson<Telemetry>('/telemetry', { query: { days } });
+	const data = await backendJson<Partial<Telemetry>>('/telemetry', { query: { days } });
+	return completeTelemetry(data, days);
 }
 
 /** Tolerant read: an empty window when the backend is missing or down. */
