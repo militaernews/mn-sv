@@ -50,6 +50,26 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-20',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The Intel dashboard draws the 30-day posting curve and the country monitor can be searched and sorted by sources, name or activity'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A country page can copy its situation brief as plain text for a chat or a report, and steps to the next country without going back to the map'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The tools page lists the tools you opened recently and explains its keyboard shortcuts with ?, and SocMed pages can be pinned to the top'
+			}
+		]
+	},
+	{
 		date: '2026-12-19',
 		changes: [
 			{
