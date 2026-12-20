@@ -1,0 +1,220 @@
+% mn-papers.sty - shared layout for the MilitärNews research papers.
+% Journal-style article layout: title block, abstract, keywords, numbered
+% sections, running heads, booktabs tables, listings, TikZ diagrams and a
+% numeric bibliography. No external imagery is used.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mn-papers}[2026/12/13 MilitärNews research papers]
+
+% --- Typography and page geometry -----------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage[
+  a4paper,
+  top=2.5cm,
+  bottom=2.7cm,
+  left=2.6cm,
+  right=2.6cm,
+  headheight=14pt,
+  footskip=1.1cm
+]{geometry}
+\linespread{1.06}
+\setlength{\parindent}{1.4em}
+\setlength{\emergencystretch}{2em}
+\setlength{\skip\footins}{1.2em}
+\widowpenalty=150
+\clubpenalty=1000
+
+% --- Colours ---------------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{mnNavy}{HTML}{0B1D33}
+\definecolor{mnBlue}{HTML}{2B7DE0}
+\definecolor{mnGrey}{HTML}{5A6572}
+\definecolor{mnLight}{HTML}{EDF2F8}
+\definecolor{mnOrange}{HTML}{C46A1B}
+
+% --- Section headings ------------------------------------------------------
+\usepackage{titlesec}
+\usepackage{needspace}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{mnNavy}}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus 0.6ex minus 0.2ex}{1.1ex}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{mnNavy}}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{2ex plus 0.4ex minus 0.2ex}{0.7ex}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\itshape\color{mnNavy}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{1.6ex plus 0.4ex minus 0.2ex}{0.6ex}
+\setcounter{secnumdepth}{3}
+% A heading never sits alone at the bottom of a page.
+\usepackage{etoolbox}
+\pretocmd{\section}{\needspace{7\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{4\baselineskip}}{}{}
+
+% --- Headers and footers ---------------------------------------------------
+\usepackage{fancyhdr}
+\newcommand{\mn@shorttitle}{MilitärNews Research}
+\newcommand{\MNShortTitle}[1]{\gdef\mn@shorttitle{#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mnGrey}\mn@shorttitle}
+\fancyhead[R]{\small\color{mnGrey}MilitärNews Research}
+\fancyfoot[C]{\small\color{mnGrey}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{%
+  \hbox to\headwidth{\color{mnBlue!55}\leaders\hrule height \headrulewidth\hfill}%
+}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{mnGrey}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Math, tables, figures and captions ------------------------------------
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont={bf,color=mnNavy},justification=raggedright,singlelinecheck=false]{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+
+% --- Code listings ---------------------------------------------------------
+\usepackage{listings}
+\lstdefinestyle{mn}{
+  backgroundcolor=\color{mnLight},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{mnBlue}\bfseries,
+  stringstyle=\color{mnOrange},
+  commentstyle=\color{mnGrey}\itshape,
+  numberstyle=\tiny\color{mnGrey},
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{mnNavy!20},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  xleftmargin=1.4em
+}
+\lstset{style=mn}
+
+% --- Hyperlinks (no coloured boxes in print) -------------------------------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=mnNavy,
+  citecolor=mnBlue,
+  urlcolor=mnBlue,
+  pdftitle={MilitärNews Research},
+  pdfauthor={MilitärNews Research}
+}
+
+% --- Title block ------------------------------------------------------------
+% #1 title, #2 subtitle, #3 document kind (e.g. "Technical paper"), #4 date
+\newcommand{\MNTitleBlock}[4]{%
+  \hypersetup{pdftitle={#1},pdfsubject={#2}}%
+  \thispagestyle{plain}%
+  \noindent{\color{mnBlue}\rule{\linewidth}{1.2pt}}%
+  \vspace{0.6em}\par
+  \noindent{\small\scshape\color{mnGrey}MilitärNews Research\hfill #3
+    \enspace\textperiodcentered\enspace #4}\par
+  \vspace{1.5em}
+  \noindent{\LARGE\bfseries\color{mnNavy} #1}\par
+  \vspace{0.5em}
+  \noindent{\large\itshape\color{mnNavy!80} #2}\par
+  \vspace{1.3em}
+  \noindent{\normalsize\color{mnNavy} MilitärNews Research}\par
+  \vspace{0.15em}
+  \noindent{\small\color{mnGrey} Multilingual military and security reporting}\par
+  \vspace{0.9em}
+  \noindent{\color{mnBlue}\rule{\linewidth}{0.4pt}}%
+  \vspace{1.1em}\par
+}
+
+% --- Bibliography ----------------------------------------------------------
+\usepackage{etoolbox}
+\AtBeginEnvironment{thebibliography}{%
+  \small
+  \setlength{\itemsep}{0.15em}%
+  \setlength{\parskip}{0pt}%
+}
+\renewcommand{\refname}{References}
+
+% --- Abstract and keywords --------------------------------------------------
+\renewenvironment{abstract}{%
+  \begin{center}
+    {\color{mnNavy}\bfseries Abstract}
+  \end{center}
+  \begin{quote}\small
+}{%
+  \end{quote}%
+}
+\newenvironment{MNAbstract}{\begin{abstract}}{\end{abstract}}
+
+\newcommand{\MNKeywords}[1]{%
+  \vspace{0.2em}\noindent\textbf{\color{mnNavy}Keywords:} \textit{#1}\par
+}
+
+% --- A light "note" box ----------------------------------------------------
+\usepackage{tcolorbox}
+\tcbset{
+  mnnote/.style={
+    colback=mnLight, colframe=mnBlue, boxrule=0.5pt, arc=1.5pt,
+    left=6pt, right=6pt, top=4pt, bottom=4pt, fonttitle=\bfseries,
+    coltitle=mnNavy
+  }
+}
+\newtcolorbox{mnnote}[1][]{mnnote, title={#1}}
+
+% --- Extra listing languages ----------------------------------------------
+\lstdefinelanguage{Rust}{
+  morekeywords={as,async,await,break,const,continue,crate,dyn,else,enum,
+    extern,false,fn,for,if,impl,in,let,loop,match,mod,move,mut,pub,ref,
+    return,self,Self,static,struct,super,trait,true,type,unsafe,use,where,
+    while},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+
+% --- Diagrams and data graphs ---------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+  mnaxis/.style={
+    width=0.9\linewidth, height=6cm,
+    axis lines=left,
+    tick align=outside,
+    ymin=0,
+    major grid style={draw=mnNavy!10},
+    ymajorgrids,
+    axis line style={draw=mnGrey},
+    tick style={draw=mnGrey},
+    label style={font=\small, color=mnNavy},
+    tick label style={font=\scriptsize, color=mnGrey},
+    legend style={font=\scriptsize, draw=none, fill=none},
+  }
+}
+\tikzset{
+  mnbox/.style={draw=mnBlue, fill=mnBlue!8, rounded corners=2pt,
+    minimum height=0.85cm, align=center, font=\small, inner sep=4pt},
+  mnboxalt/.style={draw=mnOrange, fill=mnOrange!10, rounded corners=2pt,
+    minimum height=0.85cm, align=center, font=\small, inner sep=4pt},
+  mnstore/.style={draw=mnNavy, fill=mnNavy!6, rounded corners=2pt,
+    minimum height=0.85cm, align=center, font=\small, inner sep=4pt},
+  mnarrow/.style={-{Stealth[length=2.2mm]}, draw=mnGrey, thick},
+  mnlabel/.style={font=\scriptsize\itshape, color=mnGrey, align=center}
+}

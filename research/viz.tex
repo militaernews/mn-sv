@@ -1,0 +1,422 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+
+\begin{document}
+
+\MNTitleBlock{Viz}{Reverse Media Search and Provenance Tracking for Telegram}{Technical paper}{October 2026}
+
+\MNShortTitle{Viz: image provenance search}
+
+
+
+\begin{MNAbstract}
+Viz answers a simple question at scale: \emph{where did this picture show up
+first?} It embeds the media of Telegram channels with CLIP, stores the vectors
+in Qdrant, and lets an editor search by uploading an image or by describing
+it in words. Every hit carries its provenance -- the earliest post it was seen
+in, the channel, the message id, and the later reposts -- and links back to
+the original message. This paper describes the architecture of the system
+(Telegram ingest, embedding, vector storage, search API, and the SvelteKit
+interface), the data model behind a hit, and the practical limits of
+provenance by similarity search.
+\MNKeywords{reverse image search, CLIP, vector databases, media provenance,
+Telegram, OSINT}
+\end{MNAbstract}
+
+
+\section{Introduction}
+
+\subsection{The provenance problem}
+
+When a picture circulates as evidence of an event, the first question is
+always the same: is this the original post, a repost, or something older
+recycled for a new story? Manual reverse search on general web engines is
+slow and often useless for Telegram-native media: channel pictures are
+compressed, cropped, watermarked with channel footers, or reposted as
+screenshots.
+
+Image provenance analysis -- retrieving the images a query derives from and
+the transformations between them -- is an established research problem with
+pipelines that work at real-world scale~\cite{moreira2018,simprov,effprov}
+and graph-based refinements~\cite{vitprov}. Viz treats the problem as
+nearest-neighbour search over an embedded media index built from the channels
+the collector already follows. The timing matters: in the weeks before the
+2022 invasion the number of images posted by Russian milbloggers on Telegram
+rose by orders of magnitude~\cite{avalanche}, which is exactly the kind of
+corpus where manual provenance work stops scaling. Two modalities
+map into one space: an image query and a text query are both embedded, and
+both return the same kind of hit.
+
+\subsection{Scope}
+
+The system does not decide whether an image is true. It returns the earliest
+known occurrence and the list of later sightings, with links, so a human can
+decide. This is the same division of labour as a citation database: the tool
+supplies the record, the researcher supplies the judgement.
+
+\section{Background}
+
+\subsection{CLIP embeddings}
+
+CLIP~\cite{clip} trains an image encoder and a text encoder so that a caption
+and its image land close together in a shared vector space. The open variants
+of that recipe were trained on billion-scale image-text collections such as
+LAION-5B~\cite{laion}, and reproducible scaling studies show how the
+architecture and data size trade against each other~\cite{openclip}. Two consequences
+matter here. First, an image can be searched with words and vice versa.
+Second, closeness is semantic rather than pixel-exact, which is what makes
+near-duplicates -- resized, recompressed, re-captioned copies -- discoverable
+at all.
+
+\subsection{Vector databases}
+
+A vector database stores high-dimensional vectors with a payload and answers
+``the $k$ nearest points to this vector, optionally restricted by payload''.
+Qdrant~\cite{qdrant} is used here: one collection per embedding space, cosine
+distance, and payload filters for the collection membership. The metadata --
+channel, message, timestamps -- stays in PostgreSQL, and the vector id is the
+join key back to it.
+
+\section{System architecture}
+
+Viz is a Rust backend and a SvelteKit frontend, living in the same monorepo
+as Newsmix and the site (the standalone \texttt{viz-sv} repository has been
+merged into it). The backend is split into three crates:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Crate & Responsibility \\
+\midrule
+\texttt{viz-core} & Domain types, the Qdrant index wrapper, collection
+filters, shared configuration. \\
+\texttt{viz-api} & The HTTP API: search, collections, history, thumbnails,
+health. \\
+\texttt{viz-ingest} & The Telegram ingest: read channels, download media,
+embed and store. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The frontend pages live under \texttt{/viz} in the site; the admin health page
+under \texttt{/admin/viz} shows the state of each collection.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.6cm, every node/.style={font=\scriptsize}]
+  \node[mnbox] (tg) {Telegram\\channels};
+  \node[mnbox, right=of tg] (ing) {Ingest\\(grammers)};
+  \node[mnbox, right=of ing] (clip) {CLIP\\encoders};
+  \node[mnstore, below=0.9cm of ing] (pg) {PostgreSQL};
+  \node[mnstore, below=0.9cm of clip] (qd) {Qdrant};
+  \node[mnstore, left=of pg] (s3) {RustFS\\object store};
+  \node[mnboxalt, right=of qd] (api) {Viz API};
+  \node[mnboxalt, below=0.9cm of api] (ui) {SvelteKit UI};
+  \draw[mnarrow] (tg) -- (ing);
+  \draw[mnarrow] (ing) -- (clip);
+  \draw[mnarrow] (ing) -- (pg);
+  \draw[mnarrow] (ing) -- (s3);
+  \draw[mnarrow] (clip) -- (qd);
+  \draw[mnarrow] (qd) -- (api);
+  \draw[mnarrow] (pg) -- (api);
+  \draw[mnarrow] (api) -- (ui);
+\end{tikzpicture}
+\caption{Viz at a glance. The ingest writes three stores: metadata in
+PostgreSQL, files in the object store, vectors in Qdrant; the API joins them
+back together for the UI.}
+\label{fig:vizarch}
+\end{figure}
+
+\section{Ingestion}
+
+\subsection{Reading the channels}
+
+The ingest process is a Telegram user client~\cite{telegram} (grammers, the same MTProto
+library as the collector) with its own session. It iterates the configured
+channels, reads messages page by page, and for each media message:
+
+\begin{enumerate}
+  \item downloads the file (photo, video, animation, document);
+  \item computes a perceptual hash and a content hash for deduplication;
+  \item embeds the media with the CLIP vision encoder;
+  \item uploads the file to the object store (RustFS, S3-compatible) and the
+        thumbnail beside it;
+  \item inserts a row in PostgreSQL (\texttt{media\_items}) with the origin
+        channel, message id, post date, media type, file key, hash and the
+        assigned collections;
+  \item upserts the point into Qdrant, with the embedding id as the point id
+        and a payload carrying the hash and the collection list.
+\end{enumerate}
+
+\subsection{Deduplication and collections}
+
+The same image forwarded through five channels should be one point with five
+origins, not five points. The ingest therefore keys on the content: a message
+whose media is already indexed contributes an origin/backup link to the
+existing item instead of a new vector. Collections are labels on the payload
+(\texttt{media}, \texttt{memes}, \texttt{newsmix}); the default collection
+also matches points written before collections existed, which keeps old data
+searchable.
+
+\paragraph{The two towers and what they share}
+
+The system uses both halves of the CLIP model. The vision tower turns an
+image into a vector; the text tower turns a phrase into a vector in the same
+space. That is what makes one result view serve two very different queries --
+an upload and a description -- and it is also the source of the quiet
+failures: a text query only works for concepts the training data connected to
+images, and an image query only finds what was indexed with the same model.
+The model version is therefore part of the index's identity: mixing vectors
+from two model versions in one collection would compare apples to oranges,
+which is why the collection dimension is fixed and the models are pinned in
+the deployment configuration.
+
+\paragraph{Hashes: perceptual and content}
+
+Two hashes are kept per media item. The content hash (over the file bytes)
+finds exact duplicates; the perceptual hash (a difference hash over the
+downscaled image) finds near-duplicates that were resized or recompressed.
+The content hash is what makes ingest idempotent -- the same file forwarded
+twice becomes one row -- while the perceptual hash is what lets a later
+analysis group a family of slightly different copies around one origin.
+Both are cheap reductions: perceptual metrics learned from deep features
+(the LPIPS family~\cite{lpips}) correlate better with human judgements than
+pixel hashes, at a cost that is only worth paying for ranking, not for
+deduplication. Deduplication itself is not just housekeeping -- duplicated
+training and evaluation data distort what a model or a metric says it
+learned~\cite{dedup}.
+
+\subsection{Why the origin is a link, not a field}
+
+The earliest post of an item is not fixed at ingest time: a later backfill can
+find an older occurrence. Storing every sighting as a link (channel, message,
+date) and deriving the origin as the minimum date makes the record
+append-only and correctable.
+
+\section{The vector index}
+
+\subsection{Payload and filters}
+
+\begin{lstlisting}[caption={The payload written with every point (abridged).},language=SQL]
+{ "dhash": <i64 perceptual hash>,
+  "collections": ["media", "memes"] }
+\end{lstlisting}
+
+The vector id (a UUID) is the only thing the index knows about a media item
+besides the payload; everything human-readable is joined from PostgreSQL. A
+search restricted to one collection becomes a Qdrant filter: the collection
+is a payload match, with the default collection also accepting points that
+have no collections key (legacy points).
+
+\subsection{Search}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=0.4cm, every node/.style={font=\scriptsize}]
+  \node[mnbox, minimum width=3cm] (q) {Query (image or text)};
+  \node[mnbox, below=of q, minimum width=3cm] (e) {CLIP encoder};
+  \node[mnbox, below=of e, minimum width=3cm] (qq) {Qdrant query (+filter)};
+  \node[mnbox, below=of qq, minimum width=3cm] (j) {Join with PostgreSQL};
+  \node[mnboxalt, below=of j, minimum width=3cm] (h) {Hits (score, origin, reposts)};
+  \draw[mnarrow] (q) -- (e);
+  \draw[mnarrow] (e) -- (qq);
+  \draw[mnarrow] (qq) -- (j);
+  \draw[mnarrow] (j) -- (h);
+  \node[mnlabel, right=0.3cm of qq] {top k, collection filter};
+  \node[mnlabel, right=0.3cm of j] {channel, message, dates};
+\end{tikzpicture}
+\caption{One search. The vector store decides \emph{which} items are close;
+PostgreSQL decides \emph{what they are} and where they were posted.}
+\label{fig:vizsearch}
+\end{figure}
+
+\begin{lstlisting}[caption={The search path.},language=Python]
+vector = embed(query)          # CLIP text or vision tower
+points = qdrant.query(         # top k, optional payload filter
+    collection="media", vector=vector, limit=k,
+    filter={"collections": collection})
+hits = join(points, postgres)   # channel, message, dates, origin
+return [Hit(score=p.score, origin=..., backup=..., thumb=...) for p in hits]
+\end{lstlisting}
+
+The result set is filtered by post date in the frontend query (the date filter
+applies to the hits' post dates), sorted by similarity, and each hit carries a
+thumbnail URL served through the API's image proxy rather than a direct
+storage link, so the object store stays private.
+
+\section{The search experience}
+
+\subsection{Image search}
+
+An uploaded image goes through an optional crop step (the interesting region
+of a screenshot), is embedded with the vision encoder, and is searched
+exactly like a text query. A drag anywhere on the page opens the drop overlay;
+the accepted formats and the size limit are enforced before upload.
+
+\subsection{Text search}
+
+The tag input composes a short text query -- tags, or a free description --
+which the text encoder embeds. Tags are persisted locally, so a reload keeps
+the last query.
+
+\subsection{Results and the details sheet}
+
+The result grid shows the thumbnail, the channel and the similarity score.
+Opening a result shows the details sheet: the matched image, the origin
+channel with a link to the post, the backup channel, the match percentage, and
+the history of sightings ordered by date. On phones the sheet is a bottom
+sheet, on desktop a right-hand drawer, and it can be navigated across the
+results with arrow controls. Each sighting links to its Telegram message and
+to the channel page in Newsmix.
+
+\subsection{The thumbnail path}
+
+Results show thumbnails, not the original media: a thumbnail is small enough
+to load a grid quickly on a phone in Telegram, while the original may be tens
+of megabytes. The API proxies the thumbnail from the object store, so the
+bucket stays private and the browser never holds storage credentials. A
+missing thumbnail degrades to a placeholder rather than a broken image, and
+the full item is one click away in the details sheet.
+
+\section{Interfaces, administration and deployment}
+
+\subsection{The API surface}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Endpoint & Purpose \\
+\midrule
+\texttt{GET /api/collections} & Names and point counts of the collections. \\
+\texttt{POST /api/search/text} & Text query, optional collection. \\
+\texttt{POST /api/search/image} & Image upload, optional collection. \\
+\texttt{GET /api/history/:id} & Sighting history of one media item. \\
+\texttt{GET /api/thumbs/*} & Thumbnail proxy from the object store. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The admin console shows the collections' point counts and service health.
+Access to search follows the site's pass system: free users have a daily
+budget, Pro and Max more, and admins unlimited -- enforced in the API layer,
+not in the client.
+
+\subsection{Deployment}
+
+The API and ingest run as containers on the internal network, Qdrant and the
+object storage run on the app server, and the web application is deployed
+with the site. Configuration is environment-based: Qdrant URL and collection,
+object-store endpoint and bucket, Telegram API id and session path, CLIP model
+paths, and the upload size limit.
+
+\section{Limitations, privacy and ethics}
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \textbf{Similarity is not identity.} CLIP places visually similar but
+        different images close together; a hit is a candidate, not proof.
+        Very generic images (logos, maps, memes) return floods of neighbours.
+        A systematic audit of Google's reverse image search found that most
+        top-ranked results were irrelevant or repeated the misinformation,
+        with debunking content under 30\%~\cite{riseaudit}.
+  \item \textbf{Retrievability varies by image type.} Abstract images (charts,
+        diagrams) are much harder to find again than natural photographs
+        across engines~\cite{retrievability}, and the same holds for the
+        embedding approach here.
+  \item \textbf{Origin means earliest indexed.} If a channel was not tracked
+        when a picture first appeared, the system will report a later origin.
+        The origin is a lower bound over the indexed corpus.
+  \item \textbf{OCR and text-in-image} are not extracted; a screenshot is
+        matched as an image, not by the words it contains.
+  \item \textbf{Modalities are asymmetric.} Text queries describe what the
+        encoder understands; rare scenes, small details and unrepresented
+        languages are the weak spots.
+  \item \textbf{Collection embedding spaces are fixed per collection}: points
+        from a model of another dimension cannot share a collection.
+\end{itemize}
+
+\paragraph{What the hashes measured.} On 16 December 2026 the index held
+33{,}625 media items -- 20{,}430 video frames and 13{,}195 photos -- all with a
+64-bit difference hash~\cite{zauner}. Only 32{,}855 hashes are distinct: 232
+hash groups cover 1{,}002 items, so an identical hash is the exception and a
+hash match is at best a hint. The sighting links carry the real evidence:
+372 items are seen in more than one channel (351 in two, 11 in three, 6 in
+four, 4 in five), which is the cross-channel travel the hash alone cannot
+establish. Grouping the earlier 1{,}577-item export by Hamming distance shows
+the same asymmetry from the other side: at distance $\le 8$ there were 26
+multi-item clusters of which 2 crossed channels; at $\le 10$, 37 and 6; at
+$\le 14$, 56 and 16, and in those loose clusters a single shared caption
+already dominates (11 of 56). The perceptual hash is a good deduplicator and
+a poor provenance tool -- exactly the division of labour the architecture
+assumes: content hashes for identity, CLIP and sightings for provenance.
+
+\subsection{Privacy and ethics}
+
+Only public channel media is indexed. Provenance records are themselves a
+privacy surface -- they can reveal where a person was -- and the emerging
+answer is selective disclosure: cryptographic proofs over provenance
+assertions instead of revealing everything~\cite{softredaction}. The system stores no user identities,
+and the API exposes channel-level metadata only. The one privacy-sensitive
+element is the Telegram session of the ingest account, which lives on the
+deployment host and never in the repository. Provenance results about a
+channel's media are public information about public posts, but they can
+embarrass a channel that reposts without credit; the paper's norm is to
+report with links to the original, not to accuse.
+
+\section{Conclusion}
+
+Viz turns reverse media search into a repeatable measurement: embed once,
+search many times, keep the provenance. Its value is not a single clever
+match but the completeness of the sighting list: an editor can see that a
+picture appeared in one channel in March and in thirty channels in June. The
+next steps are better deduplication, OCR for screenshots, and an evaluation
+set with known provenance pairs to measure recall honestly.
+
+\begin{thebibliography}{9}
+\bibitem{clip} A. Radford et al. \emph{Learning Transferable Visual Models
+From Natural Language Supervision}. ICML, 2021.
+\bibitem{qdrant} Qdrant vector database documentation. \url{https://qdrant.tech}.
+\bibitem{telegram} Telegram Messenger. \url{https://telegram.org}.
+\bibitem{moreira2018} D. Moreira, A. Bharati, J. Brogan, A. Pinto,
+M. Parowski, K. W. Bowyer, P. J. Flynn, A. Rocha, W. J. Scheirer.
+\emph{Image Provenance Analysis at Scale}. arXiv:1801.06510, 2018.
+\bibitem{simprov} A. Black, T. Bui, S. Jenni, Z. Zhang, V. Swaminathan,
+J. Collomosse. \emph{SImProv: Scalable Image Provenance Framework for Robust
+Content Attribution}. arXiv:2206.14245, 2022.
+\bibitem{vitprov} K. Zhang, C. Kong, S. Wang, A. Rocha, H. Li. \emph{Image
+Provenance Analysis via Graph Encoding with Vision Transformer}.
+arXiv:2408.14170, 2024.
+\bibitem{effprov} J. Lai, L. Zhang, C. Tang, P. Sun. \emph{Efficient and
+Accurate Image Provenance Analysis: A Scalable Pipeline for Large-scale
+Images}. arXiv:2506.23707, 2025.
+\bibitem{riseaudit} C. Lin, Y. Chen, J. Chen, Y. Lu, Y. Peng, C. Shen.
+\emph{From Verification to Amplification: Auditing Reverse Image Search as
+Algorithmic Gatekeeping in Visual Misinformation Fact-checking}.
+arXiv:2603.09130, 2026.
+\bibitem{retrievability} S. M. Jones, D. Oyen. \emph{Abstract Images Have
+Different Levels of Retrievability Per Reverse Image Search Engine}.
+ECCV DIRA Workshop, 2022. arXiv:2211.02115.
+\bibitem{softredaction} M. Awan, J. Collomosse. \emph{Soft Redaction of Image
+Provenance via Zero-Knowledge Proofs}. ECCV PFATCV Workshop, 2026.
+arXiv:2608.07063.
+\bibitem{avalanche} W. Theisen, M. Yankoski, K. Hook, E. Verdeja, W. Scheirer,
+T. Weninger. \emph{An Avalanche of Images on Telegram Preceded Russia's
+Full-Scale Invasion of Ukraine}. arXiv:2402.14947, 2024.
+\bibitem{laion} C. Schuhmann et al. \emph{LAION-5B: An Open Large-Scale
+Dataset for Training Next Generation Image-Text Models}. NeurIPS, 2022.
+arXiv:2210.08402.
+\bibitem{openclip} M. Cherti, R. Beaumont, R. Wightman, M. Wortsman,
+G. Ilharco, C. Gordon, C. Schuhmann, L. Schmidt, J. Jitsev. \emph{Reproducible
+Scaling Laws for Contrastive Language-Image Learning}. CVPR, 2023.
+arXiv:2212.07143.
+\bibitem{lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, O. Wang.
+\emph{The Unreasonable Effectiveness of Deep Features as a Perceptual
+Metric}. CVPR, 2018. arXiv:1801.03924.
+\bibitem{dedup} K. Lee, D. Ippolito, A. Nystrom, C. Zhang, D. Eck,
+C. Callison-Burch, N. Carlini. \emph{Deduplicating Training Data Makes
+Language Models Better}. ACL, 2022. arXiv:2107.06499.
+\bibitem{zauner} C. Zauner. \emph{Implementation and Benchmarking of Perceptual Image Hash Functions}. Master's thesis, University of Applied Sciences Hagenberg, 2010.
+\end{thebibliography}
+
+\end{document}

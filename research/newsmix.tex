@@ -1,0 +1,604 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+
+\begin{document}
+
+\MNTitleBlock{Newsmix}{Continuous Observation of Telegram News Channels}{Technical paper}{December 2026}
+
+\MNShortTitle{The Newsmix pipeline}
+
+
+
+\begin{MNAbstract}
+Newsmix is the news-collection and analysis system behind MilitärNews. It
+follows public Telegram news channels around the clock, stores what they
+publish together with engagement figures, tracks corrections and deletions,
+profiles the channels themselves and derives a citation graph from the links
+they make to one another. This paper describes the system as it is built and
+operated: the acquisition pipeline, the database schema, the derived metrics
+and signals, the web and programmable interfaces, and the lessons from
+auditing a production deployment with hundreds of tracked channels. It is a
+systems description, not a study of any particular conflict: the emphasis is
+on what the data can support, and on where it is still thin.
+\MNKeywords{Telegram, OSINT, media monitoring, data engineering, citation
+networks, retrieval}
+\end{MNAbstract}
+
+
+\section{Introduction}
+
+\subsection{Why observe Telegram}
+
+Telegram is one of the primary distribution channels for war-related
+reporting, open-source intelligence and propaganda, and it has been described
+in the research literature as a critical channel for misinformation
+dissemination~\cite{misinfotele}. Channels are cheap to
+run, easy to forward from, and visible to anyone with a link, which makes
+them both a rich source for research and a moving target: posts are edited
+after publication, messages are deleted, channels are renamed or sold, and
+media is recycled across languages and regions.
+
+A single channel is an anecdote. A fixed panel of channels, observed
+continuously for years, is a longitudinal sample of a media ecosystem -- and
+that is what Newsmix is built to maintain. It keeps the text, the media kind,
+the engagement numbers, the language, and the edits and deletions of every
+post it sees, and it keeps the per-channel context needed to interpret those
+posts: subscriber counts, creation dates, invite links, and who cites whom.
+
+\subsection{Contributions of this paper}
+
+This paper documents:
+\begin{enumerate}
+  \item the acquisition design: two Telegram collector accounts, live
+        listening, and a resumable history backfill;
+  \item the data model: which tables hold what, and which of them are
+        append-only records versus derived views;
+  \item the metrics: engagement rate, its 24-hour variant, forward share,
+        reach, and the corroboration and sourcing signals;
+  \item the interfaces: the web application, the HTTP data API, and the MCP
+        tools exposed to bots and agents;
+  \item the operational reality: what a production audit of the database in
+        December 2026 found, and what it says about the limits of the data.
+\end{enumerate}
+
+\section{Background: the Telegram news ecosystem}
+
+Telegram channels are broadcast feeds~\cite{telegram}. A channel has an id (a large negative
+number), a title, an optional public username, and a history of messages
+that may carry text, photos, videos, animations, documents or albums. Public
+channels can be joined by anyone; private ones need an invite link.
+
+Three properties matter for a collection system.
+
+\paragraph{Forwarding.} A channel can forward a post from another channel.
+Forwards are the main visible trace of information moving between sources,
+and Telegram's forward header exposes the origin channel. Newsmix records
+whether a post is a forward and, for the citation graph, parses the
+\texttt{t.me} links that channels write into their own texts.
+
+\paragraph{Mutability.} Posts can be edited and deleted. A system that stores
+only the current state of a channel loses exactly the interesting cases -- the
+correction, the retraction, the quietly changed number -- so Newsmix keeps an
+event log with the preserved original text.
+
+\paragraph{Related systems.} Several research systems collect Telegram at
+scale: Telegram Monitor follows Brazilian political channels for journalists
+and fact-checkers~\cite{telegrammonitor}, Misinfo-TeleGraph releases a
+German-language graph dataset of millions of messages~\cite{misinfotele},
+and multimodal pipelines collect images and video transcripts from Telegram
+groups~\cite{multimodal}. Studies of the Russia-Ukraine war have compared
+pro-Kremlin and anti-Kremlin channels over a year around the invasion
+\cite{battlefield}, tracked multilingual flows between Russian media outlets
+and Telegram~\cite{partialmobilization}, and modelled narrative
+evolution~\cite{narratives}; extreme and conspiratorial communities have
+migrated to Telegram after deplatforming elsewhere~\cite{rogers,urman}, and
+the information war around Ukraine has been described across state, media
+and civil-society actors~\cite{golovchenko}. The wider question of what a
+platform sample can represent is a known methodological problem in the
+post-API age~\cite{freelon,bruns,ruths,tufekci}. Newsmix differs from these datasets in being a
+long-running production system over a fixed channel panel rather than a
+one-off snapshot, and in keeping engagement, edits and a citation graph
+together.
+
+\paragraph{Engagement.} Channel posts expose view counts, and often reaction
+counts and forward counts. Read at two moments -- shortly after publication
+and again a day later -- they give a cheap proxy for attention and for how
+much a message actually spread.
+
+\section{System overview}
+
+Newsmix is part of a larger Rust and SvelteKit monorepo that also contains the
+MilitärNews web site, the viz media-search project, the litfass advert
+server, the Tartaros spam database and several Telegram bots. The components
+that matter here are:
+
+\begin{itemize}
+  \item \textbf{The collector} (\texttt{mn-collector}): one process per
+        Telegram account. It joins the assigned sources, listens for new
+        posts, forwards everything it collects into a private backup channel,
+        reads history back to the beginning of each source, crawls source
+        profiles, and records engagement.
+  \item \textbf{The processor}: part of the same collector binary. It reads
+        the posts that come back into the backup channel and delivers them to
+        the editorial destinations, applying routing, formatting, deduplication
+        and the per-destination footer.
+  \item \textbf{The data API} (\texttt{mn-data-api}): a Rust service on top of
+        PostgreSQL that serves every Newsmix read and write used by the site,
+        the bots and the MCP server.
+  \item \textbf{The gateway}: authenticates API traffic and aggregates the
+        health of the backend services.
+  \item \textbf{The MCP server} (\texttt{mn-mcp}): exposes Newsmix, fwd and
+        litfass operations as tools to language-model agents.
+  \item \textbf{The web application}: SvelteKit pages -- channel lists and
+        channel detail pages, statistics, the network explorer, comparison,
+        favourites, language pages, the Intel country pages and the live feed.
+\end{itemize}
+
+The split follows one rule: the collector is the only component that talks to
+Telegram as a user, the data API is the only component that talks to
+PostgreSQL, and everything else goes through the data API.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.55cm, every node/.style={font=\scriptsize}]
+  \node[mnbox] (tg) {Telegram\\channels};
+  \node[mnbox, right=of tg] (col) {Collector\\accounts};
+  \node[mnstore, right=of col] (bak) {Backup\\channel};
+  \node[mnbox, right=of bak] (proc) {Processor};
+  \node[mnbox, right=of proc] (dest) {Destination\\channels};
+  \node[mnstore, below=0.9cm of col] (pg) {PostgreSQL};
+  \node[mnboxalt, below=0.9cm of proc] (api) {Data API};
+  \node[mnboxalt, left=of api] (web) {Web app · MCP · bots};
+  \draw[mnarrow] (tg) -- (col);
+  \draw[mnarrow] (col) -- node[mnlabel, above]{forward} (bak);
+  \draw[mnarrow] (bak) -- (proc);
+  \draw[mnarrow] (proc) -- (dest);
+  \draw[mnarrow] (col) -- node[mnlabel, right]{texts, readings,\\profiles} (pg);
+  \draw[mnarrow] (pg) -- (api);
+  \draw[mnarrow] (api) -- (web);
+\end{tikzpicture}
+\caption{The collection pipeline. Posts go from the sources through the
+collector into the backup channel, and from there through the processor to
+the destinations. The database is written by the collector and read through
+the data API only.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Data acquisition}
+
+\subsection{Accounts and sources}
+
+Collection runs on two Telegram accounts, each a separate collector process
+with its own session. Every tracked channel is a row in the \texttt{sources}
+table and is assigned to one account. Each account has a fixed join budget
+(500 channels and supergroups for a non-premium account), so the assignment
+is a capacity problem: the status loop reports how many slots each account
+uses, and new sources are assigned where there is room.
+
+The collector joins assigned public sources by username, at most a handful
+per cycle (\texttt{JOINS\_PER\_RUN}) to stay clear of flood limits. Private
+sources need an invite link and a human to accept the join request.
+
+\subsection{Live listening and the backup channel}
+
+The update listener receives every new message of the joined sources. Each
+post is forwarded to a private \emph{backup channel} that acts as both an
+archive and the hand-off point to the processor: the processor reads its own
+forwarded posts back from the backup channel, resolves the destination and
+publishes the formatted post there. Because the backup channel is a normal
+Telegram chat, the hand-off survives restarts, and an outage of the processor
+does not lose posts -- they wait in the backup channel.
+
+\subsection{History backfill}
+
+For every joined source the collector reads old history in pages of a hundred
+messages, 500 posts per visit, round robin across channels and with a pause
+between channels. Progress is persisted per channel in
+\texttt{mn\_source\_backfill}:
+
+\begin{lstlisting}[caption={Progress record of one channel's backfill (columns).},language=SQL]
+channel_id  oldest_id  oldest_at  posts  done  error  updated_at
+\end{lstlisting}
+
+The oldest message id seen so far is the resume point, so a restart continues
+where the last visit stopped instead of rereading everything. The horizon is
+configurable: \texttt{BACKFILL\_DAYS} limits how far back to read (zero means
+to the first post), \texttt{BACKFILL\_SINCE} sets an absolute date, and
+\texttt{BACKFILL\_OFF} disables the task. Because the read is per message and
+the system stores every media kind it meets -- text, image, video and GIF --
+the backfill is what turns a newly tracked channel into a usable time series.
+
+\subsection{Anatomy of one backfill visit}
+
+One visit to one channel is the unit of the backfill, and its logic is worth
+spelling out because every later statistic depends on it:
+
+\begin{lstlisting}[caption={One backfill visit (pseudocode).},language={}]
+offset = oldest_id of this channel (0 = start at the newest post)
+page   = get_history(peer, offset, limit=500)
+for item in page, newest first:
+    if item.date < horizon: stop          # done for this channel
+    if item is part of an album and not the first item: skip
+    reading = views, reactions, forwards, media kind, caption
+store readings (upsert by channel + message id)
+store captions into mn_post_text (insert if new)
+save progress: oldest_id = last item id, oldest_at = last date,
+               done = (page was short or horizon reached)
+\end{lstlisting}
+
+Three details follow from this sketch. Albums arrive as several messages
+sharing a grouped id, and only the first is kept so a photo album counts once.
+The progress row is written after the batch is stored, so a crash re-reads at
+most one batch. And ``done'' is not permanent: a channel that later gets more
+history (after a Telegram merge, say) can be reset by truncating its row.
+
+\subsection{Daily crawl, 24-hour readings and profiles}
+
+Three slower tasks run beside the listener:
+
+\begin{itemize}
+  \item a \textbf{daily crawl} re-reads recent posts to refresh view,
+        reaction and forward counts;
+  \item a \textbf{24-hour reading} stores the engagement of each post at
+        roughly one day of age, which separates the first burst of attention
+        from the long tail;
+  \item a \textbf{profile crawl} fetches, per channel, the subscriber count,
+        creation date, invite link, title and description; these are kept in
+        \texttt{mn\_source\_profiles}.
+\end{itemize}
+
+\section{The data model}
+
+The schema lives in \texttt{backend/sql/newsmix.sql} and in the
+collector's embedded schema, both PostgreSQL~\cite{postgres}. The central tables are:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Table & Content \\
+\midrule
+\texttt{sources} & One row per tracked channel: name, username, region code,
+language, category, official flag, destination, account, active flags. \\
+\texttt{posts} & The processor's delivery ledger: which source message became
+which destination message. \\
+\texttt{mn\_post\_text} & The text (or caption) of every collected post with
+language and analysis columns. \\
+\texttt{mn\_post\_engagement} & Views, reactions, forwards, and the 24-hour
+reading, with the media kind. \\
+\texttt{mn\_source\_links} & Every \texttt{t.me} mention or forward between
+channels, aggregated as weighted edges. \\
+\texttt{mn\_source\_profiles} & Crawled channel metadata: subscribers,
+creation date, invite links, forward share. \\
+\texttt{mn\_channel\_analysis} & The language model's per-channel profile:
+category, official mark, topics, factuality, languages. \\
+\texttt{mn\_source\_backfill} & History-backfill progress per channel. \\
+\texttt{source\_signals} & Corroboration and sourcing counts over a 14-day
+window. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{sloppypar}
+Two design choices are worth naming. First, \texttt{mn\_post\_text} is
+separate from \texttt{mn\_post\_engagement}: the text is the durable record,
+the engagement is a measurement that gets updated. Second, the analysis tables
+(\texttt{mn\_channel\_analysis}, \texttt{source\_signals}) are derived and can
+be recomputed; the source row is editorial and is never overwritten by a job.
+\end{sloppypar}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize}, node distance=0.5cm and 0.7cm]
+  \node[mnstore] (src) {sources};
+  \node[mnbox, below=of src] (txt) {mn\_post\_text};
+  \node[mnbox, below=of txt] (eng) {mn\_post\_engagement};
+  \node[mnbox, right=1.6cm of src] (links) {mn\_source\_links};
+  \node[mnbox, below=of links] (prof) {mn\_source\_profiles};
+  \node[mnbox, below=of prof] (ana) {mn\_channel\_analysis};
+  \node[mnboxalt, right=1.6cm of prof] (sig) {source\_signals};
+  \draw[mnarrow] (src) -- (txt);
+  \draw[mnarrow] (txt) -- (eng);
+  \draw[mnarrow] (src) -- (links);
+  \draw[mnarrow] (src) -- (prof);
+  \draw[mnarrow] (prof) -- (ana);
+  \draw[mnarrow] (ana) -- (sig);
+\end{tikzpicture}
+\caption{The core tables. The blue tables are collected measurements, the
+orange one is derived; the source row is editorial.}
+\label{fig:model}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{charts/newsmix-media.pdf}
+\caption{Engagement readings by media kind in the production corpus. Images
+dominate; GIFs are rare but are now classified separately.}
+\label{fig:mediakinds}
+\end{figure}
+
+\section{Metrics and signals}
+
+\subsection{Engagement rate}
+
+For a channel with $S$ subscribers and posts with $v_i$ views, the engagement
+rate per post is
+\[
+  \mathrm{ERR} = \frac{1}{N}\sum_{i=1}^{N} \frac{v_i}{S}\cdot 100
+  \quad\text{(percent)},
+\]
+computed for windows of recent posts, with the 24-hour reading
+($\mathrm{ERR}_{24}$) using the views measured after one day. Ranking uses
+only channels with enough data -- at least a thousand subscribers and a few
+posts -- so that a single viral post cannot define a channel's score.
+
+\subsection{Reach and forward share}
+
+Reach combines the subscriber counts of profiled sources with the share of
+posts that are forwards. A high forward share means a channel redistributes
+rather than reports; a low one means its own reporting dominates.
+
+\subsection{Corroboration and sourcing}
+
+The signal job compares the texts of recent posts pairwise. Two posts
+corroborate each other when they appear within a time window and share enough
+distinctive words (a Jaccard similarity above a threshold and a minimum number
+of shared words). A channel's \emph{corroborated} count is how many of its
+posts have a near-twin elsewhere; its \emph{sourced} count is how many posts
+look like a repost of someone else's report. The windows are deliberately
+short: the question is whether the same claim appeared in several channels at
+the same time, not whether two channels ever wrote about the same topic.
+
+\subsection{The citation graph}
+
+Every \texttt{t.me/<username>} link in a post is resolved against
+\texttt{sources.username}. The result is a directed, weighted graph: an edge
+from the citing channel to the cited one, weighted by how many mentions it
+made. It is materialised as a view (\texttt{citation\_edges\_v2}) and powers
+the network explorer, the per-channel ``cited by / cites'' lists and the
+community colouring. Tracking platforms such as Hoaxy make the same graph
+visible for claims on other networks~\cite{hoaxy}. Network studies of Telegram find the same shape at
+other scales: forwarding connects conspiratorial communities into distinct
+spheres~\cite{conspiracyspheres}, and a few bridging channels carry most of
+the flow between otherwise isolated groups~\cite{bridging}.
+
+\section{Interfaces}
+
+\subsection{The web application}
+
+The Newsmix pages serve five kinds of views: the channel list with search and
+filters; the channel detail page with profile, scores, engagement chart,
+media history, citation map, word cloud and post history; the statistics page
+with the aggregated figures, activity chart and history strip; the network
+explorer with communities and per-channel panels; and comparison and
+favourites. The Intel pages reuse the same overview figures for country
+briefs, and the live feed turns them into a minute-by-minute dashboard.
+
+\subsection{The HTTP data API}
+
+The data API exposes roughly one endpoint group per domain:
+\texttt{/newsmix/sources}, \texttt{/overview}, \texttt{/engagement},
+\texttt{/network}, \texttt{/words}, \texttt{/history}, \texttt{/post-events},
+\texttt{/talking-points} and the administrable source endpoints; plus the fwd,
+litfass and account endpoints. Every response uses the same lower-case column
+names as the database, and the site's server layer validates and renames them.
+
+\subsection{MCP tools}
+
+Bots and agents reach the same data through the MCP server, which wraps the
+data API as tools (\texttt{fwd\_links}, \texttt{newsmix\_search},
+\texttt{knowledge\_search} for the RAG, and others) with per-caller usage
+limits. This is the interface used by the language-model side of the project:
+the persona features of MNChat, for example, read the archive through the
+database, while the knowledge tools read the RAG.
+
+\section{Reliability and data quality}
+
+A read-only audit of the production database on 16 December 2026 is a
+useful, honest snapshot. It found:
+
+\begin{itemize}
+  \item 885 tracked channels, of which only 111 were marked active (34 on
+        collector account 23847013, 77 on 24020245); many inactive ones still
+        had recent posts, because collection and the editorial active flag
+        are separate concepts, and 318 further sources are collected for
+        statistics only;
+  \item 9{,}846{,}079 stored post texts (9{,}072{,}027 distinct -- 7.9\% of
+        the rows repeat an earlier text, mostly verbatim copies between
+        channels) from 30 October 2015 to 15 December 2026, and 11.1 million
+        engagement readings (image 4.26 M, text 3.68 M, video 2.91 M,
+        unknown 0.41 M, GIF 38 k);
+  \item 873 channels with a crawled profile (average subscriber count
+        174{,}833);
+  \item editorial fields that are almost never filled: the language was set
+        for one channel out of 885, the bias filing for 80, and category,
+        official marks and reliability were empty in \texttt{sources} for
+        every channel -- the language model's output lives in
+        \texttt{mn\_channel\_analysis} (789 rows, 65 with a category and a
+        factuality score) and is shown as a suggestion;
+  \item a citation graph of 205 weighted edges (402 citations), leaving most
+        active channels isolated;
+  \item a backfill that is 757 of 854 channels complete, 97 pending and none
+        failed; the oldest stored post is from 2015, and the 24-hour reading
+        exists for 29.7\% of the last 30 days' engagement rows and none of
+        the older ones, so long-run engagement is lifetime counts only.
+\end{itemize}
+
+The audit itself is a set of read-only queries; the first one counts the
+gaps per field:
+
+\begin{lstlisting}[caption={The audit's core query (abridged).},language=SQL]
+select count(*) as total,
+  count(*) filter (where is_active) as active,
+  count(*) filter (where coalesce(language,'') = '') as no_language,
+  count(*) filter (where coalesce(category,'') = '') as no_category,
+  count(*) filter (where reliability is null) as no_reliability
+from sources;
+\end{lstlisting}
+
+The lesson is structural: collection, analysis and editorial curation are
+three different pipelines, and a gap in any of them shows up as a gap in the
+data. The system therefore treats the language model's output as
+\emph{suggestions} in a side table, never as an overwrite of an editor's
+decision.
+
+Other known limits: forwarded posts carry the forwarder's footer, so word
+statistics need footer filtering; usernames change and are overwritten by the
+crawl; a channel that is sold keeps its id but changes its meaning; and
+deleted posts survive only if the deletion event was observed.
+
+
+\subsection{A datasheet for the corpus}
+
+Documenting a dataset is part of building it~\cite{gebru,bender}. In that
+spirit, a compact datasheet for the Newsmix corpus:
+
+\paragraph{Motivation.} To measure how news, claims and media move between
+public Telegram channels over years, and to give researchers and the public
+tools aggregate access to that record.
+
+\paragraph{Composition.} One instance per collected post: channel id, message
+id, timestamp, text or caption, detected language, media kind. One instance
+per engagement reading: views, reactions, forwards, with the 24-hour values
+where they exist. One instance per channel: profile fields, filing, flags, and
+derived statistics. A citation graph over channels. The snapshot of
+16 December 2026 holds 9.85 million post texts from 885 catalogue channels,
+11.1 million engagement readings and 873 profiles, in dozens of languages
+led by Russian, Ukrainian, English, German and Persian.
+
+\paragraph{Collection process.} Public channels only, through two Telegram
+accounts using the official MTProto API; no private chats, no readers, no
+account holders. History is read back page by page with persisted progress;
+new posts arrive through the update listener; profiles and engagement are
+refreshed by scheduled crawls. Nothing is bought or scraped from a data
+vendor.
+
+\paragraph{Preprocessing.} Albums are stored once; the forward footer is
+recognisable for word statistics; language is detected per post; the 24-hour
+engagement reading is an explicit column, not an inference.
+
+\paragraph{Uses.} Research on propagation, framing and sourcing; public
+statistics and channel pages; agent tools through MCP. Not a use: ranking
+channels by trust, or treating engagement as an audience.
+
+\paragraph{Distribution and maintenance.} The database stays in production;
+aggregates and analysis code are published with the papers. The backfill is
+resumable and the schema is in the repository, so the corpus can be rebuilt
+from the same public sources, though the exact panel will drift as channels
+rename, sell or disappear.
+
+\section{Deployment, privacy and ethics}
+
+\subsection{Deployment and operations}
+
+The services run as rootless Podman quadlets. PostgreSQL, the data API, the
+gateway, the MCP server and the collectors run on the production host; the
+web application is deployed on Vercel on every push to the main branch. The
+collector reads its configuration from an environment file (database URL,
+API credentials, Telegram API id and hash are supplied by the deployment),
+and each account's session lives on the host, never in the repository.
+
+Operationally the important pieces are: the backup channel as the durable
+queue, the per-channel backfill progress as the resume state, the collector
+status table (\texttt{mn\_collector\_status}) with join-slot usage and missing
+sources, and the admin console in the web application, which shows service
+health, telemetry and the error log.
+
+\subsection{Privacy, ethics and limits}
+
+Newsmix collects only public channels -- material anyone can read -- and does
+not track readers, clicks or identities of the people behind the channels.
+The stored texts are kept for research and for the public-facing tools; the
+analysis is about how information moves, not about who reads or sends it.
+Private chats are out of scope by construction.
+
+The project follows the Association of Internet Researchers' ethical
+guidelines for research on public internet data~\cite{aoir}. The ethical
+limits are the limits of inference: an engagement count is not an
+audience, a forward is not an endorsement, and a citation edge is not a
+statement about truth. The system should be cited as an observation tool,
+with its coverage window and its gaps stated.
+
+\section{Conclusion}
+
+Newsmix is a working longitudinal observation system for Telegram news
+channels: a dual-account collector with resumable backfill, a Postgres model
+that separates durable text from measured engagement, derived metrics for
+attention and sourcing, a citation graph, and web and MCP interfaces. The
+audit shows where it is strong -- continuous collection, multilingual text,
+edits and deletions -- and where it needs work: editorial metadata, analysis
+throughput and backfill completion.
+
+That list is also the honest limit of the paper. The figures describe the
+production panel in December 2026, not Telegram as a whole; the channel set
+changes over time, and every count is a count over what was collected, with the
+coverage window attached. Read that way, the system answers questions of the
+form ``how did this text move through the channels we watch, and when'' --
+which is exactly the question a provenance or misinformation study needs to
+start from, and not the question of whether a claim is true.
+
+The next steps follow from the audit: fill the language field from the texts,
+finish the backfill, and feed the corpus to the knowledge RAG so that agents can
+query it in natural language.
+
+\appendix
+\section{Glossary}
+
+\begin{description}[leftmargin=3.2cm,style=nextline]
+  \item[Backfill] Reading a channel's old history down to a horizon or its
+        first post.
+  \item[ERR / ERR24] Engagement rate per post, from the latest views or from
+        the 24-hour reading.
+  \item[Source] A tracked Telegram channel, one row in \texttt{sources}.
+  \item[Destination] The editorial channel a source's posts are delivered to.
+  \item[Backup channel] The private channel that receives every collected
+        post and feeds the processor.
+  \item[Corroboration] A post that closely matches another channel's post in
+        the same time window.
+\end{description}
+
+\begin{thebibliography}{9}
+\bibitem{misinfotele} L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel,
+D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection
+for German Telegram Messages}. arXiv:2506.22529, 2025.
+\bibitem{battlefield} A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin,
+N. Agarwal, E. Akbas. \emph{Telegram as a Battlefield: Kremlin-related
+Communications during the Russia-Ukraine Conflict}. ICWSM, 2025.
+arXiv:2501.01884.
+\bibitem{telegrammonitor} M. Júnior, P. Melo, D. Kansaon, V. Mafra, K. Sá,
+F. Benevenuto. \emph{Telegram Monitor: Monitoring Brazilian Political
+Groups and Channels on Telegram}. TheWebConf, 2022. arXiv:2202.04737.
+\bibitem{multimodal} J. Sosa, S. Sharoff. \emph{Multimodal Pipeline for
+Collection of Misinformation Data from Telegram}. LREC, 2022.
+arXiv:2204.12690.
+\bibitem{partialmobilization} H. W. A. Hanley, Z. Durumeric. \emph{Partial
+Mobilization: Tracking Multilingual Information Flows Amongst Russian Media
+Outlets and Telegram}. ICWSM, 2024. arXiv:2301.10856.
+\bibitem{narratives} P. Gerard, S. Volkova, L. Penafiel, K. Lerman,
+T. Weninger. \emph{Modeling Information Narrative Detection and Evolution on
+Telegram during the Russia-Ukraine War}. ICWSM, 2025. arXiv:2409.07684.
+\bibitem{conspiracyspheres} L. Alvisi, S. Tardelli, M. Tesconi.
+\emph{Unraveling the Italian and English Telegram Conspiracy Spheres through
+Message Forwarding}. arXiv:2404.18602, 2024.
+\bibitem{bridging} D. Shah, H. Ranka, L. H. X. Ng, S. Mehta.
+\emph{Bridging Nodes and Narrative Flows: Identifying Intervention Targets
+for Disinformation on Telegram}. arXiv:2411.05922, 2024.
+\bibitem{aoir} A. Franzke, A. Bechmann, M. Zimmer, C. Ess. \emph{Internet
+Research: Ethical Guidelines 3.0}. Association of Internet Researchers,
+2020.
+\bibitem{hoaxy} C. Shao, G. L. Ciampaglia, A. Flammini, F. Menczer.
+\emph{Hoaxy: A Platform for Tracking Online Misinformation}. WWW Companion,
+2016. arXiv:1603.01511.
+\bibitem{telegram} Telegram Messenger. \url{https://telegram.org}.
+\bibitem{postgres} PostgreSQL documentation. \url{https://www.postgresql.org/docs}.
+\bibitem{gebru} T. Gebru, J. Morgenstern, B. Vecchione, J. W. Vaughan, H. Wallach, H. Daumé III, K. Crawford. \emph{Datasheets for Datasets}. Communications of the ACM 64(12), 86--92, 2021.
+\bibitem{bender} E. M. Bender, B. Friedman. \emph{Data Statements for Natural Language Processing}. Transactions of the ACL 6, 587--604, 2018.
+\bibitem{freelon} D. Freelon. \emph{Computational Research in the Post-API Age}. Political Communication 35(4), 665--668, 2018.
+\bibitem{bruns} A. Bruns. \emph{After the ``APIcalypse'': Social Media Platforms and Their Fight against Critical Scholarly Research}. Information, Communication \& Society 22(11), 1544--1566, 2019.
+\bibitem{ruths} D. Ruths, J. Pfeffer. \emph{Social Media for Large Studies of Behavior}. Science 346(6213), 1063--1064, 2014.
+\bibitem{tufekci} Z. Tufekci. \emph{Big Questions for Social Media Big Data: Representativeness, Validity and Other Methodological Pitfalls}. ICWSM, 2014.
+\bibitem{rogers} R. Rogers. \emph{Deplatforming: Following Extreme Internet Celebrities to Telegram and Alternative Social Media}. European Journal of Communication 35(3), 213--229, 2020.
+\bibitem{urman} A. Urman, S. Katz. \emph{What They Do in the Shadows: Examining the Far-Right Networks on Telegram}. Information, Communication \& Society 25(7), 904--923, 2022.
+\bibitem{golovchenko} Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
+\end{thebibliography}
+
+\end{document}

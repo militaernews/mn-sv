@@ -1,0 +1,176 @@
+\section{Can a score judge the channel? A calibration audit}
+
+The previous section followed a claim's \emph{matter} -- its pictures and
+captions -- through the copy network. This section asks the complementary
+question: can the network's own running verdict on a channel be trusted?
+Newsmix carries two reliability instruments. The first is editorial:
+per-source \texttt{rating} and \texttt{reliability} fields, with note and
+timestamp, intended for human judgement. The second is automated: a
+per-channel \texttt{factuality} score on a 1--5 scale, computed by a
+language model from a sample of 25 posts, alongside a category and an
+official-channel flag. A working score would be valuable -- false and
+distorted news spreads measurably differently from verified news
+\cite{vosoughi}, so a calibrated instrument could weight feeds, flag
+aggregators and prioritise human review. A score that merely restates a
+channel's genre in numeric form would be worse than useless if treated as
+evidence, because it would launder a stereotype into a measurement. We
+audit both instruments against measured channel behaviour.
+
+\subsection{The instrument inventory}
+
+The inventory is the first finding. The editorial columns are empty for
+every one of the 885 sources: rating set for 0, reliability set for 0,
+reliability note and timestamp set for 0. Whatever the interface allows,
+no human rating has ever been stored. Any claim of the form ``editors rate
+this channel 4/5'' is currently false by construction.
+
+The automated analysis table covers 786 channels, but a factuality score
+exists for only 59 (7.5\% of analysed channels, 6.7\% of the catalogue).
+Every scored channel was judged on exactly 25 sampled posts, by one of
+three free-tier models (20, 20 and 19 channels). Scores occupy 2--5 only
+(Figure~\ref{fig:scoredist}): twenty-five 2s, fourteen 3s, fifteen 4s and
+five 5s; the bottom of the scale is unused. The corroboration signals --
+per-channel counts of corroborated and sourced posts over a 14-day
+window -- exist for 86 channels, of which just 7 overlap the scored set. The bias
+filing barely overlaps the score either: only 4 of the 59 scored channels
+carry a filing at all (2 UA-filed, 1 RU-filed, 1 other), so a
+score-by-camp validation cannot currently be run either -- the two
+editorial instruments cover almost disjoint channel sets.
+The validation sample for the one behavioural ground truth we have is
+therefore seven channels, a fact that bounds every conclusion below.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/reliability-distribution.pdf}
+  \caption{Factuality scores present in the corpus: 59 of 885 sources.
+    The 1-point grade is never issued.}
+  \label{fig:scoredist}
+\end{figure}
+
+\subsection{What the score does not predict}
+
+Table~\ref{tab:scorecorr} reports Spearman correlations between factuality
+and nine behavioural measures over the 59 scored channels. None of the
+reliability-relevant measures is associated with the score: view ratio
+(realised reach per 1{,}000 subscribers, the audience measure of the
+companion audience paper) $\rho = 0.14$ ($p = 0.28$); reactions per view
+$\rho = -0.05$; forwards per view $\rho = 0.07$; edits $\rho = 0.18$;
+deletions $\rho = 0.11$. Subscriber count is likewise unrelated
+($\rho = -0.01$). In the seven-channel overlap with corroboration signals,
+the point estimates are negative (corroborated share $\rho = -0.23$,
+sourced share $\rho = -0.66$) and nowhere near significance; with $n = 7$
+they are reported only to show that the most relevant validation cannot
+currently be run at all.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r@{}}
+    \toprule
+    Behavioural measure (59 scored channels) & $\rho$ & $p$ \\
+    \midrule
+    View ratio (24h views / subscribers) & 0.14 & 0.28 \\
+    Reactions per view & $-0.05$ & 0.72 \\
+    Forwards per view & 0.07 & 0.62 \\
+    Edit events & 0.18 & 0.19 \\
+    Deletion events & 0.11 & 0.42 \\
+    Corroborated share (overlap $n = 7$) & $-0.23$ & 0.62 \\
+    Sourced share (overlap $n = 7$) & $-0.66$ & 0.11 \\
+    Subscriber count (log) & $-0.01$ & 0.94 \\
+    Forward share of posts & $-0.32$ & 0.014 \\
+    Posts per day & 0.22 & 0.095 \\
+    Total posts in corpus & 0.41 & 0.001 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Spearman correlations with the factuality score. Only archive
+    size survives a Bonferroni correction for nine comparisons
+    ($\alpha \approx 0.006$); the forward-share association does not.}
+  \label{tab:scorecorr}
+\end{table}
+
+Median subscriber counts underline the point: they are non-monotonic in
+the score (141{,}625 at score 2; 304{,}188 at 3; 79{,}211 at 4; 53{,}419
+at 5). A detector of reliability should not peak its audience at the
+middle grade.
+
+\subsection{What the score does predict}
+
+The score is not noise; it is a genre detector. Official status rises
+steeply with the grade (Figure~\ref{fig:officialshare}): 2 of 25 channels
+scored 2 are official (8\%), 2 of 14 scored 3 (14\%), 5 of 15 scored 4
+(33\%), and all 5 scored 5 are official (100\%). Collapsed at the
+4-or-above boundary, official channels make up 50\% of the high group
+against 10\% of the low group (Fisher exact $p = 0.002$). As a
+threshold-free summary of the same separation, the score ranks official
+above non-official channels with an AUC of 0.803 (bootstrap 95\% interval
+[0.643, 0.932]) -- a real signal of institutional form, with an interval
+that wide because there are only 59 scored channels. Category tells
+the same story: every milblog (6) and meme channel (3) scored 2; every
+aggregator scored 3 or below; 12 of 15 media-category channels scored 4
+or 5; all five 5s are media outlets. The model identity also leaks into
+the grade (Table~\ref{tab:scoremodel}): one model's 20 channels are mostly
+2s (12 of 20), another's are mostly 4s and 5s (11 of 19). And the one robust
+behavioural correlation -- total posts in the corpus, $\rho = 0.41$ -- is
+shared by any score that rewards institutional regularity, large archives
+being a property of established outlets.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/reliability-official.pdf}
+  \caption{Official-channel share by factuality grade. The score tracks
+    institutional form far better than any measured behaviour.}
+  \label{fig:officialshare}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{0.92\linewidth}{@{}l r r r r r@{}}
+    \toprule
+    Scoring model & Score 2 & Score 3 & Score 4 & Score 5 & $n$ \\
+    \midrule
+    particle-1 (free)        & 12 & 6 & 1 & 1 & 20 \\
+    ernie-5.5-flash (free)   & 8  & 5 & 6 & 1 & 20 \\
+    nemotron-3-ultra (free)  & 5  & 3 & 8 & 3 & 19 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Grade distribution by scoring model. Channels were scored by
+    whichever model was configured, so model and grade are confounded in
+    the stored data.}
+  \label{tab:scoremodel}
+\end{table}
+
+None of this makes the score worthless. Genre -- officialdom, media
+professionalism, aggregator practice -- is genuinely correlated with
+reliability in the world, and a cheap classifier of genre has uses. But
+the instrument as stored invites a stronger reading than it has earned:
+a 1--5 ``factuality'' number, sampled from 25 posts by one of three
+rotating free models, never validated against corroboration (the overlap
+is seven channels), and confounded with the category and official flags
+computed in the same pass. Used as a prior for human review it is
+defensible; used as evidence about a channel's truthfulness it is not.
+
+\subsection{What would make it a measurement}
+
+Three repairs convert the score from genre label to instrument. First,
+populate the overlap: run corroboration signals for all scored channels
+(and rescore signal-covered channels), so validation samples reach
+hundreds rather than seven. Second, measure the measurers: rescore a
+fixed subset of channels with each model and with a human rater, and
+publish inter-rater agreement; the current per-model distributions
+already suggest model effects that a single stored grade hides. Third,
+fill the editorial columns for a calibration subset -- even 100 human
+ratings would anchor the automated scale in a way no behavioural proxy
+can. Until then, the honest label for the stored number is
+\emph{estimated institutional factuality}, with the emphasis on estimated.
+
+So: does the reliability score predict anything? Yes -- official status,
+category, model identity and archive size. Does it predict reliability
+behaviour -- corroboration, sourcing, correction, realised reach? On the
+available evidence, no: every such association is null, the decisive
+overlap contains seven channels, and the editorial rating that was
+supposed to ground the scale is empty for all 885 sources. The score
+currently measures what kind of channel presents itself, in the register
+of a verdict about truth. Renaming the expectation to match the evidence
+costs nothing and would make the number safe to use -- as a prior for
+review, never as a verdict on a claim.

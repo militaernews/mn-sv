@@ -1,0 +1,338 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+
+\begin{document}
+
+\MNTitleBlock{Retrieval over a war corpus}{BM25 and TF-IDF baselines for
+copy-finding in 146{,}531 Telegram posts}{Research paper}{December 2026}
+
+\MNShortTitle{Retrieval over a war corpus}
+
+\begin{MNAbstract}
+The MilitärNews retrieval stack embeds news texts for semantic search, but
+before paying for embeddings it is worth asking what plain lexical methods
+already achieve on this corpus. We index 146{,}531 posts (at least 80
+characters, last 14 days to 13 December 2026; Russian, Ukrainian, English
+and German dominate) and evaluate BM25 and TF-IDF cosine retrieval on 300
+copy clusters: posts whose normalised text is shared by at least two
+channels, where the earliest copy supplies the query and the remaining
+copies are the relevant documents. Copy-finding turns out to be a solved
+problem for lexical search: with a full-text query both methods reach
+Recall@10 of 1.000. The methods separate only when the query is degraded
+to the sort of fragment a user actually types -- the opening sentence, a
+version with every third word removed, or a 50\% random keyword sample --
+where BM25 keeps Recall@10 at 0.97--0.99 and MRR 0.89--0.92 against
+TF-IDF's 0.97--0.98 and 0.85--0.90. Results are uniform across Russian,
+Ukrainian and English queries. The evaluation is deliberately a silver
+standard: verbatim copies are the easiest relevant documents in the
+corpus, so these numbers bound copy-finding performance, not question
+answering. Their practical message is that dense embeddings in this stack
+must justify themselves on paraphrase and question relevance -- the
+tasks lexical search cannot do -- rather than on finding copies, which it
+already does essentially perfectly.
+\end{MNAbstract}
+
+\MNKeywords{information retrieval, BM25, TF-IDF, Telegram corpus,
+evaluation, silver standard, multilingual}
+
+\section{Introduction}
+
+Retrieval-augmented generation has a quiet assumption buried in it: that
+the retriever is the hard part. Systems such as RAG \cite{lewis2020} and
+dense passage retrieval \cite{karpukhin2020} earn their complexity on
+open-domain question answering, where the query is a question and the
+relevant passage merely \emph{discusses} the answer. The MilitärNews
+corpus poses an additional, more mechanical retrieval problem first: its
+posts are copied verbatim between channels on an industrial scale (14{,}402
+multi-channel copy clusters in a 14-day slice alone), so editors and
+agents constantly need to find \emph{the same text} -- other copies,
+earlier copies, copies in other languages' channels. For that problem,
+fifty years of lexical retrieval \cite{robertson2009,salton1988} may
+already be enough, and any embedding infrastructure should have to beat
+it on the harder tasks before it is trusted on the easy ones.
+
+This paper sets the lexical baseline. We index a 14-day slice of the
+Newsmix post corpus and evaluate two strong classical methods, BM25 and
+TF-IDF cosine, at finding copies of a query post. We then degrade the
+queries in four realistic ways and measure where the methods break.
+
+\section{Corpus and index}
+
+The corpus is every Newsmix post of at least 80 characters from the 14
+days to 13 December 2026: 146{,}531 posts, median length 401 characters.
+Languages (as classified at collection) are Russian (72{,}395), Ukrainian
+(35{,}531), English (21{,}132), German (8{,}292), undetermined (3{,}320),
+and a long tail including Persian, Azerbaijani, Turkish and Arabic. The
+index is a word 1--2-gram inverted index capped at 60{,}000 features
+(8{,}349{,}036 non-zero entries; mean document length 66.7 features).
+TF-IDF uses sublinear term frequency and L2-normalised document vectors;
+BM25 uses the standard Okapi form with $k_1 = 1.5$ and $b = 0.75$
+\cite{robertson2009}, precomputed as a scaled sparse matrix so that a
+query is one sparse dot product. Building the index and running all
+300~queries~$\times$~5 variants~$\times$~2 methods took 119.2 seconds
+in total on one machine -- lexical retrieval over this corpus is cheap.
+
+\section{Evaluation design}
+
+Relevance is defined by copying, not by human judgement (a \emph{silver
+standard}). Posts whose normalised text (lowercase, punctuation removed)
+appears in at least two channels form copy clusters; 14{,}402 such
+clusters exist in the slice. We sample 300 clusters of 2--12 posts
+(median size 2), take the earliest post as the query source, and treat
+the remaining copies as relevant, excluding the source document itself
+from ranking. Five query variants probe robustness:
+
+\begin{itemize}
+  \item \textbf{full}: the source text, URLs and mentions stripped,
+        truncated to 800 characters;
+  \item \textbf{opening}: its first sentence (up to 300 characters) --
+        the fragment a user would paste or summarise;
+  \item \textbf{degraded}: the opening with every third word removed;
+  \item \textbf{body}: the second half of the text, for long posts;
+  \item \textbf{kw50}: the opening with a random 50\% of words kept
+        (seeded) -- a keyword-search simulation.
+\end{itemize}
+
+Metrics are Recall@$k$ over the relevant copies, MRR of the first
+relevant copy, and Hit@10. Because the relevant documents are verbatim
+copies, near-ceiling scores are expected for full-text queries; the
+degraded variants exist to create separation.
+
+\section{Results}
+
+Table~\ref{tab:results} and Figures~\ref{fig:recall}--\ref{fig:mrr}
+summarise the outcome. With a full-text query, both methods are perfect
+at Recall@10 (1.000) and near-perfect at MRR (BM25 0.990, TF-IDF 0.997):
+the same text, found. The opening-only query costs TF-IDF more than BM25
+(MRR 0.897 vs 0.917), and the gap widens under degradation. With every
+third word deleted, BM25 holds Recall@10 at 0.987 and MRR at 0.894, while
+TF-IDF falls to 0.975 and 0.849. The 50\% keyword query is the hardest:
+BM25 Recall@10 0.970, MRR 0.887; TF-IDF 0.967 and 0.852. The body-only
+query sits between: both methods find the copies (Recall@10 0.996/0.993)
+without the opening's help.
+
+The differences are small in absolute terms, but they are paired, query by
+query, and therefore testable. Comparing the two methods on the same 300
+queries (percentile bootstrap over queries, Wilcoxon signed-rank), TF-IDF is
+ahead on full-text queries by 0.007 MRR (95\% interval [0.002, 0.013],
+$p=0.046$; better on 4 queries, worse on none), and BM25 is ahead everywhere
+the query loses information: opening queries by 0.020 ([0.009, 0.032],
+$p=0.0004$; better on 20 queries, worse on 2), degraded opening by 0.045
+([0.024, 0.066], $p<0.0001$; 42 against 6) and 50\% keywords by 0.036. The
+body-only variant shows no significant difference ($-0.009$,
+[$-0.020$, 0.001], $p=0.09$). The pattern is not noise: BM25's advantage
+grows as the query degrades, which is what its length normalisation and
+term-frequency saturation are designed to do.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r r r@{}}
+    \toprule
+    Query variant & BM25 R@10 & TF-IDF R@10 & BM25 MRR & TF-IDF MRR \\
+    \midrule
+    full text      & 1.000 & 1.000 & 0.990 & 0.997 \\
+    opening        & 0.990 & 0.980 & 0.917 & 0.897 \\
+    degraded (-33\%) & 0.987 & 0.975 & 0.894 & 0.849 \\
+    body only      & 0.996 & 0.993 & 0.966 & 0.958 \\
+    keywords 50\%  & 0.970 & 0.967 & 0.887 & 0.852 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Copy-finding retrieval on 300 clusters (146{,}531-post index).
+    BM25 is the more robust method once queries degrade; TF-IDF is
+    marginally better ranked on full-text queries.}
+  \label{tab:results}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r r r r r@{}}
+    \toprule
+    Query variant & \multicolumn{3}{c}{BM25} & \multicolumn{3}{c}{TF-IDF} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+                  & R@5 & R@10 & R@20 & R@5 & R@10 & R@20 \\
+    \midrule
+    full text       & 0.994 & 1.000 & 1.000 & 0.994 & 1.000 & 1.000 \\
+    opening         & 0.975 & 0.990 & 0.997 & 0.968 & 0.980 & 0.994 \\
+    degraded ($-33\%$) & 0.972 & 0.987 & 0.993 & 0.939 & 0.975 & 0.988 \\
+    body only       & 0.981 & 0.996 & 0.997 & 0.977 & 0.993 & 0.993 \\
+    keywords 50\%   & 0.961 & 0.970 & 0.980 & 0.931 & 0.967 & 0.980 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Recall at retrieval depths 5, 10 and 20 (300 copy-cluster
+    queries over a 146{,}531-post index). Hit@10 equals Recall@10 in every
+    row: where a relevant copy is in the top 10, it accounts for all of
+    the top-10 recall the metric records --- the shortfall is concentrated
+    in a few queries, not spread across all of them (see text).}
+  \label{tab:depth}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/retrieval-recall10.pdf}
+  \caption{Recall@10 by query variant. Both methods saturate on
+    full-text queries; separation appears under degradation.}
+  \label{fig:recall}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/retrieval-mrr.pdf}
+  \caption{MRR of the first relevant copy. BM25's advantage is a ranking
+    advantage: relevant copies surface earlier even when both methods
+    eventually find them.}
+  \label{fig:mrr}
+\end{figure}
+
+Language does not complicate copy-finding. For full-text queries,
+Russian (116 queries), Ukrainian (74) and English (82) all reach
+Recall@10 of 1.000 under both methods, with MRR between 0.983 and 1.000.
+The shared script and vocabulary of a copy cluster make the task
+language-independent -- which also means this evaluation says nothing
+about cross-language retrieval (a German query for a Russian original),
+where lexical methods fail by construction and embeddings or translation
+must do the work.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{0.92\linewidth}{@{}l r r r r r@{}}
+    \toprule
+    Language (full-text query) & $n$ & BM25 R@10 & BM25 MRR & TF-IDF R@10 & TF-IDF MRR \\
+    \midrule
+    Russian   & 116 & 1.000 & 0.983 & 1.000 & 0.991 \\
+    Ukrainian &  74 & 1.000 & 0.993 & 1.000 & 1.000 \\
+    English   &  82 & 1.000 & 1.000 & 1.000 & 1.000 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Full-text copy retrieval by query language. Recall saturates
+    in all three languages; only the ranking of the first relevant copy
+    (MRR) separates the methods, and only slightly.}
+  \label{tab:bylang}
+\end{table}
+
+\section{Where the failures live, and what retrieval costs}
+
+Two properties of the failure distribution matter more than the headline
+means. First, the failures are concentrated, not diffuse: the median
+Recall@10 is 1.000 for every variant under both methods, so at least half
+of all queries retrieve every relevant copy perfectly even with a
+half-deleted keyword query. The means below 1.000 are dragged down by a
+minority of hard queries -- short clusters, generic openings, posts whose
+vocabulary is mostly function words -- not by a uniform shortfall. A
+system that fixes the tail (for example by falling back to a wider query
+or a larger candidate depth when the first results look weak) would close
+most of the remaining gap; a system that treats the mean as typical would
+misjudge both methods.
+
+Second, depth buys back a measurable part of the hardest variant. At
+keywords-50\%, raising the retrieval depth from 5 to 20 lifts BM25 recall
+from 0.961 to 0.980 and TF-IDF from 0.931 to 0.980
+(Table~\ref{tab:depth}); between depth 10 and 20 alone, about one relevant
+copy in a hundred is recovered. But the ranking metrics say the binding
+constraint is not depth: under full-text queries both methods are already
+at ceiling, and under degradation BM25's advantage shows up in MRR
+(0.887--0.917) more than in Recall@10 -- relevant copies surface
+\emph{earlier}, not merely eventually. For an editor-facing tool that
+shows the top few hits, that ranking advantage is the one that matters;
+for a recall-oriented pipeline that re-ranks or filters a candidate set,
+depth 20 costs little and recovers the tail.
+
+The cost side is one line long. Indexing 146{,}531 posts into a
+60{,}000-feature 1--2-gram index and answering all 3{,}000 evaluation
+queries (300 clusters $\times$ 5 variants $\times$ 2 methods) took 119.2
+seconds wall-clock on a single machine, with no embedding model, no GPU
+and no network service in the loop. Lexical copy-finding at corpus scale
+is therefore not an engineering trade-off at all: the baseline is cheap,
+deterministic and already at ceiling on the task it defines. Whatever
+dense retrieval adds in this stack must be justified on the tasks lexical
+methods cannot do -- paraphrase, questions, cross-language matches --
+which is exactly where the missing gold set (next section) is needed.
+
+\section{What this evaluation cannot show}
+
+The silver standard is the limitation. Relevant documents here are
+verbatim copies, the easiest positives in information retrieval; a
+paraphrased report of the same event, a translation, or a post that
+merely shares a topic would be ranked by entirely different evidence.
+Three gaps follow. First, \emph{semantic relevance} -- the RAG case,
+where a question must retrieve posts that discuss rather than repeat the
+answer -- needs a human-judged gold set, which this corpus does not yet
+have. Second, \emph{chunking}: the production stack splits long texts
+into overlapping chunks before embedding, while this evaluation indexes
+whole posts; for multi-topic long posts, chunk retrieval would trade
+Recall@10 for precision at the passage level. Third, \emph{near-copies}:
+edited copies whose word sequence changes fall outside the exact
+clusters used here, although the degraded-query variants simulate their
+retrieval difficulty from the query side.
+
+Within copy-finding, however, the conclusion is firm. Lexical retrieval
+is not the bottleneck of this stack: BM25 over an unweighted word index
+finds nine of ten relevant copies from a half-deleted keyword query and
+all of them from a pasted text. Engineering effort is better spent on
+the gold-set evaluation of semantic retrieval, and on cross-language
+matching, than on replacing the lexical baseline it has not yet beaten.
+
+\section{The production retriever and the missing gold set}
+
+The deployed stack retrieves differently from the baselines measured
+here. The \texttt{mn-rag} service chunks news texts with overlap,
+embeds the chunks with a locally hosted embedding model, and searches
+them by vector similarity in Qdrant; documents handed in over HTTP join
+the same collection. That design targets the semantic case -- relevant
+passages that discuss rather than repeat -- and it is the right design
+for question answering. But this evaluation sets the bar it must clear:
+on copy-finding, a BM25 index that builds in minutes and needs no
+embedding model is already at ceiling, so a dense pipeline that cannot
+find verbatim copies at the same rate would be a regression, and one
+that merely matches BM25 has so far bought nothing measurable.
+
+What is missing, on both sides, is a gold set for the semantic case: a
+few hundred questions over this corpus with human-judged relevant posts,
+stratified by language and by whether the answer is a copy, a paraphrase
+or a translation. The silver-standard machinery of this paper supplies
+the copy stratum for free; the remaining strata need editors. Until that
+set exists, the correct engineering posture is hybrid by default -- BM25
+for exact and near-exact matching, dense retrieval for paraphrase --
+with the lexical baseline kept in the evaluation loop whenever the
+embedding model or chunking changes.
+
+\section{Conclusion}
+
+Over 146{,}531 multilingual war-news posts, BM25 and TF-IDF both recover
+verbatim copies essentially perfectly from full-text queries (Recall@10
+1.000), and BM25 degrades more gracefully under realistic query damage
+(MRR 0.89 vs 0.85 at 50\% keywords). Copy-finding -- the retrieval task
+this corpus poses most often -- is solved by classical methods. Dense
+embeddings remain necessary only where lexical evidence runs out:
+paraphrase, questions, and translation across the corpus's languages.
+The honest next measurement is a human-judged gold set for those tasks;
+until it exists, every semantic-retrieval claim on this corpus is
+unmeasured, while the lexical baseline stands at ceiling.
+
+\begin{thebibliography}{9}
+
+\bibitem{robertson2009}
+Robertson, S.\ \& Zaragoza, H.\ (2009).
+The probabilistic relevance framework: BM25 and beyond.
+\emph{Foundations and Trends in Information Retrieval}, 3(4), 333--389.
+
+\bibitem{salton1988}
+Salton, G.\ \& Buckley, C.\ (1988).
+Term-weighting approaches in automatic text retrieval.
+\emph{Information Processing \& Management}, 24(5), 513--523.
+
+\bibitem{lewis2020}
+Lewis, P., Perez, E., Piktus, A., et al.\ (2020).
+Retrieval-augmented generation for knowledge-intensive NLP tasks.
+\emph{Advances in Neural Information Processing Systems}, 33.
+
+\bibitem{karpukhin2020}
+Karpukhin, V., O\c{g}uz, B., Min, S., et al.\ (2020).
+Dense passage retrieval for open-domain question answering.
+In \emph{Proceedings of EMNLP 2020}.
+
+\end{thebibliography}
+
+\end{document}

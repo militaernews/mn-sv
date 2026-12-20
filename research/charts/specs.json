@@ -1,0 +1,445 @@
+[
+	[
+		"newsmix-media",
+		{
+			"title": "Engagement readings by media kind",
+			"subtitle": "Production corpus, December 2026 - thousands of readings",
+			"paper": "Newsmix",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["Image", "Text", "Video", "Unknown", "GIF"],
+			"series": [
+				{
+					"name": "readings (thousands)",
+					"values": [2190, 1574, 1415, 412, 21]
+				}
+			]
+		}
+	],
+	[
+		"fakenews-lifetimes",
+		{
+			"title": "Lifetime of a copy cluster",
+			"subtitle": "Texts shared by at least three channels, 30 days to 13 December 2026",
+			"paper": "How false news spreads",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["p25", "p50", "p90"],
+			"series": [
+				{
+					"name": "hours from first to last copy",
+					"values": [0.78, 4.6, 36.6]
+				}
+			]
+		}
+	],
+	[
+		"fakenews-languages",
+		{
+			"title": "Shared texts by language",
+			"subtitle": "Texts copied by three or more channels, each counted once",
+			"paper": "How false news spreads",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["ru", "uk", "en", "de", "und"],
+			"series": [
+				{
+					"name": "texts",
+					"values": [1156, 405, 227, 75, 41]
+				}
+			]
+		}
+	],
+	[
+		"fakenews-flows",
+		{
+			"title": "Citations between filed region groups",
+			"subtitle": "Weighted t.me citations; the 381 unfiled-pair citations are not shown",
+			"paper": "How false news spreads",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["RU-RU", "UA-UA", "UA-RU", "RU-UA"],
+			"series": [
+				{
+					"name": "weighted citations",
+					"values": [11, 7, 1, 0]
+				}
+			]
+		}
+	],
+	[
+		"mnchat-bank",
+		{
+			"title": "The question bank by topic",
+			"subtitle": "170 questions, one exam for the user and each persona",
+			"paper": "MNChat",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["Putin", "Ukraine", "USA", "Trump", "China", "Germany", "EU", "Parties"],
+			"series": [
+				{
+					"name": "questions",
+					"values": [20, 22, 20, 20, 20, 21, 20, 27]
+				}
+			]
+		}
+	],
+	[
+		"mnchat-overall",
+		{
+			"title": "Overall exam scores",
+			"subtitle": "Mock run with canned answers; the user reference is 100 by definition",
+			"paper": "MNChat",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["User", "Klara", "Rüdiger"],
+			"series": [
+				{
+					"name": "score (percent)",
+					"values": [100, 75, 21]
+				}
+			]
+		}
+	],
+	[
+		"mnchat-topics",
+		{
+			"title": "Agreement with the user reference by topic",
+			"subtitle": "Mock run, percent",
+			"paper": "MNChat",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["Putin", "Ukraine", "USA", "Trump", "China", "Germany", "EU", "Parties"],
+			"series": [
+				{
+					"name": "Klara",
+					"values": [78, 73, 70, 82, 66, 85, 74, 74]
+				},
+				{
+					"name": "Rüdiger",
+					"values": [19, 19, 26, 18, 25, 26, 22, 16]
+				}
+			]
+		}
+	],
+	[
+		"mnchat-fidelity",
+		{
+			"title": "Persona fidelity of the mock models",
+			"subtitle": "Weighted from style, role, length and language (mock run)",
+			"paper": "MNChat",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["flink", "geschwätzig", "roboter"],
+			"series": [
+				{
+					"name": "fidelity (0-100)",
+					"values": [77, 73, 22]
+				}
+			]
+		}
+	],
+	[
+		"framing-volume",
+		{
+			"title": "Stored posts per year",
+			"subtitle": "2020 starts in August, 2026 stops on 12 December",
+			"paper": "What a news channel highlights",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+			"series": [
+				{
+					"name": "posts",
+					"values": [365, 1261, 2464, 3121, 5875, 6463, 5960]
+				}
+			]
+		}
+	],
+	[
+		"framing-prevalence",
+		{
+			"title": "Markers in the German posts",
+			"subtitle": "Share of the 24,929 German posts",
+			"paper": "What a news channel highlights",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": [
+				"flag lead",
+				"emoji lead",
+				"mention",
+				"hashtag",
+				"!",
+				"quote",
+				"source",
+				"hedge",
+				"CTA"
+			],
+			"series": [
+				{
+					"name": "percent of posts",
+					"values": [88.0, 93.6, 82.6, 81.9, 42.9, 32.3, 23.2, 18.4, 9.1]
+				}
+			]
+		}
+	],
+	[
+		"framing-drift",
+		{
+			"title": "The channel's register per year",
+			"subtitle": "Share of German posts with the marker; 2020 and 2026 are partial years",
+			"paper": "What a news channel highlights",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "line",
+			"orientation": "landscape",
+			"labels": ["2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+			"series": [
+				{
+					"name": "exclamation",
+					"values": [1.4, 2.1, 2.2, 4.9, 20.6, 82.2, 69.3]
+				},
+				{
+					"name": "mention",
+					"values": [98.3, 98.8, 94.3, 92.1, 87.6, 79.4, 67.1]
+				},
+				{
+					"name": "hashtag",
+					"values": [99.4, 98.6, 93.1, 90.7, 85.3, 79.5, 67.5]
+				},
+				{
+					"name": "hedging",
+					"values": [10.0, 13.6, 17.9, 13.2, 14.1, 19.9, 28.1]
+				}
+			]
+		}
+	],
+	[
+		"framing-forward-length",
+		{
+			"title": "Forward rate by post length",
+			"subtitle": "Median forwards per view, German posts",
+			"paper": "What a news channel highlights",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["<150", "150-300", "300-500", "500-800", "800+"],
+			"series": [
+				{
+					"name": "forwards per view",
+					"values": [0.29, 0.29, 0.33, 0.35, 0.38]
+				}
+			]
+		}
+	],
+	[
+		"framing-lag",
+		{
+			"title": "Group activity follows the channel",
+			"subtitle": "Pearson correlation of hourly volumes, by lag in hours",
+			"paper": "What a news channel highlights",
+			"watermark": "MILITÄRNEWS",
+			"theme": "light",
+			"type": "line",
+			"orientation": "landscape",
+			"labels": ["-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"],
+			"series": [
+				{
+					"name": "r",
+					"values": [0.099, 0.161, 0.258, 0.333, 0.346, 0.291, 0.196, 0.143, 0.096, 0.035]
+				}
+			]
+		}
+	],
+	[
+		"zombie-viewratio",
+		{
+			"title": "Median views as a share of subscribers",
+			"subtitle": "637 active channels, last 30 days to 13 December 2026",
+			"paper": "Zombie audiences",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["p5", "p10", "p25", "p50", "p75", "p90", "p95"],
+			"series": [
+				{
+					"name": "median 24h views, % of subscribers",
+					"values": [1.85, 2.74, 5.04, 9.61, 16.35, 25.37, 33.32]
+				}
+			]
+		}
+	],
+	[
+		"zombie-buckets",
+		{
+			"title": "The audience gap by channel size",
+			"subtitle": "Median 24h views as % of subscribers, by subscriber bucket",
+			"paper": "Zombie audiences",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["1-10k", "10-50k", "50-200k", "200k-1M", "1M+"],
+			"series": [
+				{
+					"name": "% of subscribers",
+					"values": [9.75, 8.01, 9.28, 13.2, 11.55]
+				}
+			]
+		}
+	],
+	[
+		"zombie-participation",
+		{
+			"title": "Who writes in MNChat",
+			"subtitle": "Share of 89,058 messages by author group, 9 Sep - 13 Dec 2026",
+			"paper": "Zombie audiences",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["top 1%", "next 9%", "bottom 90%"],
+			"series": [
+				{
+					"name": "% of messages",
+					"values": [62.8, 30.4, 6.9]
+				}
+			]
+		}
+	],
+	[
+		"media-thresholds",
+		{
+			"title": "Near-duplicate images by hash distance",
+			"subtitle": "1,577 Viz photos, 30 Sep - 13 Dec 2026; items with a neighbour within the distance",
+			"paper": "Same photo, different caption",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["<=6 bits", "<=8 bits", "<=10 bits"],
+			"series": [
+				{
+					"name": "items in near-duplicate range",
+					"values": [25, 72, 156]
+				}
+			]
+		}
+	],
+	[
+		"retrieval-recall10",
+		{
+			"title": "Recall@10 by query kind",
+			"subtitle": "146,531 posts; 300 copy-cluster queries; silver-standard relevance",
+			"paper": "Retrieval over a war corpus",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["full", "opening", "degraded", "body", "kw 50%"],
+			"series": [
+				{
+					"name": "BM25",
+					"values": [100.0, 99.0, 98.7, 99.6, 97.0]
+				},
+				{
+					"name": "TF-IDF cosine",
+					"values": [100.0, 98.0, 97.5, 99.3, 96.7]
+				}
+			]
+		}
+	],
+	[
+		"retrieval-mrr",
+		{
+			"title": "MRR by query kind",
+			"subtitle": "Mean reciprocal rank of the first relevant copy",
+			"paper": "Retrieval over a war corpus",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["full", "opening", "degraded", "body", "kw 50%"],
+			"series": [
+				{
+					"name": "BM25",
+					"values": [0.99, 0.917, 0.894, 0.966, 0.887]
+				},
+				{
+					"name": "TF-IDF cosine",
+					"values": [0.997, 0.897, 0.849, 0.958, 0.852]
+				}
+			]
+		}
+	],
+	[
+		"collector-coverage",
+		{
+			"title": "From catalogue to coverage",
+			"subtitle": "885 assigned sources; posts to 13 December 2026",
+			"paper": "The collector's blind spots",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["catalogue", "wanted now", "posts ever", "posted <30d"],
+			"series": [
+				{
+					"name": "sources",
+					"values": [885, 394, 856, 746]
+				}
+			]
+		}
+	],
+	[
+		"reliability-official",
+		{
+			"title": "Official channels by factuality score",
+			"subtitle": "59 scored channels, 25 posts sampled each",
+			"paper": "Does the reliability score predict anything?",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["score 2", "score 3", "score 4", "score 5"],
+			"series": [
+				{
+					"name": "% official",
+					"values": [8.0, 14.3, 33.3, 100.0]
+				}
+			]
+		}
+	],
+	[
+		"reliability-distribution",
+		{
+			"title": "Factuality scores in the corpus",
+			"subtitle": "59 of 885 sources carry a score (6.7%)",
+			"paper": "Does the reliability score predict anything?",
+			"theme": "light",
+			"type": "bar",
+			"orientation": "landscape",
+			"labels": ["score 2", "score 3", "score 4", "score 5"],
+			"series": [
+				{
+					"name": "channels",
+					"values": [25, 14, 15, 5]
+				}
+			]
+		}
+	]
+]

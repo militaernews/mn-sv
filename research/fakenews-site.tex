@@ -1,0 +1,1372 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\begin{document}
+
+\MNTitleBlock{Verifying the claim}{Following claims, pictures and scores through the Newsmix and Viz corpora}{Research paper}{December 2026}
+
+\MNShortTitle{Following claims, pictures and scores through the Newsmix}
+
+\begin{MNAbstract}
+How do false and distorted claims move through Telegram, and what can the corpus actually measure? Following the matter of a claim, the copy network shows 2,085 verbatim texts shared by at least three channels in 30 days -- median lifetime 4.2 hours, at most 39 channels, never across languages -- while a label-permutation test finds cross-camp citation nearly absent (1 edge against 4.9 expected, p=0.014). The picture trail is bounded by the hash archive: no two of 33,625 indexed items share a hash, and near-duplicate clusters only cross channels at loose thresholds where template relatives dominate. Auditing the corpus's automated factuality score, it predicts institutional form (AUC 0.80, 95\% interval [0.64, 0.93]) and no measured audience behaviour; the editorial rating columns are empty for all 885 sources. The corpus shows how claims move and what kind of channel presents itself -- it cannot by itself decide whether a claim is false.
+\end{MNAbstract}
+
+\clearpage
+\section{Introduction}
+
+``Fake news'' is a bag of different things -- a contested term, as the
+literature that studies it notes~\cite{lazer,pennycook,zhou}. A fabricated story, a true photo
+under a false caption, a real quote cut in half, a satire taken seriously, an
+old video recycled as today's -- all travel under the same label, and they
+spread by different mechanisms, and falsehoods tend to spread faster and
+further than true reports~\cite{vosoughi}. Exposure and sharing are also
+different mechanisms: platforms show people more of what they already agree
+with, while sharing is driven by attention, identity and emotion as much as
+by belief~\cite{bakshy,grinberg,guess,allcott,pennycook2020}. A system that observes channels can measure
+the \emph{movement} of all of them in the same way, and that is the contribution
+this paper leans on: not a verdict about any single post, but the shape of the
+network through which posts move.
+
+The material comes from the MilitärNews corpus of public Telegram channels,
+concentrated on the Russia/Ukraine war but multilingual and worldwide. The
+observations below are aggregate measurements from the production database on
+13 December 2026, and each figure is labelled with what it actually counts.
+
+The paper makes three contributions. It gives a taxonomy of the phenomena
+and the two axes -- intent and provenance -- that a corpus can actually
+observe (Section~2); it measures the mechanisms of spread in the production
+corpus: verbatim copying and its time scale, between-camp citation, media
+recycling, corrections and deletions, and advertising amplification
+(Section~3); and it models the life of a claim as a cycle of seeding,
+growing, harvesting, mutation and decay, traced on three concrete reports and
+checked against the measured record (Sections~4 and~5). It closes with where
+the tool stack helps, where it cannot, and the ethics and reproducibility of
+the data (Sections~6--9).
+
+\section{Background}
+
+\subsection{A taxonomy of ``fake news''}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Kind & Description and example \\
+\midrule
+Fabrication & A story with no basis. Needs a source and a plausible form. \\
+Distortion & A true event exaggerated, decontextualised or given a wrong
+number. \\
+Misattribution & Real material assigned to another place, time or author --
+old footage as new, another country's explosion. \\
+Manipulation & Edited images, spliced audio, forged screenshots. \\
+Recycling & A real item reused for an unrelated later event. \\
+Satire & Humour read as news, usually by the audience, not the author. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Two axes matter for spread. \emph{Intent} separates misinformation (false,
+no intent) from disinformation (false, deliberate) from malinformation (true
+but harmful) -- the distinction Wardle and Derakhshan systematise as
+\emph{information disorder}~\cite{wardle}. \emph{Provenance} separates items that carry their true origin
+(a forwarded official statement) from items whose origin is hidden. Only the
+second axis is directly observable from the outside; the first is inferred.
+
+\subsection{Why Telegram}
+
+\begin{itemize}
+  \item \textbf{Forwarding} is a first-class action, and the forward header
+        carries the origin channel -- a rare, honest piece of provenance in
+        social media.
+  \item \textbf{Channels are broadcast feeds}: one author, many readers, no
+        recommendation feed -- the network of republication is the main
+        distribution mechanism, so it is also the main thing to measure.
+  \item \textbf{Public channels are readable} without an account, which
+        makes a corpus like this legally and ethically buildable.
+  \item \textbf{The audience is multilingual}: a single event appears in
+        Russian, Ukrainian, English and German within hours, so a claim can
+        cross a language border as well as a channel border.
+  \item \textbf{It is studied}: Telegram has been analysed as a
+        misinformation ecosystem~\cite{misinfotele}, the pro- and
+        anti-Kremlin sides of the Ukraine war have been collected and
+        compared~\cite{battlefield}, multilingual media flows between Russian
+        outlets and Telegram have been traced~\cite{hanley}, and forwarding
+        has been shown to shape conspiratorial communities into distinct
+        spheres~\cite{spheres}. The information war over Ukraine has been
+        described across state, media and civil-society actors
+        \cite{golovchenko}, computational propaganda as a general phenomenon
+        \cite{woolley}, and deplatforming as the reason extreme communities
+        migrate to Telegram \cite{rogers,urman}.
+\end{itemize}
+
+\subsection{The observable record}
+
+The corpus at the time of writing (16 December 2026; the record grows daily
+with the running backfill, so every table in this paper is a snapshot):
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Tracked channels & 885 in the registry; 111 marked active \\
+Filed by region & 80 channels: UA 25, RU 15, AZ 5, SY 5, IR 4, CN 3, IL 3,
+ZA 3, TR 2 and a long tail \\
+Collected post texts & 9,824,003 from 2015-10-30 to 2026-12-15 \\
+Languages & ru 3,871,839; uk 2,750,834; und 921,688; en 847,848; de 772,717;
+fa 186,675; az 113,501; tr 84,741 \\
+Engagement readings & 11.1 million: image 4.26 M, text 3.68 M, video 2.91 M,
+unknown 0.41 M, GIF 38 k \\
+Channel profiles & 873 channels crawled (average subscriber count in the
+six figures) \\
+Citation graph & 205 weighted edges, 402 citations \\
+Corroboration signals & 88 channels, 15,332 posts, 2,422 corroborated, 1,347
+sourced \\
+Observed corrections & 538 edits and 59 deletions \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+That is a large textual record with a modest channel panel -- the right shape
+for studying mechanisms, not for estimating global prevalence.
+
+\section{Mechanisms, with measurements}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.55cm, every node/.style={font=\scriptsize}]
+  \node[mnbox] (src) {Source post};
+  \node[mnbox, right=of src] (fwd) {Forwarders};
+  \node[mnboxalt, right=of fwd] (copy) {Copy channels};
+  \node[mnbox, right=of copy] (aud) {New audiences};
+  \node[mnbox, below=0.8cm of aud] (re) {Re-captioning, translation};
+  \node[mnboxalt, left=of re] (img) {Media recycling};
+  \node[mnbox, left=of img] (fact) {Correction, deletion};
+  \draw[mnarrow] (src) -- (fwd);
+  \draw[mnarrow] (fwd) -- (copy);
+  \draw[mnarrow] (copy) -- (aud);
+  \draw[mnarrow] (aud) -- (re);
+  \draw[mnarrow] (re) -- (img);
+  \draw[mnarrow] (img) -- (fact);
+  \draw[mnarrow, dashed] (fact) -- node[mnlabel, above]{rarely observed} (src);
+\end{tikzpicture}
+\caption{The propagation loop. The observable steps are the copies and the
+media reuse; the correction step at the end is the least observed one.}
+\label{fig:loop}
+\end{figure}
+
+The loop is a model, not a law: rumour spread has been modelled as contagion
+\cite{tomberg} and as a race between diffusions, and empirical studies of
+homophilous communities find that they amplify what fits~\cite{delvicario,cinelli}.
+The measurements below are what this corpus can say about the loop's steps.
+
+\subsection{Verbatim copying: the copy-paste network}
+
+Over the last 30 days before 16 December 2026, the corpus contains 255{,}163
+distinct texts longer than 80 characters. 28{,}732 of them appear in at least
+two channels and 2{,}085 in at least three (9{,}527 posts). For the latter:
+
+\begin{itemize}
+  \item the median time between the first and the last copy is about
+        \textbf{4.2 hours} (249 minutes); a quarter finish within 38 minutes,
+        and the slowest tenth take more than 33 hours;
+  \item the average text reaches 4.2 channels, the most-copied one 39;
+  \item not a single cluster mixes languages: identical text is copied
+        verbatim, so a translation is a different text and a different
+        cluster -- the copy network undercounts cross-language spread by
+        construction.
+\end{itemize}
+
+
+
+The Russian-language copy network is nearly three times as large as the
+Ukrainian one in this panel, which reflects the channel mix as much as the
+ecosystem: the panel is a sample, not a census.
+
+\subsection{Cross-channel citation is nearly absent between the two sides}
+
+The citation graph (edges from a channel's \texttt{t.me} mentions to the
+mentioned channel) shows, among the filed channels:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Flow & Edges & Citations \\
+\midrule
+Other / unfiled pairs & 85 & 187 \\
+UA citing UA & 67 & 97 \\
+RU citing RU & 52 & 117 \\
+UA citing RU & 1 & 1 \\
+RU citing UA & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The table is the whole weighted citation graph on 16 December 2026, grouped
+by the first-token filing of both ends. Within-camp citation is substantial
+(119 edges); across camps it is one edge, from a UA-filed to an RU-filed
+channel, and none the other way. To ask whether that is more than chance, we
+take the 11 filed UA/RU channels that actually appear in the graph and
+permute their camp labels (6 UA, 5 RU) across 10{,}000 permutations, keeping
+the observed edge structure: exchangeable labels give 4.9 cross-camp edges on
+average, and the observed 1 or fewer occurs in 1.4\% of permutations
+($p=0.014$). With 11 channels this is a small test, but the homophily it
+measures is large: the camps cite inside themselves far more than their
+shared activity would predict.
+
+
+Channels cite within their own camp and almost never across it. The
+hubs are channels with an outsized quoting role: at the time of writing the
+most cited ones are Рыбарь (38 weighted citations), Caliber (18) and
+БУТУСОВ ПЛЮС (13), and the most citing ones CensorNet (39), Зангезурская
+Автономная Республика (39) and Syrenka (38). That is a
+structural observation about the \emph{network}, not about truth: it means
+claims are repeated inside a bubble and rarely relayed across the language or
+region border by explicit mention. Cross-border spread, where it happens, must
+therefore go through other paths -- forwarding without citation, translation,
+or screenshots -- which is exactly why media provenance matters.
+
+\subsection{Media recycling}
+
+Recycled media is the classic vector of misattribution: an old explosion, a
+different city, a different year. Viz embeds every collected picture and video
+with CLIP~\cite{clip} and indexes the vectors in Qdrant, so a re-used image can be found
+by similarity even after resizing, recompression or a new caption -- the
+problem classic image forensics and perceptual hashing each solve from
+another side~\cite{farid,zauner}. Each hit
+carries its sightings -- the earliest indexed post and the later reposts --
+which turns ``this picture looks familiar'' into an ordered list of dates and
+channels. In the engagement record, images dominate: 2.19 million image
+readings against 1.57 million text posts and 1.41 million videos.
+
+The perceptual-hash archive lets the claim be checked at the bit level
+instead of trusted. Of the 1{,}577 indexed items that carry a 64-bit difference
+hash, \emph{none} shares its hash with another item: at Hamming distance zero
+there is not a single multi-item cluster, so exact media never cross a
+channel in this archive. Grouping items by distance makes the same point with
+a threshold curve: at distance 4 there are 7 clusters and none crosses a
+channel; at 8, 26 clusters of which 2 cross; at 10, 37 and 6; at 14, 56 and
+16. In the same clusters the share of groups whose members all carry one
+caption rises with the threshold (1 of 26 at distance 8, 11 of 56 at 14).
+Loose thresholds therefore group template relatives -- the same stock
+graphic, the same meme layout -- rather than copies, exactly as the caption
+drift analysis suggested. Reverse search remains the right tool for
+\emph{finding} a re-used picture, but its output at a loose threshold is a
+candidate list, not a chain of custody.
+
+\subsection{Corrections and deletions: the visible tip}
+
+The system observed 538 edits and 59 deletions -- but the edit number needs
+reading before it is used: 519 of the 538 belong to a single automated price
+ticker (Топор. Экономика.), which rewrites the same message several times a
+minute. Only 19 edits across all other channels are genuine content changes,
+and a handful of those are live tickers as well. The interesting record is
+therefore tiny but exact: the original text is preserved next to the
+replacement, so a claim can be followed from its first version to the
+correction -- the one thing the correction literature says matters most
+\cite{nyhan,lewandowsky,walter}.
+
+Deletions are the same story from the other side. Among the recent ones are a
+post by Disclose.tv about an alleged Chinese spy (preserved text) and two
+messages of МИД России. Both numbers are lower bounds: a deletion is only
+recorded if the collector sees it, and Telegram keeps no public tombstone.
+
+\subsection{Corroboration and sourcing signals}
+
+The signal job compares recent posts pairwise and counts, per channel, how
+many posts have a near-twin elsewhere (corroborated) and how many look like a
+repost of another channel's report (sourced). In the current window: 86
+channels with 11,914 posts, 1,858 corroborated and 739 sourced. These are
+descriptive counts, not verdicts -- a corroborated post may be true and
+widely reported, or false and widely copied. Platforms and studies that track
+claims across networks face the same distinction between spread and
+verification~\cite{hoaxy,zubiaga}. They are the raw material for
+distinguishing the two with a human in the loop.
+
+\subsection{Amplification advertising}
+
+Not every copy network is news. Among the most copied texts of the last 30
+days are channel advertisements -- lists of ``best channels'', a media
+network's self-promotion, and a message claiming the reader was mentioned by
+an administrator and offering ``VIP access''. Several of these appear in 19
+channels within roughly 7--12 hours. This is paid or coordinated amplification
+in its plainest form, and it is worth keeping in the corpus precisely because
+it pollutes naive ``virality'' measures.
+
+\section{Casebook: traceable copy clusters}
+
+The following clusters were the most copied texts of the 30 days before
+13 December 2026. \emph{First channel} is the earliest appearance in the
+corpus, \emph{reach} is the combined subscriber count of the channels that
+copied the text (from the crawled profiles), and every row can be
+reconstructed from the database with the queries in Section~\ref{chap:repro}.
+The descriptions are neutral: a cluster shows that a text was copied, not
+whether it is true.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrr>{\raggedright\arraybackslash}p{2.6cm}rr@{}}
+\toprule
+\# & Gist of the copied text & Ch. & Posts & First channel & Span & Reach \\
+\midrule
+1 & A Russian-language claim that Ukrainian services put a channel on a
+hostile list & 37 & 50 & На самом деле в Донецке & 22 d & 5.0 M \\
+2 & A recommendation of channels for following the war & 23 & 32 &
+Оперативный простор & 24 d & 1.3 M \\
+3 & A Ukrainian-language post praising an SBU operation & 18 & 18 &
+Zelenskiy / Official (official) & 2.8 h & 4.5 M \\
+4 & A Russian-language post on a decorated veteran and deputy & 16 & 16 &
+Неофициальный Безсонов & 50 h & 5.2 M \\
+5 & A drone-warfare post from a drone center & 14 & 14 & Центр «РУБИКОН» &
+72 h & 2.2 M \\
+6 & The Ukrainian General Staff's message to the Russian one & 14 & 14 &
+Генеральний штаб ЗСУ (official) & 5.9 h & 3.6 M \\
+7 & ``ONLY THE TRUTH'' channel promotion & 19 & 19 & ЗАПОРОЖСКИЙ ФРОНТ &
+12 h & 1.2 M \\
+8 & ``BEST CHANNELS 2026'' channel promotion & 19 & 19 & РАСЩЕПИЛО &
+7.5 h & 1.2 M \\
+9 & ``MEDIA NETWORK'' channel promotion & 19 & 19 & На самом деле в Запорожье
+& 3.2 h & 1.2 M \\
+10 & A ``VIP access'' message claiming an admin mentioned the reader & 14 & 19
+& ЧТО ТВОРИТСЯ ? & 5.3 d & 1.6 M \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Five readings follow.
+
+\paragraph{Early is not necessarily fast.} The most copied text (row 1) took
+22 days to reach its 37 channels, while a row with fewer channels (row 9)
+finished in three hours. ``Virality'' is not one number: there is a fast,
+synchronised mode and a slow, persistent one.
+
+\paragraph{Official channels are the source of some clusters.} Rows 3 and 6
+start in the official channels of the Ukrainian presidency and General Staff.
+Copying an official statement is normal news distribution -- the same
+mechanism that carries a scam (row 10). The mechanism is neutral; the content
+is not.
+
+\paragraph{Advertising networks look like news networks.} Rows 7--9 are pure
+channel promos, each copied into 19 channels within a working day, with a
+combined reach above a million subscribers. Any ``virality'' ranking that
+does not filter them is measuring advertising.
+
+\paragraph{A scam persists.} Row 10, the ``VIP access'' message, was copied
+for more than five days -- the slowest cluster in the table despite being the
+least news-like.
+
+\paragraph{Reach is not audience.} The reach column sums subscriber counts;
+subscribers overlap heavily, so it is an upper bound on unique people, useful
+for ranking clusters, not for estimating how many people read anything.
+
+\subsection{Two clusters, annotated}
+
+\paragraph{A fast, sourced cluster (row 3 of the casebook).} The Ukrainian
+presidency's official channel published a post praising an SBU operation at
+07:16 on 23 November 2026. Within 2.8 hours the same text had appeared in 18
+channels whose combined subscriber count is about 4.5 million. This is the
+healthy shape of news distribution: one authoritative source, many
+redistributors, no rewriting. A provenance trail here is short and clean --
+the origin is the official post, and every copy points back to it.
+
+\paragraph{A slow, unattributed cluster (row 1).} A post claiming that
+Ukrainian services had put a channel on a hostile list first appeared at
+03:00 on 20 November 2026 in one channel, and copies kept appearing for 22
+days, reaching 37 channels and about 5.0 million combined subscribers. Nobody
+in the cluster is an obvious origin, the claim is about intentions rather
+than events, and there is nothing to verify inside the text -- the ideal
+shape for a claim that lives on repetition. The corpus cannot decide whether
+it is true; it can show that its life is 22 days long and that it was never
+corrected in the observed record.
+
+\paragraph{The lesson.} The same measurement machinery describes both -- and
+the difference between them is not the speed or the size but the presence of
+an attributable origin.
+
+\section{Seeding, spreading, harvesting: three reports traced}
+
+A field is a better model of a misinformation cycle than a line, because the
+order matters: first someone \emph{sows} (the seed), then the field
+\emph{grows} (the spread), then someone \emph{harvests} (attention, money,
+influence, subscribers), while the \emph{matter} mutates on the way and pests
+feed on the same field. Only the middle of that cycle is observable from
+outside a channel network: the corpus sees the seed as the earliest copy,
+the spread as later copies, the mutations as distinct variants, and almost
+nothing of the harvest or of who finally eats the crop.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.55cm, every node/.style={font=\scriptsize}]
+  \node[mnbox] (seed) {Seed\\\tiny first publication};
+  \node[mnboxalt, right=of seed] (grow) {Grow\\\tiny copies, forwards};
+  \node[mnboxalt, right=of grow] (harvest) {Harvest\\\tiny attention, money, influence};
+  \node[mnbox, right=of harvest] (matter) {Matter\\\tiny variants, edits};
+  \node[mnbox, right=of matter] (decay) {Decay\\\tiny correction, silence};
+  \draw[mnarrow] (seed) -- (grow);
+  \draw[mnarrow] (grow) -- (harvest);
+  \draw[mnarrow] (harvest) -- (matter);
+  \draw[mnarrow] (matter) -- (decay);
+  \draw[mnarrow, dashed] (decay.south) -- ++(0,-0.45) node[mnlabel, below]{replanted, rarely corrected} -- ++(-8.2,0) -| (seed.south);
+\end{tikzpicture}
+\caption{The cycle as a field. Seeding comes first, the harvest is the payoff that motivates the sowing, and the matter keeps mutating while it grows. The dashed return is the rare observed correction.}
+\label{fig:lifecycle}
+\end{figure}
+
+\subsection{What proves each stage}
+
+The analogy is only worth something if each stage can be tied to evidence
+instead of metaphor. The table names the operational definition used here,
+the measured trace that demonstrates the stage in this corpus, and the
+literature that models the underlying process.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+Stage & Definition here & Evidence in this corpus & Modelled in \\
+\midrule
+Seed & Earliest observed copy of a text & A: six mirror channels within 102 s; B: official channel first, copied 36 s later & source detection~\cite{shahzaman,pinto} \\
+Grow & Later copies and forwards & 1{,}907 texts in $\geq3$ channels; lifetime 47 min / 4.6 h / 36.6 h at p25/p50/p90 & rumour models~\cite{daley,moreno}; diffusion~\cite{goel} \\
+Matter & Variants, edits, re-captioning & C: 19 of 20 posts are variants; A has 3 variants, B has 5 & rumour lifecycle~\cite{zubiaga} \\
+Harvest & Attention, money, subscribers & promos in 19 channels within 7--12 h; a scam running 5.3 days; citation hubs & no formal model; see motives \\
+Decay & Correction or silence & 538 edits (519 from one ticker), 59 deletions; A uncorrected for 22 days & not modelled here \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Why the lifetimes look like this.} The measured distribution is
+heavy-tailed, which is what a branching process predicts: every copy can
+produce further copies, so the total offspring of one seed is governed by the
+mean number of copies per copy. Below one the cluster dies within the hour,
+above one a few run for days. The gap between 47 minutes at p25 and 36.6 hours
+at p90 is exactly that kind of spread. The classical rumour model of
+Daley and Kendall gives the mechanism: a spreader stops when it meets someone
+who already knows the story, so a rumour dies by saturation, not by being
+refuted~\cite{daley,moreno}.
+
+\paragraph{What each proof is worth.} \emph{Seed} is a lower bound: the
+earliest \emph{observed} copy, and a channel that was not tracked then cannot
+be seen -- the same limit that source-detection methods have to live
+with~\cite{shahzaman,pinto}. \emph{Grow} is complete for the tracked panel
+and nothing more, since the panel is a sample. \emph{Matter} is countable but
+not semantically aligned: a variant here means ``a different text with the
+same opening'', not a measured drift of meaning. \emph{Harvest} has traces
+only -- money appears as identical promo texts, influence as citation hubs --
+never intentions. \emph{Decay} is a lower bound too: a deletion is recorded
+only if the collector saw it, because Telegram keeps no public tombstone.
+
+\subsection{The three reports}
+
+The table traces three clusters from the casebook, matched by their seed
+text so that the numbers are exact copies (variants counted separately), in
+the 30 days before 13 December 2026. \emph{Seed} is the earliest appearance;
+\emph{variants} is the number of distinct texts sharing the same opening;
+\emph{exact} counts copies of the seed text itself.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+ & Report & Posts & Variants & Channels & Exact \\
+\midrule
+A & Hostile-list claim (ru) & 52 & 3 & 39 & 50 / 37 \\
+B & SBU operation (uk) & 23 & 5 & 23 & 18 / 18 \\
+C & Veteran and deputy (ru) & 20 & 5 & 20 & 1 / 1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{A: a mirror family does the sowing}
+
+The earliest copies of A came not from one channel but from six, all within
+\textbf{102 seconds}: \emph{На самом деле в Донецке} at 03:00:48, then the
+same brand's channels for Zaporizhzhia (+13 s), Mykolaiv (+25 s), Kyiv
+(+58 s), Odesa (+83 s) and Luhansk (+102 s). The ``seed'' is a family of
+mirror channels publishing the same text in lockstep -- a pattern that no
+single-channel provenance analysis would see, and the clearest argument in
+this paper for storing every copy rather than the first one. After the sowing
+the claim grew for 22 days (two to four copies on most days, a late spike of
+ten on 10 December) and produced three variants in total. The harvest is
+invisible: the text cites a list we cannot see, and the corpus cannot check
+it.
+
+\subsection{B: official channels sow, everyone grows}
+
+B was first published by the Ukrainian presidency's official channel, then
+copied by the Zakarpattia administration channel (+36 s), the SBU channel
+itself (+43 s) and a television channel (+128 s); 23 copies appeared on that
+single day. Five variants exist -- shorter excerpts of the same text -- and
+18 channels carry the exact seed. Here the harvest is an event and an
+official message: the seed is authoritative, the growth is fast and
+attributable. It is the ``healthy'' shape of the cycle, and the contrast with
+A is not truth versus falsehood but attribution versus none.
+
+\subsection{C: the matter mutates while it grows}
+
+C shows mutation dominating. It was seeded by a large talk-show channel,
+followed ten minutes later by another political channel and then by rapid
+copies; 18 channels appeared on the first day, one on each of the next two.
+But only \emph{one} channel carries the exact seed text: the other 19 posted
+variants -- different excerpts, added commentary, different framing. Copying
+is not the only mechanism; rewriting is, and a system that matches only exact
+text would score this cluster almost as zero.
+
+\subsection{Why harvest: motives}
+
+The harvesting phase is where the classic intelligence question returns:
+\emph{why} does someone run a source? The old mnemonic is \textbf{MICE} --
+money, ideology, compromise, ego -- and later revisions (often cited as
+\textbf{RICE}) regroup the same drives and add revenge and recognition; the
+exact letters differ between agencies and eras, but the underlying list is
+stable. In a channel network the motives are visible only through their
+traces:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Motive & Observable trace in the corpus & Example from the casebook \\
+\midrule
+Money & Promo texts, paid placements, scams repeated across channels &
+rows 7--10: 19 channels per promo, a ``VIP access'' scam for 5 days \\
+Ideology & War claims, official wartime messaging, one-sided framing &
+row 1 (a claim about the other side), rows 3 and 6 (official) \\
+Compromise & Account takeover, forced posting -- inferred, not measured &
+none observed directly \\
+Ego & Commentary channels, ``first'' posts, self-promotion &
+row 2 (a channel recommending channels) \\
+Recognition & Chasing reach and citations & highest-reach rows (3--4.5 M) \\
+Revenge & Doxxing, counter-claims about a named target & not separable here \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Two cautions. The motives are not mutually exclusive -- a promo can be paid
+\emph{and} ideological -- and the corpus measures traces, not intentions:
+a channel that copies a promo may be paid, or may simply be a fan. The
+harvest is therefore the phase where the data can support a hypothesis but
+never finish it.
+
+\subsection{What the analogy buys, and where it breaks}
+
+It buys a checklist: for any story, ask which phase you can actually see.
+For this corpus the answers are: growth always, seeding usually (as the
+earliest copy, which may be a mirror family rather than a person), mutation
+sometimes (variants are countable but not semantically aligned), harvest and
+correction almost never. It breaks at the boundaries -- a ``seed'' can be a
+real event or a fabricated document, ``decay'' can be silence rather than
+correction, and pests and farmers are not distinguishable from the field
+alone. The corpus should be quoted for the phases it observes, and for the
+rest it should say, as this section does, that it cannot tell.
+
+\section{Where the tools help -- and where they do not}
+
+\paragraph{Viz.} Provenance search answers ``where did this picture first
+appear''. It belongs to the family of image provenance pipelines that retrieve
+originals and reconstruct transformation graphs~\cite{moreira2018}; audits of
+commercial reverse image search show why a dedicated index is needed --
+most returned results are irrelevant or repeat the misinformation, and
+debunking content is ranked low~\cite{riseaudit}. It is the strongest available defence against misattribution, and
+its output (ordered sightings) is citable. Its limits: similarity is not
+identity, and the origin is only the earliest \emph{indexed} occurrence.
+
+\paragraph{The RAG layer.} The \texttt{mn-rag} knowledge base chunks and embeds
+the corpus so agents can ask questions in natural language and get passages
+with channel and date. It is the right tool for exploration and for drafting,
+and the wrong tool for verdicts: it retrieves what was written, not what is
+true. At the time of writing the knowledge index holds only a pilot set of
+vectors, so this is a description of the mechanism, not of results.
+
+\paragraph{Language-model chats.} The MNChat clients query the same corpus and
+can summarise a channel or a week. Their persona mode -- making a model answer
+in the style of a real group member -- is a sharp illustration of the
+dual-use problem: the same technique that helps an editor understand a source
+can produce convincing impersonation. The mitigation is provenance: keep the
+model grounded in retrieved posts and make the interface say what it is.
+
+\section{Measuring ``fakeness'': the hard part}
+
+Detection research offers many learned classifiers -- multi-domain models
+\cite{mdfend}, graph models over user preferences~\cite{upfd}, unified
+libraries~\cite{faknow} -- and a recent large comparison finds that they
+generalise poorly across datasets and domains~\cite{compare}, which is why
+fact verification is sometimes chained in front of detection~\cite{factverif}.
+None of these models is used here: the corpus has no ground-truth label to
+train on, so the paper sticks to measurable structure.
+
+The corpus has no ground-truth label, and any automated reading of it
+needs validation against human reading~\cite{grimmer,krippendorff}. Three
+approaches are available:
+\begin{enumerate}
+  \item \textbf{Provenance}: earliest occurrence, repost chain, edits. The
+        strongest evidence (``this video is from 2022, not today'') comes
+        from outside the corpus.
+  \item \textbf{Agreement across independent channels}: corroboration counts,
+        with the caveat that copy networks manufacture agreement.
+  \item \textbf{Model suggestions}: the channel analysis can propose a
+        factuality note, but it is a suggestion, is often throttled by API
+        quotas, and must be reviewed by a human.
+\end{enumerate}
+A credible claim of falsity therefore needs an external source -- an official
+statement, the original footage, a fact-check -- recorded with its link. The
+corpus's job is to say where and when the claim appeared and who repeated it.
+
+\subsection{Auditing the automated factuality score}
+
+The channel analysis writes a factuality score for some channels. If that
+score is shown to users, it should be audited like any other measurement.
+On the 13 December snapshot, 59 channels carry both a score and an
+\emph{official} flag (24\% of them official), and the score ranks official
+above non-official channels with an AUC of 0.803 (bootstrap 95\% interval
+[0.643, 0.932]): it separates institutional from personal accounts well.
+
+Against measured audience behaviour it is flat. The Spearman correlation of
+the score is $-0.01$ with the subscriber count ($p=0.94$), $+0.04$ with the
+median 24-hour views ($p=0.79$), $+0.02$ with 24-hour reactions ($p=0.91$)
+and $+0.22$ with posts per day ($p=0.10$). The one behavioural correlate is
+negative: a higher score goes with a lower forward share ($\rho=-0.32$,
+$p=0.013$), which may say more about what kind of channel forwards than
+about reliability.
+
+The audit's conclusion is narrow and should be quoted as such: the score
+measures institutional form, not verified reliability, and it does not
+predict the audience outcomes we can observe. It may be used to sort
+channels for review; it must not be presented as a verdict.
+
+\section{Ethics, law and misuse}
+
+Only public channels are collected; no reader is tracked and no author is
+identified beyond the public channel. The risk of compiling such a corpus is
+the risk of any watchlist: that a channel's presence in a dataset is read as a
+judgement. The papers avoid that by reporting aggregates and by never naming a
+channel as a source of falsehood without external evidence.
+
+The dual-use risks are real: persona models that imitate individuals, synthetic
+media that defeats similarity search, and ``provenance laundering'' -- posting
+an item first in a friendly channel so that the earliest indexed hit is the
+wrong one. The defences are the ones this stack implements: multiple
+accounts, long time spans, preserved edits, and human review.
+
+\section{Reproducibility}\label{chap:repro}
+
+The figures in this paper were produced with read-only SQL against the
+Newsmix production database. The key queries are short enough to repeat:
+
+\begin{lstlisting}[caption={Verbatim-copy statistics over the last 30 days.},language=SQL]
+with recent as (
+  select channel_id, text, posted_at
+  from mn_post_text
+  where posted_at >= extract(epoch from now())::bigint - 30*86400
+    and length(text) > 80),
+spread as (
+  select text, count(distinct channel_id) as channels,
+         max(posted_at) - min(posted_at) as span
+  from recent group by text)
+select count(*) filter (where channels >= 3) as shared,
+       percentile_cont(0.5) within group (order by span/60.0) as median_minutes
+from spread;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Citation flows between filed region groups.},language=SQL]
+with s as (select channel_id, upper(coalesce(bias,'')) as bias from sources)
+select case
+  when a.bias ~ 'RU' and b.bias ~ 'UA' then 'RU citing UA'
+  when a.bias ~ 'UA' and b.bias ~ 'RU' then 'UA citing RU'
+  when a.bias ~ 'RU' then 'RU citing RU'
+  when a.bias ~ 'UA' then 'UA citing UA'
+  else 'other' end as flow,
+  count(*) as edges, sum(e.weight) as cites
+from citation_edges_v2 e
+join s a on a.channel_id = e.citing_id
+join s b on b.channel_id = e.cited_id
+group by 1 order by cites desc;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={The casebook clusters: top copied texts with their first channel and combined reach.},language=SQL]
+with recent as (
+  select channel_id, text, posted_at
+  from mn_post_text
+  where posted_at >= extract(epoch from now())::bigint - 30*86400
+    and length(text) > 80),
+ranked as (
+  select text, count(distinct channel_id) as channels, count(*) as posts,
+         min(posted_at) as first_at, max(posted_at) as last_at
+  from recent group by text order by channels desc limit 10),
+firsts as (
+  select r.text,
+         (select x.channel_id from recent x
+          where x.text = r.text order by x.posted_at limit 1) as channel_id,
+         (select sum(p.subscribers)
+          from (select distinct y.channel_id from recent y
+                where y.text = r.text) d
+          join mn_source_profiles p on p.channel_id = d.channel_id) as reach
+  from ranked r)
+select left(r.text, 95), r.channels, r.posts,
+       to_timestamp(r.first_at)::timestamp(0),
+       round((r.last_at - r.first_at)/60.0) as span_min,
+       s.channel_name, f.reach
+from ranked r
+join firsts f on f.text = r.text
+join sources s on s.channel_id = f.channel_id
+order by r.channels desc;
+\end{lstlisting}
+
+\section{Conclusion}
+
+Telegram misinformation research is often a sequence of anecdotes. The
+corpus described here replaces some of them with measurements: copy networks
+sized and timed, citation flows shown to be almost entirely within-camp, media
+provenance made searchable, corrections kept. The numbers are small where
+they should be small (a couple of hundred citation edges), large where the
+collection is strong (millions of texts, 56 languages), and every one of them
+is a statement about a sample with a stated window. The honest next steps are
+to enlarge the channel panel, finish the language and category metadata, and
+label a small verified set of known-false and known-true claims so that the
+corroboration signals can be calibrated against something.
+
+
+\clearpage
+
+\section{Introduction}
+
+\subsection{The provenance problem}
+
+When a picture circulates as evidence of an event, the first question is
+always the same: is this the original post, a repost, or something older
+recycled for a new story? Manual reverse search on general web engines is
+slow and often useless for Telegram-native media: channel pictures are
+compressed, cropped, watermarked with channel footers, or reposted as
+screenshots.
+
+Image provenance analysis -- retrieving the images a query derives from and
+the transformations between them -- is an established research problem with
+pipelines that work at real-world scale~\cite{moreira2018,simprov,effprov}
+and graph-based refinements~\cite{vitprov}. Viz treats the problem as
+nearest-neighbour search over an embedded media index built from the channels
+the collector already follows. The timing matters: in the weeks before the
+2022 invasion the number of images posted by Russian milbloggers on Telegram
+rose by orders of magnitude~\cite{avalanche}, which is exactly the kind of
+corpus where manual provenance work stops scaling. Two modalities
+map into one space: an image query and a text query are both embedded, and
+both return the same kind of hit.
+
+\subsection{Scope}
+
+The system does not decide whether an image is true. It returns the earliest
+known occurrence and the list of later sightings, with links, so a human can
+decide. This is the same division of labour as a citation database: the tool
+supplies the record, the researcher supplies the judgement.
+
+\section{Background}
+
+\subsection{CLIP embeddings}
+
+CLIP~\cite{clip} trains an image encoder and a text encoder so that a caption
+and its image land close together in a shared vector space. The open variants
+of that recipe were trained on billion-scale image-text collections such as
+LAION-5B~\cite{laion}, and reproducible scaling studies show how the
+architecture and data size trade against each other~\cite{openclip}. Two consequences
+matter here. First, an image can be searched with words and vice versa.
+Second, closeness is semantic rather than pixel-exact, which is what makes
+near-duplicates -- resized, recompressed, re-captioned copies -- discoverable
+at all.
+
+\subsection{Vector databases}
+
+A vector database stores high-dimensional vectors with a payload and answers
+``the $k$ nearest points to this vector, optionally restricted by payload''.
+Qdrant~\cite{qdrant} is used here: one collection per embedding space, cosine
+distance, and payload filters for the collection membership. The metadata --
+channel, message, timestamps -- stays in PostgreSQL, and the vector id is the
+join key back to it.
+
+\section{System architecture}
+
+Viz is a Rust backend and a SvelteKit frontend, living in the same monorepo
+as Newsmix and the site (the standalone \texttt{viz-sv} repository has been
+merged into it). The backend is split into three crates:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Crate & Responsibility \\
+\midrule
+\texttt{viz-core} & Domain types, the Qdrant index wrapper, collection
+filters, shared configuration. \\
+\texttt{viz-api} & The HTTP API: search, collections, history, thumbnails,
+health. \\
+\texttt{viz-ingest} & The Telegram ingest: read channels, download media,
+embed and store. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The frontend pages live under \texttt{/viz} in the site; the admin health page
+under \texttt{/admin/viz} shows the state of each collection.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.6cm, every node/.style={font=\scriptsize}]
+  \node[mnbox] (tg) {Telegram\\channels};
+  \node[mnbox, right=of tg] (ing) {Ingest\\(grammers)};
+  \node[mnbox, right=of ing] (clip) {CLIP\\encoders};
+  \node[mnstore, below=0.9cm of ing] (pg) {PostgreSQL};
+  \node[mnstore, below=0.9cm of clip] (qd) {Qdrant};
+  \node[mnstore, left=of pg] (s3) {RustFS\\object store};
+  \node[mnboxalt, right=of qd] (api) {Viz API};
+  \node[mnboxalt, below=0.9cm of api] (ui) {SvelteKit UI};
+  \draw[mnarrow] (tg) -- (ing);
+  \draw[mnarrow] (ing) -- (clip);
+  \draw[mnarrow] (ing) -- (pg);
+  \draw[mnarrow] (ing) -- (s3);
+  \draw[mnarrow] (clip) -- (qd);
+  \draw[mnarrow] (qd) -- (api);
+  \draw[mnarrow] (pg) -- (api);
+  \draw[mnarrow] (api) -- (ui);
+\end{tikzpicture}
+\caption{Viz at a glance. The ingest writes three stores: metadata in
+PostgreSQL, files in the object store, vectors in Qdrant; the API joins them
+back together for the UI.}
+\label{fig:vizarch}
+\end{figure}
+
+\section{Ingestion}
+
+\subsection{Reading the channels}
+
+The ingest process is a Telegram user client~\cite{telegram} (grammers, the same MTProto
+library as the collector) with its own session. It iterates the configured
+channels, reads messages page by page, and for each media message:
+
+\begin{enumerate}
+  \item downloads the file (photo, video, animation, document);
+  \item computes a perceptual hash and a content hash for deduplication;
+  \item embeds the media with the CLIP vision encoder;
+  \item uploads the file to the object store (RustFS, S3-compatible) and the
+        thumbnail beside it;
+  \item inserts a row in PostgreSQL (\texttt{media\_items}) with the origin
+        channel, message id, post date, media type, file key, hash and the
+        assigned collections;
+  \item upserts the point into Qdrant, with the embedding id as the point id
+        and a payload carrying the hash and the collection list.
+\end{enumerate}
+
+\subsection{Deduplication and collections}
+
+The same image forwarded through five channels should be one point with five
+origins, not five points. The ingest therefore keys on the content: a message
+whose media is already indexed contributes an origin/backup link to the
+existing item instead of a new vector. Collections are labels on the payload
+(\texttt{media}, \texttt{memes}, \texttt{newsmix}); the default collection
+also matches points written before collections existed, which keeps old data
+searchable.
+
+\paragraph{The two towers and what they share}
+
+The system uses both halves of the CLIP model. The vision tower turns an
+image into a vector; the text tower turns a phrase into a vector in the same
+space. That is what makes one result view serve two very different queries --
+an upload and a description -- and it is also the source of the quiet
+failures: a text query only works for concepts the training data connected to
+images, and an image query only finds what was indexed with the same model.
+The model version is therefore part of the index's identity: mixing vectors
+from two model versions in one collection would compare apples to oranges,
+which is why the collection dimension is fixed and the models are pinned in
+the deployment configuration.
+
+\paragraph{Hashes: perceptual and content}
+
+Two hashes are kept per media item. The content hash (over the file bytes)
+finds exact duplicates; the perceptual hash (a difference hash over the
+downscaled image) finds near-duplicates that were resized or recompressed.
+The content hash is what makes ingest idempotent -- the same file forwarded
+twice becomes one row -- while the perceptual hash is what lets a later
+analysis group a family of slightly different copies around one origin.
+Both are cheap reductions: perceptual metrics learned from deep features
+(the LPIPS family~\cite{lpips}) correlate better with human judgements than
+pixel hashes, at a cost that is only worth paying for ranking, not for
+deduplication. Deduplication itself is not just housekeeping -- duplicated
+training and evaluation data distort what a model or a metric says it
+learned~\cite{dedup}.
+
+\subsection{Why the origin is a link, not a field}
+
+The earliest post of an item is not fixed at ingest time: a later backfill can
+find an older occurrence. Storing every sighting as a link (channel, message,
+date) and deriving the origin as the minimum date makes the record
+append-only and correctable.
+
+\section{The vector index}
+
+\subsection{Payload and filters}
+
+\begin{lstlisting}[caption={The payload written with every point (abridged).},language=SQL]
+{ "dhash": <i64 perceptual hash>,
+  "collections": ["media", "memes"] }
+\end{lstlisting}
+
+The vector id (a UUID) is the only thing the index knows about a media item
+besides the payload; everything human-readable is joined from PostgreSQL. A
+search restricted to one collection becomes a Qdrant filter: the collection
+is a payload match, with the default collection also accepting points that
+have no collections key (legacy points).
+
+\subsection{Search}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=0.4cm, every node/.style={font=\scriptsize}]
+  \node[mnbox, minimum width=3cm] (q) {Query (image or text)};
+  \node[mnbox, below=of q, minimum width=3cm] (e) {CLIP encoder};
+  \node[mnbox, below=of e, minimum width=3cm] (qq) {Qdrant query (+filter)};
+  \node[mnbox, below=of qq, minimum width=3cm] (j) {Join with PostgreSQL};
+  \node[mnboxalt, below=of j, minimum width=3cm] (h) {Hits (score, origin, reposts)};
+  \draw[mnarrow] (q) -- (e);
+  \draw[mnarrow] (e) -- (qq);
+  \draw[mnarrow] (qq) -- (j);
+  \draw[mnarrow] (j) -- (h);
+  \node[mnlabel, right=0.3cm of qq] {top k, collection filter};
+  \node[mnlabel, right=0.3cm of j] {channel, message, dates};
+\end{tikzpicture}
+\caption{One search. The vector store decides \emph{which} items are close;
+PostgreSQL decides \emph{what they are} and where they were posted.}
+\label{fig:vizsearch}
+\end{figure}
+
+\begin{lstlisting}[caption={The search path.},language=Python]
+vector = embed(query)          # CLIP text or vision tower
+points = qdrant.query(         # top k, optional payload filter
+    collection="media", vector=vector, limit=k,
+    filter={"collections": collection})
+hits = join(points, postgres)   # channel, message, dates, origin
+return [Hit(score=p.score, origin=..., backup=..., thumb=...) for p in hits]
+\end{lstlisting}
+
+The result set is filtered by post date in the frontend query (the date filter
+applies to the hits' post dates), sorted by similarity, and each hit carries a
+thumbnail URL served through the API's image proxy rather than a direct
+storage link, so the object store stays private.
+
+\section{The search experience}
+
+\subsection{Image search}
+
+An uploaded image goes through an optional crop step (the interesting region
+of a screenshot), is embedded with the vision encoder, and is searched
+exactly like a text query. A drag anywhere on the page opens the drop overlay;
+the accepted formats and the size limit are enforced before upload.
+
+\subsection{Text search}
+
+The tag input composes a short text query -- tags, or a free description --
+which the text encoder embeds. Tags are persisted locally, so a reload keeps
+the last query.
+
+\subsection{Results and the details sheet}
+
+The result grid shows the thumbnail, the channel and the similarity score.
+Opening a result shows the details sheet: the matched image, the origin
+channel with a link to the post, the backup channel, the match percentage, and
+the history of sightings ordered by date. On phones the sheet is a bottom
+sheet, on desktop a right-hand drawer, and it can be navigated across the
+results with arrow controls. Each sighting links to its Telegram message and
+to the channel page in Newsmix.
+
+\subsection{The thumbnail path}
+
+Results show thumbnails, not the original media: a thumbnail is small enough
+to load a grid quickly on a phone in Telegram, while the original may be tens
+of megabytes. The API proxies the thumbnail from the object store, so the
+bucket stays private and the browser never holds storage credentials. A
+missing thumbnail degrades to a placeholder rather than a broken image, and
+the full item is one click away in the details sheet.
+
+\section{Interfaces, administration and deployment}
+
+\subsection{The API surface}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Endpoint & Purpose \\
+\midrule
+\texttt{GET /api/collections} & Names and point counts of the collections. \\
+\texttt{POST /api/search/text} & Text query, optional collection. \\
+\texttt{POST /api/search/image} & Image upload, optional collection. \\
+\texttt{GET /api/history/:id} & Sighting history of one media item. \\
+\texttt{GET /api/thumbs/*} & Thumbnail proxy from the object store. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The admin console shows the collections' point counts and service health.
+Access to search follows the site's pass system: free users have a daily
+budget, Pro and Max more, and admins unlimited -- enforced in the API layer,
+not in the client.
+
+\subsection{Deployment}
+
+The API and ingest run as containers on the internal network, Qdrant and the
+object storage run on the app server, and the web application is deployed
+with the site. Configuration is environment-based: Qdrant URL and collection,
+object-store endpoint and bucket, Telegram API id and session path, CLIP model
+paths, and the upload size limit.
+
+\section{Limitations, privacy and ethics}
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \textbf{Similarity is not identity.} CLIP places visually similar but
+        different images close together; a hit is a candidate, not proof.
+        Very generic images (logos, maps, memes) return floods of neighbours.
+        A systematic audit of Google's reverse image search found that most
+        top-ranked results were irrelevant or repeated the misinformation,
+        with debunking content under 30\%~\cite{riseaudit}.
+  \item \textbf{Retrievability varies by image type.} Abstract images (charts,
+        diagrams) are much harder to find again than natural photographs
+        across engines~\cite{retrievability}, and the same holds for the
+        embedding approach here.
+  \item \textbf{Origin means earliest indexed.} If a channel was not tracked
+        when a picture first appeared, the system will report a later origin.
+        The origin is a lower bound over the indexed corpus.
+  \item \textbf{OCR and text-in-image} are not extracted; a screenshot is
+        matched as an image, not by the words it contains.
+  \item \textbf{Modalities are asymmetric.} Text queries describe what the
+        encoder understands; rare scenes, small details and unrepresented
+        languages are the weak spots.
+  \item \textbf{Collection embedding spaces are fixed per collection}: points
+        from a model of another dimension cannot share a collection.
+\end{itemize}
+
+\paragraph{What the hashes measured.} On 16 December 2026 the index held
+33{,}625 media items -- 20{,}430 video frames and 13{,}195 photos -- all with a
+64-bit difference hash~\cite{zauner}. Only 32{,}855 hashes are distinct: 232
+hash groups cover 1{,}002 items, so an identical hash is the exception and a
+hash match is at best a hint. The sighting links carry the real evidence:
+372 items are seen in more than one channel (351 in two, 11 in three, 6 in
+four, 4 in five), which is the cross-channel travel the hash alone cannot
+establish. Grouping the earlier 1{,}577-item export by Hamming distance shows
+the same asymmetry from the other side: at distance $\le 8$ there were 26
+multi-item clusters of which 2 crossed channels; at $\le 10$, 37 and 6; at
+$\le 14$, 56 and 16, and in those loose clusters a single shared caption
+already dominates (11 of 56). The perceptual hash is a good deduplicator and
+a poor provenance tool -- exactly the division of labour the architecture
+assumes: content hashes for identity, CLIP and sightings for provenance.
+
+\subsection{Privacy and ethics}
+
+Only public channel media is indexed. Provenance records are themselves a
+privacy surface -- they can reveal where a person was -- and the emerging
+answer is selective disclosure: cryptographic proofs over provenance
+assertions instead of revealing everything~\cite{softredaction}. The system stores no user identities,
+and the API exposes channel-level metadata only. The one privacy-sensitive
+element is the Telegram session of the ingest account, which lives on the
+deployment host and never in the repository. Provenance results about a
+channel's media are public information about public posts, but they can
+embarrass a channel that reposts without credit; the paper's norm is to
+report with links to the original, not to accuse.
+
+\section{Conclusion}
+
+Viz turns reverse media search into a repeatable measurement: embed once,
+search many times, keep the provenance. Its value is not a single clever
+match but the completeness of the sighting list: an editor can see that a
+picture appeared in one channel in March and in thirty channels in June. The
+next steps are better deduplication, OCR for screenshots, and an evaluation
+set with known provenance pairs to measure recall honestly.
+
+
+\clearpage
+
+\section{Can a score judge the channel? A calibration audit}
+
+The previous section followed a claim's \emph{matter} -- its pictures and
+captions -- through the copy network. This section asks the complementary
+question: can the network's own running verdict on a channel be trusted?
+Newsmix carries two reliability instruments. The first is editorial:
+per-source \texttt{rating} and \texttt{reliability} fields, with note and
+timestamp, intended for human judgement. The second is automated: a
+per-channel \texttt{factuality} score on a 1--5 scale, computed by a
+language model from a sample of 25 posts, alongside a category and an
+official-channel flag. A working score would be valuable -- false and
+distorted news spreads measurably differently from verified news
+\cite{vosoughi}, so a calibrated instrument could weight feeds, flag
+aggregators and prioritise human review. A score that merely restates a
+channel's genre in numeric form would be worse than useless if treated as
+evidence, because it would launder a stereotype into a measurement. We
+audit both instruments against measured channel behaviour.
+
+\subsection{The instrument inventory}
+
+The inventory is the first finding. The editorial columns are empty for
+every one of the 885 sources: rating set for 0, reliability set for 0,
+reliability note and timestamp set for 0. Whatever the interface allows,
+no human rating has ever been stored. Any claim of the form ``editors rate
+this channel 4/5'' is currently false by construction.
+
+The automated analysis table covers 786 channels, but a factuality score
+exists for only 59 (7.5\% of analysed channels, 6.7\% of the catalogue).
+Every scored channel was judged on exactly 25 sampled posts, by one of
+three free-tier models (20, 20 and 19 channels). Scores occupy 2--5 only
+(Figure~\ref{fig:scoredist}): twenty-five 2s, fourteen 3s, fifteen 4s and
+five 5s; the bottom of the scale is unused. The corroboration signals --
+per-channel counts of corroborated and sourced posts over a 14-day
+window -- exist for 86 channels, of which just 7 overlap the scored set. The bias
+filing barely overlaps the score either: only 4 of the 59 scored channels
+carry a filing at all (2 UA-filed, 1 RU-filed, 1 other), so a
+score-by-camp validation cannot currently be run either -- the two
+editorial instruments cover almost disjoint channel sets.
+The validation sample for the one behavioural ground truth we have is
+therefore seven channels, a fact that bounds every conclusion below.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/reliability-distribution.pdf}
+  \caption{Factuality scores present in the corpus: 59 of 885 sources.
+    The 1-point grade is never issued.}
+  \label{fig:scoredist}
+\end{figure}
+
+\subsection{What the score does not predict}
+
+Table~\ref{tab:scorecorr} reports Spearman correlations between factuality
+and nine behavioural measures over the 59 scored channels. None of the
+reliability-relevant measures is associated with the score: view ratio
+(realised reach per 1{,}000 subscribers, the audience measure of the
+companion audience paper) $\rho = 0.14$ ($p = 0.28$); reactions per view
+$\rho = -0.05$; forwards per view $\rho = 0.07$; edits $\rho = 0.18$;
+deletions $\rho = 0.11$. Subscriber count is likewise unrelated
+($\rho = -0.01$). In the seven-channel overlap with corroboration signals,
+the point estimates are negative (corroborated share $\rho = -0.23$,
+sourced share $\rho = -0.66$) and nowhere near significance; with $n = 7$
+they are reported only to show that the most relevant validation cannot
+currently be run at all.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r@{}}
+    \toprule
+    Behavioural measure (59 scored channels) & $\rho$ & $p$ \\
+    \midrule
+    View ratio (24h views / subscribers) & 0.14 & 0.28 \\
+    Reactions per view & $-0.05$ & 0.72 \\
+    Forwards per view & 0.07 & 0.62 \\
+    Edit events & 0.18 & 0.19 \\
+    Deletion events & 0.11 & 0.42 \\
+    Corroborated share (overlap $n = 7$) & $-0.23$ & 0.62 \\
+    Sourced share (overlap $n = 7$) & $-0.66$ & 0.11 \\
+    Subscriber count (log) & $-0.01$ & 0.94 \\
+    Forward share of posts & $-0.32$ & 0.014 \\
+    Posts per day & 0.22 & 0.095 \\
+    Total posts in corpus & 0.41 & 0.001 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Spearman correlations with the factuality score. Only archive
+    size survives a Bonferroni correction for nine comparisons
+    ($\alpha \approx 0.006$); the forward-share association does not.}
+  \label{tab:scorecorr}
+\end{table}
+
+Median subscriber counts underline the point: they are non-monotonic in
+the score (141{,}625 at score 2; 304{,}188 at 3; 79{,}211 at 4; 53{,}419
+at 5). A detector of reliability should not peak its audience at the
+middle grade.
+
+\subsection{What the score does predict}
+
+The score is not noise; it is a genre detector. Official status rises
+steeply with the grade (Figure~\ref{fig:officialshare}): 2 of 25 channels
+scored 2 are official (8\%), 2 of 14 scored 3 (14\%), 5 of 15 scored 4
+(33\%), and all 5 scored 5 are official (100\%). Collapsed at the
+4-or-above boundary, official channels make up 50\% of the high group
+against 10\% of the low group (Fisher exact $p = 0.002$). As a
+threshold-free summary of the same separation, the score ranks official
+above non-official channels with an AUC of 0.803 (bootstrap 95\% interval
+[0.643, 0.932]) -- a real signal of institutional form, with an interval
+that wide because there are only 59 scored channels. Category tells
+the same story: every milblog (6) and meme channel (3) scored 2; every
+aggregator scored 3 or below; 12 of 15 media-category channels scored 4
+or 5; all five 5s are media outlets. The model identity also leaks into
+the grade (Table~\ref{tab:scoremodel}): one model's 20 channels are mostly
+2s (12 of 20), another's are mostly 4s and 5s (11 of 19). And the one robust
+behavioural correlation -- total posts in the corpus, $\rho = 0.41$ -- is
+shared by any score that rewards institutional regularity, large archives
+being a property of established outlets.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/reliability-official.pdf}
+  \caption{Official-channel share by factuality grade. The score tracks
+    institutional form far better than any measured behaviour.}
+  \label{fig:officialshare}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{0.92\linewidth}{@{}l r r r r r@{}}
+    \toprule
+    Scoring model & Score 2 & Score 3 & Score 4 & Score 5 & $n$ \\
+    \midrule
+    particle-1 (free)        & 12 & 6 & 1 & 1 & 20 \\
+    ernie-5.5-flash (free)   & 8  & 5 & 6 & 1 & 20 \\
+    nemotron-3-ultra (free)  & 5  & 3 & 8 & 3 & 19 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Grade distribution by scoring model. Channels were scored by
+    whichever model was configured, so model and grade are confounded in
+    the stored data.}
+  \label{tab:scoremodel}
+\end{table}
+
+None of this makes the score worthless. Genre -- officialdom, media
+professionalism, aggregator practice -- is genuinely correlated with
+reliability in the world, and a cheap classifier of genre has uses. But
+the instrument as stored invites a stronger reading than it has earned:
+a 1--5 ``factuality'' number, sampled from 25 posts by one of three
+rotating free models, never validated against corroboration (the overlap
+is seven channels), and confounded with the category and official flags
+computed in the same pass. Used as a prior for human review it is
+defensible; used as evidence about a channel's truthfulness it is not.
+
+\subsection{What would make it a measurement}
+
+Three repairs convert the score from genre label to instrument. First,
+populate the overlap: run corroboration signals for all scored channels
+(and rescore signal-covered channels), so validation samples reach
+hundreds rather than seven. Second, measure the measurers: rescore a
+fixed subset of channels with each model and with a human rater, and
+publish inter-rater agreement; the current per-model distributions
+already suggest model effects that a single stored grade hides. Third,
+fill the editorial columns for a calibration subset -- even 100 human
+ratings would anchor the automated scale in a way no behavioural proxy
+can. Until then, the honest label for the stored number is
+\emph{estimated institutional factuality}, with the emphasis on estimated.
+
+So: does the reliability score predict anything? Yes -- official status,
+category, model identity and archive size. Does it predict reliability
+behaviour -- corroboration, sourcing, correction, realised reach? On the
+available evidence, no: every such association is null, the decisive
+overlap contains seven channels, and the editorial rating that was
+supposed to ground the scale is empty for all 885 sources. The score
+currently measures what kind of channel presents itself, in the register
+of a verdict about truth. Renaming the expectation to match the evidence
+costs nothing and would make the number safe to use -- as a prior for
+review, never as a verdict on a claim.
+
+\begin{thebibliography}{99}
+\bibitem{vosoughi}S. Vosoughi, D. Roy, S. Aral. \emph{The spread of true and
+false news online}. Science 359(6380), 2018.
+\bibitem{lazer}D. M. J. Lazer et al. \emph{The science of fake news}.
+Science 359(6380), 2018.
+\bibitem{pennycook}G. Pennycook, D. G. Rand. \emph{The psychology of fake
+news}. Trends in Cognitive Sciences, 2021.
+\bibitem{zhou}X. Zhou, R. Zafarani. \emph{A survey of fake news: fundamental
+theories, detection methods and opportunities}. ACM SIGKDD Explorations,
+2020.
+\bibitem{clip}A. Radford et al. \emph{Learning Transferable Visual Models
+From Natural Language Supervision}. ICML, 2021.
+\bibitem{misinfotele}L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel,
+D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection
+for German Telegram Messages}. arXiv:2506.22529, 2025.
+\bibitem{battlefield}A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin,
+N. Agarwal, E. Akbas. \emph{Telegram as a Battlefield: Kremlin-related
+Communications during the Russia-Ukraine Conflict}. ICWSM, 2025.
+arXiv:2501.01884.
+\bibitem{spheres}L. Alvisi, S. Tardelli, M. Tesconi. \emph{Unraveling the
+Italian and English Telegram Conspiracy Spheres through Message Forwarding}.
+arXiv:2404.18602, 2024.
+\bibitem{mdfend}Q. Nan, J. Cao, Y. Zhu, Y. Wang, J. Li. \emph{MDFEND:
+Multi-domain Fake News Detection}. CIKM, 2021. arXiv:2201.00987.
+\bibitem{upfd}Y. Dou, K. Shu, C. Xia, P. S. Yu, L. Sun. \emph{User
+Preference-aware Fake News Detection}. SIGIR, 2021. arXiv:2104.12259.
+\bibitem{compare}P. Dell'Oglio, A. Bondielli, F. Marcelloni, L. C. Passaro.
+\emph{An Experimental Comparison of the Most Popular Approaches to Fake News
+Detection}. Information Sciences, 2026. arXiv:2603.25501.
+\bibitem{factverif}Q. Li, W. Zhou. \emph{Connecting the Dots Between Fact
+Verification and Fake News Detection}. COLING, 2020. arXiv:2010.05202.
+\bibitem{faknow}Y. Zhu, Y. Li, J. Wang, M. Gao, J. Wei. \emph{FaKnow: A
+Unified Library for Fake News Detection}. arXiv:2401.16441, 2024.
+\bibitem{moreira2018}D. Moreira et al. \emph{Image Provenance Analysis at
+Scale}. arXiv:1801.06510, 2018.
+\bibitem{riseaudit}C. Lin, Y. Chen, J. Chen, Y. Lu, Y. Peng, C. Shen.
+\emph{From Verification to Amplification: Auditing Reverse Image Search as
+Algorithmic Gatekeeping in Visual Misinformation Fact-checking}.
+arXiv:2603.09130, 2026.
+\bibitem{daley}D. J. Daley, D. G. Kendall. \emph{Epidemics and Rumours}.
+Nature 204, 1118, 1964.
+\bibitem{moreno}Y. Moreno, M. Nekovee, A. F. Pacheco. \emph{Dynamics of
+Rumor Spreading in Complex Networks}. Physical Review E 69, 066130, 2004.
+\bibitem{shahzaman}D. Shah, T. Zaman. \emph{Rumors in a Network: Who's the
+Culprit?} IEEE Transactions on Signal Processing 59(8), 2011.
+\bibitem{pinto}P. C. Pinto, P. Thiran, M. Vetterli. \emph{Locating the
+Source of Diffusion in Large-Scale Networks}. Physical Review Letters 109,
+068702, 2012.
+\bibitem{goel}S. Goel, A. Anderson, J. Hofman, D. J. Watts. \emph{The
+Structural Virality of Online Diffusion}. Management Science 62(1), 2016.
+\bibitem{zubiaga}A. Zubiaga, A. Aker, K. Bontcheva, M. Liakata, R. Procter.
+\emph{Detection and Resolution of Rumours in Social Media: A Survey}. ACM
+Computing Surveys 51(2), 2018. arXiv:1704.00656.
+\bibitem{hoaxy}C. Shao, G. L. Ciampaglia, A. Flammini, F. Menczer.
+\emph{Hoaxy: A Platform for Tracking Online Misinformation}. WWW Companion,
+2016. arXiv:1603.01511.
+\bibitem{wardle}C. Wardle, H. Derakhshan. \emph{Information Disorder: Toward an Interdisciplinary Framework for Research and Policy Making}. Council of Europe, 2017.
+\bibitem{golovchenko}Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
+\bibitem{hanley}H. W. A. Hanley, Z. Durumeric. \emph{Partial Mobilization: Tracking Multilingual Information Flows Amongst Russian Media Outlets and Telegram}. ICWSM, 2024.
+\bibitem{woolley}S. C. Woolley, P. N. Howard (eds.). \emph{Computational Propaganda}. Oxford University Press, 2018.
+\bibitem{rogers}R. Rogers. \emph{Deplatforming: Following Extreme Internet Celebrities to Telegram and Alternative Social Media}. European Journal of Communication 35(3), 213--229, 2020.
+\bibitem{urman}A. Urman, S. Katz. \emph{What They Do in the Shadows: Examining the Far-Right Networks on Telegram}. Information, Communication \& Society 25(7), 904--923, 2022.
+\bibitem{nyhan}B. Nyhan, J. Reifler. \emph{When Corrections Fail: The Persistence of Political Misperceptions}. Political Behavior 32(2), 303--330, 2010.
+\bibitem{lewandowsky}S. Lewandowsky, U. K. H. Ecker, C. M. Seifert, N. Schwarz, J. Cook. \emph{Misinformation and Its Correction}. Psychological Science in the Public Interest 13(3), 106--131, 2012.
+\bibitem{walter}N. Walter, R. Tukachinsky. \emph{A Meta-Analytic Examination of the Continued Influence of Misinformation in the Face of Correction}. Communication Research 47(2), 155--177, 2020.
+\bibitem{farid}H. Farid. \emph{Image Forgery Detection}. IEEE Signal Processing Magazine 26(2), 16--25, 2009.
+\bibitem{zauner}C. Zauner. \emph{Implementation and Benchmarking of Perceptual Image Hash Functions}. Master's thesis, University of Applied Sciences Hagenberg, 2010.
+\bibitem{grimmer}J. Grimmer, B. M. Stewart. \emph{Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts}. Political Analysis 21(3), 267--297, 2013.
+\bibitem{krippendorff}K. Krippendorff. \emph{Content Analysis: An Introduction to Its Methodology}. 2nd ed., Sage, 2004.
+\bibitem{tomberg}P. Törnberg. \emph{Echo Chambers and Viral Misinformation: Modeling Fake News as Complex Contagion}. PLoS ONE 13(9):e0203958, 2018.
+\bibitem{delvicario}M. Del Vicario et al. \emph{The Spreading of Misinformation Online}. PNAS 113(3), 554--559, 2016.
+\bibitem{cinelli}M. Cinelli, G. De Francisci Morales, A. Galeazzi, W. Quattrociocchi, M. Starnini. \emph{The Echo Chamber Effect on Social Media}. PNAS 118(9), 2021.
+\bibitem{bakshy}E. Bakshy, S. Messing, L. A. Adamic. \emph{Exposure to Ideologically Diverse News and Opinion on Facebook}. Science 348(6239), 1130--1132, 2015.
+\bibitem{grinberg}N. Grinberg, K. Joseph, L. Friedland, B. Swire-Thompson, D. Lazer. \emph{Fake News on Twitter during the 2016 U.S. Presidential Election}. Science 363(6425), 374--378, 2019.
+\bibitem{guess}A. Guess, J. Nagler, J. Tucker. \emph{Less Than You Think: Prevalence and Predictors of Fake News Dissemination on Facebook}. Science Advances 5(1), 2019.
+\bibitem{allcott}H. Allcott, M. Gentzkow. \emph{Social Media and Fake News in the 2016 Election}. Journal of Economic Perspectives 31(2), 211--236, 2017.
+\bibitem{pennycook2020}G. Pennycook, J. McPhetres, Y. Zhang, J. G. Lu, D. G. Rand. \emph{Fighting COVID-19 Misinformation on Social Media: Experimental Evidence for a Scalable Accuracy-Nudge Intervention}. Psychological Science 31(7), 770--780, 2020.
+\bibitem{qdrant}Qdrant vector database documentation. \url{https://qdrant.tech}.
+\bibitem{telegram}Telegram Messenger. \url{https://telegram.org}.
+\bibitem{simprov}A. Black, T. Bui, S. Jenni, Z. Zhang, V. Swaminathan,
+J. Collomosse. \emph{SImProv: Scalable Image Provenance Framework for Robust
+Content Attribution}. arXiv:2206.14245, 2022.
+\bibitem{vitprov}K. Zhang, C. Kong, S. Wang, A. Rocha, H. Li. \emph{Image
+Provenance Analysis via Graph Encoding with Vision Transformer}.
+arXiv:2408.14170, 2024.
+\bibitem{effprov}J. Lai, L. Zhang, C. Tang, P. Sun. \emph{Efficient and
+Accurate Image Provenance Analysis: A Scalable Pipeline for Large-scale
+Images}. arXiv:2506.23707, 2025.
+\bibitem{retrievability}S. M. Jones, D. Oyen. \emph{Abstract Images Have
+Different Levels of Retrievability Per Reverse Image Search Engine}.
+ECCV DIRA Workshop, 2022. arXiv:2211.02115.
+\bibitem{softredaction}M. Awan, J. Collomosse. \emph{Soft Redaction of Image
+Provenance via Zero-Knowledge Proofs}. ECCV PFATCV Workshop, 2026.
+arXiv:2608.07063.
+\bibitem{avalanche}W. Theisen, M. Yankoski, K. Hook, E. Verdeja, W. Scheirer,
+T. Weninger. \emph{An Avalanche of Images on Telegram Preceded Russia's
+Full-Scale Invasion of Ukraine}. arXiv:2402.14947, 2024.
+\bibitem{laion}C. Schuhmann et al. \emph{LAION-5B: An Open Large-Scale
+Dataset for Training Next Generation Image-Text Models}. NeurIPS, 2022.
+arXiv:2210.08402.
+\bibitem{openclip}M. Cherti, R. Beaumont, R. Wightman, M. Wortsman,
+G. Ilharco, C. Gordon, C. Schuhmann, L. Schmidt, J. Jitsev. \emph{Reproducible
+Scaling Laws for Contrastive Language-Image Learning}. CVPR, 2023.
+arXiv:2212.07143.
+\bibitem{lpips}R. Zhang, P. Isola, A. A. Efros, E. Shechtman, O. Wang.
+\emph{The Unreasonable Effectiveness of Deep Features as a Perceptual
+Metric}. CVPR, 2018. arXiv:1801.03924.
+\bibitem{dedup}K. Lee, D. Ippolito, A. Nystrom, C. Zhang, D. Eck,
+C. Callison-Burch, N. Carlini. \emph{Deduplicating Training Data Makes
+Language Models Better}. ACL, 2022. arXiv:2107.06499.
+\end{thebibliography}
+
+\end{document}

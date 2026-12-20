@@ -1,0 +1,1055 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+\usepackage{pgfplots}
+\usepackage{caption}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+
+\begin{document}
+
+\MNTitleBlock{What a News Channel Highlights}{Framing, Style Drift and Audience Response in a Telegram News Network}{Research paper}{December 2026}
+
+\MNShortTitle{What a news channel highlights}
+
+\begin{MNAbstract}
+This paper analyses the linguistic framing of the MilitärNews channel
+(\texttt{@militaernews}) and the response it receives: 25{,}566 posts from
+2020 to 2026, of which 24{,}986 are German, matched against their view,
+reaction and forward counts, and 89{,}058 messages of the MNChat discussion
+group from a three-month window. We measure what a post opens with, which
+markers it carries (flags, emoji, quotations, attribution, hedging, calls to
+action, hashtags), how that style drifts over the years, and how each feature
+relates to the reaction and forward rates of the post. Unlike the purely
+descriptive reading of an earlier draft, every association here is reported
+with a bootstrap interval, a rank-based test, an effect size and a
+multiple-testing correction, and a median regression holds year, length and
+media kind constant. A hand-coded audit of the markers then measures what the
+lexical heuristics actually detect: attribution is precise (94\%), while the
+quotation marker is quoted speech only about half the time (43\%) and the
+hedge list is dominated by \emph{soll}, which mostly marks plans rather than
+uncertainty -- the subscribe banner, by contrast, was missing from the call
+to action list although it appears in 71\% of the posts. A sentiment lexicon
+induced from the corpus itself (random-walk propagation over the word
+co-occurrence graph) is validated at a mean AUC of 0.66 across seed splits --
+weak, and reported as weak -- and links the most positive posts to higher
+reaction rates ($\rho=0.11$) without higher forward rates. The group is
+analysed separately: its volume, reply structure, correlation with the
+channel's rhythm, and the extreme concentration of authorship (Gini 0.93; the
+top 1\% write 62\% of the messages). A corpus-wide section compares the camps
+the sources are filed under (Bias codes UA, RU and others; only 80 of 885
+sources carry a filing): UA-filed posts are the shortest and most
+emoji-, flag- and link-bearing, RU-filed posts the emoji-poorest. The paper
+is deliberately descriptive: the corpus shows what was highlighted and what
+the audience did, not why a single post worked.
+\MNKeywords{news framing, Telegram, corpus linguistics, engagement metrics,
+statistical inference, audience research, data ethics}
+\end{MNAbstract}
+
+\section{Introduction}
+
+A news post is a set of choices: which event to report, which country to put
+first, which words to quote, whether to hedge or to shout. These choices are
+the object of framing research, and a channel that publishes thousands of
+posts a year makes them measurable -- the same channel, the same audience,
+the same format, varying one marker at a time. Telegram adds an unusually
+clean observation point: posts are broadcast, the channel is public, and
+views, reactions and forwards are stored next to the text.
+
+This paper asks three questions. \emph{What does the channel highlight?} --
+what appears before the first sentence, which markers recur, and what do they
+mark. \emph{How did the style change?} -- the same measures per year from
+2020 to 2026, now with a trend test instead of a visual impression.
+\emph{How does the audience answer?} -- reactions and forwards on the posts,
+with intervals and effect sizes rather than point estimates, and the
+conversation in the MNChat group that discusses them.
+
+The answers remain descriptive, but they are now \emph{inferential} where
+inference is possible. Nothing here identifies a causal effect: the posts
+differ in many ways at once, the audience changes over time, and the group
+sample is three months long. What the corpus can do is replace impressions
+(``the channel got louder'') with counts, directions, intervals and
+corrected tests, and say clearly which of them are exact and which are
+heuristics.
+
+Three things are new relative to an earlier draft of this paper. First, every
+marker--engagement association is reported with a bootstrap interval, a
+Mann--Whitney test, Cliff's delta and a Benjamini--Hochberg correction, and a
+multivariable median regression separates the markers from year, length and
+media kind. Second, a hand-coded audit of 50 sampled posts per marker
+measures the precision of the lexical heuristics instead of only naming them
+as a weakness -- and it changes the interpretation of two markers. Third, the
+literature is positioned properly against framing theory, engagement
+research, Telegram-specific conflict studies and the methodological
+literature on text-as-data.
+
+The material comes from the production databases of MilitärNews on
+16 December 2026 (channel posts) and 13 December 2026 (the MNChat archive):
+Newsmix for the channel's posts and their engagement, and the MNChat
+archive for the group. All measures are aggregates over public channels; no
+reader or group member is identified.
+
+\section{Related work}
+
+\subsection{Framing}
+Framing research gives the choices above a precise meaning. Entman's
+canonical definition treats framing as selecting and highlighting some
+aspects of a perceived reality so as to promote a problem definition, causal
+interpretation, moral evaluation or treatment recommendation
+\cite{entman}. Gamson and Modigliani describe the result as an interpretive
+package -- a central organising idea with condensing symbols such as
+catchphrases, exemplars and visual images \cite{gamson}. Scheufele places
+framing in a process model linking frame building, frame setting, audience
+processing and outcomes \cite{scheufele}, and later work with Tewksbury
+relates framing to agenda setting and priming \cite{scheufeleTewksbury}.
+Chong and Druckman review the experimental evidence and stress that framing
+effects depend on competition between frames and on the audience's prior
+knowledge \cite{chong}.
+
+Two distinctions from that literature shape this paper. Iyengar separates
+\emph{episodic} framing (a concrete event or case) from \emph{thematic}
+framing (context, background, causes) \cite{iyengar}; a Telegram caption with
+a flag, an event and a source sentence is overwhelmingly episodic, which
+bounds what a reader can take from it. And Semetko and Valkenburg's
+five-frame typology -- attribution of responsibility, human interest,
+conflict, morality, economic consequences -- is the standard instrument for
+coding frames manually \cite{semetko}; this paper does not code frames, but
+its markers map onto some of them (attribution, conflict), and the audit in
+Section~\ref{sec:audit} is a step toward knowing how well they do.
+
+This paper measures only the textual residue of frame building and frame
+setting: which symbols recur before the first sentence, how the package
+changes, and how the audience's visible behaviour co-varies with the package.
+It does not observe what readers understood, which is where the process
+model says the framing effect would have to be proven.
+
+\subsection{News values and what gets highlighted}
+What a foreign-news desk selects is itself a classical object. Galtung and
+Ruge's twelve news factors -- proximity, negativity, elite nations, continuity
+and the rest -- predict a focus on conflict and on a handful of powerful
+countries \cite{galtung}. Harcup and O'Neill's update keeps the framework
+alive for contemporary news \cite{harcup}. The channel in this paper is a
+one-channel foreign-news desk, and its flag distribution is exactly what
+those factors predict: the United States, Russia, Ukraine, Israel, Germany
+and Iran dominate.
+
+\subsection{Engagement}
+The engagement side has its own literature. Berger and Milkman find that
+emotional content -- especially high-arousal positive and negative emotion --
+spreads more, and that practically useful news is shared more than
+surprising news \cite{berger}. Brady and colleagues show that
+moral-emotional language increases diffusion within ideological networks
+\cite{brady}, and Stieglitz and Dang-Xuan find similar effects for sentiment
+in microblogs \cite{stieglitz}. These studies are mostly about sharing; this
+paper measures reactions and forwards separately and finds they point in
+opposite directions for some markers, which is consistent with them being
+different behaviours (a reaction is cheap approval, a forward carries the
+message to another audience).
+
+Misinformation research provides the vocabulary and the caution. Vosoughi,
+Roy and Aral find that false news spreads farther and faster than true news
+in Twitter data \cite{vosoughi}; Lazer and colleagues chart the science
+around fake news and its limits \cite{lazer}; Pennycook and Rand review the
+psychology of belief \cite{pennycook}; Zhou and Zafarani \cite{zhou} and
+Zubiaga and colleagues \cite{zubiaga} survey detection and rumour
+resolution. The recurring lesson is that spread is not truth: propagation
+says what an audience did with a claim, not what the claim is worth.
+
+\subsection{Sentiment and affect}
+Sentiment analysis has its own long literature: Pang and Lee's survey
+\cite{pang2008}, Liu's textbook treatment \cite{liu2012}, and the
+aspect-level survey of Schouten and Frasincar \cite{schouten2016} cover the
+classical pipeline from lexicon to classifier. Two lines are relevant here.
+Lexicon-based scoring of social-media text began with Hutto and Gilbert's
+VADER \cite{hutto2014} and Thelwall's SentiStrength \cite{thelwall2010}, and
+built on word--emotion resources such as Mohammad and Turney's
+\cite{mohammad2013}; the German resource SentiWS \cite{remus2010} is the
+standard polarity list for this language. When no domain lexicon exists,
+one can be \emph{induced} from unlabelled text by propagating labels over a
+word co-occurrence graph -- the method of Hamilton and colleagues
+\cite{hamilton2016} used here -- rather than hand-written.
+
+Sentiment is also the part of the framing story with the strongest
+empirical links to sharing: emotional content spreads more \cite{berger},
+moral-emotional language spreads within networks \cite{brady}, and
+sentiment predicts microblog sharing in \cite{stieglitz}. Section~\ref{sec:sentiment}
+adds a first measurement on this corpus, with the quality of its lexicon
+reported before its results.
+
+\subsection{Telegram and the war corpus}
+Telegram-specific research has grown quickly around the Russia--Ukraine war.
+Hanley and Durumeric trace multilingual information flows between Russian
+media outlets and Telegram \cite{partialmobilization}; Bawa and colleagues
+analyse Kremlin-related communication during the conflict
+\cite{battlefield}; Alvisi, Tardelli and Tesconi follow forwarding in the
+Italian and English conspiracy spheres \cite{spheres}; Kalkbrenner and
+colleagues build a German Telegram misinformation dataset with network
+features \cite{misinfotele}; Golovchenko, Hartmann and Adler-Nissen
+describe the information war over Ukraine across state, media and civil
+society actors \cite{golovchenko}. Broader work on computational propaganda
+(Howard and colleagues' \emph{Computational Propaganda} \cite{woolley};
+Wardle and Derakhshan's \emph{Information Disorder} \cite{wardle}) and on
+alternative-media ecosystems (Starbird \cite{starbird}) describes the
+environment in which a military-news channel operates.
+
+What is still rare is longitudinal, single-channel measurement with public
+engagement data: most Telegram datasets are cross-sectional windows. Six
+years of one channel -- with its complete text and engagement -- is the
+contribution this paper makes, and its limits (one channel, one country's
+language, engagement visible to the collector) are the price of that depth.
+
+\subsection{Methods for text as data}
+Methodologically the paper follows Grimmer and Stewart's advice that
+automated text methods should be validated against human reading, not
+assumed \cite{grimmer}, and Krippendorff's reliability framework
+\cite{krippendorff} -- with the honest admission that the audit in
+Section~\ref{sec:audit} is a single-coder check of precision, not a
+two-coder reliability coefficient. The statistical tools are standard:
+Wilson score intervals \cite{wilson}, the bootstrap \cite{efron}, the
+Mann--Whitney test \cite{mannwhitney} with Cliff's delta as its ordinal effect
+size \cite{cliff}, the Benjamini--Hochberg procedure \cite{bh}, and median
+(quantile) regression \cite{koenker}. Because very large samples make almost
+everything significant, the paper reports effect sizes next to p-values --
+the ``too big to fail'' problem Lin, Lucas and Shmueli describe
+\cite{lin}.
+
+\section{Data}
+
+Two records are used, both read-only from the production databases:
+
+\begin{itemize}
+  \item \textbf{The channel record}: every stored post of
+        \texttt{@militaernews} (\texttt{mn\_post\_text}) joined with its
+        latest engagement reading (\texttt{mn\_post\_engagement}: views,
+        reactions, forwards, media kind).
+  \item \textbf{The group record}: the archived messages of the MNChat group
+        (\texttt{message\_archive} of the group-management bot), with
+        timestamps and reply links but without author identities in this
+        analysis.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Quantity & Value & Count \\
+\midrule
+Channel posts stored & 29 Aug 2020 to 15 Dec 2026 & 25{,}566 \\
+-- German & detected language \texttt{de} & 24{,}986 \\
+-- other or undetected & \texttt{und} 486, \texttt{en} 55, \texttt{nl} 16, \texttt{af} 15, rest below & 580 \\
+Posts with a view count & latest reading & 24{,}986 \\
+Posts that are forwards & forward header present & 1{,}281 \\
+Group messages & 9 Sep 2026 to 13 Dec 2026 & 89{,}058 \\
+-- distinct authors & count only, no identities kept & 2{,}141 \\
+-- replies & carry a reply link & 25{,}587 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The channel record is a census of what the collector stored, not of what was
+ever posted: deleted posts that were never observed are absent, and the
+earliest years may be incomplete because the channel was tracked later. The
+group record is three months of an active discussion group; it is the
+complete archive for that window, kept by the group bot because Telegram
+drops group history after thirty days.
+
+\subsection{How the channel record is collected}
+Both tables are written by the Newsmix collector, described in full in the
+companion paper \emph{The audience that isn't there} (Section 2). Three of
+its properties matter here. First, a channel's history enters the corpus
+through a resumable backfill that reads back to the first post; posts that
+arrive in albums are stored once, so a photo album counts as one post.
+Second, the text (\texttt{mn\_post\_text}) is a durable record, while the
+engagement row (\texttt{mn\_post\_engagement}) is a measurement that the
+daily crawl updates; this paper uses the latest reading. Third, the 24-hour
+engagement fields exist only for recently observed posts -- on 14 December
+2026 for 27.2\% of the trailing 30 days' engagement rows and for none of the
+older ones -- so a six-year series can only be built on lifetime counts,
+which is why every engagement figure below is a latest (lifetime) reading and
+none is a 24-hour one. A lifetime count keeps growing slowly after the first
+day, so the newest posts of the series are slightly under-counted relative to
+older ones; the year-on-year comparisons should be read with that in mind.
+
+\subsection{What the posts are}
+The corpus spans 2{,}300 days and 25{,}566 stored posts, a mean of 11.1 posts
+a day, rising to 16.9 a day over the last year. Summed over the German posts,
+the channel has accumulated 266.0 million lifetime views, 3.87 million
+reactions and 1.31 million forwards -- the stock of attention behind the
+rates analysed below.
+
+\section{Method}
+
+\subsection{Textual markers}
+Every German post is reduced to a fixed set of textual features, computed
+from the stored text alone. They are deliberately simple and reproducible:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Feature & Operational definition \\
+\midrule
+Length & Characters and words of the full text. \\
+Emoji & Any character in the emoji blocks; the lead is the first emoji of the first line. \\
+Flag lead & The post opens with a two-letter flag sequence (regional indicators). \\
+Quotation & Contains a quotation mark (\emph{„}, \emph{«}, \texttt{"}, \emph{“}). \\
+Attribution & Contains one of \emph{laut}, \emph{nach angaben}, \emph{zufolge}, \emph{quelle}, \emph{berichtet}, \emph{meldet}, \emph{gibt an}, on word boundaries. \\
+Hedging & Contains one of \emph{anscheinend}, \emph{offenbar}, \emph{angeblich}, \emph{vermutlich}, \emph{möglicherweise}, \emph{wohl}, \emph{scheint}, \emph{soll}, \emph{dürfte}, \emph{unbestätigt}, \emph{gerüchte}. \\
+-- epistemic & The same list without \emph{soll/sollen/sollte} (added after the audit). \\
+-- modal & \emph{soll}, \emph{sollen} or \emph{sollte} alone. \\
+Subscribe banner & Contains \emph{abonnier*} (the house footer). \\
+Other call to action & \emph{teilt}, \emph{folgt}, \emph{unterstützt}, \emph{spendet}, \emph{hier klicken}. \\
+Attack lexicon & Contains one of a dozen insult or propaganda words (lügt, propaganda, fälschung, \dots). \\
+Hashtag / mention & Contains \# or @. \\
+Reaction rate & Per post: reactions / views. \\
+Forward rate & Per post: forwards / views. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+These are lexical indicators, not semantic judgements: a quotation mark is
+not a quotation, and \emph{soll} can be a modal verb. Each is therefore
+reported with its definition, its prevalence and -- new in this version -- its
+audited precision (Section~\ref{sec:audit}), and the engagement figures are
+described as associations, never as effects.
+
+Medians summarise the skewed engagement distributions. For every marker
+comparison we report the median rate with and without the marker, the
+difference with a percentile bootstrap interval (2{,}000 resamples, fixed
+seed), a two-sided Mann--Whitney test, Cliff's delta as an ordinal effect
+size, and the Benjamini--Hochberg adjusted q-value across all marker--outcome
+tests. With $n\approx25{,}000$, a difference of a thousandth of a percentage
+point can be significant; the interval and delta say whether it is
+meaningful.
+
+\subsection{Holding confounders constant}
+The markers do not occur at random: quotations cluster in long posts, media
+kinds differ in length, and the style drifts by year. A median (quantile)
+regression of the per-post rate on the markers, with the year, the log length
+and the media kind as covariates, estimates each marker's association holding
+those constant:
+\[
+  \text{rate}_{i} = \beta_0 + \beta_{m}\,\text{marker}_{mi}
+  + \boldsymbol{\gamma}\,\text{controls}_{i} + \varepsilon_i ,
+  \qquad \text{rate} = \frac{\text{count}}{\text{views}} \times 1000 .
+\]
+The coefficients are in units per 1{,}000 views. Median regression is used
+rather than least squares because the rates are heavy-tailed; standard errors
+are asymptotic and p-values unadjusted within the model (the markers are the
+same tests as before, and the correction is applied in the marginal table).
+
+\subsection{Trend tests}
+For the yearly shares the paper reports the Spearman rank correlation of the
+share against the year, with a permutation p-value over all year orderings
+(2{,}000 permutations): with seven years the exact permutation test is cheap
+and makes no distributional assumption.
+
+\subsection{The audit}
+\label{sec:audit}
+The earlier draft named the missing human-coded sample as its weakest point.
+This version adds a first-pass audit: 50 randomly sampled posts per marker
+(fixed seed), each positive case read and coded as \emph{correct} (the marker
+means what the paper says it indicates) or \emph{incorrect} (a name, a scare
+quote, a modal verb, an ordinary verb). Precision is the share of correct
+positives with a Wilson interval. The audit is single-coded and covers
+positives only: it estimates precision, not recall, and no inter-coder
+reliability coefficient exists. The one recall question it can answer
+exactly -- whether the call-to-action list catches the house banner -- is
+answered by counting the banner in the corpus directly.
+
+\subsection{Sentiment by lexicon induction}
+\label{sec:sentiment_method}
+The corpus has no sentiment labels and no domain lexicon for war reporting
+exists on hand, so the lexicon is induced from the corpus itself, following the
+label-propagation framework of Hamilton et al.~\cite{hamilton2016} (without
+their embedding step: the graph is built on co-occurrence here). Words of the German posts are lowercased,
+stop words and one--two-letter tokens are dropped, and a symmetric co-occurrence
+graph is counted over a window of five tokens within each post, restricted to
+words seen at least 50 times (3{,}088 words, 2.6 million edges). Forty clearly
+polar seed words (19 positive, 21 negative) are fixed on the graph and the
+polarity is propagated by random walk with restart ($\alpha=0.5$), solving
+$(I-\alpha P)f=(1-\alpha)y$ with $P$ the row-normalised co-occurrence matrix
+and $y$ the seed vector. A post's valence is the mean score of its content
+words, and the engagement analysis reuses the machinery of
+Section~\ref{sec:engagement} (bootstrap interval, Mann--Whitney, quartiles).
+
+The lexicon is validated before it is used: inducing it on half the seeds and
+ranking the other half, over 20 splits, gives a mean AUC of 0.66 (range
+0.42--0.85); scored against sixteen independent polar words never used as
+seeds, it reaches an AUC of 0.86 (6 positive against 7 negative words). The
+ranking is therefore better than chance, but the magnitudes collapse away
+from the seeds: the lexicon ranks words correctly much more than it
+separates them in score. Every sentiment result below inherits that
+weakness.
+
+\subsection{The group record}
+The group record is measured in the same spirit: message count per day and
+per month, the share of replies, the distribution of replies per parent, and
+the correlation of its daily volume with the channel's (Pearson, with a
+bootstrap interval over days). A missing parent -- a reply whose target is
+not in the archive -- is a message the archive does not keep, either a
+deleted message or a channel post forwarded into the group. Where such a
+parent can be matched to a channel post within one minute of its first
+reply, the two are treated as the same event.
+
+\subsection{Ethics of measurement}
+Only public channels and the public group are collected; no reader is
+tracked, and the group analysis uses no author identities -- the author
+count is computed and discarded. All figures are aggregates.
+
+\section{The corpus}
+\label{sec:corpus}
+
+The channel published 25{,}566 stored posts over six years and four months,
+growing from a few hundred a year to roughly six thousand:
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=5cm,
+  ybar, bar width=14pt,
+  axis lines=left, ymin=0,
+  xlabel={}, ylabel={stored posts},
+  symbolic x coords={2020,2021,2022,2023,2024,2025,2026},
+  xtick=data,
+  nodes near coords, nodes near coords align={vertical},
+  every node near coord/.append style={font=\scriptsize},
+  point meta=explicit symbolic,
+  ymajorgrids, grid style={mnLight},
+  fill=mnBlue, draw=mnBlue,
+]
+\addplot coordinates {
+  (2020,365) [365] (2021,1261) [1261] (2022,2464) [2464] (2023,3121) [3121]
+  (2024,5875) [5875] (2025,6463) [6463] (2026,6017) [6017]
+};
+\end{axis}
+\end{tikzpicture}
+}
+\caption{Stored posts per year. 2020 starts in August and 2026 stops on
+15 December, so both edge years are partial.}
+\label{fig:volume}
+\end{figure}
+
+A post is short by design: the median German post has 429 characters (55
+words), a quarter have 258 or fewer and a tenth have 995 or more. Most carry
+media -- 17{,}042 images, 7{,}201 videos, 33 GIFs and 710 text-only posts -- so
+the channel is a picture feed with a caption, and the caption is what the
+linguistic measures below see. The median post has 10{,}145 lifetime views
+(tenth percentile 5{,}909, ninetieth 14{,}385).
+
+\section{What is highlighted}
+\label{sec:highlighted}
+
+The first line is the part a reader sees in the feed, and it is almost always
+an emoji: in 93.6\% of German posts an emoji opens the post, and in 88.0\% a
+country flag. The flags are the topic before the topic: the United States
+(3{,}046), Russia (3{,}010), Ukraine (2{,}573), Israel (2{,}358), Germany
+(1{,}520) and Iran (1{,}520) lead, then Syria, Turkey and China. The caption
+then names the event, and the flag has already told the reader which theatre
+it belongs to.
+
+After the leading emoji, the most common opening words are \emph{die}
+(1{,}955), \emph{der} (1{,}226), \emph{EILMELDUNG} (958), \emph{das} (654),
+\emph{ein} (493), \emph{Trump} (395), \emph{Russland} (369) and \emph{in}
+(339). The style is therefore a definite article followed by a nominal phrase
+-- ``the Ukrainian governor of \dots'', ``the White House increasingly
+frustrated \dots'' -- rather than a speaker: only 0.6\% of posts open with a
+number and none open with a quotation mark. Capitalised words appear in the
+first line of 13.5\% of posts, and the overall share of capital letters is
+9.1\% of all letters.
+
+The text itself carries the other emphasis markers (Figure~\ref{fig:prevalence}):
+an exclamation mark in 43.0\% of posts, a quotation mark in 32.2\%, a source
+word in 23.2\%, a hedge in 18.4\% and the subscribe banner in 77.6\%. Only 5.0\%
+of posts contain a question mark and 0.0\% end with a question, so the
+channel reports rather than asks.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=6cm,
+  xbar, bar width=9pt,
+  xmin=0, xmax=100,
+  axis lines=left,
+  symbolic y coords={attack,other CTA,hedge,attribution,quotation,exclamation,banner,hashtag,mention,emoji lead},
+  ytick=data,
+  nodes near coords, nodes near coords align={horizontal},
+  every node near coord/.append style={font=\scriptsize},
+  point meta=explicit symbolic,
+  xmajorgrids, grid style={mnLight},
+  fill=mnBlue, draw=mnBlue,
+  y dir=reverse,
+]
+\addplot coordinates {
+  (0.6,attack) [0.6] (2.8,other CTA) [2.8] (18.4,hedge) [18.4] (23.2,attribution) [23.2]
+  (32.2,quotation) [32.2] (43.0,exclamation) [43.0] (77.6,banner) [77.6] (81.9,hashtag) [81.9]
+  (82.6,mention) [82.6] (93.6,emoji lead) [93.6]
+};
+\end{axis}
+\end{tikzpicture}
+}
+\caption{Marker prevalence in the 24{,}986 German posts, in percent.}
+\label{fig:prevalence}
+\end{figure}
+
+Two of those numbers say more than the rest. The channel mentions
+\emph{itself} in 20{,}323 posts (81.3\%) and the MNChat group in 9{,}496
+(38.0\%): a typical post is not only a report but a pointer into the network.
+And the topic tags are the countries the channel reports on --
+\#Russland 5{,}305 times, \#Ukraine 4{,}981, \#USA 4{,}185, \#Israel 3{,}745,
+\#Iran 2{,}580, \#Deutschland 1{,}818 -- with \#Eilmeldung 931 times for the
+breaking-news frame.
+
+\section{Style drift}
+\label{sec:drift}
+
+The same measures per year show a clear change of register:
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=6cm,
+  axis lines=left, ymin=0, ymax=100,
+  xlabel={year}, ylabel={share of German posts (\%)},
+  xtick={2020,2021,2022,2023,2024,2025,2026},
+  ymajorgrids, grid style={mnLight},
+  legend pos=north east, legend cell align=left,
+]
+\addplot+[mark=*, thick, color=mnBlue] coordinates {(2020,1.4) (2021,2.1) (2022,2.2) (2023,4.9) (2024,20.6) (2025,82.2) (2026,69.3)};
+\addlegendentry{exclamation}
+\addplot+[mark=square*, thick, color=mnOrange] coordinates {(2020,98.3) (2021,98.8) (2022,94.3) (2023,92.1) (2024,87.6) (2025,79.4) (2026,67.1)};
+\addlegendentry{mention}
+\addplot+[mark=triangle*, thick, color=mnGrey] coordinates {(2020,99.4) (2021,98.6) (2022,93.1) (2023,90.7) (2024,85.3) (2025,79.5) (2026,67.6)};
+\addlegendentry{hashtag}
+\addplot+[mark=diamond*, thick, color=mnNavy] coordinates {(2020,10.8) (2021,13.6) (2022,17.7) (2023,13.1) (2024,13.3) (2025,18.4) (2026,27.6)};
+\addlegendentry{hedge}
+\end{axis}
+\end{tikzpicture}
+}
+\caption{The register per year. Mentions and hashtags fall, exclamations and
+hedges rise. 2020 and 2026 are partial years.}
+\label{fig:drift}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Year & Posts & ! & @ & \# & Hedge & Quote & Median views \\
+\midrule
+2020 & 361 & 1.4\% & 98.3\% & 99.4\% & 10.8\% & 23.3\% & 2{,}435 \\
+2021 & 1{,}246 & 2.1\% & 98.8\% & 98.6\% & 13.6\% & 31.7\% & 7{,}229 \\
+2022 & 2{,}436 & 2.2\% & 94.3\% & 93.1\% & 17.7\% & 31.7\% & 6{,}866 \\
+2023 & 3{,}043 & 4.9\% & 92.1\% & 90.7\% & 13.1\% & 32.8\% & 7{,}805 \\
+2024 & 5{,}600 & 20.6\% & 87.6\% & 85.3\% & 13.3\% & 28.9\% & 11{,}102 \\
+2025 & 6{,}347 & 82.2\% & 79.4\% & 79.5\% & 18.4\% & 36.5\% & 11{,}061 \\
+2026 & 5{,}953 & 69.3\% & 67.1\% & 67.6\% & 27.6\% & 31.4\% & 10{,}019 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The trends are not an eyeball judgement any more. The Spearman correlation
+of the yearly share with the year is 0.96 for exclamation marks
+(permutation $p=0.004$), $-0.96$ for mentions ($p=0.002$), $-1.0$ for hashtags
+($p<0.004$) and $0.86$ for source words ($p=0.02$). Hedging rises with
+$\rho=0.71$ but the permutation test is inconclusive ($p=0.09$), and quotation
+markers show no monotone trend at all ($\rho=0.31$, $p=0.52$). In 2022, 2.2\%
+of German posts contained an exclamation mark; in 2025, 82.2\%. Over the same
+years, posts mentioning an account fell from 94.3\% to 79.4\% (67.1\% in the
+partial 2026) and posts with a hashtag from 93.1\% to 79.5\%.
+
+The median view count rose from 6{,}866 (2022) to 11{,}102 (2024). The
+median reaction rate per year jumps from 0.00\% in 2020--21 to 1.02\% in
+2022 and 1.60\% in 2025; the early zeros reflect Telegram's reaction feature
+and its collection, not an audience that refused to react, so per-year
+reaction rates are only comparable from 2022 on. This is a change of house
+style, not of one author: the channel moved from a tagged, self-referential
+bulletin to a longer, louder caption with fewer pointers and more caution --
+the median post length also grew from 335 characters (2023) to 624 (2026).
+
+\section{Audience I: reactions on the posts}
+\label{sec:engagement}
+
+Across all German posts the median reaction rate is 1.41\% of views and the
+median forward rate 0.33\%, on a median of 10{,}145 views. Figure~\ref{fig:length}
+and the tables below split that by marker, length and media kind. The marker
+table reports, for each marker, the median reaction and forward rates with
+and without it, the bootstrap interval of the difference, and Cliff's delta;
+all p-values are Mann--Whitney two-sided, corrected across the 18
+marker--outcome tests by Benjamini--Hochberg.
+
+\begin{center}
+\small
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Marker & $n$ & Rea. w/o & $\Delta$ [95\% CI] & Fwd. w/o & $\Delta$ [95\% CI] & $\delta$ \\
+\midrule
+Quotation & 8{,}054 & 1.51 / 1.36 & +0.15 [0.12, 0.17] & 0.38 / 0.31 & +0.07 [0.06, 0.08] & 0.10 \\
+Attribution & 5{,}796 & 1.43 / 1.40 & +0.03 [0.01, 0.06] & 0.35 / 0.33 & +0.03 [0.02, 0.04] & 0.02 \\
+Hedge, epistemic & 1{,}761 & 1.34 / 1.42 & $-0.08$ [$-$0.12, $-$0.04] & 0.37 / 0.33 & +0.04 [0.03, 0.06] & 0.05 \\
+Hedge, modal & 3{,}189 & 1.46 / 1.40 & +0.06 [0.03, 0.09] & 0.36 / 0.33 & +0.03 [0.02, 0.04] & 0.05 \\
+Subscribe banner & 19{,}398 & 1.49 / 1.08 & +0.41 [0.37, 0.44] & 0.32 / 0.37 & $-0.05$ [$-$0.06, $-$0.04] & 0.09 \\
+Other CTA & 705 & 1.33 / 1.41 & $-0.07$ [$-$0.16, 0.02] & 0.31 / 0.33 & $-0.02$ [$-$0.04, 0.01] & 0.04 \\
+Flag lead & 23{,}389 & 1.43 / 1.08 & +0.35 [0.27, 0.42] & 0.33 / 0.43 & $-0.10$ [$-$0.13, $-$0.07] & 0.14 \\
+Attack lexicon & 138 & 1.35 / 1.41 & $-0.06$ [$-$0.24, 0.11] & 0.38 / 0.33 & +0.04 [$-$0.04, 0.09] & 0.01 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Reading these as associations, and only where the interval excludes zero:
+quoted posts get more of both; attribution and epistemic hedging get slightly
+more forwards (but epistemic hedging fewer reactions); the subscribe banner
+goes with more reactions and fewer forwards; the flag lead trades forwards
+for reactions; and the 138 posts with an attack word show nothing the sample
+can resolve. The other-CTA row does not survive correction -- the apparent
+``calls to action are punished'' of the earlier draft was carried by the
+banner, which is house style, not a call.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=5cm,
+  ybar, bar width=20pt,
+  axis lines=left, ymin=0, ymax=0.45,
+  symbolic x coords={{<150},{150-300},{300-500},{500-800},{800+}},
+  xtick=data, xlabel={post length (characters)}, ylabel={forwards per view (\%)},
+  nodes near coords, nodes near coords align={vertical},
+  every node near coord/.append style={font=\scriptsize},
+  point meta=explicit symbolic,
+  y tick label style={/pgf/number format/.cd, fixed, precision=2},
+  ymajorgrids, grid style={mnLight},
+  fill=mnBlue, draw=mnBlue,
+]
+\addplot coordinates {
+  ({<150},0.29) [0.29] ({150-300},0.29) [0.29] ({300-500},0.33) [0.33]
+  ({500-800},0.35) [0.35] ({800+},0.38) [0.38]
+};
+\end{axis}
+\end{tikzpicture}
+}
+\caption{Forward rate by post length. The reaction rate is flat across a
+twentyfold range of length (1.26--1.45\%, highest in the middle bands); what
+rises with length is the forward rate, from 0.29\% to 0.38\%.}
+\label{fig:length}
+\end{figure}
+
+Media kind matters more than length: image and video posts both have a
+median reaction rate of 1.43--1.44\%, GIFs 1.36\%, while the 710 text-only
+posts have 0.87\% and a lower median view count (7{,}769 against 10{,}315 for
+images). Text-only posts are the only kind whose forward rate (0.20\%) falls
+clearly below the rest.
+
+\subsection{Holding the other factors constant}
+The marginal associations above mix markers with each other and with the
+shape of the post. Table~\ref{tab:model} shows the median regression
+coefficients in units per 1{,}000 views (positive = more of the outcome),
+with asymptotic 95\% intervals, from 24{,}986 posts.
+
+\begin{center}
+\small
+\captionof{table}{Median regression of engagement on the markers, with year,
+log length and media kind held constant (per 1{,}000 views).}
+\label{tab:model}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Term & Forwards/1k & Reactions/1k & \\
+\midrule
+Quotation & +0.51 [0.43, 0.60] & +2.07 [1.80, 2.34] & \\
+Attribution & +0.17 [0.08, 0.26] & +0.13 [$-$0.16, 0.42] & \\
+Hedge & +0.17 [0.07, 0.27] & $-0.18$ [$-$0.50, 0.14] & \\
+Call to action & $-0.38$ [$-$0.51, $-$0.25] & $-1.76$ [$-$2.19, $-$1.33] & \\
+Flag lead & $-1.25$ [$-$1.40, $-$1.10] & +1.42 [0.93, 1.91] & \\
+Attack lexicon & $-0.13$ [$-$0.62, 0.36] & $-0.14$ [$-$1.73, 1.45] & \\
+$\log$ length & +0.42 [0.35, 0.49] & $-1.69$ [$-$1.92, $-$1.46] & \\
+Image & +1.47 [1.25, 1.69] & +3.65 [2.94, 4.37] & \\
+Video & +1.84 [1.61, 2.07] & +4.17 [3.43, 4.91] & \\
+Year & +0.04 [0.02, 0.07] & +2.35 [2.26, 2.43] & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The quotations and the banner tell the same story after controls as before
+them; attribution keeps its forward advantage but loses its reaction edge;
+hedging gains forwards without gaining reactions. The flag lead's split --
+fewer forwards, more reactions -- is the largest of the lead markers and
+survives every control. The year coefficient for reactions (+2.35 per 1,000
+per year) is the reaction rollout visible in the data, not an audience that
+liked more: the forward year effect is twenty times smaller.
+
+\subsection{What co-occurs}
+Markers are not independent: the mention and the hashtag appear together in
+97.1\% of the posts that carry either, since the footer contains both; the
+exclamation mark co-occurs with each at 46.6\%. The quotation mark pairs
+weakly with everything (Jaccard at most 0.27), which fits the audit's finding
+that it is a heterogeneous marker rather than a style.
+
+\subsection{Sentiment}
+With the induced lexicon, 24{,}986 German posts get a valence score (median
+$-0.008$; 10\% below $-0.026$, 10\% above $0.0002$ -- the compressed scale
+is the lexicon's weakness, not a property of the text). Splitting posts into
+valence quartiles (Table~\ref{tab:sentiment}) gives a weak but consistent
+pattern: the most negative quartile has the lowest reaction and forward
+rates, the most positive quartile the highest reaction rate, and forwards
+peak in the third quartile rather than the fourth. The Spearman correlation is
+$\rho=0.11$ for reactions ($p<10^{-60}$) and $\rho=0.07$ for forwards
+($p=10^{-29}$) -- small effects on a large sample, exactly the case where the
+effect size rather than the p-value matters \cite{lin}.
+
+\begin{center}
+\small
+\captionof{table}{Engagement by valence quartile (Q1 most negative, Q4 most
+positive), 24{,}986 German posts. Rates in percent of views.}
+\label{tab:sentiment}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Quartile & $n$ & Reactions & Forwards & Median views & vs.\ middle quartiles \\
+\midrule
+Q1 most negative & 6{,}247 & 1.35 & 0.29 & 9{,}989 & rea.\ $-0.05$ [$-0.08$, $-0.02$]; fwd.\ $-0.06$ [$-0.07$, $-0.05$] \\
+Q2 & 6{,}246 & 1.33 & 0.32 & 9{,}988 & -- \\
+Q3 & 6{,}246 & 1.45 & 0.38 & 10{,}351 & -- \\
+Q4 most positive & 6{,}247 & 1.55 & 0.33 & 10{,}272 & rea.\ $+0.15$ [0.11, 0.19]; fwd.\ $-0.02$ [$-0.02$, $-0.004$] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Read with the lexicon's limits in view: this is a first measurement of
+\emph{affective topic} -- how negative the event a post describes is -- not
+of stance or of the author's mood. War reporting is negative by construction,
+so the negative quartile is mostly the most violent events, and the positive
+quartile the most institutional ones (agreements, aid, diplomacy), which is
+a plausible reason for their higher reaction rates. Negation, irony and the
+domain shift of war vocabulary are all unhandled; a transformer-based German
+sentiment model, validated by a human-coded sample, is the obvious next step
+and the one the companion paper's discussion calls for.
+
+\section{The markers under audit}
+\label{sec:audit2}
+
+The precision audit of Section~\ref{sec:audit} was run on 50 sampled
+positives per marker (fixed seed), read one by one:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Marker & Correct & Precision & What the misses are \\
+\midrule
+Attribution & 47/50 & 94\% & \emph{offiziell} as an adverb, not a source \\
+Quotation & 21/49 & 43\% & ship, drone and newspaper names, scare quotes \\
+Hedge (old list) & 27/50 & 54\% & mostly \emph{soll} for plans and reports \\
+Subscribe banner & 40/40 & 100\% & -- (but it was not in the CTA list) \\
+Other CTA & 11/40 & 28\% & product ads; \emph{unterstützt}/\emph{folgt} as ordinary verbs \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three consequences follow. First, the hedge marker of the earlier draft does
+not measure hedging: \emph{soll/sollte/sollen} -- 54\% of its positives --
+mostly marks a planned or reported future (``15{,}500 adults \emph{are to} be
+trained''), which is why the marker is now split into an epistemic and a
+modal list, and why the two halves behave differently in
+Section~\ref{sec:engagement}. Second, the quotation marker is quoted speech
+only about half the time: it fires on names in quotation marks as often as
+on quotations, so the engagement finding attached to it describes ``posts
+that use quotation marks'', not ``posts that quote''. Third, the call to
+action list misses the house banner that appears in 71\% of the posts --
+the exact opposite of a rare event -- and the 705 posts it does catch are
+mostly advertisements and ordinary verbs. A corrected CTA measure would
+have to separate the banner, the ads and genuine calls.
+
+What the audit cannot do is estimate recall for the word-list markers: a
+post that attributes without any of the listed words is invisible to it.
+The audit therefore lowers the confidence in two markers and raises it for
+one; it is still a single-coder, positives-only check, and a two-coder
+sample with a Krippendorff coefficient remains the next step
+\cite{krippendorff}.
+
+\section{Audience II: the MNChat conversation}
+\label{sec:group}
+
+MNChat is both the name of the channel's discussion group and of the
+project's chat bot, whose persona mode imitates group members from the same
+archive (described in the companion paper \emph{Retrieval and answering over
+a war corpus}); this section uses the archive only in aggregate. The
+discussion group produced 89{,}058 archived messages in the three months
+from 9 September to 13 December 2026, from 2{,}141 authors. A message is
+short -- median 78 characters, a tenth above 296 -- 28.7\% are replies,
+10.7\% end with a question mark and 21.3\% contain an emoji. Conversation is
+the exception: the median parent message has one reply and the 90th
+percentile has two.
+
+\paragraph{Concentration.} The 2{,}141 authors write a Gini-concentrated
+89{,}058 messages (Gini 0.933): the top 1\% of authors write 61.9\% of all
+messages, the top 10\% write 93.1\%, and the bottom 90\% write 6.9\% -- far
+steeper than the 90/9/1 rule often quoted for online communities
+\cite{vMierlo}. The median author writes 2 messages and the most active one
+wrote 7{,}060. Monthly volume rose from 17{,}366 messages in September to
+31{,}735 in October and 28{,}966 in November (10{,}991 in the first half of
+December), while the share written by the 22 most active authors of each
+month rose from 58.7\% to 72.0\%: growth and concentration moved together.
+
+\paragraph{Following the channel.} Over the 96 overlapping days the channel
+posted 17.8 times a day on average and the group wrote 927.7 messages; the
+daily correlation is $r=0.446$ (95\% bootstrap interval [0.28, 0.60]). Hourly,
+using the archive timestamps, the correlation peaks at a lag of one hour
+($r=0.35$) and decays symmetrically (Figure~\ref{fig:lag}): the group reacts
+to the channel with a delay of about an hour. A positive lag means the group
+is more active after the channel posts. The daily and hourly correlations are
+modest -- a news channel explains part of the group's rhythm, not all of it
+-- but their shape is consistent: publishing drives discussion with a short
+delay.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{charts/framing-lag.pdf}
+\caption{Hourly cross-correlation between channel posts and group messages,
+computed from the archive timestamps.}
+\label{fig:lag}
+\end{figure}
+
+\paragraph{What the group discusses.} The ten most-replied messages of the
+window -- between 21 and 60 replies each -- are all not in the archive. The
+archive keeps what people write, not the channel posts that are forwarded
+into the group, so the most-discussed objects in the group are exactly the
+news posts the archive does not store. That identification is inferred from
+the reply structure; 61 of the missing parents can be matched to a main
+post of the channel within one minute of their first reply, and those 61
+posts have a median of 3 comments (90th percentile 12, maximum 18).
+
+\section{Do filed camps frame differently?}
+\label{sec:camps}
+
+The study so far follows one channel, and that channel -- like 805 of the
+885 catalogued sources -- carries no bias filing at all. The corpus does
+record a filing for 80 sources: a free-text region/alignment code whose
+first token we take as the primary code (UA 25 channels, RU 15, and the rest
+spread over AZ, SY, IR, CN, IL, ZA, TR and a long tail). The filing is
+editorial curation, not a measured property: 55 of the filed sources are
+active feed sources, only 2 of the filed channels with an analysis row are
+official, and the code names the region a channel is filed under, not a
+leaning within that region. This section asks whether the camps so filed
+also frame measurably differently, using corpus-wide markers that do not
+depend on language: presence of a URL or hashtag, question and exclamation
+marks, quotation marks, emoji, and regional-indicator flag symbols, plus post
+length. The window is the 30 days to 16 December 2026, posts of at least 80
+characters, channels with at least 20 such posts; shares are computed per
+channel first and summarised as medians across the channels of each group, so
+one high-volume channel cannot dominate.
+
+\begin{center}
+\small
+\captionof{table}{Median per-channel marker prevalence by bias filing, 30 days
+to 16 December 2026 (posts $\geq$80 characters, channels with $\geq$20 such
+posts; 655 channels, 296{,}327 posts). ``Unfiled'' is the residual majority,
+not a camp.}
+\label{tab:camps}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Group & Ch. & Posts & URL & \#tag & ? & ! & Quote & Emoji & Flag & Med. chars \\
+\midrule
+UA-filed & 22 & 14{,}004 & 4.7\% & 0.0\% & 6.8\% & 4.1\% & 25.0\% & 89.3\% & 8.1\% & 286 \\
+RU-filed & 13 & 6{,}046 & 2.0\% & 0.7\% & 4.1\% & 4.3\% & 29.0\% & 33.3\% & 1.8\% & 360 \\
+Other filed & 20 & 8{,}298 & 1.8\% & 0.9\% & 2.6\% & 2.6\% & 21.2\% & 61.5\% & 5.9\% & 349 \\
+Unfiled & 600 & 266{,}979 & 1.7\% & 0.6\% & 6.8\% & 9.0\% & 28.6\% & 78.8\% & 3.6\% & 440 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The camps do differ, in packaging more than in punctuation
+(Table~\ref{tab:camps}). UA-filed posts are the shortest (median 286
+characters against 440 for unfiled channels), the most emoji-dense (89.3\% of
+posts contain emoji, against 33.3\% for RU-filed), the most flag-bearing
+(8.1\%) and the most link-bearing (4.7\% URLs, roughly double every other
+group -- consistent with a feed assembled from official statements and agency
+copy). RU-filed posts are the emoji-poorest and nearly a single-language
+stream (Russian in 5{,}508 of 6{,}046 posts), while UA-filed posts split
+between Ukrainian (8{,}353) and English (4{,}506). Exclamation marks run
+inversely to emoji: most frequent in the unfiled remainder (9.0\%), least in
+UA-filed posts (4.1\%). Hashtags are rare everywhere (at most 0.9\%), and
+quotation marks sit in a narrow band (21.2--29.0\%) -- the shared citation
+typography of the region's languages, not a camp signature -- which the audit
+makes less surprising: quotation marks are mostly names.
+
+Against this corpus background the flagship channel of this paper is an
+outlier of its own kind: unfiled, and with emoji in 99.9\% of its posts
+(Section~\ref{sec:corpus}), above every camp median.
+
+Three cautions bound the comparison. The filed groups are small (13--22
+channels in the cohort) and curated, so selection -- which channels editors
+tile as feed sources -- is entangled with any camp effect \cite{elwert}.
+``Unfiled'' is a residual mixing languages and genres (its posts are still
+mostly Russian and Ukrainian), so gaps against it are not gaps against a
+fourth camp. And presence markers measure packaging, not stance: a flag
+emoji or a URL says how a post presents itself, not what it claims. What the
+table does establish is that the filing, whatever else it is, is not
+arbitrary: the channels filed under UA and RU write measurably different
+kinds of posts.
+
+\section{What the numbers support}
+\label{sec:support}
+
+Five claims are well supported by this corpus. First, the channel's framing
+is flag-first and self-referential: almost every post opens with an emoji
+and most with a country flag, most name the channel or the group, and the
+topic tags are countries. Second, the style changed substantially over six
+years -- fewer tags and pointers, far more exclamation marks, longer posts,
+more source words -- with monotone trends that survive a permutation test.
+Third, the audience responds in a patterned way: quotation marks and the
+banner go with more reactions, the flag lead trades forwards for reactions,
+text-only posts get less of both, and the group's volume follows the posting
+rhythm within about an hour ($r=0.45$ daily, interval [0.28, 0.60]).
+Fourth, the discussion group is extremely concentrated (top 1\%: 62\% of
+messages), which matters for anyone reading it as a sample of opinion.
+Fifth, the filed camps differ in packaging, with UA-filed posts shortest and
+most emoji-heavy and RU-filed posts the emoji-poorest.
+
+Four things it does not support. It does not show why any of these
+associations exist -- a post with a quotation may be more interesting, or
+simply be a different kind of event. It does not support a causal reading of
+any marker: the model holds some confounders constant, not all, and there is
+no experiment. It does not measure reach of the group: the 89{,}058 messages
+are a complete archive of the group but tell nothing about how many people
+read them. And it cannot attribute comments to posts except in the 61 linked
+cases, so the per-post conversation stays largely unobserved. The markers
+themselves are now partially audited, and two of them are weaker than the
+earlier draft assumed.
+
+\section{Threats to validity}
+
+\paragraph{Construct validity.} The markers are lexical proxies. The audit
+puts attribution at 94\% precision, quotation at 43\% and the old hedge list
+at 54\%; recall is unmeasured. Views, reactions and forwards are Telegram's
+own counters, and they are visible engagement, not reading: a view is
+counted after a short exposure, and reactions existed for only part of the
+series.
+
+\paragraph{Internal validity.} Posts are not randomised: event type, topic,
+length, time and style vary together, and the median regression only adjusts
+for the ones we can name. The largest unobserved confounder is the event
+itself -- a major escalation attracts both more sourcing and more forwards.
+
+\paragraph{External validity.} One channel, one language, one country, one
+platform. The flag-first style may be this channel's, not Telegram news
+channels'; the camps section is the only cross-channel measurement, and it
+covers 30 days.
+
+\paragraph{Statistical conclusion validity.} With 25{,}000 posts, small
+effects are significant; the paper therefore reports intervals and effect
+sizes, corrects families of tests, and uses a fixed seed for every resample.
+The bootstrap intervals are percentile intervals and inherit the usual
+small-sample bias in the thin groups (the attack lexicon has 138 posts).
+
+\paragraph{Missing data.} Deleted posts are absent; the collector may have
+missed early posts; 24-hour engagement exists only for recent posts, so all
+engagement here is lifetime. Each of these pushes in a knowable direction
+(lifetime counts under-count the newest posts) and is stated where it
+matters.
+
+\section{Ethics and reproducibility}
+\label{sec:repro}
+
+Only public channels and the public group are collected; no reader is
+tracked, and the group analysis uses no author identities -- the author count
+is computed and discarded. Quoted examples are aggregates and tag counts,
+not individual messages. The project follows the Association of Internet
+Researchers' ethical guidelines for research on public internet data
+\cite{aoir}, and the corpus work follows the critical big-data stance of
+Boyd and Crawford \cite{boyd}.
+
+Every number in this paper comes from one script (\texttt{analyze2.py}) that
+reads the CSVs pulled from the production databases and writes
+\texttt{results2.json}; the camps table comes from \texttt{camps.sql}, run
+read-only against the production database on 16 December 2026, with its
+output saved as \texttt{camps\_fresh.txt}. The pull is a plain COPY of the
+channel's rows from \texttt{mn\_post\_text} and \texttt{mn\_post\_engagement},
+plus the MNChat daily and author aggregates exported from the archive on
+13 December 2026. The script fixes one seed (20261216) for every resampling
+step, uses SciPy 1.18 and statsmodels 0.15 under Python 3.13, and the
+hand-coded audit sample is saved next to it (\texttt{audit\_*.json}). The
+figures are drawn in LaTeX from the same numbers.
+
+\section{Conclusion}
+
+A Telegram news channel is a stream of small framing decisions that a corpus
+can measure. In the MilitärNews channel, the dominant frame is a country flag
+in front of a short caption, the style grew louder, longer and more cautious
+over the years, and the markers separate the posts the audience reacts to
+from the posts it forwards. The inferential pass sharpens that: with
+intervals, effect sizes and controls, the quotation and banner associations
+survive while the call-to-action story does not, and the audit shows that two
+of the markers were measuring less than their names promised.
+
+Around the channel, the MNChat group behaves like what it is: a discussion
+attached to the posts, most active an hour after they appear, written
+overwhelmingly by a small fraction of its members. Across the corpus, the
+channels filed under UA and RU also package their posts measurably
+differently -- length, emoji, flags and links separate the camps before any
+word is read -- but the filing covers only 80 of 885 sources, and this
+channel itself is unfiled.
+
+The next step is the one this corpus cannot take alone: a two-coder labelled
+sample of events and a semantic model of the text, to separate what the
+words say from how they are packaged, and to calibrate the lexical heuristics
+against human frame, stance and marker-function codes with a published
+reliability coefficient \cite{krippendorff}. Until then, the honest sentence
+is the one this paper has used throughout: the corpus shows what was
+highlighted and what the visible audience did, not what any reader believed.
+
+\begin{thebibliography}{99}
+\bibitem{entman} R. M. Entman. \emph{Framing: Toward Clarification of a Fractured Paradigm}. Journal of Communication 43(4), 51--58, 1993.
+\bibitem{gamson} W. A. Gamson, A. Modigliani. \emph{Media Discourse and Public Opinion on Nuclear Power: A Constructionist Approach}. American Journal of Sociology 95(1), 1--37, 1989.
+\bibitem{scheufele} D. A. Scheufele. \emph{Framing as a Theory of Media Effects}. Journal of Communication 49(1), 103--122, 1999.
+\bibitem{scheufeleTewksbury} D. A. Scheufele, D. Tewksbury. \emph{Framing, Agenda Setting, and Priming: The Evolution of Three Media Effects Models}. Journal of Communication 57(1), 9--20, 2007.
+\bibitem{chong} D. Chong, J. N. Druckman. \emph{Framing Theory}. Annual Review of Political Science 10, 103--126, 2007.
+\bibitem{iyengar} S. Iyengar. \emph{Is Anyone Responsible? How Television Frames Political Issues}. University of Chicago Press, 1991.
+\bibitem{semetko} H. A. Semetko, P. M. Valkenburg. \emph{Framing European Politics: A Content Analysis of Press and Television News}. Journal of Communication 50(2), 93--109, 2000.
+\bibitem{galtung} J. Galtung, M. H. Ruge. \emph{The Structure of Foreign News}. Journal of Peace Research 2(1), 64--91, 1965.
+\bibitem{harcup} T. Harcup, D. O'Neill. \emph{What is News? News Values Revisited}. Journalism Studies 18(12), 1470--1488, 2017.
+\bibitem{berger} J. Berger, K. L. Milkman. \emph{What Makes Online Content Viral?} Journal of Marketing Research 49(2), 192--205, 2012.
+\bibitem{brady} W. J. Brady, J. A. Wills, J. T. Jost, J. A. Tucker, J. J. Van Bavel. \emph{Emotion Shapes the Diffusion of Moralized Content in Social Networks}. PNAS 114(28), 7313--7318, 2017.
+\bibitem{stieglitz} S. Stieglitz, L. Dang-Xuan. \emph{Emotions and Information Diffusion in Social Media -- Sentiment of Microblogs and Sharing Behavior}. Journal of Management Information Systems 29(4), 217--248, 2013.
+\bibitem{vosoughi} S. Vosoughi, D. Roy, S. Aral. \emph{The Spread of True and False News Online}. Science 359(6380), 1146--1151, 2018.
+\bibitem{lazer} D. M. J. Lazer et al. \emph{The Science of Fake News}. Science 359(6380), 1094--1096, 2018.
+\bibitem{pennycook} G. Pennycook, D. G. Rand. \emph{The Psychology of Fake News}. Trends in Cognitive Sciences 25(5), 388--402, 2021.
+\bibitem{zhou} X. Zhou, R. Zafarani. \emph{A Survey of Fake News: Fundamental Theories, Detection Methods and Opportunities}. ACM SIGKDD Explorations 22(1), 2020.
+\bibitem{zubiaga} A. Zubiaga, A. Aker, K. Bontcheva, M. Liakata, R. Procter. \emph{Detection and Resolution of Rumours in Social Media: A Survey}. ACM Computing Surveys 51(2), 2018.
+\bibitem{partialmobilization} H. W. A. Hanley, Z. Durumeric. \emph{Partial Mobilization: Tracking Multilingual Information Flows Amongst Russian Media Outlets and Telegram}. ICWSM, 2024.
+\bibitem{battlefield} A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin, N. Agarwal, E. Akbas. \emph{Telegram as a Battlefield: Kremlin-related Communications during the Russia--Ukraine Conflict}. ICWSM, 2025.
+\bibitem{spheres} L. Alvisi, S. Tardelli, M. Tesconi. \emph{Unraveling the Italian and English Telegram Conspiracy Spheres through Message Forwarding}. arXiv:2404.18602, 2024.
+\bibitem{misinfotele} L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel, D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection for German Telegram Messages}. arXiv:2506.22529, 2025.
+\bibitem{golovchenko} Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
+\bibitem{woolley} S. C. Woolley, P. N. Howard (eds.). \emph{Computational Propaganda: Political Parties, Politicians, and Political Manipulation on Social Media}. Oxford University Press, 2018.
+\bibitem{wardle} C. Wardle, H. Derakhshan. \emph{Information Disorder: Toward an Interdisciplinary Framework for Research and Policy Making}. Council of Europe, 2017.
+\bibitem{starbird} K. Starbird. \emph{Examining the Alternative Media Ecosystem through the Production of Alternative Narratives of Mass Shooting Events on Twitter}. ICWSM, 2017.
+\bibitem{grimmer} J. Grimmer, B. M. Stewart. \emph{Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts}. Political Analysis 21(3), 267--297, 2013.
+\bibitem{krippendorff} K. Krippendorff. \emph{Content Analysis: An Introduction to Its Methodology}. 2nd ed., Sage, 2004.
+\bibitem{wilson} E. B. Wilson. \emph{Probable Inference, the Law of Succession, and Statistical Inference}. Journal of the American Statistical Association 22(158), 209--212, 1927.
+\bibitem{efron} B. Efron. \emph{Bootstrap Methods: Another Look at the Jackknife}. Annals of Statistics 7(1), 1--26, 1979.
+\bibitem{mannwhitney} H. B. Mann, D. R. Whitney. \emph{On a Test of Whether One of Two Random Variables is Stochastically Larger than the Other}. Annals of Mathematical Statistics 18(1), 50--60, 1947.
+\bibitem{cliff} N. Cliff. \emph{Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions}. Psychological Bulletin 114(3), 494--509, 1993.
+\bibitem{bh} Y. Benjamini, Y. Hochberg. \emph{Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing}. Journal of the Royal Statistical Society B 57(1), 289--300, 1995.
+\bibitem{koenker} R. Koenker, G. Bassett. \emph{Regression Quantiles}. Econometrica 46(1), 33--50, 1978.
+\bibitem{lin} M. Lin, H. C. Lucas, G. Shmueli. \emph{Research Commentary -- Too Big to Fail: Large Samples and the p-Value Problem}. Information Systems Research 24(4), 906--917, 2013.
+\bibitem{vMierlo} T. van Mierlo. \emph{The 1\% Rule in Four Digital Health Social Networks: An Observational Study}. Journal of Medical Internet Research 16(2):e33, 2014.
+\bibitem{elwert} F. Elwert, C. Winship. \emph{Endogenous Selection Bias: The Problem of Conditioning on a Collider Variable}. Annual Review of Sociology 40, 31--53, 2014.
+\bibitem{aoir} A. Franzke, A. Bechmann, M. Zimmer, C. Ess. \emph{Internet Research: Ethical Guidelines 3.0}. Association of Internet Researchers, 2020.
+\bibitem{boyd} d. Boyd, K. Crawford. \emph{Critical Questions for Big Data}. Information, Communication \& Society 15(5), 662--679, 2012.
+\bibitem{pang2008} B. Pang, L. Lee. \emph{Opinion Mining and Sentiment Analysis}. Foundations and Trends in Information Retrieval 2(1--2), 1--135, 2008.
+\bibitem{liu2012} B. Liu. \emph{Sentiment Analysis and Opinion Mining}. Morgan \& Claypool, 2012.
+\bibitem{schouten2016} K. Schouten, F. Frasincar. \emph{Survey on Aspect-Level Sentiment Analysis}. IEEE Transactions on Knowledge and Data Engineering 28(3), 813--830, 2016.
+\bibitem{hutto2014} C. J. Hutto, E. Gilbert. \emph{VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text}. ICWSM, 2014.
+\bibitem{thelwall2010} M. Thelwall, K. Buckley, G. Paltoglou, D. Cai, A. Kappas. \emph{Sentiment Strength Detection in Short Informal Text}. Journal of the American Society for Information Science and Technology 61(12), 2544--2558, 2010.
+\bibitem{mohammad2013} S. M. Mohammad, P. D. Turney. \emph{Crowdsourcing a Word--Emotion Association Lexicon}. Computational Intelligence 29(3), 436--465, 2013.
+\bibitem{remus2010} R. Remus, U. Quasthoff, G. Heyer. \emph{SentiWS -- a Publicly Available German-language Resource for Sentiment Analysis}. LREC, 2010.
+\bibitem{hamilton2016} W. L. Hamilton, K. Clark, J. Leskovec, D. Jurafsky. \emph{Inducing Domain-Specific Sentiment Lexicons from Unlabeled Corpora}. EMNLP, 2016.
+\end{thebibliography}
+
+\end{document}

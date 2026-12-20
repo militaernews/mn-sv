@@ -1,0 +1,578 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+
+\begin{document}
+
+\MNTitleBlock{The audience that isn't there}{Subscriber counts, silent
+majorities and the blind spots of a Telegram war-news collection}{Research
+paper}{December 2026}
+
+\MNShortTitle{The audience that isn't there}
+
+\begin{MNAbstract}
+A subscriber count is a stock, not an audience -- and a catalogue count is a
+stock, not a collection. This paper puts claimed numbers next to observed
+ones for the MilitärNews Newsmix corpus (885 catalogued Telegram sources,
+engagement to 13 December 2026). Among the 637 channels that posted at
+least 20 times in 30 days and claim at least 1{,}000 subscribers, the
+median post reaches 9.6\% of the subscriber count within 24 hours
+(interquartile range 5.0--16.4\%); a quarter of active channels reach under
+5\%. Per 1{,}000 views the typical post earns about 17 reactions and 3
+forwards, so the visible audience is two further orders of magnitude
+thinner than the reading audience. Inside the MNChat discussion group
+(2{,}141 authors, 89{,}058 messages), the top 1\% of authors write 62.8\%
+of all messages and the bottom 90\% write 6.9\% -- participation inequality
+far steeper than the 90/9/1 rule's folk version. The collection itself
+shows the same claimed-versus-observed pattern: of 885 catalogued sources
+only 394 are currently wanted by the collector and 746 posted within 30
+days; 227 of 854 backfills were incomplete on 13 December (213 by the
+morning of 14 December, still holding 55.0\% of recorded backfill posts);
+invite-only channels are invisible by construction; and image coverage
+extends to two channels. The reporting rule that spans both halves is
+simple: every claimed number -- subscribers, catalogue size, reactions --
+needs its observed denominator stated next to it.
+\end{MNAbstract}
+
+\MNKeywords{Telegram, audience measurement, subscriber counts, participation
+inequality, 90/9/1 rule, data collection, corpus bias, coverage audit,
+missing data}
+
+\section{Introduction}
+
+Every Telegram channel displays a subscriber count, and every media kit,
+investor deck and intelligence summary quotes it as if it were an audience.
+It is not. Subscribers accumulate over years, never unsubscribe in large
+numbers, and include the dead, the duplicated and the indifferent. What a
+channel actually reaches on a given day is recorded separately, in the view
+count of each post.
+
+The corpus that measures this has the same disease in mirror form. A
+collection built from a platform that hides as much as it shows cannot be
+described by its catalogue size either: of 885 catalogued sources, only a
+fraction are currently wanted, observed, or completely archived. Big-data
+corpora fail in characteristic ways: not noisily, but by selection. The
+parable of Google Flu is that a convenient digital trace can drift silently
+away from the phenomenon it once tracked \cite{lazer2014}, and the
+methodological literature on social-media data warns that platform
+populations are neither complete nor representative \cite{ruths2014}. A
+Telegram news corpus has both problems at once: inflated audience claims on
+the channels it watches, and its own inflated coverage claims about itself.
+
+This paper therefore asks two sets of questions. About audiences: what
+fraction of a channel's subscribers sees a typical post? Which channels
+have large claimed audiences and small realised ones -- ``zombie
+audiences'' -- and how many are there? Does the best-known law of online
+participation, the 90/9/1 rule \cite{nielsen2006}, describe the discussion
+group attached to the flagship channel? About the collection: how many of
+the 885 catalogued sources are wanted, observed, current, and completely
+archived? Which channels can the collector never see, and what does that
+selection do to every measurement built on the corpus?
+
+The answers rhyme. The typical channel reaches about a tenth of its
+subscribers per post; audience gaps are common but rarely total. MNChat's
+participation inequality is real but much steeper than 90/9/1 suggests.
+And the catalogue overstates current coverage by up to a factor of two,
+depending on which denominator a claim silently assumes. Throughout, the
+paper is careful about what the metrics cannot show: a view ratio is a
+measure of realised reach per post, not a verdict on why subscribers stay
+silent, and a coverage funnel describes a joinable, public, backfilled
+subset of Telegram news -- not the platform.
+
+\section{Data and method}
+
+\subsection{Channel audiences}
+
+Newsmix follows 885 Telegram sources. For each source it stores a profile
+(subscriber count, posts per day, forward share, last post time) refreshed
+by the collector accounts, and every collected post carries engagement
+readings (views, reactions, forwards, including 24-hour values). The
+measurement window is the 30 days to 13 December 2026. To keep the
+comparison honest we restrict the channel analysis to sources that
+
+\begin{itemize}
+  \item posted at least 20 times in the 30-day window (748 sources qualify
+        on engagement data alone),
+  \item have a profile with a subscriber count of at least 1{,}000, and
+  \item have a non-zero median 24-hour view count,
+\end{itemize}
+
+leaving 637 active channels. For each channel we compute the \emph{view
+ratio}: the median views within 24 hours, divided by the subscriber count.
+We also compute the lifetime variant (median total views over subscribers)
+as a sensitivity check, median reactions per view and median forwards per
+view (ratios of 24-hour medians), and the channel's posting volume.
+
+\subsection{Group participation}
+
+MNChat is the discussion group attached to the flagship news channel. Its
+archive in this study covers 9 September to 13 December 2026 (96 days):
+89{,}058 messages from 2{,}141 distinct authors, of which 25{,}588 are
+replies. Only authors who posted at least once are visible; pure readers
+leave no trace in a message archive, a limitation we return to when
+discussing the 90/9/1 rule. Participation inequality is summarised with
+the message shares of the top 1\%, the next 9\% and the bottom 90\% of
+authors, the Gini coefficient of message counts, and the share of
+single-message authors.
+
+\subsection{Auditing the collection}
+
+The coverage audit reads the collector's own tables as of 13 December
+2026: the source catalogue (885 sources on two accounts), collector status
+snapshots, 31 crawl runs and 13 days of daily counters (1--13 December),
+854 backfill records, 873 channel profiles, and the media archive's
+sightings. Where a figure moved between the audit window and the morning
+of 14 December, both values are stated with their dates.
+
+\section{How much of the audience shows up?}
+
+Figure~\ref{fig:viewratio} shows the distribution of the view ratio across
+the 637 active channels. The median channel reaches 9.6\% of its
+subscribers within 24 hours; the interquartile range runs from 5.0\% to
+16.4\%, and the 90th percentile is 25.4\%. In other words, the typical
+Telegram news post is read (counted) by roughly one in ten subscribers on
+its first day, and even a top-decile channel reaches only one in four.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/zombie-viewratio.pdf}
+  \caption{Distribution of the view ratio (median 24-hour views as a
+    percentage of subscribers) across 637 active channels. The median
+    channel reaches under a tenth of its claimed audience per post.}
+  \label{fig:viewratio}
+\end{figure}
+
+Subscriber counts are not meaningless: median 24-hour views scale almost
+proportionally with subscribers (log--log slope 1.02, 95\% bootstrap interval
+[0.97, 1.06], Pearson $r = 0.86$).
+Bigger channels do reach more people. But the dispersion around that trend
+is wide -- the ratio varies by more than an order of magnitude between the
+5th and 95th percentiles -- so the subscriber count predicts the audience
+only loosely. Table~\ref{tab:buckets} shows that the gap does not close
+with size: the median view ratio stays between 8\% and 13\% in every
+subscriber bucket from 1{,}000 to over a million.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r r r@{}}
+    \toprule
+    Subscribers & Channels & Median subs. & Median 24h views & Median view ratio \\
+    \midrule
+    1k--10k     & 82  & 5{,}404     & 492     & 9.8\% \\
+    10k--50k    & 221 & 24{,}030    & 1{,}883 & 8.0\% \\
+    50k--200k   & 201 & 97{,}401    & 8{,}393 & 9.3\% \\
+    200k--1M    & 103 & 341{,}668   & 47{,}120 & 13.2\% \\
+    over 1M     & 30  & 1{,}555{,}895 & 253{,}476 & 11.6\% \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The audience gap by channel size. Median 24-hour views as a
+    share of subscribers barely moves with channel size.}
+  \label{tab:buckets}
+\end{table}
+
+Using lifetime views instead of 24-hour views raises the median ratio to
+13.1\% and lowers the share of channels under 5\% from 24.3\% to 16.2\%.
+The choice of window matters, but the qualitative picture does not change:
+most subscribers do not see most posts.
+
+The filing the corpus carries for a minority of sources separates realised
+reach more than any other channel property we measured. The bias field is
+set for only 80 of 885 sources -- a free-text region code (UA 25 channels,
+RU 15, the rest spread thin) -- and on the same 637-channel cohort as the
+headline estimate, UA-filed channels reach a median 17.5\% of their
+subscribers per post, against 6.3\% for RU-filed, 7.8\% for other-filed and
+9.6\% for the 590 unfiled channels (Table~\ref{tab:filed}). The differences
+are testable: a Mann--Whitney test gives $p=0.015$ for UA against RU and
+$p=0.017$ for UA against unfiled, both surviving a Benjamini--Hochberg
+correction across the four comparisons (adjusted $q=0.034$); RU against
+unfiled ($p=0.27$) and other-filed against unfiled ($p=0.36$) show nothing.
+The filed groups are small and curated -- 55 of the 80 filed sources are
+active feed sources -- so this is as much a selection effect (editors file
+the channels they watch closely, and UA-filed feed channels are assembled
+around official statements) as a camp effect. But the UA-filed minority is
+plainly not a random slice of the corpus, and its reach advantage over the
+unfiled majority is the one difference the data resolve.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{0.92\linewidth}{@{}l r r r r@{}}
+    \toprule
+    Bias filing & Channels & Median subs. & Median 24h views & Median view ratio \\
+    \midrule
+    UA-filed      & 19  & 70{,}492 & 13{,}094 & 17.5\% \\
+    RU-filed      & 15  & 50{,}404 & 3{,}160  & 6.3\% \\
+    Other filed   & 13  & 23{,}504 & 2{,}417  & 7.8\% \\
+    Unfiled       & 590 & 53{,}892 & 5{,}079  & 9.6\% \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Realised reach by bias filing on the 637-channel cohort. UA-filed
+    channels reach about three times the view ratio of RU-filed ones
+    (Mann--Whitney $p=0.015$, BH-adjusted $q=0.034$ across the four
+    comparisons); RU-filed and other-filed do not differ from unfiled. Small
+    filed groups -- read as curation, not as a camp verdict.}
+  \label{tab:filed}
+\end{table}
+
+\section{Zombie audiences}
+
+We call a channel a zombie-audience candidate when it is active, claims a
+substantial subscriber base, and yet reaches only a small fraction of it
+per post. Table~\ref{tab:thresholds} counts candidates at several
+thresholds. The severe group is small: 10 channels (1.6\%) reach under 1\%
+of subscribers per post, and 39 (6.1\%) reach under 2\%. The broader gap
+group is large: 155 channels (24.3\%) reach under 5\%, including 120 with
+more than 20{,}000 subscribers.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{0.92\linewidth}{@{}l r r@{}}
+    \toprule
+    View ratio below & Channels & Share of 637 \\
+    \midrule
+    1\%  & 10  & 1.6\% \\
+    2\%  & 39  & 6.1\% \\
+    5\%  & 155 & 24.3\% \\
+    10\% & 326 & 51.2\% \\
+    20\% & 527 & 82.7\% \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Audience-gap thresholds: channels whose median post reaches
+    less than the stated share of subscribers within 24 hours.}
+  \label{tab:thresholds}
+\end{table}
+
+Two checks guard against the obvious confound. Posting volume does not
+explain the view ratio: its Spearman correlation with posts per day is
+$-0.03$ ($p = 0.47$), and channels posting over 100 times a day are rare
+(9 of 637) with a median ratio of 4.7\%. Nor is the gap a small-channel
+artefact: the share below 5\% is 27\% among 10k--50k channels and still
+17\% among million-subscriber channels (Figure~\ref{fig:buckets}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/zombie-buckets.pdf}
+  \caption{Median view ratio by subscriber bucket. The gap persists at
+    every scale; size buys reach, not attention.}
+  \label{fig:buckets}
+\end{figure}
+
+The largest gap candidates are instructive. Several are very large
+official or broadcast outlets: subscriber counts in the millions, median
+24-hour views in the tens of thousands. That pattern has innocent
+explanations -- an official channel functions as an archive and alert
+service that few subscribers open daily, and its subscribers may have
+joined for a crisis and stayed out of inertia. It also has less innocent
+ones, from historic subscriber inflation to audiences assembled for
+momentum. The view ratio alone cannot separate these stories, and this
+paper does not try. What it establishes is the size of the phenomenon: a
+quarter of active channels reach under one subscriber in twenty per post,
+and the subscriber count of such a channel should not be quoted as its
+audience without the realised-reach correction.
+
+\section{The participation funnel}
+
+Reading is not the end of the funnel. At the median active channel,
+reactions amount to 1.67\% of 24-hour views (interquartile range
+0.62--3.14\%) and forwards to 0.34\% (0.17--0.63\%). Per 1{,}000 views, the
+typical post earns about 17 reactions and 3 forwards. Combined with the
+view ratio, the full funnel at a typical channel looks like this: of
+every 10{,}000 subscribers, about 960 view a post within a day, about 16
+react to it, and about 3 forward it. Public metrics therefore describe
+three nested minorities: readers within subscribers, reactors within
+readers, and forwarders within reactors. Any statement about ``what the
+audience thinks'' based on reactions is based on the second-smallest of
+these groups.
+
+\section{MNChat and the 90/9/1 rule}
+
+Nielsen's 90/9/1 rule holds that in most online communities 90\% of users
+lurk, 9\% contribute occasionally, and 1\% produce almost everything
+\cite{nielsen2006}. MNChat's archive lets us test the contribution side of
+the rule -- but only the contribution side, because lurkers post nothing
+and are invisible in a message archive. Among the 2{,}141 authors who did
+post at least once, participation is far more skewed than the folk rule
+suggests (Figure~\ref{fig:participation}):
+
+\begin{itemize}
+  \item the top 1\% of authors (22 people) wrote 62.8\% of all messages;
+  \item the next 9\% (193 authors) wrote 30.4\%;
+  \item the bottom 90\% (1{,}926 authors) wrote 6.9\%.
+\end{itemize}
+
+The top 10 authors alone produced 44.3\% of the group's messages; the
+single most prolific author wrote 7{,}060 messages, 7.9\% of the archive.
+The median author wrote 2 messages, 49.0\% wrote exactly once, and 75.3\%
+wrote five or fewer. The Gini coefficient of message counts is 0.933, near
+the maximum for a distribution of this size. Only 664 authors (31.0\%)
+ever replied to anyone, although replies make up 28.7\% of all messages --
+replying, like posting, is concentrated in the core.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/zombie-participation.pdf}
+  \caption{Message shares by author group in MNChat. By construction the
+    groups are 1\%, 9\% and 90\% of authors; their shares of the
+    conversation are anything but.}
+  \label{fig:participation}
+\end{figure}
+
+Two conclusions follow. First, the 90/9/1 rule understates MNChat's
+inequality in the dimension that matters for discourse: a group in which
+1\% of speakers produce almost two-thirds of speech is not a group whose
+visible conversation represents its membership. Second, the rule cannot
+even be tested in full from this data, because its largest class -- the
+90\% who never contribute -- is unobservable in a message archive. The
+true lurker share of MNChat's membership is necessarily higher than
+anything computed here. What the archive does show is the shape of the
+contributing side, and it is a spike, not a slope. The invisibility of the
+silent majority is, in miniature, the theme of the next three sections:
+the most important denominator is often the one the platform does not
+record at all.
+
+\section{The catalogue is also a claimed number}
+
+Turn the same lens on the collection itself. The catalogue holds 885
+sources, assigned to collector accounts 23847013 (478 sources) and
+24020245 (407). Two flags describe current intent: \texttt{is\_active}
+(111 sources, the feed sources joined with priority) and \texttt{collect}
+(318 sources collected for statistics only). Their union -- sources the
+collector currently wants joined -- is 394. The remaining 491 are
+catalogue entries that are neither: mostly historical sources whose posts
+remain in the corpus but which no account currently prioritises.
+
+Against that, observed coverage is far wider (Figure~\ref{fig:coverage}).
+856 of 885 sources (96.7\%) have at least one post in the corpus; 748
+appear in the 30-day engagement window; 746 posted within 30 days of 13
+December, 719 within 7 days and 573 within the last day. At the other end,
+29 catalogued sources have never yielded a post, and 93 further sources
+have been silent for over 90 days: 122 sources (13.8\%) are catalogue
+entries without a current voice. The audience analysis above sits inside
+this funnel: its 637 channels are the 746 recently active sources further
+restricted to at least 20 posts in 30 days, at least 1{,}000 subscribers
+and a non-zero median view count.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/collector-coverage.pdf}
+  \caption{From catalogue to coverage. The wanted set (394) and the
+    observed set (856 with posts ever) answer different questions; quoting
+    either without its definition misstates the corpus by a factor of
+    two.}
+  \label{fig:coverage}
+\end{figure}
+
+The funnel's lesson is definitional. ``885 tracked channels'' counts the
+catalogue; ``394 wanted channels'' counts current collection intent;
+``856 channels with posts'' counts historical observation; ``746 active
+channels'' counts the living. All four are true, and a paper that swaps
+one for another errs by up to a factor of two. The collector status table
+adds a fifth, operational view (Table~\ref{tab:status}): each account is
+joined to 481 and 393 channels respectively (plus supergroups and
+groups), of which the wanted sources are almost all present -- only 8
+wanted sources are missing from their account's joined set at snapshot
+time. Joining is deliberately throttled (a bounded number of joins per
+run, within the platform's channel-slot limit), so the missing tail is
+worked through slowly rather than at once.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r@{}}
+    \toprule
+    Collector snapshot & Account A (478 src.) & Account B (407 src.) \\
+    \midrule
+    Channels joined        & 481 & 393 \\
+    Supergroups / groups   & 12 / 3 & 24 / 3 \\
+    Sources active (feed)  & 34  & 77 \\
+    Sources missing (wanted, not yet joined) & 2 & 6 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Collector status at export. The accounts are joined to more
+    channels than they are assigned sources, because joined sets include
+    non-source chats; wanted sources are nearly all joined (8 missing).}
+  \label{tab:status}
+\end{table}
+
+\section{The structural blind spots}
+
+\subsection{Unjoinable channels}
+
+A collector account can only join what it can name. Channels known by
+public username are joinable; channels behind invite links are joinable
+only if the link is known; channels with neither -- private or unlisted
+outlets -- are invisible by construction, however newsworthy. The
+catalogue reflects this: 819 sources carry a username, only 6 carry an
+invite in the source table, and profiles hold an invite link for just 43
+of 873 profiled sources (fetched for 70). Every such channel is a selection
+decision made by the platform's privacy model, not by the researcher --
+and it correlates with editorial stance, since outlets that avoid public
+listing are not a random sample of outlets.
+
+\subsection{Incomplete archives}
+
+Backfill status exists for 854 sources. It was complete for 627 (73.4\%)
+and incomplete for 227 on 13 December, whose missing history still
+amounted to 3{,}641{,}274 posts of the 6{,}424{,}410 recorded in backfill --
+56.7\% of the archive volume sat in channels whose full history had not
+been reached. The backfill error column is empty even for incomplete rows:
+incompleteness is silent, discoverable only from the done flag. Any
+longitudinal claim (``channel X has posted since 2016'') must therefore
+be conditioned on backfill completion, not on the oldest stored post.
+
+Progress since the audit window is steady but the shape persists. By
+01:42 UTC on 14 December, 641 of 854 backfills were complete and 213
+remained; the incomplete channels held 3{,}857{,}860 of 7{,}016{,}680
+recorded backfill posts (55.0\%), with a median of 14{,}464 recorded posts
+per incomplete channel against 1{,}787 per completed one. Incompleteness
+concentrates where archives are deep -- on 13 December the medians were
+12{,}931 against 1{,}683, and the oldest reached post of incomplete
+backfills was younger (median oldest year 2025, against 2024 for completed
+ones; 74\% of incomplete backfills had not yet reached before 2024). The
+channels most worth studying longitudinally are thus the least completely
+archived -- a selection effect inside every time-series claim. The median
+observed span per channel (first to last stored post) is 1.75 years, with
+a 90th percentile of 4.8 years, so even complete-looking channels rarely
+offer the decade of history their subscriber counts imply.
+
+The wanted flags cut across dormancy in a way that shows the collector
+working as intended: of the 29 sources that never yielded a post, 8 are
+currently wanted (being joined or awaited); of the 93 sources silent for
+over 90 days, only 12 are wanted. The catalogue remembers channels the
+collector has given up on, which is correct for a historical corpus --
+and one more reason the catalogue denominator (885) must not be read as
+current coverage (394 wanted, 746 posted within 30 days).
+
+\subsection{Metadata gaps}
+
+Source-level metadata is thinner than post-level data. The language field
+is set for 1 of 885 sources and the category field for 0; bias filing
+exists for 79. Profiles are better (873 of 885 sources profiled, 804 with
+a username) but still leave gaps, and per-post language classification has
+to substitute for channel language throughout this series. Analyses that
+group channels by language or topic are thus grouping by inferred
+properties of their posts, with the uncertainty that implies.
+
+\subsection{Media coverage}
+
+The media archive is the thinnest layer. Its 1{,}595 sightings in the
+audit window come from just two channels (the meme collection; see the
+companion verification paper in this series). Against 885 catalogued
+sources, image-level provenance currently covers a sliver of the corpus,
+and every image-reuse claim inherits that denominator. Coverage is
+expanding from that base: by the morning of 14 December the same
+two-channel watchlist held about 3{,}600 sightings under a full-history
+backfill of the meme channel, and a separate news-channel collection was
+scheduled to start later that day. Until it does, text coverage (856
+channels with posts) and image-hash coverage (2 channels) differ by orders
+of magnitude, and the two must never be quoted interchangeably.
+
+\section{Operational reliability}
+
+The collector runs continuously from two accounts. In the 13 days to 13
+December, the daily counters record a median of about 503 posts per
+account per day (medians 504 and 502; totals 6{,}494 and 6{,}201 posts).
+The minima (67 and 71 posts) fall on the first, partial day; on one and
+two further days respectively an account collected under half its median
+volume. The 31 crawl run records in the same window all list failures: 382
+failed sources against 8{,}210 successes, with 7 full runs ($\ge$800
+sources done) and 18 short ones ($<$50 done, including aborted or partial
+runs). No run is clean, but the failure mass is small (4.4\% of attempts)
+and steady rather than catastrophic -- the signature of a handful of
+permanently problematic sources (unjoinable, renamed or rate-limited)
+failing in every run, not of instability. That is the optimistic reading;
+the audit cannot distinguish those sources from transient failures without
+per-run error text, which the run table does not store.
+
+\section{What the claimed numbers cannot show}
+
+Three limitations bound the audience results. First, the view ratio is a
+stock--flow mismatch by design: subscribers accumulated over years are
+compared with one day of attention. Channels whose subscribers joined for
+a single crisis will look dead even if their remaining audience is real.
+Second, Telegram view counts are platform counters, not unique readers:
+they can be inflated by forwards and previews, and they never decrease, so
+the 24-hour window is the cleanest available but still a proxy. Third, the
+channel sample is the set of channels Newsmix can observe; invite-only and
+unlisted channels are absent, and their audiences may behave differently.
+
+None of this rescues the subscriber count as a reach measure. The correct
+reading of a channel with a million subscribers and a 3\% view ratio is
+not ``nobody is listening'' but ``about 30{,}000 people see a typical
+post, and the other 970{,}000 are a claim, not an audience.'' The coverage
+audit reduces to the same sentence for the collection itself: 885 is a
+claim, 394 to 746 is the observation, and the gap between them is where
+every corpus result quietly lives. Five reporting rules follow for
+everything written about this corpus and its channels:
+
+\begin{enumerate}
+  \item \textbf{Quote realised reach with subscriber counts.} The median
+        channel reaches 9.6\% of its subscribers per post within a day; a
+        quarter reach under 5\%.
+  \item \textbf{Name the population.} Catalogue (885), wanted (394),
+        observed ever (856), or active in window (746) -- the choice
+        changes every rate by up to a factor of two.
+  \item \textbf{Condition archives on backfill.} 26.6\% of backfills were
+        incomplete on 13 December (213 of 854 by the morning of 14
+        December); oldest-post claims need the done flag.
+  \item \textbf{Treat metadata as inference.} Channel language and
+        category are reconstructed from posts, not declared.
+  \item \textbf{State media coverage separately.} Text coverage (856
+        channels) and image-hash coverage (2 channels in this window)
+        differ by orders of magnitude.
+\end{enumerate}
+
+\section{Conclusion}
+
+Subscriber counts overstate Telegram audiences by roughly an order of
+magnitude. The median active channel in this corpus reaches 9.6\% of its
+subscribers per post within a day; a quarter reach under 5\%; and the gap
+persists at every channel size and posting volume. Reactions and forwards
+narrow the visible audience by two further orders of magnitude: of every
+10{,}000 subscribers, about 16 react to a typical post and about 3 forward
+it. Inside the discussion group, participation inequality is steeper
+still: 1\% of authors write most of the conversation, and the silent
+majority the 90/9/1 rule is named after does not appear in the archive at
+all.
+
+The collection that produces these measurements tells the same story about
+itself. Its catalogue of 885 sources contains 394 wanted channels, 856
+with posts ever, 746 active in the window and 637 in the audience analysis;
+over a quarter of its channel archives were still incomplete in mid-December,
+holding over half of all recorded backfill posts; and whole classes of
+outlets -- unlisted, invite-only, metadata-silent -- are absent by
+construction. The collector is neither complete nor broken; it is a
+two-account operation with deliberate throttling, a 96.7\% historical hit
+rate on its catalogue, and structural blindness to unlisted channels. Its
+own tables record all of this faithfully -- including, in the empty
+backfill error column, the places where it does not.
+
+For editors, researchers and analysts, the practical rule is one sentence
+with two applications: never quote a claimed number without its observed
+denominator -- not a subscriber count without realised reach, not a
+catalogue size without the wanted, observed and archived sets behind it,
+and never treat reactions as the voice of the audience. They are the voice
+of its most active fractions -- first of the readers, then of the writers --
+measured over the joinable, public, backfilled subset of Telegram news.
+
+\begin{thebibliography}{9}
+
+\bibitem{lazer2014}
+Lazer, D., Kennedy, R., King, G.\ \& Vespignani, A.\ (2014).
+The parable of Google Flu: Traps in big data analysis.
+\emph{Science}, 343(6176), 1203--1205.
+
+\bibitem{ruths2014}
+Ruths, D.\ \& Pfeffer, J.\ (2014).
+Social media for large studies of behavior.
+\emph{Annual Review of Sociology}, 40, 47--66.
+
+\bibitem{nielsen2006}
+Nielsen, J.\ (2006).
+Participation inequality: The 90-9-1 rule for social features.
+\emph{Nielsen Norman Group}, 8 October 2006.
+
+\end{thebibliography}
+
+\end{document}

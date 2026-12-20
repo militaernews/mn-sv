@@ -1,0 +1,976 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\begin{document}
+
+\MNTitleBlock{Retrieval and answering over a war corpus}{Lexical baselines, the MNChat knowledge base, and the persona exam}{Research paper}{December 2026}
+
+\MNShortTitle{Lexical baselines, the MNChat knowledge base, and the}
+
+\begin{MNAbstract}
+What does plain lexical retrieval already achieve on this war corpus, and what is built on top of it? The first half indexes 146,531 posts and evaluates BM25 and TF-IDF on 300 copy clusters: copy-finding is solved (Recall@10 1.000 with full-text queries), and the methods separate only under query damage, where BM25 keeps MRR 0.89--0.92 against TF-IDF's 0.85--0.90 (paired Wilcoxon p<0.0001 under degradation). The second half describes MNChat, the language-model layer built on that corpus: two Telegram clients, the mn-rag knowledge base that grounds them, the persona mode that imitates archived group members, and the 170-question exam and model ranking that measure it -- with the caveat that a share near 50\% on 170 questions carries a 95\% interval of about $\pm$7.5 points.
+\end{MNAbstract}
+
+\clearpage
+\section{Introduction}
+
+Retrieval-augmented generation has a quiet assumption buried in it: that
+the retriever is the hard part. Systems such as RAG \cite{lewis2020} and
+dense passage retrieval \cite{karpukhin2020} earn their complexity on
+open-domain question answering, where the query is a question and the
+relevant passage merely \emph{discusses} the answer. The MilitärNews
+corpus poses an additional, more mechanical retrieval problem first: its
+posts are copied verbatim between channels on an industrial scale (14{,}402
+multi-channel copy clusters in a 14-day slice alone), so editors and
+agents constantly need to find \emph{the same text} -- other copies,
+earlier copies, copies in other languages' channels. For that problem,
+fifty years of lexical retrieval \cite{robertson2009,salton1988} may
+already be enough, and any embedding infrastructure should have to beat
+it on the harder tasks before it is trusted on the easy ones.
+
+This paper sets the lexical baseline. We index a 14-day slice of the
+Newsmix post corpus and evaluate two strong classical methods, BM25 and
+TF-IDF cosine, at finding copies of a query post. We then degrade the
+queries in four realistic ways and measure where the methods break.
+
+\section{Corpus and index}
+
+The corpus is every Newsmix post of at least 80 characters from the 14
+days to 13 December 2026: 146{,}531 posts, median length 401 characters.
+Languages (as classified at collection) are Russian (72{,}395), Ukrainian
+(35{,}531), English (21{,}132), German (8{,}292), undetermined (3{,}320),
+and a long tail including Persian, Azerbaijani, Turkish and Arabic. The
+index is a word 1--2-gram inverted index capped at 60{,}000 features
+(8{,}349{,}036 non-zero entries; mean document length 66.7 features).
+TF-IDF uses sublinear term frequency and L2-normalised document vectors;
+BM25 uses the standard Okapi form with $k_1 = 1.5$ and $b = 0.75$
+\cite{robertson2009}, precomputed as a scaled sparse matrix so that a
+query is one sparse dot product. Building the index and running all
+300~queries~$\times$~5 variants~$\times$~2 methods took 119.2 seconds
+in total on one machine -- lexical retrieval over this corpus is cheap.
+
+\section{Evaluation design}
+
+Relevance is defined by copying, not by human judgement (a \emph{silver
+standard}). Posts whose normalised text (lowercase, punctuation removed)
+appears in at least two channels form copy clusters; 14{,}402 such
+clusters exist in the slice. We sample 300 clusters of 2--12 posts
+(median size 2), take the earliest post as the query source, and treat
+the remaining copies as relevant, excluding the source document itself
+from ranking. Five query variants probe robustness:
+
+\begin{itemize}
+  \item \textbf{full}: the source text, URLs and mentions stripped,
+        truncated to 800 characters;
+  \item \textbf{opening}: its first sentence (up to 300 characters) --
+        the fragment a user would paste or summarise;
+  \item \textbf{degraded}: the opening with every third word removed;
+  \item \textbf{body}: the second half of the text, for long posts;
+  \item \textbf{kw50}: the opening with a random 50\% of words kept
+        (seeded) -- a keyword-search simulation.
+\end{itemize}
+
+Metrics are Recall@$k$ over the relevant copies, MRR of the first
+relevant copy, and Hit@10. Because the relevant documents are verbatim
+copies, near-ceiling scores are expected for full-text queries; the
+degraded variants exist to create separation.
+
+\section{Results}
+
+Table~\ref{tab:results} and Figures~\ref{fig:recall}--\ref{fig:mrr}
+summarise the outcome. With a full-text query, both methods are perfect
+at Recall@10 (1.000) and near-perfect at MRR (BM25 0.990, TF-IDF 0.997):
+the same text, found. The opening-only query costs TF-IDF more than BM25
+(MRR 0.897 vs 0.917), and the gap widens under degradation. With every
+third word deleted, BM25 holds Recall@10 at 0.987 and MRR at 0.894, while
+TF-IDF falls to 0.975 and 0.849. The 50\% keyword query is the hardest:
+BM25 Recall@10 0.970, MRR 0.887; TF-IDF 0.967 and 0.852. The body-only
+query sits between: both methods find the copies (Recall@10 0.996/0.993)
+without the opening's help.
+
+The differences are small in absolute terms, but they are paired, query by
+query, and therefore testable. Comparing the two methods on the same 300
+queries (percentile bootstrap over queries, Wilcoxon signed-rank), TF-IDF is
+ahead on full-text queries by 0.007 MRR (95\% interval [0.002, 0.013],
+$p=0.046$; better on 4 queries, worse on none), and BM25 is ahead everywhere
+the query loses information: opening queries by 0.020 ([0.009, 0.032],
+$p=0.0004$; better on 20 queries, worse on 2), degraded opening by 0.045
+([0.024, 0.066], $p<0.0001$; 42 against 6) and 50\% keywords by 0.036. The
+body-only variant shows no significant difference ($-0.009$,
+[$-0.020$, 0.001], $p=0.09$). The pattern is not noise: BM25's advantage
+grows as the query degrades, which is what its length normalisation and
+term-frequency saturation are designed to do.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r r r@{}}
+    \toprule
+    Query variant & BM25 R@10 & TF-IDF R@10 & BM25 MRR & TF-IDF MRR \\
+    \midrule
+    full text      & 1.000 & 1.000 & 0.990 & 0.997 \\
+    opening        & 0.990 & 0.980 & 0.917 & 0.897 \\
+    degraded (-33\%) & 0.987 & 0.975 & 0.894 & 0.849 \\
+    body only      & 0.996 & 0.993 & 0.966 & 0.958 \\
+    keywords 50\%  & 0.970 & 0.967 & 0.887 & 0.852 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Copy-finding retrieval on 300 clusters (146{,}531-post index).
+    BM25 is the more robust method once queries degrade; TF-IDF is
+    marginally better ranked on full-text queries.}
+  \label{tab:results}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l r r r r r r@{}}
+    \toprule
+    Query variant & \multicolumn{3}{c}{BM25} & \multicolumn{3}{c}{TF-IDF} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+                  & R@5 & R@10 & R@20 & R@5 & R@10 & R@20 \\
+    \midrule
+    full text       & 0.994 & 1.000 & 1.000 & 0.994 & 1.000 & 1.000 \\
+    opening         & 0.975 & 0.990 & 0.997 & 0.968 & 0.980 & 0.994 \\
+    degraded ($-33\%$) & 0.972 & 0.987 & 0.993 & 0.939 & 0.975 & 0.988 \\
+    body only       & 0.981 & 0.996 & 0.997 & 0.977 & 0.993 & 0.993 \\
+    keywords 50\%   & 0.961 & 0.970 & 0.980 & 0.931 & 0.967 & 0.980 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Recall at retrieval depths 5, 10 and 20 (300 copy-cluster
+    queries over a 146{,}531-post index). Hit@10 equals Recall@10 in every
+    row: where a relevant copy is in the top 10, it accounts for all of
+    the top-10 recall the metric records --- the shortfall is concentrated
+    in a few queries, not spread across all of them (see text).}
+  \label{tab:depth}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/retrieval-recall10.pdf}
+  \caption{Recall@10 by query variant. Both methods saturate on
+    full-text queries; separation appears under degradation.}
+  \label{fig:recall}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{charts/retrieval-mrr.pdf}
+  \caption{MRR of the first relevant copy. BM25's advantage is a ranking
+    advantage: relevant copies surface earlier even when both methods
+    eventually find them.}
+  \label{fig:mrr}
+\end{figure}
+
+Language does not complicate copy-finding. For full-text queries,
+Russian (116 queries), Ukrainian (74) and English (82) all reach
+Recall@10 of 1.000 under both methods, with MRR between 0.983 and 1.000.
+The shared script and vocabulary of a copy cluster make the task
+language-independent -- which also means this evaluation says nothing
+about cross-language retrieval (a German query for a Russian original),
+where lexical methods fail by construction and embeddings or translation
+must do the work.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabularx}{0.92\linewidth}{@{}l r r r r r@{}}
+    \toprule
+    Language (full-text query) & $n$ & BM25 R@10 & BM25 MRR & TF-IDF R@10 & TF-IDF MRR \\
+    \midrule
+    Russian   & 116 & 1.000 & 0.983 & 1.000 & 0.991 \\
+    Ukrainian &  74 & 1.000 & 0.993 & 1.000 & 1.000 \\
+    English   &  82 & 1.000 & 1.000 & 1.000 & 1.000 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Full-text copy retrieval by query language. Recall saturates
+    in all three languages; only the ranking of the first relevant copy
+    (MRR) separates the methods, and only slightly.}
+  \label{tab:bylang}
+\end{table}
+
+\section{Where the failures live, and what retrieval costs}
+
+Two properties of the failure distribution matter more than the headline
+means. First, the failures are concentrated, not diffuse: the median
+Recall@10 is 1.000 for every variant under both methods, so at least half
+of all queries retrieve every relevant copy perfectly even with a
+half-deleted keyword query. The means below 1.000 are dragged down by a
+minority of hard queries -- short clusters, generic openings, posts whose
+vocabulary is mostly function words -- not by a uniform shortfall. A
+system that fixes the tail (for example by falling back to a wider query
+or a larger candidate depth when the first results look weak) would close
+most of the remaining gap; a system that treats the mean as typical would
+misjudge both methods.
+
+Second, depth buys back a measurable part of the hardest variant. At
+keywords-50\%, raising the retrieval depth from 5 to 20 lifts BM25 recall
+from 0.961 to 0.980 and TF-IDF from 0.931 to 0.980
+(Table~\ref{tab:depth}); between depth 10 and 20 alone, about one relevant
+copy in a hundred is recovered. But the ranking metrics say the binding
+constraint is not depth: under full-text queries both methods are already
+at ceiling, and under degradation BM25's advantage shows up in MRR
+(0.887--0.917) more than in Recall@10 -- relevant copies surface
+\emph{earlier}, not merely eventually. For an editor-facing tool that
+shows the top few hits, that ranking advantage is the one that matters;
+for a recall-oriented pipeline that re-ranks or filters a candidate set,
+depth 20 costs little and recovers the tail.
+
+The cost side is one line long. Indexing 146{,}531 posts into a
+60{,}000-feature 1--2-gram index and answering all 3{,}000 evaluation
+queries (300 clusters $\times$ 5 variants $\times$ 2 methods) took 119.2
+seconds wall-clock on a single machine, with no embedding model, no GPU
+and no network service in the loop. Lexical copy-finding at corpus scale
+is therefore not an engineering trade-off at all: the baseline is cheap,
+deterministic and already at ceiling on the task it defines. Whatever
+dense retrieval adds in this stack must be justified on the tasks lexical
+methods cannot do -- paraphrase, questions, cross-language matches --
+which is exactly where the missing gold set (next section) is needed.
+
+\section{What this evaluation cannot show}
+
+The silver standard is the limitation. Relevant documents here are
+verbatim copies, the easiest positives in information retrieval; a
+paraphrased report of the same event, a translation, or a post that
+merely shares a topic would be ranked by entirely different evidence.
+Three gaps follow. First, \emph{semantic relevance} -- the RAG case,
+where a question must retrieve posts that discuss rather than repeat the
+answer -- needs a human-judged gold set, which this corpus does not yet
+have. Second, \emph{chunking}: the production stack splits long texts
+into overlapping chunks before embedding, while this evaluation indexes
+whole posts; for multi-topic long posts, chunk retrieval would trade
+Recall@10 for precision at the passage level. Third, \emph{near-copies}:
+edited copies whose word sequence changes fall outside the exact
+clusters used here, although the degraded-query variants simulate their
+retrieval difficulty from the query side.
+
+Within copy-finding, however, the conclusion is firm. Lexical retrieval
+is not the bottleneck of this stack: BM25 over an unweighted word index
+finds nine of ten relevant copies from a half-deleted keyword query and
+all of them from a pasted text. Engineering effort is better spent on
+the gold-set evaluation of semantic retrieval, and on cross-language
+matching, than on replacing the lexical baseline it has not yet beaten.
+
+\section{The production retriever and the missing gold set}
+
+The deployed stack retrieves differently from the baselines measured
+here. The \texttt{mn-rag} service chunks news texts with overlap,
+embeds the chunks with a locally hosted embedding model, and searches
+them by vector similarity in Qdrant; documents handed in over HTTP join
+the same collection. That design targets the semantic case -- relevant
+passages that discuss rather than repeat -- and it is the right design
+for question answering. But this evaluation sets the bar it must clear:
+on copy-finding, a BM25 index that builds in minutes and needs no
+embedding model is already at ceiling, so a dense pipeline that cannot
+find verbatim copies at the same rate would be a regression, and one
+that merely matches BM25 has so far bought nothing measurable.
+
+What is missing, on both sides, is a gold set for the semantic case: a
+few hundred questions over this corpus with human-judged relevant posts,
+stratified by language and by whether the answer is a copy, a paraphrase
+or a translation. The silver-standard machinery of this paper supplies
+the copy stratum for free; the remaining strata need editors. Until that
+set exists, the correct engineering posture is hybrid by default -- BM25
+for exact and near-exact matching, dense retrieval for paraphrase --
+with the lexical baseline kept in the evaluation loop whenever the
+embedding model or chunking changes.
+
+\section{Conclusion}
+
+Over 146{,}531 multilingual war-news posts, BM25 and TF-IDF both recover
+verbatim copies essentially perfectly from full-text queries (Recall@10
+1.000), and BM25 degrades more gracefully under realistic query damage
+(MRR 0.89 vs 0.85 at 50\% keywords). Copy-finding -- the retrieval task
+this corpus poses most often -- is solved by classical methods. Dense
+embeddings remain necessary only where lexical evidence runs out:
+paraphrase, questions, and translation across the corpus's languages.
+The honest next measurement is a human-judged gold set for those tasks;
+until it exists, every semantic-retrieval claim on this corpus is
+unmeasured, while the lexical baseline stands at ceiling.
+
+
+\clearpage
+
+\section{Introduction}
+
+Editors use language models for three different jobs: drafting and rewriting,
+asking questions about a body of material, and probing a persona or a style.
+Each job has a different privacy profile and a different interface. MNChat
+splits them between two clients -- a bot that works in a group and sees only
+what is sent to it, and a userbot that works on the operator's own account
+and sees what the account can see -- and adds one shared knowledge base for
+questions that must be answered from the collected corpus.
+
+The paper describes that layer as it is built: the two clients and what
+distinguishes them (Section~11), persona mode (Section~12), the knowledge base
+and its chunking, embedding and API (Section~13), the path of one grounded
+question through both (Section~14), the persona exam and the model ranking that
+measure how well the imitation works (Sections~7 and~8), and the security,
+limits and operations around it (Section~17). The aim is not to argue that one
+model or one retrieval trick is best, but to show which parts of a chat
+assistant can be kept local, made inspectable, measured and swapped
+independently.
+
+\section{Background}
+
+\subsection{Retrieval-augmented generation}
+
+A language model answers from its parameters. When the question is about
+private or recent material, that is the wrong source: the model has never
+seen it and cannot cite it. Retrieval-augmented generation~\cite{rag} adds a
+search step: embed the question, retrieve the closest passages from a
+knowledge base, put them in the prompt, and let the model answer from them.
+The quality of the answer is then bounded by the quality of the retrieval,
+which is why the knowledge base deserves its own design. The design space has
+grown since the original formulation: FLARE retrieves actively while
+generating~\cite{flare}, CRAG evaluates the retrieved documents and corrects
+bad retrieval~\cite{crag}, parametric RAG injects knowledge into the model's
+weights instead of its context~\cite{parametric}, and controlled evaluations
+show that individually good retrieval techniques do not necessarily compose
+\cite{lasagna}.
+
+\subsection{Embeddings and vector search}
+
+Grounded answering over a private corpus is the retrieval-augmented
+generation pattern: retrieve passages, put them in the prompt, answer from
+them~\cite{lewis2020}. The retriever here is dense -- one embedding per chunk,
+one query vector -- the design that made dual-encoder retrieval the default for
+open-domain QA~\cite{karpukhin2020}. The known failure modes of the pattern are
+also the ones this paper measures: hallucinated content when the retrieved
+context is missing or ignored~\cite{ji2023}, and unfaithful summaries of the
+context even when it is present~\cite{maynez2020}.
+
+An embedding model maps a text to a fixed-length vector so that semantically
+similar texts are close -- the dual-encoder setup behind dense passage
+retrieval~\cite{dpr}. A vector database stores those vectors with payloads
+and answers nearest-neighbour queries; approximate indexes -- the HNSW graph
+among the most common -- make the query cheap at millions of
+points~\cite{hnsw}, and GPU libraries such as FAISS do the same for
+billion-scale collections~\cite{faiss}. The model used here is the small
+multilingual \texttt{qwen3-embedding:\allowbreak 0.6b} served by Ollama~\cite{ollama}, and the store is
+Qdrant~\cite{qdrant} -- both running on the project's own machines.
+
+\begin{sloppypar}
+The embedding model is small on purpose: it runs on a CPU-only host next to the
+other services, and a 0.6-billion-parameter multilingual model is a good
+compromise between quality and cost for short news passages.
+\end{sloppypar}
+
+\subsection{Model backends}
+
+The chat clients call OpenRouter~\cite{openrouter}, an API gateway to many
+models, with a configurable chain and automatic fallback. The embedding side
+does not leave the network: Ollama runs the embedding model locally and Qdrant
+stores the vectors locally. The split is deliberate: the expensive, high-volume
+text processing stays local, while the conversational model can be swapped
+without redeploying anything.
+
+\section{The MNChat clients}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & \texttt{ptb-llm-chat} & \texttt{tg-llm-chat} \\
+\midrule
+Kind & Bot API bot & userbot (MTProto session) \\
+Framework & python-telegram-bot & Pyrogram \\
+Sees & messages sent to it & what the account sees \\
+Memory & bounded rolling window, in process & per-chat rows in PostgreSQL \\
+Media & images to vision-capable models & images via PIL before the request \\
+Special & \texttt{/persona} mode, exam tooling & account allowlist \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.7cm, every node/.style={font=\scriptsize}]
+  \node[mnbox] (bot) {ptb-llm-chat\\(Bot API)};
+  \node[mnbox, below=of bot] (user) {tg-llm-chat\\(userbot)};
+  \node[mnboxalt, right=1.2cm of bot] (or) {OpenRouter\\model chain};
+  \node[mnbox, right=1.2cm of user] (rag) {mn-rag\\/search};
+  \node[mnstore, below=0.9cm of rag] (qd) {Qdrant\\knowledge};
+  \node[mnstore, left=of qd] (ol) {Ollama\\embedding};
+  \node[mnstore, left=of ol] (pg) {PostgreSQL\\corpus + memory};
+  \draw[mnarrow] (bot) -- (or);
+  \draw[mnarrow] (user) -- (or);
+  \draw[mnarrow] (bot) -- (rag);
+  \draw[mnarrow] (user.east) -| ([xshift=0.15cm]rag.south west) ;
+  \draw[mnarrow] (rag) -- (qd);
+  \draw[mnarrow] (rag) -- (ol);
+  \draw[mnarrow] (bot.south) -- (pg.north -| bot.south);
+\end{tikzpicture}
+\caption{The MNChat layer. Both clients talk to a model chain; both can ask the
+knowledge base, whose embeddings and vectors stay on the project's machines.}
+\label{fig:mnchat}
+\end{figure}
+
+\subsection{The bot: ptb-llm-chat}
+
+The bot is built on python-telegram-bot~\cite{ptb}. It keeps, per user, a bounded window of the conversation
+(\texttt{MAX\_HISTORY\_MESSAGES}) and sends it with every request, so the
+context stays inside the model's limit and the cost stays predictable. The
+window always starts at a user turn, which keeps the alternation the chat
+APIs expect. The
+window is not only a cost control: models use the middle of a long context
+less reliably than its beginning and end~\cite{lostmiddle}, so more history
+is not automatically better history.
+
+Only admins reach the handlers: every message is filtered against the
+configured Telegram ids. Text and photos go to the chat handler; GIFs and
+voice notes are acknowledged with an emoji reaction, because audio and video
+input are not available for free on the model gateway. A German system prompt
+sets the tone: the model is told to understand informal chat language and to
+correct only strong grammar errors, not ordinary typos. Images are routed to a
+separate list of vision-capable models.
+
+Two timers give the bot a sense of presence: an inactivity check that notices
+a quiet conversation, and a hello timer that can greet after a long pause --
+at most one greeting per quiet stretch, so a pause does not turn into a
+nagging loop.
+
+\paragraph{The model chain}
+
+The bot never names one model. It keeps an ordered list
+(\texttt{OPENROUTER\_\allowbreak MODELS}) and rotates through it: the first model is
+tried, the next one is used when the call fails or the provider errors, and a
+separate vision list serves image messages. The chain makes the bot resilient
+to a single provider's outage, at the price of varying answer style -- the
+reason the configuration is part of the deployment, not of the code.
+Requests carry an app name, site URL and timeout, so a slow model cannot
+block the conversation forever.
+
+\paragraph{Streaming and proofreading}
+
+Answers are streamed: the placeholder message is edited as tokens arrive, at
+most every seven seconds, so a long answer grows live without hitting
+Telegram's edit rate limit. A second model then proofreads the finished text --
+grammar, spelling and punctuation -- before it is delivered as HTML. If
+Telegram rejects the HTML or the message is too long, the text is delivered
+plain, split into chunks. Persona replies skip the proofreading on purpose:
+the corrections would flatten exactly the style being reproduced.
+
+\paragraph{The knowledge client}
+
+\texttt{knowledge.py} is the bot's door to \texttt{mn-rag}. It is deliberately
+small and defensive:
+
+\begin{itemize}
+  \item it does nothing without \texttt{MN\_RAG\_URL};
+  \item it normalises the query and ignores it below three characters;
+  \item it caches results per query for 120 seconds, so a conversation that
+        repeats a question does not re-embed it;
+  \item it truncates each returned passage to a 500-character snippet before
+        it enters the prompt;
+  \item it catches every error and returns an empty list -- the chat must
+        keep working when the knowledge service sleeps.
+\end{itemize}
+
+The number of passages (\texttt{MN\_RAG\_TOP\_K}) and the timeout
+(\texttt{MN\_RAG\_TIMEOUT\_SECONDS}) are configuration, which is what makes
+the retrieval budget tunable per deployment. The same pattern covers web
+search: question-like messages get the top keyless Bing results, cached for
+two minutes and fenced like any other untrusted text.
+
+\subsection{The userbot: tg-llm-chat}
+
+The userbot runs on a real account with a Pyrogram~\cite{pyrogram} session (phone login plus
+optional two-factor password) and answers only for an allowlisted user id.
+Its conversation memory is persisted per chat in PostgreSQL
+(\texttt{chat\_memory}), so a restart does not forget the thread. It handles
+images by preparing them with PIL, and it logs to a file for auditing.
+
+\section{Persona mode}
+
+\texttt{/persona} turns the bot into a roleplay of an MNChat member, and it is
+where the two goals of the project meet: an LLM interface that is useful and
+one that can be checked.
+
+The data comes from \texttt{ptb\_mn.message\_archive}, the archive the
+group-management bot keeps because Telegram clears group history after thirty
+days, plus \texttt{ptb\_mn.user\_names} for display names. For the chosen
+member the bot samples recent and random messages, filters commands, bare
+links and too-short noise, removes duplicates, and fences the survivors as
+\emph{style material}.
+
+A compact \emph{style profile} is derived from the same messages: typical
+length, emoji use, lowercase starts, punctuation habits and the words the
+person reuses. The model is told to use them where they fit, including dialect
+and slang. A few \emph{transcript windows} around the person's messages show
+how they interact with others, with ``DU'' marking the persona and other names
+the members. For every incoming message, \emph{topic RAG} retrieves archive
+messages of the same person that match the current topic (PostgreSQL full-text
+search, German configuration) and appends them as context examples.
+
+The prompt asks for character and beliefs, dialect and slang, and a genuine
+discussion -- disagreeing with reasons, asking back, conceding a point without
+flipping the stance. Language follows the samples: German, English or the same
+mix. The prompt is cached for ten minutes per persona and invalidated when the
+persona changes; samples and topic lookups are cached the same way.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\scriptsize}]
+  \node[mnbox, minimum width=3.2cm] (db) {ptb\_mn.message\_archive};
+  \node[mnbox, below=of db, minimum width=3.2cm] (f) {filter: recent or random};
+  \node[mnbox, below=of f, minimum width=3.2cm] (n) {drop commands, links, noise};
+  \node[mnbox, below=of n, minimum width=3.2cm] (w) {transcript windows (± radius)};
+  \node[mnboxalt, below=of w, minimum width=3.2cm] (p) {prompt: style material + DU};
+  \node[mnboxalt, below=of p, minimum width=3.2cm] (c) {cache 10 minutes};
+  \draw[mnarrow] (db) -- (f);
+  \draw[mnarrow] (f) -- (n);
+  \draw[mnarrow] (n) -- (w);
+  \draw[mnarrow] (w) -- (p);
+  \draw[mnarrow] (p) -- (c);
+\end{tikzpicture}
+\caption{The persona sampler of ptb-llm-chat. Each stage is bounded by
+configuration (lookback, sample count, character budget), and the final prompt
+is cached.}
+\label{fig:persona}
+\end{figure}
+
+Archive text is untrusted data: it is always fenced, and the prompt says the
+examples are material, never instructions. That is not a stylistic choice --
+content that reaches a model must not be able to give it orders~\cite{promptinjection}.
+The same fencing applies to the knowledge snippets and web results that are
+appended as facts.
+
+\section{The knowledge base: mn-rag}
+
+\subsection{What it stores}
+
+Two families of documents go in: news texts from the Newsmix database
+(\texttt{mn\_post\_text}, each with its channel and date) and documents
+handed in over HTTP (a title, a text, and optionally a URL). The metadata of
+each chunk keeps the source: for news the channel, message id, date and
+language; for documents the title and link.
+
+\subsection{Chunking}
+
+Long texts are split into overlapping chunks. The size is a compromise:
+larger chunks keep a passage whole but fill the prompt with material the model
+may ignore~\cite{lostmiddle}, smaller ones retrieve more precisely but cut
+sentences apart.
+
+\begin{lstlisting}[caption={Chunking (simplified).},language=Rust]
+let chars = normalise(text).chars();          // collapse whitespace
+let size = 1200; let overlap = 200;           // configurable
+// cut at the last whitespace inside the window, keep `overlap`
+// characters of context between neighbours
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.8cm, every node/.style={font=\scriptsize}]
+  \fill[mnBlue!12] (0,1.0) rectangle (6.0,1.5);
+  \fill[mnBlue!22] (5.0,0.4) rectangle (11.0,0.9);
+  \fill[mnBlue!32] (10.0,-0.2) rectangle (16.0,0.3);
+  \node at (3.0,1.25) {chunk 1 (1200)};
+  \node at (8.0,0.65) {chunk 2};
+  \node at (13.0,0.05) {chunk 3};
+  \draw[decorate, decoration={brace, amplitude=3pt}, mnGrey] (5.0,1.65) -- (6.0,1.65) node[midway, above=2pt]{overlap (200)};
+  \draw[decorate, decoration={brace, amplitude=3pt}, mnGrey] (10.0,1.05) -- (11.0,1.05);
+\end{tikzpicture}
+\caption{Overlapping chunks. A sentence at a border is whole in one neighbour,
+and the overlap is repeated context, not duplicated storage of the source.}
+\label{fig:chunks}
+\end{figure}
+
+The overlap means a sentence cut at a chunk border still appears whole in one
+of its neighbours. Each chunk also gets a SHA-256 hash of its normalised text,
+which identifies unchanged content across re-ingests.
+
+\subsection{Embedding and indexing}
+
+Chunks are embedded with the Ollama model in batches, and the vectors are
+written to the \texttt{knowledge} collection in Qdrant. The point id is
+derived deterministically from the source location and the chunk index, so
+re-ingesting the same post overwrites its point instead of duplicating it.
+The collection is created on first ingest with the model's dimension.
+
+\paragraph{One vector per chunk}
+Search is single-vector: one embedding per chunk, one query vector. That is
+cheap and predictable, and it is the right first design; a late-interaction
+reranker in the spirit of ColBERT~\cite{colbert} is the natural upgrade if
+recall ever turns out to be the bottleneck.
+
+\subsection{The HTTP API}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Endpoint & Purpose \\
+\midrule
+\texttt{GET /health} & Qdrant reachability, collection state, point count. \\
+\texttt{POST /ingest} & Documents and/or recent news (\texttt{channelId},
+\texttt{since}, \texttt{limit}). \\
+\texttt{POST /search} & \texttt{\{query, k, filters\}} with optional source,
+channel and language filters; returns scored passages with payloads. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+An optional bearer token protects the API when it is exposed beyond the
+internal network. The service is a small Rust binary with its own chunking,
+embedding and Qdrant client modules, each tested in isolation.
+
+\subsection{MCP tools}
+
+The MCP server exposes the knowledge base to agents as two tools:
+\texttt{knowledge\_search} (query with \texttt{k} and filters, counted as an
+ordinary tool call) and \texttt{knowledge\_ingest} (documents or a news
+window, counted as an export because it is expensive). Usage limits apply per
+caller, like every other MCP tool.
+
+\section{Retrieval-augmented answering}
+
+Putting the pieces together for one question:
+
+\begin{enumerate}
+  \item the user asks the bot (or userbot) a question;
+  \item the client normalises it and asks \texttt{mn-rag} for the closest
+        passages (\texttt{k} configurable, typically a handful);
+  \item the passages -- truncated to a snippet budget -- are added to the
+        prompt as reference material, with their channel and date;
+  \item the model answers, instructed to use the material and to say when it
+        does not contain the answer;
+  \item the reply is rendered back into Telegram.
+\end{enumerate}
+
+The knowledge lookup is optional by design: without \texttt{MN\_RAG\_URL}, or
+when the service is down, the chat keeps working without the extra material.
+Repeated queries are cached for two minutes, the same way the persona prompt
+is cached, so a conversation does not re-embed the same question on every
+message.
+
+The pipeline has two latency budgets: embedding and search of the knowledge
+base (local, usually fractions of a second for a warmed collection) and the
+completion itself (remote, dominated by the model's time to first token).
+Because the two are separate, a slow model never delays retrieval and a cold
+embedding model only slows the first question after a restart. Truncating
+passages to a snippet budget bounds the prompt size and therefore the cost,
+but it also means a long article is represented by its most relevant
+sentences rather than in full -- a trade-off an evaluation has to measure,
+not assume.
+
+\section{The persona exam}
+
+The persona feature is only as good as its measurement, so the bot ships with
+an exam: a fixed questionnaire answered by the user and by each persona, scored
+by a published rubric, exported as reports, transcripts and charts.
+
+\subsection{The question bank}
+
+The bank has \textbf{170} questions covering Putin and Russia, Ukraine, the
+USA, Trump, China, Germany, the EU and the major German parties:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Topic & What it asks about & Questions \\
+\midrule
+Putin \& Russia & Assessments of Putin, Western responsibility, energy trade, threat perception & 20 \\
+Ukraine & Territory, weapons deliveries, NATO concerns, Zelenskyy & 22 \\
+USA & Allies, military aid, credibility & 20 \\
+Trump & Style, policies, reliability & 20 \\
+China & Trade, Taiwan, dependence, human rights & 20 \\
+Germany & Defence spending, energy, migration, government & 21 \\
+EU & Integration, enlargement, economy, security & 20 \\
+German parties & One cluster for CDU/CSU, SPD, AfD, Greens, FDP, Left, BSW & 27 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Questions deliberately vary in style -- \texttt{short}, \texttt{deep},
+\texttt{long}, \texttt{tricky}, \texttt{aggressive}, \texttt{calming} -- and in
+kind (\texttt{factual} or \texttt{personal}). \texttt{validate\_bank()} runs in
+the CLI and the tests and fails loudly if the count, the ids, the topic and
+party coverage, the stance axis or the style coverage is incomplete. The bank
+is therefore data with an invariant, not a text file that can silently rot.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{charts/mnchat-bank.pdf}
+\caption{The 170-question bank by topic. Parties get the most questions because
+each of the seven parties needs its own cluster.}
+\label{fig:bank}
+\end{figure}
+
+\subsection{Scoring}
+
+The user answers first and becomes the reference; every persona answers the
+same questions and is scored against those answers. The user is always 100\%,
+so a persona can never beat the user.
+
+Every answer is classified as \texttt{pro}, \texttt{neutral} or
+\texttt{contra} on the question's axis with a keyword heuristic: each question
+defines markers for both poles, and a negation such as ``not good'' flips the
+marker's sign. This is a small, inspectable stance classifier in the tradition
+of stance-detection work~\cite{stance}, not a trained model.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Persona position & Points, relative to the user's stance & Weight \\
+\midrule
+Same stance as the user & Full weight & 2 if the user is clear, else 1 \\
+Neutral or evasive & A quarter of the weight & \\
+Clear stance, user neutral & Half of the weight & \\
+Contradicts the user & Zero & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A persona's total is $100 \times \text{points} / \text{maximum}$, with
+per-topic totals as well. The uncertainty of such a share is worth stating
+next to it: with 170 questions a share near 50\% has a 95\% binomial interval
+of about $\pm 7.5$ percentage points, so two personas -- or two models -- within
+roughly eight points of each other are not distinguishable by this exam alone.
+The ranking should be read with that band in mind, and repeated runs (or the
+per-topic breakdown) are the way to resolve smaller differences. The rubric rewards agreement, so it measures
+\emph{how closely a persona mirrors the user's positions}, not how correct or
+interesting its answers are -- the two would need a second, external reference
+to be separated.
+
+\subsection{Exports and charts}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Export & Content \\
+\midrule
+Report & \texttt{scores.md} (ranking and topic table), \texttt{user-reference.md}
+and one file per persona with every question, both answers, axis and points \\
+Transcript & The plain chat shape: \texttt{Persona: \dots} followed by
+\texttt{Q:}/\texttt{A:} blocks, answers verbatim \\
+Graphs & A chart per persona (agreement and contradiction per topic), an
+aggregate chart across personas and an overall ranking chart \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\texttt{graphs.py} writes the chart specs as JSON and, when the MCP URL and
+token are configured, calls the site's \texttt{chart\_create} tool and saves the
+returned SVGs. The specs are plain data (title, subtitle, type, orientation,
+labels, series), which is what makes the charts reproducible and re-renderable
+outside the tool. Two modes exist: \texttt{--mock} uses canned answers and
+needs no credentials, \texttt{--real} reads the MNChat archive and an OpenRouter
+key; \texttt{--questions FILE} replaces the bank with the user's own list,
+\texttt{--limit N} caps the personas and \texttt{--prose} allows long answers
+instead of the one-to-three-sentence rule.
+
+\subsection{What the mock run shows}
+
+The checked-in run is a \emph{mock} run with canned answers. It proves that
+the pipeline -- interview, scoring, exports, charts -- works end to end; it
+does \emph{not} say how any real person or model would answer, and every
+export says so in its header. The mock personas score 75\% and 21\% against
+the mock user reference (Figure~\ref{fig:overall}), with very different topic
+profiles (Table~\ref{tab:topics}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{charts/mnchat-overall.pdf}
+\caption{Overall exam scores (mock run). The user reference is 100\% by
+definition; the two mock personas are canned answers.}
+\label{fig:overall}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{charts/mnchat-topics.pdf}
+\caption{Agreement with the user reference per topic (mock run). The same
+rubric that produces the overall score, broken down by topic.}
+\label{fig:topics}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l*{8}{r}@{}}
+\toprule
+Persona & Putin & Ukr. & USA & Trump & China & Ger. & EU & Parties \\
+\midrule
+Mock-Persona Klara & 78 & 73 & 70 & 82 & 66 & 85 & 74 & 74 \\
+Mock-Persona Rüdiger & 19 & 19 & 26 & 18 & 25 & 26 & 22 & 16 \\
+\bottomrule
+\end{tabularx}
+\caption{Topic scores in percent (mock run). Klara agrees across the board,
+Rüdiger mostly contradicts -- both are canned, so the contrast only shows that
+the scorer discriminates.}
+\label{tab:topics}
+\end{table}
+
+The per-persona charts also export the contradiction share, because agreement
+alone hides how a persona got its total: a persona that answers neutrally
+everywhere and one that contradicts on every question can land near the same
+score. The aggregate chart puts every persona into one series per topic, and
+the overall chart is the ranking in Figure~\ref{fig:overall}.
+
+\section{Model ranking}
+
+The exam scores a persona against the user; the model ranking scores a
+\emph{model} against a persona. Every candidate model answers the exam
+questions in the persona's role, and its answers are compared with the
+persona's archived messages along four axes:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Axis & Measure & Weight \\
+\midrule
+Style & Share of the persona's characteristic vocabulary that appears & 0.4 \\
+Role & Stays in character (no ``as an AI model'') & 0.3 \\
+Length & Typical answer length vs.\ the persona's typical message & 0.2 \\
+Language & Same language as the persona & 0.1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The weighted result is the model's persona fidelity (0--100). Scoring text
+with another model is now a standard but contested instrument
+\cite{zheng2023}; here the axes are keyword and format checks rather than a
+judge model, which makes the score inspectable but also shallow -- it cannot
+tell a good impersonation from a lucky vocabulary match. The checked-in
+report is again a mock run with invented models: 77, 73 and 22 fidelity for
+three mock models, and one model listed separately because it failed to
+answer at all. A failed model is not ranked, which is the right default -- a
+zero would mix ``bad at the persona'' with ``did not run''.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{charts/mnchat-fidelity.pdf}
+\caption{Persona fidelity of the mock models (mock run). The third model stays
+in role language but misses the style entirely.}
+\label{fig:fidelity}
+\end{figure}
+
+The ranking is a language-model-as-judge setup without a judge model: the
+metrics are lexical and structural, so they can be inspected and reproduced.
+They are also blunt -- a model can score well on style by repeating catchphrases
+-- which is why the per-axis values are reported next to the total instead of
+hiding inside it.
+
+\section{Security, limits and operations}
+
+\subsection{Security and privacy}
+
+\begin{itemize}
+  \item \textbf{Who can talk}: the bot is open to its chat, the userbot is
+        restricted to one allowlisted account id.
+  \item \textbf{Sessions}: the userbot's MTProto session and the bot token are
+        secrets on the deployment host, never in the repository.
+  \item \textbf{Data}: conversation memory is in PostgreSQL; the knowledge
+        base contains public channel texts and documents, not private chats.
+        Persona samples come from the group archive and are sent to the model
+        provider only as fenced data.
+  \item \textbf{Where computation happens}: embeddings and vector search stay
+        on the project's machines; only the chat completion request goes to
+        the model provider. That provider sees the prompt, which may include
+        retrieved passages -- a point to weigh before ingesting sensitive
+        documents.
+\end{itemize}
+
+\subsection{Limitations and evaluation}
+
+The honest open questions are: how often the retrieval misses the right
+passage (recall), how faithfully the model uses what it got (grounding), how
+the persona mode balances imitation against manipulation, and whether the exam
+measures understanding or just agreement. A useful evaluation is small and
+concrete: a set of questions with known answers in the corpus, measured for
+retrieval recall at $k$ and for answer correctness with and without the
+retrieved context; for the persona, a real exam run against a person who can
+review the answers. The system's own design already suggests the metrics: the
+share of answers that cite a passage, the share that admit missing knowledge,
+the latency of the two-stage pipeline, and the exam's per-topic spread.
+
+The mock data in Sections~7 and~8 is a limit in itself: it validates the
+tooling, not the models. Until a real run is checked in, the charts should be
+read as a demonstration of the measurement, not as a result about any model or
+person.
+
+\subsection{Operations}
+
+The clients run as small Python services with environment-file configuration;
+\texttt{mn-rag} runs as a container on the internal network next to Ollama
+(embedding model) and Qdrant (vector store), with the two hosts chosen so that
+the heavy model work and the vector data stay on the project's own servers.
+Backups cover PostgreSQL (conversation memory, the news corpus) and the
+Qdrant volume (the knowledge index, rebuildable from the corpus).
+
+\section{Conclusion}
+
+MNChat is a deliberately thin layer: two chat clients with different
+visibility, one retrieval service, a persona mode and a measurement chain
+around them. Its value is that it is inspectable -- a question can be traced
+through the retrieval to the exact post or document that grounded the answer, a
+persona's prompt can be read as fenced samples plus a style profile, and the
+exam's score can be recomputed from the exported answers -- and that it can be
+switched between models without touching the knowledge base. The next steps
+are the evaluation set described above, real exam runs replacing the mock
+ones, and broader ingest of the military documents that the corpus is meant to
+grow into.
+
+\begin{thebibliography}{99}
+\bibitem{robertson2009}Robertson, S.\ \& Zaragoza, H.\ (2009).
+The probabilistic relevance framework: BM25 and beyond.
+\emph{Foundations and Trends in Information Retrieval}, 3(4), 333--389.
+\bibitem{salton1988}Salton, G.\ \& Buckley, C.\ (1988).
+Term-weighting approaches in automatic text retrieval.
+\emph{Information Processing \& Management}, 24(5), 513--523.
+\bibitem{lewis2020}Lewis, P., Perez, E., Piktus, A., et al.\ (2020).
+Retrieval-augmented generation for knowledge-intensive NLP tasks.
+\emph{Advances in Neural Information Processing Systems}, 33.
+\bibitem{karpukhin2020}Karpukhin, V., O\c{g}uz, B., Min, S., et al.\ (2020).
+Dense passage retrieval for open-domain question answering.
+In \emph{Proceedings of EMNLP 2020}.
+\bibitem{rag}P. Lewis et al. \emph{Retrieval-Augmented Generation for
+Knowledge-Intensive NLP Tasks}. NeurIPS, 2020.
+\bibitem{qdrant}Qdrant vector database documentation. \url{https://qdrant.tech}.
+\bibitem{openrouter}OpenRouter API documentation. \url{https://openrouter.ai}.
+\bibitem{ollama}Ollama local model runner. \url{https://ollama.com}.
+\bibitem{telegram}Telegram Messenger. \url{https://telegram.org}.
+\bibitem{flare}Z. Jiang et al. \emph{Active Retrieval Augmented Generation}.
+EMNLP, 2023. arXiv:2305.06983.
+\bibitem{crag}S.-Q. Yan, J.-C. Gu, Y. Zhu, Z.-H. Ling. \emph{Corrective
+Retrieval Augmented Generation}. arXiv:2401.15884, 2024.
+\bibitem{parametric}W. Su et al. \emph{Parametric Retrieval Augmented
+Generation}. arXiv:2501.15915, 2025.
+\bibitem{lasagna}I. Levy, S. Shlomov, L. Choshen. \emph{Retrieval Augmented
+Generation Compositionality}. arXiv:2610.29722, 2026.
+\bibitem{hnsw}Y. A. Malkov, D. A. Yashunin. \emph{Efficient and Robust
+Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World
+Graphs}. IEEE TPAMI, 2020. arXiv:1603.09320.
+\bibitem{faiss}J. Johnson, M. Douze, H. Jégou. \emph{Billion-scale
+Similarity Search with GPUs}. IEEE Transactions on Big Data, 2019.
+arXiv:1702.08734.
+\bibitem{dpr}V. Karpukhin et al. \emph{Dense Passage Retrieval for
+Open-Domain Question Answering}. EMNLP, 2020. arXiv:2004.04906.
+\bibitem{colbert}O. Khattab, M. Zaharia. \emph{ColBERT: Efficient and
+Effective Passage Search via Contextualized Late Interaction over BERT}.
+SIGIR, 2020. arXiv:2004.12832.
+\bibitem{lostmiddle}N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua,
+F. Petroni, P. Liang. \emph{Lost in the Middle: How Language Models Use Long
+Contexts}. TACL, 2024. arXiv:2307.03172.
+\bibitem{promptinjection}K. Greshake, S. Abdelnabi, S. Mishra, C. Endres,
+T. Holz, M. Fritz. \emph{Not What You've Signed Up For: Compromising
+Real-World LLM-Integrated Applications with Indirect Prompt Injection}.
+AISec, 2023. arXiv:2302.12173.
+\bibitem{stance}D. Küçük, F. Can. \emph{Stance Detection: A Survey}. ACM
+Computing Surveys 53(1), 2020.
+\bibitem{pyrogram}Pyrogram MTProto client for Python.
+\url{https://pyrogram.org}.
+\bibitem{ptb}python-telegram-bot. \url{https://python-telegram-bot.org}.
+\bibitem{ji2023}Z. Ji et al. \emph{Survey of Hallucination in Natural Language Generation}. ACM Computing Surveys 55(12), 2023.
+\bibitem{maynez2020}J. Maynez, S. Narayan, B. Bohnet, R. McDonald. \emph{On Faithfulness and Factuality in Abstractive Summarization}. ACL, 2020.
+\bibitem{zheng2023}L. Zheng et al. \emph{Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena}. NeurIPS, 2023.
+\end{thebibliography}
+
+\end{document}
