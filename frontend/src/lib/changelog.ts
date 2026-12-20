@@ -55,6 +55,11 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
+				text: 'The changelog can be filtered by area and type or searched, groups entries by month, and keeps a filtered view in the URL so it can be shared'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
 				text: 'The Intel dashboard draws the 30-day posting curve and the country monitor can be searched and sorted by sources, name or activity'
 			},
 			{
