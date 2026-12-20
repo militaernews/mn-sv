@@ -5,11 +5,13 @@
 	import IconSun from '~icons/lucide/sun';
 	import IconMoon from '~icons/lucide/moon';
 	import IconCheck from '~icons/lucide/check';
-	import IconSettings from '~icons/lucide/settings';
 	import IconPalette from '~icons/lucide/palette';
 	import IconLanguages from '~icons/lucide/languages';
 	import IconChevronRight from '~icons/lucide/chevron-right';
+	import IconUser from '~icons/lucide/user';
+	import IconTriangleAlert from '~icons/lucide/triangle-alert';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import { formatDate } from '#lib/date.js';
 	import { reveal } from '#lib/reveal.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { locales } from '#lib/paraglide/runtime.js';
@@ -43,18 +45,26 @@
 		light: { label: m.themeLight, hint: m.themeLightHint },
 		dark: { label: m.themeDark, hint: m.themeDarkHint }
 	};
+	// The role's label where one exists; pass tiers fall back to their name.
+	const roleLabel = $derived(
+		viewer.role === 'admin'
+			? m.profileRoleAdmin()
+			: viewer.role === 'editor'
+				? m.profileRoleEditor()
+				: viewer.role === 'free'
+					? m.profileRoleFree()
+					: viewer.role.toUpperCase()
+	);
+	// Epoch numbers arrive in seconds or milliseconds; formatDate tells them apart.
+	const passUntil = $derived(formatDate(viewer.expires));
 	// Account deletion: the dialog needs the exact phrase, and a running pass
 	// is called out before anything is removed.
 	let confirmDialog = $state<HTMLDialogElement | null>(null);
+	let phraseInput = $state<HTMLInputElement | null>(null);
 	let typed = $state('');
 	let deleteFailed = $state(false);
 	const passRuns = $derived(passStillRuns(viewer.expires));
 	const allowed = $derived(confirmsDelete(typed));
-	const passUntil = $derived(
-		viewer.expires
-			? new Date(viewer.expires).toLocaleDateString(localeState.value, { dateStyle: 'medium' })
-			: ''
-	);
 	async function deleteAccount() {
 		if (!allowed) return;
 		deleteFailed = false;
@@ -64,6 +74,12 @@
 			return;
 		}
 		deleteFailed = true;
+	}
+	function openDeleteDialog() {
+		typed = '';
+		deleteFailed = false;
+		confirmDialog?.showModal();
+		phraseInput?.focus();
 	}
 	onMount(() => {
 		void viewer.ensure();
@@ -100,7 +116,7 @@
 							onclick={() => setTheme(theme)}
 						>
 							<span
-								class="flex h-12 w-full overflow-hidden rounded-md border border-[var(--line)]"
+								class="st-swatch relative flex h-14 w-full overflow-hidden rounded-md border border-[var(--line)]"
 								style:background={previewOf(theme)}
 								aria-hidden="true"
 							>
@@ -111,7 +127,16 @@
 										style:background={SWATCH[theme].card}
 										style:border-color={SWATCH[theme].line}
 									></span>
+									<span
+										class="h-2 w-2/3 rounded-full opacity-60"
+										style:background={SWATCH[theme].line}
+									></span>
 								</span>
+								{#if chosen}
+									<span class="st-swatch-check">
+										<IconCheck class="size-3" aria-hidden="true" />
+									</span>
+								{/if}
 							</span>
 							<span class="flex items-center gap-2">
 								<span
@@ -127,23 +152,23 @@
 										>{THEME_TEXT[theme].hint()}</span
 									>
 								</span>
-								{#if chosen}
-									<IconCheck
-										class="ml-auto size-3.5 shrink-0 text-[var(--accent)]"
-										aria-hidden="true"
-									/>
-								{/if}
 							</span>
 						</button>
 					{/each}
 				</div>
-				{#if prefs.theme === 'system'}
-					<p class="mt-3 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-						<IconMonitor class="size-3.5" aria-hidden="true" />
-						{prefs.systemDark ? m.themeDark() : m.themeLight()}
-						{prefs.telegram ? ' · Telegram' : ''}
-					</p>
-				{/if}
+				<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+					{#if prefs.theme === 'system'}
+						<p class="flex items-center gap-1.5 text-xs text-[var(--muted)]" aria-live="polite">
+							<IconMonitor class="size-3.5" aria-hidden="true" />
+							{prefs.systemDark ? m.themeDark() : m.themeLight()}
+							{prefs.telegram ? ' · Telegram' : ''}
+						</p>
+					{:else}
+						<button type="button" class="st-reset" onclick={() => setTheme('system')}>
+							{m.settingsResetTheme()}
+						</button>
+					{/if}
+				</div>
 			</section>
 
 			<section class="st-card" aria-labelledby="language-title" use:reveal={{ y: 18, delay: 120 }}>
@@ -182,7 +207,48 @@
 			</section>
 		</div>
 
-		<section class="mt-4" use:reveal={{ y: 18, delay: 180 }}>
+		{#if viewer.signedIn}
+			<section
+				class="st-card mt-4"
+				aria-labelledby="account-title"
+				use:reveal={{ y: 18, delay: 180 }}
+			>
+				<div class="flex items-start gap-3">
+					<span class="st-icon"><IconUser class="size-4" aria-hidden="true" /></span>
+					<div class="min-w-0 flex-1">
+						<h2 id="account-title" class="st-card-title">{m.settingsAccount()}</h2>
+						<p
+							class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--muted)]"
+						>
+							<span>{m.settingsSignedInAs({ name: viewer.user?.name ?? '' })}</span>
+							<span class="st-badge">{roleLabel}</span>
+						</p>
+						{#if passUntil}
+							<p class="mt-1 text-sm text-[var(--muted)]">
+								{m.settingsPassUntil({ date: passUntil })}
+							</p>
+						{/if}
+						<a href="/profile" class="st-inline-link">
+							{m.profileTitle()}
+							<IconChevronRight class="size-3.5" aria-hidden="true" />
+						</a>
+					</div>
+				</div>
+
+				<div class="st-danger">
+					<p class="st-danger-title">
+						<IconTriangleAlert class="size-3.5" aria-hidden="true" />
+						{m.settingsDangerZone()}
+					</p>
+					<p class="mt-1 text-sm text-[var(--muted)]">{m.settingsDeleteText()}</p>
+					<button type="button" class="st-danger-button" onclick={openDeleteDialog}>
+						{m.settingsDeleteAccount()}
+					</button>
+				</div>
+			</section>
+		{/if}
+
+		<section class="mt-4" use:reveal={{ y: 18, delay: 210 }}>
 			<a href="/changelog" class="st-card st-link-card group">
 				<span class="min-w-0 flex-1">
 					<strong class="block text-lg font-extrabold text-[var(--strong)]"
@@ -209,30 +275,13 @@
 			</a>
 		</section>
 
-		{#if viewer.signedIn}
-			<section class="mt-4" use:reveal={{ y: 18, delay: 210 }}>
-				<div class="st-card">
-					<h2 class="st-card-title" id="account-title">{m.settingsAccount()}</h2>
-					<p class="mt-1 text-sm text-[var(--muted)]">{m.settingsDeleteText()}</p>
-					<button
-						type="button"
-						class="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--error,#dc2626)] px-4 py-2 text-sm font-bold text-[var(--error,#dc2626)] transition hover:bg-[var(--error,#dc2626)] hover:text-white"
-						onclick={() => confirmDialog?.showModal()}
-					>
-						{m.settingsDeleteAccount()}
-					</button>
-				</div>
-			</section>
-		{/if}
-
 		<nav
 			class="mt-8 flex flex-wrap gap-2 border-t border-[var(--line)] pt-6"
-			aria-label="Related pages"
+			aria-label={m.settingsRelated()}
 			use:reveal={{ y: 18, delay: 240 }}
 		>
 			<a class="st-pill" href="/brand">{m.brandTitle()}</a>
 			<a class="st-pill" href="/profile">{m.profileTitle()}</a>
-			<a class="st-pill" href="/changelog">{m.settingsChangelog()}</a>
 		</nav>
 		<SiteFooter />
 	</main>
@@ -245,7 +294,13 @@
 			if (event.target === confirmDialog) confirmDialog?.close();
 		}}
 	>
-		<h2 id="delete-title" class="text-lg font-extrabold text-[var(--strong)]">
+		<h2
+			id="delete-title"
+			class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
+		>
+			<span class="st-dialog-icon">
+				<IconTriangleAlert class="size-4" aria-hidden="true" />
+			</span>
 			{m.settingsDeleteAccount()}
 		</h2>
 		{#if passRuns}
@@ -259,7 +314,8 @@
 		<label class="mt-4 block text-sm font-semibold">
 			{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}
 			<input
-				class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 font-mono text-sm"
+				bind:this={phraseInput}
+				class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 font-mono text-sm focus:border-[var(--accent)] focus:outline-none"
 				bind:value={typed}
 				autocomplete="off"
 				spellcheck="false"
@@ -343,6 +399,97 @@
 		background: var(--accent-soft);
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 	}
+	.st-swatch-check {
+		position: absolute;
+		right: 0.35rem;
+		bottom: 0.35rem;
+		display: grid;
+		place-items: center;
+		width: 1.15rem;
+		height: 1.15rem;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--accent-ink);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+	}
+	.st-reset {
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--muted);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		transition: color 150ms ease;
+	}
+	.st-reset:hover {
+		color: var(--strong);
+	}
+	.st-badge {
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.05rem 0.5rem;
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--strong);
+	}
+	.st-inline-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.15rem;
+		margin-top: 0.35rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.st-inline-link:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.st-danger {
+		margin-top: 1.1rem;
+		border-top: 1px solid var(--line);
+		padding-top: 0.9rem;
+	}
+	.st-danger-title {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--error, #dc2626);
+	}
+	.st-danger-button {
+		margin-top: 0.75rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 999px;
+		border: 1px solid var(--error, #dc2626);
+		padding: 0.4rem 1rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--error, #dc2626);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.st-danger-button:hover {
+		background: var(--error, #dc2626);
+		color: white;
+	}
+	.st-dialog-icon {
+		display: grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--error, #dc2626) 14%, transparent);
+		color: var(--error, #dc2626);
+	}
 	.st-link-card {
 		display: flex;
 		align-items: center;
@@ -378,7 +525,9 @@
 	@media (prefers-reduced-motion: reduce) {
 		.st-option,
 		.st-link-card,
-		.st-pill {
+		.st-pill,
+		.st-danger-button,
+		.st-reset {
 			transition: none;
 		}
 		.st-link-card:hover {
