@@ -66,6 +66,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The tools page lists the tools you opened recently and explains its keyboard shortcuts with ?, and SocMed pages can be pinned to the top'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Research paper pages now show what each paper establishes, deeper insights traced to their sections, and the full bibliography, linked where it carries an address'
 			}
 		]
 	},
