@@ -13,7 +13,7 @@ Neben den Redaktions-Bots gibt es Bots für Kanalbetreiber, Gruppenadmins und We
 [@MilitaerBot](https://t.me/MilitaerBot) ist der Bot für dein Konto:
 
 - Pro und Max kaufen und mit Telegram Stars bezahlen (siehe [Pläne und Limits](plans.md)),
-- Kurzlinks für [fwd](fwd.md) erstellen.
+- Kurzlinks für [fwd](litfass.md) erstellen.
 
 ## Footer Bot
 

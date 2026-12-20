@@ -16,15 +16,14 @@ Jeder Beitrag erscheint zuerst im deutschen Hauptkanal [@MilitaerNews](https://t
 
 Die Werkzeuge laufen im Browser und, wo es passt, als Mini App in Telegram. Für alle außer litfass brauchst du einen [Plan](plans.md).
 
-| Werkzeug               | Wofür                                                                      |
-| ---------------------- | -------------------------------------------------------------------------- |
-| [Newsmix](newsmix.md)  | Telegram-Kanäle finden, bewerten und einreichen                            |
-| [viz](viz.md)          | Herausfinden, wo ein Bild zuerst aufgetaucht ist                           |
-| [Geo](maps.md)         | Lagekarten zeichnen und als Bild herunterladen                             |
-| [Diagramme](charts.md) | Zahlen als Diagramm im Kanal-Stil darstellen                               |
-| [SocMed](socmed.md)    | OSINT-Suchen für soziale Netzwerke                                         |
-| [Fwd](fwd.md)          | Kurzlinks mit Klickstatistik                                               |
-| [litfass](litfass.md)  | Eigenwerbung für deine Kanäle und Bots (Anmeldung mit Telegram, ohne Plan) |
+| Werkzeug               | Wofür                                                          |
+| ---------------------- | -------------------------------------------------------------- |
+| [Newsmix](newsmix.md)  | Telegram-Kanäle finden, bewerten und einreichen                |
+| [viz](viz.md)          | Herausfinden, wo ein Bild zuerst aufgetaucht ist               |
+| [Geo](maps.md)         | Lagekarten zeichnen und als Bild herunterladen                 |
+| [Diagramme](charts.md) | Zahlen als Diagramm im Kanal-Stil darstellen                   |
+| [SocMed](socmed.md)    | OSINT-Suchen für soziale Netzwerke                             |
+| [litfass](litfass.md)  | Eigenwerbung und Kurzlinks (Anmeldung mit Telegram, ohne Plan) |
 
 ## Die Bots
 

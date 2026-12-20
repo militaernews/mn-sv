@@ -143,7 +143,7 @@ ERR sind die durchschnittlichen Aufrufe pro Beitrag im Verhältnis zu den Abonne
 
 ### fwd
 
-Die [fwd](fwd.md)-Werkzeuge arbeiten nur mit **deinen** Kurzlinks.
+Die [fwd](litfass.md)-Werkzeuge arbeiten nur mit **deinen** Kurzlinks.
 
 | Werkzeug     | Argumente                                                                   | Ergebnis                                                                                    |
 | ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

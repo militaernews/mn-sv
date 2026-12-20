@@ -60,7 +60,10 @@ export const DOC_REDIRECTS: Record<string, string> = {
 	index: '',
 	'ptb-mn': 'posting-bot',
 	'ptb-mnchat': 'community-bot',
-	'ptb-suggest': 'suggest-bot'
+	'ptb-suggest': 'suggest-bot',
+	// Short links and the converters are sections of their tools now.
+	fwd: 'litfass',
+	converters: 'socmed'
 };
 
 export const docHref = (slug: string) => (slug ? `/docs/${slug}` : '/docs');

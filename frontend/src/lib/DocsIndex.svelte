@@ -17,7 +17,6 @@
 	import { docLogo } from './docLogo.js';
 	import { contentLang, localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
-	import { recentDocs } from './recentDocs.svelte.js';
 	import { recentSearches } from './recentSearches.svelte.js';
 	import { openHref } from './navigate.js';
 	import { highlight } from './highlight.js';
@@ -64,16 +63,8 @@
 	const lang = $derived(contentLang(localeState.value));
 	const groups = $derived(groupDocs(nav));
 	onMount(() => {
-		recentDocs.ensureLoaded();
 		recentSearches.ensureLoaded();
 	});
-	const recentPages = $derived(
-		recentDocs.ids
-			.map((slug) => nav.find((p) => p.slug === slug))
-			.filter((p): p is DocMeta => !!p)
-			.slice(0, 4)
-	);
-	const first = $derived(groups[0]?.docs[0]);
 	const needle = $derived(q.trim().toLowerCase());
 	const filtered = $derived(
 		groups
@@ -184,17 +175,6 @@
 				{m.docsTitle()}
 			</h1>
 			<p class="mt-3 text-lg leading-relaxed text-[var(--muted)]">{m.docsLead()}</p>
-			{#if first}
-				<p class="mt-4 text-sm text-[var(--muted)]">
-					{m.docsStartHere()}
-					<a
-						href={first.href}
-						class="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
-					>
-						{first.text[lang].name}
-					</a>
-				</p>
-			{/if}
 		</header>
 
 		<div class="mt-8" use:reveal={{ y: 12, delay: 40 }}>
@@ -313,32 +293,6 @@
 					</button>
 				{/each}
 			</div>
-
-			{#if recentPages.length > 0 && !q && section === 'all'}
-				<div class="mt-6" use:reveal={{ y: 10, delay: 140 }}>
-					<div class="mb-2 flex items-center justify-between gap-3">
-						<p class="text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
-							{m.docsRecentTitle()}
-						</p>
-						<button
-							type="button"
-							class="text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent)]"
-							onclick={() => recentDocs.clear()}>{m.homeRecentClear()}</button
-						>
-					</div>
-					<div class="flex flex-wrap gap-2">
-						{#each recentPages as rp (rp.slug)}
-							<a
-								href="/docs/{rp.slug}"
-								class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--strong)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-							>
-								<span class="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-								{rp.text[lang].name}
-							</a>
-						{/each}
-					</div>
-				</div>
-			{/if}
 		</div>
 
 		<nav aria-label={m.docsNav()} class="mt-10 space-y-12">

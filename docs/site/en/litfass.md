@@ -107,3 +107,12 @@ A higher advertiser score means more eyes per post. The scores come from public 
 - the last 14 days as a table.
 
 **Export CSV** downloads the daily numbers.
+
+## Short links (fwd)
+
+fwd shortens links for the team and counts every click, so you see which links in posts actually get opened. fwd is available to Pro, Max, editors and admins. Open [fwd](/fwd), paste the destination URL, give the link an optional title and tap **Shorten**, then use the short link in your post. You can also create short links in Telegram through [@MilitaerBot](https://t.me/MilitaerBot).
+
+**Statistics** shows how many links were created and how often they were clicked in total, clicks per day, the most clicked links and the latest clicks. **Your links** lists all your short links with their click counts - delete one there once you no longer need it.
+
+> [!WARNING]
+> A deleted short link stops working, including in posts that are already published.

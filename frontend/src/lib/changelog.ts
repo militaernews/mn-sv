@@ -106,6 +106,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'Your profile links AI provider keys (OpenRouter, Anthropic, Google AI Studio, OpenAI): stored encrypted on the server, shown only as a masked hint, and used by your own analyses'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The docs index no longer shows a page twice, and short links and converters now live inside the Litfass and SocMed pages'
 			}
 		]
 	},

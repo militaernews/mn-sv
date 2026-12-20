@@ -107,3 +107,12 @@ Eine höhere Werbe-Wertung heißt mehr Augen pro Beitrag. Die Wertungen stammen 
 - die letzten 14 Tage als Tabelle.
 
 **CSV exportieren** lädt die Tageszahlen herunter.
+
+## Kurzlinks (fwd)
+
+fwd verkürzt Links für das Team und zählt jeden Klick. So siehst du, welche Links in Beiträgen tatsächlich geöffnet werden. fwd gibt es für Pro, Max, Redaktion und Admins. Öffne [fwd](/fwd), füge die Ziel-URL ein, gib dem Link optional einen Titel und tippe auf **Kürzen**; den Kurzlink verwendest du dann in deinem Beitrag. Kurzlinks erstellst du auch direkt in Telegram über [@MilitaerBot](https://t.me/MilitaerBot).
+
+Unter **Statistik** siehst du, wie viele Links erstellt und wie oft sie insgesamt geklickt wurden, die Klicks pro Tag, die am häufigsten geklickten Links und die letzten Klicks. Unter **Deine Links** stehen alle deine Kurzlinks mit ihrer Klickzahl - einen Link, den du nicht mehr brauchst, löschst du dort.
+
+> [!WARNING]
+> Ein gelöschter Kurzlink funktioniert nicht mehr, auch nicht in bereits veröffentlichten Beiträgen.

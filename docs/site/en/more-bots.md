@@ -13,7 +13,7 @@ Besides the editorial bots there are bots for channel owners, group admins and a
 [@MilitaerBot](https://t.me/MilitaerBot) is the bot for your account:
 
 - buy Pro and Max and pay with Telegram Stars (see [Plans and limits](plans.md)),
-- create short links for [fwd](fwd.md).
+- create short links for [fwd](litfass.md).
 
 ## Footer Bot
 

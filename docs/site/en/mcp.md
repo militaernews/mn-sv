@@ -143,7 +143,7 @@ ERR is the average views per post relative to subscribers, ERR24 the same after 
 
 ### fwd
 
-The [fwd](fwd.md) tools work on **your** short links only.
+The [fwd](litfass.md) tools work on **your** short links only.
 
 | Tool         | Arguments                                                                          | Returns                                                                            |
 | ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |

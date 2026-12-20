@@ -29,3 +29,15 @@ SocMed is a collection of public OSINT tools. Instead of memorising every platfo
 
 > [!NOTE]
 > SocMed only uses the platforms' public search features. Some searches only work while you are signed in there, and platforms change their search from time to time.
+
+## Converters
+
+The [converters](/socmed/converters) bundle small helpers that come up every day in research and writing. Everything runs in your browser, so nothing you paste is sent anywhere.
+
+- **Timestamp**: paste a Unix time in seconds or milliseconds and get it as UTC, in your local time zone and as ISO 8601. **Now** fills in the current time.
+- **Coordinates**: paste a decimal pair (`52.5200, 13.4050`) or degrees, minutes and seconds with a hemisphere (`52°31′12″ N 13°24′18″ E`). Both notations are shown, with links to OpenStreetMap and Google Maps.
+- **Distance and bearing**: two points give the great-circle distance in kilometres, nautical miles and miles, plus the compass bearing from the first to the second point.
+- **Cleaning a link**: tracking parameters such as `utm_*`, `fbclid` or `gclid` are removed before you copy the link; the rest stays as it is.
+
+> [!TIP]
+> Copy buttons sit next to every result, so a value goes straight into a post or a message.
