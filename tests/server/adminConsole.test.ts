@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import {
 	parseGift,
+	parseGiftEdit,
 	parseInvite,
 	parseInviteRevoke,
 	parseRoleGrant,
@@ -70,19 +71,76 @@ describe('admin form validation', () => {
 	});
 
 	test('gifts accept a custom code or none, and a known kind', () => {
+		const base = { maxUses: 1, validFrom: null, validUntil: null };
 		expect(parseGift(form({ kind: 'pro', days: '30', code: '' }))).toEqual({
 			ok: true,
-			value: { code: null, kind: 'pro', days: 30 }
+			value: { code: null, kind: 'pro', days: 30, ...base }
 		});
 		expect(parseGift(form({ kind: 'max', code: 'SUMMER-2026' }))).toEqual({
 			ok: true,
-			value: { code: 'SUMMER-2026', kind: 'max', days: 30 }
+			value: { code: 'SUMMER-2026', kind: 'max', days: 30, ...base }
 		});
 		expect(parseGift(form({ kind: 'gold' }))).toEqual({
 			ok: false,
 			message: 'adminGiftsInvalidKind'
 		});
 		expect(parseGift(form({ kind: 'pro', code: 'x!' }))).toEqual({
+			ok: false,
+			message: 'adminGiftsInvalidCode'
+		});
+	});
+
+	test('gift claims and validity are validated', () => {
+		expect(
+			parseGift(
+				form({
+					kind: 'pro',
+					maxUses: '5',
+					validFrom: '2026-12-20T10:00',
+					validUntil: '2026-12-21T10:00',
+					tzOffset: '0'
+				})
+			)
+		).toEqual({
+			ok: true,
+			value: {
+				code: null,
+				kind: 'pro',
+				days: 30,
+				maxUses: 5,
+				validFrom: Date.UTC(2026, 11, 20, 10),
+				validUntil: Date.UTC(2026, 11, 21, 10)
+			}
+		});
+		// A browser east of UTC sends its negative offset: local wall time minus an hour.
+		expect(
+			parseGift(form({ kind: 'pro', validFrom: '2026-12-20T10:00', tzOffset: '-60' }))
+		).toMatchObject({ ok: true, value: { validFrom: Date.UTC(2026, 11, 20, 9) } });
+		expect(parseGift(form({ kind: 'pro', maxUses: '-1' }))).toEqual({
+			ok: false,
+			message: 'adminGiftsInvalidUses'
+		});
+		expect(parseGift(form({ kind: 'pro', validFrom: 'nope' }))).toEqual({
+			ok: false,
+			message: 'adminGiftsInvalidDate'
+		});
+		expect(
+			parseGift(
+				form({
+					kind: 'pro',
+					validFrom: '2026-12-21T10:00',
+					validUntil: '2026-12-20T10:00'
+				})
+			)
+		).toEqual({ ok: false, message: 'adminGiftsInvalidWindow' });
+	});
+
+	test('editing a gift needs its code', () => {
+		expect(parseGiftEdit(form({ code: 'SUMMER-2026', kind: 'max', days: '7' }))).toMatchObject({
+			ok: true,
+			value: { code: 'SUMMER-2026', kind: 'max', days: 7 }
+		});
+		expect(parseGiftEdit(form({ code: '', kind: 'max' }))).toEqual({
 			ok: false,
 			message: 'adminGiftsInvalidCode'
 		});

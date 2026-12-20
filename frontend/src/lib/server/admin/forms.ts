@@ -98,17 +98,65 @@ export function parseMove(form: FormData): Parsed<{ channelIds: number[]; apiId:
 export const GIFT_KINDS = ['pro', 'max', 'reset'] as const;
 export type GiftKind = (typeof GIFT_KINDS)[number];
 
-/** Gift form. Without a custom code the caller generates one. */
-export function parseGift(
-	form: FormData
-): Parsed<{ code: string | null; kind: GiftKind; days: number }> {
+export interface GiftValues {
+	kind: GiftKind;
+	days: number;
+	/** How many people may claim the code; 0 = unlimited. */
+	maxUses: number;
+	/** Epoch ms, null for open. */
+	validFrom: number | null;
+	validUntil: number | null;
+}
+
+/** A `datetime-local` value ("2026-12-20T22:00") as epoch ms. The browser sends
+ * its wall time; `tzOffset` (Date#getTimezoneOffset, minutes) turns it into UTC.
+ * Without it - no JS - the time is read as UTC. */
+function stamp(raw: string, tzOffset: number | null): number | null {
+	if (!raw) return null;
+	const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(raw);
+	if (!match) return Number.NaN;
+	const [, year, month, day, hour, minute, second] = match.map(Number);
+	const utc = Date.UTC(year, month - 1, day, hour, minute, second || 0);
+	return tzOffset === null ? utc : utc + tzOffset * 60_000;
+}
+
+/** The shared fields of the create and edit forms. */
+function giftValues(form: FormData): Parsed<GiftValues> {
 	const kind = text(form, 'kind');
 	if (!(GIFT_KINDS as readonly string[]).includes(kind))
 		return { ok: false, message: 'adminGiftsInvalidKind' };
 	const days = clampDays(text(form, 'days'), 30);
 	if (days === null) return { ok: false, message: 'adminFormInvalidDays' };
+	const rawUses = text(form, 'maxUses');
+	const maxUses = rawUses === '' ? 1 : Number(rawUses);
+	if (!Number.isInteger(maxUses) || maxUses < 0 || maxUses > 1_000_000)
+		return { ok: false, message: 'adminGiftsInvalidUses' };
+	const rawOffset = text(form, 'tzOffset');
+	const tzOffset = rawOffset === '' ? null : Number(rawOffset);
+	const validFrom = stamp(text(form, 'validFrom'), tzOffset);
+	const validUntil = stamp(text(form, 'validUntil'), tzOffset);
+	if (Number.isNaN(validFrom) || Number.isNaN(validUntil))
+		return { ok: false, message: 'adminGiftsInvalidDate' };
+	if (validFrom !== null && validUntil !== null && validUntil <= validFrom)
+		return { ok: false, message: 'adminGiftsInvalidWindow' };
+	return { ok: true, value: { kind: kind as GiftKind, days, maxUses, validFrom, validUntil } };
+}
+
+/** Gift form. Without a custom code the caller generates one. */
+export function parseGift(form: FormData): Parsed<GiftValues & { code: string | null }> {
+	const values = giftValues(form);
+	if (!values.ok) return values;
 	const code = text(form, 'code');
 	if (code && !/^[A-Za-z0-9_-]{4,64}$/.test(code))
 		return { ok: false, message: 'adminGiftsInvalidCode' };
-	return { ok: true, value: { code: code || null, kind: kind as GiftKind, days } };
+	return { ok: true, value: { ...values.value, code: code || null } };
+}
+
+/** Edit form: the code names the row and cannot change here. */
+export function parseGiftEdit(form: FormData): Parsed<GiftValues & { code: string }> {
+	const code = text(form, 'code');
+	if (!/^[A-Za-z0-9_-]{4,64}$/.test(code)) return { ok: false, message: 'adminGiftsInvalidCode' };
+	const values = giftValues(form);
+	if (!values.ok) return values;
+	return { ok: true, value: { ...values.value, code } };
 }

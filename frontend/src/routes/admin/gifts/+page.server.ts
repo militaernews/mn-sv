@@ -7,36 +7,29 @@ import {
 	section
 } from '#lib/server/admin/console.js';
 import { parseGift } from '#lib/server/admin/forms.js';
-import { createGift } from '#lib/server/data/dataApi.js';
-import { readAdminTelemetry, track } from '#lib/server/telemetry/telemetry.js';
+import { createGift, listGifts } from '#lib/server/data/dataApi.js';
+import { track } from '#lib/server/telemetry/telemetry.js';
 import { SITE_URL } from '#lib/site.js';
 
-export const load = async ({ parent }) => {
+export const load = async ({ parent, url }) => {
 	await parent();
-	// The data API has no gift list; recent gift_create events are the audit trail.
-	const recent = await section(async () => {
-		const telemetry = await readAdminTelemetry(30, { strict: true });
-		return telemetry.recent
-			.filter((event) => event.kind === 'gift_create')
-			.map((event) => ({
-				at: event.at,
-				code: event.target,
-				kind: String(event.detail?.kind ?? ''),
-				days: Number(event.detail?.days ?? 0) || null
-			}));
-	});
-	return { recent };
+	const q = url.searchParams.get('q') ?? '';
+	const gifts = await section(() => listGifts(q));
+	return { gifts, q };
 };
 
 export const actions = adminActions({
 	create: async ({ request, cookies }) => {
 		const parsed = parseGift(await request.formData());
 		if (!parsed.ok) return actionFail(400, parsed.message);
-		const { kind, days } = parsed.value;
+		const { kind, days, maxUses, validFrom, validUntil } = parsed.value;
 		const code = parsed.value.code ?? randomBytes(9).toString('base64url');
-		const failed = await backendWrite(() => createGift(code, kind, days), 'adminGiftsFailed');
+		const failed = await backendWrite(
+			() => createGift({ code, kind, days, maxUses, validFrom, validUntil }),
+			'adminGiftsFailed'
+		);
 		if (failed) return failed;
-		await track(request, cookies, 'gift_create', code, { kind, days }).catch(() => {});
+		await track(request, cookies, 'gift_create', code, { kind, days, maxUses }).catch(() => {});
 		return {
 			...actionOk('adminGiftsCreated', code),
 			code,

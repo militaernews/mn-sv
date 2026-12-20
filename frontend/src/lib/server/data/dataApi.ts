@@ -485,18 +485,85 @@ export async function deleteAccount(ids: AccountIds): Promise<void> {
 	await backendJson('/account/delete', { method: 'POST', body: JSON.stringify(ids) });
 }
 
-export async function redeemGift(code: string, uid: string | number): Promise<GiftResult> {
-	return (await backendJson('/gift/redeem', {
-		method: 'POST',
-		body: JSON.stringify({ code, uid: String(uid) })
-	})) as GiftResult;
+/** Why a gift could not be redeemed, as the data API reports it. */
+export type GiftUnavailable = 'unknown' | 'claimed' | 'exhausted' | 'expired' | 'not-started';
+
+export class GiftUnavailableError extends Error {
+	constructor(readonly reason: GiftUnavailable) {
+		super(reason);
+		this.name = 'GiftUnavailableError';
+	}
 }
 
-export async function createGift(code: string, kind: GiftResult['kind'], days = 1): Promise<void> {
-	await backendJson('/gift/create', {
+const GIFT_UNAVAILABLE: GiftUnavailable[] = ['claimed', 'exhausted', 'expired', 'not-started'];
+
+/** One gift definition: what it grants, how often and when. */
+export interface GiftInput {
+	code: string;
+	kind: 'pro' | 'max' | 'reset';
+	days: number;
+	/** How many people may claim it; 0 = unlimited. */
+	maxUses: number;
+	/** Epoch ms, null for open. */
+	validFrom: number | null;
+	validUntil: number | null;
+}
+
+export interface GiftCode extends GiftInput {
+	createdAt: number;
+	uses: number;
+	lastClaimAt: number | null;
+}
+
+export interface GiftClaim {
+	uid: string;
+	/** Account name from the latest login event, when the uid is numeric. */
+	name: string | null;
+	claimedAt: number;
+}
+
+/** Claims per UTC day, for the detail chart. */
+export interface GiftDay {
+	day: number;
+	count: number;
+}
+
+export interface GiftDetail {
+	gift: GiftCode;
+	claims: GiftClaim[];
+	daily: GiftDay[];
+}
+
+export async function redeemGift(code: string, uid: string | number): Promise<GiftResult> {
+	const response = await backendFetch('/gift/redeem', {
 		method: 'POST',
-		body: JSON.stringify({ code, kind, days })
+		body: JSON.stringify({ code, uid: String(uid) })
 	});
+	if (!response.ok) {
+		const data = (await response.json().catch(() => ({}))) as { error?: string };
+		const reason = GIFT_UNAVAILABLE.includes(data.error as GiftUnavailable)
+			? (data.error as GiftUnavailable)
+			: 'unknown';
+		throw new GiftUnavailableError(reason);
+	}
+	return (await response.json()) as GiftResult;
+}
+
+export async function createGift(gift: GiftInput): Promise<void> {
+	await backendJson('/gift/create', { method: 'POST', body: JSON.stringify(gift) });
+}
+
+export async function updateGift(gift: GiftInput): Promise<void> {
+	await backendJson('/gift/update', { method: 'POST', body: JSON.stringify(gift) });
+}
+
+export async function listGifts(q = ''): Promise<GiftCode[]> {
+	const data = (await backendJson('/gifts', { query: { q } })) as { gifts?: GiftCode[] };
+	return data.gifts ?? [];
+}
+
+export async function getGiftDetail(code: string): Promise<GiftDetail> {
+	return (await backendJson('/admin/gift', { query: { code } })) as GiftDetail;
 }
 
 export async function resetUsage(uid: number): Promise<void> {

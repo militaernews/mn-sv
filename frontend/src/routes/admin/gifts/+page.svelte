@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { onMount } from 'svelte';
 	import IconGift from '~icons/lucide/gift';
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
-	import IconHistory from '~icons/lucide/history';
+	import IconTicket from '~icons/lucide/ticket';
+	import IconSearch from '~icons/lucide/search';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ActionNotice from '#lib/admin/ActionNotice.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
+	import { giftDaysGranted, giftStatus, type GiftStatus } from '#lib/admin/gifts.js';
 	import type { AdminActionResult } from '#lib/admin/section.js';
 	import { formatDateTime } from '#lib/date.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,6 +19,9 @@
 
 	let busy = $state(false);
 	let copied = $state(false);
+	/** Minutes behind UTC; the datetime-local fields are wall time. */
+	let tzOffset = $state('');
+	onMount(() => (tzOffset = String(new Date().getTimezoneOffset())));
 
 	const created = $derived(
 		form && 'url' in form && form.ok && form.url && form.code
@@ -23,12 +29,33 @@
 			: null
 	);
 	const failure = $derived(form && !form.ok ? (form as AdminActionResult) : null);
+	const gifts = $derived(data.gifts.ok ? data.gifts.data : []);
+	const summary = $derived.by(() => {
+		const active = gifts.filter((gift) => giftStatus(gift) === 'active').length;
+		const claims = gifts.reduce((sum, gift) => sum + gift.uses, 0);
+		const days = gifts.reduce((sum, gift) => sum + giftDaysGranted(gift), 0);
+		return { codes: gifts.length, active, claims, days };
+	});
 	const kindLabel = (kind: string) =>
 		kind === 'pro'
 			? m.adminGiftsKindPro()
 			: kind === 'max'
 				? m.adminGiftsKindMax()
 				: m.adminGiftsKindReset();
+	const statusLabel = (status: GiftStatus) =>
+		status === 'active'
+			? m.adminGiftsStatusActive()
+			: status === 'scheduled'
+				? m.adminGiftsStatusScheduled()
+				: status === 'expired'
+					? m.adminGiftsStatusExpired()
+					: m.adminGiftsStatusUsedUp();
+	const tone = (status: GiftStatus) =>
+		status === 'active' ? 'ok' : status === 'scheduled' ? 'warn' : undefined;
+	const windowText = (from: number | null, until: number | null) =>
+		from || until
+			? `${from ? formatDateTime(from) : '…'} – ${until ? formatDateTime(until) : '…'}`
+			: m.adminGiftsNoWindow();
 
 	async function copy(text: string) {
 		try {
@@ -64,6 +91,7 @@
 					};
 				}}
 			>
+				<input type="hidden" name="tzOffset" value={tzOffset} />
 				<label class="admin-field">
 					<span>{m.adminGiftsKind()}</span>
 					<select name="kind" class="admin-input">
@@ -72,10 +100,37 @@
 						<option value="reset">{m.adminGiftsKindReset()}</option>
 					</select>
 				</label>
-				<label class="admin-field">
-					<span>{m.adminGiftsDays()}</span>
-					<input name="days" class="admin-input" type="number" min="1" max="90" value="30" />
-				</label>
+				<div class="grid grid-cols-2 gap-3">
+					<label class="admin-field">
+						<span>{m.adminGiftsDays()}</span>
+						<input name="days" class="admin-input" type="number" min="1" max="90" value="30" />
+					</label>
+					<label class="admin-field">
+						<span>{m.adminGiftsMaxUses()}</span>
+						<input
+							name="maxUses"
+							class="admin-input"
+							type="number"
+							min="0"
+							max="1000000"
+							value="1"
+							aria-describedby="gift-uses-hint"
+						/>
+					</label>
+				</div>
+				<p id="gift-uses-hint" class="-mt-1 text-xs text-[var(--muted)]">
+					{m.adminGiftsMaxUsesHint()}
+				</p>
+				<div class="grid gap-3 sm:grid-cols-2">
+					<label class="admin-field">
+						<span>{m.adminGiftsValidFrom()}</span>
+						<input name="validFrom" class="admin-input" type="datetime-local" />
+					</label>
+					<label class="admin-field">
+						<span>{m.adminGiftsValidUntil()}</span>
+						<input name="validUntil" class="admin-input" type="datetime-local" />
+					</label>
+				</div>
 				<label class="admin-field">
 					<span>{m.adminGiftsCode()}</span>
 					<input
@@ -99,7 +154,7 @@
 		{/snippet}
 	</AdminCard>
 
-	<div class="space-y-4">
+	<div class="min-w-0 space-y-4">
 		{#if created}
 			<AdminCard title={m.adminGiftsCreated()} icon={IconCheck} id="gift-created">
 				{#snippet children()}
@@ -124,29 +179,111 @@
 		{/if}
 
 		<AdminCard
-			title={m.adminGiftsRecent()}
-			icon={IconHistory}
-			description={m.adminGiftsRecentText()}
-			section={data.recent}
-			id="gift-recent"
+			title={m.adminGiftsList()}
+			icon={IconTicket}
+			description={m.adminGiftsListText()}
+			section={data.gifts}
+			id="gift-list"
 		>
-			{#snippet children(recent)}
-				{#if recent.length}
-					<ul class="divide-y divide-[var(--line)] text-sm">
-						{#each recent as gift, index (index)}
-							<li class="flex flex-wrap items-center gap-2 py-2">
-								<code class="font-mono text-xs break-all">{gift.code}</code>
-								<span class="admin-pill">{kindLabel(gift.kind)}</span>
-								<span class="ml-auto font-mono text-xs text-[var(--muted)]">
-									{formatDateTime(gift.at)}
-								</span>
-							</li>
-						{/each}
-					</ul>
+			{#snippet actions()}
+				<form method="GET" class="flex items-center gap-2">
+					<input
+						name="q"
+						value={data.q}
+						class="admin-input w-40"
+						placeholder={m.adminGiftsSearch()}
+						aria-label={m.adminGiftsSearch()}
+					/>
+					<button type="submit" class="admin-button-quiet" aria-label={m.adminGiftsSearch()}>
+						<IconSearch class="size-4" aria-hidden="true" />
+					</button>
+				</form>
+			{/snippet}
+			{#snippet children(list)}
+				<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+					<div class="admin-stat">
+						<strong>{summary.codes}</strong><span>{m.adminGiftsStatCodes()}</span>
+					</div>
+					<div class="admin-stat">
+						<strong>{summary.active}</strong><span>{m.adminGiftsStatusActive()}</span>
+					</div>
+					<div class="admin-stat">
+						<strong>{summary.claims}</strong><span>{m.adminGiftsUses()}</span>
+					</div>
+					<div class="admin-stat">
+						<strong>{summary.days}</strong><span>{m.adminGiftsDaysGranted()}</span>
+					</div>
+				</div>
+				{#if list.length}
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users must be able to scroll the table) -->
+					<div class="admin-table-wrap mt-3" tabindex="0" role="region" aria-labelledby="gift-list">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th scope="col">{m.adminGiftsCodeLabel()}</th>
+									<th scope="col">{m.adminGiftsKind()}</th>
+									<th scope="col">{m.adminGiftsUses()}</th>
+									<th scope="col">{m.adminGiftsWindow()}</th>
+									<th scope="col">{m.adminGiftsStatus()}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each list as gift (gift.code)}
+									{@const status = giftStatus(gift)}
+									<tr>
+										<td>
+											<a class="admin-link font-mono text-xs" href="/admin/gifts/{gift.code}"
+												>{gift.code}</a
+											>
+										</td>
+										<td class="whitespace-nowrap">
+											{kindLabel(gift.kind)} · {m.adminUsageDays({ days: gift.days })}
+										</td>
+										<td class="whitespace-nowrap">
+											{gift.uses}{#if gift.maxUses}<span class="text-[var(--muted)]">
+													/ {gift.maxUses}</span
+												>{:else}<span class="text-[var(--muted)]">
+													/ {m.adminGiftsUnlimited()}</span
+												>{/if}
+										</td>
+										<td class="text-xs whitespace-nowrap">
+											{windowText(gift.validFrom, gift.validUntil)}
+										</td>
+										<td>
+											<span class="admin-pill" data-tone={tone(status)}>{statusLabel(status)}</span>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
 				{:else}
-					<p class="admin-empty">{m.adminGiftsRecentEmpty()}</p>
+					<p class="admin-empty">{m.adminGiftsListEmpty()}</p>
 				{/if}
 			{/snippet}
 		</AdminCard>
 	</div>
 </div>
+
+<style>
+	.admin-stat {
+		display: grid;
+		gap: 0.1rem;
+		border: 1px solid var(--line);
+		border-radius: 0.75rem;
+		background: var(--bg-2);
+		padding: 0.55rem 0.7rem;
+	}
+	.admin-stat strong {
+		font-size: 1.15rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.admin-stat span {
+		font-size: 0.7rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--muted);
+	}
+</style>

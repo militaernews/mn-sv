@@ -345,48 +345,220 @@ pub async fn editor_invite_revoke(State(state): State<Arc<AppState>>, Json(data)
     Ok(http::ok(json!({"ok": true})))
 }
 
+/// Epoch seconds as a JSON timestamp in milliseconds, or null when open.
+fn stamp(seconds: i64) -> Value {
+    if seconds > 0 { json!(seconds * 1000) } else { Value::Null }
+}
+
+/// A gift definition from a create/edit body. Times arrive in milliseconds and
+/// are stored in seconds, like every other gift timestamp; 0 means "open".
+struct GiftInput {
+    code: String,
+    kind: String,
+    days: i64,
+    max_uses: i64,
+    valid_from: i64,
+    valid_until: i64,
+}
+
+fn gift_input(data: &Value) -> Option<GiftInput> {
+    let code = data.get("code").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let kind = data.get("kind").and_then(Value::as_str).unwrap_or("pro").to_string();
+    let code_ok = (4..=64).contains(&code.len())
+        && code.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if !code_ok || !["pro", "max", "reset"].contains(&kind.as_str()) {
+        return None;
+    }
+    let days = data.get("days").and_then(Value::as_i64).unwrap_or(1).clamp(1, 90);
+    let max_uses = data.get("maxUses").and_then(Value::as_i64).unwrap_or(1).clamp(0, 1_000_000);
+    let seconds = |key: &str| {
+        data.get(key).and_then(Value::as_i64).filter(|v| *v > 0).map(|ms| ms / 1000).unwrap_or(0)
+    };
+    let (valid_from, valid_until) = (seconds("validFrom"), seconds("validUntil"));
+    if valid_from > 0 && valid_until > 0 && valid_until <= valid_from {
+        return None;
+    }
+    Some(GiftInput { code, kind, days, max_uses, valid_from, valid_until })
+}
+
 pub async fn gift_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
     let rows = all(&state,
-        "select kind, days, redeemed_by, redeemed_at from mn_gift_codes where code=$1",
+        "select c.kind, c.days, c.max_uses, c.valid_from, c.valid_until,
+           (select count(*) from mn_gift_claims cl where cl.code = c.code)
+         from mn_gift_codes c where c.code=$1",
         vec![json!(one(&query, "code").unwrap_or(""))]).await?;
     let Some(row) = rows.first() else {
         return Ok(http::not_found());
     };
     Ok(http::ok(json!({
-        "kind": row.get::<String, _>(0), "days": row.get::<i32, _>(1),
-        "redeemedBy": row.get::<Option<String>, _>(2), "redeemedAt": row.get::<Option<i64>, _>(3)
+        "kind": row.get::<String, _>(0),
+        "days": row.get::<i32, _>(1),
+        "maxUses": row.get::<i32, _>(2),
+        "validFrom": stamp(row.get::<i64, _>(3)),
+        "validUntil": stamp(row.get::<i64, _>(4)),
+        "uses": row.get::<i64, _>(5)
     })))
 }
 
 pub async fn gift_create(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
-    let code = data.get("code").and_then(Value::as_str).unwrap_or("");
-    let kind = data.get("kind").and_then(Value::as_str).unwrap_or("pro");
-    if code.is_empty() || !["pro", "max", "reset"].contains(&kind) {
+    let Some(gift) = gift_input(&data) else {
         return Ok(http::bad_request("invalid gift"));
-    }
-    let days = data.get("days").and_then(Value::as_i64).unwrap_or(1).clamp(1, 90);
+    };
     execute(&state,
-        "insert into mn_gift_codes (code, kind, days, created_at) values ($1,$2,$3::bigint,$4)
-         on conflict (code) do update set kind=excluded.kind, days=excluded.days",
-        vec![json!(code), json!(kind), json!(days), json!(now())]).await?;
+        "insert into mn_gift_codes (code, kind, days, created_at, max_uses, valid_from, valid_until)
+         values ($1,$2,$3::integer,$4,$5::integer,$6::bigint,$7::bigint)
+         on conflict (code) do update set kind=excluded.kind, days=excluded.days,
+           max_uses=excluded.max_uses, valid_from=excluded.valid_from, valid_until=excluded.valid_until",
+        vec![json!(gift.code), json!(gift.kind), json!(gift.days), json!(now()),
+             json!(gift.max_uses), json!(gift.valid_from), json!(gift.valid_until)]).await?;
     Ok(http::ok(json!({"ok": true})))
 }
 
+/// Change a code's gift, days, claim limit or validity window without touching its claims.
+pub async fn gift_update(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
+    let Some(gift) = gift_input(&data) else {
+        return Ok(http::bad_request("invalid gift"));
+    };
+    let updated = execute(&state,
+        "update mn_gift_codes set kind=$2, days=$3::integer, max_uses=$4::integer,
+           valid_from=$5::bigint, valid_until=$6::bigint where code=$1",
+        vec![json!(gift.code), json!(gift.kind), json!(gift.days),
+             json!(gift.max_uses), json!(gift.valid_from), json!(gift.valid_until)]).await?;
+    Ok(if updated == 0 { http::not_found() } else { http::ok(json!({"ok": true})) })
+}
+
+/// Claim one use of a code: checked inside a row lock, so the last use cannot go to two people.
 pub async fn gift_redeem(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
-    let code = data.get("code").and_then(Value::as_str).unwrap_or("");
-    let uid = data.get("uid").and_then(Value::as_str).unwrap_or("");
+    let code = data.get("code").and_then(Value::as_str).unwrap_or("").to_string();
+    let uid = data.get("uid").and_then(Value::as_str).unwrap_or("").to_string();
     if code.is_empty() || uid.is_empty() {
         return Ok(http::bad_request("missing fields"));
     }
-    // One statement claims the code and reads it back, so there is no window
-    // in which the row could change between the two.
+    let at = now();
+    let mut tx = state.pool.begin().await?;
+    let row = dbutil::query(
+        "select kind, days, max_uses, valid_from, valid_until from mn_gift_codes where code=$1 for update",
+        vec![Param::Text(code.clone())],
+    ).fetch_optional(&mut *tx).await?;
+    let Some(row) = row else {
+        return Ok(http::not_found());
+    };
+    let kind: String = row.get(0);
+    let days: i32 = row.get(1);
+    let max_uses: i32 = row.get(2);
+    let (from, until): (i64, i64) = (row.get(3), row.get(4));
+    if from > 0 && at < from {
+        return Ok(http::conflict("not-started"));
+    }
+    if until > 0 && at > until {
+        return Ok(http::conflict("expired"));
+    }
+    let claimed: i64 = dbutil::query(
+        "select count(*) from mn_gift_claims where code=$1 and uid=$2",
+        vec![Param::Text(code.clone()), Param::Text(uid.clone())],
+    ).fetch_one(&mut *tx).await?.get(0);
+    if claimed > 0 {
+        return Ok(http::conflict("claimed"));
+    }
+    if max_uses > 0 {
+        let used: i64 = dbutil::query(
+            "select count(*) from mn_gift_claims where code=$1",
+            vec![Param::Text(code.clone())],
+        ).fetch_one(&mut *tx).await?.get(0);
+        if used >= i64::from(max_uses) {
+            return Ok(http::conflict("exhausted"));
+        }
+    }
+    dbutil::query(
+        "insert into mn_gift_claims (code, uid, claimed_at) values ($1,$2,$3)",
+        vec![Param::Text(code), Param::Text(uid), Param::I64(at)],
+    ).execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(http::ok(json!({"kind": kind, "days": days})))
+}
+
+/// Admin gift list: every code with its claim count, newest first.
+pub async fn gift_list(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
+    let pattern = crate::users::search_pattern(one(&query, "q"));
     let rows = all(&state,
-        "update mn_gift_codes set redeemed_by=$1, redeemed_at=$2 where code=$3 and redeemed_by is null
-         returning kind, days",
-        vec![json!(uid), json!(now()), json!(code)]).await?;
-    let Some(row) = rows.first() else { return Ok(http::conflict("already redeemed")); };
+        "select c.code, c.kind, c.days, c.max_uses, c.valid_from, c.valid_until, c.created_at,
+           count(cl.id), max(cl.claimed_at)
+         from mn_gift_codes c left join mn_gift_claims cl on cl.code = c.code
+         where $1 = '%%' or c.code ilike $1
+         group by c.code order by c.created_at desc limit 500",
+        vec![json!(pattern)]).await?;
+    let gifts: Vec<Value> = rows.iter().map(|row| json!({
+        "code": row.get::<String, _>(0),
+        "kind": row.get::<String, _>(1),
+        "days": row.get::<i32, _>(2),
+        "maxUses": row.get::<i32, _>(3),
+        "validFrom": stamp(row.get::<i64, _>(4)),
+        "validUntil": stamp(row.get::<i64, _>(5)),
+        "createdAt": row.get::<i64, _>(6) * 1000,
+        "uses": row.get::<i64, _>(7),
+        "lastClaimAt": row.get::<Option<i64>, _>(8).map(|at| at * 1000)
+    })).collect();
+    Ok(http::ok(json!({"gifts": gifts})))
+}
+
+/// Admin detail of one gift: its definition, every claim with an account name
+/// where one is known, and the claims per day for the chart.
+pub async fn gift_detail(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
+    let code = one(&query, "code").unwrap_or("").to_string();
+    let rows = all(&state,
+        "select c.code, c.kind, c.days, c.max_uses, c.valid_from, c.valid_until, c.created_at,
+           (select count(*) from mn_gift_claims cl where cl.code = c.code),
+           (select max(claimed_at) from mn_gift_claims cl where cl.code = c.code)
+         from mn_gift_codes c where c.code=$1",
+        vec![json!(code)]).await?;
+    let Some(row) = rows.first() else {
+        return Ok(http::not_found());
+    };
+    let claims = all(&state,
+        "select uid, claimed_at from mn_gift_claims where code=$1 order by claimed_at desc limit 1000",
+        vec![json!(code)]).await?;
+    // The latest login event names each numeric account; text ids stay as they are.
+    let numeric: Vec<String> = claims.iter()
+        .filter_map(|claim| claim.get::<String, _>(0).parse::<i64>().ok().map(|id| id.to_string()))
+        .collect();
+    let mut names: HashMap<i64, String> = HashMap::new();
+    if !numeric.is_empty() {
+        let logins = dbutil::query(
+            "select distinct on (uid) uid, detail from mn_events
+             where kind='login' and uid::text = any($1) order by uid, at desc",
+            vec![Param::TextArray(numeric)],
+        ).fetch_all(&state.pool).await?;
+        for login in &logins {
+            if let Some(name) = login.get::<Value, _>(1).get("name").and_then(Value::as_str) {
+                names.insert(login.get(0), name.to_string());
+            }
+        }
+    }
+    let claims: Vec<Value> = claims.iter().map(|claim| {
+        let uid: String = claim.get(0);
+        let name = uid.parse::<i64>().ok().and_then(|id| names.get(&id).cloned());
+        json!({"uid": uid, "name": name, "claimedAt": claim.get::<i64, _>(1) * 1000})
+    }).collect();
+    let daily = all(&state,
+        "select (claimed_at / 86400) * 86400, count(*) from mn_gift_claims
+         where code=$1 group by 1 order by 1", vec![json!(code)]).await?;
     Ok(http::ok(json!({
-        "kind": row.get::<String, _>(0), "days": row.get::<i32, _>(1)
+        "gift": {
+            "code": row.get::<String, _>(0),
+            "kind": row.get::<String, _>(1),
+            "days": row.get::<i32, _>(2),
+            "maxUses": row.get::<i32, _>(3),
+            "validFrom": stamp(row.get::<i64, _>(4)),
+            "validUntil": stamp(row.get::<i64, _>(5)),
+            "createdAt": row.get::<i64, _>(6) * 1000,
+            "uses": row.get::<i64, _>(7),
+            "lastClaimAt": row.get::<Option<i64>, _>(8).map(|at| json!(at * 1000)).unwrap_or(Value::Null)
+        },
+        "claims": claims,
+        "daily": daily.iter().map(|day| json!({
+            "day": day.get::<i64, _>(0) * 1000,
+            "count": day.get::<i64, _>(1)
+        })).collect::<Vec<_>>()
     })))
 }
 
@@ -431,6 +603,8 @@ fn account_delete_steps(subjects: Vec<String>, user: &str, uid: i64) -> Vec<(&'s
          vec![text(user)]),
         ("delete from mn_fwd_links where author=$1", vec![text(user)]),
         ("update mn_gift_codes set redeemed_by='deleted' where redeemed_by in ($1, $2)",
+         vec![text(user), Param::Text(uid.to_string())]),
+        ("update mn_gift_claims set uid='deleted' where uid in ($1, $2)",
          vec![text(user), Param::Text(uid.to_string())]),
     ];
     if uid > 0 {

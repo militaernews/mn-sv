@@ -3,7 +3,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { NEWSMIX_SOURCES, startFakeDataApi } from '../support/fakeDataApi.js';
+import { NEWSMIX_SOURCES, startFakeDataApi, type FakeGift } from '../support/fakeDataApi.js';
 
 const BOT_TOKEN = 'test-bot-token';
 const tmp = mkdtempSync(join(tmpdir(), 'mn-e2e-'));
@@ -918,6 +918,98 @@ describe('site routes', () => {
 			expect((await put(editor, reset)).status).toBe(200);
 			const after = await (await request('/chart', { headers: { cookie: pro } })).text();
 			expect(after).toContain('data-watermark="wordmark"');
+		});
+	});
+
+	describe('gift codes', () => {
+		const redeem = (code: string, uid: number) =>
+			request('/api/gift', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json', cookie: accessCookie('pro', uid) },
+				body: JSON.stringify({ code })
+			});
+		const seed = (code: string, fields: Partial<FakeGift> = {}) => {
+			const gift: FakeGift = {
+				code,
+				kind: 'pro',
+				days: 2,
+				maxUses: 1,
+				validFrom: null,
+				validUntil: null,
+				createdAt: Date.now(),
+				claims: [],
+				...fields
+			};
+			dataApi?.state.gifts.set(code, gift);
+			return gift;
+		};
+
+		test('a multi-use code serves each account once until it is used up', async () => {
+			seed('MULTI-TEST', { maxUses: 2, days: 3 });
+			const first = await redeem('MULTI-TEST', 11);
+			expect(first.status).toBe(200);
+			expect(await first.json()).toMatchObject({ kind: 'pro', days: 3 });
+			expect(first.headers.get('set-cookie')).toContain('mn-access=');
+			expect((await redeem('MULTI-TEST', 12)).status).toBe(200);
+			const third = await redeem('MULTI-TEST', 13);
+			expect(third.status).toBe(409);
+			expect(await third.json()).toMatchObject({ error: 'exhausted' });
+			// The same account never claims twice.
+			const again = await redeem('MULTI-TEST', 11);
+			expect(again.status).toBe(409);
+			expect(await again.json()).toMatchObject({ error: 'claimed' });
+		});
+
+		test('a code only works inside its validity window', async () => {
+			seed('NOT-YET', { validFrom: Date.now() + 60_000 });
+			const early = await redeem('NOT-YET', 14);
+			expect(early.status).toBe(409);
+			expect(await early.json()).toMatchObject({ error: 'not-started' });
+			seed('TOO-LATE', { validUntil: Date.now() - 60_000 });
+			const late = await redeem('TOO-LATE', 15);
+			expect(late.status).toBe(409);
+			expect(await late.json()).toMatchObject({ error: 'expired' });
+		});
+
+		test('the admin pages list a code, chart its claims and save edits', async () => {
+			const adminCookie = accessCookie('admin', 42);
+			seed('ADMIN-TEST', {
+				kind: 'pro',
+				days: 5,
+				maxUses: 3,
+				claims: [{ uid: '4242', at: Date.UTC(2026, 11, 19, 12) }]
+			});
+			const list = await (
+				await request('/admin/gifts', { headers: { cookie: adminCookie } })
+			).text();
+			expect(list).toContain('ADMIN-TEST');
+			const detail = await (
+				await request('/admin/gifts/ADMIN-TEST', { headers: { cookie: adminCookie } })
+			).text();
+			expect(detail).toContain('Claims per day');
+			expect(detail).toContain('4242');
+			const saved = await request('/admin/gifts/ADMIN-TEST?/update', {
+				method: 'POST',
+				redirect: 'manual',
+				headers: {
+					'content-type': 'application/x-www-form-urlencoded',
+					accept: 'application/json',
+					origin,
+					cookie: adminCookie
+				},
+				body: new URLSearchParams({
+					code: 'ADMIN-TEST',
+					kind: 'max',
+					days: '9',
+					maxUses: '2'
+				}).toString()
+			});
+			expect(await saved.json()).toMatchObject({ type: 'success' });
+			expect(dataApi?.state.gifts.get('ADMIN-TEST')).toMatchObject({
+				kind: 'max',
+				days: 9,
+				maxUses: 2
+			});
 		});
 	});
 });

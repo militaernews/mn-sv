@@ -15,6 +15,8 @@
 	let status = $state<'loading' | 'signin' | 'done' | 'error'>('loading');
 	/** What the code granted: the plan and its new end date, or a usage reset. */
 	let granted = $state<{ kind: string; days: number; exp?: number } | null>(null);
+	/** Why redemption failed, when the server said: claimed, exhausted, expired, not-started. */
+	let reason = $state('');
 	const loginHref = $derived(`/login?next=${encodeURIComponent(page.url.pathname)}`);
 	const until = $derived(
 		granted?.exp
@@ -46,6 +48,8 @@
 				granted = (await response.json().catch(() => null)) as typeof granted;
 				status = 'done';
 			} else {
+				const result = await response.json().catch(() => null);
+				reason = typeof result?.error === 'string' ? result.error : '';
 				status = response.status === 401 ? 'signin' : 'error';
 			}
 		} catch {
@@ -80,7 +84,7 @@
 			</div>
 			<h1 class="mt-5 text-xl font-extrabold text-[var(--strong)]">{m.giftTitle()}</h1>
 			<p class="mt-2 text-sm text-[var(--muted)]" aria-live="polite">
-				{#if status === 'loading'}{m.giftLoading()}{:else if status === 'signin'}{m.giftSignIn()}{:else if status === 'done'}{m.giftDone()}{:else}{m.giftError()}{/if}
+				{#if status === 'loading'}{m.giftLoading()}{:else if status === 'signin'}{m.giftSignIn()}{:else if status === 'done'}{m.giftDone()}{:else if reason === 'claimed'}{m.giftErrClaimed()}{:else if reason === 'exhausted'}{m.giftErrExhausted()}{:else if reason === 'expired'}{m.giftErrExpired()}{:else if reason === 'not-started'}{m.giftErrNotStarted()}{:else}{m.giftError()}{/if}
 			</p>
 			{#if status === 'done' && granted}
 				<p class="mt-3 text-base font-extrabold text-[var(--accent)]">

@@ -119,6 +119,11 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
+				kind: 'added',
+				text: 'Gift codes can be claimed a set number of times inside a validity window, and the admin page now lists every code with a detail page, claims chart and editing'
+			},
+			{
+				scope: 'general',
 				kind: 'fixed',
 				text: 'The docs index no longer shows a page twice, and short links and converters now live inside the Litfass and SocMed pages'
 			}

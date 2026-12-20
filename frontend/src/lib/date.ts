@@ -54,6 +54,15 @@ export function formatDateTime(value: string | number | Date | null | undefined)
 	return `${day}, ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** Like formatDate, but reads the timestamp in UTC - for day buckets that are
+ * UTC-based (gift claims), which would otherwise show a day early west of Greenwich. */
+export function formatDateUtc(value: number | Date | null | undefined): string {
+	if (value === null || value === undefined) return '';
+	const date = value instanceof Date ? value : new Date(value);
+	if (Number.isNaN(date.getTime())) return '';
+	return `${String(date.getUTCDate()).padStart(2, '0')} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
 export function formatDate(value: string | number | Date | null | undefined): string {
 	if (value === null || value === undefined || value === '' || value === 0) return '';
 	const text = String(value);

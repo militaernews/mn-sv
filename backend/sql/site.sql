@@ -67,3 +67,24 @@ create table if not exists mn_ai_keys (
   updated_at bigint not null,
   last_used_at bigint,
   primary key (subject, provider));
+
+-- Gift codes can be claimed many times (max_uses, 0 = unlimited) inside an
+-- optional validity window (valid_from/valid_until, 0 = open, epoch seconds).
+alter table mn_gift_codes add column if not exists max_uses integer not null default 1;
+alter table mn_gift_codes add column if not exists valid_from bigint not null default 0;
+alter table mn_gift_codes add column if not exists valid_until bigint not null default 0;
+create table if not exists mn_gift_claims (
+  id bigserial primary key,
+  code text not null references mn_gift_codes(code) on delete cascade,
+  uid text not null,
+  claimed_at bigint not null);
+create index if not exists mn_gift_claims_code_idx on mn_gift_claims (code, claimed_at desc);
+create index if not exists mn_gift_claims_uid_idx on mn_gift_claims (uid, claimed_at desc);
+-- The single redemptions of the first version become claims exactly once.
+insert into mn_gift_claims (code, uid, claimed_at)
+select code, redeemed_by, redeemed_at from mn_gift_codes
+where redeemed_by is not null and redeemed_at is not null
+  and not exists (
+    select 1 from mn_gift_claims c
+    where c.code = mn_gift_codes.code and c.uid = mn_gift_codes.redeemed_by)
+on conflict do nothing;

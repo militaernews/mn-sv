@@ -105,6 +105,21 @@ export interface FakeState {
 	events: RecordedEvent[];
 	/** AI provider keys per `subject:provider`, as the backend stores them. */
 	aiKeys: Map<string, FakeAiKey>;
+	/** Gift codes by code, with their claims. */
+	gifts: Map<string, FakeGift>;
+}
+
+/** One gift code: its definition and who claimed it. */
+export interface FakeGift {
+	code: string;
+	kind: string;
+	days: number;
+	/** Claim limit; 0 = unlimited. */
+	maxUses: number;
+	validFrom: number | null;
+	validUntil: number | null;
+	createdAt: number;
+	claims: { uid: string; at: number }[];
 }
 
 /** One stored AI key: opaque ciphertext plus the masked hint. */
@@ -480,6 +495,19 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 	return undefined;
 }
 
+/** The gift shape the site's data client reads. */
+const giftJson = (gift: FakeGift) => ({
+	code: gift.code,
+	kind: gift.kind,
+	days: gift.days,
+	maxUses: gift.maxUses,
+	validFrom: gift.validFrom,
+	validUntil: gift.validUntil,
+	createdAt: gift.createdAt,
+	uses: gift.claims.length,
+	lastClaimAt: gift.claims.at(-1)?.at ?? null
+});
+
 /** Read and write endpoints that change the fake's state. */
 async function stateful(
 	url: URL,
@@ -527,8 +555,67 @@ async function stateful(
 		case 'POST /editor-invite':
 		case 'POST /editor-invite/redeem':
 		case 'POST /editor-invite/revoke':
-		case 'POST /gift/create':
 			return Response.json({ ok: true });
+		case 'POST /gift/create': {
+			const input = (body ?? {}) as Record<string, unknown>;
+			const code = String(input.code ?? '');
+			if (!code) return Response.json({ error: 'missing code' }, { status: 400 });
+			const previous = state.gifts.get(code);
+			state.gifts.set(code, {
+				code,
+				kind: String(input.kind ?? 'pro'),
+				days: Number(input.days ?? 1),
+				maxUses: Number(input.maxUses ?? 1),
+				validFrom: (input.validFrom as number | null) ?? null,
+				validUntil: (input.validUntil as number | null) ?? null,
+				createdAt: previous?.createdAt ?? Date.now(),
+				claims: previous?.claims ?? []
+			});
+			return Response.json({ ok: true });
+		}
+		case 'POST /gift/update': {
+			const input = (body ?? {}) as Record<string, unknown>;
+			const gift = state.gifts.get(String(input.code ?? ''));
+			if (!gift) return Response.json({ error: 'not found' }, { status: 404 });
+			Object.assign(gift, {
+				kind: String(input.kind ?? gift.kind),
+				days: Number(input.days ?? gift.days),
+				maxUses: Number(input.maxUses ?? gift.maxUses),
+				validFrom: (input.validFrom as number | null) ?? null,
+				validUntil: (input.validUntil as number | null) ?? null
+			});
+			return Response.json({ ok: true });
+		}
+		case 'GET /gift': {
+			const gift = state.gifts.get(url.searchParams.get('code') ?? '');
+			return gift
+				? Response.json(giftJson(gift))
+				: Response.json({ error: 'not found' }, { status: 404 });
+		}
+		case 'GET /gifts': {
+			const q = (url.searchParams.get('q') ?? '').toLowerCase();
+			const gifts = [...state.gifts.values()]
+				.filter((gift) => !q || gift.code.toLowerCase().includes(q))
+				.sort((a, b) => b.createdAt - a.createdAt)
+				.map(giftJson);
+			return Response.json({ gifts });
+		}
+		case 'GET /admin/gift': {
+			const gift = state.gifts.get(url.searchParams.get('code') ?? '');
+			if (!gift) return Response.json({ error: 'not found' }, { status: 404 });
+			const daily = new Map<number, number>();
+			for (const claim of gift.claims) {
+				const day = Math.floor(claim.at / 86_400_000) * 86_400_000;
+				daily.set(day, (daily.get(day) ?? 0) + 1);
+			}
+			return Response.json({
+				gift: giftJson(gift),
+				claims: [...gift.claims]
+					.reverse()
+					.map((claim) => ({ uid: claim.uid, name: null, claimedAt: claim.at })),
+				daily: [...daily].map(([day, count]) => ({ day, count }))
+			});
+		}
 		case 'POST /account/delete': {
 			const ids = (body ?? {}) as { subject?: string; userId?: string; uid?: number };
 			if (!ids.userId && !ids.subject) {
@@ -537,8 +624,22 @@ async function stateful(
 			state.deletedAccounts = [...(state.deletedAccounts ?? []), ids];
 			return Response.json({ ok: true });
 		}
-		case 'POST /gift/redeem':
-			return Response.json({ kind: 'pro', days: 30 });
+		case 'POST /gift/redeem': {
+			const input = (body ?? {}) as { code?: string; uid?: string };
+			const gift = state.gifts.get(String(input.code ?? ''));
+			const at = Date.now();
+			if (!gift) return Response.json({ error: 'unknown' }, { status: 404 });
+			if (gift.validFrom && at < gift.validFrom)
+				return Response.json({ error: 'not-started' }, { status: 409 });
+			if (gift.validUntil && at > gift.validUntil)
+				return Response.json({ error: 'expired' }, { status: 409 });
+			if (gift.claims.some((claim) => claim.uid === String(input.uid)))
+				return Response.json({ error: 'claimed' }, { status: 409 });
+			if (gift.maxUses > 0 && gift.claims.length >= gift.maxUses)
+				return Response.json({ error: 'exhausted' }, { status: 409 });
+			gift.claims.push({ uid: String(input.uid), at });
+			return Response.json({ kind: gift.kind, days: gift.days });
+		}
 		case 'POST /reward/referral':
 			return Response.json({ granted: true });
 		case 'POST /ai-keys': {
@@ -787,7 +888,12 @@ export function settingsHandler(store = new Map<string, unknown>()) {
  * account data and settings. Port 0 picks a free port. */
 export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 	let settings = settingsHandler();
-	const state: FakeState = { favorites: new Map(), events: [], aiKeys: new Map() };
+	const state: FakeState = {
+		favorites: new Map(),
+		events: [],
+		aiKeys: new Map(),
+		gifts: new Map()
+	};
 	const requests: RecordedRequest[] = [];
 	let overrides = new Map<string, { handler: Handler; times: number }>();
 
@@ -843,6 +949,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			state.favorites.clear();
 			state.events.length = 0;
 			state.aiKeys.clear();
+			state.gifts.clear();
 		},
 		stop(force?: boolean) {
 			void server.stop(force);

@@ -105,7 +105,9 @@ pub async fn detail(Query(query): Query<Params>, State(state): State<Arc<AppStat
     let rewards = all(&state,
         "select kind, granted_at from mn_rewards where uid=$1 order by granted_at desc", vec![json!(uid)]).await?;
     let gifts = all(&state,
-        "select code, kind, days, redeemed_at from mn_gift_codes where redeemed_by=$1 order by redeemed_at desc",
+        "select c.code, c.kind, c.days, cl.claimed_at
+         from mn_gift_claims cl join mn_gift_codes c on c.code = cl.code
+         where cl.uid=$1 order by cl.claimed_at desc",
         vec![json!(uid.to_string())]).await?;
 
     let (count, first, last) = summary.first().map(|row| (

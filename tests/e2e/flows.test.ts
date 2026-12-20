@@ -22,7 +22,34 @@ const invites = new Map<
 	}
 >();
 const referrals = new Map<number, { invited: number; converted: number }>();
-const gifts = new Map<string, { kind: string; days: number; redeemedBy?: string }>();
+interface MockGift {
+	kind: string;
+	days: number;
+	maxUses: number;
+	validFrom: number | null;
+	validUntil: number | null;
+	createdAt: number;
+	claims: { uid: string; at: number }[];
+}
+const gifts = new Map<string, MockGift>();
+/** Seed a gift the way /gift/create would, for tests that need one up front. */
+function mockGift(
+	code: string,
+	gift: Partial<Omit<MockGift, 'claims'>> & { claims?: MockGift['claims'] }
+) {
+	const row: MockGift = {
+		kind: 'pro',
+		days: 1,
+		maxUses: 1,
+		validFrom: null,
+		validUntil: null,
+		createdAt: Date.now(),
+		claims: [],
+		...gift
+	};
+	gifts.set(code, row);
+	return row;
+}
 const rewards = new Set<string>();
 const deletedAccounts: { subject?: string; userId?: string; uid?: number }[] = [];
 const fwdLinks = new Map<
@@ -452,18 +479,92 @@ beforeAll(async () => {
 				return Response.json({ ok: true });
 			}
 			if (url.pathname === '/gift/create' && req.method === 'POST') {
-				gifts.set(String(body.code), { kind: String(body.kind), days: Number(body.days ?? 1) });
+				const existing = gifts.get(String(body.code));
+				gifts.set(String(body.code), {
+					kind: String(body.kind),
+					days: Number(body.days ?? 1),
+					maxUses: Number(body.maxUses ?? 1),
+					validFrom: body.validFrom ?? null,
+					validUntil: body.validUntil ?? null,
+					createdAt: existing?.createdAt ?? Date.now(),
+					claims: existing?.claims ?? []
+				});
+				return Response.json({ ok: true });
+			}
+			if (url.pathname === '/gift/update' && req.method === 'POST') {
+				const gift = gifts.get(String(body.code));
+				if (!gift) return new Response('not found', { status: 404 });
+				Object.assign(gift, {
+					kind: String(body.kind),
+					days: Number(body.days ?? 1),
+					maxUses: Number(body.maxUses ?? 1),
+					validFrom: body.validFrom ?? null,
+					validUntil: body.validUntil ?? null
+				});
 				return Response.json({ ok: true });
 			}
 			if (url.pathname === '/gift' && req.method === 'GET') {
 				const gift = gifts.get(String(url.searchParams.get('code')));
-				return gift ? Response.json(gift) : new Response('not found', { status: 404 });
+				if (!gift) return new Response('not found', { status: 404 });
+				return Response.json({ ...gift, uses: gift.claims.length });
 			}
 			if (url.pathname === '/gift/redeem' && req.method === 'POST') {
 				const gift = gifts.get(String(body.code));
-				if (!gift || gift.redeemedBy) return new Response('unavailable', { status: 409 });
-				gift.redeemedBy = String(body.uid);
+				const at = Date.now();
+				if (!gift) return Response.json({ error: 'unknown' }, { status: 404 });
+				if (gift.validFrom && at < gift.validFrom)
+					return Response.json({ error: 'not-started' }, { status: 409 });
+				if (gift.validUntil && at > gift.validUntil)
+					return Response.json({ error: 'expired' }, { status: 409 });
+				if (gift.claims.some((claim) => claim.uid === String(body.uid)))
+					return Response.json({ error: 'claimed' }, { status: 409 });
+				if (gift.maxUses > 0 && gift.claims.length >= gift.maxUses)
+					return Response.json({ error: 'exhausted' }, { status: 409 });
+				gift.claims.push({ uid: String(body.uid), at });
 				return Response.json({ kind: gift.kind, days: gift.days });
+			}
+			if (url.pathname === '/gifts' && req.method === 'GET') {
+				const list = [...gifts].map(([code, gift]) => ({
+					code,
+					kind: gift.kind,
+					days: gift.days,
+					maxUses: gift.maxUses,
+					validFrom: gift.validFrom,
+					validUntil: gift.validUntil,
+					createdAt: gift.createdAt,
+					uses: gift.claims.length,
+					lastClaimAt: gift.claims.at(-1)?.at ?? null
+				}));
+				return Response.json({ gifts: list });
+			}
+			if (url.pathname === '/admin/gift' && req.method === 'GET') {
+				const code = String(url.searchParams.get('code'));
+				const gift = gifts.get(code);
+				if (!gift) return new Response('not found', { status: 404 });
+				const daily = new Map<number, number>();
+				for (const claim of gift.claims) {
+					const day = Math.floor(claim.at / 86_400_000) * 86_400_000;
+					daily.set(day, (daily.get(day) ?? 0) + 1);
+				}
+				return Response.json({
+					gift: {
+						code,
+						kind: gift.kind,
+						days: gift.days,
+						maxUses: gift.maxUses,
+						validFrom: gift.validFrom,
+						validUntil: gift.validUntil,
+						createdAt: gift.createdAt,
+						uses: gift.claims.length,
+						lastClaimAt: gift.claims.at(-1)?.at ?? null
+					},
+					claims: [...gift.claims].reverse().map((claim) => ({
+						uid: claim.uid,
+						name: null,
+						claimedAt: claim.at
+					})),
+					daily: [...daily].map(([day, count]) => ({ day, count }))
+				});
 			}
 			if (url.pathname === '/usage/reset' && req.method === 'POST') {
 				usage.set(Number(body.uid), []);
@@ -934,7 +1035,7 @@ describe('admin console', () => {
 		expect(result.data).toContain('/gift/');
 		const custom = await action('/admin/gifts?/create', { kind: 'max', code: 'ADMIN-TEST-1' });
 		expect(await custom.json()).toMatchObject({ type: 'success' });
-		expect(gifts.get('ADMIN-TEST-1')).toMatchObject({ kind: 'max', days: 30 });
+		expect(gifts.get('ADMIN-TEST-1')).toMatchObject({ kind: 'max', days: 30, maxUses: 1 });
 		const invalid = await action('/admin/gifts?/create', { kind: 'gold' });
 		expect(await invalid.json()).toMatchObject({ type: 'failure', status: 400 });
 	});
@@ -983,7 +1084,15 @@ describe('telemetry', () => {
 
 	test('a redeemed gift code is recorded', async () => {
 		// A fresh code in the fake backend, so no earlier test has redeemed it.
-		gifts.set('TELEMETRY-GIFT', { kind: 'pro', days: 3 });
+		gifts.set('TELEMETRY-GIFT', {
+			kind: 'pro',
+			days: 3,
+			maxUses: 1,
+			validFrom: null,
+			validUntil: null,
+			createdAt: Date.now(),
+			claims: []
+		});
 		const redeemed = await (
 			await json('/api/gift', 'POST', { code: 'TELEMETRY-GIFT' }, { cookie: sessionCookie(77) })
 		).json();

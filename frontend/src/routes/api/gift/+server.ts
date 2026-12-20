@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { readAccess, setAccess } from '#lib/server/auth/access.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
-import { redeemGift, resetUsage } from '#lib/server/data/dataApi.js';
+import { GiftUnavailableError, redeemGift, resetUsage } from '#lib/server/data/dataApi.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { rateLimiter } from '#lib/server/core/rateLimit.js';
 
@@ -41,9 +41,10 @@ export async function POST({ request, cookies, locals, getClientAddress }) {
 	let gift;
 	try {
 		gift = await redeemGift(code, uid);
-	} catch {
+	} catch (err) {
 		for (const key of keys) failures.hit(key);
-		throw error(409, 'Gift code already redeemed or invalid');
+		const reason = err instanceof GiftUnavailableError ? err.reason : 'unknown';
+		return json({ error: reason }, { status: 409 });
 	}
 
 	if (gift.kind === 'reset') {
