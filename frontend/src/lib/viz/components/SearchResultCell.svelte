@@ -1,7 +1,7 @@
 <script lang="ts">
 	import LoadingImage from '#lib/LoadingImage.svelte';
-	import { formatDate } from '#lib/viz/util';
-	import { channelLabel, primaryLink, type SearchHit } from '#lib/viz/SearchHit';
+	import { formatDate } from '#lib/date.js';
+	import { channelTitle, primaryLink, type SearchHit } from '#lib/viz/SearchHit';
 	import Badge from '#lib/viz/components/ui/Badge.svelte';
 	import { similarityTone } from '#lib/viz/components/ui/styles';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
@@ -33,7 +33,7 @@
 		<LoadingImage
 			src={result.thumb_url}
 			class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-			alt="Search result from {channelLabel(link)}"
+			alt="Search result from {channelTitle(link)}"
 			loading="lazy"
 			block
 			onerror={handleImageError}
@@ -54,7 +54,7 @@
 		<h3
 			class="truncate text-sm font-semibold text-[var(--ink)] transition-colors group-hover:text-primary"
 		>
-			{channelLabel(link)}
+			{channelTitle(link)}
 		</h3>
 		<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
 			{#if link}
@@ -74,7 +74,7 @@
 	<button
 		type="button"
 		class="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
-		aria-label="Open result from {channelLabel(link)}{link
+		aria-label="Open result from {channelTitle(link)}{link
 			? `, ${formatDate(link.posted_at)}`
 			: ''}, {percent}% match"
 		{onclick}

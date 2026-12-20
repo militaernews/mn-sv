@@ -76,6 +76,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: "The about page reach panel now shows the flagship channel's share of the network, subscribers per channel and the growth since the channel report"
+			},
+			{
+				scope: 'viz',
+				kind: 'fixed',
+				text: "Viz result cards show the channel's display name instead of its username, and every date uses the site format (12 DEC 2026, 11:59)"
 			}
 		]
 	},

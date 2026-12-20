@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
 	channelLabel,
+	channelTitle,
 	hitKey,
 	messageUrl,
 	primaryLink,
@@ -36,6 +37,15 @@ describe('viz search hit links', () => {
 		expect(channelLabel(link())).toBe('@NYX_Memes');
 		expect(channelLabel(link({ channel_username: null }))).toBe('Private channel');
 		expect(channelLabel(null)).toBe('Unknown channel');
+	});
+
+	test('titles prefer the display name and fall back to the handle', () => {
+		expect(channelTitle(link({ channel_name: 'NYX Memes' }))).toBe('NYX Memes');
+		expect(channelTitle(link({ channel_name: null }))).toBe('@NYX_Memes');
+		expect(channelTitle(link({ channel_name: '', channel_username: null }))).toBe(
+			'Private channel'
+		);
+		expect(channelTitle(null)).toBe('Unknown channel');
 	});
 
 	test('prefers the origin post and falls back to the backup copy', () => {

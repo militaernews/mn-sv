@@ -1,4 +1,6 @@
 /** One post a result was seen in (see viz-rs README, API section). */
+import { displayName } from '#lib/newsmix/names.js';
+
 export interface Link {
 	/** Bot API style id, e.g. -1001234567890. */
 	channel_id: number;
@@ -31,6 +33,14 @@ export function messageUrl(link: Link): string {
 
 export function channelLabel(link: Link | null): string {
 	if (!link) return 'Unknown channel';
+	return link.channel_username ? `@${link.channel_username}` : 'Private channel';
+}
+
+/** What to call a channel in a result: its display name (transliterated when needed), else its handle. */
+export function channelTitle(link: Link | null): string {
+	if (!link) return 'Unknown channel';
+	const name = displayName(link.channel_name ?? '', link.channel_username);
+	if (name) return name;
 	return link.channel_username ? `@${link.channel_username}` : 'Private channel';
 }
 

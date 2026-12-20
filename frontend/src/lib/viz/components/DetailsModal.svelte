@@ -9,9 +9,14 @@
 	import IconChevronLeft from '~icons/lucide/chevron-left';
 	import IconChevronRight from '~icons/lucide/chevron-right';
 
-	import { formatDate } from '#lib/viz/util';
-	import { messageUrl, primaryLink, type Link, type SearchHit } from '#lib/viz/SearchHit';
-	import { displayName as channelDisplayName } from '#lib/newsmix/names.js';
+	import { formatDateTime } from '#lib/date.js';
+	import {
+		channelTitle,
+		messageUrl,
+		primaryLink,
+		type Link,
+		type SearchHit
+	} from '#lib/viz/SearchHit';
 	import { fetchHistory, type Sighting } from '#lib/viz/history';
 	import BottomSheet from '#lib/viz/components/BottomSheet.svelte';
 	import Button from '#lib/viz/components/ui/Button.svelte';
@@ -79,26 +84,22 @@
 
 	/** Stable hue per channel so its initial-avatar keeps a colour across visits. */
 	const hueFor = (id: number) => Math.abs(id) % 360;
-	/** What to call a channel: its display name (transliterated when needed), else its handle. */
-	function displayName(link: Link | Sighting | null): string {
-		if (!link) return 'Unknown channel';
-		const name = channelDisplayName(link.channel_name ?? '', link.channel_username);
-		if (name) return name;
-		return link.channel_username ? `@${link.channel_username}` : 'Private channel';
-	}
 	const initial = (link: Link | Sighting | null) =>
-		displayName(link).replace(/^@/, '').charAt(0).toUpperCase() || '#';
+		channelTitle(link).replace(/^@/, '').charAt(0).toUpperCase() || '#';
 	/** Handle (when known), role and date, on one line. */
 	const linkMeta = (link: Link): string =>
 		[
 			link.channel_username && `@${link.channel_username}`,
 			details?.origin?.channel_id === link.channel_id ? 'Origin channel' : 'Backup channel',
-			formatDate(link.posted_at)
+			formatDateTime(link.posted_at)
 		]
 			.filter(Boolean)
 			.join(' · ');
 	const sightingMeta = (sighting: Sighting): string =>
-		[sighting.channel_username && `@${sighting.channel_username}`, formatDate(sighting.posted_at)]
+		[
+			sighting.channel_username && `@${sighting.channel_username}`,
+			formatDateTime(sighting.posted_at)
+		]
 			.filter(Boolean)
 			.join(' · ');
 	// Avatars that failed to load fall back to the initial, keyed by channel id.
@@ -121,7 +122,7 @@
 	{/if}
 {/snippet}
 
-<BottomSheet bind:open title={link ? displayName(link) : 'Search result'}>
+<BottomSheet bind:open title={link ? channelTitle(link) : 'Search result'}>
 	{#if details}
 		<div class="space-y-4">
 			<div class="flex flex-wrap items-center gap-2">
@@ -129,7 +130,7 @@
 					{(details.score * 100).toFixed(1)}% match
 				</Badge>
 				{#if link}
-					<span class="text-xs text-base-content/60">{formatDate(link.posted_at)}</span>
+					<span class="text-xs text-base-content/60">{formatDateTime(link.posted_at)}</span>
 				{/if}
 				{#if total > 1}
 					<div class="ml-auto flex items-center gap-0.5">
@@ -165,9 +166,9 @@
 						<a
 							href="/newsmix/channel/{link.channel_id}"
 							class="block truncate font-bold text-primary hover:underline"
-							title="Channel data for {displayName(link)}"
+							title="Channel data for {channelTitle(link)}"
 						>
-							{displayName(link)}
+							{channelTitle(link)}
 						</a>
 						<span class="block truncate text-xs text-base-content/60">
 							{linkMeta(link)}
@@ -189,7 +190,7 @@
 						href={messageUrl(link)}
 						target="_blank"
 						rel="noopener noreferrer"
-						aria-label="Open post in {displayName(link)}"
+						aria-label="Open post in {channelTitle(link)}"
 						class="btn btn-circle btn-ghost btn-sm"
 					>
 						<IconExternal class="size-4" aria-hidden="true" />
@@ -201,7 +202,7 @@
 				<LoadingImage
 					src={details.thumb_url}
 					class="h-auto max-h-[50dvh] w-full object-contain"
-					alt="Thumbnail from {displayName(link)}"
+					alt="Thumbnail from {channelTitle(link)}"
 					onerror={handleImageError}
 					block
 				/>
@@ -237,7 +238,7 @@
 											rel="noopener noreferrer"
 											class="block truncate text-sm font-semibold text-primary hover:underline"
 										>
-											{displayName(sighting)}
+											{channelTitle(sighting)}
 										</a>
 										<span class="block truncate text-[0.7rem] opacity-60">
 											{sightingMeta(sighting)}
