@@ -8,6 +8,7 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconCheck from '~icons/lucide/check';
 	import IconStar from '~icons/lucide/star';
+	import IconKeyboard from '~icons/lucide/keyboard';
 	import { replaceState } from '$app/navigation';
 	import { building } from '$app/env';
 	import { page } from '$app/state';
@@ -45,21 +46,33 @@
 			: 'featured'
 	);
 
+	let shortcutsDialog = $state<HTMLDialogElement>();
 	function onWindowKeydown(e: KeyboardEvent) {
-		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-		const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-		if (
-			tag === 'input' ||
-			tag === 'textarea' ||
-			tag === 'select' ||
-			(e.target as HTMLElement | null)?.isContentEditable
-		)
+		if (e.metaKey || e.ctrlKey || e.altKey) return;
+		const target = e.target as HTMLElement | null;
+		const tag = target?.tagName?.toLowerCase();
+		const typing =
+			tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
+		if (e.key === '?') {
+			if (typing) return;
+			e.preventDefault();
+			shortcutsDialog?.showModal();
 			return;
+		}
+		if (e.key !== '/' || typing) return;
 		// The search field is hidden on phones: never focus what cannot be seen.
 		if (!searchInput || searchInput.offsetParent === null) return;
 		e.preventDefault();
 		searchInput.focus();
 	}
+	/** The keys this page understands, for the help dialog. */
+	const SHORTCUTS = [
+		{ keys: ['/'], label: m.toolsShortcutSearch },
+		{ keys: ['↑', '↓'], label: m.toolsShortcutMove },
+		{ keys: ['Enter'], label: m.toolsShortcutOpen },
+		{ keys: ['Esc'], label: m.toolsShortcutClose },
+		{ keys: ['?'], label: m.toolsShortcutHelp }
+	];
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(window.location.href);
@@ -322,6 +335,36 @@
 				{/if}
 			</div>
 
+			{#if recentTools.ids.length && !q}
+				<div
+					class="mt-3 hidden flex-wrap items-center gap-1.5 sm:flex"
+					role="group"
+					aria-label={m.homeRecentTitle()}
+				>
+					<span class="text-xs font-semibold text-[var(--muted)]">{m.homeRecentTitle()}</span>
+					{#each recentTools.ids as id (id)}
+						{@const project = PROJECTS.find((item) => item.id === id)}
+						{#if project}
+							<a
+								href={project.href}
+								class="chip-in inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							>
+								{project.text[lang].name}
+							</a>
+						{/if}
+					{/each}
+					<button
+						type="button"
+						class="grid size-6 place-items-center rounded-full text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]"
+						aria-label={m.homeRecentClear()}
+						title={m.homeRecentClear()}
+						onclick={() => recentTools.clear()}
+					>
+						<IconX class="size-3.5" aria-hidden="true" />
+					</button>
+				</div>
+			{/if}
+
 			{#if recentSearches.list('tools').length && !q}
 				<div
 					class="mt-3 hidden flex-wrap items-center gap-1.5 sm:flex"
@@ -375,6 +418,15 @@
 					{/each}
 				</div>
 				<div class="flex items-center gap-2 text-sm">
+					<button
+						type="button"
+						class="sort-btn inline-flex items-center"
+						aria-label={m.toolsShortcuts()}
+						title={m.toolsShortcuts()}
+						onclick={() => shortcutsDialog?.showModal()}
+					>
+						<IconKeyboard class="size-4" aria-hidden="true" />
+					</button>
 					<span class="font-semibold text-[var(--muted)]">{m.toolsSort()}</span>
 					<div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1">
 						<button
@@ -466,6 +518,38 @@
 				{filter === 'favorites' && !q ? m.toolsNoFavorites() : m.toolsNoResults()}
 			</p>
 		{/if}
+
+		<dialog
+			bind:this={shortcutsDialog}
+			class="m-auto w-[min(28rem,92vw)] overscroll-contain rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-[var(--ink)] backdrop:bg-black/50"
+			aria-labelledby="shortcuts-title"
+			onclick={(event) => {
+				if (event.target === shortcutsDialog) shortcutsDialog?.close();
+			}}
+		>
+			<h2 id="shortcuts-title" class="text-lg font-extrabold text-[var(--strong)]">
+				{m.toolsShortcuts()}
+			</h2>
+			<dl class="mt-4 grid gap-2.5 text-sm">
+				{#each SHORTCUTS as shortcut (shortcut.keys.join())}
+					<div class="flex items-center justify-between gap-3">
+						<dt class="text-[var(--muted)]">{shortcut.label()}</dt>
+						<dd class="flex shrink-0 gap-1">
+							{#each shortcut.keys as key (key)}
+								<kbd class="key">{key}</kbd>
+							{/each}
+						</dd>
+					</div>
+				{/each}
+			</dl>
+			<form method="dialog" class="mt-5 flex justify-end">
+				<button
+					class="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--strong)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+				>
+					{m.uiClose()}
+				</button>
+			</form>
+		</dialog>
 	</main>
 {/key}
 
@@ -585,6 +669,17 @@
 		background: var(--accent-soft);
 		color: var(--accent);
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+	}
+	.key {
+		min-width: 1.6rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--line);
+		background: var(--bg-2);
+		padding: 0.1rem 0.4rem;
+		text-align: center;
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: var(--muted);
 	}
 	@keyframes fav-pop {
 		0% {
