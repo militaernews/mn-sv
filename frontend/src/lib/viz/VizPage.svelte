@@ -674,24 +674,6 @@
 					</div>
 				</div>
 			{:else if searchResults.length > 0}
-				<div
-					class="sticky top-0 z-20 -mx-4 mb-3 flex items-center gap-3 border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6"
-				>
-					<h2 class="text-sm font-semibold text-[var(--strong)]">
-						{searchResults.length}
-						{searchResults.length === 1 ? 'match' : 'matches'}
-					</h2>
-					{#if $form.collection}
-						<span class="text-xs text-[var(--muted)]">in {$form.collection}</span>
-					{/if}
-					<button
-						type="button"
-						class="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-error/10 hover:text-error"
-						onclick={clearSearch}
-					>
-						<IconX class="size-3.5" aria-hidden="true" /> Clear
-					</button>
-				</div>
 				<div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
 					{#each searchResults as result, index (hitKey(result))}
 						<SearchResultCell {result} onclick={() => showModal(index)} />
