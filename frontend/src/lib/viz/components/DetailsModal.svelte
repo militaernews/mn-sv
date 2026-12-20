@@ -222,11 +222,9 @@
 					{:else}
 						<ol class="origin-flow">
 							{#each history as sighting, i (i)}
-								{@const role = sighting.is_backup_channel
-									? 'backup'
-									: i === 0
-										? 'origin'
-										: 'repost'}
+								{const role = $derived(
+									sighting.is_backup_channel ? 'backup' : i === 0 ? 'origin' : 'repost'
+								)}
 								<li class="flow-step" style="--i: {i}">
 									<span class="flow-step-avatar" class:is-origin={role === 'origin'}>
 										{@render channelAvatar(sighting, 'size-9 text-xs')}
