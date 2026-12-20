@@ -177,6 +177,55 @@ fn unwrap_html(candidate: &str) -> String {
     out.replace("</body>", "").trim().to_string()
 }
 
+/// German terminology the editors want used consistently: every variant is
+/// replaced with the first spelling.
+const GERMAN_TERMS: &[(&str, &[&str])] = &[("Luftverteidigung", &["Flugabwehr"])];
+
+/// Unify the variants of [`GERMAN_TERMS`] in a German text.
+fn normalize_german(text: &str) -> String {
+    GERMAN_TERMS
+        .iter()
+        .flat_map(|(preferred, variants)| variants.iter().map(move |variant| (*variant, *preferred)))
+        .fold(text.to_string(), |text, (variant, preferred)| {
+            replace_term(&text, variant, preferred)
+        })
+}
+
+/// Case-insensitive replacement of one German term, keeping the source's
+/// capitalization of the first letter and adding the linking "s" for compounds
+/// (`Flugabwehrsystem` -> `Luftverteidigungssystem`).
+fn replace_term(text: &str, from: &str, to: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let from_lower: Vec<char> = from.chars().flat_map(char::to_lowercase).collect();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    while i < chars.len() {
+        let matches = i + from_lower.len() <= chars.len()
+            && chars[i..i + from_lower.len()]
+                .iter()
+                .zip(&from_lower)
+                .all(|(c, f)| c.to_lowercase().eq(std::iter::once(*f)));
+        if !matches {
+            out.push(chars[i]);
+            i += 1;
+            continue;
+        }
+        for (j, c) in to.chars().enumerate() {
+            if j == 0 && chars[i].is_uppercase() {
+                out.extend(c.to_uppercase());
+            } else {
+                out.extend(c.to_lowercase());
+            }
+        }
+        i += from_lower.len();
+        // Compounds need the linking "s": Luftverteidigung + System.
+        if chars.get(i).is_some_and(|c| c.is_alphabetic()) {
+            out.push('s');
+        }
+    }
+    out
+}
+
 /// Whether a provider result may be published as the German translation.
 fn acceptable(candidate: &str, source: &str) -> bool {
     let candidate = candidate.trim();
@@ -315,7 +364,7 @@ impl Translator {
                 chars = text.chars().count(),
                 "text looks German, skipping translation"
             );
-            return Ok(text.to_string());
+            return Ok(normalize_german(text));
         }
         let mut translated = Vec::new();
         for chunk in chunk_text(text) {
@@ -325,7 +374,7 @@ impl Translator {
             }
             translated.push(self.translate_chunk(&chunk).await?);
         }
-        Ok(translated.join("\n\n"))
+        Ok(normalize_german(&translated.join("\n\n")))
     }
 
     async fn translate_chunk(&self, text: &str) -> Result<String> {
@@ -505,7 +554,8 @@ impl Translator {
     async fn llm(&self, key: &str, text: &str) -> Option<String> {
         let prompt = format!(
             "Translate the following text into German. Preserve any HTML tags exactly as-is \
-             and reply with ONLY the translation, no comments or explanations.\n\n{text}"
+             and reply with ONLY the translation, no comments or explanations. \
+             Use \"Luftverteidigung\", never \"Flugabwehr\".\n\n{text}"
         );
         let max_tokens = ((text.chars().count() / 2) + 256).clamp(256, 2000) as u64;
         for model in LLM_MODELS {
@@ -568,6 +618,18 @@ mod tests {
             unwrap_html("<a href='x'>Hallo</a>"),
             "<a href='x'>Hallo</a>"
         );
+    }
+
+    #[test]
+    fn air_defence_terms_are_unified() {
+        assert_eq!(normalize_german("Die Flugabwehr wurde verstärkt."), "Die Luftverteidigung wurde verstärkt.");
+        assert_eq!(normalize_german("die flugabwehr"), "die luftverteidigung");
+        // Compounds keep their grammar with the linking "s".
+        assert_eq!(normalize_german("Ein Flugabwehrsystem"), "Ein Luftverteidigungssystem");
+        assert_eq!(normalize_german("Flugabwehrraketen"), "Luftverteidigungsraketen");
+        // Already consistent text is untouched.
+        assert_eq!(normalize_german("Die Luftverteidigung"), "Die Luftverteidigung");
+        assert_eq!(normalize_german("Kein Begriff hier"), "Kein Begriff hier");
     }
 
     #[test]
