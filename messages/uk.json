@@ -1790,5 +1790,16 @@
 	"aiProviderInvalid": "Це не схоже на API-ключ.",
 	"aiProviderUnavailable": "Сховище ключів зараз недоступне. Спробуйте пізніше.",
 	"aiProviderGetKey": "Отримати ключ",
-	"aiProviderPrivacy": "Лише ваші власні аналізи використовують ваш ключ. Ви можете видалити його будь-коли."
+	"aiProviderPrivacy": "Лише ваші власні аналізи використовують ваш ключ. Ви можете видалити його будь-коли.",
+	"aiProviderAdd": "Додати ключ",
+	"aiProviderAddTitle": "Додати ключ ШІ-постачальника",
+	"aiProviderAddText": "Виберіть постачальника й вставте його ключ. Він шифрується на сервері й більше ніколи не показується.",
+	"aiProviderProvider": "Постачальник",
+	"aiProviderReplace": "Замінити",
+	"aiProviderReplaceFor": "Замінити ключ {provider}",
+	"aiProviderRemoveFor": "Видалити ключ {provider}",
+	"aiProviderAlreadyLinked": "Для цього постачальника вже є ключ. Збереження замінить його.",
+	"aiProviderDocs": "Для чого це?",
+	"aiProviderEmpty": "Ще немає підключеного постачальника.",
+	"aiProviderCancel": "Скасувати"
 }

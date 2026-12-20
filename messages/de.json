@@ -1790,5 +1790,16 @@
 	"aiProviderInvalid": "Das sieht nicht wie ein API-Schlüssel aus.",
 	"aiProviderUnavailable": "Die Schlüsselablage ist gerade nicht erreichbar. Versuche es später erneut.",
 	"aiProviderGetKey": "Schlüssel holen",
-	"aiProviderPrivacy": "Nur deine eigenen Analysen nutzen deinen Schlüssel. Du kannst ihn jederzeit entfernen."
+	"aiProviderPrivacy": "Nur deine eigenen Analysen nutzen deinen Schlüssel. Du kannst ihn jederzeit entfernen.",
+	"aiProviderAdd": "Schlüssel hinzufügen",
+	"aiProviderAddTitle": "KI-Anbieterschlüssel hinzufügen",
+	"aiProviderAddText": "Wähle einen Anbieter und füge seinen Schlüssel ein. Er wird auf dem Server verschlüsselt und nie wieder angezeigt.",
+	"aiProviderProvider": "Anbieter",
+	"aiProviderReplace": "Ersetzen",
+	"aiProviderReplaceFor": "Schlüssel von {provider} ersetzen",
+	"aiProviderRemoveFor": "Schlüssel von {provider} entfernen",
+	"aiProviderAlreadyLinked": "Für diesen Anbieter ist bereits ein Schlüssel hinterlegt. Speichern ersetzt ihn.",
+	"aiProviderDocs": "Wofür ist das?",
+	"aiProviderEmpty": "Noch kein Anbieter verbunden.",
+	"aiProviderCancel": "Abbrechen"
 }

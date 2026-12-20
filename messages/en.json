@@ -1790,5 +1790,16 @@
 	"aiProviderInvalid": "That does not look like an API key.",
 	"aiProviderUnavailable": "Key storage is unavailable right now. Try again later.",
 	"aiProviderGetKey": "Get a key",
-	"aiProviderPrivacy": "Only your own analyses use your key. Remove it at any time."
+	"aiProviderPrivacy": "Only your own analyses use your key. Remove it at any time.",
+	"aiProviderAdd": "Add key",
+	"aiProviderAddTitle": "Add AI provider key",
+	"aiProviderAddText": "Pick a provider and paste its key. It is encrypted on the server and never shown again.",
+	"aiProviderProvider": "Provider",
+	"aiProviderReplace": "Replace",
+	"aiProviderReplaceFor": "Replace {provider} key",
+	"aiProviderRemoveFor": "Remove {provider} key",
+	"aiProviderAlreadyLinked": "A key for this provider is already linked. Saving replaces it.",
+	"aiProviderDocs": "What is this for?",
+	"aiProviderEmpty": "No provider linked yet.",
+	"aiProviderCancel": "Cancel"
 }

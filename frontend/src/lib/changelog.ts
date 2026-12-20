@@ -109,6 +109,11 @@ export const CHANGELOG: Release[] = [
 			},
 			{
 				scope: 'general',
+				kind: 'added',
+				text: 'Adding an AI provider key now opens a small dialog where you pick the provider, and the card links to the docs page that explains what the keys are for'
+			},
+			{
+				scope: 'general',
 				kind: 'fixed',
 				text: 'The docs index no longer shows a page twice, and short links and converters now live inside the Litfass and SocMed pages'
 			}

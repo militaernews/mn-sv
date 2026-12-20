@@ -30,6 +30,10 @@ Your [profile](/profile) shows:
 - your default watermark for exports,
 - push notifications, for example when your daily limit resets or your plan is about to expire.
 
+## AI provider keys
+
+For AI geolocation you can link a key of an AI provider in your [profile](/profile) - OpenRouter, Anthropic, Google AI Studio or OpenAI. The key is encrypted on the server and only ever shown back as a masked hint, and only your own analyses use it. One key is enough; with several, the tool lets you pick the provider and model. You can remove or replace a key at any time. What AI geolocation does with it: [Geo](maps.md#ai-geolocation).
+
 ## Language and appearance
 
 In [Settings](/settings) you choose:

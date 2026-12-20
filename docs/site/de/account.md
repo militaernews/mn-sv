@@ -30,6 +30,10 @@ Unter [Profil](/profile) siehst du:
 - dein Standard-Wasserzeichen für Exporte,
 - Push-Benachrichtigungen, etwa wenn dein Tageslimit zurückgesetzt wird oder dein Plan bald abläuft.
 
+## KI-Anbieter-Schlüssel
+
+Für die KI-Geolokalisierung kannst du in deinem [Profil](/profile) einen Schlüssel eines KI-Anbieters hinterlegen - OpenRouter, Anthropic, Google AI Studio oder OpenAI. Der Schlüssel wird auf dem Server verschlüsselt und nur als maskierter Hinweis zurückgegeben; ausschließlich deine eigenen Analysen verwenden ihn. Ein Schlüssel reicht; bei mehreren wählst du im Werkzeug Anbieter und Modell. Du kannst einen Schlüssel jederzeit entfernen oder ersetzen. Was die KI-Geolokalisierung damit macht: [Geo](maps.md#ki-geolokalisierung).
+
 ## Sprache und Darstellung
 
 Unter [Einstellungen](/settings) wählst du:

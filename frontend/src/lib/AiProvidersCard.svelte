@@ -9,6 +9,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { AI_PROVIDERS, type AiProvider } from '#lib/ai/providers.js';
 	import IconKeyRound from '~icons/lucide/key-round';
+	import IconPlus from '~icons/lucide/plus';
+	import IconInfo from '~icons/lucide/info';
 	import IconCheck from '~icons/lucide/check';
 	import IconExternalLink from '~icons/lucide/external-link';
 	import IconTriangleAlert from '~icons/lucide/triangle-alert';
@@ -29,16 +31,30 @@
 	let busy = $state<string | null>(null);
 	let notices = $state<Record<string, string>>({});
 
+	/** The add/replace popup: one provider at a time instead of every form at once. */
+	let dialog = $state<HTMLDialogElement | null>(null);
+	let keyInput = $state<HTMLInputElement | null>(null);
+	let active = $state<AiProvider>('openrouter');
+	let dialogNotice = $state('');
+	let dialogBusy = $state(false);
+
 	const byProvider = $derived(new Map(saved.map((row) => [row.provider, row])));
-	/** One row per provider, linked or not. */
-	const rows = $derived(
-		AI_PROVIDERS.map((provider) => ({ provider, linked: byProvider.get(provider.id) }))
+	/** Linked providers only, in the canonical order. */
+	const linked = $derived(
+		AI_PROVIDERS.flatMap((provider) => {
+			const key = byProvider.get(provider.id);
+			return key ? [{ provider, key }] : [];
+		})
 	);
+	const activeMeta = $derived(
+		AI_PROVIDERS.find((provider) => provider.id === active) ?? AI_PROVIDERS[0]
+	);
+	const activeSaved = $derived(byProvider.get(active));
 
 	function applyKeys(keys: SavedKey[] | undefined) {
 		saved = Array.isArray(keys) ? keys : [];
 		for (const row of saved) {
-			if (!models[row.provider]) models[row.provider] = row.model;
+			if (row.model) models[row.provider] = row.model;
 		}
 	}
 
@@ -66,14 +82,31 @@
 		void reload();
 	});
 
-	async function save(provider: AiProvider) {
+	function openDialog(provider?: AiProvider) {
+		active =
+			provider ?? AI_PROVIDERS.find((row) => !byProvider.has(row.id))?.id ?? AI_PROVIDERS[0].id;
+		dialogNotice = '';
+		const meta = AI_PROVIDERS.find((row) => row.id === active);
+		if (!models[active]) models[active] = byProvider.get(active)?.model ?? meta?.defaultModel ?? '';
+		dialog?.showModal();
+		keyInput?.focus();
+	}
+
+	function onProviderChange() {
+		dialogNotice = '';
+		const meta = AI_PROVIDERS.find((row) => row.id === active);
+		if (!models[active]) models[active] = byProvider.get(active)?.model ?? meta?.defaultModel ?? '';
+	}
+
+	async function save() {
+		const provider = active;
 		const key = (drafts[provider] ?? '').trim();
-		notices[provider] = '';
+		dialogNotice = '';
 		if (key.length < 10) {
-			notices[provider] = m.aiProviderInvalid();
+			dialogNotice = m.aiProviderInvalid();
 			return;
 		}
-		busy = provider;
+		dialogBusy = true;
 		try {
 			const response = await fetch('/api/ai/keys', {
 				method: 'POST',
@@ -82,7 +115,7 @@
 			});
 			const result = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				notices[provider] =
+				dialogNotice =
 					result.error === 'invalid-key' ? m.aiProviderInvalid() : m.aiProviderUnavailable();
 				return;
 			}
@@ -93,10 +126,11 @@
 				: result.status
 					? m.aiProviderSavedUnverified({ status: String(result.status) })
 					: m.aiProviderSavedOffline();
+			dialog?.close();
 		} catch {
-			notices[provider] = m.aiProviderUnavailable();
+			dialogNotice = m.aiProviderUnavailable();
 		} finally {
-			busy = null;
+			dialogBusy = false;
 		}
 	}
 
@@ -126,6 +160,10 @@
 		<div class="min-w-0">
 			<h2 id="ai-providers-title" class="ai-title">{m.aiProvidersTitle()}</h2>
 			<p class="ai-text">{m.aiProvidersText()}</p>
+			<a class="ai-docs" href="/docs/account#ai-provider-keys">
+				<IconInfo class="size-3" aria-hidden="true" />
+				{m.aiProviderDocs()}
+			</a>
 		</div>
 	</div>
 
@@ -139,76 +177,122 @@
 			{m.aiProviderUnavailable()}
 		</p>
 	{:else}
-		<ul class="ai-list">
-			{#each rows as { provider, linked } (provider.id)}
-				<li class="ai-row" data-provider={provider.id}>
-					<div class="ai-row-head">
-						<span class="ai-name">{provider.label}</span>
-						{#if linked}
+		{#if linked.length}
+			<ul class="ai-linked">
+				{#each linked as { provider, key } (provider.id)}
+					<li class="ai-linked-row" data-provider={provider.id}>
+						<div class="ai-linked-main">
+							<span class="ai-name">{provider.label}</span>
 							<span class="ai-badge is-on">
 								<IconCheck class="size-3" aria-hidden="true" />
-								{m.aiProviderLinked({ hint: linked.hint })}
+								{key.hint}
 							</span>
-						{:else}
-							<span class="ai-badge">{m.aiProviderNotLinked()}</span>
-						{/if}
-						<a class="ai-get" href={provider.keyUrl} target="_blank" rel="noreferrer noopener">
-							{m.aiProviderGetKey()}
-							<IconExternalLink class="size-3" aria-hidden="true" />
-						</a>
-					</div>
-					<div class="ai-fields">
-						<label class="ai-field">
-							<span class="ai-label">{m.aiProviderModel()}</span>
-							<input
-								class="ai-input"
-								bind:value={models[provider.id]}
-								placeholder={provider.defaultModel}
-								autocomplete="off"
-								spellcheck="false"
-							/>
-						</label>
-						<label class="ai-field">
-							<span class="ai-label">{m.aiProviderKey()}</span>
-							<input
-								class="ai-input ai-key"
-								type="password"
-								bind:value={drafts[provider.id]}
-								placeholder={linked ? m.aiProviderKeyReplace() : provider.keyPlaceholder}
-								autocomplete="new-password"
-								spellcheck="false"
-							/>
-						</label>
-						<div class="ai-actions">
-							<button
-								type="button"
-								class="ai-save"
-								disabled={busy === provider.id}
-								onclick={() => save(provider.id)}
-							>
-								{busy === provider.id ? '…' : m.aiProviderSave()}
-							</button>
-							{#if linked}
-								<button
-									type="button"
-									class="ai-remove"
-									disabled={busy === provider.id}
-									onclick={() => remove(provider.id)}
-								>
-									{m.aiProviderRemove()}
-								</button>
+							{#if key.model}
+								<span class="ai-model">{key.model}</span>
 							{/if}
 						</div>
-					</div>
-					{#if notices[provider.id]}
-						<p class="ai-notice" role="status">{notices[provider.id]}</p>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+						<div class="ai-row-actions">
+							<button
+								type="button"
+								class="ai-replace"
+								aria-label={m.aiProviderReplaceFor({ provider: provider.label })}
+								onclick={() => openDialog(provider.id)}
+							>
+								{m.aiProviderReplace()}
+							</button>
+							<button
+								type="button"
+								class="ai-remove"
+								disabled={busy === provider.id}
+								aria-label={m.aiProviderRemoveFor({ provider: provider.label })}
+								onclick={() => remove(provider.id)}
+							>
+								{m.aiProviderRemove()}
+							</button>
+						</div>
+						{#if notices[provider.id]}
+							<p class="ai-notice" role="status">{notices[provider.id]}</p>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="ai-empty">{m.aiProviderEmpty()}</p>
+		{/if}
+		<button type="button" class="ai-add" onclick={() => openDialog()}>
+			<IconPlus class="size-4" aria-hidden="true" />
+			{m.aiProviderAdd()}
+		</button>
 		<p class="ai-privacy">{m.aiProviderPrivacy()}</p>
 	{/if}
 </section>
+
+<dialog
+	bind:this={dialog}
+	class="ai-dialog"
+	aria-labelledby="ai-dialog-title"
+	onclick={(event) => {
+		if (event.target === dialog) dialog?.close();
+	}}
+>
+	<h3 id="ai-dialog-title" class="ai-dialog-title">{m.aiProviderAddTitle()}</h3>
+	<p class="ai-dialog-text">{m.aiProviderAddText()}</p>
+	<div class="ai-dialog-fields">
+		<label class="ai-field">
+			<span class="ai-label">{m.aiProviderProvider()}</span>
+			<select class="ai-input ai-select" bind:value={active} onchange={onProviderChange}>
+				{#each AI_PROVIDERS as provider (provider.id)}
+					<option value={provider.id}>{provider.label}</option>
+				{/each}
+			</select>
+		</label>
+		<label class="ai-field">
+			<span class="ai-label">{m.aiProviderModel()}</span>
+			<input
+				class="ai-input"
+				bind:value={models[active]}
+				placeholder={activeMeta.defaultModel}
+				autocomplete="off"
+				spellcheck="false"
+			/>
+		</label>
+		<label class="ai-field">
+			<span class="ai-label">{m.aiProviderKey()}</span>
+			<input
+				bind:this={keyInput}
+				class="ai-input ai-key"
+				type="password"
+				bind:value={drafts[active]}
+				placeholder={activeSaved ? m.aiProviderKeyReplace() : activeMeta.keyPlaceholder}
+				autocomplete="new-password"
+				spellcheck="false"
+			/>
+		</label>
+	</div>
+	{#if activeSaved}
+		<p class="ai-hint">
+			<IconCheck class="size-3 shrink-0" aria-hidden="true" />
+			{m.aiProviderAlreadyLinked()}
+		</p>
+	{/if}
+	{#if dialogNotice}
+		<p class="ai-notice is-error" role="alert">{dialogNotice}</p>
+	{/if}
+	<div class="ai-dialog-actions">
+		<a class="ai-docs" href={activeMeta.keyUrl} target="_blank" rel="noreferrer noopener">
+			{m.aiProviderGetKey()}
+			<IconExternalLink class="size-3" aria-hidden="true" />
+		</a>
+		<div class="ai-dialog-buttons">
+			<button type="button" class="ai-cancel" onclick={() => dialog?.close()}>
+				{m.aiProviderCancel()}
+			</button>
+			<button type="button" class="ai-save" disabled={dialogBusy} onclick={save}>
+				{dialogBusy ? '…' : m.aiProviderSave()}
+			</button>
+		</div>
+	</div>
+</dialog>
 
 <style>
 	.ai-card {
@@ -251,6 +335,21 @@
 		font-size: 0.85rem;
 		color: var(--muted);
 	}
+	.ai-docs {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.ai-docs:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.ai-head .ai-docs {
+		margin-top: 0.35rem;
+	}
 	.ai-loading {
 		display: grid;
 		min-height: 4rem;
@@ -282,19 +381,24 @@
 		font-weight: 600;
 		color: var(--error, #dc2626);
 	}
-	.ai-list {
+	.ai-linked {
 		margin-top: 1rem;
 		display: grid;
-		gap: 0.75rem;
+		gap: 0.5rem;
 	}
-	.ai-row {
+	.ai-linked-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.45rem;
 		border: 1px solid var(--line);
 		border-radius: 0.85rem;
 		background: var(--bg-2);
-		padding: 0.75rem;
+		padding: 0.6rem 0.75rem;
 	}
-	.ai-row-head {
+	.ai-linked-main {
 		display: flex;
+		min-width: 0;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.45rem;
@@ -321,29 +425,84 @@
 		background: var(--accent-soft);
 		color: var(--accent);
 	}
-	.ai-get {
+	.ai-model {
+		font-family: var(--font-mono, monospace);
+		font-size: 0.7rem;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+	.ai-row-actions {
 		margin-left: auto;
+		display: flex;
+		gap: 0.4rem;
+	}
+	.ai-empty {
+		margin-top: 1rem;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.ai-add {
+		margin-top: 0.75rem;
 		display: inline-flex;
+		min-height: 2.35rem;
 		align-items: center;
-		gap: 0.2rem;
-		font-size: 0.72rem;
-		font-weight: 700;
+		gap: 0.35rem;
+		border-radius: 999px;
+		border: 1px dashed var(--line);
+		padding: 0 0.9rem;
+		font-size: 0.8rem;
+		font-weight: 800;
 		color: var(--accent);
 	}
-	.ai-get:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+	.ai-add:hover {
+		border-color: var(--accent);
+		background: var(--accent-soft);
 	}
-	.ai-fields {
-		margin-top: 0.6rem;
+	.ai-notice {
+		flex-basis: 100%;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--accent);
+	}
+	.ai-notice.is-error {
+		margin-top: 0.5rem;
+		color: var(--error, #dc2626);
+	}
+	.ai-privacy {
+		margin-top: 0.9rem;
+		border-top: 1px solid var(--line);
+		padding-top: 0.75rem;
+		font-size: 0.75rem;
+		color: var(--muted);
+	}
+
+	/* The popup: a small native dialog, centered over a dimmed page. */
+	.ai-dialog {
+		margin: auto;
+		width: min(30rem, 92vw);
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1.25rem;
+		color: var(--ink);
+	}
+	.ai-dialog::backdrop {
+		background: rgb(0 0 0 / 0.5);
+	}
+	.ai-dialog-title {
+		font-size: 1.05rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.ai-dialog-text {
+		margin-top: 0.25rem;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.ai-dialog-fields {
+		margin-top: 0.9rem;
 		display: grid;
-		gap: 0.5rem;
-	}
-	@media (min-width: 30rem) {
-		.ai-fields {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
-			align-items: end;
-		}
+		gap: 0.6rem;
 	}
 	.ai-field {
 		display: grid;
@@ -363,10 +522,13 @@
 		width: 100%;
 		border-radius: 0.6rem;
 		border: 1px solid var(--line);
-		background: var(--card);
+		background: var(--bg);
 		padding: 0 0.6rem;
 		font-size: 0.8rem;
 		color: var(--ink);
+	}
+	.ai-select {
+		appearance: auto;
 	}
 	.ai-key {
 		font-family: var(--font-mono, monospace);
@@ -375,7 +537,23 @@
 		border-color: var(--accent);
 		outline: none;
 	}
-	.ai-actions {
+	.ai-hint {
+		margin-top: 0.5rem;
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.75rem;
+		color: var(--muted);
+	}
+	.ai-dialog-actions {
+		margin-top: 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.ai-dialog-buttons {
+		margin-left: auto;
 		display: flex;
 		gap: 0.4rem;
 	}
@@ -392,31 +570,29 @@
 	.ai-remove:disabled {
 		opacity: 0.5;
 	}
-	.ai-remove {
+	.ai-remove,
+	.ai-replace,
+	.ai-cancel {
 		min-height: 2.35rem;
 		border-radius: 999px;
 		border: 1px solid var(--line);
+		background: transparent;
 		padding: 0 0.8rem;
 		font-size: 0.8rem;
 		font-weight: 700;
 		color: var(--muted);
 	}
+	.ai-replace:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
 	.ai-remove:hover {
 		border-color: var(--error, #dc2626);
 		color: var(--error, #dc2626);
 	}
-	.ai-notice {
-		margin-top: 0.5rem;
-		font-size: 0.78rem;
-		font-weight: 600;
+	.ai-cancel:hover {
+		border-color: var(--accent);
 		color: var(--accent);
-	}
-	.ai-privacy {
-		margin-top: 0.9rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.75rem;
-		font-size: 0.75rem;
-		color: var(--muted);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.ai-spinner {
