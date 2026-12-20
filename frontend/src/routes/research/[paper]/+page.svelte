@@ -4,12 +4,34 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { PAPER_CONTENT } from '#lib/paperContent.js';
+	import { paperReferences } from '#lib/paperReferences.js';
 	import { PAPERS } from '#lib/research.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const paper = $derived(data.paper);
+	const content = $derived(PAPER_CONTENT[paper.slug]);
+	const references = $derived(paperReferences(paper.slug));
 	const others = $derived(PAPERS.filter((other) => other.slug !== paper.slug));
+
+	/** The domain of a reference link, for a short visible label. */
+	const host = (href: string) => {
+		try {
+			return new URL(href).hostname.replace(/^www\./, '');
+		} catch {
+			return href;
+		}
+	};
+
+	const toc = $derived([
+		{ anchor: 'paper-abstract', label: m.researchAbstract() },
+		...(content ? [{ anchor: 'paper-establishes', label: m.researchEstablishes() }] : []),
+		...(content ? [{ anchor: 'paper-insights', label: m.researchInsights() }] : []),
+		...(references.length ? [{ anchor: 'paper-references', label: m.researchReferences() }] : []),
+		{ anchor: 'paper-topics', label: m.researchTopics() },
+		{ anchor: 'paper-details', label: m.researchDetails() }
+	]);
 </script>
 
 <SeoHead
@@ -46,7 +68,21 @@
 		</div>
 	</header>
 
-	<div class="mt-10 max-w-3xl">
+	<nav class="mt-8 border-y border-[var(--line)] py-2" aria-label={m.researchOnThisPage()}>
+		<ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+			{#each toc as entry (entry.anchor)}
+				<li>
+					<a
+						href="#{entry.anchor}"
+						class="text-[var(--muted)] underline decoration-transparent underline-offset-4 transition hover:text-[var(--strong)] hover:decoration-current"
+						>{entry.label}</a
+					>
+				</li>
+			{/each}
+		</ul>
+	</nav>
+
+	<div class="mt-8 max-w-3xl">
 		<section aria-labelledby="paper-abstract">
 			<h2 class="paper-heading" id="paper-abstract">{m.researchAbstract()}</h2>
 			<p class="paper-abstract mt-3 text-[0.95rem] leading-relaxed text-[var(--muted)]">
@@ -54,7 +90,85 @@
 			</p>
 		</section>
 
-		<section class="mt-8" aria-labelledby="paper-topics">
+		{#if content}
+			<section class="mt-10" aria-labelledby="paper-establishes">
+				<h2 class="paper-heading" id="paper-establishes">{m.researchEstablishes()}</h2>
+				<ul class="mt-3 space-y-2">
+					{#each content.contributions as line (line)}
+						<li class="flex gap-2.5 text-sm leading-relaxed text-[var(--muted)]">
+							<span
+								class="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+								aria-hidden="true"
+							></span>
+							<span>{line}</span>
+						</li>
+					{/each}
+				</ul>
+			</section>
+
+			<section class="mt-10" aria-labelledby="paper-insights">
+				<h2 class="paper-heading" id="paper-insights">
+					{m.researchInsights()}
+					<span class="font-mono">({content.insights.length})</span>
+				</h2>
+				<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{m.researchInsightsNote()}</p>
+				<ol class="mt-4 list-none space-y-6 p-0">
+					{#each content.insights as insight, index (insight.title)}
+						<li class="border-t border-[var(--line)] pt-4">
+							<h3 class="flex items-baseline gap-2.5 text-base font-bold text-[var(--strong)]">
+								<span class="text-xs font-extrabold tabular-nums text-[var(--accent)]"
+									>{String(index + 1).padStart(2, '0')}</span
+								>
+								<span>{insight.title}</span>
+							</h3>
+							<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{insight.text}</p>
+							<p class="mt-2 text-xs font-semibold text-[var(--muted)]">
+								<span class="uppercase tracking-wide">{m.researchInsightSource()}</span>
+								<span class="font-mono font-normal">{insight.source}</span>
+							</p>
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
+
+		{#if references.length}
+			<section class="mt-10" aria-labelledby="paper-references">
+				<h2 class="paper-heading" id="paper-references">
+					{m.researchReferences()}
+					<span class="font-mono">({references.length})</span>
+				</h2>
+				<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+					{m.researchReferencesNote()}
+				</p>
+				<ol class="mt-4 list-none space-y-2 p-0">
+					{#each references as reference, index (reference.text)}
+						<li
+							class="flex gap-3 border-b border-[var(--line)] pb-2 text-sm leading-relaxed text-[var(--muted)]"
+						>
+							<span
+								class="w-6 shrink-0 text-right font-mono text-xs tabular-nums text-[var(--muted)]"
+								aria-hidden="true">{index + 1}</span
+							>
+							<span class="min-w-0">
+								{reference.text}
+								{#if reference.href}
+									<a
+										href={reference.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="ml-1 whitespace-nowrap font-semibold text-[var(--accent)] underline underline-offset-2"
+										>{host(reference.href)} ↗</a
+									>
+								{/if}
+							</span>
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
+
+		<section class="mt-10" aria-labelledby="paper-topics">
 			<h2 class="paper-heading" id="paper-topics">{m.researchTopics()}</h2>
 			<p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
 				{paper.tags.join(', ')}

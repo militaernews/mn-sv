@@ -1749,5 +1749,13 @@
 	"researchLength": "Umfang",
 	"researchPages": "{pages} Seiten",
 	"researchFile": "Datei",
-	"researchMorePapers": "Weitere Papers"
+	"researchMorePapers": "Weitere Papers",
+	"researchOnThisPage": "Auf dieser Seite",
+	"researchEstablishes": "Was dieses Paper zeigt",
+	"researchInsights": "Erkenntnisse",
+	"researchInsightsNote": "Tiefer gehende Lesarten als das Abstract, jeweils mit dem Abschnitt, aus dem sie stammen.",
+	"researchInsightSource": "Quelle",
+	"researchReferences": "Literatur",
+	"researchReferencesNote": "Die Bibliografie wie im Paper gedruckt, verlinkt wo sie eine Adresse nennt.",
+	"researchIndexMeta": "{insights} Erkenntnisse · {references} Quellen"
 }

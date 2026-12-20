@@ -1749,5 +1749,13 @@
 	"researchLength": "Length",
 	"researchPages": "{pages} pages",
 	"researchFile": "File",
-	"researchMorePapers": "More papers"
+	"researchMorePapers": "More papers",
+	"researchOnThisPage": "On this page",
+	"researchEstablishes": "What this paper establishes",
+	"researchInsights": "Insights",
+	"researchInsightsNote": "Deeper readings than the abstract, each traced to the section it comes from.",
+	"researchInsightSource": "Source",
+	"researchReferences": "References",
+	"researchReferencesNote": "The bibliography as printed in the paper, linked where it carries an address.",
+	"researchIndexMeta": "{insights} insights · {references} references"
 }

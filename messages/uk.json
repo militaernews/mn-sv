@@ -1749,5 +1749,13 @@
 	"researchLength": "Обсяг",
 	"researchPages": "{pages} сторінок",
 	"researchFile": "Файл",
-	"researchMorePapers": "Інші роботи"
+	"researchMorePapers": "Інші роботи",
+	"researchOnThisPage": "На цій сторінці",
+	"researchEstablishes": "Що доводить ця стаття",
+	"researchInsights": "Висновки",
+	"researchInsightsNote": "Глибші висновки, ніж анотація, кожен із зазначенням розділу, звідки він.",
+	"researchInsightSource": "Джерело",
+	"researchReferences": "Література",
+	"researchReferencesNote": "Бібліографія як надрукована у статті, з посиланнями там, де вказано адресу.",
+	"researchIndexMeta": "{insights} висновків · {references} джерел"
 }
