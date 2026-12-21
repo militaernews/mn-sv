@@ -95,7 +95,9 @@ export const load: PageServerLoad = async (event) => {
 					isSpread: channel.isSpread ?? true,
 					category: channel.category ?? '',
 					official: (channel.official == null ? '' : channel.official ? 'yes' : 'no') as
-						'' | 'yes' | 'no'
+						'' | 'yes' | 'no',
+					reliability: (channel.reliability?.toString() ?? '') as '' | '1' | '2' | '3' | '4' | '5',
+					reliabilityNote: channel.reliabilityNote ?? ''
 				}
 			: {})
 	};
@@ -190,7 +192,10 @@ export const actions: Actions = {
 					isActive: data.isActive,
 					isSpread: data.isSpread,
 					category: data.category || null,
-					official: data.official ? data.official === 'yes' : null
+					official: data.official ? data.official === 'yes' : null,
+					reliability: data.reliability ? Number(data.reliability) : null,
+					reliabilityNote: data.reliabilityNote || null,
+					reliabilityAt: new Date().toISOString()
 				});
 				await replaceBloats(channelId, data.bloats ?? []);
 				refreshChannels();

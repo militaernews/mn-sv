@@ -18,6 +18,7 @@
 	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
 	import { hasNonLatin } from '#lib/newsmix/analysis.js';
 	import { parseChannelLink } from '#lib/newsmix/channelForm.js';
+	import { RELIABILITY_SCORES } from '#lib/newsmix/reliability.js';
 	import SearchSelect from '#lib/SearchSelect.svelte';
 	import ChannelAvatar from './ChannelAvatar.svelte';
 	import BiasSelect from './BiasSelect.svelte';
@@ -68,6 +69,14 @@
 
 	const locale = $derived(localeState.value);
 	const admin = $derived(mode === 'edit' && canModerate);
+	const reliabilityLabel = (value: number) =>
+		[
+			m.nmReliability1(),
+			m.nmReliability2(),
+			m.nmReliability3(),
+			m.nmReliability4(),
+			m.nmReliability5()
+		][value - 1];
 	const destinationOptions = $derived(
 		destinations.map((destination) => ({
 			value: String(destination.channelId),
@@ -480,6 +489,36 @@
 						class="input w-full rounded-field text-base"
 						bind:value={$form.rating}
 					/>
+				</div>
+				<div class="grid gap-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
+					<div>
+						<label for="nm-reliability" class="mb-1.5 block text-sm font-medium">
+							{m.nmReliability()}
+						</label>
+						<select
+							id="nm-reliability"
+							name="reliability"
+							class="select w-full rounded-field"
+							bind:value={$form.reliability}
+						>
+							<option value="">{m.nmReliabilityUnrated()}</option>
+							{#each RELIABILITY_SCORES as value (value)}
+								<option value={String(value)}>{value} · {reliabilityLabel(value)}</option>
+							{/each}
+						</select>
+					</div>
+					<div>
+						<label for="nm-reliability-note" class="mb-1.5 block text-sm font-medium">
+							{m.nmReliabilityReason()}
+						</label>
+						<input
+							id="nm-reliability-note"
+							name="reliabilityNote"
+							class="input w-full rounded-field text-base"
+							maxlength="300"
+							bind:value={$form.reliabilityNote}
+						/>
+					</div>
 				</div>
 			{/if}
 

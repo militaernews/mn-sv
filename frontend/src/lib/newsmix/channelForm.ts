@@ -72,7 +72,10 @@ export const editChannelSchema = v.pipe(
 			''
 		),
 		// 'yes', 'no' or '' to leave it to the automated suggestion.
-		official: v.optional(v.picklist(['', 'yes', 'no']), '')
+		official: v.optional(v.picklist(['', 'yes', 'no']), ''),
+		// Editorial reliability: 1-5 or '' for unrated, with a short public reason.
+		reliability: v.optional(v.picklist(['', '1', '2', '3', '4', '5']), ''),
+		reliabilityNote: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(300)), '')
 	}),
 	v.forward(
 		v.partialCheck([['username'], ['invite']], hasInviteOrUsername, () => m.nmErrInvite()),
