@@ -88,3 +88,11 @@ where redeemed_by is not null and redeemed_at is not null
     select 1 from mn_gift_claims c
     where c.code = mn_gift_codes.code and c.uid = mn_gift_codes.redeemed_by)
 on conflict do nothing;
+
+-- The display identity the admin overview shows, per uid: Telegram's first
+-- name (mandatory there) and its optional username.
+create table if not exists mn_user_profiles (
+  uid bigint primary key,
+  first_name text not null default '',
+  username text,
+  updated_at bigint not null);

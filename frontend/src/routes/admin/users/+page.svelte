@@ -71,10 +71,11 @@
 												class="admin-link block truncate font-semibold"
 												href="/admin/users/{user.uid}"
 											>
-												{user.label}
+												{user.firstName || user.label}
 											</a>
 											<span class="block truncate font-mono text-[11px] text-[var(--muted)]">
-												#{user.uid}{#if user.email}
+												#{user.uid}{#if user.username}
+													· @{user.username}{/if}{#if user.email}
 													· {user.email}{:else if user.telegramId}
 													· tg:{user.telegramId}{/if}
 											</span>

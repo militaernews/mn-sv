@@ -81,6 +81,7 @@ fn app(state: Arc<AppState>) -> Router {
         .route("/gift/redeem", post(routes::gift_redeem))
         .route("/gifts", get(routes::gift_list))
         .route("/admin/gift", get(routes::gift_detail))
+        .route("/user/profile", post(routes::user_profile))
         .route("/account/delete", post(routes::account_delete))
         .route("/ai-keys", get(ai::keys_get).post(ai::key_post).delete(ai::key_delete))
         .route("/ai-key", get(ai::key_get))

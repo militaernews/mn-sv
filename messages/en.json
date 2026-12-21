@@ -983,6 +983,8 @@
 	"adminUsersRoleFree": "Free",
 	"adminUsersIdentity": "Identity",
 	"adminUsersName": "Name",
+	"adminUsersFirstName": "First name",
+	"adminUsersUsername": "Username",
 	"adminUsersEmail": "Email",
 	"adminUsersUid": "User number",
 	"adminUsersUnknown": "Unknown",

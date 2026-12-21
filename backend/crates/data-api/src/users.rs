@@ -63,10 +63,13 @@ const LIST_SQL: &str = "
     logins as (
         select distinct on (uid) uid, detail from mn_events
         where uid <> 0 and kind = 'login' order by uid, at desc)
-    select u.uid, u.first_at, u.last_at, u.events, l.role, coalesce(g.detail, '{}'::jsonb)
+    select u.uid, u.first_at, u.last_at, u.events, l.role, coalesce(g.detail, '{}'::jsonb),
+        coalesce(p.first_name, ''), p.username
     from seen u join latest l using (uid) left join logins g using (uid)
+    left join mn_user_profiles p on p.uid = u.uid
     where $1 = '%%' or u.uid::text like $1 or g.detail->>'subject' ilike $1
        or g.detail->>'name' ilike $1 or g.detail->>'username' ilike $1
+       or p.first_name ilike $1 or p.username ilike $1
     order by u.last_at desc limit $2";
 
 /// `GET /admin/users?q=&limit=`: users seen in events, most recently active first.
@@ -82,6 +85,8 @@ pub async fn list(Query(query): Query<Params>, State(state): State<Arc<AppState>
             "events": row.get::<i64, _>(3),
             "role": row.get::<String, _>(4),
             "login": row.get::<Value, _>(5),
+            "firstName": row.get::<String, _>(6),
+            "username": row.get::<Option<String>, _>(7),
         })
     }).collect();
     Ok(http::ok(json!({"users": users})))
@@ -109,6 +114,9 @@ pub async fn detail(Query(query): Query<Params>, State(state): State<Arc<AppStat
          from mn_gift_claims cl join mn_gift_codes c on c.code = cl.code
          where cl.uid=$1 order by cl.claimed_at desc",
         vec![json!(uid.to_string())]).await?;
+    let profile = all(&state,
+        "select first_name, username from mn_user_profiles where uid=$1",
+        vec![json!(uid)]).await?;
 
     let (count, first, last) = summary.first().map(|row| (
         row.get::<i64, _>(0),
@@ -141,6 +149,8 @@ pub async fn detail(Query(query): Query<Params>, State(state): State<Arc<AppStat
             "code": row.get::<String, _>(0), "kind": row.get::<String, _>(1),
             "days": row.get::<i32, _>(2), "redeemedAt": row.get::<Option<i64>, _>(3).map(millis)
         })).collect::<Vec<_>>(),
+        "firstName": profile.first().map(|row| row.get::<String, _>(0)).unwrap_or_default(),
+        "username": profile.first().and_then(|row| row.get::<Option<String>, _>(1)),
         "history": events.iter().map(|row| json!({
             "at": millis(row.get::<i64, _>(0)), "role": row.get::<String, _>(1),
             "kind": row.get::<String, _>(2), "target": row.get::<String, _>(3),

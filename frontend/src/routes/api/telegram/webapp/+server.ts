@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { createSession, telegramUsername } from '#lib/server/auth/auth.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
+import { rememberProfile } from '#lib/server/auth/profile.js';
 import { rightsFor } from '#lib/rights.js';
 import { verifyTelegram } from '#lib/server/auth/tg.js';
 import { loginDetail, track } from '#lib/server/telemetry/telemetry.js';
@@ -22,17 +23,20 @@ export async function POST({ request, cookies }) {
 		// Name is cosmetic; the verified id is what matters.
 	}
 	const username = telegramUsername(profile.username);
+	const firstName = profile.first_name?.trim() || undefined;
 	const session = {
 		sub: String(uid),
 		name: profile.username || profile.first_name || `User ${uid}`,
 		provider: 'telegram' as const,
-		...(username ? { username } : {})
+		...(username ? { username } : {}),
+		...(firstName ? { firstName } : {})
 	};
 	createSession(cookies, session);
 	const access = await issueRoleAccess(cookies, {
 		provider: 'telegram',
 		sub: String(uid)
 	}).catch(() => null);
+	await rememberProfile(cookies, session);
 	await track(request, cookies, 'login', 'webapp', loginDetail(session)).catch(() => {});
 	return json({ ok: true, uid, admin: rightsFor(access?.plan).has('admin') });
 }

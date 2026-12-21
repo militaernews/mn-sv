@@ -983,6 +983,8 @@
 	"adminUsersRoleFree": "Безкоштовно",
 	"adminUsersIdentity": "Особа",
 	"adminUsersName": "Ім'я",
+	"adminUsersFirstName": "Власне ім'я",
+	"adminUsersUsername": "Ім'я користувача",
 	"adminUsersEmail": "Пошта",
 	"adminUsersUid": "Номер користувача",
 	"adminUsersUnknown": "Невідомо",

@@ -21,6 +21,8 @@ export const load = async ({ parent, url }) => {
 						return {
 							uid: user.uid,
 							label: userLabel(user.uid, identity),
+							firstName: user.firstName ?? '',
+							username: user.username ?? null,
 							email: identity.email,
 							telegramId: identity.telegramId,
 							provider: identity.provider,

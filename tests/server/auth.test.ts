@@ -161,7 +161,15 @@ test('a Google email only counts once Google has verified it', async () => {
 	const { googleIdentity } = await import('#lib/server/auth/auth.js');
 	expect(
 		googleIdentity({ sub: '1', name: 'Ana', email: 'ana@example.com', email_verified: true })
-	).toEqual({ sub: '1', name: 'Ana', provider: 'google', email: 'ana@example.com' });
+	).toEqual({
+		sub: '1',
+		name: 'Ana',
+		provider: 'google',
+		email: 'ana@example.com',
+		firstName: 'Ana'
+	});
+	// given_name wins over splitting the display name.
+	expect(googleIdentity({ sub: '1', name: 'Ana Maria', given_name: 'Ana' })?.firstName).toBe('Ana');
 	// An unverified address could belong to someone else, e.g. an admin.
 	expect(googleIdentity({ sub: '2', email: 'admin@example.com', email_verified: false })).toEqual({
 		sub: '2',

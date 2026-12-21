@@ -562,6 +562,30 @@ pub async fn gift_detail(Query(query): Query<Params>, State(state): State<Arc<Ap
     })))
 }
 
+/// Store the account's display identity for the admin overview. Telegram's
+/// first name is mandatory there; the username is optional.
+pub async fn user_profile(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
+    let uid = data.get("uid").and_then(Value::as_i64).unwrap_or(0);
+    if uid <= 0 {
+        return Ok(http::bad_request("invalid uid"));
+    }
+    let first_name = data.get("firstName").and_then(Value::as_str).unwrap_or("").trim();
+    let raw_user = data.get("username").and_then(Value::as_str).unwrap_or("").trim();
+    let username = raw_user.strip_prefix('@').unwrap_or(raw_user);
+    let username_ok = username.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    if first_name.chars().count() > 64 || username.chars().count() > 64 || !username_ok {
+        return Ok(http::bad_request("invalid profile"));
+    }
+    execute(&state,
+        "insert into mn_user_profiles (uid, first_name, username, updated_at) values ($1,$2,$3,$4)
+         on conflict (uid) do update set first_name=excluded.first_name,
+           username=coalesce(excluded.username, mn_user_profiles.username),
+           updated_at=excluded.updated_at",
+        vec![json!(uid), json!(first_name),
+             if username.is_empty() { Value::Null } else { json!(username) }, json!(now())]).await?;
+    Ok(http::ok(json!({"ok": true})))
+}
+
 /// Ends an account: the stored subscription (role), sessions, personal rows
 /// and authored short links. Gift redemptions are anonymised, not dropped, so
 /// the codes stay auditable.
@@ -611,6 +635,7 @@ fn account_delete_steps(subjects: Vec<String>, user: &str, uid: i64) -> Vec<(&'s
         // Never touch the uid-0 rows that belong to no one.
         steps.extend([
             ("delete from mn_usage where uid=$1", vec![Param::I64(uid)]),
+            ("delete from mn_user_profiles where uid=$1", vec![Param::I64(uid)]),
             ("delete from mn_rewards where uid=$1", vec![Param::I64(uid)]),
             ("delete from mn_events where uid=$1", vec![Param::I64(uid)]),
             ("delete from mn_referrals where referrer=$1 or invited=$1", vec![Param::I64(uid)]),

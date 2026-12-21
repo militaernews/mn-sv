@@ -107,6 +107,8 @@ export interface FakeState {
 	aiKeys: Map<string, FakeAiKey>;
 	/** Gift codes by code, with their claims. */
 	gifts: Map<string, FakeGift>;
+	/** Display identity stored per uid: first name and optional username. */
+	profiles: Map<number, { firstName: string; username: string | null }>;
 }
 
 /** One gift code: its definition and who claimed it. */
@@ -535,6 +537,21 @@ async function stateful(
 		}
 		case 'POST /usage':
 			return Response.json({ ok: true });
+		case 'POST /user/profile': {
+			const input = (body ?? {}) as {
+				uid?: number;
+				firstName?: string;
+				username?: string | null;
+			};
+			if (!input.uid || input.uid <= 0) {
+				return Response.json({ error: 'invalid uid' }, { status: 400 });
+			}
+			state.profiles.set(Number(input.uid), {
+				firstName: String(input.firstName ?? ''),
+				username: input.username ?? null
+			});
+			return Response.json({ ok: true });
+		}
 		case 'POST /usage/reset':
 			return Response.json({ ok: true });
 		case 'POST /referrals':
@@ -892,7 +909,8 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 		favorites: new Map(),
 		events: [],
 		aiKeys: new Map(),
-		gifts: new Map()
+		gifts: new Map(),
+		profiles: new Map()
 	};
 	const requests: RecordedRequest[] = [];
 	let overrides = new Map<string, { handler: Handler; times: number }>();
@@ -950,6 +968,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			state.events.length = 0;
 			state.aiKeys.clear();
 			state.gifts.clear();
+			state.profiles.clear();
 		},
 		stop(force?: boolean) {
 			void server.stop(force);

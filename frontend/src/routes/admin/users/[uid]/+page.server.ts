@@ -46,6 +46,8 @@ export const load = async ({ parent, params }) => {
 			data: {
 				label: userLabel(uid, identity),
 				identity,
+				firstName: user.firstName ?? '',
+				username: user.username ?? null,
 				grant,
 				rolesUnavailable: !roles.ok,
 				lastRole: user.history[0]?.role ?? null,

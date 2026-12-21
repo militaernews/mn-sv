@@ -110,6 +110,14 @@
 						<dd>{user.identity.name ?? '—'}</dd>
 					</div>
 					<div>
+						<dt>{m.adminUsersFirstName()}</dt>
+						<dd>{user.firstName || '—'}</dd>
+					</div>
+					<div>
+						<dt>{m.adminUsersUsername()}</dt>
+						<dd class="font-mono text-sm">{user.username ? `@${user.username}` : '—'}</dd>
+					</div>
+					<div>
 						<dt>{m.adminUsersEmail()}</dt>
 						<dd>
 							{#if user.identity.email}

@@ -88,6 +88,21 @@ export async function recordEvent(input: EventInput): Promise<void> {
 	}
 }
 
+/** Store the account's display identity for the admin overview: Telegram's
+ * first name (mandatory there) and its optional username. */
+export async function saveUserProfile(input: {
+	uid: number;
+	firstName: string;
+	username?: string | null;
+}): Promise<void> {
+	if (!backendConfigured() || input.uid <= 0) return;
+	await backendJson('/user/profile', {
+		method: 'POST',
+		body: JSON.stringify(input),
+		signal: AbortSignal.timeout(2_500)
+	});
+}
+
 export interface ChannelStatSample {
 	at: number;
 	subscribers: number;
@@ -743,6 +758,10 @@ export interface AdminUserRow {
 	events: number;
 	role: string;
 	login: UserLogin;
+	/** Telegram first name (mandatory there), when known. */
+	firstName: string;
+	/** Telegram username without @, when the account has one. */
+	username: string | null;
 }
 
 export interface AdminUserEvent {
@@ -769,10 +788,14 @@ export interface AdminUserDetail {
 	referrals: { invited: number; converted: number };
 	rewards: { kind: string; grantedAt: number }[];
 	gifts: { code: string; kind: string; days: number; redeemedAt: number | null }[];
+	/** Telegram first name (mandatory there), when known. */
+	firstName: string;
+	/** Telegram username without @, when the account has one. */
+	username: string | null;
 	history: AdminUserEvent[];
 }
 
-/** Users seen in events, most recently active first. `q` searches uid, email and name. */
+/** Users seen in events, most recently active first. `q` searches uid, email, name, first name and username. */
 export async function listAdminUsers(q = '', limit = 100): Promise<AdminUserRow[]> {
 	const data = await backendJson<{ users?: AdminUserRow[] }>('/admin/users', {
 		query: { q, limit: String(limit) }

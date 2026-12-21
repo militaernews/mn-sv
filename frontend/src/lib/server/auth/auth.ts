@@ -17,6 +17,8 @@ export interface AuthUser {
 	email?: string;
 	/** Telegram @username when the account has one (sessions from before it was stored lack it). */
 	username?: string;
+	/** First name for the admin overview (Telegram always sends one). */
+	firstName?: string;
 	exp: number;
 }
 
@@ -146,6 +148,7 @@ export function googleIdentity(
 	profile: {
 		sub?: unknown;
 		name?: unknown;
+		given_name?: unknown;
 		email?: unknown;
 		email_verified?: unknown;
 	} | null
@@ -156,11 +159,15 @@ export function googleIdentity(
 			? profile.email
 			: undefined;
 	const name = typeof profile.name === 'string' && profile.name ? profile.name : undefined;
+	const firstName =
+		(typeof profile.given_name === 'string' && profile.given_name) ||
+		(name ? name.split(/\s+/)[0] : undefined);
 	return {
 		sub: profile.sub,
 		name: name || email || 'Google user',
 		provider: 'google',
-		...(email ? { email } : {})
+		...(email ? { email } : {}),
+		...(firstName ? { firstName } : {})
 	};
 }
 
@@ -192,10 +199,12 @@ export function verifyTelegramLogin(
 	const authDate = Number(params.get('auth_date') ?? Number.NaN);
 	if (!Number.isFinite(authDate) || Math.abs(now / 1000 - authDate) > LOGIN_MAX_AGE) return null;
 	const username = telegramUsername(params.get('username'));
+	const firstName = params.get('first_name')?.trim() || undefined;
 	return {
 		sub: id,
 		name: params.get('username') || params.get('first_name') || `User ${id}`,
 		provider: 'telegram',
-		...(username ? { username } : {})
+		...(username ? { username } : {}),
+		...(firstName ? { firstName } : {})
 	};
 }

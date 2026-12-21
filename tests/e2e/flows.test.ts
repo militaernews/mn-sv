@@ -22,6 +22,8 @@ const invites = new Map<
 	}
 >();
 const referrals = new Map<number, { invited: number; converted: number }>();
+/** Display identities the site stored, per uid, for the admin overview. */
+const profiles = new Map<string, { firstName: string; username: string | null }>();
 interface MockGift {
 	kind: string;
 	days: number;
@@ -293,6 +295,13 @@ beforeAll(async () => {
 				});
 				return Response.json({ ok: true });
 			}
+			if (url.pathname === '/user/profile' && req.method === 'POST') {
+				profiles.set(String(body.uid), {
+					firstName: String(body.firstName ?? ''),
+					username: (body.username as string | null) ?? null
+				});
+				return Response.json({ ok: true });
+			}
 			if (url.pathname === '/admin/users' && req.method === 'GET') {
 				return Response.json({
 					users: [
@@ -302,7 +311,9 @@ beforeAll(async () => {
 							lastAt: Date.now(),
 							events: 3,
 							role: 'pro',
-							login: { subject: 'email:ada@example.org', name: 'Ada Admin', provider: 'google' }
+							login: { subject: 'email:ada@example.org', name: 'Ada Admin', provider: 'google' },
+							firstName: 'Ada',
+							username: 'ada_admin'
 						}
 					]
 				});
@@ -319,6 +330,8 @@ beforeAll(async () => {
 					referrals: { invited: 2, converted: 1 },
 					rewards: [],
 					gifts: [{ code: 'ADA30', kind: 'pro', days: 30, redeemedAt: Date.now() - 1000 }],
+					firstName: 'Ada',
+					username: 'ada_admin',
 					history: [{ at: Date.now(), role: 'pro', kind: 'app_open', target: 'geo', detail: {} }]
 				});
 			}
@@ -1441,7 +1454,8 @@ describe('admin users', () => {
 		const list = await request('/admin/users', { headers: { cookie: cookie('admin', 42) } });
 		expect(list.status).toBe(200);
 		const listHtml = await list.text();
-		expect(listHtml).toContain('Ada Admin');
+		expect(listHtml).toContain('Ada');
+		expect(listHtml).toContain('@ada_admin');
 		expect(listHtml).toContain('href="/admin/users/31337"');
 
 		const detail = await request('/admin/users/31337', {
@@ -1450,6 +1464,8 @@ describe('admin users', () => {
 		expect(detail.status).toBe(200);
 		const html = await detail.text();
 		expect(html).toContain('ada@example.org');
+		expect(html).toContain('First name');
+		expect(html).toContain('@ada_admin');
 		expect(html).toContain('ADA30');
 		expect(html).toContain('In effect until');
 		expect(html).toContain('Active');
@@ -1627,6 +1643,8 @@ describe('telegram login', () => {
 		expect(response.status).toBe(200);
 		expect(await response.json()).toMatchObject({ ok: true, uid: 501 });
 		expect(response.headers.get('set-cookie')).toContain('mn-session=');
+		// The display identity is stored under the same uid the admin overview lists.
+		expect(profiles.get('501')).toEqual({ firstName: 'Tester', username: 'tester' });
 	});
 
 	test('tampered launch data is refused', async () => {
