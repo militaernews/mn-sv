@@ -35,6 +35,28 @@ fn cached_regex(source: String) -> Regex {
 /// Texts that never get forwarded (promos and paid placements).
 const BLACKLIST: [&str; 3] = ["Нічний чат, правила стандартні:", "paypal", "patreon"];
 
+/// A Telegram bot link, e.g. `t.me/ExampleBot`: news links to channels or
+/// websites, paid placements push a bot.
+static BOT_LINK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)t\.me/[a-z0-9_]+bot\b").unwrap());
+
+/// Words that, next to a bot link, mark a giveaway or crypto advert.
+const AD_MARKERS: [&str; 12] = [
+    "usdt", "crypto", "airdrop", "prize", "bonus", "gift", "ticket", "deposit", "referral",
+    "bet", "casino", "pump",
+];
+
+/// Whether a text is a bot advert: it links to a Telegram bot and talks like a
+/// giveaway. One marker is not enough, so a news post mentioning a bot and a
+/// crypto term survives.
+fn is_bot_ad(text: &str) -> bool {
+    if !BOT_LINK.is_match(text) {
+        return false;
+    }
+    let lowered = text.to_lowercase();
+    AD_MARKERS.iter().filter(|marker| lowered.contains(**marker)).count() >= 2
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Reject {
     /// A blacklisted word appears in the text.
@@ -59,6 +81,9 @@ pub enum Cleaned {
 pub fn clean(text: &str, patterns: &[String], username: Option<&str>, limit: usize) -> Cleaned {
     let lowered = text.to_lowercase();
     if BLACKLIST.iter().any(|word| lowered.contains(&word.to_lowercase())) {
+        return Cleaned::Rejected(Reject::Blacklisted);
+    }
+    if is_bot_ad(text) {
         return Cleaned::Rejected(Reject::Blacklisted);
     }
 
@@ -127,6 +152,20 @@ mod tests {
             Cleaned::Rejected(Reject::AdLink)
         );
         assert_eq!(clean("hi", &[], None, 5), Cleaned::Rejected(Reject::TooShort));
+    }
+
+    #[test]
+    fn rejects_giveaway_ads_that_push_a_bot() {
+        let ad = "Welcome to CryptoPuzzle! Join USDT prize draws right inside Telegram. \
+                   Your first ticket is on us, invite friends for bonuses. \
+                   Open CryptoPuzzle t.me/CryptoPuzzleGames_bot";
+        assert_eq!(clean(ad, &[], None, 5), Cleaned::Rejected(Reject::Blacklisted));
+        // A bot link alone is not an ad, and crypto news without one stays.
+        assert!(matches!(clean("Handy tool: t.me/some_tool_bot", &[], None, 3), Cleaned::Text(_)));
+        assert!(matches!(
+            clean("Crypto exchange reports record USDT volume", &[], None, 3),
+            Cleaned::Text(_)
+        ));
     }
 
     #[test]

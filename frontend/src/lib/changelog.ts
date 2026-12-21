@@ -61,6 +61,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'The SocMed, Litfass, Intel and Chart pages start directly with their content instead of repeating their title in a large header'
+			},
+			{
+				scope: 'bots',
+				kind: 'fixed',
+				text: 'The Newsmix collector no longer forwards giveaway and crypto ads that push a Telegram bot'
 			}
 		]
 	},
