@@ -13,3 +13,6 @@ __pycache__/
 
 backend/target/
 .env*
+
+# Source-enrichment batches for the AI pass
+.enrich/
