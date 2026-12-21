@@ -37,7 +37,11 @@ carry a filing at all (2 UA-filed, 1 RU-filed, 1 other), so a
 score-by-camp validation cannot currently be run either -- the two
 editorial instruments cover almost disjoint channel sets.
 The validation sample for the one behavioural ground truth we have is
-therefore seven channels, a fact that bounds every conclusion below.
+therefore seven channels, a fact that bounds every conclusion below. On 21
+December 2026 the table covers 805 channels with 81 scored, by five models
+(36 nemotron-3-ultra, 20 particle-1, 20 ernie-5.5, 3 glm-latest, 2 glm-5.3):
+the model confounding has grown, and the 59-channel audit would have to be
+rerun before its AUC is quoted again.
 
 \begin{figure}[t]
   \centering
@@ -83,8 +87,8 @@ currently be run at all.
     \bottomrule
   \end{tabularx}
   \caption{Spearman correlations with the factuality score. Only archive
-    size survives a Bonferroni correction for nine comparisons
-    ($\alpha \approx 0.006$); the forward-share association does not.}
+    size survives a Bonferroni correction for eleven comparisons
+    ($\alpha \approx 0.0045$); the forward-share association does not.}
   \label{tab:scorecorr}
 \end{table}
 
@@ -149,6 +153,58 @@ rotating free models, never validated against corroboration (the overlap
 is seven channels), and confounded with the category and official flags
 computed in the same pass. Used as a prior for human review it is
 defensible; used as evidence about a channel's truthfulness it is not.
+
+\subsection{What the audit establishes, exactly}
+
+\begin{proposition}[AUC is invariant and its interval is wide]
+\label{prop:aucinv}
+AUC is unchanged by any strictly increasing transform of the score, and it
+equals the probability that a random official channel outranks a random
+non-official one. With 14 official and 45 non-official channels and
+$A=0.803$, the Hanley--McNeil standard error is $0.076$, an interval
+$[0.655,0.951]$ -- consistent with the reported bootstrap $[0.643,0.932]$
+and just as wide.
+\end{proposition}
+
+\begin{proof}
+Order invariance is immediate from the pairwise definition. The standard
+error is the Hanley--McNeil formula
+$(A(1-A)+(n_1-1)(Q_1-A^2)+(n_2-1)(Q_2-A^2))/(n_1n_2)$ with
+$Q_1=A/(2-A)$, $Q_2=2A^2/(1+A)$.
+\end{proof}
+
+\begin{remark}
+Because AUC ignores calibration, a badly scaled version of a score has the
+same AUC. And the official flag is written in the same analysis pass as the
+factuality score: if one model produces both, the AUC measures the model's
+internal consistency rather than its validity against an external criterion.
+A high AUC would then be circular by construction, and the honest audit
+needs human labels.
+\end{remark}
+
+\begin{proposition}[Eleven comparisons, one survivor, modest power]
+\label{prop:mult}
+Table~\ref{tab:scorecorr} tests eleven associations. Bonferroni's threshold
+is $0.05/11=0.0045$ and Benjamini--Hochberg's first threshold is the same;
+only total posts ($p=0.001$) survives either, while forward share
+($p=0.014$) does not. With 59 channels the power to detect $\rho=0.3$ is
+$0.64$ and for $\rho=0.4$ it is $0.89$; the smallest detectable $\rho$ at
+$80\%$ power is $0.36$.
+\end{proposition}
+
+\begin{proof}
+Fisher's $z=\operatorname{artanh}\hat\rho$ is approximately
+$\mathcal N(\operatorname{artanh}\rho,1/(n-3))$; the power is
+$\Pr[|z|>1.96]$ under that alternative, and BH thresholds are $kq/m$.
+\end{proof}
+
+\begin{remark}
+Null associations with 59 channels are compatible with true correlations up
+to about $0.36$. ``The score does not predict'' should therefore read ``the
+score cannot be shown to predict at this sample size'' -- which the
+seven-channel corroboration overlap already made plain. The two statements
+license very different conclusions about the instrument.
+\end{remark}
 
 \subsection{What would make it a measurement}
 

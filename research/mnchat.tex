@@ -22,9 +22,16 @@ This paper describes how the clients handle conversations, memory, images and
 personas; how the retrieval layer chunks, embeds, stores and searches texts;
 how the exam scores and what its mock run demonstrates; and how the pieces are
 deployed so that the embeddings stay on the local machines while only the chat
-completions leave through an API provider.
+completions leave through an API provider. Three pieces are given a formal
+reading rather than a description: chunk coverage (the overlap, not the chunk
+size, is the guaranteed span), a bound that separates retrieval recall from
+grounding, and the resolution of the exam rubric (one question is worth under
+a point, the 95\% interval at mid-scale is $\pm7.5$). The archive the persona
+mode reads is also counted: on 21 December 2026 it held 89{,}517 messages from
+2{,}142 authors, with the top 1\% of authors writing 62.8\% of the last 90
+days' messages.
 \MNKeywords{retrieval-augmented generation, persona imitation, evaluation,
-embeddings, local inference, Telegram bots, Qdrant, Ollama}
+embeddings, local inference, Telegram bots, Qdrant, Ollama, measurement}
 \end{MNAbstract}
 
 \section{Introduction}
@@ -53,7 +60,7 @@ independently.
 
 A language model answers from its parameters. When the question is about
 private or recent material, that is the wrong source: the model has never
-seen it and cannot cite it. Retrieval-augmented generation~\cite{rag} adds a
+seen it and cannot cite it. Retrieval-augmented generation~\cite{lewis2020} adds a
 search step: embed the question, retrieve the closest passages from a
 knowledge base, put them in the prompt, and let the model answer from them.
 The quality of the answer is then bounded by the quality of the retrieval,
@@ -78,7 +85,7 @@ context even when it is present~\cite{maynez2020}.
 
 An embedding model maps a text to a fixed-length vector so that semantically
 similar texts are close -- the dual-encoder setup behind dense passage
-retrieval~\cite{dpr}. A vector database stores those vectors with payloads
+retrieval~\cite{karpukhin2020}. A vector database stores those vectors with payloads
 and answers nearest-neighbour queries; approximate indexes -- the HNSW graph
 among the most common -- make the query cheap at millions of
 points~\cite{hnsw}, and GPU libraries such as FAISS do the same for
@@ -245,6 +252,46 @@ flipping the stance. Language follows the samples: German, English or the same
 mix. The prompt is cached for ten minutes per persona and invalidated when the
 persona changes; samples and topic lookups are cached the same way.
 
+\subsection{The archive in numbers}
+
+The persona feature rests on an archive that is also a social record. On
+21 December 2026 \texttt{message\_archive} held 89{,}517 messages from 2{,}142
+authors, spanning 9 September to 21 December 2026; the last 90 days alone are
+80{,}469 messages by 1{,}927 authors, with median 2 messages per author and
+mean 41.8. Authorship is extremely concentrated -- the top 1\% of authors
+wrote 62.8\% of the messages and the top 10\% wrote 92.9\% -- and 1{,}597 of
+the 1{,}927 authors wrote fewer than ten messages. Group management over the
+same window logged 1{,}549 joins, 1{,}323 kicks and 290 leaves, with 1{,}915
+rows in \texttt{user\_stats}.
+
+\begin{proposition}[Style profiles are sample-size limited]
+\label{prop:style}
+Let a persona's messages be an i.i.d.\ sample of size $n$ from a style
+distribution, and let $\hat\theta$ be a statistic of it (mean length, emoji
+rate, share of vocabulary). Then $\operatorname{sd}(\hat\theta)=\sigma/\sqrt
+n$. A habit of per-message rate $p$ is observed at least once with
+probability $1-(1-p)^n\approx np$ for small $p$.
+\end{proposition}
+
+\begin{proof}
+The first claim is the standard error of a sample mean. The second is the
+complement of the probability that $n$ independent messages all miss the
+habit.
+\end{proof}
+
+\begin{remark}
+With a median author at two messages, a persona built for them is mostly the
+model's prior, and the style profile is noise dressed as evidence. Two
+defences follow from the proposition: require a minimum $n$ before trusting a
+profile, and shrink instead of thresholding -- an empirical-Bayes estimate
+$\tilde\theta=(n\hat\theta+\kappa\theta_{\mathrm{pool}})/(n+\kappa)$ pulls a
+thin profile toward the group average by exactly the amount its standard
+error warrants. The archive is also the privacy surface of the whole system:
+these are real people's messages, fenced and sent to the model provider as
+data, and the paper's use of them is limited to style, never to claims about
+the person.
+\end{remark}
+
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\scriptsize}]
@@ -317,6 +364,33 @@ The overlap means a sentence cut at a chunk border still appears whole in one
 of its neighbours. Each chunk also gets a SHA-256 hash of its normalised text,
 which identifies unchanged content across re-ingests.
 
+\begin{proposition}[Chunk count and guaranteed coverage]
+\label{prop:chunking}
+Let a text have $L$ characters, chunks of size $s$ and overlap $o<s$, so the
+stride is $h=s-o$, with chunk $j$ covering $[jh,jh+s)$. Then the number of
+chunks is $1$ if $L\le s$ and $1+\lceil (L-s)/h\rceil$ otherwise. A span of
+length $\ell$ starting at $x$ is wholly inside chunk $j=\lfloor x/h\rfloor$
+whenever $\ell\le o$.
+\end{proposition}
+
+\begin{proof}
+The chunk starts are $0,h,2h,\dots$ and the text is covered once
+$jh+s\ge L$, i.e.\ $j\ge (L-s)/h$; the smallest such integer is
+$\lceil (L-s)/h\rceil$, which gives the count. For the span, $x\in[jh,(j+1)h)$
+with $j=\lfloor x/h\rfloor$, so $x+\ell\le (j+1)h-1+\ell\le jh+h-1+o=jh+s$
+when $\ell\le o$.
+\end{proof}
+
+\begin{remark}
+The guarantee is exactly the overlap, not the chunk size: with 1{,}200
+characters and 200 overlap, a 300-character sentence is not guaranteed to be
+whole anywhere, and a 250-character one is. The paper's sentence ``a sentence
+cut at a border appears whole in one of its neighbours'' is therefore true
+for short sentences and optimistic for long ones. The fix is either a larger
+overlap relative to the longest sentence the corpus contains, or splitting on
+sentence boundaries so that no span crosses a border in the first place.
+\end{remark}
+
 \subsection{Embedding and indexing}
 
 Chunks are embedded with the Ollama model in batches, and the vectors are
@@ -373,6 +447,38 @@ Putting the pieces together for one question:
         does not contain the answer;
   \item the reply is rendered back into Telegram.
 \end{enumerate}
+
+\subsection{What grounds an answer: a bound}
+
+The pipeline makes the dependence of the answer on retrieval explicit, and it
+can be stated as an inequality. Let $q$ be a question whose answer needs a
+supporting passage from a set $A(q)$, let $R_k(q)$ be the top-$k$ retrieved
+passages, and let $r_k=\Pr[A(q)\cap R_k(q)\neq\emptyset]$ be the retrieval
+recall at $k$ over a population of questions. Let $\gamma=\Pr[\text{correct}
+\mid \text{support not retrieved}]$, which lumps together parametric luck and
+confident hallucination. Then
+\[
+  \Pr[\text{correct}] \;\le\; r_k + (1-r_k)\,\gamma .
+\]
+
+\begin{proof}
+Condition on the event that the support is retrieved. On it, correctness is
+at most one. On its complement, correctness is at most $\gamma$ by
+definition. The law of total probability gives
+$\Pr[\text{correct}]\le r_k\cdot1+(1-r_k)\gamma$.
+\end{proof}
+
+\begin{remark}
+The bound says which number is informative. If $\gamma$ is large, high
+accuracy says nothing about grounding, because a model that already knows
+the answer scores well without the corpus. The useful statistics are the
+difference between correctness with and without retrieved context, and the
+share of answers that cite a passage -- exactly the evaluation the paper
+lists as missing. Truncating passages to a 500-character snippet adds a
+second bottleneck: the snippet recall is at most the chunk recall,
+$r_k^{\mathrm{snippet}}\le r_k$, so truncation can only lower the bound, never
+raise it.
+\end{remark}
 
 The knowledge lookup is optional by design: without \texttt{MN\_RAG\_URL}, or
 when the service is down, the chat keeps working without the extra material.
@@ -470,6 +576,80 @@ per-topic breakdown) are the way to resolve smaller differences. The rubric rewa
 \emph{how closely a persona mirrors the user's positions}, not how correct or
 interesting its answers are -- the two would need a second, external reference
 to be separated.
+
+\subsubsection{What the rubric measures}
+
+Write the bank as questions $j=1,\dots,n$ with user stance
+$u_j\in\{-1,0,+1\}$, persona stance $p_j\in\{-1,0,+1\}$ and weight
+$w_j=2$ if $u_j\neq0$, else $w_j=1$. The points are
+\[
+  \pi_j =
+  \begin{cases}
+    w_j & u_j\neq 0,\ p_j=u_j,\\
+    w_j/2 & u_j=0,\ p_j\neq 0,\\
+    w_j/4 & p_j=0,\\
+    0 & u_j\neq 0,\ p_j=-u_j,
+  \end{cases}
+  \qquad
+  \text{score} = 100\,\frac{\sum_j \pi_j}{\sum_j w_j}.
+\]
+
+\begin{proposition}[The rubric rewards agreement, not fidelity]
+\label{prop:rubric}
+For a question with $u_j\neq0$ the points are maximal exactly when
+$p_j=u_j$; for a neutral question ($u_j=0$) any clear stance earns $w_j/2$
+and neutrality only $w_j/4$, so agreeing with a neutral user is \emph{worse}
+than taking a side. If the persona's answer is a random stance with
+probabilities $(a,b,c)$ for agree, neutral and contradict, its expected
+points on a clear question are $2a+0.5b$, maximal at $a=1$ for every persona.
+\end{proposition}
+
+\begin{proof}
+The cases follow by comparing the four values $w,w/2,w/4,0$ for
+$w\in\{1,2\}$. For a clear question the expectation is linear in
+$(a,b,c)$ and increasing in $a$, so its maximum over the simplex is at
+$a=1$.
+\end{proof}
+
+\begin{remark}
+The proposition says what the exam is: a measure of agreement with the user,
+not of the persona's own consistency, and certainly not of truth. The neutral
+row makes it worse: a persona that always takes a side scores higher than
+one that always agrees with a neutral user, which is an incentive to be
+opinionated rather than accurate. The paper's own caveat -- that agreement is
+not correctness -- is the qualitative form of this result.
+\end{remark}
+
+\begin{proposition}[Resolution of the score]
+\label{prop:resolution}
+One question changes the score by $100\,\Delta\pi/\sum_j w_j$, where the
+smallest nonzero $\Delta\pi$ is $1.5$ (neutral to agree on a clear
+question). With $n=170$ and weights in $\{1,2\}$, $\sum_j w_j\in[170,340]$,
+so one question is worth $0.44$ to $0.88$ percentage points. The 95\%
+Wilson interval~\cite{wilson1927} for a share $p$ is
+\[
+  \frac{\hat p+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat p(1-\hat p)}{n}
+  +\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}},
+  \qquad z=1.96,
+\]
+which at $\hat p=1/2$ is $\pm7.5$ points -- ten to seventeen questions --
+and at $\hat p=1$ is still $[0.978,1]$, unlike the degenerate Wald interval.
+\end{proposition}
+
+\begin{proof}
+The score is linear in the points, so a one-question change is the stated
+ratio. The Wilson interval is the inversion of the score test for a binomial
+proportion; the numerical values follow by substitution.
+\end{proof}
+
+\begin{remark}
+The resolution is the reason the per-topic breakdown exists: eight topics of
+about twenty questions give intervals of roughly $\pm20$ points each, and a
+difference must be much larger before it is a difference. Repeated runs with
+different samples of the bank would shrink the interval only if the questions
+were exchangeable -- they are deliberately not, so the honest summary is that
+the exam ranks coarse differences and nothing finer.
+\end{remark}
 
 \subsection{Exports and charts}
 
@@ -592,6 +772,35 @@ They are also blunt -- a model can score well on style by repeating catchphrases
 -- which is why the per-axis values are reported next to the total instead of
 hiding inside it.
 
+\begin{proposition}[The weighting is a variance budget]
+\label{prop:fidelity}
+The fidelity $F=0.4S+0.3R+0.2L+0.1G$ is linear, with
+$\partial F/\partial S=0.4$ and so on. If the axes are independent with
+standard deviations $\sigma_S,\sigma_R,\sigma_L,\sigma_G$, then
+$\operatorname{Var}(F)=0.16\sigma_S^2+0.09\sigma_R^2+0.04\sigma_L^2
++0.01\sigma_G^2$. With equal spreads the style axis carries $53\%$ of the
+variance and sixteen times the variance of the language axis.
+\end{proposition}
+
+\begin{proof}
+Linearity gives the derivatives; independence gives the variance of a linear
+combination as the weighted sum of variances; the fractions follow by
+substitution.
+\end{proof}
+
+\begin{remark}
+The weights are therefore not four equal opinions with a small tie-breaker:
+they are a statement that style matters most and language least, and the
+ranking inherits that statement. A second, subtler point: the style share is
+computed against the persona's vocabulary without a chance baseline. If a
+word occurs in the persona's messages with background frequency $p_w$, a model
+that says nothing characteristic still matches it with probability $p_w$, so
+the expected raw share is $\frac1n\sum_t\sum_{w\in V}p_w$ for $n$ output words.
+Subtracting that baseline -- a kappa rather than a raw share -- would make the
+score comparable across personas with different vocabulary sizes, which is
+exactly what a ranking pretends it is.
+\end{remark}
+
 \section{Security, limits and operations}
 
 \subsection{Security and privacy}
@@ -630,6 +839,20 @@ tooling, not the models. Until a real run is checked in, the charts should be
 read as a demonstration of the measurement, not as a result about any model or
 person.
 
+\paragraph{Threats to validity.} \emph{Construct:} the exam measures agreement
+with the user, the fidelity measures lexical overlap, and a grounded answer's
+correctness is bounded by retrieval recall plus the chance of answering
+without it. None of the three measures understanding. \emph{Internal:} the
+mock runs validate the pipeline, not the models; the model chain can answer the
+same question with different models, so two answers are not necessarily from
+the same instrument. \emph{External:} one German-speaking group, one embedding
+model, one corpus window; the archive's three months are a small slice of the
+group's life. \emph{Statistical:} 170 questions give at most $\pm7.5$ points,
+eight topics multiply the comparisons, and the model ranking has three mock
+models -- a demonstration, not an estimate. \emph{Privacy:} the provider sees
+every prompt, including fenced archive text and retrieved passages, which is
+the price of the completion and should be stated wherever personas are used.
+
 \subsection{Operations}
 
 The clients run as small Python services with environment-file configuration;
@@ -653,48 +876,88 @@ ones, and broader ingest of the military documents that the corpus is meant to
 grow into.
 
 \begin{thebibliography}{9}
-\bibitem{rag} P. Lewis et al. \emph{Retrieval-Augmented Generation for
-Knowledge-Intensive NLP Tasks}. NeurIPS, 2020.
-\bibitem{qdrant} Qdrant vector database documentation. \url{https://qdrant.tech}.
-\bibitem{openrouter} OpenRouter API documentation. \url{https://openrouter.ai}.
-\bibitem{ollama} Ollama local model runner. \url{https://ollama.com}.
-\bibitem{telegram} Telegram Messenger. \url{https://telegram.org}.
-\bibitem{flare} Z. Jiang et al. \emph{Active Retrieval Augmented Generation}.
-EMNLP, 2023. arXiv:2305.06983.
-\bibitem{crag} S.-Q. Yan, J.-C. Gu, Y. Zhu, Z.-H. Ling. \emph{Corrective
-Retrieval Augmented Generation}. arXiv:2401.15884, 2024.
-\bibitem{parametric} W. Su et al. \emph{Parametric Retrieval Augmented
-Generation}. arXiv:2501.15915, 2025.
-\bibitem{lasagna} I. Levy, S. Shlomov, L. Choshen. \emph{Retrieval Augmented
-Generation Compositionality}. arXiv:2610.29722, 2026.
-\bibitem{hnsw} Y. A. Malkov, D. A. Yashunin. \emph{Efficient and Robust
-Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World
-Graphs}. IEEE TPAMI, 2020. arXiv:1603.09320.
-\bibitem{faiss} J. Johnson, M. Douze, H. Jégou. \emph{Billion-scale
-Similarity Search with GPUs}. IEEE Transactions on Big Data, 2019.
-arXiv:1702.08734.
-\bibitem{dpr} V. Karpukhin et al. \emph{Dense Passage Retrieval for
-Open-Domain Question Answering}. EMNLP, 2020. arXiv:2004.04906.
-\bibitem{colbert} O. Khattab, M. Zaharia. \emph{ColBERT: Efficient and
-Effective Passage Search via Contextualized Late Interaction over BERT}.
-SIGIR, 2020. arXiv:2004.12832.
-\bibitem{lostmiddle} N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua,
-F. Petroni, P. Liang. \emph{Lost in the Middle: How Language Models Use Long
-Contexts}. TACL, 2024. arXiv:2307.03172.
-\bibitem{promptinjection} K. Greshake, S. Abdelnabi, S. Mishra, C. Endres,
+\bibitem[Greshake et al.(2023)]{promptinjection}
+K. Greshake, S. Abdelnabi, S. Mishra, C. Endres,
 T. Holz, M. Fritz. \emph{Not What You've Signed Up For: Compromising
 Real-World LLM-Integrated Applications with Indirect Prompt Injection}.
 AISec, 2023. arXiv:2302.12173.
-\bibitem{stance} D. Küçük, F. Can. \emph{Stance Detection: A Survey}. ACM
+
+\bibitem[Ji et al.(2023)]{ji2023}
+Z. Ji et al. \emph{Survey of Hallucination in Natural Language Generation}. ACM Computing Surveys 55(12), 2023.
+
+\bibitem[Jiang et al.(2023)]{flare}
+Z. Jiang et al. \emph{Active Retrieval Augmented Generation}.
+EMNLP, 2023. arXiv:2305.06983.
+
+\bibitem[Johnson et al.(2019)]{faiss}
+J. Johnson, M. Douze, H. Jégou. \emph{Billion-scale
+Similarity Search with GPUs}. IEEE Transactions on Big Data, 2019.
+arXiv:1702.08734.
+
+\bibitem[Karpukhin et al.(2020)]{karpukhin2020}
+V. Karpukhin et al. \emph{Dense Passage Retrieval for Open-Domain Question Answering}. EMNLP, 2020.
+
+\bibitem[Khattab \& Zaharia(2020)]{colbert}
+O. Khattab, M. Zaharia. \emph{ColBERT: Efficient and
+Effective Passage Search via Contextualized Late Interaction over BERT}.
+SIGIR, 2020. arXiv:2004.12832.
+
+\bibitem[Küçük \& Can(2020)]{stance}
+D. Küçük, F. Can. \emph{Stance Detection: A Survey}. ACM
 Computing Surveys 53(1), 2020.
-\bibitem{pyrogram} Pyrogram MTProto client for Python.
+
+\bibitem[Levy et al.(2026)]{lasagna}
+I. Levy, S. Shlomov, L. Choshen. \emph{Retrieval Augmented
+Generation Compositionality}. arXiv:2610.29722, 2026.
+
+\bibitem[Lewis et al.(2020)]{lewis2020}
+P. Lewis et al. \emph{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}. NeurIPS, 2020.
+
+\bibitem[Liu et al.(2024)]{lostmiddle}
+N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua,
+F. Petroni, P. Liang. \emph{Lost in the Middle: How Language Models Use Long
+Contexts}. TACL, 2024. arXiv:2307.03172.
+
+\bibitem[Malkov \& Yashunin(2020)]{hnsw}
+Y. A. Malkov, D. A. Yashunin. \emph{Efficient and Robust
+Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World
+Graphs}. IEEE TPAMI, 2020. arXiv:1603.09320.
+
+\bibitem[Maynez et al.(2020)]{maynez2020}
+J. Maynez, S. Narayan, B. Bohnet, R. McDonald. \emph{On Faithfulness and Factuality in Abstractive Summarization}. ACL, 2020.
+
+\bibitem[Ollama(n.d.)]{ollama}
+Ollama local model runner. \url{https://ollama.com}.
+
+\bibitem[OpenRouter API(n.d.)]{openrouter}
+OpenRouter API documentation. \url{https://openrouter.ai}.
+
+\bibitem[Pyrogram MTProto(n.d.)]{pyrogram}
+Pyrogram MTProto client for Python.
 \url{https://pyrogram.org}.
-\bibitem{ptb} python-telegram-bot. \url{https://python-telegram-bot.org}.
-\bibitem{lewis2020} P. Lewis et al. \emph{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}. NeurIPS, 2020.
-\bibitem{karpukhin2020} V. Karpukhin et al. \emph{Dense Passage Retrieval for Open-Domain Question Answering}. EMNLP, 2020.
-\bibitem{ji2023} Z. Ji et al. \emph{Survey of Hallucination in Natural Language Generation}. ACM Computing Surveys 55(12), 2023.
-\bibitem{maynez2020} J. Maynez, S. Narayan, B. Bohnet, R. McDonald. \emph{On Faithfulness and Factuality in Abstractive Summarization}. ACL, 2020.
-\bibitem{zheng2023} L. Zheng et al. \emph{Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena}. NeurIPS, 2023.
+
+\bibitem[python-telegram-bot(n.d.)]{ptb}
+python-telegram-bot. \url{https://python-telegram-bot.org}.
+
+\bibitem[Qdrant(n.d.)]{qdrant}
+Qdrant vector database documentation. \url{https://qdrant.tech}.
+
+\bibitem[Yan et al.(2024)]{crag}
+S.-Q. Yan, J.-C. Gu, Y. Zhu, Z.-H. Ling. \emph{Corrective
+Retrieval Augmented Generation}. arXiv:2401.15884, 2024.
+
+\bibitem[Su et al.(2025)]{parametric}
+W. Su et al. \emph{Parametric Retrieval Augmented
+Generation}. arXiv:2501.15915, 2025.
+
+\bibitem[Telegram Messenger(n.d.)]{telegram}
+Telegram Messenger. \url{https://telegram.org}.
+
+\bibitem[Wilson(1927)]{wilson1927}
+E. B. Wilson. \emph{Probable Inference, the Law of Succession, and Statistical Inference}. Journal of the American Statistical Association 22(158), 209--212, 1927.
+
+\bibitem[Zheng et al.(2023)]{zheng2023}
+L. Zheng et al. \emph{Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena}. NeurIPS, 2023.
 \end{thebibliography}
 
 \end{document}

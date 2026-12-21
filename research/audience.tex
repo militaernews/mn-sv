@@ -30,7 +30,14 @@ morning of 14 December, still holding 55.0\% of recorded backfill posts);
 invite-only channels are invisible by construction; and image coverage
 extends to two channels. The reporting rule that spans both halves is
 simple: every claimed number -- subscribers, catalogue size, reactions --
-needs its observed denominator stated next to it.
+needs its observed denominator stated next to it. The paper also proves what
+the denominators can bear: the view ratio is a share only under a counting
+assumption, the cohort filter can only shrink the measured gap, the log--log
+slope of views on subscribers predicts the flat ratio, Gini has a ceiling and
+does not determine the top share, and the 90/9/1 rule is not identifiable
+from an archive that cannot see lurkers. A replication on 21 December 2026
+finds the backfill complete (856 of 856) and the participation shares
+unchanged (top 1\% at 62.8\%).
 \end{MNAbstract}
 
 \MNKeywords{Telegram, audience measurement, subscriber counts, participation
@@ -122,6 +129,114 @@ snapshots, 31 crawl runs and 13 days of daily counters (1--13 December),
 854 backfill records, 873 channel profiles, and the media archive's
 sightings. Where a figure moved between the audit window and the morning
 of 14 December, both values are stated with their dates.
+
+\section{A formal reading of the audience numbers}
+\label{sec:audience-formal}
+
+The estimates in this paper are medians of ratios, computed on a filtered
+cohort. Both choices are defensible and both have consequences that can be
+stated exactly.
+
+\subsection{What a view ratio can be}
+
+\begin{definition}
+For a channel $c$ with $S_c$ subscribers and median 24-hour views $V_c$ per
+post, the \emph{view ratio} is $R_c=V_c/S_c$.
+\end{definition}
+
+\begin{proposition}[The view ratio is a share only under a counting assumption]
+\label{prop:viewratio}
+Assume a view counts a distinct user who displayed the post. Then for every
+post $V\le A\le S$, where $A$ is the number of distinct subscribers who saw
+it, so $R_c\le A/S\le1$: the ratio is a lower bound on the share of
+subscribers reached by a typical post. If a view is an impression rather than
+a user, $V$ can exceed $S$ and $R_c$ is not a share of anything.
+\end{proposition}
+
+\begin{proof}
+Each viewer is a user and each user is at most one subscriber (for a public
+channel, viewers may also be non-subscribers, which only makes $A$ larger);
+hence the chain of inequalities. The counter-case is a user who views the
+same post twice.
+\end{proof}
+
+\begin{remark}
+The paper's language -- ``reaches 9.6\% of its subscribers'' -- is the first
+reading. Telegram does not document its counter precisely enough to settle
+which one is true, which is why the ratio should be quoted with its
+interpretation and never as a probability that a subscriber read the post.
+\end{remark}
+
+\begin{proposition}[Filtering on non-zero views biases the gap downward]
+\label{prop:selection}
+The cohort keeps only channels with a non-zero median 24-hour view count.
+For a fixed denominator, conditioning on $V>0$ makes the ratio stochastically larger: $\Pr[V/S>t\mid V>0]\ge\Pr[V/S>t]$, with strict inequality for $t>0$ when $\Pr[V=0]>0$. The reported share of channels below any threshold is therefore a \emph{lower} bound on the share in the unfiltered catalogue.
+\end{proposition}
+
+\begin{proof}
+For $V\ge0$, $V\mid V>0$ first-order stochastically dominates $V$, and dividing by the fixed positive $S$ preserves the order.
+\end{proof}
+
+\begin{remark}
+This is the one place where the paper's careful filters work against its own headline: channels with zero views are exactly the most extreme zombie-audience candidates, and they are excluded before counting. The 24.3\% below a 5\% view ratio is thus a floor, not an estimate.
+\end{remark}
+
+\begin{proposition}[The log--log slope predicts the flat ratio]
+\label{prop:slope}
+Suppose $\log V=\beta\log S+\varepsilon$ with $\varepsilon$ independent of $S$. Then $\log R=(\beta-1)\log S+\varepsilon$. At $\beta=1$ the ratio is independent of channel size; at $\beta=1.02$ (the reported estimate, interval $[0.97,1.06]$) it grows by a factor $e^{0.02\,\Delta\log S}$ across a size range, which over the observed five decades is about 12\% -- smaller than the interquartile spread of $R$ itself.
+\end{proposition}
+
+\begin{proof}
+Subtract $\log S$ from both sides; independence of $\varepsilon$ gives the rest.
+\end{proof}
+
+\subsection{Participation inequality}
+
+For message counts $x_1\ge x_2\ge\cdots\ge x_n>0$ with $\sum x_i=T$, the Gini
+coefficient is
+\[
+  G = \frac{2\sum_{i=1}^{n} i\,x_i}{n\,T} - \frac{n+1}{n},
+\]
+and the Lorenz curve is $L(p)=\sum_{i\le \lfloor pn\rfloor} x_i/T$.
+
+\begin{proposition}[Gini has a ceiling and does not determine the top share]
+\label{prop:gini}
+$0\le G\le (n-1)/n$, with equality when one author holds everything. For
+$n=2{,}141$ the ceiling is $0.9995$, so the reported $0.933$ is about 93\% of
+it. Two distributions can have the same Gini and different top-1\% shares.
+\end{proposition}
+
+\begin{proof}
+The standard formula is the area between the Lorenz curve and the diagonal, times two; the Lorenz curve lies in $[0,1]^2$ and the maximal area is attained by the extreme curve $L(p)=0$ for $p<1$, which gives $(n-1)/n$ for $n$ discrete units. For the last claim, move mass between a large author and a middle one while compensating at the bottom: the Lorenz area can be held constant while the top share changes.
+\end{proof}
+
+\begin{remark}
+The paper quotes the top shares and the Gini together, which is the right habit: the top shares are what a reader interprets, the Gini is a compact summary, and neither implies the other. A bootstrap interval over authors (resampling authors, not messages) would be the honest error bar for both; the archive makes it cheap and the paper does not report it.
+\end{remark}
+
+\begin{proposition}[The 90/9/1 rule is not identifiable from the archive]
+\label{prop:lurkers}
+Let $N$ be the group's membership and $A$ the authors observed. The archive identifies $A$ and the message counts, but not $N$; the lurker share $1-A/N$ therefore ranges over $[0,1-A/N_{\max}]$ for any assumed $N_{\max}$. Testing the rule requires a membership count the platform does not expose in the archive.
+\end{proposition}
+
+\begin{proof}
+$N\ge A$ and $N$ does not appear in any archived field; the share is a function of $N$ alone once $A$ is fixed.
+\end{proof}
+
+\begin{remark}
+This is why the paper says it tests the rule's contribution side only. The right statement is conditional: \emph{if} MNChat has the usual lurker majority, then the contributing side is far steeper than 9/1; the archive proves the second clause and assumes the first.
+\end{remark}
+
+\subsection{The collection as a sample}
+
+The catalogue is not a probability sample of Telegram channels, so the
+Horvitz-Thompson estimator that would justify a population total,
+$\widehat N=\sum_{i\in\mathcal S}1/\pi_i$ with known inclusion probabilities
+$\pi_i$~\cite{horvitz1952}, has no usable $\pi_i$ here. Every coverage
+number in this paper is a census of the catalogue, and every claim about
+Telegram beyond it is an assumption. That is not a defect of the paper but of
+the design, and it is worth naming once rather than rediscovering per
+section.
 
 \section{How much of the audience shows up?}
 
@@ -331,6 +446,14 @@ silent majority is, in miniature, the theme of the next three sections:
 the most important denominator is often the one the platform does not
 record at all.
 
+\paragraph{Replication on 21 December 2026.} The archive then held 89{,}517
+messages from 2{,}142 authors; over the last 90 days, 80{,}469 messages from
+1{,}927 authors. The concentration replicates on the extended window: the top
+1\% of authors wrote 62.8\% of the messages, the top 10\% wrote 92.9\%, the
+median author wrote 2 messages, and 1{,}597 of the 1{,}927 authors wrote fewer
+than ten. The archive's participation side is stable to a tenth of a point
+eight days later.
+
 \section{The catalogue is also a claimed number}
 
 Turn the same lens on the collection itself. The catalogue holds 885
@@ -436,6 +559,21 @@ observed span per channel (first to last stored post) is 1.75 years, with
 a 90th percentile of 4.8 years, so even complete-looking channels rarely
 offer the decade of history their subscriber counts imply.
 
+\paragraph{Five days later.} On 21 December 2026 the picture has changed in
+one decisive respect: the backfill is complete -- 856 of 856 channels done,
+none pending, no errors -- and the corpus has grown from 9.85 to 13.92
+million post texts and from 11.1 to 15.88 million engagement readings. The
+incompleteness this section describes was real and has since been repaired.
+What has not changed is the lesson: the 24-hour reading exists for 42.1\% of
+the last 30 days' engagement rows and none of the older ones, so long-run
+engagement is still lifetime counts only; the editorial metadata is still
+nearly empty (language for 1 source, category for 8, reliability for none);
+and the funnel persists at a slightly larger scale (892 catalogued sources,
+111 active, 327 collected for statistics, 880 profiled). Subscriber history
+is now recorded daily -- 15{,}035 rows over 884 channels from 1 to 20
+December -- which turns the stock-versus-flow argument from a snapshot
+interpretation into something that can be measured over time.
+
 The wanted flags cut across dormancy in a way that shows the collector
 working as intended: of the 29 sources that never yielded a post, 8 are
 currently wanted (being joined or awaited); of the 93 sources silent for
@@ -497,6 +635,22 @@ the 24-hour window is the cleanest available but still a proxy. Third, the
 channel sample is the set of channels Newsmix can observe; invite-only and
 unlisted channels are absent, and their audiences may behave differently.
 
+A fourth group of limits is statistical, and the usual checklist is worth
+walking once. \emph{Construct}: a view is not a reader -- the share
+interpretation needs an assumption the platform does not document
+(Proposition~\ref{prop:viewratio}) -- a reaction is not an opinion, and a
+forward is not an endorsement. \emph{Internal}: the cohort is selected on the
+outcome, so the gap measures are floors (Proposition~\ref{prop:selection});
+the filed-group contrasts are confounded with curation, as the paper itself
+says; and a 30-day window is short against the years over which subscribers
+accumulate. \emph{External}: the panel is a curated, public, joinable subset
+of Telegram news, and one discussion group is not online communities in
+general. \emph{Statistical}: medians of per-channel ratios give a
+1{,}000-subscriber channel the same weight as a million-subscriber one, the
+Gini and the top shares are reported without intervals, and the four
+filed-group comparisons already use a multiple-testing correction -- the
+right reflex, and one the other tables should share.
+
 None of this rescues the subscriber count as a reach measure. The correct
 reading of a channel with a million subscribers and a 3\% view ratio is
 not ``nobody is listening'' but ``about 30{,}000 people see a typical
@@ -557,22 +711,25 @@ of its most active fractions -- first of the readers, then of the writers --
 measured over the joinable, public, backfilled subset of Telegram news.
 
 \begin{thebibliography}{9}
+\bibitem[Horvitz \& Thompson(1952)]{horvitz1952}
+Horvitz, D. G.\ \& Thompson, D. J.\ (1952).
+A generalization of sampling without replacement from a finite universe.
+\emph{Journal of the American Statistical Association}, 47(260), 663--685.
 
-\bibitem{lazer2014}
+\bibitem[Lazer \& Vespignani(2014)]{lazer2014}
 Lazer, D., Kennedy, R., King, G.\ \& Vespignani, A.\ (2014).
 The parable of Google Flu: Traps in big data analysis.
 \emph{Science}, 343(6176), 1203--1205.
 
-\bibitem{ruths2014}
-Ruths, D.\ \& Pfeffer, J.\ (2014).
-Social media for large studies of behavior.
-\emph{Annual Review of Sociology}, 40, 47--66.
-
-\bibitem{nielsen2006}
+\bibitem[Nielsen(2006)]{nielsen2006}
 Nielsen, J.\ (2006).
 Participation inequality: The 90-9-1 rule for social features.
 \emph{Nielsen Norman Group}, 8 October 2006.
 
+\bibitem[Ruths \& Pfeffer(2014)]{ruths2014}
+Ruths, D.\ \& Pfeffer, J.\ (2014).
+Social media for large studies of behavior.
+\emph{Annual Review of Sociology}, 40, 47--66.
 \end{thebibliography}
 
 \end{document}

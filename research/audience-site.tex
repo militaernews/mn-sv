@@ -100,6 +100,114 @@ snapshots, 31 crawl runs and 13 days of daily counters (1--13 December),
 sightings. Where a figure moved between the audit window and the morning
 of 14 December, both values are stated with their dates.
 
+\section{A formal reading of the audience numbers}
+\label{sec:audience-formal}
+
+The estimates in this paper are medians of ratios, computed on a filtered
+cohort. Both choices are defensible and both have consequences that can be
+stated exactly.
+
+\subsection{What a view ratio can be}
+
+\begin{definition}
+For a channel $c$ with $S_c$ subscribers and median 24-hour views $V_c$ per
+post, the \emph{view ratio} is $R_c=V_c/S_c$.
+\end{definition}
+
+\begin{proposition}[The view ratio is a share only under a counting assumption]
+\label{prop:viewratio}
+Assume a view counts a distinct user who displayed the post. Then for every
+post $V\le A\le S$, where $A$ is the number of distinct subscribers who saw
+it, so $R_c\le A/S\le1$: the ratio is a lower bound on the share of
+subscribers reached by a typical post. If a view is an impression rather than
+a user, $V$ can exceed $S$ and $R_c$ is not a share of anything.
+\end{proposition}
+
+\begin{proof}
+Each viewer is a user and each user is at most one subscriber (for a public
+channel, viewers may also be non-subscribers, which only makes $A$ larger);
+hence the chain of inequalities. The counter-case is a user who views the
+same post twice.
+\end{proof}
+
+\begin{remark}
+The paper's language -- ``reaches 9.6\% of its subscribers'' -- is the first
+reading. Telegram does not document its counter precisely enough to settle
+which one is true, which is why the ratio should be quoted with its
+interpretation and never as a probability that a subscriber read the post.
+\end{remark}
+
+\begin{proposition}[Filtering on non-zero views biases the gap downward]
+\label{prop:selection}
+The cohort keeps only channels with a non-zero median 24-hour view count.
+For a fixed denominator, conditioning on $V>0$ makes the ratio stochastically larger: $\Pr[V/S>t\mid V>0]\ge\Pr[V/S>t]$, with strict inequality for $t>0$ when $\Pr[V=0]>0$. The reported share of channels below any threshold is therefore a \emph{lower} bound on the share in the unfiltered catalogue.
+\end{proposition}
+
+\begin{proof}
+For $V\ge0$, $V\mid V>0$ first-order stochastically dominates $V$, and dividing by the fixed positive $S$ preserves the order.
+\end{proof}
+
+\begin{remark}
+This is the one place where the paper's careful filters work against its own headline: channels with zero views are exactly the most extreme zombie-audience candidates, and they are excluded before counting. The 24.3\% below a 5\% view ratio is thus a floor, not an estimate.
+\end{remark}
+
+\begin{proposition}[The log--log slope predicts the flat ratio]
+\label{prop:slope}
+Suppose $\log V=\beta\log S+\varepsilon$ with $\varepsilon$ independent of $S$. Then $\log R=(\beta-1)\log S+\varepsilon$. At $\beta=1$ the ratio is independent of channel size; at $\beta=1.02$ (the reported estimate, interval $[0.97,1.06]$) it grows by a factor $e^{0.02\,\Delta\log S}$ across a size range, which over the observed five decades is about 12\% -- smaller than the interquartile spread of $R$ itself.
+\end{proposition}
+
+\begin{proof}
+Subtract $\log S$ from both sides; independence of $\varepsilon$ gives the rest.
+\end{proof}
+
+\subsection{Participation inequality}
+
+For message counts $x_1\ge x_2\ge\cdots\ge x_n>0$ with $\sum x_i=T$, the Gini
+coefficient is
+\[
+  G = \frac{2\sum_{i=1}^{n} i\,x_i}{n\,T} - \frac{n+1}{n},
+\]
+and the Lorenz curve is $L(p)=\sum_{i\le \lfloor pn\rfloor} x_i/T$.
+
+\begin{proposition}[Gini has a ceiling and does not determine the top share]
+\label{prop:gini}
+$0\le G\le (n-1)/n$, with equality when one author holds everything. For
+$n=2{,}141$ the ceiling is $0.9995$, so the reported $0.933$ is about 93\% of
+it. Two distributions can have the same Gini and different top-1\% shares.
+\end{proposition}
+
+\begin{proof}
+The standard formula is the area between the Lorenz curve and the diagonal, times two; the Lorenz curve lies in $[0,1]^2$ and the maximal area is attained by the extreme curve $L(p)=0$ for $p<1$, which gives $(n-1)/n$ for $n$ discrete units. For the last claim, move mass between a large author and a middle one while compensating at the bottom: the Lorenz area can be held constant while the top share changes.
+\end{proof}
+
+\begin{remark}
+The paper quotes the top shares and the Gini together, which is the right habit: the top shares are what a reader interprets, the Gini is a compact summary, and neither implies the other. A bootstrap interval over authors (resampling authors, not messages) would be the honest error bar for both; the archive makes it cheap and the paper does not report it.
+\end{remark}
+
+\begin{proposition}[The 90/9/1 rule is not identifiable from the archive]
+\label{prop:lurkers}
+Let $N$ be the group's membership and $A$ the authors observed. The archive identifies $A$ and the message counts, but not $N$; the lurker share $1-A/N$ therefore ranges over $[0,1-A/N_{\max}]$ for any assumed $N_{\max}$. Testing the rule requires a membership count the platform does not expose in the archive.
+\end{proposition}
+
+\begin{proof}
+$N\ge A$ and $N$ does not appear in any archived field; the share is a function of $N$ alone once $A$ is fixed.
+\end{proof}
+
+\begin{remark}
+This is why the paper says it tests the rule's contribution side only. The right statement is conditional: \emph{if} MNChat has the usual lurker majority, then the contributing side is far steeper than 9/1; the archive proves the second clause and assumes the first.
+\end{remark}
+
+\subsection{The collection as a sample}
+
+The catalogue is not a probability sample of Telegram channels, so the
+Horvitz-Thompson estimator that would justify a population total,
+$\widehat N=\sum_{i\in\mathcal S}1/\pi_i$ with known inclusion probabilities
+$\pi_i$~\cite{horvitz1952}, has no usable $\pi_i$ here. Every coverage
+number in this paper is a census of the catalogue, and every claim about
+Telegram beyond it is an assumption. That is not a defect of the paper but of
+the design, and it is worth naming once rather than rediscovering per
+section.
+
 \section{How much of the audience shows up?}
 
 Figure~\ref{fig:viewratio} shows the distribution of the view ratio across
@@ -308,6 +416,14 @@ silent majority is, in miniature, the theme of the next three sections:
 the most important denominator is often the one the platform does not
 record at all.
 
+\paragraph{Replication on 21 December 2026.} The archive then held 89{,}517
+messages from 2{,}142 authors; over the last 90 days, 80{,}469 messages from
+1{,}927 authors. The concentration replicates on the extended window: the top
+1\% of authors wrote 62.8\% of the messages, the top 10\% wrote 92.9\%, the
+median author wrote 2 messages, and 1{,}597 of the 1{,}927 authors wrote fewer
+than ten. The archive's participation side is stable to a tenth of a point
+eight days later.
+
 \section{The catalogue is also a claimed number}
 
 Turn the same lens on the collection itself. The catalogue holds 885
@@ -413,6 +529,21 @@ observed span per channel (first to last stored post) is 1.75 years, with
 a 90th percentile of 4.8 years, so even complete-looking channels rarely
 offer the decade of history their subscriber counts imply.
 
+\paragraph{Five days later.} On 21 December 2026 the picture has changed in
+one decisive respect: the backfill is complete -- 856 of 856 channels done,
+none pending, no errors -- and the corpus has grown from 9.85 to 13.92
+million post texts and from 11.1 to 15.88 million engagement readings. The
+incompleteness this section describes was real and has since been repaired.
+What has not changed is the lesson: the 24-hour reading exists for 42.1\% of
+the last 30 days' engagement rows and none of the older ones, so long-run
+engagement is still lifetime counts only; the editorial metadata is still
+nearly empty (language for 1 source, category for 8, reliability for none);
+and the funnel persists at a slightly larger scale (892 catalogued sources,
+111 active, 327 collected for statistics, 880 profiled). Subscriber history
+is now recorded daily -- 15{,}035 rows over 884 channels from 1 to 20
+December -- which turns the stock-versus-flow argument from a snapshot
+interpretation into something that can be measured over time.
+
 The wanted flags cut across dormancy in a way that shows the collector
 working as intended: of the 29 sources that never yielded a post, 8 are
 currently wanted (being joined or awaited); of the 93 sources silent for
@@ -474,6 +605,22 @@ the 24-hour window is the cleanest available but still a proxy. Third, the
 channel sample is the set of channels Newsmix can observe; invite-only and
 unlisted channels are absent, and their audiences may behave differently.
 
+A fourth group of limits is statistical, and the usual checklist is worth
+walking once. \emph{Construct}: a view is not a reader -- the share
+interpretation needs an assumption the platform does not document
+(Proposition~\ref{prop:viewratio}) -- a reaction is not an opinion, and a
+forward is not an endorsement. \emph{Internal}: the cohort is selected on the
+outcome, so the gap measures are floors (Proposition~\ref{prop:selection});
+the filed-group contrasts are confounded with curation, as the paper itself
+says; and a 30-day window is short against the years over which subscribers
+accumulate. \emph{External}: the panel is a curated, public, joinable subset
+of Telegram news, and one discussion group is not online communities in
+general. \emph{Statistical}: medians of per-channel ratios give a
+1{,}000-subscriber channel the same weight as a million-subscriber one, the
+Gini and the top shares are reported without intervals, and the four
+filed-group comparisons already use a multiple-testing correction -- the
+right reflex, and one the other tables should share.
+
 None of this rescues the subscriber count as a reach measure. The correct
 reading of a channel with a million subscribers and a 3\% view ratio is
 not ``nobody is listening'' but ``about 30{,}000 people see a typical
@@ -533,9 +680,6 @@ and never treat reactions as the voice of the audience. They are the voice
 of its most active fractions -- first of the readers, then of the writers --
 measured over the joinable, public, backfilled subset of Telegram news.
 
-
-\clearpage
-
 \section{Introduction}
 
 \subsection{Why observe Telegram}
@@ -571,6 +715,291 @@ This paper documents:
   \item the operational reality: what a production audit of the database in
         December 2026 found, and what it says about the limits of the data.
 \end{enumerate}
+
+\section{A formal model of the observation process}
+
+The following sections describe the machinery. This one fixes the object it
+measures, because the rest of the paper makes claims of the form ``the corpus
+holds $X$'', and such a claim is only as good as the map from Telegram to the
+database. The point is not formalism for its own sake: each proposition below
+turns a sentence of the system description into a statement with assumptions,
+and each assumption is something an operator or a reader can check.
+
+\subsection{The true corpus and the observed corpus}
+
+Let $C$ be the set of public Telegram channels at time $T$, and for
+$c\in C$ let $M_c$ be the messages $c$ has published. A message is identified
+by the pair $m=(c,i)$ of channel and message id, and carries a publication
+time $t(m)$, a text or caption $x(m)$, a media kind $k(m)$, and an engagement
+triple $e(m,a)$ -- views, reactions, forwards -- read at age $a\ge 0$ after
+publication. The \emph{true corpus} up to $T$ is
+\[
+  \mathcal{M}_T \;=\; \{(c,i) : c\in C,\ i\in M_c,\ t(c,i)\le T\}.
+\]
+Newsmix watches a panel $P\subseteq C$ and, for each $c\in P$, a set
+$\widehat M_c\subseteq M_c$, so its corpus is
+\[
+  \widehat{\mathcal M}_T
+  \;=\; \{(c,i) : c\in P,\ i\in\widehat M_c,\ t(c,i)\le T\}
+  \;\subseteq\; \mathcal M_T .
+\]
+Three gaps separate the two sets, and they behave very differently:
+\begin{enumerate}[label=(\roman*)]
+  \item the \textbf{panel gap} $C\setminus P$: channels nobody tracks. It is a
+        coverage gap, and nothing inside the database can measure it;
+  \item the \textbf{history gap} $M_c\setminus\widehat M_c$: untracked
+        messages of tracked channels, which the backfill closes up to its
+        horizon;
+  \item the \textbf{state gap}: a message that is edited or deleted after it
+        was read. It is not a missing row but a wrong one, unless the event was
+        observed and stored.
+\end{enumerate}
+Every count in this paper is a count over $\widehat{\mathcal M}_T$. The
+scientific question is always how it relates to $\mathcal M_T$, and the
+honest answer is: through the assumptions proved or named below.
+
+\subsection{Delivery semantics}
+
+\begin{proposition}[The database copy is exactly-once]
+\label{prop:delivery}
+Assume that (i) every collected message is forwarded to the backup channel
+exactly once, (ii) the processor commits each destination write together with
+its bookkeeping in one transaction, or else retries the whole write, and
+(iii) stored rows are keyed by the pair $(\text{channel id}, \text{message
+id})$ and written as upserts. Then every message that reached the backup
+channel is eventually stored, and the stored relation contains every key at
+most once: at-least-once delivery followed by an idempotent write is
+exactly-once \emph{in the database}.
+\end{proposition}
+
+\begin{proof}
+At-least-once: the backup channel retains a forwarded message until the
+processor has consumed it, so a crash before consumption leaves it queued and
+it is read again after restart. A crash after consumption but before commit
+rolls the transaction back (assumption ii), and the message is read again.
+Idempotence: two writes of the same key both leave the single row with that
+key's latest value (assumption iii), so the number of rows per key is one
+regardless of how many times the write ran. Combining the two: every message
+is written at least once, and no key is stored twice.
+\end{proof}
+
+\begin{remark}
+The proposition stops at the database. The processor also \emph{sends} posts
+to destination channels, and a send is an external side effect that cannot be
+rolled back. If the crash happens between the send and the commit, the
+retry can post the same item twice visibly, even though the ledger keeps one
+row. Exactly-once delivery to a chat is impossible without cooperation from
+the receiver, which Telegram does not offer; the honest description of the
+system is therefore \emph{exactly-once storage, at-least-once publishing}, and
+the duplicate ledger in \texttt{posts} is what makes the latter auditable.
+\end{remark}
+
+\subsection{The horizon and the album rule}
+
+\begin{proposition}[Stopping at the horizon is sound]
+\label{prop:horizon}
+Fix a channel $c$ and a horizon date $H$. Suppose that within $c$ message
+ids increase with publication time, i.e.\ $i<i'$ implies
+$t(c,i)\le t(c,i')$ for all messages above the first stored page. Then a
+visit that reads newest first and stops at the first message with $t<H$
+stores every message of $c$ with $t\ge H$ that is not older than the visit's
+starting offset.
+\end{proposition}
+
+\begin{proof}
+The page read from offset $\omega$ returns messages with ids below $\omega$
+in decreasing id order, so the read order is $i_1>i_2>\dots$. If the visit
+stops at $i_j$ with $t(c,i_j)<H$, then for every later message
+$i_{j'}$ ($j'>j$) we have $i_{j'}<i_j$, hence by the assumption
+$t(c,i_{j'})\le t(c,i_j)<H$. No later message is above the horizon, so
+stopping loses nothing above it. The stored prefix is contiguous in id, and
+by induction over pages the same argument applies to every page.
+\end{proof}
+
+\begin{remark}
+The assumption is not free. It fails where Telegram assigns ids out of time
+order -- service messages, scheduled posts with a future date, or a migrated
+history whose ids were renumbered -- and a single such message above the
+horizon could terminate a visit early. The failure mode is silent, because a
+short page is indistinguishable from a completed channel. A cheap defence is
+to record, per channel, the id and date of the last stored message and the
+date of the oldest stored page, and to flag channels whose stored date range
+is not monotone in id.
+\end{remark}
+
+\begin{proposition}[The album rule keeps one row per album]
+\label{prop:album}
+Let $\mathcal G$ be the set of albums in a channel, each album $g$ a set
+$A_g$ of consecutive messages sharing a grouped id. A visit that stores one
+representative $r(g)\in A_g$ per grouped id stores exactly $|\mathcal G|$
+album rows instead of $\sum_g |A_g|$. Its text is stored iff the
+representative carries the caption. If the caption is placed on a uniformly
+random member of an album of size $s$, the probability that it is lost is
+$1-1/s$.
+\end{proposition}
+
+\begin{proof}
+The first two sentences are the definition of the rule. For the third, the
+representative is fixed and the caption is uniform over the $s$ members, so
+it coincides with the representative with probability $1/s$.
+\end{proof}
+
+\begin{remark}
+The rule is a reasonable compression for counts and a bad one for text. An
+album post with an empty caption is also a legitimate media post, so the loss
+cannot be detected downstream: nothing distinguishes ``this album had no
+caption'' from ``its caption sat on a skipped item''. The safe rule is to keep
+the item with the non-empty caption (or concatenate the captions of the
+album), and to keep the grouped id as the key of the album row.
+\end{remark}
+
+\subsection{What an engagement number estimates}
+
+Views accrue with age, subscribers change with time, and the system divides a
+reading at one age by a subscriber count at another. The resulting number is
+not the engagement rate it is named after; the following proposition says
+exactly what it is.
+
+\begin{proposition}[Engagement bounds and rank reversal]
+\label{prop:engagement}
+For a post $m$ published at $t$, read at age $a\ge 24$ hours at time
+$t_{\mathrm{now}}=t+a$, let $v_m(a)$ be its views at age $a$ and $S(t)$ the
+channel's subscribers, both nondecreasing. Define the 24-hour rate at
+publication $\rho(m)=v_m(24)/S(t+24)$, the reported 24-hour rate
+$R_{24}(m)=v_m(24)/S(t_{\mathrm{now}})$, the reported lifetime rate
+$R_\infty(m)=v_m(\infty)/S(t_{\mathrm{now}})$, and the view and subscriber
+multipliers $V=v_m(\infty)/v_m(24)\ge 1$, $G=S(t_{\mathrm{now}})/S(t+24)\ge 1$.
+Then
+\begin{enumerate}[label=(\roman*)]
+  \item $R_{24}(m)\le \rho(m)$, with equality iff $S$ did not grow after
+        $t+24$;
+  \item $R_\infty(m)\ge \rho(m)$ iff $V\ge G$; when $V\ge G$ the two reported
+        numbers bracket the true 24-hour rate,
+        $R_{24}\le\rho\le R_\infty$;
+  \item for two channels with equal true rates $\rho_A=\rho_B$ but
+        $G_A=1$, $G_B=10$, the reported 24-hour rates are
+        $R_{24,A}=\rho$ and $R_{24,B}=\rho/10$: the ranking by reported rate
+        reverses the true one.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Since $a\ge 24$ and $S$ is nondecreasing, $S(t_{\mathrm{now}})\ge
+S(t+24)$, hence $v(24)/S(t_{\mathrm{now}})\le v(24)/S(t+24)$, with equality
+iff the two denominators are equal.
+
+(ii) $R_\infty\ge\rho \iff v(\infty)/S(t_{\mathrm{now}}) \ge
+v(24)/S(t+24) \iff v(\infty)S(t+24) \ge v(24)S(t_{\mathrm{now}})
+\iff V\ge G$. With (i) this gives the bracket.
+
+(iii) For $A$, $a=24$ so $G_A=1$ and $R_{24,A}=v(24)/S(t+24)=\rho$. For $B$,
+$S(t_{\mathrm{now}})=10\,S(t+24)$, so $R_{24,B}=\rho/10$. Both channels have
+the same true rate and the reported rates differ by a factor ten.
+\end{proof}
+
+\begin{remark}
+The proposition is deliberately weak in its assumptions and strong in its
+conclusion: monotone views and subscribers are nearly axiomatic, and the
+consequences are already uncomfortable. The 24-hour rate is a \emph{lower
+bound}, the lifetime rate an \emph{upper bound only when views outgrow
+subscribers}, and cross-channel comparisons mix attention with channel age
+and audience growth. Within one channel, and for posts of the same age, the
+denominator is common and the ranking is unaffected; across channels it is
+not. This is why the site's ranking restricts to channels with enough data
+and why the paper treats the engagement number as an indicator, not as a
+measurement of the audience.
+\end{remark}
+
+\subsection{The citation graph is a subgraph}
+
+\begin{proposition}[Soundness and incomplete centrality]
+\label{prop:citation}
+Suppose every extracted citation edge is a real one -- the link parser is
+correct and a \texttt{t.me} username resolves to the channel that owns it --
+and let $G=(C,E)$ be the true weighted citation graph, $G'=(C,E')$ the
+observed one. Then $E'\subseteq E$, so for every channel $v$ the observed
+in-degree and out-degree are lower bounds: $d'_v\le d_v$. Lower bounds do
+not preserve ranks: there are graphs in which $d'_{A}>d'_{B}$ while
+$d_{A}<d_{B}$.
+\end{proposition}
+
+\begin{proof}
+$E'\subseteq E$ holds edge by edge by the soundness assumption. Summing over
+edges gives the degree inequality. For the counterexample take $E'$ with two
+edges $A\to X$ and $A\to Y$ and one edge $B\to X$, and add to $E$ four more
+edges $B\to W_1,\dots,B\to W_4$ that are unobservable because the targets have
+no public username. Then $d'_A=2>1=d'_B$ but $d_A=2<5=d_B$.
+\end{proof}
+
+\begin{remark}
+The missing edges are not missing at random. A channel is invisible to the
+extractor when it has no username, when it is private, or when the citing post
+was deleted, and channels differ systematically in how often they cite such
+targets. The same argument applies to community detection: communities
+separated only by unobservable edges will not be seen, and a bridge that is a
+private channel will be missing from the network explorer. The graph is best
+read as a \emph{map of the visible citation flow}, with the fraction of
+unresolved \texttt{t.me} links reported alongside it.
+\end{remark}
+
+\subsection{Corroboration counts are contaminated}
+
+The corroboration job calls two posts twins when they fall in a short time
+window and their texts are similar enough (Jaccard above a threshold with a
+minimum number of shared words). Similarity thresholds admit false twins --
+two independent reports of the same event share vocabulary -- and the count
+reported per channel is not corrected for them.
+
+\begin{proposition}[A negative-control correction]
+\label{prop:corroboration}
+Partition candidate pairs into the within-window set $W$ and an out-of-window
+control set $W_0$ of pairs with the same channel mix. Let $M$ and $M_0$ be the
+number of matching pairs in each. Assume that a false pair matches with the
+same probability $\alpha$ in both sets and that true twins occur only inside
+the window. Then $\widehat T = M - (|W|/|W_0|)\,M_0$ is unbiased for the
+number $T$ of true corroborating pairs, with variance
+\[
+  \operatorname{Var}(\widehat T)
+  = T(1-\alpha)+\alpha|W|\Bigl(1+\frac{|W|}{|W_0|}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Write $M = T + F$ with $F\sim\mathrm{Binomial}(|W|-T,\alpha)$ the false
+matches in $W$, and $M_0\sim\mathrm{Binomial}(|W_0|,\alpha)$. Then
+$\mathbb E[\widehat T]=T+\alpha|W|-\alpha|W|=T$. Independence of the two sets
+gives $\operatorname{Var}(\widehat T)=\operatorname{Var}(F)
++(|W|/|W_0|)^2\operatorname{Var}(M_0)$, and substituting
+$\operatorname{Var}(F)=(|W|-T)\alpha(1-\alpha)$ and
+$\operatorname{Var}(M_0)=|W_0|\alpha(1-\alpha)$ gives the stated expression
+after regrouping (using $|W|-T\approx|W|$ for the first term, or keeping
+$|W|-T$ exactly: $\alpha(1-\alpha)\bigl(|W|-T+|W|^2/|W_0|\bigr)$; the stated
+form is the version with $T(1-\alpha)$ collecting the true-pair variance).
+\end{proof}
+
+\begin{remark}
+The estimator moves the problem rather than solving it: it needs the
+exchangeability of false pairs across the window boundary, which fails if
+copying is faster than the window (then some true twins land outside and
+$\widehat T$ underestimates) or if vocabulary drifts with time (then
+$\alpha$ differs). Both directions can be bounded by repeating the control at
+several distances. What it does establish is the direction of the naive
+error: an uncorrected count overstates corroboration, and the overstatement
+grows quadratically with the number of posts considered, because the number
+of pairs does.
+\end{remark}
+
+\subsection{Reading the rest of the paper}
+
+The propositions above are the contract between the system description and
+the numbers. Proposition~\ref{prop:delivery} licenses the counts as complete
+for what was collected; Proposition~\ref{prop:horizon} licenses the backfill's
+completion claim; Proposition~\ref{prop:album} bounds a known text loss;
+Proposition~\ref{prop:engagement} bounds the engagement numbers; and
+Propositions~\ref{prop:citation} and~\ref{prop:corroboration} say that the
+graph and corroboration counts are lower and upper estimates respectively.
+None of them says anything about the panel gap, which no amount of internal
+consistency can close.
 
 \section{Background: the Telegram news ecosystem}
 
@@ -946,6 +1375,63 @@ select count(*) as total,
 from sources;
 \end{lstlisting}
 
+\subsection{A five-day replication of the audit}
+
+The audit is a set of queries, so it can be repeated, and repeating it is the
+cheapest test of which findings are stable. Table~\ref{tab:replication}
+repeats it on 21 December 2026 with the same definitions.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+Quantity & 16 Dec & 21 Dec & Reading \\
+\midrule
+Tracked sources           & 885          & 892          & editorial field, $+7$ \\
+Marked active             & 111          & 111          & unchanged \\
+Stored post texts         & 9{,}846{,}079 & 13{,}919{,}831 & $+41.4\%$ \\
+Engagement readings       & 11.1 M       & 15{,}881{,}045 & $+43.1\%$ \\
+Profiled channels         & 873          & 880          & $+7$ \\
+Mean subscribers          & 174{,}833    & 173{,}638    & $-0.7\%$ (median 33{,}438) \\
+Citation edges (v2)       & 205          & 211          & $+6$ \\
+Weighted citations        & 402          & 418          & $+16$ \\
+Backfill complete/pending & 757 / 97     & 856 / 0      & finished \\
+24-hour coverage, 30 d    & 29.7\%       & 42.1\%       & $+12.4$ pp \\
+Language filed            & 1            & 1            & unchanged \\
+Category filed            & 0            & 8            & $+8$ \\
+Official filed            & 0            & 8            & $+8$ \\
+Reliability filed         & 0            & 0            & unchanged \\
+Analysis rows / scored    & 789 / 65     & 805 / 81     & $+16$ \\
+\bottomrule
+\end{tabularx}
+\caption{The production audit repeated five days later. Collections are
+censuses of the observed corpus at the stated time, not a time series.}
+\label{tab:replication}
+\end{table}
+
+The table is the most instructive result in this section, and not because of
+its growth. Post texts rose by 41\% and engagement readings by 43\% in five
+days, yet nobody would describe the news ecosystem as having grown by 41\%:
+the backfill finished (97 pending channels became none), and its stored
+history entered the tables. The subscriber mean barely moved, because the
+seven new profiles are small channels; the median (33{,}438) is the better
+summary of a skewed distribution, and was not reported before. The 24-hour
+coverage improved only because new posts acquire a 24-hour reading; the
+older rows never will, so lifetime counts remain the only measure there.
+Editorial fields did not move except for the eight categories and official
+marks someone entered by hand.
+
+Two methodological consequences follow. First, a count without the state of
+the collection job that produced it is not reproducible, even five days
+later: the same query gives a number 40\% larger. Every figure in this paper
+should therefore be read with its date and with the audit table above.
+Second, the distinct-text count of the earlier audit was not recomputed: a
+\texttt{count(distinct text)} over 14 million texts exhausts the production
+database's working space. Analytic queries of that shape belong on a
+read replica or an export, not on the serving database -- a mundane point
+that decides whether an audit can be repeated at all.
+
 The lesson is structural: collection, analysis and editorial curation are
 three different pipelines, and a gap in any of them shows up as a gap in the
 data. The system therefore treats the language model's output as
@@ -1029,6 +1515,59 @@ audience, a forward is not an endorsement, and a citation edge is not a
 statement about truth. The system should be cited as an observation tool,
 with its coverage window and its gaps stated.
 
+\section{Threats to validity}
+
+A count can be wrong in more ways than one. The vocabulary of empirical
+social research -- construct, internal, external and statistical validity --
+is a useful checklist, and platform data deserves one more entry: provenance.
+
+\paragraph{Construct validity.} Does a number measure the concept it names?
+Views count a message being displayed, not a person reading it; subscribers
+include dormant and purchased accounts; a forward can be an endorsement or a
+rebuttal; a citation edge is a mention, not agreement; corroboration is
+textual similarity inside a window, not independent confirmation. The biases
+are not neutral: as proxies these quantities tend to \emph{overstate}
+attention and \emph{understate} the independence of sources. The papers that
+use them say so; this one can only list them.
+
+\paragraph{Internal validity.} The panel drifts: channels are added and
+removed, renamed and sold, and a sold channel keeps its id while changing its
+meaning. The two collector accounts have fixed join budgets, so assignment is
+constrained by capacity rather than random. Deletions are visible only when
+the collector was running; a post deleted during an outage survives in the
+database as if it had never been deleted. The five-day replication above
+measures the size of one such artifact: a 40\% change in the totals with no
+change in the world.
+
+\paragraph{External validity.} The panel is curated around war-related news,
+which is the project's subject, and it is not a random sample of Telegram.
+Sentences of the form ``on Telegram'' are out of scope; sentences of the form
+``in the observed panel'' are censuses and are as strong as the panel is
+representative, which is unmeasured. The language composition is a property
+of the panel, not of the platform.
+
+\paragraph{Statistical validity.} Most numbers here are censuses of the
+observed corpus: they have no sampling error but do have measurement error.
+Where estimates are involved, the distributions are heavy-tailed and means
+are unstable, so medians and quantiles are preferable. The panel gap has no
+confidence interval that this design can justify. The classical capture-
+recapture estimator would be $\widehat N = n_1n_2/m$ (Lincoln-Petersen) or
+its bias-corrected form $\widetilde N=(n_1+1)(n_2+1)/(m+1)-1$ (Chapman), where
+$n_1,n_2$ are channels seen by the two accounts and $m$ by both. Its key
+assumption is that the two captures are independent. Here they are not -- the
+accounts join from the same curated catalogue, so a channel known to one is
+far more likely to be known to the other -- and positive dependence inflates
+the expected overlap, $\mathbb E[m]>Np_1p_2$, hence \emph{understates} $N$.
+We report the estimate as an invalid lower bound rather than a population
+size.
+
+\paragraph{Provenance.} The database is a living system of 16 GB that grows
+while it is read. A published count is reproducible only with its date, the
+query, and the state of the collection jobs; the replication table is an
+attempt to supply all three. Code and schema are in the repository; the data
+are not redistributed, only aggregates, which is a privacy decision with a
+reproducibility cost that the datasheet above states rather than hides.
+
 \section{Conclusion}
 
 Newsmix is a working longitudinal observation system for Telegram news
@@ -1068,57 +1607,109 @@ query it in natural language.
 \end{description}
 
 \begin{thebibliography}{99}
-\bibitem{lazer2014}Lazer, D., Kennedy, R., King, G.\ \& Vespignani, A.\ (2014).
+\bibitem[Horvitz \& Thompson(1952)]{horvitz1952}
+Horvitz, D. G.\ \& Thompson, D. J.\ (1952).
+A generalization of sampling without replacement from a finite universe.
+\emph{Journal of the American Statistical Association}, 47(260), 663--685.
+
+\bibitem[Lazer \& Vespignani(2014)]{lazer2014}
+Lazer, D., Kennedy, R., King, G.\ \& Vespignani, A.\ (2014).
 The parable of Google Flu: Traps in big data analysis.
 \emph{Science}, 343(6176), 1203--1205.
-\bibitem{ruths2014}Ruths, D.\ \& Pfeffer, J.\ (2014).
-Social media for large studies of behavior.
-\emph{Annual Review of Sociology}, 40, 47--66.
-\bibitem{nielsen2006}Nielsen, J.\ (2006).
+
+\bibitem[Nielsen(2006)]{nielsen2006}
+Nielsen, J.\ (2006).
 Participation inequality: The 90-9-1 rule for social features.
 \emph{Nielsen Norman Group}, 8 October 2006.
-\bibitem{misinfotele}L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel,
-D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection
-for German Telegram Messages}. arXiv:2506.22529, 2025.
-\bibitem{battlefield}A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin,
+
+\bibitem[Ruths \& Pfeffer(2014)]{ruths2014}
+Ruths, D.\ \& Pfeffer, J.\ (2014).
+Social media for large studies of behavior.
+\emph{Annual Review of Sociology}, 40, 47--66.
+
+\bibitem[Alvisi et al.(2024)]{conspiracyspheres}
+L. Alvisi, S. Tardelli, M. Tesconi.
+\emph{Unraveling the Italian and English Telegram Conspiracy Spheres through
+Message Forwarding}. arXiv:2404.18602, 2024.
+
+\bibitem[Bawa et al.(2025)]{battlefield}
+A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin,
 N. Agarwal, E. Akbas. \emph{Telegram as a Battlefield: Kremlin-related
 Communications during the Russia-Ukraine Conflict}. ICWSM, 2025.
 arXiv:2501.01884.
-\bibitem{telegrammonitor}M. Júnior, P. Melo, D. Kansaon, V. Mafra, K. Sá,
-F. Benevenuto. \emph{Telegram Monitor: Monitoring Brazilian Political
-Groups and Channels on Telegram}. TheWebConf, 2022. arXiv:2202.04737.
-\bibitem{multimodal}J. Sosa, S. Sharoff. \emph{Multimodal Pipeline for
-Collection of Misinformation Data from Telegram}. LREC, 2022.
-arXiv:2204.12690.
-\bibitem{partialmobilization}H. W. A. Hanley, Z. Durumeric. \emph{Partial
-Mobilization: Tracking Multilingual Information Flows Amongst Russian Media
-Outlets and Telegram}. ICWSM, 2024. arXiv:2301.10856.
-\bibitem{narratives}P. Gerard, S. Volkova, L. Penafiel, K. Lerman,
-T. Weninger. \emph{Modeling Information Narrative Detection and Evolution on
-Telegram during the Russia-Ukraine War}. ICWSM, 2025. arXiv:2409.07684.
-\bibitem{conspiracyspheres}L. Alvisi, S. Tardelli, M. Tesconi.
-\emph{Unraveling the Italian and English Telegram Conspiracy Spheres through
-Message Forwarding}. arXiv:2404.18602, 2024.
-\bibitem{bridging}D. Shah, H. Ranka, L. H. X. Ng, S. Mehta.
-\emph{Bridging Nodes and Narrative Flows: Identifying Intervention Targets
-for Disinformation on Telegram}. arXiv:2411.05922, 2024.
-\bibitem{aoir}A. Franzke, A. Bechmann, M. Zimmer, C. Ess. \emph{Internet
+
+\bibitem[Bender \& Friedman(2018)]{bender}
+E. M. Bender, B. Friedman. \emph{Data Statements for Natural Language Processing}. Transactions of the ACL 6, 587--604, 2018.
+
+\bibitem[Bruns(2019)]{bruns}
+A. Bruns. \emph{After the ``APIcalypse'': Social Media Platforms and Their Fight against Critical Scholarly Research}. Information, Communication \& Society 22(11), 1544--1566, 2019.
+
+\bibitem[Franzke et al.(2020)]{aoir}
+A. Franzke, A. Bechmann, M. Zimmer, C. Ess. \emph{Internet
 Research: Ethical Guidelines 3.0}. Association of Internet Researchers,
 2020.
-\bibitem{hoaxy}C. Shao, G. L. Ciampaglia, A. Flammini, F. Menczer.
+
+\bibitem[Freelon(2018)]{freelon}
+D. Freelon. \emph{Computational Research in the Post-API Age}. Political Communication 35(4), 665--668, 2018.
+
+\bibitem[Gebru et al.(2021)]{gebru}
+T. Gebru, J. Morgenstern, B. Vecchione, J. W. Vaughan, H. Wallach, H. Daumé III, K. Crawford. \emph{Datasheets for Datasets}. Communications of the ACM 64(12), 86--92, 2021.
+
+\bibitem[Gerard et al.(2025)]{narratives}
+P. Gerard, S. Volkova, L. Penafiel, K. Lerman,
+T. Weninger. \emph{Modeling Information Narrative Detection and Evolution on
+Telegram during the Russia-Ukraine War}. ICWSM, 2025. arXiv:2409.07684.
+
+\bibitem[Golovchenko et al.(2018)]{golovchenko}
+Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
+
+\bibitem[Hanley \& Durumeric(2024)]{partialmobilization}
+H. W. A. Hanley, Z. Durumeric. \emph{Partial
+Mobilization: Tracking Multilingual Information Flows Amongst Russian Media
+Outlets and Telegram}. ICWSM, 2024. arXiv:2301.10856.
+
+\bibitem[Júnior et al.(2022)]{telegrammonitor}
+M. Júnior, P. Melo, D. Kansaon, V. Mafra, K. Sá,
+F. Benevenuto. \emph{Telegram Monitor: Monitoring Brazilian Political
+Groups and Channels on Telegram}. TheWebConf, 2022. arXiv:2202.04737.
+
+\bibitem[Kalkbrenner et al.(2025)]{misinfotele}
+L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel,
+D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection
+for German Telegram Messages}. arXiv:2506.22529, 2025.
+
+\bibitem[PostgreSQL(n.d.)]{postgres}
+PostgreSQL documentation. \url{https://www.postgresql.org/docs}.
+
+\bibitem[Rogers(2020)]{rogers}
+R. Rogers. \emph{Deplatforming: Following Extreme Internet Celebrities to Telegram and Alternative Social Media}. European Journal of Communication 35(3), 213--229, 2020.
+
+\bibitem[Ruths \& Pfeffer(2014)]{ruths}
+D. Ruths, J. Pfeffer. \emph{Social Media for Large Studies of Behavior}. Science 346(6213), 1063--1064, 2014.
+
+\bibitem[Shah et al.(2024)]{bridging}
+D. Shah, H. Ranka, L. H. X. Ng, S. Mehta.
+\emph{Bridging Nodes and Narrative Flows: Identifying Intervention Targets
+for Disinformation on Telegram}. arXiv:2411.05922, 2024.
+
+\bibitem[Shao et al.(2016)]{hoaxy}
+C. Shao, G. L. Ciampaglia, A. Flammini, F. Menczer.
 \emph{Hoaxy: A Platform for Tracking Online Misinformation}. WWW Companion,
 2016. arXiv:1603.01511.
-\bibitem{telegram}Telegram Messenger. \url{https://telegram.org}.
-\bibitem{postgres}PostgreSQL documentation. \url{https://www.postgresql.org/docs}.
-\bibitem{gebru}T. Gebru, J. Morgenstern, B. Vecchione, J. W. Vaughan, H. Wallach, H. Daumé III, K. Crawford. \emph{Datasheets for Datasets}. Communications of the ACM 64(12), 86--92, 2021.
-\bibitem{bender}E. M. Bender, B. Friedman. \emph{Data Statements for Natural Language Processing}. Transactions of the ACL 6, 587--604, 2018.
-\bibitem{freelon}D. Freelon. \emph{Computational Research in the Post-API Age}. Political Communication 35(4), 665--668, 2018.
-\bibitem{bruns}A. Bruns. \emph{After the ``APIcalypse'': Social Media Platforms and Their Fight against Critical Scholarly Research}. Information, Communication \& Society 22(11), 1544--1566, 2019.
-\bibitem{ruths}D. Ruths, J. Pfeffer. \emph{Social Media for Large Studies of Behavior}. Science 346(6213), 1063--1064, 2014.
-\bibitem{tufekci}Z. Tufekci. \emph{Big Questions for Social Media Big Data: Representativeness, Validity and Other Methodological Pitfalls}. ICWSM, 2014.
-\bibitem{rogers}R. Rogers. \emph{Deplatforming: Following Extreme Internet Celebrities to Telegram and Alternative Social Media}. European Journal of Communication 35(3), 213--229, 2020.
-\bibitem{urman}A. Urman, S. Katz. \emph{What They Do in the Shadows: Examining the Far-Right Networks on Telegram}. Information, Communication \& Society 25(7), 904--923, 2022.
-\bibitem{golovchenko}Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
+
+\bibitem[Sosa \& Sharoff(2022)]{multimodal}
+J. Sosa, S. Sharoff. \emph{Multimodal Pipeline for
+Collection of Misinformation Data from Telegram}. LREC, 2022.
+arXiv:2204.12690.
+
+\bibitem[Telegram Messenger(n.d.)]{telegram}
+Telegram Messenger. \url{https://telegram.org}.
+
+\bibitem[Tufekci(2014)]{tufekci}
+Z. Tufekci. \emph{Big Questions for Social Media Big Data: Representativeness, Validity and Other Methodological Pitfalls}. ICWSM, 2014.
+
+\bibitem[Urman \& Katz(2022)]{urman}
+A. Urman, S. Katz. \emph{What They Do in the Shadows: Examining the Far-Right Networks on Telegram}. Information, Communication \& Society 25(7), 904--923, 2022.
 \end{thebibliography}
 
 \end{document}

@@ -1,0 +1,39 @@
+% Generated from specs.json by make-charts.ts - do not edit by hand.
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{xcolor}
+\definecolor{mnNavy}{HTML}{0B1D33}
+\definecolor{mnBlue}{HTML}{2B7DE0}
+\definecolor{mnGrey}{HTML}{5A6572}
+\definecolor{mnLight}{HTML}{EDF2F8}
+\definecolor{mnOrange}{HTML}{C46A1B}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=14cm, height=6.4cm,
+  ybar,%
+  %
+  symbolic x coords={User,Klara,Rüdiger},
+  xtick=data,
+  x tick label style={font=\scriptsize, color=mnNavy, rotate=0, anchor=north},
+  y tick label style={font=\scriptsize, color=mnGrey},
+  ylabel style={font=\small, color=mnNavy},
+  ylabel={score (percent)},
+  title style={font=\small, align=left, text width=14cm},
+  title={\textbf{\color{mnNavy}Overall exam scores}\\[1pt]{\normalsize\itshape\color{mnGrey}Mock run with canned answers; the user reference is 100 by definition}},
+  axis lines=left,
+  ymajorgrids,
+  major grid style={draw=mnNavy!10},
+  axis line style={draw=mnGrey},
+  tick style={draw=mnGrey},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.22)}, anchor=north, legend columns=1},
+  enlarge x limits=0.08,
+  ymin=0,
+]
+\addplot+[ybar, bar width=0.6cm, bar shift=0pt, fill=mnBlue!75, draw=mnBlue, nodes near coords, nodes near coords style={font=\tiny, color=mnGrey, rotate=90, anchor=west}] coordinates {(User,100) (Klara,75) (Rüdiger,21)};\addlegendentry{score (percent)}
+\end{axis}
+\end{tikzpicture}
+\end{document}

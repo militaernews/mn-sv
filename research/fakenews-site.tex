@@ -131,6 +131,23 @@ Observed corrections & 538 edits and 59 deletions \\
 That is a large textual record with a modest channel panel -- the right shape
 for studying mechanisms, not for estimating global prevalence.
 
+\paragraph{Five days later.} The same read-only queries on 21 December 2026
+find 892 tracked sources (111 active), 13{,}919{,}831 post texts,
+15{,}881{,}045 engagement readings, 880 profiles and a citation graph of 211
+weighted edges and 418 citations; the backfill is complete (856 of 856
+channels), which explains most of the growth -- the corpus did not grow
+because the world did, it grew because a job finished. The cross-camp flows
+keep their shape: among filed channels UA cites UA on 67 edges (98
+citations), RU cites RU on 52 (117), UA cites RU on one edge (1), RU cites UA
+on none, and 91 edges (202 citations) involve unfiled channels. The event
+record currently holds 8{,}264 edits and 489 deletions, of which 8{,}141
+edits belong to one price ticker and 101 deletions to one channel
+(Disclose.tv) -- the same concentration the text reports, at a larger count.
+The Viz database holds 180{,}917 media items and 202{,}557 sightings. Each is
+a census of the observed corpus, and the copy-cluster statistics above were
+not rerun; their SQL is in Section~\ref{chap:repro}.
+
+
 \section{Mechanisms, with measurements}
 
 \begin{figure}[htbp]
@@ -293,6 +310,194 @@ an administrator and offering ``VIP access''. Several of these appear in 19
 channels within roughly 7--12 hours. This is paid or coordinated amplification
 in its plainest form, and it is worth keeping in the corpus precisely because
 it pollutes naive ``virality'' measures.
+
+\section{A formal model of copying and cascades}
+\label{sec:formalcopy}
+
+The mechanisms above are described in words and measured in percentages. This
+section states the model that the words assume, so that each claim can be
+classified as an identity, an estimate or a lower bound.
+
+\subsection{Copy clusters and what the panel can see}
+
+For a fixed text $x$ (normalised), let $C(x)=\{c : x \text{ was posted in } c\}$
+be the set of channels that carried it, $n(x)=|C(x)|$ the cluster size, and
+$[t_1(x),t_2(x)]$ its lifetime. Exact copying makes $x$ an equivalence class
+of posts -- the same identity that the database uses to group them.
+
+\begin{proposition}[Every observed cluster statistic is a lower bound]
+\label{prop:thinning}
+Let $P$ be the tracked panel and $C_P(x)=C(x)\cap P$ the observed channels.
+Then $|C_P(x)|\le|C(x)|$, and the observed lifetime
+$\hat\ell(x)=\max_{C_P}t-\min_{C_P}t$ satisfies $\hat\ell(x)\le t_2-t_1$.
+The same holds for the combined reach, which sums a subset of the profiles.
+\end{proposition}
+
+\begin{proof}
+$C_P\subseteq C$ gives the size bound; the minimum over a subset is at least
+the minimum over the set and the maximum at most the maximum, so the
+difference of the observed extrema is at most the true span. Reach is a sum
+of nonnegative terms over a subset.
+\end{proof}
+
+\begin{remark}
+The median lifetime of 4.2 hours is therefore a lower bound on the true
+median, and the average of 4.2 channels a lower bound on the true average. How
+loose the bound is depends on the panel's coverage of the copying channels,
+which is unknown -- the panel gap of the Newsmix paper, again. The direction
+is what matters for the argument: nothing here can overstate the spread.
+\end{remark}
+
+\subsection{The average cluster is not the average seed}
+
+The paper quotes the mean cluster size over the texts it observes. That is
+not the mean size of a randomly chosen seed's cascade.
+
+\begin{proposition}[Size bias of post-weighted means]
+\label{prop:sizebias}
+If clusters are sampled through their posts -- each cluster of size $S$
+contributes $S$ observations -- then the observed mean size is
+$\mathbb E[S^2]/\mathbb E[S]$, which is at least $\mathbb E[S]$, with
+equality only if $S$ is constant.
+\end{proposition}
+
+\begin{proof}
+The observation density is proportional to $S$, so
+$\mathbb E_{\mathrm{obs}}[S]=\sum_s s\cdot s\,\Pr[S=s]/\sum_s s\,\Pr[S=s]
+=\mathbb E[S^2]/\mathbb E[S]$. Since
+$\mathbb E[S^2]-\mathbb E[S]^2=\operatorname{Var}(S)\ge0$, the ratio is at
+least $\mathbb E[S]$.
+\end{proof}
+
+\begin{remark}
+The distinction is not pedantic: ``the average text reaches 4.2 channels''
+is true of the average \emph{post}, and the average \emph{seed} reaches less,
+because big clusters are overrepresented in a post sample. Which average a
+reader wants depends on the question -- how far does a typical piece of text
+go (seed), or where does the average copy live (post) -- and the paper
+should say which one it reports.
+\end{remark}
+
+\subsection{Why the lifetimes are heavy-tailed}
+
+Model a cluster as a Galton-Watson process: each copy produces a random
+number of further copies with mean $R$ (the reproduction number), and the
+cluster ends when no copy has offspring.
+
+\begin{proposition}[Extinction of a branching cascade]
+\label{prop:branching}
+Let $G(z)=\mathbb E[z^K]$ be the offspring generating function and $q$ the
+extinction probability. Then $q$ is the smallest fixed point of
+$G$ in $[0,1]$. If $R\le1$ then $q=1$; if $R>1$ then $q<1$, and the
+surviving clusters have a heavy-tailed size distribution with
+$\Pr[S>s]\sim c\,R^{-(\tau-1)s}$ for the tail index $\tau$ of the offspring
+law.
+\end{proposition}
+
+\begin{proof}
+Conditioning on the first generation gives $q=\sum_k \Pr[K=k]q^k=G(q)$, and
+the smallest nonnegative solution is the extinction probability. $G'(1)=R$,
+$G(0)\ge0$ and $G$ is convex, so for $R\le1$ the only fixed point in $[0,1]$
+is $1$; for $R>1$ there is another one below $1$. The tail is the classical
+subcritical/critical/supercritical classification.
+\end{proof}
+
+\begin{remark}
+The observed spread of lifetimes -- 38 minutes at the quartile, four hours at
+the median, more than a day at the ninetieth percentile -- is the signature
+of $R$ near one: critical cascades die out slowly. This is a consistency
+argument, not an estimate: $R$ is not identified from final cluster sizes
+without knowing the offspring distribution, and the observed sizes are
+thinned (Proposition~\ref{prop:thinning}). What the model does explain is
+why ``virality'' is not one number: below one everything dies, above one a
+few runs away, and the median seed sits at the boundary.
+\end{remark}
+
+\subsection{The cross-camp citation test}
+
+The test permutes camp labels over the channels that appear in the graph and
+keeps the edge structure fixed.
+
+\begin{proposition}[Label-permutation test]
+\label{prop:permtest}
+For a directed graph with $E$ (multi)edges over $n$ channels of which $n_1$
+are UA-filed and $n_2$ RU-filed, the number of cross-camp edges
+$X=\sum_e \mathbf 1[\ell(u_e)\neq\ell(v_e)]$ has expectation
+$\mathbb E[X]=2E\,n_1n_2/[n(n-1)]$ under a uniformly random label permutation.
+The permutation distribution is the exact null distribution conditional on
+the graph, and the one-sided $p$-value is $\Pr[X\le X_{\mathrm{obs}}]$.
+\end{proposition}
+
+\begin{proof}
+For one edge, a random ordered pair of distinct channels is cross with
+probability $2n_1n_2/[n(n-1)]$; linearity of expectation over edges gives the
+mean. The permutation distribution is generated by shuffling the labels while
+keeping the edges, so it is exact by construction.
+\end{proof}
+
+\begin{remark}
+On 16 December the graph had 11 filed UA/RU channels (6 UA, 5 RU), about 9
+edges, $X_{\mathrm{obs}}=1$ and $\mathbb E[X]=4.9$, giving $p=0.014$ over
+10{,}000 permutations. Repeating the same test on the 21 December graph gives
+9 channels (6 UA, 3 RU), 7 edges, $X_{\mathrm{obs}}=1$ and
+$\mathbb E[X]=3.5$, with an exact Monte-Carlo $p=0.084$. The direction is
+stable and the significance is not: with a dozen channels the test is
+powerless to distinguish strong homophily from chance, and it says nothing
+about why the edges are where they are -- editors file the channels they
+already follow. The right reading is suggestive, not confirmatory.
+\end{remark}
+
+\subsection{The factuality score as an instrument}
+
+\begin{proposition}[AUC is invariant to monotone recalibration]
+\label{prop:aucinv}
+For any strictly increasing $g$, $\mathrm{AUC}(g(s),y)=\mathrm{AUC}(s,y)$.
+The Hanley--McNeil standard error for $A=0.803$ with 14 official and 45
+non-official channels is $0.076$, an interval $[0.655,0.951]$ -- consistent
+with the reported bootstrap $[0.643,0.932]$.
+\end{proposition}
+
+\begin{proof}
+$g$ preserves the order of every pair, and AUC is the pairwise probability of
+a correct order (as in the companion framing paper's Proposition~2). The
+standard error is the Hanley--McNeil formula with the observed counts.
+\end{proof}
+
+\begin{remark}
+Two limits follow. Because AUC is invariant to any monotone transform, it
+cannot detect miscalibration: a score that is a badly scaled version of
+another has the same AUC. And if the official flag and the factuality score
+are both written by the same channel-analysis model, the AUC measures the
+model's internal consistency rather than its validity against an external
+criterion -- a high AUC would then be circular by construction. The proper
+audit needs human labels, not another model field.
+\end{remark}
+
+\begin{proposition}[``Flat'' is not evidence of flatness]
+\label{prop:power}
+With $n=59$ channels, a test of $\rho=0$ at $\alpha=0.05$ has power about
+$0.64$ against a true $\rho=0.3$ (Fisher transform). And across the five
+reported correlations ($p=0.94,0.79,0.91,0.10,0.013$), the
+Benjamini--Hochberg thresholds at $q=0.05$ are $0.01,0.02,0.03,0.04,0.05$:
+nothing survives, the smallest $p$ included.
+\end{proposition}
+
+\begin{proof}
+Fisher's $z=\operatorname{artanh}\hat\rho$ has standard error
+$1/\sqrt{n-3}$ under the null; the power is
+$\Pr[|z|>1.96]$ under $z\sim\mathcal N(\operatorname{artanh}0.3,1/56)$, which
+evaluates to $0.64$. The BH thresholds are $kq/m$ for the $k$-th ordered
+$p$-value.
+\end{proof}
+
+\begin{remark}
+The audit's honest conclusion is therefore even narrower than the text's: the
+score is not shown to predict anything, and the sample is too small to show
+that it does not. The one negative correlate (forward share) does not survive
+multiplicity. What survives is the description of the score as institutional
+form, and that description rests on a circular comparison unless the official
+flag is independent of the score.
+\end{remark}
 
 \section{Casebook: traceable copy clusters}
 
@@ -725,9 +930,6 @@ to enlarge the channel panel, finish the language and category metadata, and
 label a small verified set of known-false and known-true claims so that the
 corroboration signals can be calibrated against something.
 
-
-\clearpage
-
 \section{Introduction}
 
 \subsection{The provenance problem}
@@ -757,6 +959,151 @@ The system does not decide whether an image is true. It returns the earliest
 known occurrence and the list of later sightings, with links, so a human can
 decide. This is the same division of labour as a citation database: the tool
 supplies the record, the researcher supplies the judgement.
+
+\section{A formal model of provenance}
+\label{sec:vizformal}
+
+The rest of the paper describes a system. This section states what the system
+computes, because the word \emph{origin} in the interface does more work than
+the data can bear.
+
+\subsection{Sightings, items and origin}
+
+A \emph{sighting} $s=(m,c,i,t)$ records that media item $m$ appeared in
+channel $c$ as message $i$ at time $t$. The database stores sightings as
+links and never overwrites them. For a set $S$ of sightings of one item the
+system reports the \emph{origin date} and the \emph{origin}
+\[
+  o(S) = \min\{t(s) : s\in S\}, \qquad
+  A(S) = \operatorname*{arg\,min}_{s\in S} t(s).
+\]
+The definition is a minimum and not a field: a later backfill adds
+sightings, and the reported origin is recomputed from all of them. That is
+the whole reason the origin is stored as a link.
+
+\begin{proposition}[Origin is monotone and optimistic]
+\label{prop:origin}
+For sighting sets $S\subseteq S'$ we have $o(S')\le o(S)$. If $S$ is the
+observed set and $S^\ast$ the true set with $S\subseteq S^\ast$, then
+$o(S)\ge o(S^\ast)$: the reported origin is never earlier than the true
+first appearance, so an image is always at least as old as the system says.
+\end{proposition}
+
+\begin{proof}
+The minimum of a function over a superset is at most the minimum over the
+subset. The second claim is the first with $S'=S^\ast$.
+\end{proof}
+
+\begin{remark}
+Two consequences are easy to get wrong in an interface. First, the direction
+of the error: ``earliest indexed'' is a lower bound on age, not an upper
+bound -- the picture may be much older, never younger. Second, $A(S)$ need
+not be a singleton: if two channels posted at the same timestamp, the
+mathematically meaningful answer is the set of earliest sightings, and any
+single-channel display is a tie-break convention that should be stated.
+\end{remark}
+
+\subsection{Exact and perceptual duplication}
+
+The system keeps two notions of ``the same media'', and they are not the
+same relation.
+
+\begin{definition}
+Let $h$ be the content hash (a function of the file bytes) and $d$ the
+64-bit difference hash with Hamming distance $\delta$. The \emph{exact}
+relation is $x\sim y \iff h(x)=h(y)$; the \emph{perceptual} relation at
+threshold $\tau$ is $x \approx_\tau y \iff \delta(x,y)\le\tau$.
+\end{definition}
+
+\begin{proposition}[Exact is an equivalence, perceptual is not]
+\label{prop:relations}
+$\sim$ is an equivalence relation. Hamming distance on $\{0,1\}^{64}$ is a
+metric, so $\approx_\tau$ is reflexive and symmetric; it is not transitive
+for any $\tau\ge 1$.
+\end{proposition}
+
+\begin{proof}
+Equality of a function's values is an equivalence. For the metric: Hamming
+distance is a sum of per-bit indicator differences, each of which is a
+metric, and a sum of metrics is a metric. For non-transitivity, take
+$\tau\ge 1$, $x=0^{64}$, $y=1^{\tau}0^{64-\tau}$ and
+$z=1^{2\tau}0^{64-2\tau}$ (for $\tau\le 32$; for larger $\tau$ use disjoint
+bit blocks instead). Then $\delta(x,y)=\delta(y,z)=\tau$ but
+$\delta(x,z)=2\tau>\tau$.
+\end{proof}
+
+\begin{corollary}[Chaining]
+\label{cor:chain}
+If $x_1\approx_\tau x_2\approx_\tau\cdots\approx_\tau x_k$, then
+$\delta(x_1,x_k)\le (k-1)\tau$. A single-linkage cluster at radius $\tau$
+can therefore contain items up to $\min(64,(k-1)\tau)$ bits apart: at
+$\tau=14$ three links span 42 of the 64 bits.
+\end{corollary}
+
+\begin{proof}
+Induction on $k$ using the triangle inequality.
+\end{proof}
+
+\begin{remark}
+This is the formal content of the empirical observation later in the paper
+that at distance $\le 14$ a shared caption already dominates a cluster: a
+loose cluster is a chain of local similarities, not a family with a common
+ancestor. Reporting a cluster's size without its diameter and edge structure
+invites exactly the wrong reading. The corollary also explains why the
+choice of $\tau$ is a modelling decision, not a parameter: every $\tau$ that
+admits any chain admits clusters of twice (thrice, \dots) that distance.
+\end{remark}
+
+\begin{proposition}[Ingest is idempotent for bytes, not for images]
+\label{prop:idempotent}
+If each ingest attempt upserts on the content hash, then any number of
+replays of the same file leaves exactly one item row, so the item count is
+invariant under replay. But $\sim$ is equality of bytes: a resized or
+re-encoded copy has a different content hash and becomes a new item.
+\end{proposition}
+
+\begin{proof}
+The first sentence is Proposition~\ref{prop:relations} applied to the upsert
+key: a function of the file has one value per file. Re-encoding changes the
+bytes, hence the hash, hence the key.
+\end{proof}
+
+\begin{remark}
+The two relations do different jobs and the architecture uses both: $\sim$
+is the identity used for storage, $\approx_\tau$ is the similarity used for
+provenance. The mistake to avoid is treating the first as a semantic dedup
+-- it is not, and the number of items is therefore an upper bound on the
+number of distinct pictures.
+\end{remark}
+
+\subsection{Collections and their counts}
+
+\begin{definition}
+For a collection $c$, let $F_c=\{m : \exists s=(m,\cdot,\cdot,\cdot)\in S
+\text{ with collection } c\}$ be its items, and $U$ the items with no
+sighting, which the filter treats as members of the default collection.
+\end{definition}
+
+\begin{proposition}[Collection counts do not add up]
+\label{prop:collections}
+$|F_{\mathrm{memes}}|+|F_{\mathrm{newsmix}}|
+-|F_{\mathrm{memes}}\cap F_{\mathrm{newsmix}}|+|U|=|\mathcal M|$.
+Summing collection counts without the intersection overcounts the items in
+both, and without $U$ it omits the unsighted ones.
+\end{proposition}
+
+\begin{proof}
+Inclusion-exclusion for the union of the two sighted sets, plus the
+partition of the remaining items into $U$.
+\end{proof}
+
+\begin{remark}
+The identity is checkable against the production database and it checks:
+on 21 December 2026, $25{,}547+154{,}810-87+647=180{,}917$ items. Whether
+the sum of the collection counts over- or undercounts the total depends on
+which effect is larger, which is why an admin page should show the three
+terms and not only the sum.
+\end{remark}
 
 \section{Background}
 
@@ -948,6 +1295,49 @@ applies to the hits' post dates), sorted by similarity, and each hit carries a
 thumbnail URL served through the API's image proxy rather than a direct
 storage link, so the object store stays private.
 
+\subsection{Metric search, hubness and score calibration}
+
+Three geometric facts determine what the index can and cannot answer
+honestly.
+
+\paragraph{The BK-tree is correct because the hash is a metric.} The
+difference hash is a bit string and Hamming distance is a metric
+(Proposition~\ref{prop:relations}), which is exactly the condition for a
+Burkhard-Keller tree~\cite{burkhard1973}: points hang from pivots at their
+distance to the pivot, and a search with radius $r$ enters a branch at pivot
+distance $d$ only if $|d-\delta(q,\text{pivot})|\le r$. If a branch is
+pruned, every point in it has distance at least $d-r$ from the query by the
+triangle inequality, so nothing within $r$ is lost. The expected cost
+depends on the intrinsic dimension of the data, and the worst case is linear
+-- the tree is an optimisation, not a guarantee.
+
+\paragraph{Hubness compresses the ranking.} In high dimension, distances
+concentrate: for $x,y$ drawn independently from $\mathcal N(0,I_d)$,
+$\lVert x-y\rVert^2$ has mean $2d$ and standard deviation $2\sqrt{2d}$, so
+the relative spread vanishes as $1/\sqrt d$. Nearest-neighbour lists then
+overlap far more than intuition suggests: a few points become the nearest
+neighbour of many queries (hubs), and the $k$-occurrence distribution becomes
+skewed as $d$ grows~\cite{radovanovic2010}. This is the formal reason generic
+images -- logos, maps, the channel's own watermark -- flood the results, and
+why the paper's remedy is a details sheet with the sighting history rather
+than a longer result list.
+
+\paragraph{The match percentage has no null.} For isotropic vectors the
+cosine of two independent vectors has standard deviation $1/\sqrt d$, about
+$0.044$ at $d=512$: a value of $0.2$ would be $4.5$ standard deviations above
+zero. But CLIP embeddings are strongly anisotropic -- they share a large
+common direction -- so unrelated images routinely score far above zero and
+the isotropic null is the wrong yardstick in the wrong direction. A
+percentage that is a linear map of the cosine therefore mixes similarity with
+the corpus's average. The defensible display is a percentile: sample random
+within-corpus pairs, estimate the null distribution of the score, and report
+where a hit falls in it. The same construction gives the evaluation the
+paper is missing: exact duplicates across channels are positives, random
+pairs are negatives, and $2{,}971$ cross-channel items are enough to
+estimate Recall@10 to within about one percentage point
+($\sqrt{0.8\cdot0.2/2971}\approx0.007$), which makes a five-point difference
+detectable.
+
 \section{The search experience}
 
 \subsection{Image search}
@@ -1055,6 +1445,76 @@ already dominates (11 of 56). The perceptual hash is a good deduplicator and
 a poor provenance tool -- exactly the division of labour the architecture
 assumes: content hashes for identity, CLIP and sightings for provenance.
 
+\paragraph{What the index holds on 21 December 2026.} A snapshot of the
+production database taken at 01:40 UTC holds 180{,}917 media items -- 74{,}195
+photos and 106{,}721 video frames -- reached by 202{,}557 sightings over 272
+watched channels (145 enabled), with sightings dated from 2015 to the day of
+the snapshot. Exact difference-hash collisions are not the exception at this
+scale: 1{,}653 hash values are shared by 6{,}430 items. Item travel across
+real channels, counting no backup channels, covers 2{,}971 items. Captions
+exist for 142{,}339 items and OCR text for 26{,}170. The ingest also records
+its failures: 22{,}468 of them, dominated by Telegram rate limits (6{,}265
+premium flood waits, 7{,}450 ordinary flood waits), then unsupported image
+formats (5{,}569), internal connection errors (1{,}862) and 85 timeouts. Most
+failures are capacity, not absence, which is a hopeful reading: a retry queue
+would recover them.
+
+\begin{proposition}[Failures bias the index toward small media]
+\label{prop:selection}
+Let $q(s)$ be the probability that an item of size $s$ is indexed, and
+suppose $q$ is nonincreasing. Then
+$\mathbb E[s \mid \text{indexed}]
+= \mathbb E[s q(s)]/\mathbb E[q(s)] \le \mathbb E[s]$,
+with strict inequality if $q$ is strictly decreasing and $s$ is not constant.
+\end{proposition}
+
+\begin{proof}
+$\mathbb E[s q(s)]/\mathbb E[q(s)] = \mathbb E[s] +
+\operatorname{Cov}(s,q)/\mathbb E[q]$, and $\operatorname{Cov}(s,q)\le 0$
+because a nonincreasing function of $s$ is negatively correlated with $s$.
+\end{proof}
+
+\begin{remark}
+Downloads fail more often for large files, so the indexed corpus is
+size-biased downward, and a recall estimate computed on it is optimistic for
+the media that actually matter -- long videos, big documents. The paper's
+habit of reporting the collection window should extend to reporting the
+failure count next to every recall number.
+\end{remark}
+
+\subsection{Threats to validity}
+
+\paragraph{Construct validity.} The system measures media similarity, not
+identity and not truth. A high score means the encoder placed two items near
+each other; a sighting means the bytes matched; neither is a claim about what
+the picture shows. The origin is the earliest \emph{indexed} post, which
+Proposition~\ref{prop:origin} bounds from one side only.
+
+\paragraph{Internal validity.} The index is built from the channels the
+collector follows, so a missing channel manufactures a later origin. Model
+versions are pinned per collection, which prevents comparing vectors from
+different models, but a change of encoder requires a new collection and a
+re-embedding, and the old and new collections are not comparable by score.
+
+\paragraph{External validity.} The watched channels are a curated panel
+around war-related news and memes, not a sample of Telegram. Claims about
+"what circulates on Telegram" are out of scope; claims about the indexed
+panel are exact within it.
+
+\paragraph{Statistical validity.} The hash thresholds are calibrated on data,
+not on the binomial null, because exact collisions are 11 orders of magnitude
+more frequent than a uniform 64-bit hash would allow (1{,}653 groups observed;
+about $3\times10^{-11}$ expected pairs among 33 thousand items). Multiple
+thresholds are compared, so a cluster count at one threshold should be read
+with the whole curve. The search has no gold set yet; the silver standard
+proposed above is a start and inherits the survivorship of the index.
+
+\paragraph{Provenance.} Thumbnails, vectors and metadata live in three
+stores that must agree: a Qdrant point whose PostgreSQL row is gone, or the
+reverse, is a silent inconsistency. The vector id is the join key, and the
+admin health page is the only place where the three stores are compared.
+
+
 \subsection{Privacy and ethics}
 
 Only public channel media is indexed. Provenance records are themselves a
@@ -1076,9 +1536,6 @@ match but the completeness of the sighting list: an editor can see that a
 picture appeared in one channel in March and in thirty channels in June. The
 next steps are better deduplication, OCR for screenshots, and an evaluation
 set with known provenance pairs to measure recall honestly.
-
-
-\clearpage
 
 \section{Can a score judge the channel? A calibration audit}
 
@@ -1119,7 +1576,11 @@ carry a filing at all (2 UA-filed, 1 RU-filed, 1 other), so a
 score-by-camp validation cannot currently be run either -- the two
 editorial instruments cover almost disjoint channel sets.
 The validation sample for the one behavioural ground truth we have is
-therefore seven channels, a fact that bounds every conclusion below.
+therefore seven channels, a fact that bounds every conclusion below. On 21
+December 2026 the table covers 805 channels with 81 scored, by five models
+(36 nemotron-3-ultra, 20 particle-1, 20 ernie-5.5, 3 glm-latest, 2 glm-5.3):
+the model confounding has grown, and the 59-channel audit would have to be
+rerun before its AUC is quoted again.
 
 \begin{figure}[t]
   \centering
@@ -1165,8 +1626,8 @@ currently be run at all.
     \bottomrule
   \end{tabularx}
   \caption{Spearman correlations with the factuality score. Only archive
-    size survives a Bonferroni correction for nine comparisons
-    ($\alpha \approx 0.006$); the forward-share association does not.}
+    size survives a Bonferroni correction for eleven comparisons
+    ($\alpha \approx 0.0045$); the forward-share association does not.}
   \label{tab:scorecorr}
 \end{table}
 
@@ -1232,6 +1693,58 @@ is seven channels), and confounded with the category and official flags
 computed in the same pass. Used as a prior for human review it is
 defensible; used as evidence about a channel's truthfulness it is not.
 
+\subsection{What the audit establishes, exactly}
+
+\begin{proposition}[AUC is invariant and its interval is wide]
+\label{prop:aucinv}
+AUC is unchanged by any strictly increasing transform of the score, and it
+equals the probability that a random official channel outranks a random
+non-official one. With 14 official and 45 non-official channels and
+$A=0.803$, the Hanley--McNeil standard error is $0.076$, an interval
+$[0.655,0.951]$ -- consistent with the reported bootstrap $[0.643,0.932]$
+and just as wide.
+\end{proposition}
+
+\begin{proof}
+Order invariance is immediate from the pairwise definition. The standard
+error is the Hanley--McNeil formula
+$(A(1-A)+(n_1-1)(Q_1-A^2)+(n_2-1)(Q_2-A^2))/(n_1n_2)$ with
+$Q_1=A/(2-A)$, $Q_2=2A^2/(1+A)$.
+\end{proof}
+
+\begin{remark}
+Because AUC ignores calibration, a badly scaled version of a score has the
+same AUC. And the official flag is written in the same analysis pass as the
+factuality score: if one model produces both, the AUC measures the model's
+internal consistency rather than its validity against an external criterion.
+A high AUC would then be circular by construction, and the honest audit
+needs human labels.
+\end{remark}
+
+\begin{proposition}[Eleven comparisons, one survivor, modest power]
+\label{prop:mult}
+Table~\ref{tab:scorecorr} tests eleven associations. Bonferroni's threshold
+is $0.05/11=0.0045$ and Benjamini--Hochberg's first threshold is the same;
+only total posts ($p=0.001$) survives either, while forward share
+($p=0.014$) does not. With 59 channels the power to detect $\rho=0.3$ is
+$0.64$ and for $\rho=0.4$ it is $0.89$; the smallest detectable $\rho$ at
+$80\%$ power is $0.36$.
+\end{proposition}
+
+\begin{proof}
+Fisher's $z=\operatorname{artanh}\hat\rho$ is approximately
+$\mathcal N(\operatorname{artanh}\rho,1/(n-3))$; the power is
+$\Pr[|z|>1.96]$ under that alternative, and BH thresholds are $kq/m$.
+\end{proof}
+
+\begin{remark}
+Null associations with 59 channels are compatible with true correlations up
+to about $0.36$. ``The score does not predict'' should therefore read ``the
+score cannot be shown to predict at this sample size'' -- which the
+seven-channel corroboration overlap already made plain. The two statements
+license very different conclusions about the instrument.
+\end{remark}
+
 \subsection{What would make it a measurement}
 
 Three repairs convert the score from genre label to instrument. First,
@@ -1258,115 +1771,230 @@ costs nothing and would make the number safe to use -- as a prior for
 review, never as a verdict on a claim.
 
 \begin{thebibliography}{99}
-\bibitem{vosoughi}S. Vosoughi, D. Roy, S. Aral. \emph{The spread of true and
-false news online}. Science 359(6380), 2018.
-\bibitem{lazer}D. M. J. Lazer et al. \emph{The science of fake news}.
-Science 359(6380), 2018.
-\bibitem{pennycook}G. Pennycook, D. G. Rand. \emph{The psychology of fake
-news}. Trends in Cognitive Sciences, 2021.
-\bibitem{zhou}X. Zhou, R. Zafarani. \emph{A survey of fake news: fundamental
-theories, detection methods and opportunities}. ACM SIGKDD Explorations,
-2020.
-\bibitem{clip}A. Radford et al. \emph{Learning Transferable Visual Models
-From Natural Language Supervision}. ICML, 2021.
-\bibitem{misinfotele}L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel,
-D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection
-for German Telegram Messages}. arXiv:2506.22529, 2025.
-\bibitem{battlefield}A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin,
+\bibitem[Allcott \& Gentzkow(2017)]{allcott}
+H. Allcott, M. Gentzkow. \emph{Social Media and Fake News in the 2016 Election}. Journal of Economic Perspectives 31(2), 211--236, 2017.
+
+\bibitem[Alvisi et al.(2024)]{spheres}
+L. Alvisi, S. Tardelli, M. Tesconi. \emph{Unraveling the
+Italian and English Telegram Conspiracy Spheres through Message Forwarding}.
+arXiv:2404.18602, 2024.
+
+\bibitem[Bakshy et al.(2015)]{bakshy}
+E. Bakshy, S. Messing, L. A. Adamic. \emph{Exposure to Ideologically Diverse News and Opinion on Facebook}. Science 348(6239), 1130--1132, 2015.
+
+\bibitem[Bawa et al.(2025)]{battlefield}
+A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin,
 N. Agarwal, E. Akbas. \emph{Telegram as a Battlefield: Kremlin-related
 Communications during the Russia-Ukraine Conflict}. ICWSM, 2025.
 arXiv:2501.01884.
-\bibitem{spheres}L. Alvisi, S. Tardelli, M. Tesconi. \emph{Unraveling the
-Italian and English Telegram Conspiracy Spheres through Message Forwarding}.
-arXiv:2404.18602, 2024.
-\bibitem{mdfend}Q. Nan, J. Cao, Y. Zhu, Y. Wang, J. Li. \emph{MDFEND:
-Multi-domain Fake News Detection}. CIKM, 2021. arXiv:2201.00987.
-\bibitem{upfd}Y. Dou, K. Shu, C. Xia, P. S. Yu, L. Sun. \emph{User
-Preference-aware Fake News Detection}. SIGIR, 2021. arXiv:2104.12259.
-\bibitem{compare}P. Dell'Oglio, A. Bondielli, F. Marcelloni, L. C. Passaro.
+
+\bibitem[Cinelli et al.(2021)]{cinelli}
+M. Cinelli, G. De Francisci Morales, A. Galeazzi, W. Quattrociocchi, M. Starnini. \emph{The Echo Chamber Effect on Social Media}. PNAS 118(9), 2021.
+
+\bibitem[Daley \& Kendall(1964)]{daley}
+D. J. Daley, D. G. Kendall. \emph{Epidemics and Rumours}.
+Nature 204, 1118, 1964.
+
+\bibitem[Del Vicario et al.(2016)]{delvicario}
+M. Del Vicario et al. \emph{The Spreading of Misinformation Online}. PNAS 113(3), 554--559, 2016.
+
+\bibitem[Dell'Oglio et al.(2026)]{compare}
+P. Dell'Oglio, A. Bondielli, F. Marcelloni, L. C. Passaro.
 \emph{An Experimental Comparison of the Most Popular Approaches to Fake News
 Detection}. Information Sciences, 2026. arXiv:2603.25501.
-\bibitem{factverif}Q. Li, W. Zhou. \emph{Connecting the Dots Between Fact
+
+\bibitem[Dou et al.(2021)]{upfd}
+Y. Dou, K. Shu, C. Xia, P. S. Yu, L. Sun. \emph{User
+Preference-aware Fake News Detection}. SIGIR, 2021. arXiv:2104.12259.
+
+\bibitem[Farid(2009)]{farid}
+H. Farid. \emph{Image Forgery Detection}. IEEE Signal Processing Magazine 26(2), 16--25, 2009.
+
+\bibitem[Goel et al.(2016)]{goel}
+S. Goel, A. Anderson, J. Hofman, D. J. Watts. \emph{The
+Structural Virality of Online Diffusion}. Management Science 62(1), 2016.
+
+\bibitem[Golovchenko et al.(2018)]{golovchenko}
+Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
+
+\bibitem[Grimmer \& Stewart(2013)]{grimmer}
+J. Grimmer, B. M. Stewart. \emph{Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts}. Political Analysis 21(3), 267--297, 2013.
+
+\bibitem[Grinberg et al.(2019)]{grinberg}
+N. Grinberg, K. Joseph, L. Friedland, B. Swire-Thompson, D. Lazer. \emph{Fake News on Twitter during the 2016 U.S. Presidential Election}. Science 363(6425), 374--378, 2019.
+
+\bibitem[Guess et al.(2019)]{guess}
+A. Guess, J. Nagler, J. Tucker. \emph{Less Than You Think: Prevalence and Predictors of Fake News Dissemination on Facebook}. Science Advances 5(1), 2019.
+
+\bibitem[Hanley \& Durumeric(2024)]{hanley}
+H. W. A. Hanley, Z. Durumeric. \emph{Partial Mobilization: Tracking Multilingual Information Flows Amongst Russian Media Outlets and Telegram}. ICWSM, 2024.
+
+\bibitem[Kalkbrenner et al.(2025)]{misinfotele}
+L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel,
+D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection
+for German Telegram Messages}. arXiv:2506.22529, 2025.
+
+\bibitem[Krippendorff(2004)]{krippendorff}
+K. Krippendorff. \emph{Content Analysis: An Introduction to Its Methodology}. 2nd ed., Sage, 2004.
+
+\bibitem[Lazer et al.(2018)]{lazer}
+D. M. J. Lazer et al. \emph{The science of fake news}.
+Science 359(6380), 2018.
+
+\bibitem[Lewandowsky et al.(2012)]{lewandowsky}
+S. Lewandowsky, U. K. H. Ecker, C. M. Seifert, N. Schwarz, J. Cook. \emph{Misinformation and Its Correction}. Psychological Science in the Public Interest 13(3), 106--131, 2012.
+
+\bibitem[Li \& Zhou(2020)]{factverif}
+Q. Li, W. Zhou. \emph{Connecting the Dots Between Fact
 Verification and Fake News Detection}. COLING, 2020. arXiv:2010.05202.
-\bibitem{faknow}Y. Zhu, Y. Li, J. Wang, M. Gao, J. Wei. \emph{FaKnow: A
-Unified Library for Fake News Detection}. arXiv:2401.16441, 2024.
-\bibitem{moreira2018}D. Moreira et al. \emph{Image Provenance Analysis at
-Scale}. arXiv:1801.06510, 2018.
-\bibitem{riseaudit}C. Lin, Y. Chen, J. Chen, Y. Lu, Y. Peng, C. Shen.
+
+\bibitem[Lin et al.(2026)]{riseaudit}
+C. Lin, Y. Chen, J. Chen, Y. Lu, Y. Peng, C. Shen.
 \emph{From Verification to Amplification: Auditing Reverse Image Search as
 Algorithmic Gatekeeping in Visual Misinformation Fact-checking}.
 arXiv:2603.09130, 2026.
-\bibitem{daley}D. J. Daley, D. G. Kendall. \emph{Epidemics and Rumours}.
-Nature 204, 1118, 1964.
-\bibitem{moreno}Y. Moreno, M. Nekovee, A. F. Pacheco. \emph{Dynamics of
+
+\bibitem[Moreira et al.(2018)]{moreira2018}
+D. Moreira et al. \emph{Image Provenance Analysis at
+Scale}. arXiv:1801.06510, 2018.
+
+\bibitem[Moreno et al.(2004)]{moreno}
+Y. Moreno, M. Nekovee, A. F. Pacheco. \emph{Dynamics of
 Rumor Spreading in Complex Networks}. Physical Review E 69, 066130, 2004.
-\bibitem{shahzaman}D. Shah, T. Zaman. \emph{Rumors in a Network: Who's the
-Culprit?} IEEE Transactions on Signal Processing 59(8), 2011.
-\bibitem{pinto}P. C. Pinto, P. Thiran, M. Vetterli. \emph{Locating the
+
+\bibitem[Nan et al.(2021)]{mdfend}
+Q. Nan, J. Cao, Y. Zhu, Y. Wang, J. Li. \emph{MDFEND:
+Multi-domain Fake News Detection}. CIKM, 2021. arXiv:2201.00987.
+
+\bibitem[Nyhan \& Reifler(2010)]{nyhan}
+B. Nyhan, J. Reifler. \emph{When Corrections Fail: The Persistence of Political Misperceptions}. Political Behavior 32(2), 303--330, 2010.
+
+\bibitem[Pennycook \& Rand(2021)]{pennycook}
+G. Pennycook, D. G. Rand. \emph{The psychology of fake
+news}. Trends in Cognitive Sciences, 2021.
+
+\bibitem[Pennycook et al.(2020)]{pennycook2020}
+G. Pennycook, J. McPhetres, Y. Zhang, J. G. Lu, D. G. Rand. \emph{Fighting COVID-19 Misinformation on Social Media: Experimental Evidence for a Scalable Accuracy-Nudge Intervention}. Psychological Science 31(7), 770--780, 2020.
+
+\bibitem[Pinto et al.(2012)]{pinto}
+P. C. Pinto, P. Thiran, M. Vetterli. \emph{Locating the
 Source of Diffusion in Large-Scale Networks}. Physical Review Letters 109,
 068702, 2012.
-\bibitem{goel}S. Goel, A. Anderson, J. Hofman, D. J. Watts. \emph{The
-Structural Virality of Online Diffusion}. Management Science 62(1), 2016.
-\bibitem{zubiaga}A. Zubiaga, A. Aker, K. Bontcheva, M. Liakata, R. Procter.
-\emph{Detection and Resolution of Rumours in Social Media: A Survey}. ACM
-Computing Surveys 51(2), 2018. arXiv:1704.00656.
-\bibitem{hoaxy}C. Shao, G. L. Ciampaglia, A. Flammini, F. Menczer.
+
+\bibitem[Radford et al.(2021)]{clip}
+A. Radford et al. \emph{Learning Transferable Visual Models
+From Natural Language Supervision}. ICML, 2021.
+
+\bibitem[Rogers(2020)]{rogers}
+R. Rogers. \emph{Deplatforming: Following Extreme Internet Celebrities to Telegram and Alternative Social Media}. European Journal of Communication 35(3), 213--229, 2020.
+
+\bibitem[Shah \& Zaman(2011)]{shahzaman}
+D. Shah, T. Zaman. \emph{Rumors in a Network: Who's the
+Culprit?} IEEE Transactions on Signal Processing 59(8), 2011.
+
+\bibitem[Shao et al.(2016)]{hoaxy}
+C. Shao, G. L. Ciampaglia, A. Flammini, F. Menczer.
 \emph{Hoaxy: A Platform for Tracking Online Misinformation}. WWW Companion,
 2016. arXiv:1603.01511.
-\bibitem{wardle}C. Wardle, H. Derakhshan. \emph{Information Disorder: Toward an Interdisciplinary Framework for Research and Policy Making}. Council of Europe, 2017.
-\bibitem{golovchenko}Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
-\bibitem{hanley}H. W. A. Hanley, Z. Durumeric. \emph{Partial Mobilization: Tracking Multilingual Information Flows Amongst Russian Media Outlets and Telegram}. ICWSM, 2024.
-\bibitem{woolley}S. C. Woolley, P. N. Howard (eds.). \emph{Computational Propaganda}. Oxford University Press, 2018.
-\bibitem{rogers}R. Rogers. \emph{Deplatforming: Following Extreme Internet Celebrities to Telegram and Alternative Social Media}. European Journal of Communication 35(3), 213--229, 2020.
-\bibitem{urman}A. Urman, S. Katz. \emph{What They Do in the Shadows: Examining the Far-Right Networks on Telegram}. Information, Communication \& Society 25(7), 904--923, 2022.
-\bibitem{nyhan}B. Nyhan, J. Reifler. \emph{When Corrections Fail: The Persistence of Political Misperceptions}. Political Behavior 32(2), 303--330, 2010.
-\bibitem{lewandowsky}S. Lewandowsky, U. K. H. Ecker, C. M. Seifert, N. Schwarz, J. Cook. \emph{Misinformation and Its Correction}. Psychological Science in the Public Interest 13(3), 106--131, 2012.
-\bibitem{walter}N. Walter, R. Tukachinsky. \emph{A Meta-Analytic Examination of the Continued Influence of Misinformation in the Face of Correction}. Communication Research 47(2), 155--177, 2020.
-\bibitem{farid}H. Farid. \emph{Image Forgery Detection}. IEEE Signal Processing Magazine 26(2), 16--25, 2009.
-\bibitem{zauner}C. Zauner. \emph{Implementation and Benchmarking of Perceptual Image Hash Functions}. Master's thesis, University of Applied Sciences Hagenberg, 2010.
-\bibitem{grimmer}J. Grimmer, B. M. Stewart. \emph{Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts}. Political Analysis 21(3), 267--297, 2013.
-\bibitem{krippendorff}K. Krippendorff. \emph{Content Analysis: An Introduction to Its Methodology}. 2nd ed., Sage, 2004.
-\bibitem{tomberg}P. Törnberg. \emph{Echo Chambers and Viral Misinformation: Modeling Fake News as Complex Contagion}. PLoS ONE 13(9):e0203958, 2018.
-\bibitem{delvicario}M. Del Vicario et al. \emph{The Spreading of Misinformation Online}. PNAS 113(3), 554--559, 2016.
-\bibitem{cinelli}M. Cinelli, G. De Francisci Morales, A. Galeazzi, W. Quattrociocchi, M. Starnini. \emph{The Echo Chamber Effect on Social Media}. PNAS 118(9), 2021.
-\bibitem{bakshy}E. Bakshy, S. Messing, L. A. Adamic. \emph{Exposure to Ideologically Diverse News and Opinion on Facebook}. Science 348(6239), 1130--1132, 2015.
-\bibitem{grinberg}N. Grinberg, K. Joseph, L. Friedland, B. Swire-Thompson, D. Lazer. \emph{Fake News on Twitter during the 2016 U.S. Presidential Election}. Science 363(6425), 374--378, 2019.
-\bibitem{guess}A. Guess, J. Nagler, J. Tucker. \emph{Less Than You Think: Prevalence and Predictors of Fake News Dissemination on Facebook}. Science Advances 5(1), 2019.
-\bibitem{allcott}H. Allcott, M. Gentzkow. \emph{Social Media and Fake News in the 2016 Election}. Journal of Economic Perspectives 31(2), 211--236, 2017.
-\bibitem{pennycook2020}G. Pennycook, J. McPhetres, Y. Zhang, J. G. Lu, D. G. Rand. \emph{Fighting COVID-19 Misinformation on Social Media: Experimental Evidence for a Scalable Accuracy-Nudge Intervention}. Psychological Science 31(7), 770--780, 2020.
-\bibitem{qdrant}Qdrant vector database documentation. \url{https://qdrant.tech}.
-\bibitem{telegram}Telegram Messenger. \url{https://telegram.org}.
-\bibitem{simprov}A. Black, T. Bui, S. Jenni, Z. Zhang, V. Swaminathan,
-J. Collomosse. \emph{SImProv: Scalable Image Provenance Framework for Robust
-Content Attribution}. arXiv:2206.14245, 2022.
-\bibitem{vitprov}K. Zhang, C. Kong, S. Wang, A. Rocha, H. Li. \emph{Image
-Provenance Analysis via Graph Encoding with Vision Transformer}.
-arXiv:2408.14170, 2024.
-\bibitem{effprov}J. Lai, L. Zhang, C. Tang, P. Sun. \emph{Efficient and
-Accurate Image Provenance Analysis: A Scalable Pipeline for Large-scale
-Images}. arXiv:2506.23707, 2025.
-\bibitem{retrievability}S. M. Jones, D. Oyen. \emph{Abstract Images Have
-Different Levels of Retrievability Per Reverse Image Search Engine}.
-ECCV DIRA Workshop, 2022. arXiv:2211.02115.
-\bibitem{softredaction}M. Awan, J. Collomosse. \emph{Soft Redaction of Image
+
+\bibitem[Törnberg(2018)]{tomberg}
+P. Törnberg. \emph{Echo Chambers and Viral Misinformation: Modeling Fake News as Complex Contagion}. PLoS ONE 13(9):e0203958, 2018.
+
+\bibitem[Urman \& Katz(2022)]{urman}
+A. Urman, S. Katz. \emph{What They Do in the Shadows: Examining the Far-Right Networks on Telegram}. Information, Communication \& Society 25(7), 904--923, 2022.
+
+\bibitem[Vosoughi et al.(2018)]{vosoughi}
+S. Vosoughi, D. Roy, S. Aral. \emph{The spread of true and
+false news online}. Science 359(6380), 2018.
+
+\bibitem[Walter \& Tukachinsky(2020)]{walter}
+N. Walter, R. Tukachinsky. \emph{A Meta-Analytic Examination of the Continued Influence of Misinformation in the Face of Correction}. Communication Research 47(2), 155--177, 2020.
+
+\bibitem[Wardle \& Derakhshan(2017)]{wardle}
+C. Wardle, H. Derakhshan. \emph{Information Disorder: Toward an Interdisciplinary Framework for Research and Policy Making}. Council of Europe, 2017.
+
+\bibitem[Woolley \& Howard(2018)]{woolley}
+S. C. Woolley, P. N. Howard (eds.). \emph{Computational Propaganda}. Oxford University Press, 2018.
+
+\bibitem[Zauner(2010)]{zauner}
+C. Zauner. \emph{Implementation and Benchmarking of Perceptual Image Hash Functions}. Master's thesis, University of Applied Sciences Hagenberg, 2010.
+
+\bibitem[Zhou \& Zafarani(2020)]{zhou}
+X. Zhou, R. Zafarani. \emph{A survey of fake news: fundamental
+theories, detection methods and opportunities}. ACM SIGKDD Explorations,
+2020.
+
+\bibitem[Zhu et al.(2024)]{faknow}
+Y. Zhu, Y. Li, J. Wang, M. Gao, J. Wei. \emph{FaKnow: A
+Unified Library for Fake News Detection}. arXiv:2401.16441, 2024.
+
+\bibitem[Zubiaga et al.(2018)]{zubiaga}
+A. Zubiaga, A. Aker, K. Bontcheva, M. Liakata, R. Procter.
+\emph{Detection and Resolution of Rumours in Social Media: A Survey}. ACM
+Computing Surveys 51(2), 2018. arXiv:1704.00656.
+
+\bibitem[Awan \& Collomosse(2026)]{softredaction}
+M. Awan, J. Collomosse. \emph{Soft Redaction of Image
 Provenance via Zero-Knowledge Proofs}. ECCV PFATCV Workshop, 2026.
 arXiv:2608.07063.
-\bibitem{avalanche}W. Theisen, M. Yankoski, K. Hook, E. Verdeja, W. Scheirer,
-T. Weninger. \emph{An Avalanche of Images on Telegram Preceded Russia's
-Full-Scale Invasion of Ukraine}. arXiv:2402.14947, 2024.
-\bibitem{laion}C. Schuhmann et al. \emph{LAION-5B: An Open Large-Scale
-Dataset for Training Next Generation Image-Text Models}. NeurIPS, 2022.
-arXiv:2210.08402.
-\bibitem{openclip}M. Cherti, R. Beaumont, R. Wightman, M. Wortsman,
+
+\bibitem[Black et al.(2022)]{simprov}
+A. Black, T. Bui, S. Jenni, Z. Zhang, V. Swaminathan,
+J. Collomosse. \emph{SImProv: Scalable Image Provenance Framework for Robust
+Content Attribution}. arXiv:2206.14245, 2022.
+
+\bibitem[Burkhard \& Keller(1973)]{burkhard1973}
+W. A. Burkhard, R. M. Keller. \emph{Some Approaches to Best-Match File Searching}. Communications of the ACM 16(4), 230--236, 1973.
+
+\bibitem[Cherti et al.(2023)]{openclip}
+M. Cherti, R. Beaumont, R. Wightman, M. Wortsman,
 G. Ilharco, C. Gordon, C. Schuhmann, L. Schmidt, J. Jitsev. \emph{Reproducible
 Scaling Laws for Contrastive Language-Image Learning}. CVPR, 2023.
 arXiv:2212.07143.
-\bibitem{lpips}R. Zhang, P. Isola, A. A. Efros, E. Shechtman, O. Wang.
-\emph{The Unreasonable Effectiveness of Deep Features as a Perceptual
-Metric}. CVPR, 2018. arXiv:1801.03924.
-\bibitem{dedup}K. Lee, D. Ippolito, A. Nystrom, C. Zhang, D. Eck,
+
+\bibitem[Jones \& Oyen(2022)]{retrievability}
+S. M. Jones, D. Oyen. \emph{Abstract Images Have
+Different Levels of Retrievability Per Reverse Image Search Engine}.
+ECCV DIRA Workshop, 2022. arXiv:2211.02115.
+
+\bibitem[Lai et al.(2025)]{effprov}
+J. Lai, L. Zhang, C. Tang, P. Sun. \emph{Efficient and
+Accurate Image Provenance Analysis: A Scalable Pipeline for Large-scale
+Images}. arXiv:2506.23707, 2025.
+
+\bibitem[Lee et al.(2022)]{dedup}
+K. Lee, D. Ippolito, A. Nystrom, C. Zhang, D. Eck,
 C. Callison-Burch, N. Carlini. \emph{Deduplicating Training Data Makes
 Language Models Better}. ACL, 2022. arXiv:2107.06499.
+
+\bibitem[Qdrant(n.d.)]{qdrant}
+Qdrant vector database documentation. \url{https://qdrant.tech}.
+
+\bibitem[Radovanović et al.(2010)]{radovanovic2010}
+M. Radovanović, A. Nanopoulos, M. Ivanović. \emph{Hubs in Space: Popular Nearest Neighbors in High-Dimensional Data}. Journal of Machine Learning Research 11, 2487--2531, 2010.
+
+\bibitem[Schuhmann et al.(2022)]{laion}
+C. Schuhmann et al. \emph{LAION-5B: An Open Large-Scale
+Dataset for Training Next Generation Image-Text Models}. NeurIPS, 2022.
+arXiv:2210.08402.
+
+\bibitem[Telegram Messenger(n.d.)]{telegram}
+Telegram Messenger. \url{https://telegram.org}.
+
+\bibitem[Theisen et al.(2024)]{avalanche}
+W. Theisen, M. Yankoski, K. Hook, E. Verdeja, W. Scheirer,
+T. Weninger. \emph{An Avalanche of Images on Telegram Preceded Russia's
+Full-Scale Invasion of Ukraine}. arXiv:2402.14947, 2024.
+
+\bibitem[Zhang et al.(2018)]{lpips}
+R. Zhang, P. Isola, A. A. Efros, E. Shechtman, O. Wang.
+\emph{The Unreasonable Effectiveness of Deep Features as a Perceptual
+Metric}. CVPR, 2018. arXiv:1801.03924.
+
+\bibitem[Zhang et al.(2024)]{vitprov}
+K. Zhang, C. Kong, S. Wang, A. Rocha, H. Li. \emph{Image
+Provenance Analysis via Graph Encoding with Vision Transformer}.
+arXiv:2408.14170, 2024.
 \end{thebibliography}
 
 \end{document}

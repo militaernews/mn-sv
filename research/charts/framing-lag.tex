@@ -1,0 +1,39 @@
+% Generated from specs.json by make-charts.ts - do not edit by hand.
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{xcolor}
+\definecolor{mnNavy}{HTML}{0B1D33}
+\definecolor{mnBlue}{HTML}{2B7DE0}
+\definecolor{mnGrey}{HTML}{5A6572}
+\definecolor{mnLight}{HTML}{EDF2F8}
+\definecolor{mnOrange}{HTML}{C46A1B}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=14cm, height=6.2cm,
+  ybar=0,%
+  line join=round,%
+  symbolic x coords={-3,-2,-1,0,1,2,3,4,5,6},
+  xtick=data,
+  x tick label style={font=\scriptsize, color=mnNavy, rotate=30, anchor=north east},
+  y tick label style={font=\scriptsize, color=mnGrey},
+  ylabel style={font=\small, color=mnNavy},
+  ylabel={r},
+  title style={font=\small, align=left, text width=14cm},
+  title={\textbf{\color{mnNavy}Group activity follows the channel}\\[1pt]{\normalsize\itshape\color{mnGrey}Pearson correlation of hourly volumes, by lag in hours}},
+  axis lines=left,
+  ymajorgrids,
+  major grid style={draw=mnNavy!10},
+  axis line style={draw=mnGrey},
+  tick style={draw=mnGrey},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.22)}, anchor=north, legend columns=1},
+  enlarge x limits=0.08,
+  ymin=0,
+]
+\addplot+[mark=*, line width=1pt, color=mnBlue] coordinates {(-3,0.099) (-2,0.161) (-1,0.258) (0,0.333) (1,0.346) (2,0.291) (3,0.196) (4,0.143) (5,0.096) (6,0.035)};\addlegendentry{r}
+\end{axis}
+\end{tikzpicture}
+\end{document}

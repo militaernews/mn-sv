@@ -26,7 +26,11 @@ TF-IDF's 0.97--0.98 and 0.85--0.90. Results are uniform across Russian,
 Ukrainian and English queries. The evaluation is deliberately a silver
 standard: verbatim copies are the easiest relevant documents in the
 corpus, so these numbers bound copy-finding performance, not question
-answering. Their practical message is that dense embeddings in this stack
+answering. The baselines are also formalised: metric monotonicity, the two
+classical models BM25 interpolates between at its limits, the duplication
+invariance that separates cosine from BM25, the direction of the
+silver-standard bias, and what multiplicity does to the ten reported tests.
+Their practical message is that dense embeddings in this stack
 must justify themselves on paraphrase and question relevance -- the
 tasks lexical search cannot do -- rather than on finding copies, which it
 already does essentially perfectly.
@@ -71,6 +75,172 @@ BM25 uses the standard Okapi form with $k_1 = 1.5$ and $b = 0.75$
 query is one sparse dot product. Building the index and running all
 300~queries~$\times$~5 variants~$\times$~2 methods took 119.2 seconds
 in total on one machine -- lexical retrieval over this corpus is cheap.
+
+\section{A formal view of the baselines}
+
+The results are simple numbers, and simple numbers invite over-reading. This
+section states what the two methods are, proves the properties the discussion
+relies on, and fixes the direction of the biases in the silver standard. The
+corpus has grown since the evaluation slice -- on 21 December 2026 the
+production table held 13{,}919{,}831 texts against the 146{,}531 indexed here
+-- so the numbers below are a dated measurement on a slice, not a property of
+the whole corpus.
+
+\subsection{Relevance, ranks and metrics}
+
+For one query $q$, let $R(q)$ be the relevant documents and $\pi(q)$ the
+ranked list returned. Then
+\[
+  \mathrm{Recall@}k = \frac{|\pi_{1:k}(q)\cap R(q)|}{|R(q)|},\quad
+  \mathrm{Hit@}k = \mathbf 1[\pi_{1:k}(q)\cap R(q)\neq\emptyset],\quad
+  \mathrm{RR} = \frac{1}{\min\{i : \pi_i(q)\in R(q)\}},
+\]
+averaged over queries for MRR.
+
+\begin{proposition}[Metric monotonicity]
+\label{prop:metrics}
+Recall@$k$ and Hit@$k$ are nondecreasing in $k$, and so is the reciprocal
+rank. For every query Hit@$k\ge$ Recall@$k$, with equality iff either no
+relevant document is retrieved, or all of them are.
+\end{proposition}
+
+\begin{proof}
+The top-$k$ set grows with $k$, so the intersection with $R(q)$ and its
+indicator are nondecreasing, and the rank of the first relevant document can
+only decrease. For the inequality: if $\mathrm{Recall}=0$ then
+$\mathrm{Hit}=0$; if $\mathrm{Recall}=1$ then $\mathrm{Hit}=1$; otherwise
+$\mathrm{Hit}=1\ge\mathrm{Recall}$. Equality holds exactly in the first two
+cases.
+\end{proof}
+
+\begin{remark}
+The paper reports Hit@10 equal to Recall@10 in every row of
+Table~\ref{tab:depth}. Because Hit $\ge$ Recall per query, equality of the
+means forces equality almost everywhere: whenever a query found one relevant
+copy it found \emph{all} of the relevant copies in the top ten, and when it
+found none it found none. That all-or-nothing pattern is itself evidence
+about the ranking -- copies of one text cluster tightly -- and it means the
+Recall@10 mean is governed by the fraction of queries with a complete top-10, not by
+partial retrieval.
+\end{remark}
+
+\subsection{What BM25 is between its limits}
+
+With query term frequency $q_t$, document frequency $df_t$, collection size
+$N$, document length $L$ and average length $\bar L$, the Okapi score is
+\[
+  \mathrm{BM25}(q,d) = \sum_{t\in q} q_t\,\log\frac{N-df_t+0.5}{df_t+0.5}
+  \cdot\frac{tf_t\,(k_1+1)}{tf_t+k_1\,(1-b+b\,L/\bar L)} .
+\]
+
+\begin{proposition}[BM25 interpolates two classical models]
+\label{prop:bm25limits}
+As $k_1\to 0$ the BM25 score tends to the binary-presence score
+$\sum_{t\in q} q_t\,\mathrm{idf}_t$, i.e.\ the binary independence model. As
+$k_1\to\infty$ it tends to
+$\sum_{t\in q} q_t\,\mathrm{idf}_t\,tf_t/(1-b+bL/\bar L)$, a length-normalised
+term-frequency weighting. Setting $b=0$ removes length normalisation, $b=1$
+applies it fully.
+\end{proposition}
+
+\begin{proof}
+For $k_1\to0$ the saturation factor tends to $tf/tf=1$ for $tf>0$. For
+$k_1\to\infty$ divide numerator and denominator by $k_1$: the factor tends
+to $tf/(1-b+bL/\bar L)$. The $b$ statements are immediate from the formula.
+\end{proof}
+
+\begin{remark}
+The empirical finding -- BM25's advantage grows as the query degrades -- is
+the behaviour of the middle of this interpolation: at small $k_1$ both methods
+collapse to presence-only matching, at large $k_1$ both are length-normalised
+term counts, and the interesting regime is where saturation still discounts
+the repetition that a keyword query produces. It also explains why $b$
+matters more for long posts: the length term is the only place where the
+collection's heavy-tailed post lengths enter.
+\end{remark}
+
+\begin{proposition}[Cosine is duplication-invariant, BM25 is not]
+\label{prop:duplication}
+With linear term frequency and L2 normalisation, the TF-IDF cosine between a
+query and a document is unchanged if the document is duplicated. BM25 is not:
+at $k_1=1$, $b=0.75$, $tf=1$ and $L=\bar L$ the saturation factor is $1$, and
+for the doubled document it is $4/(2+1.75)\approx1.07$.
+\end{proposition}
+
+\begin{proof}
+L2 normalisation divides by the norm, and $\lVert c\,x\rVert=c\lVert x\rVert$
+for $c>0$, so the cosine of $2x$ with $q$ equals that of $x$. The BM25 value
+is the substitution of the stated numbers.
+\end{proof}
+
+\begin{remark}
+The sublinear term frequency used here is not exactly linear, so the cosine
+invariance is approximate in the implementation. The direction stands: cosine
+normalisation prices length away, BM25 discounts it, and the two methods
+therefore disagree most on long or repetitive posts -- which is precisely
+where the means in Table~\ref{tab:results} differ.
+\end{remark}
+
+\subsection{What the silver standard biases, and in which direction}
+
+\begin{proposition}[Bias directions of copy relevance]
+\label{prop:silverbias}
+For each query let $R_{\mathrm{copy}}(q)\subseteq R_{\mathrm{true}}(q)$: every
+verbatim copy is genuinely relevant, but paraphrases, translations and topical
+posts are relevant too and are not in the copy set. Then measured
+Precision@$k$ is a lower bound on true Precision@$k$, and measured MRR is a
+lower bound on true MRR. Measured Recall has no general direction.
+\end{proposition}
+
+\begin{proof}
+Precision: the retrieved relevant copies are a subset of the retrieved truly
+relevant documents, so the numerator can only grow while $k$ is fixed. MRR:
+the first truly relevant document appears at a rank no later than the first
+copy, so its reciprocal rank is at least as large. Recall: the numerator and
+the denominator both grow when $R$ grows; if the added documents are all
+retrieved the true recall is larger, if none are it is smaller.
+\end{proof}
+
+\begin{remark}
+The consequence is that the paper's headline of Recall@10 $=1.000$ is not
+the number to quote as an upper bound on retrieval quality: the true relevant
+set is larger, so the true recall can only be lower there. Precision and MRR,
+by contrast, are pessimistic -- the systems are better than the table says.
+This asymmetry is worth stating because the paper's conclusion is
+conservative in one direction and optimistic in the other.
+\end{remark}
+
+\subsection{Ten tests and the one that does not survive}
+
+The paper compares two methods on five query variants, with two metrics,
+which is ten paired tests. Each is reported with a bootstrap interval and a
+Wilcoxon signed-rank $p$.
+
+\begin{proposition}[The family-wise error rate without correction]
+\label{prop:multiplicity}
+If the ten tests are independent and all null, the probability of at least
+one $p<0.05$ is $1-0.95^{10}\approx0.40$. With Bonferroni's threshold
+$\alpha/m=0.005$ or with Benjamini-Hochberg at $q=0.05$ control of the
+false-discovery rate, a single $p=0.046$ among ten is no longer significant.
+\end{proposition}
+
+\begin{proof}
+Independence gives $\Pr[\text{no rejection}]=0.95^{10}$ under the global null
+for the first claim; the corrections are the definitions of Bonferroni and
+BH.
+\end{proof}
+
+\begin{remark}
+Of the reported comparisons, the one favouring TF-IDF on full-text MRR
+($0.007$, $p=0.046$) is exactly at the boundary that multiplicity removes,
+while the comparisons favouring BM25 under degradation ($p=0.0004$ and
+below) survive any correction. The qualitative conclusion -- BM25 degrades
+more gracefully -- is therefore robust; the one-sentence claim that TF-IDF is
+marginally better on full-text queries is not. A second statistical caveat:
+when a metric is at the boundary (Recall@10 $=1$), the percentile bootstrap
+collapses to a point mass and the interval is degenerate; the sign test or a
+BCa interval is the honest instrument there, not the percentile interval.
+\end{remark}
 
 \section{Evaluation design}
 
@@ -267,6 +437,22 @@ edited copies whose word sequence changes fall outside the exact
 clusters used here, although the degraded-query variants simulate their
 retrieval difficulty from the query side.
 
+A fourth gap is statistical rather than semantic. The intervals are percentile
+bootstrap intervals over 300 paired queries: asymptotically valid, but the
+metrics are bounded and frequently at the boundary, the queries come from
+clusters of very different sizes, and the five variants reuse the same 300
+clusters, so the ten tests are dependent and the effective number of
+independent comparisons is below ten. For dependent tests, Holm's step-down
+procedure keeps family-wise error control under arbitrary dependence, while
+Benjamini-Hochberg needs positive dependence that is plausible here but not
+proved; either way, the correction changes which single result is reportable
+(Proposition~\ref{prop:multiplicity}).
+
+The construct itself is worth naming: the evaluation measures \emph{copy
+finding}, a task with an unusually clean ground truth, not \emph{relevance},
+which is the construct a search product cares about. A method can be perfect
+at the first and poor at the second, and this evaluation would not notice.
+
 Within copy-finding, however, the conclusion is firm. Lexical retrieval
 is not the bottleneck of this stack: BM25 over an unweighted word index
 finds nine of ten relevant copies from a half-deleted keyword query and
@@ -312,27 +498,25 @@ until it exists, every semantic-retrieval claim on this corpus is
 unmeasured, while the lexical baseline stands at ceiling.
 
 \begin{thebibliography}{9}
-
-\bibitem{robertson2009}
-Robertson, S.\ \& Zaragoza, H.\ (2009).
-The probabilistic relevance framework: BM25 and beyond.
-\emph{Foundations and Trends in Information Retrieval}, 3(4), 333--389.
-
-\bibitem{salton1988}
-Salton, G.\ \& Buckley, C.\ (1988).
-Term-weighting approaches in automatic text retrieval.
-\emph{Information Processing \& Management}, 24(5), 513--523.
-
-\bibitem{lewis2020}
-Lewis, P., Perez, E., Piktus, A., et al.\ (2020).
-Retrieval-augmented generation for knowledge-intensive NLP tasks.
-\emph{Advances in Neural Information Processing Systems}, 33.
-
-\bibitem{karpukhin2020}
+\bibitem[Karpukhin et al.(2020)]{karpukhin2020}
 Karpukhin, V., O\c{g}uz, B., Min, S., et al.\ (2020).
 Dense passage retrieval for open-domain question answering.
 In \emph{Proceedings of EMNLP 2020}.
 
+\bibitem[Lewis et al.(2020)]{lewis2020}
+Lewis, P., Perez, E., Piktus, A., et al.\ (2020).
+Retrieval-augmented generation for knowledge-intensive NLP tasks.
+\emph{Advances in Neural Information Processing Systems}, 33.
+
+\bibitem[Robertson \& Zaragoza(2009)]{robertson2009}
+Robertson, S.\ \& Zaragoza, H.\ (2009).
+The probabilistic relevance framework: BM25 and beyond.
+\emph{Foundations and Trends in Information Retrieval}, 3(4), 333--389.
+
+\bibitem[Salton \& Buckley(1988)]{salton1988}
+Salton, G.\ \& Buckley, C.\ (1988).
+Term-weighting approaches in automatic text retrieval.
+\emph{Information Processing \& Management}, 24(5), 513--523.
 \end{thebibliography}
 
 \end{document}

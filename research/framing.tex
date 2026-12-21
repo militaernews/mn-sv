@@ -149,24 +149,22 @@ Misinformation research provides the vocabulary and the caution. Vosoughi,
 Roy and Aral find that false news spreads farther and faster than true news
 in Twitter data \cite{vosoughi}; Lazer and colleagues chart the science
 around fake news and its limits \cite{lazer}; Pennycook and Rand review the
-psychology of belief \cite{pennycook}; Zhou and Zafarani \cite{zhou} and
-Zubiaga and colleagues \cite{zubiaga} survey detection and rumour
+psychology of belief \cite{pennycook}; \citet{zhou} and \citet{zubiaga} survey detection and rumour
 resolution. The recurring lesson is that spread is not truth: propagation
 says what an audience did with a claim, not what the claim is worth.
 
 \subsection{Sentiment and affect}
 Sentiment analysis has its own long literature: Pang and Lee's survey
 \cite{pang2008}, Liu's textbook treatment \cite{liu2012}, and the
-aspect-level survey of Schouten and Frasincar \cite{schouten2016} cover the
+aspect-level survey of \citet{schouten2016} covers the
 classical pipeline from lexicon to classifier. Two lines are relevant here.
-Lexicon-based scoring of social-media text began with Hutto and Gilbert's
-VADER \cite{hutto2014} and Thelwall's SentiStrength \cite{thelwall2010}, and
-built on word--emotion resources such as Mohammad and Turney's
-\cite{mohammad2013}; the German resource SentiWS \cite{remus2010} is the
+Lexicon-based scoring of social-media text began with
+VADER \cite{hutto2014} and SentiStrength \cite{thelwall2010}, and
+built on word--emotion resources such as the one of \citet{mohammad2013}; the German resource SentiWS \cite{remus2010} is the
 standard polarity list for this language. When no domain lexicon exists,
 one can be \emph{induced} from unlabelled text by propagating labels over a
-word co-occurrence graph -- the method of Hamilton and colleagues
-\cite{hamilton2016} used here -- rather than hand-written.
+word co-occurrence graph -- the method of \citet{hamilton2016} used
+here -- rather than hand-written.
 
 Sentiment is also the part of the framing story with the strongest
 empirical links to sharing: emotional content spreads more \cite{berger},
@@ -188,7 +186,7 @@ describe the information war over Ukraine across state, media and civil
 society actors \cite{golovchenko}. Broader work on computational propaganda
 (Howard and colleagues' \emph{Computational Propaganda} \cite{woolley};
 Wardle and Derakhshan's \emph{Information Disorder} \cite{wardle}) and on
-alternative-media ecosystems (Starbird \cite{starbird}) describes the
+alternative-media ecosystems (\cite{starbird}) describes the
 environment in which a military-news channel operates.
 
 What is still rare is longitudinal, single-channel measurement with public
@@ -395,6 +393,316 @@ reply, the two are treated as the same event.
 Only public channels and the public group are collected; no reader is
 tracked, and the group analysis uses no author identities -- the author
 count is computed and discarded. All figures are aggregates.
+
+\section{Formal notes on measurement}
+\label{sec:formalnotes}
+
+The statistics above are standard but easy to over-read. This section collects
+the exact statements behind the qualifiers, with the numbers of this paper
+substituted where they are known.
+
+\subsection{What a positives-only audit identifies}
+
+The audit samples 50 positives per marker and reports the share that were
+correct, i.e.\ the positive predictive value
+$\mathrm{PPV}=\Pr[\text{true}\mid\text{marker}]$. It does not sample
+negatives, so it cannot see the false-negative rate. Let
+$p=\Pr[\text{marker}]$ be the observed prevalence and
+$\pi=\Pr[\text{true}]$ the true one.
+
+\begin{proposition}[Prevalence is bounded, not identified]
+\label{prop:ppv}
+$p\cdot\mathrm{PPV}\le\pi\le p\cdot\mathrm{PPV}+(1-p)$.
+The Rogan--Gladen correction $\pi=(p+\mathrm{Sp}-1)/(\mathrm{Se}+\mathrm{Sp}-1)$
+needs sensitivity $\mathrm{Se}$ and specificity $\mathrm{Sp}$, which require a
+sample of negatives as well.
+\end{proposition}
+
+\begin{proof}
+Among $N$ posts, true positives are at least $p\,\mathrm{PPV}\,N$ -- the
+confirmed ones -- plus the false negatives, which are at most the $(1-p)N$
+posts without the marker. For the correction,
+$p=\pi\,\mathrm{Se}+(1-\pi)(1-\mathrm{Sp})$; solving for $\pi$ gives the
+formula when $\mathrm{Se}+\mathrm{Sp}>1$.
+\end{proof}
+
+\begin{remark}
+The numbers make the point. Quotation is observed in 32.2\% of posts with
+$\mathrm{PPV}=43\%$, so the share of posts that actually quote speech lies
+between 13.9\% and 81.6\% -- the audit has ruled out almost nothing about
+prevalence, only that most posts with a quotation mark are not quoting
+speech. Attribution (23.2\%, 94\%) is bounded to $[21.8\%,99.1\%]$, a lower
+bound close to the observed value. A two-sided audit of 50 positives and 50
+negatives per marker would turn these bounds into an estimate; that is the
+concrete next step, not a larger positive sample.
+\end{remark}
+
+\subsection{What an AUC of 0.66 is}
+
+\begin{proposition}[AUC is a pairwise probability]
+\label{prop:auc}
+For scores $s$ and binary labels $y$, the area under the ROC curve equals
+$\Pr[s_+>s_-]+\tfrac12\Pr[s_+=s_-]$, the probability that a random positive
+is scored above a random negative. Under the null that all scores are i.i.d.,
+$\mathbb E[\mathrm{AUC}]=\tfrac12$ and
+$\operatorname{Var}(\mathrm{AUC})=(n_++n_-+1)/(12\,n_+n_-)$
+(Hanley--McNeil).
+\end{proposition}
+
+\begin{proof}
+The ROC curve plots $\mathrm{TPR}(c)$ against $\mathrm{FPR}(c)$ as the
+threshold $c$ moves, so its area is
+$\int \mathrm{TPR}\,\mathrm d\mathrm{FPR}=\Pr[s_+>s_-]+\frac12\Pr[s_+=s_-]$.
+The null moments are the standard Mann--Whitney values.
+\end{proof}
+
+\begin{remark}
+With $n_+\approx n_-\approx 12{,}500$ the null standard deviation is about
+$0.0037$: $0.66$ is roughly 40 standard deviations above chance and still a
+weak classifier in absolute terms, which is why the paper reports it as weak.
+AUC also ignores calibration entirely -- a lexicon can rank well and be
+badly scaled -- and the mean over seed splits hides the optimism of choosing
+the seeds. The honest summary is the interval across splits, not the mean.
+\end{remark}
+
+\subsection{Composition and change}
+
+The style drift is a change over years during which length and media mix also
+changed. The exact bookkeeping is the Oaxaca--Blinder decomposition.
+
+\begin{proposition}[Exact decomposition of a group difference]
+\label{prop:oaxaca}
+For groups $A,B$, outcome means $\mu_g$ and covariate shares $w_{gk}$ over
+cells $k$ with cell means $m_{gk}$,
+\[
+  \mu_A-\mu_B
+  = \underbrace{\sum_k (w_{Ak}-w_{Bk})\,m_{Bk}}_{\text{composition}}
+  + \underbrace{\sum_k w_{Bk}\,(m_{Ak}-m_{Bk})}_{\text{rate}}
+  + \underbrace{\sum_k (w_{Ak}-w_{Bk})(m_{Ak}-m_{Bk})}_{\text{interaction}} .
+\]
+\end{proposition}
+
+\begin{proof}
+Write $\mu_A-\mu_B=\sum_k w_{Ak}m_{Ak}-\sum_k w_{Bk}m_{Bk}$ and add and
+subtract $\sum_k w_{Bk}m_{Ak}$; the three sums are the terms.
+\end{proof}
+
+\begin{remark}
+The decomposition is exact for any grouping of the cells, which is its strength
+and its weakness: the answer depends on the order of the factors, and the
+``composition'' term is only interpretable if the cells are the confounders
+one believes in. The median regression is the conditional analogue -- it holds
+year, length and media kind constant simultaneously -- but it estimates a
+median difference, not this decomposition, and the two answer different
+questions.
+\end{remark}
+
+\subsection{Dependence in the lag correlation}
+
+The hourly cross-correlation between channel posts and group messages uses
+thousands of overlapping hours that are strongly autocorrelated.
+
+\begin{proposition}[Effective sample size]
+\label{prop:neff}
+For two jointly stationary series with lag-one autocorrelations
+$\rho_x,\rho_y$, the variance of the sample correlation is approximately
+$\frac{1-\rho_x\rho_y}{n\,(1+\rho_x\rho_y)}$ (Bartlett). The effective sample
+size is therefore
+$n_{\mathrm{eff}}\approx n\,(1+\rho_x\rho_y)/(1-\rho_x\rho_y)$.
+\end{proposition}
+
+\begin{proof}
+The asymptotic variance of $\hat r$ is
+$\sum_{\ell}(\gamma_{x\ell}\gamma_{y\ell}+\gamma_{xy\ell}\gamma_{yx\ell})/
+\sigma_x^2\sigma_y^2$; under AR(1) only the zero and first lags of the cross
+terms matter, which gives the formula.
+\end{proof}
+
+\begin{remark}
+At $\rho_x\rho_y=0.64$ (both 0.8) the factor is $1.64/0.36\approx4.6$: the
+effective sample is under a quarter of the nominal one, so a nominal interval
+$\pm1.96/\sqrt n$ on the hourly series is about twice too narrow. The peak
+$r=0.35$ at lag one still clears the corrected interval, but the neighbouring
+lags do not independently, and the claimed symmetric decay is a statement
+about shape that needs an interval at every lag.
+\end{remark}
+
+\subsection{Heteroscedastic years in the trend test}
+
+The permutation test for Spearman's $\rho$ is exact when the seven yearly
+shares are exchangeable under the null. They are estimates from very
+different sample sizes (361 posts in 2020, 6{,}347 in 2025) and 2020 and 2026
+are partial years, so their variances differ by an order of magnitude and
+exchangeability is only approximate. A weighted correlation, or a
+regression with year and a partial-year offset, would be exact under weaker
+assumptions. The monotone test is also blind to a step: a change that
+happened once in 2024 is what the exclamation series looks like, and a
+monotone statistic has less power against a step than against a linear drift
+of the same size.
+
+\subsection{Median regression is not a mean effect}
+
+Quantile regression at $\tau$ minimises
+$\sum_i \rho_\tau(y_i-x_i'\beta)$ with the check loss
+$\rho_\tau(u)=u(\tau-\mathbf 1[u<0])$.
+
+\begin{proposition}[Equivariance and its limits]
+\label{prop:quantreg}
+The fitted $\tau$-quantile is equivariant under increasing transformations of
+the outcome: $Q_\tau(g(y)\mid x)=g(Q_\tau(y\mid x))$ for $g$ increasing.
+The coefficient on a binary covariate is a difference of conditional
+medians: it can be zero while the conditional mean difference is positive.
+\end{proposition}
+
+\begin{proof}
+$g$ preserves order, so the minimiser of the check loss is transformed with
+the quantile. The counterexample is the standard one: two distributions with
+equal medians and different means (shift a small share far to the right).
+\end{proof}
+
+\begin{remark}
+Engagement rates are heavy-tailed ratios, so the median is the right central
+tendency, and the coefficients should be read as ``the median post's rate
+changes by $x$'', not as the effect on the average post. The text does this;
+the table's units per 1{,}000 views invite the other reading, and the two
+differ most for the markers with the largest skew (the banner, the attack
+lexicon).
+\end{remark}
+
+
+\section{Language as data: four foundations}
+\label{sec:ling}
+
+The markers are words and punctuation, the outcomes are counts, and the bridge
+between them is a measurement. Four classical results decide what such a
+bridge can carry, and each is stated here with a proof rather than a gesture to
+``standard practice''.
+
+\subsection{Types, tokens and the length artefact}
+
+A text of $n$ tokens has $V_n$ distinct types; the type-token ratio is
+$\mathrm{TTR}=V_n/n$.
+
+\begin{proposition}[TTR is mechanically decreasing in length]
+\label{prop:ttr}
+Draw $n$ tokens independently from a vocabulary of $V$ types with
+probabilities $p_1,\dots,p_V$. Then
+\[
+  \mathbb E[V_n] = V-\sum_{v=1}^{V}(1-p_v)^n,
+\]
+so $\mathbb E[V_n]$ is concave and increasing with a vanishing slope, and the
+expected TTR decreases in $n$ whenever the vocabulary is not degenerate.
+\end{proposition}
+
+\begin{proof}
+Let $I_v$ be the indicator that type $v$ appears at least once. Then
+$\Pr[I_v=1]=1-(1-p_v)^n$ and $\mathbb E[V_n]=\sum_v\mathbb E[I_v]$ by
+linearity. Each summand is concave in $n$ with derivative
+$-(1-p_v)^n\log(1-p_v)\ge0$, which tends to zero; dividing by the increasing
+$n$ gives the TTR statement.
+\end{proof}
+
+\begin{remark}
+This is why lexicometric comparisons use length-controlled variants --
+standardised TTR, the moving-average TTR, or the Heaps exponent from
+$V_n\approx K n^\beta$ -- rather than raw TTR. The corpus's posts range from
+dozens to thousands of characters, so a raw TTR would mostly measure length.
+The same argument applies to the persona style profile in the companion
+MNChat paper: a mean over messages is comparable across people, a vocabulary
+share is not unless the message counts are held fixed.
+\end{remark}
+
+\subsection{Entropy, its bias, and drift}
+
+For a distribution $p$ over $V$ types, the Shannon entropy in bits is
+$H(p)=-\sum_v p_v\log_2 p_v$, estimated by the plug-in $\hat H$ from counts.
+
+\begin{proposition}[The plug-in entropy is biased downward]
+\label{prop:entropy}
+With $V$ observed types and $n$ tokens, the Miller--Madow correction gives
+$\mathbb E[\hat H]\approx H-(V-1)/(2n\ln2)$: the plug-in underestimates the
+entropy, and the bias grows with the number of types rather than with the
+number of tokens.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+$\hat H$ ignores the types not seen. The expected number of unseen types is
+$\sum_v(1-p_v)^n$, and the second-order Taylor expansion of
+$-\sum \hat p\log \hat p$ around $p$ gives the $(V-1)/(2n\ln2)$ term.
+\end{proof}
+
+\begin{remark}
+For the marker indicators (about twenty types, 25 thousand posts) the bias is
+negligible; for a sentiment lexicon with thousands of word types it is not,
+which is one more reason the lexicon's compressed scale is reported as a
+weakness of the instrument rather than a property of the text. Drift between
+two years can be summarised by the Jensen--Shannon divergence
+$\mathrm{JSD}(p,q)=H\bigl(\tfrac{p+q}2\bigr)-\tfrac12[H(p)+H(q)]$, which is
+symmetric, bounded by one bit, and whose square root is a metric.
+\end{remark}
+
+\subsection{Measurement error attenuates associations}
+
+\begin{proposition}[Attenuation]
+\label{prop:attenuation}
+Let a marker be measured with error, $X=T+U$, with $U$ independent of $T$ and
+of the outcome $Y$, and $\mathbb E[U]=0$. Then
+\[
+  \operatorname{Corr}(X,Y)=\sqrt{\lambda}\,\operatorname{Corr}(T,Y),
+  \qquad \lambda=\frac{\operatorname{Var}(T)}{\operatorname{Var}(T)+\operatorname{Var}(U)},
+\]
+the reliability ratio. Hence $|\operatorname{Corr}(X,Y)|\le
+|\operatorname{Corr}(T,Y)|$, with equality iff $\lambda=1$.
+\end{proposition}
+
+\begin{proof}
+$\operatorname{Cov}(X,Y)=\operatorname{Cov}(T,Y)+\operatorname{Cov}(U,Y)
+=\operatorname{Cov}(T,Y)$ and $\operatorname{Var}(X)=\operatorname{Var}(T)
++\operatorname{Var}(U)$, so the correlation is scaled by
+$\sqrt{\operatorname{Var}(T)/\operatorname{Var}(X)}$.
+\end{proof}
+
+\begin{remark}
+The classical model is additive, but the conclusion survives for
+non-differential misclassification of a binary marker: if the error does not
+depend on the outcome, the observed association is biased toward the null.
+Since the audit puts quotation's positive predictive value at 43\% and
+attribution's at 94\%, the quotation association in
+Section~\ref{sec:engagement}
+is the more attenuated of the two -- its true magnitude is at least the
+reported one, not at most. That is the opposite of the usual reading of a
+noisy marker, and it follows from the direction of the inequality.
+\end{remark}
+
+\subsection{Stylometry as a distance}
+
+Burrows's Delta compares two texts by their most frequent words: standardise
+each word frequency within the text, and average absolute differences.
+
+\begin{proposition}[Delta is a weighted L1 metric]
+\label{prop:delta}
+With z-scores $z_{i,w}=(f_{i,w}-\mu_w)/\sigma_w$ over a shared word list,
+$\Delta(i,j)=\frac1m\sum_{w=1}^m|z_{i,w}-z_{j,w}|$ is a metric on the vectors
+$z_i$: symmetric, zero only for identical profiles, and obeying the triangle
+inequality.
+\end{proposition}
+
+\begin{proof}
+Each summand is a metric on $\mathbb R$ (absolute difference), a sum of
+metrics is a metric, and scaling by $1/m>0$ preserves it.
+\end{proof}
+
+\begin{remark}
+The standardisation makes the distance scale-free, which is why Delta works
+across authors and genres; it also makes it depend on the word list, a choice
+that must be fixed before comparison or the metric changes between runs. The
+register analysis in the Biber tradition makes the complementary choice: many
+linguistic features at once, reduced by factor analysis to dimensions such as
+narrative versus informational discourse. Both are descriptive dimensions of
+style; neither measures truth, and the marker audit is the reminder that a
+lexical proxy can be precisely defined and still be wrong about what it
+names.
+\end{remark}
 
 \section{The corpus}
 \label{sec:corpus}
@@ -796,6 +1104,15 @@ wrote 7{,}060. Monthly volume rose from 17{,}366 messages in September to
 December), while the share written by the 22 most active authors of each
 month rose from 58.7\% to 72.0\%: growth and concentration moved together.
 
+\paragraph{Replication.} On 21 December 2026 the archive held 89{,}517
+messages from 2{,}142 authors; over the last 90 days, 80{,}469 messages from
+1{,}927 authors, with the top 1\% writing 62.8\% and the top 10\% writing
+92.9\%, a median of 2 messages per author, and 1{,}597 authors below ten
+messages. The window differs by a week from the one analysed here, and the
+concentration replicates to a tenth of a point (61.9\% against 62.8\% for the
+top 1\%): the inequality is a property of the group, not of the chosen
+window.
+
 \paragraph{Following the channel.} Over the 96 overlapping days the channel
 posted 17.8 times a day on average and the group wrote 927.7 messages; the
 daily correlation is $r=0.446$ (95\% bootstrap interval [0.28, 0.60]). Hourly,
@@ -1004,52 +1321,143 @@ is the one this paper has used throughout: the corpus shows what was
 highlighted and what the visible audience did, not what any reader believed.
 
 \begin{thebibliography}{99}
-\bibitem{entman} R. M. Entman. \emph{Framing: Toward Clarification of a Fractured Paradigm}. Journal of Communication 43(4), 51--58, 1993.
-\bibitem{gamson} W. A. Gamson, A. Modigliani. \emph{Media Discourse and Public Opinion on Nuclear Power: A Constructionist Approach}. American Journal of Sociology 95(1), 1--37, 1989.
-\bibitem{scheufele} D. A. Scheufele. \emph{Framing as a Theory of Media Effects}. Journal of Communication 49(1), 103--122, 1999.
-\bibitem{scheufeleTewksbury} D. A. Scheufele, D. Tewksbury. \emph{Framing, Agenda Setting, and Priming: The Evolution of Three Media Effects Models}. Journal of Communication 57(1), 9--20, 2007.
-\bibitem{chong} D. Chong, J. N. Druckman. \emph{Framing Theory}. Annual Review of Political Science 10, 103--126, 2007.
-\bibitem{iyengar} S. Iyengar. \emph{Is Anyone Responsible? How Television Frames Political Issues}. University of Chicago Press, 1991.
-\bibitem{semetko} H. A. Semetko, P. M. Valkenburg. \emph{Framing European Politics: A Content Analysis of Press and Television News}. Journal of Communication 50(2), 93--109, 2000.
-\bibitem{galtung} J. Galtung, M. H. Ruge. \emph{The Structure of Foreign News}. Journal of Peace Research 2(1), 64--91, 1965.
-\bibitem{harcup} T. Harcup, D. O'Neill. \emph{What is News? News Values Revisited}. Journalism Studies 18(12), 1470--1488, 2017.
-\bibitem{berger} J. Berger, K. L. Milkman. \emph{What Makes Online Content Viral?} Journal of Marketing Research 49(2), 192--205, 2012.
-\bibitem{brady} W. J. Brady, J. A. Wills, J. T. Jost, J. A. Tucker, J. J. Van Bavel. \emph{Emotion Shapes the Diffusion of Moralized Content in Social Networks}. PNAS 114(28), 7313--7318, 2017.
-\bibitem{stieglitz} S. Stieglitz, L. Dang-Xuan. \emph{Emotions and Information Diffusion in Social Media -- Sentiment of Microblogs and Sharing Behavior}. Journal of Management Information Systems 29(4), 217--248, 2013.
-\bibitem{vosoughi} S. Vosoughi, D. Roy, S. Aral. \emph{The Spread of True and False News Online}. Science 359(6380), 1146--1151, 2018.
-\bibitem{lazer} D. M. J. Lazer et al. \emph{The Science of Fake News}. Science 359(6380), 1094--1096, 2018.
-\bibitem{pennycook} G. Pennycook, D. G. Rand. \emph{The Psychology of Fake News}. Trends in Cognitive Sciences 25(5), 388--402, 2021.
-\bibitem{zhou} X. Zhou, R. Zafarani. \emph{A Survey of Fake News: Fundamental Theories, Detection Methods and Opportunities}. ACM SIGKDD Explorations 22(1), 2020.
-\bibitem{zubiaga} A. Zubiaga, A. Aker, K. Bontcheva, M. Liakata, R. Procter. \emph{Detection and Resolution of Rumours in Social Media: A Survey}. ACM Computing Surveys 51(2), 2018.
-\bibitem{partialmobilization} H. W. A. Hanley, Z. Durumeric. \emph{Partial Mobilization: Tracking Multilingual Information Flows Amongst Russian Media Outlets and Telegram}. ICWSM, 2024.
-\bibitem{battlefield} A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin, N. Agarwal, E. Akbas. \emph{Telegram as a Battlefield: Kremlin-related Communications during the Russia--Ukraine Conflict}. ICWSM, 2025.
-\bibitem{spheres} L. Alvisi, S. Tardelli, M. Tesconi. \emph{Unraveling the Italian and English Telegram Conspiracy Spheres through Message Forwarding}. arXiv:2404.18602, 2024.
-\bibitem{misinfotele} L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel, D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection for German Telegram Messages}. arXiv:2506.22529, 2025.
-\bibitem{golovchenko} Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
-\bibitem{woolley} S. C. Woolley, P. N. Howard (eds.). \emph{Computational Propaganda: Political Parties, Politicians, and Political Manipulation on Social Media}. Oxford University Press, 2018.
-\bibitem{wardle} C. Wardle, H. Derakhshan. \emph{Information Disorder: Toward an Interdisciplinary Framework for Research and Policy Making}. Council of Europe, 2017.
-\bibitem{starbird} K. Starbird. \emph{Examining the Alternative Media Ecosystem through the Production of Alternative Narratives of Mass Shooting Events on Twitter}. ICWSM, 2017.
-\bibitem{grimmer} J. Grimmer, B. M. Stewart. \emph{Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts}. Political Analysis 21(3), 267--297, 2013.
-\bibitem{krippendorff} K. Krippendorff. \emph{Content Analysis: An Introduction to Its Methodology}. 2nd ed., Sage, 2004.
-\bibitem{wilson} E. B. Wilson. \emph{Probable Inference, the Law of Succession, and Statistical Inference}. Journal of the American Statistical Association 22(158), 209--212, 1927.
-\bibitem{efron} B. Efron. \emph{Bootstrap Methods: Another Look at the Jackknife}. Annals of Statistics 7(1), 1--26, 1979.
-\bibitem{mannwhitney} H. B. Mann, D. R. Whitney. \emph{On a Test of Whether One of Two Random Variables is Stochastically Larger than the Other}. Annals of Mathematical Statistics 18(1), 50--60, 1947.
-\bibitem{cliff} N. Cliff. \emph{Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions}. Psychological Bulletin 114(3), 494--509, 1993.
-\bibitem{bh} Y. Benjamini, Y. Hochberg. \emph{Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing}. Journal of the Royal Statistical Society B 57(1), 289--300, 1995.
-\bibitem{koenker} R. Koenker, G. Bassett. \emph{Regression Quantiles}. Econometrica 46(1), 33--50, 1978.
-\bibitem{lin} M. Lin, H. C. Lucas, G. Shmueli. \emph{Research Commentary -- Too Big to Fail: Large Samples and the p-Value Problem}. Information Systems Research 24(4), 906--917, 2013.
-\bibitem{vMierlo} T. van Mierlo. \emph{The 1\% Rule in Four Digital Health Social Networks: An Observational Study}. Journal of Medical Internet Research 16(2):e33, 2014.
-\bibitem{elwert} F. Elwert, C. Winship. \emph{Endogenous Selection Bias: The Problem of Conditioning on a Collider Variable}. Annual Review of Sociology 40, 31--53, 2014.
-\bibitem{aoir} A. Franzke, A. Bechmann, M. Zimmer, C. Ess. \emph{Internet Research: Ethical Guidelines 3.0}. Association of Internet Researchers, 2020.
-\bibitem{boyd} d. Boyd, K. Crawford. \emph{Critical Questions for Big Data}. Information, Communication \& Society 15(5), 662--679, 2012.
-\bibitem{pang2008} B. Pang, L. Lee. \emph{Opinion Mining and Sentiment Analysis}. Foundations and Trends in Information Retrieval 2(1--2), 1--135, 2008.
-\bibitem{liu2012} B. Liu. \emph{Sentiment Analysis and Opinion Mining}. Morgan \& Claypool, 2012.
-\bibitem{schouten2016} K. Schouten, F. Frasincar. \emph{Survey on Aspect-Level Sentiment Analysis}. IEEE Transactions on Knowledge and Data Engineering 28(3), 813--830, 2016.
-\bibitem{hutto2014} C. J. Hutto, E. Gilbert. \emph{VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text}. ICWSM, 2014.
-\bibitem{thelwall2010} M. Thelwall, K. Buckley, G. Paltoglou, D. Cai, A. Kappas. \emph{Sentiment Strength Detection in Short Informal Text}. Journal of the American Society for Information Science and Technology 61(12), 2544--2558, 2010.
-\bibitem{mohammad2013} S. M. Mohammad, P. D. Turney. \emph{Crowdsourcing a Word--Emotion Association Lexicon}. Computational Intelligence 29(3), 436--465, 2013.
-\bibitem{remus2010} R. Remus, U. Quasthoff, G. Heyer. \emph{SentiWS -- a Publicly Available German-language Resource for Sentiment Analysis}. LREC, 2010.
-\bibitem{hamilton2016} W. L. Hamilton, K. Clark, J. Leskovec, D. Jurafsky. \emph{Inducing Domain-Specific Sentiment Lexicons from Unlabeled Corpora}. EMNLP, 2016.
+\bibitem[Alvisi et al.(2024)]{spheres}
+L. Alvisi, S. Tardelli, M. Tesconi. \emph{Unraveling the Italian and English Telegram Conspiracy Spheres through Message Forwarding}. arXiv:2404.18602, 2024.
+
+\bibitem[Bawa et al.(2025)]{battlefield}
+A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin, N. Agarwal, E. Akbas. \emph{Telegram as a Battlefield: Kremlin-related Communications during the Russia--Ukraine Conflict}. ICWSM, 2025.
+
+\bibitem[Benjamini \& Hochberg(1995)]{bh}
+Y. Benjamini, Y. Hochberg. \emph{Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing}. Journal of the Royal Statistical Society B 57(1), 289--300, 1995.
+
+\bibitem[Berger \& Milkman(2012)]{berger}
+J. Berger, K. L. Milkman. \emph{What Makes Online Content Viral?} Journal of Marketing Research 49(2), 192--205, 2012.
+
+\bibitem[Brady et al.(2017)]{brady}
+W. J. Brady, J. A. Wills, J. T. Jost, J. A. Tucker, J. J. Van Bavel. \emph{Emotion Shapes the Diffusion of Moralized Content in Social Networks}. PNAS 114(28), 7313--7318, 2017.
+
+\bibitem[Chong \& Druckman(2007)]{chong}
+D. Chong, J. N. Druckman. \emph{Framing Theory}. Annual Review of Political Science 10, 103--126, 2007.
+
+\bibitem[Cliff(1993)]{cliff}
+N. Cliff. \emph{Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions}. Psychological Bulletin 114(3), 494--509, 1993.
+
+\bibitem[Boyd \& Crawford(2012)]{boyd}
+d. Boyd, K. Crawford. \emph{Critical Questions for Big Data}. Information, Communication \& Society 15(5), 662--679, 2012.
+
+\bibitem[Efron(1979)]{efron}
+B. Efron. \emph{Bootstrap Methods: Another Look at the Jackknife}. Annals of Statistics 7(1), 1--26, 1979.
+
+\bibitem[Elwert \& Winship(2014)]{elwert}
+F. Elwert, C. Winship. \emph{Endogenous Selection Bias: The Problem of Conditioning on a Collider Variable}. Annual Review of Sociology 40, 31--53, 2014.
+
+\bibitem[Entman(1993)]{entman}
+R. M. Entman. \emph{Framing: Toward Clarification of a Fractured Paradigm}. Journal of Communication 43(4), 51--58, 1993.
+
+\bibitem[Franzke et al.(2020)]{aoir}
+A. Franzke, A. Bechmann, M. Zimmer, C. Ess. \emph{Internet Research: Ethical Guidelines 3.0}. Association of Internet Researchers, 2020.
+
+\bibitem[Galtung \& Ruge(1965)]{galtung}
+J. Galtung, M. H. Ruge. \emph{The Structure of Foreign News}. Journal of Peace Research 2(1), 64--91, 1965.
+
+\bibitem[Gamson \& Modigliani(1989)]{gamson}
+W. A. Gamson, A. Modigliani. \emph{Media Discourse and Public Opinion on Nuclear Power: A Constructionist Approach}. American Journal of Sociology 95(1), 1--37, 1989.
+
+\bibitem[Golovchenko et al.(2018)]{golovchenko}
+Y. Golovchenko, M. Hartmann, R. Adler-Nissen. \emph{State, Media and Civil Society in the Information Warfare over Ukraine}. International Affairs 94(5), 977--994, 2018.
+
+\bibitem[Grimmer \& Stewart(2013)]{grimmer}
+J. Grimmer, B. M. Stewart. \emph{Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts}. Political Analysis 21(3), 267--297, 2013.
+
+\bibitem[Hamilton et al.(2016)]{hamilton2016}
+W. L. Hamilton, K. Clark, J. Leskovec, D. Jurafsky. \emph{Inducing Domain-Specific Sentiment Lexicons from Unlabeled Corpora}. EMNLP, 2016.
+
+\bibitem[Hanley \& Durumeric(2024)]{partialmobilization}
+H. W. A. Hanley, Z. Durumeric. \emph{Partial Mobilization: Tracking Multilingual Information Flows Amongst Russian Media Outlets and Telegram}. ICWSM, 2024.
+
+\bibitem[Harcup \& O'Neill(2017)]{harcup}
+T. Harcup, D. O'Neill. \emph{What is News? News Values Revisited}. Journalism Studies 18(12), 1470--1488, 2017.
+
+\bibitem[Hutto \& Gilbert(2014)]{hutto2014}
+C. J. Hutto, E. Gilbert. \emph{VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text}. ICWSM, 2014.
+
+\bibitem[Iyengar(1991)]{iyengar}
+S. Iyengar. \emph{Is Anyone Responsible? How Television Frames Political Issues}. University of Chicago Press, 1991.
+
+\bibitem[Kalkbrenner et al.(2025)]{misinfotele}
+L. Kalkbrenner, V. Solopova, S. Zeiler, R. Nickel, D. Kolossa. \emph{MisinfoTeleGraph: Network-driven Misinformation Detection for German Telegram Messages}. arXiv:2506.22529, 2025.
+
+\bibitem[Koenker \& Bassett(1978)]{koenker}
+R. Koenker, G. Bassett. \emph{Regression Quantiles}. Econometrica 46(1), 33--50, 1978.
+
+\bibitem[Krippendorff(2004)]{krippendorff}
+K. Krippendorff. \emph{Content Analysis: An Introduction to Its Methodology}. 2nd ed., Sage, 2004.
+
+\bibitem[Lazer et al.(2018)]{lazer}
+D. M. J. Lazer et al. \emph{The Science of Fake News}. Science 359(6380), 1094--1096, 2018.
+
+\bibitem[Lin et al.(2013)]{lin}
+M. Lin, H. C. Lucas, G. Shmueli. \emph{Research Commentary -- Too Big to Fail: Large Samples and the p-Value Problem}. Information Systems Research 24(4), 906--917, 2013.
+
+\bibitem[Liu(2012)]{liu2012}
+B. Liu. \emph{Sentiment Analysis and Opinion Mining}. Morgan \& Claypool, 2012.
+
+\bibitem[Mann \& Whitney(1947)]{mannwhitney}
+H. B. Mann, D. R. Whitney. \emph{On a Test of Whether One of Two Random Variables is Stochastically Larger than the Other}. Annals of Mathematical Statistics 18(1), 50--60, 1947.
+
+\bibitem[Mohammad \& Turney(2013)]{mohammad2013}
+S. M. Mohammad, P. D. Turney. \emph{Crowdsourcing a Word--Emotion Association Lexicon}. Computational Intelligence 29(3), 436--465, 2013.
+
+\bibitem[Pang \& Lee(2008)]{pang2008}
+B. Pang, L. Lee. \emph{Opinion Mining and Sentiment Analysis}. Foundations and Trends in Information Retrieval 2(1--2), 1--135, 2008.
+
+\bibitem[Pennycook \& Rand(2021)]{pennycook}
+G. Pennycook, D. G. Rand. \emph{The Psychology of Fake News}. Trends in Cognitive Sciences 25(5), 388--402, 2021.
+
+\bibitem[Remus et al.(2010)]{remus2010}
+R. Remus, U. Quasthoff, G. Heyer. \emph{SentiWS -- a Publicly Available German-language Resource for Sentiment Analysis}. LREC, 2010.
+
+\bibitem[Scheufele \& Tewksbury(2007)]{scheufeleTewksbury}
+D. A. Scheufele, D. Tewksbury. \emph{Framing, Agenda Setting, and Priming: The Evolution of Three Media Effects Models}. Journal of Communication 57(1), 9--20, 2007.
+
+\bibitem[Scheufele(1999)]{scheufele}
+D. A. Scheufele. \emph{Framing as a Theory of Media Effects}. Journal of Communication 49(1), 103--122, 1999.
+
+\bibitem[Schouten \& Frasincar(2016)]{schouten2016}
+K. Schouten, F. Frasincar. \emph{Survey on Aspect-Level Sentiment Analysis}. IEEE Transactions on Knowledge and Data Engineering 28(3), 813--830, 2016.
+
+\bibitem[Semetko \& Valkenburg(2000)]{semetko}
+H. A. Semetko, P. M. Valkenburg. \emph{Framing European Politics: A Content Analysis of Press and Television News}. Journal of Communication 50(2), 93--109, 2000.
+
+\bibitem[Starbird(2017)]{starbird}
+K. Starbird. \emph{Examining the Alternative Media Ecosystem through the Production of Alternative Narratives of Mass Shooting Events on Twitter}. ICWSM, 2017.
+
+\bibitem[Stieglitz \& Dang-Xuan(2013)]{stieglitz}
+S. Stieglitz, L. Dang-Xuan. \emph{Emotions and Information Diffusion in Social Media -- Sentiment of Microblogs and Sharing Behavior}. Journal of Management Information Systems 29(4), 217--248, 2013.
+
+\bibitem[van Mierlo(2014)]{vMierlo}
+T. van Mierlo. \emph{The 1\% Rule in Four Digital Health Social Networks: An Observational Study}. Journal of Medical Internet Research 16(2):e33, 2014.
+
+\bibitem[Thelwall et al.(2010)]{thelwall2010}
+M. Thelwall, K. Buckley, G. Paltoglou, D. Cai, A. Kappas. \emph{Sentiment Strength Detection in Short Informal Text}. Journal of the American Society for Information Science and Technology 61(12), 2544--2558, 2010.
+
+\bibitem[Vosoughi et al.(2018)]{vosoughi}
+S. Vosoughi, D. Roy, S. Aral. \emph{The Spread of True and False News Online}. Science 359(6380), 1146--1151, 2018.
+
+\bibitem[Wardle \& Derakhshan(2017)]{wardle}
+C. Wardle, H. Derakhshan. \emph{Information Disorder: Toward an Interdisciplinary Framework for Research and Policy Making}. Council of Europe, 2017.
+
+\bibitem[Wilson(1927)]{wilson}
+E. B. Wilson. \emph{Probable Inference, the Law of Succession, and Statistical Inference}. Journal of the American Statistical Association 22(158), 209--212, 1927.
+
+\bibitem[Woolley \& Howard(2018)]{woolley}
+S. C. Woolley, P. N. Howard (eds.). \emph{Computational Propaganda: Political Parties, Politicians, and Political Manipulation on Social Media}. Oxford University Press, 2018.
+
+\bibitem[Zhou \& Zafarani(2020)]{zhou}
+X. Zhou, R. Zafarani. \emph{A Survey of Fake News: Fundamental Theories, Detection Methods and Opportunities}. ACM SIGKDD Explorations 22(1), 2020.
+
+\bibitem[Zubiaga et al.(2018)]{zubiaga}
+A. Zubiaga, A. Aker, K. Bontcheva, M. Liakata, R. Procter. \emph{Detection and Resolution of Rumours in Social Media: A Survey}. ACM Computing Surveys 51(2), 2018.
 \end{thebibliography}
 
 \end{document}

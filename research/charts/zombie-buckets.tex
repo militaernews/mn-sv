@@ -1,0 +1,39 @@
+% Generated from specs.json by make-charts.ts - do not edit by hand.
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{xcolor}
+\definecolor{mnNavy}{HTML}{0B1D33}
+\definecolor{mnBlue}{HTML}{2B7DE0}
+\definecolor{mnGrey}{HTML}{5A6572}
+\definecolor{mnLight}{HTML}{EDF2F8}
+\definecolor{mnOrange}{HTML}{C46A1B}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=14cm, height=6.4cm,
+  ybar,%
+  %
+  symbolic x coords={1-10k,10-50k,50-200k,200k-1M,1M+},
+  xtick=data,
+  x tick label style={font=\scriptsize, color=mnNavy, rotate=0, anchor=north},
+  y tick label style={font=\scriptsize, color=mnGrey},
+  ylabel style={font=\small, color=mnNavy},
+  ylabel={\% of subscribers},
+  title style={font=\small, align=left, text width=14cm},
+  title={\textbf{\color{mnNavy}The audience gap by channel size}\\[1pt]{\normalsize\itshape\color{mnGrey}Median 24h views as \% of subscribers, by subscriber bucket}},
+  axis lines=left,
+  ymajorgrids,
+  major grid style={draw=mnNavy!10},
+  axis line style={draw=mnGrey},
+  tick style={draw=mnGrey},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.22)}, anchor=north, legend columns=1},
+  enlarge x limits=0.08,
+  ymin=0,
+]
+\addplot+[ybar, bar width=0.6cm, bar shift=0pt, fill=mnBlue!75, draw=mnBlue, nodes near coords, nodes near coords style={font=\tiny, color=mnGrey, rotate=90, anchor=west}] coordinates {(1-10k,9.75) (10-50k,8.01) (50-200k,9.28) (200k-1M,13.2) (1M+,11.55)};\addlegendentry{\% of subscribers}
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,39 @@
+% Generated from specs.json by make-charts.ts - do not edit by hand.
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{xcolor}
+\definecolor{mnNavy}{HTML}{0B1D33}
+\definecolor{mnBlue}{HTML}{2B7DE0}
+\definecolor{mnGrey}{HTML}{5A6572}
+\definecolor{mnLight}{HTML}{EDF2F8}
+\definecolor{mnOrange}{HTML}{C46A1B}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=14cm, height=6.4cm,
+  ybar,%
+  %
+  symbolic x coords={p5,p10,p25,p50,p75,p90,p95},
+  xtick=data,
+  x tick label style={font=\scriptsize, color=mnNavy, rotate=0, anchor=north},
+  y tick label style={font=\scriptsize, color=mnGrey},
+  ylabel style={font=\small, color=mnNavy},
+  ylabel={median 24h views, \% of subscribers},
+  title style={font=\small, align=left, text width=14cm},
+  title={\textbf{\color{mnNavy}Median views as a share of subscribers}\\[1pt]{\normalsize\itshape\color{mnGrey}637 active channels, last 30 days to 13 December 2026}},
+  axis lines=left,
+  ymajorgrids,
+  major grid style={draw=mnNavy!10},
+  axis line style={draw=mnGrey},
+  tick style={draw=mnGrey},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.22)}, anchor=north, legend columns=1},
+  enlarge x limits=0.08,
+  ymin=0,
+]
+\addplot+[ybar, bar width=0.6cm, bar shift=0pt, fill=mnBlue!75, draw=mnBlue, nodes near coords, nodes near coords style={font=\tiny, color=mnGrey, rotate=90, anchor=west}] coordinates {(p5,1.85) (p10,2.74) (p25,5.04) (p50,9.61) (p75,16.35) (p90,25.37) (p95,33.32)};\addlegendentry{median 24h views, \% of subscribers}
+\end{axis}
+\end{tikzpicture}
+\end{document}

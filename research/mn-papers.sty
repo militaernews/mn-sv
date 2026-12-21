@@ -73,6 +73,16 @@
 
 % --- Math, tables, figures and captions ------------------------------------
 \usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\newtheorem*{remark}{Remark}
+\newtheorem*{critique}{Critique}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
@@ -109,6 +119,15 @@
 \lstset{style=mn}
 
 % --- Hyperlinks (no coloured boxes in print) -------------------------------
+% Harvard (author-year) citations: natbib, with the short author-year label
+% kept for \cite but suppressed in the reference list, whose entries already
+% begin with the full author-year reference. \cite defaults to parenthetical;
+% use \citet for textual citations.
+\usepackage[authoryear,round]{natbib}
+\makeatletter
+\def\NAT@biblabel#1{}
+\makeatother
+\let\cite\citep
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
   colorlinks=true,

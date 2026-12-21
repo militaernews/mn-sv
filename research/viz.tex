@@ -18,9 +18,14 @@ in, the channel, the message id, and the later reposts -- and links back to
 the original message. This paper describes the architecture of the system
 (Telegram ingest, embedding, vector storage, search API, and the SvelteKit
 interface), the data model behind a hit, and the practical limits of
-provenance by similarity search.
+provenance by similarity search. It also fixes the provenance model
+formally -- origin as a monotone minimum, exact versus perceptual
+duplication, collection counts -- analyses metric search and score
+calibration, and reports the production snapshot of 21 December 2026:
+180{,}917 items, 202{,}557 sightings and 22{,}468 failed ingest attempts,
+with the failure bias stated next to the numbers.
 \MNKeywords{reverse image search, CLIP, vector databases, media provenance,
-Telegram, OSINT}
+Telegram, OSINT, perceptual hashing, hubness, measurement}
 \end{MNAbstract}
 
 
@@ -53,6 +58,151 @@ The system does not decide whether an image is true. It returns the earliest
 known occurrence and the list of later sightings, with links, so a human can
 decide. This is the same division of labour as a citation database: the tool
 supplies the record, the researcher supplies the judgement.
+
+\section{A formal model of provenance}
+\label{sec:vizformal}
+
+The rest of the paper describes a system. This section states what the system
+computes, because the word \emph{origin} in the interface does more work than
+the data can bear.
+
+\subsection{Sightings, items and origin}
+
+A \emph{sighting} $s=(m,c,i,t)$ records that media item $m$ appeared in
+channel $c$ as message $i$ at time $t$. The database stores sightings as
+links and never overwrites them. For a set $S$ of sightings of one item the
+system reports the \emph{origin date} and the \emph{origin}
+\[
+  o(S) = \min\{t(s) : s\in S\}, \qquad
+  A(S) = \operatorname*{arg\,min}_{s\in S} t(s).
+\]
+The definition is a minimum and not a field: a later backfill adds
+sightings, and the reported origin is recomputed from all of them. That is
+the whole reason the origin is stored as a link.
+
+\begin{proposition}[Origin is monotone and optimistic]
+\label{prop:origin}
+For sighting sets $S\subseteq S'$ we have $o(S')\le o(S)$. If $S$ is the
+observed set and $S^\ast$ the true set with $S\subseteq S^\ast$, then
+$o(S)\ge o(S^\ast)$: the reported origin is never earlier than the true
+first appearance, so an image is always at least as old as the system says.
+\end{proposition}
+
+\begin{proof}
+The minimum of a function over a superset is at most the minimum over the
+subset. The second claim is the first with $S'=S^\ast$.
+\end{proof}
+
+\begin{remark}
+Two consequences are easy to get wrong in an interface. First, the direction
+of the error: ``earliest indexed'' is a lower bound on age, not an upper
+bound -- the picture may be much older, never younger. Second, $A(S)$ need
+not be a singleton: if two channels posted at the same timestamp, the
+mathematically meaningful answer is the set of earliest sightings, and any
+single-channel display is a tie-break convention that should be stated.
+\end{remark}
+
+\subsection{Exact and perceptual duplication}
+
+The system keeps two notions of ``the same media'', and they are not the
+same relation.
+
+\begin{definition}
+Let $h$ be the content hash (a function of the file bytes) and $d$ the
+64-bit difference hash with Hamming distance $\delta$. The \emph{exact}
+relation is $x\sim y \iff h(x)=h(y)$; the \emph{perceptual} relation at
+threshold $\tau$ is $x \approx_\tau y \iff \delta(x,y)\le\tau$.
+\end{definition}
+
+\begin{proposition}[Exact is an equivalence, perceptual is not]
+\label{prop:relations}
+$\sim$ is an equivalence relation. Hamming distance on $\{0,1\}^{64}$ is a
+metric, so $\approx_\tau$ is reflexive and symmetric; it is not transitive
+for any $\tau\ge 1$.
+\end{proposition}
+
+\begin{proof}
+Equality of a function's values is an equivalence. For the metric: Hamming
+distance is a sum of per-bit indicator differences, each of which is a
+metric, and a sum of metrics is a metric. For non-transitivity, take
+$\tau\ge 1$, $x=0^{64}$, $y=1^{\tau}0^{64-\tau}$ and
+$z=1^{2\tau}0^{64-2\tau}$ (for $\tau\le 32$; for larger $\tau$ use disjoint
+bit blocks instead). Then $\delta(x,y)=\delta(y,z)=\tau$ but
+$\delta(x,z)=2\tau>\tau$.
+\end{proof}
+
+\begin{corollary}[Chaining]
+\label{cor:chain}
+If $x_1\approx_\tau x_2\approx_\tau\cdots\approx_\tau x_k$, then
+$\delta(x_1,x_k)\le (k-1)\tau$. A single-linkage cluster at radius $\tau$
+can therefore contain items up to $\min(64,(k-1)\tau)$ bits apart: at
+$\tau=14$ three links span 42 of the 64 bits.
+\end{corollary}
+
+\begin{proof}
+Induction on $k$ using the triangle inequality.
+\end{proof}
+
+\begin{remark}
+This is the formal content of the empirical observation later in the paper
+that at distance $\le 14$ a shared caption already dominates a cluster: a
+loose cluster is a chain of local similarities, not a family with a common
+ancestor. Reporting a cluster's size without its diameter and edge structure
+invites exactly the wrong reading. The corollary also explains why the
+choice of $\tau$ is a modelling decision, not a parameter: every $\tau$ that
+admits any chain admits clusters of twice (thrice, \dots) that distance.
+\end{remark}
+
+\begin{proposition}[Ingest is idempotent for bytes, not for images]
+\label{prop:idempotent}
+If each ingest attempt upserts on the content hash, then any number of
+replays of the same file leaves exactly one item row, so the item count is
+invariant under replay. But $\sim$ is equality of bytes: a resized or
+re-encoded copy has a different content hash and becomes a new item.
+\end{proposition}
+
+\begin{proof}
+The first sentence is Proposition~\ref{prop:relations} applied to the upsert
+key: a function of the file has one value per file. Re-encoding changes the
+bytes, hence the hash, hence the key.
+\end{proof}
+
+\begin{remark}
+The two relations do different jobs and the architecture uses both: $\sim$
+is the identity used for storage, $\approx_\tau$ is the similarity used for
+provenance. The mistake to avoid is treating the first as a semantic dedup
+-- it is not, and the number of items is therefore an upper bound on the
+number of distinct pictures.
+\end{remark}
+
+\subsection{Collections and their counts}
+
+\begin{definition}
+For a collection $c$, let $F_c=\{m : \exists s=(m,\cdot,\cdot,\cdot)\in S
+\text{ with collection } c\}$ be its items, and $U$ the items with no
+sighting, which the filter treats as members of the default collection.
+\end{definition}
+
+\begin{proposition}[Collection counts do not add up]
+\label{prop:collections}
+$|F_{\mathrm{memes}}|+|F_{\mathrm{newsmix}}|
+-|F_{\mathrm{memes}}\cap F_{\mathrm{newsmix}}|+|U|=|\mathcal M|$.
+Summing collection counts without the intersection overcounts the items in
+both, and without $U$ it omits the unsighted ones.
+\end{proposition}
+
+\begin{proof}
+Inclusion-exclusion for the union of the two sighted sets, plus the
+partition of the remaining items into $U$.
+\end{proof}
+
+\begin{remark}
+The identity is checkable against the production database and it checks:
+on 21 December 2026, $25{,}547+154{,}810-87+647=180{,}917$ items. Whether
+the sum of the collection counts over- or undercounts the total depends on
+which effect is larger, which is why an admin page should show the three
+terms and not only the sum.
+\end{remark}
 
 \section{Background}
 
@@ -244,6 +394,49 @@ applies to the hits' post dates), sorted by similarity, and each hit carries a
 thumbnail URL served through the API's image proxy rather than a direct
 storage link, so the object store stays private.
 
+\subsection{Metric search, hubness and score calibration}
+
+Three geometric facts determine what the index can and cannot answer
+honestly.
+
+\paragraph{The BK-tree is correct because the hash is a metric.} The
+difference hash is a bit string and Hamming distance is a metric
+(Proposition~\ref{prop:relations}), which is exactly the condition for a
+Burkhard-Keller tree~\cite{burkhard1973}: points hang from pivots at their
+distance to the pivot, and a search with radius $r$ enters a branch at pivot
+distance $d$ only if $|d-\delta(q,\text{pivot})|\le r$. If a branch is
+pruned, every point in it has distance at least $d-r$ from the query by the
+triangle inequality, so nothing within $r$ is lost. The expected cost
+depends on the intrinsic dimension of the data, and the worst case is linear
+-- the tree is an optimisation, not a guarantee.
+
+\paragraph{Hubness compresses the ranking.} In high dimension, distances
+concentrate: for $x,y$ drawn independently from $\mathcal N(0,I_d)$,
+$\lVert x-y\rVert^2$ has mean $2d$ and standard deviation $2\sqrt{2d}$, so
+the relative spread vanishes as $1/\sqrt d$. Nearest-neighbour lists then
+overlap far more than intuition suggests: a few points become the nearest
+neighbour of many queries (hubs), and the $k$-occurrence distribution becomes
+skewed as $d$ grows~\cite{radovanovic2010}. This is the formal reason generic
+images -- logos, maps, the channel's own watermark -- flood the results, and
+why the paper's remedy is a details sheet with the sighting history rather
+than a longer result list.
+
+\paragraph{The match percentage has no null.} For isotropic vectors the
+cosine of two independent vectors has standard deviation $1/\sqrt d$, about
+$0.044$ at $d=512$: a value of $0.2$ would be $4.5$ standard deviations above
+zero. But CLIP embeddings are strongly anisotropic -- they share a large
+common direction -- so unrelated images routinely score far above zero and
+the isotropic null is the wrong yardstick in the wrong direction. A
+percentage that is a linear map of the cosine therefore mixes similarity with
+the corpus's average. The defensible display is a percentile: sample random
+within-corpus pairs, estimate the null distribution of the score, and report
+where a hit falls in it. The same construction gives the evaluation the
+paper is missing: exact duplicates across channels are positives, random
+pairs are negatives, and $2{,}971$ cross-channel items are enough to
+estimate Recall@10 to within about one percentage point
+($\sqrt{0.8\cdot0.2/2971}\approx0.007$), which makes a five-point difference
+detectable.
+
 \section{The search experience}
 
 \subsection{Image search}
@@ -351,6 +544,76 @@ already dominates (11 of 56). The perceptual hash is a good deduplicator and
 a poor provenance tool -- exactly the division of labour the architecture
 assumes: content hashes for identity, CLIP and sightings for provenance.
 
+\paragraph{What the index holds on 21 December 2026.} A snapshot of the
+production database taken at 01:40 UTC holds 180{,}917 media items -- 74{,}195
+photos and 106{,}721 video frames -- reached by 202{,}557 sightings over 272
+watched channels (145 enabled), with sightings dated from 2015 to the day of
+the snapshot. Exact difference-hash collisions are not the exception at this
+scale: 1{,}653 hash values are shared by 6{,}430 items. Item travel across
+real channels, counting no backup channels, covers 2{,}971 items. Captions
+exist for 142{,}339 items and OCR text for 26{,}170. The ingest also records
+its failures: 22{,}468 of them, dominated by Telegram rate limits (6{,}265
+premium flood waits, 7{,}450 ordinary flood waits), then unsupported image
+formats (5{,}569), internal connection errors (1{,}862) and 85 timeouts. Most
+failures are capacity, not absence, which is a hopeful reading: a retry queue
+would recover them.
+
+\begin{proposition}[Failures bias the index toward small media]
+\label{prop:selection}
+Let $q(s)$ be the probability that an item of size $s$ is indexed, and
+suppose $q$ is nonincreasing. Then
+$\mathbb E[s \mid \text{indexed}]
+= \mathbb E[s q(s)]/\mathbb E[q(s)] \le \mathbb E[s]$,
+with strict inequality if $q$ is strictly decreasing and $s$ is not constant.
+\end{proposition}
+
+\begin{proof}
+$\mathbb E[s q(s)]/\mathbb E[q(s)] = \mathbb E[s] +
+\operatorname{Cov}(s,q)/\mathbb E[q]$, and $\operatorname{Cov}(s,q)\le 0$
+because a nonincreasing function of $s$ is negatively correlated with $s$.
+\end{proof}
+
+\begin{remark}
+Downloads fail more often for large files, so the indexed corpus is
+size-biased downward, and a recall estimate computed on it is optimistic for
+the media that actually matter -- long videos, big documents. The paper's
+habit of reporting the collection window should extend to reporting the
+failure count next to every recall number.
+\end{remark}
+
+\subsection{Threats to validity}
+
+\paragraph{Construct validity.} The system measures media similarity, not
+identity and not truth. A high score means the encoder placed two items near
+each other; a sighting means the bytes matched; neither is a claim about what
+the picture shows. The origin is the earliest \emph{indexed} post, which
+Proposition~\ref{prop:origin} bounds from one side only.
+
+\paragraph{Internal validity.} The index is built from the channels the
+collector follows, so a missing channel manufactures a later origin. Model
+versions are pinned per collection, which prevents comparing vectors from
+different models, but a change of encoder requires a new collection and a
+re-embedding, and the old and new collections are not comparable by score.
+
+\paragraph{External validity.} The watched channels are a curated panel
+around war-related news and memes, not a sample of Telegram. Claims about
+"what circulates on Telegram" are out of scope; claims about the indexed
+panel are exact within it.
+
+\paragraph{Statistical validity.} The hash thresholds are calibrated on data,
+not on the binomial null, because exact collisions are 11 orders of magnitude
+more frequent than a uniform 64-bit hash would allow (1{,}653 groups observed;
+about $3\times10^{-11}$ expected pairs among 33 thousand items). Multiple
+thresholds are compared, so a cluster count at one threshold should be read
+with the whole curve. The search has no gold set yet; the silver standard
+proposed above is a start and inherits the survivorship of the index.
+
+\paragraph{Provenance.} Thumbnails, vectors and metadata live in three
+stores that must agree: a Qdrant point whose PostgreSQL row is gone, or the
+reverse, is a silent inconsistency. The vector id is the join key, and the
+admin health page is the only place where the three stores are compared.
+
+
 \subsection{Privacy and ethics}
 
 Only public channel media is indexed. Provenance records are themselves a
@@ -374,49 +637,86 @@ next steps are better deduplication, OCR for screenshots, and an evaluation
 set with known provenance pairs to measure recall honestly.
 
 \begin{thebibliography}{9}
-\bibitem{clip} A. Radford et al. \emph{Learning Transferable Visual Models
-From Natural Language Supervision}. ICML, 2021.
-\bibitem{qdrant} Qdrant vector database documentation. \url{https://qdrant.tech}.
-\bibitem{telegram} Telegram Messenger. \url{https://telegram.org}.
-\bibitem{moreira2018} D. Moreira, A. Bharati, J. Brogan, A. Pinto,
-M. Parowski, K. W. Bowyer, P. J. Flynn, A. Rocha, W. J. Scheirer.
-\emph{Image Provenance Analysis at Scale}. arXiv:1801.06510, 2018.
-\bibitem{simprov} A. Black, T. Bui, S. Jenni, Z. Zhang, V. Swaminathan,
-J. Collomosse. \emph{SImProv: Scalable Image Provenance Framework for Robust
-Content Attribution}. arXiv:2206.14245, 2022.
-\bibitem{vitprov} K. Zhang, C. Kong, S. Wang, A. Rocha, H. Li. \emph{Image
-Provenance Analysis via Graph Encoding with Vision Transformer}.
-arXiv:2408.14170, 2024.
-\bibitem{effprov} J. Lai, L. Zhang, C. Tang, P. Sun. \emph{Efficient and
-Accurate Image Provenance Analysis: A Scalable Pipeline for Large-scale
-Images}. arXiv:2506.23707, 2025.
-\bibitem{riseaudit} C. Lin, Y. Chen, J. Chen, Y. Lu, Y. Peng, C. Shen.
-\emph{From Verification to Amplification: Auditing Reverse Image Search as
-Algorithmic Gatekeeping in Visual Misinformation Fact-checking}.
-arXiv:2603.09130, 2026.
-\bibitem{retrievability} S. M. Jones, D. Oyen. \emph{Abstract Images Have
-Different Levels of Retrievability Per Reverse Image Search Engine}.
-ECCV DIRA Workshop, 2022. arXiv:2211.02115.
-\bibitem{softredaction} M. Awan, J. Collomosse. \emph{Soft Redaction of Image
+\bibitem[Awan \& Collomosse(2026)]{softredaction}
+M. Awan, J. Collomosse. \emph{Soft Redaction of Image
 Provenance via Zero-Knowledge Proofs}. ECCV PFATCV Workshop, 2026.
 arXiv:2608.07063.
-\bibitem{avalanche} W. Theisen, M. Yankoski, K. Hook, E. Verdeja, W. Scheirer,
-T. Weninger. \emph{An Avalanche of Images on Telegram Preceded Russia's
-Full-Scale Invasion of Ukraine}. arXiv:2402.14947, 2024.
-\bibitem{laion} C. Schuhmann et al. \emph{LAION-5B: An Open Large-Scale
-Dataset for Training Next Generation Image-Text Models}. NeurIPS, 2022.
-arXiv:2210.08402.
-\bibitem{openclip} M. Cherti, R. Beaumont, R. Wightman, M. Wortsman,
+
+\bibitem[Black et al.(2022)]{simprov}
+A. Black, T. Bui, S. Jenni, Z. Zhang, V. Swaminathan,
+J. Collomosse. \emph{SImProv: Scalable Image Provenance Framework for Robust
+Content Attribution}. arXiv:2206.14245, 2022.
+
+\bibitem[Burkhard \& Keller(1973)]{burkhard1973}
+W. A. Burkhard, R. M. Keller. \emph{Some Approaches to Best-Match File Searching}. Communications of the ACM 16(4), 230--236, 1973.
+
+\bibitem[Cherti et al.(2023)]{openclip}
+M. Cherti, R. Beaumont, R. Wightman, M. Wortsman,
 G. Ilharco, C. Gordon, C. Schuhmann, L. Schmidt, J. Jitsev. \emph{Reproducible
 Scaling Laws for Contrastive Language-Image Learning}. CVPR, 2023.
 arXiv:2212.07143.
-\bibitem{lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, O. Wang.
-\emph{The Unreasonable Effectiveness of Deep Features as a Perceptual
-Metric}. CVPR, 2018. arXiv:1801.03924.
-\bibitem{dedup} K. Lee, D. Ippolito, A. Nystrom, C. Zhang, D. Eck,
+
+\bibitem[Jones \& Oyen(2022)]{retrievability}
+S. M. Jones, D. Oyen. \emph{Abstract Images Have
+Different Levels of Retrievability Per Reverse Image Search Engine}.
+ECCV DIRA Workshop, 2022. arXiv:2211.02115.
+
+\bibitem[Lai et al.(2025)]{effprov}
+J. Lai, L. Zhang, C. Tang, P. Sun. \emph{Efficient and
+Accurate Image Provenance Analysis: A Scalable Pipeline for Large-scale
+Images}. arXiv:2506.23707, 2025.
+
+\bibitem[Lee et al.(2022)]{dedup}
+K. Lee, D. Ippolito, A. Nystrom, C. Zhang, D. Eck,
 C. Callison-Burch, N. Carlini. \emph{Deduplicating Training Data Makes
 Language Models Better}. ACL, 2022. arXiv:2107.06499.
-\bibitem{zauner} C. Zauner. \emph{Implementation and Benchmarking of Perceptual Image Hash Functions}. Master's thesis, University of Applied Sciences Hagenberg, 2010.
+
+\bibitem[Lin et al.(2026)]{riseaudit}
+C. Lin, Y. Chen, J. Chen, Y. Lu, Y. Peng, C. Shen.
+\emph{From Verification to Amplification: Auditing Reverse Image Search as
+Algorithmic Gatekeeping in Visual Misinformation Fact-checking}.
+arXiv:2603.09130, 2026.
+
+\bibitem[Moreira et al.(2018)]{moreira2018}
+D. Moreira, A. Bharati, J. Brogan, A. Pinto,
+M. Parowski, K. W. Bowyer, P. J. Flynn, A. Rocha, W. J. Scheirer.
+\emph{Image Provenance Analysis at Scale}. arXiv:1801.06510, 2018.
+
+\bibitem[Qdrant(n.d.)]{qdrant}
+Qdrant vector database documentation. \url{https://qdrant.tech}.
+
+\bibitem[Radford et al.(2021)]{clip}
+A. Radford et al. \emph{Learning Transferable Visual Models
+From Natural Language Supervision}. ICML, 2021.
+
+\bibitem[Radovanović et al.(2010)]{radovanovic2010}
+M. Radovanović, A. Nanopoulos, M. Ivanović. \emph{Hubs in Space: Popular Nearest Neighbors in High-Dimensional Data}. Journal of Machine Learning Research 11, 2487--2531, 2010.
+
+\bibitem[Schuhmann et al.(2022)]{laion}
+C. Schuhmann et al. \emph{LAION-5B: An Open Large-Scale
+Dataset for Training Next Generation Image-Text Models}. NeurIPS, 2022.
+arXiv:2210.08402.
+
+\bibitem[Telegram Messenger(n.d.)]{telegram}
+Telegram Messenger. \url{https://telegram.org}.
+
+\bibitem[Theisen et al.(2024)]{avalanche}
+W. Theisen, M. Yankoski, K. Hook, E. Verdeja, W. Scheirer,
+T. Weninger. \emph{An Avalanche of Images on Telegram Preceded Russia's
+Full-Scale Invasion of Ukraine}. arXiv:2402.14947, 2024.
+
+\bibitem[Zauner(2010)]{zauner}
+C. Zauner. \emph{Implementation and Benchmarking of Perceptual Image Hash Functions}. Master's thesis, University of Applied Sciences Hagenberg, 2010.
+
+\bibitem[Zhang et al.(2018)]{lpips}
+R. Zhang, P. Isola, A. A. Efros, E. Shechtman, O. Wang.
+\emph{The Unreasonable Effectiveness of Deep Features as a Perceptual
+Metric}. CVPR, 2018. arXiv:1801.03924.
+
+\bibitem[Zhang et al.(2024)]{vitprov}
+K. Zhang, C. Kong, S. Wang, A. Rocha, H. Li. \emph{Image
+Provenance Analysis via Graph Encoding with Vision Transformer}.
+arXiv:2408.14170, 2024.
 \end{thebibliography}
 
 \end{document}
