@@ -1,0 +1,655 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{mn-papers}
+
+\begin{document}
+
+\MNTitleBlock{Talking Points}{Russian and Ukrainian war discourse on Telegram and its reception in MNChat}{Research paper}{December 2026}
+
+\MNShortTitle{Two sides of the same war}
+
+\begin{MNAbstract}
+Telegram is one of the principal places where the Russia--Ukraine war is
+narrated, contested and consumed. This paper asks two questions: how do
+Russian-aligned and Ukrainian-aligned channels frame the war, and how does a
+community chat receive those frames? We assemble a panel of 52 channels from
+the Newsmix corpus (2{,}926{,}114 posts, 24 February 2022 to 20 December 2026),
+grouped into official and grassroots/media camps on each side plus independent
+Russian outlets, and 85{,}652 messages from the German-speaking MNChat
+community. We combine a multilingual talking-point lexicon, a log-odds
+comparison of vocabulary within a shared language, and a stratified
+qualitative coding of 600 channel posts with a shared codebook and a
+double-coded agreement set ($\kappa=0.85$ for the primary code). The two
+information spheres are not mirror images. Russian official channels
+foreground the enemy order of battle, Putin and the Kremlin's own euphemism
+(\emph{SVO}), while Ukrainian official channels foreground drones, air
+defence, civilian harm and the plain word ``war''. The coded sample shows that
+explicit justification frames are rare on both sides: Russian official output
+is mostly operational reporting, and blame follows what happened to one's own
+side. Ukrainian official channels are the most mobilising, Ukrainian media the
+only substantial site of contestation, and independent Russian media cover the
+war through its domestic consequences. MNChat (85{,}652 messages, 14\% about
+the war) is a German-speaking argument space about Western responsibility,
+negotiations and Putin rather than about the bilateral justification frames:
+61\% of its coded war messages endorse a position and only 15\% report one.
+We read this as a split between a broadcast sphere organised around the
+conduct and legitimacy of the war and a chat sphere organised around the
+politics of the West.
+\MNKeywords{Telegram, Russia-Ukraine war, propaganda, talking points, stance,
+MNChat, Newsmix, content analysis}
+\end{MNAbstract}
+
+\section{Introduction}
+
+Since 24 February 2022, Telegram has been the main news infrastructure of the
+war for audiences in Russia and Ukraine, and one of the main sources for
+everyone else. Channels are cheap to run, easy to forward from and visible with
+a link; they carry news, propaganda, air-raid warnings, casualty lists and
+donation drives. A large literature has described this ecosystem
+\cite{bawa2025,ghasiya2023,gerard2025,ptaszek2023,tolz2023}. What is less clear
+is how the two information spheres differ in the \emph{arguments} they make,
+and whether those arguments travel into the places where people talk to each
+other rather than broadcast.
+
+This paper measures talking points at two levels. At the channel level, we
+follow a fixed panel of 52 Russian- and Ukrainian-aligned Telegram channels for
+almost five years and count the topics their posts raise, the words that
+distinguish one camp from another and the way the same topic is framed over
+time. At the community level, we follow MNChat, a German-speaking Telegram
+group, for four months in late 2026 and code how its members discuss the war.
+The design is deliberately longitudinal and cross-channel: the same channel is
+observed before and after Kharkiv, Kursk, the US elections and the latest
+round of talks, so a change in talking points is not confused with a change in
+the sample of channels.
+
+Our contribution is threefold. First, we document a full-war panel with
+matched official and non-official camps on both sides, plus independent
+Russian media as a third position, and we document the lexicon, codebook and
+aggregates for replication. Second, we show that the largest cross-camp
+differences are not only \emph{what} is said about the war but \emph{which
+words are available}: Russian official channels name the enemy order of battle
+and use the Kremlin's euphemism, while Ukrainian official channels say
+``war'', name drones and air defence, and spend more attention on civilian
+harm. Third, we connect channel agendas to chat reception, and find that the
+German-speaking conversation is organised less by the bilateral
+justification frames than by arguments about the West, negotiations and
+alliance politics.
+
+The rest is organised as follows. Section~2 situates the study in the
+literature. Section~3 describes the corpora and the panel. Section~4 defines
+the measures and the coding design. Sections~5 to~7 report the channel
+results, the qualitative results and the MNChat results. Section~8 discusses,
+and Section~9 states the limitations.
+
+\section{Background and related work}
+
+\subsection{Telegram as wartime infrastructure}
+
+Telegram is not a neutral pipe in this war. Russian outlets both push content
+to Telegram and source material from it \cite{hanley2023}, and the
+Russian--Ukrainian information space is hybrid: official broadcasters,
+milbloggers, local channels and anonymous aggregators all cite one another.
+\citet{bawa2025} release a year of pro- and anti-Kremlin channels
+(four million posts for the former, one million for the latter) and show that
+the two ecosystems use the platform differently: pro-Kremlin channels spread
+narratives, anti-Kremlin ones circulate footage, troop movements, shelter maps
+and alerts. Coverage of the invasion by official channels is comparative and
+asymmetric: UkraineNow concentrated on invasion news, RT acted as an extension
+of the pro-Kremlin ecosystem, and Zelensky's channel addressed both domestic
+morale and a global audience \cite{ghasiya2023}.
+
+\subsection{Talking points documented so far}
+
+Several frames recur in the literature. The Russian state discourse mobilises
+imperial identity, ``the Russian world'', fascism/Nazism and genocide, and the
+same floating signifiers appear in opposition media with opposite meanings
+\cite{tolz2023}. The ``special military operation'' euphemism is measurable:
+\citet{vestel2025} use KL divergence to contrast
+Russian state media with social media, reading state media as demobilising and
+social media as mobilising. Biolabs claims spread from Russian government and
+state media through Twitter and Telegram \cite{alieva2022}; Bucha and Mariupol
+have been studied mostly as visual or platform-specific cases
+\cite{hamarowski2024,tschirky2023}. Framing differs across the two national
+news agencies: RIA Novosti stays in a military-technical frame, UNIAN moves
+from invasion to humanitarian tragedy and an essentialised enemy
+\cite{ptaszek2023}.
+
+\subsection{Measuring stance, framing and reception}
+
+Methodologically, the field moves between manual codebooks
+\cite{schulze2022}, topic models and framing analysis
+\cite{gerard2025,tschirky2023}, interpretable corpus divergence
+\cite{vestel2025}, supervised propaganda/stance classification
+\cite{dasanmartino2020,solopova2023,li2023}, embeddings and point processes
+\cite{hanley2023}, and network/coordination analysis
+\cite{hoseini2024,shah2024,kyrychenko2025}. Each has a known limitation:
+topics are not frames, classifiers need annotated data and drift, and
+forwarding is not influence. The reception of war content in Telegram group
+chats is studied for participation dynamics \cite{paoletti2025} but rarely for
+the substance of the arguments people make. Our design pairs a lexicon-based
+measure of what channels raise with a manually coded sample of how they say it,
+and adds a chat-level reading of reception.
+
+\section{Data}
+
+\subsection{The Newsmix channel panel}
+
+Newsmix continuously collects public Telegram channels with two collector
+accounts, storing the text, media kind, language, engagement figures and
+edits/deletions of each post together with channel metadata (subscribers,
+creation date, invite link) and a citation graph derived from links between
+channels. From the production database we draw every text post published
+between 24 February 2022 and 20 December 2026 by a fixed panel of 52 channels.
+
+Channels enter the panel if they (i) have at least 1{,}000 posts in the war
+period and continuous coverage from their collection start, (ii) have a clear
+institutional identity (no ``backup'' or mixed aggregator accounts), and (iii)
+can be assigned an orientation \emph{from ownership, affiliation or explicit
+self-description, not from their content}. Collection did not begin on the same
+day for every channel (Appendix~A gives the first and last post of each), so
+the panel is balanced by camp rather than by exact channel start. We define five camps:
+Russian official/state-aligned media and ministries (\textsc{RU-off}),
+Russian-aligned war correspondents and milbloggers (\textsc{RU-fr}),
+Ukrainian official channels including the general staff, air force and
+president (\textsc{UA-off}), Ukrainian national and local media plus OSINT
+projects (\textsc{UA-med}), and independent Russian outlets
+(\textsc{RU-ind}). The panel is listed in Appendix~A. Table~\ref{tab:corpus}
+gives the size of each camp.
+
+\input{analysis/talking-points/tables/corpus.tex}
+
+The five camps differ in language mix by design: Russian official channels
+publish in Russian, Ukrainian official channels in Ukrainian, and the
+grassroots/media camps are multilingual (Russian-aligned frontier channels
+mix Russian, English and reposted Ukrainian; Ukrainian media mix Ukrainian,
+Russian and English). All vocabulary comparisons are therefore reported both
+pooled and within the one shared language (Russian), where the two sides
+overlap. Volume is highly unequal, so concept rates are always reported per
+camp and per channel (equal weight per channel) rather than only as pooled
+counts.
+
+\subsection{MNChat}
+
+MNChat is the community chat attached to the Milit\"arNews ecosystem: a
+Telegram group in which users discuss the news forwarded by channels and one
+another, with an LLM bot present. From its archive we take 85{,}652 text
+messages sent between 9 September and 21 December 2026. The archive stores the
+message id, timestamp, user id, reply target, media kind and text; it stores no
+user names, and we do not reconstruct them. The chat is overwhelmingly
+German-speaking (80\% of messages), with smaller English and Russian segments,
+which makes it a reception space of the German-language flank of the debate,
+not of the Russian or Ukrainian domestic audience.
+
+\subsection{Reproducibility}
+
+The pipeline, concept lexicon, codebook and the generated tables live in
+\texttt{research/analysis/talking-points/} of the Milit\"arNews repository, and
+the per-camp aggregates (volume, concept counts, token counts, coding outputs)
+can be regenerated from the production database with the scripts described in
+its README. Raw Telegram texts are not redistributed. The two collector
+snapshots of Newsmix differ by 40\% in their totals five days apart, as the
+Newsmix paper documents, which is why we report rates per camp and per channel
+rather than absolute counts alone.
+
+\subsection{Ethics}
+
+Both corpora consist of public Telegram content. Channel posts are public
+broadcasts and are quoted with their channel name. Chat messages are quoted
+only in short anonymised fragments, user ids are never reported, and no
+attempt is made to link messages to real people. We do not archive deleted
+private content, and the samples of chat text stay out of the repository.
+
+\section{Methods}
+
+\subsection{War filter and tokenisation}
+
+A post enters the war-discourse subset when its text matches a broad
+multilingual set of stems naming the actors, places and institutions of the
+war (Ukraine, Russia, Putin, Zelensky, NATO, Donbas, Kharkiv, Kherson,
+Mariupol, Bakhmut, Kursk, drones, missiles, sanctions, negotiations, \dots).
+The filter selects the discourse, not a stance. Texts are normalised (URLs and
+mentions removed, lower-cased), tokenised on Unicode letters and numbers, and
+function words are removed with multilingual stopword lists.
+
+\subsection{Talking-point lexicon}
+
+We define 38 concepts covering justification frames, conduct of the war,
+politics and society (Appendix~B), each as a family of Russian, Ukrainian,
+English and German stems. A post carries a concept if any of its surface forms
+matches. The lexicon records that a topic is raised, not whether the author
+endorses it; endorsement is measured in the qualitative layer. For every camp
+we report the share of posts carrying a concept with a 95\% Wilson interval,
+and as a robustness check the median per-channel share.
+
+\subsection{Distinctive vocabulary}
+
+To see which words characterise a camp, we use the log-odds ratio with an
+informative Dirichlet prior \cite{monroe2008}. For a term $w$ with counts
+$y_i^w,y_j^w$ in two groups of total size $n_i,n_j$, the prior is
+$\alpha_w = a_0 (y_i^w+y_j^w)/(n_i+n_j)$ with $a_0=5000$, and
+\begin{equation}
+\delta_w = \log\frac{y_i^w+\alpha_w}{n_i+a_0-y_i^w-\alpha_w} -
+\log\frac{y_j^w+\alpha_w}{n_j+a_0-y_j^w-\alpha_w}, \qquad
+z_w = \delta_w\Big/\sqrt{\tfrac{1}{y_i^w+\alpha_w}+\tfrac{1}{y_j^w+\alpha_w}}.
+\end{equation}
+We keep terms with at least 200 occurrences and at least 30 in each side, drop
+platform and generic news vocabulary, and report the highest-$z$ terms. The
+within-language comparison restricts both sides to posts classified as Russian
+by a transparent script-and-function-word classifier, because the stored
+collector labels confuse short Ukrainian and Russian texts.
+
+\subsection{Sampling and qualitative coding}
+
+For each camp we draw a uniform hash sample of 250 war-related posts per year.
+From these we code 60 posts per camp from 2022 and 60 from 2026 against a
+codebook of 27 codes (justification, conduct, politics, society, other), with
+stance (endorse, contest, report, mobilize), target (Russia, Ukraine, West,
+other), a secondary code and a verbatim quote. Two coders independently code a
+shared set of 60 posts across the five camps; we report Cohen's $\kappa$ for
+code and stance. The MNChat sample is coded with the same codebook, and 40
+reply threads are read for a qualitative memo.
+
+\section{What channels talk about}
+
+\input{analysis/talking-points/tables/concepts.tex}
+
+Table~\ref{tab:concepts} shows the prevalence of the most frequent concepts.
+Three patterns stand out. First, the person concepts split along the
+allegiance line: Putin is the most frequent concept in Russian official
+channels (9.5\% of posts) and in independent Russian media (9.7\%), but only
+2.3\% in Ukrainian official channels; Zelensky is highest in Ukrainian media
+(6.9\%) and low in Russian official channels (2.6\%). Second, the conduct
+concepts are asymmetric: Ukrainian official channels mention drones (7.6\%),
+Kharkiv (5.9\%) and civilian casualties (4.4\%) far more than Russian official
+channels do (3.2\%, 1.5\%, 2.2\%). Third, the naming of the war itself is a
+camp marker: the plain war word appears in 5.1\% of Ukrainian official posts
+but 0.8\% of Russian official posts, while the ``special operation'' concept is
+more than five times as frequent in Russian official posts as in any other
+camp.
+
+Justification frames are comparatively thin. Denazification stays near 1\%
+in every camp, the Donbas/genocide concept between 0.6 and 2.1\%, and even
+NATO expansion, the highest of them, reaches only 6.3\% in the Russian
+official camp. Actor and conduct concepts are several times larger. Russian
+official output is dominated by the daily operations report - enemy units,
+directions, losses - rather than by ideological essays. This matches the
+framing literature on RIA Novosti's technical frame \cite{ptaszek2023} and is a
+warning against reading propaganda as a wall of ideology. The qualitative
+layer below asks whether the justification frames appear when posts actually
+argue, rather than when they merely report.
+
+\input{analysis/talking-points/tables/concept_years.tex}
+
+\input{analysis/talking-points/tables/figure_trends.tex}
+
+The yearly series in Table~\ref{tab:conceptyears} shows that the gap is not a
+single-period artefact. Drone coverage rises on both sides from near zero in
+2022 to 10.1\% (Ukrainian-aligned) and 6.4\% (Russian-aligned) by 2026, and the
+Ukrainian side leads every year. Trump coverage spikes in 2025 in both camps.
+Negotiation coverage peaks in 2025 after the US election and stays above its
+2022-2024 level in 2026.
+
+\input{analysis/talking-points/tables/channel_prev.tex}
+
+The equal-weight check in Table~\ref{tab:channelprev} repeats the prevalence as
+the median across channels of each camp. It confirms the main contrasts -
+Putin highest in Russian official and independent channels and lowest in
+Ukrainian official ones, civilian casualties highest on the Ukrainian
+official side, the special-operation euphemism a Russian official marker - but
+not every rank. For event-driven concepts such as drones or the war word, a
+few high-volume channels dominate the pooled count and the per-channel median
+moves. We therefore read the pooled number as a description of total output
+and the median as a description of the typical channel, and we flag it where
+the two disagree.
+
+Within each side, official and non-official channels are not interchangeable
+(pooled counts; the per-channel medians keep the direction for Putin, drones,
+Zelensky, Kharkiv and civilian casualties, but not for negotiations or the war
+word).
+Russian official channels raise Putin (9.5\% vs 4.1\%), the special-operation
+euphemism (2.8\% vs 0.5\%), negotiations (3.8\% vs 3.3\%) and the Orthodox
+church (1.6\% vs 0.6\%) more often than Russian-aligned milbloggers, who in
+turn raise Trump (5.7\% vs 3.9\%) and drones (5.1\% vs 3.2\%); Western-aid
+coverage is similar in both (4.4\% vs 5.0\%). On the Ukrainian side, official
+channels raise drones (7.6\% vs 7.1\%), Kharkiv (5.9\% vs 3.6\%), civilian
+casualties (4.4\% vs 3.8\%) and the war word (5.1\% vs 3.5\%), while Ukrainian
+media raise Zelensky (6.9\% vs 4.6\%), Crimea and Kherson (7.7\% vs 5.9\%) and
+Trump (5.7\% vs 2.8\%). Official channels narrate the battlefield and the
+attack; media narrate the political war around it. The independent Russian
+camp looks like neither: it has the highest Putin (9.7\%), terrorism (6.0\%),
+mobilisation (5.5\%), sanctions (4.3\%) and corruption (2.4\%) coverage, that
+is, it reports the war through its consequences for Russian society and its
+legal system.
+
+\input{analysis/talking-points/tables/contrast_ru.tex}
+
+Within Russian-language posts (Table~\ref{tab:contrastru}), Russian-aligned
+channels are characterised by the vocabulary of the enemy order of battle
+(\emph{VSY}, \emph{AFU}, \emph{units}, \emph{brigade}), by their own ministry
+and by Putin, while Ukrainian-aligned channels are characterised by the
+vocabulary of alerts and defence (\emph{air defence}, \emph{missiles},
+\emph{drones}), by Zelensky and by the word ``war''. In other words, the
+Russian sphere narrates the war as a military operation against a named force,
+the Ukrainian sphere as an attack on a country under alert.
+
+\section{How arguments are made}
+
+We code 600 channel posts, 120 per camp (60 from 2022, 60 from 2026), with the
+27-code scheme of the codebook in the repository. Two coders
+independently coded a shared set of 60 posts: Cohen's $\kappa$ is $0.85$ for
+the primary code but $0.57$ for stance. Code-level comparisons are therefore
+more reliable than stance-level ones, and we report stance as a description of
+the sample, not as a precise estimate.
+
+\input{analysis/talking-points/tables/coding_codes.tex}
+\input{analysis/talking-points/tables/coding_stance.tex}
+
+Four findings stand out. First, \emph{most channel posts do not make a
+codable argument}. The code ``other'' is the single most frequent code in
+Russian official output (53\%), in Russian frontier channels (25\%) and in
+independent Russian media (18\%); in Ukrainian media and official channels it
+is 9\% and 8\%. A Russian ministry channel is largely a stream of operational
+items, awards and administrative news, not a stream of justification.
+
+Second, \emph{blame is allocated by what happens to one's own side}. The code
+for Russian attacks harming Ukrainian civilians or infrastructure (C1) is
+46\% of Ukrainian official posts - by far the largest single cell in the
+matrix - and 23\% in independent Russian media, 20\% in Ukrainian media, but
+only 4\% in Russian official channels and 12\% in Russian frontier channels.
+The mirror code for Ukrainian attacks harming Russian civilians or
+infrastructure (C2) is highest in the Russian frontier camp (15\%), followed
+by independent Russian (13\%), Russian official (9\%), Ukrainian media (8\%)
+and Ukrainian official (3\%). This is not proof that one side is right; it is
+a measurement of what each side's channels spend their posts on.
+
+Third, \emph{stance is mostly reported, and the mobilising is concentrated on
+the Ukrainian official side}. ``Report'' accounts for 84\% of Russian official,
+90\% of Russian frontier, 75\% of Ukrainian official, 78\% of Ukrainian media
+and 98\% of independent Russian posts. Endorsement is highest in Ukrainian
+official output (19\%, plus 5\% explicit mobilisation such as donation and
+rallying calls) and lowest in independent Russian media (0\%), which reads
+like a wire service. Contestation is almost exclusively a Ukrainian media
+phenomenon (10\% of their posts).
+
+Fourth, \emph{targets follow the newsroom}. Ukrainian official channels
+mention Ukrainian actors in 51\% of posts and Russian actors in 38\%;
+Russian official channels mention Russian actors in 43\% and Ukrainian in 32\%.
+Independent Russian media are the most self-directed (61\% Russia, 26\%
+Ukraine), which fits their focus on Russian courts, censorship and
+mobilisation. Western actors are the target of 6 to 19\% of posts, most often
+in Russian frontier channels (19\%).
+
+The codes also show what is \emph{absent}: the justification family (J1 to J6)
+never enters the top ten codes of any channel camp, including Russian official
+channels. When Russian channels do argue, they argue about the other side's
+attacks and military failures (C4: 11\% of Russian official posts) rather than
+about Nazi ideology or NATO. A typical Russian official item is a kill and
+equipment report - ``the attacks resulted in the elimination of more than 170
+nationalists, 5 tanks'' (translated) - while a typical Ukrainian official item
+is an alert or a strike report: ``Explosions rang out in Zaporizhzhia,
+Suspline correspondents reported'' (translated). Independent Russian media
+spend a fifth of their coded posts on media and censorship (S5), for example
+``The television channel Dozhd went on air for the first time after being
+blocked for its coverage of the war'' (translated).
+
+Two readings are compatible with this. Either the justification rhetoric lives
+in a minority of posts that a random sample underestimates, or Telegram news
+channels are mainly an operational genre in which ideological framing is
+carried by recurring hashtags, interviews and video, not by every message.
+The concept counts in Section~5 (denazification near 1\%) support the second
+reading. The comparison with MNChat, where 61\% of coded war messages endorse
+a claim and the justification topoi (Nazi framing, Kyiv as a puppet, biolabs)
+do appear, supports the idea that the justification is elaborated in
+conversation rather than in the wire.
+
+\section{MNChat: reception}
+
+\input{analysis/talking-points/tables/mnchat.tex}
+
+MNChat is busy and overwhelmingly German: between 10{,}667 and 30{,}608
+messages per month (December is partial), of which 11 to 15\% touch the war
+(Table~\ref{tab:mnchat}).
+The war share is stable across the four months, which is useful for the
+comparison: the chat is not a war channel that happens to have other talk, but
+a general conversation in which the war is one recurring subject among
+several. Participation is extremely concentrated: 2{,}121 users appear in the
+archive, the median user writes two messages, and the top 1\% of users produce
+61.6\% of all messages. Of the war-related messages, 3{,}690 are replies in
+threads, so the chat does something the channels cannot: it argues back.
+
+The same codebook applied to 100 war-related chat messages gives the inverse
+of the channel genre (Table~\ref{tab:codingstance}). In MNChat 61\% of coded
+messages \emph{endorse} a claim and 23\% \emph{contest} one, against 0 to 19\%
+endorsement (up to 24\% including explicit mobilisation on the Ukrainian
+official side) and at most 10\% contestation in the five channel camps; only
+15\% are neutral reports, against 75 to 98\% in the channels. The targets are
+Russia (41\%), the West (27\%) and Ukraine (19\%) - the West is a larger
+target than in any channel camp. The most frequent codes are ``other'' (15\%),
+Russian military failure (14\%), aid as wasteful or war-prolonging (12\%),
+Russian attacks and nuclear risk (9\% each), media and trust and US/Trump
+politics (8\% each), negotiations and the Kyiv-regime frame (7\% each), and
+biolabs, Western aid and Ukrainian military failure (4\% each). The chat is where the war is evaluated and argued, not where it
+is reported; the biolabs topos appears four times in 100 coded chat messages,
+against at most twice in any channel camp.
+
+\subsection{Threads: how the argument is made}
+
+A close reading of 40 war threads (53 replies, 12 November to 11 December
+2026) shows a space that is not a single camp. Parent messages often carry
+Russia-friendly or government-sceptical talking points, but replies split
+between agreement, correction, ridicule and meta-commentary about the chat
+itself. Two registers dominate: geopolitical argument (NATO, the EU, the US,
+history, blame) and German domestic grievance (energy, industry, inflation, a
+government described as \emph{Kriegstreiber}). Empathy with war victims is
+rare; the war is discussed mostly as a political-military contest and as a
+German policy problem.
+
+Five argumentative patterns recur. First, the West as escalator: Russia
+appears as reacting to enlargement or support rather than as the attacker
+(``\emph{Ist nur die Nato, also ja alles halb so Wild. \dots Russland hat gut
+aufgeräumt.}''). Second, the classical topoi against Kyiv: Maidan as a
+US-paid coup, Ukraine as a ``nazi state'' with a corrupt comedian president,
+the rich Ukrainians who profit from the war. Third, historical relativism and
+great-power logic, in which every state does the same and blame shifts to the
+Soviet past or to China. Fourth, war fatigue justified through concern for
+Germany rather than affection for Russia: ``\emph{Mir ist egal, wi[e]
+Russland nach dem Krieg wirtschaftlich dasteht, ich mache mir Sorgen um
+Deutschland.}''
+Fifth, energy and Nord Stream as the one German-specific field where claims
+can be checked, and where replies answer with repair schedules and EU law
+rather than with slogans.
+
+What distinguishes chat reception from broadcasting is contestation. The same
+claim is answered by a joke, a link, an insult or a demand for evidence
+(``\emph{Gibt es dafür Belege?}''), and participants argue about the chat's own
+bias: ``\emph{Hass und hetze gehen von beiden Seiten aus \dots ist im Krieg
+so. Propaganda halt.}'' But evidence standards are partisan and insults often
+replace argument. The chat does not so much resolve disinformation as
+redistribute it, while constantly negotiating who is credible.
+
+The concept profile of the chat is closer to the Ukrainian and independent
+camps than to Russian official output: the war word, Putin, Western aid,
+Trump, negotiations and drones dominate, while the justification concepts
+(NATO, denazification, Donbas genocide) are marginal. That is a German
+audience debating the costs and choices of the West, not a Russian audience
+being told why the war is necessary.
+
+\section{Discussion}
+
+The two spheres are not symmetrical. Russian official channels combine an
+operational register that names the enemy force and Putin as the author of the
+``operation'' with a legitimacy frame carried by that naming itself - the
+euphemism and the enemy label do the ideological work, not essays about NATO or
+Donbas, which the coded sample finds rarely. Ukrainian official channels are
+dominated by the conduct of the war - drones, air defence, civilian harm - and
+use the word ``war'' rather than a euphemism. This is consistent with the framing asymmetry reported for RIA
+Novosti and UNIAN \cite{ptaszek2023}, and with the mobilisation/demobilisation
+reading of Russian state discourse \cite{vestel2025}: the Russian state speaks
+to its audience as the manager of an operation, the Ukrainian state as the
+defender of a population under attack.
+
+The chat layer adds a different picture. MNChat users, writing mostly in
+German in late 2026, spend their war talk on the West: Western weapons, Trump,
+negotiations, sanctions and Putin's intentions. The bilateral frames that are
+central to Russian official rhetoric - the legitimacy of the operation and the
+enemy - are a minority topic. This is the ``Western flank'' of the debate, and it should not
+be read as Russian or Ukrainian public opinion. It does, however, show that
+the same war produces a third discourse when it travels: a debate about what
+\emph{we} should do, not about which history justifies whom.
+
+\section{Limitations}
+
+The panel is a convenience sample of channels with continuous collection, and
+coverage differs by channel and period; Russian state media are less fully
+collected than Ukrainian ones. Camp labels are based on affiliation and can be
+contested at the edges (a Ukrainian outlet critical of the government is still
+in the Ukrainian-aligned camp). The concept lexicon measures topics, not
+endorsement, and stems produce false positives; the qualitative layer is the
+correction. The language classifier is heuristic and the within-language
+comparison is limited to Russian. The qualitative codes were produced by
+language-model coders against a written codebook, with a double-coded
+agreement subset, and should be read as structured reading, not as human
+expert annotation. MNChat is one German-speaking group over four months, and
+the archive stores no usernames, so its results describe the conversation, not
+its participants.
+
+\section{Conclusion}
+
+A war fought on Telegram is fought with different grammars on each side.
+Russian-aligned channels name and operationalise; Ukrainian-aligned channels
+document and defend. The community that receives this output in
+German debates the West. Measuring all three layers - topic, argument and
+reception - on the same corpus is what makes the comparison possible, and it
+is where we think the next studies should go: towards paired panels, shared
+codebooks and chat-level reception rather than channel counts alone.
+
+\begin{thebibliography}{9}
+\bibitem[Alieva et al.(2022)]{alieva2022}
+I. Alieva, L. H. X. Ng, K. M. Carley.
+\emph{Investigating the spread of Russian disinformation about biolabs in Ukraine on Twitter using social network analysis}. IEEE BigData 2022, 1770--1775. doi:10.1109/BigData55660.2022.10020223.
+
+\bibitem[Bawa et al.(2025)]{bawa2025}
+A. Bawa, U. Kursuncu, D. Achilov, V. L. Shalin, N. Agarwal, E. Akbas.
+\emph{Telegram as a battlefield: Kremlin-related communications during the Russia-Ukraine conflict}. ICWSM 2025. doi:10.1609/icwsm.v19i1.35939.
+
+\bibitem[Da San Martino et al.(2020)]{dasanmartino2020}
+G. Da San Martino, A. Barr\'on-Cede\~no, H. Wachsmuth, R. Petrov, P. Nakov.
+\emph{SemEval-2020 task 11: Detection of propaganda techniques in news articles}. SemEval 2020, 1377--1414. doi:10.18653/v1/2020.semeval-1.186.
+
+\bibitem[Gerard et al.(2025)]{gerard2025}
+P. D. Gerard, S. Volkova, L. Penafiel, K. Lerman, T. Weninger.
+\emph{Modeling information narrative evolution on Telegram during the Russia-Ukraine war}. ICWSM 2025, 602--614. doi:10.1609/icwsm.v19i1.35834.
+
+\bibitem[Ghasiya \& Sasahara(2023)]{ghasiya2023}
+P. Ghasiya, K. Sasahara.
+\emph{Messaging strategies of Ukraine and Russia on Telegram during the 2022 Russian invasion of Ukraine}. First Monday 28(8), 2023. doi:10.5210/fm.v28i8.12873.
+
+\bibitem[Hamarowski \& Lompe(2024)]{hamarowski2024}
+B. Hamarowski, M. Lompe.
+\emph{Digital witnesses to the crime: visual representation of the Bucha massacre across social media platforms}. Media, War \& Conflict 17(4), 578--602, 2024. doi:10.1177/17506352241243302.
+
+\bibitem[Hanley \& Durumeric(2023)]{hanley2023}
+H. W. A. Hanley, Z. Durumeric.
+\emph{Partial mobilization: tracking multilingual information flows amongst Russian media outlets and Telegram}. arXiv:2301.10856, 2023.
+
+\bibitem[Hoseini et al.(2024)]{hoseini2024}
+M. Hoseini, P. de Freitas Melo, F. Benevenuto, A. Feldmann, S. Zannettou.
+\emph{Characterizing information propagation in fringe communities on Telegram}. ICWSM 2024, 583--595. doi:10.1609/icwsm.v18i1.31336.
+
+\bibitem[Kyrychenko et al.(2025)]{kyrychenko2025}
+R. Kyrychenko, M. Nelimarkka, T. Weninger.
+\emph{The Trojan strategy: uncovering covert Russian propaganda on Telegram in the Russo-Ukrainian war}. SocArXiv. doi:10.31235/osf.io/34qwd\_v1.
+
+\bibitem[Li et al.(2023)]{li2023}
+A. Li, B. Liang, J. Zhao, B. Zhang, M. Yang, R. Xu.
+\emph{Stance detection on social media with background knowledge}. EMNLP 2023. doi:10.18653/v1/2023.emnlp-main.972.
+
+\bibitem[Monroe et al.(2008)]{monroe2008}
+B. L. Monroe, M. P. Colaresi, K. M. Quinn.
+\emph{Fightin' words: lexical feature selection and evaluation for identifying the content of political conflict}. Political Analysis 16(4), 372--403, 2008.
+
+\bibitem[Paoletti et al.(2025)]{paoletti2025}
+G. Paoletti, J. M. Almeida, L. Vassio, M. A. Gon\c{c}alves, M. Mellia.
+\emph{Join the chat: how curiosity sparks participation in Telegram groups}. ICWSM 2025, 1493--1509. doi:10.1609/icwsm.v19i1.35884.
+
+\bibitem[Ptaszek et al.(2023)]{ptaszek2023}
+G. Ptaszek, B. Yuskiv, S. Khomych.
+\emph{War on frames: text mining of conflict in Russian and Ukrainian news agency coverage on Telegram during the Russian invasion of Ukraine in 2022}. Media, War \& Conflict 17(1), 41--61, 2023. doi:10.1177/17506352231166327.
+
+\bibitem[Schulze et al.(2022)]{schulze2022}
+H. Schulze, J. Hohner, S. Greipl, M. Girgnhuber, I. Desta, D. Rieger.
+\emph{Far-right conspiracy groups on fringe platforms: a longitudinal analysis of radicalization dynamics on Telegram}. Convergence 28(4), 1103--1126, 2022. doi:10.1177/13548565221104977.
+
+\bibitem[Shah et al.(2024)]{shah2024}
+D. Shah, H. Ranka, L. H. X. Ng, S. Mehta.
+\emph{Bridging nodes and narrative flows: identifying intervention targets for disinformation on Telegram}. arXiv:2411.05922, 2024.
+
+\bibitem[Solopova et al.(2023)]{solopova2023}
+V. Solopova, O.-I. Popescu, C. Benzm\"uller, T. Landgraf.
+\emph{Automated multilingual detection of pro-Kremlin propaganda in newspapers and Telegram posts}. arXiv:2301.10604, 2023.
+
+\bibitem[Tolz \& Hutchings(2023)]{tolz2023}
+V. Tolz, S. C. Hutchings.
+\emph{Truth with a Z: disinformation, war in Ukraine, and Russia's contradictory discourse of imperial identity}. Post-Soviet Affairs 39(5), 347--365, 2023. doi:10.1080/1060586X.2023.2202581.
+
+\bibitem[Tschirky \& Makhortykh(2023)]{tschirky2023}
+M. Tschirky, M. Makhortykh.
+\emph{\#Azovsteel: comparing qualitative and quantitative approaches for studying framing of the siege of Mariupol on Twitter}. Media, War \& Conflict 17(2), 163--178, 2023. doi:10.1177/17506352231184163.
+
+\bibitem[Vestel \& Degaetano-Ortlieb(2025)]{vestel2025}
+A. Vestel, S. Degaetano-Ortlieb.
+\emph{From ``war'' to ``special military operation'': interpretable detection of linguistic propaganda framing in Russian media}. ICWSM Workshops (R2CASS), 2025. doi:10.36190/2025.50.
+\end{thebibliography}
+
+\appendix
+\section{Channel panel}
+
+\input{analysis/talking-points/tables/panel.tex}
+
+\section{Concept lexicon}
+
+\input{analysis/talking-points/tables/concept_defs.tex}
+
+\section{Coding scheme}
+
+\begin{longtable}{ll}
+\caption{The 27 qualitative codes (full definitions in the repository codebook).}\label{tab:codes}\\
+\toprule
+Code & Meaning \\
+\midrule
+\endfirsthead
+\toprule
+Code & Meaning \\
+\midrule
+\endhead
+\scriptsize
+J1 & Nazi / denazification frame \\
+J2 & NATO expansion / security threat \\
+J3 & Donbas, 2014, genocide claim \\
+J4 & Kyiv regime, puppet, coup \\
+J5 & Historical unity, Russian world \\
+J6 & Biolabs / US conspiracy \\
+C1 & Russian attacks on civilians or infrastructure \\
+C2 & Ukrainian attacks on Russian civilians or infrastructure \\
+C3 & Russian military failure or losses \\
+C4 & Ukrainian military failure or losses \\
+C5 & Atrocities and occupation \\
+C6 & Prisoners of war and exchanges \\
+C7 & Nuclear risk \\
+P1 & Western aid necessary \\
+P2 & Western aid wasteful or war-prolonging \\
+P3 & Negotiations or ceasefire \\
+P4 & Fight on, victory, no concessions \\
+P5 & Sanctions and frozen assets \\
+P6 & US or Trump politics \\
+P7 & Ukrainian governance and corruption \\
+P8 & Mobilisation and recruitment \\
+S1 & Heroism and resilience \\
+S2 & Mourning and human cost \\
+S3 & Refugees and displacement \\
+S4 & Identity, language, church \\
+S5 & Media, trust, propaganda \\
+O & Other, not a codable war claim \\
+\bottomrule
+\end{longtable}
+
+\end{document}

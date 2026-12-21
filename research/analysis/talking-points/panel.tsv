@@ -1,0 +1,53 @@
+username	camp	role
+tass_agency	RU_OFFICIAL	state news agency
+mod_russia	RU_OFFICIAL	defence ministry
+mod_russia_en	RU_OFFICIAL	defence ministry, English
+news_kremlin	RU_OFFICIAL	Kremlin
+news_kremlin_eng	RU_OFFICIAL	Kremlin, English
+rus_now_news	RU_OFFICIAL	state-aligned news
+russiafirstchanel	RU_OFFICIAL	state-aligned news
+readovkanews	RU_OFFICIAL	pro-Kremlin outlet
+mash	RU_OFFICIAL	pro-Kremlin tabloid
+uranews	RU_OFFICIAL	Russian regional outlet
+zvezdanews	RU_OFFICIAL	Russian defence TV
+RVvoenkor	RU_FRONTIER	war correspondent
+rybar_in_english	RU_FRONTIER	milblogger, English
+new_militarycolumnist	RU_FRONTIER	military observer
+Slavyangrad	RU_FRONTIER	pro-Russian aggregator
+BaluHUB777	RU_FRONTIER	milblogger
+intelslava	RU_FRONTIER	pro-Russian aggregator
+SrbijaRusija	RU_FRONTIER	pro-Russian Serbian volunteer
+itsdonetsk	RU_FRONTIER	occupied Donetsk city channel
+Operativ_luga_channel	RU_FRONTIER	occupied Luhansk channel
+warhistoryalconafter	RU_FRONTIER	military history blogger
+voenkorKotenok	RU_FRONTIER	war correspondent
+kpszsu	UA_OFFICIAL	air force
+operativnoZSU	UA_OFFICIAL	operational command
+ukrinform_news	UA_OFFICIAL	state news agency
+AFUStratCom	UA_OFFICIAL	armed forces strategic communications
+GeneralStaffZSU	UA_OFFICIAL	general staff
+V_Zelenskiy_official	UA_OFFICIAL	president
+tv_rada	UA_OFFICIAL	parliament TV
+ivan_fedorov_zp	UA_OFFICIAL	regional official
+United24media	UA_OFFICIAL	state fundraising platform
+robert_magyar	UA_OFFICIAL	military officer
+suspilnenews	UA_OFFICIAL	public broadcaster
+uniannet	UA_MEDIA	national news agency
+channel24_ua	UA_MEDIA	national TV news
+nvua_official	UA_MEDIA	national outlet
+znua_live	UA_MEDIA	national outlet
+censor_net	UA_MEDIA	national outlet
+ukrpravda_news	UA_MEDIA	national outlet
+hromadske_ua	UA_MEDIA	independent outlet
+milinua	UA_MEDIA	military outlet
+Crimeanwind	UA_MEDIA	OSINT, Crimea
+MAKS23_NAFO	UA_MEDIA	OSINT aggregator
+Tsaplienko	UA_MEDIA	war correspondent
+ButusovPlus	UA_MEDIA	war correspondent
+Pravda_Gerashchenko	UA_MEDIA	public figure
+huyovy_kharkiv	UA_MEDIA	local Kharkiv channel
+mariupolnow	UA_MEDIA	local Mariupol channel
+astrapress	RU_INDEP	independent Russian outlet
+theinsider	RU_INDEP	investigative outlet
+mediazzzona	RU_INDEP	independent Russian outlet
+currenttime	RU_INDEP	Russian-language RFE/RL
