@@ -14,7 +14,7 @@ use crate::app::App;
 use crate::db::{self, BackfillState, Link, Profile, StatusRow};
 use crate::logic::{
     backfill_floor, in_window, mentioned_usernames, missing_sample, new_channels, percent, plan, reading, same_channel, stops_at, summarise, top_invites,
-    ChatKind, CrawledPost, DAYS, INVITE_RECHECK, JOINS_PER_RUN, WINDOW,
+    ChatKind, CrawledPost, DAYS, INVITE_RECHECK, JOINS_PER_RUN, MIN_FREE_SLOTS, WINDOW,
 };
 use crate::tg::{flood_wait_of, FullChannel, History};
 use grammers_client::session::types::PeerRef;
@@ -25,6 +25,9 @@ const CRAWL_FIRST_RUN: Duration = Duration::from_secs(300);
 const CRAWL_HISTORY: usize = 400;
 const CRAWL_PAUSE: Duration = Duration::from_secs(3);
 const RECRAWL_AFTER: i64 = 20 * 3600;
+/// Linked channels are queued a few minutes after start, then twice a day.
+const EXPAND_FIRST_RUN: Duration = Duration::from_secs(600);
+const EXPAND_INTERVAL: Duration = Duration::from_secs(6 * 3600);
 const SAMPLE_INTERVAL: Duration = Duration::from_secs(2 * 3600);
 const SAMPLE_FIRST_RUN: Duration = Duration::from_secs(120);
 const JOINED_REFRESH: Duration = Duration::from_secs(6 * 3600);
@@ -191,6 +194,11 @@ async fn resolve_requests(app: &App) {
             let peer = app.tg.resolve(&username).await?.ok_or_else(|| anyhow!("username not found"))?;
             let channel_id = peer.id.bot_api_dialog_id().ok_or_else(|| anyhow!("not a chat"))?;
             let full = app.tg.full_channel(peer).await?;
+            // Only worth a slot when the channel is big enough to collect.
+            let minimum = app.settings.collect_min_subscribers;
+            if minimum > 0 && full.subscribers.is_some_and(|subscribers| i64::from(subscribers) < minimum) {
+                anyhow::bail!("below {minimum} subscribers");
+            }
             db::resolve_request(
                 &app.db,
                 &username,
@@ -293,6 +301,37 @@ async fn crawl_once(app: &App) -> Result<(i32, Vec<String>, i32)> {
         tokio::time::sleep(CRAWL_PAUSE).await;
     }
     Ok((done, failed, added))
+}
+
+// ── Linked-channel expansion ────────────────────────────────────────────────
+
+/// Every few hours: queue the channels the crawled sources link to for collection,
+/// while this account is below COLLECT_LIMIT statistics-only sources.
+pub async fn expand_loop(app: Arc<App>) {
+    if app.settings.collect_limit <= 0 {
+        tracing::info!("linked-channel expansion off: COLLECT_LIMIT=0");
+        return;
+    }
+    tokio::time::sleep(EXPAND_FIRST_RUN).await;
+    loop {
+        match expand_once(&app).await {
+            Ok(0) => {}
+            Ok(queued) => tracing::info!(queued, "queued linked channels for collection"),
+            Err(error) => tracing::warn!(error = format!("{error:#}"), "queueing linked channels failed"),
+        }
+        tokio::time::sleep(EXPAND_INTERVAL).await;
+    }
+}
+
+async fn expand_once(app: &App) -> Result<u64> {
+    let collected = db::collect_count(&app.db, app.account.api_id).await?;
+    // Join only what fits: the collect cap and the account's free dialog slots.
+    let free = db::free_slots(&app.db, app.account.api_id).await?.unwrap_or(0);
+    let room = (app.settings.collect_limit - collected).min(free - MIN_FREE_SLOTS as i64);
+    if room <= 0 {
+        return Ok(0);
+    }
+    db::queue_linked(&app.db, app.account.api_id, room).await
 }
 
 /// The id works without an API lookup for channels the account has joined; otherwise fall back

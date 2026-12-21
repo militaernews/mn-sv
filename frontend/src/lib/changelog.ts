@@ -66,6 +66,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'bots',
 				kind: 'fixed',
 				text: 'The Newsmix collector no longer forwards giveaway and crypto ads that push a Telegram bot'
+			},
+			{
+				scope: 'bots',
+				kind: 'added',
+				text: 'The Newsmix collectors now follow channels linked from tracked sources when they have at least 30,000 subscribers, up to 100 per account'
 			}
 		]
 	},

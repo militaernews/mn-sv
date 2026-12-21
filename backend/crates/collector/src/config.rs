@@ -39,6 +39,11 @@ pub struct Settings {
     pub backfill_days: f64,
     /// Stop reading history before this date (`BACKFILL_SINCE`, `YYYY-MM-DD`), if set.
     pub backfill_since: Option<String>,
+    /// Keep joining linked channels for the crawl while this account collects fewer.
+    /// `COLLECT_LIMIT=0` turns the expansion off.
+    pub collect_limit: i64,
+    /// A linked channel is only collected when it has at least this many subscribers.
+    pub collect_min_subscribers: i64,
     /// Where giveaways go; `None` turns that handling off.
     pub giveaway_destination: Option<i64>,
     /// Run the processor loop (the Python processor must be off then).
@@ -163,6 +168,8 @@ impl Settings {
             backfill: !flag("BACKFILL_OFF", false),
             backfill_days: parse_or("BACKFILL_DAYS", 0.0f64).max(0.0),
             backfill_since: var("BACKFILL_SINCE").filter(|value| !value.trim().is_empty()),
+            collect_limit: parse_or("COLLECT_LIMIT", 100i64).max(0),
+            collect_min_subscribers: parse_or("COLLECT_MIN_SUBSCRIBERS", 30_000i64).max(0),
             giveaway_destination: var("GIVEAWAY_DESTINATION").and_then(|v| v.trim().parse().ok()),
             processor: flag("COLLECTOR_PROCESSOR", false),
             route_models: var("ROUTE_MODELS")

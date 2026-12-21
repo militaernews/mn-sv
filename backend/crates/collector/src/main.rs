@@ -154,6 +154,7 @@ async fn run() -> Result<()> {
     tokio::spawn(tasks::heartbeat(app.clone()));
     tokio::spawn(tasks::status_loop(app.clone()));
     tokio::spawn(tasks::crawl_loop(app.clone()));
+    tokio::spawn(tasks::expand_loop(app.clone()));
     tokio::spawn(tasks::sample_loop(app.clone()));
     tokio::spawn(tasks::backfill_loop(app.clone()));
     tokio::spawn(tasks::channel_stats_loop(app.clone()));

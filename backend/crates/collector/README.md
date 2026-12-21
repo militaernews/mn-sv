@@ -27,6 +27,10 @@ Each instance:
   profile's creation date once (the earliest existing message among ids 1–20) and, for private
   channels, an invite link: Telegram's own when visible, else the most-posted `t.me/+…` link that
   opens to the same channel, rechecked weekly. Each run is recorded in `mn_collector_runs`.
+- **Linked-channel expansion** (every 6 h): queues the channels the crawled sources link to,
+  most-linked first, as collection requests while the account is below `COLLECT_LIMIT`
+  statistics-only sources. A queued channel is only joined when it has at least
+  `COLLECT_MIN_SUBSCRIBERS` subscribers.
 - **Engagement sampler** (every 2 h): the 24-hour reading of every post of the last day in the
   account's joined sources.
 - **History backfill**: reads each joined source back to its first post (`BACKFILL_DAYS`
@@ -61,6 +65,8 @@ The tables and columns are the same as in the Python collector. The DDL is idemp
 | `CRAWL_INTERVAL_HOURS`                  | `24`             | time between crawl runs                                                        |
 | `BACKFILL_OFF`                          | `0`              | `1` disables the history backfill                                              |
 | `BACKFILL_DAYS`                         | `0`              | how far back the backfill reads; `0` reads the whole history                   |
+| `COLLECT_LIMIT`                         | `100`            | statistics-only sources one account joins for linked channels; `0` turns it off |
+| `COLLECT_MIN_SUBSCRIBERS`               | `30000`          | a linked channel is only collected when it has at least this many subscribers |
 | `COLLECTOR_CRAWL_UNASSIGNED`            | `0`              | **one instance only**: also crawl sources with no running account              |
 | `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                    |
 | `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                 |

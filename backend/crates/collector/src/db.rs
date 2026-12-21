@@ -463,6 +463,50 @@ pub async fn request_error(db: &Db, username: &str, error: &str) -> Result<()> {
     Ok(())
 }
 
+/// Statistics-only sources this account already collects.
+pub async fn collect_count(db: &Db, api_id: i64) -> Result<i64> {
+    let row = sqlx::query("SELECT count(*) AS count FROM sources WHERE api_id = $1 AND collect")
+        .bind(api_id)
+        .fetch_one(db)
+        .await?;
+    Ok(row.try_get("count")?)
+}
+
+/// Free dialog slots the last status run reported, or None before its first run.
+pub async fn free_slots(db: &Db, api_id: i64) -> Result<Option<i64>> {
+    let row = sqlx::query(
+        "SELECT slot_limit - channels AS free FROM mn_collector_status WHERE api_id = $1",
+    )
+    .bind(api_id)
+    .fetch_optional(db)
+    .await?;
+    Ok(row.and_then(|row| row.try_get::<Option<i32>, _>("free").ok().flatten().map(i64::from)))
+}
+
+/// Queue linked channels that are not sources yet as collection requests of this account,
+/// most-linked first. Existing requests and known sources are left alone.
+pub async fn queue_linked(db: &Db, api_id: i64, limit: i64) -> Result<u64> {
+    let result = sqlx::query(
+        "INSERT INTO mn_collect_requests (username, api_id, updated_at)
+         SELECT lower(trim(both '@' from l.to_username)), $1, $3
+         FROM mn_source_links l
+         WHERE l.to_username IS NOT NULL AND l.to_username <> ''
+           AND l.to_channel_id NOT IN (SELECT channel_id FROM sources)
+           AND lower(trim(both '@' from l.to_username)) NOT IN
+               (SELECT lower(username) FROM sources WHERE username IS NOT NULL)
+         GROUP BY 1
+         ORDER BY sum(l.forwards + l.mentions) DESC, 1
+         LIMIT $2
+         ON CONFLICT (username) DO NOTHING",
+    )
+    .bind(api_id)
+    .bind(limit)
+    .bind(Utc::now().timestamp())
+    .execute(db)
+    .await?;
+    Ok(result.rows_affected())
+}
+
 /// `created_at` and `invite_fetched_at` of a crawled profile.
 pub async fn profile_extras(db: &Db, channel_id: i64) -> Result<(Option<i64>, Option<i64>)> {
     let row = sqlx::query(
