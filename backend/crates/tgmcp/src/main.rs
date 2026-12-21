@@ -1,8 +1,10 @@
-//! mn-tg-mcp: a read-only Telegram MCP server over one collector account.
+//! mn-tg-mcp: a Telegram MCP server over one collector account.
 //!
 //! Usage: `mn-tg-mcp --account Martin [--session-dir DIR]`, with `TG_API_ID`
 //! in the environment (the application id the session was created with).
 //! Speaks MCP over stdio: newline-delimited JSON-RPC 2.0.
+//! Reads channels, history and searches them; also lists and joins shared
+//! folder invite links (`t.me/addlist/<slug>`).
 
 mod telegram;
 
@@ -22,7 +24,9 @@ const TOOLS: &str = r#"[
   {"name":"tg_resolve","description":"Resolve a @username or Bot API channel id to its Telegram peer id.","inputSchema":{"type":"object","properties":{"peer":{"type":"string","description":"@username or numeric channel id"}},"required":["peer"]}},
   {"name":"tg_channel_info","description":"Full Telegram info about a channel: title, username, about text, subscribers, verified/scam/fake/restricted flags, creation date and invite link.","inputSchema":{"type":"object","properties":{"peer":{"type":"string","description":"@username or numeric channel id"}},"required":["peer"]}},
   {"name":"tg_history","description":"The newest posts of a channel, newest first: id, date, text, views, forwards, media kind, forwarded.","inputSchema":{"type":"object","properties":{"peer":{"type":"string"},"limit":{"type":"integer","minimum":1,"maximum":100},"offsetId":{"type":"integer","description":"Read below this message id (0 = newest)"}},"required":["peer"]}},
-  {"name":"tg_search","description":"Search one channel's posts for a text query.","inputSchema":{"type":"object","properties":{"peer":{"type":"string"},"query":{"type":"string"},"limit":{"type":"integer","minimum":1,"maximum":100}},"required":["peer","query"]}}
+  {"name":"tg_search","description":"Search one channel's posts for a text query.","inputSchema":{"type":"object","properties":{"peer":{"type":"string"},"query":{"type":"string"},"limit":{"type":"integer","minimum":1,"maximum":100}},"required":["peer","query"]}},
+  {"name":"tg_chatlist","description":"Chats of a shared folder invite link (t.me/addlist/<slug>) without joining: id, kind, title, username.","inputSchema":{"type":"object","properties":{"slug":{"type":"string","description":"Folder slug or full t.me/addlist link"}},"required":["slug"]}},
+  {"name":"tg_join_chatlist","description":"Join every chat of a shared folder invite link (t.me/addlist/<slug>) with this account.","inputSchema":{"type":"object","properties":{"slug":{"type":"string","description":"Folder slug or full t.me/addlist link"}},"required":["slug"]}}
 ]"#;
 
 async fn call(tg: &Telegram, name: &str, args: &Value) -> String {
@@ -40,6 +44,14 @@ async fn call(tg: &Telegram, name: &str, args: &Value) -> String {
             let query = args.get("query").and_then(Value::as_str).unwrap_or_default();
             let limit = args.get("limit").and_then(Value::as_i64).unwrap_or(20) as usize;
             tg.search(peer, query, limit).await
+        }
+        "tg_chatlist" => {
+            let slug = args.get("slug").and_then(Value::as_str).unwrap_or_default();
+            tg.chatlist_invite(slug).await
+        }
+        "tg_join_chatlist" => {
+            let slug = args.get("slug").and_then(Value::as_str).unwrap_or_default();
+            tg.join_chatlist(slug).await
         }
         other => Err(anyhow!("unknown tool {other}")),
     };

@@ -1,9 +1,9 @@
-//! Read-only Telegram access over one collector account's session.
+//! Telegram access over one collector account's session.
 //!
 //! The collector owns its session file, so this client works on a snapshot
 //! copied at startup and never consumes the update stream: it can resolve
-//! channels, read their full info and history, and nothing it does moves the
-//! collector's update state.
+//! channels, read their full info and history, list shared folders and join
+//! them, and nothing it does moves the collector's update state.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -157,6 +157,96 @@ impl Telegram {
         };
         let messages = self.client.invoke(&request).await?;
         Ok(json!({ "messages": summarise(messages) }))
+    }
+
+    /// Chats of a shared folder invite link (`t.me/addlist/<slug>`), without joining it.
+    pub async fn chatlist_invite(&self, slug: &str) -> Result<Value> {
+        let slug = slug.trim().trim_end_matches('/');
+        let slug = slug.rsplit('/').next().unwrap_or(slug);
+        let request = tl::functions::chatlists::CheckChatlistInvite { slug: slug.to_string() };
+        let invite = self.client.invoke(&request).await?;
+        let (folder, peers, chats) = match invite {
+            tl::enums::chatlists::ChatlistInvite::Invite(invite) => {
+                let folder = match invite.title {
+                    tl::enums::TextWithEntities::Entities(title) => Some(title.text),
+                };
+                (folder, invite.peers, invite.chats)
+            }
+            tl::enums::chatlists::ChatlistInvite::Already(invite) => {
+                (None, invite.already_peers, invite.chats)
+            }
+        };
+        let mut items = Vec::with_capacity(peers.len());
+        for peer in peers {
+            let item = match peer {
+                tl::enums::Peer::Channel(peer) => {
+                    let chat = chats.iter().find_map(|chat| match chat {
+                        tl::enums::Chat::Channel(channel) if channel.id == peer.channel_id => Some(channel),
+                        _ => None,
+                    });
+                    json!({
+                        "id": -(1_000_000_000_000i64 + peer.channel_id as i64),
+                        "kind": if chat.is_some_and(|chat| chat.megagroup) { "supergroup" } else { "channel" },
+                        "title": chat.map(|chat| chat.title.clone()),
+                        "username": chat.and_then(|chat| chat.username.clone()),
+                        "subscribers": chat.and_then(|chat| chat.participants_count),
+                    })
+                }
+                tl::enums::Peer::Chat(peer) => json!({
+                    "id": -(peer.chat_id as i64),
+                    "kind": "group",
+                    "title": chats.iter().find_map(|chat| match chat {
+                        tl::enums::Chat::Chat(group) if group.id == peer.chat_id => Some(group.title.clone()),
+                        _ => None,
+                    }),
+                }),
+                tl::enums::Peer::User(peer) => json!({ "id": peer.user_id, "kind": "user" }),
+            };
+            items.push(item);
+        }
+        Ok(json!({ "folder": folder, "count": items.len(), "chats": items }))
+    }
+
+    /// Joins every chat of a shared folder invite link (`t.me/addlist/<slug>`).
+    pub async fn join_chatlist(&self, slug: &str) -> Result<Value> {
+        let slug = slug.trim().trim_end_matches('/');
+        let slug = slug.rsplit('/').next().unwrap_or(slug);
+        let invite = self
+            .client
+            .invoke(&tl::functions::chatlists::CheckChatlistInvite { slug: slug.to_string() })
+            .await?;
+        let (peers, chats) = match invite {
+            tl::enums::chatlists::ChatlistInvite::Invite(invite) => (invite.peers, invite.chats),
+            tl::enums::chatlists::ChatlistInvite::Already(invite) => (invite.missing_peers, invite.chats),
+        };
+        let mut input = Vec::with_capacity(peers.len());
+        let mut skipped = Vec::new();
+        for peer in peers {
+            let tl::enums::Peer::Channel(peer) = peer else { continue };
+            let channel = chats.iter().find_map(|chat| match chat {
+                tl::enums::Chat::Channel(channel) if channel.id == peer.channel_id => Some(channel),
+                _ => None,
+            });
+            let mut access_hash = channel.and_then(|channel| channel.access_hash);
+            if access_hash.is_none() {
+                if let Some(id) = PeerId::from_bot_api_dialog_id(-(1_000_000_000_000i64 + peer.channel_id as i64)) {
+                    access_hash = self.session.peer_ref(id).await?.map(|peer| peer.auth.hash());
+                }
+            }
+            match access_hash {
+                Some(access_hash) => input.push(tl::enums::InputPeer::Channel(tl::types::InputPeerChannel {
+                    channel_id: peer.channel_id,
+                    access_hash,
+                })),
+                None => skipped.push(peer.channel_id),
+            }
+        }
+        if !input.is_empty() {
+            self.client
+                .invoke(&tl::functions::chatlists::JoinChatlistInvite { slug: slug.to_string(), peers: input.clone() })
+                .await?;
+        }
+        Ok(json!({ "joined": input.len(), "skipped": skipped }))
     }
 }
 
