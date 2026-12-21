@@ -926,14 +926,8 @@
 </svelte:head>
 
 <main class="ch-shell">
-	<header class="ch-header">
-		<div class="min-w-0">
-			<p class="ch-eyebrow">Tool · Chart</p>
-			<h1 class="ch-title">Chart</h1>
-			<p class="ch-lead">
-				Paste a few rows, pick a chart type, and get a clean figure for your posts.
-			</p>
-		</div>
+	<h1 class="sr-only">Chart</h1>
+	<header class="ch-header is-actions-only">
 		<div class="ch-header-actions">
 			<button
 				type="button"
@@ -1599,26 +1593,9 @@
 		gap: 1rem;
 		margin-bottom: 1.25rem;
 	}
-	.ch-eyebrow {
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent);
-	}
-	.ch-title {
-		margin-top: 0.25rem;
-		font-size: 1.9rem;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-	}
-	.ch-lead {
-		margin-top: 0.4rem;
-		max-width: 40rem;
-		font-size: 0.9rem;
-		line-height: 1.5;
-		color: var(--muted);
+	/* The title block is gone; the export actions stay at the end of the row. */
+	.ch-header.is-actions-only {
+		justify-content: flex-end;
 	}
 	.ch-header-actions {
 		display: flex;

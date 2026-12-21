@@ -67,7 +67,6 @@
 	let filterInput = $state<HTMLInputElement>();
 
 	const pages = TOOLKIT.filter((item) => item.sections.length > 0);
-	const totalTools = pages.reduce((sum, item) => sum + toolCount(item), 0);
 	const lastPage = $derived(
 		lastPageId
 			? pages.find((item) => item.id.toLowerCase() === lastPageId?.toLowerCase())
@@ -165,16 +164,7 @@
 	<SeoHead title={m.socmedTitle()} description={m.socmedText()} path="/socmed" />
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-9 pb-16 sm:px-6">
-		<header class="max-w-2xl">
-			<p class="s-eyebrow">OSINT · {m.socmedTitle()}</p>
-			<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{m.socmedTitle()}
-			</h1>
-			<p class="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">{m.socmedText()}</p>
-			<p class="mt-2 text-xs font-semibold text-[var(--muted)] tabular-nums">
-				{m.socmedStats({ tools: String(totalTools), pages: String(pages.length) })}
-			</p>
-		</header>
+		<h1 class="sr-only">{m.socmedTitle()}</h1>
 
 		<div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
 			<section class="s-card" aria-labelledby="quick-search-title">
@@ -396,13 +386,6 @@
 {/key}
 
 <style>
-	.s-eyebrow {
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent);
-	}
 	.s-card {
 		min-width: 0;
 		border: 1px solid var(--line);

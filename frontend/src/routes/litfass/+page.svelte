@@ -296,26 +296,18 @@
 	<SeoHead title={t('managerTitle')} description={t('introText')} path="/litfass" />
 
 	<main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-		<header class="flex flex-wrap items-start justify-between gap-4">
-			<div class="min-w-0">
-				<p class="lf-eyebrow">{t('advertLabel')}</p>
-				<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-					{t('managerTitle')}
-				</h1>
-				<p class="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">{t('introText')}</p>
-			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				<a class="btn btn-outline btn-sm min-h-11 rounded-full" href="/docs/litfass">
-					<IconBookOpen class="size-4" aria-hidden="true" />
-					{t('guide')}
+		<h1 class="sr-only">{t('managerTitle')}</h1>
+		<header class="flex flex-wrap items-center justify-end gap-2">
+			<a class="btn btn-outline btn-sm min-h-11 rounded-full" href="/docs/litfass">
+				<IconBookOpen class="size-4" aria-hidden="true" />
+				{t('guide')}
+			</a>
+			{#if ready}
+				<a class="btn btn-primary btn-sm min-h-11 rounded-full" href="/litfass/new">
+					<IconPlus class="size-4" aria-hidden="true" />
+					{t('newAdvert')}
 				</a>
-				{#if ready}
-					<a class="btn btn-primary btn-sm min-h-11 rounded-full" href="/litfass/new">
-						<IconPlus class="size-4" aria-hidden="true" />
-						{t('newAdvert')}
-					</a>
-				{/if}
-			</div>
+			{/if}
 		</header>
 
 		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass">
@@ -973,13 +965,6 @@
 {/key}
 
 <style>
-	.lf-eyebrow {
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent);
-	}
 	.lf-account {
 		margin-top: 1.25rem;
 		display: flex;

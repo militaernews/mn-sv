@@ -50,6 +50,21 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-21',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: "The admin user overview shows each account's Telegram first name and optional username, stored with the account"
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The SocMed, Litfass, Intel and Chart pages start directly with their content instead of repeating their title in a large header'
+			}
+		]
+	},
+	{
 		date: '2026-12-20',
 		changes: [
 			{

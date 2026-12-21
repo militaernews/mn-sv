@@ -153,39 +153,29 @@
 	<SeoHead title={m.intelTitle()} description={m.intelLead()} path="/intel" />
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-9 pb-16 sm:px-6">
-		<header class="flex flex-wrap items-end justify-between gap-4">
-			<div class="min-w-0 max-w-2xl">
-				<p class="i-eyebrow">Newsmix · {m.intelTitle()}</p>
-				<h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-					{m.intelTitle()}
-				</h1>
-				<p class="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-					{m.intelLead()}
-				</p>
-			</div>
-			<div class="flex items-center gap-2">
-				<span class="i-live">
-					<span class="relative flex size-2">
-						<span
-							class="absolute inline-flex size-full animate-ping rounded-full bg-[var(--accent)] opacity-60 motion-reduce:animate-none"
-						></span>
-						<span class="relative inline-flex size-2 rounded-full bg-[var(--accent)]"></span>
-					</span>
-					{m.feedLive()}{updates ? ` · ${updates}` : ''}
+		<h1 class="sr-only">{m.intelTitle()}</h1>
+		<div class="flex flex-wrap items-center justify-end gap-2">
+			<span class="i-live">
+				<span class="relative flex size-2">
+					<span
+						class="absolute inline-flex size-full animate-ping rounded-full bg-[var(--accent)] opacity-60 motion-reduce:animate-none"
+					></span>
+					<span class="relative inline-flex size-2 rounded-full bg-[var(--accent)]"></span>
 				</span>
-				<button
-					type="button"
-					class="btn btn-outline btn-sm min-h-10 rounded-full"
-					onclick={() => {
-						updates += 1;
-						void invalidateAll();
-					}}
-				>
-					<IconRefresh class="size-4" aria-hidden="true" />
-					{m.feedRefresh()}
-				</button>
-			</div>
-		</header>
+				{m.feedLive()}{updates ? ` · ${updates}` : ''}
+			</span>
+			<button
+				type="button"
+				class="btn btn-outline btn-sm min-h-10 rounded-full"
+				onclick={() => {
+					updates += 1;
+					void invalidateAll();
+				}}
+			>
+				<IconRefresh class="size-4" aria-hidden="true" />
+				{m.feedRefresh()}
+			</button>
+		</div>
 
 		<section
 			class="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]"
@@ -615,13 +605,6 @@
 {/key}
 
 <style>
-	.i-eyebrow {
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent);
-	}
 	.i-h2 {
 		font-size: 1.15rem;
 		font-weight: 800;
