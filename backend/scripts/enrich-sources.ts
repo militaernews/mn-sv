@@ -33,6 +33,8 @@ const dryRun = flag('dry-run');
 /** Write the selected sources as batch files for an AI to answer, or apply its answers. */
 const exportDir = option('export');
 const applyDir = option('apply');
+/** Work on one-person channels: name them by the person and say what they are. */
+const people = flag('people');
 const databaseUrl = process.env.DATABASE_URL;
 const apiKey = process.env.OPENROUTER_API_KEY;
 if (!databaseUrl) {
@@ -100,13 +102,13 @@ const rows: Row[] = applyDir ? [] : await sql`
 			where language is not null group by 1 order by 2 desc limit 3) l) as post_languages
 	from sources s
 	left join mn_channel_analysis a on a.channel_id = s.channel_id
-	where s.reliability is null
+	${people ? sql`where s.category = 'public_figure'` : sql`where s.reliability is null
 		or coalesce(s.description, '') = ''
 		or coalesce(s.display_name, '') = ''
 		or s.category is null
 		or s.official is null
 		or a.factuality is null
-		or (a.languages is null and exists (select 1 from mn_post_text where channel_id = s.channel_id))
+		or (a.languages is null and exists (select 1 from mn_post_text where channel_id = s.channel_id))`}
 	order by s.is_active desc, s.channel_id
 	limit ${limit}`;
 
@@ -319,8 +321,25 @@ async function applyAnswers(dir: string): Promise<void> {
 		const byId = new Map(batch.sources.map((row) => [String(row.channel_id), row]));
 		for (const raw of answers.answers ?? []) {
 			const row = byId.get(String(raw.channel_id));
+			if (!row) {
+				skipped += 1;
+				continue;
+			}
+			// One-person channels are renamed to the person and described by their role.
+			if (people) {
+				const name = plain(raw.person_name, 128);
+				const about = plain(raw.description, 400);
+				if (!name || !about) {
+					skipped += 1;
+					continue;
+				}
+				await sql`update sources set display_name = ${name}, description = ${about}
+					where channel_id = ${Number(row.channel_id)}`;
+				written += 1;
+				continue;
+			}
 			const answer = check(raw);
-			if (!row || !answer) {
+			if (!answer) {
 				skipped += 1;
 				continue;
 			}
