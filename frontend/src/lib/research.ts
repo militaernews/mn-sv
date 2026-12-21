@@ -19,7 +19,7 @@ export const PAPERS: Paper[] = [
 		title: 'What a news channel highlights',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 18,
+		pages: 22,
 		summary:
 			'Framing markers in the MilitärNews posts, their drift over six years, the audience response – now with bootstrap intervals, corrected tests, a median regression and a hand-coded audit of the markers – and framing by filed bias camp across the whole corpus.',
 		abstract:
@@ -42,7 +42,7 @@ export const PAPERS: Paper[] = [
 		title: 'Verifying the claim',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 24,
+		pages: 31,
 		summary:
 			'How false news spreads through Telegram channels – mechanisms and measurements, a casebook of traceable copy clusters, the picture trail through the Viz provenance index, and a calibration audit of the reliability score.',
 		abstract:
@@ -70,7 +70,7 @@ export const PAPERS: Paper[] = [
 		title: "The audience that isn't there",
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 22,
+		pages: 29,
 		summary:
 			'Subscriber counts vs realised reach (including by filed bias camp), the 90/9/1 participation test in MNChat, and the Newsmix collection system – how it listens, backfills and crawls – with an audit of its own coverage.',
 		abstract:
@@ -94,7 +94,7 @@ export const PAPERS: Paper[] = [
 		title: 'Retrieval and answering over a war corpus',
 		kind: 'Research paper',
 		date: 'December 2026',
-		pages: 18,
+		pages: 23,
 		summary:
 			'Lexical baselines for copy-finding over 146,531 posts, the knowledge base that grounds the MNChat clients, and a 170-question persona exam with a model ranking.',
 		abstract:
