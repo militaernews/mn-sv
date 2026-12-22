@@ -109,7 +109,27 @@ export interface FakeState {
 	gifts: Map<string, FakeGift>;
 	/** Display identity stored per uid: first name and optional username. */
 	profiles: Map<number, { firstName: string; username: string | null }>;
+	/** Short links, newest first. */
+	links: FakeLink[];
 }
+
+/** One short link. Everybody who asks sees all of them as their own. */
+export interface FakeLink {
+	id: number;
+	target: string;
+	title: string;
+	createdAt: number;
+}
+
+const startLinks = (): FakeLink[] => [
+	{ id: 2, target: 'https://example.com/b', title: 'Frontline map', createdAt: 1_797_800_000_000 },
+	{
+		id: 1,
+		target: 'https://example.com/a',
+		title: 'Ukraine briefing',
+		createdAt: 1_797_000_000_000
+	}
+];
 
 /** One gift code: its definition and who claimed it. */
 export interface FakeGift {
@@ -255,15 +275,31 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 								channel: 'Newsmix Ukraine'
 							}
 						]
-					}
+					},
+					...otherRegions()
 				],
-				languages: [{ language: 'German', sources: 2 }],
+				languages: [
+					{ language: 'uk', sources: 96 },
+					{ language: 'ru', sources: 71 },
+					{ language: 'en', sources: 58 },
+					{ language: 'de', sources: 24 },
+					{ language: 'he', sources: 11 },
+					{ language: 'ar', sources: 9 },
+					{ language: 'pl', sources: 6 },
+					{ language: 'fr', sources: 4 }
+				],
+				categories: [
+					{ category: 'news', sources: 120 },
+					{ category: 'osint', sources: 77 },
+					{ category: 'military', sources: 41 },
+					{ category: '', sources: 12 }
+				],
 				posts: { total: 120, forwarded: 12 },
 				reach: { profiled: 2, subscribers: 54_321, forwardShare: 0.25 },
-				daily: [
-					{ day: day - 2 * 86_400, posts: 20, forwards: 8 },
-					{ day: day - 86_400, posts: 10, forwards: 4 }
-				],
+				daily: Array.from({ length: 30 }, (_, i) => {
+					const posts = i === 29 ? 640 : 1500 + ((i * 7919) % 900) - (i % 7 > 4 ? 600 : 0);
+					return { day: day - (29 - i) * 86_400, posts, forwards: Math.round(posts * 0.3) };
+				}),
 				hourly: Array.from({ length: 24 }, (_, i) => {
 					const hour = Math.floor(Date.now() / 3_600_000) * 3_600 - (24 - i) * 3_600;
 					return { hour, posts: (i * 7) % 11, forwards: (i * 3) % 4 };
@@ -316,9 +352,22 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 								postedAt: day - 1800
 							}
 						]
-					}
+					},
+					story('Freight train derails near the border, nobody hurt.', 95, [
+						['Rzeczy Pilne', 'PL', 0],
+						['Front Report', 'UA', 7],
+						['Lagebericht', 'DE', 16],
+						['Baltic Watch', 'LT', 41],
+						['Map Watch', 'UA', 58],
+						['Alpine Desk', 'AT', 73]
+					]),
+					story('Ceasefire talks to continue on Thursday, mediators say.', 210, [
+						['Levant Wire', 'IL', 0],
+						['Cairo Desk', 'EG', 4],
+						['Lagebericht', 'DE', 31]
+					])
 				],
-				reports: 2
+				reports: 214
 			});
 		}
 		case '/newsmix/engagement': {
@@ -698,9 +747,30 @@ async function stateful(
 		}
 	}
 	if (request.method === 'DELETE' && url.pathname.startsWith('/fwd/links/')) {
+		const id = Number(url.pathname.split('/').pop());
+		state.links = state.links.filter((link) => link.id !== id);
 		return Response.json({ ok: true });
 	}
 	return undefined;
+}
+
+/** The short links of whoever asks, and new ones. */
+function fwdLinks(
+	url: URL,
+	request: Request,
+	state: FakeState,
+	body: unknown
+): Response | undefined {
+	if (url.pathname !== '/fwd/links') return undefined;
+	if (request.method !== 'POST') {
+		const author = url.searchParams.get('author') ?? '';
+		return Response.json({ links: state.links.map((link) => ({ ...link, author })) });
+	}
+	const { author, target, title } = body as Record<string, string>;
+	const id = Math.max(0, ...state.links.map((link) => link.id)) + 1;
+	const link = { id, target, title, createdAt: Date.now() };
+	state.links = [link, ...state.links];
+	return Response.json({ ...link, author }, { status: 201 });
 }
 
 /** A colourful SVG thumbnail per key, so the mock's result grid looks like real media. */
@@ -785,13 +855,14 @@ function account(url: URL, request: Request): Response | undefined {
 				]
 			});
 		case '/fwd/stats': {
-			const day = new Date().toISOString().slice(0, 10);
+			const daysAgo = (days: number) =>
+				new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 			return Response.json({
 				links: 2,
 				clicks: 34,
 				perDay: [
-					{ day, clicks: 12 },
-					{ day, clicks: 22 }
+					{ day: daysAgo(1), clicks: 12 },
+					{ day: daysAgo(0), clicks: 22 }
 				],
 				top: [
 					{ id: 1, title: 'Ukraine briefing', target: 'https://example.com/a', clicks: 21 },
@@ -801,8 +872,8 @@ function account(url: URL, request: Request): Response | undefined {
 					{
 						linkId: 1,
 						title: 'Ukraine briefing',
-						address: 'https://example.com/a',
-						at: 1_790_000_000
+						address: '203.0.113.7',
+						at: Date.now() - 3_600_000
 					}
 				]
 			});
@@ -910,7 +981,8 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 		events: [],
 		aiKeys: new Map(),
 		gifts: new Map(),
-		profiles: new Map()
+		profiles: new Map(),
+		links: startLinks()
 	};
 	const requests: RecordedRequest[] = [];
 	let overrides = new Map<string, { handler: Handler; times: number }>();
@@ -937,6 +1009,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 				(await extra?.(url, request)) ??
 				(await stateful(url, request, state, body)) ??
 				aiKeys(url, state) ??
+				fwdLinks(url, request, state, body) ??
 				(await settings(url, request)) ??
 				newsmix(url, state) ??
 				viz(url, request) ??
@@ -969,9 +1042,71 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			state.aiKeys.clear();
 			state.gifts.clear();
 			state.profiles.clear();
+			state.links = startLinks();
 		},
 		stop(force?: boolean) {
 			void server.stop(force);
 		}
+	};
+}
+
+/** More countries for the Intel page: code, sources, posting sources, posts per week. */
+const OTHER_REGIONS: [string, number, number, number[]][] = [
+	['RU', 71, 60, [2900, 3100, 3000, 3600]],
+	['US', 44, 38, [980, 1020, 1000, 1010]],
+	['IL', 32, 30, [1200, 900, 1100, 2100]],
+	['DE', 24, 20, [410, 400, 380, 390]],
+	['GB', 21, 17, [300, 310, 290, 200]],
+	['PL', 12, 10, [160, 150, 170, 260]],
+	['FR', 11, 7, [140, 150, 130, 120]],
+	['TR', 9, 8, [210, 190, 220, 230]],
+	['SY', 8, 6, [180, 260, 240, 90]],
+	['LB', 7, 6, [150, 170, 160, 350]],
+	['IR', 6, 5, [140, 120, 150, 160]],
+	['CN', 5, 3, [60, 50, 70, 55]],
+	['TW', 4, 4, [40, 45, 50, 85]],
+	['LT', 3, 3, [30, 32, 28, 35]],
+	['EG', 3, 2, [22, 25, 20, 24]],
+	['SD', 2, 1, [9, 4, 6, 3]],
+	['MT', 1, 1, [2, 3, 1, 2]],
+	['SG', 1, 1, [5, 4, 6, 5]]
+];
+
+function otherRegions() {
+	const now = Math.floor(Date.now() / 1000);
+	return OTHER_REGIONS.map(([region, sources, active, weeks], index) => ({
+		region,
+		sources,
+		active,
+		posts: weeks.reduce((sum, week) => sum + week, 0),
+		weeks,
+		headlines: [
+			`Ministry of defence publishes its weekly figures (${region}).`,
+			`Airspace closed for several hours after a drone was sighted near the airport (${region}).`,
+			`Parliament debates the new budget (${region}).`
+		].map((text, i) => ({
+			text,
+			at: now - 60 * (4 + index * 13 + i * 170),
+			channel: ['Lagebericht', 'Map Watch', 'Front Report'][(index + i) % 3]
+		}))
+	}));
+}
+
+/** One event as several channels reported it, with the minutes each of them took. */
+function story(title: string, minutesAgo: number, channels: [string, string, number][]) {
+	const firstAt = Math.floor(Date.now() / 1000) - minutesAgo * 60;
+	return {
+		title,
+		firstAt,
+		lastAt: firstAt + Math.max(...channels.map(([, , minutes]) => minutes)) * 60,
+		channels: channels.map(([name, bias, minutes], index) => ({
+			channelId: 1000 + index,
+			name,
+			// Invented names, so no picture is asked for from Telegram.
+			username: null,
+			bias,
+			messageId: 100 + index,
+			postedAt: firstAt + minutes * 60
+		}))
 	};
 }

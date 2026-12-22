@@ -638,26 +638,26 @@ export const PROJECTS: Project[] = [
 			de: {
 				name: 'Intel',
 				audience: 'Für alle',
-				tagline: 'Was Newsmix sammelt: Weltkarte und Live-Feed',
+				tagline: 'Die Welt nach Ländern: Meldungen und Kennzahlen',
 				description:
-					'Die Quellen hinter Newsmix auf einer Weltkarte: je Region, wie viele Kanäle gesammelt werden, dazu Aktivität, Länder-Monitor und die neuesten Meldungen im Live-Feed.',
+					'Eine Weltkarte zum Umschalten: Quellen und Beiträge aus Newsmix, Verteidigungsausgaben, Streitkräfte und mehr. Dazu Länder zum Verfolgen und Vergleichen und Ereignisse, die mehrere Kanäle gemeldet haben.',
 				features: [
-					'Quellen je Region auf der Karte',
-					'Aktivitätsgrad und Länder-Monitor',
-					'Neueste Meldungen, jede Minute aktualisiert'
+					'Neun Kennzahlen auf der Karte und als Rangliste',
+					'Länderseiten mit Vergleich',
+					'Deine Länder mit ihrer neuesten Meldung'
 				],
 				cta: 'Intel öffnen'
 			},
 			en: {
 				name: 'Intel',
 				audience: 'For everyone',
-				tagline: 'What Newsmix collects: world map and live feed',
+				tagline: 'The world by country: reports and figures',
 				description:
-					'The sources behind Newsmix on a world map: how many channels are collected per region, plus activity, the country monitor and the latest reports in the live feed.',
+					'A world map you can switch between sources and posts from Newsmix, defence spending, armed forces and more. With countries to follow and compare, and events that several channels reported.',
 				features: [
-					'Sources per region on the map',
-					'Activity level and country monitor',
-					'Latest reports, refreshed every minute'
+					'Nine figures on the map and as a ranking',
+					'Country pages with comparisons',
+					'Your countries with their newest report'
 				],
 				cta: 'Open Intel'
 			}

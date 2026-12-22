@@ -1,90 +1,85 @@
 <script lang="ts">
-	/** One country as a situation overview: brief, power index, reports and channels. */
+	/** One country: what its channels report, how busy they are, and how its published
+	 *  figures compare with others. */
+	import { onMount } from 'svelte';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
-	import IconArrowRight from '~icons/lucide/arrow-right';
-	import IconShield from '~icons/lucide/shield';
-	import IconInfo from '~icons/lucide/info';
 	import IconCopy from '~icons/lucide/copy';
-	import IconCheck from '~icons/lucide/check';
+	import IconShield from '~icons/lucide/shield';
+	import FilterChips from '#lib/FilterChips.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import { formatDate } from '#lib/date.js';
-	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
-	import { full } from '#lib/newsmix/format.js';
-	import { COUNTRY_CODES, regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { ago } from '#lib/convert/time.js';
+	import { formatDateTime } from '#lib/date.js';
+	import ChangeMark from '#lib/intel/ChangeMark.svelte';
+	import Compare from '#lib/intel/Compare.svelte';
+	import FollowButton from '#lib/intel/FollowButton.svelte';
+	import Locator from '#lib/intel/Locator.svelte';
 	import { brief, briefText, level } from '#lib/intel/brief.js';
-	import { powerIndex, type PowerPillar } from '#lib/intel/power.js';
-	import { FACT_META, factsOf, formatFact, type FactKey } from '#lib/intel/facts.js';
+	import { COMPARABLE } from '#lib/intel/figures.js';
+	import { followed } from '#lib/intel/followed.svelte.js';
+	import { change } from '#lib/intel/measures.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { categoryLabel, isCategory } from '#lib/newsmix/analysis.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
+	import { full } from '#lib/newsmix/format.js';
+	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import { copyText } from '#lib/toast.svelte.js';
 	import type { PageProps } from './$types';
 
-	/** Fact labels, spelled out so only these messages end up in the page bundle. */
-	const FACT_LABEL: Record<FactKey, () => string> = {
-		population: m.intelFactPopulation,
-		gdpPerCapita: m.intelFactGdpPerCapita,
-		militaryBurden: m.intelFactMilitaryBurden,
-		armedForces: m.intelFactArmedForces,
-		inflation: m.intelFactInflation,
-		unemployment: m.intelFactUnemployment,
-		debt: m.intelFactDebt,
-		trade: m.intelFactTrade,
-		gini: m.intelFactGini,
-		urban: m.intelFactUrban,
-		lifeExpectancy: m.intelFactLifeExpectancy
-	};
-
 	let { data }: PageProps = $props();
+
+	/** Channels and posts before somebody asks for more. */
+	const FIRST = 8;
+	const LEVEL = {
+		steady: m.intelSteady,
+		mixed: m.intelMixed,
+		thin: m.intelThin
+	} as const;
+
 	const locale = $derived(localeState.value);
-
+	const region = $derived(data.region);
+	const name = $derived(regionName(region, locale));
 	const row = $derived(data.row);
-	const summary = $derived(
-		row
-			? brief({ sources: row.sources, active: row.active, posts: row.posts, weeks: row.weeks })
-			: null
-	);
-	const LEVELS = { steady: m.intelSteady, mixed: m.intelMixed, thin: m.intelThin } as const;
-	const power = $derived(powerIndex(data.region));
-	const facts = $derived(factsOf(data.region));
-	/** What the channel section lists: the channels filed here, or posts about it. */
-	let sourceTab = $state<'channels' | 'posts'>('channels');
-	const POWER_PILLARS: { key: PowerPillar; label: () => string }[] = [
-		{ key: 'outlays', label: m.intelPowerOutlays },
-		{ key: 'forces', label: m.intelPowerForces },
-		{ key: 'exports', label: m.intelPowerExports },
-		{ key: 'tech', label: m.intelPowerTech },
-		{ key: 'economy', label: m.intelPowerEconomy },
-		{ key: 'fiscal', label: m.intelPowerFiscal },
-		{ key: 'society', label: m.intelPowerSociety },
-		{ key: 'press', label: m.intelPowerPress },
-		{ key: 'strategy', label: m.intelPowerStrategy }
-	];
-	const official = $derived(data.sources.filter((source) => source.official));
-	const others = $derived(data.sources.filter((source) => !source.official));
+	const summary = $derived(row ? brief(row) : null);
+	const trend = $derived(row ? change(row.weeks) : null);
+	const most = $derived(Math.max(1, ...(row?.weeks ?? [])));
 
-	/** The country before and after this one, in the reader's alphabetical order. */
-	const neighbours = $derived.by(() => {
-		const sorted = [...COUNTRY_CODES].sort((a, b) =>
-			regionName(a, locale).localeCompare(regionName(b, locale), locale)
-		);
-		const index = sorted.indexOf(data.region);
-		if (index === -1) return { prev: null, next: null };
-		return {
-			prev: sorted[(index - 1 + sorted.length) % sorted.length],
-			next: sorted[(index + 1) % sorted.length]
-		};
+	let now = $state(Date.now());
+	onMount(() => {
+		const timer = setInterval(() => (now = Date.now()), 30_000);
+		return () => clearInterval(timer);
+	});
+	// Reading the page counts as having seen its newest report.
+	$effect(() => {
+		const at = row?.headlines[0]?.at;
+		if (at) followed.look(region, at);
 	});
 
-	/** The visible situation brief as plain text, for a chat or a report. */
-	let copied = $state(false);
-	async function copyBrief() {
+	const sources = $derived(
+		data.sources.toSorted((a, b) => Number(b.official) - Number(a.official))
+	);
+	const officials = $derived(sources.filter((source) => source.official).length);
+	let tab = $state<'posts' | 'channels'>('posts');
+	let all = $state(false);
+	const windows = $derived(
+		data.points
+			? [
+					{ id: 'today', label: m.intelTalkingToday(), ...data.points.today },
+					{ id: 'week', label: m.intelTalkingWeek(), ...data.points.week }
+				]
+			: []
+	);
+
+	/** The page in a few lines of text, for a chat or a report. */
+	function copyBrief() {
 		if (!row || !summary) return;
 		const text = briefText({
-			name: regionName(data.region, locale),
+			name,
 			score: summary.score,
 			sources: row.sources,
 			active: row.active,
 			posts: row.posts,
-			headlines: row.headlines.map((line) => ({ channel: line.channel, text: line.text })),
+			headlines: row.headlines,
 			labels: {
 				stability: m.intelStability(),
 				sources: m.intelSources(),
@@ -93,394 +88,498 @@
 				latest: m.intelBriefNews()
 			}
 		});
-		try {
-			await navigator.clipboard.writeText(text);
-			copied = true;
-			setTimeout(() => (copied = false), 1800);
-		} catch {}
+		void copyText(text, m.intelBriefCopied(), m.toastCopyFailed());
 	}
 </script>
 
-<SeoHead
-	title="{regionName(data.region, locale)} · Intel"
-	description={m.intelLead()}
-	path="/intel/{data.region}"
-/>
+<SeoHead title="{name} · Intel" description={m.intelCountryLead({ name })} path="/intel/{region}" />
 
-<main class="mx-auto w-full max-w-4xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<a class="btn btn-ghost btn-sm min-h-10 rounded-full" href="/intel">
+{#key region}
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-8 pb-16 sm:px-6">
+		<a class="back" href="/intel?country={region}">
 			<IconArrowLeft class="size-4" aria-hidden="true" />
 			{m.intelBackToMap()}
 		</a>
-		{#if neighbours.prev && neighbours.next}
-			<div class="flex items-center gap-1" role="group" aria-label={m.intelByRegion()}>
-				<a
-					class="btn btn-ghost btn-sm min-h-10 rounded-full"
-					href="/intel/{neighbours.prev}"
-					title={regionName(neighbours.prev, locale)}
-					aria-label={regionName(neighbours.prev, locale)}
-				>
-					<IconArrowLeft class="size-4" aria-hidden="true" />
-				</a>
-				<a
-					class="btn btn-ghost btn-sm min-h-10 rounded-full"
-					href="/intel/{neighbours.next}"
-					title={regionName(neighbours.next, locale)}
-					aria-label={regionName(neighbours.next, locale)}
-				>
-					<IconArrowRight class="size-4" aria-hidden="true" />
-				</a>
-			</div>
-		{/if}
-	</div>
-
-	<header class="mt-4 flex flex-wrap items-center gap-3">
-		<span class="text-4xl" aria-hidden="true">{regionFlag(data.region) ?? '🌐'}</span>
-		<div class="min-w-0">
-			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)]">
-				{regionName(data.region, locale)}
-			</h1>
-			{#if summary}
-				<p class="text-sm text-[var(--muted)]">
-					{LEVELS[level(summary.score)]()} · {m.intelStability()}
-					{summary.score}
-				</p>
-			{/if}
-		</div>
-		{#if row && summary}
-			<button
-				type="button"
-				class="btn btn-outline btn-sm ms-auto min-h-10 rounded-full"
-				onclick={copyBrief}
-			>
-				{#if copied}
-					<IconCheck class="size-4" aria-hidden="true" />
-					{m.intelBriefCopied()}
-				{:else}
-					<IconCopy class="size-4" aria-hidden="true" />
-					{m.intelBriefCopy()}
+		<header>
+			<h1><span aria-hidden="true">{regionFlag(region) ?? ''}</span> {name}</h1>
+			<div class="actions">
+				<FollowButton code={region} {name} at={row?.headlines[0]?.at} />
+				{#if row}
+					<button type="button" class="btn btn-outline min-h-11 rounded-full" onclick={copyBrief}>
+						<IconCopy class="size-4" aria-hidden="true" />
+						{m.intelBriefCopy()}
+					</button>
 				{/if}
-			</button>
-		{/if}
-	</header>
-
-	{#if row && summary}
-		<section
-			class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
-			aria-labelledby="country-brief"
-		>
-			<div class="flex items-center gap-4">
-				<svg
-					viewBox="0 0 40 40"
-					class="size-16 shrink-0 -rotate-90"
-					role="img"
-					aria-label="{m.intelStability()}: {summary.score}"
-				>
-					<circle
-						cx="20"
-						cy="20"
-						r="16"
-						fill="none"
-						stroke="currentColor"
-						stroke-opacity=".15"
-						stroke-width="5"
-					/>
-					<circle
-						cx="20"
-						cy="20"
-						r="16"
-						fill="none"
-						stroke="var(--accent)"
-						stroke-width="5"
-						stroke-linecap="round"
-						pathLength="100"
-						stroke-dasharray="{summary.score} 100"
-					/>
-				</svg>
-				<div class="min-w-0">
-					<h2 id="country-brief" class="text-base font-extrabold text-[var(--strong)]">
-						{m.intelStability()}
-						{summary.score}
-					</h2>
-					<p class="mt-0.5 text-sm text-[var(--muted)]">
-						{m.intelBriefText({
-							sources: full(row.sources, locale),
-							active: full(row.active, locale),
-							posts: full(row.posts, locale)
-						})}
-					</p>
-					<p class="mt-1 text-xs text-[var(--muted)]">{m.intelStabilityHint()}</p>
-				</div>
 			</div>
-			<div class="mt-3 flex items-end gap-1" aria-hidden="true">
-				{#each row.weeks as week, index (index)}
-					<span
-						class="flex-1 rounded-t bg-[var(--accent)]"
-						style="height: {4 +
-							Math.round((week / Math.max(1, ...row.weeks)) * 28)}px; opacity: {0.35 + index * 0.2}"
-					></span>
-				{/each}
-			</div>
-		</section>
+		</header>
 
-		{#if row.headlines.length}
-			<section
-				class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4"
-				aria-labelledby="country-news"
-			>
-				<h2 id="country-news" class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-					{m.intelBriefNews()}
-				</h2>
-				<ul class="mt-2 space-y-1.5 text-sm">
-					{#each row.headlines as line (line.at + line.text)}
-						<li class="leading-snug text-[var(--muted)]">
-							<span class="font-semibold text-[var(--strong)]">{line.channel}</span>
-							· {line.text}
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
-	{:else}
-		<p
-			class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 text-sm text-[var(--muted)]"
-		>
-			{m.intelNoFigures()}
-		</p>
-	{/if}
-
-	{#if data.points}
-		<section
-			class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
-			aria-labelledby="country-topics"
-		>
-			<h2 id="country-topics" class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-				{m.intelTalkingPoints()}
-			</h2>
-			<div class="mt-3 grid gap-4 sm:grid-cols-2">
-				{#each [{ key: 'today', label: m.intelTalkingToday(), window: data.points.today }, { key: 'week', label: m.intelTalkingWeek(), window: data.points.week }] as entry (entry.key)}
-					<div class="min-w-0">
-						<h3 class="flex items-baseline gap-1.5 text-sm font-bold text-[var(--strong)]">
-							{entry.label}
-							<span class="text-xs font-normal text-[var(--muted)]">
-								{m.intelTalkingPosts({ count: full(entry.window.posts, locale) })}
-							</span>
-						</h3>
-						{#if entry.window.words.length}
-							<ul class="mt-2 flex flex-wrap gap-1.5">
-								{#each entry.window.words as word (word.word)}
-									<li
-										class="badge border-[var(--line)] bg-[var(--bg-2)] badge-sm text-[var(--muted)]"
-									>
-										{word.word}
-										<span class="ml-0.5 tabular-nums opacity-70">{word.count}</span>
-									</li>
-								{/each}
-							</ul>
-						{:else}
-							<p class="mt-1.5 text-xs text-[var(--muted)]">{m.intelTalkingNone()}</p>
-						{/if}
-					</div>
-				{/each}
-			</div>
-		</section>
-	{/if}
-
-	<section
-		class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
-		aria-labelledby="country-power"
-	>
-		<div class="flex items-baseline justify-between gap-2">
-			<h2 id="country-power" class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-				{m.intelPowerTitle()}
-			</h2>
-			<div class="flex items-center gap-2">
-				{#if power}<span class="text-lg font-extrabold text-[var(--strong)] tabular-nums"
-						>{power.score.toFixed(1)}</span
-					>{/if}
-				<a
-					href="/docs/intel#{m.intelPowerAnchor()}"
-					class="inline-flex items-center gap-1 rounded-full border border-[var(--line)] px-2 py-0.5 text-[11px] font-semibold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-				>
-					<IconInfo class="size-3" aria-hidden="true" />
-					{m.intelPowerDocs()}
-				</a>
-			</div>
-		</div>
-		{#if power}
-			<ul class="mt-2 grid gap-1.5 sm:grid-cols-2">
-				{#each POWER_PILLARS.filter((pillar) => power.pillars[pillar.key] != null) as pillar (pillar.key)}
-					{const value = $derived(power.pillars[pillar.key]!)}
-					<li class="flex items-center gap-2 text-xs text-[var(--muted)]">
-						<span class="w-28 shrink-0 truncate">{pillar.label()}</span>
-						<span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-2)]">
-							<span class="block h-full rounded-full bg-[var(--accent)]" style="width: {value}%"
-							></span>
-						</span>
-						<span class="w-8 text-right tabular-nums">{Math.round(value)}</span>
-					</li>
-				{/each}
-			</ul>
-			<p class="mt-2 text-[11px] text-[var(--muted)]">{m.intelPowerHint()}</p>
-		{:else}
-			<p class="mt-1 text-sm text-[var(--muted)]">{m.intelPowerMissing()}</p>
-		{/if}
-	</section>
-
-	{#if facts.length}
-		<section
-			class="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"
-			aria-labelledby="country-facts"
-		>
-			<h2 id="country-facts" class="text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-				{m.intelFactsTitle()}
-			</h2>
-			<dl class="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-				{#each facts as { key, fact } (key)}
-					<div class="rounded-xl bg-[var(--bg-2)] px-3 py-2">
-						<dt class="text-[var(--muted)]">
-							{FACT_LABEL[key]?.() ?? key}
-						</dt>
-						<dd class="mt-0.5 text-sm font-extrabold text-[var(--strong)] tabular-nums">
-							{formatFact(fact.value, FACT_META[key].format, locale)}
-							<span class="ml-1 text-[10px] font-semibold text-[var(--muted)]">{fact.year}</span>
-						</dd>
-					</div>
-				{/each}
-			</dl>
-			<p class="mt-2 text-[11px] text-[var(--muted)]">
-				<a
-					class="underline decoration-dotted hover:text-[var(--accent)]"
-					href="https://data.worldbank.org/country/{data.region.toLowerCase()}"
-					target="_blank"
-					rel="noopener">{m.intelFactsSource()}</a
-				>
-			</p>
-		</section>
-	{/if}
-
-	{#if data.sources.length}
-		<section class="mt-3" aria-labelledby="country-channels">
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<h2 id="country-channels" class="text-xl font-extrabold text-[var(--strong)]">
-					{sourceTab === 'channels' ? m.nmNavChannels() : m.intelPostsAbout()}
-					<span class="text-base font-bold text-[var(--muted)] tabular-nums"
-						>{sourceTab === 'channels' ? data.sources.length : data.posts.length}</span
-					>
-				</h2>
-				<div
-					class="inline-flex rounded-full border border-[var(--line)] bg-[var(--card)] p-0.5 text-xs font-bold"
-					role="group"
-					aria-label={m.intelViewAs()}
-				>
-					<button
-						type="button"
-						class="rounded-full px-3 py-1 transition-colors {sourceTab === 'channels'
-							? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-							: 'text-[var(--muted)] hover:text-[var(--strong)]'}"
-						aria-pressed={sourceTab === 'channels'}
-						onclick={() => (sourceTab = 'channels')}>{m.nmNavChannels()}</button
-					>
-					<button
-						type="button"
-						class="rounded-full px-3 py-1 transition-colors {sourceTab === 'posts'
-							? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-							: 'text-[var(--muted)] hover:text-[var(--strong)]'}"
-						aria-pressed={sourceTab === 'posts'}
-						onclick={() => (sourceTab = 'posts')}>{m.intelPostsAbout()}</button
-					>
-				</div>
-			</div>
-
-			{#if sourceTab === 'posts'}
-				{#if data.posts.length}
-					<ul
-						class="mt-2 divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]"
-					>
-						{#each data.posts as post (post.channelId + '-' + post.messageId)}
+		<div class="top">
+			{#if data.place}
+				<section class="box flush" aria-label={m.intelAround()}>
+					<Locator place={data.place} code={region} />
+					<ul class="nearby">
+						{#each data.nearby as other (other)}
 							<li>
-								<a
-									class="block px-3 py-2.5 transition-colors hover:bg-[var(--bg-2)]/60"
-									href="/newsmix/channel/{post.channelId}"
-								>
-									<span class="flex min-w-0 items-baseline justify-between gap-2">
-										<span class="truncate text-sm font-semibold text-[var(--strong)]"
-											>{post.name}</span
-										>
-										<span class="shrink-0 text-[11px] text-[var(--muted)]"
-											>{formatDate(post.postedAt)}</span
-										>
-									</span>
-									<span class="mt-1 line-clamp-3 block text-xs leading-snug text-[var(--muted)]"
-										>{post.text}</span
-									>
+								<a href="/intel/{other}">
+									<span aria-hidden="true">{regionFlag(other) ?? ''}</span>
+									{regionName(other, locale)}
 								</a>
 							</li>
 						{/each}
 					</ul>
-					<p class="mt-2 text-[11px] text-[var(--muted)]">{m.intelPostsAboutHint()}</p>
+				</section>
+			{/if}
+
+			<div class="column">
+				{#if row && summary}
+					<section class="box" aria-labelledby="country-coverage">
+						<h2 id="country-coverage" class="i-h3">
+							{m.intelStability()}: {LEVEL[level(summary.score)]()}
+						</h2>
+						<p class="text-sm leading-relaxed">
+							{m.intelBriefText({
+								sources: full(row.sources, locale),
+								active: full(row.active, locale),
+								posts: full(row.posts, locale)
+							})}
+						</p>
+						{#if row.posts}
+							<ol class="weeks" aria-label={m.intelPerWeek()}>
+								{#each row.weeks as week, index (index)}
+									<li>
+										<span class="count">{full(week, locale)}</span>
+										<span class="column-bar" style:height="{Math.max(3, (week / most) * 72)}px"
+										></span>
+									</li>
+								{/each}
+							</ol>
+							<p class="ends">
+								<span>{m.intelWeeksAgo({ count: row.weeks.length })}</span>
+								<span>{m.intelLastWeek()}</span>
+							</p>
+							{#if trend !== null}
+								<p class="trend"><ChangeMark value={trend} /> {m.intelChangeAgainst()}</p>
+							{/if}
+						{/if}
+						<p class="hint">{m.intelStabilityHint()}</p>
+					</section>
 				{:else}
-					<p class="mt-2 text-sm text-[var(--muted)]">{m.intelNoPostsAbout()}</p>
+					<p class="box text-sm">{m.intelNoFigures()}</p>
 				{/if}
-			{:else if !data.sources.length}
-				<p class="mt-2 text-sm text-[var(--muted)]">{m.intelNoChannels()}</p>
-			{/if}
 
-			{#if sourceTab === 'channels' && official.length}
-				<h3
-					class="mt-3 flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-				>
-					<IconShield class="size-3.5 text-[var(--accent)]" aria-hidden="true" />
-					{m.intelOfficialChannels()} <span class="tabular-nums">{official.length}</span>
-				</h3>
-				<ul
-					class="mt-2 divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]"
-				>
-					{#each official as source (source.channelId)}
-						{@render channelRow(source)}
+				{#if row?.headlines.length}
+					<section class="box" aria-labelledby="country-news">
+						<h2 id="country-news" class="i-h3">{m.intelBriefNews()}</h2>
+						<ul class="news">
+							{#each row.headlines as line (line.at + line.text)}
+								<li>
+									<p>{line.text}</p>
+									<small>{line.channel} · {ago(line.at * 1000, now, locale)}</small>
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
+			</div>
+		</div>
+
+		{#if COMPARABLE.includes(region)}
+			<div class="mt-10"><Compare code={region} nearby={data.nearby} /></div>
+		{:else}
+			<p class="box mt-6 text-sm">{m.intelPowerMissing()}</p>
+		{/if}
+
+		{#if windows.some((entry) => entry.words.length)}
+			<section class="mt-10" aria-labelledby="country-topics">
+				<h2 id="country-topics" class="i-h2">{m.intelTalkingPoints()}</h2>
+				<div class="topics">
+					{#each windows as { id, label, posts, words } (id)}
+						{const top = $derived(Math.max(1, ...words.map((word) => word.count)))}
+						<div class="box">
+							<h3>
+								{label}
+								<small>{m.intelTalkingPosts({ count: full(posts, locale) })}</small>
+							</h3>
+							{#if words.length}
+								<ul class="words">
+									{#each words.slice(0, 10) as { word, count } (word)}
+										<li>
+											<span class="fill" style:width="{(count / top) * 100}%" aria-hidden="true"
+											></span>
+											<span>{word}</span>
+											<strong>{full(count, locale)}</strong>
+										</li>
+									{/each}
+								</ul>
+							{:else}
+								<p class="mt-2 text-sm text-[var(--muted)]">{m.intelTalkingNone()}</p>
+							{/if}
+						</div>
+					{/each}
+				</div>
+			</section>
+		{/if}
+
+		<section class="mt-10" aria-labelledby="country-channels">
+			<h2 id="country-channels" class="i-h2">{m.intelPostsAndChannels()}</h2>
+			<div class="mt-3">
+				<FilterChips
+					small
+					label={m.intelViewAs()}
+					options={[
+						{ id: 'posts', label: m.intelPostsAbout(), count: data.posts.length },
+						{ id: 'channels', label: m.nmNavChannels(), count: sources.length }
+					]}
+					bind:value={tab}
+					onpick={() => (all = false)}
+				/>
+			</div>
+			{#if tab === 'posts'}
+				{#if data.posts.length}
+					<ul class="rows">
+						{#each all ? data.posts : data.posts.slice(0, FIRST) as post (`${post.channelId}-${post.messageId}`)}
+							<li>
+								<a href="/newsmix/channel/{post.channelId}">
+									<ChannelAvatar name={post.name} username={post.username} size="xs" />
+									<span class="min-w-0">
+										<span class="line">
+											<strong>{post.name}</strong>
+											<small title={formatDateTime(post.postedAt)}>
+												{ago(post.postedAt * 1000, now, locale)}
+											</small>
+										</span>
+										<span class="excerpt">{post.text}</span>
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+					<p class="hint">{m.intelPostsAboutHint()}</p>
+				{:else}
+					<p class="box mt-3 text-sm">{m.intelNoPostsAbout()}</p>
+				{/if}
+			{:else if sources.length}
+				<ul class="rows two">
+					{#each all ? sources : sources.slice(0, FIRST) as source (source.channelId)}
+						<li>
+							<a href="/newsmix/channel/{source.channelId}">
+								<ChannelAvatar name={source.name} username={source.username} size="sm" />
+								<span class="min-w-0">
+									<span class="line">
+										<strong>{source.name}</strong>
+										{#if source.official}
+											<IconShield
+												class="size-4 shrink-0 text-[var(--accent)]"
+												aria-label={m.nmOfficial()}
+											/>
+										{/if}
+									</span>
+									<small>
+										{[
+											source.username && `@${source.username}`,
+											source.category && isCategory(source.category)
+												? categoryLabel(source.category)
+												: source.category
+										]
+											.filter(Boolean)
+											.join(' · ')}
+									</small>
+								</span>
+							</a>
+						</li>
 					{/each}
 				</ul>
+				{#if officials}
+					<p class="hint">
+						<IconShield class="inline size-3.5 text-[var(--accent)]" aria-hidden="true" />
+						{m.intelOfficialChannels()}: {officials}
+					</p>
+				{/if}
+			{:else}
+				<p class="box mt-3 text-sm">{m.intelNoChannels()}</p>
 			{/if}
-
-			{#if sourceTab === 'channels' && others.length}
-				<h3 class="mt-4 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-					{m.intelOtherChannels()} <span class="tabular-nums">{others.length}</span>
-				</h3>
-				<ul
-					class="mt-2 divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]"
-				>
-					{#each others as source (source.channelId)}
-						{@render channelRow(source)}
-					{/each}
-				</ul>
+			{#if (tab === 'posts' ? data.posts : sources).length > FIRST}
+				<button type="button" class="btn btn-outline mt-3" onclick={() => (all = !all)}>
+					{all
+						? m.intelShowLess()
+						: m.intelShowAll({ count: (tab === 'posts' ? data.posts : sources).length })}
+				</button>
 			{/if}
 		</section>
-	{/if}
-</main>
+	</main>
+{/key}
 
-{#snippet channelRow(source: (typeof data.sources)[number])}
-	<li>
-		<a
-			class="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[var(--bg-2)]/60"
-			href="/newsmix/channel/{source.channelId}"
-		>
-			<ChannelAvatar name={source.name} username={source.username} size="sm" />
-			<span class="min-w-0 flex-1">
-				<span class="flex min-w-0 items-center gap-1.5">
-					<span class="truncate text-sm font-semibold text-[var(--strong)]">{source.name}</span>
-					{#if source.official}
-						<IconShield
-							class="size-3.5 shrink-0 text-[var(--accent)]"
-							aria-label={m.nmOfficial()}
-						/>
-					{/if}
-				</span>
-				<span class="mt-0.5 flex min-w-0 gap-1.5 text-xs text-[var(--muted)]">
-					{#if source.username}<span class="truncate">@{source.username}</span>{/if}
-					{#if source.category}<span class="shrink-0">· {source.category}</span>{/if}
-				</span>
-			</span>
-		</a>
-	</li>
-{/snippet}
+<style>
+	main :global(.i-h2) {
+		font-family: var(--font-display);
+		font-size: 1.3rem;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+		color: var(--strong);
+	}
+	main :global(.i-lead) {
+		max-width: 44rem;
+		margin-top: 0.3rem;
+		font-size: 0.925rem;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.i-h3 {
+		font-size: 1rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.back {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.back:hover {
+		color: var(--accent);
+	}
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.9rem 1.5rem;
+		margin-top: 0.25rem;
+	}
+	h1 {
+		font-family: var(--font-display);
+		font-size: clamp(1.9rem, 6vw, 2.75rem);
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		overflow-wrap: anywhere;
+		color: var(--strong);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.box {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 1rem 1.1rem;
+		color: var(--ink);
+	}
+	.flush {
+		overflow: clip;
+		padding: 0;
+	}
+	.top {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+	}
+	.column {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+	@media (width >= 60rem) {
+		.top {
+			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		}
+	}
+	.nearby {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.25rem;
+		border-top: 1px solid var(--line);
+		padding: 0.35rem 0.5rem;
+	}
+	.nearby a {
+		display: inline-flex;
+		min-height: 2.5rem;
+		align-items: center;
+		gap: 0.4rem;
+		border-radius: 0.6rem;
+		padding: 0 0.6rem;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--strong);
+	}
+	.nearby a:hover {
+		background: var(--bg-2);
+		color: var(--accent);
+	}
+	.box > p {
+		margin-top: 0.35rem;
+	}
+	.weeks {
+		display: grid;
+		height: 6rem;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		align-items: end;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.weeks li {
+		display: grid;
+		justify-items: center;
+		gap: 0.2rem;
+	}
+	.count {
+		font-size: 0.8rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--strong);
+	}
+	.column-bar {
+		width: 100%;
+		border-radius: 4px 4px 0 0;
+		background: color-mix(in oklab, var(--accent) 45%, var(--card));
+	}
+	.weeks li:last-child .column-bar {
+		background: var(--accent);
+	}
+	.ends {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.75rem;
+		color: var(--muted);
+	}
+	.trend {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 0.5rem;
+		font-size: 0.85rem;
+	}
+	.news {
+		display: grid;
+		gap: 0.75rem;
+		margin-top: 0.6rem;
+	}
+	.news p {
+		font-size: 0.925rem;
+		line-height: 1.45;
+		overflow-wrap: anywhere;
+		color: var(--strong);
+	}
+	small {
+		font-size: 0.78rem;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.topics {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		align-items: start;
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+	}
+	h3 {
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.words {
+		display: grid;
+		gap: 0.3rem;
+		margin-top: 0.7rem;
+	}
+	.words li {
+		position: relative;
+		display: flex;
+		min-height: 2rem;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		overflow: clip;
+		border-radius: 0.5rem;
+		padding-inline: 0.65rem;
+		font-size: 0.875rem;
+		color: var(--strong);
+	}
+	.words li > * {
+		position: relative;
+	}
+	.words .fill {
+		position: absolute;
+		inset: 0 auto 0 0;
+		border-radius: inherit;
+		background: var(--accent-soft);
+	}
+	.words strong {
+		font-variant-numeric: tabular-nums;
+	}
+	.rows {
+		margin-top: 0.75rem;
+		overflow: clip;
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+	}
+	.rows a {
+		display: flex;
+		min-height: 3.5rem;
+		align-items: flex-start;
+		gap: 0.75rem;
+		padding: 0.7rem 1rem;
+		transition: background-color 120ms ease;
+	}
+	.rows a:hover {
+		background: var(--bg-2);
+	}
+	.rows li + li {
+		border-top: 1px solid var(--line);
+	}
+	.line {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.line strong {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.925rem;
+		color: var(--strong);
+	}
+	.line small {
+		flex: none;
+	}
+	.excerpt {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		margin-top: 0.1rem;
+		font-size: 0.875rem;
+		line-height: 1.45;
+		color: var(--ink);
+	}
+	.hint {
+		margin-top: 0.6rem;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	@media (width >= 48rem) {
+		.rows.two {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+		.rows.two li + li {
+			border-top: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rows a {
+			transition: none;
+		}
+	}
+</style>

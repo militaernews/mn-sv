@@ -5,7 +5,8 @@ import { CHOICES, formatSize, readKept, RULES, TAB_ONLY } from '#lib/settings/ke
 const names = {
 	tool: (id: string) => (id === 'viz' ? { text: 'Viz', href: '/viz' } : undefined),
 	guide: (slug: string) => ({ text: `Guide ${slug}`, href: `/docs/${slug}` }),
-	paper: (slug: string) => ({ text: `Paper ${slug}`, href: `/research/${slug}` })
+	paper: (slug: string) => ({ text: `Paper ${slug}`, href: `/research/${slug}` }),
+	country: (code: string) => ({ text: `Country ${code}`, href: `/intel/${code}` })
 };
 const read = (stored: Record<string, unknown>) => {
 	const raw = Object.fromEntries(
@@ -40,6 +41,14 @@ describe('what this browser keeps', () => {
 			{ text: 'Guide geo', href: '/docs/geo', note: '40 %' },
 			{ text: 'Guide viz', href: '/docs/viz', note: '100 %' }
 		]);
+	});
+
+	test('names the countries somebody follows', () => {
+		const [countries] = read({ 'mn:countries:v1': { codes: ['UA', 'PL'], seen: { UA: 1 } } });
+		expect(countries.count).toBe(2);
+		expect(countries.items[0]).toEqual({ text: 'Country UA', href: '/intel/UA' });
+		// Nobody is followed any more, so there is nothing to show.
+		expect(read({ 'mn:countries:v1': { codes: [], seen: {} } })).toEqual([]);
 	});
 
 	test('adds up the findings that were read in the papers', () => {

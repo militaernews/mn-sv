@@ -13,6 +13,7 @@ export type KeptId =
 	| 'searches'
 	| 'guides'
 	| 'papers'
+	| 'countries'
 	| 'changelog'
 	| 'login'
 	| 'viz'
@@ -49,6 +50,7 @@ export interface Names {
 	tool: (id: string) => KeptItem | undefined;
 	guide: (slug: string) => KeptItem | undefined;
 	paper: (slug: string) => KeptItem | undefined;
+	country: (code: string) => KeptItem | undefined;
 }
 
 interface Rule {
@@ -147,6 +149,14 @@ export const RULES: readonly Rule[] = [
 				count: read.reduce((sum, { many }) => sum + many, 0)
 			};
 		}
+	},
+	{
+		id: 'countries',
+		keys: ['mn:countries:v1'],
+		list: true,
+		read: ([kept], names) => ({
+			items: texts(fields(kept).codes).map((code) => names.country(code) ?? { text: code })
+		})
 	},
 	{ id: 'chart', keys: ['mn:charts:v1', 'chartDataV4'], read: ([charts]) => shelf(charts) },
 	{
