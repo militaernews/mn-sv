@@ -1,3 +1,5 @@
+import { fold } from './newsmix/query.js';
+
 /** Split text into plain and matched parts for highlighting a search needle. */
 export interface Segment {
 	text: string;
@@ -20,5 +22,35 @@ export function highlight(value: string, query: string): Segment[] {
 		parts.push({ text: value.slice(j, j + needle.length), hit: true });
 		i = j + needle.length;
 	}
+	return parts;
+}
+
+/** Like `highlight`, but marks every word of the query on its own. Accents are ignored. */
+export function highlightWords(value: string, query: string): Segment[] {
+	const words = fold(query).split(/\s+/).filter(Boolean);
+	if (!words.length) return [{ text: value, hit: false }];
+	// Folding can change the length ("ﬁ", "ä" as two code points), so fold letter by letter
+	// and remember which original letter every folded one came from.
+	const letters = Array.from(value);
+	let folded = '';
+	const origin: number[] = [];
+	letters.forEach((letter, index) => {
+		for (const char of fold(letter)) {
+			folded += char;
+			origin.push(index);
+		}
+	});
+	const marked = new Array<boolean>(letters.length).fill(false);
+	for (const word of words) {
+		for (let at = folded.indexOf(word); at !== -1; at = folded.indexOf(word, at + word.length)) {
+			for (let i = at; i < at + word.length; i++) marked[origin[i]] = true;
+		}
+	}
+	const parts: Segment[] = [];
+	letters.forEach((letter, index) => {
+		const last = parts.at(-1);
+		if (last && last.hit === marked[index]) last.text += letter;
+		else parts.push({ text: letter, hit: marked[index] });
+	});
 	return parts;
 }

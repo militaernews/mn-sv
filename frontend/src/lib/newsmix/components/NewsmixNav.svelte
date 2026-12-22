@@ -148,6 +148,12 @@
 	.nm-bottom {
 		view-transition-name: nm-bottom-nav;
 	}
+	/* Other floating things, such as the way back to the top, stay above the dock. */
+	@media (width < 40rem) {
+		:global(:root:has(.nm-bottom)) {
+			--dock-height: 4.5rem;
+		}
+	}
 	.nm-tabs {
 		view-transition-name: nm-tabs;
 	}

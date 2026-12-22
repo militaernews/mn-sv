@@ -1,15 +1,20 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
-	import { beforeNavigate, onNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
 	import { navigating, page, updated } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import SiteRail from '#lib/SiteRail.svelte';
 	import CommandPalette from '#lib/CommandPalette.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
+	import ShortcutsDialog from '#lib/ShortcutsDialog.svelte';
+	import BackToTop from '#lib/BackToTop.svelte';
+	import Toaster from '#lib/Toaster.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { startPrefs } from '#lib/prefs.svelte.js';
 	import { startTelegram } from '#lib/telegram.js';
+	import { trail } from '#lib/trail.svelte.js';
+	import { whatsNew } from '#lib/whatsNew.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
 
@@ -38,8 +43,8 @@
 
 	// After a deploy the old build's chunks are gone. Instead of failing to load the
 	// next page's module, switch to a full page load that picks up the new build.
-	beforeNavigate(({ willUnload, to }) => {
-		if (updated.current && !willUnload && to?.url) location.href = to.url.href;
+	beforeNavigate(({ willUnload, to, shallow }) => {
+		if (updated.current && !willUnload && !shallow && to?.url) location.href = to.url.href;
 	});
 
 	// Smooth cross-page transitions where the browser supports it.
@@ -60,9 +65,17 @@
 		});
 	});
 
+	// Remember content pages for "jump back in"; the title is set once the page has rendered.
+	afterNavigate(({ to, shallow }) => {
+		const href = to?.url.pathname;
+		if (!href || shallow || page.error) return;
+		requestAnimationFrame(() => trail.add(href, document.title));
+	});
+
 	onMount(() => {
 		startPrefs();
 		startTelegram();
+		whatsNew.check(data.latestChange);
 		if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 			// SvelteKit registers /service-worker.js itself; drop the worker that
 			// older builds registered at /sw.js so only one stays active.
@@ -79,12 +92,12 @@
 		}
 	});
 
+	// Full-viewport tools fill the space left by the site header instead of
+	// guessing its height, so the page never grows past the screen.
+	// Error pages always scroll normally, even on a tool's path.
+	const appShell = $derived(['/geo', '/viz'].includes(page.url.pathname) && !page.error);
 	$effect(() => {
 		document.documentElement.lang = localeState.value;
-		// Full-viewport tools fill the space left by the site header instead of
-		// guessing its height, so the page never grows past the screen.
-		// Error pages always scroll normally, even on a tool's path.
-		const appShell = ['/geo', '/viz'].includes(page.url.pathname) && !page.error;
 		document.body.classList.toggle('app-shell', appShell);
 	});
 </script>
@@ -115,5 +128,8 @@
 	</div>
 </div>
 
+{#if !appShell}<BackToTop />{/if}
 <InstallHint />
 <CommandPalette />
+<ShortcutsDialog />
+<Toaster />

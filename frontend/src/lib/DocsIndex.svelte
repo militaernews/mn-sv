@@ -9,7 +9,6 @@
 	import LoadingImage from './LoadingImage.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
-	import { replaceState } from '$app/navigation';
 	import { building } from '$app/env';
 	import { page } from '$app/state';
 	import { reveal } from './reveal.js';
@@ -18,7 +17,7 @@
 	import { contentLang, localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { recentSearches } from './recentSearches.svelte.js';
-	import { openHref } from './navigate.js';
+	import { keepInUrl, openHref } from './navigate.js';
 	import { highlight } from './highlight.js';
 	import { onMount } from 'svelte';
 
@@ -120,27 +119,7 @@
 		}
 	}
 
-	$effect(() => {
-		const url = new URL(page.url.href);
-		const nextQ = q.trim();
-		if (nextQ) url.searchParams.set('q', nextQ);
-		else url.searchParams.delete('q');
-		if (section !== 'all') url.searchParams.set('section', section);
-		else url.searchParams.delete('section');
-		const next = url.pathname + url.search + url.hash;
-		const current = page.url.pathname + page.url.search + page.url.hash;
-		if (next === current) return;
-		// A shallow update keeps focus and scroll while typing; written once typing pauses,
-		// since browsers throttle history updates.
-		const timer = setTimeout(() => {
-			try {
-				replaceState(next, page.state);
-			} catch {
-				// router not ready yet; the filter still applies
-			}
-		}, 250);
-		return () => clearTimeout(timer);
-	});
+	$effect(() => keepInUrl({ q: [q.trim(), ''], section: [section, 'all'] }));
 
 	const SECTION_TEXT: Record<DocSectionId, { title: () => string; text: () => string }> = {
 		start: { title: m.docsSectionStart, text: m.docsSectionStartText },

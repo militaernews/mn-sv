@@ -1,6 +1,10 @@
 import { building } from '$app/env';
+import { sortedReleases } from '#lib/changelog.js';
 import { viewerPayload } from '#lib/server/auth/viewer.js';
 import type { LayoutServerLoad } from './$types';
+
+/** The newest changelog day, for the "something new" dot; the log itself stays on the server. */
+const latestChange = sortedReleases()[0]?.date;
 
 /**
  * The viewer the hook already resolved for this request, so the header shows
@@ -9,5 +13,7 @@ import type { LayoutServerLoad } from './$types';
  * Prerendered pages are built once for everybody: during the build there is no
  * viewer, so they carry null and the browser resolves it after load instead.
  */
-export const load: LayoutServerLoad = ({ locals }) =>
-	building ? { viewer: null } : { viewer: viewerPayload(locals.viewer) };
+export const load: LayoutServerLoad = ({ locals }) => ({
+	viewer: building ? null : viewerPayload(locals.viewer),
+	latestChange
+});

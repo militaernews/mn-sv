@@ -33,7 +33,24 @@ for (const name of [
 	'users-round',
 	'calculator',
 	'radar',
-	'rss'
+	'rss',
+	'house',
+	'layout-grid',
+	'newspaper',
+	'network',
+	'scale',
+	'heart',
+	'inbox',
+	'flask-conical',
+	'scroll-text',
+	'info',
+	'gem',
+	'settings',
+	'user-round',
+	'palette',
+	'repeat',
+	'file-text',
+	'shield'
 ]) {
 	mock.module(`~icons/lucide/${name}`, () => ({ default: () => null }));
 }

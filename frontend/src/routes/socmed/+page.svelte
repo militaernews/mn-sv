@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import { building } from '$app/env';
 	import { page } from '$app/state';
-	import { goto, replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
+	import { keepInUrl } from '#lib/navigate.js';
 	import IconStar from '~icons/lucide/star';
 	import IconShuffle from '~icons/lucide/shuffle';
 	import IconArrowRight from '~icons/lucide/arrow-right';
@@ -124,27 +125,14 @@
 	}
 
 	/** Keep the filter in the address bar so a search can be shared or restored. */
-	let urlTimer: ReturnType<typeof setTimeout> | undefined;
-	function syncFilter() {
+	$effect(() => keepInUrl({ q: [filter.trim(), ''] }));
+	function onFilter() {
 		showAll = false;
-		// Browsers throttle history updates, so write the URL once typing pauses.
-		clearTimeout(urlTimer);
-		urlTimer = setTimeout(() => {
-			const url = new URL(page.url.href);
-			if (filter.trim()) url.searchParams.set('q', filter.trim());
-			else url.searchParams.delete('q');
-			try {
-				replaceState(url, page.state);
-			} catch {
-				// router not ready yet; the filter still applies
-			}
-		}, 250);
 	}
-	$effect(() => () => clearTimeout(urlTimer));
 
 	function clearFilter() {
 		filter = '';
-		syncFilter();
+		onFilter();
 		filterInput?.focus();
 	}
 
@@ -232,7 +220,7 @@
 						id="tool-filter"
 						bind:this={filterInput}
 						bind:value={filter}
-						oninput={syncFilter}
+						oninput={onFilter}
 						type="search"
 						autocomplete="off"
 						aria-keyshortcuts="/"
