@@ -44,7 +44,7 @@
 	<section aria-labelledby="viz-spread">
 		<h3 id="viz-spread">{m.vizSpread()}</h3>
 		{#if !allowed}
-			<p>{m.vizSpreadPass()} <a href="/pricing">{m.sitePricing()}</a></p>
+			<p>{m.vizSpreadPass()} <a href="/pricing">{m.navPricing()}</a></p>
 		{:else if loading}
 			<div class="wait" role="status" aria-label={m.vizSearching()}>
 				{#each [0, 1, 2] as row (row)}<span></span>{/each}

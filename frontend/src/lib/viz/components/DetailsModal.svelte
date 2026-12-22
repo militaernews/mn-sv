@@ -52,7 +52,7 @@
 		if (!open || !historyAllowed || !details?.item_id) return;
 		historyLoading = true;
 		fetchHistory(details.item_id)
-			.then((rows) => (history = rows))
+			.then((rows) => (history = rows ?? []))
 			.finally(() => (historyLoading = false));
 	});
 

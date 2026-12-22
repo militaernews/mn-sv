@@ -67,7 +67,8 @@ export const CHOICES: readonly string[] = ['mn-sv:theme', 'PARAGLIDE_LOCALE'];
 export const TAB_ONLY: readonly string[] = [
 	'mn:login-next:v1',
 	'mn:socmed-facts:v1',
-	'mn:socmed-log:v1'
+	'mn:socmed-log:v1',
+	'mn:viz-picture:v1'
 ];
 
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -185,23 +186,26 @@ export const RULES: readonly Rule[] = [
 	{
 		id: 'viz',
 		keys: [
+			'mn:viz-searches:v1',
 			'search_history_v3',
 			'last_uploaded_image',
 			'search_inputs_v1',
 			'last_search_results_v2',
 			'welcome_tutorial_seen_v1'
 		],
-		read: ([history, image]) => {
-			const searches = rows(history);
+		read: ([searches, history, image]) => {
+			// Searches kept since past ones can be repeated, and those of earlier versions.
+			const past = rows(searches).map(({ text: words, at }) => ({
+				text: text(words),
+				note: day(at)
+			}));
+			const old = rows(history).map(({ searchParams, timestamp }) => {
+				const { tags, imageFileName } = fields(searchParams);
+				return { text: texts(tags).join(', ') || text(imageFileName), note: day(timestamp) };
+			});
 			return {
-				items: [
-					{ text: text(fields(image).name) },
-					...searches.map(({ searchParams, timestamp }) => {
-						const { tags, imageFileName } = fields(searchParams);
-						return { text: texts(tags).join(', ') || text(imageFileName), note: day(timestamp) };
-					})
-				].filter((entry) => entry.text),
-				count: searches.length
+				items: [{ text: text(fields(image).name) }, ...past, ...old].filter((entry) => entry.text),
+				count: past.length + old.length
 			};
 		}
 	},

@@ -1,12 +1,11 @@
 <script lang="ts">
 	/** Events that several channels reported: who was first, and how long the others took. */
-	import { ago } from '../convert/time.js';
+	import { ago, span } from '../convert/time.js';
 	import { localeState } from '../locale.svelte.js';
 	import ChannelAvatar from '../newsmix/components/ChannelAvatar.svelte';
 	import { regionCodes, regionFlag } from '../newsmix/regions.js';
 	import { storyLink, type Stories, type Story } from '../newsmix/stories.js';
 	import { m } from '../paraglide/messages.js';
-	import { span } from './measures.js';
 
 	let { data, now }: { data: Stories; now: number } = $props();
 

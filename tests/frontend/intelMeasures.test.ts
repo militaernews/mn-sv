@@ -1,5 +1,6 @@
 /** Figures for the Intel map: values, shades and how they are written. */
 import { describe, expect, test } from 'bun:test';
+import { span } from '#lib/convert/time.js';
 import {
 	MEASURES,
 	change,
@@ -8,7 +9,6 @@ import {
 	placeOf,
 	ranked,
 	shade,
-	span,
 	valuesOf,
 	write,
 	type RegionRow
