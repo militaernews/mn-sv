@@ -51,3 +51,18 @@ Das Panel **Seite erfassen** ruft eine öffentliche Seite über den Server ab, z
 
 > [!NOTE]
 > Erfassen braucht einen Pro-Pass oder höher, weil der Server die Seite abruft. Deinen Fall lesen und alles Lokale geht ohne Konto.
+
+## Muster-Indizes als Beispiel
+
+🇺🇸🇮🇱🇮🇷🍕 Der „Pizza-Index“ dürfte den meisten bekannt sein. Doch es gibt auch einen „Al-Udeid-Index“.
+
+OSINT-Analysten, die nach Mustern militärischer Aktivitäten im Pentagon suchten, stellten fest, dass ein ungewöhnlicher nächtlicher Anstieg von Pizzabestellungen bei Pizzerien und Lieferdiensten in Washington – insbesondere zum Pentagon, zum CIA-Hauptquartier oder zum Weißen Haus – auf eine bevorstehende Sicherheitskrise hindeuten könnte.
+
+Daneben gibt es den sogenannten „Al-Udeid-Index“. Er erfasst die Anzahl der Flugzeuge auf dem US-Luftwaffenstützpunkt Al-Udeid in Katar. Ein drastischer Rückgang der dort stationierten Flugzeuge kann darauf hindeuten, dass die USA eine Beteiligung an einem Angriff auf den Iran vorbereiten.
+
+Dieses Muster war bereits während der Operation „Rising Lion“ zu beobachten, unmittelbar vor dem US-Angriff auf Fordow. Auch im Vorfeld der Operation „Roaring Lion“ zeigte sich eine entsprechende Entwicklung.
+
+Im OSINT2-Workspace wird aus so einer Beobachtung ein Fall: Orte und Beobachtungen sind Entitäten, die Zahlen (Lieferungen, Flugzeuge) sind Felder, die Verbindungen dazwischen Beziehungen mit einer Sicherheit, und die Admiralty-Bewertung sagt, wie verlässlich die Beobachtung selbst ist. Die Beweiskette zeigt dann den kürzesten Weg von einer Beobachtung zur Schlussfolgerung, und die Belegkette hält jeden Schritt mit seinem Hash fest.
+
+> [!NOTE]
+> Solche Indizes sind Hinweise, keine Belege. Ein Bestellanstieg kann ein Dutzend harmlose Ursachen haben, und eine einzelne Beobachtung trägt nie allein eine Schlussfolgerung – sie ist eine Entität in einer Kette, mit einer Bewertung, wie weit man ihr trauen kann.

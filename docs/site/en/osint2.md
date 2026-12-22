@@ -51,3 +51,18 @@ The **Capture** panel fetches one public page through the server, shows its text
 
 > [!NOTE]
 > Capturing needs a Pro pass or above, because the server does the fetching. Reading your case and everything local works without an account.
+
+## Pattern indices as an example
+
+🇺🇸🇮🇱🇮🇷🍕 Most people have probably heard of the “pizza index”. There is also an “Al-Udeid index”, though.
+
+OSINT analysts looking for patterns of military activity around the Pentagon noticed that an unusual spike in night-time pizza orders from pizzerias and delivery services in Washington – especially to the Pentagon, the CIA headquarters or the White House – could point to an imminent security crisis.
+
+Next to it stands the so-called “Al-Udeid index”: it tracks the number of aircraft at the US air base Al-Udeid in Qatar. A sharp drop in the aircraft stationed there can suggest that the US is preparing to take part in an attack on Iran.
+
+This pattern was already visible during Operation “Rising Lion”, right before the US strike on Fordow. Ahead of Operation “Roaring Lion” a similar development showed up.
+
+In OSINT2 such an observation becomes a case: the places and the observations are entities, the figures (deliveries, aircraft) are fields, the links between them are relations with a confidence, and the Admiralty grade says how reliable the observation itself is. The proof chain then shows the shortest path from one observation to the conclusion, and the evidence chain keeps every step with its hash.
+
+> [!NOTE]
+> Such indices are hints, not proof. An order spike can have a dozen harmless causes, and one observation never carries a conclusion on its own - it is one entity in a chain, with a grade that says how far it can be trusted.
