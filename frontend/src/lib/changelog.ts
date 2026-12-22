@@ -53,6 +53,11 @@ export const CHANGELOG: Release[] = [
 		date: '2026-12-22',
 		changes: [
 			{
+				scope: 'general',
+				kind: 'added',
+				text: 'OSINT2 is a new research workspace: collect entities, grade them on the Admiralty scale and seal every step into a local evidence chain that can be verified'
+			},
+			{
 				scope: 'bots',
 				kind: 'added',
 				text: 'The suggestion bot accepts your own LLM key via /key, so the editorial workbench runs on your provider and model instead of the shared server key'

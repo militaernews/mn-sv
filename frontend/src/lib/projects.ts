@@ -485,6 +485,42 @@ export const PROJECTS: Project[] = [
 		}
 	},
 	{
+		id: 'osint2',
+		kind: 'tool',
+		image: '/img/osint2.svg',
+		href: '/osint2',
+		text: {
+			de: {
+				name: 'OSINT2',
+				audience: 'Für die Recherche',
+				tagline: 'Spuren sammeln, bewerten und belegen',
+				description:
+					'Ein Arbeitsbereich für OSINT-Recherchen: Entitäten aus Texten oder einer Seite herausziehen, ihre Herkunft festhalten und mit der Admiralty-Skala bewerten. Die Beweiskette findet den kürzesten Weg zwischen zwei Punkten und versiegelt jeden Schritt mit SHA-512 – alles lokal im Browser.',
+				features: [
+					'Entitäten, Beziehungen und Herkunft in einem Graphen',
+					'Admiralty-Bewertung A–F × 1–6',
+					'Beweiskette als kürzester Weg zwischen zwei Punkten',
+					'Belege mit SHA-512 versiegelt, lokal gespeichert'
+				],
+				cta: 'OSINT2 öffnen'
+			},
+			en: {
+				name: 'OSINT2',
+				audience: 'For research',
+				tagline: 'Collect leads, grade them and prove the path',
+				description:
+					'A workspace for OSINT research: pull entities out of text or a page, keep where each one came from and grade it on the Admiralty scale. The proof chain finds the shortest path between two points and seals every step with SHA-512 – all locally in the browser.',
+				features: [
+					'Entities, relations and provenance in one graph',
+					'Admiralty grading A–F × 1–6',
+					'Proof chain as the shortest path between two points',
+					'Evidence sealed with SHA-512, stored locally'
+				],
+				cta: 'Open OSINT2'
+			}
+		}
+	},
+	{
 		id: 'ww3',
 		kind: 'game',
 		font: 'baloo',
