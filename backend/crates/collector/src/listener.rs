@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, Result};
+use grammers_client::media::Media;
 use grammers_client::message::Message;
 use grammers_client::sender::UpdatesConfiguration;
 use grammers_client::session::updates::UpdatesLike;
@@ -165,9 +166,15 @@ async fn handle(app: &Arc<App>, runtime: Option<&Arc<Runtime>>, message: Message
     if !app.sources.read().await.contains(&chat_id) {
         return;
     }
+    let media = message.media();
+    // Stickers carry no text and nothing to search: they are not forwarded or counted.
+    if is_sticker(media.as_ref()) {
+        tracing::trace!(chat_id, message_id = message.id(), "sticker ignored");
+        return;
+    }
     let text = message.text();
     let viz = app.viz.as_ref().and_then(|viz| {
-        viz.pick(message.media(), message.date().as_second(), crate::viz::channel_username(message.peer()))
+        viz.pick(media, message.date().as_second(), crate::viz::channel_username(message.peer()))
     });
     let part = Part {
         chat_id,
@@ -286,4 +293,62 @@ async fn dump_chats(app: &App, reply_to: i32) -> Result<()> {
     let bytes = serde_json::to_vec_pretty(&dump)?;
     let group = app.tg.peer_ref(app.settings.log_group).await.ok_or_else(|| anyhow!("log group not found"))?;
     app.tg.send_document(group, &name, bytes, &caption, reply_to).await
+}
+
+/// Whether a message's media is a sticker. Stickers are ignored: they carry no
+/// text and nothing the feeds or the media search can use.
+fn is_sticker(media: Option<&Media>) -> bool {
+    matches!(media, Some(Media::Sticker(_)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use grammers_client::tl;
+
+    #[test]
+    fn stickers_are_ignored_but_other_media_is_not() {
+        let document = tl::types::Document {
+            id: 1,
+            access_hash: 2,
+            file_reference: Vec::new(),
+            date: 0,
+            mime_type: "image/webp".into(),
+            size: 10,
+            thumbs: None,
+            video_thumbs: None,
+            dc_id: 2,
+            attributes: vec![tl::enums::DocumentAttribute::Sticker(tl::types::DocumentAttributeSticker {
+                mask: false,
+                alt: "🙂".into(),
+                stickerset: tl::enums::InputStickerSet::Empty,
+                mask_coords: None,
+            })],
+        };
+        let raw = tl::enums::MessageMedia::Document(tl::types::MessageMediaDocument {
+            nopremium: false,
+            spoiler: false,
+            video: false,
+            round: false,
+            voice: false,
+            document: Some(tl::enums::Document::Document(document)),
+            alt_documents: None,
+            video_cover: None,
+            video_timestamp: None,
+            ttl_seconds: None,
+        });
+        let sticker = Media::from_raw(raw).expect("sticker media");
+        assert!(is_sticker(Some(&sticker)));
+
+        let raw = tl::enums::MessageMedia::Photo(tl::types::MessageMediaPhoto {
+            spoiler: false,
+            live_photo: false,
+            photo: None,
+            ttl_seconds: None,
+            video: None,
+        });
+        let photo = Media::from_raw(raw).expect("photo media");
+        assert!(!is_sticker(Some(&photo)));
+        assert!(!is_sticker(None));
+    }
 }

@@ -7,7 +7,7 @@ Each instance:
 
 - **Listener**: forwards every new post of the account's active sources (`sources.api_id` = this
   account, `is_active`) to the backup channel and records it in `posts`. Forwarded and outgoing
-  messages and service messages are skipped. An album is buffered until all of its parts have
+  messages, service messages and stickers are skipped. An album is buffered until all of its parts have
   arrived (2 s of quiet, at most 10 s) and forwarded in one call, so it stays grouped. Each part
   gets its own `posts` row, but `mn_collector_daily` counts the album once. Posts already in `posts`
   are not forwarded again, so the updates replayed after a restart do not create duplicates.
