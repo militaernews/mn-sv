@@ -11,7 +11,9 @@
 	import IconShuffle from '~icons/lucide/shuffle';
 	import IconStar from '~icons/lucide/star';
 	import IconX from '~icons/lucide/x';
+	import FilterChips from '#lib/FilterChips.svelte';
 	import ProjectCard from '#lib/ProjectCard.svelte';
+	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { favorites } from '#lib/favorites.svelte.js';
@@ -23,7 +25,7 @@
 	import { recentTools } from '#lib/recent.svelte.js';
 	import { recentSearches } from '#lib/recentSearches.svelte.js';
 	import { revealing } from '#lib/reveal.js';
-	import { isTyping, shortcuts } from '#lib/shortcuts.svelte.js';
+	import { shortcuts } from '#lib/shortcuts.svelte.js';
 	import { TASKS } from '#lib/tasks.js';
 	import { copyText, toasts } from '#lib/toast.svelte.js';
 	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
@@ -43,7 +45,6 @@
 	let filter = $state<Filter>(oneOf(FILTERS, params.get('group')));
 	let sort = $state<Sort>(oneOf(SORTS, params.get('sort')));
 	let view = $state<'cards' | 'list'>(params.get('view') === 'list' ? 'list' : 'cards');
-	let searchInput = $state<HTMLInputElement>();
 
 	$effect(() => {
 		favorites.ensureLoaded();
@@ -149,15 +150,8 @@
 	const show = (id: string, block: ScrollLogicalPosition = 'nearest') =>
 		document.getElementById(id)?.scrollIntoView({ block });
 
-	function onWindowKeydown(event: KeyboardEvent) {
-		if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-		if (isTyping(event.target)) return;
-		event.preventDefault();
-		searchInput?.focus();
-	}
 	$effect(() =>
 		shortcuts.register([
-			{ keys: ['/'], label: m.toolsShortcutSearch },
 			{ keys: ['↑', '↓'], label: m.toolsShortcutMove },
 			{ keys: ['Enter'], label: m.toolsShortcutOpen },
 			{ keys: ['Esc'], label: m.toolsShortcutClose }
@@ -165,10 +159,7 @@
 	);
 
 	function onSearchKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			if (q) q = '';
-			else searchInput?.blur();
-		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			if (!flat.length) return;
 			const at = flat.findIndex((project) => project.id === spot);
 			const next = Math.min(
@@ -241,12 +232,10 @@
 		return () => observer.disconnect();
 	});
 
-	function pick(id: Filter, button: HTMLElement) {
-		filter = id;
-		button.scrollIntoView({ block: 'nearest', inline: 'center' });
-		// The new list starts at its beginning, not somewhere in the middle.
+	/** The new list starts at its beginning, not somewhere in the middle. */
+	const toStart = () => {
 		if (stuck) sentinel?.scrollIntoView({ block: 'start' });
-	}
+	};
 
 	$effect(() =>
 		keepInUrl({
@@ -263,8 +252,6 @@
 		easing: (t: number) => 1 - (1 - t) ** 3
 	});
 </script>
-
-<svelte:window onkeydown={onWindowKeydown} />
 
 {#snippet star(project: Project)}
 	{const saved = $derived(favorites.has(project.id))}
@@ -300,30 +287,14 @@
 			</p>
 
 			<div class="controls" {@attach revealing({ y: 12, delay: 100 })}>
-				<label class="search">
-					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
-					<input
-						bind:this={searchInput}
-						bind:value={q}
-						onkeydown={onSearchKeydown}
-						type="text"
-						role="searchbox"
-						autocomplete="off"
-						enterkeyhint="go"
-						aria-label={m.toolsSearch()}
-						placeholder={m.toolsSearch()}
-					/>
-					{#if typed}
-						<span class="found" role="status">
-							{m.toolsCount({ count: hits.length, total: counts.all })}
-						</span>
-						<button type="button" aria-label={m.searchClear()} onclick={() => (q = '')}>
-							<IconX class="size-4" aria-hidden="true" />
-						</button>
-					{:else}
-						<kbd aria-hidden="true">/</kbd>
-					{/if}
-				</label>
+				<SearchField
+					bind:value={q}
+					class="min-w-0 grow basis-full sm:basis-72"
+					label={m.toolsSearch()}
+					found={m.toolsCount({ count: hits.length, total: counts.all })}
+					enterkeyhint="go"
+					onkeydown={onSearchKeydown}
+				/>
 				<button type="button" class="control" onclick={surprise} disabled={spinning}>
 					<IconShuffle class={['size-4', spinning && 'is-turning']} aria-hidden="true" />
 					{m.toolsRandom()}
@@ -401,17 +372,13 @@
 
 		<div class="sentinel" bind:this={sentinel} aria-hidden="true"></div>
 		<div class={['toolbar', stuck && 'is-stuck']}>
-			<div class="filters" role="group" aria-label={m.toolsFilterLabel()}>
-				{#each FILTERS as id (id)}
-					<button
-						type="button"
-						aria-pressed={filter === id}
-						onclick={(event) => pick(id, event.currentTarget)}
-					>
-						{filterLabel(id)}
-						{#key counts[id]}<span class="count">{counts[id]}</span>{/key}
-					</button>
-				{/each}
+			<div class="min-w-0 flex-1">
+				<FilterChips
+					bind:value={filter}
+					label={m.toolsFilterLabel()}
+					options={FILTERS.map((id) => ({ id, label: filterLabel(id), count: counts[id] }))}
+					onpick={toStart}
+				/>
 			</div>
 			{#if typed || filter !== 'all'}
 				<div class="toolbar-more" in:fade={{ duration: calm() ? 0 : 140 }}>
@@ -516,72 +483,6 @@
 		gap: 0.5rem;
 		margin-top: 1.5rem;
 	}
-	.search {
-		display: flex;
-		min-width: 0;
-		min-height: 2.875rem;
-		flex: 1 1 18rem;
-		align-items: center;
-		gap: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding-inline: 0.9rem 0.3rem;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.search:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--ring);
-	}
-	.search input {
-		min-width: 0;
-		flex: 1;
-		align-self: stretch;
-		background: transparent;
-		font-size: 1rem;
-		color: var(--strong);
-		outline: none;
-	}
-	.search input::placeholder {
-		color: var(--muted);
-	}
-	.search button {
-		display: grid;
-		place-items: center;
-		width: 2.5rem;
-		height: 2.5rem;
-		border-radius: 0.65rem;
-		color: var(--muted);
-	}
-	.search button:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.search kbd {
-		margin-right: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.4rem;
-		background: var(--bg-2);
-		padding: 0.05rem 0.45rem;
-		font-family: inherit;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.found {
-		flex-shrink: 0;
-		font-size: 0.8rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	@media (hover: none) {
-		.search kbd {
-			display: none;
-		}
-	}
 	.control {
 		display: inline-flex;
 		min-height: 2.875rem;
@@ -652,9 +553,6 @@
 	}
 	/* On phones the search takes the first line and the rest shares the second. */
 	@media (width < 40rem) {
-		.search {
-			flex-basis: 100%;
-		}
 		.control {
 			flex: 1 1 auto;
 			justify-content: center;
@@ -746,57 +644,6 @@
 		background: color-mix(in srgb, var(--bg) 82%, transparent);
 		backdrop-filter: blur(14px);
 		box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--bg) 70%, transparent);
-	}
-	/* One line that scrolls sideways; it fades out where there is more. */
-	.filters {
-		display: flex;
-		min-width: 0;
-		flex: 1;
-		gap: 0.5rem;
-		overflow-x: auto;
-		margin-block: -0.25rem;
-		padding-block: 0.25rem;
-		padding-right: 2rem;
-		scrollbar-width: none;
-		mask-image: linear-gradient(to left, transparent, #000 2rem);
-	}
-	.filters button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	.filters button:hover {
-		border-color: var(--accent);
-	}
-	.filters button:active {
-		transform: scale(0.96);
-	}
-	.filters button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.count {
-		border-radius: 999px;
-		background: color-mix(in srgb, currentColor 14%, transparent);
-		padding: 0 0.45rem;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
 	}
 	.toolbar-more {
 		display: none;
@@ -894,9 +741,6 @@
 		.star.is-saved :global(svg) {
 			animation: star-pop 300ms cubic-bezier(0.2, 1.2, 0.4, 1);
 		}
-		.count {
-			animation: count-in 240ms ease-out;
-		}
 	}
 	@keyframes star-pop {
 		0% {
@@ -906,15 +750,8 @@
 			transform: scale(1.3);
 		}
 	}
-	@keyframes count-in {
-		from {
-			transform: translateY(-4px);
-			opacity: 0;
-		}
-	}
 	@media (prefers-reduced-motion: reduce) {
 		.control,
-		.filters button,
 		.star,
 		.toolbar {
 			transition: none;
