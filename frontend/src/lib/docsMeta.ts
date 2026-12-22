@@ -49,6 +49,8 @@ export interface DocMeta {
 	order: number;
 	icon: DocIconName;
 	text: Record<Lang, DocText>;
+	/** Reading time in minutes */
+	minutes: Record<Lang, number>;
 	/** The tool this page is about, e.g. `/viz` */
 	app?: string;
 	/** The bot this page is about: avatar in static/img/bots and its Telegram username */
@@ -87,11 +89,18 @@ export function parseFrontmatter(source: string): { data: Record<string, string>
 	return { data, body: source.slice(match[0].length) };
 }
 
+/** Minutes it takes to read a page, at 220 words a minute. Flowcharts are looked at, not read. */
+export function readingMinutes(markdown: string): number {
+	const text = markdown.replace(/```mermaid[\s\S]*?```/g, ' ').replace(/[#>*_`|-]+/g, ' ');
+	return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));
+}
+
 /** Build one page's metadata from its German and English frontmatter. */
 export function docMeta(
 	slug: string,
 	de: Record<string, string>,
-	en: Record<string, string>
+	en: Record<string, string>,
+	minutes: Record<Lang, number> = { de: 1, en: 1 }
 ): DocMeta {
 	for (const field of REQUIRED_FIELDS) {
 		if (!de[field] || !en[field]) throw new Error(`docs/${slug}: missing "${field}"`);
@@ -110,6 +119,7 @@ export function docMeta(
 			de: { name: de.title, summary: de.description },
 			en: { name: en.title, summary: en.description }
 		},
+		minutes,
 		...(de.app ? { app: de.app } : {}),
 		...(de.bot ? { bot: { username: de.bot, avatar: de.avatar ?? '' } } : {})
 	};

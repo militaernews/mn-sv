@@ -15,6 +15,8 @@ class ShortcutStore {
 	open = $state(false);
 	/** Keys of the page that is open right now. */
 	page = $state.raw<Shortcut[]>([]);
+	/** Set after "G": the next letter picks a page of the site. */
+	jumping = $state(false);
 
 	/** Add a page's keys; returns the clean-up, so it fits into an `$effect`. */
 	register(list: Shortcut[]): () => void {
@@ -38,6 +40,15 @@ export function isTyping(target: EventTarget | null): boolean {
 		// A list or menu that handles letters itself.
 		Boolean(element.closest?.('[role="combobox"], [role="listbox"], [role="menu"]'))
 	);
+}
+
+/** The key of a press that is meant for the page, in lower case: not typed into a field, not
+ *  the second half of a "G then letter" jump and not while a dialog is open. */
+export function pageKey(event: KeyboardEvent): string | null {
+	if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return null;
+	if (shortcuts.jumping || isTyping(event.target)) return null;
+	if (document.querySelector('dialog[open]')) return null;
+	return event.key.toLowerCase();
 }
 
 /** Ctrl on Windows and Linux, ⌘ on Apple devices. */

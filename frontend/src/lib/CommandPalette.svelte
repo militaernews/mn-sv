@@ -7,6 +7,7 @@
 
 <script lang="ts">
 	/** Quick search (Ctrl/⌘ K): pages, tools, guides, channels and a few actions. */
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import IconSearch from '~icons/lucide/search';
@@ -36,11 +37,12 @@
 	import { viewer } from './viewer.svelte.js';
 	import { isDark, prefs, setTheme } from './prefs.svelte.js';
 	import type { DocIconName, DocMeta } from './docsMeta.js';
+	import { loadParts, searchParts, type DocPart } from './docsSearch.js';
 	import type { ChannelSummary } from './newsmix/types.js';
 	import { changeLocale, contentLang, localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 
-	type Group = 'recent' | 'actions' | 'pages' | 'tools' | 'docs' | 'channels';
+	type Group = 'recent' | 'actions' | 'pages' | 'tools' | 'docs' | 'inside' | 'channels';
 
 	interface Item extends Searchable {
 		id: string;
@@ -61,6 +63,7 @@
 		tools: 6,
 		actions: 5,
 		docs: 0,
+		inside: 0,
 		channels: 0
 	};
 	const TYPED: Record<Group, number> = {
@@ -69,6 +72,7 @@
 		tools: 6,
 		actions: 4,
 		docs: 6,
+		inside: 4,
 		channels: 6
 	};
 
@@ -100,6 +104,35 @@
 				docsLoading = null;
 			});
 	}
+
+	/** The text of the guides, for matches inside them; loaded with the first search. */
+	let parts = $state.raw<{ lang: string; list: DocPart[] } | null>(null);
+	$effect(() => {
+		if (!open || q.trim().length < 3 || untrack(() => parts?.lang) === lang) return;
+		const wanted = lang;
+		loadParts(wanted)
+			.then((list) => (parts = { lang: wanted, list }))
+			.catch(() => {
+				// Titles and summaries are still searched.
+			});
+	});
+	const inside = $derived.by<Item[]>(() => {
+		if (q.trim().length < 3 || parts?.lang !== lang) return [];
+		return searchParts(parts.list, q, TYPED.inside + 2)
+			.filter((hit) => hit.href.includes('#'))
+			.slice(0, TYPED.inside)
+			.map((hit) => {
+				const doc = docList.find((entry) => entry.slug === hit.slug);
+				return {
+					id: `inside:${hit.href}`,
+					group: 'inside',
+					title: hit.title,
+					text: `${doc?.text[lang].name ?? hit.slug} · ${hit.snippet}`,
+					href: hit.href,
+					docIcon: doc?.icon
+				};
+			});
+	});
 
 	/** Channels live on the server: members get matches while they type. */
 	type ChannelHit = Pick<ChannelSummary, 'channelId' | 'name' | 'username' | 'avatar'>;
@@ -290,6 +323,7 @@
 		pages: m.cmdGroupPages,
 		tools: m.cmdGroupTools,
 		docs: m.navDocs,
+		inside: m.docsInside,
 		channels: m.cmdGroupChannels,
 		actions: m.cmdGroupActions
 	};
@@ -327,6 +361,7 @@
 			id,
 			items: (byGroup.get(id) ?? []).slice(0, TYPED[id])
 		}));
+		if (inside.length) list.push({ id: 'inside', items: inside });
 		const needle = q.trim();
 		const hits: Item[] = channels.slice(0, TYPED.channels).map((channel) => ({
 			id: `channel:${channel.channelId}`,

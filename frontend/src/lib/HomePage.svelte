@@ -96,7 +96,7 @@
 				<ToolRadar projects={PROJECTS} {lang} {focus} />
 				<p class="radar-hint">{m.homeRadarHint()}</p>
 			</div>
-			<ul class="stats">
+			<ul class="figures">
 				{#each stats as stat (stat.href)}
 					<li>
 						<a href={stat.href}>
@@ -280,17 +280,17 @@
 			display: block;
 		}
 	}
-	.stats {
+	.figures {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		border: 1px solid var(--line);
 		border-radius: 1.25rem;
 		background: color-mix(in srgb, var(--card) 70%, transparent);
 	}
-	.stats li + li {
+	.figures li + li {
 		border-left: 1px solid var(--line);
 	}
-	.stats a {
+	.figures a {
 		display: grid;
 		gap: 0.3rem;
 		border-radius: 1.2rem;
@@ -298,7 +298,7 @@
 		text-align: center;
 		transition: background-color 150ms ease;
 	}
-	.stats a:hover {
+	.figures a:hover {
 		background: var(--accent-soft);
 	}
 	.stat-num {
@@ -322,7 +322,7 @@
 			grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
 			padding-block: 3rem 3rem;
 		}
-		.stats {
+		.figures {
 			grid-column: 1 / -1;
 		}
 	}

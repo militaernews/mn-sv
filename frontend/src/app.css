@@ -349,8 +349,20 @@ body.app-shell [data-mn-app] {
 .doc h2,
 .doc h3,
 .doc h4 {
-	scroll-margin-top: 6rem;
+	scroll-margin-top: var(--doc-offset, 6rem);
 	color: var(--strong);
+}
+/* The section a link led to lights up for a moment. */
+@media (prefers-reduced-motion: no-preference) {
+	.doc :is(h2, h3):target {
+		animation: doc-arrive 1.8s ease-out;
+	}
+}
+@keyframes doc-arrive {
+	0%,
+	45% {
+		color: var(--accent);
+	}
 }
 .doc h2 {
 	margin-top: 3rem;

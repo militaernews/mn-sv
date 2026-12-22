@@ -5,7 +5,7 @@
 	import IconSearch from '~icons/lucide/search';
 	import IconX from '~icons/lucide/x';
 	import { m } from './paraglide/messages.js';
-	import { isTyping, shortcuts } from './shortcuts.svelte.js';
+	import { pageKey, shortcuts } from './shortcuts.svelte.js';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'class'> {
 		value?: string;
@@ -31,8 +31,7 @@
 	$effect(() => shortcuts.register([{ keys: ['/'], label: m.toolsShortcutSearch }]));
 
 	function onWindowKeydown(event: KeyboardEvent) {
-		if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-		if (isTyping(event.target) || document.querySelector('dialog[open]')) return;
+		if (pageKey(event) !== '/') return;
 		event.preventDefault();
 		input?.focus();
 	}

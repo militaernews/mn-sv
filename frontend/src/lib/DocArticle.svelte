@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { mount, unmount } from 'svelte';
+	import { mount, unmount, untrack } from 'svelte';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconChevronRight from '~icons/lucide/chevron-right';
@@ -7,23 +7,32 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconFileText from '~icons/lucide/file-text';
 	import IconExternalLink from '~icons/lucide/external-link';
-	import IconListTree from '~icons/lucide/list-tree';
+	import IconHistory from '~icons/lucide/history';
 	import IconMessage from '~icons/lucide/message-circle';
 	import IconSend from '~icons/lucide/send';
 	import IconX from '~icons/lucide/x';
+	import { goto } from '$app/navigation';
+	import DocContents from './DocContents.svelte';
+	import DocContentsBar from './DocContentsBar.svelte';
+	import DocFinish from './DocFinish.svelte';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
 	import McpToken from './McpToken.svelte';
+	import ProgressRing from './ProgressRing.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import SiteFooter from './SiteFooter.svelte';
 	import { reveal } from './reveal.js';
 	import { focusTrap } from './focusTrap.js';
 	import { groupDocs, sortDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
 	import { docLogo } from './docLogo.js';
+	import { docProgress } from './docProgress.svelte.js';
+	import { isBegun, READ_AT } from './docReading.js';
 	import { contentLang, localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
 	import { isDark } from './prefs.svelte.js';
 	import { recentDocs } from './recentDocs.svelte.js';
+	import { pageKey, shortcuts } from './shortcuts.svelte.js';
+	import { copyText } from './toast.svelte.js';
 	import type { Doc } from './server/content/docs.js';
 
 	let { docs, nav }: { docs: Record<'en' | 'de', Doc>; nav: DocMeta[] } = $props();
@@ -35,16 +44,8 @@
 	const index = $derived(ordered.findIndex((page) => page.slug === doc.slug));
 	const prev = $derived(index > 0 ? ordered[index - 1] : undefined);
 	const next = $derived(index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined);
-	const reading = $derived.by(() => {
-		const text = doc.html
-			.replace(/<[^>]+>/g, ' ')
-			.replace(/\s+/g, ' ')
-			.trim();
-		const words = text ? text.split(' ').length : 0;
-		const minutes = Math.max(1, Math.round(words / 220));
-		const sections = (doc.html.match(/<h2[\s>]/g) || []).length;
-		return { minutes, sections };
-	});
+	const sections = $derived(doc.toc.filter((entry) => entry.depth === 2).length);
+	const reading = $derived(docProgress.all[doc.slug]);
 
 	const SECTION_TITLE: Record<DocSectionId, () => string> = {
 		start: m.docsSectionStart,
@@ -56,18 +57,41 @@
 
 	let body = $state<HTMLElement>();
 	let active = $state('');
-	let linkCopied = $state(false);
-	let mdCopied = $state(false);
 	let zoomed = $state<{ src: string; alt: string } | null>(null);
 	let closeButton = $state<HTMLButtonElement>();
 	let zoomTrigger: HTMLElement | null = null;
 	let readProgress = $state(0);
 	let renders = 0;
+	/** Where the last visit ended; offered until the reader moves on. */
+	let resume = $state<{ id: string; text: string } | null>(null);
 
 	$effect(() => {
-		if (typeof window === 'undefined') return;
-		recentDocs.add(doc.slug);
+		const { slug, toc } = doc;
+		recentDocs.add(slug);
+		untrack(() => {
+			docProgress.ensureLoaded();
+			const before = docProgress.all[slug];
+			const at = toc.findIndex((entry) => entry.id === before?.at);
+			resume = isBegun(before) && at > 0 && !window.location.hash ? toc[at] : null;
+		});
 	});
+
+	// N and P leaf through the guides.
+	$effect(() =>
+		shortcuts.register([
+			{ keys: ['N'], label: m.docsKeyNext },
+			{ keys: ['P'], label: m.docsKeyPrev }
+		])
+	);
+	function onkeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && zoomed) zoomed = null;
+		if (zoomed) return;
+		const key = pageKey(event);
+		const target = key === 'n' ? next : key === 'p' ? prev : undefined;
+		if (!target) return;
+		event.preventDefault();
+		void goto(target.href);
+	}
 
 	/** Turn the rendered article back into pasteable Markdown (headings, lists, code, links). */
 	function htmlToMarkdown(html: string): string {
@@ -130,31 +154,34 @@
 		);
 	}
 
-	async function copyMarkdown() {
-		try {
-			await navigator.clipboard.writeText(
-				`# ${doc.title}\n\n${doc.description}\n\n${htmlToMarkdown(doc.html)}`
-			);
-			mdCopied = true;
-			setTimeout(() => (mdCopied = false), 1800);
-		} catch {}
+	const copyMarkdown = () =>
+		copyText(
+			`# ${doc.title}\n\n${doc.description}\n\n${htmlToMarkdown(doc.html)}`,
+			m.docsCopiedMd(),
+			m.toastCopyFailed()
+		);
+
+	async function share() {
+		const url = window.location.origin + doc.href;
+		// Phones have a share sheet that knows the reader's apps; elsewhere the link is copied.
+		if (navigator.share && window.matchMedia('(hover: none)').matches) {
+			try {
+				await navigator.share({ title: doc.title, url });
+			} catch {
+				// Closed without sharing.
+			}
+			return;
+		}
+		await copyText(url, m.docsLinkCopied(), m.toastCopyFailed());
 	}
 
-	async function copyLink() {
-		const url = window.location.href;
-		try {
-			await navigator.clipboard.writeText(url);
-			linkCopied = true;
-			setTimeout(() => (linkCopied = false), 1800);
-			return;
-		} catch {
-			// Clipboard blocked; fall back to native share when available.
-		}
-		try {
-			if (navigator.share) await navigator.share({ title: doc.title, url });
-		} catch {
-			// Share dismissed or unavailable.
-		}
+	/** The "#" beside a heading copies the link to that section and moves there. */
+	function onArticleClick(event: MouseEvent) {
+		if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+		const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('.heading-anchor');
+		if (!anchor) return;
+		const section = doc.toc.find((entry) => anchor.hash === `#${entry.id}`)?.text ?? doc.title;
+		void copyText(anchor.href, m.docsSectionLinkCopied({ section }), m.toastCopyFailed());
 	}
 
 	// Copy buttons for code blocks, labelled in the current language
@@ -226,24 +253,38 @@
 		};
 	});
 
-	// How far the article has been read, for the ring in the table of contents
+	// How far the guide has been read and which section is on screen
 	$effect(() => {
 		const el = body;
-		if (!el || typeof window === 'undefined') return;
+		const { slug, toc } = doc;
+		if (!el) return;
+		const headings = Array.from(el.querySelectorAll<HTMLElement>('h2[id], h3[id]')).filter(
+			(heading) => toc.some((entry) => entry.id === heading.id)
+		);
 		let raf = 0;
 		const update = () => {
 			raf = 0;
-			const rect = el.getBoundingClientRect();
-			// Reading starts below the sticky header and ends when the article's
-			// bottom reaches the bottom of the viewport.
-			const passed = -rect.top + 96;
-			const total = Math.max(rect.height - window.innerHeight + 96, 1);
-			readProgress = Math.min(Math.max(passed / total, 0), 1);
+			const box = el.getBoundingClientRect();
+			// Reading starts when the text reaches the site header and ends when its last line
+			// is on screen. A guide that fits on the screen is read when all of it is visible.
+			const way = box.height - window.innerHeight + 96;
+			const share = way > 0 ? (96 - box.top) / way : Number(box.bottom <= window.innerHeight);
+			readProgress = Math.min(Math.max(share, 0), 1);
+			let current = headings[0];
+			for (const heading of headings) {
+				const offset = parseFloat(getComputedStyle(heading).scrollMarginTop) || 96;
+				if (heading.getBoundingClientRect().top <= offset + 24) current = heading;
+			}
+			// A short last section never gets to the top of the screen.
+			if (readProgress === 1 && way > 0) current = headings[headings.length - 1];
+			active = current?.id ?? '';
+			if (readProgress > 0) docProgress.advance(slug, readProgress * 100, active);
+			if (readProgress > 0.08) resume = null;
 		};
 		const onScroll = () => {
 			if (!raf) raf = requestAnimationFrame(update);
 		};
-		update();
+		untrack(update);
 		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', onScroll);
 		return () => {
@@ -253,20 +294,15 @@
 		};
 	});
 
-	// Highlight the section being read in the table of contents
+	// Staying at the end for a moment ticks the guide off; flying past it does not.
+	const atEnd = $derived(readProgress * 100 >= READ_AT);
 	$effect(() => {
-		void doc.html;
-		const headings = Array.from(body?.querySelectorAll<HTMLElement>('h2[id], h3[id]') ?? []);
-		active = headings[0]?.id ?? '';
-		if (!headings.length || !('IntersectionObserver' in window)) return;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) if (entry.isIntersecting) active = entry.target.id;
-			},
-			{ rootMargin: '-96px 0px -70% 0px' }
-		);
-		for (const heading of headings) observer.observe(heading);
-		return () => observer.disconnect();
+		const { slug } = doc;
+		if (!atEnd) return;
+		const timer = setTimeout(() => {
+			if (!docProgress.all[slug]?.done) docProgress.mark(slug, true);
+		}, 2500);
+		return () => clearTimeout(timer);
 	});
 
 	// Flowcharts are drawn in the browser, in the colours of the current scheme
@@ -322,26 +358,7 @@
 	});
 </script>
 
-{#snippet toc(compact: boolean)}
-	<ul class="space-y-0.5 border-l border-[var(--line)] text-sm">
-		{#each doc.toc as entry (entry.id)}
-			<li>
-				<a
-					href="#{entry.id}"
-					class="-ml-px block border-l-2 py-1 transition-colors hover:text-[var(--accent)] {entry.depth ===
-					3
-						? 'pl-6'
-						: 'pl-3'} {!compact && active === entry.id
-						? 'border-[var(--accent)] font-semibold text-[var(--strong)]'
-						: 'border-transparent text-[var(--muted)]'}"
-					aria-current={!compact && active === entry.id ? 'location' : undefined}
-				>
-					{entry.text}
-				</a>
-			</li>
-		{/each}
-	</ul>
-{/snippet}
+<svelte:window {onkeydown} />
 
 {#key localeState.value}
 	<SeoHead
@@ -397,7 +414,14 @@
 											class="size-4 shrink-0 {current ? 'text-[var(--accent)]' : ''}"
 										/>
 									{/if}
-									{page.text[lang].name}
+									<span class="min-w-0 flex-1">{page.text[lang].name}</span>
+									{#if docProgress.all[page.slug]?.done}
+										<IconCheck
+											class="size-3.5 shrink-0 text-[var(--accent)]"
+											role="img"
+											aria-label={m.docsRead()}
+										/>
+									{/if}
 								</a>
 							</li>
 						{/each}
@@ -415,7 +439,7 @@
 				</ol>
 			</nav>
 
-			<article class="mt-4 max-w-3xl">
+			<article class="guide mt-4 max-w-3xl">
 				<header class="flex flex-wrap items-start gap-4" use:reveal={{ y: 18 }}>
 					{#if doc.bot}
 						<LoadingImage
@@ -450,10 +474,17 @@
 						<p
 							class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]"
 						>
-							<span>{m.docsMinRead({ minutes: String(reading.minutes) })}</span>
-							{#if reading.sections > 0}
+							<span>{m.docsMinRead({ minutes: doc.minutes[lang] })}</span>
+							{#if sections > 0}
 								<span aria-hidden="true">·</span>
-								<span>{m.docsSections({ count: String(reading.sections) })}</span>
+								<span>{m.docsSections({ count: sections })}</span>
+							{/if}
+							{#if reading?.done}
+								<span aria-hidden="true">·</span>
+								<span class="inline-flex items-center gap-1 text-[var(--accent)]">
+									<IconCheck class="size-3.5" aria-hidden="true" />
+									{m.docsRead()}
+								</span>
 							{/if}
 						</p>
 						<div class="mt-4 flex flex-wrap gap-2">
@@ -477,62 +508,53 @@
 									@{doc.bot.username}
 								</a>
 							{/if}
-							<button
-								type="button"
-								onclick={copyMarkdown}
-								class="hidden min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
-							>
-								{#if mdCopied}
-									<IconCheck class="size-4" aria-hidden="true" />
-									{m.docsCopiedMd()}
-								{:else}
-									<IconFileText class="size-4" aria-hidden="true" />
-									{m.docsCopyMd()}
-								{/if}
+							<button type="button" class="tool" title={m.docsCopyMd()} onclick={copyMarkdown}>
+								<IconFileText class="size-4" aria-hidden="true" />
+								<span class="max-sm:sr-only">{m.docsCopyMd()}</span>
 							</button>
-							<button
-								type="button"
-								onclick={copyLink}
-								class="hidden min-h-11 items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
-							>
-								{#if linkCopied}
-									<IconCheck class="size-4" aria-hidden="true" />
-									{m.docsLinkCopied()}
-								{:else}
-									<IconCopy class="size-4" aria-hidden="true" />
-									{m.docsCopyLink()}
-								{/if}
+							<button type="button" class="tool" title={m.docsCopyLink()} onclick={share}>
+								<IconCopy class="size-4" aria-hidden="true" />
+								<span class="max-sm:sr-only">{m.docsCopyLink()}</span>
 							</button>
 						</div>
 					</div>
 				</header>
 
-				{#if doc.toc.length}
-					<details
-						class="group mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] xl:hidden"
-					>
-						<summary
-							class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-bold text-[var(--strong)] [&::-webkit-details-marker]:hidden"
-						>
-							<IconListTree class="size-4 text-[var(--accent)]" aria-hidden="true" />
-							{m.docsOnThisPage()}
-							<IconChevronRight
-								class="ml-auto size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none"
-								aria-hidden="true"
-							/>
-						</summary>
-						<div class="px-4 pb-4">{@render toc(true)}</div>
-					</details>
+				{#if resume}
+					<a href="#{resume.id}" class="resume" onclick={() => (resume = null)}>
+						<IconHistory class="size-4 shrink-0" aria-hidden="true" />
+						<span class="min-w-0">
+							{m.docsContinueAt({ section: resume.text })}
+							<strong>{m.docsContinue()}</strong>
+						</span>
+					</a>
 				{/if}
 
-				<div class="doc mt-8" bind:this={body} use:reveal={{ y: 14, delay: 60 }}>
+				{#if doc.toc.length}
+					<div class="contents xl:hidden">
+						<DocContentsBar toc={doc.toc} {active} progress={readProgress} />
+					</div>
+				{/if}
+
+				<!-- Only the "#" links inside react, and those are real links -->
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+				<div
+					class="doc mt-8"
+					bind:this={body}
+					use:reveal={{ y: 14, delay: 60 }}
+					onclick={onArticleClick}
+				>
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own markdown, rendered at build time -->
 					{@html doc.html}
 				</div>
 
+				<div class="mt-12" use:reveal={{ y: 14 }}>
+					<DocFinish slug={doc.slug} {ordered} {lang} />
+				</div>
+
 				<aside
 					use:reveal={{ y: 14 }}
-					class="mt-12 flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_30%,var(--line))]"
+					class="mt-4 flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_30%,var(--line))]"
 				>
 					<IconMessage class="mt-0.5 size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 					<div class="text-sm">
@@ -617,17 +639,7 @@
 			<aside class="hidden xl:block">
 				<nav aria-label={m.docsOnThisPage()} class="sticky top-24">
 					<div class="mb-3 flex items-center gap-2.5">
-						<svg class="size-9 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
-							<circle class="ring-track" cx="18" cy="18" r="15.5" />
-							<circle
-								class="ring-fill"
-								cx="18"
-								cy="18"
-								r="15.5"
-								pathLength="100"
-								style="stroke-dashoffset:{100 - Math.round(readProgress * 100)}"
-							/>
-						</svg>
+						<ProgressRing class="w-9" value={readProgress} />
 						<div class="min-w-0">
 							<p class="text-sm font-extrabold text-[var(--strong)] tabular-nums">
 								{Math.round(readProgress * 100)}%
@@ -640,19 +652,15 @@
 					<p class="mb-2 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
 						{m.docsOnThisPage()}
 					</p>
-					<div class="max-h-[calc(100dvh-8rem)] overflow-y-auto">{@render toc(false)}</div>
+					<div class="relative max-h-[calc(100dvh-14rem)] overflow-y-auto">
+						<DocContents toc={doc.toc} {active} />
+					</div>
 				</nav>
 			</aside>
 		{/if}
 	</div>
 	<div class="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6"><SiteFooter /></div>
 {/key}
-
-<svelte:window
-	onkeydown={(e) => {
-		if (e.key === 'Escape' && zoomed) zoomed = null;
-	}}
-/>
 
 {#if zoomed}
 	<div class="zoom-layer">
@@ -684,6 +692,56 @@
 {/if}
 
 <style>
+	.guide {
+		/* Headings stop below the site header and, on small screens, the contents bar. */
+		--doc-offset: calc(var(--site-header, 4rem) + 4.75rem);
+	}
+	@media (min-width: 80rem) {
+		.guide {
+			--doc-offset: calc(var(--site-header, 4rem) + 1.5rem);
+		}
+	}
+	.tool {
+		display: inline-flex;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding-inline: 1rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--muted);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.tool:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.resume {
+		display: flex;
+		width: fit-content;
+		max-width: 100%;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.65rem;
+		margin-top: 1.5rem;
+		border-radius: 0.9rem;
+		background: var(--accent-soft);
+		padding: 0.6rem 1rem;
+		font-size: 0.875rem;
+		color: var(--strong);
+	}
+	.resume strong {
+		color: var(--accent);
+	}
+	.resume:hover strong {
+		text-decoration: underline;
+	}
 	/* Click-to-zoom images in the article */
 	:global(.doc img[data-zoom]) {
 		cursor: zoom-in;

@@ -43,6 +43,8 @@ export function highlightWords(value: string, query: string): Segment[] {
 	const marked = new Array<boolean>(letters.length).fill(false);
 	for (const word of words) {
 		for (let at = folded.indexOf(word); at !== -1; at = folded.indexOf(word, at + word.length)) {
+			// The "in" of "sign in" must not light up inside "signing".
+			if (word.length < 3 && at > 0 && /[\p{L}\p{N}]/u.test(folded[at - 1])) continue;
 			for (let i = at; i < at + word.length; i++) marked[origin[i]] = true;
 		}
 	}

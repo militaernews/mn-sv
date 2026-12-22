@@ -11,8 +11,6 @@
 
 	let dialog = $state<HTMLDialogElement>();
 	let mod = $state('Ctrl');
-	/** Set after "G": the next letter picks the page. */
-	let waiting = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	const jumps = $derived(
@@ -30,7 +28,7 @@
 	});
 
 	function stopWaiting() {
-		waiting = false;
+		shortcuts.jumping = false;
 		clearTimeout(timer);
 	}
 
@@ -45,7 +43,7 @@
 			return;
 		}
 		const key = event.key.toLowerCase();
-		if (waiting) {
+		if (shortcuts.jumping) {
 			stopWaiting();
 			const target = jumps.find((page) => page.key === key);
 			if (!target) return;
@@ -55,7 +53,7 @@
 			return;
 		}
 		if (key === 'g') {
-			waiting = true;
+			shortcuts.jumping = true;
 			timer = setTimeout(stopWaiting, 1500);
 		}
 	}
@@ -122,7 +120,7 @@
 		</ul>
 	</dialog>
 
-	{#if waiting}
+	{#if shortcuts.jumping}
 		<!-- Feedback for the half-typed jump; screen readers get the overview instead. -->
 		<div class="keys-pending" aria-hidden="true"><kbd>G</kbd> <span>…</span></div>
 	{/if}

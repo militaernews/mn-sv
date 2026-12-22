@@ -77,7 +77,7 @@
 		id={project.id}
 		href={project.href}
 		onclick={(event) => followProject(event, project)}
-		class="row group card"
+		class="row group project"
 		class:kb-active={active}
 		rel={external ? 'noopener' : undefined}
 	>
@@ -102,7 +102,7 @@
 		href={project.href}
 		onclick={(event) => followProject(event, project)}
 		use:tilt
-		class="tile group card"
+		class="tile group project"
 		class:kb-active={active}
 		rel={external ? 'noopener' : undefined}
 	>
@@ -145,7 +145,7 @@
 {/if}
 
 <style>
-	.card {
+	.project {
 		position: relative;
 		overflow: hidden;
 		display: block;
@@ -158,7 +158,7 @@
 			box-shadow 150ms ease,
 			transform 150ms ease;
 	}
-	.card::before {
+	.project::before {
 		content: '';
 		position: absolute;
 		inset: 0;
@@ -171,9 +171,9 @@
 		transition: opacity 180ms ease;
 		pointer-events: none;
 	}
-	.card:hover::before,
-	.card:focus-visible::before,
-	.card:global([data-tilt])::before {
+	.project:hover::before,
+	.project:focus-visible::before,
+	.project:global([data-tilt])::before {
 		opacity: 1;
 	}
 	.tile {
@@ -186,17 +186,17 @@
 		gap: 0.75rem;
 		padding: 0.75rem 1rem;
 	}
-	.card:not(:global([data-tilt])):hover,
-	.card:not(:global([data-tilt])):focus-visible {
+	.project:not(:global([data-tilt])):hover,
+	.project:not(:global([data-tilt])):focus-visible {
 		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
 		box-shadow: 0 12px 36px #0002;
 		transform: translateY(-2px);
 	}
-	.card:global([data-tilt]) {
+	.project:global([data-tilt]) {
 		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
 		box-shadow: 0 16px 44px #0003;
 	}
-	.card :global(.card-arrow) {
+	.project :global(.card-arrow) {
 		margin-left: auto;
 		width: 1.125rem;
 		height: 1.125rem;
@@ -210,7 +210,7 @@
 		color: var(--accent);
 		transform: translateX(2px);
 	}
-	.card.kb-active {
+	.project.kb-active {
 		border-color: var(--accent);
 		box-shadow:
 			0 0 0 3px var(--ring),
@@ -244,17 +244,17 @@
 		.hl {
 			animation: none;
 		}
-		.card.kb-active {
+		.project.kb-active {
 			animation: none;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.card,
-		.card::before,
-		.card :global(.card-arrow) {
+		.project,
+		.project::before,
+		.project :global(.card-arrow) {
 			transition: none;
 		}
-		.card:hover {
+		.project:hover {
 			transform: none;
 		}
 	}

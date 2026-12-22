@@ -6,7 +6,7 @@
  * through page data and uses the helpers in `docsMeta.ts`.
  */
 import type { Lang } from './projects.js';
-import { docMeta, parseFrontmatter, sortDocs, type DocMeta } from './docsMeta.js';
+import { docMeta, parseFrontmatter, readingMinutes, sortDocs, type DocMeta } from './docsMeta.js';
 
 export type { DocMeta } from './docsMeta.js';
 
@@ -37,11 +37,12 @@ export const DOC_SOURCES: Record<Lang, Record<string, string>> = {
 export const DOCS: DocMeta[] = sortDocs(
 	Object.keys(DOC_SOURCES.de)
 		.filter((slug) => slug in DOC_SOURCES.en)
-		.map((slug) =>
-			docMeta(
-				slug,
-				parseFrontmatter(DOC_SOURCES.de[slug]).data,
-				parseFrontmatter(DOC_SOURCES.en[slug]).data
-			)
-		)
+		.map((slug) => {
+			const de = parseFrontmatter(DOC_SOURCES.de[slug]);
+			const en = parseFrontmatter(DOC_SOURCES.en[slug]);
+			return docMeta(slug, de.data, en.data, {
+				de: readingMinutes(de.body),
+				en: readingMinutes(en.body)
+			});
+		})
 );

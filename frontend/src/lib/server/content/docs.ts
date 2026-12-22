@@ -14,6 +14,7 @@ import { imageSize } from './imageSize.js';
 import { parseFrontmatter } from '../../docsMeta.js';
 import { m } from '../../paraglide/messages.js';
 import type { Lang } from '../../projects.js';
+import type { DocPart } from '../../docsSearch.js';
 
 // Only the languages the docs use, so the build stays small. Pages are prerendered, so
 // highlighting happens once at build time and ships no script.
@@ -188,6 +189,50 @@ export function loadDocs(slug: string): Record<Lang, Doc> | undefined {
 	const de = loadDoc(slug, 'de');
 	const en = loadDoc(slug, 'en');
 	return de && en ? { de, en } : undefined;
+}
+
+const ENTITIES: Record<string, string> = {
+	'&amp;': '&',
+	'&lt;': '<',
+	'&gt;': '>',
+	'&quot;': '"',
+	'&#39;': "'"
+};
+
+/** The words of rendered HTML, without tags. */
+const words = (html: string) =>
+	html
+		.replace(/<a class="heading-anchor"[\s\S]*?<\/a>/g, '')
+		.replace(/<\/t[dh]>/g, ' · ')
+		// Words of neighbouring blocks must not grow together; words inside a line must not
+		// be torn apart ("<strong>Tags</strong>.").
+		.replace(/<\/?(?:p|li|ul|ol|h\d|t[dhr]|div|pre|aside|figure|figcaption|br)\b[^>]*>/g, ' ')
+		.replace(/<[^>]+>/g, '')
+		.replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity])
+		.replace(/\s+/g, ' ')
+		.trim();
+
+/** Every guide cut at its headings, as plain text for the search. */
+export function docParts(lang: Lang): DocPart[] {
+	return DOCS.flatMap(({ slug }) => {
+		const doc = loadDoc(slug, lang);
+		if (!doc) return [];
+		// The source of a flowchart is no text for readers.
+		const html = doc.html.replace(/<pre class="diagram"[\s\S]*?<\/pre>/g, '');
+		const parts = html.split(/(?=<h[23] id=")/).map((piece) => {
+			const heading = piece.match(/^<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/);
+			return heading
+				? {
+						slug,
+						id: heading[1],
+						title: words(heading[2]),
+						text: words(piece.slice(heading[0].length))
+					}
+				: { slug, id: '', title: doc.title, text: words(piece) };
+		});
+		// A heading that only groups the ones below it has nothing to read.
+		return parts.filter((part) => part.text);
+	});
 }
 
 /** The page list for navigation, without any page bodies. */
