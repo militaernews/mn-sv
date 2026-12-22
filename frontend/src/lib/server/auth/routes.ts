@@ -15,6 +15,7 @@ export interface RouteRule {
 export const ROUTE_RULES: readonly RouteRule[] = [
 	// The paid apps.
 	{ prefix: '/geo', right: 'apps' },
+	{ prefix: '/api/geo', right: 'apps' },
 	{ prefix: '/viz', right: 'apps' },
 	{ prefix: '/chart', right: 'apps' },
 	{ prefix: '/socmed', right: 'apps' },
@@ -27,6 +28,10 @@ export const ROUTE_RULES: readonly RouteRule[] = [
 	{ prefix: '/viz/api', right: null },
 	{ prefix: '/viz/api/search', right: 'apps' },
 	{ prefix: '/viz/api/history', right: 'history' },
+
+	// The OSINT workspace itself is local-first and public; only the capture
+	// endpoint fetches pages on our behalf, so only it needs the apps right.
+	{ prefix: '/api/osint2', right: 'apps' },
 
 	// Newsmix keeps its avatars and public stats reachable without a pass.
 	{ prefix: '/newsmix/api/avatar', right: null },
