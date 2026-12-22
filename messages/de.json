@@ -2343,5 +2343,6 @@
 	"socmedPreviewExample": "Zum Beispiel öffnet sich das",
 	"socmedUses": "Suchen: {count}",
 	"socmedGapRadius": "Umkreis",
-	"socmedGoneRebuilt": "{service} hat seine Seiten umgebaut{when}. Das Skript findet dort nicht mehr, was es braucht."
+	"socmedGoneRebuilt": "{service} hat seine Seiten umgebaut{when}. Das Skript findet dort nicht mehr, was es braucht.",
+	"chNewFromTable": "Neues Diagramm mit {rows} Zeilen. Das bisherige findest du unter Meine Diagramme."
 }

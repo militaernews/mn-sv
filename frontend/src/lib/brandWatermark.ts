@@ -101,8 +101,18 @@ export function isChartWatermark(raw: unknown): raw is ChartWatermark {
 	);
 }
 
-/** The outlined wordmark (viewBox 0 0 320 64) in the given two colours. */
-export function wordmarkSvg(colours: [string, string] = [WORDMARK_GREEN, WORDMARK_WHITE]): string {
+/** The empty edge around the letters, and the frame that cuts it off. */
+const WORDMARK_FRAME = { loose: [0, 0, 320, 64], tight: [6, 14, 238, 33] } as const;
+type Frame = keyof typeof WORDMARK_FRAME;
+
+/**
+ * The outlined wordmark in the given two colours. `loose` (320 × 64) keeps the empty edge
+ * around the letters; `tight` ends at the letters, so it lines up with text beside it.
+ */
+export function wordmarkSvg(
+	colours: [string, string] = [WORDMARK_GREEN, WORDMARK_WHITE],
+	frame: Frame = 'loose'
+): string {
 	const [first, second] = colours.map((colour) => (HEX.test(colour) ? colour : WORDMARK_WHITE));
 	// Each path carries exactly one of the two source fills; swap it in one step so a
 	// colour chosen for the first half can never be picked up by the second swap.
@@ -111,16 +121,18 @@ export function wordmarkSvg(colours: [string, string] = [WORDMARK_GREEN, WORDMAR
 			fill.toLowerCase() === WORDMARK_GREEN ? `fill="${first}"` : `fill="${second}"`
 		)
 	).join('');
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" width="320" height="64">${paths}</svg>`;
+	const box = WORDMARK_FRAME[frame];
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${box[2]}" height="${box[3]}">${paths}</svg>`;
 }
 
 /** An `<img>`-ready source for a watermark asset, or null for `none`. */
-export function watermarkSrc(asset: WatermarkAsset): string | null {
+export function watermarkSrc(asset: WatermarkAsset, frame: Frame = 'loose'): string | null {
 	if (asset === 'none') return null;
 	if (asset === 'logo') return LOGO_SRC;
-	const svg = wordmarkSvg(WORDMARK_COLOURS[asset]);
+	const svg = wordmarkSvg(WORDMARK_COLOURS[asset], frame);
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 /** Width/height ratio of each asset, for layout. */
-export const watermarkAspect = (asset: WatermarkAsset) => (asset === 'logo' ? 1 : 5);
+export const watermarkAspect = (asset: WatermarkAsset, frame: Frame = 'loose') =>
+	asset === 'logo' ? 1 : WORDMARK_FRAME[frame][2] / WORDMARK_FRAME[frame][3];

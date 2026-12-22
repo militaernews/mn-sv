@@ -2343,5 +2343,6 @@
 	"socmedPreviewExample": "For example, this is what opens",
 	"socmedUses": "Searches: {count}",
 	"socmedGapRadius": "Radius",
-	"socmedGoneRebuilt": "{service} has rebuilt its pages{when}. The script no longer finds what it reads there."
+	"socmedGoneRebuilt": "{service} has rebuilt its pages{when}. The script no longer finds what it reads there.",
+	"chNewFromTable": "New chart with {rows} rows. The previous one is under My charts."
 }
