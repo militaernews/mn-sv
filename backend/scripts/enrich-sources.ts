@@ -88,7 +88,9 @@ interface Row {
 	post_languages: string | null;
 }
 
-const rows: Row[] = applyDir ? [] : await sql`
+const rows: Row[] = applyDir
+	? []
+	: await sql`
 	select s.channel_id, s.username, s.channel_name, s.display_name, s.bias, s.description,
 		s.language, s.reliability, s.category, s.official,
 		a.factuality, a.category as analysis_category, a.official as analysis_official, a.languages,
@@ -102,17 +104,23 @@ const rows: Row[] = applyDir ? [] : await sql`
 			where language is not null group by 1 order by 2 desc limit 3) l) as post_languages
 	from sources s
 	left join mn_channel_analysis a on a.channel_id = s.channel_id
-	${people ? sql`where s.category = 'public_figure'` : sql`where s.reliability is null
+	${
+		people
+			? sql`where s.category = 'public_figure'`
+			: sql`where s.reliability is null
 		or coalesce(s.description, '') = ''
 		or coalesce(s.display_name, '') = ''
 		or s.category is null
 		or s.official is null
 		or a.factuality is null
-		or (a.languages is null and exists (select 1 from mn_post_text where channel_id = s.channel_id))`}
+		or (a.languages is null and exists (select 1 from mn_post_text where channel_id = s.channel_id))`
+	}
 	order by s.is_active desc, s.channel_id
 	limit ${limit}`;
 
-console.log(`${rows.length} source(s) to enrich (limit ${limit}, model ${model}${dryRun ? ', dry run' : ''})`);
+console.log(
+	`${rows.length} source(s) to enrich (limit ${limit}, model ${model}${dryRun ? ', dry run' : ''})`
+);
 
 // ── Prompt ────────────────────────────────────────────────────────────────
 

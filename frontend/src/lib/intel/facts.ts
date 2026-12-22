@@ -28,34 +28,19 @@ export interface Fact {
 /** How a fact is written in the UI. */
 export type FactFormat = 'count' | 'money' | 'percent' | 'years' | 'index';
 
-export const FACT_META: Record<FactKey, { labelKey: string; format: FactFormat }> = {
-	population: { labelKey: 'intelFactPopulation', format: 'count' },
-	gdpPerCapita: { labelKey: 'intelFactGdpPerCapita', format: 'money' },
-	militaryBurden: { labelKey: 'intelFactMilitaryBurden', format: 'percent' },
-	armedForces: { labelKey: 'intelFactArmedForces', format: 'count' },
-	inflation: { labelKey: 'intelFactInflation', format: 'percent' },
-	unemployment: { labelKey: 'intelFactUnemployment', format: 'percent' },
-	debt: { labelKey: 'intelFactDebt', format: 'percent' },
-	trade: { labelKey: 'intelFactTrade', format: 'percent' },
-	gini: { labelKey: 'intelFactGini', format: 'index' },
-	urban: { labelKey: 'intelFactUrban', format: 'percent' },
-	lifeExpectancy: { labelKey: 'intelFactLifeExpectancy', format: 'years' }
+export const FACT_META: Record<FactKey, { format: FactFormat }> = {
+	population: { format: 'count' },
+	gdpPerCapita: { format: 'money' },
+	militaryBurden: { format: 'percent' },
+	armedForces: { format: 'count' },
+	inflation: { format: 'percent' },
+	unemployment: { format: 'percent' },
+	debt: { format: 'percent' },
+	trade: { format: 'percent' },
+	gini: { format: 'index' },
+	urban: { format: 'percent' },
+	lifeExpectancy: { format: 'years' }
 };
-
-/** The order facts are listed in. */
-export const FACT_ORDER: FactKey[] = [
-	'population',
-	'gdpPerCapita',
-	'militaryBurden',
-	'armedForces',
-	'inflation',
-	'unemployment',
-	'debt',
-	'trade',
-	'gini',
-	'urban',
-	'lifeExpectancy'
-];
 
 /** Country ISO2 -> fact. Countries without a World Bank value are simply absent. */
 export const COUNTRY_FACTS: Record<string, Partial<Record<FactKey, Fact>>> = {
@@ -536,12 +521,6 @@ export const COUNTRY_FACTS: Record<string, Partial<Record<FactKey, Fact>>> = {
 		lifeExpectancy: { value: 78.89, year: '2024' }
 	}
 };
-
-/** The facts recorded for one country, in display order. */
-export function factsOf(region: string): { key: FactKey; fact: Fact }[] {
-	const entry = COUNTRY_FACTS[region.toUpperCase()] ?? {};
-	return FACT_ORDER.filter((key) => entry[key] != null).map((key) => ({ key, fact: entry[key]! }));
-}
 
 /** One fact as the reader sees it, in the page's locale. */
 export function formatFact(value: number, format: FactFormat, locale: string): string {

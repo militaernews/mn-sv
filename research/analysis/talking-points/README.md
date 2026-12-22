@@ -11,8 +11,7 @@ Two production corpora on the deployment host, read-only:
   2015-2026. The study exports the 52 channels listed in `panel.tsv` from
   24 February 2022 onward.
 - **MNChat** (`ptb-mn-db`, table `message_archive`): the community chat of the
-  MilitärNews ecosystem, 89,522 text messages from 9 September to 21 December
-  2026.
+  MilitärNews ecosystem, 89,522 text messages from 9 September to 21 December 2026.
 
 No credentials are stored here. Exports go to `~/.cache/mn-tp/` and are not
 committed; the repository keeps only aggregates, tables, the lexicon, the
@@ -22,13 +21,13 @@ codebook and the coding outputs.
 
 `panel.tsv` lists the 52 channels, their camp and role. Camps:
 
-| Camp | Meaning |
-|---|---|
-| `RU_OFFICIAL` | Russian state, ministries and state-aligned media |
-| `RU_FRONTIER` | Russian-aligned war correspondents, milbloggers, occupied-city channels |
+| Camp          | Meaning                                                                          |
+| ------------- | -------------------------------------------------------------------------------- |
+| `RU_OFFICIAL` | Russian state, ministries and state-aligned media                                |
+| `RU_FRONTIER` | Russian-aligned war correspondents, milbloggers, occupied-city channels          |
 | `UA_OFFICIAL` | Ukrainian general staff, air force, presidency, state agency, public broadcaster |
-| `UA_MEDIA` | Ukrainian national, local and military media plus OSINT |
-| `RU_INDEP` | Independent Russian outlets (ASTRA, The Insider, Mediazona, Current Time) |
+| `UA_MEDIA`    | Ukrainian national, local and military media plus OSINT                          |
+| `RU_INDEP`    | Independent Russian outlets (ASTRA, The Insider, Mediazona, Current Time)        |
 
 Orientation is assigned from affiliation, not from content.
 

@@ -1,748 +1,823 @@
 <script lang="ts">
-	// Svelte Components
-	import Sidebar from '#lib/geo/components/Sidebar.svelte';
-	import EditorModal from '#lib/geo/components/EditorModal.svelte';
-	import MapContainer from '#lib/geo/components/MapContainer.svelte';
-	import MapModal from '#lib/geo/components/MapModal.svelte';
-	import StreetView from '#lib/geo/components/StreetView.svelte';
-	import InfrastructureSearch from '#lib/geo/components/InfrastructureSearch.svelte';
-	import Ruler from '#lib/geo/components/Ruler.svelte';
-	import GeolocalizationPanel from '#lib/geo/components/GeolocalizationPanel.svelte';
-	import LayersPanel from '#lib/geo/components/LayersPanel.svelte';
-	import IconFluentMap24Regular from '~icons/lucide/map';
-	import IconInfo from '~icons/lucide/info';
-	import BottomSheet from '#lib/geo/components/BottomSheet.svelte';
-	import type { Circle } from '#lib/geo/Circle';
+	/** Geo: draw on a map, find out where a photo was taken and turn the map into a picture. */
+	import { onMount, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { m } from '#lib/paraglide/messages.js';
+	import SeoHead from '#lib/SeoHead.svelte';
+	import { isTyping, modKey, pageKey, shortcuts } from '#lib/shortcuts.svelte.js';
+	import { toasts } from '#lib/toast.svelte.js';
+	import IconHide from '~icons/lucide/chevron-right';
+	import IconShow from '~icons/lucide/chevron-left';
+	import { discard, takePlaces } from './actions.js';
+	import Beside from './Beside.svelte';
+	import { fromDrawLink } from './board.js';
+	import FindPanel from './FindPanel.svelte';
+	import HintBar from './HintBar.svelte';
+	import LayersPanel from './LayersPanel.svelte';
+	import { live } from './live.svelte.js';
+	import MapButtons from './MapButtons.svelte';
+	import { maps } from './maps.svelte.js';
+	import MapView from './MapView.svelte';
+	import PanelTabs from './PanelTabs.svelte';
+	import { photo } from './photo.svelte.js';
+	import PictureFrame from './PictureFrame.svelte';
+	import PicturePanel from './PicturePanel.svelte';
+	import PlaceSearch from './PlaceSearch.svelte';
+	import PointsPanel from './PointsPanel.svelte';
+	import QuickBar from './QuickBar.svelte';
+	import { decodeMap } from './share.js';
+	import { stage, type Tool } from './stage.svelte.js';
+	import StatusChip from './StatusChip.svelte';
+	import ToolStrip from './ToolStrip.svelte';
 
-	// Svelte Stores and Utilities
-	import { writable, derived } from 'svelte/store';
-	import { applyExportFonts, ensureExportFonts } from '#lib/exportFonts.js';
-	import { createPersistentState } from '#lib/geo/utils/storeutils';
-	import { defaultMapSources } from '#lib/geo/defaults';
+	/* ---------- Start ---------- */
 
-	let isMobile = $state(false);
-	let isPortrait = $state(false);
-	let showInfo = $state(false);
-	let mapElement = $state<HTMLDivElement | null>(null);
+	/** The view to start with is known, so the map can be made. */
+	let ready = $state(false);
+	/** Nothing says where to look yet: show everything that is on the map. */
+	let showAll = false;
 
-	$effect(() => {
-		const checkViewport = () => {
-			isMobile = window.innerWidth < 768;
-			isPortrait = window.matchMedia('(orientation: portrait)').matches;
-		};
-
-		checkViewport();
-		window.addEventListener('resize', checkViewport);
-
+	onMount(() => {
+		maps.load();
+		const known = stage.recall();
+		showAll = !known && maps.doc.items.length > 0;
+		// On phones the panel covers half the map, so only a newcomer finds it open.
+		if (!wide) stage.panel = !known && !maps.doc.items.length;
+		openLink().finally(() => (ready = true));
+		const flush = () => maps.flush();
+		window.addEventListener('pagehide', flush);
 		return () => {
-			window.removeEventListener('resize', checkViewport);
+			window.removeEventListener('pagehide', flush);
+			maps.flush();
+			live.stop();
+			photo.close();
+			stage.leave();
 		};
 	});
 
-	// --- Initial State Definitions ---
-	const [initialDisplayLegend, saveDisplayLegend] = createPersistentState('displayLegend', true);
-	let displayLegend = $state(initialDisplayLegend);
-
-	const [initialMapSources, saveMapSources] = createPersistentState(
-		'customMapSources',
-		defaultMapSources
-	);
-	let mapSources = $state(initialMapSources);
-
-	const defaultMapIndex = Math.max(
-		0,
-		defaultMapSources.findIndex((source) => source.name === 'OpenStreetMap')
-	);
-	const [initialSelectedMapIndex, saveSelectedMapIndex] = createPersistentState(
-		'selectedMapIndex',
-		defaultMapIndex,
-		String,
-		Number
-	);
-	let selectedMapIndex = $state(initialSelectedMapIndex);
-
-	const [initialCircles, saveCircles] = createPersistentState<Circle[]>('mapCircles', []);
-	const circles = writable<Circle[]>(initialCircles);
-
-	const [initialLegendTexts, saveLegendTexts] = createPersistentState(
-		'mapLegendTexts',
-		new Map<number, string>(),
-		(map) => JSON.stringify(Object.fromEntries(map)),
-		(json) => new Map(Object.entries(JSON.parse(json)))
-	);
-	const legendTexts = writable(initialLegendTexts);
-
-	const [initialNextId, saveNextId] = createPersistentState('nextCircleId', 1, String, Number);
-	let nextId = $state(initialNextId);
-
-	// --- Reactive State ($state, $derived) ---
-	let isAddingCircle = $state(false);
-	let showMapModal = $state(false);
-	let newMapName = $state('');
-	let newMapUrl = $state('');
-	let isCapturingScreenshot = $state(false);
-	let editingCircle = $state<Circle | null>(null);
-
-	// New feature states
-	let useLeaflet = $state(false);
-	let showStreetView = $state(false);
-	let streetViewLat = $state(0);
-	let streetViewLng = $state(0);
-	let measureMode = $state<'distance' | 'area' | 'none'>('none');
-	let measureValue = $state(0);
-	let showInfraSearch = $state(false);
-	let searchResults = $state<any[]>([]);
-	let showStreetViewPlaces = $state(false);
-	let showGeolocalization = $state(false);
-	let show3D = $state(false);
-	let uncheckedOnly = $state(false);
-	let showLayers = $state(false);
-	let geoToolTab = $state<'image-overlay' | 'sun' | 'ai'>('image-overlay');
-
-	function openSunTool() {
-		geoToolTab = 'sun';
-		showGeolocalization = true;
+	/** A shared map opens as a new one; the reader's own stay in the list. */
+	async function openLink() {
+		const code = location.hash.startsWith('#m=') ? location.hash.slice(3) : '';
+		const draw = page.url.searchParams.get('draw');
+		if (!code && !draw) return;
+		const shared = code ? await decodeMap(code) : fromDrawLink(draw!);
+		if (shared) {
+			const isNew = maps.receive(shared.board);
+			if (shared.view) stage.start = shared.view;
+			else showAll = true;
+			if (isNew) toasts.show(m.geoLinkOpened(), { tone: 'info' });
+		} else toasts.show(m.geoLinkBad(), { tone: 'error' });
+		const url = new URL(location.href);
+		url.hash = '';
+		url.searchParams.delete('draw');
+		void goto(url, { state: page.state, shallow: true, replace: true });
 	}
-
-	function openAiTool() {
-		geoToolTab = 'ai';
-		showGeolocalization = true;
-	}
-
-	/** Drop an AI candidate on the map: a marker with its name and the map centred there.
-	 * Coordinates only mean something on the geographic map, so it is switched on. */
-	function locateFromAi(target: { lat: number; lng: number; place: string; confidence: number }) {
-		mapLat = target.lat;
-		mapLng = target.lng;
-		mapZoom = Math.round(4 + target.confidence * 10);
-		useLeaflet = true;
-		const marker: Circle = {
-			id: nextId,
-			x: 0,
-			y: 0,
-			lat: target.lat,
-			lng: target.lng,
-			text: target.place,
-			symbol: String(Math.round(target.confidence * 100)),
-			colorIndex: 0,
-			rectExpandLeft: false,
-			useDottedBorder: false,
-			markerMode: 'leaflet'
-		};
-		nextId += 1;
-		circles.update((list) => [...list, marker]);
-	}
-
-	// Central map state for synchronization
-	let mapLat = $state(48.8827);
-	let mapLng = $state(37.9248);
-	let mapZoom = $state(13);
-
-	interface DrawShape {
-		type: 'marker' | 'circle' | 'polyline' | 'polygon';
-		lat?: number;
-		lng?: number;
-		radius?: number;
-		points?: [number, number][];
-		label?: string;
-		color?: string;
-	}
-	let drawnShapes = $state<DrawShape[]>([]);
 
 	$effect(() => {
-		if (typeof window === 'undefined') return;
-		const raw = new URLSearchParams(window.location.search).get('draw');
-		if (!raw) return;
-		try {
-			const base64 = raw.replace(/-/g, '+').replace(/_/g, '/');
-			const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
-			const data = JSON.parse(new TextDecoder().decode(bytes)) as {
-				center?: { lat: number; lng: number };
-				zoom?: number;
-				shapes?: DrawShape[];
+		if (!ready) return;
+		void [stage.camera, stage.base, stage.format, stage.panel, stage.picture];
+		const timer = setTimeout(() => stage.remember(), 400);
+		return () => clearTimeout(timer);
+	});
+
+	const heat = $derived(live.showsHeat);
+	$effect(() => {
+		void stage.camera;
+		if (!heat) return;
+		const timer = setTimeout(() => live.loadHeat(), 350);
+		return () => clearTimeout(timer);
+	});
+
+	/* ---------- Layout ---------- */
+
+	let w = $state(0);
+	let h = $state(0);
+	let topHeight = $state(0);
+	let footHeight = $state(0);
+	/** The same limits as in the styles below. */
+	const wide = $derived(w >= 640);
+	const low = $derived(h < 512);
+	const side = $derived(w >= 1000 ? 368 : 320);
+
+	let full = $state(false);
+	/** Height of the sheet while a finger moves it. */
+	let pulled = $state<number | null>(null);
+	const tallest = $derived(Math.max(200, h - footHeight - 8));
+	const sheet = $derived(
+		pulled ?? (!stage.panel ? 0 : full ? tallest : Math.min(tallest, Math.round(h * 0.5)))
+	);
+	const framing = $derived(stage.panel && stage.tab === 'picture');
+
+	$effect(() => {
+		if (!w || !h) return;
+		const top = !wide && framing ? 8 : topHeight + 20;
+		if (wide) {
+			const left = low ? 12 : 70;
+			const right = (stage.panel ? side : 0) + 66;
+			stage.free = {
+				x: left,
+				y: top,
+				w: Math.max(80, w - left - right),
+				h: Math.max(80, h - top - 52)
 			};
-			drawnShapes = data.shapes ?? [];
-			if (data.center) {
-				mapLat = data.center.lat;
-				mapLng = data.center.lng;
-			}
-			if (data.zoom) mapZoom = data.zoom;
-		} catch (error) {
-			console.error('Could not read shared drawing:', error);
+			return;
 		}
+		// While the sheet is dragged the map stays where it is.
+		if (pulled !== null) return;
+		const below = footHeight + (stage.panel ? Math.min(sheet, Math.round(h * 0.5)) : 0) + 8;
+		stage.free = { x: 8, y: top, w: w - 16, h: Math.max(80, h - top - below) };
 	});
 
-	// Portrait (and narrow screens) keep the map full-width: menus and info open via FAB sheets.
-	const useFab = $derived(isPortrait || isMobile);
+	let grip: { y: number; from: number; moved: boolean } | null = null;
+	function pull(event: PointerEvent) {
+		(event.currentTarget as Element).setPointerCapture(event.pointerId);
+		grip = { y: event.clientY, from: sheet, moved: false };
+	}
+	function pulling(event: PointerEvent) {
+		if (!grip) return;
+		const way = grip.y - event.clientY;
+		if (Math.abs(way) > 5) grip.moved = true;
+		if (grip.moved) pulled = Math.max(0, Math.min(tallest, grip.from + way));
+	}
+	function letGo() {
+		if (!grip) return;
+		if (grip.moved && pulled !== null) {
+			const half = h * 0.5;
+			if (pulled < half * 0.6) stage.panel = false;
+			full = pulled > (half + tallest) / 2;
+		} else full = !full;
+		pulled = null;
+		grip = null;
+	}
 
-	const currentMapUrl = $derived(mapSources[selectedMapIndex]?.url || '');
+	/** Once opened, the tools for finding stay: what they draw belongs to the map. */
+	let finding = $state(false);
+	$effect(() => {
+		if (stage.tab === 'find') finding = true;
+	});
+	let body = $state<HTMLElement>();
+	$effect(() => {
+		void stage.tab;
+		body?.scrollTo(0, 0);
+	});
 
-	const checkedSpots = $derived($circles.filter((circle) => circle.isChecked).length);
-	const visibleCircles = $derived(
-		uncheckedOnly ? $circles.filter((circle) => !circle.isChecked) : $circles
+	/** An item picked on the map opens in the list, unless another panel is being used. */
+	$effect(() => {
+		const { selected } = stage;
+		untrack(() => {
+			if (!selected || !wide || !stage.panel) return;
+			if (stage.tab === 'layers' || (stage.tab === 'find' && !stage.finder)) stage.tab = 'points';
+		});
+	});
+	/** On phones there is no room for a sheet and something next to the map. */
+	$effect(() => {
+		if (stage.beside) untrack(() => !wide && (stage.panel = false));
+	});
+
+	let frame = $state<PictureFrame>();
+
+	/* ---------- Keys, files and pasted places ---------- */
+
+	const TOOL_KEYS: Record<string, Tool> = {
+		v: 'select',
+		p: 'point',
+		l: 'line',
+		a: 'arrow',
+		f: 'area',
+		c: 'circle'
+	};
+	$effect(() =>
+		shortcuts.register([
+			{ keys: ['P'], label: m.geoToolPoint },
+			{ keys: ['L'], label: m.geoToolLine },
+			{ keys: ['A'], label: m.geoToolArrow },
+			{ keys: ['F'], label: m.geoToolArea },
+			{ keys: ['C'], label: m.geoToolCircle },
+			{ keys: ['V'], label: m.geoToolSelect },
+			{ keys: ['Enter'], label: m.geoDone },
+			{ keys: ['Esc'], label: m.geoCancel },
+			{ keys: ['Del'], label: m.geoDelete },
+			{ keys: [modKey(), 'Z'], label: m.toastUndo }
+		])
 	);
 
-	const usedColors = derived(circles, ($circles) => {
-		return new Set($circles.map((c) => c.colorIndex));
-	});
-
-	const activeLegendEntries = derived([usedColors, legendTexts], ([$usedColors, $legendTexts]) => {
-		return Array.from($legendTexts.entries()).filter(([colorIndex]) => $usedColors.has(colorIndex));
-	});
-
-	// --- Side Effects ($effect and Store Subscriptions) ---
-	$effect(() => {
-		saveDisplayLegend(displayLegend);
-	});
-
-	$effect(() => {
-		saveMapSources(mapSources);
-	});
-
-	$effect(() => {
-		saveSelectedMapIndex(selectedMapIndex);
-	});
-
-	$effect(() => {
-		const unsubscribe = circles.subscribe((value) => {
-			saveCircles(value);
-		});
-		return unsubscribe;
-	});
-
-	$effect(() => {
-		const unsubscribe = legendTexts.subscribe((value) => {
-			saveLegendTexts(value);
-		});
-		return unsubscribe;
-	});
-
-	$effect(() => {
-		saveNextId(nextId);
-	});
-
-	// --- Event Handlers ---
-	function toggleMeasure(mode: 'distance' | 'area' | 'none') {
-		measureMode = mode;
-		measureValue = 0;
-	}
-
-	function toggleChecked(circle: Circle) {
-		circles.update((list) =>
-			list.map((item) => (item.id === circle.id ? { ...item, isChecked: !item.isChecked } : item))
-		);
-	}
-
-	async function runInfraSearch(type: string, query: string) {
-		const around = `around:5000,${mapLat},${mapLng}`;
-		const filter =
-			type === 'power'
-				? '[power=line]'
-				: type === 'bridge'
-					? '[bridge]'
-					: type === 'tree'
-						? '[natural=tree]'
-						: '[barrier=fence]';
-		const name = query.replace(/["\\]/g, '');
-		const overpass = `[out:json][timeout:25];nwr(${around})${filter}["name"~"${name}",i];out center 30;`;
-		try {
-			const response = await fetch(
-				`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(overpass)}`
-			);
-			if (!response.ok) return;
-			const data = await response.json();
-			const found: Circle[] = (data.elements ?? [])
-				.map((element: any, index: number) => ({
-					id: nextId + index,
-					x: 0,
-					y: 0,
-					lat: element.lat ?? element.center?.lat,
-					lng: element.lon ?? element.center?.lon,
-					text: element.tags?.name ?? type,
-					colorIndex: 0,
-					rectExpandLeft: false,
-					useDottedBorder: false,
-					markerMode: 'leaflet' as const
-				}))
-				.filter(
-					(circle: Circle) => typeof circle.lat === 'number' && typeof circle.lng === 'number'
-				);
-			if (found.length) {
-				nextId += found.length;
-				circles.update((list) => [...list, ...found]);
-			}
-		} catch (error) {
-			console.error('Overpass search failed:', error);
+	function onkeydown(event: KeyboardEvent) {
+		if ((event.metaKey || event.ctrlKey) && !event.altKey && !isTyping(event.target)) {
+			const key = event.key.toLowerCase();
+			if (key !== 'z' && key !== 'y') return;
+			event.preventDefault();
+			if (key === 'y' || event.shiftKey) maps.redo();
+			else maps.undo();
+			return;
 		}
+		const key = pageKey(event);
+		if (!key) return;
+		const onButton = (event.target as HTMLElement).closest?.('button, a, summary');
+		if (key in TOOL_KEYS) stage.take(TOOL_KEYS[key]);
+		else if (key === 'escape') {
+			if (stage.cancel()) event.preventDefault();
+		} else if (key === 'enter' && !onButton && stage.draft.length) stage.finish();
+		else if (key === 'backspace' && stage.draft.length) stage.draft = stage.draft.slice(0, -1);
+		else if ((key === 'delete' || key === 'backspace') && stage.item) discard(stage.item.id);
 	}
 
-	function switchMapByIndex(index: number) {
-		selectedMapIndex = index;
+	let dropping = $state(false);
+	async function open(file: File | undefined) {
+		if (!file) return;
+		if (/^(image|video)\//.test(file.type)) {
+			stage.tab = 'find';
+			stage.finder = 'photo';
+			stage.panel = true;
+			if (file.type.startsWith('image/') && !(await photo.open(file, file.name)))
+				toasts.show(m.geoPhotoBad(), { tone: 'error' });
+		} else if (!takePlaces(await file.text())) toasts.show(m.geoNoPlaces(), { tone: 'error' });
 	}
-
-	function addCircle() {
-		isAddingCircle = true;
-		editingCircle = {
-			id: nextId,
-			x: 0,
-			y: 0,
-			rectExpandLeft: false,
-			useDottedBorder: false,
-			lat: mapLat,
-			lng: mapLng,
-			text: '',
-			symbol: 'X',
-			colorIndex: 0,
-			color: '#ffcc00'
-		};
-		nextId++;
-	}
-
-	function removeCircle(id: number) {
-		circles.update((circs) => circs.filter((c) => c.id !== id));
-	}
-
-	async function captureScreenshot() {
-		if (!mapElement) return;
-
-		isCapturingScreenshot = true;
-		try {
-			await ensureExportFonts();
-			const { default: html2canvas } = await import('html2canvas-pro');
-			const canvas = await html2canvas(mapElement, {
-				backgroundColor: '#06142a',
-				scale: 2,
-				useCORS: true,
-				allowTaint: true,
-				onclone: (doc: Document) => {
-					const root = doc.querySelector('[data-export-map]') as HTMLElement | null;
-					if (root) root.style.borderRadius = '0';
-					root?.querySelectorAll('*').forEach((el) => {
-						(el as HTMLElement).style.borderRadius = '0';
-					});
-					applyExportFonts(root);
-				}
-			});
-
-			const link = document.createElement('a');
-			link.href = canvas.toDataURL('image/png');
-			link.download = `map-screenshot-${Date.now()}.png`;
-			link.click();
-		} catch (error) {
-			console.error('Screenshot failed:', error);
-		} finally {
-			isCapturingScreenshot = false;
+	function onpaste(event: ClipboardEvent) {
+		if (isTyping(event.target)) return;
+		const [file] = event.clipboardData?.files ?? [];
+		if (file) {
+			// The photo tool takes pictures itself while it is open.
+			if (!(stage.finder === 'photo' || stage.finder === 'ai')) void open(file);
+			return;
 		}
-	}
-
-	function saveEditor() {
-		if (!editingCircle) return;
-
-		if (isAddingCircle) {
-			circles.update((circs) => [...circs, editingCircle!]);
-		} else {
-			circles.update((circs) =>
-				circs.map((c) => (c.id === editingCircle!.id ? editingCircle! : c))
-			);
-		}
-
-		const current = editingCircle!;
-		const colorIndex = current.colorIndex || 0;
-		legendTexts.update((map) => {
-			const newMap = new Map(map);
-			newMap.set(colorIndex, current.text);
-			return newMap;
-		});
-
-		isAddingCircle = false;
-		editingCircle = null;
-	}
-
-	function openEditor(circle: Circle) {
-		editingCircle = { ...circle };
-	}
-
-	function cancelEditor() {
-		editingCircle = null;
-		isAddingCircle = false;
-	}
-
-	function selectColor(colorIndex: number) {
-		if (editingCircle) {
-			editingCircle.colorIndex = colorIndex;
-		}
-	}
-
-	function handleCirclesUpdate(updatedCircles: Circle[]) {
-		circles.set(updatedCircles);
-	}
-
-	function handleLocationSelect(lat: number, lng: number) {
-		streetViewLat = lat;
-		streetViewLng = lng;
-		showStreetView = true;
+		const text = event.clipboardData?.getData('text') ?? '';
+		if (text.trim() && takePlaces(text)) event.preventDefault();
 	}
 </script>
 
-<svelte:head>
-	<title>OSINT Geolocalization Tool</title>
-</svelte:head>
+<svelte:window
+	{onkeydown}
+	{onpaste}
+	onstorage={() => maps.refresh()}
+	ondragover={(event) => {
+		if (!event.dataTransfer?.types.includes('Files')) return;
+		event.preventDefault();
+		dropping = true;
+	}}
+	ondragleave={(event) => {
+		if (!event.relatedTarget) dropping = false;
+	}}
+	ondrop={(event) => {
+		dropping = false;
+		if (event.defaultPrevented || !event.dataTransfer?.files.length) return;
+		event.preventDefault();
+		void open(event.dataTransfer.files[0]);
+	}}
+/>
 
-<h1 class="sr-only">OSINT Geolocalization Tool</h1>
+<SeoHead title={m.geoPageTitle()} description={m.geoPageDescription()} path="/geo" />
 
-<div class="flex min-h-0 w-full flex-1 flex-col text-[var(--ink)]">
-	<!-- Main Content Area -->
-	<div class="flex flex-1 overflow-hidden">
-		<!-- Left Sidebar -->
-		<Sidebar
-			{displayLegend}
-			{isCapturingScreenshot}
-			{mapSources}
-			{selectedMapIndex}
-			onAddCircle={addCircle}
-			onToggleLegend={() => (displayLegend = !displayLegend)}
-			onCaptureScreenshot={captureScreenshot}
-			onOpenMapModal={() => (showMapModal = true)}
-			onSwitchMap={switchMapByIndex}
-			onRemoveCustomMap={(idx) => {}}
-			onClearCirclesAndLegend={() => {}}
-			isMobile={useFab}
-			onToggleLayers={() => (showLayers = !showLayers)}
-			isLayersActive={showLayers}
-			onToggle3D={() => (show3D = !show3D)}
-			is3DActive={show3D}
-			onToggleUnchecked={() => (uncheckedOnly = !uncheckedOnly)}
-			{uncheckedOnly}
-			{checkedSpots}
-			onToggleLeaflet={() => (useLeaflet = !useLeaflet)}
-			isLeafletActive={useLeaflet}
-			onToggleInfraSearch={() => (showInfraSearch = !showInfraSearch)}
-			isInfraSearchActive={showInfraSearch}
-			onToggleMeasure={toggleMeasure}
-			{measureMode}
-			circles={visibleCircles}
-			onImportMarkers={(imported) => {
-				circles.set(imported);
-			}}
-			onToggleGeolocalization={() => (showGeolocalization = !showGeolocalization)}
-			isGeolocalizationActive={showGeolocalization}
-			onOpenSunTool={openSunTool}
-			isSunToolActive={showGeolocalization && geoToolTab === 'sun'}
-			onOpenAiTool={openAiTool}
-			isAiToolActive={showGeolocalization && geoToolTab === 'ai'}
-		/>
-
-		<!-- Map Container -->
-		<div data-export-map class="relative flex flex-grow flex-col" bind:this={mapElement}>
-			{#if useLeaflet}
-				{#await import('#lib/geo/components/LeafletMap.svelte')}
-					<div class="flex h-full items-center justify-center">
-						{#if IconFluentMap24Regular}
-							<IconFluentMap24Regular class="size-12 animate-pulse text-base-content/50" />
-						{/if}
-					</div>
-				{:then { default: LeafletMap }}
-					<LeafletMap
-						{measureMode}
-						{searchResults}
-						bind:showStreetViewPlaces
-						bind:lat={mapLat}
-						bind:lng={mapLng}
-						bind:zoom={mapZoom}
-						circles={visibleCircles}
-						{drawnShapes}
-						onLocationSelect={handleLocationSelect}
-						onMeasureUpdate={(v) => (measureValue = v)}
-					/>
-				{/await}
-			{:else}
-				<MapContainer
-					{currentMapUrl}
-					circles={visibleCircles}
-					onCircleEdit={openEditor}
-					onToggleChecked={toggleChecked}
-					onCirclesUpdate={handleCirclesUpdate}
-					{displayLegend}
-					legendTexts={$legendTexts}
-					onLegendChange={(map) => legendTexts.set(map)}
-					{activeLegendEntries}
-					{isMobile}
-					lat={mapLat}
-					lng={mapLng}
-					zoom={mapZoom}
-				/>
+<div class={['geo', stage.beside && 'split']}>
+	<h1 class="sr-only">{m.geoPageTitle()}</h1>
+	{#if stage.beside}<div class="beside"><Beside /></div>{/if}
+	<div
+		class={['field', ready && 'ready', stage.panel && 'open', pulled !== null && 'pulled']}
+		style:--side="{side}px"
+		style:--sheet="{sheet}px"
+		style:--foot="{footHeight}px"
+		bind:clientWidth={w}
+		bind:clientHeight={h}
+	>
+		{#if stage.failed}
+			<div class="failed" role="alert">
+				<strong>{m.geoFailed()}</strong>
+				<p>{m.geoFailedText()}</p>
+				<button type="button" onclick={() => location.reload()}>{m.errorRetry()}</button>
+			</div>
+		{:else if ready}
+			<MapView onready={() => showAll && stage.show()} />
+			{#if stage.crop && stage.map}
+				<PictureFrame bind:this={frame} crop={stage.crop} />
 			{/if}
-
-			{#if showLayers}
-				<LayersPanel
-					sources={mapSources}
-					selectedIndex={selectedMapIndex}
-					onSelect={switchMapByIndex}
-					onClose={() => (showLayers = false)}
-				/>
-			{/if}
-
-			{#if show3D}
-				<!-- MapLibre is heavy: only load it when the 3D view opens. -->
-				{#await import('#lib/geo/components/ThreeDView.svelte')}
-					<div class="absolute inset-0 z-20 flex items-center justify-center bg-base-100/70">
-						<span class="loading loading-lg loading-spinner text-primary"></span>
-					</div>
-				{:then { default: ThreeDView }}
-					<ThreeDView lat={mapLat} lng={mapLng} zoom={mapZoom} onClose={() => (show3D = false)} />
-				{/await}
-			{/if}
-
-			{#if showStreetView}
-				<StreetView
-					lat={streetViewLat}
-					lng={streetViewLng}
-					onClose={() => (showStreetView = false)}
-				/>
-			{/if}
-
-			{#if showInfraSearch}
-				<InfrastructureSearch
-					onSearch={runInfraSearch}
-					onResults={(results) => (searchResults = results)}
-				/>
-			{/if}
-
-			{#if measureMode !== 'none'}
-				<Ruler
-					distance={measureValue}
-					isActive={true}
-					onToggle={() => (measureMode = 'none')}
-					onClear={() => (measureValue = 0)}
-				/>
-			{/if}
-
-			<!-- Geolocalization Panel -->
-			{#if showGeolocalization}
-				<GeolocalizationPanel
-					{mapLat}
-					{mapLng}
-					{mapZoom}
-					onClose={() => (showGeolocalization = false)}
-					onLocate={locateFromAi}
-					bind:selectedTool={geoToolTab}
-				/>
-			{/if}
-		</div>
-
-		<!-- Landscape keeps the info panel at the side; portrait opens it from a FAB -->
-		{#if !useFab}
-			<aside class="g-info" aria-labelledby="g-info-title">
-				<header class="g-info-head">
-					<h2 id="g-info-title" class="text-sm font-extrabold text-[var(--strong)]">Map info</h2>
-				</header>
-				{@render infoContent()}
-			</aside>
 		{/if}
+		{#if !stage.map && !stage.failed}
+			<span
+				class="loading loading-spinner loading-lg waiting"
+				role="status"
+				aria-label={m.geoLoading()}
+			></span>
+		{/if}
+
+		<div class={['top', !wide && framing && 'away']} bind:clientHeight={topHeight}>
+			<PlaceSearch />
+		</div>
+		<div class="hints"><HintBar /></div>
+
+		{#if stage.map}
+			<div class="tools"><ToolStrip vertical={wide && !low} /></div>
+			<div class="more"><MapButtons /></div>
+			<div class="where"><StatusChip /></div>
+			{#if stage.item && !stage.panel}<div class="chosen"><QuickBar /></div>{/if}
+			{#if !stage.crop}<p class="credit">{stage.credit}</p>{/if}
+		{/if}
+
+		<button
+			type="button"
+			class="fold"
+			aria-expanded={stage.panel}
+			aria-controls="geo-panel"
+			aria-label={stage.panel ? m.geoPanelHide() : m.geoPanelShow()}
+			title={stage.panel ? m.geoPanelHide() : m.geoPanelShow()}
+			onclick={() => (stage.panel = !stage.panel)}
+		>
+			{#if stage.panel}<IconHide aria-hidden="true" />{:else}<IconShow aria-hidden="true" />{/if}
+		</button>
+		<div class="tabbar" bind:clientHeight={footHeight}><PanelTabs closes={!wide} /></div>
+		<div class="panel" inert={!stage.panel}>
+			<button
+				type="button"
+				class="pull"
+				aria-label={full ? m.geoSheetSmaller() : m.geoSheetLarger()}
+				onpointerdown={pull}
+				onpointermove={pulling}
+				onpointerup={letGo}
+				onpointercancel={letGo}
+				onkeydown={(event) => {
+					if (event.key !== 'Enter' && event.key !== ' ') return;
+					event.preventDefault();
+					full = !full;
+				}}
+			>
+				<i></i>
+			</button>
+			<div
+				class="body"
+				id="geo-panel"
+				role="tabpanel"
+				aria-labelledby="geo-tab-{stage.tab}"
+				bind:this={body}
+			>
+				{#if stage.tab === 'points'}<PointsPanel />
+				{:else if stage.tab === 'layers'}<LayersPanel />
+				{:else if stage.tab === 'picture'}<PicturePanel {frame} />{/if}
+				{#if finding}<div hidden={stage.tab !== 'find'}><FindPanel /></div>{/if}
+			</div>
+		</div>
+		{#if dropping}<div class="drop" aria-hidden="true"><strong>{m.geoDrop()}</strong></div>{/if}
 	</div>
 </div>
 
-{#snippet infoContent()}
-	<div class="g-info-body">
-		<section class="g-info-group" aria-labelledby="g-coords-title">
-			<h3 id="g-coords-title" class="g-info-label">Coordinates</h3>
-			<dl class="g-coords">
-				<div>
-					<dt>Latitude</dt>
-					<dd>{(mapLat ?? 0).toFixed(6)}</dd>
-				</div>
-				<div>
-					<dt>Longitude</dt>
-					<dd>{(mapLng ?? 0).toFixed(6)}</dd>
-				</div>
-				<div>
-					<dt>Zoom</dt>
-					<dd>{mapZoom}</dd>
-				</div>
-			</dl>
-		</section>
-
-		<section class="g-info-group" aria-labelledby="g-markers-title">
-			<h3 id="g-markers-title" class="g-info-label">
-				Markers <span class="g-info-count">{$circles.length}</span>
-			</h3>
-			{#if $circles.length}
-				<ul class="g-marker-list">
-					{#each $circles as circle (circle.id)}
-						<li class="g-marker">
-							<span class="g-marker-name">{circle.text || 'Unnamed'}</span>
-							<span class="g-marker-coords">
-								{(circle.lat ?? 0).toFixed(4)}, {(circle.lng ?? 0).toFixed(4)}
-							</span>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="g-info-empty">No markers yet. Add one from the menu.</p>
-			{/if}
-		</section>
-
-		<section class="g-info-group" aria-labelledby="g-legend-title">
-			<h3 id="g-legend-title" class="g-info-label">Legend</h3>
-			{#if $activeLegendEntries.length}
-				<ul class="grid gap-1">
-					{#each $activeLegendEntries as [colorIndex, text] (colorIndex)}
-						<li class="flex items-center gap-2 text-xs">
-							<span
-								class="size-3.5 rounded-sm"
-								style="background-color: {mapSources[selectedMapIndex]?.color || '#ffcc00'}"
-								aria-hidden="true"
-							></span>
-							<span class="min-w-0 truncate">{text}</span>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="g-info-empty">Entries appear once markers use a colour.</p>
-			{/if}
-		</section>
-	</div>
-{/snippet}
-
-{#if useFab}
-	<div class="fixed right-5 bottom-5 z-[4000]">
-		<button
-			type="button"
-			class="g-fab"
-			aria-expanded={showInfo}
-			aria-label="Map info"
-			onclick={() => (showInfo = !showInfo)}
-		>
-			<IconInfo class="size-5" aria-hidden="true" />
-		</button>
-	</div>
-	<BottomSheet bind:open={showInfo} title="Map info">
-		{@render infoContent()}
-	</BottomSheet>
-{/if}
-
-{#if editingCircle}
-	<EditorModal
-		circle={editingCircle}
-		isNew={isAddingCircle}
-		onCancel={cancelEditor}
-		onSave={saveEditor}
-		onRemove={() => removeCircle(editingCircle?.id ?? 0)}
-		onColorSelect={selectColor}
-	/>
-{/if}
-
-<MapModal
-	showModal={showMapModal}
-	mapName={newMapName}
-	mapUrl={newMapUrl}
-	onAddMap={() => {}}
-	onClose={() => (showMapModal = false)}
-	onUpdateMapName={(n) => (newMapName = n)}
-	onUpdateMapUrl={(u) => (newMapUrl = u)}
-/>
-
 <style>
-	.g-info {
-		width: 16rem;
-		flex-shrink: 0;
-		overflow-y: auto;
-		border-left: 1px solid var(--line);
-		background: var(--card);
-	}
-	.g-info-head {
-		position: sticky;
-		top: 0;
-		z-index: 1;
-		border-bottom: 1px solid var(--line);
-		background: var(--card);
-		padding: 0.8rem 1rem;
-	}
-	.g-info-body {
-		display: grid;
-		gap: 1.1rem;
-		padding: 1rem;
-	}
-	.g-info-group {
-		display: grid;
-		gap: 0.45rem;
-	}
-	.g-info-label {
+	.geo {
+		position: relative;
 		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.65rem;
-		font-weight: 800;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--muted);
+		min-height: 0;
+		flex: 1;
+		overflow: clip;
 	}
-	.g-info-count {
-		border-radius: 999px;
-		background: var(--bg-2);
-		padding: 0 0.4rem;
-		font-variant-numeric: tabular-nums;
+	.beside {
+		width: 42%;
+		min-width: 0;
+		border-right: 1px solid var(--line);
+		animation: open 200ms ease-out;
 	}
-	.g-coords {
-		display: grid;
-		gap: 0.3rem;
-		font-size: 0.72rem;
+	@keyframes open {
+		from {
+			opacity: 0;
+		}
 	}
-	.g-coords div {
+	.field {
+		--gap: 0.75rem;
+		position: relative;
+		min-width: 0;
+		flex: 1;
+		/* Not `hidden`: that could still be scrolled towards the closed panel beside it. */
+		overflow: clip;
+		background: #101f36;
+		container: field / size;
+	}
+	@media (max-width: 45rem) and (orientation: portrait) {
+		.geo {
+			flex-direction: column;
+		}
+		.beside {
+			width: auto;
+			height: 44%;
+			border-right: 0;
+			border-bottom: 1px solid var(--line);
+		}
+	}
+
+	/* Phones first: the panel is a sheet above a bar of tabs. */
+	.top,
+	.hints,
+	.tools,
+	.more,
+	.where,
+	.chosen,
+	.credit,
+	.waiting,
+	.fold {
+		position: absolute;
+		z-index: 4;
+	}
+	.top {
+		top: var(--gap);
+		right: var(--gap);
+		left: var(--gap);
+		z-index: 7;
+	}
+	.top.away {
+		display: none;
+	}
+	.hints {
+		top: calc(var(--gap) + 3.4rem);
+		right: var(--gap);
+		left: var(--gap);
 		display: flex;
-		justify-content: space-between;
-		gap: 0.5rem;
+		justify-content: center;
+		pointer-events: none;
 	}
-	.g-coords dt {
-		color: var(--muted);
+	/* Notices stay above the tools and the tabs. */
+	@media (width < 40rem) {
+		:global(:root:has(.geo)) {
+			--dock-height: 7.2rem;
+		}
+		:global(:root:has(.geo > .open)) {
+			--dock-height: 3.2rem;
+		}
 	}
-	.g-coords dd {
-		font-family: var(--font-mono, monospace);
-		color: var(--strong);
+	.tools {
+		right: 0;
+		bottom: calc(var(--foot) + 1.15rem);
+		left: 0;
+		display: flex;
+		justify-content: center;
+		pointer-events: none;
 	}
-	.g-marker-list {
-		display: grid;
-		max-height: 12rem;
-		gap: 0.35rem;
-		overflow-y: auto;
+	.tools > :global(*) {
+		pointer-events: auto;
 	}
-	.g-marker {
-		border-radius: 0.5rem;
-		background: var(--bg-2);
-		padding: 0.4rem 0.5rem;
-		font-size: 0.72rem;
+	.more {
+		right: var(--gap);
+		bottom: calc(var(--foot) + 5.1rem);
 	}
-	.g-marker-name {
-		display: block;
+	.where {
+		bottom: calc(var(--foot) + 5.1rem);
+		left: var(--gap);
+	}
+	.chosen {
+		right: 4.4rem;
+		bottom: calc(var(--foot) + 7.9rem);
+		left: var(--gap);
+	}
+	.credit {
+		right: 0.4rem;
+		bottom: calc(var(--foot) + 0.1rem);
+		left: 0.4rem;
+		z-index: 3;
 		overflow: hidden;
-		font-weight: 700;
-		color: var(--strong);
+		color: #ffffff;
+		font-size: 0.6rem;
+		line-height: 1rem;
+		text-align: center;
 		text-overflow: ellipsis;
+		text-shadow:
+			0 0 3px #06142a,
+			0 0 3px #06142a;
 		white-space: nowrap;
+		pointer-events: none;
 	}
-	.g-marker-coords {
-		display: block;
-		font-family: var(--font-mono, monospace);
-		color: var(--muted);
+	.open :is(.tools, .more, .where) {
+		display: none;
 	}
-	.g-info-empty {
-		font-size: 0.72rem;
-		line-height: 1.4;
-		color: var(--muted);
+	.open .credit {
+		bottom: calc(var(--foot) + var(--sheet));
 	}
-	.g-fab {
-		display: grid;
-		width: 3rem;
-		height: 3rem;
-		place-items: center;
-		border-radius: 999px;
-		border: 1px solid var(--line);
+	.waiting {
+		top: 38%;
+		left: calc(50% - 1rem);
+		color: #ffffff;
+	}
+	.fold {
+		display: none;
+	}
+	.tabbar {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 9;
+		padding-bottom: env(safe-area-inset-bottom);
+		border-top: 1px solid var(--line);
 		background: var(--card);
-		box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.45);
-		color: var(--ink);
 	}
-	.g-fab:hover {
-		border-color: var(--accent);
-		color: var(--accent);
+	.panel {
+		position: absolute;
+		right: 0;
+		bottom: var(--foot);
+		left: 0;
+		z-index: 8;
+		display: flex;
+		height: var(--sheet);
+		flex-direction: column;
+		border-radius: 1.2rem 1.2rem 0 0;
+		background: var(--card);
+		color: var(--ink);
+		box-shadow: 0 -10px 30px rgb(3 12 26 / 0.3);
+		transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.pulled .panel {
+		transition: none;
+	}
+	.field:not(.ready) .panel {
+		display: none;
+	}
+	.pull {
+		display: grid;
+		width: 100%;
+		height: 1.6rem;
+		flex: none;
+		place-items: center;
+		cursor: grab;
+		touch-action: none;
+	}
+	.pull i {
+		width: 2.6rem;
+		height: 4px;
+		border-radius: 999px;
+		background: var(--line);
+	}
+	.pull:focus-visible i {
+		background: var(--accent);
+	}
+	.body {
+		min-height: 0;
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 0.1rem 1rem 1.2rem;
+	}
+
+	/* Room for a panel beside the map; also phones held sideways. */
+	@container field (min-width: 640px) {
+		.top {
+			right: auto;
+			width: min(24rem, calc(100cqw - var(--side) - 5rem));
+		}
+		.hints {
+			right: 5rem;
+			left: 5rem;
+		}
+		.open .hints {
+			right: calc(var(--side) + 1rem);
+		}
+		.tools,
+		.open .tools {
+			top: calc(var(--gap) + 3.6rem);
+			right: auto;
+			bottom: auto;
+			left: var(--gap);
+			display: flex;
+		}
+		.more,
+		.open .more {
+			right: var(--gap);
+			bottom: var(--gap);
+			display: block;
+		}
+		.open .more {
+			right: calc(var(--side) + var(--gap));
+		}
+		.where,
+		.open .where {
+			bottom: var(--gap);
+			display: block;
+		}
+		.chosen {
+			right: 5rem;
+			bottom: 3.8rem;
+			left: 5rem;
+			display: flex;
+			justify-content: center;
+			pointer-events: none;
+		}
+		.credit,
+		.open .credit {
+			right: 4.4rem;
+			bottom: 0.2rem;
+			left: auto;
+			max-width: 40cqw;
+			text-align: right;
+		}
+		.open .credit {
+			right: calc(var(--side) + 4.4rem);
+		}
+		.fold {
+			top: calc(50% - 2rem);
+			right: 0;
+			z-index: 8;
+			display: grid;
+			width: 1.5rem;
+			height: 4rem;
+			place-items: center;
+			border: 1px solid var(--line);
+			border-right: 0;
+			border-radius: 0.8rem 0 0 0.8rem;
+			background: var(--card);
+			color: var(--muted);
+		}
+		.fold:hover {
+			color: var(--strong);
+		}
+		.fold:focus-visible {
+			outline: 2px solid var(--accent);
+		}
+		.open .fold {
+			right: var(--side);
+		}
+		.tabbar,
+		.panel {
+			left: auto;
+			width: var(--side);
+			border-left: 1px solid var(--line);
+			transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+		.tabbar {
+			top: 0;
+			bottom: auto;
+			padding: 0;
+			border-top: 0;
+			border-bottom: 1px solid var(--line);
+		}
+		.panel {
+			top: var(--foot);
+			bottom: 0;
+			height: auto;
+			border-radius: 0;
+			box-shadow: none;
+		}
+		.field:not(.ready) .panel {
+			display: flex;
+		}
+		.field:not(.open) :is(.tabbar, .panel) {
+			visibility: hidden;
+			transform: translateX(100%);
+		}
+		.pull {
+			display: none;
+		}
+		.body {
+			padding-top: 1rem;
+		}
+	}
+	/* Too low for a column of tools: they lie along the lower edge. */
+	@container field (min-width: 640px) and (max-height: 511.98px) {
+		.tools,
+		.open .tools {
+			top: auto;
+			bottom: var(--gap);
+		}
+		/* The buttons of the map reach up to the middle. */
+		.fold {
+			top: var(--gap);
+			height: 3rem;
+		}
+		.where,
+		.open .where,
+		.credit,
+		.open .credit {
+			display: none;
+		}
+	}
+
+	.failed {
+		position: absolute;
+		inset: 4rem 0 var(--foot);
+		display: grid;
+		align-content: center;
+		justify-items: center;
+		gap: 0.4rem;
+		padding: 1rem 2rem;
+		color: #ffffff;
+		text-align: center;
+	}
+	.open .failed {
+		bottom: calc(var(--foot) + var(--sheet));
+	}
+	.failed p {
+		max-width: 28rem;
+		color: #b9cbe0;
+	}
+	.failed button {
+		min-height: 2.75rem;
+		margin-top: 0.7rem;
+		padding: 0 1.3rem;
+		border-radius: 999px;
+		background: #ffffff;
+		color: #0b1b33;
+		font-weight: 700;
+		transition: background-color 150ms;
+	}
+	.failed button:hover {
+		background: #dbe9fb;
+	}
+	.failed button:focus-visible {
+		outline: 2px solid #8fc1ff;
+		outline-offset: 2px;
+	}
+	@container field (min-width: 640px) {
+		.failed,
+		.open .failed {
+			bottom: 0;
+		}
+		.open .failed {
+			right: var(--side);
+		}
+		.open .waiting {
+			left: calc((100% - var(--side)) / 2 - 1rem);
+		}
+	}
+	.drop {
+		position: absolute;
+		inset: 0.6rem;
+		z-index: 20;
+		display: grid;
+		place-items: center;
+		border: 3px dashed #8fc1ff;
+		border-radius: 1.4rem;
+		background: rgb(6 20 42 / 0.75);
+		color: #ffffff;
+		pointer-events: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.beside {
+			animation: none;
+		}
+		.field :is(.tabbar, .panel) {
+			transition: none;
+		}
+	}
+
+	/* What all panels use. */
+	.body :global {
+		section + section,
+		section + .files {
+			margin-top: 1.35rem;
+			padding-top: 1.35rem;
+			border-top: 1px solid var(--line);
+		}
+		section > h3 {
+			margin-bottom: 0.6rem;
+			font-family: var(--font-display);
+			font-size: 0.95rem;
+			font-weight: 700;
+		}
+		.quiet {
+			color: var(--muted);
+			font-size: 0.8rem;
+			line-height: 1.45;
+		}
+		.ghost {
+			display: inline-flex;
+			min-height: 2.5rem;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			padding-inline: 0.8rem;
+			border: 1px solid var(--line);
+			border-radius: 0.75rem;
+			background: var(--card);
+			color: var(--ink);
+			font-size: 0.82rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition:
+				background-color 150ms,
+				border-color 150ms,
+				transform 150ms;
+		}
+		.ghost:hover {
+			border-color: var(--accent);
+			background: var(--accent-soft);
+		}
+		.ghost:active {
+			transform: scale(0.97);
+		}
+		.ghost:is(:focus-visible, :focus-within) {
+			outline: 2px solid var(--accent);
+			outline-offset: 1px;
+		}
+		.ghost b {
+			padding: 0 0.45rem;
+			border-radius: 999px;
+			background: var(--accent-soft);
+			font-size: 0.74rem;
+		}
+		.ghost.main {
+			border-color: transparent;
+			background: var(--accent);
+			color: var(--accent-ink);
+		}
+		.ghost:is(:disabled, [aria-disabled='true']) {
+			opacity: 0.55;
+			cursor: default;
+		}
+	}
+	@media (pointer: coarse) {
+		.body :global(.ghost) {
+			min-height: 2.75rem;
+		}
 	}
 </style>

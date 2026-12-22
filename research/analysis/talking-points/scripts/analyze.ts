@@ -3,47 +3,48 @@
 // prior), concept prevalence with Wilson intervals, per-channel robustness
 // and the LaTeX tables used by talking-points.tex.
 
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const CACHE = "/home/nyx/.cache/mn-tp";
-const TABLES = new URL("../tables/", import.meta.url).pathname;
+const CACHE = '/home/nyx/.cache/mn-tp';
+const TABLES = new URL('../tables/', import.meta.url).pathname;
 mkdirSync(TABLES, { recursive: true });
 
-const CAMPS = ["RU_OFFICIAL", "RU_FRONTIER", "UA_OFFICIAL", "UA_MEDIA", "RU_INDEP"];
+const CAMPS = ['RU_OFFICIAL', 'RU_FRONTIER', 'UA_OFFICIAL', 'UA_MEDIA', 'RU_INDEP'];
 const CAMP_LABEL: Record<string, string> = {
-	RU_OFFICIAL: "RU official",
-	RU_FRONTIER: "RU frontier",
-	UA_OFFICIAL: "UA official",
-	UA_MEDIA: "UA media",
-	RU_INDEP: "RU independent"
+	RU_OFFICIAL: 'RU official',
+	RU_FRONTIER: 'RU frontier',
+	UA_OFFICIAL: 'UA official',
+	UA_MEDIA: 'UA media',
+	RU_INDEP: 'RU independent'
 };
 const SHORT: Record<string, string> = {
-	RU_OFFICIAL: "RU-off",
-	RU_FRONTIER: "RU-fr",
-	UA_OFFICIAL: "UA-off",
-	UA_MEDIA: "UA-med",
-	RU_INDEP: "RU-ind"
+	RU_OFFICIAL: 'RU-off',
+	RU_FRONTIER: 'RU-fr',
+	UA_OFFICIAL: 'UA-off',
+	UA_MEDIA: 'UA-med',
+	RU_INDEP: 'RU-ind'
 };
 
 const dirs = readdirSync(CACHE)
-	.filter((d) => d.startsWith("agg-"))
+	.filter((d) => d.startsWith('agg-'))
 	.map((d) => `${CACHE}/${d}`);
-if (dirs.length !== CAMPS.length) throw new Error(`expected ${CAMPS.length} aggregate dirs, got ${dirs.length}`);
+if (dirs.length !== CAMPS.length)
+	throw new Error(`expected ${CAMPS.length} aggregate dirs, got ${dirs.length}`);
 
 function lines(path: string): string[][] {
-	return readFileSync(path, "utf8")
-		.split("\n")
+	return readFileSync(path, 'utf8')
+		.split('\n')
 		.filter(Boolean)
 		.slice(1)
-		.map((l) => l.split(","));
+		.map((l) => l.split(','));
 }
 
 function tsvLines(path: string): string[][] {
-	return readFileSync(path, "utf8")
-		.split("\n")
+	return readFileSync(path, 'utf8')
+		.split('\n')
 		.filter(Boolean)
 		.slice(1)
-		.map((l) => l.split("\t"));
+		.map((l) => l.split('\t'));
 }
 
 type Vol = { posts: number; warPosts: number; tokens: number; warTokens: number };
@@ -98,7 +99,7 @@ for (const dir of dirs) {
 		if (!m) conceptChannel.set(username, (m = new Map()));
 		m.set(concept, Number(posts));
 	}
-	const header = readFileSync(`${dir}/tokens.tsv`, "utf8").split("\n")[0].split("\t");
+	const header = readFileSync(`${dir}/tokens.tsv`, 'utf8').split('\n')[0].split('\t');
 	const camp = header[1];
 	const cols = header.slice(2); // CAMP:lang
 	for (const c of cols) if (!langCols.includes(c)) langCols.push(c);
@@ -111,11 +112,11 @@ for (const dir of dirs) {
 	}
 }
 
-const years = [...new Set([...campYear.keys()].map((k) => k.split("|")[1]))].sort();
+const years = [...new Set([...campYear.keys()].map((k) => k.split('|')[1]))].sort();
 const campTotals = new Map<string, Vol>();
 for (const c of CAMPS) campTotals.set(c, empty());
 for (const [k, v] of campYear) {
-	const c = k.split("|")[0];
+	const c = k.split('|')[0];
 	const t = campTotals.get(c)!;
 	t.posts += v.posts;
 	t.warPosts += v.warPosts;
@@ -183,8 +184,8 @@ function logOdds(A: string[], B: string[], a0 = 5000, lang?: string): Scored[] {
 }
 
 const BLOCK = new Set(
-	"telegram youtube подпис подписаться підписатися канал канала канале ютуб tiktok instagram facebook twitter vk ссылка ссылке читать далее подробнее видео фото смотреть новости новини news сообщает повідомляє сообщение повідомлення сегодня сьогодні вчера учора год года року років день дня дней раз раза может можно нужно треба будет буде будут будуть есть нет немає который який яка які яке свой своя свои свій свої это це этот цей эта ця эти ці как так только тільки лишь даже навіть уже вже после після перед про через между між над под під при без для от від до из із по за на в у с з к о об https www http коммент комментарии коментарі читайте источник джерело заявил заявила заявили сообщил сообщила сообщили сказал сказав заявив повідомив повідомила повідомили defense defence forces armed ministry group max новость новину новини підтримати прислати надіслати залишити украине україні украина україна россии россия росії росія украины україни російських украинских тасс предложить region situation бот последствия stated reports area time strikes drone drones against reported military units brigade artillery войск группировк направлени ходе тыс отметил республик стран губернатор военнослужащ сутки мид обороны федераци област район ранее результате рублей российск украинск украин росси военной военных пво днр курской главное срочно важно внимание увага терміново важливо больше более подпишись подписывайтесь підпишіться читайте смотрите прислать net eng підписатись зазначив словами час information али insider vpn комментарии комментарий bot chat чат".split(
-		" "
+	'telegram youtube подпис подписаться підписатися канал канала канале ютуб tiktok instagram facebook twitter vk ссылка ссылке читать далее подробнее видео фото смотреть новости новини news сообщает повідомляє сообщение повідомлення сегодня сьогодні вчера учора год года року років день дня дней раз раза может можно нужно треба будет буде будут будуть есть нет немає который який яка які яке свой своя свои свій свої это це этот цей эта ця эти ці как так только тільки лишь даже навіть уже вже после після перед про через между між над под під при без для от від до из із по за на в у с з к о об https www http коммент комментарии коментарі читайте источник джерело заявил заявила заявили сообщил сообщила сообщили сказал сказав заявив повідомив повідомила повідомили defense defence forces armed ministry group max новость новину новини підтримати прислати надіслати залишити украине україні украина україна россии россия росії росія украины україни російських украинских тасс предложить region situation бот последствия stated reports area time strikes drone drones against reported military units brigade artillery войск группировк направлени ходе тыс отметил республик стран губернатор военнослужащ сутки мид обороны федераци област район ранее результате рублей российск украинск украин росси военной военных пво днр курской главное срочно важно внимание увага терміново важливо больше более подпишись подписывайтесь підпишіться читайте смотрите прислать net eng підписатись зазначив словами час information али insider vpn комментарии комментарий bot chat чат'.split(
+		' '
 	)
 );
 
@@ -195,15 +196,25 @@ function cleanTerms(list: Scored[], k = 30): Scored[] {
 }
 
 const distinctByCamp = new Map<string, Scored[]>();
-for (const c of CAMPS) distinctByCamp.set(c, cleanTerms(logOdds([c], CAMPS.filter((x) => x !== c)), 30));
+for (const c of CAMPS)
+	distinctByCamp.set(
+		c,
+		cleanTerms(
+			logOdds(
+				[c],
+				CAMPS.filter((x) => x !== c)
+			),
+			30
+		)
+	);
 
-const RU = ["RU_OFFICIAL", "RU_FRONTIER"];
-const UA = ["UA_OFFICIAL", "UA_MEDIA"];
+const RU = ['RU_OFFICIAL', 'RU_FRONTIER'];
+const UA = ['UA_OFFICIAL', 'UA_MEDIA'];
 const ruVsUa = cleanTerms(logOdds(RU, UA), 60);
 const uaVsRu = cleanTerms(logOdds(UA, RU), 60);
 // The same contrast inside the one language both sides publish in heavily.
-const ruVsUaRu = cleanTerms(logOdds(RU, UA, 5000, "ru"), 60);
-const uaVsRuRu = cleanTerms(logOdds(UA, RU, 5000, "ru"), 60);
+const ruVsUaRu = cleanTerms(logOdds(RU, UA, 5000, 'ru'), 60);
+const uaVsRuRu = cleanTerms(logOdds(UA, RU, 5000, 'ru'), 60);
 
 // ---------- concept prevalence ----------
 
@@ -236,7 +247,8 @@ for (const c of CAMPS) {
 	const chans = [...channels.entries()].filter(([, v]) => v.camp === c && v.posts >= 100);
 	for (const concept of PREVALENCE_CONCEPTS) {
 		const vals: number[] = [];
-		for (const [u, v] of chans) vals.push(((conceptChannel.get(u)?.get(concept) ?? 0) / v.posts) * 100);
+		for (const [u, v] of chans)
+			vals.push(((conceptChannel.get(u)?.get(concept) ?? 0) / v.posts) * 100);
 		vals.sort((a, b) => a - b);
 		const med = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
 		channelPrev.set(`${c}|${concept}`, med);
@@ -246,10 +258,43 @@ for (const c of CAMPS) {
 // ---------- LaTeX output ----------
 
 const CYR: Record<string, string> = {
-	а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "zh", з: "z", и: "i", й: "y",
-	к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
-	х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
-	і: "i", ї: "yi", є: "ye", ґ: "g"
+	а: 'a',
+	б: 'b',
+	в: 'v',
+	г: 'g',
+	д: 'd',
+	е: 'e',
+	ё: 'yo',
+	ж: 'zh',
+	з: 'z',
+	и: 'i',
+	й: 'y',
+	к: 'k',
+	л: 'l',
+	м: 'm',
+	н: 'n',
+	о: 'o',
+	п: 'p',
+	р: 'r',
+	с: 's',
+	т: 't',
+	у: 'u',
+	ф: 'f',
+	х: 'kh',
+	ц: 'ts',
+	ч: 'ch',
+	ш: 'sh',
+	щ: 'shch',
+	ъ: '',
+	ы: 'y',
+	ь: '',
+	э: 'e',
+	ю: 'yu',
+	я: 'ya',
+	і: 'i',
+	ї: 'yi',
+	є: 'ye',
+	ґ: 'g'
 };
 
 function texTerm(t: string): string {
@@ -265,19 +310,19 @@ function pct(x: number, d = 1): string {
 
 function texHeader(cols: string, spec: string, caption: string, label: string): string {
 	return [
-		"\\begin{table}[H]",
-		"\\centering",
+		'\\begin{table}[H]',
+		'\\centering',
 		`\\caption{${caption}}`,
 		`\\label{${label}}`,
 		`\\begin{tabular}{${spec}}`,
-		"\\toprule",
+		'\\toprule',
 		`${cols} \\\\`,
-		"\\midrule"
-	].join("\n");
+		'\\midrule'
+	].join('\n');
 }
 
 function texFooter(): string {
-	return ["\\bottomrule", "\\end{tabular}", "\\end{table}"].join("\n");
+	return ['\\bottomrule', '\\end{tabular}', '\\end{table}'].join('\n');
 }
 
 // corpus table
@@ -285,13 +330,13 @@ function texFooter(): string {
 	const rows = CAMPS.map((c) => {
 		const t = campTotals.get(c)!;
 		const nChan = [...channels.values()].filter((v) => v.camp === c).length;
-		return `${CAMP_LABEL[c]} & ${nChan} & ${t.posts.toLocaleString("en-US").replace(/,/g, "{,}")} & ${pct(t.warPosts / t.posts)} & ${(t.warTokens / 1e6).toFixed(1)} \\\\`;
-	}).join("\n");
+		return `${CAMP_LABEL[c]} & ${nChan} & ${t.posts.toLocaleString('en-US').replace(/,/g, '{,}')} & ${pct(t.warPosts / t.posts)} & ${(t.warTokens / 1e6).toFixed(1)} \\\\`;
+	}).join('\n');
 	const t = texHeader(
-		"Camp & Channels & Posts & War share (\\%) & War tokens (M)",
-		"lrrrr",
-		"Analysis corpus by camp, 24 February 2022 to 20 December 2026.",
-		"tab:corpus"
+		'Camp & Channels & Posts & War share (\\%) & War tokens (M)',
+		'lrrrr',
+		'Analysis corpus by camp, 24 February 2022 to 20 December 2026.',
+		'tab:corpus'
 	);
 	writeFileSync(`${TABLES}corpus.tex`, `${t}\n${rows}\n${texFooter()}\n`);
 }
@@ -302,17 +347,17 @@ function texFooter(): string {
 	for (let i = 0; i < 12; i++) {
 		const cells = CAMPS.map((c) => {
 			const s = distinctByCamp.get(c)![i];
-			return s ? `${texTerm(s.token)} ${s.z.toFixed(1)}` : "---";
+			return s ? `${texTerm(s.token)} ${s.z.toFixed(1)}` : '---';
 		});
-		rows.push(cells.join(" & ") + " \\\\");
+		rows.push(cells.join(' & ') + ' \\\\');
 	}
 	const t = texHeader(
-		CAMPS.map((c) => SHORT[c]).join(" & "),
-		"p{2.4cm}p{2.4cm}p{2.4cm}p{2.4cm}p{2.4cm}",
-		"Most distinctive terms per camp against the other camps (log-odds $z$), transliterated. Higher $z$ means the term is more concentrated in that camp.",
-		"tab:distinctive"
+		CAMPS.map((c) => SHORT[c]).join(' & '),
+		'p{2.4cm}p{2.4cm}p{2.4cm}p{2.4cm}p{2.4cm}',
+		'Most distinctive terms per camp against the other camps (log-odds $z$), transliterated. Higher $z$ means the term is more concentrated in that camp.',
+		'tab:distinctive'
 	);
-	writeFileSync(`${TABLES}distinctive.tex`, `${t}\n\\small\n${rows.join("\n")}\n${texFooter()}\n`);
+	writeFileSync(`${TABLES}distinctive.tex`, `${t}\n\\small\n${rows.join('\n')}\n${texFooter()}\n`);
 }
 
 // RU vs UA contrast
@@ -321,14 +366,15 @@ function texFooter(): string {
 		const u = uaVsRu[i];
 		return `${texTerm(s.token)} & ${s.a} & ${s.b} & ${s.z.toFixed(1)} & ${texTerm(u.token)} & ${u.a} & ${u.b} & ${u.z.toFixed(1)} \\\\`;
 	});
-	const head = "\\multicolumn{4}{c}{More Russian} & \\multicolumn{4}{c}{More Ukrainian} \\\\\n\\cmidrule(lr){1-4}\\cmidrule(lr){5-8}\nTerm & RU & UA & $z$ & Term & UA & RU & $z$";
+	const head =
+		'\\multicolumn{4}{c}{More Russian} & \\multicolumn{4}{c}{More Ukrainian} \\\\\n\\cmidrule(lr){1-4}\\cmidrule(lr){5-8}\nTerm & RU & UA & $z$ & Term & UA & RU & $z$';
 	const t = texHeader(
 		head,
-		"lrrr lrrr",
-		"Contrastive vocabulary of the Russian-aligned and Ukrainian-aligned camps (pooled posts, log-odds $z$). Counts are token occurrences.",
-		"tab:contrast"
+		'lrrr lrrr',
+		'Contrastive vocabulary of the Russian-aligned and Ukrainian-aligned camps (pooled posts, log-odds $z$). Counts are token occurrences.',
+		'tab:contrast'
 	);
-	writeFileSync(`${TABLES}contrast.tex`, `${t}\n${rows.join("\n")}\n${texFooter()}\n`);
+	writeFileSync(`${TABLES}contrast.tex`, `${t}\n${rows.join('\n')}\n${texFooter()}\n`);
 }
 
 // RU vs UA contrast, Russian-language posts only
@@ -337,14 +383,15 @@ function texFooter(): string {
 		const u = uaVsRuRu[i];
 		return `${texTerm(s.token)} & ${s.a} & ${s.b} & ${s.z.toFixed(1)} & ${texTerm(u.token)} & ${u.a} & ${u.b} & ${u.z.toFixed(1)} \\\\`;
 	});
-	const head = "\\multicolumn{4}{c}{More Russian} & \\multicolumn{4}{c}{More Ukrainian} \\\\\n\\cmidrule(lr){1-4}\\cmidrule(lr){5-8}\nTerm & RU & UA & $z$ & Term & UA & RU & $z$";
+	const head =
+		'\\multicolumn{4}{c}{More Russian} & \\multicolumn{4}{c}{More Ukrainian} \\\\\n\\cmidrule(lr){1-4}\\cmidrule(lr){5-8}\nTerm & RU & UA & $z$ & Term & UA & RU & $z$';
 	const t = texHeader(
 		head,
-		"lrrr lrrr",
-		"Contrastive vocabulary within Russian-language posts only (log-odds $z$), removing the language-mix confound.",
-		"tab:contrastru"
+		'lrrr lrrr',
+		'Contrastive vocabulary within Russian-language posts only (log-odds $z$), removing the language-mix confound.',
+		'tab:contrastru'
 	);
-	writeFileSync(`${TABLES}contrast_ru.tex`, `${t}\n${rows.join("\n")}\n${texFooter()}\n`);
+	writeFileSync(`${TABLES}contrast_ru.tex`, `${t}\n${rows.join('\n')}\n${texFooter()}\n`);
 }
 
 // concepts overall
@@ -355,15 +402,15 @@ function texFooter(): string {
 			const [lo, hi] = wilson(k, n);
 			return `${pct(p)} (${pct(hi - p)})`;
 		});
-		return `${concept.replace(/_/g, "\\_")} & ${cells.join(" & ")} \\\\`;
+		return `${concept.replace(/_/g, '\\_')} & ${cells.join(' & ')} \\\\`;
 	});
 	const t = texHeader(
-		`Concept & ${CAMPS.map((c) => SHORT[c]).join(" & ")}`,
-		"lrrrrr",
+		`Concept & ${CAMPS.map((c) => SHORT[c]).join(' & ')}`,
+		'lrrrrr',
 		"Talking-point prevalence: share of a camp's posts matching the concept lexicon (\\%), with the half-width of the 95\\% Wilson interval in parentheses.",
-		"tab:concepts"
+		'tab:concepts'
 	);
-	writeFileSync(`${TABLES}concepts.tex`, `${t}\n\\small\n${rows.join("\n")}\n${texFooter()}\n`);
+	writeFileSync(`${TABLES}concepts.tex`, `${t}\n\\small\n${rows.join('\n')}\n${texFooter()}\n`);
 }
 
 // concepts by year for pooled RU and pooled UA
@@ -383,16 +430,19 @@ function texFooter(): string {
 			pool(RU, y, concept).toFixed(1),
 			pool(UA, y, concept).toFixed(1)
 		]);
-		return `${concept.replace(/_/g, "\\_")} & ${cells.join(" & ")} \\\\`;
+		return `${concept.replace(/_/g, '\\_')} & ${cells.join(' & ')} \\\\`;
 	});
-	const head = `Concept & ${years.map((y) => `\\multicolumn{2}{c}{${y}}`).join(" & ")} \\\\\n${years.map(() => "\\cmidrule(lr){2-3}").join("")}\n & ${years.map(() => "RU & UA").join(" & ")}`;
+	const head = `Concept & ${years.map((y) => `\\multicolumn{2}{c}{${y}}`).join(' & ')} \\\\\n${years.map(() => '\\cmidrule(lr){2-3}').join('')}\n & ${years.map(() => 'RU & UA').join(' & ')}`;
 	const t = texHeader(
 		head,
-		"l" + "rr".repeat(years.length),
-		"Talking-point prevalence by year (\\% of posts), Russian-aligned camps pooled versus Ukrainian-aligned camps pooled.",
-		"tab:conceptyears"
+		'l' + 'rr'.repeat(years.length),
+		'Talking-point prevalence by year (\\% of posts), Russian-aligned camps pooled versus Ukrainian-aligned camps pooled.',
+		'tab:conceptyears'
 	);
-	writeFileSync(`${TABLES}concept_years.tex`, `${t}\n\\scriptsize\n${rows.join("\n")}\n${texFooter()}\n`);
+	writeFileSync(
+		`${TABLES}concept_years.tex`,
+		`${t}\n\\scriptsize\n${rows.join('\n')}\n${texFooter()}\n`
+	);
 }
 
 // trend figure: four concepts, RU versus UA pooled, 2022-2026
@@ -407,34 +457,34 @@ function texFooter(): string {
 		return n ? (100 * k) / n : 0;
 	};
 	const panels: [string, string][] = [
-		["putin", "Putin"],
-		["drone_war", "Drones"],
-		["war_word", "The word ``war''"],
-		["negotiations", "Negotiations"]
+		['putin', 'Putin'],
+		['drone_war', 'Drones'],
+		['war_word', "The word ``war''"],
+		['negotiations', 'Negotiations']
 	];
 	const plot = ([concept, label]: [string, string], i: number) => {
-		const ru = years.map((y) => `(${y},${pool(RU, y, concept).toFixed(2)})`).join(" ");
-		const ua = years.map((y) => `(${y},${pool(UA, y, concept).toFixed(2)})`).join(" ");
+		const ru = years.map((y) => `(${y},${pool(RU, y, concept).toFixed(2)})`).join(' ');
+		const ua = years.map((y) => `(${y},${pool(UA, y, concept).toFixed(2)})`).join(' ');
 		return `\\begin{minipage}{0.47\\textwidth}
 \\centering
 \\begin{tikzpicture}
 \\begin{axis}[width=\\linewidth,height=4.2cm,title={${label}},ymin=0,
-  xtick={${years.join(",")}},xticklabels={${years.map((y) => y.slice(2)).join(",")}},
+  xtick={${years.join(',')}},xticklabels={${years.map((y) => y.slice(2)).join(',')}},
   tick label style={font=\\scriptsize},title style={font=\\small},
   xlabel style={font=\\scriptsize},ylabel style={font=\\scriptsize},
-  legend style={font=\\tiny,draw=none}${i === 0 ? ",legend pos=north west" : ""}]
+  legend style={font=\\tiny,draw=none}${i === 0 ? ',legend pos=north west' : ''}]
 \\addplot[mnOrange,thick,mark=*] coordinates {${ru}};
 \\addplot[mnBlue,thick,mark=square*] coordinates {${ua}};
-${i === 0 ? "\\legend{RU-aligned, UA-aligned}" : ""}
+${i === 0 ? '\\legend{RU-aligned, UA-aligned}' : ''}
 \\end{axis}
 \\end{tikzpicture}
-\\end{minipage}${i % 2 === 1 ? "\n\n\\medskip\n\n" : "\\hfill"}`;
+\\end{minipage}${i % 2 === 1 ? '\n\n\\medskip\n\n' : '\\hfill'}`;
 	};
 	writeFileSync(
 		`${TABLES}figure_trends.tex`,
 		`\\begin{figure}[H]
 \\centering
-${panels.map(plot).join("\n")}
+${panels.map(plot).join('\n')}
 \\caption{Concept prevalence by year, Russian-aligned camps pooled (orange) and Ukrainian-aligned camps pooled (blue), as a share of each side's posts.}
 \\label{fig:trends}
 \\end{figure}
@@ -446,15 +496,15 @@ ${panels.map(plot).join("\n")}
 {
 	const rows = rank.slice(0, 16).map((concept) => {
 		const cells = CAMPS.map((c) => channelPrev.get(`${c}|${concept}`)!.toFixed(1));
-		return `${concept.replace(/_/g, "\\_")} & ${cells.join(" & ")} \\\\`;
+		return `${concept.replace(/_/g, '\\_')} & ${cells.join(' & ')} \\\\`;
 	});
 	const t = texHeader(
-		`Concept & ${CAMPS.map((c) => SHORT[c]).join(" & ")}`,
-		"lrrrrr",
-		"Equal-weight check: median per-channel prevalence of each concept (\\%), channels with at least 100 posts.",
-		"tab:channelprev"
+		`Concept & ${CAMPS.map((c) => SHORT[c]).join(' & ')}`,
+		'lrrrrr',
+		'Equal-weight check: median per-channel prevalence of each concept (\\%), channels with at least 100 posts.',
+		'tab:channelprev'
 	);
-	writeFileSync(`${TABLES}channel_prev.tex`, `${t}\n\\small\n${rows.join("\n")}\n${texFooter()}\n`);
+	writeFileSync(`${TABLES}channel_prev.tex`, `${t}\n\\small\n${rows.join('\n')}\n${texFooter()}\n`);
 }
 
 // machine-readable summary
@@ -467,14 +517,17 @@ const summary = {
 				{
 					...t,
 					channels: [...channels.values()].filter((v) => v.camp === c).length,
-					topTerms: distinctByCamp.get(c)!.slice(0, 15).map((s) => s.token),
+					topTerms: distinctByCamp
+						.get(c)!
+						.slice(0, 15)
+						.map((s) => s.token),
 					languageShares: Object.fromEntries(
-						["ru", "uk", "en", "de"].map((l) => [l, +(100 * langShare(c, l)).toFixed(1)])
+						['ru', 'uk', 'en', 'de'].map((l) => [l, +(100 * langShare(c, l)).toFixed(1)])
 					),
 					topConcepts: [...(conceptCamp.get(c) ?? new Map())]
 						.sort((a, b) => b[1] - a[1])
 						.slice(0, 8)
-						.map(([k, v]) => [k, v, +(100 * v / t.posts).toFixed(1)])
+						.map(([k, v]) => [k, v, +((100 * v) / t.posts).toFixed(1)])
 				}
 			];
 		})
@@ -486,7 +539,7 @@ const summary = {
 writeFileSync(`${CACHE}/summary.json`, JSON.stringify(summary, null, 2));
 writeFileSync(
 	`${CACHE}/terms_inspect.tsv`,
-	["camp\ttoken\tz\tdelta\tcount_camp\tcount_rest"]
+	['camp\ttoken\tz\tdelta\tcount_camp\tcount_rest']
 		.concat(
 			CAMPS.flatMap((c) =>
 				distinctByCamp
@@ -494,11 +547,11 @@ writeFileSync(
 					.map((s) => `${c}\t${s.token}\t${s.z.toFixed(2)}\t${s.delta.toFixed(2)}\t${s.a}\t${s.b}`)
 			)
 		)
-		.join("\n") + "\n"
+		.join('\n') + '\n'
 );
 
 console.error(
-	`camps: ${CAMPS.map((c) => `${c}=${campTotals.get(c)!.posts}`).join(" ")}\n` +
-		`terms kept per camp: ${CAMPS.map((c) => distinctByCamp.get(c)!.length).join(",")}\n` +
-		`concepts: ${PREVALENCE_CONCEPTS.length}, years: ${years.join(",")}`
+	`camps: ${CAMPS.map((c) => `${c}=${campTotals.get(c)!.posts}`).join(' ')}\n` +
+		`terms kept per camp: ${CAMPS.map((c) => distinctByCamp.get(c)!.length).join(',')}\n` +
+		`concepts: ${PREVALENCE_CONCEPTS.length}, years: ${years.join(',')}`
 );

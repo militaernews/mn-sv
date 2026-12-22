@@ -12,17 +12,20 @@ litfass zeigt Werbung für deine eigenen Kanäle, Projekte und Partner in Spiele
 Du verwaltest alles unter [litfass](/litfass) hier auf der Seite oder in [@litfass_advertisement_bot](https://t.me/litfass_advertisement_bot).
 
 > [!NOTE]
-> litfass braucht eine [Anmeldung](account.md) mit **Telegram**. Anzeigen, Werbeplätze und Stars gehören zu deinem Telegram-Konto, eine Google-Anmeldung reicht deshalb nicht.
+> litfass braucht eine [Anmeldung](account.md), mit Telegram oder mit Google. Stars und die Werbeplätze, die du im Bot registrierst, gehören zu deinem **Telegram**-Konto. Du siehst sie deshalb nur, wenn du dich mit Telegram anmeldest.
 
 ## Eine Anzeige erstellen
 
-1. Öffne [litfass](/litfass) und tippe auf **Neue Anzeige**.
-2. **Link**: die Seite oder der Kanal, zu dem die Anzeige führt (nur https), ein Emoji und auf Wunsch eine Beitrittsaufgabe oder ein Video.
-3. **Texte**: Titel, Text und Button auf Englisch, auf Wunsch auch auf Deutsch und als A/B-Variante.
-4. **Aussehen**: Karte, Banner oder Poster, die Farben, die Werbeplätze (Belohnung, Banner, Chat) und die Themen.
-5. **Prüfe** die Vorschau und speichere.
+1. Öffne [litfass](/litfass) und tippe auf **Neue Anzeige**. Schreiben kannst du sie schon vor der Anmeldung: Der Entwurf bleibt in deinem Browser, bis du ihn speicherst.
+2. **Link**: die Seite oder der Kanal, zu dem die Anzeige führt (nur https), ein Emoji und auf Wunsch ein Video aus einem Telegram-Beitrag oder ein Kanal, dem man beitreten muss.
+3. **Texte**: Titel, Text und Button auf Englisch, auf Wunsch auch auf Deutsch und Ukrainisch.
+4. **Aussehen**: Karte, Banner oder Poster und die Farben. Das Formular warnt dich, wenn ein Text auf seinem Hintergrund schwer zu lesen ist.
+5. **Wo und wann**: die Positionen (mit Belohnung, Banner, Chat), die Themen, der erste und der letzte Tag, wie oft die Anzeige erscheint und ob sie kostenlos oder bezahlt läuft.
+6. **Prüfen**: Sieh dir alles noch einmal an und speichere sie, eingeschaltet oder ausgeschaltet.
 
-Neue Anzeigen starten pausiert. Öffne eine Anzeige unter **Anzeigen**, um sie zu bearbeiten, zu veröffentlichen oder zu löschen. **Boost** stellt sie eine Zeit lang nach vorn und kostet Stars.
+Beim Tippen zeigt die Vorschau jedes Format. Eine kostenlose Anzeige läuft nur auf Werbeplätzen, die kostenlose Anzeigen erlauben. Eine bezahlte kostet einmal 10 Stars und dann 1 Star pro Klick und läuft auch dort, wo kostenlose Anzeigen nicht erlaubt sind.
+
+Unter **Anzeigen** schaltest du eine Anzeige ein oder aus, bearbeitest, duplizierst oder löschst sie. **Boosten** kostet 20 Stars: 7 Tage lang erscheint die Anzeige auch auf Werbeplätzen, die nur geboostete Anzeigen nehmen.
 
 Jede Anzeige ist als **Anzeige** gekennzeichnet, wie es das deutsche Recht verlangt.
 
@@ -34,7 +37,7 @@ Ein **Werbeplatz** ist eine Stelle, an der Anzeigen erscheinen: eine Gruppe oder
 
 1. [Füge den Bot](https://t.me/litfass_advertisement_bot?startgroup=new) zu deiner Gruppe oder deinem Kanal hinzu.
 2. Mach ihn zum Admin mit dem Recht, Nachrichten zu senden.
-3. Sende `/post` im Chat. Eine Anzeige mit Button erscheint. Passiert nichts, gibt es noch keine veröffentlichte Anzeige.
+3. Sende `/post` im Chat. Eine Anzeige mit Button erscheint. Passiert nichts, ist noch keine Anzeige eingeschaltet.
 4. Sende dem Bot `/register` im privaten Chat, um den Werbeplatz zu benennen und seine Themen zu wählen.
 
 ### Auf einer Website oder in einer Mini App
@@ -87,7 +90,7 @@ if ad and CAP.record(chat_id):
 
 ## Werbeplätze
 
-**Werbeplätze** listet deine Werbeplätze mit ihrem Feed-Schlüssel. Dort legst du fest, ob kostenlose Anzeigen laufen dürfen, was ein Klick kostet und ob nur geboostete Anzeigen erscheinen.
+**Werbeplätze** listet deine Werbeplätze. Dort legst du fest, ob kostenlose Anzeigen laufen dürfen und ob nur geboostete erscheinen. Darunter siehst du, welche Anzeigen gerade passen und wie oft jede an der Reihe ist, und du bekommst den Code für deine Website oder deinen Bot mit eingesetzter Feed-URL. Ein Preis pro Klick wird beim Werbeplatz gespeichert, bisher kostet aber jeder Klick 1 Star.
 
 ### Einen Kanal auswählen
 
@@ -102,15 +105,16 @@ Eine höhere Werbe-Wertung heißt mehr Augen pro Beitrag. Die Wertungen stammen 
 
 **Statistik** zeigt Aufrufe, Klicks, Belohnungen und die Klickrate der letzten 7, 30 oder 90 Tage im Vergleich zum Zeitraum davor, außerdem:
 
-- den Tagesverlauf und den Trichter vom Aufruf bis zur Belohnung,
-- die besten Anzeigen und die Zahlen je Werbeplatz,
-- die letzten 14 Tage als Tabelle.
+- je ein Diagramm für Aufrufe, Klicks und Belohnungen, in dem du jeden einzelnen Tag ablesen kannst,
+- die Wochentage mit den meisten und den wenigsten Aufrufen,
+- deine Anzeigen und Werbeplätze im Vergleich nach Aufrufen, Klicks oder Klickrate,
+- die Tageswerte als Tabelle.
 
 **CSV exportieren** lädt die Tageszahlen herunter.
 
 ## Kurzlinks (fwd)
 
-fwd verkürzt Links für das Team und zählt jeden Klick. So siehst du, welche Links in Beiträgen tatsächlich geöffnet werden. fwd gibt es für Pro, Max, Redaktion und Admins. Öffne [fwd](/fwd), füge die Ziel-URL ein, gib dem Link optional einen Titel und tippe auf **Kürzen**; den Kurzlink verwendest du dann in deinem Beitrag. Kurzlinks erstellst du auch direkt in Telegram über [@MilitaerBot](https://t.me/MilitaerBot).
+fwd verkürzt Links für das Team und zählt jeden Klick. So siehst du, welche Links in Beiträgen tatsächlich geöffnet werden. fwd gibt es für Pro, Max, Redaktion und Admins. Öffne [Kurzlinks](/litfass#links), füge die Ziel-URL ein, gib dem Link optional einen Titel und tippe auf **Kürzen**; den Kurzlink verwendest du dann in deinem Beitrag. Kurzlinks erstellst du auch direkt in Telegram über [@MilitaerBot](https://t.me/MilitaerBot).
 
 Unter **Statistik** siehst du, wie viele Links erstellt und wie oft sie insgesamt geklickt wurden, die Klicks pro Tag, die am häufigsten geklickten Links und die letzten Klicks. Unter **Deine Links** stehen alle deine Kurzlinks mit ihrer Klickzahl - einen Link, den du nicht mehr brauchst, löschst du dort.
 

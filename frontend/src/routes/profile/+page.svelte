@@ -147,7 +147,7 @@
 				</div>
 			{/if}
 			<div class="column">
-				<GiftForm />
+				<GiftForm plan={data.plan} exp={data.exp} />
 				<!-- Only when the server can send them. -->
 				{#if data.vapidPublicKey}
 					<Notifications publicKey={data.vapidPublicKey} daily={data.plan === 'pro'} />

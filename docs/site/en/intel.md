@@ -1,36 +1,54 @@
 ---
 title: Intel
-description: What Newsmix collects by region, on a world map
+description: What Newsmix collects by country, on a map you can explore
 section: tools
 order: 9
 icon: map
 app: /intel
 ---
 
-Intel shows what Newsmix is collecting right now as a world map. It reads the same figures as the [Newsmix statistics](newsmix.md) and needs no account.
+Intel shows what Newsmix collects, country by country, next to published defence and economic figures. It needs no account.
 
 ## The map
 
-Every country is shaded by how many active sources are filed under it - the darker the colour, the more channels are collected there. A bubble sits on each country with its source count, and the biggest regions pulse. Hover a country to see its name and count.
+The row above the map decides what its colours mean:
 
-## The figures
+- **Collected by Newsmix**: how many sources a country has, how much they posted in the last four weeks, and how the last seven days compare with the weeks before.
+- **Published figures**: the power index, defence spending in dollars and as a share of GDP, active forces, arms exports and GDP per capita.
 
-Above the map:
+The note below the map says where a figure comes from. Grey countries have no figure.
 
-- **Sources** - all tracked channels, and how many are active.
-- **Regions** - the number of countries with at least one source.
-- **Posts collected** - everything the sources published, and how much of it went out to a feed.
+- **Point at a country** to read its value. The ranking marks the same country, and the other way round.
+- **Tap a country** for a card with all its figures and its newest report. Tap a figure on the card to put it on the map.
+- **Press a colour in the scale** to see only the countries of that class.
+- **Move the map** with the mouse, two fingers or the buttons, or jump to a part of the world with the row below it.
 
-## Top channels
+The address keeps the figure, the part of the world and the country, so you can share what you see.
 
-The feed lists the channels behind the most collected posts, either for the last 30 days or of all time. The bar shows a channel's share of the busiest one; click a name to open its channel page.
+## Your countries
+
+The star on a card or a country page puts a country on your list. Its newest report then stands on the Intel page, marked as new until you open the country. The list holds up to 12 countries and stays in your browser; the [settings](/settings) show it and can clear it.
+
+## Stories and reports
+
+**Latest stories** are events that several channels reported. Every channel has a line that shows how long it took after the first one.
+
+**Latest reports** lists the newest posts, for all countries or for one. While the page is open it updates itself, and what has just come in is marked as new.
+
+## Country pages
+
+Every country has its own page: the countries around it, how active its channels were in the last four weeks, their newest reports and talking points, and the posts and channels behind them.
+
+**Coverage** says how steadily the channels of a country post: from the share of sources still posting, how evenly the four weeks are filled, and the trend. It says nothing about the country itself.
+
+For 45 countries the page also compares published figures. Each line shows all countries with that figure and marks this one. Add up to three more countries to see them side by side.
 
 > [!NOTE]
-> When the data service cannot be reached, Intel shows the map without figures instead of an error page.
+> When the data service cannot be reached, the published figures still work on the map.
 
 ## The MNPX power index
 
-Every country page shows a **MNPX** score (MilitärNews Power Index): a 0-100 composite of published hard-power figures, not a measurement of a country's strength. Nine pillars are scored against absolute anchors and weighted:
+The pages of 45 countries show an **MNPX** score (MilitärNews Power Index): a 0-100 composite of published hard-power figures, not a measurement of a country's strength. Nine pillars are scored against absolute anchors and weighted:
 
 | Pillar             | Weight | From                                               |
 | ------------------ | -----: | -------------------------------------------------- |

@@ -41,6 +41,27 @@ export function defaultTitle(target: string): string {
 	}
 }
 
+/** An address without its scheme and the slash at its end: enough to tell what a link leads to. */
+export const plainAddress = (url: string): string =>
+	url.replace(/^https?:\/\/(?:www\.)?/i, '').replace(/\/$/, '');
+
+/** The link that already leads to an address, so nobody makes a second one by accident. */
+export const linkTo = <T extends { target: string }>(links: readonly T[], target: string) =>
+	links.find((link) => plainAddress(link.target) === plainAddress(target));
+
+/** The data API names the ten links clicked most. */
+const TOP = 10;
+
+/** The clicks of every link that can be known: outside a full list of ten a link may have some. */
+export function clicksOf(
+	links: readonly { id: number }[],
+	top: readonly { id: number; clicks: number }[]
+): Map<number, number> {
+	const known = new Map(top.map(({ id, clicks }) => [id, clicks]));
+	if (top.length < TOP) for (const { id } of links) if (!known.has(id)) known.set(id, 0);
+	return known;
+}
+
 export interface DayClicks {
 	day: string;
 	clicks: number;

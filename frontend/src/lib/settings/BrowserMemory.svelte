@@ -11,6 +11,7 @@
 	import IconClock from '~icons/lucide/clock';
 	import IconDownload from '~icons/lucide/download';
 	import IconFlask from '~icons/lucide/flask-conical';
+	import IconGlobe from '~icons/lucide/globe';
 	import IconHistory from '~icons/lucide/history';
 	import IconLogIn from '~icons/lucide/log-in';
 	import IconScroll from '~icons/lucide/scroll-text';
@@ -21,7 +22,9 @@
 	import IconWifiOff from '~icons/lucide/wifi-off';
 	import { docProgress } from '#lib/docProgress.svelte.js';
 	import { favorites } from '#lib/favorites.svelte.js';
+	import { followed } from '#lib/intel/followed.svelte.js';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
+	import { regionName } from '#lib/newsmix/regions.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { PROJECTS } from '#lib/projects.js';
 	import { recentTools } from '#lib/recent.svelte.js';
@@ -47,10 +50,12 @@
 		searches: { name: m.searchRecent, icon: IconSearch },
 		guides: { name: m.settingsKeptGuides, icon: IconBookOpen },
 		papers: { name: m.settingsKeptPapers, icon: IconFlask },
+		countries: { name: m.settingsKeptCountries, icon: IconGlobe },
 		chart: { name: m.settingsKeptChart, tool: 'chart' },
 		geo: { name: m.settingsKeptGeo, tool: 'geo' },
 		viz: { name: m.settingsKeptViz, tool: 'viz' },
 		socmed: { name: m.settingsKeptSocmed, tool: 'socmed' },
+		litfass: { name: m.settingsKeptLitfass, tool: 'litfass' },
 		changelog: { name: m.settingsKeptChangelog, icon: IconScroll },
 		login: { name: m.settingsKeptLogin, icon: IconLogIn },
 		install: { name: m.settingsKeptInstall, icon: IconDownload },
@@ -67,7 +72,8 @@
 			return found && { text: found.text[lang].name, href: found.href };
 		},
 		guide: (slug) => (guides[slug] ? { text: guides[slug], href: `/docs/${slug}` } : undefined),
-		paper: (slug) => (papers[slug] ? { text: papers[slug], href: `/research/${slug}` } : undefined)
+		paper: (slug) => (papers[slug] ? { text: papers[slug], href: `/research/${slug}` } : undefined),
+		country: (code) => ({ text: regionName(code, localeState.value), href: `/intel/${code}` })
 	};
 
 	let ready = $state(false);
@@ -114,8 +120,16 @@
 
 	/** The rest of the site shows some of the lists right now, for example the search. */
 	const reload = () => {
-		for (const store of [favorites, recentTools, trail, recentSearches, recentDocs, docProgress])
-			store.reload();
+		const stores = [
+			favorites,
+			recentTools,
+			trail,
+			recentSearches,
+			recentDocs,
+			docProgress,
+			followed
+		];
+		for (const store of stores) store.reload();
 	};
 
 	async function forget(line: Line): Promise<() => unknown> {

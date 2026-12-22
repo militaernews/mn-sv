@@ -23,7 +23,7 @@ Die Werkzeuge laufen im Browser und, wo es passt, als Mini App in Telegram. Für
 | [Geo](maps.md)         | Lagekarten zeichnen und als Bild herunterladen                 |
 | [Diagramme](charts.md) | Zahlen als Diagramm im Kanal-Stil darstellen                   |
 | [SocMed](socmed.md)    | OSINT-Suchen für soziale Netzwerke                             |
-| [litfass](litfass.md)  | Eigenwerbung und Kurzlinks (Anmeldung mit Telegram, ohne Plan) |
+| [litfass](litfass.md)  | Eigenwerbung mit jeder Anmeldung und Kurzlinks ab dem Plan Pro |
 
 ## Die Bots
 

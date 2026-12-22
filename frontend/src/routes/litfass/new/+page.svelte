@@ -1,170 +1,189 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { tick } from 'svelte';
+	/** A new advert, one step at a time. Every step has an address, so the browser's back button
+	 *  goes one step back, and the draft stays in this browser until it is saved. */
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconCheck from '~icons/lucide/check';
-	import IconCircleAlert from '~icons/lucide/circle-alert';
+	import IconHardDrive from '~icons/lucide/hard-drive';
+	import IconListChecks from '~icons/lucide/list-checks';
+	import IconLogIn from '~icons/lucide/log-in';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdFields from '#lib/litfass/AdFields.svelte';
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
-	import Gate from '#lib/litfass/Gate.svelte';
-	import { localeState } from '#lib/locale.svelte.js';
-	import { problem, saveAd } from '#lib/litfass/api.js';
-	import { toasts } from '#lib/toast.svelte.js';
 	import {
+		changedFields,
+		DRAFT_STEPS,
 		emptyDraft,
+		readDraft,
 		stepErrors,
+		STEP_FIELDS,
 		validateDraft,
 		type Draft,
-		type DraftStep
+		type DraftStep,
+		type TextKey
 	} from '#lib/litfass/adForm.js';
+	import { call, problem, saveAd } from '#lib/litfass/api.js';
+	import Gate from '#lib/litfass/Gate.svelte';
 	import { t } from '#lib/litfass/i18n.js';
-	import type { PageData } from './$types';
+	import { fieldId, STEP_NAMES } from '#lib/litfass/names.js';
+	import Page from '#lib/litfass/Page.svelte';
+	import Panel from '#lib/litfass/Panel.svelte';
+	import Review from '#lib/litfass/Review.svelte';
+	import type { Me, Publisher } from '#lib/litfass/types.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import { toasts } from '#lib/toast.svelte.js';
+	import type { PageProps } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 
-	const STEPS = [
-		{ key: 'stepLink', step: 'link', sections: ['link'] },
-		{ key: 'stepTexts', step: 'texts', sections: ['texts'] },
-		{ key: 'stepLook', step: 'look', sections: ['look', 'settings'] },
-		{ key: 'stepReview', step: 'settings', sections: [] }
-	] as const;
+	const STEPS = [...DRAFT_STEPS, 'review'] as const;
+	type Step = (typeof STEPS)[number];
+	const nameOf = (id: Step) => (id === 'review' ? m.litfassStepReview() : STEP_NAMES[id]());
 
 	let draft = $state<Draft>(emptyDraft());
-	let step = $state(0);
-	let busy = $state(false);
+	let shown = $state<TextKey>('en');
+	let step = $state<Step>('link');
+	const at = $derived(STEPS.indexOf(step));
+	/** Steps somebody tried to leave with a problem in them; they show every one of theirs. */
+	const strict = $state<Partial<Record<Step, boolean>>>({});
+	const seen = $state<Partial<Record<Step, boolean>>>({});
+	let busy = $state<'' | 'on' | 'off'>('');
 	let error = $state('');
-	let attempted = $state(false);
-	let summary = $state<HTMLElement>();
-	let saved = $state(false);
 
-	const capital = (key: string) => key[0].toUpperCase() + key.slice(1);
-	const review = $derived([
-		{ label: t('link'), value: draft.url },
-		{ label: t('englishText'), value: [draft.en.title, draft.en.cta].filter(Boolean).join(' · ') },
-		{
-			label: t('germanText'),
-			value: [draft.de.title, draft.de.cta].filter(Boolean).join(' · ') || '–'
-		},
-		{
-			label: t('abVariant'),
-			value: [draft.ab.title, draft.ab.cta].filter(Boolean).join(' · ') || '–'
-		},
-		{ label: t('variant'), value: t(`variant${capital(draft.variant)}`) },
-		{
-			label: t('categories'),
-			value: draft.categories.map((key) => t(`cat${capital(key)}`)).join(', ') || '–'
-		},
-		{
-			label: t('placements'),
-			value:
-				draft.placements.map((key) => t(`placement${capital(key)}`)).join(', ') ||
-				t('placementsAny')
-		},
-		{ label: t('paidCampaign'), value: draft.paid ? t('paidHint') : t('freeHint') }
-	]);
-
-	/** Short names for the fields in the error summary. */
-	function fieldLabel(field: string): string {
-		const fixed: Record<string, string> = {
-			url: t('link'),
-			video: t('videoField'),
-			taskChat: t('taskField'),
-			weight: t('weightLabel'),
-			start: t('start'),
-			end: t('end'),
-			background: t('background'),
-			color: t('textColor'),
-			accent: t('accent')
-		};
-		if (field in fixed) return fixed[field];
-		const [lang, part] = field.split('.');
-		const legend =
-			lang === 'de' ? t('germanText') : lang === 'ab' ? t('abVariant') : t('englishText');
-		const label =
-			part === 'title' ? t('titleLabel') : part === 'body' ? t('bodyLabel') : t('buttonLabel');
-		return `${legend} · ${label}`;
-	}
-
-	/** The problems of the current step, shown once the user tried to leave it. */
-	const shown = $derived(attempted ? stepErrors(draft, STEPS[step].step) : {});
-	const summaryRows = $derived(
-		Object.entries(shown).map(([field, key]) => ({ field, label: fieldLabel(field), text: t(key) }))
-	);
-
-	/** Steps whose draft has content, so a reload or a closed tab is not a silent loss. */
-	const dirty = $derived(!saved && JSON.stringify(draft) !== JSON.stringify(emptyDraft()));
-
+	// The draft survives a reload, a closed tab and the way to the sign-in.
+	const KEY = 'mn:litfass-draft:v1';
+	let ready = $state(false);
+	const begun = $derived(changedFields(draft, emptyDraft()).length > 0);
 	onMount(() => {
-		const warn = (event: BeforeUnloadEvent) => {
-			if (!dirty) return;
-			event.preventDefault();
-		};
-		window.addEventListener('beforeunload', warn);
-		return () => window.removeEventListener('beforeunload', warn);
+		try {
+			draft = readDraft(localStorage.getItem(KEY)) ?? draft;
+		} catch {
+			// Without storage the draft lives as long as the page.
+		}
+		ready = true;
+	});
+	$effect(() => {
+		if (!ready) return;
+		const text = JSON.stringify(draft);
+		try {
+			if (begun) localStorage.setItem(KEY, text);
+			else localStorage.removeItem(KEY);
+		} catch {
+			// See above.
+		}
 	});
 
-	function leave(event: MouseEvent) {
-		if (!dirty) return;
-		if (!confirm(t('leaveConfirm'))) event.preventDefault();
+	function clear() {
+		const before = $state.snapshot(draft);
+		draft = emptyDraft();
+		shown = 'en';
+		open('link');
+		toasts.show(m.litfassDraftGone(), {
+			action: { label: m.toastUndo(), run: () => (draft = before) }
+		});
 	}
 
-	async function check(stepIndex: number): Promise<boolean> {
-		attempted = true;
-		if (Object.keys(stepErrors(draft, STEPS[stepIndex].step)).length === 0) return true;
-		// Bring the summary (and with it the problems) into view and focus.
+	// Balance and placements are extras for the last steps, so their failure is no error here.
+	let me = $state.raw<Me>();
+	let places = $state.raw<Publisher[]>();
+	onMount(() => {
+		if (!data.signedIn || !data.configured) return;
+		call<Me>('me').then(
+			(answer) => (me = answer),
+			() => {}
+		);
+		call<{ publishers: Publisher[] }>('publishers').then(
+			(answer) => (places = answer.publishers),
+			() => {}
+		);
+	});
+
+	let nav = $state<HTMLElement>();
+	let field = '';
+	$effect(() => {
+		const wanted = STEPS.find((id) => `#${id}` === page.url.hash) ?? 'link';
+		if (wanted === step) return;
+		step = wanted;
+		error = '';
+		void arrive();
+	});
+	$effect(() => {
+		seen[step] = true;
+	});
+
+	/** Puts the focus on the step that just opened, or on the field it was opened for. */
+	async function arrive() {
+		if (field) {
+			const text = /^(en|de|uk|ab)\./.exec(field)?.[1];
+			if (text) shown = text as TextKey;
+		}
 		await tick();
-		summary?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-		summary?.focus();
-		return false;
+		const target = field && document.getElementById(fieldId(field));
+		field = '';
+		if (target) return target.focus();
+		nav?.scrollIntoView({ block: 'start', behavior: 'instant' });
+		document.getElementById(`lf-${step}-title`)?.focus({ preventScroll: true });
 	}
 
-	async function next() {
-		error = '';
-		if (await check(step)) {
-			if (step < STEPS.length - 1) {
-				step += 1;
-				attempted = false;
-			}
-		}
+	function open(id: Step, on = '') {
+		field = on;
+		if (id === step) void arrive();
+		else void goto(`#${id}`);
 	}
 
-	/** Enter in a field moves the wizard on, or saves on the review step. */
-	function submit(event: SubmitEvent) {
+	function fix(id: DraftStep, on?: string) {
+		if (on) strict[id] = true;
+		open(id, on);
+	}
+
+	/** Enter in a field goes on as well. */
+	function next(event: SubmitEvent) {
 		event.preventDefault();
-		if (step < STEPS.length - 1) void next();
-		else void save();
+		if (step === 'review') return;
+		const [first] = Object.keys(stepErrors(draft, step));
+		if (first) fix(step, first);
+		else open(STEPS[at + 1]);
 	}
 
-	async function back() {
+	async function save(mode: 'on' | 'off') {
+		if (busy) return;
+		const [first] = Object.keys(validateDraft(draft));
+		if (first)
+			return fix(
+				DRAFT_STEPS.find((id) => STEP_FIELDS[id].includes(first))!,
+				first
+			);
+		busy = mode;
 		error = '';
-		attempted = false;
-		if (step > 0) step -= 1;
-	}
-
-	async function save() {
-		error = '';
-		// Jump to the first step that still has a problem instead of failing on the server.
-		for (let index = 0; index < STEPS.length - 1; index++) {
-			if (Object.keys(stepErrors(draft, STEPS[index].step)).length > 0) {
-				step = index;
-				await check(index);
-				return;
-			}
-		}
-		if (Object.keys(validateDraft(draft)).length > 0) return;
-		busy = true;
 		try {
-			const { taskSaved } = await saveAd(draft);
-			if (!taskSaved) toasts.show(t('taskNotSaved'), { tone: 'error' });
-			saved = true;
+			const { id, taskSaved } = await saveAd({ ...draft, paused: mode === 'off' });
+			draft = emptyDraft();
 			await goto('/litfass');
+			if (!taskSaved) toasts.show(m.litfassTaskNotSaved(), { tone: 'error' });
+			if (mode === 'on') toasts.show(m.litfassSavedOn());
+			else
+				toasts.show(m.litfassSavedOff(), {
+					action: { label: m.litfassSwitchOn(), run: () => void switchOn(id) }
+				});
 		} catch (cause) {
 			error = problem(cause, t);
 		} finally {
-			busy = false;
+			busy = '';
+		}
+	}
+
+	async function switchOn(id: string) {
+		try {
+			await call('update_ad', { id, paused: false });
+			toasts.show(m.litfassSwitchedOn());
+			// The list on screen still shows it as switched off.
+			if (page.url.pathname === '/litfass') await goto('/litfass', { refreshAll: true });
+		} catch (cause) {
+			toasts.show(problem(cause, t), { tone: 'error' });
 		}
 	}
 </script>
@@ -172,131 +191,251 @@
 <svelte:head><meta name="robots" content="noindex" /></svelte:head>
 
 {#key localeState.value}
-	<SeoHead title={t('createAdvertPage')} description={t('introText')} path="/litfass/new" />
+	<SeoHead
+		title={m.litfassCreateAdvertPage()}
+		description={m.litfassIntroText()}
+		path="/litfass/new"
+	/>
 
-	<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-		<a class="btn btn-ghost btn-sm mb-3 min-h-10 rounded-full" href="/litfass" onclick={leave}>
-			<IconArrowLeft class="size-4" aria-hidden="true" />
-			{t('backToManager')}
-		</a>
-		<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
-			{t('createAdvertPage')}
-		</h1>
+	<Page>
+		<header class="head">
+			<a class="back" href="/litfass">
+				<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBackToManager()}
+			</a>
+			<h1>{m.litfassCreateAdvertPage()}</h1>
+			{#if data.configured && !data.signedIn}<p>{m.litfassTryFirst()}</p>{/if}
+			{#if ready && begun}
+				<p class="kept">
+					<IconHardDrive class="size-4" aria-hidden="true" />{m.litfassDraftKept()}
+					<button type="button" onclick={clear}>{m.litfassDraftDiscard()}</button>
+				</p>
+			{/if}
+		</header>
 
-		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass/new">
-			<ol class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-				{#each STEPS as item, index (item.key)}
-					<li
-						class="rounded-full border px-3 py-1.5 text-center text-xs font-semibold {index === step
-							? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-							: index < step
-								? 'border-[var(--line)] text-[var(--strong)]'
-								: 'border-[var(--line)] text-[var(--muted)]'}"
-						aria-current={index === step ? 'step' : undefined}
-					>
-						{#if index < step}<IconCheck class="inline size-3.5" aria-hidden="true" />{/if}
-						{index + 1}. {t(item.key)}
-					</li>
-				{/each}
-			</ol>
+		<Gate signedIn configured={data.configured} next="/litfass/new">
+			<nav bind:this={nav} aria-label={m.litfassSteps()}>
+				<ol style:--done={at}>
+					{#each STEPS as id, index (id)}
+						{const wrong = $derived(
+							id !== 'review' && strict[id] && Object.keys(stepErrors(draft, id)).length > 0
+						)}
+						{const done = $derived(
+							id !== 'review' && seen[id] && !Object.keys(stepErrors(draft, id)).length
+						)}
+						<li class={[done && 'is-done', wrong && 'is-wrong']}>
+							<a href="#{id}" aria-current={step === id ? 'step' : undefined}>
+								<span class="dot">
+									{#if done && step !== id}
+										<IconCheck class="size-4" aria-label={m.litfassTextDone()} />
+									{:else}
+										{index + 1}
+									{/if}
+								</span>
+								<span>{nameOf(id)}</span>
+							</a>
+						</li>
+					{/each}
+				</ol>
+			</nav>
 
-			<div class="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-				<form class="min-w-0" onsubmit={submit} novalidate>
-					{#if summaryRows.length}
-						<div
-							bind:this={summary}
-							class="mb-3 rounded-2xl border border-error/40 bg-error/5 p-4"
-							role="alert"
-							tabindex="-1"
+			<div class="work">
+				<form onsubmit={next} novalidate>
+					{#if step === 'review'}
+						<Panel
+							id="lf-review"
+							icon={IconListChecks}
+							title={m.litfassStepReview()}
+							text={Object.keys(validateDraft(draft)).length
+								? m.litfassStillOpen()
+								: m.litfassReadyToSave()}
 						>
-							<p class="flex items-center gap-2 text-sm font-extrabold text-error">
-								<IconCircleAlert class="size-4" aria-hidden="true" />
-								{t('fixErrors')}
-							</p>
-							<ul class="mt-1.5 space-y-0.5 text-sm">
-								{#each summaryRows as row (row.field)}
-									<li>
-										<span class="font-semibold text-[var(--strong)]">{row.label}:</span>
-										{row.text}
-									</li>
-								{/each}
-							</ul>
-						</div>
-					{/if}
-
-					{#if step < STEPS.length - 1}
-						<AdFields bind:draft sections={[...STEPS[step].sections]} errors={shown} />
+							<Review {draft} {places} onfix={fix} />
+						</Panel>
 					{:else}
-						<section
-							class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"
-							aria-labelledby="lf-review"
-						>
-							<h2 id="lf-review" class="mb-3 text-base font-extrabold text-[var(--strong)]">
-								{t('stepReview')}
-							</h2>
-							<dl class="grid gap-2 text-sm">
-								{#each review as row (row.label)}
-									<div class="grid gap-0.5 sm:grid-cols-[9rem_1fr]">
-										<dt class="font-semibold text-[var(--muted)]">{row.label}</dt>
-										<dd class="break-words text-[var(--ink)]">{row.value}</dd>
-									</div>
-								{/each}
-							</dl>
-						</section>
+						<AdFields
+							bind:draft
+							bind:shown
+							parts={[step]}
+							strict={strict[step]}
+							stars={me?.stars}
+						/>
 					{/if}
+
+					<div class="bar">
+						{#if error}<p role="alert">{error}</p>{/if}
+						{#if at > 0}
+							<a class="lf-button" href="#{STEPS[at - 1]}">
+								<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBack()}
+							</a>
+						{/if}
+						<span></span>
+						{#if step !== 'review'}
+							<button class="lf-button is-main">
+								{m.litfassNext()}<IconArrowRight class="size-4" aria-hidden="true" />
+							</button>
+						{:else if !data.signedIn}
+							<a
+								class="lf-button is-main"
+								href="/login?next={encodeURIComponent('/litfass/new#review')}"
+								data-sveltekit-reload
+							>
+								<IconLogIn class="size-4" aria-hidden="true" />{m.litfassSignInToSave()}
+							</a>
+						{:else}
+							<button type="button" class="lf-button" onclick={() => save('off')}>
+								{busy === 'off' ? m.litfassSaving() : m.litfassSaveOff()}
+							</button>
+							<button type="button" class="lf-button is-main" onclick={() => save('on')}>
+								{busy === 'on' ? m.litfassSaving() : m.litfassSaveOn()}
+							</button>
+						{/if}
+					</div>
 				</form>
 
-				<div class="lg:sticky lg:top-20">
-					<AdPreview {draft} />
-				</div>
-
-				<div class="lf-bar lg:col-span-2">
-					{#if error}
-						<p class="w-full text-sm font-semibold text-error sm:mr-auto sm:w-auto" role="alert">
-							{error}
-						</p>
-					{/if}
-					{#if step > 0}
-						<button
-							type="button"
-							class="btn btn-outline btn-sm min-h-11 rounded-full"
-							onclick={back}
-						>
-							<IconArrowLeft class="size-4" aria-hidden="true" />
-							{t('back')}
-						</button>
-					{/if}
-					{#if step < STEPS.length - 1}
-						<button
-							type="button"
-							class="btn btn-primary btn-sm ml-auto min-h-11 rounded-full"
-							onclick={next}
-						>
-							{t('next')}
-							<IconArrowRight class="size-4" aria-hidden="true" />
-						</button>
-					{:else}
-						<button
-							type="button"
-							class="btn btn-primary btn-sm ml-auto min-h-11 rounded-full"
-							disabled={busy}
-							aria-busy={busy}
-							onclick={save}
-						>
-							<IconCheck class="size-4" aria-hidden="true" />
-							{busy ? t('saving') : t('saveAdvert')}
-						</button>
-					{/if}
-				</div>
+				<aside><AdPreview bind:draft bind:shown /></aside>
 			</div>
-			<p class="mt-4 text-xs text-[var(--muted)]">{t('privacyNote')}</p>
 		</Gate>
-	</main>
+	</Page>
 {/key}
 
 <style>
-	/* Step and save buttons stay in reach on phones. */
-	.lf-bar {
+	.head {
+		display: grid;
+		justify-items: start;
+		gap: 0.25rem;
+		padding-bottom: 1.25rem;
+	}
+	.back {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.back:hover {
+		text-decoration: underline;
+	}
+	h1 {
+		font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.25rem);
+		line-height: 1.15;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--strong);
+	}
+	.head p {
+		font-size: 0.925rem;
+		color: var(--muted);
+	}
+	.kept {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 0.45rem;
+	}
+	.kept button {
+		min-height: 2.75rem;
+		border-radius: 999px;
+		padding: 0 0.5rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.kept button:hover {
+		text-decoration: underline;
+	}
+	nav {
+		scroll-margin-top: calc(var(--site-header, 4rem) + 0.75rem);
+	}
+	ol {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	/* The way so far, between the middle of the first and of the current step. */
+	ol::before,
+	ol::after {
+		content: '';
+		position: absolute;
+		top: 1.3rem;
+		left: 10%;
+		width: 80%;
+		height: 2px;
+		background: var(--line);
+	}
+	ol::after {
+		background: var(--accent);
+		transform: scaleX(calc(var(--done) / 4));
+		transform-origin: left;
+		transition: transform 220ms ease;
+	}
+	nav a {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		justify-items: center;
+		gap: 0.3rem;
+		border-radius: 0.75rem;
+		padding: 0.3rem 0.1rem 0.4rem;
+		text-align: center;
+		font-size: 0.8rem;
+		line-height: 1.2;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	nav a > span:last-child {
+		max-width: 100%;
+		overflow-wrap: anywhere;
+		hyphens: auto;
+	}
+	.dot {
+		display: grid;
+		width: 2rem;
+		height: 2rem;
+		place-items: center;
+		border: 2px solid var(--line);
+		border-radius: 50%;
+		background: var(--bg);
+		font-size: 0.85rem;
+		transition:
+			border-color 180ms ease,
+			background-color 180ms ease;
+	}
+	nav a:hover {
+		color: var(--strong);
+	}
+	nav a:hover .dot,
+	.is-done .dot {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.is-wrong .dot {
+		border-color: var(--bad);
+		color: var(--bad);
+	}
+	[aria-current] {
+		color: var(--strong);
+	}
+	[aria-current] .dot {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	.work {
+		display: grid;
+		gap: 1.25rem;
+		padding-top: 1rem;
+	}
+	form {
+		display: grid;
+		min-width: 0;
+		align-content: start;
+		gap: 1rem;
+	}
+	aside {
+		min-width: 0;
+	}
+	.bar {
 		position: sticky;
 		bottom: calc(0.75rem + env(safe-area-inset-bottom));
 		z-index: 20;
@@ -305,10 +444,62 @@
 		align-items: center;
 		gap: 0.5rem;
 		border: 1px solid var(--line);
-		border-radius: 1rem;
+		border-radius: 1.25rem;
 		background: var(--bg-glass);
-		padding: 0.625rem 0.75rem;
+		padding: 0.5rem;
 		backdrop-filter: blur(10px);
 		box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.4);
+	}
+	.bar p {
+		width: 100%;
+		padding: 0.35rem 0.5rem 0;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--bad);
+	}
+	.bar > span {
+		flex: 1;
+	}
+	@media (min-width: 64rem) {
+		.work {
+			grid-template-columns: minmax(0, 1fr) 23rem;
+			align-items: start;
+			gap: 1.75rem;
+		}
+		aside {
+			position: sticky;
+			top: calc(var(--site-header, 4rem) + 1rem);
+			max-height: calc(100dvh - var(--site-header, 4rem) - 2rem);
+			overflow-y: auto;
+			/* Room for the mark around the chosen format. */
+			margin: -0.35rem;
+			padding: 0.35rem;
+			scrollbar-width: thin;
+		}
+	}
+	@media (max-width: 63.99rem) {
+		aside {
+			order: -1;
+		}
+	}
+	@media (max-width: 30rem) {
+		nav a {
+			font-size: 0.68rem;
+		}
+		.bar {
+			justify-content: stretch;
+		}
+		.lf-button {
+			flex: 1 1 auto;
+			padding-inline: 0.9rem;
+		}
+		.bar > span {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		ol::after {
+			transition: none;
+		}
 	}
 </style>

@@ -243,7 +243,7 @@ body main {
 
 /* Full-viewport tools: the header keeps its natural height and the page fills
    the rest of the screen, so there is nothing below the fold to scroll to. */
-body.app-shell {
+body:has(.app-content.fills) {
 	height: 100dvh;
 	min-height: 0;
 	overflow: hidden;
@@ -254,15 +254,15 @@ body.app-shell {
    sub-bar (viz search) pins below the site header instead of covering it.
    Without the first two links the tool grows past the clipped body and
    nothing scrolls. */
-body.app-shell .app-content,
-body.app-shell #main {
+.app-content.fills,
+.app-content.fills > #main {
 	display: flex;
 	flex: 1;
 	min-height: 0;
 	flex-direction: column;
 }
 
-body.app-shell [data-mn-app] {
+.app-content.fills [data-mn-app] {
 	display: flex;
 	flex: 1;
 	min-height: 0;

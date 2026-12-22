@@ -1,9 +1,13 @@
-/** Simplified Natural Earth 110m country outlines (public domain), rounded to 2 decimals. */
+/**
+ * Country outlines by ISO code: Natural Earth 110m (public domain), rounded to two decimals.
+ * Borders as the United Nations recognise them: Crimea belongs to Ukraine, North Cyprus to
+ * Cyprus and Somaliland to Somalia.
+ */
 import raw from './world.json';
 
 export interface CountryShape {
-	name: string;
-	/** Polygon rings as [lon, lat] pairs. */
+	code: string;
+	/** Polygon rings as [longitude, latitude] pairs. */
 	rings: [number, number][][];
 }
 

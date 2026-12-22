@@ -11,6 +11,7 @@ import { allSources } from '#lib/server/newsmix/channels.js';
 import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import { isCountryCode } from '#lib/newsmix/regions.js';
+import { nearby, surroundings } from '#lib/intel/lands.js';
 
 // The country pages are open-ended (one per region), so they render on demand.
 export const prerender = false;
@@ -48,5 +49,14 @@ export const load: PageServerLoad = async ({ params }) => {
 		)
 	]);
 	const row = figures?.regions.find((entry) => entry.region === region) ?? null;
-	return { region, row, sources, points, posts };
+	return {
+		region,
+		row,
+		sources,
+		points,
+		posts,
+		nearby: nearby(region),
+		// Cut out here: the outlines of the whole world weigh far more than this page.
+		place: surroundings(region, 0.62)
+	};
 };

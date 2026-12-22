@@ -1,36 +1,54 @@
 ---
 title: Intel
-description: Was Newsmix je Region sammelt, auf einer Weltkarte
+description: Was Newsmix nach Ländern sammelt, auf einer Karte zum Erkunden
 section: tools
 order: 9
 icon: map
 app: /intel
 ---
 
-Intel zeigt auf einer Weltkarte, was Newsmix gerade sammelt. Die Seite liest dieselben Zahlen wie die [Newsmix-Statistik](newsmix.md) und braucht kein Konto.
+Intel zeigt Land für Land, was Newsmix sammelt, neben veröffentlichten Verteidigungs- und Wirtschaftszahlen. Es braucht kein Konto.
 
 ## Die Karte
 
-Jedes Land ist danach eingefärbt, wie viele aktive Quellen dort einsortiert sind - je dunkler die Farbe, desto mehr Kanäle werden dort gesammelt. Auf jedem Land mit Quellen sitzt eine Blase mit der Anzahl, die stärksten Regionen pulsieren. Über einem Land zeigt der Tooltip Name und Anzahl.
+Die Reihe über der Karte legt fest, was die Farben bedeuten:
 
-## Die Zahlen
+- **Von Newsmix gesammelt**: wie viele Quellen ein Land hat, wie viel sie in den letzten vier Wochen veröffentlicht haben und wie sich die letzten sieben Tage zu den Wochen davor verhalten.
+- **Veröffentlichte Kennzahlen**: der Machtindex, Verteidigungsausgaben in Dollar und als Anteil am BIP, aktive Streitkräfte, Waffenexporte und BIP pro Kopf.
 
-Über der Karte:
+Der Hinweis unter der Karte nennt die Herkunft der Zahl. Graue Länder haben keine Angabe.
 
-- **Quellen** - alle verfolgten Kanäle und wie viele davon aktiv sind.
-- **Regionen** - die Zahl der Länder mit mindestens einer Quelle.
-- **Gesammelte Beiträge** - alles, was die Quellen veröffentlicht haben, und wie viel davon an einen Feed ging.
+- **Zeige auf ein Land**, um seinen Wert zu lesen. Die Rangliste markiert dasselbe Land, und umgekehrt.
+- **Tippe auf ein Land** für eine Karte mit allen Kennzahlen und der neuesten Meldung. Tippst du dort auf eine Kennzahl, zeigt die Weltkarte sie.
+- **Drücke auf eine Farbe der Skala**, um nur die Länder dieser Stufe zu sehen.
+- **Bewege die Karte** mit der Maus, zwei Fingern oder den Knöpfen, oder springe mit der Reihe darunter zu einem Teil der Welt.
 
-## Top-Kanäle
+Die Adresse merkt sich Kennzahl, Ausschnitt und Land, du kannst also genau das teilen, was du siehst.
 
-Die Liste zeigt die Kanäle mit den meisten gesammelten Beiträgen, wahlweise der letzten 30 Tage oder aller Zeiten. Der Balken zeigt den Anteil am stärksten Kanal; ein Klick auf den Namen öffnet die Kanalseite.
+## Deine Länder
+
+Der Stern auf einer Karte oder Länderseite setzt ein Land auf deine Liste. Seine neueste Meldung steht dann auf der Intel-Seite, als neu markiert, bis du das Land öffnest. Die Liste fasst bis zu 12 Länder und bleibt in deinem Browser; in den [Einstellungen](/settings) siehst du sie und kannst sie löschen.
+
+## Geschichten und Meldungen
+
+**Neueste Geschichten** sind Ereignisse, die mehrere Kanäle gemeldet haben. Jeder Kanal hat eine Linie, die zeigt, wie lange er nach dem ersten gebraucht hat.
+
+**Neueste Meldungen** listet die neuesten Beiträge auf, für alle Länder oder für eines. Solange die Seite offen ist, aktualisiert sie sich selbst; was gerade hereinkam, ist als neu markiert.
+
+## Länderseiten
+
+Jedes Land hat eine eigene Seite: die Länder in der Umgebung, wie aktiv die Kanäle in den letzten vier Wochen waren, ihre neuesten Meldungen und Gesprächsthemen sowie die Beiträge und Kanäle dahinter.
+
+**Abdeckung** sagt, wie stetig die Kanäle eines Landes veröffentlichen: aus dem Anteil noch aktiver Quellen, der Gleichmäßigkeit über vier Wochen und dem Trend. Über das Land selbst sagt sie nichts.
+
+Für 45 Länder vergleicht die Seite auch veröffentlichte Kennzahlen. Jede Linie zeigt alle Länder mit dieser Kennzahl und markiert dieses. Nimm bis zu drei weitere Länder dazu, um sie nebeneinander zu sehen.
 
 > [!NOTE]
-> Ist der Datendienst nicht erreichbar, zeigt Intel die Karte ohne Zahlen statt einer Fehlerseite.
+> Ist der Datendienst nicht erreichbar, funktionieren die veröffentlichten Kennzahlen auf der Karte trotzdem.
 
 ## Der MNPX Power Index
 
-Jede Länderseite zeigt einen **MNPX**-Wert (MilitärNews Power Index): eine 0-100-Zusammenfassung veröffentlichter Macht-Kennzahlen, keine Messung der Stärke eines Landes. Neun Säulen werden gegen absolute Anker bewertet und gewichtet:
+Die Seiten von 45 Ländern zeigen einen **MNPX**-Wert (MilitärNews Power Index): eine 0-100-Zusammenfassung veröffentlichter Macht-Kennzahlen, keine Messung der Stärke eines Landes. Neun Säulen werden gegen absolute Anker bewertet und gewichtet:
 
 | Säule                 | Gewicht | Aus                                             |
 | --------------------- | ------: | ----------------------------------------------- |

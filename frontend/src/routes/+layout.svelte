@@ -98,7 +98,6 @@
 	const appShell = $derived(['/geo', '/viz'].includes(page.url.pathname) && !page.error);
 	$effect(() => {
 		document.documentElement.lang = localeState.value;
-		document.body.classList.toggle('app-shell', appShell);
 	});
 </script>
 
@@ -119,7 +118,7 @@
 	onclick={() => document.getElementById('main')?.focus()}>{m.skipToContent()}</a
 >
 
-<div class="app-content lg:pl-[var(--rail-width)]">
+<div class={['app-content lg:pl-[var(--rail-width)]', appShell && 'fills']}>
 	<SiteHeader serverViewer={data.viewer} />
 
 	<!-- The skip link's target; focusable so keyboard users land here. -->

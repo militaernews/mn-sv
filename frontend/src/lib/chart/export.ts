@@ -1,5 +1,5 @@
 /** Browser side of the export: paints the shapes onto a canvas and hands over the file. */
-import { fontOf, loadPictureFonts } from '#lib/pictureText.js';
+import { loadPictureFonts, useFont } from '#lib/pictureText.js';
 import { loadImage, recordCanvas, toBlob } from '#lib/saveFile.js';
 import { PICTURE } from './colour.js';
 import { morph, pathOf, type Mark } from './marks.js';
@@ -11,7 +11,7 @@ function paint(context: CanvasRenderingContext2D, marks: Mark[]) {
 		if (mark.opacity <= 0) continue;
 		context.globalAlpha = mark.opacity;
 		if (mark.kind === 'text') {
-			context.font = fontOf(mark.size, mark.weight, mark.family);
+			useFont(context, mark.size, mark.weight, mark.family);
 			context.fillStyle = mark.fill;
 			context.textAlign = mark.anchor === 'middle' ? 'center' : mark.anchor;
 			context.save();

@@ -127,7 +127,21 @@ describe('site routes', () => {
 		expect(response.status).toBe(200);
 		const html = await response.text();
 		expect(html).not.toContain('Latest stories');
-		expect(html).toContain('By region');
+		expect(html).toContain('What Newsmix collects');
+	});
+
+	test('a country page shows its neighbours and compares published figures', async () => {
+		const html = await (await request('/intel/ua?with=ru')).text();
+		expect(html).toContain('href="/intel/PL"');
+		expect(html).toContain('Compared with other countries');
+		// The country and the one it is compared with.
+		expect(html).toContain('href="/intel/RU"');
+		expect(html).toContain('Remove from the comparison: Russia');
+		// Most countries have no published figures, but every one has a page.
+		const small = await request('/intel/TV');
+		expect(small.status).toBe(200);
+		expect(await small.text()).not.toContain('Compared with other countries');
+		expect((await request('/intel/XX')).status).toBe(404);
 	});
 
 	test('intel lists cross-channel stories and links each report to its source', async () => {
@@ -356,13 +370,15 @@ describe('site routes', () => {
 		expect(html).not.toContain('Last updated');
 	});
 
-	test('chart suite offers the extra chart types and geo has an export button', async () => {
+	test('chart suite offers the extra chart types and geo its place search and panels', async () => {
 		const cookie = accessCookie('pro', 42);
 		const chart = await (await request('/chart', { headers: { cookie } })).text();
 		expect(chart).toContain('Area');
 		expect(chart).toContain('Scatter');
 		const geo = await (await request('/geo', { headers: { cookie } })).text();
-		expect(geo).toContain('Export PNG');
+		expect(geo).toContain('Place or coordinates');
+		for (const tab of ['points', 'find', 'layers', 'picture'])
+			expect(geo).toContain(`id="geo-tab-${tab}"`);
 	});
 
 	test('admin stats reject unauthenticated requests', async () => {

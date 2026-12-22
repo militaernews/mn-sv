@@ -13,12 +13,14 @@ export type KeptId =
 	| 'searches'
 	| 'guides'
 	| 'papers'
+	| 'countries'
 	| 'changelog'
 	| 'login'
 	| 'viz'
 	| 'geo'
 	| 'chart'
 	| 'socmed'
+	| 'litfass'
 	| 'install'
 	| 'older';
 
@@ -48,6 +50,7 @@ export interface Names {
 	tool: (id: string) => KeptItem | undefined;
 	guide: (slug: string) => KeptItem | undefined;
 	paper: (slug: string) => KeptItem | undefined;
+	country: (code: string) => KeptItem | undefined;
 }
 
 interface Rule {
@@ -147,6 +150,14 @@ export const RULES: readonly Rule[] = [
 			};
 		}
 	},
+	{
+		id: 'countries',
+		keys: ['mn:countries:v1'],
+		list: true,
+		read: ([kept], names) => ({
+			items: texts(fields(kept).codes).map((code) => names.country(code) ?? { text: code })
+		})
+	},
 	{ id: 'chart', keys: ['mn:charts:v1', 'chartDataV4'], read: ([charts]) => shelf(charts) },
 	{
 		id: 'geo',
@@ -208,6 +219,15 @@ export const RULES: readonly Rule[] = [
 				items: [],
 				count: new Set([...texts(starred), ...texts(recent), ...texts(pinned)]).size
 			};
+		}
+	},
+	{
+		id: 'litfass',
+		keys: ['mn:litfass-draft:v1'],
+		// The one advert that is still being written.
+		read: ([draft]) => {
+			const title = text(fields(fields(draft).en).title);
+			return { items: [{ text: title || text(fields(draft).url) }], count: 1 };
 		}
 	},
 	{

@@ -12,17 +12,20 @@ litfass shows adverts for your own channels, projects and partners in games, Min
 You manage everything on [litfass](/litfass) here on the site or in [@litfass_advertisement_bot](https://t.me/litfass_advertisement_bot).
 
 > [!NOTE]
-> litfass needs a [sign-in](account.md) with **Telegram**. Adverts, placements and Stars belong to your Telegram account, so a Google sign-in is not enough.
+> litfass needs a [sign-in](account.md), with Telegram or with Google. Stars and the placements you register in the bot belong to your **Telegram** account, so you only see them when you sign in with Telegram.
 
 ## Creating an advert
 
-1. Open [litfass](/litfass) and tap **New advert**.
-2. **Link**: the page or channel the advert leads to (https only), an emoji, and optionally a join task or a video.
-3. **Texts**: title, text and button label in English, and optionally in German and as an A/B variant.
-4. **Look**: card, banner or poster, the colours, the placements (rewarded, banner, chat) and the content categories.
-5. **Review** the preview and save.
+1. Open [litfass](/litfass) and tap **New advert**. You can write it before you sign in: the draft stays in your browser until you save it.
+2. **Link**: the page or channel the advert leads to (https only), an emoji, and optionally a video from a Telegram post or a channel people have to join.
+3. **Texts**: title, text and button label in English, and optionally in German and Ukrainian.
+4. **Look**: card, banner or poster, and the colours. The form warns you when a text is hard to read on its background.
+5. **Where and when**: the positions (rewarded, banner, chat), the topics, the first and the last day, how often the advert shows, and whether it is free or paid.
+6. **Review**: check everything once more and save it, switched on or switched off.
 
-New adverts start paused. Open an advert under **Adverts** to edit it, publish it or delete it. **Boost** puts it in front for a while and costs Stars.
+The preview shows every format while you type. A free advert only runs on placements that allow free adverts. A paid one costs 10 Stars once and then 1 Star per click, and also runs where free adverts are not allowed.
+
+Under **Adverts** you switch an advert on or off, edit, duplicate or delete it. **Boost** costs 20 Stars: for 7 days the advert also appears on placements that only take boosted adverts.
 
 Every advert is labelled **Anzeige** (advert), as German law requires.
 
@@ -34,7 +37,7 @@ A **placement** is a spot where adverts appear: a group or channel, a website or
 
 1. [Add the bot](https://t.me/litfass_advertisement_bot?startgroup=new) to your group or channel.
 2. Make it an admin with permission to send messages.
-3. Send `/post` in the chat. An advert with a button appears. If nothing happens, there is no published advert yet.
+3. Send `/post` in the chat. An advert with a button appears. If nothing happens, no advert is switched on yet.
 4. Send `/register` to the bot in a private chat to name the placement and pick its content.
 
 ### On a website or in a Mini App
@@ -87,7 +90,7 @@ if ad and CAP.record(chat_id):
 
 ## Placements
 
-**Placements** lists your placements with their feed key. There you decide whether free adverts may run, what a click costs and whether only boosted adverts appear.
+**Placements** lists your placements. There you decide whether free adverts may run and whether only boosted ones appear. Below that you see which adverts fit right now and how often each one comes up, and you get the code for your website or bot with the feed URL filled in. A price per click is stored with the placement, but so far every click costs 1 Star.
 
 ### Choosing a channel
 
@@ -102,15 +105,16 @@ A higher advertiser score means more eyes per post. The scores come from public 
 
 **Statistics** shows views, clicks, rewarded views and the click rate for the last 7, 30 or 90 days, compared with the period before, as well as:
 
-- a daily trend and the funnel from view to reward,
-- the top adverts and the numbers per placement,
-- the last 14 days as a table.
+- one chart each for views, clicks and rewards, in which you can read off every single day,
+- the weekdays with the most and the fewest views,
+- your adverts and placements compared by views, clicks or click rate,
+- the daily numbers as a table.
 
 **Export CSV** downloads the daily numbers.
 
 ## Short links (fwd)
 
-fwd shortens links for the team and counts every click, so you see which links in posts actually get opened. fwd is available to Pro, Max, editors and admins. Open [fwd](/fwd), paste the destination URL, give the link an optional title and tap **Shorten**, then use the short link in your post. You can also create short links in Telegram through [@MilitaerBot](https://t.me/MilitaerBot).
+fwd shortens links for the team and counts every click, so you see which links in posts actually get opened. fwd is available to Pro, Max, editors and admins. Open [Short links](/litfass#links), paste the destination URL, give the link an optional title and tap **Shorten**, then use the short link in your post. You can also create short links in Telegram through [@MilitaerBot](https://t.me/MilitaerBot).
 
 **Statistics** shows how many links were created and how often they were clicked in total, clicks per day, the most clicked links and the latest clicks. **Your links** lists all your short links with their click counts - delete one there once you no longer need it.
 

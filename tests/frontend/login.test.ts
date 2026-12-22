@@ -32,10 +32,11 @@ describe('the page behind the sign-in', () => {
 		expect(targetOf('/newsmix/favorites/', 'en')?.needsPass).toBe(true);
 	});
 
-	test('knows the pages of the account and gift links', () => {
+	test('knows the pages of the account, gift links and invites', () => {
 		expect(name('/profile')).toBe('Profile');
 		expect(name('/settings')).toBe('Settings');
 		expect(name('/gift/abcd1234')).toBe('Gift code');
+		expect(name('/invite/abcd1234')).toBe('Editor invite');
 	});
 
 	test('stays silent about the start page and what it does not know', () => {

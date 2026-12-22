@@ -1,59 +1,35 @@
+/** Finding a country by what somebody types. */
 import { describe, expect, test } from 'bun:test';
-import { filterCountries, sortCountries, type CountryItem } from '#lib/intel/countries.js';
+import { findCountries } from '#lib/intel/countries.js';
 
-const item = (code: string, name: string, sources: number, score: number | null): CountryItem => ({
-	code,
-	name,
-	sources,
-	score
-});
+const NAMES: Record<string, string> = {
+	DE: 'Germany',
+	GE: 'Georgia',
+	NE: 'Niger',
+	NG: 'Nigeria',
+	GB: 'United Kingdom',
+	US: 'United States',
+	TR: 'Türkiye',
+	UA: 'Україна'
+};
+const find = (query: string) => findCountries(Object.keys(NAMES), query, (code) => NAMES[code]);
 
-const ITEMS: CountryItem[] = [
-	item('DE', 'Germany', 12, 60),
-	item('TR', 'Türkiye', 5, 90),
-	item('UA', 'Ukraine', 20, 30),
-	item('US', 'United States', 0, null)
-];
-
-describe('country monitor', () => {
-	test('filters on the name regardless of case, accents or order', () => {
-		expect(filterCountries(ITEMS, 'tur').map((c) => c.code)).toEqual(['TR']);
-		expect(filterCountries(ITEMS, 'TÜRKIYE').map((c) => c.code)).toEqual(['TR']);
-		expect(filterCountries(ITEMS, 'uni states').map((c) => c.code)).toEqual(['US']);
+describe('findCountries', () => {
+	test('ignores case and accents', () => {
+		expect(find('turkiye')).toEqual(['TR']);
+		expect(find('УКРАЇНА')).toEqual(['UA']);
 	});
-
-	test('the code works as a search term', () => {
-		expect(filterCountries(ITEMS, 'ua').map((c) => c.code)).toEqual(['UA']);
+	test('needs every word, in any order', () => {
+		expect(find('kingdom united')).toEqual(['GB']);
+		expect(find('united')).toEqual(['GB', 'US']);
+		expect(find('united atlantis')).toEqual([]);
 	});
-
-	test('an empty query keeps everything', () => {
-		expect(filterCountries(ITEMS, '   ')).toHaveLength(ITEMS.length);
+	test('knows country codes, but names that start with the text come first', () => {
+		expect(find('de')).toEqual(['DE']);
+		expect(find('ge')).toEqual(['GE', 'DE', 'NE', 'NG']);
 	});
-
-	test('no match is an empty list, not an error', () => {
-		expect(filterCountries(ITEMS, 'atlantis')).toEqual([]);
-	});
-
-	test('sorts by sources by default, then name', () => {
-		expect(sortCountries(ITEMS, 'sources').map((c) => c.code)).toEqual(['UA', 'DE', 'TR', 'US']);
-	});
-
-	test('sorts alphabetically on request', () => {
-		expect(sortCountries(ITEMS, 'az').map((c) => c.name)).toEqual([
-			'Germany',
-			'Türkiye',
-			'Ukraine',
-			'United States'
-		]);
-	});
-
-	test('activity puts scored countries first, unscored last', () => {
-		expect(sortCountries(ITEMS, 'activity').map((c) => c.code)).toEqual(['TR', 'DE', 'UA', 'US']);
-	});
-
-	test('sorting leaves the input alone', () => {
-		const copy = [...ITEMS];
-		sortCountries(ITEMS, 'az');
-		expect(ITEMS).toEqual(copy);
+	test('an empty query lists all by name', () => {
+		expect(find(' ')).toHaveLength(8);
+		expect(find('')[0]).toBe('GE');
 	});
 });

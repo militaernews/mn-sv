@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { mount, unmount, untrack } from 'svelte';
+	import { mount, onMount, unmount, untrack } from 'svelte';
 	import IconArrowLeft from '~icons/lucide/arrow-left';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconChevronRight from '~icons/lucide/chevron-right';
@@ -37,7 +37,13 @@
 
 	let { docs, nav }: { docs: Record<'en' | 'de', Doc>; nav: DocMeta[] } = $props();
 
-	const lang = $derived(contentLang(localeState.value));
+	/** Guides are prerendered in English. The article is raw HTML, which Svelte leaves as it
+	 *  is while it takes over the page, so another language can only follow after that. */
+	let mounted = $state(false);
+	onMount(() => {
+		mounted = true;
+	});
+	const lang = $derived(mounted ? contentLang(localeState.value) : 'en');
 	const doc = $derived(docs[lang]);
 	const groups = $derived(groupDocs(nav));
 	const ordered = $derived(sortDocs(nav));

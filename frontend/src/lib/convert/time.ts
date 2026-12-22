@@ -121,6 +121,18 @@ export function ago(ms: number, now: number, locale: string): string {
 	return '';
 }
 
+/** A time span in the reader's words: "12 min", "3 hr". */
+export function span(seconds: number, locale: string): string {
+	const minutes = Math.max(0, Math.round(seconds / 60));
+	const [value, unit] =
+		minutes < 60
+			? [minutes, 'minute']
+			: minutes < 60 * 36
+				? [Math.round(minutes / 60), 'hour']
+				: [Math.round(minutes / 1440), 'day'];
+	return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short' }).format(value);
+}
+
 /** `2026-12-22 04:32:11 UTC`, which sorts and can be read back in. */
 export const utcText = (ms: number) =>
 	`${new Date(ms).toISOString().slice(0, 19).replace('T', ' ')} UTC`;

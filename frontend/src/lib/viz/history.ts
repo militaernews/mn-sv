@@ -1,12 +1,16 @@
-import type { Link } from './SearchHit';
+import type { Link } from './SearchHit.js';
 
-/** One channel that posted the image; oldest first, so index 0 is the origin. */
+/** One channel that posted the picture. The service answers with the oldest first. */
 export interface Sighting extends Link {
 	is_backup_channel: boolean;
 }
 
-export async function fetchHistory(itemId: number): Promise<Sighting[]> {
-	const response = await fetch(`/viz/api/history/${itemId}`);
-	if (!response.ok) return [];
-	return (await response.json()) as Sighting[];
+/** Every post of a picture, or null when the service does not answer. */
+export async function fetchHistory(itemId: number): Promise<Sighting[] | null> {
+	try {
+		const response = await fetch(`/viz/api/history/${itemId}`);
+		return response.ok ? ((await response.json()) as Sighting[]) : null;
+	} catch {
+		return null;
+	}
 }

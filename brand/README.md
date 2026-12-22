@@ -2,14 +2,14 @@
 
 Source files and the generator for MilitärNews branding.
 
-| File                                          | What it is                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------ |
-| `mn-wide.xcf`                                 | Wide logo artwork (GIMP source).                                   |
-| `mn-talk-31-03-2023_font-hp-simplified-4.xcf` | Talk/graphic source from 31 March 2023 using HP Simplified.        |
-| `BlackedOut-Regular.otf`                      | BlackedOut regular typeface.                                       |
-| `generator/`                                  | Radar-style logo generator (moved here from `militaernews/tools`). |
-| `logos/`                                      | One `brand.json` + icon fragment per logo.                         |
-| `build.py`, `render-icons.ts`                 | Build all logos and the PNG app icons.                             |
+| File                                          | What it is                                                           |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| `mn-wide.xcf`                                 | Wide logo artwork (GIMP source).                                     |
+| `mn-talk-31-03-2023_font-hp-simplified-4.xcf` | Talk/graphic source from 31 March 2023 using HP Simplified.          |
+| `BlackedOut-Regular.otf`                      | BlackedOut regular typeface.                                         |
+| `generator/`                                  | Radar-style logo generator (moved here from `militaernews/tools`).   |
+| `logos/`                                      | One `brand.json` + icon fragment per logo.                           |
+| `build.py`, `render-icons.ts`                 | Build all logos and the PNG app icons.                               |
 | `og.py`, `render-og.ts`                       | Build the 1200×600 link preview banners in `frontend/static/img/og`. |
 
 ## Link previews

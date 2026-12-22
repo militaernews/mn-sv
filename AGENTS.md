@@ -11,7 +11,7 @@ site, so push once a batch of related work is finished and verified (`bun run ci
 commit.
 
 **One push per batch, strictly.** A follow-up fix, a wording tweak or a small bot change made right
-after a push stays local: it joins the *next* batch, not a new push. Never push twice in a row for
+after a push stays local: it joins the _next_ batch, not a new push. Never push twice in a row for
 the same task. When it is unclear whether the batch is finished, leave the commits local, report
 them and let the user push.
 

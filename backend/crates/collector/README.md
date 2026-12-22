@@ -7,7 +7,7 @@ Each instance:
 
 - **Listener**: forwards every new post of the account's active sources (`sources.api_id` = this
   account, `is_active`) to the backup channel and records it in `posts`. Forwarded and outgoing
-  messages and service messages are skipped. An album is buffered until all of its parts have
+  messages, service messages and stickers are skipped. An album is buffered until all of its parts have
   arrived (2 s of quiet, at most 10 s) and forwarded in one call, so it stays grouped. Each part
   gets its own `posts` row, but `mn_collector_daily` counts the album once. Posts already in `posts`
   are not forwarded again, so the updates replayed after a restart do not create duplicates.
@@ -51,37 +51,37 @@ The tables and columns are the same as in the Python collector. The DDL is idemp
 
 ## Configuration
 
-| Variable                                | Default          | Meaning                                                                        |
-| --------------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
-| `DATABASE_URL`                          | required         | Postgres with the Newsmix schema                                               |
-| `COLLECTOR_ACCOUNT`                     | required         | `accounts.name` or `accounts.api_id`. The API hash and phone come from the row |
-| `COLLECTOR_SESSION_DIR`                 | `sessions`       | holds `collector_<name>.grammers.session`                                      |
-| `COLLECTOR_SESSION`                     |                  | explicit session file path, overrides the directory                            |
-| `BACKUP_CHANNEL_ID`                     | `-1001861018052` | channel that receives the forwards                                             |
-| `LOG_GROUP_ID` / `THREAD_ID`            | Newsmix defaults | error reports and `/chats`                                                     |
-| `ADMIN_TELEGRAM_IDS`                    |                  | comma-separated user ids allowed to use `/chats`                               |
-| `COLLECTOR_CATCH_UP`                    | `1`              | replay updates missed while the process was down                               |
-| `CRAWL_OFF`                             | `0`              | `1` disables the daily crawl                                                   |
-| `CRAWL_INTERVAL_HOURS`                  | `24`             | time between crawl runs                                                        |
-| `BACKFILL_OFF`                          | `0`              | `1` disables the history backfill                                              |
-| `BACKFILL_DAYS`                         | `0`              | how far back the backfill reads; `0` reads the whole history                   |
+| Variable                                | Default          | Meaning                                                                         |
+| --------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`                          | required         | Postgres with the Newsmix schema                                                |
+| `COLLECTOR_ACCOUNT`                     | required         | `accounts.name` or `accounts.api_id`. The API hash and phone come from the row  |
+| `COLLECTOR_SESSION_DIR`                 | `sessions`       | holds `collector_<name>.grammers.session`                                       |
+| `COLLECTOR_SESSION`                     |                  | explicit session file path, overrides the directory                             |
+| `BACKUP_CHANNEL_ID`                     | `-1001861018052` | channel that receives the forwards                                              |
+| `LOG_GROUP_ID` / `THREAD_ID`            | Newsmix defaults | error reports and `/chats`                                                      |
+| `ADMIN_TELEGRAM_IDS`                    |                  | comma-separated user ids allowed to use `/chats`                                |
+| `COLLECTOR_CATCH_UP`                    | `1`              | replay updates missed while the process was down                                |
+| `CRAWL_OFF`                             | `0`              | `1` disables the daily crawl                                                    |
+| `CRAWL_INTERVAL_HOURS`                  | `24`             | time between crawl runs                                                         |
+| `BACKFILL_OFF`                          | `0`              | `1` disables the history backfill                                               |
+| `BACKFILL_DAYS`                         | `0`              | how far back the backfill reads; `0` reads the whole history                    |
 | `COLLECT_LIMIT`                         | `100`            | statistics-only sources one account joins for linked channels; `0` turns it off |
-| `COLLECT_MIN_SUBSCRIBERS`               | `30000`          | a linked channel is only collected when it has at least this many subscribers |
-| `COLLECTOR_CRAWL_UNASSIGNED`            | `0`              | **one instance only**: also crawl sources with no running account              |
-| `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                    |
-| `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                 |
-| `COLLECTOR_PROCESSOR`                   | `0`              | `1` runs the processor loop here; turn the Python processor off then           |
-| `GIVEAWAY_DESTINATION`                  |                  | where giveaways are forwarded; unset disables that handling                    |
-| `ROUTE_MODELS`                          | free models      | OpenRouter models tried for region routing, comma separated                    |
-| `OPENROUTER_API_KEY`                    |                  | key for routing; unset keeps every source's destination                        |
-| `STATS_CHANNELS`                        | built-in list    | comma-separated usernames for the channel stats                                |
-| `VIZ_API_URL` / `VIZ_API_KEY`           |                  | viz API base URL and an `x-api-key` it accepts; viz ingest is off without them |
-| `VIZ_INGEST`                            | auto             | `0` turns viz ingest off, `1` requires URL and key; auto: on when both are set |
-| `VIZ_COLLECTION`                        | `newsmix`        | viz collection the media is recorded in                                        |
-| `VIZ_MAX_BYTES`                         | `20971520`       | photos and videos above this size are skipped                                  |
-| `VIZ_PER_MINUTE`                        | `20`             | media downloads per minute at most                                             |
-| `VIZ_QUEUE`                             | `200`            | media waiting for upload; more are dropped                                     |
-| `RUST_LOG`                              | `info`           | log level                                                                      |
+| `COLLECT_MIN_SUBSCRIBERS`               | `30000`          | a linked channel is only collected when it has at least this many subscribers   |
+| `COLLECTOR_CRAWL_UNASSIGNED`            | `0`              | **one instance only**: also crawl sources with no running account               |
+| `COLLECTOR_CHANNEL_STATS`               | `0`              | **one instance only**: hourly channel stats to the data API                     |
+| `MN_DATA_API_URL` / `MN_DATA_API_TOKEN` |                  | data API for the channel stats                                                  |
+| `COLLECTOR_PROCESSOR`                   | `0`              | `1` runs the processor loop here; turn the Python processor off then            |
+| `GIVEAWAY_DESTINATION`                  |                  | where giveaways are forwarded; unset disables that handling                     |
+| `ROUTE_MODELS`                          | free models      | OpenRouter models tried for region routing, comma separated                     |
+| `OPENROUTER_API_KEY`                    |                  | key for routing; unset keeps every source's destination                         |
+| `STATS_CHANNELS`                        | built-in list    | comma-separated usernames for the channel stats                                 |
+| `VIZ_API_URL` / `VIZ_API_KEY`           |                  | viz API base URL and an `x-api-key` it accepts; viz ingest is off without them  |
+| `VIZ_INGEST`                            | auto             | `0` turns viz ingest off, `1` requires URL and key; auto: on when both are set  |
+| `VIZ_COLLECTION`                        | `newsmix`        | viz collection the media is recorded in                                         |
+| `VIZ_MAX_BYTES`                         | `20971520`       | photos and videos above this size are skipped                                   |
+| `VIZ_PER_MINUTE`                        | `20`             | media downloads per minute at most                                              |
+| `VIZ_QUEUE`                             | `200`            | media waiting for upload; more are dropped                                      |
+| `RUST_LOG`                              | `info`           | log level                                                                       |
 
 The Python collector ran every account in one process, so a few jobs ran once globally. Here they
 are opt-in. Set `COLLECTOR_CHANNEL_STATS=1`, and `COLLECTOR_CRAWL_UNASSIGNED=1` if some sources

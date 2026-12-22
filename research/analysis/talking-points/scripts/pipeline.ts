@@ -5,8 +5,8 @@
 //       --panel=research/analysis/talking-points/panel.tsv \
 //       --out=/tmp/opencode/tp/agg [--limit=N]
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
 	csvRecords,
 	detectLang,
@@ -17,23 +17,23 @@ import {
 	Sample,
 	tokenize,
 	yearOf
-} from "./lib";
-import { matchConcepts } from "./concepts";
+} from './lib';
+import { matchConcepts } from './concepts';
 
 const raw = process.argv.slice(2);
 const arg = new Map<string, string>();
 for (const a of raw) {
-	const [k, ...v] = a.split("=");
-	arg.set(k.replace(/^--/, ""), v.join("="));
+	const [k, ...v] = a.split('=');
+	arg.set(k.replace(/^--/, ''), v.join('='));
 }
-const ROOT = new URL("../", import.meta.url).pathname;
-const postsPath = arg.get("posts") ?? "/tmp/opencode/tp/posts.csv.gz";
-const panelPath = arg.get("panel") ?? `${ROOT}panel.tsv`;
-const out = arg.get("out") ?? "/tmp/opencode/tp/agg";
-const limit = arg.has("limit") ? Number(arg.get("limit")) : Infinity;
-const sampleK = arg.has("sample-k") ? Number(arg.get("sample-k")) : 300;
+const ROOT = new URL('../', import.meta.url).pathname;
+const postsPath = arg.get('posts') ?? '/tmp/opencode/tp/posts.csv.gz';
+const panelPath = arg.get('panel') ?? `${ROOT}panel.tsv`;
+const out = arg.get('out') ?? '/tmp/opencode/tp/agg';
+const limit = arg.has('limit') ? Number(arg.get('limit')) : Infinity;
+const sampleK = arg.has('sample-k') ? Number(arg.get('sample-k')) : 300;
 
-const onlyCamps = arg.get("camps")?.split(",").filter(Boolean);
+const onlyCamps = arg.get('camps')?.split(',').filter(Boolean);
 const panel = loadPanel(panelPath).filter((p) => !onlyCamps || onlyCamps.includes(p.camp));
 const campOf = new Map(panel.map((p) => [p.username, p.camp]));
 const camps = [...new Set(panel.map((p) => p.camp))].sort();
@@ -146,59 +146,62 @@ for await (const row of csvRecords(gzChunks(postsPath))) {
 
 const elapsed = ((Date.now() - started) / 1000).toFixed(1);
 mkdirSync(out, { recursive: true });
-mkdirSync(join(out, "samples"), { recursive: true });
+mkdirSync(join(out, 'samples'), { recursive: true });
 
 // Volumes
-const volLines = ["camp,year,posts,war_posts,tokens,war_tokens"];
+const volLines = ['camp,year,posts,war_posts,tokens,war_tokens'];
 for (const [k, v] of [...campYear.entries()].sort()) {
-	const [camp, year] = k.split("\t");
+	const [camp, year] = k.split('\t');
 	volLines.push(`${camp},${year},${v.posts},${v.warPosts},${v.tokens},${v.warTokens}`);
 }
-writeFileSync(join(out, "camp_year.csv"), volLines.join("\n") + "\n");
+writeFileSync(join(out, 'camp_year.csv'), volLines.join('\n') + '\n');
 
-const chLines = ["username,camp,posts,war_posts,tokens,war_tokens,first,last"];
+const chLines = ['username,camp,posts,war_posts,tokens,war_tokens,first,last'];
 for (const [u, c] of [...channel.entries()].sort()) {
 	chLines.push(
 		`${u},${c.camp},${c.posts},${c.warPosts},${c.tokens},${c.warTokens},${new Date(c.first * 1000).toISOString().slice(0, 10)},${new Date(c.last * 1000).toISOString().slice(0, 10)}`
 	);
 }
-writeFileSync(join(out, "channels.csv"), chLines.join("\n") + "\n");
+writeFileSync(join(out, 'channels.csv'), chLines.join('\n') + '\n');
 
 // Concepts
-const ccLines = ["camp,concept,posts"];
+const ccLines = ['camp,concept,posts'];
 for (const camp of camps) {
 	for (const [c, k] of [...(conceptCamp.get(camp) ?? new Map()).entries()].sort())
 		ccLines.push(`${camp},${c},${k}`);
 }
-writeFileSync(join(out, "concept_camp.csv"), ccLines.join("\n") + "\n");
+writeFileSync(join(out, 'concept_camp.csv'), ccLines.join('\n') + '\n');
 
-const ccyLines = ["camp,year,concept,posts"];
+const ccyLines = ['camp,year,concept,posts'];
 for (const k of [...conceptCampYear.keys()].sort()) {
-	const [camp, year] = k.split("\t");
+	const [camp, year] = k.split('\t');
 	for (const [c, v] of [...(conceptCampYear.get(k) ?? new Map()).entries()].sort())
 		ccyLines.push(`${camp},${year},${c},${v}`);
 }
-writeFileSync(join(out, "concept_camp_year.csv"), ccyLines.join("\n") + "\n");
+writeFileSync(join(out, 'concept_camp_year.csv'), ccyLines.join('\n') + '\n');
 
-const chcLines = ["username,concept,posts"];
+const chcLines = ['username,concept,posts'];
 for (const u of [...conceptChannel.keys()].sort()) {
 	for (const [c, v] of [...(conceptChannel.get(u) ?? new Map()).entries()].sort())
 		chcLines.push(`${u},${c},${v}`);
 }
-writeFileSync(join(out, "concept_channel.csv"), chcLines.join("\n") + "\n");
+writeFileSync(join(out, 'concept_channel.csv'), chcLines.join('\n') + '\n');
 
 // Token table (only terms with a total count worth modelling)
 const totals = new Map<string, number>();
-for (const m of campTokens.values()) for (const [t, c] of m) totals.set(t, (totals.get(t) ?? 0) + c);
+for (const m of campTokens.values())
+	for (const [t, c] of m) totals.set(t, (totals.get(t) ?? 0) + c);
 const kept = [...totals.entries()].filter(([, c]) => c >= 20).sort((a, b) => b[1] - a[1]);
 const langKeys = [...campLangTokens.keys()].sort();
-const tokLines = [`token\t${camps.join("\t")}\t${langKeys.map((k) => k.replace("\t", ":")).join("\t")}`];
+const tokLines = [
+	`token\t${camps.join('\t')}\t${langKeys.map((k) => k.replace('\t', ':')).join('\t')}`
+];
 for (const [t] of kept) {
 	const counts = camps.map((c) => campTokens.get(c)?.get(t) ?? 0);
 	const langCounts = langKeys.map((k) => campLangTokens.get(k)?.get(t) ?? 0);
-	tokLines.push(`${t}\t${counts.join("\t")}\t${langCounts.join("\t")}`);
+	tokLines.push(`${t}\t${counts.join('\t')}\t${langCounts.join('\t')}`);
 }
-writeFileSync(join(out, "tokens.tsv"), tokLines.join("\n") + "\n");
+writeFileSync(join(out, 'tokens.tsv'), tokLines.join('\n') + '\n');
 
 // Samples
 let sampleCount = 0;
@@ -206,13 +209,13 @@ for (const [k, s] of samples) {
 	const items = s.final();
 	sampleCount += items.length;
 	writeFileSync(
-		join(out, "samples", `${k.replace("\t", "-")}.jsonl`),
-		items.map((i) => JSON.stringify(i)).join("\n") + "\n"
+		join(out, 'samples', `${k.replace('\t', '-')}.jsonl`),
+		items.map((i) => JSON.stringify(i)).join('\n') + '\n'
 	);
 }
 
 writeFileSync(
-	join(out, "meta.json"),
+	join(out, 'meta.json'),
 	JSON.stringify(
 		{
 			posts: n,
