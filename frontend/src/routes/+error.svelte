@@ -3,10 +3,16 @@
 	import { page } from '$app/state';
 	import IconHouse from '~icons/lucide/house';
 	import IconRotateCcw from '~icons/lucide/rotate-ccw';
+	import IconSearch from '~icons/lucide/search';
 	import IconSend from '~icons/lucide/send';
+	import IconWifiOff from '~icons/lucide/wifi-off';
 	import ErrorArt from '#lib/ErrorArt.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { openPalette } from '#lib/CommandPalette.svelte';
+	import { SITE_PAGES } from '#lib/sitePages.js';
+	import { closestPages } from '#lib/suggest.js';
+	import { viewer } from '#lib/viewer.svelte.js';
 
 	const AUTH_BOT = 'MilitaerBot';
 	const status = $derived(page.status || 500);
@@ -31,6 +37,42 @@
 				? page.error?.message || m.errorDeniedBody() || m.errorBrokenBody()
 				: m.errorBrokenBody()
 	);
+
+	/** Where a visitor without a page can go: what looks like the address first, else the sections. */
+	const open = $derived(
+		SITE_PAGES.filter(
+			(entry) =>
+				entry.href !== '/' &&
+				(entry.need !== 'session' || viewer.signedIn) &&
+				(entry.need !== 'admin' || viewer.isAdmin)
+		)
+	);
+	const close = $derived(closestPages(page.url.pathname, open));
+	const suggestions = $derived(
+		close.length ? close : open.filter((entry) => entry.rail === 'main').slice(0, 4)
+	);
+	/** The words of the address, ready for the search field. */
+	const words = $derived(
+		(page.url.pathname.split('/').findLast(Boolean) ?? '').replace(/[-_.]+/g, ' ')
+	);
+	let pointed = $state(-1);
+
+	let offline = $state(false);
+	$effect(() => {
+		offline = !navigator.onLine;
+		const back = () => {
+			// Only a page that failed for want of a connection is worth loading again.
+			if (offline) location.reload();
+		};
+		const gone = () => (offline = true);
+		window.addEventListener('online', back);
+		window.addEventListener('offline', gone);
+		return () => {
+			window.removeEventListener('online', back);
+			window.removeEventListener('offline', gone);
+		};
+	});
+
 	const reportLink = $derived(
 		requestId
 			? `https://t.me/${AUTH_BOT}?start=report_${encodeURIComponent(requestId)}`
@@ -48,9 +90,9 @@
 			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
 			<div class="p-4 sm:p-5">
 				<div
-					class="h-24 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-2)] sm:h-28"
+					class="h-36 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-2)] sm:h-44"
 				>
-					<ErrorArt {lost} />
+					<ErrorArt {lost} blips={lost ? suggestions.length : 4} active={pointed} />
 				</div>
 
 				<div class="mt-4 flex flex-col items-center gap-1.5 text-center">
@@ -67,6 +109,15 @@
 						</h1>
 					</div>
 					<p class="max-w-md text-sm leading-relaxed text-[var(--muted)]">{body}</p>
+					{#if offline}
+						<p
+							class="mt-1 inline-flex items-center gap-2 rounded-full bg-[var(--bg-2)] px-3 py-1.5 text-sm font-semibold text-[var(--strong)]"
+							role="status"
+						>
+							<IconWifiOff class="size-4 shrink-0" aria-hidden="true" />
+							{m.errorOffline()}
+						</p>
+					{/if}
 					{#if session}
 						<p class="text-xs text-[var(--muted)]">
 							{m.errorSession()}: {session.provider} · {session.name} · {plan}
@@ -80,12 +131,55 @@
 					{/if}
 				</div>
 
-				<div class="mt-4 flex flex-wrap justify-center gap-2">
+				{#if lost}
+					<nav class="mt-5" aria-labelledby="suggest-title">
+						<h2
+							id="suggest-title"
+							class="text-xs font-bold tracking-widest text-[var(--muted)] uppercase"
+						>
+							{close.length ? m.errorSuggest() : m.errorPopular()}
+						</h2>
+						<ul class="mt-2 grid gap-2 sm:grid-cols-2">
+							{#each suggestions as entry, index (entry.href)}
+								{const Icon = $derived(entry.icon)}
+								<li>
+									<a
+										href={entry.href}
+										class="suggestion"
+										onpointerenter={() => (pointed = index)}
+										onpointerleave={() => (pointed = -1)}
+										onfocus={() => (pointed = index)}
+										onblur={() => (pointed = -1)}
+									>
+										<Icon class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+										<span class="min-w-0">
+											<span class="block truncate font-bold text-[var(--strong)]"
+												>{entry.label()}</span
+											>
+											<span class="block truncate text-xs text-[var(--muted)]">{entry.href}</span>
+										</span>
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</nav>
+				{/if}
+
+				<div class="mt-5 flex flex-wrap justify-center gap-2">
 					<a href="/" class="btn btn-primary btn-sm rounded-full">
 						<IconHouse class="size-4" aria-hidden="true" />
 						{m.errorHome()}
 					</a>
-					{#if !lost}
+					{#if lost}
+						<button
+							type="button"
+							onclick={() => openPalette(words)}
+							class="btn btn-outline btn-sm rounded-full"
+						>
+							<IconSearch class="size-4" aria-hidden="true" />
+							{m.errorSearch()}
+						</button>
+					{:else}
 						<button
 							type="button"
 							onclick={() => location.reload()}
@@ -111,3 +205,30 @@
 		<SiteFooter />
 	</main>
 {/key}
+
+<style>
+	.suggestion {
+		display: flex;
+		min-height: 3.25rem;
+		align-items: center;
+		gap: 0.75rem;
+		border: 1px solid var(--line);
+		border-radius: 0.9rem;
+		padding: 0.5rem 0.8rem;
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease;
+	}
+	.suggestion:hover,
+	.suggestion:focus-visible {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	/* Fingers need the full 44px on the small pills. */
+	@media (pointer: coarse) {
+		.btn {
+			min-height: 2.75rem;
+			padding-inline: 1rem;
+		}
+	}
+</style>
