@@ -28,7 +28,7 @@
 		<div class="front">
 			<header class={[tall && 'is-tall']}>
 				{@render picture()}
-				<div class="min-w-0">
+				<div class="words">
 					<h1 bind:this={heading} tabindex="-1">{title}</h1>
 					{#if lead}<div class="lead">{@render lead()}</div>{/if}
 				</div>
@@ -72,6 +72,9 @@
 		gap: 0.75rem;
 		text-align: center;
 	}
+	.words {
+		min-width: 0;
+	}
 	h1 {
 		/* Greetings and sentences: the display font has no punctuation. */
 		font-family: var(--font-sans);
@@ -87,10 +90,28 @@
 		line-height: 1.5;
 		color: var(--muted);
 	}
+	.lead :global(strong) {
+		color: var(--strong);
+	}
 	.side {
 		padding: 1.25rem;
 		border-top: 1px solid var(--line);
 		background: var(--bg-2);
+	}
+	/* Beside the picture there is room for a title on phones, not for sentences. */
+	@container (max-width: 30rem) {
+		header:not(.is-tall) {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			row-gap: 0.75rem;
+		}
+		header:not(.is-tall) .words {
+			display: contents;
+		}
+		header:not(.is-tall) .lead {
+			grid-column: 1 / -1;
+			margin-top: 0;
+		}
 	}
 	@container (max-width: 21rem) {
 		.leaf {

@@ -18,7 +18,7 @@
 	import { signInFromTelegram } from '#lib/login/miniApp.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { daysLeft } from '#lib/pricing/planFit.js';
-	import { PRIMARY, QUIET } from '#lib/profile/buttons.js';
+	import { PRIMARY, QUIET, TELEGRAM } from '#lib/profile/buttons.js';
 	import { telegramInitData } from '#lib/telegram.js';
 	import { viewer as shared, type ViewerPayload } from '#lib/viewer.svelte.js';
 	import Arrival from './Arrival.svelte';
@@ -190,7 +190,7 @@
 			{:else}
 				<div class="ways">
 					{#if bot}
-						<a href={bot} target="_blank" rel="noopener noreferrer" class="telegram">
+						<a href={bot} target="_blank" rel="noopener noreferrer" class={[TELEGRAM, 'w-full']}>
 							{m.giftTelegram()}
 						</a>
 						<p>{m.giftTelegramNote()}</p>
@@ -267,29 +267,6 @@
 	.ways p + a {
 		margin-top: 1.125rem;
 	}
-	.telegram {
-		display: flex;
-		min-height: 3rem;
-		align-items: center;
-		justify-content: center;
-		padding: 0.5rem 1.25rem;
-		border-radius: 999px;
-		/* Telegram's blue, dark enough for white text. */
-		background: #1b78a8;
-		color: #fff;
-		font-weight: 700;
-		line-height: 1.25;
-		text-align: center;
-		transition:
-			transform 150ms ease,
-			filter 150ms ease;
-	}
-	.telegram:hover {
-		filter: brightness(1.1);
-	}
-	.telegram:active {
-		transform: scale(0.98);
-	}
 	.other {
 		justify-self: center;
 		display: inline-flex;
@@ -311,9 +288,6 @@
 	@media (prefers-reduced-motion: reduce) {
 		.time span:last-child {
 			animation: none;
-		}
-		.telegram {
-			transition: none;
 		}
 	}
 </style>
