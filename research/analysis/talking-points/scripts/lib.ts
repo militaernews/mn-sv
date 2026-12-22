@@ -1,17 +1,15 @@
 // Shared helpers for the Telegram war-discourse study: a streaming CSV
 // reader, multilingual tokenisation, stopwords, the war filter and helpers.
 
-import { readFileSync } from "node:fs";
+import { readFileSync } from 'node:fs';
 
 export type Row = string[];
 
 /** Streaming RFC 4180 CSV records from a byte stream (handles quoted
  *  fields with embedded commas, quotes and newlines). */
-export async function* csvRecords(
-	stream: AsyncIterable<Uint8Array>
-): AsyncGenerator<Row> {
+export async function* csvRecords(stream: AsyncIterable<Uint8Array>): AsyncGenerator<Row> {
 	const decoder = new TextDecoder();
-	let field = "";
+	let field = '';
 	let row: Row = [];
 	let inQuotes = false;
 	let quotePending = false;
@@ -34,18 +32,18 @@ export async function* csvRecords(
 				return;
 			}
 		}
-		if (c === '"' && field === "") {
+		if (c === '"' && field === '') {
 			inQuotes = true;
-		} else if (c === ",") {
+		} else if (c === ',') {
 			row.push(field);
-			field = "";
-		} else if (c === "\n") {
+			field = '';
+		} else if (c === '\n') {
 			row.push(field);
-			field = "";
+			field = '';
 			const done = row;
 			row = [];
 			return done;
-		} else if (c !== "\r") {
+		} else if (c !== '\r') {
 			field += c;
 		}
 		return undefined;
@@ -59,7 +57,7 @@ export async function* csvRecords(
 		}
 	}
 	if (quotePending) quotePending = false;
-	if (field !== "" || row.length > 0) {
+	if (field !== '' || row.length > 0) {
 		row.push(field);
 		yield row;
 	}
@@ -67,7 +65,7 @@ export async function* csvRecords(
 
 /** Raw byte chunks of a gzipped file, decompressed by the system zcat. */
 export async function* gzChunks(path: string): AsyncGenerator<Uint8Array> {
-	const proc = Bun.spawn(["zcat", path], { stdout: "pipe", stderr: "inherit" });
+	const proc = Bun.spawn(['zcat', path], { stdout: 'pipe', stderr: 'inherit' });
 	for await (const chunk of proc.stdout as unknown as AsyncIterable<Uint8Array>) {
 		yield chunk;
 	}
@@ -141,7 +139,7 @@ export function isWar(text: string): boolean {
 export function tokenize(text: string): string[] {
 	const out: string[] = [];
 	for (const m of text.toLowerCase().matchAll(TOKEN_RE)) {
-		const t = m[0].replace(/^[-'’]+|[-'’]+$/g, "");
+		const t = m[0].replace(/^[-'’]+|[-'’]+$/g, '');
 		if (t.length < 2) continue;
 		if (STOPWORDS.has(t)) continue;
 		if (/^\d+$/.test(t) && t.length < 3) continue;
@@ -159,21 +157,37 @@ export function detectLang(text: string): string {
 	if (cyr >= lat && cyr > 0) {
 		const ukChars = (text.match(/[іїєґІЇЄҐ]/g) ?? []).length;
 		const ruChars = (text.match(/[ыэъёЫЭЪЁ]/g) ?? []).length;
-		const ukW = (text.match(/\b(що|та|як|для|від|цей|ця|було|буде|також|але|після|через|між|дуже|може|року|області|напрямку|щодо|оборони|україни|україні|вже|ще|тільки|можна|треба|були|є|під|над|без|їх|її|його|він|вона|вони|ми|ви|це|той|чи|якщо|щоб|тому|коли|де|там|тут|які|який|яка|яке|свого|своєї|заявив|заявила|повідомив|повідомили|повідомляє|зараз|понад|близько|зокрема|більше|словами|має|проти|сили|війни|російські|українські|території|людей|ракети|годин)\b/giu) ?? []).length;
-		const ruW = (text.match(/\b(что|как|для|от|этот|эта|было|будет|также|но|после|через|между|очень|может|года|области|направлении|россии|украины|уже|еще|только|можно|надо|были|есть|под|над|без|их|ее|его|он|она|они|мы|вы|это|тот|ли|если|чтобы|поэтому|когда|где|там|тут|которые|который|которая|которое|своего|своей|заявил|заявила|сообщил|сообщили|сообщает|сейчас|более|около|в частности|больше|словами|имеет|против|силы|войны|российские|украинские|территории|людей|ракеты|часов)\b/giu) ?? []).length;
+		const ukW = (
+			text.match(
+				/\b(що|та|як|для|від|цей|ця|було|буде|також|але|після|через|між|дуже|може|року|області|напрямку|щодо|оборони|україни|україні|вже|ще|тільки|можна|треба|були|є|під|над|без|їх|її|його|він|вона|вони|ми|ви|це|той|чи|якщо|щоб|тому|коли|де|там|тут|які|який|яка|яке|свого|своєї|заявив|заявила|повідомив|повідомили|повідомляє|зараз|понад|близько|зокрема|більше|словами|має|проти|сили|війни|російські|українські|території|людей|ракети|годин)\b/giu
+			) ?? []
+		).length;
+		const ruW = (
+			text.match(
+				/\b(что|как|для|от|этот|эта|было|будет|также|но|после|через|между|очень|может|года|области|направлении|россии|украины|уже|еще|только|можно|надо|были|есть|под|над|без|их|ее|его|он|она|они|мы|вы|это|тот|ли|если|чтобы|поэтому|когда|где|там|тут|которые|который|которая|которое|своего|своей|заявил|заявила|сообщил|сообщили|сообщает|сейчас|более|около|в частности|больше|словами|имеет|против|силы|войны|российские|украинские|территории|людей|ракеты|часов)\b/giu
+			) ?? []
+		).length;
 		const ukScore = 2 * ukChars + ukW;
 		const ruScore = 2 * ruChars + ruW;
-		if (ukScore > ruScore) return "uk";
-		if (ruScore > ukScore) return "ru";
-		return "und";
+		if (ukScore > ruScore) return 'uk';
+		if (ruScore > ukScore) return 'ru';
+		return 'und';
 	}
 	if (lat > 0) {
-		const de = (text.match(/\b(der|die|das|und|nicht|ist|mit|für|auf|ein|eine|den|dem|des|zu|von|sich|auch|wird|werden|hat|haben|aber|bei|nach|aus|wie|als|noch|nur|ukraine|russland|krieg)\b/giu) ?? []).length;
-		const en = (text.match(/\b(the|and|not|is|with|for|on|of|to|in|this|that|from|by|as|at|be|are|was|were|has|have|had|but|or|they|their|will|would|can|ukraine|russia|war)\b/giu) ?? []).length;
-		if (de > en) return "de";
-		if (en > 0) return "en";
+		const de = (
+			text.match(
+				/\b(der|die|das|und|nicht|ist|mit|für|auf|ein|eine|den|dem|des|zu|von|sich|auch|wird|werden|hat|haben|aber|bei|nach|aus|wie|als|noch|nur|ukraine|russland|krieg)\b/giu
+			) ?? []
+		).length;
+		const en = (
+			text.match(
+				/\b(the|and|not|is|with|for|on|of|to|in|this|that|from|by|as|at|be|are|was|were|has|have|had|but|or|they|their|will|would|can|ukraine|russia|war)\b/giu
+			) ?? []
+		).length;
+		if (de > en) return 'de';
+		if (en > 0) return 'en';
 	}
-	return "und";
+	return 'und';
 }
 
 export function yearOf(unixSeconds: number): number {
@@ -209,12 +223,12 @@ export class Sample {
 }
 
 export function loadPanel(path: string): { username: string; camp: string; role: string }[] {
-	return readFileSync(path, "utf8")
-		.split("\n")
+	return readFileSync(path, 'utf8')
+		.split('\n')
 		.slice(1)
 		.filter((line) => line.trim())
 		.map((line) => {
-			const [username, camp, role] = line.split("\t");
+			const [username, camp, role] = line.split('\t');
 			return { username, camp, role };
 		});
 }

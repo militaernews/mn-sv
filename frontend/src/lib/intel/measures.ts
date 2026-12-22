@@ -152,15 +152,3 @@ export function write(id: MeasureId, value: number, locale: string): string {
 	if (!writer) writers.set(key, (writer = new Intl.NumberFormat(locale, OPTIONS[id])));
 	return writer.format(value);
 }
-
-/** A time span in the reader's words: "12 min", "3 hr". */
-export function span(seconds: number, locale: string): string {
-	const minutes = Math.max(0, Math.round(seconds / 60));
-	const [value, unit] =
-		minutes < 60
-			? [minutes, 'minute']
-			: minutes < 60 * 36
-				? [Math.round(minutes / 60), 'hour']
-				: [Math.round(minutes / 1440), 'day'];
-	return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short' }).format(value);
-}

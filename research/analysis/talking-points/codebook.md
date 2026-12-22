@@ -12,7 +12,15 @@ channel can endorse one.
 JSONL, one post per line:
 
 ```json
-{"id": "...", "camp": "...", "year": "2022", "username": "...", "date": "...", "language": "...", "text": "..."}
+{
+	"id": "...",
+	"camp": "...",
+	"year": "2022",
+	"username": "...",
+	"date": "...",
+	"language": "...",
+	"text": "..."
+}
 ```
 
 Texts are in Russian, Ukrainian, English or German. Some are long; read enough
@@ -24,7 +32,15 @@ Write one JSON object per input line, in the same order, to the path given in
 your task:
 
 ```json
-{"id": "...", "code": "J2", "stance": "endorse", "target": "RU", "secondary": null, "note": "short reason", "quote": "short original-language snippet"}
+{
+	"id": "...",
+	"code": "J2",
+	"stance": "endorse",
+	"target": "RU",
+	"secondary": null,
+	"note": "short reason",
+	"quote": "short original-language snippet"
+}
 ```
 
 - `code`: one primary code from the list below (`O` if the post is not about

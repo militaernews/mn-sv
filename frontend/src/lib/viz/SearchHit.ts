@@ -36,12 +36,17 @@ export function channelLabel(link: Link | null): string {
 	return link.channel_username ? `@${link.channel_username}` : 'Private channel';
 }
 
-/** What to call a channel in a result: its display name (transliterated when needed), else its handle. */
-export function channelTitle(link: Link | null): string {
-	if (!link) return 'Unknown channel';
+/** What to call a channel in a result: its display name (transliterated when needed), else its
+ *  handle, else one of the two words for a channel without either. */
+export function channelTitle(
+	link: Link | null,
+	unknown = 'Unknown channel',
+	hidden = 'Private channel'
+): string {
+	if (!link) return unknown;
 	const name = displayName(link.channel_name ?? '', link.channel_username);
 	if (name) return name;
-	return link.channel_username ? `@${link.channel_username}` : 'Private channel';
+	return link.channel_username ? `@${link.channel_username}` : hidden;
 }
 
 /** The link shown first: the origin post, or the backup copy if the origin isn't indexed. */

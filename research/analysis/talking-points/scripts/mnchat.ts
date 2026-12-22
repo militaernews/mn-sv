@@ -4,19 +4,19 @@
 //
 //   bun run mnchat.ts [--file=...] [--out=...]
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { csvRecords, detectLang, gzChunks, hash, isWar, Sample, tokenize } from "./lib";
-import { matchConcepts } from "./concepts";
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { csvRecords, detectLang, gzChunks, hash, isWar, Sample, tokenize } from './lib';
+import { matchConcepts } from './concepts';
 
 const arg = new Map<string, string>();
 for (const a of process.argv.slice(2)) {
-	const [k, ...v] = a.split("=");
-	arg.set(k.replace(/^--/, ""), v.join("="));
+	const [k, ...v] = a.split('=');
+	arg.set(k.replace(/^--/, ''), v.join('='));
 }
-const FILE = arg.get("file") ?? "/home/nyx/.cache/mn-tp/mnchat.csv.gz";
-const OUT = arg.get("out") ?? "/home/nyx/.cache/mn-tp/mnchat";
-mkdirSync(join(OUT, "samples"), { recursive: true });
+const FILE = arg.get('file') ?? '/home/nyx/.cache/mn-tp/mnchat.csv.gz';
+const OUT = arg.get('out') ?? '/home/nyx/.cache/mn-tp/mnchat';
+mkdirSync(join(OUT, 'samples'), { recursive: true });
 
 type Msg = {
 	id: number;
@@ -87,7 +87,8 @@ for (const m of msgs) {
 	if (!u) users.set(m.user, (u = { n: 0, war: 0, sample: [] }));
 	u.n++;
 	if (m.war) u.war++;
-	if (u.sample.length < 3 && m.text.length > 20) u.sample.push(m.text.slice(0, 160).replace(/\n/g, " "));
+	if (u.sample.length < 3 && m.text.length > 20)
+		u.sample.push(m.text.slice(0, 160).replace(/\n/g, ' '));
 }
 
 // tokens in war messages
@@ -124,48 +125,69 @@ for (const m of msgs) {
 	if (th.replies.length < 8) th.replies.push(m);
 }
 const threadSample = new Sample(180);
-for (const [id, th] of threads) threadSample.add(hash(`t${id}`), {
-	id,
-	parent: { date: th.parent.ts.slice(0, 10), text: th.parent.text.slice(0, 900) },
-	replies: th.replies.map((r) => ({ date: r.ts.slice(0, 10), lang: r.lang, text: r.text.slice(0, 700) }))
-});
+for (const [id, th] of threads)
+	threadSample.add(hash(`t${id}`), {
+		id,
+		parent: { date: th.parent.ts.slice(0, 10), text: th.parent.text.slice(0, 900) },
+		replies: th.replies.map((r) => ({
+			date: r.ts.slice(0, 10),
+			lang: r.lang,
+			text: r.text.slice(0, 700)
+		}))
+	});
 
 // forwards from channels (Telegram service account 777000)
 const forwards = msgs.filter((m) => m.user === 777000);
 const forwardSample = new Sample(40);
-for (const f of forwards) forwardSample.add(hash(`f${f.id}`), { date: f.ts.slice(0, 10), text: f.text.slice(0, 900) });
+for (const f of forwards)
+	forwardSample.add(hash(`f${f.id}`), { date: f.ts.slice(0, 10), text: f.text.slice(0, 900) });
 
 for (const [k, s] of samples) {
 	const items = s.final();
 	if (items.length < 10) continue;
-	writeFileSync(join(OUT, "samples", `mnchat-${k}.jsonl`), items.map((i) => JSON.stringify(i)).join("\n") + "\n");
+	writeFileSync(
+		join(OUT, 'samples', `mnchat-${k}.jsonl`),
+		items.map((i) => JSON.stringify(i)).join('\n') + '\n'
+	);
 }
 writeFileSync(
-	join(OUT, "samples", "mnchat-threads.jsonl"),
-	threadSample.final().map((i) => JSON.stringify(i)).join("\n") + "\n"
+	join(OUT, 'samples', 'mnchat-threads.jsonl'),
+	threadSample
+		.final()
+		.map((i) => JSON.stringify(i))
+		.join('\n') + '\n'
 );
 writeFileSync(
-	join(OUT, "samples", "mnchat-forwards.jsonl"),
-	forwardSample.final().map((i) => JSON.stringify(i)).join("\n") + "\n"
+	join(OUT, 'samples', 'mnchat-forwards.jsonl'),
+	forwardSample
+		.final()
+		.map((i) => JSON.stringify(i))
+		.join('\n') + '\n'
 );
 
 writeFileSync(
-	join(OUT, "concepts.csv"),
-	["concept,posts"].concat([...concept.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k},${v}`)).join("\n") + "\n"
+	join(OUT, 'concepts.csv'),
+	['concept,posts']
+		.concat([...concept.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k},${v}`))
+		.join('\n') + '\n'
 );
 writeFileSync(
-	join(OUT, "users.csv"),
-	["user_id,messages,war_messages,sample"]
+	join(OUT, 'users.csv'),
+	['user_id,messages,war_messages,sample']
 		.concat(
 			[...users.entries()]
 				.sort((a, b) => b[1].n - a[1].n)
-				.map(([id, u]) => `${id},${u.n},${u.war},"${u.sample.join(" | ").replace(/"/g, '""')}"`)
+				.map(([id, u]) => `${id},${u.n},${u.war},"${u.sample.join(' | ').replace(/"/g, '""')}"`)
 		)
-		.join("\n") + "\n"
+		.join('\n') + '\n'
 );
 writeFileSync(
-	join(OUT, "tokens.tsv"),
-	[...tokens.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2000).map(([k, v]) => `${k}\t${v}`).join("\n") + "\n"
+	join(OUT, 'tokens.tsv'),
+	[...tokens.entries()]
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, 2000)
+		.map(([k, v]) => `${k}\t${v}`)
+		.join('\n') + '\n'
 );
 
 const totalWar = msgs.filter((m) => m.war).length;
@@ -175,8 +197,13 @@ const summary = {
 	warShare: totalWar / msgs.length,
 	months: Object.fromEntries(months),
 	concepts: Object.fromEntries([...concept.entries()].sort((a, b) => b[1] - a[1])),
-	conceptMonth: Object.fromEntries([...conceptMonth.entries()].map(([k, v]) => [k, Object.fromEntries(v)])),
-	topUsers: [...users.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 25).map(([id, u]) => ({ id, ...u })),
+	conceptMonth: Object.fromEntries(
+		[...conceptMonth.entries()].map(([k, v]) => [k, Object.fromEntries(v)])
+	),
+	topUsers: [...users.entries()]
+		.sort((a, b) => b[1].n - a[1].n)
+		.slice(0, 25)
+		.map(([id, u]) => ({ id, ...u })),
 	forwards: forwards.length,
 	threads: threads.size,
 	medianThreadReplies: (() => {
@@ -184,7 +211,7 @@ const summary = {
 		return l.length ? l[Math.floor(l.length / 2)] : 0;
 	})()
 };
-writeFileSync(join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
+writeFileSync(join(OUT, 'summary.json'), JSON.stringify(summary, null, 2));
 console.error(
 	`mnchat: ${msgs.length} messages, ${totalWar} war-related (${((100 * totalWar) / msgs.length).toFixed(1)}%), ${forwards.length} channel forwards, ${threads.size} war threads`
 );
