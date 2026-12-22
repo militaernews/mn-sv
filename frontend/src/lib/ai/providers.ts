@@ -17,6 +17,16 @@ export interface AiProviderMeta {
 	defaultModel: string;
 }
 
+/** A stored AI provider key as the browser may see it: the key itself never. */
+export interface AiKeySummary {
+	provider: AiProvider;
+	hint: string;
+	model: string;
+	createdAt: number;
+	updatedAt: number;
+	lastUsedAt: number | null;
+}
+
 export const AI_PROVIDERS: readonly AiProviderMeta[] = [
 	{
 		id: 'openrouter',

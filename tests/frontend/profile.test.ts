@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { providerOfKey } from '#lib/ai/providers.js';
 import { giftCodeIn, giftProblem } from '#lib/gift.js';
-import { nextSteps, passShare, type AccountState } from '#lib/profile/steps.js';
+import { endsIn, nextSteps, passShare, type AccountState } from '#lib/profile/steps.js';
 
 const now = Date.UTC(2026, 11, 22, 12);
 const day = 86_400_000;
@@ -10,39 +10,31 @@ const account = (changes: Partial<AccountState> = {}): AccountState => ({
 	provider: 'telegram',
 	exp: now + 20 * day,
 	daily: { remaining: 12 },
-	referral: { url: 'https://example.org/invite/1', converted: 4, goal: 10, eligible: true },
 	...changes
 });
 
-describe('what is worth doing next', () => {
-	test('a running pass leaves only the invites', () => {
-		expect(nextSteps(account(), now)).toEqual(['invite']);
+describe('what the account needs', () => {
+	test('nothing while the pass runs and uses are left', () => {
+		expect(nextSteps(account(), now)).toEqual([]);
+		expect(nextSteps(account({ plan: 'editor', daily: null }), now)).toEqual([]);
 	});
 
-	test('an empty limit and a pass that ends come first', () => {
-		expect(nextSteps(account({ exp: now + 2 * day, daily: { remaining: 0 } }), now)).toEqual([
-			'limit',
-			'renew',
-			'invite'
-		]);
-		expect(nextSteps(account({ exp: now - day }), now)).not.toContain('renew');
+	test('an empty limit comes before a pass that ends', () => {
+		const late = account({ exp: now + 2 * day, daily: { remaining: 0 } });
+		expect(nextSteps(late, now)).toEqual(['limit', 'renew']);
+		expect(nextSteps(account({ exp: now - day }), now)).toEqual([]);
 	});
 
 	test('without a pass, Google learns that passes belong to Telegram accounts', () => {
 		const free = { plan: 'free', exp: 0, daily: null };
-		expect(nextSteps(account(free), now)).toEqual(['pass', 'invite']);
-		expect(nextSteps(account({ ...free, provider: 'google' }), now)[0]).toBe('telegram');
+		expect(nextSteps(account(free), now)).toEqual([]);
+		expect(nextSteps(account({ ...free, provider: 'google' }), now)).toEqual(['telegram']);
 	});
 
-	test('nothing for roles that have everything, or once the reward is earned', () => {
-		const referral = { url: 'x', converted: 10, goal: 10, eligible: true };
-		expect(nextSteps(account({ referral }), now)).toEqual([]);
-		expect(
-			nextSteps(
-				account({ plan: 'editor', daily: null, referral: { ...referral, eligible: false } }),
-				now
-			)
-		).toEqual([]);
+	test('says when a pass ends in days, close to the end in hours', () => {
+		expect(endsIn(now + 2.4 * day, 'en', now)).toBe('in 3 days');
+		expect(endsIn(now + 1.5 * day, 'en', now)).toBe('in 36 hours');
+		expect(endsIn(now + 60_000, 'de', now)).toBe('in 1 Stunde');
 	});
 
 	test('the ring shows a share of 30 days and never more', () => {

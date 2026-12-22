@@ -42,7 +42,7 @@
 	.reveal {
 		display: inline-flex;
 		max-width: 100%;
-		min-height: 2.25rem;
+		min-height: 2.75rem;
 		align-items: center;
 		gap: 0.5rem;
 		border-radius: 0.6rem;

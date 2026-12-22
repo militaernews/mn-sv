@@ -6,15 +6,8 @@
  * Rotating that secret makes old keys undecryptable - they must be re-entered.
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import {
-	deleteAiKey,
-	getAiKey,
-	listAiKeys,
-	markAiKeyUsed,
-	saveAiKey,
-	type AiKeySummary
-} from '../data/dataApi.js';
-import type { AiProvider } from '#lib/ai/providers.js';
+import { deleteAiKey, getAiKey, listAiKeys, markAiKeyUsed, saveAiKey } from '../data/dataApi.js';
+import type { AiKeySummary, AiProvider } from '#lib/ai/providers.js';
 
 const VERSION = 'v1';
 

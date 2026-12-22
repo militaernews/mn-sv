@@ -6,7 +6,7 @@ import {
 	backendTokenConfigured
 } from '../core/backend.js';
 import { cached, invalidate } from '../core/cache.js';
-import { isAiProvider, type AiProvider } from '../../ai/providers.js';
+import { isAiProvider, type AiKeySummary, type AiProvider } from '../../ai/providers.js';
 import {
 	DEFAULT_CHART_WATERMARK,
 	normalizeChartWatermark,
@@ -599,16 +599,6 @@ export async function revokeEditorInvite(code: string): Promise<void> {
 		method: 'POST',
 		body: JSON.stringify({ code })
 	});
-}
-
-/** A stored AI provider key as the browser may see it: the key itself never. */
-export interface AiKeySummary {
-	provider: AiProvider;
-	hint: string;
-	model: string;
-	createdAt: number;
-	updatedAt: number;
-	lastUsedAt: number | null;
 }
 
 /** The encrypted key of one provider, for the server that calls the model. */

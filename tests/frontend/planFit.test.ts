@@ -82,6 +82,8 @@ test('starsPerDay divides the price by the length of the pass', () => {
 test('daysLeft counts a started day and never goes below zero', () => {
 	const now = Date.UTC(2026, 11, 22);
 	expect(daysLeft(now + 86_400_000 * 3, now)).toBe(3);
+	// The reader's clock is five seconds slow.
+	expect(daysLeft(now + 86_400_000 * 30 + 5000, now)).toBe(30);
 	expect(daysLeft(now + 1, now)).toBe(1);
 	expect(daysLeft(now - 1, now)).toBe(0);
 	expect(daysLeft((now + 86_400_000 * 2) / 1000, now)).toBe(2);

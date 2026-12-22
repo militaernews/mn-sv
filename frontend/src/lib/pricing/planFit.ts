@@ -75,10 +75,11 @@ export function starsPerDay(plan: PaidPlan): number {
 
 const DAY = 86_400_000;
 
-/** Days until a pass ends, counting a started day as one. Reads seconds and milliseconds. */
+/** Days until a pass ends, counting a started day as one. Reads seconds and milliseconds.
+ *  Ten minutes are left out, so a new pass of 30 days does not read 31 on a slow clock. */
 export function daysLeft(exp: number, now = Date.now()): number {
-	const end = exp < 1e11 ? exp * 1000 : exp;
-	return Math.max(0, Math.ceil((end - now) / DAY));
+	const left = (exp < 1e11 ? exp * 1000 : exp) - now;
+	return left > 0 ? Math.max(1, Math.ceil((left - 600_000) / DAY)) : 0;
 }
 
 /** Reads the wishes back from an address like `?need=viz,assistant&uses=25`. Unknown names
