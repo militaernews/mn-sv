@@ -19,6 +19,7 @@ export type KeptId =
 	| 'geo'
 	| 'chart'
 	| 'socmed'
+	| 'litfass'
 	| 'install'
 	| 'older';
 
@@ -208,6 +209,15 @@ export const RULES: readonly Rule[] = [
 				items: [],
 				count: new Set([...texts(starred), ...texts(recent), ...texts(pinned)]).size
 			};
+		}
+	},
+	{
+		id: 'litfass',
+		keys: ['mn:litfass-draft:v1'],
+		// The one advert that is still being written.
+		read: ([draft]) => {
+			const title = text(fields(fields(draft).en).title);
+			return { items: [{ text: title || text(fields(draft).url) }], count: 1 };
 		}
 	},
 	{

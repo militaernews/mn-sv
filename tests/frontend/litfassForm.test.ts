@@ -3,14 +3,12 @@ import { describe, expect, test } from 'bun:test';
 import {
 	asAd,
 	CATEGORIES,
-	CATEGORY_ICONS,
 	chatOf,
 	emptyDraft,
 	fromAd,
 	hasAb,
-	isVideo,
+	isPost,
 	LIMITS,
-	PLACEMENT_ICONS,
 	PLACEMENTS,
 	presetColours,
 	presetOf,
@@ -21,7 +19,7 @@ import {
 	toPayload,
 	validateDraft
 } from '#lib/litfass/adForm.js';
-import { parseFeed } from '../../litfass/src/index.js';
+import { AD_CSS, parseFeed } from '../../litfass/src/index.js';
 
 describe('litfass advert form', () => {
 	test('the link field needs a real https destination', () => {
@@ -75,7 +73,7 @@ describe('litfass advert form', () => {
 	test('steps only report their own fields', () => {
 		const draft = emptyDraft();
 		draft.weight = 0;
-		expect(stepErrors(draft, 'settings')).toEqual({ weight: 'eWeight' });
+		expect(stepErrors(draft, 'plan')).toEqual({ weight: 'eWeight' });
 		expect(stepErrors(draft, 'link')).toEqual({ url: 'eHttps' });
 	});
 
@@ -224,15 +222,11 @@ describe('what the server really answers', () => {
 			expect(chatOf(text)).toBeNull();
 	});
 
-	test('takes a clip from one post or from a file', () => {
-		for (const link of [
-			'https://t.me/channel/123',
-			'https://t.me/s/channel/123/',
-			'https://example.org/clip.MP4?start=2'
-		])
-			expect(isVideo(link)).toBe(true);
-		for (const link of ['https://t.me/channel', 'https://example.org/clip', 'http://a.org/b.gif'])
-			expect(isVideo(link)).toBe(false);
+	test('takes a clip from one post', () => {
+		for (const link of ['https://t.me/channel/123', ' https://t.me/s/channel/123/ '])
+			expect(isPost(link)).toBe(true);
+		for (const link of ['https://t.me/channel', 'https://example.org/clip.mp4', 't.me/channel/1'])
+			expect(isPost(link)).toBe(false);
 	});
 });
 
@@ -250,9 +244,15 @@ describe('style presets', () => {
 		expect(presetOf(draft)).toBe('');
 		expect(presetColours('nope')).toBeNull();
 	});
+});
 
-	test('every placement and category has an icon', () => {
-		expect(PLACEMENTS.every((key) => PLACEMENT_ICONS[key])).toBe(true);
-		expect(CATEGORIES.every((key) => CATEGORY_ICONS[key])).toBe(true);
+describe('the preview', () => {
+	test('is drawn with the stylesheet of the package', async () => {
+		const source = await Bun.file('frontend/src/lib/litfass/AdCard.svelte').text();
+		for (const part of ['label', 'media', 'body', 'title', 'text', 'cta'])
+			expect(AD_CSS).toContain(`.litfass-ad__${part}{`);
+		for (const part of source.match(/litfass-ad__[a-z]+/g) ?? []) expect(AD_CSS).toContain(part);
+		for (const shape of ['banner', 'poster']) expect(AD_CSS).toContain(`.litfass-ad--${shape}{`);
+		expect(source).toContain('lang="de">Anzeige</span>');
 	});
 });

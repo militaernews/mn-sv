@@ -51,6 +51,7 @@
 		geo: { name: m.settingsKeptGeo, tool: 'geo' },
 		viz: { name: m.settingsKeptViz, tool: 'viz' },
 		socmed: { name: m.settingsKeptSocmed, tool: 'socmed' },
+		litfass: { name: m.settingsKeptLitfass, tool: 'litfass' },
 		changelog: { name: m.settingsKeptChangelog, icon: IconScroll },
 		login: { name: m.settingsKeptLogin, icon: IconLogIn },
 		install: { name: m.settingsKeptInstall, icon: IconDownload },
