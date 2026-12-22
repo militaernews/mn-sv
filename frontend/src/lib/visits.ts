@@ -16,7 +16,7 @@ const WORTH = [
 	/^\/docs\/[^/]+$/,
 	/^\/research\/[^/]+$/,
 	/^\/socmed\/[^/]+$/,
-	/^\/(chart|geo|viz|brand|litfass)$/
+	/^\/(chart|geo|viz|brand|litfass|osint2)$/
 ];
 
 export const worthRemembering = (path: string) => WORTH.some((pattern) => pattern.test(path));

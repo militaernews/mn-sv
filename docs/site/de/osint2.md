@@ -1,0 +1,53 @@
+---
+title: OSINT2
+description: Entitäten sammeln, per Admiralty bewerten und den Weg zwischen zwei Fakten belegen
+section: tools
+order: 6
+icon: search
+app: /osint2
+---
+
+OSINT2 ist ein Arbeitsbereich für eine Recherche, die bestehen soll: was du weißt, woher es stammt, wie sicher du bist und welche Kette von Verbindungen zwei Fakten zusammenbringt. Es beruht auf dem Ghostint OSINT Tracker, angepasst an diese Seite.
+
+## Der Fall
+
+Alles liegt in einem **Fall** - Entitäten, ihre Beziehungen und die Belege dahinter. Fälle werden nur in deinem Browser gespeichert (IndexedDB), nichts aus deiner Recherche erreicht einen Server. Mit **Exportieren** schreibst du einen Fall als JSON-Datei, mit **Importieren** holst du ihn zurück, auf dieses Gerät oder ein anderes.
+
+> [!NOTE]
+> Wenn du die Browserdaten löschst, sind deine Fälle weg. Exportiere die, die du behalten willst.
+
+## Entitäten und Beziehungen
+
+Eine Entität ist alles, was eine Karte verdient: eine Person, Organisation, ein Nutzername, eine E-Mail, Telefonnummer, Domain, URL, IP, ein Ort, Koordinaten, ein Hash, eine Krypto-Adresse, eine IBAN, ein Dokument, ein Ereignis oder eine Notiz. Füge sie von Hand hinzu, verbinde zwei mit einer Beziehung und einer Sicherheit, und der Graph zeichnet sie.
+
+Jede Entität behält ihre **Herkunft**: ob sie von Hand eingegeben, durch ein Transform abgeleitet, von einer Seite erfasst oder importiert wurde.
+
+## Admiralty-Bewertung
+
+Jede Entität lässt sich auf der NATO-Admiralty-Skala bewerten:
+
+- **Quelle, A–F**: wie zuverlässig die Quelle ist, von A (völlig zuverlässig) bis F (nicht beurteilbar).
+- **Glaubwürdigkeit, 1–6**: wie weit die Information bestätigt ist, von 1 (bestätigt) bis 6 (nicht beurteilbar).
+
+Das ist deine Einschätzung, nie eine berechnete Punktzahl - zwei Analysten können dieselbe Quelle unterschiedlich bewerten. Ein Abzeichen an der Entität und im Graphen zeigt den Code, zum Beispiel `B2`.
+
+## Transforms
+
+**Davon ableiten** macht aus einer Entität die nächsten Spuren: die Domain einer E-Mail, Host und Basisdomain eines Links, Profil-Kandidaten für einen Handle, Karten-Links für Koordinaten, Hash-Nachschlagen, Block-Explorer und IP-Nachschlagen. Jeder Vorschlag hat eine Sicherheit und sagt, woher er kommt; nichts landet im Graphen, bevor du es hinzufügst.
+
+**Text einfügen** zieht Entitäten aus beliebigem Text - eine Nachricht, eine Whois-Antwort, ein Dokument - und schlägt sie genauso vor. Erkannt werden E-Mails, Links, Hosts, IPs, Telefonnummern, Hashes, IBANs (mit Prüfsumme), Krypto-Adressen und Koordinatenpaare.
+
+## Beweiskette
+
+Wähle zwei Entitäten, und die **Beweiskette** geht die Beziehungen in beide Richtungen ab, um den kürzesten Weg dazwischen zu finden. Jede Station zeigt ihre Admiralty-Bewertung, die Zusammenfassung das schwächste Glied. Kopiere die Kette als Text oder versiegle sie in den Belegen.
+
+## Belegkette
+
+Jede wesentliche Änderung wird in eine lokale Beweiskette versiegelt: ein Eintrag mit der Änderung, ihrer SHA-512 und dem Hash des Eintrags davor. **Kette prüfen** rechnet beides nach, so fällt ein bearbeiteter oder entfernter Eintrag auf. Die Belegliste zeigt jeden Eintrag mit Inhalt und beiden Hashes.
+
+## Seite erfassen
+
+Das Panel **Seite erfassen** ruft eine öffentliche Seite über den Server ab, zeigt Text, Metadaten, Links, Bilder und HTML und lässt dich sie als Beleg behalten oder Entitäten daraus ziehen. Private, lokale und interne Adressen werden abgelehnt, und die Seite ist in Größe und Zeit begrenzt.
+
+> [!NOTE]
+> Erfassen braucht einen Pro-Pass oder höher, weil der Server die Seite abruft. Deinen Fall lesen und alles Lokale geht ohne Konto.
