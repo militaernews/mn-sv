@@ -87,10 +87,12 @@ describe('what this browser keeps', () => {
 					{ id: 'b', at: 0, doc: { title: 'Empty map' }, untouched: true }
 				]
 			},
-			mapCircles: [{}, {}, {}]
+			mapCircles: [{}, {}, {}],
+			'mn:geo:places': [{ id: 'R1', name: 'Kyiv', area: 'Ukraine' }],
+			'mn:geo:links': [{ name: 'My layer', url: 'https://example.org/map' }]
 		});
-		expect(geo.count).toBe(1);
-		expect(geo.items.map((item) => item.text)).toEqual(['Front line']);
+		expect(geo.count).toBe(3);
+		expect(geo.items.map((item) => item.text)).toEqual(['Front line', 'Kyiv', 'My layer']);
 	});
 
 	test('an emptied list is nothing, a single fact has no number', () => {

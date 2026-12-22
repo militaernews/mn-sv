@@ -147,16 +147,24 @@ export const RULES: readonly Rule[] = [
 		id: 'geo',
 		keys: [
 			'mn:maps:v1',
-			'mn:geo:v1',
 			'mapCircles',
+			'mn:geo:places',
+			'mn:geo:links',
+			'mn:geo:v1',
 			'mapLegendTexts',
 			'nextCircleId',
 			'displayLegend',
 			'customMapSources',
 			'selectedMapIndex'
 		],
-		// The points of the tool before the rebuild count until they are part of a map.
-		read: ([maps, , points]) => (maps ? shelf(maps) : { items: [], count: rows(points).length })
+		read: ([maps, points, places, links]) => {
+			// The points of the tool before the rebuild count until they are part of a map.
+			const own = maps ? shelf(maps) : { items: [], count: rows(points).length };
+			const more = [...rows(places), ...rows(links)]
+				.map((entry) => ({ text: text(entry.name) }))
+				.filter((entry) => entry.text);
+			return { items: [...own.items, ...more], count: (own.count ?? 0) + more.length };
+		}
 	},
 	{
 		id: 'viz',
