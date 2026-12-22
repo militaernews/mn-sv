@@ -991,7 +991,7 @@
 	"litfassDeny": "Відхилити",
 	"litfassEHttps": "Введіть посилання https://.",
 	"litfassERequired": "Заповніть це поле.",
-	"litfassEHandle": "Введіть канал, напр. @name, або посилання t.me.",
+	"litfassEHandle": "Введіть назву каналу, посилання t.me або ID чату.",
 	"litfassEWeight": "Вага має бути цілим числом від 1 до 10.",
 	"litfassEColour": "Введіть колір, напр. #0c3a6b.",
 	"litfassEDate": "Введіть дійсну дату.",
@@ -2939,5 +2939,11 @@
 	"loginWithout": "Працює без облікового запису",
 	"settingsKeptLogin": "Як ви входили минулого разу",
 	"loginTelegramWhere": "Відкриється в Telegram",
-	"loginGoogleWhere": "Залишається в цьому браузері"
+	"loginGoogleWhere": "Залишається в цьому браузері",
+	"litfassErrOffline": "Немає з’єднання. Перевірте мережу та спробуйте ще раз.",
+	"litfassErrServer": "Сервер реклами не зміг це виконати. Спробуйте за мить ще раз.",
+	"litfassErrStars": "Для цього не вистачає Stars.",
+	"litfassETooLong": "Текст задовгий. Скоротіть його, будь ласка.",
+	"litfassEVideo": "Вставте посилання на один допис у Telegram або на файл .mp4, .webm чи .gif.",
+	"litfassTaskNotSaved": "Оголошення збережено, але сервер не зміг зберегти завдання з приєднанням."
 }

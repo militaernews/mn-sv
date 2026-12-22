@@ -9,10 +9,10 @@
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { call, problem } from '#lib/litfass/api.js';
+	import { call, problem, saveAd } from '#lib/litfass/api.js';
 	import {
 		fromAd,
-		toPayload,
+		taskOf,
 		validateDraft,
 		type Draft,
 		type DraftErrors
@@ -26,6 +26,8 @@
 	const ready = $derived(data.signedIn && data.configured);
 
 	let draft = $state<Draft | null>(null);
+	/** The join task as the server has it. */
+	let task: string | null = null;
 	let error = $state('');
 	let notice = $state('');
 	let busy = $state(false);
@@ -38,7 +40,10 @@
 	$effect(() => {
 		if (!ready || !id) return;
 		call<{ ad: ManagedAd }>('get_ad', { id })
-			.then((result) => (draft = fromAd(result.ad)))
+			.then(({ ad }) => {
+				draft = fromAd(ad);
+				task = taskOf(draft);
+			})
 			.catch((cause) => (error = problem(cause, t) || t('adNotFound')));
 	});
 
@@ -53,8 +58,11 @@
 		error = '';
 		notice = '';
 		try {
-			await call('update_ad', toPayload(draft, id));
-			notice = t('updatedAdvert');
+			const { taskSaved } = await saveAd(draft, { id, task });
+			if (taskSaved) {
+				task = taskOf(draft);
+				notice = t('updatedAdvert');
+			} else error = t('taskNotSaved');
 		} catch (cause) {
 			error = problem(cause, t);
 		} finally {

@@ -11,11 +11,11 @@
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
 	import Gate from '#lib/litfass/Gate.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { call, problem } from '#lib/litfass/api.js';
+	import { problem, saveAd } from '#lib/litfass/api.js';
+	import { toasts } from '#lib/toast.svelte.js';
 	import {
 		emptyDraft,
 		stepErrors,
-		toPayload,
 		validateDraft,
 		type Draft,
 		type DraftStep
@@ -157,7 +157,8 @@
 		if (Object.keys(validateDraft(draft)).length > 0) return;
 		busy = true;
 		try {
-			await call('create_ad', toPayload(draft));
+			const { taskSaved } = await saveAd(draft);
+			if (!taskSaved) toasts.show(t('taskNotSaved'), { tone: 'error' });
 			saved = true;
 			await goto('/litfass');
 		} catch (cause) {

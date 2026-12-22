@@ -991,7 +991,7 @@
 	"litfassDeny": "Nicht erlauben",
 	"litfassEHttps": "Bitte einen https:// Link eingeben.",
 	"litfassERequired": "Bitte ausfüllen.",
-	"litfassEHandle": "Kanal als @name oder t.me-Link eingeben.",
+	"litfassEHandle": "Gib einen Kanalnamen, einen t.me-Link oder eine Chat-ID ein.",
 	"litfassEWeight": "Gewicht muss eine ganze Zahl von 1 bis 10 sein.",
 	"litfassEColour": "Farbe als #0c3a6b eingeben.",
 	"litfassEDate": "Gültiges Datum eingeben.",
@@ -2939,5 +2939,11 @@
 	"loginWithout": "Geht auch ohne Konto",
 	"settingsKeptLogin": "Wie du dich zuletzt angemeldet hast",
 	"loginTelegramWhere": "Öffnet sich in Telegram",
-	"loginGoogleWhere": "Bleibt in diesem Browser"
+	"loginGoogleWhere": "Bleibt in diesem Browser",
+	"litfassErrOffline": "Keine Verbindung. Bitte prüfe dein Netz und versuche es noch einmal.",
+	"litfassErrServer": "Der Anzeigenserver konnte das nicht ausführen. Bitte versuche es gleich noch einmal.",
+	"litfassErrStars": "Dafür reichen deine Stars nicht.",
+	"litfassETooLong": "Der Text ist zu lang. Bitte kürze ihn.",
+	"litfassEVideo": "Füge den Link zu einem Telegram-Beitrag oder zu einer .mp4-, .webm- oder .gif-Datei ein.",
+	"litfassTaskNotSaved": "Die Anzeige ist gespeichert, aber der Server konnte die Beitritts-Aufgabe nicht speichern."
 }

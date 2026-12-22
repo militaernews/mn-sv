@@ -1,13 +1,21 @@
-import type { Ad, ManagedAd } from './types.js';
+import type { Ad, AdText, ManagedAd } from './types.js';
 
-type Text = { title: string; body: string; cta: string };
+/** The languages the form offers. English is required, because every other one falls back to it. */
+export const LANGS = ['en', 'de', 'uk'] as const;
+export type Lang = (typeof LANGS)[number];
+export const TEXT_FIELDS = ['title', 'body', 'cta'] as const;
 
-export interface Draft {
+/** What the server accepts at most, in characters. */
+export const LIMITS: Record<keyof AdText, number> = { title: 60, body: 200, cta: 30 };
+/** The length the server counts: characters, so an emoji is one and not two. */
+export const lengthOf = (text: string) => [...text.trim()].length;
+
+export interface Draft extends Record<Lang, AdText> {
 	url: string;
 	emoji: string;
 	video: string;
 	taskChat: string;
-	ab: Text;
+	ab: AdText;
 	weight: number;
 	start: string;
 	end: string;
@@ -19,8 +27,8 @@ export interface Draft {
 	background: string;
 	color: string;
 	accent: string;
-	en: Text;
-	de: Text;
+	/** Texts in languages the form does not offer, written in the bot. They are kept as they are. */
+	more: Record<string, AdText>;
 }
 
 export const PLACEMENTS = ['rewarded', 'banner', 'chat'] as const;
@@ -85,7 +93,7 @@ export function presetColours(key: string): Colours | null {
 		: null;
 }
 
-const blank = (): Text => ({ title: '', body: '', cta: '' });
+const blank = (): AdText => ({ title: '', body: '', cta: '' });
 
 export const emptyDraft = (): Draft => ({
 	url: 'https://t.me/',
@@ -105,17 +113,20 @@ export const emptyDraft = (): Draft => ({
 	color: '#e6f6ff',
 	accent: '#2ec5ff',
 	en: blank(),
-	de: blank()
+	de: blank(),
+	uk: blank(),
+	more: {}
 });
 
 export function fromAd(ad: ManagedAd): Draft {
+	const { en, de, uk, ...more } = ad.text;
 	return {
 		...emptyDraft(),
 		url: ad.url,
 		emoji: ad.emoji ?? '',
 		video: ad.video ?? '',
-		taskChat: ad.task?.chat ?? '',
-		ab: ad.ab ? { ...ad.ab } : blank(),
+		taskChat: ad.task_chat ?? '',
+		ab: { ...blank(), ...ad.ab },
 		weight: ad.weight ?? 1,
 		start: ad.start ?? '',
 		end: ad.end ?? '',
@@ -127,20 +138,45 @@ export function fromAd(ad: ManagedAd): Draft {
 		background: ad.style?.background ?? '#0c3a6b',
 		color: ad.style?.color ?? '#e6f6ff',
 		accent: ad.style?.accent ?? '#2ec5ff',
-		en: { ...blank(), ...ad.text.en },
-		de: { ...blank(), ...ad.text.de }
+		en: { ...blank(), ...en },
+		de: { ...blank(), ...de },
+		uk: { ...blank(), ...uk },
+		more
 	};
 }
 
-/** The body for `create_ad` / `update_ad`. Empty optional fields become null. */
+const trimmed = ({ title, body, cta }: AdText): AdText => ({
+	title: title.trim(),
+	body: body.trim(),
+	cta: cta.trim()
+});
+/** Whether anything was written into a text at all. */
+export const isStarted = (text: AdText) => TEXT_FIELDS.some((field) => text[field].trim());
+
+/** Every text of a draft that is not empty, by language. */
+const textsOf = (draft: Draft): Record<string, AdText> => ({
+	...draft.more,
+	en: trimmed(draft.en),
+	...Object.fromEntries(
+		LANGS.filter((lang) => lang !== 'en' && isStarted(draft[lang])).map((lang) => [
+			lang,
+			trimmed(draft[lang])
+		])
+	)
+});
+
+/**
+ * The body for `create_ad` / `update_ad`. Empty optional fields become null and a removed A/B
+ * variant `{}`, because the server keeps what is left out. The join task is not part of it: see
+ * `saveAd` in `api.ts`.
+ */
 export function toPayload(draft: Draft, id?: string): Record<string, unknown> {
 	return {
 		...(id ? { id } : {}),
 		url: draft.url.trim(),
-		emoji: draft.emoji || null,
-		video: draft.video || null,
-		taskChat: draft.taskChat || null,
-		...(draft.ab.title ? { ab: draft.ab } : {}),
+		emoji: draft.emoji.trim() || null,
+		video: draft.video.trim() || null,
+		ab: hasAb(draft) ? trimmed(draft.ab) : {},
 		weight: Number(draft.weight),
 		start: draft.start || null,
 		end: draft.end || null,
@@ -154,12 +190,16 @@ export function toPayload(draft: Draft, id?: string): Record<string, unknown> {
 			color: draft.color,
 			accent: draft.accent
 		},
-		text: { en: draft.en, ...(draft.de.title ? { de: draft.de } : {}) }
+		text: textsOf(draft)
 	};
 }
 
+/** The channel people have to join, the way the server stores it; null without a task. */
+export const taskOf = (draft: Draft): string | null => chatOf(draft.taskChat);
+
 /** A preview advert built from the form. */
 export function asAd(draft: Draft, id = 'preview'): Ad {
+	const task = taskOf(draft);
 	return {
 		id,
 		url: draft.url,
@@ -168,7 +208,7 @@ export function asAd(draft: Draft, id = 'preview'): Ad {
 		weight: draft.weight,
 		start: draft.start || undefined,
 		end: draft.end || undefined,
-		text: { en: draft.en, ...(draft.de.title ? { de: draft.de } : {}) },
+		text: textsOf(draft),
 		style: {
 			variant: draft.variant,
 			background: draft.background,
@@ -176,14 +216,12 @@ export function asAd(draft: Draft, id = 'preview'): Ad {
 			accent: draft.accent
 		},
 		categories: draft.categories,
-		...(draft.taskChat ? { task: { type: 'join' as const, chat: draft.taskChat } } : {})
+		...(task ? { task: { type: 'join' as const, chat: task } } : {})
 	};
 }
 
 /** Whether a second text variant is being edited at all. */
-export function hasAb(draft: Draft): boolean {
-	return Boolean(draft.ab.title.trim() || draft.ab.body.trim() || draft.ab.cta.trim());
-}
+export const hasAb = (draft: Draft): boolean => isStarted(draft.ab);
 
 /** The draft as one side of the A/B test: `b` swaps the English text for the variant. */
 export function previewDraft(draft: Draft, variant: 'a' | 'b'): Draft {
@@ -199,24 +237,30 @@ export type DraftStep = (typeof STEPS)[number];
 /** Which fields each wizard step owns, so a step only reports its own problems. */
 export const STEP_FIELDS: Record<DraftStep, string[]> = {
 	link: ['url', 'video', 'taskChat'],
-	texts: [
-		'en.title',
-		'en.body',
-		'en.cta',
-		'de.title',
-		'de.body',
-		'de.cta',
-		'ab.title',
-		'ab.body',
-		'ab.cta'
-	],
+	texts: [...LANGS, 'ab'].flatMap((lang) => TEXT_FIELDS.map((field) => `${lang}.${field}`)),
 	look: ['background', 'color', 'accent'],
 	settings: ['weight', 'start', 'end']
 };
 
 const HTTPS = (value: string) => value.startsWith('https://') && !value.includes(' ');
 
-const HANDLE = /^(?:@?[A-Za-z][A-Za-z0-9_]{3,31}|https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31})$/;
+/** A channel written as `@name`, `name`, a t.me link or a chat id, the way the server wants it:
+ *  `@name` or the number. Null for anything else. */
+export function chatOf(text: string): string | null {
+	const value = text.trim();
+	if (/^-?\d{6,}$/.test(value)) return value;
+	const name = /^(?:@|(?:https:\/\/)?t\.me\/)?([A-Za-z][A-Za-z0-9_]{3,31})\/?$/.exec(value)?.[1];
+	return name ? `@${name}` : null;
+}
+
+/** The server reads a clip from one Telegram post or plays a file directly. */
+export function isVideo(text: string): boolean {
+	const value = text.trim();
+	return (
+		/^https:\/\/t\.me\/(?:s\/)?[A-Za-z0-9_]{4,}\/\d+\/?$/.test(value) ||
+		(HTTPS(value) && /\.(?:mp4|webm|gif)$/i.test(value.split('?')[0]))
+	);
+}
 
 const COLOUR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -232,31 +276,24 @@ export function validateDraft(draft: Draft): DraftErrors {
 		if (!hostname.includes('.') || (hostname === 't.me' && pathname === '/')) errors.url = 'eHttps';
 	}
 
-	for (const field of ['title', 'body', 'cta'] as const) {
-		if (!draft.en[field].trim()) errors[`en.${field}`] = 'eRequired';
-	}
-
-	// German is optional as a whole, but a half-filled German text would ship broken.
-	const german = (['title', 'body', 'cta'] as const).map((field) => draft.de[field].trim());
-	if (german.some(Boolean)) {
-		for (const field of ['title', 'body', 'cta'] as const) {
-			if (!draft.de[field].trim()) errors[`de.${field}`] = 'eRequired';
+	// Every text but the English one is optional as a whole; a half-filled one would ship broken.
+	for (const lang of [...LANGS, 'ab'] as const) {
+		if (lang !== 'en' && !isStarted(draft[lang])) continue;
+		for (const field of TEXT_FIELDS) {
+			const length = lengthOf(draft[lang][field]);
+			if (!length) errors[`${lang}.${field}`] = 'eRequired';
+			else if (length > LIMITS[field]) errors[`${lang}.${field}`] = 'eTooLong';
 		}
 	}
+	// A variant that says the same as the main text tests nothing.
+	if (
+		hasAb(draft) &&
+		TEXT_FIELDS.every((field) => draft.ab[field].trim() === draft.en[field].trim())
+	)
+		errors['ab.title'] = 'eSameVariant';
 
-	// The A/B variant is optional too, but once started it must be complete and different.
-	if (hasAb(draft)) {
-		for (const field of ['title', 'body', 'cta'] as const) {
-			if (!draft.ab[field].trim()) errors[`ab.${field}`] = 'eRequired';
-		}
-		const same = (['title', 'body', 'cta'] as const).every(
-			(field) => draft.ab[field].trim() === draft.en[field].trim()
-		);
-		if (same) errors['ab.title'] = 'eSameVariant';
-	}
-
-	if (draft.video.trim() && !HTTPS(draft.video.trim())) errors.video = 'eHttps';
-	if (draft.taskChat.trim() && !HANDLE.test(draft.taskChat.trim())) errors.taskChat = 'eHandle';
+	if (draft.video.trim() && !isVideo(draft.video)) errors.video = 'eVideo';
+	if (draft.taskChat.trim() && !chatOf(draft.taskChat)) errors.taskChat = 'eHandle';
 
 	for (const key of ['background', 'color', 'accent'] as const) {
 		if (!COLOUR.test(draft[key].trim())) errors[key] = 'eColour';

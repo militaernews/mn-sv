@@ -991,7 +991,7 @@
 	"litfassDeny": "Deny",
 	"litfassEHttps": "Please enter an https:// link.",
 	"litfassERequired": "Please fill this in.",
-	"litfassEHandle": "Enter a channel like @name or a t.me link.",
+	"litfassEHandle": "Enter a channel like “name”, a t.me link or a chat id.",
 	"litfassEWeight": "Weight must be a whole number from 1 to 10.",
 	"litfassEColour": "Enter a colour like #0c3a6b.",
 	"litfassEDate": "Enter a valid date.",
@@ -2939,5 +2939,11 @@
 	"loginWithout": "Works without an account",
 	"settingsKeptLogin": "How you signed in last time",
 	"loginTelegramWhere": "Opens inside Telegram",
-	"loginGoogleWhere": "Stays in this browser"
+	"loginGoogleWhere": "Stays in this browser",
+	"litfassErrOffline": "No connection. Please check your network and try again.",
+	"litfassErrServer": "The advert server could not do that. Please try again in a moment.",
+	"litfassErrStars": "You do not have enough Stars for this.",
+	"litfassETooLong": "This text is too long. Please shorten it.",
+	"litfassEVideo": "Paste the link of one Telegram post or of an .mp4, .webm or .gif file.",
+	"litfassTaskNotSaved": "The advert is saved, but the server could not store the join task."
 }

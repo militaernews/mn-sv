@@ -27,8 +27,8 @@
 	import FwdManager from '#lib/fwd/FwdManager.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { chartDate, spansYears } from '#lib/trend.js';
-	import { call, problem } from '#lib/litfass/api.js';
-	import { fromAd, toPayload } from '#lib/litfass/adForm.js';
+	import { call, problem, saveAd } from '#lib/litfass/api.js';
+	import { fromAd } from '#lib/litfass/adForm.js';
 	import { t } from '#lib/litfass/i18n.js';
 	import type { Events, ManagedAd, Me, Publisher, Stats } from '#lib/litfass/types.js';
 	import type { ActionData, PageData } from './$types';
@@ -133,11 +133,12 @@
 
 	const togglePause = (ad: ManagedAd) =>
 		run(
-			() => call('update_ad', { ...toPayload(fromAd(ad), ad.id), paused: !ad.paused }),
+			() => call('update_ad', { id: ad.id, paused: !ad.paused }),
 			ad.paused ? t('adResumed') : t('adPaused')
 		);
 	const duplicate = (ad: ManagedAd) =>
-		run(() => call('create_ad', { ...toPayload(fromAd(ad)), paused: true }), t('duplicated'));
+		run(() => saveAd({ ...fromAd(ad), paused: true }), t('duplicated'));
+	const boosted = (ad: ManagedAd) => (ad.boosted_until ?? 0) * 1000 > Date.now();
 
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	async function copyKey(publisher: Publisher) {
@@ -617,7 +618,7 @@
 														}}
 													>
 														<IconStar class="size-4" aria-hidden="true" />
-														{ad.boosted ? t('boosted') : t('boost')}
+														{boosted(ad) ? t('boosted') : t('boost')}
 													</button>
 													{#if confirmId === ad.id}
 														<button

@@ -4,8 +4,12 @@ import {
 	asAd,
 	CATEGORIES,
 	CATEGORY_ICONS,
+	chatOf,
 	emptyDraft,
 	fromAd,
+	hasAb,
+	isVideo,
+	LIMITS,
 	PLACEMENT_ICONS,
 	PLACEMENTS,
 	presetColours,
@@ -13,6 +17,7 @@ import {
 	previewDraft,
 	stepErrors,
 	STYLE_PRESETS,
+	taskOf,
 	toPayload,
 	validateDraft
 } from '#lib/litfass/adForm.js';
@@ -59,7 +64,7 @@ describe('litfass advert form', () => {
 		draft.start = '2026-12-10T10:00';
 		draft.end = '2026-12-09T10:00';
 		expect(validateDraft(draft)).toMatchObject({
-			video: 'eHttps',
+			video: 'eVideo',
 			taskChat: 'eHandle',
 			background: 'eColour',
 			weight: 'eWeight',
@@ -107,7 +112,8 @@ describe('litfass advert form', () => {
 		expect(payload.id).toBe('ad1');
 		expect(payload.url).toBe('https://t.me/channel');
 		expect(payload.text).toEqual({ en: draft.en });
-		expect(payload.ab).toBeUndefined();
+		// Left out, the server would keep a variant that was just removed.
+		expect(payload.ab).toEqual({});
 		expect(payload.video).toBeNull();
 		expect(payload.start).toBeNull();
 	});
@@ -118,8 +124,8 @@ describe('litfass advert form', () => {
 		draft.en = { title: 'Our channel', body: 'Daily updates.', cta: 'Open' };
 		draft.de = { title: 'Unser Kanal', body: 'Täglich aktuell.', cta: 'Öffnen' };
 		draft.categories = ['news'];
-		const ad = { ...asAd(draft, 'ad1'), paused: true };
-		const again = fromAd(ad);
+		const { task: _, ...feedEntry } = asAd(draft, 'ad1');
+		const again = fromAd({ ...feedEntry, paused: true });
 		expect(again.de).toEqual(draft.de);
 		expect(again.categories).toEqual(['news']);
 		expect(again.paused).toBe(true);
@@ -131,6 +137,102 @@ describe('litfass advert form', () => {
 		draft.en = { title: 'Our channel', body: 'Daily updates.', cta: 'Open' };
 		const feed = parseFeed({ version: 1, ads: [asAd(draft, 'preview')] });
 		expect(feed.ads.map((ad) => ad.id)).toEqual(['preview']);
+	});
+});
+
+/** An advert exactly as the manager answers it: 0 and 1 for yes and no, `{}` for no variant. */
+const stored = {
+	id: '1deb34f8',
+	url: 'https://t.me/channel',
+	emoji: null,
+	image_file_id: null,
+	image_rev: 0,
+	video: null,
+	task_chat: '@join_me',
+	track_id: 'x1y2z3',
+	boosted_until: 0,
+	ab: {},
+	weight: 3,
+	start: null,
+	end: '2027-01-07',
+	paused: 0,
+	paid: 1,
+	placements: [],
+	categories: [],
+	style: {},
+	created_by: 7,
+	created_at: 1_797_000_000,
+	updated_at: 1_797_000_000,
+	text: {
+		en: { title: 'Our channel', body: 'Daily updates.', cta: 'Open' },
+		uk: { title: 'Наш канал', body: 'Щодня нове.', cta: 'Відкрити' },
+		pl: { title: 'Nasz kanał', body: 'Codziennie.', cta: 'Otwórz' }
+	}
+};
+
+describe('what the server really answers', () => {
+	test('an advert without a variant opens and keeps every language', () => {
+		const draft = fromAd(stored);
+		expect(hasAb(draft)).toBe(false);
+		expect(validateDraft(draft)).toEqual({});
+		expect(taskOf(draft)).toBe('@join_me');
+		expect(draft.uk.title).toBe('Наш канал');
+		expect(toPayload(draft, stored.id).text).toEqual(stored.text);
+	});
+
+	test('only sends what the server can store, within its limits', async () => {
+		const [api, store, feed] = await Promise.all(
+			['api', 'store', 'feed'].map((name) =>
+				Bun.file(`litfass/server/litfass_server/${name}.py`).text()
+			)
+		);
+		const listed = (source: string, name: string) =>
+			[
+				...(source.match(new RegExp(`^${name} = \\((.+)\\)$`, 'm'))?.[1] ?? '').matchAll(/"(\w+)"/g)
+			].map(([, field]) => field);
+		const columns = [...listed(store, 'AD_FIELDS'), ...listed(store, 'JSON_FIELDS')];
+		const { id, text, ...fields } = toPayload(fromAd(stored), stored.id);
+		expect(id).toBe(stored.id);
+		expect(text).toBeDefined();
+		for (const field of Object.keys(fields)) {
+			expect(listed(api, 'EDITABLE')).toContain(field);
+			expect(columns).toContain(field);
+		}
+		expect(JSON.parse(api.match(/^MAX_TEXT = (.+)$/m)![1])).toEqual(LIMITS);
+		const keys = (name: string) =>
+			[
+				...feed.match(new RegExp(`^${name}: .+ = \\{([^}]+)\\}`, 'm'))![1].matchAll(/"(\w+)":/g)
+			].map(([, key]) => key);
+		expect(keys('CATEGORIES')).toEqual([...CATEGORIES]);
+		expect(keys('PLACEMENTS')).toEqual([...PLACEMENTS]);
+	});
+
+	test('counts characters the way the server does', () => {
+		const draft = emptyDraft();
+		draft.url = 'https://t.me/channel';
+		draft.en = { title: '🎖'.repeat(LIMITS.title), body: 'B', cta: 'C' };
+		expect(validateDraft(draft)).toEqual({});
+		draft.en.title += '!';
+		expect(validateDraft(draft)).toEqual({ 'en.title': 'eTooLong' });
+	});
+
+	test('writes a channel the way the server wants it', () => {
+		for (const text of ['@channel', 'channel', ' t.me/channel', 'https://t.me/channel/'])
+			expect(chatOf(text)).toBe('@channel');
+		expect(chatOf('-1001234567890')).toBe('-1001234567890');
+		for (const text of ['', '@abc', 'no spaces allowed', 'https://example.org/channel'])
+			expect(chatOf(text)).toBeNull();
+	});
+
+	test('takes a clip from one post or from a file', () => {
+		for (const link of [
+			'https://t.me/channel/123',
+			'https://t.me/s/channel/123/',
+			'https://example.org/clip.MP4?start=2'
+		])
+			expect(isVideo(link)).toBe(true);
+		for (const link of ['https://t.me/channel', 'https://example.org/clip', 'http://a.org/b.gif'])
+			expect(isVideo(link)).toBe(false);
 	});
 });
 
