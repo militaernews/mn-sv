@@ -1,652 +1,610 @@
 <script lang="ts">
-	/** Why the MilitärNews corpus exists: what Newsmix and viz make measurable,
-	 *  and where the local-LLM chat interfaces come in. */
+	/** The research behind the site: what the papers found, how large the record is today and
+	 *  which questions it can answer. */
+	import { onMount } from 'svelte';
+	import { flip } from 'svelte/animate';
+	import IconArrowRight from '~icons/lucide/arrow-right';
+	import IconChevronDown from '~icons/lucide/chevron-down';
+	import IconExternalLink from '~icons/lucide/external-link';
+	import { building } from '$app/env';
+	import { page } from '$app/state';
+	import FilterChips from '#lib/FilterChips.svelte';
+	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import SiteFooter from '#lib/SiteFooter.svelte';
-	import IconChevronRight from '~icons/lucide/chevron-right';
-	import IconFileText from '~icons/lucide/file-text';
-	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { full } from '#lib/newsmix/format.js';
-	import { languageName } from '#lib/newsmix/analysis.js';
-	import { regionFlag, regionName } from '#lib/newsmix/regions.js';
+	import { keepInUrl } from '#lib/navigate.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import { PAPERS } from '#lib/research.js';
-	import { PAPER_CONTENT } from '#lib/paperContent.js';
-	import { paperReferences } from '#lib/paperReferences.js';
-	import { reveal } from '#lib/reveal.js';
+	import Composition from '#lib/research/Composition.svelte';
+	import CorpusFigures from '#lib/research/CorpusFigures.svelte';
+	import EstimateCard from '#lib/research/EstimateCard.svelte';
+	import {
+		excerpt,
+		FINDINGS,
+		findingHref,
+		findingsOf,
+		marks,
+		searchFindings
+	} from '#lib/research/findings.js';
+	import { paperProgress } from '#lib/research/paperProgress.svelte.js';
+	import { MEDIA_USES, TEXT_USES, type Use } from '#lib/research/uses.js';
+	import { revealing } from '#lib/reveal.js';
+	import { viewer } from '#lib/viewer.svelte.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
-	const locale = $derived(localeState.value);
-	const mediaPoints = $derived(data.media.reduce((sum, row) => sum + row.points, 0));
-	const languages = $derived(
-		data.languages.map((row) => ({
-			...row,
-			name: row.language ? languageName(row.language, locale) : m.statsUnknown()
-		}))
-	);
-	const regions = $derived(
-		data.regions.map((row) => ({
-			...row,
-			name: regionName(row.region, locale) || row.region,
-			flag: regionFlag(row.region)
-		}))
-	);
-	const year = (epoch: number) => new Date(epoch * 1000).getUTCFullYear();
-	/** The companion totals across all papers, for the hero chips. */
-	const totals = PAPERS.reduce(
-		(sum, paper) => {
-			const content = PAPER_CONTENT[paper.slug];
-			if (content) {
-				sum.insights += content.parts.reduce((n, part) => n + part.insights.length, 0);
-				sum.references += paperReferences(paper.slug).length;
-			}
-			return sum;
-		},
-		{ insights: 0, references: 0 }
-	);
-	const figuresOf = (corpus: Awaited<PageData['corpus']>) =>
-		corpus
-			? [
-					{
-						value: full(corpus.channels, locale),
-						label: 'Tracked channels',
-						note: `${full(corpus.active, locale)} marked active`
-					},
-					{
-						value: full(corpus.texts, locale),
-						label: 'Post texts',
-						note: `in ${full(corpus.languages, locale)} languages`
-					},
-					{
-						value: full(mediaPoints, locale),
-						label: 'Media items indexed',
-						note: `in ${full(data.media.length, locale)} collections`
-					},
-					{
-						value: full(corpus.readings, locale),
-						label: 'Engagement readings',
-						note: 'views, reactions and forwards'
-					},
-					{
-						value: full(corpus.citations, locale),
-						label: 'Citation edges',
-						note: 'directed and weighted'
-					},
-					{
-						value: `${year(corpus.firstPost)}–${year(corpus.lastPost)}`,
-						label: 'Observation window',
-						note: 'first to last stored post'
-					}
-				]
-			: [];
 
-	const bots = [
-		{
-			name: 'ptb-llm-chat',
-			kind: 'Bot API bot',
-			href: 'https://github.com/militaernews/ptb-llm-chat',
-			text: 'Runs as a normal Telegram bot, so it works in a private chat, a group or a topic, and everyone with access talks to the same model. The bot holds no user session and only sees what you send it, which makes it the shared, auditable interface for a team.'
-		},
-		{
-			name: 'tg-llm-chat',
-			kind: 'Userbot',
-			href: 'https://github.com/militaernews/tg-llm-chat',
-			text: 'Runs on your own Telegram account through a user session, so it can read what your account can read: forwards, saved messages, channel history. It is the personal research tool. You point it at material you already have access to, and no copy leaves your machine.'
-		}
-	];
+	const params = building ? new URLSearchParams() : page.url.searchParams;
+	let q = $state(params.get('q') ?? '');
+	const query = $derived(q.trim());
+	$effect(() => keepInUrl({ q: [query, ''] }));
+	onMount(() => {
+		paperProgress.ensureLoaded();
+		// Decides whether the tools can be opened from here or only read about.
+		void viewer.ensure();
+	});
 
-	const layers = [
-		{
-			name: 'Newsmix',
-			what: 'Texts, engagement, edits and deletions from hundreds of Telegram news channels, with source profiles and a citation graph.'
-		},
-		{
-			name: 'Viz',
-			what: 'Every picture and video embedded with CLIP, searchable by image or by words, with the earliest known post and all reposts.'
-		},
-		{
-			name: 'mn-rag',
-			what: 'Chunks the texts, embeds them with a local model and answers similarity search over a vector store.'
-		},
-		{
-			name: 'LLM chats',
-			what: 'ptb-llm-chat and tg-llm-chat put a local model in front of that retrieval, inside Telegram.'
-		}
-	];
+	/** The papers are in English, so a topic is an English query behind a translated name. */
+	const topics = $derived([
+		{ id: 'subscribers', label: m.researchTopicReach() },
+		{ id: 'verbatim', label: m.researchTopicCopies() },
+		{ id: 'picture', label: m.researchTopicPictures() },
+		{ id: 'deletions', label: m.researchTopicDeleted() },
+		{ id: 'emoji', label: m.researchTopicEmoji() },
+		{ id: 'MNChat', label: m.researchTopicGroup() },
+		{ id: 'citation', label: m.researchTopicCitations() },
+		{ id: 'advertising', label: m.researchTopicAds() },
+		{ id: 'keyword', label: m.researchTopicSearch() }
+	]);
 
-	const textUses = [
-		{
-			term: 'Propagation and citation',
-			text: 'Who cites whom, how fast a claim travels from channel to channel, and which sources act as hubs. The citation graph is directed and weighted, so it supports the usual network measures: in- and out-degree, centrality, communities.'
-		},
-		{
-			term: 'Cross-lingual framing',
-			text: 'The same event reported in different languages by channels in different countries can be compared word by word, since every text keeps its language.'
-		},
-		{
-			term: 'Attention and reach',
-			text: 'Engagement rate per post and per subscriber (ERR, with a 24-hour variant), forward share and view curves describe how much a message landed, independent of how loud it was.'
-		},
-		{
-			term: 'Corrections and deletion',
-			text: 'Edits and deletions are stored with the preserved original text, so the record shows what was changed or withdrawn. That is rare in media research.'
-		},
-		{
-			term: 'Training data',
-			text: 'Millions of parallel texts in several languages feed translation, classification and summarisation experiments, and the per-channel analysis (category, official status, factuality notes) gives them labels.'
-		}
-	];
+	const FEW = 8;
+	const hits = $derived(searchFindings(query));
+	/** The query whose results are shown in full. */
+	let unfolded = $state<string>();
+	const shown = $derived(unfolded === query ? hits : hits.slice(0, FEW));
 
-	const mediaUses = [
-		{
-			term: 'Origin and spread of a picture',
-			text: 'The earliest known post is the origin estimate; reposts ordered by time are the diffusion trace of one visual item across channels and languages.'
-		},
-		{
-			term: 'Reuse and manipulation',
-			text: 'Items that reappear weeks later, or in a completely different context, are exactly the cases where a picture gets recycled for a new story.'
-		},
-		{
-			term: 'Deduplication',
-			text: 'Near-duplicates across channels can be collapsed into one item, which is both a cleaner corpus and the basis for studies of meme families.'
-		},
-		{
-			term: 'Multimodal retrieval benchmarks',
-			text: 'A large, real, multilingual image-text pair set with timestamps is what cross-modal retrieval research keeps asking for.'
-		}
-	];
+	const media = $derived(data.media.reduce((sum, row) => sum + row.points, 0));
+
+	const sourceOf = (use: Use) =>
+		FINDINGS.find((finding) => finding.paper.slug === use.paper && finding.title === use.finding);
+
+	const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const glide = () => ({
+		duration: reduced() ? 0 : 240,
+		easing: (t: number) => 1 - (1 - t) ** 3
+	});
 </script>
+
+{#snippet marked(text: string)}
+	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark>{part.text}</mark
+			>{:else}{part.text}{/if}{/each}
+{/snippet}
+
+{#snippet uses(title: string, note: string, list: readonly Use[], tool: string, href: string)}
+	<div class="min-w-0">
+		<h3 class="text-base font-extrabold text-[var(--strong)]">{title}</h3>
+		<p class="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{note}</p>
+		<ul class="uses">
+			{#each list as use (use.id)}
+				{const finding = $derived(sourceOf(use))}
+				<li>
+					<details>
+						<summary>
+							{use.name()}
+							<IconChevronDown class="size-4 shrink-0" aria-hidden="true" />
+						</summary>
+						<p>{use.text()}</p>
+						{#if finding}
+							<a href={findingHref(finding)}>
+								<span>{m.researchUseFinding()}</span>
+								<span lang="en">{finding.title}</span>
+							</a>
+						{/if}
+					</details>
+				</li>
+			{/each}
+		</ul>
+		<a class="onward" {href}>
+			{viewer.can('apps') ? m.researchOpenTool({ name: tool }) : m.litfassReadGuide()}
+			<IconArrowRight class="size-4" aria-hidden="true" />
+		</a>
+	</div>
+{/snippet}
 
 <SeoHead
 	title="{m.researchTitle()} · MilitärNews"
-	description={m.researchText()}
+	description={m.researchLead()}
 	path="/research"
 />
 
-<main class="mx-auto w-full max-w-4xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
-	<header class="max-w-3xl" use:reveal={{ y: 18 }}>
-		<h1 class="editorial-title text-4xl font-extrabold text-[var(--strong)] sm:text-5xl">
-			{m.researchTitle()}
-		</h1>
-		<p class="mt-3 text-lg leading-relaxed text-[var(--muted)]">
-			MilitärNews runs a continuous observation of public Telegram news channels: what they publish,
-			how many people see it, which pictures recur, and who cites whom. The tools on this site are
-			also instruments for studying that record. This page describes what the corpus can measure and
-			how the parts fit together.
-		</p>
-		<ul class="mt-5 flex flex-wrap gap-2">
-			{#each [`${PAPERS.length} papers`, `${totals.insights} insights`, `${totals.references} references`] as chip (chip)}
-				<li class="research-hero-chip">{chip}</li>
-			{/each}
-		</ul>
-	</header>
-
-	<nav class="mt-8 border-y border-[var(--line)] py-2" aria-label="On this page">
-		<ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-			{#each [['research-papers', 'Papers'], ['research-corpus', 'Corpus'], ['research-languages', 'Languages and countries'], ['research-text', 'Text'], ['research-media', 'Media'], ['research-chats', 'Chats'], ['research-stack', 'Layers'], ['research-use', 'Collection and use']] as [anchor, label] (anchor)}
-				<li><a class="research-toc-link" href="#{anchor}">{label}</a></li>
-			{/each}
-		</ul>
-	</nav>
-
-	<div class="mt-10 space-y-12">
-		<section aria-labelledby="research-papers" use:reveal={{ y: 16 }}>
-			<h2 id="research-papers" class="research-heading">Papers</h2>
-			<p class="research-intro">
-				The technical papers, typeset in LaTeX. The sources live in the research repository.
+{#key localeState.value}
+	{const locale = $derived(localeState.value)}
+	<main class="mx-auto w-full max-w-5xl min-w-0 px-4 pb-16 sm:px-6">
+		<header class="pt-8 pb-6 sm:pt-12">
+			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+				{m.researchTitle()}
+			</h1>
+			<p class="mt-3 max-w-2xl leading-relaxed text-pretty text-[var(--muted)]">
+				{m.researchLead()}
 			</p>
-			<ul class="mt-4 grid gap-3">
-				{#each PAPERS as paper (paper.slug)}
-					{const meta = $derived(PAPER_CONTENT[paper.slug])}
-					{const counts = $derived(
-						meta
-							? {
-									insights: meta.parts.reduce((sum, part) => sum + part.insights.length, 0),
-									references: paperReferences(paper.slug).length
-								}
-							: null
-					)}
-					<li>
-						<a href="/research/{paper.slug}" class="research-paper-card group">
-							<span class="flex items-start justify-between gap-4">
-								<span class="min-w-0">
-									<span class="research-paper-title block">{paper.title}</span>
-									<span class="mt-1 block text-xs text-[var(--muted)]">
-										{paper.kind} · {paper.date} · {paper.pages} pp. · PDF{#if counts}{' · '}{m.researchIndexMeta(
-												counts
-											)}{/if}
-									</span>
-								</span>
-								<span class="research-paper-chevron" aria-hidden="true">
-									<IconChevronRight class="size-4" />
-								</span>
-							</span>
-							<span class="mt-2 block max-w-3xl text-sm leading-relaxed text-[var(--muted)]">
-								{paper.summary}
-							</span>
-							<span class="mt-3 flex flex-wrap gap-1.5">
-								{#each paper.tags.slice(0, 4) as tag (tag)}
-									<span class="research-tag">{tag}</span>
-								{/each}
-								{#if paper.tags.length > 4}
-									<span class="research-tag">+{paper.tags.length - 4}</span>
-								{/if}
-							</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</section>
+			<SearchField
+				bind:value={q}
+				label={m.researchSearch()}
+				found={query ? m.researchFound({ count: hits.length }) : undefined}
+				class="mt-6"
+			/>
+			<div class="mt-3">
+				<FilterChips
+					small
+					label={m.researchTopicsPick()}
+					options={topics}
+					value={query}
+					onpick={(id) => (q = id === query ? '' : id)}
+				/>
+			</div>
+			{#if locale !== 'en'}
+				<p class="mt-3 text-sm text-[var(--muted)]">{m.researchEnglishOnly()}</p>
+			{/if}
+		</header>
 
-		<section aria-labelledby="research-corpus" use:reveal={{ y: 16 }}>
-			<h2 id="research-corpus" class="research-heading">Corpus at a glance</h2>
-			<p class="research-intro">
-				Live figures from the production database, sampled when the page loads.
-			</p>
-			{#await data.corpus}
-				<p class="research-intro mt-3" aria-live="polite">{m.researchFiguresLoading()}</p>
-			{:then corpus}
-				{const figures = $derived(figuresOf(corpus))}
-				{#if figures.length}
-					<dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-						{#each figures as figure (figure.label)}
-							<div class="research-stat">
-								<dd class="research-stat-value">{figure.value}</dd>
-								<dt>
-									<span class="research-stat-label">{figure.label}</span>
-									<span class="research-stat-note">{figure.note}</span>
-								</dt>
-							</div>
+		{#if query}
+			<section aria-label={m.researchSearch()}>
+				{#if hits.length}
+					<ol class="hits">
+						{#each shown as hit (findingHref(hit))}
+							<li animate:flip={glide()}>
+								<a href={findingHref(hit)} lang="en">
+									<span class="from">{hit.paper.title}</span>
+									<strong>{@render marked(hit.title)}</strong>
+									<span class="part">{@render marked(excerpt(hit, query))}</span>
+								</a>
+							</li>
 						{/each}
-					</dl>
+					</ol>
+					{#if hits.length > FEW}
+						<button
+							type="button"
+							class="more"
+							aria-expanded={unfolded === query}
+							onclick={() => (unfolded = unfolded === query ? undefined : query)}
+						>
+							{unfolded === query ? m.statsShowFewer() : m.statsShowAll({ count: hits.length })}
+						</button>
+					{/if}
 				{:else}
-					<p class="research-intro mt-3">The figures are unavailable right now.</p>
+					<p class="empty">{m.researchNothing({ query })}</p>
 				{/if}
-			{/await}
-		</section>
+			</section>
+		{/if}
 
-		<section aria-labelledby="research-languages" use:reveal={{ y: 16 }}>
-			<h2 id="research-languages" class="research-heading">Languages and countries</h2>
-			<p class="research-intro">
-				Every language and country the tracked sources are filed under: the full catalogue, not only
-				the channels that dominate the war coverage. Only filed sources have a country, and a
-				channel filed under several countries counts for each of them.
-			</p>
-			<div class="mt-4 grid gap-8 sm:grid-cols-2">
-				<div class="min-w-0">
-					<h3 class="research-subheading">Sources by language</h3>
-					{#if languages.length}
-						<ul class="research-composition">
-							{#each languages as row (row.language)}
-								<li>
-									<span class="min-w-0">{row.name}</span>
-									<span class="research-count"
-										>{full(row.sources, locale)}<span class="sr-only">
-											{m.researchSources()}</span
-										></span
-									>
-								</li>
-							{/each}
-						</ul>
-					{:else}
-						<p class="research-intro mt-2">Unavailable right now.</p>
-					{/if}
-				</div>
-				<div class="min-w-0">
-					<h3 class="research-subheading">Sources by country</h3>
-					{#if regions.length}
-						<ul class="research-composition">
-							{#each regions as row (row.region)}
-								<li>
-									<span class="flex min-w-0 items-baseline gap-2">
-										{#if row.flag}<span aria-hidden="true">{row.flag}</span>{/if}
-										<span class="min-w-0">{row.name}</span>
+		<!-- Hidden, not removed: an estimate and the counted figures outlast a search. -->
+		<div hidden={query !== ''}>
+			<div class="opening">
+				<EstimateCard {locale} />
+
+				<section aria-labelledby="research-papers" class="min-w-0">
+					<h2 id="research-papers" class="sr-only">{m.researchPapers()}</h2>
+					<ul class="grid gap-3">
+						{#each PAPERS as paper (paper.slug)}
+							{const total = $derived(findingsOf(paper.slug).length)}
+							{const done = $derived(paperProgress.of(paper.slug).length)}
+							<li>
+								<a class="paper" href="/research/{paper.slug}">
+									<strong lang="en">{paper.title}</strong>
+									<span class="about" lang="en">{paper.summary}</span>
+									<span class="facts">
+										<span lang="en">{paper.date}</span>
+										<span>{m.researchPaperMeta({ pages: paper.pages, findings: total })}</span>
 									</span>
-									<span class="research-count"
-										>{full(row.sources, locale)}<span class="sr-only">
-											{m.researchSources()}</span
-										></span
-									>
-								</li>
-							{/each}
-						</ul>
-					{:else}
-						<p class="research-intro mt-2">Unavailable right now.</p>
-					{/if}
+									{#if done}
+										<span class="way">
+											<span class="rail" aria-hidden="true">
+												<span style:transform="scaleX({done / total})"></span>
+											</span>
+											{m.researchReadCount({ done, total })}
+										</span>
+									{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			</div>
+
+			<section aria-labelledby="research-corpus" class="chapter" {@attach revealing({ y: 14 })}>
+				<h2 id="research-corpus" class="heading">{m.researchCorpus()}</h2>
+				<div class="mt-4">
+					<CorpusFigures {media} mediaAt={data.at} {locale} />
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<section aria-labelledby="research-text" use:reveal={{ y: 16 }}>
-			<h2 id="research-text" class="research-heading">Text: Newsmix</h2>
-			<div class="research-prose">
-				<p>
-					Newsmix follows hundreds of public news channels around the clock and stores what they
-					publish: the text, the media kind, views, reactions and forwards, the language, and the
-					edits and deletions afterwards. Around that it keeps per-channel profiles (subscribers,
-					creation date, invite links, how much a channel forwards rather than reports) and a
-					citation graph built from every <code>t.me</code> mention one channel makes of another.
-				</p>
-				<p>
-					A single Telegram channel is an anecdote; a fixed panel observed continuously for years is
-					a longitudinal sample of a media ecosystem. Every post keeps its timestamp, channel and
-					engagement numbers, so questions can be answered quantitatively rather than by reading
-					examples:
-				</p>
-			</div>
-			<dl class="research-dl">
-				{#each textUses as item (item.term)}
-					<div>
-						<dt>{item.term}</dt>
-						<dd>{item.text}</dd>
+			<section aria-labelledby="research-languages" class="chapter" {@attach revealing({ y: 14 })}>
+				<h2 id="research-languages" class="heading">{m.researchComposition()}</h2>
+				<p class="lead">{m.researchCompositionNote()}</p>
+				<div class="mt-4">
+					<Composition languages={data.languages} regions={data.regions} at={data.at} {locale} />
+				</div>
+			</section>
+
+			<section aria-labelledby="research-uses" class="chapter" {@attach revealing({ y: 14 })}>
+				<h2 id="research-uses" class="heading">{m.researchUses()}</h2>
+				<div class="mt-4 grid gap-x-10 gap-y-8 md:grid-cols-2">
+					<div id="research-text" class="anchor">
+						{@render uses(
+							m.researchUsesText(),
+							m.researchUsesTextNote(),
+							TEXT_USES,
+							'Newsmix',
+							viewer.can('apps') ? '/newsmix' : '/docs/newsmix'
+						)}
 					</div>
-				{/each}
-			</dl>
-		</section>
-
-		<section aria-labelledby="research-media" use:reveal={{ y: 16 }}>
-			<h2 id="research-media" class="research-heading">Media: viz</h2>
-			<div class="research-prose">
-				<p>
-					viz embeds every collected picture and video into a vector space (CLIP), so media can be
-					searched by an uploaded image or by a description in words. Each result carries its
-					provenance: the earliest post we saw it in, the channel, the message id, and every later
-					repost.
-				</p>
-				<p>
-					For research this turns "where did this image come from?" into a repeatable measurement.
-					Reverse media search is the standard first step in verifying a claim, and with the full
-					set of matches the interesting quantities become visible:
-				</p>
-			</div>
-			<dl class="research-dl">
-				{#each mediaUses as item (item.term)}
-					<div>
-						<dt>{item.term}</dt>
-						<dd>{item.text}</dd>
+					<div id="research-media" class="anchor">
+						{@render uses(
+							m.researchUsesMedia(),
+							m.researchUsesMediaNote(),
+							MEDIA_USES,
+							'Viz',
+							viewer.can('apps') ? '/viz' : '/docs/viz'
+						)}
 					</div>
-				{/each}
-			</dl>
-		</section>
+				</div>
+			</section>
 
-		<section aria-labelledby="research-chats" use:reveal={{ y: 16 }}>
-			<h2 id="research-chats" class="research-heading">Chats: asking the corpus</h2>
-			<div class="research-prose">
-				<p>
-					Collecting is half the work; the other half is interrogating the collection. Two small
-					projects put a local language model in front of it, each for a different kind of access:
-				</p>
-			</div>
-			<ul class="mt-4 divide-y divide-[var(--line)] border-y border-[var(--line)]">
-				{#each bots as bot (bot.name)}
-					<li class="py-4">
-						<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-							<a
-								href={bot.href}
-								class="research-paper-title"
-								target="_blank"
-								rel="noopener noreferrer">{bot.name}</a
-							>
-							<span class="text-xs text-[var(--muted)]">{bot.kind} · GitHub</span>
+			<section aria-labelledby="research-stack" class="chapter" {@attach revealing({ y: 14 })}>
+				<h2 id="research-stack" class="heading">{m.researchLayers()}</h2>
+				<p class="lead">{m.researchLayersNote()}</p>
+				<ol class="layers">
+					<li>
+						<div>
+							<h3>Newsmix</h3>
+							<p>{m.researchLayerNewsmix()}</p>
 						</div>
-						<p class="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">{bot.text}</p>
+						<div>
+							<h3>Viz</h3>
+							<p>{m.researchLayerViz()}</p>
+						</div>
 					</li>
-				{/each}
-			</ul>
-			<div class="research-prose mt-4">
-				<p>
-					Together with the retrieval layer (<code>mn-rag</code>) they make the corpus
-					conversational: a question is embedded, the closest passages are retrieved with their
-					channel and date, and the model answers from those passages instead of its own memory.
-					That is a research workflow in miniature, retrieve, ground, cite, and because the model
-					runs locally, sensitive material never leaves the machine.
-				</p>
-				<p>
-					The bot sees only what you send it, so it is the shared interface for a working group; the
-					userbot sees what your account sees, so it is the private one for your own archive. Both
-					speak the same local model, so a result can be reproduced from either side.
-				</p>
-			</div>
-		</section>
+					<li>
+						<div>
+							<h3>mn-rag</h3>
+							<p>{m.researchLayerRag()}</p>
+						</div>
+					</li>
+					<li id="research-chats" class="anchor">
+						<div>
+							<h3>{m.researchLayerChatsName()}</h3>
+							<p>{m.researchLayerChats()}</p>
+						</div>
+					</li>
+				</ol>
+				<ul class="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
+					{#each [{ name: 'ptb-llm-chat', kind: m.researchBot(), text: m.researchBotText() }, { name: 'tg-llm-chat', kind: m.researchUserbot(), text: m.researchUserbotText() }] as bot (bot.name)}
+						<li class="text-sm leading-relaxed text-[var(--muted)]">
+							<h3 class="text-base font-extrabold text-[var(--strong)]">{bot.kind}</h3>
+							<p class="mt-1">{bot.text}</p>
+							<a
+								class="onward"
+								href="https://github.com/militaernews/{bot.name}"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								{bot.name} · GitHub
+								<IconExternalLink class="size-4" aria-hidden="true" />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
 
-		<section aria-labelledby="research-stack" use:reveal={{ y: 16 }}>
-			<h2 id="research-stack" class="research-heading">How the layers fit</h2>
-			<p class="research-intro">
-				Each layer answers one kind of question, and every layer keeps its provenance.
-			</p>
-			<dl class="research-dl mt-4">
-				{#each layers as layer (layer.name)}
-					<div>
-						<dt class="font-mono">{layer.name}</dt>
-						<dd>{layer.what}</dd>
-					</div>
-				{/each}
-			</dl>
-		</section>
+			<section aria-labelledby="research-use" class="chapter" {@attach revealing({ y: 14 })}>
+				<h2 id="research-use" class="heading">{m.researchUse()}</h2>
+				<div class="mt-3 max-w-3xl space-y-3 leading-relaxed text-[var(--ink)]">
+					<p>{m.researchUseText()}</p>
+					<p>{m.researchUseCheck()}</p>
+				</div>
+			</section>
+		</div>
 
-		<section aria-labelledby="research-use" use:reveal={{ y: 16 }}>
-			<h2 id="research-use" class="research-heading">Collection and use</h2>
-			<div class="research-prose">
-				<p>
-					The corpus is built exclusively from public Telegram channels, the same material anyone
-					can read, and it is used to study how information spreads, not to identify who reads or
-					sends it. There is no tracking of readers, no de-anonymisation of authors, and private
-					chats are not part of the record.
-				</p>
-				<p>
-					A result is only worth something if it can be checked, so the tooling keeps the chain
-					intact: every derived number can be traced back to the message it came from, and the
-					metrics are computed the same way for every channel.
-				</p>
-			</div>
-		</section>
-	</div>
-
-	<SiteFooter />
-</main>
+		<SiteFooter />
+	</main>
+{/key}
 
 <style>
-	.research-toc-link {
-		color: var(--muted);
-		text-decoration: underline;
-		text-decoration-color: transparent;
-		text-underline-offset: 0.25em;
-		transition:
-			color 150ms ease,
-			text-decoration-color 150ms ease;
-	}
-	.research-toc-link:hover {
-		color: var(--strong);
-		text-decoration-color: currentcolor;
-	}
-	.research-heading {
-		scroll-margin-top: 5rem;
-		font-size: 1.15rem;
+	.heading {
+		scroll-margin-top: calc(var(--site-header, 4rem) + 1.5rem);
+		font-size: 1.35rem;
 		font-weight: 800;
-		letter-spacing: -0.01em;
+		letter-spacing: -0.015em;
 		color: var(--strong);
 	}
-	.research-intro {
-		margin-top: 0.25rem;
-		max-width: 46rem;
-		font-size: 0.875rem;
+	.anchor {
+		scroll-margin-top: calc(var(--site-header, 4rem) + 1.5rem);
+	}
+	.lead {
+		margin-top: 0.35rem;
+		max-width: 44rem;
+		font-size: 0.9rem;
 		line-height: 1.6;
 		color: var(--muted);
 	}
-	.research-paper-title {
-		font-weight: 700;
-		color: var(--strong);
-		text-decoration: underline;
-		text-decoration-color: transparent;
-		text-underline-offset: 0.22em;
-		transition:
-			color 150ms ease,
-			text-decoration-color 150ms ease;
+	.chapter {
+		margin-top: 3.5rem;
 	}
-	a.research-paper-title:hover {
-		color: var(--accent);
-		text-decoration-color: currentcolor;
-	}
-	.research-hero-chip {
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		background: var(--bg-2);
-		padding: 0.3rem 0.7rem;
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.research-paper-card {
-		display: block;
-		border-radius: 1rem;
-		border: 1px solid var(--line);
-		background: var(--card);
-		padding: 1.1rem;
-		transition:
-			border-color 180ms ease,
-			transform 180ms ease,
-			box-shadow 180ms ease;
-	}
-	.research-paper-card:hover {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-		transform: translateY(-1px);
-		box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--bg) 50%, transparent);
-	}
-	.research-paper-card:hover .research-paper-title {
-		color: var(--accent);
-		text-decoration-color: currentcolor;
-	}
-	.research-paper-chevron {
+
+	/* The question beside the papers that answer it. */
+	.opening {
 		display: grid;
-		flex-shrink: 0;
-		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		color: var(--muted);
-		transition:
-			color 180ms ease,
-			border-color 180ms ease,
-			translate 180ms ease;
+		gap: 1.25rem;
 	}
-	.research-paper-card:hover .research-paper-chevron {
-		border-color: var(--accent);
-		color: var(--accent);
-		translate: 2px 0;
-	}
-	.research-tag {
-		border-radius: 999px;
+	.paper {
+		display: block;
 		border: 1px solid var(--line);
-		padding: 0.1rem 0.5rem;
-		font-size: 0.68rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.research-stat {
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
-		gap: 0.15rem;
-		border-radius: 0.9rem;
-		border: 1px solid var(--line);
+		border-radius: 1.25rem;
 		background: var(--card);
-		padding: 0.75rem 0.9rem;
+		padding: 1.1rem 1.25rem;
+		transition:
+			border-color 180ms ease,
+			transform 180ms ease;
 	}
-	.research-stat dt {
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
+	.paper:hover {
+		border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+		transform: translateY(-2px);
 	}
-	.research-stat-label {
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--muted);
+	.paper:active {
+		transform: scale(0.99);
 	}
-	.research-stat-note {
-		font-size: 0.72rem;
-		color: var(--muted);
-		opacity: 0.85;
-	}
-	.research-stat-value {
-		font-size: clamp(1.15rem, 3vw, 1.45rem);
+	.paper strong {
+		display: block;
+		font-size: 1.1rem;
 		font-weight: 800;
-		line-height: 1.15;
-		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.01em;
+		line-height: 1.3;
 		color: var(--strong);
-		overflow-wrap: anywhere;
 	}
-	.research-subheading {
-		font-size: 0.75rem;
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+	.paper:hover strong {
+		color: var(--accent);
+	}
+	.about {
+		display: block;
+		margin-top: 0.35rem;
+		font-size: 0.875rem;
+		line-height: 1.55;
 		color: var(--muted);
 	}
-	.research-composition {
-		margin-top: 0.5rem;
-		border-top: 1px solid var(--line);
-	}
-	.research-composition li {
+	.facts,
+	.way {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.2rem 0.9rem;
+		margin-top: 0.6rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+	}
+	.rail {
+		width: 6rem;
+		height: 0.3rem;
+		overflow: hidden;
+		border-radius: 999px;
+		background: var(--line);
+	}
+	.rail > span {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--accent);
+		transform-origin: 0 50%;
+		transition: transform 250ms ease-out;
+	}
+	@media (min-width: 60rem) {
+		.opening {
+			grid-template-columns: 22rem minmax(0, 1fr);
+			align-items: start;
+			gap: 1.5rem;
+		}
+		.opening > :global(form) {
+			position: sticky;
+			top: calc(var(--site-header, 4rem) + 1rem);
+		}
+	}
+
+	.hits a {
+		display: block;
+		border-top: 1px solid var(--line);
+		padding: 0.95rem 0.25rem;
+	}
+	.hits li:last-child a {
 		border-bottom: 1px solid var(--line);
-		padding: 0.32rem 0;
-		font-size: 0.875rem;
+	}
+	.hits .from {
+		display: block;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.hits strong {
+		display: block;
+		margin-top: 0.15rem;
+		font-size: 1.05rem;
+		font-weight: 800;
+		line-height: 1.35;
+		color: var(--strong);
+	}
+	.hits a:hover strong {
+		color: var(--accent);
+	}
+	.hits .part {
+		display: block;
+		margin-top: 0.25rem;
+		max-width: 48rem;
+		font-size: 0.9rem;
+		line-height: 1.55;
 		color: var(--ink);
 	}
-	.research-count {
-		flex-shrink: 0;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
+	mark {
+		border-radius: 0.2rem;
+		background: var(--accent-soft);
+		color: inherit;
+		box-shadow: 0 0 0 2px var(--accent-soft);
 	}
-	.research-prose {
-		margin-top: 0.75rem;
-		max-width: 46rem;
-		font-size: 0.95rem;
-		line-height: 1.7;
-		color: var(--muted);
-	}
-	.research-prose p + p {
-		margin-top: 0.75rem;
-	}
-	.research-prose code {
-		border-radius: 0.25rem;
+	.empty {
+		border-radius: 1.25rem;
 		background: var(--bg-2);
-		padding: 0 0.25rem;
-		font-size: 0.8em;
+		padding: 1.5rem;
+		line-height: 1.6;
+		color: var(--ink);
 	}
-	.research-dl {
+	.more {
 		margin-top: 1rem;
-		max-width: 46rem;
-		border-top: 1px solid var(--line);
-	}
-	.research-dl > div {
-		display: grid;
-		gap: 0.15rem 1.5rem;
-		border-bottom: 1px solid var(--line);
-		padding: 0.65rem 0;
-	}
-	.research-dl dt {
+		min-height: 2.75rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding-inline: 1.1rem;
 		font-size: 0.875rem;
 		font-weight: 700;
 		color: var(--strong);
 	}
-	.research-dl dd {
+	.more:hover {
+		border-color: var(--accent);
+	}
+
+	.uses {
+		margin-top: 0.9rem;
+	}
+	.uses li {
+		border-top: 1px solid var(--line);
+	}
+	.uses li:last-child {
+		border-bottom: 1px solid var(--line);
+	}
+	.uses summary {
+		display: flex;
+		min-height: 3rem;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 0.5rem;
+		font-weight: 700;
+		line-height: 1.35;
+		color: var(--strong);
+		cursor: pointer;
+		list-style: none;
+	}
+	.uses summary::-webkit-details-marker {
+		display: none;
+	}
+	.uses summary:hover {
+		color: var(--accent);
+	}
+	.uses summary :global(svg) {
+		transition: transform 200ms ease;
+	}
+	.uses details[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	.uses details p {
 		font-size: 0.9rem;
-		line-height: 1.65;
+		line-height: 1.6;
+		color: var(--ink);
+	}
+	.uses details a {
+		display: block;
+		margin-block: 0.75rem 1rem;
+		border-radius: 0.9rem;
+		background: var(--bg-2);
+		padding: 0.7rem 0.95rem;
+		font-size: 0.875rem;
+	}
+	.uses details a span {
+		display: block;
 		color: var(--muted);
 	}
-	@media (min-width: 40rem) {
-		.research-dl > div {
-			grid-template-columns: 13rem minmax(0, 1fr);
+	.uses details a span + span {
+		font-weight: 700;
+		color: var(--strong);
+	}
+	.uses details a:hover span + span {
+		color: var(--accent);
+	}
+	.onward {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.onward:hover {
+		text-decoration: underline;
+	}
+
+	/* Two collectors, one index, two ways to ask: the arrows show which way things go. */
+	.layers {
+		display: grid;
+		gap: 2.25rem;
+		margin-top: 1.25rem;
+	}
+	.layers li {
+		position: relative;
+		display: grid;
+		gap: 0.75rem;
+	}
+	.layers li > div {
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		background: var(--card);
+		padding: 0.95rem 1.1rem;
+	}
+	.layers li + li::before {
+		content: '';
+		position: absolute;
+		top: -1.6rem;
+		left: 1.6rem;
+		width: 0.6rem;
+		height: 0.6rem;
+		border: solid var(--accent);
+		border-width: 0 2px 2px 0;
+		transform: rotate(45deg);
+	}
+	.layers h3 {
+		font-size: 0.95rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.layers p {
+		margin-top: 0.25rem;
+		font-size: 0.85rem;
+		line-height: 1.55;
+		color: var(--muted);
+	}
+	@media (min-width: 60rem) {
+		.layers {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 2.5rem;
+		}
+		.layers li {
+			align-content: center;
+		}
+		.layers li + li::before {
+			top: calc(50% - 0.3rem);
+			left: -1.7rem;
+			transform: rotate(-45deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.paper,
+		.rail > span,
+		.uses summary :global(svg) {
+			transition: none;
+		}
+		.paper:hover,
+		.paper:active {
+			transform: none;
 		}
 	}
 </style>

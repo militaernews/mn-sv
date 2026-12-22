@@ -22,11 +22,12 @@ export interface DocHit {
 	snippet: string;
 }
 
-/** About `length` letters of the text around the place where most words of the query meet. */
-export function snippet(text: string, query: string, length = 150): string {
+/** About `length` letters of the text around the place where most words of the query meet.
+ *  `mark` decides what counts as a match. */
+export function snippet(text: string, query: string, length = 150, mark = highlightWords): string {
 	const hits: number[] = [];
 	let at = 0;
-	for (const part of highlightWords(text, query)) {
+	for (const part of mark(text, query)) {
 		if (part.hit) hits.push(at);
 		at += part.text.length;
 	}

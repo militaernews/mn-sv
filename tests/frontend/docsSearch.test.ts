@@ -74,6 +74,14 @@ describe('snippet', () => {
 		expect(snippet('Tap Export.', 'export')).toBe('Tap Export.');
 		expect(snippet('Tap Export.', 'nothing')).toBe('Tap Export.');
 	});
+
+	test('goes where another way of marking finds the words', () => {
+		const text = `an average ${'x '.repeat(120)}RAG run`;
+		const whole = (value: string) =>
+			value.split(/(RAG)/).map((part) => ({ text: part, hit: part === 'RAG' }));
+		expect(snippet(text, 'rag', 60)).toContain('average');
+		expect(snippet(text, 'rag', 60, whole)).toContain('RAG run');
+	});
 });
 
 describe('readingMinutes', () => {

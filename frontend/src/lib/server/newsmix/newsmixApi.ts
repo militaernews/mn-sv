@@ -575,8 +575,10 @@ export interface Corpus {
 	lastPost: number;
 }
 
-export async function corpus(): Promise<Corpus> {
-	const r = await call<{ corpus?: Row }>('GET', '/newsmix/corpus');
+/** Counting takes the data API far longer than other answers when it has none stored yet, so
+ *  the caller can bring its own time limit. */
+export async function corpus(signal?: AbortSignal): Promise<Corpus> {
+	const r = await backendJson<{ corpus?: Row }>('/newsmix/corpus', { signal }, 'Newsmix data API');
 	const row = r.corpus ?? {};
 	return {
 		channels: int(row.channels),
