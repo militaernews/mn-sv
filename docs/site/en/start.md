@@ -23,7 +23,7 @@ The tools run in the browser and, where it makes sense, as a Mini App inside Tel
 | [Geo](maps.md)        | Draw situation maps and download them as pictures              |
 | [Chart](charts.md)    | Turn figures into a chart in the channel style                 |
 | [SocMed](socmed.md)   | OSINT searches for social networks                             |
-| [litfass](litfass.md) | House adverts and short links (sign-in with Telegram, no plan) |
+| [litfass](litfass.md) | House adverts with any sign-in and short links with Pro or Max |
 
 ## The bots
 

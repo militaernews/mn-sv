@@ -441,18 +441,6 @@ export const ATTRIBUTIONS: Attribution[] = [
 		npm: ['@iconify-json/simple-icons']
 	},
 	{
-		name: 'Fluent Emoji',
-		url: 'https://github.com/microsoft/fluentui-emoji',
-		licenses: ['MIT'],
-		note: {
-			en: 'Coloured pictograms.',
-			de: 'Farbige Bildzeichen.',
-			uk: 'Кольорові піктограми.'
-		},
-		group: 'look',
-		npm: ['@iconify-json/fluent-emoji']
-	},
-	{
 		name: 'Noto Sans',
 		url: 'https://fonts.google.com/noto/specimen/Noto+Sans',
 		licenses: ['OFL-1.1'],

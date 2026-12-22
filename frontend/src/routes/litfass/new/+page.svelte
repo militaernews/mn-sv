@@ -264,28 +264,28 @@
 					<div class="bar">
 						{#if error}<p role="alert">{error}</p>{/if}
 						{#if at > 0}
-							<a class="button" href="#{STEPS[at - 1]}">
+							<a class="lf-button" href="#{STEPS[at - 1]}">
 								<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBack()}
 							</a>
 						{/if}
 						<span></span>
 						{#if step !== 'review'}
-							<button class="button is-main">
+							<button class="lf-button is-main">
 								{m.litfassNext()}<IconArrowRight class="size-4" aria-hidden="true" />
 							</button>
 						{:else if !data.signedIn}
 							<a
-								class="button is-main"
+								class="lf-button is-main"
 								href="/login?next={encodeURIComponent('/litfass/new#review')}"
 								data-sveltekit-reload
 							>
 								<IconLogIn class="size-4" aria-hidden="true" />{m.litfassSignInToSave()}
 							</a>
 						{:else}
-							<button type="button" class="button" onclick={() => save('off')}>
+							<button type="button" class="lf-button" onclick={() => save('off')}>
 								{busy === 'off' ? m.litfassSaving() : m.litfassSaveOff()}
 							</button>
-							<button type="button" class="button is-main" onclick={() => save('on')}>
+							<button type="button" class="lf-button is-main" onclick={() => save('on')}>
 								{busy === 'on' ? m.litfassSaving() : m.litfassSaveOn()}
 							</button>
 						{/if}
@@ -460,34 +460,6 @@
 	.bar > span {
 		flex: 1;
 	}
-	.button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1.1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.button:hover {
-		border-color: var(--accent);
-	}
-	.button:active {
-		transform: scale(0.97);
-	}
-	.is-main {
-		border-color: transparent;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
 	@media (min-width: 64rem) {
 		.work {
 			grid-template-columns: minmax(0, 1fr) 23rem;
@@ -517,7 +489,7 @@
 		.bar {
 			justify-content: stretch;
 		}
-		.button {
+		.lf-button {
 			flex: 1 1 auto;
 			padding-inline: 0.9rem;
 		}
@@ -526,12 +498,8 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		ol::after,
-		.button {
+		ol::after {
 			transition: none;
-		}
-		.button:active {
-			transform: none;
 		}
 	}
 </style>

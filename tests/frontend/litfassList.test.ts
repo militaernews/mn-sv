@@ -17,15 +17,19 @@ import {
 	adState,
 	asCsv,
 	boostEnd,
+	cardOf,
 	change,
 	lead,
 	matches,
 	notices,
 	obstacle,
+	pictureOf,
 	sorted,
+	switching,
 	titleOf,
 	weekRhythm
 } from '#lib/litfass/adList.js';
+import { snippetOf } from '#lib/litfass/snippet.js';
 import type { ManagedAd, Publisher, Result, Stats } from '#lib/litfass/types.js';
 
 const NOW = Date.parse('2026-12-22T15:00:00Z');
@@ -61,6 +65,15 @@ describe('where an advert stands', () => {
 		expect(adState(ad({ paused: 1 }), NOW)).toBe('paused');
 		expect(adState(ad({ weight: 0 }), NOW)).toBe('paused');
 		expect(adState(ad({ text: {} }), NOW)).toBe('unfinished');
+	});
+
+	test('switching it on also takes back a weight of 0, which hides it as well', () => {
+		expect(switching(ad({ paused: 1 }), true)).toEqual({ paused: false });
+		expect(switching(ad({ weight: 0 }), true)).toEqual({ paused: false, weight: 1 });
+		expect(switching(ad({ weight: 0 }), false)).toEqual({ paused: true });
+		expect(adState({ ...ad({ weight: 0 }), ...switching(ad({ weight: 0 }), true) }, NOW)).toBe(
+			'live'
+		);
 	});
 
 	test('knows how long a boost lasts', () => {
@@ -248,5 +261,24 @@ describe('the form', () => {
 			...emptyDraft(),
 			en: { title: '', body: 'Text', cta: '' }
 		});
+	});
+});
+
+describe('what the manager shows of an advert and a placement', () => {
+	test('the picture sent to the bot, and no clip that only the server can read', () => {
+		expect(pictureOf(ad())).toBeUndefined();
+		const sent = ad({ image_file_id: 'x', image_rev: 3, video: 'https://t.me/channel/1' });
+		expect(pictureOf(sent)).toBe('/litfass/v1/media/a?v=3');
+		expect(cardOf(sent)).toMatchObject({ id: 'a', image: '/litfass/v1/media/a?v=3' });
+		expect(cardOf(sent).video).toBeUndefined();
+	});
+
+	test('the code to build in carries the feed of the placement', () => {
+		const site = snippetOf({ kind: 'web', key: 'k1' }, 'https://example.com');
+		expect(site).toContain("'https://example.com/litfass/v1/feed/k1'");
+		expect(site).toContain('@militaernews/litfass');
+		const bot = snippetOf({ kind: 'bot', key: 'k2' }, 'https://example.com');
+		expect(bot).toContain('FEED_URL = "https://example.com/litfass/v1/feed/k2"');
+		expect(bot).toContain('from litfass import');
 	});
 });

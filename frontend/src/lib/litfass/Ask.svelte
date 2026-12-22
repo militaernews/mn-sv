@@ -64,9 +64,12 @@
 		background: rgb(2 10 24 / 0.6);
 	}
 	h1 {
+		/* It repeats the title of an advert: the display font has only Latin capitals. */
+		font-family: var(--font-sans);
 		font-size: 1.2rem;
 		line-height: 1.3;
 		font-weight: 800;
+		letter-spacing: normal;
 		color: var(--strong);
 		overflow-wrap: anywhere;
 	}

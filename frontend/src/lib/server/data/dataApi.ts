@@ -667,14 +667,11 @@ export interface FwdStats {
 
 const emptyStats = (): FwdStats => ({ links: 0, clicks: 0, perDay: [], top: [], recent: [] });
 
+/** Throws when the backend cannot answer: an empty list would tell people their links are gone. */
 export async function listFwdLinks(author?: string): Promise<FwdLink[]> {
 	if (!backendConfigured()) return [];
-	try {
-		const data = (await backendJson('/fwd/links', { query: { author } })) as { links: FwdLink[] };
-		return data.links ?? [];
-	} catch {
-		return [];
-	}
+	const data = (await backendJson('/fwd/links', { query: { author } })) as { links: FwdLink[] };
+	return data.links ?? [];
 }
 
 export async function createFwdLink(
@@ -692,13 +689,10 @@ export async function deleteFwdLink(id: number): Promise<void> {
 	await backendJson(`/fwd/links/${id}`, { method: 'DELETE' });
 }
 
+/** Throws when the backend cannot answer, so nobody takes a failure for "no clicks". */
 export async function getFwdStats(): Promise<FwdStats> {
 	if (!backendConfigured()) return emptyStats();
-	try {
-		return (await backendJson('/fwd/stats')) as FwdStats;
-	} catch {
-		return emptyStats();
-	}
+	return (await backendJson('/fwd/stats')) as FwdStats;
 }
 
 const CHART_WATERMARK_KEY = 'chart_watermark';

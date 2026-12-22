@@ -23,7 +23,7 @@
 		type Draft,
 		type TextKey
 	} from '#lib/litfass/adForm.js';
-	import { adState, lead, titleOf } from '#lib/litfass/adList.js';
+	import { adState, lead, pictureOf, switching, titleOf } from '#lib/litfass/adList.js';
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
 	import { call, LitfassError, problem, saveAd } from '#lib/litfass/api.js';
 	import Ask from '#lib/litfass/Ask.svelte';
@@ -70,7 +70,14 @@
 			ad = answer.ad;
 		} catch (cause) {
 			failure = cause;
+			return;
 		}
+		// The overview links to the part that needs a change, and that part is only here now.
+		await tick();
+		const part = page.url.hash && document.getElementById(page.url.hash.slice(1));
+		if (!part) return;
+		part.scrollIntoView();
+		part.focus({ preventScroll: true });
 	}
 	$effect(() => {
 		if (!data.signedIn || !data.configured) return;
@@ -143,19 +150,23 @@
 
 	/** Takes effect at once and leaves other changes alone. */
 	async function show(on: boolean, undo = true) {
-		const put = (paused: boolean) => {
-			draft.paused = paused;
-			saved = { ...saved, paused };
-			ad = { ...ad!, paused };
+		const before = ad!;
+		const fields = switching(before, on);
+		const put = (next: ManagedAd) => {
+			ad = next;
+			const { paused, weight } = fromAd(next);
+			const changes = 'weight' in fields ? { paused, weight } : { paused };
+			saved = { ...saved, ...changes };
+			Object.assign(draft, changes);
 		};
-		put(!on);
+		put({ ...before, ...fields });
 		try {
-			await call('update_ad', { id, paused: !on });
+			await call('update_ad', { id, ...fields });
 			toasts.show(on ? m.litfassSwitchedOn() : m.litfassSwitchedOff(), {
 				...(undo && { action: { label: m.toastUndo(), run: () => void show(!on, false) } })
 			});
 		} catch (cause) {
-			put(on);
+			put(before);
 			toasts.show(problem(cause, t), { tone: 'error' });
 		}
 	}
@@ -235,7 +246,7 @@
 					{#if status !== 'unfinished' && status !== 'ended'}
 						<label class="onoff">
 							<Switch
-								checked={!ad.paused}
+								checked={status !== 'paused'}
 								onchange={(event) => show(event.currentTarget.checked)}
 							/>
 							{m.litfassShown()}
@@ -305,24 +316,24 @@
 										<b>{m.litfassNotSaved()}:</b> {changed.map(fieldName).join(', ')}
 									{/if}
 								</p>
-								<button type="button" class="button" onclick={discard}>
+								<button type="button" class="lf-button" onclick={discard}>
 									<IconUndo2 class="size-4" aria-hidden="true" />{m.litfassDiscard()}
 								</button>
-								<button class="button is-main">
+								<button class="lf-button is-main">
 									<IconCheck class="size-4" aria-hidden="true" />
 									{busy ? m.litfassSaving() : m.litfassSave()}
 								</button>
 							</div>
 						{/if}
 					</form>
-					<aside><AdPreview bind:draft bind:shown /></aside>
+					<aside><AdPreview bind:draft bind:shown image={pictureOf(ad)} /></aside>
 				</div>
 			{:else if failure}
 				<div class="failure" role="alert">
 					<h1>{m.litfassEditAdvertPage()}</h1>
 					<p>{problem(failure, t)}</p>
 					{#if !(failure instanceof LitfassError && failure.status === 404)}
-						<button type="button" class="button is-main" onclick={() => load(id)}>
+						<button type="button" class="lf-button is-main" onclick={() => load(id)}>
 							<IconRotateCw class="size-4" aria-hidden="true" />{m.nmRetry()}
 						</button>
 					{/if}
@@ -503,34 +514,6 @@
 		font-weight: 600;
 		color: var(--bad);
 	}
-	.button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1.1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.button:hover {
-		border-color: var(--accent);
-	}
-	.button:active {
-		transform: scale(0.97);
-	}
-	.is-main {
-		border-color: transparent;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
 	.failure {
 		display: grid;
 		justify-items: start;
@@ -578,7 +561,7 @@
 			grid-row: 3;
 			grid-column: 1;
 		}
-		.bar .button {
+		.bar .lf-button {
 			flex: 1;
 		}
 	}
@@ -599,14 +582,6 @@
 	@keyframes breathe {
 		to {
 			opacity: 0.45;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.button {
-			transition: none;
-		}
-		.button:active {
-			transform: none;
 		}
 	}
 </style>

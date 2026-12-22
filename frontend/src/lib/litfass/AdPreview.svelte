@@ -23,11 +23,14 @@
 	let {
 		draft = $bindable(),
 		shown = $bindable(),
+		image,
 		all = false
 	}: {
 		draft: Draft;
 		/** The text on show: a language or `ab` for the second text. */
 		shown: TextKey;
+		/** The picture that was sent to the bot for this advert. */
+		image?: string;
 		/** Show every format on every screen. */
 		all?: boolean;
 	} = $props();
@@ -71,6 +74,7 @@
 
 	const ad = $derived({
 		...asAd(previewDraft(draft, shown === 'ab' ? 'b' : 'a')),
+		image,
 		video: clip?.url,
 		videoKind: clip?.kind
 	});

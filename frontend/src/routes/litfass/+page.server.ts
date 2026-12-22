@@ -56,13 +56,13 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 	}
 	// Both calls go to the data API. They are streamed so the page (and the form to
 	// create a link) shows at once; the list and the statistics fill in when ready.
-	return {
-		author,
-		canLinks: true,
-		links: ownLinks(cookies).then((links) => links.map(withShort)),
-		stats: getFwdStats(),
-		requestId: locals.requestId
-	};
+	const links = ownLinks(cookies).then((own) => own.map(withShort));
+	const stats = getFwdStats();
+	// The page itself says when one of them fails. Until it listens, a rejection must not count
+	// as unhandled, because that would end the server process.
+	links.catch(() => {});
+	stats.catch(() => {});
+	return { author, canLinks: true, links, stats, requestId: locals.requestId };
 };
 
 export const actions: Actions = {
@@ -93,12 +93,12 @@ export const actions: Actions = {
 		const { request, cookies, locals } = event;
 		const id = Number((await request.formData()).get('id'));
 		if (!Number.isInteger(id) || id <= 0) return fail(400, { error: 'fwdError' as const });
-		// The data API deletes by id alone, so only let people delete their own links.
-		const own = await ownLinks(cookies);
-		if (!own.some((link) => link.id === id)) {
-			return fail(403, { error: 'fwdNotYours' as const });
-		}
 		try {
+			// The data API deletes by id alone, so only let people delete their own links.
+			const own = await ownLinks(cookies);
+			if (!own.some((link) => link.id === id)) {
+				return fail(403, { error: 'fwdNotYours' as const });
+			}
 			await deleteFwdLink(id);
 			return { deleted: id };
 		} catch (err) {

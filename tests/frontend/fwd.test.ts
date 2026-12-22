@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
+	clicksOf,
 	defaultTitle,
 	fillDays,
 	filterLinks,
 	fwdAuthors,
-	normalizeTarget
+	linkTo,
+	normalizeTarget,
+	plainAddress
 } from '../../frontend/src/lib/fwd/links.js';
 
 describe('fwd helpers', () => {
@@ -24,6 +27,30 @@ describe('fwd helpers', () => {
 		expect(normalizeTarget('not a url')).toBeNull();
 		expect(normalizeTarget('word')).toBeNull();
 		expect(normalizeTarget('')).toBeNull();
+	});
+
+	test('plainAddress leaves out what every address has', () => {
+		expect(plainAddress('https://www.example.com/a?b=1')).toBe('example.com/a?b=1');
+		expect(plainAddress('http://t.me/x/')).toBe('t.me/x');
+	});
+
+	test('linkTo finds the link that already leads somewhere', () => {
+		const links = [{ target: 'https://www.example.com/a' }, { target: 'https://example.com/b' }];
+		expect(linkTo(links, 'http://example.com/a/')).toBe(links[0]);
+		expect(linkTo(links, 'https://example.com/A')).toBeUndefined();
+	});
+
+	test('clicksOf only says "none" when the list of the ten most clicked is not full', () => {
+		const links = [{ id: 1 }, { id: 2 }];
+		const top = (count: number) =>
+			Array.from({ length: count }, (_, i) => ({ id: i + 2, clicks: 20 - i }));
+		expect(clicksOf(links, top(1))).toEqual(
+			new Map([
+				[2, 20],
+				[1, 0]
+			])
+		);
+		expect(clicksOf(links, top(10)).has(1)).toBe(false);
 	});
 
 	test('defaultTitle uses host and first path segment', () => {

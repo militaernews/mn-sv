@@ -1,6 +1,6 @@
 /** What the advert manager works out from its adverts, placements and figures. */
-import { READABLE, readability, STYLE_PRESETS, today, runtime } from './adForm.js';
-import type { Events, ManagedAd, Me, Publisher, Result, Stats } from './types.js';
+import { asAd, fromAd, READABLE, readability, runtime, STYLE_PRESETS, today } from './adForm.js';
+import type { Ad, Events, ManagedAd, Me, Publisher, Result, Stats } from './types.js';
 
 export type AdState = 'live' | 'scheduled' | 'paused' | 'ended' | 'unfinished';
 export const STATES: readonly AdState[] = ['live', 'scheduled', 'paused', 'ended', 'unfinished'];
@@ -23,6 +23,24 @@ export const boostEnd = (ad: ManagedAd, now = Date.now()): number | null => {
 export const titleOf = (ad: ManagedAd, locale: string): string =>
 	(ad.text[locale] ?? ad.text.en)?.title ?? '';
 
+/** What has to change to switch an advert on or off. A weight of 0 also hides it, so switching it
+ *  on gives it the normal one. */
+export const switching = (ad: ManagedAd, on: boolean): Pick<ManagedAd, 'paused' | 'weight'> => ({
+	paused: !on,
+	...(on && ad.weight === 0 && { weight: 1 })
+});
+
+/** The picture that was sent to the bot for an advert. */
+export const pictureOf = (ad: ManagedAd): string | undefined =>
+	ad.image_file_id ? `/litfass/v1/media/${ad.id}?v=${ad.image_rev ?? 0}` : undefined;
+
+/** An advert as placements get it. Its clip is left out: only the advert server can read it. */
+export const cardOf = (ad: ManagedAd): Ad => ({
+	...asAd(fromAd(ad), ad.id),
+	video: undefined,
+	image: pictureOf(ad)
+});
+
 /** Why a placement does not take an advert that is live, or null when it does: the same rules as
  *  the server's feed. */
 export function obstacle(
@@ -37,7 +55,8 @@ export function obstacle(
 	return fits.length && wants.length && !fits.some((one) => wants.includes(one)) ? 'content' : null;
 }
 
-export type SortBy = 'views' | 'clicks' | 'ctr' | 'name';
+export const SORTS = ['views', 'clicks', 'ctr', 'name'] as const;
+export type SortBy = (typeof SORTS)[number];
 
 export function sorted(
 	ads: readonly ManagedAd[],
