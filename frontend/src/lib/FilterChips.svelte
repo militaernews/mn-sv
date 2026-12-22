@@ -59,6 +59,11 @@
 		observer.observe(row);
 		return () => observer.disconnect();
 	});
+	$effect(() => {
+		// A choice made elsewhere on the page has to come into view as well.
+		void value;
+		centre(row?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? null);
+	});
 </script>
 
 <div
