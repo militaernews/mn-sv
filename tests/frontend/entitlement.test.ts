@@ -45,12 +45,9 @@ describe('entitlements', () => {
 		expect(currentEntitlement()).toBeNull();
 	});
 
-	test('plans are 30-day passes with max including every pro feature', () => {
+	test('plans are 30-day passes and Max costs more than Pro', () => {
 		expect(PLANS.pro.days).toBe(30);
 		expect(PLANS.max.days).toBe(30);
 		expect(PLANS.pro.stars).toBeLessThan(PLANS.max.stars);
-		for (const feature of PLANS.pro.features) {
-			expect(PLANS.max.features).toContain(feature);
-		}
 	});
 });

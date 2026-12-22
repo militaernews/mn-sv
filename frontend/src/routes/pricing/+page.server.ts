@@ -1,18 +1,15 @@
-import { readSession } from '#lib/server/auth/auth.js';
-import { readAccess } from '#lib/server/auth/access.js';
-import { roleLabel } from '#lib/server/auth/roles.js';
+import { PRO_DAILY_LIMIT } from '#lib/server/auth/access.js';
 
 export const prerender = false;
 
-export const load = ({ url, cookies }) => {
-	const session = readSession(cookies);
-	const access = readAccess(cookies);
-	const plan = access?.plan ?? 'free';
+export const load = ({ url, locals }) => {
+	const { viewer } = locals;
 	return {
-		plan,
-		role: roleLabel(plan),
-		exp: access?.exp ?? 0,
-		telegram: session?.provider === 'telegram',
+		role: viewer.role,
+		exp: viewer.pass?.exp ?? 0,
+		// A pass only reaches people who signed in with Telegram; `null` when signed out.
+		provider: viewer.signedIn ? viewer.provider : null,
+		dailyLimit: PRO_DAILY_LIMIT,
 		// Set when a paywalled tool sent the visitor here, not when they came to compare plans.
 		next: url.searchParams.get('next') ?? '',
 		gated: url.searchParams.has('next')
