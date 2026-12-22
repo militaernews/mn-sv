@@ -13,6 +13,17 @@ export interface RevealOptions {
 	once?: boolean;
 }
 
+/** Whether enough of an element is on screen. A text of ten screens can never show 15 % of
+ *  itself at once, so an eighth of the screen is enough for anything. */
+export function enoughVisible(
+	visible: number,
+	height: number,
+	screen: number,
+	threshold: number
+): boolean {
+	return visible > 0 && visible >= Math.min(height * threshold, screen / 8) - 1;
+}
+
 const reduced = () =>
 	typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,8 +60,14 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 	apply(false);
 	const observer = new IntersectionObserver(
 		(entries) => {
-			for (const entry of entries) {
-				if (entry.isIntersecting) {
+			for (const { isIntersecting, intersectionRect, boundingClientRect } of entries) {
+				const { height } = boundingClientRect;
+				if (
+					isIntersecting &&
+					// Nothing to measure, e.g. an empty box that is filled later.
+					(height === 0 ||
+						enoughVisible(intersectionRect.height, height, window.innerHeight, opts.threshold))
+				) {
 					apply(true);
 					if (opts.once) observer.disconnect();
 				} else if (!opts.once) {
@@ -58,7 +75,8 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 				}
 			}
 		},
-		{ threshold: opts.threshold }
+		// Small steps first: they are what a tall element gets to see.
+		{ threshold: [0, 0.005, 0.01, 0.02, 0.04, 0.08, opts.threshold] }
 	);
 	observer.observe(node);
 
