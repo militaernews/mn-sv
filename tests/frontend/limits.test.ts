@@ -19,6 +19,8 @@ describe('daily limits', () => {
 		expect(state.used).toBe(1);
 		expect(state.remaining).toBe(19);
 		expect(state.fraction).toBeCloseTo(0.95);
+		// The older one is no longer counted, so it says nothing about the next one.
+		expect(state.resetInMs).toBe(22 * hour);
 	});
 
 	test('never reports negative remaining or fractions', () => {
@@ -45,19 +47,21 @@ describe('daily limits', () => {
 });
 
 describe('formatDuration', () => {
-	test('uses days and hours above a day', () => {
-		expect(formatDuration(33 * hour)).toBe('1d 9h');
-		expect(formatDuration(24 * hour)).toBe('1d 0h');
+	test('counts days from two days on', () => {
+		expect(formatDuration(11.2 * 24 * hour, 'en')).toBe('12 days');
+		expect(formatDuration(11.2 * 24 * hour, 'de')).toBe('12 Tage');
 	});
 
-	test('uses hours and minutes below a day', () => {
-		expect(formatDuration(90 * 60_000)).toBe('1h 30m');
-		expect(formatDuration(5 * 60_000 + 1000)).toBe('6m');
+	test('uses hours and minutes below that', () => {
+		expect(formatDuration(33 * hour, 'en')).toBe('33 hr');
+		expect(formatDuration(90 * 60_000, 'en')).toBe('1 hr 30 min');
+		expect(formatDuration(90 * 60_000, 'de')).toBe('1 Std. 30 Min.');
+		expect(formatDuration(5 * 60_000 + 1000, 'en')).toBe('6 min');
 	});
 
-	test('clamps negative and non-finite values', () => {
-		expect(formatDuration(-1000)).toBe('0m');
-		expect(formatDuration(Number.NaN)).toBe('0m');
-		expect(formatDuration(Number.POSITIVE_INFINITY)).toBe('0m');
+	test('never says less than a minute', () => {
+		expect(formatDuration(-1000, 'en')).toBe('1 min');
+		expect(formatDuration(Number.NaN, 'en')).toBe('1 min');
+		expect(formatDuration(Number.POSITIVE_INFINITY, 'en')).toBe('1 min');
 	});
 });

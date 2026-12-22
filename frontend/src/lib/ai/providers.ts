@@ -52,6 +52,15 @@ export function providerMeta(id: string): AiProviderMeta | undefined {
 	return AI_PROVIDERS.find((provider) => provider.id === id);
 }
 
+/** Whose key this is, by the way it begins. The more specific beginnings come first. */
+export function providerOfKey(key: string): AiProvider | undefined {
+	const typed = key.trim();
+	if (typed.startsWith('sk-or-')) return 'openrouter';
+	if (typed.startsWith('sk-ant-')) return 'anthropic';
+	if (typed.startsWith('AIza')) return 'google';
+	return typed.startsWith('sk-') ? 'openai' : undefined;
+}
+
 export function isAiProvider(id: unknown): id is AiProvider {
 	return typeof id === 'string' && AI_PROVIDERS.some((provider) => provider.id === id);
 }

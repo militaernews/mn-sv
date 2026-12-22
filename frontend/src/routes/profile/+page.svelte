@@ -298,7 +298,7 @@
 							<span
 								>{percentLeft}% {m.profileLeft()} · {m.profileProjected()}: {projectedLeft}%</span
 							>
-							<span>{m.profileResetIn()} {formatDuration(daily.resetInMs)}</span>
+							<span>{m.profileResetIn()} {formatDuration(daily.resetInMs, localeState.value)}</span>
 						</p>
 					</div>
 				{:else if data.plan !== 'free'}

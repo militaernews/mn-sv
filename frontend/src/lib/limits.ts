@@ -20,9 +20,10 @@ export function dailyLimit(
 	now = Date.now(),
 	windowMs = DAY
 ): DailyLimit {
-	const used = times.filter((time) => time > now - windowMs).length;
+	const counted = times.filter((time) => time > now - windowMs);
+	const used = counted.length;
 	const remaining = Math.max(0, limit - used);
-	const earliest = times.length ? Math.min(...times) : null;
+	const earliest = used ? Math.min(...counted) : null;
 	const resetInMs = earliest ? Math.max(0, earliest + windowMs - now) : windowMs;
 	const elapsed = earliest ? Math.max(now - earliest, 3_600_000) : windowMs;
 	const rate = used / elapsed;
@@ -37,14 +38,18 @@ export function dailyLimit(
 	};
 }
 
-/** Compact countdown like the one in the limits bar: `1d 9h` or `12m`. */
-export function formatDuration(ms: number): string {
-	if (!Number.isFinite(ms)) return '0m';
-	const minutes = Math.max(0, Math.ceil(ms / 60_000));
-	const days = Math.floor(minutes / 1440);
-	const hours = Math.floor((minutes % 1440) / 60);
+/** How long something still takes, in the reader's words: `12 days`, `2 hr 14 min`, `6 min`.
+ *  From two days on only the days count. */
+export function formatDuration(ms: number, locale: string): string {
+	const minutes = Number.isFinite(ms) ? Math.max(1, Math.ceil(ms / 60_000)) : 1;
+	const unit = (value: number, name: 'day' | 'hour' | 'minute') =>
+		new Intl.NumberFormat(locale, {
+			style: 'unit',
+			unit: name,
+			unitDisplay: name === 'day' ? 'long' : 'short'
+		}).format(value);
+	if (minutes >= 2 * 1440) return unit(Math.ceil(minutes / 1440), 'day');
+	const hours = Math.floor(minutes / 60);
 	const rest = minutes % 60;
-	if (days) return `${days}d ${hours}h`;
-	if (hours) return `${hours}h ${rest}m`;
-	return `${rest}m`;
+	return [hours && unit(hours, 'hour'), rest && unit(rest, 'minute')].filter(Boolean).join(' ');
 }
