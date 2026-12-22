@@ -18,12 +18,8 @@ import {
 	type Row,
 	type Series
 } from './model.js';
-import type { Family, Mark, Point } from './marks.js';
-
-export type Measure = (text: string, size: number, weight: number, family: Family) => number;
-
-/** Good enough without a canvas: on the server, in tests and for the small previews. */
-export const roughMeasure: Measure = (text, size) => text.length * size * 0.55;
+import type { Mark, Point } from './marks.js';
+import { roughMeasure, type Family, type Measure } from '#lib/pictureText.js';
 
 export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 

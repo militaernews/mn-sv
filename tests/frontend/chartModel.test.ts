@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { alike, contrast, PALETTES, PICTURE, readable } from '#lib/chart/colour.js';
 import { EXAMPLES } from '#lib/chart/examples.js';
 import { findingsOf } from '#lib/chart/findings.js';
-import { begin, record, redo, undo } from '#lib/chart/history.js';
+import { begin, record, redo, undo } from '#lib/history.js';
 import {
 	advise,
 	axisOf,

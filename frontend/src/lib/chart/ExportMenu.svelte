@@ -12,7 +12,8 @@
 	import IconLink from '~icons/lucide/link';
 	import IconShare from '~icons/lucide/share-2';
 	import IconVector from '~icons/lucide/spline';
-	import { embedded, fileName, saveFile, toPng, toVideo, videoType } from './export.js';
+	import { embedded, fileName, saveFile, videoType } from '#lib/saveFile.js';
+	import { toPng, toVideo } from './export.js';
 	import type { ChartDoc } from './model.js';
 	import type { Scene } from './scene.js';
 	import { encodeChart } from './share.js';
@@ -52,7 +53,7 @@
 		if (busy || scene.empty) return;
 		busy = 'picture';
 		try {
-			saveFile(await png(), fileName(doc.title, 'png'));
+			saveFile(await png(), fileName(doc.title, 'png', 'chart'));
 			toasts.show(m.chSaved());
 		} catch {
 			failed();
@@ -74,7 +75,9 @@
 
 	async function share() {
 		try {
-			const file = new File([await png()], fileName(doc.title, 'png'), { type: 'image/png' });
+			const file = new File([await png()], fileName(doc.title, 'png', 'chart'), {
+				type: 'image/png'
+			});
 			await navigator.share({ files: [file], title: doc.title || undefined });
 		} catch (error) {
 			// Closing the share sheet is not a failure.
@@ -88,7 +91,7 @@
 		progress = 0;
 		try {
 			const video = await toVideo(scene, watermark, (share) => (progress = share));
-			saveFile(video, fileName(doc.title, video.type.includes('mp4') ? 'mp4' : 'webm'));
+			saveFile(video, fileName(doc.title, video.type.includes('mp4') ? 'mp4' : 'webm', 'chart'));
 			toasts.show(m.chVideoSaved());
 		} catch {
 			failed();
@@ -101,7 +104,7 @@
 		try {
 			const mark = watermark && { ...watermark, src: await embedded(watermark.src) };
 			const file = new Blob([sceneToSvg(scene, doc.title, mark)], { type: 'image/svg+xml' });
-			saveFile(file, fileName(doc.title, 'svg'));
+			saveFile(file, fileName(doc.title, 'svg', 'chart'));
 			toasts.show(m.chSaved());
 		} catch {
 			failed();

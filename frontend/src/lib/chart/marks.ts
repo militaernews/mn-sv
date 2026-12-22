@@ -3,15 +3,11 @@
  * same list onto a canvas, and moving from one list to the next gives the animations, so
  * all outputs stay in step. Unit-tested in `tests/frontend/chartScene.test.ts`.
  */
+import { FONTS, type Family } from '#lib/pictureText.js';
 import { mix } from './colour.js';
 
 export type Point = [number, number];
-export type Family = 'title' | 'text';
-
-export const FONTS: Record<Family, string> = {
-	title: "'HP Simplified', 'Noto Sans', sans-serif",
-	text: "'Noto Sans', 'HP Simplified', sans-serif"
-};
+export { FONTS, type Family };
 
 interface Base {
 	id: string;

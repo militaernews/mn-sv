@@ -12,6 +12,7 @@
 	} from '#lib/brandWatermark.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { canvasMeasure, loadPictureFonts, roughMeasure } from '#lib/pictureText.js';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { isTyping, modKey, pageKey, shortcuts } from '#lib/shortcuts.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
@@ -35,7 +36,6 @@
 	import TextPanel from './TextPanel.svelte';
 	import TypePicker from './TypePicker.svelte';
 	import { charts, usualFormat } from './charts.svelte.js';
-	import { canvasMeasure, loadChartFonts } from './export.js';
 	import {
 		FORMATS,
 		advise,
@@ -50,7 +50,7 @@
 		type ChartDoc,
 		type Table
 	} from './model.js';
-	import { layoutScene, roughMeasure } from './scene.js';
+	import { layoutScene } from './scene.js';
 	import { chartFromHash, decodeChart } from './share.js';
 	import { adviceText, describe, naming } from './wording.js';
 
@@ -88,7 +88,7 @@
 		charts.load();
 		void openFromLink();
 		const waiting = setTimeout(() => (drawn = true), 1200);
-		loadChartFonts().then(() => {
+		loadPictureFonts().then(() => {
 			clearTimeout(waiting);
 			fonts++;
 			drawn = true;
