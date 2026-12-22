@@ -30,6 +30,12 @@ class FavoritesStore {
 		this.ids = read();
 	}
 
+	/** Reads the entry again after the settings removed it or brought it back. */
+	reload() {
+		this.#loaded = false;
+		this.ensureLoaded();
+	}
+
 	has(id: string) {
 		return this.ids.includes(id);
 	}

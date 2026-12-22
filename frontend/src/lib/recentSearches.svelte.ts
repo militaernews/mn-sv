@@ -40,6 +40,12 @@ class RecentSearchesStore {
 		this.all = read();
 	}
 
+	/** Reads the entry again after the settings removed it or brought it back. */
+	reload() {
+		this.#loaded = false;
+		this.ensureLoaded();
+	}
+
 	list(page: string): string[] {
 		return this.all[page] ?? [];
 	}

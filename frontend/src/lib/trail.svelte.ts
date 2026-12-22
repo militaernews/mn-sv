@@ -34,6 +34,12 @@ class TrailStore {
 		this.entries = read();
 	}
 
+	/** Reads the entry again after the settings removed it or brought it back. */
+	reload() {
+		this.#loaded = false;
+		this.ensureLoaded();
+	}
+
 	add(href: string, title: string) {
 		const name = plainTitle(title);
 		if (!name || !worthRemembering(href.split(/[?#]/)[0])) return;

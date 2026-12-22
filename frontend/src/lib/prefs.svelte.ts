@@ -16,7 +16,8 @@ interface TelegramThemeApp {
 
 export const prefs = $state({
 	theme: 'system' as Theme,
-	/** Darkness of the current "system" source: Telegram when open there, otherwise the browser. */
+	/** Darkness of the "system" source, whatever is chosen: Telegram when open there, otherwise
+	 *  the browser. */
 	systemDark: false,
 	telegram: false
 });
@@ -97,6 +98,7 @@ function applyScheme() {
 	tg = telegramApp();
 	prefs.telegram = Boolean(tg);
 	const telegramDark = tg?.colorScheme === 'dark';
+	prefs.systemDark = tg ? telegramDark : Boolean(media?.matches);
 
 	if (tg) {
 		root.dataset.tg = '1';
@@ -110,12 +112,10 @@ function applyScheme() {
 		delete root.dataset.theme;
 		if (tg) applyTelegramColors(telegramDark);
 		else clearTelegramColors();
-		prefs.systemDark = tg ? telegramDark : Boolean(media?.matches);
 	} else {
 		root.dataset.theme = prefs.theme;
 		delete root.dataset.tgTheme;
 		clearTelegramColors();
-		prefs.systemDark = prefs.theme === 'dark';
 	}
 
 	const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -137,12 +137,20 @@ function applyScheme() {
 	}
 }
 
+const stored = (value: string | null): Theme =>
+	value === 'light' || value === 'dark' ? value : 'system';
+
 /** Reads the remembered choices once; app.html already applied the scheme before paint. */
 export function startPrefs() {
 	if (started) return;
 	started = true;
-	const theme = read(THEME_KEY);
-	prefs.theme = theme === 'light' || theme === 'dark' ? theme : 'system';
+	prefs.theme = stored(read(THEME_KEY));
+	// Chosen in another tab (or cleared there, then `key` is null).
+	window.addEventListener('storage', ({ key }) => {
+		if (key !== THEME_KEY && key !== null) return;
+		prefs.theme = stored(read(THEME_KEY));
+		applyScheme();
+	});
 	media = matchMedia('(prefers-color-scheme: dark)');
 	media.addEventListener('change', applyScheme);
 	tg = telegramApp();

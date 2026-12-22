@@ -12,6 +12,12 @@ class DocProgressStore {
 		this.all = this.#read();
 	}
 
+	/** Reads the entry again after the settings removed it or brought it back. */
+	reload() {
+		this.#loaded = false;
+		this.ensureLoaded();
+	}
+
 	#read(): Progress {
 		this.#loaded = true;
 		try {

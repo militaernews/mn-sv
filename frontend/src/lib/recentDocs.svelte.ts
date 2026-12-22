@@ -33,6 +33,12 @@ class RecentDocsStore {
 		this.ids = read();
 	}
 
+	/** Reads the entry again after the settings removed it or brought it back. */
+	reload() {
+		this.#loaded = false;
+		this.ensureLoaded();
+	}
+
 	add(slug: string) {
 		if (typeof window === 'undefined') return;
 		const current = read();

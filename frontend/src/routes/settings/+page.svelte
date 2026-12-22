@@ -1,537 +1,428 @@
 <script lang="ts">
-	import SiteFooter from '#lib/SiteFooter.svelte';
-	import { onMount, type Component } from 'svelte';
-	import IconMonitor from '~icons/lucide/monitor';
-	import IconSun from '~icons/lucide/sun';
-	import IconMoon from '~icons/lucide/moon';
+	import { onMount } from 'svelte';
+	import { snapshot } from '$app/navigation';
+	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconCheck from '~icons/lucide/check';
+	import IconKeyboard from '~icons/lucide/keyboard';
 	import IconPalette from '~icons/lucide/palette';
-	import IconLanguages from '~icons/lucide/languages';
-	import IconChevronRight from '~icons/lucide/chevron-right';
+	import IconScale from '~icons/lucide/scale';
 	import IconUser from '~icons/lucide/user';
-	import IconTriangleAlert from '~icons/lucide/triangle-alert';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import SiteFooter from '#lib/SiteFooter.svelte';
+	import { passStillRuns } from '#lib/account.js';
 	import { formatDate } from '#lib/date.js';
-	import { reveal } from '#lib/reveal.js';
+	import { changeLocale, contentLang, localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { locales } from '#lib/paraglide/runtime.js';
-	import { changeLocale, localeState } from '#lib/locale.svelte.js';
-	import { prefs, setTheme, THEMES, type Theme } from '#lib/prefs.svelte.js';
+	import { isLocale, locales, type Locale } from '#lib/paraglide/runtime.js';
+	import { revealing } from '#lib/reveal.js';
+	import BrowserMemory from '#lib/settings/BrowserMemory.svelte';
+	import DeleteAccount from '#lib/settings/DeleteAccount.svelte';
+	import ThemeChoice from '#lib/settings/ThemeChoice.svelte';
+	import { shortcuts } from '#lib/shortcuts.svelte.js';
+	import { toasts } from '#lib/toast.svelte.js';
 	import { viewer } from '#lib/viewer.svelte.js';
-	import { confirmsDelete, DELETE_PHRASE, passStillRuns } from '#lib/account.js';
+	import { whatsNew } from '#lib/whatsNew.svelte.js';
 	import type { PageProps } from './$types';
 
-	/** Language names in their own language, for the language picker. */
-	const LANGUAGE_NAMES: Record<string, string> = { de: 'Deutsch', en: 'English', uk: 'Українська' };
-	// The two latest entries, sent with the page data (the full changelog is ~90 kB).
+	/** Every language in its own words, so nobody has to read the current one. */
+	const LANGUAGE_NAMES: Record<Locale, string> = {
+		de: 'Deutsch',
+		en: 'English',
+		uk: 'Українська'
+	};
+
 	let { data }: PageProps = $props();
-	const recent = $derived(data.recent);
-	const title = $derived(m.settingsTitle());
-	const description = $derived(m.settingsDescription());
-	const ICON: Record<Theme, Component> = { system: IconMonitor, light: IconSun, dark: IconMoon };
-	/** The literal theme colours from app.css, for the little previews. */
-	const SWATCH: Record<Theme, { bg: string; card: string; line: string; accent: string }> = {
-		system: { bg: '#eef5fb', card: '#ffffff', line: '#c9d9ea', accent: '#0974ad' },
-		light: { bg: '#eef5fb', card: '#ffffff', line: '#c9d9ea', accent: '#0974ad' },
-		dark: { bg: '#06142a', card: '#0d2648', line: '#1c3a63', accent: '#2ec5ff' }
-	};
-	const previewOf = (theme: Theme) =>
-		theme === 'system'
-			? `linear-gradient(90deg, ${SWATCH.light.bg} 50%, ${SWATCH.dark.bg} 50%)`
-			: SWATCH[theme].bg;
-	// Looked up while rendering, so the hints follow a language switch.
-	const THEME_TEXT: Record<Theme, { label: () => string; hint: () => string }> = {
-		system: { label: m.themeSystem, hint: m.themeSystemHint },
-		light: { label: m.themeLight, hint: m.themeLightHint },
-		dark: { label: m.themeDark, hint: m.themeDarkHint }
-	};
-	// The role's label where one exists; pass tiers fall back to their name.
-	const roleLabel = $derived(
-		viewer.role === 'admin'
-			? m.profileRoleAdmin()
-			: viewer.role === 'editor'
-				? m.profileRoleEditor()
-				: viewer.role === 'free'
-					? m.profileRoleFree()
-					: viewer.role.toUpperCase()
-	);
-	// Epoch numbers arrive in seconds or milliseconds; formatDate tells them apart.
-	const passUntil = $derived(formatDate(viewer.expires));
-	// Account deletion: the dialog needs the exact phrase, and a running pass
-	// is called out before anything is removed.
-	let confirmDialog = $state<HTMLDialogElement | null>(null);
-	let phraseInput = $state<HTMLInputElement | null>(null);
-	let typed = $state('');
-	let deleteFailed = $state(false);
-	const passRuns = $derived(passStillRuns(viewer.expires));
-	const allowed = $derived(confirmsDelete(typed));
-	async function deleteAccount() {
-		if (!allowed) return;
-		deleteFailed = false;
-		const response = await fetch('/api/account', { method: 'DELETE' });
-		if (response.ok) {
-			location.href = '/';
-			return;
+	const lang = $derived(contentLang(localeState.value));
+
+	/* The page loads again in the new language. The way back is offered in the one before. */
+	let before: Locale | null = null;
+	function speak(locale: Locale) {
+		if (locale === localeState.value) return;
+		before = localeState.value;
+		changeLocale(locale);
+	}
+	snapshot<string | null>({
+		id: 'settings-language',
+		capture: () => before,
+		restore: (value) => {
+			if (!value || !isLocale(value) || value === localeState.value) return;
+			toasts.show(m.settingsLanguageNow(), {
+				duration: 12_000,
+				action: {
+					label: m.settingsLanguageBack({}, { locale: value }),
+					run: () => changeLocale(value)
+				}
+			});
 		}
-		deleteFailed = true;
-	}
-	function openDeleteDialog() {
-		typed = '';
-		deleteFailed = false;
-		confirmDialog?.showModal();
-		phraseInput?.focus();
-	}
-	onMount(() => {
-		void viewer.ensure();
 	});
+
+	const role = $derived(
+		{
+			admin: m.profileRoleAdmin,
+			editor: m.profileRoleEditor,
+			max: m.planMax,
+			pro: m.planPro,
+			free: m.profileRoleFree
+		}[viewer.role]()
+	);
+	const passUntil = $derived(passStillRuns(viewer.expires) ? formatDate(viewer.expires) : '');
+
+	onMount(() => void viewer.ensure());
 </script>
 
 {#key localeState.value}
-	<SeoHead {title} {description} path="/settings" />
+	<SeoHead title={m.settingsTitle()} description={m.settingsDescription()} path="/settings" />
 
-	<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-		<header class="max-w-2xl" use:reveal={{ y: 18 }}>
-			<p class="st-eyebrow">Preferences</p>
-			<h1 class="st-title">{title}</h1>
-			<p class="mt-2 text-[var(--muted)]">{description}</p>
+	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+		<header>
+			<h1>{m.settingsTitle()}</h1>
+			<p class="mt-2 text-[var(--muted)]">{m.settingsDescription()}</p>
 		</header>
 
-		<div class="mt-8 grid gap-4 lg:grid-cols-2 lg:items-start">
-			<section class="st-card" aria-labelledby="appearance-title" use:reveal={{ y: 18, delay: 60 }}>
-				<div class="flex items-start gap-3">
-					<span class="st-icon"><IconPalette class="size-4" aria-hidden="true" /></span>
-					<div class="min-w-0">
-						<h2 id="appearance-title" class="st-card-title">{m.settingsAppearance()}</h2>
-						<p class="mt-0.5 text-sm text-[var(--muted)]">{m.settingsAppearanceText()}</p>
-					</div>
-				</div>
-				<div class="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label={m.appearance()}>
-					{#each THEMES as theme (theme)}
-						{const Icon = $derived(ICON[theme])}
-						{const chosen = $derived(prefs.theme === theme)}
-						<button
-							type="button"
-							class="st-option flex-col {chosen ? 'is-on' : ''}"
-							aria-pressed={chosen}
-							onclick={() => setTheme(theme)}
-						>
-							<span
-								class="st-swatch relative flex h-14 w-full overflow-hidden rounded-md border border-[var(--line)]"
-								style:background={previewOf(theme)}
-								aria-hidden="true"
+		<div class="layout">
+			<div class="choices">
+				<section aria-labelledby="appearance-title">
+					<h2 id="appearance-title">{m.settingsAppearance()}</h2>
+					<ThemeChoice />
+				</section>
+
+				<section aria-labelledby="language-title">
+					<h2 id="language-title">{m.settingsLanguage()}</h2>
+					<div class="languages">
+						{#each locales as locale (locale)}
+							{const chosen = $derived(localeState.value === locale)}
+							<button
+								type="button"
+								lang={locale}
+								aria-pressed={chosen}
+								onclick={() => speak(locale)}
 							>
-								<span class="flex flex-1 flex-col gap-1 p-2">
-									<span class="h-1 w-6 rounded-full" style:background={SWATCH[theme].accent}></span>
-									<span
-										class="h-3 w-full rounded border"
-										style:background={SWATCH[theme].card}
-										style:border-color={SWATCH[theme].line}
-									></span>
-									<span
-										class="h-2 w-2/3 rounded-full opacity-60"
-										style:background={SWATCH[theme].line}
-									></span>
+								<span class="code" aria-hidden="true">{locale}</span>
+								<span class="min-w-0">
+									<strong>{LANGUAGE_NAMES[locale]}</strong>
+									<small>{m.settingsLanguageCovers({}, { locale })}</small>
 								</span>
-								{#if chosen}
-									<span class="st-swatch-check">
-										<IconCheck class="size-3" aria-hidden="true" />
-									</span>
-								{/if}
-							</span>
-							<span class="flex items-center gap-2">
-								<span
-									class="grid size-7 shrink-0 place-items-center rounded-md {chosen
-										? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-										: 'bg-[var(--bg-2)] text-[var(--muted)]'}"
-								>
-									<Icon class="size-3.5" aria-hidden="true" />
-								</span>
-								<span class="min-w-0 text-left">
-									<span class="block text-xs font-bold">{THEME_TEXT[theme].label()}</span>
-									<span class="block truncate text-[0.65rem] text-[var(--muted)]"
-										>{THEME_TEXT[theme].hint()}</span
-									>
-								</span>
-							</span>
-						</button>
-					{/each}
-				</div>
-				<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-					{#if prefs.theme === 'system'}
-						<p class="flex items-center gap-1.5 text-xs text-[var(--muted)]" aria-live="polite">
-							<IconMonitor class="size-3.5" aria-hidden="true" />
-							{prefs.systemDark ? m.themeDark() : m.themeLight()}
-							{prefs.telegram ? ' · Telegram' : ''}
-						</p>
-					{:else}
-						<button type="button" class="st-reset" onclick={() => setTheme('system')}>
-							{m.settingsResetTheme()}
-						</button>
-					{/if}
-				</div>
-			</section>
-
-			<section class="st-card" aria-labelledby="language-title" use:reveal={{ y: 18, delay: 120 }}>
-				<div class="flex items-start gap-3">
-					<span class="st-icon"><IconLanguages class="size-4" aria-hidden="true" /></span>
-					<div class="min-w-0">
-						<h2 id="language-title" class="st-card-title">{m.settingsLanguage()}</h2>
-						<p class="mt-0.5 text-sm text-[var(--muted)]">{m.settingsLanguageText()}</p>
-					</div>
-				</div>
-				<div class="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label={m.language()}>
-					{#each locales as locale (locale)}
-						{const chosen = $derived(localeState.value === locale)}
-						<button
-							type="button"
-							class="st-option items-center {chosen ? 'is-on' : ''}"
-							aria-pressed={chosen}
-							onclick={() => changeLocale(locale)}
-						>
-							<span
-								class="rounded-md bg-[var(--bg-2)] px-1.5 py-0.5 text-xs font-bold tracking-wide uppercase"
-								>{locale}</span
-							>
-							<span class="text-sm text-[var(--muted)]">
-								{LANGUAGE_NAMES[locale] ?? locale}
-							</span>
-							{#if chosen}
-								<IconCheck
-									class="ml-auto size-4 shrink-0 text-[var(--accent)]"
-									aria-hidden="true"
-								/>
-							{/if}
-						</button>
-					{/each}
-				</div>
-			</section>
-		</div>
-
-		{#if viewer.signedIn}
-			<section
-				class="st-card mt-4"
-				aria-labelledby="account-title"
-				use:reveal={{ y: 18, delay: 180 }}
-			>
-				<div class="flex items-start gap-3">
-					<span class="st-icon"><IconUser class="size-4" aria-hidden="true" /></span>
-					<div class="min-w-0 flex-1">
-						<h2 id="account-title" class="st-card-title">{m.settingsAccount()}</h2>
-						<p
-							class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--muted)]"
-						>
-							<span>{m.settingsSignedInAs({ name: viewer.user?.name ?? '' })}</span>
-							<span class="st-badge">{roleLabel}</span>
-						</p>
-						{#if passUntil}
-							<p class="mt-1 text-sm text-[var(--muted)]">
-								{m.settingsPassUntil({ date: passUntil })}
-							</p>
-						{/if}
-						<a href="/profile" class="st-inline-link">
-							{m.profileTitle()}
-							<IconChevronRight class="size-3.5" aria-hidden="true" />
-						</a>
-					</div>
-				</div>
-
-				<div class="st-danger">
-					<p class="st-danger-title">
-						<IconTriangleAlert class="size-3.5" aria-hidden="true" />
-						{m.settingsDangerZone()}
-					</p>
-					<p class="mt-1 text-sm text-[var(--muted)]">{m.settingsDeleteText()}</p>
-					<button type="button" class="st-danger-button" onclick={openDeleteDialog}>
-						{m.settingsDeleteAccount()}
-					</button>
-				</div>
-			</section>
-		{/if}
-
-		<section class="mt-4" use:reveal={{ y: 18, delay: 210 }}>
-			<a href="/changelog" class="st-card st-link-card group">
-				<span class="min-w-0 flex-1">
-					<strong class="block text-lg font-extrabold text-[var(--strong)]"
-						>{m.settingsChangelog()}</strong
-					>
-					<span class="mt-1 block text-sm text-[var(--muted)]">{m.settingsChangelogText()}</span>
-					<span class="mt-3 block min-h-14 space-y-1 border-t border-[var(--line)] pt-3">
-						{#each recent as release (release.date)}
-							<span class="flex min-w-0 items-baseline gap-2 text-sm">
-								<span class="shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-									>{release.date}</span
-								>
-								<span class="min-w-0 truncate text-[var(--ink)]"
-									>{release.title ?? release.changes[0]?.text ?? ''}</span
-								>
-							</span>
+								<IconCheck class="tick size-5 shrink-0" aria-hidden="true" />
+							</button>
 						{/each}
-					</span>
-				</span>
-				<IconChevronRight
-					class="size-5 shrink-0 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-1"
-					aria-hidden="true"
-				/>
-			</a>
-		</section>
+					</div>
+				</section>
 
-		<nav
-			class="mt-8 flex flex-wrap gap-2 border-t border-[var(--line)] pt-6"
-			aria-label={m.settingsRelated()}
-			use:reveal={{ y: 18, delay: 240 }}
-		>
-			<a class="st-pill" href="/brand">{m.brandTitle()}</a>
-			<a class="st-pill" href="/profile">{m.profileTitle()}</a>
-		</nav>
+				<section aria-labelledby="memory-title" {@attach revealing({ y: 14 })}>
+					<h2 id="memory-title">{m.settingsMemoryTitle()}</h2>
+					<p class="lead">{m.settingsMemoryText()}</p>
+					<BrowserMemory guides={data.guides[lang]} papers={data.papers} />
+				</section>
+			</div>
+
+			<div class="side">
+				<section class="box" aria-labelledby="account-title">
+					<h2 id="account-title">{m.settingsAccount()}</h2>
+					{#if viewer.signedIn}
+						<p>
+							{m.settingsSignedInAs({ name: viewer.user?.name ?? '' })}
+							<span class="role">{role}</span>
+						</p>
+						{#if passUntil}<p class="muted">{m.settingsPassUntil({ date: passUntil })}</p>{/if}
+						<a class="go" href="/profile">
+							{m.profileTitle()}
+							<IconArrowRight class="size-4" aria-hidden="true" />
+						</a>
+						<div class="leave">
+							<p class="muted">{m.settingsDeleteText()}</p>
+							<DeleteAccount
+								pass={passUntil &&
+									m.settingsDeletePassWarning({
+										plan: viewer.role.toUpperCase(),
+										date: passUntil
+									})}
+							/>
+						</div>
+					{:else}
+						<p class="muted">{m.settingsSignedOut()}</p>
+						{#if viewer.loaded}
+							<a class="go" href="/login?next=%2Fsettings">
+								<IconUser class="size-4" aria-hidden="true" />
+								{m.navLogin()}
+							</a>
+						{/if}
+					{/if}
+				</section>
+
+				<a class="box news" href="/changelog">
+					<h2>
+						{m.settingsChangelog()}
+						{#if whatsNew.fresh}<span class="role is-new">{m.homeUpdateSince()}</span>{/if}
+					</h2>
+					<ul>
+						{#each data.recent as release (release.date)}
+							<li>
+								<time datetime={release.date}>{formatDate(release.date)}</time>
+								<span lang="en">{release.text}</span>
+							</li>
+						{/each}
+					</ul>
+					<span class="go">
+						{m.homeUpdateCta()}
+						<IconArrowRight class="size-4" aria-hidden="true" />
+					</span>
+				</a>
+
+				<nav class="box more" aria-label={m.settingsRelated()}>
+					<button type="button" onclick={() => (shortcuts.open = true)}>
+						<IconKeyboard class="size-5" aria-hidden="true" />
+						{m.toolsShortcuts()}
+						<kbd>?</kbd>
+					</button>
+					<a href="/legal/privacy">
+						<IconScale class="size-5" aria-hidden="true" />
+						{m.legalPrivacy()}
+					</a>
+					<a href="/brand">
+						<IconPalette class="size-5" aria-hidden="true" />
+						{m.brandTitle()}
+					</a>
+				</nav>
+			</div>
+		</div>
 		<SiteFooter />
 	</main>
-
-	<dialog
-		bind:this={confirmDialog}
-		class="m-auto w-[min(28rem,92vw)] rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-[var(--ink)] backdrop:bg-black/50"
-		aria-labelledby="delete-title"
-		onclick={(event) => {
-			if (event.target === confirmDialog) confirmDialog?.close();
-		}}
-	>
-		<h2
-			id="delete-title"
-			class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-		>
-			<span class="st-dialog-icon">
-				<IconTriangleAlert class="size-4" aria-hidden="true" />
-			</span>
-			{m.settingsDeleteAccount()}
-		</h2>
-		{#if passRuns}
-			<p
-				class="mt-3 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] p-3 text-sm font-semibold"
-			>
-				{m.settingsDeletePassWarning({ plan: viewer.role.toUpperCase(), date: passUntil })}
-			</p>
-		{/if}
-		<p class="mt-3 text-sm text-[var(--muted)]">{m.settingsDeletePushWarning()}</p>
-		<label class="mt-4 block text-sm font-semibold">
-			{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}
-			<input
-				bind:this={phraseInput}
-				class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 font-mono text-sm focus:border-[var(--accent)] focus:outline-none"
-				bind:value={typed}
-				autocomplete="off"
-				spellcheck="false"
-				placeholder={DELETE_PHRASE}
-			/>
-		</label>
-		{#if deleteFailed}
-			<p class="mt-2 text-sm font-semibold text-[var(--error,#dc2626)]">
-				{m.settingsDeleteFailed()}
-			</p>
-		{/if}
-		<div class="mt-5 flex flex-wrap justify-end gap-2">
-			<button
-				type="button"
-				class="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold"
-				onclick={() => confirmDialog?.close()}>{m.settingsDeleteCancel()}</button
-			>
-			<button
-				type="button"
-				class="rounded-full bg-[var(--error,#dc2626)] px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
-				disabled={!allowed}
-				onclick={deleteAccount}>{m.settingsDeleteButton()}</button
-			>
-		</div>
-	</dialog>
 {/key}
 
 <style>
-	.st-eyebrow {
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent);
-	}
-	.st-title {
-		margin-top: 0.25rem;
-		font-size: 1.9rem;
+	h1 {
+		font-size: clamp(1.5rem, 7vw, 1.875rem);
 		font-weight: 800;
 		letter-spacing: -0.02em;
 		color: var(--strong);
 	}
-	.st-card {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1.15rem;
-		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-	}
-	.st-icon {
-		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
-		flex-shrink: 0;
-		place-items: center;
-		border-radius: 0.7rem;
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.st-card-title {
-		font-size: 1rem;
+	h2 {
+		font-size: 1.125rem;
 		font-weight: 800;
+		letter-spacing: -0.01em;
 		color: var(--strong);
 	}
-	.st-option {
+	.layout {
+		display: grid;
+		gap: 2.25rem;
+		margin-top: 2rem;
+	}
+	.choices {
+		display: grid;
+		align-content: start;
+		gap: 2.25rem;
+		min-width: 0;
+	}
+	.choices h2 {
+		margin-bottom: 0.75rem;
+	}
+	.lead {
+		max-width: 42rem;
+		margin: -0.35rem 0 0.9rem;
+		font-size: 0.9375rem;
+		color: var(--muted);
+	}
+	.muted {
+		color: var(--muted);
+	}
+
+	.languages {
+		display: grid;
+		gap: 0.6rem;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+	}
+	.languages button {
 		display: flex;
-		gap: 0.5rem;
+		align-items: center;
+		gap: 0.8rem;
+		min-height: 4.25rem;
 		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		padding: 0.6rem;
+		border-radius: 1.1rem;
+		background: var(--card);
+		padding: 0.65rem 0.9rem;
 		text-align: left;
 		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
+			border-color 180ms ease,
+			box-shadow 180ms ease,
+			transform 180ms ease;
 	}
-	.st-option:hover {
-		border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-	}
-	.st-option.is-on {
+	.languages button:hover,
+	.languages button[aria-pressed='true'] {
 		border-color: var(--accent);
-		background: var(--accent-soft);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 	}
-	.st-swatch-check {
-		position: absolute;
-		right: 0.35rem;
-		bottom: 0.35rem;
+	.languages button[aria-pressed='true'] {
+		box-shadow: 0 0 0 1px var(--accent);
+	}
+	.languages button:active {
+		transform: scale(0.985);
+	}
+	.languages :global(.tick) {
+		margin-left: auto;
+		color: var(--accent);
+		opacity: 0;
+		transition: opacity 180ms ease;
+	}
+	.languages button[aria-pressed='true'] :global(.tick) {
+		opacity: 1;
+	}
+	.code {
 		display: grid;
+		flex: none;
 		place-items: center;
-		width: 1.15rem;
-		height: 1.15rem;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--accent-ink);
-		box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
-	}
-	.st-reset {
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: var(--muted);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-		transition: color 150ms ease;
-	}
-	.st-reset:hover {
-		color: var(--strong);
-	}
-	.st-badge {
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		background: var(--bg-2);
-		padding: 0.05rem 0.5rem;
-		font-size: 0.65rem;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 0.7rem;
+		background: var(--accent-soft);
+		font-size: 0.8125rem;
 		font-weight: 800;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: var(--strong);
-	}
-	.st-inline-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.15rem;
-		margin-top: 0.35rem;
-		font-size: 0.8rem;
-		font-weight: 700;
 		color: var(--accent);
 	}
-	.st-inline-link:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.st-danger {
-		margin-top: 1.1rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.9rem;
-	}
-	.st-danger-title {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-size: 0.68rem;
+	.languages strong {
+		display: block;
+		font-size: 0.95rem;
 		font-weight: 800;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--error, #dc2626);
+		color: var(--strong);
 	}
-	.st-danger-button {
-		margin-top: 0.75rem;
-		display: inline-flex;
+	.languages small {
+		display: block;
+		font-size: 0.8125rem;
+		line-height: 1.35;
+		color: var(--muted);
+	}
+
+	.side {
+		display: grid;
+		align-content: start;
+		gap: 1rem;
+		min-width: 0;
+	}
+	.box {
+		display: block;
+		border: 1px solid var(--line);
+		border-radius: 1.25rem;
+		background: var(--card);
+		padding: 1.15rem 1.25rem 1.25rem;
+		font-size: 0.9375rem;
+		line-height: 1.5;
+	}
+	.box h2 {
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
-		border-radius: 999px;
-		border: 1px solid var(--error, #dc2626);
-		padding: 0.4rem 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--error, #dc2626);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
+		margin-bottom: 0.5rem;
 	}
-	.st-danger-button:hover {
-		background: var(--error, #dc2626);
-		color: white;
-	}
-	.st-dialog-icon {
-		display: grid;
-		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--error, #dc2626) 14%, transparent);
-		color: var(--error, #dc2626);
-	}
-	.st-link-card {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		overflow: hidden;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.st-link-card:hover {
-		transform: translateY(-2px);
-		border-color: var(--accent);
-		box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.5);
-	}
-	.st-pill {
-		border-radius: 999px;
+	.role {
+		display: inline-block;
+		margin-left: 0.35rem;
 		border: 1px solid var(--line);
-		background: var(--card);
-		padding: 0.4rem 0.9rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--ink);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
+		border-radius: 999px;
+		padding: 0 0.6rem;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		color: var(--strong);
 	}
-	.st-pill:hover {
-		border-color: var(--accent);
+	.role.is-new {
+		margin: 0;
+		border-color: transparent;
+		background: var(--accent-soft);
+		letter-spacing: normal;
 		color: var(--accent);
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.st-option,
-		.st-link-card,
-		.st-pill,
-		.st-danger-button,
-		.st-reset {
-			transition: none;
+	.go {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2.75rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.go :global(svg:last-child) {
+		transition: translate 180ms ease;
+	}
+	.go:hover :global(svg:last-child),
+	.news:hover .go :global(svg:last-child) {
+		translate: 3px 0;
+	}
+	a.go:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.leave {
+		display: grid;
+		justify-items: start;
+		gap: 0.75rem;
+		margin-top: 0.6rem;
+		border-top: 1px solid var(--line);
+		padding-top: 1rem;
+		font-size: 0.875rem;
+	}
+	.news {
+		padding-bottom: 0.6rem;
+		transition: border-color 180ms ease;
+	}
+	.news:hover {
+		border-color: var(--accent);
+	}
+	.news li {
+		display: grid;
+		padding-block: 0.35rem;
+	}
+	.news time {
+		font-size: 0.8125rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
+	}
+	.more {
+		padding: 0.4rem;
+	}
+	.more > * {
+		display: flex;
+		width: 100%;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 2.875rem;
+		border-radius: 0.9rem;
+		padding-inline: 0.85rem;
+		font-weight: 600;
+		color: var(--strong);
+		transition:
+			background-color 180ms ease,
+			color 180ms ease;
+	}
+	.more > *:hover {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.more kbd {
+		margin-left: auto;
+		border: 1px solid var(--line);
+		border-radius: 0.45rem;
+		padding: 0.05rem 0.5rem;
+		font-size: 0.8125rem;
+		color: var(--muted);
+	}
+	@media (hover: none) {
+		.more kbd {
+			display: none;
 		}
-		.st-link-card:hover {
+	}
+
+	@media (width >= 64rem) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr) 20rem;
+			gap: 2.5rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.languages button:active {
 			transform: none;
+		}
+		.go :global(svg:last-child) {
+			transition: none;
 		}
 	}
 </style>
