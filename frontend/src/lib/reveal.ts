@@ -72,3 +72,7 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 		}
 	};
 }
+
+/** The same entrance animation as an attachment: `{@attach revealing({ y: 20 })}`. */
+export const revealing = (options?: RevealOptions) => (node: HTMLElement) =>
+	reveal(node, options).destroy;

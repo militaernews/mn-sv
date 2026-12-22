@@ -7,11 +7,9 @@
 	import IconLock from '~icons/lucide/lock';
 	import IconSend from '~icons/lucide/send';
 	import { tilt } from './tilt.js';
-	import { highlight } from './highlight.js';
+	import { highlightWords } from './highlight.js';
 	import { m } from './paraglide/messages.js';
-	import { prefs } from './prefs.svelte.js';
-	import { openExternal } from './telegram.js';
-	import { recentTools } from './recent.svelte.js';
+	import { followProject } from './projectLink.js';
 	import type { Lang, Project } from './projects.js';
 
 	let {
@@ -36,18 +34,10 @@
 	const text = $derived(project.text[lang]);
 	const external = $derived(!project.href.startsWith('/'));
 	const telegram = $derived(project.href.startsWith('https://t.me/'));
-
-	/** Telegram handles external URLs itself; a target="_blank" opens a separate browser there. */
-	function open(event: MouseEvent) {
-		recentTools.add(project.id);
-		if (!prefs.telegram || !external) return;
-		event.preventDefault();
-		openExternal(project.href);
-	}
 </script>
 
 {#snippet hi(value: string)}
-	{#each highlight(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
+	{#each highlightWords(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
 			>{:else}{seg.text}{/if}{/each}
 {/snippet}
 
@@ -86,7 +76,7 @@
 	<a
 		id={project.id}
 		href={project.href}
-		onclick={open}
+		onclick={(event) => followProject(event, project)}
 		class="row group card"
 		class:kb-active={active}
 		rel={external ? 'noopener' : undefined}
@@ -110,7 +100,7 @@
 	<a
 		id={project.id}
 		href={project.href}
-		onclick={open}
+		onclick={(event) => followProject(event, project)}
 		use:tilt
 		class="tile group card"
 		class:kb-active={active}
@@ -142,7 +132,7 @@
 			{@render hi(text.description)}
 		</p>
 		{#if features && text.features.length}
-			<ul class="mt-3 grid gap-1.5 text-sm text-[var(--strong)]">
+			<ul class="mt-3 hidden gap-1.5 text-sm text-[var(--strong)] sm:grid">
 				{#each text.features as feature (feature)}
 					<li class="flex items-start gap-2">
 						<IconCheck class="mt-0.5 size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
