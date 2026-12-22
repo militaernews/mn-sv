@@ -175,7 +175,8 @@
 					height="32"
 					class="size-8 shrink-0 rounded-full shadow-sm ring-2 ring-[var(--accent)]/30"
 				/>
-				<span class="truncate text-sm sm:text-base">MilitärNews</span>
+				<!-- Long menu words need the room on a small tablet. -->
+				<span class="truncate text-sm sm:text-base md:max-[56rem]:sr-only">MilitärNews</span>
 			</a>
 
 			<nav class="hidden items-center gap-0.5 md:flex lg:hidden" aria-label={m.navMenu()}>
@@ -365,6 +366,7 @@
 
 <style>
 	.nav-link {
+		white-space: nowrap;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
