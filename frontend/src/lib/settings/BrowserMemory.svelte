@@ -12,6 +12,7 @@
 	import IconDownload from '~icons/lucide/download';
 	import IconFlask from '~icons/lucide/flask-conical';
 	import IconHistory from '~icons/lucide/history';
+	import IconLogIn from '~icons/lucide/log-in';
 	import IconScroll from '~icons/lucide/scroll-text';
 	import IconSearch from '~icons/lucide/search';
 	import IconStar from '~icons/lucide/star';
@@ -51,6 +52,7 @@
 		viz: { name: m.settingsKeptViz, tool: 'viz' },
 		socmed: { name: m.settingsKeptSocmed, tool: 'socmed' },
 		changelog: { name: m.settingsKeptChangelog, icon: IconScroll },
+		login: { name: m.settingsKeptLogin, icon: IconLogIn },
 		install: { name: m.settingsKeptInstall, icon: IconDownload },
 		offline: { name: m.settingsKeptOffline, icon: IconWifiOff },
 		older: { name: m.settingsKeptOlder, icon: IconArchive }

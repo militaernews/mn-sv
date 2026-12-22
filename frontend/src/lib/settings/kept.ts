@@ -14,6 +14,7 @@ export type KeptId =
 	| 'guides'
 	| 'papers'
 	| 'changelog'
+	| 'login'
 	| 'viz'
 	| 'geo'
 	| 'chart'
@@ -60,7 +61,11 @@ interface Rule {
 /** Chosen on the settings page itself, so they have their own controls there. */
 export const CHOICES: readonly string[] = ['mn-sv:theme', 'PARAGLIDE_LOCALE'];
 /** Kept in the tab's own storage, which ends with the tab. */
-export const TAB_ONLY: readonly string[] = ['mn:socmed-facts:v1', 'mn:socmed-log:v1'];
+export const TAB_ONLY: readonly string[] = [
+	'mn:login-next:v1',
+	'mn:socmed-facts:v1',
+	'mn:socmed-log:v1'
+];
 
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 const texts = (value: unknown): string[] =>
@@ -210,6 +215,11 @@ export const RULES: readonly Rule[] = [
 		keys: ['mn:changelog-seen:v1'],
 		// One date, not a number of things.
 		read: ([seen]) => ({ items: [{ text: day(seen) }].filter((entry) => entry.text), count: 0 })
+	},
+	{
+		id: 'login',
+		keys: ['mn:login:v1'],
+		read: ([way]) => ({ items: [{ text: way === 'google' ? 'Google' : 'Telegram' }], count: 0 })
 	},
 	{ id: 'install', keys: ['mn-sv:install-dismissed'] }
 ];

@@ -99,11 +99,15 @@ describe('what this browser keeps', () => {
 		const kept = read({
 			'mn:favorites:v1': [],
 			'mn:recent-searches:v1': { docs: [] },
-			'mn:changelog-seen:v1': '2026-12-21'
+			'mn:changelog-seen:v1': '2026-12-21',
+			'mn:login:v1': 'google'
 		});
-		expect(kept.map(({ id }) => id)).toEqual(['changelog']);
-		expect(kept[0].count).toBe(0);
-		expect(kept[0].items).toEqual([{ text: '21 DEC 2026' }]);
+		expect(kept.map(({ id }) => id)).toEqual(['changelog', 'login']);
+		expect(kept.map(({ count }) => count)).toEqual([0, 0]);
+		expect(kept.map(({ items }) => items)).toEqual([
+			[{ text: '21 DEC 2026' }],
+			[{ text: 'Google' }]
+		]);
 	});
 
 	test('survives broken entries and shows the ones of earlier versions', () => {
