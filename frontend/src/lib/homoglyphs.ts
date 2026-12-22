@@ -89,6 +89,82 @@ export function skeleton(text: string): string {
 		.trim();
 }
 
+/** Letters that look exactly like a Latin one in most typefaces. The others above only
+ *  resemble it, so on their own they are normal writing. */
+const TWINS = new Set([...'авеікмнорстухјѕһӏ', ...'οναρτυκ']);
+
+export type LetterKind = 'plain' | 'foreign' | 'invisible';
+
+export interface Letter {
+	char: string;
+	/** `U+0430`. */
+	code: string;
+	kind: LetterKind;
+	script: Script | null;
+	/** The Latin letter it is taken for. */
+	reads?: string;
+}
+
+const codeOf = (char: string) =>
+	`U+${char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`;
+
+/** The main writing system of a text: the one most of its letters belong to. */
+function mainScript(text: string): Script | null {
+	const count = new Map<Script, number>();
+	for (const char of text) {
+		const [script] = scriptsIn(char);
+		if (script) count.set(script, (count.get(script) ?? 0) + 1);
+	}
+	return [...count].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+/** A name letter by letter, with the ones marked that do not belong to the rest. */
+export function letters(text: string): Letter[] {
+	const main = mainScript(text);
+	return [...text].map((char) => {
+		const [script = null] = scriptsIn(char);
+		const reads = CONFUSABLES[char.toLowerCase()];
+		const kind = isInvisible(char)
+			? 'invisible'
+			: script && script !== main && script !== 'other'
+				? 'foreign'
+				: 'plain';
+		return { char, code: codeOf(char), kind, script, ...(reads ? { reads } : {}) };
+	});
+}
+
+/** A word written only with letters that have a Latin twin, e.g. "сосо" for "coco". */
+export function allTwins(text: string): boolean {
+	const own = [...text.toLowerCase()].filter((char) => /\p{L}/u.test(char));
+	return own.length >= 3 && own.every((char) => TWINS.has(char));
+}
+
+export type Likeness = 'same' | 'twin' | 'close' | 'different';
+
+/** Letters that have to change to turn one text into the other, up to a limit. */
+function distance(a: string, b: string, limit: number): number {
+	if (Math.abs(a.length - b.length) > limit) return limit + 1;
+	let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	for (let i = 1; i <= a.length; i++) {
+		const next = [i];
+		for (let j = 1; j <= b.length; j++) {
+			next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+		}
+		row = next;
+	}
+	return row[b.length];
+}
+
+/** How far a name can be mistaken for another: identical, only looking the same, almost the
+ *  same, or different. */
+export function likeness(name: string, original: string): Likeness {
+	if (name === original) return 'same';
+	const [a, b] = [name, original].map((text) => skeleton(text).replace(/[\s_.@-]/g, ''));
+	if (a === b) return 'twin';
+	const limit = Math.min(a.length, b.length) >= 8 ? 2 : 1;
+	return distance(a, b, limit) <= limit ? 'close' : 'different';
+}
+
 export interface SpoofReport {
 	/** What the name reads as when look-alikes are resolved. */
 	skeleton: string;
@@ -107,8 +183,6 @@ export function checkName(text: string): SpoofReport {
 		skeleton: skeleton(text),
 		scripts,
 		mixed: letterScripts.length > 1,
-		invisible: [...new Set([...text].filter((char) => isInvisible(char)))].map(
-			(char) => `U+${char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`
-		)
+		invisible: [...new Set([...text].filter((char) => isInvisible(char)))].map(codeOf)
 	};
 }

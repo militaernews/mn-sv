@@ -24,6 +24,18 @@ export function keepInUrl(
 		if (value === standard) url.searchParams.delete(key);
 		else url.searchParams.set(key, value);
 	}
+	return follow(url);
+}
+
+/** Like `keepInUrl`, for a state that belongs behind the `#`: browsers never send that part
+ *  to a server, so it can hold what somebody is looking into. */
+export function keepInHash(hash: string): (() => void) | undefined {
+	const url = new URL(window.location.href);
+	url.hash = hash;
+	return follow(url);
+}
+
+function follow(url: URL): (() => void) | undefined {
 	if (url.href === window.location.href) return;
 	// Browsers throttle history updates, so the address follows once typing pauses.
 	const timer = setTimeout(() => {

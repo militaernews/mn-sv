@@ -63,6 +63,14 @@ export function toDms(value: number, axis: 'lat' | 'lon'): string {
 	return `${deg}° ${min}′ ${sec}″ ${hemi}`;
 }
 
+/** Degrees and decimal minutes, the way GPS units and nautical charts write it. */
+export function toDdm(value: number, axis: 'lat' | 'lon'): string {
+	const hemi = axis === 'lat' ? (value >= 0 ? 'N' : 'S') : value >= 0 ? 'E' : 'W';
+	const thousandths = Math.round(Math.abs(value) * 60_000);
+	const deg = Math.floor(thousandths / 60_000);
+	return `${deg}° ${((thousandths % 60_000) / 1000).toFixed(3)}′ ${hemi}`;
+}
+
 /** Great-circle distance in kilometres (haversine on the mean Earth radius). */
 export function distanceKm(a: LatLon, b: LatLon): number {
 	const dLat = rad(b.lat - a.lat);
@@ -81,8 +89,14 @@ export function bearingDeg(a: LatLon, b: LatLon): number {
 	return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
-/** 16-wind compass point for a bearing, e.g. `WSW`. */
-export function compassPoint(deg: number): string {
+/** Letters of the four winds; the ones in between are put together from them. */
+const WINDS: Record<string, Record<string, string>> = {
+	de: { E: 'O' },
+	uk: { N: 'Пн', E: 'Сх', S: 'Пд', W: 'Зх' }
+};
+
+/** 16-wind compass point for a bearing in the reader's language, e.g. `WSW`. */
+export function compassPoint(deg: number, locale = 'en'): string {
 	const points = [
 		'N',
 		'NNE',
@@ -101,5 +115,6 @@ export function compassPoint(deg: number): string {
 		'NW',
 		'NNW'
 	];
-	return points[Math.round(deg / 22.5) % 16];
+	const letters = WINDS[locale] ?? {};
+	return [...points[Math.round(deg / 22.5) % 16]].map((wind) => letters[wind] ?? wind).join('');
 }

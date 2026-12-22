@@ -1,595 +1,816 @@
 <script lang="ts">
-	/** Three small client-side helpers: timestamp, coordinates and URL cleaning. */
+	/** One field for everything: it recognises what was pasted and opens the converter for it.
+	 *  All of it happens in the browser, and the state sits behind the `#` of the address, the
+	 *  part that is never sent to a server. */
+	import IconArrowLeft from '~icons/lucide/arrow-left';
+	import IconClipboard from '~icons/lucide/clipboard-paste';
 	import IconClock from '~icons/lucide/clock';
-	import IconMapPin from '~icons/lucide/map-pin';
-	import IconRuler from '~icons/lucide/ruler';
-	import IconSwap from '~icons/lucide/arrow-left-right';
-	import IconLink from '~icons/lucide/link';
-	import IconTimer from '~icons/lucide/timer';
 	import IconEye from '~icons/lucide/eye';
-	import IconCopy from '~icons/lucide/copy';
-	import IconCheck from '~icons/lucide/check';
+	import IconLink from '~icons/lucide/link';
+	import IconMapPin from '~icons/lucide/map-pin';
+	import IconPost from '~icons/lucide/message-square-text';
+	import IconScan from '~icons/lucide/scan-search';
+	import IconShare from '~icons/lucide/share-2';
+	import IconTimer from '~icons/lucide/timer';
+	import IconX from '~icons/lucide/x';
+	import FilterChips from '#lib/FilterChips.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import ToolLogo from '#lib/ToolLogo.svelte';
+	import DurationPanel from '#lib/convert/DurationPanel.svelte';
+	import LinkPanel from '#lib/convert/LinkPanel.svelte';
+	import NamePanel from '#lib/convert/NamePanel.svelte';
+	import PlacePanel from '#lib/convert/PlacePanel.svelte';
+	import PostPanel from '#lib/convert/PostPanel.svelte';
+	import TimePanel from '#lib/convert/TimePanel.svelte';
+	import { parseDuration, spanText } from '#lib/convert/duration.js';
+	import { cleanLink } from '#lib/convert/links.js';
+	import { coordsInLink } from '#lib/convert/mapLinks.js';
+	import { parseMgrs } from '#lib/convert/mgrs.js';
+	import { PLATFORMS, readPosts } from '#lib/convert/postId.js';
 	import {
-		bearingDeg as bearingBetween,
-		compassPoint,
-		distanceKm,
-		parseLatLon,
-		toDms
-	} from '#lib/coords.js';
-	import { m } from '#lib/paraglide/messages.js';
-	import { checkName, type Script } from '#lib/homoglyphs.js';
-	import { reveal } from '#lib/reveal.js';
+		canRead,
+		fromHash,
+		readPlace,
+		recognise,
+		toHash,
+		TOOL_IDS,
+		type ToolId
+	} from '#lib/convert/recognise.js';
+	import { readMoment, utcStamp } from '#lib/convert/time.js';
+	import { formatDateUtc } from '#lib/date.js';
+	import { skeleton } from '#lib/homoglyphs.js';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { keepInHash } from '#lib/navigate.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import { revealing } from '#lib/reveal.js';
+	import { isTyping, pageKey, shortcuts } from '#lib/shortcuts.svelte.js';
+	import type { NavIcon } from '#lib/sitePages.js';
+	import { copyText, toasts } from '#lib/toast.svelte.js';
 
-	let copiedKey = $state('');
-
-	async function copy(value: string, key: string) {
-		try {
-			await navigator.clipboard.writeText(value);
-			copiedKey = key;
-			setTimeout(() => {
-				if (copiedKey === key) copiedKey = '';
-			}, 1600);
-		} catch {}
+	interface Tool {
+		icon: NavIcon;
+		/** Short, for the list of converters. */
+		label: () => string;
+		title: () => string;
+		text: () => string;
+		hint: () => string;
+		example: string;
+		/** The example shortened for a small button. */
+		short?: string;
 	}
-
-	// ── Timestamp ────────────────────────────────────────────────────────────
-	let epoch = $state(String(Math.floor(Date.now() / 1000)));
-	const parsed = $derived.by(() => {
-		const raw = epoch.trim();
-		if (!raw) return null;
-		const n = Number(raw);
-		if (!Number.isFinite(n)) return null;
-		// Seconds since 1970 are ~1e9 today, milliseconds ~1e12; 1e11 splits them
-		// (year 5138 in seconds, 1973 in milliseconds).
-		const date = new Date(Math.abs(n) >= 1e11 ? n : n * 1000);
-		const year = date.getUTCFullYear();
-		return Number.isNaN(date.getTime()) || year < 1 || year > 9999 ? null : date;
-	});
-	const timeRows = $derived.by(() => {
-		const date = parsed;
-		if (!date) return [];
-		const iso = date.toISOString();
-		return [
-			{ key: 'utc', label: m.convUtc(), value: iso.slice(0, 19).replace('T', ' ') + ' UTC' },
-			{ key: 'local', label: m.convLocal(), value: date.toLocaleString(localeState.value) },
-			{ key: 'iso', label: m.convIso(), value: iso }
-		];
-	});
-
-	// ── Coordinates ──────────────────────────────────────────────────────────
-	let coordInput = $state('52.5200, 13.4050');
-
-	const coords = $derived(parseLatLon(coordInput));
-	const coordRows = $derived.by(() => {
-		const c = coords;
-		if (!c) return [];
-		return [
-			{ key: 'dec', label: m.convDecimal(), value: `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}` },
-			{ key: 'dms', label: m.convDms(), value: `${toDms(c.lat, 'lat')} ${toDms(c.lon, 'lon')}` }
-		];
-	});
-	const mapLinks = $derived.by(() => {
-		const c = coords;
-		if (!c) return [];
-		const lat = c.lat.toFixed(5);
-		const lon = c.lon.toFixed(5);
-		return [
-			{
-				key: 'osm',
-				label: m.convOpenOsm(),
-				href: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`
-			},
-			{
-				key: 'google',
-				label: m.convOpenGoogle(),
-				href: `https://www.google.com/maps?q=${lat},${lon}`
-			}
-		];
-	});
-
-	// ── Distance and bearing ────────────────────────────────────────────────
-	let fromInput = $state('52.5200, 13.4050');
-	let toInput = $state('48.8566, 2.3522');
-	const from = $derived(parseLatLon(fromInput));
-	const to = $derived(parseLatLon(toInput));
-
-	const distance = $derived(from && to ? distanceKm(from, to) : null);
-	const bearing = $derived(from && to ? bearingBetween(from, to) : null);
-
-	const distanceRows = $derived.by(() => {
-		const km = distance;
-		const brg = bearing;
-		if (km === null || brg === null) return [];
-		return [
-			{ key: 'km', label: m.convKm(), value: `${km.toFixed(1)} km` },
-			{ key: 'nm', label: m.convNm(), value: `${(km / 1.852).toFixed(1)} nm` },
-			{ key: 'mi', label: m.convMi(), value: `${(km / 1.609344).toFixed(1)} mi` },
-			{ key: 'brg', label: m.convBearing(), value: `${brg.toFixed(0)}° ${compassPoint(brg)}` }
-		];
-	});
-
-	// ── Duration ────────────────────────────────────────────────────────────
-	let durationInput = $state('5400');
-
-	/** Seconds from a bare number or a span like "1h 30m 10s" (d, h, m, s or words). */
-	function parseDuration(text: string): number | null {
-		const raw = text.trim();
-		if (!raw) return null;
-		if (/^\d+([.,]\d+)?$/.test(raw)) return Math.round(Number(raw.replace(',', '.')));
-		const units: Record<string, number> = { d: 86_400, h: 3_600, m: 60, s: 1 };
-		let total = 0;
-		let matched = false;
-		for (const match of raw.matchAll(
-			/(\d+(?:[.,]\d+)?)\s*(d|h|m|s|days?|hours?|min(?:utes?)?|sec(?:onds?)?)/gi
-		)) {
-			matched = true;
-			total += Number(match[1].replace(',', '.')) * (units[match[2][0].toLowerCase()] ?? 1);
+	const TOOLS: Record<ToolId, Tool> = {
+		time: {
+			icon: IconClock,
+			label: m.convTimeTitle,
+			title: m.convTimeTitle,
+			text: m.convTimeText,
+			hint: m.convTimeHint,
+			example: '1700000000'
+		},
+		post: {
+			icon: IconPost,
+			label: m.convPostTitle,
+			title: m.convPostTitle,
+			text: m.convPostText,
+			hint: m.convPostHint,
+			// The example of the encyclopedia article about these IDs.
+			example: 'https://x.com/Wikipedia/status/1541815603606036480',
+			short: 'x.com/…/1541815603606036480'
+		},
+		coords: {
+			icon: IconMapPin,
+			label: m.convCoordTitle,
+			title: m.convCoordTitle,
+			text: m.convCoordText,
+			hint: m.convCoordHint,
+			example: '33U UU 89880 19700'
+		},
+		duration: {
+			icon: IconTimer,
+			label: m.convDurationTitle,
+			title: m.convDurationTitle,
+			text: m.convDurationText,
+			hint: m.convDurationHint,
+			example: '36h 30m'
+		},
+		link: {
+			icon: IconLink,
+			label: m.convUrlTitle,
+			title: m.convUrlTitle,
+			text: m.convUrlText,
+			hint: m.convUrlHint,
+			example: 'https://example.org/article?id=7&utm_source=newsletter&fbclid=IwAR0abc',
+			short: 'example.org/…&utm_source=…'
+		},
+		name: {
+			icon: IconEye,
+			label: m.convSpoofTitle,
+			title: m.convSpoofTitle,
+			text: m.convSpoofText,
+			hint: m.convSpoofPlaceholder,
+			// The first letter is a Cyrillic one.
+			example: 'МilitärNews'
 		}
-		return matched ? Math.round(total) : null;
-	}
+	};
 
-	const durationSeconds = $derived(parseDuration(durationInput));
-	const durationRows = $derived.by(() => {
-		const seconds = durationSeconds;
-		if (seconds == null) return [];
-		const hours = Math.floor(seconds / 3600);
-		const minutes = Math.floor((seconds % 3600) / 60);
-		const rest = seconds % 60;
-		const clock = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
-		const days = Math.floor(hours / 24);
-		const spareHours = hours % 24;
-		const long =
-			[
-				days ? `${days} d` : '',
-				spareHours ? `${spareHours} h` : '',
-				minutes ? `${minutes} min` : '',
-				rest ? `${rest} s` : ''
-			]
-				.filter(Boolean)
-				.join(' ') || '0 s';
-		return [
-			{ key: 'clock', label: m.convClock(), value: clock },
-			{ key: 'long', label: m.convLongForm(), value: long }
-		];
+	let tool = $state<ToolId>('time');
+	let text = $state('');
+	/** The second value of a comparison. */
+	let other = $state('');
+	/** The platform of a bare ID, or the moment for the shadows at a place. */
+	let at = $state('');
+	/** Picked by hand: typing does not leave this converter any more. */
+	let fixed = $state(false);
+
+	let now = $state(Date.now());
+	$effect(() => {
+		now = Date.now();
+		const timer = setInterval(() => (now = Date.now()), 1000);
+		return () => clearInterval(timer);
 	});
 
-	// ── Link cleaning ────────────────────────────────────────────────────────
-	const TRACKING =
-		/^(utm_|fbclid$|gclid$|dclid$|msclkid$|igshid$|mc_cid$|mc_eid$|_ga$|yclid$|twclid$|si$)/i;
-	let urlInput = $state('');
-	const cleaned = $derived.by(() => {
-		const raw = urlInput.trim();
-		if (!raw) return null;
+	const typed = $derived(text.trim().length > 0);
+	/** Recognising depends on the day, not on the second. */
+	const today = $derived(Math.floor(now / 60_000) * 60_000);
+	const fitting = $derived(recognise(text, today));
+	const readable = $derived(canRead(tool, text, today));
+	const alternatives = $derived(fitting.filter((id) => id !== tool));
+
+	function open(id: ToolId) {
+		if (id === tool) return;
+		tool = id;
+		other = '';
+		at = '';
+	}
+
+	/** Moves on to the converter that understands the text best. */
+	function follow() {
+		const [best] = recognise(text);
+		if (best && (!fixed || !canRead(tool, text))) open(best);
+	}
+
+	let pause: ReturnType<typeof setTimeout> | undefined;
+	/** Typing has stopped for a moment, so complaining is fair now. */
+	let paused = $state(true);
+	function onInput(event: Event) {
+		clearTimeout(pause);
+		paused = false;
+		if ((event as InputEvent).inputType?.startsWith('insertFrom')) return arrive(text);
+		if (!typed) {
+			fixed = false;
+			other = '';
+			at = '';
+		}
+		pause = setTimeout(() => {
+			if (!fixed) follow();
+			pause = setTimeout(() => (paused = true), 600);
+		}, 300);
+	}
+
+	function clear() {
+		arrive('');
+		fixed = false;
+		field?.focus();
+	}
+
+	/** A whole value at once: pasted, dropped or picked from the examples. */
+	function arrive(value: string) {
+		clearTimeout(pause);
+		text = value.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+		other = '';
+		at = '';
+		follow();
+		paused = true;
+	}
+
+	function pick(id: ToolId) {
+		// A text the new converter cannot read would only be in the way.
+		if (typed && !canRead(id, text)) text = '';
+		open(id);
+		fixed = true;
+	}
+
+	let field = $state<HTMLInputElement>();
+	async function paste() {
 		try {
-			const url = new URL(raw);
-			for (const key of [...url.searchParams.keys()]) {
-				if (TRACKING.test(key)) url.searchParams.delete(key);
-			}
-			return url.toString();
+			arrive(await navigator.clipboard.readText());
 		} catch {
-			return null;
+			toasts.show(m.convPasteFailed(), { tone: 'info' });
+			field?.focus();
 		}
+	}
+	function onWindowPaste(event: ClipboardEvent) {
+		if (isTyping(event.target) || document.querySelector('dialog[open]')) return;
+		const value = event.clipboardData?.getData('text');
+		if (!value?.trim()) return;
+		event.preventDefault();
+		fixed = false;
+		arrive(value);
+	}
+	function onKeydown(event: KeyboardEvent) {
+		const key = pageKey(event);
+		if (key === '/') {
+			event.preventDefault();
+			field?.focus();
+			field?.select();
+		} else if (key && /^[1-6]$/.test(key)) pick(TOOL_IDS[Number(key) - 1]);
+	}
+	$effect(() =>
+		shortcuts.register([
+			{ keys: ['/'], label: m.convShortcutField },
+			{ keys: ['Ctrl', 'V'], label: m.convShortcutPaste },
+			{ keys: ['1', '–', '6'], label: m.convShortcutPick }
+		])
+	);
+
+	// The address is read once and whenever somebody changes it by hand.
+	let loaded = $state(false);
+	function load() {
+		const state = fromHash(window.location.hash);
+		if (state) {
+			({ tool, text, other, at } = state);
+			fixed = true;
+		}
+		loaded = true;
+	}
+	$effect(load);
+	$effect(() => {
+		if (loaded) return keepInHash(toHash({ tool, text, other, at }));
 	});
 
-	// ── Name spoof check ─────────────────────────────────────────────────────
-	let spoofName = $state('');
-	const spoof = $derived(checkName(spoofName));
-	const scriptLabel = (script: Script) =>
-		({
-			latin: m.convScriptLatin(),
-			cyrillic: m.convScriptCyrillic(),
-			greek: m.convScriptGreek(),
-			other: m.convScriptOther()
-		})[script];
+	function copyResult() {
+		const url = new URL(window.location.href);
+		url.hash = toHash({ tool, text, other, at });
+		void copyText(url.href, m.docsLinkCopied(), m.toastCopyFailed());
+	}
+
+	/** What the text turned out to be, in words. */
+	const kind = $derived.by(() => {
+		if (tool === 'time') {
+			const moment = readMoment(text);
+			if (moment?.assumedUtc) return m.convKindDateUtc();
+			const kinds = {
+				seconds: m.convKindSeconds,
+				milliseconds: m.convKindMillis,
+				microseconds: m.convKindMicros,
+				date: m.convKindDate
+			};
+			return kinds[moment?.source ?? 'date']();
+		}
+		if (tool === 'post') {
+			const [post, more] = readPosts(text, today);
+			return post && !more
+				? m.convKindPost({ platform: PLATFORMS[post.platform].label })
+				: m.convKindPostId();
+		}
+		if (tool === 'coords') {
+			return parseMgrs(text)
+				? m.convKindGrid()
+				: coordsInLink(text)
+					? m.convKindMap()
+					: m.convKindCoords();
+		}
+		return { duration: m.convKindDuration, link: m.convKindLink, name: m.convKindName }[tool]();
+	});
+
+	/** The answer of each converter in a few words, so the list shows them all at once. */
+	function glance(id: ToolId): string {
+		if (!typed || (id !== tool && !fitting.includes(id))) return '';
+		if (id === 'time') {
+			const moment = readMoment(text);
+			return moment ? utcStamp(moment.ms).slice(0, -3) : '';
+		}
+		if (id === 'post') {
+			const [post] = readPosts(text, today);
+			return post ? `${PLATFORMS[post.platform].label}, ${formatDateUtc(post.ms)}` : '';
+		}
+		if (id === 'coords') {
+			const place = readPlace(text);
+			return place ? `${place.lat.toFixed(3)}, ${place.lon.toFixed(3)}` : '';
+		}
+		if (id === 'duration') {
+			const seconds = parseDuration(text);
+			return seconds === null ? '' : spanText(seconds, localeState.value, 'short');
+		}
+		return id === 'link' ? (cleanLink(text)?.host ?? '') : skeleton(text);
+	}
+
+	const Icon = $derived(TOOLS[tool].icon);
 </script>
+
+<svelte:window onpaste={onWindowPaste} onkeydown={onKeydown} onhashchange={load} />
 
 {#key localeState.value}
 	<SeoHead title={m.convTitle()} description={m.convLead()} path="/socmed/converters" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-10 pb-16 sm:px-6">
+	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-8 pb-16 sm:px-6 sm:pt-10">
 		<header class="max-w-2xl">
-			<a
-				href="/socmed"
-				class="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent)] hover:underline"
-			>
-				← {m.socmedTitle()}
+			<a href="/socmed" class="back">
+				<IconArrowLeft class="size-4" aria-hidden="true" />
+				{m.socmedTitle()}
 			</a>
-			<div class="mt-4"><ToolLogo id="socmed" /></div>
-			<h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
+			<h1
+				{@attach revealing({ y: 20 })}
+				class="mt-2 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
+			>
 				{m.convTitle()}
 			</h1>
-			<p class="mt-3 text-base leading-relaxed text-[var(--muted)]">{m.convLead()}</p>
+			<p
+				{@attach revealing({ y: 16, delay: 60 })}
+				class="mt-3 text-base leading-relaxed text-[var(--muted)]"
+			>
+				{m.convLead()}
+			</p>
 		</header>
 
-		<div class="mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-			<!-- Timestamp -->
-			<section
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
-				use:reveal={{ y: 16, delay: 0 }}
-				aria-labelledby="conv-time"
-			>
-				<h2
-					id="conv-time"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
-					<IconClock class="size-5 text-[var(--accent)]" aria-hidden="true" />
-					{m.convTimeTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.convTimeText()}</p>
-				<div class="mt-4 flex flex-wrap gap-2">
-					<input
-						bind:value={epoch}
-						inputmode="numeric"
-						class="min-w-0 flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm text-[var(--strong)] transition-colors outline-none focus:border-[var(--accent)]"
-						aria-label={m.convTimeTitle()}
-					/>
+		<div class="mt-6" {@attach revealing({ y: 12, delay: 100 })}>
+			<div class="field">
+				<IconScan class="hidden size-6 shrink-0 text-[var(--accent)] sm:block" aria-hidden="true" />
+				<input
+					bind:this={field}
+					bind:value={text}
+					oninput={onInput}
+					onblur={() => (paused = true)}
+					onkeydown={(event) => {
+						if (event.key !== 'Escape' || !typed) return;
+						event.preventDefault();
+						clear();
+					}}
+					type="text"
+					autocomplete="off"
+					autocapitalize="off"
+					spellcheck="false"
+					enterkeyhint="done"
+					aria-label={m.convField()}
+					aria-describedby="conv-status"
+					placeholder={m.convFieldShort()}
+				/>
+				{#if typed}
 					<button
 						type="button"
-						class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-2.5 text-sm font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						onclick={() => (epoch = String(Math.floor(Date.now() / 1000)))}
+						class="clear"
+						aria-label={m.convClear()}
+						title={m.convClear()}
+						onclick={clear}
 					>
-						{m.convNow()}
+						<IconX class="size-5" aria-hidden="true" />
 					</button>
-				</div>
-				{#if timeRows.length}
-					<dl class="mt-4 grid grid-cols-1 gap-2">
-						{#each timeRows as row (row.key)}
-							<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
-								<dt
-									class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-								>
-									{row.label}
-								</dt>
-								<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
-									{row.value}
-								</dd>
-								<button
-									type="button"
-									class="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--accent)]"
-									aria-label="{m.convCopy()}: {row.label}"
-									onclick={() => copy(row.value, `time-${row.key}`)}
-								>
-									{#if copiedKey === `time-${row.key}`}
-										<IconCheck class="size-4" aria-hidden="true" />
-									{:else}
-										<IconCopy class="size-4" aria-hidden="true" />
-									{/if}
-								</button>
-							</div>
-						{/each}
-					</dl>
 				{:else}
-					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
+					<button type="button" class="paste" onclick={paste}>
+						<IconClipboard class="size-4" aria-hidden="true" />
+						{m.convPaste()}
+					</button>
 				{/if}
-			</section>
+			</div>
 
-			<!-- Coordinates -->
-			<section
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
-				use:reveal={{ y: 16, delay: 40 }}
-				aria-labelledby="conv-coords"
-			>
-				<h2
-					id="conv-coords"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
-					<IconMapPin class="size-5 text-[var(--accent)]" aria-hidden="true" />
-					{m.convCoordTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.convCoordText()}</p>
-				<input
-					bind:value={coordInput}
-					placeholder={m.convCoordHint()}
-					class="mt-4 w-full rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm text-[var(--strong)] transition-colors outline-none placeholder:font-sans placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-					aria-label={m.convCoordTitle()}
-				/>
-				{#if coordRows.length}
-					<dl class="mt-4 grid grid-cols-1 gap-2">
-						{#each coordRows as row (row.key)}
-							<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
-								<dt
-									class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-								>
-									{row.label}
-								</dt>
-								<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
-									{row.value}
-								</dd>
-								<button
-									type="button"
-									class="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--accent)]"
-									aria-label="{m.convCopy()}: {row.label}"
-									onclick={() => copy(row.value, `coord-${row.key}`)}
-								>
-									{#if copiedKey === `coord-${row.key}`}
-										<IconCheck class="size-4" aria-hidden="true" />
-									{:else}
-										<IconCopy class="size-4" aria-hidden="true" />
-									{/if}
-								</button>
-							</div>
-						{/each}
-					</dl>
-					<div class="mt-3 flex flex-wrap gap-2">
-						{#each mapLinks as link (link.key)}
-							<a
-								href={link.href}
-								target="_blank"
-								rel="noopener"
-								class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+			<div class="reading">
+				<p id="conv-status" role="status">
+					{#if typed && readable}
+						{m.convRead({ kind })}
+					{:else if typed && alternatives.length}
+						{m.convNotYet({ tool: TOOLS[tool].label() })}
+					{:else if typed && paused}
+						{m.convUnread()}
+					{/if}
+				</p>
+				{#if !typed}
+					<div class="offers is-examples" role="group" aria-label={m.convTry()}>
+						<span>{m.convTry()}</span>
+						{#each TOOL_IDS as id (id)}
+							{const Mark = $derived(TOOLS[id].icon)}
+							<button
+								type="button"
+								aria-label="{TOOLS[id].label()}: {TOOLS[id].example}"
+								onclick={() => {
+									fixed = false;
+									arrive(TOOLS[id].example);
+								}}
 							>
-								{link.label}
-							</a>
+								<Mark class="size-3.5 shrink-0" aria-hidden="true" />
+								{TOOLS[id].short ?? TOOLS[id].example}
+							</button>
 						{/each}
 					</div>
-				{:else}
-					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
-				{/if}
-			</section>
-
-			<!-- Distance and bearing -->
-			<section
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
-				use:reveal={{ y: 16, delay: 80 }}
-				aria-labelledby="conv-dist"
-			>
-				<h2
-					id="conv-dist"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
-					<IconRuler class="size-5 text-[var(--accent)]" aria-hidden="true" />
-					{m.convDistTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.convDistText()}</p>
-				<div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-					<label class="grid gap-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-						{m.convFrom()}
-						<input
-							bind:value={fromInput}
-							placeholder={m.convCoordHint()}
-							class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm font-normal tracking-normal text-[var(--strong)] normal-case transition-colors outline-none placeholder:font-sans placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-						/>
-					</label>
-					<label class="grid gap-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-						{m.convTo()}
-						<input
-							bind:value={toInput}
-							placeholder={m.convCoordHint()}
-							class="rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm font-normal tracking-normal text-[var(--strong)] normal-case transition-colors outline-none placeholder:font-sans placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-						/>
-					</label>
-				</div>
-				<button
-					type="button"
-					class="swap-btn mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-					onclick={() => {
-						const swap = fromInput;
-						fromInput = toInput;
-						toInput = swap;
-					}}
-				>
-					<IconSwap class="size-3.5" aria-hidden="true" />
-					{m.convSwap()}
-				</button>
-				{#if distanceRows.length}
-					<div class="mt-4 flex items-center gap-4">
-						<svg class="size-11 shrink-0" viewBox="0 0 36 36" aria-hidden="true">
-							<circle class="cmp-track" cx="18" cy="18" r="16" />
-							<g class="cmp-needle" style={`transform: rotate(${bearing ?? 0}deg)`}>
-								<path class="cmp-arrow" d="M18 4 L22.5 21 L18 17.5 L13.5 21 Z" />
-							</g>
-						</svg>
-						<dl class="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
-							{#each distanceRows as row (row.key)}
-								<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
-									<dt
-										class="w-24 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-									>
-										{row.label}
-									</dt>
-									<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
-										{row.value}
-									</dd>
-								</div>
-							{/each}
-						</dl>
+				{:else if alternatives.length}
+					<div class="offers" role="group" aria-label={m.convAlso()}>
+						<span>{m.convAlso()}</span>
+						{#each alternatives as id (id)}
+							{const Mark = $derived(TOOLS[id].icon)}
+							<button type="button" onclick={() => pick(id)}>
+								<Mark class="size-3.5" aria-hidden="true" />
+								{TOOLS[id].label()}
+							</button>
+						{/each}
 					</div>
-				{:else}
-					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
 				{/if}
-			</section>
+			</div>
+		</div>
 
-			<!-- Duration -->
-			<section
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
-				use:reveal={{ y: 16, delay: 120 }}
-				aria-labelledby="conv-duration"
-			>
-				<h2
-					id="conv-duration"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
-					<IconTimer class="size-5 text-[var(--accent)]" aria-hidden="true" />
-					{m.convDurationTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.convDurationText()}</p>
-				<input
-					bind:value={durationInput}
-					placeholder={m.convDurationHint()}
-					class="mt-4 w-full rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm text-[var(--strong)] transition-colors outline-none placeholder:font-sans placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-					aria-label={m.convDurationTitle()}
+		<div class="bench">
+			<nav class="rail" aria-label={m.convPick()}>
+				{#each TOOL_IDS as id, index (id)}
+					{const Mark = $derived(TOOLS[id].icon)}
+					{const answer = $derived(glance(id))}
+					<button
+						type="button"
+						class={[tool === id && 'is-open', answer && 'has-answer']}
+						aria-pressed={tool === id}
+						onclick={() => pick(id)}
+					>
+						<Mark class="size-5 shrink-0" aria-hidden="true" />
+						<span class="min-w-0 flex-1">
+							<strong>{TOOLS[id].label()}</strong>
+							<small>{answer || TOOLS[id].hint()}</small>
+						</span>
+						<kbd aria-hidden="true">{index + 1}</kbd>
+					</button>
+				{/each}
+			</nav>
+			<div class="picker">
+				<FilterChips
+					label={m.convPick()}
+					value={tool}
+					options={TOOL_IDS.map((id) => ({
+						id,
+						label: TOOLS[id].label(),
+						icon: TOOLS[id].icon
+					}))}
+					onpick={pick}
 				/>
-				{#if durationRows.length}
-					<dl class="mt-4 grid grid-cols-1 gap-2">
-						{#each durationRows as row (row.key)}
-							<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
-								<dt
-									class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-								>
-									{row.label}
-								</dt>
-								<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
-									{row.value}
-								</dd>
+			</div>
+
+			<section class="panel" aria-labelledby="conv-panel">
+				{#key tool}
+					<div class="page-in">
+						<header>
+							<h2 id="conv-panel">
+								<Icon class="size-5 text-[var(--accent)]" aria-hidden="true" />
+								{TOOLS[tool].title()}
+							</h2>
+							{#if typed && readable}
 								<button
 									type="button"
-									class="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--accent)]"
-									aria-label="{m.convCopy()}: {row.label}"
-									onclick={() => copy(row.value, `dur-${row.key}`)}
+									class="share"
+									title={m.convCopyResultNote()}
+									aria-label={m.convCopyResult()}
+									onclick={copyResult}
 								>
-									{#if copiedKey === `dur-${row.key}`}
-										<IconCheck class="size-4" aria-hidden="true" />
-									{:else}
-										<IconCopy class="size-4" aria-hidden="true" />
-									{/if}
+									<IconShare class="size-4" aria-hidden="true" />
 								</button>
-							</div>
-						{/each}
-					</dl>
-				{:else}
-					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
-				{/if}
-			</section>
-
-			<!-- Link cleaning -->
-			<section
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
-				use:reveal={{ y: 16, delay: 160 }}
-				aria-labelledby="conv-url"
-			>
-				<h2
-					id="conv-url"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
-					<IconLink class="size-5 text-[var(--accent)]" aria-hidden="true" />
-					{m.convUrlTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.convUrlText()}</p>
-				<input
-					bind:value={urlInput}
-					placeholder={m.convUrlHint()}
-					inputmode="url"
-					class="mt-4 w-full rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm text-[var(--strong)] transition-colors outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-					aria-label={m.convUrlTitle()}
-				/>
-				{#if cleaned}
-					<div class="mt-4 flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
-						<dt class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
-							{m.convCleaned()}
-						</dt>
-						<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
-							{cleaned}
-						</dd>
-						<button
-							type="button"
-							class="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--card)] hover:text-[var(--accent)]"
-							aria-label="{m.convCopy()}: {m.convCleaned()}"
-							onclick={() => copy(cleaned ?? '', 'url')}
-						>
-							{#if copiedKey === 'url'}
-								<IconCheck class="size-4" aria-hidden="true" />
-							{:else}
-								<IconCopy class="size-4" aria-hidden="true" />
 							{/if}
-						</button>
+						</header>
+						<p class="about">{TOOLS[tool].text()}</p>
+						<div class="body">
+							{#if tool === 'time'}
+								<TimePanel bind:text bind:other {now} />
+							{:else if tool === 'post'}
+								<PostPanel bind:text bind:other bind:at now={today} />
+							{:else if tool === 'coords'}
+								<PlacePanel bind:text bind:other bind:at now={today} />
+							{:else if tool === 'duration'}
+								<DurationPanel {text} {now} />
+							{:else if tool === 'link'}
+								<LinkPanel {text} />
+							{:else}
+								<NamePanel {text} bind:other />
+							{/if}
+							{#if !readable && tool !== 'time'}
+								<button
+									type="button"
+									class="example"
+									onclick={() => {
+										arrive(TOOLS[tool].example);
+										fixed = true;
+									}}
+								>
+									<small>{m.convTry()}</small>
+									<code>{TOOLS[tool].example}</code>
+								</button>
+							{/if}
+						</div>
 					</div>
-				{:else if urlInput.trim()}
-					<p class="mt-4 text-sm font-semibold text-[var(--muted)]">{m.convInvalid()}</p>
-				{/if}
-			</section>
-
-			<!-- Name spoof check -->
-			<section
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6"
-				use:reveal={{ y: 16, delay: 160 }}
-				aria-labelledby="conv-spoof"
-			>
-				<h2
-					id="conv-spoof"
-					class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]"
-				>
-					<IconEye class="size-5 text-[var(--accent)]" aria-hidden="true" />
-					{m.convSpoofTitle()}
-				</h2>
-				<p class="mt-1 text-sm text-[var(--muted)]">{m.convSpoofText()}</p>
-				<input
-					bind:value={spoofName}
-					class="mt-4 w-full rounded-xl border border-[var(--line)] bg-[var(--bg-2)] px-3 py-2.5 font-mono text-sm text-[var(--strong)] transition-colors outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-					placeholder={m.convSpoofPlaceholder()}
-					aria-label={m.convSpoofPlaceholder()}
-				/>
-				{#if spoofName.trim()}
-					<dl class="mt-4 grid grid-cols-1 gap-2">
-						<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
-							<dt
-								class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-							>
-								{m.convSpoofSkeleton()}
-							</dt>
-							<dd class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--strong)]">
-								{spoof.skeleton}
-							</dd>
-						</div>
-						<div class="flex items-center gap-2 rounded-xl bg-[var(--bg-2)]/60 px-3 py-2">
-							<dt
-								class="w-20 shrink-0 text-xs font-bold tracking-wide text-[var(--muted)] uppercase"
-							>
-								{m.convSpoofScripts()}
-							</dt>
-							<dd class="min-w-0 flex-1 text-sm text-[var(--strong)]">
-								{spoof.scripts.map(scriptLabel).join(' · ') || '–'}
-							</dd>
-						</div>
-					</dl>
-					{#if spoof.mixed}
-						<p
-							class="mt-2 rounded-xl border border-[var(--line)] px-3 py-2 text-sm font-semibold text-[var(--strong)]"
-						>
-							⚠ {m.convSpoofMixed()}
-						</p>
-					{/if}
-					{#if spoof.invisible.length}
-						<p
-							class="mt-2 rounded-xl border border-[var(--line)] px-3 py-2 text-sm font-semibold text-[var(--strong)]"
-						>
-							⚠ {m.convSpoofInvisible({ chars: spoof.invisible.join(', ') })}
-						</p>
-					{/if}
-					{#if !spoof.mixed && !spoof.invisible.length}
-						<p class="mt-2 text-sm text-[var(--muted)]">{m.convSpoofClean()}</p>
-					{/if}
-				{/if}
+				{/key}
 			</section>
 		</div>
 	</main>
 {/key}
 
 <style>
-	.swap-btn :global(svg) {
-		transition: transform 260ms cubic-bezier(0.2, 1.4, 0.3, 1);
+	.back {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--accent);
 	}
-	.swap-btn:active :global(svg) {
-		transform: rotate(180deg);
+	.back:hover {
+		text-decoration: underline;
 	}
-	.cmp-track {
-		fill: none;
-		stroke: var(--line);
-		stroke-width: 1.5;
+	.field {
+		display: flex;
+		min-height: 4rem;
+		align-items: center;
+		gap: 0.75rem;
+		border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+		border-radius: 1.25rem;
+		background: var(--card);
+		padding-inline: 1rem 0.55rem;
+		transition:
+			border-color 150ms ease,
+			box-shadow 150ms ease;
 	}
-	.cmp-arrow {
-		fill: var(--accent);
+	.field:focus-within {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 5px var(--ring);
 	}
-	.cmp-needle {
-		transform-box: view-box;
-		transform-origin: 18px 18px;
-		transition: transform 420ms cubic-bezier(0.2, 1.4, 0.3, 1);
+	.field input {
+		min-width: 0;
+		flex: 1;
+		align-self: stretch;
+		background: transparent;
+		font-size: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
+		font-weight: 600;
+		color: var(--strong);
+		outline: none;
+		text-overflow: ellipsis;
+	}
+	.field input::placeholder {
+		font-weight: 500;
+		color: var(--muted);
+		opacity: 1;
+	}
+	.paste,
+	.clear {
+		display: inline-flex;
+		min-height: 2.875rem;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		border-radius: 0.9rem;
+		font-size: 0.95rem;
+		font-weight: 700;
+		transition:
+			background-color 150ms ease,
+			filter 150ms ease,
+			transform 150ms ease;
+	}
+	.paste {
+		background: var(--accent);
+		padding-inline: 1.1rem;
+		color: var(--accent-ink);
+	}
+	.paste:hover {
+		filter: brightness(1.08);
+	}
+	.paste:active {
+		transform: scale(0.97);
+	}
+	.clear {
+		width: 2.875rem;
+		color: var(--muted);
+	}
+	.clear:hover {
+		background: var(--bg-2);
+		color: var(--strong);
+	}
+	.reading {
+		display: flex;
+		min-height: 2.75rem;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 1rem;
+		margin-top: 0.5rem;
+		padding-inline: 0.25rem;
+	}
+	.reading p {
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--strong);
+	}
+	.reading p:empty {
+		display: none;
+	}
+	.offers {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.1rem 0.25rem;
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	.offers span {
+		margin-right: 0.25rem;
+	}
+	.offers button {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.35rem;
+		border-radius: 0.6rem;
+		padding-inline: 0.55rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.offers button:hover {
+		text-decoration: underline;
+	}
+	/* One line that scrolls, so the examples do not push the converter off a phone. */
+	.is-examples {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		margin-inline: -1rem;
+		padding-inline: 1rem;
+		scrollbar-width: none;
+	}
+	.is-examples > * {
+		flex: none;
+		white-space: nowrap;
+	}
+	.bench {
+		display: grid;
+		gap: 1rem;
+		margin-top: 1rem;
+	}
+	.rail {
+		display: none;
+	}
+	.picker {
+		min-width: 0;
+	}
+	.panel {
+		min-width: 0;
+		border: 1px solid var(--line);
+		border-radius: 1.35rem;
+		background: var(--card);
+		padding: 1.15rem;
+	}
+	.panel header {
+		display: flex;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: 1.25rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--strong);
+	}
+	.share {
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		flex: none;
+		place-items: center;
+		border: 1px solid var(--line);
+		border-radius: 50%;
+		color: var(--strong);
+		transition: border-color 150ms ease;
+	}
+	.share:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.about {
+		max-width: 42rem;
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+	.body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
+		margin-top: 1.25rem;
+	}
+	.example {
+		display: grid;
+		gap: 0.25rem;
+		border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
+		border-radius: 1rem;
+		padding: 0.85rem 1rem;
+		text-align: left;
+		transition: background-color 150ms ease;
+	}
+	.example:hover {
+		background: var(--accent-soft);
+	}
+	.example small {
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.example code {
+		background: none;
+		padding: 0;
+		font-size: 1rem;
+		color: var(--strong);
+		overflow-wrap: anywhere;
+	}
+	@media (min-width: 48rem) {
+		.is-examples {
+			flex-wrap: wrap;
+			margin-inline: 0;
+			padding-inline: 0;
+		}
+	}
+	@media (min-width: 64rem) {
+		.bench {
+			grid-template-columns: 18.5rem minmax(0, 1fr);
+			align-items: start;
+			gap: 1.5rem;
+		}
+		.picker {
+			display: none;
+		}
+		.panel {
+			padding: 1.6rem;
+		}
+		.rail {
+			position: sticky;
+			top: calc(var(--site-header) + 1rem);
+			display: grid;
+			gap: 0.3rem;
+		}
+		.rail button {
+			display: flex;
+			min-height: 3.75rem;
+			align-items: center;
+			gap: 0.8rem;
+			border: 1px solid transparent;
+			border-radius: 1rem;
+			padding: 0.5rem 0.9rem;
+			text-align: left;
+			color: var(--muted);
+			transition:
+				background-color 150ms ease,
+				border-color 150ms ease;
+		}
+		.rail button:hover {
+			background: var(--accent-soft);
+		}
+		.rail strong {
+			display: block;
+			font-size: 0.95rem;
+			color: var(--strong);
+		}
+		.rail small {
+			display: block;
+			overflow: hidden;
+			font-size: 0.8rem;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			color: var(--muted);
+		}
+		.rail .has-answer small {
+			font-weight: 700;
+			color: var(--accent);
+		}
+		.rail .is-open {
+			border-color: var(--accent);
+			background: var(--card);
+			color: var(--accent);
+		}
+		kbd {
+			border: 1px solid var(--line);
+			border-radius: 0.4rem;
+			padding: 0 0.4rem;
+			font-family: inherit;
+			font-size: 0.75rem;
+			font-weight: 700;
+			opacity: 0;
+			transition: opacity 150ms ease;
+		}
+		.rail button:hover kbd,
+		.rail button:focus-visible kbd {
+			opacity: 1;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.page-in {
+			animation: in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+		}
+	}
+	@keyframes in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.cmp-needle {
+		.field,
+		.paste,
+		.clear,
+		.rail button {
 			transition: none;
+		}
+		.paste:active {
+			transform: none;
 		}
 	}
 </style>

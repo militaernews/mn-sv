@@ -1,6 +1,6 @@
 /** Coordinate parsing and geodesy used by the converters page. */
 import { describe, expect, test } from 'bun:test';
-import { bearingDeg, compassPoint, distanceKm, parseLatLon, toDms } from '#lib/coords.js';
+import { bearingDeg, compassPoint, distanceKm, parseLatLon, toDdm, toDms } from '#lib/coords.js';
 
 const berlin = { lat: 52.52, lon: 13.405 };
 const paris = { lat: 48.8566, lon: 2.3522 };
@@ -69,6 +69,14 @@ describe('toDms', () => {
 	});
 });
 
+describe('toDdm', () => {
+	test('writes degrees and decimal minutes', () => {
+		expect(toDdm(52.52, 'lat')).toBe('52° 31.200′ N');
+		expect(toDdm(-151.21, 'lon')).toBe('151° 12.600′ W');
+		expect(toDdm(10.9999999, 'lat')).toBe('11° 0.000′ N');
+	});
+});
+
 describe('distanceKm', () => {
 	test('matches known great-circle distances', () => {
 		expect(distanceKm(berlin, paris)).toBeCloseTo(877.5, 0);
@@ -110,5 +118,11 @@ describe('compassPoint', () => {
 		expect(compassPoint(180)).toBe('S');
 		// Wraps back to north instead of falling off the list.
 		expect(compassPoint(350)).toBe('N');
+	});
+
+	test('names the winds in the language of the reader', () => {
+		expect(compassPoint(67.5, 'de')).toBe('ONO');
+		expect(compassPoint(247, 'de')).toBe('WSW');
+		expect(compassPoint(225, 'uk')).toBe('ПдЗх');
 	});
 });
