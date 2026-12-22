@@ -3303,10 +3303,12 @@
 	"geoLinkBad": "This link is damaged, so your last map is open.",
 	"settingsKeptLitfass": "Advert you are writing",
 	"litfassParts": "Parts of the form",
-	"inviteExpires": "Valid until",
-	"inviteUsed": "This invite was already redeemed, revoked or has expired.",
-	"giftDone": "Gift activated. Taking you to your profile …",
-	"giftSignIn": "Sign in to redeem this gift. Taking you to the login …",
-	"giftError": "Code invalid or already redeemed.",
-	"giftActiveUntil": "active until {date}"
+	"geoAiWhen": "When it was taken, estimated",
+	"geoAiText": "Text in the photo",
+	"webappSigning": "Signing you in",
+	"webappSigned": "You are signed in",
+	"webappOutside": "This page opens inside Telegram",
+	"webappOutsideHelp": "The bot opens it and signs you in with your Telegram account. In a browser you sign in yourself.",
+	"activateFailed": "This activation link does not work",
+	"activateFailedHelp": "Look at your profile first: a paid pass usually shows up there by itself. If it does not, send us the message with the link."
 }

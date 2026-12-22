@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { providerOfKey } from '#lib/ai/providers.js';
-import { giftCodeIn, giftProblem } from '#lib/gift.js';
+import { botGiftLink, giftCodeIn, giftProblem } from '#lib/gift.js';
 import { endsIn, nextSteps, passShare, type AccountState } from '#lib/profile/steps.js';
 
 const now = Date.UTC(2026, 11, 22, 12);
@@ -54,6 +54,13 @@ describe('gift codes', () => {
 	test('refuses what the server would refuse', () => {
 		for (const text of ['', 'abc', 'two words', 'a'.repeat(65), 'https://example.org/'])
 			expect(giftCodeIn(text)).toBeNull();
+	});
+
+	test('leads to the bot unless Telegram would cut the code off', () => {
+		expect(botGiftLink('WINTER-26')).toBe('https://t.me/MilitaerBot?start=gift_WINTER-26');
+		expect(botGiftLink('a'.repeat(59))).toEndWith('a');
+		expect(botGiftLink('a'.repeat(60))).toBeNull();
+		expect(botGiftLink('two words')).toBeNull();
 	});
 
 	test('names the reason for every answer', () => {

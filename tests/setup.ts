@@ -51,7 +51,8 @@ for (const name of [
 	'repeat',
 	'file-text',
 	'shield',
-	'gift'
+	'gift',
+	'key-round'
 ]) {
 	mock.module(`~icons/lucide/${name}`, () => ({ default: () => null }));
 }

@@ -1,5 +1,6 @@
 /** The page somebody wanted to open when the site asked them to sign in. */
 import IconGift from '~icons/lucide/gift';
+import IconKey from '~icons/lucide/key-round';
 import { m } from '../paraglide/messages.js';
 import { projectForPath, type Lang } from '../projects.js';
 import { isUnder, SITE_PAGES, type NavIcon } from '../sitePages.js';
@@ -28,6 +29,7 @@ export function targetOf(next: string, lang: Lang): Target | null {
 	const path = next.split(/[?#]/)[0].replace(/(.)\/+$/, '$1');
 	if (path === '/') return null;
 	if (isUnder(path, '/gift')) return { name: m.giftTitle(), icon: IconGift, needsPass: false };
+	if (isUnder(path, '/invite')) return { name: m.inviteTitle(), icon: IconKey, needsPass: false };
 
 	const locked = needsPass(path);
 	const [page] = SITE_PAGES.filter((item) => item.href !== '/' && isUnder(path, item.href)).sort(

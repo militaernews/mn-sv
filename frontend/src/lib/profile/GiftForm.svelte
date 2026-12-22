@@ -1,10 +1,13 @@
 <script lang="ts">
-	/** Takes a gift code or the whole link and says what it brought, or why it did not work. */
-	import { refreshAll } from '$app/navigation';
+	/** Takes a gift code or the whole link and says what it brought, or why it did not work. An
+	 *  invite pasted here leads to its page: inside Telegram there is no address bar for it. */
+	import { goto, refreshAll } from '$app/navigation';
 	import IconCheck from '~icons/lucide/check';
 	import IconGift from '~icons/lucide/gift';
+	import IconInfo from '~icons/lucide/info';
 	import IconLoader from '~icons/lucide/loader-circle';
 	import IconWarning from '~icons/lucide/triangle-alert';
+	import { inviteInLink } from '#lib/arrival/invite.js';
 	import { formatDate } from '#lib/date.js';
 	import { GIFT_PROBLEMS, giftCodeIn, redeemGift, type Gift, type GiftProblem } from '#lib/gift.js';
 	import { formatDuration } from '#lib/limits.js';
@@ -12,6 +15,13 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { PRIMARY } from './buttons.js';
 	import Pane from './Pane.svelte';
+
+	/** The running pass and its end in milliseconds. */
+	let { plan, exp }: { plan: string; exp: number } = $props();
+	/** What a Pro gift would turn into Pro. */
+	const replaced = $derived(
+		{ max: m.planMax, editor: m.profileRoleEditor }[plan as 'max' | 'editor']
+	);
 
 	let field = $state<HTMLInputElement>();
 	let typed = $state('');
@@ -23,6 +33,11 @@
 		event.preventDefault();
 		if (busy) return;
 		gift = problem = null;
+		const invite = inviteInLink(typed);
+		if (invite) {
+			await goto(`/invite/${invite}`);
+			return;
+		}
 		const code = giftCodeIn(typed);
 		if (!code) {
 			problem = 'invalid';
@@ -90,6 +105,11 @@
 						{GIFT_PROBLEMS[problem].help()}
 					</span>
 				</p>
+			{:else if replaced && typed.trim()}
+				<p class="answer is-hint">
+					<IconInfo class="size-5" aria-hidden="true" />
+					{m.giftReplaces({ plan: replaced(), date: formatDate(exp) })}
+				</p>
 			{/if}
 		</div>
 	</form>
@@ -133,7 +153,8 @@
 		margin-top: 0.75rem;
 		font-size: 0.875rem;
 	}
-	.is-good {
+	.is-good,
+	.is-hint {
 		--tone: var(--accent);
 	}
 	.answer :global(svg) {

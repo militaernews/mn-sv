@@ -45,6 +45,13 @@ export function giftCodeIn(text: string): string | null {
 	return CODE.test(code) ? code : null;
 }
 
+/** The bot's own way to a gift: it opens the page inside Telegram, where it is clear who is
+ *  there. Telegram passes on at most 64 characters, so not every code fits. */
+export function botGiftLink(code: string): string | null {
+	const start = `gift_${code}`;
+	return CODE.test(code) && start.length <= 64 ? `https://t.me/MilitaerBot?start=${start}` : null;
+}
+
 const STATUS: Record<number, GiftProblem> = { 400: 'invalid', 401: 'signin', 429: 'busy' };
 
 /** Why a code was refused, from the server's answer. */

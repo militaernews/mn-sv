@@ -3303,10 +3303,12 @@
 	"geoLinkBad": "Dieser Link ist beschädigt, deshalb ist deine letzte Karte offen.",
 	"settingsKeptLitfass": "Anzeige, an der du schreibst",
 	"litfassParts": "Teile des Formulars",
-	"inviteExpires": "Gültig bis",
-	"inviteUsed": "Diese Einladung wurde bereits eingelöst, widerrufen oder ist abgelaufen.",
-	"giftDone": "Geschenk aktiviert. Weiter zu deinem Profil …",
-	"giftSignIn": "Melde dich an, um das Geschenk einzulösen. Weiter zur Anmeldung …",
-	"giftError": "Code ungültig oder bereits eingelöst.",
-	"giftActiveUntil": "aktiv bis {date}"
+	"geoAiWhen": "Aufnahmezeit, geschätzt",
+	"geoAiText": "Text im Foto",
+	"webappSigning": "Du wirst angemeldet",
+	"webappSigned": "Du bist angemeldet",
+	"webappOutside": "Diese Seite öffnet sich in Telegram",
+	"webappOutsideHelp": "Der Bot öffnet sie und meldet dich mit deinem Telegram-Konto an. Im Browser meldest du dich selbst an.",
+	"activateFailed": "Dieser Aktivierungslink funktioniert nicht",
+	"activateFailedHelp": "Schau zuerst in dein Profil: Ein bezahlter Pass erscheint dort normalerweise von selbst. Wenn nicht, schick uns die Nachricht mit dem Link."
 }
