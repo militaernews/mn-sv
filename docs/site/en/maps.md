@@ -1,61 +1,74 @@
 ---
 title: Geo
-description: Draw situation maps and download them as pictures
+description: Draw situation maps, find out where photos were taken and download finished pictures
 section: tools
 order: 3
 icon: map
 app: /geo
 ---
 
-With the map tool you mark places, measure distances and areas and download the map as a finished picture in the style of the MilitärNews channels. It also has tools for geolocating photos.
+With the map tool you mark places, draw lines and areas and download the map as a finished picture in the style of the MilitärNews channels. It also helps you find out where and when a photo was taken.
 
 ## Creating a situation map
 
 1. Open [Geo](/geo).
-2. In the sidebar, choose the built-in **Leaflet** map.
-3. Tap **Marker**, then tap the map to place a point.
-4. Give the point a headline and a colour in the dialog.
-5. Show the legend with **Legend**.
+2. Search for a place at the top of the map, or start with one of the examples.
+3. Choose **Point**, **Line**, **Arrow**, **Area** or **Circle** and tap the map. A double click or **Enter** ends a line or an area.
+4. Tap what you drew to give it a name, a colour and a symbol, for example for a bridge, a radar or a fire. Points and corners can be dragged.
+5. Open **Picture**, choose a shape such as **Wide** or **Story** and add a title. In the legend, say what each symbol stands for.
 6. Tap **Export PNG** to download the map as a picture.
 
-Then send the picture with your post like any other photo.
+Then send the picture with your post like any other photo. **Copy** puts it on the clipboard instead, and **Flight as video** makes a short clip in which the camera comes down to the place before the drawing appears.
 
 > [!NOTE]
-> Your points are saved in your browser. You will not see them on another device.
+> Your maps are saved in your browser. You will not see them on another device, unless you send yourself the link from **Copy link**: it contains the whole map.
+
+## Coordinates
+
+The search field also takes coordinates and links, and it does not matter how they are written: `48.5953, 38.0003`, `48°35'43"N 38°0'1"E`, `37U DP 2628 8295` or a link from Google Maps. A tap on the coordinates at the bottom of the map changes their notation.
+
+With **Paste a list** you add many places at once, one per line. Files with GeoJSON can be opened there too, or dropped onto the map.
 
 ## Checking points off
 
-While searching for a location you can mark points as **checked**. **Unchecked** shows only the points still open.
+While searching for a location you can mark points as **checked**. **Open** then shows only the points still left.
 
 ## Measuring
 
-**Measurement** measures distances and areas right on the map.
+Lines and areas show their length and size on the map, circles their radius. **Show the size** turns that off.
 
-## Geolocation
+## Layers
 
-The tools under **Geolocalize** help you find where a photo was taken:
+Under **Layers** you choose the base map: **Dark**, **Streets**, **Satellite** or **Terrain**, and with **Relief in 3D** you can tilt it and look across the ground. You can also add current data:
 
-- **Infrastructure search:** find buildings and facilities in an area.
-- **Sun and shadows:** work out matching times from an object's height, its shadow length and the date.
-- **Picture overlay:** lay a photo semi-transparently over the map.
-- **Street View and 3D view:** check the place from ground level.
+- **Heat seen from space:** fires and explosions detected by NASA satellites
+- **Military aircraft:** those that send their position, worldwide
+- **Satellite picture of a day:** smoke, clouds and snow, for every day
+- **Sea marks:** buoys, lights and harbours
+
+**Maps by others** opens situation maps from other providers next to your own, at the same place where that is possible. You can add your own addresses to the list. **This place in other maps** opens the selected point in Google Maps, Street View, Copernicus and others.
+
+## Finding out where a photo was taken
+
+The tools under **Locate** help you prove a place:
+
+- **Compare a photo:** the photo opens next to the map. Tap the same thing in both, and it gets the same number. **Save proof picture** puts photo and map into one picture, with the coordinates.
+- **Sun and shadows:** shows where the sun stood on a day and how long shadows were. If you measure a shadow on the map, you get the matching times.
+- **Search for landmarks:** finds, for example, every water tower near a church in the visible part of the map.
+- **Ask an AI:** suggests places, see below.
+
+A photo stays in your browser. Only **Ask an AI** sends it to the provider you chose.
 
 ## AI geolocation
 
-The **AI** tab of the geolocation panel reads a frame of footage - a photo or a single frame of a video - and suggests where it could have been taken.
+The AI looks at a photo or at one frame of a video and suggests where it could have been taken.
 
-1. Link a key of an AI provider in your [profile](/profile): OpenRouter, Anthropic, Google AI Studio or OpenAI. The key is stored encrypted on the server, is never shown again, and only your own analyses use it.
-2. Open [Geo](/geo) and choose **AI geolocate** in the sidebar, or the **AI** tab of the panel.
-3. Pick an image or a video, scrub to the frame you want and press **Use this frame**.
-4. Optionally add known context - the event, a claimed region, the date.
-5. Press **Geolocate with AI**.
+1. Add a key of an AI provider in your [profile](/profile): OpenRouter, Anthropic, Google AI Studio or OpenAI. The key is stored encrypted on the server, is never shown again, and only your own questions use it.
+2. In [Geo](/geo), open **Locate** and then **Ask an AI**.
+3. Choose a photo or a video. For a video, pick the frame you want.
+4. If you like, write down what you know already, such as the event, the claimed region or the date.
+5. Tap **Where was this taken?**
 
-The answer lists candidate places with coordinates and confidence, the clues they rest on (signs, architecture, terrain, vehicles, text in the frame), an estimate of the time of day, and next checks. **Show on map** drops a candidate onto the map; **Copy report** copies a proof block with coordinates, evidence and caveats.
+The answer lists possible places with coordinates and confidence, the clues they rest on, an estimate of the time of day, what speaks against it and what to check next. A tap on a place shows it on the map, and **Copy report** copies everything as text.
 
-The model is a starting point, not proof: it can be confidently wrong. Verify every coordinate against the imagery before you publish it.
-
-## More maps and data sources
-
-- The sidebar switches to embedded situation maps from other providers, such as Deepstatemap or OpenInfraMap, grouped by topics like troop positions, events and infrastructure.
-- **Add Map** embeds another map by its URL.
-- **Layers** adds extra data on top of the built-in map, such as fire detections from satellite data or vessel positions.
+An AI is often wrong and still sounds sure. Compare the photo with the map before you publish a place.

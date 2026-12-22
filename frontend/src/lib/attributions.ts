@@ -19,6 +19,8 @@ const ISC = 'https://opensource.org/license/isc-license';
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 const LGPL = 'https://www.gnu.org/licenses/lgpl-3.0.html';
 const CCBY = 'https://creativecommons.org/licenses/by/4.0/';
+const CCBYSA = 'https://creativecommons.org/licenses/by-sa/3.0/';
+const ODBL = 'https://opendatacommons.org/licenses/odbl/1-0/';
 
 export const ATTRIBUTIONS: Attribution[] = [
 	// ── Frameworks and build tools ────────────────────────────────────────────
@@ -92,16 +94,7 @@ export const ATTRIBUTIONS: Attribution[] = [
 		url: 'https://maplibre.org',
 		license: 'BSD-3-Clause',
 		licenseUrl: BSD3,
-		note: 'Vector maps in geo.',
-		group: 'libraries',
-		integrated: true
-	},
-	{
-		name: 'Leaflet / sveaflet',
-		url: 'https://leafletjs.com',
-		license: 'BSD-2-Clause',
-		licenseUrl: 'https://opensource.org/license/bsd-2-clause',
-		note: 'Raster map layer in geo (sveaflet is MIT).',
+		note: 'The maps in geo and on the source map.',
 		group: 'libraries',
 		integrated: true
 	},
@@ -111,24 +104,6 @@ export const ATTRIBUTIONS: Attribution[] = [
 		license: 'ISC',
 		licenseUrl: ISC,
 		note: 'Scales and time axes in chart.',
-		group: 'libraries',
-		integrated: true
-	},
-	{
-		name: 'SveltePlot / LayerChart / Svelte UX',
-		url: 'https://svelteplot.dev',
-		license: 'ISC / MIT',
-		licenseUrl: ISC,
-		note: 'Chart primitives (SveltePlot ISC; LayerChart and Svelte UX MIT).',
-		group: 'libraries',
-		integrated: true
-	},
-	{
-		name: 'html2canvas-pro',
-		url: 'https://github.com/niklasvh/html2canvas',
-		license: 'MIT',
-		licenseUrl: MIT,
-		note: 'Map and chart image exports.',
 		group: 'libraries',
 		integrated: true
 	},
@@ -384,8 +359,52 @@ export const ATTRIBUTIONS: Attribution[] = [
 		name: 'OpenStreetMap contributors',
 		url: 'https://www.openstreetmap.org/copyright',
 		license: 'ODbL 1.0',
-		licenseUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+		licenseUrl: ODBL,
 		note: 'Base maps, boundaries, localities, energy infrastructure and fabs.',
+		group: 'data',
+		integrated: true
+	},
+	{
+		name: 'OpenFreeMap and OpenMapTiles',
+		url: 'https://openfreemap.org',
+		license: 'MIT / CC BY 4.0',
+		licenseUrl: CCBY,
+		note: 'Vector tiles of the base maps in geo, made from OpenStreetMap data.',
+		group: 'data',
+		integrated: true
+	},
+	{
+		name: 'Photon by komoot',
+		url: 'https://photon.komoot.io',
+		license: 'Apache-2.0',
+		licenseUrl: APACHE,
+		note: 'Search for places in geo, on OpenStreetMap data.',
+		group: 'data',
+		integrated: true
+	},
+	{
+		name: 'Overpass API (private.coffee, OpenStreetMap France)',
+		url: 'https://wiki.openstreetmap.org/wiki/Overpass_API',
+		license: 'ODbL 1.0',
+		licenseUrl: ODBL,
+		note: 'Search for landmarks around a place in geo.',
+		group: 'data',
+		integrated: true
+	},
+	{
+		name: 'OpenSeaMap',
+		url: 'https://www.openseamap.org',
+		license: 'CC BY-SA 2.0',
+		licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+		note: 'Buoys, lights and harbours in geo.',
+		group: 'data',
+		integrated: true
+	},
+	{
+		name: 'Tilezen terrain tiles',
+		url: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
+		license: 'Provider credits',
+		note: 'Relief in geo, from SRTM, GMTED2010, ETOPO1, EU-DEM and other elevation models.',
 		group: 'data',
 		integrated: true
 	},
@@ -393,7 +412,7 @@ export const ATTRIBUTIONS: Attribution[] = [
 		name: 'adsb.lol',
 		url: 'https://adsb.lol',
 		license: 'ODbL 1.0',
-		licenseUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+		licenseUrl: ODBL,
 		note: 'Live aircraft positions from a community ADS-B network.',
 		group: 'data',
 		integrated: true
@@ -434,19 +453,36 @@ export const ATTRIBUTIONS: Attribution[] = [
 		integrated: false
 	},
 	{
+		name: 'Esri World Imagery',
+		url: 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9',
+		license: 'Provider credits',
+		note: 'Satellite map in geo. Sources: Esri, Maxar, Earthstar Geographics and the GIS User Community.',
+		group: 'imagery',
+		integrated: true
+	},
+	{
+		name: 'OpenTopoMap',
+		url: 'https://opentopomap.org',
+		license: 'CC BY-SA 3.0',
+		licenseUrl: CCBYSA,
+		note: 'Topographic map in geo. Map data: OpenStreetMap contributors and SRTM.',
+		group: 'imagery',
+		integrated: true
+	},
+	{
+		name: 'NASA GIBS and FIRMS',
+		url: 'https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api',
+		license: 'NASA open data',
+		note: 'Daily satellite pictures and heat seen from space in geo. We acknowledge the use of imagery from NASA’s Global Imagery Browse Services and data from FIRMS, both part of NASA’s Earth science data system.',
+		group: 'imagery',
+		integrated: true
+	},
+	{
 		name: 'Copernicus Sentinel-2',
 		url: 'https://sentinels.copernicus.eu',
 		license: 'Sentinel Data Legal Notice',
 		licenseUrl: 'https://cds.climate.copernicus.eu/licences/ec-sentinel',
 		note: 'Contains modified Copernicus Sentinel data.',
-		group: 'imagery',
-		integrated: false
-	},
-	{
-		name: 'Cesium ion and Bing Maps',
-		url: 'https://cesium.com/learn/ion/content-usage-and-attribution-guide/',
-		license: 'Provider credits',
-		note: 'Base imagery through Cesium ion; provider-specific credits apply.',
 		group: 'imagery',
 		integrated: false
 	}

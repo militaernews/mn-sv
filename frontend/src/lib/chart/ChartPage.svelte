@@ -108,8 +108,7 @@
 		if (!code) return;
 		const shared = await decodeChart(code);
 		if (shared && hasData(shared)) {
-			charts.start(shared);
-			toasts.show(m.chLinkOpened(), { tone: 'info' });
+			if (charts.receive(shared)) toasts.show(m.chLinkOpened(), { tone: 'info' });
 		} else toasts.show(m.chLinkBad(), { tone: 'error' });
 		const url = new URL(location.href);
 		url.hash = '';

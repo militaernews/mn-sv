@@ -1,5 +1,7 @@
 /** Text in exported pictures: the fonts, and how wide a text is before it is drawn. */
-import { ensureExportFonts } from '#lib/exportFonts.js';
+
+/** What has to be there before anything is drawn. */
+const FACES = ['16px "HP Simplified"', '16px "BlackedOut"', '16px "Noto Sans"'];
 
 export type Family = 'title' | 'text';
 
@@ -17,6 +19,20 @@ export const roughMeasure: Measure = (text, size) => text.length * size * 0.55;
 export const fontOf = (size: number, weight: number, family: Family) =>
 	`${weight} ${size}px ${FONTS[family]}`;
 
+/**
+ * Font for text on a canvas. A canvas rounds the letters to whole pixels of the small size and
+ * then enlarges the gaps with them; exact widths keep the text even in a large picture.
+ */
+export function useFont(
+	context: CanvasRenderingContext2D,
+	size: number,
+	weight: number,
+	family: Family
+) {
+	context.font = fontOf(size, weight, family);
+	context.textRendering = 'geometricPrecision';
+}
+
 let ruler: CanvasRenderingContext2D | null = null;
 const widths = new Map<string, number>();
 
@@ -27,7 +43,7 @@ export const canvasMeasure: Measure = (text, size, weight, family) => {
 	const key = `${family}${weight}${text}`;
 	let width = widths.get(key);
 	if (width === undefined) {
-		ruler.font = fontOf(100, weight, family);
+		useFont(ruler, 100, weight, family);
 		width = ruler.measureText(text).width / 100;
 		if (widths.size > 5000) widths.clear();
 		widths.set(key, width);
@@ -37,7 +53,12 @@ export const canvasMeasure: Measure = (text, size, weight, family) => {
 
 /** Loads the picture's fonts; widths measured with a stand-in font are thrown away. */
 export async function loadPictureFonts() {
-	await ensureExportFonts();
+	try {
+		await Promise.all(FACES.map((face) => document.fonts.load(face)));
+		await document.fonts.ready;
+	} catch {
+		// A missing font falls back to the system's; the picture is still drawn.
+	}
 	widths.clear();
 }
 

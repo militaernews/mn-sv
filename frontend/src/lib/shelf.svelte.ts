@@ -34,6 +34,9 @@ export interface ShelfOptions<T> {
 	old?: () => T[];
 }
 
+/** Two copies of a document differ in the ids of their parts only. */
+const content = (doc: unknown) =>
+	JSON.stringify(doc, (key, value) => (key === 'id' ? undefined : value));
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 export class Shelf<T extends object> {
@@ -106,6 +109,8 @@ export class Shelf<T extends object> {
 		if (!list.length) {
 			list = this.#readOld();
 			open = list[0]?.id ?? '';
+			// Kept at once: a link opened on this first visit must not push them out.
+			if (list.length) this.#write({ open, list });
 		}
 		const current = list.find((entry) => entry.id === open) ?? [...list].sort(this.#byAge)[0];
 		this.#all = list;
@@ -167,6 +172,16 @@ export class Shelf<T extends object> {
 		this.#all = [entry, ...(this.ready ? kept : this.#all)].slice(0, this.#options.most);
 		this.#write({ open: entry.id, list: this.#all });
 		this.#show(entry);
+	}
+
+	/** Opens a document from a link. One that is already here opens again instead of becoming a
+	 *  second copy. Returns whether it is new. */
+	receive(doc: T): boolean {
+		this.refresh();
+		const known = this.#all.find((item) => content(item.doc) === content(doc));
+		if (known) this.open(known.id);
+		else this.start(doc);
+		return !known;
 	}
 
 	open(id: string) {

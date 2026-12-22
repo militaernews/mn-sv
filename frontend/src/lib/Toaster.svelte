@@ -85,7 +85,7 @@
 <style>
 	.toasts {
 		position: fixed;
-		inset: auto 0 max(1rem, env(safe-area-inset-bottom)) 0;
+		inset: auto 0 calc(max(1rem, env(safe-area-inset-bottom)) + var(--dock-height, 0px)) 0;
 		z-index: 95;
 		display: none;
 		width: fit-content;

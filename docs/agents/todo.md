@@ -13,8 +13,8 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
       `config.isr = { expiration: 900 }` instead of rendering on every request.
 - [ ] **Load mermaid only where it is used.** Import it dynamically on docs pages that contain a
       diagram, or render the diagrams to SVG at build time and drop the dependency from the client.
-- [ ] **Lazy-load the heavy app libraries.** Leaflet, html2canvas-pro and the d3 modules should
-      only load with Geo, Chart and Viz, and html2canvas only on the first screenshot or export.
+- [ ] **Lazy-load the heavy app libraries.** MapLibre and the d3 modules should only load with
+      Geo, Chart, Viz and the source map.
 - [ ] **Audit the client bundle.** Build with a bundle visualiser and list the largest chunks per
       route. Look for icon sets pulled in whole (`@iconify/svelte` fetches at runtime;
       `unplugin-icons` compiles only what is used) and move remaining runtime icons to

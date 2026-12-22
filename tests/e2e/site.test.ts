@@ -356,13 +356,15 @@ describe('site routes', () => {
 		expect(html).not.toContain('Last updated');
 	});
 
-	test('chart suite offers the extra chart types and geo has an export button', async () => {
+	test('chart suite offers the extra chart types and geo its place search and panels', async () => {
 		const cookie = accessCookie('pro', 42);
 		const chart = await (await request('/chart', { headers: { cookie } })).text();
 		expect(chart).toContain('Area');
 		expect(chart).toContain('Scatter');
 		const geo = await (await request('/geo', { headers: { cookie } })).text();
-		expect(geo).toContain('Export PNG');
+		expect(geo).toContain('Place or coordinates');
+		for (const tab of ['points', 'find', 'layers', 'picture'])
+			expect(geo).toContain(`id="geo-tab-${tab}"`);
 	});
 
 	test('admin stats reject unauthenticated requests', async () => {
