@@ -25,13 +25,12 @@
 	}
 </script>
 
-<div role="group" aria-label={label} class="corners" class:opacity-50={disabled}>
+<div role="group" aria-label={label} class={['corners', disabled && 'opacity-50']}>
 	{#each GRID as position (position)}
 		{const on = $derived(value.includes(position))}
 		<button
 			type="button"
-			class="corner"
-			class:corner-on={on}
+			class={['corner', on && 'corner-on']}
 			data-corner={position}
 			aria-pressed={on}
 			title={labelFor(position)}

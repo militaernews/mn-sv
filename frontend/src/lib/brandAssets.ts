@@ -1,6 +1,7 @@
 /** Catalogue of the brand assets shown in the /brand editor. Browser-safe data only. */
 import type { BrandVariant } from './brandTemplate.js';
 import type { WatermarkAsset } from './brandWatermark.js';
+import { m } from './paraglide/messages.js';
 
 export type BrandGroup = 'wordmarks' | 'posters' | 'logos' | 'social' | 'channels' | 'icons';
 
@@ -9,9 +10,8 @@ export interface BrandAsset {
 	id: string;
 	group: BrandGroup;
 	variant: BrandVariant;
-	/** Proper name shown as is; generic assets use `labelKey` for a translated label. */
-	name?: string;
-	labelKey?: string;
+	/** A proper name, or a translated description. */
+	label: () => string;
 	/** Static file for `image` assets. */
 	src?: string;
 	/** Natural size of the artwork, used for layout and PNG presets. */
@@ -31,7 +31,7 @@ const logo = (id: string, name: string, src: string): BrandAsset => ({
 	id,
 	group: 'logos',
 	variant: 'image',
-	name,
+	label: () => name,
 	src,
 	width: 512,
 	height: 512
@@ -41,7 +41,7 @@ const social = (id: string, name: string, src: string): BrandAsset => ({
 	id,
 	group: 'social',
 	variant: 'image',
-	name,
+	label: () => name,
 	src,
 	width: 1280,
 	height: 640
@@ -69,7 +69,7 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: 'wordmark',
 		group: 'wordmarks',
 		variant: 'wordmark',
-		labelKey: 'brandAssetWordmark',
+		label: m.brandAssetWordmark,
 		width: 320,
 		height: 64,
 		text: { line1: 'Militär', line2: 'News' },
@@ -80,7 +80,7 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: 'wordmark-white',
 		group: 'wordmarks',
 		variant: 'wordmark',
-		labelKey: 'brandAssetWordmarkWhite',
+		label: m.brandAssetWordmarkWhite,
 		width: 320,
 		height: 64,
 		text: { line1: 'Militär', line2: 'News' },
@@ -91,7 +91,7 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: 'wordmark-dark',
 		group: 'wordmarks',
 		variant: 'wordmark',
-		labelKey: 'brandAssetWordmarkDark',
+		label: m.brandAssetWordmarkDark,
 		width: 320,
 		height: 64,
 		text: { line1: 'Militär', line2: 'News' },
@@ -102,7 +102,7 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: 'poster-wide',
 		group: 'posters',
 		variant: 'wide',
-		labelKey: 'brandWide',
+		label: m.brandWide,
 		width: 1600,
 		height: 900,
 		text: { line1: 'MILITÄR', line2: 'NEWS', subline: '' },
@@ -113,7 +113,7 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: 'poster-square',
 		group: 'posters',
 		variant: 'talk',
-		labelKey: 'brandTalk',
+		label: m.brandTalk,
 		width: 1080,
 		height: 1080,
 		text: { line1: 'MILITÄR', line2: 'NEWS', subline: '' },
@@ -149,7 +149,7 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: `channel-${name}`,
 		group: 'channels',
 		variant: 'image',
-		name,
+		label: () => name,
 		src: `/img/channels/${name}.webp`,
 		width: 256,
 		height: 256
@@ -158,7 +158,7 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: 'icon',
 		group: 'icons',
 		variant: 'image',
-		labelKey: 'brandAssetAppIcon',
+		label: m.brandAssetAppIcon,
 		src: '/icon-512.png',
 		width: 512,
 		height: 512
@@ -167,23 +167,21 @@ export const BRAND_ASSETS: BrandAsset[] = [
 		id: 'favicon',
 		group: 'icons',
 		variant: 'image',
-		labelKey: 'brandAssetFavicon',
+		label: m.brandAssetFavicon,
 		src: '/favicon.png',
 		width: 64,
 		height: 64
 	}
 ];
 
-export const BRAND_GROUPS: { id: BrandGroup; labelKey: string }[] = [
-	{ id: 'wordmarks', labelKey: 'brandGroupWordmarks' },
-	{ id: 'posters', labelKey: 'brandGroupPosters' },
-	{ id: 'logos', labelKey: 'brandGroupLogos' },
-	{ id: 'social', labelKey: 'brandGroupSocial' },
-	{ id: 'channels', labelKey: 'brandGroupChannels' },
-	{ id: 'icons', labelKey: 'brandGroupIcons' }
+export const BRAND_GROUPS: { id: BrandGroup; label: () => string }[] = [
+	{ id: 'wordmarks', label: m.brandGroupWordmarks },
+	{ id: 'posters', label: m.brandGroupPosters },
+	{ id: 'logos', label: m.brandGroupLogos },
+	{ id: 'social', label: m.brandGroupSocial },
+	{ id: 'channels', label: m.brandGroupChannels },
+	{ id: 'icons', label: m.brandGroupIcons }
 ];
 
 /** PNG export widths offered for every asset. */
 export const PNG_SIZES = [512, 1024, 2048] as const;
-
-export const brandAsset = (id: string) => BRAND_ASSETS.find((asset) => asset.id === id);

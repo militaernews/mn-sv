@@ -4,7 +4,7 @@
 	import { untrack } from 'svelte';
 	import { m } from '../paraglide/messages.js';
 	import { shareOf, ticksOf, written, type PaperFigure } from './figures.js';
-	import Slider from './Slider.svelte';
+	import Slider from '#lib/Slider.svelte';
 
 	let { figure, locale }: { figure: PaperFigure; locale: string } = $props();
 

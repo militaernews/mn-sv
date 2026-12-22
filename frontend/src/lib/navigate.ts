@@ -13,9 +13,12 @@ export function openHref(href: string) {
  *
  * Returns the clean-up, so it fits into an effect:
  * `$effect(() => keepInUrl({ q: [q.trim(), ''], sort: [sort, 'featured'] }))`
+ *
+ * `hash` replaces the part behind the `#` in the same step; without it that part stays.
  */
 export function keepInUrl(
-	values: Record<string, [value: string, standard: string]>
+	values: Record<string, [value: string, standard: string]>,
+	hash?: string
 ): (() => void) | undefined {
 	// Not `page.url`: it does not follow these updates, so going back to a standard value
 	// would look like "nothing changed" and stay in the address.
@@ -24,6 +27,7 @@ export function keepInUrl(
 		if (value === standard) url.searchParams.delete(key);
 		else url.searchParams.set(key, value);
 	}
+	if (hash !== undefined) url.hash = hash;
 	return follow(url);
 }
 

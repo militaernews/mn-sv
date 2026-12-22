@@ -2,20 +2,25 @@
 	/** A native range input in the colours of the site. */
 	let {
 		value = $bindable(),
+		min = 0,
 		max,
+		step = 1,
 		id,
 		label,
 		valuetext,
+		disabled = false,
 		oninput
 	}: {
 		value: number;
-		/** The slider runs from 0 to here in steps of one. */
+		min?: number;
 		max: number;
+		step?: number;
 		id?: string;
 		/** Its name, unless a `<label>` points to it. */
 		label?: string;
 		/** The value in words, for screen readers. */
 		valuetext: string;
+		disabled?: boolean;
 		oninput?: () => void;
 	} = $props();
 </script>
@@ -23,14 +28,15 @@
 <input
 	{id}
 	type="range"
-	min="0"
+	{min}
 	{max}
-	step="1"
+	{step}
+	{disabled}
 	bind:value
 	{oninput}
 	aria-label={label}
 	aria-valuetext={valuetext}
-	style:--done="{(value / max) * 100}%"
+	style:--done="{((value - min) / (max - min)) * 100}%"
 />
 
 <style>
@@ -46,6 +52,10 @@
 		cursor: pointer;
 		/* A finger that scrolls the page must not move the value. */
 		touch-action: pan-y;
+	}
+	input:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 	input::-webkit-slider-runnable-track {
 		height: 0.4rem;

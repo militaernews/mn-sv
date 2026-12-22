@@ -33,13 +33,13 @@ const toRgb = (hex: string): Rgb => [
 	parseInt(hex.slice(3, 5), 16),
 	parseInt(hex.slice(5, 7), 16)
 ];
-const toLinear = (hex: string) =>
+export const toLinear = (hex: string) =>
 	toRgb(hex).map((channel) => {
 		const value = channel / 255;
 		return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 	}) as Rgb;
 
-const luminance = (hex: string) => {
+export const luminance = (hex: string) => {
 	const [r, g, b] = toLinear(hex);
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
@@ -71,7 +71,8 @@ export const heat = (color: string, share: number) =>
 		? mix(PICTURE.raised, color, 0.15 + (share / 0.6) * 0.85)
 		: mix(color, '#ffffff', ((share - 0.6) / 0.4) * 0.55);
 
-function toLab([r, g, b]: Rgb): Rgb {
+/** Linear RGB to OKLab: distances in it are close to what the eye sees. */
+export function toLab([r, g, b]: Rgb): Rgb {
 	const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
 	const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
 	const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);

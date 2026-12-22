@@ -5,7 +5,7 @@
 	import { m } from '../paraglide/messages.js';
 	import { compareEstimate, ESTIMATES, type EstimateId } from './estimates.js';
 	import { FINDINGS, findingHref } from './findings.js';
-	import Slider from './Slider.svelte';
+	import Slider from '#lib/Slider.svelte';
 
 	let { locale }: { locale: string } = $props();
 
