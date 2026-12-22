@@ -1,10 +1,9 @@
 import { groupRelease, sortedReleases } from '#lib/changelog.js';
 
+/** Every day, newest first, its changes by area with the new ones before the fixed ones. */
 export const load = () => ({
-	releases: sortedReleases().map((release) => ({
+	days: sortedReleases().map((release) => ({
 		date: release.date,
-		title: release.title,
-		first: release.changes[0]?.text ?? '',
-		scopes: groupRelease(release)
+		changes: groupRelease(release).flatMap((group) => group.kinds.flatMap((kind) => kind.changes))
 	}))
 });

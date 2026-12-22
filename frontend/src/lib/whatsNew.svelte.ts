@@ -7,6 +7,7 @@ class WhatsNewStore {
 	fresh = $state(false);
 	/** The day seen before this visit; entries after it are new. */
 	since = $state<string | null>(null);
+	#checked = false;
 
 	#read(): string | null {
 		try {
@@ -24,9 +25,11 @@ class WhatsNewStore {
 		}
 	}
 
-	/** Compare with the newest entry. A first visit starts with a clean slate. */
+	/** Compare with the newest entry, once per page load: the changelog asks before the layout
+	 *  does, and then marks everything as seen. A first visit starts with a clean slate. */
 	check(latest: string | undefined) {
-		if (!latest) return;
+		if (!latest || this.#checked) return;
+		this.#checked = true;
 		const seen = this.#read();
 		if (!seen) this.#write(latest);
 		this.since = seen;
