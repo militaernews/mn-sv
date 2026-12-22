@@ -78,6 +78,21 @@ describe('what this browser keeps', () => {
 		expect(kept[2].items.map((item) => item.text)).toEqual(['photo.jpg', 'tank, field']);
 	});
 
+	test('counts the maps of the rebuilt Geo, not the points they came from', () => {
+		const [geo] = read({
+			'mn:maps:v1': {
+				open: 'a',
+				list: [
+					{ id: 'a', at: 1_797_000_000_000, doc: { title: 'Front line', items: [{}, {}] } },
+					{ id: 'b', at: 0, doc: { title: 'Empty map' }, untouched: true }
+				]
+			},
+			mapCircles: [{}, {}, {}]
+		});
+		expect(geo.count).toBe(1);
+		expect(geo.items.map((item) => item.text)).toEqual(['Front line']);
+	});
+
 	test('an emptied list is nothing, a single fact has no number', () => {
 		const kept = read({
 			'mn:favorites:v1': [],

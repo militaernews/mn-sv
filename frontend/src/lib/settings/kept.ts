@@ -71,6 +71,17 @@ const rows = (value: unknown): Record<string, unknown>[] =>
 	Array.isArray(value) ? value.map(fields) : [];
 const day = (value: unknown): string => formatDate(typeof value === 'number' ? value : text(value));
 
+/** What a tool keeps on its shelf (`lib/shelf.svelte.ts`), without the ones nobody touched. */
+const shelf = (kept: unknown): Contents => {
+	const own = rows(fields(kept).list).filter((entry) => !entry.untouched);
+	return {
+		items: own
+			.map((entry) => ({ text: text(fields(entry.doc).title), note: day(entry.at) }))
+			.filter((entry) => entry.text),
+		count: own.length
+	};
+};
+
 const tools: Rule['read'] = ([ids], names) => ({
 	items: texts(ids).map((id) => names.tool(id) ?? { text: id })
 });
@@ -131,22 +142,12 @@ export const RULES: readonly Rule[] = [
 			};
 		}
 	},
-	{
-		id: 'chart',
-		keys: ['mn:charts:v1', 'chartDataV4'],
-		read: ([charts]) => {
-			const own = rows(fields(charts).list).filter((entry) => !entry.untouched);
-			return {
-				items: own
-					.map((entry) => ({ text: text(fields(entry.doc).title), note: day(entry.at) }))
-					.filter((entry) => entry.text),
-				count: own.length
-			};
-		}
-	},
+	{ id: 'chart', keys: ['mn:charts:v1', 'chartDataV4'], read: ([charts]) => shelf(charts) },
 	{
 		id: 'geo',
 		keys: [
+			'mn:maps:v1',
+			'mn:geo:v1',
 			'mapCircles',
 			'mapLegendTexts',
 			'nextCircleId',
@@ -154,7 +155,8 @@ export const RULES: readonly Rule[] = [
 			'customMapSources',
 			'selectedMapIndex'
 		],
-		read: ([markers]) => ({ items: [], count: rows(markers).length })
+		// The points of the tool before the rebuild count until they are part of a map.
+		read: ([maps, , points]) => (maps ? shelf(maps) : { items: [], count: rows(points).length })
 	},
 	{
 		id: 'viz',
