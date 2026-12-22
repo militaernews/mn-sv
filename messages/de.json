@@ -3302,5 +3302,11 @@
 	"litfassNoticeUnfinished": "Sie hat noch keinen englischen Text, deshalb sieht sie niemand.",
 	"geoLinkBad": "Dieser Link ist beschädigt, deshalb ist deine letzte Karte offen.",
 	"settingsKeptLitfass": "Anzeige, an der du schreibst",
-	"litfassParts": "Teile des Formulars"
+	"litfassParts": "Teile des Formulars",
+	"inviteExpires": "Gültig bis",
+	"inviteUsed": "Diese Einladung wurde bereits eingelöst, widerrufen oder ist abgelaufen.",
+	"giftDone": "Geschenk aktiviert. Weiter zu deinem Profil …",
+	"giftSignIn": "Melde dich an, um das Geschenk einzulösen. Weiter zur Anmeldung …",
+	"giftError": "Code ungültig oder bereits eingelöst.",
+	"giftActiveUntil": "aktiv bis {date}"
 }

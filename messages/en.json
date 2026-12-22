@@ -3302,5 +3302,11 @@
 	"litfassNoticeUnfinished": "It has no English text yet, so nobody can see it.",
 	"geoLinkBad": "This link is damaged, so your last map is open.",
 	"settingsKeptLitfass": "Advert you are writing",
-	"litfassParts": "Parts of the form"
+	"litfassParts": "Parts of the form",
+	"inviteExpires": "Valid until",
+	"inviteUsed": "This invite was already redeemed, revoked or has expired.",
+	"giftDone": "Gift activated. Taking you to your profile …",
+	"giftSignIn": "Sign in to redeem this gift. Taking you to the login …",
+	"giftError": "Code invalid or already redeemed.",
+	"giftActiveUntil": "active until {date}"
 }
