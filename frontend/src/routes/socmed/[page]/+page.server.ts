@@ -1,4 +1,6 @@
 import { error } from '@sveltejs/kit';
+import { allTools } from '#lib/socmed/search.js';
+import { isGone } from '#lib/socmed/state.js';
 import { TOOLKIT } from '#lib/socmed/toolkit.js';
 import type { PageServerLoad } from './$types';
 
@@ -11,8 +13,9 @@ export const load: PageServerLoad = ({ params }) => {
 	if (!page) error(404, 'Toolkit page not found');
 	return {
 		page,
-		others: TOOLKIT.filter((item) => item !== page && item.sections.length > 0).map(
-			({ id, title, platform }) => ({ id, title, platform, intro: '', sections: [] })
-		)
+		/** The other pages that still have something to offer. */
+		others: TOOLKIT.filter(
+			(item) => item !== page && allTools([item]).some(({ tool }) => !isGone(tool))
+		).map(({ id, title }) => ({ id, title }))
 	};
 };

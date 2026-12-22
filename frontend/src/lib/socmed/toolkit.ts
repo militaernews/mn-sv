@@ -1,13 +1,14 @@
 /** Public OSINT search tools, grouped by platform and rendered as native controls. */
 import type { ToolkitPage } from './types.js';
 
+/** A script for the bookmarks bar that looks up the selected text, or asks for it. */
+const lookUp = (question: string, address: string) =>
+	`javascript:(()=>{const s=String(getSelection()).trim()||prompt('${question}','');if(s)location.href='${address}'+encodeURIComponent(s)})()`;
+
 export const TOOLKIT: ToolkitPage[] = [
 	{
 		id: 'Twitter',
-		platform: 'social',
-		title: 'Twitter',
-		intro:
-			'In order to use some of the tools, you must know the Twitter Account Name of the subject(s) you wish to research. A Twitter Account Name is normally displayed on a users profile after the \'@\' symbol. If it is not shown right click the page and select View Page Source from the list of options. While on the Source Page, press CTRL+F and search for the phrase "@", the subjects Twitter Account Name will be displayed after this symbol.',
+		title: 'X & Twitter',
 		sections: [
 			{
 				title: 'Tools',
@@ -19,7 +20,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://twitter.com/search?q="{man}"%20',
+						url: 'https://x.com/search?q=%22{man}%22',
 						label: 'Posts based on keywords'
 					},
 					{
@@ -37,7 +38,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'KM (Minimum 1)'
 							}
 						],
-						url: 'https://twitter.com/search?q=geocode%3A{lat}%2C{long}%2C{distance}km&src=typd',
+						url: 'https://x.com/search?q=geocode%3A{lat}%2C{long}%2C{distance}km',
 						label: 'Posts based on location'
 					},
 					{
@@ -47,7 +48,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Name'
 							}
 						],
-						url: 'https://twitter.com/search?mode=users&q={tw5}',
+						url: 'https://x.com/search?q={tw5}&f=user',
 						label: 'Profile by real name'
 					},
 					{
@@ -71,7 +72,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://twitter.com/{tw2}',
+						url: 'https://x.com/{tw2}',
 						label: 'Profile by account name'
 					},
 					{
@@ -101,7 +102,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://www.google.co.uk/search?q=site:twitter.com+-inurl:status+%22{tw022}%22&gws_rd=cr&ei=d24fWIacDcGFgAbC_KGQBA',
+						url: 'https://www.google.com/search?q=(site:x.com+OR+site:twitter.com)+-inurl:status+%22{tw022}%22',
 						label: 'Account information via Google'
 					},
 					{
@@ -111,14 +112,14 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://twitter.com/search?q=from%3A{tw3}&src=typd',
+						url: 'https://x.com/search?q=from%3A{tw3}',
 						label: 'Tweets by user'
 					},
 					{
 						fields: [
 							{
 								name: 'ta5',
-								placeholder: 'Name'
+								placeholder: 'Account Name'
 							},
 							{
 								name: 'ta6',
@@ -129,7 +130,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'End YYYY-MM-DD'
 							}
 						],
-						url: 'https://twitter.com/search?q=from%3A{ta5}%20since%3A{ta6}%20until%3A{ta7}&src=typd',
+						url: 'https://x.com/search?q=from%3A{ta5}%20since%3A{ta6}%20until%3A{ta7}',
 						label: 'Posts between specific dates'
 					},
 					{
@@ -139,7 +140,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://twitter.com/search?q=to%3A{tw4}&src=typd',
+						url: 'https://x.com/search?q=to%3A{tw4}',
 						label: 'Tweets to user'
 					},
 					{
@@ -149,7 +150,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://twitter.com/{ta3}/media/',
+						url: 'https://x.com/{ta3}/media',
 						label: 'Media posted'
 					},
 					{
@@ -230,10 +231,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'TwitterMonitor',
-		platform: 'social',
 		title: 'Twitter Monitoring',
-		intro:
-			'To use this tool please either type in a Twitter account name or search phrase into the relevant box below, excluding any @ or # symbols. After a short delay, the Search Output box, below, will display any results generated.',
 		sections: [
 			{
 				title: 'Tools',
@@ -245,7 +243,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://socialbearing.com/search/general/{cm1}theFrame',
+						url: 'https://socialbearing.com/search/general/{cm1}',
 						label: 'Keyword(s) or # search'
 					},
 					{
@@ -255,7 +253,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Twitter Account Name'
 							}
 						],
-						url: 'https://socialbearing.com/search/user/{cm2}theFrame',
+						url: 'https://socialbearing.com/search/user/{cm2}',
 						label: 'Account search'
 					}
 				]
@@ -264,9 +262,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Facebook',
-		platform: 'social',
 		title: 'Facebook',
-		intro: 'You must be logged into a Facebook account to use these tools.',
 		sections: [
 			{
 				title: 'Tools',
@@ -278,7 +274,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Keyword/Phrase'
 							}
 						],
-						url: 'https://www.facebook.com/search/str/{topic}/stories-keyword',
+						url: 'https://www.facebook.com/search/top/?q={topic}',
 						label: 'Posts based on topic'
 					},
 					{
@@ -298,7 +294,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Name'
 							}
 						],
-						url: 'https://www.facebook.com/search/str/{name1}/users-named/intersect',
+						url: 'https://www.facebook.com/search/people/?q={name1}',
 						label: 'Profile by name'
 					},
 					{
@@ -468,7 +464,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Keyword/Phrase'
 							}
 						],
-						url: 'https://www.facebook.com/search/str/{FB35}/photos-keyword',
+						url: 'https://www.facebook.com/search/photos/?q={FB35}',
 						label: 'Photo(s) featuring keywords'
 					},
 					{
@@ -528,7 +524,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Keyword/Phrase'
 							}
 						],
-						url: 'https://www.facebook.com/search/str/{FB36}/videos-keyword',
+						url: 'https://www.facebook.com/search/videos/?q={FB36}',
 						label: 'Videos featuring keywords'
 					},
 					{
@@ -772,7 +768,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account ID'
 							}
 						],
-						url: 'https://www.facebook.com/search/{fball}/places-visitedfb100window',
+						url: 'https://www.facebook.com/search/{fball}/places-visited',
 						label: 'Express Data Search'
 					}
 				]
@@ -781,10 +777,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Instagram',
-		platform: 'social',
 		title: 'Instagram et al',
-		intro:
-			'In order to use some of the tools, you must know the Instagram Account Name of the subject(s) you wish to research.',
 		sections: [
 			{
 				title: 'Instagram',
@@ -803,7 +796,8 @@ export const TOOLKIT: ToolkitPage[] = [
 						fields: [
 							{
 								name: 'I2',
-								placeholder: 'Keyword/Phrase'
+								placeholder: 'Keyword/Phrase',
+								as: 'tag'
 							}
 						],
 						url: 'https://www.instagram.com/explore/tags/{I2}/',
@@ -826,7 +820,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://www.google.co.uk/search?q=site:instagram.com/{I3}+inurl:max_id%3D&filter=0&gws_rd=cr&ei=LsxyV72SEcmSgAb79oLgBQ',
+						url: 'https://www.google.com/search?q=site:instagram.com/{I3}+inurl:max_id%3D&filter=0',
 						label: 'Historical data search via Google'
 					},
 					{
@@ -836,7 +830,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://www.google.co.uk/search?q=site:instagram.com+%22%40{FN3}%22+-site:instagram.com/{FN3}&gws_rd=cr&dcr=0&ei=0H5SWtSnFaTHgAbx54zYCw',
+						url: 'https://www.google.com/search?q=site:instagram.com+%22%40{FN3}%22+-site:instagram.com/{FN3}',
 						label: 'Account mentions search via Google'
 					},
 					{
@@ -846,7 +840,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Name or Phrase'
 							}
 						],
-						url: 'https://www.google.co.uk/search?q=site:twitter.com+%22{I4}%22+%22instagram.com/p%22&gws_rd=cr&ei=Fn6UV8vwPNKugAadyJ6gBA',
+						url: 'https://www.google.com/search?q=(site:x.com+OR+site:twitter.com)+%22{I4}%22+%22instagram.com/p%22',
 						label: 'Linked to Twitter?'
 					},
 					{
@@ -866,7 +860,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://socialblade.com/instagram/user/{I6}/monthly',
+						url: 'https://socialblade.com/instagram/user/{I6}',
 						label: 'Detailed account analytics'
 					},
 					{
@@ -933,7 +927,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Account Name'
 							}
 						],
-						url: 'https://atomiks.github.io/reddit-user-analyser/#{R2}',
+						url: 'https://reddit-user-analyser.netlify.app/#{R2}',
 						label: 'User analytics via Atomiks'
 					},
 					{
@@ -972,7 +966,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Longitude'
 							}
 						],
-						url: 'https://map.snapchat.com/@{SC2},{SC3},16.00zz',
+						url: 'https://map.snapchat.com/@{SC2},{SC3},16.00z',
 						label: 'Video search by location'
 					},
 					{
@@ -982,7 +976,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Username'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=010881655957307385441:hglwyhffcfu&q=a&oq=a&gs_l=partner.3...1729.1729.0.1807.1.1.0.0.0.0.0.0..0.0.gsnos%2Cn%3D13...0.0jj1..1ac.1.25.partner..1.0.0.#gsc.tab=0&gsc.q={user10}&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=010881655957307385441:hglwyhffcfu#gsc.tab=0&gsc.q={user10}',
 						label: 'Username search via Google'
 					},
 					{
@@ -1001,10 +995,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'GoogleBing',
-		platform: 'search',
 		title: 'Google & Bing',
-		intro:
-			'Google has a large library of search operators that can help with internet-based research, below is just a selection of them.',
 		sections: [
 			{
 				title: 'Google',
@@ -1016,7 +1007,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.google.co.uk/#q={BES1}',
+						url: 'https://www.google.com/search?q={BES1}',
 						label: 'General search'
 					},
 					{
@@ -1026,7 +1017,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.google.co.uk/#q=%22{SE1}%22',
+						url: 'https://www.google.com/search?q=%22{SE1}%22',
 						label: 'Exact phrase search'
 					},
 					{
@@ -1040,7 +1031,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: '2nd Phrase'
 							}
 						],
-						url: 'https://www.google.com/?gfe_rd=cr&ei=BXoBV-HAHoOFaObuipAG#q={SE2}+OR+{SE3}',
+						url: 'https://www.google.com/search?q=%22{SE2}%22+OR+%22{SE3}%22',
 						label: 'This or that'
 					},
 					{
@@ -1050,7 +1041,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.google.com/?gfe_rd=cr&ei=Ee8BV5v1MNiFaPPmjJAF#q=allintext:+{SE4}',
+						url: 'https://www.google.com/search?q=allintext:{SE4}',
 						label: 'Words in text'
 					},
 					{
@@ -1064,7 +1055,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.google.com/#q=site:{SE10}+"{SE11}"',
+						url: 'https://www.google.com/search?q=site:{SE10}+%22{SE11}%22',
 						label: 'Search within a website'
 					},
 					{
@@ -1074,7 +1065,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Website'
 							}
 						],
-						url: 'https://www.google.com/#q=link:{SE15}',
+						url: 'https://www.google.com/search?q=link:{SE15}',
 						label: 'Links to a site'
 					},
 					{
@@ -1084,7 +1075,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Website'
 							}
 						],
-						url: 'https://www.google.com/#q=related:{SE17}',
+						url: 'https://www.google.com/search?q=related:{SE17}',
 						label: 'Related sites'
 					},
 					{
@@ -1094,8 +1085,8 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Website'
 							}
 						],
-						url: 'https://www.google.co.uk/search?q=cache%3A{BES2}',
-						label: 'Cached website view'
+						url: 'https://web.archive.org/web/*/{BES2}',
+						label: 'Older versions of a website'
 					},
 					{
 						fields: [
@@ -1104,7 +1095,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.google.co.uk/trends/explore?q={GT1}',
+						url: 'https://trends.google.com/trends/explore?q={GT1}',
 						label: 'General search of Google Trends'
 					},
 					{
@@ -1122,7 +1113,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'End YYYY-MM-DD'
 							}
 						],
-						url: 'https://www.google.co.uk/trends/explore?date={GT3}%20{GT4}&q={GT2}',
+						url: 'https://trends.google.com/trends/explore?date={GT3}%20{GT4}&q={GT2}',
 						label: 'Specific search of Google Trends'
 					},
 					{
@@ -1136,7 +1127,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: '2nd Term'
 							}
 						],
-						url: 'https://www.google.co.uk/trends/explore?q={GT5},{GT6}',
+						url: 'https://trends.google.com/trends/explore?q={GT5},{GT6}',
 						label: 'Compare 2 search terms'
 					},
 					{
@@ -1154,7 +1145,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: '3rd Term'
 							}
 						],
-						url: 'https://www.google.co.uk/trends/explore?q={GT7},{GT8},{GT9}',
+						url: 'https://trends.google.com/trends/explore?q={GT7},{GT8},{GT9}',
 						label: 'Compare 3 search terms'
 					}
 				]
@@ -1169,7 +1160,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.bing.com/search?q={BES200}&go=Submit+Query&qs=bs&form=QBLH',
+						url: 'https://www.bing.com/search?q={BES200}',
 						label: 'General search'
 					},
 					{
@@ -1179,7 +1170,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.bing.com/search?q=%E2%80%9C{SEB1}%E2%80%9D&go=Submit+Query&qs=ds&form=QBRE',
+						url: 'https://www.bing.com/search?q=%22{SEB1}%22',
 						label: 'Exact phrase search'
 					},
 					{
@@ -1189,7 +1180,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'IP address'
 							}
 						],
-						url: 'https://www.bing.com/search?q=ip%3A{SEB7}&go=Submit+Query&qs=ds&form=QBRE',
+						url: 'https://www.bing.com/search?q=ip%3A{SEB7}',
 						label: 'Sites matching IP address'
 					},
 					{
@@ -1199,7 +1190,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://www.bing.com/search?q=feed%3A{SEB8}&go=Submit+Query&qs=bs&form=QBLH',
+						url: 'https://www.bing.com/search?q=feed%3A{SEB8}',
 						label: 'Website feeds'
 					}
 				]
@@ -1208,10 +1199,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Youtube',
-		platform: 'video',
 		title: 'YouTube et al',
-		intro:
-			'In order to use some of the tools, you must know the channel name of the subject(s) you wish to research. To identify a Youtube channel name you must load the Youtube Profile of your subject and right click the page before selecting View Page Source from the options list. While on the Source Page, press CTRL+F and search for the phrase: "channelId" content=", the subjects channel name will be after this phrase.',
 		sections: [
 			{
 				title: 'Youtube',
@@ -1250,7 +1238,7 @@ export const TOOLKIT: ToolkitPage[] = [
 						fields: [
 							{
 								name: 'YT4',
-								placeholder: 'Name'
+								placeholder: 'Channel Name'
 							}
 						],
 						url: 'https://www.youtube.com/results?search_query={YT4}%2C+channel',
@@ -1293,7 +1281,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Channel Name'
 							}
 						],
-						url: 'http://socialblade.com/youtube/channel/{YT8}',
+						url: 'https://socialblade.com/youtube/handle/{YT8}',
 						label: 'Basic channel analytics'
 					},
 					{
@@ -1303,7 +1291,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Channel Name'
 							}
 						],
-						url: 'http://socialblade.com/youtube/channel/{YT9}/monthly',
+						url: 'https://socialblade.com/youtube/handle/{YT9}/monthly',
 						label: 'Detailed analytics'
 					},
 					{
@@ -1317,25 +1305,25 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: '2nd Channel'
 							}
 						],
-						url: 'http://socialblade.com/youtube/compare/{YT10}/{YT11}',
+						url: 'https://socialblade.com/youtube/compare/{YT10}/{YT11}',
 						label: 'Comparison of 2 channels'
 					},
 					{
 						fields: [
 							{
 								name: 'YT12',
-								placeholder: '1st Name'
+								placeholder: '1st Channel'
 							},
 							{
 								name: 'YT13',
-								placeholder: '2nd Name'
+								placeholder: '2nd Channel'
 							},
 							{
 								name: 'YT14',
-								placeholder: '3rd Name'
+								placeholder: '3rd Channel'
 							}
 						],
-						url: 'http://socialblade.com/youtube/compare/{YT12}/{YT13}/{YT14}',
+						url: 'https://socialblade.com/youtube/compare/{YT12}/{YT13}/{YT14}',
 						label: 'Comparison of 3 channels'
 					}
 				]
@@ -1415,7 +1403,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Channel name'
 							}
 						],
-						url: 'https://socialblade.com/twitch/user/{TI4}/monthly',
+						url: 'https://socialblade.com/twitch/user/{TI4}',
 						label: 'Detailed channel analytics'
 					},
 					{
@@ -1519,10 +1507,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'G+Link',
-		platform: 'social',
-		title: 'Google+ & LinkedIn',
-		intro:
-			'In order to use some of the tools, you must know the Google+ Account ID of the subject(s) you wish to research.',
+		title: 'LinkedIn & Google+',
 		sections: [
 			{
 				title: 'Google+',
@@ -1531,7 +1516,7 @@ export const TOOLKIT: ToolkitPage[] = [
 						fields: [
 							{
 								name: 'tw7',
-								placeholder: 'Name'
+								placeholder: 'Account Name'
 							}
 						],
 						url: 'https://plus.google.com/s/{tw7}/people',
@@ -1603,7 +1588,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Job Title'
 							}
 						],
-						url: 'https://www.linkedin.com/title/{MSMS3}',
+						url: 'https://www.google.com/search?q=site:linkedin.com/in+%22{MSMS3}%22',
 						label: 'Find individual by job title'
 					},
 					{
@@ -1613,7 +1598,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Company Name'
 							}
 						],
-						url: 'https://www.linkedin.com/title/{MSMS4}',
+						url: 'https://www.google.com/search?q=site:linkedin.com/in+%22{MSMS4}%22',
 						label: 'Who works at...'
 					},
 					{
@@ -1627,7 +1612,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Location'
 							}
 						],
-						url: 'https://www.linkedin.com/jobs/search?keywords={LI1}&location={LI2}&locationId=&trk=jobs_jserp_search_button_execute&searchOrigin=JSERP',
+						url: 'https://www.linkedin.com/jobs/search?keywords={LI1}&location={LI2}',
 						label: 'Searching by location'
 					}
 				]
@@ -1636,17 +1621,12 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Misc',
-		platform: 'other',
 		title: 'Misc',
-		intro: '',
 		sections: []
 	},
 	{
 		id: 'DocumentSearch',
-		platform: 'search',
 		title: 'Document Search',
-		intro:
-			'To use the document search tools, please insert a name or company into the relevant boxes below.',
 		sections: [
 			{
 				title: 'Tools',
@@ -1658,7 +1638,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Name or Company'
 							}
 						],
-						url: 'https://data.occrp.org/entities?q={ds1}',
+						url: 'https://aleph.occrp.org/search?q={ds1}',
 						label: 'Investigative Dashboard search'
 					},
 					{
@@ -1672,7 +1652,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Last Name'
 							}
 						],
-						url: 'https://beta.companieshouse.gov.uk/search/officers?q={CH1} {CH2}',
+						url: 'https://find-and-update.company-information.service.gov.uk/search/officers?q={CH1}%20{CH2}',
 						label: 'Companies House person search'
 					},
 					{
@@ -1682,7 +1662,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Company Name'
 							}
 						],
-						url: 'https://beta.companieshouse.gov.uk/search/companies?q={CH3}',
+						url: 'https://find-and-update.company-information.service.gov.uk/search/companies?q={CH3}',
 						label: 'Companies House company search'
 					},
 					{
@@ -1696,7 +1676,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Last Name'
 							}
 						],
-						url: 'https://register.fca.org.uk/shpo_searchresultspage?search={FCA1}+{FCA2}',
+						url: 'https://register.fca.org.uk/s/search?q={FCA1}%20{FCA2}&type=Individuals',
 						label: 'Financial Conduct Authority search'
 					},
 					{
@@ -1716,7 +1696,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'http://pastebin.com/search?q=%22{PB1}%22',
+						url: 'https://pastebin.com/search?q=%22{PB1}%22',
 						label: 'General Pastebin search'
 					},
 					{
@@ -1726,7 +1706,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=010881655957307385441:lfqfg6iddk0&q=a&oq=a&gs_l=partner.3...705.1113.0.1430.2.2.0.0.0.0.147.266.0j2.2.0.gsnos%2Cn%3D13...0.392j153664j2..1ac.1.25.partner..2.0.0.1CAJMIfcy5k#gsc.tab=0&gsc.q=%22{PB8}%22&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=010881655957307385441:lfqfg6iddk0#gsc.tab=0&gsc.q=%22{PB8}%22',
 						label: 'Exact phrase Pastebin search'
 					},
 					{
@@ -1736,7 +1716,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=001580308195336108602:hx9tv6r_od4&q=a&oq=a&gs_l=partner.12...0.0.3.1616.0.0.0.0.0.0.0.0..0.0.gsnos%2Cn%3D13...0.0jj1..1ac..25.partner..4.2.214.EosWW8s2U88#gsc.tab=0&gsc.q={ASE19}&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=001580308195336108602:hx9tv6r_od4#gsc.tab=0&gsc.q={ASE19}',
 						label: 'General Document Storage search'
 					},
 					{
@@ -1746,7 +1726,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=001580308195336108602:hx9tv6r_od4&q=a&oq=a&gs_l=partner.12...0.0.3.1616.0.0.0.0.0.0.0.0..0.0.gsnos%2Cn%3D13...0.0jj1..1ac..25.partner..4.2.214.EosWW8s2U88#gsc.tab=0&gsc.q=%22{ASE20}%22&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=001580308195336108602:hx9tv6r_od4#gsc.tab=0&gsc.q=%22{ASE20}%22',
 						label: 'Exact Document Storage search'
 					},
 					{
@@ -1774,7 +1754,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Word or Phrase'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=010881655957307385441:8cawofpromk&q=a&oq=a&gs_l=partner.3...3923.6352.0.6951.2.1.1.0.0.0.119.119.0j1.1.0.gsnos%2Cn%3D13...0.2437j4060249j3j1..1ac.1.25.partner..2.0.0.vJT5GYRZ8KU#gsc.tab=0&gsc.q={HF1}&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=010881655957307385441:8cawofpromk#gsc.tab=0&gsc.q={HF1}',
 						label: 'General Hacker Forums search'
 					},
 					{
@@ -1793,10 +1773,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'EmailUsername',
-		platform: 'identity',
 		title: 'Email & Username',
-		intro:
-			'In order to use these tools, please enter the username into the relevant box below, excluding any prefixed @ or # symbols.',
 		sections: [
 			{
 				title: 'Username',
@@ -1808,7 +1785,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Username'
 							}
 						],
-						url: 'https://www.social-searcher.com/social-buzz/?q5={user1}',
+						url: 'https://www.social-searcher.com/google-social-search/?q={user1}',
 						label: 'General search via Social Searcher'
 					},
 					{
@@ -1828,7 +1805,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Username'
 							}
 						],
-						url: 'http://www.uvrx.com/results-social/index.html?cx=008219812513279254587%3Ao2g7x-v-esw&cof=FORID%3A9&ie=UTF-8&q={user3}&sa=Search&siteurl=www.uvrx.com%2Fsocial.html&ref=www.razorsocial.com%2F4-great-tools-for-searching-social-media%2F&ss=2232j624704j11',
+						url: 'http://www.uvrx.com/results-social/index.html?cx=008219812513279254587%3Ao2g7x-v-esw&cof=FORID%3A9&ie=UTF-8&q={user3}&sa=Search',
 						label: 'General search via UVRX'
 					},
 					{
@@ -1868,7 +1845,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Username/Keyword'
 							}
 						],
-						url: 'https://www.google.co.uk/search?source=hp&ei=AhdaWrCKIomagAas3IugBw&q=+site%3Ainstagram.com+OR+site%3Afacebook.com+OR+site%3Atwitter.com+OR+site%3Ayoutube.com+%22{user7}%22&oq=+site%3Ainstagram.com+OR+site%3Afacebook.com+OR+site%3Atwitter.com+OR+site%3Ayoutube.com+%22{user7}%22&gs_l=psy-ab.3...767.767.0.1513.1.1.0.0.0.0.85.85.1.1.0....0...1c.2.64.psy-ab..0.0.0....0.K9HaglWQMt4',
+						url: 'https://www.google.com/search?q=(site:instagram.com+OR+site:facebook.com+OR+site:x.com+OR+site:twitter.com+OR+site:youtube.com)+%22{user7}%22',
 						label: 'Facebook, Instagram, Twitter & Youtube search'
 					},
 					{
@@ -1878,7 +1855,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Username/Keyword'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=001580308195336108602:oyrkxatrfyq&q=a&oq=a&gs_l=partner.12...0.0.2.125378.0.0.0.0.0.0.0.0..0.0.gsnos%2Cn%3D13.1..0.0..1ac..25.partner..0.1.130.2OatXDD-DZs#gsc.tab=0&gsc.q={user8}&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=001580308195336108602:oyrkxatrfyq#gsc.tab=0&gsc.q={user8}',
 						label: 'Facebook, Twitter, Google +, Instagram, LinkedIn, Youtube & Tumblr search'
 					},
 					{
@@ -1888,7 +1865,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Username/Keyword'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=001580308195336108602:j448_obkzkc&q=a&oq=a&gs_l=partner.3...1540.4704.0.5055.8.7.1.0.0.0.280.1087.1j4j2.7.0.gsnos%2Cn%3D13...0.3182j1839448j10j3..1ac.1.25.partner..3.5.595.pFO8r6smEHc#gsc.tab=0&gsc.q={user9}&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=001580308195336108602:j448_obkzkc#gsc.tab=0&gsc.q={user9}',
 						label: 'Match, POF, Meetup, OK Cupid, AYI, AshleyMadison, EHarmony & Spark search'
 					},
 					{
@@ -1898,7 +1875,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Username'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=010881655957307385441:hglwyhffcfu&q=a&oq=a&gs_l=partner.3...1729.1729.0.1807.1.1.0.0.0.0.0.0..0.0.gsnos%2Cn%3D13...0.0jj1..1ac.1.25.partner..1.0.0.#gsc.tab=0&gsc.q={user10}&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=010881655957307385441:hglwyhffcfu#gsc.tab=0&gsc.q={user10}',
 						label: 'Skype, Kik, WhatsApp, Viber, Snapchat & Jabber search'
 					},
 					{
@@ -1928,7 +1905,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Channel'
 							}
 						],
-						url: 'http://tsear.ch/go?s={user13}&st=1&sl=xx',
+						url: 'https://www.google.com/search?q=site:t.me+%22{user13}%22',
 						label: 'Telegram channel search'
 					}
 				]
@@ -1963,7 +1940,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Email/Keyword'
 							}
 						],
-						url: 'https://www.google.co.uk/search?source=hp&ei=AhdaWrCKIomagAas3IugBw&q=+site%3Ainstagram.com+OR+site%3Afacebook.com+OR+site%3Atwitter.com+OR+site%3Ayoutube.com+%22{email4}%22&oq=+site%3Ainstagram.com+OR+site%3Afacebook.com+OR+site%3Atwitter.com+OR+site%3Ayoutube.com+%22{email4}%22&gs_l=psy-ab.3...767.767.0.1513.1.1.0.0.0.0.85.85.1.1.0....0...1c.2.64.psy-ab..0.0.0....0.K9HaglWQMt4',
+						url: 'https://www.google.com/search?q=(site:instagram.com+OR+site:facebook.com+OR+site:x.com+OR+site:twitter.com+OR+site:youtube.com)+%22{email4}%22',
 						label: 'Facebook, Instagram, Twitter & Youtube search'
 					},
 					{
@@ -1973,7 +1950,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Email/Keyword'
 							}
 						],
-						url: 'https://cse.google.com/cse?cx=001580308195336108602:hx9tv6r_od4&q=a&oq={email5}&gs_l=partner.12...0.0.3.1616.0.0.0.0.0.0.0.0..0.0.gsnos%2Cn%3D13...0.0jj1..1ac..25.partner..4.2.214.EosWW8s2U88#gsc.tab=0&gsc.q={email5}&gsc.sort=',
+						url: 'https://cse.google.com/cse?cx=001580308195336108602:hx9tv6r_od4#gsc.tab=0&gsc.q={email5}',
 						label: 'Document Storage search'
 					},
 					{
@@ -1983,7 +1960,7 @@ export const TOOLKIT: ToolkitPage[] = [
 								placeholder: 'Email'
 							}
 						],
-						url: 'https://hacked-emails.com/api?q={email3}',
+						url: 'https://haveibeenpwned.com/account/{email3}',
 						label: 'Hacked email search'
 					}
 				]
@@ -1992,10 +1969,7 @@ export const TOOLKIT: ToolkitPage[] = [
 	},
 	{
 		id: 'Bookmarks',
-		platform: 'other',
 		title: 'Bookmarks',
-		intro:
-			"The following tools (bookmarklets) allow you to conduct a range of searches / tasks, directly from your web browser, without needing to log into the OSINT Toolkit. To use any of the bookmarklets, below, simply drag the link(s) into your 'Bookmarks Toolbar'.",
 		sections: [
 			{
 				title: 'Tools',
@@ -2017,8 +1991,7 @@ export const TOOLKIT: ToolkitPage[] = [
 					},
 					{
 						label: 'Facebook (FB) Search',
-						bookmarklet:
-							"javascript:var d=document,w=window,e=w.getSelection,k=d.getSelection,x=d.selection,s=(e?e():(k)?k():(x?x.createRange().text:0));if(!s.length){s=prompt('Insert word or phrase to search Facebook (N.B. must be logged into FB to use):','');}if(s){document.location.href='https://www.facebook.com/search.php?q='+escape(s);}else{void(0);}"
+						bookmarklet: lookUp('Search Facebook for:', 'https://www.facebook.com/search/top/?q=')
 					},
 					{
 						label: 'FB ID',
@@ -2067,8 +2040,7 @@ export const TOOLKIT: ToolkitPage[] = [
 					},
 					{
 						label: 'Search Internet Archive',
-						bookmarklet:
-							"javascript:var d=document,w=window,e=w.getSelection,k=d.getSelection,x=d.selection,s=(e?e():(k)?k():(x?x.createRange().text:0));if(!s.length){s=prompt('Enter a website below to search:','');}if(s){document.location.href='https://web-beta.archive.org/web/*/'+escape(s);}else{void(0);}"
+						bookmarklet: lookUp('Address of the website:', 'https://web.archive.org/web/*/')
 					},
 					{
 						label: 'Search Links',
@@ -2077,13 +2049,14 @@ export const TOOLKIT: ToolkitPage[] = [
 					},
 					{
 						label: 'Search Popular Social Media',
-						bookmarklet:
-							"javascript:var d=document,w=window,e=w.getSelection,k=d.getSelection,x=d.selection,s=(e?e():(k)?k():(x?x.createRange().text:0));if(!s.length){s=prompt('Enter a word or phrase below to search:','');}if(s){document.location.href='https://cse.google.com/cse?cx=001580308195336108602:oyrkxatrfyq&q=a&oq=a&gs_l=partner.12...0.0.2.125378.0.0.0.0.0.0.0.0..0.0.gsnos,n=13.1..0.0..1ac..25.partner..0.1.130.2OatXDD-DZs#gsc.tab=0&gsc.q='+escape(s)+'&gsc.sort=';}else{void(0);}"
+						bookmarklet: lookUp(
+							'Search social media for:',
+							'https://cse.google.com/cse?cx=001580308195336108602:oyrkxatrfyq#gsc.tab=0&gsc.q='
+						)
 					},
 					{
-						label: 'Search Twitter',
-						bookmarklet:
-							"javascript:var d=document,w=window,e=w.getSelection,k=d.getSelection,x=d.selection,s=(e?e():(k)?k():(x?x.createRange().text:0));if(!s.length){s=prompt('Search Twitter:','');}if(s){document.location.href='https://twitter.com/search?q='+escape(s);}else{void(0);}"
+						label: 'Search X (Twitter)',
+						bookmarklet: lookUp('Search X for:', 'https://x.com/search?q=')
 					},
 					{
 						label: 'Twitter Analytics (keyword)',
@@ -2098,7 +2071,7 @@ export const TOOLKIT: ToolkitPage[] = [
 					{
 						label: 'Translate to English',
 						bookmarklet:
-							"javascript:q=location.href;void(location.href='http://translate.google.com/translate?u='+q);"
+							"javascript:location.href='https://translate.google.com/translate?sl=auto&tl=en&u='+encodeURIComponent(location.href);void 0"
 					},
 					{
 						label: 'View Selection',
@@ -2107,8 +2080,7 @@ export const TOOLKIT: ToolkitPage[] = [
 					},
 					{
 						label: 'Website Information Search',
-						bookmarklet:
-							"javascript:var d=document,w=window,e=w.getSelection,k=d.getSelection,x=d.selection,s=(e?e():(k)?k():(x?x.createRange().text:0));if(!s.length){s=prompt('Enter a website below to search:','');}if(s){document.location.href='https://www.robtex.com/dns-lookup/'+escape(s);}else{void(0);}"
+						bookmarklet: lookUp('Address of the website:', 'https://www.robtex.com/dns-lookup/')
 					},
 					{
 						label: 'Reverse Whois Search',

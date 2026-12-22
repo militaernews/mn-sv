@@ -13,7 +13,8 @@
 	import IconGlobe from '~icons/lucide/globe';
 	import type { ToolkitPage } from './types.js';
 
-	let { page, class: className = 'size-5' }: { page: ToolkitPage; class?: string } = $props();
+	let { page, class: className = 'size-5' }: { page: Pick<ToolkitPage, 'id'>; class?: string } =
+		$props();
 
 	const BY_ID = {
 		twitter: IconTwitter,
