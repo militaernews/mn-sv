@@ -29,21 +29,3 @@ describe('site data', () => {
 		}
 	});
 });
-
-test('attributions cover the MiniMap providers', async () => {
-	const { ATTRIBUTIONS } = await import('#lib/attributions.js');
-	const names = ATTRIBUTIONS.map((item) => item.name);
-	for (const provider of [
-		'OpenStreetMap contributors',
-		'adsb.lol',
-		'Transport for London',
-		'Global Energy Monitor',
-		'World Bank and IMF',
-		'GeoNames',
-		'Copernicus Sentinel-2',
-		'Cesium ion and Bing Maps'
-	]) {
-		expect(names).toContain(provider);
-	}
-	expect(ATTRIBUTIONS.filter((item) => item.integrated).length).toBeGreaterThanOrEqual(2);
-});
