@@ -1,361 +1,375 @@
 <script lang="ts">
-	/** Every MilitärNews tool, bot and game in one place, filterable by kind. */
-	import ProjectCard from '#lib/ProjectCard.svelte';
-	import SeoHead from '#lib/SeoHead.svelte';
-	import IconSearch from '~icons/lucide/search';
-	import IconX from '~icons/lucide/x';
-	import IconShuffle from '~icons/lucide/shuffle';
-	import IconCopy from '~icons/lucide/copy';
-	import IconCheck from '~icons/lucide/check';
-	import IconStar from '~icons/lucide/star';
-	import IconKeyboard from '~icons/lucide/keyboard';
-	import { replaceState } from '$app/navigation';
+	/** Every MilitärNews tool, bot and game in one place: search, filter, sort, save. */
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
 	import { building } from '$app/env';
 	import { page } from '$app/state';
-	import { flip } from 'svelte/animate';
-	import { reveal } from '#lib/reveal.js';
-	import { openHref } from '#lib/navigate.js';
-	import { m } from '#lib/paraglide/messages.js';
-	import { contentLang, localeState } from '#lib/locale.svelte.js';
-	import { PROJECTS, type Project } from '#lib/projects.js';
-	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
+	import IconGrid from '~icons/lucide/layout-grid';
+	import IconLink from '~icons/lucide/link';
+	import IconRows from '~icons/lucide/rows-3';
+	import IconSearch from '~icons/lucide/search';
+	import IconShuffle from '~icons/lucide/shuffle';
+	import IconStar from '~icons/lucide/star';
+	import IconX from '~icons/lucide/x';
+	import ProjectCard from '#lib/ProjectCard.svelte';
+	import SeoHead from '#lib/SeoHead.svelte';
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { favorites } from '#lib/favorites.svelte.js';
+	import { contentLang, localeState } from '#lib/locale.svelte.js';
+	import { keepInUrl, openHref } from '#lib/navigate.js';
+	import { rank, rankWish } from '#lib/paletteSearch.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import { PROJECTS, type Project } from '#lib/projects.js';
 	import { recentTools } from '#lib/recent.svelte.js';
 	import { recentSearches } from '#lib/recentSearches.svelte.js';
+	import { revealing } from '#lib/reveal.js';
+	import { isTyping, shortcuts } from '#lib/shortcuts.svelte.js';
+	import { TASKS } from '#lib/tasks.js';
+	import { copyText, toasts } from '#lib/toast.svelte.js';
+	import { toolGroups, type ToolGroupId } from '#lib/toolGroups.js';
+
+	type Filter = ToolGroupId | 'all' | 'favorites';
+	type Sort = 'featured' | 'az' | 'recent';
+	const FILTERS: Filter[] = ['all', 'favorites', 'site', 'bots', 'games', 'more'];
+	const SORTS: Sort[] = ['featured', 'az', 'recent'];
 
 	const lang = $derived(contentLang(localeState.value));
 	// Search params are unavailable while prerendering the page to a static file.
-	const initialParams = building ? new URLSearchParams() : page.url.searchParams;
-	const initialQ = initialParams.get('q') ?? '';
-	const initialFilter = initialParams.get('group');
-	let filter = $state<ToolGroupId | 'all' | 'favorites'>(
-		initialFilter === 'site' ||
-			initialFilter === 'bots' ||
-			initialFilter === 'games' ||
-			initialFilter === 'more' ||
-			initialFilter === 'favorites'
-			? initialFilter
-			: 'all'
-	);
-	let q = $state(initialQ);
-	let copied = $state(false);
-	let searchInput = $state<HTMLInputElement | null>(null);
-	let sort = $state<'featured' | 'az' | 'recent'>(
-		initialParams.get('sort') === 'az' || initialParams.get('sort') === 'recent'
-			? (initialParams.get('sort') as 'az' | 'recent')
-			: 'featured'
-	);
+	const params = building ? new URLSearchParams() : page.url.searchParams;
+	const oneOf = <T extends string>(list: T[], value: string | null): T =>
+		list.find((item) => item === value) ?? list[0];
 
-	let shortcutsDialog = $state<HTMLDialogElement>();
-	function onWindowKeydown(e: KeyboardEvent) {
-		if (e.metaKey || e.ctrlKey || e.altKey) return;
-		const target = e.target as HTMLElement | null;
-		const tag = target?.tagName?.toLowerCase();
-		const typing =
-			tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
-		if (e.key === '?') {
-			if (typing) return;
-			e.preventDefault();
-			shortcutsDialog?.showModal();
-			return;
-		}
-		if (e.key !== '/' || typing) return;
-		// The search field is hidden on phones: never focus what cannot be seen.
-		if (!searchInput || searchInput.offsetParent === null) return;
-		e.preventDefault();
-		searchInput.focus();
-	}
-	/** The keys this page understands, for the help dialog. */
-	const SHORTCUTS = [
-		{ keys: ['/'], label: m.toolsShortcutSearch },
-		{ keys: ['↑', '↓'], label: m.toolsShortcutMove },
-		{ keys: ['Enter'], label: m.toolsShortcutOpen },
-		{ keys: ['Esc'], label: m.toolsShortcutClose },
-		{ keys: ['?'], label: m.toolsShortcutHelp }
-	];
-	async function copyLink() {
-		try {
-			await navigator.clipboard.writeText(window.location.href);
-			copied = true;
-			setTimeout(() => (copied = false), 1800);
-		} catch {}
-	}
+	let q = $state(params.get('q') ?? '');
+	let filter = $state<Filter>(oneOf(FILTERS, params.get('group')));
+	let sort = $state<Sort>(oneOf(SORTS, params.get('sort')));
+	let view = $state<'cards' | 'list'>(params.get('view') === 'list' ? 'list' : 'cards');
+	let searchInput = $state<HTMLInputElement>();
 
-	const groups = toolGroups(PROJECTS);
-	const titles: Record<ToolGroupId, () => string> = {
-		site: () => m.uiToolsTitle(),
-		bots: () => m.uiBotsTitle(),
-		games: () => m.uiGamesTitle(),
-		more: () => m.toolsMoreTitle()
-	};
-	const texts: Record<ToolGroupId, () => string> = {
-		site: () => m.uiToolsText(),
-		bots: () => m.uiBotsText(),
-		games: () => m.uiGamesText(),
-		more: () => m.toolsMoreText()
-	};
-	const needle = $derived(q.trim().toLowerCase());
-	const matches = (project: Project) => {
-		if (!needle) return true;
-		const name = project.text[lang].name.toLowerCase();
-		const desc = project.text[lang].description.toLowerCase();
-		const tagline = project.text[lang].tagline.toLowerCase();
-		return name.includes(needle) || desc.includes(needle) || tagline.includes(needle);
-	};
-	const sortProjects = (list: Project[]) => {
-		if (sort === 'az') {
-			return list.toSorted((a, b) => a.text[lang].name.localeCompare(b.text[lang].name, lang));
-		}
-		if (sort === 'recent') {
-			// Used tools first, in the order they were last opened; the rest keep their order.
-			const order = recentTools.ids;
-			const place = (project: Project) => {
-				const index = order.indexOf(project.id);
-				return index === -1 ? order.length : index;
-			};
-			return list.toSorted((a, b) => place(a) - place(b));
-		}
-		return list;
-	};
-	const shown = $derived(
-		groups
-			.filter((group) => filter === 'all' || filter === 'favorites' || group.id === filter)
-			.map((group) => ({
-				...group,
-				projects: sortProjects(
-					group.projects.filter(
-						(p) => matches(p) && (filter !== 'favorites' || favorites.has(p.id))
-					)
-				)
-			}))
-			.filter((group) => group.projects.length > 0)
-	);
-	const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
-	const shownCount = $derived(shown.reduce((sum, group) => sum + group.projects.length, 0));
 	$effect(() => {
 		favorites.ensureLoaded();
 		recentSearches.ensureLoaded();
 		recentTools.ensureLoaded();
 	});
-	const favCount = $derived(favorites.count);
-	const wide = (projects: Project[]) => projects.length > 1;
-	const firstMatch = $derived(shown[0]?.projects[0] ?? null);
-	/** Flat list in DOM order, for arrow-key selection in the search box. */
-	const flat = $derived(shown.flatMap((group) => group.projects));
-	let activeIndex = $state(-1);
 
-	// The filter bar pins below the site header; a 1px sentinel above it tells
-	// us when it is stuck so the border and blur fade in.
-	let toolbarSentinel = $state<HTMLElement>();
-	let toolbarStuck = $state(false);
+	const groups = toolGroups(PROJECTS);
+	const titles: Record<ToolGroupId, () => string> = {
+		site: m.uiToolsTitle,
+		bots: m.uiBotsTitle,
+		games: m.uiGamesTitle,
+		more: m.toolsMoreTitle
+	};
+	const texts: Record<ToolGroupId, () => string> = {
+		site: m.uiToolsText,
+		bots: m.uiBotsText,
+		games: m.uiGamesText,
+		more: m.toolsMoreText
+	};
 
-	$effect(() => {
-		const el = toolbarSentinel;
-		if (!el || typeof IntersectionObserver === 'undefined') return;
-		const observer = new IntersectionObserver(([entry]) => {
-			toolbarStuck = !entry.isIntersecting;
-		});
-		observer.observe(el);
-		return () => observer.disconnect();
+	/** The tools as the search sees them, with the wishes people have as extra words. */
+	const entries = $derived(
+		groups.flatMap((group) =>
+			group.projects.map((project) => ({
+				project,
+				group: group.id,
+				title: project.text[lang].name,
+				text: `${project.text[lang].tagline} ${project.text[lang].description}`,
+				keywords: TASKS.filter((task) => task.project.id === project.id)
+					.map((task) => `${task.label()} ${task.keywords}`)
+					.join(' ')
+			}))
+		)
+	);
+	const typed = $derived(q.trim().length > 0);
+	const allowed = $derived(
+		entries.filter(
+			({ project, group }) =>
+				filter === 'all' || (filter === 'favorites' ? favorites.has(project.id) : group === filter)
+		)
+	);
+	/** Hits, best first. A sentence that fits no tool word for word is read as a wish. */
+	const hits = $derived.by(() => {
+		if (!typed) return [];
+		const strict = rank(allowed, q);
+		return (strict.length ? strict : rankWish(allowed, q)).map((entry) => entry.project);
 	});
 
+	const sorted = (list: Project[]) => {
+		if (sort === 'az')
+			return list.toSorted((a, b) => a.text[lang].name.localeCompare(b.text[lang].name, lang));
+		if (sort === 'recent') {
+			// Used tools first, in the order they were last opened; the rest keep their order.
+			const place = ({ id }: Project) => {
+				const index = recentTools.ids.indexOf(id);
+				return index === -1 ? recentTools.ids.length : index;
+			};
+			return list.toSorted((a, b) => place(a) - place(b));
+		}
+		return list;
+	};
+	/** Sections by kind; one list of hits, best first, while something is typed. */
+	const sections = $derived<{ id: ToolGroupId | 'hits'; projects: Project[] }[]>(
+		typed
+			? hits.length
+				? [{ id: 'hits', projects: hits }]
+				: []
+			: groups
+					.map(({ id }) => ({
+						id,
+						projects: sorted(
+							allowed.filter((entry) => entry.group === id).map((entry) => entry.project)
+						)
+					}))
+					.filter((group) => group.projects.length > 0)
+	);
+	/** Everything on the page in reading order, for the arrow keys. */
+	const flat = $derived(sections.flatMap((group) => group.projects));
+	const counts = $derived<Record<Filter, number>>({
+		all: entries.length,
+		favorites: entries.filter(({ project }) => favorites.has(project.id)).length,
+		site: 0,
+		bots: 0,
+		games: 0,
+		more: 0,
+		...Object.fromEntries(groups.map((group) => [group.id, group.projects.length]))
+	});
+	const filterLabel = (id: Filter) =>
+		id === 'all' ? m.toolsFilterAll() : id === 'favorites' ? m.toolsFavorites() : titles[id]();
+
+	/** The card the arrow keys or the surprise picked. */
+	let spot = $state<string | null>(null);
 	$effect(() => {
 		// A new query or filter starts the selection over.
 		void q;
 		void filter;
-		activeIndex = -1;
+		spot = null;
 	});
 
-	$effect(() => {
-		const project = flat[activeIndex];
-		if (!project) return;
-		document.getElementById(project.id)?.scrollIntoView({ block: 'nearest' });
-	});
+	const calm = () =>
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const show = (id: string, block: ScrollLogicalPosition = 'nearest') =>
+		document.getElementById(id)?.scrollIntoView({ block });
 
-	function onSearchKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') {
-			q = '';
-			activeIndex = -1;
-			(e.currentTarget as HTMLInputElement).blur();
-			return;
-		}
-		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+	function onWindowKeydown(event: KeyboardEvent) {
+		if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+		if (isTyping(event.target)) return;
+		event.preventDefault();
+		searchInput?.focus();
+	}
+	$effect(() =>
+		shortcuts.register([
+			{ keys: ['/'], label: m.toolsShortcutSearch },
+			{ keys: ['↑', '↓'], label: m.toolsShortcutMove },
+			{ keys: ['Enter'], label: m.toolsShortcutOpen },
+			{ keys: ['Esc'], label: m.toolsShortcutClose }
+		])
+	);
+
+	function onSearchKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape') {
+			if (q) q = '';
+			else searchInput?.blur();
+		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			if (!flat.length) return;
-			e.preventDefault();
-			const step = e.key === 'ArrowDown' ? 1 : -1;
-			activeIndex = Math.min(Math.max(activeIndex + step, 0), flat.length - 1);
-			return;
-		}
-		if (e.key === 'Enter') {
-			const target = flat[activeIndex] ?? firstMatch;
-			if (!q.trim() || !target) return;
-			e.preventDefault();
-			recentSearches.add('tools', q);
+			const at = flat.findIndex((project) => project.id === spot);
+			const next = Math.min(
+				Math.max(at + (event.key === 'ArrowDown' ? 1 : -1), 0),
+				flat.length - 1
+			);
+			spot = flat[next].id;
+			show(spot);
+		} else if (event.key === 'Enter') {
+			const target = flat.find((project) => project.id === spot) ?? (typed ? flat[0] : undefined);
+			if (!target) return;
+			if (typed) recentSearches.add('tools', q);
+			recentTools.add(target.id);
 			void openHref(target.href);
-		}
+		} else return;
+		event.preventDefault();
 	}
 
-	/** Cards glide to their new place when a filter or sort changes the list. */
-	const flipOptions = () =>
-		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-			? { duration: 0 }
-			: { duration: 260, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
-
-	$effect(() => {
-		const url = new URL(page.url.href);
-		const nextQ = q.trim();
-		if (nextQ) url.searchParams.set('q', nextQ);
-		else url.searchParams.delete('q');
-		if (filter !== 'all') url.searchParams.set('group', filter);
-		else url.searchParams.delete('group');
-		if (sort !== 'featured') url.searchParams.set('sort', sort);
-		else url.searchParams.delete('sort');
-		const next = url.pathname + url.search + url.hash;
-		const current = page.url.pathname + page.url.search + page.url.hash;
-		if (next === current) return;
-		// A shallow update keeps focus and scroll while typing; written once typing pauses,
-		// since browsers throttle history updates.
-		const timer = setTimeout(() => {
-			try {
-				replaceState(next, page.state);
-			} catch {
-				// router not ready yet; the filter still applies
+	/** Lets the highlight run over the cards in view and stop on a random one. */
+	let spinning = $state(false);
+	async function surprise() {
+		const pool = flat.filter((project) => project.kind !== 'guide' && project.id !== spot);
+		if (spinning || !pool.length) return;
+		const winner = pool[Math.floor(Math.random() * pool.length)];
+		if (!calm()) {
+			spinning = true;
+			const seen = pool.filter(({ id }) => {
+				const box = document.getElementById(id)?.getBoundingClientRect();
+				return box && box.bottom > 80 && box.top < window.innerHeight - 40;
+			});
+			const HOPS = seen.length > 2 ? 13 : 0;
+			for (let hop = 0; hop < HOPS; hop++) {
+				spot = seen[hop % seen.length].id;
+				// Starts fast and slows down towards the end.
+				await new Promise((done) => setTimeout(done, 55 + 210 * (hop / HOPS) ** 2.4));
 			}
-		}, 250);
-		return () => clearTimeout(timer);
+			spinning = false;
+		}
+		spot = winner.id;
+		show(winner.id, 'center');
+		const { name } = winner.text[lang];
+		toasts.show(m.toolsSurprise({ name }), {
+			tone: 'info',
+			action: {
+				label: m.homeTaskOpen({ name }),
+				run: () => {
+					recentTools.add(winner.id);
+					void openHref(winner.href);
+				}
+			}
+		});
+	}
+
+	function clearFavorites() {
+		const before = favorites.ids;
+		favorites.clear();
+		toasts.show(m.toolsFavoritesCleared(), {
+			action: { label: m.toastUndo(), run: () => favorites.set(before) }
+		});
+	}
+
+	// The filter bar pins below the site header; a 1px sentinel above it tells
+	// us when it is stuck so the border and blur fade in.
+	let sentinel = $state<HTMLElement>();
+	let stuck = $state(false);
+	$effect(() => {
+		if (!sentinel) return;
+		const observer = new IntersectionObserver(([entry]) => (stuck = !entry.isIntersecting));
+		observer.observe(sentinel);
+		return () => observer.disconnect();
+	});
+
+	function pick(id: Filter, button: HTMLElement) {
+		filter = id;
+		button.scrollIntoView({ block: 'nearest', inline: 'center' });
+		// The new list starts at its beginning, not somewhere in the middle.
+		if (stuck) sentinel?.scrollIntoView({ block: 'start' });
+	}
+
+	$effect(() =>
+		keepInUrl({
+			q: [q.trim(), ''],
+			group: [filter, 'all'],
+			sort: [sort, 'featured'],
+			view: [view, 'cards']
+		})
+	);
+
+	/** Cards glide to their new place when a filter or sort changes the list. */
+	const glide = () => ({
+		duration: calm() ? 0 : 260,
+		easing: (t: number) => 1 - (1 - t) ** 3
 	});
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
 
+{#snippet star(project: Project)}
+	{const saved = $derived(favorites.has(project.id))}
+	{const label = $derived(saved ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd())}
+	<button
+		type="button"
+		class={['star', view === 'list' && 'in-row', saved && 'is-saved']}
+		aria-label="{label}: {project.text[lang].name}"
+		aria-pressed={saved}
+		title={label}
+		onclick={() => favorites.toggle(project.id)}
+	>
+		<IconStar class="size-4" aria-hidden="true" />
+	</button>
+{/snippet}
+
 {#key localeState.value}
 	<SeoHead title={m.toolsTitle()} description={m.toolsLead()} path="/tools" />
 
 	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pb-16 sm:px-6">
-		<header class="py-8 sm:py-12">
+		<header class="pt-8 pb-5 sm:pt-12">
 			<h1
-				use:reveal={{ y: 20 }}
+				{@attach revealing({ y: 20 })}
 				class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
 			>
 				{m.toolsTitle()}
 			</h1>
 			<p
-				use:reveal={{ y: 16, delay: 60 }}
+				{@attach revealing({ y: 16, delay: 60 })}
 				class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]"
 			>
 				{m.toolsLead()}
 			</p>
 
-			<div
-				class="mt-6 flex max-w-xl flex-wrap items-center gap-2"
-				use:reveal={{ y: 12, delay: 100 }}
-			>
-				<label
-					class="hidden min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 transition-colors focus-within:border-[var(--accent)] sm:flex"
-				>
+			<div class="controls" {@attach revealing({ y: 12, delay: 100 })}>
+				<label class="search">
 					<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
 					<input
 						bind:this={searchInput}
 						bind:value={q}
 						onkeydown={onSearchKeydown}
-						aria-activedescendant={activeIndex >= 0 ? flat[activeIndex]?.id : undefined}
-						type="search"
+						type="text"
+						role="searchbox"
+						autocomplete="off"
+						enterkeyhint="go"
+						aria-label={m.toolsSearch()}
 						placeholder={m.toolsSearch()}
-						class="w-full bg-transparent text-sm text-[var(--strong)] outline-none placeholder:text-[var(--muted)]"
 					/>
-					{#if !q}
-						<kbd
-							class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--bg-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] sm:inline-block"
-							aria-hidden="true">/</kbd
-						>
-					{/if}
-					{#if q}
-						<span class="shrink-0 text-xs font-semibold text-[var(--muted)] tabular-nums"
-							>{shownCount}</span
-						>
-						<button
-							type="button"
-							class="grid size-7 shrink-0 place-items-center rounded-md text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]"
-							aria-label={m.searchClear()}
-							onclick={() => (q = '')}
-						>
-							<IconX class="size-4" />
+					{#if typed}
+						<span class="found" role="status">
+							{m.toolsCount({ count: hits.length, total: counts.all })}
+						</span>
+						<button type="button" aria-label={m.searchClear()} onclick={() => (q = '')}>
+							<IconX class="size-4" aria-hidden="true" />
 						</button>
+					{:else}
+						<kbd aria-hidden="true">/</kbd>
 					{/if}
 				</label>
-				<button
-					type="button"
-					class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-					onclick={() => {
-						const all = PROJECTS.filter((p) => p.kind !== 'guide');
-						const pick = all[Math.floor(Math.random() * all.length)];
-						if (pick) void openHref(pick.href);
-					}}
-				>
-					<IconShuffle class="size-4" aria-hidden="true" />
+				<button type="button" class="control" onclick={surprise} disabled={spinning}>
+					<IconShuffle class={['size-4', spinning && 'is-turning']} aria-hidden="true" />
 					{m.toolsRandom()}
 				</button>
-				{#if filter === 'favorites' && favCount > 0}
+				<label class="control">
+					<span class="text-[var(--muted)]">{m.toolsSort()}</span>
+					<select bind:value={sort} disabled={typed}>
+						<option value="featured">{m.toolsSortFeatured()}</option>
+						<option value="az">{m.toolsSortAz()}</option>
+						<option value="recent">{m.toolsSortRecent()}</option>
+					</select>
+				</label>
+				<div class="views" role="group" aria-label={m.toolsView()}>
 					<button
 						type="button"
-						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-red-400 hover:text-red-500"
-						onclick={() => {
-							favorites.clear();
-						}}
+						aria-pressed={view === 'cards'}
+						aria-label={m.toolsViewCards()}
+						title={m.toolsViewCards()}
+						onclick={() => (view = 'cards')}
 					>
-						<IconX class="size-4" aria-hidden="true" />
-						{m.toolsFavoritesClear()}
-					</button>
-				{/if}
-				{#if q || filter !== 'all'}
-					<button
-						type="button"
-						class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-						onclick={() => {
-							q = '';
-							filter = 'all';
-						}}
-					>
-						<IconX class="size-4" aria-hidden="true" />
-						{m.searchClear()}
+						<IconGrid class="size-4" aria-hidden="true" />
 					</button>
 					<button
 						type="button"
-						class="hidden min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
-						onclick={copyLink}
+						aria-pressed={view === 'list'}
+						aria-label={m.toolsViewList()}
+						title={m.toolsViewList()}
+						onclick={() => (view = 'list')}
 					>
-						{#if copied}
-							<IconCheck class="size-4" aria-hidden="true" />
-							{m.docsLinkCopied()}
-						{:else}
-							<IconCopy class="size-4" aria-hidden="true" />
-							{m.docsCopyLink()}
-						{/if}
+						<IconRows class="size-4" aria-hidden="true" />
 					</button>
-				{/if}
+				</div>
 			</div>
 
-			{#if recentTools.ids.length && !q}
-				<div
-					class="mt-3 hidden flex-wrap items-center gap-1.5 sm:flex"
-					role="group"
-					aria-label={m.homeRecentTitle()}
-				>
-					<span class="text-xs font-semibold text-[var(--muted)]">{m.homeRecentTitle()}</span>
+			{#if recentTools.ids.length && !typed}
+				<div class="recent" role="group" aria-label={m.homeRecentTitle()}>
+					<span class="recent-title">{m.homeRecentTitle()}</span>
 					{#each recentTools.ids as id (id)}
 						{const project = $derived(PROJECTS.find((item) => item.id === id))}
 						{#if project}
-							<a
-								href={project.href}
-								class="chip-in inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-							>
-								{project.text[lang].name}
-							</a>
+							<a href={project.href} class="chip-in recent-chip">{project.text[lang].name}</a>
 						{/if}
 					{/each}
 					<button
 						type="button"
-						class="grid size-6 place-items-center rounded-full text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]"
+						class="recent-clear"
 						aria-label={m.homeRecentClear()}
 						title={m.homeRecentClear()}
 						onclick={() => recentTools.clear()}
@@ -364,26 +378,18 @@
 					</button>
 				</div>
 			{/if}
-
-			{#if recentSearches.list('tools').length && !q}
-				<div
-					class="mt-3 hidden flex-wrap items-center gap-1.5 sm:flex"
-					role="group"
-					aria-label={m.searchRecent()}
-				>
+			{#if recentSearches.list('tools').length && !typed}
+				<div class="recent" role="group" aria-label={m.searchRecent()}>
+					<span class="recent-title">{m.searchRecent()}</span>
 					{#each recentSearches.list('tools') as term (term)}
-						<button
-							type="button"
-							class="chip-in inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-							onclick={() => (q = term)}
-						>
+						<button type="button" class="chip-in recent-chip" onclick={() => (q = term)}>
 							<IconSearch class="size-3" aria-hidden="true" />
 							{term}
 						</button>
 					{/each}
 					<button
 						type="button"
-						class="grid size-6 place-items-center rounded-full text-[var(--muted)] transition hover:bg-[var(--bg-2)] hover:text-[var(--strong)]"
+						class="recent-clear"
 						aria-label={m.searchClear()}
 						onclick={() => recentSearches.clear('tools')}
 					>
@@ -393,190 +399,342 @@
 			{/if}
 		</header>
 
-		<div class="h-px" bind:this={toolbarSentinel} aria-hidden="true"></div>
-		<div class="toolbar" class:is-stuck={toolbarStuck}>
-			<div class="toolbar-row">
-				<div class="filters" role="group" aria-label={m.toolsFilterLabel()}>
-					<button type="button" aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>
-						{m.toolsFilterAll()} <span class="count">{total}</span>
-					</button>
+		<div class="sentinel" bind:this={sentinel} aria-hidden="true"></div>
+		<div class={['toolbar', stuck && 'is-stuck']}>
+			<div class="filters" role="group" aria-label={m.toolsFilterLabel()}>
+				{#each FILTERS as id (id)}
 					<button
 						type="button"
-						aria-pressed={filter === 'favorites'}
-						onclick={() => (filter = 'favorites')}
+						aria-pressed={filter === id}
+						onclick={(event) => pick(id, event.currentTarget)}
 					>
-						{m.toolsFavorites()} <span class="count">{favCount}</span>
+						{filterLabel(id)}
+						{#key counts[id]}<span class="count">{counts[id]}</span>{/key}
 					</button>
-					{#each groups as group (group.id)}
-						<button
-							type="button"
-							aria-pressed={filter === group.id}
-							onclick={() => (filter = group.id)}
-						>
-							{titles[group.id]()} <span class="count">{group.projects.length}</span>
-						</button>
-					{/each}
-				</div>
-				<div class="flex items-center gap-2 text-sm">
-					<button
-						type="button"
-						class="sort-btn inline-flex items-center"
-						aria-label={m.toolsShortcuts()}
-						title={m.toolsShortcuts()}
-						onclick={() => shortcutsDialog?.showModal()}
-					>
-						<IconKeyboard class="size-4" aria-hidden="true" />
-					</button>
-					<span class="font-semibold text-[var(--muted)]">{m.toolsSort()}</span>
-					<div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1">
-						<button
-							type="button"
-							class="sort-btn"
-							aria-pressed={sort === 'featured'}
-							onclick={() => (sort = 'featured')}>{m.toolsSortFeatured()}</button
-						>
-						<button
-							type="button"
-							class="sort-btn"
-							aria-pressed={sort === 'az'}
-							onclick={() => (sort = 'az')}>{m.toolsSortAz()}</button
-						>
-						<button
-							type="button"
-							class="sort-btn"
-							aria-pressed={sort === 'recent'}
-							onclick={() => (sort = 'recent')}>{m.toolsSortRecent()}</button
-						>
-					</div>
-				</div>
+				{/each}
 			</div>
+			{#if typed || filter !== 'all'}
+				<div class="toolbar-more" in:fade={{ duration: calm() ? 0 : 140 }}>
+					{#if filter === 'favorites' && counts.favorites > 0}
+						<button type="button" class="quiet" onclick={clearFavorites}>
+							<IconX class="size-4" aria-hidden="true" />
+							{m.toolsFavoritesClear()}
+						</button>
+					{/if}
+					<button
+						type="button"
+						class="quiet"
+						onclick={() => copyText(location.href, m.docsLinkCopied(), m.toastCopyFailed())}
+					>
+						<IconLink class="size-4" aria-hidden="true" />
+						{m.docsCopyLink()}
+					</button>
+				</div>
+			{/if}
 		</div>
 
-		{#each shown as group (group.id)}
+		{#each sections as group (group.id)}
 			<section
-				aria-labelledby="tools-{group.id}"
+				aria-label={group.id === 'hits' ? m.toolsTitle() : titles[group.id]()}
 				class="mb-12 scroll-mt-36"
-				animate:flip={flipOptions()}
+				animate:flip={glide()}
 			>
-				<div class="mb-4" use:reveal={{ y: 14 }}>
-					<h2
-						id="tools-{group.id}"
-						class="text-xl font-extrabold tracking-tight text-[var(--strong)] sm:text-2xl"
-					>
-						{titles[group.id]()}
-					</h2>
-					<p class="mt-1 text-sm text-[var(--muted)]">{texts[group.id]()}</p>
-				</div>
+				{#if group.id !== 'hits'}
+					<div class="mb-4" {@attach revealing({ y: 14 })}>
+						<h2 class="text-xl font-extrabold tracking-tight text-[var(--strong)] sm:text-2xl">
+							{titles[group.id]()}
+						</h2>
+						<p class="mt-1 text-sm text-[var(--muted)]">{texts[group.id]()}</p>
+					</div>
+				{/if}
 				<ul
-					class="grid grid-cols-1 gap-3 {wide(group.projects)
-						? 'sm:grid-cols-2 lg:grid-cols-3'
-						: 'max-w-xl'}"
+					class={[
+						'grid grid-cols-1 gap-3',
+						group.projects.length > 1 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'max-w-xl'
+					]}
 				>
 					{#each group.projects as project, i (project.id)}
 						<li
 							class="relative"
-							animate:flip={flipOptions()}
-							use:reveal={{ y: 20, delay: Math.min(i * 60, 240) }}
+							animate:flip={glide()}
+							{@attach revealing({ y: 20, delay: Math.min(i * 60, 240) })}
 						>
 							<ProjectCard
 								{project}
 								{lang}
+								variant={view === 'list' ? 'row' : 'tile'}
 								features
 								query={q}
-								active={flat[activeIndex]?.id === project.id}
+								active={spot === project.id}
 							/>
-							<button
-								type="button"
-								class="fav-btn absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-[var(--muted)] shadow-sm backdrop-blur transition hover:scale-110 hover:border-[var(--accent)] hover:text-[var(--accent)]"
-								class:is-fav={favorites.has(project.id)}
-								aria-label={favorites.has(project.id)
-									? m.toolsFavoriteRemove()
-									: m.toolsFavoriteAdd()}
-								aria-pressed={favorites.has(project.id)}
-								title={favorites.has(project.id) ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd()}
-								onclick={(e) => {
-									e.preventDefault();
-									e.stopPropagation();
-									favorites.toggle(project.id);
-								}}
-							>
-								<IconStar
-									class="size-4 {favorites.has(project.id) ? 'fill-current' : ''}"
-									aria-hidden="true"
-								/>
-							</button>
+							{@render star(project)}
 						</li>
 					{/each}
 				</ul>
 			</section>
 		{/each}
-		{#if shown.length === 0}
-			<p
-				class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-sm text-[var(--muted)]"
-				use:reveal={{ y: 10 }}
-			>
-				{filter === 'favorites' && !q ? m.toolsNoFavorites() : m.toolsNoResults()}
-			</p>
+		{#if !sections.length}
+			<div class="nothing" in:fade={{ duration: calm() ? 0 : 160 }}>
+				<IconStar class="size-7 text-[var(--accent)]" aria-hidden="true" />
+				<p>{filter === 'favorites' && !typed ? m.toolsNoFavorites() : m.toolsNoResults()}</p>
+				<div class="flex flex-wrap justify-center gap-2">
+					{#if typed}
+						<button
+							type="button"
+							class="control"
+							onclick={() =>
+								window.dispatchEvent(new CustomEvent('open-command-palette', { detail: q.trim() }))}
+						>
+							<IconSearch class="size-4" aria-hidden="true" />
+							{m.homeTaskSearch()}
+						</button>
+					{/if}
+					<button
+						type="button"
+						class="control"
+						onclick={() => {
+							q = '';
+							filter = 'all';
+						}}
+					>
+						<IconGrid class="size-4" aria-hidden="true" />
+						{m.toolsTitle()}
+					</button>
+				</div>
+			</div>
 		{/if}
 
-		<dialog
-			bind:this={shortcutsDialog}
-			class="m-auto w-[min(28rem,92vw)] overscroll-contain rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-[var(--ink)] backdrop:bg-black/50"
-			aria-labelledby="shortcuts-title"
-			onclick={(event) => {
-				if (event.target === shortcutsDialog) shortcutsDialog?.close();
-			}}
-		>
-			<h2 id="shortcuts-title" class="text-lg font-extrabold text-[var(--strong)]">
-				{m.toolsShortcuts()}
-			</h2>
-			<dl class="mt-4 grid gap-2.5 text-sm">
-				{#each SHORTCUTS as shortcut (shortcut.keys.join())}
-					<div class="flex items-center justify-between gap-3">
-						<dt class="text-[var(--muted)]">{shortcut.label()}</dt>
-						<dd class="flex shrink-0 gap-1">
-							{#each shortcut.keys as key (key)}
-								<kbd class="key">{key}</kbd>
-							{/each}
-						</dd>
-					</div>
-				{/each}
-			</dl>
-			<form method="dialog" class="mt-5 flex justify-end">
-				<button
-					class="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--strong)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-				>
-					{m.uiClose()}
-				</button>
-			</form>
-		</dialog>
+		<SiteFooter />
 	</main>
 {/key}
 
 <style>
-	.filters {
+	.controls {
 		display: flex;
-		flex-wrap: nowrap;
+		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.5rem;
+		margin-top: 1.5rem;
+	}
+	.search {
+		display: flex;
+		min-width: 0;
+		min-height: 2.875rem;
+		flex: 1 1 18rem;
+		align-items: center;
+		gap: 0.6rem;
+		border: 1px solid var(--line);
+		border-radius: 0.9rem;
+		background: var(--card);
+		padding-inline: 0.9rem 0.3rem;
+		transition:
+			border-color 150ms ease,
+			box-shadow 150ms ease;
+	}
+	.search:focus-within {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--ring);
+	}
+	.search input {
+		min-width: 0;
+		flex: 1;
+		align-self: stretch;
+		background: transparent;
+		font-size: 1rem;
+		color: var(--strong);
+		outline: none;
+	}
+	.search input::placeholder {
+		color: var(--muted);
+	}
+	.search button {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 0.65rem;
+		color: var(--muted);
+	}
+	.search button:hover {
+		background: var(--bg-2);
+		color: var(--strong);
+	}
+	.search kbd {
+		margin-right: 0.6rem;
+		border: 1px solid var(--line);
+		border-radius: 0.4rem;
+		background: var(--bg-2);
+		padding: 0.05rem 0.45rem;
+		font-family: inherit;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.found {
+		flex-shrink: 0;
+		font-size: 0.8rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
+	}
+	@media (hover: none) {
+		.search kbd {
+			display: none;
+		}
+	}
+	.control {
+		display: inline-flex;
+		min-height: 2.875rem;
+		align-items: center;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 0.9rem;
+		background: var(--card);
+		padding-inline: 0.9rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--strong);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease,
+			transform 150ms ease;
+	}
+	.control:hover,
+	.control:focus-within {
+		border-color: var(--accent);
+	}
+	button.control:active {
+		transform: scale(0.97);
+	}
+	.control select {
+		align-self: stretch;
+		background: var(--card);
+		font-weight: 700;
+		color: var(--strong);
+		cursor: pointer;
+		outline: none;
+	}
+	.control select:disabled {
+		opacity: 0.55;
+	}
+	.control :global(.is-turning) {
+		animation: turning 600ms linear infinite;
+	}
+	@keyframes turning {
+		to {
+			rotate: 360deg;
+		}
+	}
+	.views {
+		display: inline-flex;
+		border: 1px solid var(--line);
+		border-radius: 0.9rem;
+		background: var(--card);
+		padding: 0.2rem;
+	}
+	.views button {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.375rem;
+		border-radius: 0.7rem;
+		color: var(--muted);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+	.views button:hover {
+		color: var(--strong);
+	}
+	.views button[aria-pressed='true'] {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	/* On phones the search takes the first line and the rest shares the second. */
+	@media (width < 40rem) {
+		.search {
+			flex-basis: 100%;
+		}
+		.control {
+			flex: 1 1 auto;
+			justify-content: center;
+			padding-inline: 0.7rem;
+		}
+		label.control > span {
+			display: none;
+		}
+	}
+	.recent {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
 		overflow-x: auto;
-		padding-bottom: 0.15rem;
+		margin: 0.75rem -1rem 0;
+		padding-inline: 1rem;
 		scrollbar-width: none;
 	}
-	.filters::-webkit-scrollbar {
-		display: none;
+	.recent-title {
+		flex: none;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--muted);
 	}
-	@media (min-width: 640px) {
-		.filters {
-			flex-wrap: wrap;
-			overflow: visible;
-		}
+	.recent-chip {
+		position: relative;
+		display: inline-flex;
+		min-height: 2rem;
+		flex: none;
+		align-items: center;
+		gap: 0.3rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding-inline: 0.75rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--ink);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.recent-chip:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	/* The pills are small; what a finger hits is not. */
+	.recent-chip::after,
+	.recent-clear::after {
+		content: '';
+		position: absolute;
+		inset: -0.4rem 0;
+	}
+	.recent-clear {
+		position: relative;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 999px;
+		color: var(--muted);
+	}
+	.recent-clear:hover {
+		background: var(--bg-2);
+		color: var(--strong);
+	}
+	.sentinel {
+		height: 1px;
+		scroll-margin-top: calc(var(--site-header, 4rem) - 1px);
 	}
 	.toolbar {
 		position: sticky;
 		top: var(--site-header, 4rem);
 		z-index: 30;
-		margin: 0 -1rem;
-		padding: 0.6rem 1rem 0.65rem;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0 -1rem 1rem;
+		padding: 0.6rem 1rem;
 		border-bottom: 1px solid transparent;
 		transition:
 			border-color 200ms ease,
@@ -589,21 +747,23 @@
 		backdrop-filter: blur(14px);
 		box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--bg) 70%, transparent);
 	}
-	.toolbar-row {
+	/* One line that scrolls sideways; it fades out where there is more. */
+	.filters {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-	}
-	@media (min-width: 640px) {
-		.toolbar {
-			margin: 0 -1.5rem;
-			padding-inline: 1.5rem;
-		}
+		min-width: 0;
+		flex: 1;
+		gap: 0.5rem;
+		overflow-x: auto;
+		margin-block: -0.25rem;
+		padding-block: 0.25rem;
+		padding-right: 2rem;
+		scrollbar-width: none;
+		mask-image: linear-gradient(to left, transparent, #000 2rem);
 	}
 	.filters button {
 		display: inline-flex;
 		min-height: 2.75rem;
+		flex: none;
 		align-items: center;
 		gap: 0.5rem;
 		border: 1px solid var(--line);
@@ -612,14 +772,19 @@
 		padding: 0 1rem;
 		font-size: 0.875rem;
 		font-weight: 700;
+		white-space: nowrap;
 		color: var(--strong);
 		transition:
 			border-color 150ms ease,
 			background-color 150ms ease,
-			color 150ms ease;
+			color 150ms ease,
+			transform 150ms ease;
 	}
 	.filters button:hover {
 		border-color: var(--accent);
+	}
+	.filters button:active {
+		transform: scale(0.96);
 	}
 	.filters button[aria-pressed='true'] {
 		border-color: var(--accent);
@@ -633,72 +798,128 @@
 		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
 	}
-	.fav-btn :global(svg) {
-		transition:
-			transform 180ms ease,
-			fill 180ms ease;
+	.toolbar-more {
+		display: none;
+		flex: none;
+		gap: 0.25rem;
 	}
-	.fav-btn.is-fav {
-		color: #f5b301;
-		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
-		background: color-mix(in srgb, #f5b301 10%, var(--card));
+	.quiet {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		border-radius: 0.75rem;
+		padding-inline: 0.75rem;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--muted);
 	}
-	.fav-btn.is-fav :global(svg) {
-		fill: currentColor;
-		animation: fav-pop 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
+	.quiet:hover {
+		background: var(--accent-soft);
+		color: var(--accent);
 	}
-	.fav-btn:hover :global(svg) {
-		transform: scale(1.12);
+	@media (width >= 40rem) {
+		.toolbar {
+			margin-inline: -1.5rem;
+			padding-inline: 1.5rem;
+		}
+		.toolbar-more {
+			display: flex;
+		}
+		.recent {
+			margin-inline: 0;
+			padding-inline: 0;
+		}
 	}
-	.sort-btn {
-		min-height: 2rem;
-		padding: 0 0.75rem;
-		border-radius: 0.6rem;
-		font-size: 0.8rem;
-		font-weight: 700;
+	.star {
+		position: absolute;
+		top: 0.7rem;
+		right: 0.7rem;
+		z-index: 10;
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
 		color: var(--muted);
 		transition:
-			background-color 150ms ease,
+			border-color 150ms ease,
 			color 150ms ease,
 			transform 150ms ease;
 	}
-	.sort-btn:hover {
-		color: var(--strong);
+	.star::after {
+		content: '';
+		position: absolute;
+		inset: -0.3rem;
 	}
-	.sort-btn[aria-pressed='true'] {
-		background: var(--accent-soft);
+	.star.in-row {
+		top: 50%;
+		translate: 0 -50%;
+	}
+	li:has(> .in-row) :global(.row) {
+		padding-right: 3.75rem;
+	}
+	/* The star sits where the tile has its arrow. */
+	li:has(> .star:not(.in-row)) :global(.card-arrow) {
+		visibility: hidden;
+	}
+	.star:hover {
+		border-color: var(--accent);
 		color: var(--accent);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+		transform: scale(1.08);
 	}
-	.key {
-		min-width: 1.6rem;
-		border-radius: 0.375rem;
-		border: 1px solid var(--line);
-		background: var(--bg-2);
-		padding: 0.1rem 0.4rem;
+	.star.is-saved {
+		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
+		background: color-mix(in srgb, #f5b301 12%, var(--card));
+		color: #d99a00;
+	}
+	.star.is-saved :global(svg) {
+		fill: currentColor;
+	}
+	.nothing {
+		display: grid;
+		justify-items: center;
+		gap: 0.9rem;
+		margin-bottom: 3rem;
+		border: 1px dashed var(--line);
+		border-radius: 1.25rem;
+		padding: 2.5rem 1.5rem;
 		text-align: center;
-		font-size: 0.7rem;
-		font-weight: 700;
+		font-size: 0.95rem;
 		color: var(--muted);
 	}
-	@keyframes fav-pop {
+	@media (prefers-reduced-motion: no-preference) {
+		.star.is-saved :global(svg) {
+			animation: star-pop 300ms cubic-bezier(0.2, 1.2, 0.4, 1);
+		}
+		.count {
+			animation: count-in 240ms ease-out;
+		}
+	}
+	@keyframes star-pop {
 		0% {
-			transform: scale(0.7);
+			transform: scale(0.6) rotate(-30deg);
 		}
 		60% {
-			transform: scale(1.25);
+			transform: scale(1.3);
 		}
-		100% {
-			transform: scale(1);
+	}
+	@keyframes count-in {
+		from {
+			transform: translateY(-4px);
+			opacity: 0;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
+		.control,
 		.filters button,
-		.fav-btn,
-		.fav-btn :global(svg),
-		.sort-btn,
+		.star,
 		.toolbar {
 			transition: none;
+		}
+		.control :global(.is-turning) {
 			animation: none;
 		}
 	}

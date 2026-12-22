@@ -41,7 +41,13 @@ class FavoritesStore {
 	}
 
 	clear() {
-		this.ids = [];
+		this.set([]);
+	}
+
+	/** Replaces the whole list, for example to undo a clear. */
+	set(ids: string[]) {
+		this.#loaded = true;
+		this.ids = [...ids];
 		write(this.ids);
 	}
 
