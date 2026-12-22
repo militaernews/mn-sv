@@ -59,7 +59,6 @@
 	"aboutHomeCta": "Alle Werkzeuge ansehen",
 	"legalNotice": "Vorlagentext: die Angaben zum Betreiber sind noch Platzhalter und müssen vor der Veröffentlichung ergänzt werden.",
 	"legalUpdated": "Zuletzt aktualisiert",
-	"legalMore": "Weitere Rechtsseiten",
 	"legalImprint": "Impressum",
 	"legalPrivacy": "Datenschutz",
 	"legalTerms": "AGB",
@@ -3306,5 +3305,9 @@
 	"webappOutside": "Diese Seite öffnet sich in Telegram",
 	"webappOutsideHelp": "Der Bot öffnet sie und meldet dich mit deinem Telegram-Konto an. Im Browser meldest du dich selbst an.",
 	"activateFailed": "Dieser Aktivierungslink funktioniert nicht",
-	"activateFailedHelp": "Schau zuerst in dein Profil: Ein bezahlter Pass erscheint dort normalerweise von selbst. Wenn nicht, schick uns die Nachricht mit dem Link."
+	"activateFailedHelp": "Schau zuerst in dein Profil: Ein bezahlter Pass erscheint dort normalerweise von selbst. Wenn nicht, schick uns die Nachricht mit dem Link.",
+	"legalSearch": "Rechtstexte durchsuchen",
+	"legalTextLanguage": "Sprache des Textes",
+	"legalCopyForm": "Formular kopieren",
+	"legalFormCopied": "Formular kopiert. Fülle die Lücken aus und schick es uns."
 }

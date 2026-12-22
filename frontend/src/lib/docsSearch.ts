@@ -43,15 +43,21 @@ export function snippet(text: string, query: string, length = 150, mark = highli
 }
 
 /** The sections that fit the query, best first. Every word has to appear; when no section
- *  has them all, the query is read as a sentence and the telling words decide. */
-export function searchParts(parts: readonly DocPart[], query: string, limit = 8): DocHit[] {
+ *  has them all, the query is read as a sentence and the telling words decide. `base` is
+ *  where the texts live. */
+export function searchParts(
+	parts: readonly DocPart[],
+	query: string,
+	limit = 8,
+	base = '/docs'
+): DocHit[] {
 	const exact = parts
 		.map((part, index) => ({ part, index, score: matchScore(query, part) }))
 		.filter((row) => row.score > 0)
 		.toSorted((a, b) => b.score - a.score || a.index - b.index)
 		.map((row) => row.part);
 	return (exact.length ? exact : rankWish(parts, query)).slice(0, limit).map((part) => ({
-		href: `/docs/${part.slug}${part.id ? `#${part.id}` : ''}`,
+		href: `${base}/${part.slug}${part.id ? `#${part.id}` : ''}`,
 		slug: part.slug,
 		title: part.title,
 		snippet: snippet(part.text, query)

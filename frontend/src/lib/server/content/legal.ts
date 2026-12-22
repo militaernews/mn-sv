@@ -1,5 +1,7 @@
-import { Marked } from 'marked';
+import type { DocPart } from '../../docsSearch.js';
+import { LEGAL_SLUGS, type LegalSection } from '../../legal.js';
 import type { Lang } from '../../projects.js';
+import { legalSections } from './legalSections.js';
 
 const SOURCES: Record<Lang, Record<string, string>> = {
 	de: import.meta.glob('../../legal/de/*.md', {
@@ -14,9 +16,15 @@ const SOURCES: Record<Lang, Record<string, string>> = {
 	}) as Record<string, string>
 };
 
-const marked = new Marked({ gfm: true });
-
-export function loadLegal(slug: string, lang: Lang): string | undefined {
-	const source = SOURCES[lang][`../../legal/${lang}/${slug}.md`];
-	return source ? (marked.parse(source, { async: false }) as string) : undefined;
+/** Both languages of a document; they are shipped together so the language switch is instant. */
+export function loadLegal(slug: string): Record<Lang, LegalSection[]> | undefined {
+	const de = SOURCES.de[`../../legal/de/${slug}.md`];
+	const en = SOURCES.en[`../../legal/en/${slug}.md`];
+	return de && en ? { de: legalSections(de, en), en: legalSections(en) } : undefined;
 }
+
+/** Every section of every document in one language, for the search. */
+export const legalParts = (lang: Lang): DocPart[] =>
+	LEGAL_SLUGS.flatMap((slug) =>
+		(loadLegal(slug)?.[lang] ?? []).map(({ id, title, text }) => ({ slug, id, title, text }))
+	);
