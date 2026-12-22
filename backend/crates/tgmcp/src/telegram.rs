@@ -159,6 +159,32 @@ impl Telegram {
         Ok(json!({ "messages": summarise(messages) }))
     }
 
+    /// Joins a public channel or group by `@username`, `t.me/<username>` or Bot API id.
+    pub async fn join(&self, value: &str) -> Result<Value> {
+        // Accept a full t.me link as well as a bare @username or id.
+        let value = value.trim().trim_end_matches('/');
+        let peer = self.peer(value.rsplit('/').next().unwrap_or(value)).await?;
+        let mut already = false;
+        let joined = match self.client.join_chat(peer).await {
+            Ok(joined) => joined,
+            // A repeat join is the state the caller wants, not a failure.
+            Err(grammers_client::sender::InvocationError::Rpc(error))
+                if error.name == "USER_ALREADY_PARTICIPANT" =>
+            {
+                already = true;
+                None
+            }
+            Err(error) => return Err(error.into()),
+        };
+        Ok(json!({
+            "id": peer.id.bot_api_dialog_id(),
+            "joined": true,
+            "already_member": already,
+            "title": joined.as_ref().and_then(|peer| peer.name().map(str::to_string)),
+            "username": joined.as_ref().and_then(|peer| peer.username().map(str::to_string)),
+        }))
+    }
+
     /// Chats of a shared folder invite link (`t.me/addlist/<slug>`), without joining it.
     pub async fn chatlist_invite(&self, slug: &str) -> Result<Value> {
         let slug = slug.trim().trim_end_matches('/');
