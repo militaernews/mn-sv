@@ -38,6 +38,7 @@ Alle Befehle funktionieren nur im **privaten Chat** mit dem Bot.
 | `/map`            | Öffnet das [Kartenwerkzeug](maps.md) als Mini App      |
 | `/synthesize`     | Fasst Schnipsel mit KI zu einem Beitrag zusammen       |
 | `/compose`        | Öffnet die Redaktionswerkbank für einen Entwurf        |
+| `/key`            | Hinterlegt deinen eigenen LLM-Key für die Werkbank     |
 | `/cancel`         | Bricht den laufenden Vorgang ab                        |
 
 ## Einen Beitrag aus Schnipseln erstellen
@@ -57,6 +58,16 @@ Alle Befehle funktionieren nur im **privaten Chat** mit dem Bot.
 3. Veröffentliche mit Bestätigung oder verwirf den Entwurf.
 
 Ein über `/compose` veröffentlichter Beitrag kommt in den nächsten freien Zeitplatz des deutschen Kanals im [Posting-Bot](posting-bot.md).
+
+## Eigener Key für die Werkbank
+
+Standardmäßig läuft die KI in der Werkbank über den gemeinsamen OpenRouter-Key des Bots. Hast du einen eigenen Key, hinterlegst du ihn einmal im privaten Chat - danach nutzt die KI-Überarbeitung deiner Beiträge deinen Key:
+
+1. Sende `/key`, um die unterstützten Anbieter zu sehen.
+2. Schicke den Key als `/key sk-or-v1-…` - bei Anbietern, deren Keys sich den Anfang teilen, nenne den Anbieter: `/key openai sk-…`.
+3. `/key status` zeigt gespeicherten Anbieter und Modell (nur die letzten vier Zeichen des Keys), `/key off` löscht ihn wieder.
+
+Unterstützt sind OpenRouter, OpenAI, Anthropic, Google Gemini, Groq, Mistral und DeepSeek. Genutzt wird das Standardmodell des Anbieters. Ein Key gilt nur für deine eigenen Anfragen und wird nie vollständig angezeigt.
 
 ## Karten und Diagramme aus dem Chat
 

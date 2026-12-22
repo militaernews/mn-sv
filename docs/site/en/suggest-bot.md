@@ -38,6 +38,7 @@ All commands work in the **private chat** with the bot only.
 | `/map`            | Opens the [map tool](maps.md) as a Mini App     |
 | `/synthesize`     | Combines snippets into one post with AI         |
 | `/compose`        | Opens the editorial workbench for a draft       |
+| `/key`            | Stores your own LLM key for the workbench       |
 | `/cancel`         | Stops the current process                       |
 
 ## Creating a post from snippets
@@ -57,6 +58,16 @@ All commands work in the **private chat** with the bot only.
 3. Publish with confirmation, or discard the draft.
 
 A post published through `/compose` goes into the next free slot of the German channel in the [posting bot](posting-bot.md).
+
+## Your own key for the workbench
+
+By default the AI in the workbench runs on the bot's shared OpenRouter key. If you have your own key, store it once in the private chat and the AI revision of your posts uses it instead:
+
+1. Send `/key` to see the supported providers.
+2. Send the key as `/key sk-or-v1-…` - for providers whose keys share a prefix, name the provider: `/key openai sk-…`.
+3. `/key status` shows the stored provider and model (only the last four characters of the key), `/key off` deletes it again.
+
+Supported are OpenRouter, OpenAI, Anthropic, Google Gemini, Groq, Mistral and DeepSeek. The provider's default model is used. A key only applies to your own requests, and it is never shown in full.
 
 ## Maps and charts from the chat
 
