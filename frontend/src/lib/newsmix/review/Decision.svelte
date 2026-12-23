@@ -235,11 +235,18 @@
 			display: inline-block;
 		}
 	}
-	/* Two equal halves where there is no room to spare. */
+	/* Two halves of one row where there is no room to spare: a second row would take the case's
+	   place. */
 	@media (width < 30rem) {
+		.answers {
+			gap: 0.4rem;
+			padding: 0.45rem;
+		}
 		.answers button {
 			flex: 1 1 0;
 			justify-content: center;
+			gap: 0.3rem;
+			padding-inline: 0.4rem;
 		}
 		.pair {
 			flex: 1 1 100%;
