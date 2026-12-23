@@ -488,7 +488,10 @@ function collectors(state: AdminState, now: number) {
 			supergroups: 3,
 			groups: 1,
 			sourcesMissing: missing.length,
-			missingSample: missing.map(({ username }) => `@${username}`).join(', ') || null,
+			missingSample:
+				missing
+					.map(({ username, channelName }) => (username ? `@${username}` : channelName))
+					.join(', ') || null,
 			lastError: 'flood wait 1240s while joining'
 		}),
 		99_000_004: status({

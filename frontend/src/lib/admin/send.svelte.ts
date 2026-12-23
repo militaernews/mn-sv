@@ -14,6 +14,8 @@ export interface Steps {
 	done?: (result: AdminActionResult, sent: FormData) => void;
 	/** Leave the fields as they are after a success. */
 	keep?: boolean;
+	/** Say a failure in a toast too: for long forms, where the notice at the end is out of sight. */
+	aloud?: boolean;
 }
 
 export class Sender {
@@ -23,7 +25,7 @@ export class Sender {
 	sent = $state(false);
 
 	/** For `use:enhance`. Without scripts the form is sent the plain way. */
-	form(name: string, { ask, done, keep = false }: Steps = {}): SubmitFunction {
+	form(name: string, { ask, done, keep = false, aloud = false }: Steps = {}): SubmitFunction {
 		return async ({ formData, cancel }) => {
 			if (this.busy || (ask && !(await ask(formData)))) return cancel();
 			this.busy = name;
@@ -32,9 +34,11 @@ export class Sender {
 				try {
 					// The usual answer to a lost connection is an error page; what was typed would be gone.
 					if (result.type === 'error') return this.#silent();
-					await update({ reset: !keep });
-					if (result.type === 'success')
-						done?.(result.data as unknown as AdminActionResult, formData);
+					// Stay on this page: a plain form would land on it without the search in its address.
+					await update({ reset: !keep, navigate: false });
+					const answer = 'data' in result ? (result.data as unknown as AdminActionResult) : null;
+					if (result.type === 'success') done?.(answer!, formData);
+					else if (aloud) this.#failed(answer);
 				} finally {
 					this.busy = null;
 				}
@@ -46,6 +50,7 @@ export class Sender {
 	async post(name: string, fields: Record<string, string | string[]>): Promise<boolean> {
 		if (this.busy) return false;
 		this.busy = name;
+		this.sent = true;
 		try {
 			const body = new URLSearchParams();
 			for (const [key, value] of Object.entries(fields))
@@ -65,8 +70,7 @@ export class Sender {
 			}
 			await refreshAll();
 			await applyAction(result);
-			const answer = result.data as AdminActionResult | undefined;
-			if (result.type === 'failure' && answer) toasts.show(t(answer.message), { tone: 'error' });
+			if (result.type === 'failure') this.#failed(result.data as AdminActionResult | undefined);
 			return result.type === 'success';
 		} catch {
 			this.#silent();
@@ -81,6 +85,9 @@ export class Sender {
 		return result?.ok && this.sent ? null : result;
 	}
 
+	#failed(answer?: AdminActionResult | null) {
+		if (answer) toasts.show(t(answer.message), { tone: 'error' });
+	}
 	#silent() {
 		toasts.show(m.adminSendFailed(), { tone: 'error' });
 	}

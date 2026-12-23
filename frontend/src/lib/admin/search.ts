@@ -15,11 +15,16 @@ export function askServer(filters: Filters) {
 	return goto(url, { replace: true, reset: false });
 }
 
-/** For an effect: `$effect(() => followSearch(filters, waiting))`. */
-export function followSearch(filters: Filters, waiting: boolean): (() => void) | undefined {
+/** For an effect: `$effect(() => followSearch(filters, waiting))`. A choice from a list needs no
+ *  pause, unlike typing. */
+export function followSearch(
+	filters: Filters,
+	waiting: boolean,
+	pause = 300
+): (() => void) | undefined {
 	if (!waiting) return keepInUrl(filters);
 	const timer = setTimeout(() => {
 		if (navigator.onLine) void askServer(filters);
-	}, 300);
+	}, pause);
 	return () => clearTimeout(timer);
 }

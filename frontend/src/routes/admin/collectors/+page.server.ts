@@ -23,7 +23,7 @@ export const load = async ({ parent, url }) => {
 		section(() => getCollectorOverview()),
 		section(() => listCollectorSources(filters))
 	]);
-	return { filters, overview, sources };
+	return { filters, overview, sources, checkedAt: Date.now() };
 };
 
 async function move(

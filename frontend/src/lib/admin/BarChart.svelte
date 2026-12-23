@@ -116,17 +116,20 @@
 			{/if}
 		</span>
 	</p>
-	<table id={tableId} class="sr-only">
-		<caption>{label}</caption>
-		<tbody>
-			{#each series as { date, count }, index (date)}
-				<tr>
-					<th scope="row">{formatDate(date)}</th>
-					<td>{unit}: {count}{note ? `, ${note(index)}` : ''}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</table>
+	<!-- Not on the table itself: tables keep the width of their text and would widen the page. -->
+	<div class="sr-only">
+		<table id={tableId}>
+			<caption>{label}</caption>
+			<tbody>
+				{#each series as { date, count }, index (date)}
+					<tr>
+						<th scope="row">{formatDate(date)}</th>
+						<td>{unit}: {count}{note ? `, ${note(index)}` : ''}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
 </figure>
 
 <style>

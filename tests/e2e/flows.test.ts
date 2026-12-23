@@ -1507,7 +1507,7 @@ describe('admin users', () => {
 		expect(html).toContain('Collector One');
 		expect(html).toContain('@collector_one');
 		expect(html).toContain('Premium');
-		expect(html).toContain('485 of 1000');
+		expect(html).toContain('485 of 1,000');
 		expect(html).toContain('hidden_channel');
 		expect(html).toContain('FloodWait 30');
 		expect(html).toContain('Never reported');
