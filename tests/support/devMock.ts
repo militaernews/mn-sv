@@ -8,6 +8,7 @@
  * preview. Ctrl-C stops both.
  */
 import { startFakeDataApi } from './fakeDataApi.js';
+import { busyNewsmix } from './fakeNewsmix.js';
 
 const args = process.argv.slice(2);
 const portAt = args.indexOf('--port');
@@ -15,7 +16,7 @@ const port = Number(portAt >= 0 ? args.splice(portAt, 2)[1] : 5188);
 const role = args[0] ?? 'pro';
 const dataPort = Number(process.env.FAKE_DATA_PORT ?? 6100);
 
-const api = startFakeDataApi(dataPort);
+const api = startFakeDataApi(dataPort, busyNewsmix);
 console.log(`fake data API on ${api.url}`);
 
 // Set before Vite loads the SvelteKit config, which reads them.

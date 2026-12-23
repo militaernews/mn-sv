@@ -255,85 +255,8 @@ function newsmix(url: URL, state: FakeState): Response | undefined {
 					}
 				]
 			});
-		case '/newsmix/overview': {
-			const day = Math.floor(Date.now() / 86_400_000) * 86_400;
-			return Response.json({
-				sources: { total: ALL_SOURCES.length, active: 2, regions: 1, rated: 0 },
-				regions: [
-					{
-						region: 'UA',
-						sources: 2,
-						posts: 84,
-						active: 2,
-						weeks: [18, 26, 22, 18],
-						headlines: [
-							{
-								text: 'Air defence engaged over the capital overnight.',
-								at: day - 3600,
-								channel: 'Newsmix Ukraine'
-							},
-							{
-								text: 'Rail link to the west reopened after repairs.',
-								at: day - 7200,
-								channel: 'Front Report'
-							},
-							{
-								text: 'Grain exports resume from the southern ports.',
-								at: day - 10_800,
-								channel: 'Newsmix Ukraine'
-							}
-						]
-					},
-					...otherRegions()
-				],
-				languages: [
-					{ language: 'uk', sources: 96 },
-					{ language: 'ru', sources: 71 },
-					{ language: 'en', sources: 58 },
-					{ language: 'de', sources: 24 },
-					{ language: 'he', sources: 11 },
-					{ language: 'ar', sources: 9 },
-					{ language: 'pl', sources: 6 },
-					{ language: 'fr', sources: 4 }
-				],
-				categories: [
-					{ category: 'news', sources: 120 },
-					{ category: 'osint', sources: 77 },
-					{ category: 'military', sources: 41 },
-					{ category: '', sources: 12 }
-				],
-				posts: { total: 120, forwarded: 12 },
-				reach: { profiled: 2, subscribers: 54_321, forwardShare: 0.25 },
-				daily: Array.from({ length: 30 }, (_, i) => {
-					const posts = i === 29 ? 640 : 1500 + ((i * 7919) % 900) - (i % 7 > 4 ? 600 : 0);
-					return { day: day - (29 - i) * 86_400, posts, forwards: Math.round(posts * 0.3) };
-				}),
-				hourly: Array.from({ length: 24 }, (_, i) => {
-					const hour = Math.floor(Date.now() / 3_600_000) * 3_600 - (24 - i) * 3_600;
-					return { hour, posts: (i * 7) % 11, forwards: (i * 3) % 4 };
-				}),
-				feeds: [{ channelId: 7, name: 'Newsmix Ukraine', posts: 12, sources: 2 }],
-				topRecent: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 20 }],
-				topAll: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 90 }],
-				untracked: [
-					{
-						channelId: 900,
-						username: 'outsider',
-						title: 'Outside Channel',
-						forwards: 9,
-						mentions: 2,
-						sources: 2
-					}
-				],
-				citations: { links: 1, mentions: 5, cited: 1 },
-				subscribers: {
-					newsmix_ukraine: [
-						[day - 86_400, 1000],
-						[day, 1010]
-					]
-				}
-			});
-		}
+		case '/newsmix/overview':
+			return Response.json(overviewJson());
 		case '/newsmix/stories': {
 			const day = Math.floor(Date.now() / 86_400_000) * 86_400;
 			return Response.json({
@@ -968,6 +891,87 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 		},
 		stop(force?: boolean) {
 			void server.stop(force);
+		}
+	};
+}
+
+/** The numbers page's data: what the sources posted, their countries and audiences. */
+export function overviewJson() {
+	const day = Math.floor(Date.now() / 86_400_000) * 86_400;
+	return {
+		sources: { total: ALL_SOURCES.length, active: 2, regions: 1, rated: 0 },
+		regions: [
+			{
+				region: 'UA',
+				sources: 2,
+				posts: 84,
+				active: 2,
+				weeks: [18, 26, 22, 18],
+				headlines: [
+					{
+						text: 'Air defence engaged over the capital overnight.',
+						at: day - 3600,
+						channel: 'Newsmix Ukraine'
+					},
+					{
+						text: 'Rail link to the west reopened after repairs.',
+						at: day - 7200,
+						channel: 'Front Report'
+					},
+					{
+						text: 'Grain exports resume from the southern ports.',
+						at: day - 10_800,
+						channel: 'Newsmix Ukraine'
+					}
+				]
+			},
+			...otherRegions()
+		],
+		languages: [
+			{ language: 'uk', sources: 96 },
+			{ language: 'ru', sources: 71 },
+			{ language: 'en', sources: 58 },
+			{ language: 'de', sources: 24 },
+			{ language: 'he', sources: 11 },
+			{ language: 'ar', sources: 9 },
+			{ language: 'pl', sources: 6 },
+			{ language: 'fr', sources: 4 }
+		],
+		categories: [
+			{ category: 'news', sources: 120 },
+			{ category: 'osint', sources: 77 },
+			{ category: 'military', sources: 41 },
+			{ category: '', sources: 12 }
+		],
+		posts: { total: 120, forwarded: 12 },
+		reach: { profiled: 2, subscribers: 54_321, forwardShare: 0.25 },
+		daily: Array.from({ length: 30 }, (_, i) => {
+			const posts = i === 29 ? 640 : 1500 + ((i * 7919) % 900) - (i % 7 > 4 ? 600 : 0);
+			return { day: day - (29 - i) * 86_400, posts, forwards: Math.round(posts * 0.3) };
+		}),
+		hourly: Array.from({ length: 24 }, (_, i) => {
+			const hour = Math.floor(Date.now() / 3_600_000) * 3_600 - (24 - i) * 3_600;
+			return { hour, posts: (i * 7) % 11, forwards: (i * 3) % 4 };
+		}),
+		feeds: [{ channelId: 7, name: 'Newsmix Ukraine', posts: 12, sources: 2 }],
+		topRecent: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 20 }],
+		topAll: [{ channelId: 42, name: 'Alpha', username: 'alpha', bias: '🇺🇦', posts: 90 }],
+		untracked: [
+			{
+				channelId: 900,
+				username: 'outsider',
+				title: 'Outside Channel',
+				forwards: 9,
+				mentions: 2,
+				sources: 2
+			}
+		],
+		citations: { links: 1, mentions: 5, cited: 1 },
+		subscribers: {
+			newsmix_ukraine: [
+				[day - 86_400, 1000],
+				[day, 1010]
+			]
 		}
 	};
 }
