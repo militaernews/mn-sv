@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import { fade, fly } from 'svelte/transition';
+	import { online } from 'svelte/reactivity/window';
 	import { cubicOut } from 'svelte/easing';
 	import IconChevronDown from '~icons/lucide/chevron-down';
 	import IconLock from '~icons/lucide/lock';
@@ -12,6 +13,7 @@
 	import IconSettings from '~icons/lucide/settings';
 	import IconShield from '~icons/lucide/shield';
 	import IconUser from '~icons/lucide/user-round';
+	import IconWifiOff from '~icons/lucide/wifi-off';
 	import IconX from '~icons/lucide/x';
 	import { m } from './paraglide/messages.js';
 	import { contentLang, localeState } from './locale.svelte.js';
@@ -233,6 +235,22 @@
 			</button>
 
 			<div class="ml-auto flex shrink-0 items-center gap-1.5">
+				<span role="status">
+					{#if online.current === false}
+						<!-- Outside the app on purpose: it opens even when nothing else does. -->
+						<a
+							href="/offline.html"
+							data-sveltekit-reload
+							class="lost-note"
+							title={m.connSaved()}
+							aria-label="{m.connOffline()}: {m.connSaved()}"
+							transition:fade={{ duration: rm() ? 0 : 150 }}
+						>
+							<IconWifiOff class="size-4 shrink-0" aria-hidden="true" />
+							<span class="hidden sm:inline">{m.connOffline()}</span>
+						</a>
+					{/if}
+				</span>
 				<button
 					type="button"
 					class="icon-button grid md:hidden"
@@ -409,6 +427,31 @@
 	.icon-button.is-active {
 		border-color: var(--accent);
 		color: var(--accent);
+	}
+	.lost-note {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-width: 2.25rem;
+		height: 2.25rem;
+		justify-content: center;
+		border: 1px solid color-mix(in srgb, var(--color-warning) 55%, transparent);
+		border-radius: 999px;
+		padding-inline: 0.6rem;
+		background: color-mix(in srgb, var(--color-warning) 14%, var(--card));
+		color: var(--ink);
+		font-size: 0.75rem;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+	.lost-note::after {
+		content: '';
+		position: absolute;
+		inset: -0.25rem;
+	}
+	.lost-note:hover {
+		border-color: var(--color-warning);
 	}
 	.tool-row {
 		display: flex;

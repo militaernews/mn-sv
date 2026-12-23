@@ -72,6 +72,13 @@
 		requestAnimationFrame(() => trail.add(href, document.title));
 	});
 
+	// The service worker only sees full page loads. Told about the pages opened inside the app,
+	// it can keep those for reading without a connection as well.
+	afterNavigate(({ to, type, shallow }) => {
+		if (type === 'enter' || shallow || !to || page.error) return;
+		navigator.serviceWorker?.controller?.postMessage({ keep: to.url.pathname });
+	});
+
 	onMount(() => {
 		startPrefs();
 		startTelegram();

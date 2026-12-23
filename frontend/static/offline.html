@@ -1,44 +1,842 @@
 <!doctype html>
+<!-- The service worker answers with this page, at the address that was asked for, when there is
+     neither a connection nor a copy. Opened directly it lists what is saved on the device.
+     It has to work alone: no build output, no request. The names of the pages are the ones the
+     site uses; tests/frontend/offline.test.ts keeps them in step. -->
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#06142a" />
-		<title>Offline · MilitärNews</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#eef5fb" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#06142a" media="(prefers-color-scheme: dark)" />
+		<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+		<title>No connection · MilitärNews</title>
+		<script>
+			// The language and appearance chosen on the site, before the first paint.
+			(() => {
+				const root = document.documentElement;
+				const known = ['en', 'de', 'uk'];
+				let theme = null;
+				let language = null;
+				try {
+					theme = localStorage.getItem('mn-sv:theme');
+					language = localStorage.getItem('PARAGLIDE_LOCALE');
+				} catch {}
+				if (theme === 'light' || theme === 'dark') {
+					root.dataset.theme = theme;
+					for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+						meta.content = theme === 'dark' ? '#06142a' : '#eef5fb';
+					}
+				}
+				root.lang =
+					[language, ...navigator.languages.map((tag) => tag.slice(0, 2))].find((tag) =>
+						known.includes(tag)
+					) ?? 'en';
+			})();
+		</script>
 		<style>
-			:root { color-scheme: dark; }
+			@font-face {
+				font-family: 'HP Simplified';
+				src: url('/fonts/HPSimplified.woff2') format('woff2');
+				font-display: swap;
+			}
+			:root {
+				color-scheme: light dark;
+				--bg: light-dark(#eef5fb, #06142a);
+				--bg-2: light-dark(#dfeaf5, #0a1f3d);
+				--card: light-dark(#ffffff, #0d2648);
+				--ink: light-dark(#0b1d33, #e6f6ff);
+				--muted: light-dark(#4a5d73, #9fb6c9);
+				--line: light-dark(#c9d9ea, #1c3a63);
+				--accent: light-dark(#0974ad, #2ec5ff);
+				--accent-ink: light-dark(#ffffff, #04152b);
+				--strong: light-dark(#0c3a6b, #9be7ff);
+				--accent-soft: light-dark(rgba(10, 127, 191, 0.1), rgba(46, 197, 255, 0.14));
+			}
+			:root[data-theme='light'] {
+				color-scheme: light;
+			}
+			:root[data-theme='dark'] {
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			[hidden] {
+				display: none !important;
+			}
 			body {
 				margin: 0;
-				min-height: 100vh;
-				display: grid;
-				place-items: center;
-				gap: 1rem;
-				background: #06142a;
-				color: #e6f6ff;
-				font: 16px/1.5 system-ui, sans-serif;
-				text-align: center;
-				padding: 2rem;
+				min-height: 100dvh;
+				background: var(--bg);
+				color: var(--ink);
+				font:
+					1rem/1.55 'HP Simplified',
+					system-ui,
+					-apple-system,
+					'Segoe UI',
+					sans-serif;
 			}
-			img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 4px #2ec5ff44; }
-			h1 { font-size: 1.5rem; margin: 0; }
-			p { margin: 0; color: #9fb6c9; max-width: 28rem; }
+			main {
+				max-width: 46rem;
+				margin: 0 auto;
+				padding: max(1.25rem, env(safe-area-inset-top)) 1rem
+					calc(3rem + env(safe-area-inset-bottom));
+			}
+			h1,
+			h2,
+			p,
+			ul {
+				margin: 0;
+				padding: 0;
+			}
+			h1 {
+				color: var(--strong);
+				font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2rem);
+				line-height: 1.2;
+				text-wrap: balance;
+			}
+			h2 {
+				color: var(--strong);
+				font-size: 1.1rem;
+			}
 			a {
-				display: inline-block;
-				margin-top: 1rem;
-				padding: 0.6rem 1.2rem;
+				color: inherit;
+			}
+			:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.brand {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.6rem;
+				min-height: 2.75rem;
 				border-radius: 999px;
-				background: #2ec5ff;
-				color: #04152b;
+				color: var(--strong);
+				font-weight: 800;
+				text-decoration: none;
+			}
+			.brand img {
+				border-radius: 50%;
+			}
+			.notice {
+				display: grid;
+				justify-items: center;
+				gap: 1.25rem;
+				margin-top: 1rem;
+				border: 1px solid var(--line);
+				border-radius: 1.5rem;
+				padding: 1.5rem 1.25rem;
+				background: var(--card);
+				text-align: center;
+			}
+			.lead {
+				margin-top: 0.5rem;
+				color: var(--muted);
+				text-wrap: pretty;
+				overflow-wrap: anywhere;
+			}
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.6rem;
+				margin-top: 1.1rem;
+			}
+			.button {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 0.5rem;
+				min-height: 2.75rem;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				padding: 0.4rem 1.2rem;
+				background: transparent;
+				color: var(--strong);
+				font: inherit;
 				font-weight: 700;
 				text-decoration: none;
+				cursor: pointer;
+				transition:
+					background-color 150ms ease,
+					border-color 150ms ease,
+					scale 150ms ease;
+			}
+			.button:hover {
+				border-color: var(--accent);
+				background: var(--accent-soft);
+			}
+			.button:active {
+				scale: 0.97;
+			}
+			.button.main {
+				border-color: var(--accent);
+				background: var(--accent);
+				color: var(--accent-ink);
+			}
+			.button.main:hover {
+				background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+			}
+			.icon {
+				width: 1.15em;
+				height: 1.15em;
+				flex: none;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			/* When the next try is due. */
+			.next {
+				margin-top: 1rem;
+				color: var(--muted);
+				font-size: 0.875rem;
+				font-variant-numeric: tabular-nums;
+			}
+			.next span {
+				display: block;
+				height: 3px;
+				margin: 0.5rem auto 0;
+				width: min(14rem, 100%);
+				border-radius: 999px;
+				background: var(--bg-2);
+				overflow: clip;
+			}
+			.next i {
+				display: block;
+				height: 100%;
+				background: var(--accent);
+				scale: 0 1;
+				transform-origin: left;
+			}
+			.next i.runs {
+				animation: drain var(--wait) linear;
+			}
+			@keyframes drain {
+				from {
+					scale: 1 1;
+				}
+			}
+
+			/* A radar that looks for the connection. */
+			.radar {
+				width: 9rem;
+				height: 9rem;
+				flex: none;
+				color: var(--accent);
+			}
+			.radar .grid {
+				fill: none;
+				stroke: var(--line);
+				stroke-width: 1.5;
+			}
+			.radar .sweep {
+				transform-origin: center;
+				animation: turn 4s linear infinite;
+			}
+			.radar .echo {
+				fill: currentColor;
+				opacity: 0;
+				animation: echo 4s linear infinite;
+			}
+			.radar .middle {
+				fill: var(--card);
+				stroke: var(--line);
+				stroke-width: 1.5;
+			}
+			.radar .sign {
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			body[data-state='back'] .radar .sweep,
+			body[data-state='back'] .radar .echo,
+			body[data-state='saved'] .radar .sweep,
+			body[data-state='saved'] .radar .echo {
+				animation-play-state: paused;
+				opacity: 0;
+			}
+			body[data-state='back'] .radar .grid {
+				stroke: var(--accent);
+			}
+			@keyframes turn {
+				to {
+					rotate: 1turn;
+				}
+			}
+			@keyframes echo {
+				0%,
+				60% {
+					opacity: 0;
+				}
+				3%,
+				20% {
+					opacity: 0.9;
+				}
+			}
+
+			.saved {
+				margin-top: 1.75rem;
+			}
+			.saved header {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.6rem 1rem;
+				padding-inline: 0.25rem;
+			}
+			.saved input {
+				flex: 1 1 14rem;
+				min-width: 0;
+				min-height: 2.75rem;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				padding: 0.4rem 1rem;
+				background: var(--card);
+				color: inherit;
+				font: inherit;
+			}
+			.saved input::placeholder {
+				color: var(--muted);
+				opacity: 1;
+			}
+			.count {
+				color: var(--muted);
+				font-weight: 400;
+			}
+			.saved ul {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+				gap: 0.6rem;
+				margin-top: 0.8rem;
+				list-style: none;
+			}
+			.saved li a {
+				display: grid;
+				grid-template-columns: auto minmax(0, 1fr) auto;
+				align-items: center;
+				gap: 0.1rem 0.75rem;
+				min-height: 3.75rem;
+				border: 1px solid var(--line);
+				border-radius: 1rem;
+				padding: 0.55rem 0.9rem;
+				background: var(--card);
+				text-decoration: none;
+				transition:
+					border-color 150ms ease,
+					background-color 150ms ease;
+			}
+			.saved li a:hover {
+				border-color: var(--accent);
+			}
+			.saved li .icon {
+				grid-row: span 2;
+				width: 1.35rem;
+				height: 1.35rem;
+				color: var(--accent);
+			}
+			.saved li b {
+				color: var(--strong);
+				line-height: 1.3;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.saved li small {
+				color: var(--muted);
+				font-size: 0.78rem;
+				line-height: 1.35;
+			}
+			.saved li .path {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.saved li .read {
+				text-align: end;
+				font-variant-numeric: tabular-nums;
+			}
+			.empty {
+				margin-top: 0.8rem;
+				border: 1px dashed var(--line);
+				border-radius: 1rem;
+				padding: 1.1rem;
+				color: var(--muted);
+				text-align: center;
+				text-wrap: pretty;
+			}
+			.unseen {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+
+			@media (min-width: 38rem) {
+				.notice {
+					grid-template-columns: auto minmax(0, 1fr);
+					justify-items: start;
+					align-items: center;
+					gap: 2rem;
+					padding: 2rem;
+					text-align: start;
+				}
+				.actions {
+					justify-content: flex-start;
+				}
+				.next span {
+					margin-inline: 0;
+				}
+				.saved input {
+					max-width: 20rem;
+				}
+			}
+			/* A phone held sideways has no height to spare. */
+			@media (max-height: 30rem) and (min-width: 38rem) {
+				.notice {
+					margin-top: 0.4rem;
+					padding: 1.1rem 1.5rem;
+				}
+				.radar {
+					width: 7rem;
+					height: 7rem;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				*,
+				*::before,
+				*::after {
+					animation: none !important;
+					transition: none !important;
+				}
+				.radar .echo {
+					opacity: 0.6;
+				}
 			}
 		</style>
 	</head>
-	<body>
-		<img src="/icon-192.png" alt="" />
-		<h1>You are offline</h1>
-		<p>The page you asked for is not cached. Reconnect to open it, or go back to the start page.</p>
-		<p lang="de">Du bist offline. Die Seite ist nicht zwischengespeichert — verbinde dich erneut.</p>
-		<a href="/">Back to MilitärNews</a>
+	<body data-state="lost">
+		<svg width="0" height="0" hidden>
+			<symbol id="i-retry" viewBox="0 0 24 24">
+				<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+				<path d="M3 3v5h5" />
+			</symbol>
+			<symbol id="i-home" viewBox="0 0 24 24">
+				<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+				<path
+					d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+				/>
+			</symbol>
+			<symbol id="i-guide" viewBox="0 0 24 24">
+				<path d="M12 7v14" />
+				<path
+					d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+				/>
+			</symbol>
+			<symbol id="i-paper" viewBox="0 0 24 24">
+				<path
+					d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"
+				/>
+				<path d="M6.453 15h11.094" />
+				<path d="M8.5 2h7" />
+			</symbol>
+			<symbol id="i-page" viewBox="0 0 24 24">
+				<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+				<path d="M14 2v4a2 2 0 0 0 2 2h4" />
+				<path d="M10 9H8M16 13H8M16 17H8" />
+			</symbol>
+		</svg>
+
+		<main>
+			<a class="brand" href="/"
+				><img src="/icon.svg" alt="" width="36" height="36" /><span>MilitärNews</span></a
+			>
+
+			<section class="notice" aria-labelledby="title">
+				<svg class="radar" viewBox="0 0 144 144" aria-hidden="true">
+					<defs>
+						<linearGradient id="beam" x1="1" y1="0" x2="0" y2="0.35">
+							<stop offset="0" stop-color="currentColor" stop-opacity="0.55" />
+							<stop offset="1" stop-color="currentColor" stop-opacity="0" />
+						</linearGradient>
+					</defs>
+					<circle class="grid" cx="72" cy="72" r="70" />
+					<circle class="grid" cx="72" cy="72" r="48" />
+					<path class="grid" d="M72 2v140M2 72h140" />
+					<path class="sweep" d="M72 72 L72 2 A70 70 0 0 0 11.4 37 Z" fill="url(#beam)" />
+					<circle class="echo" cx="112" cy="40" r="3.5" style="animation-delay: -3.4s" />
+					<circle class="echo" cx="40" cy="108" r="3" style="animation-delay: -1.4s" />
+					<circle class="middle" cx="72" cy="72" r="25" />
+					<g class="sign" transform="translate(58 58) scale(1.1667)">
+						<g id="sign-lost">
+							<path d="M12 20h.01M8.5 16.429a5 5 0 0 1 7 0M5 12.859a10 10 0 0 1 5.17-2.69" />
+							<path d="M19 12.859a10 10 0 0 0-2.007-1.523M2 8.82a15 15 0 0 1 4.177-2.643" />
+							<path d="M22 8.82a15 15 0 0 0-11.288-3.764M2 2l20 20" />
+						</g>
+						<g id="sign-back" hidden>
+							<path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0" />
+							<path d="M5 12.859a10 10 0 0 1 14 0M8.5 16.429a5 5 0 0 1 7 0" />
+						</g>
+					</g>
+				</svg>
+				<div>
+					<h1 id="title">No connection</h1>
+					<p class="lead" id="lead">
+						This page is not saved on this device. It opens once you are connected again.
+					</p>
+					<div class="actions">
+						<button class="button main" id="retry" type="button">
+							<svg class="icon" aria-hidden="true"><use href="#i-retry" /></svg>
+							<span data-text="retry">Try again</span>
+						</button>
+						<a class="button" id="home" href="/" hidden>
+							<svg class="icon" aria-hidden="true"><use href="#i-home" /></svg>
+							<span data-name="/">Home</span>
+						</a>
+					</div>
+					<p class="next" id="next" aria-hidden="true" hidden>
+						<b id="when" style="font-weight: 400"></b><span><i id="bar"></i></span>
+					</p>
+					<p class="unseen" id="said" role="status"></p>
+				</div>
+			</section>
+
+			<section class="saved" id="saved" aria-labelledby="saved-title" hidden>
+				<header>
+					<h2 id="saved-title">
+						<span data-text="saved">Saved on this device</span> <span class="count" id="count"></span>
+					</h2>
+					<input
+						id="find"
+						type="search"
+						autocomplete="off"
+						spellcheck="false"
+						enterkeyhint="search"
+						hidden
+					/>
+				</header>
+				<ul id="pages"></ul>
+				<p class="empty" id="empty" role="status" hidden></p>
+			</section>
+		</main>
+
+		<script type="application/json" id="texts">
+			{
+				"en": {
+					"title": "No connection",
+					"savedTitle": "Saved pages",
+					"lead": "“{page}” is not saved on this device. It opens by itself once you are connected again.",
+					"leadOnline": "These pages also open without a connection. Public pages you open are added on their own.",
+					"leadOffline": "You have no connection right now. These pages open anyway.",
+					"retry": "Try again",
+					"waiting": "Waiting for a connection",
+					"next": "Next try in {n} s",
+					"trying": "Trying…",
+					"still": "Still no connection.",
+					"back": "Connected again. Opening the page…",
+					"saved": "Saved on this device",
+					"find": "Search saved pages",
+					"nothing": "Nothing is saved here yet. Guides and other public pages stay on this device once you have opened them with a connection.",
+					"noMatch": "No saved page fits “{query}”.",
+					"read": "{n} % read"
+				},
+				"de": {
+					"title": "Keine Verbindung",
+					"savedTitle": "Gespeicherte Seiten",
+					"lead": "„{page}“ ist auf diesem Gerät nicht gespeichert. Sobald du wieder verbunden bist, öffnet sich die Seite von selbst.",
+					"leadOnline": "Diese Seiten öffnen sich auch ohne Verbindung. Öffentliche Seiten kommen von selbst dazu, wenn du sie öffnest.",
+					"leadOffline": "Du hast gerade keine Verbindung. Diese Seiten öffnen sich trotzdem.",
+					"retry": "Erneut versuchen",
+					"waiting": "Warte auf eine Verbindung",
+					"next": "Nächster Versuch in {n} s",
+					"trying": "Versuche es …",
+					"still": "Noch keine Verbindung.",
+					"back": "Wieder verbunden. Die Seite wird geöffnet …",
+					"saved": "Auf diesem Gerät gespeichert",
+					"find": "Gespeicherte Seiten durchsuchen",
+					"nothing": "Hier ist noch nichts gespeichert. Anleitungen und andere öffentliche Seiten bleiben auf diesem Gerät, sobald du sie einmal mit Verbindung geöffnet hast.",
+					"noMatch": "Keine gespeicherte Seite passt zu „{query}“.",
+					"read": "{n} % gelesen"
+				},
+				"uk": {
+					"title": "Немає з’єднання",
+					"savedTitle": "Збережені сторінки",
+					"lead": "Сторінку «{page}» не збережено на цьому пристрої. Вона відкриється сама, щойно з’явиться з’єднання.",
+					"leadOnline": "Ці сторінки відкриваються й без з’єднання. Публічні сторінки додаються самі, коли ви їх відкриваєте.",
+					"leadOffline": "Зараз немає з’єднання. Ці сторінки все одно відкриваються.",
+					"retry": "Спробувати ще раз",
+					"waiting": "Чекаємо на з’єднання",
+					"next": "Наступна спроба через {n} с",
+					"trying": "Пробуємо…",
+					"still": "З’єднання досі немає.",
+					"back": "З’єднання є. Відкриваємо сторінку…",
+					"saved": "Збережено на цьому пристрої",
+					"find": "Шукати серед збережених",
+					"nothing": "Тут поки нічого не збережено. Інструкції та інші публічні сторінки залишаються на цьому пристрої, щойно ви відкриєте їх зі з’єднанням.",
+					"noMatch": "Немає збережених сторінок для «{query}».",
+					"read": "Прочитано {n} %"
+				}
+			}
+		</script>
+		<script type="application/json" id="names">
+			{
+				"/": ["Home", "Start", "Головна"],
+				"/tools": ["All tools", "Alle Tools", "Усі інструменти"],
+				"/newsmix": ["Newsmix", "Newsmix", "Newsmix"],
+				"/newsmix/network": ["Citation network", "Zitiernetzwerk", "Мережа цитувань"],
+				"/newsmix/stats": ["Newsmix in numbers", "Newsmix in Zahlen", "Newsmix у цифрах"],
+				"/newsmix/compare": ["Compare channels", "Kanäle vergleichen", "Порівняти канали"],
+				"/viz": ["Viz", "Viz", "Viz"],
+				"/geo": ["Geo", "Geo", "Geo"],
+				"/chart": ["Chart", "Diagramme", "Chart"],
+				"/socmed": ["SocMed", "SocMed", "SocMed"],
+				"/litfass": ["litfass", "litfass", "litfass"],
+				"/osint2": ["OSINT2", "OSINT2", "OSINT2"],
+				"/intel": ["Intel", "Intel", "Розвідка"],
+				"/research": ["Research", "Forschung", "Дослідження"],
+				"/docs": ["Docs", "Doku", "Документація"],
+				"/changelog": ["Changelog", "Änderungen", "Список змін"],
+				"/about": ["About", "Über uns", "Про нас"],
+				"/pricing": ["Pricing", "Preise", "Ціни"],
+				"/settings": ["Settings", "Einstellungen", "Налаштування"],
+				"/profile": ["Profile", "Profil", "Профіль"],
+				"/brand": ["Brand assets", "Brand-Assets", "Матеріали бренду"],
+				"/socmed/converters": ["Converters", "Umrechner", "Конвертери"],
+				"/about/licenses": ["Sources & licences", "Quellen & Lizenzen", "Джерела й ліцензії"],
+				"/legal": ["Legal", "Rechtliches", "Правова інформація"],
+				"/legal/imprint": ["Imprint", "Impressum", "Вихідні дані"],
+				"/legal/privacy": ["Privacy policy", "Datenschutz", "Політика конфіденційності"],
+				"/legal/terms": ["Terms", "AGB", "Умови"],
+				"/legal/withdrawal": ["Withdrawal", "Widerruf", "Відмова від договору"],
+				"/docs/account": ["Signing in and your account", "Anmelden und Konto", "Signing in and your account"],
+				"/docs/charts": ["Chart", "Diagramme", "Chart"],
+				"/docs/community-bot": ["Community bot", "Community-Bot", "Community bot"],
+				"/docs/faq": ["FAQ", "Häufige Fragen", "FAQ"],
+				"/docs/intel": ["Intel", "Intel", "Intel"],
+				"/docs/litfass": ["litfass", "litfass", "litfass"],
+				"/docs/maps": ["Geo", "Geo", "Geo"],
+				"/docs/mcp": ["MCP server", "MCP-Server", "MCP server"],
+				"/docs/more-bots": ["More bots", "Weitere Bots", "More bots"],
+				"/docs/newsmix": ["Newsmix", "Newsmix", "Newsmix"],
+				"/docs/osint2": ["OSINT2", "OSINT2", "OSINT2"],
+				"/docs/plans": ["Plans and limits", "Pläne und Limits", "Plans and limits"],
+				"/docs/posting-bot": ["Posting bot", "Posting-Bot", "Posting bot"],
+				"/docs/socmed": ["SocMed", "SocMed", "SocMed"],
+				"/docs/start": ["What is MilitärNews?", "Was ist MilitärNews?", "What is MilitärNews?"],
+				"/docs/suggest-bot": ["Suggestion bot", "Vorschlags-Bot", "Suggestion bot"],
+				"/docs/viz": ["Viz", "Viz", "Viz"]
+			}
+		</script>
+		<script>
+			(() => {
+				const $ = (id) => document.getElementById(id);
+				const json = (id) => JSON.parse($(id).textContent);
+				const stored = (key) => {
+					try {
+						return JSON.parse(localStorage.getItem(key));
+					} catch {
+						return null;
+					}
+				};
+				const language = document.documentElement.lang;
+				const texts = json('texts')[language];
+				const names = json('names');
+				const say = (key, values = {}) =>
+					texts[key].replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+
+				/** The page's name in the reader's language: the site's own, or what was read last. */
+				const trail = stored('mn:trail:v1');
+				const named = (path, title) => {
+					const own = names[path]?.[['en', 'de', 'uk'].indexOf(language)];
+					if (own) return own;
+					const [, area, id] = path.split('/');
+					if (area === 'intel' && /^[A-Z]{2}$/.test(id ?? '')) {
+						return new Intl.DisplayNames(language, { type: 'region' }).of(id);
+					}
+					const seen = Array.isArray(trail) && trail.find((entry) => entry?.href === path)?.title;
+					return (seen || title || path).replace(/ [—–] Newsmix$/, '');
+				};
+
+				for (const element of document.querySelectorAll('[data-text]')) {
+					element.textContent = say(element.dataset.text);
+				}
+				for (const element of document.querySelectorAll('[data-name]')) {
+					element.textContent = named(element.dataset.name);
+				}
+				$('find').placeholder = say('find');
+				$('find').ariaLabel = say('find');
+
+				/* The connection */
+
+				/** Shown instead of a page, or opened to see what is saved. */
+				const { pathname } = location;
+				const asked = pathname === '/offline.html' ? null : pathname;
+				const PAUSES = [5, 10, 20, 40, 60];
+				let failed = 0;
+				let timer;
+
+				function show(state) {
+					document.body.dataset.state = state;
+					$('sign-lost').toggleAttribute('hidden', state === 'back' || state === 'saved');
+					$('sign-back').toggleAttribute('hidden', state === 'lost' || state === 'trying');
+				}
+
+				/** Counts down to the next try, or waits for the browser to report a connection. */
+				function pause() {
+					show('lost');
+					$('next').hidden = false;
+					$('bar').classList.remove('runs');
+					if (!navigator.onLine) {
+						$('when').textContent = say('waiting');
+						return;
+					}
+					let left = PAUSES[Math.min(failed, PAUSES.length - 1)];
+					$('bar').style.setProperty('--wait', `${left}s`);
+					void $('bar').offsetWidth;
+					$('bar').classList.add('runs');
+					const tick = () => {
+						$('when').textContent = say('next', { n: left });
+						if (left-- > 0) timer = setTimeout(tick, 1000);
+						else attempt(false);
+					};
+					tick();
+				}
+
+				/** Any answer will do: it is the connection that was missing. */
+				async function attempt(byHand) {
+					clearTimeout(timer);
+					show('trying');
+					$('next').hidden = false;
+					$('bar').classList.remove('runs');
+					$('when').textContent = say('trying');
+					try {
+						await fetch(location.href, { method: 'HEAD', cache: 'no-store', redirect: 'manual' });
+					} catch {
+						failed += 1;
+						$('said').textContent = byHand ? say('still') : '';
+						return pause();
+					}
+					show('back');
+					$('when').textContent = $('said').textContent = say('back');
+					setTimeout(() => location.reload(), 700);
+				}
+
+				if (asked) {
+					$('title').textContent = say('title');
+					$('lead').textContent = say('lead', { page: named(asked) });
+					$('retry').addEventListener('click', () => attempt(true));
+					addEventListener('online', () => attempt(false));
+					addEventListener('offline', () => {
+						clearTimeout(timer);
+						pause();
+					});
+					document.addEventListener('visibilitychange', () => {
+						if (!document.hidden && document.body.dataset.state === 'lost') attempt(false);
+					});
+					pause();
+				} else {
+					const look = () => {
+						show(navigator.onLine ? 'saved' : 'lost');
+						$('lead').textContent = say(navigator.onLine ? 'leadOnline' : 'leadOffline');
+					};
+					$('title').textContent = say('savedTitle');
+					$('retry').hidden = true;
+					$('home').hidden = false;
+					addEventListener('online', look);
+					addEventListener('offline', look);
+					look();
+				}
+				document.title = `${$('title').textContent} · MilitärNews`;
+
+				/* What is saved */
+
+				const KINDS = { docs: 'guide', research: 'paper' };
+				const DAY = 86_400_000;
+				const midnight = (time) => new Date(time).setHours(0, 0, 0, 0);
+				const relative = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+				const progress = stored('mn:doc-progress:v1') ?? {};
+
+				async function copies() {
+					const store = (await caches.keys()).find((name) => name.endsWith('-pages'));
+					if (!store) return [];
+					const cache = await caches.open(store);
+					const found = new Map();
+					for (const request of await cache.keys()) {
+						const path = new URL(request.url).pathname;
+						// Data files belong to a page, and signing in needs a connection.
+						if (path.endsWith('/__data.json') || path === '/login' || found.has(path)) continue;
+						const copy = await cache.match(request);
+						const [, title = ''] = (await copy.text()).match(/<title>([^<]*)<\/title>/) ?? [];
+						const [, area, id] = path.split('/');
+						const read = area === 'docs' && progress[id];
+						found.set(path, {
+							path,
+							name: named(path, unescaped(title).replace(/( · Docs)? · MilitärNews$/, '')),
+							icon: id ? (KINDS[area] ?? 'page') : 'page',
+							at: Date.parse(copy.headers.get('date') ?? ''),
+							read: read && !read.done && read.far >= 5 ? Math.round(read.far) : 0
+						});
+					}
+					return [...found.values()].sort(
+						(a, b) => (b.path === '/') - (a.path === '/') || (b.at || 0) - (a.at || 0)
+					);
+				}
+
+				function unescaped(text) {
+					const field = document.createElement('textarea');
+					field.innerHTML = text;
+					return field.value;
+				}
+
+				function row({ path, name, icon, at, read }) {
+					const item = document.createElement('li');
+					const link = item.appendChild(document.createElement('a'));
+					link.href = path;
+					link.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${icon}" /></svg><b></b><small class="read"></small><small class="path"></small><small></small>`;
+					const [, title, far, address, when] = link.children;
+					title.textContent = name;
+					address.textContent = path;
+					if (read) far.textContent = say('read', { n: read });
+					if (at) {
+						const days = Math.round((midnight(at) - midnight(Date.now())) / DAY);
+						when.textContent = relative.format(days, 'day');
+					}
+					return item;
+				}
+
+				copies()
+					.catch(() => [])
+					.then((pages) => {
+						const plain = (text) => text.toLocaleLowerCase(language);
+						const list = () => {
+							const query = $('find').value.trim();
+							const fits = pages.filter(({ name, path }) =>
+								plain(`${name} ${path}`).includes(plain(query))
+							);
+							$('pages').replaceChildren(...fits.map(row));
+							$('empty').hidden = fits.length > 0;
+							$('empty').textContent = fits.length
+								? ''
+								: say(pages.length ? 'noMatch' : 'nothing', { query });
+						};
+						$('home').hidden = Boolean(asked) && !pages.some(({ path }) => path === '/');
+						$('count').textContent = pages.length ? `(${pages.length})` : '';
+						$('find').hidden = pages.length < 7;
+						$('find').addEventListener('input', list);
+						list();
+						$('saved').hidden = false;
+					});
+			})();
+		</script>
 	</body>
 </html>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { page } from '$app/state';
+	import IconBookOpen from '~icons/lucide/book-open';
 	import IconHouse from '~icons/lucide/house';
 	import IconRotateCcw from '~icons/lucide/rotate-ccw';
 	import IconSearch from '~icons/lucide/search';
@@ -188,6 +189,16 @@
 							<IconRotateCcw class="size-4" aria-hidden="true" />
 							{m.errorRetry()}
 						</button>
+					{/if}
+					{#if offline}
+						<a
+							href="/offline.html"
+							data-sveltekit-reload
+							class="btn btn-outline btn-sm rounded-full"
+						>
+							<IconBookOpen class="size-4" aria-hidden="true" />
+							{m.connSaved()}
+						</a>
 					{/if}
 					<a
 						href={reportLink}

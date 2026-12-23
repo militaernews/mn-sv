@@ -25,14 +25,24 @@
 	import { followed } from '#lib/intel/followed.svelte.js';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { regionName } from '#lib/newsmix/regions.js';
+	import { keptPages } from '#lib/offline.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { PROJECTS } from '#lib/projects.js';
 	import { recentTools } from '#lib/recent.svelte.js';
 	import { recentDocs } from '#lib/recentDocs.svelte.js';
 	import { recentSearches } from '#lib/recentSearches.svelte.js';
+	import { SITE_PAGES } from '#lib/sitePages.js';
 	import { trail } from '#lib/trail.svelte.js';
 	import { past } from '#lib/viz/past.svelte.js';
-	import { formatSize, readKept, RULES, type Kept, type KeptId, type Names } from './kept.js';
+	import {
+		formatSize,
+		readKept,
+		RULES,
+		type Kept,
+		type KeptId,
+		type KeptItem,
+		type Names
+	} from './kept.js';
 
 	interface Props {
 		/** Names of the guides and of the papers by slug. */
@@ -97,6 +107,21 @@
 		)
 	);
 
+	/** Who knows the names of the pages below an address. */
+	const AREAS: Record<string, Names['guide'] | undefined> = {
+		docs: names.guide,
+		research: names.paper,
+		intel: names.country
+	};
+	/** A saved page under the name the site uses for it. */
+	function copyName(path: string): KeptItem {
+		const [, area, id] = path.split('/');
+		const known = id ? AREAS[area]?.(id) : undefined;
+		const page =
+			path === '/legal' ? m.aboutLegal : SITE_PAGES.find(({ href }) => href === path)?.label;
+		return known ?? { text: page?.() ?? path, href: path };
+	}
+
 	/** The copies the service worker keeps of public pages. */
 	async function pageStore() {
 		if (!('caches' in window)) return null;
@@ -108,9 +133,9 @@
 		try {
 			const read = (key: string) => localStorage.getItem(key);
 			kept = readKept(Object.keys(localStorage), read, names);
-			const pages = (await (await pageStore())?.keys()) ?? [];
-			if (pages.length) {
-				const items = pages.map(({ url }) => ({ text: new URL(url).pathname }));
+			const copies = (await (await pageStore())?.keys()) ?? [];
+			const items = keptPages(copies.map(({ url }) => url)).map(copyName);
+			if (items.length) {
 				kept = [...kept, { id: 'offline', keys: [], bytes: 0, count: items.length, items }];
 			}
 		} catch {

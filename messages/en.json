@@ -4125,5 +4125,7 @@
 	"nmMineChange": "Change it",
 	"nmMineSure": "Withdraw this suggestion? It is deleted.",
 	"nmMineWithdrawn": "Withdrawn: {name}",
-	"nmDeskToList": "To the channels"
+	"nmDeskToList": "To the channels",
+	"connOffline": "No connection",
+	"connSaved": "Saved pages"
 }

@@ -4125,5 +4125,7 @@
 	"nmMineChange": "Ändern",
 	"nmMineSure": "Diesen Vorschlag zurückziehen? Er wird gelöscht.",
 	"nmMineWithdrawn": "Zurückgezogen: {name}",
-	"nmDeskToList": "Zu den Kanälen"
+	"nmDeskToList": "Zu den Kanälen",
+	"connOffline": "Keine Verbindung",
+	"connSaved": "Gespeicherte Seiten"
 }

@@ -4125,5 +4125,7 @@
 	"nmMineChange": "Змінити",
 	"nmMineSure": "Відкликати цю пропозицію? Її буде видалено.",
 	"nmMineWithdrawn": "Відкликано: {name}",
-	"nmDeskToList": "До каналів"
+	"nmDeskToList": "До каналів",
+	"connOffline": "Немає з’єднання",
+	"connSaved": "Збережені сторінки"
 }

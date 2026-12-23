@@ -5,6 +5,8 @@
  * tsconfig.worker.json, separately from the app.
  */
 
+import { isPageData, keeping, keyOf, pageOf } from './lib/offline.js';
+
 const worker = self as unknown as ServiceWorkerGlobalScope;
 
 const VERSION = 'mn-sv-v5';
@@ -16,9 +18,11 @@ const PAGE_CACHE = `${VERSION}-pages`;
 // The 512 px icon is only referenced by the manifest (which the browser reads
 // when installing), so it is not precached: 190 kB nobody needs offline.
 const SHELL = ['/offline.html', '/manifest.json', '/favicon.png', '/icon-192.png', '/icon.svg'];
-// Only public, non-personal pages may be stored for offline use.
-const PUBLIC_PAGE =
-	/^\/(?:|about(?:\/|$)|legal(?:\/|$)|docs(?:\/|$)|changelog|settings|login|pricing|tools|brand|newsmix\/stats$)/;
+// Which pages may be stored is decided in lib/offline.ts.
+/** With a copy at hand, nobody has to wait longer than this for a slow connection. */
+const PATIENCE_MS = 4000;
+/** A copy younger than this is not fetched again only because the reader came back to it. */
+const FRESH_MS = 24 * 60 * 60 * 1000;
 // Hashed build output never changes, so it is served cache-first. `_app/version.json`
 // is not hashed and must always come from the network, or new deploys go unnoticed.
 const IMMUTABLE = /^\/_app\/immutable\//;
@@ -70,6 +74,66 @@ async function staleWhileRevalidate(request: Request): Promise<Response> {
 	return cached || (await update) || Response.error();
 }
 
+/** The copy filed under `key`, or the same page with another query when that is all there is. */
+async function copyOf(key: string): Promise<Response | undefined> {
+	const cache = await caches.open(PAGE_CACHE);
+	return (
+		(await cache.match(key, { ignoreVary: true })) ??
+		(await cache.match(key, { ignoreSearch: true, ignoreVary: true }))
+	);
+}
+
+/** The answer to a request for a page or its data, kept for later when that is allowed.
+ *  Without a connection the copy answers; `undefined` when there is none. */
+async function latest(event: FetchEvent, key: string | null): Promise<Response | undefined> {
+	const network = fetch(event.request);
+	// Comes before anybody reads the answer, so that there is still something to copy.
+	const filed = network.then(async (response) => {
+		if (!key || !response.ok) return;
+		const copy = response.clone();
+		await (await caches.open(PAGE_CACHE)).put(key, copy);
+	});
+	event.waitUntil(filed.catch(() => {}));
+
+	const copy = key ? await copyOf(key) : undefined;
+	const answer = network.catch(() => copy);
+	// A built page is the same for everybody, so a copy is as good as a late answer.
+	if (!copy || keeping(pageOf(new URL(event.request.url).pathname)) !== 'built') return answer;
+	return Promise.race([
+		answer,
+		new Promise<Response>((resolve) => setTimeout(() => resolve(copy), PATIENCE_MS))
+	]);
+}
+
+/** Moving around inside the app loads data, not pages. The app reports what was opened, so that
+ *  it can be opened again from outside: from the home screen, a link or after a reload. */
+async function keepPage(path: string): Promise<void> {
+	const { connection } = navigator as WorkerNavigator & { connection?: { saveData?: boolean } };
+	if (keeping(path) !== 'built' || connection?.saveData) return;
+	const kept = Date.parse((await copyOf(path))?.headers.get('date') ?? '');
+	if (Date.now() - kept < FRESH_MS) return;
+	const response = await fetch(path, { priority: 'low' });
+	if (response.ok && !response.redirected) {
+		await (await caches.open(PAGE_CACHE)).put(path, response);
+	}
+}
+
+/** Rendered copies carry the name of whoever was signed in. */
+async function forgetRendered(): Promise<void> {
+	const cache = await caches.open(PAGE_CACHE);
+	const requests = await cache.keys();
+	await Promise.all(
+		requests
+			.filter(({ url }) => keeping(pageOf(new URL(url).pathname)) !== 'built')
+			.map((request) => cache.delete(request))
+	);
+}
+
+worker.addEventListener('message', (event) => {
+	const { keep } = (event.data ?? {}) as { keep?: unknown };
+	if (typeof keep === 'string') event.waitUntil(keepPage(keep).catch(() => {}));
+});
+
 worker.addEventListener('push', (event) => {
 	let payload: { title?: string; body?: string; url?: string; tag?: string } = {};
 	try {
@@ -110,28 +174,20 @@ worker.addEventListener('fetch', (event) => {
 	if (url.origin !== worker.location.origin) return;
 
 	// Never intercept API or auth traffic: sessions and telemetry stay online-only.
+	if (url.pathname.startsWith('/auth/')) event.waitUntil(forgetRendered());
 	if (url.pathname.startsWith('/api/') || url.pathname.includes('/auth/')) return;
 
+	const key = keyOf(url);
 	if (request.mode === 'navigate') {
 		event.respondWith(
-			fetch(request)
-				.then(async (response) => {
-					if (response.ok && PUBLIC_PAGE.test(url.pathname)) {
-						const cache = await caches.open(PAGE_CACHE);
-						cache.put(request, response.clone());
-					}
-					return response;
-				})
-				.catch(async () => {
-					const cache = await caches.open(PAGE_CACHE);
-					return (
-						(await cache.match(request)) ||
-						(await cache.match('/')) ||
-						(await caches.match('/offline.html')) ||
-						Response.error()
-					);
-				})
+			latest(event, key).then(
+				async (page) => page ?? (await caches.match('/offline.html')) ?? Response.error()
+			)
 		);
+		return;
+	}
+	if (key && isPageData(url.pathname)) {
+		event.respondWith(latest(event, key).then((data) => data ?? Response.error()));
 		return;
 	}
 
