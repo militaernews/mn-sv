@@ -22,6 +22,8 @@ const node = (id: number, extra: Partial<NetworkNode> = {}): NetworkNode => ({
 	inFeeds: true,
 	tracked: true,
 	posts: 0,
+	perDay: null,
+	quietSince: null,
 	cited: 0,
 	citing: 0,
 	citedBy: 0,
@@ -121,7 +123,27 @@ describe('placeLabels', () => {
 			{ id: 2, x: 10, y: 4, width: 40, height: 12 },
 			{ id: 3, x: 100, y: 0, width: 40, height: 12 }
 		]);
-		expect([...kept]).toEqual([1, 3]);
+		expect([...kept.keys()]).toEqual([1, 3]);
+	});
+
+	test('moves a label to another place before leaving it out', () => {
+		const label = { width: 40, height: 12 };
+		const kept = placeLabels(
+			[
+				{ id: 1, x: 0, y: 0, ...label },
+				{ id: 2, x: 5, y: 0, ...label, or: [{ x: 5, y: 40 }] },
+				{ id: 3, x: 5, y: 0, ...label, or: [{ x: 5, y: 44 }] }
+			],
+			2,
+			[{ x: 200, y: 0, width: 30, height: 30 }]
+		);
+		expect([...kept]).toEqual([
+			[1, 0],
+			[2, 1]
+		]);
+		expect(
+			placeLabels([{ id: 4, x: 190, y: 5, ...label }], 2, [{ x: 200, y: 0, ...label }]).size
+		).toBe(0);
 	});
 });
 

@@ -231,6 +231,37 @@ describe('buildNetworkView', () => {
 		expect(view.totals).toEqual({ channels: 3, links: 4, mentions: 2, forwards: 447 });
 	});
 
+	test('a route says nothing about who is cited', () => {
+		const rows = [row(1), row(2), row(3), row(5, { isActive: false, username: 'newsmix_ukraine' })];
+		const graph: NetworkGraph = {
+			channels: rows,
+			edges: [
+				{ citing_id: 1, cited_id: 2, weight: 2 },
+				{ citing_id: 3, cited_id: 2, weight: 1 },
+				// A source can also mention one of our channels itself.
+				{ citing_id: 1, cited_id: 5, weight: 3 }
+			],
+			routes: [1, 2, 3].map((fromId) => ({ fromId, toId: 5, forwards: 400 })),
+			stats: [],
+			signals: []
+		};
+		const view = buildNetworkView(buildIndex(rows, graph));
+		expect(view.hubs).toEqual([5]);
+		// The routes come first, then the citations.
+		expect(view.routes).toBe(3);
+		expect(view.edges.slice(0, 3).every((edge) => edge[1] === 5)).toBe(true);
+		expect(view.edges[3]).toEqual([1, 5, 3, 0]);
+		const of = new Map(view.nodes.map((n) => [n.id, n]));
+		// Channel 2 is cited by two others; our own channel is fed by three, one of them twice.
+		expect(of.get(2)!.influence).toBe(100);
+		expect(of.get(2)!.citedBy).toBe(2);
+		expect(of.get(5)!.citedBy).toBe(3);
+		expect(of.get(1)!.citing).toBe(5);
+		expect(of.get(2)!.citing).toBe(0);
+		// Our channels belong to no community.
+		expect(of.get(5)!.community).toBe(-1);
+	});
+
 	test('keeps the Newsmix channels when the edge cap is full', () => {
 		// More citation links than MAX_EDGES, all heavier than a route.
 		const sources = Array.from({ length: 40 }, (_, i) => row(i + 1));

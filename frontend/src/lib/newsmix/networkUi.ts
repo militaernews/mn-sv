@@ -139,31 +139,44 @@ export function summarise(
 	return result;
 }
 
-export interface LabelBox {
-	id: number;
-	/** Centre of the label, in screen pixels. */
+export interface Box {
+	/** The middle, in screen pixels. */
 	x: number;
 	y: number;
 	width: number;
 	height: number;
 }
 
-/** Greedy label placement: keep labels in the given (priority) order unless
- * they would overlap one already kept. Returns the kept ids. */
-export function placeLabels(boxes: LabelBox[], padding = 2): Set<number> {
-	const kept: LabelBox[] = [];
-	const ids = new Set<number>();
-	for (const box of boxes) {
-		const clash = kept.some(
-			(other) =>
-				Math.abs(other.x - box.x) * 2 < other.width + box.width + padding * 2 &&
-				Math.abs(other.y - box.y) * 2 < other.height + box.height + padding * 2
+export interface LabelBox extends Box {
+	id: number;
+	/** Where else it may stand, best first. */
+	or?: { x: number; y: number }[];
+}
+
+/** Greedy label placement: labels come in the given (priority) order, and one that would
+ * overlap an earlier one or something `taken` moves to its next place or is left out.
+ * Returns the kept ids with the place each got: 0 for its own, 1 for the first other one. */
+export function placeLabels(
+	boxes: LabelBox[],
+	padding = 2,
+	taken: readonly Box[] = []
+): Map<number, number> {
+	const kept: Box[] = [...taken];
+	const places = new Map<number, number>();
+	for (const { id, x, y, width, height, or = [] } of boxes) {
+		const free = [{ x, y }, ...or].findIndex(
+			(spot) =>
+				!kept.some(
+					(other) =>
+						Math.abs(other.x - spot.x) * 2 < other.width + width + padding * 2 &&
+						Math.abs(other.y - spot.y) * 2 < other.height + height + padding * 2
+				)
 		);
-		if (clash) continue;
-		kept.push(box);
-		ids.add(box.id);
+		if (free < 0) continue;
+		kept.push({ ...(free ? or[free - 1] : { x, y }), width, height });
+		places.set(id, free);
 	}
-	return ids;
+	return places;
 }
 
 export type Direction = 'up' | 'down' | 'left' | 'right';

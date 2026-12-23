@@ -2,11 +2,12 @@ import type { PageServerLoad } from './$types';
 import { logError } from '#lib/server/core/errorLog.js';
 import { cached } from '#lib/server/core/cache.js';
 import { avatarUrls, channelIndex } from '#lib/server/newsmix/channels.js';
-import { buildNetworkView, type NetworkView } from '#lib/server/newsmix/networkView.js';
+import { buildNetworkView } from '#lib/server/newsmix/networkView.js';
+import { EMPTY_MAP, type NetworkMap } from '#lib/newsmix/networkMap.js';
 
 /** Laid out once per index snapshot and shared by every viewer: the view holds
  * only public fields (names, regions, link counts, editorial reliability). */
-function networkView(): Promise<NetworkView> {
+function networkView(): Promise<NetworkMap> {
 	return cached('newsmix:network-view', { ttlMs: 300_000, swr: true }, async () => {
 		const index = await channelIndex();
 		const view = buildNetworkView(index);
@@ -22,19 +23,11 @@ function networkView(): Promise<NetworkView> {
 	});
 }
 
-const EMPTY: NetworkView = {
-	nodes: [],
-	edges: [],
-	communities: [],
-	bounds: { x: 0, y: 0, w: 0, h: 0 },
-	totals: { channels: 0, links: 0, mentions: 0, forwards: 0 }
-};
-
 export const load: PageServerLoad = async () => {
 	try {
 		return { view: await networkView(), loadError: false };
 	} catch (error) {
 		logError('newsmix network page: citation graph', error);
-		return { view: EMPTY, loadError: true };
+		return { view: EMPTY_MAP, loadError: true };
 	}
 };

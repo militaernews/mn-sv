@@ -6,16 +6,16 @@
  * itself often linked weighs more, and a link from a channel with a larger
  * audience weighs more than the same link from a small one, similar to
  * TGStat's citation index.
- * Communities are Louvain clusters of the symmetrised link weights. */
+ * Communities are Louvain clusters of the symmetrised link weights.
+ *
+ * The posts Newsmix itself forwards into its own channels are on the map as
+ * routes. They say nothing about who trusts whom, so neither influence nor
+ * communities nor the figures of the sources count them. */
 import { blobPath, bubbleRadius, GAP, packBubbles } from '#lib/newsmix/bubbleLayout.js';
 import { detectCommunities } from '#lib/newsmix/communities.js';
+import type { NetworkMap } from '#lib/newsmix/networkMap.js';
 import { rates, score } from '#lib/newsmix/reliability.js';
-import type {
-	NetworkCommunity,
-	NetworkEdge,
-	NetworkNode,
-	NetworkView
-} from '#lib/newsmix/types.js';
+import type { NetworkCommunity, NetworkNode } from '#lib/newsmix/types.js';
 import { fold } from '#lib/newsmix/query.js';
 import type { ChannelIndex, IndexEntry } from './channels.js';
 
@@ -123,7 +123,7 @@ export function influence(
 
 /** Build the view from the channel index. Pure apart from the inputs; avatars
  * are left null for the caller to fill in. */
-export function buildNetworkView(index: ChannelIndex): NetworkView {
+export function buildNetworkView(index: ChannelIndex): NetworkMap {
 	// Channels outside the catalogue (known only from links) are not in the
 	// index; they get a minimal entry so the map can still draw them.
 	const extra: IndexEntry[] = [];
@@ -145,7 +145,9 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 				official: false,
 				cited: 0,
 				posts: 0,
-				subscribers: null
+				subscribers: null,
+				perDay: null,
+				quietSince: null
 			},
 			avatarFileId: null,
 			title: fold(`${name} ${username ?? ''}`),
@@ -245,13 +247,16 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 	const chosen = ranked.filter((entry) => linked.has(entry.summary.channelId));
 	const ids = chosen.map((entry) => entry.summary.channelId);
 
+	const citations = kept.filter((link) => !link.route);
+
 	const keptCited = new Map<number, number>();
 	const keptCiting = new Map<number, number>();
-	const citedBy = new Map<number, number>();
+	const citedBy = new Map<number, Set<number>>();
 	for (const link of kept) {
 		keptCited.set(link.to, (keptCited.get(link.to) ?? 0) + link.weight);
-		keptCiting.set(link.from, (keptCiting.get(link.from) ?? 0) + link.weight);
-		citedBy.set(link.to, (citedBy.get(link.to) ?? 0) + 1);
+		if (!link.route) keptCiting.set(link.from, (keptCiting.get(link.from) ?? 0) + link.weight);
+		if (!citedBy.has(link.to)) citedBy.set(link.to, new Set());
+		citedBy.get(link.to)!.add(link.from);
 	}
 
 	const subscribers = new Map(
@@ -260,8 +265,11 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 			entryById.get(id)?.summary.subscribers ?? rates(signals.get(id))?.subscribers ?? null
 		])
 	);
-	const rank = influence(ids, kept, 0.85, 50, reachFactors(subscribers));
-	const { of: communityOf, count } = detectCommunities(ids, kept);
+	const rank = influence(ids, citations, 0.85, 50, reachFactors(subscribers));
+	const { of: communityOf, count } = detectCommunities(
+		ids.filter((id) => !destinations.has(id)),
+		citations
+	);
 	const maxSubscribers = Math.max(0, ...[...subscribers.values()].map((value) => value ?? 0));
 	// One layout serves both sizings: each bubble gets room for its larger size.
 	const radius = new Map(
@@ -294,7 +302,7 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 			posts: entry.summary.posts,
 			cited: keptCited.get(id) ?? 0,
 			citing: keptCiting.get(id) ?? 0,
-			citedBy: citedBy.get(id) ?? 0,
+			citedBy: citedBy.get(id)?.size ?? 0,
 			influence: rank.get(id) ?? 0,
 			reliability: score(entry.row.reliability),
 			corroborated: measured?.corroborated ?? null,
@@ -318,7 +326,7 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 			id,
 			lead: lead.id,
 			size: members.length,
-			internal: kept
+			internal: citations
 				.filter((link) => memberIds.has(link.from) && memberIds.has(link.to))
 				.reduce((sum, link) => sum + link.weight, 0),
 			path: blobPath(circles, padding),
@@ -333,6 +341,9 @@ export function buildNetworkView(index: ChannelIndex): NetworkView {
 		edges: kept.map((link) => [link.from, link.to, link.weight, link.forwards ?? 0]),
 		communities,
 		bounds,
+		hubs: ids.filter((id) => destinations.has(id)),
+		// The routes come first, see the order of `kept`.
+		routes: kept.length - citations.length,
 		totals: {
 			channels: active.size,
 			links: links.length,

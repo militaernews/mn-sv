@@ -243,6 +243,70 @@ const OWN: [string, number, number][] = [
 	['newsmix_africa', 3_020, 4]
 ];
 
+const ownName = (username: string) =>
+	username.replace(/^newsmix_(.)/, (_, first: string) => `Newsmix ${first.toUpperCase()}`);
+
+/** Channels that the sources cite, but nobody collects. */
+const OUTSIDE = Array.from({ length: 9 }, (_, i) => ({
+	channelId: 7_000 + i,
+	username: i % 4 === 3 ? null : `outsider_${i + 1}`,
+	title: ['Harbour Lights', 'Night Convoy', 'Signal Hill', 'Quiet Border', 'Rail Spotter'][i % 5],
+	forwards: 210 - i * 21,
+	mentions: 64 - i * 6,
+	sources: 31 - i * 3
+}));
+
+/** What the network knows beyond the catalogue: those channels with who cites them, and our
+ *  own channels with the sources that Newsmix forwards into them. */
+function surroundings() {
+	const throwDice = dice(4_711);
+	const active = channels.filter((channel) => channel.perDay > 0);
+	const some = (count: number) => {
+		const found = new Set<BusyChannel>();
+		while (found.size < count) found.add(active[Math.floor(throwDice() * active.length)]);
+		return [...found];
+	};
+	const stranger = (channelid: number, channelname: string, username: string | null) => ({
+		channelid,
+		channelname,
+		displayname: null,
+		username,
+		bias: null,
+		language: null,
+		isactive: false
+	});
+	return {
+		rows: [
+			...OUTSIDE.map((channel) => ({
+				...stranger(channel.channelId, channel.title, channel.username),
+				tracked: false
+			})),
+			...OWN.map(([username], i) => stranger(900 + i, ownName(username), username))
+		],
+		edges: OUTSIDE.flatMap((channel) =>
+			some(channel.sources).map((from) => {
+				const forwards = Math.ceil((channel.forwards / channel.sources) * throwDice() * 2);
+				const mentions = Math.round((channel.mentions / channel.sources) * throwDice() * 2);
+				return {
+					citingid: from.id,
+					citedid: channel.channelId,
+					weight: forwards + mentions,
+					forwards,
+					mentions
+				};
+			})
+		),
+		routes: OWN.flatMap((_, i) =>
+			some(14 - i * 2).map((from) => ({
+				fromid: from.id,
+				toid: 900 + i,
+				forwards: Math.ceil(from.perDay * (4 + throwDice() * 20))
+			}))
+		)
+	};
+}
+const around = surroundings();
+
 const ranked = (list: BusyChannel[], posts: (channel: BusyChannel) => number) =>
 	list
 		.map((channel) => ({
@@ -286,24 +350,13 @@ function overview(days: number) {
 		},
 		feeds: OWN.map(([name], i) => ({
 			channelId: 900 + i,
-			name: name
-				.replace('newsmix_', 'Newsmix ')
-				.replace(/ (.)/, (_, c: string) => ` ${c.toUpperCase()}`),
+			name: ownName(name),
 			posts: 9_400 - i * 1_510,
 			sources: 41 - i * 6
 		})),
 		topRecent: ranked(active, (channel) => Math.round(channel.perDay * Math.max(1, days || 30))),
 		topAll: ranked(channels, (channel) => channel.posts),
-		untracked: Array.from({ length: 9 }, (_, i) => ({
-			channelId: 7_000 + i,
-			username: i % 4 === 3 ? null : `outsider_${i + 1}`,
-			title: ['Harbour Lights', 'Night Convoy', 'Signal Hill', 'Quiet Border', 'Rail Spotter'][
-				i % 5
-			],
-			forwards: 210 - i * 21,
-			mentions: 64 - i * 6,
-			sources: 31 - i * 3
-		})),
+		untracked: OUTSIDE,
 		citations: {
 			links: edges.length,
 			mentions: edges.reduce((sum, edge) => sum + edge.weight, 0),
@@ -486,8 +539,9 @@ export const busyNewsmix: Handler = (url, request) => {
 		}
 		case '/newsmix/network':
 			return Response.json({
-				channels: channels.map((channel) => channel.row),
-				edges,
+				channels: [...channels.map((channel) => channel.row), ...around.rows],
+				edges: [...edges, ...around.edges],
+				routes: around.routes,
 				stats: channels.map((channel) => ({ channelid: channel.id, posts: channel.posts })),
 				signals: signals.map(({ ago, ...signal }) => ({
 					...signal,
