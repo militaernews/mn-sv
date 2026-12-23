@@ -71,7 +71,7 @@
 					<BarChart
 						series={tel.series}
 						label={m.adminTelemetryDays()}
-						unit={m.adminChartUnitEvents()}
+						unit={m.adminTelemetryEvents()}
 					/>
 				{:else}
 					<p class="admin-empty">{m.adminEmpty()}</p>

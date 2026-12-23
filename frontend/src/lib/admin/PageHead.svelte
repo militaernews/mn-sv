@@ -16,6 +16,7 @@
 		at,
 		every,
 		unseen = false,
+		code = false,
 		children
 	}: {
 		title: string;
@@ -26,6 +27,8 @@
 		every?: number;
 		/** Go on while the tab is in the background, at a quarter of the pace. */
 		unseen?: boolean;
+		/** The title is a code: every character has to be told from the next. */
+		code?: boolean;
 		/** Buttons beside the refresh button. */
 		children?: Snippet;
 	} = $props();
@@ -77,7 +80,12 @@
 
 <header class="page-head">
 	<div class="min-w-0 grow basis-72">
-		<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
+		<h1
+			class={[
+				'text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl',
+				code && 'is-code'
+			]}
+		>
 			{title}
 		</h1>
 		{#if text}<p class="mt-1 max-w-[65ch] text-sm text-pretty text-[var(--muted)]">{text}</p>{/if}
@@ -117,5 +125,10 @@
 		justify-content: space-between;
 		gap: 0.75rem 1.25rem;
 		margin-bottom: 1.25rem;
+	}
+	.is-code {
+		font-family: var(--font-mono, monospace);
+		letter-spacing: normal;
+		overflow-wrap: anywhere;
 	}
 </style>

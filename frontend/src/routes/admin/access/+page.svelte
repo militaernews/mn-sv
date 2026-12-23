@@ -9,6 +9,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ActionNotice from '#lib/admin/ActionNotice.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
+	import ChoiceCards from '#lib/admin/ChoiceCards.svelte';
 	import CopyButton from '#lib/admin/CopyButton.svelte';
 	import DaysField from '#lib/admin/DaysField.svelte';
 	import PageHead from '#lib/admin/PageHead.svelte';
@@ -140,6 +141,16 @@
 	const adminMayToo = RIGHT_NAMES.filter(
 		(right) => rightsFor('admin').has(right) && !editorMay.includes(right)
 	);
+	const rights = (names: typeof RIGHT_NAMES) =>
+		names.map((right) => RIGHT_LABELS[right]()).join(' · ');
+	const roleChoices = $derived([
+		{ value: 'editor' as const, label: roleLabel('editor'), text: rights(editorMay) },
+		{
+			value: 'admin' as const,
+			label: roleLabel('admin'),
+			text: `${m.adminAccessPlus()} ${rights(adminMayToo)}`
+		}
+	]);
 
 	// Inviting
 	let invited = $state('');
@@ -274,24 +285,12 @@
 					{/if}
 				</div>
 
-				<fieldset class="roles">
-					<legend>{m.adminRolesRole()}</legend>
-					<label>
-						<input type="radio" name="role" value="editor" bind:group={role} />
-						<span>
-							<strong>{m.adminRolesEditorLabel()}</strong>
-							{editorMay.map((right) => RIGHT_LABELS[right]()).join(' · ')}
-						</span>
-					</label>
-					<label>
-						<input type="radio" name="role" value="admin" bind:group={role} />
-						<span>
-							<strong>{m.adminRolesAdminLabel()}</strong>
-							{m.adminAccessPlus()}
-							{adminMayToo.map((right) => RIGHT_LABELS[right]()).join(' · ')}
-						</span>
-					</label>
-				</fieldset>
+				<ChoiceCards
+					name="role"
+					label={m.adminRolesRole()}
+					options={roleChoices}
+					bind:value={role}
+				/>
 
 				<div class="send">
 					<button
@@ -675,57 +674,6 @@
 	.target strong {
 		display: block;
 		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.roles {
-		display: grid;
-		gap: 0.5rem;
-		min-width: 0;
-	}
-	.roles legend {
-		margin-bottom: 0.25rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.roles label {
-		display: flex;
-		gap: 0.625rem;
-		border: 1px solid var(--line);
-		border-radius: 0.875rem;
-		padding: 0.625rem 0.75rem;
-		font-size: 0.8125rem;
-		line-height: 1.4;
-		color: var(--muted);
-		cursor: pointer;
-		transition:
-			background-color 150ms ease,
-			border-color 150ms ease;
-	}
-	.roles label:hover {
-		border-color: color-mix(in oklab, var(--accent) 50%, var(--line));
-	}
-	.roles label:has(:checked) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.roles label:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.roles input {
-		flex: none;
-		width: 1.1rem;
-		height: 1.1rem;
-		margin-top: 0.1rem;
-		accent-color: var(--accent);
-	}
-	.roles input:focus-visible {
-		outline: none;
-	}
-	.roles strong {
-		display: block;
-		font-size: 0.875rem;
 		color: var(--strong);
 	}
 	.person {

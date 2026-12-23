@@ -111,7 +111,7 @@
 					<BarChart
 						series={usage.series}
 						label={m.adminTelemetryDays()}
-						unit={m.adminChartUnitEvents()}
+						unit={m.adminTelemetryEvents()}
 						note={(index) =>
 							`${m.adminTelemetryUsers()}: ${full(usage.series[index].users, locale)}`}
 					/>

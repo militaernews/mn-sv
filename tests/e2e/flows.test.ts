@@ -1053,6 +1053,12 @@ describe('admin console', () => {
 		const custom = await action('/admin/gifts?/create', { kind: 'max', code: 'ADMIN-TEST-1' });
 		expect(await custom.json()).toMatchObject({ type: 'success' });
 		expect(gifts.get('ADMIN-TEST-1')).toMatchObject({ kind: 'max', days: 30, maxUses: 1 });
+		// A code that exists keeps its terms: the backend would give it new ones.
+		const again = await action('/admin/gifts?/create', { kind: 'pro', code: 'ADMIN-TEST-1' });
+		const refused = await again.json();
+		expect(refused).toMatchObject({ type: 'failure', status: 409 });
+		expect(refused.data).toContain('adminGiftsTaken');
+		expect(gifts.get('ADMIN-TEST-1')).toMatchObject({ kind: 'max' });
 		const invalid = await action('/admin/gifts?/create', { kind: 'gold' });
 		expect(await invalid.json()).toMatchObject({ type: 'failure', status: 400 });
 	});

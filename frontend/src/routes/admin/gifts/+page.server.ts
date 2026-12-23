@@ -7,15 +7,26 @@ import {
 	section
 } from '#lib/server/admin/console.js';
 import { parseGift } from '#lib/server/admin/forms.js';
-import { createGift, listGifts } from '#lib/server/data/dataApi.js';
+import { PRO_DAILY_LIMIT } from '#lib/server/auth/access.js';
+import { createGift, getGiftDetail, listGifts } from '#lib/server/data/dataApi.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { SITE_URL } from '#lib/site.js';
 
+/** The most codes one answer holds, the newest first. */
+const LIMIT = 500;
+
 export const load = async ({ parent, url }) => {
 	await parent();
-	const q = url.searchParams.get('q') ?? '';
+	const q = (url.searchParams.get('q') ?? '').trim().slice(0, 64);
 	const gifts = await section(() => listGifts(q));
-	return { gifts, q };
+	return {
+		q,
+		limit: LIMIT,
+		checkedAt: Date.now(),
+		site: SITE_URL,
+		proLimit: PRO_DAILY_LIMIT,
+		gifts
+	};
 };
 
 export const actions = adminActions({
@@ -23,7 +34,11 @@ export const actions = adminActions({
 		const parsed = parseGift(await request.formData());
 		if (!parsed.ok) return actionFail(400, parsed.message);
 		const { kind, days, maxUses, validFrom, validUntil } = parsed.value;
-		const code = parsed.value.code ?? randomBytes(9).toString('base64url');
+		const own = parsed.value.code;
+		// The backend would give an existing code new terms and keep its claims.
+		if (own && (await section(() => getGiftDetail(own))).ok)
+			return actionFail(409, 'adminGiftsTaken');
+		const code = own ?? randomBytes(9).toString('base64url');
 		const failed = await backendWrite(
 			() => createGift({ code, kind, days, maxUses, validFrom, validUntil }),
 			'adminGiftsFailed'

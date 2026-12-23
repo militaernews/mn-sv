@@ -87,7 +87,8 @@ describe('finding people', () => {
 		expect(initials('Maximiliane-Alexandra von Musterhausen')).toBe('MM');
 		expect(initials('ада')).toBe('А');
 		expect(initials('probe.person@example.org')).toBe('PP');
-		expect(initials('#4711')).toBe('4');
+		// A number stands in for a name that is not known.
+		expect(initials('#4711')).toBe('#');
 		expect(initials('***')).toBe('#');
 	});
 });

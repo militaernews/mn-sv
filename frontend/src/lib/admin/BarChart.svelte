@@ -18,7 +18,7 @@
 		/** One entry per UTC day, `date` as YYYY-MM-DD. */
 		series: { date: string; count: number }[];
 		label: string;
-		/** What is counted, e.g. "events". */
+		/** What is counted, e.g. "Events". */
 		unit: string;
 		/** A second line for the day somebody points at. */
 		note?: (index: number) => string;
@@ -67,8 +67,8 @@
 		role="img"
 		tabindex="0"
 		aria-label="{label}. {shown
-			? `${formatDate(shown.date)}: ${full(shown.count, locale)} ${unit}`
-			: `${full(total, locale)} ${unit}`}"
+			? `${formatDate(shown.date)}, ${unit}: ${full(shown.count, locale)}`
+			: `${unit}: ${full(total, locale)}`}"
 		aria-describedby={tableId}
 		onpointermove={point}
 		onpointerdown={point}
@@ -94,7 +94,7 @@
 				aria-hidden="true"
 			>
 				{formatDate(shown.date)}
-				<strong>{full(shown.count, locale)} {unit}</strong>
+				<strong>{unit}: {full(shown.count, locale)}</strong>
 				{#if note}<span>{note(at)}</span>{/if}
 			</p>
 		{/if}
@@ -120,7 +120,7 @@
 			{#each series as { date, count }, index (date)}
 				<tr>
 					<th scope="row">{formatDate(date)}</th>
-					<td>{count} {unit}{note ? `, ${note(index)}` : ''}</td>
+					<td>{unit}: {count}{note ? `, ${note(index)}` : ''}</td>
 				</tr>
 			{/each}
 		</tbody>

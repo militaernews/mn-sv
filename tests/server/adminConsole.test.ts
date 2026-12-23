@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test';
+import { giftFields } from '#lib/admin/gifts.js';
 import {
 	parseGift,
 	parseGiftEdit,
@@ -111,6 +112,18 @@ describe('admin form validation', () => {
 				validFrom: Date.UTC(2026, 11, 20, 10),
 				validUntil: Date.UTC(2026, 11, 21, 10)
 			}
+		});
+		// The console sends moments in UTC, to the second: they arrive as they were.
+		const terms = {
+			kind: 'max',
+			days: 14,
+			maxUses: 0,
+			validFrom: Date.UTC(2026, 5, 1, 8, 30, 12),
+			validUntil: Date.UTC(2026, 11, 21, 10, 0, 59)
+		};
+		expect(parseGiftEdit(form(giftFields('WINTER-1', terms)))).toEqual({
+			ok: true,
+			value: { code: 'WINTER-1', ...terms }
 		});
 		// A browser east of UTC sends its negative offset: local wall time minus an hour.
 		expect(

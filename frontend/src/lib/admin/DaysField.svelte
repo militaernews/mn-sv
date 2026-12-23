@@ -3,6 +3,7 @@
 	import { formatDate } from '#lib/date.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { daysText } from './labels.js';
+	import PresetField from './PresetField.svelte';
 
 	let {
 		value = $bindable(),
@@ -26,63 +27,11 @@
 	);
 </script>
 
-<div>
-	<label class="admin-field">
-		<span>{label}</span>
-		<input {name} class="admin-input" type="number" inputmode="numeric" min="1" {max} bind:value />
-	</label>
-	<div class="presets" role="group" aria-label={label}>
-		{#each presets as days (days)}
-			<button type="button" aria-pressed={value === days} onclick={() => (value = days)}>
-				{daysText(days)}
-			</button>
-		{/each}
-		{#if until}<span>{m.adminDaysUntil({ date: formatDate(until) })}</span>{/if}
-	</div>
-</div>
-
-<style>
-	.presets {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.375rem;
-		margin-top: 0.5rem;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	button {
-		position: relative;
-		min-height: 2rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.1rem 0.7rem;
-		font-weight: 700;
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	/* 44 px for a finger. */
-	button::after {
-		content: '';
-		position: absolute;
-		inset: -0.375rem -0.1rem;
-	}
-	button:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	button:active {
-		transform: scale(0.96);
-	}
-	button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-</style>
+<PresetField
+	bind:value
+	{name}
+	{label}
+	{max}
+	presets={presets.map((days) => ({ value: days, label: daysText(days) }))}
+	note={until ? m.adminDaysUntil({ date: formatDate(until) }) : undefined}
+/>

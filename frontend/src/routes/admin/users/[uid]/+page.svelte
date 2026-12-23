@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { afterNavigate, refreshAll } from '$app/navigation';
-	import IconArrowLeft from '~icons/lucide/arrow-left';
+	import { refreshAll } from '$app/navigation';
 	import IconCheck from '~icons/lucide/check';
 	import IconGauge from '~icons/lucide/gauge';
 	import IconHistory from '~icons/lucide/history';
@@ -15,6 +14,7 @@
 	import SeoHead from '#lib/SeoHead.svelte';
 	import ActionNotice from '#lib/admin/ActionNotice.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
+	import BackLink from '#lib/admin/BackLink.svelte';
 	import CopyButton from '#lib/admin/CopyButton.svelte';
 	import MeterList from '#lib/admin/MeterList.svelte';
 	import PageHead from '#lib/admin/PageHead.svelte';
@@ -120,17 +120,6 @@
 			})) === 'yes',
 		done: () => void toasts.show(m.adminUsersUsageReset())
 	};
-
-	/** Somebody who came from the list goes back to it as it was, with search and filters. */
-	let cameFromList = $state(false);
-	afterNavigate(({ from }) => {
-		if (from) cameFromList = from.url.pathname === '/admin/users';
-	});
-	function back(event: MouseEvent) {
-		if (!cameFromList || event.metaKey || event.ctrlKey || event.shiftKey) return;
-		event.preventDefault();
-		history.back();
-	}
 </script>
 
 <SeoHead
@@ -139,10 +128,7 @@
 	path="/admin/users/{data.uid}"
 />
 
-<a class="admin-link mb-1" href="/admin/users" onclick={back}>
-	<IconArrowLeft class="size-4" aria-hidden="true" />
-	{m.adminPersonBack()}
-</a>
+<BackLink href="/admin/users">{m.adminPersonBack()}</BackLink>
 
 {#if !data.user.ok}
 	<PageHead title="#{data.uid}" at={data.checkedAt} />

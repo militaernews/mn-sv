@@ -4,6 +4,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { PROJECTS } from '#lib/projects.js';
 import { SITE_PAGES } from '#lib/sitePages.js';
+import type { GiftStatus } from './gifts.js';
 import { roleLabel } from './roles.js';
 
 interface ServiceText {
@@ -62,6 +63,21 @@ export const daysText = (days: number): string =>
 		unit: 'day',
 		unitDisplay: 'long'
 	}).format(days);
+
+const GIFTS: Record<string, () => string> = {
+	pro: m.adminGiftsKindPro,
+	max: m.adminGiftsKindMax,
+	reset: m.adminGiftsKindReset
+};
+export const giftName = (kind: string) => GIFTS[kind]?.() ?? kind;
+
+const GIFT_STATES: Record<GiftStatus, () => string> = {
+	active: m.adminGiftsStatusActive,
+	scheduled: m.adminGiftsStatusScheduled,
+	'used-up': m.adminGiftsStatusUsedUp,
+	expired: m.adminGiftsStatusExpired
+};
+export const giftStateName = (status: GiftStatus) => GIFT_STATES[status]();
 
 const SIGN_INS: Record<string, string> = {
 	google: 'Google',

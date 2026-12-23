@@ -80,6 +80,8 @@ export const PERSON_COLUMNS = {
 
 /** One or two letters for the round picture of a person without one. */
 export function initials(name: string): string {
+	// A number stands in for a name that is not known.
+	if (name.startsWith('#')) return '#';
 	const words = name
 		.replace(/@.*$/, '')
 		.split(/[\s._-]+/)

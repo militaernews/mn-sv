@@ -3,7 +3,7 @@
  * Pure: it returns facts and numbers, the page turns them into sentences. The most severe
  * come first, and a section that could not be read is a finding of its own, because "all
  * clear" may only be said about things that were checked. */
-import { giftRemaining, giftStatus, type GiftLike } from './gifts.js';
+import { giftRemaining, runningOut, type GiftLike } from './gifts.js';
 import { SLOTS_BAD, SLOTS_WARN, slotPercent } from './collectors.js';
 import type { Section } from './section.js';
 
@@ -163,14 +163,12 @@ export function attention(input: AttentionInput): Attention[] {
 	if (!input.gifts.ok) unread('gifts', '/admin/gifts');
 	else
 		for (const gift of input.gifts.data) {
-			if (giftStatus(gift, now) !== 'active') continue;
-			const href = `/admin/gifts/${encodeURIComponent(gift.code)}`;
-			const left = giftRemaining(gift);
-			if (gift.validUntil !== null && gift.validUntil - now < 3 * DAY)
-				add('info', href, { kind: 'giftEnds', code: gift.code, at: gift.validUntil });
-			// A code for one or two people is meant to run out.
-			else if (left !== null && gift.maxUses >= 10 && left / gift.maxUses <= 0.1)
-				add('info', href, { kind: 'giftRunsOut', code: gift.code, left });
+			const { code, validUntil } = gift;
+			const href = `/admin/gifts/${encodeURIComponent(code)}`;
+			const why = runningOut(gift, now);
+			if (why === 'time') add('info', href, { kind: 'giftEnds', code, at: validUntil ?? now });
+			if (why === 'places')
+				add('info', href, { kind: 'giftRunsOut', code, left: giftRemaining(gift) ?? 0 });
 		}
 
 	// Sorting is stable: within one severity the order above stays.

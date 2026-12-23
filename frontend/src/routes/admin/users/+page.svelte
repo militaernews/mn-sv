@@ -23,10 +23,10 @@
 		type Visit
 	} from '#lib/admin/people.js';
 	import { roleLabel, roleTone } from '#lib/admin/roles.js';
+	import { askServer, followSearch, type Filters } from '#lib/admin/search.js';
 	import { ago } from '#lib/convert/time.js';
 	import { formatDateTime } from '#lib/date.js';
 	import { localeState } from '#lib/locale.svelte.js';
-	import { keepInUrl } from '#lib/navigate.js';
 	import { full } from '#lib/newsmix/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ROLES } from '#lib/rights.js';
@@ -99,29 +99,13 @@
 		role: [role, 'all'],
 		seen: [visit, 'any'],
 		sort: [order, 'seen']
-	} satisfies Record<string, [string, string]>);
+	} satisfies Filters);
 
-	/** Reads the page for what is typed; the address then names the search. */
-	function ask() {
-		const url = new URL(window.location.href);
-		for (const [key, [value, standard]] of Object.entries(filters)) {
-			if (value === standard) url.searchParams.delete(key);
-			else url.searchParams.set(key, value);
-		}
-		return goto(url, { replace: true, reset: false });
-	}
-	$effect(() => {
-		if (!waiting) return keepInUrl(filters);
-		void filters;
-		const timer = setTimeout(() => {
-			if (navigator.onLine) void ask();
-		}, 300);
-		return () => clearTimeout(timer);
-	});
+	$effect(() => followSearch(filters, waiting));
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
-		if (waiting) void ask();
+		if (waiting) void askServer(filters);
 		else if (query.trim() && shown[0]) void goto(`/admin/users/${shown[0].uid}`);
 	}
 	function reset() {
