@@ -552,6 +552,7 @@ beforeAll(async () => {
 			}
 			if (url.pathname === '/admin/gift' && req.method === 'GET') {
 				const code = String(url.searchParams.get('code'));
+				if (code === 'LOOKUP-DOWN') return new Response('unavailable', { status: 503 });
 				const gift = gifts.get(code);
 				if (!gift) return new Response('not found', { status: 404 });
 				const daily = new Map<number, number>();
@@ -1059,6 +1060,10 @@ describe('admin console', () => {
 		expect(refused).toMatchObject({ type: 'failure', status: 409 });
 		expect(refused.data).toContain('adminGiftsTaken');
 		expect(gifts.get('ADMIN-TEST-1')).toMatchObject({ kind: 'max' });
+		// Without a clear answer whether it exists, nothing is created either.
+		const unclear = await action('/admin/gifts?/create', { kind: 'pro', code: 'LOOKUP-DOWN' });
+		expect(await unclear.json()).toMatchObject({ type: 'failure', status: 502 });
+		expect(gifts.has('LOOKUP-DOWN')).toBe(false);
 		const invalid = await action('/admin/gifts?/create', { kind: 'gold' });
 		expect(await invalid.json()).toMatchObject({ type: 'failure', status: 400 });
 	});
@@ -1463,7 +1468,8 @@ describe('admin users', () => {
 	test('an admin lists users and opens one', async () => {
 		const list = await request('/admin/users', { headers: { cookie: cookie('admin', 42) } });
 		expect(list.status).toBe(200);
-		const listHtml = await list.text();
+		// Marking the words of a search leaves comments between the parts of a name.
+		const listHtml = (await list.text()).replace(/<!--.*?-->/g, '');
 		expect(listHtml).toContain('Ada');
 		expect(listHtml).toContain('@ada_admin');
 		expect(listHtml).toContain('href="/admin/users/31337"');
