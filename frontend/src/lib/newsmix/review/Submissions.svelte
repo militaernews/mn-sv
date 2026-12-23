@@ -107,7 +107,7 @@
 			{/if}
 		</p>
 		{#if one.status === 'pending'}
-			<!-- Escape anywhere in the question means no. -->
+			<!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape anywhere means no) -->
 			<div
 				class="acts"
 				role="group"

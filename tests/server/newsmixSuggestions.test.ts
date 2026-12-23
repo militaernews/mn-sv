@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { buildIndex } from '../../frontend/src/lib/server/newsmix/channels.js';
-import { knownChannel } from '../../frontend/src/lib/server/newsmix/suggestions.js';
+import {
+	askedIn,
+	knownChannel,
+	lookUp
+} from '../../frontend/src/lib/server/newsmix/suggestions.js';
 import type { SourceRow } from '../../frontend/src/lib/server/newsmix/newsmixApi.js';
 
 const row = (channelId: number, channelName: string, username: string | null = null) =>
@@ -54,4 +58,64 @@ describe('knownChannel', () => {
 			most: []
 		});
 	});
+});
+
+describe('lookUp', () => {
+	const feeds = {
+		...index,
+		graph: { ...index.graph, routes: [{ fromId: 1, toId: 901, forwards: 5 }] }
+	};
+	const ask = (asked: { id?: number; username?: string; name?: string }) =>
+		lookUp(feeds, {
+			channelId: asked.id ?? null,
+			username: asked.username ?? null,
+			name: asked.name ?? null
+		});
+
+	test('finds a channel that is listed by its handle, whatever the spelling', async () => {
+		const found = await ask({ username: '@ONE', name: 'Two' });
+		expect(found.listed).toMatchObject({ channelId: 1, name: 'One' });
+		expect(found.seen).toBeNull();
+		// Nothing else to look at once it is clear which one it is.
+		expect(found.similar).toEqual([]);
+	});
+
+	test('fills in what is known from posts, with the countries of those who cite it', async () => {
+		expect(await ask({ username: 'outside_news' })).toEqual({
+			listed: null,
+			own: false,
+			seen: { channelId: 900, name: 'Outside', username: 'Outside_News' },
+			citedBy: 3,
+			citations: 15,
+			countries: ['🇺🇦'],
+			similar: []
+		});
+		expect((await ask({ id: 900 })).seen?.name).toBe('Outside');
+	});
+
+	test('tells the own feeds apart and knows nothing about the rest', async () => {
+		expect((await ask({ id: 901 })).own).toBe(true);
+		expect(await ask({ username: 'nobody' })).toMatchObject({
+			listed: null,
+			own: false,
+			seen: null,
+			citedBy: 0,
+			countries: []
+		});
+	});
+
+	test('lists channels that go by a name', async () => {
+		expect((await ask({ name: 'thre' })).similar.map((channel) => channel.name)).toEqual(['Three']);
+		expect((await ask({ name: 'th' })).similar).toEqual([]);
+	});
+});
+
+test('askedIn reads only what can be an id', () => {
+	const read = (query: string) => askedIn(new URLSearchParams(query));
+	expect(read('id=-1001240262412&username=x')).toEqual({
+		channelId: -1_001_240_262_412,
+		username: 'x',
+		name: null
+	});
+	expect(read('id=1e9&name=Front').channelId).toBeNull();
 });

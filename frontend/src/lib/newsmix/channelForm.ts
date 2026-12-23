@@ -97,19 +97,48 @@ export function cleanInvite(value: string | null | undefined): string | null {
 	return invite.replace(/^\+/, '') || null;
 }
 
-/** What a pasted Telegram link or id tells us about a channel. */
-export function parseChannelLink(raw: string): { channelId: string } | { username: string } | null {
-	const link = raw.trim();
-	if (!link) return null;
-	const privateLink = link.match(/t\.me\/c\/(\d+)/);
-	if (privateLink) return { channelId: `-100${privateLink[1]}` };
-	const prefixed = link.match(/^-100(\d+)$/);
-	if (prefixed) return { channelId: `-100${prefixed[1]}` };
-	const digits = link.match(/^(\d+)$/);
-	if (digits) return { channelId: `-100${digits[1]}` };
-	const publicLink = link.match(/t\.me\/(?!c\/|\+|joinchat\/)([a-zA-Z0-9_]+)/);
-	if (publicLink) return { username: publicLink[1] };
-	const handle = link.match(/^@([a-zA-Z0-9_]+)$/);
-	if (handle) return { username: handle[1] };
-	return null;
+/** What a link, handle or number says about a channel. */
+export type ChannelHint = { channelId: string } | { username: string } | { invite: string };
+
+/** Paths of t.me that lead to something other than a channel. */
+const OTHER_LINKS =
+	/^(?:add\w+|bg|boost|c|confirmphone|contact|giftcode|invoice|iv|joinchat|login|m|nft|proxy|setlanguage|share|socks|stars_topup)$/i;
+
+/** A channel id the way Newsmix stores it: "-100" and at least ten digits. Telegram's own apps
+ *  show it without that prefix. Shorter numbers stay as they are. */
+export function fullChannelId(value: string): string {
+	const digits = value.trim().replace(/^-/, '');
+	if (/^100\d{10,}$/.test(digits)) return `-${digits}`;
+	if (/^\d{10,12}$/.test(digits)) return `-100${digits}`;
+	return value.trim();
+}
+
+/** Reads what people have at hand: a link to the channel, to one of its posts or to its place in
+ *  Telegram's web version, an invite, an @handle or an id. Null for everything else. */
+export function readChannel(raw: string): ChannelHint | null {
+	const text = raw.trim();
+	const named = (name: string | null | undefined): ChannelHint | null =>
+		name && /^\w{1,64}$/.test(name) && !OTHER_LINKS.test(name) ? { username: name } : null;
+
+	if (/^-?\d+$/.test(text)) return { channelId: fullChannelId(text) };
+	if (/^@\w+$/.test(text)) return named(text.slice(1));
+
+	const web = text.match(/web\.telegram\.org\/\S*?#(-?\d+|@\w+)/i)?.[1];
+	if (web) return web.startsWith('@') ? named(web.slice(1)) : { channelId: fullChannelId(web) };
+
+	const app = text.match(/\btg:(?:\/\/)?(resolve|join|privatepost)\?(\S+)/i);
+	if (app) {
+		const part = new URLSearchParams(app[2]);
+		if (part.has('channel')) return { channelId: `-100${part.get('channel')}` };
+		return part.get('invite') ? { invite: part.get('invite')! } : named(part.get('domain'));
+	}
+
+	const path = text.match(/\b(?:t|telegram)\.(?:me|dog)\/([^\s?#]+)/i)?.[1].split('/');
+	if (path) {
+		if (path[0] === 'c' && /^\d+$/.test(path[1] ?? '')) return { channelId: `-100${path[1]}` };
+		const invite = path[0] === 'joinchat' ? path[1] : path[0].match(/^\+(.+)/)?.[1];
+		if (invite) return /^[\w-]+$/.test(invite) ? { invite } : null;
+		return named(path[0] === 's' ? path[1] : path[0]);
+	}
+	return named(text.match(/\b([a-z]\w{3,63})\.t\.me\b/i)?.[1]);
 }

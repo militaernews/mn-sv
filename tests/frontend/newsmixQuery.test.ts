@@ -6,8 +6,9 @@ import { flagToCode, regionFlag, regionName } from '#lib/newsmix/regions.js';
 import {
 	cleanInvite,
 	cleanUsername,
+	fullChannelId,
 	newChannelSchema,
-	parseChannelLink
+	readChannel
 } from '#lib/newsmix/channelForm.js';
 
 describe('newsmix query', () => {
@@ -98,16 +99,57 @@ describe('newsmix channel form', () => {
 		expect(cleanInvite('  ')).toBeNull();
 	});
 
-	test('reads ids and handles from pasted links', () => {
-		expect(parseChannelLink('https://t.me/c/1240262412/55')).toEqual({
-			channelId: '-1001240262412'
-		});
-		expect(parseChannelLink('-1001240262412')).toEqual({ channelId: '-1001240262412' });
-		expect(parseChannelLink('1240262412')).toEqual({ channelId: '-1001240262412' });
-		expect(parseChannelLink('https://t.me/militaernews')).toEqual({ username: 'militaernews' });
-		expect(parseChannelLink('@militaernews')).toEqual({ username: 'militaernews' });
-		expect(parseChannelLink('https://t.me/+AbC')).toBeNull();
-		expect(parseChannelLink('')).toBeNull();
+	test('reads ids and handles from what people paste', () => {
+		const id = { channelId: '-1001240262412' };
+		for (const text of [
+			'https://t.me/c/1240262412/55',
+			'-1001240262412',
+			'1001240262412',
+			'1240262412',
+			'-1240262412',
+			'tg://privatepost?channel=1240262412&post=55',
+			'https://web.telegram.org/a/#-1001240262412',
+			'https://web.telegram.org/k/#-1240262412'
+		])
+			expect(readChannel(text)).toEqual(id);
+		for (const text of [
+			'https://t.me/militaernews',
+			' @militaernews ',
+			't.me/s/militaernews?before=12',
+			'https://t.me/militaernews/8412?single',
+			'https://telegram.me/militaernews',
+			'https://militaernews.t.me',
+			'tg://resolve?domain=militaernews&post=3',
+			'https://web.telegram.org/k/#@militaernews',
+			'Have a look: https://t.me/militaernews'
+		])
+			expect(readChannel(text)).toEqual({ username: 'militaernews' });
+		for (const text of [
+			'https://t.me/+AbC_1-x',
+			't.me/joinchat/AbC_1-x',
+			'tg://join?invite=AbC_1-x'
+		])
+			expect(readChannel(text)).toEqual({ invite: 'AbC_1-x' });
+	});
+
+	test('names and links to other things are no channel', () => {
+		for (const text of [
+			'',
+			'Front Report',
+			'frontreport',
+			'https://t.me/addstickers/Tanks',
+			'https://t.me/share/url?url=x',
+			'https://example.com/channel',
+			'https://t.me/'
+		])
+			expect(readChannel(text)).toBeNull();
+	});
+
+	test('ids get the prefix Telegram leaves out', () => {
+		expect(fullChannelId('1240262412')).toBe('-1001240262412');
+		expect(fullChannelId('-1001240262412')).toBe('-1001240262412');
+		// Too short for a channel: nothing to repair.
+		expect(fullChannelId(' 42 ')).toBe('42');
 	});
 
 	test('private channels need an invite', () => {

@@ -3,7 +3,6 @@ import type { Actions, PageServerLoad } from './$types';
 import { message, superValidate } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import {
-	getAccount,
 	getBloats,
 	getPendingEditForUser,
 	getSource,
@@ -17,7 +16,12 @@ import {
 import { uploadImageWithPreset } from '#lib/server/newsmix/backblaze';
 import { cleanInvite, cleanUsername, editChannelSchema } from '#lib/newsmix/channelForm.js';
 import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
-import { avatarUrls, refreshChannels } from '#lib/server/newsmix/channels.js';
+import {
+	avatarUrls,
+	channelIndex,
+	refreshChannels,
+	summarise
+} from '#lib/server/newsmix/channels.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
 export type EditMessage = { kind: 'upload-failed' | 'failed' };
@@ -59,30 +63,29 @@ export const load: PageServerLoad = async (event) => {
 		channelId
 	);
 	if (!channel) error(404, 'Channel not found');
-	const [bloats, pending] = await orUnavailable(
+	const [bloats, pending, feeds] = await orUnavailable(
 		Promise.all([
 			getBloats(channelId),
-			canModerate ? null : getPendingEditForUser(channelId, viewer.id!)
+			canModerate ? null : getPendingEditForUser(channelId, viewer.id!),
+			canModerate ? listDestinations().catch(() => null) : null
 		]),
 		'newsmix channel edit: form',
 		channelId
 	);
 	const avatarId = channel.avatarFileId ?? channel.avatar ?? null;
-	// Start these before the form is built: they only need the channel itself,
-	// and building the form is pure CPU time that would otherwise serialize them.
-	const destinations = canModerate ? listDestinations().catch(() => []) : Promise.resolve([]);
-	const account =
-		canModerate && channel.apiId
-			? getAccount(channel.apiId).catch(() => null)
-			: Promise.resolve(null);
+	// The API gives the name of the feed a channel is passed on to, not its id. Unless that is
+	// clear, the form leaves the field out: an empty one would take the feed away on saving.
+	const named = feeds?.filter((feed) => feed.name === channel.destinationName) ?? [];
+	const feedKnown = feeds !== null && named.length === (channel.destinationName ? 1 : 0);
 
-	// A pending suggestion of this viewer is edited further instead of starting over.
+	// A pending suggestion of this viewer is edited further instead of starting over. What it leaves
+	// as it is, is null there; an empty text is a field to be emptied.
 	const values = {
 		channelName: pending?.channelName || channel.channelName,
-		username: (pending ? pending.username : channel.username) ?? '',
+		username: pending?.username ?? channel.username ?? '',
 		bias: pending?.bias || channel.bias || '',
-		invite: (pending ? pending.invite : channel.invite) ?? '',
-		avatar: (pending ? pending.avatar : avatarId) ?? '',
+		invite: pending?.invite ?? channel.invite ?? '',
+		avatar: pending?.avatar ?? avatarId ?? '',
 		bloats: pending?.bloats ? parseBloats(pending.bloats) : bloats,
 		// Internal fields only for moderators; they never reach anyone else.
 		...(canModerate
@@ -90,7 +93,7 @@ export const load: PageServerLoad = async (event) => {
 					displayName: channel.displayName ?? '',
 					description: channel.description ?? '',
 					rating: channel.rating?.toString() ?? '',
-					destination: channel.destination?.toString() ?? '',
+					destination: feedKnown ? String(named[0]?.channelId ?? '') : '',
 					isActive: channel.isActive ?? false,
 					isSpread: channel.isSpread ?? true,
 					category: channel.category ?? '',
@@ -103,16 +106,22 @@ export const load: PageServerLoad = async (event) => {
 	};
 	const form = await superValidate(values, valibot(editChannelSchema), { errors: false });
 
-	const [destinationRows, accountRow, avatars] = await Promise.all([
-		destinations,
-		account,
-		avatarUrls([values.avatar || null])
+	const [avatars, row] = await Promise.all([
+		avatarUrls([values.avatar || null]),
+		// The channel as the list shows it, for the preview; the form works without it.
+		channelIndex()
+			.then(async (index) => {
+				const entry = index.byId.get(channelId);
+				return entry ? (await summarise([entry]))[0] : null;
+			})
+			.catch(() => null)
 	]);
 
 	return {
 		form,
 		canModerate,
 		hasPending: Boolean(pending),
+		row,
 		channel: {
 			channelId,
 			name: channel.displayName || channel.channelName,
@@ -126,13 +135,11 @@ export const load: PageServerLoad = async (event) => {
 				}
 			: null,
 		currentAvatar: values.avatar ? (avatars.get(values.avatar) ?? null) : null,
-		destinations: destinationRows.map((destination) => ({
-			channelId: destination.channelId,
-			name: destination.name
-		})),
+		/** Null when it is not clear which one the channel has. */
+		destinations: feedKnown ? feeds.map(({ channelId, name }) => ({ channelId, name })) : null,
 		// Account attachment is read-only here: only the collector bot may attach
 		// or detach an account, since that account actually joins the channel.
-		account: accountRow?.name ?? null
+		account: canModerate ? (channel.accountName ?? null) : null
 	};
 };
 
@@ -174,7 +181,8 @@ export const actions: Actions = {
 				username: cleanUsername(data.username),
 				bias: data.bias,
 				invite: cleanInvite(data.invite),
-				avatar
+				// Public channels show the picture from Telegram and post none: a stored one stays.
+				avatar: formData.has('avatar') ? avatar : undefined
 			};
 
 			if (hasRight(event, 'moderate')) {
@@ -182,34 +190,46 @@ export const actions: Actions = {
 					const parsed = value ? Number.parseInt(value, 10) : NaN;
 					return Number.isNaN(parsed) ? null : parsed;
 				};
+				const reliability = number(data.reliability);
+				const reliabilityNote = data.reliabilityNote || null;
+				const before = await getSource(channelId);
+				const rated =
+					Number(before?.reliability ?? 0) !== (reliability ?? 0) ||
+					(before?.reliabilityNote || null) !== reliabilityNote;
 				// apiId (the attached account) is deliberately not writable here.
 				await updateSource(channelId, {
 					...values,
 					displayName: data.displayName || null,
 					description: data.description || null,
 					rating: number(data.rating),
-					destination: number(data.destination),
+					destination: formData.has('destination') ? number(data.destination) : undefined,
 					isActive: data.isActive,
 					isSpread: data.isSpread,
 					category: data.category || null,
 					official: data.official ? data.official === 'yes' : null,
-					reliability: data.reliability ? Number(data.reliability) : null,
-					reliabilityNote: data.reliabilityNote || null,
-					reliabilityAt: new Date().toISOString()
+					reliability,
+					reliabilityNote,
+					// The date of the rating, not of the last edit.
+					...(rated && { reliabilityAt: reliability ? new Date().toISOString() : null })
 				});
 				await replaceBloats(channelId, data.bloats ?? []);
 				refreshChannels();
 			} else {
-				const bloats = JSON.stringify(data.bloats ?? []);
+				const suggested = {
+					...values,
+					// Null would mean "stays as it is"; these two can be emptied.
+					username: values.username ?? '',
+					invite: values.invite ?? '',
+					bloats: JSON.stringify(data.bloats ?? [])
+				};
 				const existing = await getPendingEditForUser(channelId, viewer.id!);
 				if (existing) {
-					await updatePendingEdit(existing.id, { ...values, bloats, createdAt: new Date() });
+					await updatePendingEdit(existing.id, { ...suggested, createdAt: new Date() });
 				} else {
 					await insertPendingEdit({
-						...values,
+						...suggested,
 						channelId,
 						userId: viewer.id!,
-						bloats,
 						status: 'pending'
 					});
 				}

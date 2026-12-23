@@ -151,9 +151,7 @@ for (const [code, count, languages, places] of COUNTRIES) {
 				reliability: roll() < 0.35 ? Math.ceil(roll() * 5) : null,
 				isactive: !quiet,
 				isspread: roll() < 0.4,
-				destination: null,
 				destinationname: null,
-				apiid: null,
 				accountname: null,
 				category: roll() < 0.5 ? category : null,
 				suggestedcategory: category,
@@ -249,6 +247,13 @@ const OWN: [string, number, number][] = [
 
 const ownName = (username: string) =>
 	username.replace(/^newsmix_(.)/, (_, first: string) => `Newsmix ${first.toUpperCase()}`);
+
+/** Like the real API, a channel names its feed and its account, but not their ids. */
+for (const [index, { row }] of channels.entries()) {
+	if (!row.isspread) continue;
+	row.destinationname = ownName(OWN[index % OWN.length][0]);
+	row.accountname = 'Collector 1';
+}
 
 /** Channels that the sources cite, but nobody collects. */
 const OUTSIDE = Array.from({ length: 9 }, (_, i) => ({
@@ -676,6 +681,10 @@ export const busyNewsmix: Handler = (url, request) => {
 		case '/newsmix/history':
 			return Response.json({
 				months: history(Number(query.get('channelId') ?? 0), query.get('range') ?? '')
+			});
+		case '/newsmix/destinations':
+			return Response.json({
+				destinations: OWN.map(([name], i) => ({ channelid: 900 + i, name: ownName(name) }))
 			});
 		case '/newsmix/pending':
 			return Response.json(queue(query.get('status') ?? 'pending'));

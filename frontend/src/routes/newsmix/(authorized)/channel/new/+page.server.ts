@@ -10,7 +10,9 @@ import {
 } from '#lib/server/newsmix/newsmixApi';
 import { cleanInvite, cleanUsername, newChannelSchema } from '#lib/newsmix/channelForm.js';
 import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
-import { refreshChannels } from '#lib/server/newsmix/channels.js';
+import { channelIndex, refreshChannels } from '#lib/server/newsmix/channels.js';
+import { askedIn, lookUp } from '#lib/server/newsmix/suggestions.js';
+import { fillIn, questionFor } from '#lib/newsmix/form/lookup.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
 export type CreateMessage = { kind: 'created' | 'submitted' | 'exists' | 'failed' };
@@ -24,8 +26,22 @@ export const load: PageServerLoad = async (event) => {
 		channelName: params.get('channelName') || '',
 		username: params.get('username') || ''
 	};
-	const form = await superValidate(prefill, valibot(newChannelSchema), { errors: false });
-	return { form, canModerate: hasRight(event, 'moderate') };
+	// What Newsmix knows about that channel is in the first answer already.
+	const question = questionFor(prefill);
+	const found = question
+		? await channelIndex()
+				.then((index) => lookUp(index, askedIn(new URLSearchParams(question))))
+				.catch((cause) => (logError('Newsmix channel lookup', cause), null))
+		: null;
+	const known = fillIn(prefill, new Set(), found && !found.own ? found.seen : null);
+	const form = await superValidate({ ...prefill, ...known.next }, valibot(newChannelSchema), {
+		errors: false
+	});
+	return {
+		form,
+		canModerate: hasRight(event, 'moderate'),
+		first: found && { found, auto: [...known.auto] }
+	};
 };
 
 export const actions: Actions = {

@@ -167,6 +167,8 @@
 					{/if}
 					{#if !change.to.length}<p class="note">{m.nmBloatsCleared()}</p>{/if}
 					{#if !change.from}<p class="note">{m.nmDeskFiltersUnknown()}</p>{/if}
+					<!-- The first text is more than a cut: posts without it are no longer passed on. -->
+					{#if change.from?.length === 0}<p class="note">{m.nmCutRule()}</p>{/if}
 				{:else if change.field === 'picture'}
 					<div class="pictures">
 						<figure>
@@ -232,7 +234,10 @@
 			{#if one.item.bloats.length}
 				<div class="wide">
 					<dt>{m.nmFieldBloats()}</dt>
-					<dd>{@render filters(listChange(one.item.bloats, one.item.bloats))}</dd>
+					<dd>
+						{@render filters(listChange(one.item.bloats, one.item.bloats))}
+						<p class="note">{m.nmCutRule()}</p>
+					</dd>
 				</div>
 			{/if}
 		</dl>

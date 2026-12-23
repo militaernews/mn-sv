@@ -8,6 +8,7 @@
 	import IconLoader from '~icons/lucide/loader-circle';
 	import IconX from '~icons/lucide/x';
 	import { m } from '#lib/paraglide/messages.js';
+	import { reserveBar } from '../bar.js';
 	import { obstacle, type Case, type Verdict } from './cases.js';
 
 	interface Props {
@@ -92,8 +93,10 @@
 	{verdict === 'approved' ? m.nmApprove() : m.nmReject()}
 {/snippet}
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape anywhere in the question) -->
 <div
 	class="answers"
+	{@attach reserveBar}
 	role="group"
 	aria-label={one.name}
 	onkeydown={(event) => {
@@ -174,6 +177,12 @@
 		padding: 0.55rem;
 		backdrop-filter: blur(14px);
 		box-shadow: 0 14px 34px -22px rgb(0 0 0 / 0.65);
+	}
+	/* The site's button back to the top would lie on the one of this bar. */
+	:global(button.to-top.to-top) {
+		bottom: calc(
+			max(1rem, env(safe-area-inset-bottom)) + var(--dock-height, 0px) + var(--nm-bar, 0px)
+		);
 	}
 	.answers form {
 		display: contents;
