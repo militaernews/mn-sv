@@ -2,11 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { grantHash } from '#lib/server/auth/identityGrants.js';
 import {
 	builtInRole,
+	countingPass,
 	giftHistory,
 	grantFor,
+	knownPurchases,
 	listPerson,
 	passHistory,
 	routeUid,
+	seenPlan,
 	userIdentity,
 	userLabel,
 	userLimits
@@ -162,12 +165,12 @@ describe('admin user limits', () => {
 			limit: null,
 			unlimited: false
 		});
-		expect(userLimits(null, { plan: 'pro', until: now }, 5, 20)).toMatchObject({
+		expect(userLimits(null, { plan: 'pro' }, 5, 20)).toMatchObject({
 			role: 'pro',
 			limit: 20,
 			used24h: 5
 		});
-		expect(userLimits(roles[0], { plan: 'pro', until: now }, 5, 20)).toMatchObject({
+		expect(userLimits(roles[0], { plan: 'pro' }, 5, 20)).toMatchObject({
 			role: 'editor',
 			unlimited: true,
 			limit: null
@@ -222,5 +225,77 @@ describe('admin user list', () => {
 			else process.env.FALLBACK_ROLE_GRANTS = before;
 		}
 		expect(builtInRole(userIdentity({}))).toBeNull();
+	});
+});
+
+describe('where a pass comes from', () => {
+	const event = (kind: string, target: string, at: number) => ({
+		at,
+		role: 'free',
+		kind,
+		target,
+		detail: {}
+	});
+	const payment = (payload: string, date: number) => ({ payload, date });
+
+	test('a recorded purchase counts when Telegram has forgotten the payment', () => {
+		const history = [
+			event('app_open', '/viz', now - day),
+			event('pass_purchase', 'max', now - 9 * day),
+			event('pass_purchase', 'something-else', now - 10 * day)
+		];
+		expect(knownPurchases(5, history, [])).toEqual([payment('mn:max:5', now - 9 * day)]);
+	});
+
+	test('the payment and the event of one purchase are not counted twice', () => {
+		const history = [event('pass_purchase', 'pro', now - 3_600_000)];
+		const known = knownPurchases(5, history, [
+			payment('mn:pro:5', now - 3_600_000 - 40_000),
+			payment('mn:pro:6', now - 3_600_000)
+		]);
+		expect(known).toEqual([
+			payment('mn:pro:5', now - 3_600_000),
+			payment('mn:pro:6', now - 3_600_000)
+		]);
+	});
+
+	test('the reward for ten invites is a week of Pro from the day it came', () => {
+		const rewards = [
+			{ kind: 'referral10', grantedAt: now - 3 * day },
+			{ kind: 'unknown', grantedAt: now - day }
+		];
+		const { entries, active } = passHistory(5, [], [], now, rewards);
+		expect(entries).toHaveLength(1);
+		expect(entries[0]).toMatchObject({ source: 'reward', plan: 'pro', days: 7 });
+		expect(active).toMatchObject({ source: 'reward', plan: 'pro', until: now + 4 * day });
+	});
+
+	test('the stored pass wins when it ends later, and keeps the source that is known', () => {
+		const known = passHistory(5, [], [payment('mn:pro:5', now - 5 * day)], now);
+		expect(countingPass(known, null, now)).toEqual(known.active);
+		expect(countingPass(known, { plan: 'max', exp: now + day }, now)).toEqual(known.active);
+		// The same purchase, stored a minute later.
+		const stored = { plan: 'pro' as const, exp: now + 25 * day + 60_000 };
+		expect(countingPass(known, stored, now)).toMatchObject({
+			source: 'purchase',
+			until: stored.exp
+		});
+		expect(countingPass(known, { plan: 'max', exp: now + 29 * day }, now)).toMatchObject({
+			source: 'stored',
+			plan: 'max'
+		});
+	});
+
+	test('a stored pass that is over changes nothing', () => {
+		const none = passHistory(5, [], [], now);
+		expect(countingPass(none, { plan: 'max', exp: now - 1 }, now)).toBeNull();
+	});
+
+	test('a plan from the last visit counts for as long as a pass lasts', () => {
+		expect(seenPlan('pro', now - 2 * day, now)).toBe('pro');
+		expect(seenPlan('max', now - 31 * day, now)).toBeNull();
+		expect(seenPlan('admin', now, now)).toBeNull();
+		expect(seenPlan('pro', null, now)).toBeNull();
+		expect(seenPlan(null, now, now)).toBeNull();
 	});
 });

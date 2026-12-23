@@ -5,7 +5,13 @@ import { PLANS, type PaidPlan } from '#lib/plans.js';
 import { hasRole, isRole, rightsFor, type Role } from '#lib/rights.js';
 import type { Person } from '#lib/admin/people.js';
 import { fallbackRole } from '../auth/identityGrants.js';
-import type { AdminUserDetail, AdminUserRow, IdentityRoleRow, UserLogin } from '../data/dataApi.js';
+import type {
+	AdminUserDetail,
+	AdminUserRow,
+	IdentityRoleRow,
+	StoredPass,
+	UserLogin
+} from '../data/dataApi.js';
 import { parsePaymentPayload, type Payment } from '../billing/subscriptions.js';
 
 const DAY = 86_400_000;
@@ -47,7 +53,10 @@ export function userIdentity(login: UserLogin | null | undefined): UserIdentity 
 	};
 }
 
-export type PassSource = 'gift' | 'purchase';
+export type PassSource = 'gift' | 'purchase' | 'reward';
+
+/** What ten invited people with a pass are worth, once. The profile page grants it. */
+const REWARD = { kind: 'referral10', plan: 'pro', days: 7 } as const;
 
 /** One pass in a user's history, with the window it covered. */
 export interface PassEntry {
@@ -55,28 +64,54 @@ export interface PassEntry {
 	source: PassSource;
 	plan: PaidPlan;
 	days: number;
-	/** A code for gifts; empty for purchases. */
+	/** The code of a gift, empty for the others. */
 	ref: string;
 	from: number;
 	until: number;
 }
 
+export interface ActivePass {
+	plan: PaidPlan;
+	until: number;
+	/** `stored`: only the end is known, from the pass kept for the Telegram account. */
+	source: PassSource | 'stored';
+	ref: string;
+}
+
 export interface PassHistory {
 	entries: PassEntry[];
 	/** The pass in force now, if any. */
-	active: { plan: PaidPlan; until: number; source: PassSource; ref: string } | null;
+	active: ActivePass | null;
 }
 
-/** Gifts and Stars purchases for one uid, replayed the way the site grants them.
- * A user holds one pass: each new one takes effect at once with its own plan. A
- * gift adds its days to what is left of the current pass; a purchase runs for
- * its days from the moment of buying. Reset gifts only clear the quota and are
- * left out. Newest first. */
+/** The purchases of one uid. Telegram forgets a payment after a day; the event of its
+ * activation stays. Both together are one purchase. */
+export function knownPurchases(
+	uid: number,
+	history: AdminUserDetail['history'],
+	payments: Payment[]
+): Payment[] {
+	const recorded = history
+		.filter(({ kind, target }) => kind === 'pass_purchase' && Object.hasOwn(PLANS, target))
+		.map(({ at, target }) => ({ payload: `mn:${target}:${uid}`, date: at }));
+	const waiting = payments.filter(
+		({ payload, date }) =>
+			!recorded.some((one) => one.payload === payload && Math.abs(one.date - date) < 2 * DAY)
+	);
+	return [...recorded, ...waiting];
+}
+
+/** Gifts, Stars purchases and the invite reward for one uid, replayed the way the
+ * site grants them. A user holds one pass: each new one takes effect at once with
+ * its own plan. A gift adds its days to what is left of the current pass; the
+ * others run for their days from the moment they came. Reset gifts only clear the
+ * quota and are left out. Newest first. */
 export function passHistory(
 	uid: number,
 	gifts: AdminUserDetail['gifts'],
 	payments: Payment[],
-	now = Date.now()
+	now = Date.now(),
+	rewards: AdminUserDetail['rewards'] = []
 ): PassHistory {
 	const raw: Omit<PassEntry, 'from' | 'until'>[] = [];
 	for (const gift of gifts) {
@@ -100,6 +135,10 @@ export function passHistory(
 			ref: ''
 		});
 	}
+	for (const { kind, grantedAt } of rewards) {
+		if (kind !== REWARD.kind || !grantedAt) continue;
+		raw.push({ at: grantedAt, source: 'reward', plan: REWARD.plan, days: REWARD.days, ref: '' });
+	}
 	raw.sort((a, b) => a.at - b.at);
 
 	let end = 0;
@@ -116,6 +155,37 @@ export function passHistory(
 			? { plan: last.plan, until: last.until, source: last.source, ref: last.ref }
 			: null;
 	return { entries: entries.reverse(), active };
+}
+
+/** The pass that counts, decided the way the site does it: the one stored for the Telegram
+ * account wins when it ends later than those that are known. */
+export function countingPass(
+	{ entries, active }: PassHistory,
+	stored: StoredPass | null,
+	now = Date.now()
+): ActivePass | null {
+	if (!stored || stored.exp <= now || stored.exp <= (active?.until ?? 0)) return active;
+	// The end is stored at the activation, seconds away from what the history says.
+	const same = entries.find(
+		({ plan, until }) => plan === stored.plan && Math.abs(until - stored.exp) < DAY
+	);
+	return {
+		plan: stored.plan,
+		until: stored.exp,
+		source: same?.source ?? 'stored',
+		ref: same?.ref ?? ''
+	};
+}
+
+/** A plan somebody had at the last visit although no pass is known here: only Telegram accounts
+ * have a stored one. It counts for as long as a pass lasts. */
+export function seenPlan(
+	role: string | null,
+	lastAt: number | null,
+	now = Date.now()
+): PaidPlan | null {
+	if (role !== 'pro' && role !== 'max') return null;
+	return lastAt && now - lastAt < PLANS[role].days * DAY ? role : null;
 }
 
 export type GiftStatus = 'active' | 'merged' | 'ended' | 'reset';
@@ -179,7 +249,7 @@ export interface UserLimits {
  * what it allows. The role seen in events is shown separately: it may be stale. */
 export function userLimits(
 	grant: Pick<IdentityRoleRow, 'role'> | null,
-	pass: PassHistory['active'],
+	pass: Pick<ActivePass, 'plan'> | null,
 	used24h: number,
 	dailyLimit: number
 ): UserLimits {

@@ -108,6 +108,12 @@ const PEOPLE: [string, 'google' | 'tg' | 'legacy' | '', string | null, string, n
 	['', '', null, 'free', 1, 1]
 ];
 
+/** Who brought ten people to a pass, with the days since the reward for it. */
+const REWARDED = new Map([
+	[TG + 6, 48],
+	[TG + 11, 3]
+]);
+
 const people: Person[] = PEOPLE.map(([name, via, username, role, since, weight], index) => ({
 	uid: TG + index,
 	name,
@@ -172,7 +178,7 @@ function eventsOfDay(day: number, daysAgo: number): AdminEvent[] {
 		}
 		if (what < 0.27) return { ...event, kind: 'push_subscribe', target: person.role, detail: {} };
 		if (what < 0.285 && ['pro', 'max'].includes(person.role)) {
-			const detail = { stars: person.role === 'max' ? 900 : 200 };
+			const detail = { stars: person.role === 'max' ? 900 : 200, exp: at + 30 * DAY };
 			return { ...event, kind: 'pass_purchase', target: person.role, detail };
 		}
 		const target = APPS[Math.floor(roll(6) * APPS.length)];
@@ -181,7 +187,10 @@ function eventsOfDay(day: number, daysAgo: number): AdminEvent[] {
 }
 
 /** Everything that happened in the last 90 days, newest first, plus what the site recorded. */
-function allEvents(now: number, recorded: Partial<AdminEvent>[]): AdminEvent[] {
+function allEvents(
+	now: number,
+	{ events: recorded, gifts }: { events: Partial<AdminEvent>[]; gifts: Map<string, FakeGift> }
+): AdminEvent[] {
 	const today = Math.floor(now / DAY);
 	const events = Array.from({ length: 91 }, (_, ago) => eventsOfDay(today - ago, ago)).flat();
 	// Everybody signed in on their first day, so that each number has a name to it.
@@ -198,6 +207,22 @@ function allEvents(now: number, recorded: Partial<AdminEvent>[]): AdminEvent[] {
 				detail: loginOf(person)
 			});
 	}
+	// Codes were redeemed by more people than have a name here; those stay out of the list of users.
+	const named = new Map(people.map((person) => [String(person.uid), person]));
+	for (const { kind, days, claims } of gifts.values())
+		for (const { uid, at } of claims) {
+			const person = named.get(uid);
+			if (!person || at < now - 90 * DAY) continue;
+			const detail = { days: kind === 'reset' ? 0 : days };
+			events.push({
+				at,
+				uid: person.uid,
+				role: person.role,
+				kind: 'gift_redeem',
+				target: kind,
+				detail
+			});
+		}
 	for (const event of recorded) {
 		events.push({
 			at: event.at ?? now,
@@ -299,7 +324,8 @@ function userDetail(
 	const since = Math.max(now - DAY, state.resets.get(uid) ?? 0);
 	const usedAt = opens.filter((at) => at > since);
 	const person = people.find((one) => one.uid === uid);
-	const invited = person ? Math.floor(dice(uid) * 5) : 0;
+	const rewarded = REWARDED.get(uid);
+	const invited = rewarded ? 12 : person ? Math.floor(dice(uid) * 5) : 0;
 	return {
 		uid,
 		login: own.find((event) => event.kind === 'login')?.detail ?? {},
@@ -313,8 +339,8 @@ function userDetail(
 			usedAt,
 			lastUsedAt: opens[0] ?? null
 		},
-		referrals: { invited, converted: Math.floor(invited / 2) },
-		rewards: invited > 3 ? [{ kind: 'referral10', grantedAt: now - 20 * DAY }] : [],
+		referrals: { invited, converted: rewarded ? 10 : Math.floor(invited / 2) },
+		rewards: rewarded ? [{ kind: 'referral10', grantedAt: now - rewarded * DAY }] : [],
 		gifts: [...gifts]
 			.flatMap(({ code, kind, days, claims }) =>
 				claims
@@ -614,12 +640,12 @@ export function adminAnswer(
 	switch (`${request.method} ${url.pathname}`) {
 		case 'GET /telemetry': {
 			const days = Math.min(90, Math.max(1, Number(query.get('days')) || 14));
-			return Response.json(telemetry(allEvents(now, site.events), days, now));
+			return Response.json(telemetry(allEvents(now, site), days, now));
 		}
 		case 'GET /admin/users': {
 			const q = (query.get('q') ?? '').trim().toLowerCase();
 			const limit = Math.min(500, Math.max(1, Number(query.get('limit')) || 100));
-			const users = userRows(allEvents(now, site.events), site.profiles)
+			const users = userRows(allEvents(now, site), site.profiles)
 				.filter(({ uid, login, firstName, username }) =>
 					[String(uid), login.subject, login.name, firstName, username].some((text) =>
 						String(text ?? '')
@@ -634,8 +660,17 @@ export function adminAnswer(
 		case 'GET /admin/user': {
 			const uid = Number(query.get('uid'));
 			if (!(uid > 0)) return Response.json({ error: 'invalid uid' }, { status: 400 });
-			const events = allEvents(now, site.events);
+			const events = allEvents(now, site);
 			return Response.json(userDetail(uid, events, site.gifts.values(), site.profiles, state, now));
+		}
+		case 'GET /pass': {
+			// Only a payment through Telegram leaves a pass on the account.
+			const person = people.find(({ uid }) => uid === Number(query.get('uid')));
+			const paid = person?.subject.startsWith('tg:') && ['pro', 'max'].includes(person.role);
+			const exp = now + (4 + (Number(person?.uid) % 23)) * DAY;
+			return Response.json({
+				pass: paid ? { plan: person?.role, exp, source: 'stars', updatedAt: exp - 30 * DAY } : null
+			});
 		}
 		case 'POST /usage/reset':
 			state.resets.set(Number(input.uid), now);

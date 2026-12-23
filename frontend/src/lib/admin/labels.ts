@@ -1,7 +1,10 @@
 /** Plain names for what the backend sends as codes: services and recorded events.
  *  A code without a name here is shown as it is, never as a message key. */
 import { m } from '#lib/paraglide/messages.js';
+import { getLocale } from '#lib/paraglide/runtime.js';
+import { PROJECTS } from '#lib/projects.js';
 import { SITE_PAGES } from '#lib/sitePages.js';
+import { roleLabel } from './roles.js';
 
 interface ServiceText {
 	name: () => string;
@@ -44,5 +47,39 @@ export const eventName = (kind: string) => EVENTS[kind]?.() ?? kind;
 /** The page an event points to by its name ("Newsmix"), anything else as it is. */
 export function targetName(target: string): string {
 	const path = target.startsWith('/') ? target : `/${target}`;
-	return SITE_PAGES.find(({ href }) => href === path)?.label() ?? target;
+	const tool = PROJECTS.find(({ href }) => href === path);
+	return (
+		tool?.text[getLocale() === 'de' ? 'de' : 'en'].name ??
+		SITE_PAGES.find(({ href }) => href === path)?.label() ??
+		target
+	);
+}
+
+const SIGN_INS: Record<string, string> = {
+	google: 'Google',
+	telegram: 'Telegram',
+	webapp: 'Telegram Web App'
+};
+
+/** What an event is about in plain words, with the page of the console that shows more of it. */
+export function eventTarget({ kind, target }: { kind: string; target: string }): {
+	text: string;
+	href?: string;
+} {
+	switch (kind) {
+		case 'login':
+			return { text: SIGN_INS[target] ?? target };
+		case 'gift_redeem':
+		case 'pass_purchase':
+		case 'push_subscribe':
+			return { text: target === 'reset' ? m.adminUsersGiftQuota() : roleLabel(target) };
+		case 'gift_create':
+			return { text: target, href: `/admin/gifts/${encodeURIComponent(target)}` };
+		case 'usage_reset':
+			return /^\d+$/.test(target)
+				? { text: `#${target}`, href: `/admin/users/${target}` }
+				: { text: target };
+		default:
+			return { text: targetName(target) };
+	}
 }
