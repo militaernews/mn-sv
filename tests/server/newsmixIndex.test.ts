@@ -143,6 +143,7 @@ describe('newsmix channel index', () => {
 
 	test('filters by region, language and every search term', () => {
 		expect(names({ region: '🇺🇦' })).toEqual(['Front Report', 'Map Watch']);
+		expect(names({ region: 'UA' })).toEqual(['Front Report', 'Map Watch']);
 		expect(names({ lang: 'German' })).toEqual(['Militär News']);
 		expect(names({ q: 'MILITAR' })).toEqual(['Militär News']);
 		expect(names({ q: 'front daily' })).toEqual(['Map Watch']);

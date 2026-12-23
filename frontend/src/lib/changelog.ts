@@ -209,6 +209,21 @@ export const CHANGELOG: Release[] = [
 				text: 'Paste a link when you suggest a channel: Newsmix says whether it knows it and fills in the rest; an edit shows each change next to the old value'
 			},
 			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'You can see the status of your suggestions and change or withdraw them while they are open'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Saving a channel removed the feed its posts go to'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'fixed',
+				text: 'Countries in the statistics led to an empty list'
+			},
+			{
 				scope: 'viz',
 				kind: 'added',
 				text: 'Search for a picture with a photo, a moment from a video or words, and see in one sentence who posted it first'

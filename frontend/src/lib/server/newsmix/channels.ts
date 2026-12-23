@@ -18,7 +18,7 @@ import type {
 } from '#lib/newsmix/types.js';
 import { tally } from '#lib/newsmix/groups.js';
 import { channelLanguage } from '#lib/newsmix/languages.js';
-import { parseBias } from '#lib/newsmix/regions.js';
+import { parseBias, regionCodes } from '#lib/newsmix/regions.js';
 import {
 	CATEGORIES,
 	effectiveCategory,
@@ -159,10 +159,12 @@ export function channelIndex(): Promise<ChannelIndex> {
 /** The channels that fit `query`, in no particular order. */
 function matching(entries: readonly IndexEntry[], query: ChannelQuery): IndexEntry[] {
 	const terms = fold(query.q).split(/\s+/).filter(Boolean);
+	// Stored as a flag or as a code, depending on when the channel came in: both count.
+	const [region] = regionCodes(query.region);
 	return entries.filter(
 		(entry) =>
 			(!query.region ||
-				entry.summary.regions.includes(query.region) ||
+				regionCodes(entry.summary.region).includes(region ?? query.region) ||
 				entry.summary.region === query.region) &&
 			(!query.lang || entry.summary.language === query.lang) &&
 			(!query.kind || entry.summary.category === query.kind) &&
