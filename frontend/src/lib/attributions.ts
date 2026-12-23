@@ -359,14 +359,6 @@ export const ATTRIBUTIONS: Attribution[] = [
 		npm: ['web-push']
 	},
 	{
-		name: 'Cally',
-		url: 'https://wicky.nillia.ms/cally/',
-		licenses: ['MIT'],
-		note: { en: 'The calendar in Viz.', de: 'Der Kalender in Viz.', uk: 'Календар у Viz.' },
-		group: 'site',
-		npm: ['cally']
-	},
-	{
 		name: 'Marked',
 		url: 'https://marked.js.org',
 		licenses: ['MIT'],

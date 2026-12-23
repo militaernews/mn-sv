@@ -1,99 +1,91 @@
 <script lang="ts">
+	/** A sheet from the bottom of a phone, a drawer at the right of a wide screen. */
 	import type { Snippet } from 'svelte';
 	import IconX from '~icons/lucide/x';
-	import IconButton from '#lib/viz/components/ui/IconButton.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
-	let {
-		open = $bindable(false),
-		title = '',
-		children
-	}: {
+	interface Props {
 		open: boolean;
-		title?: string;
+		title: string;
+		/** Buttons beside the title. */
+		controls?: Snippet;
 		children: Snippet;
-	} = $props();
+		onkeydown?: (event: KeyboardEvent) => void;
+	}
+	let { open = $bindable(false), title, controls, children, onkeydown }: Props = $props();
 
 	const titleId = $props.id();
 	let dialog = $state<HTMLDialogElement>();
 	/** How far the sheet has been pulled down, in pixels. */
 	let pull = $state(0);
+	const PULLED = 110;
 
-	// The dialog element is the source of truth for modality: showModal gives
-	// the focus trap, Escape and the inert background for free.
+	// The dialog element is the source of truth: showModal() gives the focus trap, Escape and
+	// the page behind that cannot be used.
 	$effect.pre(() => {
 		if (!dialog) return;
 		if (open && !dialog.open) dialog.showModal();
 		else if (!open && dialog.open) dialog.close();
 	});
 
-	function close() {
+	// Escape and, in newer browsers, a press outside both ask to close.
+	function cancel(event: Event) {
+		event.preventDefault();
 		open = false;
 	}
 
-	// Escape and the close button both land here; the binding follows the dialog.
-	function onCancel(event: Event) {
-		event.preventDefault();
-		close();
-	}
+	/** For browsers without `closedby`. A drag that starts inside and ends outside must not
+	 *  close, which is why the start counts as well. */
+	let startedOutside = false;
 
-	// A click on the backdrop (the dialog itself, outside the panel) closes.
-	function onClick(event: MouseEvent) {
-		if (event.target === dialog) close();
-	}
-
-	// Swipe the handle down to dismiss on touch screens; the sheet follows the
-	// finger with resistance and snaps back below the threshold.
-	const DISMISS_AT = 110;
-
-	function onHandleDown(event: PointerEvent) {
-		if (event.pointerType === 'mouse' || !dialog) return;
-		const handle = event.currentTarget as HTMLElement;
-		const startY = event.clientY;
-		handle.setPointerCapture(event.pointerId);
-		const move = (move: PointerEvent) => {
-			pull = Math.max(0, move.clientY - startY);
-		};
-		const up = () => {
-			handle.removeEventListener('pointermove', move);
-			handle.removeEventListener('pointerup', up);
-			handle.removeEventListener('pointercancel', up);
-			if (pull > DISMISS_AT) close();
+	/** A finger pulls the sheet down by its handle; let go early and it moves back. */
+	function handle(event: PointerEvent & { currentTarget: HTMLElement }) {
+		if (event.pointerType === 'mouse') return;
+		const bar = event.currentTarget;
+		const start = event.clientY;
+		bar.setPointerCapture(event.pointerId);
+		const moves = new AbortController();
+		const { signal } = moves;
+		const follow = (at: PointerEvent) => (pull = Math.max(0, at.clientY - start));
+		bar.addEventListener('pointermove', follow, { signal });
+		const done = () => {
+			moves.abort();
+			if (pull > PULLED) open = false;
 			pull = 0;
 		};
-		handle.addEventListener('pointermove', move);
-		handle.addEventListener('pointerup', up);
-		handle.addEventListener('pointercancel', up);
+		bar.addEventListener('pointerup', done, { signal });
+		bar.addEventListener('pointercancel', done, { signal });
 	}
 </script>
 
 <dialog
 	bind:this={dialog}
-	class="viz-sheet"
+	class="sheet"
+	closedby="any"
 	aria-labelledby={titleId}
-	oncancel={onCancel}
-	onclick={onClick}
+	oncancel={cancel}
+	onclose={() => (open = false)}
+	onpointerdown={(event) => (startedOutside = event.target === dialog)}
+	onclick={(event) => {
+		if (startedOutside && event.target === dialog) open = false;
+	}}
+	{onkeydown}
 >
-	<div class="viz-sheet-panel" style:--pull="{pull}px">
-		<div class="viz-sheet-handle md:hidden" onpointerdown={onHandleDown} aria-hidden="true">
-			<span></span>
-		</div>
-		<header class="flex shrink-0 items-center justify-between gap-3 px-5 pt-2 pb-2 md:pt-5">
-			<h3 id={titleId} class="min-w-0 truncate text-lg font-bold text-base-content">
-				{title}
-			</h3>
-			<IconButton icon={IconX} label="Close" variant="subtle" size="sm" onclick={close} />
+	<div class={['panel', pull > 0 && 'pulled']} style:--pull="{pull}px">
+		<div class="handle" onpointerdown={handle} aria-hidden="true"><span></span></div>
+		<header>
+			<h2 id={titleId}>{title}</h2>
+			{@render controls?.()}
+			<button type="button" class="shut" aria-label={m.uiClose()} onclick={() => (open = false)}>
+				<IconX class="size-5" aria-hidden="true" />
+			</button>
 		</header>
-		<div class="viz-sheet-body">
-			{@render children()}
-		</div>
+		<div class="inside">{@render children()}</div>
 	</div>
 </dialog>
 
 <style>
-	/* A full-screen transparent dialog that hosts the sheet: bottom sheet on
-	   phones, right-hand drawer from md. The panel slides in with @starting-style
-	   and slides out through the discrete display/overlay transition. */
-	.viz-sheet {
+	.sheet {
 		position: fixed;
 		inset: 0;
 		width: 100%;
@@ -101,119 +93,141 @@
 		max-width: 100%;
 		max-height: 100%;
 		margin: 0;
-		padding: 0;
 		border: 0;
 		background: transparent;
+		padding: 0;
 		color: inherit;
-		/* Scroll gestures inside the sheet must not chain to the page behind it. */
+		/* Scrolling inside must not move the page behind it. */
 		overscroll-behavior: contain;
 		transition:
-			display 0.25s allow-discrete,
-			overlay 0.25s allow-discrete;
+			display 250ms allow-discrete,
+			overlay 250ms allow-discrete;
 	}
-	/* Only while open: a closed dialog must keep the browser's display: none,
-	   or it stays an invisible full-screen layer over the page. */
-	.viz-sheet[open] {
+	/* Only while open: a closed dialog has to keep the browser's "display: none". */
+	.sheet[open] {
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
 	}
-	.viz-sheet::backdrop {
-		background: rgb(0 0 0 / 0.6);
-		/* The backdrop is no scroll container by default, so it would ignore
-		   overscroll-behavior without this. */
-		overflow: hidden;
-		overscroll-behavior: contain;
+	.sheet::backdrop {
+		background: rgb(4 10 20 / 0.6);
 		opacity: 0;
 		transition:
-			opacity 0.2s ease,
-			display 0.25s allow-discrete,
-			overlay 0.25s allow-discrete;
+			opacity 200ms ease,
+			display 250ms allow-discrete,
+			overlay 250ms allow-discrete;
 	}
-	.viz-sheet[open]::backdrop {
+	.sheet[open]::backdrop {
 		opacity: 1;
 	}
-	@starting-style {
-		.viz-sheet[open]::backdrop {
-			opacity: 0;
-		}
-	}
-
-	.viz-sheet-panel {
+	.panel {
 		display: flex;
-		flex-direction: column;
 		width: 100%;
 		max-width: 48rem;
-		max-height: 85dvh;
-		translate: 0 calc(100% + var(--pull, 0px));
-		transition: translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
-		border-top: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
-		border-radius: var(--radius-box) var(--radius-box) 0 0;
-		background: var(--color-base-100);
+		max-height: 90dvh;
+		flex-direction: column;
+		border-top: 1px solid var(--line);
+		border-radius: 1.4rem 1.4rem 0 0;
+		background: var(--card);
+		translate: 0 100%;
+		transition: translate 250ms cubic-bezier(0.2, 0.9, 0.3, 1);
 	}
-	.viz-sheet[open] .viz-sheet-panel {
-		translate: 0 var(--pull, 0px);
+	.sheet[open] .panel {
+		translate: 0 var(--pull, 0);
+	}
+	.pulled {
+		transition: none;
 	}
 	@starting-style {
-		.viz-sheet[open] .viz-sheet-panel {
+		.sheet[open]::backdrop {
+			opacity: 0;
+		}
+		.sheet[open] .panel {
 			translate: 0 100%;
 		}
 	}
-	/* While dragging the finger, follow it without the easing. */
-	.viz-sheet-panel:has(.viz-sheet-handle:active) {
-		transition: none;
-	}
-
-	@media (width >= 48rem) {
-		.viz-sheet[open] {
-			justify-content: flex-end;
-			align-items: stretch;
-		}
-		.viz-sheet-panel {
-			max-width: 28rem;
-			max-height: none;
-			border-top: 0;
-			border-left: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
-			border-radius: var(--radius-box) 0 0 var(--radius-box);
-		}
-		.viz-sheet[open] .viz-sheet-panel {
-			translate: 0 0;
-		}
-		@starting-style {
-			.viz-sheet[open] .viz-sheet-panel {
-				translate: 100% 0;
-			}
-		}
-	}
-
-	.viz-sheet-handle {
-		display: flex;
-		justify-content: center;
-		padding: 0.5rem 0 0.125rem;
+	.handle {
+		display: grid;
+		height: 1.4rem;
+		place-items: center;
 		cursor: grab;
 		touch-action: none;
 	}
-	.viz-sheet-handle span {
-		display: block;
+	.handle span {
 		width: 2.5rem;
 		height: 0.25rem;
 		border-radius: 999px;
-		background: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+		background: color-mix(in srgb, var(--muted) 45%, transparent);
 	}
-
-	.viz-sheet-body {
+	header {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0 0.6rem 0.4rem 1.25rem;
+	}
+	h2 {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		font-size: 1.1rem;
+		font-weight: 800;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--strong);
+	}
+	.shut {
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		flex: none;
+		place-items: center;
+		border-radius: 999px;
+		color: var(--muted);
+		transition: background-color 150ms;
+	}
+	.shut:hover {
+		background: var(--bg-2);
+		color: var(--strong);
+	}
+	.inside {
 		min-height: 0;
 		flex: 1;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding-inline: 1.25rem;
-		padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+		padding: 0.2rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
 	}
-
+	@media (width >= 48rem) {
+		.sheet[open] {
+			align-items: stretch;
+			justify-content: flex-end;
+		}
+		.panel {
+			max-width: 34rem;
+			max-height: none;
+			border-top: 0;
+			border-left: 1px solid var(--line);
+			border-radius: 1.4rem 0 0 1.4rem;
+			translate: 100% 0;
+		}
+		.sheet[open] .panel {
+			translate: 0 0;
+		}
+		@starting-style {
+			.sheet[open] .panel {
+				translate: 100% 0;
+			}
+		}
+		.handle {
+			display: none;
+		}
+		header {
+			padding-top: 0.75rem;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
-		.viz-sheet,
-		.viz-sheet::backdrop,
-		.viz-sheet-panel {
+		.sheet,
+		.sheet::backdrop,
+		.panel {
 			transition: none;
 		}
 	}

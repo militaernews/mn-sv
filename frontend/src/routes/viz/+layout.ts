@@ -1,2 +1,2 @@
-// The viz search page has a form action, so it cannot be prerendered.
+// The collections and the pass of the visitor come with every request.
 export const prerender = false;

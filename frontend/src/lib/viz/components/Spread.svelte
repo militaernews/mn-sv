@@ -1,5 +1,6 @@
 <script lang="ts">
 	/** Every channel that posted a picture, with how long each took after the first. */
+	import { onMount } from 'svelte';
 	import { span } from '#lib/convert/time.js';
 	import { formatDateTime } from '#lib/date.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -14,6 +15,7 @@
 
 	const locale = $derived(localeState.value);
 	const allowed = $derived(viewer.can('history'));
+	onMount(() => void viewer.ensure());
 
 	let posts = $state.raw<Sighting[] | null>([]);
 	let loading = $state(false);
@@ -43,9 +45,9 @@
 {#if item}
 	<section aria-labelledby="viz-spread">
 		<h3 id="viz-spread">{m.vizSpread()}</h3>
-		{#if !allowed}
+		{#if viewer.loaded && !allowed}
 			<p>{m.vizSpreadPass()} <a href="/pricing">{m.navPricing()}</a></p>
-		{:else if loading}
+		{:else if loading || !viewer.loaded}
 			<div class="wait" role="status" aria-label={m.vizSearching()}>
 				{#each [0, 1, 2] as row (row)}<span></span>{/each}
 			</div>

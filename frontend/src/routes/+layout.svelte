@@ -95,7 +95,7 @@
 	// Full-viewport tools fill the space left by the site header instead of
 	// guessing its height, so the page never grows past the screen.
 	// Error pages always scroll normally, even on a tool's path.
-	const appShell = $derived(['/geo', '/viz'].includes(page.url.pathname) && !page.error);
+	const appShell = $derived(page.url.pathname === '/geo' && !page.error);
 	$effect(() => {
 		document.documentElement.lang = localeState.value;
 	});

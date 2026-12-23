@@ -1,10 +1,11 @@
 <script lang="ts">
 	import AppTheme from '#lib/AppTheme.svelte';
 	import VizPage from '#lib/viz/VizPage.svelte';
+	import type { PageData } from './$types';
 
-	let { data }: { data: any } = $props();
+	let { data }: { data: PageData } = $props();
 </script>
 
 <AppTheme>
-	<VizPage {data} />
+	<VizPage collections={data.collections} />
 </AppTheme>

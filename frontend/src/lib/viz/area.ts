@@ -69,3 +69,7 @@ export function pixels(area: Area, width: number, height: number) {
 		h: clamp(Math.round(area.h * height), 1, height - y)
 	};
 }
+
+/** Whether two areas are the same to the eye. */
+export const equal = (a: Area, b: Area): boolean =>
+	(['x', 'y', 'w', 'h'] as const).every((side) => Math.abs(a[side] - b[side]) < 0.002);

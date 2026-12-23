@@ -87,6 +87,17 @@ describe('what this browser keeps', () => {
 		expect(kept[2].items.map((item) => item.text)).toEqual(['photo.jpg', 'tank, field']);
 	});
 
+	test('names the searches that can be repeated in Viz', () => {
+		const [viz] = read({
+			'mn:viz-searches:v1': [
+				{ id: 'words:tank', at: 1_797_000_000_000, text: 'tank', within: '', found: 4 },
+				{ id: 'b', at: 0, text: 'photo.jpg', within: '', found: 2, picture: 'data:image/webp,' }
+			]
+		});
+		expect([viz.id, viz.count]).toEqual(['viz', 2]);
+		expect(viz.items.map((item) => item.text)).toEqual(['tank', 'photo.jpg']);
+	});
+
 	test('counts the maps of the rebuilt Geo, not the points they came from', () => {
 		const [geo] = read({
 			'mn:maps:v1': {

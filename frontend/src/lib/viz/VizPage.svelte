@@ -1,750 +1,376 @@
 <script lang="ts">
-	import DetailsModal from '#lib/viz/components/DetailsModal.svelte';
-	import SearchResultCell from '#lib/viz/components/SearchResultCell.svelte';
-	import ImageCropPicker from '#lib/viz/components/ImageCropPicker.svelte';
-	import WelcomeTutorial from '#lib/viz/components/WelcomeTutorial.svelte';
-	const browser = !import.meta.env.SSR;
-	import IconSearch from '~icons/lucide/search';
-	import IconImage from '~icons/lucide/image';
-	import IconCrop from '~icons/lucide/crop';
-	import IconX from '~icons/lucide/x';
-	import IconRotateCcw from '~icons/lucide/rotate-ccw';
-	import { hitKey, proxyThumbs, type SearchHit } from '#lib/viz/SearchHit';
-	import type { SearchHistoryEntry } from '#lib/viz/SearchHistoryEntry';
-	import { errorMessage, filterByDate, textQuery } from '#lib/viz/search';
-	import {
-		authorizedExtensions,
-		MAX_QUERY_CHARS,
-		MAX_UPLOAD_BYTES,
-		UPLOAD_TOO_LARGE_MESSAGE
-	} from '#lib/viz/schema';
-	import DateFilter from '#lib/viz/components/DateFilter.svelte';
-	import CollectionSelector from '#lib/viz/components/CollectionSelector.svelte';
-	import TagsInput from '#lib/viz/components/TagsInput.svelte';
-	import Button from '#lib/viz/components/ui/Button.svelte';
-	import IconButton from '#lib/viz/components/ui/IconButton.svelte';
-	import { onMount, untrack } from 'svelte';
-	import { superForm } from 'sveltekit-superforms/client';
+	/** Search with a photo, a moment of a video or words in everything the channels posted.
+	 *  A picture can be dropped or pasted anywhere on the page. */
+	import { onMount, tick } from 'svelte';
+	import { page } from '$app/state';
+	import FilterChips from '#lib/FilterChips.svelte';
+	import SeoHead from '#lib/SeoHead.svelte';
+	import SiteFooter from '#lib/SiteFooter.svelte';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { keepInUrl } from '#lib/navigate.js';
+	import { full } from '#lib/newsmix/format.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getTelegramWebApp, haptic, useMainButton } from '#lib/viz/telegram';
+	import { isTyping, modKey, shortcuts } from '#lib/shortcuts.svelte.js';
+	import type { CollectionInfo } from './CollectionInfo.js';
+	import DropZone from './components/DropZone.svelte';
+	import Meaning from './components/Meaning.svelte';
+	import PastSearches from './components/PastSearches.svelte';
+	import Results from './components/Results.svelte';
+	import Stage from './components/Stage.svelte';
+	import WordSearch from './components/WordSearch.svelte';
+	import { desk } from './desk.svelte.js';
+	import { TROUBLE_TEXT, collectionName } from './names.js';
+	import { getTelegramWebApp, useMainButton } from './telegram.js';
 
-	let { data }: { data: any } = $props();
-	// superForm is stateful: it keeps the initial form and never re-reads the prop.
-	const { form } = superForm(untrack(() => data.form));
+	let { collections }: { collections: CollectionInfo[] } = $props();
 
-	// Search state using runes
-	let searchResults = $state<SearchHit[]>([]);
-	let hasSearched = $state(false);
-	let isSearching = $state(false);
-	let searchError = $state<string | null>(null);
+	const total = $derived(collections.reduce((sum, { count }) => sum + count, 0));
+	const places = $derived([
+		{ id: '', label: collectionName('') },
+		...collections.map(({ name }) => ({ id: name, label: collectionName(name) }))
+	]);
+	/** Nothing has been searched yet. */
+	const fresh = $derived(!desk.picture && !desk.query);
 
-	// UI state
-	let dragActive = $state(false);
-	let isLoading = $state(false);
-	let fileInput: HTMLInputElement;
-	let tagInput = $state('');
-	let tagInputElement = $state<HTMLInputElement>();
-	let detailsOpen = $state(false);
-	let details: SearchHit | null = $state(null);
-	let cropPickerOpen = $state(false);
-	let rawImageFile: File | null = $state(null);
-
-	// Local storage keys (results keys bumped when the result shape changed to SearchHit)
-	const HISTORY_STORAGE_KEY = 'search_history_v3';
-	const IMAGE_STORAGE_KEY = 'last_uploaded_image';
-	const SEARCH_INPUTS_STORAGE_KEY = 'search_inputs_v1';
-	const LAST_RESULTS_STORAGE_KEY = 'last_search_results_v2';
-
-	/** Empty string when no collection is selected, so it drops out of the query string. */
-	function collectionQuery(collection: string | undefined): string {
-		return collection ? `?collection=${encodeURIComponent(collection)}` : '';
-	}
-
-	function dataUrlToFile(dataUrl: string, name: string, type: string): File {
-		const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
-		const binary = atob(base64);
-		const bytes = new Uint8Array(binary.length);
-		for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-		return new File([bytes], name, { type });
-	}
-
-	// Keeps the last picked image around (e.g. across a reload) so it isn't
-	// lost - image search inputs are otherwise the one piece of form state a
-	// refresh would silently wipe. It is shrunk first: a full-size photo is
-	// several MB, and it is decoded synchronously on the next load.
-	async function persistImage(file: File) {
-		if (!browser) return;
-		try {
-			const dataUrl = await shrinkImage(file);
-			if (!dataUrl) return;
-			localStorage.setItem(
-				IMAGE_STORAGE_KEY,
-				JSON.stringify({ name: file.name, type: 'image/webp', dataUrl })
-			);
-		} catch (error) {
-			console.error('Failed to persist uploaded image:', error);
-		}
-	}
-
-	/** The image as a small WebP data URL (longest side 1200 px), or null. */
-	async function shrinkImage(file: File): Promise<string | null> {
-		try {
-			const bitmap = await createImageBitmap(file);
-			const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
-			const canvas = document.createElement('canvas');
-			canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-			canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-			const context = canvas.getContext('2d');
-			if (!context) {
-				bitmap.close();
-				return null;
-			}
-			context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-			bitmap.close();
-			return canvas.toDataURL('image/webp', 0.85);
-		} catch {
-			// Unsupported format or no canvas: keep nothing rather than the whole file.
-			return null;
-		}
-	}
-
-	function restoreImage() {
-		if (!browser) return;
-		try {
-			const raw = localStorage.getItem(IMAGE_STORAGE_KEY);
-			if (!raw) return;
-			const { name, type, dataUrl } = JSON.parse(raw);
-			$form.image = dataUrlToFile(dataUrl, name, type);
-		} catch (error) {
-			console.error('Failed to restore uploaded image:', error);
-		}
-	}
-
-	function clearImage() {
-		$form.image = undefined;
-		if (browser) localStorage.removeItem(IMAGE_STORAGE_KEY);
-	}
-
-	// Keeps the tag/date inputs around across a reload, same as the uploaded
-	// image.
-	function persistSearchInputs() {
-		if (!browser) return;
-		try {
-			localStorage.setItem(
-				SEARCH_INPUTS_STORAGE_KEY,
-				JSON.stringify({
-					tags: $form.tags ?? [],
-					startDate: $form.startDate?.toISOString() ?? null,
-					endDate: $form.endDate?.toISOString() ?? null,
-					collection: $form.collection ?? null
-				})
-			);
-		} catch (error) {
-			console.error('Failed to persist search inputs:', error);
-		}
-	}
-
-	function restoreSearchInputs() {
-		if (!browser) return;
-		try {
-			const raw = localStorage.getItem(SEARCH_INPUTS_STORAGE_KEY);
-			if (!raw) return;
-			const inputs = JSON.parse(raw);
-			if (inputs.tags?.length) $form.tags = inputs.tags;
-			if (inputs.startDate) $form.startDate = new Date(inputs.startDate);
-			if (inputs.endDate) $form.endDate = new Date(inputs.endDate);
-			if (inputs.collection) $form.collection = inputs.collection;
-		} catch (error) {
-			console.error('Failed to restore search inputs:', error);
-		}
-	}
-
-	// Keeps the last result grid around across a reload too, so the page isn't
-	// blank again until the next search.
-	function persistLastResults(results: SearchHit[]) {
-		if (!browser) return;
-		try {
-			localStorage.setItem(LAST_RESULTS_STORAGE_KEY, JSON.stringify(results));
-		} catch (error) {
-			console.error('Failed to persist last search results:', error);
-		}
-	}
-
-	function restoreLastResults() {
-		if (!browser) return;
-		try {
-			const raw = localStorage.getItem(LAST_RESULTS_STORAGE_KEY);
-			if (!raw) return;
-			const stored: unknown = JSON.parse(raw);
-			if (!Array.isArray(stored)) return;
-			const results: SearchHit[] = proxyThumbs(stored);
-			if (results.length > 0) {
-				searchResults = results;
-				hasSearched = true;
-			}
-		} catch (error) {
-			console.error('Failed to restore last search results:', error);
-		}
-	}
-
-	// Restore once on mount. These write to the form store, so running them inside
-	// an effect that also reads it would loop until Svelte aborts the page.
 	onMount(() => {
-		restoreImage();
-		restoreSearchInputs();
-		restoreLastResults();
-	});
-
-	// Re-persists search inputs whenever tags/dates change.
-	$effect(() => {
-		persistSearchInputs();
-	});
-
-	// A preview of the picked search image, kept as an object URL for its lifetime.
-	let imagePreview = $state('');
-	$effect(() => {
-		const file = $form.image;
-		if (!browser || !file) {
-			imagePreview = '';
-			return;
+		const words = page.url.searchParams.get('q')?.trim();
+		const within = page.url.searchParams.get('in') ?? '';
+		if (words && words !== desk.query) {
+			desk.within = within;
+			void desk.say(words);
+		} else if (fresh && !desk.restore(within)) {
+			desk.within = within;
 		}
-		const url = URL.createObjectURL(file);
-		imagePreview = url;
-		return () => URL.revokeObjectURL(url);
 	});
+	$effect(() => keepInUrl({ q: [desk.query, ''], in: [desk.within, ''] }));
 
-	// Save search results to history
-	async function saveToHistory(results: SearchHit[], searchParams?: Record<string, unknown>) {
-		if (!browser || results.length === 0) return;
+	/* A picture from anywhere: dropped on the page or pasted. */
+	let depth = $state(0);
+	const hasFile = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
 
-		try {
-			// Only the count is kept: storing every hit's links made each search
-			// re-serialise megabytes, and nothing reads them back.
-			const historyEntry: SearchHistoryEntry = {
-				id: crypto.randomUUID(),
-				timestamp: Date.now(),
-				results: results.length,
-				searchParams: {
-					...searchParams,
-					tags: $form.tags ?? [],
-					startDate: $form.startDate?.toISOString() ?? '',
-					endDate: $form.endDate?.toISOString() ?? '',
-					collection: $form.collection ?? ''
-				}
-			};
-
-			const existingHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
-			const updatedHistory = [historyEntry, ...existingHistory];
-			const limitedHistory = updatedHistory.slice(0, 50);
-
-			localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(limitedHistory));
-		} catch (error) {
-			console.error('Failed to save to history:', error);
-		}
-	}
-
-	// Client-side search function
-	async function performSearch() {
-		if (!browser) return;
-
-		isSearching = true;
-		searchError = null;
-
-		try {
-			let response: Response;
-
-			if (searchType === 'tags') {
-				const q = textQuery($form.tags ?? []);
-				if (!q) {
-					throw new Error('Add a keyword or an image first.');
-				}
-				if (q.length > MAX_QUERY_CHARS) {
-					throw new Error(`Tags must be at most ${MAX_QUERY_CHARS} characters in total`);
-				}
-
-				response = await fetch(`/viz/api/search/text${collectionQuery($form.collection)}`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ q })
-				});
-			} else {
-				const upload = $form.image;
-				if (!upload) {
-					throw new Error('Add a keyword or an image first.');
-				}
-				if (upload.size > MAX_UPLOAD_BYTES) {
-					throw new Error(UPLOAD_TOO_LARGE_MESSAGE);
-				}
-
-				const body = new FormData();
-				body.append('file', upload);
-
-				response = await fetch(`/viz/api/search/image${collectionQuery($form.collection)}`, {
-					method: 'POST',
-					body
-				});
-			}
-
-			if (!response.ok) {
-				throw new Error(`Search failed: ${await errorMessage(response)}`);
-			}
-
-			const hits: SearchHit[] = proxyThumbs(await response.json());
-			const results = filterByDate(hits, $form.startDate, $form.endDate);
-			searchResults = results;
-			hasSearched = true;
-			haptic(results.length > 0 ? 'success' : 'medium');
-			persistLastResults(results);
-
-			// Save to history
-			await saveToHistory(results, {
-				searchType,
-				imageFileName: $form.image?.name || ''
-			});
-		} catch (error) {
-			searchError = error instanceof Error ? error.message : 'Search failed';
-			hasSearched = true;
-			haptic('error');
-		} finally {
-			isSearching = false;
-		}
-	}
-
-	// Handle form submission
-	let showValidationError = $state(false);
-
-	async function handleSubmit(event: Event) {
+	function drop(event: DragEvent) {
+		if (!hasFile(event)) return;
 		event.preventDefault();
-		if (!canSearch()) {
-			showValidationError = true;
-			return;
-		}
-		showValidationError = false;
-		await performSearch();
+		depth = 0;
+		const file = event.dataTransfer?.files[0];
+		if (file) desk.open(file, file.name);
 	}
 
-	let detailsIndex = $state(0);
-
-	const showModal = (index: number) => {
-		detailsIndex = index;
-		details = searchResults[index];
-		detailsOpen = true;
-		haptic('light');
-	};
-
-	const showAdjacent = (step: number) => {
-		const next = detailsIndex + step;
-		if (next < 0 || next >= searchResults.length) return;
-		showModal(next);
-	};
-
-	// Only images can be searched; they go through the crop picker first.
-	function acceptFile(file: File) {
-		if (!(authorizedExtensions as readonly string[]).includes(file.type)) {
-			searchError = 'Please select a JPEG, PNG, WebP or GIF image.';
-			if (fileInput) fileInput.value = '';
-			haptic('error');
-			return;
-		}
-		searchError = null;
-		rawImageFile = file;
-		cropPickerOpen = true;
-	}
-
-	function handleFileChange(event: Event) {
-		const target = event.target as HTMLInputElement;
-		const file = target.files?.[0];
-		if (file) acceptFile(file);
-	}
-
-	function handleDrag(e: DragEvent) {
-		e.preventDefault();
-		e.stopPropagation();
-		dragActive = e.type === 'dragenter' || e.type === 'dragover';
-	}
-
-	function handleDrop(e: DragEvent) {
-		e.preventDefault();
-		e.stopPropagation();
-		dragActive = false;
-
-		const file = e.dataTransfer?.files?.[0];
+	function paste(event: ClipboardEvent) {
+		const file = [...(event.clipboardData?.files ?? [])].find(({ type }) =>
+			/^(image|video)\//.test(type)
+		);
 		if (file) {
-			const dt = new DataTransfer();
-			dt.items.add(file);
-			fileInput.files = dt.files;
-			acceptFile(file);
+			event.preventDefault();
+			// A copied picture is always called "image.png".
+			desk.open(file, file.name === 'image.png' ? m.vizPasted() : file.name);
+			return;
 		}
+		const text = event.clipboardData?.getData('text/plain').trim();
+		if (text && !isTyping(event.target)) desk.words = text;
 	}
 
-	function initiateImageUpload() {
-		if (!isLoading && !isSearching) {
-			fileInput.click();
-		}
-	}
+	$effect(() => shortcuts.register([{ keys: [modKey(), 'V'], label: m.vizPasteKeys }]));
 
-	// The picker crops the raw upload down to the area the user wants to
-	// search by, Google-Lens style, before it becomes the actual search image.
-	function handleCropConfirm(croppedFile: File) {
-		$form.image = croppedFile;
-		persistImage(croppedFile);
-		cropPickerOpen = false;
-	}
-
-	function handleCropCancel() {
-		cropPickerOpen = false;
-		if (!$form.image) {
-			rawImageFile = null;
-			if (fileInput) fileInput.value = '';
-		}
-	}
-
-	function addTag() {
-		const trimmedTag = tagInput.trim();
-		if (trimmedTag && !($form.tags || []).includes(trimmedTag)) {
-			$form.tags = [...($form.tags || []), trimmedTag];
-			tagInput = '';
-			haptic('light');
-			setTimeout(() => tagInputElement?.focus(), 0);
-		}
-	}
-
-	function removeTag(tagToRemove: string) {
-		$form.tags = ($form.tags || []).filter((tag: string) => tag !== tagToRemove);
-		setTimeout(() => tagInputElement?.focus(), 0);
-	}
-
-	function handleTagKeydown(e: KeyboardEvent) {
-		if (e.key === 'Enter' || e.key === ',') {
-			// An empty input submits the search instead of adding an empty tag.
-			if (e.key === 'Enter' && !tagInput.trim()) return;
-			e.preventDefault();
-			addTag();
-		} else if (e.key === 'Backspace' && tagInput === '' && ($form.tags?.length || 0) > 0) {
-			e.preventDefault();
-			const tags = $form.tags || [];
-			removeTag(tags[tags.length - 1]);
-		}
-	}
-
-	/** Clears the results and every filter, back to the first-visit view. */
-	function clearSearch() {
-		$form.tags = [];
-		$form.startDate = undefined;
-		$form.endDate = undefined;
-		searchResults = [];
-		hasSearched = false;
-		searchError = null;
-		tagInput = '';
-		persistLastResults([]);
-	}
-
-	/** Runs a search for an example keyword from the start view. */
-	function exampleSearch(tag: string) {
-		$form.tags = [tag];
-		performSearch();
-	}
-
-	// Derived reactive values using runes
-	const hasImage = $derived(!!$form.image);
-	const selectedFileName = $derived($form.image?.name || '');
-	// Falls back to the already-cropped image so "adjust crop" still works
-	// after a reload, when only the cropped result was persisted.
-	const cropSourceFile = $derived(rawImageFile ?? $form.image ?? null);
-
-	// Tag input and media upload sit side by side now (no mode toggle) - either
-	// one satisfies search readiness.
-	const canSearch = $derived(() => hasImage || ($form.tags?.length || 0) > 0);
-	// Tag input and media upload are both visible at once; the backend only
-	// supports one mode per request, so an attached image takes priority. Derived
-	// rather than written to the form store from an effect: such a write re-ran
-	// every effect reading $form and looped until Svelte aborted the page.
-	const searchType = $derived<'image' | 'tags'>(hasImage ? 'image' : 'tags');
-	const missingBoth = $derived(showValidationError && !hasImage && ($form.tags?.length || 0) === 0);
-	const hasDateFilter = $derived(!!$form.startDate || !!$form.endDate);
-
-	let inTelegram = $state(false);
-	let historyAllowed = $state(false);
+	/** A new picture starts at the top, also for the keyboard. */
+	let top = $state<HTMLElement>();
 	$effect(() => {
-		if (browser) inTelegram = !!getTelegramWebApp();
-	});
-
-	$effect(() => {
-		if (!browser) return;
-		fetch('/api/usage')
-			.then((response) => response.json())
-			.then((data: { access?: { plan?: string } }) => {
-				historyAllowed = ['max', 'editor', 'admin'].includes(data.access?.plan ?? '');
-			})
-			.catch(() => (historyAllowed = false));
-	});
-
-	// Inside Telegram, drive the native MainButton instead of our own submit
-	// button - the search action then looks and feels like a normal Telegram
-	// UI element rather than a website button.
-	$effect(() => {
-		if (!browser || !getTelegramWebApp()) return;
-
-		return useMainButton({
-			text: isSearching ? 'Searching…' : 'Search',
-			enabled: canSearch() && !isSearching,
-			loading: isSearching,
-			onClick: performSearch
+		if (!desk.picture) return;
+		void tick().then(() => {
+			top?.querySelector<HTMLElement>('.stage')?.focus({ preventScroll: true });
+			if (window.scrollY > 0) window.scrollTo({ top: 0 });
 		});
+	});
+
+	// Inside Telegram its own button sends the words.
+	$effect(() => {
+		if (!getTelegramWebApp() || !desk.words.trim() || desk.words.trim() === desk.query) return;
+		return useMainButton({
+			text: m.vizSearch(),
+			enabled: true,
+			loading: desk.busy,
+			onClick: () => void desk.say()
+		});
+	});
+
+	const said = $derived.by(() => {
+		if (desk.busy) return m.vizSearching();
+		if (desk.trouble) return TROUBLE_TEXT[desk.trouble]();
+		return desk.asked ? m.vizFound({ count: desk.hits.length }) : '';
 	});
 </script>
 
-<svelte:head>
-	<title>MN Viz</title>
-</svelte:head>
+<svelte:window
+	ondragenter={(event) => {
+		if (hasFile(event)) depth++;
+	}}
+	ondragleave={(event) => {
+		if (hasFile(event)) depth = Math.max(0, depth - 1);
+	}}
+	ondragover={(event) => {
+		if (hasFile(event)) event.preventDefault();
+	}}
+	ondrop={drop}
+	onpaste={paste}
+/>
+<SeoHead title={m.vizTitle()} description={m.vizLead()} path="/viz" />
 
-<div
-	class="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
-	role="region"
-	aria-label="MN Viz"
-	ondragenter={handleDrag}
-	ondragover={handleDrag}
-	ondragleave={handleDrag}
-	ondrop={handleDrop}
->
-	{#if dragActive}
-		<div
-			class="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-[var(--bg)]/80 p-6 backdrop-blur-sm"
-		>
-			<div class="rounded-2xl border-2 border-dashed border-[var(--accent)] px-8 py-10 text-center">
-				<IconImage class="mx-auto size-8 text-[var(--accent)]" aria-hidden="true" />
-				<p class="mt-2 text-sm font-bold text-[var(--strong)]">{m.vizDropHere()}</p>
-				<p class="mt-1 text-xs text-[var(--muted)]">
-					JPEG · PNG · WebP · GIF · max {Math.round(MAX_UPLOAD_BYTES / 1024 / 1024)} MB
-				</p>
-			</div>
+{#snippet trouble()}
+	{#if desk.trouble}
+		<div class="trouble" role="alert">
+			<h2>{m.vizTrouble()}</h2>
+			<p>{TROUBLE_TEXT[desk.trouble]()}</p>
+			{#if desk.trouble === 'pass'}
+				<a href="/pricing?next=%2Fviz">{m.navPricing()}</a>
+			{:else if desk.trouble !== 'file' || desk.picture}
+				<button type="button" onclick={() => void desk.again()}>{m.errorRetry()}</button>
+			{/if}
 		</div>
 	{/if}
+{/snippet}
 
-	<div class="mx-auto w-full max-w-6xl px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
-		<!-- A search tool: no visible title block, the h1 is only for the outline. -->
-		<h1 class="sr-only">Media search</h1>
-
-		{#snippet uploadControl()}
-			<div class="relative shrink-0">
-				{#if hasImage && imagePreview}
-					<button
-						type="button"
-						onclick={() => (cropPickerOpen = true)}
-						class="group relative block size-12 overflow-hidden rounded-2xl border border-[var(--line)] flinch"
-						aria-label="Adjust image crop ({selectedFileName})"
-						title="Adjust crop"
-					>
-						<img src={imagePreview} alt="" class="h-full w-full object-cover" />
-						<span
-							class="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
-						>
-							<IconCrop class="size-5" aria-hidden="true" />
-						</span>
-					</button>
-				{:else}
-					<IconButton
-						type="button"
-						size="lg"
-						icon={IconImage}
-						label="Upload an image to search"
-						variant="subtle"
-						onclick={initiateImageUpload}
-						class="size-12 rounded-2xl"
-						style={missingBoth ? 'box-shadow: 0 0 0 2px var(--color-error)' : undefined}
-					/>
-				{/if}
-				{#if hasImage}
-					<button
-						type="button"
-						onclick={(e) => {
-							e.stopPropagation();
-							clearImage();
-						}}
-						class="absolute -top-1 -right-1 z-10 flex size-4 items-center justify-center rounded-full bg-error text-error-content"
-						aria-label="Remove image"
-					>
-						<IconX class="size-3" aria-hidden="true" />
-					</button>
-				{/if}
-			</div>
-		{/snippet}
-
-		<form
-			onsubmit={handleSubmit}
-			aria-label="Search"
-			class="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-3 shadow-[0_1px_2px_var(--ring)] sm:p-4"
-		>
-			<div class="flex flex-wrap items-start gap-2">
-				<div class="min-w-0 flex-1 basis-full sm:basis-0">
-					<TagsInput
-						tags={$form.tags || []}
-						bind:tagInput
-						bind:tagInputElement={tagInputElement!}
-						onAddTag={addTag}
-						onRemoveTag={removeTag}
-						onTagKeydown={handleTagKeydown}
-						invalid={missingBoth}
-					/>
-				</div>
-
-				<!-- On phones the upload and search buttons move to the filter row. -->
-				<div class="hidden sm:block">
-					{@render uploadControl()}
-				</div>
-
-				<input
-					bind:this={fileInput}
-					type="file"
-					accept={authorizedExtensions.join(',')}
-					class="hidden"
-					onchange={handleFileChange}
-				/>
-			</div>
-			{#if showValidationError && missingBoth}
-				<p class="mt-2 text-xs text-error" role="alert">Add a tag or upload an image to search.</p>
-			{/if}
-
-			<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-				<CollectionSelector
-					bind:selectedCollection={$form.collection}
-					collections={data.collections ?? []}
-				/>
-				<DateFilter bind:startDate={$form.startDate} bind:endDate={$form.endDate} />
-
-				<div class="ml-auto flex items-center gap-2 sm:hidden">
-					{@render uploadControl()}
-					{#if !inTelegram}
-						<Button
-							type="submit"
-							size="lg"
-							shape="circle"
-							class="size-12"
-							disabled={isSearching}
-							loading={isSearching}
-							icon={IconSearch}
-							aria-label="Search"
-						/>
-					{/if}
-				</div>
-
-				{#if !inTelegram}
-					<div class="ml-auto hidden sm:block">
-						<Button type="submit" disabled={isSearching} loading={isSearching} icon={IconSearch}>
-							Search
-						</Button>
+<main bind:this={top} class={['desk', desk.picture && 'with-picture']}>
+	<p class="sr-only" role="status">{said}</p>
+	{#key localeState.value}
+		{#if fresh}
+			<header>
+				<h1>{m.vizTitle()}</h1>
+				<p>{m.vizLead()}</p>
+			</header>
+			{@render trouble()}
+			<div class="ways">
+				<DropZone over={depth > 0} />
+				<div class="words"><WordSearch /></div>
+				{#if places.length > 1}
+					<div class="where">
+						<span aria-hidden="true">{m.vizWhere()}</span>
+						<FilterChips options={places} bind:value={desk.within} label={m.vizWhere()} small />
 					</div>
 				{/if}
 			</div>
-		</form>
-
-		<section class="mt-6" aria-label="Results">
-			<p class="sr-only" aria-live="polite">
-				{isSearching
-					? 'Searching'
-					: searchError
-						? `Search failed: ${searchError}`
-						: hasSearched
-							? `${searchResults.length} results`
-							: ''}
-			</p>
-
-			{#if isSearching}
-				<!-- Skeleton grid: the result cards' shape, so the page does not jump. -->
-				<div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
-					{#each Array(8) as _, i (i)}
-						<div class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]">
-							<div class="aspect-square animate-pulse bg-[var(--bg-2)]"></div>
-							<div class="space-y-2 p-3">
-								<div class="h-4 w-2/3 animate-pulse rounded bg-[var(--bg-2)]"></div>
-								<div class="h-3 w-1/3 animate-pulse rounded bg-[var(--bg-2)]"></div>
-							</div>
-						</div>
-					{/each}
-				</div>
-			{:else if searchError}
-				<div class="rounded-2xl border border-error/30 bg-error/5 p-6 text-center sm:p-8">
-					<IconSearch class="mx-auto size-8 text-error/60" aria-hidden="true" />
-					<h2 class="mt-3 text-base font-bold text-[var(--strong)]">Search failed</h2>
-					<p class="mx-auto mt-1 max-w-md text-sm text-[var(--muted)]">{searchError}</p>
-					<div class="mt-4 flex flex-wrap justify-center gap-2">
-						<Button variant="primary" onclick={performSearch} icon={IconRotateCcw}>Try again</Button
-						>
-						<Button variant="subtle" onclick={clearSearch}>Start over</Button>
-					</div>
-				</div>
-			{:else if searchResults.length > 0}
-				<div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
-					{#each searchResults as result, index (hitKey(result))}
-						<SearchResultCell {result} onclick={() => showModal(index)} />
-					{/each}
-				</div>
-			{:else if hasSearched}
-				<div class="rounded-2xl panel-muted p-10 text-center sm:p-12">
-					<IconSearch class="mx-auto size-10 opacity-20" aria-hidden="true" />
-					<h2 class="mt-4 text-lg font-bold text-[var(--strong)]">No matches found</h2>
-					<p class="mx-auto mt-2 max-w-sm text-sm text-[var(--muted)]">
-						Try a broader keyword, another image, or a wider date range.
-					</p>
-					<div class="mt-4 flex flex-wrap justify-center gap-2">
-						{#if hasDateFilter}
-							<Button
-								variant="subtle"
-								onclick={() => {
-									$form.startDate = undefined;
-									$form.endDate = undefined;
-								}}
-							>
-								Clear the date filter
-							</Button>
-						{/if}
-						<Button variant="subtle" onclick={clearSearch}>Start over</Button>
-					</div>
-				</div>
+			<PastSearches />
+			<Meaning />
+			{#if total}<p class="knows">{m.vizKnows({ count: full(total, localeState.value) })}</p>{/if}
+		{:else}
+			<h1 class="sr-only">{m.vizTitle()}</h1>
+			{#if desk.picture}
+				{#key desk.picture.id}
+					<div class="side"><Stage picture={desk.picture} {places} /></div>
+				{/key}
 			{:else}
-				<div class="rounded-2xl panel-muted px-6 py-10 text-center sm:py-12">
-					<div
-						class="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary"
-					>
-						<IconSearch class="size-6" aria-hidden="true" />
-					</div>
-					<h2 class="mt-4 text-lg font-bold text-[var(--strong)]">Search the archive</h2>
-					<p class="mx-auto mt-2 max-w-md text-sm text-[var(--muted)]">
-						Type one or more keywords, or drop a photo anywhere on this page to find the same visual
-						again.
-					</p>
-					{#if !hasImage}
-						<div class="mt-4 flex flex-wrap justify-center gap-1.5">
-							{#each ['tank', 'drone', 'aircraft', 'infantry'] as example (example)}
-								<button
-									type="button"
-									class="rounded-full border border-[var(--line)] px-2.5 py-1 text-xs font-medium text-[var(--muted)] flinch transition-colors hover:border-primary/40 hover:text-primary"
-									onclick={() => exampleSearch(example)}
-								>
-									{example}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+				<div class="ask"><WordSearch {places} /></div>
 			{/if}
-		</section>
-	</div>
+			<div class="found" aria-busy={desk.busy}>
+				{@render trouble()}
+				{#if desk.asked}
+					<div class={['answers', desk.busy && 'old']} inert={desk.busy}>
+						{#key desk.asked}<Results asked={desk.asked} hits={desk.hits} />{/key}
+					</div>
+				{:else if desk.busy}
+					<div class="wait" aria-hidden="true">
+						<div class="first"></div>
+						{#each { length: 8 } as _, index (index)}<div></div>{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
+	{/key}
+</main>
+{#if depth > 0 && !fresh}
+	<div class="drop" aria-hidden="true"><p>{m.vizDropHere()}</p></div>
+{/if}
+<SiteFooter />
 
-	<DetailsModal
-		{details}
-		bind:open={detailsOpen}
-		{historyAllowed}
-		index={detailsIndex}
-		total={searchResults.length}
-		onPrevious={() => showAdjacent(-1)}
-		onNext={() => showAdjacent(1)}
-	/>
-	<ImageCropPicker
-		bind:open={cropPickerOpen}
-		file={cropSourceFile}
-		onConfirm={handleCropConfirm}
-		onCancel={handleCropCancel}
-	/>
-	<WelcomeTutorial />
-</div>
+<style>
+	.desk {
+		display: grid;
+		width: 100%;
+		max-width: 76rem;
+		min-height: calc(100dvh - var(--site-header, 4rem));
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 1.75rem;
+		margin-inline: auto;
+		padding: 1.5rem 1rem 4rem;
+	}
+	header {
+		display: grid;
+		gap: 0.4rem;
+	}
+	h1 {
+		font-family: var(--font-display);
+		font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.7rem);
+		font-weight: 800;
+		line-height: 1.12;
+		text-wrap: balance;
+		color: var(--strong);
+	}
+	header p {
+		max-width: 44rem;
+		font-size: 1.02rem;
+		line-height: 1.55;
+		color: var(--muted);
+	}
+	.ways {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+	}
+	.words {
+		border: 1px solid var(--line);
+		border-radius: 1.4rem;
+		background: var(--card);
+		padding: 1.25rem;
+	}
+	.where {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.9rem;
+	}
+	.where > span {
+		flex: none;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.knows {
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	.found,
+	.answers {
+		display: grid;
+		min-width: 0;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 1.25rem;
+	}
+	.answers {
+		transition: opacity 180ms ease;
+	}
+	.old {
+		opacity: 0.45;
+	}
+	.trouble {
+		border: 1px solid color-mix(in srgb, var(--color-error) 45%, var(--line));
+		border-radius: 1.2rem;
+		background: color-mix(in srgb, var(--color-error) 8%, var(--card));
+		padding: 1rem 1.25rem;
+	}
+	.trouble h2 {
+		font-weight: 800;
+		color: var(--strong);
+	}
+	.trouble p {
+		margin-top: 0.15rem;
+		font-size: 0.925rem;
+		color: var(--ink);
+	}
+	.trouble :is(a, button) {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		margin-top: 0.75rem;
+		border-radius: 999px;
+		background: var(--accent);
+		padding: 0 1.25rem;
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--accent-ink);
+	}
+	.wait {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+		gap: 0.75rem;
+	}
+	.wait div {
+		aspect-ratio: 4 / 5;
+		border-radius: 1.1rem;
+		background: var(--bg-2);
+		animation: breathe 1.1s ease-in-out infinite alternate;
+	}
+	.wait .first {
+		height: 12rem;
+		grid-column: 1 / -1;
+		aspect-ratio: auto;
+	}
+	@keyframes breathe {
+		to {
+			opacity: 0.45;
+		}
+	}
+	.drop {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		display: grid;
+		place-items: center;
+		background: color-mix(in srgb, var(--bg) 78%, transparent);
+		pointer-events: none;
+	}
+	.drop p {
+		border: 2px dashed var(--accent);
+		border-radius: 1.4rem;
+		background: var(--card);
+		padding: 2rem 3rem;
+		font-size: 1.2rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	@media (width >= 40rem) {
+		.desk {
+			padding: 2.25rem 1.5rem 5rem;
+		}
+	}
+	@media (width >= 64rem) {
+		.ways {
+			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		}
+		.words {
+			display: grid;
+			align-content: center;
+			padding: 1.5rem 1.75rem;
+		}
+		.where {
+			grid-column: 1 / -1;
+		}
+		.with-picture {
+			grid-template-columns: 22rem minmax(0, 1fr);
+		}
+		.side {
+			position: sticky;
+			top: calc(var(--site-header, 4rem) + 1rem);
+			align-self: start;
+		}
+	}
+	@media (width >= 80rem) {
+		.with-picture {
+			grid-template-columns: 26rem minmax(0, 1fr);
+			column-gap: 2rem;
+		}
+	}
+	@media (orientation: landscape) and (height < 30rem) and (width >= 40rem) {
+		.with-picture {
+			grid-template-columns: 19rem minmax(0, 1fr);
+		}
+	}
+	@media (width < 40rem) {
+		.wait {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.where {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.35rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.wait div {
+			animation: none;
+		}
+		.answers {
+			transition: none;
+		}
+	}
+</style>

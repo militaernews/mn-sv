@@ -31,6 +31,7 @@
 	import { recentDocs } from '#lib/recentDocs.svelte.js';
 	import { recentSearches } from '#lib/recentSearches.svelte.js';
 	import { trail } from '#lib/trail.svelte.js';
+	import { past } from '#lib/viz/past.svelte.js';
 	import { formatSize, readKept, RULES, type Kept, type KeptId, type Names } from './kept.js';
 
 	interface Props {
@@ -127,7 +128,8 @@
 			recentSearches,
 			recentDocs,
 			docProgress,
-			followed
+			followed,
+			past
 		];
 		for (const store of stores) store.reload();
 	};

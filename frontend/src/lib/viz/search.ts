@@ -55,52 +55,6 @@ export function ordered(hits: readonly SearchHit[], order: Order): readonly Sear
 	});
 }
 
-export type Step = 'day' | 'month' | 'quarter' | 'year';
-/** From the first moment to just before the last one. */
-export interface Span {
-	from: number;
-	to: number;
-}
-
-const MONTHS: Record<Exclude<Step, 'day'>, number> = { month: 1, quarter: 3, year: 12 };
-
-function startOf(at: number, step: Step): number {
-	const date = new Date(at);
-	const [year, month] = [date.getUTCFullYear(), date.getUTCMonth()];
-	if (step === 'day') return Date.UTC(year, month, date.getUTCDate());
-	return Date.UTC(year, month - (month % MONTHS[step]));
-}
-
-function after(start: number, step: Step): number {
-	const date = new Date(start);
-	if (step === 'day') return start + 86_400_000;
-	return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + MONTHS[step]);
-}
-
-/** Splits the time between the first and the last date into equal parts without gaps, in the
- *  finest step that needs no more than `most` of them. Null when no date is known. */
-export function timeline(
-	times: readonly number[],
-	most = 36
-): { step: Step; spans: Span[] } | null {
-	const dated = times.filter((at) => !Number.isNaN(at));
-	if (!dated.length) return null;
-	const [first, last] = [Math.min(...dated), Math.max(...dated)];
-	for (const step of ['day', 'month', 'quarter', 'year'] as const) {
-		const spans: Span[] = [];
-		let from = startOf(first, step);
-		while (from <= last && (step === 'year' || spans.length <= most)) {
-			const to = after(from, step);
-			spans.push({ from, to });
-			from = to;
-		}
-		if (step === 'year' || spans.length <= most) return { step, spans };
-	}
-	return null;
-}
-
-export const within = (at: number, span: Span): boolean => at >= span.from && at < span.to;
-
 /** Why a search gave no answer. */
 export type Trouble = 'busy' | 'file' | 'pass' | 'offline' | 'down';
 
@@ -108,35 +62,4 @@ export function troubleOf(status: number): Trouble {
 	if (status === 429) return 'busy';
 	if (status === 401 || status === 403) return 'pass';
 	return [400, 413, 415, 422].includes(status) ? 'file' : 'down';
-}
-
-/** Tags are sent to viz-rs as one full-text/CLIP query. */
-export function textQuery(tags: string[]): string {
-	return tags.join(' ').trim();
-}
-
-/** viz-rs has no date parameters, so the range is applied to the results, on the date of the
- *  post each result links to first. */
-export function filterByDate(hits: SearchHit[], startDate?: Date, endDate?: Date): SearchHit[] {
-	if (!startDate && !endDate) return hits;
-	return hits.filter((hit) => {
-		const at = postedAt(hit);
-		return (
-			!Number.isNaN(at) &&
-			(!startDate || at >= startDate.getTime()) &&
-			(!endDate || at <= endDate.getTime())
-		);
-	});
-}
-
-/** viz-rs errors are `{"error": "..."}`; falls back to the raw body for anything else. */
-export async function errorMessage(response: Response): Promise<string> {
-	const text = await response.text();
-	try {
-		const parsed = JSON.parse(text);
-		if (typeof parsed?.error === 'string') return parsed.error;
-	} catch {
-		// not JSON
-	}
-	return text || `HTTP ${response.status}`;
 }

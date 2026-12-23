@@ -241,13 +241,13 @@ export const PROJECTS: Project[] = [
 			de: {
 				name: 'Viz',
 				audience: 'Für die Redaktion',
-				tagline: 'Die einzige Reverse-Bildsuche auf Telegram, die wirklich funktioniert',
+				tagline: 'Findet den Beitrag, in dem ein Bild zuerst auftauchte',
 				description:
 					'Lade ein Foto hoch oder beschreibe es in Worten: Viz durchsucht die Kanäle und zeigt den frühesten Beitrag mit diesem Bild – und verfolgt die Quelle, wie Bild und Video von Kanal zu Kanal weiterwandern. So lässt sich die Herkunft eines Bildes in Sekunden prüfen.',
 				features: [
-					'Findet auch zugeschnittene und neu komprimierte Kopien',
-					'Suche per Foto oder per Beschreibung',
-					'Durchsucht die gesamte Geschichte der Kanäle',
+					'Erkennt verkleinerte und neu komprimierte Kopien',
+					'Suche mit Foto, einem Moment aus einem Video oder Worten',
+					'Sucht auch nur einen markierten Ausschnitt',
 					'Quellenverfolgung: wie Bilder und Videos sich verbreiten'
 				],
 				cta: 'Viz öffnen'
@@ -255,13 +255,13 @@ export const PROJECTS: Project[] = [
 			en: {
 				name: 'Viz',
 				audience: 'For editors',
-				tagline: 'The only reverse image search on Telegram that actually works',
+				tagline: 'Finds the post a picture first appeared in',
 				description:
 					'Upload a photo or describe it in words: Viz searches the channels and shows the earliest post with that picture – and traces the source of how an image or video spread from channel to channel. Checking where a picture comes from takes seconds.',
 				features: [
-					'Also finds cropped and re-compressed copies',
-					'Search by photo or by description',
-					'Covers the channels’ whole history',
+					'Recognises copies that were resized or compressed again',
+					'Search with a photo, a moment of a video, or words',
+					'Searches just a marked part, for example without a caption',
 					'Source trace: how images and videos spread'
 				],
 				cta: 'Open Viz'

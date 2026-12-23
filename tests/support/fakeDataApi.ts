@@ -15,6 +15,7 @@
  * instead of `status` for an answer of your own).
  */
 import { adminAnswer, nameOf, startAdmin, startGifts, type AdminState } from './fakeAdminApi.js';
+import { viz } from './fakeViz.js';
 
 export const NEWSMIX_SOURCES = [
 	{
@@ -775,69 +776,6 @@ function fwdLinks(
 	return Response.json({ ...link, author }, { status: 201 });
 }
 
-/** A colourful SVG thumbnail per key, so the mock's result grid looks like real media. */
-function mockThumb(key: string): Response {
-	const hue = [...key].reduce((n, c) => n + c.charCodeAt(0), 0) % 360;
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">
-		<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-			<stop offset="0" stop-color="hsl(${hue} 70% 55%)"/>
-			<stop offset="1" stop-color="hsl(${(hue + 60) % 360} 70% 35%)"/>
-		</linearGradient></defs>
-		<rect width="640" height="640" fill="url(#g)"/>
-		<circle cx="320" cy="280" r="120" fill="rgb(255 255 255 / .25)"/>
-		<text x="320" y="520" font-family="sans-serif" font-size="48" fill="white" text-anchor="middle">${key}</text>
-	</svg>`;
-	return new Response(svg, { headers: { 'content-type': 'image/svg+xml' } });
-}
-
-/** The viz search index: collections, two mock hits and their thumbnails. */
-function viz(url: URL, request: Request): Response | undefined {
-	switch (url.pathname) {
-		case '/api/collections':
-			return Response.json([
-				{ name: 'memes', count: 2 },
-				{ name: 'media', count: 1 },
-				{ name: 'newsmix', count: 1 }
-			]);
-		case '/api/search/text':
-		case '/api/search/image':
-			if (request.method !== 'POST') return undefined;
-			return Response.json([
-				{
-					item_id: 1,
-					thumb_url: '/viz/api/thumbs/mock-1',
-					score: 0.93,
-					origin: {
-						channel_id: 42,
-						channel_username: 'frontreport',
-						message_id: 1188,
-						posted_at: '2024-06-04T05:46:40Z'
-					},
-					backup: null
-				},
-				{
-					item_id: 2,
-					thumb_url: '/viz/api/thumbs/mock-2',
-					score: 0.81,
-					origin: null,
-					backup: {
-						channel_id: 43,
-						channel_username: null,
-						message_id: 2201,
-						posted_at: '2024-06-03T18:02:00Z'
-					}
-				}
-			]);
-		case '/api/history/1':
-		case '/api/history/2':
-			return Response.json([]);
-	}
-	if (url.pathname.startsWith('/api/thumbs/') || url.pathname.startsWith('/thumbs/')) {
-		return mockThumb(url.pathname.split('/').pop() || 'mock');
-	}
-	return undefined;
-}
-
 /** Read-only account data: usage, referrals, push, search collections and one invite. */
 function account(url: URL, request: Request): Response | undefined {
 	if (request.method !== 'GET') return undefined;
@@ -995,7 +933,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 				fwdLinks(url, request, state, body) ??
 				(await settings(url, request)) ??
 				newsmix(url, state) ??
-				viz(url, request) ??
+				(await viz(url, request)) ??
 				account(url, request) ??
 				new Response('not found', { status: 404 })
 			);

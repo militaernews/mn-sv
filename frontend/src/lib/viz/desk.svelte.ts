@@ -42,6 +42,8 @@ const KEEP_EDGE = 1000;
 class Desk {
 	/** What stands in the search field. */
 	words = $state('');
+	/** The words being searched, or searched last; empty with a picture. */
+	query = $state('');
 	/** The collection to search; empty for all of them. */
 	within = $state('');
 	/** Also accept copies that somebody edited. */
@@ -74,7 +76,7 @@ class Desk {
 	#show(picture: Picture, area: Area = WHOLE) {
 		this.#forgetPicture();
 		this.#running?.abort();
-		this.words = '';
+		this.words = this.query = '';
 		this.trouble = null;
 		this.asked = null;
 		this.hits = [];
@@ -83,10 +85,11 @@ class Desk {
 		this.picture = picture;
 	}
 
-	/** The page shows the picture now, so it can be read. */
+	/** The page shows the picture now, so it can be read. Coming back to a finished search
+	 *  leaves its results alone. */
 	ready(shown: Shown) {
 		this.#shown = shown;
-		void this.look();
+		if (this.busy || !this.asked) void this.look();
 	}
 
 	/** The browser cannot read the file. */
@@ -101,7 +104,7 @@ class Desk {
 	clear() {
 		this.#running?.abort();
 		this.#forgetPicture();
-		this.words = '';
+		this.words = this.query = '';
 		this.asked = null;
 		this.hits = [];
 		this.busy = false;
@@ -162,8 +165,13 @@ class Desk {
 	async say(words = this.words) {
 		const text = words.trim().slice(0, MAX_WORDS);
 		if (!text) return;
-		if (this.picture) this.#forgetPicture();
-		this.words = text;
+		if (this.picture) {
+			// The answers so far belong to the picture, not to the words.
+			this.#forgetPicture();
+			this.asked = null;
+			this.hits = [];
+		}
+		this.words = this.query = text;
 		const asked: Asked = { mode: 'words', text, shot: '', within: this.within, loose: false };
 		const sent = {
 			body: JSON.stringify({ q: text }),
@@ -181,7 +189,7 @@ class Desk {
 
 	/** The same search once more, after a problem or with another setting. */
 	again() {
-		return this.picture ? this.look() : this.say(this.asked?.text ?? this.words);
+		return this.picture ? this.look() : this.say(this.query);
 	}
 
 	repeat(entry: PastSearch) {
@@ -190,11 +198,12 @@ class Desk {
 		this.#show({ id: entry.id, kind: 'photo', name: entry.text, url: entry.picture });
 	}
 
-	/** Brings back the picture of this tab after a reload. */
-	restore(): boolean {
+	/** Brings back the picture of this tab after a reload; a collection named in the address
+	 *  counts more than the one searched before. */
+	restore(within: string): boolean {
 		const kept = readKept();
 		if (!kept) return false;
-		this.within = kept.within;
+		this.within = within || kept.within;
 		this.#show(
 			{ id: crypto.randomUUID(), kind: 'photo', name: kept.name, url: kept.url },
 			kept.area

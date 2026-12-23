@@ -44,9 +44,12 @@ export const cleanPast = (value: unknown): PastSearch[] =>
 
 export const wordsId = (words: string) => `words:${words.toLowerCase()}`;
 
+const alike = (one: PastSearch, other: PastSearch) =>
+	one.id === other.id || (one.picture !== undefined && one.picture === other.picture);
+
 /** Puts a search first. An earlier one with the same picture or words makes room for it. */
 export const remember = (list: readonly PastSearch[], entry: PastSearch): PastSearch[] =>
-	[entry, ...list.filter(({ id }) => id !== entry.id)].slice(0, MOST_PAST);
+	[entry, ...list.filter((other) => !alike(entry, other))].slice(0, MOST_PAST);
 
 /** What the page kept before it could repeat a search. Of a picture it only knew the name, so
  *  only the searches for words are worth taking over. */
