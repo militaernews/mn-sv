@@ -88,6 +88,37 @@
 			padding-bottom: 7rem;
 		}
 	}
+	/* One box of a page, with its heading. */
+	:global(.nm-panel) {
+		min-width: 0;
+		border: 1px solid var(--line);
+		border-radius: 1.1rem;
+		background: var(--card);
+		padding: 1.1rem 1rem;
+	}
+	:global(.nm-panel > h2, .nm-panel > h3, .nm-panel-head :is(h2, h3)) {
+		font-size: 1.05rem;
+		font-weight: 800;
+		color: var(--strong);
+	}
+	:global(.nm-panel-head) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+	}
+	:global(.nm-panel-note) {
+		margin-top: 0.2rem;
+		max-width: 65ch;
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	@media (width >= 48rem) {
+		:global(.nm-panel) {
+			padding: 1.35rem 1.5rem;
+		}
+	}
 	/* The round buttons and links of all Newsmix pages. */
 	:global(.nm-pill) {
 		display: inline-flex;

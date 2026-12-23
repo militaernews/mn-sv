@@ -205,6 +205,7 @@
 					</div>
 					<p class="hint" id="nm-what-{row.key}" hidden={asked !== row.key}>
 						{versusHint(row.key)}
+						{#if NEUTRAL.has(row.key)}{m.nmVersusNotCounted()}{/if}
 					</p>
 				</li>
 			{/each}

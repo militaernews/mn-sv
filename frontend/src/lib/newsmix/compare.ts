@@ -12,26 +12,6 @@ export interface Rank {
 	verdict: 'better' | 'worse' | 'level';
 }
 
-/** One figure ranked twice: among all channels and among the channel's language. */
-export interface RankPair {
-	global: Rank | null;
-	language: Rank | null;
-}
-
-/** Rank `value` among all peers and among the same-language ones. A language
- * percentile only appears once there are `minPeers` channels to compare with. */
-export function rankPair(
-	value: number | null | undefined,
-	all: (number | null | undefined)[],
-	language: (number | null | undefined)[],
-	minPeers = 3
-): RankPair {
-	return {
-		global: rankOf(value, all),
-		language: language.length >= minPeers ? rankOf(value, language) : null
-	};
-}
-
 /** Which side wins a figure: 'a', 'b', 'tie', or null when either side is missing. */
 export function duel(
 	a: number | null | undefined,

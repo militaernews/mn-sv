@@ -19,11 +19,11 @@ import type { EngagementRank } from './newsmixApi.js';
 export const OPEN_FIGURES: readonly VersusKey[] = ['subscribers', 'cited', 'posts'];
 
 type Figures = Record<VersusKey, number | null>;
-type Source = Pick<ChannelIndex, 'entries' | 'graph'>;
+export type Source = Pick<ChannelIndex, 'entries' | 'graph'>;
 type Reactions = Pick<EngagementRank, 'channelId' | 'err' | 'er'>;
 
 /** Every figure of every channel. */
-function allFigures(index: Source, reactions: readonly Reactions[]): Map<number, Figures> {
+export function allFigures(index: Source, reactions: readonly Reactions[]): Map<number, Figures> {
 	const signals = new Map(
 		(index.graph.signals ?? []).map((row) => [Number(row.channelId), rates(row)])
 	);

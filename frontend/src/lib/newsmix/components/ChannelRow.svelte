@@ -107,10 +107,14 @@
 		</span>
 	</span>
 	<span class="figure">
-		<span class="value" title={figure.value == null ? undefined : full(figure.value, locale)}>
-			{figure.value == null ? '—' : compact(figure.value, locale)}
-			<span class="unit">{figure.label}</span>
-		</span>
+		{#if figure.value == null}
+			<span class="unit" title={figure.label}>{m.nmVersusNone()}</span>
+		{:else}
+			<span class="value" title={full(figure.value, locale)}>
+				{compact(figure.value, locale)}
+				<span class="unit">{figure.label}</span>
+			</span>
+		{/if}
 	</span>
 	{#if most}<span class="bar" style:--share={share} aria-hidden="true"></span>{/if}
 </svelte:element>

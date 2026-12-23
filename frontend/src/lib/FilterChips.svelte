@@ -83,7 +83,8 @@
 			<a
 				class="chip"
 				href={option.href}
-				aria-current={on ? 'page' : undefined}
+				onclick={() => onpick?.(option.id)}
+				aria-current={on ? (option.href.startsWith('#') ? 'location' : 'page') : undefined}
 				data-on={on || undefined}>{@render inside(option)}</a
 			>
 		{:else}

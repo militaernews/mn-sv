@@ -1,7 +1,7 @@
 <script lang="ts">
-	/** The two audience scores for a channel, with the parts that carry them. */
-	import { m } from '#lib/paraglide/messages.js';
+	/** One number each for advertisers and for research, and what it is made of. */
 	import CountUp from '#lib/CountUp.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 	import type { AudienceScore } from '#lib/newsmix/scores.js';
 
 	interface Props {
@@ -10,11 +10,11 @@
 	}
 	let { advertiser, osint }: Props = $props();
 
-	const PART_LABELS: Record<string, () => string> = {
+	const PARTS: Record<string, () => string> = {
 		audience: m.nmSubscribers,
-		reach: m.nmEngErr,
-		interaction: m.nmEngEr,
-		reach24: m.nmEngErr24,
+		reach: m.nmEngErrName,
+		interaction: m.nmEngErName,
+		reach24: m.nmEngErr24Name,
 		activity: m.nmPostsTracked,
 		reliability: m.nmReliability,
 		factuality: m.nmFactualityTitle,
@@ -25,66 +25,129 @@
 		coverage: m.nmLanguages,
 		topics: m.nmTopics
 	};
-	const rows = $derived([
-		{ key: 'advertiser', label: m.nmScoreAdvertisers(), score: advertiser, tone: 'var(--nm-c3)' },
-		{ key: 'osint', label: m.nmScoreOsint(), score: osint, tone: 'var(--nm-c2)' }
-	]);
+	const rows = $derived(
+		[
+			{ id: 'advertiser', title: m.nmScoreAdvertisers(), score: advertiser },
+			{ id: 'osint', title: m.nmScoreOsint(), score: osint }
+		].map(({ score, ...row }) => {
+			const weights = score.parts.reduce((sum, part) => sum + part.weight, 0);
+			return {
+				...row,
+				total: score.score,
+				// What each part could give and what it gives, the largest first.
+				parts: score.parts
+					.map((part) => ({ ...part, most: (part.weight / weights) * 100 }))
+					.sort((a, b) => b.most - a.most)
+			};
+		})
+	);
 </script>
 
-<section class="tg-panel p-4 sm:p-5" aria-labelledby="nm-scores">
-	<h2 id="nm-scores" class="nm-section-title">{m.nmScoresTitle()}</h2>
-	<p class="mt-1 text-xs text-base-content/60">{m.nmScoresText()}</p>
-	<div class="mt-4 grid gap-3 sm:grid-cols-2">
-		{#each rows as row, i (row.key)}
-			<div class="rounded-lg bg-base-200 p-3" style:--delay="{i * 140}ms">
-				<div class="flex items-baseline justify-between gap-2">
-					<span class="min-w-0 truncate text-sm font-semibold">{row.label}</span>
-					<span class="shrink-0 text-2xl font-extrabold tabular-nums" style:color={row.tone}>
-						<CountUp value={row.score.score} /><span
-							class="text-xs font-semibold text-base-content/50">/100</span
-						>
-					</span>
-				</div>
-				<div
-					class="mt-1 h-1.5 overflow-hidden rounded-full bg-base-300"
-					role="img"
-					aria-label="{row.label}: {row.score.score} / 100"
-				>
-					<div
-						class="nm-score-bar h-full rounded-full"
-						style:width="{row.score.score}%"
-						style:background={row.tone}
-					></div>
-				</div>
-				{#if row.score.parts.length}
-					<ul class="mt-2 flex flex-wrap gap-1">
-						{#each row.score.parts as part (part.key)}
-							<li class="badge gap-1 badge-xs">
-								{PART_LABELS[part.key]?.() ?? part.key}
-								<span class="tabular-nums opacity-60">{Math.round(part.value * 100)}</span>
-							</li>
-						{/each}
-					</ul>
-				{/if}
+<section class="nm-panel" aria-labelledby="nm-scores">
+	<h2 id="nm-scores">{m.nmScoresTitle()}</h2>
+	<p class="nm-panel-note">{m.nmScoresHow()}</p>
+	<div class="pair">
+		{#each rows as row (row.id)}
+			<div>
+				<h3>{row.title}</h3>
+				<p class="total">
+					<b><CountUp value={row.total} /></b><span>/100</span>
+				</p>
+				<span class="bar" aria-hidden="true"><i style:width="{row.total}%"></i></span>
+				<ul>
+					{#each row.parts as part, i (part.key)}
+						<li style:--i={i}>
+							<span>{PARTS[part.key]?.() ?? part.key}</span>
+							<!-- As long as the part counts, filled as far as the channel gets. -->
+							<span class="gauge" aria-hidden="true">
+								<span style:width="{part.most}%"
+									><i style:width="{Math.min(1, part.value) * 100}%"></i></span
+								>
+							</span>
+							<small>
+								{m.nmScorePoints({
+									points: Math.round(part.points),
+									most: Math.round(part.most)
+								})}
+							</small>
+						</li>
+					{/each}
+				</ul>
 			</div>
 		{/each}
 	</div>
 </section>
 
 <style>
-	/* The bar fills from zero to its score, a beat after the first one starts. */
-	.nm-score-bar {
-		animation: nm-score-fill 700ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
-		animation-delay: var(--delay, 0ms);
+	.pair {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+		gap: 1.5rem 2.5rem;
+		margin-top: 1rem;
 	}
-	@keyframes nm-score-fill {
-		from {
-			width: 0%;
+	h3 {
+		font-size: 0.925rem;
+		font-weight: 700;
+		color: var(--strong);
+	}
+	.total b {
+		font-size: 2rem;
+		font-weight: 800;
+		line-height: 1.2;
+		color: var(--strong);
+	}
+	.total span {
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	.bar {
+		display: block;
+		height: 0.6rem;
+		overflow: hidden;
+		border-radius: 999px;
+		background: var(--line);
+	}
+	i {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--accent);
+	}
+	ul {
+		display: grid;
+		gap: 0.45rem;
+		margin-top: 0.9rem;
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(4rem, 35%) 4.75rem;
+		align-items: center;
+		gap: 0.7rem;
+		font-size: 0.85rem;
+	}
+	.gauge > span {
+		display: block;
+		height: 0.4rem;
+		min-width: 4px;
+		overflow: hidden;
+		border-radius: 999px;
+		background: var(--line);
+	}
+	small {
+		text-align: right;
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		color: var(--muted);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		i {
+			animation: fill 700ms calc(var(--i, 0) * 60ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.nm-score-bar {
-			animation: none;
+	@keyframes fill {
+		from {
+			width: 0;
 		}
 	}
 </style>

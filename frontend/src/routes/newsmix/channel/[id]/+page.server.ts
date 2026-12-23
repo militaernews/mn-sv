@@ -17,6 +17,7 @@ import { getReach } from '#lib/server/data/reach.js';
 import { channelNote } from '#lib/newsmix/channelNotes.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
+import { standings, typical } from '#lib/server/newsmix/standing.js';
 import { adminInfo } from '#lib/server/newsmix/visibility.js';
 import {
 	avatarUrls,
@@ -28,7 +29,6 @@ import {
 	type IndexEntry
 } from '#lib/server/newsmix/channels.js';
 import { channelProfile } from '#lib/newsmix/analysis.js';
-import { rankPair } from '#lib/newsmix/compare.js';
 import { rates, score } from '#lib/newsmix/reliability.js';
 
 export interface CitationLink {
@@ -38,6 +38,8 @@ export interface CitationLink {
 	citations: number;
 	/** Stored avatar URL, when the channel has one. */
 	avatar: string | null;
+	/** The two channels cite each other. */
+	mutual: boolean;
 }
 
 /** Citation links, related channels and the flagship's reach for one channel. */
@@ -63,7 +65,8 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 					name: other?.name ?? String(otherId),
 					username: other?.username ?? null,
 					citations,
-					avatar: null
+					avatar: null,
+					mutual: incoming.has(otherId) && outgoing.has(otherId)
 				};
 			})
 			.sort((a, b) => b.citations - a.citations || a.name.localeCompare(b.name))
@@ -74,7 +77,8 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 		incoming: [...incoming.values()].reduce((sum, value) => sum + value, 0),
 		outgoing: [...outgoing.values()].reduce((sum, value) => sum + value, 0),
 		citingChannels: incoming.size,
-		citedChannels: outgoing.size
+		citedChannels: outgoing.size,
+		mutual: [...incoming.keys()].filter((other) => outgoing.has(other)).length
 	};
 
 	// Same country (or, without one, the same destination), best rated first. The
@@ -165,48 +169,7 @@ export const load: PageServerLoad = async (event) => {
 		link.avatar = fileId ? (avatars.get(fileId) ?? null) : null;
 	}
 
-	// Where this channel's figures sit among all channels and among the channels
-	// sharing its language, for the two badges next to them.
-	const current = engagement?.summary.month.current;
-	const inLanguage = summary.language
-		? index.entries.filter((other) => other.summary.language === summary.language)
-		: [];
-	const pair = (
-		value: number | null | undefined,
-		globalValues: (number | null)[],
-		languageValues: (number | null)[]
-	) => rankPair(value, globalValues, languageValues);
-	const ranked = ranking?.channels ?? [];
-	const rankedLanguage = summary.language
-		? ranked.filter((row) => index.byId.get(row.channelId)?.summary.language === summary.language)
-		: [];
-	const ranks = {
-		posts: pair(
-			summary.posts,
-			index.entries.map((other) => other.summary.posts),
-			inLanguage.map((other) => other.summary.posts)
-		),
-		cited: pair(
-			summary.cited,
-			index.entries.map((other) => other.summary.cited),
-			inLanguage.map((other) => other.summary.cited)
-		),
-		err: pair(
-			current?.err,
-			ranked.map((row) => row.err),
-			rankedLanguage.map((row) => row.err)
-		),
-		err24: pair(
-			current?.err24,
-			ranked.map((row) => row.err24),
-			rankedLanguage.map((row) => row.err24)
-		),
-		er: pair(
-			current?.er,
-			ranked.map((row) => row.er),
-			rankedLanguage.map((row) => row.er)
-		)
-	};
+	const reactions = ranking?.channels ?? [];
 	const isFlagship = summary.username?.toLowerCase() === 'militaernews';
 
 	return {
@@ -242,7 +205,10 @@ export const load: PageServerLoad = async (event) => {
 		history,
 		historyRange: historyWindow,
 		events,
-		ranks,
+		standings: standings(index, reactions, entry),
+		typical: typical(index, reactions),
+		// Relative times are written by the same clock on both sides.
+		now: Date.now(),
 		// Streamed: the flagship's live reach must not hold up the page.
 		reach: isFlagship
 			? getReach()

@@ -6,8 +6,8 @@
 	interface Props {
 		channelId: number;
 		name: string;
-		/** `icon` for list rows, `button` with a label on detail pages. */
-		variant?: 'icon' | 'button';
+		/** `icon` for list rows, `pill` with a label on the channel page. */
+		variant?: 'icon' | 'pill';
 	}
 
 	let { channelId, name, variant = 'icon' }: Props = $props();
@@ -26,12 +26,11 @@
 
 <button
 	type="button"
-	class={variant === 'icon'
-		? 'nm-fav btn btn-circle btn-ghost btn-sm size-11 sm:size-9'
-		: 'nm-fav btn btn-md max-sm:btn-square rounded-full ' +
-			(active ? 'border-error/40 bg-error/10 text-error' : 'btn-outline')}
-	class:text-error={active}
-	class:text-base-content={!active && variant === 'icon'}
+	class={[
+		'nm-fav',
+		variant === 'icon' ? 'btn btn-circle btn-ghost btn-sm size-11 sm:size-9' : 'nm-pill',
+		active ? 'text-error' : variant === 'icon' && 'text-base-content'
+	]}
 	aria-pressed={active}
 	aria-label={active ? m.nmFavRemove({ name }) : m.nmFavAdd({ name })}
 	title={active ? m.nmFavRemoveShort() : m.nmFavAddShort()}
@@ -40,17 +39,23 @@
 	onanimationend={() => (pop = false)}
 >
 	<IconHeart
-		class="size-5 transition-[fill] duration-200 sm:size-[18px] {pop ? 'nm-pop' : ''}"
+		class={['size-5 transition-[fill] duration-200 sm:size-[18px]', pop && 'nm-pop']}
 		aria-hidden="true"
 	/>
-	{#if variant === 'button'}
-		<span class="max-sm:sr-only">{active ? m.nmFavSaved() : m.nmFavSave()}</span>
+	{#if variant === 'pill'}
+		<span>{active ? m.nmFavSaved() : m.nmFavSave()}</span>
 	{/if}
 </button>
 
 <style>
-	.nm-fav:not(:hover):not([aria-pressed='true']) {
+	.nm-fav.btn-circle:not(:hover):not([aria-pressed='true']) {
 		opacity: 0.55;
+	}
+	/* The unlayered colour of the pill would win over the utility class. */
+	.nm-fav.nm-pill[aria-pressed='true'] {
+		border-color: color-mix(in oklab, var(--color-error) 45%, var(--line));
+		background: color-mix(in oklab, var(--color-error) 10%, var(--card));
+		color: var(--color-error);
 	}
 	/* Outline when not saved, filled when saved. The icon's path sets its own
 	   `fill="none"`, so a fill on the <svg> would never reach it. */

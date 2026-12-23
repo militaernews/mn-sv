@@ -1,21 +1,5 @@
-/** The monthly history strip: bar heights and the range it covers. */
+/** Collected posts over time: the windows to choose from and the buckets they count in. */
 import type { HistoryMonth } from './types.js';
-
-/** Bar height in px for one month, relative to the busiest, at least `floor`. */
-export function barHeight(posts: number, max: number, pixels = 72, floor = 4): number {
-	if (!Number.isFinite(posts) || posts <= 0) return floor;
-	return Math.max(floor, Math.round((posts / Math.max(1, max)) * pixels));
-}
-
-/** Total posts across the months. */
-export function historyTotal(months: HistoryMonth[]): number {
-	return months.reduce((sum, row) => sum + row.posts, 0);
-}
-
-/** First and last month in a strip, or null when empty. */
-export function historyRange(months: HistoryMonth[]): { first: number; last: number } | null {
-	return months.length ? { first: months[0].month, last: months[months.length - 1].month } : null;
-}
 
 /** Month label in the given locale, e.g. "Jan 2024". Months are UTC timestamps. */
 export function monthLabel(month: number, locale: string): string {
@@ -26,17 +10,8 @@ export function monthLabel(month: number, locale: string): string {
 	});
 }
 
-/** One tick per calendar year in the strip, at the first month of that year. */
-export function yearTicks(months: HistoryMonth[]): { year: number; index: number }[] {
-	const ticks: { year: number; index: number }[] = [];
-	months.forEach((row, index) => {
-		const year = new Date(row.month * 1000).getUTCFullYear();
-		if (ticks.at(-1)?.year !== year) ticks.push({ year, index });
-	});
-	return ticks;
-}
-
-export type MediaKind = 'text' | 'image' | 'video' | 'gif';
+export const MEDIA_KINDS = ['text', 'image', 'video', 'gif'] as const;
+export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 /** CSS variable carrying each media kind's colour, shared by bar, popup and legend. */
 export const MEDIA_COLOUR: Record<MediaKind, string> = {
@@ -46,16 +21,8 @@ export const MEDIA_COLOUR: Record<MediaKind, string> = {
 	gif: 'var(--nm-c5)'
 };
 
-/** A month's media split as shares of its bar (each 0..1, summing to 1), or none when unknown. */
-export function mediaSegments(row: HistoryMonth): { key: MediaKind; share: number }[] {
-	const media = row.media;
-	if (!media) return [];
-	const total = (media.text ?? 0) + (media.image ?? 0) + (media.video ?? 0) + (media.gif ?? 0);
-	if (total <= 0) return [];
-	return (['text', 'image', 'video', 'gif'] as const)
-		.map((key) => ({ key, share: (media[key] ?? 0) / total }))
-		.filter((segment) => segment.share > 0);
-}
+const HOUR = 3_600;
+const DAY = 86_400;
 
 /** Windows the collected-history chart offers, and the bucket each one counts in. */
 export const HISTORY_RANGES = ['24h', '7d', '30d', '1y', 'all'] as const;
@@ -72,6 +39,15 @@ export const HISTORY_BUCKET: Record<HistoryRange, HistoryBucket> = {
 /** A history range from a URL value, all time otherwise. */
 export function historyRangeFrom(value: string | null): HistoryRange {
 	return HISTORY_RANGES.includes(value as HistoryRange) ? (value as HistoryRange) : 'all';
+}
+
+/** Where the bucket beginning at `start` ends, in unix seconds. Months differ in length. */
+export function bucketEnd(start: number, bucket: HistoryBucket): number {
+	if (bucket === 'month') {
+		const date = new Date(start * 1000);
+		return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1) / 1000;
+	}
+	return start + { hour: HOUR, day: DAY, week: 7 * DAY }[bucket];
 }
 
 /** Label of one bucket's start: hour, day, week (its Monday) or month, in UTC. */
@@ -95,8 +71,6 @@ export function bucketLabel(start: number, bucket: HistoryBucket, locale: string
 	});
 }
 
-const HOUR = 3_600;
-const DAY = 86_400;
 const WINDOW_DAYS: Partial<Record<HistoryRange, number>> = { '7d': 7, '30d': 30, '1y': 365 };
 
 /** Start of the UTC week (Monday) holding `seconds`, like Postgres' date_trunc('week'). */

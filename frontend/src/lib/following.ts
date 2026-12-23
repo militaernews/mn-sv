@@ -13,14 +13,17 @@ export const sectionAt = (tops: readonly number[], line: number) =>
 		tops.findLastIndex((top) => top <= line)
 	);
 
-/** Reports the id of the section on screen (every `h2` with an id begins one) and how much of
- *  the text has gone by, from 0 to 1. */
-export function following(seen: (id: string, share: number) => void): Attachment<HTMLElement> {
+/** Reports the id of the section on screen (every `h2` with an id begins one, or whatever
+ *  `begins` picks) and how much of the text has gone by, from 0 to 1. */
+export function following(
+	seen: (id: string, share: number) => void,
+	begins = 'h2[id]'
+): Attachment<HTMLElement> {
 	return (text) => {
 		let frame = 0;
 		const look = () => {
 			frame = 0;
-			const headings = [...text.querySelectorAll<HTMLElement>('h2[id]')];
+			const headings = [...text.querySelectorAll<HTMLElement>(begins)];
 			if (!headings.length) return;
 			const header = (parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 96) + 24;
 			const box = text.getBoundingClientRect();

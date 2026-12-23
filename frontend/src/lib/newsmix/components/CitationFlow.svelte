@@ -1,10 +1,12 @@
 <script lang="ts">
-	/** Who cites a channel and whom it cites: compact ranked lists, and a
-	 *  fullscreen hub-and-spoke map with edges measured from the real layout. */
+	/** Who cites a channel and whom it cites. Everything runs from left to right: the channels
+	 *  citing it, the channel itself, the channels it cites. A narrow screen shows one side at
+	 *  a time. */
 	import IconArrowDownLeft from '~icons/lucide/arrow-down-left';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
-	import IconMaximize from '~icons/lucide/maximize-2';
-	import IconX from '~icons/lucide/x';
+	import IconBoth from '~icons/lucide/arrow-left-right';
+	import IconNetwork from '~icons/lucide/network';
+	import FilterChips from '#lib/FilterChips.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { full } from '#lib/newsmix/format.js';
@@ -16,354 +18,464 @@
 		username: string | null;
 		citations: number;
 		avatar: string | null;
+		/** The two cite each other. */
+		mutual: boolean;
 	}
-
 	interface Props {
+		channel: { channelId: number; username: string | null; avatar: string | null };
+		name: string;
 		incoming: Link[];
 		outgoing: Link[];
-		/** Every edge's sum and the number of channels per direction. */
-		totals?: { incoming: number; outgoing: number; citingChannels: number; citedChannels: number };
-		/** The channel in the middle of the map. */
-		channel?: {
-			channelId: number;
-			name: string;
-			username: string | null;
-			avatar: string | null;
-		} | null;
+		/** Over every link, not only the ones listed. */
+		totals: {
+			incoming: number;
+			outgoing: number;
+			citingChannels: number;
+			citedChannels: number;
+			mutual: number;
+		};
 	}
-
-	let { incoming, outgoing, totals, channel = null }: Props = $props();
+	let { channel, name, incoming, outgoing, totals }: Props = $props();
 
 	const locale = $derived(localeState.value);
-	// One scale for both sides, so a bar's length means the same everywhere.
-	const max = $derived(
-		Math.max(1, ...incoming.map((l) => l.citations), ...outgoing.map((l) => l.citations))
-	);
-	const sums = $derived({
-		incoming: totals?.incoming ?? incoming.reduce((n, l) => n + l.citations, 0),
-		outgoing: totals?.outgoing ?? outgoing.reduce((n, l) => n + l.citations, 0)
-	});
-	const columns = $derived([
+	type Side = 'in' | 'out';
+	let side = $state<Side | null>(null);
+	/** The side a narrow screen shows. */
+	const open = $derived(side ?? (incoming.length || !outgoing.length ? 'in' : 'out'));
+
+	const sides = $derived([
 		{
-			key: 'in' as const,
+			id: 'in' as const,
 			title: m.nmCitedBy(),
 			empty: m.nmCitedByEmpty(),
 			links: incoming,
-			icon: IconArrowDownLeft,
-			tone: 'text-info',
-			bar: 'bg-info/25',
-			edge: 'var(--color-info)'
+			channels: totals.citingChannels,
+			sum: totals.incoming,
+			icon: IconArrowDownLeft
 		},
 		{
-			key: 'out' as const,
+			id: 'out' as const,
 			title: m.nmCites(),
 			empty: m.nmCitesEmpty(),
 			links: outgoing,
-			icon: IconArrowUpRight,
-			tone: 'text-warning',
-			bar: 'bg-warning/25',
-			edge: 'var(--color-warning)'
+			channels: totals.citedChannels,
+			sum: totals.outgoing,
+			icon: IconArrowUpRight
 		}
 	]);
+	// One scale for both sides, so a width means the same everywhere.
+	const most = $derived(Math.max(1, ...[...incoming, ...outgoing].map((link) => link.citations)));
 
-	let expanded = $state(false);
-	let dialog = $state<HTMLDialogElement>();
-	let mapEl = $state<HTMLElement>();
-	let hovered = $state<string | null>(null);
-
-	interface Edge {
-		key: string;
-		side: 'in' | 'out';
-		count: number;
-		d: string;
-	}
-	let edges = $state<Edge[]>([]);
-
-	$effect.pre(() => {
-		if (!dialog) return;
-		if (expanded && !dialog.open) {
-			hovered = null;
-			dialog.showModal();
-		} else if (!expanded && dialog.open) {
-			dialog.close();
-		}
+	/** A channel that nearly all citations come from says more than their number. */
+	const main = $derived.by(() => {
+		const first = incoming[0];
+		if (!first || totals.citingChannels < 2) return null;
+		const percent = Math.round((first.citations / totals.incoming) * 100);
+		return percent >= 40 ? { name: first.name, percent } : null;
 	});
 
-	/** Edge paths from the rows' real positions to the hub's centre. */
-	function measure() {
-		const host = mapEl;
-		const hub = host?.querySelector<HTMLElement>('[data-hub]');
-		if (!host || !hub) return;
+	let map = $state<HTMLElement>();
+	let hot = $state<string | null>(null);
+	let wires = $state<{ id: string; side: Side; count: number; d: string }[]>([]);
+
+	/** The wires follow the rows as they were laid out. */
+	function measure(host: HTMLElement) {
+		const hub = host.querySelector<HTMLElement>('[data-hub]')?.getBoundingClientRect();
 		const box = host.getBoundingClientRect();
-		const hubBox = hub.getBoundingClientRect();
-		if (box.width === 0) return;
-		const hx = hubBox.left + hubBox.width / 2 - box.left;
-		const hy = hubBox.top + hubBox.height / 2 - box.top;
-		const next: Edge[] = [];
-		for (const side of ['in', 'out'] as const) {
-			host.querySelectorAll<HTMLElement>(`[data-node="${side}"]`).forEach((node, index) => {
-				const b = node.getBoundingClientRect();
-				const x = (side === 'in' ? b.right : b.left) - box.left;
-				const y = b.top + b.height / 2 - box.top;
-				const control = (x + hx) / 2;
-				next.push({
-					key: `${side}-${index}`,
-					side,
-					count: Number(node.dataset.count ?? 1),
-					d: `M ${x} ${y} C ${control} ${y} ${control} ${hy} ${hx} ${hy}`
-				});
+		if (!hub || !box.width) return;
+		const next: typeof wires = [];
+		for (const row of host.querySelectorAll<HTMLElement>('[data-wire]')) {
+			const place = row.getBoundingClientRect();
+			// Hidden, or all on top of each other: nothing to connect.
+			if (!place.width || place.right > hub.left === place.left < hub.right) continue;
+			const id = row.dataset.wire ?? '';
+			const from = id.startsWith('in');
+			const x = (from ? place.right : place.left) - box.left;
+			const y = place.top + place.height / 2 - box.top;
+			const hx = (from ? hub.left : hub.right) - box.left;
+			const hy = hub.top + hub.height / 2 - box.top;
+			const bend = (x + hx) / 2;
+			next.push({
+				id,
+				side: from ? 'in' : 'out',
+				count: Number(row.dataset.count),
+				// Drawn the way the citation runs, so the dashes travel with it.
+				d: from
+					? `M${x},${y} C${bend},${y} ${bend},${hy} ${hx},${hy}`
+					: `M${hx},${hy} C${bend},${hy} ${bend},${y} ${x},${y}`
 			});
 		}
-		edges = next;
+		wires = next;
 	}
-
 	$effect(() => {
-		// Re-measure when the map opens, its data changes or it is resized.
-		void expanded;
+		const host = map;
+		if (!host) return;
 		void incoming;
 		void outgoing;
-		if (!expanded || !mapEl) {
-			edges = [];
-			return;
-		}
-		const observer = new ResizeObserver(() => measure());
-		observer.observe(mapEl);
-		const frame = requestAnimationFrame(measure);
-		return () => {
-			observer.disconnect();
-			cancelAnimationFrame(frame);
-		};
+		const observer = new ResizeObserver(() => measure(host));
+		observer.observe(host);
+		return () => observer.disconnect();
 	});
+	const thick = (count: number) => 1.5 + 5.5 * Math.sqrt(count / most);
 
-	const edgeWidth = (count: number) => 1.25 + 5 * Math.sqrt(count / max);
-	const edgeOpacity = (key: string) => (hovered == null ? 0.55 : hovered === key ? 1 : 0.12);
-	const share = (citations: number) =>
-		Math.round((citations / Math.max(1, sums.incoming + sums.outgoing)) * 100);
+	const network = $derived(
+		`/newsmix/network?channel=${channel.username ? `@${channel.username}` : channel.channelId}`
+	);
 </script>
 
-<div class="space-y-3">
-	<div class="flex flex-wrap items-center gap-2">
-		<span class="badge gap-1 border-info/30 bg-info/10 badge-sm text-info">
-			<IconArrowDownLeft class="size-3" aria-hidden="true" />
-			{full(sums.incoming, locale)}
-		</span>
-		<span class="badge gap-1 border-warning/30 bg-warning/10 badge-sm text-warning">
-			<IconArrowUpRight class="size-3" aria-hidden="true" />
-			{full(sums.outgoing, locale)}
-		</span>
-		<button
-			type="button"
-			class="btn ml-auto gap-1.5 btn-ghost btn-sm"
-			onclick={() => (expanded = true)}
-		>
-			<IconMaximize class="size-3.5" aria-hidden="true" />
-			{m.nmCitationFullscreen()}
-		</button>
+<section class="nm-panel flow" aria-labelledby="nm-citations">
+	<div class="nm-panel-head">
+		<h2 id="nm-citations">{m.nmCitationsTitle()}</h2>
+		<a class="nm-pill is-small" href={network}>
+			<IconNetwork class="size-4" aria-hidden="true" />{m.nmFlowNetwork()}
+		</a>
+	</div>
+	<p class="nm-panel-note">{m.nmCitationsText()}</p>
+
+	{#if totals.incoming + totals.outgoing > 0}
+		<div class="balance" aria-hidden="true">
+			{#each sides as part (part.id)}
+				{#if part.sum}<span class={[part.id]} style:flex-grow={part.sum}></span>{/if}
+			{/each}
+		</div>
+		<ul class="said">
+			<li>
+				<i class="in" aria-hidden="true"></i>
+				{m.nmFlowIn({
+					count: full(totals.incoming, locale),
+					channels: full(totals.citingChannels, locale)
+				})}
+			</li>
+			<li>
+				<i class="out" aria-hidden="true"></i>
+				{m.nmFlowOut({
+					count: full(totals.outgoing, locale),
+					channels: full(totals.citedChannels, locale)
+				})}
+			</li>
+			{#if totals.mutual}
+				<li>
+					<IconBoth class="size-3.5" aria-hidden="true" />
+					{m.nmFlowMutual({ count: full(totals.mutual, locale) })}
+				</li>
+			{/if}
+		</ul>
+		{#if main}<p class="main">{m.nmFlowMain(main)}</p>{/if}
+	{/if}
+
+	<div class="switch-side">
+		<FilterChips
+			label={m.nmCitationsTitle()}
+			options={sides.map(({ id, title, channels }) => ({ id, label: title, count: channels }))}
+			small
+			bind:value={() => open, (value) => (side = value)}
+		/>
 	</div>
 
-	<div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-		{#each columns as column (column.key)}
-			{const Icon = $derived(column.icon)}
-			<div class="min-w-0">
-				<h3 class="mb-2 flex items-center gap-1.5 text-sm font-semibold">
-					<Icon class="size-4 {column.tone}" aria-hidden="true" />
-					{column.title}
-				</h3>
-				{#if column.links.length}
-					<ol class="space-y-1">
-						{#each column.links as entry (entry.channelId)}
+	<div class="map" bind:this={map}>
+		<svg aria-hidden="true">
+			{#each wires as wire (wire.id)}
+				<path
+					class={[wire.side, hot && (hot === wire.id ? 'is-hot' : 'is-cold')]}
+					d={wire.d}
+					stroke-width={thick(wire.count)}
+				/>
+			{/each}
+		</svg>
+		{#each sides as part (part.id)}
+			{const Icon = $derived(part.icon)}
+			<div class={['side', part.id, open !== part.id && 'is-other']}>
+				<h3><Icon class="size-4" aria-hidden="true" />{part.title}</h3>
+				{#if part.links.length}
+					<ol>
+						{#each part.links as link (link.channelId)}
+							{const id = $derived(`${part.id}-${link.channelId}`)}
 							<li>
 								<a
-									href="/newsmix/channel/{entry.channelId}"
-									class="relative flex items-center gap-2 overflow-hidden rounded-field px-2 py-1.5 text-sm transition-colors hover:bg-base-300/50"
-								>
-									<span
-										class="absolute inset-y-0 left-0 rounded-field {column.bar}"
-										style:width="{(entry.citations / max) * 100}%"
-										aria-hidden="true"
-									></span>
-									<span class="relative"
-										><ChannelAvatar
-											name={entry.name}
-											username={entry.username}
-											avatarUrl={entry.avatar}
-											size="xs"
-										/></span
-									>
-									<span class="relative min-w-0 flex-1 truncate">{entry.name}</span>
-									<span class="relative shrink-0 font-mono text-xs tabular-nums opacity-70">
-										{full(entry.citations, locale)}
-									</span>
-								</a>
-							</li>
-						{/each}
-					</ol>
-				{:else}
-					<p
-						class="rounded-field border border-dashed border-base-300 px-3 py-4 text-sm opacity-60"
-					>
-						{column.empty}
-					</p>
-				{/if}
-			</div>
-		{/each}
-	</div>
-</div>
-
-<dialog
-	bind:this={dialog}
-	class="citation-dialog"
-	aria-labelledby="citation-map-title"
-	oncancel={(event) => {
-		event.preventDefault();
-		expanded = false;
-	}}
-	onclick={(event) => {
-		if (event.target === dialog) expanded = false;
-	}}
->
-	<div class="flex h-dvh w-full flex-col bg-base-100 text-base-content">
-		<header
-			class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-base-300 px-4 py-3 sm:px-6"
-		>
-			<h2 id="citation-map-title" class="text-lg font-extrabold sm:text-xl">
-				{m.nmCitationMap()}
-			</h2>
-			<span class="badge gap-1 border-info/30 bg-info/10 badge-sm text-info">
-				<IconArrowDownLeft class="size-3" aria-hidden="true" />
-				{full(sums.incoming, locale)}
-			</span>
-			<span class="badge gap-1 border-warning/30 bg-warning/10 badge-sm text-warning">
-				<IconArrowUpRight class="size-3" aria-hidden="true" />
-				{full(sums.outgoing, locale)}
-			</span>
-			<button
-				type="button"
-				class="btn ml-auto btn-circle btn-ghost btn-sm"
-				aria-label={m.nmCitationClose()}
-				onclick={() => (expanded = false)}
-			>
-				<IconX class="size-4" aria-hidden="true" />
-			</button>
-		</header>
-
-		<div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-8">
-			<div
-				bind:this={mapEl}
-				class="citation-stage relative mx-auto grid min-h-full max-w-6xl grid-cols-[minmax(0,1fr)] content-center items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
-			>
-				<svg
-					class="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
-					aria-hidden="true"
-				>
-					{#each edges as edge (edge.key)}
-						<path
-							d={edge.d}
-							fill="none"
-							stroke={edge.side === 'in' ? 'var(--color-info)' : 'var(--color-warning)'}
-							stroke-width={edgeWidth(edge.count)}
-							stroke-opacity={edgeOpacity(edge.key)}
-							stroke-linecap="round"
-							class="transition-[stroke-opacity] duration-150"
-						/>
-					{/each}
-				</svg>
-
-				{#each columns as column (column.key)}
-					{const Icon = $derived(column.icon)}
-					<ol
-						class="relative z-10 flex min-w-0 flex-col gap-1.5 {column.key === 'in'
-							? 'md:order-1'
-							: 'md:order-3'}"
-						aria-label={column.title}
-					>
-						<li
-							class="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase opacity-60"
-						>
-							<Icon class="size-3.5 {column.tone}" aria-hidden="true" />
-							{column.title}
-						</li>
-						{#each column.links as entry, index (entry.channelId)}
-							<li
-								data-node={column.key}
-								data-count={entry.citations}
-								class="rounded-field transition-opacity duration-150"
-								class:opacity-40={hovered != null && hovered !== `${column.key}-${index}`}
-								onpointerenter={() => (hovered = `${column.key}-${index}`)}
-								onpointerleave={() => (hovered = null)}
-							>
-								<a
-									href="/newsmix/channel/{entry.channelId}"
-									class="flex min-w-0 items-center gap-2.5 rounded-field border border-base-300 bg-base-100 px-2.5 py-2 transition-colors hover:border-primary/50 hover:bg-base-200"
+									href="/newsmix/channel/{link.channelId}"
+									data-wire={id}
+									data-count={link.citations}
+									class={[hot && hot !== id && 'is-cold']}
+									onpointerenter={() => (hot = id)}
+									onpointerleave={() => (hot = null)}
+									onfocus={() => (hot = id)}
+									onblur={() => (hot = null)}
 								>
 									<ChannelAvatar
-										name={entry.name}
-										username={entry.username}
-										avatarUrl={entry.avatar}
-										size="sm"
+										name={link.name}
+										username={link.username}
+										avatarUrl={link.avatar}
+										size="xs"
 									/>
-									<span class="min-w-0 flex-1">
-										<span class="block truncate text-sm font-semibold">{entry.name}</span>
-										<span class="block text-[0.7rem] opacity-60">
-											{share(entry.citations)}% · {full(entry.citations, locale)}
-										</span>
-									</span>
+									<span class="name">{link.name}</span>
+									{#if link.mutual}
+										<IconBoth class="size-3.5 shrink-0" aria-hidden="true" />
+										<span class="sr-only">{m.nmFlowEach()}</span>
+									{/if}
+									<b>{full(link.citations, locale)}</b>
+									<i style:width="{(link.citations / most) * 100}%" aria-hidden="true"></i>
 								</a>
-							</li>
-						{:else}
-							<li
-								class="rounded-field border border-dashed border-base-300 px-3 py-4 text-sm opacity-60"
-							>
-								{column.empty}
 							</li>
 						{/each}
 					</ol>
-
-					{#if column.key === 'in'}
-						<div
-							data-hub
-							class="relative z-10 flex flex-col items-center justify-center gap-2 py-4 md:order-2"
-						>
-							<div class="relative">
-								<span
-									class="absolute inset-0 -z-10 animate-ping rounded-full bg-primary/20 motion-reduce:animate-none"
-								></span>
-								<ChannelAvatar
-									name={channel?.name ?? '?'}
-									username={channel?.username ?? null}
-									avatarUrl={channel?.avatar ?? null}
-									size="xl"
-								/>
-							</div>
-							<div class="max-w-40 text-center">
-								<p class="truncate text-sm font-extrabold">{channel?.name ?? ''}</p>
-								{#if channel?.username}
-									<p class="truncate text-xs opacity-60">@{channel.username}</p>
-								{/if}
-							</div>
-						</div>
+					{#if part.channels > part.links.length}
+						<a class="more" href={network}>
+							{m.nmFlowMore({ count: full(part.channels - part.links.length, locale) })}
+						</a>
 					{/if}
-				{/each}
+				{:else}
+					<p class="none">{part.empty}</p>
+				{/if}
 			</div>
-		</div>
+			{#if part.id === 'in'}
+				<div class="hub">
+					<span data-hub>
+						<ChannelAvatar
+							{name}
+							username={channel.username}
+							avatarUrl={channel.avatar}
+							size="lg"
+						/>
+					</span>
+					<b>{name}</b>
+				</div>
+			{/if}
+		{/each}
 	</div>
-</dialog>
+</section>
 
 <style>
-	.citation-dialog {
-		position: fixed;
+	.flow {
+		container-type: inline-size;
+	}
+	.balance {
+		display: flex;
+		height: 0.7rem;
+		gap: 2px;
+		margin-top: 0.9rem;
+		overflow: hidden;
+		border-radius: 999px;
+	}
+	.balance span {
+		min-width: 4px;
+		flex-basis: 0;
+	}
+	.balance .in,
+	.said .in {
+		background: var(--nm-in);
+	}
+	.balance .out,
+	.said .out {
+		background: var(--nm-out);
+	}
+	.said {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.15rem 1.25rem;
+		margin-top: 0.5rem;
+		font-size: 0.875rem;
+	}
+	.said li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+	.said i {
+		width: 0.7rem;
+		height: 0.7rem;
+		flex: none;
+		border-radius: 0.2rem;
+	}
+	.main {
+		margin-top: 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--strong);
+	}
+	.switch-side {
+		margin-top: 0.8rem;
+	}
+	.map {
+		position: relative;
+		margin-top: 0.7rem;
+	}
+	.map > svg {
+		position: absolute;
 		inset: 0;
+		display: none;
 		width: 100%;
 		height: 100%;
-		max-width: 100%;
-		max-height: 100%;
-		margin: 0;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: inherit;
+		overflow: visible;
+		pointer-events: none;
 	}
-	.citation-dialog::backdrop {
-		background: rgb(0 0 0 / 0.7);
+	path {
+		fill: none;
+		stroke: var(--nm-in);
+		stroke-linecap: round;
+		stroke-dasharray: 9 8;
+		stroke-opacity: 0.5;
+		transition: stroke-opacity 150ms ease;
+	}
+	path.out {
+		stroke: var(--nm-out);
+	}
+	path.is-hot {
+		stroke-opacity: 1;
+	}
+	path.is-cold {
+		stroke-opacity: 0.12;
+	}
+	.side {
+		position: relative;
+		min-width: 0;
+	}
+	.side.is-other,
+	.side h3,
+	.hub {
+		display: none;
+	}
+	h3 {
+		align-items: center;
+		gap: 0.4rem;
+		margin-bottom: 0.4rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.in h3 :global(svg) {
+		color: var(--nm-in);
+	}
+	.out h3 :global(svg) {
+		color: var(--nm-out);
+	}
+	ol {
+		display: grid;
+		gap: 0.3rem;
+	}
+	.side ol a {
+		position: relative;
+		display: flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.6rem;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 0.8rem;
+		background: var(--card);
+		padding-inline: 0.55rem 0.8rem;
+		font-size: 0.9rem;
+		color: var(--muted);
+		transition:
+			opacity 150ms ease,
+			border-color 150ms ease;
+	}
+	.side ol a:hover {
+		border-color: var(--accent);
+	}
+	.side ol a.is-cold {
+		opacity: 0.45;
+	}
+	.name {
+		min-width: 0;
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-weight: 600;
+		color: var(--strong);
+	}
+	.side b {
+		font-variant-numeric: tabular-nums;
+		color: var(--strong);
+	}
+	.side ol i {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		height: 0.18rem;
+		background: var(--nm-in);
+	}
+	.side.out ol i {
+		background: var(--nm-out);
+	}
+	.more {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.none {
+		border: 1px dashed var(--line);
+		border-radius: 0.8rem;
+		background: var(--card);
+		padding: 1rem;
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	@container (width >= 44rem) {
+		.switch-side {
+			display: none;
+		}
+		.map {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(9rem, 13rem) minmax(0, 1fr);
+			align-items: center;
+			margin-top: 1.1rem;
+		}
+		.map > svg,
+		.side.is-other {
+			display: block;
+		}
+		.side h3 {
+			display: flex;
+		}
+		.hub {
+			position: relative;
+			display: grid;
+			justify-items: center;
+			gap: 0.4rem;
+			text-align: center;
+		}
+		.hub > span {
+			border-radius: 999px;
+			box-shadow: 0 0 0 5px var(--card);
+		}
+		.hub b {
+			max-width: 9rem;
+			border-radius: 0.5rem;
+			background: var(--card);
+			padding-inline: 0.3rem;
+			overflow-wrap: anywhere;
+			font-size: 0.875rem;
+			line-height: 1.25;
+			color: var(--strong);
+		}
+	}
+	/* The dashes travel for a while, then the picture rests. A look at one wire wakes it. */
+	@media (prefers-reduced-motion: no-preference) {
+		path {
+			animation: travel 0.8s linear 8;
+		}
+		path.is-hot {
+			animation: hurry 0.6s linear infinite;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		path,
+		.side ol a {
+			transition: none;
+		}
+	}
+	@keyframes travel {
+		from {
+			stroke-dashoffset: 17;
+		}
+	}
+	@keyframes hurry {
+		from {
+			stroke-dashoffset: 17;
+		}
 	}
 </style>
