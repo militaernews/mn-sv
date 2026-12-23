@@ -9,6 +9,8 @@
 		text?: string;
 		/** A quieter second value, e.g. the share. */
 		note?: string;
+		/** A few words beside the name. */
+		hint?: string;
 		href?: string;
 	}
 </script>
@@ -45,6 +47,9 @@
 				{:else}
 					<span class={['name', mono && 'font-mono text-xs']}>{item.label}</span>
 				{/if}
+				{#if item.hint}
+					<span class="shrink-0 text-xs text-[var(--muted)]">{item.hint}</span>
+				{/if}
 				{#if item.code && item.code !== item.label}
 					<code class="truncate text-[0.7rem] text-[var(--muted)]">{item.code}</code>
 				{/if}
@@ -54,7 +59,9 @@
 					{item.text ?? full(item.value, localeState.value)}
 				</span>
 				{#if item.note}
-					<span class="w-10 shrink-0 text-right text-xs text-[var(--muted)] tabular-nums">
+					<span
+						class="min-w-10 shrink-0 text-right text-xs whitespace-nowrap text-[var(--muted)] tabular-nums"
+					>
 						{item.note}
 					</span>
 				{/if}
@@ -81,8 +88,27 @@
 		overflow-wrap: anywhere;
 		color: var(--ink);
 	}
+	li {
+		position: relative;
+	}
 	a.name {
 		color: var(--accent);
+	}
+	/* The whole row opens the link: 44 px for a finger. */
+	a.name::after {
+		content: '';
+		position: absolute;
+		inset: -0.35rem -0.25rem;
+		border-radius: 0.5rem;
+	}
+	a.name:focus-visible {
+		outline: none;
+	}
+	a.name:focus-visible::after {
+		outline: 2px solid var(--accent);
+	}
+	li:has(a.name:hover) .track > span {
+		filter: brightness(1.12);
 	}
 	a.name:hover {
 		text-decoration: underline;

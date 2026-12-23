@@ -37,10 +37,70 @@ export function periodBefore(current: Period, both: Period, days: number): Perio
 	};
 }
 
+/** Active users per day, on average, counted as in the period before. */
+export const perDay = (series: readonly { users: number }[]): number =>
+	series.length ? series.reduce((sum, { users }) => sum + users, 0) / series.length : 0;
+
 /** Change in percent, or null when there was nothing before to compare with. */
 export function change(now: number, before: number | null | undefined): number | null {
 	if (!before) return null;
 	return Math.round(((now - before) / before) * 100);
+}
+
+/** The first day the figures reach back to, where the backend's limit cut the older ones off. */
+export function cutAt({ total, series }: Pick<Period, 'total' | 'series'>): string | null {
+	if (total < EVENT_CAP) return null;
+	return series.find(({ count }) => count > 0)?.date ?? null;
+}
+
+export interface KindRow {
+	kind: string;
+	count: number;
+	/** Percent more or less than in the period before; null when that is not known. */
+	change: number | null;
+	/** It did not occur in the period before. */
+	fresh: boolean;
+}
+
+/** How often each kind of event occurred, the most frequent first. One that has stopped stays
+ *  in the list with zero: that is the change somebody has to see. */
+export function kindRows({
+	byKind,
+	mcp,
+	before
+}: {
+	byKind: readonly [string, number][];
+	mcp: { calls: number; exports: number };
+	before: PeriodBefore | null;
+}): KindRow[] {
+	const counts = new Map(byKind);
+	const had = before?.byKind ?? {};
+	for (const kind of Object.keys(had)) if (!counts.has(kind)) counts.set(kind, 0);
+	const rows = [...counts].map(([kind, count]) => ({
+		kind,
+		count,
+		change: change(count, had[kind]),
+		fresh: before !== null && !had[kind]
+	}));
+	// Beside the MCP server its own counters know more than the events, but not since when.
+	for (const [kind, count] of [
+		['mcp_call', mcp.calls],
+		['mcp_export', mcp.exports]
+	] as const) {
+		if (count <= (counts.get(kind) ?? 0)) continue;
+		const row = { kind, count, change: null, fresh: false };
+		const index = rows.findIndex((one) => one.kind === kind);
+		if (index < 0) rows.push(row);
+		else rows[index] = row;
+	}
+	return rows.sort((a, b) => b.count - a.count || (a.kind < b.kind ? -1 : 1));
+}
+
+/** A part of the whole in percent; a small one never reads as nothing. */
+export function shareText(part: number, whole: number, locale: string): string {
+	const share = whole ? part / whole : 0;
+	const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+	return share > 0 && share < 0.01 ? `<${percent.format(0.01)}` : percent.format(share);
 }
 
 /** Mean per day over the days that are over: today would pull it down all morning. */

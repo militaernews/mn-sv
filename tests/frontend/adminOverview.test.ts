@@ -6,8 +6,13 @@ import { failureCause } from '../../frontend/src/lib/admin/failure.js';
 import {
 	axisTop,
 	change,
+	cutAt,
+	EVENT_CAP,
+	kindRows,
 	meanOfWholeDays,
-	periodBefore
+	perDay,
+	periodBefore,
+	shareText
 } from '../../frontend/src/lib/admin/usage.js';
 import { median, remember, stateChanges } from '../../frontend/src/lib/admin/visit.js';
 
@@ -265,5 +270,62 @@ describe('the checks of a visit', () => {
 		];
 		// A service that was not there before is not news.
 		expect(stateChanges(before, after, 5)).toEqual([{ at: 5, name: 'data', ok: false }]);
+	});
+});
+
+describe('the usage of a period', () => {
+	const day = (date: string, count: number, users = 0) => ({ date, count, users });
+
+	test('figures that reached the limit say how far back they go', () => {
+		const series = [day('2026-12-01', 0), day('2026-12-02', 40), day('2026-12-03', 90)];
+		expect(cutAt({ total: 130, series })).toBeNull();
+		expect(cutAt({ total: EVENT_CAP, series })).toBe('2026-12-02');
+	});
+
+	test('kinds are compared with the period before, and one that stopped stays visible', () => {
+		const rows = kindRows({
+			byKind: [
+				['login', 12],
+				['app_open', 30],
+				['gift_redeem', 2]
+			],
+			mcp: { calls: 0, exports: 0 },
+			before: { events: 40, usersPerDay: 3, byKind: { app_open: 20, login: 15, pass_purchase: 4 } }
+		});
+		expect(rows).toEqual([
+			{ kind: 'app_open', count: 30, change: 50, fresh: false },
+			{ kind: 'login', count: 12, change: -20, fresh: false },
+			{ kind: 'gift_redeem', count: 2, change: null, fresh: true },
+			{ kind: 'pass_purchase', count: 0, change: -100, fresh: false }
+		]);
+	});
+
+	test('without a fair comparison nothing is called new', () => {
+		const rows = kindRows({
+			byKind: [['login', 3]],
+			mcp: { calls: 0, exports: 0 },
+			before: null
+		});
+		expect(rows).toEqual([{ kind: 'login', count: 3, change: null, fresh: false }]);
+	});
+
+	test('the counters of the MCP server count where they know more', () => {
+		const rows = kindRows({
+			byKind: [['mcp_call', 5]],
+			mcp: { calls: 9, exports: 2 },
+			before: { events: 4, usersPerDay: 1, byKind: { mcp_call: 4 } }
+		});
+		expect(rows).toEqual([
+			{ kind: 'mcp_call', count: 9, change: null, fresh: false },
+			{ kind: 'mcp_export', count: 2, change: null, fresh: false }
+		]);
+	});
+
+	test('users per day and shares', () => {
+		expect(perDay([day('a', 9, 2), day('b', 1, 5)])).toBe(3.5);
+		expect(perDay([])).toBe(0);
+		expect(shareText(1, 4, 'en')).toBe('25%');
+		expect(shareText(1, 1000, 'en')).toBe('<1%');
+		expect(shareText(0, 0, 'en')).toBe('0%');
 	});
 });

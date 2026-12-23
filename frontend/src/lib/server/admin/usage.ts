@@ -17,5 +17,13 @@ export async function readUsagePeriod(days: number): Promise<UsagePeriod> {
 		readAdminTelemetry(days, { strict: true }),
 		days * 2 <= LONGEST ? fetchTelemetry(days * 2).catch(() => null) : null
 	]);
-	return { ...current, before: both && periodBefore(current, both, days) };
+	return {
+		...current,
+		// Older events were stored in seconds.
+		recent: current.recent.map((event) => ({
+			...event,
+			at: event.at > 1_000_000_000_000 ? event.at : event.at * 1000
+		})),
+		before: both && periodBefore(current, both, days)
+	};
 }

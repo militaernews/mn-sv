@@ -1,7 +1,9 @@
-/** What somebody did, day by day. */
+/** What people did, day by day. */
 
 export interface PersonEvent {
 	at: number;
+	/** Whose event it is, where a list holds more than one person; 0 = not signed in. */
+	uid?: number;
 	role: string;
 	kind: string;
 	target: string;
@@ -18,6 +20,34 @@ export const withRoleChanges = (events: readonly PersonEvent[]): HistoryEvent[] 
 		const before = events[index + 1];
 		return { ...event, newRole: before && before.role !== event.role ? event.role : null };
 	});
+
+/** The same event several times in a row, told once. */
+export interface Repeated {
+	/** How often. */
+	times: number;
+	/** When it was the first time; `at` is the last. */
+	since: number;
+}
+
+/** Folds repetitions, so that somebody who opens a page ten times takes one line. The newest
+ *  event comes first. */
+export function foldRepeats<T extends PersonEvent>(events: readonly T[]): (T & Repeated)[] {
+	const rows: (T & Repeated)[] = [];
+	const same = (a: T, b: T) =>
+		a.kind === b.kind &&
+		a.target === b.target &&
+		a.uid === b.uid &&
+		a.role === b.role &&
+		eventDetail(a) === eventDetail(b);
+	for (const event of events) {
+		const last = rows.at(-1);
+		if (last && same(last, event)) {
+			last.times += 1;
+			last.since = event.at;
+		} else rows.push({ ...event, times: 1, since: event.at });
+	}
+	return rows;
+}
 
 const two = (value: number) => String(value).padStart(2, '0');
 /** The day of an event as `2026-12-23`, in UTC or on the clock of the device. */

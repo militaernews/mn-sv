@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { byDay, dayOf, eventDetail, tally, withRoleChanges } from '#lib/admin/history.js';
-import { eventTarget } from '#lib/admin/labels.js';
+import {
+	byDay,
+	dayOf,
+	eventDetail,
+	foldRepeats,
+	tally,
+	withRoleChanges
+} from '#lib/admin/history.js';
+import { eventTarget, placeOf, targetName } from '#lib/admin/labels.js';
 import { benefits, passLine, type Gift, type Pass } from '#lib/admin/passes.js';
 import { grantFields } from '#lib/admin/roles.js';
 
@@ -193,5 +200,55 @@ describe('role form', () => {
 		expect(grantFields('tg:42')).toEqual({ provider: 'telegram', value: '42' });
 		expect(grantFields('google:990000')).toBeNull();
 		expect(grantFields('tg:')).toBeNull();
+	});
+});
+
+describe('a list with the events of many people', () => {
+	const event = (minute: number, change: Record<string, unknown> = {}) => ({
+		at: Date.UTC(2026, 11, 23, 5, minute),
+		uid: 7,
+		role: 'pro',
+		kind: 'app_open',
+		target: '/viz',
+		detail: {},
+		...change
+	});
+
+	test('the same event several times in a row takes one line', () => {
+		const rows = foldRepeats([
+			event(9),
+			event(8),
+			event(5),
+			event(4, { target: '/geo' }),
+			event(3)
+		]);
+		expect(rows.map(({ target, times }) => [target, times])).toEqual([
+			['/viz', 3],
+			['/geo', 1],
+			['/viz', 1]
+		]);
+		// The line stands at the last time and knows the first one.
+		expect(rows[0]).toMatchObject({ at: event(9).at, since: event(5).at });
+	});
+
+	test('another person, role or detail is another event', () => {
+		expect(
+			foldRepeats([
+				event(9),
+				event(8, { uid: 8 }),
+				event(7, { uid: 8, role: 'max' }),
+				event(6, { uid: 8, role: 'max', detail: { days: 3 } })
+			])
+		).toHaveLength(4);
+	});
+
+	test('a page has its name, one below it both, and only the page can be opened', () => {
+		expect(placeOf('/newsmix')).toEqual({ text: 'Newsmix', href: '/newsmix' });
+		expect(targetName('/newsmix/channel/42')).toBe('Newsmix · channel/42');
+		expect(placeOf('/newsmix/channel/42').href).toBeUndefined();
+		expect(targetName('/nowhere/at/all')).toBe('/nowhere/at/all');
+		expect(targetName('SUMMER-1')).toBe('SUMMER-1');
+		expect(placeOf('telegram').text).toContain('Telegram');
+		expect(placeOf('pro')).toEqual({ text: 'Pro' });
 	});
 });

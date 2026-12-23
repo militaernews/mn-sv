@@ -45,15 +45,37 @@ const EVENTS: Record<string, () => string> = {
 
 export const eventName = (kind: string) => EVENTS[kind]?.() ?? kind;
 
-/** The page an event points to by its name ("Newsmix"), anything else as it is. */
-export function targetName(target: string): string {
-	const path = target.startsWith('/') ? target : `/${target}`;
+/** The name of a tool or page of this site, if it is one. */
+function pageName(path: string): string | undefined {
 	const tool = PROJECTS.find(({ href }) => href === path);
 	return (
 		tool?.text[getLocale() === 'de' ? 'de' : 'en'].name ??
-		SITE_PAGES.find(({ href }) => href === path)?.label() ??
-		target
+		SITE_PAGES.find(({ href }) => href === path)?.label()
 	);
+}
+
+/** The page an event points to by its name ("Newsmix"), one below it by both ("Newsmix ·
+ *  channel/42"), anything else as it is. */
+export function targetName(target: string): string {
+	const name = pageName(target.startsWith('/') ? target : `/${target}`);
+	if (name || !target.startsWith('/')) return name ?? target;
+	const parts = target.slice(1).split('/');
+	for (let known = parts.length - 1; known > 0; known--) {
+		const above = pageName(`/${parts.slice(0, known).join('/')}`);
+		if (above) return `${above} · ${parts.slice(known).join('/')}`;
+	}
+	return target;
+}
+
+/** What a target means where its event is not known: a page, a plan or a way to sign in. */
+export function placeOf(target: string): { text: string; href?: string } {
+	if (Object.hasOwn(SIGN_INS, target))
+		return { text: `${m.adminEventLogin()}: ${SIGN_INS[target]}` };
+	if (target === 'pro' || target === 'max') return { text: roleLabel(target) };
+	// Only a page itself can be opened; what lies below it may be an answer for programs.
+	return pageName(target)
+		? { text: targetName(target), href: target }
+		: { text: targetName(target) };
 }
 
 /** "1 day", "7 days", "3 дні": the right form in every language. */

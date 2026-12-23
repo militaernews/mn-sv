@@ -15,11 +15,11 @@
 	import ActionNotice from '#lib/admin/ActionNotice.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
 	import BackLink from '#lib/admin/BackLink.svelte';
+	import EventHistory from '#lib/admin/EventHistory.svelte';
 	import CopyButton from '#lib/admin/CopyButton.svelte';
 	import MeterList from '#lib/admin/MeterList.svelte';
 	import PageHead from '#lib/admin/PageHead.svelte';
 	import PassLine from '#lib/admin/PassLine.svelte';
-	import PersonHistory from '#lib/admin/PersonHistory.svelte';
 	import PersonMark from '#lib/admin/PersonMark.svelte';
 	import RoleChange from '#lib/admin/RoleChange.svelte';
 	import SectionProblem from '#lib/admin/SectionProblem.svelte';
@@ -438,7 +438,7 @@
 				{#if user.history.length === 0}
 					<p class="admin-empty">{m.adminUsersHistoryEmpty()}</p>
 				{:else}
-					<PersonHistory events={user.history} now={data.checkedAt} />
+					<EventHistory events={user.history} now={data.checkedAt} />
 				{/if}
 			{/snippet}
 		</AdminCard>

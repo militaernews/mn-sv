@@ -13,7 +13,8 @@
 		unit,
 		note,
 		today = new Date().toISOString().slice(0, 10),
-		height = 160
+		height = 160,
+		at = $bindable(null)
 	}: {
 		/** One entry per UTC day, `date` as YYYY-MM-DD. */
 		series: { date: string; count: number }[];
@@ -25,6 +26,8 @@
 		/** The running day: it is drawn as not finished and stays out of the average. */
 		today?: string;
 		height?: number;
+		/** The day somebody points at. Charts of the same days that share it move together. */
+		at?: number | null;
 	} = $props();
 
 	const locale = $derived(localeState.value);
@@ -34,7 +37,6 @@
 	const short = (date: string) => formatDate(date).slice(0, 6);
 	const tableId = $props.id();
 
-	let at = $state<number | null>(null);
 	const shown = $derived(at === null ? undefined : series[at]);
 	function point(event: PointerEvent & { currentTarget: HTMLElement }) {
 		const { left, width } = event.currentTarget.getBoundingClientRect();

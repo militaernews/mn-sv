@@ -1,224 +1,322 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { navigating, page } from '$app/state';
 	import IconChartColumn from '~icons/lucide/chart-column';
+	import IconCompass from '~icons/lucide/compass';
+	import IconInfo from '~icons/lucide/info';
 	import IconList from '~icons/lucide/list';
+	import IconMousePointerClick from '~icons/lucide/mouse-pointer-click';
+	import IconShieldCheck from '~icons/lucide/shield-check';
 	import IconUsers from '~icons/lucide/users-round';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
 	import BarChart from '#lib/admin/BarChart.svelte';
+	import EventHistory from '#lib/admin/EventHistory.svelte';
+	import MeterList from '#lib/admin/MeterList.svelte';
+	import PageHead from '#lib/admin/PageHead.svelte';
 	import Stat from '#lib/admin/Stat.svelte';
-	import { USAGE_RANGES } from '#lib/admin/section.js';
-	import { formatDate, formatDateTime } from '#lib/date.js';
+	import { eventName, placeOf } from '#lib/admin/labels.js';
+	import { roleLabel } from '#lib/admin/roles.js';
+	import { USAGE_RANGES, usageRange } from '#lib/admin/section.js';
+	import {
+		change,
+		cutAt,
+		EVENT_CAP,
+		kindRows,
+		perDay,
+		shareText,
+		type KindRow
+	} from '#lib/admin/usage.js';
+	import { formatDate } from '#lib/date.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { full } from '#lib/newsmix/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	const locale = $derived(localeState.value);
+	const tenths = (value: number) => full(Math.round(value * 10) / 10, locale);
+
+	/** The period somebody has just asked for, until its figures are here. */
+	const asked = $derived(
+		navigating.to?.url.pathname === page.url.pathname ? navigating.to.url : null
+	);
+	const range = $derived(asked ? usageRange(asked.searchParams.get('days')) : data.days);
+
+	let kind = $state(untrack(() => page.url.searchParams.get('kind') ?? 'all'));
+	const link = (days: number) =>
+		`?days=${days}${kind === 'all' ? '' : `&kind=${encodeURIComponent(kind)}`}`;
+
+	/** The day somebody points at, in both charts. */
+	let at = $state<number | null>(null);
+
+	function changed({ change, fresh }: KindRow): string | undefined {
+		if (fresh) return m.adminUsageNew();
+		if (change === null) return undefined;
+		const sign = change > 0 ? '+' : change < 0 ? '−' : '±';
+		return `${sign}${full(Math.abs(change), locale)} %`;
+	}
 </script>
 
-<SeoHead title={m.adminTelemetryTitle()} description={m.adminUsageText()} path="/admin/usage" />
+<SeoHead title={m.adminNavUsage()} description={m.adminUsageText()} path="/admin/usage" />
 
-<div class="flex flex-wrap items-end justify-between gap-3">
-	<div>
-		<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
-			{m.adminTelemetryTitle()}
-		</h1>
-		<p class="mt-1 text-sm text-[var(--muted)]">{m.adminUsageText()}</p>
-	</div>
-	<nav aria-label={m.adminUsageRange()} class="flex gap-1">
-		{#each USAGE_RANGES as days (days)}
-			<a
-				href="?days={days}"
-				class="admin-button-quiet"
-				aria-current={data.days === days ? 'true' : undefined}
-				data-sveltekit-reset="false"
-			>
-				{m.adminUsageDays({ days })}
-			</a>
-		{/each}
-	</nav>
-</div>
+<PageHead title={m.adminNavUsage()} text={m.adminUsageText()} at={data.checkedAt} />
 
-<div class="mt-5 space-y-4">
+<nav class="ranges" aria-label={m.adminUsageRange()}>
+	{#each USAGE_RANGES as days (days)}
+		<a
+			href={link(days)}
+			class="admin-button-quiet"
+			aria-current={range === days ? 'true' : undefined}
+			data-sveltekit-reset="false"
+		>
+			{m.adminUsageDays({ days })}
+		</a>
+	{/each}
+</nav>
+
+<div class={['figures', asked && 'is-waiting']} aria-busy={asked !== null}>
 	<AdminCard
-		title={m.adminTelemetryDays()}
+		title={m.adminUsageActivity()}
 		icon={IconChartColumn}
-		description={m.adminUsageDays({ days: data.days })}
-		section={data.telemetry}
+		description={data.usage.ok && data.usage.data.before
+			? m.adminUsageCompared({ days: data.days })
+			: m.adminUsageLast({ days: data.days })}
+		section={data.usage}
+		class="lg:col-span-2"
 	>
-		{#snippet children(tel)}
+		{#snippet children(usage)}
+			{const { before } = $derived(usage)}
+			{const opens = $derived(new Map(usage.byKind).get('app_open') ?? 0)}
 			{const peak = $derived(
-				tel.series.reduce((best, row) => (row.count > best.count ? row : best), {
+				usage.series.reduce((most, day) => (day.count > most.count ? day : most), {
 					date: '',
 					count: 0
 				})
 			)}
-			{const avg = $derived(tel.series.length ? tel.total / tel.series.length : 0)}
-			{const perUser = $derived(tel.uniqueUsers ? tel.total / tel.uniqueUsers : 0)}
-			<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-				<Stat label={m.adminTelemetryEvents()} value={tel.total} />
-				<Stat label={m.adminTelemetryUsers()} value={tel.uniqueUsers} />
-				<Stat label={m.adminTelemetryMcp()} value={tel.mcp.calls} />
-				<Stat label={m.adminTelemetryExports()} value={tel.mcp.exports} />
-				<Stat label={m.adminTelemetryAvgDay()} value={avg.toFixed(1)} />
+			{const cut = $derived(cutAt(usage))}
+			{const series = $derived(cut ? usage.series.filter(({ date }) => date >= cut) : usage.series)}
+			{const users = $derived(perDay(series))}
+			<!-- The first day that is left has only a part of its events. -->
+			{const complete = $derived(USAGE_RANGES.findLast((days) => days < series.length))}
+			{#if cut}
+				<p class="cut">
+					<IconInfo class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+					<span>
+						{m.adminUsageCut({ count: full(EVENT_CAP, locale), date: formatDate(cut) })}
+						{#if complete}
+							<a href={link(complete)}>{m.adminUsageComplete({ days: complete })}</a>
+						{/if}
+					</span>
+				</p>
+			{/if}
+			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+				<Stat
+					label={m.adminTelemetryEvents()}
+					value={usage.total}
+					change={change(usage.total, before?.events)}
+				/>
+				<Stat
+					label={m.adminTelemetryAppOpen()}
+					value={opens}
+					change={change(opens, before?.byKind.app_open)}
+				/>
+				<Stat label={m.adminTelemetryUsers()} value={usage.uniqueUsers} href="/admin/users" />
+				<Stat
+					label={m.adminUsageUsersPerDay()}
+					value={tenths(users)}
+					change={change(users, before?.usersPerDay)}
+				/>
+				<Stat
+					label={m.adminTelemetryPerUser()}
+					value={usage.uniqueUsers ? tenths(usage.total / usage.uniqueUsers) : null}
+				/>
 				<Stat
 					label={m.adminTelemetryPeakDay()}
-					value={peak.count}
+					value={peak.count || null}
 					hint={peak.date ? formatDate(peak.date) : undefined}
 				/>
-				<Stat label={m.adminTelemetryPerUser()} value={perUser.toFixed(1)} />
 			</div>
-			<div class="mt-5">
-				{#if tel.series.length}
-					<BarChart
-						series={tel.series}
-						label={m.adminTelemetryDays()}
-						unit={m.adminTelemetryEvents()}
-					/>
-				{:else}
-					<p class="admin-empty">{m.adminEmpty()}</p>
-				{/if}
-			</div>
-
-			<div class="mt-5">
-				{#if tel.series.length}
-					<BarChart
-						series={tel.series.map((row) => ({ date: row.date, count: row.users }))}
-						label={m.adminTelemetryUsersDay()}
-						unit={m.adminTelemetryUsers()}
-					/>
-				{:else}
-					<p class="admin-empty">{m.adminEmpty()}</p>
-				{/if}
-			</div>
-
-			<div class="mt-6 grid gap-4 sm:grid-cols-3">
-				{#each [[m.adminTelemetryByKind(), tel.byKind], [m.adminTelemetryByRole(), tel.byRole], [m.adminTelemetryByTarget(), tel.byTarget]] as const as [heading, rows] (heading)}
-					{const top = $derived(Math.max(1, ...rows.map(([, count]) => count)))}
-					<div class="min-w-0">
-						<h3 class="text-sm font-bold text-[var(--strong)]">{heading}</h3>
-						<ul class="mt-2 space-y-2 text-sm">
-							{#each rows.slice(0, 10) as [key, count] (key)}
-								{const share = $derived(
-									Math.round(
-										(count /
-											Math.max(
-												1,
-												rows.reduce((sum, [, c]) => sum + c, 0)
-											)) *
-											100
-									)
-								)}
-								<li>
-									<div class="flex justify-between gap-3">
-										<span class="truncate font-mono text-xs">{key || '—'}</span>
-										<strong class="font-mono text-xs"
-											>{count} <span class="text-[var(--muted)]">({share}%)</span></strong
-										>
-									</div>
-									<div class="admin-meter mt-1 h-1!">
-										<span style:width="{(count / top) * 100}%"></span>
-									</div>
-								</li>
-							{:else}
-								<li class="admin-empty">{m.adminEmpty()}</li>
-							{/each}
-						</ul>
-					</div>
-				{/each}
-			</div>
-		{/snippet}
-	</AdminCard>
-
-	<AdminCard
-		title={m.adminTelemetryFunnel()}
-		icon={IconChartColumn}
-		description={m.adminUsageDays({ days: data.days })}
-		section={data.telemetry}
-	>
-		{#snippet children(tel)}
-			{const count = $derived((kind: string) => tel.byKind.find(([key]) => key === kind)?.[1] ?? 0)}
-			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-				<Stat label={m.adminTelemetryLogin()} value={count('login')} />
-				<Stat label={m.adminTelemetryAppOpen()} value={count('app_open')} />
-				<Stat label={m.adminTelemetryPurchase()} value={count('pass_purchase')} />
-				<Stat label={m.adminTelemetryGift()} value={count('gift_redeem')} />
-				<Stat label={m.adminTelemetryBrand()} value={count('brand_render')} />
-				<Stat label={m.adminTelemetryMcp()} value={tel.mcp.calls} />
-			</div>
-		{/snippet}
-	</AdminCard>
-
-	<AdminCard
-		title={m.adminTelemetryByUid()}
-		icon={IconUsers}
-		description={m.adminUsageDays({ days: data.days })}
-		section={data.telemetry}
-		id="active-users"
-	>
-		{#snippet children(tel)}
-			{#if tel.byUid.length}
-				<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users must be able to scroll the table) -->
-				<div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="active-users">
-					<table class="admin-table">
-						<thead>
-							<tr>
-								<th scope="col">{m.adminTelemetryUid()}</th>
-								<th scope="col">{m.adminTelemetryRole()}</th>
-								<th scope="col">{m.adminTelemetryCount()}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each tel.byUid as row (row.uid)}
-								<tr>
-									<td class="font-mono text-xs">{row.uid}</td>
-									<td>{row.role}</td>
-									<td>{row.count}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
+			{#if usage.total}
+				<h3 class="heading">{m.adminTelemetryDays()}</h3>
+				<BarChart {series} label={m.adminTelemetryDays()} unit={m.adminTelemetryEvents()} bind:at />
+				<h3 class="heading">{m.adminTelemetryUsersDay()}</h3>
+				<BarChart
+					series={series.map(({ date, users }) => ({ date, count: users }))}
+					label={m.adminTelemetryUsersDay()}
+					unit={m.adminTelemetryUsers()}
+					height={96}
+					bind:at
+				/>
 			{:else}
-				<p class="admin-empty">{m.adminEmpty()}</p>
+				<p class="admin-empty mt-4">
+					{m.adminUsageNone()}
+					{#if data.days < 90}
+						<a class="admin-link" href={link(90)}>{m.adminUsageDays({ days: 90 })}</a>
+					{/if}
+				</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
 
-	<AdminCard
-		title={m.adminTelemetryRecent()}
-		icon={IconList}
-		section={data.telemetry}
-		id="recent-events"
-	>
-		{#snippet children(tel)}
-			{#if tel.recent.length}
-				<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users must be able to scroll the table) -->
-				<div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="recent-events">
-					<table class="admin-table">
-						<thead>
-							<tr>
-								<th scope="col">{m.adminTelemetryTime()}</th>
-								<th scope="col">{m.adminTelemetryKind()}</th>
-								<th scope="col">{m.adminTelemetryRole()}</th>
-								<th scope="col">{m.adminTelemetryTarget()}</th>
-								<th scope="col">UID</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each tel.recent as event, index (index)}
-								<tr>
-									<td class="font-mono text-xs whitespace-nowrap">{formatDateTime(event.at)}</td>
-									<td class="whitespace-nowrap">{event.kind}</td>
-									<td>{event.role}</td>
-									<td class="max-w-64 truncate" title={event.target}>{event.target || '—'}</td>
-									<td class="font-mono text-xs">{event.uid || '—'}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			{:else}
-				<p class="admin-empty">{m.adminEmpty()}</p>
-			{/if}
-		{/snippet}
-	</AdminCard>
+	{#if data.usage.ok && data.usage.data.total}
+		{const usage = $derived(data.usage.data)}
+		{const share = $derived((count: number) => shareText(count, usage.total, locale))}
+
+		<div class="column">
+			<AdminCard
+				title={m.adminTelemetryFunnel()}
+				icon={IconMousePointerClick}
+				description={usage.before ? m.adminUsageCompared({ days: data.days }) : undefined}
+			>
+				{#snippet children()}
+					<MeterList
+						show={14}
+						items={kindRows(usage).map((row) => ({
+							key: row.kind,
+							label: eventName(row.kind),
+							value: row.count,
+							note: changed(row)
+						}))}
+					/>
+				{/snippet}
+			</AdminCard>
+			<AdminCard
+				title={m.adminTelemetryByRole()}
+				icon={IconShieldCheck}
+				description={m.adminUsageShareText()}
+			>
+				{#snippet children()}
+					<MeterList
+						items={usage.byRole.map(([role, count]) => ({
+							key: role,
+							label: roleLabel(role),
+							value: count,
+							note: share(count)
+						}))}
+					/>
+				{/snippet}
+			</AdminCard>
+		</div>
+		<div class="column">
+			<AdminCard
+				title={m.adminTelemetryByTarget()}
+				icon={IconCompass}
+				description={m.adminUsageShareText()}
+			>
+				{#snippet children()}
+					<MeterList
+						items={usage.byTarget
+							.filter(([target]) => target)
+							.map(([target, count]) => {
+								const { text, href } = placeOf(target);
+								return { key: target, label: text, href, value: count, note: share(count) };
+							})}
+					/>
+				{/snippet}
+			</AdminCard>
+			<AdminCard
+				title={m.adminTelemetryByUid()}
+				icon={IconUsers}
+				description={m.adminUsageActiveText()}
+				id="active-users"
+			>
+				{#snippet children()}
+					{#if usage.byUid.length}
+						<MeterList
+							show={10}
+							items={usage.byUid.map(({ uid, role, count }) => ({
+								key: String(uid),
+								label: usage.people[uid] ?? `#${uid}`,
+								hint: roleLabel(role),
+								href: `/admin/users/${uid}`,
+								value: count,
+								note: share(count)
+							}))}
+						/>
+					{:else}
+						<p class="admin-empty">{m.adminUsageNobody()}</p>
+					{/if}
+				{/snippet}
+			</AdminCard>
+		</div>
+
+		<AdminCard
+			title={m.adminTelemetryRecent()}
+			icon={IconList}
+			description={m.adminUsageRecentText({ count: usage.recent.length })}
+			id="recent-events"
+			class="lg:col-span-2"
+		>
+			{#snippet children()}
+				<EventHistory events={usage.recent} people={usage.people} now={data.checkedAt} bind:kind />
+			{/snippet}
+		</AdminCard>
+	{/if}
 </div>
+
+<style>
+	.ranges {
+		display: flex;
+		gap: 0.375rem;
+		margin-bottom: 1rem;
+	}
+	.figures,
+	.column {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 1rem;
+	}
+	.figures {
+		transition: opacity 160ms ease;
+	}
+	/* The old figures stay readable until the new ones are here. */
+	.is-waiting {
+		opacity: 0.55;
+	}
+	.heading {
+		margin: 1.75rem 0 0.75rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--strong);
+	}
+	.cut {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 0.875rem;
+		border-radius: 0.75rem;
+		background: color-mix(in oklab, var(--color-warning) 14%, var(--card));
+		padding: 0.625rem 0.875rem;
+		font-size: 0.8125rem;
+		text-wrap: pretty;
+		color: var(--ink);
+	}
+	.cut a {
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		color: var(--accent);
+	}
+	@media (width < 40rem) {
+		.ranges {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+		.ranges a {
+			justify-content: center;
+			padding-inline: 0.25rem;
+		}
+	}
+	@media (width >= 64rem) {
+		.figures {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.figures {
+			transition: none;
+		}
+	}
+</style>
