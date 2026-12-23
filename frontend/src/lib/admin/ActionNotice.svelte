@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconCircleCheck from '~icons/lucide/circle-check';
 	import IconCircleAlert from '~icons/lucide/circle-alert';
+	import CopyButton from './CopyButton.svelte';
 	import { t } from './i18n.js';
 	import type { AdminActionResult } from './section.js';
 
@@ -18,7 +19,12 @@
 			{/if}
 			<span class="min-w-0">
 				{t(result.message)}
-				{#if result.value}<code class="ml-1 break-all">{result.value}</code>{/if}
+				{#if result.value}
+					<code class="ml-1 break-all">{result.value}</code>
+					{#if /^https?:/.test(result.value)}
+						<CopyButton text={result.value} label={t(result.message).replace(/:$/, '')} />
+					{/if}
+				{/if}
 			</span>
 		</p>
 	{/if}

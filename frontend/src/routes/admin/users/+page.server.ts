@@ -1,7 +1,7 @@
 import { mapSection } from '#lib/admin/section.js';
 import { section } from '#lib/server/admin/console.js';
-import { listPerson } from '#lib/server/admin/users.js';
-import { listAdminUsers, listRoles } from '#lib/server/data/dataApi.js';
+import { listPerson, roleSources } from '#lib/server/admin/users.js';
+import { listAdminUsers, listEditorInvites, listRoles } from '#lib/server/data/dataApi.js';
 
 /** The most people one answer holds. */
 const LIMIT = 200;
@@ -10,19 +10,18 @@ const LIMIT = 200;
 export const load = async ({ parent, url }) => {
 	await parent();
 	const q = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
-	const [users, roles] = await Promise.all([
+	const [users, roles, invites] = await Promise.all([
 		section(() => listAdminUsers(q, LIMIT)),
-		section(() => listRoles())
+		section(() => listRoles()),
+		section(() => listEditorInvites())
 	]);
-	const grants = roles.ok
-		? new Map(roles.data.map((row) => [row.subject.toLowerCase(), row.role]))
-		: null;
+	const sources = roleSources(roles, invites);
 	return {
 		q,
 		limit: LIMIT,
 		checkedAt: Date.now(),
 		/** Why the direct roles are missing, if they are. */
 		rolesError: roles.ok ? null : roles.error,
-		users: mapSection(users, (rows) => rows.map((user) => listPerson(user, grants)))
+		users: mapSection(users, (rows) => rows.map((user) => listPerson(user, sources)))
 	};
 };

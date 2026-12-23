@@ -3,11 +3,14 @@
  * a backend; the page loader only gathers the inputs. */
 import { PLANS, type PaidPlan } from '#lib/plans.js';
 import { hasRole, isRole, rightsFor, type Role } from '#lib/rights.js';
-import type { Person } from '#lib/admin/people.js';
+import { inviteAccessEnd, type Holder } from '#lib/admin/access.js';
+import { personName, type Person } from '#lib/admin/people.js';
+import type { Section } from '#lib/admin/section.js';
 import { fallbackRole } from '../auth/identityGrants.js';
 import type {
 	AdminUserDetail,
 	AdminUserRow,
+	EditorInvite,
 	IdentityRoleRow,
 	StoredPass,
 	UserLogin
@@ -236,6 +239,20 @@ export function grantFor(identity: UserIdentity, roles: IdentityRoleRow[]): Iden
 export const builtInRole = (identity: UserIdentity) =>
 	identity.subject ? fallbackRole(identity.subject) : null;
 
+/** Until when a redeemed invite makes this Telegram account an editor. Such access is stored
+ * nowhere else: the browser that redeemed the invite holds it. */
+export function invitedUntil(
+	invites: readonly EditorInvite[],
+	telegramId: number | null,
+	now = Date.now()
+): number | null {
+	const ends = invites
+		.filter((invite) => telegramId && invite.telegramId === telegramId)
+		.map((invite) => inviteAccessEnd(invite) ?? 0);
+	const last = Math.max(0, ...ends);
+	return last > now ? last : null;
+}
+
 export interface UserLimits {
 	role: Role;
 	unlimited: boolean;
@@ -278,14 +295,40 @@ export function userLabel(uid: number, identity: UserIdentity): string {
 	);
 }
 
-/** A row of the user list. A direct role counts at once. A paid plan is only known from the
- * last visit; the roles of that visit mean nothing any more once they have been removed. */
-export function listPerson(user: AdminUserRow, roles: ReadonlyMap<string, string> | null): Person {
+/** What is stored about roles; null for a part that could not be read. */
+export interface RoleSources {
+	roles: ReadonlyMap<string, string> | null;
+	invites: readonly EditorInvite[] | null;
+	now?: number;
+}
+export const roleSources = (
+	roles: Section<IdentityRoleRow[]>,
+	invites: Section<EditorInvite[]>
+): RoleSources => ({
+	roles: roles.ok
+		? new Map(roles.data.map(({ subject, role }) => [subject.toLowerCase(), role]))
+		: null,
+	invites: invites.ok ? invites.data : null
+});
+
+/** A row of the user list. A direct role counts at once, an invite until it ends. A paid plan is
+ * only known from the last visit; the roles of that visit mean nothing any more once nothing
+ * that is stored gives them. */
+export function listPerson(
+	user: AdminUserRow,
+	{ roles, invites, now = Date.now() }: RoleSources
+): Person {
 	const identity = userIdentity(user.login);
 	const direct = identity.subject
 		? (roles?.get(identity.subject) ?? builtInRole(identity))
 		: undefined;
-	const removed = roles !== null && !direct && hasRole(user.role, 'editor');
+	const invited = invites && invitedUntil(invites, identity.telegramId, now) ? 'editor' : null;
+	const current = direct ?? invited;
+	const removed =
+		!current &&
+		roles !== null &&
+		hasRole(user.role, 'editor') &&
+		(invites !== null || user.role === 'admin');
 	return {
 		uid: user.uid,
 		label: userLabel(user.uid, identity),
@@ -295,10 +338,67 @@ export function listPerson(user: AdminUserRow, roles: ReadonlyMap<string, string
 		username: user.username ?? null,
 		email: identity.email,
 		telegramId: identity.telegramId,
-		role: direct ?? (removed ? 'free' : user.role),
+		role: current ?? (removed ? 'free' : user.role),
 		formerRole: removed ? user.role : null,
 		events: user.events,
 		firstAt: user.firstAt,
 		lastAt: user.lastAt
 	};
+}
+
+/** Everybody who may do more than a pass allows, from all three sources, the latest change
+ * first. A stored role counts before the one that is built in, and both before an invite. */
+export function roleHolders({
+	roles,
+	invites,
+	people,
+	self,
+	now = Date.now()
+}: {
+	roles: readonly IdentityRoleRow[];
+	invites: readonly EditorInvite[];
+	people: readonly Person[];
+	/** The subject of the viewer. */
+	self: string | null;
+	now?: number;
+}): Holder[] {
+	const known = new Map<string, Person>();
+	// The most recent visit comes first; it knows the latest name.
+	for (const person of people)
+		if (person.subject && !known.has(person.subject)) known.set(person.subject, person);
+
+	const holders = new Map<string, Holder>();
+	const add = (
+		subject: string,
+		role: Holder['role'],
+		source: Holder['source'],
+		more: Partial<Holder> = {}
+	) => {
+		if (holders.has(subject)) return;
+		const person = known.get(subject);
+		holders.set(subject, {
+			subject,
+			role,
+			source,
+			since: null,
+			until: null,
+			self: subject === self,
+			uid: person?.uid ?? null,
+			lastAt: person?.lastAt ?? null,
+			...more,
+			name: person ? personName(person) : (more.name ?? null)
+		});
+	};
+	for (const { subject, role, grantedAt } of roles)
+		add(subject.toLowerCase(), role, 'direct', { since: grantedAt > 1 ? grantedAt : null });
+	for (const subject of known.keys()) {
+		const role = fallbackRole(subject);
+		if (role) add(subject, role, 'site');
+	}
+	for (const { telegramId, username, usedAt } of invites) {
+		const until = invitedUntil(invites, telegramId, now);
+		if (until && usedAt)
+			add(`tg:${telegramId}`, 'editor', 'invite', { since: usedAt, until, name: username || null });
+	}
+	return [...holders.values()].sort((a, b) => (b.since ?? 0) - (a.since ?? 0));
 }

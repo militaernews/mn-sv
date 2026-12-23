@@ -12,6 +12,7 @@ import {
 	countingPass,
 	giftHistory,
 	grantFor,
+	invitedUntil,
 	knownPurchases,
 	passHistory,
 	routeUid,
@@ -23,7 +24,13 @@ import {
 import { dailyLimit } from '#lib/limits.js';
 import { PRO_DAILY_LIMIT } from '#lib/server/auth/access.js';
 import { fetchRecentPayments } from '#lib/server/billing/subscriptions.js';
-import { getAdminUser, getPass, listRoles, resetUsage } from '#lib/server/data/dataApi.js';
+import {
+	getAdminUser,
+	getPass,
+	listEditorInvites,
+	listRoles,
+	resetUsage
+} from '#lib/server/data/dataApi.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 
 export const load = async ({ parent, params, locals }) => {
@@ -31,9 +38,10 @@ export const load = async ({ parent, params, locals }) => {
 	const uid = routeUid(params.uid);
 	if (uid === null) error(404, 'Unknown user');
 
-	const [detail, roles, payments] = await Promise.all([
+	const [detail, roles, invites, payments] = await Promise.all([
 		section(() => getAdminUser(uid)),
 		section(() => listRoles()),
+		section(() => listEditorInvites()),
 		fetchRecentPayments()
 	]);
 	const checkedAt = Date.now();
@@ -56,10 +64,11 @@ export const load = async ({ parent, params, locals }) => {
 	const gifts = giftHistory(user.gifts, passes, checkedAt);
 	const lastRole = user.history[0]?.role ?? null;
 	const seen = active ? null : seenPlan(lastRole, user.lastAt, checkedAt);
-	/** Stands in for the direct role while the stored ones cannot be read. */
-	const seenRole =
-		!roles.ok && !builtIn && (lastRole === 'editor' || lastRole === 'admin') ? lastRole : null;
-	const direct = builtIn ?? seenRole;
+	/** Stands in for what is stored while that cannot be read. */
+	const unsure = !grant && !builtIn && (!roles.ok || (!invites.ok && lastRole === 'editor'));
+	const seenRole = unsure && (lastRole === 'editor' || lastRole === 'admin') ? lastRole : null;
+	const invited = invites.ok ? invitedUntil(invites.data, identity.telegramId, checkedAt) : null;
+	const direct = builtIn ?? seenRole ?? (invited ? ('editor' as const) : null);
 	const limits = userLimits(
 		grant ?? (direct ? { role: direct } : null),
 		active ?? (seen ? { plan: seen } : null),
@@ -89,6 +98,8 @@ export const load = async ({ parent, params, locals }) => {
 				/** A paid plan of the last visit without a pass that is known here. */
 				seen,
 				seenRole,
+				/** Editor through an invite until then. */
+				invited,
 				lastRole,
 				events: user.events,
 				firstAt: user.firstAt,

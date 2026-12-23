@@ -25,7 +25,7 @@
 	import SectionProblem from '#lib/admin/SectionProblem.svelte';
 	import Stat from '#lib/admin/Stat.svelte';
 	import { tally } from '#lib/admin/history.js';
-	import { targetName } from '#lib/admin/labels.js';
+	import { daysText, targetName } from '#lib/admin/labels.js';
 	import { benefits, type Benefit } from '#lib/admin/passes.js';
 	import { personName } from '#lib/admin/people.js';
 	import { RIGHT_LABELS, roleLabel, roleTone } from '#lib/admin/roles.js';
@@ -68,6 +68,8 @@
 				: m.adminUsersGrant();
 		if (user.builtIn === role) return m.adminRankBuiltIn();
 		if (user.seenRole === role) return m.adminRankLastVisit({ role: roleLabel(role) });
+		if (user.invited && role === 'editor')
+			return m.adminRankInvite({ date: formatDate(user.invited) });
 		if (user.passes.active)
 			return m.adminRankPass({ date: formatDateTime(user.passes.active.until) });
 		if (user.seen && !user.passError) return m.adminRankSeen({ plan: roleLabel(user.seen) });
@@ -215,7 +217,7 @@
 						</button>
 					</form>
 				{/if}
-				<ActionNotice result={notice(['resetUsage'])} />
+				<ActionNotice result={sender.outcome(notice(['resetUsage']))} />
 
 				<div class="mt-4 grid grid-cols-2 gap-3">
 					<div class="col-span-2">
@@ -288,7 +290,7 @@
 							{question}
 						/>
 					{/if}
-					<ActionNotice result={notice(['grantRole', 'revokeRole'])} />
+					<ActionNotice result={sender.outcome(notice(['grantRole', 'revokeRole']))} />
 				{/snippet}
 			</AdminCard>
 
@@ -418,7 +420,7 @@
 										<td data-label={m.adminUsersPlan()}>
 											{row.kind === 'reset' ? m.adminUsersGiftQuota() : roleLabel(row.kind)}
 											{#if row.days && row.kind !== 'reset'}
-												· {m.adminUsersDays({ days: row.days })}
+												· {daysText(row.days)}
 											{/if}
 										</td>
 										<td data-label={m.adminUsersFrom()}>{row.at ? formatDateTime(row.at) : '—'}</td>

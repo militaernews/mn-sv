@@ -101,12 +101,15 @@ const PEOPLE: [string, 'google' | 'tg' | 'legacy' | '', string | null, string, n
 	['Maximiliane-Alexandra von Musterhausen-Beispielsdorf', 'google', null, 'free', 40, 1],
 	['Yevhen Maket', 'tg', 'yevhen_maket', 'free', 26, 2],
 	['Olha Zrazkova', 'google', null, 'free', 17, 1],
-	['Finn Testfall', 'tg', 'finn_testfall', 'free', 9, 2],
+	['Finn Testfall', 'tg', 'finn_testfall', 'editor', 9, 2],
 	['Marta Eskiz', 'google', null, 'free', 5, 1],
 	['Luca Prova', 'tg', 'luca_prova', 'free', 3, 1],
 	['', 'tg', null, 'free', 2, 1],
 	['', '', null, 'free', 1, 1]
 ];
+
+/** An editor through an invite only: nothing is stored about the role. */
+const INVITED = TG + 19;
 
 /** Who brought ten people to a pass, with the days since the reward for it. */
 const REWARDED = new Map([
@@ -602,7 +605,7 @@ export function startAdmin(now = Date.now()): AdminState {
 	return {
 		roles: new Map(
 			people
-				.filter((person) => ['admin', 'editor'].includes(person.role))
+				.filter(({ role, uid }) => ['admin', 'editor'].includes(role) && uid !== INVITED)
 				.map((person, index) => [
 					person.subject,
 					{ role: person.role, grantedAt: now - (person.since - index) * DAY }
@@ -612,8 +615,14 @@ export function startAdmin(now = Date.now()): AdminState {
 			invite(1, 'Nadia Vorlage', 1),
 			invite(2, 'Pavlo Eskiz', 6, { expiresAt: seconds + 9 * 3600 }),
 			invite(3, 'Oksana Prykladna', 61, {
+				telegramId: TG + 4,
 				usedAt: seconds - 60 * day,
 				expiresAt: seconds - 54 * day
+			}),
+			invite(6, 'Finn Testfall', 9, {
+				telegramId: INVITED,
+				usedAt: seconds - 8 * day,
+				expiresAt: seconds + 5 * day
 			}),
 			invite(4, null, 30, { expiresAt: seconds - 23 * day }),
 			invite(5, 'Greta Skizze', 34, {

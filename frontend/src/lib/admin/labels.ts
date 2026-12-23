@@ -55,6 +55,14 @@ export function targetName(target: string): string {
 	);
 }
 
+/** "1 day", "7 days", "3 дні": the right form in every language. */
+export const daysText = (days: number): string =>
+	new Intl.NumberFormat(getLocale(), {
+		style: 'unit',
+		unit: 'day',
+		unitDisplay: 'long'
+	}).format(days);
+
 const SIGN_INS: Record<string, string> = {
 	google: 'Google',
 	telegram: 'Telegram',

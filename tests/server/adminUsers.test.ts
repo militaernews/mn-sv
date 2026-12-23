@@ -5,9 +5,12 @@ import {
 	countingPass,
 	giftHistory,
 	grantFor,
+	invitedUntil,
 	knownPurchases,
 	listPerson,
 	passHistory,
+	roleHolders,
+	roleSources,
 	routeUid,
 	seenPlan,
 	userIdentity,
@@ -192,7 +195,7 @@ describe('admin user list', () => {
 
 	test('a direct role counts at once, whatever the last visit said', () => {
 		const roles = new Map([['email:ann@example.org', 'admin']]);
-		expect(listPerson(row, roles)).toMatchObject({
+		expect(listPerson(row, { roles, invites: [] })).toMatchObject({
 			label: 'Ann',
 			subject: 'email:ann@example.org',
 			role: 'admin',
@@ -201,16 +204,22 @@ describe('admin user list', () => {
 	});
 
 	test('a role that was removed is not shown as if it still counted', () => {
-		expect(listPerson(row, new Map())).toMatchObject({ role: 'free', formerRole: 'editor' });
+		expect(listPerson(row, { roles: new Map(), invites: [] })).toMatchObject({
+			role: 'free',
+			formerRole: 'editor'
+		});
 		// A paid plan is not a direct role: the last visit is the best there is.
-		expect(listPerson({ ...row, role: 'max' }, new Map())).toMatchObject({
+		expect(listPerson({ ...row, role: 'max' }, { roles: new Map(), invites: [] })).toMatchObject({
 			role: 'max',
 			formerRole: null
 		});
 	});
 
 	test('without the list of roles the last visit has to do', () => {
-		expect(listPerson(row, null)).toMatchObject({ role: 'editor', formerRole: null });
+		expect(listPerson(row, { roles: null, invites: [] })).toMatchObject({
+			role: 'editor',
+			formerRole: null
+		});
 	});
 
 	test('a role built into the site counts without a stored one', () => {
@@ -218,13 +227,119 @@ describe('admin user list', () => {
 		process.env.FALLBACK_ROLE_GRANTS = `${grantHash('email:ann@example.org')}:admin`;
 		try {
 			expect(builtInRole(userIdentity(row.login))).toBe('admin');
-			expect(listPerson(row, new Map())).toMatchObject({ role: 'admin', formerRole: null });
-			expect(listPerson(row, new Map([['email:ann@example.org', 'editor']])).role).toBe('editor');
+			expect(listPerson(row, { roles: new Map(), invites: [] })).toMatchObject({
+				role: 'admin',
+				formerRole: null
+			});
+			expect(
+				listPerson(row, { roles: new Map([['email:ann@example.org', 'editor']]), invites: [] }).role
+			).toBe('editor');
 		} finally {
 			if (before === undefined) delete process.env.FALLBACK_ROLE_GRANTS;
 			else process.env.FALLBACK_ROLE_GRANTS = before;
 		}
 		expect(builtInRole(userIdentity({}))).toBeNull();
+	});
+});
+
+describe('access through an invite', () => {
+	const invite = (telegramId: number, more = {}) => ({
+		code: `code-${telegramId}`,
+		telegramId,
+		createdBy: 1,
+		username: '',
+		createdAt: now - 10 * day,
+		expiresAt: now + 5 * day,
+		usedAt: null as number | null,
+		revokedAt: null as number | null,
+		...more
+	});
+	const row = (uid: number, subject: string, more = {}) => ({
+		uid,
+		firstAt: now - 9 * day,
+		lastAt: now - uid,
+		events: 3,
+		role: 'editor',
+		login: { subject, name: `Person ${uid}`, provider: 'telegram' },
+		firstName: '',
+		username: null,
+		...more
+	});
+	const redeemed = invite(4242, { usedAt: now - day });
+
+	test('lasts from redeeming it to its end, for 30 days at most', () => {
+		expect(invitedUntil([redeemed], 4242, now)).toBe(now + 5 * day);
+		expect(invitedUntil([invite(4242)], 4242, now)).toBeNull();
+		expect(invitedUntil([redeemed], 7, now)).toBeNull();
+		expect(invitedUntil([{ ...redeemed, telegramId: 0 }], null, now)).toBeNull();
+		const old = invite(4242, { usedAt: now - 31 * day, expiresAt: now + 20 * day });
+		expect(invitedUntil([old], 4242, now)).toBeNull();
+		// Of several invites the one that lasts longest counts.
+		expect(invitedUntil([old, redeemed], 4242, now)).toBe(now + 5 * day);
+	});
+
+	test('makes somebody an editor in the list of users', () => {
+		const person = row(5, 'tg:4242');
+		const sources = { roles: new Map(), now };
+		expect(listPerson(person, { ...sources, invites: [redeemed] })).toMatchObject({
+			role: 'editor',
+			formerRole: null
+		});
+		expect(listPerson(person, { ...sources, invites: [] })).toMatchObject({
+			role: 'free',
+			formerRole: 'editor'
+		});
+		// Not known whether an invite gives the role: nothing is claimed.
+		expect(listPerson(person, { ...sources, invites: null })).toMatchObject({
+			role: 'editor',
+			formerRole: null
+		});
+	});
+
+	test('a part that cannot be read is unknown, not empty', () => {
+		const stored = [{ subject: 'email:Ann@example.org', role: 'admin' as const, grantedAt: 1 }];
+		const sources = roleSources({ ok: true, data: stored }, { ok: false, error: 'HTTP 503' });
+		expect(sources.roles?.get('email:ann@example.org')).toBe('admin');
+		expect(sources.invites).toBeNull();
+		expect(roleSources({ ok: false, error: 'x' }, { ok: true, data: [] })).toEqual({
+			roles: null,
+			invites: []
+		});
+	});
+
+	test('everybody with extra rights stands in one list, once', () => {
+		const roles = [
+			{ subject: 'email:Ann@example.org', role: 'admin' as const, grantedAt: now - 3 * day },
+			{ subject: 'tg:99', role: 'editor' as const, grantedAt: 1 }
+		];
+		const invites = [redeemed, invite(99, { usedAt: now - day }), invite(55, { username: 'Eve' })];
+		const people = [row(1, 'tg:4242'), row(2, 'tg:77'), row(3, 'tg:4242')].map((user) =>
+			listPerson(user, { roles: null, invites: null, now })
+		);
+		const holders = roleHolders({ roles, invites, people, self: 'email:ann@example.org', now });
+		expect(holders.map(({ subject, role, source }) => `${subject} ${role} ${source}`)).toEqual([
+			'tg:4242 editor invite',
+			'email:ann@example.org admin direct',
+			'tg:99 editor direct'
+		]);
+		// The latest sign-in knows the name; a role without a date shows none.
+		expect(holders[0]).toMatchObject({ name: 'Person 1', uid: 1, until: now + 5 * day });
+		expect(holders[1]).toMatchObject({ self: true, name: null, uid: null, since: now - 3 * day });
+		expect(holders[2]).toMatchObject({ since: null, until: null });
+	});
+
+	test('a role built into the site is listed for everybody who has signed in', () => {
+		const before = process.env.FALLBACK_ROLE_GRANTS;
+		process.env.FALLBACK_ROLE_GRANTS = `${grantHash('tg:77')}:admin`;
+		try {
+			const people = [listPerson(row(2, 'tg:77'), { roles: new Map(), invites: [], now })];
+			expect(roleHolders({ roles: [], invites: [], people, self: null, now })).toMatchObject([
+				{ subject: 'tg:77', role: 'admin', source: 'site', since: null }
+			]);
+		} finally {
+			if (before === undefined) delete process.env.FALLBACK_ROLE_GRANTS;
+			else process.env.FALLBACK_ROLE_GRANTS = before;
+		}
 	});
 });
 

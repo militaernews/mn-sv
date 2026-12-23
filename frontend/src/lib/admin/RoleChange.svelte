@@ -1,14 +1,13 @@
 <script lang="ts">
-	/** Gives a direct role to one person or takes it away. It asks first before somebody becomes
-	 *  an admin and where there is no way back; everything else can be undone for a moment. */
+	/** Gives a direct role to one person or takes it away. */
 	import { enhance } from '$app/forms';
 	import IconShieldCheck from '~icons/lucide/shield-check';
 	import IconSquarePen from '~icons/lucide/square-pen';
 	import IconUserMinus from '~icons/lucide/user-minus';
 	import type Ask from '#lib/litfass/Ask.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { toasts } from '#lib/toast.svelte.js';
-	import { grantFields, roleLabel } from './roles.js';
+	import { roleSteps } from './roleSteps.js';
+	import { grantFields } from './roles.js';
 	import type { Sender } from './send.svelte.js';
 
 	let {
@@ -33,59 +32,13 @@
 	/** What a new role needs. Without an address or a Telegram ID one can only be taken away. */
 	const fields = $derived(subject ? grantFields(subject) : null);
 
-	const confirmed = async (next: string | null): Promise<boolean> => {
-		if (self && role === 'admin')
-			return (
-				(await question?.ask({
-					title: m.adminAskSelfTitle(),
-					text: m.adminAskSelfText(),
-					stay: m.adminKeep(),
-					answers: [{ value: 'yes', label: m.adminRoleTake(), tone: 'bad' }]
-				})) === 'yes'
-			);
-		if (next === null && !fields)
-			return (
-				(await question?.ask({
-					title: m.adminAskTakeTitle({ name }),
-					text: m.adminAskTakeText(),
-					stay: m.adminKeep(),
-					answers: [{ value: 'yes', label: m.adminRoleTake(), tone: 'bad' }]
-				})) === 'yes'
-			);
-		if (next !== 'admin') return true;
-		return (
-			(await question?.ask({
-				title: m.adminAskAdminTitle({ name }),
-				text: m.adminAskAdminText(),
-				stay: m.litfassCancel(),
-				answers: [{ value: 'yes', label: m.adminMakeAdmin(), tone: 'main' }]
-			})) === 'yes'
-		);
-	};
-
-	/** The way back is the role from before, which is read before anything is sent. */
-	function steps(next: string | null) {
-		let before: string | null = null;
-		return {
-			ask: () => {
-				before = role;
-				return confirmed(next);
-			},
-			done: () => {
-				toasts.show(
-					next ? m.adminRoleNow({ name, role: roleLabel(next) }) : m.adminRoleGone({ name }),
-					fields ? { action: { label: m.toastUndo(), run: () => void undo(before) } } : {}
-				);
-			}
-		};
-	}
-	async function undo(before: string | null) {
-		if (!fields || !subject) return;
-		const worked = before
-			? await sender.post('grantRole', { ...fields, role: before })
-			: await sender.post('revokeRole', { subject });
-		if (worked) toasts.show(m.adminUndone());
-	}
+	const steps = (next: string | null) =>
+		roleSteps({
+			next: () => next,
+			who: () => (subject ? { subject, name, role, self } : null),
+			sender,
+			question: () => question
+		});
 </script>
 
 {#if !fields}

@@ -7,7 +7,7 @@ import { toasts } from '#lib/toast.svelte.js';
 import { t } from './i18n.js';
 import type { AdminActionResult } from './section.js';
 
-interface Steps {
+export interface Steps {
 	/** Asks before anything is sent; false leaves everything as it is. */
 	ask?: (sent: FormData) => boolean | Promise<boolean>;
 	/** Runs once it has worked and the page shows the new state. */
@@ -19,12 +19,15 @@ interface Steps {
 export class Sender {
 	/** Name of the action that is on its way. */
 	busy = $state<string | null>(null);
+	/** Something was sent from this page, so a toast has told about it. */
+	sent = $state(false);
 
 	/** For `use:enhance`. Without scripts the form is sent the plain way. */
 	form(name: string, { ask, done, keep = false }: Steps = {}): SubmitFunction {
 		return async ({ formData, cancel }) => {
 			if (this.busy || (ask && !(await ask(formData)))) return cancel();
 			this.busy = name;
+			this.sent = true;
 			return async ({ result, update }) => {
 				try {
 					// The usual answer to a lost connection is an error page; what was typed would be gone.
@@ -71,6 +74,11 @@ export class Sender {
 		} finally {
 			this.busy = null;
 		}
+	}
+
+	/** The outcome to show beside the form: failures, and successes no toast has told about. */
+	outcome(result: AdminActionResult | null): AdminActionResult | null {
+		return result?.ok && this.sent ? null : result;
 	}
 
 	#silent() {

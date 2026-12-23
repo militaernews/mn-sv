@@ -1,4 +1,7 @@
 import { randomBytes } from 'node:crypto';
+import { inviteAccessEnd, inviteOrder, inviteState } from '#lib/admin/access.js';
+import { personName } from '#lib/admin/people.js';
+import { mapSection } from '#lib/admin/section.js';
 import { requireRight } from '#lib/server/auth/viewer.js';
 import {
 	actionFail,
@@ -9,37 +12,67 @@ import {
 } from '#lib/server/admin/console.js';
 import { parseInvite, parseInviteRevoke } from '#lib/server/admin/forms.js';
 import { grantRoleAction, revokeRoleAction } from '#lib/server/admin/roleActions.js';
+import { listPerson, roleHolders, roleSources } from '#lib/server/admin/users.js';
 import {
 	createEditorInvite,
+	listAdminUsers,
 	listEditorInvites,
 	listRoles,
-	revokeEditorInvite
+	revokeEditorInvite,
+	roleSubject
 } from '#lib/server/data/dataApi.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { SITE_URL } from '#lib/site.js';
 
-export const load = async ({ parent }) => {
+/** How many people the chooser and the lists know by name: those seen last. */
+const PEOPLE = 200;
+
+export const load = async ({ parent, locals }) => {
 	await parent();
-	const now = Date.now();
-	const [roles, invites] = await Promise.all([
-		section(async () => (await listRoles()).sort((a, b) => b.grantedAt - a.grantedAt)),
-		section(async () =>
-			(await listEditorInvites())
-				.map((invite) => ({
-					...invite,
-					url: `${SITE_URL}/invite/${invite.code}`,
-					status: invite.usedAt
-						? ('used' as const)
-						: invite.revokedAt
-							? ('revoked' as const)
-							: invite.expiresAt <= now
-								? ('expired' as const)
-								: ('open' as const)
-				}))
-				.sort((a, b) => b.createdAt - a.createdAt)
-		)
+	const [roles, invites, users] = await Promise.all([
+		section(() => listRoles()),
+		section(() => listEditorInvites()),
+		section(() => listAdminUsers('', PEOPLE))
 	]);
-	return { roles, invites };
+	const checkedAt = Date.now();
+	const sources = roleSources(roles, invites);
+	const people = users.ok ? users.data.map((user) => listPerson(user, sources)) : [];
+	const { provider, sub, email } = requireRight(locals, 'admin');
+	return {
+		checkedAt,
+		people,
+		/** Without it the lists show addresses and numbers only. */
+		peopleError: users.ok ? null : users.error,
+		holders: mapSection(roles, (rows) =>
+			roleHolders({
+				roles: rows,
+				invites: sources.invites ?? [],
+				people,
+				self: provider && sub ? roleSubject({ provider, sub, email }) : null,
+				now: checkedAt
+			})
+		),
+		invites: mapSection(invites, (rows) =>
+			inviteOrder(
+				rows.map((invite) => {
+					const subject = `tg:${invite.telegramId}`;
+					const person = people.find((one) => one.subject === subject);
+					const creator = people.find(({ uid }) => uid === invite.createdBy);
+					return {
+						...invite,
+						state: inviteState(invite, checkedAt),
+						url: `${SITE_URL}/invite/${invite.code}`,
+						uid: person?.uid ?? null,
+						name: person ? personName(person) : (invite.username ?? null),
+						by: creator ? personName(creator) : null,
+						/** A direct role makes an invite pointless. */
+						role: sources.roles?.get(subject) ?? null,
+						accessUntil: inviteAccessEnd(invite)
+					};
+				})
+			)
+		)
+	};
 };
 
 export const actions = adminActions({
