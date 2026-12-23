@@ -162,6 +162,7 @@
 	}
 	.body {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		min-width: 0;
 		align-content: center;
 		gap: 0.375rem;
@@ -190,6 +191,36 @@
 	@media (width < 24rem) {
 		.ticket {
 			grid-template-columns: 5.75rem minmax(0, 1fr);
+		}
+	}
+	/* Too narrow for two parts side by side: torn across instead. */
+	@media (width < 22rem) {
+		.ticket {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.stub {
+			border-right: 0;
+			border-bottom: 2px dashed var(--edge);
+			padding: 0.75rem 1.25rem;
+		}
+		.stub::before,
+		.stub::after {
+			top: auto;
+			bottom: calc(-0.55rem - 1px);
+			width: 0.55rem;
+			height: 1.1rem;
+			border-color: var(--edge);
+		}
+		.stub::before {
+			right: auto;
+			left: -1px;
+			border-left-color: var(--card);
+			border-radius: 0 1rem 1rem 0;
+		}
+		.stub::after {
+			right: -1px;
+			border-right-color: var(--card);
+			border-radius: 1rem 0 0 1rem;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

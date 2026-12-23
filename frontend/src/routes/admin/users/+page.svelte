@@ -308,13 +308,16 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+		max-width: 100%;
 		font-size: 0.8125rem;
 		font-weight: 600;
 		color: var(--muted);
 	}
 	.order select {
 		width: auto;
+		min-width: 0;
 		font-size: 1rem;
+		text-overflow: ellipsis;
 	}
 	.order span {
 		white-space: nowrap;

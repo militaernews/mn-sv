@@ -47,6 +47,15 @@
 		gap: 0.5rem;
 		margin-top: 0.375rem;
 	}
+	/* Beside the stub of the voucher a long text takes two lines. */
+	.links .admin-button-quiet {
+		max-width: 100%;
+		text-align: start;
+		white-space: normal;
+	}
+	.links :global(svg) {
+		flex: none;
+	}
 	code {
 		flex: 1 1 100%;
 		font-size: 0.75rem;
