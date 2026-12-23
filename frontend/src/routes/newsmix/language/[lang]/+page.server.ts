@@ -1,9 +1,11 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { avatarUrls, channelIndex } from '#lib/server/newsmix/channels.js';
+import { channelIndex, summarise } from '#lib/server/newsmix/channels.js';
 import { logError } from '#lib/server/core/errorLog.js';
-import { isChannelSort, sortChannels } from '#lib/newsmix/sortChannels.js';
+import { isChannelSort } from '#lib/newsmix/sortChannels.js';
 
+/** Every channel in one language. The list arrives whole, so the page narrows and sorts it in
+ *  the browser; the address only says how it starts. */
 export const load: PageServerLoad = async ({ params, url }) => {
 	const language = params.lang;
 	let index;
@@ -17,35 +19,18 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const entries = index.entries.filter((entry) => entry.summary.language === language);
 	if (!entries.length) error(404, 'Language not found');
 
-	const requested = url.searchParams.get('sort') ?? '';
-	const sort = isChannelSort(requested) ? requested : 'subscribers';
-
-	// Subscribers only exist in the citation graph's signals, not in the source rows.
-	const subscribers = new Map<number, number>();
-	for (const signal of index.graph.signals ?? []) {
-		if (signal.subscribers != null) subscribers.set(Number(signal.channelId), signal.subscribers);
-	}
-	const rows = entries.map((entry) => ({
-		...entry.summary,
-		subscribers: subscribers.get(entry.summary.channelId) ?? null
-	}));
-	const sorted = sortChannels(rows, sort);
-
-	const avatarFiles = new Map(
-		entries.map((entry) => [entry.summary.channelId, entry.avatarFileId])
-	);
-	const urls = await avatarUrls([...avatarFiles.values()]);
-	const channels = sorted.map((row) => {
-		const file = avatarFiles.get(row.channelId);
-		return { ...row, avatar: file ? (urls.get(file) ?? null) : null };
-	});
-
+	const from = (key: string) => url.searchParams.get(key)?.trim() ?? '';
+	const sort = from('sort');
 	return {
 		language,
-		sort,
-		total: channels.length,
-		channels,
+		channels: await summarise(entries),
 		// Every language with its channel count, to switch between lists.
-		languages: index.languages
+		languages: index.languages,
+		view: {
+			q: from('q'),
+			region: from('region'),
+			kind: from('kind'),
+			sort: isChannelSort(sort) ? sort : ('subscribers' as const)
+		}
 	};
 };

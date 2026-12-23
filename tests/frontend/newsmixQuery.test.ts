@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import * as v from 'valibot';
-import { fold, isFiltered, parseQuery, queryHref } from '#lib/newsmix/query.js';
+import { filterCount, fold, isFiltered, parseQuery, queryHref } from '#lib/newsmix/query.js';
+import { channelRefs } from '#lib/newsmix/recentChannels.js';
 import { flagToCode, regionFlag, regionName } from '#lib/newsmix/regions.js';
 import {
 	cleanInvite,
@@ -15,6 +16,8 @@ describe('newsmix query', () => {
 			q: '',
 			region: '',
 			lang: '',
+			kind: '',
+			official: false,
 			sort: 'cited'
 		});
 		expect(parseQuery(new URLSearchParams('q=front')).sort).toBe('relevance');
@@ -34,15 +37,41 @@ describe('newsmix query', () => {
 		expect(queryHref('/newsmix', parseQuery(new URLSearchParams('q=front')))).toBe(
 			'/newsmix?q=front'
 		);
-		const query = { q: 'a b', region: '🇬🇧', lang: 'English', sort: 'posts' as const };
+		const query = {
+			q: 'a b',
+			region: '🇬🇧',
+			lang: 'English',
+			kind: 'osint',
+			official: true,
+			sort: 'posts' as const
+		};
 		const href = queryHref('/newsmix', query);
 		expect(parseQuery(new URL(href, 'http://x').searchParams)).toEqual(query);
 		expect(isFiltered(query)).toBe(true);
-		expect(isFiltered({ ...query, q: '', region: '', lang: '' })).toBe(false);
+		expect(filterCount(query)).toBe(4);
+		const none = { ...query, q: '', region: '', lang: '', kind: '', official: false };
+		expect(isFiltered(none)).toBe(false);
+		expect(isFiltered({ ...none, official: true })).toBe(true);
 	});
 
 	test('folds case and accents', () => {
 		expect(fold('MilitärNews')).toBe('militarnews');
+	});
+});
+
+describe('recently opened channels', () => {
+	test('takes ids and handles from the visited pages, each once', () => {
+		const pages = [
+			'/newsmix/channel/@frontreport',
+			'/newsmix/stats',
+			'/newsmix/channel/42?history=7d',
+			'/newsmix/channel/%40frontreport',
+			'/newsmix/channel/new',
+			'/docs/newsmix'
+		].map((href) => ({ href }));
+		expect(channelRefs(pages)).toEqual(['@frontreport', '42']);
+		expect(channelRefs(pages, 1)).toEqual(['@frontreport']);
+		expect(channelRefs([])).toEqual([]);
 	});
 });
 

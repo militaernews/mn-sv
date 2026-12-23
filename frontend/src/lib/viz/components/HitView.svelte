@@ -17,7 +17,7 @@
 	import { channelName, kindName } from '../names.js';
 	import { agreeing, kindOf, postedAt } from '../search.js';
 	import { messageUrl, primaryLink, type SearchHit } from '../SearchHit.js';
-	import BottomSheet from './BottomSheet.svelte';
+	import BottomSheet from '#lib/BottomSheet.svelte';
 	import Fingerprint from './Fingerprint.svelte';
 	import Overlay from './Overlay.svelte';
 	import Spread from './Spread.svelte';

@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { isChannelSort, sortChannels, sortedFigure } from '#lib/newsmix/sortChannels.js';
 
 const rows = [
-	{ name: 'Beta', cited: 5, posts: 100, subscribers: 8_000 },
+	{ name: 'Beta', cited: 5, posts: 100, subscribers: 8_000, perDay: 2 },
 	{ name: 'alpha', cited: 30, posts: 40, subscribers: null },
-	{ name: 'Gamma', cited: 12, posts: 250, subscribers: 5_000 }
+	{ name: 'Gamma', cited: 12, posts: 250, subscribers: 5_000, perDay: 9.5 }
 ];
 
 const names = (sort: Parameters<typeof sortChannels>[1]) =>
@@ -20,6 +20,8 @@ describe('channel sorting', () => {
 		expect(names('subscribers')).toEqual(['Beta', 'Gamma', 'alpha']);
 		expect(names('cited')).toEqual(['alpha', 'Gamma', 'Beta']);
 		expect(names('posts')).toEqual(['Gamma', 'Beta', 'alpha']);
+		// Never measured is not the same as silent, but there is nothing to rank it by.
+		expect(names('active')).toEqual(['Gamma', 'Beta', 'alpha']);
 	});
 
 	test('sorts names case-insensitively', () => {
@@ -44,6 +46,8 @@ describe('channel sorting', () => {
 		expect(sortedFigure('subscribers', row)).toEqual({ key: 'subscribers', value: 500 });
 		expect(sortedFigure('cited', row)).toEqual({ key: 'cited', value: 7 });
 		expect(sortedFigure('posts', row)).toEqual({ key: 'posts', value: 90 });
+		expect(sortedFigure('active', { ...row, perDay: 3.5 })).toEqual({ key: 'active', value: 3.5 });
+		expect(sortedFigure('active', row)).toEqual({ key: 'active', value: null });
 		expect(sortedFigure('name', row)).toBeNull();
 		// A missing figure is still a figure: the card shows a dash.
 		expect(sortedFigure('subscribers', { ...row, subscribers: null })).toEqual({

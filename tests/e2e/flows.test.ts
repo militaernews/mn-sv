@@ -720,6 +720,10 @@ beforeAll(async () => {
 		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
 	});
 	for (let attempt = 0; attempt < 80; attempt++) {
+		// A server that ended will not answer any more.
+		if (server.exitCode !== null || server.signalCode !== null) {
+			throw new Error(`Dev server ended early: ${server.signalCode ?? server.exitCode}`);
+		}
 		try {
 			if ((await fetch(origin, { signal: AbortSignal.timeout(1000) })).ok) return;
 		} catch {

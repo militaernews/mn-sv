@@ -76,6 +76,10 @@ beforeAll(async () => {
 	});
 	// Vite can take minutes to boot on a loaded machine, so wait generously.
 	for (let attempt = 0; attempt < 480; attempt++) {
+		// A server that ended will not answer any more.
+		if (server.exitCode !== null || server.signalCode !== null) {
+			throw new Error(`Dev server ended early: ${server.signalCode ?? server.exitCode}`);
+		}
 		try {
 			const response = await fetch(origin, { signal: AbortSignal.timeout(1000) });
 			if (response.ok) return;
@@ -354,11 +358,10 @@ describe('site routes', () => {
 		const headers = { cookie: accessCookie('pro', 9) };
 		const byCited = await request('/newsmix/language/German?sort=cited', { headers });
 		expect(byCited.status).toBe(200);
-		const citedHtml = await byCited.text();
-		// The figure label from the card ("Times cited"), not the sort button ("Citations").
-		expect(citedHtml).toContain('Times cited');
+		// The unit beside the figure of each row, not the sort button ("Most cited").
+		expect(await byCited.text()).toContain('>citations</span>');
 		const byName = await request('/newsmix/language/German?sort=name', { headers });
-		expect(await byName.text()).not.toContain('Times cited');
+		expect(await byName.text()).not.toContain('>citations</span>');
 	});
 
 	test('licences page lists real dependencies without the old MiniMap footer', async () => {

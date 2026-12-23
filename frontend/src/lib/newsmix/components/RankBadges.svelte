@@ -3,7 +3,9 @@
 	import IconGlobe from '~icons/lucide/globe';
 	import IconLanguages from '~icons/lucide/languages';
 	import { m } from '#lib/paraglide/messages.js';
+	import { localeState } from '#lib/locale.svelte.js';
 	import type { Rank, RankPair } from '#lib/newsmix/compare.js';
+	import { languageLabel } from '#lib/newsmix/languages.js';
 
 	interface Props {
 		rank: RankPair | null | undefined;
@@ -44,7 +46,9 @@
 		class="{shape} text-[0.65rem] font-bold tabular-nums {variant === 'inline'
 			? tone(rank.language)
 			: ''}"
-		title={language ? m.nmRankLanguage({ language }) : m.nmRankCompare()}
+		title={language
+			? m.nmRankLanguage({ language: languageLabel(language, localeState.value, true) })
+			: m.nmRankCompare()}
 	>
 		<IconLanguages class="size-2.5" aria-hidden="true" />
 		{m.nmRankTop({ percent: top(rank.language) })}

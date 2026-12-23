@@ -60,9 +60,12 @@
 	.nm-fav[aria-pressed='true'] :global(path) {
 		fill: currentColor;
 	}
-	.nm-fav.btn-circle[disabled] {
-		background: transparent;
+	/* In a list the filled heart says enough: no plate behind it. */
+	.nm-fav.btn-circle[disabled],
+	.nm-fav.btn-circle[aria-pressed='true']:not(:hover) {
 		border-color: transparent;
+		background: transparent;
+		box-shadow: none;
 	}
 	:global(.nm-pop) {
 		animation: nm-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);

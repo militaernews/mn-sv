@@ -8,6 +8,8 @@
 		label: string;
 		count?: number;
 		icon?: NavIcon;
+		/** Makes the choice a link to a page of its own instead of a button. */
+		href?: string;
 	}
 
 	let {
@@ -29,11 +31,13 @@
 	let row = $state<HTMLElement>();
 
 	/** Centres a choice by moving the row only, never the page. */
-	function centre(button: HTMLElement | null, behavior: ScrollBehavior = 'auto') {
-		if (!row || !button) return;
-		const left = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+	function centre(chip: HTMLElement | null, behavior: ScrollBehavior = 'auto') {
+		if (!row || !chip) return;
+		const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
 		row.scrollTo({ left, behavior });
 	}
+
+	const chosen = () => row?.querySelector<HTMLElement>('[data-on]') ?? null;
 
 	function pick(id: T, button: HTMLElement) {
 		value = id;
@@ -53,7 +57,7 @@
 		if (!row) return;
 		void options;
 		// A shared link can open with a choice that is out of sight.
-		centre(row.querySelector<HTMLElement>('[aria-pressed="true"]'), 'instant');
+		centre(chosen(), 'instant');
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(row);
@@ -62,7 +66,7 @@
 	$effect(() => {
 		// A choice made elsewhere on the page has to come into view as well.
 		void value;
-		centre(row?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? null);
+		centre(chosen());
 	});
 </script>
 
@@ -74,20 +78,34 @@
 	onscroll={measure}
 >
 	{#each options as option (option.id)}
-		{const Icon = $derived(option.icon)}
-		<button
-			type="button"
-			aria-pressed={value === option.id}
-			onclick={(event) => pick(option.id, event.currentTarget)}
-		>
-			{#if Icon}<Icon class="size-4" aria-hidden="true" />{/if}
-			{option.label}
-			{#if option.count !== undefined}
-				{#key option.count}<span class="count">{option.count}</span>{/key}
-			{/if}
-		</button>
+		{const on = $derived(value === option.id)}
+		{#if option.href}
+			<a
+				class="chip"
+				href={option.href}
+				aria-current={on ? 'page' : undefined}
+				data-on={on || undefined}>{@render inside(option)}</a
+			>
+		{:else}
+			<button
+				type="button"
+				class="chip"
+				aria-pressed={on}
+				data-on={on || undefined}
+				onclick={(event) => pick(option.id, event.currentTarget)}>{@render inside(option)}</button
+			>
+		{/if}
 	{/each}
 </div>
+
+{#snippet inside(option: Chip<T>)}
+	{const Icon = $derived(option.icon)}
+	{#if Icon}<Icon class="size-4" aria-hidden="true" />{/if}
+	{option.label}
+	{#if option.count !== undefined}
+		{#key option.count}<span class="count">{option.count}</span>{/key}
+	{/if}
+{/snippet}
 
 <style>
 	.chips {
@@ -116,7 +134,7 @@
 	.has-after {
 		--to: 2rem;
 	}
-	button {
+	.chip {
 		display: inline-flex;
 		min-height: 2.75rem;
 		flex: none;
@@ -136,13 +154,13 @@
 			color 150ms ease,
 			transform 150ms ease;
 	}
-	button:hover {
+	.chip:hover {
 		border-color: var(--accent);
 	}
-	button:active {
+	.chip:active {
 		transform: scale(0.96);
 	}
-	button[aria-pressed='true'] {
+	.chip[data-on] {
 		border-color: var(--accent);
 		background: var(--accent);
 		color: var(--accent-ink);
@@ -157,18 +175,18 @@
 	.is-small {
 		gap: 0.35rem;
 	}
-	.is-small button {
+	.is-small .chip {
 		position: relative;
 		min-height: 2.25rem;
 		padding-inline: 0.8rem;
 		font-size: 0.8rem;
 	}
-	.is-small button::after {
+	.is-small .chip::after {
 		content: '';
 		position: absolute;
 		inset: -0.25rem 0;
 	}
-	.is-small button[aria-pressed='true'] {
+	.is-small .chip[data-on] {
 		background: var(--accent-soft);
 		color: var(--accent);
 	}
@@ -187,10 +205,10 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		button {
+		.chip {
 			transition: none;
 		}
-		button:active {
+		.chip:active {
 			transform: none;
 		}
 	}

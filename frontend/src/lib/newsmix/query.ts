@@ -1,7 +1,9 @@
 /** The Newsmix channel index query: what the URL says, parsed and serialised the
  * same way on the server and in the browser so every view is shareable. */
 
-export const SORTS = ['cited', 'posts', 'name', 'relevance'] as const;
+import { CHANNEL_SORTS } from './sortChannels.js';
+
+export const SORTS = [...CHANNEL_SORTS, 'relevance'] as const;
 export type Sort = (typeof SORTS)[number];
 
 export interface ChannelQuery {
@@ -11,13 +13,24 @@ export interface ChannelQuery {
 	region: string;
 	/** Content language. Empty means all. */
 	lang: string;
+	/** Kind of channel, one of `CATEGORIES` in `analysis.ts`. Empty means all. */
+	kind: string;
+	/** Only official accounts of governments, armed forces and office holders. */
+	official: boolean;
 	sort: Sort;
 }
 
 export const PAGE_SIZE = 40;
 const MAX_QUERY = 80;
 
-export const DEFAULT_QUERY: ChannelQuery = { q: '', region: '', lang: '', sort: 'cited' };
+export const DEFAULT_QUERY: ChannelQuery = {
+	q: '',
+	region: '',
+	lang: '',
+	kind: '',
+	official: false,
+	sort: 'cited'
+};
 
 const clip = (value: string | null) => (value ?? '').trim().slice(0, MAX_QUERY);
 
@@ -28,6 +41,8 @@ export function parseQuery(params: URLSearchParams): ChannelQuery {
 		q,
 		region: clip(params.get('region') ?? params.get('bias')),
 		lang: clip(params.get('lang')),
+		kind: clip(params.get('kind')),
+		official: params.get('official') === '1',
 		// A search defaults to relevance; browsing defaults to the most cited channels.
 		sort: sort && SORTS.includes(sort) ? sort : q ? 'relevance' : 'cited'
 	};
@@ -39,6 +54,8 @@ export function queryParams(query: ChannelQuery): URLSearchParams {
 	if (query.q) params.set('q', query.q);
 	if (query.region) params.set('region', query.region);
 	if (query.lang) params.set('lang', query.lang);
+	if (query.kind) params.set('kind', query.kind);
+	if (query.official) params.set('official', '1');
 	const defaultSort = query.q ? 'relevance' : 'cited';
 	if (query.sort !== defaultSort) params.set('sort', query.sort);
 	return params;
@@ -49,8 +66,13 @@ export function queryHref(base: string, query: ChannelQuery): string {
 	return search ? `${base}?${search}` : base;
 }
 
+/** How many filters narrow the list, the search aside. */
+export function filterCount(query: ChannelQuery): number {
+	return [query.region, query.lang, query.kind, query.official].filter(Boolean).length;
+}
+
 export function isFiltered(query: ChannelQuery): boolean {
-	return Boolean(query.q || query.region || query.lang);
+	return Boolean(query.q) || filterCount(query) > 0;
 }
 
 /** Lower-case and strip accents, so "Militär" matches "militar" and "MILITÄR". */

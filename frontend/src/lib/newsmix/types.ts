@@ -20,11 +20,40 @@ export interface ChannelSummary {
 	posts: number;
 	/** Latest logged subscriber count, or null when the channel was never crawled. */
 	subscribers: number | null;
+	/** Posts per day, or null when the channel was never measured. */
+	perDay: number | null;
+	/** Unix seconds of the last post when nothing came for two weeks, else null. */
+	quietSince: number | null;
 }
 
 export interface Facet {
 	value: string;
 	count: number;
+}
+
+/** What the list can be narrowed to, with how many channels each choice would leave. */
+export interface ChannelFacets {
+	regions: Facet[];
+	languages: Facet[];
+	/** Kinds of channels, see `CATEGORIES` in `analysis.ts`. */
+	kinds: Facet[];
+	official: number;
+}
+
+/** One channel drawn from the list, with enough about it to decide whether to open it. */
+export interface DrawnChannel {
+	channel: ChannelSummary;
+	description: string | null;
+	topics: string[];
+	/** Channels it was drawn from. */
+	from: number;
+}
+
+/** A channel to add to the favourites. */
+export interface ChannelIdea {
+	channel: ChannelSummary;
+	/** How many of the favourites cite it; 0 when it is only a popular one. */
+	by: number;
 }
 
 /** One month of a channel's collected history. */

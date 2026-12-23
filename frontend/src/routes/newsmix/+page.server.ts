@@ -1,6 +1,13 @@
 import type { Actions, PageServerLoad } from './$types';
-import { parseQuery } from '#lib/newsmix/query.js';
-import { channelIndex, queryChannels } from '#lib/server/newsmix/channels.js';
+import { filterCount, parseQuery } from '#lib/newsmix/query.js';
+import {
+	channelIndex,
+	filterIndex,
+	nearestNames,
+	queryChannels,
+	queryFacets,
+	summarise
+} from '#lib/server/newsmix/channels.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
 /** The channel index: only the first page of matches and the filter facets go
@@ -9,11 +16,23 @@ export const load: PageServerLoad = async ({ url }) => {
 	const query = parseQuery(url.searchParams);
 	try {
 		const [page, index] = await Promise.all([queryChannels(query), channelIndex()]);
+		// A search without a match gets a way on: similar names, and the same search unfiltered.
+		const lost = page.total === 0 && query.q !== '';
 		return {
 			query,
 			page,
-			regions: index.regions,
-			languages: index.languages,
+			facets: queryFacets(index, query),
+			near: lost ? await summarise(nearestNames(index.entries, query.q)) : [],
+			unfiltered:
+				lost && filterCount(query)
+					? filterIndex(index.entries, {
+							...query,
+							region: '',
+							lang: '',
+							kind: '',
+							official: false
+						}).length
+					: 0,
 			channelCount: index.entries.length,
 			loadError: false
 		};
@@ -23,8 +42,9 @@ export const load: PageServerLoad = async ({ url }) => {
 		return {
 			query,
 			page: { items: [], total: 0, offset: 0, next: null },
-			regions: [],
-			languages: [],
+			facets: { regions: [], languages: [], kinds: [], official: 0 },
+			near: [],
+			unfiltered: 0,
 			channelCount: 0,
 			loadError: true
 		};
@@ -36,7 +56,7 @@ export const actions: Actions = {
 	search: async ({ request }) => {
 		const data = await request.formData();
 		const params = new URLSearchParams();
-		for (const key of ['q', 'name', 'region', 'bias', 'lang', 'sort']) {
+		for (const key of ['q', 'name', 'region', 'bias', 'lang', 'kind', 'official', 'sort']) {
 			const value = data.get(key)?.toString();
 			if (value) params.set(key, value);
 		}

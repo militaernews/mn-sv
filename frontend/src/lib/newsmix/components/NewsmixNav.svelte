@@ -23,7 +23,7 @@
 		{ href: '/newsmix/stats', label: m.nmNavStats(), icon: IconChart, show: true },
 		{
 			href: '/newsmix/pending',
-			label: canModerate ? m.nmNavPending() : m.nmNavSubmissions(),
+			label: canModerate ? m.nmNavPending() : m.nmNavMine(),
 			icon: IconInbox,
 			show: member
 		}
@@ -31,7 +31,8 @@
 
 	function active(href: string): boolean {
 		const path = page.url.pathname;
-		if (href === '/newsmix') return path === '/newsmix' || path.startsWith('/newsmix/channel/');
+		// One channel, a comparison of two and the channels in one language belong to the list.
+		if (href === '/newsmix') return /^\/newsmix(\/(channel|compare|language)(\/.*)?)?$/.test(path);
 		return path === href || path.startsWith(`${href}/`);
 	}
 </script>
@@ -78,7 +79,7 @@
 				<a
 					href={section.href}
 					aria-current={isActive ? 'page' : undefined}
-					class="nm-tab relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors {isActive
+					class="nm-tab relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[min(11px,3.05vw)] font-medium transition-colors {isActive
 						? 'text-primary'
 						: 'text-base-content/60'}"
 				>
@@ -90,7 +91,7 @@
 						<Icon class="size-5" aria-hidden="true" />
 						<span class="absolute -top-1.5 left-3.5">{@render badge(section.href)}</span>
 					</span>
-					<span class="max-w-full truncate px-1">{section.label}</span>
+					<span class="max-w-full truncate">{section.label}</span>
 				</a>
 			</li>
 		{/each}

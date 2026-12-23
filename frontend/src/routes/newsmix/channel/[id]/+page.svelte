@@ -18,7 +18,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
-	import ChannelCard from '#lib/newsmix/components/ChannelCard.svelte';
+	import ChannelRows from '#lib/newsmix/components/ChannelRows.svelte';
 	import CitationFlow from '#lib/newsmix/components/CitationFlow.svelte';
 	import EngagementPanel from '#lib/newsmix/components/EngagementPanel.svelte';
 	import FavoriteButton from '#lib/newsmix/components/FavoriteButton.svelte';
@@ -596,11 +596,7 @@
 		<h2 id="nm-similar" class="nm-section-title mb-1">{m.nmSimilarTitle()}</h2>
 		<p class="mb-3 text-xs text-base-content/60">{m.nmSimilarText()}</p>
 		{#if data.similar.length}
-			<ul class="tg-panel divide-y divide-base-300/40 overflow-hidden">
-				{#each data.similar as item (item.channelId)}
-					<ChannelCard channel={item} />
-				{/each}
-			</ul>
+			<ChannelRows channels={data.similar} />
 		{:else}
 			<p class="tg-panel px-4 py-6 text-center text-sm text-base-content/60">
 				{m.nmSimilarEmpty()}

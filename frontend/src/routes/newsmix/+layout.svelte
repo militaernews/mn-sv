@@ -2,7 +2,9 @@
 	import { onNavigate } from '$app/navigation';
 	import AppTheme from '#lib/AppTheme.svelte';
 	import NewsmixNav from '#lib/newsmix/components/NewsmixNav.svelte';
+	import PairTray from '#lib/newsmix/components/PairTray.svelte';
 	import { favorites } from '#lib/newsmix/stores/favorites.svelte.js';
+	import { pair } from '#lib/newsmix/stores/pair.svelte.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -58,11 +60,15 @@
 
 <AppTheme>
 	<main
-		class="nm-main mx-auto flex w-full max-w-5xl min-w-0 flex-col px-4 pt-3 sm:px-6 sm:pt-6 lg:max-w-6xl"
+		class={[
+			'nm-main mx-auto flex w-full max-w-5xl min-w-0 flex-col px-4 pt-3 sm:px-6 sm:pt-6 lg:max-w-6xl',
+			pair.on && 'picking'
+		]}
 	>
 		<NewsmixNav member={data.member} canModerate={data.canModerate} />
 		{@render children()}
 	</main>
+	{#if pair.on}<PairTray />{/if}
 </AppTheme>
 
 <style>
@@ -70,9 +76,66 @@
 	.nm-main {
 		padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
 	}
+	/* And for the two picked channels above it. */
+	.picking {
+		padding-bottom: calc(16rem + env(safe-area-inset-bottom));
+	}
 	@media (min-width: 640px) {
 		.nm-main {
 			padding-bottom: 3rem;
+		}
+		.picking {
+			padding-bottom: 7rem;
+		}
+	}
+	/* The round buttons and links of all Newsmix pages. */
+	:global(.nm-pill) {
+		display: inline-flex;
+		min-height: 2.75rem;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding-inline: 1.05rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--strong);
+		transition:
+			transform 150ms ease,
+			border-color 150ms ease,
+			background-color 150ms ease;
+	}
+	:global(.nm-pill:hover) {
+		border-color: var(--accent);
+	}
+	:global(.nm-pill:active) {
+		transform: scale(0.97);
+	}
+	:global(.nm-pill:disabled) {
+		pointer-events: none;
+		opacity: 0.5;
+	}
+	:global(.nm-pill[aria-pressed='true']) {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	:global(.nm-pill.is-strong) {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	:global(.nm-pill.is-small) {
+		padding-inline: 0.85rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.nm-pill) {
+			transition: none;
+		}
+		:global(.nm-pill:active) {
+			transform: none;
 		}
 	}
 	:global(::view-transition-group(nm-avatar)) {

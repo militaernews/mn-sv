@@ -8,10 +8,25 @@
 import { cached, invalidate } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
 import { fold, PAGE_SIZE, type ChannelQuery } from '#lib/newsmix/query.js';
-import type { ChannelPage, ChannelSummary, Facet } from '#lib/newsmix/types.js';
+import { channelOrder } from '#lib/newsmix/sortChannels.js';
+import type {
+	ChannelFacets,
+	ChannelPage,
+	ChannelSummary,
+	DrawnChannel,
+	Facet
+} from '#lib/newsmix/types.js';
+import { tally } from '#lib/newsmix/groups.js';
 import { channelLanguage } from '#lib/newsmix/languages.js';
 import { parseBias } from '#lib/newsmix/regions.js';
-import { effectiveCategory, isOfficial, postLanguages } from '#lib/newsmix/analysis.js';
+import {
+	CATEGORIES,
+	effectiveCategory,
+	isOfficial,
+	postLanguages,
+	topicsOf
+} from '#lib/newsmix/analysis.js';
+import { distance } from '#lib/suggest.js';
 import {
 	listFiles,
 	listSources,
@@ -37,6 +52,7 @@ export interface ChannelIndex {
 	byId: Map<number, IndexEntry>;
 	regions: Facet[];
 	languages: Facet[];
+	kinds: Facet[];
 	graph: NetworkGraph;
 }
 
@@ -52,13 +68,9 @@ export function allSources(): Promise<SourceRow[]> {
 	return cached('newsmix:sources', { ttlMs: TTL, swr: true }, () => listSources());
 }
 
-function facets(values: (string | null)[]): Facet[] {
-	const counts = new Map<string, number>();
-	for (const value of values) if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
-	return [...counts.entries()]
-		.map(([value, count]) => ({ value, count }))
-		.sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
-}
+/** Two weeks without a post, measured when the figures were taken: a crawler that stands still
+ *  must not make every channel look silent. */
+const QUIET = 14 * 86_400;
 
 /** Build the index from raw rows. Pure, so it is unit-tested. */
 export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex {
@@ -74,8 +86,9 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 	for (const row of rows) {
 		if (row.subscribers != null) subscribers.set(Number(row.channelId), Number(row.subscribers));
 	}
-	for (const row of graph.signals ?? []) {
-		if (row.subscribers != null) subscribers.set(Number(row.channelId), row.subscribers);
+	const signals = new Map((graph.signals ?? []).map((row) => [Number(row.channelId), row]));
+	for (const [id, row] of signals) {
+		if (row.subscribers != null) subscribers.set(id, row.subscribers);
 	}
 
 	const entries: IndexEntry[] = [];
@@ -85,6 +98,8 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 		if (!Number.isFinite(channelId) || byId.has(channelId)) continue;
 		const name = (row.displayName || row.channelName || String(channelId)).trim();
 		const username = row.username?.trim().replace(/^@/, '') || null;
+		const signal = signals.get(channelId);
+		const last = signal?.lastPostAt ?? null;
 		const summary = {
 			channelId,
 			name,
@@ -100,7 +115,9 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 			official: isOfficial(row),
 			cited: cited.get(channelId) ?? 0,
 			posts: posts.get(channelId) ?? 0,
-			subscribers: subscribers.get(channelId) ?? null
+			subscribers: subscribers.get(channelId) ?? null,
+			perDay: signal?.postsPerDay ?? null,
+			quietSince: last && signal && signal.computedAt - last > QUIET ? last : null
 		};
 		const entry: IndexEntry = {
 			row,
@@ -118,8 +135,9 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 		entries,
 		byId,
 		// A channel filed under several countries counts for each of them.
-		regions: facets(entries.flatMap((entry) => entry.summary.regions)),
-		languages: facets(entries.map((entry) => entry.summary.language)),
+		regions: tally(entries.flatMap((entry) => entry.summary.regions)),
+		languages: tally(entries.map((entry) => entry.summary.language)),
+		kinds: tally(entries.map((entry) => entry.summary.category)),
 		graph
 	};
 }
@@ -138,35 +156,107 @@ export function channelIndex(): Promise<ChannelIndex> {
 	});
 }
 
-const byName = (a: IndexEntry, b: IndexEntry) =>
-	a.summary.name.localeCompare(b.summary.name, 'de', { sensitivity: 'base' });
-
-/** Filter and sort the index. Pure. */
-export function filterIndex(entries: IndexEntry[], query: ChannelQuery): IndexEntry[] {
+/** The channels that fit `query`, in no particular order. */
+function matching(entries: readonly IndexEntry[], query: ChannelQuery): IndexEntry[] {
 	const terms = fold(query.q).split(/\s+/).filter(Boolean);
-	const matches = entries.filter(
+	return entries.filter(
 		(entry) =>
 			(!query.region ||
 				entry.summary.regions.includes(query.region) ||
 				entry.summary.region === query.region) &&
 			(!query.lang || entry.summary.language === query.lang) &&
+			(!query.kind || entry.summary.category === query.kind) &&
+			(!query.official || entry.summary.official) &&
 			terms.every((term) => entry.haystack.includes(term))
 	);
+}
+
+/** Filter and sort the index. Pure. */
+export function filterIndex(entries: IndexEntry[], query: ChannelQuery): IndexEntry[] {
+	const first = fold(query.q).split(/\s+/).find(Boolean);
 	const score = (entry: IndexEntry) => {
-		if (!terms.length) return 0;
-		const first = terms[0];
+		if (!first) return 0;
 		if (entry.title.split(/\s+/).some((word) => word === first)) return 3;
 		if (entry.title.startsWith(first)) return 2;
 		if (entry.title.includes(first)) return 1;
 		return 0;
 	};
-	const compare: Record<ChannelQuery['sort'], (a: IndexEntry, b: IndexEntry) => number> = {
-		cited: (a, b) => b.summary.cited - a.summary.cited || byName(a, b),
-		posts: (a, b) => b.summary.posts - a.summary.posts || byName(a, b),
-		name: byName,
-		relevance: (a, b) => score(b) - score(a) || b.summary.cited - a.summary.cited || byName(a, b)
+	const order = channelOrder(query.sort === 'relevance' ? 'cited' : query.sort);
+	return matching(entries, query).sort(
+		(a, b) => (query.sort === 'relevance' ? score(b) - score(a) : 0) || order(a.summary, b.summary)
+	);
+}
+
+/**
+ * What the list can be narrowed to: for each choice, how many channels it would leave under the
+ * other filters. The order is that of the whole index, so nothing jumps while somebody types.
+ */
+export function queryFacets(
+	index: Pick<ChannelIndex, 'entries' | 'regions' | 'languages' | 'kinds'>,
+	query: ChannelQuery
+): ChannelFacets {
+	const count = (all: readonly Facet[], values: (string | null)[]): Facet[] => {
+		const left = new Map(tally(values).map((facet) => [facet.value, facet.count]));
+		return all.map(({ value }) => ({ value, count: left.get(value) ?? 0 }));
 	};
-	return matches.sort(compare[query.sort]);
+	const without = (patch: Partial<ChannelQuery>) =>
+		matching(index.entries, { ...query, ...patch }).map((entry) => entry.summary);
+	return {
+		regions: count(
+			index.regions,
+			without({ region: '' }).flatMap((channel) => channel.regions)
+		),
+		languages: count(
+			index.languages,
+			without({ lang: '' }).map((channel) => channel.language)
+		),
+		kinds: count(
+			// "Other" says little and comes last, however many there are.
+			index.kinds.toSorted((a, b) => Number(a.value === 'other') - Number(b.value === 'other')),
+			without({ kind: '' }).map((channel) => channel.category)
+		).filter((facet) => (CATEGORIES as readonly string[]).includes(facet.value)),
+		official: without({ official: true }).length
+	};
+}
+
+/** The channels whose name or handle comes closest to a search that found nothing. Pure. */
+export function nearestNames(entries: readonly IndexEntry[], q: string, limit = 3): IndexEntry[] {
+	const words = fold(q)
+		.split(/[^\p{L}\p{N}]+/u)
+		.filter((word) => word.length > 2);
+	if (!words.length) return [];
+	const likeness = (entry: IndexEntry) => {
+		const own = entry.title.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+		const best = words.map((word) =>
+			Math.max(
+				0,
+				...own.map((other) => 1 - distance(word, other) / Math.max(word.length, other.length))
+			)
+		);
+		return best.reduce((sum, value) => sum + value, 0) / best.length;
+	};
+	return entries
+		.map((entry) => ({ entry, near: likeness(entry) }))
+		.filter(({ near }) => near >= 0.6)
+		.sort((a, b) => b.near - a.near || b.entry.summary.cited - a.entry.summary.cited)
+		.slice(0, limit)
+		.map(({ entry }) => entry);
+}
+
+/** Draws one channel from the list `query` describes, leaving out the ones just seen. Quiet
+ *  channels are drawn only when nothing else is left. `random` is 0 to 1. Pure. */
+export function drawFrom(
+	entries: readonly IndexEntry[],
+	query: ChannelQuery,
+	seen: readonly number[],
+	random: number
+): { entry: IndexEntry; from: number } | null {
+	const all = matching(entries, query);
+	const fresh = all.filter((entry) => !seen.includes(entry.summary.channelId));
+	const awake = fresh.filter((entry) => entry.summary.quietSince === null);
+	const pool = awake.length ? awake : fresh.length ? fresh : all;
+	const entry = pool[Math.min(pool.length - 1, Math.floor(random * pool.length))];
+	return entry ? { entry, from: all.length } : null;
 }
 
 /** File ids never change their storage key, so the mapping is kept for good. */
@@ -224,6 +314,23 @@ export async function queryChannels(
 		total: matches.length,
 		offset: start,
 		next: start + slice.length < matches.length ? start + slice.length : null
+	};
+}
+
+/** One channel drawn from the list, with its description. Null when nothing fits. */
+export async function drawChannel(
+	query: ChannelQuery,
+	seen: readonly number[]
+): Promise<DrawnChannel | null> {
+	const index = await channelIndex();
+	const drawn = drawFrom(index.entries, query, seen, Math.random());
+	if (!drawn) return null;
+	const [channel] = await summarise([drawn.entry]);
+	return {
+		channel,
+		description: drawn.entry.row.description?.trim() || null,
+		topics: topicsOf(drawn.entry.row.topics),
+		from: drawn.from
 	};
 }
 
