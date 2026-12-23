@@ -72,7 +72,8 @@
 
 	const listId = $derived(`${id}-list`);
 	const optionId = (index: number) => `${id}-opt-${index}`;
-	const groups = $derived(groupOptions(filterOptions(options, query)));
+	// The options exist only while the list is open: some lists hold hundreds of them.
+	const groups = $derived(open ? groupOptions(filterOptions(options, query)) : []);
 	const flat = $derived(groups.flatMap((group) => group.options));
 	const picked = $derived(
 		selectedOptions(options, multiple ? (values ?? []) : value ? [value] : [])
@@ -189,8 +190,7 @@
 		role="option"
 		aria-selected={selected}
 		aria-disabled={option.disabled || undefined}
-		class="ss-option"
-		class:ss-active={index === active}
+		class={['ss-option', index === active && 'ss-active']}
 		onpointerdown={(event) => event.preventDefault()}
 		onpointermove={() => {
 			if (!option.disabled) active = index;
@@ -216,9 +216,7 @@
 	<!-- A tap anywhere on the field focuses the input; the keyboard goes there directly. -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
-		class="ss-field"
-		class:ss-invalid={invalid}
-		class:ss-disabled={disabled}
+		class={['ss-field', { 'ss-invalid': invalid, 'ss-disabled': disabled }]}
 		onpointerdown={(event) => {
 			if (event.target !== input && !(event.target as Element).closest('button')) {
 				event.preventDefault();
@@ -302,7 +300,7 @@
 		</button>
 	</div>
 
-	<div class="ss-popup" class:ss-above={above} hidden={!open}>
+	<div class={['ss-popup', above && 'ss-above']} hidden={!open}>
 		<div
 			id={listId}
 			role="listbox"
@@ -327,7 +325,7 @@
 				{/if}
 			{/each}
 		</div>
-		{#if !flat.length}
+		{#if open && !flat.length}
 			<p class="ss-empty">{emptyText ?? m.selectNoResults()}</p>
 		{/if}
 	</div>
@@ -398,6 +396,7 @@
 		line-height: 1;
 	}
 	.ss-button {
+		position: relative;
 		display: inline-grid;
 		place-items: center;
 		width: 2.25rem;
@@ -405,6 +404,12 @@
 		flex-shrink: 0;
 		border-radius: 999px;
 		color: var(--muted);
+	}
+	/* 44 px for a thumb. */
+	.ss-button::after {
+		content: '';
+		position: absolute;
+		inset: -0.25rem;
 	}
 	.ss-button:hover {
 		background: var(--accent-soft);

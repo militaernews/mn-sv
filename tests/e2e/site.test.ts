@@ -351,6 +351,21 @@ describe('site routes', () => {
 		const pairedHtml = await paired.text();
 		expect(pairedHtml).toContain('Times cited');
 		expect(pairedHtml).not.toContain('Pick two channels');
+		// Open to all, but the rest of the figures comes with the pass of the channel pages.
+		expect(pairedHtml).toContain('With a pass you also see');
+		expect(pairedHtml).not.toContain('Who cites whom');
+		expect(pairedHtml).not.toContain('Own posts');
+
+		const headers = { cookie: accessCookie('pro', 9) };
+		const inside = await request(`/newsmix/compare?a=${ids[0]}&b=${ids[1]}`, { headers });
+		const insideHtml = await inside.text();
+		expect(insideHtml).toContain('Who cites whom');
+		expect(insideHtml).toContain('Own posts');
+		expect(insideHtml).not.toContain('With a pass you also see');
+
+		// Handles work too, and a channel is never compared with itself.
+		const same = await request('/newsmix/compare?a=@frontreport&b=@frontreport');
+		expect(await same.text()).toContain('Pick a second channel');
 	});
 
 	test('a language list shows the figure it is sorted by', async () => {

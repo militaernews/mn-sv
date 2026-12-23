@@ -1,58 +1,89 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { channelIndex } from '#lib/server/newsmix/channels.js';
+import { hasRight } from '#lib/server/auth/viewer.js';
+import { cached } from '#lib/server/core/cache.js';
 import { logError } from '#lib/server/core/errorLog.js';
-import { rankOf } from '#lib/newsmix/compare.js';
+import {
+	channelIndex,
+	findChannel,
+	summarise,
+	type IndexEntry
+} from '#lib/server/newsmix/channels.js';
+import { channelHistory, engagementRanking } from '#lib/server/newsmix/newsmixApi.js';
+import {
+	connection,
+	OPEN_FIGURES,
+	opponents,
+	starts,
+	versusRows
+} from '#lib/server/newsmix/versus.js';
 
-/** Picks two channels to put side by side; every channel is offered in the selectors. */
-export const load: PageServerLoad = async ({ url }) => {
-	let index;
-	try {
-		index = await channelIndex();
-	} catch (err) {
+/** Posts per month of one channel, from the same snapshot as its own page. */
+const months = (channelId: number) =>
+	cached(`newsmix:history:${channelId}:all`, { ttlMs: 600_000, swr: true }, () =>
+		channelHistory(channelId, 'all')
+	);
+
+/** Picks two channels to put side by side; every channel is offered in the selectors. The page
+ *  is open to all, what goes beyond the public figures needs the pass of the channel pages. */
+export const load: PageServerLoad = async (event) => {
+	const index = await channelIndex().catch((err) => {
 		logError('newsmix compare page', err);
 		error(503, 'Channels are unavailable right now');
+	});
+	const inside = hasRight(event, 'apps');
+	const query = event.url.searchParams;
+	const a = findChannel(index, query.get('a') ?? '');
+	const other = findChannel(index, query.get('b') ?? '');
+	const b = other === a ? null : other;
+
+	const side = async (entry: IndexEntry | null) => {
+		if (!entry) return null;
+		const [summary] = await summarise([entry]);
+		return { ...summary, description: (inside && entry.row.description?.trim()) || null };
+	};
+	const base = {
+		inside,
+		a: await side(a),
+		b: await side(b),
+		options: index.entries
+			.map(({ summary }) => ({
+				channelId: summary.channelId,
+				name: summary.name,
+				username: summary.username,
+				language: summary.language,
+				region: summary.regions[0] ?? null,
+				quiet: summary.quietSince !== null
+			}))
+			.sort((x, y) => x.name.localeCompare(y.name, 'de', { sensitivity: 'base' }))
+	};
+	const nothing = { rows: [], links: null, history: null, matches: [], starts: [] };
+
+	if (!a || !b) {
+		const picked = a ?? b;
+		return picked
+			? { ...base, ...nothing, matches: await opponents(index, picked) }
+			: { ...base, ...nothing, starts: await starts(index) };
 	}
 
-	// Subscribers only exist in the citation graph's signals, not in the source rows.
-	const subscribers = new Map<number, number>();
-	for (const signal of index.graph.signals ?? []) {
-		if (signal.subscribers != null) subscribers.set(Number(signal.channelId), signal.subscribers);
-	}
-	const summaries = index.entries.map((entry) => entry.summary);
-	// Every channel's figures, so each value can be placed among all of them.
-	const peers = {
-		subscribers: summaries.map((row) => subscribers.get(row.channelId) ?? null),
-		posts: summaries.map((row) => row.posts),
-		cited: summaries.map((row) => row.cited)
-	};
-	const pick = (param: string | null) => {
-		const id = Number(param);
-		const summary = summaries.find((row) => row.channelId === id);
-		if (!summary) return null;
-		const reached = subscribers.get(summary.channelId) ?? null;
-		return {
-			...summary,
-			subscribers: reached,
-			ranks: {
-				subscribers: rankOf(reached, peers.subscribers),
-				posts: rankOf(summary.posts, peers.posts),
-				cited: rankOf(summary.cited, peers.cited)
-			}
-		};
-	};
-	const options = summaries
-		.map((row) => ({
-			channelId: row.channelId,
-			name: row.name,
-			username: row.username,
-			language: row.language
-		}))
-		.sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
+	const pair = [a.summary.channelId, b.summary.channelId] as const;
+	if (!inside) return { ...base, ...nothing, rows: versusRows(index, [], ...pair, OPEN_FIGURES) };
 
+	const [ranking, links] = await Promise.all([
+		cached('newsmix:engagement', { ttlMs: 600_000, swr: true }, engagementRanking).catch(
+			() => null
+		),
+		connection(index, ...pair)
+	]);
 	return {
-		a: pick(url.searchParams.get('a')),
-		b: pick(url.searchParams.get('b')),
-		options
+		...base,
+		...nothing,
+		rows: versusRows(index, ranking?.channels ?? [], ...pair),
+		links,
+		// Streamed: the figures do not wait for two histories.
+		history: Promise.all(pair.map(months)).catch((err) => {
+			logError('newsmix compare page: history', err, { detail: { a: pair[0], b: pair[1] } });
+			return null;
+		})
 	};
 };
