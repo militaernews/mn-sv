@@ -503,72 +503,145 @@ function engagement(id: number) {
 	};
 }
 
-/** What waits for a moderator: two new channels and three corrections of different kinds. */
-function queue() {
-	const at = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+/** Answers given in this sandbox; null is a suggestion that was taken back. A restart brings the
+ *  whole queue back. */
+const answered = new Map<string, { status: string; reviewedat: string } | null>();
+
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+/** An edit that leaves everything as it is. */
+const UNTOUCHED = {
+	channelname: null,
+	username: null,
+	bias: null,
+	invite: null,
+	avatar: null,
+	bloats: null
+};
+/** Text filters in use; the edit of the channel keeps one, drops one and adds one. */
+const FILTERS: Record<number, string[]> = { 1_010: ['Join us', 'Our partner channel'] };
+
+/** What waits for a moderator: three new channels and four corrections of different kinds. */
+function queue(status: string) {
 	const person = (name: string | null) => ({ userid: `user-${name}`, userusername: name });
-	const nothing = {
-		channelname: null,
-		username: null,
-		bias: null,
-		invite: null,
-		avatar: null,
-		bloats: null
-	};
+	const creations = [
+		{
+			id: 1,
+			channelid: null,
+			channelname: 'Harbour Lights',
+			username: 'harbour_lights',
+			bias: flag('GB'),
+			invite: null,
+			avatar: null,
+			bloats: '["Subscribe to Harbour Lights"]',
+			createdat: hoursAgo(3),
+			...person('reader_one')
+		},
+		{
+			id: 2,
+			channelid: 7_100,
+			channelname: 'Night Convoy',
+			username: '',
+			bias: flag('PL') + flag('UA'),
+			invite: 'mockinvite7100',
+			avatar: null,
+			bloats: null,
+			createdat: hoursAgo(31),
+			...person(null)
+		},
+		{
+			id: 3,
+			channelid: 1_006,
+			channelname: 'Sent in twice',
+			username: 'sent_in_twice',
+			bias: flag('UA'),
+			invite: null,
+			avatar: null,
+			bloats: null,
+			createdat: hoursAgo(80),
+			...person('mapfan')
+		}
+	];
+	const edits = [
+		{
+			id: 11,
+			channelid: 42,
+			...UNTOUCHED,
+			channelname: 'Front Report Daily',
+			...person('reader_two')
+		},
+		{ id: 12, channelid: 1_003, ...UNTOUCHED, bias: flag('PL') + flag('UA'), ...person('mapfan') },
+		{
+			id: 13,
+			channelid: 1_010,
+			...UNTOUCHED,
+			username: 'moved_handle',
+			bloats: '["Join us","More at our second channel"]',
+			...person('reader_one')
+		},
+		// The channel went private: no handle any more, an invite link instead.
+		{
+			id: 14,
+			channelid: 1_014,
+			...UNTOUCHED,
+			username: '',
+			invite: 'mockinvite1014',
+			...person('mapfan')
+		}
+	].map((edit, i) => ({ ...edit, createdat: hoursAgo(5 + i * 20) }));
+
+	const left = <T extends { id: number }>(kind: string, rows: T[]) =>
+		rows
+			.filter((row) => answered.get(`${kind}${row.id}`) !== null)
+			.map((row) => ({ ...row, status: 'pending', ...answered.get(`${kind}${row.id}`) }))
+			.filter((row) => status === 'all' || row.status === status);
+	return { creations: left('creation', creations), edits: left('edit', edits) };
+}
+
+/** What the signed-in member of the sandbox suggested: two that wait, one of each answer. */
+function submissions() {
+	const own = (id: number, hours: number, status: string) => ({
+		id,
+		userid: 'dev-pro',
+		status,
+		createdat: hoursAgo(hours),
+		reviewedat: status === 'pending' ? null : hoursAgo(hours - 20)
+	});
 	return {
 		creations: [
-			{
-				id: 1,
-				channelid: null,
-				channelname: 'Harbour Lights',
-				username: 'harbour_lights',
-				bias: flag('GB'),
-				invite: null,
-				avatar: null,
-				bloats: '["Subscribe to Harbour Lights"]',
-				status: 'pending',
-				createdat: at(3),
-				...person('reader_one')
-			},
-			{
-				id: 2,
-				channelid: 7_100,
-				channelname: 'Night Convoy',
-				username: '',
-				bias: flag('PL') + flag('UA'),
-				invite: 'https://t.me/+mockinvite',
-				avatar: null,
-				bloats: null,
-				status: 'pending',
-				createdat: at(31),
-				...person(null)
-			}
+			{ ...own(21, 5, 'pending'), channelid: 7_100, channelname: 'Night Convoy', username: '' },
+			{ ...own(22, 300, 'approved'), channelid: 1_004, channelname: 'Accepted', username: '' }
 		],
 		edits: [
-			{
-				id: 11,
-				channelid: 42,
-				...nothing,
-				channelname: 'Front Report Daily',
-				...person('reader_two')
-			},
-			{ id: 12, channelid: 1_003, ...nothing, bias: flag('UA') + flag('PL'), ...person('mapfan') },
-			{
-				id: 13,
-				channelid: 1_010,
-				...nothing,
-				username: 'moved_handle',
-				bloats: '["Join us","More at our second channel"]',
-				...person('reader_one')
-			}
-		].map((edit, i) => ({ ...edit, status: 'pending', createdat: at(5 + i * 20) }))
+			{ ...own(31, 28, 'pending'), channelid: 1_003, ...UNTOUCHED, bias: flag('PL') },
+			{ ...own(32, 500, 'rejected'), channelid: 1_010, ...UNTOUCHED, channelname: 'Other name' }
+		]
 	};
+}
+
+/** Decisions about suggestions. What an approval writes to the catalogue is accepted, not kept. */
+function decide(url: URL, request: Request): Response | Promise<Response> | undefined {
+	const kind = { '/newsmix/pending-edit': 'edit', '/newsmix/pending-creation': 'creation' }[
+		url.pathname
+	];
+	if (!kind) {
+		const writes = url.pathname === '/newsmix/source' || url.pathname === '/newsmix/bloats';
+		return writes ? Response.json({ ok: true }) : undefined;
+	}
+	if (request.method === 'DELETE') answered.set(`${kind}${url.searchParams.get('id')}`, null);
+	if (request.method !== 'PATCH') return Response.json({ ok: true });
+	return request
+		.clone()
+		.json()
+		.then(({ id, status }: { id: number; status?: string }) => {
+			if (status) answered.set(`${kind}${id}`, { status, reviewedat: new Date().toISOString() });
+			return Response.json({ ok: true });
+		});
 }
 
 /** Answers for the Newsmix endpoints; everything else falls through to the plain fake. */
 export const busyNewsmix: Handler = (url, request) => {
 	const query = url.searchParams;
-	if (request.method !== 'GET') return undefined;
+	if (request.method !== 'GET') return decide(url, request);
 	switch (url.pathname) {
 		case '/newsmix/sources': {
 			const id = Number(query.get('id') ?? 0);
@@ -605,7 +678,11 @@ export const busyNewsmix: Handler = (url, request) => {
 				months: history(Number(query.get('channelId') ?? 0), query.get('range') ?? '')
 			});
 		case '/newsmix/pending':
-			return Response.json(queue());
+			return Response.json(queue(query.get('status') ?? 'pending'));
+		case '/newsmix/submissions':
+			return Response.json(submissions());
+		case '/newsmix/bloats':
+			return Response.json({ patterns: FILTERS[Number(query.get('channelId'))] ?? [] });
 	}
 	return undefined;
 };

@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import {
 	deletePendingCreation,
 	deletePendingEdit,
+	getBloats,
 	getPendingCreation,
 	getPendingEdit,
 	getSource,
@@ -19,6 +20,7 @@ import { deleteFileFromStorage } from '#lib/server/newsmix/backblaze';
 import { logError } from '#lib/server/core/errorLog.js';
 import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
 import { avatarUrls, channelIndex, refreshChannels } from '#lib/server/newsmix/channels.js';
+import { knownChannel } from '#lib/server/newsmix/suggestions.js';
 
 const avatarUrl = (file: AvatarFile | null) =>
 	file?.key ? `/newsmix/api/avatar/${encodeURIComponent(file.key)}` : null;
@@ -36,6 +38,11 @@ function parseBloats(json: string | null): string[] | null {
 // Unknown dates stay empty: the page shows nothing rather than 1 Jan 1970.
 const iso = (value: string | Date | null) => (value ? new Date(value).toISOString() : '');
 
+/** A case that nobody has decided yet: two moderators can have the same queue on their screens,
+ *  and the second answer must not undo the first. */
+const stillOpen = <T extends { status: string }>(row: T | null) =>
+	row?.status === 'pending' ? row : null;
+
 /** Moderators review everything that is pending; everyone else sees what they submitted. */
 export const load: PageServerLoad = async (event) => {
 	const viewer = requireRight(event, 'apps');
@@ -44,23 +51,36 @@ export const load: PageServerLoad = async (event) => {
 
 	if (!canModerate) {
 		try {
-			const { creations, edits } = await listSubmissions(viewer.id!);
+			const [{ creations, edits }, index] = await Promise.all([
+				listSubmissions(viewer.id!),
+				// Only for names and pictures: the list works without them.
+				channelIndex().catch(() => null)
+			]);
+			// An edit carries only what it changes: the channel itself comes from the catalogue.
+			const channels = edits.map((item) => index?.byId.get(Number(item.channelId)) ?? null);
+			const pictures = await avatarUrls(channels.map((entry) => entry?.avatarFileId));
 			const mine = [
 				...creations.map((item) => ({
 					kind: 'creation' as const,
 					id: item.id,
-					channelId: item.channelId,
+					channelId: item.channelId === null ? null : Number(item.channelId),
 					name: item.channelName,
+					username: item.username || null,
+					avatar: avatarUrl(item.avatarFile),
 					status: item.status,
-					createdAt: iso(item.createdAt)
+					createdAt: iso(item.createdAt),
+					decidedAt: iso(item.reviewedAt)
 				})),
-				...edits.map((item) => ({
+				...edits.map((item, i) => ({
 					kind: 'edit' as const,
 					id: item.id,
-					channelId: item.channelId,
-					name: item.channelName,
+					channelId: item.channelId === null ? null : Number(item.channelId),
+					name: channels[i]?.summary.name ?? item.channelName,
+					username: channels[i]?.summary.username ?? null,
+					avatar: pictures.get(channels[i]?.avatarFileId ?? '') ?? null,
 					status: item.status,
-					createdAt: iso(item.createdAt)
+					createdAt: iso(item.createdAt),
+					decidedAt: iso(item.reviewedAt)
 				}))
 			].sort((a, b) => (b.createdAt || '0').localeCompare(a.createdAt || '0'));
 			return { canModerate, mine, edits: [], creations: [], loadError: false };
@@ -73,7 +93,15 @@ export const load: PageServerLoad = async (event) => {
 	try {
 		const [{ edits, creations }, index] = await Promise.all([listPending(), channelIndex()]);
 		const current = edits.map((item) => index.byId.get(Number(item.edit.channelId)) ?? null);
-		const sourceAvatars = await avatarUrls(current.map((entry) => entry?.avatarFileId));
+		const [sourceAvatars, filters] = await Promise.all([
+			avatarUrls(current.map((entry) => entry?.avatarFileId)),
+			// Only an edit that touches the text filters needs those in use beside it.
+			Promise.all(
+				edits.map(({ edit }) =>
+					edit.bloats === null ? null : getBloats(Number(edit.channelId)).catch(() => null)
+				)
+			)
+		]);
 		return {
 			canModerate,
 			mine: [],
@@ -90,7 +118,8 @@ export const load: PageServerLoad = async (event) => {
 						username: row?.username ?? null,
 						bias: row?.bias ?? null,
 						invite: row?.invite ?? null,
-						avatar: entry?.avatarFileId ? (sourceAvatars.get(entry.avatarFileId) ?? null) : null
+						avatar: entry?.avatarFileId ? (sourceAvatars.get(entry.avatarFileId) ?? null) : null,
+						bloats: filters[i]
 					},
 					proposed: {
 						channelName: item.edit.channelName,
@@ -105,7 +134,7 @@ export const load: PageServerLoad = async (event) => {
 			}),
 			creations: creations.map((item) => ({
 				id: item.creation.id,
-				channelId: item.creation.channelId,
+				channelId: item.creation.channelId === null ? null : Number(item.creation.channelId),
 				channelName: item.creation.channelName,
 				username: item.creation.username || null,
 				bias: item.creation.bias,
@@ -113,7 +142,11 @@ export const load: PageServerLoad = async (event) => {
 				avatar: avatarUrl(item.avatarFile),
 				bloats: parseBloats(item.creation.bloats) ?? [],
 				submittedBy: item.user.username ?? null,
-				createdAt: iso(item.creation.createdAt)
+				createdAt: iso(item.creation.createdAt),
+				known: knownChannel(index, {
+					channelId: item.creation.channelId === null ? null : Number(item.creation.channelId),
+					username: item.creation.username || null
+				})
 			})),
 			loadError: false
 		};
@@ -138,13 +171,14 @@ export const actions: Actions = {
 	approve: async (event) => {
 		const viewer = requireRight(event, 'moderate');
 		const editId = await idFrom(event.request, 'editId');
-		const edit = editId ? await getPendingEdit(editId) : null;
+		const edit = editId ? stillOpen(await getPendingEdit(editId)) : null;
 		if (!editId || !edit) return fail(404, { error: 'not-found' });
 		try {
 			const source = await getSource(Number(edit.channelId));
 			const update: Record<string, string | null> = {};
 			for (const key of ['channelName', 'username', 'bias', 'invite'] as const) {
-				if (edit[key] !== null && edit[key] !== undefined) update[key] = edit[key];
+				// Null means "stays as it is", an empty handle or invite link is taken away.
+				if (edit[key] !== null && edit[key] !== undefined) update[key] = edit[key] || null;
 			}
 			if (edit.avatar) update.avatar = edit.avatar;
 			await updateSource(Number(edit.channelId), update);
@@ -166,7 +200,7 @@ export const actions: Actions = {
 	reject: async (event) => {
 		const viewer = requireRight(event, 'moderate');
 		const editId = await idFrom(event.request, 'editId');
-		const edit = editId ? await getPendingEdit(editId) : null;
+		const edit = editId ? stillOpen(await getPendingEdit(editId)) : null;
 		if (!editId || !edit) return fail(404, { error: 'not-found' });
 		if (edit.avatar) await deleteFileFromStorage(edit.avatar);
 		await updatePendingEdit(editId, reviewed(viewer.id!, 'rejected'));
@@ -176,7 +210,7 @@ export const actions: Actions = {
 	approveCreation: async (event) => {
 		const viewer = requireRight(event, 'moderate');
 		const creationId = await idFrom(event.request, 'creationId');
-		const creation = creationId ? await getPendingCreation(creationId) : null;
+		const creation = creationId ? stillOpen(await getPendingCreation(creationId)) : null;
 		if (!creationId || !creation) return fail(404, { error: 'not-found' });
 		try {
 			await insertSource({
@@ -201,7 +235,7 @@ export const actions: Actions = {
 	rejectCreation: async (event) => {
 		const viewer = requireRight(event, 'moderate');
 		const creationId = await idFrom(event.request, 'creationId');
-		const creation = creationId ? await getPendingCreation(creationId) : null;
+		const creation = creationId ? stillOpen(await getPendingCreation(creationId)) : null;
 		if (!creationId || !creation) return fail(404, { error: 'not-found' });
 		if (creation.avatar) await deleteFileFromStorage(creation.avatar);
 		await updatePendingCreation(creationId, reviewed(viewer.id!, 'rejected'));
