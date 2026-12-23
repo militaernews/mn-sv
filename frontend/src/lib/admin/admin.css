@@ -1,13 +1,32 @@
-/* Shared look of the admin console. Colours come from the site tokens, so
- * light and dark themes switch together. */
+/* Shared look of the admin console. Colours come from the site tokens, so light and dark
+ * themes switch together. `--tone` fills and outlines, `--tone-ink` is the same tone as text. */
 .admin-console [data-tone='ok'] {
-	--tone: #16a34a;
+	--tone: light-dark(var(--color-success), color-mix(in oklab, var(--color-success) 62%, white));
+	--tone-ink: light-dark(
+		color-mix(in oklab, var(--color-success) 88%, black),
+		color-mix(in oklab, var(--color-success) 48%, white)
+	);
 }
 .admin-console [data-tone='warn'] {
-	--tone: #d97706;
+	--tone: light-dark(
+		color-mix(in oklab, var(--color-warning) 80%, orange),
+		color-mix(in oklab, var(--color-warning) 55%, gold)
+	);
+	--tone-ink: light-dark(
+		color-mix(in oklab, var(--color-warning) 90%, black),
+		color-mix(in oklab, var(--color-warning) 45%, white)
+	);
 }
 .admin-console [data-tone='bad'] {
-	--tone: #dc2626;
+	--tone: light-dark(var(--color-error), color-mix(in oklab, var(--color-error) 82%, white));
+	--tone-ink: light-dark(
+		color-mix(in oklab, var(--color-error) 78%, black),
+		color-mix(in oklab, var(--color-error) 52%, white)
+	);
+}
+.admin-console [data-tone='info'] {
+	--tone: var(--accent);
+	--tone-ink: light-dark(color-mix(in oklab, var(--accent) 88%, black), var(--accent));
 }
 
 .admin-card {
@@ -18,16 +37,44 @@
 	padding: 1.25rem;
 	box-shadow: 0 12px 36px #0000000d;
 }
+/* A link to a section must not end below the header. */
+.admin-card h2,
+.admin-anchor {
+	scroll-margin-top: calc(var(--site-header, 4.5rem) + 1.25rem);
+}
+@media (max-width: 26rem) {
+	.admin-card {
+		padding: 1rem;
+	}
+}
 
 .admin-stat {
+	position: relative;
+	display: block;
 	min-width: 0;
 	border-radius: 0.875rem;
-	background: var(--bg-2);
-	padding: 0.875rem 1rem;
-	border-left: 3px solid var(--tone, transparent);
+	background: color-mix(in oklab, var(--bg-2) 65%, var(--card));
+	padding: 0.75rem 0.875rem;
+}
+a.admin-stat {
+	transition:
+		background-color 150ms ease,
+		transform 150ms ease;
+}
+a.admin-stat:hover {
+	background: var(--accent-soft);
+}
+a.admin-stat:active {
+	transform: scale(0.985);
 }
 
 .admin-link {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.25rem;
+	/* The tap area is larger than the words, the header stays as low as its title. */
+	margin-block: -0.625rem;
 	font-size: 0.8125rem;
 	font-weight: 700;
 	color: var(--accent);
@@ -35,6 +82,7 @@
 }
 .admin-link:hover {
 	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 .admin-unavailable,
@@ -48,7 +96,6 @@
 	color: var(--ink);
 }
 .admin-unavailable {
-	--tone: #d97706;
 	border: 1px dashed color-mix(in srgb, var(--tone) 55%, transparent);
 	background: color-mix(in srgb, var(--tone) 8%, var(--card));
 }
@@ -75,7 +122,7 @@
 	font-size: 0.7rem;
 	font-weight: 700;
 	white-space: nowrap;
-	color: var(--tone, var(--muted));
+	color: var(--tone-ink, var(--muted));
 	background: color-mix(in srgb, var(--tone, var(--muted)) 13%, transparent);
 }
 
@@ -89,10 +136,12 @@
 }
 
 .admin-meter {
-	height: 0.375rem;
+	position: relative;
+	height: 0.5rem;
 	overflow: hidden;
 	border-radius: 999px;
-	background: var(--bg-2);
+	/* The empty part is a lighter step of the same colour. */
+	background: color-mix(in oklab, var(--tone, var(--accent)) 16%, var(--card));
 }
 .admin-meter > span {
 	display: block;
@@ -173,20 +222,36 @@
 	font-weight: 700;
 	color: var(--accent-ink);
 }
+.admin-button {
+	transition:
+		filter 150ms ease,
+		transform 150ms ease;
+}
+.admin-button:hover:not(:disabled) {
+	filter: brightness(1.08);
+}
+.admin-button:active:not(:disabled),
+.admin-button-quiet:active:not(:disabled) {
+	transform: scale(0.97);
+}
 .admin-button:disabled {
 	opacity: 0.55;
 }
 .admin-button-quiet {
 	display: inline-flex;
-	min-height: 2.25rem;
+	min-height: 2.75rem;
 	align-items: center;
 	gap: 0.375rem;
 	border-radius: 999px;
 	border: 1px solid var(--line);
-	padding: 0.25rem 0.75rem;
-	font-size: 0.75rem;
+	padding: 0.25rem 0.875rem;
+	font-size: 0.8125rem;
 	font-weight: 700;
 	color: var(--muted);
+	transition:
+		color 150ms ease,
+		border-color 150ms ease,
+		transform 150ms ease;
 }
 .admin-button-quiet:hover:not(:disabled) {
 	border-color: var(--accent);

@@ -41,11 +41,14 @@ export function slotPercent(used: number | null, limit: number | null): number |
 	return Math.min(100, Math.round((used / limit) * 100));
 }
 
-/** Warn from 85 % of the join limit, alarm from 95 %. */
+/** From these shares of the join limit on an account is nearly full, or practically full. */
+export const SLOTS_WARN = 85;
+export const SLOTS_BAD = 95;
+
 export function slotTone(percent: number | null): Tone {
 	if (percent === null) return undefined;
-	if (percent >= 95) return 'bad';
-	if (percent >= 85) return 'warn';
+	if (percent >= SLOTS_BAD) return 'bad';
+	if (percent >= SLOTS_WARN) return 'warn';
 	return 'ok';
 }
 

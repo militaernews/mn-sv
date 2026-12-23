@@ -1,8 +1,10 @@
 <script lang="ts" generics="T">
 	import type { Component, Snippet } from 'svelte';
-	import IconTriangleAlert from '~icons/lucide/triangle-alert';
+	import type { ClassValue } from 'svelte/elements';
+	import IconArrowRight from '~icons/lucide/arrow-right';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Section } from './section.js';
+	import SectionProblem from './SectionProblem.svelte';
 
 	let {
 		title,
@@ -12,7 +14,8 @@
 		section,
 		actions,
 		children,
-		id
+		id,
+		class: className
 	}: {
 		title: string;
 		icon?: Component<{ class?: string; 'aria-hidden'?: 'true' }>;
@@ -23,15 +26,19 @@
 		section?: Section<T>;
 		actions?: Snippet;
 		children: Snippet<[T]>;
+		/** Lets an address point to the card, e.g. `#errors`. */
 		id?: string;
+		class?: ClassValue;
 	} = $props();
 
-	const headingId = $derived(id ?? `card-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+	// Not made from the title: a Cyrillic one has no letters an id could use.
+	const own = $props.id();
+	const headingId = $derived(id ?? `card-${own}`);
 </script>
 
-<section class="admin-card" aria-labelledby={headingId}>
+<section class={['admin-card', className]} aria-labelledby={headingId}>
 	<header class="flex flex-wrap items-start justify-between gap-2">
-		<div class="min-w-0">
+		<div class="min-w-0 flex-1 basis-48">
 			<h2
 				id={headingId}
 				class="flex items-center gap-2 text-base font-extrabold text-[var(--strong)]"
@@ -42,19 +49,16 @@
 			{#if description}<p class="mt-1 text-sm text-[var(--muted)]">{description}</p>{/if}
 		</div>
 		{#if href}
-			<a class="admin-link" {href}>{m.adminOpenSection()}</a>
+			<a class="admin-link" {href} aria-label="{m.adminOpenSection()}: {title}">
+				{m.adminOpenSection()}
+				<IconArrowRight class="size-3.5" aria-hidden="true" />
+			</a>
 		{/if}
 		{@render actions?.()}
 	</header>
 	<div class="mt-4">
 		{#if section && !section.ok}
-			<div class="admin-unavailable" role="status">
-				<IconTriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-				<div>
-					<strong class="block">{m.adminSectionUnavailable()}</strong>
-					<code class="mt-1 block text-xs break-all opacity-80">{section.error}</code>
-				</div>
-			</div>
+			<SectionProblem error={section.error} />
 		{:else}
 			{@render children((section?.ok ? section.data : undefined) as T)}
 		{/if}

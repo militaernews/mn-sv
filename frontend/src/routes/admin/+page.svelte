@@ -1,61 +1,150 @@
 <script lang="ts">
 	import IconActivity from '~icons/lucide/activity';
-	import IconChartColumn from '~icons/lucide/chart-column';
-	import IconUsers from '~icons/lucide/users';
-	import IconGift from '~icons/lucide/gift';
 	import IconBug from '~icons/lucide/bug';
+	import IconChartColumn from '~icons/lucide/chart-column';
+	import IconGift from '~icons/lucide/gift';
 	import IconGithub from '~icons/lucide/github';
+	import IconRadar from '~icons/lucide/radar';
+	import IconSearch from '~icons/lucide/search';
+	import IconUserPlus from '~icons/lucide/user-plus';
+	import IconUsers from '~icons/lucide/users';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
+	import Attention from '#lib/admin/Attention.svelte';
 	import BarChart from '#lib/admin/BarChart.svelte';
+	import LoadMeter from '#lib/admin/LoadMeter.svelte';
+	import MeterList from '#lib/admin/MeterList.svelte';
+	import PageHead from '#lib/admin/PageHead.svelte';
+	import SectionProblem from '#lib/admin/SectionProblem.svelte';
 	import Stat from '#lib/admin/Stat.svelte';
-	import { t } from '#lib/admin/i18n.js';
+	import { SLOTS_BAD, SLOTS_WARN } from '#lib/admin/collectors.js';
+	import { eventName, serviceName } from '#lib/admin/labels.js';
+	import { change } from '#lib/admin/usage.js';
+	import { ago } from '#lib/convert/time.js';
 	import { formatDateTime } from '#lib/date.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { compact, full } from '#lib/newsmix/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	const servicesDown = $derived(
-		data.services.ok ? data.services.data.filter((service) => !service.ok).length : null
-	);
-	const servicesTone = $derived(
-		servicesDown === null ? 'warn' : servicesDown === 0 ? ('ok' as const) : ('bad' as const)
-	);
-	const percent = (value: number | null) => (value == null ? null : `${Math.round(value)}%`);
-	const meterTone = (value: number | null) =>
-		value == null ? undefined : value >= 90 ? 'bad' : value >= 75 ? 'warn' : 'ok';
+	const locale = $derived(localeState.value);
+
+	// GitHub answers later than the rest; the last answer stays while the next one is read.
+	let github = $state.raw<Awaited<PageData['github']>>();
+	$effect(() => {
+		const answer = data.github;
+		answer.then((value) => {
+			if (answer === data.github) github = value;
+		});
+	});
+	const project = $derived(github?.ok ? github.data : null);
 </script>
 
 <SeoHead title={m.adminOverviewTitle()} description={m.adminText()} path="/admin" />
 
-<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
-	{m.adminOverviewTitle()}
-</h1>
-<p class="mt-1 text-sm text-[var(--muted)]">
-	{m.adminHealthChecked()}
-	{formatDateTime(data.checkedAt)}
-</p>
+<PageHead title={m.adminOverviewTitle()} at={data.checkedAt} />
 
-<div class="mt-5 grid gap-4 md:grid-cols-2">
+<div class="mb-4 flex flex-wrap items-stretch gap-2">
+	<form class="find" action="/admin/users" method="get" role="search">
+		<IconSearch class="size-[18px] shrink-0 text-[var(--muted)]" aria-hidden="true" />
+		<input
+			name="q"
+			type="search"
+			required
+			maxlength="100"
+			autocomplete="off"
+			enterkeyhint="search"
+			aria-label={m.adminFindUser()}
+			placeholder={m.adminFindUser()}
+		/>
+		<button type="submit">{m.adminUsersSearch()}</button>
+	</form>
+	<a class="admin-button-quiet" href="/admin/gifts#create">
+		<IconGift class="size-4" aria-hidden="true" />
+		{m.adminGiftsCreate()}
+	</a>
+	<a class="admin-button-quiet" href="/admin/access#invites">
+		<IconUserPlus class="size-4" aria-hidden="true" />
+		{m.adminInviteEditor()}
+	</a>
+</div>
+
+<Attention findings={data.findings} now={data.checkedAt} />
+
+<div class="mt-4 grid gap-4 md:grid-cols-2">
 	<AdminCard
-		title={m.adminHealthServices()}
+		title={m.adminTelemetryTitle()}
+		icon={IconChartColumn}
+		description={data.usage.ok && data.usage.data.before
+			? m.adminUsageCompared({ days: data.days })
+			: m.adminUsageLast({ days: data.days })}
+		href="/admin/usage?days={data.days}"
+		section={data.usage}
+		class="md:col-span-2"
+	>
+		{#snippet children(usage)}
+			{const kinds = $derived(new Map(usage.byKind))}
+			{const count = $derived((kind: string) => kinds.get(kind) ?? 0)}
+			{const before = $derived(usage.before)}
+			{const more = $derived((kind: string) =>
+				change(count(kind), before ? (before.byKind[kind] ?? 0) : null)
+			)}
+			<div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
+				<Stat
+					label={m.adminTelemetryEvents()}
+					value={usage.total}
+					change={change(usage.total, before?.events)}
+				/>
+				<Stat label={m.adminTelemetryUsers()} value={usage.uniqueUsers} href="/admin/users" />
+				<Stat
+					label={m.adminTelemetryAppOpen()}
+					value={count('app_open')}
+					change={more('app_open')}
+				/>
+				<Stat label={m.adminOverviewLogins()} value={count('login')} change={more('login')} />
+			</div>
+			<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+				<div>
+					<h3 class="mb-3 text-sm font-bold text-[var(--strong)]">{m.adminTelemetryDays()}</h3>
+					<BarChart
+						series={usage.series}
+						label={m.adminTelemetryDays()}
+						unit={m.adminChartUnitEvents()}
+						note={(index) =>
+							`${m.adminTelemetryUsers()}: ${full(usage.series[index].users, locale)}`}
+					/>
+				</div>
+				<div>
+					<h3 class="mb-3 text-sm font-bold text-[var(--strong)]">{m.adminWhatHappened()}</h3>
+					{#if usage.byKind.length}
+						<MeterList
+							items={usage.byKind
+								.slice(0, 5)
+								.map(([kind, value]) => ({ key: kind, label: eventName(kind), value }))}
+						/>
+					{:else}
+						<p class="admin-empty">{m.adminUsageNone()}</p>
+					{/if}
+				</div>
+			</div>
+		{/snippet}
+	</AdminCard>
+
+	<AdminCard
+		title={m.adminHealthTitle()}
 		icon={IconActivity}
 		href="/admin/health"
 		section={data.services}
 	>
 		{#snippet children(services)}
-			<p class="flex items-center gap-2 text-sm font-bold" data-tone={servicesTone}>
-				<span class="admin-dot" aria-hidden="true"></span>
-				{servicesDown === 0
-					? m.adminHealthAllUp()
-					: m.adminHealthSomeDown({ down: servicesDown ?? 0, total: services.length })}
-			</p>
-			<ul class="mt-3 flex flex-wrap gap-2">
+			<ul class="flex flex-wrap gap-1.5">
 				{#each services as service (service.name)}
 					<li class="admin-pill" data-tone={service.ok ? 'ok' : 'bad'}>
-						{t(`adminHealthService${service.name.charAt(0).toUpperCase()}${service.name.slice(1)}`)}
-						· {service.ok ? `${service.ms} ms` : m.adminHealthDown()}
+						<span class="admin-dot" aria-hidden="true"></span>
+						{serviceName(service.name)}
+						· {service.ok ? `${full(service.ms, locale)} ms` : m.adminHealthDown()}
 					</li>
 				{:else}
 					<li class="admin-empty w-full">{m.adminHealthNoData()}</li>
@@ -63,92 +152,111 @@
 			</ul>
 			{#if data.health.ok}
 				{const h = $derived(data.health.data)}
-				<div class="mt-4 grid grid-cols-3 gap-2">
-					{#each [[m.adminHealthCpu(), h.cpuPercent], [m.adminHealthMemory(), h.memoryPercent], [m.adminHealthDisk(), h.diskPercent]] as const as [label, value] (label)}
-						<div>
-							<span class="block truncate text-xs text-[var(--muted)]">{label}</span>
-							<strong class="font-mono text-lg text-[var(--strong)]">{percent(value) ?? '—'}</strong
-							>
-							<div class="admin-meter mt-1" data-tone={meterTone(value)}>
-								<span style:width="{Math.min(100, value ?? 0)}%"></span>
-							</div>
-						</div>
-					{/each}
+				<div class="mt-4 grid gap-3">
+					<LoadMeter label={m.adminHealthCpu()} percent={h.cpuPercent} />
+					<LoadMeter label={m.adminHealthMemory()} percent={h.memoryPercent} />
+					<LoadMeter label={m.adminHealthDisk()} percent={h.diskPercent} />
 				</div>
-				<p class="mt-3 text-xs text-[var(--muted)]">
-					{m.adminHealthDb()}: <span class="font-mono">{h.dbPretty}</span> · {m.adminHealthConnections()}:
-					<span class="font-mono">{h.connections}</span>
+				<p class="mt-4 text-xs text-[var(--muted)]">
+					{m.adminHealthDb()}: {h.dbPretty} · {m.adminHealthConnections()}: {full(
+						h.connections,
+						locale
+					)}
 				</p>
 			{:else}
-				<p class="mt-4 text-xs text-[var(--muted)]">
-					{m.adminHealthDb()}: {m.adminSectionUnavailable()} ({data.health.error})
-				</p>
+				<div class="mt-4">
+					<SectionProblem name={m.adminHealthServer()} error={data.health.error} />
+				</div>
 			{/if}
 		{/snippet}
 	</AdminCard>
 
 	<AdminCard
-		title={m.adminTelemetryTitle()}
-		icon={IconChartColumn}
-		description={m.adminTelemetryText()}
-		href="/admin/usage"
-		section={data.telemetry}
+		title={m.adminNavCollectors()}
+		icon={IconRadar}
+		href="/admin/collectors"
+		section={data.collectors}
 	>
-		{#snippet children(tel)}
-			<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-				<Stat label={m.adminTelemetryEvents()} value={tel.total} />
-				<Stat label={m.adminTelemetryUsers()} value={tel.uniqueUsers} />
-				<Stat label={m.adminOverviewLogins()} value={tel.logins} />
-				<Stat label={m.adminTelemetryMcp()} value={tel.mcp.calls} />
-			</div>
-			<div class="mt-4">
-				<BarChart
-					series={tel.series}
-					label={m.adminTelemetryDays()}
-					unit={m.adminChartUnitEvents()}
-					height={120}
-				/>
-			</div>
+		{#snippet children(collectors)}
+			{#if collectors.accounts}
+				{const { used, limit } = $derived(collectors.slots)}
+				<div class="grid grid-cols-2 gap-2">
+					<Stat
+						label={m.adminCollectorsHealthy()}
+						value={m.adminCollectorsSlotsValue({
+							used: collectors.healthy,
+							limit: collectors.accounts
+						})}
+					/>
+					<Stat
+						label={m.adminCollectorsPosts()}
+						value={compact(collectors.posts, locale)}
+						hint={m.adminPerDay({ count: compact(Math.round(collectors.posts / 30), locale) })}
+					/>
+				</div>
+				{#if limit}
+					<div class="mt-4">
+						<LoadMeter
+							label={m.adminCollectorsSlots()}
+							percent={(used / limit) * 100}
+							detail={m.adminSlotsFree({ count: full(limit - used, locale) })}
+							warn={SLOTS_WARN}
+							bad={SLOTS_BAD}
+						/>
+					</div>
+				{/if}
+			{:else}
+				<p class="admin-empty">{m.adminCollectorsNoAccounts()}</p>
+			{/if}
 		{/snippet}
 	</AdminCard>
 
 	<AdminCard title={m.adminNavAccess()} icon={IconUsers} href="/admin/access">
 		{#snippet children()}
-			<div class="grid grid-cols-2 gap-2">
+			<div class="grid grid-cols-3 gap-2">
 				{#if data.roles.ok}
 					<Stat label={m.adminOverviewAdmins()} value={data.roles.data.admins} />
 					<Stat label={m.adminOverviewEditors()} value={data.roles.data.editors} />
 				{:else}
-					<div class="admin-unavailable col-span-2" role="status">
-						{m.adminRolesTitle()}: {m.adminSectionUnavailable()} ({data.roles.error})
+					<div class="col-span-3">
+						<SectionProblem name={m.adminRolesTitle()} error={data.roles.error} />
 					</div>
 				{/if}
 				{#if data.invites.ok}
-					<Stat label={m.adminOverviewOpenInvites()} value={data.invites.data.open} />
-					<Stat label={m.adminInvitesUsed()} value={data.invites.data.redeemed} />
+					<Stat
+						label={m.adminOverviewOpenInvites()}
+						value={data.invites.data.open}
+						href="/admin/access#invites"
+					/>
 				{:else}
-					<div class="admin-unavailable col-span-2" role="status">
-						{m.adminInvitesTitle()}: {m.adminSectionUnavailable()} ({data.invites.error})
+					<div class="col-span-3">
+						<SectionProblem name={m.adminInvitesTitle()} error={data.invites.error} />
 					</div>
 				{/if}
 			</div>
 		{/snippet}
 	</AdminCard>
 
-	<AdminCard title={m.adminNavGifts()} icon={IconGift} href="/admin/gifts">
-		{#snippet children()}
+	<AdminCard title={m.adminNavGifts()} icon={IconGift} href="/admin/gifts" section={data.gifts}>
+		{#snippet children(gifts)}
 			<div class="grid grid-cols-2 gap-2">
 				<Stat
-					label={m.adminOverviewGiftsCreated()}
-					value={data.telemetry.ok ? data.telemetry.data.gifts : null}
-					hint={m.adminOverviewLast14Days()}
+					label={m.adminGiftsStatusActive()}
+					value={m.adminCollectorsSlotsValue({ used: gifts.active, limit: gifts.codes })}
 				/>
-				<Stat
-					label={m.adminTelemetryExports()}
-					value={data.telemetry.ok ? data.telemetry.data.mcp.exports : null}
-				/>
+				<Stat label={m.adminGiftsUses()} value={gifts.claims} />
 			</div>
-			<a class="admin-button mt-4 w-full sm:w-auto" href="/admin/gifts">{m.adminGiftsCreate()}</a>
+			{#if data.usage.ok}
+				{const { byKind, before } = $derived(data.usage.data)}
+				{const claimed = $derived(byKind.find(([kind]) => kind === 'gift_redeem')?.[1] ?? 0)}
+				<div class="mt-2">
+					<Stat
+						label={m.adminClaimedLately({ days: data.days })}
+						value={claimed}
+						change={change(claimed, before?.byKind.gift_redeem)}
+					/>
+				</div>
+			{/if}
 		{/snippet}
 	</AdminCard>
 
@@ -160,21 +268,25 @@
 	>
 		{#snippet children()}
 			{#if data.errors.length}
-				<ul class="space-y-2 text-sm">
+				<ul class="divide-y divide-[var(--line)]">
 					{#each data.errors as entry, index (index)}
-						<li class="min-w-0">
-							<div class="flex flex-wrap items-center gap-2">
+						<li class="min-w-0 py-2 first:pt-0 last:pb-0">
+							<div class="flex flex-wrap items-center gap-2 text-sm">
 								<span class="admin-pill" data-tone="bad">{entry.status ?? entry.errorType}</span>
 								<span class="font-semibold text-[var(--strong)]">{entry.context}</span>
-								<span class="ml-auto font-mono text-xs text-[var(--muted)]">
-									{formatDateTime(entry.at)}
-								</span>
+								<time
+									class="ml-auto text-xs text-[var(--muted)]"
+									datetime={new Date(entry.at).toISOString()}
+									title={formatDateTime(entry.at)}
+								>
+									{ago(entry.at, data.checkedAt, locale)}
+								</time>
 							</div>
 							<p
 								class="mt-0.5 truncate font-mono text-xs text-[var(--muted)]"
 								title={entry.message}
 							>
-								{entry.route ? `${entry.route} · ` : ''}{entry.message}
+								{entry.message}
 							</p>
 						</li>
 					{/each}
@@ -188,19 +300,59 @@
 	<AdminCard title={m.adminStatsTitle()} icon={IconGithub}>
 		{#snippet children()}
 			<div class="grid grid-cols-3 gap-2">
-				{#if data.github.ok}
-					<Stat label={m.adminStars()} value={data.github.data.stars} />
-					<Stat label={m.adminForks()} value={data.github.data.forks} />
-					<Stat label={m.adminIssues()} value={data.github.data.issues} />
-				{:else}
-					<div class="admin-unavailable col-span-3" role="status">
-						GitHub: {m.adminSectionUnavailable()} ({data.github.error})
-					</div>
-				{/if}
+				<Stat label={m.adminStars()} value={project?.stars ?? null} />
+				<Stat label={m.adminForks()} value={project?.forks ?? null} />
+				<Stat label={m.adminIssues()} value={project?.issues ?? null} />
 				<Stat label={m.adminChannels()} value={data.catalog.channels} />
 				<Stat label={m.adminProjects()} value={data.catalog.projects} />
-				<Stat label={m.adminDocs()} value={data.catalog.docs} />
+				<Stat label={m.adminDocs()} value={data.catalog.docs} href="/docs" />
 			</div>
+			{#if github && !github.ok}
+				<p class="mt-3 text-xs text-[var(--muted)]">{m.adminGithubSilent()} {github.error}</p>
+			{/if}
 		{/snippet}
 	</AdminCard>
 </div>
+
+<style>
+	.find {
+		display: flex;
+		min-width: min(100%, 17rem);
+		flex: 1 1 17rem;
+		align-items: center;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding-left: 1rem;
+		transition: border-color 150ms ease;
+	}
+	.find:focus-within {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px var(--ring);
+	}
+	.find input {
+		min-width: 0;
+		min-height: 2.75rem;
+		flex: 1;
+		background: none;
+		font-size: 1rem;
+		color: var(--ink);
+		outline: none;
+	}
+	.find input::-webkit-search-cancel-button {
+		display: none;
+	}
+	.find button {
+		align-self: stretch;
+		border-radius: 999px;
+		padding-inline: 1rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.find button:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+</style>

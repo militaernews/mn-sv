@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '#lib/admin/admin.css';
 	import type { Component } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import IconShield from '~icons/lucide/shield';
 	import IconLayoutDashboard from '~icons/lucide/layout-dashboard';
@@ -15,6 +16,7 @@
 	import { ADMIN_SECTIONS, adminHref, type AdminSection } from '#lib/admin/section.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { pageKey, shortcuts } from '#lib/shortcuts.svelte.js';
 
 	let { children } = $props();
 
@@ -49,7 +51,27 @@
 		) ?? 'overview'
 	);
 	const loading = $derived(navigating.to?.url.pathname.startsWith('/admin') ?? false);
+
+	// The digits open the sections in the order of the navigation.
+	$effect(() =>
+		shortcuts.register([{ keys: [`1 – ${ADMIN_SECTIONS.length}`], label: m.adminSectionKeys }])
+	);
+	function onkeydown(event: KeyboardEvent) {
+		const section = ADMIN_SECTIONS[Number(pageKey(event) ?? NaN) - 1];
+		if (section) goto(adminHref(section));
+	}
+
+	/** On a phone the navigation is a row that scrolls: the current page must be in view. */
+	const inView = (link: HTMLElement) => {
+		$effect(() => {
+			const row = link.closest('ul');
+			if (!row || current !== link.dataset.section) return;
+			row.scrollLeft = link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
+		});
+	};
 </script>
+
+<svelte:window {onkeydown} />
 
 <svelte:head>
 	<meta name="robots" content="noindex, nofollow" />
@@ -63,23 +85,28 @@
 				<p class="text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
 					{m.adminConsole()}
 				</p>
-				<p class="text-sm text-[var(--muted)]">{m.adminText()}</p>
+				<!-- On a phone every line above the figures counts. -->
+				<p class="hidden text-sm text-[var(--muted)] sm:block">{m.adminText()}</p>
 			</div>
 		</div>
 
 		<div class="mt-5 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
 			<nav class="admin-nav" aria-label={m.adminConsole()}>
 				<ul>
-					{#each ADMIN_SECTIONS as section (section)}
+					{#each ADMIN_SECTIONS as section, index (section)}
 						{const Icon = $derived(icons[section])}
 						<li>
 							<a
 								href={adminHref(section)}
 								aria-current={current === section ? 'page' : undefined}
+								aria-keyshortcuts={String(index + 1)}
+								data-section={section}
 								data-sveltekit-preload-data="hover"
+								{@attach inView}
 							>
 								<Icon class="size-[18px] shrink-0" aria-hidden="true" />
 								{labels[section]()}
+								<kbd aria-hidden="true">{index + 1}</kbd>
 							</a>
 						</li>
 					{/each}
@@ -87,7 +114,7 @@
 			</nav>
 
 			<main class="min-w-0" aria-busy={loading}>
-				<div class="admin-progress" class:is-loading={loading} aria-hidden="true"></div>
+				<div class={['admin-progress', loading && 'is-loading']} aria-hidden="true"></div>
 				{@render children()}
 			</main>
 		</div>
@@ -97,6 +124,7 @@
 
 <style>
 	.admin-nav ul {
+		position: relative;
 		display: flex;
 		gap: 0.25rem;
 		overflow-x: auto;
@@ -139,7 +167,23 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
+	.admin-nav kbd {
+		display: none;
+	}
 	@media (min-width: 1024px) {
+		.admin-nav kbd {
+			display: block;
+			margin-left: auto;
+			font-family: var(--font-mono);
+			font-size: 0.7rem;
+			font-weight: 500;
+			opacity: 0;
+			transition: opacity 150ms ease;
+		}
+		.admin-nav:hover kbd,
+		.admin-nav:focus-within kbd {
+			opacity: 0.7;
+		}
 		.admin-nav ul {
 			position: sticky;
 			top: calc(var(--site-header, 4.5rem) + 0.75rem);

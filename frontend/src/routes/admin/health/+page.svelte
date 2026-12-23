@@ -1,34 +1,46 @@
 <script lang="ts">
 	import IconActivity from '~icons/lucide/activity';
+	import IconBell from '~icons/lucide/bell';
+	import IconBellRing from '~icons/lucide/bell-ring';
 	import IconBug from '~icons/lucide/bug';
+	import IconCopy from '~icons/lucide/copy';
 	import IconDatabase from '~icons/lucide/database';
 	import IconServer from '~icons/lucide/server';
-	import IconRefreshCw from '~icons/lucide/refresh-cw';
-	import IconTriangleAlert from '~icons/lucide/triangle-alert';
-	import { onMount } from 'svelte';
-	import { refreshAll } from '$app/navigation';
+	import { untrack } from 'svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
+	import ErrorList from '#lib/admin/ErrorList.svelte';
+	import LoadMeter from '#lib/admin/LoadMeter.svelte';
+	import MeterList from '#lib/admin/MeterList.svelte';
+	import PageHead from '#lib/admin/PageHead.svelte';
 	import Stat from '#lib/admin/Stat.svelte';
-	import { t } from '#lib/admin/i18n.js';
+	import VisitColumns from '#lib/admin/VisitColumns.svelte';
+	import { groupErrors } from '#lib/admin/errors.js';
+	import { serviceAffects, serviceName } from '#lib/admin/labels.js';
+	import { median, remember, stateChanges, type Change, type Sample } from '#lib/admin/visit.js';
 	import { formatDateTime } from '#lib/date.js';
 	import { formatBytes, formatUptime } from '#lib/format.js';
+	import { localeState } from '#lib/locale.svelte.js';
+	import { full } from '#lib/newsmix/format.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { copyText, toasts } from '#lib/toast.svelte.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
-	const serviceLabel = (name: string) =>
-		t(`adminHealthService${name.charAt(0).toUpperCase()}${name.slice(1)}`);
-	const down = $derived(data.services.ok ? data.services.data.filter((s) => !s.ok).length : 0);
+	const EVERY = 30;
+	const locale = $derived(localeState.value);
+
+	const services = $derived(data.services.ok ? data.services.data : []);
+	const down = $derived(services.filter((service) => !service.ok).length);
 	const overall = $derived(
-		!data.services.ok || data.services.data.length === 0
+		!services.length
 			? { tone: 'warn', text: m.adminHealthNoData() }
 			: down === 0
 				? { tone: 'ok', text: m.adminHealthAllUp() }
-				: { tone: 'bad', text: m.adminHealthSomeDown({ down, total: data.services.data.length }) }
+				: { tone: 'bad', text: m.adminHealthSomeDown({ down, total: services.length }) }
 	);
-	// Explain a backend outage instead of only showing dashes.
+	// Explain an outage of the whole backend; the parts below give the exact reason.
 	const outage = $derived(
 		data.health.ok || data.services.ok
 			? null
@@ -36,120 +48,225 @@
 				? m.adminHealthNoApiUrl()
 				: !data.config.tokenConfigured
 					? m.adminHealthNoToken()
-					: m.adminHealthApiDown()
+					: m.adminHealthOutage()
 	);
 	const host = $derived(data.health.ok ? data.health.data.host : null);
-	const meters = $derived([
-		{ label: m.adminHealthCpu(), percent: host?.cpuPercent ?? null, detail: '' },
-		{
-			label: m.adminHealthMemory(),
-			percent: host?.memory?.percent ?? null,
-			detail: host?.memory
-				? `${formatBytes(host.memory.availableBytes)} ${m.adminHealthAvailable()}`
-				: ''
-		},
-		{
-			label: m.adminHealthDisk(),
-			percent: host?.disk?.percent ?? null,
-			detail: host?.disk ? `${formatBytes(host.disk.freeBytes)} ${m.adminHealthAvailable()}` : ''
-		}
-	]);
-	const meterTone = (percent: number | null) =>
-		percent == null ? undefined : percent >= 90 ? 'bad' : percent >= 75 ? 'warn' : 'ok';
+	const version = (text: string) =>
+		text.split(' on ')[0].split(',')[0].replace('PostgreSQL ', '').split(' (')[0];
 
-	let refreshing = $state(false);
-	async function refresh() {
-		if (refreshing) return;
-		refreshing = true;
-		try {
-			await refreshAll();
-		} finally {
-			refreshing = false;
-		}
-	}
-
-	onMount(() => {
-		const timer = setInterval(() => {
-			if (document.visibilityState === 'visible') refresh();
-		}, 30_000);
-		return () => clearInterval(timer);
+	/** Every check of this visit; nothing of it is stored. */
+	let history = $state.raw<Record<string, Sample[]>>({});
+	let changes = $state.raw<Change[]>([]);
+	let known: { name: string; ok: boolean }[] = [];
+	$effect(() => {
+		const at = data.checkedAt;
+		// Without an answer the last known state stays: it is not news about a single service.
+		if (!data.services.ok) return;
+		const list = data.services.data;
+		untrack(() => {
+			history = remember(
+				history,
+				at,
+				Object.fromEntries(list.map(({ name, ok, ms }) => [name, ok ? ms : null]))
+			);
+			const news = stateChanges(known, list, at);
+			known = list;
+			if (!news.length) return;
+			changes = [...news, ...changes].slice(0, 20);
+			for (const { name, ok } of news)
+				toasts.show(
+					ok
+						? m.adminServiceBack({ name: serviceName(name) })
+						: m.adminFindService({ name: serviceName(name) }),
+					{ tone: ok ? 'ok' : 'error', duration: 8000 }
+				);
+		});
 	});
+
+	/** Goes on checking while the tab is in the background; its title says what is down. */
+	let watching = $state(false);
+
+	/** The state in plain text, for a message to somebody else. */
+	function report(): string {
+		const percent = (value: number | null | undefined) =>
+			value == null ? '—' : `${Math.round(value)} %`;
+		const lines = [
+			`${m.adminHealthTitle()}, ${formatDateTime(data.checkedAt)}`,
+			overall.text,
+			...services.map(
+				({ name, ok, ms, status }) =>
+					`- ${serviceName(name)}: ${ok ? `${m.adminHealthUp()}, ${ms} ms` : `${m.adminHealthDown()}${status ? ` (HTTP ${status})` : ''}`}`
+			)
+		];
+		if (data.health.ok) {
+			const { dbPretty, connections } = data.health.data;
+			lines.push(
+				`${m.adminHealthCpu()}: ${percent(host?.cpuPercent)}`,
+				`${m.adminHealthMemory()}: ${percent(host?.memory?.percent)}`,
+				`${m.adminHealthDisk()}: ${percent(host?.disk?.percent)}`,
+				`${m.adminHealthDb()}: ${dbPretty}, ${m.adminHealthConnections()}: ${connections}`
+			);
+		}
+		const groups = groupErrors(data.errors);
+		if (groups.length)
+			lines.push(
+				`${m.adminErrorsTitle()}:`,
+				...groups
+					.slice(0, 10)
+					.map(
+						({ latest, count }) =>
+							`- ${latest.status ?? latest.errorType} ${latest.context} × ${count}, ${formatDateTime(latest.at)}: ${latest.message}`
+					)
+			);
+		return lines.join('\n');
+	}
 </script>
 
-<SeoHead title={m.adminHealthTitle()} description={m.adminHealthText()} path="/admin/health" />
+<SeoHead
+	title={down ? m.adminHealthTabDown({ count: down }) : m.adminHealthTitle()}
+	description={m.adminHealthText()}
+	path="/admin/health"
+/>
 
-<div class="flex flex-wrap items-end justify-between gap-3">
-	<div>
-		<h1 class="text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl">
-			{m.adminHealthTitle()}
-		</h1>
-		<p class="mt-1 text-sm text-[var(--muted)]">{m.adminHealthText()}</p>
+<PageHead
+	title={m.adminHealthTitle()}
+	text={m.adminHealthText()}
+	at={data.checkedAt}
+	every={EVERY}
+	unseen={watching}
+>
+	<button
+		type="button"
+		class="admin-button-quiet"
+		onclick={() => copyText(report(), m.adminCopied(), m.toastCopyFailed())}
+	>
+		<IconCopy class="size-4" aria-hidden="true" />
+		{m.adminHealthCopy()}
+	</button>
+</PageHead>
+
+<div class="state" data-tone={overall.tone}>
+	<span class="admin-dot" aria-hidden="true"></span>
+	<div class="min-w-0 grow basis-56">
+		<strong role="status">{overall.text}</strong>
+		<p>
+			{outage ?? (watching ? m.adminHealthWatching() : m.adminHealthEvery({ seconds: EVERY }))}
+		</p>
 	</div>
-	<button type="button" class="admin-button-quiet" onclick={refresh} disabled={refreshing}>
-		<IconRefreshCw class="size-4 {refreshing ? 'animate-spin' : ''}" aria-hidden="true" />
-		{m.adminHealthRefresh()}
+	<button
+		type="button"
+		class="admin-button-quiet"
+		aria-pressed={watching}
+		onclick={() => (watching = !watching)}
+	>
+		{#if watching}
+			<IconBellRing class="size-4" aria-hidden="true" />
+		{:else}
+			<IconBell class="size-4" aria-hidden="true" />
+		{/if}
+		{m.adminHealthWatch()}
 	</button>
 </div>
 
-<div class="health-banner mt-5" data-tone={overall.tone} role="status" aria-live="polite">
-	<span class="admin-dot" aria-hidden="true"></span>
-	<strong>{overall.text}</strong>
-	<span class="ml-auto text-xs opacity-80">
-		{m.adminHealthChecked()}
-		{formatDateTime(data.checkedAt)} · {m.adminHealthAutoRefresh()}
-	</span>
-</div>
-{#if outage}
-	<p class="mt-3 flex items-start gap-2 text-sm text-[var(--muted)]">
-		<IconTriangleAlert class="mt-0.5 size-4 shrink-0 text-amber-500" aria-hidden="true" />
-		{outage}
-	</p>
-{/if}
-
-<div class="mt-4 grid gap-4 lg:grid-cols-2">
+<div class="mt-4 grid items-start gap-4 lg:grid-cols-2">
 	<AdminCard
 		title={m.adminHealthServices()}
 		icon={IconActivity}
+		description={m.adminHealthServicesText()}
 		section={data.services}
 		id="services"
+		class="lg:col-span-2"
 	>
 		{#snippet children(services)}
 			{#if services.length}
-				<ul class="divide-y divide-[var(--line)]">
+				<ul class="services">
 					{#each services as service (service.name)}
-						<li class="flex items-center gap-3 py-2.5" data-tone={service.ok ? 'ok' : 'bad'}>
-							<span class="admin-dot" aria-hidden="true"></span>
-							<span class="font-semibold text-[var(--strong)]">{serviceLabel(service.name)}</span>
-							<span class="ml-auto font-mono text-xs text-[var(--muted)]">
-								{service.ok ? `${service.ms} ms` : (service.status ?? '—')}
-							</span>
-							<span class="admin-pill">
-								{service.ok ? m.adminHealthUp() : m.adminHealthDown()}
-							</span>
+						{const samples = $derived(history[service.name] ?? [])}
+						{const usual = $derived(median(samples))}
+						{const affects = $derived(serviceAffects(service.name))}
+						<li data-tone={service.ok ? 'ok' : 'bad'}>
+							<span class="admin-dot mt-1.5" aria-hidden="true"></span>
+							<div class="min-w-0">
+								<strong>{serviceName(service.name)}</strong>
+								{#if affects}<p>{affects}</p>{/if}
+								{#if !service.ok}
+									<p class="help">
+										{service.status
+											? m.adminServiceAnswers({ status: service.status })
+											: m.adminServiceSilent()}
+									</p>
+								{/if}
+							</div>
+							<div class="visit">
+								<VisitColumns {samples} />
+								{#if usual !== null}
+									<span>{m.adminServiceUsual({ ms: full(Math.round(usual), locale) })}</span>
+								{/if}
+							</div>
+							<div class="now">
+								<span class="admin-pill">
+									{service.ok ? m.adminHealthUp() : m.adminHealthDown()}
+								</span>
+								<span
+									>{service.ok ? `${full(service.ms, locale)} ms` : (service.status ?? '—')}</span
+								>
+							</div>
 						</li>
 					{/each}
 				</ul>
+				{#if changes.length}
+					<h3 class="mt-5 text-sm font-bold text-[var(--strong)]">{m.adminHealthSeen()}</h3>
+					<ul class="mt-2 grid gap-1 text-sm">
+						{#each changes as { at, name, ok }, index (index)}
+							<li class="flex flex-wrap items-center gap-2" data-tone={ok ? 'ok' : 'bad'}>
+								<span class="admin-dot" aria-hidden="true"></span>
+								<time class="text-[var(--muted)]" datetime={new Date(at).toISOString()}>
+									{formatDateTime(at).split(', ')[1]}
+								</time>
+								{ok
+									? m.adminServiceBack({ name: serviceName(name) })
+									: m.adminFindService({ name: serviceName(name) })}
+							</li>
+						{/each}
+					</ul>
+				{/if}
 			{:else}
 				<p class="admin-empty">{m.adminHealthNoData()}</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
 
-	<AdminCard title={m.adminHealthServer()} icon={IconServer} section={data.health} id="server">
+	<!-- Server and database come from one request, so one card says why both are missing. -->
+	<AdminCard
+		title={data.health.ok
+			? m.adminHealthServer()
+			: `${m.adminHealthServer()} · ${m.adminHealthDb()}`}
+		icon={IconServer}
+		section={data.health}
+		id="server"
+		class={[!data.health.ok && 'lg:col-span-2']}
+	>
 		{#snippet children()}
-			<div class="grid grid-cols-2 gap-2">
-				{#each meters as meter (meter.label)}
-					<div class="admin-stat">
-						<span class="text-xs font-semibold text-[var(--muted)]">{meter.label}</span>
-						<strong class="mt-1 block font-mono text-2xl font-bold text-[var(--strong)]">
-							{meter.percent == null ? '—' : `${Math.round(meter.percent)}%`}
-						</strong>
-						<div class="admin-meter mt-2" data-tone={meterTone(meter.percent)}>
-							<span style:width="{Math.min(100, meter.percent ?? 0)}%"></span>
-						</div>
-						{#if meter.detail}<p class="mt-1.5 text-xs text-[var(--muted)]">{meter.detail}</p>{/if}
-					</div>
-				{/each}
+			<div class="grid gap-5">
+				<LoadMeter
+					label={m.adminHealthCpu()}
+					percent={host?.cpuPercent ?? null}
+					detail={m.adminFindLoadText()}
+				/>
+				<LoadMeter
+					label={m.adminHealthMemory()}
+					percent={host?.memory?.percent ?? null}
+					detail={host?.memory
+						? `${formatBytes(host.memory.availableBytes)} ${m.adminHealthAvailable()}`
+						: undefined}
+				/>
+				<LoadMeter
+					label={m.adminHealthDisk()}
+					percent={host?.disk?.percent ?? null}
+					detail={host?.disk
+						? `${formatBytes(host.disk.freeBytes)} ${m.adminHealthAvailable()}`
+						: undefined}
+				/>
 				<Stat
 					label={m.adminHealthUptime()}
 					value={host?.uptimeSeconds == null ? null : formatUptime(host.uptimeSeconds)}
@@ -158,99 +275,120 @@
 		{/snippet}
 	</AdminCard>
 
-	<AdminCard title={m.adminHealthDb()} icon={IconDatabase} section={data.health} id="database">
-		{#snippet children(health)}
-			{const largest = $derived(Math.max(1, ...health.tables.map(([, bytes]) => bytes)))}
-			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-				<Stat label={m.adminHealthSize()} value={health.dbPretty} />
-				<Stat label={m.adminHealthConnections()} value={health.connections} />
-				<Stat
-					label="PostgreSQL"
-					value={health.postgresVersion.split(' on ')[0].split(',')[0].replace('PostgreSQL ', '')}
-				/>
-			</div>
-			<h3 class="mt-5 text-sm font-bold text-[var(--strong)]">{m.adminHealthTables()}</h3>
-			{#if health.tables.length}
-				<ul class="mt-2 space-y-2">
-					{#each health.tables as [name, bytes] (name)}
-						<li>
-							<div class="flex justify-between gap-3">
-								<span class="truncate font-mono text-xs">{name}</span>
-								<span class="shrink-0 font-mono text-xs text-[var(--muted)]"
-									>{formatBytes(bytes)}</span
-								>
-							</div>
-							<div class="admin-meter mt-1 h-1!">
-								<span style:width="{(bytes / largest) * 100}%"></span>
-							</div>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="admin-empty mt-2">{m.adminEmpty()}</p>
-			{/if}
-		{/snippet}
-	</AdminCard>
+	{#if data.health.ok}
+		{const health = $derived(data.health.data)}
+		<AdminCard title={m.adminHealthDb()} icon={IconDatabase} id="database">
+			{#snippet children()}
+				<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+					<Stat label={m.adminHealthSize()} value={health.dbPretty} />
+					<Stat label={m.adminHealthConnections()} value={health.connections} />
+					<Stat label="PostgreSQL" value={version(health.postgresVersion)} />
+				</div>
+				<h3 class="mt-5 mb-3 text-sm font-bold text-[var(--strong)]">{m.adminHealthTables()}</h3>
+				{#if health.tables.length}
+					<MeterList
+						mono
+						show={6}
+						items={health.tables.map(([name, bytes]) => ({
+							key: name,
+							label: name,
+							value: bytes,
+							text: formatBytes(bytes),
+							note: health.dbBytes ? `${Math.round((bytes / health.dbBytes) * 100)} %` : undefined
+						}))}
+					/>
+				{:else}
+					<p class="admin-empty">{m.adminEmpty()}</p>
+				{/if}
+			{/snippet}
+		</AdminCard>
+	{/if}
 
 	<AdminCard
 		title={m.adminErrorsTitle()}
 		icon={IconBug}
 		description={m.adminErrorsText()}
 		id="errors"
+		class="lg:col-span-2"
 	>
 		{#snippet children()}
-			{#if data.errors.length}
-				<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users must be able to scroll the table) -->
-				<div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="errors">
-					<table class="admin-table">
-						<thead>
-							<tr>
-								<th scope="col">{m.adminTelemetryTime()}</th>
-								<th scope="col">{m.adminErrorsStatus()}</th>
-								<th scope="col">{m.adminErrorsWhere()}</th>
-								<th scope="col">{m.adminErrorsMessage()}</th>
-								<th scope="col">{m.adminErrorsRef()}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each data.errors as entry, index (index)}
-								<tr>
-									<td class="font-mono text-xs whitespace-nowrap">{formatDateTime(entry.at)}</td>
-									<td
-										><span class="admin-pill" data-tone="bad"
-											>{entry.status ?? entry.errorType}</span
-										></td
-									>
-									<td class="text-xs">
-										<span class="font-semibold">{entry.context}</span>
-										{#if entry.route}<span class="block font-mono text-[var(--muted)]"
-												>{entry.route}</span
-											>{/if}
-									</td>
-									<td class="max-w-80 font-mono text-xs break-words">{entry.message}</td>
-									<td class="font-mono text-xs">{entry.requestId}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			{:else}
-				<p class="admin-empty">{m.adminErrorsEmpty()}</p>
-			{/if}
+			<ErrorList errors={data.errors} now={data.checkedAt} />
 		{/snippet}
 	</AdminCard>
 </div>
 
 <style>
-	.health-banner {
+	.state {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.875rem 1rem;
-		border-radius: 1rem;
-		border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
-		background: color-mix(in srgb, var(--tone) 10%, var(--card));
+		border: 1px solid color-mix(in oklab, var(--tone) 45%, var(--line));
+		border-radius: 1.125rem;
+		background: color-mix(in oklab, var(--tone) 9%, var(--card));
+		padding: 0.875rem 1.25rem;
+	}
+	.state strong {
+		font-size: 1.05rem;
 		color: var(--strong);
+	}
+	.state p {
+		font-size: 0.85rem;
+		text-wrap: pretty;
+		color: var(--muted);
+	}
+	.state [aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--strong);
+	}
+	.services > li {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto 5.5rem;
+		align-items: start;
+		gap: 0.25rem 0.875rem;
+		padding-block: 0.75rem;
+	}
+	.services > li + li {
+		border-top: 1px solid var(--line);
+	}
+	.services strong {
+		color: var(--strong);
+	}
+	.services p {
+		font-size: 0.825rem;
+		text-wrap: pretty;
+		color: var(--muted);
+	}
+	.services .help {
+		margin-top: 0.25rem;
+		font-weight: 600;
+		color: var(--tone-ink);
+	}
+	.visit,
+	.now {
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
+	}
+	.visit span {
+		display: block;
+		margin-top: 0.25rem;
+	}
+	.now {
+		display: grid;
+		justify-items: end;
+		gap: 0.25rem;
+	}
+	@media (max-width: 34rem) {
+		.services > li {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+		}
+		.visit {
+			grid-area: 2 / 2;
+		}
+		.now {
+			grid-area: 1 / 3;
+		}
 	}
 </style>

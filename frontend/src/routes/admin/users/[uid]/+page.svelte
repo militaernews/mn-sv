@@ -253,7 +253,6 @@
 							: user.limits.limit
 								? undefined
 								: m.adminUsersNoApps()}
-						tone={user.limits.limit && user.usage.used24h >= user.limits.limit ? 'bad' : undefined}
 					/>
 					<Stat label={m.adminUsersUsedTotal()} value={user.usage.usedTotal} />
 					<Stat label={m.adminUsersExports()} value={user.usage.exported} />

@@ -865,7 +865,7 @@ describe('site routes', () => {
 				await request('/admin/health', { headers: { cookie: adminCookie } })
 			).text();
 			expect(down).toContain('No status data');
-			expect(down).toContain('The backend did not answer');
+			expect(down).toContain('Services, server and database could not be read');
 			const response = await request('/api/admin/telemetry', {
 				headers: { cookie: adminCookie }
 			});
