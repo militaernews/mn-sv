@@ -855,8 +855,8 @@ describe('site routes', () => {
 				await request('/admin/health', { headers: { cookie: adminCookie } })
 			).text();
 			// The mock answers: the panels show the service, database and host figures.
-			expect(health).toContain('data-api');
-			expect(health).toContain('1 MB');
+			expect(health).toContain('Data API');
+			expect(health).toContain('6402 MB');
 			expect(health).toContain('Recent server errors');
 			// And when the backend fails, each panel says so instead of failing the page.
 			dataApi?.fail('/health', 500, 1);
@@ -871,7 +871,7 @@ describe('site routes', () => {
 			});
 			expect(response.status).toBe(200);
 			const body = await response.json();
-			expect(body.total).toBe(0);
+			expect(body.total).toBeGreaterThan(0);
 			expect(Array.isArray(body.series)).toBe(true);
 		});
 

@@ -104,4 +104,73 @@ describe('fake data API', () => {
 	test('answers unknown paths with a 404', async () => {
 		expect((await get('/not-there')).status).toBe(404);
 	});
+
+	test('fails or answers differently when told so over HTTP', async () => {
+		await post('/_mock', { path: '/health', status: 503 });
+		expect((await get('/health')).status).toBe(503);
+		expect((await get('/health')).status).toBe(200);
+		await post('/_mock', { path: '/roles', json: { roles: [] }, times: 1 });
+		expect(await (await get('/roles')).json()).toEqual({ roles: [] });
+		// Talking to the fake itself is not a request of the site.
+		expect(api!.requests.map((request) => request.path)).not.toContain('/_mock');
+	});
+});
+
+describe('fake admin answers', () => {
+	const json = async (path: string) => (await get(path)).json();
+
+	test('users, one user and the telemetry count the same events', async () => {
+		const { users } = await json('/admin/users?limit=500');
+		const telemetry = await json('/telemetry?days=90');
+		expect(users.length).toBeGreaterThan(20);
+		expect(telemetry.uniqueUsers).toBeLessThanOrEqual(users.length);
+		expect(telemetry.series).toHaveLength(90);
+		const detail = await json(`/admin/user?uid=${users[0].uid}`);
+		expect(detail).toMatchObject({ uid: users[0].uid, events: users[0].events });
+		expect(detail.history.length).toBeLessThanOrEqual(100);
+		// Somebody nobody has seen is an empty record, like in the real API.
+		expect(await json('/admin/user?uid=5')).toMatchObject({ events: 0, firstAt: null, login: {} });
+	});
+
+	test('searches users by name, address and number', async () => {
+		const names = async (q: string) =>
+			(await json(`/admin/users?q=${q}`)).users.map(
+				(user: { login: { name?: string } }) => user.login.name
+			);
+		expect(await names('zrazok')).toEqual(['Taras Zrazok']);
+		expect(await names('ada@example')).toEqual(['Ada Beispiel']);
+		expect(await names('nobody-here')).toEqual([]);
+	});
+
+	test('roles and invites change like in the real API', async () => {
+		await post('/role', { subject: 'tg:990000000777', role: 'editor' });
+		const subjects = async () =>
+			(await json('/roles')).roles.map((role: { subject: string }) => role.subject);
+		expect(await subjects()).toContain('tg:990000000777');
+		await post('/role', { subject: 'tg:990000000777', role: '' });
+		expect(await subjects()).not.toContain('tg:990000000777');
+
+		await post('/editor-invite', {
+			code: 'demo-new',
+			telegramId: 990000000778,
+			createdBy: 1,
+			days: 2
+		});
+		const [invite] = (await json('/editor-invites')).invites;
+		expect(invite).toMatchObject({ code: 'demo-new', revokedAt: null });
+		expect(invite.expiresAt - invite.createdAt).toBe(2 * 86_400);
+		await post('/editor-invite/revoke', { code: 'demo-new' });
+		expect((await json('/editor-invites')).invites[0].revokedAt).toBeGreaterThan(0);
+	});
+
+	test('pages through the collector sources and moves them', async () => {
+		const page = await json('/admin/collectors/sources?api_id=none');
+		expect(page).toMatchObject({ total: 5, page: 0, pageSize: 50 });
+		const ids = page.sources.map((source: { channelId: number }) => source.channelId);
+		const moved = await post('/admin/collectors/assign', { channel_ids: ids, api_id: 99000002 });
+		expect(await moved.json()).toEqual({ moved: 5, apiId: 99000002 });
+		expect(await json('/admin/collectors')).toMatchObject({ unassigned: 0 });
+		const unknown = await post('/admin/collectors/assign', { channel_ids: ids, api_id: 1 });
+		expect(unknown.status).toBe(400);
+	});
 });

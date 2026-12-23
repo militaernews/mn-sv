@@ -9,7 +9,12 @@
  * favourites and telemetry events are stored, every request is recorded, and a
  * test can override or fail single paths. `bun run dev:mock` starts it next to a
  * signed-in dev server for browsing.
+ *
+ * To see a page with a failing or different service while browsing, tell the running fake:
+ * `curl -d '{"path":"/health","status":503,"times":3}' localhost:6100/_mock` (with `json`
+ * instead of `status` for an answer of your own).
  */
+import { adminAnswer, nameOf, startAdmin, startGifts, type AdminState } from './fakeAdminApi.js';
 
 export const NEWSMIX_SOURCES = [
 	{
@@ -111,6 +116,8 @@ export interface FakeState {
 	profiles: Map<number, { firstName: string; username: string | null }>;
 	/** Short links, newest first. */
 	links: FakeLink[];
+	/** Roles, invites and collector sources, which the admin console changes. */
+	admin: AdminState;
 }
 
 /** One short link. Everybody who asks sees all of them as their own. */
@@ -601,8 +608,6 @@ async function stateful(
 			});
 			return Response.json({ ok: true });
 		}
-		case 'POST /usage/reset':
-			return Response.json({ ok: true });
 		case 'POST /referrals':
 			return Response.json({ ok: true });
 		case 'POST /newsmix/source':
@@ -617,10 +622,7 @@ async function stateful(
 		case 'DELETE /newsmix/pending-edit':
 		case 'POST /push':
 		case 'DELETE /push':
-		case 'POST /role':
-		case 'POST /editor-invite':
 		case 'POST /editor-invite/redeem':
-		case 'POST /editor-invite/revoke':
 			return Response.json({ ok: true });
 		case 'POST /gift/create': {
 			const input = (body ?? {}) as Record<string, unknown>;
@@ -678,7 +680,7 @@ async function stateful(
 				gift: giftJson(gift),
 				claims: [...gift.claims]
 					.reverse()
-					.map((claim) => ({ uid: claim.uid, name: null, claimedAt: claim.at })),
+					.map((claim) => ({ uid: claim.uid, name: nameOf(claim.uid), claimedAt: claim.at })),
 				daily: [...daily].map(([day, count]) => ({ day, count }))
 			});
 		}
@@ -836,7 +838,7 @@ function viz(url: URL, request: Request): Response | undefined {
 	return undefined;
 }
 
-/** Read-only account and system data: the profile, editor roles, push, health. */
+/** Read-only account data: usage, referrals, push, search collections and one invite. */
 function account(url: URL, request: Request): Response | undefined {
 	if (request.method !== 'GET') return undefined;
 	switch (url.pathname) {
@@ -849,8 +851,8 @@ function account(url: URL, request: Request): Response | undefined {
 		case '/newsmix/collections':
 			return Response.json({
 				collections: [
-					{ name: 'memes', points: 120 },
-					{ name: 'media', points: 640 },
+					{ name: 'memes', points: 18_240 },
+					{ name: 'media', points: 96_412 },
 					{ name: 'newsmix', points: 0 }
 				]
 			});
@@ -881,10 +883,6 @@ function account(url: URL, request: Request): Response | undefined {
 		case '/push':
 		case '/push/all':
 			return Response.json({ subscriptions: [] });
-		case '/roles':
-			return Response.json({ roles: [] });
-		case '/editor-invites':
-			return Response.json({ invites: [] });
 		case '/editor-invite':
 			return Response.json({
 				telegramId: 1,
@@ -893,29 +891,6 @@ function account(url: URL, request: Request): Response | undefined {
 				expiresAt: 1_790_086_400,
 				usedAt: null,
 				revokedAt: null
-			});
-		case '/gateway/status':
-			return Response.json({
-				services: [{ name: 'data-api', ok: true, status: 200, ms: 3 }]
-			});
-		case '/health':
-			return Response.json({
-				dbBytes: 1_048_576,
-				dbPretty: '1 MB',
-				postgresVersion: '17',
-				tables: [['posts', 1200]],
-				connections: 3,
-				at: Math.floor(Date.now() / 1000),
-				host: {
-					cpuPercent: 12,
-					memory: {
-						totalBytes: 12_884_901_888,
-						availableBytes: 8_589_934_592,
-						percent: 33
-					},
-					disk: { totalBytes: 107_374_182_400, freeBytes: 64_424_509_440, percent: 40 },
-					uptimeSeconds: 86_400
-				}
 			});
 	}
 	return undefined;
@@ -980,9 +955,10 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 		favorites: new Map(),
 		events: [],
 		aiKeys: new Map(),
-		gifts: new Map(),
+		gifts: startGifts(),
 		profiles: new Map(),
-		links: startLinks()
+		links: startLinks(),
+		admin: startAdmin()
 	};
 	const requests: RecordedRequest[] = [];
 	let overrides = new Map<string, { handler: Handler; times: number }>();
@@ -993,6 +969,12 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 		async fetch(request) {
 			const url = new URL(request.url);
 			const body = await jsonBody(request);
+			if (url.pathname === '/_mock') {
+				const { path, status, json, times = 1 } = (body ?? {}) as Record<string, never>;
+				const handler = () => Response.json(json ?? { error: 'injected failure' }, { status });
+				overrides.set(path, { handler, times });
+				return Response.json({ ok: true });
+			}
 			requests.push({
 				method: request.method,
 				path: url.pathname,
@@ -1007,6 +989,7 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			}
 			return (
 				(await extra?.(url, request)) ??
+				adminAnswer(url, request, body, state.admin, state) ??
 				(await stateful(url, request, state, body)) ??
 				aiKeys(url, state) ??
 				fwdLinks(url, request, state, body) ??
@@ -1040,9 +1023,10 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			state.favorites.clear();
 			state.events.length = 0;
 			state.aiKeys.clear();
-			state.gifts.clear();
+			state.gifts = startGifts();
 			state.profiles.clear();
 			state.links = startLinks();
+			state.admin = startAdmin();
 		},
 		stop(force?: boolean) {
 			void server.stop(force);
