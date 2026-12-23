@@ -1862,8 +1862,10 @@ describe('AI provider keys and geolocation', () => {
 		expect(call.auth).toBe('Bearer good-provider-key');
 		expect(JSON.stringify(call.body)).toContain('Coastal town, 2025');
 		expect(JSON.stringify(call.body)).toContain('image_url');
-		// The successful call is stamped on the stored key.
-		expect(aiKeys.get('777:openrouter')?.lastUsedAt).toBeTruthy();
+		// The successful call is stamped on the stored key, shortly after the answer.
+		const stamped = () => aiKeys.get('777:openrouter')?.lastUsedAt;
+		for (let wait = 0; wait < 40 && !stamped(); wait++) await Bun.sleep(50);
+		expect(stamped()).toBeTruthy();
 	});
 
 	test('without a key the tool says what to do', async () => {

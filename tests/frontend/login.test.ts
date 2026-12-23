@@ -13,7 +13,14 @@ function storage() {
 }
 
 beforeEach(() => {
-	Object.assign(globalThis, { localStorage: storage(), sessionStorage: storage() });
+	for (const name of ['localStorage', 'sessionStorage']) {
+		// Another test file may have left a stub that cannot be assigned to.
+		Object.defineProperty(globalThis, name, {
+			value: storage(),
+			configurable: true,
+			writable: true
+		});
+	}
 });
 
 describe('the page behind the sign-in', () => {

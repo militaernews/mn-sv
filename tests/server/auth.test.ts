@@ -44,6 +44,7 @@ test('telegram login callbacks are verified', async () => {
 
 test('a session is renewed only when less than half of it is left', async () => {
 	const { createSession, renewSession, readSession } = await import('#lib/server/auth/auth.js');
+	process.env.SESSION_SECRET = 'test-secret';
 	const store = new Map<string, string>();
 	const cookies = {
 		get: (name: string) => store.get(name),

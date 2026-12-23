@@ -11,7 +11,8 @@ const tmp = mkdtempSync(join(tmpdir(), 'mn-e2e-'));
 const port = 5200 + Math.floor(Math.random() * 600);
 const origin = `http://127.0.0.1:${port}`;
 let server: ReturnType<typeof Bun.spawn> | undefined;
-const dataPort = port + 1000;
+/** Node refuses to call some ports, 6665 to 6669 among them. From 7200 on none is on that list. */
+const dataPort = port + 2000;
 let dataApi: ReturnType<typeof startFakeDataApi> | undefined;
 
 const request = (path: string, init?: RequestInit) =>
@@ -148,7 +149,7 @@ describe('site routes', () => {
 		const html = await (await request('/intel')).text();
 		expect(html).toContain('Latest stories');
 		expect(html).toContain('Air defence engaged over the capital overnight.');
-		expect(html).toContain('2 channels');
+		expect(html).toContain('Channels: 2');
 		// A public channel opens its original post on Telegram.
 		expect(html).toContain('href="https://t.me/frontreport/777"');
 		// A channel without a handle falls back to its Newsmix page.
