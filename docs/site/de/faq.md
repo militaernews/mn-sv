@@ -24,7 +24,7 @@ Nach der Zahlung ist dein Pass automatisch aktiv: Er hängt am Telegram-Konto, n
 
 ### Kann ich mich mit Telegram und Google anmelden?
 
-Ja, beide Wege funktionieren. Dein Plan gehört aber zu dem Konto, mit dem du ihn aktiviert hast.
+Ja, beide Wege funktionieren. Ein in Telegram bezahlter Pass gehört aber zu dem Telegram-Konto, das ihn bezahlt hat.
 
 ## Pläne und Limits
 
@@ -34,25 +34,29 @@ Nicht um Mitternacht: Jede Nutzung wird 24 Stunden nach ihr wieder frei. Das [Pr
 
 ### Was ist der Unterschied zwischen Pro und Max?
 
-Pro hat 20 Nutzungen pro 24 Stunden. Max ist unbegrenzt und bringt eigenes Wasserzeichen, den Suchverlauf in viz und den MCP-Server mit. Die Übersicht steht unter [Pläne und Limits](plans.md).
+Pro hat 20 Nutzungen pro 24 Stunden. Max ist unbegrenzt und bringt dein eigenes Wasserzeichen, die Verbreitung eines Bildes in viz, Diagramme als SVG und den MCP-Server mit. Die Übersicht steht unter [Pläne und Limits](plans.md).
 
 ### Mein Geschenkcode funktioniert nicht.
 
-Jeder Code lässt sich nur einmal einlösen. Prüfe die Schreibweise oder öffne direkt den Link aus dem Bot.
+Die Geschenk-Seite nennt den Grund: schon benutzt, aufgebraucht, abgelaufen oder noch nicht gestartet. Jeder Code zählt einmal pro Konto. Prüfe die Schreibweise oder öffne direkt den Link, den du bekommen hast.
 
 ## Werkzeuge
 
 ### viz findet mein Bild nicht.
 
-Wähle einen kleineren Ausschnitt ohne Wasserzeichen, Text oder Ränder und entferne den Datumsfilter. viz kennt nur Bilder, die in den erfassten Kanälen erschienen sind.
+Markiere einen kleineren Bereich ohne Wasserzeichen, Text oder Ränder und nimm die Filter für Zeit und Sammlung heraus. viz kennt nur Bilder, die in den erfassten Kanälen erschienen sind.
 
 ### Meine Kartenpunkte sind weg.
 
-Punkte werden im Browser gespeichert. In einem anderen Browser, auf einem anderen Gerät oder nach dem Löschen der Browserdaten sind sie nicht da. Exportiere fertige Karten deshalb als PNG.
+Karten werden im Browser gespeichert. In einem anderen Browser, auf einem anderen Gerät oder nach dem Löschen der Browserdaten sind sie nicht da. **Link kopieren** packt die ganze Karte in einen Link: Heb ihn auf oder schick ihn dir selbst.
 
 ### Kann ich die Werkzeuge in Telegram nutzen?
 
 Ja. Die Seite läuft auch als Mini App, zum Beispiel über `/map` und `/chart` im [Vorschlags-Bot](suggest-bot.md).
+
+### Was funktioniert ohne Verbindung?
+
+Öffentliche Seiten, die du schon einmal geöffnet hast, etwa diese Anleitungen. Mehr dazu unter [Lesen ohne Verbindung](account.md#lesen-ohne-verbindung).
 
 ## Bots
 
@@ -68,4 +72,4 @@ Sie enthielt wahrscheinlich einen Link, der nicht freigegeben ist. `/whitelist` 
 
 ### Wie stelle ich Sprache oder Dunkelmodus um?
 
-Unter [Einstellungen](/settings). Die Sprache gilt auch für diese Doku.
+Unter [Einstellungen](/settings). Die Anleitungen folgen der Sprache; auf Ukrainisch sind sie auf Englisch.

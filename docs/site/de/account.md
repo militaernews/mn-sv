@@ -11,10 +11,10 @@ Für die Werkzeuge brauchst du ein Konto. Es gibt keine eigenen Passwörter: Du 
 ## Anmelden
 
 1. Öffne [Anmelden](/login) oder ein Werkzeug. Ohne Anmeldung leitet dich die Seite automatisch dorthin.
-2. Wähle **Mit Telegram fortfahren** oder **Mit Google fortfahren**.
-3. Bestätige die Anmeldung. Danach kommst du zurück auf die Seite, die du öffnen wolltest.
+2. Wähle **Mit Telegram anmelden** oder **Mit Google anmelden**.
+3. In Telegram tippst du im Chat mit dem Bot auf **Start** und dann auf **Open MilitärNews**. Bei Google wählst du dein Konto. Danach kommst du zurück auf die Seite, die du öffnen wolltest.
 
-Beide Wege sind gleichwertig. Dein Plan gilt für das Konto, mit dem du ihn aktiviert hast.
+Ein in Telegram bezahlter Pass gehört zu dem Telegram-Konto, das ihn bezahlt hat. Melde dich also mit Telegram an, um ihn zu nutzen. Geschenkcodes funktionieren mit beiden Wegen.
 
 > [!NOTE]
 > Öffnest du die Seite als Mini App in Telegram, kann dich Telegram direkt anmelden, ohne dass du den Bot wechseln musst.
@@ -23,14 +23,14 @@ Beide Wege sind gleichwertig. Dein Plan gilt für das Konto, mit dem du ihn akti
 
 Unter [Profil](/profile) siehst du:
 
-- deinen aktuellen Plan und wie lange er noch gilt,
+- deinen aktuellen Plan, wie lange er noch gilt und was sich als Nächstes lohnt,
 - beim Pro-Plan dein Tageslimit: wie viel übrig ist und wann die nächste Nutzung wieder frei wird,
-- das Feld zum Aktivieren eines Passes oder Geschenkcodes,
+- das Feld für einen Geschenkcode oder seinen Link,
 - deinen Einladungslink (siehe [Pläne und Limits](plans.md#freunde-einladen)),
 - dein Standard-Wasserzeichen für Exporte,
 - Push-Benachrichtigungen, etwa wenn dein Tageslimit zurückgesetzt wird oder dein Plan bald abläuft.
 
-Giftcodes können begrenzt sein: Ein Code kann ablaufen, nur zwischen zwei Daten gelten oder nur für die ersten paar Leute funktionieren. Warum ein Code nicht eingelöst werden kann, sagt die Geschenk-Seite – bereits eingelöst, aufgebraucht, abgelaufen oder noch nicht aktiv.
+Geschenkcodes können begrenzt sein: Ein Code kann ablaufen, nur zwischen zwei Daten gelten oder nur für die ersten paar Leute funktionieren. Warum ein Code nicht eingelöst werden kann, sagt die Geschenk-Seite – bereits eingelöst, aufgebraucht, abgelaufen oder noch nicht aktiv.
 
 ## KI-Anbieter-Schlüssel
 
@@ -40,10 +40,18 @@ Für die KI-Geolokalisierung kannst du in deinem [Profil](/profile) einen Schlü
 
 Unter [Einstellungen](/settings) wählst du:
 
-- **Sprache:** Deutsch oder Englisch. Sie gilt für die ganze Seite und diese Doku.
+- **Sprache:** Deutsch, Englisch oder Ukrainisch. Anleitungen und Rechtstexte gibt es auf Deutsch und Englisch; auf Ukrainisch liest du die englischen.
 - **Darstellung:** wie dein Gerät oder Telegram, oder fest hell oder dunkel.
 
 Beides wird in deinem Browser gespeichert.
+
+## Was dein Browser sich merkt
+
+Lieblingswerkzeuge, zuletzt geöffnete Seiten, wie weit du gelesen hast, deine Diagramme, Karten und Entwürfe: All das bleibt auf deinem Gerät. Unter **Was dieser Browser sich merkt** listen die [Einstellungen](/settings) jeden Eintrag auf, zeigen seinen Inhalt und löschen ihn. Bis du die Seite verlässt, kannst du das rückgängig machen.
+
+## Lesen ohne Verbindung
+
+Anleitungen, Forschung, Änderungen und andere öffentliche Seiten, die du geöffnet hast, bleiben auf deinem Gerät und öffnen sich auch ohne Verbindung. Fällt sie aus, führt ein Hinweis oben auf der Seite zur Liste der gespeicherten Seiten. Eine Seite, die nicht gespeichert ist, öffnet sich von selbst, sobald du wieder verbunden bist.
 
 ## Als App installieren
 

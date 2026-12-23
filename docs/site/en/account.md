@@ -12,9 +12,9 @@ You need an account for the tools. There are no separate passwords: you sign in 
 
 1. Open [Log in](/login) or any tool. Without an account the site takes you there automatically.
 2. Choose **Continue with Telegram** or **Continue with Google**.
-3. Confirm the sign-in. You then return to the page you wanted to open.
+3. In Telegram, tap **Start** in the chat with the bot and then **Open MilitärNews**. With Google, pick your account. You then return to the page you wanted to open.
 
-Both ways work the same. Your plan belongs to the account you activated it with.
+A pass paid in Telegram belongs to the Telegram account that paid for it, so sign in with Telegram to use it. Gift codes work with both.
 
 > [!NOTE]
 > When you open the site as a Mini App in Telegram, Telegram can sign you in directly, without switching to the bot.
@@ -23,9 +23,9 @@ Both ways work the same. Your plan belongs to the account you activated it with.
 
 Your [profile](/profile) shows:
 
-- your current plan and how long it is valid,
+- your current plan, how long it lasts and what is worth doing next,
 - on Pro, your daily limit: how much is left and when the next use frees up,
-- the field for activating a pass or gift code,
+- the field for a gift code or its link,
 - your invite link (see [Plans and limits](plans.md#inviting-friends)),
 - your default watermark for exports,
 - push notifications, for example when your daily limit resets or your plan is about to expire.
@@ -40,10 +40,18 @@ For AI geolocation you can link a key of an AI provider in your [profile](/profi
 
 In [Settings](/settings) you choose:
 
-- **Language:** German or English. It applies to the whole site and these docs.
+- **Language:** German, English or Ukrainian. Guides and legal texts exist in German and English; in Ukrainian you read the English ones.
 - **Appearance:** follow your device or Telegram, or always light or dark.
 
 Both are saved in your browser.
+
+## What your browser remembers
+
+Favourite tools, the pages you opened last, how far you read, your charts, maps and drafts: all of it stays on your device. Under **What this browser remembers**, the [settings](/settings) list every entry, show what it holds and clear it. Until you leave the page you can take that back.
+
+## Reading without a connection
+
+Guides, research, the changelog and other public pages you have opened stay on your device and open without a connection. When it is lost, a note at the top of the page leads to the list of saved pages. A page that is not saved opens by itself as soon as you are connected again.
 
 ## Installing as an app
 

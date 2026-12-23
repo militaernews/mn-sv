@@ -14,7 +14,7 @@ Every post appears first in the German main channel [@MilitaerNews](https://t.me
 
 ## The tools
 
-The tools run in the browser and, where it makes sense, as a Mini App inside Telegram. All of them except litfass need a [plan](plans.md).
+The tools run in the browser and, where it makes sense, as a Mini App inside Telegram. Most of them need a [plan](plans.md); Intel and OSINT2 are open to everybody, and litfass only needs a sign-in.
 
 | Tool                  | What it is for                                                 |
 | --------------------- | -------------------------------------------------------------- |
@@ -23,6 +23,8 @@ The tools run in the browser and, where it makes sense, as a Mini App inside Tel
 | [Geo](maps.md)        | Draw situation maps and download them as pictures              |
 | [Chart](charts.md)    | Turn figures into a chart in the channel style                 |
 | [SocMed](socmed.md)   | OSINT searches for social networks                             |
+| [Intel](intel.md)     | What the channels report about each country, on a world map    |
+| [OSINT2](osint2.md)   | Collect evidence for a case and keep the proof chain           |
 | [litfass](litfass.md) | House adverts with any sign-in and short links with Pro or Max |
 
 ## The bots

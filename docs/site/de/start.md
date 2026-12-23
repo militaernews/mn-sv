@@ -14,7 +14,7 @@ Jeder Beitrag erscheint zuerst im deutschen Hauptkanal [@MilitaerNews](https://t
 
 ## Die Werkzeuge
 
-Die Werkzeuge laufen im Browser und, wo es passt, als Mini App in Telegram. Für alle außer litfass brauchst du einen [Plan](plans.md).
+Die Werkzeuge laufen im Browser und, wo es passt, als Mini App in Telegram. Für die meisten brauchst du einen [Plan](plans.md); Intel und OSINT2 sind für alle offen, und für litfass genügt eine Anmeldung.
 
 | Werkzeug               | Wofür                                                          |
 | ---------------------- | -------------------------------------------------------------- |
@@ -23,6 +23,8 @@ Die Werkzeuge laufen im Browser und, wo es passt, als Mini App in Telegram. Für
 | [Geo](maps.md)         | Lagekarten zeichnen und als Bild herunterladen                 |
 | [Diagramme](charts.md) | Zahlen als Diagramm im Kanal-Stil darstellen                   |
 | [SocMed](socmed.md)    | OSINT-Suchen für soziale Netzwerke                             |
+| [Intel](intel.md)      | Was die Kanäle über jedes Land berichten, auf einer Weltkarte  |
+| [OSINT2](osint2.md)    | Belege zu einem Fall sammeln und die Beweiskette sichern       |
 | [litfass](litfass.md)  | Eigenwerbung mit jeder Anmeldung und Kurzlinks ab dem Plan Pro |
 
 ## Die Bots

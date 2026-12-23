@@ -13,24 +13,41 @@ Newsmix has two sides: the **feeds** in Telegram follow news channels from all o
 
 Each region has its own Telegram channel, such as [@newsmix_ukraine](https://t.me/newsmix_ukraine), [@newsmix_israel](https://t.me/newsmix_israel) or [@newsmix_asien](https://t.me/newsmix_asien). Promo lines and filler from the sources are already removed. You can subscribe to the feeds without an account.
 
-## Searching channels
+## Finding a channel
 
 1. Open [Newsmix](/newsmix).
-2. Type a name, username or keyword into the search.
-3. Tap a result to open its channel page.
+2. Type a name, an @username or a topic. When nothing fits, similar names are offered, so a typing mistake is no dead end.
+3. Narrow the list by country, kind and language. Each choice says how many channels it leaves.
+4. Sort by audience, citations, activity or name.
 
-Each result shows the channel's language, region and, where known, its political leaning.
+Your search is part of the address: keep a filtered list as a bookmark or send it to somebody.
+
+- **Surprise me** draws a random channel from the list you are looking at.
+- **Compare channels** lets you pick two channels right in the list and puts them side by side.
+- The page of a language, such as [Channels in English](/newsmix/language/English), shows its countries, its kinds and every channel.
 
 ## The channel page
 
-The channel page shows:
+The bar at the top leads to the parts of the page:
 
-- **Statistics:** subscribers, posts tracked, rating and spread,
-- **Network:** which channels it cites and which channels cite it,
-- **Similar channels** from the same region,
-- links to the channel in Telegram.
+| Part                 | What it shows                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Where it stands**  | The place of the channel among all channels, those of its country and those of its language, with the channels right above and below                                                                               |
+| **Engagement**       | How many subscribers a post reaches and how many readers react, compared with what is typical                                                                                                                      |
+| **Posts**            | How much Newsmix has collected, by kind of post, with the average and the busiest period; the most frequent words, which lead on to channels and pictures; posts that were edited or deleted, with the text before |
+| **Citations**        | Whom the channel cites and who cites it, as a small map                                                                                                                                                            |
+| **Reliability**      | The editors' assessment, the automated factuality rating and the measured signals                                                                                                                                  |
+| **Similar channels** | Other channels from the same region                                                                                                                                                                                |
 
-Tap the heart to keep a channel. Your [favourites](/newsmix/favorites) are saved to your account and follow you to every device.
+## Favorites
+
+The heart keeps a channel. Your [favorites](/newsmix/favorites) are saved to your account and follow you to every device. There you see their figures, put them in order, copy the list with links and find the channels your favorites cite most.
+
+## Comparing two channels
+
+[Compare channels](/newsmix/compare) says which of two channels is ahead in how many figures. More posts are not better, so the number of posts never counts for the result. Without a pass you see audience, citations and output. With a pass you also see how many readers a post reaches, who cites whom, which channels cite both, how many posts others confirm and the posts of both month by month.
+
+No pair in mind? Start with one of the suggested pairs or draw one at random.
 
 ## Submitting a channel
 
@@ -43,10 +60,19 @@ Tap the heart to keep a channel. Your [favourites](/newsmix/favorites) are saved
 > [!NOTE]
 > An admin reviews every submission before the channel appears in the list. You find your submissions under **My submissions**.
 
-## Network and statistics
+## The citation network
 
-- The [citation network](/newsmix/network) shows which channels link to each other. It is built from the links inside collected posts.
-- The [statistics](/newsmix/stats) show how the German main channel develops. They are available without signing in.
+The [citation network](/newsmix/network) shows which channels forward or mention each other. It is built from the links inside the collected posts. There are three ways in:
+
+- **Questions:** who is cited most, who is small but cited a lot, who connects the communities, what feeds the Newsmix channels. Each answer lights up on the map.
+- **Connection:** pick two channels and see the shortest chain of citations between them.
+- **Communities:** go through the groups of channels that cite each other a lot, one by one.
+
+Everything on the map is also there as a table.
+
+## Statistics
+
+The [statistics](/newsmix/stats) are open to everybody. They show how much the channels posted and how that changed, which countries, languages and kinds stand out, who reaches their audience, how our own channels grow, what feeds each of them and which channels are shared often but not tracked yet. Countries, languages and kinds lead on to their channels.
 
 ## How the figures are measured
 
@@ -55,8 +81,10 @@ Tap the heart to keep a channel. Your [favourites](/newsmix/favorites) are saved
 The reliability score is an opinion of the Newsmix editors, not a measurement. The signals next to it are measured automatically:
 
 - **Corroborated:** a post counts as corroborated when another tracked channel posts a story with largely the same wording within 12 hours. This only finds matches in the same language.
+- **With a source link:** the share of posts that link to a channel or an article.
 - **Own posts:** the share of the channel’s latest posts that are not forwards.
-- Edited or deleted posts are not measured.
+
+Editing or deleting posts does not change any of these signals. What was changed is listed on the channel page.
 
 ### Automated profile
 
@@ -92,10 +120,12 @@ Keep in mind what the rating is not:
 
 Views, reactions and forwards are read from the channel’s posts once a day for 30 days after publication. Subscribers are the channel’s count on the day a post appeared. The current day is left out because its posts are still collecting views. Rankings only include channels with at least 1,000 subscribers and 5 posts in the period.
 
-The small badges next to a figure say where the channel stands: **Top X%** ranks it among all channels, and the badge with the speech-bubble icon ranks it among channels in the same language. Tap the language badge at the top of a channel to list every channel in that language, sorted by subscribers or citations.
+### Places and typical values
 
-The **collected history** chart counts the posts Newsmix has stored per month for the channel, from its first tracked post to the last.
+A place counts among the channels for which the figure is known, so “No. 12 of 180” means that 180 channels were measured. It only appears when there are at least five of them. **Typical** is the middle value: half of the channels are above it, the other half below.
+
+The **collected history** counts the posts Newsmix has stored for the channel, from its first tracked post to the last. The current period is marked because it is still counting.
 
 ### Network
 
-A link counts forwards and t.me mentions from one channel to another. Influence weighs a link by how often the linking channel is linked itself and by its audience: a mention from a large channel counts more than the same mention from a small one. Communities group channels that link to each other much more than to the rest.
+A link counts forwards and t.me mentions from one channel to another. Posts that Newsmix forwards into its own channels are shown separately and do not count as citations. Influence weighs a link by how often the linking channel is linked itself and by its audience: a mention from a large channel counts more than the same mention from a small one. Communities group channels that link to each other much more than to the rest.

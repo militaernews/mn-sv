@@ -7,13 +7,16 @@ icon: search
 app: /socmed
 ---
 
-SocMed is a collection of public OSINT tools. Instead of memorising every platform's search operators, you fill in a form and SocMed builds the search for you.
+SocMed is a collection of public OSINT searches. Instead of memorising every platform's search operators, you type what you know once, and every search that fits is filled in and ready to open.
 
 ## How it works
 
-1. Open [SocMed](/socmed) and choose a platform.
-2. Pick a tool, for example **Posts based on keywords** or **Posts based on location**.
-3. Fill in the fields and start the search. It opens on the platform or search engine.
+1. Open [SocMed](/socmed) and type what you know: a name, an @account, a place, a link or an email address. The page says what it recognised.
+2. Open one of the searches that fit. **This is what opens** shows the search and what its words do.
+3. For more, open a page such as Twitter or Documents. Fill in **What you know** once and all searches on the page use it.
+4. **Open the next one** takes you through the searches one after the other and remembers which you have seen.
+
+**Your searches** keeps the ones you marked with a star or used last. Only the search is remembered, never what you typed: your entries stay in this browser tab and are gone when you close it.
 
 ## Platforms
 
@@ -32,12 +35,14 @@ SocMed is a collection of public OSINT tools. Instead of memorising every platfo
 
 ## Converters
 
-The [converters](/socmed/converters) bundle small helpers that come up every day in research and writing. Everything runs in your browser, so nothing you paste is sent anywhere.
+The [converters](/socmed/converters) work without an account. Paste something into the one field at the top, and the page recognises what it is. Everything runs in your browser, so nothing you paste is sent anywhere.
 
-- **Timestamp**: paste a Unix time in seconds or milliseconds and get it as UTC, in your local time zone and as ISO 8601. **Now** fills in the current time.
-- **Coordinates**: paste a decimal pair (`52.5200, 13.4050`) or degrees, minutes and seconds with a hemisphere (`52°31′12″ N 13°24′18″ E`). Both notations are shown, with links to OpenStreetMap and Google Maps.
-- **Distance and bearing**: two points give the great-circle distance in kilometres, nautical miles and miles, plus the compass bearing from the first to the second point.
-- **Cleaning a link**: tracking parameters such as `utm_*`, `fbclid` or `gclid` are removed before you copy the link; the rest stays as it is.
+- **Date and time**: a Unix time in seconds, milliseconds or microseconds or a written date becomes UTC, your time and ISO 8601, with the same moment in other cities.
+- **When was it posted?**: many platforms write the time into the ID of a post. The link is enough, even for a deleted post.
+- **Coordinates**: decimal degrees, degrees with minutes, an MGRS grid reference or a link to an online map. You get every notation, links to maps, the distance and bearing to a second place, and where the sun stood there at a given time.
+- **Duration**: seconds, a clock such as `01:30:00` or a span such as `1h 30m`.
+- **Clean a link**: takes tracking parameters and redirects out and warns of look-alike letters in the address.
+- **Name spoof check**: finds letters from other alphabets and invisible characters in a channel or user name.
 
 > [!TIP]
-> Copy buttons sit next to every result, so a value goes straight into a post or a message.
+> Copy buttons sit next to every result, and **Copy a link to this result** shares the whole page. The value sits behind the `#` of the link, which browsers never send to a server.

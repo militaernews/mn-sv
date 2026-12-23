@@ -7,13 +7,16 @@ icon: search
 app: /socmed
 ---
 
-SocMed ist eine Sammlung öffentlicher OSINT-Werkzeuge. Statt Suchoperatoren für jede Plattform auswendig zu kennen, füllst du ein Formular aus und SocMed baut die passende Suche.
+SocMed ist eine Sammlung öffentlicher OSINT-Suchen. Statt Suchoperatoren für jede Plattform auswendig zu kennen, tippst du einmal ein, was du weißt, und jede passende Suche ist ausgefüllt und bereit zum Öffnen.
 
 ## So funktioniert es
 
-1. Öffne [SocMed](/socmed) und wähle eine Plattform.
-2. Such dir das passende Werkzeug aus, zum Beispiel **Beiträge nach Stichwort** oder **Beiträge nach Ort**.
-3. Fülle die Felder aus und starte die Suche. Sie öffnet sich bei der jeweiligen Plattform oder Suchmaschine.
+1. Öffne [SocMed](/socmed) und tippe ein, was du weißt: einen Namen, ein @Konto, einen Ort, einen Link oder eine E-Mail-Adresse. Die Seite sagt, was sie erkannt hat.
+2. Öffne eine der passenden Suchen. Die Vorschau zeigt die Suche und was ihre Wörter bewirken.
+3. Für mehr öffnest du eine Seite wie Twitter oder Dokumente. Fülle **Was du weißt** einmal aus, und alle Suchen der Seite benutzen es.
+4. **Nächste öffnen** führt dich nacheinander durch die Suchen und merkt sich, welche du schon gesehen hast.
+
+**Deine Suchen** behält die, die du mit einem Stern markiert oder zuletzt benutzt hast. Gemerkt wird nur die Suche, nie deine Eingabe: Sie bleibt in diesem Browser-Tab und ist weg, wenn du ihn schließt.
 
 ## Plattformen
 
@@ -32,12 +35,14 @@ SocMed ist eine Sammlung öffentlicher OSINT-Werkzeuge. Statt Suchoperatoren fü
 
 ## Umrechner
 
-Die [Umrechner](/socmed/converters) bündeln kleine Helfer, die bei Recherche und Texten immer wieder auftauchen. Alles läuft im Browser, eingegebene Werte werden nirgendwohin gesendet.
+Die [Umrechner](/socmed/converters) funktionieren ohne Konto. Füge etwas in das eine Feld oben ein, und die Seite erkennt, was es ist. Alles läuft in deinem Browser, eingegebene Werte werden nirgendwohin gesendet.
 
-- **Zeitstempel**: eine Unix-Zeit in Sekunden oder Millisekunden einfügen und als UTC, in deiner lokalen Zeitzone und als ISO 8601 lesen. **Jetzt** setzt die aktuelle Zeit ein.
-- **Koordinaten**: ein Dezimalpaar (`52.5200, 13.4050`) oder Grad, Minuten und Sekunden mit Himmelsrichtung (`52°31′12″ N 13°24′18″ E`) einfügen. Beide Schreibweisen erscheinen, dazu Links zu OpenStreetMap und Google Maps.
-- **Entfernung und Peilung**: zwei Punkte ergeben die Großkreisentfernung in Kilometern, Seemeilen und Meilen, dazu die Kompasspeilung vom ersten zum zweiten Punkt.
-- **Link bereinigen**: Tracking-Parameter wie `utm_*`, `fbclid` oder `gclid` werden entfernt, bevor du den Link kopierst; der Rest bleibt unverändert.
+- **Datum und Uhrzeit**: Aus einer Unix-Zeit in Sekunden, Millisekunden oder Mikrosekunden oder einem geschriebenen Datum werden UTC, deine Zeit und ISO 8601, dazu derselbe Moment in anderen Städten.
+- **Wann gepostet?**: Viele Plattformen schreiben die Zeit in die ID eines Beitrags. Der Link genügt, auch bei einem gelöschten Beitrag.
+- **Koordinaten**: Dezimalgrad, Grad mit Minuten, eine MGRS-Angabe oder ein Link zu einer Online-Karte. Du bekommst jede Schreibweise, Links zu Karten, Entfernung und Peilung zu einem zweiten Ort und den Stand der Sonne dort zu einer bestimmten Zeit.
+- **Dauer**: Sekunden, eine Uhr wie `01:30:00` oder eine Spanne wie `1h 30m`.
+- **Link bereinigen**: nimmt Tracking-Parameter und Weiterleitungen heraus und warnt vor ähnlich aussehenden Buchstaben in der Adresse.
+- **Namens-Fälschungscheck**: findet Buchstaben aus anderen Alphabeten und unsichtbare Zeichen in einem Kanal- oder Benutzernamen.
 
 > [!TIP]
-> Neben jedem Ergebnis steht ein Kopierknopf, damit ein Wert direkt in einen Beitrag oder eine Nachricht wandert.
+> Neben jedem Ergebnis steht ein Kopierknopf, und **Link zu diesem Ergebnis kopieren** teilt die ganze Seite. Der Wert steht hinter dem `#` des Links, das Browser nie an einen Server senden.
