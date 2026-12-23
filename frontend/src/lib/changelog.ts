@@ -50,6 +50,212 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-23',
+		title: 'Every page reworked',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'A quick search opens from every page, and the home page leads from a task to the tool that does it'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Search inside the guides, pick up where you stopped reading, and go through the tools page as tiles or as a list'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Guides and other public pages you have opened can be read without a connection, and one page lists what is saved'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Slide through the changelog day by day and see what is new since your last visit'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Say what you want to do on the pricing page, find the pass that fits, and compare what each one unlocks'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The settings list what this browser remembers, each entry with a clear button and undo'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Your profile shows how long your pass lasts, when your next use frees up and what is worth doing next'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The sign-in page says where you will be taken and what to do when the sign-in does not arrive'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Editor invites lead through three steps, and expired, used or mistyped links say what to do next'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Search the legal texts down to the paragraph and copy a link to a section or the withdrawal form'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Pick the map and layers you used and copy the credit line; every source and library in use is listed'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Follow a post through our channels on the About page until it arrives at the one you picked'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Intel has a switchable world map, followed countries, story timelines that show who reported first, and country comparisons'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Search all research findings, read off and compare figures, cite a paper as text, BibTeX or RIS, and open the PDF at the right page'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Try our logo on a colour or your own photo with measured contrast, copy colours in five formats and get all files as one ZIP'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'SocMed fills in every fitting search from a name you type once, and the converters recognise a pasted link, ID, timestamp or coordinates'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'OSINT2 starts with a made-up example case or a pasted text, shows what a case still needs, connects entities in the graph and imports a dropped file'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'OSINT2 lost the evidence of graded entities after a reload and then counted the chain as broken'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'An OSINT2 case could not be imported on a device without cases'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Merely opening a gift link redeemed the gift'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Dead SocMed searches are gone, and the addresses for X and Facebook work again'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: "Several countries' sources stood in the wrong place on the Intel map"
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'A page that was not saved showed the home page when there was no connection'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: "Guides open in the reader's language on the first visit"
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Narrow the channel list by country, kind and language, draw a channel at random and find similar names after a typo'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The channel page shows where a channel stands, what is typical for it and who cites it'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Put two channels face to face: who leads, who cites whom and their posts by month'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Favorites show their figures, can be ordered and copied, and name channels your favorites also cite'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The citation network answers questions, finds the chain between two channels and shows communities'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'The statistics answer questions in a sentence and let you compare channels and lead on to them'
+			},
+			{
+				scope: 'newsmix',
+				kind: 'added',
+				text: 'Paste a link when you suggest a channel: Newsmix says whether it knows it and fills in the rest; an edit shows each change next to the old value'
+			},
+			{
+				scope: 'viz',
+				kind: 'added',
+				text: 'Search for a picture with a photo, a moment from a video or words, and see in one sentence who posted it first'
+			},
+			{
+				scope: 'viz',
+				kind: 'added',
+				text: 'Choose the part of a picture that counts, compare matches side by side, follow them on a timeline and return to past searches'
+			},
+			{
+				scope: 'chart',
+				kind: 'added',
+				text: 'Charts come with a live preview, undo, saved charts and video export'
+			},
+			{
+				scope: 'geo',
+				kind: 'added',
+				text: 'The map has drawing, photo comparison, live layers, a sun and landmark search and picture export'
+			},
+			{
+				scope: 'geo',
+				kind: 'fixed',
+				text: 'Locating a photo with your own AI key failed because the preset models had been switched off'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Write an advert in five steps with a preview of every format and a kept draft; unreadable colours are fixed with one tap'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'The overview shows what to do next, what fits on each placement, and views, clicks and click rate over 7, 30 or 90 days'
+			},
+			{
+				scope: 'litfass',
+				kind: 'fixed',
+				text: 'Saving, pausing and duplicating adverts failed, and texts in other languages were lost'
+			},
+			{
+				scope: 'litfass',
+				kind: 'fixed',
+				text: 'Boosting or duplicating an advert charged Stars without asking'
+			}
+		]
+	},
+	{
 		date: '2026-12-22',
 		changes: [
 			{

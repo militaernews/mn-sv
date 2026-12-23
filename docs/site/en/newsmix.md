@@ -51,14 +51,17 @@ No pair in mind? Start with one of the suggested pairs or draw one at random.
 
 ## Submitting a channel
 
-1. In the search, tap **New channel**.
-2. Enter the name, the username (public channels) or invite link (private channels) and the region.
-3. The site reads the channel ID from a message link such as `https://t.me/c/1234567890/123`.
-4. Optional: add patterns that strip adverts or repeated footers from the reports.
-5. Send the submission.
+1. In the channel list, open **Add a channel**.
+2. Paste a link to the channel or to one of its posts, its @username or its ID into **Which channel is it?**. A name works too.
+3. Newsmix says whether it already has the channel, whether other channels cite it, and fills in what it knows.
+4. Fill in the rest: the name, the username (public channels) or invite link (private channels), the ID and the region. **Where do I find the ID?** explains both kinds of channel.
+5. Optional: under **Text cut from posts**, name adverts or footers that should be removed, and try them on a post.
+6. Send it with **Submit for review**.
+
+To correct a channel that is already listed, open its page and choose **Suggest edit**. The form shows each change next to the old value, and you can undo them one by one.
 
 > [!NOTE]
-> An admin reviews every submission before the channel appears in the list. You find your submissions under **My submissions**.
+> A moderator reviews every suggestion before it appears. What became of yours is listed under **My suggestions**.
 
 ## The citation network
 

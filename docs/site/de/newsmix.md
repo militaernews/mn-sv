@@ -51,14 +51,17 @@ Kein Paar im Kopf? Fang mit einem der vorgeschlagenen Paare an oder lass eines a
 
 ## Einen Kanal einreichen
 
-1. Tippe in der Suche auf **New channel**.
-2. Trage Name, Benutzername (bei öffentlichen Kanälen) oder Einladungslink (bei privaten Kanälen) und die Region ein.
-3. Die Kanal-ID liest die Seite aus einem Nachrichtenlink wie `https://t.me/c/1234567890/123` aus.
-4. Optional: Füge Muster hinzu, die Werbung oder wiederkehrende Footer aus den Meldungen entfernen.
-5. Sende den Vorschlag ab.
+1. Öffne in der Kanalliste **Kanal hinzufügen**.
+2. Füge bei **Welcher Kanal ist es?** einen Link zum Kanal oder zu einem seiner Beiträge ein, den @Benutzernamen oder die ID. Ein Name geht auch.
+3. Newsmix sagt dir, ob es den Kanal schon hat und ob andere Kanäle ihn zitieren, und trägt ein, was bekannt ist.
+4. Ergänze den Rest: Name, Benutzername (bei öffentlichen Kanälen) oder Einladungslink (bei privaten Kanälen), ID und Region. **Wo finde ich die ID?** erklärt beide Arten von Kanälen.
+5. Optional: Trage unter **Text, der aus Beiträgen entfernt wird** Werbung oder Fußzeilen ein und probiere sie an einem Beitrag aus.
+6. Sende alles mit **Zur Prüfung einreichen** ab.
+
+Um einen Kanal zu korrigieren, der schon in der Liste steht, öffne seine Seite und wähle **Änderung vorschlagen**. Das Formular zeigt jede Änderung neben dem alten Wert, und du kannst sie einzeln zurücknehmen.
 
 > [!NOTE]
-> Ein Admin prüft jeden Vorschlag, bevor der Kanal in der Liste erscheint. Deine Einreichungen siehst du unter **My submissions**.
+> Ein Moderator prüft jeden Vorschlag, bevor er erscheint. Was aus deinen wurde, steht unter **Meine Vorschläge**.
 
 ## Das Zitiernetzwerk
 
