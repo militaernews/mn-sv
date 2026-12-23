@@ -35,6 +35,14 @@ describe('canonical JSON', () => {
 });
 
 describe('sealed evidence', () => {
+	test('can be stored although the grade comes from a reactive object', async () => {
+		const admiralty = new Proxy({ source: 'B', credibility: 2 } as const, {});
+		expect(() => structuredClone(admiralty)).toThrow();
+		const artifact = await buildEvidence({ ...draft(1, ''), admiralty });
+		expect(structuredClone(artifact).admiralty).toEqual({ source: 'B', credibility: 2 });
+		expect(await verifyChain([artifact])).toEqual({ ok: true, count: 1 });
+	});
+
 	test('builds a record with an id and a 128 hex hash', async () => {
 		const artifact = await buildEvidence(draft(1, ''));
 		expect(artifact.id).toBe('case-1:1');

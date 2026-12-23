@@ -17,19 +17,21 @@
 	const edges = $derived(osint.active?.edges ?? []);
 	const byId = $derived(new Map(entities.map((entity) => [entity.id, entity])));
 
-	let fromId = $state('');
-	let toId = $state('');
 	let busy = $state(false);
 
 	// A click in the graph or the list pre-fills the free end of the chain.
 	$effect(() => {
 		const selected = osint.selectedId;
-		if (!selected || fromId === selected) return;
-		if (!fromId) fromId = selected;
-		else if (!toId) toId = selected;
+		if (!selected || osint.chainFrom === selected) return;
+		if (!osint.chainFrom) osint.chainFrom = selected;
+		else if (!osint.chainTo) osint.chainTo = selected;
 	});
 
-	const path = $derived(fromId && toId ? findProofPath(entities, edges, fromId, toId) : null);
+	const path = $derived(
+		osint.chainFrom && osint.chainTo
+			? findProofPath(entities, edges, osint.chainFrom, osint.chainTo)
+			: null
+	);
 	const stops = $derived(
 		path
 			? path.nodeIds.map((nodeId, index) => ({
@@ -50,7 +52,7 @@
 	const percent = (value: number) => `${Math.round(value * 100)} %`;
 
 	function swap() {
-		[fromId, toId] = [toId, fromId];
+		[osint.chainFrom, osint.chainTo] = [osint.chainTo, osint.chainFrom];
 	}
 
 	async function copy() {
@@ -90,7 +92,7 @@
 	<h2 id="osint-chain-title">{m.osintChain()}</h2>
 	<p class="hint">{m.osintChainHint()}</p>
 	<div class="pickers">
-		<select bind:value={fromId} aria-label={m.osintChainFrom()}>
+		<select bind:value={osint.chainFrom} aria-label={m.osintChainFrom()}>
 			<option value="">{m.osintChainFrom()}</option>
 			{#each entities as entity (entity.id)}
 				<option value={entity.id}>{entity.label}</option>
@@ -105,7 +107,7 @@
 		>
 			<IconSwap />
 		</button>
-		<select bind:value={toId} aria-label={m.osintChainTo()}>
+		<select bind:value={osint.chainTo} aria-label={m.osintChainTo()}>
 			<option value="">{m.osintChainTo()}</option>
 			{#each entities as entity (entity.id)}
 				<option value={entity.id}>{entity.label}</option>
@@ -113,7 +115,7 @@
 		</select>
 	</div>
 
-	{#if !fromId || !toId}
+	{#if !osint.chainFrom || !osint.chainTo}
 		<p class="empty">{m.osintChainPick()}</p>
 	{:else if !path}
 		<p class="empty">{m.osintChainNone()}</p>
@@ -187,7 +189,7 @@
 	.hint {
 		margin: 0;
 		color: var(--muted);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		line-height: 1.4;
 	}
 	.pickers {
@@ -235,7 +237,7 @@
 		align-items: center;
 		gap: 0.35rem;
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.grade {
@@ -269,7 +271,7 @@
 		border-radius: 999px;
 		background: var(--accent);
 		color: var(--accent-ink);
-		font-size: 0.62rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 	}
 	.label {
@@ -285,7 +287,7 @@
 	.type {
 		flex-shrink: 0;
 		color: var(--muted);
-		font-size: 0.64rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.meter {
@@ -305,7 +307,7 @@
 	.step {
 		padding-left: 1.4rem;
 		color: var(--muted);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 	}
@@ -323,7 +325,7 @@
 		border-radius: 999px;
 		padding: 0 0.7rem;
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.quiet:hover:not(:disabled) {

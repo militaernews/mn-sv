@@ -66,7 +66,13 @@ export function lastSha(artifacts: EvidenceArtifact[]): string {
  *  whole chain is decided by the order the records are written in. */
 export async function buildEvidence(draft: EvidenceDraft): Promise<EvidenceArtifact> {
 	const capturedAt = draft.capturedAt ?? new Date().toISOString();
-	const complete: EvidenceDraft = { ...draft, capturedAt };
+	// A copy of the grade: the page hands over a reactive object, which IndexedDB refuses to
+	// store. The record would then be missing after a reload and break the chain.
+	const admiralty = draft.admiralty && {
+		source: draft.admiralty.source,
+		credibility: draft.admiralty.credibility
+	};
+	const complete: EvidenceDraft = { ...draft, admiralty, capturedAt };
 	return {
 		...complete,
 		// Spread last so the optional field is narrowed to the value just set.

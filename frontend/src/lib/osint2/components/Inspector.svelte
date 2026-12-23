@@ -22,7 +22,7 @@
 		type Finding,
 		type RelationType
 	} from '../types.js';
-	import { entityTypeLabel, msg, relationLabel } from '../wording.js';
+	import { entityTypeLabel, msg, originLabel, relationLabel } from '../wording.js';
 	import AdmiraltyPicker from './AdmiraltyPicker.svelte';
 	import FindingList from './FindingList.svelte';
 
@@ -43,7 +43,6 @@
 	let notes = $state('');
 	let fields = $state<{ key: string; value: string }[]>([]);
 	let loadedFor = $state<string | null>(null);
-	let confirmingDelete = $state(false);
 
 	$effect(() => {
 		const signature = entity ? `${entity.id}:${entity.type}` : null;
@@ -61,7 +60,6 @@
 				.filter((suggestion) => !(suggestion.key in entity!.fields))
 				.map((suggestion) => ({ key: suggestion.key, value: '' }))
 		];
-		confirmingDelete = false;
 	});
 
 	/** Transform proposals for this entity, emptied when another one is picked. */
@@ -137,12 +135,11 @@
 
 	async function remove() {
 		if (!entity) return;
-		if (!confirmingDelete) {
-			confirmingDelete = true;
-			return;
-		}
-		await osint.removeEntity(entity.id);
-		confirmingDelete = false;
+		const { label } = entity;
+		const undo = await osint.removeEntity(entity.id);
+		toasts.show(m.osintEntityRemoved({ label }), {
+			action: { label: m.toastUndo(), run: undo }
+		});
 	}
 
 	const percent = (value: number) => `${Math.round(value * 100)} %`;
@@ -217,10 +214,12 @@
 			</div>
 		</div>
 
-		<AdmiraltyPicker
-			value={entity.admiralty}
-			onchange={(grade) => osint.setGrade(entity.id, grade)}
-		/>
+		<div data-step="grade">
+			<AdmiraltyPicker
+				value={entity.admiralty}
+				onchange={(grade) => osint.setGrade(entity.id, grade)}
+			/>
+		</div>
 
 		{#if availableTransforms.length}
 			<div class="group">
@@ -267,9 +266,18 @@
 			<ul class="relations">
 				{#each relationRows as { edge, other } (edge.id)}
 					<li>
-						<span class="relation" style:--tone={RELATION_COLORS[edge.relation]}>
-							{relationLabel(edge.relation)}
-						</span>
+						<select
+							class="relation"
+							style:--tone={RELATION_COLORS[edge.relation]}
+							value={edge.relation}
+							aria-label={`${m.osintRelationType()}: ${other?.label ?? '?'}`}
+							onchange={(event) =>
+								osint.updateEdge(edge.id, { relation: event.currentTarget.value as RelationType })}
+						>
+							{#each RELATION_TYPES as type}
+								<option value={type}>{relationLabel(type)}</option>
+							{/each}
+						</select>
 						<button
 							type="button"
 							class="other"
@@ -277,7 +285,19 @@
 						>
 							{other?.label ?? '?'}
 						</button>
-						<span class="conf">{percent(edge.confidence)}</span>
+						<label class="conf-field">
+							<input
+								type="range"
+								min="0"
+								max="1"
+								step="0.05"
+								value={edge.confidence}
+								aria-label={`${m.osintConfidence()}: ${other?.label ?? '?'}`}
+								onchange={(event) =>
+									osint.updateEdge(edge.id, { confidence: event.currentTarget.valueAsNumber })}
+							/>
+							<span>{percent(edge.confidence)}</span>
+						</label>
 						<button
 							type="button"
 							class="mini"
@@ -291,7 +311,7 @@
 				{/each}
 			</ul>
 			{#if others.length}
-				<div class="link-form">
+				<div class="link-form" data-step="link">
 					<select bind:value={targetId} aria-label={m.osintLinkTarget()}>
 						<option value="">{m.osintLinkTarget()}</option>
 						{#each others as other (other.id)}
@@ -326,7 +346,7 @@
 			<ul class="provenance">
 				{#each entity.provenance as entry, index (index)}
 					<li>
-						<span class="kind">{entry.kind}</span>
+						<span class="kind">{originLabel(entry.kind)}</span>
 						<span class="prov-label">{entry.label}</span>
 						{#if entry.detail}<span class="detail">{entry.detail}</span>{/if}
 						{#if entry.confidence !== undefined}<span class="conf">{percent(entry.confidence)}</span
@@ -338,7 +358,7 @@
 		</div>
 
 		<button type="button" class="danger" onclick={remove}>
-			{confirmingDelete ? m.osintDeleteConfirm() : m.osintDeleteEntity()}
+			{m.osintDeleteEntity()}
 		</button>
 	</section>
 {/if}
@@ -387,7 +407,7 @@
 	h3 {
 		margin: 0 0 0.4rem;
 		color: var(--muted);
-		font-size: 0.65rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -410,7 +430,7 @@
 		background: var(--tone);
 		padding: 0.08rem 0.45rem;
 		color: #04152b;
-		font-size: 0.66rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		font-variant-numeric: tabular-nums;
 	}
@@ -428,7 +448,7 @@
 		display: grid;
 		gap: 0.15rem;
 		color: var(--muted);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	input,
@@ -490,7 +510,7 @@
 		border-radius: 999px;
 		padding: 0 0.7rem;
 		color: var(--muted);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.quiet:hover {
@@ -511,7 +531,7 @@
 		border-radius: 999px;
 		padding: 0 0.65rem;
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.chip:hover {
@@ -530,18 +550,21 @@
 		align-items: center;
 		gap: 0.35rem;
 		min-width: 0;
-		font-size: 0.7rem;
+		font-size: 0.75rem;
+	}
+	.relations li {
+		flex-wrap: wrap;
+		border-left: 3px solid var(--line);
+		padding-left: 0.5rem;
 	}
 	.relation {
-		flex-shrink: 0;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--tone) 18%, transparent);
-		padding: 0.05rem 0.4rem;
-		color: var(--tone);
+		flex: 0 1 9rem;
+		border-color: var(--tone);
+		color: var(--strong);
 		font-weight: 800;
 	}
 	.other {
-		min-width: 0;
+		min-width: 6rem;
 		overflow: hidden;
 		flex: 1;
 		color: var(--strong);
@@ -568,8 +591,8 @@
 		color: var(--muted);
 	}
 	.mini:hover {
-		color: #ef4444;
-		background: color-mix(in srgb, #ef4444 12%, transparent);
+		color: var(--osint-bad);
+		background: color-mix(in srgb, var(--osint-bad) 12%, transparent);
 	}
 	.link-form {
 		display: flex;
@@ -586,7 +609,7 @@
 		align-items: center;
 		gap: 0.3rem;
 		color: var(--muted);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 	}
@@ -621,13 +644,13 @@
 	}
 	.danger {
 		min-height: 2.1rem;
-		border: 1px solid color-mix(in srgb, #ef4444 45%, var(--line));
+		border: 1px solid color-mix(in srgb, var(--osint-bad) 45%, var(--line));
 		border-radius: 999px;
-		color: #ef4444;
-		font-size: 0.72rem;
+		color: var(--osint-bad);
+		font-size: 0.75rem;
 		font-weight: 800;
 	}
 	.danger:hover {
-		background: color-mix(in srgb, #ef4444 10%, transparent);
+		background: color-mix(in srgb, var(--osint-bad) 10%, transparent);
 	}
 </style>

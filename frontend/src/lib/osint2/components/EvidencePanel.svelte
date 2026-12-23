@@ -11,6 +11,7 @@
 	import { osint } from '../state.svelte.js';
 	import { downloadText, safeFileName } from '../files.js';
 	import { admiraltyCode } from '../admiralty.js';
+	import { originLabel } from '../wording.js';
 
 	let busy = $state(false);
 
@@ -89,18 +90,20 @@
 	{#if records.length === 0}
 		<p class="empty">{m.osintEvidenceEmpty()}</p>
 	{:else}
-		<ul>
+		<ul class="records">
 			{#each records as record (record.id)}
 				<li>
 					<details>
 						<summary>
 							<span class="seq">#{record.seq}</span>
-							<span class="kind">{record.kind}</span>
+							<span class="kind">{originLabel(record.kind)}</span>
 							<span class="title">{record.title}</span>
 							{#if record.admiralty}
 								<span class="grade">{admiraltyCode(record.admiralty)}</span>
 							{/if}
-							<span class="time">{record.capturedAt.slice(0, 16).replace('T', ' ')}</span>
+							<time class="time" datetime={record.capturedAt} title={record.capturedAt}
+								>{record.capturedAt.slice(5, 16).replace('T', ' ')}</time
+							>
 						</summary>
 						<div class="body">
 							<dl>
@@ -164,7 +167,7 @@
 		background: var(--bg-2);
 		padding: 0.05rem 0.5rem;
 		color: var(--muted);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 	}
 	.actions {
@@ -181,7 +184,7 @@
 		border-radius: 999px;
 		padding: 0 0.65rem;
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.quiet:hover:not(:disabled) {
@@ -194,23 +197,23 @@
 	.hint {
 		margin: 0;
 		color: var(--muted);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		line-height: 1.4;
 	}
 	.check {
 		margin: 0;
-		border: 1px solid color-mix(in srgb, #22c55e 45%, var(--line));
+		border: 1px solid color-mix(in srgb, var(--osint-good) 45%, var(--line));
 		border-radius: 0.65rem;
-		background: color-mix(in srgb, #22c55e 8%, transparent);
+		background: color-mix(in srgb, var(--osint-good) 8%, transparent);
 		padding: 0.45rem 0.6rem;
-		color: #16a34a;
-		font-size: 0.72rem;
+		color: var(--osint-good);
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.check.bad {
-		border-color: color-mix(in srgb, #ef4444 45%, var(--line));
-		background: color-mix(in srgb, #ef4444 8%, transparent);
-		color: #ef4444;
+		border-color: color-mix(in srgb, var(--osint-bad) 45%, var(--line));
+		background: color-mix(in srgb, var(--osint-bad) 8%, transparent);
+		color: var(--osint-bad);
 	}
 	ul {
 		display: grid;
@@ -242,7 +245,7 @@
 		background: var(--accent-soft);
 		padding: 0.02rem 0.35rem;
 		color: var(--accent);
-		font-size: 0.62rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		font-variant-numeric: tabular-nums;
 	}
@@ -253,7 +256,7 @@
 		border: 1px solid var(--line);
 		padding: 0.02rem 0.35rem;
 		color: var(--muted);
-		font-size: 0.6rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		text-transform: uppercase;
 	}
@@ -262,7 +265,7 @@
 		overflow: hidden;
 		flex: 1;
 		color: var(--strong);
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -270,15 +273,18 @@
 	.grade {
 		flex-shrink: 0;
 		color: var(--accent);
-		font-size: 0.62rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 	}
 	.time {
 		flex-shrink: 0;
 		color: var(--muted);
-		font-size: 0.62rem;
+		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
 		opacity: 0.8;
+	}
+	.records {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.body {
 		display: grid;
@@ -291,7 +297,7 @@
 		grid-template-columns: auto minmax(0, 1fr);
 		gap: 0.15rem 0.5rem;
 		margin: 0;
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 	}
 	dt {
 		color: var(--muted);
@@ -307,7 +313,7 @@
 		align-items: center;
 		gap: 0.3rem;
 		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: 0.62rem;
+		font-size: 0.75rem;
 	}
 	.copy {
 		display: grid;
@@ -329,7 +335,7 @@
 		background: var(--bg);
 		padding: 0.45rem;
 		color: var(--muted);
-		font-size: 0.62rem;
+		font-size: 0.75rem;
 		line-height: 1.45;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;

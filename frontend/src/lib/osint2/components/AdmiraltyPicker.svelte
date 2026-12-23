@@ -1,6 +1,7 @@
 <script lang="ts">
 	/** Admiralty grading of one entity: source reliability A–F × credibility 1–6.
-	 *  Both axes are the analyst's judgement, so nothing is preselected. */
+	 *  Both are the analyst's judgement: nothing is preselected, and a grade is only
+	 *  recorded once both have been chosen. */
 	import {
 		ADMIRALTY_CREDIBILITY,
 		ADMIRALTY_SOURCES,
@@ -13,91 +14,100 @@
 
 	let {
 		value,
-		onchange,
-		compact = false
-	}: {
-		value: AdmiraltyGrade | null;
-		onchange: (grade: AdmiraltyGrade | null) => void;
-		compact?: boolean;
-	} = $props();
+		onchange
+	}: { value: AdmiraltyGrade | null; onchange: (grade: AdmiraltyGrade | null) => void } = $props();
 
-	const source = $derived(value?.source ?? '');
-	const credibility = $derived(value?.credibility ?? '');
+	const uid = $props.id();
+	// Half a grade stays here until the other half is chosen.
+	let source = $derived<AdmiraltySource | undefined>(value?.source);
+	let credibility = $derived<AdmiraltyCredibility | undefined>(value?.credibility);
 
-	function setSource(event: Event) {
-		const next = (event.currentTarget as HTMLSelectElement).value as AdmiraltySource | '';
-		if (!next) onchange(null);
-		else onchange({ source: next, credibility: (value?.credibility ?? 3) as AdmiraltyCredibility });
+	function settle() {
+		if (source && credibility) onchange({ source, credibility });
 	}
-
-	function setCredibility(event: Event) {
-		const next = (event.currentTarget as HTMLSelectElement).value;
-		if (!next) onchange(null);
-		else
-			onchange({
-				source: (value?.source ?? 'C') as AdmiraltySource,
-				credibility: Number(next) as AdmiraltyCredibility
-			});
+	function clear() {
+		source = credibility = undefined;
+		if (value) onchange(null);
 	}
 </script>
 
-<div class={['admiralty', compact && 'compact']}>
+<div class="admiralty">
 	<div class="head">
-		<span class="title">{m.osintAdmiralty()}</span>
+		<h3>{m.osintAdmiralty()}</h3>
 		{#if value}
 			<span class="code" style:--tone={admiraltyColor(value)}>{admiraltyCode(value)}</span>
 		{:else}
-			<span class="code unrated">{m.osintAdmiraltyUnrated()}</span>
+			<span class="none">{m.osintAdmiraltyUnrated()}</span>
 		{/if}
 	</div>
-	<div class="fields">
-		<label>
-			<span>{m.osintAdmiraltySource()}</span>
-			<select value={source} onchange={setSource} aria-label={m.osintAdmiraltySource()}>
-				<option value="">–</option>
-				{#each ADMIRALTY_SOURCES as letter}
-					<option value={letter}>{letter} · {admiraltySourceLabel(letter)}</option>
-				{/each}
-			</select>
-		</label>
-		<label>
-			<span>{m.osintAdmiraltyCredibility()}</span>
-			<select
-				value={String(credibility)}
-				onchange={setCredibility}
-				aria-label={m.osintAdmiraltyCredibility()}
-			>
-				<option value="">–</option>
-				{#each ADMIRALTY_CREDIBILITY as level}
-					<option value={level}>{level} · {admiraltyCredibilityLabel(level)}</option>
-				{/each}
-			</select>
-		</label>
-		{#if value}
-			<button type="button" class="clear" onclick={() => onchange(null)}
-				>{m.osintAdmiraltyClear()}</button
-			>
-		{/if}
-	</div>
-	{#if !compact}
-		<p class="hint">{m.osintAdmiraltyHint()}</p>
+
+	<fieldset>
+		<legend>
+			{m.osintAdmiraltySource()}{#if source}: <b>{admiraltySourceLabel(source)}</b>{/if}
+		</legend>
+		<div class="scale">
+			{#each ADMIRALTY_SOURCES as letter (letter)}
+				<label title={admiraltySourceLabel(letter)}>
+					<input
+						type="radio"
+						name="{uid}-source"
+						value={letter}
+						checked={source === letter}
+						aria-label={`${letter}: ${admiraltySourceLabel(letter)}`}
+						onchange={() => {
+							source = letter;
+							settle();
+						}}
+					/>
+					<span>{letter}</span>
+				</label>
+			{/each}
+		</div>
+	</fieldset>
+	<fieldset>
+		<legend>
+			{m.osintAdmiraltyCredibility()}{#if credibility}: <b
+					>{admiraltyCredibilityLabel(credibility)}</b
+				>{/if}
+		</legend>
+		<div class="scale">
+			{#each ADMIRALTY_CREDIBILITY as level (level)}
+				<label title={admiraltyCredibilityLabel(level)}>
+					<input
+						type="radio"
+						name="{uid}-credibility"
+						value={level}
+						checked={credibility === level}
+						aria-label={`${level}: ${admiraltyCredibilityLabel(level)}`}
+						onchange={() => {
+							credibility = level;
+							settle();
+						}}
+					/>
+					<span>{level}</span>
+				</label>
+			{/each}
+		</div>
+	</fieldset>
+
+	<p>
+		{#if source && !credibility}{m.osintAdmiraltyNeedCredibility()}
+		{:else if credibility && !source}{m.osintAdmiraltyNeedSource()}
+		{:else}{m.osintAdmiraltyHint()}{/if}
+	</p>
+	{#if source || credibility}
+		<button type="button" onclick={clear}>{m.osintAdmiraltyClear()}</button>
 	{/if}
 </div>
 
 <style>
 	.admiralty {
-		grid-template-columns: minmax(0, 1fr);
 		display: grid;
-		gap: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.65rem;
+		border-radius: 0.8rem;
 		background: var(--bg-2);
-		padding: 0.7rem 0.8rem;
-	}
-	.admiralty.compact {
-		border: 0;
-		background: none;
-		padding: 0;
+		padding: 0.75rem;
 	}
 	.head {
 		display: flex;
@@ -105,71 +115,96 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 	}
-	.title {
-		color: var(--muted);
-		font-size: 0.65rem;
+	h3 {
+		margin: 0;
+		color: var(--strong);
+		font-size: 0.85rem;
 		font-weight: 800;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
 	}
 	.code {
 		border-radius: 999px;
-		padding: 0.1rem 0.55rem;
-		font-size: 0.72rem;
+		background: var(--tone);
+		padding: 0.1rem 0.6rem;
+		color: #04152b;
+		font-size: 0.8rem;
 		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--accent-ink);
-		background: var(--tone, var(--muted));
 	}
-	.code.unrated {
-		background: var(--bg);
+	.none,
+	p {
 		color: var(--muted);
-		border: 1px solid var(--line);
+		font-size: 0.8rem;
 	}
-	.fields {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		gap: 0.5rem;
+	p {
+		margin: 0;
+		line-height: 1.45;
+	}
+	fieldset {
+		min-width: 0;
+		margin: 0;
+		border: 0;
+		padding: 0;
+	}
+	legend {
+		margin-bottom: 0.3rem;
+		padding: 0;
+		color: var(--muted);
+		font-size: 0.8rem;
+	}
+	legend b {
+		color: var(--strong);
+	}
+	.scale {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 0.25rem;
 	}
 	label {
+		position: relative;
 		display: grid;
-		gap: 0.2rem;
-		min-width: 0;
-		font-size: 0.68rem;
-		font-weight: 700;
-		color: var(--muted);
 	}
-	select {
-		min-height: 2.1rem;
-		max-width: 14rem;
+	input {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	label span {
+		display: grid;
+		place-items: center;
+		min-height: 2.25rem;
 		border: 1px solid var(--line);
 		border-radius: 0.55rem;
-		background: var(--bg);
+		background: var(--card);
 		color: var(--ink);
-		padding: 0 0.45rem;
-		font-size: 0.78rem;
+		font-size: 0.9rem;
+		font-weight: 800;
+		pointer-events: none;
+		transition:
+			background-color 150ms,
+			border-color 150ms;
 	}
-	select:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.clear {
-		min-height: 2.1rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.7rem;
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.clear:hover {
-		color: var(--accent);
+	label:hover span {
 		border-color: var(--accent);
 	}
-	.hint {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.72rem;
+	input:checked + span {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	input:focus-visible + span {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	button {
+		justify-self: start;
+		min-height: 2.1rem;
+		color: var(--accent);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+	@media (pointer: coarse) {
+		label span {
+			min-height: 2.75rem;
+		}
 	}
 </style>

@@ -12,7 +12,7 @@
  */
 import type { CaseSummary, EvidenceArtifact, OsintCase } from './types.js';
 
-const DB_NAME = 'mn-osint2';
+export const DB_NAME = 'mn-osint2';
 const DB_VERSION = 1;
 const CASES = 'cases';
 const EVIDENCE = 'evidence';

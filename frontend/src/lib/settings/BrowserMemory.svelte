@@ -19,6 +19,7 @@
 	import IconStar from '~icons/lucide/star';
 	import IconTrash from '~icons/lucide/trash-2';
 	import IconUndo from '~icons/lucide/undo-2';
+	import IconWaypoints from '~icons/lucide/waypoints';
 	import IconWifiOff from '~icons/lucide/wifi-off';
 	import { docProgress } from '#lib/docProgress.svelte.js';
 	import { favorites } from '#lib/favorites.svelte.js';
@@ -26,6 +27,7 @@
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { regionName } from '#lib/newsmix/regions.js';
 	import { keptPages } from '#lib/offline.js';
+	import * as osintCases from '#lib/osint2/storage.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { PROJECTS } from '#lib/projects.js';
 	import { recentTools } from '#lib/recent.svelte.js';
@@ -51,7 +53,7 @@
 	}
 	let { guides, papers }: Props = $props();
 
-	type Id = KeptId | 'offline';
+	type Id = KeptId | 'offline' | 'osint';
 	type Line = Omit<Kept, 'id'> & { id: Id };
 
 	const ABOUT: Record<Id, { name: () => string; icon?: Component; tool?: string }> = {
@@ -65,6 +67,7 @@
 		chart: { name: m.settingsKeptChart, tool: 'chart' },
 		geo: { name: m.settingsKeptGeo, tool: 'geo' },
 		viz: { name: m.settingsKeptViz, tool: 'viz' },
+		osint: { name: m.settingsKeptOsint, icon: IconWaypoints },
 		socmed: { name: m.settingsKeptSocmed, tool: 'socmed' },
 		litfass: { name: m.settingsKeptLitfass, tool: 'litfass' },
 		changelog: { name: m.settingsKeptChangelog, icon: IconScroll },
@@ -129,6 +132,12 @@
 		return name ? caches.open(name) : null;
 	}
 
+	/** OSINT2 keeps its cases in a database of its own, which looking must not create. */
+	async function hasCases() {
+		const known = (await indexedDB.databases?.()) ?? [];
+		return known.some(({ name }) => name === osintCases.DB_NAME);
+	}
+
 	async function look() {
 		try {
 			const read = (key: string) => localStorage.getItem(key);
@@ -137,6 +146,11 @@
 			const items = keptPages(copies.map(({ url }) => url)).map(copyName);
 			if (items.length) {
 				kept = [...kept, { id: 'offline', keys: [], bytes: 0, count: items.length, items }];
+			}
+			const cases = (await hasCases()) ? await osintCases.listCases() : [];
+			if (cases.length) {
+				const items = cases.map(({ name }) => ({ text: name, href: '/osint2' }));
+				kept = [...kept, { id: 'osint', keys: [], bytes: 0, count: items.length, items }];
 			}
 		} catch {
 			// Storage blocked: nothing is kept, so there is nothing to show.
@@ -169,6 +183,22 @@
 			await Promise.all(pages.map((request) => store?.delete(request)));
 			return () =>
 				Promise.all(copies.map(([request, copy]) => copy && store?.put(request, copy.clone())));
+		}
+		if (line.id === 'osint') {
+			const cases = await osintCases.listCases();
+			const copies = await Promise.all(
+				cases.map(async ({ id }) => ({
+					osintCase: await osintCases.readCase(id),
+					evidence: await osintCases.listEvidence(id)
+				}))
+			);
+			for (const { id } of cases) await osintCases.removeCase(id);
+			return async () => {
+				for (const { osintCase, evidence } of copies) {
+					if (osintCase) await osintCases.writeCase(osintCase);
+					await osintCases.writeEvidenceMany(evidence);
+				}
+			};
 		}
 		const before = line.keys.map((key) => [key, localStorage.getItem(key)] as const);
 		for (const key of line.keys) localStorage.removeItem(key);
@@ -206,7 +236,7 @@
 
 	// These pages hold their list in memory as well and would write it back. After clearing it
 	// the next page starts afresh.
-	const HELD: readonly Id[] = ['chart', 'geo', 'socmed', 'papers'];
+	const HELD: readonly Id[] = ['chart', 'geo', 'socmed', 'papers', 'osint'];
 	beforeNavigate((navigation) => {
 		const { to, willUnload, shallow } = navigation;
 		if (willUnload || shallow || !to || !HELD.some((id) => cleared[id])) return;

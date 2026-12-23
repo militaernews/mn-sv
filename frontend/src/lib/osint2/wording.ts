@@ -6,7 +6,7 @@
  * keys fall back to the key itself instead of throwing in the middle of an
  * investigation. */
 import { m } from '#lib/paraglide/messages.js';
-import type { EntityType, Finding, RelationType } from './types.js';
+import type { EntityType, EvidenceKind, Finding, ProvenanceKind, RelationType } from './types.js';
 
 type MessageFunction = (params?: Record<string, string | number>) => string;
 const messages = m as unknown as Record<string, MessageFunction | undefined>;
@@ -24,6 +24,11 @@ export function entityTypeLabel(type: EntityType): string {
 
 export function relationLabel(relation: RelationType): string {
 	return msg(`osintRelation${capitalize(relation)}`);
+}
+
+/** What a sealed record is about, or how a fact got into the case. */
+export function originLabel(kind: EvidenceKind | ProvenanceKind): string {
+	return msg(`osintOrigin${capitalize(kind)}`);
 }
 
 /** The translated note of a finding, with its placeholders filled in. */

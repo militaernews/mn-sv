@@ -194,7 +194,7 @@
 			{/if}
 		</div>
 
-		<AdmiraltyPicker value={grade} onchange={(value) => (grade = value)} compact />
+		<AdmiraltyPicker value={grade} onchange={(value) => (grade = value)} />
 		<div class="actions">
 			<button type="button" class="primary" onclick={seal}
 				><IconSeal /> {m.osintCaptureSeal()}</button
@@ -235,7 +235,7 @@
 	.hint {
 		margin: 0;
 		color: var(--muted);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		line-height: 1.4;
 	}
 	.url {
@@ -275,11 +275,11 @@
 	.error {
 		display: grid;
 		gap: 0.3rem;
-		border: 1px solid color-mix(in srgb, #ef4444 40%, var(--line));
+		border: 1px solid color-mix(in srgb, var(--osint-bad) 40%, var(--line));
 		border-radius: 0.7rem;
-		background: color-mix(in srgb, #ef4444 8%, transparent);
+		background: color-mix(in srgb, var(--osint-bad) 8%, transparent);
 		padding: 0.5rem 0.6rem;
-		color: #ef4444;
+		color: var(--osint-bad);
 		font-size: 0.75rem;
 		font-weight: 600;
 	}
@@ -299,14 +299,14 @@
 	.result-head a {
 		overflow-wrap: anywhere;
 		color: var(--accent);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem;
 		color: var(--muted);
-		font-size: 0.64rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.chips span {
@@ -315,8 +315,8 @@
 		padding: 0.02rem 0.4rem;
 	}
 	.chips .warn {
-		border-color: #f59e0b;
-		color: #f59e0b;
+		border-color: var(--color-warning);
+		color: var(--color-warning);
 	}
 	.tabs {
 		display: flex;
@@ -328,7 +328,7 @@
 		border-radius: 0.55rem;
 		padding: 0 0.55rem;
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.tabs button:hover {
@@ -349,7 +349,7 @@
 	pre.text {
 		margin: 0;
 		color: var(--ink);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		line-height: 1.45;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -359,7 +359,7 @@
 		grid-template-columns: auto minmax(0, 1fr);
 		gap: 0.2rem 0.5rem;
 		margin: 0;
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 	}
 	dt {
 		color: var(--muted);
@@ -372,7 +372,7 @@
 	.urls {
 		display: grid;
 		gap: 0.2rem;
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 	}
 	.urls a {
 		overflow-wrap: anywhere;
@@ -381,7 +381,7 @@
 	.none {
 		margin: 0;
 		color: var(--muted);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 	}
 	.actions {
 		display: flex;
@@ -396,7 +396,7 @@
 		min-height: 2.1rem;
 		border-radius: 999px;
 		padding: 0 0.8rem;
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 	}
 	.primary {

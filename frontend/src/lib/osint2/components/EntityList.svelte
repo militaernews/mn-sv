@@ -135,6 +135,7 @@
 			{/each}
 		</select>
 		<input
+			id="osint-new-label"
 			bind:value={newLabel}
 			placeholder={m.osintEntityLabel()}
 			aria-label={m.osintEntityLabel()}
@@ -195,7 +196,7 @@
 		background: var(--bg-2);
 		padding: 0.05rem 0.5rem;
 		color: var(--muted);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		font-variant-numeric: tabular-nums;
 	}
@@ -240,6 +241,7 @@
 	}
 	.list {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
 		max-height: 24rem;
 		overflow: auto;
@@ -283,7 +285,7 @@
 		flex-shrink: 0;
 		margin-left: auto;
 		color: var(--muted);
-		font-size: 0.64rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.grade {
@@ -292,7 +294,7 @@
 		background: var(--tone);
 		padding: 0.02rem 0.35rem;
 		color: #04152b;
-		font-size: 0.6rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		font-variant-numeric: tabular-nums;
 	}
@@ -330,7 +332,7 @@
 	.hint {
 		margin: 0;
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		line-height: 1.4;
 	}
 	.extract {
@@ -340,7 +342,7 @@
 		border-radius: 999px;
 		padding: 0 0.8rem;
 		color: var(--accent);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 	}
 	.extract:hover:not(:disabled) {

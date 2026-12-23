@@ -15,6 +15,7 @@ import {
 	type EvidenceDraft
 } from './evidence.js';
 import { findEntity, newId, type ProofPath } from './graph.js';
+import type { CaseSeed } from './example.js';
 import { noteText } from './wording.js';
 import * as storage from './storage.js';
 import type {
@@ -92,6 +93,9 @@ class OsintStore {
 	/** Last proof chain looked at, offered to the report. */
 	lastChain = $state<ProofPath | null>(null);
 	selectedId = $state<string | null>(null);
+	/** The two ends of the proof chain, kept while other panels are open. */
+	chainFrom = $state('');
+	chainTo = $state('');
 
 	#queue: Promise<void> = Promise.resolve();
 	#saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -114,6 +118,8 @@ class OsintStore {
 	}
 
 	async open(id: string): Promise<void> {
+		// A change made a moment ago still belongs to the case that is being left.
+		await this.#saveNow();
 		const found = await storage.readCase(id);
 		if (!found) return;
 		this.active = found;
@@ -121,6 +127,8 @@ class OsintStore {
 		this.evidence = await storage.listEvidence(id);
 		this.chainCheck = null;
 		this.lastChain = null;
+		this.chainFrom = '';
+		this.chainTo = '';
 		this.degraded = storage.isStorageDegraded();
 	}
 
@@ -133,7 +141,31 @@ class OsintStore {
 		return created;
 	}
 
-	async removeCase(id: string): Promise<void> {
+	/** Create a case that starts with these entities and relations, each of them sealed. */
+	async createFrom(seed: CaseSeed, ask?: { from: string; to: string }): Promise<void> {
+		await this.create(seed.name);
+		const ids = new Map<string, string>();
+		for (const { key, point, ...entity } of seed.entities) {
+			const { id } = await this.addEntity(entity);
+			ids.set(key, id);
+			this.moveEntity(id, point);
+		}
+		for (const { from, to, ...edge } of seed.edges) {
+			const [source, target] = [ids.get(from), ids.get(to)];
+			if (source && target) await this.addEdge({ from: source, to: target, ...edge });
+		}
+		this.chainFrom = ids.get(ask?.from ?? '') ?? '';
+		this.chainTo = ids.get(ask?.to ?? '') ?? '';
+		this.selectedId = this.chainFrom || (this.active?.entities[0]?.id ?? null);
+	}
+
+	/** Delete a case with its evidence. Returns the way back. */
+	async removeCase(id: string): Promise<() => Promise<void>> {
+		// Records still being sealed would otherwise be written for a case that is gone.
+		await this.#queue;
+		if (this.active?.id === id) await this.#saveNow();
+		const before = await storage.readCase(id);
+		const evidence = await storage.listEvidence(id);
 		await storage.removeCase(id);
 		if (this.active?.id === id) {
 			this.active = null;
@@ -143,6 +175,13 @@ class OsintStore {
 		await this.refreshCases();
 		const next = this.cases[0];
 		if (!this.active && next) await this.open(next.id);
+		return async () => {
+			if (!before) return;
+			await storage.writeCase(before);
+			await storage.writeEvidenceMany(evidence);
+			await this.refreshCases();
+			await this.open(id);
+		};
 	}
 
 	async rename(name: string): Promise<void> {
@@ -218,19 +257,36 @@ class OsintStore {
 		await this.updateEntity(id, { admiralty });
 	}
 
-	async removeEntity(id: string): Promise<void> {
+	/** Remove an entity with its relations. Returns the way back; both are sealed. */
+	async removeEntity(id: string): Promise<() => void> {
 		const active = this.#activeOrThrow();
 		const removed = active.entities.find((entity) => entity.id === id);
+		const relations = active.edges.filter((edge) => edge.from === id || edge.to === id);
+		const position = active.positions[id];
 		active.entities = active.entities.filter((entity) => entity.id !== id);
 		active.edges = active.edges.filter((edge) => edge.from !== id && edge.to !== id);
 		delete active.positions[id];
 		if (this.selectedId === id) this.selectedId = active.entities[0]?.id ?? null;
+		if (this.chainFrom === id) this.chainFrom = '';
+		if (this.chainTo === id) this.chainTo = '';
 		this.#touch();
-		if (removed) {
-			this.#record('note', `Removed entity ${removed.label}`, id, {
-				removed: { id, type: removed.type, label: removed.label }
-			});
-		}
+		if (!removed) return () => {};
+		this.#record('note', `Removed entity ${removed.label}`, id, {
+			removed: { id, type: removed.type, label: removed.label }
+		});
+		return () => {
+			const open = this.active;
+			if (open?.id !== active.id || open.entities.some((entity) => entity.id === id)) return;
+			const known = new Set([id, ...open.entities.map((entity) => entity.id)]);
+			open.entities = [...open.entities, removed];
+			const back = relations.filter((edge) => known.has(edge.from) && known.has(edge.to));
+			open.edges = [...open.edges, ...back];
+			if (position) open.positions = { ...open.positions, [id]: position };
+			this.selectedId = id;
+			this.#touch();
+			this.#recordEntity(removed);
+			for (const edge of back) this.#recordEdge(edge);
+		};
 	}
 
 	async addEdge(input: NewEdge): Promise<OsintEdge | null> {
@@ -400,13 +456,17 @@ class OsintStore {
 
 	/** Write pending changes now (called on pagehide). */
 	flush(): void {
-		if (this.#saveTimer) clearTimeout(this.#saveTimer);
-		this.#saveTimer = undefined;
-		const active = this.active;
-		if (active) void storage.writeCase($state.snapshot(active));
+		void this.#saveNow();
 	}
 
 	/* ---------------- Interior ---------------- */
+
+	async #saveNow(): Promise<void> {
+		if (this.#saveTimer === undefined) return;
+		clearTimeout(this.#saveTimer);
+		this.#saveTimer = undefined;
+		if (this.active) await storage.writeCase($state.snapshot(this.active));
+	}
 
 	#activeOrThrow(): OsintCase {
 		if (!this.active) throw new Error('No case is open');

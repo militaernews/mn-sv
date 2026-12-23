@@ -120,7 +120,7 @@
 		border-radius: 999px;
 		padding: 0 0.65rem;
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.quiet:hover {
@@ -130,7 +130,7 @@
 	.hint {
 		margin: 0;
 		color: var(--muted);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		line-height: 1.4;
 	}
 	pre {
@@ -141,7 +141,7 @@
 		background: var(--bg-2);
 		padding: 0.6rem;
 		color: var(--ink);
-		font-size: 0.66rem;
+		font-size: 0.75rem;
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;

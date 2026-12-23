@@ -9,16 +9,24 @@ app: /osint2
 
 OSINT2 is a workspace for an investigation that has to hold up: what you know, where it came from, how sure you are, and which chain of links connects two facts. It is built around the Ghostint OSINT tracker, adapted to this site.
 
+## Start with the example
+
+The first page draws a finished question: who is behind this account? **Open the example** turns it into a case of your own. Everything in it is made up. One photo is still loose: connect it, grade it, and look at the weakest link of the chain.
+
+To begin with your own question, give the case a name and paste a text if you have one. What is recognised in it appears below the field at once and becomes the first entities. You can also start empty.
+
+An open case shows five steps above the graph: collect, connect, grade, prove, verify. Each says how much is still open and takes you to the place where it is done.
+
 ## The case
 
-Everything lives in a **case** - entities, their relations and the evidence behind them. Cases are stored in your browser only (IndexedDB), so nothing about your investigation reaches a server. Use **Export** to save a case as a JSON file and **Import** to bring it back, on this device or another one.
+Everything lives in a **case** - entities, their relations and the evidence behind them. Cases are stored in your browser only (IndexedDB), so nothing about your investigation reaches a server. Use **Export** to save a case as a JSON file and **Import** to bring it back, on this device or another one. Dropping the file anywhere on the page does the same. A deleted case or entity can be brought back with **Undo** in the notice that follows.
 
 > [!NOTE]
 > Clearing your browser data deletes your cases. Export the ones you want to keep.
 
 ## Entities and relations
 
-An entity is anything worth a card: a person, an organisation, a username, an e-mail, a phone number, a domain, a URL, an IP, a location, coordinates, a hash, a crypto address, an IBAN, a document, an event or a note. Add them by hand, link two of them with a relation and a confidence, and the graph draws them.
+An entity is anything worth a card: a person, an organisation, a username, an e-mail, a phone number, a domain, a URL, an IP, a location, coordinates, a hash, a crypto address, an IBAN, a document, an event or a note. Add them by hand, link two of them with a relation and a confidence, and the graph draws them. In the graph, **Connect** links the two entities you pick one after the other; the kind of relation and the confidence can be changed in the panel at any time.
 
 Every entity keeps its **provenance**: whether it was entered by hand, derived by a transform, captured from a page or imported.
 
@@ -28,6 +36,8 @@ Each entity can be graded on the NATO Admiralty scale:
 
 - **Source, A–F**: how reliable the source is, from A (completely reliable) to F (cannot be judged).
 - **Credibility, 1–6**: how far the information is corroborated, from 1 (confirmed) to 6 (cannot be judged).
+
+A grade is recorded once you have chosen both.
 
 It is your judgement, never a computed score - two analysts may grade the same source differently. A badge on the entity and the graph shows the code, for example `B2`.
 
@@ -39,7 +49,7 @@ It is your judgement, never a computed score - two analysts may grade the same s
 
 ## Proof chain
 
-Pick two entities and the **proof chain** walks the relations in both directions to find the shortest path between them. Each stop shows its Admiralty grade, and the summary shows the weakest grade and the weakest link. Copy the chain as text or seal it into the evidence.
+Pick two entities and the **proof chain** walks the relations in both directions to find the shortest path between them. The graph marks the path. Each stop shows its Admiralty grade, and the summary shows the weakest grade and the weakest link. Copy the chain as text or seal it into the evidence.
 
 ## Evidence chain
 

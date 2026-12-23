@@ -3,7 +3,10 @@
 	 *
 	 * A plain SVG with its own pan, zoom and node dragging - no graph library.
 	 * Positions come from a deterministic layout until the analyst moves a
-	 * node; their positions are stored in the case and win from then on. */
+	 * node; their positions are stored in the case and win from then on.
+	 *
+	 * Positions live in a fixed world and are spread over whatever space there is, while
+	 * nodes and texts keep their size: the same case is readable on a phone. */
 	import { m } from '#lib/paraglide/messages.js';
 	import { admiraltyCode, admiraltyColor } from '../admiralty.js';
 	import { layoutPositions } from '../layout.js';
@@ -18,79 +21,156 @@
 	import IconZoomIn from '~icons/lucide/zoom-in';
 	import IconZoomOut from '~icons/lucide/zoom-out';
 	import IconMaximize from '~icons/lucide/maximize';
+	import IconLink from '~icons/lucide/link-2';
 
 	let {
 		entities,
 		edges,
 		stored = {},
 		selectedId = null,
+		path = [],
+		still = false,
 		onselect,
-		onmove
+		onmove,
+		onconnect
 	}: {
 		entities: OsintEntity[];
 		edges: OsintEdge[];
 		stored?: Record<string, Point>;
 		selectedId?: string | null;
-		onselect: (id: string | null) => void;
-		onmove: (id: string, point: Point) => void;
+		/** Entity ids of a proof chain: it is drawn on top, the rest steps back. */
+		path?: string[];
+		/** Only a picture: no controls, nothing to drag. */
+		still?: boolean;
+		onselect?: (id: string | null) => void;
+		onmove?: (id: string, point: Point) => void;
+		onconnect?: (from: string, to: string) => void;
 	} = $props();
 
-	const WIDTH = 960;
-	const HEIGHT = 620;
+	/** The world the positions are stored in. */
+	const WORLD = { width: 960, height: 620 };
 
-	const layout = $derived(layoutPositions(entities, edges, { width: WIDTH, height: HEIGHT }));
-	const positions = $derived<Record<string, Point>>({ ...layout, ...stored });
+	let boxWidth = $state(0);
+	const width = $derived(boxWidth || WORLD.width);
+	const narrow = $derived(width < 460);
+	const height = $derived(
+		narrow ? (still ? 300 : 400) : Math.min(620, Math.max(still ? 300 : 400, width * 0.62))
+	);
+	/** Room for a label at the edge. */
+	const inset = $derived(narrow ? 34 : 24);
+	const scale = $derived({
+		x: (width - 2 * inset) / WORLD.width,
+		y: (height - 2 * inset) / WORLD.height
+	});
+
+	let zoom = $state(1);
+	let pan = $state<Point>({ x: 0, y: 0 });
+	const project = (point: Point): Point => ({
+		x: pan.x + (inset + point.x * scale.x) * zoom,
+		y: pan.y + (inset + point.y * scale.y) * zoom
+	});
+	const locate = (screen: Point): Point => ({
+		x: ((screen.x - pan.x) / zoom - inset) / scale.x,
+		y: ((screen.y - pan.y) / zoom - inset) / scale.y
+	});
+
+	/** The node under the finger, until it is let go. */
+	let dragged = $state<{ id: string; point: Point } | null>(null);
+	const layout = $derived(layoutPositions(entities, edges, WORLD));
+	const positions = $derived<Record<string, Point>>({
+		...layout,
+		...stored,
+		...(dragged ? { [dragged.id]: dragged.point } : {})
+	});
 	const entityById = $derived(new Map(entities.map((entity) => [entity.id, entity])));
+	/** A name goes to the side of its node where fewer lines leave. */
+	function linesBelow(id: string): boolean {
+		let below = 0;
+		for (const { from, to } of edges) {
+			if (from !== id && to !== id) continue;
+			const other = positions[from === id ? to : from];
+			if (other) below += Math.sign(other.y - positions[id].y);
+		}
+		return below > 0;
+	}
+	const placedEntities = $derived(
+		entities
+			.filter((entity) => positions[entity.id])
+			.map((entity) => ({
+				entity,
+				at: project(positions[entity.id]),
+				above: linesBelow(entity.id)
+			}))
+	);
+	const onPath = $derived(new Set(path));
+	const pathSteps = $derived(
+		new Set(path.slice(1).flatMap((id, i) => [`${path[i]}>${id}`, `${id}>${path[i]}`]))
+	);
 	const placedEdges = $derived(
 		edges
 			.filter((edge) => positions[edge.from] && positions[edge.to])
-			.map((edge) => ({ edge, a: positions[edge.from], b: positions[edge.to] }))
+			.map((edge) => {
+				const a = project(positions[edge.from]);
+				const b = project(positions[edge.to]);
+				const proves = pathSteps.has(`${edge.from}>${edge.to}`);
+				const near = edge.from === selectedId || edge.to === selectedId;
+				return { edge, a, b, proves, named: path.length ? proves : near };
+			})
 	);
-	const placedEntities = $derived(
-		entities
-			.map((entity) => ({
-				entity,
-				point: dragged?.id === entity.id ? dragged.point : positions[entity.id]
-			}))
-			.filter((item): item is { entity: OsintEntity; point: Point } => Boolean(item.point))
+	const pathLine = $derived(
+		path
+			.filter((id) => positions[id])
+			.map((id, i) => {
+				const at = project(positions[id]);
+				return `${i ? 'L' : 'M'}${at.x} ${at.y}`;
+			})
+			.join('')
 	);
 
 	let svg = $state<SVGSVGElement>();
-	let zoom = $state(1);
-	let pan = $state<Point>({ x: 0, y: 0 });
 	let drag = $state<{ id: string; start: Point; node: Point } | null>(null);
-	let dragged = $state<{ id: string; point: Point } | null>(null);
 	let panning = $state<{ start: Point; pan: Point } | null>(null);
 	/** Set while a pointer moved the canvas, so the click at the end of a pan
 	 *  does not clear the selection as if it were a plain background click. */
 	let panMoved = false;
 
-	function toScreen(event: PointerEvent | WheelEvent): Point {
-		const rect = svg!.getBoundingClientRect();
-		return {
-			x: ((event.clientX - rect.left) / rect.width) * WIDTH,
-			y: ((event.clientY - rect.top) / rect.height) * HEIGHT
-		};
+	/** Connecting by tapping two entities, for fingers as well as for the keyboard. */
+	let linking = $state(false);
+	let linkFrom = $state<string | null>(null);
+
+	function choose(id: string) {
+		if (linking && linkFrom && linkFrom !== id) {
+			onconnect?.(linkFrom, id);
+			linking = false;
+			linkFrom = null;
+			return;
+		}
+		if (linking) linkFrom = id;
+		onselect?.(id);
+	}
+	function toggleLinking() {
+		linking = !linking;
+		linkFrom = null;
 	}
 
-	const toWorld = (point: Point): Point => ({
-		x: (point.x - pan.x) / zoom,
-		y: (point.y - pan.y) / zoom
-	});
+	function toScreen(event: PointerEvent | WheelEvent): Point {
+		const rect = svg!.getBoundingClientRect();
+		return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+	}
 
 	const clampPoint = (point: Point): Point => ({
-		x: Math.max(34, Math.min(WIDTH - 34, point.x)),
-		y: Math.max(34, Math.min(HEIGHT - 34, point.y))
+		x: Math.max(0, Math.min(WORLD.width, point.x)),
+		y: Math.max(0, Math.min(WORLD.height, point.y))
 	});
 
 	function nodeDown(event: PointerEvent, id: string) {
 		event.stopPropagation();
 		if (event.button !== 0) return;
-		(event.currentTarget as Element).setPointerCapture(event.pointerId);
-		const start = toWorld(toScreen(event));
-		drag = { id, start, node: positions[id] };
-		dragged = { id, point: positions[id] };
-		onselect(id);
+		if (!linking) {
+			(event.currentTarget as Element).setPointerCapture(event.pointerId);
+			drag = { id, start: toScreen(event), node: positions[id] };
+		}
+		choose(id);
 	}
 
 	function backgroundDown(event: PointerEvent) {
@@ -101,51 +181,50 @@
 	}
 
 	function pointerMove(event: PointerEvent) {
+		const at = toScreen(event);
 		if (drag) {
-			const world = toWorld(toScreen(event));
+			const [dx, dy] = [at.x - drag.start.x, at.y - drag.start.y];
+			// A click is not a move: the place is only stored once the node really went somewhere.
+			if (!dragged && Math.hypot(dx, dy) < 4) return;
 			dragged = {
 				id: drag.id,
 				point: clampPoint({
-					x: drag.node.x + world.x - drag.start.x,
-					y: drag.node.y + world.y - drag.start.y
+					x: drag.node.x + dx / (scale.x * zoom),
+					y: drag.node.y + dy / (scale.y * zoom)
 				})
 			};
 		} else if (panning) {
-			const screen = toScreen(event);
-			const dx = screen.x - panning.start.x;
-			const dy = screen.y - panning.start.y;
+			const [dx, dy] = [at.x - panning.start.x, at.y - panning.start.y];
 			panMoved ||= Math.hypot(dx, dy) > 4;
 			pan = { x: panning.pan.x + dx, y: panning.pan.y + dy };
 		}
 	}
 
 	function pointerUp() {
-		if (drag && dragged) onmove(drag.id, dragged.point);
+		if (dragged) onmove?.(dragged.id, dragged.point);
 		drag = null;
 		dragged = null;
 		panning = null;
 	}
 
 	function backgroundClick() {
-		if (!panMoved) onselect(null);
+		if (!panMoved) onselect?.(null);
 		panMoved = false;
 	}
 
-	function wheel(event: WheelEvent) {
-		event.preventDefault();
-		const screen = toScreen(event);
-		const world = toWorld(screen);
-		const next = Math.min(2.5, Math.max(0.35, zoom * (event.deltaY < 0 ? 1.15 : 1 / 1.15)));
-		pan = { x: screen.x - world.x * next, y: screen.y - world.y * next };
-		zoom = next;
+	function zoomAt(screen: Point, factor: number) {
+		const world = locate(screen);
+		zoom = Math.min(3, Math.max(0.5, zoom * factor));
+		const moved = project(world);
+		pan = { x: pan.x + screen.x - moved.x, y: pan.y + screen.y - moved.y };
 	}
+	const zoomBy = (factor: number) => zoomAt({ x: width / 2, y: height / 2 }, factor);
 
-	function zoomBy(factor: number) {
-		const center = { x: WIDTH / 2, y: HEIGHT / 2 };
-		const world = toWorld(center);
-		const next = Math.min(2.5, Math.max(0.35, zoom * factor));
-		pan = { x: center.x - world.x * next, y: center.y - world.y * next };
-		zoom = next;
+	/** The wheel alone scrolls the page; with Ctrl or a pinch on the touchpad it zooms. */
+	function wheel(event: WheelEvent) {
+		if (still || !(event.ctrlKey || event.metaKey)) return;
+		event.preventDefault();
+		zoomAt(toScreen(event), event.deltaY < 0 ? 1.15 : 1 / 1.15);
 	}
 
 	function reset() {
@@ -167,8 +246,11 @@
 		event.preventDefault();
 	}
 
-	const short = (value: string, max = 22) =>
-		value.length > max ? `${value.slice(0, max - 1)}…` : value;
+	const percent = (value: number) => `${Math.round(value * 100)} %`;
+	const short = (value: string) => {
+		const max = narrow ? 12 : 24;
+		return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+	};
 	const initials = (entity: OsintEntity) =>
 		entity.label
 			.split(/[\s@._-]+/)
@@ -178,41 +260,154 @@
 			.join('') || '?';
 </script>
 
-<div class="canvas">
-	<div class="controls">
-		<button
-			type="button"
-			onclick={() => zoomBy(1.2)}
-			aria-label={m.osintZoomIn()}
-			title={m.osintZoomIn()}
+{#snippet drawing()}
+	{#each placedEdges as { edge, a, b, proves } (edge.id)}
+		<g class={['edge', path.length > 0 && !proves && 'faint']}>
+			<line
+				x1={a.x}
+				y1={a.y}
+				x2={b.x}
+				y2={b.y}
+				stroke={RELATION_COLORS[edge.relation]}
+				stroke-width={1 + edge.confidence * 2.5}
+				stroke-opacity="0.7"
+			>
+				<title
+					>{entityById.get(edge.from)?.label} – {relationLabel(edge.relation)} → {entityById.get(
+						edge.to
+					)?.label} ({percent(edge.confidence)})</title
+				>
+			</line>
+		</g>
+	{/each}
+	{#if pathLine}
+		<path class="proof" d={pathLine} />
+	{/if}
+	{#each placedEdges as { edge, a, b, named } (edge.id)}
+		{#if named}
+			<text class="relation" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 4} text-anchor="middle">
+				{narrow ? '' : `${relationLabel(edge.relation)} · `}{percent(edge.confidence)}
+			</text>
+		{/if}
+	{/each}
+	{#each placedEntities as { entity, at, above } (entity.id)}
+		<g
+			class={[
+				'node',
+				selectedId === entity.id && 'selected',
+				linkFrom === entity.id && 'source',
+				path.length > 0 && !onPath.has(entity.id) && 'faint'
+			]}
+			transform={`translate(${at.x} ${at.y})`}
+			role={still ? undefined : 'button'}
+			tabindex={still ? undefined : 0}
+			aria-label={still ? undefined : `${entity.label} · ${entityTypeLabel(entity.type)}`}
+			aria-pressed={still ? undefined : selectedId === entity.id}
+			onpointerdown={still ? undefined : (event) => nodeDown(event, entity.id)}
+			onkeydown={still
+				? undefined
+				: (event) => {
+						if (event.key !== 'Enter' && event.key !== ' ') return;
+						event.preventDefault();
+						choose(entity.id);
+					}}
 		>
-			<IconZoomIn />
-		</button>
-		<button
-			type="button"
-			onclick={() => zoomBy(1 / 1.2)}
-			aria-label={m.osintZoomOut()}
-			title={m.osintZoomOut()}
+			<g class="body">
+				<circle class="halo" r="27" fill={ENTITY_COLORS[entity.type]} fill-opacity="0.1" />
+				<circle
+					r="20"
+					fill="var(--card)"
+					stroke={ENTITY_COLORS[entity.type]}
+					stroke-width={selectedId === entity.id ? 4 : 2}
+				/>
+				<text text-anchor="middle" dy="4" font-size="11" font-weight="800">{initials(entity)}</text>
+				{#if entity.admiralty}
+					<g transform="translate(16 -15)">
+						<circle
+							r="10"
+							fill={admiraltyColor(entity.admiralty)}
+							stroke="var(--bg-2)"
+							stroke-width="1.5"
+						/>
+						<text class="code" text-anchor="middle" dy="3.5" font-size="10" font-weight="800"
+							>{admiraltyCode(entity.admiralty)}</text
+						>
+					</g>
+				{/if}
+				<text
+					class="name"
+					text-anchor="middle"
+					y={above ? -32 : 38}
+					font-size="12"
+					font-weight="700">{short(entity.label)}</text
+				>
+			</g>
+		</g>
+	{/each}
+{/snippet}
+
+<svelte:window
+	onkeydown={(event) => {
+		if (linking && event.key === 'Escape') toggleLinking();
+	}}
+/>
+
+<div class={['canvas', linking && 'linking']} bind:clientWidth={boxWidth}>
+	{#if still}
+		<svg
+			{width}
+			{height}
+			viewBox="0 0 {width} {height}"
+			role="img"
+			aria-label={m.osintGraphLabel()}
 		>
-			<IconZoomOut />
-		</button>
-		<button
-			type="button"
-			onclick={reset}
-			aria-label={m.osintZoomReset()}
-			title={m.osintZoomReset()}
-		>
-			<IconMaximize />
-		</button>
-		<span class="zoom">{Math.round(zoom * 100)} %</span>
-	</div>
-	{#if entities.length === 0}
+			{@render drawing()}
+		</svg>
+	{:else if entities.length === 0}
 		<p class="empty">{m.osintGraphEmpty()}</p>
 	{:else}
+		<div class="controls">
+			<p class="guide" role="status">
+				{#if linking}{linkFrom ? m.osintConnectSecond() : m.osintConnectFirst()}{/if}
+			</p>
+			{#if onconnect && entities.length > 1}
+				<button type="button" class="wide" aria-pressed={linking} onclick={toggleLinking}>
+					<IconLink aria-hidden="true" />
+					{m.osintConnect()}
+				</button>
+			{/if}
+			<button
+				type="button"
+				onclick={() => zoomBy(1.25)}
+				aria-label={m.osintZoomIn()}
+				title={m.osintZoomIn()}
+			>
+				<IconZoomIn />
+			</button>
+			<button
+				type="button"
+				onclick={() => zoomBy(1 / 1.25)}
+				aria-label={m.osintZoomOut()}
+				title={m.osintZoomOut()}
+			>
+				<IconZoomOut />
+			</button>
+			<button
+				type="button"
+				onclick={reset}
+				aria-label={m.osintZoomReset()}
+				title={m.osintZoomReset()}
+			>
+				<IconMaximize />
+			</button>
+		</div>
 		<svg
 			bind:this={svg}
-			viewBox="0 0 {WIDTH} {HEIGHT}"
-			role="img"
+			{width}
+			{height}
+			viewBox="0 0 {width} {height}"
+			class={{ free: zoom > 1 }}
+			role="group"
 			aria-label={m.osintGraphLabel()}
 			onpointermove={pointerMove}
 			onpointerup={pointerUp}
@@ -227,8 +422,8 @@
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions (the canvas pans by pointer and by arrow keys; nodes are focusable buttons) -->
 			<rect
-				width={WIDTH}
-				height={HEIGHT}
+				{width}
+				{height}
 				fill="url(#osint-grid)"
 				role="application"
 				tabindex="0"
@@ -237,74 +432,7 @@
 				onclick={backgroundClick}
 				onkeydown={keyPan}
 			/>
-			<g transform={`translate(${pan.x} ${pan.y}) scale(${zoom})`}>
-				{#each placedEdges as { edge, a, b } (edge.id)}
-					<line
-						x1={a.x}
-						y1={a.y}
-						x2={b.x}
-						y2={b.y}
-						stroke={RELATION_COLORS[edge.relation]}
-						stroke-width={1 + edge.confidence * 2.5}
-						stroke-opacity="0.7"
-					>
-						<title>
-							{entityById.get(edge.from)?.label ?? edge.from} –
-							{relationLabel(edge.relation)} →
-							{entityById.get(edge.to)?.label ?? edge.to} ({Math.round(edge.confidence * 100)} %)
-						</title>
-					</line>
-				{/each}
-				{#each placedEntities as { entity, point } (entity.id)}
-					<g
-						class={['node', selectedId === entity.id && 'selected']}
-						transform={`translate(${point.x} ${point.y})`}
-						role="button"
-						tabindex="0"
-						aria-label={`${entity.label} · ${entityTypeLabel(entity.type)}`}
-						onpointerdown={(event) => nodeDown(event, entity.id)}
-						onkeydown={(event) => {
-							if (event.key === 'Enter' || event.key === ' ') {
-								event.preventDefault();
-								onselect(entity.id);
-							}
-						}}
-					>
-						<circle class="halo" r="27" fill={ENTITY_COLORS[entity.type]} fill-opacity="0.08" />
-						<circle
-							r="21"
-							fill="var(--card)"
-							stroke={ENTITY_COLORS[entity.type]}
-							stroke-width={selectedId === entity.id ? 3.5 : 2}
-						/>
-						<text
-							text-anchor="middle"
-							dy="3.5"
-							font-size="9"
-							font-weight="800"
-							fill={ENTITY_COLORS[entity.type]}
-						>
-							{initials(entity)}
-						</text>
-						{#if entity.admiralty}
-							<g transform="translate(14 -14)">
-								<circle
-									r="8"
-									fill={admiraltyColor(entity.admiralty)}
-									stroke="var(--bg)"
-									stroke-width="1.5"
-								/>
-								<text text-anchor="middle" dy="3" font-size="7.5" font-weight="800" fill="#04152b">
-									{admiraltyCode(entity.admiralty)}
-								</text>
-							</g>
-						{/if}
-						<text class="name" text-anchor="middle" y="35" font-size="10" font-weight="700">
-							{short(entity.label)}
-						</text>
-					</g>
-				{/each}
-			</g>
+			{@render drawing()}
 		</svg>
 	{/if}
 </div>
@@ -317,47 +445,67 @@
 		border-radius: 1rem;
 		background: var(--bg-2);
 	}
+	.canvas.linking {
+		border-color: var(--accent);
+	}
 	svg {
 		display: block;
-		width: 100%;
-		height: auto;
-		touch-action: none;
-		cursor: grab;
+		max-width: 100%;
 	}
-	svg:active {
+	/* A finger moving up or down scrolls the page until the graph is enlarged. */
+	svg[role='group'] {
+		cursor: grab;
+		touch-action: pan-y;
+	}
+	svg[role='group'].free {
+		touch-action: none;
+	}
+	svg[role='group']:active {
 		cursor: grabbing;
 	}
 	.controls {
-		position: absolute;
-		top: 0.6rem;
-		right: 0.6rem;
-		z-index: 1;
 		display: flex;
 		align-items: center;
-		gap: 0.3rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--card) 85%, transparent);
-		padding: 0.2rem;
+		gap: 0.15rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.25rem 0.4rem;
 	}
 	.controls button {
-		display: grid;
-		place-items: center;
-		width: 1.8rem;
-		height: 1.8rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem;
+		min-width: 2.25rem;
+		height: 2.25rem;
 		border-radius: 999px;
 		color: var(--muted);
+		font-size: 0.8rem;
+		font-weight: 700;
+		transition:
+			color 150ms,
+			background-color 150ms;
+	}
+	.controls .wide {
+		padding-inline: 0.75rem;
 	}
 	.controls button:hover {
 		color: var(--accent);
 		background: var(--accent-soft);
 	}
-	.zoom {
-		padding: 0 0.35rem;
-		color: var(--muted);
-		font-size: 0.65rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
+	.controls [aria-pressed='true'] {
+		color: var(--accent-ink);
+		background: var(--accent);
+	}
+	.guide {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+		padding-inline: 0.5rem;
+		color: var(--strong);
+		font-size: 0.85rem;
+		font-weight: 700;
+		line-height: 1.25;
 	}
 	.empty {
 		display: grid;
@@ -366,27 +514,83 @@
 		margin: 0;
 		padding: 2rem;
 		color: var(--muted);
-		font-size: 0.85rem;
+		font-size: 0.9rem;
 		text-align: center;
 	}
+	.edge,
 	.node {
+		transition: opacity 200ms;
+	}
+	.faint {
+		opacity: 0.3;
+	}
+	.proof {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-dasharray: 2 12;
+		pointer-events: none;
+	}
+	.node[role='button'] {
 		cursor: pointer;
+		touch-action: none;
 	}
 	.node:focus-visible {
 		outline: none;
 	}
 	.node:focus-visible .halo {
 		stroke: var(--accent);
-		stroke-width: 2;
+		stroke-width: 3;
 	}
-	.node text {
-		pointer-events: none;
+	.node.source .halo {
+		fill: var(--accent);
+		fill-opacity: 0.35;
+	}
+	text {
 		fill: var(--ink);
+		pointer-events: none;
 	}
-	.node .name {
-		fill: var(--muted);
+	.code {
+		fill: #04152b;
 	}
-	.node.selected .name {
+	.name,
+	.relation {
 		fill: var(--strong);
+		stroke: var(--bg-2);
+		stroke-width: 4;
+		stroke-linejoin: round;
+		paint-order: stroke;
+	}
+	.relation {
+		fill: var(--ink);
+		font-size: 12px;
+		font-weight: 600;
+	}
+	@media (pointer: coarse) {
+		.controls button {
+			min-width: 2.75rem;
+			height: 2.75rem;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.body {
+			animation: appear 220ms ease-out;
+		}
+		.proof {
+			animation: walk 900ms linear infinite;
+		}
+	}
+	@keyframes appear {
+		from {
+			opacity: 0;
+			transform: scale(0.6);
+		}
+	}
+	@keyframes walk {
+		to {
+			stroke-dashoffset: -14;
+		}
 	}
 </style>

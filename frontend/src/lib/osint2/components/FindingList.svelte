@@ -89,7 +89,7 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 		color: var(--muted);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	ul {
@@ -130,16 +130,16 @@
 	}
 	.label.mono {
 		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 	}
 	.meta {
 		color: var(--muted);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 	}
 	.note {
 		color: var(--muted);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		line-height: 1.35;
 	}
 	.icon,
@@ -172,7 +172,7 @@
 		border: 1px solid var(--line);
 		border-radius: 999px;
 		padding: 0 0.7rem;
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		color: var(--accent);
 	}
