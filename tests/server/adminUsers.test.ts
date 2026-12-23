@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { grantHash } from '#lib/server/auth/identityGrants.js';
 import {
+	builtInRole,
 	giftHistory,
 	grantFor,
+	listPerson,
 	passHistory,
 	routeUid,
 	userIdentity,
@@ -169,5 +172,55 @@ describe('admin user limits', () => {
 			unlimited: true,
 			limit: null
 		});
+	});
+});
+
+describe('admin user list', () => {
+	const row = {
+		uid: 7,
+		firstAt: now - 9 * day,
+		lastAt: now - day,
+		events: 12,
+		role: 'editor',
+		login: { subject: 'email:Ann@example.org', name: 'Ann', provider: 'google' },
+		firstName: '',
+		username: null
+	};
+
+	test('a direct role counts at once, whatever the last visit said', () => {
+		const roles = new Map([['email:ann@example.org', 'admin']]);
+		expect(listPerson(row, roles)).toMatchObject({
+			label: 'Ann',
+			subject: 'email:ann@example.org',
+			role: 'admin',
+			formerRole: null
+		});
+	});
+
+	test('a role that was removed is not shown as if it still counted', () => {
+		expect(listPerson(row, new Map())).toMatchObject({ role: 'free', formerRole: 'editor' });
+		// A paid plan is not a direct role: the last visit is the best there is.
+		expect(listPerson({ ...row, role: 'max' }, new Map())).toMatchObject({
+			role: 'max',
+			formerRole: null
+		});
+	});
+
+	test('without the list of roles the last visit has to do', () => {
+		expect(listPerson(row, null)).toMatchObject({ role: 'editor', formerRole: null });
+	});
+
+	test('a role built into the site counts without a stored one', () => {
+		const before = process.env.FALLBACK_ROLE_GRANTS;
+		process.env.FALLBACK_ROLE_GRANTS = `${grantHash('email:ann@example.org')}:admin`;
+		try {
+			expect(builtInRole(userIdentity(row.login))).toBe('admin');
+			expect(listPerson(row, new Map())).toMatchObject({ role: 'admin', formerRole: null });
+			expect(listPerson(row, new Map([['email:ann@example.org', 'editor']])).role).toBe('editor');
+		} finally {
+			if (before === undefined) delete process.env.FALLBACK_ROLE_GRANTS;
+			else process.env.FALLBACK_ROLE_GRANTS = before;
+		}
+		expect(builtInRole(userIdentity({}))).toBeNull();
 	});
 });

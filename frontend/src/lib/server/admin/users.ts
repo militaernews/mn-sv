@@ -3,7 +3,9 @@
  * a backend; the page loader only gathers the inputs. */
 import { PLANS, type PaidPlan } from '#lib/plans.js';
 import { hasRole, isRole, rightsFor, type Role } from '#lib/rights.js';
-import type { AdminUserDetail, IdentityRoleRow, UserLogin } from '../data/dataApi.js';
+import type { Person } from '#lib/admin/people.js';
+import { fallbackRole } from '../auth/identityGrants.js';
+import type { AdminUserDetail, AdminUserRow, IdentityRoleRow, UserLogin } from '../data/dataApi.js';
 import { parsePaymentPayload, type Payment } from '../billing/subscriptions.js';
 
 const DAY = 86_400_000;
@@ -159,6 +161,11 @@ export function grantFor(identity: UserIdentity, roles: IdentityRoleRow[]): Iden
 	return roles.find((row) => row.subject.toLowerCase() === identity.subject) ?? null;
 }
 
+/** A role that is built into the site for this identity. It counts where none is stored, and
+ * no action here can take it away. */
+export const builtInRole = (identity: UserIdentity) =>
+	identity.subject ? fallbackRole(identity.subject) : null;
+
 export interface UserLimits {
 	role: Role;
 	unlimited: boolean;
@@ -171,7 +178,7 @@ export interface UserLimits {
 /** The effective role (the stored grant or the active pass, the higher wins) and
  * what it allows. The role seen in events is shown separately: it may be stale. */
 export function userLimits(
-	grant: IdentityRoleRow | null,
+	grant: Pick<IdentityRoleRow, 'role'> | null,
 	pass: PassHistory['active'],
 	used24h: number,
 	dailyLimit: number
@@ -199,4 +206,29 @@ export function userLabel(uid: number, identity: UserIdentity): string {
 		(identity.telegramId ? `tg:${identity.telegramId}` : null) ??
 		`#${uid}`
 	);
+}
+
+/** A row of the user list. A direct role counts at once. A paid plan is only known from the
+ * last visit; the roles of that visit mean nothing any more once they have been removed. */
+export function listPerson(user: AdminUserRow, roles: ReadonlyMap<string, string> | null): Person {
+	const identity = userIdentity(user.login);
+	const direct = identity.subject
+		? (roles?.get(identity.subject) ?? builtInRole(identity))
+		: undefined;
+	const removed = roles !== null && !direct && hasRole(user.role, 'editor');
+	return {
+		uid: user.uid,
+		label: userLabel(user.uid, identity),
+		subject: identity.subject,
+		name: identity.name,
+		firstName: user.firstName ?? '',
+		username: user.username ?? null,
+		email: identity.email,
+		telegramId: identity.telegramId,
+		role: direct ?? (removed ? 'free' : user.role),
+		formerRole: removed ? user.role : null,
+		events: user.events,
+		firstAt: user.firstAt,
+		lastAt: user.lastAt
+	};
 }
