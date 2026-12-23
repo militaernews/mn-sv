@@ -9,6 +9,7 @@ import {
 	removeKey,
 	storeKey
 } from '#lib/server/ai/keys.js';
+import { AI_PROVIDERS, currentModel, providerMeta } from '#lib/ai/providers.js';
 
 let api: FakeDataApi | undefined;
 
@@ -57,13 +58,13 @@ describe('key encryption', () => {
 
 describe('stored provider keys', () => {
 	test('stores ciphertext with a hint and reads only the hint back', async () => {
-		await storeKey('777', 'openrouter', 'sk-or-v1-secret-9876', 'google/gemini-2.5-flash');
+		await storeKey('777', 'openrouter', 'sk-or-v1-secret-9876', 'google/gemini-3.1-pro');
 		const summary = await loadKeys('777');
 		expect(summary).toHaveLength(1);
 		expect(summary[0]).toMatchObject({
 			provider: 'openrouter',
 			hint: 'sk-or-…9876',
-			model: 'google/gemini-2.5-flash'
+			model: 'google/gemini-3.1-pro'
 		});
 		expect(JSON.stringify(summary)).not.toContain('secret-9876');
 
@@ -73,7 +74,7 @@ describe('stored provider keys', () => {
 
 		expect(await keyFor('777', 'openrouter')).toEqual({
 			key: 'sk-or-v1-secret-9876',
-			model: 'google/gemini-2.5-flash'
+			model: 'google/gemini-3.1-pro'
 		});
 	});
 
@@ -96,6 +97,17 @@ describe('stored provider keys', () => {
 		expect(summary).toHaveLength(1);
 		expect(summary[0].hint).toBe('sk-sec…2222');
 		expect((await keyFor('777', 'openai'))?.key).toBe('sk-second-key-2222');
+	});
+
+	test('a starting model that was switched off is replaced, a chosen one is kept', async () => {
+		await storeKey('777', 'anthropic', 'sk-ant-1234567890', 'claude-sonnet-4-5');
+		await storeKey('777', 'openai', 'sk-openai-12345678', 'gpt-4o-mini');
+		const current = providerMeta('anthropic')!.defaultModel;
+		expect((await keyFor('777', 'anthropic'))?.model).toBe(current);
+		const models = (await loadKeys('777')).map(({ provider, model }) => [provider, model]);
+		expect(Object.fromEntries(models)).toEqual({ anthropic: current, openai: 'gpt-4o-mini' });
+		for (const { id, defaultModel } of AI_PROVIDERS)
+			expect(currentModel(id, defaultModel)).toBe(defaultModel);
 	});
 
 	test('removing a key deletes it', async () => {

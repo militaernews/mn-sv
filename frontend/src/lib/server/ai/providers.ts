@@ -21,8 +21,8 @@ export interface ProviderCall {
 	body: unknown;
 }
 
-/** Longest answer we ask for; a full analysis fits comfortably. */
-const MAX_TOKENS = 4096;
+/** Longest answer we ask for. Current models think first, and that counts towards it. */
+const MAX_TOKENS = 16_000;
 
 function base(provider: AiProvider): string {
 	const env = process.env;
@@ -89,7 +89,7 @@ export function buildVisionCall(
 						parts: [{ text: input.user }, { inline_data: { mime_type: mediaType, data: base64 } }]
 					}
 				],
-				generationConfig: { temperature: 0.2, maxOutputTokens: MAX_TOKENS }
+				generationConfig: { maxOutputTokens: MAX_TOKENS }
 			}
 		};
 	}
@@ -102,11 +102,9 @@ export function buildVisionCall(
 		},
 		body: {
 			model: input.model,
-			// Newer OpenAI models reject max_tokens and a custom temperature;
-			// OpenRouter normalises the classic fields for every model it routes.
-			...(provider === 'openai'
-				? { max_completion_tokens: MAX_TOKENS }
-				: { temperature: 0.2, max_tokens: MAX_TOKENS }),
+			// OpenAI's newer models reject max_tokens; OpenRouter documents that one. Neither gets a
+			// temperature: models that think refuse one or ignore it.
+			[provider === 'openai' ? 'max_completion_tokens' : 'max_tokens']: MAX_TOKENS,
 			messages: [
 				{ role: 'system', content: input.system },
 				{

@@ -7,7 +7,7 @@
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { deleteAiKey, getAiKey, listAiKeys, markAiKeyUsed, saveAiKey } from '../data/dataApi.js';
-import type { AiKeySummary, AiProvider } from '#lib/ai/providers.js';
+import { currentModel, type AiKeySummary, type AiProvider } from '#lib/ai/providers.js';
 
 const VERSION = 'v1';
 
@@ -58,8 +58,9 @@ export function maskKey(key: string): string {
 }
 
 /** What the browser may see of the stored keys, without any key material. */
-export function loadKeys(subject: string): Promise<AiKeySummary[]> {
-	return listAiKeys(subject);
+export async function loadKeys(subject: string): Promise<AiKeySummary[]> {
+	const keys = await listAiKeys(subject);
+	return keys.map((row) => ({ ...row, model: currentModel(row.provider, row.model) }));
 }
 
 export async function storeKey(
@@ -86,5 +87,5 @@ export async function keyFor(
 ): Promise<{ key: string; model: string } | null> {
 	const row = await getAiKey(subject, provider);
 	if (!row) return null;
-	return { key: decryptKey(row.key), model: row.model };
+	return { key: decryptKey(row.key), model: currentModel(provider, row.model) };
 }

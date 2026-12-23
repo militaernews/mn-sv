@@ -55,15 +55,15 @@ describe('buildVisionCall', () => {
 		expect(call.headers['x-title']).toBeUndefined();
 		// Newer models only accept max_completion_tokens and the default temperature.
 		const body = call.body as any;
-		expect(body.max_completion_tokens).toBe(4096);
+		expect(body.max_completion_tokens).toBe(16_000);
 		expect(body.max_tokens).toBeUndefined();
 		expect(body.temperature).toBeUndefined();
 	});
 
-	test('openrouter keeps the classic sampling fields', () => {
+	test('openrouter limits the answer without setting a temperature', () => {
 		const body = buildVisionCall('openrouter', 'secret', input).body as any;
-		expect(body.max_tokens).toBe(4096);
-		expect(body.temperature).toBe(0.2);
+		expect(body.max_tokens).toBe(16_000);
+		expect(body.temperature).toBeUndefined();
 	});
 
 	test('anthropic sends a base64 source block and the version header', () => {

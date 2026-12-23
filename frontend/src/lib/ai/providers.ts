@@ -33,30 +33,44 @@ export const AI_PROVIDERS: readonly AiProviderMeta[] = [
 		label: 'OpenRouter',
 		keyUrl: 'https://openrouter.ai/keys',
 		keyPlaceholder: 'sk-or-v1-…',
-		defaultModel: 'google/gemini-2.5-flash'
+		defaultModel: 'google/gemini-3.8-flash'
 	},
 	{
 		id: 'anthropic',
 		label: 'Anthropic',
 		keyUrl: 'https://console.anthropic.com/settings/keys',
 		keyPlaceholder: 'sk-ant-…',
-		defaultModel: 'claude-sonnet-4-5'
+		defaultModel: 'claude-sonnet-5-6'
 	},
 	{
 		id: 'google',
 		label: 'Google AI Studio',
 		keyUrl: 'https://aistudio.google.com/apikey',
 		keyPlaceholder: 'AIza…',
-		defaultModel: 'gemini-2.5-flash'
+		defaultModel: 'gemini-3.8-flash'
 	},
 	{
 		id: 'openai',
 		label: 'OpenAI',
 		keyUrl: 'https://platform.openai.com/api-keys',
 		keyPlaceholder: 'sk-…',
-		defaultModel: 'gpt-4o'
+		defaultModel: 'gpt-6-luna'
 	}
 ];
+
+/** Earlier starting models that their providers have switched off or replaced. They were saved
+ *  with the keys of that time. */
+const RETIRED: Readonly<Record<AiProvider, string>> = {
+	openrouter: 'google/gemini-2.5-flash',
+	anthropic: 'claude-sonnet-4-5',
+	google: 'gemini-2.5-flash',
+	openai: 'gpt-4o'
+};
+
+/** The model to use for a saved one: the starting model of today in place of an earlier one,
+ *  and anything a person chose themselves unchanged. */
+export const currentModel = (provider: AiProvider, saved: string): string =>
+	saved === RETIRED[provider] ? providerMeta(provider)!.defaultModel : saved;
 
 export function providerMeta(id: string): AiProviderMeta | undefined {
 	return AI_PROVIDERS.find((provider) => provider.id === id);
