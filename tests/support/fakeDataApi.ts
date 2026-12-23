@@ -710,11 +710,11 @@ function account(url: URL, request: Request): Response | undefined {
 		case '/newsmix/account':
 			return Response.json({ account: null });
 		case '/newsmix/collections':
+			// The index of the picture search, and an older one that nothing uses any more.
 			return Response.json({
 				collections: [
-					{ name: 'memes', points: 18_240 },
-					{ name: 'media', points: 96_412 },
-					{ name: 'newsmix', points: 0 }
+					{ name: 'media', points: 187_240 },
+					{ name: 'media_v1', points: 0 }
 				]
 			});
 		case '/fwd/stats': {

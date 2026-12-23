@@ -66,7 +66,10 @@
 					</span>
 				{/if}
 			</div>
-			<div class="track"><span style:width="{(item.value / most) * 100}%"></span></div>
+			<div class="track">
+				<!-- Nothing has no bar; the least that is there still shows. -->
+				{#if item.value > 0}<span style:width="{(item.value / most) * 100}%"></span>{/if}
+			</div>
 		</li>
 	{/each}
 </ul>
