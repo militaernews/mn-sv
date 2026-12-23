@@ -116,6 +116,7 @@ for (const [code, count, languages, places] of COUNTRIES) {
 		const size = Math.exp(between(6.2, 12.4)) * loud;
 		const perDay = Math.round(between(0.6, 6) * between(1, 6) * loud * 10) / 10;
 		const quiet = roll() < 0.08;
+		const hidden = nextId % 23 === 0;
 		// Every fourth channel writes its name in its own script, with a Latin label beside it.
 		const native = { uk: 'Новини', ru: 'Вести', ar: 'أخبار', he: 'חדשות', fa: 'اخبار', zh: '新闻' }[
 			languageCode
@@ -131,15 +132,18 @@ for (const [code, count, languages, places] of COUNTRIES) {
 				channelid: nextId,
 				channelname: native && i % 4 === 1 ? `${native} ${place}` : name,
 				displayname: native && i % 4 === 1 ? name : null,
-				username: `${name}`
-					.normalize('NFD')
-					.replace(/[^A-Za-z0-9]+/g, '_')
-					.toLowerCase(),
+				// Some channels are private: no handle, only an invite link.
+				username: hidden
+					? null
+					: `${name}`
+							.normalize('NFD')
+							.replace(/[^A-Za-z0-9]+/g, '_')
+							.toLowerCase(),
 				bias:
 					flag(code) +
 					(roll() < 0.05 ? flag(pick(['UA', 'US', 'DE'].filter((c) => c !== code))) : ''),
 				language,
-				invite: null,
+				invite: hidden ? `mockinvite${nextId}` : null,
 				avatarfileid: null,
 				description:
 					i % 3 ? `Reports and pictures around ${place}, checked before they go out.` : null,
@@ -319,6 +323,39 @@ const ranked = (list: BusyChannel[], posts: (channel: BusyChannel) => number) =>
 		.sort((a, b) => b.posts - a.posts)
 		.slice(0, 10);
 
+/** Posts per full day: quieter weekends, a slow rise and now and then a loud day. */
+function daily(days: number) {
+	const today = Math.floor(now() / 86_400);
+	return Array.from({ length: days || 610 }, (_, i) => {
+		const day = today - (days || 610) + i;
+		const throwDice = dice(day);
+		const weekday = (day + 3) % 7;
+		const usual = 1_900 + (day - today) * 0.9;
+		const loud = throwDice() > 0.955 ? 1.55 : 1;
+		const quiet = weekday === 6 ? 0.72 : weekday === 5 ? 0.84 : 1;
+		const posts = Math.round(usual * quiet * loud * (0.9 + throwDice() * 0.2));
+		return {
+			day: day * 86_400,
+			posts,
+			forwards: Math.round(posts * (0.22 + throwDice() * 0.1))
+		};
+	});
+}
+
+/** The last 24 full hours: little at night, most in the evening. */
+function hourly() {
+	const end = Math.floor(now() / 3_600) * 3_600;
+	return Array.from({ length: 24 }, (_, i) => {
+		const hour = end - (24 - i) * 3_600;
+		const clock = (hour / 3_600) % 24;
+		const throwDice = dice(hour / 3_600);
+		const posts = Math.round(
+			(78 - 58 * Math.cos(((clock - 4) / 24) * 2 * Math.PI)) * (0.85 + throwDice() * 0.3)
+		);
+		return { hour, posts, forwards: Math.round(posts * (0.2 + throwDice() * 0.15)) };
+	});
+}
+
 function overview(days: number) {
 	const base = overviewJson();
 	const day = Math.floor(now() / 86_400) * 86_400;
@@ -329,6 +366,13 @@ function overview(days: number) {
 			.sort((a, b) => b.sources - a.sources);
 	return {
 		...base,
+		daily: daily(days),
+		hourly: days === 1 ? hourly() : [],
+		regions: base.regions.map((region) =>
+			region.region === 'UA'
+				? { ...region, sources: 58, active: 54, posts: 15_310, weeks: [3_640, 3_810, 3_720, 4_140] }
+				: region
+		),
 		sources: {
 			total: channels.length,
 			active: active.length,
@@ -416,7 +460,7 @@ function engagement(id: number) {
 	};
 	if (!id) {
 		return {
-			days: 7,
+			days: 30,
 			channels: channels
 				.filter((channel) => channel.subscribers != null && channel.perDay > 1)
 				.slice(0, 90)
@@ -434,6 +478,9 @@ function engagement(id: number) {
 	const channel = channels.find((item) => item.id === id);
 	const size = channel?.subscribers ?? 5_000;
 	const throwDice = dice(id);
+	// The days scatter around the figures the ranking gives for the channel.
+	const usual = rate(id);
+	const around = (percent: number) => (size * percent * (0.7 + throwDice() * 0.6)) / 100;
 	return {
 		channelId: id,
 		days: 30,
@@ -441,17 +488,17 @@ function engagement(id: number) {
 			day: day - (30 - i) * 86_400,
 			posts: Math.max(1, Math.round((channel?.perDay ?? 5) * (0.6 + throwDice()))),
 			viewed: 4,
-			views: Math.round(size * (0.1 + throwDice() * 0.2) * 4),
-			interactions: Math.round(size * (0.004 + throwDice() * 0.01) * 4),
+			views: Math.round(around(usual.err) * 4),
+			interactions: Math.round((around(usual.err) * usual.er * 4) / 100),
 			sampled24: 3,
-			views24: Math.round(size * (0.08 + throwDice() * 0.12) * 3),
+			views24: Math.round(around(usual.err24) * 3),
 			subscribers: Math.round(size * (0.97 + i * 0.001))
 		})),
 		since: day - 30 * 86_400,
 		since24: day - 30 * 86_400,
 		summary: {
-			week: { current: rate(id + 1), previous: rate(id + 2) },
-			month: { current: rate(id + 1), previous: rate(id + 3) }
+			week: { current: usual, previous: rate(id + 2) },
+			month: { current: usual, previous: rate(id + 3) }
 		}
 	};
 }
