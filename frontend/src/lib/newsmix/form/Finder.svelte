@@ -130,7 +130,7 @@
 		{/if}
 	</div>
 
-	<div role="status">
+	<div id="nm-find-answer" role="status" tabindex="-1">
 		{#if answer}
 			<p class={['answer', answer.tone]} transition:slide={{ duration }}>
 				{#if answer.tone === 'bad'}

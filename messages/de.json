@@ -4204,5 +4204,8 @@
 	"osintOriginImport": "Import",
 	"osintOriginManual": "Von Hand",
 	"osintOriginTransform": "Abgeleitet",
-	"nmFormFeedUnknown": "Das ließ sich nicht laden. Es bleibt, wie es ist."
+	"nmFormFeedUnknown": "Das ließ sich nicht laden. Es bleibt, wie es ist.",
+	"nmBarListed": "Schon vorhanden",
+	"nmBarOwn": "Eigener Newsmix-Kanal",
+	"nmReadyToSubmit": "Bereit zum Einreichen"
 }

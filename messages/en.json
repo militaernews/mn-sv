@@ -4204,5 +4204,8 @@
 	"osintOriginImport": "Import",
 	"osintOriginManual": "By hand",
 	"osintOriginTransform": "Derived",
-	"nmFormFeedUnknown": "This could not be loaded. It stays as it is."
+	"nmFormFeedUnknown": "This could not be loaded. It stays as it is.",
+	"nmBarListed": "Already listed",
+	"nmBarOwn": "Newsmix’s own feed",
+	"nmReadyToSubmit": "Ready to submit"
 }

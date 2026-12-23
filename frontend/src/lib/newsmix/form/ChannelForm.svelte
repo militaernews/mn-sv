@@ -197,7 +197,7 @@
 		{ id: 'nm-region', label: m.nmFieldRegion(), done: text('bias') !== '' }
 	]);
 	const missing = $derived(needs.filter((need) => !need.done));
-	function jump(id: string) {
+	function jump(id = '') {
 		const field = document.getElementById(id);
 		field?.scrollIntoView({ block: 'center' });
 		field?.focus({ preventScroll: true });
@@ -317,6 +317,24 @@
 	const problems = $derived(
 		['channelId', ...Object.keys(LABELS)].flatMap((key) => error(key) ?? []).join(' ')
 	);
+	/** What the bar with the button says: in full and, for a narrow screen, in a few words. `to` is
+	 *  the place on the page where one can do something about it. */
+	const summary = $derived.by((): { full: string; brief?: string; to?: string } => {
+		if (twice) return { full: m.nmFindListed(), brief: m.nmBarListed(), to: 'nm-find-answer' };
+		if (mode === 'new' && lookup.found?.own)
+			return { full: m.nmFindOwn(), brief: m.nmBarOwn(), to: 'nm-find-answer' };
+		if (missing.length)
+			return {
+				full: m.nmMissingFields({ fields: missing.map((need) => need.label).join(', ') }),
+				brief: m.nmMissingFields({ fields: missing.length }),
+				to: missing[0].id
+			};
+		if (unchanged) return { full: m.nmNoChanges() };
+		if (mode === 'edit')
+			return { full: m.nmFormChangeCount({ count: edited.length }), to: 'nm-changes' };
+		if (canModerate) return { full: m.nmReadyToSave() };
+		return { full: m.nmReviewNotice(), brief: m.nmReadyToSubmit() };
+	});
 </script>
 
 {#snippet channelId()}
@@ -595,22 +613,14 @@
 			</p>
 		{/if}
 		<div class="state">
-			{#if twice}
-				{m.nmFindListed()}
-			{:else if mode === 'new' && lookup.found?.own}
-				{m.nmFindOwn()}
-			{:else if missing.length}
-				<button type="button" onclick={() => jump(missing[0].id)}>
-					{m.nmMissingFields({ fields: missing.map((need) => need.label).join(', ') })}
-				</button>
-			{:else if unchanged}
-				{m.nmNoChanges()}
-			{:else if mode === 'edit'}
-				<button type="button" onclick={() => jump('nm-changes')}>
-					{m.nmFormChangeCount({ count: edited.length })}
-				</button>
+			{#snippet says()}
+				<span class={[summary.brief && 'full']}>{summary.full}</span>
+				{#if summary.brief}<span class="brief">{summary.brief}</span>{/if}
+			{/snippet}
+			{#if summary.to}
+				<button type="button" onclick={() => jump(summary.to)}>{@render says()}</button>
 			{:else}
-				{canModerate ? m.nmReadyToSave() : m.nmReviewNotice()}
+				{@render says()}
 			{/if}
 		</div>
 		<!-- Not disabled while sending, which would lose the focus; a second submit is ignored anyway. -->
@@ -865,6 +875,29 @@
 	.failure a {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
+	}
+	.brief {
+		display: none;
+	}
+	/* One row, as high as its button, whatever there is to say: with the navigation of a phone below
+	   it, every further line would take the form's place. */
+	@media (width < 40rem) {
+		.bar {
+			display: grid;
+			grid-template-columns: minmax(6.5rem, 1fr) auto;
+		}
+		.failure {
+			grid-column: 1 / -1;
+		}
+		.bar > .nm-pill {
+			line-height: 1.2;
+		}
+		.full {
+			display: none;
+		}
+		.brief {
+			display: inline;
+		}
 	}
 	/* The bar says the same where there is one column. */
 	@media (width < 64rem) {

@@ -4204,5 +4204,8 @@
 	"osintOriginImport": "Імпорт",
 	"osintOriginManual": "Вручну",
 	"osintOriginTransform": "Виведено",
-	"nmFormFeedUnknown": "Це не вдалося завантажити. Воно лишиться без змін."
+	"nmFormFeedUnknown": "Це не вдалося завантажити. Воно лишиться без змін.",
+	"nmBarListed": "Уже є в Newsmix",
+	"nmBarOwn": "Власний канал Newsmix",
+	"nmReadyToSubmit": "Готово до надсилання"
 }
