@@ -28,7 +28,7 @@
 
 	let { data }: PageProps = $props();
 
-	const initial = $derived(Array.from(data.user.name.trim())[0]?.toUpperCase() ?? '?');
+	const initial = $derived([...data.user.name.trim()][0]?.toUpperCase() ?? '?');
 	const provider = $derived(data.user.provider === 'telegram' ? 'Telegram' : 'Google');
 	const planName = $derived(
 		{

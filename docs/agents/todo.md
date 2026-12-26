@@ -48,8 +48,6 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
       belongs in CI (`fmt:check`), not in every deploy.
 - [ ] **Skip unrelated deploys.** Add an `ignoreCommand` so commits that only touch
       `backend/` do not rebuild the website.
-- [ ] **Faster local checks.** Run `svelte-check` with `--incremental` (or only on changed files)
-      in pre-commit, and keep the full run in CI.
 - [ ] **Faster e2e tests.** Start the dev server once for both e2e files instead of once each, and
       run them against `vite preview` of the production build where possible.
 - [ ] **Rust build cache.** Use `sccache` or a shared target directory for the Rust workspaces, so
