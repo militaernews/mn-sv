@@ -45,7 +45,7 @@ A **placement** is a spot where adverts appear: a group or channel, a website or
 Send `/register` to the bot and copy the feed URL from its reply. Install the package:
 
 ```sh
-bun add https://github.com/militaernews/litfass/releases/download/v0.3.0/militaernews-litfass-0.3.0.tgz
+bun add https://github.com/militaernews/litfass/releases/download/v0.3.1/militaernews-litfass-0.3.1.tgz
 ```
 
 Then pick an advert and render it. Views and clicks are reported automatically:
@@ -73,7 +73,7 @@ if (ad) {
 ### In your own Telegram bot
 
 ```sh
-pip install "litfass[telegram] @ https://github.com/militaernews/litfass/releases/download/v0.3.0/litfass-0.3.0.tar.gz"
+pip install "litfass[telegram] @ https://github.com/militaernews/litfass/releases/download/v0.3.1/litfass-0.3.1.tar.gz"
 ```
 
 ```python
