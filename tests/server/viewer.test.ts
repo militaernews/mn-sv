@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
-import { signedAccess, verifyAccess, type Access } from '#lib/server/auth/access.js';
+import { accountUid, signedAccess, verifyAccess, type Access } from '#lib/server/auth/access.js';
 import {
 	ROLE_RECHECK_MS,
 	isRoleBacked,
 	mergeStoredPass,
+	passAccount,
 	reconcilePass
 } from '#lib/server/auth/identity.js';
 import { requireRight, requireSignedIn, resolveViewer } from '#lib/server/auth/viewer.js';
@@ -96,11 +97,11 @@ describe('pass format', () => {
 });
 
 describe('role reconciliation', () => {
-	const subject = 'tg:5';
-	const paid: Access = { uid: 5, plan: 'max', exp: NOW + HOUR };
+	const uid = 5;
+	const paid: Access = { uid, plan: 'max', exp: NOW + HOUR };
 
 	test('a granted role upgrades a paid pass and remembers it', () => {
-		const next = reconcilePass(paid, 'editor', true, subject, NOW);
+		const next = reconcilePass(paid, 'editor', true, uid, NOW);
 		expect(next).toMatchObject({
 			uid: 5,
 			plan: 'editor',
@@ -111,36 +112,36 @@ describe('role reconciliation', () => {
 	});
 
 	test('a revoked role restores the paid pass it replaced', () => {
-		const granted = reconcilePass(paid, 'admin', true, subject, NOW)!;
-		expect(reconcilePass(granted, null, true, subject, NOW + 1)).toEqual(paid);
+		const granted = reconcilePass(paid, 'admin', true, uid, NOW)!;
+		expect(reconcilePass(granted, null, true, uid, NOW + 1)).toEqual(paid);
 	});
 
 	test('a revoked role without an earlier pass drops the pass', () => {
-		const granted = reconcilePass(null, 'admin', true, subject, NOW)!;
-		expect(reconcilePass(granted, null, true, subject, NOW + 1)).toBeNull();
+		const granted = reconcilePass(null, 'admin', true, uid, NOW)!;
+		expect(reconcilePass(granted, null, true, uid, NOW + 1)).toBeNull();
 		// Legacy admin passes have no `src` but only ever came from the role store.
-		const legacy: Access = { uid: 5, plan: 'admin', exp: NOW + HOUR };
+		const legacy: Access = { uid, plan: 'admin', exp: NOW + HOUR };
 		expect(isRoleBacked(legacy)).toBe(true);
-		expect(reconcilePass(legacy, null, true, subject, NOW)).toBeNull();
+		expect(reconcilePass(legacy, null, true, uid, NOW)).toBeNull();
 	});
 
 	test('a role can be lowered, e.g. admin to editor', () => {
-		const granted = reconcilePass(null, 'admin', true, subject, NOW)!;
-		expect(reconcilePass(granted, 'editor', true, subject, NOW + 1)?.plan).toBe('editor');
+		const granted = reconcilePass(null, 'admin', true, uid, NOW)!;
+		expect(reconcilePass(granted, 'editor', true, uid, NOW + 1)?.plan).toBe('editor');
 	});
 
 	test('an outage never drops or lowers a right', () => {
-		const granted = reconcilePass(null, 'admin', true, subject, NOW)!;
-		expect(reconcilePass(granted, null, false, subject, NOW + 1)).toBe(granted);
-		expect(reconcilePass(granted, 'editor', false, subject, NOW + 1)).toBe(granted);
+		const granted = reconcilePass(null, 'admin', true, uid, NOW)!;
+		expect(reconcilePass(granted, null, false, uid, NOW + 1)).toBe(granted);
+		expect(reconcilePass(granted, 'editor', false, uid, NOW + 1)).toBe(granted);
 	});
 
 	test('passes from elsewhere are kept: purchases and editor invites', () => {
-		expect(reconcilePass(paid, null, true, subject, NOW)).toBe(paid);
-		const invited: Access = { uid: 5, plan: 'editor', exp: NOW + HOUR };
+		expect(reconcilePass(paid, null, true, uid, NOW)).toBe(paid);
+		const invited: Access = { uid, plan: 'editor', exp: NOW + HOUR };
 		expect(isRoleBacked(invited)).toBe(false);
-		expect(reconcilePass(invited, null, true, subject, NOW)).toBe(invited);
-		expect(reconcilePass(invited, 'editor', true, subject, NOW)).toBe(invited);
+		expect(reconcilePass(invited, null, true, uid, NOW)).toBe(invited);
+		expect(reconcilePass(invited, 'editor', true, uid, NOW)).toBe(invited);
 	});
 });
 
@@ -157,6 +158,28 @@ describe('stored passes', () => {
 		const pro: Access = { uid: 5, plan: 'pro', exp: NOW + HOUR };
 		expect(mergeStoredPass(pro, { plan: 'max', exp: NOW + 2 * HOUR }, 5, NOW)).toMatchObject({
 			plan: 'max'
+		});
+	});
+
+	test('the account uid is used for passes of every provider', () => {
+		const google = { provider: 'google' as const, sub: 'google-sub-1' };
+		expect(passAccount(google)).toBe(accountUid(google));
+		expect(passAccount({ provider: 'telegram', sub: '123' })).toBe(123);
+	});
+
+	test('a role pass keeps its plan and end and takes the account uid', () => {
+		const granted: Access = {
+			uid: 99,
+			plan: 'admin',
+			exp: NOW + 2 * HOUR,
+			src: 'role',
+			chk: NOW
+		};
+		expect(mergeStoredPass(granted, stored, 5, NOW)).toMatchObject({
+			uid: 5,
+			plan: 'admin',
+			exp: granted.exp,
+			base: { plan: 'max', exp: stored.exp }
 		});
 	});
 
@@ -186,8 +209,33 @@ describe('stored passes', () => {
 		roleStore({}, { '42': { plan: 'max', exp: Date.now() + HOUR } });
 		const cookies = jar({ 'mn-session': session('42') });
 		const viewer = await resolveViewer(cookies as never);
-		expect(viewer).toMatchObject({ signedIn: true, role: 'max' });
+		expect(viewer).toMatchObject({ signedIn: true, role: 'max', uid: 42 });
 		expect(verifyAccess(cookies.store.get('mn-access'))).toMatchObject({ plan: 'max', uid: 42 });
+	});
+
+	test('a stored pass is restored for a Google account as well', async () => {
+		const google = { provider: 'google' as const, sub: 'google-sub-1' };
+		const uid = accountUid(google);
+		roleStore({}, { [String(uid)]: { plan: 'max', exp: Date.now() + HOUR } });
+		const cookies = jar({ 'mn-session': session(google.sub, { provider: 'google' }) });
+		const viewer = await resolveViewer(cookies as never);
+		expect(viewer).toMatchObject({ signedIn: true, role: 'max', uid });
+		expect(verifyAccess(cookies.store.get('mn-access'))).toMatchObject({ plan: 'max', uid });
+	});
+
+	test('a role grant for a Google account uses the same uid as its stored pass', async () => {
+		const google = { provider: 'google' as const, sub: 'google-role-1' };
+		const uid = accountUid(google);
+		roleStore(
+			{ [`google:${google.sub}`]: 'admin' },
+			{ [String(uid)]: { plan: 'max', exp: Date.now() + 2 * HOUR } }
+		);
+		const cookies = jar({ 'mn-session': session(google.sub, { provider: 'google' }) });
+		const viewer = await resolveViewer(cookies as never);
+		expect(viewer).toMatchObject({ signedIn: true, role: 'admin', uid });
+		const pass = verifyAccess(cookies.store.get('mn-access'));
+		expect(pass).toMatchObject({ uid, plan: 'admin', src: 'role' });
+		expect(pass?.base?.plan).toBe('max');
 	});
 
 	test('a pass stored in seconds is still read as milliseconds', async () => {

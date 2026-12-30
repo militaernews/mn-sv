@@ -85,9 +85,19 @@ export function readAccessCookie(cookies: Cookies): { access: Access | null; sta
 	return { access, stale: Boolean(token && !access && secret()) };
 }
 
-/** Stable numeric uid for an identity grant, so both providers get telemetry ids. */
-export function uidForSubject(subject: string): number {
-	return createHash('sha256').update(subject.toLowerCase()).digest().readUInt32BE(0);
+/** Stable positive numeric uid for an account: Telegram uses its numeric user
+ * id, every other provider a hash of provider and subject. Passes, usage,
+ * referrals and telemetry all key on this id. */
+export function accountUid(session: { provider: string; sub: string }): number {
+	if (session.provider === 'telegram' && /^\d+$/.test(session.sub)) {
+		const id = Number(session.sub);
+		if (Number.isSafeInteger(id) && id > 0) return id;
+	}
+	const id = createHash('sha256')
+		.update(`${session.provider}:${session.sub}`)
+		.digest()
+		.readUInt32BE(0);
+	return id > 0 ? id : 1;
 }
 
 export function setAccess(cookies: Cookies, access: Access): void {
@@ -104,7 +114,7 @@ export function clearAccess(cookies: Cookies): void {
 	cookies.delete(ACCESS_COOKIE, { path: '/' });
 }
 
-export async function usageOf(access: Pick<Access, 'uid' | 'plan'>) {
+export async function usageOf(access: { uid: number; plan: string }) {
 	if (rightsFor(access.plan).has('unlimited')) {
 		return { used: 0, limit: Infinity, unlimited: true };
 	}
@@ -118,6 +128,12 @@ function recent(times: number[]): number[] {
 	return times.filter((time) => time > cutoff);
 }
 
+/** Record one metered app open for an account. Callers check `usageOf` first
+ * (the hook needs the answer before rendering a page). */
+export async function recordUsage(access: Pick<Access, 'uid'>): Promise<void> {
+	await addUsage(access.uid, 'use', Date.now());
+}
+
 /** Record one app open; Pro users get `PRO_DAILY_LIMIT` per rolling 24 hours. */
 export async function takeUsage(
 	access: Pick<Access, 'uid' | 'plan'>
@@ -125,7 +141,7 @@ export async function takeUsage(
 	const info = await usageOf(access);
 	if (info.unlimited) return { ...info, allowed: true };
 	if (info.used >= info.limit) return { ...info, allowed: false };
-	await addUsage(access.uid, 'use', Date.now());
+	await recordUsage(access);
 	return { ...info, used: info.used + 1, allowed: true };
 }
 

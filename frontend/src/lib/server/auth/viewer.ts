@@ -4,7 +4,7 @@
  * endpoints read it from there and guard with `requireRight`/`requireSignedIn`. */
 import { error, type Cookies } from '@sveltejs/kit';
 import { ANONYMOUS, RIGHT_NAMES, rightsFor, type Right, type Viewer } from '#lib/rights.js';
-import { clearAccess, readAccessCookie, type Access } from './access.js';
+import { accountUid, clearAccess, readAccessCookie, type Access } from './access.js';
 import { clearSession, readSessionCookie, renewSession, type AuthUser } from './auth.js';
 import { issueRoleAccess } from './identity.js';
 import { logError } from '#lib/server/core/errorLog.js';
@@ -23,7 +23,7 @@ export function viewerFrom(session: AuthUser | null, access: Access | null): Vie
 		name: session.name,
 		email: session.email ?? null,
 		username: session.username ?? null,
-		uid: access?.uid ?? (Number(session.sub) || 0),
+		uid: access?.uid ?? accountUid(session),
 		role,
 		rights: rightsFor(role),
 		pass: access && { uid: access.uid, plan: access.plan, exp: access.exp },

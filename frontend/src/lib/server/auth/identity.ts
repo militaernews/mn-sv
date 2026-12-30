@@ -1,7 +1,9 @@
 /** Keep a signed-in identity's access pass in step with its stored role.
  *
  * Google sessions are keyed by email, Telegram sessions by user id; both go
- * through the same path. The rules:
+ * through the same path. Stored passes are kept under a single account uid
+ * (`accountUid`), so gift and reward passes follow every signed-in account, not
+ * only Telegram. The rules:
  *
  * - A stored (or fallback) admin/editor role is written into the pass and
  *   re-checked once the pass's `chk` is older than `ROLE_RECHECK_MS`, so a
@@ -11,7 +13,7 @@
  * - A role grant remembers the paid pass it replaced and restores it when the
  *   role is revoked, so revoking an editor never takes away a bought Max plan. */
 import type { Cookies } from '@sveltejs/kit';
-import { clearAccess, readAccess, setAccess, uidForSubject, type Access } from './access.js';
+import { accountUid, clearAccess, readAccess, setAccess, type Access } from './access.js';
 import type { AuthUser } from './auth.js';
 import {
 	getPass,
@@ -50,7 +52,7 @@ export function reconcilePass(
 	access: Access | null,
 	role: IdentityRole | null,
 	known: boolean,
-	subject: string,
+	uid: number,
 	now = Date.now()
 ): Access | null {
 	const roleBacked = access ? isRoleBacked(access) : false;
@@ -60,21 +62,21 @@ export function reconcilePass(
 		if (!known || !access || !roleBacked) return access;
 		// Revoked: fall back to the pass the grant replaced, if it is still valid.
 		const base = access.base;
-		return base && base.exp > now ? { uid: access.uid, plan: base.plan, exp: base.exp } : null;
+		return base && base.exp > now ? { uid, plan: base.plan, exp: base.exp } : null;
 	}
 
 	if (access && roleBacked) {
 		// Without a definite answer only upgrade (from a fallback grant), never downgrade.
-		if (!known && hasRole(access.plan, role)) return access;
-		return { ...access, plan: role, src: 'role', chk: now, exp: now + THIRTY_DAYS };
+		if (!known && hasRole(access.plan, role))
+			return access.uid === uid ? access : { ...access, uid };
+		return { ...access, uid, plan: role, src: 'role', chk: now, exp: now + THIRTY_DAYS };
 	}
 
 	// A higher pass from elsewhere (an editor invite) is kept as it is.
-	if (access && hasRole(access.plan, role)) return access;
+	if (access && hasRole(access.plan, role)) return access.uid === uid ? access : { ...access, uid };
 
-	// Keep the pass's uid so usage and referrals stay with the same account.
 	return {
-		uid: access?.uid ?? uidForSubject(subject),
+		uid,
 		plan: role,
 		exp: now + THIRTY_DAYS,
 		src: 'role',
@@ -83,10 +85,9 @@ export function reconcilePass(
 	};
 }
 
-/** The Telegram id a stored pass belongs to, or 0 for other sign-ins. */
+/** The account uid a stored pass belongs to, for every provider. */
 export function passAccount(session: Pick<AuthUser, 'provider' | 'sub'>): number {
-	const id = Number(session.sub);
-	return session.provider === 'telegram' && Number.isSafeInteger(id) && id > 0 ? id : 0;
+	return accountUid(session);
 }
 
 /** Merge the pass stored for the account into the cookie pass.
@@ -109,11 +110,11 @@ export function mergeStoredPass(
 			isRole(than.plan) &&
 			hasRole(stored.plan, than.plan));
 	if (access?.src === 'role') {
-		return better(access.base)
-			? { ...access, base: { plan: stored.plan, exp: stored.exp } }
-			: access;
+		const base = better(access.base) ? { plan: stored.plan, exp: stored.exp } : access.base;
+		if (base === access.base && access.uid === uid) return access;
+		return base === access.base ? { ...access, uid } : { ...access, uid, base };
 	}
-	if (access && access.exp >= stored.exp) return access;
+	if (access && access.exp >= stored.exp) return access.uid === uid ? access : { ...access, uid };
 	return { uid, plan: stored.plan, exp: stored.exp };
 }
 
@@ -125,14 +126,14 @@ export async function issueRoleAccess(
 	now = Date.now()
 ): Promise<Access | null> {
 	const access = readAccess(cookies);
-	if (isFresh(access, now)) return access;
+	const account = passAccount(session);
+	if (isFresh(access, now) && access?.uid === account) return access;
 
 	const subject = roleSubject(session);
-	const account = passAccount(session);
 	// Both lookups are independent: ask once, together.
 	const [roleLookup, passLookup] = await Promise.allSettled([
 		backendConfigured() ? getRole(subject) : Promise.resolve(null),
-		account ? getPass(account) : Promise.resolve(null)
+		getPass(account)
 	]);
 	let known = backendConfigured();
 	let stored: IdentityRole | null = null;
@@ -142,17 +143,15 @@ export async function issueRoleAccess(
 		known = false;
 		logError('[role] data API unavailable; keeping the current pass', roleLookup.reason);
 	}
-	const rolePass = reconcilePass(access, stored ?? fallbackRole(subject), known, subject, now);
+	const rolePass = reconcilePass(access, stored ?? fallbackRole(subject), known, account, now);
 
-	// A paid pass follows the Telegram account: the bot stores it after a Stars
-	// payment, so it arrives here even when the activation link was never opened.
+	// A paid pass follows the account: the bot or site stores it after a payment,
+	// gift or reward, so it arrives here even when this browser has no cookie pass.
 	let next = rolePass;
-	if (account) {
-		if (passLookup.status === 'fulfilled') {
-			next = mergeStoredPass(rolePass, passLookup.value, account, now);
-		} else {
-			logError('[pass] data API unavailable; keeping the current pass', passLookup.reason);
-		}
+	if (passLookup.status === 'fulfilled') {
+		next = mergeStoredPass(rolePass, passLookup.value, account, now);
+	} else {
+		logError('[pass] data API unavailable; keeping the current pass', passLookup.reason);
 	}
 
 	if (next !== access) {

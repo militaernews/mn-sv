@@ -26,10 +26,16 @@ export interface ReferralRow {
 	converted: boolean;
 }
 
+/** Usage timestamps arrive in unix seconds from the data API; the site works in milliseconds. */
+export function normalizeUsageAt(at: number): number {
+	return at > 0 && at < 100_000_000_000 ? at * 1000 : at;
+}
+
 export async function getUsage(uid: number): Promise<UsageRow> {
 	if (!backendConfigured()) return { uid, used: [], exported: [] };
 	const data = (await backendJson('/usage', { query: { uid } })) as { usedAt?: number[] };
-	return { uid, used: data.usedAt ?? [], exported: [] };
+	const used = Array.isArray(data.usedAt) ? data.usedAt.map(normalizeUsageAt) : [];
+	return { uid, used, exported: [] };
 }
 
 export async function addUsage(uid: number, kind: 'use' | 'export', at: number): Promise<void> {
@@ -53,15 +59,11 @@ export async function getReferrals(referrer: number): Promise<ReferralRow[]> {
 	}));
 }
 
-export async function putReferral(row: ReferralRow): Promise<void> {
+export async function putReferral(referrer: number, visitor: number): Promise<void> {
 	if (!backendConfigured()) return;
-	const path = row.converted ? '/referral/convert' : '/referral/invite';
-	await backendJson(path, {
+	await backendJson('/referral/invite', {
 		method: 'POST',
-		body: JSON.stringify({
-			referrer: row.referrer,
-			...(row.converted ? { buyer: row.invited } : { visitor: row.invited })
-		})
+		body: JSON.stringify({ referrer, visitor })
 	});
 }
 
@@ -377,7 +379,7 @@ export async function setRole(subject: string, role: IdentityRole | null): Promi
 	invalidate(`role:${subject.toLowerCase()}`);
 }
 
-/** A paid pass stored for a Telegram account, so it follows the person across devices. */
+/** A paid pass stored for an account uid, so it follows the person across devices. */
 export interface StoredPass {
 	plan: 'pro' | 'max';
 	exp: number;

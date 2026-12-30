@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { uidForSubject } from '#lib/server/auth/access.js';
+import { accountUid } from '#lib/server/auth/access.js';
 import { roleSubject } from '#lib/server/data/dataApi.js';
 import { fallbackRole, grantHash } from '#lib/server/auth/identityGrants.js';
 import { hasRole } from '#lib/server/auth/roles.js';
@@ -31,10 +31,15 @@ describe('identity roles', () => {
 		}
 	});
 
-	test('role subjects map to stable numeric uids', () => {
-		const subject = 'email:user@example.com';
-		expect(uidForSubject(subject)).toBe(uidForSubject(subject.toUpperCase()));
-		expect(uidForSubject(subject)).not.toBe(uidForSubject('tg:1000001'));
+	test('accounts map to stable positive numeric uids', () => {
+		expect(accountUid({ provider: 'telegram', sub: '1000001' })).toBe(1000001);
+		const first = accountUid({ provider: 'google', sub: 'google-sub-1' });
+		expect(first).toBeGreaterThan(0);
+		expect(accountUid({ provider: 'google', sub: 'google-sub-1' })).toBe(first);
+		expect(accountUid({ provider: 'google', sub: 'google-sub-2' })).not.toBe(first);
+		expect(accountUid({ provider: 'google', sub: '1000001' })).not.toBe(1000001);
+		// Malformed Telegram subjects still get a stable positive id.
+		expect(accountUid({ provider: 'telegram', sub: 'not-a-number' })).toBeGreaterThan(0);
 	});
 
 	test('a granted role upgrades a lower pass but never downgrades a higher one', () => {
