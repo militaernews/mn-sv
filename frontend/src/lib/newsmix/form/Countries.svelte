@@ -1,11 +1,18 @@
 <script lang="ts">
-	/** Pick the countries of a channel. The value stays the stored `bias` (the flags in a row, the
-	 *  main country first), so existing data keeps working; the form posts it as one field. */
+	/** Pick the countries of a channel. The form works with flags in a row, the main country
+	 *  first; the server stores them as canonical ISO codes. The form posts one field. */
 	import IconPlus from '~icons/lucide/plus';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import SearchSelect from '#lib/SearchSelect.svelte';
-	import { joinBias, parseBias, regionFlag, regionName, regionOptions } from '../regions.js';
+	import {
+		flagToCode,
+		joinBias,
+		parseBias,
+		regionFlag,
+		regionName,
+		regionOptions
+	} from '../regions.js';
 
 	interface Props {
 		id: string;
@@ -18,14 +25,17 @@
 	let { id, value = $bindable(''), invalid = false, describedby, hints = [] }: Props = $props();
 
 	const locale = $derived(localeState.value);
-	const picked = $derived(parseBias(value));
+	const picked = $derived(parseBias(value).map((country) => regionFlag(country) ?? country));
+	const current = $derived(
+		picked.every((country) => flagToCode(country)) ? joinBias(picked) : value
+	);
 	const more = $derived(hints.filter((flag) => !picked.includes(flag)));
 </script>
 
 <SearchSelect
 	{id}
 	label={m.nmFieldRegion()}
-	options={regionOptions(locale, value)}
+	options={regionOptions(locale, current)}
 	multiple
 	bind:values={() => picked, (next) => (value = joinBias(next))}
 	placeholder={m.nmFieldRegionSearch()}

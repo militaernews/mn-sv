@@ -1,3 +1,4 @@
+import { regionCodeList } from './regions.js';
 import type { ChannelSummary } from './types.js';
 
 /** Where one channel's figure sits among all channels (higher is better). */
@@ -169,13 +170,14 @@ type Candidate = Pick<
 /** Channels worth comparing with `to`: the same country, kind and language count most, then
  *  the closest audience. Silent channels are left out. */
 export function matchesFor<T extends Candidate>(to: T, channels: readonly T[], limit: number): T[] {
+	const ownRegions = regionCodeList(to.regions);
 	const likeness = (other: T) => {
 		const size =
 			to.subscribers && other.subscribers
 				? Math.abs(Math.log10(other.subscribers / to.subscribers))
 				: 1;
 		return (
-			(other.regions.some((region) => to.regions.includes(region)) ? 2 : 0) +
+			(regionCodeList(other.regions).some((region) => ownRegions.includes(region)) ? 2 : 0) +
 			(to.category && other.category === to.category ? 2 : 0) +
 			(to.language && other.language === to.language ? 1 : 0) -
 			Math.min(2, size)
@@ -197,7 +199,7 @@ export function startingPairs<T extends Candidate>(
 ): { region: string; a: T; b: T }[] {
 	const byRegion = new Map<string, T[]>();
 	for (const channel of channels) {
-		const region = channel.regions[0];
+		const region = regionCodeList(channel.regions)[0];
 		if (!region || channel.quietSince) continue;
 		byRegion.set(region, [...(byRegion.get(region) ?? []), channel]);
 	}

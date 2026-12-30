@@ -73,6 +73,24 @@ export function regionCodes(value: string | null | undefined): string[] {
 	);
 }
 
+/** The countries in a stored list, as canonical ISO codes in order and without duplicates.
+ * Flags and codes of the same country become one entry; legacy free text stays as stored. */
+export function regionCodeList(values: readonly (string | null | undefined)[]): string[] {
+	const out: string[] = [];
+	for (const value of values) {
+		for (const code of regionCodes(value)) {
+			if (!out.includes(code)) out.push(code);
+		}
+	}
+	return out;
+}
+
+/** The canonical stored form of a `bias`: ISO codes separated by spaces, in order and
+ * without duplicates. Legacy free text is kept whole, just as the data API reads it. */
+export function canonicalBias(value: string | null | undefined): string {
+	return regionCodes(value).join(' ');
+}
+
 const names = new Map<string, Intl.DisplayNames | null>();
 
 function displayNames(locale: string): Intl.DisplayNames | null {

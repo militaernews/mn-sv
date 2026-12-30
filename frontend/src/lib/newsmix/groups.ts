@@ -1,4 +1,5 @@
 /** Figures for a group of channels: everything in one language, or the favourites. Pure. */
+import { regionCodeList, regionCodes } from './regions.js';
 import type { ChannelSummary, Facet } from './types.js';
 
 /** How often each value occurs, most common first. */
@@ -38,7 +39,12 @@ export function inGroup(
 	region: string,
 	kind: string
 ): boolean {
-	return (!region || channel.regions.includes(region)) && (!kind || channel.category === kind);
+	const countries = regionCodeList(channel.regions);
+	const wanted = regionCodes(region);
+	return (
+		(!region || wanted.some((code) => countries.includes(code))) &&
+		(!kind || channel.category === kind)
+	);
 }
 
 /**

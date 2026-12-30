@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
+	canonicalBias,
 	hasRegion,
 	joinBias,
 	parseBias,
 	primaryRegion,
+	regionCodeList,
 	regionCodes,
 	regionFlag,
 	regionName,
@@ -68,5 +70,16 @@ describe('bias parsing', () => {
 		expect(regionCodes('🇺🇦')).toEqual(['UA']);
 		expect(regionCodes('pro-Kremlin')).toEqual(['pro-Kremlin']);
 		expect(regionCodes(null)).toEqual([]);
+	});
+
+	test('stores countries as canonical ISO codes and keeps legacy free text', () => {
+		expect(canonicalBias('🇺🇦')).toBe('UA');
+		expect(canonicalBias('🇸🇩🇷🇺')).toBe('SD RU');
+		expect(canonicalBias('ua, ru')).toBe('UA RU');
+		expect(canonicalBias('UA RU UA')).toBe('UA RU');
+		expect(canonicalBias('pro-Kremlin')).toBe('pro-Kremlin');
+		expect(canonicalBias('')).toBe('');
+		expect(canonicalBias(null)).toBe('');
+		expect(regionCodeList(['🇸🇩', 'ru', 'SD', 'pro-Kremlin'])).toEqual(['SD', 'RU', 'pro-Kremlin']);
 	});
 });

@@ -18,7 +18,7 @@ import type {
 } from '#lib/newsmix/types.js';
 import { tally } from '#lib/newsmix/groups.js';
 import { channelLanguage } from '#lib/newsmix/languages.js';
-import { parseBias, regionCodes } from '#lib/newsmix/regions.js';
+import { canonicalBias, regionCodes } from '#lib/newsmix/regions.js';
 import {
 	CATEGORIES,
 	effectiveCategory,
@@ -104,8 +104,8 @@ export function buildIndex(rows: SourceRow[], graph: NetworkGraph): ChannelIndex
 			channelId,
 			name,
 			username,
-			region: row.bias?.trim() || null,
-			regions: parseBias(row.bias),
+			region: canonicalBias(row.bias) || null,
+			regions: regionCodes(row.bias),
 			language: channelLanguage(
 				username,
 				row.language,
@@ -163,9 +163,7 @@ function matching(entries: readonly IndexEntry[], query: ChannelQuery): IndexEnt
 	const [region] = regionCodes(query.region);
 	return entries.filter(
 		(entry) =>
-			(!query.region ||
-				regionCodes(entry.summary.region).includes(region ?? query.region) ||
-				entry.summary.region === query.region) &&
+			(!query.region || entry.summary.regions.includes(region ?? query.region)) &&
 			(!query.lang || entry.summary.language === query.lang) &&
 			(!query.kind || entry.summary.category === query.kind) &&
 			(!query.official || entry.summary.official) &&

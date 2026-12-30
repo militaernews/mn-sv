@@ -2,7 +2,7 @@
  * site never talks to the database directly, so this layer can be tested
  * against a fake backend and the backend on its own. */
 import { backendJson } from '#lib/server/core/backend.js';
-import { regionCodes } from '#lib/newsmix/regions.js';
+import { canonicalBias, regionCodes } from '#lib/newsmix/regions.js';
 import type { EngagementDay, EngagementFigures } from '#lib/newsmix/engagement.js';
 import type { HistoryMonth } from '#lib/newsmix/types.js';
 import type { HistoryRange } from '#lib/newsmix/history.js';
@@ -257,6 +257,12 @@ async function call<T>(method: string, path: string, query: Row = {}, body?: unk
 	);
 }
 
+/** Store a channel's countries as canonical ISO codes; legacy free text stays as it is. */
+function canonicalCountries(values: Record<string, unknown>): Record<string, unknown> {
+	if (typeof values.bias !== 'string') return values;
+	return { ...values, bias: canonicalBias(values.bias) };
+}
+
 function avatarFile(row: Row): AvatarFile | null {
 	const id = row.avatarFileId ?? row.avatarfileid;
 	const key = row.avatarFileKey ?? row.avatarfilekey;
@@ -285,11 +291,11 @@ export async function getChannelDetail(id: number): Promise<SourceRow | null> {
 }
 
 export async function insertSource(values: Record<string, unknown>): Promise<void> {
-	return call<void>('POST', '/newsmix/source', {}, values);
+	return call<void>('POST', '/newsmix/source', {}, canonicalCountries(values));
 }
 
 export async function updateSource(id: number, values: Record<string, unknown>): Promise<void> {
-	return call<void>('PATCH', '/newsmix/source', {}, { id, ...values });
+	return call<void>('PATCH', '/newsmix/source', {}, { id, ...canonicalCountries(values) });
 }
 
 export async function listDestinations(): Promise<
@@ -458,14 +464,14 @@ export async function getPendingCreation(
 }
 
 export async function insertPendingEdit(values: Record<string, unknown>): Promise<void> {
-	return call<void>('POST', '/newsmix/pending-edit', {}, values);
+	return call<void>('POST', '/newsmix/pending-edit', {}, canonicalCountries(values));
 }
 
 export async function updatePendingEdit(
 	id: number,
 	values: Record<string, unknown>
 ): Promise<void> {
-	return call<void>('PATCH', '/newsmix/pending-edit', {}, { id, ...values });
+	return call<void>('PATCH', '/newsmix/pending-edit', {}, { id, ...canonicalCountries(values) });
 }
 
 export async function deletePendingEdit(id: number): Promise<void> {
@@ -473,14 +479,19 @@ export async function deletePendingEdit(id: number): Promise<void> {
 }
 
 export async function insertPendingCreation(values: Record<string, unknown>): Promise<void> {
-	return call<void>('POST', '/newsmix/pending-creation', {}, values);
+	return call<void>('POST', '/newsmix/pending-creation', {}, canonicalCountries(values));
 }
 
 export async function updatePendingCreation(
 	id: number,
 	values: Record<string, unknown>
 ): Promise<void> {
-	return call<void>('PATCH', '/newsmix/pending-creation', {}, { id, ...values });
+	return call<void>(
+		'PATCH',
+		'/newsmix/pending-creation',
+		{},
+		{ id, ...canonicalCountries(values) }
+	);
 }
 
 export async function deletePendingCreation(id: number): Promise<void> {

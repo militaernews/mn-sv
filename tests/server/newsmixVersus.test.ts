@@ -98,7 +98,7 @@ describe('around two channels', () => {
 	test('suggests a pair per country with at least two channels', async () => {
 		const pairs = await starts(index);
 		expect(pairs.map((pair) => [pair.region, pair.a.name, pair.b.name])).toEqual([
-			['🇺🇦', 'Map Watch', 'Front Report']
+			['UA', 'Map Watch', 'Front Report']
 		]);
 	});
 });

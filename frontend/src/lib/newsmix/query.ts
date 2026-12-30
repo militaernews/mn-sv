@@ -1,6 +1,7 @@
 /** The Newsmix channel index query: what the URL says, parsed and serialised the
  * same way on the server and in the browser so every view is shareable. */
 
+import { canonicalBias } from './regions.js';
 import { CHANNEL_SORTS } from './sortChannels.js';
 
 export const SORTS = [...CHANNEL_SORTS, 'relevance'] as const;
@@ -9,7 +10,7 @@ export type Sort = (typeof SORTS)[number];
 export interface ChannelQuery {
 	/** Free-text search over name, handle and description. */
 	q: string;
-	/** Region (stored as `bias`, usually a flag emoji). Empty means all. */
+	/** Region as a canonical ISO code (legacy free text stays as stored). Empty means all. */
 	region: string;
 	/** Content language. Empty means all. */
 	lang: string;
@@ -39,7 +40,7 @@ export function parseQuery(params: URLSearchParams): ChannelQuery {
 	const q = clip(params.get('q') ?? params.get('name'));
 	return {
 		q,
-		region: clip(params.get('region') ?? params.get('bias')),
+		region: clip(canonicalBias(params.get('region') ?? params.get('bias'))),
 		lang: clip(params.get('lang')),
 		kind: clip(params.get('kind')),
 		official: params.get('official') === '1',

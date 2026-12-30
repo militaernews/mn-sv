@@ -20,12 +20,14 @@ describe('figures of a group of channels', () => {
 		expect(groupFigures([])).toEqual({ subscriptions: 0, perDay: 0, quiet: 0 });
 	});
 
-	test('takes the part from one country and of one kind', () => {
-		const channel = { regions: ['🇸🇩', '🇷🇺'], category: 'osint' };
+	test('takes the part from one country and of one kind, however the country is stored', () => {
+		const channel = { regions: ['🇸🇩', 'ru'], category: 'osint' };
 		expect(inGroup(channel, '', '')).toBe(true);
 		expect(inGroup(channel, '🇷🇺', '')).toBe(true);
+		expect(inGroup(channel, 'RU', '')).toBe(true);
 		expect(inGroup(channel, '🇷🇺', 'news')).toBe(false);
 		expect(inGroup(channel, '🇺🇦', 'osint')).toBe(false);
+		expect(inGroup({ regions: ['UA'], category: null }, '🇺🇦', '')).toBe(true);
 	});
 });
 

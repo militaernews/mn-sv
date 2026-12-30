@@ -56,9 +56,10 @@ describe('network filters', () => {
 		expect(matches(uk, filters({ text: 'kyiv moscow' }))).toBe(false);
 	});
 
-	test('a region matches any of a channel countries', () => {
-		const both = node({ region: 'SD', regions: ['SD', 'RU'] });
+	test('a region matches any of a channel countries, flags and codes alike', () => {
+		const both = node({ region: 'SD', regions: ['SD', '🇷🇺'] });
 		expect(matches(both, filters({ regions: ['RU'] }))).toBe(true);
+		expect(matches(both, filters({ regions: ['🇷🇺'] }))).toBe(true);
 		expect(matches(both, filters({ regions: ['UA', 'SD'] }))).toBe(true);
 		expect(matches(both, filters({ regions: ['UA'] }))).toBe(false);
 	});
@@ -104,11 +105,11 @@ describe('network filters', () => {
 		).toBe(5);
 	});
 
-	test('facets count channels per value, most common first', () => {
+	test('facets count channels per canonical country, most common first', () => {
 		const nodes = [
-			node({ id: 1, regions: ['UA', 'RU'], language: 'German/English' }),
+			node({ id: 1, regions: ['🇺🇦', 'RU'], language: 'German/English' }),
 			node({ id: 2, regions: ['UA'], language: 'English', category: null }),
-			node({ id: 3, regions: ['RU'], language: 'German' })
+			node({ id: 3, regions: ['🇷🇺'], language: 'German' })
 		];
 		const got = facets(nodes);
 		expect(got.regions).toEqual([

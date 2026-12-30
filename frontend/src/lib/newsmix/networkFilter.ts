@@ -6,6 +6,7 @@
  */
 import type { NetworkNode } from './types.js';
 import { fold } from './query.js';
+import { regionCodeList, regionCodes } from './regions.js';
 
 export interface NetworkFilters {
 	/** Free text over channel name and handle; every term must match. */
@@ -65,7 +66,8 @@ export function facets(nodes: NetworkNode[]): {
 	const languages = new Map<string, number>();
 	const categories = new Map<string, number>();
 	for (const node of nodes) {
-		for (const region of node.regions) regions.set(region, (regions.get(region) ?? 0) + 1);
+		for (const region of regionCodeList(node.regions))
+			regions.set(region, (regions.get(region) ?? 0) + 1);
 		for (const language of languagesOf(node))
 			languages.set(language, (languages.get(language) ?? 0) + 1);
 		if (node.category) categories.set(node.category, (categories.get(node.category) ?? 0) + 1);
@@ -80,8 +82,11 @@ export function matches(node: NetworkNode, filters: NetworkFilters): boolean {
 		const text = fold(`${node.name} ${node.username ?? ''}`);
 		if (!terms.every((term) => text.includes(term))) return false;
 	}
-	if (filters.regions.length && !filters.regions.some((region) => node.regions.includes(region)))
-		return false;
+	if (filters.regions.length) {
+		const wanted = regionCodeList(filters.regions);
+		const countries = regionCodeList(node.regions);
+		if (!wanted.some((region) => countries.includes(region))) return false;
+	}
 	if (
 		filters.languages.length &&
 		!languagesOf(node).some((language) => filters.languages.includes(language))

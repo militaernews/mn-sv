@@ -2,6 +2,7 @@
  * two connected channels, the filters and where the map looks. Channels go in by handle, so
  * a link stays readable and survives a new layout; a community is named by its lead. */
 import { isCategory } from './analysis.js';
+import { regionCodeList } from './regions.js';
 import { languagesOf, NO_FILTERS, SUBSCRIBER_STEPS, type NetworkFilters } from './networkFilter.js';
 import type { NetworkMap } from './networkMap.js';
 import { isQuestion, type QuestionId } from './networkQuestions.js';
@@ -64,6 +65,11 @@ export function readPlace(params: Pick<URLSearchParams, 'get'>, map: NetworkMap)
 	const list = (key: string, known: Set<string>) => [
 		...new Set((params.get(key) ?? '').split(',').filter((value) => value && known.has(value)))
 	];
+	const region = (key: string) => {
+		const known = new Set(map.nodes.flatMap((node) => regionCodeList(node.regions)));
+		const picked = regionCodeList((params.get(key) ?? '').split(','));
+		return picked.filter((value) => known.has(value));
+	};
 	const lead = channel('group');
 	const community = map.nodes.find((node) => node.id === lead)?.community ?? -1;
 	const ask = params.get('ask');
@@ -83,7 +89,7 @@ export function readPlace(params: Pick<URLSearchParams, 'get'>, map: NetworkMap)
 		to: to === from ? null : to,
 		filters: {
 			text: '',
-			regions: list('region', new Set(map.nodes.flatMap((node) => node.regions))),
+			regions: region('region'),
 			languages: list('lang', new Set(map.nodes.flatMap(languagesOf))),
 			categories: list('kind', new Set(map.nodes.flatMap((node) => node.category ?? []))),
 			official: params.get('official') === '1',

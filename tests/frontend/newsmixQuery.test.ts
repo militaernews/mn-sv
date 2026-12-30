@@ -29,8 +29,9 @@ describe('newsmix query', () => {
 	test('accepts the legacy name and bias parameters', () => {
 		expect(parseQuery(new URLSearchParams('name=map&bias=🇺🇦'))).toMatchObject({
 			q: 'map',
-			region: '🇺🇦'
+			region: 'UA'
 		});
+		expect(parseQuery(new URLSearchParams('region=SD,RU'))).toMatchObject({ region: 'SD RU' });
 	});
 
 	test('links leave out defaults and round-trip', () => {
@@ -40,7 +41,7 @@ describe('newsmix query', () => {
 		);
 		const query = {
 			q: 'a b',
-			region: '🇬🇧',
+			region: 'GB',
 			lang: 'English',
 			kind: 'osint',
 			official: true,

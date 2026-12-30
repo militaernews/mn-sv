@@ -63,8 +63,8 @@ describe('newsmix channel index', () => {
 			channelId: 2,
 			name: 'Front Report',
 			username: 'frontreport',
-			region: '🇺🇦',
-			regions: ['🇺🇦'],
+			region: 'UA',
+			regions: ['UA'],
 			language: 'English',
 			category: null,
 			official: false,
@@ -78,7 +78,7 @@ describe('newsmix channel index', () => {
 			/Hidden|rating/
 		);
 		expect(index.byId.get(4)!.summary.name).toBe('Shown Name');
-		expect(index.regions[0]).toEqual({ value: '🇺🇦', count: 2 });
+		expect(index.regions[0]).toEqual({ value: 'UA', count: 2 });
 	});
 
 	test('takes the latest logged subscriber count from the network signals', () => {
@@ -112,22 +112,53 @@ describe('newsmix channel index', () => {
 					suggestedCategory: 'osint',
 					suggestedOfficial: false
 				}),
-				row(2, 'Moscow Desk', { bias: '🇷🇺', category: 'government', suggestedOfficial: true })
+				row(2, 'Moscow Desk', { bias: 'ru', category: 'government', suggestedOfficial: true })
 			],
 			graph
 		);
 		expect(multi.regions).toEqual([
-			{ value: '🇷🇺', count: 2 },
-			{ value: '🇸🇩', count: 1 }
+			{ value: 'RU', count: 2 },
+			{ value: 'SD', count: 1 }
 		]);
 		const pick = (region: string) =>
 			filterIndex(multi.entries, { ...DEFAULT_QUERY, region, sort: 'name' }).map(
 				(entry) => entry.summary.name
 			);
 		expect(pick('🇷🇺')).toEqual(['Moscow Desk', 'Sudan Watch']);
+		expect(pick('RU')).toEqual(['Moscow Desk', 'Sudan Watch']);
 		expect(pick('🇸🇩')).toEqual(['Sudan Watch']);
 		expect(multi.byId.get(1)!.summary).toMatchObject({ category: 'osint', official: false });
 		expect(multi.byId.get(2)!.summary).toMatchObject({ category: 'government', official: true });
+	});
+
+	test('counts flags and ISO codes under one country', () => {
+		const mixed = buildIndex(
+			[
+				row(1, 'Flag Filed', { bias: '🇺🇦🇵🇱' }),
+				row(2, 'Code Filed', { bias: 'ua, PL' }),
+				row(3, 'Legacy', { bias: 'pro-Kremlin' })
+			],
+			graph
+		);
+		expect(mixed.regions).toEqual([
+			{ value: 'PL', count: 2 },
+			{ value: 'UA', count: 2 },
+			{ value: 'pro-Kremlin', count: 1 }
+		]);
+		expect(mixed.byId.get(2)!.summary).toMatchObject({
+			region: 'UA PL',
+			regions: ['UA', 'PL']
+		});
+		expect(
+			filterIndex(mixed.entries, { ...DEFAULT_QUERY, region: 'PL', sort: 'name' }).map(
+				(entry) => entry.summary.name
+			)
+		).toEqual(['Code Filed', 'Flag Filed']);
+		expect(
+			filterIndex(mixed.entries, { ...DEFAULT_QUERY, region: 'pro-Kremlin', sort: 'name' }).map(
+				(entry) => entry.summary.name
+			)
+		).toEqual(['Legacy']);
 	});
 
 	test('sorts by citations, posts and name', () => {
@@ -214,18 +245,18 @@ describe('what the list can be narrowed to', () => {
 	test('counts what each choice would leave under the other filters', () => {
 		const facets = facetsFor({ region: '🇺🇦' });
 		// Its own group is counted as if nothing were chosen there: these are the ways out.
-		expect(counts(facets.regions)).toEqual({ '🇺🇦': 3, '🇷🇺': 1 });
+		expect(counts(facets.regions)).toEqual({ UA: 3, RU: 1 });
 		expect(counts(facets.kinds)).toEqual({ osint: 1, news: 1, other: 1 });
 		expect(counts(facets.languages)).toEqual({ English: 2, German: 1 });
 		expect(facets.official).toBe(1);
 	});
 
 	test('keeps the order of the whole index and lists what is empty now', () => {
-		expect(facetsFor({}).regions.map((facet) => facet.value)).toEqual(['🇺🇦', '🇷🇺']);
+		expect(facetsFor({}).regions.map((facet) => facet.value)).toEqual(['UA', 'RU']);
 		const narrow = facetsFor({ q: 'gamma' });
 		expect(narrow.regions).toEqual([
-			{ value: '🇺🇦', count: 0 },
-			{ value: '🇷🇺', count: 1 }
+			{ value: 'UA', count: 0 },
+			{ value: 'RU', count: 1 }
 		]);
 	});
 

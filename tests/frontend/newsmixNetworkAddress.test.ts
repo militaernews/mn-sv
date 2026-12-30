@@ -9,7 +9,7 @@ const node = (id: number, username: string | null, community: number) =>
 		id,
 		username,
 		community,
-		regions: ['🇺🇦'],
+		regions: ['UA'],
 		language: 'German/English',
 		category: 'osint'
 	}) as NetworkNode;
@@ -36,6 +36,11 @@ describe('the address of the network page', () => {
 		expect(write({})).toBe('');
 	});
 
+	test('legacy flag countries in an address become ISO codes', () => {
+		expect(read('region=🇺🇦').filters.regions).toEqual(['UA']);
+		expect(write({ filters: { ...NO_FILTERS, regions: ['UA'] } })).toBe('region=UA');
+	});
+
 	test('channels without a language, country or kind set no filter', () => {
 		const bare = { ...node(9, 'outsider', 0), language: null, regions: [], category: '' };
 		const wider = { ...map, nodes: [...map.nodes, bare] };
@@ -56,7 +61,7 @@ describe('the address of the network page', () => {
 			{
 				filters: {
 					...NO_FILTERS,
-					regions: ['🇺🇦'],
+					regions: ['UA'],
 					languages: ['German', 'English'],
 					categories: ['osint'],
 					official: true,

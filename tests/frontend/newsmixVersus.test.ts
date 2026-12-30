@@ -101,7 +101,7 @@ describe('what to compare', () => {
 				channel(3, { subscribers: 900_000 }),
 				channel(4, { subscribers: 12_000 }),
 				channel(5, { quietSince: 1 }),
-				channel(6, { category: 'news' })
+				channel(6, { regions: ['UA'], category: 'news' })
 			],
 			3
 		);
@@ -122,8 +122,8 @@ describe('what to compare', () => {
 			4
 		);
 		expect(pairs.map(({ region, a, b }) => [region, a.channelId, b.channelId])).toEqual([
-			['🇺🇦', 2, 3],
-			['🇵🇱', 4, 5]
+			['UA', 2, 3],
+			['PL', 4, 5]
 		]);
 	});
 });

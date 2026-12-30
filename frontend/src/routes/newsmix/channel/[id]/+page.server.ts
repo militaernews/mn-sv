@@ -30,6 +30,7 @@ import {
 } from '#lib/server/newsmix/channels.js';
 import { channelProfile } from '#lib/newsmix/analysis.js';
 import { rates, score } from '#lib/newsmix/reliability.js';
+import { regionCodeList } from '#lib/newsmix/regions.js';
 
 export interface CitationLink {
 	channelId: number;
@@ -83,13 +84,13 @@ function related(index: Awaited<ReturnType<typeof channelIndex>>, entry: IndexEn
 
 	// Same country (or, without one, the same destination), best rated first. The
 	// rating only orders the list; it never leaves the server.
-	const regions = entry.summary.regions;
+	const regions = regionCodeList(entry.summary.regions);
 	const similar = index.entries
 		.filter(
 			(other) =>
 				other !== entry &&
 				(regions.length
-					? other.summary.regions.some((region) => regions.includes(region))
+					? regionCodeList(other.summary.regions).some((region) => regions.includes(region))
 					: (other.row.destination ?? null) === (entry.row.destination ?? null))
 		)
 		.sort(
