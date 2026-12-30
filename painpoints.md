@@ -1,0 +1,232 @@
+# Pain points: OSINT experiment merge, push and deploy
+
+## Scope and context
+
+- **Task in this thread:** "merge all of osint experiment into main, push and deploy" (then: document pain points and subagent struggles).
+- **What actually happened here:**
+  1. `osint-experiment` was already fully merged into `main` (`git merge-base --is-ancestor osint-experiment main` succeeded; its tip is `875a49b3`, merged by `f1b2b4eb` and followed by `534167cb`).
+  2. `main` was 29 commits ahead of `origin/main` (`534167cb..8b48e86e`). Those 29 commits were the real pending content.
+  3. Ran `bun run ci` (site check, format check, lint, unit tests, e2e tests, production build, build verifier, Rust workspace tests) before pushing. All stages passed; the output ended in green Rust test results and no failure markers.
+  4. Pushed `main` to `origin` (`534167cb..8b48e86e`). Pushing `main` triggers the Vercel deployment. No second push was made.
+- **Subagents in this thread:** **none were spawned.** This thread did only verification, one CI run and one push; there was no parallelisable work that justified delegating, and spawning subagents in this shared checkout would have added git/index and memory contention. The sections below therefore separate:
+  - pain points I hit directly in this thread, and
+  - what the subagents that produced the 29 pushed commits actually struggled with, reconstructed from their T3 thread reports and the repository/remote history.
+- **Who produced the pushed batch:**
+  - Four `mn-sv` subagents under an orchestration thread (research/SocMed/brand/Litfass; account/info pages; admin pages; Newsmix network/statistics/moderation/forms).
+  - The `OSINT2 from Zhetikal tracker` session (built `/osint2`, then re-committed it feature by feature onto `main`).
+  - The merge/fixup session that merged `main` and `osint-experiment`, fixed the Viz search rewrite loose ends, and moved `master` back onto `main`.
+
+## Summary
+
+| ID | Pain point | Severity | Main consequence |
+|---|---|---|---|
+| P1 | "Merge the OSINT experiment" was already done, but the stale branch name obscured it | Medium | Extra ancestry checks; risk of re-merging or deleting/using the wrong ref |
+| P2 | A 29-commit multi-session batch sat unpushed on local `main` | High | Deployment depended on a late manual push; several agents believed "done" before it shipped |
+| P3 | Four subagents worked in one shared checkout on a moving branch | High | Branch confusion, cross-agent commits, index lock contention, broken intermediate commits |
+| P4 | Shared `messages/*.json` files caused merge conflicts and cross-agent contamination | High | Every merge touched the same three files; some commits captured another agent's half-finished texts |
+| P5 | Generated Paraglide files drifted between compile modes | High | Dev server answered 500/timeouts; "8,000 single text files" appeared; missing new keys after restart |
+| P6 | SvelteKit 3 / Svelte 5 runtime and language gotchas | Medium-High | Form submissions dropped URL search/ticks/errors; snippet name collision broke a page; cookie vs localStorage language mismatch |
+| P7 | Browser verification was slow, flaky and easy to misread | Medium-High | Stale frames, SSR language before client switch, concurrent tests polluting console/page; Cyrillic 320 px overflows found late |
+| P8 | Memory pressure and heavy checks interrupted verification | High | Repeated `svelte-check` kills; agents had to split checks, close browser tabs, retry later |
+| P9 | Other agents' committed or uncommitted WIP made failures hard to attribute | High | Type errors and failing tests in unrelated files; one commit broke HEAD until a follow-up commit landed |
+| P10 | Pre-existing product bugs and misleading docs surfaced during verification | Medium | Some were fixed, several serious ones remain open and were only reported |
+| P11 | Dev vs production behaviour differed in non-obvious ways | Medium | CSP blocked inline research figures in dev; build-time fetch failed in production; mock lacks real backend flows |
+| P12 | Deployment status is not observable from this repo/session | Medium | Push is fire-and-forget from the agent's point of view; live verification had to happen elsewhere/later |
+| P13 | Reconstructing "what subagents struggled with" required T3 thread archaeology | Medium | No durable repo artifact held subagent reports; tool search, pagination and truncation cost many round-trips |
+| P14 | CI/command output hygiene traps | Low-Medium | `| tail -60` hid intermediate stage output and masked the pipeline exit status; background shell logs had to be grepped manually |
+
+## Pain points in this deployment thread
+
+### P1. The requested merge was already done
+
+- The user asked to merge `osint-experiment` into `main`, but `git merge-base --is-ancestor osint-experiment main` already succeeded.
+- Local `osint-experiment` still pointed at `875a49b3` (an older merge input), while `main` carried the split commits plus the merge commit `f1b2b4eb` and fixup `534167cb`.
+- The name "osint experiment" is overloaded:
+  - the branch `osint-experiment` (contains OSINT2 and unrelated experiments/work from other sessions),
+  - the `/osint2` tool and its docs,
+  - the `OSINT2 from Zhetikal tracker` thread,
+  - and the `Game UX and multiplayer overhaul` thread that actually spawned the four `mn-sv` subagents whose commits were in the push.
+- Impact: the request looked like a merge task but was really a "verify ancestry, check the 29 pending commits, test and push" task. A careless agent could have created a redundant merge commit, force-pushed, or pushed/deleted the wrong branch.
+- What helped: checking `git branch -a`, `git worktree list`, `git log main..osint-experiment`, `git merge-base --is-ancestor`, and the `origin/main` reflog before touching refs.
+
+### P2. A 29-commit batch from many sessions was sitting unpushed
+
+- `main` was 29 commits ahead of `origin/main`; the batch spanned several authors/sessions and included:
+  - `osint2` implementation and follow-up fixes/docs,
+  - admin rebuild, Newsmix network/statistics/moderation/forms, account/info pages, research/SocMed/brand/Litfass pages,
+  - merge fixups and Viz search rewrite completion.
+- Several subagents had reported "done, nothing pushed"; those reports were accurate for their own scope but the aggregate batch only shipped when this thread ran.
+- Impact: the push was a single large batch with broad risk; any failing check anywhere in the batch would block deployment of everything. The "one push per batch" rule also meant no intermediate deploy checkpoint.
+- What helped: one bounded `bun run ci` over the whole tree, then one push. Nothing else was committed in between.
+
+### P3. No subagents in this thread, and why that was right
+
+- The task had no independent chunks worth isolating. Delegating CI or git operations to subagents in the same checkout would have risked concurrent git index locks, duplicate memory-heavy runs and conflicting pushes.
+- However, the follow-up request asked about "what subagents struggled with", which were not spawned here. I had to look them up in T3 threads rather than read a repo artifact.
+- Recommendation: when subagents finish, have them write a short durable report (or append to a `painpoints.md`/`docs/agents/reports/` file) instead of relying on thread summaries that later need reconstruction.
+
+### P4. Verification, CI and output details
+
+- The host had about 7.5 GiB available; the repo has an 8.7 GiB `backend/target` directory. Running `bun run ci` in the foreground was avoided by running it in the background with `timeout 900`.
+- Command used: `timeout 900 bun run ci 2>&1 | tail -60`.
+  - The `| tail -60` hid the site-side check/format/lint/test/build output and showed only the Rust workspace test tail.
+  - Because the shell pipeline's status comes from `tail`, a failure in `bun run ci` would not be reflected in the pipeline exit status. The Rust stage only ran because `ci:site` succeeded (`&&`), and the tail showed only green results, so the run was accepted, but this is fragile.
+  - Lesson: write output to a log with `tee` and `set -o pipefail`, or check the exit status of the actual CI command explicitly.
+- Available memory rule was respected, but the 8.7 GiB Rust target directory plus site tests make this a heavy single job; on a contested host other sessions could starve it.
+- Untracked SpannerCG artifacts (`.spannercg/`, `spannercg.json`) are present in the checkout. They must be left alone and not accidentally included in commits.
+
+### P5. Deployment is a blind spot from here
+
+- The only deploy trigger is pushing `main` to GitHub, which starts Vercel. This thread had no Vercel API token or deployment status check, so "deployed" means "push accepted"; live verification happened in the orchestration thread later.
+- Recommendation: add a documented deployment-status check (Vercel CLI/API or the checks API) or at least state explicitly in reports that deployment is asynchronous and unverified from the agent session.
+
+### P6. Reconstructing subagent history was expensive
+
+- This thread initially did not have the subagent reports in context because they belonged to earlier/other threads.
+- T3 tool discovery was awkward:
+  - `search({ namespace: "t3" })` returned nothing; the tools live under a generated namespace such as `t3-code-<id>` and had to be found with a text query.
+  - `t3_thread_list` with `titleContains: "osint"` returned only 2 threads; the real subagents were under a differently titled orchestration thread.
+  - `includeSubagents` with the default limit missed older threads; `projectId` filtering plus cursor pagination returned 147 threads for this project out of 1290 overall.
+- Thread reads truncate by `maxCharsPerItem` and return compressed summaries/partial items depending on `view`; final reports needed high limits and reverse scanning.
+- Impact: significant token/time cost to reconstruct what should have been in a report file.
+
+## What the subagents struggled with
+
+These are taken from the four `mn-sv` delegated-task threads whose commits were part of the pushed batch. None of these subagents were spawned by this deployment thread.
+
+### A. Research, SocMed, Brand and Litfass pages subagent
+
+What it built/changed: SocMed converters and search operators, research paper viewer, brand logo/contrast editor, Litfass writing and overview pages, plus gift/invite texts and arrow-key helper. Commits included `8bfecd84`, `cb23085b`, `e46c7295`, `5169ec10`, `2d29d61c`, `da9649bd`, `d63039f8`, `0a265aac`, `1bab0ff8`.
+
+Struggles and friction:
+
+1. **Dev server disappeared mid-verification.** The shared dev server stopped with connection refused while the agent was checking pages. It had to check whether someone was restarting it, wait for it to warm up, and repeat the browser checks.
+2. **Font/Cyrillic and phone edge layout.** A dialog title fell into the decorative display font that lacks Cyrillic and garbled quotation marks; a "close look" card touched the right edge on a phone. Both were found only by looking at the rendered page.
+3. **Shared message and mock files were being edited by others.** Another helper was committing during its work; the agent had to wait for the index to be free and teach its commit script to stage only matching hunks of shared files.
+4. **A cross-agent commit captured its unfinished state.** The Intel commit `2cf35a49` picked up its message changes and mocks before its own pages were committed, leaving the intermediate commits missing texts needed by the old Litfass page and making HEAD not build until the follow-up landed. It had to check whether those broken intermediate commits had been pushed (they had not).
+5. **Unused icon licence entry broke tests.** Dropping the last `fluent-emoji` icon from the rebuilt overview made the public licence list fail; it had to trace which import disappeared and update the licence entry/test.
+6. **Branch ambiguity around `main` vs `osint-experiment`.** Its first six commits were already on public `main`, while three newer Litfass commits existed only on `osint-experiment`. A trial merge conflicted only in `messages/{en,de,uk}.json`; it worked out the resolution and warned not to deploy the intermediate bad commits.
+7. **Dev vs production research figures failed for different reasons.**
+   - Dev: the Content-Security-Policy blocked the inline script delivering the figures, so loading never finished.
+   - Production: the figures were fetched once at build time and that request failed; the built HTML had `corpus:null` and the live page showed "figures unavailable", with no streamed script.
+   - Fix: fetch on page open, add printed fallback (21 Dec 2026) and a Retry; the real backend was still not called by the agent, leaving live verification open.
+8. **Mock coverage gaps.** The mock has no advert server, so real Litfass saving, Stars payment, Telegram clips/pictures, returning to a draft after sign-in, and short-link form creation were untested. Real phones, clipboard/share sheet and reduced-motion were also unverified.
+9. **Bugs found elsewhere but left untouched:** Boost (20 Stars) has no effect on order/frequency; placement owners can lift an admin's block via the server field (a security issue, and repo is public); adverts without text could be left behind before `da9649bd`; Litfass server has "must join" channel not storable, A/B variants never delivered, placement price-per-click ignored, direct video links never play; docs colour table out of date; unused packages.
+
+### B. Account and info pages subagent
+
+What it built/changed: changelog, pricing, settings, profile, login, invite/gift, Telegram sign-in/activation, legal pages, licences, About page. Commits included `a4bd6ded`, `8bfecd84`, `90b9096b`, `29494d88`, `fc156854`, `d8fe4a33`, `ebae61eb`, `0f755a84`, `9cdc8b47`, `9e4aee2c`, `cd4198fa`, `59af803a`, `85a77a1b`, `0209b7d4`, `1bab0ff8`.
+
+Struggles and friction:
+
+1. **Wrong branch in the shared checkout.** The checkout was on `osint-experiment`, and everything since `da9649bd` existed only there, including its last five commits and the Geo/Intel work. `main`/`origin/main` were at `b8959b25`. It had to trial-merge and report that only the three message files conflicted and the branch versions should win.
+2. **Full type check killed for memory, repeatedly.** First kill looked like OOM; a retry was killed again with 6 GB free. Investigation found the user slice allowed 9.7 GB and 6.5 GB were in use, partly by its own browser tab renderer. It closed the tab, then had to split the check into parts covering its pages and shared modules because the full run still did not fit.
+3. **Concurrent edits from others caused noisy failures.** A storage key (`mn:countries:v1` then `mn:viz-picture:v1`/`mn:viz-searches:v1`) was missing from `kept.ts`; `viz/search.ts` no longer exported helpers the page imported (6 type errors); 10 tests failed from uncommitted/other edits; message files held 16 removed texts from someone else's unfinished work. It had to attribute failures one by one and avoid committing other agents' WIP.
+4. **Intel commit `2cf35a49` again polluted committed state.** It captured unfinished transliteration/message removals, so committed `FwdManager.svelte` referenced three missing texts; the agent flagged this at the top of its report and verified the dependency chain across the store + ready texts.
+5. **Language-specific SSR bug.** German readers opening a legal page directly got German headings over English text until fixed.
+6. **Licence discovery was far off.** The licence list had 12 Python libraries left from old services, six npm packages imported nowhere, and no Rust crates listed. It rebuilt the list from actual sources and added a test; the About page was the last user of one removed item, causing another test failure to chase.
+7. **Touch/layout and browser check gaps.** Profile, licences, Telegram sign-in and activation were each looked at in only one theme/language and some widths; real sign-in, real bot/push, native share, production and e2e were not checked.
+8. **Serious product bugs found but not changed:**
+   - bought pass stored in seconds by the bot/data API but compared in milliseconds by the site: a buyer can see "pass active" yet have no access, and the fallback activate button errors 400;
+   - invite reward (`recordConversion`) is unreachable because nothing calls `/api/stars` and the bot doesn't know the inviter;
+   - Telegram sign-in no longer works in a normal browser since `dbcfa4d1` (bot only answers with an in-Telegram button while `telegram_login_query` is unused);
+   - `/api/gift` still accepts Telegram data without a session (gift can be lost);
+   - public legal pages still have "TODO" operator details, say "free of charge" while passes cost 200/900 Stars, mention Google Fonts although fonts are self-hosted, and two fonts lack recorded licences.
+9. **Smaller findings:** Pro gift redeemed during Max converts the whole time to Pro and lives only in a cookie; push promises news it never sends; Pro daily limit never counted; docs say Max costs 500 Stars while code charges 900; account guide outdated; `loginError()` drops return page; outage looks like "Invite not found"; `brandWatermarkCustom` says admin but starts at Max; many unused packages; unused `entitlement.ts` and `.about-feature`.
+
+### C. Admin pages subagent
+
+What it built/changed: all ten admin pages, mock data, narrow-screen fixes. Commits included `82c9da3c`, `5ef2ba2c`, `2900fa54`, `9378d4ba`, `9f573859`, `0c114fd8`, `0dfb6553`, `8a5a103c`, `6c4bf091`, `6ac2280b`, `d5228d22`.
+
+Struggles and friction:
+
+1. **SvelteKit 3 `update()` reset forms.** Sending a form while a search was in the URL replaced the filtered list with the unfiltered page, clearing ticks and the notice. Fixed by switching shared `Sender` to `navigate: false` and showing failures as a toast; then had to test gift creation with active search too.
+2. **CSS specificity tie decided by load order.** At 360 px a tick sat alone above the name because two equal-weight rules depended on stylesheet order; fixed by strengthening the scoped rule and checking other admin pages for the same trap.
+3. **Cyrillic/narrow phone overflows found late.** Ukrainian at 320 px: hidden screen-reader chart table overflowed 27 px; users sort field 5 px too wide; gift voucher 27 px too wide. Fixing the voucher needed stacking the stub below 352 px and wrapping button labels. Spanish/other pages checked only after language was confirmed loaded.
+4. **Browser snapshots raced the client language switch.** Frames came back English because the server renders English first and the browser switches afterward; an earlier Ukrainian measurement was therefore suspect and had to be redone. Then a "missing roles notice" failure was traced to the access check rather than the page.
+5. **Another helper held the git index lock.** It chose not to delete a lock file, verified age/activity, and waited for the other commit to finish. This happened repeatedly across agents.
+6. **Concurrent `i18n:compile` polluted the dev server.** At 06:12 someone ran `i18n:compile` directly and left over 8,000 single generated text files, slowing the dev server; the agent restored them with `devmsg.sh`. It also observed the competing compile starting the instant its test run released the lock.
+7. **Mock data shape mistakes.** Its own "gap"/"silent" test data had the wrong shape and had to be rerun; the test search result had to be rechecked after a race with the page not being live.
+8. **One type error from someone else's uncommitted Newsmix work** (`ChannelForm.svelte` needing `parseChannelLink` removed from `channelForm.ts`); committed state was consistent.
+9. **Interactions tested by script, not all by hand; gaps:** reduced motion, screen readers, real touch devices, users list offline, real backend; Ukrainian seen in a picture only on gift page.
+10. **Found not touched:** backend `gift/create` still overwrites existing codes (the site now rejects with 409, the backend doesn't); ten-invite reward can shorten a longer Pro pass; editor invite access lives only in that browser cookie for 30 days; `sitePages.ts` still calls the usage page "Telemetry".
+11. **E2E expectation changes handed off:** outage text in `site.test.ts`, `485 of 1,000` in `flows.test.ts`, and a new 409 check; shared files touched were `messages/*.json` and test support files.
+
+### D. Newsmix network, statistics, moderation and forms subagent
+
+What it built/changed: citation network, statistics, moderation/review desk, channel forms and lookup. Commits included `18e9ee21`, `996e4e2e`, `a6b5d333`, `31c3f0cb`, `6d22017a`, `c1f09561`, `9dad3184`, `482a07e4`, `fd28f1c1`, `f84cfc9f`, `8b48e86e`.
+
+Struggles and friction:
+
+1. **Dev server 500 during generated-text drift.** A test run hit the server while generated texts were mid-rebuild; restarting did not fix 500s. The actual missing step was `bun run i18n:compile` after adding three new keys. Its temporary script was taught to rebuild only when texts changed so it couldn't recreate the race.
+2. **Svelte snippet name collision accepted by compiler, failed at runtime.** A snippet named `words` collided with an existing form value named `words`; the compiler accepted it but the page returned 500 in browser/server. Renamed it.
+3. **Deprecated `{@const}` compiler warning** appeared during the same change and was removed.
+4. **Language switching didn't take in tests.** Setting only the cookie was ignored; the language is now read from browser storage too, so the agent had to rerun all 24 bar-state combinations from 320 to 1280 px across en/de/uk.
+5. **User feedback on the narrow save bar.** At 360×740 the bar listed all missing fields over three lines (127 px, ~28% of the screen with navigation). It was redesigned to one 64 px row ("Still needed: 4" that jumps to first missing field) and the review desk had the same wrapping problem in German at 320 px and Ukrainian up to 360 px, fixed to one 60 px row.
+6. **The critical live bug: saving a channel wiped its feed.** `6d22017a` fixed it; the agent dated it back to at least 30 November and warned it was live until push, but could not inspect production data to see which channels had no `destination`.
+7. **Race/communication with orchestrator.** At one point its commit script picked up another agent's work in shared files; it had to coordinate with the orchestrator/user, check that its texts matched the last commit, and commit by path. The orchestrator also asked it to leave the Newsmix guide files alone because the orchestrator was editing them concurrently.
+8. **Found not touched:**
+   - data API should also return `destination` and `api_id`, otherwise `channel/[id]/+page.server.ts:93` compares two always-empty values;
+   - collector treats text filters as plain text, so stored values like `a|b` never match and all posts of such a channel are dropped;
+   - login keeps only the path, so "Suggest" links from statistics open an empty form for signed-out visitors;
+   - channel list compares countries only in stored form; new rows may hold ISO codes;
+   - a member's removed picture cannot be stored in a suggestion;
+   - `ChannelRow` cuts its second line without ellipsis on narrow rows;
+   - unused `RangePicker.svelte`, `getAccount`, and six texts.
+9. **Check gaps:** statistics not checked in Ukrainian or load-error state; moderation not checked for load-error or withdrawing end to end; forms not checked at 1024 full page, real picture upload, load error, or member submission end to end; real touch, e2e and production build not run. It did check 1,487 unit tests, lint, formatting and type check (apart from two known `Bun` artefacts).
+
+### E. Orchestration thread and OSINT2 session pain points
+
+- **Orchestrator (`Game UX and multiplayer overhaul` thread):**
+  - Spawned the four subagents and wove their work together; had to reconcile their branch reports (some commits only on `osint-experiment`, message conflicts, Intel commit pollution, Viz uncommitted errors).
+  - Repeatedly waited on helpers and user feedback; hit a session usage limit in the middle of the final check (`You've hit your 5-hour limit`), then resumed.
+  - Found the OSINT2 fixes needed after the initial build (`43fb9821`): evidence records for graded entities were never saved to disk, so the live version reported the chain as broken after reload; credibility picker dropped a saved value and turned a source-only pick into credibility 3; cases needed a settings-list entry; start screen lacked a worked example.
+  - Its own temporary visitor server hit a 1.5 GB cap it had set and died partway through, requiring a restart with a smaller page batch.
+  - Turned up an unrelated runaway `wasmshake inspect` process (about 3,200 processes, 6.3 GB) in another thread and warned the user not to rerun `inspect` without a limit.
+- **OSINT2 session (`OSINT2 from Zhetikal tracker`):**
+  - No subagents; built the entire local-first tool in the shared dirty checkout while the user had uncommitted Litfass work.
+  - Check run hung after the i18n step and was killed; a retry with a longer bound completed, with only two pre-existing Litfass errors and one pre-existing required test failure from the uncommitted WIP.
+  - First commit (`1a26ef50`) was local only; when asked to "commit feature by feature and push to main", `main` had moved 10 commits ahead of origin and the branch carried 6 commits from other sessions. It re-committed the feature into a temporary worktree to avoid touching the shared checkout, pushed `main`, and left `osint-experiment` non-ancestor of `main`.
+  - Docs polish: added Pizza-Index / Al-Udeid example in English and German; noted it could be a loadable example case inside the tool if wanted.
+
+## Cross-cutting root causes
+
+1. **One shared checkout for many concurrent agents.** Every subagent committed into `/home/nyx/mn-sv` on a branch that was switching between `main` and `osint-experiment` (and briefly `master`). This caused wrong-branch reports, index-lock waits, partial-staging hacks, cross-agent commit contamination, and forced worktree workarounds later.
+2. **Global shared files as the only merge surface.** `messages/{en,de,uk}.json`, `tests/support/*`, and a few shared Svelte components were rewritten by nearly every task. Union merges were manual and easy to break (Intel commit `2cf35a49` left HEAD unbootable until fixed).
+3. **Generated i18n files are treated as project state but have two modes.** Running `i18n:compile` directly can switch to thousands of single files or leave the dev server waiting; new keys require recompilation/restart. Agents repeatedly diagnosed 500s/timeouts caused by this.
+4. **Verification in a moving tree.** Type checks and unit tests are global; with other agents' uncommitted changes in the same files, failures had to be attributed one by one, and some agents skipped or split checks. `svelte-check` memory spikes killed runs and cost retries.
+5. **Browser checks are expensive and subtle.** Wide viewport matrix × 3 languages × 2 themes × several states is huge; SSR initial language vs browser switch caused stale measurements; 320 px Ukrainian is a common overflow trigger; some agents ran concurrent tests/checks that polluted console and CPU.
+6. **No durable subagent report artifact.** Final reports lived in T3 thread summaries; collecting them later required thread list/read, pagination and truncation, and a later agent could not simply read a file in the repo.
+
+## Concrete improvements to consider
+
+1. **Subagent isolation:** always run subagents in separate worktrees (as the repo's own agent notes suggest), with one owner per branch, or serialise commits through a single integration agent. Never have multiple agents commit into the same checkout.
+2. **Merge `main` into the working branch early and often, and delete/retire stale branches** (`osint-experiment` was already merged but still pointed to old work and confused reports). Put the active integration branch in the thread title/status.
+3. **Message-file ownership:** enforce that only one agent edits `messages/{en,de,uk}.json` at a time or have tasks add keys via a generator; before committing, verify the committed tree (not just the working tree) compiles/loads the texts it imports. Add a pre-commit/CI check that every key referenced by committed Svelte code exists in all three catalogs.
+4. **Pin `i18n:compile` mode and run it via one script** (`devmsg.sh`/CI script) that always restores the expected output shape and notifies the dev server. Document "new key -> compile + restart" prominently; consider auto-compiling in the dev server or a single-file output mode that doesn't produce 8,000 files.
+5. **Make CI output observable:** use `set -o pipefail`, `tee /tmp/ci.log`, and check the real exit code; avoid `cmd | tail` for gating. Print the stage boundaries. Keep `bun run ci` bounded and note that `ci:site` must precede `test:rust`.
+6. **Memory hygiene:** close browser tabs before `svelte-check`; avoid running unit suites and browser checks simultaneously on the same host; reuse one dev server; do not start multiple full checks.
+7. **Browser verification protocol:** wait for the target language (Cyrillic/Latin text) before measuring; measure `scrollWidth - innerWidth` after hydration; include 320 px Ukrainian and German by default; test forms with query strings (search in URL), network failure states, and narrow save bars; use condition-based waits rather than fixed sleeps.
+8. **Fix the open product bugs surfaced by subagents** (prioritised by risk):
+   - pass expiry seconds vs milliseconds mismatch (blocks paid access);
+   - Telegram sign-in broken in normal browsers;
+   - `/api/gift` session/auth handling and backend `gift/create` overwrite;
+   - placement owner able to lift admin block;
+   - channel save wiping feed (already fixed in `6d22017a`, pending verification in production data);
+   - collector text filter `a|b` dropping all posts;
+   - invite reward unreachable / Pro conversion edge cases;
+   - docs/legal claims (Max price 500 vs 900, "free of charge", Google Fonts wording, TODO imprint details, account guide).
+9. **Add durable reports:** subagents append a short "pain points + open findings" section to a known file (or the orchestrator curates one) so later deployment threads do not depend on T3 thread history.
+10. **Deployment check:** add a small script/command for checking the Vercel deployment for a commit SHA, or at least make the final report separate "pushed" from "live verified".
+
+## Verification performed in this thread
+
+- `git merge-base --is-ancestor osint-experiment main` -> merged.
+- `git fetch origin` + `git status -sb` -> `main...origin/main [ahead 29]`.
+- `bun run ci` via `timeout 900 bun run ci 2>&1 | tail -60` -> completed; Rust workspace tests all green (21 passed in viz-core, 8 passed in viz-ingest, others ignored/0), no `error`/`failed` markers in captured output; site stages necessarily passed because `ci` chains `ci:site && test:rust`.
+- `git push origin main` -> `534167cb..8b48e86e main -> main`; `git status -sb` clean except untracked `.spannercg/` and `spannercg.json`.
+- Vercel deployment triggered by the push; live verification not done in this thread.
+
+## Files changed
+
+- `painpoints.md` (this document).
