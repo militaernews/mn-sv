@@ -115,6 +115,10 @@ export interface FakeState {
 	gifts: Map<string, FakeGift>;
 	/** Display identity stored per uid: first name and optional username. */
 	profiles: Map<number, { firstName: string; username: string | null }>;
+	/** Latest push subscription plan synced per user id. */
+	pushPlans: Map<string, string>;
+	/** Recorded Stars purchases, newest first. */
+	payments: { payload: string; date: number }[];
 	/** Short links, newest first. */
 	links: FakeLink[];
 	/** Roles, invites and collector sources, which the admin console changes. */
@@ -515,6 +519,8 @@ async function stateful(
 			state.favorites.set(userId, ids);
 			return Response.json({ ok: true });
 		}
+		case 'GET /payments':
+			return Response.json({ payments: state.payments });
 		case 'POST /usage':
 			return Response.json({ ok: true });
 		case 'POST /user/profile': {
@@ -546,6 +552,15 @@ async function stateful(
 		case 'DELETE /newsmix/pending-edit':
 		case 'POST /push':
 		case 'DELETE /push':
+		case 'POST /push/plan': {
+			const input = (body ?? {}) as { userId?: string; plan?: string };
+			if (request.method === 'POST' && url.pathname === '/push/plan') {
+				if (!input.userId || !input.plan)
+					return Response.json({ error: 'missing fields' }, { status: 400 });
+				state.pushPlans.set(input.userId, input.plan);
+			}
+			return Response.json({ ok: true });
+		}
 		case 'POST /editor-invite/redeem':
 			return Response.json({ ok: true });
 		case 'POST /gift/create': {
@@ -816,6 +831,8 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 		aiKeys: new Map(),
 		gifts: startGifts(),
 		profiles: new Map(),
+		pushPlans: new Map(),
+		payments: [],
 		links: startLinks(),
 		admin: startAdmin()
 	};
@@ -884,6 +901,8 @@ export function startFakeDataApi(port: number, extra?: Handler): FakeDataApi {
 			state.aiKeys.clear();
 			state.gifts = startGifts();
 			state.profiles.clear();
+			state.pushPlans.clear();
+			state.payments = [];
 			state.links = startLinks();
 			state.admin = startAdmin();
 		},

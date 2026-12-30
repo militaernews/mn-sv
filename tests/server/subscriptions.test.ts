@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-	parsePaymentPayload,
-	paymentsFromUpdates,
-	subscriptionStats
-} from '#lib/server/billing/subscriptions.js';
+import { parsePaymentPayload, subscriptionStats } from '#lib/server/billing/subscriptions.js';
 import { PLANS } from '#lib/plans.js';
 
 const now = new Date('2026-11-28T12:00:00Z').getTime();
@@ -37,20 +33,25 @@ describe('subscription stats', () => {
 		expect(stats.new7d).toBe(2);
 	});
 
-	test('extracts payments from Telegram updates without consuming them', () => {
-		const payments = paymentsFromUpdates({
-			result: [
-				{
-					message: {
-						date: 1_764_320_000,
-						successful_payment: { invoice_payload: 'mn:max:5', total_amount: 500 }
-					}
-				},
-				{ message: { text: 'hello' } }
-			]
-		});
-		expect(payments).toHaveLength(1);
-		expect(payments[0].payload).toBe('mn:max:5');
+	test('reads recent Stars payments from the data API, not Telegram updates', async () => {
+		const calls: string[] = [];
+		const originalFetch = globalThis.fetch;
+		const originalBase = process.env.API_BASE_URL;
+		globalThis.fetch = (async (url: string) => {
+			calls.push(String(url));
+			return Response.json({ payments: [{ payload: 'mn:max:5', date: now }] });
+		}) as typeof fetch;
+		try {
+			process.env.API_BASE_URL = 'http://localhost:3793';
+			const { fetchRecentPayments } = await import('#lib/server/billing/subscriptions.js');
+			expect(await fetchRecentPayments()).toEqual([{ payload: 'mn:max:5', date: now }]);
+			expect(calls.join(' ')).toContain('/payments');
+			expect(calls.join(' ')).not.toContain('api.telegram.org');
+		} finally {
+			globalThis.fetch = originalFetch;
+			if (originalBase === undefined) delete process.env.API_BASE_URL;
+			else process.env.API_BASE_URL = originalBase;
+		}
 	});
 });
 

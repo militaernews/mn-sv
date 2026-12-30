@@ -4,7 +4,8 @@ import { readAccess } from '#lib/server/auth/access.js';
 import {
 	deletePushSubscription,
 	getPushSubscriptions,
-	savePushSubscription
+	savePushSubscription,
+	syncPushPlan
 } from '#lib/server/data/dataApi.js';
 import {
 	isPushSubscription,
@@ -22,13 +23,15 @@ function identity(cookies: Parameters<typeof readSession>[0]): string {
 	return `${session.provider}:${session.sub}`;
 }
 
-export async function GET({ cookies }) {
+export async function GET({ cookies, locals }) {
 	const userId = identity(cookies);
+	const plan = locals.viewer?.role ?? readAccess(cookies)?.plan ?? 'free';
+	await syncPushPlan(userId, plan).catch(() => undefined);
 	const subscriptions = await getPushSubscriptions(userId);
 	return json({ enabled: subscriptions.length > 0, configured: pushConfigured });
 }
 
-export async function POST({ cookies, request, url }) {
+export async function POST({ cookies, request, url, locals }) {
 	const userId = identity(cookies);
 	const body = (await request.json().catch(() => ({}))) as {
 		endpoint?: string;
@@ -39,7 +42,7 @@ export async function POST({ cookies, request, url }) {
 	const auth = String(body.keys?.auth ?? '');
 	if (!isPushSubscription({ endpoint, p256dh, auth }))
 		throw error(400, 'Invalid push subscription');
-	const plan = readAccess(cookies)?.plan ?? 'free';
+	const plan = locals.viewer?.role ?? readAccess(cookies)?.plan ?? 'free';
 	await savePushSubscription(userId, { endpoint, p256dh, auth }, plan);
 	void track(request, cookies, 'push_subscribe', plan).catch(() => {});
 	await sendPush(userId, { endpoint, p256dh, auth }, pushWelcome(plan));

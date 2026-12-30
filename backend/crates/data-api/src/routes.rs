@@ -284,9 +284,32 @@ pub async fn pass_post(State(state): State<Arc<AppState>>, Json(data): Json<Valu
            source = case when excluded.exp > mn_passes.exp then excluded.source else mn_passes.source end,
            updated_at = excluded.updated_at",
         vec![json!(uid), json!(plan), json!(exp), json!(source), json!(now)]).await?;
+    // A paid pass bought with Stars is recorded once as an admin event; the site
+    // reads the admin ledger from here instead of polling Telegram's updates.
+    if source == "stars" {
+        execute(&state,
+            "insert into mn_events (at, uid, role, kind, target, detail) values ($1,$2,$3,'pass_purchase',$4,$5::jsonb)",
+            vec![json!(now), json!(uid), json!(plan), json!(plan), json!({"exp": exp})]).await?;
+    }
     // A stored paid pass means this invited visitor converted.
     execute(&state, "update mn_referrals set converted = true where invited = $1", vec![json!(uid)]).await?;
     Ok(http::ok(json!({"ok": true})))
+}
+
+/// `GET /payments`: Stars purchases recorded when the bot stored a pass, newest first.
+pub async fn payments(State(state): State<Arc<AppState>>) -> ApiResult<Response> {
+    let rows = all(&state,
+        "select at, uid, target from mn_events where kind='pass_purchase' order by at desc limit 1000",
+        vec![]).await?;
+    let values: Vec<Value> = rows.iter().map(|row| {
+        let at: i64 = row.get(0);
+        let date = if at > 1_000_000_000_000 { at } else { at * 1000 };
+        json!({
+            "payload": format!("mn:{}:{}", row.get::<String, _>(2), row.get::<i64, _>(1)),
+            "date": date
+        })
+    }).collect();
+    Ok(http::ok(json!({"payments": values})))
 }
 
 pub async fn editor_invite_get(Query(query): Query<Params>, State(state): State<Arc<AppState>>) -> ApiResult<Response> {
@@ -701,6 +724,16 @@ pub async fn push_post(State(state): State<Arc<AppState>>, Json(data): Json<Valu
          p256dh=excluded.p256dh, auth=excluded.auth, plan=excluded.plan",
         vec![json!(field("userId")), json!(field("endpoint")), json!(field("p256dh")),
              json!(field("auth")), json!(field("plan")), json!(now())]).await?;
+    Ok(http::ok(json!({"ok": true})))
+}
+
+pub async fn push_plan(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
+    let user = data.get("userId").and_then(Value::as_str).unwrap_or("");
+    let plan = data.get("plan").and_then(Value::as_str).unwrap_or("");
+    if user.is_empty() || plan.is_empty() { return Ok(http::bad_request("missing fields")); }
+    execute(&state,
+        "update mn_push_subscriptions set plan=$2 where user_id=$1 and plan <> $2",
+        vec![json!(user), json!(plan)]).await?;
     Ok(http::ok(json!({"ok": true})))
 }
 

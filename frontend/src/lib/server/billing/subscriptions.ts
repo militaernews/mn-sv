@@ -1,5 +1,6 @@
 /** Subscription metrics derived from Telegram Stars payments and MCP usage. */
 import { PLANS, type PaidPlan } from '#lib/plans.js';
+import { backendConfigured, backendJson } from '../core/backend.js';
 
 export interface Payment {
 	payload: string;
@@ -83,34 +84,15 @@ export function subscriptionStats(payments: Payment[], now = Date.now()): Subscr
 	};
 }
 
-/** Stars payments from Telegram's update stream, without consuming the updates. */
-export function paymentsFromUpdates(updates: unknown): Payment[] {
-	const list = Array.isArray((updates as { result?: unknown })?.result)
-		? (updates as { result: unknown[] }).result
-		: [];
-	return list.flatMap((update: any) => {
-		const paid = update?.message?.successful_payment;
-		if (!paid?.invoice_payload) return [];
-		return [
-			{
-				payload: String(paid.invoice_payload),
-				date: Number(paid.edit_date ?? paid.date ?? 0) * 1000
-			}
-		];
-	});
-}
-
-/** The Stars payments still in the bot's update queue (Telegram keeps the last
- * 100 updates for a day), so this is a recent sample, not a full ledger. Empty
- * without a bot token or when Telegram does not answer. */
+/** Stars purchases stored by the data API when the bot handled the payment.
+ * Empty without a backend or when it does not answer. */
 export async function fetchRecentPayments(): Promise<Payment[]> {
-	const token = process.env.TELEGRAM_BOT_TOKEN ?? '';
-	if (!token) return [];
+	if (!backendConfigured()) return [];
 	try {
-		const response = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`, {
+		const data = (await backendJson('/payments', {
 			signal: AbortSignal.timeout(3_000)
-		});
-		return response.ok ? paymentsFromUpdates(await response.json()) : [];
+		})) as { payments?: Payment[] };
+		return Array.isArray(data.payments) ? data.payments : [];
 	} catch {
 		return [];
 	}

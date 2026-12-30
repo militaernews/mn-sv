@@ -16,6 +16,7 @@ export const load = async ({ url, cookies }) => {
 	const access = { uid: verified.uid, plan: verified.plan, exp: verified.exp };
 	setAccess(cookies, access);
 	// Keep the pass on the account, so other devices get it without the link.
-	await setPass(access.uid, access.plan, access.exp).catch(() => {});
+	// This is not a fresh Stars payment, so it must not add a purchase event.
+	await setPass(access.uid, access.plan, access.exp, 'activation').catch(() => {});
 	redirect(302, '/profile?paid=1');
 };

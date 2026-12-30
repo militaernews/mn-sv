@@ -185,6 +185,15 @@ export async function deletePushSubscription(userId: string, endpoint: string): 
 	});
 }
 
+/** Keep a browser's stored subscription plan in step with the account's current plan. */
+export async function syncPushPlan(userId: string, plan: string): Promise<void> {
+	if (!backendConfigured() || !userId || !plan) return;
+	await backendJson('/push/plan', {
+		method: 'POST',
+		body: JSON.stringify({ userId, plan })
+	});
+}
+
 export function getFavorites(userId: string): Promise<number[]> {
 	// Short cache: favourites change only when the viewer toggles one, which
 	// setFavorite invalidates, so every Newsmix navigation need not ask again.

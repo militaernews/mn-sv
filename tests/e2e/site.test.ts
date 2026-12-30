@@ -405,6 +405,22 @@ describe('site routes', () => {
 		expect(response.status).toBe(403);
 	});
 
+	test('admin stats read recorded payments from the data API', async () => {
+		dataApi!.state.payments = [{ payload: 'mn:pro:5', date: Date.now() }];
+		try {
+			const response = await request('/api/admin/stats', {
+				headers: { cookie: accessCookie('admin', 1) }
+			});
+			expect(response.status).toBe(200);
+			const body = await response.json();
+			expect(body.subscriptions.payments).toBe(1);
+			expect(body.subscriptions.active).toBe(1);
+			expect(dataApi!.requests.some((row) => row.path === '/payments')).toBe(true);
+		} finally {
+			dataApi!.state.payments = [];
+		}
+	});
+
 	test('Telegram WebApp login page and endpoint exist', async () => {
 		const page = await request('/auth/webapp');
 		expect(page.status).toBe(200);
@@ -592,6 +608,7 @@ describe('site routes', () => {
 		test('signed-in users can load the push endpoint', async () => {
 			const response = await request('/api/push', { headers: { cookie: accessCookie('pro', 42) } });
 			expect(response.status).toBe(200);
+			expect(dataApi!.state.pushPlans.get('telegram:42')).toBe('pro');
 		});
 
 		test('one site session unlocks every app without a separate login', async () => {
