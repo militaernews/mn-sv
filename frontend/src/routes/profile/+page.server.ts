@@ -7,6 +7,7 @@ import { mergePass } from '#lib/passMerge.js';
 import { rightsFor } from '#lib/rights.js';
 import { recordInvite, referralId, referralStats } from '#lib/server/billing/referrals.js';
 import { SITE_URL } from '#lib/site.js';
+import type { PageServerLoad } from './$types';
 
 export const prerender = false;
 
@@ -16,7 +17,7 @@ const REWARD_DAYS = 7;
 /** Plans that already include everything the reward would give. */
 const NO_REWARD = ['admin', 'editor', 'max'];
 
-export const load = async ({ url, cookies, locals }) => {
+export const load: PageServerLoad = async ({ url, cookies, locals }) => {
 	const queryRef = Number(url.searchParams.get('ref') ?? 0);
 	const storedRef = Number(cookies.get('mn-ref') ?? 0);
 	const ref = Number.isFinite(queryRef) && queryRef > 0 ? queryRef : storedRef;
