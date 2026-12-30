@@ -72,6 +72,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Gift pages ask for sign-in first, push notifications promise only the daily Pro limit reminder, and the stored push plan follows the account plan'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'An accepted editor invite works on every device and ends when the invite is revoked or expires'
+			},
+			{
+				scope: 'litfass',
+				kind: 'fixed',
+				text: 'A/B texts alternate per UTC day, and statistics compare views, clicks and click rate for each variant'
 			}
 		]
 	},

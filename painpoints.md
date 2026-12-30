@@ -438,3 +438,17 @@ This pass re-checked every place where the previous deployment left verification
 - `tests/server/subscriptions.test.ts`, `tests/support/fakeDataApi.ts`, `tests/e2e/site.test.ts`.
 - `docs/site/{en,de}/litfass.md`, `litfass` gitlink.
 - `painpoints.md` (this addendum).
+
+---
+
+# Pain points: fourth pass — closing the remaining issues (2026-12-30)
+
+After the third pass's report, the remaining open items were fixed:
+
+- **A/B statistics are now real.** `variant_stats` stores daily view/click/reward totals per variant, derived with the same FNV-1a `id:UTC-day` rule as the TypeScript and Python packages; server reports, the management UI and the bot show the A/B comparison. Litfass was released as `0.3.2` and the submodule/docs were updated. The stale hint claiming placements only show the first text was corrected in all three site languages.
+- **Editor invites are server-backed.** `GET /role` resolves an active redeemed invite (not revoked, not expired, at most 30 days after redemption) as `editor`, so access follows the account across devices and ends when an admin revokes the invite. Matching E2E coverage proves cross-device access and revocation.
+- **Live auth/push checks became deterministic tests.** The Google callback route accepts test endpoint overrides (`GOOGLE_TOKEN_URL`, `GOOGLE_USERINFO_URL`) and an E2E test completes state/PKCE/token/userinfo/session end to end; push delivery has a mocked `web-push` test for VAPID details, payload, and 404/410 cleanup. The account docs now explain the browser sign-in button from `/start`.
+- **Verification gap closed.** The ChannelRow ellipsis was measured in the T3 browser at 320 px: `scrollWidth - innerWidth` was 0, and the last visible line truncated with `text-overflow: ellipsis` (e.g. "Media outlet" 50 px client vs 86 px scroll).
+- **Dead code and legal wording.** Removed unused `entitlement.ts`/its test and `.about-feature` CSS; fixed the withdrawal contradiction ("basic tools are free") and filled the hosting provider in the imprint. Operator identity/contact fields stay as consented `TODO` placeholders pending operator details.
+
+Verification: `bun run check` 0 errors / 52 pre-existing warnings; 1,154 frontend + 365 server + 14 litfass unit tests; 64 site + 92 flows E2E; 4 Postgres migration/invite tests via `bun run test:db`; Rust workspace tests; build/verify; `fmt:check`/`lint`/`check:i18n`/`check:submodule`; litfass TS 14 / Python 7 / server 29; litfass CI and release `v0.3.2` successful.
