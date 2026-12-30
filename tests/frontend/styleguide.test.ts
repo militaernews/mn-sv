@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs';
 
 const guide = readFileSync('docs/agents/STYLEGUIDE.md', 'utf8');
 const css = readFileSync('frontend/src/app.css', 'utf8');
-const rows = [...guide.matchAll(/^\|\s*([^|]+?)\s*\|\s*`(--[a-z0-9-]+)`\s*\|\s*`(#[0-9a-f]{6})`\s*\|\s*`(#[0-9a-f]{6})`\s*\|$/gm)];
+const rows = [
+	...guide.matchAll(
+		/^\|\s*([^|]+?)\s*\|\s*`(--[a-z0-9-]+)`\s*\|\s*`(#[0-9a-f]{6})`\s*\|\s*`(#[0-9a-f]{6})`\s*\|$/gm
+	)
+];
 
 describe('styleguide colours', () => {
 	test('every row names the real tokens and values', () => {
