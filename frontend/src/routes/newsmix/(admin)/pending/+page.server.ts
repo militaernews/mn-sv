@@ -21,6 +21,7 @@ import { logError } from '#lib/server/core/errorLog.js';
 import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
 import { avatarUrls, channelIndex, refreshChannels } from '#lib/server/newsmix/channels.js';
 import { knownChannel } from '#lib/server/newsmix/suggestions.js';
+import { nextAvatar } from '#lib/newsmix/channelForm.js';
 
 const avatarUrl = (file: AvatarFile | null) =>
 	file?.key ? `/newsmix/api/avatar/${encodeURIComponent(file.key)}` : null;
@@ -108,6 +109,7 @@ export const load: PageServerLoad = async (event) => {
 			edits: edits.map((item, i) => {
 				const entry = current[i];
 				const row = entry?.row;
+				const picture = nextAvatar(item.edit.avatar, row?.avatarFileId ?? row?.avatar ?? null);
 				return {
 					id: item.edit.id,
 					channelId: Number(item.edit.channelId),
@@ -126,8 +128,8 @@ export const load: PageServerLoad = async (event) => {
 						username: item.edit.username,
 						bias: item.edit.bias,
 						invite: item.edit.invite,
-						avatar: item.edit.avatar ? avatarUrl(item.editAvatarFile) : null,
-						avatarChanged: Boolean(item.edit.avatar) && item.edit.avatar !== row?.avatarFileId,
+						avatar: picture && picture !== '' ? avatarUrl(item.editAvatarFile) : null,
+						avatarChanged: picture !== null,
 						bloats: parseBloats(item.edit.bloats)
 					}
 				};
@@ -175,15 +177,17 @@ export const actions: Actions = {
 		if (!editId || !edit) return fail(404, { error: 'not-found' });
 		try {
 			const source = await getSource(Number(edit.channelId));
+			const previousAvatar = source?.avatarFileId ?? source?.avatar ?? null;
+			const picture = nextAvatar(edit.avatar, previousAvatar);
 			const update: Record<string, string | null> = {};
 			for (const key of ['channelName', 'username', 'bias', 'invite'] as const) {
 				// Null means "stays as it is", an empty handle or invite link is taken away.
 				if (edit[key] !== null && edit[key] !== undefined) update[key] = edit[key] || null;
 			}
-			if (edit.avatar) update.avatar = edit.avatar;
+			if (picture === '') update.avatar = null;
+			else if (picture !== null) update.avatar = picture;
 			await updateSource(Number(edit.channelId), update);
-			const previousAvatar = source?.avatarFileId ?? source?.avatar ?? null;
-			if (previousAvatar && edit.avatar && edit.avatar !== previousAvatar) {
+			if (picture !== null && previousAvatar) {
 				await deleteFileFromStorage(previousAvatar);
 			}
 			const bloats = parseBloats(edit.bloats);

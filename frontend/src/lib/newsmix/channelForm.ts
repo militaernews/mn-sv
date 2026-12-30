@@ -54,6 +54,7 @@ export const newChannelSchema = v.pipe(
 export const editChannelSchema = v.pipe(
 	v.object({
 		...shared,
+		// Current file id, '' to remove, or absent/unchanged when the form has no picture field.
 		avatar: v.optional(v.pipe(v.string(), v.trim()), ''),
 		// Admin-only fields; ignored on the server unless the requester may moderate.
 		displayName: v.optional(v.pipe(v.string(), v.trim()), ''),
@@ -82,6 +83,19 @@ export const editChannelSchema = v.pipe(
 		['invite']
 	)
 );
+
+/** What an edit form's picture says about the channel's current one: null when it stays,
+ *  '' when it is to be removed, otherwise the file id that replaces it. */
+export function nextAvatar(
+	submitted: string | null | undefined,
+	current: string | null | undefined
+): string | null {
+	if (submitted == null) return null;
+	const value = submitted.trim();
+	const existing = current?.trim() || null;
+	if (!value) return existing ? '' : null;
+	return value === existing ? null : value;
+}
 
 /** "@name" → "name"; empty → null. */
 export function cleanUsername(value: string | null | undefined): string | null {

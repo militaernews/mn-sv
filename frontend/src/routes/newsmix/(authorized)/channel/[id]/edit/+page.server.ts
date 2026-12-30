@@ -13,8 +13,13 @@ import {
 	updatePendingEdit,
 	updateSource
 } from '#lib/server/newsmix/newsmixApi';
-import { uploadImageWithPreset } from '#lib/server/newsmix/backblaze';
-import { cleanInvite, cleanUsername, editChannelSchema } from '#lib/newsmix/channelForm.js';
+import { deleteFileFromStorage, uploadImageWithPreset } from '#lib/server/newsmix/backblaze';
+import {
+	cleanInvite,
+	cleanUsername,
+	editChannelSchema,
+	nextAvatar
+} from '#lib/newsmix/channelForm.js';
 import { hasRight, requireRight } from '#lib/server/auth/viewer.js';
 import {
 	avatarUrls,
@@ -153,7 +158,9 @@ export const actions: Actions = {
 		const data = form.data;
 
 		try {
-			let avatar = data.avatar || null;
+			const current = await getSource(channelId);
+			const currentAvatar = current?.avatarFileId ?? current?.avatar ?? null;
+			let avatar = data.avatar;
 			const file = formData.get('avatarFile');
 			if (file instanceof File && file.size > 0) {
 				if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
@@ -176,13 +183,13 @@ export const actions: Actions = {
 				).id;
 			}
 
+			// Public channels show the picture from Telegram and post none: a stored one stays.
+			const picture = formData.has('avatar') ? nextAvatar(avatar, currentAvatar) : null;
 			const values = {
 				channelName: data.channelName,
 				username: cleanUsername(data.username),
 				bias: data.bias,
-				invite: cleanInvite(data.invite),
-				// Public channels show the picture from Telegram and post none: a stored one stays.
-				avatar: formData.has('avatar') ? avatar : undefined
+				invite: cleanInvite(data.invite)
 			};
 
 			if (hasRight(event, 'moderate')) {
@@ -192,13 +199,14 @@ export const actions: Actions = {
 				};
 				const reliability = number(data.reliability);
 				const reliabilityNote = data.reliabilityNote || null;
-				const before = await getSource(channelId);
+				const before = current;
 				const rated =
 					Number(before?.reliability ?? 0) !== (reliability ?? 0) ||
 					(before?.reliabilityNote || null) !== reliabilityNote;
 				// apiId (the attached account) is deliberately not writable here.
 				await updateSource(channelId, {
 					...values,
+					avatar: picture === null ? undefined : picture === '' ? null : picture,
 					displayName: data.displayName || null,
 					description: data.description || null,
 					rating: number(data.rating),
@@ -212,6 +220,7 @@ export const actions: Actions = {
 					// The date of the rating, not of the last edit.
 					...(rated && { reliabilityAt: reliability ? new Date().toISOString() : null })
 				});
+				if (picture !== null && currentAvatar) await deleteFileFromStorage(currentAvatar);
 				await replaceBloats(channelId, data.bloats ?? []);
 				refreshChannels();
 			} else {
@@ -220,9 +229,12 @@ export const actions: Actions = {
 					// Null would mean "stays as it is"; these two can be emptied.
 					username: values.username ?? '',
 					invite: values.invite ?? '',
+					// Null leaves the picture as it is, '' removes it, a file id replaces it.
+					avatar: picture,
 					bloats: JSON.stringify(data.bloats ?? [])
 				};
 				const existing = await getPendingEditForUser(channelId, viewer.id!);
+				const replaced = existing?.avatar && existing.avatar !== picture ? existing.avatar : null;
 				if (existing) {
 					await updatePendingEdit(existing.id, { ...suggested, createdAt: new Date() });
 				} else {
@@ -233,6 +245,7 @@ export const actions: Actions = {
 						status: 'pending'
 					});
 				}
+				if (replaced && replaced !== currentAvatar) await deleteFileFromStorage(replaced);
 			}
 		} catch (err) {
 			if (isRedirect(err)) throw err;

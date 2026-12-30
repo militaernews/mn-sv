@@ -14,16 +14,13 @@
 		storedUrl: string | null;
 		/** A freshly picked picture as an object URL. */
 		picked: string | null;
-		/** Members can suggest another picture, but not to have none. */
-		canRemove: boolean;
 	}
 	let {
 		name,
 		isPrivate,
 		stored = $bindable(''),
 		storedUrl,
-		picked = $bindable(null),
-		canRemove
+		picked = $bindable(null)
 	}: Props = $props();
 
 	let problem = $state('');
@@ -61,7 +58,7 @@
 				onchange={(event) => pick(event.currentTarget.files?.[0])}
 			/>
 		</label>
-		{#if picked || (stored && canRemove)}
+		{#if picked || stored}
 			<button
 				type="button"
 				class="nm-pill"

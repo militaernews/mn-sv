@@ -42,13 +42,21 @@ create table if not exists pending_edits (
   username text,
   bias text,
   invite text,
-  avatar text references files(id) on delete set null,
+  -- Tri-state: null keeps the channel's picture, '' removes it, any other
+  -- value is an uploaded file id. The empty string is not a file, so the
+  -- column cannot be a foreign key.
+  avatar text,
   bloats text,
   status text not null default 'pending',
   created_at timestamptz not null default now(),
   reviewed_at timestamptz,
   reviewed_by text references users(id)
 );
+
+-- Older databases had a foreign key on pending_edits.avatar, which rejects the
+-- '' (remove) state. Drop it under either name it may have.
+alter table pending_edits drop constraint if exists pending_edits_avatar_fkey;
+alter table pending_edits drop constraint if exists pending_edits_avatar_files_id_fk;
 
 create table if not exists pending_creations (
   id serial primary key,

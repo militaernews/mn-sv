@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { nextAvatar } from '#lib/newsmix/channelForm.js';
 import { applyCuts } from '#lib/newsmix/form/cuts.js';
 import { editedKeys } from '#lib/newsmix/form/edits.js';
 import { fillIn, questionFor, takeOver, type IdentityKey } from '#lib/newsmix/form/lookup.js';
@@ -135,4 +136,14 @@ test('editedKeys lists what differs, in order', () => {
 			'on'
 		])
 	).toEqual(['cuts', 'on']);
+});
+
+test('the picture of an edit is unchanged, removed or replaced', () => {
+	expect(nextAvatar(null, 'f1')).toBeNull();
+	expect(nextAvatar(undefined, 'f1')).toBeNull();
+	expect(nextAvatar('f1', 'f1')).toBeNull();
+	expect(nextAvatar('', 'f1')).toBe('');
+	expect(nextAvatar('', null)).toBeNull();
+	expect(nextAvatar('g2', 'f1')).toBe('g2');
+	expect(nextAvatar('g2', null)).toBe('g2');
 });

@@ -481,7 +481,6 @@
 						bind:stored={$form.avatar}
 						storedUrl={currentAvatar}
 						bind:picked
-						canRemove={canModerate}
 					/>
 				</div>
 			{/if}

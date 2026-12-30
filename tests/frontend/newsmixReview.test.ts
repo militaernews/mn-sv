@@ -154,6 +154,9 @@ describe('changesOf', () => {
 		expect(changesOf(edit({ avatar: '/a' }, { avatarChanged: true, avatar: '/b' }))).toEqual([
 			{ field: 'picture', from: '/a', to: '/b' }
 		]);
+		expect(changesOf(edit({ avatar: '/a' }, { avatarChanged: true, avatar: null }))).toEqual([
+			{ field: 'picture', from: '/a', to: null }
+		]);
 	});
 });
 

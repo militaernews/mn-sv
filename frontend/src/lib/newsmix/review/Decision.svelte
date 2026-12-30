@@ -39,9 +39,11 @@
 				? m.nmDeskApproveNew()
 				: m.nmDeskApproveEdit()
 	);
-	/** A rejection also deletes an uploaded picture. */
+	/** A rejection also deletes an uploaded picture; a removal only keeps the existing one. */
 	const picture = $derived(
-		one.kind === 'creation' ? Boolean(one.item.avatar) : one.item.proposed.avatarChanged
+		one.kind === 'creation'
+			? Boolean(one.item.avatar)
+			: one.item.proposed.avatarChanged && Boolean(one.item.proposed.avatar)
 	);
 
 	export function ask(verdict: Verdict) {
