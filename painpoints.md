@@ -191,7 +191,7 @@ Struggles and friction:
 
 ## Cross-cutting root causes
 
-1. **One shared checkout for many concurrent agents.** Every subagent committed into `/home/nyx/mn-sv` on a branch that was switching between `main` and `osint-experiment` (and briefly `master`). This caused wrong-branch reports, index-lock waits, partial-staging hacks, cross-agent commit contamination, and forced worktree workarounds later.
+1. **One shared checkout for many concurrent agents.** Every subagent committed into `mn-sv` on a branch that was switching between `main` and `osint-experiment` (and briefly `master`). This caused wrong-branch reports, index-lock waits, partial-staging hacks, cross-agent commit contamination, and forced worktree workarounds later.
 2. **Global shared files as the only merge surface.** `messages/{en,de,uk}.json`, `tests/support/*`, and a few shared Svelte components were rewritten by nearly every task. Union merges were manual and easy to break (Intel commit `2cf35a49` left HEAD unbootable until fixed).
 3. **Generated i18n files are treated as project state but have two modes.** Running `i18n:compile` directly can switch to thousands of single files or leave the dev server waiting; new keys require recompilation/restart. Agents repeatedly diagnosed 500s/timeouts caused by this.
 4. **Verification in a moving tree.** Type checks and unit tests are global; with other agents' uncommitted changes in the same files, failures had to be attributed one by one, and some agents skipped or split checks. `svelte-check` memory spikes killed runs and cost retries.
