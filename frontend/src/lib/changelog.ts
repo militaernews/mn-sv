@@ -57,6 +57,21 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'OSINT2 plans a deep research pass from an entity: search variants, a query matrix, manual targets and a research log that keeps negative results and seals them with the evidence'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Opening a Pro app counts against the daily limit, and the profile explains when all uses are taken; Max, editors and admins stay unlimited'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Gift and reward passes are kept for every account, including Google sign-ins, and a Pro gift extends Max without downgrading it'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Gift pages ask for sign-in first, and push notifications promise only the daily Pro limit reminder'
 			}
 		]
 	},
