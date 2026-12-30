@@ -28,8 +28,8 @@ email address in order to answer your request. The legal basis is Art. 6(1)(b) a
 
 ## No advertising trackers
 
-This site uses no advertising cookies, trackers or external analytics services. Fonts are loaded
-from Google Fonts, which transmits your IP address to Google.
+This site uses no advertising cookies, trackers or external analytics services. Fonts are served
+from this site's own files; no font service is contacted.
 
 ## Your rights
 

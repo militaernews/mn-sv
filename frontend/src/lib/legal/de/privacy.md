@@ -33,7 +33,8 @@ Art. 6 Abs. 1 lit. b und f DSGVO.
 ## Keine Werbe-Tracker
 
 Diese Seite verwendet keine Cookies zu Werbezwecken, keine Tracker und keine externen Analysedienste.
-Schriftarten werden von Google Fonts geladen; dabei wird deine IP-Adresse an Google übertragen.
+Schriftarten werden aus den eigenen Dateien dieser Seite ausgeliefert; ein Schriftartdienst wird
+dabei nicht kontaktiert.
 
 ## Deine Rechte
 

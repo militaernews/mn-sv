@@ -6,9 +6,10 @@ Impressum).
 
 ## Leistungen
 
-Die Werkzeuge werden kostenlos und nach Verfügbarkeit bereitgestellt. Es gibt derzeit keine
-kostenpflichtigen Pakete; falls künftig etwas kostenpflichtig wird, werden Preis und Umfang vor dem
-Abschluss klar angezeigt und diese Bedingungen entsprechend ergänzt.
+Die grundlegenden Werkzeuge werden kostenlos und nach Verfügbarkeit bereitgestellt. Pro und Max
+sind kostenpflichtige 30-Tage-Pässe, die mit Telegram Stars gekauft werden; Preis und Umfang werden
+vor dem Abschluss klar angezeigt. Falls künftig etwas anderes kostenpflichtig wird, werden Preis
+und Umfang vor dem Abschluss klar angezeigt und diese Bedingungen entsprechend ergänzt.
 
 ## Nutzung
 
@@ -31,7 +32,7 @@ grober Fahrlässigkeit, soweit gesetzlich nichts anderes gilt.
 
 ## Links zu Dritten
 
-Links führen zu Telegram, Vercel, Google Fonts und weiteren fremden Websites. Für deren Inhalte und
+Links führen zu Telegram, Vercel und weiteren fremden Websites. Für deren Inhalte und
 Datenverarbeitung gelten deren eigene Bedingungen und Datenschutzhinweise.
 
 ## Schlussbestimmungen

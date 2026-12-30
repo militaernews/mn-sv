@@ -4,8 +4,9 @@ Verbraucher haben ein Widerrufsrecht nach Maßgabe dieser Belehrung. Verbraucher
 Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend nicht ihrer beruflichen oder
 selbstständigen Tätigkeit zugerechnet werden können.
 
-Derzeit sind alle angebotenen Werkzeuge kostenlos, sodass kein Entgelt erstattet werden kann. Diese
-Belehrung gilt für den Fall, dass künftig kostenpflichtige Leistungen angeboten werden.
+Derzeit sind alle angebotenen Werkzeuge kostenlos nutzbar, und kostenpflichtige Pässe werden mit
+Telegram Stars gekauft. Für die kostenlose Nutzung gibt es kein Entgelt zu erstatten; für
+kostenpflichtige Pässe gelten das untenstehende Widerrufsrecht und die angegebene Laufzeit.
 
 ## Widerrufsfrist
 

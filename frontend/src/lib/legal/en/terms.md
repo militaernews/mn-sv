@@ -5,9 +5,10 @@ owners and readers. The provider is TODO: name and address (see imprint).
 
 ## Services
 
-The tools are provided free of charge and subject to availability. There are currently no paid
-plans; if anything becomes chargeable later, the price and scope will be shown clearly before the
-purchase and these terms will be updated.
+The basic tools are provided free of charge and subject to availability. Pro and Max are paid
+30-day passes bought with Telegram Stars; their price and scope are shown clearly before the
+purchase. If anything else becomes chargeable later, the price and scope will be shown clearly
+before the purchase and these terms will be updated.
 
 ## Use
 
@@ -28,8 +29,8 @@ from use only in cases of intent and gross negligence, unless the law provides o
 
 ## Third-party links
 
-Links lead to Telegram, Vercel, Google Fonts and other third-party websites. Their own terms and
-privacy notices apply to their content and data processing.
+Links lead to Telegram, Vercel and other third-party websites. Their own terms and privacy notices
+apply to their content and data processing.
 
 ## Final provisions
 

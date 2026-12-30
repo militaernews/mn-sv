@@ -40,15 +40,28 @@ describe('safeNext', () => {
 });
 
 describe('login errors', () => {
-	test('redirect to login with a coded error and a short request id', () => {
+	test('redirect to login with a coded error, return path and a short request id', () => {
 		try {
-			loginError('expired', '/chart');
+			loginError('expired', '/chart?x=1');
 			throw new Error('loginError did not redirect');
 		} catch (error) {
 			const redirect = error as { status?: number; location?: string };
 			expect(redirect.status).toBe(302);
-			expect(redirect.location).toContain('/login?error=expired');
-			expect(redirect.location).toMatch(/rid=[a-z0-9]{8}$/);
+			const location = new URL(redirect.location!, 'https://site.example');
+			expect(location.pathname).toBe('/login');
+			expect(location.searchParams.get('error')).toBe('expired');
+			expect(location.searchParams.get('next')).toBe('/chart?x=1');
+			expect(location.searchParams.get('rid')).toMatch(/^[a-z0-9]{8}$/);
+		}
+	});
+
+	test('does not forward an unsafe return path', () => {
+		try {
+			loginError('state', 'https://evil.example');
+			throw new Error('loginError did not redirect');
+		} catch (error) {
+			const location = new URL((error as { location: string }).location, 'https://site.example');
+			expect(location.searchParams.has('next')).toBe(false);
 		}
 	});
 });

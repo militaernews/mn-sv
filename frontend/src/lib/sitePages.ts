@@ -249,7 +249,7 @@ export const SITE_PAGES: readonly SitePage[] = [
 	},
 	{
 		href: '/admin/usage',
-		label: m.adminTelemetryTitle,
+		label: m.adminNavUsage,
 		hint: m.adminUsageText,
 		icon: IconShield,
 		keywords: 'admin usage telemetry nutzung',
