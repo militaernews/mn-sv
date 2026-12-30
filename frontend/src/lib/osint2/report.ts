@@ -5,7 +5,13 @@
  * message catalog. Nothing is sent anywhere - the report is built and
  * downloaded in the browser. */
 import { admiraltyCode, weakestGrade } from './admiralty.js';
-import type { OsintCase, RelationType, EntityType, EvidenceArtifact } from './types.js';
+import type {
+	OsintCase,
+	RelationType,
+	EntityType,
+	EvidenceArtifact,
+	ResearchResult
+} from './types.js';
 import type { ProofPath } from './graph.js';
 
 export interface ReportLabels {
@@ -16,8 +22,11 @@ export interface ReportLabels {
 	entities: string;
 	relations: string;
 	evidence: string;
+	research: string;
 	noEntities: string;
 	noEvidence: string;
+	noResearch: string;
+	result: (result: ResearchResult) => string;
 	type: (type: EntityType) => string;
 	relation: (relation: RelationType) => string;
 	grade: (code: string) => string;
@@ -126,6 +135,26 @@ export function caseReport({
 			if (weak) lines.push('', labels.weakest(admiraltyCode(weak)));
 			lines.push('');
 		}
+	}
+
+	lines.push(`## ${labels.research}`, '');
+	const researchLog = osintCase.researchLog ?? [];
+	if (researchLog.length === 0) lines.push(labels.noResearch, '');
+	else {
+		for (const entry of [...researchLog].sort((a, b) => a.at.localeCompare(b.at))) {
+			const target = entityById.get(entry.targetId)?.label;
+			const source = entry.url ? `[${entry.source || entry.url}](${entry.url})` : entry.source;
+			const parts = [
+				`- ${entry.at.slice(0, 16).replace('T', ' ')}`,
+				`**${labels.result(entry.result)}**`,
+				source,
+				`\`${entry.query.replace(/`/g, "'")}\``,
+				target ? `→ ${target}` : '',
+				entry.note.trim() ? `— ${entry.note.trim().replace(/\s*\n\s*/g, ' ')}` : ''
+			].filter(Boolean);
+			lines.push(parts.join(' · '));
+		}
+		lines.push('');
 	}
 
 	lines.push(`## ${labels.evidence}`, '');

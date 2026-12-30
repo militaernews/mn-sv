@@ -43,6 +43,18 @@ const sample = (): OsintCase => ({
 		}
 	],
 	positions: { e1: { x: 10, y: 20 } },
+	researchLog: [
+		{
+			id: 'r1',
+			targetId: 'e1',
+			query: '"Jane Doe"',
+			source: 'Google',
+			url: 'https://www.google.com/search?q=Jane',
+			result: 'none',
+			note: 'Only namesakes.',
+			at: '2026-01-01T10:00:00.000Z'
+		}
+	],
 	createdAt: '2026-01-01T00:00:00.000Z',
 	updatedAt: '2026-01-01T00:00:00.000Z'
 });
@@ -55,6 +67,8 @@ describe('case bundles', () => {
 		expect(result.osintCase.entities[0].admiralty).toEqual({ source: 'B', credibility: 2 });
 		expect(result.osintCase.edges[0].relation).toBe('uses');
 		expect(result.osintCase.positions.e1).toEqual({ x: 10, y: 20 });
+		expect(result.osintCase.researchLog).toHaveLength(1);
+		expect(result.osintCase.researchLog[0].result).toBe('none');
 	});
 
 	test('the bundle carries its format and version', () => {
@@ -94,7 +108,28 @@ describe('case bundles', () => {
 				{ id: 'y', from: 'a', to: 'ghost' },
 				{ id: 'z', from: 'a', to: 'a', relation: 'not-a-relation' }
 			],
-			positions: { a: { x: 1, y: 2 }, ghost: { x: 3, y: 4 }, d: { x: 'oops', y: 5 } }
+			positions: { a: { x: 1, y: 2 }, ghost: { x: 3, y: 4 }, d: { x: 'oops', y: 5 } },
+			researchLog: [
+				{
+					id: 'r1',
+					targetId: 'a',
+					query: 'A',
+					source: 'Google',
+					result: 'hit',
+					url: 'https://x.test'
+				},
+				{ id: 'r1', targetId: 'a', query: 'duplicate id', source: 'Bing', result: 'none' },
+				{ id: 'r2', targetId: 'ghost', query: 'ghost target', source: 'Archive', result: 'weird' },
+				{ id: 'r3', targetId: 'd', query: '', source: 'Empty query' },
+				{
+					id: 'r4',
+					targetId: 'd',
+					query: 'hidden entity link',
+					source: 'X',
+					result: 'hit',
+					entityId: 'ghost'
+				}
+			]
 		};
 		const result = readCase(dirty)!;
 		expect(result.entities.map((entity) => entity.id)).toEqual(['a', 'd']);
@@ -103,6 +138,16 @@ describe('case bundles', () => {
 		expect(result.edges.map((edge) => edge.id)).toEqual(['x', 'z']);
 		expect(result.edges[1].relation).toBe('related');
 		expect(result.positions).toEqual({ a: { x: 1, y: 2 } });
+		expect(result.researchLog.map((entry) => entry.id)).toEqual(['r1', 'r2', 'r4']);
+		expect(result.researchLog[0].targetId).toBe('a');
+		expect(result.researchLog[1].targetId).toBe('');
+		expect(result.researchLog[1].result).toBe('none');
+		expect(result.researchLog[2].entityId).toBeUndefined();
+		expect(result.researchLog[2].source).toBe('X');
+	});
+
+	test('an older case without a research log gets an empty one', () => {
+		expect(readCase({ id: 'old', name: 'Old' })?.researchLog).toEqual([]);
 	});
 
 	test('a case without a name or id is refused', () => {

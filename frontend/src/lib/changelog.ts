@@ -50,6 +50,17 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-30',
+		title: 'Deep research in OSINT2',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'OSINT2 plans a deep research pass from an entity: search variants, a query matrix, manual targets and a research log that keeps negative results and seals them with the evidence'
+			}
+		]
+	},
+	{
 		date: '2026-12-23',
 		title: 'Every page reworked',
 		changes: [

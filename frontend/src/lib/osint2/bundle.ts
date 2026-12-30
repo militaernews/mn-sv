@@ -4,6 +4,7 @@
  * position is validated and anything malformed is dropped (or the whole file
  * is rejected), so a bad bundle can never leave a case half-broken. */
 import { readAdmiralty } from './admiralty.js';
+import { isResearchResult } from './research.js';
 import { ENTITY_TYPES, RELATION_TYPES } from './types.js';
 import type {
 	CaseBundle,
@@ -15,7 +16,9 @@ import type {
 	OsintEntity,
 	Provenance,
 	ProvenanceKind,
-	RelationType
+	RelationType,
+	ResearchEntry,
+	ResearchResult
 } from './types.js';
 
 export class BundleError extends Error {
@@ -46,7 +49,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 function readProvenance(value: unknown): Provenance[] {
 	if (!Array.isArray(value)) return [];
-	const kinds: ProvenanceKind[] = ['manual', 'transform', 'capture', 'import', 'chain'];
+	const kinds: ProvenanceKind[] = ['manual', 'transform', 'capture', 'research', 'import', 'chain'];
 	return value.flatMap((item) => {
 		if (!isRecord(item)) return [];
 		const kind = kinds.includes(item.kind as ProvenanceKind)
@@ -116,7 +119,15 @@ function readEdge(value: unknown, entities: Set<string>): OsintEdge | null {
 	};
 }
 
-const EVIDENCE_KINDS: EvidenceKind[] = ['entity', 'edge', 'capture', 'chain', 'note', 'import'];
+const EVIDENCE_KINDS: EvidenceKind[] = [
+	'entity',
+	'edge',
+	'capture',
+	'chain',
+	'research',
+	'note',
+	'import'
+];
 
 function readEvidence(value: unknown, caseId: string): EvidenceArtifact | null {
 	if (!isRecord(value)) return null;
@@ -137,6 +148,26 @@ function readEvidence(value: unknown, caseId: string): EvidenceArtifact | null {
 		sha512,
 		admiralty: readAdmiralty(value.admiralty),
 		capturedAt: text(value.capturedAt, new Date(0).toISOString())
+	};
+}
+
+function readResearch(value: unknown, ids: Set<string>, index: number): ResearchEntry | null {
+	if (!isRecord(value)) return null;
+	const query = text(value.query).trim();
+	if (!query) return null;
+	const result: ResearchResult = isResearchResult(value.result) ? value.result : 'none';
+	const requestedTarget = text(value.targetId);
+	const entityId = text(value.entityId);
+	return {
+		id: text(value.id).trim() || `research-${index + 1}`,
+		targetId: ids.has(requestedTarget) ? requestedTarget : '',
+		query,
+		source: text(value.source).trim() || query,
+		url: text(value.url).trim(),
+		result,
+		note: text(value.note),
+		at: text(value.at, new Date(0).toISOString()),
+		...(ids.has(entityId) ? { entityId } : {})
 	};
 }
 
@@ -165,6 +196,15 @@ export function readCase(value: unknown): OsintCase | null {
 			if (Number.isFinite(x) && Number.isFinite(y)) positions[entityId] = { x, y };
 		}
 	}
+	const rawResearch = Array.isArray(value.researchLog) ? value.researchLog : [];
+	const researchLog: ResearchEntry[] = [];
+	const researchIds = new Set<string>();
+	for (const [index, item] of rawResearch.entries()) {
+		const entry = readResearch(item, ids, index);
+		if (!entry || researchIds.has(entry.id)) continue;
+		researchIds.add(entry.id);
+		researchLog.push(entry);
+	}
 	return {
 		id,
 		name,
@@ -172,6 +212,7 @@ export function readCase(value: unknown): OsintCase | null {
 		entities: [...unique.values()],
 		edges,
 		positions,
+		researchLog,
 		createdAt: text(value.createdAt, new Date().toISOString()),
 		updatedAt: text(value.updatedAt, new Date().toISOString())
 	};

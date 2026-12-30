@@ -15,6 +15,7 @@ import {
 	type EvidenceDraft
 } from './evidence.js';
 import { findEntity, newId, type ProofPath } from './graph.js';
+import { isResearchResult } from './research.js';
 import type { CaseSeed } from './example.js';
 import { noteText } from './wording.js';
 import * as storage from './storage.js';
@@ -29,7 +30,9 @@ import type {
 	OsintEntity,
 	Point,
 	Provenance,
-	RelationType
+	RelationType,
+	ResearchEntry,
+	ResearchResult
 } from './types.js';
 
 export interface NewEntity {
@@ -61,6 +64,7 @@ function emptyCase(name: string): OsintCase {
 		entities: [],
 		edges: [],
 		positions: {},
+		researchLog: [],
 		createdAt: stamp,
 		updatedAt: stamp
 	};
@@ -402,6 +406,75 @@ class OsintStore {
 
 	async recordNote(title: string, data: unknown): Promise<void> {
 		await this.#record('note', title, 'note', data);
+	}
+
+	/** Append one research attempt, including its negative result, and seal it. */
+	async recordResearch(input: {
+		targetId: string;
+		query: string;
+		source: string;
+		url?: string;
+		result: ResearchResult;
+		note?: string;
+	}): Promise<ResearchEntry | null> {
+		const active = this.#activeOrThrow();
+		const query = input.query.trim();
+		if (!query) return null;
+		const entry: ResearchEntry = {
+			id: newId('research'),
+			targetId: input.targetId,
+			query,
+			source: input.source.trim(),
+			url: input.url?.trim() ?? '',
+			result: isResearchResult(input.result) ? input.result : 'none',
+			note: input.note?.trim() ?? '',
+			at: now()
+		};
+		active.researchLog = [...(active.researchLog ?? []), entry];
+		this.#touch();
+		await this.#record(
+			'research',
+			`Research ${entry.result}: ${entry.query}`,
+			entry.targetId || 'case',
+			entry
+		);
+		return entry;
+	}
+
+	/** Turn a logged hit into an entity with a provenance link to the anchor. */
+	async addResearchEntity(entryId: string): Promise<OsintEntity | null> {
+		const active = this.#activeOrThrow();
+		const entry = (active.researchLog ?? []).find((item) => item.id === entryId);
+		if (!entry) return null;
+		const existing = entry.entityId
+			? active.entities.find((entity) => entity.id === entry.entityId)
+			: undefined;
+		if (existing) return existing;
+		const anchor = active.entities.find((entity) => entity.id === entry.targetId);
+		const url = entry.url.trim();
+		const entity = await this.addEntity({
+			type: url ? 'url' : 'document',
+			label: url || entry.source || entry.query,
+			notes: [entry.source, entry.query, entry.note].filter(Boolean).join('\n'),
+			provenance: [
+				provenance('research', entry.source || 'research', anchor?.label || entry.query, 0.5)
+			]
+		});
+		if (anchor) {
+			await this.addEdge({
+				from: entity.id,
+				to: anchor.id,
+				relation: 'evidence',
+				confidence: 0.6,
+				notes: entry.query,
+				provenance: [provenance('research', entry.source || 'research', entry.query, 0.6)]
+			});
+		}
+		active.researchLog = (active.researchLog ?? []).map((item) =>
+			item.id === entry.id ? { ...item, entityId: entity.id } : item
+		);
+		this.#touch();
+		return entity;
 	}
 
 	/** Check every record and its link to the previous one. */

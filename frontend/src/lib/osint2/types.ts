@@ -242,7 +242,7 @@ export const RELATION_COLORS: Record<RelationType, string> = {
 };
 
 /** Where a fact came from. Every entity and every relation carries its own list. */
-export type ProvenanceKind = 'manual' | 'transform' | 'capture' | 'import' | 'chain';
+export type ProvenanceKind = 'manual' | 'transform' | 'capture' | 'research' | 'import' | 'chain';
 
 export interface Provenance {
 	kind: ProvenanceKind;
@@ -284,6 +284,31 @@ export interface Point {
 	y: number;
 }
 
+export type ResearchResult = 'hit' | 'none' | 'collision' | 'blocked' | 'disproven';
+
+export const RESEARCH_RESULTS: ResearchResult[] = [
+	'hit',
+	'none',
+	'collision',
+	'blocked',
+	'disproven'
+];
+
+/** One attempt of a deep research pass: what was asked, where, and what came back. */
+export interface ResearchEntry {
+	id: string;
+	/** The anchor entity the check belongs to; empty when it belonged to the whole case. */
+	targetId: string;
+	query: string;
+	source: string;
+	url: string;
+	result: ResearchResult;
+	note: string;
+	at: string;
+	/** The entity made from a hit, so the same result is not added twice. */
+	entityId?: string;
+}
+
 /** One investigation. Everything a case needs is in this object, so export is a copy. */
 export interface OsintCase {
 	id: string;
@@ -293,6 +318,8 @@ export interface OsintCase {
 	edges: OsintEdge[];
 	/** Canvas positions the analyst moved, by entity id. */
 	positions: Record<string, Point>;
+	/** Every query and manual check of the case, including negative results. */
+	researchLog: ResearchEntry[];
 	createdAt: string;
 	updatedAt: string;
 }
@@ -307,7 +334,7 @@ export interface CaseSummary {
 	updatedAt: string;
 }
 
-export type EvidenceKind = 'entity' | 'edge' | 'capture' | 'chain' | 'note' | 'import';
+export type EvidenceKind = 'entity' | 'edge' | 'capture' | 'chain' | 'research' | 'note' | 'import';
 
 /** One record of the local chain of custody.
  *

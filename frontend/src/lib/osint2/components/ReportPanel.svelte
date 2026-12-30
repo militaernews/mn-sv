@@ -8,7 +8,7 @@
 	import { osint } from '../state.svelte.js';
 	import { caseReport, type ReportLabels } from '../report.js';
 	import { downloadText, safeFileName } from '../files.js';
-	import { entityTypeLabel, relationLabel } from '../wording.js';
+	import { entityTypeLabel, relationLabel, researchResultLabel } from '../wording.js';
 
 	const labels: ReportLabels = {
 		generated: (date, counts) =>
@@ -21,8 +21,11 @@
 		entities: m.osintEntities(),
 		relations: m.osintRelations(),
 		evidence: m.osintEvidence(),
+		research: m.osintResearchLog(),
 		noEntities: m.osintNoEntities(),
 		noEvidence: m.osintEvidenceEmpty(),
+		noResearch: m.osintReportNoResearch(),
+		result: researchResultLabel,
 		type: entityTypeLabel,
 		relation: relationLabel,
 		grade: (code) => m.osintReportGrade({ code }),

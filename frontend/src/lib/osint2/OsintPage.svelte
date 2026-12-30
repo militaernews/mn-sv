@@ -29,9 +29,10 @@
 	import NextSteps from './components/NextSteps.svelte';
 	import ProofPanel from './components/ProofPanel.svelte';
 	import ReportPanel from './components/ReportPanel.svelte';
+	import ResearchPanel from './components/ResearchPanel.svelte';
 	import StartScreen from './components/StartScreen.svelte';
 
-	type Tab = 'inspect' | 'chain' | 'evidence' | 'capture' | 'report';
+	type Tab = 'inspect' | 'chain' | 'research' | 'evidence' | 'capture' | 'report';
 
 	let tab = $state<Tab>('inspect');
 	/** The start screen over an open case, to begin another one. */
@@ -50,6 +51,7 @@
 	const tabs: { id: Tab; label: () => string }[] = [
 		{ id: 'inspect', label: m.osintTabInspect },
 		{ id: 'chain', label: m.osintChain },
+		{ id: 'research', label: m.osintResearch },
 		{ id: 'evidence', label: m.osintEvidence },
 		{ id: 'capture', label: m.osintCapture },
 		{ id: 'report', label: m.osintReport }
@@ -309,6 +311,9 @@
 								{#if item.id === 'evidence' && osint.evidence.length}
 									<span class="badge">{osint.evidence.length}</span>
 								{/if}
+								{#if item.id === 'research' && (osint.active?.researchLog?.length ?? 0)}
+									<span class="badge">{osint.active?.researchLog.length}</span>
+								{/if}
 							</button>
 						{/each}
 					</div>
@@ -317,6 +322,8 @@
 							<Inspector />
 						{:else if tab === 'chain'}
 							<ProofPanel />
+						{:else if tab === 'research'}
+							<ResearchPanel />
 						{:else if tab === 'evidence'}
 							<EvidencePanel />
 						{:else if tab === 'capture'}

@@ -62,6 +62,17 @@ The **Capture** panel fetches one public page through the server, shows its text
 > [!NOTE]
 > Capturing needs a Pro pass or above, because the server does the fetching. Reading your case and everything local works without an account.
 
+## Deep research
+
+**Deep research** turns one entity into a structured research pass. Pick the anchor entity; the panel builds search variants from its label, routes queries by source and lists the manual targets a search engine cannot answer. Nothing is fetched automatically - every query opens in a browser.
+
+The **query matrix** groups search links by variant: web searches carry a mark when a source may need a sign-in, and type-specific lookups such as profile candidates, registries, certificates or map links sit next to them. **Manual targets** are the steps to do by hand: civil and public records, local archives, official registers, signed-out profile checks, historical maps and catalog records.
+
+Every check you try goes into the **research log**: query, source, URL, result and a note. Results are `hit`, `nothing found`, `name collision`, `blocked` or `disproven`; negative results stay in the log so nobody repeats a dead end, and a repeated query is flagged before it is sealed. Each entry is sealed into the evidence chain, appears in the Markdown report, and a hit can be turned into an entity linked to its anchor. A hit is a lead, not proof: check it, grade it and connect it to the rest of the case.
+
+> [!NOTE]
+> The research log lives in the case in your browser. Export the case to keep the log with its evidence.
+
 ## Pattern indices as an example
 
 🇺🇸🇮🇱🇮🇷🍕 Most people have probably heard of the “pizza index”. There is also an “Al-Udeid index”, though.

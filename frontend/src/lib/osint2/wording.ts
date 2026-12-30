@@ -6,7 +6,15 @@
  * keys fall back to the key itself instead of throwing in the middle of an
  * investigation. */
 import { m } from '#lib/paraglide/messages.js';
-import type { EntityType, EvidenceKind, Finding, ProvenanceKind, RelationType } from './types.js';
+import type { ResearchAccess, ResearchGroup } from './research.js';
+import type {
+	EntityType,
+	EvidenceKind,
+	Finding,
+	ProvenanceKind,
+	RelationType,
+	ResearchResult
+} from './types.js';
 
 type MessageFunction = (params?: Record<string, string | number>) => string;
 const messages = m as unknown as Record<string, MessageFunction | undefined>;
@@ -42,4 +50,16 @@ export function admiraltySourceLabel(source: string): string {
 
 export function admiraltyCredibilityLabel(credibility: number): string {
 	return msg(`osintAdmiraltyCred${credibility}`);
+}
+
+export function researchResultLabel(result: ResearchResult): string {
+	return msg(`osintResearchResult${capitalize(result)}`);
+}
+
+export function researchAccessLabel(access: ResearchAccess): string {
+	return msg(`osintResearchAccess${capitalize(access)}`);
+}
+
+export function researchGroupLabel(group: ResearchGroup): string {
+	return msg(`osintResearchGroup${capitalize(group)}`);
 }

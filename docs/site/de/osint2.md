@@ -62,6 +62,17 @@ Das Panel **Erfassen** ruft eine öffentliche Seite über den Server ab, zeigt T
 > [!NOTE]
 > Erfassen braucht einen Pro-Pass oder höher, weil der Server die Seite abruft. Deinen Fall lesen und alles Lokale geht ohne Konto.
 
+## Tiefenrecherche
+
+**Tiefenrecherche** macht aus einer Entität einen strukturierten Recherche-Durchgang. Wähle die Anker-Entität; das Panel bildet Suchvarianten aus ihrer Beschriftung, ordnet Abfragen nach Quellen und listet manuelle Ziele, die keine Suchmaschine beantwortet. Nichts wird automatisch abgerufen - jede Abfrage öffnet sich im Browser.
+
+Die **Abfragematrix** gruppiert Suchlinks nach Variante: Websuchen tragen eine Markierung, wenn eine Quelle eventuell eine Anmeldung braucht, und typspezifische Nachschlage links wie Profil-Kandidaten, Register, Zertifikate oder Kartenlinks stehen daneben. **Manuelle Ziele** sind die Schritte von Hand: Zivil- und öffentliche Register, lokale Archive, offizielle Register, Profilprüfungen ohne Anmeldung, historische Karten und Katalogeinträge.
+
+Jede Prüfung, die du versuchst, landet im **Rechercheprotokoll**: Abfrage, Quelle, URL, Ergebnis und Notiz. Ergebnisse sind `Treffer`, `Nichts gefunden`, `Namensgleichheit`, `Blockiert` oder `Widerlegt`; negative Ergebnisse bleiben im Protokoll, damit niemand eine Sackgasse wiederholt, und eine wiederholte Abfrage wird vor dem Versiegeln gemeldet. Jeder Eintrag wird in die Belegkette versiegelt, erscheint im Markdown-Bericht, und ein Treffer lässt sich als Entität speichern, die mit ihrem Anker verbunden wird. Ein Treffer ist eine Spur, kein Beweis: Prüfe ihn, bewerte ihn und verbinde ihn mit dem Rest des Falls.
+
+> [!NOTE]
+> Das Rechercheprotokoll liegt im Fall in deinem Browser. Exportiere den Fall, um Protokoll und Belege zu behalten.
+
 ## Muster-Indizes als Beispiel
 
 🇺🇸🇮🇱🇮🇷🍕 Der „Pizza-Index“ dürfte den meisten bekannt sein. Doch es gibt auch einen „Al-Udeid-Index“.
