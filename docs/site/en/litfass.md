@@ -90,7 +90,7 @@ if ad and CAP.record(chat_id):
 
 ## Placements
 
-**Placements** lists your placements. There you decide whether free adverts may run and whether only boosted ones appear. Below that you see which adverts fit right now and how often each one comes up, and you get the code for your website or bot with the feed URL filled in. A price per click is stored with the placement, but so far every click costs 1 Star.
+**Placements** lists your placements. There you decide whether free adverts may run and whether only boosted ones appear. Below that you see which adverts fit right now and how often each one comes up, and you get the code for your website or bot with the feed URL filled in. A price per click is stored with the placement and charged for clicks on paid adverts.
 
 ### Choosing a channel
 

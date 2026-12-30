@@ -90,7 +90,7 @@ if ad and CAP.record(chat_id):
 
 ## Werbeplätze
 
-**Werbeplätze** listet deine Werbeplätze. Dort legst du fest, ob kostenlose Anzeigen laufen dürfen und ob nur geboostete erscheinen. Darunter siehst du, welche Anzeigen gerade passen und wie oft jede an der Reihe ist, und du bekommst den Code für deine Website oder deinen Bot mit eingesetzter Feed-URL. Ein Preis pro Klick wird beim Werbeplatz gespeichert, bisher kostet aber jeder Klick 1 Star.
+**Werbeplätze** listet deine Werbeplätze. Dort legst du fest, ob kostenlose Anzeigen laufen dürfen und ob nur geboostete erscheinen. Darunter siehst du, welche Anzeigen gerade passen und wie oft jede an der Reihe ist, und du bekommst den Code für deine Website oder deinen Bot mit eingesetzter Feed-URL. Ein Preis pro Klick wird beim Werbeplatz gespeichert und für Klicks auf bezahlte Anzeigen berechnet.
 
 ### Einen Kanal auswählen
 

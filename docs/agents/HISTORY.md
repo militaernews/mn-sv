@@ -17,7 +17,7 @@ each source commit.
 The Newsmix web app (`PXNX/mix-sv`) was first moved into `tg-nn/mix`, then `tg-nn` was moved into
 this repository, and its source now lives in `frontend/src/lib/newsmix/` (UI) and
 `frontend/src/lib/server/newsmix/` (server) with routes at `/newsmix`.
-All of those commits remain ancestors of `main`. The source repositories are archived.
+All of those commits remain ancestors of `main`. The other source repositories are archived; `litfass` is unarchived and linked as a submodule.
 `tartaros` remains a separate app/bot.
 
 litfass (`militaernews/litfass`) is linked again as a git submodule at `litfass/` and keeps its
