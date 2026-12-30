@@ -21,14 +21,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
+      - name: Messages
+        run: bun run check:i18n
       - name: Type and Svelte check
         run: bun run check
       - name: Formatting
         run: bun run fmt:check
+      - name: Linting
+        run: bun run lint
       - name: Frontend unit tests
         run: bun run test:frontend
       - name: Production build
@@ -39,9 +45,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - name: Server-layer tests
         run: bun run test:server
@@ -51,9 +59,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - name: Compile translations
         run: bun run i18n:compile
@@ -69,7 +79,7 @@ jobs:
           submodules: recursive
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - name: Web package tests
         run: bun run test:litfass
       - uses: actions/setup-python@v5

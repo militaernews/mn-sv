@@ -13,6 +13,7 @@ over HTTP (`API_BASE_URL`), so none of its tests need a database or the Rust ser
 | Frontend | `tests/frontend/` | Browser-side modules (`frontend/src/lib/*`), translations, PWA, layer boundaries | `frontend`    |
 | Server   | `tests/server/`   | SvelteKit server modules (`frontend/src/lib/server/*`) against a mocked `fetch`  | `server`      |
 | E2E      | `tests/e2e/`      | The real dev server against the fake data API in `tests/support/fakeDataApi.ts`  | `e2e`         |
+| Litfass  | `litfass/`        | The `litfass/` submodule: TypeScript package, Python package, bot and feed server | `litfass`     |
 | Backend  | `backend/`        | Rust services (`cargo test --workspace`)                                         | `ci-rust.yml` |
 
 `tests/frontend/layers.test.ts` keeps the layers apart: browser code never imports `lib/server`,
@@ -35,8 +36,8 @@ bun run ci                  # everything, in the order CI uses
 ```
 
 Run `bun run ci` before pushing. CI runs one job per layer on every push to `main` and on pull
-requests, with Bun 1.4.5 (the version pinned in `vercel.json`). Concurrent runs on the same ref are
-cancelled.
+requests, with Bun 1.5.0 (the version pinned in `package.json` and `vercel.json`) and submodules
+checked out recursively. Concurrent runs on the same ref are cancelled.
 
 `tests/setup.ts` stubs the iconify virtual modules (they only exist through Vite), clears
 `API_BASE_URL` so nothing reaches a real server, and resets the environment between tests.
