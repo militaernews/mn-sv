@@ -230,3 +230,164 @@ Struggles and friction:
 ## Files changed
 
 - `painpoints.md` (this document).
+
+---
+
+# Pain points: follow-up pass — deep research, litfass submodule, and painpoint fixes (2026-12-30)
+
+## Scope and context
+
+After the deployment thread above, the same work stream continued with several requests that were partly retried because of provider interrupts (including a NUL character in a prompt) and terse follow-ups:
+
+1. Add a **deep research** capability to OSINT2, inspired by the installed research skills and the `research-notes` / nearby research repositories.
+2. Move **litfass** back into its own repository, unarchive it, bump its `ptb-kit` dependency to the latest release, and link it back into `mn-sv` as a git submodule.
+3. Commit and push; then implement the **painpoint fixes** from this report; use deterministic scripts for the future.
+4. Research the remaining painpoints deeply with subagents.
+
+Outcome in this pass:
+
+- `10416788` `feat(osint2): Add a deep research pass with search variants and a sealed research log`.
+- `51f6c272` `feat(litfass): Link litfass as a submodule again and bump ptb-kit to 0.4.0`.
+- `4dce3151` `fix(payments): Keep pass expiries in milliseconds and refuse duplicate gift codes`.
+- `e717b0f3` `fix(site): Keep invite outages and login return paths distinct and check messages deterministically`.
+- Litfass repository `militaernews/litfass`: commit `13070cc` restored the current package/bot/server and bumped `ptb-kit` from v0.2.0 to v0.4.0; `ca20392` fixed its CI install step. Unarchived on GitHub; tagged `v0.3.0`; release workflow succeeded.
+- All `mn-sv` commits were pushed to `origin/main`; working tree clean except untracked SpannerCG artifacts.
+
+## Direct pain points in the follow-up pass
+
+### F1. Repeated prompt retries and ambiguous instruction ordering
+
+- The same work arrived across several messages: a request for litfass/ptb-kit, an interrupted "commit and push now", "retry, then commit, then research deeply using subagents", and later repeated "commit and push now" messages. One prompt contained a NUL character that broke the provider turn.
+- Several requests were terse and had no verb/object ("deep research can be inspired by skills and research-notes and its nearby research repos"), so I had to infer that the goal was an OSINT2 **Deep research** feature rather than performing external research.
+- "these painpoint fixes" covered a long retrospective with two classes of items: workflow/tooling fixes (deterministic checks, CI output, branch hygiene) and real product defects requiring product decisions (Telegram browser sign-in, referral payouts, quota enforcement). I scoped the implementation to high-value, deterministic, low-ambiguity fixes and left the product decisions for subagent research.
+- Impact: duplicated/retried turns and an increased risk of treating a stale "commit and push now" as covering code that was not ready yet. I checked `git status`, remote SHAs and test results before every push instead of assuming.
+
+### F2. Full `svelte-check` became unusable under memory pressure
+
+- `bun run check` runs `svelte-kit sync && i18n:compile && svelte-check && tsc`. On this host a full run was attempted repeatedly after the painpoint edits: it was terminated at 240 s, then 300 s, then 420 s (`exit code 143`) without producing diagnostics.
+- The host had ~9.0 GiB total (less than the historical 13 GiB), and `free -h` showed only ~0.9–3.6 GiB available depending on what else was running (Spanner index server ~2–3 GiB, browser/helpers, plus a 3 GiB node process at one point).
+- Running `cargo test` concurrently with `svelte-check` made the memory pressure worse; I stopped running heavy jobs together after noticing it.
+- Workaround: `svelte-check --tsconfig ./tsconfig.json --diagnostic-sources js` passed with 0 errors, and `tsc -p tsconfig.worker.json` passed. This covered all TS changes made in the pass (no Svelte component files changed in the painpoint batch), but it is **not** a full Svelte diagnostics pass.
+- Impact: an unresolved verification gap for Svelte template diagnostics; local `bun run check` cannot be relied on on a memory-constrained host without incremental mode or a cache.
+
+### F3. Hardcoded dates in tests are hidden time bombs
+
+- The litfass server test `test_campaign_report` counted views/clicks on the fixed date `2026-11-28`, then read the 30-day report. On 2026-12-30 that date is outside the 30-day window, so the test failed even though the product code was unchanged.
+- In this pass the same class appeared in a new Rust assertion I wrote: comparing `timestamp() * 1000` against `timestamp_millis()` failed because a whole-second timestamp truncated down below the current millisecond.
+- Fix: the litfass test now counts on `date.today().isoformat()`; the Rust test compares a fixed timestamp and allows < 1000 ms truncation.
+- What would help: a lint/check for hardcoded dates near "today" in tests, or a frozen clock fixture; at minimum, relative dates in all rolling-window tests.
+
+### F4. Litfass repository restoration had unrelated history and stale branches
+
+- The local checkout of `militaernews/litfass` showed `main...origin/main [ahead 40, behind 40]` with unrelated `merge-base` (the local clone history had been rewritten/duplicated), plus pre-existing dirty `package.json`/`site/package.json` and an untracked `.gitattributes`.
+- The old standalone repo still contained the removed `site/` app and root `vercel.json`; the current `mn-sv/litfass` deliberately had no site and no old Vercel config.
+- The move required resetting to `origin/main`, removing all old tracked files, extracting the current litfass tree, deleting the old site, updating `README.md`/`AGENTS.md`/repository metadata, adapting the root CI workflow and release workflow (tags changed to `v*`, package version bumped `0.2.1` → `0.3.0`), and updating docs install URLs to the new repository release.
+- Attempting `rsync` to copy files silently did nothing because it was unavailable and stderr was redirected; this was lucky rather than safe. Lesson: never run a destructive sync with suppressed errors; check the tool exists and inspect `git status` before/after.
+- A first litfass CI run failed because the new workflow ran `bun run build` and `bun test src` without `bun install --frozen-lockfile`; fixed in `ca20392`. The release workflow succeeded and published v0.3.0.
+- GitHub API calls occasionally hung/timed out (`opencode-pty request timed out`); wrapping network commands in `timeout` and retrying worked.
+
+### F5. Git submodule staging pitfall
+
+- `git submodule add https://github.com/militaernews/litfass.git litfass` initially staged a gitlink, but after using `git reset` to split commits, `git add litfass` re-added the directory as regular files (old tracked files + new ones) instead of a 160000 gitlink. The first local commit `b8f37ed1` therefore was not a real submodule.
+- Fixed before pushing by `git reset --soft HEAD^`, `git reset`, `git rm -r --cached litfass`, `git add litfass` (which produced the warning about an embedded repository but staged mode `160000`), then re-committing as `51f6c272`.
+- The `.gitmodules` file and old litfass deletions staged cleanly afterwards. Lesson: after any `git reset` involving a submodule, verify `git ls-tree HEAD litfass` shows mode `160000` before committing/pushing; consider a deterministic check in CI.
+
+### F6. Painpoint fixes touched many coupled units (seconds vs milliseconds)
+
+- The pass-expiry defect was spread across three languages and multiple layers:
+  - bot activation token used unix seconds while core `verify_pass` checked milliseconds;
+  - bot Stars payment stored seconds in the data API;
+  - data API `pass_post` validated against seconds (`now()`) and returned raw rows;
+  - site `getPass`/`mergeStoredPass`/`countingPass` treated stored values as milliseconds;
+  - `hooks.server.ts` fake dev viewer also used seconds, making `MN_DEV_AUTH` passes appear expired.
+- Fix: `mn_core::auth::pass_expiry()` is the one millisecond helper used by the bot; data-api normalizes legacy seconds rows to milliseconds on read/write (`pass_exp_millis`); frontend `normalizePassExp()` does the same defensively; all three layers have tests.
+- Other fixes in the batch: duplicate `gift/create` now uses `on conflict (code) do nothing` and returns 409 (admin action maps it to the translated "code taken" error); invite lookups now return 404 only for a real 404 and throw for outages, with the invite route showing a 503 error; `redeemEditorInvite` only maps 409 to false; `loginError()` preserves the safe `next` query parameter; legal/privacy wording and the custom-watermark/usage labels were corrected.
+- Risk noted: legacy rows in `mn_passes` are normalized lazily; an external consumer reading the table directly may still see seconds until rewritten. A one-off SQL migration/check could be worthwhile.
+
+### F7. Deterministic message check first had a false positive
+
+- Added `scripts/check-i18n.ts` (`bun run check:i18n`, wired into `ci:site`) to verify catalog parity/emptiness/placeholders and every statically referenced `m.key` / `msg('key')` exists.
+- Initial scan flagged `frontend/src/lib/server/content/legalSections.ts` key `test` because the file has a regex variable named `m` and calls `m.test(...)`. I added regex-method names to an ignore list; scanning dynamic keys remains intentionally out of scope.
+- The script currently passes: `messages ok: 4266 keys in en/de/uk, 3941 keys referenced in code`.
+- Remaining gap: dynamic message keys constructed at runtime (e.g. `msg(\`osintType${...}\`)`) cannot be checked statically; a catalog test for known dynamic prefixes would help.
+
+### F8. Verification and gatekeeping work
+
+- Verified after the painpoint batch:
+  - `cargo test -p mn-core -p mn-bot -p mn-data-api` passed (including new pass-expiry tests and data-api route tests);
+  - `bun run test:server`: 344 passed, 0 failed;
+  - `bun run test:frontend`: 1,147 passed, 0 failed;
+  - `bun run check:i18n`, `bun run fmt:check`, `bun run lint`, `bun run build`: passed;
+  - `svelte-check --diagnostic-sources js`: 0 errors/0 warnings;
+  - full `svelte-check` timed out as described in F2.
+- `git fmt` still rewrote `frontend/static/offline.html` in some runs and required `git checkout -- frontend/static/offline.html` to avoid unrelated diffs (same as the earlier convention).
+- Another agent updated `origin/main` with `e63f75a0` while this pass was working; fetching before the final push showed the branch was only 2 commits ahead, not 3. Always fetch/compare origin before pushing in a shared remote.
+
+## What the follow-up research subagents struggled with
+
+Three read-only research subagents were launched after the fixes to investigate the remaining painpoints:
+
+### 1. Payments / access / referrals subagent — completed
+
+- Scope: remaining payment and access findings from the earlier report, verifying what had already been fixed against current HEAD.
+- It confirmed as fixed: pass ms standardization, backend duplicate gift rejection, invite outage/404 distinction, login return path, legal wording, and the i18n check.
+- It had to trace several cross-service flows by reading only (no builds, no edits) and reported:
+  - **P0 — Telegram browser sign-in is still broken.** `backend/crates/bot/src/main.rs:291-298,140-145` only replies with a `web_app` button to `/auth/webapp`; in a normal browser this opens Telegram WebView, whose session cookie never reaches the user's browser, while `/login` polls `/api/me` and waits forever. The `/auth/telegram/callback` route and `telegram_login_query` (+ golden test) still exist and work; fix is to restore a browser `url` login button alongside the Mini App button.
+  - **P1 — Referral conversion is unreachable.** `recordConversion` is only called from dead `/api/stars`; pricing sends buyers to the bot, which writes `/pass` directly without knowing `mn-ref`; signed-out invite links set `mn-ref` but profile only records explicit `?ref=` queries. Invite rows are never marked converted.
+  - **P1 — Gift/reward passes are cookie-only and can downgrade Max.** `/api/gift` and profile reward update only the cookie pass; a Pro gift during Max replaces the whole pass with Pro, and the pass is lost on another device. Data API `pass_post` only updates plan when the new expiry is longer.
+  - **P1 — Pro daily quota is never counted**; nothing calls `POST /api/usage` or `takeUsage`, so profile counters, reset gifts and push reset notices are meaningless.
+  - **P1 — Push promises more than it sends**; only the `limit-reset` cron exists, and it filters/UI-limits to `plan === 'pro'`, excluding Max.
+  - **P2 — `/api/gift` initData path can lose gifts**; initData HMAC is sound, but it sets a cookie with no session and `resolveViewer` clears access cookies without a session, and it never calls `setPass`. Require a signed-in viewer (the UI already signs in first) or create a real session + stored pass.
+  - **P2 — `/api/stars` is dead and unsafe if called** (`getUpdates` conflicts with bot polling; no idempotency); referral reward backend does not verify 10 conversions; `/api/referrals POST` reads access instead of session.
+- Its limitations: read-only constraint meant no dynamic verification of the login flow or database behavior; findings are code-reading evidence and test suggestions, not executed repros.
+
+### 2. Newsmix / collector / data-api subagent — launched, results not received in this pass
+
+- Scope: text filter `a|b` problem, missing `destination`/`api_id`, Suggest login return, country ISO storing, member picture suggestions, channel row ellipsis, unused UI/texts.
+- At the time this document was written no result had arrived; do not invent findings for it. The earlier report's relevant section (Admin/Newsmix subagents) remains the recorded evidence until it reports.
+
+### 3. Litfass / docs / ops subagent — launched, results not received in this pass
+
+- Scope: litfass server security/behavior findings (block lifting, boosts, A/B variants, per-click price, video, join channel, adverts without text), docs/style guide/LINK_MAP accuracy, and CI/ops effects of the submodule move.
+- At the time this document was written no result had arrived; earlier recorded findings remain in the sections above.
+
+### Cross-reference to earlier subagent pain points
+
+The detailed struggles of the four implementation subagents whose commits were pushed in the first batch (shared checkout, missing texts, i18n compile drift, browser timing, memory kills, index locks, etc.) remain in **"What the subagents struggled with"** above. This follow-up section records the new research subagents and the new failure modes; it does not replace the earlier report.
+
+## Concrete improvements to consider now
+
+1. **Make `bun run check` incremental by default** (`svelte-check --incremental`) and document the memory budget; add a lightweight `check:fast` (`--diagnostic-sources js`) for constrained hosts, while keeping the full check in CI. The existing `perf/incremental-check` branch points at this need.
+2. **Finish the high-risk product fixes from the payments subagent** with deterministic tests:
+   - restore browser Telegram login button (bot keyboard test) while keeping the Mini App button;
+   - record invites from the `mn-ref` cookie and convert referrals when `/pass` is stored (data-api or bot callback);
+   - centralize pass merging so lower plans never downgrade higher ones and persist gift/reward passes via `setPass`;
+   - enforce/record Pro usage at app open;
+   - align push copy/filtering with what is actually sent, or add the missing senders;
+   - require a session for `/api/gift` initData path or create a session + stored pass;
+   - remove or rework dead `/api/stars`; verify 10 conversions server-side before granting referral reward.
+3. **Add a CI submodule check** (`git ls-tree HEAD litfass` must show `160000` and `git submodule status` clean) so a regular directory can never silently replace the gitlink again.
+4. **Add a calendar/time-unit lint/test helper** for tests with fixed dates and for pass timestamps; keep `pass_expiry()` / `normalizePassExp()` as the shared APIs.
+5. **Persist subagent reports** in a repo file (e.g. append to `painpoints.md` or `docs/agents/reports/`) as soon as each finishes, instead of relying on thread notifications; two research subagents from this pass had not been recorded yet.
+6. **Handle `svelte-check` timeout as a first-class failure mode**: bound it with a timeout, log progress/output to a file with `tee` and `pipefail`, and record the exact stage that timed out instead of silently losing the result.
+
+## Verification performed in this follow-up pass
+
+- `bun run test:server`: 344 pass, 0 fail.
+- `bun run test:frontend`: 1,147 pass, 0 fail.
+- `bun run test:litfass`: 12 pass, 0 fail.
+- Litfass Python tests in a fresh `uv` venv with `ptb-kit` v0.4.0: 5 Python package tests + 19 server tests pass.
+- `cargo test --manifest-path backend/Cargo.toml -p mn-core -p mn-bot -p mn-data-api`: pass (76 data-api unit tests + 2 integration tests, core/bot tests pass).
+- `bun run check:i18n`: `messages ok: 4266 keys in en/de/uk, 3941 keys referenced in code`.
+- `bun run fmt:check`, `bun run lint`: clean.
+- `bun run build`: completed.
+- `svelte-check --tsconfig ./tsconfig.json --diagnostic-sources js`: 0 errors, 0 warnings.
+- Full `bun run check`: retried and timed out at 240/300/420 s under host memory pressure (not a pass).
+- Pushes: `mn-sv` `e717b0f3` on `origin/main`; litfass `ca20392` on `origin/main`, release tag `v0.3.0` workflow succeeded.
+
+## Files changed in this follow-up pass
+
+- OSINT2 deep research: `frontend/src/lib/osint2/research.ts`, `components/ResearchPanel.svelte`, `types.ts`, `bundle.ts`, `state.svelte.ts`, `report.ts`, `wording.ts`, `OsintPage.svelte`, `components/ReportPanel.svelte`, messages, docs, changelog, tests.
+- Litfass submodule move: `.gitmodules`, `litfass` gitlink, removal of tracked `litfass/*`, `.github/workflows/ci.yml`, moved release workflow, docs/HISTORY, root docs install URLs, `package.json`/pyproject/AGENTS/README in litfass repo.
+- Painpoint fixes: `backend/crates/{bot,core,data-api}` files, `frontend/src/{hooks.server.ts,lib/server/...,routes/...}`, legal texts, messages, `scripts/check-i18n.ts`, `package.json`, tests.
+- `painpoints.md` (this addendum).
