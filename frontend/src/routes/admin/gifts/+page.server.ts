@@ -4,6 +4,7 @@ import {
 	actionOk,
 	adminActions,
 	backendWrite,
+	describeFailure,
 	section
 } from '#lib/server/admin/console.js';
 import { parseGift } from '#lib/server/admin/forms.js';
@@ -59,11 +60,15 @@ export const actions = adminActions({
 			if (taken) return actionFail(409, 'adminGiftsTaken');
 		}
 		const code = own ?? randomBytes(9).toString('base64url');
-		const failed = await backendWrite(
-			() => createGift({ code, kind, days, maxUses, validFrom, validUntil }),
-			'adminGiftsFailed'
-		);
-		if (failed) return failed;
+		try {
+			await createGift({ code, kind, days, maxUses, validFrom, validUntil });
+		} catch (err) {
+			// The backend refuses an existing code itself; the check above is only the quick path.
+			if (err instanceof BackendError && err.detail.status === 409) {
+				return actionFail(409, 'adminGiftsTaken');
+			}
+			return actionFail(502, 'adminGiftsFailed', describeFailure(err));
+		}
 		await track(request, cookies, 'gift_create', code, { kind, days, maxUses }).catch(() => {});
 		return {
 			...actionOk('adminGiftsCreated', code),

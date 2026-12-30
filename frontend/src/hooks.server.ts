@@ -39,7 +39,7 @@ function devViewer(role: string): Viewer {
 		uid: 4242,
 		role: role as Viewer['role'],
 		rights: rightsFor(role),
-		pass: { uid: 4242, plan: role as Viewer['role'], exp: Math.floor(Date.now() / 1000) + 86_400 },
+		pass: { uid: 4242, plan: role as Viewer['role'], exp: Date.now() + 86_400_000 },
 		sessionExpires: Date.now() + 86_400_000
 	};
 }

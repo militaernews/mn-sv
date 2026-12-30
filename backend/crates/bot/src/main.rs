@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use anyhow::Result;
-use mn_core::auth::{sign_pass, Pass};
+use mn_core::auth::{pass_expiry, sign_pass, Pass};
 use mn_core::config::{list, var, var_or};
 use serde_json::{json, Value};
 
@@ -148,9 +148,9 @@ impl Bot {
         json!({"inline_keyboard": [[{"text": label, "url": url}]]})
     }
 
-    /// A 30-day pass the site redeems at /stars/activate (exp in seconds).
+    /// A 30-day pass the site redeems at /stars/activate (exp in milliseconds).
     fn activation_token(&self, uid: i64, plan: &str) -> String {
-        let exp = chrono::Utc::now().timestamp() + 30 * 86400;
+        let exp = pass_expiry(chrono::Utc::now().timestamp_millis(), 30);
         sign_pass(&Pass { uid, plan: plan.to_string(), exp }, &self.token)
     }
 
@@ -314,7 +314,7 @@ impl Bot {
                 parts[1]
             } else { "pro" };
             let uid = parts.get(2).and_then(|v| v.parse().ok()).unwrap_or(chat);
-            let exp = chrono::Utc::now().timestamp() + 30 * 86400;
+            let exp = pass_expiry(chrono::Utc::now().timestamp_millis(), 30);
             // Store the pass on the account: the site picks it up on the next
             // request, so no activation tap is needed after paying.
             let stored = self.data("/pass", Some(json!({

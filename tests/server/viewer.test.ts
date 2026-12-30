@@ -9,6 +9,7 @@ import {
 } from '#lib/server/auth/identity.js';
 import { requireRight, requireSignedIn, resolveViewer } from '#lib/server/auth/viewer.js';
 import { invalidate } from '#lib/server/core/cache.js';
+import { normalizePassExp } from '#lib/server/data/dataApi.js';
 import { ANONYMOUS } from '#lib/rights.js';
 
 const TOKEN = 'viewer-test-token';
@@ -187,6 +188,21 @@ describe('stored passes', () => {
 		const viewer = await resolveViewer(cookies as never);
 		expect(viewer).toMatchObject({ signedIn: true, role: 'max' });
 		expect(verifyAccess(cookies.store.get('mn-access'))).toMatchObject({ plan: 'max', uid: 42 });
+	});
+
+	test('a pass stored in seconds is still read as milliseconds', async () => {
+		const expSeconds = Math.floor((Date.now() + HOUR) / 1000);
+		roleStore({}, { '43': { plan: 'pro', exp: expSeconds } });
+		const cookies = jar({ 'mn-session': session('43') });
+		const viewer = await resolveViewer(cookies as never);
+		expect(viewer).toMatchObject({ signedIn: true, role: 'pro' });
+		expect(verifyAccess(cookies.store.get('mn-access'))?.exp).toBe(expSeconds * 1000);
+	});
+
+	test('normalises both units explicitly', () => {
+		expect(normalizePassExp(1_800_000_000)).toBe(1_800_000_000_000);
+		expect(normalizePassExp(1_800_000_000_000)).toBe(1_800_000_000_000);
+		expect(normalizePassExp(0)).toBe(0);
 	});
 });
 

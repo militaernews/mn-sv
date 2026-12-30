@@ -1,5 +1,6 @@
 /** Typed data-API endpoints. All transport concerns live in the shared backend client. */
 import {
+	BackendError,
 	backendConfigured,
 	backendFetch,
 	backendJson,
@@ -382,6 +383,11 @@ export interface StoredPass {
 	exp: number;
 }
 
+/** Passes end in unix milliseconds. Rows written by the bot in seconds still arrive here. */
+export function normalizePassExp(exp: number): number {
+	return exp > 0 && exp < 100_000_000_000 ? exp * 1000 : exp;
+}
+
 export async function getPass(uid: number): Promise<StoredPass | null> {
 	if (!backendConfigured() || uid <= 0) return null;
 	return cached(`pass:${uid}`, { ttlMs: 60_000, staleMs: 3_600_000 }, async () => {
@@ -395,7 +401,9 @@ export async function getPass(uid: number): Promise<StoredPass | null> {
 		const data = (await response.json()) as { pass?: { plan?: string; exp?: number } | null };
 		const plan = data.pass?.plan;
 		const exp = data.pass?.exp;
-		return (plan === 'pro' || plan === 'max') && typeof exp === 'number' ? { plan, exp } : null;
+		return (plan === 'pro' || plan === 'max') && typeof exp === 'number'
+			? { plan, exp: normalizePassExp(exp) }
+			: null;
 	});
 }
 
@@ -458,8 +466,10 @@ export async function getEditorInvite(code: string): Promise<EditorInvite | null
 			'code'
 		>;
 		return { ...inviteFromApi(data), code };
-	} catch {
-		return null;
+	} catch (err) {
+		// Only a definite "not found" is a bad invite; an outage must not look like one.
+		if (err instanceof BackendError && err.detail.status === 404) return null;
+		throw err;
 	}
 }
 
@@ -476,8 +486,9 @@ export async function redeemEditorInvite(code: string, telegramId: number): Prom
 			body: JSON.stringify({ code, telegramId })
 		});
 		return true;
-	} catch {
-		return false;
+	} catch (err) {
+		if (err instanceof BackendError && err.detail.status === 409) return false;
+		throw err;
 	}
 }
 

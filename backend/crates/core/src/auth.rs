@@ -106,6 +106,12 @@ pub fn verify_pass(token: &str, secret: &str, allowed: &[&str]) -> Option<Pass> 
     Some(pass)
 }
 
+/// A pass end in unix milliseconds, the unit the site, the data API and signed
+/// tokens all use. Kept here so bot and server cannot drift into seconds again.
+pub fn pass_expiry(now_ms: i64, days: i64) -> i64 {
+    now_ms + days * 86_400_000
+}
+
 /// How old signed Telegram data (Mini App init data) may be, in seconds. The
 /// signature never expires on its own, so without this a leaked init string
 /// would stay a valid credential forever. A day matches the site's login check.
@@ -226,5 +232,17 @@ mod tests {
         assert!(verify_pass(&signed, "other", &["admin"]).is_none());
         let pass = Pass { uid: 9, plan: "max".into(), exp: 9999999999999 };
         assert_eq!(verify_pass(&sign_pass(&pass, token), token, &["max"]).unwrap().uid, 9);
+    }
+
+    #[test]
+    fn pass_expiry_is_in_milliseconds() {
+        let start = 1_800_000_000_000;
+        let exp = pass_expiry(start, 30);
+        assert_eq!(exp, start + 30 * 86_400_000);
+        // A token with that end is valid now and a seconds value would not be.
+        let pass = Pass { uid: 9, plan: "max".into(), exp: pass_expiry(chrono::Utc::now().timestamp_millis(), 30) };
+        assert!(verify_pass(&sign_pass(&pass, "secret"), "secret", &["max"]).is_some());
+        let broken = Pass { uid: 9, plan: "max".into(), exp: chrono::Utc::now().timestamp() + 30 * 86_400 };
+        assert!(verify_pass(&sign_pass(&broken, "secret"), "secret", &["max"]).is_none());
     }
 }

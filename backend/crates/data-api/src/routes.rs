@@ -19,6 +19,14 @@ type Params = HashMap<String, String>;
 
 fn now() -> i64 { Utc::now().timestamp() }
 
+fn now_millis() -> i64 { Utc::now().timestamp_millis() }
+
+/// Pass times are stored in unix milliseconds. Older rows written by the bot
+/// arrived in seconds; convert them on read and write so both units stay usable.
+fn pass_exp_millis(exp: i64) -> i64 {
+    if exp > 0 && exp < 100_000_000_000 { exp * 1000 } else { exp }
+}
+
 fn one<'a>(query: &'a Params, key: &str) -> Option<&'a str> {
     query.get(key).map(String::as_str)
 }
@@ -247,8 +255,8 @@ pub async fn pass_get(Query(query): Query<Params>, State(state): State<Arc<AppSt
     let rows = all(&state,
         "select plan, exp, source, updated_at from mn_passes where uid=$1", vec![json!(uid)]).await?;
     let pass = rows.first().map(|row| json!({
-        "plan": row.get::<String, _>(0), "exp": row.get::<i64, _>(1),
-        "source": row.get::<String, _>(2), "updatedAt": row.get::<i64, _>(3)
+        "plan": row.get::<String, _>(0), "exp": pass_exp_millis(row.get::<i64, _>(1)),
+        "source": row.get::<String, _>(2), "updatedAt": row.get::<i64, _>(3) * 1000
     }));
     Ok(http::ok(json!({"pass": pass})))
 }
@@ -258,10 +266,10 @@ pub async fn pass_get(Query(query): Query<Params>, State(state): State<Arc<AppSt
 pub async fn pass_post(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let uid = data.get("uid").and_then(Value::as_i64).unwrap_or(0);
     let plan = data.get("plan").and_then(Value::as_str).unwrap_or("");
-    let exp = data.get("exp").and_then(Value::as_i64).unwrap_or(0);
+    let exp = pass_exp_millis(data.get("exp").and_then(Value::as_i64).unwrap_or(0));
     let source = data.get("source").and_then(Value::as_str).unwrap_or("stars");
     let now = now();
-    if uid <= 0 || !["pro", "max"].contains(&plan) || exp <= now {
+    if uid <= 0 || !["pro", "max"].contains(&plan) || exp <= now_millis() {
         return Ok(http::bad_request("invalid pass"));
     }
     execute(&state,
@@ -404,14 +412,13 @@ pub async fn gift_create(State(state): State<Arc<AppState>>, Json(data): Json<Va
     let Some(gift) = gift_input(&data) else {
         return Ok(http::bad_request("invalid gift"));
     };
-    execute(&state,
+    let created = execute(&state,
         "insert into mn_gift_codes (code, kind, days, created_at, max_uses, valid_from, valid_until)
          values ($1,$2,$3::integer,$4,$5::integer,$6::bigint,$7::bigint)
-         on conflict (code) do update set kind=excluded.kind, days=excluded.days,
-           max_uses=excluded.max_uses, valid_from=excluded.valid_from, valid_until=excluded.valid_until",
+         on conflict (code) do nothing",
         vec![json!(gift.code), json!(gift.kind), json!(gift.days), json!(now()),
              json!(gift.max_uses), json!(gift.valid_from), json!(gift.valid_until)]).await?;
-    Ok(http::ok(json!({"ok": true})))
+    Ok(if created == 0 { http::conflict("gift exists") } else { http::ok(json!({"ok": true})) })
 }
 
 /// Change a code's gift, days, claim limit or validity window without touching its claims.
@@ -728,6 +735,16 @@ pub async fn favorite_delete(Query(query): Query<Params>, State(state): State<Ar
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pass_expiries_from_both_units_become_millis() {
+        assert_eq!(pass_exp_millis(1_800_000_000), 1_800_000_000_000);
+        assert_eq!(pass_exp_millis(1_800_000_000_000), 1_800_000_000_000);
+        assert_eq!(pass_exp_millis(0), 0);
+        let now = chrono::Utc::now().timestamp_millis();
+        let converted = pass_exp_millis(now / 1000);
+        assert!(converted <= now && now - converted < 1000);
+    }
 
     #[test]
     fn account_deletion_binds_subject_lists_as_arrays() {
