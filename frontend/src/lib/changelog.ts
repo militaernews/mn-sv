@@ -71,7 +71,7 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'fixed',
-				text: 'Gift pages ask for sign-in first, and push notifications promise only the daily Pro limit reminder'
+				text: 'Gift pages ask for sign-in first, push notifications promise only the daily Pro limit reminder, and the stored push plan follows the account plan'
 			}
 		]
 	},
