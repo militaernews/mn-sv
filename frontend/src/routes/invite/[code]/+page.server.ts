@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { getEditorInvite, redeemEditorInvite } from '#lib/server/data/dataApi.js';
 import { readSession } from '#lib/server/auth/auth.js';
-import { setAccess } from '#lib/server/auth/access.js';
+import { readAccess, setAccess } from '#lib/server/auth/access.js';
 import { syncTelegramUser } from '#lib/server/newsmix/telegram-auth.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { logError } from '#lib/server/core/errorLog.js';
@@ -80,10 +80,19 @@ export const actions = {
 			picture: null,
 			preferredUsername: invite.username ?? null
 		}).catch((err) => logError('[invite] could not sync user', err));
+		const now = Date.now();
+		const before = readAccess(cookies);
+		const base =
+			before && (before.plan === 'pro' || before.plan === 'max')
+				? { plan: before.plan, exp: before.exp }
+				: undefined;
 		setAccess(cookies, {
 			uid,
 			plan: 'editor',
-			exp: Math.min(invite.expiresAt, Date.now() + 30 * 86_400_000)
+			exp: Math.min(invite.expiresAt, now + 30 * 86_400_000),
+			src: 'role',
+			chk: now,
+			...(base ? { base } : {})
 		});
 		await track(request, cookies, 'editor_invite_redeem', params.code, { uid });
 		// The page shows the welcome animation and then opens the profile.

@@ -71,6 +71,57 @@ async fn text_lists_bind_as_arrays_but_not_as_json_text() {
 }
 
 #[tokio::test]
+async fn redeemed_editor_invite_counts_only_until_revoked_or_expired() {
+	if !test_db::configured() {
+		eprintln!("skipping: TEST_DATABASE_URL is not set");
+		return;
+	}
+	let db = test_db::connect().await.expect("connect to test database");
+	let _guard = SCHEMA_LOCK.lock().await;
+	prepare_legacy_tables(&db).await;
+	test_db::apply(&db, SITE_SCHEMA).await.expect("apply site schema");
+	let now = chrono::Utc::now().timestamp();
+	let code = format!("invite-test-{}", chrono::Utc::now().timestamp_millis());
+	sqlx::query(
+		"insert into mn_editor_invites (code, telegram_id, created_by, created_at, expires_at, used_at)
+		 values ($1, 4242, 1, $2, $3, $2)",
+	)
+	.bind(&code)
+	.bind(now)
+	.bind(now + 3600)
+	.execute(&db)
+	.await
+	.expect("insert redeemable invite");
+	assert!(invite_is_active(&db, 4242, now).await, "a redeemed open invite gives the editor role");
+	sqlx::query("update mn_editor_invites set revoked_at=$2 where code=$1")
+		.bind(&code)
+		.bind(now)
+		.execute(&db)
+		.await
+		.expect("revoke invite");
+	assert!(!invite_is_active(&db, 4242, now).await, "revoked invites stop granting access");
+	sqlx::query("delete from mn_editor_invites where code=$1")
+		.bind(&code)
+		.execute(&db)
+		.await
+		.expect("cleanup invite");
+}
+
+async fn invite_is_active(db: &mn_core::db::Db, telegram_id: i64, now: i64) -> bool {
+	sqlx::query(
+		"select 1 from mn_editor_invites
+		 where telegram_id=$1 and used_at is not null and revoked_at is null
+		   and expires_at > $2 and used_at + 30 * 86400 > $2 limit 1",
+	)
+	.bind(telegram_id)
+	.bind(now)
+	.fetch_optional(db)
+	.await
+	.expect("query invite")
+	.is_some()
+}
+
+#[tokio::test]
 async fn pending_edit_avatar_removal_survives_the_migration() {
 	if !test_db::configured() {
 		eprintln!("skipping: TEST_DATABASE_URL is not set");

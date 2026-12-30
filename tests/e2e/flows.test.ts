@@ -267,9 +267,42 @@ beforeAll(async () => {
 		port: dataPort,
 		async fetch(req) {
 			const url = new URL(req.url);
+			if (url.pathname === '/google/token' && req.method === 'POST') {
+				const form = new URLSearchParams(await req.text());
+				if (form.get('code') !== 'google-code' || !form.get('code_verifier')) {
+					return new Response('bad exchange', { status: 400 });
+				}
+				return Response.json({ access_token: 'google-access' });
+			}
+			if (url.pathname === '/google/userinfo' && req.method === 'GET') {
+				if (req.headers.get('authorization') !== 'Bearer google-access') {
+					return new Response('no token', { status: 401 });
+				}
+				return Response.json({
+					sub: 'google-user-1',
+					name: 'Google Tester',
+					email: 'google@example.com',
+					email_verified: true
+				});
+			}
 			const body = req.method === 'GET' ? {} : await req.json().catch(() => ({}));
 			if (url.pathname === '/role' && req.method === 'GET') {
-				return Response.json({ role: roles.get(String(url.searchParams.get('subject'))) ?? null });
+				const subject = String(url.searchParams.get('subject') ?? '');
+				let role = roles.get(subject) ?? null;
+				if (!role && subject.startsWith('tg:')) {
+					const uid = Number(subject.slice('tg:'.length));
+					const now = Date.now();
+					const active = [...invites.values()].some(
+						(invite) =>
+							invite.telegramId === uid &&
+							invite.usedAt &&
+							!invite.revokedAt &&
+							invite.expiresAt > now &&
+							Math.min(invite.expiresAt, (invite.usedAt ?? 0) + 30 * 86_400_000) > now
+					);
+					if (active) role = 'editor';
+				}
+				return Response.json({ role });
 			}
 			if (url.pathname === '/roles' && req.method === 'GET') {
 				return Response.json({
@@ -722,7 +755,9 @@ beforeAll(async () => {
 			MN_PRO_DAILY_LIMIT: '2',
 			GOOGLE_CLIENT_ID: 'x',
 			GOOGLE_CLIENT_SECRET: 'y',
-			GOOGLE_REDIRECT_URI: `${origin}/auth/google/callback`
+			GOOGLE_REDIRECT_URI: `${origin}/auth/google/callback`,
+			GOOGLE_TOKEN_URL: `${dataUrl}/google/token`,
+			GOOGLE_USERINFO_URL: `${dataUrl}/google/userinfo`
 		},
 		stdout: 'ignore',
 		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
@@ -1008,6 +1043,27 @@ describe('editor invites', () => {
 		expect(result).toMatchObject({ type: 'success' });
 		expect(JSON.stringify(result)).toContain('welcome');
 		expect(response.headers.get('set-cookie')).toContain('mn-access=');
+	});
+
+	test('a redeemed invite grants editor access on another device', async () => {
+		const response = await request('/api/me', { headers: { cookie: sessionCookie(900) } });
+		expect(response.status).toBe(200);
+		expect((await response.json()).role).toBe('editor');
+	});
+
+	test('revoking a redeemed invite ends editor access', async () => {
+		const created = await json(
+			'/api/admin/editor-invites',
+			'POST',
+			{ telegramId: 902, days: 7 },
+			{ cookie: adminCookie }
+		);
+		const nextCode = (await created.json()).invite.code as string;
+		const redeemed = await formPost(`/invite/${nextCode}`, sessionCookie(902));
+		expect((await redeemed.json()).type).toBe('success');
+		await json('/api/admin/editor-invites', 'DELETE', { code: nextCode }, { cookie: adminCookie });
+		const me = await request('/api/me', { headers: { cookie: sessionCookie(902) } });
+		expect((await me.json()).role).toBe('free');
 	});
 
 	test('a used invite cannot be redeemed again', async () => {
@@ -1709,6 +1765,33 @@ describe('admin users', () => {
 });
 
 describe('web login and logout', () => {
+	test('the Google login flow exchanges the code and sets a session', async () => {
+		const start = await request('/auth/google?next=%2Fgeo', { redirect: 'manual' });
+		expect(start.status).toBe(302);
+		const authUrl = new URL(start.headers.get('location') ?? '');
+		expect(authUrl.origin).toBe('https://accounts.google.com');
+		const state = authUrl.searchParams.get('state');
+		expect(state).toBeTruthy();
+		const cookies = start.headers
+			.getSetCookie()
+			.map((line) => line.split(';')[0])
+			.join('; ');
+		const callback = await request(
+			`/auth/google/callback?code=google-code&state=${encodeURIComponent(state ?? '')}`,
+			{ headers: { cookie: cookies }, redirect: 'manual' }
+		);
+		expect(callback.status).toBe(302);
+		expect(callback.headers.get('location')).toBe('/geo');
+		expect(callback.headers.get('set-cookie')).toContain('mn-session=');
+	});
+
+	test('the Google callback refuses a wrong state', async () => {
+		const response = await request('/auth/google/callback?code=google-code&state=wrong', {
+			redirect: 'manual'
+		});
+		expect(response.headers.get('location')).toMatch(/^\/login\?error=state/);
+	});
+
 	test('a signed-in session reaches /api/me with role and rights', async () => {
 		const response = await request('/api/me', { headers: { cookie: cookie('pro', 401) } });
 		const body = await response.json();

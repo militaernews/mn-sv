@@ -12,7 +12,7 @@ You need an account for the tools. There are no separate passwords: you sign in 
 
 1. Open [Log in](/login) or any tool. Without an account the site takes you there automatically.
 2. Choose **Continue with Telegram** or **Continue with Google**.
-3. In Telegram, tap **Start** in the chat with the bot and then **Open MilitärNews**. With Google, pick your account. You then return to the page you wanted to open.
+3. In Telegram, tap **Start** (or send `/start login`) in the chat with the bot and then **Sign in in this browser** to log this browser in. Inside Telegram you can tap **Open MilitärNews** instead. With Google, pick your account. You then return to the page you wanted to open.
 
 A pass paid in Telegram belongs to the Telegram account that paid for it, so sign in with Telegram to use it. Gift codes work with both.
 

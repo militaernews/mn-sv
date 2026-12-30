@@ -496,6 +496,8 @@ export async function redeemEditorInvite(code: string, telegramId: number): Prom
 			method: 'POST',
 			body: JSON.stringify({ code, telegramId })
 		});
+		// The inviting page's viewer lookup may have cached "no role" seconds ago.
+		invalidate(`role:tg:${telegramId}`);
 		return true;
 	} catch (err) {
 		if (err instanceof BackendError && err.detail.status === 409) return false;
@@ -621,6 +623,8 @@ export async function revokeEditorInvite(code: string): Promise<void> {
 		method: 'POST',
 		body: JSON.stringify({ code })
 	});
+	// Which account lost an invite-derived role is not known here; drop cached roles.
+	invalidate();
 }
 
 /** The encrypted key of one provider, for the server that calls the model. */

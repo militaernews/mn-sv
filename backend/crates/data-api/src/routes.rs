@@ -222,7 +222,21 @@ pub async fn role_get(Query(query): Query<Params>, State(state): State<Arc<AppSt
     let subject = one(&query, "subject").unwrap_or("").trim().to_lowercase();
     if subject.is_empty() { return Ok(http::bad_request("missing subject")); }
     let rows = all(&state, "select role from mn_roles where subject=$1", vec![json!(subject)]).await?;
-    let role = rows.first().map(|row| row.get::<String, _>(0));
+    let mut role = rows.first().map(|row| row.get::<String, _>(0));
+    // A redeemed editor invite grants the role on every device and ends with the
+    // invite (or 30 days after redemption), so revoking it also revokes access.
+    if role.is_none() {
+        if let Some(telegram) = subject.strip_prefix("tg:").and_then(|value| value.parse::<i64>().ok()) {
+            let invited = all(&state,
+                "select 1 from mn_editor_invites
+                 where telegram_id=$1 and used_at is not null and revoked_at is null
+                   and expires_at > $2 and used_at + 30 * 86400 > $2 limit 1",
+                vec![json!(telegram), json!(now())]).await?;
+            if !invited.is_empty() {
+                role = Some("editor".to_string());
+            }
+        }
+    }
     Ok(http::ok(json!({"role": role})))
 }
 

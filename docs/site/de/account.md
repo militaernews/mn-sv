@@ -12,7 +12,7 @@ Für die Werkzeuge brauchst du ein Konto. Es gibt keine eigenen Passwörter: Du 
 
 1. Öffne [Anmelden](/login) oder ein Werkzeug. Ohne Anmeldung leitet dich die Seite automatisch dorthin.
 2. Wähle **Mit Telegram anmelden** oder **Mit Google anmelden**.
-3. In Telegram tippst du im Chat mit dem Bot auf **Start** und dann auf **Open MilitärNews**. Bei Google wählst du dein Konto. Danach kommst du zurück auf die Seite, die du öffnen wolltest.
+3. Tippe in Telegram im Chat mit dem Bot auf **Start** (oder sende `/start login`) und dann auf **In diesem Browser anmelden**, um diesen Browser anzumelden. Innerhalb von Telegram kannst du auch **Open MilitärNews** tippen. Bei Google wählst du dein Konto. Danach kommst du zurück auf die Seite, die du öffnen wolltest.
 
 Ein in Telegram bezahlter Pass gehört zu dem Telegram-Konto, das ihn bezahlt hat. Melde dich also mit Telegram an, um ihn zu nutzen. Geschenkcodes funktionieren mit beiden Wegen.
 

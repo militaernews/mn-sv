@@ -27,9 +27,12 @@ export async function GET({ url, cookies, request }) {
 	const redirectUri = process.env.GOOGLE_REDIRECT_URI;
 	if (!code || !clientId || !clientSecret || !redirectUri) loginError('google-config', next);
 
+	const tokenUrl = process.env.GOOGLE_TOKEN_URL || 'https://oauth2.googleapis.com/token';
+	const userinfoUrl =
+		process.env.GOOGLE_USERINFO_URL || 'https://openidconnect.googleapis.com/v1/userinfo';
 	let profile: Parameters<typeof googleIdentity>[0] = null;
 	try {
-		const response = await fetch('https://oauth2.googleapis.com/token', {
+		const response = await fetch(tokenUrl, {
 			method: 'POST',
 			headers: { 'content-type': 'application/x-www-form-urlencoded' },
 			body: new URLSearchParams({
@@ -43,7 +46,7 @@ export async function GET({ url, cookies, request }) {
 		});
 		if (response.ok) {
 			const tokens = await response.json();
-			const info = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+			const info = await fetch(userinfoUrl, {
 				headers: { authorization: `Bearer ${tokens.access_token}` }
 			});
 			if (info.ok) profile = await info.json();
