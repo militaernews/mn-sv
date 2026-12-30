@@ -1,0 +1,3 @@
+[submodule "litfass"]
+	path = litfass
+	url = https://github.com/militaernews/litfass.git

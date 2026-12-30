@@ -12,7 +12,7 @@ each source commit.
 | `brand/generator`                                                    | `militaernews/tools`    | 1       | 0                  |
 | `tg-nn/`                                                             | `militaernews/tg-nn`    | 90      | 0                  |
 | `frontend/src/lib/newsmix/` (integrated as native `/newsmix` routes) | `PXNX/mix-sv`           | 45      | 0                  |
-| `litfass/` (manager integrated as native `/litfass` routes)          | `militaernews/litfass`  | 40      | 0                  |
+| `litfass/` (git submodule; manager integrated as native `/litfass` routes) | `militaernews/litfass`  | 40      | 0                  |
 
 The Newsmix web app (`PXNX/mix-sv`) was first moved into `tg-nn/mix`, then `tg-nn` was moved into
 this repository, and its source now lives in `frontend/src/lib/newsmix/` (UI) and
@@ -20,9 +20,10 @@ this repository, and its source now lives in `frontend/src/lib/newsmix/` (UI) an
 All of those commits remain ancestors of `main`. The source repositories are archived.
 `tartaros` remains a separate app/bot.
 
-litfass (`militaernews/litfass`) keeps its packages, bot and feed server in `litfass/`. Its landing
-page and manager were ported to the site at `/litfass` (`frontend/src/routes/litfass/`), and its own
-site and Vercel config were removed.
+litfass (`militaernews/litfass`) is linked again as a git submodule at `litfass/` and keeps its
+packages, bot and feed server there, with `ptb-kit` pinned in `server/requirements.txt`. Its landing
+page and manager live in the site at `/litfass` (`frontend/src/routes/litfass/`), and its old site
+and Vercel config are gone.
 
 The imported `apps/viz`, `apps/geo` and `apps/chart` copies were later removed. viz, geo and chart are
 now plain pages of this site (`frontend/src/lib/viz/`, `geo/`, `chart/`); data comes from the backend
