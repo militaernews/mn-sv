@@ -4,7 +4,8 @@ import {
 	isPushEndpoint,
 	isPushSubscription,
 	limitResetRecipients,
-	pushWelcome
+	pushWelcome,
+	sendPush
 } from '#lib/server/push/push.js';
 
 const keys = { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) };
@@ -87,5 +88,74 @@ describe('push subscriptions', () => {
 		const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
 		expect(isPushSubscription({ endpoint, p256dh: '', auth: keys.auth })).toBe(false);
 		expect(isPushSubscription({ endpoint, p256dh: keys.p256dh, auth: 'x y' })).toBe(false);
+	});
+
+	test('sends VAPID-signed payloads and drops gone subscriptions', async () => {
+		const sent: unknown[] = [];
+		const fake = {
+			setVapidDetails: (...args: string[]) => sent.push(['vapid', ...args]),
+			sendNotification: async (subscription: unknown, body: string) =>
+				sent.push(['send', subscription, JSON.parse(body)])
+		};
+		const subscription = {
+			endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
+			p256dh: keys.p256dh,
+			auth: keys.auth,
+			plan: 'pro'
+		};
+		process.env.VAPID_PUBLIC_KEY = 'public';
+		process.env.VAPID_PRIVATE_KEY = 'private';
+		process.env.VAPID_SUBJECT = 'mailto:test@example.com';
+		expect(
+			await sendPush(
+				'telegram:1',
+				subscription,
+				{ title: 'T', body: 'B' },
+				{ webpush: fake as never }
+			)
+		).toBe(true);
+		expect(sent).toEqual([
+			['vapid', 'mailto:test@example.com', 'public', 'private'],
+			[
+				'send',
+				{ endpoint: subscription.endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } },
+				{ title: 'T', body: 'B', url: '/profile' }
+			]
+		]);
+
+		let removed: [string, string][] = [];
+		const gone = {
+			...fake,
+			sendNotification: async () => {
+				throw Object.assign(new Error('gone'), { statusCode: 410 });
+			}
+		};
+		expect(
+			await sendPush(
+				'telegram:1',
+				subscription,
+				{ title: 'T', body: 'B' },
+				{
+					webpush: gone as never,
+					removeSubscription: async (userId, endpoint) => void removed.push([userId, endpoint])
+				}
+			)
+		).toBe(false);
+		expect(removed).toEqual([['telegram:1', subscription.endpoint]]);
+
+		// Unsafe endpoints never reach web-push or delete anything.
+		removed = [];
+		expect(
+			await sendPush(
+				'telegram:1',
+				{ ...subscription, endpoint: 'https://evil.example/x' },
+				{ title: 'T', body: 'B' },
+				{
+					webpush: fake as never,
+					removeSubscription: async (userId, endpoint) => void removed.push([userId, endpoint])
+				}
+			)
+		).toBe(false);
+		expect(removed).toEqual([]);
 	});
 });

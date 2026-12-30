@@ -2,11 +2,11 @@
 import { deletePushSubscription, type PushSubscriptionRow } from '../data/dataApi.js';
 import { logError } from '#lib/server/core/errorLog.js';
 
-const publicKey = process.env.VAPID_PUBLIC_KEY ?? '';
-const privateKey = process.env.VAPID_PRIVATE_KEY ?? '';
-const subject = process.env.VAPID_SUBJECT || 'mailto:admin@example.com';
+const publicKey = () => process.env.VAPID_PUBLIC_KEY ?? '';
+const privateKey = () => process.env.VAPID_PRIVATE_KEY ?? '';
+const subject = () => process.env.VAPID_SUBJECT || 'mailto:admin@example.com';
 
-export const pushConfigured = Boolean(publicKey && privateKey);
+export const pushConfigured = Boolean(publicKey() && privateKey());
 
 type WebPush = typeof import('web-push');
 let loaded: WebPush | null = null;
@@ -98,16 +98,22 @@ export function limitResetRecipients(rows: PushSubscriptionRow[]): PushSubscript
 	return rows.filter((row) => row.plan === 'pro');
 }
 
+type PushDependencies = {
+	webpush?: WebPush | null;
+	removeSubscription?: (userId: string, endpoint: string) => Promise<void>;
+};
+
 export async function sendPush(
 	userId: string,
 	subscription: PushSubscriptionRow,
-	payload: PushPayload
+	payload: PushPayload,
+	dependencies: PushDependencies = {}
 ): Promise<boolean> {
 	if (!isPushEndpoint(subscription.endpoint)) return false;
-	const wp = await webpush();
+	const wp = dependencies.webpush === undefined ? await webpush() : dependencies.webpush;
 	if (!wp) return false;
 	try {
-		wp.setVapidDetails(subject, publicKey, privateKey);
+		wp.setVapidDetails(subject(), publicKey(), privateKey());
 		await wp.sendNotification(
 			{
 				endpoint: subscription.endpoint,
@@ -119,7 +125,8 @@ export async function sendPush(
 	} catch (err) {
 		const status = (err as { statusCode?: number }).statusCode;
 		if (status === 404 || status === 410) {
-			await deletePushSubscription(userId, subscription.endpoint).catch(() => undefined);
+			const remove = dependencies.removeSubscription ?? deletePushSubscription;
+			await remove(userId, subscription.endpoint).catch(() => undefined);
 		}
 		logError('Push delivery failed', status ?? err);
 		return false;
