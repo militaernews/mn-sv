@@ -13,22 +13,23 @@ the main site, and external tools such as `litfass`.
 
 ## 2. Colour tokens
 
-Dark theme is the default. These are the canonical values:
+Dark theme is the default. These are the canonical values (the tokens in `frontend/src/app.css`
+are the source of truth; the status colours are the same in both themes):
 
-| Token     | Dark      | Light     |
-| --------- | --------- | --------- |
-| Page      | `#06142a` | `#eef6fc` |
-| Surface   | `#0a1f3d` | `#dcecf8` |
-| Card      | `#0d2648` | `#ffffff` |
-| Border    | `#1c3a63` | `#c9d9ea` |
-| Text      | `#e6f6ff` | `#0b1d33` |
-| Muted     | `#9fb6c9` | `#4a5d73` |
-| Primary   | `#9be7ff` | `#0c3a6b` |
-| Accent    | `#2ec5ff` | `#0a7fbf` |
-| On accent | `#06142a` | `#ffffff` |
-| Success   | `#4ade80` | `#0a7f5b` |
-| Warning   | `#facc15` | `#8a5a00` |
-| Danger    | `#ff7a6b` | `#b42318` |
+| Token       | CSS variable     | Dark      | Light     |
+| ----------- | ---------------- | --------- | --------- |
+| Page        | `--bg`           | `#06142a` | `#eef5fb` |
+| Surface     | `--bg-2`         | `#0a1f3d` | `#dfeaf5` |
+| Card        | `--card`         | `#0d2648` | `#ffffff` |
+| Border      | `--line`         | `#1c3a63` | `#c9d9ea` |
+| Text        | `--ink`          | `#e6f6ff` | `#0b1d33` |
+| Muted       | `--muted`        | `#9fb6c9` | `#4a5d73` |
+| Strong      | `--strong`       | `#9be7ff` | `#0c3a6b` |
+| Accent      | `--accent`       | `#2ec5ff` | `#0974ad` |
+| On accent   | `--accent-ink`   | `#04152b` | `#ffffff` |
+| Success     | `--color-success`| `#277f59` | `#277f59` |
+| Warning     | `--color-warning`| `#96690f` | `#96690f` |
+| Danger      | `--color-error`  | `#d2544a` | `#d2544a` |
 
 Use daisyUI variables (`--color-base-100`, `--color-primary`, …) in Svelte apps so themes
 switch cleanly. Never hardcode a single theme's colour in a component.
