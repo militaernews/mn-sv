@@ -65,6 +65,18 @@ describe('denials', () => {
 			location: '/login?next=%2Fviz'
 		});
 		expect(denialFor('/admin', 'admin', false)).toMatchObject({ kind: 'login' });
+		// Suggestion links carry their fields in the query; the login return keeps them.
+		const suggestion = denialFor(
+			'/newsmix/channel/new?channelId=1&channelName=Example',
+			'apps',
+			false
+		);
+		expect(suggestion.kind).toBe('login');
+		if (suggestion.kind === 'login') {
+			expect(new URL(suggestion.location, 'https://site.example').searchParams.get('next')).toBe(
+				'/newsmix/channel/new?channelId=1&channelName=Example'
+			);
+		}
 	});
 
 	test('signed-in users without a plan go to pricing', () => {

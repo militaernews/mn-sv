@@ -75,9 +75,64 @@ pub enum Cleaned {
     Rejected(Reject),
 }
 
+/// Candidates of one promo pattern: the whole unescaped literal first, then
+/// `|`-separated alternatives (`\|` stays a literal pipe), with markup removed.
+fn pattern_candidates(pattern: &str) -> Vec<String> {
+    let stripped = HTML_TAG.replace_all(pattern, "").trim().to_string();
+    if stripped.is_empty() {
+        return Vec::new();
+    }
+    let mut alternatives: Vec<String> = Vec::new();
+    let mut current = String::new();
+    let mut chars = stripped.chars();
+    while let Some(ch) = chars.next() {
+        if ch == '\\' {
+            if let Some('|') = chars.clone().next() {
+                current.push('|');
+                chars.next();
+            } else {
+                current.push(ch);
+            }
+        } else if ch == '|' {
+            let part = current.trim().to_lowercase();
+            if !part.is_empty() {
+                alternatives.push(part);
+            }
+            current.clear();
+        } else {
+            current.push(ch);
+        }
+    }
+    let last = current.trim().to_lowercase();
+    if !last.is_empty() {
+        alternatives.push(last);
+    }
+    let mut whole = String::new();
+    let mut whole_chars = stripped.chars();
+    while let Some(ch) = whole_chars.next() {
+        if ch == '\\' && whole_chars.clone().next() == Some('|') {
+            whole.push('|');
+            whole_chars.next();
+        } else {
+            whole.push(ch);
+        }
+    }
+    let mut out: Vec<String> = Vec::new();
+    let whole = whole.trim().to_lowercase();
+    if !whole.is_empty() {
+        out.push(whole);
+    }
+    for part in alternatives {
+        if !out.contains(&part) {
+            out.push(part);
+        }
+    }
+    out
+}
+
 /// Clean one post text. `patterns` are the source channel's promo patterns
-/// (plain text, tags are ignored), `username` the source's handle, `limit` the
-/// minimum length (captions may need less than plain texts).
+/// (plain text or `a|b` alternatives, tags are ignored), `username` the
+/// source's handle, `limit` the minimum length (captions may need less).
 pub fn clean(text: &str, patterns: &[String], username: Option<&str>, limit: usize) -> Cleaned {
     let lowered = text.to_lowercase();
     if BLACKLIST.iter().any(|word| lowered.contains(&word.to_lowercase())) {
@@ -90,16 +145,15 @@ pub fn clean(text: &str, patterns: &[String], username: Option<&str>, limit: usi
     let mut out = HTML_TAG.replace_all(text, "").trim_end().to_string();
 
     if !patterns.is_empty() {
-        let plain: Vec<String> = patterns
+        let candidates: Vec<String> = patterns
             .iter()
-            .map(|pattern| HTML_TAG.replace_all(pattern, "").trim().to_lowercase())
-            .filter(|pattern| !pattern.is_empty())
+            .flat_map(|pattern| pattern_candidates(pattern))
             .collect();
         let haystack = out.to_lowercase();
-        if !plain.is_empty() && !plain.iter().any(|pattern| haystack.contains(pattern)) {
+        if !candidates.is_empty() && !candidates.iter().any(|pattern| haystack.contains(pattern)) {
             return Cleaned::Rejected(Reject::NoPatternMatch);
         }
-        for pattern in &plain {
+        for pattern in &candidates {
             let re = cached_regex(format!("(?i){}", regex::escape(pattern)));
             out = re.replace_all(&out, "").into_owned();
         }
@@ -183,6 +237,21 @@ mod tests {
         );
         // An empty pattern never rejects a text.
         assert!(matches!(clean("Just the news", &[String::new()], None, 3), Cleaned::Text(_)));
+    }
+
+    #[test]
+    fn pipe_patterns_match_either_alternative_and_keep_escaped_pipes() {
+        let patterns = vec!["Alpha|Beta".to_string()];
+        assert_eq!(clean("Alpha report from the front", &patterns, None, 3), Cleaned::Text(" report from the front".into()));
+        assert_eq!(clean("Beta report from the front", &patterns, None, 3), Cleaned::Text(" report from the front".into()));
+        assert_eq!(clean("Just the news", &patterns, None, 3), Cleaned::Rejected(Reject::NoPatternMatch));
+        // A literal `\|` still matches a real pipe in the text.
+        let literal = vec!["Alpha\\|Beta".to_string()];
+        assert!(matches!(clean("Alpha|Beta report here", &literal, None, 3), Cleaned::Text(_)));
+        assert_eq!(clean("Alpha report here", &literal, None, 3), Cleaned::Rejected(Reject::NoPatternMatch));
+        // Whole-literal match is kept, and markup inside an alternative is ignored.
+        let markup = vec!["<b>Alpha</b> | <i>Beta</i>".to_string()];
+        assert!(matches!(clean("Alpha report here", &markup, None, 3), Cleaned::Text(_)));
     }
 
     #[test]

@@ -477,7 +477,7 @@
 	"nmAvatarRemove": "Remove",
 	"nmAvatarHint": "PNG or JPG up to 5 MB. It is shown as a small round picture.",
 	"nmAvatarPublic": "Public channels use their Telegram picture automatically.",
-	"nmBloatsHint": "Adverts and footers that come with its posts, written the way they stand there. Capitals make no difference.",
+	"nmBloatsHint": "Adverts and footers that come with its posts, written the way they stand there. Capitals make no difference. Use | between alternatives to cut either; \\| finds a literal |.",
 	"nmBloatsPlaceholder": "Subscribe to our channel",
 	"nmBloatsAdd": "Add",
 	"nmBloatsEmpty": "Nothing is cut yet.",

@@ -477,7 +477,7 @@
 	"nmAvatarRemove": "Entfernen",
 	"nmAvatarHint": "PNG oder JPG bis 5 MB. Es wird als kleines rundes Bild gezeigt.",
 	"nmAvatarPublic": "Öffentliche Kanäle nutzen automatisch ihr Telegram-Bild.",
-	"nmBloatsHint": "Werbung und Fußzeilen, die an den Beiträgen hängen, so geschrieben, wie sie dort stehen. Groß- und Kleinschreibung ist egal.",
+	"nmBloatsHint": "Werbung und Fußzeilen, die an den Beiträgen hängen, so geschrieben, wie sie dort stehen. Groß- und Kleinschreibung ist egal. Zwischen Alternativen trennt |, ein \\| findet ein wörtliches |.",
 	"nmBloatsPlaceholder": "Abonniere unseren Kanal",
 	"nmBloatsAdd": "Hinzufügen",
 	"nmBloatsEmpty": "Noch wird nichts entfernt.",

@@ -92,12 +92,29 @@ describe('texts cut from posts', () => {
 	});
 
 	test('takes the texts literally and ignores markup in them', () => {
-		expect(cut('Join us | t.me/x (now)', 'Join us|now')).toEqual(['Join us | t.me/x (now)', false]);
+		expect(cut('Join us | t.me/x (now)', 'Join us\\|now')).toEqual([
+			'Join us | t.me/x (now)',
+			false
+		]);
 		expect(cut('Follow (now)', '(now)')).toEqual(['Follow [(now)]', true]);
 		expect(cut('Subscribe to Example', 'Subscribe to <b>Example</b>')).toEqual([
 			'[Subscribe to Example]',
 			true
 		]);
+	});
+
+	test('cuts either alternative of a pipe pattern and keeps escaped pipes literal', () => {
+		expect(cut('Alpha report from the front', 'Alpha|Beta')).toEqual([
+			'[Alpha] report from the front',
+			true
+		]);
+		expect(cut('Beta report from the front', 'Alpha|Beta')).toEqual([
+			'[Beta] report from the front',
+			true
+		]);
+		expect(cut('Other report', 'Alpha|Beta')).toEqual(['Other report', false]);
+		expect(cut('Alpha|Beta report', 'Alpha\\|Beta')).toEqual(['[Alpha|Beta] report', true]);
+		expect(cut('Alpha report', 'Alpha\\|Beta')).toEqual(['Alpha report', false]);
 	});
 
 	test('a post without any of them is not passed on', () => {

@@ -92,6 +92,20 @@ pub fn is_flag(value: &str) -> bool {
     chars.len() == 2 && chars.iter().all(|&c| is_regional(c))
 }
 
+/// The flag emoji for a two-letter ISO code, for queries that must also match
+/// rows still stored as flags.
+pub fn flag_for_code(code: &str) -> Option<String> {
+    let trimmed = code.trim();
+    if !is_code(trimmed) {
+        return None;
+    }
+    let mut flag = String::new();
+    for ch in trimmed.to_uppercase().chars() {
+        flag.push(char::from_u32(REGIONAL_A + (ch as u32 - 'A' as u32))?);
+    }
+    Some(flag)
+}
+
 /// Sources per country (ISO code), most first (ties by code), from
 /// `(bias, sources)` groups: a source filed under two countries counts once for
 /// each. Rows without a country key stay under the empty string.
@@ -140,6 +154,8 @@ mod tests {
         assert!(is_country("UA"));
         assert!(!is_country("🇸🇩🇷🇺"));
         assert!(!is_country("pro-Kremlin"));
+        assert_eq!(flag_for_code("ua").as_deref(), Some("🇺🇦"));
+        assert_eq!(flag_for_code("pro-Kremlin"), None);
     }
 
     #[test]

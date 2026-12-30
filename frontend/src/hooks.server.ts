@@ -80,11 +80,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const rule = ruleFor(path);
 	if (rule?.right && !viewer.rights.has(rule.right)) {
-		const denial = denialFor(path, rule.right, viewer.signedIn);
+		// Keep the query too: suggestions carry channelId/channelName in the address.
+		const address = `${path}${event.url.search}`;
+		const denial = denialFor(address, rule.right, viewer.signedIn);
 		if (denial.kind === 'status') error(denial.status, denial.message);
 		if (denial.kind === 'pricing') {
 			// Login flows read this to return to the app after a purchase.
-			event.cookies.set('mn-next', path, {
+			event.cookies.set('mn-next', address, {
 				path: '/',
 				httpOnly: true,
 				sameSite: 'lax',

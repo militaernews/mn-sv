@@ -18,6 +18,7 @@ use mn_core::http;
 type Params = HashMap<String, String>;
 
 const SOURCE_FIELDS: &str = "s.channel_id AS \"channelId\", s.channel_name AS \"channelName\", \
+    s.destination, s.api_id AS \"apiId\", \
     s.display_name AS \"displayName\", s.username, s.bias, s.language, s.invite, s.avatar AS \"avatarFileId\", \
     s.description, s.rating, s.is_active AS \"isActive\", s.is_spread AS \"isSpread\", \
     s.reliability, s.reliability_note AS \"reliabilityNote\", s.reliability_at AS \"reliabilityAt\", \
@@ -247,6 +248,69 @@ fn is_footer(line: &str) -> bool {
     FOOTER_WORDS.iter().any(|word| lower.contains(word))
 }
 
+fn strip_tags(text: &str) -> String {
+    let mut out = String::new();
+    let mut in_tag = false;
+    for ch in text.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => {
+                in_tag = false;
+                out.push(' ');
+            }
+            _ if !in_tag => out.push(ch),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Match candidates of one promo pattern: the whole literal first, then any
+/// unescaped `|` alternatives (`\|` is a literal pipe). Markup is dropped.
+fn pattern_candidates(pattern: &str) -> Vec<String> {
+    let stripped = strip_tags(pattern);
+    let stripped = stripped.trim();
+    if stripped.is_empty() {
+        return Vec::new();
+    }
+    let mut alternatives: Vec<String> = Vec::new();
+    let mut current = String::new();
+    let mut chars = stripped.chars();
+    while let Some(ch) = chars.next() {
+        if ch == '\\' {
+            if chars.clone().next() == Some('|') {
+                current.push('|');
+                chars.next();
+            } else {
+                current.push(ch);
+            }
+        } else if ch == '|' {
+            let part = current.trim().to_lowercase();
+            if !part.is_empty() {
+                alternatives.push(part);
+            }
+            current.clear();
+        } else {
+            current.push(ch);
+        }
+    }
+    let last = current.trim().to_lowercase();
+    if !last.is_empty() {
+        alternatives.push(last);
+    }
+    let whole = stripped.replace("\\|", "|").trim().to_lowercase();
+    let mut out: Vec<String> = Vec::new();
+    if !whole.is_empty() {
+        out.push(whole);
+    }
+    for part in alternatives {
+        if !out.contains(&part) {
+            out.push(part);
+        }
+    }
+    out
+}
+
 /// Case-insensitive removal of `needle` from `text`. Byte offsets of the
 /// lowercased copy only line up when case mapping kept the length, so a
 /// pattern is skipped for the remainder on unusual scripts.
@@ -282,7 +346,9 @@ fn remove_ci(text: &str, needle: &str) -> String {
 pub fn meaningful_text(text: &str, bloats: &[String]) -> String {
     let mut cleaned = text.to_string();
     for pattern in bloats {
-        cleaned = remove_ci(&cleaned, pattern);
+        for needle in pattern_candidates(pattern) {
+            cleaned = remove_ci(&cleaned, &needle);
+        }
     }
     cleaned
         .lines()
@@ -417,19 +483,24 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
                 params.push(json!(format!("%{name}%")));
             }
             if let Some(bias) = one(&query, "bias") {
-                // One country matches every source filed under it, also among several
-                // countries. Flags are read pair by pair from the start, so the
-                // symbols of two neighbouring flags never match a third one.
-                if crate::bias::is_flag(bias) {
-                    clauses.push(format!("s.bias ~ ('^(..)*' || ${})", params.len() + 1));
-                    params.push(json!(bias.trim()));
-                } else if crate::bias::is_country(bias) {
-                    // A stored ISO code, alone or among others ("UA RU").
-                    clauses.push(format!("upper(s.bias) ~ ${}", params.len() + 1));
-                    params.push(json!(format!(
-                        "(^|[^A-Z]){}([^A-Z]|$)",
-                        bias.trim().to_uppercase()
-                    )));
+                // One country matches every source filed under it, whether stored as a
+                // flag or as an ISO code, also among several countries. Flags are read
+                // pair by pair from the start, so neighbouring flags never match a third.
+                if crate::bias::is_country(bias) {
+                    let codes = crate::bias::codes(bias);
+                    if let Some(code) = codes.into_iter().next().filter(|code| crate::bias::is_country(code)) {
+                        let iso_re = format!("(^|[^A-Z]){}([^A-Z]|$)", code.to_uppercase());
+                        clauses.push(format!(
+                            "(upper(s.bias) ~ ${n} OR s.bias ~ ('^(..)*' || ${flag}))",
+                            n = params.len() + 1,
+                            flag = params.len() + 2
+                        ));
+                        params.push(json!(iso_re));
+                        params.push(json!(crate::bias::flag_for_code(&code).unwrap_or_default()));
+                    } else {
+                        clauses.push(format!("s.bias = ${}", params.len() + 1));
+                        params.push(json!(bias));
+                    }
                 } else {
                     clauses.push(format!("s.bias = ${}", params.len() + 1));
                     params.push(json!(bias));
@@ -915,6 +986,17 @@ mod tests {
         // the lengths match, but the offsets of the lowercased copy do not.
         assert_eq!(remove_ci("İẞ", "ß"), "İẞ");
         assert_eq!(remove_ci("Promo text PROMO", "promo"), " text ");
+    }
+
+    #[test]
+    fn meaningful_text_drops_pipe_alternatives_too() {
+        let bloats = vec!["Alpha|Beta".to_string(), "Gamma\\|Delta".to_string(), "<b>Epsilon</b>".to_string()];
+        let got = meaningful_text("Alpha report\nBeta note\nGamma|Delta literal\nEpsilon advert\nOther text", &bloats);
+        assert!(!got.contains("Alpha"));
+        assert!(!got.contains("Beta"));
+        assert!(!got.contains("Gamma|Delta"));
+        assert!(!got.contains("Epsilon"));
+        assert!(got.contains("Other text"));
     }
 
     #[test]
