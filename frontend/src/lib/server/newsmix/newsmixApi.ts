@@ -301,13 +301,6 @@ export async function listDestinations(): Promise<
 	);
 }
 
-export async function getAccount(
-	id: number
-): Promise<{ accountId: number; apiId: number; name: string } | null> {
-	const result = await call<{ account: Row | null }>('GET', '/newsmix/account', { id });
-	return result.account ? camel(result.account) : null;
-}
-
 export async function getBloats(channelId: number): Promise<string[]> {
 	return (await call<{ patterns: string[] }>('GET', '/newsmix/bloats', { channelId })).patterns;
 }

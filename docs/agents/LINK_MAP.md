@@ -340,7 +340,6 @@ flowchart LR
 	n_usage["/usage"]
 	n_usage_reset["/usage/reset"]
 	n_lib_server_newsmix_newsmixApi_ts["lib/server/newsmix/newsmixApi.ts"]
-	n_newsmix_account["/newsmix/account"]
 	n_newsmix_bloats["/newsmix/bloats"]
 	n_newsmix_destinations["/newsmix/destinations"]
 	n_newsmix_engagement["/newsmix/engagement"]
@@ -1182,7 +1181,6 @@ Every source with its outgoing links, most frequent first.
 
 | Target                      | Times |
 | --------------------------- | ----: |
-| `/newsmix/account`          |     1 |
 | `/newsmix/bloats`           |     1 |
 | `/newsmix/destinations`     |     1 |
 | `/newsmix/engagement`       |     1 |

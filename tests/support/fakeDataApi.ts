@@ -707,8 +707,6 @@ function account(url: URL, request: Request): Response | undefined {
 			return Response.json({ used: 0, exported: 0, usedAt: [] });
 		case '/referrals':
 			return Response.json({ invited: 0, converted: 0 });
-		case '/newsmix/account':
-			return Response.json({ account: null });
 		case '/newsmix/collections':
 			// The index of the picture search, and an older one that nothing uses any more.
 			return Response.json({

@@ -747,11 +747,6 @@ async fn route(path: String, query: Params, state: Arc<AppState>) -> ApiResult<R
             let rows = all(&state, "select channel_id AS \"channelId\", name, group_id AS \"groupId\", footer from destinations", vec![]).await?;
             Ok(http::ok(json!({"destinations": rows_json(&rows)})))
         }
-        "/newsmix/account" => {
-            let id = one(&query, "id").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
-            let rows = all(&state, "select account_id AS \"accountId\", api_id AS \"apiId\", name from accounts where account_id=$1", vec![json!(id)]).await?;
-            Ok(http::ok(json!({"account": rows.first().map(dbutil::row_to_json)})))
-        }
         "/newsmix/bloats" => {
             let id = one(&query, "channelId").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
             let rows = all(&state, "select pattern from bloats where channel_id=$1 order by pattern", vec![json!(id)]).await?;
