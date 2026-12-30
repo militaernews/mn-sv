@@ -74,6 +74,12 @@ describe('levels', () => {
 	});
 });
 
+test('plans are 30-day passes and Max costs more than Pro', () => {
+	expect(PLANS.pro.days).toBe(30);
+	expect(PLANS.max.days).toBe(30);
+	expect(PLANS.pro.stars).toBeLessThan(PLANS.max.stars);
+});
+
 test('starsPerDay divides the price by the length of the pass', () => {
 	expect(starsPerDay('max')).toBe(PLANS.max.stars / PLANS.max.days);
 	expect(starsPerDay('pro')).toBeCloseTo(6.67, 2);

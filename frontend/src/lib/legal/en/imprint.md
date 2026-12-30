@@ -18,7 +18,7 @@ TODO: name and address of the person responsible for the content
 
 ## Hosting
 
-TODO: hosting provider and server location
+Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA
 
 ## Consumer dispute resolution
 

@@ -239,8 +239,9 @@ export function grantFor(identity: UserIdentity, roles: IdentityRoleRow[]): Iden
 export const builtInRole = (identity: UserIdentity) =>
 	identity.subject ? fallbackRole(identity.subject) : null;
 
-/** Until when a redeemed invite makes this Telegram account an editor. Such access is stored
- * nowhere else: the browser that redeemed the invite holds it. */
+/** Until when a redeemed invite makes this Telegram account an editor. The role comes from the
+ * active redeemed invite on the data API, so it follows the account across devices and ends when
+ * the invite is revoked or expires. */
 export function invitedUntil(
 	invites: readonly EditorInvite[],
 	telegramId: number | null,

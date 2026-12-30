@@ -18,7 +18,7 @@ TODO: Name und Anschrift der verantwortlichen Person
 
 ## Hosting
 
-TODO: Hosting-Anbieter und Standort der Server
+Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA
 
 ## Streitbeilegung
 

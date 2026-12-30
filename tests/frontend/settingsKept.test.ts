@@ -171,7 +171,7 @@ describe('what this browser keeps', () => {
 			for (const pattern of patterns)
 				for (const [, key] of source.matchAll(pattern)) found.add(key);
 		}
-		// Written by nothing any more, see lib/entitlement.ts; settings list it as an old entry.
+		// Written by nothing any more; settings list it as an old entry.
 		found.delete('mn-plan');
 		// A new entry? Add it to RULES in lib/settings/kept.ts, so readers can see and clear it.
 		expect([...found].filter((key) => !known.has(key))).toEqual([]);

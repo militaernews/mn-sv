@@ -4,9 +4,9 @@ Consumers have a right of withdrawal subject to the following provisions. A cons
 person who concludes a contract for purposes predominantly unrelated to their commercial or
 self-employed professional activity.
 
-All tools currently offered can be used free of charge, and paid passes are bought with Telegram
-Stars. There is no payment to refund for free use; paid passes are subject to the withdrawal rights
-below and to their stated term.
+The basic tools are free of charge. Paid passes are bought with Telegram Stars; there is nothing
+to refund for free use, while paid passes are subject to the withdrawal right below and to their
+stated term.
 
 ## Withdrawal period
 
