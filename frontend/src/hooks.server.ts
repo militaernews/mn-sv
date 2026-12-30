@@ -1,18 +1,31 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
-import { readAccess } from '#lib/server/auth/access.js';
+import { readAccess, recordUsage, usageOf } from '#lib/server/auth/access.js';
 import { readSession } from '#lib/server/auth/auth.js';
-import { denialFor, routePath, ruleFor } from '#lib/server/auth/routes.js';
+import {
+	denialFor,
+	isApiPath,
+	meteredAppPath,
+	routePath,
+	ruleFor
+} from '#lib/server/auth/routes.js';
 import { resolveViewer } from '#lib/server/auth/viewer.js';
 import { rightsFor, type Viewer } from '#lib/rights.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { logError, withRequestId } from '#lib/server/core/errorLog.js';
 
-/** App opens are counted for telemetry. */
-const APPS = ['/geo', '/viz', '/chart', '/newsmix', '/socmed'];
 const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
+/** Remembers the app page this browser last opened, so a data refresh does not count twice. */
+const APP_OPEN_COOKIE = 'mn-app-open';
+
+function appOpenToken(key: string): string {
+	const sig = createHmac('sha256', process.env.TELEGRAM_BOT_TOKEN ?? '')
+		.update(key)
+		.digest('base64url');
+	return `${Buffer.from(key).toString('base64url')}.${sig}`;
+}
 
 /** Old Newsmix pages whose content now lives on the shared site; links to them still work. */
 const MOVED: Record<string, string> = {
@@ -96,15 +109,64 @@ export const handle: Handle = async ({ event, resolve }) => {
 		redirect(302, denial.location);
 	}
 
+	// Metered app pages: Pro accounts spend one of their rolling 24-hour uses.
+	// Max, editors and admins hold `unlimited` and never count. A data request for
+	// the same page the browser already has open (refresh/invalidation) is not a
+	// new open; a full page request always is. API endpoints are never counted.
+	const appPage =
+		event.request.method === 'GET' && Boolean(event.route?.id) && meteredAppPath(path);
+	const metered = viewer.signedIn && viewer.rights.has('apps') && !viewer.rights.has('unlimited');
+	const countedOpen = appPage && metered;
+	const openKey = countedOpen ? `${viewer.uid}|${path}` : '';
+	const openToken = countedOpen ? appOpenToken(openKey) : '';
+	const sameOpen =
+		countedOpen && event.isDataRequest && event.cookies.get(APP_OPEN_COOKIE) === openToken;
+	let allowed = true;
+	if (countedOpen && !sameOpen) {
+		try {
+			const usage = await usageOf({ uid: viewer.uid, plan: viewer.role });
+			if (!usage.unlimited && usage.used >= usage.limit) allowed = false;
+		} catch (err) {
+			// A quota lookup outage must not make the apps unreachable.
+			logError('[quota] usage lookup failed; allowing the app open', err);
+		}
+	}
+	if (!allowed) {
+		// Clear the remembered page so trying again after a use frees up counts normally.
+		event.cookies.delete(APP_OPEN_COOKIE, { path: '/' });
+		redirect(302, '/profile?limit=1');
+	}
+	if (countedOpen && !sameOpen) {
+		event.cookies.set(APP_OPEN_COOKIE, openToken, {
+			path: '/',
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: process.env.NODE_ENV === 'production',
+			maxAge: 60 * 60 * 24
+		});
+	} else if (
+		event.request.method === 'GET' &&
+		Boolean(event.route?.id) &&
+		!isApiPath(path) &&
+		!appPage &&
+		event.cookies.get(APP_OPEN_COOKIE)
+	) {
+		// Leaving the apps ends the open page, so returning later counts again.
+		event.cookies.delete(APP_OPEN_COOKIE, { path: '/' });
+	}
+
 	const response = await withRequestId(requestId, () => resolve(event));
 	response.headers.set('x-request-id', requestId);
-	// Count real page opens only: client navigations and hover preloads fetch
-	// `__data.json`, and the response never waits for telemetry.
-	if (
-		response.status < 400 &&
-		!event.isDataRequest &&
-		APPS.some((base) => path === base || path.startsWith(`${base}/`))
-	) {
+
+	if (countedOpen && !sameOpen && response.status >= 200 && response.status < 300) {
+		try {
+			await recordUsage(viewer);
+		} catch (err) {
+			logError('[quota] could not record the app open', err);
+		}
+	}
+	// One telemetry event per counted page open; the response never waits for it.
+	if (appPage && !sameOpen && response.status >= 200 && response.status < 300) {
 		void track(event.request, event.cookies, 'app_open', path).catch(() => {});
 	}
 	return response;

@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { denialFor, requiredRight, routePath, ruleFor } from '#lib/server/auth/routes.js';
+import {
+	denialFor,
+	meteredAppPath,
+	requiredRight,
+	routePath,
+	ruleFor
+} from '#lib/server/auth/routes.js';
 
 describe('route table', () => {
 	test('paths are decoded like the router does before rules are matched', () => {
@@ -49,6 +55,33 @@ describe('route table', () => {
 		expect(requiredRight('/api/admin/telemetry')).toBe('admin');
 		expect(requiredRight('/api/admin/editor-invites')).toBe('admin');
 		expect(requiredRight('/api/admin/stats')).toBeNull();
+	});
+
+	test('only paid app pages count as metered app opens', () => {
+		for (const path of [
+			'/geo',
+			'/geo/',
+			'/viz',
+			'/chart',
+			'/socmed',
+			'/socmed/twitter',
+			'/newsmix',
+			'/newsmix/channel/42'
+		])
+			expect(meteredAppPath(path), path).toBe(true);
+		for (const path of [
+			'/socmed/converters',
+			'/newsmix/stats',
+			'/newsmix/compare',
+			'/newsmix/api/channels',
+			'/viz/api/search/text',
+			'/viz/api/history/1',
+			'/api/geo/aircraft',
+			'/api/osint2/capture',
+			'/profile',
+			'/litfass'
+		])
+			expect(meteredAppPath(path), path).toBe(false);
 	});
 
 	test('public pages have no rule', () => {

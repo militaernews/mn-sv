@@ -55,7 +55,7 @@ export const load = async ({ url, cookies, locals }) => {
 	const [times, stats] = await Promise.all([
 		access && metered ? getUsage(access.uid).then((row) => row.used) : null,
 		visitorId ? referralStats(visitorId) : { invited: 0, converted: 0 },
-		// Record the visit even before a pass is activated (see /api/stars).
+		// Record the visit even before a pass is activated; storing the pass converts it.
 		hasRef && visitorId ? recordInvite(ref, visitorId) : undefined
 	]);
 
@@ -89,6 +89,7 @@ export const load = async ({ url, cookies, locals }) => {
 		plan: shownPlan,
 		exp: reward?.exp ?? access?.exp ?? 0,
 		paid: url.searchParams.has('paid'),
+		limitReached: url.searchParams.has('limit'),
 		reward,
 		daily: usage ? dailyLimit(usage, PRO_DAILY_LIMIT) : null,
 		canBrand: rightsFor(shownPlan).has('brand'),

@@ -129,6 +129,19 @@ const sessionCookie = (uid: number, username = 'tester') => {
 	return `mn-session=${body}.${signature}`;
 };
 
+const googleSessionCookie = (sub: string) => {
+	const body = Buffer.from(
+		JSON.stringify({
+			sub,
+			name: 'Google tester',
+			provider: 'google',
+			exp: Date.now() + 3_600_000
+		})
+	).toString('base64url');
+	const signature = createHmac('sha256', BOT_TOKEN).update(body).digest('base64url');
+	return `mn-session=${body}.${signature}`;
+};
+
 function signedInitData(uid: number) {
 	const params = new URLSearchParams({
 		auth_date: String(Math.floor(Date.now() / 1000)),
@@ -485,12 +498,6 @@ beforeAll(async () => {
 				referrals.set(Number(body.referrer), row);
 				return Response.json({ ok: true });
 			}
-			if (url.pathname === '/referral/convert' && req.method === 'POST') {
-				const row = referrals.get(Number(body.referrer)) ?? { invited: 0, converted: 0 };
-				row.converted++;
-				referrals.set(Number(body.referrer), row);
-				return Response.json({ ok: true });
-			}
 			if (url.pathname === '/gift/create' && req.method === 'POST') {
 				const existing = gifts.get(String(body.code));
 				gifts.set(String(body.code), {
@@ -785,6 +792,76 @@ describe('usage and quota', () => {
 		const result = await (await request('/api/usage', { method: 'POST' })).json();
 		expect(result).toMatchObject({ allowed: false, used: 0, limit: 0 });
 	});
+
+	test('opening a metered app spends a Pro use and denies once exhausted', async () => {
+		const uid = 515;
+		const headers = { cookie: cookie('pro', uid) };
+		const first = await request('/viz', { headers, redirect: 'manual' });
+		expect(first.status).toBe(200);
+		expect(usage.get(uid)).toHaveLength(1);
+		const second = await request('/chart', { headers, redirect: 'manual' });
+		expect(second.status).toBe(200);
+		expect(usage.get(uid)).toHaveLength(2);
+		const denied = await request('/geo', { headers, redirect: 'manual' });
+		expect(denied.status).toBe(302);
+		expect(denied.headers.get('location')).toBe('/profile?limit=1');
+		expect(usage.get(uid)).toHaveLength(2);
+		const profile = await (await request('/profile?limit=1', { headers })).text();
+		expect(profile).toContain('All 2 app opens in the last 24 hours are used.');
+	}, 30_000);
+
+	test('a data request for the same open app does not count twice', async () => {
+		const uid = 516;
+		const auth = cookie('pro', uid);
+		const page = await request('/viz', { headers: { cookie: auth } });
+		expect(page.status).toBe(200);
+		expect(usage.get(uid)).toHaveLength(1);
+		const raw = page.headers.get('set-cookie') ?? '';
+		const match = /mn-app-open=([^;]+)/.exec(raw);
+		expect(match).not.toBeNull();
+		const headers = { cookie: `${auth}; mn-app-open=${match![1]}` };
+		const refresh = await request('/viz/__data.json?x-sveltekit-invalidated=1', { headers });
+		expect(refresh.status).toBe(200);
+		expect(usage.get(uid)).toHaveLength(1);
+		const next = await request('/chart/__data.json?x-sveltekit-invalidated=1', { headers });
+		expect(next.status).toBe(200);
+		expect(usage.get(uid)).toHaveLength(2);
+		const blocked = await request('/geo/__data.json?x-sveltekit-invalidated=1', {
+			headers,
+			redirect: 'manual'
+		});
+		expect(blocked.status).toBe(200);
+		expect(await blocked.json()).toMatchObject({
+			type: 'redirect',
+			location: '/profile?limit=1'
+		});
+		expect(usage.get(uid)).toHaveLength(2);
+	}, 30_000);
+
+	test('public pages inside the apps do not consume quota', async () => {
+		const uid = 517;
+		const headers = { cookie: cookie('pro', uid) };
+		for (const route of ['/socmed/converters']) {
+			const response = await request(route, { headers, redirect: 'manual' });
+			expect(response.status).toBe(200);
+		}
+		expect(usage.get(uid) ?? []).toHaveLength(0);
+	}, 30_000);
+
+	test('Max, editor and admin opens are never counted or blocked', async () => {
+		for (const [plan, uid] of [
+			['max', 520],
+			['editor', 521],
+			['admin', 42]
+		] as const) {
+			const headers = { cookie: cookie(plan, uid) };
+			for (const route of ['/viz', '/chart', '/geo']) {
+				const response = await request(route, { headers, redirect: 'manual' });
+				expect(response.status).toBe(200);
+			}
+			expect(usage.get(uid) ?? []).toHaveLength(0);
+		}
+	}, 30_000);
 });
 
 describe('Telegram WebApp login', () => {
@@ -861,17 +938,6 @@ describe('Telegram WebApp login', () => {
 		});
 		expect(refused.status).toBe(400);
 		expect(refused.headers.get('set-cookie') ?? '').not.toContain('mn-access=');
-	});
-
-	test('a Telegram session is accepted as a Stars buyer', async () => {
-		const response = await json(
-			'/api/stars',
-			'POST',
-			{ action: 'activate', plan: 'pro' },
-			{ cookie: sessionCookie(777, 'tester') }
-		);
-		// Payment is not in the mocked bot updates, but identity must pass.
-		expect(response.status).toBe(402);
 	});
 
 	test('/auth/logout clears the session', async () => {
@@ -1083,7 +1149,7 @@ describe('admin console', () => {
 
 describe('telemetry', () => {
 	test('app opens and brand renders are recorded and visible to admins', async () => {
-		await request('/viz', { headers: { cookie: cookie('pro', 5) } });
+		await request('/viz', { headers: { cookie: cookie('pro', 508) } });
 		await json(
 			'/api/brand/render',
 			'POST',
@@ -1289,6 +1355,55 @@ describe('gift codes', () => {
 		);
 		expect(response.status).toBe(200);
 		expect(await response.json()).toMatchObject({ kind: 'reset' });
+	});
+
+	test('a Pro gift keeps Max running and adds its days', async () => {
+		await fetch(`${dataUrl}/gift/create`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ code: 'GIFT-MAX-7', kind: 'pro', days: 7 })
+		});
+		const response = await json(
+			'/api/gift',
+			'POST',
+			{ code: 'GIFT-MAX-7' },
+			{ cookie: cookie('max', 604) }
+		);
+		expect(response.status).toBe(200);
+		const body = await response.json();
+		expect(body).toMatchObject({ kind: 'pro', plan: 'max', days: 7 });
+		expect(body.exp).toBeGreaterThan(Date.now() + 7 * 86_400_000);
+	});
+
+	test('a Google account redeems a gift and the pass stays on the account', async () => {
+		await fetch(`${dataUrl}/gift/create`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ code: 'GIFT-GOOGLE', kind: 'pro', days: 3 })
+		});
+		const google = googleSessionCookie('google-gift-1');
+		const response = await json('/api/gift', 'POST', { code: 'GIFT-GOOGLE' }, { cookie: google });
+		expect(response.status).toBe(200);
+		const pair = /mn-access=[^;]+/.exec(response.headers.get('set-cookie') ?? '')?.[0];
+		expect(pair).toBeTruthy();
+		const me = await (
+			await request('/api/me', { headers: { cookie: `${google}; ${pair}` } })
+		).json();
+		expect(me.role).toBe('pro');
+		expect(me.rights).toContain('apps');
+		expect(me.expires).toBeGreaterThan(Date.now() + 2 * 86_400_000);
+	});
+
+	test('the gift page asks signed-out visitors to sign in and names the account', async () => {
+		const anonymous = await (await request('/gift/GIFT-PRO-7')).text();
+		expect(anonymous).toContain('Sign in here');
+		expect(anonymous).toContain('/login?next=%2Fgift%2FGIFT-PRO-7');
+		const signedIn = await (
+			await request('/gift/GIFT-PRO-7', { headers: { cookie: sessionCookie(605, 'giftpage') } })
+		).text();
+		expect(signedIn).toContain('It goes to');
+		expect(signedIn).toContain('giftpage');
+		expect(signedIn).toContain('Open the gift');
 	});
 
 	test('anonymous users cannot redeem', async () => {

@@ -80,6 +80,12 @@ export function isApiPath(path: string): boolean {
 	return path.includes('/api/');
 }
 
+/** Whether opening `path` is a metered app page: it needs the apps right and is
+ * not an API endpoint or one of the public pages inside the apps. */
+export function meteredAppPath(path: string): boolean {
+	return requiredRight(path) === 'apps' && !isApiPath(path);
+}
+
 export type Denial =
 	| { kind: 'login'; location: string }
 	| { kind: 'pricing'; location: string }

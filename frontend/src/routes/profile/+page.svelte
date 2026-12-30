@@ -3,6 +3,7 @@
 	import IconArrow from '~icons/lucide/arrow-right';
 	import IconCheck from '~icons/lucide/check';
 	import IconChevron from '~icons/lucide/chevron-right';
+	import IconLock from '~icons/lucide/lock';
 	import IconLogOut from '~icons/lucide/log-out';
 	import IconPalette from '~icons/lucide/palette';
 	import IconSettings from '~icons/lucide/settings';
@@ -121,6 +122,15 @@
 			</div>
 		{/if}
 
+		{#if data.limitReached && data.daily}
+			<div class="news limit" role="alert">
+				<IconLock class="size-6" aria-hidden="true" />
+				<p>{m.profileLimitReached({ limit: data.daily.limit })}</p>
+				<a href="/pricing">{m.profileSeePlans()}<IconArrow class="size-4.5" aria-hidden="true" /></a
+				>
+			</div>
+		{/if}
+
 		<div {@attach revealing({ y: 14, delay: 50 })}>
 			<PlanPane
 				plan={data.plan}
@@ -147,7 +157,7 @@
 				</div>
 			{/if}
 			<div class="column">
-				<GiftForm plan={data.plan} exp={data.exp} />
+				<GiftForm />
 				<!-- Only when the server can send them. -->
 				{#if data.vapidPublicKey}
 					<Notifications publicKey={data.vapidPublicKey} daily={data.plan === 'pro'} />
@@ -311,6 +321,13 @@
 	.news a:hover {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
+	}
+	.news.limit {
+		border-color: color-mix(in oklab, var(--color-error) 60%, var(--line));
+		background: color-mix(in oklab, var(--color-error) 9%, var(--card));
+	}
+	.news.limit > :global(svg) {
+		color: color-mix(in oklab, var(--color-error) 75%, var(--ink));
 	}
 
 	.columns {
