@@ -189,11 +189,15 @@
 	.bit {
 		flex: none;
 	}
-	.bit:last-of-type {
-		min-width: 0;
-		flex: 0 1 auto;
-		overflow: hidden;
-		text-overflow: ellipsis;
+	/* The last item that is actually shown takes the ellipsis. A hidden `.wide` item at the
+	   end of the line would otherwise win `:last-of-type` and leave the visible text clipped. */
+	@container (width < 34rem) {
+		.bit:not(.wide):not(:has(~ .bit:not(.wide))) {
+			min-width: 0;
+			flex: 0 1 auto;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
 	}
 	.bit + .bit::before {
 		content: '·';
@@ -276,6 +280,12 @@
 		}
 		.short {
 			display: none;
+		}
+		.bit:not(:has(~ .bit)) {
+			min-width: 0;
+			flex: 0 1 auto;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 		.figure {
 			display: grid;
