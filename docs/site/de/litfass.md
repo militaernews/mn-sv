@@ -7,7 +7,7 @@ icon: sparkles
 app: /litfass
 ---
 
-litfass zeigt Werbung für deine eigenen Kanäle, Projekte und Partner in Spielen, Mini Apps, Bots und Kanälen, die zum Inhalt passen. Dahinter steckt kein Werbenetzwerk und kein Tracking: Die Statistik besteht aus Tagessummen je Anzeige und Werbeplatz, ohne Cookies, IP-Adressen oder Nutzerprofile.
+litfass zeigt Werbung für deine eigenen Kanäle, Projekte und Partner in Spielen, Mini Apps, Bots und Kanälen, die zum Inhalt passen. Dahinter steckt kein Werbenetzwerk und kein Tracking: Die Statistik besteht aus Tagessummen je Anzeige, Werbeplatz und A/B-Variante, ohne Cookies, IP-Adressen oder Nutzerprofile.
 
 Du verwaltest alles unter [litfass](/litfass) hier auf der Seite oder in [@litfass_advertisement_bot](https://t.me/litfass_advertisement_bot).
 
@@ -18,7 +18,7 @@ Du verwaltest alles unter [litfass](/litfass) hier auf der Seite oder in [@litfa
 
 1. Öffne [litfass](/litfass) und tippe auf **Neue Anzeige**. Schreiben kannst du sie schon vor der Anmeldung: Der Entwurf bleibt in deinem Browser, bis du ihn speicherst.
 2. **Link**: die Seite oder der Kanal, zu dem die Anzeige führt (nur https), ein Emoji und auf Wunsch ein Video aus einem Telegram-Beitrag oder ein Kanal, dem man beitreten muss.
-3. **Texte**: Titel, Text und Button auf Englisch, auf Wunsch auch auf Deutsch und Ukrainisch.
+3. **Texte**: Titel, Text und Button auf Englisch, auf Wunsch auch auf Deutsch und Ukrainisch. Ein zweiter englischer Text lässt sich als A/B-Test ergänzen: Werbeplätze zeigen A und B an abwechselnden UTC-Tagen.
 4. **Aussehen**: Karte, Banner oder Poster und die Farben. Das Formular warnt dich, wenn ein Text auf seinem Hintergrund schwer zu lesen ist.
 5. **Wo und wann**: die Positionen (mit Belohnung, Banner, Chat), die Themen, der erste und der letzte Tag, wie oft die Anzeige erscheint und ob sie kostenlos oder bezahlt läuft.
 6. **Prüfen**: Sieh dir alles noch einmal an und speichere sie, eingeschaltet oder ausgeschaltet.
@@ -45,7 +45,7 @@ Ein **Werbeplatz** ist eine Stelle, an der Anzeigen erscheinen: eine Gruppe oder
 Sende dem Bot `/register` und kopiere die Feed-URL aus seiner Antwort. Installiere das Paket:
 
 ```sh
-bun add https://github.com/militaernews/litfass/releases/download/v0.3.1/militaernews-litfass-0.3.1.tgz
+bun add https://github.com/militaernews/litfass/releases/download/v0.3.2/militaernews-litfass-0.3.2.tgz
 ```
 
 Dann wählst du eine Anzeige und zeigst sie an. Aufrufe und Klicks werden automatisch gemeldet:
@@ -73,7 +73,7 @@ if (ad) {
 ### In deinem eigenen Telegram-Bot
 
 ```sh
-pip install "litfass[telegram] @ https://github.com/militaernews/litfass/releases/download/v0.3.1/litfass-0.3.1.tar.gz"
+pip install "litfass[telegram] @ https://github.com/militaernews/litfass/releases/download/v0.3.2/litfass-0.3.2.tar.gz"
 ```
 
 ```python
@@ -108,6 +108,7 @@ Eine höhere Werbe-Wertung heißt mehr Augen pro Beitrag. Die Wertungen stammen 
 - je ein Diagramm für Aufrufe, Klicks und Belohnungen, in dem du jeden einzelnen Tag ablesen kannst,
 - die Wochentage mit den meisten und den wenigsten Aufrufen,
 - deine Anzeigen und Werbeplätze im Vergleich nach Aufrufen, Klicks oder Klickrate,
+- den A/B-Vergleich beider Texte je Anzeige, die einen zweiten hat,
 - die Tageswerte als Tabelle.
 
 **CSV exportieren** lädt die Tageszahlen herunter.

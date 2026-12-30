@@ -7,7 +7,7 @@ icon: sparkles
 app: /litfass
 ---
 
-litfass shows adverts for your own channels, projects and partners in games, Mini Apps, bots and channels whose content fits. There is no ad network behind it and no tracking: the statistics are daily totals per advert and placement, without cookies, IP addresses or user profiles.
+litfass shows adverts for your own channels, projects and partners in games, Mini Apps, bots and channels whose content fits. There is no ad network behind it and no tracking: the statistics are daily totals per advert, placement and A/B variant, without cookies, IP addresses or user profiles.
 
 You manage everything on [litfass](/litfass) here on the site or in [@litfass_advertisement_bot](https://t.me/litfass_advertisement_bot).
 
@@ -18,7 +18,7 @@ You manage everything on [litfass](/litfass) here on the site or in [@litfass_ad
 
 1. Open [litfass](/litfass) and tap **New advert**. You can write it before you sign in: the draft stays in your browser until you save it.
 2. **Link**: the page or channel the advert leads to (https only), an emoji, and optionally a video from a Telegram post or a channel people have to join.
-3. **Texts**: title, text and button label in English, and optionally in German and Ukrainian.
+3. **Texts**: title, text and button label in English, and optionally in German and Ukrainian. A second English text can be added as an A/B test: placements show A and B on alternate UTC days.
 4. **Look**: card, banner or poster, and the colours. The form warns you when a text is hard to read on its background.
 5. **Where and when**: the positions (rewarded, banner, chat), the topics, the first and the last day, how often the advert shows, and whether it is free or paid.
 6. **Review**: check everything once more and save it, switched on or switched off.
@@ -45,7 +45,7 @@ A **placement** is a spot where adverts appear: a group or channel, a website or
 Send `/register` to the bot and copy the feed URL from its reply. Install the package:
 
 ```sh
-bun add https://github.com/militaernews/litfass/releases/download/v0.3.1/militaernews-litfass-0.3.1.tgz
+bun add https://github.com/militaernews/litfass/releases/download/v0.3.2/militaernews-litfass-0.3.2.tgz
 ```
 
 Then pick an advert and render it. Views and clicks are reported automatically:
@@ -73,7 +73,7 @@ if (ad) {
 ### In your own Telegram bot
 
 ```sh
-pip install "litfass[telegram] @ https://github.com/militaernews/litfass/releases/download/v0.3.1/litfass-0.3.1.tar.gz"
+pip install "litfass[telegram] @ https://github.com/militaernews/litfass/releases/download/v0.3.2/litfass-0.3.2.tar.gz"
 ```
 
 ```python
@@ -108,6 +108,7 @@ A higher advertiser score means more eyes per post. The scores come from public 
 - one chart each for views, clicks and rewards, in which you can read off every single day,
 - the weekdays with the most and the fewest views,
 - your adverts and placements compared by views, clicks or click rate,
+- the A/B comparison of both texts for each advert that has a second one,
 - the daily numbers as a table.
 
 **Export CSV** downloads the daily numbers.

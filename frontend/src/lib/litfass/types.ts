@@ -53,7 +53,7 @@ export interface Stats {
 	ctr: number;
 	previousCtr: number;
 	series: Array<{ day: string } & Events>;
-	ads: Array<{ id: string; title: string } & Result>;
+	ads: Array<{ id: string; title: string; variants?: Record<'a' | 'b', Result> } & Result>;
 	placements: Array<{ id: number; name: string } & Result>;
 }
 

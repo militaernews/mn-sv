@@ -102,6 +102,7 @@
 	});
 	const result = $derived(stats?.ads.find((row) => row.id === id));
 	const ahead = $derived(result && stats ? lead(result, stats.ctr) : null);
+	const variants = $derived(result?.variants);
 	const number = $derived(new Intl.NumberFormat(locale));
 	const percent = $derived(
 		new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
@@ -277,6 +278,37 @@
 									</dd>
 								</div>
 							</dl>
+							{#if variants}
+								<div class="variants">
+									<h3>{m.litfassAbCompare()}</h3>
+									<table>
+										<thead>
+											<tr>
+												<th scope="col"></th>
+												<th scope="col">A</th>
+												<th scope="col">B</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr>
+												<th scope="row">{m.litfassViewsSeries()}</th>
+												<td>{number.format(variants.a.views)}</td>
+												<td>{number.format(variants.b.views)}</td>
+											</tr>
+											<tr>
+												<th scope="row">{m.litfassClicksSeries()}</th>
+												<td>{number.format(variants.a.clicks)}</td>
+												<td>{number.format(variants.b.clicks)}</td>
+											</tr>
+											<tr>
+												<th scope="row">{m.litfassClickRate()}</th>
+												<td>{percent.format(variants.a.ctr / 100)}</td>
+												<td>{percent.format(variants.b.ctr / 100)}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							{/if}
 						{:else}
 							<p>{m.litfassNoResults({ days: String(DAYS) })}</p>
 						{/if}
@@ -440,6 +472,38 @@
 	}
 	.is-ahead {
 		color: var(--good);
+	}
+	.variants {
+		margin-top: 1rem;
+	}
+	.variants h3 {
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	.variants table {
+		margin-top: 0.35rem;
+		border-collapse: collapse;
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.variants th,
+	.variants td {
+		padding: 0.25rem 0.85rem 0.25rem 0;
+		text-align: end;
+	}
+	.variants th:first-child {
+		padding-left: 0;
+		text-align: start;
+		font-weight: 500;
+		color: var(--muted);
+	}
+	.variants thead th {
+		font-weight: 700;
+		color: var(--strong);
+	}
+	.variants tbody tr + tr {
+		border-top: 1px solid var(--line);
 	}
 	.jump {
 		display: flex;
