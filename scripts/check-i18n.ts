@@ -6,8 +6,9 @@
  *
  * A commit that references a missing key (like the Intel text removals during the
  * OSINT experiment) fails here before a build or deploy notices too late. */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 const languages = ['en', 'de', 'uk'] as const;
@@ -19,6 +20,32 @@ for (const language of languages) {
 }
 
 const errors: string[] = [];
+const paraglideConfig = join(root, 'project.inlang', 'paraglide.config.js');
+if (!existsSync(paraglideConfig)) {
+	errors.push(
+		'project.inlang/paraglide.config.js is missing; CLI and Vite must share the output mode'
+	);
+} else {
+	const config = (await import(pathToFileURL(paraglideConfig).href)).default as
+		{ outputStructure?: string; strategy?: string[] } | undefined;
+	if (config?.outputStructure !== 'locale-modules') {
+		errors.push(
+			'paraglide config must use outputStructure locale-modules (one file per language, not one per message)'
+		);
+	}
+	const expected = ['localStorage', 'preferredLanguage', 'baseLocale'];
+	if (JSON.stringify(config?.strategy) !== JSON.stringify(expected)) {
+		errors.push(
+			`paraglide config strategy must be ${JSON.stringify(expected)} like vite.config.ts`
+		);
+	}
+	const compiledMessages = join(root, 'frontend', 'src', 'lib', 'paraglide', 'messages');
+	if (existsSync(compiledMessages) && readdirSync(compiledMessages).length > 10) {
+		errors.push(
+			'paraglide compiled more than 10 message files; run bun run i18n:compile with locale-modules'
+		);
+	}
+}
 const enKeys = Object.keys(catalogs.en);
 const enSet = new Set(enKeys);
 for (const language of ['de', 'uk'] as const) {
