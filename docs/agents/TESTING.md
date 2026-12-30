@@ -31,6 +31,7 @@ bun run test:server         # server-layer tests
 bun run test:e2e            # e2e tests (spawns a dev server and a fake data API)
 bun run test                # all of the above tests
 bun run test:rust           # backend tests
+bun run test:db             # Postgres schema/migration tests in a temporary container
 bun run build               # production build
 bun run ci                  # everything, in the order CI uses
 ```
