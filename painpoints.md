@@ -391,3 +391,50 @@ The detailed struggles of the four implementation subagents whose commits were p
 - Litfass submodule move: `.gitmodules`, `litfass` gitlink, removal of tracked `litfass/*`, `.github/workflows/ci.yml`, moved release workflow, docs/HISTORY, root docs install URLs, `package.json`/pyproject/AGENTS/README in litfass repo.
 - Painpoint fixes: `backend/crates/{bot,core,data-api}` files, `frontend/src/{hooks.server.ts,lib/server/...,routes/...}`, legal texts, messages, `scripts/check-i18n.ts`, `package.json`, tests.
 - `painpoints.md` (this addendum).
+
+---
+
+# Pain points: third pass — deep audit of stalled verification and open findings (2026-12-30)
+
+## Scope and how the audit was done
+
+This pass re-checked every place where the previous deployment left verification unfinished or a subagent stopped at code reading: the full `svelte-check` timeout, the generated Paraglide files, the litfass release, the Postgres migration test, the push subscription plan, the admin payments reader, and the gaps recorded from the earlier research subagents.
+
+## Where the subagents stopped finding results
+
+- **Two of the three follow-up research subagents never returned a result.** The Newsmix/collector/data-api and Litfass/docs/ops research agents were launched in the previous pass but produced no report; their findings are therefore still only the earlier implementation agents' notes, not fresh verification. The payments/access subagent did report, but it was read-only and explicitly stopped at code-reading evidence, so its findings needed local implementation and tests.
+- **Full `svelte-check` stopped at the timeout every time.** It was never actually green in the previous pass: the CLI compiled Paraglide in `message-modules` mode (8,533 generated files) while the Vite plugin used its own mode, and the memory/time cost killed `svelte-check` at 240/300/420 s. The earlier `--diagnostic-sources js` workaround hid Svelte template/type errors; the first successful full run found one (`profile` load data inferred as `any`).
+- **The real Postgres migration test had never run against Postgres** in CI or the default Rust suite: without `TEST_DATABASE_URL` it silently skipped itself.
+- **Litfass source and published release were out of sync:** the submodule carried A/B, boost and eligibility fixes ahead of the published `v0.3.0` packages, and the docs install URLs still pointed at `0.3.0`.
+- **The admin payments reader stopped at Telegram `getUpdates`:** it queried the same update queue the bot long-polls, so it could conflict with the bot and it depended on a short-lived Telegram cache. The old `/api/stars` route that recorded `pass_purchase` events had already been removed, leaving the admin ledger without a reliable writer.
+- **Push subscription plans were frozen at subscribe time:** a user who later upgraded or downgraded kept the old `plan` in `mn_push_subscriptions`, so the daily Pro reminder could reach the wrong subscribers.
+- **Deliberately or manually left open:** A/B per-variant CTR is not stored (`src/index.ts` documents that the server keeps daily totals per advert and placement only; changing that is a schema/product decision); `ChannelRow` ellipsis was fixed in code but has no recorded browser screenshot at narrow widths; legal/imprint pages still need operator-supplied TODO details; real Telegram browser login, real push delivery and production deploys need live verification outside the local suite.
+
+## Implementation plan and fixes
+
+1. **Pin the Paraglide output mode for both CLI and Vite.** Added `project.inlang/paraglide.config.js` with `outputStructure: 'locale-modules'` and the same locale strategy as `vite.config.ts`; extended `scripts/check-i18n.ts` to require the shared config, strategy and at most 10 compiled message files. `i18n:compile` now emits 8 files instead of 8,533, and the full check runs in seconds.
+2. **Make the full check actually pass, including its real finding.** `bun run check` now completes green; it exposed `profile`'s untyped server load making `data.user.name` `any`, so the load is annotated with `PageServerLoad`. Remaining diagnostics are 52 pre-existing Svelte deprecation warnings.
+3. **Run the migration/payment schema against real Postgres deterministically.** Added a real migration test for `pending_edits.avatar` removing the old foreign key and storing the `''` (remove) state, fixed the schema test fixtures for the legacy tables and serialized schema tests. Added `scripts/test-db.ts` (`bun run test:db`) that starts an ephemeral Postgres container when `TEST_DATABASE_URL` is unset, runs the integration test and cleans up.
+4. **Publish the litfass submodule release.** Bumped litfass to `0.3.1`, pushed `v0.3.1`; the release and CI workflows succeeded. Updated the EN/DE docs install URLs and the `mn-sv` submodule pointer.
+5. **Sync push subscription plans.** Added data-API `POST /push/plan`, `syncPushPlan()` and calls from both `GET` and `POST /api/push`, using the resolved viewer role (so admin/editor passes count too), with a fake-API assertion that the stored plan updates.
+6. **Replace the Telegram `getUpdates` admin reader with a recorded ledger.** `pass_post` records a `pass_purchase` event when the bot stores a Stars pass (`source = "stars"`); the activation fallback uses `source = "activation"` so reopening it does not duplicate a purchase. Added `GET /payments` reading those events, switched `fetchRecentPayments()` to the data API, and added a server test plus an admin-stats E2E assertion.
+
+## Verification performed in this pass
+
+- `bun run check`: 0 errors, 52 warnings (pre-existing deprecations), ~9 s.
+- `bun run test:unit`: 1,158 frontend + 364 server + 14 litfass tests pass.
+- `bun run test:e2e`: 64 site + 88 flows tests pass.
+- `bun run test:db`: 3 migration/schema/binding tests pass against an ephemeral `postgres:17-alpine` container.
+- `cargo test --manifest-path backend/Cargo.toml --workspace`: all tests pass (0 failures).
+- `bun run fmt:check`, `bun run lint`, `bun run check:i18n`, `bun run check:submodule`: clean.
+- `bun run build` and `bun run verify:build`: pass.
+- Litfass `v0.3.1` release workflow: `completed success`.
+
+## Files changed in this pass
+
+- `project.inlang/paraglide.config.js`, `scripts/check-i18n.ts`, `frontend/src/routes/profile/+page.server.ts`.
+- `backend/crates/data-api/{src/main.rs,src/routes.rs,tests/database.rs}`, `scripts/test-db.ts`, `docs/agents/TESTING.md`, `package.json`.
+- `frontend/src/lib/server/{billing/subscriptions.ts,data/dataApi.ts}`, `frontend/src/routes/{api/push/+server.ts,stars/activate/+page.server.ts}`, `frontend/src/lib/changelog.ts`.
+- `tests/server/subscriptions.test.ts`, `tests/support/fakeDataApi.ts`, `tests/e2e/site.test.ts`.
+- `docs/site/{en,de}/litfass.md`, `litfass` gitlink.
+- `painpoints.md` (this addendum).
