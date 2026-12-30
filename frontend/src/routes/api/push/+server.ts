@@ -42,7 +42,7 @@ export async function POST({ cookies, request, url }) {
 		{ endpoint, p256dh, auth },
 		{
 			title: 'Notifications enabled',
-			body: 'You will hear about limit resets, expiring passes and new features.',
+			body: 'You will get the daily note for Pro when your app opens are free again.',
 			url: '/profile'
 		}
 	);

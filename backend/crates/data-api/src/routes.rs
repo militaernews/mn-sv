@@ -139,8 +139,12 @@ pub async fn referral_convert(State(state): State<Arc<AppState>>, Json(data): Js
 
 pub async fn reward_referral(State(state): State<Arc<AppState>>, Json(data): Json<Value>) -> ApiResult<Response> {
     let user = data.get("uid").and_then(Value::as_i64).unwrap_or(0);
+    if user <= 0 { return Ok(http::bad_request("missing uid")); }
     let count = execute(&state,
-        "insert into mn_rewards (uid, kind, granted_at) values ($1, 'referral10', $2) on conflict do nothing",
+        "insert into mn_rewards (uid, kind, granted_at)
+         select $1, 'referral10', $2
+         where (select count(*) from mn_referrals where referrer = $1 and converted) >= 10
+         on conflict do nothing",
         vec![json!(user), json!(now())]).await?;
     Ok(http::ok(json!({"granted": count > 0})))
 }
@@ -275,11 +279,13 @@ pub async fn pass_post(State(state): State<Arc<AppState>>, Json(data): Json<Valu
     execute(&state,
         "insert into mn_passes (uid, plan, exp, source, updated_at) values ($1,$2,$3,$4,$5)
          on conflict (uid) do update set
-           plan = case when excluded.exp > mn_passes.exp then excluded.plan else mn_passes.plan end,
+           plan = case when excluded.exp > mn_passes.exp and (excluded.plan = 'max' or mn_passes.plan = 'pro') then excluded.plan else mn_passes.plan end,
            exp = greatest(mn_passes.exp, excluded.exp),
            source = case when excluded.exp > mn_passes.exp then excluded.source else mn_passes.source end,
            updated_at = excluded.updated_at",
         vec![json!(uid), json!(plan), json!(exp), json!(source), json!(now)]).await?;
+    // A stored paid pass means this invited visitor converted.
+    execute(&state, "update mn_referrals set converted = true where invited = $1", vec![json!(uid)]).await?;
     Ok(http::ok(json!({"ok": true})))
 }
 

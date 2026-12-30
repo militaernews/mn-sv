@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use anyhow::Result;
-use mn_core::auth::{pass_expiry, sign_pass, Pass};
+use mn_core::auth::{pass_expiry, sign_pass, telegram_login_query, Pass};
 use mn_core::config::{list, var, var_or};
 use serde_json::{json, Value};
 
@@ -48,6 +48,23 @@ fn error_report(context: &str, error: &str) -> String {
         escape_html(&clip(context, 200)),
         escape_html(&clip(error, 3000)),
     )
+}
+
+fn login_keyboard(
+    site: &str,
+    user_id: i64,
+    first_name: Option<&str>,
+    username: Option<&str>,
+    token: &str,
+    auth_date: i64,
+) -> Value {
+    let site = site.trim_end_matches('/');
+    let query = telegram_login_query(user_id, first_name, username, token, auth_date);
+    let browser = format!("{site}/auth/telegram/callback?{query}");
+    json!({"inline_keyboard": [
+        [{"text": "🌐 Sign in in this browser", "url": browser}],
+        [{"text": "🔐 Open MilitärNews", "web_app": {"url": format!("{site}/auth/webapp")}}]
+    ]})
 }
 
 fn fwd_step(draft: Option<&str>, text: &str) -> FwdStep {
@@ -288,14 +305,14 @@ impl Bot {
             }
         }
         let name = from.get("first_name").and_then(Value::as_str).unwrap_or("");
+        let user_id = from.get("id").and_then(Value::as_i64).unwrap_or(chat);
+        let username = from.get("username").and_then(Value::as_str);
+        let keyboard = login_keyboard(&self.site, user_id, Some(name), username, &self.token, chrono::Utc::now().timestamp());
         if arg == "login" || arg == "webapp" {
             let greeting = if name.is_empty() { "Welcome back!".to_string() } else { format!("Welcome back, {name}!") };
-            return self.reply(chat, &format!("{greeting} Tap below to open MilitärNews -- inside Telegram you are signed in automatically."),
-                Some(self.webapp_button("🔐 Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await;
+            return self.reply(chat, &format!("{greeting} Sign in to MilitärNews in this browser, or open the app inside Telegram."), Some(keyboard)).await;
         }
-        self.reply(chat, &format!("MilitärNews\n\nI sign you in to {site}, redeem gift codes and handle Stars passes.\n\nTap below to open the app -- inside Telegram you are signed in automatically.",
-                site = self.site),
-            Some(self.webapp_button("Open MilitärNews", &format!("{}/auth/webapp", self.site)))).await
+        self.reply(chat, &format!("MilitärNews\n\nI sign you in to {site}, redeem gift codes and handle Stars passes.\n\nUse the browser button to sign in on this device, or open the app inside Telegram.", site = self.site), Some(keyboard)).await
     }
 
     async fn handle_update(&self, update: &Value) {
@@ -419,6 +436,25 @@ mod tests {
         // Clipping by bytes would split a multibyte character here.
         let report = error_report(&"ä".repeat(500), &"ü".repeat(4000));
         assert!(report.contains('…'));
+    }
+
+    #[test]
+    fn login_keyboard_offers_browser_and_app_sign_in() {
+        let keyboard = login_keyboard(
+            "https://site.example/",
+            42,
+            Some("Ada"),
+            Some("ada"),
+            "secret",
+            1_700_000_000,
+        );
+        let rows = keyboard["inline_keyboard"].as_array().expect("inline keyboard");
+        let browser = rows[0][0]["url"].as_str().expect("browser button URL");
+        assert!(browser.starts_with("https://site.example/auth/telegram/callback?"));
+        assert!(browser.contains("id=42"));
+        assert!(browser.contains("auth_date=1700000000"));
+        assert!(browser.contains("hash="));
+        assert_eq!(rows[1][0]["web_app"]["url"], "https://site.example/auth/webapp");
     }
 
     #[test]

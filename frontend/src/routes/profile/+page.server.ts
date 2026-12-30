@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import { readSession } from '#lib/server/auth/auth.js';
 import { PRO_DAILY_LIMIT, readAccess, setAccess } from '#lib/server/auth/access.js';
-import { claimReferralReward, getUsage } from '#lib/server/data/dataApi.js';
+import { claimReferralReward, getUsage, setPass } from '#lib/server/data/dataApi.js';
 import { dailyLimit } from '#lib/limits.js';
+import { mergePass } from '#lib/passMerge.js';
 import { rightsFor } from '#lib/rights.js';
 import { recordInvite, referralId, referralStats } from '#lib/server/billing/referrals.js';
 import { SITE_URL } from '#lib/site.js';
@@ -16,7 +17,9 @@ const REWARD_DAYS = 7;
 const NO_REWARD = ['admin', 'editor', 'max'];
 
 export const load = async ({ url, cookies, locals }) => {
-	const ref = Number(url.searchParams.get('ref') ?? 0);
+	const queryRef = Number(url.searchParams.get('ref') ?? 0);
+	const storedRef = Number(cookies.get('mn-ref') ?? 0);
+	const ref = Number.isFinite(queryRef) && queryRef > 0 ? queryRef : storedRef;
 	const hasRef = Number.isFinite(ref) && ref > 0;
 	if (hasRef) {
 		// Kept through the sign-in so a later Stars payment converts the invite.
@@ -61,9 +64,10 @@ export const load = async ({ url, cookies, locals }) => {
 	if (visitorId && eligible && stats.converted >= REWARD_GOAL) {
 		const granted = await claimReferralReward(visitorId).catch(() => false);
 		if (granted) {
-			const exp = Date.now() + REWARD_DAYS * 86_400_000;
-			setAccess(cookies, { uid: visitorId, plan: 'pro', exp });
-			reward = { exp };
+			const merged = mergePass(access, 'pro', REWARD_DAYS);
+			setAccess(cookies, { uid: visitorId, plan: merged.plan, exp: merged.exp });
+			await setPass(visitorId, merged.plan, merged.exp, 'reward').catch(() => undefined);
+			reward = { exp: merged.exp };
 		}
 	}
 

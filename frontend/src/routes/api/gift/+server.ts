@@ -1,21 +1,15 @@
 import { error, json } from '@sveltejs/kit';
 import { readAccess, setAccess } from '#lib/server/auth/access.js';
-import { verifyTelegram } from '#lib/server/auth/tg.js';
-import { GiftUnavailableError, redeemGift, resetUsage } from '#lib/server/data/dataApi.js';
+import { mergePass } from '#lib/passMerge.js';
+import { GiftUnavailableError, redeemGift, resetUsage, setPass } from '#lib/server/data/dataApi.js';
+import { referralId } from '#lib/server/billing/referrals.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { rateLimiter } from '#lib/server/core/rateLimit.js';
 
 export const prerender = false;
 const CODE = /^[A-Za-z0-9_-]{4,64}$/;
-const DAY = 86_400_000;
 /** Failed redemptions allowed per address and per account in 15 minutes. */
 const failures = rateLimiter(10, 15 * 60_000);
-
-/** The signed-in account's id, or the Telegram user inside the Mini App. */
-function identity(request: Request, viewer: App.Locals['viewer']): number | null {
-	if (viewer?.signedIn && viewer.uid) return viewer.uid;
-	return verifyTelegram(request.headers.get('x-telegram-init-data') ?? '');
-}
 
 function address(get: () => string): string {
 	try {
@@ -29,7 +23,9 @@ export async function POST({ request, cookies, locals, getClientAddress }) {
 	const body = (await request.json().catch(() => ({}))) as { code?: string };
 	const code = String(body.code ?? '');
 	if (!CODE.test(code)) throw error(400, 'Invalid gift code');
-	const uid = identity(request, locals.viewer);
+	const viewer = locals.viewer;
+	if (!viewer?.signedIn) throw error(401, 'Sign in to redeem a gift code');
+	const uid = viewer.uid || referralId(cookies);
 	if (!uid) throw error(401, 'Sign in to redeem a gift code');
 
 	// Codes are bearer secrets: slow down anyone trying to guess them.
@@ -53,9 +49,10 @@ export async function POST({ request, cookies, locals, getClientAddress }) {
 		return json({ kind: gift.kind, days: 0 });
 	}
 
-	const access = readAccess(cookies);
-	const exp = Math.max(Date.now(), access?.exp ?? 0) + gift.days * DAY;
-	setAccess(cookies, { uid, plan: gift.kind, exp });
+	const current = readAccess(cookies) ?? (viewer.pass as { plan: string; exp: number } | null);
+	const merged = mergePass(current, gift.kind, gift.days);
+	setAccess(cookies, { uid, plan: merged.plan, exp: merged.exp });
+	await setPass(uid, merged.plan, merged.exp, 'gift').catch(() => undefined);
 	void track(request, cookies, 'gift_redeem', gift.kind, { days: gift.days }).catch(() => {});
-	return json({ kind: gift.kind, days: gift.days, exp });
+	return json({ kind: gift.kind, days: gift.days, exp: merged.exp });
 }
