@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { isPushEndpoint, isPushSubscription } from '#lib/server/push/push.js';
+import {
+	LIMIT_RESET_PAYLOAD,
+	isPushEndpoint,
+	isPushSubscription,
+	limitResetRecipients,
+	pushWelcome
+} from '#lib/server/push/push.js';
 
 const keys = { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) };
 
@@ -31,6 +37,50 @@ describe('push subscriptions', () => {
 		]) {
 			expect(isPushEndpoint(endpoint)).toBe(false);
 		}
+	});
+
+	test('only Pro subscriptions get the daily limit reminder', () => {
+		const rows = [
+			{
+				endpoint: 'https://fcm.googleapis.com/fcm/send/a',
+				p256dh: keys.p256dh,
+				auth: keys.auth,
+				plan: 'pro'
+			},
+			{
+				endpoint: 'https://fcm.googleapis.com/fcm/send/b',
+				p256dh: keys.p256dh,
+				auth: keys.auth,
+				plan: 'max'
+			},
+			{
+				endpoint: 'https://fcm.googleapis.com/fcm/send/c',
+				p256dh: keys.p256dh,
+				auth: keys.auth,
+				plan: 'editor'
+			},
+			{
+				endpoint: 'https://fcm.googleapis.com/fcm/send/d',
+				p256dh: keys.p256dh,
+				auth: keys.auth,
+				plan: 'admin'
+			},
+			{
+				endpoint: 'https://fcm.googleapis.com/fcm/send/e',
+				p256dh: keys.p256dh,
+				auth: keys.auth,
+				plan: 'free'
+			}
+		];
+		expect(limitResetRecipients(rows).map((row) => row.plan)).toEqual(['pro']);
+		expect(LIMIT_RESET_PAYLOAD.title).toContain('Pro');
+		expect(LIMIT_RESET_PAYLOAD.body).toContain('24 hours');
+	});
+
+	test('the welcome notification promises only the daily Pro reminder', () => {
+		expect(pushWelcome('pro').body).toContain('daily reminder for Pro');
+		expect(pushWelcome('max').body).toContain('nothing to send for your plan');
+		expect(pushWelcome('admin').body).toContain('nothing to send for your plan');
 	});
 
 	test('refuse malformed keys', () => {

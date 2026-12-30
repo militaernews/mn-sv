@@ -71,6 +71,33 @@ export interface PushPayload {
 	url?: string;
 }
 
+/** The one push sent now: a confirmation when a browser turns notifications on. */
+export function pushWelcome(plan: string): PushPayload {
+	return plan === 'pro'
+		? {
+				title: 'Notifications enabled',
+				body: 'You will get the daily reminder for Pro about your daily limit.',
+				url: '/profile'
+			}
+		: {
+				title: 'Notifications enabled',
+				body: 'Notifications are on. So far the only message is the daily reminder for Pro; there is nothing to send for your plan.',
+				url: '/profile'
+			};
+}
+
+/** The only scheduled push: a daily note about the rolling Pro limit. */
+export const LIMIT_RESET_PAYLOAD: PushPayload = {
+	title: 'Pro daily limit reminder',
+	body: 'Each use frees up 24 hours after it was made. Your profile shows what is left.',
+	url: '/profile'
+};
+
+/** Only Pro subscriptions receive the daily limit reminder; Max, editors and admins are unlimited. */
+export function limitResetRecipients(rows: PushSubscriptionRow[]): PushSubscriptionRow[] {
+	return rows.filter((row) => row.plan === 'pro');
+}
+
 export async function sendPush(
 	userId: string,
 	subscription: PushSubscriptionRow,

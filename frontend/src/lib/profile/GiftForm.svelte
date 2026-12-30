@@ -4,7 +4,6 @@
 	import { goto, refreshAll } from '$app/navigation';
 	import IconCheck from '~icons/lucide/check';
 	import IconGift from '~icons/lucide/gift';
-	import IconInfo from '~icons/lucide/info';
 	import IconLoader from '~icons/lucide/loader-circle';
 	import IconWarning from '~icons/lucide/triangle-alert';
 	import { inviteInLink } from '#lib/arrival/invite.js';
@@ -15,13 +14,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { PRIMARY } from './buttons.js';
 	import Pane from './Pane.svelte';
-
-	/** The running pass and its end in milliseconds. */
-	let { plan, exp }: { plan: string; exp: number } = $props();
-	/** What a Pro gift would turn into Pro. */
-	const replaced = $derived(
-		{ max: m.planMax, editor: m.profileRoleEditor }[plan as 'max' | 'editor']
-	);
 
 	let field = $state<HTMLInputElement>();
 	let typed = $state('');
@@ -89,7 +81,7 @@
 						{:else}
 							<strong>
 								{m.giftGot({
-									plan: gift.kind === 'max' ? m.planMax() : m.planPro(),
+									plan: gift.plan === 'max' || gift.kind === 'max' ? m.planMax() : m.planPro(),
 									date: formatDate(gift.exp ?? 0)
 								})}
 							</strong>
@@ -104,11 +96,6 @@
 						<strong>{GIFT_PROBLEMS[problem].title()}</strong>
 						{GIFT_PROBLEMS[problem].help()}
 					</span>
-				</p>
-			{:else if replaced && typed.trim()}
-				<p class="answer is-hint">
-					<IconInfo class="size-5" aria-hidden="true" />
-					{m.giftReplaces({ plan: replaced(), date: formatDate(exp) })}
 				</p>
 			{/if}
 		</div>
@@ -153,8 +140,7 @@
 		margin-top: 0.75rem;
 		font-size: 0.875rem;
 	}
-	.is-good,
-	.is-hint {
+	.is-good {
 		--tone: var(--accent);
 	}
 	.answer :global(svg) {

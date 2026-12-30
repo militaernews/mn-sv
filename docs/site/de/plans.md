@@ -47,8 +47,8 @@ Ein Pass verlängert sich nicht von selbst. Kaufst du vor dem Ende noch einmal, 
 
 Einen Geschenkcode löst du im [Profil](/profile) ein oder öffnest direkt den Link aus dem Bot. Je nach Code schaltet er einen Pass frei oder setzt dein Tageslimit zurück. Seine Tage kommen zu deiner restlichen Zeit dazu.
 
-> [!WARNING]
-> Ein Pro-Geschenk macht aus einem laufenden Max-Pass für die ganze Zeit einen Pro-Pass. Die Seite sagt dir das vor dem Öffnen; willst du das nicht, heb den Code für später auf.
+> [!NOTE]
+> Ein Pro-Geschenk stuft einen laufenden Max-Pass nie herab: Max bleibt und das Geschenk verlängert die verbleibende Zeit.
 
 ## Freunde einladen
 

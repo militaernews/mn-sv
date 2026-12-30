@@ -28,7 +28,7 @@ Your [profile](/profile) shows:
 - the field for a gift code or its link,
 - your invite link (see [Plans and limits](plans.md#inviting-friends)),
 - your default watermark for exports,
-- push notifications for Pro when your daily limit resets.
+- a daily push reminder for Pro about the rolling daily limit.
 
 Gift codes can be limited: a code may expire, only work between two dates, or only work for the first few people. If a code cannot be redeemed, the gift page says why - already claimed, used up, expired or not active yet.
 

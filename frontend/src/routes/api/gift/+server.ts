@@ -2,7 +2,6 @@ import { error, json } from '@sveltejs/kit';
 import { readAccess, setAccess } from '#lib/server/auth/access.js';
 import { mergePass } from '#lib/passMerge.js';
 import { GiftUnavailableError, redeemGift, resetUsage, setPass } from '#lib/server/data/dataApi.js';
-import { referralId } from '#lib/server/billing/referrals.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 import { rateLimiter } from '#lib/server/core/rateLimit.js';
 
@@ -24,9 +23,8 @@ export async function POST({ request, cookies, locals, getClientAddress }) {
 	const code = String(body.code ?? '');
 	if (!CODE.test(code)) throw error(400, 'Invalid gift code');
 	const viewer = locals.viewer;
-	if (!viewer?.signedIn) throw error(401, 'Sign in to redeem a gift code');
-	const uid = viewer.uid || referralId(cookies);
-	if (!uid) throw error(401, 'Sign in to redeem a gift code');
+	if (!viewer?.signedIn || !viewer.uid) throw error(401, 'Sign in to redeem a gift code');
+	const uid = viewer.uid;
 
 	// Codes are bearer secrets: slow down anyone trying to guess them.
 	const keys = [`ip:${address(getClientAddress)}`, `uid:${uid}`];
@@ -54,5 +52,5 @@ export async function POST({ request, cookies, locals, getClientAddress }) {
 	setAccess(cookies, { uid, plan: merged.plan, exp: merged.exp });
 	await setPass(uid, merged.plan, merged.exp, 'gift').catch(() => undefined);
 	void track(request, cookies, 'gift_redeem', gift.kind, { days: gift.days }).catch(() => {});
-	return json({ kind: gift.kind, days: gift.days, exp: merged.exp });
+	return json({ kind: gift.kind, plan: merged.plan, days: gift.days, exp: merged.exp });
 }

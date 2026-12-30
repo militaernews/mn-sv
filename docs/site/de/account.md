@@ -28,7 +28,7 @@ Unter [Profil](/profile) siehst du:
 - das Feld für einen Geschenkcode oder seinen Link,
 - deinen Einladungslink (siehe [Pläne und Limits](plans.md#freunde-einladen)),
 - dein Standard-Wasserzeichen für Exporte,
-- Push-Benachrichtigungen für Pro, wenn dein Tageslimit zurückgesetzt wird.
+- eine tägliche Push-Erinnerung für Pro an das gleitende Tageslimit.
 
 Geschenkcodes können begrenzt sein: Ein Code kann ablaufen, nur zwischen zwei Daten gelten oder nur für die ersten paar Leute funktionieren. Warum ein Code nicht eingelöst werden kann, sagt die Geschenk-Seite – bereits eingelöst, aufgebraucht, abgelaufen oder noch nicht aktiv.
 

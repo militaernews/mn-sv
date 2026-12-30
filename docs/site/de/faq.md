@@ -30,7 +30,7 @@ Ja, beide Wege funktionieren. Ein in Telegram bezahlter Pass gehört aber zu dem
 
 ### Wann wird mein Pro-Limit zurückgesetzt?
 
-Nicht um Mitternacht: Jede Nutzung wird 24 Stunden nach ihr wieder frei. Das [Profil](/profile) zeigt, wann die nächste frei wird. Mit Push-Benachrichtigungen erfährst du es automatisch.
+Nicht um Mitternacht: Jede Nutzung wird 24 Stunden nach ihr wieder frei. Das [Profil](/profile) zeigt, wann die nächste frei wird; Pro kann dort eine tägliche Push-Erinnerung einschalten.
 
 ### Was ist der Unterschied zwischen Pro und Max?
 

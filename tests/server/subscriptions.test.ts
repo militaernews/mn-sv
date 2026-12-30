@@ -55,7 +55,7 @@ describe('subscription stats', () => {
 });
 
 describe('referral API', () => {
-	test('sends invite and conversion calls to the data API', async () => {
+	test('sends invite calls to the data API and reads the converted count', async () => {
 		const calls: string[] = [];
 		const originalFetch = globalThis.fetch;
 		globalThis.fetch = (async (url: string, init?: RequestInit) => {
@@ -64,13 +64,11 @@ describe('referral API', () => {
 		}) as typeof fetch;
 		try {
 			process.env.API_BASE_URL = 'http://localhost:3793';
-			const { recordInvite, recordConversion, referralStats } =
-				await import('#lib/server/billing/referrals.js');
+			const { recordInvite, referralStats } = await import('#lib/server/billing/referrals.js');
 			await recordInvite(42, 7);
-			await recordConversion(42, 7);
 			expect(await referralStats(42)).toEqual({ invited: 1, converted: 1 });
 			expect(calls.join(' ')).toContain('/referral/invite POST');
-			expect(calls.join(' ')).toContain('/referral/convert POST');
+			expect(calls.join(' ')).not.toContain('/referral/convert');
 		} finally {
 			globalThis.fetch = originalFetch;
 		}

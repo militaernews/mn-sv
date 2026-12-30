@@ -47,8 +47,8 @@ A pass does not renew by itself. If you buy again before it ends, 30 new days st
 
 Redeem a gift code in your [profile](/profile) or open the link from the bot directly. Depending on the code, it unlocks a pass or resets your daily limit. Its days are added to the time you have left.
 
-> [!WARNING]
-> A Pro gift turns a running Max pass into Pro for the whole time. The page tells you before you open it; if you do not want that, keep the code for later.
+> [!NOTE]
+> A Pro gift never downgrades a running Max pass: it keeps Max and adds its days to the time that is left.
 
 ## Inviting friends
 

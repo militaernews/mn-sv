@@ -30,7 +30,7 @@ Yes, both work. A pass paid in Telegram, however, belongs to the Telegram accoun
 
 ### When does my Pro limit reset?
 
-Not at midnight: each use frees up 24 hours after it was made. Your [profile](/profile) shows when the next one frees up, and push notifications can tell you automatically.
+Not at midnight: each use frees up 24 hours after it was made. Your [profile](/profile) shows when the next one frees up; Pro can turn on a daily push reminder there.
 
 ### What is the difference between Pro and Max?
 

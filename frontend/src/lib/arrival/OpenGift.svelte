@@ -90,16 +90,15 @@
 </script>
 
 {#key localeState.value}
-	{const brought = $derived(gift?.kind === 'max' ? m.planMax() : m.planPro())}
+	{const brought = $derived(
+		gift?.plan === 'max' || gift?.kind === 'max' ? m.planMax() : m.planPro()
+	)}
 	{const title = $derived(
 		!gift
 			? m.giftForYou()
 			: gift.kind === 'reset'
 				? m.giftResetDone()
 				: m.giftGot({ plan: brought, date: formatDate(gift.exp ?? 0) })
-	)}
-	{const plan = $derived(
-		{ max: m.planMax(), editor: m.profileRoleEditor() }[viewer?.role as 'max' | 'editor']
 	)}
 	<Arrival bind:this={arrival} {title} tall>
 		{#snippet picture()}
@@ -147,11 +146,6 @@
 				<Notice title={m.webappRefused()} text={m.webappRefusedHelp()} />
 			{:else if problem}
 				<Notice title={GIFT_PROBLEMS[problem].title()} text={GIFT_PROBLEMS[problem].help()} />
-			{:else if plan}
-				<Notice
-					tone="hint"
-					text={m.giftReplaces({ plan, date: formatDate(viewer?.expires ?? 0) })}
-				/>
 			{/if}
 
 			{#if problem === 'invalid' || problem === 'unknown'}

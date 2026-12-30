@@ -6,7 +6,12 @@ import {
 	getPushSubscriptions,
 	savePushSubscription
 } from '#lib/server/data/dataApi.js';
-import { isPushSubscription, pushConfigured, sendPush } from '#lib/server/push/push.js';
+import {
+	isPushSubscription,
+	pushConfigured,
+	pushWelcome,
+	sendPush
+} from '#lib/server/push/push.js';
 import { track } from '#lib/server/telemetry/telemetry.js';
 
 export const prerender = false;
@@ -37,15 +42,7 @@ export async function POST({ cookies, request, url }) {
 	const plan = readAccess(cookies)?.plan ?? 'free';
 	await savePushSubscription(userId, { endpoint, p256dh, auth }, plan);
 	void track(request, cookies, 'push_subscribe', plan).catch(() => {});
-	await sendPush(
-		userId,
-		{ endpoint, p256dh, auth },
-		{
-			title: 'Notifications enabled',
-			body: 'You will get the daily note for Pro when your app opens are free again.',
-			url: '/profile'
-		}
-	);
+	await sendPush(userId, { endpoint, p256dh, auth }, pushWelcome(plan));
 	return json({
 		ok: true,
 		configured: pushConfigured,

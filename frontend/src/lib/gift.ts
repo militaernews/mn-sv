@@ -1,11 +1,12 @@
 /** Redeeming a gift code: the one request, and every way it can end. The profile and the page
  *  behind a gift link both use it, so they never tell different stories. */
 import { m } from './paraglide/messages.js';
-import { telegramInitData } from './telegram.js';
 
 export interface Gift {
-	/** A pass, or `reset` for a cleared daily limit. */
+	/** What the code granted; a Pro gift during a Max pass keeps Max. */
 	kind: 'pro' | 'max' | 'reset';
+	/** The plan now running after the merge. */
+	plan?: 'pro' | 'max';
 	days: number;
 	/** New end of the pass in milliseconds. */
 	exp?: number;
@@ -68,13 +69,9 @@ export async function redeemGift(
 	code: string
 ): Promise<{ gift: Gift; problem?: undefined } | { gift?: undefined; problem: GiftProblem }> {
 	try {
-		const initData = telegramInitData();
 		const response = await fetch('/api/gift', {
 			method: 'POST',
-			headers: {
-				'content-type': 'application/json',
-				...(initData && { 'x-telegram-init-data': initData })
-			},
+			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ code })
 		});
 		const answer = await response.json().catch(() => null);
