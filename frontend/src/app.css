@@ -162,6 +162,20 @@ h1,
 
 :root {
 	--rail-width: 4.5rem;
+	--site-header: 4rem;
+	/* One layout scale for every page; wide/reading are deliberate variants. */
+	--page-max: 72rem;
+	--page-wide: 80rem;
+	--page-reading: 48rem;
+	--page-gutter: clamp(1rem, 3vw, 2rem);
+	--page-top: clamp(1.25rem, 2.5vw, 2.25rem);
+	--page-bottom: clamp(2rem, 4vw, 3.5rem);
+	--card-radius: 1.125rem;
+}
+@media (min-width: 64rem) {
+	:root {
+		--rail-width: 13rem;
+	}
 }
 
 /* Newsmix palette (communities, score bars, history strips), stepped for light and dark. */
@@ -239,6 +253,256 @@ body {
 
 body main {
 	flex: 1 0 auto;
+}
+
+/* The outer shell is a column: header, growing content, footer outside <main>. */
+.app-content {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 100dvh;
+}
+#main {
+	flex: 1 0 auto;
+	min-width: 0;
+}
+
+/* Shared page rhythm and primitives. Pages opt into these instead of repeating
+   container, header and empty-state styles. */
+.page-shell {
+	width: 100%;
+	max-width: var(--page-max);
+	min-width: 0;
+	margin-inline: auto;
+	padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+}
+.page-shell--wide {
+	max-width: var(--page-wide);
+}
+.page-shell--reading {
+	max-width: var(--page-reading);
+}
+.page-shell--flush {
+	padding: 0;
+}
+.mn-page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem 1.5rem;
+	margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+.mn-page-head-main {
+	min-width: 0;
+	flex: 1 1 32rem;
+}
+.mn-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: 0.4rem;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--accent);
+}
+.mn-page-title-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-width: 0;
+}
+.mn-page-icon {
+	display: grid;
+	width: 2.75rem;
+	height: 2.75rem;
+	flex: none;
+	place-items: center;
+	border-radius: 0.9rem;
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+.mn-page-title {
+	min-width: 0;
+	font-family: var(--font-display);
+	font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	color: var(--strong);
+	overflow-wrap: anywhere;
+}
+.mn-page-lead {
+	max-width: 68ch;
+	margin-top: 0.55rem;
+	font-size: 1rem;
+	line-height: 1.6;
+	color: var(--muted);
+	text-wrap: pretty;
+}
+.mn-page-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.mn-back {
+	display: inline-flex;
+	min-height: 2.25rem;
+	align-items: center;
+	gap: 0.35rem;
+	margin-bottom: 0.65rem;
+	font-size: 0.85rem;
+	font-weight: 700;
+	color: var(--accent);
+}
+.mn-back:hover {
+	text-decoration: underline;
+}
+.mn-section-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	margin-bottom: 0.85rem;
+}
+.mn-section-head h2 {
+	font-size: 1.25rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: var(--strong);
+}
+.mn-section-head p {
+	max-width: 65ch;
+	font-size: 0.875rem;
+	color: var(--muted);
+}
+.mn-card {
+	border: 1px solid var(--line);
+	border-radius: var(--card-radius);
+	background: var(--card);
+	padding: 1.15rem 1.25rem;
+}
+.mn-panel {
+	border: 1px solid var(--line);
+	border-radius: var(--card-radius);
+	background: var(--card);
+	min-width: 0;
+}
+.mn-empty {
+	display: grid;
+	justify-items: start;
+	gap: 0.6rem;
+	border: 1px dashed var(--line);
+	border-radius: var(--card-radius);
+	background: color-mix(in srgb, var(--card) 60%, transparent);
+	padding: 1.5rem;
+	color: var(--muted);
+}
+.mn-empty strong {
+	font-size: 1rem;
+	color: var(--strong);
+}
+.mn-empty p {
+	max-width: 60ch;
+	font-size: 0.9rem;
+}
+.mn-empty :is(button, a) {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--card);
+	padding: 0 1rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+	color: var(--strong);
+}
+.mn-empty :is(button, a):hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.mn-button {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--card);
+	padding: 0 1rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+	color: var(--strong);
+	transition:
+		border-color 150ms ease,
+		color 150ms ease,
+		background-color 150ms ease;
+}
+.mn-button:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.mn-button.is-main {
+	border-color: transparent;
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+.mn-button:disabled,
+.mn-button[aria-disabled='true'] {
+	opacity: 0.55;
+	pointer-events: none;
+}
+.mn-pill {
+	display: inline-flex;
+	min-height: 2.75rem;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--card);
+	padding-inline: 1.05rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+	color: var(--strong);
+	transition:
+		border-color 150ms ease,
+		background-color 150ms ease;
+}
+.mn-pill:hover {
+	border-color: var(--accent);
+}
+.mn-pill[aria-pressed='true'],
+.mn-pill.is-main {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+.site-footer {
+	margin-top: clamp(2.5rem, 5vw, 4rem);
+	border-top: 1px solid var(--line);
+	background: color-mix(in srgb, var(--bg-2) 45%, transparent);
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+.site-footer-inner {
+	width: 100%;
+	max-width: var(--page-max);
+	margin-inline: auto;
+	padding: 1.75rem var(--page-gutter) max(1.75rem, env(safe-area-inset-bottom));
+}
+@media (prefers-reduced-motion: reduce) {
+	.mn-back:hover {
+		text-decoration: none;
+	}
 }
 
 /* Full-viewport tools: the header keeps its natural height and the page fills

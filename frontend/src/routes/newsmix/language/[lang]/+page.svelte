@@ -2,6 +2,7 @@
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconChevronLeft from '~icons/lucide/chevron-left';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -49,20 +50,17 @@
 	path={address(data.language)}
 />
 
-<header class="head">
-	<a class="back" href="/newsmix">
-		<IconChevronLeft class="size-4" aria-hidden="true" />{m.nmNavChannels()}
-	</a>
-	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
-		{m.nmLanguageTitle({ language: name })}
-	</h1>
+<PageHeader
+	title={m.nmLanguageTitle({ language: name })}
+	back={{ href: '/newsmix', label: m.nmNavChannels() }}
+>
 	<a
-		class="nm-pill is-small all"
+		class="mn-pill is-small mt-4"
 		href={queryHref('/newsmix', { ...DEFAULT_QUERY, lang: data.language })}
 	>
 		{m.nmLanguageAllFilters()}<IconArrowRight class="size-4" aria-hidden="true" />
 	</a>
-</header>
+</PageHeader>
 
 <div class="languages">
 	<FilterChips options={languages} value={data.language} label={m.nmLanguages()} />
@@ -86,32 +84,6 @@
 {/key}
 
 <style>
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 1rem;
-		margin-bottom: 0.9rem;
-	}
-	h1 {
-		flex: 1 1 14rem;
-		min-width: 0;
-		text-wrap: balance;
-	}
-	.back {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: 1 0 100%;
-		align-items: center;
-		gap: 0.2rem;
-		margin-block: -0.6rem -0.4rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.back:hover {
-		text-decoration: underline;
-	}
 	.languages {
 		min-width: 0;
 		margin-bottom: 1rem;

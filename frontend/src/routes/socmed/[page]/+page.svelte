@@ -6,7 +6,9 @@
 	import IconExternal from '~icons/lucide/external-link';
 	import IconPin from '~icons/lucide/pin';
 	import IconSearch from '~icons/lucide/search';
+	import IconSliders from '~icons/lucide/sliders-horizontal';
 	import IconUnplug from '~icons/lucide/unplug';
+	import BottomSheet from '#lib/BottomSheet.svelte';
 	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -14,6 +16,8 @@
 	import BookmarkletCard from '#lib/socmed/BookmarkletCard.svelte';
 	import KnownPanel from '#lib/socmed/KnownPanel.svelte';
 	import OperatorList from '#lib/socmed/OperatorList.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import PageIcon from '#lib/socmed/PageIcon.svelte';
 	import SearchList from '#lib/socmed/SearchList.svelte';
 	import SearchLogList from '#lib/socmed/SearchLogList.svelte';
@@ -31,6 +35,15 @@
 	const MANY = 12;
 
 	let filter = $state('');
+	let knownOpen = $state(false);
+	let narrow = $state(false);
+	$effect(() => {
+		const media = matchMedia('(max-width: 61.99rem)');
+		const update = () => (narrow = media.matches);
+		update();
+		media.addEventListener('change', update);
+		return () => media.removeEventListener('change', update);
+	});
 
 	const tools = $derived(allTools([data.page]));
 	const working = $derived(tools.filter(({ tool }) => !isGone(tool)));
@@ -82,36 +95,40 @@
 		path={pagePath(data.page)}
 	/>
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-5 pb-16 sm:px-6 sm:pt-8">
-		<a class="back" href="/socmed">
-			<IconArrowLeft class="size-4" aria-hidden="true" />
-			{m.socmedAllPages()}
-		</a>
-
-		<header class="head">
-			<span class="emblem"><PageIcon page={data.page} class="size-6" /></span>
-			<div class="min-w-0 flex-1">
-				<h1>{data.page.title}</h1>
-				<p>{pageIntro(data.page.id)}</p>
+	<PageShell>
+		<PageHeader
+			title={data.page.title}
+			lead={pageIntro(data.page.id)}
+			back={{ href: '/socmed', label: m.socmedAllPages() }}
+		>
+			<div class="mt-4 flex items-center gap-3">
+				<span class="emblem"><PageIcon page={data.page} class="size-6" /></span>
+				<button
+					type="button"
+					class="pin"
+					aria-pressed={isPinned}
+					aria-label={isPinned ? m.socmedUnpin() : m.socmedPin()}
+					title={isPinned ? m.socmedUnpin() : m.socmedPin()}
+					onclick={() => pinned.toggle(data.page.id)}
+				>
+					<IconPin class="size-5" aria-hidden="true" />
+					<span class="text-sm font-bold">{isPinned ? m.socmedUnpin() : m.socmedPin()}</span>
+				</button>
 			</div>
-			<button
-				type="button"
-				class="pin"
-				aria-pressed={isPinned}
-				aria-label={isPinned ? m.socmedUnpin() : m.socmedPin()}
-				title={isPinned ? m.socmedUnpin() : m.socmedPin()}
-				onclick={() => pinned.toggle(data.page.id)}
-			>
-				<IconPin class="size-5" aria-hidden="true" />
-			</button>
-		</header>
+		</PageHeader>
 
 		<div class={['layout', searches.length > 0 && 'has-panel']}>
-			{#if searches.length}
+			{#if searches.length && !narrow}
 				<aside><KnownPanel hits={searches} /></aside>
 			{/if}
 
 			<div class="grid min-w-0 content-start gap-6">
+				{#if searches.length && narrow}
+					<button type="button" class="known-open" onclick={() => (knownOpen = true)}>
+						<IconSliders class="size-4" aria-hidden="true" />
+						{m.socmedKnown()}
+					</button>
+				{/if}
 				{#if working.length > MANY}
 					<SearchField
 						bind:value={filter}
@@ -187,6 +204,12 @@
 			</div>
 		</div>
 
+		{#if searches.length && narrow}
+			<BottomSheet bind:open={knownOpen} title={m.socmedKnown()}>
+				{#if knownOpen}<KnownPanel hits={searches} />{/if}
+			</BottomSheet>
+		{/if}
+
 		<div class="mt-8"><SearchLogList /></div>
 
 		<nav class="others" aria-labelledby="other-pages-title">
@@ -210,29 +233,10 @@
 				<IconExternal class="size-3.5" aria-hidden="true" />
 			</a>
 		</p>
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	.back {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition: color 150ms ease;
-	}
-	.back:hover {
-		color: var(--accent);
-	}
-	.head {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.9rem;
-		margin-top: 0.35rem;
-	}
 	.emblem {
 		display: grid;
 		width: 3rem;
@@ -242,19 +246,6 @@
 		border-radius: 1rem;
 		background: var(--accent-soft);
 		color: var(--accent);
-	}
-	h1 {
-		font-size: 1.65rem;
-		line-height: 1.2;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.head p {
-		margin-top: 0.35rem;
-		max-width: 40rem;
-		font-size: 0.95rem;
-		line-height: 1.55;
-		color: var(--muted);
 	}
 	.pin {
 		display: grid;
@@ -289,7 +280,30 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1.5rem;
-		margin-top: 1.5rem;
+	}
+	aside {
+		display: none;
+	}
+	.known-open {
+		display: inline-flex;
+		justify-self: start;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--card);
+		padding: 0 1rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--strong);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.known-open:hover {
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 	.section-title {
 		margin-bottom: 0.65rem;
@@ -424,17 +438,13 @@
 	.source a:hover {
 		text-decoration: underline;
 	}
-	@media (min-width: 40rem) {
-		h1 {
-			font-size: 2rem;
-		}
-	}
 	@media (min-width: 62rem) {
 		.has-panel {
 			grid-template-columns: 19.5rem minmax(0, 1fr);
 			align-items: start;
 		}
 		aside {
+			display: block;
 			position: sticky;
 			top: calc(var(--site-header) + 1rem);
 			max-height: calc(100dvh - var(--site-header) - 2rem);
@@ -442,11 +452,14 @@
 			border-radius: 1.1rem;
 			scrollbar-width: thin;
 		}
+		.known-open {
+			display: none;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.back,
 		.pin,
 		.pin :global(svg),
+		.known-open,
 		.jumps a,
 		.others a {
 			transition: none;

@@ -19,8 +19,10 @@
 	import DocContentsBar from '#lib/DocContentsBar.svelte';
 	import ProgressRing from '#lib/ProgressRing.svelte';
 	import SearchField from '#lib/SearchField.svelte';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { keepInUrl } from '#lib/navigate.js';
 	import { PAPER_CONTENT } from '#lib/paperContent.js';
@@ -380,19 +382,14 @@
 
 {#key localeState.value}
 	{const locale = $derived(localeState.value)}
-	<main id="top" class="mx-auto w-full max-w-6xl min-w-0 px-4 pb-16 sm:px-6">
-		<header class="max-w-3xl pt-6 pb-2 sm:pt-10">
-			<a class="back" href="/research">
-				<IconArrowLeft class="size-4" aria-hidden="true" />
-				{m.researchTitle()}
-			</a>
-			<h1
-				lang="en"
-				class="mt-3 text-3xl font-extrabold tracking-tight text-balance text-[var(--strong)] sm:text-4xl"
-			>
-				{paper.title}
-			</h1>
-			<p class="mt-3 leading-relaxed text-pretty text-[var(--ink)]" lang="en">{paper.summary}</p>
+	<PageShell id="top">
+		<PageHeader
+			title={paper.title}
+			lead={paper.summary}
+			titleLang="en"
+			leadLang="en"
+			back={{ href: '/research', label: m.researchTitle() }}
+		>
 			<p class="mt-3 text-sm text-[var(--muted)]">
 				<span lang="en">{paper.kind}, {paper.date}</span> · {m.researchPaperMeta({
 					pages: paper.pages,
@@ -419,7 +416,7 @@
 				</a>
 			</div>
 			{#if citing}<CitePanel {paper} id="paper-cite" />{/if}
-		</header>
+		</PageHeader>
 
 		<div class="columns" bind:this={body}>
 			<aside>
@@ -535,10 +532,9 @@
 								</ol>
 							{/each}
 						{:else}
-							<p class="nothing">
-								{m.researchNothing({ query })}
+							<EmptyState title={m.researchNothing({ query })}>
 								<a href="/research?q={encodeURIComponent(query)}">{m.researchSearch()}</a>
-							</p>
+							</EmptyState>
 						{/if}
 						{#if read.length}<p class="note mt-4">{m.docsProgressNote()}</p>{/if}
 					</section>
@@ -587,27 +583,13 @@
 				</nav>
 			</div>
 		</div>
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	main {
+	:global(main.page-shell) {
 		/* Headings stop below the site header and, on small screens, the contents bar. */
-		--stop: calc(var(--site-header, 4rem) + 4.75rem);
-	}
-	.back {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.back:hover {
-		color: var(--accent);
+		--stop: calc(var(--site-header) + 4.75rem);
 	}
 	.columns aside {
 		display: none;
@@ -829,20 +811,10 @@
 		color: inherit;
 		box-shadow: 0 0 0 2px var(--accent-soft);
 	}
-	.nothing {
-		margin-top: 1.25rem;
-		border-radius: 1.25rem;
-		background: var(--bg-2);
-		padding: 1.25rem 1.4rem;
-		line-height: 1.6;
-		color: var(--ink);
-	}
-	.nothing a,
 	.references a {
 		font-weight: 700;
 		color: var(--accent);
 	}
-	.nothing a:hover,
 	.references a:hover {
 		text-decoration: underline;
 	}
@@ -928,9 +900,6 @@
 		}
 	}
 	@media (min-width: 64rem) {
-		main {
-			--stop: calc(var(--site-header, 4rem) + 1.5rem);
-		}
 		.columns {
 			display: grid;
 			grid-template-columns: 15.5rem minmax(0, 46rem);
@@ -939,9 +908,9 @@
 		}
 		.columns aside {
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 1rem);
+			top: calc(var(--site-header) + 1rem);
 			display: block;
-			max-height: calc(100dvh - var(--site-header, 4rem) - 2rem);
+			max-height: calc(100dvh - var(--site-header) - 2rem);
 			margin-top: 3rem;
 			overflow-y: auto;
 			overscroll-behavior: contain;

@@ -307,9 +307,10 @@
 <style>
 	.login-page {
 		container-type: inline-size;
-		width: min(100%, 62rem);
+		width: 100%;
+		max-width: var(--page-max);
 		margin-inline: auto;
-		padding: 1.25rem 1rem 3rem;
+		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
 	}
 	.sheet {
 		display: grid;

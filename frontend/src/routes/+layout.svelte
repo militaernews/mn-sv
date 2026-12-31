@@ -5,6 +5,7 @@
 	import { navigating, page, updated } from '$app/state';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import SiteRail from '#lib/SiteRail.svelte';
+	import SiteFooter from '#lib/SiteFooter.svelte';
 	import CommandPalette from '#lib/CommandPalette.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
 	import ShortcutsDialog from '#lib/ShortcutsDialog.svelte';
@@ -109,9 +110,7 @@
 </script>
 
 <div
-	class="nav-progress"
-	class:is-loading={progress === 'loading'}
-	class:is-done={progress === 'done'}
+	class={['nav-progress', progress === 'loading' && 'is-loading', progress === 'done' && 'is-done']}
 	aria-hidden="true"
 >
 	<div class="nav-progress-fill"></div>
@@ -132,6 +131,7 @@
 	<div id="main" tabindex="-1" class="outline-none">
 		{@render children()}
 	</div>
+	{#if !appShell}<SiteFooter />{/if}
 </div>
 
 {#if !appShell}<BackToTop />{/if}

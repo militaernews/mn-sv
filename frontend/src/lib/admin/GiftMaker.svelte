@@ -188,7 +188,7 @@
 		}
 		.result {
 			position: sticky;
-			top: calc(var(--site-header, 4.5rem) + 1rem);
+			top: calc(var(--site-header) + 1rem);
 		}
 	}
 </style>

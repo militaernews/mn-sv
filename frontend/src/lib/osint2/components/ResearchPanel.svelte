@@ -561,10 +561,6 @@
 	.pill.open {
 		color: var(--accent);
 	}
-	.pill svg {
-		width: 0.85rem;
-		height: 0.85rem;
-	}
 	.targets {
 		display: grid;
 		gap: 0.35rem;

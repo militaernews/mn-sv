@@ -155,7 +155,7 @@
 <style>
 	.day-slider {
 		position: sticky;
-		top: calc(var(--site-header, 4rem) + 0.5rem);
+		top: calc(var(--site-header) + 0.5rem);
 		z-index: 20;
 		display: grid;
 		gap: 0.15rem 1rem;

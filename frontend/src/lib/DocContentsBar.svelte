@@ -69,7 +69,7 @@
 <style>
 	.bar {
 		position: sticky;
-		top: calc(var(--site-header, 4rem) + 0.5rem);
+		top: calc(var(--site-header) + 0.5rem);
 		z-index: 20;
 		margin-top: 1.5rem;
 		overflow: hidden;

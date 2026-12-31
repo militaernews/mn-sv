@@ -24,9 +24,9 @@
 			color-mix(in oklab, var(--color-error) 60%, white)
 		);
 		width: 100%;
-		max-width: 76rem;
+		max-width: var(--page-max);
 		margin-inline: auto;
-		padding: 1.25rem clamp(1rem, 3vw, 2rem) 4rem;
+		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
 	}
 	:where(main) :global(.lf-button),
 	:where(main) :global(.lf-link) {

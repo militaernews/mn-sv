@@ -352,7 +352,7 @@
 
 	.head {
 		position: sticky;
-		top: var(--site-header, 0px);
+		top: var(--site-header);
 		z-index: 5;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -393,7 +393,7 @@
 		grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
 		align-items: center;
 		gap: 0.15rem 0.5rem;
-		scroll-margin-top: calc(var(--site-header, 0px) + 4rem);
+		scroll-margin-top: calc(var(--site-header) + 4rem);
 		border-radius: 0.7rem;
 		padding-block: 0.6rem;
 	}

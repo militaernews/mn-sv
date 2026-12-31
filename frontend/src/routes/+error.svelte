@@ -1,5 +1,4 @@
 <script lang="ts">
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { page } from '$app/state';
 	import IconBookOpen from '~icons/lucide/book-open';
 	import IconHouse from '~icons/lucide/house';
@@ -212,8 +211,6 @@
 				</div>
 			</div>
 		</section>
-
-		<SiteFooter />
 	</main>
 {/key}
 

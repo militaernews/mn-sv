@@ -10,8 +10,10 @@
 	import IconServer from '~icons/lucide/server';
 	import IconUnlock from '~icons/lucide/lock-keyhole-open';
 	import ProgressRing from '#lib/ProgressRing.svelte';
+	import AccountNav from '#lib/AccountNav.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { formatDate } from '#lib/date.js';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { keepInUrl, openHref } from '#lib/navigate.js';
@@ -217,20 +219,13 @@
 
 {#key localeState.value}
 	<SeoHead title={m.plansTitle()} description={m.plansText()} path="/pricing" />
-	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-		<header class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-			<div class="max-w-2xl">
-				<h1
-					class="text-[clamp(1.5rem,7vw,1.875rem)] font-extrabold tracking-tight text-balance text-[var(--strong)] sm:text-4xl"
-				>
-					{m.plansTitle()}
-				</h1>
-				<p class="mt-2 text-[var(--muted)]">{m.plansText()}</p>
-			</div>
+	<PageShell>
+		<AccountNav />
+		<PageHeader title={m.plansTitle()} lead={m.plansText()}>
 			{#if staff}
-				<p class="mine"><IconCheck class="size-5" aria-hidden="true" /> {m.pricingRole()}</p>
+				<p class="mine mt-4"><IconCheck class="size-5" aria-hidden="true" /> {m.pricingRole()}</p>
 			{:else if level !== 'free' && left}
-				<p class="mine">
+				<p class="mine mt-4">
 					<ProgressRing value={left / PLANS[level].days} text={left} class="size-11" />
 					{m.pricingActiveUntil({
 						plan: planName(level),
@@ -239,12 +234,12 @@
 					})}
 				</p>
 			{:else if !data.provider}
-				<p class="mine is-plain">
+				<p class="mine is-plain mt-4">
 					{m.pricingHavePass()}
 					<a href={loginLink}>{m.navLogin()}</a>
 				</p>
 			{/if}
-		</header>
+		</PageHeader>
 
 		{#if tool}
 			<section class="door">
@@ -367,8 +362,7 @@
 				</a>
 			</section>
 		</div>
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
@@ -684,7 +678,7 @@
 		}
 		.passes {
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 1rem);
+			top: calc(var(--site-header) + 1rem);
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}

@@ -13,6 +13,7 @@
 	import BottomSheet from '#lib/BottomSheet.svelte';
 	import FilterChips from '#lib/FilterChips.svelte';
 	import SearchField from '#lib/SearchField.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -194,10 +195,9 @@
 
 <SeoHead title={m.nmIndexTitle()} description={m.nmIndexDescription()} path="/newsmix" />
 
-<header class="head">
-	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.nmIndexHeading()}</h1>
+<PageHeader title={m.nmIndexHeading()}>
 	{#if data.channelCount}
-		<p class="lead">
+		<p class="mn-page-lead">
 			{m.nmIndexSpan({
 				channels: full(data.channelCount, locale),
 				countries: full(data.facets.regions.length, locale),
@@ -205,7 +205,7 @@
 			})}
 		</p>
 	{/if}
-	<div class="deeds">
+	<div class="deeds mt-4">
 		<button
 			type="button"
 			class="nm-pill"
@@ -222,7 +222,7 @@
 			<span class="sm:hidden">{m.nmAddChannelShort()}</span>
 		</a>
 	</div>
-</header>
+</PageHeader>
 
 <div class="board">
 	{#if data.facets.regions.length || narrowed}
@@ -397,19 +397,6 @@
 </BottomSheet>
 
 <style>
-	.head {
-		display: grid;
-		grid-template: 'title deeds' auto 'lead lead' auto / minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.2rem 1rem;
-		margin-bottom: 0.9rem;
-	}
-	.lead {
-		grid-area: lead;
-		font-size: 0.9rem;
-		text-wrap: pretty;
-		color: var(--muted);
-	}
 	.deeds {
 		display: flex;
 		grid-area: deeds;
@@ -427,7 +414,7 @@
 	}
 	.search {
 		position: sticky;
-		top: calc(var(--site-header, 0px) + 0.5rem);
+		top: calc(var(--site-header) + 0.5rem);
 		z-index: 20;
 		margin-bottom: 0.75rem;
 	}
@@ -593,9 +580,6 @@
 		color: var(--muted);
 	}
 	@media (width >= 40rem) {
-		.head {
-			grid-template-areas: 'title deeds' 'lead deeds';
-		}
 		.tools p {
 			flex: 1;
 		}
@@ -609,11 +593,11 @@
 		}
 		.side {
 			position: sticky;
-			top: calc(var(--site-header, 0px) + 0.5rem);
+			top: calc(var(--site-header) + 0.5rem);
 			display: grid;
 			align-content: start;
 			gap: 1.1rem;
-			max-height: calc(100dvh - var(--site-header, 0px) - 1.5rem);
+			max-height: calc(100dvh - var(--site-header) - 1.5rem);
 			overflow-y: auto;
 			overscroll-behavior: contain;
 			scrollbar-width: thin;

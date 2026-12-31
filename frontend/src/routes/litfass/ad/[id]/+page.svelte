@@ -232,7 +232,7 @@
 	/>
 
 	<Page>
-		<a class="back" href="/litfass">
+		<a class="mn-back" href="/litfass">
 			<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBackToManager()}
 		</a>
 
@@ -385,18 +385,6 @@
 {/key}
 
 <style>
-	.back {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.back:hover {
-		text-decoration: underline;
-	}
 	header {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -606,18 +594,13 @@
 		}
 		aside {
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 1rem);
-			max-height: calc(100dvh - var(--site-header, 4rem) - 2rem);
+			top: calc(var(--site-header) + 1rem);
+			max-height: calc(100dvh - var(--site-header) - 2rem);
 			overflow-y: auto;
 			/* Room for the mark around the chosen format. */
 			margin: -0.35rem;
 			padding: 0.35rem;
 			scrollbar-width: thin;
-		}
-	}
-	@media (max-width: 63.99rem) {
-		aside {
-			order: -1;
 		}
 	}
 	@media (max-width: 34rem) {

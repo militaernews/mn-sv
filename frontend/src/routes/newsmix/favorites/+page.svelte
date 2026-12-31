@@ -4,6 +4,7 @@
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconCopy from '~icons/lucide/copy';
 	import IconHeart from '~icons/lucide/heart';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -63,17 +64,13 @@
 
 <SeoHead title={m.nmFavoritesTitle()} description={m.nmFavoritesText()} path="/newsmix/favorites" />
 
-<header class="head">
-	<div>
-		<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.nmNavFavorites()}</h1>
-		<p class="lead">{m.nmFavoritesText()}</p>
-	</div>
+<PageHeader title={m.nmNavFavorites()} lead={m.nmFavoritesText()}>
 	{#if kept.length}
-		<button type="button" class="nm-pill is-small" onclick={copy}>
+		<button type="button" class="mn-pill is-small mt-4" onclick={copy}>
 			<IconCopy class="size-4" aria-hidden="true" />{m.nmFavCopy()}
 		</button>
 	{/if}
-</header>
+</PageHeader>
 
 {#if favorites.failed}
 	<div role="alert" class="notice bad">
@@ -129,17 +126,6 @@
 {/if}
 
 <style>
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: start;
-		justify-content: space-between;
-		gap: 0.75rem 1rem;
-		margin-bottom: 1rem;
-	}
-	.head div {
-		flex: 1 1 18rem;
-	}
 	.lead {
 		margin-top: 0.2rem;
 		max-width: 42rem;

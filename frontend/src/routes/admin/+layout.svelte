@@ -12,7 +12,6 @@
 	import IconActivity from '~icons/lucide/activity';
 	import IconRadar from '~icons/lucide/radar';
 	import IconDatabase from '~icons/lucide/database';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { ADMIN_SECTIONS, adminHref, type AdminSection } from '#lib/admin/section.js';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -78,7 +77,7 @@
 </svelte:head>
 
 {#key localeState.value}
-	<div class="admin-console mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 lg:pt-10">
+	<div class="admin-console page-shell">
 		<div class="flex items-center gap-3">
 			<IconShield class="size-7 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 			<div class="min-w-0">
@@ -118,7 +117,6 @@
 				{@render children()}
 			</main>
 		</div>
-		<SiteFooter />
 	</div>
 {/key}
 
@@ -186,7 +184,7 @@
 		}
 		.admin-nav ul {
 			position: sticky;
-			top: calc(var(--site-header, 4.5rem) + 0.75rem);
+			top: calc(var(--site-header) + 0.75rem);
 			flex-direction: column;
 			margin: 0;
 			padding: 0;

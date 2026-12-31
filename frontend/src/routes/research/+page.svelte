@@ -10,8 +10,10 @@
 	import { page } from '$app/state';
 	import FilterChips from '#lib/FilterChips.svelte';
 	import SearchField from '#lib/SearchField.svelte';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { keepInUrl } from '#lib/navigate.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -120,14 +122,8 @@
 
 {#key localeState.value}
 	{const locale = $derived(localeState.value)}
-	<main class="mx-auto w-full max-w-5xl min-w-0 px-4 pb-16 sm:px-6">
-		<header class="pt-8 pb-6 sm:pt-12">
-			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{m.researchTitle()}
-			</h1>
-			<p class="mt-3 max-w-2xl leading-relaxed text-pretty text-[var(--muted)]">
-				{m.researchLead()}
-			</p>
+	<PageShell>
+		<PageHeader title={m.researchTitle()} lead={m.researchLead()}>
 			<SearchField
 				bind:value={q}
 				label={m.researchSearch()}
@@ -146,7 +142,7 @@
 			{#if locale !== 'en'}
 				<p class="mt-3 text-sm text-[var(--muted)]">{m.researchEnglishOnly()}</p>
 			{/if}
-		</header>
+		</PageHeader>
 
 		{#if query}
 			<section aria-label={m.researchSearch()}>
@@ -173,7 +169,7 @@
 						</button>
 					{/if}
 				{:else}
-					<p class="empty">{m.researchNothing({ query })}</p>
+					<EmptyState title={m.researchNothing({ query })} />
 				{/if}
 			</section>
 		{/if}
@@ -305,21 +301,19 @@
 				</div>
 			</section>
 		</div>
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
 	.heading {
-		scroll-margin-top: calc(var(--site-header, 4rem) + 1.5rem);
+		scroll-margin-top: calc(var(--site-header) + 1.5rem);
 		font-size: 1.35rem;
 		font-weight: 800;
 		letter-spacing: -0.015em;
 		color: var(--strong);
 	}
 	.anchor {
-		scroll-margin-top: calc(var(--site-header, 4rem) + 1.5rem);
+		scroll-margin-top: calc(var(--site-header) + 1.5rem);
 	}
 	.lead {
 		margin-top: 0.35rem;
@@ -407,7 +401,7 @@
 		}
 		.opening > :global(form) {
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 1rem);
+			top: calc(var(--site-header) + 1rem);
 		}
 	}
 
@@ -448,13 +442,6 @@
 		background: var(--accent-soft);
 		color: inherit;
 		box-shadow: 0 0 0 2px var(--accent-soft);
-	}
-	.empty {
-		border-radius: 1.25rem;
-		background: var(--bg-2);
-		padding: 1.5rem;
-		line-height: 1.6;
-		color: var(--ink);
 	}
 	.more {
 		margin-top: 1rem;

@@ -53,7 +53,7 @@
 <style>
 	.bar {
 		position: sticky;
-		top: calc(var(--site-header, 3.25rem) + 0.4rem);
+		top: calc(var(--site-header) + 0.4rem);
 		z-index: 30;
 		display: flex;
 		min-width: 0;

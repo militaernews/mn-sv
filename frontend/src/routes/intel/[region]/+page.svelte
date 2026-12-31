@@ -6,6 +6,8 @@
 	import IconCopy from '~icons/lucide/copy';
 	import IconShield from '~icons/lucide/shield';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { ago } from '#lib/convert/time.js';
 	import { formatDateTime } from '#lib/date.js';
@@ -95,23 +97,21 @@
 <SeoHead title="{name} · Intel" description={m.intelCountryLead({ name })} path="/intel/{region}" />
 
 {#key region}
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-8 pb-16 sm:px-6">
-		<a class="back" href="/intel?country={region}">
-			<IconArrowLeft class="size-4" aria-hidden="true" />
-			{m.intelBackToMap()}
-		</a>
-		<header>
-			<h1><span aria-hidden="true">{regionFlag(region) ?? ''}</span> {name}</h1>
-			<div class="actions">
+	<PageShell>
+		<PageHeader
+			title="{regionFlag(region) ?? ''} {name}"
+			back={{ href: '/intel?country={region}', label: m.intelBackToMap() }}
+		>
+			<div class="actions mt-4">
 				<FollowButton code={region} {name} at={row?.headlines[0]?.at} />
 				{#if row}
-					<button type="button" class="btn btn-outline min-h-11 rounded-full" onclick={copyBrief}>
+					<button type="button" class="mn-button min-h-11 rounded-full" onclick={copyBrief}>
 						<IconCopy class="size-4" aria-hidden="true" />
 						{m.intelBriefCopy()}
 					</button>
 				{/if}
 			</div>
-		</header>
+		</PageHeader>
 
 		<div class="top">
 			{#if data.place}
@@ -306,56 +306,13 @@
 				</button>
 			{/if}
 		</section>
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	main :global(.i-h2) {
-		font-family: var(--font-display);
-		font-size: 1.3rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		color: var(--strong);
-	}
-	main :global(.i-lead) {
-		max-width: 44rem;
-		margin-top: 0.3rem;
-		font-size: 0.925rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
 	.i-h3 {
 		font-size: 1rem;
 		font-weight: 800;
-		color: var(--strong);
-	}
-	.back {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.back:hover {
-		color: var(--accent);
-	}
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem 1.5rem;
-		margin-top: 0.25rem;
-	}
-	h1 {
-		font-family: var(--font-display);
-		font-size: clamp(1.9rem, 6vw, 2.75rem);
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		line-height: 1.1;
-		overflow-wrap: anywhere;
 		color: var(--strong);
 	}
 	.actions {

@@ -7,6 +7,7 @@
 	 * Admiralty grading and the hash-linked evidence chain as its core. */
 	import { onMount, tick } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { toasts } from '#lib/toast.svelte.js';
 	import IconPlus from '~icons/lucide/plus';
@@ -171,7 +172,7 @@
 
 <svelte:window ondragover={dragOver} ondragleave={dragLeave} ondrop={drop} />
 
-<div class="osint">
+<main class="osint page-shell page-shell--wide">
 	{#if dropping}
 		<div class="drop"><IconUpload aria-hidden="true" /> {m.osintDrop()}</div>
 	{/if}
@@ -185,13 +186,8 @@
 			void importFile(input.files?.[0]).then(() => (input.value = ''));
 		}}
 	/>
-	<header class="head">
-		<div class="intro">
-			<p class="eyebrow">{m.osintEyebrow()}</p>
-			<h1>{m.osintTitle()}</h1>
-			<p class="lead">{m.osintLead()}</p>
-		</div>
-		<div class="case-bar">
+	<PageHeader eyebrow={m.osintEyebrow()} title={m.osintTitle()} lead={m.osintLead()}>
+		<div class="case-bar mt-4">
 			{#if osint.cases.length}
 				<select value={osint.active?.id ?? ''} onchange={openCase} aria-label={m.osintCases()}>
 					{#each osint.cases as item (item.id)}
@@ -228,7 +224,7 @@
 				</button>
 			{/if}
 		</div>
-	</header>
+	</PageHeader>
 
 	{#if osint.degraded}
 		<p class="notice">{m.osintStorageDegraded()}</p>
@@ -336,7 +332,7 @@
 			</div>
 		{/key}
 	{/if}
-</div>
+</main>
 
 <style>
 	.osint {
@@ -345,42 +341,9 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.9rem;
-		max-width: 1440px;
-		margin: 0 auto;
-		padding: 1rem 1rem 3rem;
-	}
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		justify-content: space-between;
-		gap: 0.9rem;
-	}
-	.intro {
-		max-width: 46rem;
-		min-width: 0;
-	}
-	.eyebrow {
-		margin: 0;
-		color: var(--accent);
-		font-size: 0.78rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-	h1 {
-		margin: 0.1rem 0 0;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
-		font-weight: 800;
-	}
-	.lead {
-		margin: 0.3rem 0 0;
-		max-width: 40rem;
-		color: var(--muted);
-		font-size: 0.88rem;
-		line-height: 1.5;
+		max-width: var(--page-wide);
+		margin-inline: auto;
+		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
 	}
 	.case-bar {
 		display: flex;
@@ -574,11 +537,11 @@
 	@media (min-width: 1181px) {
 		.graph {
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 0.75rem);
+			top: calc(var(--site-header) + 0.75rem);
 		}
 	}
 	.side {
-		scroll-margin-top: calc(var(--site-header, 4rem) + 0.5rem);
+		scroll-margin-top: calc(var(--site-header) + 0.5rem);
 	}
 	/* Fingers need more room than a mouse, in every panel. */
 	@media (pointer: coarse) {

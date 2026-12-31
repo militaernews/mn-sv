@@ -7,8 +7,10 @@
 	import IconPalette from '~icons/lucide/palette';
 	import IconScale from '~icons/lucide/scale';
 	import IconUser from '~icons/lucide/user';
+	import AccountNav from '#lib/AccountNav.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { passStillRuns } from '#lib/account.js';
 	import { formatDate } from '#lib/date.js';
 	import { changeLocale, contentLang, localeState } from '#lib/locale.svelte.js';
@@ -73,11 +75,9 @@
 {#key localeState.value}
 	<SeoHead title={m.settingsTitle()} description={m.settingsDescription()} path="/settings" />
 
-	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-		<header>
-			<h1>{m.settingsTitle()}</h1>
-			<p class="mt-2 text-[var(--muted)]">{m.settingsDescription()}</p>
-		</header>
+	<PageShell>
+		<PageHeader title={m.settingsTitle()} lead={m.settingsDescription()} />
+		<AccountNav />
 
 		<div class="layout">
 			<div class="choices">
@@ -149,7 +149,7 @@
 					{/if}
 				</section>
 
-				<a class="box news" href="/changelog">
+				<section class="box news">
 					<h2>
 						{m.settingsChangelog()}
 						{#if whatsNew.fresh}<span class="role is-new">{m.homeUpdateSince()}</span>{/if}
@@ -162,11 +162,11 @@
 							</li>
 						{/each}
 					</ul>
-					<span class="go">
+					<a class="go" href="/changelog">
 						{m.homeUpdateCta()}
 						<IconArrowRight class="size-4" aria-hidden="true" />
-					</span>
-				</a>
+					</a>
+				</section>
 
 				<nav class="box more" aria-label={m.settingsRelated()}>
 					<button type="button" onclick={() => (shortcuts.open = true)}>
@@ -185,17 +185,10 @@
 				</nav>
 			</div>
 		</div>
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	h1 {
-		font-size: clamp(1.5rem, 7vw, 1.875rem);
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-	}
 	h2 {
 		font-size: 1.125rem;
 		font-weight: 800;
@@ -342,8 +335,7 @@
 	.go :global(svg:last-child) {
 		transition: translate 180ms ease;
 	}
-	.go:hover :global(svg:last-child),
-	.news:hover .go :global(svg:last-child) {
+	.go:hover :global(svg:last-child) {
 		translate: 3px 0;
 	}
 	a.go:hover {
@@ -360,11 +352,10 @@
 		font-size: 0.875rem;
 	}
 	.news {
-		padding-bottom: 0.6rem;
-		transition: border-color 180ms ease;
+		padding-bottom: 0.85rem;
 	}
-	.news:hover {
-		border-color: var(--accent);
+	.news .go {
+		margin-top: 0.35rem;
 	}
 	.news li {
 		display: grid;

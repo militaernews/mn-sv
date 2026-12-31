@@ -268,7 +268,7 @@
 
 <SeoHead title={m.geoPageTitle()} description={m.geoPageDescription()} path="/geo" />
 
-<div class={['geo', stage.beside && 'split']}>
+<main class={['geo', stage.beside && 'split']}>
 	<h1 class="sr-only">{m.geoPageTitle()}</h1>
 	{#if stage.beside}<div class="beside"><Beside /></div>{/if}
 	<div
@@ -356,7 +356,7 @@
 		</div>
 		{#if dropping}<div class="drop" aria-hidden="true"><strong>{m.geoDrop()}</strong></div>{/if}
 	</div>
-</div>
+</main>
 
 <style>
 	.geo {
@@ -387,7 +387,7 @@
 		background: #101f36;
 		container: field / size;
 	}
-	@media (max-width: 45rem) and (orientation: portrait) {
+	@media (width < 40rem) and (orientation: portrait) {
 		.geo {
 			flex-direction: column;
 		}

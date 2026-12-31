@@ -298,6 +298,7 @@
 		font-size: 0.8rem;
 		font-weight: 700;
 		-webkit-box-orient: vertical;
+		line-clamp: 2;
 		-webkit-line-clamp: 2;
 		line-height: 1.3;
 		overflow-wrap: anywhere;

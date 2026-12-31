@@ -288,7 +288,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.9rem;
-		scroll-margin-top: calc(var(--site-header, 3.5rem) + 0.75rem);
+		scroll-margin-top: calc(var(--site-header) + 0.75rem);
 	}
 	.count {
 		margin-bottom: 0.5rem;

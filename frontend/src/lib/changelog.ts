@@ -50,6 +50,27 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2026-12-31',
+		title: 'One layout across the whole site',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Every page now shares the same width, page header and empty-state style, with a grouped navigation sidebar on desktop, a full-screen menu on phones and a footer below the content everywhere'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Tools, research, docs, Newsmix and the account pages no longer drift apart in width or spacing, and the Socmed panel opens in a sheet on small screens instead of pushing the searches down'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The Litfass advert form shows the preview below the form on phones so the first field stays in view'
+			}
+		]
+	},
+	{
 		date: '2026-12-30',
 		title: 'Deep research in OSINT2',
 		changes: [

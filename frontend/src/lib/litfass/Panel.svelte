@@ -53,7 +53,7 @@
 		font-weight: 800;
 		color: var(--strong);
 		outline: none;
-		scroll-margin-top: calc(var(--site-header, 4rem) + 1.75rem);
+		scroll-margin-top: calc(var(--site-header) + 1.75rem);
 	}
 	p {
 		margin-top: 0.15rem;

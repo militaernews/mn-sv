@@ -20,6 +20,7 @@
 		href: (patch: Partial<ChannelQuery>) => string;
 	}
 	let { facets, query, href }: Props = $props();
+	const uid = $props.id();
 
 	const locale = $derived(localeState.value);
 
@@ -52,7 +53,7 @@
 		{#if group.facets.length > 1}
 			<section aria-label={group.title}>
 				<h3>{group.title}</h3>
-				<ul id="nm-facet-{group.key}">
+				<ul id="{uid}-facet-{group.key}">
 					{#each list as facet (facet.value)}
 						{const on = $derived(query[group.key] === facet.value)}
 						{const label = $derived(name(group.key, facet.value))}
@@ -83,7 +84,7 @@
 						type="button"
 						class="more"
 						aria-expanded={opened[group.key]}
-						aria-controls="nm-facet-{group.key}"
+						aria-controls="{uid}-facet-{group.key}"
 						onclick={() => (opened[group.key] = !opened[group.key])}
 					>
 						{opened[group.key]

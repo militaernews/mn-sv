@@ -56,6 +56,8 @@
 	}
 
 	$effect(() => shortcuts.register([{ keys: ['N'], label: m.socmedOpenNext }]));
+	const uid = $props.id();
+
 	function onkeydown(event: KeyboardEvent) {
 		if (pageKey(event) !== 'n' || !next) return;
 		event.preventDefault();
@@ -65,10 +67,10 @@
 
 <svelte:window {onkeydown} />
 
-<section class="known" aria-labelledby="known-title">
+<section class="known" aria-labelledby="{uid}-title">
 	<header>
 		<div class="min-w-0">
-			<h2 id="known-title">{m.socmedKnown()}</h2>
+			<h2 id="{uid}-title">{m.socmedKnown()}</h2>
 			<p>{m.socmedKnownText()}</p>
 		</div>
 		<ProgressRing

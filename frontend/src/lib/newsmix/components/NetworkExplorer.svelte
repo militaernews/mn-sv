@@ -568,7 +568,7 @@
 	}
 	.stage {
 		display: grid;
-		height: max(30rem, calc(100dvh - var(--site-header, 4rem) - 12.5rem));
+		height: max(30rem, calc(100dvh - var(--site-header) - 12.5rem));
 		max-height: 66rem;
 		grid-template-rows: auto auto minmax(0, 1fr);
 		grid-template-columns: minmax(0, 1fr);
@@ -580,7 +580,7 @@
 	/* A phone has a shorter heading, and the bar of the section at its lower edge. */
 	@media (width < 40rem) {
 		.stage {
-			height: max(30rem, calc(100dvh - var(--site-header, 4rem) - 8.25rem));
+			height: max(30rem, calc(100dvh - var(--site-header) - 8.25rem));
 		}
 	}
 	.stage:fullscreen {

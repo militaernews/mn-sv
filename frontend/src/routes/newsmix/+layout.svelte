@@ -59,12 +59,7 @@
 </script>
 
 <AppTheme>
-	<main
-		class={[
-			'nm-main mx-auto flex w-full max-w-5xl min-w-0 flex-col px-4 pt-3 sm:px-6 sm:pt-6 lg:max-w-6xl',
-			pair.on && 'picking'
-		]}
-	>
+	<main class={['nm-main page-shell flex w-full min-w-0 flex-col', pair.on && 'picking']}>
 		<NewsmixNav member={data.member} canModerate={data.canModerate} />
 		{@render children()}
 	</main>

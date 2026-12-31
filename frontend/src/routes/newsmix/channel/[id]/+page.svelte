@@ -277,7 +277,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
 		/* Below the site's header and the bar with the parts. */
-		scroll-margin-top: calc(var(--site-header, 3.25rem) + 4.4rem);
+		scroll-margin-top: calc(var(--site-header) + 4.4rem);
 	}
 	#similar {
 		gap: 0.4rem;

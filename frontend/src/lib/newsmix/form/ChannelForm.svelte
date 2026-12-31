@@ -915,7 +915,7 @@
 		}
 		aside {
 			position: sticky;
-			top: calc(var(--site-header, 3.5rem) + 1rem);
+			top: calc(var(--site-header) + 1rem);
 		}
 		.bar {
 			grid-column: 1 / -1;

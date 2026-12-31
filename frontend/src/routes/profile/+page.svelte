@@ -22,8 +22,9 @@
 	import { revealing } from '#lib/reveal.js';
 	import RevealValue from '#lib/RevealValue.svelte';
 	import { rightsFor } from '#lib/rights.js';
+	import AccountNav from '#lib/AccountNav.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { copyText } from '#lib/toast.svelte.js';
 	import type { PageProps } from './$types';
 
@@ -78,7 +79,8 @@
 
 {#key localeState.value}
 	<SeoHead title={m.profileTitle()} description={m.profileText()} path="/profile" />
-	<main class="mx-auto grid max-w-5xl gap-4 px-4 py-8 sm:px-6 sm:py-12">
+	<PageShell class="grid content-start gap-4">
+		<AccountNav />
 		<header class="who" {@attach revealing({ y: 14 })}>
 			<span class="face" aria-hidden="true">{initial}</span>
 			<div class="min-w-0 flex-1">
@@ -196,15 +198,10 @@
 			{m.profileSettingsLink()}
 			<IconChevron class="size-4" aria-hidden="true" />
 		</a>
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	main > :global(*) {
-		min-width: 0;
-	}
 	.who {
 		display: flex;
 		flex-wrap: wrap;

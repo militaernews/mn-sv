@@ -89,7 +89,7 @@
 
 <style>
 	.pass {
-		scroll-margin-top: calc(var(--site-header, 4rem) + 1rem);
+		scroll-margin-top: calc(var(--site-header) + 1rem);
 		border: 1px solid var(--line);
 		border-radius: 1.375rem;
 		background: var(--card);

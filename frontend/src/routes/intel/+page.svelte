@@ -4,6 +4,8 @@
 	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import IconRefresh from '~icons/lucide/refresh-cw';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import Explorer from '#lib/intel/Explorer.svelte';
 	import Following from '#lib/intel/Following.svelte';
@@ -89,23 +91,19 @@
 {#key localeState.value}
 	<SeoHead title={m.intelTitle()} description={m.intelLead()} path="/intel" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-9 pb-16 sm:px-6">
-		<header class="opening">
-			<div>
-				<h1>{m.intelTitle()}</h1>
-				<p class="i-lead">{m.intelLead()}</p>
-			</div>
-			<div class="live">
+	<PageShell>
+		<PageHeader title={m.intelTitle()} lead={m.intelLead()}>
+			<div class="live mt-4">
 				<span class="flex items-center gap-2">
 					<span class="beat" aria-hidden="true"></span>
 					<span role="status">{m.intelUpdated({ time })}</span>
 				</span>
-				<button type="button" class="btn btn-outline" onclick={refresh} disabled={busy}>
+				<button type="button" class="mn-button" onclick={refresh} disabled={busy}>
 					<IconRefresh class={['size-4', busy && 'motion-safe:animate-spin']} aria-hidden="true" />
 					{m.feedRefresh()}
 				</button>
 			</div>
-		</header>
+		</PageHeader>
 
 		<div class="mt-6">
 			<Explorer {regions} {now} fresh={pulsing} />
@@ -194,42 +192,10 @@
 				</button>
 			</div>
 		{/if}
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	main :global(.i-h2) {
-		font-family: var(--font-display);
-		font-size: 1.3rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		color: var(--strong);
-	}
-	main :global(.i-lead) {
-		max-width: 44rem;
-		margin-top: 0.3rem;
-		font-size: 0.925rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.opening {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1rem 2rem;
-	}
-	.opening > div:first-child {
-		flex: 1 1 24rem;
-	}
-	h1 {
-		font-family: var(--font-display);
-		font-size: clamp(1.9rem, 5vw, 2.5rem);
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		line-height: 1.1;
-		color: var(--strong);
-	}
 	.live {
 		display: flex;
 		align-items: center;

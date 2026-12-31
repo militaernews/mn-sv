@@ -119,7 +119,7 @@
 	path="/admin/gifts/{data.code}"
 />
 
-<BackLink href="/admin/gifts">{m.adminPersonBack()}</BackLink>
+<BackLink href="/admin/gifts">{m.adminNavGifts()}</BackLink>
 
 <PageHead title={data.code} at={data.checkedAt} code>
 	{#if gift}

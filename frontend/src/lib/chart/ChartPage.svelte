@@ -246,7 +246,7 @@
 
 <SeoHead title={m.chTitle()} description={m.chDescription()} path="/chart" />
 
-<main class="tool" style:--stage-height="{stageHeight}px">
+<main class="tool page-shell page-shell--wide" style:--stage-height="{stageHeight}px">
 	<header class="bar">
 		<h1>{m.chTitle()}</h1>
 		<button type="button" class="ghost" onclick={() => (shelf = true)}>
@@ -426,9 +426,9 @@
 
 <style>
 	.tool {
-		max-width: 100rem;
+		max-width: var(--page-wide);
 		margin-inline: auto;
-		padding: 0.75rem clamp(0.75rem, 2.5vw, 2rem) calc(3rem + var(--dock-height, 0px));
+		padding: var(--page-top) var(--page-gutter) calc(var(--page-bottom) + var(--dock-height, 0px));
 	}
 	.bar {
 		display: flex;
@@ -497,12 +497,12 @@
 	}
 	.left {
 		position: sticky;
-		top: calc(var(--site-header, 4rem) + 0.75rem);
+		top: calc(var(--site-header) + 0.75rem);
 		min-width: 0;
 	}
 	.frame {
 		position: relative;
-		width: min(100%, calc((100dvh - var(--site-header, 4rem) - 11.5rem) * var(--ratio)));
+		width: min(100%, calc((100dvh - var(--site-header) - 11.5rem) * var(--ratio)));
 		min-width: min(100%, 18rem);
 		margin-inline: auto;
 	}
@@ -624,7 +624,7 @@
 	}
 	.tabrow {
 		position: sticky;
-		top: var(--site-header, 4rem);
+		top: var(--site-header);
 		z-index: 5;
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -692,7 +692,7 @@
 		}
 		.stage {
 			position: sticky;
-			top: var(--site-header, 4rem);
+			top: var(--site-header);
 			z-index: 6;
 			margin-inline: calc(-1 * clamp(0.75rem, 2.5vw, 2rem));
 			background: var(--bg);
@@ -713,7 +713,7 @@
 			margin-top: 0;
 		}
 		.tabrow {
-			top: calc(var(--site-header, 4rem) + var(--stage-height, 0px));
+			top: calc(var(--site-header) + var(--stage-height, 0px));
 		}
 	}
 	/* Phones on their side: picture left, settings right. */
@@ -723,7 +723,7 @@
 			gap: 0.75rem;
 		}
 		.frame {
-			width: min(100%, calc((100dvh - var(--site-header, 4rem) - 5rem) * var(--ratio)));
+			width: min(100%, calc((100dvh - var(--site-header) - 5rem) * var(--ratio)));
 			min-width: 0;
 		}
 	}

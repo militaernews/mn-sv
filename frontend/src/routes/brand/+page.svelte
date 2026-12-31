@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import AssetPicker from '#lib/brand/AssetPicker.svelte';
 	import Colours from '#lib/brand/Colours.svelte';
 	import ContrastCheck from '#lib/brand/ContrastCheck.svelte';
@@ -148,14 +149,9 @@
 {#key localeState.value}
 	<SeoHead title={m.brandTitle()} description={m.brandText()} path="/brand" />
 
-	<main class="brand mx-auto w-full max-w-6xl min-w-0 px-4 sm:px-6">
-		<header class="pt-8 pb-4 sm:pt-12">
-			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{m.brandTitle()}
-			</h1>
-			<p class="mt-2 max-w-2xl text-[var(--muted)]">{m.brandText()}</p>
-		</header>
-		<nav aria-label={m.docsOnThisPage()}>
+	<PageShell>
+		<PageHeader title={m.brandTitle()} lead={m.brandText()} />
+		<nav class="brand-nav" aria-label={m.docsOnThisPage()}>
 			{#each sections as [id, name] (id)}<a href="#{id}">{name}</a>{/each}
 		</nav>
 
@@ -176,18 +172,14 @@
 		<FontSpecimen {studio} />
 		<Rules />
 		<WatermarkSetting bind:allowed={ownWatermark} />
-	</main>
-	<SiteFooter />
+	</PageShell>
 {/key}
 
 <style>
-	.brand {
-		padding-bottom: 3.5rem;
-	}
-	.brand > :global(section) {
+	:global(.page-shell) > :global(section) {
 		margin-top: 3.5rem;
 	}
-	.brand :global(h2) {
+	:global(.page-shell) :global(h2) {
 		font-size: 1.35rem;
 		font-weight: 800;
 		letter-spacing: -0.01em;
@@ -195,12 +187,6 @@
 		scroll-margin-top: calc(var(--site-header) + 1rem);
 		color: var(--strong);
 	}
-	.brand :global(.lead) {
-		margin-top: 0.25rem;
-		max-width: 42rem;
-		color: var(--muted);
-	}
-
 	nav {
 		display: flex;
 		gap: 0.5rem;

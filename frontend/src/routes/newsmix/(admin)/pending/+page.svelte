@@ -4,6 +4,7 @@
 	import IconInbox from '~icons/lucide/inbox';
 	import IconPlus from '~icons/lucide/plus';
 	import { refreshAll } from '$app/navigation';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import ReviewDesk from '#lib/newsmix/review/ReviewDesk.svelte';
@@ -26,17 +27,13 @@
 
 <SeoHead {title} description={text} path="/newsmix/pending" />
 
-<header>
-	<div>
-		<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-		<p>{text}</p>
-	</div>
+<PageHeader {title} lead={text}>
 	{#if !data.canModerate && data.mine.length}
-		<a class="nm-pill is-strong" href="/newsmix/channel/new">
+		<a class="mn-pill is-main mt-4" href="/newsmix/channel/new">
 			<IconPlus class="size-4" aria-hidden="true" />{m.nmAddChannel()}
 		</a>
 	{/if}
-</header>
+</PageHeader>
 
 {#if failure}
 	<p class="sorry" role="alert"><IconCircleAlert class="size-5" aria-hidden="true" />{failure}</p>
@@ -66,19 +63,6 @@
 {/if}
 
 <style>
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem 1.5rem;
-		margin-bottom: 1rem;
-	}
-	header p {
-		margin-top: 0.25rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
 	.sorry {
 		display: flex;
 		flex-wrap: wrap;

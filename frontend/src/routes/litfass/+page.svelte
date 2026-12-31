@@ -7,6 +7,7 @@
 	import IconLink from '~icons/lucide/link';
 	import IconMapPinned from '~icons/lucide/map-pinned';
 	import IconMegaphone from '~icons/lucide/megaphone';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import FwdManager from '#lib/fwd/FwdManager.svelte';
 	import { SORTS, STATES } from '#lib/litfass/adList.js';
@@ -98,7 +99,7 @@
 	<SeoHead title={m.litfassManagerTitle()} description={m.litfassIntroText()} path="/litfass" />
 
 	<Page>
-		<h1 class="sr-only">{m.litfassManagerTitle()}</h1>
+		<PageHeader title={m.litfassManagerTitle()} lead={m.litfassIntroText()} />
 		{#if views.length > 1}
 			<nav bind:this={nav} aria-label={m.litfassViewsNav()}>
 				{#each views as { id, icon: Icon, label, count } (id)}
@@ -154,7 +155,7 @@
 		gap: 0.25rem;
 		margin-bottom: 1.5rem;
 		border-bottom: 1px solid var(--line);
-		scroll-margin-top: calc(var(--site-header, 4rem) + 0.5rem);
+		scroll-margin-top: calc(var(--site-header) + 0.5rem);
 	}
 	nav a {
 		position: relative;

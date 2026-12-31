@@ -9,9 +9,11 @@
 	import { keepInUrl } from '#lib/navigate.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { revealing } from '#lib/reveal.js';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -45,19 +47,19 @@
 
 {#key localeState.value}
 	<SeoHead title={m.aboutLegal()} description={m.aboutLegalText()} path="/legal" />
-	<main class="legal-index">
-		<h1>{m.aboutLegal()}</h1>
-		<p class="lead">{m.aboutLegalText()}</p>
-		<SearchField
-			bind:value={q}
-			label={m.legalSearch()}
-			found={m.cmdPaletteResults({ count: hits.length })}
-			enterkeyhint="go"
-			class="mt-6"
-			onkeydown={(event) => {
-				if (event.key === 'Enter' && hits[0]) void goto(hits[0].href);
-			}}
-		/>
+	<PageShell>
+		<PageHeader title={m.aboutLegal()} lead={m.aboutLegalText()}>
+			<SearchField
+				bind:value={q}
+				label={m.legalSearch()}
+				found={m.cmdPaletteResults({ count: hits.length })}
+				enterkeyhint="go"
+				class="mt-6"
+				onkeydown={(event) => {
+					if (event.key === 'Enter' && hits[0]) void goto(hits[0].href);
+				}}
+			/>
+		</PageHeader>
 
 		{#if q.trim()}
 			{#if hits.length}
@@ -74,10 +76,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<div class="nothing" role="status">
-					<p class="font-bold text-[var(--strong)]">{m.docsNothing({ query: q.trim() })}</p>
-					<p>{m.docsNothingHint()}</p>
-				</div>
+				<EmptyState title={m.docsNothing({ query: q.trim() })} text={m.docsNothingHint()} />
 			{/if}
 		{:else}
 			<ul class="papers">
@@ -97,27 +96,14 @@
 				{/each}
 			</ul>
 		{/if}
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	.legal-index {
+	:global(.legal-index),
+	:global(.page-shell:has(.papers)),
+	:global(.page-shell:has(.hits)) {
 		container-type: inline-size;
-		width: min(100%, 62rem);
-		margin-inline: auto;
-		padding: 2rem 1rem;
-	}
-	h1 {
-		font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-		font-weight: 800;
-		line-height: 1.15;
-		color: var(--strong);
-	}
-	.lead {
-		margin-top: 0.25rem;
-		line-height: 1.5;
-		color: var(--muted);
 	}
 	.papers,
 	.hits {
@@ -189,15 +175,6 @@
 		padding: 0 0.12em;
 		background: color-mix(in srgb, var(--accent) 24%, transparent);
 		color: inherit;
-	}
-	.nothing {
-		margin-top: 1.25rem;
-		padding: 1.5rem 1.125rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.125rem;
-		line-height: 1.5;
-		text-align: center;
-		color: var(--muted);
 	}
 	@container (min-width: 40rem) {
 		.papers {

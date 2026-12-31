@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import ChannelAvatar from '#lib/newsmix/components/ChannelAvatar.svelte';
@@ -54,10 +55,11 @@
 
 <SeoHead title={m.nmNewTitle()} description={m.nmNewText()} path="/newsmix/channel/new" />
 
-<header>
-	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.nmNewTitle()}</h1>
-	<p>{data.canModerate ? m.nmNewTextModerator() : m.nmNewText()}</p>
-</header>
+<PageHeader
+	title={m.nmNewTitle()}
+	lead={data.canModerate ? m.nmNewTextModerator() : m.nmNewText()}
+	back={{ href: '/newsmix', label: m.nmNavChannels() }}
+/>
 
 {#if sent}
 	<div class="sent" tabindex="-1" bind:this={card} role="status">
@@ -94,15 +96,6 @@
 />
 
 <style>
-	header {
-		margin-bottom: 1rem;
-	}
-	header p {
-		margin-top: 0.25rem;
-		font-size: 0.9rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
 	.sent {
 		display: flex;
 		flex-wrap: wrap;

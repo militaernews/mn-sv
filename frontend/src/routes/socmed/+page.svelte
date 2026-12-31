@@ -13,6 +13,9 @@
 	import IconShuffle from '~icons/lucide/shuffle';
 	import FilterChips from '#lib/FilterChips.svelte';
 	import SearchField from '#lib/SearchField.svelte';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { keepInUrl } from '#lib/navigate.js';
@@ -151,15 +154,8 @@
 {#key localeState.value}
 	<SeoHead title={m.socmedTitle()} description={m.socmedText()} path="/socmed" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pb-16 sm:px-6">
-		<header class="pt-8 pb-5 sm:pt-12">
-			<h1 class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-				{m.socmedTitle()}
-			</h1>
-			<p class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-				{m.socmedLead()}
-			</p>
-		</header>
+	<PageShell>
+		<PageHeader title={m.socmedTitle()} lead={m.socmedLead()} />
 
 		<QuickSearch bind:platform />
 
@@ -321,7 +317,7 @@
 		</section>
 
 		<div class="mt-10"><SearchLogList /></div>
-	</main>
+	</PageShell>
 {/key}
 
 <style>

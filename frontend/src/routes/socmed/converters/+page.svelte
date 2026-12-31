@@ -14,6 +14,8 @@
 	import IconTimer from '~icons/lucide/timer';
 	import IconX from '~icons/lucide/x';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import DurationPanel from '#lib/convert/DurationPanel.svelte';
 	import LinkPanel from '#lib/convert/LinkPanel.svelte';
@@ -302,25 +304,12 @@
 {#key localeState.value}
 	<SeoHead title={m.convTitle()} description={m.convLead()} path="/socmed/converters" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pt-8 pb-16 sm:px-6 sm:pt-10">
-		<header class="max-w-2xl">
-			<a href="/socmed" class="back">
-				<IconArrowLeft class="size-4" aria-hidden="true" />
-				{m.socmedTitle()}
-			</a>
-			<h1
-				{@attach revealing({ y: 20 })}
-				class="mt-2 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
-			>
-				{m.convTitle()}
-			</h1>
-			<p
-				{@attach revealing({ y: 16, delay: 60 })}
-				class="mt-3 text-base leading-relaxed text-[var(--muted)]"
-			>
-				{m.convLead()}
-			</p>
-		</header>
+	<PageShell>
+		<PageHeader
+			title={m.convTitle()}
+			lead={m.convLead()}
+			back={{ href: '/socmed', label: m.socmedTitle() }}
+		/>
 
 		<div class="mt-6" {@attach revealing({ y: 12, delay: 100 })}>
 			<div class="field">
@@ -491,22 +480,10 @@
 				{/key}
 			</section>
 		</div>
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	.back {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.back:hover {
-		text-decoration: underline;
-	}
 	.field {
 		display: flex;
 		min-height: 4rem;

@@ -14,6 +14,7 @@
 	import { ABOUT_STORY } from '#lib/aboutStory.js';
 	import { countup } from '#lib/countup.js';
 	import LoadingImage from '#lib/LoadingImage.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { keepInUrl } from '#lib/navigate.js';
 	import { pauseOffscreen } from '#lib/offscreen.js';
@@ -22,7 +23,6 @@
 	import { REACH } from '#lib/reach.js';
 	import { revealing } from '#lib/reveal.js';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { copyText } from '#lib/toast.svelte.js';
 	import type { PageData } from './$types';
 
@@ -74,7 +74,7 @@
 {#key localeState.value}
 	<SeoHead title={m.aboutTitle()} description={m.aboutDescription()} path="/about" />
 
-	<main class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+	<PageShell width="reading">
 		<section
 			use:pauseOffscreen
 			class="about-rise relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[#06142a] text-[#e6f6ff] shadow-xl"
@@ -343,9 +343,7 @@
 				</a>
 			</div>
 		</section>
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>

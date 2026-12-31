@@ -2,7 +2,6 @@
 	/** The page behind a link somebody was sent: what it is about and the one thing to do next,
 	 *  and beside it what that opens. */
 	import type { Snippet } from 'svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 
 	interface Props {
 		title: string;
@@ -37,15 +36,15 @@
 		</div>
 		{#if aside}<div class="side">{@render aside()}</div>{/if}
 	</div>
-	<SiteFooter />
 </main>
 
 <style>
 	.arrival {
 		container-type: inline-size;
-		width: min(100%, 62rem);
+		width: 100%;
+		max-width: var(--page-max);
 		margin-inline: auto;
-		padding: 1.25rem 1rem 2rem;
+		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
 	}
 	.leaf {
 		overflow: hidden;

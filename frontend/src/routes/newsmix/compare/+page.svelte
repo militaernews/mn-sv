@@ -5,6 +5,7 @@
 	import IconDices from '~icons/lucide/dices';
 	import IconLink from '~icons/lucide/link';
 	import IconLock from '~icons/lucide/lock';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -101,16 +102,12 @@
 
 <SeoHead {title} description={m.nmCompareText()} path="/newsmix/compare" />
 
-<header>
-	<div>
-		<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.nmCompareTitle()}</h1>
-		<p>{m.nmCompareText()}</p>
-	</div>
-	<button type="button" class="nm-pill" onclick={draw}>
+<PageHeader title={m.nmCompareTitle()} lead={m.nmCompareText()}>
+	<button type="button" class="mn-pill mt-4" onclick={draw}>
 		<IconDices class="size-4" aria-hidden="true" />
 		{single ? m.nmVersusRandomOne() : m.nmVersusRandom()}
 	</button>
-</header>
+</PageHeader>
 
 <VersusPicker choices={data.options} {a} {b} onpick={(first, second) => show(first, second)} />
 
@@ -185,20 +182,6 @@
 </div>
 
 <style>
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		justify-content: space-between;
-		gap: 0.75rem 1.5rem;
-		margin-bottom: 1.1rem;
-	}
-	header p {
-		max-width: 60ch;
-		margin-top: 0.25rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
 	.stage {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);

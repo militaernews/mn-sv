@@ -20,11 +20,13 @@
 	import IconX from '~icons/lucide/x';
 	import DocIcon from './DocIcon.svelte';
 	import FilterChips from './FilterChips.svelte';
+	import EmptyState from './EmptyState.svelte';
 	import LoadingImage from './LoadingImage.svelte';
+	import PageHeader from './PageHeader.svelte';
+	import PageShell from './PageShell.svelte';
 	import ProgressRing from './ProgressRing.svelte';
 	import SearchField from './SearchField.svelte';
 	import SeoHead from './SeoHead.svelte';
-	import SiteFooter from './SiteFooter.svelte';
 	import { docLogo } from './docLogo.js';
 	import { docProgress } from './docProgress.svelte.js';
 	import { isBegun, nextUnread, unfinished } from './docReading.js';
@@ -240,22 +242,14 @@
 {#key localeState.value}
 	<SeoHead title="{m.navDocs()} · MilitärNews" description={m.docsDescription()} path="/docs" />
 
-	<main
-		class="mx-auto w-full max-w-6xl px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10"
-	>
+	<PageShell>
 		<div class="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
-			<header {@attach revealing({ y: 20 })}>
-				<p
-					class="flex items-center gap-2 text-xs font-bold tracking-widest text-[var(--accent)] uppercase"
-				>
-					<IconBookOpen class="size-4" aria-hidden="true" />
-					{m.navDocs()}
-				</p>
-				<h1 class="mt-3 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl">
-					{m.docsTitle()}
-				</h1>
-				<p class="mt-3 text-lg leading-relaxed text-[var(--muted)]">{m.docsLead()}</p>
-			</header>
+			<PageHeader
+				eyebrow={m.navDocs()}
+				title={m.docsTitle()}
+				lead={m.docsLead()}
+				icon={IconBookOpen}
+			/>
 
 			<section
 				class="desk"
@@ -363,11 +357,10 @@
 					<p class="text-sm text-[var(--muted)]" role="status">{m.docsInsideFailed()}</p>
 				{/if}
 				{#if !shown.length && !inside.length}
-					<div class="empty" role="status">
-						<p class="text-lg font-bold text-[var(--strong)]">{m.docsNothing({ query: needle })}</p>
-						<p class="mt-1 text-[var(--muted)]">{m.docsNothingHint()}</p>
+					<EmptyState title={m.docsNothing({ query: needle })} text={m.docsNothingHint()}>
 						<button
 							type="button"
+							class="nm-pill"
 							onclick={() => {
 								q = '';
 								section = 'all';
@@ -375,7 +368,7 @@
 						>
 							{m.docsShowAll()}
 						</button>
-					</div>
+					</EmptyState>
 				{/if}
 			</div>
 		{:else}
@@ -403,9 +396,7 @@
 				{/each}
 			</nav>
 		{/if}
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
@@ -610,16 +601,6 @@
 		border-radius: 1.25rem;
 		padding: 2rem 1.5rem;
 		text-align: center;
-	}
-	.empty button {
-		min-height: 2.75rem;
-		margin-top: 1rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding-inline: 1.25rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent-ink);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.hits li {

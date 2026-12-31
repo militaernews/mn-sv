@@ -4,6 +4,7 @@
 	import { untrack } from 'svelte';
 	import { afterNavigate, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -34,23 +35,20 @@
 
 <SeoHead title={m.nmNetworkTitle()} description={m.nmNetworkText()} path="/newsmix/network" />
 
-<header>
-	<div class="min-w-0">
-		<h1>{m.nmNetworkTitle()}</h1>
-		{#if view.nodes.length}
-			<p>
-				{m.nmNetworkIntro({
-					channels: full(view.nodes.length, locale),
-					links: full(view.edges.length - view.routes, locale)
-				})}
-			</p>
-		{/if}
-	</div>
-	<a href="/docs/newsmix#{m.nmEngHowAnchor()}">
+<PageHeader
+	title={m.nmNetworkTitle()}
+	lead={view.nodes.length
+		? m.nmNetworkIntro({
+				channels: full(view.nodes.length, locale),
+				links: full(view.edges.length - view.routes, locale)
+			})
+		: undefined}
+>
+	<a class="mn-back" href="/docs/newsmix#{m.nmEngHowAnchor()}">
 		<IconInfo class="size-4" aria-hidden="true" />
 		{m.nmEngHow()}
 	</a>
-</header>
+</PageHeader>
 
 {#if data.loadError}
 	<div role="alert" class="empty">
@@ -72,51 +70,6 @@
 {/if}
 
 <style>
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 0.35rem 1.5rem;
-		margin-bottom: 0.85rem;
-	}
-	h1 {
-		font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		line-height: 1.2;
-		color: var(--strong);
-	}
-	header p {
-		margin-top: 0.15rem;
-		font-size: 0.9rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	header a {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		margin-bottom: -0.5rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--accent);
-	}
-	header a:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-	/* On a phone every line above the map costs map. */
-	@media (width < 40rem) {
-		header {
-			margin-bottom: 0.6rem;
-		}
-		header a,
-		header p {
-			display: none;
-		}
-	}
 	.empty {
 		display: grid;
 		justify-items: center;

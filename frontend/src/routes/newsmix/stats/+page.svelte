@@ -8,6 +8,7 @@
 	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconCompare from '~icons/lucide/git-compare';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -212,10 +213,7 @@
 
 <SeoHead title={m.statsTitle()} description={m.statsText()} path="/newsmix/stats" />
 
-<header class="mb-4">
-	<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{m.statsTitle()}</h1>
-	<p class="mt-1 max-w-2xl text-sm text-[var(--muted)]">{m.statsText()}</p>
-</header>
+<PageHeader title={m.statsTitle()} lead={m.statsText()} />
 
 {#if data.loadError || !o}
 	<div role="alert" class="sorry">
@@ -442,7 +440,7 @@
 	/* Stays in reach while the long page scrolls below it. */
 	.jump {
 		position: sticky;
-		top: calc(var(--site-header, 0px) + 0.4rem);
+		top: calc(var(--site-header) + 0.4rem);
 		z-index: 20;
 		overflow: clip;
 		margin: 0.9rem -0.25rem;
@@ -459,7 +457,7 @@
 	}
 	.wide {
 		min-width: 0;
-		scroll-margin-top: calc(var(--site-header, 4rem) + 4.5rem);
+		scroll-margin-top: calc(var(--site-header) + 4.5rem);
 	}
 	.wait {
 		height: 14rem;

@@ -17,10 +17,10 @@
 	import DocFinish from './DocFinish.svelte';
 	import DocIcon from './DocIcon.svelte';
 	import LoadingImage from './LoadingImage.svelte';
+	import PageShell from './PageShell.svelte';
 	import McpToken from './McpToken.svelte';
 	import ProgressRing from './ProgressRing.svelte';
 	import SeoHead from './SeoHead.svelte';
-	import SiteFooter from './SiteFooter.svelte';
 	import { reveal } from './reveal.js';
 	import { focusTrap } from './focusTrap.js';
 	import { groupDocs, sortDocs, type DocMeta, type DocSectionId } from './docsMeta.js';
@@ -374,8 +374,9 @@
 		type="article"
 	/>
 
-	<div
-		class="mx-auto w-full max-w-7xl px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[14rem_minmax(0,1fr)_13rem]"
+	<PageShell
+		width="wide"
+		class="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[14rem_minmax(0,1fr)_13rem]"
 	>
 		<!-- Section navigation: wide screens only; small screens use the breadcrumb and pager -->
 		<aside class="hidden lg:block">
@@ -436,7 +437,7 @@
 			</nav>
 		</aside>
 
-		<main class="mx-auto w-full max-w-3xl min-w-0 lg:mx-0 lg:max-w-none">
+		<div class="mx-auto w-full max-w-3xl min-w-0 lg:mx-0 lg:max-w-none">
 			<nav aria-label={m.docsBreadcrumb()}>
 				<ol class="flex flex-wrap items-center gap-1 text-sm text-[var(--muted)]">
 					<li><a href="/docs" class="hover:text-[var(--accent)]">{m.navDocs()}</a></li>
@@ -639,7 +640,7 @@
 					{m.docsAllPages()}
 				</a>
 			</article>
-		</main>
+		</div>
 
 		{#if doc.toc.length}
 			<aside class="hidden xl:block">
@@ -664,8 +665,7 @@
 				</nav>
 			</aside>
 		{/if}
-	</div>
-	<div class="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6"><SiteFooter /></div>
+	</PageShell>
 {/key}
 
 {#if zoomed}
@@ -700,11 +700,11 @@
 <style>
 	.guide {
 		/* Headings stop below the site header and, on small screens, the contents bar. */
-		--doc-offset: calc(var(--site-header, 4rem) + 4.75rem);
+		--doc-offset: calc(var(--site-header) + 4.75rem);
 	}
 	@media (min-width: 80rem) {
 		.guide {
-			--doc-offset: calc(var(--site-header, 4rem) + 1.5rem);
+			--doc-offset: calc(var(--site-header) + 1.5rem);
 		}
 	}
 	.tool {

@@ -14,10 +14,12 @@
 	import IconX from '~icons/lucide/x';
 	import ChangelogDay from '#lib/ChangelogDay.svelte';
 	import ChangelogTimeline from '#lib/ChangelogTimeline.svelte';
+	import EmptyState from '#lib/EmptyState.svelte';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import type { ChangeKind, ChangeScope } from '#lib/changelog.js';
 	import { CHANGE_AREAS } from '#lib/changelogAreas.js';
 	import {
@@ -268,15 +270,8 @@
 {#key localeState.value}
 	<SeoHead title={m.changelogTitle()} description={m.changelogText()} path="/changelog" />
 
-	<main class="mx-auto w-full max-w-5xl min-w-0 px-4 pb-16 sm:px-6">
-		<header class="pt-8 pb-4 sm:pt-12">
-			<h1
-				{@attach revealing({ y: 20 })}
-				class="flex items-center gap-3 text-[clamp(1.4rem,7.6vw,1.875rem)] font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
-			>
-				<IconScroll class="size-8 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-				{m.changelogTitle()}
-			</h1>
+	<PageShell>
+		<PageHeader title={m.changelogTitle()} icon={IconScroll}>
 			<!-- One line, whoever reads it, so nothing below it moves. -->
 			<div class="lead">
 				{#if news.all}
@@ -342,7 +337,7 @@
 					/>
 				</div>
 			</div>
-		</header>
+		</PageHeader>
 
 		<ChangelogTimeline
 			bind:element={bar}
@@ -418,10 +413,8 @@
 				{/each}
 			</section>
 		{:else}
-			<div class="nothing" in:fade={{ duration: calm() ? 0 : 160 }}>
-				<IconSearch class="size-7 text-[var(--accent)]" aria-hidden="true" />
-				<p>{m.changelogNoMatches()}</p>
-				<div class="flex flex-wrap justify-center gap-2">
+			<EmptyState icon={IconSearch} title={m.changelogNoMatches()}>
+				<div class="flex flex-wrap gap-2">
 					{#if anywhere}
 						<button type="button" class="quiet is-main" onclick={() => clearFilters(true)}>
 							{m.changelogAnywhere({ count: anywhere })}
@@ -432,7 +425,7 @@
 						{m.changelogClear()}
 					</button>
 				</div>
-			</div>
+			</EmptyState>
 		{/each}
 
 		{#if list.length > limit}
@@ -443,16 +436,10 @@
 				</button>
 			</div>
 		{/if}
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	main {
-		/* Where a day starts below the header and the slider. */
-		--log-offset: calc(var(--site-header, 4rem) + 6rem);
-	}
 	.lead {
 		display: flex;
 		min-height: 2.75rem;
@@ -592,22 +579,6 @@
 		height: 1px;
 		flex: 1;
 		background: var(--line);
-	}
-	.nothing {
-		display: grid;
-		justify-items: center;
-		gap: 0.9rem;
-		margin-top: 2rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.25rem;
-		padding: 2.5rem 1.25rem;
-		text-align: center;
-		color: var(--muted);
-	}
-	@media (max-height: 30rem) {
-		main {
-			--log-offset: calc(var(--site-header, 4rem) + 0.75rem);
-		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.quiet {

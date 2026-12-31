@@ -12,9 +12,10 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { QUIET } from '#lib/profile/buttons.js';
 	import type { Lang } from '#lib/projects.js';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { LAST_UPDATED } from '#lib/site.js';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { copyText } from '#lib/toast.svelte.js';
 	import type { PageProps } from './$types';
 
@@ -50,7 +51,7 @@
 {#key localeState.value}
 	{const title = $derived(LEGAL_TITLE[data.slug]())}
 	<SeoHead {title} description={LEGAL_SUMMARY[data.slug]()} path={LEGAL_HREF(data.slug)} />
-	<main class="legal-page">
+	<PageShell>
 		<nav class="papers" aria-label={m.aboutLegal()}>
 			{#each LEGAL_SLUGS as slug (slug)}
 				<a href={LEGAL_HREF(slug)} aria-current={slug === data.slug ? 'page' : undefined}>
@@ -59,19 +60,17 @@
 			{/each}
 		</nav>
 
-		<header>
-			<div class="min-w-0">
-				<h1>{title}</h1>
-				<p>{LEGAL_SUMMARY[data.slug]()}</p>
+		<PageHeader {title} lead={LEGAL_SUMMARY[data.slug]()}>
+			<div class="mt-3 flex flex-wrap items-center gap-3">
 				<p class="date">{m.legalUpdated()}: {formatDate(LAST_UPDATED)}</p>
+				<FilterChips
+					options={TEXTS}
+					value={lang}
+					label={m.legalTextLanguage()}
+					onpick={(id) => (picked = id)}
+				/>
 			</div>
-			<FilterChips
-				options={TEXTS}
-				value={lang}
-				label={m.legalTextLanguage()}
-				onpick={(id) => (picked = id)}
-			/>
-		</header>
+		</PageHeader>
 		{#if isUnfinished(sections)}<Notice tone="hint" text={m.legalNotice()} />{/if}
 
 		<div class="spread">
@@ -117,18 +116,10 @@
 				</article>
 			</div>
 		</div>
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	.legal-page {
-		--doc-offset: calc(var(--site-header, 4rem) + 4.75rem);
-		container-type: inline-size;
-		width: min(100%, 62rem);
-		margin-inline: auto;
-		padding: 1.25rem 1rem 2rem;
-	}
 	.papers {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,29 +152,6 @@
 		color: var(--strong);
 		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
 	}
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		justify-content: space-between;
-		gap: 0.75rem 1.5rem;
-		margin-block: 1.75rem 1.25rem;
-	}
-	h1 {
-		font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-		font-weight: 800;
-		line-height: 1.15;
-		color: var(--strong);
-		overflow-wrap: break-word;
-	}
-	header p {
-		margin-top: 0.25rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	header .date {
-		font-size: 0.875rem;
-	}
 	.beside {
 		display: none;
 	}
@@ -213,7 +181,7 @@
 	}
 	@container (min-width: 52rem) {
 		.spread {
-			--doc-offset: calc(var(--site-header, 4rem) + 1.5rem);
+			--doc-offset: calc(var(--site-header) + 1.5rem);
 			display: grid;
 			grid-template-columns: 15rem minmax(0, 1fr);
 			gap: 2.5rem;
@@ -222,10 +190,10 @@
 		.beside {
 			display: block;
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 1.5rem);
+			top: calc(var(--site-header) + 1.5rem);
 			align-self: start;
 			overflow-y: auto;
-			max-height: calc(100dvh - var(--site-header, 4rem) - 3rem);
+			max-height: calc(100dvh - var(--site-header) - 3rem);
 		}
 		.beside p {
 			margin-bottom: 0.5rem;

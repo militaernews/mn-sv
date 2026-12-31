@@ -6,10 +6,10 @@
 	import IconLayoutGrid from '~icons/lucide/layout-grid';
 	import IconScroll from '~icons/lucide/scroll-text';
 	import CountUp from './CountUp.svelte';
+	import PageShell from './PageShell.svelte';
 	import JumpBackIn from './JumpBackIn.svelte';
 	import ProjectCard from './ProjectCard.svelte';
 	import SeoHead from './SeoHead.svelte';
-	import SiteFooter from './SiteFooter.svelte';
 	import TaskFinder from './TaskFinder.svelte';
 	import ToolRadar from './ToolRadar.svelte';
 	import { revealing } from './reveal.js';
@@ -66,7 +66,7 @@
 {#key localeState.value}
 	<SeoHead title={m.uiTitle()} description={m.uiDescription()} path="/" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 sm:px-6 {inTg ? 'pb-8' : 'pb-16'}">
+	<PageShell class={inTg ? 'pb-8' : undefined}>
 		<!-- 1. What MilitärNews is, and the way to the right tool. -->
 		<header class={['intro', inTg && 'is-tight']}>
 			<div class="hero-glow" aria-hidden="true"></div>
@@ -214,9 +214,7 @@
 				</a>
 			</li>
 		</ul>
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>

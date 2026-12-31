@@ -4,8 +4,8 @@
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { keepInUrl } from '#lib/navigate.js';
 	import { full } from '#lib/newsmix/format.js';
@@ -129,14 +129,11 @@
 	{/if}
 {/snippet}
 
-<main bind:this={top} class={['desk', desk.picture && 'with-picture']}>
+<main bind:this={top} class={['desk page-shell page-shell--wide', desk.picture && 'with-picture']}>
 	<p class="sr-only" role="status">{said}</p>
 	{#key localeState.value}
 		{#if fresh}
-			<header>
-				<h1>{m.vizTitle()}</h1>
-				<p>{m.vizLead()}</p>
-			</header>
+			<PageHeader title={m.vizTitle()} lead={m.vizLead()} />
 			{@render trouble()}
 			<div class="ways">
 				<DropZone over={depth > 0} />
@@ -179,23 +176,18 @@
 {#if depth > 0 && !fresh}
 	<div class="drop" aria-hidden="true"><p>{m.vizDropHere()}</p></div>
 {/if}
-<SiteFooter />
 
 <style>
 	.desk {
 		display: grid;
 		width: 100%;
-		max-width: 76rem;
-		min-height: calc(100dvh - var(--site-header, 4rem));
+		max-width: var(--page-wide);
+		min-height: calc(100dvh - var(--site-header));
 		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
 		gap: 1.75rem;
 		margin-inline: auto;
-		padding: 1.5rem 1rem 4rem;
-	}
-	header {
-		display: grid;
-		gap: 0.4rem;
+		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
 	}
 	h1 {
 		font-family: var(--font-display);
@@ -204,12 +196,6 @@
 		line-height: 1.12;
 		text-wrap: balance;
 		color: var(--strong);
-	}
-	header p {
-		max-width: 44rem;
-		font-size: 1.02rem;
-		line-height: 1.55;
-		color: var(--muted);
 	}
 	.ways {
 		display: grid;
@@ -340,7 +326,7 @@
 		}
 		.side {
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 1rem);
+			top: calc(var(--site-header) + 1rem);
 			align-self: start;
 		}
 	}

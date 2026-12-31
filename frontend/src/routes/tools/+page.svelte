@@ -14,8 +14,10 @@
 	import FilterChips from '#lib/FilterChips.svelte';
 	import ProjectCard from '#lib/ProjectCard.svelte';
 	import SearchField from '#lib/SearchField.svelte';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 	import { favorites } from '#lib/favorites.svelte.js';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { keepInUrl, openHref } from '#lib/navigate.js';
@@ -271,21 +273,8 @@
 {#key localeState.value}
 	<SeoHead title={m.toolsTitle()} description={m.toolsLead()} path="/tools" />
 
-	<main class="mx-auto w-full max-w-6xl min-w-0 px-4 pb-16 sm:px-6">
-		<header class="pt-8 pb-5 sm:pt-12">
-			<h1
-				{@attach revealing({ y: 20 })}
-				class="text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-4xl"
-			>
-				{m.toolsTitle()}
-			</h1>
-			<p
-				{@attach revealing({ y: 16, delay: 60 })}
-				class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]"
-			>
-				{m.toolsLead()}
-			</p>
-
+	<PageShell>
+		<PageHeader title={m.toolsTitle()} lead={m.toolsLead()}>
 			<div class="controls" {@attach revealing({ y: 12, delay: 100 })}>
 				<SearchField
 					bind:value={q}
@@ -368,7 +357,7 @@
 					</button>
 				</div>
 			{/if}
-		</header>
+		</PageHeader>
 
 		<div class="sentinel" bind:this={sentinel} aria-hidden="true"></div>
 		<div class={['toolbar', stuck && 'is-stuck']}>
@@ -441,10 +430,11 @@
 			</section>
 		{/each}
 		{#if !sections.length}
-			<div class="nothing" in:fade={{ duration: calm() ? 0 : 160 }}>
-				<IconStar class="size-7 text-[var(--accent)]" aria-hidden="true" />
-				<p>{filter === 'favorites' && !typed ? m.toolsNoFavorites() : m.toolsNoResults()}</p>
-				<div class="flex flex-wrap justify-center gap-2">
+			<EmptyState
+				icon={IconStar}
+				title={filter === 'favorites' && !typed ? m.toolsNoFavorites() : m.toolsNoResults()}
+			>
+				<div class="flex flex-wrap gap-2">
 					{#if typed}
 						<button
 							type="button"
@@ -468,11 +458,9 @@
 						{m.toolsTitle()}
 					</button>
 				</div>
-			</div>
+			</EmptyState>
 		{/if}
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
@@ -622,17 +610,17 @@
 	}
 	.sentinel {
 		height: 1px;
-		scroll-margin-top: calc(var(--site-header, 4rem) - 1px);
+		scroll-margin-top: calc(var(--site-header) - 1px);
 	}
 	.toolbar {
 		position: sticky;
-		top: var(--site-header, 4rem);
+		top: var(--site-header);
 		z-index: 30;
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		margin: 0 -1rem 1rem;
-		padding: 0.6rem 1rem;
+		margin: 0 calc(-1 * var(--page-gutter)) 1rem;
+		padding: 0.6rem var(--page-gutter);
 		border-bottom: 1px solid transparent;
 		transition:
 			border-color 200ms ease,
@@ -666,10 +654,6 @@
 		color: var(--accent);
 	}
 	@media (width >= 40rem) {
-		.toolbar {
-			margin-inline: -1.5rem;
-			padding-inline: 1.5rem;
-		}
 		.toolbar-more {
 			display: flex;
 		}
@@ -724,18 +708,6 @@
 	}
 	.star.is-saved :global(svg) {
 		fill: currentColor;
-	}
-	.nothing {
-		display: grid;
-		justify-items: center;
-		gap: 0.9rem;
-		margin-bottom: 3rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.25rem;
-		padding: 2.5rem 1.5rem;
-		text-align: center;
-		font-size: 0.95rem;
-		color: var(--muted);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.star.is-saved :global(svg) {

@@ -1,60 +1,145 @@
 <script lang="ts">
-	/** Desktop navigation rail: the site's sections stacked on the left, so the
-	 *  top bar stays slim and the page keeps its vertical space. */
+	/** Desktop navigation: the site's sections and tools in one labelled sidebar. */
 	import { page } from '$app/state';
+	import IconChartColumn from '~icons/lucide/chart-column';
+	import IconGem from '~icons/lucide/gem';
+	import IconGlobe from '~icons/lucide/globe';
+	import IconMap from '~icons/lucide/map';
+	import IconMegaphone from '~icons/lucide/megaphone';
+	import IconPalette from '~icons/lucide/palette';
+	import IconRadar from '~icons/lucide/radar';
+	import IconScanEye from '~icons/lucide/scan-eye';
+	import IconSettings from '~icons/lucide/settings';
+	import IconUser from '~icons/lucide/user-round';
+	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localeState } from '#lib/locale.svelte.js';
-	import { isUnder, SITE_PAGES, type SitePage } from '#lib/sitePages.js';
+	import { PROJECTS } from '#lib/projects.js';
+	import { isUnder, SITE_PAGES, type NavIcon } from '#lib/sitePages.js';
 	import { whatsNew } from '#lib/whatsNew.svelte.js';
 
-	const main = SITE_PAGES.filter((item) => item.rail === 'main');
-	const bottom = SITE_PAGES.filter((item) => item.rail === 'bottom');
+	const lang = $derived(contentLang(localeState.value));
 
-	const activeIn = (list: SitePage[]) =>
-		list.findIndex((item) => isUnder(page.url.pathname, item.href));
+	const workspaceHrefs = ['/', '/tools', '/newsmix', '/intel', '/research'];
+	const libraryHrefs = ['/docs', '/changelog', '/about'];
+	const workspace = $derived(
+		workspaceHrefs
+			.map((href) => SITE_PAGES.find((item) => item.href === href))
+			.filter((item) => item !== undefined)
+	);
+	const library = $derived(
+		libraryHrefs
+			.map((href) => SITE_PAGES.find((item) => item.href === href))
+			.filter((item) => item !== undefined)
+	);
+
+	const TOOL_ICONS = [
+		{ id: 'viz', icon: IconScanEye },
+		{ id: 'geo', icon: IconMap },
+		{ id: 'chart', icon: IconChartColumn },
+		{ id: 'osint2', icon: IconRadar },
+		{ id: 'socmed', icon: IconGlobe },
+		{ id: 'litfass', icon: IconMegaphone },
+		{ id: 'brand', icon: IconPalette }
+	];
+	const tools = $derived(
+		TOOL_ICONS.flatMap(({ id, icon }) => {
+			const project = PROJECTS.find((item) => item.id === id);
+			if (!project) return [];
+			return [
+				{
+					href: project.href,
+					label: () => project.text[lang].name,
+					icon,
+					fresh: false
+				}
+			];
+		})
+	);
+	const bottom = $derived([
+		{
+			href: '/pricing',
+			label: m.navPricing,
+			icon: IconGem,
+			fresh: false
+		},
+		{
+			href: '/settings',
+			label: m.navSettings,
+			icon: IconSettings,
+			fresh: false
+		},
+		{
+			href: '/profile',
+			label: m.navProfile,
+			icon: IconUser,
+			fresh: false
+		}
+	]);
+
+	const active = (href: string) => isUnder(page.url.pathname, href);
 </script>
 
-{#snippet links(list: SitePage[])}
-	{const active = $derived(activeIn(list))}
-	<!-- One marker per list: it slides to the open section instead of blinking there. -->
-	<li
-		class={['rail-marker', active < 0 && 'is-off']}
-		style:--at={Math.max(active, 0)}
-		aria-hidden="true"
-	></li>
-	{#each list as item, index (item.href)}
-		{const Icon = $derived(item.icon)}
-		{const fresh = $derived(item.href === '/changelog' && whatsNew.fresh)}
-		<li>
-			<a
-				href={item.href}
-				aria-label={fresh ? `${item.label()} – ${m.navWhatsNew()}` : item.label()}
-				class={['rail-link', index === active && 'is-active']}
-				aria-current={index === active ? 'page' : undefined}
-			>
-				<Icon class="size-5" aria-hidden="true" />
-				{#if fresh}<span class="rail-dot" aria-hidden="true"></span>{/if}
-				<span class="rail-tip" aria-hidden="true">
-					{item.label()}
-					{#if item.key}<kbd>G {item.key.toUpperCase()}</kbd>{/if}
-				</span>
-			</a>
-		</li>
-	{/each}
+{#snippet links(list: { href: string; label: () => string; icon: NavIcon; fresh?: boolean }[])}
+	<ul class="rail-list">
+		{#each list as item (item.href)}
+			{const Icon = $derived(item.icon)}
+			{const current = $derived(active(item.href))}
+			{const fresh = $derived(item.fresh ?? (item.href === '/changelog' && whatsNew.fresh))}
+			<li>
+				<a
+					href={item.href}
+					class={['rail-link', current && 'is-active']}
+					aria-current={current ? 'page' : undefined}
+				>
+					<Icon class="size-[18px] shrink-0" aria-hidden="true" />
+					<span class="rail-label">{item.label()}</span>
+					{#if fresh && item.href === '/changelog'}
+						<span class="rail-dot" aria-hidden="true"></span>
+					{/if}
+					{#if item.href === '/tools'}
+						<span class="rail-meta" aria-hidden="true">G T</span>
+					{:else if item.href === '/'}
+						<span class="rail-meta" aria-hidden="true">G H</span>
+					{/if}
+				</a>
+			</li>
+		{/each}
+	</ul>
 {/snippet}
 
 {#key localeState.value}
 	<nav class="site-rail" aria-label={m.navMenu()}>
 		<a href="/" class="rail-brand" aria-label="MilitärNews">
 			<img src="/icon.svg" alt="" width="32" height="32" />
+			<span class="rail-brand-text">
+				<strong>MilitärNews</strong>
+				<small>{m.uiDescription().split(':')[0]}</small>
+			</span>
 		</a>
-		<ul class="rail-list">{@render links(main)}</ul>
-		<ul class="rail-list rail-bottom">{@render links(bottom)}</ul>
+
+		<div class="rail-scroll">
+			<section class="rail-group" aria-labelledby="rail-workspace">
+				<p id="rail-workspace" class="rail-heading">{m.navWorkspace()}</p>
+				{@render links(workspace)}
+			</section>
+			<section class="rail-group" aria-labelledby="rail-tools">
+				<p id="rail-tools" class="rail-heading">{m.navTools()}</p>
+				{@render links(tools)}
+			</section>
+			<section class="rail-group" aria-labelledby="rail-library">
+				<p id="rail-library" class="rail-heading">{m.navLibrary()}</p>
+				{@render links(library)}
+			</section>
+		</div>
+
+		<div class="rail-bottom">
+			<p class="rail-heading">{m.navAccount()}</p>
+			{@render links(bottom)}
+		</div>
 	</nav>
 {/key}
 
 <style>
-	/* Only wide screens: the top bar keeps doing the job below that. */
 	.site-rail {
 		position: fixed;
 		top: 0;
@@ -64,12 +149,10 @@
 		display: none;
 		width: var(--rail-width);
 		flex-direction: column;
-		align-items: center;
-		gap: 0.5rem;
 		border-right: 1px solid var(--line);
 		background: var(--bg-glass);
-		padding: 0.75rem 0.5rem;
-		backdrop-filter: blur(12px);
+		padding: 0.85rem 0.75rem 0.65rem;
+		backdrop-filter: blur(14px);
 		view-transition-name: site-rail;
 	}
 	@media (min-width: 64rem) {
@@ -78,15 +161,18 @@
 		}
 	}
 	.rail-brand {
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		margin-bottom: 0.25rem;
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		min-height: 2.75rem;
+		border-radius: 0.85rem;
+		padding: 0.25rem 0.35rem;
+		color: var(--strong);
 	}
 	.rail-brand img {
 		width: 2rem;
 		height: 2rem;
+		flex: none;
 		border-radius: 999px;
 		box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
 		transition: box-shadow 200ms ease;
@@ -94,132 +180,127 @@
 	.rail-brand:hover img {
 		box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
 	}
-	.rail-list {
-		--step: 3rem;
-		position: relative;
+	.rail-brand-text {
+		display: grid;
+		min-width: 0;
+		line-height: 1.15;
+	}
+	.rail-brand-text strong {
+		font-size: 0.95rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+	.rail-brand-text small {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		font-size: 0.68rem;
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	.rail-scroll {
 		display: flex;
+		min-height: 0;
+		flex: 1;
 		flex-direction: column;
-		gap: 0.25rem;
-		align-items: center;
+		gap: 0.7rem;
+		overflow-y: auto;
+		margin: 0.7rem -0.25rem 0;
+		padding: 0 0.25rem;
+		scrollbar-width: thin;
 	}
-	.rail-bottom {
-		margin-top: auto;
+	.rail-group {
+		display: grid;
+		gap: 0.15rem;
 	}
-	.rail-marker {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 0.9rem;
-		background: var(--accent-soft);
-		transform: translateY(calc(var(--at) * var(--step)));
-		transition:
-			transform 280ms cubic-bezier(0.3, 1.2, 0.4, 1),
-			opacity 160ms ease;
+	.rail-heading {
+		margin: 0.25rem 0.55rem 0.15rem;
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.11em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
-	.rail-marker::before {
-		content: '';
-		position: absolute;
-		top: 25%;
-		bottom: 25%;
-		left: -0.5rem;
-		width: 3px;
-		border-radius: 0 3px 3px 0;
-		background: var(--accent);
-	}
-	.rail-marker.is-off {
-		opacity: 0;
+	.rail-list {
+		display: grid;
+		gap: 0.1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 	.rail-link {
 		position: relative;
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 0.9rem;
+		display: flex;
+		min-height: 2.35rem;
+		align-items: center;
+		gap: 0.65rem;
+		border-radius: 0.7rem;
+		padding: 0.25rem 0.55rem;
+		font-size: 0.86rem;
+		font-weight: 600;
 		color: var(--muted);
 		transition:
 			color 150ms ease,
 			background-color 150ms ease;
 	}
 	.rail-link:hover {
-		color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 10%, transparent);
+		background: color-mix(in srgb, var(--accent) 9%, transparent);
+		color: var(--strong);
 	}
 	.rail-link.is-active {
+		background: var(--accent-soft);
 		color: var(--accent);
-		background: transparent;
+		font-weight: 700;
+	}
+	.rail-link.is-active::before {
+		content: '';
+		position: absolute;
+		top: 22%;
+		bottom: 22%;
+		left: -0.75rem;
+		width: 3px;
+		border-radius: 0 3px 3px 0;
+		background: var(--accent);
 	}
 	.rail-link:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 1px;
 	}
+	.rail-label {
+		min-width: 0;
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.rail-meta {
+		font-size: 0.6rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: var(--muted);
+		opacity: 0;
+		transition: opacity 150ms ease;
+	}
+	.rail-link:hover .rail-meta,
+	.rail-link:focus-visible .rail-meta {
+		opacity: 0.75;
+	}
 	.rail-dot {
-		position: absolute;
-		top: 0.55rem;
-		right: 0.55rem;
 		width: 0.5rem;
 		height: 0.5rem;
-		border: 2px solid var(--bg);
+		flex: none;
 		border-radius: 999px;
 		background: var(--nm-c2);
-		box-sizing: content-box;
 	}
-	/* The label belongs to the link, so moving onto it keeps it open. */
-	.rail-tip {
-		position: absolute;
-		top: 50%;
-		left: calc(100% + 0.6rem);
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--card);
-		padding: 0.4rem 0.7rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--strong);
-		box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
-		opacity: 0;
-		visibility: hidden;
-		pointer-events: none;
-		transform: translate(-6px, -50%);
-		transition:
-			opacity 120ms ease,
-			transform 160ms cubic-bezier(0.2, 1, 0.3, 1),
-			visibility 0s 120ms;
-	}
-	.rail-tip::before {
-		/* Bridges the gap to the icon. */
-		content: '';
-		position: absolute;
-		inset: -0.4rem auto -0.4rem -0.8rem;
-		width: 0.8rem;
-	}
-	.rail-tip kbd {
-		border: 1px solid var(--line);
-		border-radius: 0.3rem;
-		background: var(--bg-2);
-		padding: 0 0.3rem;
-		font-family: inherit;
-		font-size: 0.65rem;
-		color: var(--muted);
-	}
-	.rail-link:hover .rail-tip,
-	.rail-link:focus-visible .rail-tip {
-		opacity: 1;
-		visibility: visible;
-		pointer-events: auto;
-		transform: translate(0, -50%);
-		transition-delay: 80ms, 80ms, 80ms;
+	.rail-bottom {
+		display: grid;
+		gap: 0.15rem;
+		margin-top: 0.4rem;
+		border-top: 1px solid var(--line);
+		padding-top: 0.6rem;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.rail-marker,
-		.rail-tip,
 		.rail-link,
+		.rail-meta,
 		.rail-brand img {
 			transition: none;
 		}

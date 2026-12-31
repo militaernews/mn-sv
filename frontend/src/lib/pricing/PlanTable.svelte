@@ -198,7 +198,7 @@
 	}
 	.bar {
 		position: sticky;
-		top: var(--site-header, 4rem);
+		top: var(--site-header);
 		z-index: 10;
 		container-type: scroll-state;
 	}

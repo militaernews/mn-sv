@@ -10,9 +10,11 @@
 	import { keepInUrl } from '#lib/navigate.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { QUIET } from '#lib/profile/buttons.js';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
+	import PageShell from '#lib/PageShell.svelte';
 	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
-	import SiteFooter from '#lib/SiteFooter.svelte';
 
 	const LABELS: Record<Group, () => string> = {
 		data: m.licensesData,
@@ -74,30 +76,29 @@
 {#key localeState.value}
 	<SeoHead title={m.aboutLicenses()} description={m.aboutLicensesText()} path="/about/licenses" />
 
-	<main class="licenses">
-		<h1>{m.aboutLicenses()}</h1>
-		<p class="lead">{m.aboutLicensesText()}</p>
-		<MapCredit />
-
-		<SearchField
-			bind:value={q}
-			bind:input={field}
-			label={m.licensesSearch()}
-			found={m.toolsCount({ count, total: ATTRIBUTIONS.length })}
-			class="mt-8 mb-3"
-		/>
-		<FilterChips
-			options={[
-				{ id: 'all', label: m.changelogAll(), count: found.length },
-				...GROUPS.map((id) => ({
-					id,
-					label: LABELS[id](),
-					count: found.filter((item) => item.group === id).length
-				}))
-			]}
-			bind:value={group}
-			label={m.licensesGroups()}
-		/>
+	<PageShell>
+		<PageHeader title={m.aboutLicenses()} lead={m.aboutLicensesText()}>
+			<MapCredit />
+			<SearchField
+				bind:value={q}
+				bind:input={field}
+				label={m.licensesSearch()}
+				found={m.toolsCount({ count, total: ATTRIBUTIONS.length })}
+				class="mt-6 mb-3"
+			/>
+			<FilterChips
+				options={[
+					{ id: 'all', label: m.changelogAll(), count: found.length },
+					...GROUPS.map((id) => ({
+						id,
+						label: LABELS[id](),
+						count: found.filter((item) => item.group === id).length
+					}))
+				]}
+				bind:value={group}
+				label={m.licensesGroups()}
+			/>
+		</PageHeader>
 
 		{#each shown as { id, items } (id)}
 			<h2 class="group-title">{LABELS[id]()}</h2>
@@ -123,31 +124,16 @@
 				{/each}
 			</ul>
 		{:else}
-			<div class="nothing" role="status">
-				<p class="font-bold text-[var(--strong)]">
-					{q.trim() ? m.docsNothing({ query: q.trim() }) : m.toolsCount({ count, total: 0 })}
-				</p>
+			<EmptyState
+				title={q.trim() ? m.docsNothing({ query: q.trim() }) : m.toolsCount({ count, total: 0 })}
+			>
 				<button type="button" class={QUIET} onclick={showAll}>{m.brandShowAll()}</button>
-			</div>
+			</EmptyState>
 		{/each}
-
-		<SiteFooter />
-	</main>
+	</PageShell>
 {/key}
 
 <style>
-	.licenses {
-		container-type: inline-size;
-		width: min(100%, 62rem);
-		margin-inline: auto;
-		padding: 2rem 1rem;
-	}
-	h1 {
-		font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-		font-weight: 800;
-		line-height: 1.15;
-		color: var(--strong);
-	}
 	.lead {
 		margin-top: 0.25rem;
 		line-height: 1.5;

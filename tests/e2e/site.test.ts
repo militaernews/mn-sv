@@ -300,7 +300,7 @@ describe('site routes', () => {
 		expect(docs).toContain('href="/docs/mcp"');
 		expect((await request('/api/push')).status).toBe(401);
 		const changelog = await (await request('/changelog')).text();
-		expect(changelog).toContain('30 NOV 2026');
+		expect(changelog).toContain('DEC 2026');
 		expect(changelog).toContain('newsmix');
 		expect(changelog).not.toContain('github.com');
 	});

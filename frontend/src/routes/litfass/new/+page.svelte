@@ -10,6 +10,7 @@
 	import IconHardDrive from '~icons/lucide/hard-drive';
 	import IconListChecks from '~icons/lucide/list-checks';
 	import IconLogIn from '~icons/lucide/log-in';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdFields from '#lib/litfass/AdFields.svelte';
 	import AdPreview from '#lib/litfass/AdPreview.svelte';
@@ -198,19 +199,20 @@
 	/>
 
 	<Page>
-		<header class="head">
-			<a class="back" href="/litfass">
-				<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBackToManager()}
-			</a>
-			<h1>{m.litfassCreateAdvertPage()}</h1>
-			{#if data.configured && !data.signedIn}<p>{m.litfassTryFirst()}</p>{/if}
+		<PageHeader
+			title={m.litfassCreateAdvertPage()}
+			lead={data.configured && !data.signedIn ? m.litfassTryFirst() : undefined}
+			back={{ href: '/litfass', label: m.litfassBackToManager() }}
+		>
 			{#if ready && begun}
-				<p class="kept">
+				<p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
 					<IconHardDrive class="size-4" aria-hidden="true" />{m.litfassDraftKept()}
-					<button type="button" onclick={clear}>{m.litfassDraftDiscard()}</button>
+					<button type="button" class="mn-pill is-small" onclick={clear}
+						>{m.litfassDraftDiscard()}</button
+					>
 				</p>
 			{/if}
-		</header>
+		</PageHeader>
 
 		<Gate signedIn configured={data.configured} next="/litfass/new">
 			<nav bind:this={nav} aria-label={m.litfassSteps()}>
@@ -299,53 +301,8 @@
 {/key}
 
 <style>
-	.head {
-		display: grid;
-		justify-items: start;
-		gap: 0.25rem;
-		padding-bottom: 1.25rem;
-	}
-	.back {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.back:hover {
-		text-decoration: underline;
-	}
-	h1 {
-		font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.25rem);
-		line-height: 1.15;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-	}
-	.head p {
-		font-size: 0.925rem;
-		color: var(--muted);
-	}
-	.kept {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 0.45rem;
-	}
-	.kept button {
-		min-height: 2.75rem;
-		border-radius: 999px;
-		padding: 0 0.5rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.kept button:hover {
-		text-decoration: underline;
-	}
 	nav {
-		scroll-margin-top: calc(var(--site-header, 4rem) + 0.75rem);
+		scroll-margin-top: calc(var(--site-header) + 0.75rem);
 	}
 	ol {
 		position: relative;
@@ -468,18 +425,13 @@
 		}
 		aside {
 			position: sticky;
-			top: calc(var(--site-header, 4rem) + 1rem);
-			max-height: calc(100dvh - var(--site-header, 4rem) - 2rem);
+			top: calc(var(--site-header) + 1rem);
+			max-height: calc(100dvh - var(--site-header) - 2rem);
 			overflow-y: auto;
 			/* Room for the mark around the chosen format. */
 			margin: -0.35rem;
 			padding: 0.35rem;
 			scrollbar-width: thin;
-		}
-	}
-	@media (max-width: 63.99rem) {
-		aside {
-			order: -1;
 		}
 	}
 	@media (max-width: 30rem) {
