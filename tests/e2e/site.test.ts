@@ -191,13 +191,14 @@ describe('site routes', () => {
 			await request('/profile', { headers: { cookie: accessCookie('admin', 4243) } })
 		).text();
 		expect(admin).toContain('href="/admin"');
-		expect(admin).toContain('href="/brand"');
+		expect(admin).toContain('Templates and your default watermark');
+		expect(admin).toContain('Users, invites and telemetry');
 		expect(admin).not.toContain('Uses today');
 		expect(admin).not.toContain('Extend or upgrade');
 		const max = await (
 			await request('/profile', { headers: { cookie: accessCookie('max', 4244) } })
 		).text();
-		expect(max).toContain('href="/brand"');
+		expect(max).toContain('Templates and your default watermark');
 		expect(max).not.toContain('Users, invites and telemetry');
 	});
 
