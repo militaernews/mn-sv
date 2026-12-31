@@ -3,22 +3,23 @@
 	import IconCheck from '~icons/lucide/check';
 	import IconWarning from '~icons/lucide/triangle-alert';
 	import { confirmsDelete, DELETE_PHRASE } from '#lib/account.js';
+	import Dialog from '#lib/Dialog.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { CHOICES } from './kept.js';
 
 	let { pass }: { /** The running pass that ends with the account. */ pass?: string } = $props();
 
-	let dialog = $state<HTMLDialogElement>();
+	let dialog = $state<Dialog>();
 	let typed = $state('');
 	let alsoHere = $state(false);
 	let busy = $state(false);
 	let failed = $state(false);
 	const allowed = $derived(confirmsDelete(typed));
 
-	function open() {
+	function open(opener: HTMLElement) {
 		typed = '';
 		alsoHere = failed = false;
-		dialog?.showModal();
+		dialog?.open(opener);
 	}
 
 	async function remove(event: SubmitEvent) {
@@ -41,56 +42,59 @@
 	}
 </script>
 
-<button type="button" class="danger" onclick={open}>{m.settingsDeleteAccount()}</button>
+<button type="button" class="danger" onclick={(event) => open(event.currentTarget)}>
+	{m.settingsDeleteAccount()}
+</button>
 
-<dialog bind:this={dialog} aria-labelledby="delete-title" closedby={busy ? 'none' : 'any'}>
-	<form onsubmit={remove}>
-		<h2 id="delete-title">
-			<span class="mark"><IconWarning class="size-5" aria-hidden="true" /></span>
-			{m.settingsDeleteAccount()}
-		</h2>
-		<p>{m.settingsDeleteText()}</p>
-		{#if pass}<p class="pass">{pass}</p>{/if}
+<Dialog bind:this={dialog} onsubmit={remove} {busy} width="min(30rem, calc(100vw - 2rem))">
+	{#snippet title()}
+		<span class="mark"><IconWarning class="size-5" aria-hidden="true" /></span>
+		{m.settingsDeleteAccount()}
+	{/snippet}
 
-		<label for="delete-phrase">{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}</label>
-		<div class="field">
-			<input
-				id="delete-phrase"
-				bind:value={typed}
-				autocomplete="off"
-				autocorrect="off"
-				autocapitalize="characters"
-				spellcheck="false"
-				enterkeyhint="done"
-				aria-describedby={failed ? 'delete-failed' : undefined}
-			/>
-			<IconCheck class={['ok', allowed && 'is-ok']} aria-hidden="true" />
-		</div>
+	<p>{m.settingsDeleteText()}</p>
+	{#if pass}<p class="pass">{pass}</p>{/if}
 
-		<label class="also">
-			<input type="checkbox" class="checkbox checkbox-primary" bind:checked={alsoHere} />
-			{m.settingsDeleteAlso()}
-		</label>
+	<label for="delete-phrase">{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}</label>
+	<div class="field">
+		<input
+			id="delete-phrase"
+			bind:value={typed}
+			autocomplete="off"
+			autocorrect="off"
+			autocapitalize="characters"
+			spellcheck="false"
+			enterkeyhint="done"
+			aria-describedby={failed ? 'delete-failed' : undefined}
+		/>
+		<IconCheck class={['ok', allowed && 'is-ok']} aria-hidden="true" />
+	</div>
 
-		{#if failed}
-			<p id="delete-failed" class="failed" role="alert">{m.settingsDeleteFailed()}</p>
-		{/if}
-		<div class="ends">
-			<!-- svelte-ignore a11y_autofocus: the safe answer gets the focus -->
-			<button type="button" class="keep" autofocus disabled={busy} onclick={() => dialog?.close()}>
-				{m.settingsDeleteCancel()}
-			</button>
-			<button type="submit" class="danger is-solid" disabled={!allowed || busy}>
-				{busy ? m.settingsDeleteBusy() : m.settingsDeleteButton()}
-			</button>
-		</div>
-	</form>
-</dialog>
+	<label class="also">
+		<input type="checkbox" class="checkbox checkbox-primary" bind:checked={alsoHere} />
+		{m.settingsDeleteAlso()}
+	</label>
+
+	{#if failed}
+		<p id="delete-failed" class="failed" role="alert">{m.settingsDeleteFailed()}</p>
+	{/if}
+
+	{#snippet actions()}
+		<!-- svelte-ignore a11y_autofocus: the safe answer gets the focus -->
+		<button type="button" class="keep" autofocus disabled={busy} onclick={() => dialog?.close()}>
+			{m.settingsDeleteCancel()}
+		</button>
+		<button type="submit" class="danger is-solid" disabled={!allowed || busy}>
+			{busy ? m.settingsDeleteBusy() : m.settingsDeleteButton()}
+		</button>
+	{/snippet}
+</Dialog>
 
 <style>
 	/* The red of the site is made for surfaces; as text it needs more contrast in both themes. */
-	button,
-	dialog {
+	.danger,
+	.mark,
+	.failed {
 		--red: light-dark(
 			color-mix(in oklab, var(--color-error) 82%, black),
 			color-mix(in oklab, var(--color-error) 60%, white)
@@ -134,40 +138,22 @@
 		opacity: 0.45;
 		cursor: not-allowed;
 	}
-
-	dialog {
-		width: min(30rem, calc(100vw - 2rem));
-		margin: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--line);
-		border-radius: 1.375rem;
-		background: var(--card);
-		padding: 1.4rem;
+	p {
+		margin-top: 0.85rem;
+		font-size: 0.9375rem;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.pass {
+		border-radius: 0.9rem;
+		background: var(--accent-soft);
+		padding: 0.75rem 0.9rem;
+		font-weight: 700;
 		color: var(--ink);
 	}
-	dialog::backdrop {
-		overflow: hidden;
-		overscroll-behavior: contain;
-		background: rgb(2 10 24 / 0.6);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		dialog[open] {
-			animation: arrive 200ms ease;
-		}
-	}
-	@keyframes arrive {
-		from {
-			opacity: 0;
-			transform: translateY(8px);
-		}
-	}
-	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.7rem;
-		font-size: 1.2rem;
-		font-weight: 800;
-		color: var(--strong);
+	.failed {
+		font-weight: 700;
+		color: var(--red);
 	}
 	.mark {
 		display: grid;
@@ -177,23 +163,6 @@
 		height: 2.4rem;
 		border-radius: 0.8rem;
 		background: color-mix(in srgb, var(--red) 14%, transparent);
-		color: var(--red);
-	}
-	form > p {
-		margin-top: 0.85rem;
-		font-size: 0.9375rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	form > .pass {
-		border-radius: 0.9rem;
-		background: var(--accent-soft);
-		padding: 0.75rem 0.9rem;
-		font-weight: 700;
-		color: var(--ink);
-	}
-	form > .failed {
-		font-weight: 700;
 		color: var(--red);
 	}
 	label {
@@ -249,17 +218,5 @@
 	.also input {
 		--size: 1.375rem;
 		--radius-selector: 0.4rem;
-	}
-	.ends {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		margin-top: 1.1rem;
-	}
-	@media (width < 28rem) {
-		.ends > button {
-			flex: 1 1 100%;
-		}
 	}
 </style>

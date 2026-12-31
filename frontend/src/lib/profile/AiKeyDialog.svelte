@@ -9,6 +9,7 @@
 		type AiKeySummary,
 		type AiProvider
 	} from '#lib/ai/providers.js';
+	import Dialog from '#lib/Dialog.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { PRIMARY, QUIET } from './buttons.js';
 
@@ -22,7 +23,7 @@
 		onsaved: (keys: AiKeySummary[], note: string) => void;
 	} = $props();
 
-	let dialog = $state<HTMLDialogElement>();
+	let dialog = $state<Dialog>();
 	let field = $state<HTMLInputElement>();
 	let provider = $state<AiProvider>('openrouter');
 	let key = $state('');
@@ -48,7 +49,7 @@
 		key = problem = '';
 		models = {};
 		recognised = false;
-		dialog?.showModal();
+		dialog?.open();
 		field?.focus();
 	}
 
@@ -95,120 +96,88 @@
 	}
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="ai-key-title" closedby={busy ? 'none' : 'any'}>
-	<form onsubmit={save}>
-		<h2 id="ai-key-title">{m.aiProviderAddTitle()}</h2>
-		<p class="lead">{m.aiProviderAddText()}</p>
+<Dialog bind:this={dialog} onsubmit={save} {busy}>
+	{#snippet title()}{m.aiProviderAddTitle()}{/snippet}
 
-		<fieldset>
-			<legend>{m.aiProviderProvider()}</legend>
-			<div class="choices">
-				{#each AI_PROVIDERS as { id, label } (id)}
-					<label class="choice">
-						<input
-							type="radio"
-							name="ai-provider"
-							value={id}
-							bind:group={provider}
-							onchange={() => (recognised = false)}
-						/>
-						{label}
-						{#if linked.some((row) => row.provider === id)}
-							<IconCheck class="size-4" aria-hidden="true" />
-						{/if}
-					</label>
-				{/each}
-			</div>
-		</fieldset>
+	<p class="lead">{m.aiProviderAddText()}</p>
 
-		<div class="named">
-			<label for="ai-key">{m.aiProviderKey()}</label>
-			<a href={meta.keyUrl} target="_blank" rel="noreferrer noopener">
-				{m.aiProviderGetKey()}
-				<IconExternal class="size-3.5" aria-hidden="true" />
-			</a>
+	<fieldset>
+		<legend>{m.aiProviderProvider()}</legend>
+		<div class="choices">
+			{#each AI_PROVIDERS as { id, label } (id)}
+				<label class="choice">
+					<input
+						type="radio"
+						name="ai-provider"
+						value={id}
+						bind:group={provider}
+						onchange={() => (recognised = false)}
+					/>
+					{label}
+					{#if linked.some((row) => row.provider === id)}
+						<IconCheck class="size-4" aria-hidden="true" />
+					{/if}
+				</label>
+			{/each}
 		</div>
-		<input
-			id="ai-key"
-			class="field is-code"
-			type="password"
-			bind:this={field}
-			bind:value={key}
-			oninput={typed}
-			placeholder={meta.keyPlaceholder}
-			autocomplete="new-password"
-			autocapitalize="none"
-			spellcheck="false"
-			enterkeyhint="done"
-			aria-invalid={problem ? 'true' : undefined}
-			aria-describedby="ai-key-hint{problem ? ' ai-key-problem' : ''}"
-		/>
-		<p id="ai-key-hint" class="hint" role="status">
-			{recognised ? m.aiProviderRecognised({ provider: meta.label }) : ''}
-			{replaces ? m.aiProviderAlreadyLinked() : ''}
-		</p>
+	</fieldset>
 
-		<div class="named"><label for="ai-model">{m.aiProviderModel()}</label></div>
-		<input
-			id="ai-model"
-			class="field is-code"
-			bind:value={() => model, (text) => (models[provider] = text)}
-			placeholder={meta.defaultModel}
-			autocomplete="off"
-			autocorrect="off"
-			autocapitalize="none"
-			spellcheck="false"
-			enterkeyhint="done"
-		/>
+	<div class="named">
+		<label for="ai-key">{m.aiProviderKey()}</label>
+		<a href={meta.keyUrl} target="_blank" rel="noreferrer noopener">
+			{m.aiProviderGetKey()}
+			<IconExternal class="size-3.5" aria-hidden="true" />
+		</a>
+	</div>
+	<input
+		id="ai-key"
+		class="field is-code"
+		type="password"
+		bind:this={field}
+		bind:value={key}
+		oninput={typed}
+		placeholder={meta.keyPlaceholder}
+		autocomplete="new-password"
+		autocapitalize="none"
+		spellcheck="false"
+		enterkeyhint="done"
+		aria-invalid={problem ? 'true' : undefined}
+		aria-describedby="ai-key-hint{problem ? ' ai-key-problem' : ''}"
+	/>
+	<p id="ai-key-hint" class="hint" role="status">
+		{recognised ? m.aiProviderRecognised({ provider: meta.label }) : ''}
+		{replaces ? m.aiProviderAlreadyLinked() : ''}
+	</p>
 
-		{#if problem}<p id="ai-key-problem" class="problem" role="alert">{problem}</p>{/if}
-		<div class="ends">
-			<button type="button" class={QUIET} disabled={busy} onclick={() => dialog?.close()}>
-				{m.aiProviderCancel()}
-			</button>
-			<button type="submit" class={PRIMARY} aria-busy={busy}>
-				{#if busy}
-					<IconLoader class="size-4.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-				{/if}
-				{busy ? m.aiProviderChecking() : m.aiProviderSave()}
-			</button>
-		</div>
-	</form>
-</dialog>
+	<div class="named"><label for="ai-model">{m.aiProviderModel()}</label></div>
+	<input
+		id="ai-model"
+		class="field is-code"
+		bind:value={() => model, (text) => (models[provider] = text)}
+		placeholder={meta.defaultModel}
+		autocomplete="off"
+		autocorrect="off"
+		autocapitalize="none"
+		spellcheck="false"
+		enterkeyhint="done"
+	/>
+
+	{#if problem}<p id="ai-key-problem" class="problem" role="alert">{problem}</p>{/if}
+
+	{#snippet actions()}
+		<button type="button" class={QUIET} disabled={busy} onclick={() => dialog?.close()}>
+			{m.aiProviderCancel()}
+		</button>
+		<button type="submit" class={PRIMARY} aria-busy={busy}>
+			{#if busy}
+				<IconLoader class="size-4.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+			{/if}
+			{busy ? m.aiProviderChecking() : m.aiProviderSave()}
+		</button>
+	{/snippet}
+</Dialog>
 
 <style>
-	dialog {
-		width: min(32rem, calc(100vw - 2rem));
-		max-height: calc(100dvh - 2rem);
-		margin: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--line);
-		border-radius: 1.375rem;
-		background: var(--card);
-		padding: 1.4rem;
-		color: var(--ink);
-	}
-	dialog::backdrop {
-		overflow: hidden;
-		overscroll-behavior: contain;
-		background: rgb(2 10 24 / 0.6);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		dialog[open] {
-			animation: arrive 200ms ease;
-		}
-	}
-	@keyframes arrive {
-		from {
-			opacity: 0;
-			transform: translateY(8px);
-		}
-	}
-	h2 {
-		font-size: 1.2rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
 	.lead {
 		margin-top: 0.35rem;
 		font-size: 0.9375rem;
@@ -316,17 +285,5 @@
 			color-mix(in oklab, var(--color-error) 82%, black),
 			color-mix(in oklab, var(--color-error) 60%, white)
 		);
-	}
-	.ends {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		margin-top: 1.1rem;
-	}
-	@media (width < 28rem) {
-		.ends > :global(button) {
-			flex: 1 1 auto;
-		}
 	}
 </style>
