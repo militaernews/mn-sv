@@ -58,6 +58,16 @@ switch cleanly. Never hardcode a single theme's colour in a component.
 
 ## 6. Layout patterns
 
+- Every page uses the shared shell: `SiteHeader` and `SiteFooter` come from the root layout
+  (the footer never lives inside `<main>`), the desktop rail (`SiteRail`) appears at 64rem and up,
+  and the phone/tablet menu handles everything below that. Breakpoints are 40rem and 64rem.
+- Page content goes through `PageShell` (`default` 72rem, `wide` 80rem, `reading` 48rem) and
+  `PageHeader` (eyebrow, title, lead, back link, actions) so width, gutters and vertical rhythm
+  stay the same everywhere. Use the tokens in `app.css` (`--page-max`, `--page-wide`,
+  `--page-reading`, `--page-gutter`, `--page-top`, `--page-bottom`, `--site-header`,
+  `--rail-width`) instead of new per-page values.
+- Empty and no-result states use `EmptyState`; shared controls use `.mn-button`, `.mn-pill`,
+  `.mn-card`, `.mn-panel`, `.mn-section-head` and `.mn-back`.
 - Desktop: sidebar or step rail + main panel; no full-width walls of controls.
 - Mobile: single column, fixed bottom navigation where there are 3–5 main views.
 - Every data view has explicit empty, loading and error states.
