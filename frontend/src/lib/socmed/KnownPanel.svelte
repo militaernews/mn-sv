@@ -6,7 +6,7 @@
 	import IconReset from '~icons/lucide/rotate-ccw';
 	import ProgressRing from '#lib/ProgressRing.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { pageKey, shortcuts } from '#lib/shortcuts.svelte.js';
+	import { isTyping, pageKey, shortcuts } from '#lib/shortcuts.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
 	import FactFields from './FactFields.svelte';
 	import { kindsOf, missingKinds, toolValues } from './facts.js';
@@ -62,9 +62,15 @@
 		if (!next) return;
 		let key: string | null;
 		if (inDialog) {
-			if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-			const target = event.target as HTMLElement | null;
-			if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+			if (
+				event.defaultPrevented ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.altKey ||
+				shortcuts.jumping ||
+				isTyping(event.target)
+			)
+				return;
 			key = event.key.toLowerCase();
 		} else {
 			key = pageKey(event);
