@@ -5,9 +5,9 @@
 	import IconGift from '~icons/lucide/gift';
 	import IconTicket from '~icons/lucide/ticket';
 	import FilterChips from '#lib/FilterChips.svelte';
-	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
+	import AdminListToolbar from '#lib/admin/AdminListToolbar.svelte';
 	import CopyButton from '#lib/admin/CopyButton.svelte';
 	import GiftMaker from '#lib/admin/GiftMaker.svelte';
 	import Marked from '#lib/admin/Marked.svelte';
@@ -175,49 +175,32 @@
 					</div>
 				{/if}
 
-				<!-- Without scripts the form asks the server for the search. -->
-				<form method="GET" role="search" onsubmit={submit}>
-					<SearchField
-						bind:value={query}
-						name="q"
-						maxlength={64}
-						label={m.adminGiftsSearch()}
-						found={waiting
-							? m.adminUsersAsking()
-							: m.toolsCount({ count: shown.length, total: rows.length })}
-					/>
-				</form>
-				<div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-					<div class="min-w-0">
+				<AdminListToolbar
+					bind:query
+					onsubmit={submit}
+					maxlength={64}
+					label={m.adminGiftsSearch()}
+					found={waiting
+						? m.adminUsersAsking()
+						: m.toolsCount({ count: shown.length, total: rows.length })}
+					{orders}
+					bind:order
+					inline
+					{waiting}
+					empty={shown.length === 0}
+					noMatch={m.adminGiftNoMatch()}
+					{reset}
+				>
+					{#snippet filters()}
 						<FilterChips options={states} bind:value={status} label={m.adminGiftsStatus()} small />
-					</div>
-					<label class="order">
-						<span>{m.nmSortLabel()}</span>
-						<select class="admin-input" bind:value={order}>
-							{#each orders as { id, label } (id)}<option value={id}>{label()}</option>{/each}
-							{#if order.startsWith('-')}
-								{const turned = $derived(orders.find(({ id }) => `-${id}` === order))}
-								<option value={order}>{turned?.label()} ↑</option>
-							{/if}
-						</select>
-					</label>
-				</div>
-				{#if loaded.cut && !query.trim()}
-					<p class="mt-2 text-xs text-[var(--muted)]">
-						{m.adminGiftsCut({ count: full(rows.length, locale) })}
-					</p>
-				{/if}
-
-				{#if shown.length === 0}
-					<div class="admin-empty mt-3" role="status">
-						<p>{waiting ? m.adminUsersAsking() : m.adminGiftNoMatch()}</p>
-						{#if !waiting}
-							<button type="button" class="admin-button-quiet mt-3" onclick={reset}>
-								{m.nmFilterReset()}
-							</button>
+					{/snippet}
+					{#snippet notice()}
+						{#if loaded.cut && !query.trim()}
+							<p class="mt-2 text-xs text-[var(--muted)]">
+								{m.adminGiftsCut({ count: full(rows.length, locale) })}
+							</p>
 						{/if}
-					</div>
-				{:else}
+					{/snippet}
 					<div class="admin-stack mt-3" role="region" aria-labelledby="codes">
 						<table class="admin-table">
 							<thead>
@@ -288,24 +271,13 @@
 							</tbody>
 						</table>
 					</div>
-				{/if}
+				</AdminListToolbar>
 			{/if}
 		{/snippet}
 	</AdminCard>
 </div>
 
 <style>
-	.order {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.order select {
-		width: auto;
-	}
 	.code a {
 		font-family: var(--font-mono, monospace);
 		font-weight: 700;

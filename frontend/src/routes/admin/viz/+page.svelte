@@ -55,7 +55,7 @@
 			</span>
 		</p>
 	{/if}
-	<div class="figures">
+	<div class="admin-figures is-wide">
 		<Stat
 			label={m.adminVizFound()}
 			value={cover.state === 'silent' ? null : cover.found}
@@ -129,10 +129,5 @@
 	}
 	.service {
 		margin-left: 0.375rem;
-	}
-	.figures {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-		gap: 0.75rem;
 	}
 </style>

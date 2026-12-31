@@ -4,8 +4,8 @@
 	import { page } from '$app/state';
 	import IconCornerDownLeft from '~icons/lucide/corner-down-left';
 	import FilterChips from '#lib/FilterChips.svelte';
-	import SearchField from '#lib/SearchField.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
+	import AdminListToolbar from '#lib/admin/AdminListToolbar.svelte';
 	import Marked from '#lib/admin/Marked.svelte';
 	import PageHead from '#lib/admin/PageHead.svelte';
 	import PersonMark from '#lib/admin/PersonMark.svelte';
@@ -62,6 +62,7 @@
 	/** The longest bar of the column with the events. */
 	const most = $derived(Math.max(1, ...shown.map(({ events }) => events)));
 	const narrowed = $derived(role !== 'all' || visit !== 'any');
+	const initial = $derived(loaded.rows.length === 0 && !data.q && !query.trim());
 
 	const roles = $derived([
 		{ id: 'all', label: m.nmFilterAll(), count: byVisit.length },
@@ -140,34 +141,40 @@
 
 <PageHead title={m.adminNavUsers()} text={m.adminUsersText()} at={data.checkedAt} />
 
-<!-- Without scripts the form asks the server for the search. -->
-<form method="GET" role="search" onsubmit={submit}>
-	<SearchField
-		bind:value={query}
-		name="q"
-		maxlength={100}
-		label={m.adminUsersSearchHint()}
-		found={waiting
-			? m.adminUsersAsking()
-			: m.toolsCount({ count: shown.length, total: loaded.rows.length })}
-	/>
-</form>
-
-{#if !data.users.ok}
-	<div class="mt-4"><SectionProblem error={data.users.error} /></div>
-{:else if loaded.rows.length === 0 && !data.q && !query.trim()}
-	<p class="admin-empty mt-4">{m.adminUsersEmpty()}</p>
-{:else}
-	<div class="mt-3 grid gap-2">
+<AdminListToolbar
+	bind:query
+	onsubmit={submit}
+	maxlength={100}
+	label={m.adminUsersSearchHint()}
+	found={waiting
+		? m.adminUsersAsking()
+		: m.toolsCount({ count: shown.length, total: loaded.rows.length })}
+	{orders}
+	bind:order
+	hideSortOnWide
+	{waiting}
+	empty={shown.length === 0}
+	noMatch={m.adminUsersNoMatch()}
+	{reset}
+	blocked={!data.users.ok || initial}
+>
+	{#snippet blockedView()}
+		{#if !data.users.ok}
+			<div class="mt-4"><SectionProblem error={data.users.error} /></div>
+		{:else}
+			<p class="admin-empty mt-4">{m.adminUsersEmpty()}</p>
+		{/if}
+	{/snippet}
+	{#snippet filters()}
 		<FilterChips options={roles} bind:value={role} label={m.adminRolesRole()} />
 		<FilterChips options={visits} bind:value={visit} label={m.adminUsersLastSeen()} small />
-	</div>
-
-	{#if data.rolesError}
-		<div class="mt-3"><SectionProblem error={data.rolesError} name={m.adminUsersGrant()} /></div>
-	{/if}
-
-	<div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+	{/snippet}
+	{#snippet beforeSort()}
+		{#if data.rolesError}
+			<div class="mt-3"><SectionProblem error={data.rolesError} name={m.adminUsersGrant()} /></div>
+		{/if}
+	{/snippet}
+	{#snippet status()}
 		<p id="users-list" class="text-xs text-[var(--muted)]" aria-live="polite">
 			{narrowed || query.trim()
 				? m.adminUsersShown({ count: full(shown.length, localeState.value) })
@@ -175,153 +182,112 @@
 					? m.adminUsersCut({ count: loaded.rows.length })
 					: m.adminUsersCount({ count: loaded.rows.length })}
 		</p>
-		<label class="order">
-			<span>{m.nmSortLabel()}</span>
-			<select class="admin-input" bind:value={order}>
-				{#each orders as { id, label } (id)}<option value={id}>{label()}</option>{/each}
-				<!-- The heads of the columns can also turn an order round. -->
-				{#if order.startsWith('-')}
-					{const turned = $derived(orders.find(({ id }) => `-${id}` === order))}
-					<option value={order}>{turned?.label()} ↑</option>
-				{/if}
-			</select>
-		</label>
-	</div>
-
-	{#if shown.length === 0}
-		<div class="admin-empty mt-3" role="status">
-			<p>{waiting ? m.adminUsersAsking() : m.adminUsersNoMatch()}</p>
-			{#if !waiting}
-				<button type="button" class="admin-button-quiet mt-3" onclick={reset}>
-					{m.nmFilterReset()}
-				</button>
-			{/if}
-		</div>
-	{:else}
-		<div
-			class={['admin-stack mt-3', waiting && 'is-waiting']}
-			role="region"
-			aria-labelledby="users-list"
-			bind:this={list}
-		>
-			<table class="admin-table">
-				<thead>
-					<tr>
-						<SortHead
-							column="name"
-							label={m.adminUsersUser()}
-							first={PERSON_COLUMNS.name.first}
-							bind:order
-						/>
-						<th scope="col">{m.adminRolesRole()}</th>
-						<SortHead
-							column="seen"
-							label={m.adminUsersLastSeen()}
-							first={PERSON_COLUMNS.seen.first}
-							bind:order
-						/>
-						<SortHead
-							column="since"
-							label={m.adminUsersFirstSeen()}
-							first={PERSON_COLUMNS.since.first}
-							bind:order
-						/>
-						<SortHead
-							column="events"
-							label={m.adminUsersEvents()}
-							first={PERSON_COLUMNS.events.first}
-							bind:order
-							end
-						/>
-					</tr>
-				</thead>
-				<tbody>
-					{#each shown as person, index (person.uid)}
-						<tr class="admin-row-link">
-							<td class="person">
-								<PersonMark name={personName(person)} role={person.role} />
-								<span class="min-w-0">
-									<a class="font-bold text-[var(--strong)]" href="/admin/users/{person.uid}">
-										<Marked text={personName(person)} {query} />
-									</a>
-									<span class="ids">
-										<span>#<Marked text={String(person.uid)} {query} /></span>
-										{#if person.username}
-											<span>@<Marked text={person.username} {query} /></span>
-										{/if}
-										{#if person.email}
-											<span><Marked text={person.email} {query} /></span>
-										{:else if person.telegramId && person.telegramId !== person.uid}
-											<span>tg:<Marked text={String(person.telegramId)} {query} /></span>
-										{/if}
-									</span>
+	{/snippet}
+	<div
+		class={['admin-stack mt-3', waiting && 'is-waiting']}
+		role="region"
+		aria-labelledby="users-list"
+		bind:this={list}
+	>
+		<table class="admin-table">
+			<thead>
+				<tr>
+					<SortHead
+						column="name"
+						label={m.adminUsersUser()}
+						first={PERSON_COLUMNS.name.first}
+						bind:order
+					/>
+					<th scope="col">{m.adminRolesRole()}</th>
+					<SortHead
+						column="seen"
+						label={m.adminUsersLastSeen()}
+						first={PERSON_COLUMNS.seen.first}
+						bind:order
+					/>
+					<SortHead
+						column="since"
+						label={m.adminUsersFirstSeen()}
+						first={PERSON_COLUMNS.since.first}
+						bind:order
+					/>
+					<SortHead
+						column="events"
+						label={m.adminUsersEvents()}
+						first={PERSON_COLUMNS.events.first}
+						bind:order
+						end
+					/>
+				</tr>
+			</thead>
+			<tbody>
+				{#each shown as person, index (person.uid)}
+					<tr class="admin-row-link">
+						<td class="person">
+							<PersonMark name={personName(person)} role={person.role} />
+							<span class="min-w-0">
+								<a class="font-bold text-[var(--strong)]" href="/admin/users/{person.uid}">
+									<Marked text={personName(person)} {query} />
+								</a>
+								<span class="ids">
+									<span>#<Marked text={String(person.uid)} {query} /></span>
+									{#if person.username}
+										<span>@<Marked text={person.username} {query} /></span>
+									{/if}
+									{#if person.email}
+										<span><Marked text={person.email} {query} /></span>
+									{:else if person.telegramId && person.telegramId !== person.uid}
+										<span>tg:<Marked text={String(person.telegramId)} {query} /></span>
+									{/if}
 								</span>
-								{#if index === 0 && query.trim()}
-									<kbd class="enter" title={m.adminUsersOpenFirst()}>
-										<IconCornerDownLeft class="size-3.5" aria-hidden="true" />
-									</kbd>
-								{/if}
-							</td>
-							<td class="role">
-								<span class="admin-pill" data-tone={roleTone(person.role)}>
-									{roleLabel(person.role)}
+							</span>
+							{#if index === 0 && query.trim()}
+								<kbd class="enter" title={m.adminUsersOpenFirst()}>
+									<IconCornerDownLeft class="size-3.5" aria-hidden="true" />
+								</kbd>
+							{/if}
+						</td>
+						<td class="role">
+							<span class="admin-pill" data-tone={roleTone(person.role)}>
+								{roleLabel(person.role)}
+							</span>
+							{#if person.formerRole}
+								<span class="mt-0.5 block text-[11px] text-[var(--muted)]">
+									{m.adminUsersFormer({ role: roleLabel(person.formerRole) })}
 								</span>
-								{#if person.formerRole}
-									<span class="mt-0.5 block text-[11px] text-[var(--muted)]">
-										{m.adminUsersFormer({ role: roleLabel(person.formerRole) })}
-									</span>
-								{/if}
-							</td>
-							<td data-label={m.adminUsersLastSeen()}>
-								<time
-									datetime={new Date(person.lastAt).toISOString()}
-									title={formatDateTime(person.lastAt)}
-								>
-									{ago(person.lastAt, data.checkedAt, localeState.value)}
-								</time>
-							</td>
-							<td
-								class={['since', order.endsWith('since') && 'is-asked']}
-								data-label={m.adminUsersFirstSeen()}
+							{/if}
+						</td>
+						<td data-label={m.adminUsersLastSeen()}>
+							<time
+								datetime={new Date(person.lastAt).toISOString()}
+								title={formatDateTime(person.lastAt)}
 							>
-								<time
-									datetime={new Date(person.firstAt).toISOString()}
-									title={formatDateTime(person.firstAt)}
-								>
-									{ago(person.firstAt, data.checkedAt, localeState.value)}
-								</time>
-							</td>
-							<td class="events" data-label={m.adminUsersEvents()}>
-								{full(person.events, localeState.value)}
-								<span class="bar" style:--share={person.events / most} aria-hidden="true"></span>
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	{/if}
-{/if}
+								{ago(person.lastAt, data.checkedAt, localeState.value)}
+							</time>
+						</td>
+						<td
+							class={['since', order.endsWith('since') && 'is-asked']}
+							data-label={m.adminUsersFirstSeen()}
+						>
+							<time
+								datetime={new Date(person.firstAt).toISOString()}
+								title={formatDateTime(person.firstAt)}
+							>
+								{ago(person.firstAt, data.checkedAt, localeState.value)}
+							</time>
+						</td>
+						<td class="events" data-label={m.adminUsersEvents()}>
+							{full(person.events, localeState.value)}
+							<span class="bar" style:--share={person.events / most} aria-hidden="true"></span>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+</AdminListToolbar>
 
 <style>
-	.order {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		max-width: 100%;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.order select {
-		width: auto;
-		min-width: 0;
-		font-size: 1rem;
-		text-overflow: ellipsis;
-	}
-	.order span {
-		white-space: nowrap;
-	}
 	.is-waiting {
 		opacity: 0.6;
 		transition: opacity 150ms ease 200ms;
@@ -376,12 +342,6 @@
 	}
 	@media (hover: none) {
 		.enter.enter {
-			display: none;
-		}
-	}
-	/* Next to the heads of the columns a second way to sort would be too much. */
-	@media (width >= 64rem) {
-		.order {
 			display: none;
 		}
 	}

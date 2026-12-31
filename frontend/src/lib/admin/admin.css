@@ -68,6 +68,33 @@ a.admin-stat:active {
 	transform: scale(0.985);
 }
 
+/* Figures of a page: cards of a common width side by side, as many as fit. */
+.admin-figures {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(var(--admin-figure-min, 8.25rem), 100%), 1fr));
+	gap: 0.75rem;
+}
+.admin-figures.is-wide {
+	--admin-figure-min: 11rem;
+}
+/* A dashboard of cards: one column on narrow screens, two where there is room. */
+.admin-figures.is-board {
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: 1rem;
+	transition: opacity 160ms ease;
+}
+@media (width >= 64rem) {
+	.admin-figures.is-board {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.admin-figures.is-board {
+		transition: none;
+	}
+}
+
 .admin-link {
 	display: inline-flex;
 	min-height: 2.75rem;

@@ -76,7 +76,7 @@
 	{/each}
 </nav>
 
-<div class={['figures', asked && 'is-waiting']} aria-busy={asked !== null}>
+<div class={['admin-figures', 'is-board', asked && 'is-waiting']} aria-busy={asked !== null}>
 	<AdminCard
 		title={m.adminUsageActivity()}
 		icon={IconChartColumn}
@@ -262,15 +262,11 @@
 		gap: 0.375rem;
 		margin-bottom: 1rem;
 	}
-	.figures,
 	.column {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
 		gap: 1rem;
-	}
-	.figures {
-		transition: opacity 160ms ease;
 	}
 	/* The old figures stay readable until the new ones are here. */
 	.is-waiting {
@@ -307,16 +303,6 @@
 		.ranges a {
 			justify-content: center;
 			padding-inline: 0.25rem;
-		}
-	}
-	@media (width >= 64rem) {
-		.figures {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.figures {
-			transition: none;
 		}
 	}
 </style>

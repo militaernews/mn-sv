@@ -112,7 +112,7 @@
 	<SectionProblem error={data.overview.error} name={m.adminCollectorsAccounts()} />
 {:else}
 	{const { runs, tables, unassigned } = $derived(data.overview.data)}
-	<div class="figures">
+	<div class="admin-figures">
 		<Stat
 			label={m.adminCollectorsHealthy()}
 			value={m.toolsCount({ count: reporting.length, total: accounts.length })}
@@ -258,11 +258,6 @@
 </AdminCard>
 
 <style>
-	.figures {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
-		gap: 0.75rem;
-	}
 	.pages {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
