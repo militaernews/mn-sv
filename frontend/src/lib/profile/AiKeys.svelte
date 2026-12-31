@@ -37,10 +37,10 @@
 	);
 
 	/** Opens the form, for a provider that has a key already or for a new one. */
-	export function add(provider?: AiProvider) {
+	export function add(provider?: AiProvider, from?: HTMLElement | null) {
 		note = '';
 		asking = null;
-		dialog?.open(provider);
+		dialog?.open(provider, from ?? adder);
 	}
 
 	function take(list: AiKeySummary[] | undefined) {
@@ -138,7 +138,7 @@
 								<button
 									type="button"
 									aria-label={m.aiProviderReplaceFor({ provider: label })}
-									onclick={() => add(provider)}
+									onclick={(event) => add(provider, event.currentTarget)}
 								>
 									{m.aiProviderReplace()}
 								</button>
@@ -164,7 +164,13 @@
 		{/if}
 		<p class="note" role="status">{note}</p>
 		<div class="foot">
-			<button type="button" class={QUIET} disabled={!keys} bind:this={adder} onclick={() => add()}>
+			<button
+				type="button"
+				class={QUIET}
+				disabled={!keys}
+				bind:this={adder}
+				onclick={(event) => add(undefined, event.currentTarget)}
+			>
 				<IconPlus class="size-4.5" aria-hidden="true" />
 				{m.aiProviderAdd()}
 			</button>

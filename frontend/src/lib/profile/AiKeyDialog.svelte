@@ -41,7 +41,7 @@
 			(linked.find((row) => row.provider === provider)?.model || meta.defaultModel)
 	);
 
-	export function open(which?: AiProvider) {
+	export function open(which?: AiProvider, from?: HTMLElement | null) {
 		provider =
 			which ??
 			AI_PROVIDERS.find(({ id }) => !linked.some((row) => row.provider === id))?.id ??
@@ -49,7 +49,7 @@
 		key = problem = '';
 		models = {};
 		recognised = false;
-		dialog?.open();
+		dialog?.open(from);
 		field?.focus();
 	}
 
