@@ -350,7 +350,7 @@ body main {
 }
 .mn-back {
 	display: inline-flex;
-	min-height: 2.25rem;
+	min-height: 2.75rem;
 	align-items: center;
 	gap: 0.35rem;
 	margin-bottom: 0.65rem;
@@ -378,6 +378,21 @@ body main {
 .mn-section-head p {
 	max-width: 65ch;
 	font-size: 0.875rem;
+	color: var(--muted);
+}
+/* Intel section headings and leads, shared by the pages and their components. */
+.i-h2 {
+	font-family: var(--font-display);
+	font-size: 1.3rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	color: var(--strong);
+}
+.i-lead {
+	max-width: 44rem;
+	margin-top: 0.3rem;
+	font-size: 0.925rem;
+	line-height: 1.5;
 	color: var(--muted);
 }
 .mn-card {
@@ -426,6 +441,20 @@ body main {
 }
 .mn-empty :is(button, a):hover {
 	border-color: var(--accent);
+	color: var(--accent);
+}
+.mn-tag {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 999px;
+	background: var(--bg-2);
+	padding: 0.15rem 0.65rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	color: var(--ink);
+}
+.mn-tag.is-new {
+	background: var(--accent-soft);
 	color: var(--accent);
 }
 .mn-button {
@@ -481,6 +510,9 @@ body main {
 .mn-pill:hover {
 	border-color: var(--accent);
 }
+.mn-pill.is-small {
+	padding-inline: 0.85rem;
+}
 .mn-pill[aria-pressed='true'],
 .mn-pill.is-main {
 	border-color: var(--accent);
@@ -497,7 +529,8 @@ body main {
 	width: 100%;
 	max-width: var(--page-max);
 	margin-inline: auto;
-	padding: 1.75rem var(--page-gutter) max(1.75rem, env(safe-area-inset-bottom));
+	padding: 1.75rem var(--page-gutter)
+		calc(max(1.75rem, env(safe-area-inset-bottom)) + var(--dock-height, 0px));
 }
 @media (prefers-reduced-motion: reduce) {
 	.mn-back:hover {

@@ -44,15 +44,19 @@
 	const tools = $derived(
 		TOOL_ICONS.flatMap(({ id, icon }) => {
 			const project = PROJECTS.find((item) => item.id === id);
-			if (!project) return [];
-			return [
-				{
-					href: project.href,
-					label: () => project.text[lang].name,
-					icon,
-					fresh: false
-				}
-			];
+			if (project) {
+				return [
+					{
+						href: project.href,
+						label: () => project.text[lang].name,
+						icon,
+						fresh: false
+					}
+				];
+			}
+			/* The brand page is not one of the project cards, but it belongs with the tools. */
+			const page = id === 'brand' ? SITE_PAGES.find((item) => item.href === '/brand') : undefined;
+			return page ? [{ href: page.href, label: page.label, icon, fresh: false }] : [];
 		})
 	);
 	const bottom = $derived([
@@ -245,6 +249,11 @@
 	.rail-link:hover {
 		background: color-mix(in srgb, var(--accent) 9%, transparent);
 		color: var(--strong);
+	}
+	@media (pointer: coarse) {
+		.rail-link {
+			min-height: 2.75rem;
+		}
 	}
 	.rail-link.is-active {
 		background: var(--accent-soft);

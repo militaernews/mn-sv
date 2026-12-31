@@ -14,7 +14,7 @@
 	import { buildToolUrl, toolAnchor, type ToolHit } from './search.js';
 
 	/** The working searches of the page. */
-	let { hits }: { hits: readonly ToolHit[] } = $props();
+	let { hits, inDialog = false }: { hits: readonly ToolHit[]; inDialog?: boolean } = $props();
 
 	const MAIN = 3;
 	const kinds = $derived(kindsOf(hits.map((hit) => hit.tool)));
@@ -59,7 +59,17 @@
 	const uid = $props.id();
 
 	function onkeydown(event: KeyboardEvent) {
-		if (pageKey(event) !== 'n' || !next) return;
+		if (!next) return;
+		let key: string | null;
+		if (inDialog) {
+			if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+			const target = event.target as HTMLElement | null;
+			if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+			key = event.key.toLowerCase();
+		} else {
+			key = pageKey(event);
+		}
+		if (key !== 'n') return;
 		event.preventDefault();
 		openNext();
 	}

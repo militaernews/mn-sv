@@ -66,7 +66,7 @@
 {#key localeState.value}
 	<SeoHead title={m.uiTitle()} description={m.uiDescription()} path="/" />
 
-	<PageShell class={inTg ? 'pb-8' : undefined}>
+	<PageShell style={inTg ? 'padding-bottom: 2rem' : undefined}>
 		<!-- 1. What MilitärNews is, and the way to the right tool. -->
 		<header class={['intro', inTg && 'is-tight']}>
 			<div class="hero-glow" aria-hidden="true"></div>
@@ -185,10 +185,10 @@
 					</strong>
 					<span class="flex flex-wrap gap-1.5">
 						{#if update.added}
-							<span class="tag is-new">{m.homeUpdateNew({ count: update.added })}</span>
+							<span class="mn-tag is-new">{m.homeUpdateNew({ count: update.added })}</span>
 						{/if}
 						{#if update.fixed}
-							<span class="tag">{m.homeUpdateFixed({ count: update.fixed })}</span>
+							<span class="mn-tag">{m.homeUpdateFixed({ count: update.fixed })}</span>
 						{/if}
 					</span>
 					<span class="further-go">
@@ -457,18 +457,6 @@
 	}
 	.further-card:hover .further-go :global(svg) {
 		transform: translateX(3px);
-	}
-	.tag {
-		border-radius: 999px;
-		background: var(--bg-2);
-		padding: 0.15rem 0.65rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--ink);
-	}
-	.tag.is-new {
-		background: var(--accent-soft);
-		color: var(--accent);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.all-tile,

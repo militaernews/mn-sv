@@ -76,7 +76,7 @@
 {#key localeState.value}
 	<SeoHead title={m.aboutLicenses()} description={m.aboutLicensesText()} path="/about/licenses" />
 
-	<PageShell>
+	<PageShell class="licenses">
 		<PageHeader title={m.aboutLicenses()} lead={m.aboutLicensesText()}>
 			<MapCredit />
 			<SearchField
@@ -134,10 +134,8 @@
 {/key}
 
 <style>
-	.lead {
-		margin-top: 0.25rem;
-		line-height: 1.5;
-		color: var(--muted);
+	:global(.licenses) {
+		container-type: inline-size;
 	}
 	.group-title {
 		margin: 1.75rem 0 0.5rem;
@@ -217,16 +215,6 @@
 		padding: 0 0.12em;
 		background: color-mix(in srgb, var(--accent) 24%, transparent);
 		color: inherit;
-	}
-	.nothing {
-		display: grid;
-		justify-items: center;
-		gap: 0.75rem;
-		margin-top: 1.5rem;
-		padding: 1.5rem 1.125rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.125rem;
-		text-align: center;
 	}
 	@container (min-width: 44rem) {
 		.entries li {

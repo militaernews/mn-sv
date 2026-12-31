@@ -67,6 +67,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'The Litfass advert form shows the preview below the form on phones so the first field stays in view'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Legal pages keep their table of contents beside the text on wide screens, changelog dates stay pinned while scrolling, and the chart stage fills the width on phones'
 			}
 		]
 	},

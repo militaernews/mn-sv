@@ -360,7 +360,7 @@
 					<EmptyState title={m.docsNothing({ query: needle })} text={m.docsNothingHint()}>
 						<button
 							type="button"
-							class="nm-pill"
+							class="mn-pill is-small"
 							onclick={() => {
 								q = '';
 								section = 'all';
@@ -595,12 +595,6 @@
 		font-size: 0.875rem;
 		line-height: 1.55;
 		color: var(--muted);
-	}
-	.empty {
-		border: 1px dashed var(--line);
-		border-radius: 1.25rem;
-		padding: 2rem 1.5rem;
-		text-align: center;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.hits li {

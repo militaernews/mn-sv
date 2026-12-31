@@ -67,7 +67,7 @@ switch cleanly. Never hardcode a single theme's colour in a component.
   `--page-reading`, `--page-gutter`, `--page-top`, `--page-bottom`, `--site-header`,
   `--rail-width`) instead of new per-page values.
 - Empty and no-result states use `EmptyState`; shared controls use `.mn-button`, `.mn-pill`,
-  `.mn-card`, `.mn-panel`, `.mn-section-head` and `.mn-back`.
+  `.mn-card`, `.mn-panel`, `.mn-tag`, `.mn-section-head` and `.mn-back`.
 - Desktop: sidebar or step rail + main panel; no full-width walls of controls.
 - Mobile: single column, fixed bottom navigation where there are 3–5 main views.
 - Every data view has explicit empty, loading and error states.

@@ -36,6 +36,7 @@
 <SeoHead title={m.nmNetworkTitle()} description={m.nmNetworkText()} path="/newsmix/network" />
 
 <PageHeader
+	class="network-head"
 	title={m.nmNetworkTitle()}
 	lead={view.nodes.length
 		? m.nmNetworkIntro({
@@ -83,5 +84,15 @@
 	}
 	.empty p {
 		max-width: 34rem;
+	}
+	/* On a phone every line above the map costs map. */
+	@media (width < 40rem) {
+		:global(.network-head) {
+			margin-bottom: 0.6rem;
+		}
+		:global(.network-head .mn-page-lead),
+		:global(.network-head a) {
+			display: none;
+		}
 	}
 </style>

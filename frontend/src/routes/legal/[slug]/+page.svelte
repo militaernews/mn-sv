@@ -51,7 +51,7 @@
 {#key localeState.value}
 	{const title = $derived(LEGAL_TITLE[data.slug]())}
 	<SeoHead {title} description={LEGAL_SUMMARY[data.slug]()} path={LEGAL_HREF(data.slug)} />
-	<PageShell>
+	<PageShell class="legal-page">
 		<nav class="papers" aria-label={m.aboutLegal()}>
 			{#each LEGAL_SLUGS as slug (slug)}
 				<a href={LEGAL_HREF(slug)} aria-current={slug === data.slug ? 'page' : undefined}>
@@ -120,6 +120,10 @@
 {/key}
 
 <style>
+	:global(.legal-page) {
+		--doc-offset: calc(var(--site-header) + 4.75rem);
+		container-type: inline-size;
+	}
 	.papers {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));

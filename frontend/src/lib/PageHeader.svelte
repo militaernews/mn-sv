@@ -14,7 +14,8 @@
 		back,
 		actions,
 		children,
-		id
+		id,
+		class: extra = ''
 	}: {
 		title: string;
 		lead?: string;
@@ -26,10 +27,11 @@
 		actions?: Snippet;
 		children?: Snippet;
 		id?: string;
+		class?: string;
 	} = $props();
 </script>
 
-<header class="mn-page-head">
+<header class={['mn-page-head', extra]}>
 	<div class="mn-page-head-main">
 		{#if back}
 			<a class="mn-back" href={back.href}>

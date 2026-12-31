@@ -270,7 +270,7 @@
 {#key localeState.value}
 	<SeoHead title={m.changelogTitle()} description={m.changelogText()} path="/changelog" />
 
-	<PageShell>
+	<PageShell class="changelog">
 		<PageHeader title={m.changelogTitle()} icon={IconScroll}>
 			<!-- One line, whoever reads it, so nothing below it moves. -->
 			<div class="lead">
@@ -280,10 +280,10 @@
 							<IconSparkles class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 							{m.homeUpdateSince()}
 						</strong>
-						{#if news.added}<span class="tag is-new">
+						{#if news.added}<span class="mn-tag is-new">
 								{m.homeUpdateNew({ count: news.added })}
 							</span>{/if}
-						{#if news.fixed}<span class="tag">
+						{#if news.fixed}<span class="mn-tag">
 								{m.homeUpdateFixed({ count: news.fixed })}
 							</span>{/if}
 					</p>
@@ -440,6 +440,10 @@
 {/key}
 
 <style>
+	:global(.changelog) {
+		/* Where a day starts below the header and the slider. */
+		--log-offset: calc(var(--site-header) + 6rem);
+	}
 	.lead {
 		display: flex;
 		min-height: 2.75rem;
@@ -464,17 +468,6 @@
 		gap: 0.5rem;
 		font-weight: 800;
 		color: var(--strong);
-	}
-	.tag {
-		border-radius: 999px;
-		background: var(--bg-2);
-		padding: 0.15rem 0.65rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-	}
-	.tag.is-new {
-		background: var(--accent-soft);
-		color: var(--accent);
 	}
 	.controls {
 		display: flex;
@@ -579,6 +572,11 @@
 		height: 1px;
 		flex: 1;
 		background: var(--line);
+	}
+	@media (max-height: 30rem) {
+		:global(.changelog) {
+			--log-offset: calc(var(--site-header) + 0.75rem);
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.quiet {

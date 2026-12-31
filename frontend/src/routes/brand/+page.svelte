@@ -149,7 +149,7 @@
 {#key localeState.value}
 	<SeoHead title={m.brandTitle()} description={m.brandText()} path="/brand" />
 
-	<PageShell>
+	<PageShell class="brand">
 		<PageHeader title={m.brandTitle()} lead={m.brandText()} />
 		<nav class="brand-nav" aria-label={m.docsOnThisPage()}>
 			{#each sections as [id, name] (id)}<a href="#{id}">{name}</a>{/each}
@@ -176,10 +176,10 @@
 {/key}
 
 <style>
-	:global(.page-shell) > :global(section) {
+	:global(.page-shell.brand) > :global(section) {
 		margin-top: 3.5rem;
 	}
-	:global(.page-shell) :global(h2) {
+	:global(.page-shell.brand) :global(h2) {
 		font-size: 1.35rem;
 		font-weight: 800;
 		letter-spacing: -0.01em;

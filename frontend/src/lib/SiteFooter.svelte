@@ -103,6 +103,17 @@
 		min-height: 1.75rem;
 		align-items: center;
 	}
+	@media (pointer: coarse) {
+		footer .group-links {
+			gap: 0.15rem;
+		}
+		footer .group-links a {
+			min-height: 2.75rem;
+		}
+		footer .contact {
+			min-height: 2.75rem;
+		}
+	}
 	footer .group-links a:hover {
 		color: var(--accent);
 		text-decoration: underline;

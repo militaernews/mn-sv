@@ -182,7 +182,7 @@ describe('site routes', () => {
 		// Plans, the handbook and the watermark live on their own pages now.
 		expect(html).not.toContain('t.me/MilitaerBot?start=buy_');
 		expect(html).not.toContain('/docs/ptb-mn');
-		expect(html).not.toContain('href="/brand"');
+		expect(html).not.toContain('Templates and your default watermark');
 		expect(html.match(/Log out/g)?.length).toBe(1);
 	});
 

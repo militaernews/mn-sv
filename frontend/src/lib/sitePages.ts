@@ -194,7 +194,8 @@ export const SITE_PAGES: readonly SitePage[] = [
 		label: m.brandTitle,
 		hint: m.brandText,
 		icon: IconPalette,
-		keywords: 'brand logo wordmark svg png marke бренд assets'
+		keywords: 'brand logo wordmark svg png marke бренд assets',
+		menu: true
 	},
 	{
 		href: '/socmed/converters',

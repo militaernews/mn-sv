@@ -206,7 +206,7 @@
 
 		{#if searches.length && narrow}
 			<BottomSheet bind:open={knownOpen} title={m.socmedKnown()}>
-				{#if knownOpen}<KnownPanel hits={searches} />{/if}
+				{#if knownOpen}<KnownPanel hits={searches} inDialog />{/if}
 			</BottomSheet>
 		{/if}
 
@@ -248,13 +248,15 @@
 		color: var(--accent);
 	}
 	.pin {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
+		display: inline-flex;
+		min-height: 2.75rem;
 		flex: none;
-		place-items: center;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
 		border: 1px solid var(--line);
 		border-radius: 999px;
+		padding-inline: 0.9rem;
 		color: var(--muted);
 		transition:
 			color 150ms ease,

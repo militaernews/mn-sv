@@ -38,7 +38,7 @@
 	}
 	a {
 		display: inline-flex;
-		min-height: 2.5rem;
+		min-height: 2.75rem;
 		align-items: center;
 		gap: 0.45rem;
 		border: 1px solid var(--line);

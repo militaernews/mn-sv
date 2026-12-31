@@ -382,7 +382,7 @@
 
 {#key localeState.value}
 	{const locale = $derived(localeState.value)}
-	<PageShell id="top">
+	<PageShell id="top" class="paper-page">
 		<PageHeader
 			title={paper.title}
 			lead={paper.summary}
@@ -587,7 +587,7 @@
 {/key}
 
 <style>
-	:global(main.page-shell) {
+	:global(main.paper-page) {
 		/* Headings stop below the site header and, on small screens, the contents bar. */
 		--stop: calc(var(--site-header) + 4.75rem);
 	}
@@ -900,6 +900,9 @@
 		}
 	}
 	@media (min-width: 64rem) {
+		:global(main.paper-page) {
+			--stop: calc(var(--site-header) + 1.5rem);
+		}
 		.columns {
 			display: grid;
 			grid-template-columns: 15.5rem minmax(0, 46rem);

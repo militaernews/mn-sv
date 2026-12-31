@@ -47,7 +47,7 @@
 
 {#key localeState.value}
 	<SeoHead title={m.aboutLegal()} description={m.aboutLegalText()} path="/legal" />
-	<PageShell>
+	<PageShell class="legal-index">
 		<PageHeader title={m.aboutLegal()} lead={m.aboutLegalText()}>
 			<SearchField
 				bind:value={q}
@@ -100,9 +100,7 @@
 {/key}
 
 <style>
-	:global(.legal-index),
-	:global(.page-shell:has(.papers)),
-	:global(.page-shell:has(.hits)) {
+	:global(.legal-index) {
 		container-type: inline-size;
 	}
 	.papers,

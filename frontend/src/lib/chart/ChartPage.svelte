@@ -694,9 +694,9 @@
 			position: sticky;
 			top: var(--site-header);
 			z-index: 6;
-			margin-inline: calc(-1 * clamp(0.75rem, 2.5vw, 2rem));
+			margin-inline: calc(-1 * var(--page-gutter));
 			background: var(--bg);
-			padding: 0.4rem clamp(0.75rem, 2.5vw, 2rem) 0.5rem;
+			padding: 0.4rem var(--page-gutter) 0.5rem;
 		}
 		.frame {
 			width: min(100%, calc(42dvh * var(--ratio)));
