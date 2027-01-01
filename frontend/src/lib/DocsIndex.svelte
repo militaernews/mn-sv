@@ -15,9 +15,7 @@
 	import IconLayers from '~icons/lucide/layout-grid';
 	import IconPlug from '~icons/lucide/plug';
 	import IconRotate from '~icons/lucide/rotate-ccw';
-	import IconSearch from '~icons/lucide/search';
 	import IconText from '~icons/lucide/text-search';
-	import IconX from '~icons/lucide/x';
 	import DocIcon from './DocIcon.svelte';
 	import FilterChips from './FilterChips.svelte';
 	import EmptyState from './EmptyState.svelte';
@@ -25,6 +23,7 @@
 	import PageHeader from './PageHeader.svelte';
 	import PageShell from './PageShell.svelte';
 	import ProgressRing from './ProgressRing.svelte';
+	import RecentChips from './RecentChips.svelte';
 	import SearchField from './SearchField.svelte';
 	import SeoHead from './SeoHead.svelte';
 	import { docLogo } from './docLogo.js';
@@ -297,23 +296,13 @@
 				{onkeydown}
 			/>
 			{#if recentSearches.list('docs').length && !needle}
-				<div class="recent" role="group" aria-label={m.searchRecent()}>
-					{#each recentSearches.list('docs') as term (term)}
-						<button type="button" class="chip-in recent-chip" onclick={() => (q = term)}>
-							<IconSearch class="size-3" aria-hidden="true" />
-							{term}
-						</button>
-					{/each}
-					<button
-						type="button"
-						class="recent-clear"
-						aria-label={m.searchClear()}
-						title={m.searchClear()}
-						onclick={() => recentSearches.clear('docs')}
-					>
-						<IconX class="size-3.5" aria-hidden="true" />
-					</button>
-				</div>
+				<RecentChips
+					searches={recentSearches.list('docs')}
+					searchLabel={m.searchRecent()}
+					searchClearLabel={m.searchClear()}
+					onsearch={(term) => (q = term)}
+					onclearsearches={() => recentSearches.clear('docs')}
+				/>
 			{/if}
 			<FilterChips options={chips} bind:value={section} label={m.toolsFilterLabel()} />
 		</div>
@@ -444,69 +433,6 @@
 	}
 	.reset:hover {
 		color: var(--accent);
-	}
-
-	/* Searches from before */
-	.recent {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		overflow-x: auto;
-		scrollbar-width: none;
-		margin-inline: calc(-1 * var(--page-gutter));
-		padding-inline: var(--page-gutter);
-	}
-	@media (width >= 40rem) {
-		.recent {
-			margin-inline: 0;
-			padding-inline: 0;
-		}
-	}
-	.recent-chip {
-		position: relative;
-		display: inline-flex;
-		min-height: 2rem;
-		flex: none;
-		align-items: center;
-		gap: 0.3rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 0.75rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--ink);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	.recent-chip:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.recent-chip::after {
-		content: '';
-		position: absolute;
-		inset: -0.4rem 0;
-	}
-	.recent-clear {
-		position: relative;
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	.recent-clear:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.recent-clear::after {
-		content: '';
-		position: absolute;
-		inset: -0.4rem -0.375rem;
 	}
 
 	/* Guides */
@@ -643,8 +569,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.guide,
-		.guide :global(.go),
-		.recent-chip {
+		.guide :global(.go) {
 			transition: none;
 		}
 	}

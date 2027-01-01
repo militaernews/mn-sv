@@ -13,6 +13,7 @@
 	import IconX from '~icons/lucide/x';
 	import FilterChips from '#lib/FilterChips.svelte';
 	import ProjectCard from '#lib/ProjectCard.svelte';
+	import RecentChips from '#lib/RecentChips.svelte';
 	import SearchField from '#lib/SearchField.svelte';
 	import EmptyState from '#lib/EmptyState.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
@@ -88,6 +89,14 @@
 			({ project, group }) =>
 				filter === 'all' || (filter === 'favorites' ? favorites.has(project.id) : group === filter)
 		)
+	);
+	const recentToolItems = $derived(
+		recentTools.ids.flatMap((id) => {
+			const project = PROJECTS.find((item) => item.id === id);
+			return project
+				? [{ id: project.id, label: project.text[lang].name, href: project.href }]
+				: [];
+		})
 	);
 	/** Hits, best first. A sentence that fits no tool word for word is read as a wish. */
 	const hits = $derived.by(() => {
@@ -318,44 +327,21 @@
 				</div>
 			</div>
 
-			{#if recentTools.ids.length && !typed}
-				<div class="recent" role="group" aria-label={m.homeRecentTitle()}>
-					<span class="recent-title">{m.homeRecentTitle()}</span>
-					{#each recentTools.ids as id (id)}
-						{const project = $derived(PROJECTS.find((item) => item.id === id))}
-						{#if project}
-							<a href={project.href} class="chip-in recent-chip">{project.text[lang].name}</a>
-						{/if}
-					{/each}
-					<button
-						type="button"
-						class="recent-clear"
-						aria-label={m.homeRecentClear()}
-						title={m.homeRecentClear()}
-						onclick={() => recentTools.clear()}
-					>
-						<IconX class="size-3.5" aria-hidden="true" />
-					</button>
-				</div>
-			{/if}
-			{#if recentSearches.list('tools').length && !typed}
-				<div class="recent" role="group" aria-label={m.searchRecent()}>
-					<span class="recent-title">{m.searchRecent()}</span>
-					{#each recentSearches.list('tools') as term (term)}
-						<button type="button" class="chip-in recent-chip" onclick={() => (q = term)}>
-							<IconSearch class="size-3" aria-hidden="true" />
-							{term}
-						</button>
-					{/each}
-					<button
-						type="button"
-						class="recent-clear"
-						aria-label={m.searchClear()}
-						onclick={() => recentSearches.clear('tools')}
-					>
-						<IconX class="size-3.5" aria-hidden="true" />
-					</button>
-				</div>
+			{#if !typed}
+				<RecentChips
+					class="mt-3"
+					tools={recentToolItems}
+					searches={recentSearches.list('tools')}
+					toolsTitle={m.homeRecentTitle()}
+					toolsLabel={m.homeRecentTitle()}
+					toolsClearLabel={m.homeRecentClear()}
+					searchTitle={m.searchRecent()}
+					searchLabel={m.searchRecent()}
+					searchClearLabel={m.searchClear()}
+					onsearch={(term) => (q = term)}
+					oncleartools={() => recentTools.clear()}
+					onclearsearches={() => recentSearches.clear('tools')}
+				/>
 			{/if}
 		</PageHeader>
 
@@ -555,68 +541,6 @@
 			display: none;
 		}
 	}
-	.recent {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		overflow-x: auto;
-		margin: 0.75rem calc(-1 * var(--page-gutter)) 0;
-		padding-inline: var(--page-gutter);
-		scrollbar-width: none;
-	}
-	.recent-title {
-		flex: none;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.recent-chip {
-		position: relative;
-		display: inline-flex;
-		min-height: 2rem;
-		flex: none;
-		align-items: center;
-		gap: 0.3rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 0.75rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--ink);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	.recent-chip:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	/* The pills are small; what a finger hits is not. */
-	.recent-chip::after {
-		content: '';
-		position: absolute;
-		inset: -0.4rem 0;
-	}
-	.recent-clear {
-		position: relative;
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	.recent-clear::after {
-		content: '';
-		position: absolute;
-		inset: -0.4rem -0.375rem;
-	}
-	.recent-clear:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
 	.sentinel {
 		height: 1px;
 		scroll-margin-top: calc(var(--site-header) - 1px);
@@ -665,10 +589,6 @@
 	@media (width >= 40rem) {
 		.toolbar-more {
 			display: flex;
-		}
-		.recent {
-			margin-inline: 0;
-			padding-inline: 0;
 		}
 	}
 	.star {

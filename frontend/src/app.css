@@ -512,15 +512,48 @@ body main {
 	border-color: var(--accent);
 	color: var(--accent);
 }
+.mn-button:active:not(:disabled) {
+	transform: scale(0.97);
+}
 .mn-button.is-main {
 	border-color: transparent;
 	background: var(--accent);
 	color: var(--accent-ink);
 }
+.mn-button.is-telegram {
+	border-color: transparent;
+	background: #1b78a8;
+	color: white;
+}
+.mn-button.is-telegram:hover {
+	color: white;
+	filter: brightness(1.08);
+}
+.mn-button.is-lg {
+	padding-inline: 1.25rem;
+	font-size: 0.9375rem;
+	line-height: 1.25;
+}
+.mn-button.is-small {
+	position: relative;
+	min-height: 2.25rem;
+	padding-inline: 0.85rem;
+	font-size: 0.825rem;
+}
+.mn-button.is-small::after {
+	content: '';
+	position: absolute;
+	inset: -0.3rem 0;
+}
 .mn-button:disabled,
 .mn-button[aria-disabled='true'] {
 	opacity: 0.55;
 	pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.mn-button:active:not(:disabled) {
+		transform: none;
+	}
 }
 .mn-pill {
 	display: inline-flex;
@@ -546,10 +579,31 @@ body main {
 .mn-pill.is-small {
 	padding-inline: 0.85rem;
 }
-.mn-pill[aria-pressed='true'],
-.mn-pill.is-main {
+.mn-pill[aria-pressed='true'] {
 	border-color: var(--accent);
 	background: var(--accent-soft);
+}
+.mn-pill.is-main {
+	border-color: transparent;
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+.mn-pill.is-main:hover {
+	color: var(--accent-ink);
+	filter: brightness(1.08);
+}
+.mn-pill:active:not(:disabled) {
+	transform: scale(0.97);
+}
+.mn-pill:disabled,
+.mn-pill[aria-disabled='true'] {
+	opacity: 0.55;
+	pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.mn-pill:active:not(:disabled) {
+		transform: none;
+	}
 }
 .site-footer {
 	margin-top: clamp(2.5rem, 5vw, 4rem);

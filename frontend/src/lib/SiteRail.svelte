@@ -17,21 +17,8 @@
 	import { isUnder, SITE_PAGES, type NavIcon } from '#lib/sitePages.js';
 	import { whatsNew } from '#lib/whatsNew.svelte.js';
 
-	const lang = $derived(contentLang(localeState.value));
-
 	const workspaceHrefs = ['/', '/tools', '/newsmix', '/intel', '/research'];
 	const libraryHrefs = ['/docs', '/changelog', '/about'];
-	const workspace = $derived(
-		workspaceHrefs
-			.map((href) => SITE_PAGES.find((item) => item.href === href))
-			.filter((item) => item !== undefined)
-	);
-	const library = $derived(
-		libraryHrefs
-			.map((href) => SITE_PAGES.find((item) => item.href === href))
-			.filter((item) => item !== undefined)
-	);
-
 	const TOOL_ICONS = [
 		{ id: 'viz', icon: IconScanEye },
 		{ id: 'geo', icon: IconMap },
@@ -41,49 +28,67 @@
 		{ id: 'litfass', icon: IconMegaphone },
 		{ id: 'brand', icon: IconPalette }
 	];
-	const tools = $derived(
-		TOOL_ICONS.flatMap(({ id, icon }) => {
+
+	type RailLink = { href: string; label: string; icon: NavIcon; fresh?: boolean };
+	const linksFor = (hrefs: readonly string[]) =>
+		hrefs.flatMap((href) => {
+			const item = SITE_PAGES.find((page) => page.href === href);
+			return item
+				? [
+						{
+							href: item.href,
+							label: item.label(),
+							icon: item.icon,
+							fresh: false
+						} satisfies RailLink
+					]
+				: [];
+		});
+	const workspace = $derived.by(() => {
+		void localeState.value;
+		return linksFor(workspaceHrefs);
+	});
+	const library = $derived.by(() => {
+		void localeState.value;
+		return linksFor(libraryHrefs);
+	});
+	const tools = $derived.by<RailLink[]>(() => {
+		const value = localeState.value;
+		const current = contentLang(value);
+		return TOOL_ICONS.flatMap(({ id, icon }) => {
 			const project = PROJECTS.find((item) => item.id === id);
 			if (project) {
-				return [
-					{
-						href: project.href,
-						label: () => project.text[lang].name,
-						icon,
-						fresh: false
-					}
-				];
+				return [{ href: project.href, label: project.text[current].name, icon, fresh: false }];
 			}
 			/* The brand page is not one of the project cards, but it belongs with the tools. */
 			const page = id === 'brand' ? SITE_PAGES.find((item) => item.href === '/brand') : undefined;
-			return page ? [{ href: page.href, label: page.label, icon, fresh: false }] : [];
-		})
-	);
-	const bottom = $derived([
-		{
-			href: '/pricing',
-			label: m.navPricing,
-			icon: IconGem,
-			fresh: false
-		},
-		{
-			href: '/settings',
-			label: m.navSettings,
-			icon: IconSettings,
-			fresh: false
-		},
-		{
-			href: '/profile',
-			label: m.navProfile,
-			icon: IconUser,
-			fresh: false
-		}
-	]);
+			return page ? [{ href: page.href, label: page.label(), icon, fresh: false }] : [];
+		});
+	});
+	const bottom = $derived.by<RailLink[]>(() => {
+		void localeState.value;
+		return [
+			{ href: '/pricing', label: m.navPricing(), icon: IconGem, fresh: false },
+			{ href: '/settings', label: m.navSettings(), icon: IconSettings, fresh: false },
+			{ href: '/profile', label: m.navProfile(), icon: IconUser, fresh: false }
+		];
+	});
+	const copy = $derived.by(() => {
+		void localeState.value;
+		return {
+			menu: m.navMenu(),
+			tagline: m.uiDescription().split(':')[0],
+			workspace: m.navWorkspace(),
+			tools: m.navTools(),
+			library: m.navLibrary(),
+			account: m.navAccount()
+		};
+	});
 
 	const active = (href: string) => isUnder(page.url.pathname, href);
 </script>
 
-{#snippet links(list: { href: string; label: () => string; icon: NavIcon; fresh?: boolean }[])}
+{#snippet links(list: RailLink[])}
 	<ul class="rail-list">
 		{#each list as item (item.href)}
 			{const Icon = $derived(item.icon)}
@@ -96,7 +101,7 @@
 					aria-current={current ? 'page' : undefined}
 				>
 					<Icon class="size-[18px] shrink-0" aria-hidden="true" />
-					<span class="rail-label">{item.label()}</span>
+					<span class="rail-label">{item.label}</span>
 					{#if fresh && item.href === '/changelog'}
 						<span class="rail-dot" aria-hidden="true"></span>
 					{/if}
@@ -111,37 +116,35 @@
 	</ul>
 {/snippet}
 
-{#key localeState.value}
-	<nav class="site-rail" aria-label={m.navMenu()}>
-		<a href="/" class="rail-brand" aria-label="MilitärNews">
-			<img src="/icon.svg" alt="" width="32" height="32" />
-			<span class="rail-brand-text">
-				<strong>MilitärNews</strong>
-				<small>{m.uiDescription().split(':')[0]}</small>
-			</span>
-		</a>
+<nav class="site-rail" aria-label={copy.menu}>
+	<a href="/" class="rail-brand" aria-label="MilitärNews">
+		<img src="/icon.svg" alt="" width="32" height="32" />
+		<span class="rail-brand-text">
+			<strong>MilitärNews</strong>
+			<small>{copy.tagline}</small>
+		</span>
+	</a>
 
-		<div class="rail-scroll">
-			<section class="rail-group" aria-labelledby="rail-workspace">
-				<p id="rail-workspace" class="rail-heading">{m.navWorkspace()}</p>
-				{@render links(workspace)}
-			</section>
-			<section class="rail-group" aria-labelledby="rail-tools">
-				<p id="rail-tools" class="rail-heading">{m.navTools()}</p>
-				{@render links(tools)}
-			</section>
-			<section class="rail-group" aria-labelledby="rail-library">
-				<p id="rail-library" class="rail-heading">{m.navLibrary()}</p>
-				{@render links(library)}
-			</section>
-		</div>
+	<div class="rail-scroll">
+		<section class="rail-group" aria-labelledby="rail-workspace">
+			<p id="rail-workspace" class="rail-heading">{copy.workspace}</p>
+			{@render links(workspace)}
+		</section>
+		<section class="rail-group" aria-labelledby="rail-tools">
+			<p id="rail-tools" class="rail-heading">{copy.tools}</p>
+			{@render links(tools)}
+		</section>
+		<section class="rail-group" aria-labelledby="rail-library">
+			<p id="rail-library" class="rail-heading">{copy.library}</p>
+			{@render links(library)}
+		</section>
+	</div>
 
-		<div class="rail-bottom">
-			<p class="rail-heading">{m.navAccount()}</p>
-			{@render links(bottom)}
-		</div>
-	</nav>
-{/key}
+	<div class="rail-bottom">
+		<p class="rail-heading">{copy.account}</p>
+		{@render links(bottom)}
+	</div>
+</nav>
 
 <style>
 	.site-rail {

@@ -43,7 +43,34 @@
 	const tools = PROJECTS.filter(
 		(project) => project.kind === 'tool' && project.href.startsWith('/')
 	);
-	const more = SITE_PAGES.filter((item) => item.menu);
+	const menuLinks = $derived.by(() => {
+		void localeState.value;
+		return SITE_PAGES.filter((item) => item.menu).map((item) => ({
+			href: item.href,
+			icon: item.icon,
+			label: (item.menuLabel ?? item.label)()
+		}));
+	});
+	const copy = $derived.by(() => {
+		void localeState.value;
+		return {
+			needsLogin: m.uiNeedsLogin(),
+			close: m.navClose(),
+			menu: m.navMenu(),
+			searchPlaceholder: m.cmdPalettePlaceholder(),
+			searchShort: m.cmdSearchShort(),
+			saved: m.connSaved(),
+			offline: m.connOffline(),
+			palette: m.cmdPalette(),
+			profile: m.navProfile(),
+			admin: m.navAdmin(),
+			settings: m.navSettings(),
+			login: m.navLogin(),
+			whatsNew: m.navWhatsNew(),
+			tools: m.navTools(),
+			more: m.navMore()
+		};
+	});
 
 	let menuOpen = $state(false);
 	let menuButton = $state<HTMLButtonElement>();
@@ -117,7 +144,7 @@
 			<span class="flex items-center gap-1 text-sm font-bold text-[var(--strong)]">
 				{text.name}
 				{#if tool.requiresLogin}
-					<IconLock class="size-3 text-[var(--muted)]" role="img" aria-label={m.uiNeedsLogin()} />
+					<IconLock class="size-3 text-[var(--muted)]" role="img" aria-label={copy.needsLogin} />
 				{/if}
 			</span>
 			<span class="block truncate text-xs text-[var(--muted)]">{text.tagline}</span>
@@ -125,201 +152,199 @@
 	</a>
 {/snippet}
 
-{#key localeState.value}
-	{#if menuOpen}
+{#if menuOpen}
+	<button
+		type="button"
+		transition:fade={{ duration: rm() ? 0 : 140 }}
+		class="fixed inset-0 z-[44] cursor-default bg-[var(--bg)]/70 backdrop-blur-sm lg:hidden"
+		aria-label={copy.close}
+		onclick={closeMenu}
+	></button>
+{/if}
+<header
+	bind:offsetHeight={headerHeight}
+	class={[
+		'site-header sticky top-0 z-[45] border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl',
+		scrolled && 'scrolled'
+	]}
+>
+	<div
+		class="mx-auto flex max-w-[var(--page-max)] items-center gap-2 px-4 sm:px-6 {prefs.telegram
+			? 'py-1.5'
+			: 'py-2.5'}"
+	>
+		<a
+			href="/"
+			class="mr-1 flex min-h-11 min-w-0 items-center gap-2.5 font-extrabold text-[var(--strong)] lg:hidden"
+		>
+			<LoadingImage
+				src="/img/channels/MilitaerNews.webp"
+				alt=""
+				width="32"
+				height="32"
+				class="size-8 shrink-0 rounded-full shadow-sm ring-2 ring-[var(--accent)]/30"
+			/>
+			<span class="truncate text-sm sm:text-base">MilitärNews</span>
+		</a>
+
 		<button
 			type="button"
-			transition:fade={{ duration: rm() ? 0 : 140 }}
-			class="fixed inset-0 z-[44] cursor-default bg-[var(--bg)]/70 backdrop-blur-sm lg:hidden"
-			aria-label={m.navClose()}
-			onclick={closeMenu}
-		></button>
-	{/if}
-	<header
-		bind:offsetHeight={headerHeight}
-		class={[
-			'site-header sticky top-0 z-[45] border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl',
-			scrolled && 'scrolled'
-		]}
-	>
-		<div
-			class="mx-auto flex max-w-[var(--page-max)] items-center gap-2 px-4 sm:px-6 {prefs.telegram
-				? 'py-1.5'
-				: 'py-2.5'}"
+			class="search-field"
+			aria-keyshortcuts="Control+K Meta+K"
+			aria-haspopup="dialog"
+			onclick={() => openPalette()}
 		>
-			<a
-				href="/"
-				class="mr-1 flex min-h-11 min-w-0 items-center gap-2.5 font-extrabold text-[var(--strong)] lg:hidden"
-			>
-				<LoadingImage
-					src="/img/channels/MilitaerNews.webp"
-					alt=""
-					width="32"
-					height="32"
-					class="size-8 shrink-0 rounded-full shadow-sm ring-2 ring-[var(--accent)]/30"
-				/>
-				<span class="truncate text-sm sm:text-base">MilitärNews</span>
-			</a>
+			<IconSearch class="size-4 shrink-0" aria-hidden="true" />
+			<span class="hidden truncate lg:inline">{copy.searchPlaceholder}</span>
+			<span class="truncate lg:hidden">{copy.searchShort}</span>
+			<kbd aria-hidden="true">{mod} K</kbd>
+		</button>
 
-			<button
-				type="button"
-				class="search-field"
-				aria-keyshortcuts="Control+K Meta+K"
-				aria-haspopup="dialog"
-				onclick={() => openPalette()}
-			>
-				<IconSearch class="size-4 shrink-0" aria-hidden="true" />
-				<span class="hidden truncate lg:inline">{m.cmdPalettePlaceholder()}</span>
-				<span class="truncate lg:hidden">{m.cmdSearchShort()}</span>
-				<kbd aria-hidden="true">{mod} K</kbd>
-			</button>
-
-			<div class="ml-auto flex shrink-0 items-center gap-2">
-				<span role="status">
-					{#if online.current === false}
-						<a
-							href="/offline.html"
-							data-sveltekit-reload
-							class="lost-note"
-							title={m.connSaved()}
-							aria-label="{m.connOffline()}: {m.connSaved()}"
-							transition:fade={{ duration: rm() ? 0 : 140 }}
-						>
-							<IconWifiOff class="size-4 shrink-0" aria-hidden="true" />
-							<span class="hidden sm:inline">{m.connOffline()}</span>
-						</a>
-					{/if}
-				</span>
-				<button
-					type="button"
-					class="icon-button grid md:hidden"
-					aria-label={m.cmdPalette()}
-					aria-haspopup="dialog"
-					onclick={() => {
-						menuOpen = false;
-						openPalette();
-					}}
-				>
-					<IconSearch class="size-4" aria-hidden="true" />
-				</button>
-				{#if signedIn}
+		<div class="ml-auto flex shrink-0 items-center gap-2">
+			<span role="status">
+				{#if online.current === false}
 					<a
-						href="/profile"
-						class={['icon-button grid', active('/profile') && 'is-active']}
-						aria-current={active('/profile') ? 'page' : undefined}
-						title={m.navProfile()}
-						aria-label={m.navProfile()}
+						href="/offline.html"
+						data-sveltekit-reload
+						class="lost-note"
+						title={copy.saved}
+						aria-label="{copy.offline}: {copy.saved}"
+						transition:fade={{ duration: rm() ? 0 : 140 }}
 					>
-						<IconUser class="size-4" aria-hidden="true" />
+						<IconWifiOff class="size-4 shrink-0" aria-hidden="true" />
+						<span class="hidden sm:inline">{copy.offline}</span>
 					</a>
 				{/if}
-				{#if isAdmin}
+			</span>
+			<button
+				type="button"
+				class="icon-button grid md:hidden"
+				aria-label={copy.palette}
+				aria-haspopup="dialog"
+				onclick={() => {
+					menuOpen = false;
+					openPalette();
+				}}
+			>
+				<IconSearch class="size-4" aria-hidden="true" />
+			</button>
+			{#if signedIn}
+				<a
+					href="/profile"
+					class={['icon-button grid', active('/profile') && 'is-active']}
+					aria-current={active('/profile') ? 'page' : undefined}
+					title={copy.profile}
+					aria-label={copy.profile}
+				>
+					<IconUser class="size-4" aria-hidden="true" />
+				</a>
+			{/if}
+			{#if isAdmin}
+				<a
+					href="/admin"
+					class={['icon-button hidden sm:grid', active('/admin') && 'is-active']}
+					aria-current={active('/admin') ? 'page' : undefined}
+					title={copy.admin}
+					aria-label={copy.admin}
+				>
+					<IconShield class="size-4" aria-hidden="true" />
+				</a>
+			{/if}
+			<a
+				href="/settings"
+				class={['icon-button hidden sm:grid', active('/settings') && 'is-active']}
+				aria-current={active('/settings') ? 'page' : undefined}
+				title={copy.settings}
+				aria-label={copy.settings}
+			>
+				<IconSettings class="size-4" aria-hidden="true" />
+			</a>
+			{#if !known}
+				<span
+					class="inline-block h-7 w-[4.75rem] animate-pulse rounded-full bg-[var(--line)] motion-reduce:animate-none"
+					aria-hidden="true"
+				></span>
+			{:else if !signedIn}
+				<a
+					href="/login"
+					class="login-link flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+				>
+					<IconUser class="size-4" aria-hidden="true" />
+					<span class="max-[22rem]:sr-only">{copy.login}</span>
+				</a>
+			{/if}
+			<button
+				bind:this={menuButton}
+				class="icon-button grid lg:hidden"
+				type="button"
+				aria-label={menuOpen ? copy.close : copy.menu}
+				aria-expanded={menuOpen}
+				aria-controls="mobile-menu"
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				{#if menuOpen}
+					<IconX class="size-4" aria-hidden="true" />
+				{:else}
+					<IconMenu class="size-4" aria-hidden="true" />
+				{/if}
+			</button>
+		</div>
+	</div>
+
+	{#if menuOpen}
+		<nav
+			id="mobile-menu"
+			aria-label={copy.menu}
+			use:focusTrap
+			transition:fade={{ duration: rm() ? 0 : 150 }}
+			class="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--site-header))] overflow-y-auto border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-xl lg:hidden"
+		>
+			<p class="px-1 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+				{copy.tools}
+			</p>
+			<div class="mt-2 grid gap-1 sm:grid-cols-2">
+				{#each tools as tool, i (tool.id)}
+					<div class="menu-in" style:--i={i}>{@render toolRow(tool)}</div>
+				{/each}
+			</div>
+			<p
+				class="mt-3 border-t border-[var(--line)] px-1 pt-3 text-xs font-bold tracking-widest text-[var(--muted)] uppercase"
+			>
+				{copy.more}
+			</p>
+			<div class="mt-2 grid grid-cols-2 gap-2">
+				{#each menuLinks as link, i (link.href)}
+					{const Icon = $derived(link.icon)}
 					<a
-						href="/admin"
-						class={['icon-button hidden sm:grid', active('/admin') && 'is-active']}
-						aria-current={active('/admin') ? 'page' : undefined}
-						title={m.navAdmin()}
-						aria-label={m.navAdmin()}
+						href={link.href}
+						class={['sheet-link menu-in', active(link.href) && 'is-active']}
+						aria-current={active(link.href) ? 'page' : undefined}
+						style:--i={tools.length + i / 2}
 					>
-						<IconShield class="size-4" aria-hidden="true" />
+						<Icon class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+						<span class="min-w-0 flex-1 truncate">{link.label}</span>
+						{#if link.href === '/changelog' && whatsNew.fresh}
+							<span class="menu-dot" role="img" aria-label={copy.whatsNew}></span>
+						{/if}
+					</a>
+				{/each}
+				{#if isAdmin}
+					<a href="/admin" class={['sheet-link', active('/admin') && 'is-active']}>
+						<IconShield class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+						<span class="min-w-0 flex-1 truncate">{copy.admin}</span>
 					</a>
 				{/if}
 				<a
-					href="/settings"
-					class={['icon-button hidden sm:grid', active('/settings') && 'is-active']}
-					aria-current={active('/settings') ? 'page' : undefined}
-					title={m.navSettings()}
-					aria-label={m.navSettings()}
+					href={signedIn ? '/profile' : '/login'}
+					class="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 text-sm font-bold text-[var(--accent-ink)]"
 				>
-					<IconSettings class="size-4" aria-hidden="true" />
+					<IconUser class="size-4" aria-hidden="true" />
+					{signedIn ? copy.profile : copy.login}
 				</a>
-				{#if !known}
-					<span
-						class="inline-block h-7 w-[4.75rem] animate-pulse rounded-full bg-[var(--line)] motion-reduce:animate-none"
-						aria-hidden="true"
-					></span>
-				{:else if !signedIn}
-					<a
-						href="/login"
-						class="login-link flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110"
-					>
-						<IconUser class="size-4" aria-hidden="true" />
-						<span class="max-[22rem]:sr-only">{m.navLogin()}</span>
-					</a>
-				{/if}
-				<button
-					bind:this={menuButton}
-					class="icon-button grid lg:hidden"
-					type="button"
-					aria-label={menuOpen ? m.navClose() : m.navMenu()}
-					aria-expanded={menuOpen}
-					aria-controls="mobile-menu"
-					onclick={() => (menuOpen = !menuOpen)}
-				>
-					{#if menuOpen}
-						<IconX class="size-4" aria-hidden="true" />
-					{:else}
-						<IconMenu class="size-4" aria-hidden="true" />
-					{/if}
-				</button>
 			</div>
-		</div>
-
-		{#if menuOpen}
-			<nav
-				id="mobile-menu"
-				aria-label={m.navMenu()}
-				use:focusTrap
-				transition:fade={{ duration: rm() ? 0 : 150 }}
-				class="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--site-header))] overflow-y-auto border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-xl lg:hidden"
-			>
-				<p class="px-1 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
-					{m.navTools()}
-				</p>
-				<div class="mt-2 grid gap-1 sm:grid-cols-2">
-					{#each tools as tool, i (tool.id)}
-						<div class="menu-in" style:--i={i}>{@render toolRow(tool)}</div>
-					{/each}
-				</div>
-				<p
-					class="mt-3 border-t border-[var(--line)] px-1 pt-3 text-xs font-bold tracking-widest text-[var(--muted)] uppercase"
-				>
-					{m.navMore()}
-				</p>
-				<div class="mt-2 grid grid-cols-2 gap-2">
-					{#each more as link, i (link.href)}
-						{const Icon = $derived(link.icon)}
-						<a
-							href={link.href}
-							class={['sheet-link menu-in', active(link.href) && 'is-active']}
-							aria-current={active(link.href) ? 'page' : undefined}
-							style:--i={tools.length + i / 2}
-						>
-							<Icon class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-							<span class="min-w-0 flex-1 truncate">{(link.menuLabel ?? link.label)()}</span>
-							{#if link.href === '/changelog' && whatsNew.fresh}
-								<span class="menu-dot" role="img" aria-label={m.navWhatsNew()}></span>
-							{/if}
-						</a>
-					{/each}
-					{#if isAdmin}
-						<a href="/admin" class={['sheet-link', active('/admin') && 'is-active']}>
-							<IconShield class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-							<span class="min-w-0 flex-1 truncate">{m.navAdmin()}</span>
-						</a>
-					{/if}
-					<a
-						href={signedIn ? '/profile' : '/login'}
-						class="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 text-sm font-bold text-[var(--accent-ink)]"
-					>
-						<IconUser class="size-4" aria-hidden="true" />
-						{signedIn ? m.navProfile() : m.navLogin()}
-					</a>
-				</div>
-			</nav>
-		{/if}
-	</header>
-{/key}
+		</nav>
+	{/if}
+</header>
 
 <style>
 	.icon-button {
