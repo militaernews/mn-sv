@@ -156,7 +156,9 @@
 
 <Panel {id} title={m.statsReach()} {says} choices={rows.length ? choices : undefined}>
 	{#if !ranking}
-		<div class="wait" aria-hidden="true"></div>
+		<div class="wait mn-skeleton" role="status">
+			<span class="sr-only">{m.geoLoading()}</span>
+		</div>
 	{:else if !rows.length}
 		<p class="note">{m.statsEngagementEmpty()}</p>
 	{:else if view === 'chart' && shown}
@@ -291,8 +293,6 @@
 	.wait {
 		height: 18rem;
 		margin-top: 1rem;
-		border-radius: 0.8rem;
-		background: color-mix(in srgb, var(--muted) 10%, transparent);
 	}
 	.note {
 		max-width: 46rem;
@@ -515,19 +515,11 @@
 			animation: land 320ms ease-out backwards;
 			animation-delay: var(--turn);
 		}
-		.wait {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
 	}
 	@keyframes land {
 		from {
 			opacity: 0;
 			transform: scale(0.2);
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

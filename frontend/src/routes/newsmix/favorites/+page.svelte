@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconCopy from '~icons/lucide/copy';
 	import IconHeart from '~icons/lucide/heart';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -72,22 +73,20 @@
 	{/if}
 </PageHeader>
 
-{#if favorites.failed}
-	<div role="alert" class="notice bad">
-		<IconCircleAlert class="size-5 shrink-0" aria-hidden="true" />
-		<p>{m.nmFavSaveFailed()}</p>
+{#if favorites.failed || data.loadError}
+	<div class="notices">
+		{#if favorites.failed}<Notice text={m.nmFavSaveFailed()} />{/if}
+		{#if data.loadError}
+			<Notice text={m.nmLoadError()}>
+				<button type="button" class="nm-pill is-small mt-2" onclick={() => refreshAll()}>
+					{m.nmRetry()}
+				</button>
+			</Notice>
+		{/if}
 	</div>
 {/if}
 
-{#if data.loadError}
-	<div role="alert" class="notice">
-		<IconCircleAlert class="size-5 shrink-0" aria-hidden="true" />
-		<p>{m.nmLoadError()}</p>
-		<button type="button" class="nm-pill is-small" onclick={() => refreshAll()}>
-			{m.nmRetry()}
-		</button>
-	</div>
-{:else}
+{#if !data.loadError}
 	{#if channels.length}
 		<GroupOverview channels={kept} bind:region bind:kind />
 		<ChannelBrowser {channels} {region} {kind} bind:search bind:sort>
@@ -105,10 +104,13 @@
 		</ChannelBrowser>
 	{:else}
 		<div class="empty">
-			<span class="heart"><IconHeart class="size-7" aria-hidden="true" /></span>
-			<h2>{m.nmFavoritesEmptyTitle()}</h2>
-			<p>{m.nmFavoritesEmptyText()}</p>
-			<a href="/newsmix" class="nm-pill is-strong">{m.nmBrowseChannels()}</a>
+			<EmptyState
+				icon={IconHeart}
+				title={m.nmFavoritesEmptyTitle()}
+				text={m.nmFavoritesEmptyText()}
+			>
+				<a href="/newsmix" class="nm-pill is-strong">{m.nmBrowseChannels()}</a>
+			</EmptyState>
 		</div>
 	{/if}
 
@@ -133,49 +135,14 @@
 		text-wrap: pretty;
 		color: var(--muted);
 	}
-	.notice {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
+	.notices {
+		display: grid;
 		gap: 0.75rem;
 		margin-bottom: 1rem;
-		border: 1px solid color-mix(in srgb, #d28e05 50%, var(--line));
-		border-radius: 1rem;
-		background: color-mix(in srgb, #d28e05 12%, var(--card));
-		padding: 0.9rem 1rem;
-		font-size: 0.9rem;
 	}
-	.notice.bad {
-		border-color: color-mix(in srgb, #ec4647 50%, var(--line));
-		background: color-mix(in srgb, #ec4647 12%, var(--card));
-	}
-	.notice p {
-		flex: 1 1 12rem;
-	}
-	.empty {
-		display: grid;
+	.empty :global(.mn-empty) {
 		justify-items: center;
-		gap: 0.4rem;
-		border: 1px dashed var(--line);
-		border-radius: 1rem;
-		padding: 2rem 1.25rem;
 		text-align: center;
-		color: var(--muted);
-	}
-	.empty p {
-		max-width: 24rem;
-		margin-bottom: 0.8rem;
-		font-size: 0.9rem;
-	}
-	.heart {
-		display: grid;
-		width: 3.5rem;
-		height: 3.5rem;
-		place-items: center;
-		margin-bottom: 0.4rem;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent);
 	}
 	h2 {
 		font-size: 1.1rem;
@@ -187,22 +154,5 @@
 	}
 	.ideas .lead {
 		margin-bottom: 0.75rem;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.heart {
-			animation: beat 1.8s ease-in-out 2;
-		}
-	}
-	@keyframes beat {
-		0%,
-		30%,
-		60%,
-		100% {
-			transform: scale(1);
-		}
-		15%,
-		45% {
-			transform: scale(1.12);
-		}
 	}
 </style>

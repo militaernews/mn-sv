@@ -234,7 +234,7 @@
 	<Failed text={problem(manager.ads.failure, t)} busy={manager.ads.busy} retry={manager.ads.load} />
 {:else}
 	<ul aria-busy="true" aria-label={m.litfassLoading()}>
-		{#each [0, 1, 2, 3] as row (row)}<li class="ghost"></li>{/each}
+		{#each [0, 1, 2, 3] as row (row)}<li class="ghost mn-skeleton"></li>{/each}
 	</ul>
 {/if}
 <Ask bind:this={question} />
@@ -332,7 +332,6 @@
 	.ghost {
 		height: 5.6rem;
 		border-radius: 1.125rem;
-		background: var(--bg-2);
 	}
 	@media (max-width: 34rem) {
 		.tools {
@@ -347,16 +346,6 @@
 			flex-wrap: wrap;
 			justify-content: space-between;
 			gap: 0 0.5rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.ghost {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
 		}
 	}
 </style>

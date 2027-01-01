@@ -302,11 +302,14 @@
 
 <style>
 	nav {
+		min-width: 0;
 		scroll-margin-top: calc(var(--site-header) + 0.75rem);
 	}
 	ol {
+		--dot: 2rem;
 		position: relative;
 		display: grid;
+		min-width: 0;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
 	/* The way so far, between the middle of the first and of the current step. */
@@ -314,7 +317,7 @@
 	ol::after {
 		content: '';
 		position: absolute;
-		top: 1.3rem;
+		top: calc(0.3rem + var(--dot) / 2);
 		left: 10%;
 		width: 80%;
 		height: 2px;
@@ -326,10 +329,15 @@
 		transform-origin: left;
 		transition: transform 220ms ease;
 	}
+	li {
+		min-width: 0;
+	}
 	nav a {
 		position: relative;
 		z-index: 1;
 		display: grid;
+		min-width: 0;
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
 		gap: 0.3rem;
 		border-radius: 0.75rem;
@@ -341,14 +349,15 @@
 		color: var(--muted);
 	}
 	nav a > span:last-child {
+		min-width: 0;
 		max-width: 100%;
 		overflow-wrap: anywhere;
 		hyphens: auto;
 	}
 	.dot {
 		display: grid;
-		width: 2rem;
-		height: 2rem;
+		width: var(--dot);
+		height: var(--dot);
 		place-items: center;
 		border: 2px solid var(--line);
 		border-radius: 50%;
@@ -425,9 +434,10 @@
 		}
 		aside {
 			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-			max-height: calc(100dvh - var(--site-header) - 2rem);
+			top: var(--sticky-top);
+			max-height: calc(100dvh - var(--site-header) - 2 * var(--sticky-gap));
 			overflow-y: auto;
+			overscroll-behavior: contain;
 			/* Room for the mark around the chosen format. */
 			margin: -0.35rem;
 			padding: 0.35rem;
@@ -435,8 +445,15 @@
 		}
 	}
 	@media (max-width: 30rem) {
+		ol {
+			--dot: 1.75rem;
+		}
 		nav a {
+			padding-inline: 0;
 			font-size: 0.68rem;
+		}
+		.dot {
+			font-size: 0.78rem;
 		}
 		.bar {
 			justify-content: stretch;

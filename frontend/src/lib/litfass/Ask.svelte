@@ -15,11 +15,15 @@
 	let dialog = $state<HTMLDialogElement>();
 	let question = $state.raw<Question>();
 	let settle: ((answer: string) => void) | undefined;
+	/** Where focus goes back to when the question is answered or dismissed. */
+	let opener: HTMLElement | null = null;
 
 	/** Resolves to the value of the chosen answer, or to '' when nothing should change. */
 	export async function ask(next: Question): Promise<string> {
 		question = next;
 		await tick();
+		const focused = document.activeElement;
+		opener = focused instanceof HTMLElement ? focused : null;
 		dialog?.showModal();
 		return new Promise((resolve) => (settle = resolve));
 	}
@@ -28,6 +32,9 @@
 		if (!dialog) return;
 		const answer = dialog.returnValue;
 		dialog.returnValue = '';
+		const target = opener;
+		opener = null;
+		if (target?.isConnected) target.focus();
 		settle?.(answer);
 		settle = undefined;
 	}
@@ -35,7 +42,7 @@
 
 <dialog bind:this={dialog} onclose={closed} closedby="any" aria-labelledby="lf-ask-title">
 	{#if question}
-		<h1 id="lf-ask-title">{question.title}</h1>
+		<h2 id="lf-ask-title">{question.title}</h2>
 		{#if question.text}<p>{question.text}</p>{/if}
 		<form method="dialog">
 			<!-- svelte-ignore a11y_autofocus: the safe answer gets the focus -->
@@ -50,7 +57,9 @@
 <style>
 	dialog {
 		width: min(28rem, calc(100vw - 2rem));
+		max-height: calc(100dvh - 2rem);
 		margin: auto;
+		overflow-y: auto;
 		overscroll-behavior: contain;
 		border: 1px solid var(--line);
 		border-radius: 1.375rem;
@@ -63,7 +72,7 @@
 		overscroll-behavior: contain;
 		background: rgb(2 10 24 / 0.6);
 	}
-	h1 {
+	h2 {
 		/* It repeats the title of an advert: the display font has only Latin capitals. */
 		font-family: var(--font-sans);
 		font-size: 1.2rem;
@@ -116,13 +125,18 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		dialog[open] {
-			animation: arrive 200ms ease-out;
+			animation: arrive 200ms ease;
 		}
 	}
 	@keyframes arrive {
 		from {
 			opacity: 0;
 			transform: translateY(8px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		button {
+			transition: none;
 		}
 	}
 </style>

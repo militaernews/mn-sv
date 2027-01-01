@@ -214,7 +214,7 @@
 						</p>
 					{/if}
 				{:else}
-					<div class="ghost"></div>
+					<div class="ghost mn-skeleton"></div>
 				{/if}
 			</section>
 		{/if}
@@ -433,7 +433,6 @@
 	.ghost {
 		height: 9rem;
 		border-radius: 0.85rem;
-		background: var(--bg-2);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.drawn {

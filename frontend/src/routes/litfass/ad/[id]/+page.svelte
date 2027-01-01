@@ -374,8 +374,8 @@
 				<div class="loading" aria-busy="true">
 					<h1>{m.litfassEditAdvertPage()}</h1>
 					<div class="work">
-						<div class="ghost is-form"></div>
-						<div class="ghost is-preview"></div>
+						<div class="ghost is-form mn-skeleton"></div>
+						<div class="ghost is-preview mn-skeleton"></div>
 					</div>
 				</div>
 			{/if}
@@ -574,7 +574,6 @@
 	}
 	.ghost {
 		border-radius: 1.25rem;
-		background: var(--bg-2);
 	}
 	.is-form {
 		height: 30rem;
@@ -594,9 +593,10 @@
 		}
 		aside {
 			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-			max-height: calc(100dvh - var(--site-header) - 2rem);
+			top: var(--sticky-top);
+			max-height: calc(100dvh - var(--site-header) - 2 * var(--sticky-gap));
 			overflow-y: auto;
+			overscroll-behavior: contain;
 			/* Room for the mark around the chosen format. */
 			margin: -0.35rem;
 			padding: 0.35rem;
@@ -616,19 +616,11 @@
 		.bar {
 			animation: rise 200ms ease-out;
 		}
-		.ghost {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
 	}
 	@keyframes rise {
 		from {
 			opacity: 0;
 			transform: translateY(0.6rem);
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
 		}
 	}
 </style>

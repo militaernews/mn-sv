@@ -43,7 +43,7 @@
 	/>
 {:else if !places}
 	<ul aria-busy="true" aria-label={m.litfassLoading()}>
-		{#each [0, 1] as row (row)}<li class="ghost"></li>{/each}
+		{#each [0, 1] as row (row)}<li class="ghost mn-skeleton"></li>{/each}
 	</ul>
 {/if}
 
@@ -79,7 +79,6 @@
 	.ghost {
 		height: 15rem;
 		border-radius: 1.25rem;
-		background: var(--bg-2);
 	}
 	section {
 		display: grid;
@@ -111,15 +110,5 @@
 		background: var(--code);
 		padding: 0.1rem 0.4rem;
 		font-size: 0.85em;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.ghost {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
-		}
 	}
 </style>

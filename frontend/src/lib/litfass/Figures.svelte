@@ -212,7 +212,7 @@
 		<a class="lf-button" href="#placements">{m.litfassTabsPlacements()}</a>
 	</div>
 {:else if !manager.stats.failure}
-	<div class="ghost" aria-busy="true" role="img" aria-label={m.litfassLoading()}></div>
+	<div class="ghost mn-skeleton" aria-busy="true" role="img" aria-label={m.litfassLoading()}></div>
 {/if}
 
 <style>
@@ -358,16 +358,5 @@
 	.ghost {
 		height: 24rem;
 		border-radius: 1.25rem;
-		background: var(--bg-2);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.ghost {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
-		}
 	}
 </style>

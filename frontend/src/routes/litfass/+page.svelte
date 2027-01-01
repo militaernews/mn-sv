@@ -71,6 +71,33 @@
 
 	let nav = $state<HTMLElement>();
 	let arrived = false;
+	let tabsBefore = $state(false);
+	let tabsAfter = $state(false);
+	function measureTabs() {
+		if (!nav) return;
+		tabsBefore = nav.scrollLeft > 4;
+		tabsAfter = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4;
+	}
+	$effect(() => {
+		if (!nav) return;
+		void views;
+		measureTabs();
+		const observer = new ResizeObserver(measureTabs);
+		observer.observe(nav);
+		return () => observer.disconnect();
+	});
+	$effect(() => {
+		void view;
+		if (!nav) return;
+		const active = nav.querySelector<HTMLElement>('[aria-current]');
+		if (active) {
+			const row = nav.getBoundingClientRect();
+			const box = active.getBoundingClientRect();
+			if (box.left < row.left) nav.scrollLeft -= row.left - box.left + 8;
+			else if (box.right > row.right) nav.scrollLeft += box.right - row.right + 8;
+		}
+		measureTabs();
+	});
 	$effect(() => {
 		const next = page.url.hash.slice(1);
 		if (next || arrived) untrack(() => void open(next, arrived));
@@ -101,15 +128,17 @@
 	<Page>
 		<PageHeader title={m.litfassManagerTitle()} lead={m.litfassIntroText()} />
 		{#if views.length > 1}
-			<nav bind:this={nav} aria-label={m.litfassViewsNav()}>
-				{#each views as { id, icon: Icon, label, count } (id)}
-					<a href="#{id}" aria-current={view === id ? 'page' : undefined}>
-						<Icon class="size-4.5" aria-hidden="true" />
-						<span>{label()}</span>
-						{#if count}<b>{count}</b>{/if}
-					</a>
-				{/each}
-			</nav>
+			<div class={['tabs', tabsBefore && 'has-before', tabsAfter && 'has-after']}>
+				<nav bind:this={nav} aria-label={m.litfassViewsNav()} onscroll={measureTabs}>
+					{#each views as { id, icon: Icon, label, count } (id)}
+						<a href="#{id}" aria-current={view === id ? 'location' : undefined}>
+							<Icon class="size-4.5" aria-hidden="true" />
+							<span>{label()}</span>
+							{#if count}<b>{count}</b>{/if}
+						</a>
+					{/each}
+				</nav>
+			</div>
 		{/if}
 
 		{#key view}
@@ -150,24 +179,56 @@
 {/key}
 
 <style>
+	.tabs {
+		--from: 0rem;
+		--to: 0rem;
+		position: relative;
+		min-width: 0;
+		margin-bottom: 1.5rem;
+		border-bottom: 1px solid var(--line);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			#000 var(--from),
+			#000 calc(100% - var(--to)),
+			transparent
+		);
+	}
+	.has-before {
+		--from: 2rem;
+	}
+	.has-after {
+		--to: 2rem;
+	}
 	nav {
 		display: flex;
 		gap: 0.25rem;
-		margin-bottom: 1.5rem;
-		border-bottom: 1px solid var(--line);
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
+		scrollbar-width: none;
+		scroll-snap-type: x proximity;
 		scroll-margin-top: calc(var(--site-header) + 0.5rem);
+	}
+	nav::-webkit-scrollbar {
+		display: none;
 	}
 	nav a {
 		position: relative;
 		display: inline-flex;
 		min-height: 3rem;
+		flex: none;
 		align-items: center;
 		gap: 0.45rem;
 		padding: 0 0.9rem;
 		font-size: 0.95rem;
 		font-weight: 700;
+		white-space: nowrap;
+		scroll-snap-align: start;
 		color: var(--muted);
 		transition: color 150ms ease;
+	}
+	nav a:focus-visible {
+		outline-offset: -3px;
 	}
 	nav a:hover,
 	nav a[aria-current] {
@@ -176,7 +237,7 @@
 	nav a::after {
 		content: '';
 		position: absolute;
-		inset: auto 0.5rem -1px;
+		inset: auto 0.5rem 0;
 		height: 3px;
 		border-radius: 3px 3px 0 0;
 		background: var(--accent);
@@ -210,32 +271,9 @@
 		color: var(--muted);
 	}
 	@media (max-width: 40rem) {
-		nav {
-			display: grid;
-			grid-auto-columns: minmax(0, 1fr);
-			grid-auto-flow: column;
-			gap: 0;
-			margin-inline: -0.5rem;
-		}
 		nav a {
-			flex-direction: column;
-			justify-content: center;
-			gap: 0.2rem;
-			padding: 0.5rem 0.15rem;
-			font-size: 0.75rem;
-			text-align: center;
-			hyphens: auto;
-		}
-		nav span {
-			max-width: 100%;
-			overflow-wrap: anywhere;
-		}
-		nav b {
-			position: absolute;
-			top: 0.2rem;
-			left: calc(50% + 0.5rem);
-			padding-inline: 0.35rem;
-			font-size: 0.65rem;
+			padding: 0 0.75rem;
+			font-size: 0.875rem;
 		}
 	}
 	@media (prefers-reduced-motion: no-preference) {

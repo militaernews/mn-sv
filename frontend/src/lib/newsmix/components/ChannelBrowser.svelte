@@ -2,6 +2,7 @@
 	/** A whole list of channels to search and sort in the browser, for groups small enough to
 	 *  arrive at once: one language, or the favourites. */
 	import type { Snippet } from 'svelte';
+	import EmptyState from '#lib/EmptyState.svelte';
 	import FilterChips from '#lib/FilterChips.svelte';
 	import SearchField from '#lib/SearchField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -89,8 +90,12 @@
 	<ChannelRows bind:this={rows} channels={shown} {sort} marked={search} keys />
 {:else}
 	<div class="none">
-		<p>{search.trim() ? m.nmEmptySearch({ query: search.trim() }) : m.nmEmptyFilter()}</p>
-		{@render none?.()}
+		<EmptyState
+			title={m.nmEmptyTitle()}
+			text={search.trim() ? m.nmEmptySearch({ query: search.trim() }) : m.nmEmptyFilter()}
+		>
+			{@render none?.()}
+		</EmptyState>
 	</div>
 {/if}
 
@@ -114,16 +119,8 @@
 	.chips {
 		min-width: 0;
 	}
-	.none {
-		display: grid;
+	.none :global(.mn-empty) {
 		justify-items: center;
-		gap: 0.9rem;
-		border: 1px dashed var(--line);
-		border-radius: 1rem;
-		padding: 2rem 1.25rem;
 		text-align: center;
-		font-size: 0.9rem;
-		overflow-wrap: anywhere;
-		color: var(--muted);
 	}
 </style>

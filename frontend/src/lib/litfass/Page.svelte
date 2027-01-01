@@ -3,14 +3,17 @@
 	 *  for good, doubtful and bad news: the site's own ones are made for surfaces and too weak as
 	 *  text. */
 	import type { Snippet } from 'svelte';
+	import PageShell from '#lib/PageShell.svelte';
 
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<main>{@render children()}</main>
+<PageShell>
+	<div class="lf-page">{@render children()}</div>
+</PageShell>
 
 <style>
-	main {
+	.lf-page {
 		--good: light-dark(
 			color-mix(in oklab, var(--color-success) 92%, black),
 			color-mix(in oklab, var(--color-success) 55%, white)
@@ -23,13 +26,9 @@
 			color-mix(in oklab, var(--color-error) 82%, black),
 			color-mix(in oklab, var(--color-error) 60%, white)
 		);
-		width: 100%;
-		max-width: var(--page-max);
-		margin-inline: auto;
-		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
 	}
-	:where(main) :global(.lf-button),
-	:where(main) :global(.lf-link) {
+	:global(main) :global(.lf-button),
+	:global(main) :global(.lf-link) {
 		display: inline-flex;
 		min-height: 2.75rem;
 		align-items: center;
@@ -38,7 +37,7 @@
 		font-size: 0.9rem;
 		font-weight: 700;
 	}
-	:where(main) :global(.lf-button) {
+	:global(main) :global(.lf-button) {
 		border: 1px solid var(--line);
 		border-radius: 999px;
 		background: var(--card);
@@ -48,34 +47,38 @@
 			border-color 150ms ease,
 			transform 150ms ease;
 	}
-	:where(main) :global(.lf-button:hover) {
+	:global(main) :global(.lf-button:hover) {
 		border-color: var(--accent);
 	}
-	:where(main) :global(.lf-button:active) {
+	:global(main) :global(.lf-button:active) {
 		transform: scale(0.97);
 	}
-	:where(main) :global(.lf-button.is-main) {
+	:global(main) :global(.lf-button:disabled) {
+		opacity: 0.55;
+		pointer-events: none;
+	}
+	:global(main) :global(.lf-button.is-main) {
 		border-color: transparent;
 		background: var(--accent);
 		color: var(--accent-ink);
 	}
 	/* A small button keeps the tap area of a big one. */
-	:where(main) :global(.lf-button.is-small) {
+	:global(main) :global(.lf-button.is-small) {
 		position: relative;
 		min-height: 2.25rem;
 		padding: 0 0.85rem;
 		font-size: 0.825rem;
 	}
-	:where(main) :global(.lf-button.is-small)::after {
+	:global(main) :global(.lf-button.is-small)::after {
 		content: '';
 		position: absolute;
 		inset: -0.3rem 0;
 	}
-	:where(main) :global(.lf-link) {
+	:global(main) :global(.lf-link) {
 		color: var(--accent);
 	}
 	/* What opens beside a button: a menu or a closer look at an advert. */
-	:where(main) :global(.lf-float) {
+	:global(main) :global(.lf-float) {
 		position: fixed;
 		inset: auto;
 		/* Of the room between its button and the far edge of the screen. */
@@ -91,11 +94,11 @@
 			flip-inline,
 			flip-block flip-inline;
 	}
-	:where(main) :global(.lf-link:hover) {
+	:global(main) :global(.lf-link:hover) {
 		text-decoration: underline;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		:where(main) :global(.lf-float:popover-open) {
+		:global(main) :global(.lf-float:popover-open) {
 			animation: lf-float 120ms ease-out;
 		}
 	}
@@ -106,10 +109,10 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		:where(main) :global(.lf-button) {
+		:global(main) :global(.lf-button) {
 			transition: none;
 		}
-		:where(main) :global(.lf-button:active) {
+		:global(main) :global(.lf-button:active) {
 			transform: none;
 		}
 	}

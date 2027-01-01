@@ -1,9 +1,10 @@
 <script lang="ts">
-	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconInfo from '~icons/lucide/info';
 	import { untrack } from 'svelte';
 	import { afterNavigate, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import EmptyState from '#lib/EmptyState.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -52,38 +53,27 @@
 </PageHeader>
 
 {#if data.loadError}
-	<div role="alert" class="empty">
-		<IconCircleAlert class="size-6" aria-hidden="true" />
-		<p>{m.nmLoadError()}</p>
-		<button type="button" class="btn btn-primary" disabled={trying} onclick={retry}>
+	<Notice text={m.nmLoadError()}>
+		<button type="button" class="nm-pill is-strong is-small mt-2" disabled={trying} onclick={retry}>
 			{m.nmRetry()}
 		</button>
-	</div>
+	</Notice>
 {:else if view.nodes.length}
 	{#key locale}
 		<NetworkExplorer {net} member={data.member} />
 	{/key}
 {:else}
 	<div class="empty">
-		<p>{m.nmNetworkEmpty()}</p>
-		<a class="btn btn-primary" href="/newsmix">{m.nmNetworkToList()}</a>
+		<EmptyState title={m.nmNetworkEmpty()}>
+			<a class="nm-pill is-strong" href="/newsmix">{m.nmNetworkToList()}</a>
+		</EmptyState>
 	</div>
 {/if}
 
 <style>
-	.empty {
-		display: grid;
+	.empty :global(.mn-empty) {
 		justify-items: center;
-		gap: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 3.5rem 1.5rem;
 		text-align: center;
-		color: var(--muted);
-	}
-	.empty p {
-		max-width: 34rem;
 	}
 	/* On a phone every line above the map costs map. */
 	@media (width < 40rem) {

@@ -25,7 +25,7 @@
 <style>
 	.panel {
 		min-width: 0;
-		scroll-margin-top: calc(var(--site-header) + 4.5rem);
+		scroll-margin-top: calc(var(--sticky-top) + 3.5rem);
 		border: 1px solid var(--line);
 		border-radius: 1.1rem;
 		background: var(--card);

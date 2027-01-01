@@ -4,14 +4,15 @@
 	import { fade } from 'svelte/transition';
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { navigating } from '$app/state';
-	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconDices from '~icons/lucide/dices';
 	import IconPlus from '~icons/lucide/plus';
 	import IconSearchX from '~icons/lucide/search-x';
 	import IconSliders from '~icons/lucide/sliders-horizontal';
 	import IconX from '~icons/lucide/x';
 	import BottomSheet from '#lib/BottomSheet.svelte';
+	import EmptyState from '#lib/EmptyState.svelte';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import SearchField from '#lib/SearchField.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
@@ -55,6 +56,10 @@
 	// Seeded once; afterNavigate keeps it in sync with the URL afterwards.
 	let search = $state(untrack(() => data.query.q));
 	let input = $state<HTMLInputElement>();
+	let searchBox = $state<HTMLFormElement>();
+	let offer = $state<HTMLElement>();
+	let focused = $state(false);
+	let narrow = $state(true);
 	let rows = $state<ReturnType<typeof ChannelRows>>();
 	let filtersOpen = $state(false);
 	let drawing = $state(false);
@@ -181,6 +186,40 @@
 			// A shortcut only: the list works without it.
 		}
 	});
+	onMount(() => {
+		const media = matchMedia('(max-width: 63.999rem)');
+		const sync = () => (narrow = media.matches);
+		sync();
+		media.addEventListener('change', sync);
+		return () => media.removeEventListener('change', sync);
+	});
+	const offering = $derived(focused && narrow && recent.length > 0 && !search);
+
+	$effect(() => {
+		const box = offer;
+		if (!box) return;
+		const canPopover = 'showPopover' in box;
+		if (!offering) {
+			if (canPopover && box.matches(':popover-open')) box.hidePopover();
+			return;
+		}
+		if (canPopover && !box.matches(':popover-open')) box.showPopover();
+		if (typeof CSS !== 'undefined' && CSS.supports('position-anchor: --nm-search')) return;
+		const place = () => {
+			const rect = searchBox?.getBoundingClientRect();
+			if (!rect) return;
+			box.style.left = `${Math.max(8, rect.left)}px`;
+			box.style.top = `${rect.bottom + 6}px`;
+			box.style.width = `${Math.max(0, Math.min(rect.width, innerWidth - 16))}px`;
+		};
+		place();
+		window.addEventListener('resize', place);
+		window.addEventListener('scroll', place, true);
+		return () => {
+			window.removeEventListener('resize', place);
+			window.removeEventListener('scroll', place, true);
+		};
+	});
 
 	$effect(() => shortcuts.register([{ keys: ['R'], label: m.nmKeyRandom }]));
 	function onkeydown(event: KeyboardEvent) {
@@ -226,7 +265,7 @@
 
 <div class="board">
 	{#if data.facets.regions.length || narrowed}
-		<aside class="side">
+		<aside class="side mn-sticky-aside">
 			<ChannelFilters facets={data.facets} {query} href={address} />
 			{#if recent.length}<RecentChannels channels={recent} />{/if}
 		</aside>
@@ -234,10 +273,16 @@
 
 	<div class="main">
 		<form
+			bind:this={searchBox}
 			method="GET"
 			action="/newsmix"
 			role="search"
 			class="search"
+			onfocusin={() => (focused = true)}
+			onfocusout={(event) => {
+				const next = event.relatedTarget;
+				if (!(next instanceof Node) || !event.currentTarget.contains(next)) focused = false;
+			}}
 			onsubmit={(event) => {
 				event.preventDefault();
 				apply({ q: search.trim() });
@@ -260,8 +305,10 @@
 			{#if query.lang}<input type="hidden" name="lang" value={query.lang} />{/if}
 			{#if query.kind}<input type="hidden" name="kind" value={query.kind} />{/if}
 			{#if query.official}<input type="hidden" name="official" value="1" />{/if}
-			{#if recent.length && !search}
-				<div class="offer"><RecentChannels channels={recent} row /></div>
+			{#if recent.length}
+				<div bind:this={offer} class={['offer', offering && 'open']} popover="manual">
+					<RecentChannels channels={recent} row />
+				</div>
 			{/if}
 		</form>
 
@@ -323,38 +370,39 @@
 		{#if drawing}<DrawnCard {query} onclose={() => (drawing = false)} />{/if}
 
 		{#if data.loadError}
-			<div role="alert" class="notice">
-				<IconCircleAlert class="size-5 shrink-0" aria-hidden="true" />
-				<p>{m.nmLoadError()}</p>
-				<button type="button" class="nm-pill is-small" onclick={() => refreshAll()}>
+			<Notice text={m.nmLoadError()}>
+				<button type="button" class="nm-pill is-small mt-2" onclick={() => refreshAll()}>
 					{m.nmRetry()}
 				</button>
-			</div>
+			</Notice>
 		{:else if items.length === 0}
 			<div class="empty">
-				<IconSearchX class="size-8" aria-hidden="true" />
-				<h2>{m.nmEmptyTitle()}</h2>
-				<p>{query.q ? m.nmEmptySearch({ query: query.q }) : m.nmEmptyFilter()}</p>
-				<div class="ways">
-					{#if data.unfiltered}
-						<a
-							class="nm-pill is-strong"
-							href={queryHref('/newsmix', {
-								...query,
-								region: '',
-								lang: '',
-								kind: '',
-								official: false
-							})}
-							data-sveltekit-reset="false"
-							>{m.nmWithoutFilters({ count: full(data.unfiltered, locale) })}</a
-						>
-					{/if}
-					{#if filtered}
-						<button type="button" class="nm-pill" onclick={reset}>{m.nmFilterReset()}</button>
-					{/if}
-					<a href="/newsmix/channel/new" class="nm-pill">{m.nmAddChannel()}</a>
-				</div>
+				<EmptyState
+					icon={IconSearchX}
+					title={m.nmEmptyTitle()}
+					text={query.q ? m.nmEmptySearch({ query: query.q }) : m.nmEmptyFilter()}
+				>
+					<div class="ways">
+						{#if data.unfiltered}
+							<a
+								class="nm-pill is-strong"
+								href={queryHref('/newsmix', {
+									...query,
+									region: '',
+									lang: '',
+									kind: '',
+									official: false
+								})}
+								data-sveltekit-reset="false"
+								>{m.nmWithoutFilters({ count: full(data.unfiltered, locale) })}</a
+							>
+						{/if}
+						{#if filtered}
+							<button type="button" class="nm-pill" onclick={reset}>{m.nmFilterReset()}</button>
+						{/if}
+						<a href="/newsmix/channel/new" class="nm-pill">{m.nmAddChannel()}</a>
+					</div>
+				</EmptyState>
 			</div>
 			{#if data.near.length}
 				<h2 class="near">{m.nmNear()}</h2>
@@ -414,24 +462,39 @@
 	}
 	.search {
 		position: sticky;
-		top: calc(var(--site-header) + 0.5rem);
+		top: var(--sticky-top);
+		anchor-name: --nm-search;
 		z-index: 20;
 		margin-bottom: 0.75rem;
 	}
 	/* The channels opened last, offered while the field is empty and in use. */
 	.offer {
-		display: none;
-		position: absolute;
-		inset-inline: 0;
-		top: calc(100% + 0.4rem);
+		position: fixed;
+		inset: auto;
+		position-anchor: --nm-search;
+		top: calc(anchor(bottom) + 0.4rem);
+		left: anchor(left);
+		width: anchor-size(width);
+		max-width: calc(100vw - 1rem);
+		max-height: calc(100dvh - var(--sticky-top) - 5rem);
+		margin: 0;
+		overflow-y: auto;
 		border: 1px solid var(--line);
 		border-radius: 1rem;
 		background: var(--card);
 		box-shadow: 0 18px 50px -20px rgb(0 0 0 / 0.55);
 		padding: 0.7rem 0.5rem 0.5rem;
 	}
-	.search:focus-within .offer {
+	.offer:popover-open {
 		display: block;
+	}
+	@supports not selector(:popover-open) {
+		.offer {
+			display: none;
+		}
+		.offer.open {
+			display: block;
+		}
 	}
 	.chips {
 		margin-bottom: 0.75rem;
@@ -519,39 +582,9 @@
 	.undo:hover {
 		text-decoration: underline;
 	}
-	.notice {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px solid color-mix(in srgb, #d28e05 50%, var(--line));
-		border-radius: 1rem;
-		background: color-mix(in srgb, #d28e05 12%, var(--card));
-		padding: 0.9rem 1rem;
-		font-size: 0.9rem;
-	}
-	.notice p {
-		flex: 1 1 12rem;
-	}
-	.empty {
-		display: grid;
+	.empty :global(.mn-empty) {
 		justify-items: center;
-		gap: 0.4rem;
-		border: 1px dashed var(--line);
-		border-radius: 1rem;
-		padding: 2.5rem 1.25rem;
 		text-align: center;
-		color: var(--muted);
-	}
-	.empty h2 {
-		font-size: 1.1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.empty p {
-		max-width: 26rem;
-		font-size: 0.9rem;
-		overflow-wrap: anywhere;
 	}
 	.ways {
 		display: flex;
@@ -592,20 +625,13 @@
 			grid-template-columns: 14.5rem minmax(0, 1fr);
 		}
 		.side {
-			position: sticky;
-			top: calc(var(--site-header) + 0.5rem);
 			display: grid;
 			align-content: start;
 			gap: 1.1rem;
-			max-height: calc(100dvh - var(--site-header) - 1.5rem);
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			scrollbar-width: thin;
 			padding-bottom: 1rem;
 		}
 		.chips,
-		.only-narrow,
-		.search:focus-within .offer {
+		.only-narrow {
 			display: none;
 		}
 	}

@@ -5,9 +5,9 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import IconArrowRight from '~icons/lucide/arrow-right';
-	import IconCircleAlert from '~icons/lucide/circle-alert';
 	import IconCompare from '~icons/lucide/git-compare';
 	import FilterChips from '#lib/FilterChips.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
@@ -216,12 +216,12 @@
 <PageHeader title={m.statsTitle()} lead={m.statsText()} />
 
 {#if data.loadError || !o}
-	<div role="alert" class="sorry">
-		<IconCircleAlert class="size-5 shrink-0" aria-hidden="true" />
-		<p>{m.nmLoadError()}</p>
-		<button type="button" class="nm-pill is-strong" onclick={() => refreshAll()}>
-			{m.nmRetry()}
-		</button>
+	<div class="notices">
+		<Notice text={m.nmLoadError()}>
+			<button type="button" class="nm-pill is-strong is-small mt-2" onclick={() => refreshAll()}>
+				{m.nmRetry()}
+			</button>
+		</Notice>
 	</div>
 {:else}
 	<ul class="totals">
@@ -296,7 +296,7 @@
 						</a>
 					{/if}
 				{:else}
-					<p class="note">{m.statsNoActivity()}</p>
+					<p class="note mt-[0.8rem]">{m.statsNoActivity()}</p>
 				{/if}
 			</Panel>
 		{/if}
@@ -336,7 +336,7 @@
 				title={m.statsCitations()}
 				says={m.statsLinksSays({ mentions: n(o.citations.mentions), links: n(o.citations.links) })}
 			>
-				<p class="note">{m.statsLinksAsk()}</p>
+				<p class="note mt-[0.8rem]">{m.statsLinksAsk()}</p>
 				<ul class="asks">
 					{#each ASKS as ask (ask.id)}
 						<li>
@@ -351,7 +351,9 @@
 		</div>
 
 		{#if history === undefined}
-			<div class="wide wait" aria-hidden="true"></div>
+			<div class="wide wait mn-skeleton" role="status">
+				<span class="sr-only">{m.geoLoading()}</span>
+			</div>
 		{:else if history}
 			<div class="wide" id="stats-history">
 				<HistoryStrip
@@ -370,20 +372,8 @@
 {/if}
 
 <style>
-	.sorry {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.1rem 1.25rem;
-		color: var(--strong);
-	}
-	.sorry p {
-		min-width: 0;
-		flex: 1 1 14rem;
+	.notices {
+		margin-bottom: 1rem;
 	}
 	.totals {
 		display: grid;
@@ -440,7 +430,7 @@
 	/* Stays in reach while the long page scrolls below it. */
 	.jump {
 		position: sticky;
-		top: calc(var(--site-header) + 0.4rem);
+		top: var(--sticky-top);
 		z-index: 20;
 		overflow: clip;
 		margin: 0.9rem -0.25rem;
@@ -457,20 +447,15 @@
 	}
 	.wide {
 		min-width: 0;
-		scroll-margin-top: calc(var(--site-header) + 4.5rem);
+		scroll-margin-top: calc(var(--sticky-top) + 3.5rem);
 	}
 	.wait {
 		height: 14rem;
-		border-radius: 1.1rem;
-		background: color-mix(in srgb, var(--muted) 10%, transparent);
 	}
 	.note {
 		font-size: 0.8rem;
 		line-height: 1.5;
 		color: var(--muted);
-	}
-	.page .note {
-		margin-top: 0.8rem;
 	}
 	.asks {
 		display: flex;

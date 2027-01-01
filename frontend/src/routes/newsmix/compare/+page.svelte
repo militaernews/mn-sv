@@ -5,6 +5,7 @@
 	import IconDices from '~icons/lucide/dices';
 	import IconLink from '~icons/lucide/link';
 	import IconLock from '~icons/lucide/lock';
+	import EmptyState from '#lib/EmptyState.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -127,7 +128,9 @@
 			<div class="pair">
 				<VersusLinks a={picked.a} b={picked.b} links={data.links} />
 				{#await data.history}
-					<div class="waiting" aria-hidden="true"></div>
+					<div class="waiting mn-skeleton" role="status">
+						<span class="sr-only">{m.geoLoading()}</span>
+					</div>
 				{:then history}
 					{#if history}
 						{#key `${a}:${b}`}
@@ -151,7 +154,9 @@
 			</aside>
 		{/if}
 	{:else}
-		<p class="empty">{single ? m.nmVersusOneMore() : m.nmCompareEmpty()}</p>
+		<div class="empty">
+			<EmptyState title={single ? m.nmVersusOneMore() : m.nmCompareEmpty()} />
+		</div>
 		{#if saved.length}
 			<section>
 				<h2>{m.nmVersusYours()}</h2>
@@ -203,8 +208,6 @@
 	}
 	.waiting {
 		min-height: 20rem;
-		border-radius: 1.1rem;
-		background: color-mix(in srgb, var(--muted) 12%, transparent);
 	}
 	h2 {
 		display: flex;
@@ -229,13 +232,9 @@
 		font-size: 0.925rem;
 		list-style: disc;
 	}
-	.empty {
-		border: 1px dashed var(--line);
-		border-radius: 1.1rem;
-		padding: 1.1rem 1rem;
-		font-size: 0.95rem;
+	.empty :global(.mn-empty) {
+		justify-items: center;
 		text-align: center;
-		color: var(--muted);
 	}
 	.saved {
 		display: flex;
@@ -258,16 +257,6 @@
 	@media (width >= 64rem) {
 		.pair {
 			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.waiting {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
 		}
 	}
 </style>

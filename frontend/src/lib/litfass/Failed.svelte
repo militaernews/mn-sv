@@ -10,7 +10,7 @@
 <div role="alert">
 	<IconCloudOff class="size-5 shrink-0" aria-hidden="true" />
 	<p>{text}</p>
-	<button type="button" class="lf-button" aria-busy={busy} onclick={retry}>
+	<button type="button" class="lf-button" aria-busy={busy} disabled={busy} onclick={retry}>
 		<IconRotateCw class={['size-4', busy && 'motion-safe:animate-spin']} aria-hidden="true" />
 		{m.nmRetry()}
 	</button>
