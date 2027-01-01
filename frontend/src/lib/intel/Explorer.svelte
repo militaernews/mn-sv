@@ -171,7 +171,7 @@
 				{:else if failed}
 					<div class="state" role="alert">
 						<p>{m.intelMapBroken()}</p>
-						<button type="button" class="btn btn-outline btn-sm min-h-11" onclick={load}>
+						<button type="button" class="mn-button is-small min-h-11" onclick={load}>
 							<IconRefresh class="size-4" aria-hidden="true" />
 							{m.errorRetry()}
 						</button>

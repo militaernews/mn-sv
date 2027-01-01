@@ -56,7 +56,7 @@
 		{/each}
 	</ol>
 	{#if rows.length > FIRST}
-		<button type="button" class="btn btn-outline mt-3" onclick={() => (all = !all)}>
+		<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
 			{all ? m.intelShowLess() : m.intelShowAll({ count: rows.length })}
 		</button>
 	{/if}

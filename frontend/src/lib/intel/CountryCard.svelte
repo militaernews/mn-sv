@@ -95,7 +95,7 @@
 		</ul>
 	{/if}
 
-	<a class="btn btn-primary" href="/intel/{code}">
+	<a class="mn-button is-main" href="/intel/{code}">
 		{m.intelOpenCountry()}
 		<IconArrowRight class="size-4" aria-hidden="true" />
 	</a>

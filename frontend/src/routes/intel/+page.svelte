@@ -187,7 +187,7 @@
 		{:else}
 			<div class="failed" role="alert">
 				<p>{m.intelEmpty()}</p>
-				<button type="button" class="btn btn-outline" onclick={refresh} disabled={busy}>
+				<button type="button" class="mn-button" onclick={refresh} disabled={busy}>
 					{m.errorRetry()}
 				</button>
 			</div>

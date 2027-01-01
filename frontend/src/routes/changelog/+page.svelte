@@ -166,6 +166,18 @@
 	}
 
 	let bar = $state<HTMLElement>();
+	let timelineHeight = $state(0);
+	$effect(() => {
+		const node = bar;
+		if (!node) return;
+		const measure = () => {
+			timelineHeight = node.getBoundingClientRect().height;
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(node);
+		return () => observer.disconnect();
+	});
 	/** While the slider is still part of the page, moving the page would pull it away from
 	 *  under the finger: then only its text follows, and the page moves on release. */
 	function seek(date: string, settled: boolean) {
@@ -270,7 +282,10 @@
 {#key localeState.value}
 	<SeoHead title={m.changelogTitle()} description={m.changelogText()} path="/changelog" />
 
-	<PageShell class="changelog">
+	<PageShell
+		class="changelog"
+		style={timelineHeight ? `--timeline-height: ${timelineHeight}px` : ''}
+	>
 		<PageHeader title={m.changelogTitle()} icon={IconScroll}>
 			<!-- One line, whoever reads it, so nothing below it moves. -->
 			<div class="lead">
@@ -441,8 +456,8 @@
 
 <style>
 	:global(.changelog) {
-		/* Where a day starts below the header and the slider. */
-		--log-offset: calc(var(--site-header) + 6rem);
+		/* Where a day starts below the header and the measured slider. */
+		--log-offset: calc(var(--site-header) + 0.5rem + var(--timeline-height, 4.5rem) + 0.75rem);
 	}
 	.lead {
 		display: flex;
@@ -570,11 +585,6 @@
 		height: 1px;
 		flex: 1;
 		background: var(--line);
-	}
-	@media (max-height: 30rem) {
-		:global(.changelog) {
-			--log-offset: calc(var(--site-header) + 0.75rem);
-		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.quiet {

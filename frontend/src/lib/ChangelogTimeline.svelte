@@ -322,12 +322,6 @@
 			opacity: 0.35;
 		}
 	}
-	/* A phone on its side has no height to give away. */
-	@media (max-height: 30rem) {
-		.day-slider {
-			position: static;
-		}
-	}
 	@media (prefers-reduced-motion: no-preference) {
 		.bars span {
 			transition:

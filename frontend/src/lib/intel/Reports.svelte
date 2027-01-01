@@ -84,7 +84,7 @@
 		{/each}
 	</ul>
 	{#if list.length > many}
-		<button type="button" class="btn btn-outline mt-3" onclick={() => (many += STEP)}>
+		<button type="button" class="mn-button mt-3" onclick={() => (many += STEP)}>
 			{m.intelShowMore()}
 		</button>
 	{/if}

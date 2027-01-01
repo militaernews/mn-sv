@@ -303,7 +303,7 @@
 				<p class="box mt-3 text-sm">{m.intelNoChannels()}</p>
 			{/if}
 			{#if (tab === 'posts' ? data.posts : sources).length > FIRST}
-				<button type="button" class="btn btn-outline mt-3" onclick={() => (all = !all)}>
+				<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
 					{all
 						? m.intelShowLess()
 						: m.intelShowAll({ count: (tab === 'posts' ? data.posts : sources).length })}

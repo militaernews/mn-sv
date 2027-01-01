@@ -77,7 +77,7 @@
 		{/each}
 	</ul>
 	{#if data.stories.length > FIRST}
-		<button type="button" class="btn btn-outline mt-3" onclick={() => (all = !all)}>
+		<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
 			{all ? m.intelShowLess() : m.intelShowAll({ count: data.stories.length })}
 		</button>
 	{/if}
@@ -163,7 +163,7 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--ink);
 	}
-	.stories button {
+	.stories > li button {
 		min-height: 2.75rem;
 		font-size: 0.85rem;
 		font-weight: 700;
