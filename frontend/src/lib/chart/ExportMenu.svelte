@@ -160,16 +160,20 @@
 	]);
 </script>
 
-<div class="export">
+<div class="export flex">
 	<button
 		type="button"
-		class="save"
+		class="save relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-l-[0.8rem] bg-accent px-[1.1rem] text-[0.9375rem] font-bold whitespace-nowrap text-accent-ink transition-[filter] duration-150 enabled:hover:brightness-110 disabled:opacity-65"
 		disabled={scene.empty || busy !== ''}
 		aria-busy={busy !== ''}
 		onclick={savePicture}
 	>
 		{#if busy === 'video'}
-			<span class="meter" style:--done={progress} aria-hidden="true"></span>
+			<span
+				class="meter absolute right-0 bottom-0 left-0 h-1 origin-left bg-accent-ink [transform:scaleX(var(--done))]"
+				style:--done={progress}
+				aria-hidden="true"
+			></span>
 			{m.chVideoBusy({ percent: percent(progress) })}
 		{:else if busy}
 			<span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
@@ -180,7 +184,7 @@
 	</button>
 	<button
 		type="button"
-		class="more"
+		class="more inline-flex min-h-11 items-center justify-center gap-2 rounded-r-[0.8rem] border-l border-[color-mix(in_srgb,var(--accent-ink)_30%,transparent)] bg-accent px-3 text-[0.9375rem] font-bold whitespace-nowrap text-accent-ink transition-[filter] duration-150 enabled:hover:brightness-110 disabled:opacity-65"
 		popovertarget="chart-export"
 		disabled={scene.empty || busy !== ''}
 		aria-label={m.chMore()}
@@ -188,127 +192,34 @@
 	>
 		<IconChevron class="size-4" aria-hidden="true" />
 	</button>
-	<div id="chart-export" popover="auto" class="panel" bind:this={menu}>
+	<div
+		id="chart-export"
+		popover="auto"
+		class="panel fixed inset-auto m-[0.4rem_0] max-h-[min(30rem,calc(100dvh_-_6rem))] w-[min(20rem,calc(100vw_-_1.5rem))] overflow-y-auto rounded-2xl border border-line bg-card p-[0.4rem] text-ink shadow-[0_18px_44px_-16px_rgb(2_12_30/0.6)] [position-area:block-end_span-inline-start] [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline] motion-safe:[&:popover-open]:animate-[panel-in_150ms_ease-out] supports-[not_(position-area:block-end)]:inset-0 supports-[not_(position-area:block-end)]:m-auto supports-[not_(position-area:block-end)]:h-fit"
+		bind:this={menu}
+	>
 		{#each actions as action (action.id)}
 			<button
 				type="button"
+				class="flex min-h-[3.25rem] w-full items-center gap-[0.8rem] rounded-[0.7rem] px-3 py-[0.45rem] text-left text-accent hover:bg-accent-soft focus-visible:bg-accent-soft"
 				onclick={() => {
 					menu?.hidePopover();
 					void action.run();
 				}}
 			>
 				<action.icon class="size-5 shrink-0" aria-hidden="true" />
-				<span><b>{action.name}</b><small>{action.hint}</small></span>
+				<span class="grid text-ink"
+					><b class="text-[0.9rem]">{action.name}</b><small
+						class="text-[0.78rem] leading-[1.35] text-muted">{action.hint}</small
+					></span
+				>
 			</button>
 		{/each}
 	</div>
 </div>
 
 <style>
-	.export {
-		display: flex;
-	}
-	.save,
-	.more {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		background: var(--accent);
-		padding: 0 1.1rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--accent-ink);
-		transition: filter 150ms ease;
-	}
-	.save {
-		position: relative;
-		overflow: hidden;
-		border-radius: 0.8rem 0 0 0.8rem;
-	}
-	.more {
-		border-left: 1px solid color-mix(in srgb, var(--accent-ink) 30%, transparent);
-		border-radius: 0 0.8rem 0.8rem 0;
-		padding: 0 0.75rem;
-	}
-	.save:hover:not(:disabled),
-	.more:hover:not(:disabled) {
-		filter: brightness(1.08);
-	}
-	.save:disabled,
-	.more:disabled {
-		opacity: 0.65;
-	}
-	.meter {
-		position: absolute;
-		inset: auto 0 0;
-		height: 4px;
-		transform: scaleX(var(--done));
-		transform-origin: left;
-		background: var(--accent-ink);
-	}
-	.panel {
-		position: fixed;
-		inset: auto;
-		margin: 0.4rem 0;
-		width: min(20rem, calc(100vw - 1.5rem));
-		max-height: min(30rem, calc(100dvh - 6rem));
-		overflow-y: auto;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.4rem;
-		color: var(--ink);
-		box-shadow: 0 18px 44px -16px rgb(2 12 30 / 0.6);
-		position-area: block-end span-inline-start;
-		position-try-fallbacks:
-			flip-block,
-			flip-inline,
-			flip-block flip-inline;
-	}
-	/* Without anchor positioning the menu opens in the middle of the screen. */
-	@supports not (position-area: block-end) {
-		.panel {
-			inset: 0;
-			margin: auto;
-			height: fit-content;
-		}
-	}
-	.panel button {
-		display: flex;
-		width: 100%;
-		min-height: 3.25rem;
-		align-items: center;
-		gap: 0.8rem;
-		border-radius: 0.7rem;
-		padding: 0.45rem 0.75rem;
-		text-align: left;
-		color: var(--accent);
-	}
-	.panel button:hover,
-	.panel button:focus-visible {
-		background: var(--accent-soft);
-	}
-	.panel span {
-		display: grid;
-		color: var(--ink);
-	}
-	.panel b {
-		font-size: 0.9rem;
-	}
-	.panel small {
-		font-size: 0.78rem;
-		line-height: 1.35;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.panel:popover-open {
-			animation: panel-in 150ms ease-out;
-		}
-	}
-	@keyframes panel-in {
+	@keyframes -global-panel-in {
 		from {
 			opacity: 0;
 			transform: translateY(-6px);

@@ -20,12 +20,14 @@
 </script>
 
 {#snippet field(name: TextField, label: string, placeholder: string, optional = false, size = 200)}
-	<label class="field">
+	<label class="field grid gap-[0.35rem] text-[0.8125rem] font-bold text-muted">
 		<span
-			>{label}{#if optional}<small>{m.chOptional()}</small>{/if}</span
+			>{label}{#if optional}<small class="ml-2 text-xs font-normal">{m.chOptional()}</small
+				>{/if}</span
 		>
 		<input
 			type="text"
+			class="min-h-11 w-full rounded-xl border border-line bg-card px-[0.85rem] text-base font-normal text-ink transition-colors duration-150 placeholder:text-[color-mix(in_srgb,var(--muted)_75%,transparent)] focus:border-accent focus:outline-2 focus:outline-offset-[-1px] focus:outline-accent"
 			id="chart-{name}"
 			value={doc[name]}
 			{placeholder}
@@ -36,16 +38,20 @@
 	</label>
 {/snippet}
 
-<div class="fields">
+<div class="fields grid gap-4">
 	{@render field('title', m.chFieldTitle(), m.chFieldTitlePlaceholder())}
 	{@render field('subtitle', m.chFieldSubtitle(), m.chFieldSubtitlePlaceholder())}
 	{#if suggestions.length}
 		<div class="ideas">
-			<p>{m.chSuggest()}</p>
-			<ul>
+			<p class="mb-2 text-[0.8125rem] text-muted">{m.chSuggest()}</p>
+			<ul class="grid gap-[0.4rem]">
 				{#each suggestions as text (text)}
 					<li>
-						<button type="button" onclick={() => change({ subtitle: text })}>
+						<button
+							type="button"
+							class="flex min-h-11 w-full items-center gap-2 rounded-xl border border-dashed border-line px-3 py-[0.4rem] text-left text-sm text-strong transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-accent-soft"
+							onclick={() => change({ subtitle: text })}
+						>
 							<IconPlus class="size-3.5 shrink-0" aria-hidden="true" />{text}
 						</button>
 					</li>
@@ -60,71 +66,3 @@
 		{@render field('yLabel', m.chFieldY(), '', true, 80)}
 	{/if}
 </div>
-
-<style>
-	.fields {
-		display: grid;
-		gap: 1rem;
-	}
-	.field {
-		display: grid;
-		gap: 0.35rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	small {
-		margin-left: 0.5rem;
-		font-size: 0.75rem;
-		font-weight: 400;
-	}
-	input {
-		width: 100%;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--card);
-		padding: 0 0.85rem;
-		font-size: 1rem;
-		font-weight: 400;
-		color: var(--ink);
-		transition: border-color 150ms ease;
-	}
-	input::placeholder {
-		color: color-mix(in srgb, var(--muted) 75%, transparent);
-	}
-	input:focus {
-		border-color: var(--accent);
-		outline: 2px solid var(--accent);
-		outline-offset: -1px;
-	}
-	.ideas p {
-		margin-bottom: 0.5rem;
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	.ideas ul {
-		display: grid;
-		gap: 0.4rem;
-	}
-	.ideas button {
-		display: flex;
-		width: 100%;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px dashed var(--line);
-		border-radius: 0.75rem;
-		padding: 0.4rem 0.75rem;
-		text-align: left;
-		font-size: 0.875rem;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	.ideas button:hover {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-</style>

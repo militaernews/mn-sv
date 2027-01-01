@@ -137,7 +137,7 @@
 >
 	<button
 		type="button"
-		class="mn-button"
+		class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 		onclick={() => copyText(report(), m.adminCopied(), m.toastCopyFailed())}
 	>
 		<IconCopy class="size-4" aria-hidden="true" />
@@ -145,17 +145,23 @@
 	</button>
 </PageHead>
 
-<div class="state" data-tone={overall.tone}>
-	<span class="admin-dot" aria-hidden="true"></span>
+<div
+	class="flex flex-wrap items-center gap-3 rounded-card border border-[color-mix(in_oklab,var(--tone)_45%,var(--line))] bg-[color-mix(in_oklab,var(--tone)_9%,var(--card))] px-5 py-3.5"
+	data-tone={overall.tone}
+>
+	<span
+		class="size-2.5 shrink-0 rounded-full bg-[var(--tone,var(--muted))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--tone,var(--muted))_25%,transparent)]"
+		aria-hidden="true"
+	></span>
 	<div class="min-w-0 grow basis-56">
-		<strong role="status">{overall.text}</strong>
-		<p>
+		<strong class="text-[1.05rem] text-strong" role="status">{overall.text}</strong>
+		<p class="text-[0.85rem] text-pretty text-muted">
 			{outage ?? (watching ? m.adminHealthWatching() : m.adminHealthEvery({ seconds: EVERY }))}
 		</p>
 	</div>
 	<button
 		type="button"
-		class="mn-button"
+		class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-strong aria-pressed:hover:border-accent aria-pressed:hover:bg-accent-soft aria-pressed:hover:text-strong"
 		aria-pressed={watching}
 		onclick={() => (watching = !watching)}
 	>
@@ -179,32 +185,46 @@
 	>
 		{#snippet children(services)}
 			{#if services.length}
-				<ul class="services">
+				<ul class="[&>li+li]:border-t [&>li+li]:border-line">
 					{#each services as service (service.name)}
 						{const samples = $derived(history[service.name] ?? [])}
 						{const usual = $derived(median(samples))}
 						{const affects = $derived(serviceAffects(service.name))}
-						<li data-tone={service.ok ? 'ok' : 'bad'}>
-							<span class="admin-dot mt-1.5" aria-hidden="true"></span>
+						<li
+							class="grid grid-cols-[auto_minmax(0,1fr)_auto_5.5rem] items-start gap-x-3.5 gap-y-1 py-3 max-[34rem]:grid-cols-[auto_minmax(0,1fr)_auto]"
+							data-tone={service.ok ? 'ok' : 'bad'}
+						>
+							<span
+								class="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--tone,var(--muted))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--tone,var(--muted))_25%,transparent)]"
+								aria-hidden="true"
+							></span>
 							<div class="min-w-0">
-								<strong>{serviceName(service.name)}</strong>
-								{#if affects}<p>{affects}</p>{/if}
+								<strong class="text-strong">{serviceName(service.name)}</strong>
+								{#if affects}<p class="text-[0.825rem] text-pretty text-muted">{affects}</p>{/if}
 								{#if !service.ok}
-									<p class="help">
+									<p class="mt-1 text-[0.825rem] font-semibold text-pretty text-[var(--tone-ink)]">
 										{service.status
 											? m.adminServiceAnswers({ status: service.status })
 											: m.adminServiceSilent()}
 									</p>
 								{/if}
 							</div>
-							<div class="visit">
+							<div
+								class="text-xs tabular-nums text-muted max-[34rem]:col-start-2 max-[34rem]:row-start-2"
+							>
 								<VisitColumns {samples} />
 								{#if usual !== null}
-									<span>{m.adminServiceUsual({ ms: full(Math.round(usual), locale) })}</span>
+									<span class="mt-1 block"
+										>{m.adminServiceUsual({ ms: full(Math.round(usual), locale) })}</span
+									>
 								{/if}
 							</div>
-							<div class="now">
-								<span class="admin-pill">
+							<div
+								class="grid justify-items-end gap-1 text-xs tabular-nums text-muted max-[34rem]:col-start-3 max-[34rem]:row-start-1"
+							>
+								<span
+									class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+								>
 									{service.ok ? m.adminHealthUp() : m.adminHealthDown()}
 								</span>
 								<span
@@ -215,12 +235,15 @@
 					{/each}
 				</ul>
 				{#if changes.length}
-					<h3 class="mt-5 text-sm font-bold text-[var(--strong)]">{m.adminHealthSeen()}</h3>
+					<h3 class="mt-5 text-sm font-bold text-strong">{m.adminHealthSeen()}</h3>
 					<ul class="mt-2 grid gap-1 text-sm">
 						{#each changes as { at, name, ok }, index (index)}
 							<li class="flex flex-wrap items-center gap-2" data-tone={ok ? 'ok' : 'bad'}>
-								<span class="admin-dot" aria-hidden="true"></span>
-								<time class="text-[var(--muted)]" datetime={new Date(at).toISOString()}>
+								<span
+									class="size-2.5 shrink-0 rounded-full bg-[var(--tone,var(--muted))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--tone,var(--muted))_25%,transparent)]"
+									aria-hidden="true"
+								></span>
+								<time class="text-muted" datetime={new Date(at).toISOString()}>
 									{formatDateTime(at).split(', ')[1]}
 								</time>
 								{ok
@@ -231,7 +254,7 @@
 					</ul>
 				{/if}
 			{:else}
-				<p class="admin-empty">{m.adminHealthNoData()}</p>
+				<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminHealthNoData()}</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
@@ -284,7 +307,7 @@
 					<Stat label={m.adminHealthConnections()} value={health.connections} />
 					<Stat label="PostgreSQL" value={version(health.postgresVersion)} />
 				</div>
-				<h3 class="mt-5 mb-3 text-sm font-bold text-[var(--strong)]">{m.adminHealthTables()}</h3>
+				<h3 class="mt-5 mb-3 text-sm font-bold text-strong">{m.adminHealthTables()}</h3>
 				{#if health.tables.length}
 					<MeterList
 						mono
@@ -298,7 +321,7 @@
 						}))}
 					/>
 				{:else}
-					<p class="admin-empty">{m.adminEmpty()}</p>
+					<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminEmpty()}</p>
 				{/if}
 			{/snippet}
 		</AdminCard>
@@ -316,79 +339,3 @@
 		{/snippet}
 	</AdminCard>
 </div>
-
-<style>
-	.state {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px solid color-mix(in oklab, var(--tone) 45%, var(--line));
-		border-radius: 1.125rem;
-		background: color-mix(in oklab, var(--tone) 9%, var(--card));
-		padding: 0.875rem 1.25rem;
-	}
-	.state strong {
-		font-size: 1.05rem;
-		color: var(--strong);
-	}
-	.state p {
-		font-size: 0.85rem;
-		text-wrap: pretty;
-		color: var(--muted);
-	}
-	.state [aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	.services > li {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto 5.5rem;
-		align-items: start;
-		gap: 0.25rem 0.875rem;
-		padding-block: 0.75rem;
-	}
-	.services > li + li {
-		border-top: 1px solid var(--line);
-	}
-	.services strong {
-		color: var(--strong);
-	}
-	.services p {
-		font-size: 0.825rem;
-		text-wrap: pretty;
-		color: var(--muted);
-	}
-	.services .help {
-		margin-top: 0.25rem;
-		font-weight: 600;
-		color: var(--tone-ink);
-	}
-	.visit,
-	.now {
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.visit span {
-		display: block;
-		margin-top: 0.25rem;
-	}
-	.now {
-		display: grid;
-		justify-items: end;
-		gap: 0.25rem;
-	}
-	@media (max-width: 34rem) {
-		.services > li {
-			grid-template-columns: auto minmax(0, 1fr) auto;
-		}
-		.visit {
-			grid-area: 2 / 2;
-		}
-		.now {
-			grid-area: 1 / 3;
-		}
-	}
-</style>

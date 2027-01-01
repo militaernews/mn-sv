@@ -150,7 +150,9 @@
 <svelte:window onpaste={paste} />
 
 {#snippet filePicker(text: string)}
-	<label class="choose">
+	<label
+		class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 ease-[ease] hover:border-accent focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-2 focus-within:outline-accent motion-reduce:transition-none"
+	>
 		<input type="file" accept="image/*" class="sr-only" onchange={choose} />
 		<IconImage class="size-5" aria-hidden="true" />
 		{text}
@@ -158,7 +160,15 @@
 {/snippet}
 
 <div
-	class={['picture', `on-${studio.ground}`, dragging && 'is-over']}
+	class={[
+		'relative flex w-full items-center justify-center overflow-hidden rounded-[1.25rem] border border-line transition-colors duration-200 ease-[ease] motion-reduce:transition-none',
+		studio.ground === 'photo'
+			? 'h-auto min-h-44 bg-page-2 p-2'
+			: 'h-44 p-4 lg:sticky lg:top-[calc(var(--site-header)_+_1rem)] lg:z-[5] lg:h-[17rem] lg:flex-none lg:p-7 [@media(max-width:1023px)_and_(min-height:640px)]:sticky [@media(max-width:1023px)_and_(min-height:640px)]:top-[calc(var(--site-header)_+_0.5rem)] [@media(max-width:1023px)_and_(min-height:640px)]:z-[5] [@media(max-width:1023px)_and_(min-height:640px)]:h-36 [@media(max-width:1023px)_and_(min-height:640px)]:flex-none [@media(max-width:1023px)_and_(min-height:640px)]:shadow-[0_0_0_0.5rem_var(--bg)]',
+		studio.ground === 'transparent' &&
+			'bg-white [background-image:conic-gradient(#d5dde6_25%,transparent_0_50%,#d5dde6_0_75%,transparent_0)] [background-size:16px_16px]',
+		dragging && '[outline:3px_dashed_var(--accent)] [outline-offset:-8px]'
+	]}
 	style:background-color={surface}
 	role="group"
 	aria-label="{m.brandPreview()}: {name}"
@@ -171,17 +181,26 @@
 	ondrop={drop}
 >
 	{#if studio.ground === 'photo' && !studio.photo}
-		<div class="invite">
+		<div class="text-center">
 			{@render filePicker(m.brandPhotoChoose())}
-			<p>{m.brandPhotoDrop()}</p>
+			<p class="mt-[0.7rem] text-[0.85rem] text-muted">{m.brandPhotoDrop()}</p>
 		</div>
 	{:else if studio.ground === 'photo' && studio.photo}
-		<div class="photo" bind:this={frame} style:--ratio={studio.photo.ratio}>
-			<img src={studio.photo.url} alt={studio.photo.name} draggable="false" />
+		<div
+			class="relative [width:min(100%,calc(58vh_/_var(--ratio)))] [aspect-ratio:calc(1_/_var(--ratio))]"
+			bind:this={frame}
+			style:--ratio={studio.photo.ratio}
+		>
+			<img
+				class="h-full w-full rounded-[0.9rem]"
+				src={studio.photo.url}
+				alt={studio.photo.name}
+				draggable="false"
+			/>
 			{#if studio.preview}
 				<button
 					type="button"
-					class="mark"
+					class="absolute cursor-grab rounded-[0.25rem] [translate:-50%_-50%] touch-none after:absolute after:content-[''] after:[inset:min(-0.5rem,calc((100%_-_2.75rem)_/_2))_-0.5rem] after:rounded-[0.6rem] after:border-[1.5px] after:border-dashed after:border-white after:opacity-0 after:[outline:1.5px_dashed_#06142a] after:transition-opacity after:duration-150 after:ease-[ease] hover:after:opacity-100 focus-visible:after:opacity-100 focus-visible:outline-none active:cursor-grabbing active:after:opacity-100 motion-reduce:after:transition-none"
 					style:left="{studio.spot.x * 100}%"
 					style:top="{studio.spot.y * 100}%"
 					style:width="{studio.spot.width * 100}%"
@@ -192,24 +211,30 @@
 					onpointercancel={() => (grip = null)}
 					onkeydown={nudge}
 				>
-					<img src={studio.preview} alt="" draggable="false" />
+					<img class="block w-full" src={studio.preview} alt="" draggable="false" />
 				</button>
 			{/if}
 		</div>
 	{:else if studio.preview}
 		{#key studio.asset.id}
 			<img
-				class={['art', studio.asset.variant === 'wordmark' && 'is-wide']}
+				class={[
+					'max-h-full max-w-full motion-safe:animate-[brand-arrive_180ms_ease-out]',
+					studio.asset.variant === 'wordmark' ? 'w-[min(100%,30rem)]' : 'h-full object-contain'
+				]}
 				src={studio.preview}
 				alt={name}
 			/>
 		{/key}
 	{:else}
-		<span class="waiting" aria-hidden="true"></span>
+		<span
+			class="h-10 w-[45%] rounded-xl bg-[color-mix(in_srgb,var(--muted)_30%,transparent)]"
+			aria-hidden="true"
+		></span>
 	{/if}
 </div>
 
-<div class="ground">
+<div class="mt-3">
 	<FilterChips
 		options={GROUNDS.map((id) => ({ id, label: GROUND_NAMES[id]() }))}
 		bind:value={studio.ground}
@@ -223,11 +248,11 @@
 			onpick={(hex) => (studio.colour = hex)}
 		/>
 	{:else if studio.ground === 'photo' && studio.photo}
-		<div class="tools">
-			<p class="hint">
+		<div class="mt-[0.6rem] flex flex-wrap items-center gap-x-5 gap-y-2">
+			<p class="flex basis-full items-center gap-2 text-[0.85rem] text-muted">
 				<IconMove class="size-4 shrink-0" aria-hidden="true" />{m.brandPhotoMove()}
 			</p>
-			<label class="size">
+			<label class="min-w-[12rem] flex-1 text-[0.85rem] font-bold">
 				<span>{m.brandPhotoSize()}</span>
 				<Slider
 					bind:value={
@@ -243,282 +268,69 @@
 		</div>
 	{/if}
 
-	<div class={['verdict', `is-${level}`]} aria-live="polite">
-		<p class="says">
+	<div
+		class={[
+			'mt-3 flex min-h-14 flex-wrap items-center gap-x-[1.1rem] gap-y-[0.4rem] rounded-2xl border bg-card px-[0.9rem] py-[0.7rem] text-[0.9rem]',
+			level === 'weak' ? 'border-warning' : 'border-line'
+		]}
+		aria-live="polite"
+	>
+		<p class="flex items-center gap-2 font-bold text-strong">
 			{#if level === 'unknown'}<IconHelp class="size-5 shrink-0" aria-hidden="true" />
-			{:else if level === 'weak'}<IconAlert class="size-5 shrink-0" aria-hidden="true" />
-			{:else}<IconCheck class="size-5 shrink-0" aria-hidden="true" />{/if}
+			{:else if level === 'weak'}<IconAlert
+					class="size-5 shrink-0 text-warning"
+					aria-hidden="true"
+				/>
+			{:else}<IconCheck class="size-5 shrink-0 text-success" aria-hidden="true" />{/if}
 			<span>{SAYS[level]()}</span>
 		</p>
 		{#if studio.parts?.length}
-			<ul class="parts">
+			<ul class="flex flex-wrap gap-x-4 gap-y-[0.2rem] text-muted">
 				{#each studio.parts as part (part.text)}
-					<li><span>{part.text}</span> <b>{asRatio(part.contrast, localeState.value)} : 1</b></li>
+					<li>
+						<span>{part.text}</span>
+						<b class="whitespace-nowrap tabular-nums text-ink"
+							>{asRatio(part.contrast, localeState.value)} : 1</b
+						>
+					</li>
 				{/each}
 			</ul>
 		{/if}
 		{#if better}
-			<button type="button" onclick={takeBetter}>
+			<button
+				type="button"
+				class="min-h-11 rounded-full bg-accent px-[1.1rem] py-[0.4rem] text-left font-bold text-accent-ink transition-transform duration-150 ease-[ease] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-strong motion-reduce:transition-none"
+				onclick={takeBetter}
+			>
 				{m.brandUseInstead({
 					name: better.asset.label(),
 					contrast: asRatio(better.contrast, localeState.value)
 				})}
 			</button>
 		{:else if hopeless}
-			<p class="advice">
+			<p class="basis-full leading-normal text-ink">
 				{studio.ground === 'photo' ? m.brandNoneReadsPhoto() : m.brandNoneReads()}
 			</p>
-			<button type="button" onclick={putOnNavy}>{m.brandPutOnSolid()}</button>
+			<button
+				type="button"
+				class="min-h-11 rounded-full bg-accent px-[1.1rem] py-[0.4rem] text-left font-bold text-accent-ink transition-transform duration-150 ease-[ease] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-strong motion-reduce:transition-none"
+				onclick={putOnNavy}>{m.brandPutOnSolid()}</button
+			>
 		{:else if level === 'weak' && isPoster(studio.asset)}
-			<button type="button" onclick={standardColours}>{m.brandUseStandard()}</button>
+			<button
+				type="button"
+				class="min-h-11 rounded-full bg-accent px-[1.1rem] py-[0.4rem] text-left font-bold text-accent-ink transition-transform duration-150 ease-[ease] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-strong motion-reduce:transition-none"
+				onclick={standardColours}>{m.brandUseStandard()}</button
+			>
 		{/if}
 	</div>
 </div>
 
 <style>
-	.picture {
-		position: relative;
-		display: flex;
-		height: 11rem;
-		align-items: center;
-		justify-content: center;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		padding: 1rem;
-		transition: background-color 200ms ease;
-	}
-	.picture.on-transparent {
-		background-color: #fff;
-		background-image: conic-gradient(#d5dde6 25%, transparent 0 50%, #d5dde6 0 75%, transparent 0);
-		background-size: 16px 16px;
-	}
-	.picture.on-photo {
-		height: auto;
-		min-height: 11rem;
-		background: var(--bg-2);
-		padding: 0.5rem;
-	}
-	/* On phones it stays in view while the controls under it are used. A photo is too tall. */
-	@media (max-width: 1023px) and (min-height: 640px) {
-		.picture:not(.on-photo) {
-			position: sticky;
-			z-index: 5;
-			top: calc(var(--site-header) + 0.5rem);
-			flex: none;
-			height: 9rem;
-			/* What scrolls past does not show in the gap around it. */
-			box-shadow: 0 0 0 0.5rem var(--bg);
-		}
-	}
-	@media (min-width: 1024px) {
-		.picture:not(.on-photo) {
-			position: sticky;
-			z-index: 5;
-			top: calc(var(--site-header) + 1rem);
-			height: 17rem;
-			padding: 1.75rem;
-		}
-	}
-	.picture.is-over {
-		outline: 3px dashed var(--accent);
-		outline-offset: -8px;
-	}
-	.art {
-		max-width: 100%;
-		max-height: 100%;
-		animation: arrive 180ms ease-out;
-	}
-	.art:not(.is-wide) {
-		height: 100%;
-		object-fit: contain;
-	}
-	.art.is-wide {
-		width: min(100%, 30rem);
-	}
-	@keyframes arrive {
+	@keyframes -global-brand-arrive {
 		from {
 			opacity: 0;
 			transform: scale(0.96);
-		}
-	}
-	.waiting {
-		width: 45%;
-		height: 2.5rem;
-		border-radius: 0.75rem;
-		background: color-mix(in srgb, var(--muted) 30%, transparent);
-	}
-	.invite {
-		text-align: center;
-	}
-	.invite p {
-		margin-top: 0.7rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.photo {
-		position: relative;
-		width: min(100%, calc(58vh / var(--ratio)));
-		aspect-ratio: calc(1 / var(--ratio));
-	}
-	.photo > img {
-		width: 100%;
-		height: 100%;
-		border-radius: 0.9rem;
-	}
-	.mark {
-		position: absolute;
-		cursor: grab;
-		border-radius: 0.25rem;
-		translate: -50% -50%;
-		/* The finger moves the logo here, not the page. */
-		touch-action: none;
-	}
-	.mark::after {
-		content: '';
-		position: absolute;
-		inset: min(-0.5rem, (100% - 2.75rem) / 2) -0.5rem;
-		border: 1.5px dashed #fff;
-		border-radius: 0.6rem;
-		opacity: 0;
-		outline: 1.5px dashed #06142a;
-		transition: opacity 150ms ease;
-	}
-	.mark:hover::after,
-	.mark:active::after,
-	.mark:focus-visible::after {
-		opacity: 1;
-	}
-	.mark:active {
-		cursor: grabbing;
-	}
-	.mark:focus-visible {
-		outline: none;
-	}
-	.mark img {
-		display: block;
-		width: 100%;
-	}
-
-	.ground {
-		margin-top: 0.75rem;
-	}
-	.tools {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 1.25rem;
-		margin-top: 0.6rem;
-	}
-	.hint {
-		display: flex;
-		flex-basis: 100%;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.size {
-		min-width: 12rem;
-		flex: 1;
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-	.choose {
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1.05rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.choose:hover {
-		border-color: var(--accent);
-	}
-	.choose:focus-within {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	.verdict {
-		display: flex;
-		min-height: 3.5rem;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem 1.1rem;
-		margin-top: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.7rem 0.9rem;
-		font-size: 0.9rem;
-	}
-	.says {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.is-good .says :global(svg),
-	.is-large .says :global(svg),
-	.is-own .says :global(svg) {
-		color: var(--color-success);
-	}
-	.is-weak {
-		border-color: var(--color-warning);
-	}
-	.is-weak .says :global(svg) {
-		color: var(--color-warning);
-	}
-	.parts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.2rem 1rem;
-		color: var(--muted);
-	}
-	.parts b {
-		white-space: nowrap;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.advice {
-		flex-basis: 100%;
-		line-height: 1.5;
-		color: var(--ink);
-	}
-	.verdict button {
-		min-height: 2.75rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.4rem 1.1rem;
-		text-align: left;
-		font-weight: 700;
-		color: var(--accent-ink);
-		transition: transform 150ms ease;
-	}
-	.verdict button:active {
-		transform: scale(0.97);
-	}
-	.verdict button:focus-visible {
-		outline: 2px solid var(--strong);
-		outline-offset: 2px;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.picture,
-		.mark::after,
-		.verdict button {
-			transition: none;
-		}
-		.art {
-			animation: none;
 		}
 	}
 </style>

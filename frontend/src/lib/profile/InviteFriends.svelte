@@ -45,23 +45,26 @@
 </script>
 
 <Pane id="invite-title" title={m.profileReferral()} icon={IconUsers}>
-	<p class="mt-1 text-[var(--muted)]">{m.profileReferralText()}</p>
+	<p class="mt-1 text-muted">{m.profileReferralText()}</p>
 
 	{#if referral.eligible}
-		<div class="goal">
+		<div class="mt-4 text-sm text-muted">
 			{#if claimed}
-				<p class="claimed">
-					<IconCheck class="size-5" aria-hidden="true" />{m.profileRewardClaimed()}
+				<p class="flex items-center gap-2 font-bold text-strong">
+					<IconCheck class="size-5 text-accent" aria-hidden="true" />{m.profileRewardClaimed()}
 				</p>
 			{:else}
-				<div class="track" aria-hidden="true">
+				<div class="mb-2 grid grid-cols-10 gap-[0.3rem]" aria-hidden="true">
 					{#each { length: referral.goal }, i}
 						<span
-							class={i < referral.converted
-								? 'is-paid'
-								: i < referral.invited
-									? 'is-here'
-									: undefined}
+							class={[
+								'grid aspect-square max-w-10 place-items-center rounded-full border [&_svg]:size-[55%] [&_svg]:opacity-45 motion-safe:animate-[friends-in_260ms_cubic-bezier(0.22,1,0.36,1)_calc(var(--i)*30ms)_backwards]',
+								i < referral.converted
+									? 'border-transparent bg-accent text-accent-ink [&_svg]:opacity-100'
+									: i < referral.invited
+										? 'border-accent bg-accent-soft text-accent [&_svg]:opacity-100'
+										: 'border-line bg-page-2 text-muted'
+							]}
 							style:--i={i}
 						>
 							<IconUser />
@@ -73,26 +76,39 @@
 		</div>
 	{/if}
 
-	<dl>
-		<div>
-			<dt><i class="is-here"></i>{m.profileInvited()}</dt>
-			<dd>{referral.invited}</dd>
+	<dl class="mt-4 grid grid-cols-2 gap-[0.6rem]">
+		<div class="rounded-[0.9rem] bg-page-2 px-[0.85rem] py-[0.6rem]">
+			<dt class="flex items-center gap-[0.45rem] text-[0.8125rem] text-muted">
+				<i class="size-[0.7rem] rounded-full border border-accent bg-accent-soft"
+				></i>{m.profileInvited()}
+			</dt>
+			<dd class="text-[1.375rem] font-extrabold leading-[1.3] tabular-nums text-strong">
+				{referral.invited}
+			</dd>
 		</div>
-		<div>
-			<dt><i class="is-paid"></i>{m.profileConverted()}</dt>
-			<dd>{referral.converted}</dd>
+		<div class="rounded-[0.9rem] bg-page-2 px-[0.85rem] py-[0.6rem]">
+			<dt class="flex items-center gap-[0.45rem] text-[0.8125rem] text-muted">
+				<i class="size-[0.7rem] rounded-full border border-accent bg-accent"
+				></i>{m.profileConverted()}
+			</dt>
+			<dd class="text-[1.375rem] font-extrabold leading-[1.3] tabular-nums text-strong">
+				{referral.converted}
+			</dd>
 		</div>
 	</dl>
 
 	{#if referral.url}
-		<label for="invite-link">{m.profileInviteLink()}</label>
+		<label for="invite-link" class="mt-4 block text-[0.8125rem] font-bold text-muted"
+			>{m.profileInviteLink()}</label
+		>
 		<input
 			id="invite-link"
+			class="input mt-[0.35rem] h-auto min-h-11 w-full rounded-[0.8rem] border-line bg-page-2 px-[0.85rem] text-base text-ellipsis text-ink"
 			value={referral.url}
 			readonly
 			onfocus={(event) => event.currentTarget.select()}
 		/>
-		<div class="ways">
+		<div class="mt-[0.6rem] flex flex-wrap gap-2 [&>*]:flex-auto">
 			<button type="button" class={PRIMARY} onclick={oncopy}>
 				{#if copied}
 					<IconCheck class="size-4.5" aria-hidden="true" />
@@ -125,130 +141,10 @@
 </Pane>
 
 <style>
-	.goal {
-		margin-top: 1rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.track {
-		display: grid;
-		grid-template-columns: repeat(10, minmax(0, 1fr));
-		gap: 0.3rem;
-		margin-bottom: 0.5rem;
-	}
-	.track span {
-		display: grid;
-		place-items: center;
-		aspect-ratio: 1;
-		max-width: 2.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--bg-2);
-		color: var(--muted);
-		animation: arrive 260ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 30ms) backwards;
-	}
-	.track :global(svg) {
-		width: 55%;
-		height: 55%;
-		opacity: 0.45;
-	}
-	.track .is-here {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.track .is-paid {
-		border-color: transparent;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.track :is(.is-here, .is-paid) :global(svg) {
-		opacity: 1;
-	}
-	.claimed {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.claimed :global(svg) {
-		color: var(--accent);
-	}
-
-	dl {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.6rem;
-		margin-top: 1rem;
-	}
-	dl div {
-		border-radius: 0.9rem;
-		background: var(--bg-2);
-		padding: 0.6rem 0.85rem;
-	}
-	dt {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	dt i {
-		width: 0.7rem;
-		height: 0.7rem;
-		border: 1px solid var(--accent);
-		border-radius: 999px;
-		background: var(--accent-soft);
-	}
-	dt .is-paid {
-		background: var(--accent);
-	}
-	dd {
-		font-size: 1.375rem;
-		font-weight: 800;
-		line-height: 1.3;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-
-	label {
-		display: block;
-		margin-top: 1rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	input {
-		width: 100%;
-		min-height: 2.75rem;
-		margin-top: 0.35rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--bg-2);
-		padding-inline: 0.85rem;
-		font-size: 1rem;
-		text-overflow: ellipsis;
-		color: var(--ink);
-	}
-	.ways {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.6rem;
-	}
-	.ways > * {
-		flex: 1 1 auto;
-	}
-	@keyframes arrive {
+	@keyframes -global-friends-in {
 		from {
 			opacity: 0;
 			transform: scale(0.6);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.track span {
-			animation: none;
 		}
 	}
 </style>

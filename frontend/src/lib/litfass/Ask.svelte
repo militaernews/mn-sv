@@ -40,103 +40,57 @@
 	}
 </script>
 
-<dialog bind:this={dialog} onclose={closed} closedby="any" aria-labelledby="lf-ask-title">
+<dialog
+	bind:this={dialog}
+	onclose={closed}
+	closedby="any"
+	aria-labelledby="lf-ask-title"
+	class="m-auto max-h-[calc(100dvh_-_2rem)] w-[min(28rem,calc(100vw_-_2rem))] overflow-y-auto overscroll-contain rounded-[1.375rem] border border-line bg-card p-[1.4rem] text-ink [&::backdrop]:overflow-hidden [&::backdrop]:overscroll-contain [&::backdrop]:[background:rgb(2_10_24_/_0.6)] motion-safe:open:animate-[lf-ask-arrive_200ms_ease]"
+>
 	{#if question}
-		<h2 id="lf-ask-title">{question.title}</h2>
-		{#if question.text}<p>{question.text}</p>{/if}
-		<form method="dialog">
+		<h2
+			id="lf-ask-title"
+			class="font-sans text-[1.2rem] leading-[1.3] font-extrabold tracking-normal text-strong [overflow-wrap:anywhere]"
+		>
+			{question.title}
+		</h2>
+		{#if question.text}<p class="mt-[0.6rem] text-[0.925rem] leading-normal text-muted">
+				{question.text}
+			</p>{/if}
+		<form
+			method="dialog"
+			class="mt-5 flex flex-wrap justify-end gap-2 max-[26rem]:flex-col-reverse"
+		>
 			<!-- svelte-ignore a11y_autofocus: the safe answer gets the focus -->
-			<button value="" autofocus>{question.stay}</button>
+			<button
+				value=""
+				autofocus
+				class="min-h-11 rounded-full border border-line px-[1.1rem] text-[0.9rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none"
+				>{question.stay}</button
+			>
 			{#each question.answers as { value, label, tone } (value)}
-				<button {value} class={[tone && `is-${tone}`]}>{label}</button>
+				<button
+					{value}
+					class={[
+						tone && `is-${tone}`,
+						'min-h-11 rounded-full border px-[1.1rem] text-[0.9rem] font-bold transition-[border-color] duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none',
+						tone === 'main'
+							? 'border-transparent bg-accent text-accent-ink'
+							: tone === 'bad'
+								? 'border-transparent text-white [background:color-mix(in_oklab,var(--color-error)_82%,black)]'
+								: 'border-line text-strong'
+					]}>{label}</button
+				>
 			{/each}
 		</form>
 	{/if}
 </dialog>
 
 <style>
-	dialog {
-		width: min(28rem, calc(100vw - 2rem));
-		max-height: calc(100dvh - 2rem);
-		margin: auto;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--line);
-		border-radius: 1.375rem;
-		background: var(--card);
-		padding: 1.4rem;
-		color: var(--ink);
-	}
-	dialog::backdrop {
-		overflow: hidden;
-		overscroll-behavior: contain;
-		background: rgb(2 10 24 / 0.6);
-	}
-	h2 {
-		/* It repeats the title of an advert: the display font has only Latin capitals. */
-		font-family: var(--font-sans);
-		font-size: 1.2rem;
-		line-height: 1.3;
-		font-weight: 800;
-		letter-spacing: normal;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	p {
-		margin-top: 0.6rem;
-		font-size: 0.925rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	form {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0.5rem;
-		margin-top: 1.25rem;
-	}
-	button {
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 1.1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	button:hover {
-		border-color: var(--accent);
-	}
-	.is-main {
-		border-color: transparent;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.is-bad {
-		border-color: transparent;
-		background: color-mix(in oklab, var(--color-error) 82%, black);
-		color: white;
-	}
-	@media (max-width: 26rem) {
-		form {
-			flex-direction: column-reverse;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		dialog[open] {
-			animation: arrive 200ms ease;
-		}
-	}
-	@keyframes arrive {
+	@keyframes -global-lf-ask-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(8px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		button {
-			transition: none;
 		}
 	}
 </style>

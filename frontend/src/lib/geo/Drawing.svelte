@@ -156,14 +156,22 @@
 </script>
 
 <!-- The list of points in the panel offers the same to keyboards and screen readers. -->
-<svg bind:this={svg} class={['drawing', idle && 'idle']} aria-hidden="true">
+<svg
+	bind:this={svg}
+	class={[
+		'drawing',
+		'pointer-events-none absolute inset-0 h-full w-full overflow-hidden select-none',
+		idle && 'idle'
+	]}
+	aria-hidden="true"
+>
 	<MarkShapes marks={stage.guide} />
 	{#each drawn as entry (entry.item.id)}
 		{const { item } = $derived(entry)}
 		{const own = $derived(item.id === stage.selected)}
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 		<g
-			class={['item', item.done && !stage.crop && 'done']}
+			class={['item', item.done && !stage.crop && 'done opacity-60']}
 			onmousedowncapture={keep}
 			ontouchstartcapture={keep}
 			ontouchmovecapture={keep}
@@ -181,18 +189,42 @@
 			onpointerleave={() => (hovered = '')}
 		>
 			{#if (own || hovered === item.id) && !stage.crop}
-				<path class={['glow', entry.thin && 'thin']} d={entry.hit} />
+				<path
+					class={[
+						'glow',
+						'fill-none stroke-white [stroke-linejoin:round]',
+						entry.thin ? '[stroke-width:13] opacity-40' : '[stroke-width:7] opacity-55'
+					]}
+					d={entry.hit}
+				/>
 			{/if}
 			<MarkShapes marks={entry.marks} />
 			<path
-				class={['hit', entry.thin && 'thin', own && 'own', item.kind]}
+				class={[
+					'hit',
+					'touch-none',
+					entry.thin
+						? 'fill-none stroke-transparent [stroke-width:22]'
+						: 'fill-transparent stroke-none',
+					own && 'own',
+					item.kind,
+					idle && 'active:cursor-grabbing',
+					idle && (entry.thin ? '[pointer-events:stroke]' : 'pointer-events-auto'),
+					idle && (own || item.kind === 'point' ? 'cursor-grab' : 'cursor-pointer')
+				]}
 				d={entry.hit}
 				onpointerdown={(event) => grab(event, entry, 'item')}
 			/>
 			{#if entry.plate}
 				{const { x, y, w, h } = $derived(entry.plate)}
 				<rect
-					class={['hit', own && 'own', 'point']}
+					class={[
+						'hit',
+						'point',
+						'touch-none fill-transparent stroke-none',
+						own && 'own',
+						idle && 'pointer-events-auto cursor-grab active:cursor-grabbing'
+					]}
 					{x}
 					{y}
 					width={w}
@@ -223,9 +255,14 @@
 			{#if item.kind === 'circle'}
 				{const rim = $derived(stage.project(rimOf(item)))}
 				{#if rim}
-					<circle class="corner" cx={rim[0]} cy={rim[1]} r="8" />
 					<circle
-						class="reach sideways"
+						class="corner fill-white stroke-[#0a1628] [stroke-width:2]"
+						cx={rim[0]}
+						cy={rim[1]}
+						r="8"
+					/>
+					<circle
+						class="reach sideways touch-none fill-transparent stroke-none pointer-events-auto cursor-ew-resize"
 						cx={rim[0]}
 						cy={rim[1]}
 						r="20"
@@ -236,9 +273,14 @@
 				{#each middles(item) as place, i (i)}
 					{const dot = $derived(stage.project(place))}
 					{#if dot}
-						<circle class="corner middle" cx={dot[0]} cy={dot[1]} r="5" />
 						<circle
-							class="reach"
+							class="corner middle fill-white stroke-[#0a1628] [stroke-width:2] opacity-65"
+							cx={dot[0]}
+							cy={dot[1]}
+							r="5"
+						/>
+						<circle
+							class="reach touch-none fill-transparent stroke-none pointer-events-auto cursor-move"
 							cx={dot[0]}
 							cy={dot[1]}
 							r="14"
@@ -249,9 +291,14 @@
 				{#each item.points as place, i (i)}
 					{const dot = $derived(stage.project(place))}
 					{#if dot}
-						<circle class="corner" cx={dot[0]} cy={dot[1]} r="7" />
 						<circle
-							class="reach"
+							class="corner fill-white stroke-[#0a1628] [stroke-width:2]"
+							cx={dot[0]}
+							cy={dot[1]}
+							r="7"
+						/>
+						<circle
+							class="reach touch-none fill-transparent stroke-none pointer-events-auto cursor-move"
 							data-corner={i}
 							cx={dot[0]}
 							cy={dot[1]}
@@ -268,7 +315,12 @@
 		<MarkShapes marks={draft.marks} />
 		{#each draft.corners as place, i (i)}
 			{const dot = $derived(stage.project(place))}
-			{#if dot}<circle class="corner" cx={dot[0]} cy={dot[1]} r="6" />{/if}
+			{#if dot}<circle
+					class="corner fill-white stroke-[#0a1628] [stroke-width:2]"
+					cx={dot[0]}
+					cy={dot[1]}
+					r="6"
+				/>{/if}
 		{/each}
 	{/if}
 
@@ -277,7 +329,7 @@
 		{#if dot}
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 			<g
-				class="hint"
+				class="hint cursor-pointer pointer-events-auto"
 				transform="translate({dot[0]} {dot[1]})"
 				onclickcapture={(event) => {
 					if (stage.asking) return;
@@ -286,100 +338,25 @@
 				}}
 			>
 				<path
+					class="[stroke-width:2]"
 					d={circlePath(0, 0, 11)}
 					fill={hint.colour ?? '#ffffff'}
 					stroke={hint.colour ? '#ffffff' : '#0a1628'}
 				/>
-				<text y="4" fill={inkOn(hint.colour ?? '#ffffff')}>{i + 1}</text>
+				<text
+					class="font-bold text-[11px] leading-normal [.hint_&]:[font-family:var(--font-body,sans-serif)] [text-anchor:middle]"
+					y="4"
+					fill={inkOn(hint.colour ?? '#ffffff')}>{i + 1}</text
+				>
 			</g>
 		{/if}
 	{/each}
 
 	{#if stage.info}
 		{const dot = $derived(stage.project(stage.info.at))}
-		{#if dot}<path class="pin" d={polyline([dot, dot]) + circlePath(dot[0], dot[1], 13)} />{/if}
+		{#if dot}<path
+				class="pin fill-none stroke-white [stroke-width:3] [stroke-dasharray:5_4]"
+				d={polyline([dot, dot]) + circlePath(dot[0], dot[1], 13)}
+			/>{/if}
 	{/if}
 </svg>
-
-<style>
-	.drawing {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		overflow: hidden;
-		pointer-events: none;
-		user-select: none;
-	}
-	.item.done {
-		opacity: 0.6;
-	}
-	.hit,
-	.reach {
-		fill: transparent;
-		stroke: none;
-		touch-action: none;
-	}
-	.hit.thin {
-		fill: none;
-		stroke: transparent;
-		stroke-width: 22;
-	}
-	.idle .hit {
-		pointer-events: all;
-		cursor: pointer;
-	}
-	.idle .hit.thin {
-		pointer-events: stroke;
-	}
-	.idle .hit.point,
-	.idle .hit.own {
-		cursor: grab;
-	}
-	.idle .hit:active {
-		cursor: grabbing;
-	}
-	.glow {
-		fill: none;
-		stroke: #ffffff;
-		stroke-width: 7;
-		stroke-linejoin: round;
-		opacity: 0.55;
-	}
-	.glow.thin {
-		stroke-width: 13;
-		opacity: 0.4;
-	}
-	.corner {
-		fill: #ffffff;
-		stroke: #0a1628;
-		stroke-width: 2;
-	}
-	.middle {
-		opacity: 0.65;
-	}
-	.reach {
-		pointer-events: all;
-		cursor: move;
-	}
-	.sideways {
-		cursor: ew-resize;
-	}
-	.hint {
-		pointer-events: all;
-		cursor: pointer;
-	}
-	.hint path {
-		stroke-width: 2;
-	}
-	.hint text {
-		font: 700 11px var(--font-body, sans-serif);
-		text-anchor: middle;
-	}
-	.pin {
-		fill: none;
-		stroke: #ffffff;
-		stroke-width: 3;
-		stroke-dasharray: 5 4;
-	}
-</style>

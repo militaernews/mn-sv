@@ -13,88 +13,38 @@
 </script>
 
 {#if line}
-	<div class="line" aria-hidden="true">
-		<div class="track">
+	<div aria-hidden="true">
+		<div class="relative h-7 rounded-lg bg-page-2">
 			{#each line.spans as span (span.from)}
 				<span
-					class={['span', span.plan === 'max' && 'is-max', span.until <= now && 'is-over']}
+					class={[
+						'absolute inset-y-0 [container-type:inline-size] overflow-hidden rounded-[0.4rem] px-[0.4rem] text-[0.6875rem] leading-7 font-bold whitespace-nowrap shadow-[0_0_0_1px_var(--card)]',
+						span.plan === 'max'
+							? 'bg-accent text-accent-ink'
+							: 'bg-[color-mix(in_oklab,var(--accent)_34%,var(--card))] text-strong',
+						span.until <= now && 'opacity-60'
+					]}
 					style:left={percent(span.left)}
 					style:width={percent(span.width)}
 					title="{roleLabel(span.plan)}: {formatDate(span.from)} – {formatDate(span.until)}"
 				>
-					<span class="name">{roleLabel(span.plan)}</span>
+					<span class="@max-[1.5rem]:hidden">{roleLabel(span.plan)}</span>
 				</span>
 			{/each}
-			<span class="now" style:left={percent(line.now)}></span>
+			<span
+				class="absolute inset-y-[-0.25rem] -ml-px w-0.5 rounded-[1px] bg-strong shadow-[0_0_0_1px_var(--card)]"
+				style:left={percent(line.now)}
+			></span>
 		</div>
-		<div class="dates">
+		<div class="relative mt-[0.4rem] flex justify-between text-[0.6875rem] text-muted">
 			<span>{formatDate(line.start)}</span>
 			<!-- Close to an end it would cover the date there; the mark says enough. -->
 			{#if line.now > 0.25 && line.now < 0.75}
-				<span class="today" style:left={percent(line.now)}>{m.intelTalkingToday()}</span>
+				<span class="absolute -translate-x-1/2 font-bold text-strong" style:left={percent(line.now)}
+					>{m.intelTalkingToday()}</span
+				>
 			{/if}
 			<span>{line.end > now ? formatDate(line.end) : m.intelTalkingToday()}</span>
 		</div>
 	</div>
 {/if}
-
-<style>
-	.track {
-		position: relative;
-		height: 1.75rem;
-		border-radius: 0.5rem;
-		background: var(--bg-2);
-	}
-	.span {
-		position: absolute;
-		inset-block: 0;
-		container-type: inline-size;
-		overflow: hidden;
-		border-radius: 0.4rem;
-		/* Two plans of one kind: the higher one is the stronger step of the same colour. */
-		background: color-mix(in oklab, var(--accent) 34%, var(--card));
-		padding-inline: 0.4rem;
-		font-size: 0.6875rem;
-		line-height: 1.75rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--strong);
-		box-shadow: 0 0 0 1px var(--card);
-	}
-	/* A few days in a long line have no room for a name. */
-	@container (max-width: 1.5rem) {
-		.name {
-			display: none;
-		}
-	}
-	.is-max {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.is-over {
-		opacity: 0.6;
-	}
-	.now {
-		position: absolute;
-		inset-block: -0.25rem;
-		width: 2px;
-		margin-left: -1px;
-		border-radius: 1px;
-		background: var(--strong);
-		box-shadow: 0 0 0 1px var(--card);
-	}
-	.dates {
-		position: relative;
-		display: flex;
-		justify-content: space-between;
-		margin-top: 0.4rem;
-		font-size: 0.6875rem;
-		color: var(--muted);
-	}
-	.today {
-		position: absolute;
-		translate: -50%;
-		font-weight: 700;
-		color: var(--strong);
-	}
-</style>

@@ -94,23 +94,39 @@
 				toasts.show(m.brandDownloadFailed(), { tone: 'error' });
 		}
 	}
+
+	const MAIN_BUTTON =
+		'flex min-h-[3.4rem] w-full items-center gap-[0.8rem] rounded-2xl border border-accent bg-accent px-[1.1rem] py-[0.55rem] text-left leading-[1.25] font-extrabold text-accent-ink transition-[transform,border-color,filter] duration-150 ease-[ease] hover:brightness-[1.06] active:scale-[0.98] aria-disabled:cursor-progress focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
+	const SECOND_BUTTON =
+		'flex min-h-[3.4rem] w-full items-center gap-[0.8rem] rounded-2xl border border-line bg-card px-[1.1rem] py-[0.55rem] text-left leading-[1.25] font-extrabold text-strong transition-[transform,border-color,filter] duration-150 ease-[ease] hover:border-accent active:scale-[0.98] aria-disabled:cursor-progress focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
+	const SMALL_TEXT = 'block text-[0.78rem] font-semibold tabular-nums';
 </script>
 
 <section aria-labelledby="brand-files">
 	<h2 id="brand-files">{m.brandFiles()}</h2>
 
 	{#if studio.ground === 'photo' && studio.photo}
-		<button type="button" class="main" aria-disabled={busy !== ''} onclick={() => save('photo')}>
+		<button
+			type="button"
+			class={[MAIN_BUTTON, 'mt-3']}
+			aria-disabled={busy !== ''}
+			onclick={() => save('photo')}
+		>
 			<IconPhoto class="size-5" aria-hidden="true" />
 			{busy === 'photo' ? m.brandRendering() : m.brandPhotoSave()}
 		</button>
-		<p class="note">{m.brandPhotoNote()}</p>
+		<p class="mt-2 text-[0.8rem] leading-normal text-muted">{m.brandPhotoNote()}</p>
 	{/if}
 
-	<div class="sizes" role="group" aria-label={m.brandPngSize()}>
+	<div
+		class="mt-3 grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)] gap-[0.2rem] rounded-full border border-line bg-page p-[0.2rem]"
+		role="group"
+		aria-label={m.brandPngSize()}
+	>
 		{#each PNG_SIZES as size (size)}
 			<button
 				type="button"
+				class="min-h-11 rounded-full text-sm font-bold tabular-nums text-muted transition-colors duration-150 ease-[ease] aria-pressed:bg-accent-soft aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
 				aria-pressed={!own && width === size}
 				onclick={() => {
 					own = false;
@@ -118,13 +134,19 @@
 				}}>{size}</button
 			>
 		{/each}
-		<button type="button" aria-pressed={own} onclick={useOwn}>{m.brandCustomSize()}</button>
+		<button
+			type="button"
+			class="min-h-11 rounded-full text-sm font-bold tabular-nums text-muted transition-colors duration-150 ease-[ease] aria-pressed:bg-accent-soft aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+			aria-pressed={own}
+			onclick={useOwn}>{m.brandCustomSize()}</button
+		>
 	</div>
 	{#if own}
-		<label class="own">
+		<label class="mt-[0.7rem] block text-[0.85rem] font-bold">
 			{m.brandCustomWidth()}
 			<input
 				type="text"
+				class="mt-[0.3rem] block min-h-11 w-full rounded-xl border border-line bg-page px-[0.8rem] text-base tabular-nums aria-[invalid=true]:border-error focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
 				inputmode="numeric"
 				autocomplete="off"
 				aria-invalid={wrong}
@@ -136,21 +158,26 @@
 			/>
 		</label>
 		{#if wrong}
-			<p id="{id}-range" class="wrong">{m.brandCustomRange({ from: FROM, to: TO })}</p>
+			<p
+				id="{id}-range"
+				class="mt-[0.35rem] text-[0.8rem] font-semibold text-[color-mix(in_srgb,var(--color-error)_70%,var(--ink))]"
+			>
+				{m.brandCustomRange({ from: FROM, to: TO })}
+			</p>
 		{/if}
 	{/if}
 
-	<div class="files">
+	<div class="mt-3 grid gap-[0.6rem]">
 		<button
 			type="button"
-			class={['main', studio.photo && studio.ground === 'photo' && 'is-second']}
+			class={studio.photo && studio.ground === 'photo' ? SECOND_BUTTON : MAIN_BUTTON}
 			aria-disabled={busy !== ''}
 			onclick={() => save('png')}
 		>
 			<IconDownload class="size-5" aria-hidden="true" />
 			<span>
 				{busy === 'png' ? m.brandRendering() : m.brandPng()}
-				<small>
+				<small class={[SMALL_TEXT, studio.photo && studio.ground === 'photo' && 'text-muted']}>
 					{m.brandPixels({
 						width: width,
 						height: Math.max(1, Math.round(width * studio.ratio))
@@ -160,179 +187,44 @@
 		</button>
 		<button
 			type="button"
-			class="main is-second"
+			class={SECOND_BUTTON}
 			aria-disabled={busy !== ''}
 			onclick={() => save('svg')}
 		>
 			<IconDownload class="size-5" aria-hidden="true" />
 			<span>
 				{busy === 'svg' ? m.brandRendering() : m.brandSvg()}
-				{#if studio.asset.text}<small>{m.brandEditable()}</small>{/if}
+				{#if studio.asset.text}<small class={[SMALL_TEXT, 'text-muted']}>{m.brandEditable()}</small
+					>{/if}
 			</span>
 		</button>
 	</div>
 
-	<div class="more">
+	<div class="mt-2 flex flex-wrap gap-x-[1.1rem] gap-y-[0.15rem]">
 		{#if canCopy}
-			<button type="button" onclick={copyPicture}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-lg text-sm font-bold text-accent hover:underline hover:underline-offset-[0.2em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+				onclick={copyPicture}
+			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.chCopyPicture()}
 			</button>
 		{/if}
 		{#if canShare}
-			<button type="button" onclick={share}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-lg text-sm font-bold text-accent hover:underline hover:underline-offset-[0.2em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+				onclick={share}
+			>
 				<IconShare class="size-4" aria-hidden="true" />{m.chShare()}
 			</button>
 		{/if}
-		<button type="button" onclick={() => copyText(link(), m.docsLinkCopied(), m.toastCopyFailed())}>
+		<button
+			type="button"
+			class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-lg text-sm font-bold text-accent hover:underline hover:underline-offset-[0.2em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+			onclick={() => copyText(link(), m.docsLinkCopied(), m.toastCopyFailed())}
+		>
 			<IconLink class="size-4" aria-hidden="true" />{m.brandCopyDraft()}
 		</button>
 	</div>
 </section>
-
-<style>
-	.sizes {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr);
-		gap: 0.2rem;
-		margin-top: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--bg);
-		padding: 0.2rem;
-	}
-	.sizes button {
-		min-height: 2.75rem;
-		border-radius: 999px;
-		font-size: 0.875rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.sizes button[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.own {
-		display: block;
-		margin-top: 0.7rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-	.own input {
-		display: block;
-		width: 100%;
-		min-height: 2.75rem;
-		margin-top: 0.3rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--bg);
-		padding-inline: 0.8rem;
-		font-size: 1rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.own input[aria-invalid='true'] {
-		border-color: var(--color-error);
-	}
-	.wrong {
-		margin-top: 0.35rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: color-mix(in srgb, var(--color-error) 70%, var(--ink));
-	}
-	.files {
-		display: grid;
-		gap: 0.6rem;
-		margin-top: 0.75rem;
-	}
-	.main {
-		display: flex;
-		width: 100%;
-		min-height: 3.4rem;
-		align-items: center;
-		gap: 0.8rem;
-		border: 1px solid var(--accent);
-		border-radius: 1rem;
-		background: var(--accent);
-		padding: 0.55rem 1.1rem;
-		text-align: left;
-		font-weight: 800;
-		line-height: 1.25;
-		color: var(--accent-ink);
-		transition:
-			transform 150ms ease,
-			border-color 150ms ease,
-			filter 150ms ease;
-	}
-	h2 + .main {
-		margin-top: 0.75rem;
-	}
-	.main:hover {
-		filter: brightness(1.06);
-	}
-	.main:active {
-		transform: scale(0.98);
-	}
-	.main small {
-		display: block;
-		font-size: 0.78rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-	}
-	.main.is-second {
-		border-color: var(--line);
-		background: var(--card);
-		color: var(--strong);
-	}
-	.main.is-second:hover {
-		border-color: var(--accent);
-		filter: none;
-	}
-	.main.is-second small {
-		color: var(--muted);
-	}
-	.main[aria-disabled='true'] {
-		cursor: progress;
-	}
-	.note {
-		margin-top: 0.5rem;
-		font-size: 0.8rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.more {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.15rem 1.1rem;
-		margin-top: 0.5rem;
-	}
-	.more button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border-radius: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.more button:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.sizes button:focus-visible,
-	.own input:focus-visible,
-	.main:focus-visible,
-	.more button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.main,
-		.sizes button {
-			transition: none;
-		}
-	}
-</style>

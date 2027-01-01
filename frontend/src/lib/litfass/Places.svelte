@@ -19,11 +19,11 @@
 <h2 class="sr-only">{m.litfassTabsPlacements()}</h2>
 {#if places?.length}
 	{#if earned}
-		<p class="earned">
+		<p class="earned flex min-h-11 items-center text-[0.9rem] text-muted">
 			{m.litfassEarned({ stars: new Intl.NumberFormat(localeState.value).format(earned) })}
 		</p>
 	{/if}
-	<ul>
+	<ul class="grid gap-4">
 		{#each places as place (place.id)}
 			<li>
 				<PlaceCard
@@ -42,73 +42,39 @@
 		retry={manager.places.load}
 	/>
 {:else if !places}
-	<ul aria-busy="true" aria-label={m.litfassLoading()}>
-		{#each [0, 1] as row (row)}<li class="ghost mn-skeleton"></li>{/each}
+	<ul aria-busy="true" aria-label={m.litfassLoading()} class="grid gap-4">
+		{#each [0, 1] as row (row)}<li
+				class="ghost h-60 animate-pulse rounded-[1.25rem] bg-page-2 motion-reduce:animate-none"
+			></li>{/each}
 	</ul>
 {/if}
 
 {#if places}
-	<section aria-labelledby="lf-register-title">
-		<h3 id="lf-register-title">
+	<section
+		aria-labelledby="lf-register-title"
+		class="mt-5 grid justify-items-start gap-[0.7rem] rounded-[1.25rem] border border-dashed border-line p-5"
+	>
+		<h3 id="lf-register-title" class="text-[1.1rem] font-extrabold text-strong">
 			{places.length ? m.litfassRegisterAnother() : m.litfassRegisterFirst()}
 		</h3>
-		<p>{m.litfassRegisterText()}</p>
-		<ol>
+		<p class="max-w-[44rem] text-[0.9rem] leading-normal">{m.litfassRegisterText()}</p>
+		<ol class="grid max-w-[44rem] list-inside list-decimal gap-1 text-[0.9rem] leading-normal">
 			<li>{m.litfassRegisterOpen()}</li>
-			<li>{m.litfassRegisterSend()} <code>/register</code></li>
+			<li>
+				{m.litfassRegisterSend()}
+				<code class="rounded-[0.4rem] bg-code px-[0.4rem] py-[0.1rem] [font-size:0.85em]"
+					>/register</code
+				>
+			</li>
 			<li>{m.litfassRegisterAnswer()}</li>
 		</ol>
-		<a class="mn-button is-main" href={BOT} target="_blank" rel="noreferrer">
+		<a
+			class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+			href={BOT}
+			target="_blank"
+			rel="noreferrer"
+		>
 			<IconExternalLink class="size-4" aria-hidden="true" />{m.litfassOpenBot()}
 		</a>
 	</section>
 {/if}
-
-<style>
-	.earned {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	ul {
-		display: grid;
-		gap: 1rem;
-	}
-	.ghost {
-		height: 15rem;
-		border-radius: 1.25rem;
-	}
-	section {
-		display: grid;
-		justify-items: start;
-		gap: 0.7rem;
-		margin-top: 1.25rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.25rem;
-		padding: 1.25rem;
-	}
-	h3 {
-		font-size: 1.1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	section p,
-	ol {
-		max-width: 44rem;
-		font-size: 0.9rem;
-		line-height: 1.5;
-	}
-	ol {
-		display: grid;
-		list-style: decimal inside;
-		gap: 0.25rem;
-	}
-	code {
-		border-radius: 0.4rem;
-		background: var(--code);
-		padding: 0.1rem 0.4rem;
-		font-size: 0.85em;
-	}
-</style>

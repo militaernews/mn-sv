@@ -67,18 +67,26 @@
 
 <PageHeader title={m.nmNavFavorites()} lead={m.nmFavoritesText()}>
 	{#if kept.length}
-		<button type="button" class="mn-pill is-small mt-4" onclick={copy}>
+		<button
+			type="button"
+			class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-4"
+			onclick={copy}
+		>
 			<IconCopy class="size-4" aria-hidden="true" />{m.nmFavCopy()}
 		</button>
 	{/if}
 </PageHeader>
 
 {#if favorites.failed || data.loadError}
-	<div class="notices">
+	<div class="mb-4 grid gap-3">
 		{#if favorites.failed}<Notice text={m.nmFavSaveFailed()} />{/if}
 		{#if data.loadError}
 			<Notice text={m.nmLoadError()}>
-				<button type="button" class="mn-pill is-small mt-2" onclick={() => refreshAll()}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-2"
+					onclick={() => refreshAll()}
+				>
 					{m.nmRetry()}
 				</button>
 			</Notice>
@@ -93,7 +101,7 @@
 			{#snippet none()}
 				<button
 					type="button"
-					class="mn-pill"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 					onclick={() => {
 						search = '';
 						region = '';
@@ -103,21 +111,29 @@
 			{/snippet}
 		</ChannelBrowser>
 	{:else}
-		<div class="empty">
+		<div>
 			<EmptyState
 				icon={IconHeart}
 				title={m.nmFavoritesEmptyTitle()}
 				text={m.nmFavoritesEmptyText()}
 			>
-				<a href="/newsmix" class="mn-pill is-main">{m.nmBrowseChannels()}</a>
+				<a
+					href="/newsmix"
+					class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					>{m.nmBrowseChannels()}</a
+				>
 			</EmptyState>
 		</div>
 	{/if}
 
 	{#if ideas.length}
-		<section class="ideas">
-			<h2>{related ? m.nmIdeasCited() : m.nmIdeasMost()}</h2>
-			<p class="lead">{related ? m.nmIdeasCitedText() : m.nmIdeasMostText()}</p>
+		<section class="mt-8">
+			<h2 class="text-[1.1rem] font-extrabold text-strong">
+				{related ? m.nmIdeasCited() : m.nmIdeasMost()}
+			</h2>
+			<p class="mt-[0.2rem] mb-3 max-w-2xl text-[0.9rem] text-muted [text-wrap:pretty]">
+				{related ? m.nmIdeasCitedText() : m.nmIdeasMostText()}
+			</p>
 			<ChannelRows
 				channels={ideas.map((idea) => idea.channel)}
 				sort={related ? 'relevance' : 'cited'}
@@ -126,33 +142,3 @@
 		</section>
 	{/if}
 {/if}
-
-<style>
-	.lead {
-		margin-top: 0.2rem;
-		max-width: 42rem;
-		font-size: 0.9rem;
-		text-wrap: pretty;
-		color: var(--muted);
-	}
-	.notices {
-		display: grid;
-		gap: 0.75rem;
-		margin-bottom: 1rem;
-	}
-	.empty :global(.mn-empty) {
-		justify-items: center;
-		text-align: center;
-	}
-	h2 {
-		font-size: 1.1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.ideas {
-		margin-top: 2rem;
-	}
-	.ideas .lead {
-		margin-bottom: 0.75rem;
-	}
-</style>

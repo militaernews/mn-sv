@@ -37,7 +37,7 @@
 <SeoHead title={m.nmNetworkTitle()} description={m.nmNetworkText()} path="/newsmix/network" />
 
 <PageHeader
-	class="network-head"
+	class="max-sm:mb-[0.6rem] max-sm:[&_p]:hidden max-sm:[&_a]:hidden"
 	title={m.nmNetworkTitle()}
 	lead={view.nodes.length
 		? m.nmNetworkIntro({
@@ -46,7 +46,10 @@
 			})
 		: undefined}
 >
-	<a class="mn-back" href="/docs/newsmix#{m.nmEngHowAnchor()}">
+	<a
+		class="mb-2.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-accent hover:underline"
+		href="/docs/newsmix#{m.nmEngHowAnchor()}"
+	>
 		<IconInfo class="size-4" aria-hidden="true" />
 		{m.nmEngHow()}
 	</a>
@@ -54,7 +57,12 @@
 
 {#if data.loadError}
 	<Notice text={m.nmLoadError()}>
-		<button type="button" class="mn-pill is-main is-small mt-2" disabled={trying} onclick={retry}>
+		<button
+			type="button"
+			class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-2"
+			disabled={trying}
+			onclick={retry}
+		>
 			{m.nmRetry()}
 		</button>
 	</Notice>
@@ -63,26 +71,12 @@
 		<NetworkExplorer {net} member={data.member} />
 	{/key}
 {:else}
-	<div class="empty">
+	<div>
 		<EmptyState title={m.nmNetworkEmpty()}>
-			<a class="mn-pill is-main" href="/newsmix">{m.nmNetworkToList()}</a>
+			<a
+				class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+				href="/newsmix">{m.nmNetworkToList()}</a
+			>
 		</EmptyState>
 	</div>
 {/if}
-
-<style>
-	.empty :global(.mn-empty) {
-		justify-items: center;
-		text-align: center;
-	}
-	/* On a phone every line above the map costs map. */
-	@media (width < 40rem) {
-		:global(.network-head) {
-			margin-bottom: 0.6rem;
-		}
-		:global(.network-head .mn-page-lead),
-		:global(.network-head a) {
-			display: none;
-		}
-	}
-</style>

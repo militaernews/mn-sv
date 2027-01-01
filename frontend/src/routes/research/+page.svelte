@@ -79,35 +79,49 @@
 </script>
 
 {#snippet marked(text: string)}
-	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark class="mn-mark">{part.text}</mark
+	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark
+				class="rounded-[0.3em] bg-accent/25 px-[0.12em] text-inherit">{part.text}</mark
 			>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#snippet uses(title: string, note: string, list: readonly Use[], tool: string, href: string)}
 	<div class="min-w-0">
-		<h3 class="text-base font-extrabold text-[var(--strong)]">{title}</h3>
-		<p class="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{note}</p>
-		<ul class="uses">
+		<h3 class="text-base font-extrabold text-strong">{title}</h3>
+		<p class="mt-1.5 text-sm leading-relaxed text-muted">{note}</p>
+		<ul class="mt-[0.9rem]">
 			{#each list as use (use.id)}
 				{const finding = $derived(sourceOf(use))}
-				<li>
-					<details>
-						<summary>
+				<li class="border-t border-line last:border-b">
+					<details class="group">
+						<summary
+							class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 leading-[1.35] font-bold text-strong hover:text-accent [&::-webkit-details-marker]:hidden"
+						>
 							{use.name()}
-							<IconChevronDown class="size-4 shrink-0" aria-hidden="true" />
+							<IconChevronDown
+								class="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+								aria-hidden="true"
+							/>
 						</summary>
-						<p>{use.text()}</p>
+						<p class="text-[0.9rem] leading-[1.6] text-ink">{use.text()}</p>
 						{#if finding}
-							<a href={findingHref(finding)}>
-								<span>{m.researchUseFinding()}</span>
-								<span lang="en">{finding.title}</span>
+							<a
+								href={findingHref(finding)}
+								class="group mt-3 mb-4 block rounded-[0.9rem] bg-page-2 px-[0.95rem] py-[0.7rem] text-sm"
+							>
+								<span class="block text-muted">{m.researchUseFinding()}</span>
+								<span lang="en" class="block font-bold text-strong group-hover:text-accent"
+									>{finding.title}</span
+								>
 							</a>
 						{/if}
 					</details>
 				</li>
 			{/each}
 		</ul>
-		<a class="onward" {href}>
+		<a
+			class="mt-2 inline-flex min-h-11 items-center gap-[0.4rem] text-sm font-bold text-accent hover:underline"
+			{href}
+		>
 			{viewer.can('apps') ? m.researchOpenTool({ name: tool }) : m.litfassReadGuide()}
 			<IconArrowRight class="size-4" aria-hidden="true" />
 		</a>
@@ -140,20 +154,29 @@
 				/>
 			</div>
 			{#if locale !== 'en'}
-				<p class="mt-3 text-sm text-[var(--muted)]">{m.researchEnglishOnly()}</p>
+				<p class="mt-3 text-sm text-muted">{m.researchEnglishOnly()}</p>
 			{/if}
 		</PageHeader>
 
 		{#if query}
 			<section aria-label={m.researchSearch()}>
 				{#if hits.length}
-					<ol class="hits">
+					<ol class="[&>li:last-child>a]:border-b [&>li:last-child>a]:border-line">
 						{#each shown as hit (findingHref(hit))}
 							<li animate:flip={glide()}>
-								<a href={findingHref(hit)} lang="en">
-									<span class="from">{hit.paper.title}</span>
-									<strong>{@render marked(hit.title)}</strong>
-									<span class="part">{@render marked(excerpt(hit, query))}</span>
+								<a
+									href={findingHref(hit)}
+									lang="en"
+									class="group block border-t border-line px-1 py-[0.95rem]"
+								>
+									<span class="block text-[0.8rem] text-muted">{hit.paper.title}</span>
+									<strong
+										class="mt-[0.15rem] block text-[1.05rem] leading-[1.35] font-extrabold text-strong group-hover:text-accent"
+										>{@render marked(hit.title)}</strong
+									>
+									<span class="mt-1 block max-w-[48rem] text-[0.9rem] leading-[1.55] text-ink"
+										>{@render marked(excerpt(hit, query))}</span
+									>
 								</a>
 							</li>
 						{/each}
@@ -161,7 +184,7 @@
 					{#if hits.length > FEW}
 						<button
 							type="button"
-							class="more"
+							class="mt-4 min-h-11 rounded-full border border-line bg-card px-[1.1rem] text-sm font-bold text-strong hover:border-accent"
 							aria-expanded={unfolded === query}
 							onclick={() => (unfolded = unfolded === query ? undefined : query)}
 						>
@@ -176,7 +199,9 @@
 
 		<!-- Hidden, not removed: an estimate and the counted figures outlast a search. -->
 		<div hidden={query !== ''}>
-			<div class="opening">
+			<div
+				class="grid gap-5 min-[60rem]:grid-cols-[22rem_minmax(0,1fr)] min-[60rem]:items-start min-[60rem]:gap-6 min-[60rem]:[&>form]:sticky min-[60rem]:[&>form]:top-[calc(var(--site-header)_+_1rem)]"
+			>
 				<EstimateCard {locale} />
 
 				<section aria-labelledby="research-papers" class="min-w-0">
@@ -186,17 +211,36 @@
 							{const total = $derived(findingsOf(paper.slug).length)}
 							{const done = $derived(paperProgress.of(paper.slug).length)}
 							<li>
-								<a class="paper" href="/research/{paper.slug}">
-									<strong lang="en">{paper.title}</strong>
-									<span class="about" lang="en">{paper.summary}</span>
-									<span class="facts">
+								<a
+									class="group block rounded-[1.25rem] border border-line bg-card px-5 py-[1.1rem] transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+									href="/research/{paper.slug}"
+								>
+									<strong
+										lang="en"
+										class="block text-[1.1rem] leading-[1.3] font-extrabold tracking-[-0.01em] text-strong group-hover:text-accent"
+										>{paper.title}</strong
+									>
+									<span class="mt-[0.35rem] block text-sm leading-[1.55] text-muted" lang="en"
+										>{paper.summary}</span
+									>
+									<span
+										class="mt-[0.6rem] flex flex-wrap items-center gap-x-[0.9rem] gap-y-[0.2rem] text-[0.8rem] font-semibold text-ink tabular-nums"
+									>
 										<span lang="en">{paper.date}</span>
 										<span>{m.researchPaperMeta({ pages: paper.pages, findings: total })}</span>
 									</span>
 									{#if done}
-										<span class="way">
-											<span class="rail" aria-hidden="true">
-												<span style:transform="scaleX({done / total})"></span>
+										<span
+											class="mt-[0.6rem] flex flex-wrap items-center gap-x-[0.9rem] gap-y-[0.2rem] text-[0.8rem] font-semibold text-ink tabular-nums"
+										>
+											<span
+												class="h-[0.3rem] w-24 overflow-hidden rounded-full bg-line"
+												aria-hidden="true"
+											>
+												<span
+													class="block h-full origin-left rounded-full bg-accent transition-transform duration-[250ms] ease-out motion-reduce:transition-none"
+													style:transform="scaleX({done / total})"
+												></span>
 											</span>
 											{m.researchReadCount({ done, total })}
 										</span>
@@ -208,25 +252,42 @@
 				</section>
 			</div>
 
-			<section aria-labelledby="research-corpus" class="chapter" {@attach revealing({ y: 14 })}>
-				<h2 id="research-corpus" class="heading">{m.researchCorpus()}</h2>
+			<section aria-labelledby="research-corpus" class="mt-14" {@attach revealing({ y: 14 })}>
+				<h2
+					id="research-corpus"
+					class="scroll-mt-[calc(var(--site-header)_+_1.5rem)] text-[1.35rem] font-extrabold tracking-[-0.015em] text-strong"
+				>
+					{m.researchCorpus()}
+				</h2>
 				<div class="mt-4">
 					<CorpusFigures {media} mediaAt={data.at} {locale} />
 				</div>
 			</section>
 
-			<section aria-labelledby="research-languages" class="chapter" {@attach revealing({ y: 14 })}>
-				<h2 id="research-languages" class="heading">{m.researchComposition()}</h2>
-				<p class="lead">{m.researchCompositionNote()}</p>
+			<section aria-labelledby="research-languages" class="mt-14" {@attach revealing({ y: 14 })}>
+				<h2
+					id="research-languages"
+					class="scroll-mt-[calc(var(--site-header)_+_1.5rem)] text-[1.35rem] font-extrabold tracking-[-0.015em] text-strong"
+				>
+					{m.researchComposition()}
+				</h2>
+				<p class="mt-[0.35rem] max-w-[44rem] text-[0.9rem] leading-[1.6] text-muted">
+					{m.researchCompositionNote()}
+				</p>
 				<div class="mt-4">
 					<Composition languages={data.languages} regions={data.regions} at={data.at} {locale} />
 				</div>
 			</section>
 
-			<section aria-labelledby="research-uses" class="chapter" {@attach revealing({ y: 14 })}>
-				<h2 id="research-uses" class="heading">{m.researchUses()}</h2>
+			<section aria-labelledby="research-uses" class="mt-14" {@attach revealing({ y: 14 })}>
+				<h2
+					id="research-uses"
+					class="scroll-mt-[calc(var(--site-header)_+_1.5rem)] text-[1.35rem] font-extrabold tracking-[-0.015em] text-strong"
+				>
+					{m.researchUses()}
+				</h2>
 				<div class="mt-4 grid gap-x-10 gap-y-8 md:grid-cols-2">
-					<div id="research-text" class="anchor">
+					<div id="research-text" class="scroll-mt-[calc(var(--site-header)_+_1.5rem)]">
 						{@render uses(
 							m.researchUsesText(),
 							m.researchUsesTextNote(),
@@ -235,7 +296,7 @@
 							viewer.can('apps') ? '/newsmix' : '/docs/newsmix'
 						)}
 					</div>
-					<div id="research-media" class="anchor">
+					<div id="research-media" class="scroll-mt-[calc(var(--site-header)_+_1.5rem)]">
 						{@render uses(
 							m.researchUsesMedia(),
 							m.researchUsesMediaNote(),
@@ -247,40 +308,56 @@
 				</div>
 			</section>
 
-			<section aria-labelledby="research-stack" class="chapter" {@attach revealing({ y: 14 })}>
-				<h2 id="research-stack" class="heading">{m.researchLayers()}</h2>
-				<p class="lead">{m.researchLayersNote()}</p>
-				<ol class="layers">
-					<li>
-						<div>
-							<h3>Newsmix</h3>
-							<p>{m.researchLayerNewsmix()}</p>
+			<section aria-labelledby="research-stack" class="mt-14" {@attach revealing({ y: 14 })}>
+				<h2
+					id="research-stack"
+					class="scroll-mt-[calc(var(--site-header)_+_1.5rem)] text-[1.35rem] font-extrabold tracking-[-0.015em] text-strong"
+				>
+					{m.researchLayers()}
+				</h2>
+				<p class="mt-[0.35rem] max-w-[44rem] text-[0.9rem] leading-[1.6] text-muted">
+					{m.researchLayersNote()}
+				</p>
+				<ol class="mt-5 grid gap-9 min-[60rem]:grid-cols-3 min-[60rem]:gap-10">
+					<li class="relative grid gap-3 min-[60rem]:content-center">
+						<div class="rounded-2xl border border-line bg-card px-[1.1rem] py-[0.95rem]">
+							<h3 class="text-[0.95rem] font-extrabold text-strong">Newsmix</h3>
+							<p class="mt-1 text-[0.85rem] leading-[1.55] text-muted">
+								{m.researchLayerNewsmix()}
+							</p>
 						</div>
-						<div>
-							<h3>Viz</h3>
-							<p>{m.researchLayerViz()}</p>
+						<div class="rounded-2xl border border-line bg-card px-[1.1rem] py-[0.95rem]">
+							<h3 class="text-[0.95rem] font-extrabold text-strong">Viz</h3>
+							<p class="mt-1 text-[0.85rem] leading-[1.55] text-muted">{m.researchLayerViz()}</p>
 						</div>
 					</li>
-					<li>
-						<div>
-							<h3>mn-rag</h3>
-							<p>{m.researchLayerRag()}</p>
+					<li
+						class="relative grid gap-3 min-[60rem]:content-center before:absolute before:-top-[1.6rem] before:left-[1.6rem] before:size-[0.6rem] before:rotate-45 before:border-r-2 before:border-b-2 before:border-solid before:border-accent before:content-[''] min-[60rem]:before:top-[calc(50%_-_0.3rem)] min-[60rem]:before:-left-[1.7rem] min-[60rem]:before:-rotate-45"
+					>
+						<div class="rounded-2xl border border-line bg-card px-[1.1rem] py-[0.95rem]">
+							<h3 class="text-[0.95rem] font-extrabold text-strong">mn-rag</h3>
+							<p class="mt-1 text-[0.85rem] leading-[1.55] text-muted">{m.researchLayerRag()}</p>
 						</div>
 					</li>
-					<li id="research-chats" class="anchor">
-						<div>
-							<h3>{m.researchLayerChatsName()}</h3>
-							<p>{m.researchLayerChats()}</p>
+					<li
+						id="research-chats"
+						class="relative grid scroll-mt-[calc(var(--site-header)_+_1.5rem)] gap-3 min-[60rem]:content-center before:absolute before:-top-[1.6rem] before:left-[1.6rem] before:size-[0.6rem] before:rotate-45 before:border-r-2 before:border-b-2 before:border-solid before:border-accent before:content-[''] min-[60rem]:before:top-[calc(50%_-_0.3rem)] min-[60rem]:before:-left-[1.7rem] min-[60rem]:before:-rotate-45"
+					>
+						<div class="rounded-2xl border border-line bg-card px-[1.1rem] py-[0.95rem]">
+							<h3 class="text-[0.95rem] font-extrabold text-strong">
+								{m.researchLayerChatsName()}
+							</h3>
+							<p class="mt-1 text-[0.85rem] leading-[1.55] text-muted">{m.researchLayerChats()}</p>
 						</div>
 					</li>
 				</ol>
 				<ul class="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
 					{#each [{ name: 'ptb-llm-chat', kind: m.researchBot(), text: m.researchBotText() }, { name: 'tg-llm-chat', kind: m.researchUserbot(), text: m.researchUserbotText() }] as bot (bot.name)}
-						<li class="text-sm leading-relaxed text-[var(--muted)]">
-							<h3 class="text-base font-extrabold text-[var(--strong)]">{bot.kind}</h3>
+						<li class="text-sm leading-relaxed text-muted">
+							<h3 class="text-base font-extrabold text-strong">{bot.kind}</h3>
 							<p class="mt-1">{bot.text}</p>
 							<a
-								class="onward"
+								class="mt-2 inline-flex min-h-11 items-center gap-[0.4rem] text-sm font-bold text-accent hover:underline"
 								href="https://github.com/militaernews/{bot.name}"
 								target="_blank"
 								rel="noopener noreferrer"
@@ -293,9 +370,14 @@
 				</ul>
 			</section>
 
-			<section aria-labelledby="research-use" class="chapter" {@attach revealing({ y: 14 })}>
-				<h2 id="research-use" class="heading">{m.researchUse()}</h2>
-				<div class="mt-3 max-w-3xl space-y-3 leading-relaxed text-[var(--ink)]">
+			<section aria-labelledby="research-use" class="mt-14" {@attach revealing({ y: 14 })}>
+				<h2
+					id="research-use"
+					class="scroll-mt-[calc(var(--site-header)_+_1.5rem)] text-[1.35rem] font-extrabold tracking-[-0.015em] text-strong"
+				>
+					{m.researchUse()}
+				</h2>
+				<div class="mt-3 max-w-3xl space-y-3 leading-relaxed text-ink">
 					<p>{m.researchUseText()}</p>
 					<p>{m.researchUseCheck()}</p>
 				</div>
@@ -303,289 +385,3 @@
 		</div>
 	</PageShell>
 {/key}
-
-<style>
-	.heading {
-		scroll-margin-top: calc(var(--site-header) + 1.5rem);
-		font-size: 1.35rem;
-		font-weight: 800;
-		letter-spacing: -0.015em;
-		color: var(--strong);
-	}
-	.anchor {
-		scroll-margin-top: calc(var(--site-header) + 1.5rem);
-	}
-	.lead {
-		margin-top: 0.35rem;
-		max-width: 44rem;
-		font-size: 0.9rem;
-		line-height: 1.6;
-		color: var(--muted);
-	}
-	.chapter {
-		margin-top: 3.5rem;
-	}
-
-	/* The question beside the papers that answer it. */
-	.opening {
-		display: grid;
-		gap: 1.25rem;
-	}
-	.paper {
-		display: block;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.1rem 1.25rem;
-		transition:
-			border-color 180ms ease,
-			transform 180ms ease;
-	}
-	.paper:hover {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-		transform: translateY(-2px);
-	}
-	.paper:active {
-		transform: scale(0.99);
-	}
-	.paper strong {
-		display: block;
-		font-size: 1.1rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.paper:hover strong {
-		color: var(--accent);
-	}
-	.about {
-		display: block;
-		margin-top: 0.35rem;
-		font-size: 0.875rem;
-		line-height: 1.55;
-		color: var(--muted);
-	}
-	.facts,
-	.way {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.2rem 0.9rem;
-		margin-top: 0.6rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--ink);
-		font-variant-numeric: tabular-nums;
-	}
-	.rail {
-		width: 6rem;
-		height: 0.3rem;
-		overflow: hidden;
-		border-radius: 999px;
-		background: var(--line);
-	}
-	.rail > span {
-		display: block;
-		height: 100%;
-		border-radius: 999px;
-		background: var(--accent);
-		transform-origin: 0 50%;
-		transition: transform 250ms ease-out;
-	}
-	@media (min-width: 60rem) {
-		.opening {
-			grid-template-columns: 22rem minmax(0, 1fr);
-			align-items: start;
-			gap: 1.5rem;
-		}
-		.opening > :global(form) {
-			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-		}
-	}
-
-	.hits a {
-		display: block;
-		border-top: 1px solid var(--line);
-		padding: 0.95rem 0.25rem;
-	}
-	.hits li:last-child a {
-		border-bottom: 1px solid var(--line);
-	}
-	.hits .from {
-		display: block;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.hits strong {
-		display: block;
-		margin-top: 0.15rem;
-		font-size: 1.05rem;
-		font-weight: 800;
-		line-height: 1.35;
-		color: var(--strong);
-	}
-	.hits a:hover strong {
-		color: var(--accent);
-	}
-	.hits .part {
-		display: block;
-		margin-top: 0.25rem;
-		max-width: 48rem;
-		font-size: 0.9rem;
-		line-height: 1.55;
-		color: var(--ink);
-	}
-	.more {
-		margin-top: 1rem;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1.1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.more:hover {
-		border-color: var(--accent);
-	}
-
-	.uses {
-		margin-top: 0.9rem;
-	}
-	.uses li {
-		border-top: 1px solid var(--line);
-	}
-	.uses li:last-child {
-		border-bottom: 1px solid var(--line);
-	}
-	.uses summary {
-		display: flex;
-		min-height: 3rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding-block: 0.5rem;
-		font-weight: 700;
-		line-height: 1.35;
-		color: var(--strong);
-		cursor: pointer;
-		list-style: none;
-	}
-	.uses summary::-webkit-details-marker {
-		display: none;
-	}
-	.uses summary:hover {
-		color: var(--accent);
-	}
-	.uses summary :global(svg) {
-		transition: transform 200ms ease;
-	}
-	.uses details[open] summary :global(svg) {
-		transform: rotate(180deg);
-	}
-	.uses details p {
-		font-size: 0.9rem;
-		line-height: 1.6;
-		color: var(--ink);
-	}
-	.uses details a {
-		display: block;
-		margin-block: 0.75rem 1rem;
-		border-radius: 0.9rem;
-		background: var(--bg-2);
-		padding: 0.7rem 0.95rem;
-		font-size: 0.875rem;
-	}
-	.uses details a span {
-		display: block;
-		color: var(--muted);
-	}
-	.uses details a span + span {
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.uses details a:hover span + span {
-		color: var(--accent);
-	}
-	.onward {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.onward:hover {
-		text-decoration: underline;
-	}
-
-	/* Two collectors, one index, two ways to ask: the arrows show which way things go. */
-	.layers {
-		display: grid;
-		gap: 2.25rem;
-		margin-top: 1.25rem;
-	}
-	.layers li {
-		position: relative;
-		display: grid;
-		gap: 0.75rem;
-	}
-	.layers li > div {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.95rem 1.1rem;
-	}
-	.layers li + li::before {
-		content: '';
-		position: absolute;
-		top: -1.6rem;
-		left: 1.6rem;
-		width: 0.6rem;
-		height: 0.6rem;
-		border: solid var(--accent);
-		border-width: 0 2px 2px 0;
-		transform: rotate(45deg);
-	}
-	.layers h3 {
-		font-size: 0.95rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.layers p {
-		margin-top: 0.25rem;
-		font-size: 0.85rem;
-		line-height: 1.55;
-		color: var(--muted);
-	}
-	@media (min-width: 60rem) {
-		.layers {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 2.5rem;
-		}
-		.layers li {
-			align-content: center;
-		}
-		.layers li + li::before {
-			top: calc(50% - 0.3rem);
-			left: -1.7rem;
-			transform: rotate(-45deg);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.paper,
-		.rail > span,
-		.uses summary :global(svg) {
-			transition: none;
-		}
-		.paper:hover,
-		.paper:active {
-			transform: none;
-		}
-	}
-</style>

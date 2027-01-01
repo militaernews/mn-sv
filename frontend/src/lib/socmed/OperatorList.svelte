@@ -6,38 +6,16 @@
 	let { ids }: { ids: readonly OperatorId[] } = $props();
 </script>
 
-<dl>
+<dl class="grid gap-[0.4rem] text-[0.85rem] leading-[1.45]">
 	{#each ids as id (id)}
-		<div>
-			<dt><code translate="no">{OPERATOR[id].form}</code></dt>
-			<dd>{OPERATOR[id].says()}</dd>
+		<div class="grid grid-cols-[5.6rem_minmax(0,1fr)] items-baseline gap-[0.6rem]">
+			<dt>
+				<code
+					class="rounded-[0.35rem] bg-accent-soft px-[0.4rem] py-[0.1rem] text-[0.78rem] font-bold whitespace-nowrap text-accent"
+					translate="no">{OPERATOR[id].form}</code
+				>
+			</dt>
+			<dd class="text-ink">{OPERATOR[id].says()}</dd>
 		</div>
 	{/each}
 </dl>
-
-<style>
-	dl {
-		display: grid;
-		gap: 0.4rem;
-		font-size: 0.85rem;
-		line-height: 1.45;
-	}
-	div {
-		display: grid;
-		grid-template-columns: 5.6rem minmax(0, 1fr);
-		align-items: baseline;
-		gap: 0.6rem;
-	}
-	code {
-		border-radius: 0.35rem;
-		background: var(--accent-soft);
-		padding: 0.1rem 0.4rem;
-		font-size: 0.78rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--accent);
-	}
-	dd {
-		color: var(--ink);
-	}
-</style>

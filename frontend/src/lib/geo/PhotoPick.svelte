@@ -56,11 +56,14 @@
 <svelte:window {onpaste} />
 
 {#if photo.image}
-	<div class="chosen">
-		<img src={photo.url} alt="" />
-		<span>{photo.name}</span>
+	<div
+		class="chosen flex items-center gap-[0.7rem] overflow-hidden rounded-[0.9rem] border border-line"
+	>
+		<img class="h-[3.2rem] w-[4.4rem] object-cover" src={photo.url} alt="" />
+		<span class="flex-1 truncate text-[0.82rem]">{photo.name}</span>
 		<button
 			type="button"
+			class="grid size-11 flex-none place-items-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-3px]"
 			aria-label={m.geoPhotoRemove()}
 			title={m.geoPhotoRemove()}
 			onclick={() => photo.close()}
@@ -69,9 +72,10 @@
 		</button>
 	</div>
 {:else if video}
-	<div class="video">
+	<div class="video grid gap-2">
 		<!-- svelte-ignore a11y_media_has_caption -->
 		<video
+			class="max-h-56 w-full rounded-[0.8rem] bg-[#0a1424]"
 			bind:this={player}
 			src={video}
 			preload="auto"
@@ -86,7 +90,7 @@
 				toasts.show(m.geoPhotoBad(), { tone: 'error' });
 			}}
 		></video>
-		<label>
+		<label class="flex items-center gap-[0.6rem]">
 			<input
 				type="range"
 				class="range range-xs"
@@ -97,16 +101,21 @@
 				aria-label={m.geoFramePosition()}
 				oninput={() => player && (player.currentTime = position)}
 			/>
-			<span>{stamp(position)} / {stamp(length)}</span>
+			<span class="text-[0.76rem] whitespace-nowrap tabular-nums"
+				>{stamp(position)} / {stamp(length)}</span
+			>
 		</label>
-		<div>
+		<div class="flex items-center gap-[0.6rem]">
 			<button type="button" class="ghost main" onclick={useFrame}>{m.geoFrameUse()}</button>
 			<button type="button" class="ghost" onclick={forget}>{m.geoCancel()}</button>
 		</div>
 	</div>
 {:else}
 	<label
-		class={['pick', over && 'over']}
+		class={[
+			'pick grid cursor-pointer justify-items-center gap-1 rounded-2xl border-[1.5px] border-dashed px-4 py-[1.1rem] text-center transition-[background-color,border-color] duration-150 ease-[ease] hover:border-accent hover:bg-accent-soft focus-within:border-accent focus-within:bg-accent-soft',
+			over ? 'over border-accent bg-accent-soft' : 'border-line'
+		]}
 		ondragover={(event) => {
 			event.preventDefault();
 			over = true;
@@ -119,9 +128,9 @@
 			void take(event.dataTransfer?.files[0]);
 		}}
 	>
-		<IconPicture aria-hidden="true" />
-		<strong>{m.geoPhotoPick()}</strong>
-		<small>{m.geoPhotoPrivate()}</small>
+		<IconPicture class="size-[1.6rem] text-accent" aria-hidden="true" />
+		<strong class="text-[0.88rem]">{m.geoPhotoPick()}</strong>
+		<small class="text-balance text-[0.76rem] text-muted">{m.geoPhotoPrivate()}</small>
 		<input
 			type="file"
 			class="sr-only"
@@ -133,88 +142,3 @@
 		/>
 	</label>
 {/if}
-
-<style>
-	.pick {
-		display: grid;
-		justify-items: center;
-		gap: 0.25rem;
-		padding: 1.1rem 1rem;
-		border: 1.5px dashed var(--line);
-		border-radius: 1rem;
-		text-align: center;
-		cursor: pointer;
-		transition:
-			background-color 150ms,
-			border-color 150ms;
-	}
-	.pick:is(:hover, .over, :focus-within) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.pick :global(svg) {
-		width: 1.6rem;
-		height: 1.6rem;
-		color: var(--accent);
-	}
-	strong {
-		font-size: 0.88rem;
-	}
-	small {
-		color: var(--muted);
-		font-size: 0.76rem;
-		text-wrap: balance;
-	}
-	.chosen {
-		display: flex;
-		align-items: center;
-		gap: 0.7rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		overflow: hidden;
-	}
-	.chosen img {
-		width: 4.4rem;
-		height: 3.2rem;
-		object-fit: cover;
-	}
-	.chosen span {
-		overflow: hidden;
-		flex: 1;
-		font-size: 0.82rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.chosen button {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-	}
-	.chosen button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -3px;
-	}
-	.video {
-		display: grid;
-		gap: 0.5rem;
-	}
-	video {
-		width: 100%;
-		max-height: 14rem;
-		border-radius: 0.8rem;
-		background: #0a1424;
-	}
-	.video label,
-	.video div {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	.video label span {
-		font-size: 0.76rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-</style>

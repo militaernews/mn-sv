@@ -37,21 +37,30 @@
 	});
 </script>
 
-<ol bind:this={list} class="toc">
+<ol bind:this={list} class="relative border-l-2 border-line text-sm leading-[1.35]">
 	{#if marker}
 		<li
-			class="marker"
+			class="absolute top-0 -left-0.5 w-0.5 rounded-[2px] bg-accent transition-[transform,height] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
 			role="presentation"
 			style:height="{marker.height}px"
 			style:transform="translateY({marker.top}px)"
 		></li>
 	{/if}
 	{#each toc as entry, i (entry.id)}
+		{const current = $derived(entry.id === active)}
 		<li>
 			<a
 				href="#{entry.id}"
-				class={[entry.depth === 3 && 'is-sub', i < here && 'is-past']}
-				aria-current={entry.id === active ? 'location' : undefined}
+				class={[
+					'block pr-2 py-[0.34rem] transition-colors duration-150 motion-reduce:transition-none [@media(any-pointer:coarse)]:flex [@media(any-pointer:coarse)]:min-h-11 [@media(any-pointer:coarse)]:items-center',
+					entry.depth === 3 ? 'pl-[1.7rem]' : 'pl-[0.85rem]',
+					current
+						? 'font-bold text-strong'
+						: i < here
+							? 'text-[color-mix(in_srgb,var(--strong)_72%,var(--muted))] hover:text-accent'
+							: 'text-muted hover:text-accent'
+				]}
+				aria-current={current ? 'location' : undefined}
 				onclick={onpick}
 			>
 				{entry.text}
@@ -59,55 +68,3 @@
 		</li>
 	{/each}
 </ol>
-
-<style>
-	.toc {
-		position: relative;
-		border-left: 2px solid var(--line);
-		font-size: 0.875rem;
-		line-height: 1.35;
-	}
-	.marker {
-		position: absolute;
-		top: 0;
-		left: -2px;
-		width: 2px;
-		border-radius: 2px;
-		background: var(--accent);
-		transition:
-			transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-			height 220ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	a {
-		display: block;
-		padding: 0.34rem 0.5rem 0.34rem 0.85rem;
-		color: var(--muted);
-		transition: color 150ms ease;
-	}
-	a.is-sub {
-		padding-left: 1.7rem;
-	}
-	a.is-past {
-		color: color-mix(in srgb, var(--strong) 72%, var(--muted));
-	}
-	a:hover {
-		color: var(--accent);
-	}
-	a[aria-current] {
-		font-weight: 700;
-		color: var(--strong);
-	}
-	@media (any-pointer: coarse) {
-		a {
-			display: flex;
-			min-height: 2.75rem;
-			align-items: center;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.marker,
-		a {
-			transition: none;
-		}
-	}
-</style>

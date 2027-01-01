@@ -50,35 +50,48 @@
 	});
 </script>
 
-<div class="bar" bind:this={bar}>
+<div
+	class="sticky top-[calc(var(--site-header)_+_0.5rem)] z-20 mt-6 overflow-hidden rounded-[0.9rem] border border-line bg-glass backdrop-blur-[14px]"
+	bind:this={bar}
+>
 	<button
 		type="button"
+		class="flex min-h-[2.875rem] w-full items-center gap-[0.6rem] px-[0.9rem] text-left text-sm font-bold text-strong focus-visible:rounded-[0.9rem] focus-visible:outline-offset-[-3px]"
 		popovertarget="doc-contents"
 		aria-controls="doc-contents"
 		aria-expanded={open}
 	>
-		<IconListTree class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-		<span class="now">
+		<IconListTree class="size-4 shrink-0 text-accent" aria-hidden="true" />
+		<span class="min-w-0 flex-1">
 			{#key started ? section : ''}
-				<span class="name">{started && section ? section : m.docsOnThisPage()}</span>
+				<span
+					class="block overflow-hidden text-ellipsis whitespace-nowrap motion-safe:animate-[name-in_200ms_ease-out]"
+					>{started && section ? section : m.docsOnThisPage()}</span
+				>
 			{/key}
 		</span>
 		{#if started}
-			<span class="percent" aria-hidden="true">{Math.round(progress * 100)}%</span>
+			<span class="text-xs text-muted tabular-nums" aria-hidden="true"
+				>{Math.round(progress * 100)}%</span
+			>
 		{/if}
 		<IconChevronDown
 			class={['size-4 shrink-0 transition-transform', open && 'rotate-180']}
 			aria-hidden="true"
 		/>
 	</button>
-	<span class="line" style:transform="scaleX({progress})" aria-hidden="true"></span>
+	<span
+		class="absolute right-0 bottom-0 left-0 h-0.5 origin-left bg-accent"
+		style:transform="scaleX({progress})"
+		aria-hidden="true"
+	></span>
 </div>
 
 <nav
 	bind:this={panel}
 	id="doc-contents"
 	popover
-	class="panel"
+	class="fixed inset-auto m-0 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-card p-4 text-ink shadow-[0_18px_50px_rgb(0_0_0_/_0.28)] motion-safe:opacity-0 motion-safe:[transform:translateY(-6px)] motion-safe:[transition:opacity_160ms_ease-out,transform_160ms_ease-out,overlay_160ms_allow-discrete,display_160ms_allow-discrete] [&:popover-open]:opacity-100 [&:popover-open]:[transform:none] motion-safe:starting:[&:popover-open]:opacity-0 motion-safe:starting:[&:popover-open]:[transform:translateY(-6px)] [@media(any-pointer:coarse)]:[&_a]:py-[0.65rem]"
 	aria-label={m.docsOnThisPage()}
 	style={place}
 	onbeforetoggle={beforeToggle}
@@ -88,99 +101,7 @@
 </nav>
 
 <style>
-	.bar {
-		position: sticky;
-		top: calc(var(--site-header) + 0.5rem);
-		z-index: 20;
-		margin-top: 1.5rem;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--bg-glass);
-		backdrop-filter: blur(14px);
-	}
-	button {
-		display: flex;
-		width: 100%;
-		min-height: 2.875rem;
-		align-items: center;
-		gap: 0.6rem;
-		padding-inline: 0.9rem;
-		text-align: left;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	button:focus-visible {
-		outline-offset: -3px;
-		border-radius: 0.9rem;
-	}
-	.now {
-		min-width: 0;
-		flex: 1;
-	}
-	.name {
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.percent {
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.line {
-		position: absolute;
-		inset: auto 0 0;
-		height: 2px;
-		background: var(--accent);
-		transform-origin: 0 50%;
-	}
-	.panel {
-		position: fixed;
-		inset: auto;
-		margin: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1rem;
-		color: var(--ink);
-		box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
-	}
-	@media (any-pointer: coarse) {
-		/* Fingers need more room than the wide screen's column. */
-		.panel :global(a) {
-			padding-block: 0.65rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.name {
-			animation: name-in 200ms ease-out;
-		}
-		.panel {
-			opacity: 0;
-			transform: translateY(-6px);
-			transition:
-				opacity 160ms ease-out,
-				transform 160ms ease-out,
-				overlay 160ms allow-discrete,
-				display 160ms allow-discrete;
-		}
-		.panel:popover-open {
-			opacity: 1;
-			transform: none;
-		}
-		@starting-style {
-			.panel:popover-open {
-				opacity: 0;
-				transform: translateY(-6px);
-			}
-		}
-	}
-	@keyframes name-in {
+	@keyframes -global-name-in {
 		from {
 			opacity: 0;
 			transform: translateY(5px);

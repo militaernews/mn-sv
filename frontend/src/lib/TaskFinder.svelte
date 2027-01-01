@@ -60,12 +60,25 @@
 		recentTools.add(task.project.id);
 		void openHref(task.href);
 	}
+
+	const taskBase =
+		'inline-flex min-h-11 items-center gap-2 rounded-full border py-1 pr-[0.95rem] text-[0.87rem] font-semibold leading-[1.2] transition-[border-color,background-color,transform] duration-150 ease-[ease] hover:border-accent hover:[transform:translateY(-1px)] focus-visible:border-accent focus-visible:[transform:translateY(-1px)] active:[transform:scale(0.98)] motion-reduce:transition-none motion-reduce:hover:[transform:none] motion-reduce:focus-visible:[transform:none] motion-reduce:active:[transform:none]';
+	const taskTone = (best: boolean, more = false) =>
+		more
+			? 'border-dashed border-line bg-[color-mix(in_srgb,var(--card)_88%,transparent)] pl-[0.95rem] text-accent'
+			: best
+				? 'border-accent bg-accent-soft pl-[0.55rem] text-strong'
+				: 'border-line bg-[color-mix(in_srgb,var(--card)_88%,transparent)] pl-[0.55rem] text-strong';
 </script>
 
-<form class="finder" role="search" {onsubmit}>
-	<label for="task-q" class="finder-label">{m.homeTaskLabel()}</label>
-	<div class="finder-field">
-		<IconSearch class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+<form role="search" {onsubmit}>
+	<label for="task-q" class="block text-[1.05rem] font-extrabold tracking-[-0.01em] text-strong"
+		>{m.homeTaskLabel()}</label
+	>
+	<div
+		class="mt-[0.55rem] flex min-h-[3.25rem] items-center gap-[0.65rem] rounded-2xl border border-line bg-card pr-[0.35rem] pl-4 shadow-[0_10px_30px_-18px_color-mix(in_srgb,var(--accent)_60%,transparent)] transition-[border-color,box-shadow] duration-150 ease-[ease] focus-within:border-accent focus-within:shadow-[0_0_0_4px_var(--ring)] motion-reduce:transition-none"
+	>
+		<IconSearch class="size-5 shrink-0 text-accent" aria-hidden="true" />
 		<input
 			id="task-q"
 			bind:value={q}
@@ -74,6 +87,7 @@
 			enterkeyhint="go"
 			placeholder="{m.taskSource()} …"
 			aria-describedby="task-hint"
+			class="min-w-0 flex-1 self-stretch bg-transparent text-[1rem] text-strong outline-none placeholder:text-muted"
 			onkeydown={(event) => {
 				if (event.key === 'Escape' && q) {
 					event.preventDefault();
@@ -82,22 +96,30 @@
 			}}
 		/>
 		{#if typed}
-			<button type="button" class="finder-clear" onclick={() => (q = '')}>
+			<button
+				type="button"
+				class="grid size-11 place-items-center rounded-xl text-muted hover:bg-page-2 hover:text-strong"
+				onclick={() => (q = '')}
+			>
 				<IconX class="size-4" aria-hidden="true" />
 				<span class="sr-only">{m.searchClear()}</span>
 			</button>
 		{/if}
 	</div>
 
-	<p id="task-hint" class="finder-hint" role="status">
+	<p id="task-hint" class="mt-[0.7rem] text-[0.85rem] text-muted" role="status">
 		{typed && !found.length ? m.homeTaskNone() : m.homeTaskHint()}
 	</p>
-	<ul class={['tasks', !typed && !all && 'is-idle']}>
+	<ul class="mt-2 flex flex-wrap gap-[0.45rem]">
 		{#each shown as task, i (task.id)}
-			<li animate:flip={{ duration: calm() ? 0 : 220 }} in:fade={{ duration: calm() ? 0 : 160 }}>
+			<li
+				class={!typed && !all && i >= 4 ? 'max-[30rem]:hidden' : undefined}
+				animate:flip={{ duration: calm() ? 0 : 220 }}
+				in:fade={{ duration: calm() ? 0 : 160 }}
+			>
 				<a
 					href={task.href}
-					class={['task', typed && i === 0 && 'is-best']}
+					class={[taskBase, taskTone(typed && i === 0)]}
 					rel={task.href.startsWith('/') ? undefined : 'noopener'}
 					onpointerenter={() => (pointed = task.project.id)}
 					onpointerleave={() => (pointed = null)}
@@ -114,7 +136,7 @@
 							class="size-6 shrink-0 rounded-full"
 						/>
 					{:else if task.project.icon}
-						<task.project.icon class="size-4 text-[var(--accent)]" aria-hidden="true" />
+						<task.project.icon class="size-4 text-accent" aria-hidden="true" />
 					{/if}
 					<span>{task.title}</span>
 					{#if typed && i === 0}
@@ -125,132 +147,21 @@
 		{/each}
 		{#if typed && !found.length}
 			<li>
-				<button type="button" class="task is-best" onclick={searchSite}>
+				<button type="button" class={[taskBase, taskTone(true)]} onclick={searchSite}>
 					<IconSearch class="size-4" aria-hidden="true" />
 					{m.homeTaskSearch()}
 				</button>
 			</li>
 		{:else if !typed && !all}
 			<li>
-				<button type="button" class="task is-more" onclick={() => (all = true)}>
+				<button
+					type="button"
+					class={[taskBase, taskTone(false, true)]}
+					onclick={() => (all = true)}
+				>
 					{m.homeTaskMore()} …
 				</button>
 			</li>
 		{/if}
 	</ul>
 </form>
-
-<style>
-	.finder-label {
-		display: block;
-		font-size: 1.05rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		color: var(--strong);
-	}
-	.finder-field {
-		display: flex;
-		min-height: 3.25rem;
-		align-items: center;
-		gap: 0.65rem;
-		margin-top: 0.55rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding-inline: 1rem 0.35rem;
-		box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--accent) 60%, transparent);
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.finder-field:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--ring);
-	}
-	input {
-		min-width: 0;
-		flex: 1;
-		align-self: stretch;
-		background: transparent;
-		font-size: 1rem;
-		color: var(--strong);
-		outline: none;
-	}
-	input::placeholder {
-		color: var(--muted);
-	}
-	.finder-clear {
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 0.75rem;
-		color: var(--muted);
-	}
-	.finder-clear:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.finder-hint {
-		margin-top: 0.7rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.tasks {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		margin-top: 0.5rem;
-	}
-	/* A phone shows one pill per row, so it starts with fewer. */
-	@media (width < 30rem) {
-		.is-idle li:nth-child(n + 5):not(:last-child) {
-			display: none;
-		}
-	}
-	.task {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--card) 88%, transparent);
-		padding: 0.25rem 0.95rem 0.25rem 0.55rem;
-		font-size: 0.87rem;
-		font-weight: 600;
-		line-height: 1.2;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			transform 150ms ease;
-	}
-	.task:hover,
-	.task:focus-visible {
-		border-color: var(--accent);
-		transform: translateY(-1px);
-	}
-	.task:active {
-		transform: scale(0.98);
-	}
-	.task.is-best {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.task.is-more {
-		padding-inline: 0.95rem;
-		border-style: dashed;
-		color: var(--accent);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.task,
-		.finder-field {
-			transition: none;
-		}
-		.task:hover,
-		.task:active {
-			transform: none;
-		}
-	}
-</style>

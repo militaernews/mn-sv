@@ -30,76 +30,31 @@
 	}
 </script>
 
-<div class="chip">
+<div
+	class="chip flex w-max max-w-[calc(100cqw_-_5.2rem)] flex-wrap items-center rounded-[0.8rem] bg-[rgb(8_20_40/0.86)] text-[0.78rem] text-white tabular-nums"
+>
 	<button
 		type="button"
-		class="format"
+		class="format inline-flex min-h-9 items-center gap-[0.45rem] rounded-[0.8rem] px-[0.65rem] font-bold text-[#9fc4ee] transition-[background-color] duration-150 ease-[ease] hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-[-2px]"
 		title={m.geoFormat()}
 		aria-label={m.geoFormat()}
 		onclick={next}
 	>
 		{NAMES[stage.format]}
 	</button>
-	<button type="button" class="point" title={m.geoCopyMiddle()} onclick={copy}>
-		{text}<IconCopy aria-hidden="true" />
+	<button
+		type="button"
+		class="point inline-flex min-h-9 min-w-[9.5rem] items-center gap-[0.45rem] rounded-[0.8rem] px-[0.65rem] transition-[background-color] duration-150 ease-[ease] hover:bg-[rgb(255_255_255/0.14)] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-[-2px]"
+		title={m.geoCopyMiddle()}
+		onclick={copy}
+	>
+		{text}<IconCopy class="ml-auto opacity-60" aria-hidden="true" />
 		<span class="sr-only">{m.geoCopyMiddle()}</span>
 	</button>
 	{#if stage.camera.pitch < 1}
-		<span class="scale" style:width="{metres / perPixel}px"
-			>{formatDistance(metres, localeState.value)}</span
+		<span
+			class="scale box-content mt-[0.3rem] mr-[0.75rem] mb-[0.45rem] ml-[0.65rem] border-x-[1.5px] border-b-[1.5px] border-t-0 border-solid border-white text-center text-[0.7rem] leading-[1.2] whitespace-nowrap"
+			style:width="{metres / perPixel}px">{formatDistance(metres, localeState.value)}</span
 		>
 	{/if}
 </div>
-
-<style>
-	.chip {
-		display: flex;
-		width: max-content;
-		/* Beside the buttons of the map; on narrow phones the scale takes a second line. */
-		max-width: calc(100cqw - 5.2rem);
-		flex-wrap: wrap;
-		align-items: center;
-		border-radius: 0.8rem;
-		background: rgb(8 20 40 / 0.86);
-		color: #ffffff;
-		font-size: 0.78rem;
-		font-variant-numeric: tabular-nums;
-	}
-	button {
-		display: inline-flex;
-		min-height: 2.25rem;
-		align-items: center;
-		gap: 0.45rem;
-		padding-inline: 0.65rem;
-		border-radius: 0.8rem;
-		transition: background-color 150ms;
-	}
-	button:hover {
-		background: rgb(255 255 255 / 0.14);
-	}
-	button:focus-visible {
-		outline: 2px solid #ffffff;
-		outline-offset: -2px;
-	}
-	.format {
-		color: #9fc4ee;
-		font-weight: 700;
-	}
-	.point {
-		min-width: 9.5rem;
-	}
-	.point :global(svg) {
-		margin-left: auto;
-		opacity: 0.6;
-	}
-	.scale {
-		box-sizing: content-box;
-		margin: 0.3rem 0.75rem 0.45rem 0.65rem;
-		border: solid #ffffff;
-		border-width: 0 1.5px 1.5px;
-		font-size: 0.7rem;
-		line-height: 1.2;
-		text-align: center;
-		white-space: nowrap;
-	}
-</style>

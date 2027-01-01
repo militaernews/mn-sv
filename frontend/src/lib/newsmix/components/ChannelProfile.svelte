@@ -41,46 +41,72 @@
 	const automated = $derived(profile.languages.length > 0 || profile.topics.length > 0);
 </script>
 
-<section class="mn-panel nm-panel" aria-labelledby="nm-profile">
-	<h2 id="nm-profile" class="sr-only">{m.nmProfileTitle()}</h2>
-	<dl>
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+	aria-labelledby="nm-profile"
+>
+	<h2 id="nm-profile" class="sr-only text-[1.05rem] font-extrabold text-strong">
+		{m.nmProfileTitle()}
+	</h2>
+	<dl
+		class="grid grid-cols-[repeat(auto-fit,minmax(min(7.25rem,100%),1fr))] gap-x-4 gap-y-[0.9rem] sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:gap-x-6"
+	>
 		{#if signals?.lastPostAt}
 			<div>
-				<dt>{m.nmFactLatest()}</dt>
-				<dd>
-					<b>{ago(signals.lastPostAt * 1000, clock, locale)}</b>
-					<small>{formatDateUtc(signals.lastPostAt * 1000)}</small>
+				<dt class="text-[0.8rem] text-muted">{m.nmFactLatest()}</dt>
+				<dd class="mt-[0.15rem]">
+					<b class="block font-extrabold text-strong"
+						>{ago(signals.lastPostAt * 1000, clock, locale)}</b
+					>
+					<small class="text-[0.8rem] text-muted">{formatDateUtc(signals.lastPostAt * 1000)}</small>
 				</dd>
 			</div>
 		{/if}
 		{#if signals?.postsPerDay != null}
 			<div>
-				<dt>{m.nmSignalPostsPerDay()}</dt>
-				<dd><b>{full(Math.round(signals.postsPerDay * 10) / 10, locale)}</b></dd>
+				<dt class="text-[0.8rem] text-muted">{m.nmSignalPostsPerDay()}</dt>
+				<dd class="mt-[0.15rem]">
+					<b class="block font-extrabold text-strong"
+						>{full(Math.round(signals.postsPerDay * 10) / 10, locale)}</b
+					>
+				</dd>
 			</div>
 		{/if}
 		{#if signals?.createdAt}
 			<div>
-				<dt>{m.nmFactSince()}</dt>
-				<dd>
-					<b>{formatDateUtc(signals.createdAt * 1000)}</b>
-					<small>{span(Math.floor(clock / 1000) - signals.createdAt, locale)}</small>
+				<dt class="text-[0.8rem] text-muted">{m.nmFactSince()}</dt>
+				<dd class="mt-[0.15rem]">
+					<b class="block font-extrabold text-strong">{formatDateUtc(signals.createdAt * 1000)}</b>
+					<small class="text-[0.8rem] text-muted"
+						>{span(Math.floor(clock / 1000) - signals.createdAt, locale)}</small
+					>
 				</dd>
 			</div>
 		{/if}
 		{#if profile.languages.length}
 			<div>
-				<dt>{m.nmPostLanguages()}</dt>
-				<dd>
-					<span class="shares" aria-hidden="true">
+				<dt class="text-[0.8rem] text-muted">{m.nmPostLanguages()}</dt>
+				<dd class="mt-[0.15rem]">
+					<span
+						class="mt-[0.4rem] flex h-2 gap-[2px] overflow-hidden rounded-full"
+						aria-hidden="true"
+					>
 						{#each profile.languages as language, i (language.code)}
-							<i style:flex-grow={language.share} style:background="var(--nm-c{(i % 8) + 1})"></i>
+							<i
+								class="min-w-[3px] basis-0"
+								style:flex-grow={language.share}
+								style:background="var(--nm-c{(i % 8) + 1})"
+							></i>
 						{/each}
 					</span>
-					<span class="spoken">
+					<span class="mt-[0.35rem] flex flex-wrap gap-x-[0.8rem] gap-y-[0.1rem] text-[0.85rem]">
 						{#each profile.languages as language, i (language.code)}
-							<span>
-								<i style:background="var(--nm-c{(i % 8) + 1})" aria-hidden="true"></i>
+							<span class="inline-flex items-center gap-[0.35rem]">
+								<i
+									class="h-[0.6rem] w-[0.6rem] rounded-[0.2rem]"
+									style:background="var(--nm-c{(i % 8) + 1})"
+									aria-hidden="true"
+								></i>
 								{languageLabel(language.code, locale)}
 								{percent(language.share)}
 							</span>
@@ -90,11 +116,11 @@
 			</div>
 		{/if}
 		<div>
-			<dt>{m.nmChannelId()}</dt>
-			<dd>
+			<dt class="text-[0.8rem] text-muted">{m.nmChannelId()}</dt>
+			<dd class="mt-[0.15rem]">
 				<button
 					type="button"
-					class="number"
+					class="relative inline-flex items-center gap-[0.45rem] font-bold tabular-nums text-strong after:absolute after:inset-x-[-0.6rem] after:inset-y-[-0.65rem] after:content-[''] hover:text-accent"
 					title={m.fwdCopy()}
 					onclick={() => copyText(String(channelId), m.nmFactCopied(), m.toastCopyFailed())}
 				>
@@ -103,11 +129,14 @@
 			</dd>
 		</div>
 		{#if about.length}
-			<div class="wide">
-				<dt>{m.nmTopics()}</dt>
-				<dd class="topics">
+			<div class="col-span-full sm:col-span-2">
+				<dt class="text-[0.8rem] text-muted">{m.nmTopics()}</dt>
+				<dd class="mt-[0.35rem] flex flex-wrap gap-[0.4rem]">
 					{#each about as topic (topic)}
-						<a href={queryHref('/newsmix', { ...DEFAULT_QUERY, q: topic, sort: 'relevance' })}>
+						<a
+							class="relative rounded-full border border-line px-[0.7rem] py-[0.2rem] text-[0.85rem] font-semibold text-strong transition-colors duration-150 ease-[ease] after:absolute after:inset-x-0 after:inset-y-[-0.5rem] after:content-[''] hover:border-accent motion-reduce:transition-none"
+							href={queryHref('/newsmix', { ...DEFAULT_QUERY, q: topic, sort: 'relevance' })}
+						>
 							{topic}
 						</a>
 					{/each}
@@ -116,130 +145,8 @@
 		{/if}
 	</dl>
 	{#if automated}
-		<p class="nm-panel-note machine">
-			<IconSparkles class="size-3.5" aria-hidden="true" />{m.nmFactAutomated()}
+		<p class="mt-[0.9rem] flex max-w-[65ch] items-center gap-[0.4rem] text-[0.8rem] text-muted">
+			<IconSparkles class="size-3.5 shrink-0" aria-hidden="true" />{m.nmFactAutomated()}
 		</p>
 	{/if}
 </section>
-
-<style>
-	dl {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(7.25rem, 100%), 1fr));
-		gap: 0.9rem 1rem;
-	}
-	dt {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	dd {
-		margin-top: 0.15rem;
-	}
-	b {
-		display: block;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	small {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.number {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.number::after {
-		content: '';
-		position: absolute;
-		inset: -0.65rem -0.6rem;
-	}
-	.number:hover {
-		color: var(--accent);
-	}
-	.shares {
-		display: flex;
-		height: 0.5rem;
-		gap: 2px;
-		margin-top: 0.4rem;
-		overflow: hidden;
-		border-radius: 999px;
-	}
-	.shares i {
-		min-width: 3px;
-		flex-basis: 0;
-	}
-	.spoken {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.1rem 0.8rem;
-		margin-top: 0.35rem;
-		font-size: 0.85rem;
-	}
-	.spoken span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-	}
-	.spoken i {
-		width: 0.6rem;
-		height: 0.6rem;
-		border-radius: 0.2rem;
-	}
-	.topics {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.35rem;
-	}
-	.topics a {
-		position: relative;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.2rem 0.7rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	/* 44 px for a thumb. */
-	.topics a::after {
-		content: '';
-		position: absolute;
-		inset: -0.5rem 0;
-	}
-	.topics a:hover {
-		border-color: var(--accent);
-	}
-	.machine {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		margin-top: 0.9rem;
-		font-size: 0.8rem;
-	}
-	.machine :global(svg) {
-		flex: none;
-	}
-	.wide {
-		grid-column: 1 / -1;
-	}
-	@media (width >= 40rem) {
-		dl {
-			grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-			column-gap: 1.5rem;
-		}
-		.wide {
-			grid-column: span 2;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.topics a {
-			transition: none;
-		}
-	}
-</style>

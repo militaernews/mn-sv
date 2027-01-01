@@ -75,6 +75,11 @@
 		clearTimeout(settle);
 		settle = setTimeout(() => (copied = false), 2000);
 	}
+
+	const newsLink =
+		'inline-flex min-h-11 items-center gap-[0.4rem] font-bold text-accent hover:underline hover:underline-offset-[0.2em]';
+	const wayLink =
+		'flex min-h-15 items-center gap-[0.85rem] rounded-[0.9rem] border border-line px-4 py-[0.6rem] text-sm text-muted transition-colors duration-150 hover:border-accent';
 </script>
 
 {#key localeState.value}
@@ -82,25 +87,34 @@
 	<PageShell class="grid content-start gap-4">
 		<PageHeader title={data.user.name} eyebrow={m.profileTitle()}>
 			{#snippet actions()}
-				<span class="leave-wrap">
-					<a href="/auth/logout" class={QUIET} data-sveltekit-reload>
+				<span class="flex">
+					<a
+						href="/auth/logout"
+						class={[QUIET, 'max-[40rem]:w-11 max-[40rem]:self-start max-[40rem]:p-0']}
+						data-sveltekit-reload
+					>
 						<IconLogOut class="size-4.5" aria-hidden="true" />
 						<!-- Only the icon on narrow screens, the word stays for screen readers. -->
 						<span class="max-sm:sr-only">{m.navLogout()}</span>
 					</a>
 				</span>
 			{/snippet}
-			<div class="who" {@attach revealing({ y: 14 })}>
-				<p class="role">
+			<div class="mt-[0.65rem] grid gap-2" {@attach revealing({ y: 14 })}>
+				<p class="flex flex-wrap items-center gap-x-[0.6rem] gap-y-1 text-[0.9375rem] text-muted">
 					{m.profileSignedInWith({ provider })}
-					<span class="flag">{planName()}</span>
+					<span
+						class="rounded-full bg-accent-soft px-[0.65rem] py-[0.1rem] text-[0.8125rem] font-extrabold text-accent"
+						>{planName()}</span
+					>
 				</p>
 				{#if known.length}
-					<dl>
+					<dl
+						class="mt-[0.15rem] mb-[-0.5rem] flex flex-[1_1_100%] flex-wrap gap-x-8 border-t border-line pt-[0.6rem]"
+					>
 						{#each known as { value, label } (label)}
-							<div>
-								<dt>{label}</dt>
-								<dd>
+							<div class="flex min-w-0 flex-wrap items-center gap-x-[0.4rem]">
+								<dt class="text-sm text-muted">{label}</dt>
+								<dd class="min-w-0">
 									<RevealValue
 										{value}
 										{label}
@@ -118,18 +132,27 @@
 		<AccountNav />
 
 		{#if news}
-			<div class="news" role="status">
+			<div
+				class="flex flex-wrap items-center gap-x-[0.8rem] gap-y-1 rounded-[1.25rem] border border-accent bg-accent-soft px-5 py-[0.6rem] [&>p]:flex-[1_1_14rem] [&>p]:font-bold [&>p]:text-strong [&>svg]:shrink-0 [&>svg]:text-accent"
+				role="status"
+			>
 				<IconCheck class="size-6" aria-hidden="true" />
 				<p>{news}</p>
-				<a href="/tools">{m.toolsTitle()}<IconArrow class="size-4.5" aria-hidden="true" /></a>
+				<a href="/tools" class={newsLink}
+					>{m.toolsTitle()}<IconArrow class="size-4.5" aria-hidden="true" /></a
+				>
 			</div>
 		{/if}
 
 		{#if data.limitReached && data.daily}
-			<div class="news limit" role="alert">
+			<div
+				class="flex flex-wrap items-center gap-x-[0.8rem] gap-y-1 rounded-[1.25rem] border border-[color:color-mix(in_oklab,var(--color-error)_60%,var(--line))] bg-[color-mix(in_oklab,var(--color-error)_9%,var(--card))] px-5 py-[0.6rem] [&>p]:flex-[1_1_14rem] [&>p]:font-bold [&>p]:text-strong [&>svg]:shrink-0 [&>svg]:text-[color:color-mix(in_oklab,var(--color-error)_75%,var(--ink))]"
+				role="alert"
+			>
 				<IconLock class="size-6" aria-hidden="true" />
 				<p>{m.profileLimitReached({ limit: data.daily.limit })}</p>
-				<a href="/pricing">{m.profileSeePlans()}<IconArrow class="size-4.5" aria-hidden="true" /></a
+				<a href="/pricing" class={newsLink}
+					>{m.profileSeePlans()}<IconArrow class="size-4.5" aria-hidden="true" /></a
 				>
 			</div>
 		{/if}
@@ -153,13 +176,13 @@
 			onkey={() => keys?.add()}
 		/>
 
-		<div class="columns">
+		<div class={['grid gap-4', data.referral.url && 'min-[56rem]:grid-cols-2']}>
 			{#if data.referral.url}
-				<div class="column">
+				<div class="grid min-w-0 content-start gap-4">
 					<InviteFriends referral={data.referral} {copied} oncopy={copyInvite} />
 				</div>
 			{/if}
-			<div class="column">
+			<div class="grid min-w-0 content-start gap-4">
 				<GiftForm />
 				<!-- Only when the server can send them. -->
 				{#if data.vapidPublicKey}
@@ -167,22 +190,28 @@
 				{/if}
 				{#if data.canBrand || data.canManage}
 					<Pane id="shortcuts-title" title={m.profileShortcuts()} icon={IconShield}>
-						<ul class="ways">
+						<ul class="mt-3 grid gap-2">
 							{#if data.canBrand}
 								<li>
-									<a href="/brand">
-										<IconPalette class="size-5" aria-hidden="true" />
-										<span><strong>{m.brandTitle()}</strong>{m.profileBrandText()}</span>
-										<IconChevron class="size-4" aria-hidden="true" />
+									<a href="/brand" class={wayLink}>
+										<IconPalette class="size-5 flex-none text-accent" aria-hidden="true" />
+										<span class="flex-1"
+											><strong class="block text-[0.9375rem] text-strong">{m.brandTitle()}</strong
+											>{m.profileBrandText()}</span
+										>
+										<IconChevron class="size-4 flex-none text-accent" aria-hidden="true" />
 									</a>
 								</li>
 							{/if}
 							{#if data.canManage}
 								<li>
-									<a href="/admin">
-										<IconShield class="size-5" aria-hidden="true" />
-										<span><strong>{m.navAdmin()}</strong>{m.profileAdminText()}</span>
-										<IconChevron class="size-4" aria-hidden="true" />
+									<a href="/admin" class={wayLink}>
+										<IconShield class="size-5 flex-none text-accent" aria-hidden="true" />
+										<span class="flex-1"
+											><strong class="block text-[0.9375rem] text-strong">{m.navAdmin()}</strong
+											>{m.profileAdminText()}</span
+										>
+										<IconChevron class="size-4 flex-none text-accent" aria-hidden="true" />
 									</a>
 								</li>
 							{/if}
@@ -194,168 +223,13 @@
 
 		<AiKeys bind:this={keys} bind:count={keyCount} />
 
-		<a href="/settings" class="settings">
+		<a
+			href="/settings"
+			class="inline-flex min-h-11 items-center justify-self-start gap-2 text-[0.9375rem] font-bold text-muted hover:text-accent"
+		>
 			<IconSettings class="size-4.5" aria-hidden="true" />
 			{m.profileSettingsLink()}
 			<IconChevron class="size-4" aria-hidden="true" />
 		</a>
 	</PageShell>
 {/key}
-
-<style>
-	.who {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 0.65rem;
-	}
-	.role {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.6rem;
-		font-size: 0.9375rem;
-		color: var(--muted);
-	}
-	.flag {
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding: 0.1rem 0.65rem;
-		font-size: 0.8125rem;
-		font-weight: 800;
-		color: var(--accent);
-	}
-	dl {
-		display: flex;
-		flex: 1 1 100%;
-		flex-wrap: wrap;
-		gap: 0 2rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.6rem;
-		margin-top: 0.15rem;
-		margin-bottom: -0.5rem;
-	}
-	dl div {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		column-gap: 0.4rem;
-		min-width: 0;
-	}
-	dt {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	dd {
-		min-width: 0;
-	}
-	.leave-wrap {
-		display: flex;
-	}
-	@media (width < 40rem) {
-		.leave-wrap :global(a) {
-			align-self: start;
-			width: 2.75rem;
-			padding: 0;
-		}
-	}
-
-	.news {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.8rem;
-		border: 1px solid var(--accent);
-		border-radius: 1.25rem;
-		background: var(--accent-soft);
-		padding: 0.6rem 1.25rem;
-	}
-	.news > :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-	.news p {
-		flex: 1 1 14rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.news a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.75rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.news a:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.news.limit {
-		border-color: color-mix(in oklab, var(--color-error) 60%, var(--line));
-		background: color-mix(in oklab, var(--color-error) 9%, var(--card));
-	}
-	.news.limit > :global(svg) {
-		color: color-mix(in oklab, var(--color-error) 75%, var(--ink));
-	}
-
-	.columns {
-		display: grid;
-		gap: 1rem;
-	}
-	.column {
-		display: grid;
-		align-content: start;
-		gap: 1rem;
-		min-width: 0;
-	}
-	@media (width >= 56rem) {
-		.columns:has(> :nth-child(2)) {
-			grid-template-columns: 1fr 1fr;
-		}
-	}
-	.ways {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 0.75rem;
-	}
-	.ways a {
-		display: flex;
-		align-items: center;
-		gap: 0.85rem;
-		min-height: 3.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		padding: 0.6rem 1rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-		transition: border-color 150ms ease;
-	}
-	.ways a:hover {
-		border-color: var(--accent);
-	}
-	.ways span {
-		flex: 1;
-	}
-	.ways strong {
-		display: block;
-		font-size: 0.9375rem;
-		color: var(--strong);
-	}
-	.ways a > :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-	.settings {
-		display: inline-flex;
-		align-items: center;
-		justify-self: start;
-		gap: 0.5rem;
-		min-height: 2.75rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.settings:hover {
-		color: var(--accent);
-	}
-</style>

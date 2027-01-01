@@ -56,11 +56,14 @@
 		bar.addEventListener('pointerup', done, { signal });
 		bar.addEventListener('pointercancel', done, { signal });
 	}
+
+	const panelBase =
+		'flex w-full max-w-3xl max-h-[90dvh] flex-col rounded-t-[1.4rem] border-t border-line bg-card [translate:0_100%] md:max-h-none md:max-w-[34rem] md:rounded-[1.4rem_0_0_1.4rem] md:border-t-0 md:border-l md:border-line md:[translate:100%_0]';
 </script>
 
 <dialog
 	bind:this={dialog}
-	class="sheet"
+	class="group fixed inset-0 m-0 size-full max-h-full max-w-full border-0 bg-transparent p-0 text-inherit overscroll-contain [transition:display_250ms_allow-discrete,overlay_250ms_allow-discrete] motion-reduce:[transition:none] [&[open]]:flex [&[open]]:items-end [&[open]]:justify-center md:[&[open]]:items-stretch md:[&[open]]:justify-end [&::backdrop]:bg-[rgb(4_10_20/0.6)] [&::backdrop]:opacity-0 [&::backdrop]:[transition:opacity_200ms_ease,display_250ms_allow-discrete,overlay_250ms_allow-discrete] [&[open]::backdrop]:opacity-100 motion-reduce:[&::backdrop]:[transition:none] starting:[&[open]::backdrop]:opacity-0"
 	closedby="any"
 	aria-labelledby={titleId}
 	oncancel={cancel}
@@ -71,164 +74,42 @@
 	}}
 	{onkeydown}
 >
-	<div class={['panel', pull > 0 && 'pulled']} style:--pull="{pull}px">
-		<div class="handle" onpointerdown={handle} aria-hidden="true"><span></span></div>
-		<header>
-			<h2 id={titleId}>{title}</h2>
+	<div
+		class={[
+			panelBase,
+			'group-open:[translate:0_var(--pull,0)] md:group-open:[translate:0_0] starting:group-open:[translate:0_100%] md:starting:group-open:[translate:100%_0]',
+			pull > 0
+				? '[transition:none]'
+				: '[transition:translate_250ms_cubic-bezier(0.2,0.9,0.3,1)] motion-reduce:[transition:none]'
+		]}
+		style:--pull="{pull}px"
+	>
+		<div
+			class="grid h-[1.4rem] cursor-grab touch-none place-items-center md:hidden"
+			onpointerdown={handle}
+			aria-hidden="true"
+		>
+			<span class="h-1 w-10 rounded-full bg-[color-mix(in_srgb,var(--muted)_45%,transparent)]"
+			></span>
+		</div>
+		<header class="flex items-center gap-1 pr-[0.6rem] pb-[0.4rem] pl-5 md:pt-3">
+			<h2 id={titleId} class="min-w-0 flex-1 truncate text-[1.1rem] font-extrabold text-strong">
+				{title}
+			</h2>
 			{@render controls?.()}
-			<button type="button" class="shut" aria-label={m.uiClose()} onclick={() => (open = false)}>
+			<button
+				type="button"
+				class="grid size-11 flex-none place-items-center rounded-full text-muted transition-[background-color] duration-150 hover:bg-page-2 hover:text-strong motion-reduce:transition-none"
+				aria-label={m.uiClose()}
+				onclick={() => (open = false)}
+			>
 				<IconX class="size-5" aria-hidden="true" />
 			</button>
 		</header>
-		<div class="inside">{@render children()}</div>
+		<div
+			class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-[0.2rem] pb-[calc(1.25rem_+_env(safe-area-inset-bottom))]"
+		>
+			{@render children()}
+		</div>
 	</div>
 </dialog>
-
-<style>
-	.sheet {
-		position: fixed;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		max-width: 100%;
-		max-height: 100%;
-		margin: 0;
-		border: 0;
-		background: transparent;
-		padding: 0;
-		color: inherit;
-		/* Scrolling inside must not move the page behind it. */
-		overscroll-behavior: contain;
-		transition:
-			display 250ms allow-discrete,
-			overlay 250ms allow-discrete;
-	}
-	/* Only while open: a closed dialog has to keep the browser's "display: none". */
-	.sheet[open] {
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-	}
-	.sheet::backdrop {
-		background: rgb(4 10 20 / 0.6);
-		opacity: 0;
-		transition:
-			opacity 200ms ease,
-			display 250ms allow-discrete,
-			overlay 250ms allow-discrete;
-	}
-	.sheet[open]::backdrop {
-		opacity: 1;
-	}
-	.panel {
-		display: flex;
-		width: 100%;
-		max-width: 48rem;
-		max-height: 90dvh;
-		flex-direction: column;
-		border-top: 1px solid var(--line);
-		border-radius: 1.4rem 1.4rem 0 0;
-		background: var(--card);
-		translate: 0 100%;
-		transition: translate 250ms cubic-bezier(0.2, 0.9, 0.3, 1);
-	}
-	.sheet[open] .panel {
-		translate: 0 var(--pull, 0);
-	}
-	.pulled {
-		transition: none;
-	}
-	@starting-style {
-		.sheet[open]::backdrop {
-			opacity: 0;
-		}
-		.sheet[open] .panel {
-			translate: 0 100%;
-		}
-	}
-	.handle {
-		display: grid;
-		height: 1.4rem;
-		place-items: center;
-		cursor: grab;
-		touch-action: none;
-	}
-	.handle span {
-		width: 2.5rem;
-		height: 0.25rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--muted) 45%, transparent);
-	}
-	header {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-		padding: 0 0.6rem 0.4rem 1.25rem;
-	}
-	h2 {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		font-size: 1.1rem;
-		font-weight: 800;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.shut {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-		transition: background-color 150ms;
-	}
-	.shut:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.inside {
-		min-height: 0;
-		flex: 1;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		padding: 0.2rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
-	}
-	@media (width >= 48rem) {
-		.sheet[open] {
-			align-items: stretch;
-			justify-content: flex-end;
-		}
-		.panel {
-			max-width: 34rem;
-			max-height: none;
-			border-top: 0;
-			border-left: 1px solid var(--line);
-			border-radius: 1.4rem 0 0 1.4rem;
-			translate: 100% 0;
-		}
-		.sheet[open] .panel {
-			translate: 0 0;
-		}
-		@starting-style {
-			.sheet[open] .panel {
-				translate: 100% 0;
-			}
-		}
-		.handle {
-			display: none;
-		}
-		header {
-			padding-top: 0.75rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.sheet,
-		.sheet::backdrop,
-		.panel {
-			transition: none;
-		}
-	}
-</style>

@@ -40,18 +40,31 @@
 	let copied = $state('');
 </script>
 
-<section aria-labelledby="credit-title">
-	<h2 id="credit-title">{m.licensesCredit()}</h2>
-	<p class="help">{m.licensesCreditHelp()}</p>
+<section
+	aria-labelledby="credit-title"
+	class="@container mt-6 rounded-[1.375rem] border border-line bg-card p-[1.125rem]"
+>
+	<h2 id="credit-title" class="text-[1.125rem] font-extrabold text-strong">{m.licensesCredit()}</h2>
+	<p class="mt-1 mb-4 leading-[1.5] text-muted">{m.licensesCreditHelp()}</p>
 	<FilterChips options={BASES} bind:value={base} label={m.geoBase()} />
-	<fieldset>
-		<legend>{m.licensesAlsoOn()}</legend>
+	<fieldset class="mt-3 flex flex-wrap">
+		<legend class="text-sm text-muted">{m.licensesAlsoOn()}</legend>
 		{#each EXTRAS as extra (extra.id)}
-			<label><input type="checkbox" value={extra.id} bind:group={on} />{extra.label}</label>
+			<label
+				class="mr-5 inline-flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] font-semibold text-strong"
+				><input
+					class="size-5 flex-none [accent-color:var(--accent)]"
+					type="checkbox"
+					value={extra.id}
+					bind:group={on}
+				/>{extra.label}</label
+			>
 		{/each}
 	</fieldset>
-	<div class="result">
-		<output>{line}</output>
+	<div
+		class="mt-3 grid items-center gap-3 rounded-2xl bg-code p-3 @min-[36rem]:grid-cols-[minmax(0,1fr)_auto]"
+	>
+		<output class="px-1 leading-[1.5] text-ink [overflow-wrap:anywhere]">{line}</output>
 		<button
 			type="button"
 			class={PRIMARY}
@@ -69,70 +82,3 @@
 		</button>
 	</div>
 </section>
-
-<style>
-	section {
-		container-type: inline-size;
-		margin-top: 1.5rem;
-		padding: 1.125rem;
-		border: 1px solid var(--line);
-		border-radius: 1.375rem;
-		background: var(--card);
-	}
-	h2 {
-		font-size: 1.125rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.help {
-		margin: 0.25rem 0 1rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	fieldset {
-		display: flex;
-		flex-wrap: wrap;
-		margin-top: 0.75rem;
-	}
-	legend {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	label {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 2.75rem;
-		margin-right: 1.25rem;
-		font-size: 0.9375rem;
-		font-weight: 600;
-		color: var(--strong);
-		cursor: pointer;
-	}
-	input {
-		width: 1.25rem;
-		height: 1.25rem;
-		flex: none;
-		accent-color: var(--accent);
-	}
-	.result {
-		display: grid;
-		gap: 0.75rem;
-		align-items: center;
-		margin-top: 0.75rem;
-		padding: 0.75rem;
-		border-radius: 1rem;
-		background: var(--code);
-	}
-	output {
-		padding-inline: 0.25rem;
-		line-height: 1.5;
-		color: var(--ink);
-		overflow-wrap: anywhere;
-	}
-	@container (min-width: 36rem) {
-		.result {
-			grid-template-columns: minmax(0, 1fr) auto;
-		}
-	}
-</style>

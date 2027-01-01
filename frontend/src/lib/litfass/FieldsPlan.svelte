@@ -43,38 +43,60 @@
 	const span = (weeks: number) => addDays(draft.start || today(), weeks * 7);
 </script>
 
-<fieldset>
-	<legend>{m.litfassWhere()}</legend>
-	<div class="places">
+<fieldset class="grid min-w-0 gap-[0.6rem]">
+	<legend class="mb-2 text-[0.85rem] font-bold text-strong">{m.litfassWhere()}</legend>
+	<div
+		class="places grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]"
+	>
 		{#each PLACEMENTS as key (key)}
 			{const { label, hint, icon: Icon } = $derived(PLACEMENT_NAMES[key])}
-			<label class="option">
-				<input type="checkbox" value={key} bind:group={draft.placements} />
-				<Icon class="size-5" aria-hidden="true" />
-				<span><strong>{label()}</strong><small>{hint()}</small></span>
+			<label
+				class="option flex min-h-11 cursor-pointer items-start gap-[0.65rem] rounded-2xl border border-line px-[0.8rem] py-[0.7rem] text-muted transition-[border-color] duration-150 ease-[ease] hover:border-accent [&:has(:checked)]:border-accent [&:has(:checked)]:bg-accent-soft [&:has(:focus-visible)]:[outline:2px_solid_var(--accent)] [&:has(:focus-visible)]:outline-offset-2"
+			>
+				<input
+					type="checkbox"
+					value={key}
+					bind:group={draft.placements}
+					class="absolute opacity-0"
+				/>
+				<Icon class="size-5 flex-none text-accent" aria-hidden="true" />
+				<span
+					><strong class="block text-[0.9rem] text-strong">{label()}</strong><small
+						class="text-[0.78rem]">{hint()}</small
+					></span
+				>
 			</label>
 		{/each}
 	</div>
-	{#if !draft.placements.length}<p class="hint">{m.litfassWhereAny()}</p>{/if}
+	{#if !draft.placements.length}<p class="hint text-[0.8rem] text-muted">
+			{m.litfassWhereAny()}
+		</p>{/if}
 </fieldset>
 
-<fieldset>
-	<legend>{m.litfassTopics()}</legend>
-	<div class="topics">
+<fieldset class="grid min-w-0 gap-[0.6rem]">
+	<legend class="mb-2 text-[0.85rem] font-bold text-strong">{m.litfassTopics()}</legend>
+	<div class="topics flex flex-wrap gap-2">
 		{#each CATEGORIES as key (key)}
 			{const { label, icon: Icon } = $derived(CATEGORY_NAMES[key])}
-			<label class="topic">
-				<input type="checkbox" value={key} bind:group={draft.categories} />
+			<label
+				class="topic relative inline-flex min-h-11 cursor-pointer items-center gap-[0.45rem] rounded-full border border-line bg-card px-[0.95rem] text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent [&:has(:checked)]:border-accent [&:has(:checked)]:bg-accent-soft [&:has(:checked)]:text-accent [&:has(:focus-visible)]:[outline:2px_solid_var(--accent)] [&:has(:focus-visible)]:outline-offset-2"
+			>
+				<input
+					type="checkbox"
+					value={key}
+					bind:group={draft.categories}
+					class="absolute inset-0 m-0 cursor-pointer opacity-0"
+				/>
 				<Icon class="size-4" aria-hidden="true" />{label()}
 			</label>
 		{/each}
 	</div>
-	<p class="hint">{m.litfassTopicsHint()}</p>
+	<p class="hint text-[0.8rem] text-muted">{m.litfassTopicsHint()}</p>
 </fieldset>
 
-<fieldset>
-	<legend>{m.litfassHowLong()}</legend>
-	<div class="days">
+<fieldset class="grid min-w-0 gap-[0.6rem]">
+	<legend class="mb-2 text-[0.85rem] font-bold text-strong">{m.litfassHowLong()}</legend>
+	<div class="days grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
 		<Field id={fieldId('start')} label={m.litfassFirstDay()} optional>
 			{#snippet children(attributes)}
 				<input {...attributes} name="start" type="date" bind:value={draft.start} />
@@ -101,38 +123,48 @@
 			{/snippet}
 		</Field>
 	</div>
-	<div class="topics">
+	<div class="topics flex flex-wrap gap-2">
 		{#each [1, 2, 4] as weeks (weeks)}
 			<button
 				type="button"
-				class="topic"
+				class="topic relative inline-flex min-h-11 cursor-pointer items-center gap-[0.45rem] rounded-full border border-line bg-card px-[0.95rem] text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
 				aria-pressed={draft.end === span(weeks)}
 				onclick={() => (draft.end = span(weeks))}>{count(weeks, 'week')}</button
 			>
 		{/each}
-		<button type="button" class="topic" aria-pressed={!draft.end} onclick={() => (draft.end = '')}
-			>{m.litfassNoEnd()}</button
+		<button
+			type="button"
+			class="topic relative inline-flex min-h-11 cursor-pointer items-center gap-[0.45rem] rounded-full border border-line bg-card px-[0.95rem] text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+			aria-pressed={!draft.end}
+			onclick={() => (draft.end = '')}>{m.litfassNoEnd()}</button
 		>
 	</div>
-	{#if !wrong}<p class="hint" role="status">{sentence} {m.litfassUtc()}</p>{/if}
+	{#if !wrong}<p class="hint text-[0.8rem] text-muted" role="status">
+			{sentence}
+			{m.litfassUtc()}
+		</p>{/if}
 </fieldset>
 
 <div class="weight">
-	<label for={fieldId('weight')}>{m.litfassWeightLabel()}</label>
+	<label for={fieldId('weight')} class="text-[0.85rem] font-bold text-strong"
+		>{m.litfassWeightLabel()}</label
+	>
 	{const often = $derived(
 		draft.weight > 1
 			? m.litfassWeightTimes({ times: String(draft.weight) })
 			: m.litfassWeightNormal()
 	)}
 	<Slider id={fieldId('weight')} min={1} max={10} bind:value={draft.weight} valuetext={often} />
-	<p class="hint">{often}</p>
+	<p class="hint text-[0.8rem] text-muted">{often}</p>
 </div>
 
-<label class="option">
+<label
+	class="option flex min-h-11 cursor-pointer items-start gap-[0.65rem] rounded-2xl border border-line px-[0.8rem] py-[0.7rem] text-muted transition-[border-color] duration-150 ease-[ease] hover:border-accent [&:has(:checked)]:border-accent [&:has(:checked)]:bg-accent-soft [&:has(:focus-visible)]:[outline:2px_solid_var(--accent)] [&:has(:focus-visible)]:outline-offset-2"
+>
 	<Switch bind:checked={draft.paid} />
 	<span>
-		<strong>{m.litfassPaidCampaign()}</strong>
-		<small>
+		<strong class="block text-[0.9rem] text-strong">{m.litfassPaidCampaign()}</strong>
+		<small class="text-[0.78rem]">
 			{#if !draft.paid}
 				{m.litfassFreeHint()}
 			{:else if activated}
@@ -141,7 +173,7 @@
 				{m.litfassPaidHint()}
 			{/if}
 			{#if draft.paid && stars !== undefined}
-				<b class={[!activated && stars < 10 && 'is-short']}>
+				<b class={['font-bold', !activated && stars < 10 && 'is-short [color:var(--doubt)]']}>
 					{m.litfassBalance({ stars: String(stars) })}
 					{#if !activated && stars < 10}{m.litfassTooFew()}{/if}
 				</b>
@@ -149,115 +181,3 @@
 		</small>
 	</span>
 </label>
-
-<style>
-	fieldset {
-		display: grid;
-		min-width: 0;
-		gap: 0.6rem;
-	}
-	legend,
-	.weight label {
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	legend {
-		margin-bottom: 0.5rem;
-	}
-	.places {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-		gap: 0.5rem;
-	}
-	.option {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: flex-start;
-		gap: 0.65rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		padding: 0.7rem 0.8rem;
-		color: var(--muted);
-		transition: border-color 150ms ease;
-	}
-	.option:hover,
-	.topic:hover {
-		border-color: var(--accent);
-	}
-	.option :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-	.option strong {
-		display: block;
-		font-size: 0.9rem;
-		color: var(--strong);
-	}
-	.option small {
-		font-size: 0.78rem;
-	}
-	.places input {
-		position: absolute;
-		opacity: 0;
-	}
-	.option:has(:checked) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.option:has(:focus-visible),
-	.topic:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.topics {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.topic {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 0.95rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.topic input {
-		position: absolute;
-		inset: 0;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.topic:has(:checked),
-	.topic[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.days {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-		gap: 0.75rem;
-	}
-	.hint {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	b {
-		font-weight: 700;
-	}
-	.is-short {
-		color: var(--doubt);
-	}
-</style>

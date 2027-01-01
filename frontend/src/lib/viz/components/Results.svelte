@@ -48,9 +48,9 @@
 <Answer {asked} {hits} {now} onopen={open} />
 
 {#if hits.length}
-	<div class="narrow">
+	<div class="narrow grid grid-cols-[minmax(0,1fr)] gap-[0.6rem]">
 		<Timeline hits={ofKind} mode={asked.mode} bind:picked />
-		<div class="row">
+		<div class="row flex items-center justify-between gap-3 max-[40rem]:flex-wrap">
 			{#if kinds.length > 1}
 				<FilterChips
 					options={[{ id: 'all', label: m.vizAll(), count: hits.length }, ...kinds]}
@@ -59,18 +59,28 @@
 					small
 				/>
 			{:else}
-				<p>{m.vizFound({ count: list.length })}</p>
+				<p class="text-sm font-semibold text-ink">{m.vizFound({ count: list.length })}</p>
 			{/if}
-			<select bind:value={order} aria-label={m.vizOrder()}>
+			<select
+				class="min-h-11 flex-none rounded-full border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong"
+				bind:value={order}
+				aria-label={m.vizOrder()}
+			>
 				{#each ORDERS as id (id)}<option value={id}>{ORDER_NAME[id]()}</option>{/each}
 			</select>
 		</div>
 	</div>
 
 	{#if list.length}
-		<ul class="grid-of-hits">
+		<ul
+			class="grid-of-hits grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] gap-3 max-[40rem]:grid-cols-2"
+		>
 			{#each list as hit, index (hitKey(hit))}
-				<li style:--i={Math.min(index, 11)} animate:flip={{ duration: 220 }}>
+				<li
+					class="motion-safe:animate-[arrive_260ms_ease-out_backwards] motion-safe:[animation-delay:calc(var(--i)*28ms)]"
+					style:--i={Math.min(index, 11)}
+					animate:flip={{ duration: 220 }}
+				>
 					<HitCard
 						{hit}
 						{now}
@@ -82,10 +92,11 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="none">
+		<p class="none rounded-[1.1rem] bg-page-2 p-6 text-center text-ink">
 			{m.vizNoneLeft()}
 			<button
 				type="button"
+				class="min-h-11 px-2 font-bold text-accent underline underline-offset-[0.25em]"
 				onclick={() => {
 					kind = 'all';
 					picked = null;
@@ -98,68 +109,7 @@
 <HitView {asked} {list} {now} bind:hit={opened} />
 
 <style>
-	.narrow {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.6rem;
-	}
-	.row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-	}
-	.row > p {
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	select {
-		min-height: 2.75rem;
-		flex: none;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 0.9rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.grid-of-hits {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
-		gap: 0.75rem;
-	}
-	.none {
-		border-radius: 1.1rem;
-		background: var(--bg-2);
-		padding: 1.5rem;
-		text-align: center;
-		color: var(--ink);
-	}
-	.none button {
-		min-height: 2.75rem;
-		padding-inline: 0.5rem;
-		font-weight: 700;
-		text-decoration: underline;
-		text-underline-offset: 0.25em;
-		color: var(--accent);
-	}
-	@media (width < 40rem) {
-		.grid-of-hits {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.row {
-			flex-wrap: wrap;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		li {
-			animation: arrive 260ms ease-out backwards;
-			animation-delay: calc(var(--i) * 28ms);
-		}
-	}
-	@keyframes arrive {
+	@keyframes -global-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(10px);

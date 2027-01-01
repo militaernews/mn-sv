@@ -104,7 +104,11 @@
 <SeoHead {title} description={m.nmCompareText()} path="/newsmix/compare" />
 
 <PageHeader title={m.nmCompareTitle()} lead={m.nmCompareText()}>
-	<button type="button" class="mn-pill mt-4" onclick={draw}>
+	<button
+		type="button"
+		class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-4"
+		onclick={draw}
+	>
 		<IconDices class="size-4" aria-hidden="true" />
 		{single ? m.nmVersusRandomOne() : m.nmVersusRandom()}
 	</button>
@@ -112,12 +116,18 @@
 
 <VersusPicker choices={data.options} {a} {b} onpick={(first, second) => show(first, second)} />
 
-<div class={['stage', busy && 'busy']} aria-busy={busy}>
+<div
+	class={[
+		'grid grid-cols-[minmax(0,1fr)] gap-5 mt-5 transition-opacity duration-150 ease-[ease]',
+		busy && 'opacity-55'
+	]}
+	aria-busy={busy}
+>
 	{#if picked}
 		<VersusBoard a={picked.a} b={picked.b} rows={data.rows}>
 			<button
 				type="button"
-				class="mn-pill is-small share"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-[0.6rem]"
 				onclick={() => copyText(page.url.href, m.nmLinkCopied(), m.toastCopyFailed())}
 			>
 				<IconLink class="size-4" aria-hidden="true" />{m.docsCopyLink()}
@@ -125,10 +135,15 @@
 		</VersusBoard>
 
 		{#if data.links}
-			<div class="pair">
+			<div
+				class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+			>
 				<VersusLinks a={picked.a} b={picked.b} links={data.links} />
 				{#await data.history}
-					<div class="waiting mn-skeleton" role="status">
+					<div
+						class="min-h-80 animate-pulse rounded-[0.6rem] bg-page-2 motion-reduce:animate-none"
+						role="status"
+					>
 						<span class="sr-only">{m.geoLoading()}</span>
 					</div>
 				{:then history}
@@ -145,31 +160,41 @@
 			</div>
 		{/if}
 		{#if !data.inside}
-			<aside>
-				<h2><IconLock class="size-4 shrink-0" aria-hidden="true" />{m.nmVersusMore()}</h2>
-				<ul>
+			<aside
+				class="grid justify-items-start gap-3 rounded-[1.1rem] border border-dashed border-line px-4 py-[1.1rem]"
+			>
+				<h2 class="flex items-center gap-2 text-[1.05rem] font-extrabold text-strong">
+					<IconLock class="size-4 shrink-0" aria-hidden="true" />{m.nmVersusMore()}
+				</h2>
+				<ul class="grid list-disc gap-[0.3rem] pl-[1.1rem] text-[0.925rem]">
 					{#each MORE as text (text)}<li>{text()}</li>{/each}
 				</ul>
-				<a href="/pricing" class="mn-pill is-main">{m.navPricing()}</a>
+				<a
+					href="/pricing"
+					class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					>{m.navPricing()}</a
+				>
 			</aside>
 		{/if}
 	{:else}
-		<div class="empty">
+		<div>
 			<EmptyState title={single ? m.nmVersusOneMore() : m.nmCompareEmpty()} />
 		</div>
 		{#if saved.length}
 			<section>
-				<h2>{m.nmVersusYours()}</h2>
-				<ul class="saved">
+				<h2 class="flex items-center gap-2 text-[1.05rem] font-extrabold text-strong">
+					{m.nmVersusYours()}
+				</h2>
+				<ul class="mt-[0.6rem] flex flex-wrap gap-[0.4rem]">
 					{#each saved as option (option.channelId)}
-						<li>
+						<li class="max-w-full">
 							<a
-								class="mn-pill is-small"
+								class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 max-w-full pl-[0.45rem]"
 								href={fill(option.channelId)}
 								data-sveltekit-reset="false"
 							>
 								<ChannelAvatar name={nameOf(option)} username={option.username} size="xs" />
-								<span>{nameOf(option)}</span>
+								<span class="truncate">{nameOf(option)}</span>
 							</a>
 						</li>
 					{/each}
@@ -185,78 +210,3 @@
 		/>
 	{/if}
 </div>
-
-<style>
-	.stage {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.25rem;
-		margin-top: 1.25rem;
-		transition: opacity 150ms ease;
-	}
-	.busy {
-		opacity: 0.55;
-	}
-	.stage :global(.share) {
-		margin-top: 0.6rem;
-	}
-	.pair {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		align-items: start;
-		gap: 1.25rem;
-	}
-	.waiting {
-		min-height: 20rem;
-	}
-	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	aside {
-		display: grid;
-		justify-items: start;
-		gap: 0.75rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.1rem;
-		padding: 1.1rem 1rem;
-	}
-	aside ul {
-		display: grid;
-		gap: 0.3rem;
-		padding-left: 1.1rem;
-		font-size: 0.925rem;
-		list-style: disc;
-	}
-	.empty :global(.mn-empty) {
-		justify-items: center;
-		text-align: center;
-	}
-	.saved {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.6rem;
-	}
-	.saved li {
-		max-width: 100%;
-	}
-	.saved a {
-		max-width: 100%;
-		padding-left: 0.45rem;
-	}
-	.saved span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	@media (width >= 64rem) {
-		.pair {
-			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		}
-	}
-</style>

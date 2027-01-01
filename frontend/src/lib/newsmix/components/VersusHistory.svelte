@@ -95,10 +95,15 @@
 	}
 </script>
 
-<section class="history" aria-labelledby="nm-versus-history">
-	<h2 id="nm-versus-history">{m.nmVersusHistory()}</h2>
+<section
+	class="min-w-0 rounded-[1.1rem] border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+	aria-labelledby="nm-versus-history"
+>
+	<h2 id="nm-versus-history" class="mb-[0.7rem] text-[1.05rem] font-extrabold text-strong">
+		{m.nmVersusHistory()}
+	</h2>
 	{#if rows.length < 3}
-		<p class="note">{m.nmVersusShort()}</p>
+		<p class="text-[0.875rem] text-muted">{m.nmVersusShort()}</p>
 	{:else}
 		<FilterChips
 			label={m.nmVersusScale()}
@@ -109,24 +114,35 @@
 			small
 			bind:value={scale}
 		/>
-		<p class="readout">
-			<b>{monthLabel(rows[at].month, locale)}</b>
+		<p class="mt-[0.8rem] flex flex-wrap items-baseline gap-x-4 gap-y-[0.15rem] text-[0.875rem]">
+			<b class="min-w-[5.5rem] text-strong">{monthLabel(rows[at].month, locale)}</b>
 			{#each SIDES as side (side)}
-				<span>
-					<i class={[side]} aria-hidden="true"></i>
-					<span class="name">{names[side]}</span>
-					<strong>{write(side, at)}</strong>
+				<span class="inline-flex min-w-0 max-w-full items-baseline gap-[0.4rem]">
+					<i
+						class={[
+							'h-[0.2rem] w-[0.9rem] flex-none self-center rounded-full',
+							side === 'a' ? 'bg-[var(--nm-c1)]' : 'bg-[var(--nm-c2)]'
+						]}
+						aria-hidden="true"
+					></i>
+					<span class="overflow-hidden text-ellipsis whitespace-nowrap text-muted"
+						>{names[side]}</span
+					>
+					<strong class="min-w-[3ch] tabular-nums text-strong">{write(side, at)}</strong>
 				</span>
 			{/each}
 		</p>
-		<div class="frame">
-			<div class="scale" aria-hidden="true">
+		<div class="mt-4 grid grid-cols-[2.6rem_minmax(0,1fr)]">
+			<div class="relative" aria-hidden="true">
 				{#each [1, 0.5, 0] as share (share)}
-					<span style:top="{(1 - share) * 100}%">{axis(top * share)}</span>
+					<span
+						class="absolute left-0 -translate-y-1/2 text-[0.72rem] tabular-nums text-muted"
+						style:top="{(1 - share) * 100}%">{axis(top * share)}</span
+					>
 				{/each}
 			</div>
 			<div
-				class="plot"
+				class="relative h-48 cursor-crosshair rounded-[0.3rem] touch-pan-y focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[6px] md:h-60"
 				role="slider"
 				tabindex="0"
 				aria-label={m.nmVersusHistory()}
@@ -142,22 +158,46 @@
 				onpointerleave={(event) => event.pointerType === 'mouse' && (pointed = null)}
 				{onkeydown}
 			>
-				<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+				<svg
+					class="block h-full w-full overflow-visible motion-safe:animate-[nm-versus-history-draw_900ms_ease-out]"
+					viewBox="0 0 300 100"
+					preserveAspectRatio="none"
+					aria-hidden="true"
+				>
 					{#each [0, 50, 100] as line (line)}
-						<line x1="0" x2="300" y1={line} y2={line} />
+						<line
+							class="[stroke:var(--line)] [vector-effect:non-scaling-stroke]"
+							x1="0"
+							x2="300"
+							y1={line}
+							y2={line}
+						/>
 					{/each}
 					{#each lines as { side, paths } (side)}
 						{#each paths as path (path)}
-							<polyline class={[side]} points={path} />
+							<polyline
+								class={[
+									'fill-none [stroke-width:2px] [stroke-linejoin:round] [stroke-linecap:round] [vector-effect:non-scaling-stroke]',
+									side === 'a' ? '[stroke:var(--nm-c1)]' : '[stroke:var(--nm-c2)]'
+								]}
+								points={path}
+							/>
 						{/each}
 					{/each}
 				</svg>
-				<span class="cross" style:left="{x(at)}%" aria-hidden="true"></span>
+				<span
+					class="pointer-events-none absolute inset-y-0 w-px bg-muted opacity-60"
+					style:left="{x(at)}%"
+					aria-hidden="true"
+				></span>
 				{#each SIDES as side (side)}
 					{const value = $derived(read(side, at))}
 					{#if value !== null}
 						<span
-							class={['spot', side]}
+							class={[
+								'pointer-events-none absolute h-[0.7rem] w-[0.7rem] [translate:-50%_-50%] rounded-full border-2 border-card',
+								side === 'a' ? 'bg-[var(--nm-c1)]' : 'bg-[var(--nm-c2)]'
+							]}
 							style:left="{x(at)}%"
 							style:top="{y(value)}%"
 							aria-hidden="true"
@@ -165,31 +205,61 @@
 					{/if}
 				{/each}
 			</div>
-			<div class="years" aria-hidden="true">
+			<div class="relative col-start-2 mt-[0.4rem] h-[1.3rem]" aria-hidden="true">
 				{#each ticks as tick (tick.key)}
-					<span style:left="{x(tick.index)}%">{tick.label}</span>
+					<span
+						class="absolute text-[0.72rem] tabular-nums text-muted"
+						style:left="{x(tick.index)}%">{tick.label}</span
+					>
 				{/each}
 			</div>
 		</div>
-		<details>
-			<summary>{m.nmEngTable()}</summary>
+		<details class="mt-[0.4rem] text-[0.85rem]">
+			<summary class="inline-flex min-h-[2.75rem] cursor-pointer items-center font-bold text-accent"
+				>{m.nmEngTable()}</summary
+			>
 			<!-- A region that scrolls has to be reachable by keyboard. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div class="sheet" role="region" tabindex="0" aria-label={m.nmVersusHistory()}>
-				<table>
+			<div
+				class="max-h-72 overflow-auto"
+				role="region"
+				tabindex="0"
+				aria-label={m.nmVersusHistory()}
+			>
+				<table class="w-full border-collapse">
 					<thead>
 						<tr>
-							<th scope="col">{m.nmVersusMonth()}</th>
-							<th scope="col">{names.a}</th>
-							<th scope="col">{names.b}</th>
+							<th
+								scope="col"
+								class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-left font-semibold tabular-nums text-strong"
+								>{m.nmVersusMonth()}</th
+							>
+							<th
+								scope="col"
+								class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+								>{names.a}</th
+							>
+							<th
+								scope="col"
+								class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+								>{names.b}</th
+							>
 						</tr>
 					</thead>
 					<tbody>
 						{#each rows.toReversed() as row (row.month)}
 							<tr>
-								<th scope="row">{monthLabel(row.month, locale)}</th>
-								<td>{row.a === null ? '–' : full(row.a, locale)}</td>
-								<td>{row.b === null ? '–' : full(row.b, locale)}</td>
+								<th
+									scope="row"
+									class="border-t border-line px-2 py-[0.35rem] text-left font-semibold tabular-nums"
+									>{monthLabel(row.month, locale)}</th
+								>
+								<td class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+									>{row.a === null ? '–' : full(row.a, locale)}</td
+								>
+								<td class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+									>{row.b === null ? '–' : full(row.b, locale)}</td
+								>
 							</tr>
 						{/each}
 					</tbody>
@@ -200,200 +270,7 @@
 </section>
 
 <style>
-	.history {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.1rem 1rem;
-	}
-	h2 {
-		margin-bottom: 0.7rem;
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.note {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.readout {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.15rem 1rem;
-		margin-top: 0.8rem;
-		font-size: 0.875rem;
-	}
-	.readout > b {
-		min-width: 5.5rem;
-		color: var(--strong);
-	}
-	.readout > span {
-		display: inline-flex;
-		min-width: 0;
-		max-width: 100%;
-		align-items: baseline;
-		gap: 0.4rem;
-	}
-	.readout i {
-		width: 0.9rem;
-		height: 0.2rem;
-		flex: none;
-		align-self: center;
-		border-radius: 999px;
-	}
-	.name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.readout strong {
-		min-width: 3ch;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	i.a {
-		background: var(--nm-c1);
-	}
-	i.b {
-		background: var(--nm-c2);
-	}
-	.frame {
-		display: grid;
-		grid-template-columns: 2.6rem minmax(0, 1fr);
-		margin-top: 1rem;
-	}
-	.scale {
-		position: relative;
-	}
-	.scale span {
-		position: absolute;
-		left: 0;
-		transform: translateY(-50%);
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.plot {
-		position: relative;
-		height: 12rem;
-		cursor: crosshair;
-		border-radius: 0.3rem;
-		touch-action: pan-y;
-	}
-	.plot:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 6px;
-	}
-	svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-	}
-	line {
-		stroke: var(--line);
-		vector-effect: non-scaling-stroke;
-	}
-	polyline {
-		fill: none;
-		stroke: var(--nm-c1);
-		stroke-width: 2px;
-		stroke-linejoin: round;
-		stroke-linecap: round;
-		vector-effect: non-scaling-stroke;
-	}
-	polyline.b {
-		stroke: var(--nm-c2);
-	}
-	.cross {
-		position: absolute;
-		inset-block: 0;
-		width: 1px;
-		background: var(--muted);
-		opacity: 0.6;
-		pointer-events: none;
-	}
-	.spot {
-		position: absolute;
-		width: 0.7rem;
-		height: 0.7rem;
-		translate: -50% -50%;
-		border: 2px solid var(--card);
-		border-radius: 999px;
-		background: var(--nm-c1);
-		pointer-events: none;
-	}
-	.spot.b {
-		background: var(--nm-c2);
-	}
-	.years {
-		position: relative;
-		grid-column: 2;
-		height: 1.3rem;
-		margin-top: 0.4rem;
-	}
-	.years span {
-		position: absolute;
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	details {
-		margin-top: 0.4rem;
-		font-size: 0.85rem;
-	}
-	summary {
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.sheet {
-		max-height: 18rem;
-		overflow: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-	}
-	th,
-	td {
-		border-top: 1px solid var(--line);
-		padding: 0.35rem 0.5rem;
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	th:first-child {
-		text-align: left;
-		font-weight: 600;
-	}
-	thead th {
-		position: sticky;
-		top: 0;
-		border: 0;
-		background: var(--card);
-		color: var(--strong);
-	}
-	@media (width >= 48rem) {
-		.history {
-			padding: 1.35rem 1.5rem;
-		}
-		.plot {
-			height: 15rem;
-		}
-	}
-	/* The lines appear from the first month to the last. */
-	@media (prefers-reduced-motion: no-preference) {
-		svg {
-			animation: draw 900ms ease-out;
-		}
-	}
-	@keyframes draw {
+	@keyframes -global-nm-versus-history-draw {
 		from {
 			clip-path: inset(-10px 100% -10px -10px);
 		}

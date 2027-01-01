@@ -86,10 +86,21 @@
 	});
 
 	const active = (href: string) => isUnder(page.url.pathname, href);
+
+	const railLink =
+		'group relative flex min-h-[2.35rem] items-center gap-[0.65rem] rounded-[0.7rem] px-[0.55rem] py-1 text-[0.86rem] transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent motion-reduce:transition-none [@media(any-pointer:coarse)]:min-h-11';
+	const railLinkTone = (on: boolean) =>
+		on
+			? "bg-accent-soft font-bold text-accent before:absolute before:top-[22%] before:bottom-[22%] before:left-[-0.75rem] before:w-[3px] before:rounded-r-[3px] before:bg-accent before:content-['']"
+			: 'font-semibold text-muted hover:bg-[color-mix(in_srgb,var(--accent)_9%,transparent)] hover:text-strong';
+	const railMeta =
+		'text-[0.6rem] font-bold tracking-[0.04em] text-muted opacity-0 transition-[opacity] duration-150 group-hover:opacity-75 group-focus-visible:opacity-75 motion-reduce:transition-none';
+	const railHeading =
+		'mx-[0.55rem] mt-1 mb-[0.15rem] text-[0.65rem] font-extrabold tracking-[0.11em] text-muted uppercase';
 </script>
 
 {#snippet links(list: RailLink[])}
-	<ul class="rail-list">
+	<ul class="m-0 grid list-none gap-[0.1rem] p-0">
 		{#each list as item (item.href)}
 			{const Icon = $derived(item.icon)}
 			{const current = $derived(active(item.href))}
@@ -97,18 +108,18 @@
 			<li>
 				<a
 					href={item.href}
-					class={['rail-link', current && 'is-active']}
+					class={[railLink, railLinkTone(current)]}
 					aria-current={current ? 'page' : undefined}
 				>
 					<Icon class="size-[18px] shrink-0" aria-hidden="true" />
-					<span class="rail-label">{item.label}</span>
+					<span class="min-w-0 flex-1 truncate">{item.label}</span>
 					{#if fresh && item.href === '/changelog'}
-						<span class="rail-dot" aria-hidden="true"></span>
+						<span class="size-2 flex-none rounded-full bg-[var(--nm-c2)]" aria-hidden="true"></span>
 					{/if}
 					{#if item.href === '/tools'}
-						<span class="rail-meta" aria-hidden="true">G T</span>
+						<span class={railMeta} aria-hidden="true">G T</span>
 					{:else if item.href === '/'}
-						<span class="rail-meta" aria-hidden="true">G H</span>
+						<span class={railMeta} aria-hidden="true">G H</span>
 					{/if}
 				</a>
 			</li>
@@ -116,205 +127,47 @@
 	</ul>
 {/snippet}
 
-<nav class="site-rail" aria-label={copy.menu}>
-	<a href="/" class="rail-brand" aria-label="MilitärNews">
-		<img src="/icon.svg" alt="" width="32" height="32" />
-		<span class="rail-brand-text">
-			<strong>MilitärNews</strong>
-			<small>{copy.tagline}</small>
+<nav
+	class="site-rail fixed top-0 bottom-0 left-0 z-[46] hidden w-[var(--rail-width)] flex-col border-r border-line bg-glass px-3 pt-[0.85rem] pb-[0.65rem] backdrop-blur-[14px] [view-transition-name:site-rail] lg:flex"
+	aria-label={copy.menu}
+>
+	<a
+		href="/"
+		class="group flex min-h-11 items-center gap-[0.65rem] rounded-[0.85rem] px-[0.35rem] py-1 text-strong"
+		aria-label="MilitärNews"
+	>
+		<img
+			src="/icon.svg"
+			alt=""
+			width="32"
+			height="32"
+			class="size-8 flex-none rounded-full shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent)] transition-[box-shadow] duration-200 group-hover:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_35%,transparent)] motion-reduce:transition-none"
+		/>
+		<span class="grid min-w-0 leading-[1.15]">
+			<strong class="text-[0.95rem] font-extrabold tracking-[-0.02em]">MilitärNews</strong>
+			<small class="truncate text-[0.68rem] text-muted">{copy.tagline}</small>
 		</span>
 	</a>
 
-	<div class="rail-scroll">
-		<section class="rail-group" aria-labelledby="rail-workspace">
-			<p id="rail-workspace" class="rail-heading">{copy.workspace}</p>
+	<div
+		class="-mx-1 mt-[0.7rem] flex min-h-0 flex-1 flex-col gap-[0.7rem] overflow-y-auto px-1 [scrollbar-width:thin]"
+	>
+		<section class="grid gap-[0.15rem]" aria-labelledby="rail-workspace">
+			<p id="rail-workspace" class={railHeading}>{copy.workspace}</p>
 			{@render links(workspace)}
 		</section>
-		<section class="rail-group" aria-labelledby="rail-tools">
-			<p id="rail-tools" class="rail-heading">{copy.tools}</p>
+		<section class="grid gap-[0.15rem]" aria-labelledby="rail-tools">
+			<p id="rail-tools" class={railHeading}>{copy.tools}</p>
 			{@render links(tools)}
 		</section>
-		<section class="rail-group" aria-labelledby="rail-library">
-			<p id="rail-library" class="rail-heading">{copy.library}</p>
+		<section class="grid gap-[0.15rem]" aria-labelledby="rail-library">
+			<p id="rail-library" class={railHeading}>{copy.library}</p>
 			{@render links(library)}
 		</section>
 	</div>
 
-	<div class="rail-bottom">
-		<p class="rail-heading">{copy.account}</p>
+	<div class="mt-[0.4rem] grid gap-[0.15rem] border-t border-line pt-[0.6rem]">
+		<p class={railHeading}>{copy.account}</p>
 		{@render links(bottom)}
 	</div>
 </nav>
-
-<style>
-	.site-rail {
-		position: fixed;
-		top: 0;
-		bottom: 0;
-		left: 0;
-		z-index: 46;
-		display: none;
-		width: var(--rail-width);
-		flex-direction: column;
-		border-right: 1px solid var(--line);
-		background: var(--bg-glass);
-		padding: 0.85rem 0.75rem 0.65rem;
-		backdrop-filter: blur(14px);
-		view-transition-name: site-rail;
-	}
-	@media (min-width: 64rem) {
-		.site-rail {
-			display: flex;
-		}
-	}
-	.rail-brand {
-		display: flex;
-		align-items: center;
-		gap: 0.65rem;
-		min-height: 2.75rem;
-		border-radius: 0.85rem;
-		padding: 0.25rem 0.35rem;
-		color: var(--strong);
-	}
-	.rail-brand img {
-		width: 2rem;
-		height: 2rem;
-		flex: none;
-		border-radius: 999px;
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
-		transition: box-shadow 200ms ease;
-	}
-	.rail-brand:hover img {
-		box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
-	}
-	.rail-brand-text {
-		display: grid;
-		min-width: 0;
-		line-height: 1.15;
-	}
-	.rail-brand-text strong {
-		font-size: 0.95rem;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-	}
-	.rail-brand-text small {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		font-size: 0.68rem;
-		color: var(--muted);
-		white-space: nowrap;
-	}
-	.rail-scroll {
-		display: flex;
-		min-height: 0;
-		flex: 1;
-		flex-direction: column;
-		gap: 0.7rem;
-		overflow-y: auto;
-		margin: 0.7rem -0.25rem 0;
-		padding: 0 0.25rem;
-		scrollbar-width: thin;
-	}
-	.rail-group {
-		display: grid;
-		gap: 0.15rem;
-	}
-	.rail-heading {
-		margin: 0.25rem 0.55rem 0.15rem;
-		font-size: 0.65rem;
-		font-weight: 800;
-		letter-spacing: 0.11em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.rail-list {
-		display: grid;
-		gap: 0.1rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.rail-link {
-		position: relative;
-		display: flex;
-		min-height: 2.35rem;
-		align-items: center;
-		gap: 0.65rem;
-		border-radius: 0.7rem;
-		padding: 0.25rem 0.55rem;
-		font-size: 0.86rem;
-		font-weight: 600;
-		color: var(--muted);
-		transition:
-			color 150ms ease,
-			background-color 150ms ease;
-	}
-	.rail-link:hover {
-		background: color-mix(in srgb, var(--accent) 9%, transparent);
-		color: var(--strong);
-	}
-	@media (any-pointer: coarse) {
-		.rail-link {
-			min-height: 2.75rem;
-		}
-	}
-	.rail-link.is-active {
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-weight: 700;
-	}
-	.rail-link.is-active::before {
-		content: '';
-		position: absolute;
-		top: 22%;
-		bottom: 22%;
-		left: -0.75rem;
-		width: 3px;
-		border-radius: 0 3px 3px 0;
-		background: var(--accent);
-	}
-	.rail-link:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.rail-label {
-		min-width: 0;
-		flex: 1;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.rail-meta {
-		font-size: 0.6rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		color: var(--muted);
-		opacity: 0;
-		transition: opacity 150ms ease;
-	}
-	.rail-link:hover .rail-meta,
-	.rail-link:focus-visible .rail-meta {
-		opacity: 0.75;
-	}
-	.rail-dot {
-		width: 0.5rem;
-		height: 0.5rem;
-		flex: none;
-		border-radius: 999px;
-		background: var(--nm-c2);
-	}
-	.rail-bottom {
-		display: grid;
-		gap: 0.15rem;
-		margin-top: 0.4rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.6rem;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.rail-link,
-		.rail-meta,
-		.rail-brand img {
-			transition: none;
-		}
-	}
-</style>

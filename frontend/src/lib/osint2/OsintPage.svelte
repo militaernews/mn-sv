@@ -172,9 +172,16 @@
 
 <svelte:window ondragover={dragOver} ondragleave={dragLeave} ondrop={drop} />
 
-<main class="osint page-shell page-shell--wide">
+<main
+	class="osint mx-auto grid w-full max-w-wide min-w-0 grid-cols-[minmax(0,1fr)] gap-[0.9rem] px-[var(--page-gutter)] pt-[var(--page-top)] pb-[var(--page-bottom)] [--osint-good:light-dark(#15803d,#4ade80)] [--osint-bad:light-dark(#b91c1c,#f87171)] max-[760px]:px-[0.65rem] [@media(any-pointer:coarse)]:[&_:is(button,select,summary,input:not([type=range]))]:min-h-11 [@media(any-pointer:coarse)]:[&_:is(button,select,summary,input:not([type=range]))]:min-w-11 [@media(any-pointer:coarse)]:[&_:is(select,textarea,input)]:text-base"
+>
 	{#if dropping}
-		<div class="drop"><IconUpload aria-hidden="true" /> {m.osintDrop()}</div>
+		<div
+			class="drop pointer-events-none fixed inset-3 z-[60] flex items-center justify-center gap-[0.6rem] rounded-[1.25rem] border-[3px] border-dashed border-accent bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] text-[1.1rem] font-extrabold text-strong"
+		>
+			<IconUpload aria-hidden="true" />
+			{m.osintDrop()}
+		</div>
 	{/if}
 	<input
 		bind:this={importInput}
@@ -187,38 +194,59 @@
 		}}
 	/>
 	<PageHeader eyebrow={m.osintEyebrow()} title={m.osintTitle()} lead={m.osintLead()}>
-		<div class="case-bar mt-4">
+		<div class="case-bar mt-4 flex flex-wrap items-center gap-[0.3rem]">
 			{#if osint.cases.length}
-				<select value={osint.active?.id ?? ''} onchange={openCase} aria-label={m.osintCases()}>
+				<select
+					class="max-w-56 min-h-[2.4rem] rounded-[0.6rem] border border-line bg-page px-[0.45rem] text-[0.78rem] font-bold text-ink max-[760px]:max-w-none max-[760px]:flex-1"
+					value={osint.active?.id ?? ''}
+					onchange={openCase}
+					aria-label={m.osintCases()}
+				>
 					{#each osint.cases as item (item.id)}
 						<option value={item.id}>{item.name} · {item.entities}</option>
 					{/each}
 				</select>
 			{/if}
 			{#if osint.active && !starting}
-				<button type="button" class="quiet" onclick={() => (starting = true)}>
+				<button
+					type="button"
+					class="quiet inline-flex min-h-[2.4rem] items-center gap-1 rounded-full border border-line bg-card px-[0.65rem] text-[0.78rem] font-bold text-muted enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
+					onclick={() => (starting = true)}
+				>
 					<IconPlus />
 					{m.osintNewCase()}
 				</button>
 				<button
 					type="button"
-					class="quiet"
+					class="quiet inline-flex min-h-[2.4rem] items-center gap-1 rounded-full border border-line bg-card px-[0.65rem] text-[0.78rem] font-bold text-muted enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
 					onclick={() => importInput?.click()}
 					disabled={importing}
 				>
 					<IconUpload />
 					{m.osintImport()}
 				</button>
-				<button type="button" class="quiet" onclick={exportCase}>
+				<button
+					type="button"
+					class="quiet inline-flex min-h-[2.4rem] items-center gap-1 rounded-full border border-line bg-card px-[0.65rem] text-[0.78rem] font-bold text-muted enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
+					onclick={exportCase}
+				>
 					<IconDownload />
 					{m.osintExport()}
 				</button>
-				<button type="button" class="quiet danger" onclick={removeCase}>
+				<button
+					type="button"
+					class="quiet danger inline-flex min-h-[2.4rem] items-center gap-1 rounded-full border border-line bg-card px-[0.65rem] text-[0.78rem] font-bold text-muted enabled:hover:border-[var(--osint-bad)] enabled:hover:text-[var(--osint-bad)] disabled:opacity-50"
+					onclick={removeCase}
+				>
 					<IconTrash />
 					{m.osintDeleteCase()}
 				</button>
 			{:else if osint.active}
-				<button type="button" class="quiet" onclick={() => (starting = false)}>
+				<button
+					type="button"
+					class="quiet inline-flex min-h-[2.4rem] items-center gap-1 rounded-full border border-line bg-card px-[0.65rem] text-[0.78rem] font-bold text-muted enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
+					onclick={() => (starting = false)}
+				>
 					<IconBack />
 					{m.osintBackToCase()}
 				</button>
@@ -227,11 +255,15 @@
 	</PageHeader>
 
 	{#if osint.degraded}
-		<p class="notice">{m.osintStorageDegraded()}</p>
+		<p
+			class="notice m-0 rounded-[0.8rem] border border-[color-mix(in_srgb,var(--color-warning)_45%,var(--line))] bg-[color-mix(in_srgb,var(--color-warning)_8%,transparent)] px-[0.8rem] py-[0.6rem] text-[0.78rem] font-semibold text-ink"
+		>
+			{m.osintStorageDegraded()}
+		</p>
 	{/if}
 
 	{#if !osint.ready}
-		<p class="loading">{m.osintLoading()}</p>
+		<p class="loading-note m-0 text-[0.85rem] text-muted">{m.osintLoading()}</p>
 	{:else if !osint.active || starting}
 		<StartScreen
 			onstarted={() => {
@@ -241,27 +273,43 @@
 			onimport={() => importInput?.click()}
 		/>
 	{:else}
-		<div class="case-line">
+		<div class="case-line flex flex-wrap items-center gap-[0.4rem]">
 			<input
-				class="case-name"
+				class="case-name min-h-8 min-w-48 max-w-[min(100%,40rem)] rounded-lg border border-transparent bg-transparent px-[0.4rem] text-base font-extrabold text-strong [field-sizing:content] hover:border-line focus-visible:border-accent focus-visible:bg-page focus-visible:outline-none"
 				value={osint.active.name}
 				onchange={(event) => osint.rename(event.currentTarget.value)}
 				aria-label={m.osintCaseName()}
 			/>
-			<span class="fact">{m.osintStatsEntities({ count: entities.length })}</span>
-			<span class="fact">{m.osintStatsRelations({ count: edges.length })}</span>
-			<span class="fact">{m.osintStatsGraded({ count: graded })}</span>
-			<span class="fact">{m.osintStatsOrphans({ count: loose.length })}</span>
+			<span
+				class="fact rounded-full border border-line bg-card px-2 py-[0.1rem] text-[0.78rem] font-bold text-muted tabular-nums"
+				>{m.osintStatsEntities({ count: entities.length })}</span
+			>
+			<span
+				class="fact rounded-full border border-line bg-card px-2 py-[0.1rem] text-[0.78rem] font-bold text-muted tabular-nums"
+				>{m.osintStatsRelations({ count: edges.length })}</span
+			>
+			<span
+				class="fact rounded-full border border-line bg-card px-2 py-[0.1rem] text-[0.78rem] font-bold text-muted tabular-nums"
+				>{m.osintStatsGraded({ count: graded })}</span
+			>
+			<span
+				class="fact rounded-full border border-line bg-card px-2 py-[0.1rem] text-[0.78rem] font-bold text-muted tabular-nums"
+				>{m.osintStatsOrphans({ count: loose.length })}</span
+			>
 		</div>
 
 		<NextSteps onpick={goTo} />
 
 		{#key osint.active.id}
-			<div class="workspace">
-				<div class="col entities">
+			<div
+				class="workspace grid grid-cols-[minmax(220px,260px)_minmax(0,1fr)_minmax(300px,360px)] items-start gap-3 max-[1180px]:grid-cols-[minmax(220px,280px)_minmax(0,1fr)] max-[760px]:grid-cols-[minmax(0,1fr)]"
+			>
+				<div class="col entities min-w-0">
 					<EntityList />
 				</div>
-				<div class="col graph">
+				<div
+					class="col graph grid min-w-0 gap-[0.4rem] [@media(min-width:761px)_and_(min-height:36rem)]:sticky [@media(min-width:761px)_and_(min-height:36rem)]:top-[var(--sticky-top)] [@media(min-width:761px)_and_(min-height:36rem)]:self-start max-[760px]:-order-1"
+				>
 					<GraphCanvas
 						{entities}
 						{edges}
@@ -274,20 +322,28 @@
 						onselect={(id) => (osint.selectedId = id)}
 						onmove={(id, point) => osint.moveEntity(id, point)}
 					/>
-					<div class="legend">
+					<div class="legend flex flex-wrap items-center gap-[0.35rem]">
 						{#each types.slice(0, 6) as row (row.type)}
-							<span class="legend-item">
-								<span class="dot" style:--tone={ENTITY_COLORS[row.type]}></span>
+							<span
+								class="legend-item inline-flex items-center gap-1 rounded-full border border-line bg-card px-[0.45rem] py-[0.05rem] text-[0.78rem] font-bold text-muted"
+							>
+								<span
+									class="dot size-[0.45rem] rounded-full bg-[var(--tone)]"
+									style:--tone={ENTITY_COLORS[row.type]}
+								></span>
 								{entityTypeLabel(row.type)}
 								{row.count}
 							</span>
 						{/each}
-						<span class="legend-hint">{m.osintGraphHint()}</span>
+						<span class="legend-hint ml-auto text-[0.78rem] text-muted">{m.osintGraphHint()}</span>
 					</div>
 				</div>
-				<div class="col side" bind:this={side}>
+				<div
+					class="col side grid min-w-0 scroll-mt-[var(--sticky-top)] gap-2 max-[1180px]:col-span-full max-[760px]:col-auto!"
+					bind:this={side}
+				>
 					<div
-						class="tabs"
+						class="tabs flex flex-wrap gap-[0.2rem]"
 						role="tablist"
 						tabindex="-1"
 						aria-label={m.osintPanelTabs()}
@@ -301,14 +357,19 @@
 								aria-selected={tab === item.id}
 								aria-controls="osint-panel"
 								tabindex={tab === item.id ? 0 : -1}
+								class="inline-flex min-h-9 items-center gap-1 rounded-[0.55rem] px-2 text-[0.78rem] font-bold text-muted hover:text-strong aria-selected:bg-accent-soft aria-selected:text-accent aria-selected:shadow-[inset_0_-2px_var(--accent)]"
 								onclick={() => (tab = item.id)}
 							>
 								{item.label()}
 								{#if item.id === 'evidence' && osint.evidence.length}
-									<span class="badge">{osint.evidence.length}</span>
+									<span class="badge badge-primary badge-sm font-extrabold tabular-nums"
+										>{osint.evidence.length}</span
+									>
 								{/if}
 								{#if item.id === 'research' && (osint.active?.researchLog?.length ?? 0)}
-									<span class="badge">{osint.active?.researchLog.length}</span>
+									<span class="badge badge-primary badge-sm font-extrabold tabular-nums"
+										>{osint.active?.researchLog.length}</span
+									>
 								{/if}
 							</button>
 						{/each}
@@ -333,255 +394,3 @@
 		{/key}
 	{/if}
 </main>
-
-<style>
-	.osint {
-		--osint-good: light-dark(#15803d, #4ade80);
-		--osint-bad: light-dark(#b91c1c, #f87171);
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.9rem;
-		max-width: var(--page-wide);
-		margin-inline: auto;
-		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
-	}
-	.case-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem;
-	}
-	.case-bar select {
-		min-height: 2.4rem;
-		max-width: 14rem;
-		border: 1px solid var(--line);
-		border-radius: 0.6rem;
-		background: var(--bg);
-		color: var(--ink);
-		padding: 0 0.45rem;
-		font-size: 0.78rem;
-		font-weight: 700;
-	}
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.4rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 0.65rem;
-		color: var(--muted);
-		font-size: 0.78rem;
-		font-weight: 700;
-	}
-	.quiet:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.quiet:disabled {
-		opacity: 0.5;
-	}
-	.quiet.danger:hover {
-		border-color: var(--osint-bad);
-		color: var(--osint-bad);
-	}
-	.notice {
-		margin: 0;
-		border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--line));
-		border-radius: 0.8rem;
-		background: color-mix(in srgb, var(--color-warning) 8%, transparent);
-		padding: 0.6rem 0.8rem;
-		color: var(--ink);
-		font-size: 0.78rem;
-		font-weight: 600;
-	}
-	.loading {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.85rem;
-	}
-	.case-line {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.case-name {
-		min-height: 2rem;
-		field-sizing: content;
-		min-width: 12rem;
-		max-width: min(100%, 40rem);
-		border: 1px solid transparent;
-		border-radius: 0.5rem;
-		background: none;
-		padding: 0 0.4rem;
-		color: var(--strong);
-		font-size: 1rem;
-		font-weight: 800;
-	}
-	.case-name:hover {
-		border-color: var(--line);
-	}
-	.case-name:focus-visible {
-		border-color: var(--accent);
-		outline: none;
-		background: var(--bg);
-	}
-	.fact {
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0.1rem 0.5rem;
-		color: var(--muted);
-		font-size: 0.78rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-	}
-	.workspace {
-		display: grid;
-		grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(300px, 360px);
-		gap: 0.75rem;
-		align-items: start;
-	}
-	.col {
-		min-width: 0;
-	}
-	.graph {
-		display: grid;
-		gap: 0.4rem;
-	}
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem;
-	}
-	.legend-item {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0.05rem 0.45rem;
-		color: var(--muted);
-		font-size: 0.78rem;
-		font-weight: 700;
-	}
-	.dot {
-		width: 0.45rem;
-		height: 0.45rem;
-		border-radius: 999px;
-		background: var(--tone);
-	}
-	.legend-hint {
-		margin-left: auto;
-		color: var(--muted);
-		font-size: 0.78rem;
-	}
-	.side {
-		display: grid;
-		gap: 0.5rem;
-	}
-	.tabs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.2rem;
-	}
-	.tabs button {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.25rem;
-		border-radius: 0.55rem;
-		padding: 0 0.5rem;
-		color: var(--muted);
-		font-size: 0.78rem;
-		font-weight: 700;
-	}
-	.tabs button:hover {
-		color: var(--strong);
-	}
-	.tabs [aria-selected='true'] {
-		background: var(--accent-soft);
-		color: var(--accent);
-		box-shadow: inset 0 -2px var(--accent);
-	}
-	.badge {
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 0.3rem;
-		color: var(--accent-ink);
-		font-size: 0.78rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-	}
-	.drop {
-		position: fixed;
-		inset: 0.75rem;
-		z-index: 60;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.6rem;
-		border: 3px dashed var(--accent);
-		border-radius: 1.25rem;
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
-		color: var(--strong);
-		font-size: 1.1rem;
-		font-weight: 800;
-		pointer-events: none;
-	}
-	/* The graph stays in view beside the lists and panels, down to the two-column layout. */
-	@media (min-width: 761px) and (min-height: 36rem) {
-		.graph {
-			position: sticky;
-			top: var(--sticky-top);
-			align-self: start;
-		}
-	}
-	.side {
-		scroll-margin-top: var(--sticky-top);
-	}
-	/* Fingers need more room than a mouse, in every panel. */
-	@media (any-pointer: coarse) {
-		.osint.osint :global(:is(button, select, summary, input:not([type='range']))) {
-			min-width: 2.75rem;
-			min-height: 2.75rem;
-		}
-		.quiet,
-		.tabs button {
-			min-height: 2.75rem;
-		}
-		.osint.osint :global(:is(select, textarea, input)) {
-			font-size: 1rem;
-		}
-	}
-	@media (max-width: 1180px) {
-		.workspace {
-			grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-		}
-		.side {
-			grid-column: 1 / -1;
-		}
-	}
-	@media (max-width: 760px) {
-		.osint {
-			padding-inline: 0.65rem;
-		}
-		.workspace {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.graph {
-			order: -1;
-		}
-		.side {
-			grid-column: auto;
-		}
-		.case-bar select {
-			max-width: none;
-			flex: 1;
-		}
-	}
-</style>

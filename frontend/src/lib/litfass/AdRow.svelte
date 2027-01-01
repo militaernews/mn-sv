@@ -73,10 +73,19 @@
 	);
 </script>
 
-<article class={['row', `is-${standing}`]}>
+<article
+	class={[
+		'row grid gap-x-4 gap-y-3 rounded-[1.125rem] border border-line bg-card p-3 transition-[border-color] duration-[150ms] ease-[ease] hover:[border-color:color-mix(in_srgb,var(--accent)_45%,var(--line))] motion-reduce:transition-none',
+		"grid-cols-[auto_minmax(0,1fr)] [grid-template-areas:'look_what'_'figures_figures'_'do_do'] items-start min-[34rem]:grid-cols-[auto_minmax(0,1fr)_auto] min-[34rem]:[grid-template-areas:'look_what_do'_'figures_figures_figures'] min-[34rem]:items-center lg:grid-cols-[auto_minmax(0,1fr)_minmax(18rem,21rem)_12rem] lg:[grid-template-areas:'look_what_figures_do']",
+		`is-${standing}`
+	]}
+>
 	<button
 		type="button"
-		class="look"
+		class={[
+			"look relative grid size-[3.25rem] [grid-area:look] place-items-center overflow-hidden rounded-[0.85rem] border border-line text-[1.35rem] transition-transform duration-[150ms] ease-[ease] after:absolute after:inset-x-0 after:bottom-0 after:h-[0.3rem] after:content-[''] after:[background:var(--button)] motion-reduce:transition-none motion-safe:hover:scale-105 min-[34rem]:size-16 min-[34rem]:text-[1.6rem]",
+			['paused', 'ended', 'unfinished'].includes(standing) && 'opacity-60'
+		]}
 		commandfor="{id}-look"
 		command="toggle-popover"
 		aria-label={m.litfassCloserLook({ title })}
@@ -87,7 +96,7 @@
 		{@attach floating()}
 	>
 		{#if card.image}
-			<img src={card.image} alt="" loading="lazy" />
+			<img src={card.image} alt="" loading="lazy" class="size-full object-cover" />
 		{:else if card.emoji}
 			<span aria-hidden="true">{card.emoji}</span>
 		{:else}
@@ -97,7 +106,7 @@
 	<div
 		id="{id}-look"
 		popover="auto"
-		class="lf-float near"
+		class="near fixed inset-auto my-[0.3rem] w-[23rem] max-w-[calc(100%_-_1.5rem)] rounded-2xl border-0 bg-transparent text-ink [box-shadow:0_18px_44px_-16px_rgb(2_12_30_/_0.6)] [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline] motion-safe:[&:popover-open]:animate-[lf-float_120ms_ease-out]"
 		ontoggle={(event) => (near = event.newState === 'open')}
 	>
 		{#if near}
@@ -113,36 +122,61 @@
 		{/if}
 	</div>
 
-	<div class="what">
-		<h3><a href="/litfass/ad/{ad.id}">{title}</a></h3>
-		<p class="state">
+	<div class="what min-w-0 [grid-area:what]">
+		<h3 class="text-[1.05rem] leading-[1.3] font-extrabold text-strong [overflow-wrap:anywhere]">
+			<a href="/litfass/ad/{ad.id}" class="hover:text-accent hover:underline">{title}</a>
+		</h3>
+		<p
+			class="state mt-[0.3rem] flex flex-wrap items-center gap-x-[0.6rem] gap-y-1 text-[0.8rem] text-muted"
+		>
 			<StateChip state={standing} />
 			{#if boosted}
-				<span class="boosted">
+				<span class="boosted inline-flex items-center gap-[0.3rem] font-bold text-accent">
 					<IconRocket class="size-3.5" aria-hidden="true" />
 					{m.litfassBoostedUntil({ date: formatDate(new Date(boosted)) })}
 				</span>
 			{/if}
 			{#if note}<span>{note}</span>{/if}
 		</p>
-		<p class="where">{[shortLink(ad.url), runs].filter(Boolean).join(' · ')}</p>
+		<p class="where mt-[0.3rem] text-[0.8rem] text-muted [overflow-wrap:anywhere]">
+			{[shortLink(ad.url), runs].filter(Boolean).join(' · ')}
+		</p>
 	</div>
 
 	{#if result?.views}
-		<dl>
-			<div class="views" style:--share={result.views / figures!.most}>
-				<dt>{m.litfassViewsSeries()}</dt>
-				<dd>{number.format(result.views)}</dd>
+		<dl
+			class="grid [grid-area:figures] grid-cols-[1.1fr_0.8fr_1.2fr] gap-x-3 gap-y-0 [grid-template-rows:auto_1fr] min-[34rem]:gap-y-3 min-[34rem]:[grid-template-rows:none]"
+		>
+			<div
+				class="views [grid-row:1/3] min-[34rem]:[grid-row:auto] after:mt-[0.3rem] after:block after:h-[0.35rem] after:rounded-full after:content-[''] after:[background:linear-gradient(to_right,var(--accent)_calc(var(--share)*100%),var(--bg-2)_calc(var(--share)*100%))]"
+				style:--share={result.views / figures!.most}
+			>
+				<dt class="text-xs text-muted">{m.litfassViewsSeries()}</dt>
+				<dd class="text-[1.05rem] font-extrabold [font-variant-numeric:tabular-nums] text-strong">
+					{number.format(result.views)}
+				</dd>
 			</div>
-			<div>
-				<dt>{m.litfassClicksSeries()}</dt>
-				<dd>{number.format(result.clicks)}</dd>
+			<div class="[grid-row:1/3] min-[34rem]:[grid-row:auto]">
+				<dt class="text-xs text-muted">{m.litfassClicksSeries()}</dt>
+				<dd class="text-[1.05rem] font-extrabold [font-variant-numeric:tabular-nums] text-strong">
+					{number.format(result.clicks)}
+				</dd>
 			</div>
-			<div class="click-rate">
-				<dt>{m.litfassClickRate()}</dt>
-				<dd>{percent.format(result.ctr / 100)}</dd>
+			<div class="click-rate contents min-[34rem]:block">
+				<dt class="col-start-3 text-xs text-muted min-[34rem]:col-auto">{m.litfassClickRate()}</dt>
+				<dd
+					class="col-start-3 text-[1.05rem] font-extrabold [font-variant-numeric:tabular-nums] text-strong min-[34rem]:col-auto"
+				>
+					{percent.format(result.ctr / 100)}
+				</dd>
 				{#if ahead}
-					<dd class={['lead', ahead > 0 && 'is-ahead']}>
+					<dd
+						class={[
+							'lead flex items-center gap-1 text-xs leading-[1.3] font-semibold',
+							ahead > 0 ? 'is-ahead [color:var(--good)]' : 'text-muted',
+							'col-span-full mt-2 min-[34rem]:col-auto min-[34rem]:mt-0'
+						]}
+					>
 						{#if ahead > 0}
 							<IconTrendingUp class="size-3.5" aria-hidden="true" />
 							{m.litfassAbove({ points: number.format(ahead) })}
@@ -155,16 +189,24 @@
 			</div>
 		</dl>
 	{:else if figures && standing !== 'unfinished'}
-		<p class="none">{m.litfassNotSeen()}</p>
+		<p class="none [grid-area:figures] text-[0.85rem] text-muted">{m.litfassNotSeen()}</p>
 	{/if}
 
-	<div class="do">
+	<div
+		class="do flex [grid-area:do] items-center justify-between gap-[0.35rem] border-t border-line pt-[0.4rem] min-[34rem]:justify-end min-[34rem]:border-t-0 min-[34rem]:pt-0"
+	>
 		{#if standing === 'unfinished'}
-			<a class="mn-button is-small" href="/litfass/ad/{ad.id}#lf-texts-title">
+			<a
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
+				href="/litfass/ad/{ad.id}#lf-texts-title"
+			>
 				{m.litfassWriteText()}
 			</a>
 		{:else if standing === 'ended'}
-			<a class="mn-button is-small" href="/litfass/ad/{ad.id}#lf-plan-title">
+			<a
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
+				href="/litfass/ad/{ad.id}#lf-plan-title"
+			>
 				{m.litfassRunAgain()}
 			</a>
 		{:else}
@@ -196,208 +238,3 @@
 		/>
 	</div>
 </article>
-
-<style>
-	.row {
-		display: grid;
-		/* The last column is as wide as its longest button, so the figures of all rows line up. */
-		grid-template-columns: auto minmax(0, 1fr) minmax(18rem, 21rem) 12rem;
-		grid-template-areas: 'look what figures do';
-		align-items: center;
-		gap: 0.75rem 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.125rem;
-		background: var(--card);
-		padding: 0.75rem;
-		transition: border-color 150ms ease;
-	}
-	.row:hover {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-	}
-	/* A small picture of the advert: its colours, what stands beside the text and its button. */
-	.look {
-		position: relative;
-		display: grid;
-		width: 4rem;
-		height: 4rem;
-		grid-area: look;
-		place-items: center;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 0.85rem;
-		font-size: 1.6rem;
-		transition: transform 150ms ease;
-	}
-	.look::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		height: 0.3rem;
-		background: var(--button);
-	}
-	.look:hover {
-		transform: scale(1.05);
-	}
-	.look img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.is-paused .look,
-	.is-ended .look,
-	.is-unfinished .look {
-		opacity: 0.6;
-	}
-	.near {
-		width: 23rem;
-		border: 0;
-		border-radius: 1rem;
-		background: none;
-		position-area: block-end span-inline-end;
-	}
-	.what {
-		min-width: 0;
-		grid-area: what;
-	}
-	h3 {
-		font-size: 1.05rem;
-		line-height: 1.3;
-		font-weight: 800;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	h3 a:hover {
-		color: var(--accent);
-		text-decoration: underline;
-	}
-	.state {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.6rem;
-		margin-top: 0.3rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.boosted {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.where {
-		margin-top: 0.3rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-		overflow-wrap: anywhere;
-	}
-	dl {
-		display: grid;
-		grid-area: figures;
-		grid-template-columns: 1.1fr 0.8fr 1.2fr;
-		gap: 0.75rem;
-	}
-	dt {
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	dd {
-		font-size: 1.05rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	/* How its views compare with the advert that is seen most. */
-	.views::after {
-		content: '';
-		display: block;
-		height: 0.35rem;
-		margin-top: 0.3rem;
-		border-radius: 999px;
-		background: linear-gradient(
-			to right,
-			var(--accent) calc(var(--share) * 100%),
-			var(--bg-2) calc(var(--share) * 100%)
-		);
-	}
-	.lead {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-size: 0.75rem;
-		line-height: 1.3;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.is-ahead {
-		color: var(--good);
-	}
-	.none {
-		grid-area: figures;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.do {
-		display: flex;
-		grid-area: do;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 0.35rem;
-	}
-	@media (max-width: 63.99rem) {
-		.row {
-			grid-template-columns: auto minmax(0, 1fr) auto;
-			grid-template-areas:
-				'look what do'
-				'figures figures figures';
-		}
-	}
-	@media (max-width: 34rem) {
-		.row {
-			grid-template-columns: auto minmax(0, 1fr);
-			grid-template-areas:
-				'look what'
-				'figures figures'
-				'do do';
-			align-items: start;
-		}
-		.look {
-			width: 3.25rem;
-			height: 3.25rem;
-			font-size: 1.35rem;
-		}
-		/* The comparison gets a line of its own; in the narrow column it would break into four. */
-		dl {
-			grid-template-rows: auto 1fr;
-			row-gap: 0;
-		}
-		dl > div {
-			grid-row: 1 / 3;
-		}
-		.click-rate {
-			display: contents;
-		}
-		.click-rate > * {
-			grid-column: 3;
-		}
-		.click-rate > .lead {
-			grid-column: 1 / -1;
-			margin-top: 0.5rem;
-		}
-		.do {
-			justify-content: space-between;
-			border-top: 1px solid var(--line);
-			padding-top: 0.4rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.row,
-		.look {
-			transition: none;
-		}
-		.look:hover {
-			transform: none;
-		}
-	}
-</style>

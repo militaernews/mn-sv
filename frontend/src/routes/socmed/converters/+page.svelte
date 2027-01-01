@@ -312,8 +312,10 @@
 		/>
 
 		<div class="mt-6" {@attach revealing({ y: 12, delay: 100 })}>
-			<div class="field">
-				<IconScan class="hidden size-6 shrink-0 text-[var(--accent)] sm:block" aria-hidden="true" />
+			<div
+				class="flex min-h-16 items-center gap-3 rounded-[1.25rem] border-2 [border-color:color-mix(in_srgb,var(--accent)_45%,var(--line))] bg-card pr-[0.55rem] pl-4 transition-[border-color,box-shadow] duration-150 ease-[ease] focus-within:border-accent focus-within:[box-shadow:0_0_0_5px_var(--ring)] motion-reduce:transition-none"
+			>
+				<IconScan class="hidden size-6 shrink-0 text-accent sm:block" aria-hidden="true" />
 				<input
 					bind:this={field}
 					bind:value={text}
@@ -329,6 +331,7 @@
 					autocapitalize="off"
 					spellcheck="false"
 					enterkeyhint="done"
+					class="min-w-0 flex-1 self-stretch bg-transparent text-[clamp(1rem,0.9rem_+_0.5vw,1.2rem)] font-semibold text-strong outline-none text-ellipsis placeholder:font-medium placeholder:text-muted placeholder:opacity-100"
 					aria-label={m.convField()}
 					aria-describedby="conv-status"
 					placeholder={m.convFieldShort()}
@@ -336,7 +339,7 @@
 				{#if typed}
 					<button
 						type="button"
-						class="clear"
+						class="inline-flex min-h-[2.875rem] w-[2.875rem] flex-none items-center justify-center gap-2 rounded-[0.9rem] text-[0.95rem] font-bold text-muted transition-[background-color,filter,scale] duration-150 ease-[ease] hover:bg-page-2 hover:text-strong motion-reduce:transition-none"
 						aria-label={m.convClear()}
 						title={m.convClear()}
 						onclick={clear}
@@ -344,15 +347,23 @@
 						<IconX class="size-5" aria-hidden="true" />
 					</button>
 				{:else}
-					<button type="button" class="paste" onclick={paste}>
+					<button
+						type="button"
+						class="inline-flex min-h-[2.875rem] flex-none items-center justify-center gap-2 rounded-[0.9rem] bg-accent px-[1.1rem] text-[0.95rem] font-bold text-accent-ink transition-[background-color,filter,scale] duration-150 ease-[ease] hover:brightness-[1.08] motion-safe:active:scale-[0.97] motion-reduce:transition-none"
+						onclick={paste}
+					>
 						<IconClipboard class="size-4" aria-hidden="true" />
 						{m.convPaste()}
 					</button>
 				{/if}
 			</div>
 
-			<div class="reading">
-				<p id="conv-status" role="status">
+			<div class="mt-2 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-[0.35rem] px-1">
+				<p
+					id="conv-status"
+					role="status"
+					class="text-[0.95rem] font-semibold text-strong empty:hidden"
+				>
 					{#if typed && readable}
 						{m.convRead({ kind })}
 					{:else if typed && alternatives.length}
@@ -362,12 +373,17 @@
 					{/if}
 				</p>
 				{#if !typed}
-					<div class="offers is-examples" role="group" aria-label={m.convTry()}>
-						<span>{m.convTry()}</span>
+					<div
+						class="flex flex-nowrap items-center gap-x-1 gap-y-[0.1rem] overflow-x-auto -mx-4 px-4 text-sm text-muted [scrollbar-width:none] md:flex-wrap md:mx-0 md:px-0"
+						role="group"
+						aria-label={m.convTry()}
+					>
+						<span class="mr-1 flex-none whitespace-nowrap">{m.convTry()}</span>
 						{#each TOOL_IDS as id (id)}
 							{const Mark = $derived(TOOLS[id].icon)}
 							<button
 								type="button"
+								class="inline-flex min-h-11 flex-none items-center gap-[0.35rem] whitespace-nowrap rounded-[0.6rem] px-[0.55rem] font-bold text-accent hover:underline"
 								aria-label="{TOOLS[id].label()}: {TOOLS[id].example}"
 								onclick={() => {
 									fixed = false;
@@ -380,11 +396,19 @@
 						{/each}
 					</div>
 				{:else if alternatives.length}
-					<div class="offers" role="group" aria-label={m.convAlso()}>
-						<span>{m.convAlso()}</span>
+					<div
+						class="flex flex-wrap items-center gap-x-1 gap-y-[0.1rem] text-sm text-muted"
+						role="group"
+						aria-label={m.convAlso()}
+					>
+						<span class="mr-1">{m.convAlso()}</span>
 						{#each alternatives as id (id)}
 							{const Mark = $derived(TOOLS[id].icon)}
-							<button type="button" onclick={() => pick(id)}>
+							<button
+								type="button"
+								class="inline-flex min-h-11 items-center gap-[0.35rem] rounded-[0.6rem] px-[0.55rem] font-bold text-accent hover:underline"
+								onclick={() => pick(id)}
+							>
 								<Mark class="size-3.5" aria-hidden="true" />
 								{TOOLS[id].label()}
 							</button>
@@ -394,27 +418,43 @@
 			</div>
 		</div>
 
-		<div class="bench">
-			<nav class="rail" aria-label={m.convPick()}>
+		<div class="mt-4 grid gap-4 lg:grid-cols-[18.5rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+			<nav
+				class="hidden lg:sticky lg:top-[calc(var(--site-header)_+_1rem)] lg:grid lg:gap-[0.3rem]"
+				aria-label={m.convPick()}
+			>
 				{#each TOOL_IDS as id, index (id)}
 					{const Mark = $derived(TOOLS[id].icon)}
 					{const answer = $derived(glance(id))}
 					<button
 						type="button"
-						class={[tool === id && 'is-open', answer && 'has-answer']}
+						class={[
+							'group lg:flex lg:min-h-[3.75rem] lg:items-center lg:gap-[0.8rem] lg:rounded-2xl lg:border lg:px-[0.9rem] lg:py-2 lg:text-left motion-safe:lg:[transition:background-color_150ms_ease,border-color_150ms_ease] lg:hover:bg-accent-soft',
+							tool === id
+								? 'lg:border-accent lg:bg-card lg:text-accent'
+								: 'lg:border-transparent lg:text-muted'
+						]}
 						aria-pressed={tool === id}
 						onclick={() => pick(id)}
 					>
 						<Mark class="size-5 shrink-0" aria-hidden="true" />
 						<span class="min-w-0 flex-1">
-							<strong>{TOOLS[id].label()}</strong>
-							<small>{answer || TOOLS[id].hint()}</small>
+							<strong class="lg:block lg:text-[0.95rem] lg:text-strong">{TOOLS[id].label()}</strong>
+							<small
+								class={[
+									'lg:block lg:overflow-hidden lg:text-ellipsis lg:whitespace-nowrap lg:text-[0.8rem]',
+									answer ? 'lg:font-bold lg:text-accent' : 'lg:text-muted'
+								]}>{answer || TOOLS[id].hint()}</small
+							>
 						</span>
-						<kbd aria-hidden="true">{index + 1}</kbd>
+						<kbd
+							class="lg:rounded-[0.4rem] lg:border lg:border-line lg:px-[0.4rem] lg:py-0 lg:[font-family:inherit] lg:text-xs lg:font-bold lg:opacity-0 lg:transition-opacity lg:duration-150 lg:ease-[ease] lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100"
+							aria-hidden="true">{index + 1}</kbd
+						>
 					</button>
 				{/each}
 			</nav>
-			<div class="picker">
+			<div class="min-w-0 lg:hidden">
 				<FilterChips
 					label={m.convPick()}
 					value={tool}
@@ -427,18 +467,24 @@
 				/>
 			</div>
 
-			<section class="panel" aria-labelledby="conv-panel">
+			<section
+				class="min-w-0 rounded-[1.35rem] border border-line bg-card p-[1.15rem] lg:p-[1.6rem]"
+				aria-labelledby="conv-panel"
+			>
 				{#key tool}
-					<div class="page-in">
-						<header>
-							<h2 id="conv-panel">
-								<Icon class="size-5 text-[var(--accent)]" aria-hidden="true" />
+					<div class="motion-safe:animate-[in_220ms_cubic-bezier(0.22,1,0.36,1)]">
+						<header class="flex min-h-11 items-center justify-between gap-3">
+							<h2
+								id="conv-panel"
+								class="flex items-center gap-[0.6rem] text-xl font-extrabold tracking-[-0.02em] text-strong"
+							>
+								<Icon class="size-5 text-accent" aria-hidden="true" />
 								{TOOLS[tool].title()}
 							</h2>
 							{#if typed && readable}
 								<button
 									type="button"
-									class="share"
+									class="grid size-11 flex-none place-items-center rounded-full border border-line text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent hover:text-accent"
 									title={m.convCopyResultNote()}
 									aria-label={m.convCopyResult()}
 									onclick={copyResult}
@@ -447,8 +493,8 @@
 								</button>
 							{/if}
 						</header>
-						<p class="about">{TOOLS[tool].text()}</p>
-						<div class="body">
+						<p class="max-w-[42rem] text-[0.95rem] text-muted">{TOOLS[tool].text()}</p>
+						<div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5">
 							{#if tool === 'time'}
 								<TimePanel bind:text bind:other {now} />
 							{:else if tool === 'post'}
@@ -465,14 +511,16 @@
 							{#if !readable && tool !== 'time'}
 								<button
 									type="button"
-									class="example"
+									class="grid gap-1 rounded-2xl border border-dashed [border-color:color-mix(in_srgb,var(--accent)_55%,var(--line))] px-4 py-[0.85rem] text-left transition-[background-color] duration-150 ease-[ease] hover:bg-accent-soft"
 									onclick={() => {
 										arrive(TOOLS[tool].example);
 										fixed = true;
 									}}
 								>
-									<small>{m.convTry()}</small>
-									<code>{TOOLS[tool].example}</code>
+									<small class="text-[0.8rem] font-bold text-muted">{m.convTry()}</small>
+									<code class="bg-transparent p-0 text-[1rem] text-strong [overflow-wrap:anywhere]"
+										>{TOOLS[tool].example}</code
+									>
 								</button>
 							{/if}
 						</div>
@@ -484,310 +532,10 @@
 {/key}
 
 <style>
-	.field {
-		display: flex;
-		min-height: 4rem;
-		align-items: center;
-		gap: 0.75rem;
-		border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding-inline: 1rem 0.55rem;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.field:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 5px var(--ring);
-	}
-	.field input {
-		min-width: 0;
-		flex: 1;
-		align-self: stretch;
-		background: transparent;
-		font-size: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
-		font-weight: 600;
-		color: var(--strong);
-		outline: none;
-		text-overflow: ellipsis;
-	}
-	.field input::placeholder {
-		font-weight: 500;
-		color: var(--muted);
-		opacity: 1;
-	}
-	.paste,
-	.clear {
-		display: inline-flex;
-		min-height: 2.875rem;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border-radius: 0.9rem;
-		font-size: 0.95rem;
-		font-weight: 700;
-		transition:
-			background-color 150ms ease,
-			filter 150ms ease,
-			transform 150ms ease;
-	}
-	.paste {
-		background: var(--accent);
-		padding-inline: 1.1rem;
-		color: var(--accent-ink);
-	}
-	.paste:hover {
-		filter: brightness(1.08);
-	}
-	.paste:active {
-		transform: scale(0.97);
-	}
-	.clear {
-		width: 2.875rem;
-		color: var(--muted);
-	}
-	.clear:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.reading {
-		display: flex;
-		min-height: 2.75rem;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem 1rem;
-		margin-top: 0.5rem;
-		padding-inline: 0.25rem;
-	}
-	.reading p {
-		font-size: 0.95rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.reading p:empty {
-		display: none;
-	}
-	.offers {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.1rem 0.25rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.offers span {
-		margin-right: 0.25rem;
-	}
-	.offers button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.35rem;
-		border-radius: 0.6rem;
-		padding-inline: 0.55rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.offers button:hover {
-		text-decoration: underline;
-	}
-	/* One line that scrolls, so the examples do not push the converter off a phone. */
-	.is-examples {
-		flex-wrap: nowrap;
-		overflow-x: auto;
-		margin-inline: -1rem;
-		padding-inline: 1rem;
-		scrollbar-width: none;
-	}
-	.is-examples > * {
-		flex: none;
-		white-space: nowrap;
-	}
-	.bench {
-		display: grid;
-		gap: 1rem;
-		margin-top: 1rem;
-	}
-	.rail {
-		display: none;
-	}
-	.picker {
-		min-width: 0;
-	}
-	.panel {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.35rem;
-		background: var(--card);
-		padding: 1.15rem;
-	}
-	.panel header {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-	}
-	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 1.25rem;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-	}
-	.share {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border: 1px solid var(--line);
-		border-radius: 50%;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.share:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.about {
-		max-width: 42rem;
-		font-size: 0.95rem;
-		color: var(--muted);
-	}
-	.body {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.25rem;
-		margin-top: 1.25rem;
-	}
-	.example {
-		display: grid;
-		gap: 0.25rem;
-		border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
-		border-radius: 1rem;
-		padding: 0.85rem 1rem;
-		text-align: left;
-		transition: background-color 150ms ease;
-	}
-	.example:hover {
-		background: var(--accent-soft);
-	}
-	.example small {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.example code {
-		background: none;
-		padding: 0;
-		font-size: 1rem;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	@media (min-width: 48rem) {
-		.is-examples {
-			flex-wrap: wrap;
-			margin-inline: 0;
-			padding-inline: 0;
-		}
-	}
-	@media (min-width: 64rem) {
-		.bench {
-			grid-template-columns: 18.5rem minmax(0, 1fr);
-			align-items: start;
-			gap: 1.5rem;
-		}
-		.picker {
-			display: none;
-		}
-		.panel {
-			padding: 1.6rem;
-		}
-		.rail {
-			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-			display: grid;
-			gap: 0.3rem;
-		}
-		.rail button {
-			display: flex;
-			min-height: 3.75rem;
-			align-items: center;
-			gap: 0.8rem;
-			border: 1px solid transparent;
-			border-radius: 1rem;
-			padding: 0.5rem 0.9rem;
-			text-align: left;
-			color: var(--muted);
-			transition:
-				background-color 150ms ease,
-				border-color 150ms ease;
-		}
-		.rail button:hover {
-			background: var(--accent-soft);
-		}
-		.rail strong {
-			display: block;
-			font-size: 0.95rem;
-			color: var(--strong);
-		}
-		.rail small {
-			display: block;
-			overflow: hidden;
-			font-size: 0.8rem;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-			color: var(--muted);
-		}
-		.rail .has-answer small {
-			font-weight: 700;
-			color: var(--accent);
-		}
-		.rail .is-open {
-			border-color: var(--accent);
-			background: var(--card);
-			color: var(--accent);
-		}
-		kbd {
-			border: 1px solid var(--line);
-			border-radius: 0.4rem;
-			padding: 0 0.4rem;
-			font-family: inherit;
-			font-size: 0.75rem;
-			font-weight: 700;
-			opacity: 0;
-			transition: opacity 150ms ease;
-		}
-		.rail button:hover kbd,
-		.rail button:focus-visible kbd {
-			opacity: 1;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.page-in {
-			animation: in 220ms cubic-bezier(0.22, 1, 0.36, 1);
-		}
-	}
-	@keyframes in {
+	@keyframes -global-in {
 		from {
 			opacity: 0;
 			transform: translateY(8px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.field,
-		.paste,
-		.clear,
-		.rail button {
-			transition: none;
-		}
-		.paste:active {
-			transform: none;
 		}
 	}
 </style>

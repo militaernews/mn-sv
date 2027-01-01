@@ -62,21 +62,37 @@
 />
 
 {#if sent}
-	<div class="sent" tabindex="-1" bind:this={card} role="status">
+	<div
+		class="mb-4 flex flex-wrap items-center gap-x-[0.9rem] gap-y-3 rounded-[1.1rem] border border-[color-mix(in_srgb,var(--color-success)_55%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_12%,var(--card))] px-[1.1rem] py-[0.9rem] text-[0.9rem] leading-[1.45] text-ink outline-none motion-safe:animate-[nm-sent-arrive_260ms_ease-out]"
+		tabindex="-1"
+		bind:this={card}
+		role="status"
+	>
 		<ChannelAvatar name={sent.name} username={sent.username} size="md" />
-		<div>
-			<strong>{(sent.added ? m.nmSentCreated : m.nmSentWaiting)({ name: sent.name })}</strong>
+		<div class="min-w-0 flex-[1_1_15rem]">
+			<strong class="text-[1.05rem] text-strong [overflow-wrap:anywhere]"
+				>{(sent.added ? m.nmSentCreated : m.nmSentWaiting)({ name: sent.name })}</strong
+			>
 			<p>
 				{sent.added ? m.nmSentCreatedNext() : m.nmSentWaitingNext()}
 				{m.nmSentAnother()}
 			</p>
 		</div>
-		<div class="ways">
+		<div class="flex flex-wrap gap-2">
 			{#if sent.added}
-				<a class="mn-pill" href="/newsmix/channel/{sent.id}">{m.nmSentOpen()}</a>
-				<a class="mn-pill is-main" href="/newsmix/channel/{sent.id}/edit">{m.nmSentComplete()}</a>
+				<a
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					href="/newsmix/channel/{sent.id}">{m.nmSentOpen()}</a
+				>
+				<a
+					class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					href="/newsmix/channel/{sent.id}/edit">{m.nmSentComplete()}</a
+				>
 			{:else}
-				<a class="mn-pill" href="/newsmix/pending">{m.nmNavSubmissions()}</a>
+				<a
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					href="/newsmix/pending">{m.nmNavSubmissions()}</a
+				>
 			{/if}
 		</div>
 	</div>
@@ -96,45 +112,10 @@
 />
 
 <style>
-	.sent {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem 0.9rem;
-		margin-bottom: 1rem;
-		border: 1px solid color-mix(in srgb, var(--color-success) 55%, transparent);
-		border-radius: 1.1rem;
-		background: color-mix(in srgb, var(--color-success) 12%, var(--card));
-		padding: 0.9rem 1.1rem;
-		font-size: 0.9rem;
-		line-height: 1.45;
-		color: var(--ink);
-		outline: none;
-		animation: arrive 260ms ease-out;
-	}
-	.sent > div:not(.ways) {
-		min-width: 0;
-		flex: 1 1 15rem;
-	}
-	.sent strong {
-		font-size: 1.05rem;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.ways {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	@keyframes arrive {
+	@keyframes -global-nm-sent-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(-0.5rem);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.sent {
-			animation: none;
 		}
 	}
 </style>

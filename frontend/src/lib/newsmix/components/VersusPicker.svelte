@@ -40,9 +40,18 @@
 </script>
 
 {#snippet field(side: 'a' | 'b', n: number)}
-	<div class={['field', side]}>
-		<label for="nm-versus-{side}">
-			<span class="mark" aria-hidden="true"></span>{m.nmComparePick({ n: String(n) })}
+	<div class="col-start-1 min-w-0 sm:col-auto">
+		<label
+			class="mb-[0.3rem] flex items-center gap-[0.45rem] text-[0.8rem] font-bold text-muted"
+			for="nm-versus-{side}"
+		>
+			<span
+				class={[
+					'size-[0.7rem] rounded-full',
+					side === 'a' ? 'bg-[var(--nm-c1)]' : 'bg-[var(--nm-c2)]'
+				]}
+				aria-hidden="true"
+			></span>{m.nmComparePick({ n: String(n) })}
 		</label>
 		<SearchSelect
 			id="nm-versus-{side}"
@@ -56,101 +65,19 @@
 	</div>
 {/snippet}
 
-<div class="picker">
+<div
+	class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[0.6rem] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end"
+>
 	{@render field('a', 1)}
 	<button
 		type="button"
-		class="turn"
+		class="col-start-2 col-end-3 row-start-1 row-end-3 mt-[1.4rem] grid size-11 place-items-center rounded-full border border-line bg-card text-strong [transition:transform_200ms_ease,border-color_150ms_ease] hover:border-accent motion-safe:active:[transform:rotate(180deg)] disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none sm:col-auto sm:row-auto sm:mt-0"
 		aria-label={m.nmCompareSwap()}
 		title={m.nmCompareSwap()}
 		disabled={!a && !b}
 		onclick={() => onpick(b, a)}
 	>
-		<IconSwap class="size-4" aria-hidden="true" />
+		<IconSwap class="size-4 [transform:rotate(90deg)] sm:[transform:none]" aria-hidden="true" />
 	</button>
 	{@render field('b', 2)}
 </div>
-
-<style>
-	.picker {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.6rem 0.75rem;
-	}
-	.field {
-		min-width: 0;
-		grid-column: 1;
-	}
-	label {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-		margin-bottom: 0.3rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.mark {
-		width: 0.7rem;
-		height: 0.7rem;
-		border-radius: 999px;
-		background: var(--nm-c1);
-	}
-	.b .mark {
-		background: var(--nm-c2);
-	}
-	/* Beside both fields on phones, between them from tablets on. */
-	.turn {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		grid-row: 1 / 3;
-		grid-column: 2;
-		place-items: center;
-		margin-top: 1.4rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		color: var(--strong);
-		transition:
-			transform 200ms ease,
-			border-color 150ms ease;
-	}
-	.turn :global(svg) {
-		transform: rotate(90deg);
-	}
-	.turn:hover {
-		border-color: var(--accent);
-	}
-	.turn:active {
-		transform: rotate(180deg);
-	}
-	.turn:disabled {
-		pointer-events: none;
-		opacity: 0.45;
-	}
-	@media (width >= 40rem) {
-		.picker {
-			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-			align-items: end;
-		}
-		.field,
-		.turn {
-			grid-row: 1;
-			grid-column: auto;
-			margin-top: 0;
-		}
-		.turn :global(svg) {
-			transform: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.turn {
-			transition: none;
-		}
-		.turn:active {
-			transform: none;
-		}
-	}
-</style>

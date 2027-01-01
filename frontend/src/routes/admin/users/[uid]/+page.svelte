@@ -135,9 +135,12 @@
 	<SectionProblem error={data.user.error} />
 {:else if !user}
 	<PageHead title={m.adminPersonUnknown()} at={data.checkedAt} />
-	<div class="admin-empty">
+	<div class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
 		<p>{m.adminPersonUnknownText({ uid: data.uid })}</p>
-		<a class="mn-button is-main mt-4" href="/admin/users?q={data.uid}">
+		<a
+			class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-4"
+			href="/admin/users?q={data.uid}"
+		>
 			<IconSearch class="size-4" aria-hidden="true" />
 			{m.adminPersonSearch()}
 		</a>
@@ -148,14 +151,17 @@
 		<div class="min-w-0 flex-1">
 			<PageHead title={name} at={data.checkedAt} />
 			<p class="-mt-3 mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-				<span class="admin-pill" data-tone={roleTone(user.limits.role)}>
+				<span
+					class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+					data-tone={roleTone(user.limits.role)}
+				>
 					{roleLabel(user.limits.role)}
 				</span>
 				{#if user.lastAt}
-					<span class="text-[var(--muted)]">
+					<span class="text-muted">
 						{m.adminUsersLastSeen()}:
 						<time
-							class="text-[var(--ink)]"
+							class="text-ink"
 							datetime={new Date(user.lastAt).toISOString()}
 							title={formatDateTime(user.lastAt)}
 						>
@@ -178,9 +184,9 @@
 				{#if user.daily?.used}
 					<UsesToday daily={user.daily} onfree={() => void refreshAll()} />
 				{:else}
-					<p class="flex items-center gap-2 text-lg font-extrabold text-[var(--strong)]">
+					<p class="flex items-center gap-2 text-lg font-extrabold text-strong">
 						{#if user.limits.unlimited}
-							<IconInfinity class="size-6 text-[var(--accent)]" aria-hidden="true" />
+							<IconInfinity class="size-6 text-accent" aria-hidden="true" />
 							{m.adminUsersUnlimited()}
 						{:else if user.limits.limit}
 							{m.adminUsersAllFree({ limit: user.limits.limit })}
@@ -198,7 +204,11 @@
 						use:enhance={sender.form('resetUsage', resetSteps)}
 					>
 						<input type="hidden" name="uid" value={data.uid} />
-						<button type="submit" class="mn-button" disabled={sender.busy !== null}>
+						<button
+							type="submit"
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+							disabled={sender.busy !== null}
+						>
 							{sender.busy === 'resetUsage' ? m.adminSaving() : m.adminUsersResetUsage()}
 						</button>
 					</form>
@@ -224,9 +234,9 @@
 				</div>
 
 				{#if opened.length}
-					<h3 class="mt-5 mb-2 text-sm font-bold text-[var(--strong)]">
+					<h3 class="mt-5 mb-2 text-sm font-bold text-strong">
 						{m.adminUsersOpens()}
-						<span class="font-normal text-[var(--muted)]">
+						<span class="font-normal text-muted">
 							{m.adminUsersOpensFrom({ count: user.history.length })}
 						</span>
 					</h3>
@@ -238,8 +248,8 @@
 		<div class="grid content-start gap-4">
 			<AdminCard title={m.adminUsersRank()} icon={IconUserCog} id="rank">
 				{#snippet children()}
-					<p class="text-lg font-extrabold text-[var(--strong)]">{roleLabel(user.limits.role)}</p>
-					<p class="text-sm text-[var(--muted)]">{reason}</p>
+					<p class="text-lg font-extrabold text-strong">{roleLabel(user.limits.role)}</p>
+					<p class="text-sm text-muted">{reason}</p>
 					{#if user.rolesError}
 						<div class="mt-3">
 							<SectionProblem error={user.rolesError} name={m.adminUsersGrant()} />
@@ -251,14 +261,17 @@
 						</div>
 					{/if}
 
-					<ul class="rights" aria-label={m.adminUsersRights()}>
+					<ul
+						class="my-4 grid list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-4 gap-y-[0.4rem] text-sm text-strong"
+						aria-label={m.adminUsersRights()}
+					>
 						{#each RIGHT_NAMES as right (right)}
 							{const has = $derived(user.limits.rights.includes(right))}
-							<li class={[!has && 'is-missing']} title={right}>
+							<li class={['flex gap-2 leading-[1.35]', !has && 'text-muted']} title={right}>
 								{#if has}
-									<IconCheck class="size-4 text-[var(--accent)]" aria-hidden="true" />
+									<IconCheck class="mt-[0.1rem] size-4 shrink-0 text-accent" aria-hidden="true" />
 								{:else}
-									<IconMinus class="size-4" aria-hidden="true" />
+									<IconMinus class="mt-[0.1rem] size-4 shrink-0" aria-hidden="true" />
 									<span class="sr-only">{m.adminRightMissing()}</span>
 								{/if}
 								{RIGHT_LABELS[right]()}
@@ -282,10 +295,12 @@
 
 			<AdminCard title={m.adminUsersIdentity()} icon={IconIdCard} id="identity">
 				{#snippet children()}
-					<dl class="admin-facts">
+					<dl
+						class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-3 [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-muted [&_dd]:mt-0.5 [&_dd]:[overflow-wrap:anywhere] [&_dd]:text-strong"
+					>
 						<div>
 							<dt>{m.adminUsersUid()}</dt>
-							<dd class="copyable">
+							<dd class="flex min-h-8 items-center gap-1">
 								<span class="font-mono text-sm">{data.uid}</span>
 								<CopyButton text={String(data.uid)} label={m.adminUsersUid()} />
 							</dd>
@@ -293,8 +308,11 @@
 						{#if user.identity.email}
 							<div>
 								<dt>{m.adminUsersEmail()}</dt>
-								<dd class="copyable">
-									<a class="plain" href="mailto:{user.identity.email}">{user.identity.email}</a>
+								<dd class="flex min-h-8 items-center gap-1">
+									<a
+										class="py-[0.8rem] font-bold [overflow-wrap:anywhere] text-strong underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] hover:text-accent hover:decoration-current"
+										href="mailto:{user.identity.email}">{user.identity.email}</a
+									>
 									<CopyButton text={user.identity.email} label={m.adminUsersEmail()} />
 								</dd>
 							</div>
@@ -302,8 +320,11 @@
 						{#if user.identity.telegramId}
 							<div>
 								<dt>{m.adminRolesTelegram()}</dt>
-								<dd class="copyable">
-									<a class="plain font-mono text-sm" href="tg://user?id={user.identity.telegramId}">
+								<dd class="flex min-h-8 items-center gap-1">
+									<a
+										class="py-[0.8rem] font-mono text-sm font-bold [overflow-wrap:anywhere] text-strong underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] hover:text-accent hover:decoration-current"
+										href="tg://user?id={user.identity.telegramId}"
+									>
 										{user.identity.telegramId}
 									</a>
 									<CopyButton
@@ -316,9 +337,9 @@
 						{#if user.username}
 							<div>
 								<dt>{m.adminUsersUsername()}</dt>
-								<dd class="copyable">
+								<dd class="flex min-h-8 items-center gap-1">
 									<a
-										class="plain font-mono text-sm"
+										class="py-[0.8rem] font-mono text-sm font-bold [overflow-wrap:anywhere] text-strong underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] hover:text-accent hover:decoration-current"
 										href="https://t.me/{user.username}"
 										target="_blank"
 										rel="noreferrer">@{user.username}</a
@@ -347,7 +368,9 @@
 						</div>
 					</dl>
 					{#if !user.identity.subject}
-						<p class="admin-empty mt-4">{m.adminUsersNoLogin()}</p>
+						<p class="mt-4 rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+							{m.adminUsersNoLogin()}
+						</p>
 					{/if}
 				{/snippet}
 			</AdminCard>
@@ -361,62 +384,106 @@
 			class="xl:col-span-2"
 		>
 			{#snippet actions()}
-				<a class="admin-link" href="/admin/gifts#create">
+				<a
+					class="inline-flex min-h-11 items-center gap-1 -my-2.5 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+					href="/admin/gifts#create"
+				>
 					<IconPlus class="size-4" aria-hidden="true" />
 					{m.adminGiftsCreate()}
 				</a>
 			{/snippet}
 			{#snippet children()}
 				{#if rows.length === 0}
-					<p class="admin-empty">{m.adminUsersPassesEmpty()}</p>
+					<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+						{m.adminUsersPassesEmpty()}
+					</p>
 				{:else}
 					<PassLine passes={user.passes.entries} active={user.passes.active} now={data.checkedAt} />
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
 					<div
-						class={['admin-stack', user.passes.entries.length > 0 && 'mt-4']}
+						class={[
+							'@container overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+							user.passes.entries.length > 0 && 'mt-4'
+						]}
 						role="region"
 						aria-labelledby="passes"
 						tabindex="0"
 					>
-						<table class="admin-table">
-							<thead>
+						<table class="w-full border-collapse text-left text-sm @max-[40rem]:block">
+							<thead class="@max-[40rem]:block @max-[40rem]:sr-only">
 								<tr>
-									<th scope="col">{m.adminUsersSource()}</th>
-									<th scope="col">{m.adminUsersPlan()}</th>
-									<th scope="col">{m.adminUsersFrom()}</th>
-									<th scope="col">{m.adminUsersGiftUntil()}</th>
-									<th scope="col">{m.adminUsersGiftStatus()}</th>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminUsersSource()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminUsersPlan()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminUsersFrom()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminUsersGiftUntil()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminUsersGiftStatus()}</th
+									>
 								</tr>
 							</thead>
-							<tbody>
+							<tbody class="@max-[40rem]:block [&>tr+tr]:border-t [&>tr+tr]:border-line">
 								{#each rows as row (row.key)}
-									<tr>
-										<td>
+									<tr
+										class="@max-[40rem]:flex @max-[40rem]:flex-wrap @max-[40rem]:items-center @max-[40rem]:gap-x-4 @max-[40rem]:gap-y-1.5 @max-[40rem]:px-3.5 @max-[40rem]:py-3"
+									>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:flex-[1_1_100%] @max-[40rem]:p-0"
+										>
 											{#if row.code}
-												<a class="code" href="/admin/gifts/{encodeURIComponent(row.code)}">
+												<a
+													class="py-[0.8rem] font-mono text-[0.8125rem] font-bold [overflow-wrap:anywhere] text-strong underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] hover:text-accent hover:decoration-current"
+													href="/admin/gifts/{encodeURIComponent(row.code)}"
+												>
 													{row.code}
 												</a>
-												<span class="block text-xs text-[var(--muted)]">
+												<span class="block text-xs text-muted">
 													{m.adminUsersSourceGift()}
 												</span>
 											{:else}
-												<span class="font-semibold text-[var(--strong)]">
+												<span class="font-semibold text-strong">
 													{SOURCES[row.source]()}
 												</span>
 											{/if}
 										</td>
-										<td data-label={m.adminUsersPlan()}>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0 @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+											data-label={m.adminUsersPlan()}
+										>
 											{row.kind === 'reset' ? m.adminUsersGiftQuota() : roleLabel(row.kind)}
 											{#if row.days && row.kind !== 'reset'}
 												· {daysText(row.days)}
 											{/if}
 										</td>
-										<td data-label={m.adminUsersFrom()}>{row.at ? formatDateTime(row.at) : '—'}</td>
-										<td data-label={m.adminUsersGiftUntil()}>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0 @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+											data-label={m.adminUsersFrom()}>{row.at ? formatDateTime(row.at) : '—'}</td
+										>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0 @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+											data-label={m.adminUsersGiftUntil()}
+										>
 											{row.until ? formatDateTime(row.until) : '—'}
 										</td>
-										<td>
-											<span class="admin-pill" data-tone={STATUS[row.status].tone}>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0"
+										>
+											<span
+												class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+												data-tone={STATUS[row.status].tone}
+											>
 												{STATUS[row.status].label()}
 											</span>
 										</td>
@@ -438,7 +505,9 @@
 		>
 			{#snippet children()}
 				{#if user.history.length === 0}
-					<p class="admin-empty">{m.adminUsersHistoryEmpty()}</p>
+					<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+						{m.adminUsersHistoryEmpty()}
+					</p>
 				{:else}
 					<EventHistory events={user.history} now={data.checkedAt} />
 				{/if}
@@ -448,52 +517,3 @@
 {/if}
 
 <Ask bind:this={question} />
-
-<style>
-	.rights {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-		gap: 0.4rem 1rem;
-		margin-block: 1rem;
-		font-size: 0.875rem;
-		color: var(--strong);
-	}
-	.rights li {
-		display: flex;
-		gap: 0.5rem;
-		line-height: 1.35;
-	}
-	.rights :global(svg) {
-		flex: none;
-		margin-top: 0.1rem;
-	}
-	.is-missing {
-		color: var(--muted);
-	}
-	.copyable {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2rem;
-	}
-	.plain,
-	.code {
-		/* A finger gets 44 px; padding does not move the lines of inline text. */
-		padding-block: 0.8rem;
-		text-decoration: underline;
-		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-		text-underline-offset: 3px;
-		overflow-wrap: anywhere;
-	}
-	.plain:hover,
-	.code:hover {
-		color: var(--accent);
-		text-decoration-color: currentColor;
-	}
-	.code {
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-</style>

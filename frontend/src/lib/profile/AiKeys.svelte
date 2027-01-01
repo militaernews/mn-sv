@@ -80,31 +80,46 @@
 		await tick();
 		document.getElementById(`remove-${provider}`)?.focus();
 	}
+
+	const action =
+		'btn h-auto min-h-11 rounded-full border border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card ';
+	const red = 'text-[color:var(--red)] hover:border-[color:var(--red)]';
 </script>
 
 <Pane id="ai-keys-title" title={m.aiProvidersTitle()} icon={IconKey}>
-	<p class="mt-1 max-w-2xl text-[var(--muted)]">
+	<p class="mt-1 max-w-2xl text-muted">
 		{m.aiProvidersText()}
-		<a class="more" href="/docs/account#ai-provider-keys">
+		<a
+			class="-my-3 inline-flex min-h-11 items-center gap-[0.3rem] font-bold whitespace-nowrap text-accent hover:underline hover:underline-offset-[0.2em]"
+			href="/docs/account#ai-provider-keys"
+		>
 			{m.aiProviderDocs()}<IconArrow class="size-4" aria-hidden="true" />
 		</a>
 	</p>
 
 	{#if failed}
-		<div class="failed" role="alert">
-			<p><IconWarning class="size-5" aria-hidden="true" />{m.aiProviderUnavailable()}</p>
+		<div class="mt-4 flex flex-wrap items-center justify-between gap-3" role="alert">
+			<p class="flex items-center gap-[0.6rem] font-bold text-strong">
+				<IconWarning
+					class="size-5 shrink-0 text-[color:var(--color-error)]"
+					aria-hidden="true"
+				/>{m.aiProviderUnavailable()}
+			</p>
 			<button type="button" class={QUIET} onclick={load}>{m.errorRetry()}</button>
 		</div>
 	{:else}
 		{#if linked.length}
-			<ul>
+			<ul class="mt-4 grid gap-2">
 				{#each linked as { provider, label, hint, model, lastUsedAt } (provider)}
-					<li>
+					<li
+						class="flex min-h-[4.5rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[0.9rem] bg-page-2 py-[0.7rem] pr-3 pl-4 [--red:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))]"
+					>
 						{#if asking === provider}
-							<p class="ask">{m.aiProviderRemoveAsk()}</p>
-							<div class="acts">
+							<p class="flex-[1_1_14rem] font-bold text-strong">{m.aiProviderRemoveAsk()}</p>
+							<div class="flex gap-[0.4rem]">
 								<button
 									type="button"
+									class={action}
 									onclick={() => keep(provider)}
 									{@attach (button) => button.focus()}
 								>
@@ -112,7 +127,7 @@
 								</button>
 								<button
 									type="button"
-									class="is-red"
+									class={[action, red]}
 									aria-label={m.aiProviderRemoveFor({ provider: label })}
 									aria-busy={busy}
 									onclick={() => remove(provider, label)}
@@ -121,9 +136,12 @@
 								</button>
 							</div>
 						{:else}
-							<div class="what">
-								<strong>{label}</strong> <code>{hint}</code>
-								<small>
+							<div class="min-w-0 flex-[1_1_14rem]">
+								<strong class="mr-[0.35rem] text-strong">{label}</strong>
+								<code class="text-sm text-ink">{hint}</code>
+								<small
+									class="flex flex-wrap gap-x-[0.9rem] text-[0.8125rem] [overflow-wrap:anywhere] text-muted"
+								>
 									{#if model}<span>{model}</span>{/if}
 									<span>
 										{lastUsedAt
@@ -134,9 +152,10 @@
 									</span>
 								</small>
 							</div>
-							<div class="acts">
+							<div class="flex gap-[0.4rem]">
 								<button
 									type="button"
+									class={action}
 									aria-label={m.aiProviderReplaceFor({ provider: label })}
 									onclick={(event) => add(provider, event.currentTarget)}
 								>
@@ -145,7 +164,7 @@
 								<button
 									type="button"
 									id="remove-{provider}"
-									class="is-red"
+									class={[action, red]}
 									aria-label={m.aiProviderRemoveFor({ provider: label })}
 									onclick={() => (asking = provider)}
 								>
@@ -158,12 +177,15 @@
 			</ul>
 		{:else}
 			<!-- The same height before and after the list has arrived. -->
-			<p class={['none', !keys && 'is-loading']} aria-busy={!keys}>
+			<p
+				class={['mt-4 min-h-6 font-bold text-strong', !keys && 'w-48 rounded-lg bg-page-2']}
+				aria-busy={!keys}
+			>
 				{keys ? m.aiProviderEmpty() : ''}
 			</p>
 		{/if}
-		<p class="note" role="status">{note}</p>
-		<div class="foot">
+		<p class="mt-3 text-sm font-bold text-strong empty:m-0" role="status">{note}</p>
+		<div class="mt-[0.85rem] flex flex-wrap items-center gap-x-4 gap-y-[0.6rem]">
 			<button
 				type="button"
 				class={QUIET}
@@ -174,7 +196,7 @@
 				<IconPlus class="size-4.5" aria-hidden="true" />
 				{m.aiProviderAdd()}
 			</button>
-			<p>{m.aiProviderPrivacy()}</p>
+			<p class="flex-[1_1_16rem] text-sm text-muted">{m.aiProviderPrivacy()}</p>
 		</div>
 	{/if}
 </Pane>
@@ -187,141 +209,3 @@
 		note = said;
 	}}
 />
-
-<style>
-	.more {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		min-height: 2.75rem;
-		margin-block: -0.75rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--accent);
-	}
-	.more:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	ul {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 1rem;
-	}
-	li {
-		--red: light-dark(
-			color-mix(in oklab, var(--color-error) 82%, black),
-			color-mix(in oklab, var(--color-error) 60%, white)
-		);
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		min-height: 4.5rem;
-		border-radius: 0.9rem;
-		background: var(--bg-2);
-		padding: 0.7rem 0.75rem 0.7rem 1rem;
-	}
-	.what {
-		flex: 1 1 14rem;
-		min-width: 0;
-	}
-	strong {
-		margin-right: 0.35rem;
-		color: var(--strong);
-	}
-	code {
-		font-size: 0.875rem;
-		color: var(--ink);
-	}
-	small {
-		display: flex;
-		flex-wrap: wrap;
-		column-gap: 0.9rem;
-		font-size: 0.8125rem;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-	}
-	.ask {
-		flex: 1 1 14rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.acts {
-		display: flex;
-		gap: 0.4rem;
-	}
-	.acts button {
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.acts button:hover {
-		border-color: var(--accent);
-	}
-	.acts .is-red {
-		color: var(--red);
-	}
-	.acts .is-red:hover {
-		border-color: var(--red);
-	}
-	.none {
-		margin-top: 1rem;
-		min-height: 1.5rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.is-loading {
-		width: 12rem;
-		border-radius: 0.5rem;
-		background: var(--bg-2);
-	}
-	.note {
-		margin-top: 0.75rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	/* Still there for screen readers, so they hear the text when it comes. */
-	.note:empty {
-		margin: 0;
-	}
-	.foot {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem 1rem;
-		margin-top: 0.85rem;
-	}
-	.foot p {
-		flex: 1 1 16rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.failed {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		margin-top: 1rem;
-	}
-	.failed p {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.failed :global(svg) {
-		flex: none;
-		color: var(--color-error);
-	}
-</style>

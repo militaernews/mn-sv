@@ -359,28 +359,61 @@
 		else return;
 		event.preventDefault();
 	}
+
+	const low = $derived(snap === 'low' && !docked);
+	const controlBase =
+		'inline-flex h-11 min-w-11 flex-none items-center justify-center gap-[0.45rem] text-[0.85rem] font-[650] text-strong transition-[border-color,background-color,color] duration-150 ease-[ease] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none';
+	const tool = `${controlBase} rounded-[0.9rem] border border-line px-[0.85rem] hover:border-accent aria-expanded:border-accent aria-expanded:bg-accent-soft @max-[44rem]/network:px-[0.6rem]`;
+	const toolSquare = `${controlBase} rounded-[0.9rem] border border-line px-0 hover:border-accent @max-[44rem]/network:px-[0.6rem]`;
+	const switchButton = `${controlBase} relative h-[calc(2.75rem-6px)] rounded-[0.75rem] border-0 px-[0.85rem] text-muted hover:text-strong aria-pressed:bg-accent aria-pressed:text-accent-ink after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] @max-[44rem]/network:min-w-[2.4rem] @max-[44rem]/network:px-0`;
+	const chipBase =
+		'inline-flex min-h-8 flex-none items-center gap-[0.35rem] rounded-full pr-[0.6rem] pl-[0.8rem] text-[0.8rem] font-[650] text-strong transition-colors hover:bg-[var(--ring)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 pointer-coarse:min-h-11 motion-reduce:transition-none';
+	const chipButton = `${chipBase} bg-accent-soft`;
+	const chipReset = `${chipBase} bg-transparent text-accent`;
+	const pageButton =
+		'min-w-0 min-h-10 flex-[1_1_auto] overflow-hidden rounded-[0.75rem] px-[0.6rem] text-[0.82rem] font-[650] text-ellipsis whitespace-nowrap text-muted transition-[background-color,color] duration-150 ease-[ease] hover:text-strong aria-pressed:bg-card aria-pressed:text-strong aria-pressed:shadow-[0_1px_3px_rgb(0_0_0/0.18)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 pointer-coarse:min-h-11 motion-reduce:transition-none max-[22.5rem]:px-[0.2rem] max-[22.5rem]:text-[0.78rem]';
+	const dockSide = `[@media(width>=40rem)_and_(height<30rem)]:inset-y-0 [@media(width>=40rem)_and_(height<30rem)]:right-0 [@media(width>=40rem)_and_(height<30rem)]:left-auto [@media(width>=40rem)_and_(height<30rem)]:h-auto [@media(width>=40rem)_and_(height<30rem)]:w-[var(--side)] [@media(width>=40rem)_and_(height<30rem)]:border-t-0 [@media(width>=40rem)_and_(height<30rem)]:border-l [@media(width>=40rem)_and_(height<30rem)]:border-line [@media(width>=40rem)_and_(height<30rem)]:rounded-none [@media(width>=40rem)_and_(height<30rem)]:shadow-none [@media(width>=40rem)_and_(height<30rem)]:[translate:none] [@media(width>=40rem)_and_(height<30rem)]:transition-none`;
+	const dockWide =
+		'@min-[54rem]/network:inset-y-0 @min-[54rem]/network:right-0 @min-[54rem]/network:left-auto @min-[54rem]/network:h-auto @min-[54rem]/network:w-[var(--side)] @min-[54rem]/network:border-t-0 @min-[54rem]/network:border-l @min-[54rem]/network:border-line @min-[54rem]/network:rounded-none @min-[54rem]/network:shadow-none @min-[54rem]/network:[translate:none] @min-[54rem]/network:transition-none';
+	const pictureBeside = `bottom-[calc(var(--head,9.25rem)-var(--lap))] [--lap:1rem] @min-[54rem]/network:bottom-0 @min-[54rem]/network:right-[var(--side)] @min-[54rem]/network:[--lap:0rem] [@media(width>=40rem)_and_(height<30rem)]:bottom-0 [@media(width>=40rem)_and_(height<30rem)]:right-[var(--side)] [@media(width>=40rem)_and_(height<30rem)]:[--lap:0rem]`;
+	const gripDock = `@min-[54rem]/network:pt-[0.6rem] @min-[54rem]/network:touch-auto [@media(width>=40rem)_and_(height<30rem)]:pt-[0.6rem] [@media(width>=40rem)_and_(height<30rem)]:touch-auto`;
+	const handleDock = '@min-[54rem]/network:hidden [@media(width>=40rem)_and_(height<30rem)]:hidden';
+	const contentDock = `@min-[54rem]/network:pb-5 [@media(width>=40rem)_and_(height<30rem)]:pb-5`;
 </script>
 
 <svelte:window onkeydown={press} />
 
-<div class="network">
-	<section bind:this={stage} class="stage" aria-label={m.nmNetworkTitle()}>
-		<div class="tools">
+<div
+	class="@container/network mx-[calc((100%_-_var(--wide))_/_2)] w-[var(--wide)] [--wide:100%] min-[80rem]:[--wide:clamp(100%,calc(100vw_-_var(--rail-width)_-_5rem),100rem)]"
+>
+	<section
+		bind:this={stage}
+		class="grid h-[max(30rem,calc(100dvh-var(--site-header)-12.5rem))] max-h-[66rem] grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)] overflow-clip rounded-[1.25rem] border border-line bg-card max-sm:h-[max(30rem,calc(100dvh-var(--site-header)-8.25rem))] [&:fullscreen]:h-dvh [&:fullscreen]:w-screen [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
+		aria-label={m.nmNetworkTitle()}
+	>
+		<div
+			class="z-3 flex items-center gap-2 border-b border-line p-[0.6rem] @max-[44rem]/network:gap-[0.35rem] @max-[44rem]/network:p-2"
+		>
 			<NetworkSearch {net} bind:input={search} />
 			<button
 				type="button"
-				class={['tool', (net.filterCount || net.least > 1) && 'on']}
+				class={[tool, (net.filterCount || net.least > 1) && 'border-accent! bg-accent-soft!']}
 				aria-expanded={net.page === 'filters'}
 				aria-controls="nm-network-filters"
 				title={m.nmFilterTitle()}
 				onclick={toggleFilters}
 			>
 				<IconFilter class="size-4" aria-hidden="true" />
-				<span class="word">{m.nmFilterTitle()}</span>
-				{#if chips.length}<span class="number">{n(chips.length)}</span>{/if}
+				<span class="word @max-[44rem]/network:hidden">{m.nmFilterTitle()}</span>
+				{#if chips.length}
+					<span
+						class="min-w-5 rounded-full bg-accent px-[0.35rem] text-center text-[0.72rem] leading-5 font-extrabold text-accent-ink"
+						>{n(chips.length)}</span
+					>
+				{/if}
 			</button>
 			<div
-				class="switch"
+				class="flex flex-none rounded-[0.9rem] border border-line p-[2px]"
 				role="group"
 				aria-label={m.nmNetViewAs()}
 				{...{ focusgroup: 'toolbar' }}
@@ -388,26 +421,30 @@
 			>
 				<button
 					type="button"
+					class={switchButton}
 					aria-pressed={net.view === 'map'}
 					title={m.nmNetMap()}
 					onclick={() => (net.view = 'map')}
 				>
-					<IconMap class="size-4" aria-hidden="true" /><span class="word">{m.nmNetMap()}</span>
+					<IconMap class="size-4" aria-hidden="true" /><span
+						class="word @max-[44rem]/network:hidden">{m.nmNetMap()}</span
+					>
 				</button>
 				<button
 					type="button"
+					class={switchButton}
 					aria-pressed={net.view === 'table'}
 					title={m.nmNetTableShort()}
 					onclick={() => (net.view = 'table')}
 				>
-					<IconTable class="size-4" aria-hidden="true" /><span class="word"
-						>{m.nmNetTableShort()}</span
+					<IconTable class="size-4" aria-hidden="true" /><span
+						class="word @max-[44rem]/network:hidden">{m.nmNetTableShort()}</span
 					>
 				</button>
 			</div>
 			<button
 				type="button"
-				class="tool square"
+				class="{toolSquare} @max-[24rem]/network:hidden"
 				aria-label={m.nmNetCopy()}
 				title={m.nmNetCopy()}
 				onclick={copyLink}
@@ -417,7 +454,7 @@
 			{#if possible}
 				<button
 					type="button"
-					class="tool square full"
+					class="{toolSquare} @max-[44rem]/network:hidden @max-[24rem]/network:hidden"
 					aria-pressed={fullscreen}
 					aria-label={m.nmNetFullscreen()}
 					title="{m.nmNetFullscreen()} (F)"
@@ -433,10 +470,15 @@
 		</div>
 
 		{#if chips.length}
-			<div class="chips" role="group" aria-label={m.nmFilterTitle()}>
+			<div
+				class="row-start-2 flex gap-[0.4rem] overflow-x-auto border-b border-line px-[0.6rem] py-[0.4rem] [scrollbar-width:none]"
+				role="group"
+				aria-label={m.nmFilterTitle()}
+			>
 				{#each chips as chip (chip.key)}
 					<button
 						type="button"
+						class={chipButton}
 						aria-label={m.nmFilterRemove({ name: chip.label })}
 						onclick={chip.clear}
 					>
@@ -444,30 +486,42 @@
 						<IconX class="size-3.5" aria-hidden="true" />
 					</button>
 				{/each}
-				<button type="button" class="reset" onclick={resetFilters}>{m.nmFilterReset()}</button>
+				<button type="button" class={chipReset} onclick={resetFilters}>{m.nmFilterReset()}</button>
 			</div>
 		{/if}
 
 		<div
 			bind:this={body}
-			class={['body', showPanel && 'beside']}
+			class="relative row-start-3 min-h-0 overflow-clip [--side:22rem] [@media(width>=40rem)_and_(height<30rem)]:[--side:18.5rem]"
 			bind:clientWidth={bodyWidth}
 			bind:clientHeight={bodyHeight}
 			style:--head={headHeight ? `${headHeight}px` : undefined}
 			style:--seen={headHeight ? `${seen}px` : undefined}
 			style:--tall={bodyHeight ? `${heights.high}px` : undefined}
 		>
-			<div class="picture">
+			<div class="absolute inset-0 {showPanel ? pictureBeside : ''}">
 				{#if net.view === 'map'}
 					<NetworkCanvas bind:this={canvas} {net} {covered} alone={fullscreen} />
 					{#if legend.length}
-						<ul class="legend" aria-label={m.nmNetColor()} bind:clientHeight={legendHeight}>
+						<ul
+							class="absolute top-3 left-3 grid gap-[0.15rem] rounded-[0.8rem] border border-line bg-[color-mix(in_srgb,var(--card)_88%,transparent)] px-3 py-2 text-[0.78rem] pointer-events-none @max-[44rem]/network:inset-x-0 @max-[44rem]/network:top-0 @max-[44rem]/network:bottom-auto @max-[44rem]/network:flex @max-[44rem]/network:flex-wrap @max-[44rem]/network:justify-center @max-[44rem]/network:gap-x-[0.8rem] @max-[44rem]/network:gap-y-[0.1rem] @max-[44rem]/network:rounded-none @max-[44rem]/network:border-x-0 @max-[44rem]/network:border-t-0 @max-[44rem]/network:border-b"
+							aria-label={m.nmNetColor()}
+							bind:clientHeight={legendHeight}
+						>
 							{#each legend as entry (entry.label)}
-								<li><i style:--c={entry.color} aria-hidden="true"></i>{entry.label}</li>
+								<li class="flex items-center gap-[0.45rem]">
+									<i
+										class="size-[0.65rem] rounded-full bg-[var(--c)]"
+										style:--c={entry.color}
+										aria-hidden="true"
+									></i>{entry.label}
+								</li>
 							{/each}
 						</ul>
 					{/if}
-					<p class="scale">
+					<p
+						class="absolute right-3 bottom-[calc(0.7rem+var(--lap,0rem))] grid text-right text-[0.72rem] leading-[1.4] text-muted pointer-events-none"
+					>
 						<span>
 							{m.nmFilterShowing({ shown: n(net.shown.length), total: n(net.nodes.length) })}
 						</span>
@@ -478,9 +532,15 @@
 						</span>
 					</p>
 					{#if !net.shown.length}
-						<div class="none">
+						<div
+							class="absolute inset-0 grid content-center justify-items-center gap-3 p-6 text-center"
+						>
 							<p>{m.nmAskFiltered()}</p>
-							<button type="button" onclick={resetFilters}>{m.nmFilterReset()}</button>
+							<button
+								type="button"
+								class="min-h-11 rounded-full bg-accent px-5 font-[650] text-accent-ink focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1"
+								onclick={resetFilters}>{m.nmFilterReset()}</button
+							>
 						</div>
 					{/if}
 				{:else}
@@ -492,7 +552,14 @@
 				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 				<section
 					bind:this={panel}
-					class={['panel', held !== null && 'held', snap === 'low' && !docked && 'low']}
+					class={[
+						'absolute inset-x-0 bottom-0 z-2 flex h-[92%] flex-col rounded-t-[1.1rem] border-t border-line bg-card shadow-[0_-10px_30px_-18px_rgb(0_0_0/0.5)] [translate:0_calc(100%-var(--seen,9.25rem))]',
+						held !== null
+							? '[transition:none]'
+							: 'transition-[translate] duration-[280ms] ease-[cubic-bezier(0.2,0.8,0.3,1)] motion-reduce:transition-none',
+						dockWide,
+						dockSide
+					]}
 					bind:clientWidth={panelWidth}
 					aria-label={m.nmNetPanel()}
 					onfocusout={(event) => {
@@ -508,32 +575,49 @@
 					}}
 				>
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
-					<div class="grip" data-grip onpointerdown={grip}>
+					<div
+						class="relative flex-none px-[0.6rem] pt-[1.1rem] touch-none {gripDock}"
+						data-grip
+						onpointerdown={grip}
+					>
 						<button
 							type="button"
-							class="handle"
+							class="absolute inset-x-0 top-0 h-6 cursor-grab before:absolute before:top-[0.45rem] before:left-1/2 before:h-[0.28rem] before:w-10 before:rounded-full before:bg-[color-mix(in_srgb,var(--muted)_45%,transparent)] before:content-[''] before:[translate:-50%_0] focus-visible:before:outline-2 focus-visible:before:outline-accent focus-visible:before:outline-offset-[3px] {handleDock}"
 							aria-expanded={snap !== 'low'}
 							aria-label={snap === 'low' ? m.nmNetPanelOpen() : m.nmNetPanelClose()}
 							onclick={toggleSheet}
 						></button>
 						{#if !net.picked && net.page !== 'filters'}
 							<div
-								class="pages"
+								class="flex gap-1 rounded-[0.9rem] bg-[color-mix(in_srgb,var(--bg-2)_65%,transparent)] p-[0.2rem] max-[22.5rem]:gap-[0.1rem]"
 								role="group"
 								aria-label={m.nmNetPanel()}
 								{...{ focusgroup: 'toolbar' }}
 								{@attach roving()}
 							>
 								{#each pages as { id, label } (id)}
-									<button type="button" aria-pressed={net.page === id} onclick={() => open(id)}>
+									<button
+										type="button"
+										class={pageButton}
+										aria-pressed={net.page === id}
+										onclick={() => open(id)}
+									>
 										{label}
 									</button>
 								{/each}
 							</div>
 						{/if}
 					</div>
-					<div bind:this={scroller} class="scroller">
-						<div id={net.page === 'filters' ? 'nm-network-filters' : undefined} class="content">
+					<div
+						bind:this={scroller}
+						class="min-h-0 flex-1 overscroll-contain [scrollbar-width:thin] {low
+							? `overflow-hidden @min-[54rem]/network:overflow-y-auto [@media(width>=40rem)_and_(height<30rem)]:overflow-y-auto`
+							: 'overflow-y-auto'}"
+					>
+						<div
+							id={net.page === 'filters' ? 'nm-network-filters' : undefined}
+							class="px-[0.6rem] pb-[calc(var(--tall,40rem)_-_var(--seen,9.25rem)_+_1.25rem)] {contentDock}"
+						>
 							{#if net.page === 'filters'}
 								<NetworkFilterPanel {net} onclose={toggleFilters} />
 							{:else if net.picked}
@@ -552,485 +636,3 @@
 		</div>
 	</section>
 </div>
-
-<style>
-	.network {
-		/* Wide windows give the map more than the width of a text. */
-		--wide: 100%;
-		width: var(--wide);
-		margin-inline: calc((100% - var(--wide)) / 2);
-		container: network / inline-size;
-	}
-	@media (width >= 80rem) {
-		.network {
-			--wide: clamp(100%, calc(100vw - var(--rail-width) - 5rem), 100rem);
-		}
-	}
-	.stage {
-		display: grid;
-		height: max(30rem, calc(100dvh - var(--site-header) - 12.5rem));
-		max-height: 66rem;
-		grid-template-rows: auto auto minmax(0, 1fr);
-		grid-template-columns: minmax(0, 1fr);
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-	}
-	/* A phone has a shorter heading, and the bar of the section at its lower edge. */
-	@media (width < 40rem) {
-		.stage {
-			height: max(30rem, calc(100dvh - var(--site-header) - 8.25rem));
-		}
-	}
-	.stage:fullscreen {
-		width: 100vw;
-		height: 100dvh;
-		max-height: none;
-		border: 0;
-		border-radius: 0;
-	}
-
-	.tools {
-		z-index: 3;
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		border-bottom: 1px solid var(--line);
-		padding: 0.6rem;
-	}
-	.tool,
-	.switch button {
-		display: inline-flex;
-		min-width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		padding: 0 0.85rem;
-		font-size: 0.85rem;
-		font-weight: 650;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.tool:hover {
-		border-color: var(--accent);
-	}
-	.tool[aria-expanded='true'],
-	.tool.on {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.square {
-		padding: 0;
-	}
-	.number {
-		min-width: 1.25rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 0.35rem;
-		font-size: 0.72rem;
-		font-weight: 800;
-		line-height: 1.25rem;
-		text-align: center;
-		color: var(--accent-ink);
-	}
-	.switch {
-		display: flex;
-		flex: none;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		padding: 2px;
-	}
-	.switch button {
-		position: relative;
-		height: calc(2.75rem - 6px);
-		border: 0;
-		border-radius: 0.75rem;
-		color: var(--muted);
-	}
-	/* As tall for a thumb as the buttons beside it. */
-	.switch button::after {
-		content: '';
-		position: absolute;
-		inset: -3px 0;
-	}
-	.switch button:hover {
-		color: var(--strong);
-	}
-	.switch button[aria-pressed='true'] {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	@container network (width < 44rem) {
-		.tools {
-			gap: 0.35rem;
-			padding: 0.5rem;
-		}
-		.word,
-		.full {
-			display: none;
-		}
-		.tool {
-			padding: 0 0.6rem;
-		}
-		.switch button {
-			min-width: 2.4rem;
-			padding: 0;
-		}
-	}
-	@container network (width < 24rem) {
-		/* The address bar of the phone has the link as well. */
-		.square {
-			display: none;
-		}
-	}
-
-	.chips {
-		grid-row: 2;
-		display: flex;
-		gap: 0.4rem;
-		overflow-x: auto;
-		border-bottom: 1px solid var(--line);
-		padding: 0.4rem 0.6rem;
-		scrollbar-width: none;
-	}
-	.chips button {
-		display: inline-flex;
-		min-height: 2rem;
-		flex: none;
-		align-items: center;
-		gap: 0.35rem;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding: 0 0.6rem 0 0.8rem;
-		font-size: 0.8rem;
-		font-weight: 650;
-		color: var(--strong);
-	}
-	@media (pointer: coarse) {
-		.chips button {
-			min-height: 2.75rem;
-		}
-	}
-	.chips button:hover {
-		background: var(--ring);
-	}
-	.chips .reset {
-		background: none;
-		color: var(--accent);
-	}
-
-	.body {
-		position: relative;
-		grid-row: 3;
-		min-height: 0;
-		overflow: clip;
-	}
-	.picture {
-		position: absolute;
-		inset: 0;
-	}
-	.beside .picture {
-		/* The round corners of the sheet lie on the map. */
-		--lap: 1rem;
-		bottom: calc(var(--head, 9.25rem) - var(--lap));
-	}
-	.legend {
-		position: absolute;
-		top: 0.75rem;
-		left: 0.75rem;
-		display: grid;
-		gap: 0.15rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: color-mix(in srgb, var(--card) 88%, transparent);
-		padding: 0.5rem 0.75rem;
-		font-size: 0.78rem;
-		pointer-events: none;
-	}
-	.legend li {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-	@container network (width < 44rem) {
-		.legend {
-			inset: 0 0 auto;
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: center;
-			gap: 0.1rem 0.8rem;
-			border-width: 0 0 1px;
-			border-radius: 0;
-		}
-	}
-	i {
-		width: 0.65rem;
-		height: 0.65rem;
-		border-radius: 999px;
-		background: var(--c);
-	}
-	.scale {
-		position: absolute;
-		right: 0.75rem;
-		bottom: calc(0.7rem + var(--lap, 0rem));
-		display: grid;
-		font-size: 0.72rem;
-		line-height: 1.4;
-		text-align: right;
-		color: var(--muted);
-		pointer-events: none;
-	}
-	.none {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		align-content: center;
-		justify-items: center;
-		gap: 0.75rem;
-		padding: 1.5rem;
-		text-align: center;
-	}
-	.none button {
-		min-height: 2.75rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 1.25rem;
-		font-weight: 650;
-		color: var(--accent-ink);
-	}
-
-	/* On a narrow stage the panel is a sheet: its first lines always show, a finger or a tap
-	   brings up the rest. */
-	.panel {
-		position: absolute;
-		z-index: 2;
-		inset: auto 0 0;
-		display: flex;
-		height: 92%;
-		flex-direction: column;
-		border-top: 1px solid var(--line);
-		border-radius: 1.1rem 1.1rem 0 0;
-		background: var(--card);
-		box-shadow: 0 -10px 30px -18px rgb(0 0 0 / 0.5);
-		translate: 0 calc(100% - var(--seen, 9.25rem));
-		transition: translate 280ms cubic-bezier(0.2, 0.8, 0.3, 1);
-	}
-	.panel.held {
-		transition: none;
-	}
-	.grip {
-		position: relative;
-		flex: none;
-		padding: 1.1rem 0.6rem 0;
-		touch-action: none;
-	}
-	.handle {
-		position: absolute;
-		inset: 0 0 auto;
-		height: 1.5rem;
-		cursor: grab;
-	}
-	.handle::before {
-		content: '';
-		position: absolute;
-		top: 0.45rem;
-		left: 50%;
-		width: 2.5rem;
-		height: 0.28rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--muted) 45%, transparent);
-		translate: -50% 0;
-	}
-	.pages {
-		display: flex;
-		gap: 0.25rem;
-		border-radius: 0.9rem;
-		background: color-mix(in srgb, var(--bg-2) 65%, transparent);
-		padding: 0.2rem;
-	}
-	.pages button {
-		min-width: 0;
-		min-height: 2.5rem;
-		flex: 1 1 auto;
-		overflow: hidden;
-		border-radius: 0.75rem;
-		padding: 0 0.6rem;
-		font-size: 0.82rem;
-		font-weight: 650;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	@media (pointer: coarse) {
-		.pages button {
-			min-height: 2.75rem;
-		}
-	}
-	/* Three long words side by side on the narrowest phones. */
-	@media (max-width: 22.5rem) {
-		.pages {
-			gap: 0.1rem;
-		}
-		.pages button {
-			padding: 0 0.2rem;
-			font-size: 0.78rem;
-		}
-	}
-	.pages button:hover {
-		color: var(--strong);
-	}
-	.pages button[aria-pressed='true'] {
-		background: var(--card);
-		box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
-		color: var(--strong);
-	}
-	.scroller {
-		min-height: 0;
-		flex: 1;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-	}
-	.low .scroller {
-		overflow: hidden;
-	}
-	.content {
-		/* The end stays within reach while the sheet is only half up. */
-		padding: 0 0.6rem calc(var(--tall, 40rem) - var(--seen, 9.25rem) + 1.25rem);
-	}
-	/* Every page of the panel starts with a heading and one sentence. */
-	.content :global(.lead) {
-		padding: 0.7rem 0.5rem 0.4rem;
-	}
-	.content :global(.lead:not(.flex)) {
-		display: flow-root;
-	}
-	.content :global(.lead h2) {
-		font-size: 1.05rem;
-		font-weight: 800;
-		line-height: 1.25;
-		color: var(--strong);
-	}
-	.content :global(.lead p) {
-		margin-top: 0.2rem;
-		font-size: 0.875rem;
-		line-height: 1.4;
-		color: var(--ink);
-	}
-	/* The text flows around the arrows: beside them the heading, below them the full width. */
-	.content :global(.turn) {
-		display: flex;
-		float: right;
-		margin: -0.65rem -0.4rem -0.35rem 0.25rem;
-	}
-	.content :global(.turn button) {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--accent);
-		transition: background-color 150ms ease;
-	}
-	.content :global(.turn button + button) {
-		margin-left: -0.35rem;
-	}
-	.content :global(.turn button:hover) {
-		background: var(--accent-soft);
-	}
-
-	/* With room it stands beside the map, and so it does on a phone held sideways. */
-	.body {
-		--side: 22rem;
-	}
-	@container network (width >= 54rem) {
-		.beside .picture {
-			--lap: 0rem;
-			inset: 0 var(--side) 0 0;
-		}
-		.panel {
-			inset: 0 0 0 auto;
-			width: var(--side);
-			height: auto;
-			border-top: 0;
-			border-left: 1px solid var(--line);
-			border-radius: 0;
-			box-shadow: none;
-			translate: none;
-			transition: none;
-		}
-		.grip {
-			padding-top: 0.6rem;
-			touch-action: auto;
-		}
-		.handle {
-			display: none;
-		}
-		.low .scroller {
-			overflow-y: auto;
-		}
-		.content {
-			padding-bottom: 1.25rem;
-		}
-	}
-	@media (width >= 40rem) and (height < 30rem) {
-		.body {
-			--side: 18.5rem;
-		}
-		.beside .picture {
-			--lap: 0rem;
-			inset: 0 var(--side) 0 0;
-		}
-		.panel {
-			inset: 0 0 0 auto;
-			width: var(--side);
-			height: auto;
-			border-top: 0;
-			border-left: 1px solid var(--line);
-			border-radius: 0;
-			box-shadow: none;
-			translate: none;
-			transition: none;
-		}
-		.grip {
-			padding-top: 0.6rem;
-			touch-action: auto;
-		}
-		.handle {
-			display: none;
-		}
-		.low .scroller {
-			overflow-y: auto;
-		}
-		.content {
-			padding-bottom: 1.25rem;
-		}
-	}
-
-	button:focus-visible,
-	.content :global(.turn button:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.handle:focus-visible::before {
-		outline: 2px solid var(--accent);
-		outline-offset: 3px;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.panel {
-			transition: none;
-		}
-	}
-</style>

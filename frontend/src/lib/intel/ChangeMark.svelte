@@ -12,19 +12,10 @@
 	const Icon = $derived(value >= 0.15 ? IconUp : value < -0.15 ? IconDown : IconSame);
 </script>
 
-<span class="change" title={MEASURE_NOTE.change()}>
+<span
+	class="inline-flex items-center gap-1 text-[0.8rem] font-bold tabular-nums text-strong"
+	title={MEASURE_NOTE.change()}
+>
 	<Icon class="size-3.5" aria-hidden="true" />
 	{write('change', value, localeState.value)}
 </span>
-
-<style>
-	.change {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-</style>

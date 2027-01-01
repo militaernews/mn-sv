@@ -28,267 +28,121 @@
 
 <section aria-labelledby="brand-contrast">
 	<h2 id="brand-contrast">{m.brandContrast()}</h2>
-	<p class="lead">{m.brandContrastText()}</p>
+	<p>{m.brandContrastText()}</p>
 
-	<div class="check">
-		<div class="sample" style:background-color={on} style:color={text}>
-			<p class="big">MilitärNews</p>
-			<p class="row"><IconMap class="size-5 shrink-0" aria-hidden="true" />{m.brandTitle()}</p>
+	<div
+		class="mt-4 grid gap-5 rounded-[1.4rem] border border-line bg-card p-3 min-[720px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] min-[720px]:grid-rows-[auto_1fr] min-[720px]:gap-x-7 min-[720px]:p-4"
+	>
+		<div
+			class="rounded-2xl border border-line p-5 transition-[background-color,color] duration-200 ease-[ease] [forced-color-adjust:none] motion-reduce:transition-none"
+			style:background-color={on}
+			style:color={text}
+		>
+			<p class="text-[1.75rem] leading-[1.2] font-extrabold">MilitärNews</p>
+			<p class="mt-2 mb-[0.35rem] flex items-center gap-2 font-bold">
+				<IconMap class="size-5 shrink-0" aria-hidden="true" />{m.brandTitle()}
+			</p>
 			<p>{m.brandText()}</p>
 		</div>
 
-		<div class="pick">
+		<div class="min-w-0 px-[0.35rem]">
 			<div>
-				<p class="name">{m.brandTextColour()}</p>
+				<p class="text-[0.85rem] font-bold">{m.brandTextColour()}</p>
 				<Swatches value={text} label={m.brandTextColour()} onpick={(hex) => (text = hex)} />
 			</div>
-			<button type="button" class="turn" onclick={() => ([text, on] = [on, text])}>
+			<button
+				type="button"
+				class="my-[0.4rem] inline-flex min-h-11 items-center gap-[0.45rem] rounded-lg text-sm font-bold text-accent hover:underline hover:underline-offset-[0.2em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+				onclick={() => ([text, on] = [on, text])}
+			>
 				<IconSwap class="size-4" aria-hidden="true" />{m.brandSwap()}
 			</button>
 			<div>
-				<p class="name">{m.brandBackground()}</p>
+				<p class="text-[0.85rem] font-bold">{m.brandBackground()}</p>
 				<Swatches value={on} label={m.brandBackground()} onpick={(hex) => (on = hex)} />
 			</div>
 		</div>
 
-		<div class="answer">
-			<p class="ratio" aria-live="polite"><b>{shown(ratio)}</b> : 1</p>
-			<div class="scale" aria-hidden="true">
+		<div
+			class="min-w-0 px-[0.35rem] min-[720px]:col-start-2 min-[720px]:row-[1/span_2] min-[720px]:pt-3"
+		>
+			<p class="text-[1.4rem] leading-none font-bold tabular-nums text-muted" aria-live="polite">
+				<b class="text-[3rem] font-extrabold tracking-[-0.02em] text-strong">{shown(ratio)}</b> : 1
+			</p>
+			<div
+				class="relative mx-[0.6rem] mt-[0.9rem] mb-4 h-2 rounded-full bg-[color-mix(in_srgb,var(--muted)_30%,transparent)] [container-type:inline-size]"
+				aria-hidden="true"
+			>
 				{#each needs as { limit } (limit)}
-					<i class={ratio >= limit ? 'is-met' : ''} style:left="{along(limit)}%"></i>
+					<i
+						class={[
+							'absolute top-[-0.25rem] -ml-[1.5px] h-4 w-[3px] rounded-full',
+							ratio >= limit ? 'bg-success' : 'bg-muted'
+						]}
+						style:left="{along(limit)}%"
+					></i>
 				{/each}
-				<span style:transform="translateX({along(ratio)}cqw)"></span>
+				<span
+					class="absolute top-[-0.35rem] left-[-0.6rem] size-[1.2rem] rounded-full border-[3px] border-card bg-accent shadow-[0_0_0_1px_var(--accent)] transition-transform duration-[220ms] ease-out motion-reduce:transition-none"
+					style:transform="translateX({along(ratio)}cqw)"
+				></span>
 			</div>
-			<ul class="needs">
+			<ul class="grid">
 				{#each needs as { limit, says } (limit)}
 					{const met = $derived(ratio >= limit)}
-					<li class={met ? 'is-met' : ''}>
-						{#if met}<IconCheck class="size-4.5" aria-hidden="true" />
-						{:else}<IconX class="size-4.5" aria-hidden="true" />{/if}
+					<li
+						class="flex items-center gap-[0.6rem] border-t border-line py-[0.6rem] text-[0.9rem] first:border-t-0"
+					>
+						{#if met}<IconCheck class="size-4.5 flex-none text-success" aria-hidden="true" />
+						{:else}<IconX class="size-4.5 flex-none text-error" aria-hidden="true" />{/if}
 						<span>{says({ limit: shown(limit) })}</span>
-						<b>{met ? m.brandEnough() : m.brandTooLittle()}</b>
+						<b class="ml-auto whitespace-nowrap text-strong"
+							>{met ? m.brandEnough() : m.brandTooLittle()}</b
+						>
 					</li>
 				{/each}
 			</ul>
 
 			{#if closer}
-				<p class="name mt-4">{m.brandCloser()}</p>
-				<div class="take">
-					<button type="button" onclick={() => (text = closer)}>
-						<i style:background-color={closer}></i>{closer}
-						<small>{shown(contrast(closer, on))} : 1</small>
+				<p class="mt-4 text-[0.85rem] font-bold">{m.brandCloser()}</p>
+				<div class="mt-[0.4rem] flex flex-wrap gap-2">
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line pr-[0.9rem] pl-[0.4rem] font-mono text-[0.85rem] transition-[border-color,transform] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+						onclick={() => (text = closer)}
+					>
+						<i
+							class="size-[1.9rem] rounded-full border border-[color-mix(in_srgb,var(--muted)_60%,transparent)] [forced-color-adjust:none]"
+							style:background-color={closer}
+						></i>{closer}
+						<small class="whitespace-nowrap tabular-nums text-muted"
+							>{shown(contrast(closer, on))} : 1</small
+						>
 					</button>
 				</div>
 			{/if}
-			<p class="name mt-4">{m.brandOthers()}</p>
+			<p class="mt-4 text-[0.85rem] font-bold">{m.brandOthers()}</p>
 			{#if others.length}
-				<div class="take">
+				<div class="mt-[0.4rem] flex flex-wrap gap-2">
 					{#each others as hex (hex)}
-						<button type="button" onclick={() => (text = hex)}>
-							<i style:background-color={hex}></i>{hex}
-							<small>{shown(contrast(hex, on))} : 1</small>
+						<button
+							type="button"
+							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line pr-[0.9rem] pl-[0.4rem] font-mono text-[0.85rem] transition-[border-color,transform] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+							onclick={() => (text = hex)}
+						>
+							<i
+								class="size-[1.9rem] rounded-full border border-[color-mix(in_srgb,var(--muted)_60%,transparent)] [forced-color-adjust:none]"
+								style:background-color={hex}
+							></i>{hex}
+							<small class="whitespace-nowrap tabular-nums text-muted"
+								>{shown(contrast(hex, on))} : 1</small
+							>
 						</button>
 					{/each}
 				</div>
 			{:else}
-				<p class="none">{m.brandOthersNone()}</p>
+				<p class="mt-[0.3rem] text-[0.9rem] text-muted">{m.brandOthersNone()}</p>
 			{/if}
 		</div>
 	</div>
 </section>
-
-<style>
-	.check {
-		display: grid;
-		gap: 1.25rem;
-		margin-top: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.4rem;
-		background: var(--card);
-		padding: 0.75rem;
-	}
-	.sample {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		padding: 1.25rem;
-		forced-color-adjust: none;
-		transition:
-			background-color 200ms ease,
-			color 200ms ease;
-	}
-	.sample .big {
-		font-size: 1.75rem;
-		font-weight: 800;
-		line-height: 1.2;
-	}
-	.sample .row {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-block: 0.5rem 0.35rem;
-		font-weight: 700;
-	}
-	.pick,
-	.answer {
-		min-width: 0;
-		padding-inline: 0.35rem;
-	}
-	.name {
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-	.turn {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		margin-block: 0.4rem;
-		border-radius: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.turn:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.ratio {
-		font-size: 1.4rem;
-		font-weight: 700;
-		line-height: 1;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.ratio b {
-		font-size: 3rem;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-	}
-	.scale {
-		position: relative;
-		container-type: inline-size;
-		height: 0.5rem;
-		margin: 0.9rem 0.6rem 1rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--muted) 30%, transparent);
-	}
-	.scale i {
-		position: absolute;
-		top: -0.25rem;
-		width: 3px;
-		height: 1rem;
-		margin-left: -1.5px;
-		border-radius: 999px;
-		background: var(--muted);
-	}
-	.scale i.is-met {
-		background: var(--color-success);
-	}
-	.scale span {
-		position: absolute;
-		top: -0.35rem;
-		left: -0.6rem;
-		width: 1.2rem;
-		height: 1.2rem;
-		border: 3px solid var(--card);
-		border-radius: 50%;
-		background: var(--accent);
-		box-shadow: 0 0 0 1px var(--accent);
-		transition: transform 220ms ease-out;
-	}
-	.needs {
-		display: grid;
-	}
-	.needs li {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		border-top: 1px solid var(--line);
-		padding-block: 0.6rem;
-		font-size: 0.9rem;
-	}
-	.needs li:first-child {
-		border-top: 0;
-	}
-	.needs li :global(svg) {
-		flex: none;
-		color: var(--color-error);
-	}
-	.needs li.is-met :global(svg) {
-		color: var(--color-success);
-	}
-	.needs b {
-		margin-left: auto;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.take {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.4rem;
-	}
-	.take button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 0.4rem 0.9rem;
-		font-family: ui-monospace, monospace;
-		font-size: 0.85rem;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.take button:hover {
-		border-color: var(--accent);
-	}
-	.take button:active {
-		transform: scale(0.97);
-	}
-	.take i {
-		width: 1.9rem;
-		height: 1.9rem;
-		border: 1px solid color-mix(in srgb, var(--muted) 60%, transparent);
-		border-radius: 50%;
-		forced-color-adjust: none;
-	}
-	.take small {
-		white-space: nowrap;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.none {
-		margin-top: 0.3rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.turn:focus-visible,
-	.take button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	@media (min-width: 720px) {
-		.check {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-			grid-template-rows: auto 1fr;
-			column-gap: 1.75rem;
-			padding: 1rem;
-		}
-		.answer {
-			grid-row: 1 / span 2;
-			grid-column: 2;
-			padding-top: 0.75rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.sample,
-		.scale span,
-		.take button {
-			transition: none;
-		}
-	}
-</style>

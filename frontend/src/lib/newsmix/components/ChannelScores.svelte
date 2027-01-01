@@ -43,28 +43,46 @@
 	);
 </script>
 
-<section class="mn-panel nm-panel" aria-labelledby="nm-scores">
-	<h2 id="nm-scores">{m.nmScoresTitle()}</h2>
-	<p class="nm-panel-note">{m.nmScoresHow()}</p>
-	<div class="pair">
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+	aria-labelledby="nm-scores"
+>
+	<h2 id="nm-scores" class="text-[1.05rem] font-extrabold text-strong">{m.nmScoresTitle()}</h2>
+	<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">{m.nmScoresHow()}</p>
+	<div class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))] gap-x-10 gap-y-6">
 		{#each rows as row (row.id)}
 			<div>
-				<h3>{row.title}</h3>
-				<p class="total">
-					<b><CountUp value={row.total} /></b><span>/100</span>
+				<h3 class="text-[0.925rem] font-bold text-strong">{row.title}</h3>
+				<p>
+					<b class="text-[2rem] font-extrabold leading-[1.2] text-strong"
+						><CountUp value={row.total} /></b
+					><span class="text-[0.875rem] text-muted">/100</span>
 				</p>
-				<span class="bar" aria-hidden="true"><i style:width="{row.total}%"></i></span>
-				<ul>
+				<span class="block h-[0.6rem] overflow-hidden rounded-full bg-line" aria-hidden="true"
+					><i
+						class="block h-full rounded-full bg-accent motion-safe:animate-[nm-score-fill_700ms_calc(var(--i,0)*60ms)_cubic-bezier(0.2,0.9,0.25,1)_backwards]"
+						style:width="{row.total}%"
+					></i></span
+				>
+				<ul class="mt-[0.9rem] grid gap-[0.45rem]">
 					{#each row.parts as part, i (part.key)}
-						<li style:--i={i}>
+						<li
+							class="grid grid-cols-[minmax(0,1fr)_minmax(4rem,35%)_4.75rem] items-center gap-[0.7rem] text-[0.85rem]"
+							style:--i={i}
+						>
 							<span>{PARTS[part.key]?.() ?? part.key}</span>
 							<!-- As long as the part counts, filled as far as the channel gets. -->
-							<span class="gauge" aria-hidden="true">
-								<span style:width="{part.most}%"
-									><i style:width="{Math.min(1, part.value) * 100}%"></i></span
+							<span aria-hidden="true">
+								<span
+									class="block h-[0.4rem] min-w-[4px] overflow-hidden rounded-full bg-line"
+									style:width="{part.most}%"
+									><i
+										class="block h-full rounded-full bg-accent motion-safe:animate-[nm-score-fill_700ms_calc(var(--i,0)*60ms)_cubic-bezier(0.2,0.9,0.25,1)_backwards]"
+										style:width="{Math.min(1, part.value) * 100}%"
+									></i></span
 								>
 							</span>
-							<small>
+							<small class="text-right text-[0.8rem] tabular-nums whitespace-nowrap text-muted">
 								{m.nmScorePoints({
 									points: Math.round(part.points),
 									most: Math.round(part.most)
@@ -79,73 +97,7 @@
 </section>
 
 <style>
-	.pair {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-		gap: 1.5rem 2.5rem;
-		margin-top: 1rem;
-	}
-	h3 {
-		font-size: 0.925rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.total b {
-		font-size: 2rem;
-		font-weight: 800;
-		line-height: 1.2;
-		color: var(--strong);
-	}
-	.total span {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.bar {
-		display: block;
-		height: 0.6rem;
-		overflow: hidden;
-		border-radius: 999px;
-		background: var(--line);
-	}
-	i {
-		display: block;
-		height: 100%;
-		border-radius: 999px;
-		background: var(--accent);
-	}
-	ul {
-		display: grid;
-		gap: 0.45rem;
-		margin-top: 0.9rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(4rem, 35%) 4.75rem;
-		align-items: center;
-		gap: 0.7rem;
-		font-size: 0.85rem;
-	}
-	.gauge > span {
-		display: block;
-		height: 0.4rem;
-		min-width: 4px;
-		overflow: hidden;
-		border-radius: 999px;
-		background: var(--line);
-	}
-	small {
-		text-align: right;
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		i {
-			animation: fill 700ms calc(var(--i, 0) * 60ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
-		}
-	}
-	@keyframes fill {
+	@keyframes -global-nm-score-fill {
 		from {
 			width: 0;
 		}

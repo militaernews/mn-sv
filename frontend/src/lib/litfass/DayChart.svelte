@@ -62,16 +62,21 @@
 </script>
 
 <div
-	class="plot"
+	class="plot relative cursor-crosshair rounded-[0.6rem] touch-pan-y [&:has(input:focus-visible)]:[outline:2px_solid_var(--accent)] [&:has(input:focus-visible)]:outline-offset-4"
 	bind:clientWidth={width}
 	onpointermove={follow}
 	onpointerdown={follow}
 	role="presentation"
 >
-	<svg viewBox="0 0 {width} {height}" {height} aria-hidden="true">
+	<svg
+		viewBox="0 0 {width} {height}"
+		{height}
+		aria-hidden="true"
+		class="block w-full overflow-visible"
+	>
 		{#each weekends as i (i)}
 			<rect
-				class="weekend"
+				class="weekend fill-page-2 opacity-70"
 				x={Math.max(left, x(i) - step / 2)}
 				y={TOP}
 				width={Math.min(step, width - RIGHT - x(i) + step / 2)}
@@ -79,15 +84,45 @@
 			/>
 		{/each}
 		{#each ticks as tick, i (tick)}
-			<line class="level" x1={left} x2={width - RIGHT} y1={y(tick)} y2={y(tick)} />
-			<text class="tick" x={left - 8} y={y(tick)}>{tickLabels[i]}</text>
+			<line
+				class="level stroke-line stroke-1"
+				x1={left}
+				x2={width - RIGHT}
+				y1={y(tick)}
+				y2={y(tick)}
+			/>
+			<text
+				class="tick fill-muted text-[12px] [font-variant-numeric:tabular-nums] [text-anchor:end] [dominant-baseline:middle]"
+				x={left - 8}
+				y={y(tick)}>{tickLabels[i]}</text
+			>
 		{/each}
-		<path class="wash" d="M{x(0)} {y(0)}L{line.join('L')}L{x(last)} {y(0)}Z" />
-		<path class="line" d="M{line.join('L')}" />
-		<line class="here" x1={x(at)} x2={x(at)} y1={TOP} y2={height - BOTTOM} />
-		<circle cx={x(at)} cy={y(values[at])} r="5" />
-		<text class="start" x={left} y={height - 5}>{ends[0]}</text>
-		<text class="end" x={width - RIGHT} y={height - 5}>{ends[1]}</text>
+		<path
+			class="wash fill-accent opacity-10"
+			d="M{x(0)} {y(0)}L{line.join('L')}L{x(last)} {y(0)}Z"
+		/>
+		<path
+			class="line fill-none stroke-accent stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+			d="M{line.join('L')}"
+		/>
+		<line
+			class="here stroke-muted [stroke-width:1.5]"
+			x1={x(at)}
+			x2={x(at)}
+			y1={TOP}
+			y2={height - BOTTOM}
+		/>
+		<circle class="fill-accent stroke-card stroke-2" cx={x(at)} cy={y(values[at])} r="5" />
+		<text
+			class="start fill-muted text-[12px] [font-variant-numeric:tabular-nums]"
+			x={left}
+			y={height - 5}>{ends[0]}</text
+		>
+		<text
+			class="end fill-muted text-[12px] [font-variant-numeric:tabular-nums] [text-anchor:end]"
+			x={width - RIGHT}
+			y={height - 5}>{ends[1]}</text
+		>
 	</svg>
 	<input
 		type="range"
@@ -96,74 +131,6 @@
 		bind:value={at}
 		aria-label={label}
 		aria-valuetext="{formatDate(days[at])}: {number.format(values[at])}"
+		class="pointer-events-none absolute inset-0 m-0 size-full opacity-0"
 	/>
 </div>
-
-<style>
-	.plot {
-		position: relative;
-		border-radius: 0.6rem;
-		cursor: crosshair;
-		/* A finger that scrolls the page must not get stuck here. */
-		touch-action: pan-y;
-	}
-	.plot:has(input:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 4px;
-	}
-	/* The native control does the keyboard and screen readers; the plot around it is the pointer's. */
-	input {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		opacity: 0;
-		pointer-events: none;
-	}
-	svg {
-		display: block;
-		width: 100%;
-		overflow: visible;
-	}
-	.weekend {
-		fill: var(--bg-2);
-		opacity: 0.7;
-	}
-	.level {
-		stroke: var(--line);
-		stroke-width: 1;
-	}
-	.wash {
-		fill: var(--accent);
-		opacity: 0.1;
-	}
-	.line {
-		fill: none;
-		stroke: var(--accent);
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	.here {
-		stroke: var(--muted);
-		stroke-width: 1.5;
-	}
-	circle {
-		fill: var(--accent);
-		stroke: var(--card);
-		stroke-width: 2;
-	}
-	text {
-		fill: var(--muted);
-		font-size: 12px;
-		font-variant-numeric: tabular-nums;
-	}
-	.tick {
-		text-anchor: end;
-		dominant-baseline: middle;
-	}
-	.end {
-		text-anchor: end;
-	}
-</style>

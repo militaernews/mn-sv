@@ -12,42 +12,25 @@
 		children?: Snippet;
 	}
 	let { title, text, tone = 'problem', children }: Props = $props();
+
+	const iconTone =
+		'text-[color:light-dark(color-mix(in_oklab,var(--tone)_82%,black),color-mix(in_oklab,var(--tone)_60%,white))]';
 </script>
 
-<div class={['notice', tone]} role={tone === 'problem' ? 'alert' : undefined}>
-	{#if tone === 'problem'}<IconWarning aria-hidden="true" />{:else}<IconInfo
+<div
+	class={[
+		'grid grid-cols-[1.25rem_1fr] gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm leading-[1.5] border-[color-mix(in_oklab,var(--tone)_45%,var(--line))] bg-[color-mix(in_oklab,var(--tone)_9%,var(--card))]',
+		tone === 'problem' ? '[--tone:var(--color-error)]' : '[--tone:var(--accent)]'
+	]}
+	role={tone === 'problem' ? 'alert' : undefined}
+>
+	{#if tone === 'problem'}<IconWarning
+			class="size-5 shrink-0 {iconTone}"
 			aria-hidden="true"
-		/>{/if}
+		/>{:else}<IconInfo class="size-5 shrink-0 {iconTone}" aria-hidden="true" />{/if}
 	<div class="min-w-0">
-		{#if title}<p class="font-bold text-[var(--strong)]">{title}</p>{/if}
+		{#if title}<p class="font-bold text-strong">{title}</p>{/if}
 		{#if text}<p>{text}</p>{/if}
 		{@render children?.()}
 	</div>
 </div>
-
-<style>
-	.notice {
-		--tone: var(--accent);
-		display: grid;
-		grid-template-columns: 1.25rem 1fr;
-		gap: 0.75rem;
-		padding: 0.875rem 1rem;
-		border: 1px solid color-mix(in oklab, var(--tone) 45%, var(--line));
-		border-radius: 1rem;
-		background: color-mix(in oklab, var(--tone) 9%, var(--card));
-		font-size: 0.875rem;
-		line-height: 1.5;
-		text-align: left;
-	}
-	.problem {
-		--tone: var(--color-error);
-	}
-	.notice > :global(svg) {
-		width: 1.25rem;
-		height: 1.25rem;
-		color: light-dark(
-			color-mix(in oklab, var(--tone) 82%, black),
-			color-mix(in oklab, var(--tone) 60%, white)
-		);
-	}
-</style>

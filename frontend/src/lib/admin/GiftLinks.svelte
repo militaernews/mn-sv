@@ -26,40 +26,25 @@
 	);
 </script>
 
-<div class="links">
-	<code>{url}</code>
-	<button type="button" class="mn-button" onclick={copy}>
+<div class="mt-1.5 flex flex-wrap gap-2">
+	<code class="basis-full text-xs [overflow-wrap:anywhere] text-muted">{url}</code>
+	<button
+		type="button"
+		class="btn h-auto min-h-11 max-w-full whitespace-normal rounded-full border-line bg-card px-4 text-start text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 [&_svg]:flex-none"
+		onclick={copy}
+	>
 		{#if copied}
 			<IconCheck class="size-4" aria-hidden="true" />{m.adminCopied()}
 		{:else}
 			<IconCopy class="size-4" aria-hidden="true" />{m.adminCopyLink()}
 		{/if}
 	</button>
-	<a class="mn-button" href={share} target="_blank" rel="noreferrer">
+	<a
+		class="btn h-auto min-h-11 max-w-full whitespace-normal rounded-full border-line bg-card px-4 text-start text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 [&_svg]:flex-none"
+		href={share}
+		target="_blank"
+		rel="noreferrer"
+	>
 		<IconSend class="size-4" aria-hidden="true" />{m.adminInviteShare()}
 	</a>
 </div>
-
-<style>
-	.links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.375rem;
-	}
-	/* Beside the stub of the voucher a long text takes two lines. */
-	.links .mn-button {
-		max-width: 100%;
-		text-align: start;
-		white-space: normal;
-	}
-	.links :global(svg) {
-		flex: none;
-	}
-	code {
-		flex: 1 1 100%;
-		font-size: 0.75rem;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-	}
-</style>

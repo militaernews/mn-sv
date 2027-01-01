@@ -50,6 +50,10 @@
 	let wanted = $state<LandmarkId>('waterTower');
 	let near = $state<LandmarkId | ''>('');
 	let metres = $state<number>(300);
+	const ghost =
+		'inline-flex min-h-10 cursor-pointer items-center justify-center gap-[0.45rem] rounded-[0.75rem] border border-line bg-card px-[0.8rem] text-[0.82rem] font-bold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-accent hover:bg-accent-soft active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-1 disabled:cursor-default disabled:opacity-55 aria-disabled:cursor-default aria-disabled:opacity-55 [@media(pointer:coarse)]:min-h-11';
+	const ghostMain =
+		'inline-flex min-h-10 cursor-pointer items-center justify-center gap-[0.45rem] rounded-[0.75rem] border border-transparent bg-accent px-[0.8rem] text-[0.82rem] font-bold text-accent-ink transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-1 disabled:cursor-default disabled:opacity-55 aria-disabled:cursor-default aria-disabled:opacity-55 [@media(pointer:coarse)]:min-h-11';
 
 	let status = $state<'idle' | 'busy' | 'failed' | 'wide' | 'done'>('idle');
 	let hits = $state.raw<Landmark[]>([]);
@@ -100,14 +104,14 @@
 	}
 </script>
 
-<div class="wish">
-	<label>
+<div class="wish grid gap-[0.45rem]">
+	<label class="grid grid-cols-[5.6rem_1fr] items-center gap-[0.6rem] text-[0.84rem]">
 		<span>{m.geoLmFind()}</span>
 		<select class="select select-sm w-full" bind:value={wanted}>
 			{#each options as { id, name } (id)}<option value={id}>{name}</option>{/each}
 		</select>
 	</label>
-	<label>
+	<label class="grid grid-cols-[5.6rem_1fr] items-center gap-[0.6rem] text-[0.84rem]">
 		<span>{m.geoLmNear()}</span>
 		<select class="select select-sm w-full" bind:value={near}>
 			<option value="">{m.geoLmAnywhere()}</option>
@@ -115,7 +119,7 @@
 		</select>
 	</label>
 	{#if near}
-		<label>
+		<label class="grid grid-cols-[5.6rem_1fr] items-center gap-[0.6rem] text-[0.84rem]">
 			<span>{m.geoLmWithin()}</span>
 			<select class="select select-sm w-full" bind:value={metres}>
 				{#each NEAR as far (far)}
@@ -127,7 +131,7 @@
 </div>
 <button
 	type="button"
-	class="ghost main"
+	class={ghostMain}
 	aria-disabled={status === 'busy'}
 	onclick={() => status !== 'busy' && look()}
 >
@@ -136,10 +140,14 @@
 	{status === 'busy' ? m.geoSearching() : m.geoLmSearch()}
 </button>
 <div role="status">
-	{#if status === 'wide'}<p class="quiet">{m.geoLmWide({ distance: WIDEST })}</p>
-	{:else if status === 'failed'}<p class="quiet">{m.geoLmFailed()}</p>
+	{#if status === 'wide'}<p class="text-[0.8rem] leading-[1.45] text-muted">
+			{m.geoLmWide({ distance: WIDEST })}
+		</p>
+	{:else if status === 'failed'}<p class="text-[0.8rem] leading-[1.45] text-muted">
+			{m.geoLmFailed()}
+		</p>
 	{:else if status === 'done'}
-		<p class="quiet">
+		<p class="text-[0.8rem] leading-[1.45] text-muted">
 			{!hits.length
 				? m.geoLmNone()
 				: more
@@ -149,11 +157,12 @@
 	{/if}
 </div>
 {#if status === 'done' && hits.length}
-	<ol>
+	<ol class="grid max-h-[17rem] overflow-y-auto overscroll-contain">
 		{#each stage.hints.slice(0, 40) as hint, i (hint.id)}
 			<li>
 				<button
 					type="button"
+					class="flex min-h-10 w-full items-center gap-[0.6rem] rounded-[0.7rem] px-[0.4rem] py-[0.2rem] text-left text-[0.84rem] transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 					onclick={() => {
 						stage.info = {
 							at: hint.at,
@@ -164,66 +173,17 @@
 						stage.goTo({ lat: hint.at[1], lng: hint.at[0] }, 17);
 					}}
 				>
-					<b>{i + 1}</b><span>{hint.name}</span>
+					<b
+						class="min-w-[1.7rem] rounded-full bg-page-2 px-[0.3rem] py-[0.1rem] text-center text-[0.74rem]"
+						>{i + 1}</b
+					><span class="truncate">{hint.name}</span>
 				</button>
 			</li>
 		{/each}
 	</ol>
 	{#if hits.length <= 60}
-		<button type="button" class="ghost" onclick={keepAll}>
+		<button type="button" class={ghost} onclick={keepAll}>
 			<IconPins aria-hidden="true" />{m.geoLmKeep()}
 		</button>
 	{/if}
 {/if}
-
-<style>
-	.wish {
-		display: grid;
-		gap: 0.45rem;
-	}
-	label {
-		display: grid;
-		grid-template-columns: 5.6rem 1fr;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.84rem;
-	}
-	ol {
-		display: grid;
-		max-height: 17rem;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-	}
-	li button {
-		display: flex;
-		width: 100%;
-		min-height: 2.5rem;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.2rem 0.4rem;
-		border-radius: 0.7rem;
-		font-size: 0.84rem;
-		text-align: left;
-		transition: background-color 150ms;
-	}
-	li button:hover {
-		background: var(--accent-soft);
-	}
-	li button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	b {
-		min-width: 1.7rem;
-		padding: 0.1rem 0.3rem;
-		border-radius: 999px;
-		background: var(--bg-2);
-		font-size: 0.74rem;
-		text-align: center;
-	}
-	li span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-</style>

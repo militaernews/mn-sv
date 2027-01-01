@@ -22,14 +22,11 @@
 	}: {
 		needs: NeedId[];
 		uses: number | null;
-		/** Uses within 24 hours that Pro allows. */
-		limit: number;
-		/** The last stop of the slider. */
-		most: number;
+		/** Uses within 24 hours that Pro allows. */ limit: number;
+		/** The last stop of the slider. */ most: number;
 		fit: Plan | null;
 		lang: Lang;
-		/** The sentence in the bar. */
-		answer: Snippet;
+		/** The sentence in the bar. */ answer: Snippet;
 	} = $props();
 
 	const LEVELS: { id: Plan; name: () => string }[] = [
@@ -57,86 +54,183 @@
 	const place = (need: Need) => need.where ?? need.tool?.text[lang].name;
 </script>
 
-<div class="board" data-fit={fit}>
-	<div class="bar">
-		<div class="face">
-			<div class="answer">{@render answer()}</div>
+<div
+	class={[
+		'[--column:5.75rem] [--slot:0] [--lit:0] @container rounded-[1.375rem] border border-line bg-card',
+		fit && '[--lit:1]',
+		fit === 'pro' && '[--slot:1]',
+		fit === 'free' && '[--slot:2]'
+	]}
+	data-fit={fit}
+>
+	<div
+		class="sticky top-[var(--site-header)] z-10 [container-type:scroll-state] [@media(max-height:30rem)]:static"
+	>
+		<div
+			class={[
+				'relative flex min-h-15 items-center overflow-clip rounded-t-[1.3rem] border-b border-line bg-glass px-3 py-[0.4rem] pl-4 backdrop-blur-[14px] [@container_scroll-state(stuck:_top)]:rounded-none',
+				'@min-[36rem]:pr-0 @min-[36rem]:before:absolute @min-[36rem]:before:inset-y-0 @min-[36rem]:before:right-0 @min-[36rem]:before:w-[var(--column)] @min-[36rem]:before:bg-[color-mix(in_srgb,var(--accent)_15%,transparent)] @min-[36rem]:before:opacity-[var(--lit)] @min-[36rem]:before:translate-x-[calc(var(--slot)*-100%)]',
+				"@min-[36rem]:before:pointer-events-none @min-[36rem]:before:content-[''] @min-[36rem]:before:transition-[opacity,translate] @min-[36rem]:before:duration-200 @min-[36rem]:before:ease-[cubic-bezier(0.22,1,0.36,1)] @min-[36rem]:motion-reduce:before:transition-none"
+			]}
+		>
+			<div class="min-w-0 flex-1">{@render answer()}</div>
 			{#each LEVELS as level (level.id)}
-				<span class="name" data-level={level.id} aria-hidden="true">{level.name()}</span>
+				<span
+					class={[
+						'hidden @min-[36rem]:grid @min-[36rem]:w-[var(--column)] @min-[36rem]:flex-none @min-[36rem]:place-items-center @min-[36rem]:self-stretch @min-[36rem]:-my-[0.4rem] @min-[36rem]:text-center @min-[36rem]:font-extrabold @min-[36rem]:transition-colors @min-[36rem]:duration-200 @min-[36rem]:motion-reduce:transition-none',
+						level.id === fit ? '@min-[36rem]:text-accent' : '@min-[36rem]:text-strong'
+					]}
+					data-level={level.id}
+					aria-hidden="true">{level.name()}</span
+				>
 			{/each}
 		</div>
 	</div>
 
-	<table class="sheet">
+	<table
+		class={[
+			'relative w-full overflow-clip rounded-b-[1.3rem] border-separate border-spacing-0',
+			'@min-[36rem]:before:absolute @min-[36rem]:before:inset-y-0 @min-[36rem]:before:right-0 @min-[36rem]:before:w-[var(--column)] @min-[36rem]:before:bg-[color-mix(in_srgb,var(--accent)_15%,transparent)] @min-[36rem]:before:opacity-[var(--lit)] @min-[36rem]:before:translate-x-[calc(var(--slot)*-100%)]',
+			"@min-[36rem]:before:pointer-events-none @min-[36rem]:before:content-[''] @min-[36rem]:before:transition-[opacity,translate] @min-[36rem]:before:duration-200 @min-[36rem]:before:ease-[cubic-bezier(0.22,1,0.36,1)] @min-[36rem]:motion-reduce:before:transition-none"
+		]}
+	>
 		<caption class="sr-only">{m.homeTaskLabel()}</caption>
 		<thead class="sr-only">
 			<tr>
 				<th scope="col">{m.homeTaskLabel()}</th>
 				{#each LEVELS as level (level.id)}
-					<th scope="col" class="lv">{level.name()}</th>
+					<th scope="col">{level.name()}</th>
 				{/each}
-				<th scope="col" class="from">{m.pricingLevel()}</th>
+				<th scope="col">{m.pricingLevel()}</th>
 			</tr>
 		</thead>
 		{#each groups as group (group.id)}
 			<tbody>
-				<tr class="part">
-					<th scope="rowgroup" colspan="5">{group.title}</th>
+				<tr>
+					<th
+						scope="rowgroup"
+						colspan="5"
+						class="px-4 pt-[1.1rem] pb-[0.35rem] text-left text-xs font-extrabold tracking-[0.06em] uppercase text-muted"
+					>
+						{group.title}
+					</th>
 				</tr>
-				{#each group.rows as need (need.id)}
+				{#each group.rows as need, rowIndex (need.id)}
 					{const level = $derived<Plan>(NEEDS[need.id])}
-					<tr class={['wish', needs.includes(need.id) && 'is-on']}>
-						<th scope="row">
-							<label for="need-{need.id}">
+					{const on = needs.includes(need.id)}
+					<tr
+						class={[
+							'[&>*]:transition-colors [&>*]:duration-200 [&>*]:motion-reduce:transition-none',
+							rowIndex > 0 && '[&>*]:border-t [&>*]:border-line',
+							on && '[&>*]:bg-accent-soft'
+						]}
+					>
+						<th scope="row" class="p-0 text-left font-normal">
+							<label
+								for="need-{need.id}"
+								class="flex min-h-14 cursor-pointer items-center gap-3 px-2 py-[0.45rem] pl-4"
+							>
 								<input
 									id="need-{need.id}"
 									type="checkbox"
-									class="checkbox checkbox-primary"
+									class="checkbox checkbox-primary [--size:1.375rem] [--radius-selector:0.4rem]"
 									value={need.id}
 									bind:group={needs}
 								/>
 								{#if need.icon}
-									<span class="sign"><need.icon class="size-4.5" aria-hidden="true" /></span>
+									<span
+										class="grid size-8 flex-none place-items-center rounded-[0.55rem] bg-accent-soft text-accent"
+										><need.icon class="size-4.5" aria-hidden="true" /></span
+									>
 								{:else if need.tool?.image}
-									<img src={need.tool.image} alt="" width="32" height="32" class="sign" />
+									<img
+										src={need.tool.image}
+										alt=""
+										width="32"
+										height="32"
+										class="grid size-8 flex-none place-items-center rounded-[0.55rem]"
+									/>
 								{/if}
-								<span class="words">
+								<span
+									class="min-w-0 hyphens-auto text-[0.9375rem] font-bold leading-[1.3] text-strong [overflow-wrap:anywhere]"
+								>
 									{need.label()}
-									<small>{place(need)}</small>
+									<small class="block text-[0.8125rem] font-normal text-muted">{place(need)}</small>
 								</span>
 							</label>
 						</th>
 						{#each LEVELS as column (column.id)}
-							<td class="lv" data-level={column.id}>
+							<td
+								class={[
+									'hidden @min-[36rem]:table-cell @min-[36rem]:w-[var(--column)] @min-[36rem]:px-1 @min-[36rem]:text-center @min-[36rem]:align-middle @min-[36rem]:text-[0.8125rem] @min-[36rem]:font-bold @min-[36rem]:text-ink',
+									on && '@min-[36rem]:bg-accent-soft'
+								]}
+								data-level={column.id}
+							>
 								{#if includes(column.id, level)}
-									<IconCheck class="yes" aria-hidden="true" />
+									<IconCheck class="inline-block size-[1.125rem] text-accent" aria-hidden="true" />
 									<span class="sr-only">{m.pricingIncluded()}</span>
 								{:else}
-									<IconMinus class="no" aria-hidden="true" />
+									<IconMinus
+										class="inline-block size-[1.125rem] text-[color:color-mix(in_srgb,var(--muted)_55%,transparent)]"
+										aria-hidden="true"
+									/>
 									<span class="sr-only">{m.pricingNotIncluded()}</span>
 								{/if}
 							</td>
 						{/each}
-						<td class="from">
+						<td class={['w-[1%] pr-3 text-right @min-[36rem]:hidden', on && 'bg-accent-soft']}>
 							{#if level === 'free'}
-								<IconCheck class="yes" aria-hidden="true" />
+								<IconCheck
+									class="mr-3 inline-block size-[1.125rem] text-accent"
+									aria-hidden="true"
+								/>
 								<span class="sr-only">{m.pricingFree()}</span>
 							{:else}
-								<span class="pill" data-level={level}>{levelName(level)}</span>
+								<span
+									class={[
+										'inline-block whitespace-nowrap rounded-full border px-[0.6rem] py-[0.1rem] text-[0.8125rem] font-bold transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none',
+										level === 'max'
+											? 'border-accent bg-accent text-accent-ink'
+											: 'border-[color:color-mix(in_srgb,var(--accent)_45%,transparent)] text-accent'
+									]}
+									data-level={level}>{levelName(level)}</span
+								>
 							{/if}
 						</td>
 					</tr>
 				{/each}
 
 				{#if group.id === 'tools'}
-					<tr class={['wish uses', uses !== null && 'is-on']}>
-						<th scope="row">
-							<div class="dial">
-								<label for="pricing-uses">{m.pricingUses()}</label>
-								<output for="pricing-uses" class={uses === null ? 'is-open' : undefined}>
+					<tr
+						class={[
+							'[&>*]:border-t [&>*]:border-line [&>*]:transition-colors [&>*]:duration-200 [&>*]:motion-reduce:transition-none',
+							uses !== null && '[&>*]:bg-accent-soft'
+						]}
+					>
+						<th scope="row" class="p-0 text-left font-normal">
+							<div
+								class="grid grid-cols-[1fr_auto] items-baseline px-2 pt-[0.7rem] pb-3 pl-4 @min-[36rem]:pr-5"
+							>
+								<label for="pricing-uses" class="text-[0.9375rem] font-bold text-strong"
+									>{m.pricingUses()}</label
+								>
+								<output
+									for="pricing-uses"
+									class={[
+										'text-[1.125rem] font-extrabold tabular-nums',
+										uses === null ? 'text-muted' : 'text-strong'
+									]}
+								>
 									{amount}
 								</output>
-								<div class="track" style:--at={(shown - 1) / (most - 1)}>
+								<div
+									class="relative col-span-full [--handle:1.625rem]"
+									style:--at={(shown - 1) / (most - 1)}
+								>
+									<div
+										class="pointer-events-none absolute inset-x-0 top-[calc(50%_-_0.25rem)] h-2 rounded-full bg-[linear-gradient(to_right,var(--accent)_calc(var(--handle)/2_+_var(--at)*(100%_-_var(--handle))),var(--line)_0)]"
+									></div>
 									<input
 										id="pricing-uses"
 										type="range"
@@ -146,29 +240,64 @@
 										aria-valuetext={amount}
 										oninput={(event) => (uses = event.currentTarget.valueAsNumber)}
 										onclick={(event) => (uses = event.currentTarget.valueAsNumber)}
+										class="relative m-0 block h-11 w-full cursor-pointer appearance-none rounded-lg bg-transparent focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-accent [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-[1.625rem] [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-card [&::-moz-range-thumb]:bg-accent [&::-moz-range-thumb]:shadow-[0_0_0_1px_var(--accent)] [&::-moz-range-track]:h-full [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:mt-[0.5625rem] [&::-webkit-slider-thumb]:size-[1.625rem] [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-card [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_var(--accent)] active:[&::-moz-range-thumb]:cursor-grabbing active:[&::-webkit-slider-thumb]:cursor-grabbing"
 									/>
 								</div>
 								<div
-									class="zones"
+									class="col-span-full flex gap-1 px-[0.8125rem] text-xs font-bold text-muted"
 									aria-hidden="true"
 									style:--edge={(limit - 0.5) / (most - 1)}
 									data-level={usesLevel}
 								>
-									<span>{m.planPro()} · {m.pricingUpTo({ limit })}</span>
-									<span>{m.planMax()}</span>
+									<span
+										class={[
+											'w-[calc(var(--edge)*100%)] flex-none overflow-hidden rounded-[2px] border-t-[3px] pt-[0.2rem] text-ellipsis whitespace-nowrap transition-[border-color,color] duration-200 motion-reduce:transition-none',
+											usesLevel === 'pro' ? 'border-accent text-accent' : 'border-line'
+										]}>{m.planPro()} · {m.pricingUpTo({ limit })}</span
+									>
+									<span
+										class={[
+											'flex-1 overflow-hidden rounded-[2px] border-t-[3px] pt-[0.2rem] text-ellipsis whitespace-nowrap transition-[border-color,color] duration-200 motion-reduce:transition-none',
+											usesLevel === 'max' ? 'border-accent text-accent' : 'border-line'
+										]}>{m.planMax()}</span
+									>
 								</div>
 							</div>
 						</th>
-						<td class="lv" data-level="free">
-							<IconMinus class="no" aria-hidden="true" />
+						<td
+							class="hidden @min-[36rem]:table-cell @min-[36rem]:w-[var(--column)] @min-[36rem]:px-1 @min-[36rem]:text-center @min-[36rem]:align-middle @min-[36rem]:text-[0.8125rem] @min-[36rem]:font-bold @min-[36rem]:text-ink"
+						>
+							<IconMinus
+								class="inline-block size-[1.125rem] text-[color:color-mix(in_srgb,var(--muted)_55%,transparent)]"
+								aria-hidden="true"
+							/>
 							<span class="sr-only">{m.pricingNotIncluded()}</span>
 						</td>
-						<td class={['lv', shown > limit && 'is-short']} data-level="pro">
+						<td
+							class={[
+								'hidden @min-[36rem]:table-cell @min-[36rem]:w-[var(--column)] @min-[36rem]:px-1 @min-[36rem]:text-center @min-[36rem]:align-middle @min-[36rem]:text-[0.8125rem] @min-[36rem]:font-bold',
+								shown > limit
+									? '@min-[36rem]:text-muted @min-[36rem]:line-through'
+									: '@min-[36rem]:text-ink'
+							]}
+							data-level="pro"
+						>
 							{m.pricingUpTo({ limit })}
 						</td>
-						<td class="lv" data-level="max">{m.profileUnlimited()}</td>
-						<td class="from">
-							<span class="pill" data-level={usesLevel}>{levelName(usesLevel)}</span>
+						<td
+							class="hidden @min-[36rem]:table-cell @min-[36rem]:w-[var(--column)] @min-[36rem]:px-1 @min-[36rem]:text-center @min-[36rem]:align-middle @min-[36rem]:text-[0.8125rem] @min-[36rem]:font-bold @min-[36rem]:text-ink"
+							data-level="max">{m.profileUnlimited()}</td
+						>
+						<td class="w-[1%] pr-3 text-right @min-[36rem]:hidden">
+							<span
+								class={[
+									'inline-block whitespace-nowrap rounded-full border px-[0.6rem] py-[0.1rem] text-[0.8125rem] font-bold transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none',
+									usesLevel === 'max'
+										? 'border-accent bg-accent text-accent-ink'
+										: 'border-[color:color-mix(in_srgb,var(--accent)_45%,transparent)] text-accent'
+								]}
+								data-level={usesLevel}>{levelName(usesLevel)}</span
+							>
 						</td>
 					</tr>
 				{/if}
@@ -176,368 +305,3 @@
 		{/each}
 	</table>
 </div>
-
-<style>
-	.board {
-		--column: 5.75rem;
-		--slot: 0;
-		--lit: 0;
-		container-type: inline-size;
-		border: 1px solid var(--line);
-		border-radius: 1.375rem;
-		background: var(--card);
-	}
-	.board[data-fit] {
-		--lit: 1;
-	}
-	.board[data-fit='pro'] {
-		--slot: 1;
-	}
-	.board[data-fit='free'] {
-		--slot: 2;
-	}
-	.bar {
-		position: sticky;
-		top: var(--site-header);
-		z-index: 10;
-		container-type: scroll-state;
-	}
-	.face {
-		position: relative;
-		display: flex;
-		align-items: center;
-		min-height: 3.75rem;
-		border-bottom: 1px solid var(--line);
-		border-radius: 1.3rem 1.3rem 0 0;
-		overflow: clip;
-		background: var(--bg-glass);
-		padding: 0.4rem 0.75rem 0.4rem 1rem;
-		backdrop-filter: blur(14px);
-	}
-	.answer {
-		flex: 1;
-		min-width: 0;
-	}
-	.name {
-		display: none;
-	}
-
-	table {
-		position: relative;
-		overflow: clip;
-		border-radius: 0 0 1.3rem 1.3rem;
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-	}
-	th {
-		font-weight: inherit;
-		text-align: left;
-	}
-	.lv {
-		display: none;
-	}
-	.from {
-		width: 1%;
-		padding-right: 0.75rem;
-		text-align: right;
-	}
-
-	.part th {
-		padding: 1.1rem 1rem 0.35rem;
-		font-size: 0.75rem;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.wish > * {
-		border-top: 1px solid var(--line);
-		transition: background-color 180ms ease;
-	}
-	.part + .wish > * {
-		border-top: 0;
-	}
-	.wish label[for^='need'] {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		min-height: 3.5rem;
-		padding: 0.45rem 0.5rem 0.45rem 1rem;
-		cursor: pointer;
-	}
-	.is-on > * {
-		background: var(--accent-soft);
-	}
-	/* Square corners: a round box would read as "pick one". */
-	input[type='checkbox'] {
-		--size: 1.375rem;
-		--radius-selector: 0.4rem;
-	}
-	.sign {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 0.55rem;
-	}
-	span.sign {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.words {
-		min-width: 0;
-		overflow-wrap: anywhere;
-		hyphens: auto;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.words small {
-		display: block;
-		font-size: 0.8125rem;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	td :global(svg) {
-		display: inline-block;
-		width: 1.125rem;
-		height: 1.125rem;
-	}
-	td :global(.yes) {
-		color: var(--accent);
-	}
-	.from :global(.yes) {
-		margin-right: 0.75rem;
-	}
-	.lv :global(.no) {
-		color: color-mix(in srgb, var(--muted) 55%, transparent);
-	}
-	.pill {
-		display: inline-block;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.1rem 0.6rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--muted);
-		transition:
-			background-color 180ms ease,
-			border-color 180ms ease,
-			color 180ms ease;
-	}
-	.pill[data-level='pro'] {
-		border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-		color: var(--accent);
-	}
-	.pill[data-level='max'] {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-
-	.dial {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: baseline;
-		padding: 0.7rem 0.5rem 0.75rem 1rem;
-	}
-	.dial label {
-		font-size: 0.9375rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	output {
-		font-size: 1.125rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	output.is-open {
-		color: var(--muted);
-	}
-	.track,
-	.zones {
-		grid-column: 1 / -1;
-	}
-	.track {
-		--handle: 1.625rem;
-		position: relative;
-	}
-	.track::before {
-		content: '';
-		position: absolute;
-		inset: calc(50% - 0.25rem) 0 auto;
-		height: 0.5rem;
-		border-radius: 999px;
-		background: linear-gradient(
-			to right,
-			var(--accent) calc(var(--handle) / 2 + var(--at) * (100% - var(--handle))),
-			var(--line) 0
-		);
-	}
-	input[type='range'] {
-		position: relative;
-		display: block;
-		width: 100%;
-		height: 2.75rem;
-		margin: 0;
-		border-radius: 0.5rem;
-		appearance: none;
-		background: transparent;
-		cursor: pointer;
-	}
-	input[type='range']:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -4px;
-	}
-	input[type='range']::-webkit-slider-runnable-track {
-		height: 100%;
-		background: transparent;
-	}
-	input[type='range']::-webkit-slider-thumb {
-		appearance: none;
-		width: 1.625rem;
-		height: 1.625rem;
-		margin-top: 0.5625rem;
-		border: 3px solid var(--card);
-		border-radius: 50%;
-		background: var(--accent);
-		box-shadow: 0 0 0 1px var(--accent);
-		cursor: grab;
-	}
-	input[type='range']:active::-webkit-slider-thumb {
-		cursor: grabbing;
-	}
-	input[type='range']::-moz-range-track {
-		height: 100%;
-		background: transparent;
-	}
-	input[type='range']::-moz-range-thumb {
-		box-sizing: border-box;
-		width: 1.625rem;
-		height: 1.625rem;
-		border: 3px solid var(--card);
-		border-radius: 50%;
-		background: var(--accent);
-		box-shadow: 0 0 0 1px var(--accent);
-		cursor: grab;
-	}
-	/* Two brackets below the track: how far Pro reaches, and where Max begins. */
-	.zones {
-		display: flex;
-		gap: 0.25rem;
-		padding-inline: 0.8125rem;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.zones span {
-		overflow: hidden;
-		border-top: 3px solid var(--line);
-		border-radius: 2px;
-		padding-top: 0.2rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		transition:
-			border-color 180ms ease,
-			color 180ms ease;
-	}
-	.zones span:first-child {
-		flex: none;
-		width: calc(var(--edge) * 100%);
-	}
-	.zones span:last-child {
-		flex: 1;
-	}
-	.zones[data-level='pro'] span:first-child,
-	.zones[data-level='max'] span:last-child {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-
-	@container (min-width: 36rem) {
-		.name {
-			display: grid;
-			flex: none;
-			place-items: center;
-			align-self: stretch;
-			width: var(--column);
-			margin-block: -0.4rem;
-			font-weight: 800;
-			color: var(--strong);
-			text-align: center;
-			transition: color 200ms ease;
-		}
-		.face {
-			padding-right: 0;
-		}
-		.lv {
-			display: table-cell;
-			width: var(--column);
-			padding: 0 0.25rem;
-			font-size: 0.8125rem;
-			font-weight: 700;
-			color: var(--ink);
-			text-align: center;
-			vertical-align: middle;
-		}
-		.lv.is-short {
-			color: var(--muted);
-			text-decoration: line-through;
-		}
-		.from {
-			display: none;
-		}
-		.dial {
-			padding-right: 1.25rem;
-		}
-		/* The light on the fitting column; it slides over when the answer changes. */
-		.face::before,
-		.sheet::before {
-			content: '';
-			position: absolute;
-			inset: 0 0 0 auto;
-			width: var(--column);
-			background: color-mix(in srgb, var(--accent) 15%, transparent);
-			opacity: var(--lit);
-			transform: translateX(calc(var(--slot) * -100%));
-			transition:
-				opacity 200ms ease,
-				transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-			pointer-events: none;
-		}
-		[data-fit='free'] .name[data-level='free'],
-		[data-fit='pro'] .name[data-level='pro'],
-		[data-fit='max'] .name[data-level='max'] {
-			color: var(--accent);
-		}
-	}
-
-	/* Below the site header the round corners would let the rows shine through. */
-	@container scroll-state(stuck: top) {
-		.face {
-			border-radius: 0;
-		}
-	}
-
-	/* A phone on its side has no height to give away. */
-	@media (max-height: 30rem) {
-		.bar {
-			position: static;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.wish > *,
-		.name,
-		.pill,
-		.zones span,
-		.face::before,
-		.sheet::before {
-			transition: none;
-		}
-	}
-</style>

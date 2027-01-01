@@ -380,16 +380,19 @@
 	>
 		<!-- Section navigation: wide screens only; small screens use the breadcrumb and pager -->
 		<aside class="hidden lg:block">
-			<nav aria-label={m.docsNav()} class="mn-sticky-aside pr-2 pb-6">
+			<nav
+				aria-label={m.docsNav()}
+				class="sticky top-[var(--sticky-top)] max-h-[calc(100dvh_-_var(--site-header)_-_2_*_var(--sticky-gap))] overflow-y-auto overscroll-contain [scrollbar-width:thin] pr-2 pb-6"
+			>
 				<a
 					href="/docs"
-					class="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--strong)] hover:text-[var(--accent)]"
+					class="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-strong hover:text-accent"
 				>
 					<IconArrowLeft class="size-4" aria-hidden="true" />
 					{m.docsAllPages()}
 				</a>
 				{#each groups as group (group.id)}
-					<p class="mt-5 mb-1.5 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+					<p class="mt-5 mb-1.5 text-xs font-bold tracking-widest text-muted uppercase">
 						{SECTION_TITLE[group.id]()}
 					</p>
 					<ul class="space-y-0.5">
@@ -399,8 +402,8 @@
 								<a
 									href={page.href}
 									class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors {current
-										? 'bg-[var(--accent-soft)] font-semibold text-[var(--strong)]'
-										: 'text-[var(--muted)] hover:bg-[var(--card)] hover:text-[var(--strong)]'}"
+										? 'bg-accent-soft font-semibold text-strong'
+										: 'text-muted hover:bg-card hover:text-strong'}"
 									aria-current={current ? 'page' : undefined}
 								>
 									{#if docLogo(page)}
@@ -415,13 +418,13 @@
 									{:else}
 										<DocIcon
 											name={page.icon}
-											class="size-4 shrink-0 {current ? 'text-[var(--accent)]' : ''}"
+											class="size-4 shrink-0 {current ? 'text-accent' : ''}"
 										/>
 									{/if}
 									<span class="min-w-0 flex-1">{page.text[lang].name}</span>
 									{#if docProgress.all[page.slug]?.done}
 										<IconCheck
-											class="size-3.5 shrink-0 text-[var(--accent)]"
+											class="size-3.5 shrink-0 text-accent"
 											role="img"
 											aria-label={m.docsRead()}
 										/>
@@ -436,9 +439,9 @@
 
 		<div class="mx-auto w-full max-w-3xl min-w-0 lg:mx-0 lg:max-w-none">
 			<nav aria-label={m.docsBreadcrumb()}>
-				<ol class="flex flex-wrap items-center gap-1 text-sm text-[var(--muted)]">
+				<ol class="flex flex-wrap items-center gap-1 text-sm text-muted">
 					<li>
-						<a href="/docs" class="inline-flex min-h-11 items-center hover:text-[var(--accent)]">
+						<a href="/docs" class="inline-flex min-h-11 items-center hover:text-accent">
 							{m.navDocs()}
 						</a>
 					</li>
@@ -447,7 +450,9 @@
 				</ol>
 			</nav>
 
-			<article class="guide mt-4 max-w-3xl">
+			<article
+				class="mt-4 max-w-3xl [--doc-offset:calc(var(--site-header)_+_4.75rem)] min-[80rem]:[--doc-offset:calc(var(--site-header)_+_1.5rem)]"
+			>
 				<header class="flex flex-wrap items-start gap-4" use:reveal={{ y: 18 }}>
 					{#if doc.bot}
 						<LoadingImage
@@ -455,7 +460,7 @@
 							alt=""
 							width="64"
 							height="64"
-							class="size-14 shrink-0 rounded-full shadow-lg ring-4 ring-[var(--accent)]/30 sm:size-16"
+							class="size-14 shrink-0 rounded-full shadow-lg ring-4 ring-accent/30 sm:size-16"
 						/>
 					{:else if docLogo(doc)}
 						<LoadingImage
@@ -467,20 +472,18 @@
 						/>
 					{:else}
 						<span
-							class="grid size-14 shrink-0 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] sm:size-16"
+							class="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent sm:size-16"
 						>
 							<DocIcon name={doc.icon} class="size-7" />
 						</span>
 					{/if}
 					<div class="min-w-0 flex-1 basis-60">
-						<h1
-							class="text-3xl font-extrabold tracking-tight break-words text-[var(--strong)] sm:text-4xl"
-						>
+						<h1 class="text-3xl font-extrabold tracking-tight break-words text-strong sm:text-4xl">
 							{doc.title}
 						</h1>
-						<p class="mt-2 text-lg leading-relaxed text-[var(--muted)]">{doc.description}</p>
+						<p class="mt-2 text-lg leading-relaxed text-muted">{doc.description}</p>
 						<p
-							class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]"
+							class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted"
 						>
 							<span>{m.docsMinRead({ minutes: doc.minutes[lang] })}</span>
 							{#if sections > 0}
@@ -489,7 +492,7 @@
 							{/if}
 							{#if reading?.done}
 								<span aria-hidden="true">·</span>
-								<span class="inline-flex items-center gap-1 text-[var(--accent)]">
+								<span class="inline-flex items-center gap-1 text-accent">
 									<IconCheck class="size-3.5" aria-hidden="true" />
 									{m.docsRead()}
 								</span>
@@ -499,7 +502,7 @@
 							{#if doc.app}
 								<a
 									href={doc.app}
-									class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+									class="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-ink transition hover:brightness-110"
 								>
 									{m.docsOpenTool({ name: doc.title })}
 									<IconArrowRight class="size-4" aria-hidden="true" />
@@ -510,17 +513,27 @@
 									href="https://t.me/{doc.bot.username}"
 									target="_blank"
 									rel="noopener"
-									class="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+									class="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-ink transition hover:brightness-110"
 								>
 									<IconSend class="size-4" aria-hidden="true" />
 									@{doc.bot.username}
 								</a>
 							{/if}
-							<button type="button" class="tool" title={m.docsCopyMd()} onclick={copyMarkdown}>
+							<button
+								type="button"
+								class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-bold text-muted transition-[border-color,color] duration-150 hover:border-accent hover:text-accent"
+								title={m.docsCopyMd()}
+								onclick={copyMarkdown}
+							>
 								<IconFileText class="size-4" aria-hidden="true" />
 								<span class="max-sm:sr-only">{m.docsCopyMd()}</span>
 							</button>
-							<button type="button" class="tool" title={m.docsCopyLink()} onclick={share}>
+							<button
+								type="button"
+								class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-bold text-muted transition-[border-color,color] duration-150 hover:border-accent hover:text-accent"
+								title={m.docsCopyLink()}
+								onclick={share}
+							>
 								<IconCopy class="size-4" aria-hidden="true" />
 								<span class="max-sm:sr-only">{m.docsCopyLink()}</span>
 							</button>
@@ -529,11 +542,15 @@
 				</header>
 
 				{#if resume}
-					<a href="#{resume.id}" class="resume" onclick={() => (resume = null)}>
+					<a
+						href="#{resume.id}"
+						class="group mt-6 flex min-h-11 w-fit max-w-full items-center gap-[0.65rem] rounded-[0.9rem] bg-accent-soft px-4 py-[0.6rem] text-sm text-strong"
+						onclick={() => (resume = null)}
+					>
 						<IconHistory class="size-4 shrink-0" aria-hidden="true" />
 						<span class="min-w-0">
 							{m.docsContinueAt({ section: resume.text })}
-							<strong>{m.docsContinue()}</strong>
+							<strong class="text-accent group-hover:underline">{m.docsContinue()}</strong>
 						</span>
 					</a>
 				{/if}
@@ -547,7 +564,7 @@
 				<!-- Only the "#" links inside react, and those are real links -->
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<div
-					class="doc mt-8"
+					class="doc mt-8 [&_img[data-zoom]]:cursor-zoom-in [&_img[data-zoom]]:transition-[filter] [&_img[data-zoom]]:duration-150 [&_img[data-zoom]:hover]:brightness-[1.06] [&_img[data-zoom]:focus-visible]:brightness-[1.06] motion-reduce:[&_img[data-zoom]]:transition-none"
 					bind:this={body}
 					use:reveal={{ y: 14, delay: 60 }}
 					onclick={onArticleClick}
@@ -562,18 +579,18 @@
 
 				<aside
 					use:reveal={{ y: 14 }}
-					class="mt-4 flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_30%,var(--line))]"
+					class="mt-4 flex items-start gap-3 rounded-2xl border border-line bg-card p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_30%,var(--line))]"
 				>
-					<IconMessage class="mt-0.5 size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+					<IconMessage class="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
 					<div class="text-sm">
-						<p class="font-bold text-[var(--strong)]">{m.docsHelpTitle()}</p>
-						<p class="mt-1 text-[var(--muted)]">
+						<p class="font-bold text-strong">{m.docsHelpTitle()}</p>
+						<p class="mt-1 text-muted">
 							{m.docsHelpText()}
 							<a
 								href="https://t.me/MilitaernewsKontakt"
 								target="_blank"
 								rel="noopener"
-								class="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+								class="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
 							>
 								t.me/MilitaernewsKontakt
 								<IconExternalLink class="size-3.5" aria-hidden="true" />
@@ -588,18 +605,17 @@
 							<a
 								href={prev.href}
 								rel="prev"
-								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-colors duration-200 hover:border-[var(--accent)] sm:flex-col sm:items-start sm:gap-3 sm:p-4"
+								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-line p-3 transition-colors duration-200 hover:border-accent sm:flex-col sm:items-start sm:gap-3 sm:p-4"
 							>
 								<span
-									class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:size-auto sm:bg-transparent"
+									class="grid size-8 shrink-0 place-items-center rounded-full bg-page-2 text-muted transition group-hover:text-accent sm:size-auto sm:bg-transparent"
 								>
 									<IconArrowLeft class="size-4" aria-hidden="true" />
 								</span>
 								<span class="min-w-0 flex-1 sm:mt-2 sm:flex-none">
-									<span class="block text-xs font-semibold text-[var(--muted)]">{m.docsPrev()}</span
-									>
+									<span class="block text-xs font-semibold text-muted">{m.docsPrev()}</span>
 									<span
-										class="mt-0.5 block truncate font-bold text-[var(--strong)] group-hover:text-[var(--accent)] sm:mt-1 sm:whitespace-normal"
+										class="mt-0.5 block truncate font-bold text-strong group-hover:text-accent sm:mt-1 sm:whitespace-normal"
 									>
 										{prev.text[lang].name}
 									</span>
@@ -612,19 +628,18 @@
 							<a
 								href={next.href}
 								rel="next"
-								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--line)] p-3 transition-colors duration-200 hover:border-[var(--accent)] sm:flex-col sm:items-end sm:gap-3 sm:p-4 sm:text-right"
+								class="group flex min-w-0 items-center gap-2 rounded-2xl border border-line p-3 transition-colors duration-200 hover:border-accent sm:flex-col sm:items-end sm:gap-3 sm:p-4 sm:text-right"
 							>
 								<span class="min-w-0 flex-1 sm:order-1 sm:mt-2 sm:flex-none">
-									<span class="block text-xs font-semibold text-[var(--muted)]">{m.docsNext()}</span
-									>
+									<span class="block text-xs font-semibold text-muted">{m.docsNext()}</span>
 									<span
-										class="mt-0.5 block truncate font-bold text-[var(--strong)] group-hover:text-[var(--accent)] sm:mt-1 sm:whitespace-normal"
+										class="mt-0.5 block truncate font-bold text-strong group-hover:text-accent sm:mt-1 sm:whitespace-normal"
 									>
 										{next.text[lang].name}
 									</span>
 								</span>
 								<span
-									class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--muted)] transition group-hover:text-[var(--accent)] sm:order-0 sm:size-auto sm:bg-transparent"
+									class="grid size-8 shrink-0 place-items-center rounded-full bg-page-2 text-muted transition group-hover:text-accent sm:order-0 sm:size-auto sm:bg-transparent"
 								>
 									<IconArrowRight class="size-4" aria-hidden="true" />
 								</span>
@@ -635,7 +650,7 @@
 
 				<a
 					href="/docs"
-					class="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--strong)] hover:text-[var(--accent)]"
+					class="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-strong hover:text-accent"
 				>
 					<IconArrowLeft class="size-4" aria-hidden="true" />
 					{m.docsAllPages()}
@@ -645,22 +660,22 @@
 
 		{#if doc.toc.length}
 			<aside class="hidden xl:block">
-				<nav aria-label={m.docsOnThisPage()} class="doc-aside">
+				<nav aria-label={m.docsOnThisPage()} class="sticky top-[var(--sticky-top)]">
 					<div class="mb-3 flex items-center gap-2.5">
 						<ProgressRing class="w-9" value={readProgress} />
 						<div class="min-w-0">
-							<p class="text-sm font-extrabold text-[var(--strong)] tabular-nums">
+							<p class="text-sm font-extrabold text-strong tabular-nums">
 								{Math.round(readProgress * 100)}%
 							</p>
-							<p class="text-[10px] font-bold tracking-widest text-[var(--muted)] uppercase">
+							<p class="text-[10px] font-bold tracking-widest text-muted uppercase">
 								{m.docsReadProgress()}
 							</p>
 						</div>
 					</div>
-					<p class="mb-2 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+					<p class="mb-2 text-xs font-bold tracking-widest text-muted uppercase">
 						{m.docsOnThisPage()}
 					</p>
-					<div class="doc-toc relative overflow-y-auto">
+					<div class="relative max-h-[calc(100dvh_-_var(--site-header)_-_2rem)] overflow-y-auto">
 						<DocContents toc={doc.toc} {active} />
 					</div>
 				</nav>
@@ -670,25 +685,29 @@
 {/key}
 
 {#if zoomed}
-	<div class="zoom-layer">
+	<div class="fixed inset-0 z-[80] grid place-items-center p-5">
 		<button
 			type="button"
-			class="zoom-backdrop"
+			class="absolute inset-0 cursor-zoom-out border-0 bg-[color-mix(in_srgb,var(--bg)_42%,black)] backdrop-blur-[6px] motion-safe:animate-[zoom-fade_200ms_ease_both]"
 			aria-label={m.docsCloseImage()}
 			onclick={() => (zoomed = null)}
 		></button>
 		<div
-			class="zoom-figure"
+			class="relative flex max-h-[88dvh] max-w-[min(92vw,64rem)] items-center justify-center motion-safe:animate-[zoom-pop_340ms_cubic-bezier(0.2,1.4,0.3,1)_both]"
 			role="dialog"
 			aria-modal="true"
 			aria-label={zoomed.alt || m.docsZoomImage()}
 			use:focusTrap
 		>
-			<img src={zoomed.src} alt={zoomed.alt} />
+			<img
+				src={zoomed.src}
+				alt={zoomed.alt}
+				class="max-h-[88dvh] max-w-full rounded-2xl border border-line bg-card shadow-[0_24px_80px_rgb(0_0_0_/_45%)]"
+			/>
 			<button
 				bind:this={closeButton}
 				type="button"
-				class="zoom-close"
+				class="absolute -top-[0.85rem] -right-[0.85rem] grid size-[2.6rem] place-items-center rounded-full border border-line bg-card text-strong shadow-[0_6px_20px_rgb(0_0_0_/_25%)] transition-[transform,border-color,color] duration-[160ms] hover:rotate-90 hover:scale-[1.06] hover:border-accent hover:text-accent motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:scale-100"
 				aria-label={m.docsCloseImage()}
 				onclick={() => (zoomed = null)}
 			>
@@ -699,130 +718,7 @@
 {/if}
 
 <style>
-	.guide {
-		/* Headings stop below the site header and, on small screens, the contents bar. */
-		--doc-offset: calc(var(--site-header) + 4.75rem);
-	}
-	.doc-aside {
-		position: sticky;
-		top: var(--sticky-top);
-	}
-	.doc-toc {
-		max-height: calc(100dvh - var(--site-header) - 2rem);
-	}
-	@media (min-width: 80rem) {
-		.guide {
-			--doc-offset: calc(var(--site-header) + 1.5rem);
-		}
-	}
-	.tool {
-		display: inline-flex;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	.tool:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.resume {
-		display: flex;
-		width: fit-content;
-		max-width: 100%;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.65rem;
-		margin-top: 1.5rem;
-		border-radius: 0.9rem;
-		background: var(--accent-soft);
-		padding: 0.6rem 1rem;
-		font-size: 0.875rem;
-		color: var(--strong);
-	}
-	.resume strong {
-		color: var(--accent);
-	}
-	.resume:hover strong {
-		text-decoration: underline;
-	}
-	/* Click-to-zoom images in the article */
-	:global(.doc img[data-zoom]) {
-		cursor: zoom-in;
-		transition: filter 150ms ease;
-	}
-	:global(.doc img[data-zoom]:hover),
-	:global(.doc img[data-zoom]:focus-visible) {
-		filter: brightness(1.06);
-	}
-	.zoom-layer {
-		position: fixed;
-		inset: 0;
-		z-index: 80;
-		display: grid;
-		place-items: center;
-		padding: 1.25rem;
-	}
-	.zoom-backdrop {
-		position: absolute;
-		inset: 0;
-		border: 0;
-		cursor: zoom-out;
-		background: color-mix(in srgb, var(--bg) 42%, black);
-		backdrop-filter: blur(6px);
-		animation: zoom-fade 200ms ease both;
-	}
-	.zoom-figure {
-		position: relative;
-		display: flex;
-		max-width: min(92vw, 64rem);
-		max-height: 88dvh;
-		align-items: center;
-		justify-content: center;
-		animation: zoom-pop 340ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
-	}
-	.zoom-figure img {
-		max-width: 100%;
-		max-height: 88dvh;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
-	}
-	.zoom-close {
-		position: absolute;
-		top: -0.85rem;
-		right: -0.85rem;
-		display: grid;
-		place-items: center;
-		width: 2.6rem;
-		height: 2.6rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		color: var(--strong);
-		box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
-		transition:
-			transform 160ms ease,
-			border-color 160ms ease,
-			color 160ms ease;
-	}
-	.zoom-close:hover {
-		transform: rotate(90deg) scale(1.06);
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	@keyframes zoom-fade {
+	@keyframes -global-zoom-fade {
 		from {
 			opacity: 0;
 		}
@@ -830,24 +726,13 @@
 			opacity: 1;
 		}
 	}
-	@keyframes zoom-pop {
+	@keyframes -global-zoom-pop {
 		from {
 			opacity: 0;
 			transform: scale(0.92) translateY(10px);
 		}
 		to {
 			opacity: 1;
-			transform: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.zoom-backdrop,
-		.zoom-figure,
-		.zoom-close {
-			animation: none;
-			transition: none;
-		}
-		.zoom-close:hover {
 			transform: none;
 		}
 	}

@@ -14,83 +14,23 @@
 	]);
 </script>
 
-<div class="questions">
+<div
+	class="rounded-card border border-line bg-card p-1 [interpolate-size:allow-keywords] [&>details+details]:border-t [&>details+details]:border-line"
+>
 	{#each list as { id, question, answer } (id)}
-		<details>
-			<summary>
-				<IconChevronDown class="turn size-4.5" aria-hidden="true" />
+		<details
+			class="[&::details-content]:overflow-clip [&::details-content]:contain-layout [&:not([open])::details-content]:[block-size:0] motion-safe:[&::details-content]:[transition:block-size_220ms_cubic-bezier(0.22,1,0.36,1),content-visibility_220ms_allow-discrete]"
+		>
+			<summary
+				class="group flex min-h-12 cursor-pointer list-none items-center gap-[0.65rem] rounded-[1.1rem] px-[0.9rem] py-2 font-bold leading-[1.35] text-strong transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
+			>
+				<IconChevronDown
+					class="size-4.5 flex-none -rotate-90 text-accent transition-transform duration-200 group-open:rotate-0 motion-reduce:transition-none"
+					aria-hidden="true"
+				/>
 				{question}
 			</summary>
-			<p>{answer}</p>
+			<p class="max-w-[65ch] px-4 pt-[0.1rem] pb-4 pl-[2.7rem] leading-[1.6] text-ink">{answer}</p>
 		</details>
 	{/each}
 </div>
-
-<style>
-	.questions {
-		interpolate-size: allow-keywords;
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
-		padding: 0.25rem;
-	}
-	details + details {
-		border-top: 1px solid var(--line);
-	}
-	summary {
-		display: flex;
-		align-items: center;
-		gap: 0.65rem;
-		min-height: 3rem;
-		border-radius: 1.1rem;
-		padding: 0.5rem 0.9rem;
-		font-weight: 700;
-		line-height: 1.35;
-		color: var(--strong);
-		cursor: pointer;
-		list-style: none;
-		transition: background-color 150ms ease;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary:hover {
-		background: var(--accent-soft);
-	}
-	summary:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	summary :global(.turn) {
-		flex: none;
-		color: var(--accent);
-		transition: rotate 200ms ease;
-	}
-	details:not([open]) summary :global(.turn) {
-		rotate: -90deg;
-	}
-	details p {
-		max-width: 65ch;
-		padding: 0.1rem 1rem 1rem 2.7rem;
-		line-height: 1.6;
-		color: var(--ink);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		details::details-content {
-			block-size: 0;
-			overflow: clip;
-			transition:
-				block-size 220ms cubic-bezier(0.22, 1, 0.36, 1),
-				content-visibility 220ms allow-discrete;
-		}
-		details[open]::details-content {
-			block-size: auto;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		summary,
-		summary :global(.turn) {
-			transition: none;
-		}
-	}
-</style>

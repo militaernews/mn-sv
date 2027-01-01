@@ -31,10 +31,11 @@
 </script>
 
 <form onsubmit={submit}>
-	<label for={id}>{label}</label>
-	<div class="row">
+	<label for={id} class="text-sm font-bold text-strong">{label}</label>
+	<div class="mt-[0.4rem] flex flex-wrap gap-2">
 		<input
 			{id}
+			class="input h-auto min-h-11 min-w-0 flex-[1_1_11rem] rounded-[0.8rem] border-line bg-page-2 px-[0.85rem] text-base text-ink focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
 			bind:this={field}
 			bind:value={typed}
 			oninput={() => (wrong = false)}
@@ -50,50 +51,10 @@
 	</div>
 	<p
 		id="{id}-said"
-		class="said"
+		class="mt-2 text-sm leading-normal text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))] empty:mt-0"
 		role={wrong ? 'alert' : 'status'}
 		aria-live={wrong ? 'assertive' : 'polite'}
 	>
 		{wrong ? unreadable : ''}
 	</p>
 </form>
-
-<style>
-	label {
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.4rem;
-	}
-	input {
-		flex: 1 1 11rem;
-		min-width: 0;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--bg-2);
-		padding-inline: 0.85rem;
-		font-size: 1rem;
-		color: var(--ink);
-	}
-	input:focus-visible {
-		border-color: var(--accent);
-		outline: 2px solid var(--ring);
-	}
-	.said {
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: light-dark(
-			color-mix(in oklab, var(--color-error) 82%, black),
-			color-mix(in oklab, var(--color-error) 60%, white)
-		);
-	}
-	.said:not(:empty) {
-		margin-top: 0.5rem;
-	}
-</style>

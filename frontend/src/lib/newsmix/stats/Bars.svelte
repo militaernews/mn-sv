@@ -51,30 +51,61 @@
 	const mostWeek = (weeks: number[]) => Math.max(1, ...weeks);
 </script>
 
-<ol class={{ signed }}>
+<ol class="mt-[0.6rem] -mx-2">
 	{#each shown as row, index (row.id)}
-		<li animate:flip={{ duration: prefersReducedMotion.current ? 0 : 260 }}>
-			<svelte:element this={row.href ? 'a' : 'div'} class="row" href={row.href} title={row.title}>
-				{#if places}<span class="place" aria-hidden="true">{index + 1}</span>{/if}
+		<li
+			animate:flip={{ duration: prefersReducedMotion.current ? 0 : 260 }}
+			class="flex items-center gap-1"
+		>
+			<svelte:element
+				this={row.href ? 'a' : 'div'}
+				class={[
+					'relative flex min-h-[2.9rem] min-w-0 flex-1 items-center gap-[0.6rem] rounded-[0.7rem] px-2 pt-[0.35rem] pb-3 text-[0.925rem] text-ink transition-[background-color] duration-150 ease-[ease] motion-reduce:transition-none',
+					row.href &&
+						'hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] active:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent'
+				]}
+				href={row.href}
+				title={row.title}
+			>
+				{#if places}<span
+						class="w-[1.4rem] flex-none text-[0.8rem] font-bold tabular-nums text-muted"
+						aria-hidden="true">{index + 1}</span
+					>{/if}
 				{#if row.icon}
 					{const Icon = $derived(row.icon)}
-					<Icon class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+					<Icon class="size-4 shrink-0 text-muted" aria-hidden="true" />
 				{:else if row.flag}<span aria-hidden="true">{row.flag}</span>{/if}
-				<span class="name">
+				<span
+					class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-[0.6rem] leading-[1.3] text-strong [font-weight:650]"
+				>
 					<span class="truncate">{row.label}</span>
-					{#if row.note}<span class="note truncate">{row.note}</span>{/if}
+					{#if row.note}<span class="truncate text-[0.8rem] font-normal text-muted">{row.note}</span
+						>{/if}
 				</span>
 				{#if row.weeks?.length}
-					<span class="weeks" title={m.intelPerWeek()} aria-hidden="true">
+					<span
+						class="inline-flex h-[1.3rem] w-[2.4rem] flex-none items-end gap-[2px]"
+						title={m.intelPerWeek()}
+						aria-hidden="true"
+					>
 						{#each row.weeks as week, i (i)}
-							<i style:height="{Math.max(8, (week / mostWeek(row.weeks)) * 100)}%"></i>
+							<i
+								class="flex-1 rounded-t-[2px] bg-[color-mix(in_oklab,var(--nm-c1)_38%,var(--card))] last:bg-[var(--nm-c1)]"
+								style:height="{Math.max(8, (week / mostWeek(row.weeks)) * 100)}%"
+							></i>
 						{/each}
 					</span>
 				{/if}
-				<span class="value">{row.text ?? (row.value === null ? '–' : full(row.value, locale))}</span
+				<span class="flex-none font-bold tabular-nums text-strong"
+					>{row.text ?? (row.value === null ? '–' : full(row.value, locale))}</span
 				>
 				<span
-					class={['bar', signed && (row.value ?? 0) < 0 && 'less']}
+					class={[
+						"absolute inset-x-2 bottom-[0.35rem] h-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--muted)_14%,transparent)] after:absolute after:inset-0 after:rounded-[inherit] after:bg-[var(--nm-c1)] after:content-[''] after:[transform:scaleX(var(--share))] after:origin-left after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.3,1)] motion-reduce:after:transition-none motion-safe:after:animate-[nm-bars-grow_480ms_cubic-bezier(0.2,0.8,0.3,1)_backwards] motion-safe:after:[animation-delay:var(--turn)]",
+						signed && (row.value ?? 0) < 0
+							? 'after:left-0 after:right-1/2 after:bg-[var(--nm-c2)] after:origin-right'
+							: signed && 'after:left-1/2'
+					]}
 					style:--share={share(row.value)}
 					style:--turn="{Math.min(index, 12) * 25}ms"
 					aria-hidden="true"
@@ -87,7 +118,7 @@
 {#if rows.length > first}
 	<button
 		type="button"
-		class="mn-pill is-small mt-3"
+		class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-3"
 		aria-expanded={all}
 		onclick={() => (all = !all)}
 	>
@@ -96,127 +127,9 @@
 {/if}
 
 <style>
-	ol {
-		margin: 0.6rem -0.5rem 0;
-	}
-	li {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-	}
-	.row {
-		position: relative;
-		display: flex;
-		min-width: 0;
-		min-height: 2.9rem;
-		flex: 1;
-		align-items: center;
-		gap: 0.6rem;
-		border-radius: 0.7rem;
-		padding: 0.35rem 0.5rem 0.75rem;
-		font-size: 0.925rem;
-		color: var(--ink);
-		transition: background-color 150ms ease;
-	}
-	a.row:hover {
-		background: color-mix(in srgb, var(--accent) 8%, transparent);
-	}
-	a.row:active {
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-	}
-	a.row:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.place {
-		width: 1.4rem;
-		flex: none;
-		font-size: 0.8rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.name {
-		display: flex;
-		min-width: 0;
-		flex: 1;
-		flex-wrap: wrap;
-		align-items: baseline;
-		column-gap: 0.6rem;
-		font-weight: 650;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.note {
-		font-size: 0.8rem;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.value {
-		flex: none;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.bar {
-		position: absolute;
-		inset: auto 0.5rem 0.35rem;
-		height: 4px;
-		overflow: hidden;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--muted) 14%, transparent);
-	}
-	.bar::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background: var(--nm-c1);
-		transform: scaleX(var(--share));
-		transform-origin: left;
-		transition: transform 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
-	}
-	/* More and less than usual start in the middle. */
-	.signed .bar::after {
-		left: 50%;
-	}
-	.signed .bar.less::after {
-		right: 50%;
-		left: 0;
-		background: var(--nm-c2);
-		transform-origin: right;
-	}
-	.weeks {
-		display: inline-flex;
-		width: 2.4rem;
-		height: 1.3rem;
-		flex: none;
-		align-items: flex-end;
-		gap: 2px;
-	}
-	.weeks i {
-		flex: 1;
-		border-radius: 2px 2px 0 0;
-		background: color-mix(in oklab, var(--nm-c1) 38%, var(--card));
-	}
-	.weeks i:last-child {
-		background: var(--nm-c1);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.bar::after {
-			animation: grow 480ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
-			animation-delay: var(--turn);
-		}
-	}
-	@keyframes grow {
+	@keyframes -global-nm-bars-grow {
 		from {
 			transform: scaleX(0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.row,
-		.bar::after {
-			transition: none;
 		}
 	}
 </style>

@@ -25,12 +25,23 @@
 	}
 </script>
 
-<div role="group" aria-label={label} class={['corners', disabled && 'opacity-50']}>
-	{#each GRID as position (position)}
+<div
+	role="group"
+	aria-label={label}
+	class={[
+		'grid aspect-[16/10] w-full max-w-[9rem] grid-cols-2 gap-1 mt-1 rounded-[0.6rem] border border-line bg-page-2 p-1',
+		disabled && 'opacity-50'
+	]}
+>
+	{#each GRID as position, index (position)}
 		{const on = $derived(value.includes(position))}
 		<button
 			type="button"
-			class={['corner', on && 'corner-on']}
+			class={[
+				'flex cursor-pointer rounded-[0.4rem] p-[0.35rem] transition-colors duration-[120ms] ease-[ease] enabled:hover:bg-accent-soft disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-accent',
+				index < 2 ? 'items-start' : 'items-end',
+				index % 2 === 0 ? 'justify-start' : 'justify-end'
+			]}
 			data-corner={position}
 			aria-pressed={on}
 			title={labelFor(position)}
@@ -38,66 +49,13 @@
 			onclick={() => toggle(position)}
 		>
 			<span class="sr-only">{labelFor(position)}</span>
-			<span class="dot" aria-hidden="true"></span>
+			<span
+				class={[
+					'h-[0.45rem] w-[1.4rem] rounded-full border-[1.5px]',
+					on ? 'border-accent bg-accent' : 'border-muted'
+				]}
+				aria-hidden="true"
+			></span>
 		</button>
 	{/each}
 </div>
-
-<style>
-	.corners {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.25rem;
-		width: 100%;
-		max-width: 9rem;
-		aspect-ratio: 16 / 10;
-		margin-top: 0.25rem;
-		padding: 0.25rem;
-		border: 1px solid var(--line);
-		border-radius: 0.6rem;
-		background: var(--bg-2);
-	}
-	.corner {
-		display: flex;
-		padding: 0.35rem;
-		border-radius: 0.4rem;
-		cursor: pointer;
-		transition: background-color 120ms ease;
-	}
-	.corner:nth-child(1) {
-		align-items: flex-start;
-		justify-content: flex-start;
-	}
-	.corner:nth-child(2) {
-		align-items: flex-start;
-		justify-content: flex-end;
-	}
-	.corner:nth-child(3) {
-		align-items: flex-end;
-		justify-content: flex-start;
-	}
-	.corner:nth-child(4) {
-		align-items: flex-end;
-		justify-content: flex-end;
-	}
-	.corner:hover:not(:disabled) {
-		background: var(--accent-soft);
-	}
-	.corner:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.corner:disabled {
-		cursor: not-allowed;
-	}
-	.dot {
-		width: 1.4rem;
-		height: 0.45rem;
-		border-radius: 999px;
-		border: 1.5px solid var(--muted);
-	}
-	.corner-on .dot {
-		border-color: var(--accent);
-		background: var(--accent);
-	}
-</style>

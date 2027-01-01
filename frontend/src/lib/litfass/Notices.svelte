@@ -123,25 +123,44 @@
 </script>
 
 {#if list.length}
-	<section aria-labelledby="lf-next-title">
-		<h2 id="lf-next-title">{m.litfassNextSteps()}</h2>
-		<ul>
+	<section aria-labelledby="lf-next-title" class="mb-4">
+		<h2 id="lf-next-title" class="text-[0.8rem] font-bold text-muted">{m.litfassNextSteps()}</h2>
+		<ul class="mt-[0.4rem] rounded-[1.125rem] border border-line bg-card">
 			{#each all ? list : list.slice(0, SHOWN) as notice (`${notice.kind}${'ad' in notice ? notice.ad.id : ''}`)}
 				{const hint = $derived(hintOf(notice))}
 				{const Icon = $derived(hint.icon)}
-				<li class={[hint.urgent && 'is-urgent']}>
-					<span class="icon" aria-hidden="true"><Icon class="size-4.5" /></span>
-					<div>
-						<p>{hint.text}</p>
+				<li
+					class={[
+						hint.urgent && 'is-urgent',
+						'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-t border-line px-3 py-[0.6rem] first:border-t-0 motion-safe:animate-[lf-notices-arrive_200ms_ease-out]'
+					]}
+				>
+					<span
+						class={[
+							'icon grid size-8 place-items-center rounded-full',
+							hint.urgent
+								? '[color:var(--doubt)] [background:color-mix(in_srgb,var(--doubt)_13%,transparent)]'
+								: 'text-accent [background:color-mix(in_srgb,var(--accent)_13%,transparent)]'
+						]}
+						aria-hidden="true"><Icon class="size-4.5" /></span
+					>
+					<div class="flex flex-wrap items-center gap-x-3 gap-y-[0.4rem]">
+						<p class="flex-[1_1_11.5rem] text-[0.9rem] leading-[1.4] [overflow-wrap:anywhere]">
+							{hint.text}
+						</p>
 						{#if hint.href}
 							<a
-								class="mn-button is-small"
+								class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
 								href={hint.href}
 								target={hint.href.startsWith('http') ? '_blank' : undefined}
 								rel={hint.href.startsWith('http') ? 'noreferrer' : undefined}>{hint.action}</a
 							>
 						{:else if hint.run}
-							<button type="button" class="mn-button is-small" onclick={hint.run}>
+							<button
+								type="button"
+								class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
+								onclick={hint.run}
+							>
 								{hint.action}
 							</button>
 						{/if}
@@ -150,7 +169,12 @@
 			{/each}
 		</ul>
 		{#if list.length > SHOWN}
-			<button type="button" class="lf-link" aria-expanded={all} onclick={() => (all = !all)}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 items-center justify-center gap-[0.45rem] text-[0.9rem] font-bold text-accent hover:underline"
+				aria-expanded={all}
+				onclick={() => (all = !all)}
+			>
 				{all ? m.litfassHintFewer() : m.litfassHintMore({ count: String(list.length - SHOWN) })}
 			</button>
 		{/if}
@@ -158,62 +182,7 @@
 {/if}
 
 <style>
-	section {
-		margin-bottom: 1rem;
-	}
-	h2 {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	ul {
-		margin-top: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 1.125rem;
-		background: var(--card);
-	}
-	li {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.6rem 0.75rem;
-	}
-	/* The button moves below the text only where it would leave it too little room. */
-	li div {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem 0.75rem;
-	}
-	li + li {
-		border-top: 1px solid var(--line);
-	}
-	.icon {
-		--tone: var(--accent);
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		place-items: center;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--tone) 13%, transparent);
-		color: var(--tone);
-	}
-	.is-urgent .icon {
-		--tone: var(--doubt);
-	}
-	p {
-		flex: 1 1 11.5rem;
-		font-size: 0.9rem;
-		line-height: 1.4;
-		overflow-wrap: anywhere;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		li {
-			animation: arrive 200ms ease-out;
-		}
-	}
-	@keyframes arrive {
+	@keyframes -global-lf-notices-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(0.3rem);

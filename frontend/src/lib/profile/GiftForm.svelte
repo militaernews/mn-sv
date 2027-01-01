@@ -49,10 +49,11 @@
 
 <Pane id="gift-title" title={m.giftTitle()} icon={IconGift}>
 	<form onsubmit={redeem}>
-		<label for="gift-code">{m.giftField()}</label>
-		<div class="row">
+		<label for="gift-code" class="mt-2 block text-sm text-muted">{m.giftField()}</label>
+		<div class="mt-[0.4rem] flex flex-wrap gap-2">
 			<input
 				id="gift-code"
+				class="input h-auto min-h-11 min-w-0 flex-[1_1_11rem] rounded-[0.8rem] border-line bg-page-2 px-[0.85rem] text-base text-ink focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
 				bind:this={field}
 				bind:value={typed}
 				oninput={() => (problem = null)}
@@ -77,13 +78,13 @@
 			aria-live={problem ? 'assertive' : 'polite'}
 		>
 			{#if gift}
-				<p class="answer is-good">
-					<IconCheck class="size-5" aria-hidden="true" />
+				<p class="mt-3 flex gap-[0.6rem] text-sm">
+					<IconCheck class="size-5 shrink-0 text-accent" aria-hidden="true" />
 					<span>
 						{#if gift.kind === 'reset'}
-							<strong>{m.giftResetDone()}</strong>
+							<strong class="block text-strong">{m.giftResetDone()}</strong>
 						{:else}
-							<strong>
+							<strong class="block text-strong">
 								{m.giftGot({
 									plan: gift.plan === 'max' || gift.kind === 'max' ? m.planMax() : m.planPro(),
 									date: formatDate(gift.exp ?? 0)
@@ -94,10 +95,16 @@
 					</span>
 				</p>
 			{:else if problem}
-				<p class="answer">
-					<IconWarning class="size-5" aria-hidden="true" />
+				<p class="mt-3 flex gap-[0.6rem] text-sm">
+					<IconWarning
+						class="size-5 shrink-0 text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))]"
+						aria-hidden="true"
+					/>
 					<span>
-						<strong>{GIFT_PROBLEMS[problem].title()}</strong>
+						<strong
+							class="block text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))]"
+							>{GIFT_PROBLEMS[problem].title()}</strong
+						>
 						{GIFT_PROBLEMS[problem].help()}
 					</span>
 				</p>
@@ -105,57 +112,3 @@
 		</div>
 	</form>
 </Pane>
-
-<style>
-	label {
-		display: block;
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.4rem;
-	}
-	input {
-		flex: 1 1 11rem;
-		min-width: 0;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--bg-2);
-		padding-inline: 0.85rem;
-		font-size: 1rem;
-		color: var(--ink);
-	}
-	input:focus-visible {
-		border-color: var(--accent);
-		outline: 2px solid var(--ring);
-	}
-	.answer {
-		--tone: light-dark(
-			color-mix(in oklab, var(--color-error) 82%, black),
-			color-mix(in oklab, var(--color-error) 60%, white)
-		);
-		display: flex;
-		gap: 0.6rem;
-		margin-top: 0.75rem;
-		font-size: 0.875rem;
-	}
-	.is-good {
-		--tone: var(--accent);
-	}
-	.answer :global(svg) {
-		flex: none;
-		color: var(--tone);
-	}
-	strong {
-		display: block;
-		color: var(--tone);
-	}
-	.is-good strong {
-		color: var(--strong);
-	}
-</style>

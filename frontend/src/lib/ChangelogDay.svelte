@@ -46,29 +46,39 @@
 </script>
 
 {#snippet hi(value: string)}
-	{#each highlightWords(value, query) as seg, i (i)}{#if seg.hit}<mark class="mn-mark"
-				>{seg.text}</mark
+	{#each highlightWords(value, query) as seg, i (i)}{#if seg.hit}<mark
+				class="rounded-[0.3em] bg-accent/25 px-[0.12em] text-inherit">{seg.text}</mark
 			>{:else}{seg.text}{/if}{/each}
 {/snippet}
 
 <article
 	id="release-{day.date}"
-	class={['day', fresh && 'is-fresh', landed && 'is-landed']}
+	class="group/day relative grid gap-x-6 gap-y-2 [scroll-margin-top:var(--log-offset)] md:grid-cols-[9rem_minmax(0,1fr)]"
 	aria-labelledby="day-{day.date}"
 >
-	<div class="when">
-		<div class="date">
-			<h3 id="day-{day.date}"><time datetime={day.date}>{date}</time></h3>
+	<div
+		class="flex items-center justify-between gap-2 md:sticky md:top-[var(--log-offset)] md:items-start md:self-start md:pt-[0.7rem]"
+	>
+		<div class="flex flex-wrap items-baseline gap-x-3 gap-y-[0.1rem] md:flex-col md:gap-[0.2rem]">
+			<h3
+				id="day-{day.date}"
+				class="text-[1.0625rem] font-extrabold tabular-nums tracking-[-0.01em] whitespace-nowrap text-strong"
+			>
+				<time datetime={day.date}>{date}</time>
+			</h3>
 			{#if fresh || ago}
-				<p>
-					{#if fresh}<span class="mark">{m.changelogFreshMark()}</span>{/if}
+				<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-muted">
+					{#if fresh}<span
+							class="rounded-full bg-accent px-[0.55rem] py-[0.05rem] text-xs font-bold whitespace-nowrap text-accent-ink"
+							>{m.changelogFreshMark()}</span
+						>{/if}
 					{#if ago}<span>{ago}</span>{/if}
 				</p>
 			{/if}
 		</div>
 		<button
 			type="button"
-			class="copy"
+			class="-mr-2 grid size-11 flex-none place-items-center rounded-full text-muted transition-[background-color,color,opacity,transform] duration-150 hover:bg-accent-soft hover:text-accent active:scale-[0.94] motion-reduce:transition-none motion-reduce:active:scale-100 md:mt-[-0.55rem] md:opacity-0 md:group-hover/day:opacity-100 md:focus-visible:opacity-100"
 			aria-label={m.changelogCopyDay({ date })}
 			title={m.changelogCopyDay({ date })}
 			onclick={oncopy}
@@ -80,61 +90,110 @@
 	<!-- Not bound: a binding opens the day only after it is on the page, and the opening motion
 	     would move everything below it while the page scrolls there. -->
 	<details
-		class="log"
+		class={[
+			'group min-w-0 rounded-[1.1rem] border border-line bg-card transition-colors duration-150 [interpolate-size:allow-keywords] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] motion-reduce:transition-none [&::details-content]:overflow-clip [&::details-content]:contain-layout [&:not([open])::details-content]:[block-size:0] motion-safe:[&::details-content]:[transition:block-size_280ms_cubic-bezier(0.22,1,0.36,1),content-visibility_280ms_allow-discrete]',
+			fresh &&
+				'border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))]',
+			landed && 'motion-safe:animate-[landed_1100ms_ease-out]'
+		]}
 		{open}
 		ontoggle={(event) => {
 			if (event.currentTarget.open !== open) onopen(event.currentTarget.open);
 		}}
 	>
-		<summary>
-			<IconChevronDown class="turn size-5" aria-hidden="true" />
-			<span class="sum">
-				<span class="kinds">
+		<summary
+			class="group/summary flex min-h-[3.25rem] cursor-pointer list-none gap-[0.6rem] rounded-[1.1rem] px-4 py-[0.85rem] [&::-webkit-details-marker]:hidden"
+		>
+			<IconChevronDown
+				class="mt-[0.05rem] flex-none -rotate-90 text-muted transition-[rotate,color] duration-200 group-open:rotate-0 group-hover/summary:text-accent motion-reduce:transition-none"
+				aria-hidden="true"
+			/>
+			<span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-[0.3rem] text-sm">
+				<span class="inline-flex flex-wrap gap-x-[0.85rem] gap-y-[0.15rem]">
 					{#if counts.added}
-						<span class="kind is-added">
-							<IconPlus class="size-3.5" aria-hidden="true" />
+						<span class="inline-flex items-center gap-[0.3rem] font-bold text-strong">
+							<IconPlus
+								class="size-3.5 text-[light-dark(var(--color-success),color-mix(in_oklab,var(--color-success)_55%,white))]"
+								aria-hidden="true"
+							/>
 							{m.homeUpdateNew({ count: counts.added })}
 						</span>
 					{/if}
 					{#if counts.fixed}
-						<span class="kind is-fixed">
-							<IconWrench class="size-3.5" aria-hidden="true" />
+						<span class="inline-flex items-center gap-[0.3rem] font-bold text-strong">
+							<IconWrench
+								class="size-3.5 text-[light-dark(var(--color-warning),color-mix(in_oklab,var(--color-warning)_55%,white))]"
+								aria-hidden="true"
+							/>
 							{m.homeUpdateFixed({ count: counts.fixed })}
 						</span>
 					{/if}
 				</span>
-				<span class="areas">
+				<span
+					class="inline-flex flex-wrap gap-x-[0.85rem] gap-y-[0.15rem] text-[0.8125rem] text-muted"
+				>
 					{#each groups as { scope, changes } (scope)}
-						<span>{CHANGE_AREAS[scope].label()} <b>{changes.length}</b></span>
+						<span
+							>{CHANGE_AREAS[scope].label()}
+							<b class="font-bold tabular-nums text-ink">{changes.length}</b></span
+						>
 					{/each}
 				</span>
 				{#if !open}
-					<span class="teaser" lang="en">{day.changes[0]?.text}</span>
+					<span class="line-clamp-2 basis-full text-[0.9375rem] leading-[1.5] text-ink" lang="en"
+						>{day.changes[0]?.text}</span
+					>
 				{/if}
 			</span>
 		</summary>
-		<div class="body">
+		<div class="grid gap-5 px-4 pt-[0.35rem] pb-[1.15rem] md:px-[1.15rem]">
 			{#each groups as { scope, changes } (scope)}
 				{const area = $derived(CHANGE_AREAS[scope])}
-				<section id="{day.date}-{scope}" class="area">
-					<h4>
-						<img src={area.image} alt="" width="22" height="22" loading="lazy" />
+				<section
+					id="{day.date}-{scope}"
+					class="grid gap-x-5 gap-y-2 [scroll-margin-top:var(--log-offset)] md:grid-cols-[7.5rem_minmax(0,1fr)] md:items-start"
+				>
+					<h4 class="flex items-center gap-2 text-[0.9375rem] font-extrabold text-strong">
+						<img
+							src={area.image}
+							alt=""
+							width="22"
+							height="22"
+							loading="lazy"
+							class="size-[1.375rem] flex-none rounded-full"
+						/>
 						{#if area.href}
-							<a href={area.href}>
+							<a
+								class="group/a relative inline-flex items-center gap-[0.3rem] after:absolute after:inset-[-0.7rem_-0.5rem] hover:text-accent"
+								href={area.href}
+							>
 								{area.label()}
-								<IconArrowRight class="size-3.5" aria-hidden="true" />
+								<IconArrowRight
+									class="size-3.5 text-accent transition-transform duration-150 group-hover/a:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover/a:translate-x-0"
+									aria-hidden="true"
+								/>
 							</a>
 						{:else}
 							{area.label()}
 						{/if}
 					</h4>
-					<ul lang="en">
+					<ul lang="en" class="grid gap-[0.6rem]">
 						{#each changes as change, i (i)}
 							{const kind = $derived(
 								change.kind === 'added' ? m.changelogAdded() : m.changelogFixed()
 							)}
-							<li>
-								<span class={['sign', `is-${change.kind}`]} title={kind}>
+							<li
+								class="flex gap-[0.6rem] text-[0.9375rem] leading-[1.55] text-ink [overflow-wrap:anywhere]"
+							>
+								<span
+									class={[
+										'grid size-[1.375rem] flex-none place-items-center rounded-full bg-[color-mix(in_srgb,currentColor_14%,transparent)]',
+										change.kind === 'added'
+											? 'text-[light-dark(var(--color-success),color-mix(in_oklab,var(--color-success)_55%,white))]'
+											: 'text-[light-dark(var(--color-warning),color-mix(in_oklab,var(--color-warning)_55%,white))]'
+									]}
+									title={kind}
+								>
 									{#if change.kind === 'added'}
 										<IconPlus class="size-3.5" aria-hidden="true" />
 									{:else}
@@ -149,7 +208,11 @@
 				</section>
 			{/each}
 			{#if rest}
-				<button type="button" class="whole" onclick={onwhole}>
+				<button
+					type="button"
+					class="justify-self-start min-h-11 rounded-full border border-line px-4 text-sm font-bold text-strong transition-colors duration-150 hover:border-accent hover:text-accent motion-reduce:transition-none"
+					onclick={onwhole}
+				>
 					{m.changelogWholeDay({ count: rest })}
 				</button>
 			{/if}
@@ -158,314 +221,7 @@
 </article>
 
 <style>
-	.day {
-		position: relative;
-		display: grid;
-		gap: 0.5rem 1.5rem;
-		scroll-margin-top: var(--log-offset);
-	}
-	.when {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-	.date {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.1rem 0.75rem;
-	}
-	h3 {
-		font-size: 1.0625rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		letter-spacing: -0.01em;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.date p {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.5rem;
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	.mark {
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.05rem 0.55rem;
-		font-size: 0.75rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--accent-ink);
-	}
-	.copy {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		margin-right: -0.5rem;
-		border-radius: 999px;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			opacity 150ms ease,
-			transform 150ms ease;
-	}
-	.copy:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.copy:active {
-		transform: scale(0.94);
-	}
-
-	.log {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		transition: border-color 150ms ease;
-		interpolate-size: allow-keywords;
-	}
-	.log:hover {
-		border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-	}
-	.is-fresh .log {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-	}
-	summary {
-		display: flex;
-		min-height: 3.25rem;
-		gap: 0.6rem;
-		border-radius: 1.1rem;
-		padding: 0.85rem 1rem;
-		list-style: none;
-		cursor: pointer;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary > :global(.turn) {
-		flex: none;
-		margin-top: 0.05rem;
-		color: var(--muted);
-		rotate: -90deg;
-	}
-	.log[open] summary > :global(.turn) {
-		rotate: 0deg;
-	}
-	summary:hover > :global(.turn) {
-		color: var(--accent);
-	}
-	.sum {
-		display: flex;
-		min-width: 0;
-		flex: 1;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem 1rem;
-		font-size: 0.875rem;
-	}
-	.kinds,
-	.areas {
-		display: inline-flex;
-		flex-wrap: wrap;
-		gap: 0.15rem 0.85rem;
-	}
-	.kind {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.kind.is-added > :global(svg),
-	.sign.is-added {
-		color: light-dark(var(--color-success), color-mix(in oklab, var(--color-success) 55%, white));
-	}
-	.kind.is-fixed > :global(svg),
-	.sign.is-fixed {
-		color: light-dark(var(--color-warning), color-mix(in oklab, var(--color-warning) 55%, white));
-	}
-	.areas {
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	.areas b {
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.teaser {
-		display: -webkit-box;
-		overflow: hidden;
-		flex-basis: 100%;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		font-size: 0.9375rem;
-		line-height: 1.5;
-		color: var(--ink);
-	}
-	.log::details-content {
-		overflow: clip;
-		contain: layout;
-	}
-	.log:not([open])::details-content {
-		block-size: 0;
-	}
-
-	.body {
-		display: grid;
-		gap: 1.25rem;
-		padding: 0.35rem 1rem 1.15rem;
-	}
-	.area {
-		display: grid;
-		gap: 0.5rem 1.25rem;
-		scroll-margin-top: var(--log-offset);
-	}
-	h4 {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.9375rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	h4 img {
-		flex: none;
-		width: 1.375rem;
-		height: 1.375rem;
-		border-radius: 999px;
-	}
-	h4 a {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-	}
-	h4 a::after {
-		content: '';
-		position: absolute;
-		inset: -0.7rem -0.5rem;
-	}
-	h4 a:hover {
-		color: var(--accent);
-	}
-	h4 a > :global(svg) {
-		color: var(--accent);
-		transition: transform 150ms ease;
-	}
-	h4 a:hover > :global(svg) {
-		transform: translateX(3px);
-	}
-	ul {
-		display: grid;
-		gap: 0.6rem;
-	}
-	li {
-		display: flex;
-		gap: 0.6rem;
-		font-size: 0.9375rem;
-		line-height: 1.55;
-		color: var(--ink);
-		overflow-wrap: anywhere;
-	}
-	.sign {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 1.375rem;
-		height: 1.375rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, currentColor 14%, transparent);
-	}
-	.whole {
-		justify-self: start;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.whole:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-
-	@media (min-width: 768px) {
-		.day {
-			grid-template-columns: 9rem minmax(0, 1fr);
-		}
-		.when {
-			position: sticky;
-			top: var(--log-offset);
-			align-items: flex-start;
-			align-self: start;
-			padding-top: 0.7rem;
-		}
-		.date {
-			flex-direction: column;
-			gap: 0.2rem;
-		}
-		.copy {
-			margin-top: -0.55rem;
-		}
-		.area {
-			grid-template-columns: 7.5rem minmax(0, 1fr);
-			align-items: start;
-		}
-		.body {
-			padding-inline: 1.15rem;
-		}
-		/* A mouse finds the link by pointing at the day; touch and keyboard always see it. */
-		@media (hover: hover) {
-			.copy {
-				opacity: 0;
-			}
-			.day:hover .copy,
-			.copy:focus-visible {
-				opacity: 1;
-			}
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		summary > :global(.turn) {
-			transition:
-				rotate 200ms ease,
-				color 150ms ease;
-		}
-		.log::details-content {
-			transition:
-				block-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
-				content-visibility 280ms allow-discrete;
-		}
-		.is-landed .log {
-			animation: landed 1100ms ease-out;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.copy,
-		.log,
-		.whole,
-		h4 a > :global(svg) {
-			transition: none;
-		}
-		.copy:active,
-		h4 a:hover > :global(svg) {
-			transform: none;
-		}
-	}
-	@keyframes landed {
+	@keyframes -global-landed {
 		from {
 			border-color: var(--accent);
 			box-shadow: 0 0 0 5px var(--ring);

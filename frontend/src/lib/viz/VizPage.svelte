@@ -117,56 +117,105 @@
 
 {#snippet trouble()}
 	{#if desk.trouble}
-		<div class="trouble" role="alert">
-			<h2>{m.vizTrouble()}</h2>
-			<p>{TROUBLE_TEXT[desk.trouble]()}</p>
+		<div
+			class="trouble rounded-[1.2rem] border border-[color-mix(in_srgb,var(--color-error)_45%,var(--line))] bg-[color-mix(in_srgb,var(--color-error)_8%,var(--card))] px-5 py-4"
+			role="alert"
+		>
+			<h2 class="font-extrabold text-strong">{m.vizTrouble()}</h2>
+			<p class="mt-[0.15rem] text-[0.925rem] text-ink">{TROUBLE_TEXT[desk.trouble]()}</p>
 			{#if desk.trouble === 'pass'}
-				<a href="/pricing?next=%2Fviz">{m.navPricing()}</a>
+				<a
+					class="mt-3 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-[0.9rem] font-bold text-accent-ink"
+					href="/pricing?next=%2Fviz">{m.navPricing()}</a
+				>
 			{:else if desk.trouble !== 'file' || desk.picture}
-				<button type="button" onclick={() => void desk.again()}>{m.errorRetry()}</button>
+				<button
+					type="button"
+					class="mt-3 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-[0.9rem] font-bold text-accent-ink"
+					onclick={() => void desk.again()}>{m.errorRetry()}</button
+				>
 			{/if}
 		</div>
 	{/if}
 {/snippet}
 
-<main bind:this={top} class={['desk page-shell page-shell--wide', desk.picture && 'with-picture']}>
+<main
+	bind:this={top}
+	class={[
+		'desk mx-auto grid min-h-[calc(100dvh_-_var(--site-header))] w-full max-w-wide min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-7 px-[var(--page-gutter)] pt-[var(--page-top)] pb-[var(--page-bottom)]',
+		desk.picture &&
+			'with-picture min-[64rem]:grid-cols-[22rem_minmax(0,1fr)] min-[80rem]:grid-cols-[26rem_minmax(0,1fr)] min-[80rem]:gap-x-8 [@media(orientation:landscape)_and_(height_<_30rem)_and_(width_>=_40rem)]:grid-cols-[19rem_minmax(0,1fr)]!'
+	]}
+>
 	<p class="sr-only" role="status">{said}</p>
 	{#key localeState.value}
 		{#if fresh}
 			<PageHeader title={m.vizTitle()} lead={m.vizLead()} />
 			{@render trouble()}
-			<div class="ways">
+			<div
+				class="ways grid grid-cols-[minmax(0,1fr)] gap-4 min-[64rem]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
+			>
 				<DropZone over={depth > 0} />
-				<div class="words"><WordSearch /></div>
+				<div
+					class="words rounded-[1.4rem] border border-line bg-card p-5 min-[64rem]:grid min-[64rem]:content-center min-[64rem]:px-7 min-[64rem]:py-6"
+				>
+					<WordSearch />
+				</div>
 				{#if places.length > 1}
-					<div class="where">
-						<span aria-hidden="true">{m.vizWhere()}</span>
+					<div
+						class="where flex min-w-0 items-center gap-[0.9rem] min-[64rem]:col-span-full max-[40rem]:grid max-[40rem]:grid-cols-[minmax(0,1fr)] max-[40rem]:gap-[0.35rem]"
+					>
+						<span class="flex-none text-[0.85rem] font-semibold text-muted" aria-hidden="true"
+							>{m.vizWhere()}</span
+						>
 						<FilterChips options={places} bind:value={desk.within} label={m.vizWhere()} small />
 					</div>
 				{/if}
 			</div>
 			<PastSearches />
 			<Meaning />
-			{#if total}<p class="knows">{m.vizKnows({ count: full(total, localeState.value) })}</p>{/if}
+			{#if total}<p class="knows text-[0.85rem] text-muted">
+					{m.vizKnows({ count: full(total, localeState.value) })}
+				</p>{/if}
 		{:else}
 			<h1 class="sr-only">{m.vizTitle()}</h1>
 			{#if desk.picture}
 				{#key desk.picture.id}
-					<div class="side"><Stage picture={desk.picture} {places} /></div>
+					<div
+						class="side min-[64rem]:sticky min-[64rem]:top-[var(--sticky-top)] min-[64rem]:self-start"
+					>
+						<Stage picture={desk.picture} {places} />
+					</div>
 				{/key}
 			{:else}
 				<div class="ask"><WordSearch {places} /></div>
 			{/if}
-			<div class="found" aria-busy={desk.busy}>
+			<div
+				class="found grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5"
+				aria-busy={desk.busy}
+			>
 				{@render trouble()}
 				{#if desk.asked}
-					<div class={['answers', desk.busy && 'old']} inert={desk.busy}>
+					<div
+						class={[
+							'answers grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 transition-opacity duration-[180ms] motion-reduce:transition-none',
+							desk.busy && 'old opacity-45'
+						]}
+						inert={desk.busy}
+					>
 						{#key desk.asked}<Results asked={desk.asked} hits={desk.hits} />{/key}
 					</div>
 				{:else if desk.busy}
-					<div class="wait" aria-hidden="true">
-						<div class="first"></div>
-						{#each { length: 8 } as _, index (index)}<div></div>{/each}
+					<div
+						class="wait grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] gap-3 max-[40rem]:grid-cols-2"
+						aria-hidden="true"
+					>
+						<div
+							class="first h-48 rounded-[1.1rem] bg-page-2 [grid-column:1/-1] motion-safe:animate-[breathe_1.1s_ease-in-out_infinite_alternate]"
+						></div>
+						{#each { length: 8 } as _, index (index)}<div
+								class="aspect-[4/5] rounded-[1.1rem] bg-page-2 motion-safe:animate-[breathe_1.1s_ease-in-out_infinite_alternate]"
+							></div>{/each}
 					</div>
 				{/if}
 			</div>
@@ -174,180 +223,22 @@
 	{/key}
 </main>
 {#if depth > 0 && !fresh}
-	<div class="drop" aria-hidden="true"><p>{m.vizDropHere()}</p></div>
+	<div
+		class="drop pointer-events-none fixed inset-0 z-[60] grid place-items-center bg-[color-mix(in_srgb,var(--bg)_78%,transparent)]"
+		aria-hidden="true"
+	>
+		<p
+			class="rounded-[1.4rem] border-2 border-dashed border-accent bg-card px-12 py-8 text-[1.2rem] font-extrabold text-strong"
+		>
+			{m.vizDropHere()}
+		</p>
+	</div>
 {/if}
 
 <style>
-	.desk {
-		display: grid;
-		min-height: calc(100dvh - var(--site-header));
-		grid-template-columns: minmax(0, 1fr);
-		align-content: start;
-		gap: 1.75rem;
-	}
-	h1 {
-		font-family: var(--font-display);
-		font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.7rem);
-		font-weight: 800;
-		line-height: 1.12;
-		text-wrap: balance;
-		color: var(--strong);
-	}
-	.ways {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
-	}
-	.words {
-		border: 1px solid var(--line);
-		border-radius: 1.4rem;
-		background: var(--card);
-		padding: 1.25rem;
-	}
-	.where {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.9rem;
-	}
-	.where > span {
-		flex: none;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.knows {
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.found,
-	.answers {
-		display: grid;
-		min-width: 0;
-		grid-template-columns: minmax(0, 1fr);
-		align-content: start;
-		gap: 1.25rem;
-	}
-	.answers {
-		transition: opacity 180ms ease;
-	}
-	.old {
-		opacity: 0.45;
-	}
-	.trouble {
-		border: 1px solid color-mix(in srgb, var(--color-error) 45%, var(--line));
-		border-radius: 1.2rem;
-		background: color-mix(in srgb, var(--color-error) 8%, var(--card));
-		padding: 1rem 1.25rem;
-	}
-	.trouble h2 {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.trouble p {
-		margin-top: 0.15rem;
-		font-size: 0.925rem;
-		color: var(--ink);
-	}
-	.trouble :is(a, button) {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		margin-top: 0.75rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 1.25rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--accent-ink);
-	}
-	.wait {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
-		gap: 0.75rem;
-	}
-	.wait div {
-		aspect-ratio: 4 / 5;
-		border-radius: 1.1rem;
-		background: var(--bg-2);
-		animation: breathe 1.1s ease-in-out infinite alternate;
-	}
-	.wait .first {
-		height: 12rem;
-		grid-column: 1 / -1;
-		aspect-ratio: auto;
-	}
-	@keyframes breathe {
+	@keyframes -global-breathe {
 		to {
 			opacity: 0.45;
-		}
-	}
-	.drop {
-		position: fixed;
-		inset: 0;
-		z-index: 60;
-		display: grid;
-		place-items: center;
-		background: color-mix(in srgb, var(--bg) 78%, transparent);
-		pointer-events: none;
-	}
-	.drop p {
-		border: 2px dashed var(--accent);
-		border-radius: 1.4rem;
-		background: var(--card);
-		padding: 2rem 3rem;
-		font-size: 1.2rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	@media (width >= 64rem) {
-		.ways {
-			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		}
-		.words {
-			display: grid;
-			align-content: center;
-			padding: 1.5rem 1.75rem;
-		}
-		.where {
-			grid-column: 1 / -1;
-		}
-		.with-picture {
-			grid-template-columns: 22rem minmax(0, 1fr);
-		}
-		.side {
-			position: sticky;
-			top: var(--sticky-top);
-			align-self: start;
-		}
-	}
-	@media (width >= 80rem) {
-		.with-picture {
-			grid-template-columns: 26rem minmax(0, 1fr);
-			column-gap: 2rem;
-		}
-	}
-	@media (orientation: landscape) and (height < 30rem) and (width >= 40rem) {
-		.with-picture {
-			grid-template-columns: 19rem minmax(0, 1fr);
-		}
-	}
-	@media (width < 40rem) {
-		.wait {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.where {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0.35rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.wait div {
-			animation: none;
-		}
-		.answers {
-			transition: none;
 		}
 	}
 </style>

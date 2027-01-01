@@ -88,11 +88,20 @@
 	}
 </script>
 
-<section class="chain" aria-labelledby="osint-chain-title">
-	<h2 id="osint-chain-title">{m.osintChain()}</h2>
-	<p class="hint">{m.osintChainHint()}</p>
-	<div class="pickers">
-		<select bind:value={osint.chainFrom} aria-label={m.osintChainFrom()}>
+<section
+	class="chain grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-[0.6rem] rounded-2xl border border-line bg-card p-[0.8rem]"
+	aria-labelledby="osint-chain-title"
+>
+	<h2 id="osint-chain-title" class="m-0 text-[0.95rem] font-extrabold text-strong">
+		{m.osintChain()}
+	</h2>
+	<p class="hint m-0 text-xs leading-[1.4] text-muted">{m.osintChainHint()}</p>
+	<div class="pickers flex items-center gap-[0.3rem]">
+		<select
+			class="min-h-[2.15rem] min-w-0 flex-1 rounded-[0.55rem] border border-line bg-page px-[0.4rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+			bind:value={osint.chainFrom}
+			aria-label={m.osintChainFrom()}
+		>
 			<option value="">{m.osintChainFrom()}</option>
 			{#each entities as entity (entity.id)}
 				<option value={entity.id}>{entity.label}</option>
@@ -100,14 +109,18 @@
 		</select>
 		<button
 			type="button"
-			class="swap"
+			class="swap grid size-[2.15rem] flex-none place-items-center rounded-[0.55rem] border border-line text-muted hover:border-accent hover:text-accent"
 			onclick={swap}
 			aria-label={m.osintChainSwap()}
 			title={m.osintChainSwap()}
 		>
 			<IconSwap />
 		</button>
-		<select bind:value={osint.chainTo} aria-label={m.osintChainTo()}>
+		<select
+			class="min-h-[2.15rem] min-w-0 flex-1 rounded-[0.55rem] border border-line bg-page px-[0.4rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+			bind:value={osint.chainTo}
+			aria-label={m.osintChainTo()}
+		>
 			<option value="">{m.osintChainTo()}</option>
 			{#each entities as entity (entity.id)}
 				<option value={entity.id}>{entity.label}</option>
@@ -116,17 +129,20 @@
 	</div>
 
 	{#if !osint.chainFrom || !osint.chainTo}
-		<p class="empty">{m.osintChainPick()}</p>
+		<p class="empty m-0 text-[0.78rem] text-muted">{m.osintChainPick()}</p>
 	{:else if !path}
-		<p class="empty">{m.osintChainNone()}</p>
+		<p class="empty m-0 text-[0.78rem] text-muted">{m.osintChainNone()}</p>
 	{:else if path.nodeIds.length === 1}
-		<p class="empty">{m.osintChainSame()}</p>
+		<p class="empty m-0 text-[0.78rem] text-muted">{m.osintChainSame()}</p>
 	{:else}
-		<div class="summary">
+		<div class="summary flex flex-wrap items-center gap-[0.35rem] text-xs font-bold text-muted">
 			<span>{m.osintChainHops({ count: path.steps.length })}</span>
 			<span>{m.osintChainMinConfidence({ percent: percent(path.confidence) })}</span>
 			{#if weakest}
-				<span class="grade" style:--tone={admiraltyColor(weakest)}>
+				<span
+					class="grade rounded-full bg-[color-mix(in_srgb,var(--tone)_18%,transparent)] px-[0.45rem] py-[0.05rem] font-extrabold text-[var(--tone)] tabular-nums"
+					style:--tone={admiraltyColor(weakest)}
+				>
 					{m.osintChainWeakest({ code: admiraltyCode(weakest) })}
 				</span>
 			{:else}
@@ -134,205 +150,59 @@
 			{/if}
 		</div>
 
-		<ol class="steps">
+		<ol class="steps grid gap-[0.15rem]">
 			{#each stops as { nodeId, entity, step }, index (nodeId)}
-				<li class="node">
-					<span class="index">{index + 1}</span>
-					<span class="label">{entity?.label ?? nodeId}</span>
-					<span class="type">{entity ? entityTypeLabel(entity.type) : '?'}</span>
+				<li
+					class="node flex min-w-0 items-center gap-[0.4rem] rounded-[0.65rem] border border-line bg-page-2 px-[0.45rem] py-[0.35rem]"
+				>
+					<span
+						class="index grid size-[1.15rem] flex-none place-items-center rounded-full bg-accent text-xs font-extrabold text-accent-ink"
+						>{index + 1}</span
+					>
+					<span class="node-label min-w-0 flex-1 truncate text-[0.78rem] font-bold text-strong"
+						>{entity?.label ?? nodeId}</span
+					>
+					<span class="type flex-none text-xs font-bold text-muted"
+						>{entity ? entityTypeLabel(entity.type) : '?'}</span
+					>
 					{#if entity?.admiralty}
-						<span class="grade" style:--tone={admiraltyColor(entity.admiralty)}>
+						<span
+							class="grade rounded-full bg-[color-mix(in_srgb,var(--tone)_18%,transparent)] px-[0.45rem] py-[0.05rem] text-xs font-extrabold text-[var(--tone)] tabular-nums"
+							style:--tone={admiraltyColor(entity.admiralty)}
+						>
 							{admiraltyCode(entity.admiralty)}
 						</span>
 					{/if}
-					<span class="meter" title={m.osintWeight()}>
+					<span
+						class="meter h-1 w-[2.2rem] flex-none overflow-hidden rounded-full bg-line"
+						title={m.osintWeight()}
+					>
 						<span
+							class="block h-full rounded-full bg-accent"
 							style:width={`${Math.round(admiraltyWeight(entity?.admiralty ?? { source: 'F', credibility: 6 }) * 100)}%`}
 						></span>
 					</span>
 				</li>
 				{#if step}
-					<li class="step">
+					<li class="step pl-[1.4rem] text-xs font-bold text-muted tabular-nums">
 						↓ {relationLabel(step.relation)} · {percent(step.confidence)}
 					</li>
 				{/if}
 			{/each}
 		</ol>
 
-		<div class="actions">
-			<button type="button" class="quiet" onclick={copy}><IconCopy /> {m.osintChainCopy()}</button>
-			<button type="button" class="quiet" onclick={seal} disabled={busy}
-				><IconSeal /> {m.osintChainSeal()}</button
+		<div class="actions flex flex-wrap gap-[0.35rem]">
+			<button
+				type="button"
+				class="quiet inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-[0.7rem] text-xs font-bold text-muted enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
+				onclick={copy}><IconCopy /> {m.osintChainCopy()}</button
+			>
+			<button
+				type="button"
+				class="quiet inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-[0.7rem] text-xs font-bold text-muted enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
+				onclick={seal}
+				disabled={busy}><IconSeal /> {m.osintChainSeal()}</button
 			>
 		</div>
 	{/if}
 </section>
-
-<style>
-	.chain {
-		grid-template-columns: minmax(0, 1fr);
-		display: grid;
-		gap: 0.6rem;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.8rem;
-		min-width: 0;
-	}
-	h2 {
-		margin: 0;
-		color: var(--strong);
-		font-size: 0.95rem;
-		font-weight: 800;
-	}
-	.hint {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.75rem;
-		line-height: 1.4;
-	}
-	.pickers {
-		display: flex;
-		gap: 0.3rem;
-		align-items: center;
-	}
-	select {
-		flex: 1;
-		min-width: 0;
-		min-height: 2.15rem;
-		border: 1px solid var(--line);
-		border-radius: 0.55rem;
-		background: var(--bg);
-		color: var(--ink);
-		padding: 0 0.4rem;
-		font-size: 0.78rem;
-	}
-	select:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.swap {
-		display: grid;
-		place-items: center;
-		width: 2.15rem;
-		height: 2.15rem;
-		flex-shrink: 0;
-		border: 1px solid var(--line);
-		border-radius: 0.55rem;
-		color: var(--muted);
-	}
-	.swap:hover {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-	.empty {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.78rem;
-	}
-	.summary {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.grade {
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--tone) 18%, transparent);
-		padding: 0.05rem 0.45rem;
-		color: var(--tone);
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-	}
-	.steps {
-		display: grid;
-		gap: 0.15rem;
-	}
-	.node {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 0.65rem;
-		background: var(--bg-2);
-		padding: 0.35rem 0.45rem;
-		min-width: 0;
-	}
-	.index {
-		display: grid;
-		place-items: center;
-		width: 1.15rem;
-		height: 1.15rem;
-		flex-shrink: 0;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--accent-ink);
-		font-size: 0.75rem;
-		font-weight: 800;
-	}
-	.label {
-		min-width: 0;
-		overflow: hidden;
-		flex: 1;
-		color: var(--strong);
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.type {
-		flex-shrink: 0;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.meter {
-		width: 2.2rem;
-		height: 0.25rem;
-		flex-shrink: 0;
-		border-radius: 999px;
-		background: var(--line);
-		overflow: hidden;
-	}
-	.meter span {
-		display: block;
-		height: 100%;
-		border-radius: 999px;
-		background: var(--accent);
-	}
-	.step {
-		padding-left: 1.4rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.7rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.quiet:hover:not(:disabled) {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-	.quiet:disabled {
-		opacity: 0.5;
-	}
-</style>

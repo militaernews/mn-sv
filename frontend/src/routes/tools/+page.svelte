@@ -269,13 +269,25 @@
 	{const label = $derived(saved ? m.toolsFavoriteRemove() : m.toolsFavoriteAdd())}
 	<button
 		type="button"
-		class={['star', view === 'list' && 'in-row', saved && 'is-saved']}
+		class={[
+			"absolute right-[0.7rem] z-10 grid size-9 place-items-center rounded-full border transition-[border-color,color,transform] duration-150 after:absolute after:-inset-[0.3rem] after:content-[''] hover:scale-[1.08] motion-reduce:transition-none",
+			view === 'list' ? 'top-1/2 [translate:0_-50%]' : 'top-[0.7rem]',
+			saved
+				? 'border-[color-mix(in_srgb,var(--star)_45%,var(--line))] bg-star-soft text-star'
+				: 'border-line bg-card text-muted hover:border-accent hover:text-accent'
+		]}
 		aria-label="{label}: {project.text[lang].name}"
 		aria-pressed={saved}
 		title={label}
 		onclick={() => favorites.toggle(project.id)}
 	>
-		<IconStar class="size-4" aria-hidden="true" />
+		<IconStar
+			class={[
+				'size-4',
+				saved && 'fill-current motion-safe:animate-[star-pop_300ms_cubic-bezier(0.2,1.2,0.4,1)]'
+			]}
+			aria-hidden="true"
+		/>
 	</button>
 {/snippet}
 
@@ -284,7 +296,10 @@
 
 	<PageShell>
 		<PageHeader title={m.toolsTitle()} lead={m.toolsLead()}>
-			<div class="controls" {@attach revealing({ y: 12, delay: 100 })}>
+			<div
+				class="mt-6 flex flex-wrap items-center gap-2"
+				{@attach revealing({ y: 12, delay: 100 })}
+			>
 				<SearchField
 					bind:value={q}
 					class="min-w-0 grow basis-full sm:basis-72"
@@ -293,21 +308,40 @@
 					enterkeyhint="go"
 					onkeydown={onSearchKeydown}
 				/>
-				<button type="button" class="control" onclick={surprise} disabled={spinning}>
-					<IconShuffle class={['size-4', spinning && 'is-turning']} aria-hidden="true" />
+				<button
+					type="button"
+					class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
+					onclick={surprise}
+					disabled={spinning}
+				>
+					<IconShuffle
+						class={['size-4', spinning && 'motion-safe:animate-[turning_600ms_linear_infinite]']}
+						aria-hidden="true"
+					/>
 					{m.toolsRandom()}
 				</button>
-				<label class="control">
-					<span class="text-[var(--muted)]">{m.toolsSort()}</span>
-					<select bind:value={sort} disabled={typed}>
+				<label
+					class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
+				>
+					<span class="text-muted max-[40rem]:hidden">{m.toolsSort()}</span>
+					<select
+						bind:value={sort}
+						disabled={typed}
+						class="cursor-pointer self-stretch bg-card font-bold text-strong outline-none focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:opacity-55"
+					>
 						<option value="featured">{m.toolsSortFeatured()}</option>
 						<option value="az">{m.toolsSortAz()}</option>
 						<option value="recent">{m.toolsSortRecent()}</option>
 					</select>
 				</label>
-				<div class="views" role="group" aria-label={m.toolsView()}>
+				<div
+					class="inline-flex rounded-[0.9rem] border border-line bg-card px-[0.2rem]"
+					role="group"
+					aria-label={m.toolsView()}
+				>
 					<button
 						type="button"
+						class="grid size-11 place-items-center rounded-[0.7rem] text-muted transition-colors duration-150 hover:text-strong aria-pressed:bg-accent-soft aria-pressed:text-accent motion-reduce:transition-none"
 						aria-pressed={view === 'cards'}
 						aria-label={m.toolsViewCards()}
 						title={m.toolsViewCards()}
@@ -317,6 +351,7 @@
 					</button>
 					<button
 						type="button"
+						class="grid size-11 place-items-center rounded-[0.7rem] text-muted transition-colors duration-150 hover:text-strong aria-pressed:bg-accent-soft aria-pressed:text-accent motion-reduce:transition-none"
 						aria-pressed={view === 'list'}
 						aria-label={m.toolsViewList()}
 						title={m.toolsViewList()}
@@ -345,8 +380,18 @@
 			{/if}
 		</PageHeader>
 
-		<div class="sentinel" bind:this={sentinel} aria-hidden="true"></div>
-		<div class={['toolbar', stuck && 'is-stuck']}>
+		<div
+			class="h-px scroll-mt-[calc(var(--site-header)_-_1px)]"
+			bind:this={sentinel}
+			aria-hidden="true"
+		></div>
+		<div
+			class={[
+				'sticky top-[var(--site-header)] z-30 mx-[calc(-1_*_var(--page-gutter))] mb-4 flex items-center gap-3 border-b border-transparent px-[var(--page-gutter)] py-[0.6rem] transition-[border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none',
+				stuck &&
+					'border-b-line bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] shadow-[0_10px_24px_-12px_color-mix(in_srgb,var(--bg)_70%,transparent)] backdrop-blur-[14px]'
+			]}
+		>
 			<div class="min-w-0 flex-1">
 				<FilterChips
 					bind:value={filter}
@@ -356,16 +401,20 @@
 				/>
 			</div>
 			{#if typed || filter !== 'all'}
-				<div class="toolbar-more" in:fade={{ duration: calm() ? 0 : 140 }}>
+				<div class="hidden flex-none gap-1 sm:flex" in:fade={{ duration: calm() ? 0 : 140 }}>
 					{#if filter === 'favorites' && counts.favorites > 0}
-						<button type="button" class="quiet" onclick={clearFavorites}>
+						<button
+							type="button"
+							class="inline-flex min-h-11 items-center gap-[0.4rem] rounded-xl px-3 text-[0.85rem] font-semibold text-muted hover:bg-accent-soft hover:text-accent"
+							onclick={clearFavorites}
+						>
 							<IconX class="size-4" aria-hidden="true" />
 							{m.toolsFavoritesClear()}
 						</button>
 					{/if}
 					<button
 						type="button"
-						class="quiet"
+						class="inline-flex min-h-11 items-center gap-[0.4rem] rounded-xl px-3 text-[0.85rem] font-semibold text-muted hover:bg-accent-soft hover:text-accent"
 						onclick={() => copyText(location.href, m.docsLinkCopied(), m.toastCopyFailed())}
 					>
 						<IconLink class="size-4" aria-hidden="true" />
@@ -383,10 +432,10 @@
 			>
 				{#if group.id !== 'hits'}
 					<div class="mb-4" {@attach revealing({ y: 14 })}>
-						<h2 class="text-xl font-extrabold tracking-tight text-[var(--strong)] sm:text-2xl">
+						<h2 class="text-xl font-extrabold tracking-tight text-strong sm:text-2xl">
 							{titles[group.id]()}
 						</h2>
-						<p class="mt-1 text-sm text-[var(--muted)]">{texts[group.id]()}</p>
+						<p class="mt-1 text-sm text-muted">{texts[group.id]()}</p>
 					</div>
 				{/if}
 				<ul
@@ -397,7 +446,10 @@
 				>
 					{#each group.projects as project, i (project.id)}
 						<li
-							class="relative"
+							class={[
+								'relative',
+								view === 'list' ? '[&_.row]:pr-[3.75rem]' : '[&_.card-arrow]:invisible'
+							]}
 							animate:flip={glide()}
 							{@attach revealing({ y: 20, delay: Math.min(i * 60, 240) })}
 						>
@@ -424,7 +476,7 @@
 					{#if typed}
 						<button
 							type="button"
-							class="control"
+							class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
 							onclick={() =>
 								window.dispatchEvent(new CustomEvent('open-command-palette', { detail: q.trim() }))}
 						>
@@ -434,7 +486,7 @@
 					{/if}
 					<button
 						type="button"
-						class="control"
+						class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
 						onclick={() => {
 							q = '';
 							filter = 'all';
@@ -450,215 +502,17 @@
 {/key}
 
 <style>
-	.controls {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 1.5rem;
-	}
-	.control {
-		display: inline-flex;
-		min-height: 2.875rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding-inline: 0.9rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	.control:hover,
-	.control:focus-within {
-		border-color: var(--accent);
-	}
-	button.control:active {
-		transform: scale(0.97);
-	}
-	.control select {
-		align-self: stretch;
-		background: var(--card);
-		font-weight: 700;
-		color: var(--strong);
-		cursor: pointer;
-		outline: none;
-	}
-	.control select:focus-visible {
-		border-radius: 0.5rem;
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.control select:disabled {
-		opacity: 0.55;
-	}
-	.control :global(.is-turning) {
-		animation: turning 600ms linear infinite;
-	}
-	@keyframes turning {
+	@keyframes -global-turning {
 		to {
 			rotate: 360deg;
 		}
 	}
-	.views {
-		display: inline-flex;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding: 0 0.2rem;
-	}
-	.views button {
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 0.7rem;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.views button:hover {
-		color: var(--strong);
-	}
-	.views button[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	/* On phones the search takes the first line and the rest shares the second. */
-	@media (width < 40rem) {
-		.control {
-			flex: 1 1 auto;
-			justify-content: center;
-			padding-inline: 0.7rem;
-		}
-		label.control > span {
-			display: none;
-		}
-	}
-	.sentinel {
-		height: 1px;
-		scroll-margin-top: calc(var(--site-header) - 1px);
-	}
-	.toolbar {
-		position: sticky;
-		top: var(--site-header);
-		z-index: 30;
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		margin: 0 calc(-1 * var(--page-gutter)) 1rem;
-		padding: 0.6rem var(--page-gutter);
-		border-bottom: 1px solid transparent;
-		transition:
-			border-color 200ms ease,
-			background-color 200ms ease,
-			box-shadow 200ms ease;
-	}
-	.toolbar.is-stuck {
-		border-bottom-color: var(--line);
-		background: color-mix(in srgb, var(--bg) 82%, transparent);
-		backdrop-filter: blur(14px);
-		box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--bg) 70%, transparent);
-	}
-	.toolbar-more {
-		display: none;
-		flex: none;
-		gap: 0.25rem;
-	}
-	.quiet {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		border-radius: 0.75rem;
-		padding-inline: 0.75rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.quiet:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	@media (width >= 40rem) {
-		.toolbar-more {
-			display: flex;
-		}
-	}
-	.star {
-		position: absolute;
-		top: 0.7rem;
-		right: 0.7rem;
-		z-index: 10;
-		display: grid;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		color: var(--muted);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	.star::after {
-		content: '';
-		position: absolute;
-		inset: -0.3rem;
-	}
-	.star.in-row {
-		top: 50%;
-		translate: 0 -50%;
-	}
-	li:has(> .in-row) :global(.row) {
-		padding-right: 3.75rem;
-	}
-	/* The star sits where the tile has its arrow. */
-	li:has(> .star:not(.in-row)) :global(.card-arrow) {
-		visibility: hidden;
-	}
-	.star:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-		transform: scale(1.08);
-	}
-	.star.is-saved {
-		border-color: color-mix(in srgb, var(--star) 45%, var(--line));
-		background: var(--star-soft);
-		color: var(--star);
-	}
-	.star.is-saved :global(svg) {
-		fill: currentColor;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.star.is-saved :global(svg) {
-			animation: star-pop 300ms cubic-bezier(0.2, 1.2, 0.4, 1);
-		}
-	}
-	@keyframes star-pop {
+	@keyframes -global-star-pop {
 		0% {
 			transform: scale(0.6) rotate(-30deg);
 		}
 		60% {
 			transform: scale(1.3);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.control,
-		.star,
-		.toolbar {
-			transition: none;
-		}
-		.control :global(.is-turning) {
-			animation: none;
 		}
 	}
 </style>

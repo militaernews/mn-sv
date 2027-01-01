@@ -160,7 +160,7 @@
 			{#snippet end(row)}
 				{#if isCountryCode(String(row.id))}
 					<a
-						class="brief"
+						class="grid size-11 flex-none place-items-center rounded-full text-muted transition-[background-color,color] duration-150 hover:bg-accent-soft hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
 						href="/intel/{row.id}"
 						aria-label={m.statsCountryBrief({ country: row.label })}
 						title={m.statsCountryBrief({ country: row.label })}
@@ -170,45 +170,19 @@
 				{/if}
 			{/snippet}
 		</Bars>
-		<p class="note">{m.statsWhereHow()}</p>
+		<p class="mt-[0.8rem] text-[0.8rem] leading-normal text-muted">{m.statsWhereHow()}</p>
 	{:else if view === 'languages'}
 		<Bars rows={languages} first={8} />
 	{:else}
 		<Bars rows={kinds} first={12} />
 		{#if overview.sources.official}
-			<a class="mn-pill is-small mt-3" href="/newsmix?official=1">
+			<a
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-3"
+				href="/newsmix?official=1"
+			>
 				<IconVerified class="size-4" aria-hidden="true" />
 				{m.statsOfficialLink({ count: n(overview.sources.official) })}
 			</a>
 		{/if}
 	{/if}
 </Panel>
-
-<style>
-	.brief {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.brief:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.brief:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.note {
-		margin-top: 0.8rem;
-		font-size: 0.8rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-</style>

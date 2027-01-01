@@ -43,16 +43,21 @@
 		{/snippet}
 	</Field>
 	{#if complete}
-		<p class="opens">
+		<p class="opens mt-[0.35rem] text-[0.85rem] text-muted [overflow-wrap:anywhere]">
 			{m.litfassOpens()}
-			<a href={draft.url} target="_blank" rel="noopener noreferrer">
+			<a
+				href={draft.url}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="relative inline-flex items-center gap-[0.15rem] font-bold text-accent hover:underline after:absolute after:inset-[-0.8rem_-0.35rem] after:content-['']"
+			>
 				{shortLink(draft.url)}<IconArrowUpRight class="size-3.5" aria-hidden="true" />
 			</a>
 		</p>
 	{/if}
 </div>
 
-<div class="emoji">
+<div class="emoji grid gap-3">
 	<Field
 		id={fieldId('emoji')}
 		label={m.litfassEmoji()}
@@ -64,11 +69,16 @@
 			<input {...attributes} name="emoji" maxlength="24" bind:value={draft.emoji} />
 		{/snippet}
 	</Field>
-	<div class="picks" role="group" aria-label={m.litfassEmojiPick()}>
+	<div
+		class="picks grid gap-[0.35rem] [grid-template-columns:repeat(auto-fill,minmax(2.75rem,1fr))]"
+		role="group"
+		aria-label={m.litfassEmojiPick()}
+	>
 		{#each EMOJI as emoji (emoji)}
 			<button
 				type="button"
 				aria-pressed={draft.emoji === emoji}
+				class="min-h-11 rounded-xl border border-line text-[1.25rem] leading-none transition-[border-color,transform,scale] duration-150 ease-[ease] hover:border-accent motion-safe:active:scale-[0.94] aria-pressed:border-accent aria-pressed:bg-accent-soft motion-reduce:transition-none"
 				onclick={() => (draft.emoji = emoji)}>{emoji}</button
 			>
 		{/each}
@@ -76,11 +86,21 @@
 </div>
 
 <details bind:open={more}>
-	<summary>
+	<summary
+		class="flex min-h-11 cursor-pointer items-center justify-between gap-3 border-t border-line pt-2 text-[0.9rem] font-bold text-strong list-none [&::-webkit-details-marker]:hidden"
+	>
 		{m.litfassExtras()}
-		<IconChevronDown class="size-4" aria-hidden="true" />
+		<IconChevronDown
+			class={[
+				'size-4 flex-none transition-transform duration-[180ms] ease-[ease] motion-reduce:transition-none',
+				more && 'rotate-180'
+			]}
+			aria-hidden="true"
+		/>
 	</summary>
-	<div class="extras">
+	<div
+		class="extras grid gap-4 pt-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))]"
+	>
 		<Field
 			id={fieldId('video')}
 			label={m.litfassVideoField()}
@@ -121,96 +141,3 @@
 		</Field>
 	</div>
 </details>
-
-<style>
-	.opens {
-		margin-top: 0.35rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-		overflow-wrap: anywhere;
-	}
-	.opens a {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.15rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.opens a::after {
-		content: '';
-		position: absolute;
-		inset: -0.8rem -0.35rem;
-	}
-	.opens a:hover {
-		text-decoration: underline;
-	}
-	.emoji {
-		display: grid;
-		gap: 0.75rem;
-	}
-	.picks {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
-		gap: 0.35rem;
-	}
-	.picks button {
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		font-size: 1.25rem;
-		line-height: 1;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.picks button:hover {
-		border-color: var(--accent);
-	}
-	.picks button:active {
-		transform: scale(0.94);
-	}
-	.picks button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	summary {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.5rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-		list-style: none;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary :global(svg) {
-		flex: none;
-		transition: transform 180ms ease;
-	}
-	details[open] summary :global(svg) {
-		transform: rotate(180deg);
-	}
-	.extras {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-		gap: 1rem;
-		padding-top: 0.75rem;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.picks button,
-		summary :global(svg) {
-			transition: none;
-		}
-		.picks button:active {
-			transform: none;
-		}
-	}
-</style>

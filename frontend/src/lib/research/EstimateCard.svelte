@@ -69,39 +69,62 @@
 	}
 </script>
 
-<form class="estimate" onsubmit={submit} aria-labelledby="research-estimate">
+<form
+	class="rounded-[1.25rem] border border-line bg-card p-5"
+	onsubmit={submit}
+	aria-labelledby="research-estimate"
+>
 	<div class="flex items-baseline justify-between gap-4">
-		<h2 id="research-estimate" class="text-lg font-extrabold tracking-tight text-[var(--strong)]">
+		<h2 id="research-estimate" class="text-lg font-extrabold tracking-tight text-strong">
 			{m.researchEstimate()}
 		</h2>
-		<span class="shrink-0 text-xs font-semibold text-[var(--muted)] tabular-nums">
+		<span class="shrink-0 text-xs font-semibold text-muted tabular-nums">
 			{m.researchPosition({ n: index + 1, total: ESTIMATES.length })}
 		</span>
 	</div>
-	<p class="mt-1 text-sm leading-relaxed text-[var(--muted)]">{m.researchEstimateNote()}</p>
+	<p class="mt-1 text-sm leading-relaxed text-muted">{m.researchEstimateNote()}</p>
 
 	{#key question.id}
-		<div class="asked">
-			<label for="research-guess">{ASK[question.id]()}</label>
+		<div class="motion-safe:animate-[rise_200ms_ease-out]">
+			<label
+				for="research-guess"
+				class="mt-3 block min-h-[4lh] text-base leading-[1.5] text-ink text-pretty"
+				>{ASK[question.id]()}</label
+			>
 
-			<p class="amount">
+			<p
+				class="mt-3 text-[2.5rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-strong tabular-nums"
+			>
 				{#key answered}
-					<output for="research-guess">{amount(answered ? question.value : guess)}</output>
+					<output
+						for="research-guess"
+						class="inline-block motion-safe:animate-[rise_200ms_ease-out]"
+						>{amount(answered ? question.value : guess)}</output
+					>
 				{/key}
 			</p>
 
 			{#if answered}
-				<div class="line" aria-hidden="true">
+				<div
+					class="relative h-11 before:absolute before:inset-x-0 before:top-[calc(50%_-_1px)] before:h-0.5 before:rounded-[2px] before:bg-[color-mix(in_srgb,var(--muted)_45%,var(--card))] before:content-['']"
+					aria-hidden="true"
+				>
 					{#if moved}
 						<span
-							class="gap"
+							class="absolute top-[calc(50%_-_0.2rem)] h-[0.4rem] bg-[color-mix(in_srgb,var(--accent)_32%,var(--card))] motion-safe:animate-[stretch_250ms_ease-out]"
 							style:left={at(Math.min(guess, question.value))}
 							style:width={at(Math.abs(guess - question.value))}
 							style:transform-origin={guess > question.value ? '100% 50%' : '0 50%'}
 						></span>
-						<span class="mark is-guess" style:left={at(guess)}></span>
+						<span
+							class="absolute top-[calc(50%_-_0.5rem)] -ml-2 size-4 rounded-full border-[3px] border-solid border-strong bg-card shadow-[0_0_0_2px_var(--card)]"
+							style:left={at(guess)}
+						></span>
 					{/if}
-					<span class="mark" style:left={at(question.value)}></span>
+					<span
+						class="absolute top-[calc(50%_-_0.5rem)] -ml-2 size-4 rounded-full bg-accent shadow-[0_0_0_2px_var(--card)]"
+						style:left={at(question.value)}
+					></span>
 				</div>
 			{:else}
 				<Slider
@@ -112,179 +135,62 @@
 					valuetext={amount(guess)}
 				/>
 			{/if}
-			<p class="ends" aria-hidden="true">
+			<p class="flex justify-between text-xs text-muted tabular-nums" aria-hidden="true">
 				<span>{amount(0)}</span><span>{amount(question.max)}</span>
 			</p>
 		</div>
 	{/key}
 
 	<div class="mt-3 flex flex-wrap items-center gap-2">
-		<button type="submit" class="go">
+		<button
+			type="submit"
+			class="inline-flex min-h-11 items-center gap-[0.4rem] rounded-full bg-accent px-[1.15rem] text-sm font-bold text-accent-ink transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none"
+		>
 			{answered ? m.researchEstimateNext() : m.researchEstimateShow()}
 		</button>
 		{#if answered && source}
-			<a class="read" href={findingHref(source)}>
+			<a
+				class="inline-flex min-h-11 items-center gap-[0.4rem] rounded-full px-[1.15rem] text-sm font-bold text-accent hover:underline"
+				href={findingHref(source)}
+			>
 				{m.researchEstimateRead()}
 				<IconArrowRight class="size-4" aria-hidden="true" />
 			</a>
 		{/if}
 	</div>
 
-	<div class="answer" role="status">
+	<div class="text-sm leading-[1.5] text-ink" role="status">
 		{#if answered}
-			<p class="keys">
-				<span><i class="mark"></i>{m.researchEstimateMeasured()}: {amount(question.value)}</span>
+			<p
+				class="mt-[0.9rem] flex flex-wrap gap-x-[1.1rem] gap-y-1 font-bold text-strong tabular-nums motion-safe:animate-[rise_200ms_ease-out]"
+			>
+				<span class="inline-flex items-center gap-[0.45rem]"
+					><i class="size-3 rounded-full bg-accent shadow-[0_0_0_2px_var(--card)]"
+					></i>{m.researchEstimateMeasured()}: {amount(question.value)}</span
+				>
 				{#if moved}
-					<span><i class="mark is-guess"></i>{m.researchEstimateYours()}: {amount(guess)}</span>
+					<span class="inline-flex items-center gap-[0.45rem]"
+						><i
+							class="size-3 rounded-full border-[3px] border-solid border-strong bg-card shadow-[0_0_0_2px_var(--card)]"
+						></i>{m.researchEstimateYours()}: {amount(guess)}</span
+					>
 				{/if}
 			</p>
-			{#if verdict}<p class="mt-1">{verdict}</p>{/if}
+			{#if verdict}<p class="mt-1 motion-safe:animate-[rise_200ms_ease-out]">{verdict}</p>{/if}
 		{/if}
 	</div>
 </form>
 
 <style>
-	.estimate {
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.25rem;
-	}
-	label {
-		display: block;
-		margin-top: 0.75rem;
-		/* The slider stays in place from question to question. */
-		min-height: 4lh;
-		font-size: 1rem;
-		line-height: 1.5;
-		color: var(--ink);
-		text-wrap: pretty;
-	}
-	.amount {
-		margin-top: 0.75rem;
-		font-size: 2.5rem;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		line-height: 1.1;
-		color: var(--strong);
-		font-variant-numeric: tabular-nums;
-	}
-	output {
-		display: inline-block;
-	}
-	.line {
-		position: relative;
-		height: 2.75rem;
-	}
-	.line::before {
-		content: '';
-		position: absolute;
-		inset: calc(50% - 1px) 0 auto;
-		height: 2px;
-		border-radius: 2px;
-		background: color-mix(in srgb, var(--muted) 45%, var(--card));
-	}
-	.gap {
-		position: absolute;
-		top: calc(50% - 0.2rem);
-		height: 0.4rem;
-		background: color-mix(in srgb, var(--accent) 32%, var(--card));
-	}
-	.mark {
-		width: 1rem;
-		height: 1rem;
-		border-radius: 50%;
-		background: var(--accent);
-		box-shadow: 0 0 0 2px var(--card);
-	}
-	.mark.is-guess {
-		border: 3px solid var(--strong);
-		background: var(--card);
-	}
-	.line .mark {
-		position: absolute;
-		top: calc(50% - 0.5rem);
-		margin-left: -0.5rem;
-	}
-	.ends {
-		display: flex;
-		justify-content: space-between;
-		font-size: 0.75rem;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.answer {
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--ink);
-	}
-	.keys {
-		margin-top: 0.9rem;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.1rem;
-		font-weight: 700;
-		color: var(--strong);
-		font-variant-numeric: tabular-nums;
-	}
-	.keys span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-	.keys .mark {
-		width: 0.75rem;
-		height: 0.75rem;
-	}
-	.go,
-	.read {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		border-radius: 999px;
-		padding-inline: 1.15rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-	}
-	.go {
-		background: var(--accent);
-		color: var(--accent-ink);
-		transition: transform 150ms ease;
-	}
-	.go:active {
-		transform: scale(0.97);
-	}
-	.read {
-		color: var(--accent);
-	}
-	.read:hover {
-		text-decoration: underline;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.asked,
-		.answer > p,
-		output {
-			animation: rise 200ms ease-out;
-		}
-		.gap {
-			animation: stretch 250ms ease-out;
-		}
-	}
-	@keyframes rise {
+	@keyframes -global-rise {
 		from {
 			opacity: 0;
 			transform: translateY(6px);
 		}
 	}
-	@keyframes stretch {
+	@keyframes -global-stretch {
 		from {
 			transform: scaleX(0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.go {
-			transition: none;
 		}
 	}
 </style>

@@ -52,20 +52,32 @@
 			language: m.settingsLanguage()
 		};
 	});
+
+	const groupTitle =
+		'm-0 mb-[0.65rem] text-[0.68rem] font-extrabold tracking-[0.11em] text-strong uppercase';
+	const linkTone =
+		'inline-flex min-h-7 items-center text-inherit no-underline transition-[color,text-decoration-color] duration-150 hover:text-accent hover:underline hover:underline-offset-[3px] motion-reduce:transition-none [@media(any-pointer:coarse)]:min-h-11';
 </script>
 
-<footer class="site-footer">
-	<div class="site-footer-inner">
+<footer
+	class="site-footer mt-[clamp(2.5rem,5vw,4rem)] border-t border-line bg-[color-mix(in_srgb,var(--bg-2)_45%,transparent)] text-sm text-muted"
+>
+	<div
+		class="mx-auto w-full max-w-page px-[var(--page-gutter)] pt-7 pb-[calc(max(1.75rem,env(safe-area-inset-bottom))_+_var(--dock-height,0px))]"
+	>
 		<div class="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-[1.25fr_1.4fr_1fr] sm:gap-10">
 			<div class="col-span-2 sm:col-span-1">
-				<a href="/" class="brand flex items-center gap-2.5 font-extrabold">
+				<a
+					href="/"
+					class="flex items-center gap-2.5 font-extrabold text-strong no-underline transition-[color,text-decoration-color] duration-150 motion-reduce:transition-none [@media(any-pointer:coarse)]:min-h-11"
+				>
 					<img
 						src="/img/channels/MilitaerNews.webp"
 						alt=""
 						width="28"
 						height="28"
 						loading="lazy"
-						class="size-7 rounded-full ring-2 ring-[var(--accent)]/30"
+						class="size-7 rounded-full ring-2 ring-accent/30"
 					/>
 					MilitärNews
 				</a>
@@ -74,7 +86,7 @@
 					href={CONTACT}
 					target="_blank"
 					rel="noopener"
-					class="contact mt-3 inline-flex w-fit items-center gap-2 rounded-full border border-[var(--line)] px-3 py-1.5 font-semibold"
+					class="contact mt-3 inline-flex w-fit items-center gap-2 rounded-full border border-line px-3 py-1.5 font-semibold text-ink no-underline transition-[color,border-color,text-decoration-color] duration-150 hover:border-accent hover:text-accent motion-reduce:transition-none [@media(any-pointer:coarse)]:min-h-11"
 				>
 					<IconSend class="size-3.5" aria-hidden="true" />
 					{text.contact}
@@ -83,24 +95,40 @@
 
 			{#each groups as group (group.id)}
 				<nav aria-label={group.title}>
-					<p class="group-title">{group.title}</p>
-					<ul class="group-links">
+					<p class={groupTitle}>{group.title}</p>
+					<ul
+						class="m-0 grid list-none gap-[0.45rem] p-0 [@media(any-pointer:coarse)]:gap-[0.15rem]"
+					>
 						{#each group.links as link (link.href)}
-							<li><a href={link.href}>{link.label}</a></li>
+							<li><a href={link.href} class={linkTone}>{link.label}</a></li>
 						{/each}
 					</ul>
 				</nav>
 			{/each}
 		</div>
 
-		<div class="footer-bottom">
-			<div class="languages" role="group" aria-label={text.language}>
-				<span class="language-title" aria-hidden="true">{text.language}</span>
+		<div
+			class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4"
+		>
+			<div
+				class="flex min-w-0 flex-wrap items-center gap-[0.35rem]"
+				role="group"
+				aria-label={text.language}
+			>
+				<span
+					class="mr-[0.15rem] text-[0.68rem] font-extrabold tracking-[0.11em] text-strong uppercase"
+					aria-hidden="true">{text.language}</span
+				>
 				{#each locales as locale (locale)}
 					{const active = $derived(localeState.value === locale)}
 					<button
 						type="button"
-						class="language"
+						class={[
+							'btn h-auto min-h-11 flex-none rounded-full border px-[0.75rem] text-[0.8rem] font-bold leading-[1.2] whitespace-nowrap shadow-none transition-colors motion-reduce:transition-none',
+							active
+								? 'border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] bg-accent-soft text-accent hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] hover:bg-accent-soft hover:text-accent'
+								: 'border-transparent bg-transparent text-muted hover:border-line hover:bg-transparent hover:text-strong'
+						]}
 						lang={locale}
 						aria-pressed={active}
 						onclick={() => {
@@ -114,120 +142,3 @@
 		</div>
 	</div>
 </footer>
-
-<style>
-	footer a {
-		color: inherit;
-		text-decoration: none;
-		transition:
-			color 150ms ease,
-			text-decoration-color 150ms ease;
-	}
-	footer .group-title {
-		margin: 0 0 0.65rem;
-		font-size: 0.68rem;
-		font-weight: 800;
-		letter-spacing: 0.11em;
-		text-transform: uppercase;
-		color: var(--strong);
-	}
-	footer .group-links {
-		display: grid;
-		gap: 0.45rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	footer .group-links a {
-		display: inline-flex;
-		min-height: 1.75rem;
-		align-items: center;
-	}
-	@media (any-pointer: coarse) {
-		footer .brand {
-			min-height: 2.75rem;
-		}
-		footer .group-links {
-			gap: 0.15rem;
-		}
-		footer .group-links a {
-			min-height: 2.75rem;
-		}
-		footer .contact {
-			min-height: 2.75rem;
-		}
-	}
-	footer .group-links a:hover {
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.footer-bottom {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		margin-top: 1.5rem;
-		border-top: 1px solid var(--line);
-		padding-top: 1rem;
-	}
-	.languages {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem;
-		min-width: 0;
-	}
-	.language-title {
-		margin-right: 0.15rem;
-		font-size: 0.68rem;
-		font-weight: 800;
-		letter-spacing: 0.11em;
-		text-transform: uppercase;
-		color: var(--strong);
-	}
-	.language {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		border: 1px solid transparent;
-		border-radius: 999px;
-		padding-inline: 0.75rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		line-height: 1.2;
-		white-space: nowrap;
-		color: var(--muted);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.language:hover {
-		border-color: var(--line);
-		color: var(--strong);
-	}
-	.language[aria-pressed='true'] {
-		border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	footer .brand {
-		color: var(--strong);
-	}
-	footer .contact {
-		color: var(--ink);
-	}
-	footer .contact:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		footer .language {
-			transition: none;
-		}
-	}
-</style>

@@ -89,10 +89,12 @@
 		const step = 30 * (360 / (512 * 2 ** stage.camera.zoom));
 		stage.add({ ...moved(item, step, -step * 0.6), id: itemId() });
 	}
+	const action =
+		'inline-flex min-h-10 items-center justify-center gap-[0.4rem] rounded-[0.7rem] bg-accent-soft text-[0.8rem] font-bold transition-colors duration-150 hover:bg-page-2';
 </script>
 
-<div class="editor">
-	<div class="field">
+<div class="editor grid gap-[0.6rem] px-[0.65rem] pt-[0.3rem] pb-[0.75rem]">
+	<div class="field relative">
 		<input
 			class="input w-full"
 			maxlength="120"
@@ -102,7 +104,12 @@
 			oninput={(event) => change({ name: event.currentTarget.value }, 'name')}
 		/>
 		{#if !item.name && single}
-			<button type="button" class="inside" disabled={naming} onclick={nameIt}>
+			<button
+				type="button"
+				class="inside absolute top-[3px] right-[3px] bottom-[3px] inline-flex items-center gap-[0.35rem] rounded-[0.5rem] bg-accent-soft px-[0.65rem] text-[0.78rem] font-bold text-strong"
+				disabled={naming}
+				onclick={nameIt}
+			>
 				{#if naming}<span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
 				{:else}<IconTag aria-hidden="true" />{/if}
 				{m.geoNameIt()}
@@ -110,7 +117,7 @@
 		{/if}
 	</div>
 	<textarea
-		class="textarea w-full"
+		class="textarea min-h-[3.2rem] w-full [field-sizing:content]"
 		rows="2"
 		maxlength="400"
 		value={item.note}
@@ -119,10 +126,20 @@
 		oninput={(event) => change({ note: event.currentTarget.value }, 'note')}></textarea>
 
 	{#if item.kind === 'point'}
-		<div class="symbols" role="group" aria-label={m.geoSymbol()}>
+		<div
+			class="symbols grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-[3px] rounded-[0.8rem] bg-[#1b2f4d] p-1"
+			role="group"
+			aria-label={m.geoSymbol()}
+		>
 			{#each SYMBOLS as symbol (symbol)}
 				<button
 					type="button"
+					class={[
+						'grid h-10 place-items-center rounded-[0.6rem] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#8fc7ff]',
+						item.symbol === symbol
+							? 'bg-[rgb(255_255_255/0.18)] outline-2 outline-white outline-offset-[-2px]'
+							: 'hover:bg-[rgb(255_255_255/0.12)]'
+					]}
 					aria-pressed={item.symbol === symbol}
 					aria-label={NAMES[symbol]()}
 					title={NAMES[symbol]()}
@@ -144,10 +161,18 @@
 		</div>
 	{/if}
 
-	<div class="colours" role="group" aria-label={m.geoColour()}>
+	<div
+		class="colours grid grid-cols-10 gap-[0.35rem] [@media(pointer:coarse)]:grid-cols-[repeat(5,2.75rem)] [@media(pointer:coarse)]:justify-between"
+		role="group"
+		aria-label={m.geoColour()}
+	>
 		{#each COLOURS as colour (colour)}
 			<button
 				type="button"
+				class={[
+					'aspect-square w-full max-w-11 rounded-full border border-[rgb(10_22_40/0.35)] transition-transform duration-150 hover:scale-110 [background:var(--colour)]',
+					item.colour === colour && 'outline-[2.5px] outline-strong outline-offset-2'
+				]}
 				style:--colour={colour}
 				aria-pressed={item.colour === colour}
 				aria-label={colour}
@@ -155,11 +180,16 @@
 			></button>
 		{/each}
 		<label
-			class={['own', !COLOURS.some((colour) => colour === item.colour) && 'on']}
+			class={[
+				'own aspect-square w-full max-w-11 cursor-pointer overflow-hidden rounded-full border border-[rgb(10_22_40/0.35)] transition-transform duration-150 focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-2 [background:conic-gradient(#ff5f5f,#ffd35f,#6fe07f,#5fd6ff,#8f7bff,#ff6fd0,#ff5f5f)]',
+				!COLOURS.some((colour) => colour === item.colour) &&
+					'on outline-[2.5px] outline-strong outline-offset-2'
+			]}
 			title={m.geoOwnColour()}
 		>
 			<span class="sr-only">{m.geoOwnColour()}</span>
 			<input
+				class="h-full w-full cursor-pointer opacity-0"
 				type="color"
 				value={item.colour}
 				oninput={(event) => change({ colour: event.currentTarget.value }, 'colour')}
@@ -168,11 +198,11 @@
 	</div>
 
 	{#if item.kind === 'circle'}
-		<label class="row">
-			<span>{m.geoRadius()}</span>
-			<span class="unit">
+		<label class="row flex min-h-9 items-center justify-between gap-3 text-[0.84rem]">
+			<span class="text-muted">{m.geoRadius()}</span>
+			<span class="unit inline-flex items-center gap-[0.4rem]">
 				<input
-					class="input input-sm"
+					class="input input-sm w-[6.5rem] text-right"
 					type="number"
 					min="0.001"
 					step="any"
@@ -186,29 +216,31 @@
 			</span>
 		</label>
 	{:else if item.kind !== 'point'}
-		<p class="row">
-			<span>{item.kind === 'area' ? m.geoArea() : m.geoLength()}</span><b
+		<p class="row flex min-h-9 items-center justify-between gap-3 text-[0.84rem]">
+			<span class="text-muted">{item.kind === 'area' ? m.geoArea() : m.geoLength()}</span><b
 				>{sizeText(item, localeState.value)}</b
 			>
 		</p>
 	{/if}
 	{#if single}
-		<label class="row">
-			<span>{m.geoPlace()}</span>
+		<label class="row flex min-h-9 items-center justify-between gap-3 text-[0.84rem]">
+			<span class="text-muted">{m.geoPlace()}</span>
 			<input
-				class={['input input-sm place', wrong && 'input-error']}
+				class={['input input-sm place w-[13rem] tabular-nums', wrong && 'input-error']}
 				value={formatPoint(place.lat, place.lng, stage.format)}
 				aria-invalid={wrong}
 				spellcheck="false"
 				onchange={(event) => moveTo(event.currentTarget)}
 			/>
 		</label>
-		{#if wrong}<p class="error" role="alert">{m.geoPlaceWrong()}</p>{/if}
+		{#if wrong}<p class="error text-[0.78rem] text-[var(--color-error)]" role="alert">
+				{m.geoPlaceWrong()}
+			</p>{/if}
 	{/if}
 
-	<div class="switches">
+	<div class="switches flex flex-wrap gap-x-[1.2rem]">
 		{#if item.kind !== 'arrow'}
-			<label>
+			<label class="inline-flex min-h-10 cursor-pointer items-center gap-[0.55rem] text-[0.84rem]">
 				<input
 					type="checkbox"
 					class="toggle toggle-sm"
@@ -218,7 +250,7 @@
 			</label>
 		{/if}
 		{#if item.kind !== 'point'}
-			<label>
+			<label class="inline-flex min-h-10 cursor-pointer items-center gap-[0.55rem] text-[0.84rem]">
 				<input
 					type="checkbox"
 					class="toggle toggle-sm"
@@ -229,208 +261,35 @@
 		{/if}
 	</div>
 
-	<div class="actions">
-		<button type="button" onclick={() => stage.show([item])}>
+	<div class="actions grid grid-cols-2 gap-[0.4rem]">
+		<button type="button" class={[action, 'text-strong']} onclick={() => stage.show([item])}>
 			<IconCentre aria-hidden="true" />{m.geoCentre()}
 		</button>
-		<button type="button" onclick={duplicate}
+		<button type="button" class={[action, 'text-strong']} onclick={duplicate}
 			><IconCopy aria-hidden="true" />{m.geoDuplicate()}</button
 		>
-		<button type="button" onclick={() => change({ hidden: !item.hidden })}>
+		<button
+			type="button"
+			class={[action, 'text-strong']}
+			onclick={() => change({ hidden: !item.hidden })}
+		>
 			{#if item.hidden}<IconEye aria-hidden="true" />{m.geoReveal()}
 			{:else}<IconEyeOff aria-hidden="true" />{m.geoHide()}{/if}
 		</button>
-		<button type="button" class="danger" onclick={() => discard(item.id)}>
+		<button
+			type="button"
+			class={['danger', action, 'text-[var(--color-error)]']}
+			onclick={() => discard(item.id)}
+		>
 			<IconTrash aria-hidden="true" />{m.geoDelete()}
 		</button>
 	</div>
 
-	<details>
-		<summary>{m.geoElsewhere()}</summary>
+	<details class="group">
+		<summary
+			class="flex min-h-10 cursor-pointer items-center text-[0.84rem] font-bold before:mr-[0.6rem] before:h-[0.45rem] before:w-[0.45rem] before:rotate-[-45deg] before:border-r-2 before:border-b-2 before:border-solid before:border-current before:content-[''] before:transition-transform before:duration-150 group-open:before:rotate-45"
+			>{m.geoElsewhere()}</summary
+		>
 		<ElsewhereLinks view={{ ...place, zoom: Math.max(13, stage.camera.zoom) }} />
 	</details>
 </div>
-
-<style>
-	.editor {
-		display: grid;
-		gap: 0.6rem;
-		padding: 0.3rem 0.65rem 0.75rem;
-	}
-	.field {
-		position: relative;
-	}
-	.inside {
-		position: absolute;
-		inset: 3px 3px 3px auto;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		padding-inline: 0.65rem;
-		border-radius: 0.5rem;
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-size: 0.78rem;
-		font-weight: 700;
-	}
-	textarea {
-		min-height: 3.2rem;
-		field-sizing: content;
-	}
-	.symbols {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
-		gap: 3px;
-		padding: 4px;
-		border-radius: 0.8rem;
-		background: #1b2f4d;
-	}
-	.symbols button {
-		display: grid;
-		height: 2.5rem;
-		place-items: center;
-		border-radius: 0.6rem;
-		transition: background-color 150ms;
-	}
-	.symbols button:hover {
-		background: rgb(255 255 255 / 0.12);
-	}
-	.symbols button[aria-pressed='true'] {
-		background: rgb(255 255 255 / 0.18);
-		outline: 2px solid #ffffff;
-		outline-offset: -2px;
-	}
-	.symbols button:focus-visible {
-		outline: 2px solid #8fc7ff;
-	}
-	.colours {
-		display: grid;
-		grid-template-columns: repeat(10, minmax(0, 1fr));
-		gap: 0.35rem;
-	}
-	.colours button,
-	.own {
-		width: 100%;
-		max-width: 2.75rem;
-		aspect-ratio: 1;
-		border: 1px solid rgb(10 22 40 / 0.35);
-		border-radius: 999px;
-		background: var(--colour);
-		transition: transform 150ms;
-	}
-	.colours button:hover {
-		transform: scale(1.1);
-	}
-	.colours [aria-pressed='true'],
-	.own.on {
-		outline: 2.5px solid var(--strong);
-		outline-offset: 2px;
-	}
-	.own {
-		overflow: hidden;
-		background: conic-gradient(#ff5f5f, #ffd35f, #6fe07f, #5fd6ff, #8f7bff, #ff6fd0, #ff5f5f);
-		cursor: pointer;
-	}
-	.own:focus-within {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.own input {
-		width: 100%;
-		height: 100%;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.row {
-		display: flex;
-		min-height: 2.25rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		font-size: 0.84rem;
-	}
-	.row > span:first-child {
-		color: var(--muted);
-	}
-	.unit {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.unit input {
-		width: 6.5rem;
-		text-align: right;
-	}
-	.place {
-		width: 13rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.error {
-		color: var(--color-error);
-		font-size: 0.78rem;
-	}
-	.switches {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1.2rem;
-	}
-	.switches label {
-		display: inline-flex;
-		min-height: 2.5rem;
-		align-items: center;
-		gap: 0.55rem;
-		font-size: 0.84rem;
-		cursor: pointer;
-	}
-	.actions {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.4rem;
-	}
-	.actions button {
-		display: inline-flex;
-		min-height: 2.5rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		border-radius: 0.7rem;
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-size: 0.8rem;
-		font-weight: 700;
-		transition: background-color 150ms;
-	}
-	.actions button:hover {
-		background: var(--bg-2);
-	}
-	.actions .danger {
-		color: var(--color-error);
-	}
-	summary {
-		display: flex;
-		min-height: 2.5rem;
-		align-items: center;
-		font-size: 0.84rem;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	summary::before {
-		content: '';
-		width: 0.45rem;
-		height: 0.45rem;
-		margin-right: 0.6rem;
-		border: solid currentcolor;
-		border-width: 0 2px 2px 0;
-		transform: rotate(-45deg);
-		transition: transform 150ms;
-	}
-	details[open] summary::before {
-		transform: rotate(45deg);
-	}
-	@media (pointer: coarse) {
-		.colours {
-			grid-template-columns: repeat(5, 2.75rem);
-			justify-content: space-between;
-		}
-	}
-</style>

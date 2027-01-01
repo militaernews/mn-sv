@@ -64,14 +64,16 @@
 
 {#snippet marked(text: string)}
 	{#each highlightWords(text, q) as part, index (index)}
-		{#if part.hit}<mark class="mn-mark">{part.text}</mark>{:else}{part.text}{/if}
+		{#if part.hit}<mark class="rounded-[0.3em] bg-accent/25 px-[0.12em] text-inherit"
+				>{part.text}</mark
+			>{:else}{part.text}{/if}
 	{/each}
 {/snippet}
 
 {#key localeState.value}
 	<SeoHead title={m.aboutLicenses()} description={m.aboutLicensesText()} path="/about/licenses" />
 
-	<PageShell class="licenses">
+	<PageShell class="@container">
 		<PageHeader title={m.aboutLicenses()} lead={m.aboutLicensesText()}>
 			<MapCredit />
 			<SearchField
@@ -96,20 +98,39 @@
 		</PageHeader>
 
 		{#each shown as { id, items } (id)}
-			<h2 class="group-title">{LABELS[id]()}</h2>
-			<ul class="entries">
+			<h2 class="mt-7 mb-2 text-[1.125rem] font-extrabold text-strong">{LABELS[id]()}</h2>
+			<ul class="rounded-card border border-line bg-card">
 				{#each items as { name, url, licenses, note } (name)}
-					<li>
-						<a class="name" href={url} target="_blank" rel="noopener noreferrer">
+					<li
+						class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t border-line px-4 pt-1 pb-3 leading-normal first:border-t-0 [grid-template-areas:'name_terms'_'use_use'] @min-[44rem]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(7rem,auto)] @min-[44rem]:gap-x-6 @min-[44rem]:py-1 @min-[44rem]:[grid-template-areas:'name_use_terms']"
+					>
+						<a
+							class="group/name inline-flex min-h-11 items-center gap-[0.4rem] justify-self-start font-bold leading-[1.3] text-strong hover:text-accent [grid-area:name]"
+							href={url}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
 							<span>{@render marked(name)}</span>
-							<IconExternal aria-hidden="true" />
+							<IconExternal
+								class="size-3.5 flex-none text-muted group-hover/name:text-accent"
+								aria-hidden="true"
+							/>
 						</a>
-						<p class="use">{@render marked(word(note, localeState.value))}</p>
-						<p class="terms">
+						<p class="text-muted [grid-area:use] @min-[44rem]:py-[0.65rem]">
+							{@render marked(word(note, localeState.value))}
+						</p>
+						<p
+							class="flex flex-wrap justify-end content-start gap-x-3 text-right text-sm text-muted [grid-area:terms] [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center"
+						>
 							{#each licenses as license (license)}
 								{const text = $derived(LICENSES[license])}
 								{#if text}
-									<a href={text} target="_blank" rel="noopener noreferrer">{license}</a>
+									<a
+										class="min-w-11 justify-end text-accent underline underline-offset-2 hover:decoration-2"
+										href={text}
+										target="_blank"
+										rel="noopener noreferrer">{license}</a
+									>
 								{:else}
 									<span>{termsOf(license)}</span>
 								{/if}
@@ -127,93 +148,3 @@
 		{/each}
 	</PageShell>
 {/key}
-
-<style>
-	:global(.licenses) {
-		container-type: inline-size;
-	}
-	.group-title {
-		margin: 1.75rem 0 0.5rem;
-		font-size: 1.125rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.entries {
-		border: 1px solid var(--line);
-		border-radius: 1.125rem;
-		background: var(--card);
-	}
-	.entries li {
-		display: grid;
-		grid-template-areas: 'name terms' 'use use';
-		grid-template-columns: minmax(0, 1fr) auto;
-		column-gap: 1rem;
-		padding: 0.25rem 1rem 0.75rem;
-		line-height: 1.5;
-	}
-	.entries li + li {
-		border-top: 1px solid var(--line);
-	}
-	.name {
-		grid-area: name;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.75rem;
-		justify-self: start;
-		font-weight: 700;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.name :global(svg) {
-		width: 0.875rem;
-		height: 0.875rem;
-		flex: none;
-		color: var(--muted);
-	}
-	.name:hover,
-	.name:hover :global(svg) {
-		color: var(--accent);
-	}
-	.use {
-		grid-area: use;
-		color: var(--muted);
-	}
-	.terms {
-		grid-area: terms;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		align-content: start;
-		column-gap: 0.75rem;
-		font-size: 0.875rem;
-		text-align: right;
-		color: var(--muted);
-	}
-	.terms > * {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-	}
-	.terms a {
-		justify-content: flex-end;
-		min-width: 2.75rem;
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 2px;
-	}
-	.terms a:hover {
-		text-decoration-thickness: 2px;
-	}
-	@container (min-width: 44rem) {
-		.entries li {
-			grid-template-areas: 'name use terms';
-			grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(7rem, auto);
-			column-gap: 1.5rem;
-			padding-block: 0.25rem;
-		}
-		.use {
-			padding-block: 0.65rem;
-		}
-	}
-</style>

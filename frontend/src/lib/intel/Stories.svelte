@@ -25,41 +25,59 @@
 </script>
 
 <section aria-labelledby="intel-stories">
-	<h2 id="intel-stories" class="i-h2">{m.intelStories()}</h2>
-	<p class="i-lead">{m.intelStoriesText()}</p>
-	<ul class="stories">
+	<h2
+		id="intel-stories"
+		class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+	>
+		{m.intelStories()}
+	</h2>
+	<p class="mt-[0.3rem] max-w-[44rem] text-[0.925rem] leading-[1.5] text-muted">
+		{m.intelStoriesText()}
+	</p>
+	<ul
+		class="mt-[0.9rem] grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] items-start gap-3"
+	>
 		{#each shown as story, index (story.firstAt + story.title)}
 			{const channels = $derived(order(story))}
 			{const took = $derived(Math.max(1, story.lastAt - story.firstAt))}
 			{const countries = $derived(flags(story))}
-			<li>
-				<h3>{story.title}</h3>
-				<p class="meta">
+			<li class="rounded-2xl border border-line bg-card p-4">
+				<h3 class="text-[0.975rem] leading-[1.4] font-bold [overflow-wrap:anywhere] text-strong">
+					{story.title}
+				</h3>
+				<p class="mt-[0.3rem] flex flex-wrap gap-x-3 gap-y-[0.1rem] text-[0.8rem] text-muted">
 					<span>{ago(story.firstAt * 1000, now, locale)}</span>
 					<span>{m.intelStoryChannels({ count: story.channels.length })}</span>
 					{#if countries.length > 1}
-						<span class="flags" aria-hidden="true">
+						<span aria-hidden="true">
 							{countries.map((code) => regionFlag(code) ?? '').join(' ')}
 						</span>
 					{/if}
 				</p>
-				<ol>
+				<ol class="mx-[-0.5rem] mt-[0.6rem]">
 					{#each open.includes(index) ? channels : channels.slice(0, FEW) as channel, place (channel.channelId)}
 						<li>
 							<a
+								class="grid min-h-11 grid-cols-[auto_minmax(0,1.3fr)_minmax(3rem,1fr)_4.7rem] items-center gap-[0.6rem] rounded-[0.7rem] px-2 py-[0.2rem] text-[0.85rem] transition-colors duration-[120ms] ease-[ease] hover:bg-page-2 motion-reduce:transition-none"
 								href={storyLink(channel)}
 								target={channel.username ? '_blank' : undefined}
 								rel={channel.username ? 'noreferrer' : undefined}
 							>
 								<ChannelAvatar name={channel.name} username={channel.username} size="xs" />
-								<span class="who">{channel.name}</span>
-								<span class="track" aria-hidden="true">
+								<span
+									class="overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-strong"
+									>{channel.name}</span
+								>
+								<span class="relative mx-[5px] h-0.5 rounded-[1px] bg-line" aria-hidden="true">
 									<span
-										class={{ first: !place }}
+										class={[
+											'absolute top-1/2 size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent',
+											place ? 'bg-card' : 'bg-accent'
+										]}
 										style:left="{((channel.postedAt - story.firstAt) / took) * 100}%"
 									></span>
 								</span>
-								<span class="delay">
+								<span class="text-right text-[0.8rem] tabular-nums text-ink">
 									{place
 										? `+${span(channel.postedAt - story.firstAt, locale)}`
 										: m.intelStoryFirst()}
@@ -69,7 +87,11 @@
 					{/each}
 				</ol>
 				{#if channels.length > FEW && !open.includes(index)}
-					<button type="button" onclick={() => (open = [...open, index])}>
+					<button
+						type="button"
+						class="min-h-11 text-[0.85rem] font-bold text-accent"
+						onclick={() => (open = [...open, index])}
+					>
 						{m.intelShowAll({ count: channels.length })}
 					</button>
 				{/if}
@@ -77,106 +99,13 @@
 		{/each}
 	</ul>
 	{#if data.stories.length > FIRST}
-		<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
+		<button
+			type="button"
+			class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+			onclick={() => (all = !all)}
+		>
 			{all ? m.intelShowLess() : m.intelShowAll({ count: data.stories.length })}
 		</button>
 	{/if}
-	<p class="base">{m.intelStoryReports({ count: data.reports })}</p>
+	<p class="mt-3 text-[0.8rem] text-muted">{m.intelStoryReports({ count: data.reports })}</p>
 </section>
-
-<style>
-	.stories {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-		align-items: start;
-		gap: 0.75rem;
-		margin-top: 0.9rem;
-	}
-	.stories > li {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1rem;
-	}
-	h3 {
-		font-size: 0.975rem;
-		font-weight: 700;
-		line-height: 1.4;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.1rem 0.75rem;
-		margin-top: 0.3rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	ol {
-		margin: 0.6rem -0.5rem 0;
-	}
-	ol a {
-		display: grid;
-		min-height: 2.75rem;
-		grid-template-columns: auto minmax(0, 1.3fr) minmax(3rem, 1fr) 4.7rem;
-		align-items: center;
-		gap: 0.6rem;
-		border-radius: 0.7rem;
-		padding: 0.2rem 0.5rem;
-		font-size: 0.85rem;
-		transition: background-color 120ms ease;
-	}
-	ol a:hover {
-		background: var(--bg-2);
-	}
-	.who {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.track {
-		position: relative;
-		height: 2px;
-		margin-inline: 5px;
-		border-radius: 1px;
-		background: var(--line);
-	}
-	.track span {
-		position: absolute;
-		top: 50%;
-		width: 10px;
-		height: 10px;
-		transform: translate(-50%, -50%);
-		border: 2px solid var(--accent);
-		border-radius: 999px;
-		background: var(--card);
-	}
-	.track .first {
-		background: var(--accent);
-	}
-	.delay {
-		text-align: right;
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.stories > li button {
-		min-height: 2.75rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.base {
-		margin-top: 0.75rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		ol a {
-			transition: none;
-		}
-	}
-</style>

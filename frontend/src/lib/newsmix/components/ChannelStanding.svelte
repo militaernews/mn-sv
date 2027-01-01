@@ -102,27 +102,54 @@
 	const most = $derived(Math.max(...shown.ladder.map((rival) => rival.value), 1e-9));
 </script>
 
-<section class="mn-panel nm-panel standing" aria-labelledby="nm-standing">
-	<div class="nm-panel-head">
-		<h2 id="nm-standing">{m.nmStandTitle()}</h2>
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem] @container"
+	aria-labelledby="nm-standing"
+>
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem]">
+		<h2 id="nm-standing" class="text-[1.05rem] font-extrabold text-strong">{m.nmStandTitle()}</h2>
 		{#if scopes.length > 1}
 			<FilterChips label={m.nmStandAmong()} options={scopes} small bind:value={scope} />
 		{/if}
 	</div>
 
-	<div class="board">
-		<div class="figures" role="group" aria-label={m.nmFigures()}>
+	<div
+		class="mt-[0.9rem] grid grid-cols-[minmax(0,1fr)] gap-[1.1rem] @min-[46rem]:grid-cols-[15rem_minmax(0,1fr)] @min-[46rem]:gap-7"
+	>
+		<div
+			class="grid grid-cols-[repeat(auto-fill,minmax(min(7.25rem,45%),1fr))] content-start gap-[0.45rem] @min-[46rem]:grid-cols-[minmax(0,1fr)]"
+			role="group"
+			aria-label={m.nmFigures()}
+		>
 			{#each list as entry (entry.key)}
 				<button
 					type="button"
+					class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[0.6rem] gap-y-[0.1rem] rounded-[0.8rem] border border-line px-[0.7rem] py-[0.5rem] text-left transition-[border-color,background-color] duration-150 ease-[ease] hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft motion-reduce:transition-none @max-[46rem]:grid-rows-[1fr_auto_auto]"
 					aria-pressed={entry.key === shown.key}
 					onclick={() => (figure = entry.key)}
 				>
-					<span class="what">{versusLabel(entry.key)}</span>
-					<span class="place" aria-hidden="true">#{full(entry.place, locale)}</span>
-					<strong>{versusValue(entry.key, entry.value, locale)}</strong>
-					<span class="course" aria-hidden="true">
-						<i style:left="{(1 - (entry.place - 1) / (entry.of - 1)) * 100}%"></i>
+					<span
+						class={[
+							'overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] @max-[46rem]:col-span-full @max-[46rem]:w-auto @max-[46rem]:overflow-visible @max-[46rem]:whitespace-normal @max-[46rem]:leading-[1.25]',
+							entry.key === shown.key ? 'text-ink' : 'text-muted'
+						]}>{versusLabel(entry.key)}</span
+					>
+					<span
+						class="text-[0.8rem] font-bold tabular-nums text-accent @max-[46rem]:col-start-2 @max-[46rem]:row-start-2"
+						aria-hidden="true">#{full(entry.place, locale)}</span
+					>
+					<strong
+						class="text-[1.1rem] tabular-nums text-strong @max-[46rem]:col-start-1 @max-[46rem]:row-start-2"
+						>{versusValue(entry.key, entry.value, locale)}</strong
+					>
+					<span
+						class="relative h-[0.25rem] w-[2.75rem] rounded-full bg-line @max-[46rem]:col-span-full @max-[46rem]:mt-1 @max-[46rem]:w-auto"
+						aria-hidden="true"
+					>
+						<i
+							class="absolute top-1/2 h-[0.6rem] w-[0.6rem] [translate:-50%_-50%] rounded-full border-2 border-card bg-accent transition-[left] duration-300 ease-[ease] motion-reduce:transition-none"
+							style:left="{(1 - (entry.place - 1) / (entry.of - 1)) * 100}%"
+						></i>
 					</span>
 					<span class="sr-only">
 						{m.nmStandPlaceOf({ place: full(entry.place, locale), count: full(entry.of, locale) })}
@@ -131,32 +158,38 @@
 			{/each}
 		</div>
 
-		<div class="race">
-			<p class="readout" aria-live="off">
-				<b>
+		<div class="min-w-0">
+			<p
+				class="flex min-h-[2.9rem] flex-wrap items-baseline gap-x-3 gap-y-[0.1rem] text-[0.875rem] text-muted"
+				aria-live="off"
+			>
+				<b class="text-strong">
 					{m.nmStandPlaceOf({
 						place: full(placeAt(shown, at), locale),
 						count: full(shown.of, locale)
 					})}
 				</b>
-				<strong>{write(shown.field[at])}</strong>
-				<span>
+				<strong class="text-[1.25rem] tabular-nums text-strong">{write(shown.field[at])}</strong>
+				<span class="basis-full">
 					{at === shown.at
 						? m.nmStandAhead({ percent: aheadShare(shown), count: full(shown.of, locale) })
 						: m.nmStandTypical({ value: write(shown.typical) })}
 				</span>
 			</p>
 			{#key `${field}-${shown.key}`}
-				<div class="frame">
-					<div class="scale" aria-hidden="true">
+				<div class="mt-[0.9rem] grid grid-cols-[2.6rem_minmax(0,1fr)]">
+					<div class="relative" aria-hidden="true">
 						{#each scale.ticks as tick (tick)}
-							<span style:top="{(1 - scale.y(tick)) * 100}%">
+							<span
+								class="absolute left-0 -translate-y-1/2 text-[0.72rem] tabular-nums whitespace-nowrap text-muted"
+								style:top="{(1 - scale.y(tick)) * 100}%"
+							>
 								{shown.key === 'err' || shown.key === 'er' ? write(tick) : compact(tick, locale)}
 							</span>
 						{/each}
 					</div>
 					<div
-						class="plot"
+						class="relative h-[8.5rem] cursor-crosshair rounded-[0.3rem] touch-pan-y focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[6px] @min-[46rem]:h-40"
 						role="slider"
 						tabindex="0"
 						aria-label="{m.nmStandTitle()}: {versusLabel(shown.key)}"
@@ -173,59 +206,92 @@
 						onblur={() => (pointed = null)}
 						{onkeydown}
 					>
-						<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+						<svg
+							class="block h-full w-full overflow-visible motion-safe:animate-[nm-standing-draw_700ms_ease-out]"
+							viewBox="0 0 300 100"
+							preserveAspectRatio="none"
+							aria-hidden="true"
+						>
 							{#each scale.ticks as tick (tick)}
 								{const y = $derived(100 - scale.y(tick) * 100)}
-								<line x1="0" x2="300" y1={y} y2={y} />
+								<line
+									class="[stroke:var(--line)] [vector-effect:non-scaling-stroke]"
+									x1="0"
+									x2="300"
+									y1={y}
+									y2={y}
+								/>
 							{/each}
-							<path class="ground" d="M{x(shown.at) * 3},100 L{led.join(' L')} L300,100 Z" />
-							<polyline class="lead" points={points.slice(0, shown.at + 1).join(' ')} />
-							<polyline points={led.join(' ')} />
+							<path
+								class="[fill:color-mix(in_oklab,var(--accent)_14%,transparent)]"
+								d="M{x(shown.at) * 3},100 L{led.join(' L')} L300,100 Z"
+							/>
+							<polyline
+								class="fill-none [stroke:var(--nm-other)] [stroke-width:2px] [stroke-linejoin:round] [stroke-linecap:round] [vector-effect:non-scaling-stroke]"
+								points={points.slice(0, shown.at + 1).join(' ')}
+							/>
+							<polyline
+								class="fill-none [stroke:var(--accent)] [stroke-width:2px] [stroke-linejoin:round] [stroke-linecap:round] [vector-effect:non-scaling-stroke]"
+								points={led.join(' ')}
+							/>
 						</svg>
 						{#if Math.abs(middle - x(shown.at)) > 6}
 							<span
-								class="middle"
+								class="pointer-events-none absolute h-[0.7rem] w-[0.7rem] [translate:-50%_-50%] rounded-full border-2 border-muted bg-card"
 								style:left="{middle}%"
 								style:top="{(1 - scale.y(shown.typical)) * 100}%"
 								aria-hidden="true"
 							>
 								{#if Math.abs(middle - x(shown.at)) > 22}
-									<small>{m.nmStandTypical({ value: write(shown.typical) })}</small>
+									<small
+										class="absolute bottom-[0.65rem] left-0.5 text-[0.72rem] whitespace-nowrap text-muted"
+										>{m.nmStandTypical({ value: write(shown.typical) })}</small
+									>
 								{/if}
 							</span>
 						{/if}
 						{#if at !== shown.at}
-							<span class="cross" style:left="{x(at)}%" aria-hidden="true"></span>
 							<span
-								class="spot"
+								class="pointer-events-none absolute inset-y-0 w-px bg-muted opacity-60"
+								style:left="{x(at)}%"
+								aria-hidden="true"
+							></span>
+							<span
+								class="pointer-events-none absolute h-[0.7rem] w-[0.7rem] [translate:-50%_-50%] rounded-full border-2 border-card bg-strong"
 								style:left="{x(at)}%"
 								style:top="{(1 - scale.y(shown.field[at])) * 100}%"
 								aria-hidden="true"
 							></span>
 						{/if}
 						<span
-							class="own"
+							class="pointer-events-none absolute h-[1.1rem] w-[1.1rem] [translate:-50%_-50%] rounded-full border-[3px] border-card bg-accent shadow-[0_0_0_2px_var(--accent)] motion-safe:animate-[nm-standing-land_420ms_380ms_cubic-bezier(0.3,1.5,0.5,1)_backwards]"
 							style:left="{x(shown.at)}%"
 							style:top="{(1 - scale.y(shown.value)) * 100}%"
 							aria-hidden="true"
 						></span>
 					</div>
-					<p class="ends" aria-hidden="true">
+					<p
+						class="col-start-2 mt-[0.4rem] flex justify-between text-[0.72rem] tabular-nums text-muted"
+						aria-hidden="true"
+					>
 						<span>#1</span><span>#{full(shown.of, locale)}</span>
 					</p>
 				</div>
-				<ol class="ladder">
+				<ol class="mt-[0.9rem] grid gap-1">
 					{#if shown.leader}
 						{@render rung(shown.leader, 0)}
-						<li class="dots" aria-hidden="true"></li>
+						<li
+							class="ml-[1.1rem] h-[0.85rem] w-[0.2rem] [background:radial-gradient(circle,var(--muted)_0.09rem,transparent_0.1rem)_0_0/100%_0.28rem] @max-[46rem]:ml-[0.95rem]"
+							aria-hidden="true"
+						></li>
 					{/if}
 					{#each shown.ladder as rival, i (rival.channelId)}
 						{@render rung(rival, i + 1)}
 					{/each}
 				</ol>
 			{/key}
-			<p class="hint">
-				{#if gap}<b>{gap}</b>{/if}
+			<p class="mt-[0.7rem] text-[0.85rem] text-muted">
+				{#if gap}<b class="text-ink">{gap}</b>{/if}
 				{versusHint(shown.key)}
 			</p>
 		</div>
@@ -234,23 +300,39 @@
 
 {#snippet rung(rival: (typeof shown.ladder)[number], i: number)}
 	{const own = $derived(rival.channelId === channel.channelId)}
-	<li class={['rung', own && 'is-own']} style:--i={i} aria-current={own || undefined}>
+	<li
+		class="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-1 motion-safe:animate-[nm-standing-rise_260ms_calc(var(--i)*35ms)_ease-out_backwards]"
+		style:--i={i}
+		aria-current={own || undefined}
+	>
 		<svelte:element
 			this={own ? 'span' : 'a'}
-			class="who"
+			class={[
+				'relative grid min-h-[2.75rem] grid-cols-[2.4rem_minmax(0,1fr)_auto] items-center gap-2 overflow-hidden rounded-[0.7rem] pr-3 pl-2 text-[0.9rem] transition-colors duration-150 ease-[ease] hover:bg-accent-soft motion-reduce:transition-none @max-[46rem]:grid-cols-[1.7rem_minmax(0,1fr)_auto] @max-[46rem]:pr-[0.6rem] @max-[46rem]:pl-1',
+				own && 'bg-accent-soft font-extrabold shadow-[inset_0_0_0_1.5px_var(--accent)]'
+			]}
 			href={own ? undefined : `/newsmix/channel/${rival.channelId}`}
 		>
-			<span class="nth">{full(rival.place, locale)}</span>
-			<span class="name">
+			<span class={['text-right text-[0.8rem] tabular-nums', own ? 'text-accent' : 'text-muted']}
+				>{full(rival.place, locale)}</span
+			>
+			<span class="overflow-hidden text-ellipsis whitespace-nowrap text-strong">
 				{#if rival.flag}<span aria-hidden="true">{rival.flag}</span>{/if}
 				{rival.name}
 			</span>
-			<span class="amount">{write(rival.value)}</span>
-			<i style:width="{(Math.min(rival.value, most) / most) * 100}%" aria-hidden="true"></i>
+			<span class="tabular-nums text-strong">{write(rival.value)}</span>
+			<i
+				class={[
+					'absolute bottom-[0.2rem] left-[3.4rem] h-[0.18rem] max-w-[calc(100%_-_4.15rem)] rounded-full @max-[46rem]:left-[2.45rem] @max-[46rem]:max-w-[calc(100%_-_3.05rem)]',
+					own ? 'bg-accent' : 'bg-[var(--nm-other)]'
+				]}
+				style:width="{(Math.min(rival.value, most) / most) * 100}%"
+				aria-hidden="true"
+			></i>
 		</svelte:element>
 		{#if !own}
 			<a
-				class="versus"
+				class="grid h-[2.75rem] place-items-center rounded-full text-muted transition-colors duration-150 ease-[ease] hover:bg-accent-soft hover:text-accent motion-reduce:transition-none"
 				href="/newsmix/compare?a={channel.channelId}&b={rival.channelId}"
 				aria-label={m.nmStandCompare({ name: rival.name })}
 				title={m.nmStandCompare({ name: rival.name })}
@@ -262,367 +344,7 @@
 {/snippet}
 
 <style>
-	.standing {
-		container-type: inline-size;
-	}
-	.board {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.1rem;
-		margin-top: 0.9rem;
-	}
-	.figures {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(7.25rem, 45%), 1fr));
-		align-content: start;
-		gap: 0.45rem;
-	}
-	.figures button {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.1rem 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		padding: 0.5rem 0.7rem;
-		text-align: left;
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	.figures button:hover {
-		border-color: var(--accent);
-	}
-	.figures button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.what {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	[aria-pressed='true'] .what {
-		color: var(--ink);
-	}
-	.place {
-		font-size: 0.8rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--accent);
-	}
-	.figures strong {
-		font-size: 1.1rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	/* From the last place on the left to the first on the right. */
-	.course {
-		position: relative;
-		width: 2.75rem;
-		height: 0.25rem;
-		border-radius: 999px;
-		background: var(--line);
-	}
-	.course i {
-		position: absolute;
-		top: 50%;
-		width: 0.6rem;
-		height: 0.6rem;
-		translate: -50% -50%;
-		border: 2px solid var(--card);
-		border-radius: 999px;
-		background: var(--accent);
-		transition: left 300ms ease;
-	}
-
-	.race {
-		min-width: 0;
-	}
-	.readout {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.1rem 0.75rem;
-		min-height: 2.9rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.readout b {
-		color: var(--strong);
-	}
-	.readout strong {
-		font-size: 1.25rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.readout span {
-		flex-basis: 100%;
-	}
-	.frame {
-		display: grid;
-		grid-template-columns: 2.6rem minmax(0, 1fr);
-		margin-top: 0.9rem;
-	}
-	.scale {
-		position: relative;
-	}
-	.scale span {
-		position: absolute;
-		left: 0;
-		transform: translateY(-50%);
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.plot {
-		position: relative;
-		height: 8.5rem;
-		cursor: crosshair;
-		border-radius: 0.3rem;
-		touch-action: pan-y;
-	}
-	.plot:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 6px;
-	}
-	svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-	}
-	line {
-		stroke: var(--line);
-		vector-effect: non-scaling-stroke;
-	}
-	polyline {
-		fill: none;
-		stroke: var(--accent);
-		stroke-width: 2px;
-		stroke-linejoin: round;
-		stroke-linecap: round;
-		vector-effect: non-scaling-stroke;
-	}
-	.lead {
-		stroke: var(--nm-other);
-	}
-	.ground {
-		fill: color-mix(in oklab, var(--accent) 14%, transparent);
-	}
-	.plot > span {
-		position: absolute;
-		pointer-events: none;
-	}
-	.own,
-	.spot,
-	.middle {
-		width: 0.7rem;
-		height: 0.7rem;
-		translate: -50% -50%;
-		border: 2px solid var(--card);
-		border-radius: 999px;
-		background: var(--accent);
-	}
-	.own {
-		width: 1.1rem;
-		height: 1.1rem;
-		border-width: 3px;
-		box-shadow: 0 0 0 2px var(--accent);
-	}
-	.spot {
-		background: var(--strong);
-	}
-	.middle {
-		border-color: var(--muted);
-		background: var(--card);
-	}
-	.middle small {
-		position: absolute;
-		bottom: 0.65rem;
-		left: 0.5rem;
-		font-size: 0.72rem;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.cross {
-		inset-block: 0;
-		width: 1px;
-		background: var(--muted);
-		opacity: 0.6;
-	}
-	.ends {
-		display: flex;
-		grid-column: 2;
-		justify-content: space-between;
-		margin-top: 0.4rem;
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-
-	.ladder {
-		display: grid;
-		gap: 0.25rem;
-		margin-top: 0.9rem;
-	}
-	.rung {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 2.75rem;
-		align-items: center;
-		gap: 0.25rem;
-	}
-	.dots {
-		width: 0.2rem;
-		height: 0.85rem;
-		margin-left: 1.1rem;
-		background: radial-gradient(circle, var(--muted) 0.09rem, transparent 0.1rem) 0 0 / 100% 0.28rem;
-	}
-	.who {
-		position: relative;
-		display: grid;
-		min-height: 2.75rem;
-		grid-template-columns: 2.4rem minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.5rem;
-		overflow: hidden;
-		border-radius: 0.7rem;
-		padding-inline: 0.5rem 0.75rem;
-		font-size: 0.9rem;
-		transition: background-color 150ms ease;
-	}
-	a.who:hover {
-		background: var(--accent-soft);
-	}
-	.is-own .who {
-		background: var(--accent-soft);
-		box-shadow: inset 0 0 0 1.5px var(--accent);
-		font-weight: 800;
-	}
-	.nth {
-		text-align: right;
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.is-own .nth {
-		color: var(--accent);
-	}
-	.name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.amount {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.who i {
-		position: absolute;
-		bottom: 0.2rem;
-		left: 3.4rem;
-		max-width: calc(100% - 4.15rem);
-		height: 0.18rem;
-		border-radius: 999px;
-		background: var(--nm-other);
-	}
-	.is-own .who i {
-		background: var(--accent);
-	}
-	.versus {
-		display: grid;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.versus:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.hint {
-		margin-top: 0.7rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.hint b {
-		color: var(--ink);
-	}
-	/* Narrow tiles give the name a line of its own, so that none is cut off. */
-	@container (width < 46rem) {
-		.what,
-		.course {
-			grid-column: 1 / -1;
-			width: auto;
-		}
-		.what {
-			overflow: visible;
-			white-space: normal;
-			line-height: 1.25;
-		}
-		.figures button {
-			grid-template-rows: 1fr auto auto;
-		}
-		.place {
-			grid-area: 2 / 2;
-		}
-		.figures strong {
-			grid-area: 2 / 1;
-		}
-		.course {
-			margin-top: 0.25rem;
-		}
-		.who {
-			grid-template-columns: 1.7rem minmax(0, 1fr) auto;
-			padding-inline: 0.25rem 0.6rem;
-		}
-		.who i {
-			left: 2.45rem;
-			max-width: calc(100% - 3.05rem);
-		}
-		.dots {
-			margin-left: 0.95rem;
-		}
-	}
-	@container (width >= 46rem) {
-		.board {
-			grid-template-columns: 15rem minmax(0, 1fr);
-			gap: 1.75rem;
-		}
-		.figures {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.plot {
-			height: 10rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		svg {
-			animation: draw 700ms ease-out;
-		}
-		.own {
-			animation: land 420ms 380ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-		}
-		.rung {
-			animation: rise 260ms calc(var(--i) * 35ms) ease-out backwards;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.course i,
-		.figures button,
-		.who,
-		.versus {
-			transition: none;
-		}
-	}
-	@keyframes draw {
+	@keyframes -global-nm-standing-draw {
 		from {
 			clip-path: inset(-10px 100% -10px -10px);
 		}
@@ -630,13 +352,13 @@
 			clip-path: inset(-10px);
 		}
 	}
-	@keyframes land {
+	@keyframes -global-nm-standing-land {
 		from {
 			opacity: 0;
 			transform: scale(0.3);
 		}
 	}
-	@keyframes rise {
+	@keyframes -global-nm-standing-rise {
 		from {
 			opacity: 0;
 			transform: translateY(6px);

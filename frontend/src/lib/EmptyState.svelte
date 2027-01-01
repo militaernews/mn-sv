@@ -18,11 +18,12 @@
 	} = $props();
 </script>
 
-<div class="mn-empty" role={role === 'none' ? undefined : role}>
+<div
+	class="mn-empty grid justify-items-start gap-2.5 rounded-card border border-dashed border-line bg-card/60 p-6 text-muted"
+	role={role === 'none' ? undefined : role}
+>
 	{#if Icon}
-		<span
-			class="grid size-10 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
-		>
+		<span class="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
 			<Icon class="size-5" aria-hidden="true" />
 		</span>
 	{/if}

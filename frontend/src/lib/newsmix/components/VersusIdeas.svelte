@@ -36,16 +36,27 @@
 
 {#if picked && matches.length}
 	<section>
-		<h2>{m.nmVersusMatches({ name: nameOf(picked) })}</h2>
-		<p>{m.nmVersusMatchesText()}</p>
-		<ul>
+		<h2 class="text-[1.05rem] font-extrabold text-strong">
+			{m.nmVersusMatches({ name: nameOf(picked) })}
+		</h2>
+		<p class="mt-[0.15rem] text-[0.875rem] text-muted">{m.nmVersusMatchesText()}</p>
+		<ul
+			class="mt-[0.8rem] grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-[0.6rem]"
+		>
 			{#each matches as channel, i (channel.channelId)}
-				<li style:--i={i}>
-					<a href={fill(channel.channelId)} data-sveltekit-reset="false">
+				<li
+					class="motion-safe:animate-[nm-versus-rise_320ms_ease-out_calc(var(--i)*45ms)_backwards]"
+					style:--i={i}
+				>
+					<a
+						class="group flex h-full items-center gap-[0.8rem] rounded-2xl border border-line bg-card px-[0.9rem] py-[0.75rem] transition-[transform,border-color] duration-150 ease-[ease] hover:border-accent motion-safe:hover:[transform:translateY(-2px)] motion-reduce:transition-none"
+						href={fill(channel.channelId)}
+						data-sveltekit-reset="false"
+					>
 						{@render face(channel)}
-						<span class="words">
-							<strong>{nameOf(channel)}</strong>
-							<small>
+						<span class="grid min-w-0 leading-[1.35]">
+							<strong class="truncate font-bold text-strong">{nameOf(channel)}</strong>
+							<small class="text-[0.8rem] text-muted">
 								{regionFlag(channel.region) ?? ''}
 								{#if channel.subscribers !== null}
 									{m.nmSubscribers()}: {compact(channel.subscribers, locale)}
@@ -61,20 +72,36 @@
 	</section>
 {:else if starts.length}
 	<section>
-		<h2>{m.nmVersusStarts()}</h2>
-		<p>{m.nmVersusStartsText()}</p>
-		<ul>
+		<h2 class="text-[1.05rem] font-extrabold text-strong">{m.nmVersusStarts()}</h2>
+		<p class="mt-[0.15rem] text-[0.875rem] text-muted">{m.nmVersusStartsText()}</p>
+		<ul
+			class="mt-[0.8rem] grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-[0.6rem]"
+		>
 			{#each starts as { region, a, b }, i (region)}
-				<li style:--i={i}>
-					<a href={href(a.channelId, b.channelId)}>
-						<span class="two">
-							<span>{@render face(a)}</span>
-							<span>{@render face(b)}</span>
+				<li
+					class="motion-safe:animate-[nm-versus-rise_320ms_ease-out_calc(var(--i)*45ms)_backwards]"
+					style:--i={i}
+				>
+					<a
+						class="group flex h-full items-center gap-[0.8rem] rounded-2xl border border-line bg-card px-[0.9rem] py-[0.75rem] transition-[transform,border-color] duration-150 ease-[ease] hover:border-accent motion-safe:hover:[transform:translateY(-2px)] motion-reduce:transition-none"
+						href={href(a.channelId, b.channelId)}
+					>
+						<span class="grid flex-none">
+							<span
+								class="rounded-full border-[3px] border-card transition-transform duration-200 ease-[ease] motion-safe:group-hover:[transform:translate(-3px,-3px)] motion-reduce:transition-none"
+								>{@render face(a)}</span
+							>
+							<span
+								class="-mt-[0.9rem] ml-[1.3rem] rounded-full border-[3px] border-card transition-transform duration-200 ease-[ease] motion-safe:group-hover:[transform:translate(3px,3px)] motion-reduce:transition-none"
+								>{@render face(b)}</span
+							>
 						</span>
-						<span class="words">
-							<strong>{nameOf(a)}</strong>
-							<strong>{nameOf(b)}</strong>
-							<small>{regionFlag(region) ?? ''} {regionName(region, locale)}</small>
+						<span class="grid min-w-0 leading-[1.35]">
+							<strong class="truncate font-bold text-strong">{nameOf(a)}</strong>
+							<strong class="truncate font-bold text-strong">{nameOf(b)}</strong>
+							<small class="text-[0.8rem] text-muted"
+								>{regionFlag(region) ?? ''} {regionName(region, locale)}</small
+							>
 						</span>
 					</a>
 				</li>
@@ -84,94 +111,10 @@
 {/if}
 
 <style>
-	h2 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	p {
-		margin-top: 0.15rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-		gap: 0.6rem;
-		margin-top: 0.8rem;
-	}
-	a {
-		display: flex;
-		height: 100%;
-		align-items: center;
-		gap: 0.8rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.75rem 0.9rem;
-		transition:
-			transform 150ms ease,
-			border-color 150ms ease;
-	}
-	a:hover {
-		border-color: var(--accent);
-		transform: translateY(-2px);
-	}
-	.words {
-		display: grid;
-		min-width: 0;
-		line-height: 1.35;
-	}
-	.words strong {
-		overflow: hidden;
-		font-weight: 700;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.words small {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	/* Two faces that lean on each other and part when somebody comes near. */
-	.two {
-		display: grid;
-		flex: none;
-	}
-	.two span {
-		border: 3px solid var(--card);
-		border-radius: 999px;
-		transition: transform 200ms ease;
-	}
-	.two span + span {
-		margin: -0.9rem 0 0 1.3rem;
-	}
-	a:hover .two span:first-child {
-		transform: translate(-3px, -3px);
-	}
-	a:hover .two span + span {
-		transform: translate(3px, 3px);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		li {
-			animation: rise 320ms calc(var(--i) * 45ms) backwards ease-out;
-		}
-	}
-	@keyframes rise {
+	@keyframes -global-nm-versus-rise {
 		from {
 			opacity: 0;
 			transform: translateY(10px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		a,
-		.two span {
-			transition: none;
-		}
-		a:hover,
-		a:hover .two span:first-child,
-		a:hover .two span + span {
-			transform: none;
 		}
 	}
 </style>

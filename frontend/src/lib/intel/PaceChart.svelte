@@ -31,17 +31,26 @@
 	}
 </script>
 
-<section class="pace" aria-labelledby="intel-pace">
-	<h2 id="intel-pace" class="i-h2">{m.intelPace()}</h2>
+<section aria-labelledby="intel-pace">
+	<h2
+		id="intel-pace"
+		class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+	>
+		{m.intelPace()}
+	</h2>
 	{#if pace}
-		<p class="lately">
-			<strong>{full(pace.week, locale)}</strong>
+		<p
+			class="mt-[0.4rem] flex flex-wrap items-baseline gap-x-[0.6rem] gap-y-[0.2rem] text-[0.9rem] text-ink"
+		>
+			<strong class="text-[2rem] leading-[1.1] font-extrabold tabular-nums text-strong"
+				>{full(pace.week, locale)}</strong
+			>
 			<span>{m.intelPaceWeek()}</span>
 			{#if pace.change !== null}<ChangeMark value={pace.change} />{/if}
 		</p>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div
-			class="columns"
+			class="relative mt-4 flex h-36 border-b border-line touch-pan-y"
 			role="img"
 			tabindex="0"
 			aria-label="{m.intelSparkLabel()}. {shown
@@ -54,137 +63,55 @@
 			onkeydown={key}
 		>
 			{#each days as { day, posts }, index (day)}
-				<span class={{ on: at === index, off: at !== null && at !== index }}>
+				<span
+					class={[
+						'flex min-w-0 flex-1 items-end px-px',
+						at !== null && at !== index && 'opacity-45'
+					]}
+				>
 					<span
-						class={{ running: day >= today }}
+						class={[
+							'w-full rounded-t-[3px] [transition:height_300ms_ease,opacity_120ms_ease] motion-reduce:transition-none',
+							day >= today
+								? 'bg-[repeating-linear-gradient(-45deg,var(--accent)_0_2px,color-mix(in_oklab,var(--accent)_35%,var(--card))_2px_5px)]'
+								: 'bg-accent'
+						]}
 						style:height="{Math.max(1.5, (posts / most) * 100)}%"
 					></span>
 				</span>
 			{/each}
-			<span class="mean" style:bottom="{(pace.mean / most) * 100}%"></span>
+			<span
+				class="pointer-events-none absolute inset-x-0 border-t-[1.5px] border-dashed border-strong opacity-55"
+				style:bottom="{(pace.mean / most) * 100}%"
+			></span>
 			{#if shown && at !== null}
 				<p
-					class="tip"
+					class="pointer-events-none absolute bottom-[calc(100%_+_0.4rem)] z-[2] grid w-36 -translate-x-1/2 rounded-[0.7rem] border border-line bg-card px-[0.7rem] py-[0.45rem] text-[0.78rem] leading-[1.4] text-ink shadow-[0_6px_20px_rgb(0_0_0_/_0.18)]"
 					style:left="clamp(4.5rem, {((at + 0.5) / days.length) * 100}%, calc(100% - 4.5rem))"
 					aria-hidden="true"
 				>
 					{date(shown.day)}
-					<strong>{m.intelPostsCount({ count: full(shown.posts, locale) })}</strong>
+					<strong class="text-[0.925rem] tabular-nums text-strong"
+						>{m.intelPostsCount({ count: full(shown.posts, locale) })}</strong
+					>
 					<span>{m.statsForwards()}: {full(shown.forwards, locale)}</span>
 				</p>
 			{/if}
 		</div>
-		<p class="axis" aria-hidden="true">
+		<p
+			class="mt-[0.4rem] flex justify-between gap-3 text-xs tabular-nums text-muted"
+			aria-hidden="true"
+		>
 			<span>{date(days[0].day)}</span>
-			<span class="key">{m.intelPaceMean({ count: full(Math.round(pace.mean), locale) })}</span>
+			<span
+				class="before:mr-[0.35rem] before:inline-block before:w-[1.1rem] before:border-t-[1.5px] before:border-dashed before:border-strong before:align-middle before:opacity-60 before:content-['']"
+				>{m.intelPaceMean({ count: full(Math.round(pace.mean), locale) })}</span
+			>
 			<span>{days.at(-1)!.day >= today ? m.intelTalkingToday() : date(days.at(-1)!.day)}</span>
 		</p>
 	{:else}
-		<p class="i-lead">{m.feedNoData()}</p>
+		<p class="mt-[0.3rem] max-w-[44rem] text-[0.925rem] leading-[1.5] text-muted">
+			{m.feedNoData()}
+		</p>
 	{/if}
 </section>
-
-<style>
-	.lately {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.2rem 0.6rem;
-		margin-top: 0.4rem;
-		font-size: 0.9rem;
-		color: var(--ink);
-	}
-	.lately strong {
-		font-size: 2rem;
-		font-weight: 800;
-		line-height: 1.1;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.columns {
-		position: relative;
-		display: flex;
-		height: 9rem;
-		margin-top: 1rem;
-		border-bottom: 1px solid var(--line);
-		touch-action: pan-y;
-	}
-	.columns > span:not(.mean) {
-		display: flex;
-		min-width: 0;
-		flex: 1;
-		align-items: flex-end;
-		padding-inline: 1px;
-	}
-	.columns > span > span {
-		width: 100%;
-		border-radius: 3px 3px 0 0;
-		background: var(--accent);
-		transition:
-			height 300ms ease,
-			opacity 120ms ease;
-	}
-	/* Today is not over yet. */
-	.columns .running {
-		background: repeating-linear-gradient(
-			-45deg,
-			var(--accent) 0 2px,
-			color-mix(in oklab, var(--accent) 35%, var(--card)) 2px 5px
-		);
-	}
-	.off > span {
-		opacity: 0.45;
-	}
-	.mean {
-		position: absolute;
-		inset-inline: 0;
-		border-top: 1.5px dashed var(--strong);
-		opacity: 0.55;
-		pointer-events: none;
-	}
-	.tip {
-		position: absolute;
-		bottom: calc(100% + 0.4rem);
-		z-index: 2;
-		display: grid;
-		width: 9rem;
-		transform: translateX(-50%);
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--card);
-		box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
-		padding: 0.45rem 0.7rem;
-		font-size: 0.78rem;
-		line-height: 1.4;
-		pointer-events: none;
-		color: var(--ink);
-	}
-	.tip strong {
-		font-size: 0.925rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.axis {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.75rem;
-		margin-top: 0.4rem;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.key::before {
-		content: '';
-		display: inline-block;
-		width: 1.1rem;
-		margin-right: 0.35rem;
-		border-top: 1.5px dashed var(--strong);
-		opacity: 0.6;
-		vertical-align: middle;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.columns > span > span {
-			transition: none;
-		}
-	}
-</style>

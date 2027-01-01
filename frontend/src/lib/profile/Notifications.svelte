@@ -108,7 +108,7 @@
 	<Pane id="notify-title" title={m.profileNotificationsTitle()} icon={IconBell}>
 		{#snippet side()}
 			{#if supported !== false}
-				<label class="hit">
+				<label class="grid min-h-11 min-w-11 -mr-[0.4rem] cursor-pointer place-items-center">
 					<span class="sr-only">{m.profileNotificationsTitle()}</span>
 					<input
 						type="checkbox"
@@ -122,35 +122,11 @@
 				</label>
 			{/if}
 		{/snippet}
-		<p id="notify-text">
+		<p id="notify-text" class="mt-[0.4rem] text-muted">
 			{daily ? m.profileNotifyDaily({ time: clock }) : m.profileNotifyNone()}
 		</p>
-		<p class="note" role="status">
+		<p class="text-sm font-bold text-ink mt-[0.4rem] empty:m-0" role="status">
 			{supported === false ? m.profileNotificationsUnavailable() : note}
 		</p>
 	</Pane>
 {/if}
-
-<style>
-	.hit {
-		display: grid;
-		place-items: center;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		margin-right: -0.4rem;
-		cursor: pointer;
-	}
-	p {
-		margin-top: 0.4rem;
-		color: var(--muted);
-	}
-	.note {
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--ink);
-	}
-	/* Still there for screen readers, so they hear the text when it comes. */
-	.note:empty {
-		margin: 0;
-	}
-</style>

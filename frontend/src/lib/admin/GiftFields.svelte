@@ -58,10 +58,12 @@
 		node.setCustomValidity(reversed ? m.adminGiftsInvalidWindow() : '');
 </script>
 
-<div class="gift-fields">
+<div class="grid gap-[1.1rem]">
 	<ChoiceCards name="kind" label={m.adminGiftsKind()} options={kinds} bind:value={draft.kind} row />
 
-	<div class="pair">
+	<div
+		class="grid grid-cols-[repeat(auto-fit,minmax(min(13rem,100%),1fr))] items-start gap-x-5 gap-y-4"
+	>
 		{#if draft.kind !== 'reset'}
 			<DaysField bind:value={draft.days} label={m.adminGiftsDays()} presets={[7, 30, 90]} />
 		{/if}
@@ -79,22 +81,24 @@
 	</div>
 
 	<div>
-		<div class="pair">
-			<label class="admin-field">
-				<span>{m.adminGiftsValidFrom()}</span>
+		<div
+			class="grid grid-cols-[repeat(auto-fit,minmax(min(13rem,100%),1fr))] items-start gap-x-5 gap-y-4"
+		>
+			<label class="block text-[0.8125rem]">
+				<span class="mb-1 block font-bold text-strong">{m.adminGiftsValidFrom()}</span>
 				<input
 					name="validFrom"
-					class="admin-input"
+					class="w-full min-h-11 rounded-xl border border-line bg-page-2 px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 					type="datetime-local"
 					bind:value={draft.from}
 					onchange={() => span && lasts(span)}
 				/>
 			</label>
-			<label class="admin-field">
-				<span>{m.adminGiftsValidUntil()}</span>
+			<label class="block text-[0.8125rem]">
+				<span class="mb-1 block font-bold text-strong">{m.adminGiftsValidUntil()}</span>
 				<input
 					name="validUntil"
-					class="admin-input"
+					class="w-full min-h-11 rounded-xl border border-line bg-page-2 px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 					type="datetime-local"
 					bind:value={draft.until}
 					oninput={() => (span = null)}
@@ -103,35 +107,38 @@
 				/>
 			</label>
 		</div>
-		<div class="admin-presets" role="group" aria-label={m.adminGiftsWindow()}>
-			<button type="button" aria-pressed={!draft.until} onclick={() => lasts(null)}>
+		<div
+			class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted"
+			role="group"
+			aria-label={m.adminGiftsWindow()}
+		>
+			<button
+				type="button"
+				class="relative min-h-8 rounded-full border border-line px-[0.7rem] py-[0.1rem] font-bold transition-[border-color,color,transform] duration-150 ease-[ease] after:absolute after:inset-x-[-0.1rem] after:inset-y-[-0.375rem] after:content-[''] hover:border-accent hover:text-accent active:scale-[0.96] aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+				aria-pressed={!draft.until}
+				onclick={() => lasts(null)}
+			>
 				{m.adminGiftNoEnd()}
 			</button>
 			{#each [7, 30] as days (days)}
 				<button
 					type="button"
+					class="relative min-h-8 rounded-full border border-line px-[0.7rem] py-[0.1rem] font-bold transition-[border-color,color,transform] duration-150 ease-[ease] after:absolute after:inset-x-[-0.1rem] after:inset-y-[-0.375rem] after:content-[''] hover:border-accent hover:text-accent active:scale-[0.96] aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 					aria-pressed={span === days && Boolean(draft.until)}
 					onclick={() => lasts(days)}
 				>
 					{daysText(days)}
 				</button>
 			{/each}
-			<span id="{own}-window" class={[problem && 'is-problem']}>
+			<span
+				id="{own}-window"
+				class={[
+					'empty:hidden',
+					problem && 'text-[color-mix(in_oklab,var(--color-error)_70%,var(--strong))]'
+				]}
+			>
 				{problem || m.adminGiftZone({ zone })}
 			</span>
 		</div>
 	</div>
 </div>
-
-<style>
-	.gift-fields {
-		display: grid;
-		gap: 1.1rem;
-	}
-	.pair {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-		gap: 1rem 1.25rem;
-		align-items: start;
-	}
-</style>

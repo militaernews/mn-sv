@@ -92,14 +92,14 @@
 </script>
 
 <input
-	class="name"
+	class="name mb-[0.35rem] min-h-11 w-full rounded-[0.6rem] bg-transparent px-[0.35rem] text-[1.15rem] font-bold text-ellipsis [font-family:var(--font-display)] transition-[background-color] duration-150 ease-[ease] placeholder:text-muted hover:bg-[color-mix(in_srgb,var(--accent-soft)_60%,transparent)] focus:bg-accent-soft focus:outline-2 focus:outline-accent focus:outline-offset-0"
 	maxlength="120"
 	value={doc.title}
 	placeholder={m.geoUntitled()}
 	aria-label={m.geoTitle()}
 	oninput={(event) => maps.change({ title: event.currentTarget.value }, 'title')}
 />
-<div class="head">
+<div class="head mb-[0.7rem] flex flex-wrap gap-[0.4rem]">
 	<button type="button" class="ghost" onclick={() => (shelf = true)}>
 		<IconFolder aria-hidden="true" />{m.geoMine()}
 		{#if maps.list.length}<b>{maps.list.length}</b>{/if}
@@ -129,14 +129,24 @@
 			]}
 		/>
 	{/if}
-	<ul class="items" bind:this={list}>
+	<ul class="items mt-[0.4rem] grid gap-[0.3rem]" bind:this={list}>
 		{#each shown as item (item.id)}
 			{const own = $derived(stage.selected === item.id)}
-			<li class={[own && 'own', item.done && 'done', item.hidden && 'away']} data-item={item.id}>
-				<div class="line">
+			<li
+				class={[
+					'rounded-[0.95rem] border transition-[background-color,border-color] duration-150 ease-[ease] hover:bg-[color-mix(in_srgb,var(--accent-soft)_60%,transparent)]',
+					own
+						? 'own border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] bg-card'
+						: 'border-transparent',
+					item.done && 'done',
+					item.hidden && 'away'
+				]}
+				data-item={item.id}
+			>
+				<div class="line flex items-center">
 					<button
 						type="button"
-						class="pick"
+						class="pick flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-[0.65rem] rounded-[0.95rem] px-2 py-[0.35rem] text-left focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 						aria-expanded={own}
 						onclick={() => {
 							const opens = !own;
@@ -144,25 +154,45 @@
 							if (opens && !item.hidden) stage.bring(item);
 						}}
 					>
-						<svg width="32" height="32" aria-hidden="true">
+						<svg
+							class={['flex-none rounded-[0.6rem] bg-[#1b2f4d]', item.hidden && 'opacity-40']}
+							width="32"
+							height="32"
+							aria-hidden="true"
+						>
 							<MarkShapes marks={legendSample(item, [16, 16], 1.4, ICONS, localeState.value)} />
 						</svg>
-						<span>
-							<strong>{item.name || KINDS[item.kind]()}</strong>
-							<small>{about(item)}</small>
+						<span class="grid min-w-0 leading-[1.3]">
+							<strong
+								class={[
+									'overflow-hidden text-ellipsis whitespace-nowrap text-[0.9rem]',
+									item.done && 'text-muted line-through'
+								]}>{item.name || KINDS[item.kind]()}</strong
+							>
+							<small class="text-[0.74rem] text-muted tabular-nums">{about(item)}</small>
 						</span>
-						{#if item.hidden}<IconEyeOff aria-hidden="true" />{/if}
+						{#if item.hidden}<IconEyeOff
+								class={['ml-auto text-muted', item.hidden && 'opacity-40']}
+								aria-hidden="true"
+							/>{/if}
 					</button>
 					<button
 						type="button"
-						class="tick"
+						class="tick group grid size-11 flex-none place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 						role="checkbox"
 						aria-checked={item.done}
 						aria-label={m.geoTick({ name: item.name || KINDS[item.kind]() })}
 						title={m.geoTickHint()}
 						onclick={() => stage.edit(item.id, { done: !item.done })}
 					>
-						<i><IconCheck aria-hidden="true" /></i>
+						<i
+							class={[
+								'grid size-[1.4rem] place-items-center rounded-full border-2 text-[0.85rem] transition-[background-color,border-color,scale] duration-150 ease-[ease]',
+								item.done
+									? 'scale-[1.06] border-[#1f9d55] bg-[#1f9d55] text-white'
+									: 'border-line text-transparent group-hover:border-[#1f9d55]'
+							]}><IconCheck aria-hidden="true" /></i
+						>
 					</button>
 				</div>
 				{#if own}<ItemEditor {item} />{/if}
@@ -170,10 +200,10 @@
 		{/each}
 	</ul>
 {:else}
-	<div class="empty">
+	<div class="empty grid gap-2 rounded-2xl border border-dashed border-line px-4 py-[1.1rem]">
 		<strong>{m.geoEmpty()}</strong>
-		<p>{m.geoEmptyText()}</p>
-		<div class="examples">
+		<p class="text-[0.84rem] text-muted">{m.geoEmptyText()}</p>
+		<div class="examples flex flex-wrap gap-[0.4rem]">
 			{#each EXAMPLES as example (example.id)}
 				<button
 					type="button"
@@ -190,7 +220,7 @@
 	</div>
 {/if}
 
-<div class="foot">
+<div class="foot mt-[0.8rem] flex flex-wrap gap-[0.4rem]">
 	<button type="button" class="ghost" aria-expanded={pasting} onclick={() => (pasting = !pasting)}>
 		<IconPaste aria-hidden="true" />{m.geoAddMany()}
 	</button>
@@ -204,15 +234,15 @@
 	{/if}
 </div>
 {#if pasting}
-	<div class="paste">
+	<div class="paste mt-[0.6rem] grid gap-2">
 		<textarea
-			class="textarea w-full"
+			class="textarea w-full tabular-nums"
 			rows="4"
 			bind:value={pasted}
 			aria-label={m.geoAddMany()}
 			placeholder={'Bakhmut; 48.59, 38.00\nChasiv Yar 48.5870, 37.8340\n37U DQ 27 82'}></textarea>
-		<p>{m.geoAddHint()}</p>
-		<div>
+		<p class="text-[0.84rem] text-muted">{m.geoAddHint()}</p>
+		<div class="flex flex-wrap gap-[0.4rem]">
 			<label class="ghost">
 				{m.chOpenFile()}
 				<input
@@ -230,165 +260,3 @@
 {/if}
 
 <MapsDialog bind:open={shelf} />
-
-<style>
-	.name {
-		width: 100%;
-		min-height: 2.75rem;
-		margin-bottom: 0.35rem;
-		padding-inline: 0.35rem;
-		border-radius: 0.6rem;
-		background: none;
-		font-family: var(--font-display);
-		font-size: 1.15rem;
-		font-weight: 700;
-		text-overflow: ellipsis;
-		transition: background-color 150ms;
-	}
-	.name::placeholder {
-		color: var(--muted);
-	}
-	.name:hover {
-		background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
-	}
-	.name:focus {
-		background: var(--accent-soft);
-		outline: 2px solid var(--accent);
-	}
-	.head,
-	.foot,
-	.paste > div,
-	.examples {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	.head {
-		margin-bottom: 0.7rem;
-	}
-	.foot {
-		margin-top: 0.8rem;
-	}
-	.items {
-		display: grid;
-		gap: 0.3rem;
-		margin-top: 0.4rem;
-	}
-	li {
-		border: 1px solid transparent;
-		border-radius: 0.95rem;
-		transition:
-			background-color 150ms,
-			border-color 150ms;
-	}
-	li:hover {
-		background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
-	}
-	li.own {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-		background: var(--card);
-	}
-	.line {
-		display: flex;
-		align-items: center;
-	}
-	.pick {
-		display: flex;
-		min-width: 0;
-		min-height: 3.25rem;
-		flex: 1;
-		align-items: center;
-		gap: 0.65rem;
-		padding: 0.35rem 0.5rem;
-		border-radius: 0.95rem;
-		text-align: left;
-	}
-	.pick:focus-visible,
-	.tick:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.pick svg {
-		flex: none;
-		border-radius: 0.6rem;
-		background: #1b2f4d;
-	}
-	.pick > :global(svg:last-child) {
-		margin-left: auto;
-		color: var(--muted);
-	}
-	.pick span {
-		display: grid;
-		min-width: 0;
-		line-height: 1.3;
-	}
-	strong {
-		overflow: hidden;
-		font-size: 0.9rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	small {
-		color: var(--muted);
-		font-size: 0.74rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.done strong {
-		color: var(--muted);
-		text-decoration: line-through;
-	}
-	.away .pick svg {
-		opacity: 0.4;
-	}
-	.tick {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-	}
-	.tick i {
-		display: grid;
-		width: 1.4rem;
-		height: 1.4rem;
-		place-items: center;
-		border: 2px solid var(--line);
-		border-radius: 999px;
-		color: transparent;
-		font-size: 0.85rem;
-		transition:
-			background-color 150ms,
-			border-color 150ms,
-			transform 150ms;
-	}
-	.tick:hover i {
-		border-color: #1f9d55;
-	}
-	.tick[aria-checked='true'] i {
-		border-color: #1f9d55;
-		background: #1f9d55;
-		color: #ffffff;
-		transform: scale(1.06);
-	}
-	.empty {
-		display: grid;
-		gap: 0.5rem;
-		padding: 1.1rem 1rem;
-		border: 1px dashed var(--line);
-		border-radius: 1rem;
-	}
-	.empty p,
-	.paste p {
-		color: var(--muted);
-		font-size: 0.84rem;
-	}
-	.paste {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 0.6rem;
-	}
-	.paste textarea {
-		font-variant-numeric: tabular-nums;
-	}
-</style>

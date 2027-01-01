@@ -34,10 +34,10 @@
 	const wrong = $derived(filled && !readable && paused);
 </script>
 
-<div class="compare">
-	<label for={id}>{label}</label>
-	<div class="line">
-		<span class="box">
+<div class="border-t border-line pt-5">
+	<label for={id} class="text-[0.95rem] font-bold text-strong">{label}</label>
+	<div class="mt-2 flex flex-wrap gap-2">
+		<span class="relative min-w-0 flex-[1_1_14rem]">
 			<input
 				{id}
 				bind:value
@@ -48,11 +48,12 @@
 				aria-invalid={wrong || undefined}
 				aria-describedby={wrong ? `${id}-note` : undefined}
 				onblur={() => (paused = true)}
+				class="min-h-[2.875rem] w-full rounded-[0.8rem] border border-line bg-page-2 py-0 pr-[2.9rem] pl-[0.9rem] text-base text-strong outline-none transition-[border-color,box-shadow] duration-150 focus:border-accent focus:shadow-[0_0_0_4px_var(--ring)] aria-[invalid=true]:border-error motion-reduce:transition-none"
 			/>
 			{#if filled}
 				<button
 					type="button"
-					class="clear"
+					class="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted hover:text-strong"
 					aria-label={m.convClear()}
 					onclick={() => {
 						value = '';
@@ -64,121 +65,38 @@
 			{/if}
 		</span>
 		{#if onswap && filled && readable}
-			<button type="button" class="exchange" onclick={onswap}>
-				<IconSwap class="size-4" aria-hidden="true" />
+			<button
+				type="button"
+				class="group inline-flex min-h-[2.875rem] items-center gap-[0.45rem] rounded-full border border-line px-4 text-sm font-bold text-strong transition-[border-color] duration-150 hover:border-accent hover:text-accent"
+				onclick={onswap}
+			>
+				<IconSwap
+					class="size-4 transition-transform duration-[260ms] ease-[cubic-bezier(0.2,1.4,0.3,1)] group-active:rotate-180 motion-reduce:transition-none"
+					aria-hidden="true"
+				/>
 				{m.convSwap()}
 			</button>
 		{/if}
 	</div>
 	{#if wrong}
-		<p class="wrong" id="{id}-note">{m.convCompareBad()}</p>
+		<p
+			class="mt-2 text-sm font-semibold text-strong motion-safe:animate-[conv-in_200ms_ease-out]"
+			id="{id}-note"
+		>
+			{m.convCompareBad()}
+		</p>
 	{:else if filled && readable}
-		<div class="result" role="status">{@render children?.()}</div>
+		<div class="mt-4 motion-safe:animate-[conv-in_200ms_ease-out]" role="status">
+			{@render children?.()}
+		</div>
 	{/if}
 </div>
 
 <style>
-	.compare {
-		border-top: 1px solid var(--line);
-		padding-top: 1.25rem;
-	}
-	label {
-		font-size: 0.95rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.line {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
-	}
-	.box {
-		position: relative;
-		min-width: 0;
-		flex: 1 1 14rem;
-	}
-	input {
-		width: 100%;
-		min-height: 2.875rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--bg-2);
-		padding-inline: 0.9rem 2.9rem;
-		font-size: 1rem;
-		color: var(--strong);
-		outline: none;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	input:focus {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--ring);
-	}
-	input[aria-invalid] {
-		border-color: var(--color-error);
-	}
-	.clear {
-		position: absolute;
-		inset-block: 0;
-		right: 0;
-		display: grid;
-		width: 2.75rem;
-		place-items: center;
-		color: var(--muted);
-	}
-	.clear:hover {
-		color: var(--strong);
-	}
-	.exchange {
-		display: inline-flex;
-		min-height: 2.875rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.exchange:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.exchange :global(svg) {
-		transition: transform 260ms cubic-bezier(0.2, 1.4, 0.3, 1);
-	}
-	.exchange:active :global(svg) {
-		transform: rotate(180deg);
-	}
-	.wrong {
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.result {
-		margin-top: 1rem;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.result,
-		.wrong {
-			animation: in 200ms ease-out;
-		}
-	}
-	@keyframes in {
+	@keyframes -global-conv-in {
 		from {
 			opacity: 0;
 			transform: translateY(6px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		input,
-		.exchange :global(svg) {
-			transition: none;
 		}
 	}
 </style>

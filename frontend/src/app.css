@@ -90,6 +90,28 @@
 	--font-display: 'BlackedOut', 'HP Simplified', sans-serif;
 	--font-ww3: 'Baloo 2', 'HP Simplified', sans-serif;
 }
+/* Colours stay CSS variables so the theme and Telegram switch at runtime; these inline
+   theme tokens expose them as Tailwind utilities for markup. */
+@theme inline {
+	--color-page: var(--bg);
+	--color-page-2: var(--bg-2);
+	--color-card: var(--card);
+	--color-ink: var(--ink);
+	--color-muted: var(--muted);
+	--color-line: var(--line);
+	--color-strong: var(--strong);
+	--color-accent: var(--accent);
+	--color-accent-ink: var(--accent-ink);
+	--color-accent-soft: var(--accent-soft);
+	--color-glass: var(--bg-glass);
+	--color-code: var(--code);
+	--color-star: var(--star);
+	--color-star-soft: var(--star-soft);
+	--radius-card: var(--card-radius);
+	--container-page: 72rem;
+	--container-wide: 80rem;
+	--container-reading: 48rem;
+}
 h1,
 .font-display,
 .editorial-title {
@@ -229,6 +251,8 @@ h1,
 
 html {
 	scroll-behavior: smooth;
+	/* Browser pinch zoom is turned off; maps and the citation graph zoom themselves. */
+	touch-action: pan-x pan-y;
 }
 
 /* Telegram WebView: respect the bottom inset and stop decoration from fighting the app chrome */
@@ -269,363 +293,6 @@ body main {
 #main {
 	flex: 1 0 auto;
 	min-width: 0;
-}
-
-/* Shared page rhythm and primitives. Pages opt into these instead of repeating
-   container, header and empty-state styles. */
-.page-shell {
-	width: 100%;
-	max-width: var(--page-max);
-	min-width: 0;
-	margin-inline: auto;
-	padding: var(--page-top) var(--page-gutter) var(--page-bottom);
-}
-.page-shell--wide {
-	max-width: var(--page-wide);
-}
-.page-shell--reading {
-	max-width: var(--page-reading);
-}
-.page-shell--flush {
-	padding: 0;
-}
-.mn-page-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 1rem 1.5rem;
-	margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
-}
-.mn-page-head-main {
-	min-width: 0;
-	flex: 1 1 32rem;
-}
-.mn-eyebrow {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-	margin-bottom: 0.4rem;
-	font-size: 0.72rem;
-	font-weight: 800;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--accent);
-}
-.mn-page-title-row {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	min-width: 0;
-}
-.mn-page-icon {
-	display: grid;
-	width: 2.75rem;
-	height: 2.75rem;
-	flex: none;
-	place-items: center;
-	border-radius: 0.9rem;
-	background: var(--accent-soft);
-	color: var(--accent);
-}
-.mn-page-title {
-	min-width: 0;
-	font-family: var(--font-display);
-	font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
-	font-weight: 800;
-	line-height: 1.1;
-	letter-spacing: -0.02em;
-	color: var(--strong);
-	overflow-wrap: anywhere;
-}
-.mn-page-lead {
-	max-width: 68ch;
-	margin-top: 0.55rem;
-	font-size: 1rem;
-	line-height: 1.6;
-	color: var(--muted);
-	text-wrap: pretty;
-}
-.mn-page-actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem;
-}
-.mn-back {
-	display: inline-flex;
-	min-height: 2.75rem;
-	align-items: center;
-	gap: 0.35rem;
-	margin-bottom: 0.65rem;
-	font-size: 0.85rem;
-	font-weight: 700;
-	color: var(--accent);
-}
-.mn-back:hover {
-	text-decoration: underline;
-}
-.mn-section-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0.25rem 1rem;
-	margin-bottom: 0.85rem;
-}
-.mn-section-head h2 {
-	font-size: 1.25rem;
-	font-weight: 800;
-	letter-spacing: -0.02em;
-	color: var(--strong);
-}
-.mn-section-head p {
-	max-width: 65ch;
-	font-size: 0.875rem;
-	color: var(--muted);
-}
-/* Intel section headings and leads, shared by the pages and their components. */
-.i-h2 {
-	font-family: var(--font-display);
-	font-size: 1.3rem;
-	font-weight: 800;
-	letter-spacing: -0.01em;
-	color: var(--strong);
-}
-.i-lead {
-	max-width: 44rem;
-	margin-top: 0.3rem;
-	font-size: 0.925rem;
-	line-height: 1.5;
-	color: var(--muted);
-}
-.i-h3 {
-	font-size: 1rem;
-	font-weight: 800;
-	color: var(--strong);
-}
-.mn-card {
-	border: 1px solid var(--line);
-	border-radius: var(--card-radius);
-	background: var(--card);
-	padding: 1.15rem 1.25rem;
-}
-.mn-panel {
-	border: 1px solid var(--line);
-	border-radius: var(--card-radius);
-	background: var(--card);
-	min-width: 0;
-}
-.mn-empty {
-	display: grid;
-	justify-items: start;
-	gap: 0.6rem;
-	border: 1px dashed var(--line);
-	border-radius: var(--card-radius);
-	background: color-mix(in srgb, var(--card) 60%, transparent);
-	padding: 1.5rem;
-	color: var(--muted);
-}
-.mn-empty strong {
-	font-size: 1rem;
-	color: var(--strong);
-}
-.mn-empty p {
-	max-width: 60ch;
-	font-size: 0.9rem;
-}
-.mn-empty :is(button, a) {
-	display: inline-flex;
-	min-height: 2.75rem;
-	align-items: center;
-	justify-content: center;
-	gap: 0.45rem;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--card);
-	padding: 0 1rem;
-	font-size: 0.875rem;
-	font-weight: 700;
-	color: var(--strong);
-}
-.mn-empty :is(button, a):hover {
-	border-color: var(--accent);
-	color: var(--accent);
-}
-.mn-tag {
-	display: inline-flex;
-	align-items: center;
-	border-radius: 999px;
-	background: var(--bg-2);
-	padding: 0.15rem 0.65rem;
-	font-size: 0.8125rem;
-	font-weight: 700;
-	color: var(--ink);
-}
-.mn-tag.is-new {
-	background: var(--accent-soft);
-	color: var(--accent);
-}
-.mn-mark {
-	border-radius: 0.3em;
-	padding: 0 0.12em;
-	background: color-mix(in srgb, var(--accent) 24%, transparent);
-	color: inherit;
-}
-.mn-skeleton {
-	border-radius: 0.6rem;
-	background: var(--bg-2);
-	animation: mn-breathe 1.6s ease-in-out infinite;
-}
-@keyframes mn-breathe {
-	50% {
-		opacity: 0.45;
-	}
-}
-.mn-sticky-aside {
-	position: sticky;
-	top: var(--sticky-top);
-	max-height: calc(100dvh - var(--site-header) - 2 * var(--sticky-gap));
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	scrollbar-width: thin;
-}
-.mn-button {
-	display: inline-flex;
-	min-height: 2.75rem;
-	align-items: center;
-	justify-content: center;
-	gap: 0.5rem;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--card);
-	padding: 0 1rem;
-	font-size: 0.875rem;
-	font-weight: 700;
-	color: var(--strong);
-	transition:
-		border-color 150ms ease,
-		color 150ms ease,
-		background-color 150ms ease;
-}
-.mn-button:hover {
-	border-color: var(--accent);
-	color: var(--accent);
-}
-.mn-button:active:not(:disabled) {
-	transform: scale(0.97);
-}
-.mn-button.is-main {
-	border-color: transparent;
-	background: var(--accent);
-	color: var(--accent-ink);
-}
-.mn-button.is-telegram {
-	border-color: transparent;
-	background: #1b78a8;
-	color: white;
-}
-.mn-button.is-telegram:hover {
-	color: white;
-	filter: brightness(1.08);
-}
-.mn-button.is-lg {
-	padding-inline: 1.25rem;
-	font-size: 0.9375rem;
-	line-height: 1.25;
-}
-.mn-button.is-small {
-	position: relative;
-	min-height: 2.25rem;
-	padding-inline: 0.85rem;
-	font-size: 0.825rem;
-}
-.mn-button.is-small::after {
-	content: '';
-	position: absolute;
-	inset: -0.3rem 0;
-}
-.mn-button:disabled,
-.mn-button[aria-disabled='true'] {
-	opacity: 0.55;
-	pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-	.mn-button:active:not(:disabled) {
-		transform: none;
-	}
-}
-.mn-pill {
-	display: inline-flex;
-	min-height: 2.75rem;
-	flex: none;
-	align-items: center;
-	justify-content: center;
-	gap: 0.45rem;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--card);
-	padding-inline: 1.05rem;
-	font-size: 0.875rem;
-	font-weight: 700;
-	color: var(--strong);
-	transition:
-		border-color 150ms ease,
-		background-color 150ms ease;
-}
-.mn-pill:hover {
-	border-color: var(--accent);
-}
-.mn-pill.is-small {
-	padding-inline: 0.85rem;
-}
-.mn-pill[aria-pressed='true'] {
-	border-color: var(--accent);
-	background: var(--accent-soft);
-}
-.mn-pill.is-main {
-	border-color: transparent;
-	background: var(--accent);
-	color: var(--accent-ink);
-}
-.mn-pill.is-main:hover {
-	color: var(--accent-ink);
-	filter: brightness(1.08);
-}
-.mn-pill:active:not(:disabled) {
-	transform: scale(0.97);
-}
-.mn-pill:disabled,
-.mn-pill[aria-disabled='true'] {
-	opacity: 0.55;
-	pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-	.mn-pill:active:not(:disabled) {
-		transform: none;
-	}
-}
-.site-footer {
-	margin-top: clamp(2.5rem, 5vw, 4rem);
-	border-top: 1px solid var(--line);
-	background: color-mix(in srgb, var(--bg-2) 45%, transparent);
-	color: var(--muted);
-	font-size: 0.875rem;
-}
-.site-footer-inner {
-	width: 100%;
-	max-width: var(--page-max);
-	margin-inline: auto;
-	padding: 1.75rem var(--page-gutter)
-		calc(max(1.75rem, env(safe-area-inset-bottom)) + var(--dock-height, 0px));
-}
-@media (prefers-reduced-motion: reduce) {
-	.mn-back:hover {
-		text-decoration: none;
-	}
-	.mn-skeleton {
-		animation: none;
-	}
 }
 
 /* Full-viewport tools: the header keeps its natural height and the page fills
@@ -1102,145 +769,12 @@ body:has(.app-content.fills) {
 	font-family: 'HP Simplified', 'Noto Sans', sans-serif;
 }
 
-/* About page: slow colour flow and a gentle staggered entrance. */
-@keyframes about-flow {
-	0% {
-		background-position: 0% 50%;
-	}
-	50% {
-		background-position: 100% 50%;
-	}
-	100% {
-		background-position: 0% 50%;
-	}
-}
-
-@keyframes about-rise {
-	from {
-		opacity: 0;
-		transform: translateY(14px);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-
-.about-ribbon {
-	background: linear-gradient(
-		90deg,
-		var(--accent),
-		var(--strong),
-		var(--accent),
-		var(--ink),
-		var(--accent)
-	);
-	background-size: 300% 100%;
-	animation: about-flow 14s ease-in-out infinite;
-}
-
-.about-rise {
-	animation: about-rise 0.55s ease-out both;
-}
-.about-rise:nth-child(2) {
-	animation-delay: 0.08s;
-}
-.about-rise:nth-child(3) {
-	animation-delay: 0.16s;
-}
-.about-rise:nth-child(4) {
-	animation-delay: 0.24s;
-}
-
-/* About page: slow orbit and gradient type for the featured channel. */
-.about-orbit {
-	animation: about-orbit 48s linear infinite;
-	transform-origin: center;
-}
-@keyframes about-orbit {
-	to {
-		transform: rotate(360deg);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.about-ribbon,
-	.about-rise,
-	.about-orbit {
-		animation: none;
-	}
-}
-
-/* Official Telegram Stars glyph, tinted with the surrounding text colour. */
-.tg-star {
-	display: inline-block;
-	width: 1em;
-	height: 1.07em;
-	vertical-align: -0.12em;
-	background-color: currentColor;
-	-webkit-mask: url('/img/telegram-star.svg') center / contain no-repeat;
-	mask: url('/img/telegram-star.svg') center / contain no-repeat;
-}
-
 /* Shared surfaces for the tool pages (viz, Newsmix). */
-@utility panel-muted {
-	background-color: color-mix(in oklab, var(--bg-2) 70%, transparent);
-	border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
-	border-radius: 1rem;
-}
 
 /* Press feedback for the tool pages' controls: a small squeeze on tap, none
    when the user asked for reduced motion. */
-.flinch {
-	transition: transform 0.15s ease;
-}
-.flinch:active {
-	transform: scale(0.97);
-}
-@media (prefers-reduced-motion: reduce) {
-	.flinch {
-		transition: none;
-	}
-	.flinch:active {
-		transform: none;
-	}
-}
-
-@utility field-control {
-	background-color: var(--bg-2);
-	color: var(--ink);
-	border-width: 1px;
-	border-color: color-mix(in oklab, var(--ink) 20%, transparent);
-	transition:
-		color 0.2s ease,
-		border-color 0.2s ease,
-		background-color 0.2s ease;
-	&:focus {
-		border-color: var(--accent);
-		outline: none;
-	}
-}
 
 /* Daily limits bar: hatched track, solid remaining fill, projection marker. */
-.usage-hatch {
-	background-image: repeating-linear-gradient(
-		135deg,
-		var(--hatch-line, rgba(239, 68, 68, 0.18)) 0 1px,
-		transparent 1px 7px
-	);
-}
-
-/* Newsmix (native subpage) */
-@layer components {
-	.tg-panel {
-		@apply rounded-box border border-base-300/60 bg-base-200;
-	}
-	.tg-input {
-		@apply w-full rounded-field border border-base-300 bg-base-100 px-4 py-3 text-base-content placeholder-base-content/40 transition-colors focus:border-primary focus:outline-none;
-	}
-	.tg-row {
-		@apply flex items-center gap-3 px-4 py-3 transition-colors hover:bg-base-300/50 active:bg-base-300;
-	}
-}
 
 /* Soft cross-page transitions (View Transitions API). */
 @keyframes vt-fade-out {
@@ -1286,6 +820,24 @@ body:has(.app-content.fills) {
 	mix-blend-mode: normal;
 }
 
+/* Newsmix avatar morph and theme-change view transitions: pseudo-elements cannot take classes. */
+::view-transition-group(nm-avatar) {
+	animation-duration: 260ms;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+:root:has(.nm-main)::view-transition-old(root),
+:root:has(.nm-main)::view-transition-new(root) {
+	animation-duration: 180ms;
+}
+html[data-recolour] :is(.site-header, .site-rail) {
+	view-transition-name: none;
+}
+html[data-recolour]::view-transition-old(root),
+html[data-recolour]::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
 /* Subtle micro-interactions */
 :where(a, button, [role='button']) {
 	-webkit-tap-highlight-color: transparent;
@@ -1308,66 +860,36 @@ body:has(.app-content.fills) {
 	}
 }
 
-/* Navigation progress: a slim bar at the top that grows while the next page
-   loads, snaps to the end and hides. Purely decorative, never blocks clicks. */
-.nav-progress {
-	position: fixed;
-	inset: 0 0 auto;
-	z-index: 70;
-	height: 3px;
-	pointer-events: none;
-	opacity: 0;
-}
-.nav-progress.is-loading,
-.nav-progress.is-done {
-	opacity: 1;
-}
-.nav-progress-fill {
-	height: 100%;
-	width: 0;
-	border-radius: 0 999px 999px 0;
-	background: linear-gradient(
-		90deg,
-		var(--accent),
-		color-mix(in srgb, var(--accent) 50%, var(--strong))
-	);
-	box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-.nav-progress.is-loading .nav-progress-fill {
-	width: 85%;
-	transition: width 9s cubic-bezier(0.15, 0.6, 0.2, 1);
-}
-.nav-progress.is-done .nav-progress-fill {
-	width: 100%;
-	transition: width 180ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-	.nav-progress.is-loading .nav-progress-fill {
-		width: 50%;
-		transition: none;
+@keyframes about-flow {
+	0%,
+	100% {
+		background-position: 0% 50%;
 	}
-	.nav-progress.is-done .nav-progress-fill {
-		width: 100%;
-		transition: none;
+	50% {
+		background-position: 100% 50%;
 	}
 }
-
-/* Small chips that pop in under a search box */
+@keyframes about-rise {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes about-orbit {
+	to {
+		transform: rotate(360deg);
+	}
+}
 @keyframes chip-in {
 	from {
 		opacity: 0;
 		transform: translateY(-3px) scale(0.94);
 	}
 }
-.chip-in {
-	animation: chip-in 220ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-	.chip-in {
-		animation: none;
-	}
-}
-
 /* `use:pauseOffscreen` (lib/offscreen.ts): looping decorations stop while scrolled away. */
 [data-offscreen],
 [data-offscreen] * {

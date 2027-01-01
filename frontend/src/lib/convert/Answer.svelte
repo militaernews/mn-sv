@@ -17,41 +17,16 @@
 	} = $props();
 </script>
 
-<div class="answer">
+<div class="flex items-center gap-4">
 	{@render aside?.()}
 	<div class="min-w-0">
-		<p class="big">
-			{big}{#if unit}{' '}<small>{unit}</small>{/if}
+		<p
+			class="text-[clamp(1.45rem,1rem+2.2vw,2.25rem)] leading-[1.15] font-extrabold tracking-[-0.02em] text-strong tabular-nums [overflow-wrap:anywhere]"
+		>
+			{big}{#if unit}{' '}<small class="text-[0.45em] font-bold tracking-normal text-muted"
+					>{unit}</small
+				>{/if}
 		</p>
-		{#if note}<p class="note">{note}</p>{/if}
+		{#if note}<p class="mt-[0.3rem] text-base text-muted tabular-nums">{note}</p>{/if}
 	</div>
 </div>
-
-<style>
-	.answer {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-	.big {
-		font-size: clamp(1.45rem, 1rem + 2.2vw, 2.25rem);
-		font-weight: 800;
-		line-height: 1.15;
-		letter-spacing: -0.02em;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	small {
-		font-size: 0.45em;
-		font-weight: 700;
-		letter-spacing: 0;
-		color: var(--muted);
-	}
-	.note {
-		margin-top: 0.3rem;
-		font-size: 1rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-</style>

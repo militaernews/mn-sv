@@ -35,18 +35,40 @@
 		if (href === '/newsmix') return /^\/newsmix(\/(channel|compare|language)(\/.*)?)?$/.test(path);
 		return path === href || path.startsWith(`${href}/`);
 	}
+
+	/* The dock is fixed only on phones; floating notices and back-to-top buttons clear it there. */
+	$effect(() => {
+		const phone = matchMedia('(width < 40rem)');
+		const root = document.documentElement.style;
+		const apply = () => {
+			if (phone.matches) root.setProperty('--dock-height', '4.5rem');
+			else root.removeProperty('--dock-height');
+		};
+		apply();
+		phone.addEventListener('change', apply);
+		return () => {
+			phone.removeEventListener('change', apply);
+			root.removeProperty('--dock-height');
+		};
+	});
+
+	const glass = `isolate bg-base-100/60 backdrop-blur-[32px] backdrop-saturate-[1.8] [-webkit-backdrop-filter:blur(32px)_saturate(1.8)] border border-white/25 shadow-[inset_0_1px_1px_rgb(255_255_255_/_0.35),inset_0_-1px_1px_rgb(255_255_255_/_0.08),0_20px_50px_-16px_rgb(0_0_0_/_0.55)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(to_bottom,rgb(255_255_255_/_0.16),rgb(255_255_255_/_0)_45%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:z-[2] after:rounded-[inherit] after:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.55),inset_0_-1px_0_rgb(255_255_255_/_0.14)] after:content-['']`;
+	const lens =
+		'shadow-[inset_0_1px_1px_rgb(255_255_255_/_0.4),inset_0_-1px_1px_rgb(255_255_255_/_0.1),0_2px_10px_-2px_rgb(0_0_0_/_0.35)] backdrop-blur-[8px] [-webkit-backdrop-filter:blur(8px)]';
 </script>
 
 {#snippet badge(href: string)}
 	{#if href === '/newsmix/favorites' && favorites.count > 0}
-		<span class="nm-count badge font-mono badge-xs tabular-nums badge-primary">
+		<span
+			class="badge badge-xs badge-primary font-mono tabular-nums motion-safe:animate-[nm-bump_260ms_ease]"
+		>
 			{favorites.count}
 		</span>
 	{/if}
 {/snippet}
 
-<nav aria-label={m.nmNavLabel()} class="nm-tabs mb-5 hidden sm:block">
-	<ul class="nm-glass relative flex gap-1 rounded-full p-1">
+<nav aria-label={m.nmNavLabel()} class="mb-5 hidden sm:block [view-transition-name:nm-tabs]">
+	<ul class="relative flex gap-1 rounded-full p-1 {glass}">
 		{#each sections.filter((section) => section.show) as section (section.href)}
 			{const Icon = $derived(section.icon)}
 			{const isActive = $derived(active(section.href))}
@@ -54,8 +76,8 @@
 				<a
 					href={section.href}
 					aria-current={isActive ? 'page' : undefined}
-					class="nm-tab flex h-10 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium transition-all {isActive
-						? 'nm-lens bg-base-100/80 text-base-content'
+					class="flex h-10 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium transition-all {isActive
+						? `${lens} bg-base-100/80 text-base-content`
 						: 'text-base-content/70 hover:bg-white/5 hover:text-base-content'}"
 				>
 					<Icon class="size-[18px]" aria-hidden="true" />
@@ -69,7 +91,7 @@
 
 <nav
 	aria-label={m.nmNavLabel()}
-	class="nm-bottom nm-glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[1.75rem] sm:hidden"
+	class="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[1.75rem] sm:hidden {glass} [view-transition-name:nm-bottom-nav]"
 >
 	<ul class="mx-auto flex max-w-lg px-1">
 		{#each sections.filter((section) => section.show) as section (section.href)}
@@ -79,13 +101,13 @@
 				<a
 					href={section.href}
 					aria-current={isActive ? 'page' : undefined}
-					class="nm-tab relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[min(11px,3.05vw)] font-medium transition-colors {isActive
+					class="relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[min(11px,3.05vw)] font-medium transition-colors {isActive
 						? 'text-primary'
 						: 'text-base-content/60'}"
 				>
 					<span
 						class="relative flex min-w-11 items-center justify-center rounded-2xl px-3 py-1 transition-all {isActive
-							? 'nm-lens bg-primary/20 ring-1 ring-primary/25'
+							? `${lens} bg-primary/20 ring-1 ring-primary/25`
 							: ''}"
 					>
 						<Icon class="size-5" aria-hidden="true" />
@@ -99,76 +121,9 @@
 </nav>
 
 <style>
-	/* Liquid glass: a frosted, saturated pane with a light sheen, a refractive
-	   rim and a soft shadow, over whatever the page shows behind it. */
-	.nm-glass {
-		isolation: isolate;
-		background:
-			linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 45%),
-			color-mix(in oklab, var(--color-base-100) 60%, transparent);
-		backdrop-filter: blur(32px) saturate(1.8);
-		-webkit-backdrop-filter: blur(32px) saturate(1.8);
-		border: 1px solid color-mix(in oklab, white 26%, transparent);
-		box-shadow:
-			inset 0 1px 1px rgb(255 255 255 / 0.35),
-			inset 0 -1px 1px rgb(255 255 255 / 0.08),
-			0 20px 50px -16px rgb(0 0 0 / 0.55);
-	}
-	.nm-glass::after {
-		/* The rim: a hairline that is bright at the top and fades to the sides. */
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: 2;
-		border-radius: inherit;
-		padding: 1px;
-		background: linear-gradient(
-			to bottom,
-			rgb(255 255 255 / 0.55),
-			rgb(255 255 255 / 0.06) 32%,
-			rgb(255 255 255 / 0.14)
-		);
-		-webkit-mask:
-			linear-gradient(#000 0 0) content-box,
-			linear-gradient(#000 0 0);
-		mask:
-			linear-gradient(#000 0 0) content-box,
-			linear-gradient(#000 0 0);
-		-webkit-mask-composite: xor;
-		mask-composite: exclude;
-		pointer-events: none;
-	}
-	/* The selected item is a small glass lens of its own. */
-	.nm-lens {
-		box-shadow:
-			inset 0 1px 1px rgb(255 255 255 / 0.4),
-			inset 0 -1px 1px rgb(255 255 255 / 0.1),
-			0 2px 10px -2px rgb(0 0 0 / 0.35);
-		backdrop-filter: blur(8px);
-	}
-	.nm-bottom {
-		view-transition-name: nm-bottom-nav;
-	}
-	/* Other floating things, such as the way back to the top, stay above the dock. */
-	@media (width < 40rem) {
-		:global(:root:has(.nm-bottom)) {
-			--dock-height: 4.5rem;
-		}
-	}
-	.nm-tabs {
-		view-transition-name: nm-tabs;
-	}
-	.nm-count {
-		animation: nm-bump 260ms ease;
-	}
-	@keyframes nm-bump {
+	@keyframes -global-nm-bump {
 		from {
 			transform: scale(0.6);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.nm-count {
-			animation: none;
 		}
 	}
 </style>

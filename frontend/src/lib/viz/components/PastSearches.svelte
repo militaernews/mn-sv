@@ -41,35 +41,52 @@
 
 {#if past.list.length && now}
 	<section aria-labelledby="viz-past">
-		<header>
-			<h2 id="viz-past">{m.vizPast()}</h2>
-			<p>{m.vizPastHint()}</p>
+		<header class="flex flex-wrap items-baseline gap-x-[0.8rem] gap-y-0">
+			<h2 id="viz-past" class="text-[1.15rem] font-extrabold text-strong">{m.vizPast()}</h2>
+			<p class="flex-1 text-[0.85rem] whitespace-nowrap text-muted">{m.vizPastHint()}</p>
 			<button
 				type="button"
-				class="quiet"
+				class="quiet min-h-11 text-sm font-bold text-accent hover:underline hover:underline-offset-[0.25em]"
 				onclick={() => without(() => past.set([]), m.vizPastCleared())}
 			>
 				{m.uiClear()}
 			</button>
 		</header>
-		<ul>
+		<ul
+			class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10.2rem),1fr))] gap-3 max-[40rem]:grid-cols-2"
+		>
 			{#each shown as entry (entry.id)}
-				<li animate:flip={{ duration: 200 }}>
-					<button type="button" class="again" onclick={() => void desk.repeat(entry)}>
-						<span class="thumb">
+				<li class="group relative" animate:flip={{ duration: 200 }}>
+					<button
+						type="button"
+						class="again grid h-full w-full content-start rounded-[1.1rem] border border-line bg-card px-2 pt-2 pb-3 text-left transition-[border-color,transform,translate,scale] duration-150 hover:-translate-y-0.5 hover:border-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+						onclick={() => void desk.repeat(entry)}
+					>
+						<span
+							class="thumb grid aspect-[3/2] place-items-center overflow-hidden rounded-xl bg-page-2 text-accent"
+						>
 							{#if entry.picture}
-								<img src={entry.picture} alt="" loading="lazy" />
+								<img class="h-full w-full object-cover" src={entry.picture} alt="" loading="lazy" />
 							{:else}
 								<IconText class="size-7" aria-hidden="true" />
 							{/if}
 						</span>
-						<strong>{entry.text}</strong>
-						<span class={['told', entry.first && 'known']}>{outcome(entry)}</span>
-						<small>{ago(entry.at, now, locale)}</small>
+						<strong class="mt-[0.55rem] truncate px-[0.3rem] text-[0.9rem] text-strong"
+							>{entry.text}</strong
+						>
+						<span
+							class={[
+								'told truncate px-[0.3rem] text-[0.8rem]',
+								entry.first ? 'known font-bold text-accent' : 'text-ink'
+							]}>{outcome(entry)}</span
+						>
+						<small class="truncate px-[0.3rem] text-xs text-muted"
+							>{ago(entry.at, now, locale)}</small
+						>
 					</button>
 					<button
 						type="button"
-						class="forget"
+						class="forget absolute top-[0.7rem] right-[0.7rem] grid size-8 place-items-center rounded-full bg-[rgb(4_10_20/0.62)] text-white opacity-0 transition-opacity duration-150 after:absolute after:inset-[-0.4rem] after:content-[''] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100! motion-reduce:transition-none"
 						aria-label={m.vizPastForget({ name: entry.text })}
 						onclick={() => without(() => past.remove(entry.id), entry.text)}
 					>
@@ -79,146 +96,14 @@
 			{/each}
 		</ul>
 		{#if past.list.length > FEW}
-			<button type="button" class="quiet" onclick={() => (all = !all)} aria-expanded={all}>
+			<button
+				type="button"
+				class="quiet min-h-11 text-sm font-bold text-accent hover:underline hover:underline-offset-[0.25em]"
+				onclick={() => (all = !all)}
+				aria-expanded={all}
+			>
 				{all ? m.intelShowLess() : m.intelShowAll({ count: past.list.length })}
 			</button>
 		{/if}
 	</section>
 {/if}
-
-<style>
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.8rem;
-	}
-	h2 {
-		font-size: 1.15rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	p {
-		flex: 1;
-		font-size: 0.85rem;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.quiet {
-		min-height: 2.75rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.quiet:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.25em;
-	}
-	ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.2rem), 1fr));
-		gap: 0.75rem;
-	}
-	li {
-		position: relative;
-	}
-	.again {
-		display: grid;
-		width: 100%;
-		height: 100%;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 0.5rem 0.5rem 0.75rem;
-		text-align: left;
-		transition:
-			border-color 150ms,
-			transform 150ms;
-	}
-	.again:hover {
-		border-color: var(--accent);
-		transform: translateY(-2px);
-	}
-	.again:active {
-		transform: scale(0.98);
-	}
-	.thumb {
-		display: grid;
-		aspect-ratio: 3 / 2;
-		place-items: center;
-		overflow: hidden;
-		border-radius: 0.75rem;
-		background: var(--bg-2);
-		color: var(--accent);
-	}
-	.thumb img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.again > :not(.thumb) {
-		overflow: hidden;
-		padding-inline: 0.3rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	strong {
-		margin-top: 0.55rem;
-		font-size: 0.9rem;
-		color: var(--strong);
-	}
-	.told {
-		font-size: 0.8rem;
-		color: var(--ink);
-	}
-	.known {
-		font-weight: 700;
-		color: var(--accent);
-	}
-	small {
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.forget {
-		position: absolute;
-		top: 0.7rem;
-		right: 0.7rem;
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		place-items: center;
-		border-radius: 999px;
-		background: rgb(4 10 20 / 0.62);
-		color: #ffffff;
-		opacity: 0;
-		transition: opacity 150ms;
-	}
-	.forget::after {
-		content: '';
-		position: absolute;
-		inset: -0.4rem;
-	}
-	li:is(:hover, :focus-within) .forget {
-		opacity: 1;
-	}
-	@media (hover: none) {
-		.forget {
-			opacity: 1;
-		}
-	}
-	@media (width < 40rem) {
-		ul {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.again,
-		.forget {
-			transition: none;
-		}
-		.again:is(:hover, :active) {
-			transform: none;
-		}
-	}
-</style>

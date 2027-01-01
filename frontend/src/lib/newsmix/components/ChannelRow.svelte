@@ -54,13 +54,19 @@
 
 {#snippet words(text: string)}
 	{#each highlightWords(text, marked) as part, i (i)}
-		{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}
+		{#if part.hit}<mark
+				class="rounded-[0.2rem] bg-[color-mix(in_srgb,var(--accent)_28%,transparent)] text-inherit"
+				>{part.text}</mark
+			>{:else}{part.text}{/if}
 	{/each}
 {/snippet}
 
 <svelte:element
 	this={pair.on ? 'button' : 'a'}
-	class={['line', chosen && 'chosen']}
+	class={[
+		'relative flex w-full min-h-[4.5rem] items-center gap-3 rounded-[inherit] pt-[0.7rem] pr-[3.6rem] pb-[0.8rem] pl-3 text-left transition-[background-color] duration-150 ease-[ease] hover:bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] active:bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent motion-reduce:transition-none @min-[34rem]:pr-[3.9rem]',
+		chosen && 'bg-accent-soft'
+	]}
 	href={pair.on ? undefined : `/newsmix/channel/${channel.channelId}`}
 	type={pair.on ? 'button' : undefined}
 	aria-pressed={pair.on ? chosen : undefined}
@@ -68,7 +74,10 @@
 	role={pair.on ? 'button' : undefined}
 	onclick={() => pair.on && pair.toggle(channel)}
 >
-	{#if place}<span class="place" aria-hidden="true">{place}</span>{/if}
+	{#if place}<span
+			class="hidden w-[1.9rem] flex-none text-right text-[0.8rem] font-bold tabular-nums text-muted @min-[34rem]:block"
+			aria-hidden="true">{place}</span
+		>{/if}
 	<ChannelAvatar
 		name={label}
 		username={channel.username}
@@ -76,253 +85,79 @@
 		size="md"
 		transitionId={channel.channelId}
 	/>
-	<span class="who">
-		<span class="name">
+	<span class="grid min-w-0 flex-1 gap-[0.15rem]">
+		<span class="flex min-w-0 items-center gap-[0.35rem] font-bold leading-[1.3] text-strong">
 			<span class="truncate" title={label === channel.name ? undefined : channel.name}
 				>{@render words(label)}</span
 			>
 			{#if channel.official}<OfficialBadge size="xs" />{/if}
 		</span>
-		<span class="about">
-			{#if note}<span class="bit note">{note}</span>{/if}
-			{#if byHandle && channel.username}<span class="bit">@{@render words(channel.username)}</span
+		<span
+			class="flex min-w-0 overflow-hidden text-[0.85rem] leading-[1.35] whitespace-nowrap text-muted [&>span+span]:before:mx-[0.4rem] [&>span+span]:before:content-['·'] @max-[34rem]:[&>span:not([data-wide]):not(:has(~span:not([data-wide])))]:min-w-0 @max-[34rem]:[&>span:not([data-wide]):not(:has(~span:not([data-wide])))]:flex-[0_1_auto] @max-[34rem]:[&>span:not([data-wide]):not(:has(~span:not([data-wide])))]:overflow-hidden @max-[34rem]:[&>span:not([data-wide]):not(:has(~span:not([data-wide])))]:text-ellipsis @min-[34rem]:[&>span:not(:has(~span))]:min-w-0 @min-[34rem]:[&>span:not(:has(~span))]:flex-[0_1_auto] @min-[34rem]:[&>span:not(:has(~span))]:overflow-hidden @min-[34rem]:[&>span:not(:has(~span))]:text-ellipsis"
+		>
+			{#if note}<span class="flex-none font-semibold text-accent">{note}</span>{/if}
+			{#if byHandle && channel.username}<span class="flex-none"
+					>@{@render words(channel.username)}</span
 				>{/if}
 			{#if channel.region}
-				<span class="bit place-name" title={region}>
+				<span class="flex-none" title={region}>
 					{#if flag}<span aria-hidden="true">{flag}</span>{/if}
 					<span class={flag && 'max-sm:sr-only'}>{region}</span>
 				</span>
 			{/if}
 			{#if figure.value != null}
-				<span class="bit short">{compact(figure.value, locale)} {figure.label}</span>
+				<span class="flex-none @min-[34rem]:hidden"
+					>{compact(figure.value, locale)} {figure.label}</span
+				>
 			{/if}
-			{#if kind}<span class="bit">{kind}</span>{/if}
-			{#if channel.language}<span class="bit wide">{languageLabel(channel.language, locale)}</span
+			{#if kind}<span class="flex-none">{kind}</span>{/if}
+			{#if channel.language}<span data-wide class="hidden flex-none @min-[34rem]:inline"
+					>{languageLabel(channel.language, locale)}</span
 				>{/if}
 			{#if channel.quietSince}
-				<span class="bit quiet wide"
+				<span
+					data-wide
+					class="hidden flex-none text-[color-mix(in_srgb,#d28e05_70%,var(--ink))] @min-[34rem]:inline"
 					>{m.nmQuietSince({ date: formatDateUtc(channel.quietSince * 1000) })}</span
 				>
 			{/if}
 		</span>
 	</span>
-	<span class="figure">
+	<span
+		class="hidden @min-[34rem]:grid @min-[34rem]:w-[8.5rem] @min-[34rem]:flex-none @min-[34rem]:pb-2 @min-[34rem]:text-right"
+	>
 		{#if figure.value == null}
-			<span class="unit" title={figure.label}>{m.nmVersusNone()}</span>
+			<span class="text-[0.75rem] font-medium text-muted" title={figure.label}
+				>{m.nmVersusNone()}</span
+			>
 		{:else}
-			<span class="value" title={full(figure.value, locale)}>
+			<span
+				class="flex items-baseline justify-end gap-[0.35rem] text-[1rem] font-extrabold tabular-nums whitespace-nowrap text-strong"
+				title={full(figure.value, locale)}
+			>
 				{compact(figure.value, locale)}
-				<span class="unit">{figure.label}</span>
+				<span class="text-[0.75rem] font-medium text-muted">{figure.label}</span>
 			</span>
 		{/if}
 	</span>
-	{#if most}<span class="bar" style:--share={share} aria-hidden="true"></span>{/if}
+	{#if most}<span
+			class="absolute right-[3.75rem] bottom-[0.45rem] left-[4.5rem] h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--muted)_16%,transparent)] after:absolute after:inset-0 after:rounded-[inherit] after:bg-accent after:origin-left after:scale-x-[var(--share)] after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.3,1)] after:content-[''] motion-reduce:after:transition-none @min-[34rem]:right-[3.9rem] @min-[34rem]:bottom-[1.15rem] @min-[34rem]:left-auto @min-[34rem]:h-1 @min-[34rem]:w-[8.5rem]"
+			style:--share={share}
+			aria-hidden="true"
+		></span>{/if}
 </svelte:element>
 {#if pair.on}
-	<span class={['tick', chosen && 'on']} aria-hidden="true">
+	<span
+		class={[
+			'absolute top-1/2 right-2 grid size-7 mr-2 -translate-y-1/2 place-items-center rounded-full border-2 text-accent-ink pointer-events-none transition-[background-color,border-color] duration-150 ease-[ease] motion-reduce:transition-none',
+			chosen ? 'border-accent bg-accent' : 'border-line'
+		]}
+		aria-hidden="true"
+	>
 		{#if chosen}<IconCheck class="size-4" />{/if}
 	</span>
 {:else}
-	<span class="heart"><FavoriteButton channelId={channel.channelId} name={label} /></span>
+	<span class="absolute top-1/2 right-2 -translate-y-1/2"
+		><FavoriteButton channelId={channel.channelId} name={label} /></span
+	>
 {/if}
-
-<style>
-	.line {
-		position: relative;
-		display: flex;
-		width: 100%;
-		min-height: 4.5rem;
-		align-items: center;
-		gap: 0.75rem;
-		border-radius: inherit;
-		padding: 0.7rem 3.6rem 0.8rem 0.75rem;
-		text-align: left;
-		transition: background-color 150ms ease;
-	}
-	.line:hover {
-		background: color-mix(in srgb, var(--accent) 7%, transparent);
-	}
-	.line:active {
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
-	}
-	.line:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -3px;
-	}
-	.chosen {
-		background: var(--accent-soft);
-	}
-	.place {
-		display: none;
-		width: 1.9rem;
-		flex: none;
-		font-size: 0.8rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		text-align: right;
-		color: var(--muted);
-	}
-	.who {
-		display: grid;
-		min-width: 0;
-		flex: 1;
-		gap: 0.15rem;
-	}
-	.name {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.35rem;
-		font-weight: 700;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.about {
-		display: flex;
-		min-width: 0;
-		overflow: hidden;
-		font-size: 0.85rem;
-		line-height: 1.35;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.bit {
-		flex: none;
-	}
-	/* The last item that is actually shown takes the ellipsis. A hidden `.wide` item at the
-	   end of the line would otherwise win `:last-of-type` and leave the visible text clipped. */
-	@container (width < 34rem) {
-		.bit:not(.wide):not(:has(~ .bit:not(.wide))) {
-			min-width: 0;
-			flex: 0 1 auto;
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
-	}
-	.bit + .bit::before {
-		content: '·';
-		margin-inline: 0.4rem;
-	}
-	.wide {
-		display: none;
-	}
-	.note {
-		font-weight: 600;
-		color: var(--accent);
-	}
-	.quiet {
-		color: color-mix(in srgb, #d28e05 70%, var(--ink));
-	}
-	mark {
-		border-radius: 0.2rem;
-		background: color-mix(in srgb, var(--accent) 28%, transparent);
-		color: inherit;
-	}
-	.figure {
-		display: none;
-	}
-	/* How far this channel is from the first: under the text on phones, under its figure else. */
-	.bar {
-		position: absolute;
-		right: 3.75rem;
-		bottom: 0.45rem;
-		left: 4.5rem;
-		height: 3px;
-		overflow: hidden;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--muted) 16%, transparent);
-	}
-	.bar::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background: var(--accent);
-		transform: scaleX(var(--share));
-		transform-origin: left;
-		transition: transform 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
-	}
-	.heart,
-	.tick {
-		position: absolute;
-		top: 50%;
-		right: 0.5rem;
-		translate: 0 -50%;
-	}
-	.tick {
-		display: grid;
-		width: 1.75rem;
-		height: 1.75rem;
-		place-items: center;
-		margin-right: 0.5rem;
-		border: 2px solid var(--line);
-		border-radius: 999px;
-		color: var(--accent-ink);
-		pointer-events: none;
-		transition:
-			background-color 150ms ease,
-			border-color 150ms ease;
-	}
-	.tick.on {
-		border-color: var(--accent);
-		background: var(--accent);
-	}
-	/* The list decides, not the window: beside the filters it is narrower than the page. */
-	@container (width >= 34rem) {
-		.line {
-			padding-right: 3.9rem;
-		}
-		.place {
-			display: block;
-		}
-		.wide {
-			display: inline;
-		}
-		.short {
-			display: none;
-		}
-		.bit:not(:has(~ .bit)) {
-			min-width: 0;
-			flex: 0 1 auto;
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
-		.figure {
-			display: grid;
-			width: 8.5rem;
-			flex: none;
-			padding-bottom: 0.5rem;
-			text-align: right;
-		}
-		.value {
-			display: flex;
-			align-items: baseline;
-			justify-content: flex-end;
-			gap: 0.35rem;
-			font-size: 1rem;
-			font-weight: 800;
-			font-variant-numeric: tabular-nums;
-			white-space: nowrap;
-			color: var(--strong);
-		}
-		.unit {
-			font-size: 0.75rem;
-			font-weight: 500;
-			color: var(--muted);
-		}
-		.bar {
-			right: 3.9rem;
-			bottom: 1.15rem;
-			left: auto;
-			width: 8.5rem;
-			height: 4px;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.line,
-		.bar::after,
-		.tick {
-			transition: none;
-		}
-	}
-</style>

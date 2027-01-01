@@ -41,43 +41,69 @@
 </script>
 
 <section aria-labelledby="intel-yours">
-	<h2 id="intel-yours" class="i-h2">{m.intelYours()}</h2>
+	<h2
+		id="intel-yours"
+		class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+	>
+		{m.intelYours()}
+	</h2>
 	{#if cards.length}
-		<ul class="mine">
+		<ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))] gap-3">
 			{#each cards as { code, row, headline, name, trend, unread } (code)}
-				<li animate:flip={{ duration: still }} in:fade={{ duration: still }}>
-					<a href="/intel/{code}">
-						<span class="top">
-							<span class="flag" aria-hidden="true">{regionFlag(code) ?? ''}</span>
-							<span class="name">{name}</span>
-							{#if unread}<span class="unread">{m.intelNew()}</span>{/if}
+				<li class="relative" animate:flip={{ duration: still }} in:fade={{ duration: still }}>
+					<a
+						class="flex h-full flex-col gap-2 rounded-2xl border border-line bg-card px-4 py-[0.9rem] transition-colors duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none"
+						href="/intel/{code}"
+					>
+						<span class="flex min-w-0 items-center gap-[0.55rem] pr-[2.2rem]">
+							<span class="text-xl leading-none" aria-hidden="true">{regionFlag(code) ?? ''}</span>
+							<span
+								class="overflow-hidden text-ellipsis whitespace-nowrap font-extrabold text-strong"
+								>{name}</span
+							>
+							{#if unread}<span
+									class="flex-none rounded-full bg-accent px-2 py-[0.05rem] text-[0.7rem] font-extrabold text-accent-ink"
+									>{m.intelNew()}</span
+								>{/if}
 						</span>
 						{#if row}
-							<span class="pace">
+							<span
+								class="flex flex-wrap items-center gap-x-[0.65rem] gap-y-1 text-[0.8rem] text-ink"
+							>
 								<Weeks weeks={row.weeks} />
 								<span>{m.intelPostsWeek({ count: full(row.weeks.at(-1) ?? 0, locale) })}</span>
 								{#if trend !== null}<ChangeMark value={trend} />{/if}
 							</span>
 						{/if}
 						{#if headline}
-							<span class="headline">{headline.text}</span>
-							<span class="when">{headline.channel} · {ago(headline.at * 1000, now, locale)}</span>
+							<span class="line-clamp-2 text-[0.9rem] leading-[1.4] text-strong"
+								>{headline.text}</span
+							>
+							<span class="mt-auto text-[0.78rem] text-muted"
+								>{headline.channel} · {ago(headline.at * 1000, now, locale)}</span
+							>
 						{:else}
-							<span class="when">{m.intelNoFigures()}</span>
+							<span class="mt-auto text-[0.78rem] text-muted">{m.intelNoFigures()}</span>
 						{/if}
 					</a>
-					<span class="star"><FollowButton {code} {name} bare /></span>
+					<span class="absolute top-[0.3rem] right-[0.3rem]"
+						><FollowButton {code} {name} bare /></span
+					>
 				</li>
 			{/each}
 		</ul>
 	{:else}
-		<div class="empty">
-			<p>{m.intelYoursText()}</p>
+		<div class="mt-3 rounded-2xl border border-dashed border-line p-4">
+			<p class="max-w-[38rem] text-[0.9rem] leading-normal text-ink">{m.intelYoursText()}</p>
 			{#if offered.length}
-				<ul class="offers">
+				<ul class="mt-3 flex flex-wrap gap-2">
 					{#each offered as { region, headlines } (region)}
 						<li>
-							<button type="button" onclick={() => followed.toggle(region, headlines[0]?.at)}>
+							<button
+								type="button"
+								class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-[0.95rem] text-sm font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none"
+								onclick={() => followed.toggle(region, headlines[0]?.at)}
+							>
 								<IconPlus class="size-4" aria-hidden="true" />
 								<span aria-hidden="true">{regionFlag(region) ?? ''}</span>
 								{regionName(region, locale)}
@@ -89,125 +115,3 @@
 		</div>
 	{/if}
 </section>
-
-<style>
-	.mine {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
-		gap: 0.75rem;
-		margin-top: 0.75rem;
-	}
-	.mine li {
-		position: relative;
-	}
-	.mine a {
-		display: flex;
-		height: 100%;
-		flex-direction: column;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.9rem 1rem;
-		transition: border-color 150ms ease;
-	}
-	.mine a:hover {
-		border-color: var(--accent);
-	}
-	.top {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.55rem;
-		padding-right: 2.2rem;
-	}
-	.flag {
-		font-size: 1.25rem;
-		line-height: 1;
-	}
-	.name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.unread {
-		flex: none;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.05rem 0.5rem;
-		font-size: 0.7rem;
-		font-weight: 800;
-		color: var(--accent-ink);
-	}
-	.pace {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.65rem;
-		font-size: 0.8rem;
-		color: var(--ink);
-	}
-	.headline {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		font-size: 0.9rem;
-		line-height: 1.4;
-		color: var(--strong);
-	}
-	.when {
-		margin-top: auto;
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	.star {
-		position: absolute;
-		top: 0.3rem;
-		right: 0.3rem;
-	}
-	.empty {
-		margin-top: 0.75rem;
-		border: 1px dashed var(--line);
-		border-radius: 1rem;
-		padding: 1rem;
-	}
-	.empty p {
-		max-width: 38rem;
-		font-size: 0.9rem;
-		line-height: 1.5;
-		color: var(--ink);
-	}
-	.offers {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.75rem;
-	}
-	.offers button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 0.95rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.offers button:hover {
-		border-color: var(--accent);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.mine a,
-		.offers button {
-			transition: none;
-		}
-	}
-</style>

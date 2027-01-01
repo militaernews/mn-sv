@@ -77,11 +77,11 @@
 	);
 </script>
 
-<div class="wrap" bind:clientWidth={w} bind:clientHeight={h}>
+<div class="wrap relative overflow-hidden bg-[#0a1424]" bind:clientWidth={w} bind:clientHeight={h}>
 	<!-- Matching needs a pointer; the numbers can be edited in the panel with the keyboard. -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
-		class="pane"
+		class="pane absolute inset-0 cursor-crosshair touch-none"
 		bind:this={pane}
 		onpointerdown={down}
 		onpointermove={move}
@@ -94,6 +94,7 @@
 	>
 		{#if w && photo.url}
 			<img
+				class="pointer-events-none absolute top-0 left-0 max-w-none origin-top-left select-none"
 				src={photo.url}
 				alt={photo.name}
 				draggable="false"
@@ -101,24 +102,43 @@
 				style:height="{size.h * scale}px"
 				style:transform="translate({left}px, {top}px)"
 			/>
-			<svg aria-hidden="true">
+			<svg
+				class="pointer-events-none absolute top-0 left-0 size-full select-none"
+				aria-hidden="true"
+			>
 				{#each photo.pairs as { id, spot, at } (id)}
 					<g
 						class={[!at && 'open']}
 						transform="translate({left + spot[0] * size.w * scale} {top +
 							spot[1] * size.h * scale})"
 					>
-						<circle r="12" fill={pairColour(id)} />
-						<text y="4.5" fill={inkOn(pairColour(id))}>{id}</text>
+						<circle
+							class={['stroke-white [stroke-width:2.5]', !at && '[stroke-dasharray:4_3]']}
+							r="12"
+							fill={pairColour(id)}
+						/>
+						<text
+							class="text-[13px] font-extrabold [font-family:var(--font-display)] [text-anchor:middle]"
+							y="4.5"
+							fill={inkOn(pairColour(id))}>{id}</text
+						>
 					</g>
 				{/each}
 			</svg>
 		{/if}
 	</div>
-	<p role="status">{hint}</p>
-	<div class="zoom">
+	<p
+		class="pointer-events-none absolute bottom-[0.7rem] left-[0.7rem] max-w-[calc(100%_-_5rem)] rounded-xl bg-[rgb(8_20_40/0.86)] px-[0.8rem] py-[0.45rem] text-[0.82rem] text-white"
+		role="status"
+	>
+		{hint}
+	</p>
+	<div
+		class="zoom absolute right-[0.7rem] bottom-[0.7rem] grid overflow-hidden rounded-[0.8rem] bg-[rgb(8_20_40/0.86)] text-white"
+	>
 		<button
 			type="button"
+			class="grid size-[2.625rem] place-items-center transition-[background-color] duration-150 ease-[ease] hover:bg-[rgb(255_255_255/0.16)] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-[-3px]"
 			aria-label={m.geoZoomIn()}
 			title={m.geoZoomIn()}
 			onclick={() => zoom(1.5)}
@@ -127,6 +147,7 @@
 		</button>
 		<button
 			type="button"
+			class="grid size-[2.625rem] place-items-center transition-[background-color] duration-150 ease-[ease] hover:bg-[rgb(255_255_255/0.16)] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-[-3px]"
 			aria-label={m.geoZoomOut()}
 			title={m.geoZoomOut()}
 			onclick={() => zoom(1 / 1.5)}
@@ -136,6 +157,7 @@
 		{#if view.k > 1}
 			<button
 				type="button"
+				class="grid size-[2.625rem] place-items-center transition-[background-color] duration-150 ease-[ease] hover:bg-[rgb(255_255_255/0.16)] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-[-3px]"
 				aria-label={m.geoShowAll()}
 				title={m.geoShowAll()}
 				onclick={() => (view = { k: 1, x: 0, y: 0 })}
@@ -145,79 +167,3 @@
 		{/if}
 	</div>
 </div>
-
-<style>
-	.wrap {
-		position: relative;
-		overflow: hidden;
-		background: #0a1424;
-	}
-	.pane {
-		position: absolute;
-		inset: 0;
-		cursor: crosshair;
-		touch-action: none;
-	}
-	.pane > * {
-		position: absolute;
-		top: 0;
-		left: 0;
-		pointer-events: none;
-		user-select: none;
-	}
-	img {
-		max-width: none;
-		transform-origin: 0 0;
-	}
-	svg {
-		width: 100%;
-		height: 100%;
-	}
-	circle {
-		stroke: #ffffff;
-		stroke-width: 2.5;
-	}
-	text {
-		font: 800 13px var(--font-display);
-		text-anchor: middle;
-	}
-	.open circle {
-		stroke-dasharray: 4 3;
-	}
-	p {
-		position: absolute;
-		bottom: 0.7rem;
-		left: 0.7rem;
-		max-width: calc(100% - 5rem);
-		padding: 0.45rem 0.8rem;
-		border-radius: 0.75rem;
-		background: rgb(8 20 40 / 0.86);
-		color: #ffffff;
-		font-size: 0.82rem;
-		pointer-events: none;
-	}
-	.zoom {
-		position: absolute;
-		right: 0.7rem;
-		bottom: 0.7rem;
-		display: grid;
-		overflow: hidden;
-		border-radius: 0.8rem;
-		background: rgb(8 20 40 / 0.86);
-		color: #ffffff;
-	}
-	button {
-		display: grid;
-		width: 2.625rem;
-		height: 2.625rem;
-		place-items: center;
-		transition: background-color 150ms;
-	}
-	button:hover {
-		background: rgb(255 255 255 / 0.16);
-	}
-	button:focus-visible {
-		outline: 2px solid #ffffff;
-		outline-offset: -3px;
-	}
-</style>

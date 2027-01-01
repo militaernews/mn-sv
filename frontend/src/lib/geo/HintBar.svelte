@@ -34,20 +34,31 @@
 	$effect(() => {
 		if (!stage.lost) hushed = false;
 	});
+	const button =
+		'inline-flex min-w-10 min-h-10 items-center justify-center gap-[0.35rem] rounded-[0.7rem] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white';
 </script>
 
 {#if text}
-	<div class="hint">
-		<p role="status">{text}</p>
+	<div
+		class="hint flex w-max max-w-full items-center gap-[0.35rem] rounded-[0.95rem] bg-[#0a1a30] py-[0.3rem] pr-[0.35rem] pl-[0.95rem] text-[0.86rem] text-white shadow-[0_10px_28px_rgb(3_12_26/0.4)] pointer-events-auto motion-safe:animate-[geo-appear_180ms_ease-out]"
+	>
+		<p class="mr-[0.35rem] leading-[1.25] text-balance" role="status">{text}</p>
 		{#if !stage.asking && !stage.draft.length}
-			<label>
-				<input type="checkbox" class="checkbox checkbox-sm" bind:checked={stage.several} />
+			<label
+				class="inline-flex min-h-10 cursor-pointer items-center gap-[0.45rem] px-[0.35rem] text-[0.8rem] text-[#cfe0f2]"
+			>
+				<input
+					type="checkbox"
+					class="checkbox checkbox-sm border-[#8fa9c6]"
+					bind:checked={stage.several}
+				/>
 				{m.geoSeveral()}
 			</label>
 		{/if}
 		{#if stage.draft.length}
 			<button
 				type="button"
+				class={[button, 'hover:bg-[rgb(255_255_255/0.14)]']}
 				aria-label={m.geoCornerBack()}
 				title={m.geoCornerBack()}
 				onclick={() => (stage.draft = stage.draft.slice(0, -1))}
@@ -56,12 +67,20 @@
 			</button>
 		{/if}
 		{#if enough}
-			<button type="button" class="done" onclick={() => stage.finish()}>
+			<button
+				type="button"
+				class={[
+					button,
+					'done px-[0.8rem] bg-[#27c46b] font-bold text-[#06142a] hover:bg-[#41d982]'
+				]}
+				onclick={() => stage.finish()}
+			>
 				<IconCheck aria-hidden="true" />{m.geoDone()}
 			</button>
 		{/if}
 		<button
 			type="button"
+			class={[button, 'hover:bg-[rgb(255_255_255/0.14)]']}
 			aria-label={m.geoCancel()}
 			title={m.geoCancel()}
 			onclick={() => stage.take('select')}
@@ -70,13 +89,23 @@
 		</button>
 	</div>
 {:else if stage.lost && !hushed && !stage.hints.length && !stage.info}
-	<div class="hint">
-		<p>{m.geoLost()}</p>
-		<button type="button" class="back" onclick={() => stage.show()}>
+	<div
+		class="hint flex w-max max-w-full items-center gap-[0.35rem] rounded-[0.95rem] bg-[#0a1a30] py-[0.3rem] pr-[0.35rem] pl-[0.95rem] text-[0.86rem] text-white shadow-[0_10px_28px_rgb(3_12_26/0.4)] pointer-events-auto motion-safe:animate-[geo-appear_180ms_ease-out]"
+	>
+		<p class="mr-[0.35rem] leading-[1.25] text-balance">{m.geoLost()}</p>
+		<button
+			type="button"
+			class={[
+				button,
+				'back bg-[rgb(255_255_255/0.12)] px-[0.8rem] font-bold hover:bg-[rgb(255_255_255/0.22)]'
+			]}
+			onclick={() => stage.show()}
+		>
 			<IconFit aria-hidden="true" />{m.geoShowAll()}
 		</button>
 		<button
 			type="button"
+			class={[button, 'hover:bg-[rgb(255_255_255/0.14)]']}
 			aria-label={m.uiClose()}
 			title={m.uiClose()}
 			onclick={() => (hushed = true)}
@@ -87,81 +116,10 @@
 {/if}
 
 <style>
-	.hint {
-		display: flex;
-		width: max-content;
-		max-width: 100%;
-		align-items: center;
-		gap: 0.35rem;
-		padding: 0.3rem 0.35rem 0.3rem 0.95rem;
-		border-radius: 0.95rem;
-		background: #0a1a30;
-		color: #ffffff;
-		font-size: 0.86rem;
-		box-shadow: 0 10px 28px rgb(3 12 26 / 0.4);
-		pointer-events: auto;
-		animation: appear 180ms ease-out;
-	}
-	p {
-		margin-right: 0.35rem;
-		line-height: 1.25;
-		text-wrap: balance;
-	}
-	label {
-		display: inline-flex;
-		min-height: 2.5rem;
-		align-items: center;
-		gap: 0.45rem;
-		padding-inline: 0.35rem;
-		color: #cfe0f2;
-		font-size: 0.8rem;
-		cursor: pointer;
-	}
-	label input {
-		border-color: #8fa9c6;
-	}
-	button {
-		display: inline-flex;
-		min-width: 2.5rem;
-		min-height: 2.5rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		border-radius: 0.7rem;
-		transition: background-color 150ms;
-	}
-	button:hover {
-		background: rgb(255 255 255 / 0.14);
-	}
-	button:focus-visible {
-		outline: 2px solid #ffffff;
-	}
-	.done {
-		padding-inline: 0.8rem;
-		background: #27c46b;
-		color: #06142a;
-		font-weight: 700;
-	}
-	.done:hover {
-		background: #41d982;
-	}
-	.back {
-		padding-inline: 0.8rem;
-		background: rgb(255 255 255 / 0.12);
-		font-weight: 700;
-	}
-	.back:hover {
-		background: rgb(255 255 255 / 0.22);
-	}
-	@keyframes appear {
+	@keyframes -global-geo-appear {
 		from {
 			opacity: 0;
 			transform: translateY(-6px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.hint {
-			animation: none;
 		}
 	}
 </style>

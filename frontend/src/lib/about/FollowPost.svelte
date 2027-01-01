@@ -151,17 +151,21 @@
 	});
 </script>
 
-<div class="follow">
+<div class="@container/follow mt-4">
 	<FilterChips
 		bind:value={kind}
 		options={kinds}
 		label={m.aboutGroups()}
 		onpick={(id) => pick(last[id] ?? CHANNELS.find((entry) => entry.kind === id)!.username)}
 	/>
-	<div class="halves">
-		<fieldset class="picks">
+	<div
+		class="mt-[0.9rem] grid gap-5 @min-[38rem]/follow:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)] @min-[38rem]/follow:grid-rows-[auto_1fr] @min-[38rem]/follow:gap-x-7 @min-[38rem]/follow:[grid-template-areas:'picks_way'_'else_way']"
+	>
+		<fieldset
+			class="flex min-w-0 flex-wrap content-start gap-2 @min-[38rem]/follow:[grid-area:picks]"
+		>
 			<legend class="sr-only">{m.aboutChannel()}</legend>
-			<p class="kind-text">
+			<p class="mb-1 w-full text-sm leading-[1.5] text-muted text-pretty">
 				{#if kind === 'language'}
 					{m.aboutGroupLanguageText({ count: editions })}
 				{:else if kind === 'feed'}
@@ -171,11 +175,14 @@
 				{/if}
 			</p>
 			{#each CHANNELS.filter((entry) => entry.kind === kind) as entry (entry.username)}
+				{const isPicked = $derived(picked === entry.username)}
+				{const isReached = $derived(reached(entry.username))}
 				<label
 					class={[
-						'pick',
-						picked === entry.username && 'is-on',
-						reached(entry.username) && 'is-reached'
+						'inline-flex min-h-11 cursor-pointer items-center rounded-full border bg-card px-[0.95rem] text-sm font-bold text-strong [transition:border-color_200ms_ease,background-color_150ms_ease,box-shadow_150ms_ease,opacity_180ms_ease,transform_180ms_ease] hover:border-accent active:scale-[0.96] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-accent motion-reduce:transition-none',
+						isPicked || isReached ? 'border-accent' : 'border-line',
+						isPicked && 'bg-accent-soft shadow-[0_0_0_1px_var(--accent)]',
+						'motion-safe:starting:translate-y-[5px] motion-safe:starting:opacity-0'
 					]}
 				>
 					<input
@@ -183,20 +190,29 @@
 						name="about-channel"
 						value={entry.username}
 						class="sr-only"
-						checked={picked === entry.username}
+						checked={isPicked}
 						onchange={() => pick(entry.username)}
 					/>
 					{nameOf(entry, localeState.value)}
 				</label>
 			{/each}
-			{#if byBrowser}<p class="hint">{m.aboutBrowserLanguage()}</p>{/if}
+			{#if byBrowser}<p class="w-full text-sm leading-[1.5] text-muted text-pretty">
+					{m.aboutBrowserLanguage()}
+				</p>{/if}
 		</fieldset>
 
-		<div class="way" {@attach whenSeen}>
+		<div
+			class="min-w-0 rounded-[1.25rem] border border-line bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_55%),var(--bg-2)] p-4 @min-[38rem]/follow:[grid-area:way]"
+			{@attach whenSeen}
+		>
 			{#if stops.length}
-				<div class="way-head">
-					<h3>{m.aboutRoute()}</h3>
-					<button type="button" onclick={run}>
+				<div class="-mt-[0.35rem] mb-2 flex items-center justify-between gap-3">
+					<h3 class="text-[0.9375rem] font-extrabold text-strong">{m.aboutRoute()}</h3>
+					<button
+						type="button"
+						class="-mr-2 inline-flex min-h-11 flex-none items-center gap-[0.4rem] rounded-full px-3 text-[0.8125rem] font-bold text-accent transition-colors duration-150 hover:bg-accent-soft motion-reduce:hidden"
+						onclick={run}
+					>
 						<IconReplay class="size-4" aria-hidden="true" />
 						{m.aboutRouteAgain()}
 					</button>
@@ -206,23 +222,63 @@
 				<ol>
 					{#each stops as stop, index (stop)}
 						{const about = $derived(STOPS[stop])}
-						<li class={['stop', passed > index && 'is-passed']}>
-							<span class="mark"><about.icon class="size-5" aria-hidden="true" /></span>
-							<span class="leg" aria-hidden="true"><i></i></span>
-							<div class="told">
-								<strong>{about.title()}</strong>
-								<p>{about.text()}</p>
+						<li class="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-[0.8rem] pb-[1.1rem]">
+							<span
+								class={[
+									'grid size-10 place-items-center rounded-full border bg-card [transition:border-color_200ms_ease,color_200ms_ease,transform_240ms_cubic-bezier(0.3,1.6,0.6,1)] motion-reduce:transition-none',
+									passed > index
+										? 'border-accent text-accent'
+										: 'border-line text-muted motion-safe:scale-[0.88]'
+								]}><about.icon class="size-5" aria-hidden="true" /></span
+							>
+							<span
+								class="absolute top-[2.6rem] bottom-[0.1rem] left-[calc(1.25rem-4px)] w-2 overflow-hidden before:absolute before:inset-x-[3px] before:inset-y-0 before:rounded-full before:bg-line before:content-['']"
+								aria-hidden="true"
+							>
+								<i
+									class={[
+										"absolute inset-0 before:absolute before:inset-x-[3px] before:inset-y-0 before:rounded-full before:bg-accent before:content-[''] after:absolute after:bottom-0 after:left-0 after:size-2 after:rounded-full after:bg-accent after:content-[''] motion-safe:[transition:transform_440ms_cubic-bezier(0.45,0,0.4,1)] motion-reduce:transition-none",
+										passed > index ? 'translate-y-0' : '-translate-y-[101%]'
+									]}
+								></i>
+							</span>
+							<div
+								class={[
+									'pt-[0.15rem] transition-opacity duration-[240ms] motion-reduce:transition-none',
+									passed > index ? 'opacity-100' : 'opacity-50'
+								]}
+							>
+								<strong class="text-[0.9375rem] font-extrabold text-strong">{about.title()}</strong>
+								<p class="mt-[0.1rem] text-sm leading-[1.5] text-muted text-pretty">
+									{about.text()}
+								</p>
 								{#if stop === 'translate' && edition}
-									<p class="sample">
+									<p
+										class="mt-[0.45rem] inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-card px-[0.7rem] py-[0.35rem]"
+									>
 										<span lang="de">{EDITIONS[FLAGSHIP].sample}</span>
 										<IconArrowRight class="size-3.5" aria-hidden="true" />
-										<b lang={edition.code} dir="auto">{edition.sample}</b>
+										<b
+											class={[
+												'font-extrabold text-strong [transition:opacity_220ms_ease_160ms,transform_220ms_ease_160ms] motion-reduce:transition-none',
+												passed > index
+													? 'translate-x-0 opacity-100'
+													: '-translate-x-[6px] opacity-0'
+											]}
+											lang={edition.code}
+											dir="auto">{edition.sample}</b
+										>
 									</p>
 								{/if}
 							</div>
 						</li>
 					{/each}
-					<li class={['end', arrived && 'is-passed']}>
+					<li
+						class={[
+							'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[0.85rem] gap-y-3 rounded-[1.1rem] border bg-card p-[0.9rem] transition-[border-color,box-shadow] duration-[240ms] motion-reduce:transition-none',
+							arrived ? 'border-accent shadow-[0_0_0_4px_var(--accent-soft)]' : 'border-line'
+						]}
+					>
 						<LoadingImage
 							src="/img/channels/{picked}.webp"
 							alt=""
@@ -230,14 +286,16 @@
 							height="48"
 							class="size-12 rounded-full object-cover"
 						/>
-						<div class="end-text">
-							<p class="end-name">
-								<strong>{name}</strong>
+						<div>
+							<p class="flex flex-wrap items-baseline gap-x-2 gap-y-0 text-sm text-muted">
+								<strong class="text-[1.0625rem] font-extrabold text-strong">{name}</strong>
 								{#if edition && edition.own !== name}
 									<span lang={edition.code} dir="auto">{edition.own}</span>
 								{/if}
 							</p>
-							<p class="end-facts">
+							<p
+								class="flex flex-wrap gap-x-3 gap-y-0 text-[0.8125rem] text-muted [overflow-wrap:anywhere]"
+							>
 								<span>{place.handle}</span>
 								{#if figures?.subscribers}
 									<span>{m.aboutSubscriberCount({ count: format(figures.subscribers) })}</span>
@@ -247,8 +305,15 @@
 								{/if}
 							</p>
 						</div>
-						{#if note}<p class="note">{note}</p>{/if}
-						<a class="open" href={place.href} target="_blank" rel="noopener noreferrer">
+						{#if note}<p class="col-span-full text-sm leading-[1.5] text-ink text-pretty">
+								{note}
+							</p>{/if}
+						<a
+							class="col-span-full inline-flex min-h-11 items-center justify-center gap-[0.4rem] rounded-full bg-accent px-4 py-2 text-center text-sm font-bold leading-[1.25] text-accent-ink transition-[filter,transform] duration-150 hover:brightness-[1.08] active:scale-[0.98]"
+							href={place.href}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
 							{place.instagram ? m.aboutOpenInstagram() : m.nmOpenTelegram()}
 							<IconArrowUpRight class="size-4" aria-hidden="true" />
 						</a>
@@ -257,12 +322,17 @@
 			{/key}
 		</div>
 
-		<div class="else">
-			<h3>{m.aboutElsewhere()}</h3>
-			<ul>
+		<div class="@min-[38rem]/follow:[grid-area:else]">
+			<h3 class="text-[0.9375rem] font-extrabold text-strong">{m.aboutElsewhere()}</h3>
+			<ul class="mt-2 flex flex-wrap gap-2">
 				{#each elsewhere as entry (entry.href)}
 					<li>
-						<a href={entry.href} target="_blank" rel="noopener noreferrer">
+						<a
+							href={entry.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-[0.95rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
+						>
 							<entry.icon class="size-4 shrink-0" aria-hidden="true" />
 							<span class="sr-only">{entry.where}:</span>
 							{entry.handle}
@@ -273,351 +343,3 @@
 		</div>
 	</div>
 </div>
-
-<style>
-	.follow {
-		container: follow / inline-size;
-		margin-top: 1rem;
-	}
-	.halves {
-		display: grid;
-		gap: 1.25rem;
-		margin-top: 0.9rem;
-	}
-	@container follow (inline-size > 38rem) {
-		.halves {
-			grid-template: 'picks way' auto 'else way' 1fr / minmax(0, 16.5rem) minmax(0, 1fr);
-			column-gap: 1.75rem;
-		}
-		.picks {
-			grid-area: picks;
-		}
-		.way {
-			grid-area: way;
-		}
-		.else {
-			grid-area: else;
-		}
-	}
-
-	.picks {
-		display: flex;
-		min-width: 0;
-		flex-wrap: wrap;
-		align-content: flex-start;
-		gap: 0.5rem;
-	}
-	.kind-text,
-	.hint {
-		width: 100%;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-		text-wrap: pretty;
-	}
-	.kind-text {
-		margin-bottom: 0.25rem;
-	}
-	.pick {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 0.95rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		cursor: pointer;
-		transition:
-			border-color 200ms ease,
-			background-color 150ms ease,
-			box-shadow 150ms ease,
-			opacity 180ms ease,
-			transform 180ms ease;
-	}
-	.pick:hover,
-	.pick.is-reached {
-		border-color: var(--accent);
-	}
-	.pick:active {
-		transform: scale(0.96);
-	}
-	.pick.is-on {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		box-shadow: 0 0 0 1px var(--accent);
-	}
-	.pick:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 3px;
-	}
-
-	.way {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background:
-			radial-gradient(
-				circle at 100% 0%,
-				color-mix(in srgb, var(--accent) 14%, transparent),
-				transparent 55%
-			),
-			var(--bg-2);
-		padding: 1rem;
-	}
-	.way-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		margin-block: -0.35rem 0.5rem;
-	}
-	h3 {
-		font-size: 0.9375rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.way-head button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		gap: 0.4rem;
-		border-radius: 999px;
-		padding: 0 0.75rem;
-		margin-right: -0.5rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--accent);
-		transition: background-color 150ms ease;
-	}
-	.way-head button:hover {
-		background: var(--accent-soft);
-	}
-
-	.stop {
-		position: relative;
-		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr);
-		gap: 0.8rem;
-		padding-bottom: 1.1rem;
-	}
-	.mark {
-		display: grid;
-		width: 2.5rem;
-		height: 2.5rem;
-		place-items: center;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		color: var(--muted);
-		transition:
-			border-color 200ms ease,
-			color 200ms ease,
-			transform 240ms cubic-bezier(0.3, 1.6, 0.6, 1);
-	}
-	/* The way to the next stop. The post slides down inside it, so only a transform moves. */
-	.leg {
-		position: absolute;
-		top: 2.6rem;
-		bottom: 0.1rem;
-		left: calc(1.25rem - 4px);
-		width: 8px;
-		overflow: hidden;
-	}
-	.leg::before,
-	.leg i::before {
-		position: absolute;
-		inset: 0 3px;
-		border-radius: 999px;
-		background: var(--line);
-		content: '';
-	}
-	.leg i {
-		position: absolute;
-		inset: 0;
-		transform: translateY(-101%);
-		transition: transform 440ms cubic-bezier(0.45, 0, 0.4, 1);
-	}
-	.leg i::before {
-		background: var(--accent);
-	}
-	.leg i::after {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		width: 8px;
-		height: 8px;
-		border-radius: 999px;
-		background: var(--accent);
-		content: '';
-	}
-	.told {
-		padding-top: 0.15rem;
-		opacity: 0.5;
-		transition: opacity 240ms ease;
-	}
-	strong {
-		font-size: 0.9375rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.told p {
-		margin-top: 0.1rem;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-		text-wrap: pretty;
-	}
-	.told .sample {
-		display: inline-flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.5rem;
-		margin-top: 0.45rem;
-		border-radius: 0.75rem;
-		background: var(--card);
-		padding: 0.35rem 0.7rem;
-	}
-	.sample b {
-		font-weight: 800;
-		color: var(--strong);
-		opacity: 0;
-		transform: translateX(-6px);
-		transition:
-			opacity 220ms ease 160ms,
-			transform 220ms ease 160ms;
-	}
-	.is-passed .mark {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.is-passed .leg i,
-	.is-passed .sample b {
-		transform: none;
-	}
-	.is-passed .told,
-	.is-passed .sample b {
-		opacity: 1;
-	}
-
-	.end {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
-		gap: 0.75rem 0.85rem;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 0.9rem;
-		transition:
-			border-color 240ms ease,
-			box-shadow 240ms ease;
-	}
-	.end.is-passed {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--accent-soft);
-	}
-	.end-name {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.5rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.end-name strong {
-		font-size: 1.0625rem;
-	}
-	.end-facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.75rem;
-		font-size: 0.8125rem;
-		color: var(--muted);
-		overflow-wrap: anywhere;
-	}
-	.note {
-		grid-column: 1 / -1;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--ink);
-		text-wrap: pretty;
-	}
-	.open {
-		display: inline-flex;
-		min-height: 2.75rem;
-		grid-column: 1 / -1;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.5rem 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		line-height: 1.25;
-		text-align: center;
-		color: var(--accent-ink);
-		transition:
-			filter 150ms ease,
-			transform 150ms ease;
-	}
-	.open:hover {
-		filter: brightness(1.08);
-	}
-	.open:active {
-		transform: scale(0.98);
-	}
-
-	.else ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
-	}
-	.else a {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.95rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.else a:hover {
-		border-color: var(--accent);
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.pick {
-			@starting-style {
-				opacity: 0;
-				transform: translateY(5px);
-			}
-		}
-		.stop:not(.is-passed) .mark {
-			transform: scale(0.88);
-		}
-	}
-	/* Without motion everything has arrived already, so there is nothing to show again. */
-	@media (prefers-reduced-motion: reduce) {
-		.way-head button {
-			display: none;
-		}
-		.mark,
-		.leg i,
-		.told,
-		.sample b,
-		.end,
-		.pick {
-			transition: none;
-		}
-	}
-</style>

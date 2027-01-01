@@ -27,59 +27,19 @@
 </script>
 
 <section aria-labelledby={id}>
-	<h3 {id}>{title}</h3>
-	<ul>
+	<h3 class="text-[0.95rem] font-extrabold text-strong" {id}>{title}</h3>
+	<ul class="mt-3 grid gap-[0.6rem]">
 		{#each shown as [label, count] (label)}
-			<li>
-				<span class="what">{label}</span>
-				<span class="share">{percent.format(count / sum)}</span>
-				<span class="bar" aria-hidden="true"
-					><span style:width="{(count / sum) * 100}%"></span></span
-				>
+			<li class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-[0.2rem] text-[0.85rem]">
+				<span class="overflow-hidden text-ellipsis whitespace-nowrap text-ink">{label}</span>
+				<span class="font-bold tabular-nums text-strong">{percent.format(count / sum)}</span>
+				<span class="col-span-full h-1 rounded-[2px] bg-page-2" aria-hidden="true"
+					><span
+						class="block h-full min-w-[3px] rounded-[inherit] bg-accent"
+						style:width="{(count / sum) * 100}%"
+					></span>
+				</span>
 			</li>
 		{/each}
 	</ul>
 </section>
-
-<style>
-	h3 {
-		font-size: 0.95rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	ul {
-		display: grid;
-		gap: 0.6rem;
-		margin-top: 0.75rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 0.2rem 0.75rem;
-		font-size: 0.85rem;
-	}
-	.what {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--ink);
-	}
-	.share {
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.bar {
-		height: 4px;
-		grid-column: 1 / -1;
-		border-radius: 2px;
-		background: var(--bg-2);
-	}
-	.bar span {
-		display: block;
-		height: 100%;
-		min-width: 3px;
-		border-radius: inherit;
-		background: var(--accent);
-	}
-</style>

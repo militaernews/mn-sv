@@ -16,32 +16,58 @@
 	const next = $derived(nextUnread(ordered, docProgress.all, slug));
 </script>
 
-<section class={['finish', done && 'is-done']} aria-label={m.docsReadProgress()}>
-	<span class="tick" aria-hidden="true">
-		{#key done}<IconCheck class="size-5" />{/key}
+<section
+	class={[
+		'flex flex-wrap items-center gap-4 rounded-[1.25rem] border px-5 py-[1.1rem] transition-[border-color,background-color] duration-[240ms]',
+		done
+			? 'border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_7%,var(--card))]'
+			: 'border-line bg-card'
+	]}
+	aria-label={m.docsReadProgress()}
+>
+	<span
+		class={[
+			'grid size-11 flex-none place-items-center rounded-full border-2 transition-[background-color,border-color,color] duration-[240ms]',
+			done
+				? 'border-accent bg-accent text-accent-ink motion-safe:animate-[tick-pop_420ms_cubic-bezier(0.2,1.5,0.3,1)]'
+				: 'border-line text-line'
+		]}
+		aria-hidden="true"
+	>
+		{#key done}<IconCheck
+				class={[
+					'size-5',
+					done &&
+						'motion-safe:[&_path]:[stroke-dasharray:26] motion-safe:[&_path]:animate-[tick-draw_420ms_80ms_ease-out_both]'
+				]}
+			/>{/key}
 	</span>
 	<div class="min-w-0 flex-1 basis-52">
-		<p class="font-extrabold text-[var(--strong)]" role="status">
+		<p class="font-extrabold text-strong" role="status">
 			{done ? m.docsFinished() : m.docsNotFinished()}
 		</p>
-		<p class="mt-0.5 text-sm text-[var(--muted)]">
+		<p class="mt-0.5 text-sm text-muted">
 			{m.docsReadCount({ done: read, total: ordered.length })}
 		</p>
 		<!-- One step per guide, in reading order -->
-		<span class="path" aria-hidden="true">
+		<span class="mt-[0.6rem] flex max-w-[20rem] gap-[3px]" aria-hidden="true">
 			{#each ordered as doc (doc.slug)}
 				<span
 					class={[
-						'path-bit',
-						docProgress.all[doc.slug]?.done && 'is-read',
-						doc.slug === slug && 'is-here'
+						'h-[0.3rem] flex-1 rounded-full transition-colors duration-300',
+						docProgress.all[doc.slug]?.done ? 'bg-accent' : 'bg-line',
+						doc.slug === slug && 'shadow-[0_0_0_2px_var(--ring)]'
 					]}
 				></span>
 			{/each}
 		</span>
 	</div>
 	<div class="flex w-full flex-wrap gap-2 sm:w-auto">
-		<button type="button" class="quiet" onclick={() => docProgress.mark(slug, !done)}>
+		<button
+			type="button"
+			class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-[1.1rem] text-sm font-bold text-muted transition-[border-color,color,filter] duration-150 hover:border-accent hover:text-accent max-[40rem]:flex-auto"
+			onclick={() => docProgress.mark(slug, !done)}
+		>
 			{#if done}
 				<IconRotate class="size-4" aria-hidden="true" />
 				{m.docsMarkUnread()}
@@ -51,130 +77,33 @@
 			{/if}
 		</button>
 		{#if next}
-			<a href={next.href} class="next" title={m.docsNextUnread()}>
+			<a
+				href={next.href}
+				class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-[1.1rem] text-sm font-bold text-accent-ink transition-[border-color,color,filter] duration-150 hover:brightness-110 max-[40rem]:flex-auto"
+				title={m.docsNextUnread()}
+			>
 				<span class="sr-only">{m.docsNextUnread()}:</span>
 				{next.text[lang].name}
 				<IconArrowRight class="size-4" aria-hidden="true" />
 			</a>
 		{:else if done}
-			<p class="self-center text-sm font-semibold text-[var(--accent)]">{m.docsAllRead()}</p>
+			<p class="self-center text-sm font-semibold text-accent">{m.docsAllRead()}</p>
 		{/if}
 	</div>
 </section>
 
 <style>
-	.finish {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.1rem 1.25rem;
-		transition:
-			border-color 240ms ease,
-			background-color 240ms ease;
-	}
-	.is-done {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-		background: color-mix(in srgb, var(--accent) 7%, var(--card));
-	}
-	.tick {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border: 2px solid var(--line);
-		border-radius: 999px;
-		color: var(--line);
-		transition:
-			background-color 240ms ease,
-			border-color 240ms ease,
-			color 240ms ease;
-	}
-	.is-done .tick {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.path {
-		display: flex;
-		max-width: 20rem;
-		gap: 3px;
-		margin-top: 0.6rem;
-	}
-	.path-bit {
-		height: 0.3rem;
-		flex: 1;
-		border-radius: 999px;
-		background: var(--line);
-		transition: background-color 300ms ease;
-	}
-	.path-bit.is-read {
-		background: var(--accent);
-	}
-	.path-bit.is-here {
-		box-shadow: 0 0 0 2px var(--ring);
-	}
-	.quiet,
-	.next {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border-radius: 999px;
-		padding-inline: 1.1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			filter 150ms ease;
-	}
-	.quiet {
-		border: 1px solid var(--line);
-		color: var(--muted);
-	}
-	.quiet:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.next {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.next:hover {
-		filter: brightness(1.1);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.is-done .tick {
-			animation: tick-pop 420ms cubic-bezier(0.2, 1.5, 0.3, 1);
-		}
-		.is-done .tick :global(path) {
-			stroke-dasharray: 26;
-			animation: tick-draw 420ms 80ms ease-out both;
-		}
-	}
-	@keyframes tick-pop {
+	@keyframes -global-tick-pop {
 		from {
 			transform: scale(0.7);
 		}
 	}
-	@keyframes tick-draw {
+	@keyframes -global-tick-draw {
 		from {
 			stroke-dashoffset: 26;
 		}
 		to {
 			stroke-dashoffset: 0;
-		}
-	}
-	@media (max-width: 40rem) {
-		.quiet,
-		.next {
-			flex: 1 1 auto;
 		}
 	}
 </style>

@@ -6,6 +6,6 @@
 </script>
 
 {#each highlight(text, query) as part, index (index)}
-	{#if part.hit}<mark class="rounded-xs bg-[var(--accent-soft)] text-inherit">{part.text}</mark
+	{#if part.hit}<mark class="rounded-xs bg-accent-soft text-inherit">{part.text}</mark
 		>{:else}{part.text}{/if}
 {/each}

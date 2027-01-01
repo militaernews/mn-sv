@@ -24,8 +24,15 @@
 </script>
 
 <section aria-labelledby="intel-channels">
-	<h2 id="intel-channels" class="i-h2">{m.intelFeedTitle()}</h2>
-	<p class="i-lead">{m.intelFeedText()}</p>
+	<h2
+		id="intel-channels"
+		class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+	>
+		{m.intelFeedTitle()}
+	</h2>
+	<p class="mt-[0.3rem] max-w-[44rem] text-[0.925rem] leading-[1.5] text-muted">
+		{m.intelFeedText()}
+	</p>
 	<div class="mt-3">
 		<FilterChips
 			small
@@ -37,86 +44,42 @@
 			bind:value={span}
 		/>
 	</div>
-	<ol>
+	<ol class="mt-[0.6rem]">
 		{#each all ? rows : rows.slice(0, FIRST) as row, index (row.channelId)}
 			<li>
-				<a href="/newsmix/channel/{row.channelId}">
-					<span class="place">{index + 1}</span>
+				<a
+					class="grid min-h-[2.9rem] grid-cols-[1.4rem_auto_minmax(0,1fr)_auto] content-center items-center gap-x-[0.6rem] gap-y-0 rounded-[0.7rem] px-2 py-[0.35rem] text-[0.9rem] transition-colors duration-[120ms] ease-[ease] hover:bg-page-2 motion-reduce:transition-none"
+					href="/newsmix/channel/{row.channelId}"
+				>
+					<span class="text-right text-xs tabular-nums text-muted">{index + 1}</span>
 					<ChannelAvatar username={row.username} name={row.name} size="xs" />
-					<span class="name">
+					<span class="overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-strong">
 						{row.name}
 						{#if regionFlag(row.bias)}<span aria-hidden="true">{regionFlag(row.bias)}</span>{/if}
 					</span>
-					<span class="posts">{full(row.posts, localeState.value)}</span>
-					<span class="bar" aria-hidden="true">
-						<span style:width="{(row.posts / most) * 100}%"></span>
+					<span class="font-bold tabular-nums text-strong"
+						>{full(row.posts, localeState.value)}</span
+					>
+					<span
+						class="mt-[0.15rem] block h-[3px] rounded-[2px] bg-page-2 [grid-column:3_/_-1]"
+						aria-hidden="true"
+					>
+						<span
+							class="block h-full rounded-[inherit] bg-accent transition-[width] duration-[350ms] ease-[ease] motion-reduce:transition-none"
+							style:width="{(row.posts / most) * 100}%"
+						></span>
 					</span>
 				</a>
 			</li>
 		{/each}
 	</ol>
 	{#if rows.length > FIRST}
-		<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
+		<button
+			type="button"
+			class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+			onclick={() => (all = !all)}
+		>
 			{all ? m.intelShowLess() : m.intelShowAll({ count: rows.length })}
 		</button>
 	{/if}
 </section>
-
-<style>
-	ol {
-		margin-top: 0.6rem;
-	}
-	a {
-		display: grid;
-		min-height: 2.9rem;
-		grid-template-columns: 1.4rem auto minmax(0, 1fr) auto;
-		align-content: center;
-		align-items: center;
-		gap: 0 0.6rem;
-		border-radius: 0.7rem;
-		padding: 0.35rem 0.5rem;
-		font-size: 0.9rem;
-		transition: background-color 120ms ease;
-	}
-	a:hover {
-		background: var(--bg-2);
-	}
-	.place {
-		text-align: right;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.posts {
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.bar {
-		height: 3px;
-		grid-column: 3 / -1;
-		margin-top: 0.15rem;
-		border-radius: 2px;
-		background: var(--bg-2);
-	}
-	.bar span {
-		display: block;
-		height: 100%;
-		border-radius: inherit;
-		background: var(--accent);
-		transition: width 350ms ease;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		a,
-		.bar span {
-			transition: none;
-		}
-	}
-</style>

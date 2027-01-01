@@ -101,20 +101,26 @@
 		key = '';
 		dialog?.close();
 	}
+
+	const fieldClass =
+		'input h-auto min-h-[2.875rem] w-full rounded-[0.8rem] border-line bg-page px-[0.9rem] text-base text-ink [font-family:var(--font-mono,monospace)] focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-[var(--ring)]';
 </script>
 
 <Dialog bind:this={dialog} onsubmit={save} {busy}>
 	{#snippet title()}{m.aiProviderAddTitle()}{/snippet}
 
-	<p class="lead">{m.aiProviderAddText()}</p>
+	<p class="mt-[0.35rem] text-[0.9375rem] leading-normal text-muted">{m.aiProviderAddText()}</p>
 
-	<fieldset>
-		<legend>{m.aiProviderProvider()}</legend>
-		<div class="choices">
+	<fieldset class="mt-4">
+		<legend class="text-sm font-bold text-strong">{m.aiProviderProvider()}</legend>
+		<div class="mt-[0.4rem] grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2">
 			{#each AI_PROVIDERS as { id, label } (id)}
-				<label class="choice">
+				<label
+					class="flex min-h-11 cursor-pointer items-center gap-[0.6rem] rounded-[0.8rem] border border-line px-[0.85rem] text-[0.9375rem] font-semibold text-ink transition-colors hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-strong"
+				>
 					<input
 						type="radio"
+						class="size-[1.1rem] accent-accent"
 						name={providerName}
 						value={id}
 						bind:group={provider}
@@ -122,23 +128,28 @@
 					/>
 					{label}
 					{#if linked.some((row) => row.provider === id)}
-						<IconCheck class="size-4" aria-hidden="true" />
+						<IconCheck class="ml-auto size-4 text-accent" aria-hidden="true" />
 					{/if}
 				</label>
 			{/each}
 		</div>
 	</fieldset>
 
-	<div class="named">
-		<label for={keyId}>{m.aiProviderKey()}</label>
-		<a href={meta.keyUrl} target="_blank" rel="noreferrer noopener">
+	<div class="mt-[0.4rem] flex min-h-11 items-center justify-between gap-4">
+		<label for={keyId} class="text-sm font-bold text-strong">{m.aiProviderKey()}</label>
+		<a
+			href={meta.keyUrl}
+			target="_blank"
+			rel="noreferrer noopener"
+			class="inline-flex min-h-11 items-center gap-[0.35rem] text-sm font-bold text-accent hover:underline hover:underline-offset-[0.2em]"
+		>
 			{m.aiProviderGetKey()}
 			<IconExternal class="size-3.5" aria-hidden="true" />
 		</a>
 	</div>
 	<input
 		id={keyId}
-		class="field is-code"
+		class={fieldClass}
 		type="password"
 		bind:this={field}
 		bind:value={key}
@@ -151,15 +162,17 @@
 		aria-invalid={problem ? 'true' : undefined}
 		aria-describedby={problem ? `${hintId} ${problemId}` : hintId}
 	/>
-	<p id={hintId} class="hint" role="status">
+	<p id={hintId} class="mt-[0.35rem] min-h-5 text-sm leading-[1.4] text-muted" role="status">
 		{recognised ? m.aiProviderRecognised({ provider: meta.label }) : ''}
 		{replaces ? m.aiProviderAlreadyLinked() : ''}
 	</p>
 
-	<div class="named"><label for={modelId}>{m.aiProviderModel()}</label></div>
+	<div class="mt-[0.4rem] flex min-h-11 items-center justify-between gap-4">
+		<label for={modelId} class="text-sm font-bold text-strong">{m.aiProviderModel()}</label>
+	</div>
 	<input
 		id={modelId}
-		class="field is-code"
+		class={fieldClass}
 		bind:value={() => model, (text) => (models[provider] = text)}
 		placeholder={meta.defaultModel}
 		autocomplete="off"
@@ -169,7 +182,13 @@
 		enterkeyhint="done"
 	/>
 
-	{#if problem}<p id={problemId} class="problem" role="alert">{problem}</p>{/if}
+	{#if problem}<p
+			id={problemId}
+			class="mt-3 text-[0.9375rem] font-bold text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))]"
+			role="alert"
+		>
+			{problem}
+		</p>{/if}
 
 	{#snippet actions()}
 		<button type="button" class={QUIET} disabled={busy} onclick={() => dialog?.close()}>
@@ -183,114 +202,3 @@
 		</button>
 	{/snippet}
 </Dialog>
-
-<style>
-	.lead {
-		margin-top: 0.35rem;
-		font-size: 0.9375rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	fieldset {
-		margin-top: 1rem;
-	}
-	legend,
-	.named label {
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.choices {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-		gap: 0.5rem;
-		margin-top: 0.4rem;
-	}
-	.choice {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		padding-inline: 0.85rem;
-		font-size: 0.9375rem;
-		font-weight: 600;
-		color: var(--ink);
-		cursor: pointer;
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	.choice:hover {
-		border-color: var(--accent);
-	}
-	.choice:has(:checked) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	.choice input {
-		width: 1.1rem;
-		height: 1.1rem;
-		accent-color: var(--accent);
-	}
-	.choice :global(svg) {
-		margin-left: auto;
-		color: var(--accent);
-	}
-	.named {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		min-height: 2.75rem;
-		margin-top: 0.4rem;
-	}
-	.named a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		min-height: 2.75rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.named a:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.field {
-		width: 100%;
-		min-height: 2.875rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--bg);
-		padding-inline: 0.9rem;
-		font-size: 1rem;
-		color: var(--ink);
-	}
-	.field:focus-visible {
-		border-color: var(--accent);
-		outline: 2px solid var(--ring);
-	}
-	.is-code {
-		font-family: var(--font-mono, monospace);
-	}
-	.hint {
-		margin-top: 0.35rem;
-		min-height: 1.25rem;
-		font-size: 0.875rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.problem {
-		margin-top: 0.75rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		color: light-dark(
-			color-mix(in oklab, var(--color-error) 82%, black),
-			color-mix(in oklab, var(--color-error) 60%, white)
-		);
-	}
-</style>

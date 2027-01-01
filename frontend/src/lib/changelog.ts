@@ -72,6 +72,16 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Settings choices, gift and invite forms, admin tables and dialogs now explain errors and sorting more clearly to screen readers'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Litfass has a bottom navigation bar on phones like Newsmix, and the app pages end without the site footer'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Pinch zoom is turned off across the site except on maps and the citation graph'
 			}
 		]
 	},

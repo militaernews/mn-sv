@@ -30,61 +30,30 @@
 	);
 </script>
 
-<th scope="col" class="sort-head" aria-sort={direction}>
+<th
+	scope="col"
+	class="whitespace-nowrap bg-page-2 p-0 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+	aria-sort={direction}
+>
 	<button
 		type="button"
-		class={[end && 'justify-end']}
+		class={[
+			'group flex min-h-10 w-full items-center gap-1 px-3 py-2 text-[0.7rem] font-bold tracking-[0.06em] uppercase transition-colors duration-150 ease-[ease] hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
+			direction ? 'text-strong' : 'text-muted',
+			end && 'justify-end'
+		]}
 		onclick={() => (order = turned(order, column))}
 	>
 		{label}
 		<span class="sr-only">{state}</span>
-		<IconArrowDown class="size-3.5 shrink-0" aria-hidden="true" />
+		<IconArrowDown
+			class={[
+				'size-3.5 shrink-0 transition-[opacity,transform] duration-150 ease-[ease] motion-reduce:transition-none',
+				direction
+					? ['opacity-100', direction === 'ascending' && 'rotate-180']
+					: 'opacity-0 group-hover:opacity-50'
+			]}
+			aria-hidden="true"
+		/>
 	</button>
 </th>
-
-<style>
-	/* The button brings its own room, so the whole cell can be pressed. */
-	.sort-head.sort-head {
-		padding: 0;
-	}
-	button {
-		display: flex;
-		width: 100%;
-		min-height: 2.5rem;
-		align-items: center;
-		gap: 0.25rem;
-		padding: 0.5rem 0.75rem;
-		font: inherit;
-		letter-spacing: inherit;
-		text-transform: inherit;
-		transition: color 150ms ease;
-	}
-	button:hover,
-	[aria-sort] button {
-		color: var(--strong);
-	}
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	button :global(svg) {
-		opacity: 0;
-		transition:
-			opacity 150ms ease,
-			transform 200ms ease;
-	}
-	button:hover :global(svg) {
-		opacity: 0.5;
-	}
-	[aria-sort] button :global(svg) {
-		opacity: 1;
-	}
-	[aria-sort='ascending'] button :global(svg) {
-		transform: rotate(180deg);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		button :global(svg) {
-			transition: none;
-		}
-	}
-</style>

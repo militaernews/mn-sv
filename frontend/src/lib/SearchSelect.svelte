@@ -190,25 +190,36 @@
 		role="option"
 		aria-selected={selected}
 		aria-disabled={option.disabled || undefined}
-		class={['ss-option', index === active && 'ss-active']}
+		class={[
+			'flex min-h-11 items-center gap-[0.6rem] rounded-[0.6rem] px-3 py-[0.4rem] text-[0.95rem]',
+			selected ? 'font-bold text-strong' : 'text-ink',
+			index === active && 'bg-accent-soft outline-1 outline-accent [outline-offset:-1px]',
+			option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+		]}
 		onpointerdown={(event) => event.preventDefault()}
 		onpointermove={() => {
 			if (!option.disabled) active = index;
 		}}
 		onclick={() => choose(option)}
 	>
-		{#if option.icon}<span class="ss-icon" aria-hidden="true">{option.icon}</span>{/if}
+		{#if option.icon}<span class="text-[1.15rem] leading-none" aria-hidden="true"
+				>{option.icon}</span
+			>{/if}
 		<span class="min-w-0 flex-1">
 			<span class="block truncate">{option.label}</span>
-			{#if option.hint}<span class="ss-hint">{option.hint}</span>{/if}
+			{#if option.hint}<span class="block text-[0.75rem] font-normal text-muted">{option.hint}</span
+				>{/if}
 		</span>
-		<IconCheck class="ss-check size-4 shrink-0 {selected ? '' : 'invisible'}" aria-hidden="true" />
+		<IconCheck
+			class="size-4 shrink-0 text-accent {selected ? '' : 'invisible'}"
+			aria-hidden="true"
+		/>
 	</div>
 {/snippet}
 
 <div
 	bind:this={root}
-	class="ss"
+	class="relative"
 	onfocusout={(event) => {
 		if (!root?.contains(event.relatedTarget as Node | null)) close();
 	}}
@@ -216,7 +227,11 @@
 	<!-- A tap anywhere on the field focuses the input; the keyboard goes there directly. -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
-		class={['ss-field', { 'ss-invalid': invalid, 'ss-disabled': disabled }]}
+		class={[
+			'flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-[0.75rem] border bg-card py-1 pr-1.5 pl-3 text-ink transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none',
+			invalid ? 'border-error' : 'border-line',
+			disabled ? 'cursor-not-allowed opacity-60' : 'cursor-text'
+		]}
 		onpointerdown={(event) => {
 			if (event.target !== input && !(event.target as Element).closest('button')) {
 				event.preventDefault();
@@ -227,12 +242,14 @@
 	>
 		{#if multiple}
 			{#each picked as item (item.value)}
-				<span class="ss-chip">
+				<span
+					class="inline-flex max-w-full items-center gap-[0.3rem] rounded-full bg-accent-soft py-0 pr-0 pl-[0.65rem] text-sm font-semibold text-strong"
+				>
 					{#if item.icon}<span aria-hidden="true">{item.icon}</span>{/if}
 					<span class="truncate">{item.label}</span>
 					<button
 						type="button"
-						class="ss-chip-remove"
+						class="inline-grid size-8 place-items-center rounded-full hover:bg-accent-soft hover:text-error focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 						aria-label={m.selectRemove({ label: item.label })}
 						{disabled}
 						onclick={() => remove(item.value)}
@@ -242,14 +259,14 @@
 				</span>
 			{/each}
 		{:else if current?.icon && !open}
-			<span class="ss-icon" aria-hidden="true">{current.icon}</span>
+			<span class="text-[1.15rem] leading-none" aria-hidden="true">{current.icon}</span>
 		{/if}
 		<input
 			bind:this={input}
 			{id}
 			type="text"
 			role="combobox"
-			class="ss-input"
+			class="min-w-[6rem] flex-1 bg-transparent px-0 py-1 text-[1rem] leading-6 text-inherit outline-none placeholder:text-muted placeholder:opacity-80"
 			autocomplete="off"
 			autocapitalize="off"
 			spellcheck="false"
@@ -277,13 +294,18 @@
 			{onkeydown}
 		/>
 		{#if clearable && hasValue && !disabled}
-			<button type="button" class="ss-button" aria-label={m.selectClear()} onclick={clear}>
+			<button
+				type="button"
+				class="relative inline-grid size-9 shrink-0 place-items-center rounded-full text-muted after:absolute after:inset-[-0.25rem] after:content-[''] hover:bg-accent-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+				aria-label={m.selectClear()}
+				onclick={clear}
+			>
 				<IconX class="size-4" aria-hidden="true" />
 			</button>
 		{/if}
 		<button
 			type="button"
-			class="ss-button"
+			class="relative inline-grid size-9 shrink-0 place-items-center rounded-full text-muted after:absolute after:inset-[-0.25rem] after:content-[''] hover:bg-accent-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 			tabindex="-1"
 			aria-hidden="true"
 			{disabled}
@@ -296,22 +318,34 @@
 				}
 			}}
 		>
-			<IconChevronDown class="size-4 transition-transform {open ? 'rotate-180' : ''}" />
+			<IconChevronDown
+				class="size-4 transition-transform motion-reduce:transition-none {open ? 'rotate-180' : ''}"
+			/>
 		</button>
 	</div>
 
-	<div class={['ss-popup', above && 'ss-above']} hidden={!open}>
+	<div
+		class={[
+			'absolute inset-x-0 z-40 overflow-hidden rounded-[var(--radius-box,1rem)] border border-line bg-card shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)] [&[hidden]]:hidden',
+			above ? 'top-auto bottom-[calc(100%_+_0.25rem)]' : 'top-[calc(100%_+_0.25rem)]'
+		]}
+		hidden={!open}
+	>
 		<div
 			id={listId}
 			role="listbox"
 			aria-label={label}
 			aria-multiselectable={multiple || undefined}
-			class="ss-list"
+			class="max-h-[min(18rem,45vh)] overflow-y-auto overscroll-contain p-1"
 		>
 			{#each groups as group, groupIndex (group.group ?? `none-${groupIndex}`)}
 				{#if group.group}
 					<div role="group" aria-labelledby="{id}-group-{groupIndex}">
-						<div role="presentation" id="{id}-group-{groupIndex}" class="ss-group">
+						<div
+							role="presentation"
+							id="{id}-group-{groupIndex}"
+							class="sticky -top-1 z-[1] bg-card pt-2 pr-3 pb-1 pl-3 text-[0.7rem] font-extrabold tracking-[0.06em] text-muted uppercase"
+						>
 							{groupLabel(group.group)}
 						</div>
 						{#each group.options as option (option.value)}
@@ -326,7 +360,7 @@
 			{/each}
 		</div>
 		{#if open && !flat.length}
-			<p class="ss-empty">{emptyText ?? m.selectNoResults()}</p>
+			<p class="px-4 py-3 text-sm text-muted">{emptyText ?? m.selectNoResults()}</p>
 		{/if}
 	</div>
 	<span class="sr-only" aria-live="polite">
@@ -343,178 +377,3 @@
 		{/if}
 	{/if}
 </div>
-
-<style>
-	.ss {
-		position: relative;
-	}
-	.ss-field {
-		display: flex;
-		min-height: 2.75rem;
-		width: 100%;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.375rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-field, 0.75rem);
-		background: var(--card);
-		padding: 0.25rem 0.375rem 0.25rem 0.75rem;
-		color: var(--ink);
-		cursor: text;
-		transition:
-			border-color 0.15s,
-			box-shadow 0.15s;
-	}
-	.ss-field:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 3px var(--ring);
-	}
-	.ss-invalid {
-		border-color: var(--color-error, #d2544a);
-	}
-	.ss-disabled {
-		cursor: not-allowed;
-		opacity: 0.6;
-	}
-	.ss-input {
-		min-width: 6rem;
-		flex: 1;
-		/* 16px keeps mobile browsers from zooming on focus. */
-		font-size: 1rem;
-		line-height: 1.5rem;
-		background: transparent;
-		color: inherit;
-		outline: none;
-		padding: 0.25rem 0;
-	}
-	.ss-input::placeholder {
-		color: var(--muted);
-		opacity: 0.8;
-	}
-	.ss-icon {
-		font-size: 1.15rem;
-		line-height: 1;
-	}
-	.ss-button {
-		position: relative;
-		display: inline-grid;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		flex-shrink: 0;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	/* 44 px for a thumb. */
-	.ss-button::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem;
-	}
-	.ss-button:hover {
-		background: var(--accent-soft);
-		color: var(--ink);
-	}
-	.ss-button:focus-visible,
-	.ss-chip-remove:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.ss-chip {
-		display: inline-flex;
-		max-width: 100%;
-		align-items: center;
-		gap: 0.3rem;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--strong);
-		padding: 0 0 0 0.65rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-	}
-	.ss-chip-remove {
-		display: inline-grid;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 999px;
-	}
-	.ss-chip-remove:hover {
-		background: var(--accent-soft);
-		color: var(--color-error, #d2544a);
-	}
-	.ss-popup {
-		position: absolute;
-		inset-inline: 0;
-		top: calc(100% + 0.25rem);
-		z-index: 40;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-box, 1rem);
-		background: var(--card);
-		box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.35);
-	}
-	.ss-popup[hidden] {
-		display: none;
-	}
-	.ss-above {
-		top: auto;
-		bottom: calc(100% + 0.25rem);
-	}
-	.ss-list {
-		max-height: min(18rem, 45vh);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		padding: 0.25rem;
-	}
-	.ss-group {
-		position: sticky;
-		top: -0.25rem;
-		z-index: 1;
-		background: var(--card);
-		padding: 0.5rem 0.75rem 0.25rem;
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.ss-option {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.6rem;
-		border-radius: 0.6rem;
-		padding: 0.4rem 0.75rem;
-		font-size: 0.95rem;
-		color: var(--ink);
-	}
-	.ss-option[aria-selected='true'] {
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.ss-option.ss-active {
-		background: var(--accent-soft);
-		outline: 1px solid var(--accent);
-		outline-offset: -1px;
-	}
-	.ss-option[aria-disabled='true'] {
-		cursor: not-allowed;
-		opacity: 0.5;
-	}
-	.ss-option :global(.ss-check) {
-		color: var(--accent);
-	}
-	.ss-hint {
-		display: block;
-		font-size: 0.75rem;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.ss-empty {
-		padding: 0.75rem 1rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-</style>

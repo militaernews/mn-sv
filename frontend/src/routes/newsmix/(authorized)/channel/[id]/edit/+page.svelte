@@ -35,24 +35,29 @@
 	path="/newsmix/channel/{data.channel.channelId}/edit"
 />
 
-<header>
+<header class="mb-4 flex items-center gap-[0.9rem]">
 	<ChannelAvatar
 		name={data.channel.name}
 		username={data.channel.username}
 		avatarUrl={data.currentAvatar}
 		size="lg"
 	/>
-	<div>
+	<div class="min-w-0">
 		<h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
 			{data.canModerate ? m.nmEdit() : m.nmSuggestEdit()}
 		</h1>
-		<a href="/newsmix/channel/{data.channel.channelId}">{data.channel.name}</a>
+		<a
+			class="-my-2 inline-block py-3 text-[0.95rem] font-semibold text-muted underline underline-offset-[0.2em] [overflow-wrap:anywhere]"
+			href="/newsmix/channel/{data.channel.channelId}">{data.channel.name}</a
+		>
 	</div>
 </header>
 
 {#if !data.canModerate}
-	<p class="review">
-		<IconInfo class="size-5" aria-hidden="true" />
+	<p
+		class="mb-4 flex items-center gap-[0.6rem] rounded-[0.9rem] border border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] bg-accent-soft px-[0.9rem] py-[0.7rem] text-[0.9rem] leading-[1.4] font-semibold text-ink"
+	>
+		<IconInfo class="size-5 flex-none text-accent" aria-hidden="true" />
 		{data.hasPending ? m.nmEditPending() : m.nmEditText()}
 	</p>
 {/if}
@@ -71,44 +76,3 @@
 	account={data.account}
 	suggestion={data.suggestion}
 />
-
-<style>
-	header {
-		display: flex;
-		align-items: center;
-		gap: 0.9rem;
-		margin-bottom: 1rem;
-	}
-	header > div {
-		min-width: 0;
-	}
-	header a {
-		display: inline-block;
-		margin-block: -0.5rem;
-		padding-block: 0.75rem;
-		font-size: 0.95rem;
-		font-weight: 600;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.review {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		margin-bottom: 1rem;
-		border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-		border-radius: 0.9rem;
-		background: var(--accent-soft);
-		padding: 0.7rem 0.9rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		line-height: 1.4;
-		color: var(--ink);
-	}
-	.review > :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-</style>

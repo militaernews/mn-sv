@@ -11,37 +11,72 @@
 	});
 </script>
 
-<div class="pairs">
-	<div class="row head">
+<div>
+	<div
+		class="grid grid-cols-[11rem_minmax(0,1fr)_5.5rem_5.5rem] items-center gap-x-[1.1rem] px-2 py-[0.6rem] text-[0.8rem] text-muted max-[40rem]:grid-cols-[auto_minmax(0,1fr)] max-[40rem]:gap-x-4 max-[40rem]:gap-y-[0.35rem] max-[40rem]:[&>span:first-child]:hidden"
+	>
 		<span></span>
-		<span class="scale" aria-hidden="true">
+		<span
+			class="flex justify-between tabular-nums max-[40rem]:col-span-full max-[40rem]:order-3"
+			aria-hidden="true"
+		>
 			{#each ends as end (end)}<span>{written(figure, end, locale)}</span>{/each}
 		</span>
 		{#each figure.series as series, k (series.name)}
-			<span class="number key" lang="en"><i class="dot is-{k}"></i>{series.name}</span>
+			<span
+				class="flex items-center gap-[0.4rem] font-bold leading-[1.2] text-strong tabular-nums"
+				lang="en"
+				><i
+					class={[
+						'block size-[0.8rem] flex-none rounded-full',
+						k === 0 ? 'bg-[var(--nm-c1)]' : 'bg-[var(--nm-c2)]'
+					]}
+				></i>{series.name}</span
+			>
 		{/each}
 	</div>
 	<ul>
 		{#each figure.labels as label, i (label)}
 			{const [first, second] = $derived(figure.series.map((series) => series.values[i]))}
-			<li class="row">
-				<span class="name" lang="en">
+			<li
+				class="grid grid-cols-[11rem_minmax(0,1fr)_5.5rem_5.5rem] items-center gap-x-[1.1rem] border-t border-line px-2 py-[0.6rem] text-[0.9rem] max-[40rem]:grid-cols-[minmax(0,1fr)_auto_auto] max-[40rem]:gap-x-4 max-[40rem]:gap-y-[0.35rem]"
+			>
+				<span class="font-semibold leading-[1.3] text-strong" lang="en">
 					{label}
-					{#if figure.meaning}<small>{figure.meaning[i]}</small>{/if}
+					{#if figure.meaning}<small class="block text-xs font-medium text-muted"
+							>{figure.meaning[i]}</small
+						>{/if}
 				</span>
-				<span class="lane" aria-hidden="true">
+				<span
+					class="relative h-6 max-[40rem]:col-span-full max-[40rem]:order-3 [background:linear-gradient(var(--line),var(--line))_0_/_1px_100%_no-repeat,linear-gradient(var(--line),var(--line))_50%_/_1px_100%_no-repeat,linear-gradient(var(--line),var(--line))_100%_/_1px_100%_no-repeat]"
+					aria-hidden="true"
+				>
 					<span
-						class="between"
+						class="absolute top-[calc(50%_-_1px)] h-0.5 bg-muted"
 						style:left={at(Math.min(first, second))}
 						style:right="calc(100% - {at(Math.max(first, second))})"
 					></span>
 					<!-- The first series lies on top where both values are the same. -->
-					<i class="dot is-1" style:left={at(second)}></i>
-					<i class="dot is-0" style:left={at(first)}></i>
+					<i
+						class="absolute top-[calc(50%_-_0.4rem)] -ml-[0.4rem] size-[0.8rem] flex-none rounded-full bg-[var(--nm-c2)] shadow-[0_0_0_2px_var(--card)] motion-safe:animate-[pop_200ms_ease-out_backwards]"
+						style:left={at(second)}
+					></i>
+					<i
+						class="absolute top-[calc(50%_-_0.4rem)] -ml-[0.4rem] size-[0.8rem] flex-none rounded-full bg-[var(--nm-c1)] shadow-[0_0_0_2px_var(--card)] motion-safe:animate-[pop_200ms_ease-out_backwards]"
+						style:left={at(first)}
+					></i>
 				</span>
 				{#each figure.series as series, k (series.name)}
-					<span class="number">
-						<i class="dot is-{k}" aria-hidden="true"></i>
+					<span
+						class="flex items-center gap-[0.35rem] font-semibold text-strong tabular-nums max-[40rem]:gap-[0.35rem]"
+					>
+						<i
+							class={[
+								'hidden size-[0.8rem] flex-none rounded-full max-[40rem]:block max-[40rem]:size-[0.6rem]',
+								k === 0 ? 'bg-[var(--nm-c1)]' : 'bg-[var(--nm-c2)]'
+							]}
+							aria-hidden="true"
+						></i>
 						<span class="sr-only" lang="en">{series.name}:</span>
 						{written(figure, series.values[i], locale)}
 					</span>
@@ -52,118 +87,7 @@
 </div>
 
 <style>
-	.row {
-		display: grid;
-		grid-template-columns: 11rem minmax(0, 1fr) 5.5rem 5.5rem;
-		align-items: center;
-		gap: 0 1.1rem;
-		border-top: 1px solid var(--line);
-		padding: 0.6rem 0.5rem;
-		font-size: 0.9rem;
-	}
-	.head {
-		border-top: 0;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.name {
-		font-weight: 600;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	small {
-		display: block;
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.scale {
-		display: flex;
-		justify-content: space-between;
-		font-variant-numeric: tabular-nums;
-	}
-	.lane {
-		position: relative;
-		height: 1.5rem;
-		/* Both ends and the middle of the scale. */
-		background:
-			linear-gradient(var(--line), var(--line)) 0 / 1px 100% no-repeat,
-			linear-gradient(var(--line), var(--line)) 50% / 1px 100% no-repeat,
-			linear-gradient(var(--line), var(--line)) 100% / 1px 100% no-repeat;
-	}
-	.between {
-		position: absolute;
-		top: calc(50% - 1px);
-		height: 2px;
-		background: var(--muted);
-	}
-	.dot {
-		width: 0.8rem;
-		height: 0.8rem;
-		flex: none;
-		border-radius: 50%;
-		background: var(--nm-c1);
-	}
-	.dot.is-1 {
-		background: var(--nm-c2);
-	}
-	.lane .dot {
-		position: absolute;
-		top: calc(50% - 0.4rem);
-		margin-left: -0.4rem;
-		box-shadow: 0 0 0 2px var(--card);
-	}
-	.number {
-		font-weight: 600;
-		color: var(--strong);
-		font-variant-numeric: tabular-nums;
-	}
-	.number .dot {
-		display: none;
-	}
-	.key {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-weight: 700;
-		line-height: 1.2;
-	}
-	.key .dot {
-		display: block;
-	}
-	@media (max-width: 40rem) {
-		.row {
-			grid-template-columns: auto minmax(0, 1fr);
-			gap: 0.35rem 1rem;
-		}
-		.row:not(.head) {
-			grid-template-columns: minmax(0, 1fr) auto auto;
-		}
-		.lane,
-		.scale {
-			grid-column: 1 / -1;
-			order: 3;
-		}
-		.number {
-			display: flex;
-			align-items: center;
-			gap: 0.35rem;
-		}
-		.number .dot {
-			display: block;
-			width: 0.6rem;
-			height: 0.6rem;
-		}
-		.head > span:first-child {
-			display: none;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.lane .dot {
-			animation: pop 200ms ease-out backwards;
-		}
-	}
-	@keyframes pop {
+	@keyframes -global-pop {
 		from {
 			opacity: 0;
 			transform: scale(0.4);

@@ -97,7 +97,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape anywhere in the question) -->
 <div
-	class="answers"
+	class="sticky bottom-[calc(var(--dock-height,0px)+0.75rem+env(safe-area-inset-bottom))] z-[15] mt-[1.4rem] flex flex-wrap items-center justify-between gap-[0.6rem] rounded-[1.6rem] border border-line bg-glass p-[0.55rem] shadow-[0_14px_34px_-22px_rgb(0_0_0/0.65)] backdrop-blur-[14px] max-[30rem]:gap-[0.4rem] max-[30rem]:p-[0.45rem]"
 	{@attach reserveBar}
 	role="group"
 	aria-label={one.name}
@@ -108,28 +108,45 @@
 	}}
 >
 	{#if failure}
-		<p class="failure" role="alert">
-			<IconCircleAlert class="size-5" aria-hidden="true" />{failure}
+		<p
+			class="flex flex-[1_1_100%] items-center gap-2 px-[0.6rem] text-[0.9rem] font-semibold leading-[1.4] text-strong"
+			role="alert"
+		>
+			<IconCircleAlert class="size-5 shrink-0 text-error" aria-hidden="true" />{failure}
 		</p>
 	{/if}
 	{#if asking}
-		<p class="question" id="{uid}-question">
+		<p
+			class="flex-[1_1_16rem] px-[0.6rem] text-[0.9rem] font-semibold leading-[1.4] text-strong"
+			id="{uid}-question"
+		>
 			{question}
 			{#if asking === 'rejected' && picture}{m.nmDeskRejectPicture()}{/if}
 		</p>
-		<div class="pair">
-			<button type="button" class="mn-pill" disabled={busy !== null} onclick={cancel}>
+		<div class="ml-auto flex flex-[0_1_auto] gap-2 max-[30rem]:flex-[1_1_100%]">
+			<button
+				type="button"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_0] max-[30rem]:justify-center max-[30rem]:gap-[0.3rem] max-[30rem]:px-[0.4rem]"
+				disabled={busy !== null}
+				onclick={cancel}
+			>
 				{m.nmCancel()}
 			</button>
 			<form
 				method="POST"
+				class="contents"
 				action="?/{asking === 'approved' ? 'approve' : 'reject'}{suffix}"
 				use:enhance={send}
 			>
 				<input type="hidden" name={field} value={one.item.id} />
 				<button
 					bind:this={sure}
-					class={['mn-pill', asking === 'approved' ? 'is-main' : 'no']}
+					class={[
+						'btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_0] max-[30rem]:justify-center max-[30rem]:gap-[0.3rem] max-[30rem]:px-[0.4rem]',
+						asking === 'approved'
+							? 'is-main'
+							: 'border-transparent! bg-[color-mix(in_srgb,var(--color-error)_80%,#000)]! text-white! hover:border-transparent! hover:bg-[color-mix(in_srgb,var(--color-error)_80%,#000)]! hover:text-white!'
+					]}
 					disabled={busy !== null}
 					aria-describedby="{uid}-question"
 				>
@@ -138,120 +155,35 @@
 			</form>
 		</div>
 	{:else}
-		<form method="POST" action="?/reject{suffix}" use:enhance={send}>
+		<form class="contents" method="POST" action="?/reject{suffix}" use:enhance={send}>
 			<input type="hidden" name={field} value={one.item.id} />
 			<button
 				bind:this={reject}
-				class="mn-pill"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_0] max-[30rem]:justify-center max-[30rem]:gap-[0.3rem] max-[30rem]:px-[0.4rem]"
 				disabled={busy !== null}
 				onclick={(event) => {
 					event.preventDefault();
 					ask('rejected');
 				}}
 			>
-				{@render go('rejected')}<kbd aria-hidden="true">R</kbd>
+				{@render go('rejected')}<kbd
+					class="hidden min-w-[1.35rem] rounded-[0.35rem] border border-current px-[0.3rem] py-[0.05rem] text-center text-[0.72rem] leading-[1.3] opacity-65 [font:inherit] [@media(hover:hover)_and_(pointer:fine)_and_(width>=30rem)]:inline-block"
+					aria-hidden="true">R</kbd
+				>
 			</button>
 		</form>
-		<form method="POST" action="?/approve{suffix}" use:enhance={send}>
+		<form class="contents" method="POST" action="?/approve{suffix}" use:enhance={send}>
 			<input type="hidden" name={field} value={one.item.id} />
-			<button bind:this={approve} class="mn-pill is-main" disabled={busy !== null || locked}>
-				{@render go('approved')}<kbd aria-hidden="true">A</kbd>
+			<button
+				bind:this={approve}
+				class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_0] max-[30rem]:justify-center max-[30rem]:gap-[0.3rem] max-[30rem]:px-[0.4rem]"
+				disabled={busy !== null || locked}
+			>
+				{@render go('approved')}<kbd
+					class="hidden min-w-[1.35rem] rounded-[0.35rem] border border-current px-[0.3rem] py-[0.05rem] text-center text-[0.72rem] leading-[1.3] opacity-65 [font:inherit] [@media(hover:hover)_and_(pointer:fine)_and_(width>=30rem)]:inline-block"
+					aria-hidden="true">A</kbd
+				>
 			</button>
 		</form>
 	{/if}
 </div>
-
-<style>
-	/* In reach however long the suggestion is, above the navigation of a phone. */
-	.answers {
-		position: sticky;
-		bottom: calc(var(--dock-height, 0px) + 0.75rem + env(safe-area-inset-bottom));
-		z-index: 15;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-		margin-top: 1.4rem;
-		border: 1px solid var(--line);
-		border-radius: 1.6rem;
-		background: var(--bg-glass);
-		padding: 0.55rem;
-		backdrop-filter: blur(14px);
-		box-shadow: 0 14px 34px -22px rgb(0 0 0 / 0.65);
-	}
-	/* The site's button back to the top would lie on the one of this bar. */
-	:global(button.to-top.to-top) {
-		bottom: calc(
-			max(1rem, env(safe-area-inset-bottom)) + var(--dock-height, 0px) + var(--nm-bar, 0px)
-		);
-	}
-	.answers form {
-		display: contents;
-	}
-	.question,
-	.failure {
-		flex: 1 1 16rem;
-		padding-inline: 0.6rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		line-height: 1.4;
-		color: var(--strong);
-	}
-	.failure {
-		display: flex;
-		flex-basis: 100%;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.failure > :global(svg) {
-		flex: none;
-		color: var(--color-error);
-	}
-	.pair {
-		display: flex;
-		flex: 0 1 auto;
-		gap: 0.5rem;
-		margin-left: auto;
-	}
-	/* White on the plain red would be too faint for text of this size. */
-	.no {
-		border-color: transparent;
-		background: color-mix(in srgb, var(--color-error) 80%, #000);
-		color: #fff;
-	}
-	kbd {
-		display: none;
-		min-width: 1.35rem;
-		border: 1px solid currentColor;
-		border-radius: 0.35rem;
-		padding: 0.05rem 0.3rem;
-		font: inherit;
-		font-size: 0.72rem;
-		line-height: 1.3;
-		text-align: center;
-		opacity: 0.65;
-	}
-	@media (hover: hover) and (pointer: fine) and (width >= 30rem) {
-		kbd {
-			display: inline-block;
-		}
-	}
-	/* Two halves of one row where there is no room to spare: a second row would take the case's
-	   place. */
-	@media (width < 30rem) {
-		.answers {
-			gap: 0.4rem;
-			padding: 0.45rem;
-		}
-		.answers button {
-			flex: 1 1 0;
-			justify-content: center;
-			gap: 0.3rem;
-			padding-inline: 0.4rem;
-		}
-		.pair {
-			flex: 1 1 100%;
-		}
-	}
-</style>

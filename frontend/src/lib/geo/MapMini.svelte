@@ -51,15 +51,7 @@
 	);
 </script>
 
-<svg viewBox="0 0 {W} {H}" aria-hidden="true">
+<svg class="h-full w-full bg-[#081223]" viewBox="0 0 {W} {H}" aria-hidden="true">
 	<path d={land} fill="#17304f" stroke="#33547d" stroke-width="0.8" />
 	<MarkShapes {marks} />
 </svg>
-
-<style>
-	svg {
-		width: 100%;
-		height: 100%;
-		background: #081223;
-	}
-</style>

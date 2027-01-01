@@ -60,11 +60,11 @@
 	}
 </script>
 
-<form class="ask" onsubmit={test}>
-	<label class="admin-field min-w-0 grow">
-		<span>{m.adminVizTestWords()}</span>
+<form class="flex flex-wrap items-end gap-2.5" onsubmit={test}>
+	<label class="block min-w-0 grow basis-[14rem] text-[0.8125rem]">
+		<span class="mb-1 block font-bold text-strong">{m.adminVizTestWords()}</span>
 		<input
-			class="admin-input"
+			class="w-full min-h-11 rounded-xl border border-line bg-page-2 px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 			bind:value={words}
 			maxlength={MAX_WORDS}
 			required
@@ -72,7 +72,11 @@
 			enterkeyhint="search"
 		/>
 	</label>
-	<button type="submit" class="mn-button is-main" aria-disabled={busy}>
+	<button
+		type="submit"
+		class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+		aria-disabled={busy}
+	>
 		{#if busy}
 			<IconLoaderCircle class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
 		{:else}
@@ -84,12 +88,18 @@
 
 <div role="status">
 	{#if trouble}
-		<p class="admin-notice" data-tone="bad">
+		<p
+			class="mt-3 flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--tone)_45%,transparent)] bg-[color-mix(in_srgb,var(--tone)_10%,var(--card))] px-3.5 py-3 text-sm text-ink"
+			data-tone="bad"
+		>
 			<IconTriangleAlert class="mt-0.5 size-4 shrink-0 text-[var(--tone)]" aria-hidden="true" />
 			{TROUBLE_TEXT[trouble]()}
 		</p>
 	{:else if answer}
-		<p class="admin-notice" data-tone={answer.hits.length ? 'ok' : 'warn'}>
+		<p
+			class="mt-3 flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--tone)_45%,transparent)] bg-[color-mix(in_srgb,var(--tone)_10%,var(--card))] px-3.5 py-3 text-sm text-ink"
+			data-tone={answer.hits.length ? 'ok' : 'warn'}
+		>
 			{#if answer.hits.length}
 				<IconCircleCheck class="mt-0.5 size-4 shrink-0 text-[var(--tone)]" aria-hidden="true" />
 				{m.adminVizTestDone({ count: full(answer.hits.length, locale), time: took(answer.ms) })}
@@ -101,47 +111,30 @@
 	{/if}
 </div>
 {#if answer?.hits.length}
-	<ul class="found">
+	<ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
 		{#each answer.hits.slice(0, SHOWN) as hit (hitKey(hit))}
-			<li><img src={hit.thumb_url} alt="" width="160" height="120" /></li>
+			<li class="motion-safe:animate-[search-arrive_200ms_ease-out]">
+				<img
+					class="aspect-[4/3] h-auto w-full rounded-[0.625rem] bg-page-2 object-cover"
+					src={hit.thumb_url}
+					alt=""
+					width="160"
+					height="120"
+				/>
+			</li>
 		{/each}
 	</ul>
-	<a class="admin-link mt-3" href="/viz?q={encodeURIComponent(answer.words)}">
+	<a
+		class="inline-flex min-h-11 items-center gap-1 -my-2.5 mt-3 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+		href="/viz?q={encodeURIComponent(answer.words)}"
+	>
 		{m.adminVizTestOpen()}
 		<IconArrowRight class="size-3.5" aria-hidden="true" />
 	</a>
 {/if}
 
 <style>
-	.ask {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 0.625rem;
-	}
-	.ask label {
-		flex-basis: 14rem;
-	}
-	.found {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-		gap: 0.5rem;
-		margin-top: 0.75rem;
-	}
-	.found img {
-		width: 100%;
-		height: auto;
-		aspect-ratio: 4 / 3;
-		border-radius: 0.625rem;
-		background: var(--bg-2);
-		object-fit: cover;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.found li {
-			animation: arrive 200ms ease-out;
-		}
-	}
-	@keyframes arrive {
+	@keyframes -global-search-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(0.375rem);

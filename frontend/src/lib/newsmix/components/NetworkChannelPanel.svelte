@@ -65,12 +65,26 @@
 			...(node.username && { username: node.username })
 		})}`
 	);
+
+	const chip =
+		'inline-flex min-h-7 items-center gap-[0.4rem] rounded-full border border-line px-[0.7rem] py-[0.1rem] text-[0.78rem] font-semibold text-ink';
+	const chipButton = `relative transition-colors duration-150 ease-[ease] hover:border-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none [&::after]:absolute [&::after]:inset-x-0 [&::after]:inset-y-[-0.5rem] [&::after]:content-['']`;
+	const act =
+		'inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-[0.85rem] font-[650] text-strong transition-[border-color,filter] duration-150 ease-[ease] hover:border-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none';
+	const actMain = 'border-accent bg-accent text-accent-ink hover:brightness-[1.08]';
+	const fold =
+		'inline-flex min-h-11 items-center text-[0.85rem] font-[650] text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2';
+	const how = 'px-2 pt-2 text-[0.78rem] leading-[1.45] text-muted';
+	const fact =
+		'rounded-[0.7rem] bg-[color-mix(in_srgb,var(--bg-2)_60%,transparent)] px-[0.65rem] py-2';
+	const heading =
+		'flex items-center gap-[0.35rem] px-2 pt-[1.1rem] pb-1 text-[0.85rem] font-bold text-strong';
 </script>
 
-<div class="lead flex items-center gap-2.5" data-lead>
+<div class="flex items-center gap-2.5 p-[0.7rem_0.5rem_0.4rem]" data-lead>
 	<button
 		type="button"
-		class="back"
+		class="grid size-11 flex-none place-items-center -ml-[0.6rem] rounded-full text-muted transition-[background-color,color] duration-150 ease-[ease] hover:bg-accent-soft hover:text-strong focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
 		aria-label={m.nmNetBack()}
 		title={m.nmNetBack()}
 		onclick={() => net.back()}
@@ -79,11 +93,15 @@
 	</button>
 	<ChannelAvatar username={node.username} name={node.name} avatarUrl={node.avatar} size="sm" />
 	<div class="min-w-0 flex-1" aria-live="polite">
-		<h2>
-			{#if node.tracked}<a href={channelPath(node.id, node.username)}>{node.name}</a
+		<h2
+			class="overflow-hidden text-ellipsis whitespace-nowrap text-[1.05rem] leading-[1.25] font-extrabold text-strong"
+		>
+			{#if node.tracked}<a
+					class="hover:underline hover:underline-offset-[0.15em]"
+					href={channelPath(node.id, node.username)}>{node.name}</a
 				>{:else}{node.name}{/if}
 		</h2>
-		<p class="line">
+		<p class="mt-[0.2rem] text-sm leading-[1.4] text-ink">
 			{#if own}
 				{m.nmNetFedBy({ count: n(node.citedBy) })}
 			{:else}
@@ -93,53 +111,61 @@
 	</div>
 </div>
 
-<p class="about">
+<p class="flex flex-wrap items-center gap-[0.4rem] px-2 pt-2">
 	{#if own}
-		<span class="chip">{m.nmNetOwn()}</span>
+		<span class={chip}>{m.nmNetOwn()}</span>
 	{:else}
 		{#if node.community >= 0}
-			<button type="button" class="chip" onclick={() => net.community(node.community)}>
-				<span class="dot" style:--c={net.groupColor(node.community)} aria-hidden="true"></span>
+			<button
+				type="button"
+				class="{chip} {chipButton}"
+				onclick={() => net.community(node.community)}
+			>
+				<span
+					class="size-[0.6rem] rounded-full bg-[var(--c)]"
+					style:--c={net.groupColor(node.community)}
+					aria-hidden="true"
+				></span>
 				{net.groupName(node.community, 40)}
 			</button>
 		{/if}
 		{#if node.region}
-			<span class="chip">{regionFlag(node.region)} {regionName(node.region, locale)}</span>
+			<span class={chip}>{regionFlag(node.region)} {regionName(node.region, locale)}</span>
 		{/if}
 		{#if !node.tracked}
-			<span class="chip dashed">{m.nmNetUntracked()}</span>
+			<span class="{chip} border-dashed border-muted!">{m.nmNetUntracked()}</span>
 		{:else if !node.inFeeds}
-			<span class="chip dashed">{m.nmNetNotInFeeds()}</span>
+			<span class="{chip} border-dashed border-muted!">{m.nmNetNotInFeeds()}</span>
 		{/if}
 		{#if node.official}<OfficialBadge size="sm" />{/if}
 	{/if}
 </p>
 {#if !own && !node.inFeeds}
-	<p class="how">{node.tracked ? m.nmNetNotInFeedsHint() : m.nmNetUntrackedHint()}</p>
+	<p class={how}>{node.tracked ? m.nmNetNotInFeedsHint() : m.nmNetUntrackedHint()}</p>
 {/if}
 
-<div class="acts">
+<div class="flex flex-wrap gap-2 px-2 pt-3">
 	{#if node.tracked}
-		<a class="act main" href={channelPath(node.id, node.username)}>
+		<a class="{act} {actMain}" href={channelPath(node.id, node.username)}>
 			{m.nmNetOpenChannel()}
 			<IconArrowRight class="size-4" aria-hidden="true" />
 		</a>
 	{:else}
 		{#if member}
-			<a class="act main" href={suggest}>
+			<a class="{act} {actMain}" href={suggest}>
 				<IconPlus class="size-4" aria-hidden="true" />
 				{m.nmNetSuggest()}
 			</a>
 		{/if}
 		{#if node.username}
-			<a class="act" href="https://t.me/{node.username}" target="_blank" rel="noopener noreferrer">
+			<a class={act} href="https://t.me/{node.username}" target="_blank" rel="noopener noreferrer">
 				<IconSend class="size-4" aria-hidden="true" />
 				{m.nmOpenTelegram()}
 			</a>
 		{/if}
 	{/if}
 	{#if !own}
-		<button type="button" class="act" onclick={() => net.connect(node.id, null)}>
+		<button type="button" class={act} onclick={() => net.connect(node.id, null)}>
 			<IconRoute class="size-4" aria-hidden="true" />
 			{m.nmNetConnect()}
 		</button>
@@ -147,16 +173,16 @@
 </div>
 
 {#if !own}
-	<dl class="facts">
+	<dl class="grid grid-cols-2 gap-2 px-2 pt-[0.85rem]">
 		{#each metrics as metric (metric.label)}
-			<div>
-				<dt>{metric.label}</dt>
-				<dd>{metric.value}</dd>
+			<div class={fact}>
+				<dt class="text-xs text-muted">{metric.label}</dt>
+				<dd class="text-[1.1rem] font-extrabold tabular-nums text-strong">{metric.value}</dd>
 			</div>
 		{/each}
 	</dl>
 	{#if node.reliability != null || node.corroborated != null || node.original != null}
-		<div class="rated">
+		<div class="px-2 pt-3">
 			<ReliabilityBadge
 				value={node.reliability}
 				corroborated={node.corroborated}
@@ -168,10 +194,13 @@
 	{#each groups as group (group.key)}
 		{const Icon = $derived(group.icon)}
 		{const shown = $derived(isFull(group.key) ? group.list : group.list.slice(0, LIMIT))}
-		<h3 class={group.key}>
-			<Icon class="size-4" aria-hidden="true" />
+		<h3 class={heading}>
+			<Icon
+				class="size-4 {group.key === 'in' ? 'text-[var(--nm-in)]' : 'text-[var(--nm-out)]'}"
+				aria-hidden="true"
+			/>
 			{group.title}
-			<span class="count">{n(group.list.length)}</span>
+			<span class="font-medium tabular-nums text-muted">{n(group.list.length)}</span>
 		</h3>
 		{#if group.list.length}
 			{#key node.id}
@@ -195,7 +224,7 @@
 			{#if group.list.length > LIMIT}
 				<button
 					type="button"
-					class="unfold"
+					class="{fold} ml-2"
 					aria-expanded={isFull(group.key)}
 					onclick={() => unfold(group.key)}
 				>
@@ -203,16 +232,16 @@
 				</button>
 			{/if}
 		{:else}
-			<p class="how">{m.nmNetNone()}</p>
+			<p class={how}>{m.nmNetNone()}</p>
 		{/if}
 	{/each}
 {/if}
 
 {#if net.routed.length}
 	{const shown = $derived(isFull('routes') ? net.routed : net.routed.slice(0, LIMIT))}
-	<h3>
+	<h3 class={heading}>
 		{own ? m.nmNetSources() : m.nmNetGoesTo()}
-		<span class="count">{n(net.routed.length)}</span>
+		<span class="font-medium tabular-nums text-muted">{n(net.routed.length)}</span>
 	</h3>
 	<ul>
 		{#each shown as entry (entry.id)}
@@ -227,18 +256,18 @@
 	{#if net.routed.length > LIMIT}
 		<button
 			type="button"
-			class="unfold"
+			class="{fold} ml-2"
 			aria-expanded={isFull('routes')}
 			onclick={() => unfold('routes')}
 		>
 			{isFull('routes') ? m.nmNetLess() : m.nmNetMore({ count: n(net.routed.length - LIMIT) })}
 		</button>
 	{/if}
-	<p class="how">{m.nmNetRoutesHow()}</p>
+	<p class={how}>{m.nmNetRoutesHow()}</p>
 {/if}
 
 {#if net.similar.length}
-	<h3>{m.nmNetSimilar()}</h3>
+	<h3 class={heading}>{m.nmNetSimilar()}</h3>
 	<ul>
 		{#each net.similar as entry (entry.id)}
 			<NetworkRow
@@ -248,174 +277,5 @@
 			/>
 		{/each}
 	</ul>
-	<p class="how">{m.nmNetSimilarHow()}</p>
+	<p class={how}>{m.nmNetSimilarHow()}</p>
 {/if}
-
-<style>
-	.back {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		margin-left: -0.6rem;
-		border-radius: 999px;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.back:hover {
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	h2 {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	h2 a:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-	.about {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		padding: 0.5rem 0.5rem 0;
-	}
-	.chip {
-		display: inline-flex;
-		min-height: 1.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.1rem 0.7rem;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.dashed {
-		border-style: dashed;
-		border-color: var(--muted);
-	}
-	button.chip {
-		position: relative;
-		transition: border-color 150ms ease;
-	}
-	button.chip::after {
-		content: '';
-		position: absolute;
-		inset: -0.5rem 0;
-	}
-	button.chip:hover {
-		border-color: var(--accent);
-	}
-	.dot {
-		width: 0.6rem;
-		height: 0.6rem;
-		border-radius: 999px;
-		background: var(--c);
-	}
-	.acts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		padding: 0.75rem 0.5rem 0;
-	}
-	.act {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 1rem;
-		font-size: 0.85rem;
-		font-weight: 650;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			filter 150ms ease;
-	}
-	.act:hover {
-		border-color: var(--accent);
-	}
-	.act.main {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.act.main:hover {
-		filter: brightness(1.08);
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.5rem;
-		padding: 0.85rem 0.5rem 0;
-	}
-	.facts > div {
-		border-radius: 0.7rem;
-		background: color-mix(in srgb, var(--bg-2) 60%, transparent);
-		padding: 0.5rem 0.65rem;
-	}
-	dt {
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	dd {
-		font-size: 1.1rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.rated {
-		padding: 0.75rem 0.5rem 0;
-	}
-	h3 {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		padding: 1.1rem 0.5rem 0.25rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	h3.in :global(svg) {
-		color: var(--nm-in);
-	}
-	h3.out :global(svg) {
-		color: var(--nm-out);
-	}
-	.count {
-		font-weight: 500;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.unfold {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		margin-left: 0.5rem;
-		font-size: 0.85rem;
-		font-weight: 650;
-		color: var(--accent);
-	}
-	.unfold:hover {
-		text-decoration: underline;
-	}
-	button:focus-visible,
-	a:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.how {
-		padding: 0.5rem 0.5rem 0;
-		font-size: 0.78rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-</style>

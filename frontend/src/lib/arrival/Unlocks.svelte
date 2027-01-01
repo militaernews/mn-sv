@@ -18,15 +18,39 @@
 </script>
 
 <section aria-labelledby="unlocks-title">
-	<h2 id="unlocks-title">{title}</h2>
-	<ul class="lights">
+	<h2 id="unlocks-title" class="font-extrabold text-strong">{title}</h2>
+	<ul class="-mx-1 mt-[0.625rem] grid grid-cols-3 gap-[0.4rem]">
 		{#each tools as tool, index (tool.id)}
 			<li style:--i={index}>
 				<!-- Without an address it is no link, but stays the same element, so it can light up. -->
-				<a href={open ? tool.href : undefined} class={[open && 'is-lit']}>
-					<span class="picture">
-						<img src={tool.image} alt="" width="48" height="48" />
-						<span class="shut"><IconLock class="size-3.5" aria-hidden="true" /></span>
+				<a
+					href={open ? tool.href : undefined}
+					class={[
+						'grid justify-items-center gap-[0.4rem] rounded-[0.9rem] px-1 py-[0.6rem] text-center text-sm font-bold transition-colors duration-150',
+						open ? 'text-strong hover:bg-card' : 'text-muted'
+					]}
+				>
+					<span class="relative size-12">
+						<img
+							src={tool.image}
+							alt=""
+							width="48"
+							height="48"
+							class={[
+								'size-full [transition-property:opacity,filter,transform] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] delay-[calc(var(--i)*70ms)] motion-reduce:transition-none',
+								open
+									? 'opacity-100 [filter:none] [transform:none]'
+									: 'opacity-50 grayscale [transform:scale(0.92)]'
+							]}
+						/>
+						<span
+							class={[
+								'absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full border border-line bg-card [transition-property:opacity,transform] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] delay-[calc(var(--i)*70ms)] motion-reduce:transition-none',
+								open ? '[transform:scale(0.4)] opacity-0' : '[transform:none] opacity-100'
+							]}
+						>
+							<IconLock class="size-3.5" aria-hidden="true" />
+						</span>
 					</span>
 					{tool.text[lang].name}
 				</a>
@@ -35,81 +59,3 @@
 	</ul>
 	{@render children?.()}
 </section>
-
-<style>
-	h2 {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.lights {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.4rem;
-		margin: 0.625rem -0.25rem 0;
-	}
-	a {
-		display: grid;
-		justify-items: center;
-		gap: 0.4rem;
-		border-radius: 0.9rem;
-		padding: 0.6rem 0.25rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		text-align: center;
-		color: var(--muted);
-		transition: background-color 150ms ease;
-	}
-	.is-lit {
-		color: var(--strong);
-	}
-	.is-lit:hover {
-		background: var(--card);
-	}
-	.picture {
-		position: relative;
-		width: 3rem;
-		height: 3rem;
-	}
-	.picture img,
-	.shut {
-		transition-duration: 260ms;
-		transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-		transition-delay: calc(var(--i) * 70ms);
-	}
-	.picture img {
-		width: 100%;
-		height: 100%;
-		opacity: 0.5;
-		filter: grayscale(1);
-		transform: scale(0.92);
-		transition-property: opacity, filter, transform;
-	}
-	.is-lit img {
-		opacity: 1;
-		filter: none;
-		transform: none;
-	}
-	.shut {
-		position: absolute;
-		right: -0.25rem;
-		bottom: -0.25rem;
-		display: grid;
-		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		transition-property: opacity, transform;
-	}
-	.is-lit .shut {
-		opacity: 0;
-		transform: scale(0.4);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.picture img,
-		.shut {
-			transition: none;
-		}
-	}
-</style>

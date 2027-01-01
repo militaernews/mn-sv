@@ -88,22 +88,37 @@
 	const taken = $derived(rows.filter((row) => !row.why).length);
 </script>
 
-<ol class="review">
+<ol class="review grid">
 	{#each DRAFT_STEPS as step (step)}
 		{const problems = $derived(Object.entries(stepErrors(draft, step)))}
-		<li class={[problems.length > 0 && 'is-open']}>
+		<li
+			class={[
+				problems.length > 0 && 'is-open',
+				'grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 border-t border-line py-[0.85rem] first:border-t-0'
+			]}
+		>
 			{#if problems.length}
-				<IconCircleAlert class="size-5" aria-label={m.litfassTextOpen()} />
+				<IconCircleAlert
+					class="mt-[0.1rem] size-5 [color:var(--bad)]"
+					aria-label={m.litfassTextOpen()}
+				/>
 			{:else}
-				<IconCheck class="size-5" aria-label={m.litfassTextDone()} />
+				<IconCheck
+					class="mt-[0.1rem] size-5 [color:var(--good)]"
+					aria-label={m.litfassTextDone()}
+				/>
 			{/if}
 			<div>
-				<h3>{STEP_NAMES[step]()}</h3>
+				<h3 class="text-[0.925rem] font-extrabold text-strong">{STEP_NAMES[step]()}</h3>
 				{#if problems.length}
 					<ul>
 						{#each problems as [field, key] (field)}
 							<li>
-								<button type="button" class="fix" onclick={() => onfix(step, field)}>
+								<button
+									type="button"
+									class="fix mt-[0.15rem] min-h-9 text-start text-[0.875rem] [color:var(--bad)] [overflow-wrap:anywhere] hover:underline"
+									onclick={() => onfix(step, field)}
+								>
 									<b>{fieldName(field)}:</b>
 									{t(key)}
 								</button>
@@ -111,13 +126,21 @@
 						{/each}
 					</ul>
 				{:else}
-					<p>{facts[step].filter(Boolean).join(' · ')}</p>
-					{#if step === 'look' && hard}<p class="doubt">{m.litfassNoticeUnreadable()}</p>{/if}
+					<p class="mt-[0.15rem] text-[0.875rem] text-muted [overflow-wrap:anywhere]">
+						{facts[step].filter(Boolean).join(' · ')}
+					</p>
+					{#if step === 'look' && hard}
+						<p
+							class="doubt mt-[0.15rem] text-[0.875rem] [color:var(--doubt)] [overflow-wrap:anywhere]"
+						>
+							{m.litfassNoticeUnreadable()}
+						</p>
+					{/if}
 				{/if}
 			</div>
 			<button
 				type="button"
-				class="change"
+				class="change relative rounded-full px-[0.6rem] py-[0.15rem] text-[0.85rem] font-bold text-accent hover:bg-accent-soft after:absolute after:inset-x-0 after:-inset-y-[0.6rem] after:content-['']"
 				onclick={() => onfix(step)}
 				aria-label="{m.litfassChange()}: {STEP_NAMES[step]()}">{m.litfassChange()}</button
 			>
@@ -126,107 +149,24 @@
 </ol>
 
 {#if rows.length}
-	<div class="taken">
-		<h3>{m.litfassTakenBy({ count: String(taken), total: String(rows.length) })}</h3>
-		<ul>
+	<div class="taken border-t border-line pt-4">
+		<h3 class="text-[0.925rem] font-extrabold text-strong">
+			{m.litfassTakenBy({ count: String(taken), total: String(rows.length) })}
+		</h3>
+		<ul class="mt-[0.6rem] flex flex-wrap gap-[0.4rem]">
 			{#each rows as { place, why } (place.id)}
-				<li class={[why && 'is-out']}>
+				<li
+					class={[
+						'rounded-full border px-3 py-1 text-[0.8rem] font-bold [overflow-wrap:anywhere]',
+						why
+							? 'is-out border-dashed border-line text-muted'
+							: 'text-strong [border-color:color-mix(in_srgb,var(--good)_45%,transparent)]'
+					]}
+				>
 					{place.name}
-					{#if why}<span>{OBSTACLES[why]()}</span>{/if}
+					{#if why}<span class="font-medium before:content-['·_']">{OBSTACLES[why]()}</span>{/if}
 				</li>
 			{/each}
 		</ul>
 	</div>
 {/if}
-
-<style>
-	.review {
-		display: grid;
-	}
-	.review > li {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		align-items: start;
-		gap: 0.75rem;
-		padding: 0.85rem 0;
-	}
-	.review > li + li {
-		border-top: 1px solid var(--line);
-	}
-	.review > li > :global(svg) {
-		margin-top: 0.1rem;
-		color: var(--good);
-	}
-	.review > .is-open > :global(svg) {
-		color: var(--bad);
-	}
-	h3 {
-		font-size: 0.925rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	p,
-	.fix {
-		margin-top: 0.15rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-		overflow-wrap: anywhere;
-	}
-	.doubt {
-		color: var(--doubt);
-	}
-	.fix {
-		min-height: 2.25rem;
-		text-align: start;
-		color: var(--bad);
-	}
-	.fix:hover {
-		text-decoration: underline;
-	}
-	.change {
-		position: relative;
-		border-radius: 999px;
-		padding: 0.15rem 0.6rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.change::after {
-		content: '';
-		position: absolute;
-		inset: -0.6rem 0;
-	}
-	.change:hover {
-		background: var(--accent-soft);
-	}
-	.taken {
-		border-top: 1px solid var(--line);
-		padding-top: 1rem;
-	}
-	.taken ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.6rem;
-	}
-	.taken li {
-		border: 1px solid color-mix(in srgb, var(--good) 45%, transparent);
-		border-radius: 999px;
-		padding: 0.25rem 0.75rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	.taken .is-out {
-		border-color: var(--line);
-		border-style: dashed;
-		color: var(--muted);
-	}
-	.taken span {
-		font-weight: 500;
-	}
-	.taken span::before {
-		content: '· ';
-	}
-</style>

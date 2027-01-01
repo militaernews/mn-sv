@@ -57,6 +57,8 @@
 		number: { icon: IconHash, name: m.chKindNumber },
 		date: { icon: IconCalendar, name: m.chKindDate }
 	};
+	const toolBtn =
+		'inline-flex min-h-11 items-center gap-[0.45rem] rounded-xl border border-line bg-card px-[0.85rem] text-[0.8125rem] font-bold text-strong transition-[border-color,background-color] duration-150 enabled:hover:border-accent enabled:hover:bg-accent-soft';
 
 	let sheet = $state<HTMLElement>();
 	let picker = $state<HTMLInputElement>();
@@ -191,20 +193,21 @@
 	}
 </script>
 
-<div class="tools">
-	<button type="button" onclick={paste}>
+<div class="tools mb-[0.85rem] flex flex-wrap gap-2">
+	<button type="button" class={toolBtn} onclick={paste}>
 		<IconClipboard class="size-4" aria-hidden="true" />{m.chPaste()}
 	</button>
-	<button type="button" onclick={() => picker?.click()}>
+	<button type="button" class={toolBtn} onclick={() => picker?.click()}>
 		<IconFile class="size-4" aria-hidden="true" />{m.chOpenFile()}
 	</button>
 	<button
 		type="button"
+		class={toolBtn}
 		onclick={() => copyText(tableText(table), m.chTableCopied(), m.chCopyFailed())}
 	>
 		<IconCopy class="size-4" aria-hidden="true" />{m.chCopyTable()}
 	</button>
-	<button type="button" onclick={clear}>
+	<button type="button" class={toolBtn} onclick={clear}>
 		<IconTrash class="size-4" aria-hidden="true" />{m.uiClear()}
 	</button>
 	<input
@@ -223,7 +226,7 @@
 <!-- The handlers only move the focus between the fields inside. -->
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
 <div
-	class="sheet"
+	class="sheet max-h-[min(34rem,60dvh)] overflow-auto overscroll-contain rounded-[0.85rem] border border-line bg-card focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 [@media(max-width:63.99rem)_and_(orientation:portrait)]:max-h-[max(12rem,calc(100dvh_-_var(--sticky-top)_-_var(--stage-height,0px)_-_var(--tabrow-height,3.5rem)_-_var(--sticky-gap)_-_5.5rem))] [@media(max-width:47.99rem)_and_(min-height:30rem)]:max-h-[max(12rem,calc(100dvh_-_var(--sticky-top)_-_var(--stage-height,0px)_-_var(--tabrow-height,3.5rem)_-_var(--sticky-gap)_-_5.5rem))] supports-[animation-timeline:scroll(self_inline)]:[mask-image:linear-gradient(to_right,#000_calc(100%_-_var(--sheet-fade)),transparent)] supports-[animation-timeline:scroll(self_inline)]:animate-[sheet-fade_linear_both] supports-[animation-timeline:scroll(self_inline)]:[animation-timeline:scroll(self_inline)]"
 	bind:this={sheet}
 	tabindex="0"
 	role="region"
@@ -231,13 +234,16 @@
 	{onkeydown}
 	{onpaste}
 >
-	<table>
+	<table class="w-full border-separate border-spacing-0">
 		<caption class="sr-only">{m.chTable()}</caption>
 		<thead>
 			<tr>
 				{#each table.headers as header, column (column)}
 					{const kind = $derived(KINDS[table.types[column]])}
-					<th scope="col">
+					<th
+						scope="col"
+						class="sticky top-0 z-[2] border-r border-b border-line bg-page-2 p-0 text-left align-top first:left-0 first:z-[3] last:border-r-0"
+					>
 						<div class="head">
 							<input
 								type="text"
@@ -246,16 +252,23 @@
 								aria-label={m.chColumnName({ number: column + 1 })}
 								data-cell="-1 {column}"
 								autocomplete="off"
+								class="min-h-11 w-full min-w-[5.5rem] rounded-none border-0 bg-transparent px-[0.65rem] text-base font-bold text-ink focus:rounded-[0.3rem] focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent [th:first-child_&]:min-w-[8.5rem]"
 								oninput={(event) => setHeader(column, event.currentTarget.value)}
 							/>
-							<div class="head-row">
+							<div
+								class="head-row flex min-h-8 items-center gap-[0.3rem] pr-[0.35rem] pb-[0.3rem] pl-[0.65rem]"
+							>
 								{#if colors.has(column)}
-									<i style:background={colors.get(column)} aria-hidden="true"></i>
+									<i
+										class="size-[0.7rem] flex-none rounded-[0.2rem]"
+										style:background={colors.get(column)}
+										aria-hidden="true"
+									></i>
 								{/if}
 								{#if column > 0}
 									<button
 										type="button"
-										class="kind"
+										class="kind relative mr-auto inline-flex items-center gap-1 rounded-[0.4rem] px-[0.35rem] py-[0.15rem] text-xs font-medium text-muted after:absolute after:inset-x-[-0.1rem] after:inset-y-[-0.55rem] after:content-[''] hover:bg-accent-soft hover:text-accent"
 										title={m.chKind({ name: headName(column), kind: kind.name() })}
 										aria-label={m.chKind({ name: headName(column), kind: kind.name() })}
 										onclick={() => nextKind(column)}
@@ -265,7 +278,7 @@
 									{#if table.headers.length > 2}
 										<button
 											type="button"
-											class="drop"
+											class="drop relative grid size-7 flex-none place-items-center rounded-lg text-muted after:absolute after:inset-[-0.5rem] after:content-[''] enabled:hover:bg-accent-soft enabled:hover:text-accent disabled:opacity-40"
 											aria-label={m.chDeleteColumn({ name: headName(column) })}
 											title={m.chDeleteColumn({ name: headName(column) })}
 											onclick={() => removeColumn(column)}
@@ -278,10 +291,13 @@
 						</div>
 					</th>
 				{/each}
-				<th class="edge">
+				<th
+					scope="col"
+					class="edge sticky top-0 z-[2] w-11 border-b border-line bg-page-2 px-[0.4rem] pt-2 text-left align-top last:border-r-0"
+				>
 					<button
 						type="button"
-						class="drop"
+						class="drop relative grid size-7 flex-none place-items-center rounded-lg text-muted after:absolute after:inset-[-0.5rem] after:content-[''] enabled:hover:bg-accent-soft enabled:hover:text-accent disabled:opacity-40"
 						disabled={table.headers.length >= MAX_COLUMNS}
 						aria-label={m.chAddColumn()}
 						title={m.chAddColumn()}
@@ -294,15 +310,23 @@
 		</thead>
 		<tbody>
 			{#each table.rows as cells, row (row)}
-				<tr>
+				<tr class="group">
 					{#each cells as cell, column (column)}
 						{const wrong = $derived(bad.has(`${row} ${column}`))}
-						<td>
+						<td
+							class="border-r border-b border-line p-0 [tr:last-child_&]:border-b-0 first:sticky first:left-0 first:z-[1] first:bg-card last:border-r-0"
+						>
 							<input
 								type="text"
 								inputmode={table.types[column] === 'number' ? 'decimal' : undefined}
 								value={cell}
-								class={[table.types[column] === 'number' && 'is-number', wrong && 'is-bad']}
+								class={[
+									'min-h-11 w-full min-w-[5.5rem] rounded-none border-0 px-[0.65rem] text-base text-ink focus:rounded-[0.3rem] focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent [td:first-child_&]:min-w-[8.5rem]',
+									wrong
+										? 'is-bad bg-[color-mix(in_srgb,#e5484d_18%,transparent)]'
+										: 'bg-transparent',
+									table.types[column] === 'number' && 'is-number text-right tabular-nums'
+								]}
 								aria-invalid={wrong || undefined}
 								aria-label={m.chCell({ column: headName(column), row: row + 1 })}
 								data-cell="{row} {column}"
@@ -312,10 +336,12 @@
 							/>
 						</td>
 					{/each}
-					<td class="edge">
+					<td
+						class="edge w-11 border-r border-b border-line p-0 px-[0.4rem] align-middle [tr:last-child_&]:border-b-0 last:border-r-0"
+					>
 						<button
 							type="button"
-							class="drop"
+							class="drop relative grid size-7 flex-none place-items-center rounded-lg text-muted after:absolute after:inset-[-0.5rem] after:content-[''] enabled:hover:bg-accent-soft enabled:hover:text-accent [@media(hover:hover)]:opacity-0 group-hover:opacity-100! group-focus-within:opacity-100!"
 							aria-label={m.chDeleteRow({ row: row + 1 })}
 							title={m.chDeleteRow({ row: row + 1 })}
 							onclick={() => removeRow(row)}
@@ -328,15 +354,20 @@
 		</tbody>
 	</table>
 </div>
-<button type="button" class="add" disabled={table.rows.length >= MAX_ROWS} onclick={addRow}>
+<button
+	type="button"
+	class="add mt-[0.6rem] inline-flex min-h-11 w-full items-center justify-center gap-[0.45rem] rounded-xl border border-dashed border-line bg-card px-[0.85rem] text-[0.8125rem] font-bold text-strong transition-[border-color,background-color] duration-150 enabled:hover:border-accent enabled:hover:bg-accent-soft disabled:opacity-50"
+	disabled={table.rows.length >= MAX_ROWS}
+	onclick={addRow}
+>
 	<IconPlus class="size-4" aria-hidden="true" />{m.chAddRow()}
 </button>
-<p class="hint">{m.chTableHint()}</p>
+<p class="hint mt-[0.6rem] text-[0.8125rem] leading-[1.5] text-muted">{m.chTableHint()}</p>
 
 {#if compares}
-	<div class="choices">
+	<div class="choices mt-5 grid gap-4 border-t border-line pt-[1.1rem]">
 		<div>
-			<h3>{m.chOrder()}</h3>
+			<h3 class="mb-[0.45rem] text-[0.8125rem] font-bold text-muted">{m.chOrder()}</h3>
 			<FilterChips
 				small
 				label={m.chOrder()}
@@ -349,7 +380,7 @@
 			/>
 		</div>
 		<div>
-			<h3>{m.chLimit()}</h3>
+			<h3 class="mb-[0.45rem] text-[0.8125rem] font-bold text-muted">{m.chLimit()}</h3>
 			<FilterChips
 				small
 				label={m.chLimit()}
@@ -360,7 +391,7 @@
 				bind:value={() => String(doc.limit), (limit: string) => change({ limit: Number(limit) })}
 			/>
 		</div>
-		<label class="switch">
+		<label class="switch flex min-h-11 cursor-pointer items-center gap-3 text-sm">
 			<input
 				type="checkbox"
 				class="toggle toggle-sm"
@@ -369,264 +400,24 @@
 			/>
 			<span>
 				{m.chHideEmpty()}
-				{#if hidden}<small>{m.chHidden({ count: hidden })}</small>{/if}
+				{#if hidden}<small class="block text-xs text-muted">{m.chHidden({ count: hidden })}</small
+					>{/if}
 			</span>
 		</label>
 	</div>
 {/if}
 
 <style>
-	.tools {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 0.85rem;
-	}
-	.tools button,
-	.add {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--card);
-		padding: 0 0.85rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	.tools button:hover,
-	.add:hover:not(:disabled) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.add {
-		margin-top: 0.6rem;
-		width: 100%;
-		justify-content: center;
-		border-style: dashed;
-	}
-	.add:disabled {
-		opacity: 0.5;
-	}
-	.sheet {
-		overflow: auto;
-		max-height: min(34rem, 60dvh);
-		border: 1px solid var(--line);
-		border-radius: 0.85rem;
-		background: var(--card);
-		overscroll-behavior: contain;
-	}
-	.sheet:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	@media (max-width: 63.99rem) and (orientation: portrait),
-		(max-width: 47.99rem) and (min-height: 30rem) {
-		.sheet {
-			max-height: max(
-				12rem,
-				calc(
-					100dvh - var(--sticky-top) - var(--stage-height, 0px) - var(--tabrow-height, 3.5rem) -
-						var(--sticky-gap) - 5.5rem
-				)
-			);
-		}
-	}
 	/* Columns that continue to the right fade out until the last one is in view. */
-	@supports (animation-timeline: scroll(self inline)) {
-		.sheet {
-			mask-image: linear-gradient(to right, #000 calc(100% - var(--sheet-fade)), transparent);
-			animation: sheet-fade linear both;
-			animation-timeline: scroll(self inline);
-		}
-	}
 	@property --sheet-fade {
 		syntax: '<length>';
 		inherits: false;
 		initial-value: 0px;
 	}
-	@keyframes sheet-fade {
+	@keyframes -global-sheet-fade {
 		0%,
 		80% {
 			--sheet-fade: 2.5rem;
 		}
-	}
-	table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-	}
-	th,
-	td {
-		border-right: 1px solid var(--line);
-		border-bottom: 1px solid var(--line);
-		padding: 0;
-	}
-	tr > :last-child {
-		border-right: 0;
-	}
-	tbody tr:last-child td {
-		border-bottom: 0;
-	}
-	th {
-		position: sticky;
-		top: 0;
-		z-index: 2;
-		background: var(--bg-2);
-		text-align: left;
-		vertical-align: top;
-	}
-	/* The names stay in sight while the columns scroll sideways. */
-	th:first-child,
-	td:first-child {
-		position: sticky;
-		left: 0;
-		z-index: 1;
-		background: var(--card);
-	}
-	th:first-child {
-		z-index: 3;
-		background: var(--bg-2);
-	}
-	.sheet input {
-		width: 100%;
-		min-width: 5.5rem;
-		min-height: 2.75rem;
-		border: 0;
-		background: transparent;
-		padding: 0 0.65rem;
-		/* Below 16 px, iPhones zoom into the field. */
-		font-size: 1rem;
-		color: var(--ink);
-	}
-	th:first-child input,
-	td:first-child input {
-		min-width: 8.5rem;
-	}
-	.sheet input:focus {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-		border-radius: 0.3rem;
-	}
-	.sheet .is-number {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	.sheet .is-bad {
-		background: color-mix(in srgb, #e5484d 18%, transparent);
-	}
-	.head input {
-		font-weight: 700;
-	}
-	.head-row {
-		display: flex;
-		min-height: 2rem;
-		align-items: center;
-		gap: 0.3rem;
-		padding: 0 0.35rem 0.3rem 0.65rem;
-	}
-	.head-row i {
-		flex: none;
-		width: 0.7rem;
-		height: 0.7rem;
-		border-radius: 0.2rem;
-	}
-	.kind {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		margin-right: auto;
-		border-radius: 0.4rem;
-		padding: 0.15rem 0.35rem;
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.kind:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.kind::after {
-		content: '';
-		position: absolute;
-		inset: -0.55rem -0.1rem;
-	}
-	.drop {
-		position: relative;
-		display: grid;
-		flex: none;
-		width: 1.75rem;
-		height: 1.75rem;
-		place-items: center;
-		border-radius: 0.5rem;
-		color: var(--muted);
-	}
-	.drop::after {
-		content: '';
-		position: absolute;
-		inset: -0.5rem;
-	}
-	.drop:hover:not(:disabled) {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.drop:disabled {
-		opacity: 0.4;
-	}
-	.edge {
-		width: 2.75rem;
-		padding: 0 0.4rem;
-		vertical-align: middle;
-	}
-	th.edge {
-		padding-top: 0.5rem;
-		vertical-align: top;
-	}
-	@media (hover: hover) {
-		tbody .drop {
-			opacity: 0;
-		}
-		tbody tr:hover .drop,
-		tbody tr:focus-within .drop {
-			opacity: 1;
-		}
-	}
-	.hint {
-		margin-top: 0.6rem;
-		font-size: 0.8125rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.choices {
-		display: grid;
-		gap: 1rem;
-		margin-top: 1.25rem;
-		border-top: 1px solid var(--line);
-		padding-top: 1.1rem;
-	}
-	h3 {
-		margin-bottom: 0.45rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.switch {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.75rem;
-		font-size: 0.875rem;
-	}
-	.switch small {
-		display: block;
-		font-size: 0.75rem;
-		color: var(--muted);
 	}
 </style>

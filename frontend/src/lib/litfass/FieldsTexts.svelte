@@ -77,7 +77,7 @@
 </script>
 
 <div
-	class="langs"
+	class="langs flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]"
 	role="tablist"
 	aria-label={m.litfassTextLanguages()}
 	{...{ focusgroup: 'tablist nomemory' }}
@@ -93,20 +93,34 @@
 			{...shown === id ? { focusgroupstart: true } : {}}
 			onfocus={() => (shown = id)}
 			onclick={() => (shown = id)}
+			class={[
+				'relative inline-flex min-h-11 flex-none items-center gap-[0.35rem] rounded-t-xl px-[0.85rem] text-[0.875rem] font-bold text-muted transition-[color] duration-150 ease-[ease] hover:text-strong focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-[-3px] aria-selected:text-strong max-[24rem]:px-[0.6rem] max-[24rem]:text-[0.82rem]',
+				shown === id &&
+					"after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-accent after:content-['']"
+			]}
 		>
 			{label()}
 			{#if state === 'done'}
-				<IconCheck class="size-4" aria-label={m.litfassTextDone()} />
+				<IconCheck class="size-4 [color:var(--good)]" aria-label={m.litfassTextDone()} />
 			{:else if state === 'open'}
-				<IconCircleAlert class="size-4 is-open" aria-label={m.litfassTextOpen()} />
+				<IconCircleAlert
+					class="is-open size-4 [color:var(--doubt)]"
+					aria-label={m.litfassTextOpen()}
+				/>
 			{/if}
 		</button>
 	{/each}
 </div>
 
-<div class="texts" role="tabpanel" aria-labelledby="lf-text-{shown}">
+<div
+	class="texts grid gap-4 motion-safe:[&>.field]:animate-[lf-text-in_180ms_ease-out]"
+	role="tabpanel"
+	aria-labelledby="lf-text-{shown}"
+>
 	{#if shown !== 'en'}
-		<p class="about">{shown === 'ab' ? m.litfassAbHint() : m.litfassTextOptional()}</p>
+		<p class="about text-[0.85rem] text-muted">
+			{shown === 'ab' ? m.litfassAbHint() : m.litfassTextOptional()}
+		</p>
 	{/if}
 	{#key shown}
 		<Field
@@ -140,7 +154,7 @@
 					bind:value={draft[shown].body}></textarea>
 			{/snippet}
 		</Field>
-		<div class="cta">
+		<div class="cta grid gap-[0.6rem]">
 			<Field
 				id={fieldId(`${shown}.cta`)}
 				label={m.litfassButtonLabel()}
@@ -157,11 +171,16 @@
 					/>
 				{/snippet}
 			</Field>
-			<div class="ideas" role="group" aria-label={m.litfassButtonIdeas()} lang={locale}>
+			<div
+				class="ideas flex flex-wrap gap-2"
+				role="group"
+				aria-label={m.litfassButtonIdeas()}
+				lang={locale}
+			>
 				{#each ideas as idea (idea)}
 					<button
 						type="button"
-						class="chip"
+						class="chip relative inline-flex min-h-9 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent after:absolute after:inset-x-0 after:-inset-y-[0.35rem] after:content-[''] aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
 						aria-pressed={draft[shown].cta === idea}
 						onclick={() => (draft[shown].cta = idea)}>{idea}</button
 					>
@@ -170,18 +189,30 @@
 		</div>
 	{/key}
 
-	<div class="tools">
+	<div class="tools flex flex-wrap gap-2">
 		{#if shown !== 'en' && !isStarted(draft[shown]) && isStarted(draft.en)}
-			<button type="button" class="tool" onclick={() => (draft[shown] = { ...draft.en })}>
+			<button
+				type="button"
+				class="tool relative inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent"
+				onclick={() => (draft[shown] = { ...draft.en })}
+			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.litfassFromEnglish()}
 			</button>
 		{:else if shown !== 'ab' && TEXT_FIELDS.some((field) => !draft[shown][field].trim())}
-			<button type="button" class="tool" onclick={suggest}>
+			<button
+				type="button"
+				class="tool relative inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent"
+				onclick={suggest}
+			>
 				<IconSparkles class="size-4" aria-hidden="true" />{m.litfassSuggest()}
 			</button>
 		{/if}
 		{#if shown !== 'en' && isStarted(draft[shown])}
-			<button type="button" class="tool" onclick={remove}>
+			<button
+				type="button"
+				class="tool relative inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent"
+				onclick={remove}
+			>
 				<IconTrash2 class="size-4" aria-hidden="true" />{m.litfassRemoveText()}
 			</button>
 		{/if}
@@ -189,114 +220,9 @@
 </div>
 
 <style>
-	.langs {
-		display: flex;
-		gap: 0.25rem;
-		overflow-x: auto;
-		border-bottom: 1px solid var(--line);
-		scrollbar-width: none;
-	}
-	.langs button {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		gap: 0.35rem;
-		border-radius: 0.75rem 0.75rem 0 0;
-		padding: 0 0.85rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition: color 150ms ease;
-	}
-	.langs button:hover {
-		color: var(--strong);
-	}
-	.langs button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -3px;
-	}
-	.langs button[aria-selected='true'] {
-		color: var(--strong);
-	}
-	.langs :global(svg) {
-		color: var(--good);
-	}
-	.langs :global(.is-open) {
-		color: var(--doubt);
-	}
-	.langs button[aria-selected='true']::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		border-bottom: 3px solid var(--accent);
-	}
-	.texts {
-		display: grid;
-		gap: 1rem;
-	}
-	.about {
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.cta {
-		display: grid;
-		gap: 0.6rem;
-	}
-	.ideas,
-	.tools {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.chip,
-	.tool {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.chip {
-		min-height: 2.25rem;
-	}
-	.chip::after {
-		content: '';
-		position: absolute;
-		inset: -0.35rem 0;
-	}
-	.chip:hover,
-	.tool:hover {
-		border-color: var(--accent);
-	}
-	.chip[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.texts > :global(.field) {
-			animation: text-in 180ms ease-out;
-		}
-	}
-	@keyframes text-in {
+	@keyframes -global-lf-text-in {
 		from {
 			opacity: 0;
-		}
-	}
-	@media (max-width: 24rem) {
-		.langs button {
-			padding-inline: 0.6rem;
-			font-size: 0.82rem;
 		}
 	}
 </style>

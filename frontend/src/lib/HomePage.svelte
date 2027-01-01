@@ -68,22 +68,38 @@
 
 	<PageShell style={inTg ? 'padding-bottom: 2rem' : undefined}>
 		<!-- 1. What MilitärNews is, and the way to the right tool. -->
-		<header class={['intro', inTg && 'is-tight']}>
-			<div class="hero-glow" aria-hidden="true"></div>
-			<div class="intro-body">
-				<p class="eyebrow" {@attach revealing({ y: 12 })}>{m.homeEyebrow()}</p>
+		<header
+			class={[
+				'relative grid items-center gap-x-12 gap-y-8 min-[960px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] min-[960px]:py-12',
+				inTg ? 'pt-5 pb-8' : 'pt-9 pb-10'
+			]}
+		>
+			<div
+				class="pointer-events-none absolute -top-[4%] right-0 h-[min(34rem,80vw)] w-[min(42rem,100%)] bg-[radial-gradient(ellipse_at_55%_45%,color-mix(in_srgb,var(--accent)_16%,transparent),transparent_68%)]"
+				aria-hidden="true"
+			></div>
+			<div class="relative min-w-0">
+				<p
+					class="text-xs font-bold tracking-[0.14em] text-accent uppercase"
+					{@attach revealing({ y: 12 })}
+				>
+					{m.homeEyebrow()}
+				</p>
 				<h1
 					{@attach revealing({ y: 24 })}
-					class="mt-2 text-3xl font-extrabold tracking-tight text-[var(--strong)] sm:text-5xl"
+					class="mt-2 text-3xl font-extrabold tracking-tight text-strong sm:text-5xl"
 				>
 					{m.homeTitle()}
 				</h1>
 				<p
 					{@attach revealing({ y: 20, delay: 80 })}
-					class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg"
+					class="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
 				>
 					{m.homeLead()}
-					<a href="/about" class="intro-about">
+					<a
+						href="/about"
+						class="inline-flex items-center gap-1 font-bold text-accent underline decoration-[color-mix(in_srgb,var(--accent)_35%,transparent)] underline-offset-[0.25em] hover:decoration-current"
+					>
 						{m.uiAboutCta()}
 						<IconArrowRight class="size-4" aria-hidden="true" />
 					</a>
@@ -92,16 +108,31 @@
 					<TaskFinder {lang} bind:focus />
 				</div>
 			</div>
-			<div class="intro-radar" {@attach revealing({ y: 0, scale: 0.94, delay: 120 })}>
+			<div class="relative min-w-0" {@attach revealing({ y: 0, scale: 0.94, delay: 120 })}>
 				<ToolRadar projects={PROJECTS} {lang} {focus} />
-				<p class="radar-hint">{m.homeRadarHint()}</p>
+				<p
+					class="mt-[0.9rem] hidden text-center text-[0.8rem] text-muted [@media(hover:hover)]:block"
+				>
+					{m.homeRadarHint()}
+				</p>
 			</div>
-			<ul class="figures">
+			<ul
+				class="grid grid-cols-[repeat(4,minmax(0,1fr))] rounded-[1.25rem] border border-line bg-[color-mix(in_srgb,var(--card)_70%,transparent)] [&>li+li]:border-l [&>li+li]:border-line min-[960px]:col-span-full"
+			>
 				{#each stats as stat (stat.href)}
 					<li>
-						<a href={stat.href}>
-							<span class="stat-num"><CountUp value={stat.value} /></span>
-							<span class="stat-label">{stat.label}</span>
+						<a
+							href={stat.href}
+							class="grid gap-[0.3rem] rounded-[1.2rem] px-3 py-[0.9rem] text-center transition-colors hover:bg-accent-soft"
+						>
+							<span
+								class="text-[clamp(1.4rem,4vw,1.9rem)] leading-none font-black tracking-[-0.02em] text-strong tabular-nums"
+								><CountUp value={stat.value} /></span
+							>
+							<span
+								class="overflow-hidden text-ellipsis text-[0.78rem] leading-tight font-semibold text-muted"
+								>{stat.label}</span
+							>
 						</a>
 					</li>
 				{/each}
@@ -113,9 +144,12 @@
 
 		<!-- 3. The tools we built over the years. -->
 		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">
-			<div class="mn-section-head home-section-head" {@attach revealing({ y: 16 })}>
+			<div
+				class="mb-4 block [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:tracking-tight [&_h2]:text-strong [&_p]:mt-1 [&_p]:max-w-[42rem] [&_p]:text-sm [&_p]:text-muted"
+				{@attach revealing({ y: 16 })}
+			>
 				<h2 id="tools-title">{m.homeToolsTitle()}</h2>
-				<p class="max-w-2xl">{m.homeToolsIntro()}</p>
+				<p>{m.homeToolsIntro()}</p>
 			</div>
 			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{#each featured as project, i (project.id)}
@@ -129,26 +163,37 @@
 					</li>
 				{/each}
 				<li {@attach revealing({ y: 20, delay: rest.length * 50 })}>
-					<a href="/tools" class="all-tile group">
-						<IconLayoutGrid class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+					<a
+						href="/tools"
+						class="group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_6%,var(--card))] px-4 py-3 transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-solid hover:border-accent focus-visible:-translate-y-0.5 focus-visible:border-solid focus-visible:border-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
+					>
+						<IconLayoutGrid class="size-5 shrink-0 text-accent" aria-hidden="true" />
 						<span class="min-w-0 flex-1">
-							<span class="block font-bold text-[var(--strong)]"
+							<span class="block font-bold text-strong"
 								>{m.uiAllTools({ count: String(toolCount + bots.length + games.length) })}</span
 							>
-							<span class="block truncate text-sm text-[var(--muted)]">{m.toolsLead()}</span>
+							<span class="block truncate text-sm text-muted">{m.toolsLead()}</span>
 						</span>
-						<IconArrowRight class="all-arrow" aria-hidden="true" />
+						<IconArrowRight
+							class="size-[1.125rem] shrink-0 text-accent transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+							aria-hidden="true"
+						/>
 					</a>
 				</li>
 			</ul>
 		</section>
 
 		<!-- 4. The bots, and beside them the games: the creative side. -->
-		<div class="pair">
-			<section aria-labelledby="bots-title">
-				<div class="mn-section-head home-section-head" {@attach revealing({ y: 16 })}>
+		<div
+			class="mt-12 grid gap-x-3 gap-y-12 lg:mt-16 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-y-0"
+		>
+			<section aria-labelledby="bots-title" class="lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+				<div
+					class="mb-4 block [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:tracking-tight [&_h2]:text-strong [&_p]:mt-1 [&_p]:max-w-[42rem] [&_p]:text-sm [&_p]:text-muted"
+					{@attach revealing({ y: 16 })}
+				>
 					<h2 id="bots-title">{m.uiBotsTitle()}</h2>
-					<p class="max-w-2xl">{m.homeBotsText()}</p>
+					<p>{m.homeBotsText()}</p>
 				</div>
 				<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					{#each bots as project, i (project.id)}
@@ -158,8 +203,11 @@
 					{/each}
 				</ul>
 			</section>
-			<section aria-labelledby="games-title">
-				<div class="mn-section-head home-section-head" {@attach revealing({ y: 16, delay: 60 })}>
+			<section aria-labelledby="games-title" class="lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+				<div
+					class="mb-4 block [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:tracking-tight [&_h2]:text-strong [&_p]:mt-1 [&_p]:max-w-[42rem] [&_p]:text-sm [&_p]:text-muted"
+					{@attach revealing({ y: 16, delay: 60 })}
+				>
 					<h2 id="games-title">{m.homeGamesTitle()}</h2>
 					<p>{m.homeGamesText()}</p>
 				</div>
@@ -174,297 +222,86 @@
 		</div>
 
 		<!-- 5. What is new, and where to read on. -->
-		<ul class="further">
+		<ul class="mt-12 grid gap-3 md:mt-16 md:grid-cols-3">
 			<li {@attach revealing({ y: 20 })}>
-				<a href="/changelog" class={['further-card', whatsNew.fresh && 'is-fresh']}>
-					<IconScroll class="size-6 text-[var(--accent)]" aria-hidden="true" />
-					<strong>
+				<a
+					href="/changelog"
+					class={[
+						'group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0',
+						whatsNew.fresh ? 'border-accent' : 'border-line'
+					]}
+				>
+					<IconScroll class="size-6 text-accent" aria-hidden="true" />
+					<strong class="text-[1.05rem] font-extrabold tracking-[-0.01em] text-strong">
 						{whatsNew.fresh
 							? m.homeUpdateSince()
 							: m.homeUpdateTitle({ date: formatDate(update.date) })}
 					</strong>
 					<span class="flex flex-wrap gap-1.5">
 						{#if update.added}
-							<span class="mn-tag is-new">{m.homeUpdateNew({ count: update.added })}</span>
+							<span
+								class="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.8125rem] font-bold text-accent"
+								>{m.homeUpdateNew({ count: update.added })}</span
+							>
 						{/if}
 						{#if update.fixed}
-							<span class="mn-tag">{m.homeUpdateFixed({ count: update.fixed })}</span>
+							<span
+								class="inline-flex items-center rounded-full bg-page-2 px-2.5 py-0.5 text-[0.8125rem] font-bold text-ink"
+								>{m.homeUpdateFixed({ count: update.fixed })}</span
+							>
 						{/if}
 					</span>
-					<span class="further-go">
+					<span
+						class="mt-auto inline-flex items-center gap-[0.35rem] text-sm font-bold text-accent"
+					>
 						{m.homeUpdateCta()}
-						<IconArrowRight class="size-4" aria-hidden="true" />
+						<IconArrowRight
+							class="size-4 transition-transform duration-150 group-hover:translate-x-[3px] motion-reduce:transition-none"
+							aria-hidden="true"
+						/>
 					</span>
 				</a>
 			</li>
 			<li {@attach revealing({ y: 20, delay: 70 })}>
-				<a href="/research" class="further-card">
-					<IconFlask class="size-6 text-[var(--accent)]" aria-hidden="true" />
-					<strong>{m.navResearch()}</strong>
-					<span class="further-text">{m.researchText()}</span>
-					<span class="further-go" aria-hidden="true"><IconArrowRight class="size-4" /></span>
+				<a
+					href="/research"
+					class="group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border border-line bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
+				>
+					<IconFlask class="size-6 text-accent" aria-hidden="true" />
+					<strong class="text-[1.05rem] font-extrabold tracking-[-0.01em] text-strong"
+						>{m.navResearch()}</strong
+					>
+					<span class="line-clamp-3 text-sm leading-normal text-muted">{m.researchText()}</span>
+					<span
+						class="mt-auto inline-flex items-center gap-[0.35rem] text-sm font-bold text-accent"
+						aria-hidden="true"
+					>
+						<IconArrowRight
+							class="size-4 transition-transform duration-150 group-hover:translate-x-[3px] motion-reduce:transition-none"
+						/>
+					</span>
 				</a>
 			</li>
 			<li {@attach revealing({ y: 20, delay: 140 })}>
-				<a href="/docs" class="further-card">
-					<IconBook class="size-6 text-[var(--accent)]" aria-hidden="true" />
-					<strong>{m.navDocs()}</strong>
-					<span class="further-text">{m.docsDescription()}</span>
-					<span class="further-go" aria-hidden="true"><IconArrowRight class="size-4" /></span>
+				<a
+					href="/docs"
+					class="group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border border-line bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
+				>
+					<IconBook class="size-6 text-accent" aria-hidden="true" />
+					<strong class="text-[1.05rem] font-extrabold tracking-[-0.01em] text-strong"
+						>{m.navDocs()}</strong
+					>
+					<span class="line-clamp-3 text-sm leading-normal text-muted">{m.docsDescription()}</span>
+					<span
+						class="mt-auto inline-flex items-center gap-[0.35rem] text-sm font-bold text-accent"
+						aria-hidden="true"
+					>
+						<IconArrowRight
+							class="size-4 transition-transform duration-150 group-hover:translate-x-[3px] motion-reduce:transition-none"
+						/>
+					</span>
 				</a>
 			</li>
 		</ul>
 	</PageShell>
 {/key}
-
-<style>
-	.intro {
-		position: relative;
-		display: grid;
-		gap: 2rem 3rem;
-		align-items: center;
-		padding-block: 2.25rem 2.5rem;
-	}
-	.intro.is-tight {
-		padding-block: 1.25rem 2rem;
-	}
-	.hero-glow {
-		position: absolute;
-		inset: -4% 0 auto auto;
-		width: min(42rem, 100%);
-		height: min(34rem, 80vw);
-		background: radial-gradient(
-			ellipse at 55% 45%,
-			color-mix(in srgb, var(--accent) 16%, transparent),
-			transparent 68%
-		);
-		pointer-events: none;
-	}
-	.intro-body,
-	.intro-radar {
-		position: relative;
-		min-width: 0;
-	}
-	.intro-about {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-weight: 700;
-		color: var(--accent);
-		text-decoration: underline;
-		text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
-		text-underline-offset: 0.25em;
-	}
-	.intro-about:hover {
-		text-decoration-color: currentColor;
-	}
-	.eyebrow {
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent);
-	}
-	.radar-hint {
-		display: none;
-		margin-top: 0.9rem;
-		text-align: center;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	/* Touch has no pointing, so the hint would only confuse there. */
-	@media (hover: hover) {
-		.radar-hint {
-			display: block;
-		}
-	}
-	.figures {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: color-mix(in srgb, var(--card) 70%, transparent);
-	}
-	.figures li + li {
-		border-left: 1px solid var(--line);
-	}
-	.figures a {
-		display: grid;
-		gap: 0.3rem;
-		border-radius: 1.2rem;
-		padding: 0.9rem 0.75rem;
-		text-align: center;
-		transition: background-color 150ms ease;
-	}
-	.figures a:hover {
-		background: var(--accent-soft);
-	}
-	.stat-num {
-		font-size: clamp(1.4rem, 4vw, 1.9rem);
-		font-weight: 900;
-		line-height: 1;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-		font-variant-numeric: tabular-nums;
-	}
-	.stat-label {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		font-size: 0.78rem;
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--muted);
-	}
-	@media (width >= 60rem) {
-		.intro {
-			grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-			padding-block: 3rem 3rem;
-		}
-		.figures {
-			grid-column: 1 / -1;
-		}
-	}
-	.home-section-head {
-		display: block;
-		margin-bottom: 1rem;
-	}
-	.home-section-head h2 {
-		font-size: 1.5rem;
-	}
-	.home-section-head p {
-		margin-top: 0.25rem;
-		max-width: 42rem;
-	}
-	/* Headings and cards of the two sections share their rows, so the cards line up. */
-	.pair {
-		display: grid;
-		gap: 3rem 0.75rem;
-		margin-top: 3rem;
-	}
-	@media (width >= 64rem) {
-		.pair {
-			grid-template-columns: 2fr 1fr;
-			grid-template-rows: auto 1fr;
-			row-gap: 0;
-			margin-top: 4rem;
-		}
-		.pair section {
-			display: grid;
-			grid-row: span 2;
-			grid-template-rows: subgrid;
-		}
-	}
-	.all-tile {
-		position: relative;
-		overflow: hidden;
-		display: flex;
-		height: 100%;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
-		border-radius: 1rem;
-		background: color-mix(in srgb, var(--accent) 6%, var(--card));
-		padding: 0.75rem 1rem;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.all-tile:hover,
-	.all-tile:focus-visible {
-		border-style: solid;
-		border-color: var(--accent);
-		transform: translateY(-2px);
-	}
-	.all-tile :global(.all-arrow) {
-		width: 1.125rem;
-		height: 1.125rem;
-		flex-shrink: 0;
-		color: var(--accent);
-		transition: transform 150ms ease;
-	}
-	.all-tile:hover :global(.all-arrow) {
-		transform: translateX(2px);
-	}
-	.further {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: 3rem;
-	}
-	@media (width >= 48rem) {
-		.further {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			margin-top: 4rem;
-		}
-	}
-	.further-card {
-		display: flex;
-		height: 100%;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.55rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: linear-gradient(
-			160deg,
-			color-mix(in srgb, var(--accent) 9%, var(--card)),
-			var(--card) 55%
-		);
-		padding: 1.25rem;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.further-card:hover,
-	.further-card:focus-visible {
-		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-		box-shadow: 0 12px 36px #0002;
-		transform: translateY(-2px);
-	}
-	.further-card.is-fresh {
-		border-color: var(--accent);
-	}
-	.further-card strong {
-		font-size: 1.05rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		color: var(--strong);
-	}
-	.further-text {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.further-go {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		margin-top: auto;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.further-go :global(svg) {
-		transition: transform 150ms ease;
-	}
-	.further-card:hover .further-go :global(svg) {
-		transform: translateX(3px);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.all-tile,
-		.all-tile :global(.all-arrow),
-		.further-card,
-		.further-go :global(svg) {
-			transition: none;
-		}
-		.all-tile:hover,
-		.further-card:hover {
-			transform: none;
-		}
-	}
-</style>

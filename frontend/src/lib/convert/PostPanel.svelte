@@ -55,7 +55,7 @@
 {#if post && bits}
 	{#if posts.length > 1}
 		<div>
-			<p class="which">{m.convPostWhich()}</p>
+			<p class="mb-[0.6rem] text-[0.95rem] font-bold text-strong">{m.convPostWhich()}</p>
 			<FilterChips
 				small
 				label={m.convPostWhich()}
@@ -75,21 +75,34 @@
 	/>
 	<figure>
 		{#key post.id + post.platform}
-			<div class="bits" aria-hidden="true">
+			<div class="flex flex-wrap gap-[2px]" aria-hidden="true">
 				{#each bits.time as bit, index (index)}
-					<i class="is-time" style:animation-delay="{index * 9}ms">{bit}</i>
+					<i
+						class="grid h-6 w-[0.95rem] place-items-center rounded-[0.25rem] bg-accent text-xs text-accent-ink not-italic [font-family:ui-monospace,monospace] motion-safe:animate-[post-flip_220ms_ease-out_backwards]"
+						style:animation-delay="{index * 9}ms">{bit}</i
+					>
 				{/each}
 				{#each bits.rest as bit, index (index)}
-					<i style:animation-delay="{(bits.time.length + index) * 9}ms">{bit}</i>
+					<i
+						class="grid h-6 w-[0.95rem] place-items-center rounded-[0.25rem] bg-page-2 text-xs text-muted not-italic [font-family:ui-monospace,monospace] motion-safe:animate-[post-flip_220ms_ease-out_backwards]"
+						style:animation-delay="{(bits.time.length + index) * 9}ms">{bit}</i
+					>
 				{/each}
 			</div>
 		{/key}
-		<figcaption>{m.convPostBits({ count: bits.time.length })}</figcaption>
+		<figcaption class="mt-2 text-sm text-muted">
+			{m.convPostBits({ count: bits.time.length })}
+		</figcaption>
 	</figure>
 	<ResultRows {rows} />
-	<p class="hint">{m.convPostCaveat()}</p>
+	<p class="text-sm text-muted">{m.convPostCaveat()}</p>
 	{#if link}
-		<a class="open" href={link} target="_blank" rel="noopener noreferrer">
+		<a
+			class="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full border border-line px-[1.1rem] text-[0.9rem] font-bold text-strong transition-[border-color] duration-150 hover:border-accent hover:text-accent motion-reduce:transition-none"
+			href={link}
+			target="_blank"
+			rel="noopener noreferrer"
+		>
 			<IconOpen class="size-4" aria-hidden="true" />
 			{m.convPostOpen()}
 		</a>
@@ -111,86 +124,19 @@
 	</CompareField>
 {:else}
 	<div>
-		<p class="which">{m.convPostWorks()}</p>
-		<ul class="platforms">
-			{#each Object.entries(PLATFORMS) as [id, { label }] (id)}<li>{label}</li>{/each}
+		<p class="mb-[0.6rem] text-[0.95rem] font-bold text-strong">{m.convPostWorks()}</p>
+		<ul class="flex flex-wrap gap-2">
+			{#each Object.entries(PLATFORMS) as [id, { label }] (id)}<li
+					class="rounded-[0.6rem] border border-line px-[0.7rem] py-[0.3rem] text-[0.9rem] font-semibold text-muted"
+				>
+					{label}
+				</li>{/each}
 		</ul>
 	</div>
 {/if}
 
 <style>
-	.which {
-		margin-bottom: 0.6rem;
-		font-size: 0.95rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.bits {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 2px;
-	}
-	i {
-		display: grid;
-		width: 0.95rem;
-		height: 1.5rem;
-		place-items: center;
-		border-radius: 0.25rem;
-		background: var(--bg-2);
-		font-family: ui-monospace, monospace;
-		font-size: 0.75rem;
-		font-style: normal;
-		color: var(--muted);
-	}
-	.is-time {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	figcaption,
-	.hint {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	figcaption {
-		margin-top: 0.5rem;
-	}
-	.open {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		justify-self: start;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1.1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.open:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.platforms {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.platforms li {
-		border: 1px solid var(--line);
-		border-radius: 0.6rem;
-		padding: 0.3rem 0.7rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		i {
-			animation: flip 220ms ease-out backwards;
-		}
-	}
-	@keyframes flip {
+	@keyframes -global-post-flip {
 		from {
 			opacity: 0;
 			transform: translateY(-5px);

@@ -247,13 +247,16 @@
 				method="POST"
 				action="?/grantRole"
 				use:enhance={sender.form('grantRole', give)}
-				class="entry"
+				class="grid grid-cols-[repeat(auto-fit,minmax(min(17rem,100%),1fr))] items-start gap-x-5 gap-y-4"
 				aria-labelledby="roles"
 			>
 				<noscript>
-					<label class="admin-field">
-						<span>{m.adminRolesProvider()}</span>
-						<select name="provider" class="admin-input">
+					<label class="block text-[0.8125rem]">
+						<span class="mb-1 block font-bold text-strong">{m.adminRolesProvider()}</span>
+						<select
+							name="provider"
+							class="w-full min-h-11 rounded-xl border border-line bg-page-2 px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+						>
 							<option value="google">{m.adminRolesGoogle()}</option>
 							<option value="telegram">{m.adminRolesTelegram()}</option>
 						</select>
@@ -268,10 +271,13 @@
 						hint={target ? undefined : m.adminAccessWhoHint()}
 					/>
 					{#if target}
-						<div class="target" role="status">
+						<div
+							class="flex items-center gap-2.5 rounded-[0.875rem] bg-page-2 px-3 py-[0.6rem] text-[0.8125rem] text-muted transition-[opacity,transform] duration-[180ms] ease-[ease] starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none"
+							role="status"
+						>
 							<PersonMark name={target.name} role={target.role ?? target.person?.role} />
 							<div class="min-w-0">
-								<strong>{target.name}</strong>
+								<strong class="block [overflow-wrap:anywhere] text-strong">{target.name}</strong>
 								{#if target.person}
 									<span>
 										{contactOf(target.person)} · {roleLabel(target.person.role)} ·
@@ -292,10 +298,10 @@
 					bind:value={role}
 				/>
 
-				<div class="send">
+				<div class="col-span-full flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
 					<button
 						type="submit"
-						class="mn-button is-main"
+						class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 						disabled={sender.busy !== null || target?.role === role}
 					>
 						{#if sender.busy === 'grantRole'}
@@ -317,18 +323,18 @@
 				{#if !data.holders.ok}
 					<SectionProblem error={data.holders.error} />
 				{:else if holders.length === 0}
-					<p class="admin-empty">{m.adminRolesEmpty()}</p>
+					<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminRolesEmpty()}</p>
 				{:else}
 					<FilterChips options={filters} bind:value={filter} label={m.adminRolesRole()} small />
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
 					<div
-						class="admin-stack is-holders mt-3"
+						class="@container mt-3 overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 						role="region"
 						aria-labelledby="roles"
 						tabindex="0"
 					>
-						<table class="admin-table">
-							<thead>
+						<table class="w-full border-collapse text-left text-sm @max-[40rem]:block">
+							<thead class="@max-[40rem]:block @max-[40rem]:sr-only">
 								<tr>
 									<SortHead
 										column="name"
@@ -348,43 +354,79 @@
 										first={HOLDER_COLUMNS.seen.first}
 										bind:order
 									/>
-									<th scope="col"><span class="sr-only">{m.adminRolesNone()}</span></th>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col"><span class="sr-only">{m.adminRolesNone()}</span></th
+									>
 								</tr>
 							</thead>
-							<tbody>
+							<tbody class="@max-[40rem]:block [&>tr+tr]:border-t [&>tr+tr]:border-line">
 								{#each shown as holder (holder.subject)}
-									<tr class={[holder.subject === fresh && 'is-fresh']}>
-										<td>
-											<div class="person">
+									<tr
+										class={[
+											'@max-[40rem]:grid @max-[40rem]:grid-cols-[minmax(0,1fr)_auto] @max-[40rem]:items-center @max-[40rem]:gap-x-4 @max-[40rem]:gap-y-1.5 @max-[40rem]:px-3.5 @max-[40rem]:py-3',
+											holder.subject === fresh && 'motion-safe:animate-[access-fresh_2.4s_ease-out]'
+										]}
+									>
+										<td
+											class="w-[42%] px-3 py-2 align-middle @max-[40rem]:col-span-full @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:w-auto @max-[40rem]:p-0 @max-[40rem]:text-left"
+										>
+											<div class="flex min-w-0 items-center gap-2.5">
 												<PersonMark name={nameOf(holder)} role={holder.role} />
 												<div class="min-w-0">
 													{#if holder.uid}
-														<a class="plain" href="/admin/users/{holder.uid}">{nameOf(holder)}</a>
+														<a
+															class="py-[0.8rem] font-bold [overflow-wrap:anywhere] text-strong underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] hover:text-accent hover:decoration-current"
+															href="/admin/users/{holder.uid}">{nameOf(holder)}</a
+														>
 													{:else}
-														<strong>{nameOf(holder)}</strong>
+														<strong class="font-bold [overflow-wrap:anywhere] text-strong"
+															>{nameOf(holder)}</strong
+														>
 													{/if}
-													{#if holder.self}<span class="admin-pill">{m.adminAccessYou()}</span>{/if}
-													{#if holder.name}<code>{plainSubject(holder.subject)}</code>{/if}
+													{#if holder.self}<span
+															class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+															>{m.adminAccessYou()}</span
+														>{/if}
+													{#if holder.name}<code
+															class="block text-xs [overflow-wrap:anywhere] text-muted"
+															>{plainSubject(holder.subject)}</code
+														>{/if}
 												</div>
 											</div>
 										</td>
-										<td>
-											<span class="admin-pill" data-tone={roleTone(holder.role)}>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:col-span-full @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:w-auto @max-[40rem]:p-0 @max-[40rem]:text-left"
+										>
+											<span
+												class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+												data-tone={roleTone(holder.role)}
+											>
 												{roleLabel(holder.role)}
 											</span>
 											{#if holder.until}
-												<span class="more">
+												<span
+													class="mt-[0.15rem] block text-xs text-muted @max-[40rem]:mt-0 @max-[40rem]:ml-[0.35rem] @max-[40rem]:inline"
+												>
 													{m.adminAccessUntil({ date: formatDate(holder.until) })}
 												</span>
 											{:else if holder.source === 'site'}
-												<span class="more">{m.adminAccessBuiltIn()}</span>
+												<span
+													class="mt-[0.15rem] block text-xs text-muted @max-[40rem]:mt-0 @max-[40rem]:ml-[0.35rem] @max-[40rem]:inline"
+													>{m.adminAccessBuiltIn()}</span
+												>
 											{:else if holder.since}
-												<span class="more whitespace-nowrap">
+												<span
+													class="mt-[0.15rem] block text-xs whitespace-nowrap text-muted @max-[40rem]:mt-0 @max-[40rem]:ml-[0.35rem] @max-[40rem]:inline"
+												>
 													{m.adminAccessSince({ date: formatDate(holder.since) })}
 												</span>
 											{/if}
 										</td>
-										<td data-label={m.adminUsersLastSeen()} class="seen">
+										<td
+											class="whitespace-nowrap px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0 @max-[40rem]:whitespace-normal @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+											data-label={m.adminUsersLastSeen()}
+										>
 											{#if holder.lastAt}
 												<span title={formatDateTime(holder.lastAt)}>
 													{ago(holder.lastAt, data.checkedAt, locale)}
@@ -393,7 +435,9 @@
 												{data.peopleError ? '—' : m.adminAccessNever()}
 											{/if}
 										</td>
-										<td class="act">
+										<td
+											class="w-[1%] px-3 py-2 text-right align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:w-auto @max-[40rem]:p-0 @max-[40rem]:ml-auto @max-[40rem]:has-[.more]:col-span-full @max-[40rem]:has-[.more]:ml-0 @max-[40rem]:has-[.more]:text-left @max-[40rem]:has-[.more]:w-auto @max-[40rem]:[&_.more]:ml-0 @max-[40rem]:empty:hidden"
+										>
 											{#if holder.source === 'direct'}
 												<form
 													method="POST"
@@ -403,7 +447,7 @@
 													<input type="hidden" name="subject" value={holder.subject} />
 													<button
 														type="submit"
-														class="mn-button"
+														class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 														disabled={sender.busy !== null}
 														aria-label={m.adminAccessTakeFrom({ name: nameOf(holder) })}
 													>
@@ -420,17 +464,30 @@
 													<input type="hidden" name="provider" value={fields?.provider} />
 													<input type="hidden" name="value" value={fields?.value} />
 													<input type="hidden" name="role" value="editor" />
-													<button type="submit" class="mn-button" disabled={sender.busy !== null}>
+													<button
+														type="submit"
+														class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+														disabled={sender.busy !== null}
+													>
 														{m.adminAccessKeep()}
 													</button>
 												</form>
 											{:else}
-												<span class="more">{m.adminAccessBuiltInText()}</span>
+												<span
+													class="mt-[0.15rem] block text-xs text-muted @max-[40rem]:mt-0 @max-[40rem]:ml-[0.35rem] @max-[40rem]:inline"
+													>{m.adminAccessBuiltInText()}</span
+												>
 											{/if}
 										</td>
 									</tr>
 								{:else}
-									<tr><td colspan="4" class="none">{m.adminAccessNoOne()}</td></tr>
+									<tr
+										><td
+											colspan="4"
+											class="px-3 py-5 text-center text-muted @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:flex-[1_1_100%] @max-[40rem]:px-0 @max-[40rem]:py-5"
+											>{m.adminAccessNoOne()}</td
+										></tr
+									>
 								{/each}
 							</tbody>
 						</table>
@@ -451,7 +508,7 @@
 				method="POST"
 				action="?/createInvite"
 				use:enhance={sender.form('createInvite', invite)}
-				class="entry is-invite"
+				class="grid grid-cols-[repeat(auto-fit,minmax(min(17rem,100%),1fr))] items-start gap-x-5 gap-y-4 min-[44rem]:grid-cols-[1.4fr_1fr_1fr]"
 				aria-labelledby="invites"
 			>
 				<div class="min-w-0">
@@ -464,11 +521,11 @@
 						onpick={(person) => (inviteName = personName(person))}
 					/>
 				</div>
-				<label class="admin-field">
-					<span>{m.adminInviteName()}</span>
+				<label class="block text-[0.8125rem]">
+					<span class="mb-1 block font-bold text-strong">{m.adminInviteName()}</span>
 					<input
 						name="username"
-						class="admin-input"
+						class="w-full min-h-11 rounded-xl border border-line bg-page-2 px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 						maxlength="64"
 						autocomplete="off"
 						bind:value={inviteName}
@@ -480,10 +537,10 @@
 					presets={[1, 7, 30]}
 					from={data.checkedAt}
 				/>
-				<div class="send">
+				<div class="col-span-full flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
 					<button
 						type="submit"
-						class="mn-button is-main"
+						class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 						disabled={sender.busy !== null || Boolean(guest?.role)}
 					>
 						{sender.busy === 'createInvite' ? m.adminSaving() : m.adminInvitesCreate()}
@@ -499,7 +556,7 @@
 				{#if !data.invites.ok}
 					<SectionProblem error={data.invites.error} />
 				{:else if invites.length === 0}
-					<p class="admin-empty">{m.adminInvitesEmpty()}</p>
+					<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminInvitesEmpty()}</p>
 				{:else}
 					<FilterChips
 						options={inviteFilters}
@@ -508,38 +565,82 @@
 						small
 					/>
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
-					<div class="admin-stack mt-3" role="region" aria-labelledby="invites" tabindex="0">
-						<table class="admin-table">
-							<thead>
+					<div
+						class="@container mt-3 overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						role="region"
+						aria-labelledby="invites"
+						tabindex="0"
+					>
+						<table class="w-full border-collapse text-left text-sm @max-[40rem]:block">
+							<thead class="@max-[40rem]:block @max-[40rem]:sr-only">
 								<tr>
-									<th scope="col">{m.adminInviteFor()}</th>
-									<th scope="col">{m.adminInvitesStatus()}</th>
-									<th scope="col">{m.adminInviteMade()}</th>
-									<th scope="col">{m.adminInvitesLink()}</th>
-									<th scope="col"><span class="sr-only">{m.adminInvitesRevoke()}</span></th>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminInviteFor()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminInvitesStatus()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminInviteMade()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminInvitesLink()}</th
+									>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col"><span class="sr-only">{m.adminInvitesRevoke()}</span></th
+									>
 								</tr>
 							</thead>
-							<tbody>
+							<tbody class="@max-[40rem]:block [&>tr+tr]:border-t [&>tr+tr]:border-line">
 								{#each shownInvites as one (one.code)}
-									<tr class={[fresh && one.url === fresh && 'is-fresh']}>
-										<td>
-											<div class="person">
+									<tr
+										class={[
+											'@max-[40rem]:flex @max-[40rem]:flex-wrap @max-[40rem]:items-center @max-[40rem]:gap-x-4 @max-[40rem]:gap-y-1.5 @max-[40rem]:px-3.5 @max-[40rem]:py-3',
+											fresh &&
+												one.url === fresh &&
+												'motion-safe:animate-[access-fresh_2.4s_ease-out]'
+										]}
+									>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:flex-[1_1_100%] @max-[40rem]:p-0"
+										>
+											<div class="flex min-w-0 items-center gap-2.5">
 												<PersonMark name={inviteeOf(one)} role={one.role} />
 												<div class="min-w-0">
 													{#if one.uid}
-														<a class="plain" href="/admin/users/{one.uid}">{inviteeOf(one)}</a>
+														<a
+															class="py-[0.8rem] font-bold [overflow-wrap:anywhere] text-strong underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] hover:text-accent hover:decoration-current"
+															href="/admin/users/{one.uid}">{inviteeOf(one)}</a
+														>
 													{:else}
-														<strong>{inviteeOf(one)}</strong>
+														<strong class="font-bold [overflow-wrap:anywhere] text-strong"
+															>{inviteeOf(one)}</strong
+														>
 													{/if}
-													{#if one.name}<code>tg:{one.telegramId}</code>{/if}
+													{#if one.name}<code
+															class="block text-xs [overflow-wrap:anywhere] text-muted"
+															>tg:{one.telegramId}</code
+														>{/if}
 												</div>
 											</div>
 										</td>
-										<td>
-											<span class="admin-pill" data-tone={inviteTone(one)}>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0"
+										>
+											<span
+												class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+												data-tone={inviteTone(one)}
+											>
 												{STATE_LABELS[one.state]()}
 											</span>
-											<span class="more">
+											<span
+												class="mt-[0.15rem] block text-xs text-muted @max-[40rem]:mt-0 @max-[40rem]:ml-[0.35rem] @max-[40rem]:inline"
+											>
 												{#if one.state === 'open'}
 													{m.adminInviteEnds({ when: ago(one.expiresAt, data.checkedAt, locale) })}
 												{:else}
@@ -556,21 +657,31 @@
 												{/if}
 											</span>
 										</td>
-										<td data-label={m.adminInviteMade()} class="made">
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:flex-[1_1_100%] @max-[40rem]:p-0 @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+											data-label={m.adminInviteMade()}
+										>
 											{#if one.by}
 												{m.adminInviteBy({ when: formatDate(one.createdAt), name: one.by })}
 											{:else}
 												{formatDate(one.createdAt)}
 											{/if}
 										</td>
-										<td class={['links', one.state !== 'open' && 'is-over']}>
+										<td
+											class={[
+												'px-3 py-2 align-middle whitespace-nowrap',
+												one.state === 'open'
+													? '@max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0'
+													: '@max-[40rem]:hidden'
+											]}
+										>
 											{#if one.state === 'open'}
 												<CopyButton
 													text={one.url}
 													label={m.adminInviteCopy({ name: inviteeOf(one) })}
 												/>
 												<a
-													class="icon-link"
+													class="relative inline-grid size-8 place-items-center rounded-[0.6rem] align-top text-muted transition-[background-color,color] duration-150 ease-[ease] after:absolute after:inset-[-0.375rem] after:content-[''] hover:bg-accent-soft hover:text-accent"
 													href={share(one.url)}
 													target="_blank"
 													rel="noreferrer"
@@ -581,7 +692,9 @@
 												</a>
 											{/if}
 										</td>
-										<td class="act">
+										<td
+											class="w-[1%] px-3 py-2 text-right align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:w-auto @max-[40rem]:p-0 @max-[40rem]:ml-auto @max-[40rem]:empty:hidden"
+										>
 											{#if one.state === 'open'}
 												<form
 													method="POST"
@@ -591,7 +704,7 @@
 													<input type="hidden" name="code" value={one.code} />
 													<button
 														type="submit"
-														class="mn-button"
+														class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 														disabled={sender.busy !== null}
 														aria-label={m.adminInviteRevokeFor({ name: inviteeOf(one) })}
 													>
@@ -609,7 +722,11 @@
 													<input type="hidden" name="telegramId" value={one.telegramId} />
 													<input type="hidden" name="username" value={one.username ?? ''} />
 													<input type="hidden" name="days" value="7" />
-													<button type="submit" class="mn-button" disabled={sender.busy !== null}>
+													<button
+														type="submit"
+														class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+														disabled={sender.busy !== null}
+													>
 														{m.adminInviteAgain()}
 													</button>
 												</form>
@@ -617,7 +734,13 @@
 										</td>
 									</tr>
 								{:else}
-									<tr><td colspan="5" class="none">{m.adminInviteNoneSuch()}</td></tr>
+									<tr
+										><td
+											colspan="5"
+											class="px-3 py-5 text-center text-muted @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:flex-[1_1_100%] @max-[40rem]:px-0 @max-[40rem]:py-5"
+											>{m.adminInviteNoneSuch()}</td
+										></tr
+									>
 								{/each}
 							</tbody>
 						</table>
@@ -631,174 +754,9 @@
 <Ask bind:this={question} />
 
 <style>
-	.entry {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
-		gap: 1rem 1.25rem;
-		align-items: start;
-	}
-	@media (width >= 44rem) {
-		.is-invite {
-			grid-template-columns: 1.4fr 1fr 1fr;
-		}
-	}
-	.send {
-		display: flex;
-		grid-column: 1 / -1;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 1rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.target {
-		display: flex;
-		align-items: center;
-		gap: 0.625rem;
-		border-radius: 0.875rem;
-		background: var(--bg-2);
-		padding: 0.6rem 0.75rem;
-		font-size: 0.8125rem;
-		color: var(--muted);
-		transition:
-			opacity 180ms ease,
-			transform 180ms ease;
-	}
-	@starting-style {
-		.target {
-			opacity: 0;
-			transform: translateY(-0.25rem);
-		}
-	}
-	.target strong {
-		display: block;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.person {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.625rem;
-	}
-	.person strong,
-	.plain {
-		font-weight: 700;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.plain {
-		padding-block: 0.8rem;
-		text-decoration: underline;
-		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-		text-underline-offset: 3px;
-	}
-	.plain:hover {
-		color: var(--accent);
-		text-decoration-color: currentColor;
-	}
-	.person code {
-		display: block;
-		font-size: 0.75rem;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-	}
-	.more {
-		display: block;
-		margin-top: 0.15rem;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.is-holders td:first-child {
-		width: 42%;
-	}
-	.act {
-		width: 1%;
-		text-align: right;
-	}
-	.none {
-		padding-block: 1.25rem;
-		text-align: center;
-		color: var(--muted);
-	}
-	.links,
-	.seen {
-		white-space: nowrap;
-	}
-	.icon-link {
-		position: relative;
-		display: inline-grid;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 0.6rem;
-		color: var(--muted);
-		vertical-align: top;
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.icon-link::after {
-		content: '';
-		position: absolute;
-		inset: -0.375rem;
-	}
-	.icon-link:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	/* What has just changed stands out for a moment. */
-	.is-fresh {
-		animation: fresh 2.4s ease-out;
-	}
-	@keyframes fresh {
+	@keyframes -global-access-fresh {
 		from {
 			background: color-mix(in oklab, var(--accent) 22%, transparent);
-		}
-	}
-	@container admin-stack (width < 40rem) {
-		.more {
-			display: inline;
-			margin-left: 0.35rem;
-		}
-		.act {
-			width: auto;
-			margin-left: auto;
-		}
-		/* Name and role take the whole width, the button stands beside the last line. */
-		.is-holders tr {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
-		}
-		.is-holders td:first-child,
-		.is-holders td:nth-child(2),
-		.is-holders .act:has(.more) {
-			grid-column: 1 / -1;
-			width: auto;
-			margin-left: 0;
-			text-align: left;
-		}
-		.is-holders .act .more {
-			margin-left: 0;
-		}
-		.seen {
-			white-space: normal;
-		}
-		.is-holders .none {
-			text-align: center;
-		}
-		.none,
-		.made {
-			flex: 1 1 100%;
-		}
-		.act:empty,
-		.links.is-over {
-			display: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.target {
-			transition: none;
 		}
 	}
 </style>

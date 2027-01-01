@@ -47,13 +47,13 @@
 <input type="hidden" name="bias" {value} />
 
 {#snippet choice(title: string, list: readonly string[], main: boolean)}
-	<div class="choice" role="group" aria-label={title}>
-		<span aria-hidden="true">{title}</span>
-		<div>
+	<div class="mt-3" role="group" aria-label={title}>
+		<span class="text-[0.8rem] font-semibold text-muted" aria-hidden="true">{title}</span>
+		<div class="mt-[0.35rem] flex flex-wrap gap-[0.4rem]">
 			{#each list as country (country)}
 				<button
 					type="button"
-					class="mn-pill is-small"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
 					aria-pressed={main ? country === picked[0] : undefined}
 					aria-label={main
 						? regionName(country, locale)
@@ -70,20 +70,3 @@
 {/snippet}
 {#if picked.length > 1}{@render choice(m.nmFormMain(), picked, true)}{/if}
 {#if more.length}{@render choice(m.nmFormCitedFrom(), more, false)}{/if}
-
-<style>
-	.choice {
-		margin-top: 0.75rem;
-	}
-	.choice > span {
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.choice > div {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.35rem;
-	}
-</style>

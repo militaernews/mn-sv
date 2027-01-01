@@ -55,14 +55,14 @@
 	back={{ href: '/newsmix', label: m.nmNavChannels() }}
 >
 	<a
-		class="mn-pill is-small mt-4"
+		class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-4"
 		href={queryHref('/newsmix', { ...DEFAULT_QUERY, lang: data.language })}
 	>
 		{m.nmLanguageAllFilters()}<IconArrowRight class="size-4" aria-hidden="true" />
 	</a>
 </PageHeader>
 
-<div class="languages">
+<div class="mb-4 min-w-0">
 	<FilterChips options={languages} value={data.language} label={m.nmLanguages()} />
 </div>
 
@@ -72,7 +72,7 @@
 		{#snippet none()}
 			<button
 				type="button"
-				class="mn-pill"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 				onclick={() => {
 					search = '';
 					region = '';
@@ -82,10 +82,3 @@
 		{/snippet}
 	</ChannelBrowser>
 {/key}
-
-<style>
-	.languages {
-		min-width: 0;
-		margin-bottom: 1rem;
-	}
-</style>

@@ -74,8 +74,8 @@
 	}
 </script>
 
-<div class="work">
-	<div class="own">
+<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-7">
+	<div class="grid min-w-0 content-start gap-5">
 		<LinkForm {links} {form} {wordsOf} />
 		{#if linksFailed && !links}
 			<Failed text={m.fwdLoadError()} busy={asking} retry={again} />
@@ -83,7 +83,7 @@
 			<LinkList links={links?.filter(({ id }) => !gone.includes(id))} {stats} onremove={remove} />
 		{/if}
 	</div>
-	<aside>
+	<aside class="min-w-0">
 		{#if statsFailed && !stats}
 			<Failed text={m.fwdStatsError()} busy={asking} retry={again} />
 		{:else}
@@ -117,26 +117,3 @@
 	<input type="hidden" name="id" value={doomed} />
 </form>
 <Ask bind:this={question} />
-
-<style>
-	.work {
-		display: grid;
-		gap: 1.25rem;
-	}
-	.own {
-		display: grid;
-		min-width: 0;
-		align-content: start;
-		gap: 1.25rem;
-	}
-	aside {
-		min-width: 0;
-	}
-	@media (min-width: 64rem) {
-		.work {
-			grid-template-columns: minmax(0, 1fr) 23rem;
-			align-items: start;
-			gap: 1.75rem;
-		}
-	}
-</style>

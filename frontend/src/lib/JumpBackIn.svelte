@@ -35,20 +35,38 @@
 </script>
 
 {#if cards.length}
-	<section aria-labelledby="back-title" transition:slide={{ duration: calm() ? 0 : 240 }}>
-		<div class="head">
-			<h2 id="back-title">{m.homeBackTitle()}</h2>
-			<button type="button" onclick={() => trail.clear()}>{m.cmdClearRecent()}</button>
+	<section
+		aria-labelledby="back-title"
+		class="pb-10"
+		transition:slide={{ duration: calm() ? 0 : 240 }}
+	>
+		<div class="flex items-center justify-between gap-4">
+			<h2 id="back-title" class="text-[1.05rem] font-extrabold tracking-[-0.01em] text-strong">
+				{m.homeBackTitle()}
+			</h2>
+			<button
+				type="button"
+				class="min-h-11 rounded-[0.6rem] px-3 text-[0.85rem] font-semibold text-muted hover:text-accent"
+				onclick={() => trail.clear()}>{m.cmdClearRecent()}</button
+			>
 		</div>
-		<ul>
+		<ul
+			class="mx-[-1rem] flex snap-x snap-proximity gap-[0.6rem] overflow-x-auto px-4 pt-[0.15rem] pb-[0.35rem] [scroll-padding-inline:1rem] [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] lg:px-0"
+		>
 			{#each cards as card (card.href)}
 				{const Icon = $derived(card.icon)}
-				<li>
-					<a href={card.href}>
-						<Icon class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+				<li class="shrink-0 grow-0 basis-[min(15rem,70vw)] snap-start">
+					<a
+						href={card.href}
+						class="flex h-full min-h-[3.75rem] items-center gap-3 rounded-2xl border border-line bg-card px-[0.9rem] py-[0.6rem] transition-[border-color,transform] duration-150 ease-[ease] hover:border-accent hover:[transform:translateY(-2px)] focus-visible:border-accent focus-visible:[transform:translateY(-2px)] motion-reduce:transition-none motion-reduce:hover:[transform:none] motion-reduce:focus-visible:[transform:none]"
+					>
+						<Icon class="size-5 shrink-0 text-accent" aria-hidden="true" />
 						<span class="min-w-0">
-							<strong>{card.title}</strong>
-							{#if card.section}<small>{card.section}</small>{/if}
+							<strong class="block truncate text-[0.92rem] font-bold text-strong"
+								>{card.title}</strong
+							>
+							{#if card.section}<small class="block text-[0.78rem] text-muted">{card.section}</small
+								>{/if}
 						</span>
 					</a>
 				</li>
@@ -56,96 +74,3 @@
 		</ul>
 	</section>
 {/if}
-
-<style>
-	section {
-		padding-bottom: 2.5rem;
-	}
-	.head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-	}
-	h2 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		color: var(--strong);
-	}
-	.head button {
-		min-height: 2.75rem;
-		border-radius: 0.6rem;
-		padding-inline: 0.75rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.head button:hover {
-		color: var(--accent);
-	}
-	/* One row that scrolls sideways; the last card peeks out where there are more. */
-	ul {
-		display: flex;
-		gap: 0.6rem;
-		overflow-x: auto;
-		margin-inline: -1rem;
-		padding: 0.15rem 1rem 0.35rem;
-		scroll-snap-type: x proximity;
-		scroll-padding-inline: 1rem;
-		scrollbar-width: none;
-	}
-	li {
-		flex: 0 0 min(15rem, 70vw);
-		scroll-snap-align: start;
-	}
-	a {
-		display: flex;
-		height: 100%;
-		min-height: 3.75rem;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.6rem 0.9rem;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	a:hover,
-	a:focus-visible {
-		border-color: var(--accent);
-		transform: translateY(-2px);
-	}
-	strong {
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.92rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	small {
-		display: block;
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	@media (width >= 64rem) {
-		ul {
-			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-			margin-inline: 0;
-			padding-inline: 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		a {
-			transition: none;
-		}
-		a:hover {
-			transform: none;
-		}
-	}
-</style>

@@ -84,30 +84,33 @@
 
 {#key localeState.value}
 	<main class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-6 pb-2 sm:px-6 sm:pt-8">
-		<section class="about-rise mn-panel overflow-hidden shadow-sm">
-			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
+		<section
+			class="min-w-0 motion-safe:animate-[about-rise_.55s_ease-out_both] motion-reduce:animate-none rounded-card border border-line bg-card overflow-hidden shadow-sm"
+		>
+			<div
+				class="h-1.5 w-full bg-[linear-gradient(90deg,var(--accent),var(--strong),var(--accent),var(--ink),var(--accent))] bg-[length:300%_100%] motion-safe:animate-[about-flow_14s_ease-in-out_infinite] motion-reduce:animate-none"
+				aria-hidden="true"
+			></div>
 			<div class="p-4 sm:p-5">
-				<div
-					class="h-36 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-2)] sm:h-44"
-				>
+				<div class="h-36 overflow-hidden rounded-xl border border-line bg-page-2 sm:h-44">
 					<ErrorArt {lost} blips={lost ? suggestions.length : 4} active={pointed} />
 				</div>
 
 				<div class="mt-4 flex flex-col items-center gap-1.5 text-center">
 					<div class="flex flex-wrap items-center justify-center gap-2">
-						<span class="mn-tag is-new text-xs font-bold">
+						<span
+							class="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.8125rem] font-bold text-accent"
+						>
 							{status}
 						</span>
-						<h1
-							class="font-display text-xl font-extrabold tracking-tight text-[var(--strong)] sm:text-2xl"
-						>
+						<h1 class="font-display text-xl font-extrabold tracking-tight text-strong sm:text-2xl">
 							{title}
 						</h1>
 					</div>
-					<p class="max-w-md text-sm leading-relaxed text-[var(--muted)]">{body}</p>
+					<p class="max-w-md text-sm leading-relaxed text-muted">{body}</p>
 					{#if offline}
 						<p
-							class="mt-1 inline-flex items-center gap-2 rounded-full bg-[var(--bg-2)] px-3 py-1.5 text-sm font-semibold text-[var(--strong)]"
+							class="mt-1 inline-flex items-center gap-2 rounded-full bg-page-2 px-3 py-1.5 text-sm font-semibold text-strong"
 							role="status"
 						>
 							<IconWifiOff class="size-4 shrink-0" aria-hidden="true" />
@@ -115,24 +118,21 @@
 						</p>
 					{/if}
 					{#if session}
-						<p class="text-xs text-[var(--muted)]">
+						<p class="text-xs text-muted">
 							{m.errorSession()}: {session.provider} · {session.name} · {plan}
 						</p>
 					{/if}
 					{#if requestId}
-						<p class="font-mono text-[11px] text-[var(--muted)]">
+						<p class="font-mono text-[11px] text-muted">
 							{m.errorRef()}:
-							<span class="font-bold text-[var(--strong)] select-all">{requestId}</span>
+							<span class="font-bold text-strong select-all">{requestId}</span>
 						</p>
 					{/if}
 				</div>
 
 				{#if lost}
 					<nav class="mt-5" aria-labelledby="suggest-title">
-						<h2
-							id="suggest-title"
-							class="text-xs font-bold tracking-widest text-[var(--muted)] uppercase"
-						>
+						<h2 id="suggest-title" class="text-xs font-bold tracking-widest text-muted uppercase">
 							{close.length ? m.errorSuggest() : m.errorPopular()}
 						</h2>
 						<ul class="mt-2 grid gap-2 sm:grid-cols-2">
@@ -141,18 +141,16 @@
 								<li>
 									<a
 										href={entry.href}
-										class="suggestion"
+										class="flex min-h-[3.25rem] items-center gap-3 rounded-[0.9rem] border border-line px-[0.8rem] py-2 transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-accent-soft focus-visible:border-accent focus-visible:bg-accent-soft motion-reduce:transition-none"
 										onpointerenter={() => (pointed = index)}
 										onpointerleave={() => (pointed = -1)}
 										onfocus={() => (pointed = index)}
 										onblur={() => (pointed = -1)}
 									>
-										<Icon class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+										<Icon class="size-5 shrink-0 text-accent" aria-hidden="true" />
 										<span class="min-w-0">
-											<span class="block truncate font-bold text-[var(--strong)]"
-												>{entry.label()}</span
-											>
-											<span class="block truncate text-xs text-[var(--muted)]">{entry.href}</span>
+											<span class="block truncate font-bold text-strong">{entry.label()}</span>
+											<span class="block truncate text-xs text-muted">{entry.href}</span>
 										</span>
 									</a>
 								</li>
@@ -162,28 +160,48 @@
 				{/if}
 
 				<div class="mt-5 flex flex-wrap justify-center gap-2">
-					<a href="/" class="mn-button is-main">
+					<a
+						href="/"
+						class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					>
 						<IconHouse class="size-4" aria-hidden="true" />
 						{m.errorHome()}
 					</a>
 					{#if lost}
-						<button type="button" onclick={() => openPalette(words)} class="mn-button">
+						<button
+							type="button"
+							onclick={() => openPalette(words)}
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+						>
 							<IconSearch class="size-4" aria-hidden="true" />
 							{m.errorSearch()}
 						</button>
 					{:else}
-						<button type="button" onclick={() => location.reload()} class="mn-button">
+						<button
+							type="button"
+							onclick={() => location.reload()}
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+						>
 							<IconRotateCcw class="size-4" aria-hidden="true" />
 							{m.errorRetry()}
 						</button>
 					{/if}
 					{#if offline}
-						<a href="/offline.html" data-sveltekit-reload class="mn-button">
+						<a
+							href="/offline.html"
+							data-sveltekit-reload
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+						>
 							<IconBookOpen class="size-4" aria-hidden="true" />
 							{m.connSaved()}
 						</a>
 					{/if}
-					<a href={reportLink} target="_blank" rel="noopener noreferrer" class="mn-button">
+					<a
+						href={reportLink}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					>
 						<IconSend class="size-4" aria-hidden="true" />
 						{m.errorReport()}
 					</a>
@@ -192,23 +210,3 @@
 		</section>
 	</main>
 {/key}
-
-<style>
-	.suggestion {
-		display: flex;
-		min-height: 3.25rem;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		padding: 0.5rem 0.8rem;
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	.suggestion:hover,
-	.suggestion:focus-visible {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-</style>

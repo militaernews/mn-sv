@@ -154,38 +154,50 @@
 	});
 
 	const copyLink = () => copyText(window.location.href, m.docsLinkCopied(), m.toastCopyFailed());
+	const link = 'font-bold text-accent underline underline-offset-[3px]';
 </script>
 
 {#snippet answer()}
-	<div class="verdict">
-		<p role="status">
+	<div class="flex items-center gap-1">
+		<p class="min-w-0 flex-1 leading-[1.3]" role="status">
 			{#if fit === null}
-				<span class="text-[var(--muted)]">{m.pricingAnswerIdle()}</span>
+				<span class="text-muted">{m.pricingAnswerIdle()}</span>
 			{:else if fit === 'free'}
-				<strong>{m.pricingAnswerFree()}</strong>
+				<strong class="block font-extrabold text-strong">{m.pricingAnswerFree()}</strong>
 			{:else if enough}
-				<strong>{m.pricingAnswerHave()}</strong>
+				<strong class="block font-extrabold text-strong">{m.pricingAnswerHave()}</strong>
 			{:else}
-				<strong>{m.pricingAnswerPlan({ plan: planName(fit) })}</strong>
-				{#if fit === 'max'}<small>{covered('pro')?.missing}</small>{/if}
+				<strong class="block font-extrabold text-strong"
+					>{m.pricingAnswerPlan({ plan: planName(fit) })}</strong
+				>
+				{#if fit === 'max'}<small class="line-clamp-2 overflow-hidden text-[0.8125rem] text-muted"
+						>{covered('pro')?.missing}</small
+					>{/if}
 			{/if}
 		</p>
 		{#if total}
-			<button type="button" class="again" onclick={startOver}>
+			<button
+				type="button"
+				class="grid size-11 flex-none place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-accent-soft hover:text-accent motion-reduce:transition-none"
+				onclick={startOver}
+			>
 				<IconRotate class="size-4.5" aria-hidden="true" />
 				<span class="sr-only">{m.pricingStartOver()}</span>
 			</button>
 		{/if}
 		{#if buyable}
 			<a
-				class="cta lg:hidden"
+				class="btn btn-primary h-auto min-h-11 gap-[0.4rem] rounded-full border-transparent px-4 text-base font-extrabold tabular-nums shadow-none lg:hidden"
 				href={buyLink(buyable)}
 				target="_blank"
 				rel="noopener noreferrer"
 				onclick={(event) => buy(event, buyable)}
 			>
 				<span class="sr-only">{m.pricingGet({ plan: planName(buyable) })}:</span>
-				<span class="tg-star" aria-hidden="true"></span>
+				<span
+					class="tg-star inline-block h-[1.07em] w-[1em] align-[-0.12em] bg-current [mask:url('/img/telegram-star.svg')_center/contain_no-repeat] [-webkit-mask:url('/img/telegram-star.svg')_center/contain_no-repeat]"
+					aria-hidden="true"
+				></span>
 				{PLANS[buyable].stars}
 			</a>
 		{/if}
@@ -194,24 +206,31 @@
 
 {#snippet progress(plan: PaidPlan)}
 	{#if waiting === plan}
-		<div class="waiting">
+		<div class="mt-3 grid gap-[0.6rem] border-t border-line pt-3 text-sm leading-[1.45] text-ink">
 			{#if data.provider === 'telegram'}
 				<p role="status">
 					<span class="loading loading-xs loading-spinner" aria-hidden="true"></span>
 					{empty ? m.pricingNotYet() : m.pricingWaiting()}
 				</p>
-				<button type="button" onclick={async () => (empty = !(await look()))}>
+				<button
+					type="button"
+					class="grid min-h-11 place-items-center rounded-full border border-line font-bold text-accent hover:border-accent hover:bg-accent-soft"
+					onclick={async () => (empty = !(await look()))}
+				>
 					{m.pricingCheckNow()}
 				</button>
 				{#if late}
 					{const [before, after] = $derived(m.pricingStuck({ contact: '|' }).split('|'))}
-					<p>{before}<a href={CONTACT}>@{SUPPORT_USERNAME}</a>{after}</p>
+					<p>{before}<a class={link} href={CONTACT}>@{SUPPORT_USERNAME}</a>{after}</p>
 				{/if}
 			{:else}
 				<p role="status">
 					{data.provider ? m.pricingGoogle() : m.pricingWaitingOut()}
 				</p>
-				<a href={loginLink}>{m.loginTelegram()}</a>
+				<a
+					class="grid min-h-11 place-items-center rounded-full border border-line font-bold text-accent hover:border-accent hover:bg-accent-soft"
+					href={loginLink}>{m.loginTelegram()}</a
+				>
 			{/if}
 		</div>
 	{/if}
@@ -222,9 +241,16 @@
 	<PageShell>
 		<PageHeader title={m.plansTitle()} lead={m.plansText()}>
 			{#if staff}
-				<p class="mine mt-4"><IconCheck class="size-5" aria-hidden="true" /> {m.pricingRole()}</p>
+				<p
+					class="mt-4 flex items-center gap-3 rounded-card border border-[color:color-mix(in_srgb,var(--accent)_45%,transparent)] bg-accent-soft px-4 py-[0.6rem] pl-3 font-bold text-strong"
+				>
+					<IconCheck class="size-5" aria-hidden="true" />
+					{m.pricingRole()}
+				</p>
 			{:else if level !== 'free' && left}
-				<p class="mine mt-4">
+				<p
+					class="mt-4 flex items-center gap-3 rounded-card border border-[color:color-mix(in_srgb,var(--accent)_45%,transparent)] bg-accent-soft px-4 py-[0.6rem] pl-3 font-bold text-strong"
+				>
 					<ProgressRing value={left / PLANS[level].days} text={left} class="size-11" />
 					{m.pricingActiveUntil({
 						plan: planName(level),
@@ -233,38 +259,53 @@
 					})}
 				</p>
 			{:else if !data.provider}
-				<p class="mine is-plain mt-4">
+				<p class="mt-4 flex items-center gap-[0.4rem] font-normal text-muted">
 					{m.pricingHavePass()}
-					<a href={loginLink}>{m.navLogin()}</a>
+					<a class={[link, 'py-[0.6rem]']} href={loginLink}>{m.navLogin()}</a>
 				</p>
 			{/if}
 		</PageHeader>
 		<AccountNav />
 
 		{#if tool}
-			<section class="door">
+			<section
+				class="mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 overflow-hidden rounded-card border border-line bg-card px-[1.1rem] pt-[1.1rem] pb-0"
+			>
 				{#if tool.image}
 					<img src={tool.image} alt="" width="56" height="56" class="size-14 rounded-2xl" />
 				{/if}
 				<div class="min-w-0">
-					<h2>{tool.text[lang].name}</h2>
+					<h2 class="text-xl font-extrabold text-strong">{tool.text[lang].name}</h2>
 					<p lang={lang === localeState.value ? undefined : lang}>{tool.text[lang].tagline}</p>
 				</div>
-				<ul lang={lang === localeState.value ? undefined : lang}>
+				<ul
+					lang={lang === localeState.value ? undefined : lang}
+					class="col-span-full grid gap-x-6 gap-y-[0.4rem] text-sm text-muted sm:grid-cols-2"
+				>
 					{#each tool.text[lang].features as feature (feature)}
-						<li><IconCheck class="size-4" aria-hidden="true" /> {feature}</li>
+						<li class="flex gap-2">
+							<IconCheck class="mt-[0.15rem] size-4 flex-none text-accent" aria-hidden="true" />
+							{feature}
+						</li>
 					{/each}
 				</ul>
 				{#if level === 'free'}
-					<p class="lock">
+					<p
+						class="col-span-full -mx-[1.1rem] flex min-w-0 flex-wrap items-center gap-x-[0.6rem] gap-y-2 bg-accent-soft px-[1.1rem] py-3 text-[0.9375rem] font-bold text-accent [overflow-wrap:anywhere]"
+					>
 						<IconLock class="size-4.5 shrink-0" aria-hidden="true" />
 						<span class="min-w-0">{m.pricingToolLocked({ tool: tool.text[lang].name })}</span>
 					</p>
 				{:else}
-					<p class="lock is-open">
+					<p
+						class="col-span-full -mx-[1.1rem] flex min-w-0 flex-wrap items-center gap-x-[0.6rem] gap-y-2 bg-accent-soft px-[1.1rem] py-3 text-[0.9375rem] font-bold text-accent [overflow-wrap:anywhere]"
+					>
 						<IconUnlock class="size-4.5 shrink-0" aria-hidden="true" />
 						<span class="min-w-0">{m.pricingUnlocked({ tool: tool.text[lang].name })}</span>
-						<a href={target}>
+						<a
+							href={target}
+							class="ml-auto inline-flex min-h-11 items-center gap-[0.4rem] rounded-full bg-accent px-[1.1rem] py-[0.4rem] text-accent-ink"
+						>
 							{m.homeTaskOpen({ name: tool.text[lang].name })}
 							<IconArrowRight class="size-4" aria-hidden="true" />
 						</a>
@@ -272,20 +313,33 @@
 				{/if}
 			</section>
 		{:else if data.gated && level === 'free'}
-			<p class="lock is-alone">
+			<p
+				class="mt-6 flex min-w-0 flex-wrap items-center gap-x-[0.6rem] gap-y-2 rounded-card bg-accent-soft px-[1.1rem] py-3 text-[0.9375rem] font-bold text-accent [overflow-wrap:anywhere]"
+			>
 				<IconLock class="size-4.5 shrink-0" aria-hidden="true" />
 				<span class="min-w-0">{m.pricingRequired()}</span>
 			</p>
 		{/if}
 
-		<div class="layout">
-			<section class="compare" aria-labelledby="wishes">
-				<div class="head">
+		<div
+			class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_19.5rem] lg:grid-rows-[auto_auto_auto] lg:gap-x-6 lg:gap-y-0"
+		>
+			<section
+				class="lg:col-start-1 lg:row-[1/span_2] lg:grid lg:min-w-0 lg:grid-rows-subgrid"
+				aria-labelledby="wishes"
+			>
+				<div class="mb-[0.9rem] flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
 					<div>
-						<h2 id="wishes">{m.homeTaskLabel()}</h2>
-						<p>{m.pricingNeedText()}</p>
+						<h2 id="wishes" class="text-[1.375rem] font-extrabold tracking-[-0.02em] text-strong">
+							{m.homeTaskLabel()}
+						</h2>
+						<p class="mt-[0.15rem] text-muted">{m.pricingNeedText()}</p>
 					</div>
-					<button type="button" class="copy" onclick={copyLink}>
+					<button
+						type="button"
+						class="hidden min-h-11 items-center gap-2 rounded-full border border-line bg-card px-4 py-[0.4rem] text-sm font-bold text-muted transition-colors duration-150 hover:border-accent hover:text-accent motion-reduce:transition-none sm:inline-flex"
+						onclick={copyLink}
+					>
 						<IconCopy class="size-4" aria-hidden="true" />
 						{m.docsCopyLink()}
 					</button>
@@ -293,8 +347,10 @@
 				<PlanTable bind:needs bind:uses {limit} {most} {fit} {lang} {answer} />
 			</section>
 
-			<div class="side">
-				<div class="passes">
+			<div class="min-w-0 lg:col-start-2 lg:row-[2/span_2]">
+				<div
+					class="grid gap-[0.9rem] sm:grid-cols-2 sm:items-start lg:sticky lg:top-[calc(var(--site-header)_+_1rem)] lg:grid-cols-[minmax(0,1fr)] lg:[@media(max-height:44rem)]:static"
+				>
 					<PlanCard
 						plan="pro"
 						text={m.pricingProText({ limit: String(limit) })}
@@ -306,7 +362,9 @@
 						onbuy={(event) => buy(event, 'pro')}
 					>
 						{#if !staff && level !== 'free'}
-							<p class="hint">{level === 'max' ? m.pricingReplaces() : m.pricingRenew()}</p>
+							<p class="mt-2 text-[0.8125rem] leading-[1.45] text-muted">
+								{level === 'max' ? m.pricingReplaces() : m.pricingRenew()}
+							</p>
 						{/if}
 						{@render progress('pro')}
 					</PlanCard>
@@ -321,17 +379,25 @@
 						onbuy={(event) => buy(event, 'max')}
 					>
 						{#if !staff && level !== 'free'}
-							<p class="hint">{m.pricingRenew()}</p>
+							<p class="mt-2 text-[0.8125rem] leading-[1.45] text-muted">{m.pricingRenew()}</p>
 						{/if}
 						{@render progress('max')}
 					</PlanCard>
 					{#if open.length}
-						<div class={['free', 'mn-card', fit === 'free' && 'is-fit']}>
-							<h3>{m.pricingEveryone()}</h3>
+						<div
+							class={[
+								'rounded-card border border-line bg-card px-[1.1rem] pt-[0.9rem] pb-[0.6rem]',
+								fit === 'free' && 'border-accent shadow-[0_0_0_1px_var(--accent)]'
+							]}
+						>
+							<h3 class="font-extrabold text-strong">{m.pricingEveryone()}</h3>
 							<ul>
 								{#each open as need (need.id)}
 									<li>
-										<a href={need.href}>
+										<a
+											href={need.href}
+											class="flex min-h-11 items-center justify-between gap-3 text-[0.9375rem] font-bold leading-[1.3] text-accent hover:underline hover:underline-offset-[3px]"
+										>
 											{need.label()}
 											<IconArrowRight class="size-4 shrink-0" aria-hidden="true" />
 										</a>
@@ -340,23 +406,28 @@
 							</ul>
 						</div>
 					{/if}
-					<p class="small">
+					<p class="flex gap-2 text-[0.8125rem] leading-[1.45] text-muted">
 						<IconServer class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 						{m.pricingCostNote()}
 					</p>
-					<p class="small">
+					<p class="text-[0.8125rem] leading-[1.45] text-muted">
 						{m.loginLegalPurchases()}
-						<a href="/legal/withdrawal">{m.loginLegalWithdrawal()}</a>.
+						<a class={link} href="/legal/withdrawal">{m.loginLegalWithdrawal()}</a>.
 					</p>
 				</div>
 			</div>
 
-			<section class="questions" aria-labelledby="questions">
-				<div class="head">
-					<h2 id="questions">{m.pricingQuestions()}</h2>
+			<section class="min-w-0 lg:col-start-1 lg:row-start-3 lg:mt-7" aria-labelledby="questions">
+				<div class="mb-[0.9rem] flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+					<h2 id="questions" class="text-[1.375rem] font-extrabold tracking-[-0.02em] text-strong">
+						{m.pricingQuestions()}
+					</h2>
 				</div>
 				<PlanQuestions />
-				<a class="guide" href="/docs/plans">
+				<a
+					class="mt-[0.4rem] inline-flex min-h-11 items-center gap-[0.4rem] font-bold text-accent hover:underline hover:underline-offset-[3px]"
+					href="/docs/plans"
+				>
 					{m.pricingGuide()}
 					<IconArrowRight class="size-4" aria-hidden="true" />
 				</a>
@@ -364,345 +435,3 @@
 		</div>
 	</PageShell>
 {/key}
-
-<style>
-	.mine {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-		border-radius: var(--card-radius);
-		background: var(--accent-soft);
-		padding: 0.6rem 1rem 0.6rem 0.75rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.mine.is-plain {
-		gap: 0.4rem;
-		border: 0;
-		background: none;
-		padding: 0;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.mine a,
-	.small a,
-	.waiting p a {
-		font-weight: 700;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		color: var(--accent);
-	}
-	.mine a {
-		padding-block: 0.6rem;
-	}
-
-	.door {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: 0.75rem 1rem;
-		align-items: center;
-		margin-top: 1.5rem;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
-		padding: 1.1rem 1.1rem 0;
-	}
-	.door h2 {
-		font-size: 1.25rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.door ul {
-		display: grid;
-		grid-column: 1 / -1;
-		gap: 0.4rem 1.5rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.door li {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.door li :global(svg) {
-		flex: none;
-		margin-top: 0.15rem;
-		color: var(--accent);
-	}
-	.lock {
-		display: flex;
-		flex-wrap: wrap;
-		grid-column: 1 / -1;
-		align-items: center;
-		gap: 0.5rem 0.6rem;
-		min-width: 0;
-		margin-inline: -1.1rem;
-		background: var(--accent-soft);
-		padding: 0.75rem 1.1rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		overflow-wrap: anywhere;
-		color: var(--accent);
-	}
-	.lock > span {
-		min-width: 0;
-	}
-	.lock.is-alone {
-		margin: 1.5rem 0 0;
-		border-radius: var(--card-radius);
-	}
-	.lock a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.75rem;
-		margin-left: auto;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.4rem 1.1rem;
-		color: var(--accent-ink);
-	}
-
-	.layout {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.75rem;
-		margin-top: 2rem;
-	}
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		justify-content: space-between;
-		gap: 0.75rem 1.5rem;
-		margin-bottom: 0.9rem;
-	}
-	.head h2 {
-		font-size: 1.375rem;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-	}
-	.head p {
-		margin-top: 0.15rem;
-		color: var(--muted);
-	}
-	.copy {
-		display: none;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0.4rem 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	.copy:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-
-	.verdict {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-	}
-	.verdict p {
-		flex: 1;
-		min-width: 0;
-		line-height: 1.3;
-	}
-	.verdict strong {
-		display: block;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.verdict small {
-		display: -webkit-box;
-		overflow: hidden;
-		font-size: 0.8125rem;
-		color: var(--muted);
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-	}
-	.again {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 999px;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.again:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.cta {
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.75rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.4rem 1rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--accent-ink);
-	}
-
-	.passes {
-		display: grid;
-		gap: 0.9rem;
-	}
-	.hint {
-		margin-top: 0.5rem;
-		font-size: 0.8125rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.waiting {
-		display: grid;
-		gap: 0.6rem;
-		margin-top: 0.75rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.75rem;
-		font-size: 0.875rem;
-		line-height: 1.45;
-		color: var(--ink);
-	}
-	.waiting button,
-	.waiting > a {
-		display: grid;
-		place-items: center;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.waiting button:hover,
-	.waiting > a:hover {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.free {
-		padding: 0.9rem 1.1rem 0.6rem;
-	}
-	.free.is-fit {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 1px var(--accent);
-	}
-	.free h3 {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.free a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		min-height: 2.75rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		line-height: 1.3;
-		color: var(--accent);
-	}
-	.free a:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.small {
-		display: flex;
-		gap: 0.5rem;
-		font-size: 0.8125rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.small:last-child {
-		display: block;
-	}
-	.guide {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.75rem;
-		margin-top: 0.4rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.guide:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-
-	@media (max-width: 63.99rem) {
-		.cta {
-			display: inline-flex;
-		}
-	}
-	@media (min-width: 40rem) {
-		.door ul {
-			grid-template-columns: 1fr 1fr;
-		}
-		.copy {
-			display: inline-flex;
-		}
-		.passes {
-			grid-template-columns: 1fr 1fr;
-			align-items: start;
-		}
-	}
-	@media (min-width: 64rem) {
-		.layout {
-			grid-template-columns: minmax(0, 1fr) 19.5rem;
-			grid-template-rows: auto auto auto;
-			column-gap: 1.5rem;
-			row-gap: 0;
-		}
-		.compare {
-			display: grid;
-			grid-column: 1;
-			grid-row: 1 / span 2;
-			grid-template-rows: subgrid;
-			min-width: 0;
-		}
-		.side {
-			grid-column: 2;
-			grid-row: 2 / span 2;
-			min-width: 0;
-		}
-		.questions {
-			grid-column: 1;
-			grid-row: 3;
-			min-width: 0;
-			margin-top: 1.75rem;
-		}
-		.passes {
-			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-	@media (min-width: 64rem) and (max-height: 44rem) {
-		.passes {
-			position: static;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.copy,
-		.again {
-			transition: none;
-		}
-	}
-</style>

@@ -41,9 +41,12 @@
 	const size = (count: number) => `${(0.9 + Math.sqrt(count / most) * 1.25).toFixed(2)}rem`;
 </script>
 
-<section class="mn-panel nm-panel" aria-labelledby="nm-words">
-	<div class="nm-panel-head">
-		<h2 id="nm-words">{m.nmWordsTitle()}</h2>
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+	aria-labelledby="nm-words"
+>
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem]">
+		<h2 id="nm-words" class="text-[1.05rem] font-extrabold text-strong">{m.nmWordsTitle()}</h2>
 		{#if translated}
 			<FilterChips
 				label={m.nmWordsLanguage()}
@@ -56,36 +59,54 @@
 			/>
 		{/if}
 	</div>
-	<p class="nm-panel-note">{m.nmWordsBasis({ posts: full(posts, locale) })}</p>
+	<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">
+		{m.nmWordsBasis({ posts: full(posts, locale) })}
+	</p>
 	<div
-		class="cloud"
+		class="my-[0.9rem] flex flex-wrap items-center justify-center gap-x-[0.35rem] gap-y-[0.1rem]"
 		role="toolbar"
 		aria-label={m.nmWordsTitle()}
 		{...{ focusgroup: 'toolbar' }}
 		{@attach roving()}
 	>
 		{#each words as row, i (row.word)}
+			{const on = $derived(row === word)}
+			{const loud = $derived(row.count / most > 0.5)}
 			<button
 				type="button"
-				class={['word', { 'is-loud': row.count / most > 0.5 }]}
+				class={[
+					'max-w-full min-h-11 rounded-[0.7rem] px-2 [overflow-wrap:anywhere] leading-[1.15] transition-[background-color,color] duration-150 ease-[ease] motion-safe:animate-[nm-word-pop_380ms_cubic-bezier(0.2,1.3,0.4,1)_calc(var(--i)*14ms)_backwards] motion-reduce:transition-none',
+					loud ? 'font-extrabold' : 'font-semibold',
+					on
+						? 'bg-accent-soft text-accent shadow-[inset_0_0_0_1.5px_var(--accent)]'
+						: loud
+							? 'text-strong'
+							: 'text-muted',
+					!on && 'hover:bg-accent-soft hover:text-strong'
+				]}
 				style:font-size={size(row.count)}
 				style:--i={i}
-				aria-pressed={row === word}
+				aria-pressed={on}
 				onclick={() => (picked = row.word)}
 			>
 				{write(row)}
 			</button>
 		{/each}
 	</div>
-	<div class="detail">
-		<p aria-live="polite">
-			<b>{word.word}</b>
+	<div
+		class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem] border-t border-line pt-[0.9rem]"
+	>
+		<p
+			class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-[0.9rem] text-muted"
+			aria-live="polite"
+		>
+			<b class="[overflow-wrap:anywhere] text-[1.05rem] text-strong">{word.word}</b>
 			{#if other}<span>({word.en})</span>{/if}
 			<span>{m.nmWordsCount({ count: full(word.count, locale) })}</span>
 		</p>
-		<div class="ways">
+		<div class="flex flex-wrap gap-[0.4rem]">
 			<a
-				class="mn-pill is-small"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
 				href={queryHref('/newsmix', {
 					...DEFAULT_QUERY,
 					q: word.en ?? word.word,
@@ -94,12 +115,15 @@
 			>
 				<IconSearch class="size-4" aria-hidden="true" />{m.nmWordsChannels()}
 			</a>
-			<a class="mn-pill is-small" href="/viz?q={encodeURIComponent(word.en ?? word.word)}">
+			<a
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
+				href="/viz?q={encodeURIComponent(word.en ?? word.word)}"
+			>
 				<IconImage class="size-4" aria-hidden="true" />{m.nmWordsPictures()}
 			</a>
 			<button
 				type="button"
-				class="mn-pill is-small"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
 				onclick={() => copyText(word.word, m.nmWordsCopied(), m.toastCopyFailed())}
 			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.fwdCopy()}
@@ -109,79 +133,7 @@
 </section>
 
 <style>
-	.cloud {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 0.1rem 0.35rem;
-		margin-block: 0.9rem;
-	}
-	.word {
-		max-width: 100%;
-		min-height: 2.75rem;
-		border-radius: 0.7rem;
-		padding-inline: 0.5rem;
-		overflow-wrap: anywhere;
-		font-weight: 600;
-		line-height: 1.15;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.is-loud {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.word:hover {
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	.word[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--accent);
-		box-shadow: inset 0 0 0 1.5px var(--accent);
-	}
-	.detail {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem 1rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.9rem;
-	}
-	.detail p {
-		display: flex;
-		min-width: 0;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.5rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.detail b {
-		overflow-wrap: anywhere;
-		font-size: 1.05rem;
-		color: var(--strong);
-	}
-	.ways {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.word {
-			animation: pop 380ms calc(var(--i) * 14ms) cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.word {
-			transition: none;
-		}
-	}
-	@keyframes pop {
+	@keyframes -global-nm-word-pop {
 		from {
 			opacity: 0;
 			transform: scale(0.7);

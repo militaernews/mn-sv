@@ -146,53 +146,84 @@
 </script>
 
 {#if !entity}
-	<section class="inspector empty">
-		<p>{m.osintInspectorEmpty()}</p>
+	<section
+		class="inspector empty grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 rounded-2xl border border-line bg-card p-[0.8rem] text-[0.8rem] text-muted [&>*]:min-w-0"
+	>
+		<p class="m-0">{m.osintInspectorEmpty()}</p>
 	</section>
 {:else}
-	<section class="inspector" aria-labelledby="osint-inspector-title">
-		<header>
-			<span class="dot" style:--tone={ENTITY_COLORS[entity.type]}></span>
-			<h2 id="osint-inspector-title">{entity.label}</h2>
+	<section
+		class="inspector grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 rounded-2xl border border-line bg-card p-[0.8rem] [&>*]:min-w-0"
+		aria-labelledby="osint-inspector-title"
+	>
+		<header class="flex min-w-0 items-center gap-[0.45rem]">
+			<span
+				class="dot size-[0.6rem] shrink-0 rounded-full bg-[var(--tone)]"
+				style:--tone={ENTITY_COLORS[entity.type]}
+			></span>
+			<h2
+				id="osint-inspector-title"
+				class="m-0 min-w-0 truncate text-[0.95rem] font-extrabold text-strong"
+			>
+				{entity.label}
+			</h2>
 			{#if entity.admiralty}
-				<span class="grade" style:--tone={admiraltyColor(entity.admiralty)}>
+				<span
+					class="grade ml-auto rounded-full bg-[var(--tone)] px-[0.45rem] py-[0.08rem] text-xs font-extrabold text-[#04152b] tabular-nums"
+					style:--tone={admiraltyColor(entity.admiralty)}
+				>
 					{admiraltyCode(entity.admiralty)}
 				</span>
 			{/if}
 		</header>
 
-		<div class="group">
-			<label class="row">
+		<div
+			class="group grid gap-[0.4rem] border-t border-line pt-[0.65rem] [&>*]:min-w-0 first-of-type:border-t-0 first-of-type:pt-0"
+		>
+			<label class="row grid gap-[0.15rem] text-xs font-bold text-muted">
 				<span>{m.osintEntityLabel()}</span>
-				<input bind:value={label} />
+				<input
+					class="min-h-[2.1rem] min-w-0 rounded-[0.55rem] border border-line bg-page px-[0.45rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+					bind:value={label}
+				/>
 			</label>
-			<label class="row">
+			<label class="row grid gap-[0.15rem] text-xs font-bold text-muted">
 				<span>{m.osintEntityType()}</span>
-				<select value={entity.type} onchange={changeType}>
+				<select
+					class="min-h-[2.1rem] min-w-0 rounded-[0.55rem] border border-line bg-page px-[0.45rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+					value={entity.type}
+					onchange={changeType}
+				>
 					{#each ENTITY_TYPES as type}
 						<option value={type}>{entityTypeLabel(type)}</option>
 					{/each}
 				</select>
 			</label>
-			<label class="row">
+			<label class="row grid gap-[0.15rem] text-xs font-bold text-muted">
 				<span>{m.osintNotes()}</span>
-				<textarea bind:value={notes} rows="2" placeholder={m.osintNotesPlaceholder()}></textarea>
+				<textarea
+					class="min-h-[2.1rem] min-w-0 resize-y rounded-[0.55rem] border border-line bg-page px-[0.45rem] py-[0.4rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+					bind:value={notes}
+					rows="2"
+					placeholder={m.osintNotesPlaceholder()}></textarea>
 			</label>
 			{#each fields as field, index (index)}
-				<div class="field-row">
+				<div class="field-row flex gap-[0.3rem]">
 					<input
+						class="min-h-[2.1rem] min-w-0 max-w-[38%] flex-1 rounded-[0.55rem] border border-line bg-page px-[0.45rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 						bind:value={field.key}
 						placeholder={m.osintFieldName()}
 						aria-label={m.osintFieldName()}
 					/>
 					<input
+						class="min-h-[2.1rem] min-w-0 flex-1 rounded-[0.55rem] border border-line bg-page px-[0.45rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 						bind:value={field.value}
 						placeholder={m.osintFieldValue()}
 						aria-label={m.osintFieldValue()}
 					/>
 					<button
 						type="button"
-						class="mini"
+						class="mini grid size-[1.6rem] shrink-0 place-items-center rounded-[0.45rem] text-muted hover:bg-[color-mix(in_srgb,var(--osint-bad)_12%,transparent)] hover:text-[var(--osint-bad)]"
 						onclick={() => (fields = fields.filter((_, at) => at !== index))}
 						aria-label={m.osintRemoveField()}
 						title={m.osintRemoveField()}
@@ -201,16 +232,20 @@
 					</button>
 				</div>
 			{/each}
-			<div class="actions">
+			<div class="actions flex flex-wrap justify-between gap-[0.4rem]">
 				<button
 					type="button"
-					class="quiet"
+					class="quiet inline-flex min-h-[2.1rem] items-center gap-1 rounded-full border border-line px-[0.7rem] text-xs font-bold text-muted hover:border-accent hover:text-accent"
 					onclick={() => (fields = [...fields, { key: '', value: '' }])}
 				>
 					<IconPlus />
 					{m.osintAddField()}
 				</button>
-				<button type="button" class="primary" onclick={save}>{m.osintSave()}</button>
+				<button
+					type="button"
+					class="primary min-h-[2.1rem] rounded-full bg-accent px-[0.85rem] text-xs font-extrabold text-accent-ink disabled:opacity-45"
+					onclick={save}>{m.osintSave()}</button
+				>
 			</div>
 		</div>
 
@@ -222,13 +257,17 @@
 		</div>
 
 		{#if availableTransforms.length}
-			<div class="group">
-				<h3>{m.osintTransforms()}</h3>
-				<div class="chips">
+			<div
+				class="group grid gap-[0.4rem] border-t border-line pt-[0.65rem] [&>*]:min-w-0 first-of-type:border-t-0 first-of-type:pt-0"
+			>
+				<h3 class="m-0 mb-[0.4rem] text-xs font-extrabold uppercase tracking-[0.1em] text-muted">
+					{m.osintTransforms()}
+				</h3>
+				<div class="chips flex flex-wrap gap-[0.3rem]">
 					{#each availableTransforms as definition (definition.id)}
 						<button
 							type="button"
-							class="chip"
+							class="chip inline-flex min-h-[1.9rem] items-center gap-1 rounded-full border border-line px-[0.65rem] text-xs font-bold text-muted hover:border-accent hover:bg-accent-soft hover:text-accent"
 							onclick={() => run(definition)}
 							title={msg(definition.descriptionKey)}
 						>
@@ -249,11 +288,20 @@
 			</div>
 		{/if}
 
-		<div class="group">
-			<h3>{m.osintLookUp()}</h3>
-			<div class="chips">
+		<div
+			class="group grid gap-[0.4rem] border-t border-line pt-[0.65rem] [&>*]:min-w-0 first-of-type:border-t-0 first-of-type:pt-0"
+		>
+			<h3 class="m-0 mb-[0.4rem] text-xs font-extrabold uppercase tracking-[0.1em] text-muted">
+				{m.osintLookUp()}
+			</h3>
+			<div class="chips flex flex-wrap gap-[0.3rem]">
 				{#each links as link (link.label)}
-					<a class="chip" href={link.url} target="_blank" rel="noopener noreferrer">
+					<a
+						class="chip inline-flex min-h-[1.9rem] items-center gap-1 rounded-full border border-line px-[0.65rem] text-xs font-bold text-muted hover:border-accent hover:bg-accent-soft hover:text-accent"
+						href={link.url}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						{link.label}
 						<IconExternal />
 					</a>
@@ -261,13 +309,20 @@
 			</div>
 		</div>
 
-		<div class="group">
-			<h3>{m.osintRelations()} <span class="small">{relations.length}</span></h3>
-			<ul class="relations">
+		<div
+			class="group grid gap-[0.4rem] border-t border-line pt-[0.65rem] [&>*]:min-w-0 first-of-type:border-t-0 first-of-type:pt-0"
+		>
+			<h3 class="m-0 mb-[0.4rem] text-xs font-extrabold uppercase tracking-[0.1em] text-muted">
+				{m.osintRelations()}
+				<span class="small font-bold tracking-normal normal-case">{relations.length}</span>
+			</h3>
+			<ul class="relations grid gap-[0.3rem]">
 				{#each relationRows as { edge, other } (edge.id)}
-					<li>
+					<li
+						class="flex min-w-0 flex-wrap items-center gap-[0.35rem] border-l-[3px] border-line pl-2 text-xs"
+					>
 						<select
-							class="relation"
+							class="relation min-h-[2.1rem] min-w-0 flex-[0_1_9rem] rounded-[0.55rem] border border-[var(--tone)] bg-page px-[0.45rem] text-[0.78rem] font-extrabold text-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 							style:--tone={RELATION_COLORS[edge.relation]}
 							value={edge.relation}
 							aria-label={`${m.osintRelationType()}: ${other?.label ?? '?'}`}
@@ -280,14 +335,17 @@
 						</select>
 						<button
 							type="button"
-							class="other"
+							class="other min-w-24 flex-1 truncate text-left font-bold text-strong hover:text-accent"
 							onclick={() => (osint.selectedId = other?.id ?? null)}
 						>
 							{other?.label ?? '?'}
 						</button>
-						<label class="conf-field">
+						<label
+							class="conf-field flex items-center gap-[0.3rem] text-xs font-bold text-muted tabular-nums"
+						>
 							<input
 								type="range"
+								class="h-6 min-h-6 w-20 min-w-0 rounded-[0.55rem] border border-line bg-page p-0 text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 								min="0"
 								max="1"
 								step="0.05"
@@ -300,7 +358,7 @@
 						</label>
 						<button
 							type="button"
-							class="mini"
+							class="mini grid size-[1.6rem] shrink-0 place-items-center rounded-[0.45rem] text-muted hover:bg-[color-mix(in_srgb,var(--osint-bad)_12%,transparent)] hover:text-[var(--osint-bad)]"
 							onclick={() => osint.removeEdge(edge.id)}
 							aria-label={m.osintRemoveRelation()}
 							title={m.osintRemoveRelation()}
@@ -311,22 +369,33 @@
 				{/each}
 			</ul>
 			{#if others.length}
-				<div class="link-form" data-step="link">
-					<select bind:value={targetId} aria-label={m.osintLinkTarget()}>
+				<div class="link-form flex flex-wrap items-center gap-[0.3rem]" data-step="link">
+					<select
+						class="min-h-[2.1rem] min-w-24 flex-1 rounded-[0.55rem] border border-line bg-page px-[0.45rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+						bind:value={targetId}
+						aria-label={m.osintLinkTarget()}
+					>
 						<option value="">{m.osintLinkTarget()}</option>
 						{#each others as other (other.id)}
 							<option value={other.id}>{other.label}</option>
 						{/each}
 					</select>
-					<select bind:value={relation} aria-label={m.osintRelationType()}>
+					<select
+						class="min-h-[2.1rem] min-w-24 flex-1 rounded-[0.55rem] border border-line bg-page px-[0.45rem] text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+						bind:value={relation}
+						aria-label={m.osintRelationType()}
+					>
 						{#each RELATION_TYPES as type}
 							<option value={type}>{relationLabel(type)}</option>
 						{/each}
 					</select>
-					<label class="conf-field">
+					<label
+						class="conf-field flex items-center gap-[0.3rem] text-xs font-bold text-muted tabular-nums"
+					>
 						<span>{percent(confidence)}</span>
 						<input
 							type="range"
+							class="h-6 min-h-6 w-20 min-w-0 rounded-[0.55rem] border border-line bg-page p-0 text-[0.78rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 							min="0"
 							max="1"
 							step="0.05"
@@ -334,323 +403,47 @@
 							aria-label={m.osintConfidence()}
 						/>
 					</label>
-					<button type="button" class="primary" onclick={link} disabled={!targetId}
-						>{m.osintLink()}</button
+					<button
+						type="button"
+						class="primary min-h-[2.1rem] rounded-full bg-accent px-[0.85rem] text-xs font-extrabold text-accent-ink disabled:opacity-45"
+						onclick={link}
+						disabled={!targetId}>{m.osintLink()}</button
 					>
 				</div>
 			{/if}
 		</div>
 
-		<div class="group">
-			<h3>{m.osintProvenance()}</h3>
-			<ul class="provenance">
+		<div
+			class="group grid gap-[0.4rem] border-t border-line pt-[0.65rem] [&>*]:min-w-0 first-of-type:border-t-0 first-of-type:pt-0"
+		>
+			<h3 class="m-0 mb-[0.4rem] text-xs font-extrabold uppercase tracking-[0.1em] text-muted">
+				{m.osintProvenance()}
+			</h3>
+			<ul class="provenance grid gap-[0.3rem]">
 				{#each entity.provenance as entry, index (index)}
-					<li>
-						<span class="kind">{originLabel(entry.kind)}</span>
-						<span class="prov-label">{entry.label}</span>
-						{#if entry.detail}<span class="detail">{entry.detail}</span>{/if}
-						{#if entry.confidence !== undefined}<span class="conf">{percent(entry.confidence)}</span
+					<li class="flex min-w-0 flex-wrap items-center gap-[0.35rem] text-xs text-muted">
+						<span class="kind rounded-full bg-page-2 px-[0.35rem] py-[0.02rem] font-extrabold"
+							>{originLabel(entry.kind)}</span
+						>
+						<span class="prov-label font-bold text-strong">{entry.label}</span>
+						{#if entry.detail}<span class="detail truncate">{entry.detail}</span>{/if}
+						{#if entry.confidence !== undefined}<span class="conf shrink-0 text-muted tabular-nums"
+								>{percent(entry.confidence)}</span
 							>{/if}
-						<span class="at">{entry.at.slice(0, 16).replace('T', ' ')}</span>
+						<span class="at ml-auto tabular-nums opacity-70"
+							>{entry.at.slice(0, 16).replace('T', ' ')}</span
+						>
 					</li>
 				{/each}
 			</ul>
 		</div>
 
-		<button type="button" class="danger" onclick={remove}>
+		<button
+			type="button"
+			class="danger min-h-[2.1rem] rounded-full border border-[color-mix(in_srgb,var(--osint-bad)_45%,var(--line))] text-xs font-extrabold text-[var(--osint-bad)] hover:bg-[color-mix(in_srgb,var(--osint-bad)_10%,transparent)]"
+			onclick={remove}
+		>
 			{m.osintDeleteEntity()}
 		</button>
 	</section>
 {/if}
-
-<style>
-	.inspector {
-		grid-template-columns: minmax(0, 1fr);
-		display: grid;
-		gap: 0.75rem;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.8rem;
-		min-width: 0;
-	}
-	.inspector.empty {
-		color: var(--muted);
-		font-size: 0.8rem;
-	}
-	/* Grid and flex items default to min-width:auto, which lets a long option
-	   or input push the whole panel wider than the column. */
-	.inspector > *,
-	.group > * {
-		min-width: 0;
-	}
-	.inspector.empty p {
-		margin: 0;
-	}
-	header {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-		min-width: 0;
-	}
-	h2 {
-		margin: 0;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-		font-size: 0.95rem;
-		font-weight: 800;
-	}
-	h3 {
-		margin: 0 0 0.4rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 800;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-	}
-	.small {
-		font-weight: 700;
-		letter-spacing: 0;
-		text-transform: none;
-	}
-	.dot {
-		width: 0.6rem;
-		height: 0.6rem;
-		flex-shrink: 0;
-		border-radius: 999px;
-		background: var(--tone);
-	}
-	.grade {
-		margin-left: auto;
-		border-radius: 999px;
-		background: var(--tone);
-		padding: 0.08rem 0.45rem;
-		color: #04152b;
-		font-size: 0.75rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-	}
-	.group {
-		display: grid;
-		gap: 0.4rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.65rem;
-	}
-	.group:first-of-type {
-		border-top: 0;
-		padding-top: 0;
-	}
-	.row {
-		display: grid;
-		gap: 0.15rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	input,
-	select,
-	textarea {
-		border: 1px solid var(--line);
-		border-radius: 0.55rem;
-		background: var(--bg);
-		color: var(--ink);
-		min-height: 2.1rem;
-		padding: 0 0.45rem;
-		font-size: 0.78rem;
-		min-width: 0;
-	}
-	textarea {
-		padding: 0.4rem 0.45rem;
-		resize: vertical;
-	}
-	input:focus-visible,
-	select:focus-visible,
-	textarea:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.field-row {
-		display: flex;
-		gap: 0.3rem;
-	}
-	.field-row input {
-		flex: 1;
-	}
-	.field-row input:first-child {
-		max-width: 38%;
-	}
-	.actions {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.4rem;
-		flex-wrap: wrap;
-	}
-	.primary {
-		min-height: 2.1rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 0.85rem;
-		color: var(--accent-ink);
-		font-size: 0.75rem;
-		font-weight: 800;
-	}
-	.primary:disabled {
-		opacity: 0.45;
-	}
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.1rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.7rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.quiet:hover {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-	}
-	.chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 1.9rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.65rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.chip:hover {
-		color: var(--accent);
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.relations,
-	.provenance {
-		display: grid;
-		gap: 0.3rem;
-	}
-	.relations li,
-	.provenance li {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		min-width: 0;
-		font-size: 0.75rem;
-	}
-	.relations li {
-		flex-wrap: wrap;
-		border-left: 3px solid var(--line);
-		padding-left: 0.5rem;
-	}
-	.relation {
-		flex: 0 1 9rem;
-		border-color: var(--tone);
-		color: var(--strong);
-		font-weight: 800;
-	}
-	.other {
-		min-width: 6rem;
-		overflow: hidden;
-		flex: 1;
-		color: var(--strong);
-		font-weight: 700;
-		text-align: left;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.other:hover {
-		color: var(--accent);
-	}
-	.conf {
-		flex-shrink: 0;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.mini {
-		display: grid;
-		place-items: center;
-		width: 1.6rem;
-		height: 1.6rem;
-		flex-shrink: 0;
-		border-radius: 0.45rem;
-		color: var(--muted);
-	}
-	.mini:hover {
-		color: var(--osint-bad);
-		background: color-mix(in srgb, var(--osint-bad) 12%, transparent);
-	}
-	.link-form {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-		align-items: center;
-	}
-	.link-form select {
-		flex: 1;
-		min-width: 6rem;
-	}
-	.conf-field {
-		display: flex;
-		align-items: center;
-		gap: 0.3rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-	}
-	.conf-field input {
-		width: 5rem;
-		min-height: 1.5rem;
-		padding: 0;
-	}
-	.provenance li {
-		flex-wrap: wrap;
-		color: var(--muted);
-	}
-	.kind {
-		border-radius: 999px;
-		background: var(--bg-2);
-		padding: 0.02rem 0.35rem;
-		font-weight: 800;
-	}
-	.prov-label {
-		color: var(--strong);
-		font-weight: 700;
-	}
-	.detail {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.at {
-		margin-left: auto;
-		font-variant-numeric: tabular-nums;
-		opacity: 0.7;
-	}
-	.danger {
-		min-height: 2.1rem;
-		border: 1px solid color-mix(in srgb, var(--osint-bad) 45%, var(--line));
-		border-radius: 999px;
-		color: var(--osint-bad);
-		font-size: 0.75rem;
-		font-weight: 800;
-	}
-	.danger:hover {
-		background: color-mix(in srgb, var(--osint-bad) 10%, transparent);
-	}
-</style>

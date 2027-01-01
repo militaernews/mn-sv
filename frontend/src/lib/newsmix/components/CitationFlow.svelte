@@ -123,47 +123,70 @@
 	);
 </script>
 
-<section class="mn-panel nm-panel flow" aria-labelledby="nm-citations">
-	<div class="nm-panel-head">
-		<h2 id="nm-citations">{m.nmCitationsTitle()}</h2>
-		<a class="mn-pill is-small" href={network}>
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem] @container"
+	aria-labelledby="nm-citations"
+>
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem]">
+		<h2 id="nm-citations" class="text-[1.05rem] font-extrabold text-strong">
+			{m.nmCitationsTitle()}
+		</h2>
+		<a
+			class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
+			href={network}
+		>
 			<IconNetwork class="size-4" aria-hidden="true" />{m.nmFlowNetwork()}
 		</a>
 	</div>
-	<p class="nm-panel-note">{m.nmCitationsText()}</p>
+	<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">{m.nmCitationsText()}</p>
 
 	{#if totals.incoming + totals.outgoing > 0}
-		<div class="balance" aria-hidden="true">
+		<div
+			class="mt-[0.9rem] flex h-[0.7rem] gap-[2px] overflow-hidden rounded-full"
+			aria-hidden="true"
+		>
 			{#each sides as part (part.id)}
-				{#if part.sum}<span class={[part.id]} style:flex-grow={part.sum}></span>{/if}
+				{#if part.sum}<span
+						class={[
+							'min-w-[4px] basis-0',
+							part.id === 'in' ? 'bg-[var(--nm-in)]' : 'bg-[var(--nm-out)]'
+						]}
+						style:flex-grow={part.sum}
+					></span>{/if}
 			{/each}
 		</div>
-		<ul class="said">
-			<li>
-				<i class="in" aria-hidden="true"></i>
+		<ul class="mt-2 flex flex-wrap gap-x-5 gap-y-[0.15rem] text-[0.875rem]">
+			<li class="inline-flex items-center gap-[0.45rem]">
+				<i
+					class="h-[0.7rem] w-[0.7rem] flex-none rounded-[0.2rem] bg-[var(--nm-in)]"
+					aria-hidden="true"
+				></i>
 				{m.nmFlowIn({
 					count: full(totals.incoming, locale),
 					channels: full(totals.citingChannels, locale)
 				})}
 			</li>
-			<li>
-				<i class="out" aria-hidden="true"></i>
+			<li class="inline-flex items-center gap-[0.45rem]">
+				<i
+					class="h-[0.7rem] w-[0.7rem] flex-none rounded-[0.2rem] bg-[var(--nm-out)]"
+					aria-hidden="true"
+				></i>
 				{m.nmFlowOut({
 					count: full(totals.outgoing, locale),
 					channels: full(totals.citedChannels, locale)
 				})}
 			</li>
 			{#if totals.mutual}
-				<li>
+				<li class="inline-flex items-center gap-[0.45rem]">
 					<IconBoth class="size-3.5" aria-hidden="true" />
 					{m.nmFlowMutual({ count: full(totals.mutual, locale) })}
 				</li>
 			{/if}
 		</ul>
-		{#if main}<p class="main">{m.nmFlowMain(main)}</p>{/if}
+		{#if main}<p class="mt-2 text-[0.875rem] font-bold text-strong">{m.nmFlowMain(main)}</p>{/if}
 	{/if}
 
-	<div class="switch-side">
+	<div class="mt-[0.8rem] @min-[44rem]:hidden">
 		<FilterChips
 			label={m.nmCitationsTitle()}
 			options={sides.map(({ id, title, channels }) => ({ id, label: title, count: channels }))}
@@ -172,11 +195,25 @@
 		/>
 	</div>
 
-	<div class="map" bind:this={map}>
-		<svg aria-hidden="true">
+	<div
+		class="relative mt-[0.7rem] @min-[44rem]:mt-[1.1rem] @min-[44rem]:grid @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(9rem,13rem)_minmax(0,1fr)] @min-[44rem]:items-center"
+		bind:this={map}
+	>
+		<svg
+			class="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible @min-[44rem]:block"
+			aria-hidden="true"
+		>
 			{#each wires as wire (wire.id)}
 				<path
-					class={[wire.side, hot && (hot === wire.id ? 'is-hot' : 'is-cold')]}
+					class={[
+						'fill-none [stroke-linecap:round] [stroke-dasharray:9_8] transition-[stroke-opacity] duration-150 ease-[ease] motion-reduce:transition-none',
+						wire.side === 'in' ? '[stroke:var(--nm-in)]' : '[stroke:var(--nm-out)]',
+						hot === wire.id
+							? '[stroke-opacity:1] motion-safe:animate-[nm-flow-travel_0.6s_linear_infinite]'
+							: hot
+								? '[stroke-opacity:0.12] motion-safe:animate-[nm-flow-travel_0.8s_linear_8]'
+								: '[stroke-opacity:0.5] motion-safe:animate-[nm-flow-travel_0.8s_linear_8]'
+					]}
 					d={wire.d}
 					stroke-width={thick(wire.count)}
 				/>
@@ -184,10 +221,17 @@
 		</svg>
 		{#each sides as part (part.id)}
 			{const Icon = $derived(part.icon)}
-			<div class={['side', part.id, open !== part.id && 'is-other']}>
-				<h3><Icon class="size-4" aria-hidden="true" />{part.title}</h3>
+			<div class={['relative min-w-0', open !== part.id && 'hidden @min-[44rem]:block']}>
+				<h3
+					class="mb-[0.4rem] hidden items-center gap-[0.4rem] text-[0.85rem] font-bold text-muted @min-[44rem]:flex"
+				>
+					<Icon
+						class={['size-4', part.id === 'in' ? 'text-[var(--nm-in)]' : 'text-[var(--nm-out)]']}
+						aria-hidden="true"
+					/>{part.title}
+				</h3>
 				{#if part.links.length}
-					<ol>
+					<ol class="grid gap-[0.3rem]">
 						{#each part.links as link (link.channelId)}
 							{const id = $derived(`${part.id}-${link.channelId}`)}
 							<li>
@@ -195,7 +239,10 @@
 									href="/newsmix/channel/{link.channelId}"
 									data-wire={id}
 									data-count={link.citations}
-									class={[hot && hot !== id && 'is-cold']}
+									class={[
+										'relative flex min-h-[2.75rem] items-center gap-[0.6rem] overflow-hidden rounded-[0.8rem] border border-line bg-card pr-[0.8rem] pl-[0.55rem] text-[0.9rem] text-muted transition-[opacity,border-color] duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none',
+										hot && hot !== id && 'opacity-45'
+									]}
 									onpointerenter={() => (hot = id)}
 									onpointerleave={() => (hot = null)}
 									onfocus={() => (hot = id)}
@@ -207,29 +254,48 @@
 										avatarUrl={link.avatar}
 										size="xs"
 									/>
-									<span class="name">{link.name}</span>
+									<span
+										class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-strong"
+										>{link.name}</span
+									>
 									{#if link.mutual}
 										<IconBoth class="size-3.5 shrink-0" aria-hidden="true" />
 										<span class="sr-only">{m.nmFlowEach()}</span>
 									{/if}
-									<b>{full(link.citations, locale)}</b>
-									<i style:width="{(link.citations / most) * 100}%" aria-hidden="true"></i>
+									<b class="tabular-nums text-strong">{full(link.citations, locale)}</b>
+									<i
+										class={[
+											'absolute bottom-0 left-0 h-[0.18rem]',
+											part.id === 'out' ? 'bg-[var(--nm-out)]' : 'bg-[var(--nm-in)]'
+										]}
+										style:width="{(link.citations / most) * 100}%"
+										aria-hidden="true"
+									></i>
 								</a>
 							</li>
 						{/each}
 					</ol>
 					{#if part.channels > part.links.length}
-						<a class="more" href={network}>
+						<a
+							class="inline-flex min-h-[2.75rem] items-center text-[0.875rem] font-bold text-accent"
+							href={network}
+						>
 							{m.nmFlowMore({ count: full(part.channels - part.links.length, locale) })}
 						</a>
 					{/if}
 				{:else}
-					<p class="none">{part.empty}</p>
+					<p
+						class="rounded-[0.8rem] border border-dashed border-line bg-card p-4 text-[0.875rem] text-muted"
+					>
+						{part.empty}
+					</p>
 				{/if}
 			</div>
 			{#if part.id === 'in'}
-				<div class="hub">
-					<span data-hub>
+				<div
+					class="relative hidden @min-[44rem]:grid @min-[44rem]:justify-items-center @min-[44rem]:gap-[0.4rem] @min-[44rem]:text-center"
+				>
+					<span class="rounded-full shadow-[0_0_0_5px_var(--card)]" data-hub>
 						<ChannelAvatar
 							{name}
 							username={channel.username}
@@ -237,7 +303,10 @@
 							size="lg"
 						/>
 					</span>
-					<b>{name}</b>
+					<b
+						class="max-w-36 rounded-[0.5rem] bg-card px-[0.3rem] text-[0.875rem] leading-[1.25] [overflow-wrap:anywhere] text-strong"
+						>{name}</b
+					>
 				</div>
 			{/if}
 		{/each}
@@ -245,235 +314,7 @@
 </section>
 
 <style>
-	.flow {
-		container-type: inline-size;
-	}
-	.balance {
-		display: flex;
-		height: 0.7rem;
-		gap: 2px;
-		margin-top: 0.9rem;
-		overflow: hidden;
-		border-radius: 999px;
-	}
-	.balance span {
-		min-width: 4px;
-		flex-basis: 0;
-	}
-	.balance .in,
-	.said .in {
-		background: var(--nm-in);
-	}
-	.balance .out,
-	.said .out {
-		background: var(--nm-out);
-	}
-	.said {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.15rem 1.25rem;
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-	}
-	.said li {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-	.said i {
-		width: 0.7rem;
-		height: 0.7rem;
-		flex: none;
-		border-radius: 0.2rem;
-	}
-	.main {
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.switch-side {
-		margin-top: 0.8rem;
-	}
-	.map {
-		position: relative;
-		margin-top: 0.7rem;
-	}
-	.map > svg {
-		position: absolute;
-		inset: 0;
-		display: none;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-		pointer-events: none;
-	}
-	path {
-		fill: none;
-		stroke: var(--nm-in);
-		stroke-linecap: round;
-		stroke-dasharray: 9 8;
-		stroke-opacity: 0.5;
-		transition: stroke-opacity 150ms ease;
-	}
-	path.out {
-		stroke: var(--nm-out);
-	}
-	path.is-hot {
-		stroke-opacity: 1;
-	}
-	path.is-cold {
-		stroke-opacity: 0.12;
-	}
-	.side {
-		position: relative;
-		min-width: 0;
-	}
-	.side.is-other,
-	.side h3,
-	.hub {
-		display: none;
-	}
-	h3 {
-		align-items: center;
-		gap: 0.4rem;
-		margin-bottom: 0.4rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.in h3 :global(svg) {
-		color: var(--nm-in);
-	}
-	.out h3 :global(svg) {
-		color: var(--nm-out);
-	}
-	ol {
-		display: grid;
-		gap: 0.3rem;
-	}
-	.side ol a {
-		position: relative;
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.6rem;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--card);
-		padding-inline: 0.55rem 0.8rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-		transition:
-			opacity 150ms ease,
-			border-color 150ms ease;
-	}
-	.side ol a:hover {
-		border-color: var(--accent);
-	}
-	.side ol a.is-cold {
-		opacity: 0.45;
-	}
-	.name {
-		min-width: 0;
-		flex: 1;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.side b {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.side ol i {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		height: 0.18rem;
-		background: var(--nm-in);
-	}
-	.side.out ol i {
-		background: var(--nm-out);
-	}
-	.more {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.none {
-		border: 1px dashed var(--line);
-		border-radius: 0.8rem;
-		background: var(--card);
-		padding: 1rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	@container (width >= 44rem) {
-		.switch-side {
-			display: none;
-		}
-		.map {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) minmax(9rem, 13rem) minmax(0, 1fr);
-			align-items: center;
-			margin-top: 1.1rem;
-		}
-		.map > svg,
-		.side.is-other {
-			display: block;
-		}
-		.side h3 {
-			display: flex;
-		}
-		.hub {
-			position: relative;
-			display: grid;
-			justify-items: center;
-			gap: 0.4rem;
-			text-align: center;
-		}
-		.hub > span {
-			border-radius: 999px;
-			box-shadow: 0 0 0 5px var(--card);
-		}
-		.hub b {
-			max-width: 9rem;
-			border-radius: 0.5rem;
-			background: var(--card);
-			padding-inline: 0.3rem;
-			overflow-wrap: anywhere;
-			font-size: 0.875rem;
-			line-height: 1.25;
-			color: var(--strong);
-		}
-	}
-	/* The dashes travel for a while, then the picture rests. A look at one wire wakes it. */
-	@media (prefers-reduced-motion: no-preference) {
-		path {
-			animation: travel 0.8s linear 8;
-		}
-		path.is-hot {
-			animation: hurry 0.6s linear infinite;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		path,
-		.side ol a {
-			transition: none;
-		}
-	}
-	@keyframes travel {
-		from {
-			stroke-dashoffset: 17;
-		}
-	}
-	@keyframes hurry {
+	@keyframes -global-nm-flow-travel {
 		from {
 			stroke-dashoffset: 17;
 		}

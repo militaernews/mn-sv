@@ -139,9 +139,13 @@
 	}
 </script>
 
-<svg class="frame" aria-hidden="true" data-watermark={brand.asset}>
+<svg
+	class="frame pointer-events-none absolute inset-0 size-full overflow-hidden select-none"
+	aria-hidden="true"
+	data-watermark={brand.asset}
+>
 	<path
-		class="outside"
+		class="outside fill-[rgb(4_12_26/0.62)]"
 		fill-rule="evenodd"
 		d="M0 0H{stage.size.w}V{stage.size.h}H0ZM{crop.x} {crop.y}V{crop.y + crop.h}H{crop.x +
 			crop.w}V{crop.y}Z"
@@ -161,25 +165,11 @@
 			{/each}
 		{/if}
 	</g>
-	<rect x={crop.x} y={crop.y} width={crop.w} height={crop.h} />
+	<rect
+		class="fill-none stroke-white [stroke-width:1.5]"
+		x={crop.x}
+		y={crop.y}
+		width={crop.w}
+		height={crop.h}
+	/>
 </svg>
-
-<style>
-	.frame {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		overflow: hidden;
-		pointer-events: none;
-		user-select: none;
-	}
-	.outside {
-		fill: rgb(4 12 26 / 0.62);
-	}
-	rect {
-		fill: none;
-		stroke: #ffffff;
-		stroke-width: 1.5;
-	}
-</style>

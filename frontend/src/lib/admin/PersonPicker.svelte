@@ -93,14 +93,14 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions (the arrow keys move between field and list) -->
-<div class="picker" {onkeydown}>
-	<label class="admin-field">
-		<span>{label}</span>
+<div {onkeydown}>
+	<label class="block text-[0.8125rem]">
+		<span class="mb-1 block font-bold text-strong">{label}</span>
 		<input
 			bind:this={field}
 			bind:value
 			{name}
-			class="admin-input"
+			class="w-full min-h-11 rounded-xl border border-line bg-page-2 px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 			type="text"
 			inputmode={telegram ? undefined : 'email'}
 			autocomplete="off"
@@ -117,78 +117,48 @@
 	</label>
 
 	{#if found.length}
-		<div class="found" bind:this={list} role="group" aria-label={m.adminAccessKnown()}>
+		<div
+			class="mt-1.5 grid grid-cols-[minmax(0,1fr)] gap-1 rounded-[0.875rem] border border-line bg-card p-1"
+			bind:this={list}
+			role="group"
+			aria-label={m.adminAccessKnown()}
+		>
 			{#each found.slice(0, SHOWN) as person (person.uid)}
-				<button type="button" onclick={() => pick(person)}>
+				<button
+					type="button"
+					class="flex min-h-12 items-center gap-2.5 rounded-[0.65rem] px-2 py-[0.35rem] text-left transition-colors duration-150 ease-[ease] hover:bg-accent-soft focus-visible:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+					onclick={() => pick(person)}
+				>
 					<PersonMark name={personName(person)} role={person.role} />
 					<span class="min-w-0 flex-1">
-						<strong><Marked text={personName(person)} query={value} /></strong>
-						<span class="contact"><Marked text={contactOf(person)} query={value} /></span>
+						<strong
+							class="block overflow-hidden text-ellipsis whitespace-nowrap text-sm text-strong"
+							><Marked text={personName(person)} query={value} /></strong
+						>
+						<span class="block overflow-hidden text-ellipsis whitespace-nowrap text-xs text-muted"
+							><Marked text={contactOf(person)} query={value} /></span
+						>
 					</span>
-					<span class="admin-pill" data-tone={roleTone(person.role)}>{roleLabel(person.role)}</span>
+					<span
+						class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+						data-tone={roleTone(person.role)}>{roleLabel(person.role)}</span
+					>
 				</button>
 			{/each}
 		</div>
 	{/if}
-	<p id="{own}-hint" class={['hint', left && problem && !found.length && 'is-problem']}>{help}</p>
+	<p
+		id="{own}-hint"
+		class={[
+			'mt-1.5 text-[0.8125rem] empty:hidden',
+			left && problem && !found.length
+				? 'text-[color-mix(in_oklab,var(--color-error)_70%,var(--strong))]'
+				: 'text-muted'
+		]}
+	>
+		{help}
+	</p>
 	<span class="sr-only" role="status">
 		{found.length ? `${m.adminAccessKnown()}: ${found.length}` : ''}
 	</span>
 </div>
-
-<style>
-	.found {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.25rem;
-		margin-top: 0.375rem;
-		border: 1px solid var(--line);
-		border-radius: 0.875rem;
-		background: var(--card);
-		padding: 0.25rem;
-	}
-	.found button {
-		display: flex;
-		min-height: 3rem;
-		align-items: center;
-		gap: 0.625rem;
-		border-radius: 0.65rem;
-		padding: 0.35rem 0.5rem;
-		text-align: left;
-		transition: background-color 150ms ease;
-	}
-	.found button:hover,
-	.found button:focus-visible {
-		background: var(--accent-soft);
-	}
-	.found button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.found strong,
-	.contact {
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.found strong {
-		font-size: 0.875rem;
-		color: var(--strong);
-	}
-	.contact {
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.hint:empty {
-		display: none;
-	}
-	.hint {
-		margin-top: 0.375rem;
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	.is-problem {
-		color: color-mix(in oklab, var(--color-error) 70%, var(--strong));
-	}
-</style>

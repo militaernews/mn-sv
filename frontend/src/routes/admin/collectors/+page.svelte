@@ -112,7 +112,7 @@
 	<SectionProblem error={data.overview.error} name={m.adminCollectorsAccounts()} />
 {:else}
 	{const { runs, tables, unassigned } = $derived(data.overview.data)}
-	<div class="admin-figures">
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(min(8.25rem,100%),1fr))] gap-3">
 		<Stat
 			label={m.adminCollectorsHealthy()}
 			value={m.toolsCount({ count: reporting.length, total: accounts.length })}
@@ -141,16 +141,20 @@
 	<section class="mt-6" aria-labelledby="accounts">
 		<h2
 			id="accounts"
-			class="admin-anchor flex items-center gap-2 text-base font-extrabold text-[var(--strong)]"
+			class="scroll-mt-[calc(var(--site-header)_+_1.25rem)] flex items-center gap-2 text-base font-extrabold text-strong"
 		>
-			<IconRadar class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+			<IconRadar class="size-5 shrink-0 text-accent" aria-hidden="true" />
 			{m.adminCollectorsAccounts()}
 		</h2>
 		{#if !tables.status}
-			<p class="admin-empty mt-3">{m.adminCollectorsNoStatus()}</p>
+			<p class="mt-3 rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+				{m.adminCollectorsNoStatus()}
+			</p>
 		{/if}
 		{#if accounts.length === 0}
-			<p class="admin-empty mt-3">{m.adminCollectorsNoAccounts()}</p>
+			<p class="mt-3 rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+				{m.adminCollectorsNoAccounts()}
+			</p>
 		{:else}
 			<ul class="mt-3 grid gap-4 md:grid-cols-2">
 				{#each byNeed(accounts, today) as one (one.apiId)}
@@ -212,13 +216,17 @@
 				<SectionProblem error={data.sources.error} />
 			{:else}
 				{const list = $derived(data.sources.data)}
-				<p class="mb-2 text-xs text-[var(--muted)]" aria-live="polite">
+				<p class="mb-2 text-xs text-muted" aria-live="polite">
 					{loading ? m.geoSearching() : m.adminCollectorsCount({ count: full(list.total, locale) })}
 				</p>
 				{#if list.sources.length === 0}
-					<div class="admin-empty">
+					<div class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
 						<p>{m.adminCollectorsNoSources()}</p>
-						<button type="button" class="mn-button mt-3" onclick={reset}>
+						<button
+							type="button"
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+							onclick={reset}
+						>
 							{m.nmFilterReset()}
 						</button>
 					</div>
@@ -234,18 +242,29 @@
 				{/if}
 
 				{#if pages > 1}
-					<nav class="pages" aria-label={m.adminCollectorsSources()}>
+					<nav
+						class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
+						aria-label={m.adminCollectorsSources()}
+					>
 						{#if list.page > 0}
-							<a class="mn-button" rel="prev" href={sourcesHref(asked, list.page - 1)}>
+							<a
+								class="btn h-auto min-h-11 justify-self-start rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+								rel="prev"
+								href={sourcesHref(asked, list.page - 1)}
+							>
 								<IconChevronLeft class="size-4" aria-hidden="true" />
 								{m.adminCollectorsPrevious()}
 							</a>
 						{/if}
-						<span class="text-xs text-[var(--muted)] tabular-nums">
+						<span class="col-start-2 text-xs text-muted tabular-nums">
 							{m.adminCollectorsPage({ page: list.page + 1, pages })}
 						</span>
 						{#if list.page + 1 < pages}
-							<a class="mn-button" rel="next" href={sourcesHref(asked, list.page + 1)}>
+							<a
+								class="btn h-auto min-h-11 col-start-3 justify-self-end rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+								rel="next"
+								href={sourcesHref(asked, list.page + 1)}
+							>
 								{m.adminCollectorsNext()}
 								<IconChevronRight class="size-4" aria-hidden="true" />
 							</a>
@@ -256,23 +275,3 @@
 		</div>
 	{/snippet}
 </AdminCard>
-
-<style>
-	.pages {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 0.75rem;
-	}
-	.pages span {
-		grid-column: 2;
-	}
-	.pages [rel='next'] {
-		grid-column: 3;
-		justify-self: end;
-	}
-	.pages [rel='prev'] {
-		justify-self: start;
-	}
-</style>

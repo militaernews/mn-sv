@@ -101,12 +101,17 @@
 		value > 1_000_000 ? `${(value / 1_000_000).toFixed(1)} MB` : `${Math.round(value / 1000)} kB`;
 </script>
 
-<section class="capture" aria-labelledby="osint-capture-title">
-	<h2 id="osint-capture-title">{m.osintCapture()}</h2>
-	<p class="hint">{m.osintCaptureHint()}</p>
+<section
+	class="capture grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-[0.6rem] rounded-2xl border border-line bg-card p-[0.8rem]"
+	aria-labelledby="osint-capture-title"
+>
+	<h2 id="osint-capture-title" class="m-0 text-[0.95rem] font-extrabold text-strong">
+		{m.osintCapture()}
+	</h2>
+	<p class="hint m-0 text-xs leading-[1.4] text-muted">{m.osintCaptureHint()}</p>
 
 	<form
-		class="url"
+		class="url flex gap-[0.3rem]"
 		onsubmit={(event) => {
 			event.preventDefault();
 			void capture();
@@ -114,46 +119,73 @@
 	>
 		<input
 			type="url"
+			class="min-h-[2.2rem] min-w-0 flex-1 rounded-[0.55rem] border border-line bg-page px-[0.55rem] text-[0.8rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 			bind:value={url}
 			placeholder="https://example.org/page"
 			aria-label={m.osintCaptureUrl()}
 		/>
-		<button type="submit" disabled={busy || !url.trim()}>
+		<button
+			type="submit"
+			class="inline-flex min-h-[2.2rem] items-center gap-1 rounded-full bg-accent px-[0.8rem] text-xs font-extrabold text-accent-ink disabled:opacity-45"
+			disabled={busy || !url.trim()}
+		>
 			<IconGlobe />
 			{busy ? m.osintCaptureBusy() : m.osintCaptureGo()}
 		</button>
 	</form>
 
 	{#if error}
-		<div class="error" role="alert">
-			<p>{errorText(error)}</p>
+		<div
+			class="error grid gap-[0.3rem] rounded-[0.7rem] border border-[color-mix(in_srgb,var(--osint-bad)_40%,var(--line))] bg-[color-mix(in_srgb,var(--osint-bad)_8%,transparent)] px-[0.6rem] py-2 text-xs font-semibold text-[var(--osint-bad)]"
+			role="alert"
+		>
+			<p class="m-0">{errorText(error)}</p>
 			{#if needsPass}
-				<a href="/pricing">{m.osintCapturePass()}</a>
+				<a class="font-extrabold underline" href="/pricing">{m.osintCapturePass()}</a>
 			{/if}
 		</div>
 	{/if}
 
 	{#if page}
-		<div class="result-head">
+		<div class="result-head grid gap-[0.3rem] border-t border-line pt-[0.55rem]">
 			<div>
-				<h3>{page.title || page.finalUrl}</h3>
-				<a href={page.finalUrl} target="_blank" rel="noopener noreferrer">{page.finalUrl}</a>
+				<h3 class="m-0 text-[0.85rem] font-extrabold text-strong [overflow-wrap:anywhere]">
+					{page.title || page.finalUrl}
+				</h3>
+				<a
+					class="text-xs text-accent [overflow-wrap:anywhere]"
+					href={page.finalUrl}
+					target="_blank"
+					rel="noopener noreferrer">{page.finalUrl}</a
+				>
 			</div>
-			<div class="chips">
-				<span>HTTP {page.status}</span>
-				<span>{bytes(page.bytes)}</span>
-				<span>{page.elapsedMs} ms</span>
-				{#if page.truncated}<span class="warn">{m.osintCaptureTruncated()}</span>{/if}
+			<div class="chips flex flex-wrap gap-1 text-xs font-bold text-muted">
+				<span class="rounded-full border border-line px-[0.4rem] py-[0.02rem]"
+					>HTTP {page.status}</span
+				>
+				<span class="rounded-full border border-line px-[0.4rem] py-[0.02rem]"
+					>{bytes(page.bytes)}</span
+				>
+				<span class="rounded-full border border-line px-[0.4rem] py-[0.02rem]"
+					>{page.elapsedMs} ms</span
+				>
+				{#if page.truncated}<span
+						class="warn rounded-full border border-[var(--color-warning)] px-[0.4rem] py-[0.02rem] text-[var(--color-warning)]"
+						>{m.osintCaptureTruncated()}</span
+					>{/if}
 			</div>
 		</div>
 
-		<div class="tabs" role="tablist" aria-label={m.osintCaptureTabs()}>
+		<div class="tabs flex flex-wrap gap-[0.2rem]" role="tablist" aria-label={m.osintCaptureTabs()}>
 			{#each tabs as name}
 				<button
 					type="button"
 					role="tab"
 					aria-selected={tab === name}
-					class={['tab', tab === name && 'active']}
+					class={[
+						'capture-tab min-h-[1.9rem] rounded-[0.55rem] px-[0.55rem] text-xs font-bold',
+						tab === name ? 'active bg-accent-soft text-accent' : 'text-muted hover:text-strong'
+					]}
 					onclick={() => (tab = name)}
 				>
 					{tabLabel(name)}
@@ -162,261 +194,77 @@
 		</div>
 
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -- long capture text scrolls here -->
-		<div class="view" tabindex="0" role="region" aria-label={tabLabel(tab)}>
+		<div
+			class="view max-h-96 overflow-auto overscroll-contain rounded-[0.6rem] border border-line bg-page-2 p-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+			tabindex="0"
+			role="region"
+			aria-label={tabLabel(tab)}
+		>
 			{#if tab === 'text'}
-				<pre class="text">{page.text.join('\n') || m.osintCaptureEmpty()}</pre>
+				<pre
+					class="text m-0 text-xs leading-[1.45] whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{page.text.join(
+						'\n'
+					) || m.osintCaptureEmpty()}</pre>
 			{:else if tab === 'meta'}
 				{#if Object.keys(page.meta).length}
-					<dl>
+					<dl class="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-[0.2rem] text-xs">
 						{#each Object.entries(page.meta) as [key, value]}
-							<dt>{key}</dt>
-							<dd>{value}</dd>
+							<dt class="font-extrabold text-muted">{key}</dt>
+							<dd class="m-0 [overflow-wrap:anywhere]">{value}</dd>
 						{/each}
 					</dl>
 				{:else}
-					<p class="none">{m.osintCaptureEmpty()}</p>
+					<p class="none m-0 text-xs text-muted">{m.osintCaptureEmpty()}</p>
 				{/if}
 			{:else if tab === 'links'}
-				<ul class="urls">
+				<ul class="urls grid gap-[0.2rem] text-xs">
 					{#each page.links as link}
-						<li><a href={link} target="_blank" rel="noopener noreferrer">{link}</a></li>
+						<li>
+							<a
+								class="text-accent [overflow-wrap:anywhere]"
+								href={link}
+								target="_blank"
+								rel="noopener noreferrer">{link}</a
+							>
+						</li>
 					{:else}
-						<li class="none">{m.osintCaptureEmpty()}</li>
+						<li class="none m-0 text-xs text-muted">{m.osintCaptureEmpty()}</li>
 					{/each}
 				</ul>
 			{:else if tab === 'images'}
-				<ul class="urls">
+				<ul class="urls grid gap-[0.2rem] text-xs">
 					{#each page.images as image}
-						<li><a href={image} target="_blank" rel="noopener noreferrer">{image}</a></li>
+						<li>
+							<a
+								class="text-accent [overflow-wrap:anywhere]"
+								href={image}
+								target="_blank"
+								rel="noopener noreferrer">{image}</a
+							>
+						</li>
 					{:else}
-						<li class="none">{m.osintCaptureEmpty()}</li>
+						<li class="none m-0 text-xs text-muted">{m.osintCaptureEmpty()}</li>
 					{/each}
 				</ul>
 			{:else}
-				<pre class="text">{page.html}</pre>
+				<pre
+					class="text m-0 text-xs leading-[1.45] whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{page.html}</pre>
 			{/if}
 		</div>
 
 		<AdmiraltyPicker value={grade} onchange={(value) => (grade = value)} />
-		<div class="actions">
-			<button type="button" class="primary" onclick={seal}
-				><IconSeal /> {m.osintCaptureSeal()}</button
+		<div class="actions flex flex-wrap gap-[0.35rem]">
+			<button
+				type="button"
+				class="primary inline-flex min-h-[2.1rem] items-center gap-1 rounded-full bg-accent px-[0.8rem] text-xs font-extrabold text-accent-ink"
+				onclick={seal}><IconSeal /> {m.osintCaptureSeal()}</button
 			>
-			<button type="button" class="quiet" onclick={mine}
-				><IconSparkles /> {m.osintCaptureMine()}</button
+			<button
+				type="button"
+				class="quiet inline-flex min-h-[2.1rem] items-center gap-1 rounded-full border border-line px-[0.8rem] text-xs font-extrabold text-muted hover:border-accent hover:text-accent"
+				onclick={mine}><IconSparkles /> {m.osintCaptureMine()}</button
 			>
 		</div>
 		<FindingList {findings} onadd={addFinding} onaddAll={addAll} empty="" />
 	{/if}
 </section>
-
-<style>
-	.capture {
-		grid-template-columns: minmax(0, 1fr);
-		display: grid;
-		gap: 0.6rem;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.8rem;
-		min-width: 0;
-	}
-	h2 {
-		margin: 0;
-		color: var(--strong);
-		font-size: 0.95rem;
-		font-weight: 800;
-	}
-	h3 {
-		margin: 0;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-		font-size: 0.85rem;
-		font-weight: 800;
-	}
-	.hint {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.75rem;
-		line-height: 1.4;
-	}
-	.url {
-		display: flex;
-		gap: 0.3rem;
-	}
-	.url input {
-		flex: 1;
-		min-width: 0;
-		min-height: 2.2rem;
-		border: 1px solid var(--line);
-		border-radius: 0.55rem;
-		background: var(--bg);
-		padding: 0 0.55rem;
-		color: var(--ink);
-		font-size: 0.8rem;
-	}
-	.url input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.url button {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.2rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 0.8rem;
-		color: var(--accent-ink);
-		font-size: 0.75rem;
-		font-weight: 800;
-	}
-	.url button:disabled {
-		opacity: 0.45;
-	}
-	.error {
-		display: grid;
-		gap: 0.3rem;
-		border: 1px solid color-mix(in srgb, var(--osint-bad) 40%, var(--line));
-		border-radius: 0.7rem;
-		background: color-mix(in srgb, var(--osint-bad) 8%, transparent);
-		padding: 0.5rem 0.6rem;
-		color: var(--osint-bad);
-		font-size: 0.75rem;
-		font-weight: 600;
-	}
-	.error p {
-		margin: 0;
-	}
-	.error a {
-		font-weight: 800;
-		text-decoration: underline;
-	}
-	.result-head {
-		display: grid;
-		gap: 0.3rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.55rem;
-	}
-	.result-head a {
-		overflow-wrap: anywhere;
-		color: var(--accent);
-		font-size: 0.75rem;
-	}
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.chips span {
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.02rem 0.4rem;
-	}
-	.chips .warn {
-		border-color: var(--color-warning);
-		color: var(--color-warning);
-	}
-	.tabs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.2rem;
-	}
-	.tabs button {
-		min-height: 1.9rem;
-		border-radius: 0.55rem;
-		padding: 0 0.55rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.tabs button:hover {
-		color: var(--strong);
-	}
-	.tabs button.active {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.view {
-		max-height: 24rem;
-		overflow: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--line);
-		border-radius: 0.6rem;
-		background: var(--bg-2);
-		padding: 0.5rem;
-	}
-	.view:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	pre.text {
-		margin: 0;
-		color: var(--ink);
-		font-size: 0.75rem;
-		line-height: 1.45;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-	}
-	dl {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: 0.2rem 0.5rem;
-		margin: 0;
-		font-size: 0.75rem;
-	}
-	dt {
-		color: var(--muted);
-		font-weight: 800;
-	}
-	dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	.urls {
-		display: grid;
-		gap: 0.2rem;
-		font-size: 0.75rem;
-	}
-	.urls a {
-		overflow-wrap: anywhere;
-		color: var(--accent);
-	}
-	.none {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.75rem;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-	.primary,
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.1rem;
-		border-radius: 999px;
-		padding: 0 0.8rem;
-		font-size: 0.75rem;
-		font-weight: 800;
-	}
-	.primary {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.quiet {
-		border: 1px solid var(--line);
-		color: var(--muted);
-	}
-	.quiet:hover {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-</style>

@@ -45,19 +45,16 @@
 		{#each [['title', 'strong'], ['text', 'span'], ['cta', 'span']] as const as [part, tag] (part)}
 			{const field = $derived(part === 'text' ? 'body' : part)}
 			{const written = $derived(text?.[field]?.trim())}
-			<svelte:element this={tag} class={[`litfass-ad__${part}`, !written && 'is-sample']}>
+			<svelte:element
+				this={tag}
+				class={[
+					`litfass-ad__${part}`,
+					part !== 'cta' && '[overflow-wrap:anywhere]',
+					!written && 'is-sample opacity-[0.55]'
+				]}
+			>
 				{written || (sample?.[field] ?? '…')}
 			</svelte:element>
 		{/each}
 	</div>
 </div>
-
-<style>
-	.is-sample {
-		opacity: 0.55;
-	}
-	.litfass-ad__title,
-	.litfass-ad__text {
-		overflow-wrap: anywhere;
-	}
-</style>

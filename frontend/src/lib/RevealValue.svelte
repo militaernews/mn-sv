@@ -24,12 +24,18 @@
 <!-- Blurred until tapped, so the address is not exposed on a shared or recorded screen. -->
 <button
 	type="button"
-	class="reveal"
+	class="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-[0.6rem] px-[0.6rem] py-1 text-left font-bold text-strong transition-[background-color] duration-[120ms] hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
 	aria-pressed={shown}
 	aria-label="{shown ? hideLabel : showLabel}: {label}"
 	onclick={() => (shown = !shown)}
 >
-	<span class="value" class:hidden-value={!shown} aria-hidden={!shown}>{value}</span>
+	<span
+		class={[
+			'min-w-0 [overflow-wrap:anywhere] transition-[filter] duration-[160ms] motion-reduce:transition-none',
+			!shown && 'blur-[6px] select-none'
+		]}
+		aria-hidden={!shown}>{value}</span
+	>
 	{#if !shown}<span class="sr-only">{hiddenLabel}</span>{/if}
 	{#if shown}
 		<IconEyeOff class="size-4 shrink-0" aria-hidden="true" />
@@ -37,41 +43,3 @@
 		<IconEye class="size-4 shrink-0" aria-hidden="true" />
 	{/if}
 </button>
-
-<style>
-	.reveal {
-		display: inline-flex;
-		max-width: 100%;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border-radius: 0.6rem;
-		padding: 0.25rem 0.6rem;
-		color: var(--strong);
-		font-weight: 700;
-		text-align: left;
-		cursor: pointer;
-		transition: background-color 120ms ease;
-	}
-	.reveal:hover {
-		background: var(--accent-soft);
-	}
-	.reveal:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.value {
-		min-width: 0;
-		overflow-wrap: anywhere;
-		transition: filter 160ms ease;
-	}
-	.hidden-value {
-		filter: blur(6px);
-		user-select: none;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.value {
-			transition: none;
-		}
-	}
-</style>

@@ -278,11 +278,27 @@
 
 <SeoHead title={m.geoPageTitle()} description={m.geoPageDescription()} path="/geo" />
 
-<main class={['geo', stage.beside && 'split']}>
+<main
+	class={[
+		'geo',
+		'relative flex min-h-0 flex-1 overflow-clip [@media(width<40rem)_and_(orientation:portrait)]:flex-col',
+		stage.beside && 'split'
+	]}
+>
 	<h1 class="sr-only">{m.geoPageTitle()}</h1>
-	{#if stage.beside}<div class="beside"><Beside /></div>{/if}
+	{#if stage.beside}<div
+			class="beside w-[42%] min-w-0 border-r border-line motion-safe:animate-[geo-open_200ms_ease-out] [@media(width<40rem)_and_(orientation:portrait)]:h-[44%] [@media(width<40rem)_and_(orientation:portrait)]:w-auto [@media(width<40rem)_and_(orientation:portrait)]:border-r-0 [@media(width<40rem)_and_(orientation:portrait)]:border-b [@media(width<40rem)_and_(orientation:portrait)]:border-b-line"
+		>
+			<Beside />
+		</div>{/if}
 	<div
-		class={['field', ready && 'ready', stage.panel && 'open', pulled !== null && 'pulled']}
+		class={[
+			'field',
+			'relative min-w-0 flex-1 overflow-clip bg-[#101f36] [--gap:0.75rem] [container-name:field] [container-type:size]',
+			ready && 'ready',
+			stage.panel && 'open',
+			pulled !== null && 'pulled'
+		]}
 		style:--side="{side}px"
 		style:--sheet="{sheet}px"
 		style:--foot="{footHeight}px"
@@ -290,10 +306,23 @@
 		bind:clientHeight={h}
 	>
 		{#if stage.failed}
-			<div class="failed" role="alert">
+			<div
+				class={[
+					'failed',
+					'absolute inset-x-0 top-16 grid content-center justify-items-center gap-[0.4rem] px-8 py-4 text-center text-white',
+					stage.panel ? 'bottom-[calc(var(--foot)+var(--sheet))]' : 'bottom-[var(--foot)]',
+					'[@container_field_(min-width:640px)]:bottom-0',
+					stage.panel && '[@container_field_(min-width:640px)]:right-[var(--side)]'
+				]}
+				role="alert"
+			>
 				<strong>{m.geoFailed()}</strong>
-				<p>{m.geoFailedText()}</p>
-				<button type="button" onclick={() => location.reload()}>{m.errorRetry()}</button>
+				<p class="max-w-[28rem] text-[#b9cbe0]">{m.geoFailedText()}</p>
+				<button
+					type="button"
+					class="mt-[0.7rem] min-h-11 rounded-full bg-white px-[1.3rem] py-0 font-bold text-[#0b1b33] transition-colors duration-150 hover:bg-[#dbe9fb] focus-visible:outline-2 focus-visible:outline-[#8fc1ff] focus-visible:outline-offset-2"
+					onclick={() => location.reload()}>{m.errorRetry()}</button
+				>
 			</div>
 		{:else if ready}
 			<MapView onready={() => showAll && stage.show()} />
@@ -303,28 +332,114 @@
 		{/if}
 		{#if !stage.map && !stage.failed}
 			<span
-				class="loading loading-spinner loading-lg waiting"
+				class={[
+					'loading loading-spinner loading-lg waiting',
+					'absolute z-4 top-[38%] left-[calc(50%-1rem)] text-white',
+					stage.panel &&
+						'[@container_field_(min-width:640px)]:left-[calc((100%-var(--side))/2-1rem)]'
+				]}
 				role="status"
 				aria-label={m.geoLoading()}
 			></span>
 		{/if}
 
-		<div class={['top', !wide && framing && 'away']} bind:clientHeight={topHeight}>
+		<div
+			class={[
+				'top',
+				'absolute z-7 top-[var(--gap)] right-[var(--gap)] left-[var(--gap)] [@container_field_(min-width:640px)]:right-auto [@container_field_(min-width:640px)]:w-[min(24rem,calc(100cqw-var(--side)-5rem))]',
+				!wide && framing && 'away hidden'
+			]}
+			bind:clientHeight={topHeight}
+		>
 			<PlaceSearch />
 		</div>
-		<div class="hints"><HintBar /></div>
+		<div
+			class={[
+				'hints',
+				'absolute z-4 top-[calc(var(--gap)+3.4rem)] right-[var(--gap)] left-[var(--gap)] flex justify-center pointer-events-none',
+				stage.panel
+					? '[@container_field_(min-width:640px)]:right-[calc(var(--side)+1rem)]'
+					: '[@container_field_(min-width:640px)]:right-20',
+				'[@container_field_(min-width:640px)]:left-20'
+			]}
+		>
+			<HintBar />
+		</div>
 
 		{#if stage.map}
-			<div class="tools" bind:clientHeight={toolsHeight}><ToolStrip vertical={wide && !low} /></div>
-			<div class="more"><MapButtons /></div>
-			<div class="where"><StatusChip /></div>
-			{#if stage.item && !stage.panel}<div class="chosen"><QuickBar /></div>{/if}
-			{#if !stage.crop}<p class="credit">{stage.credit}</p>{/if}
+			<div
+				class={[
+					'tools',
+					'absolute z-4 right-0 bottom-[calc(var(--foot)+1.15rem)] left-0 justify-center pointer-events-none [&>*]:pointer-events-auto',
+					stage.panel ? 'hidden [@container_field_(min-width:640px)]:flex' : 'flex',
+					'[@container_field_(min-width:640px)]:right-auto [@container_field_(min-width:640px)]:left-[var(--gap)]',
+					'[@container_field_(min-width:640px)_and_(min-height:512px)]:top-[calc(var(--gap)+3.6rem)] [@container_field_(min-width:640px)_and_(min-height:512px)]:bottom-auto',
+					'[@container_field_(min-width:640px)_and_(max-height:511.98px)]:bottom-[var(--gap)]'
+				]}
+				bind:clientHeight={toolsHeight}
+			>
+				<ToolStrip vertical={wide && !low} />
+			</div>
+			<div
+				class={[
+					'more',
+					'absolute z-4 right-[var(--gap)] bottom-[calc(var(--foot)+5.1rem)]',
+					stage.panel ? 'hidden [@container_field_(min-width:640px)]:block' : 'block',
+					'[@container_field_(min-width:640px)]:bottom-[var(--gap)]',
+					stage.panel
+						? '[@container_field_(min-width:640px)]:right-[calc(var(--side)+var(--gap))]'
+						: '[@container_field_(min-width:640px)]:right-[var(--gap)]'
+				]}
+			>
+				<MapButtons />
+			</div>
+			<div
+				class={[
+					'where',
+					'absolute z-4 bottom-[calc(var(--foot)+5.1rem)] left-[var(--gap)]',
+					stage.panel ? 'hidden' : 'block',
+					'[@container_field_(min-width:640px)_and_(min-height:512px)]:block',
+					'[@container_field_(min-width:640px)_and_(max-height:511.98px)]:hidden',
+					'[@container_field_(min-width:640px)]:bottom-[var(--gap)]'
+				]}
+			>
+				<StatusChip />
+			</div>
+			{#if stage.item && !stage.panel}<div
+					class="chosen absolute z-4 right-[4.4rem] bottom-[calc(var(--foot)+7.9rem)] left-[var(--gap)] [@container_field_(min-width:640px)]:right-20 [@container_field_(min-width:640px)]:bottom-[3.8rem] [@container_field_(min-width:640px)]:left-20 [@container_field_(min-width:640px)]:flex [@container_field_(min-width:640px)]:justify-center [@container_field_(min-width:640px)]:pointer-events-none"
+				>
+					<QuickBar />
+				</div>{/if}
+			{#if !stage.crop}<p
+					class={[
+						'credit',
+						'absolute z-3 right-[0.4rem] left-[0.4rem] overflow-hidden text-[0.6rem] leading-4 text-center text-ellipsis text-white whitespace-nowrap pointer-events-none [text-shadow:0_0_3px_#06142a,0_0_3px_#06142a]',
+						stage.panel
+							? 'bottom-[calc(var(--foot)+var(--sheet))]'
+							: 'bottom-[calc(var(--foot)+0.1rem)]',
+						'[@container_field_(min-width:640px)]:bottom-[0.2rem] [@container_field_(min-width:640px)]:left-auto [@container_field_(min-width:640px)]:max-w-[40cqw] [@container_field_(min-width:640px)]:text-right',
+						stage.panel
+							? '[@container_field_(min-width:640px)]:right-[calc(var(--side)+4.4rem)]'
+							: '[@container_field_(min-width:640px)]:right-[4.4rem]',
+						'[@container_field_(min-width:640px)_and_(max-height:511.98px)]:hidden'
+					]}
+				>
+					{stage.credit}
+				</p>{/if}
 		{/if}
 
 		<button
 			type="button"
-			class="fold"
+			class={[
+				'fold',
+				'absolute z-4 hidden',
+				'[@container_field_(min-width:640px)]:z-8 [@container_field_(min-width:640px)]:grid [@container_field_(min-width:640px)]:w-6 [@container_field_(min-width:640px)]:place-items-center [@container_field_(min-width:640px)]:border [@container_field_(min-width:640px)]:border-line [@container_field_(min-width:640px)]:border-r-0 [@container_field_(min-width:640px)]:rounded-l-[0.8rem] [@container_field_(min-width:640px)]:bg-card [@container_field_(min-width:640px)]:text-muted [@container_field_(min-width:640px)]:hover:text-strong [@container_field_(min-width:640px)]:focus-visible:outline-2 [@container_field_(min-width:640px)]:focus-visible:outline-accent',
+				'[@container_field_(min-width:640px)_and_(min-height:512px)]:top-[calc(50%-2rem)] [@container_field_(min-width:640px)_and_(min-height:512px)]:h-16',
+				'[@container_field_(min-width:640px)_and_(max-height:511.98px)]:top-[var(--gap)] [@container_field_(min-width:640px)_and_(max-height:511.98px)]:h-12',
+				stage.panel
+					? '[@container_field_(min-width:640px)]:right-[var(--side)]'
+					: '[@container_field_(min-width:640px)]:right-0'
+			]}
 			aria-expanded={stage.panel}
 			aria-controls="geo-panel"
 			aria-label={stage.panel ? m.geoPanelHide() : m.geoPanelShow()}
@@ -333,11 +448,36 @@
 		>
 			{#if stage.panel}<IconHide aria-hidden="true" />{:else}<IconShow aria-hidden="true" />{/if}
 		</button>
-		<div class="tabbar" bind:clientHeight={footHeight}><PanelTabs closes={!wide} /></div>
-		<div class="panel" inert={!stage.panel}>
+		<div
+			class={[
+				'tabbar',
+				'absolute inset-x-0 bottom-0 z-9 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]',
+				'[@container_field_(min-width:640px)]:top-0 [@container_field_(min-width:640px)]:bottom-auto [@container_field_(min-width:640px)]:left-auto [@container_field_(min-width:640px)]:w-[var(--side)] [@container_field_(min-width:640px)]:border-l [@container_field_(min-width:640px)]:border-l-line [@container_field_(min-width:640px)]:border-t-0 [@container_field_(min-width:640px)]:border-b [@container_field_(min-width:640px)]:border-b-line [@container_field_(min-width:640px)]:p-0',
+				'[@container_field_(min-width:640px)]:motion-safe:transition-transform [@container_field_(min-width:640px)]:motion-safe:duration-[220ms] [@container_field_(min-width:640px)]:motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)]',
+				!stage.panel &&
+					'[@container_field_(min-width:640px)]:invisible [@container_field_(min-width:640px)]:translate-x-full'
+			]}
+			bind:clientHeight={footHeight}
+		>
+			<PanelTabs closes={!wide} />
+		</div>
+		<div
+			class={[
+				'panel',
+				'absolute right-0 bottom-[var(--foot)] left-0 z-8 h-[var(--sheet)] flex-col rounded-t-[1.2rem] bg-card text-ink shadow-[0_-10px_30px_rgb(3_12_26/0.3)]',
+				'[@container_field_(min-width:640px)]:top-[var(--foot)] [@container_field_(min-width:640px)]:bottom-0 [@container_field_(min-width:640px)]:left-auto [@container_field_(min-width:640px)]:h-auto [@container_field_(min-width:640px)]:w-[var(--side)] [@container_field_(min-width:640px)]:rounded-none [@container_field_(min-width:640px)]:border-l [@container_field_(min-width:640px)]:border-l-line [@container_field_(min-width:640px)]:shadow-none',
+				!ready ? 'hidden [@container_field_(min-width:640px)]:flex' : 'flex',
+				pulled !== null
+					? 'transition-none'
+					: 'motion-safe:transition-[height] motion-safe:duration-[220ms] motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)] [@container_field_(min-width:640px)]:motion-safe:transition-[transform]',
+				!stage.panel &&
+					'[@container_field_(min-width:640px)]:invisible [@container_field_(min-width:640px)]:translate-x-full'
+			]}
+			inert={!stage.panel}
+		>
 			<button
 				type="button"
-				class="pull"
+				class="pull grid h-[1.6rem] w-full flex-none cursor-grab touch-none place-items-center [&:focus-visible_i]:bg-accent [@container_field_(min-width:640px)]:hidden"
 				aria-label={full ? m.geoSheetSmaller() : m.geoSheetLarger()}
 				onpointerdown={pull}
 				onpointermove={pulling}
@@ -349,10 +489,25 @@
 					full = !full;
 				}}
 			>
-				<i></i>
+				<i class="h-1 w-[2.6rem] rounded-full bg-line"></i>
 			</button>
 			<div
-				class="body"
+				class={[
+					'body',
+					'min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-[0.1rem] pb-[1.2rem] [@container_field_(min-width:640px)]:pt-4',
+					'[&_section_+_section]:mt-[1.35rem] [&_section_+_section]:border-t [&_section_+_section]:border-line [&_section_+_section]:pt-[1.35rem]',
+					'[&_section_+_.files]:mt-[1.35rem] [&_section_+_.files]:border-t [&_section_+_.files]:border-line [&_section_+_.files]:pt-[1.35rem]',
+					'[&_section_>_h3]:mb-[0.6rem] [&_section_>_h3]:font-display [&_section_>_h3]:text-[0.95rem] [&_section_>_h3]:font-bold',
+					'[&_.quiet]:text-muted [&_.quiet]:text-[0.8rem] [&_.quiet]:leading-[1.45]',
+					'[&_.ghost]:inline-flex [&_.ghost]:min-h-10 [&_.ghost]:cursor-pointer [&_.ghost]:items-center [&_.ghost]:justify-center [&_.ghost]:gap-[0.45rem] [&_.ghost]:rounded-[0.75rem] [&_.ghost]:border [&_.ghost]:border-line [&_.ghost]:bg-card [&_.ghost]:px-[0.8rem] [&_.ghost]:text-[0.82rem] [&_.ghost]:font-bold [&_.ghost]:text-ink [&_.ghost]:transition-[background-color,border-color,transform] [&_.ghost]:duration-150',
+					'[&_.ghost:hover]:border-accent [&_.ghost:hover]:bg-accent-soft',
+					'[&_.ghost:active]:scale-[0.97]',
+					'[&_.ghost:focus-visible]:outline-2 [&_.ghost:focus-visible]:outline-accent [&_.ghost:focus-visible]:outline-offset-1 [&_.ghost:focus-within]:outline-2 [&_.ghost:focus-within]:outline-accent [&_.ghost:focus-within]:outline-offset-1',
+					'[&_.ghost_b]:rounded-full [&_.ghost_b]:bg-accent-soft [&_.ghost_b]:px-[0.45rem] [&_.ghost_b]:py-0 [&_.ghost_b]:text-[0.74rem]',
+					'[&_.ghost.main]:border-transparent [&_.ghost.main]:bg-accent [&_.ghost.main]:text-accent-ink [&_.ghost.main:hover]:border-transparent [&_.ghost.main:hover]:bg-accent [&_.ghost.main:hover]:text-accent-ink',
+					'[&_.ghost:disabled]:cursor-default [&_.ghost:disabled]:opacity-55 [&_.ghost[aria-disabled=true]]:cursor-default [&_.ghost[aria-disabled=true]]:opacity-55',
+					'[@media(pointer:coarse)]:[&_.ghost]:min-h-11'
+				]}
 				id="geo-panel"
 				role="tabpanel"
 				aria-labelledby="geo-tab-{stage.tab}"
@@ -364,461 +519,19 @@
 				{#if finding}<div hidden={stage.tab !== 'find'}><FindPanel /></div>{/if}
 			</div>
 		</div>
-		{#if dropping}<div class="drop" aria-hidden="true"><strong>{m.geoDrop()}</strong></div>{/if}
+		{#if dropping}<div
+				class="drop absolute inset-[0.6rem] z-20 grid place-items-center rounded-[1.4rem] border-[3px] border-dashed border-[#8fc1ff] bg-[rgb(6_20_42/0.75)] text-white pointer-events-none"
+				aria-hidden="true"
+			>
+				<strong>{m.geoDrop()}</strong>
+			</div>{/if}
 	</div>
 </main>
 
 <style>
-	.geo {
-		position: relative;
-		display: flex;
-		min-height: 0;
-		flex: 1;
-		overflow: clip;
-	}
-	.beside {
-		width: 42%;
-		min-width: 0;
-		border-right: 1px solid var(--line);
-		animation: open 200ms ease-out;
-	}
-	@keyframes open {
+	@keyframes -global-geo-open {
 		from {
 			opacity: 0;
-		}
-	}
-	.field {
-		--gap: 0.75rem;
-		position: relative;
-		min-width: 0;
-		flex: 1;
-		/* Not `hidden`: that could still be scrolled towards the closed panel beside it. */
-		overflow: clip;
-		background: #101f36;
-		container: field / size;
-	}
-	@media (width < 40rem) and (orientation: portrait) {
-		.geo {
-			flex-direction: column;
-		}
-		.beside {
-			width: auto;
-			height: 44%;
-			border-right: 0;
-			border-bottom: 1px solid var(--line);
-		}
-	}
-
-	/* Phones first: the panel is a sheet above a bar of tabs. */
-	.top,
-	.hints,
-	.tools,
-	.more,
-	.where,
-	.chosen,
-	.credit,
-	.waiting,
-	.fold {
-		position: absolute;
-		z-index: 4;
-	}
-	.top {
-		top: var(--gap);
-		right: var(--gap);
-		left: var(--gap);
-		z-index: 7;
-	}
-	.top.away {
-		display: none;
-	}
-	.hints {
-		top: calc(var(--gap) + 3.4rem);
-		right: var(--gap);
-		left: var(--gap);
-		display: flex;
-		justify-content: center;
-		pointer-events: none;
-	}
-	.tools {
-		right: 0;
-		bottom: calc(var(--foot) + 1.15rem);
-		left: 0;
-		display: flex;
-		justify-content: center;
-		pointer-events: none;
-	}
-	.tools > :global(*) {
-		pointer-events: auto;
-	}
-	.more {
-		right: var(--gap);
-		bottom: calc(var(--foot) + 5.1rem);
-	}
-	.where {
-		bottom: calc(var(--foot) + 5.1rem);
-		left: var(--gap);
-	}
-	.chosen {
-		right: 4.4rem;
-		bottom: calc(var(--foot) + 7.9rem);
-		left: var(--gap);
-	}
-	.credit {
-		right: 0.4rem;
-		bottom: calc(var(--foot) + 0.1rem);
-		left: 0.4rem;
-		z-index: 3;
-		overflow: hidden;
-		color: #ffffff;
-		font-size: 0.6rem;
-		line-height: 1rem;
-		text-align: center;
-		text-overflow: ellipsis;
-		text-shadow:
-			0 0 3px #06142a,
-			0 0 3px #06142a;
-		white-space: nowrap;
-		pointer-events: none;
-	}
-	.open :is(.tools, .more, .where) {
-		display: none;
-	}
-	.open .credit {
-		bottom: calc(var(--foot) + var(--sheet));
-	}
-	.waiting {
-		top: 38%;
-		left: calc(50% - 1rem);
-		color: #ffffff;
-	}
-	.fold {
-		display: none;
-	}
-	.tabbar {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		z-index: 9;
-		padding-bottom: env(safe-area-inset-bottom);
-		border-top: 1px solid var(--line);
-		background: var(--card);
-	}
-	.panel {
-		position: absolute;
-		right: 0;
-		bottom: var(--foot);
-		left: 0;
-		z-index: 8;
-		display: flex;
-		height: var(--sheet);
-		flex-direction: column;
-		border-radius: 1.2rem 1.2rem 0 0;
-		background: var(--card);
-		color: var(--ink);
-		box-shadow: 0 -10px 30px rgb(3 12 26 / 0.3);
-		transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-	}
-	.pulled .panel {
-		transition: none;
-	}
-	.field:not(.ready) .panel {
-		display: none;
-	}
-	.pull {
-		display: grid;
-		width: 100%;
-		height: 1.6rem;
-		flex: none;
-		place-items: center;
-		cursor: grab;
-		touch-action: none;
-	}
-	.pull i {
-		width: 2.6rem;
-		height: 4px;
-		border-radius: 999px;
-		background: var(--line);
-	}
-	.pull:focus-visible i {
-		background: var(--accent);
-	}
-	.body {
-		min-height: 0;
-		flex: 1;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		padding: 0.1rem 1rem 1.2rem;
-	}
-
-	/* Room for a panel beside the map; also phones held sideways. */
-	@container field (min-width: 640px) {
-		.top {
-			right: auto;
-			width: min(24rem, calc(100cqw - var(--side) - 5rem));
-		}
-		.hints {
-			right: 5rem;
-			left: 5rem;
-		}
-		.open .hints {
-			right: calc(var(--side) + 1rem);
-		}
-		.tools,
-		.open .tools {
-			top: calc(var(--gap) + 3.6rem);
-			right: auto;
-			bottom: auto;
-			left: var(--gap);
-			display: flex;
-		}
-		.more,
-		.open .more {
-			right: var(--gap);
-			bottom: var(--gap);
-			display: block;
-		}
-		.open .more {
-			right: calc(var(--side) + var(--gap));
-		}
-		.where,
-		.open .where {
-			bottom: var(--gap);
-			display: block;
-		}
-		.chosen {
-			right: 5rem;
-			bottom: 3.8rem;
-			left: 5rem;
-			display: flex;
-			justify-content: center;
-			pointer-events: none;
-		}
-		.credit,
-		.open .credit {
-			right: 4.4rem;
-			bottom: 0.2rem;
-			left: auto;
-			max-width: 40cqw;
-			text-align: right;
-		}
-		.open .credit {
-			right: calc(var(--side) + 4.4rem);
-		}
-		.fold {
-			top: calc(50% - 2rem);
-			right: 0;
-			z-index: 8;
-			display: grid;
-			width: 1.5rem;
-			height: 4rem;
-			place-items: center;
-			border: 1px solid var(--line);
-			border-right: 0;
-			border-radius: 0.8rem 0 0 0.8rem;
-			background: var(--card);
-			color: var(--muted);
-		}
-		.fold:hover {
-			color: var(--strong);
-		}
-		.fold:focus-visible {
-			outline: 2px solid var(--accent);
-		}
-		.open .fold {
-			right: var(--side);
-		}
-		.tabbar,
-		.panel {
-			left: auto;
-			width: var(--side);
-			border-left: 1px solid var(--line);
-			transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-		}
-		.tabbar {
-			top: 0;
-			bottom: auto;
-			padding: 0;
-			border-top: 0;
-			border-bottom: 1px solid var(--line);
-		}
-		.panel {
-			top: var(--foot);
-			bottom: 0;
-			height: auto;
-			border-radius: 0;
-			box-shadow: none;
-		}
-		.field:not(.ready) .panel {
-			display: flex;
-		}
-		.field:not(.open) :is(.tabbar, .panel) {
-			visibility: hidden;
-			transform: translateX(100%);
-		}
-		.pull {
-			display: none;
-		}
-		.body {
-			padding-top: 1rem;
-		}
-	}
-	/* Too low for a column of tools: they lie along the lower edge. */
-	@container field (min-width: 640px) and (max-height: 511.98px) {
-		.tools,
-		.open .tools {
-			top: auto;
-			bottom: var(--gap);
-		}
-		/* The buttons of the map reach up to the middle. */
-		.fold {
-			top: var(--gap);
-			height: 3rem;
-		}
-		.where,
-		.open .where,
-		.credit,
-		.open .credit {
-			display: none;
-		}
-	}
-
-	.failed {
-		position: absolute;
-		inset: 4rem 0 var(--foot);
-		display: grid;
-		align-content: center;
-		justify-items: center;
-		gap: 0.4rem;
-		padding: 1rem 2rem;
-		color: #ffffff;
-		text-align: center;
-	}
-	.open .failed {
-		bottom: calc(var(--foot) + var(--sheet));
-	}
-	.failed p {
-		max-width: 28rem;
-		color: #b9cbe0;
-	}
-	.failed button {
-		min-height: 2.75rem;
-		margin-top: 0.7rem;
-		padding: 0 1.3rem;
-		border-radius: 999px;
-		background: #ffffff;
-		color: #0b1b33;
-		font-weight: 700;
-		transition: background-color 150ms;
-	}
-	.failed button:hover {
-		background: #dbe9fb;
-	}
-	.failed button:focus-visible {
-		outline: 2px solid #8fc1ff;
-		outline-offset: 2px;
-	}
-	@container field (min-width: 640px) {
-		.failed,
-		.open .failed {
-			bottom: 0;
-		}
-		.open .failed {
-			right: var(--side);
-		}
-		.open .waiting {
-			left: calc((100% - var(--side)) / 2 - 1rem);
-		}
-	}
-	.drop {
-		position: absolute;
-		inset: 0.6rem;
-		z-index: 20;
-		display: grid;
-		place-items: center;
-		border: 3px dashed #8fc1ff;
-		border-radius: 1.4rem;
-		background: rgb(6 20 42 / 0.75);
-		color: #ffffff;
-		pointer-events: none;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.beside {
-			animation: none;
-		}
-		.field :is(.tabbar, .panel) {
-			transition: none;
-		}
-	}
-
-	/* What all panels use. */
-	.body :global {
-		section + section,
-		section + .files {
-			margin-top: 1.35rem;
-			padding-top: 1.35rem;
-			border-top: 1px solid var(--line);
-		}
-		section > h3 {
-			margin-bottom: 0.6rem;
-			font-family: var(--font-display);
-			font-size: 0.95rem;
-			font-weight: 700;
-		}
-		.quiet {
-			color: var(--muted);
-			font-size: 0.8rem;
-			line-height: 1.45;
-		}
-		.ghost {
-			display: inline-flex;
-			min-height: 2.5rem;
-			align-items: center;
-			justify-content: center;
-			gap: 0.45rem;
-			padding-inline: 0.8rem;
-			border: 1px solid var(--line);
-			border-radius: 0.75rem;
-			background: var(--card);
-			color: var(--ink);
-			font-size: 0.82rem;
-			font-weight: 700;
-			cursor: pointer;
-			transition:
-				background-color 150ms,
-				border-color 150ms,
-				transform 150ms;
-		}
-		.ghost:hover {
-			border-color: var(--accent);
-			background: var(--accent-soft);
-		}
-		.ghost:active {
-			transform: scale(0.97);
-		}
-		.ghost:is(:focus-visible, :focus-within) {
-			outline: 2px solid var(--accent);
-			outline-offset: 1px;
-		}
-		.ghost b {
-			padding: 0 0.45rem;
-			border-radius: 999px;
-			background: var(--accent-soft);
-			font-size: 0.74rem;
-		}
-		.ghost.main {
-			border-color: transparent;
-			background: var(--accent);
-			color: var(--accent-ink);
-		}
-		.ghost:is(:disabled, [aria-disabled='true']) {
-			opacity: 0.55;
-			cursor: default;
-		}
-	}
-	@media (pointer: coarse) {
-		.body :global(.ghost) {
-			min-height: 2.75rem;
 		}
 	}
 </style>

@@ -42,7 +42,11 @@
 	note="{weekday} · {moment ? ago(ms, now, localeState.value) : m.convNow()}"
 />
 {#if !moment}
-	<button type="button" class="take" onclick={() => (text = String(Math.floor(Date.now() / 1000)))}>
+	<button
+		type="button"
+		class="min-h-11 justify-self-start rounded-full border border-line px-[1.1rem] text-[0.9rem] font-bold text-strong transition-[border-color,transform] duration-150 hover:border-accent hover:text-accent active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+		onclick={() => (text = String(Math.floor(Date.now() / 1000)))}
+	>
 		{m.convNowTake()}
 	</button>
 {/if}
@@ -66,53 +70,8 @@
 	</CompareField>
 {/if}
 
-<section class="world" aria-labelledby="conv-world">
-	<h3 id="conv-world">{m.convWorldTitle()}</h3>
-	<p>{m.convWorldText()}</p>
+<section class="border-t border-line pt-5" aria-labelledby="conv-world">
+	<h3 id="conv-world" class="text-[1.05rem] font-extrabold text-strong">{m.convWorldTitle()}</h3>
+	<p class="mt-[0.2rem] mb-4 text-[0.9rem] text-muted">{m.convWorldText()}</p>
 	<WorldClocks {ms} />
 </section>
-
-<style>
-	.take {
-		justify-self: start;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1.1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.take:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.take:active {
-		transform: scale(0.97);
-	}
-	.world {
-		border-top: 1px solid var(--line);
-		padding-top: 1.25rem;
-	}
-	h3 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.world p {
-		margin: 0.2rem 0 1rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.take {
-			transition: none;
-		}
-		.take:active {
-			transform: none;
-		}
-	}
-</style>

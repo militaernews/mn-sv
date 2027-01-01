@@ -33,41 +33,75 @@
 </script>
 
 {#if entries.length}
-	<section class="log" aria-labelledby="log-title">
-		<header>
+	<section
+		class="rounded-[1.1rem] border border-line bg-card px-[1.15rem] py-[1.1rem]"
+		aria-labelledby="log-title"
+	>
+		<header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-[0.85rem]">
 			<div class="min-w-0">
-				<h2 id="log-title">
-					<IconHistory class="size-5 text-[var(--accent)]" aria-hidden="true" />
+				<h2
+					id="log-title"
+					class="flex items-center gap-2 text-[1.05rem] font-extrabold text-strong"
+				>
+					<IconHistory class="size-5 text-accent" aria-hidden="true" />
 					{m.socmedLog()}
-					<span class="count">{entries.length}</span>
+					<span class="rounded-full bg-accent-soft px-2 text-[0.75rem] tabular-nums text-accent"
+						>{entries.length}</span
+					>
 				</h2>
-				<p>{m.socmedLogText()}</p>
+				<p class="mt-1 max-w-[38rem] text-[0.85rem] leading-[1.5] text-muted">
+					{m.socmedLogText()}
+				</p>
 			</div>
-			<div class="actions">
+			<div class="flex flex-wrap gap-2">
 				<button
 					type="button"
+					class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-[0.85rem] font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none"
 					onclick={() => copyText(asText(entries), m.socmedLogCopied(), m.toastCopyFailed())}
 				>
 					<IconCopy class="size-4" aria-hidden="true" />{m.socmedLogCopy()}
 				</button>
-				<button type="button" onclick={clear}>
+				<button
+					type="button"
+					class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-[0.85rem] font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none"
+					onclick={clear}
+				>
 					<IconTrash class="size-4" aria-hidden="true" />{m.socmedLogClear()}
 				</button>
 			</div>
 		</header>
-		<ol>
+		<ol class="mt-3">
 			{#each shown as entry (entry.url)}
-				<li>
-					<time datetime={new Date(entry.at).toISOString()}>{time(entry.at)}</time>
-					<a href={entry.url} target="_blank" rel="noopener noreferrer">
-						<strong><span lang="en">{entry.label}</span> · {entry.context}</strong>
-						<span translate="no">{entry.url}</span>
+				<li
+					class="grid grid-cols-[3.2rem_minmax(0,1fr)] items-baseline border-t border-line motion-safe:animate-[entry-in_200ms_ease-out]"
+				>
+					<time
+						class="text-[0.8rem] font-bold tabular-nums text-muted"
+						datetime={new Date(entry.at).toISOString()}>{time(entry.at)}</time
+					>
+					<a
+						class="group grid min-h-11 content-center py-[0.45rem] text-[0.85rem] text-ink"
+						href={entry.url}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<strong class="group-hover:text-accent"
+							><span lang="en">{entry.label}</span> · {entry.context}</strong
+						>
+						<span
+							class="truncate [font-family:ui-monospace,monospace] text-[0.74rem] text-muted"
+							translate="no">{entry.url}</span
+						>
 					</a>
 				</li>
 			{/each}
 		</ol>
 		{#if entries.length > shown.length}
-			<button type="button" class="all" onclick={() => (all = true)}>
+			<button
+				type="button"
+				class="mt-3 inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-[0.85rem] font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none"
+				onclick={() => (all = true)}
+			>
 				{m.socmedShowAll({ count: entries.length })}
 			</button>
 		{/if}
@@ -75,117 +109,10 @@
 {/if}
 
 <style>
-	.log {
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.1rem 1.15rem;
-	}
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 0.85rem 1.5rem;
-	}
-	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.count {
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding: 0 0.5rem;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--accent);
-	}
-	header p {
-		margin-top: 0.25rem;
-		max-width: 38rem;
-		font-size: 0.85rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	button:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	ol {
-		margin-top: 0.75rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: 3.2rem minmax(0, 1fr);
-		align-items: baseline;
-		border-top: 1px solid var(--line);
-	}
-	time {
-		font-size: 0.8rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	li a {
-		display: grid;
-		min-height: 2.75rem;
-		align-content: center;
-		padding-block: 0.45rem;
-		font-size: 0.85rem;
-		color: var(--ink);
-	}
-	li a:hover strong {
-		color: var(--accent);
-	}
-	li a > span {
-		overflow: hidden;
-		font-family: ui-monospace, monospace;
-		font-size: 0.74rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.all {
-		margin-top: 0.75rem;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		li {
-			animation: entry-in 200ms ease-out;
-		}
-	}
-	@keyframes entry-in {
+	@keyframes -global-entry-in {
 		from {
 			opacity: 0;
 			transform: translateY(-6px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		button {
-			transition: none;
 		}
 	}
 </style>

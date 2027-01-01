@@ -34,15 +34,31 @@
 	);
 </script>
 
-<div class={['field', error && 'is-wrong']}>
-	<div class="top">
-		<label for={id}>
+<div
+	class={[
+		'field grid min-w-0 content-start gap-[0.35rem]',
+		'[&_input]:w-full [&_input]:min-h-11 [&_input]:rounded-xl [&_input]:border [&_input]:border-solid [&_input]:bg-page-2 [&_input]:px-[0.8rem] [&_input]:py-[0.55rem] [&_input]:text-base [&_input]:leading-[1.45] [&_input]:text-ink [&_input]:transition-[border-color] [&_input]:duration-150 [&_input]:ease-[ease] [&_input:hover]:[border-color:color-mix(in_srgb,var(--accent)_45%,var(--line))] [&_input:focus-visible]:[outline:2px_solid_var(--accent)] [&_input:focus-visible]:outline-offset-1',
+		'[&_textarea]:w-full [&_textarea]:rounded-xl [&_textarea]:border [&_textarea]:border-solid [&_textarea]:bg-page-2 [&_textarea]:px-[0.8rem] [&_textarea]:py-[0.55rem] [&_textarea]:text-base [&_textarea]:leading-[1.45] [&_textarea]:text-ink [&_textarea]:transition-[border-color] [&_textarea]:duration-150 [&_textarea]:ease-[ease] [&_textarea:hover]:[border-color:color-mix(in_srgb,var(--accent)_45%,var(--line))] [&_textarea:focus-visible]:[outline:2px_solid_var(--accent)] [&_textarea:focus-visible]:outline-offset-1 [&_textarea]:block [&_textarea]:min-h-[5.2rem] [&_textarea]:max-h-[14rem] [&_textarea]:[field-sizing:content] [&_textarea]:resize-y',
+		error
+			? '[&_input]:[border-color:var(--color-error)] [&_textarea]:[border-color:var(--color-error)]'
+			: '[&_input]:border-line [&_textarea]:border-line',
+		error && 'is-wrong'
+	]}
+>
+	<div class="top flex items-baseline justify-between gap-3">
+		<label for={id} class="text-[0.85rem] font-bold text-strong">
 			{label}
-			{#if optional}<small>({m.fwdOptional()})</small>{/if}
+			{#if optional}<small class="font-medium text-muted">({m.fwdOptional()})</small>{/if}
 		</label>
 		{#if count}
 			{const [written, limit] = $derived(count)}
-			<span class={['count', written > limit && 'is-over']} aria-hidden="true">
+			<span
+				class={[
+					'count flex-none text-xs [font-variant-numeric:tabular-nums]',
+					written > limit ? 'is-over font-extrabold [color:var(--bad)]' : 'text-muted'
+				]}
+				aria-hidden="true"
+			>
 				{written} / {limit}
 			</span>
 			<span id="{id}-count" class="sr-only">
@@ -56,88 +72,12 @@
 		'aria-describedby': described || undefined
 	})}
 	{#if error}
-		<p id="{id}-error" class="error">
-			<IconCircleAlert class="size-3.5" aria-hidden="true" />{error}
+		<p
+			id="{id}-error"
+			class="error flex items-start gap-[0.35rem] text-[0.8rem] font-semibold [color:var(--bad)]"
+		>
+			<IconCircleAlert class="mt-[0.2rem] size-3.5 flex-none" aria-hidden="true" />{error}
 		</p>
 	{/if}
-	{#if hint}<p id="{id}-hint" class="hint">{hint}</p>{/if}
+	{#if hint}<p id="{id}-hint" class="hint text-[0.78rem] text-muted">{hint}</p>{/if}
 </div>
-
-<style>
-	.field {
-		display: grid;
-		min-width: 0;
-		align-content: start;
-		gap: 0.35rem;
-	}
-	.top {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.75rem;
-	}
-	label {
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	small {
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.count {
-		flex: none;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.count.is-over {
-		font-weight: 800;
-		color: var(--bad);
-	}
-	.field :global(:is(input, textarea)) {
-		width: 100%;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--bg-2);
-		padding: 0.55rem 0.8rem;
-		font-size: 1rem;
-		line-height: 1.45;
-		color: var(--ink);
-		transition: border-color 150ms ease;
-	}
-	.field :global(textarea) {
-		display: block;
-		min-block-size: 5.2rem;
-		max-block-size: 14rem;
-		field-sizing: content;
-		resize: vertical;
-	}
-	.field :global(:is(input, textarea):hover) {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-	}
-	.field :global(:is(input, textarea):focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.is-wrong :global(:is(input, textarea)) {
-		border-color: var(--color-error);
-	}
-	.error {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.35rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--bad);
-	}
-	.error :global(svg) {
-		flex: none;
-		margin-top: 0.2rem;
-	}
-	.hint {
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-</style>

@@ -14,87 +14,26 @@
 	const uid = $props.id();
 </script>
 
-<fieldset aria-describedby={hint ? `${uid}-hint` : undefined}>
-	<legend>{legend}</legend>
-	<div>
+<fieldset class="min-w-0" aria-describedby={hint ? `${uid}-hint` : undefined}>
+	<legend class="mb-[0.35rem] text-sm font-semibold text-ink">{legend}</legend>
+	<div class="flex flex-wrap gap-[0.4rem]">
 		{#each options as option (option.value)}
-			<label>
-				<input type="radio" {name} value={option.value} bind:group={value} />
+			<label
+				class="relative inline-flex min-h-11 cursor-pointer items-center gap-[0.4rem] rounded-full border border-line bg-card px-[0.9rem] text-sm font-semibold text-ink transition-colors hover:border-accent has-[:checked]:border-transparent has-[:checked]:bg-accent has-[:checked]:text-accent-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent forced-colors:has-[:checked]:[outline:2px_solid_Highlight]"
+			>
+				<input
+					class="absolute inset-0 m-0 cursor-[inherit] appearance-none rounded-[inherit] focus-visible:outline-none"
+					type="radio"
+					{name}
+					value={option.value}
+					bind:group={value}
+				/>
 				{#if option.icon}<option.icon class="size-4" aria-hidden="true" />{/if}
 				{option.label}
 			</label>
 		{/each}
 	</div>
-	{#if hint}<p id="{uid}-hint">{hint}</p>{/if}
+	{#if hint}<p id="{uid}-hint" class="mt-[0.4rem] text-[0.8rem] leading-[1.4] text-muted">
+			{hint}
+		</p>{/if}
 </fieldset>
-
-<style>
-	fieldset {
-		min-width: 0;
-	}
-	legend {
-		margin-bottom: 0.35rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	div {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	label {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 0.9rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--ink);
-		cursor: pointer;
-		transition:
-			background-color 150ms ease,
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	label:hover {
-		border-color: var(--accent);
-	}
-	/* The button itself covers the chip, so every tap and the focus are its own. */
-	input {
-		position: absolute;
-		inset: 0;
-		margin: 0;
-		appearance: none;
-		border-radius: inherit;
-		cursor: inherit;
-	}
-	label:has(:checked) {
-		border-color: transparent;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	label:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	input:focus-visible {
-		outline: none;
-	}
-	p {
-		margin-top: 0.4rem;
-		font-size: 0.8rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	@media (forced-colors: active) {
-		label:has(:checked) {
-			outline: 2px solid Highlight;
-		}
-	}
-</style>

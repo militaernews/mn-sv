@@ -79,9 +79,22 @@
 	const score = $derived(
 		new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 	);
+	const SHAPES = [
+		'rounded-full bg-[var(--tone-0)]',
+		'rounded-[2px] bg-[var(--tone-1)]',
+		'rotate-45 scale-[0.88] rounded-[1px] bg-[var(--tone-2)]',
+		'rounded-full border-solid border-[var(--tone-3)] bg-card'
+	];
 </script>
 
-{#snippet shape(index: number)}<span class={['shape', `shape-${index}`]}></span>{/snippet}
+{#snippet shape(index: number, small = false)}<span
+		class={[
+			'inline-block flex-none',
+			small ? 'size-[0.55rem]' : 'size-[0.7rem]',
+			index === 3 && (small ? 'border-2' : 'border-[3px]'),
+			SHAPES[index]
+		]}
+	></span>{/snippet}
 
 {#snippet row(
 	label: string,
@@ -90,17 +103,19 @@
 	say: (value: number) => string,
 	year: string | null
 )}
-	<li>
-		<span class="what">
+	<li
+		class="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-baseline gap-x-[0.9rem] gap-y-[0.1rem] text-sm"
+	>
+		<span class="text-ink">
 			{label}
-			{#if year}<small>{year}</small>{/if}
+			{#if year}<small class="ml-[0.2rem] text-xs tabular-nums text-muted">{year}</small>{/if}
 		</span>
-		<span class="values">
+		<span class="flex flex-wrap items-baseline justify-end gap-x-[0.8rem] gap-y-[0.1rem]">
 			{#each line.marks as mark, index (codes[index])}
 				{#if codes.length > 1 || mark}
-					<span class="value">
+					<span class="inline-flex items-center gap-[0.35rem] font-bold tabular-nums text-strong">
 						{#if codes.length > 1}
-							{@render shape(index)}
+							{@render shape(index, true)}
 							<span class="sr-only">{name(codes[index])}:</span>
 						{/if}
 						{mark ? say(mark.value) : '–'}
@@ -108,54 +123,87 @@
 				{/if}
 			{/each}
 			{#if codes.length === 1 && line.place}
-				<small>{m.intelPlace({ place: line.place, count: line.all.length })}</small>
+				<small class="ml-[0.2rem] text-xs tabular-nums text-muted"
+					>{m.intelPlace({ place: line.place, count: line.all.length })}</small
+				>
 			{/if}
 		</span>
 		<span
-			class="strip"
+			class="relative col-span-full mx-[0.35rem] h-6 touch-pan-y before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-line before:content-['']"
 			aria-hidden="true"
 			onpointermove={(event) => point(event, line)}
 			onpointerdown={(event) => point(event, line)}
 			onpointerleave={() => (tip = null)}
 		>
-			<svg viewBox="0 0 100 10" preserveAspectRatio="none">
-				<path d={line.all.map(({ at }) => `M${(at * 100).toFixed(2)} 0V10`).join('')} />
+			<svg
+				class="absolute inset-x-0 top-[0.4rem] h-[0.7rem] w-full overflow-visible"
+				viewBox="0 0 100 10"
+				preserveAspectRatio="none"
+			>
+				<path
+					class="fill-none stroke-[color-mix(in_oklab,var(--muted)_55%,var(--card))] [stroke-width:1.5px] [vector-effect:non-scaling-stroke]"
+					d={line.all.map(({ at }) => `M${(at * 100).toFixed(2)} 0V10`).join('')}
+				/>
 			</svg>
 			{#each line.marks.toReversed() as mark (mark?.code)}
 				{#if mark}
 					{const index = $derived(codes.indexOf(mark.code))}
 					<span
-						class={['shape', 'on-line', `shape-${index}`]}
+						class={[
+							'absolute top-1/2 -ml-[0.425rem] -mt-[0.425rem] size-[0.85rem] shadow-[0_0_0_2px_var(--card)] transition-[left] duration-[350ms] ease-[ease] motion-reduce:transition-none',
+							index === 3 && 'border-[3px]',
+							SHAPES[index]
+						]}
 						style:left="{mark.at * 100}%"
 						in:fade={{ duration: still }}
 					></span>
 				{/if}
 			{/each}
 			{#if tip?.id === id}
-				<span class="tip" style:left="clamp(4rem, {tip.mark.at * 100}%, calc(100% - 4rem))">
+				<span
+					class="pointer-events-none absolute bottom-[calc(100%_-_0.1rem)] z-[2] grid w-max max-w-[12rem] -translate-x-1/2 rounded-[0.6rem] border border-line bg-card px-[0.6rem] py-[0.3rem] text-[0.78rem] leading-[1.35] text-ink shadow-[0_6px_20px_rgb(0_0_0_/_0.18)]"
+					style:left="clamp(4rem, {tip.mark.at * 100}%, calc(100% - 4rem))"
+				>
 					{regionFlag(tip.mark.code)}
 					{name(tip.mark.code)}
-					<strong>{say(tip.mark.value)}</strong>
+					<strong class="tabular-nums text-strong">{say(tip.mark.value)}</strong>
 				</span>
 			{/if}
 		</span>
 	</li>
 {/snippet}
 
-<section class="compare" aria-labelledby="country-figures">
-	<h2 id="country-figures" class="i-h2">{m.intelPowerAndFigures()}</h2>
-	<p class="i-lead">{m.intelCompareText()}</p>
+<section
+	class="[--tone-0:var(--accent)] [--tone-1:light-dark(#e08a00,#f0a030)] [--tone-2:light-dark(#c2255c,#e24d8b)] [--tone-3:light-dark(#5c3bbf,#9887ef)]"
+	aria-labelledby="country-figures"
+>
+	<h2
+		id="country-figures"
+		class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+	>
+		{m.intelPowerAndFigures()}
+	</h2>
+	<p class="mt-[0.3rem] max-w-[44rem] text-[0.925rem] leading-[1.5] text-muted">
+		{m.intelCompareText()}
+	</p>
 
-	<ul class="heads">
+	<ul class="mt-[0.9rem] grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-3">
 		{#each heads as head, index (head.code)}
-			<li animate:flip={{ duration: still }} in:fade={{ duration: still }}>
-				<p class="who">
+			<li
+				class="rounded-2xl border border-line bg-card px-4 py-[0.8rem]"
+				animate:flip={{ duration: still }}
+				in:fade={{ duration: still }}
+			>
+				<p
+					class="flex min-h-7 items-center gap-2 font-bold leading-[1.2] [overflow-wrap:anywhere] text-strong"
+				>
 					{@render shape(index)}
 					<span aria-hidden="true">{regionFlag(head.code) ?? ''}</span>
 					{#if index}
-						<a href="/intel/{head.code}">{name(head.code)}</a>
+						<a class="hover:text-accent" href="/intel/{head.code}">{name(head.code)}</a>
 						<button
 							type="button"
+							class="relative ml-auto -my-[0.2rem] -mr-[0.45rem] grid size-[1.9rem] flex-none place-items-center rounded-full text-muted after:absolute after:inset-[-0.45rem] after:content-[''] hover:bg-page-2 hover:text-strong"
 							aria-label="{m.intelCompareRemove()}: {name(head.code)}"
 							title={m.intelCompareRemove()}
 							onclick={() => (others = others.filter((other) => other !== head.code))}
@@ -167,14 +215,16 @@
 					{/if}
 				</p>
 				{#if head.power}
-					<p class="score">
-						<strong>{score.format(head.power.score)}</strong>
+					<p class="flex items-baseline gap-2 text-[0.8rem] tabular-nums text-muted">
+						<strong class="text-[1.6rem] leading-[1.3] font-extrabold text-strong"
+							>{score.format(head.power.score)}</strong
+						>
 						{#if head.place}
 							<span>{m.intelPlace({ place: head.place, count: scores.size })}</span>
 						{/if}
 					</p>
 					{#if head.band}
-						<p class="band">
+						<p class="text-[0.78rem] leading-[1.4] text-muted">
 							{m.intelPowerBand({
 								low: score.format(head.band.low),
 								high: score.format(head.band.high)
@@ -182,16 +232,20 @@
 						</p>
 					{/if}
 				{:else}
-					<p class="band">{m.intelPowerNone()}</p>
+					<p class="text-[0.78rem] leading-[1.4] text-muted">{m.intelPowerNone()}</p>
 				{/if}
 			</li>
 		{/each}
 		{#if others.length < MOST_COMPARED}
-			<li class="add">
+			<li
+				class="grid content-center gap-[0.6rem] rounded-2xl border border-dashed border-line bg-transparent px-4 py-[0.8rem]"
+			>
 				<label>
-					<span>{m.intelCompareAdd()}</span>
+					<span class="mb-[0.35rem] block text-[0.85rem] font-bold text-strong"
+						>{m.intelCompareAdd()}</span
+					>
 					<select
-						class="select"
+						class="select min-h-11 w-full text-base"
 						value=""
 						onchange={(event) => {
 							add(event.currentTarget.value);
@@ -204,9 +258,13 @@
 						{/each}
 					</select>
 				</label>
-				<div class="offers">
+				<div class="flex flex-wrap gap-[0.4rem]">
 					{#each suggested.slice(0, 3) as other (other)}
-						<button type="button" onclick={() => add(other)}>
+						<button
+							type="button"
+							class="relative inline-flex min-h-[2.1rem] items-center gap-[0.3rem] rounded-full border border-line px-[0.7rem] text-[0.8rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:border-accent motion-reduce:transition-none"
+							onclick={() => add(other)}
+						>
 							<IconPlus class="size-3.5" aria-hidden="true" />
 							{name(other)}
 						</button>
@@ -216,11 +274,11 @@
 		{/if}
 	</ul>
 
-	<div class="blocks">
+	<div class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-3">
 		{#if pillars.length}
-			<div>
-				<h3>{m.intelPowerTitle()}</h3>
-				<ul class="lines">
+			<div class="rounded-2xl border border-line bg-card px-[1.1rem] py-4">
+				<h3 class="text-[0.95rem] font-extrabold text-strong">{m.intelPowerTitle()}</h3>
+				<ul class="mt-[0.8rem] grid gap-[0.85rem]">
 					{#each pillars as line (line.id)}
 						{@render row(
 							PILLAR_NAME[line.id](),
@@ -231,16 +289,19 @@
 						)}
 					{/each}
 				</ul>
-				<p class="source">
+				<p class="mt-4 text-[0.78rem] leading-normal text-muted">
 					{m.intelPowerHint()}
-					<a href="/docs/intel#{m.intelPowerAnchor()}">{m.intelPowerDocs()}</a>
+					<a
+						class="text-accent underline underline-offset-2"
+						href="/docs/intel#{m.intelPowerAnchor()}">{m.intelPowerDocs()}</a
+					>
 				</p>
 			</div>
 		{/if}
 		{#if figures.length}
-			<div>
-				<h3>{m.intelFactsTitle()}</h3>
-				<ul class="lines">
+			<div class="rounded-2xl border border-line bg-card px-[1.1rem] py-4">
+				<h3 class="text-[0.95rem] font-extrabold text-strong">{m.intelFactsTitle()}</h3>
+				<ul class="mt-[0.8rem] grid gap-[0.85rem]">
 					{#each figures as line (line.id)}
 						{@render row(
 							FIGURE_NAME[line.id](),
@@ -251,285 +312,8 @@
 						)}
 					{/each}
 				</ul>
-				<p class="source">{m.intelFiguresSource()}</p>
+				<p class="mt-4 text-[0.78rem] leading-normal text-muted">{m.intelFiguresSource()}</p>
 			</div>
 		{/if}
 	</div>
 </section>
-
-<style>
-	.compare {
-		--tone-0: var(--accent);
-		--tone-1: light-dark(#e08a00, #f0a030);
-		--tone-2: light-dark(#c2255c, #e24d8b);
-		--tone-3: light-dark(#5c3bbf, #9887ef);
-	}
-	/* Each country has a colour and a shape, so that neither has to be told apart alone. */
-	.shape {
-		display: inline-block;
-		width: 0.7rem;
-		height: 0.7rem;
-		flex: none;
-		background: var(--tone-0);
-	}
-	.shape-0 {
-		border-radius: 999px;
-	}
-	.shape-1 {
-		border-radius: 2px;
-		background: var(--tone-1);
-	}
-	.shape-2 {
-		transform: rotate(45deg) scale(0.88);
-		border-radius: 1px;
-		background: var(--tone-2);
-	}
-	.shape-3 {
-		border: 3px solid var(--tone-3);
-		border-radius: 999px;
-		background: var(--card);
-	}
-	.heads {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-		gap: 0.75rem;
-		margin-top: 0.9rem;
-	}
-	.heads > li {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.8rem 1rem;
-	}
-	.who {
-		display: flex;
-		min-height: 1.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		font-weight: 700;
-		line-height: 1.2;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.who a:hover {
-		color: var(--accent);
-	}
-	.who button {
-		position: relative;
-		display: grid;
-		width: 1.9rem;
-		height: 1.9rem;
-		flex: none;
-		place-items: center;
-		margin: -0.2rem -0.45rem -0.2rem auto;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	.who button::after {
-		content: '';
-		position: absolute;
-		inset: -0.45rem;
-	}
-	.who button:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.score {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.score strong {
-		font-size: 1.6rem;
-		font-weight: 800;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.band {
-		font-size: 0.78rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.heads .add {
-		display: grid;
-		align-content: center;
-		gap: 0.6rem;
-		border-style: dashed;
-		background: transparent;
-	}
-	.add label > span {
-		display: block;
-		margin-bottom: 0.35rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.add .select {
-		width: 100%;
-		min-height: 2.75rem;
-		font-size: 1rem;
-	}
-	.offers {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	.offers button {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.1rem;
-		align-items: center;
-		gap: 0.3rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.7rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.offers button::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem 0;
-	}
-	.offers button:hover {
-		border-color: var(--accent);
-	}
-	.blocks {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-		align-items: start;
-		gap: 0.75rem;
-		margin-top: 0.75rem;
-	}
-	.blocks > div {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1rem 1.1rem;
-	}
-	h3 {
-		font-size: 0.95rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.lines {
-		display: grid;
-		gap: 0.85rem;
-		margin-top: 0.8rem;
-	}
-	.lines li {
-		display: grid;
-		grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-		align-items: baseline;
-		gap: 0.1rem 0.9rem;
-		font-size: 0.875rem;
-	}
-	.what {
-		color: var(--ink);
-	}
-	small {
-		margin-left: 0.2rem;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.values {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: flex-end;
-		gap: 0.1rem 0.8rem;
-	}
-	.value {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.value .shape {
-		width: 0.55rem;
-		height: 0.55rem;
-		border-width: 2px;
-	}
-	.strip {
-		position: relative;
-		height: 1.5rem;
-		grid-column: 1 / -1;
-		margin-inline: 0.35rem;
-		touch-action: pan-y;
-	}
-	.strip svg {
-		position: absolute;
-		inset: 0.4rem 0;
-		width: 100%;
-		height: 0.7rem;
-		overflow: visible;
-	}
-	.strip path {
-		fill: none;
-		stroke: color-mix(in oklab, var(--muted) 55%, var(--card));
-		stroke-width: 1.5px;
-		vector-effect: non-scaling-stroke;
-	}
-	.strip::before {
-		content: '';
-		position: absolute;
-		inset: 50% 0 auto;
-		border-top: 1px solid var(--line);
-	}
-	.on-line {
-		position: absolute;
-		top: 50%;
-		width: 0.85rem;
-		height: 0.85rem;
-		margin: -0.425rem 0 0 -0.425rem;
-		box-shadow: 0 0 0 2px var(--card);
-		transition: left 350ms ease;
-	}
-	.tip {
-		position: absolute;
-		bottom: calc(100% - 0.1rem);
-		z-index: 2;
-		display: grid;
-		width: max-content;
-		max-width: 12rem;
-		transform: translateX(-50%);
-		border: 1px solid var(--line);
-		border-radius: 0.6rem;
-		background: var(--card);
-		box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
-		padding: 0.3rem 0.6rem;
-		font-size: 0.78rem;
-		line-height: 1.35;
-		pointer-events: none;
-		color: var(--ink);
-	}
-	.tip strong {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.source {
-		margin-top: 1rem;
-		font-size: 0.78rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.source a {
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 2px;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.on-line,
-		.offers button {
-			transition: none;
-		}
-	}
-</style>

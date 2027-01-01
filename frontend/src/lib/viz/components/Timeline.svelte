@@ -84,29 +84,46 @@
 </script>
 
 {#if line && bars.length > 1}
-	<section aria-labelledby="viz-when">
-		<header>
-			<h3 id="viz-when">{m.vizTimeline()}</h3>
+	<section class="min-w-0" aria-labelledby="viz-when">
+		<header class="flex flex-wrap items-center gap-x-4 gap-y-0">
+			<h3 id="viz-when" class="font-extrabold text-strong">{m.vizTimeline()}</h3>
 			{#if sure && rest}
-				<ul aria-hidden="true">
-					<li>{kindName(mode === 'words' ? 'text' : 'same', mode)}</li>
-					<li class="rest">{kindName('alike', mode)}</li>
+				<ul class="flex flex-wrap gap-x-[0.9rem] text-[0.8rem] text-ink" aria-hidden="true">
+					<li
+						class="before:mr-[0.4rem] before:inline-block before:size-[0.6rem] before:rounded-[3px] before:bg-accent before:content-['']"
+					>
+						{kindName(mode === 'words' ? 'text' : 'same', mode)}
+					</li>
+					<li
+						class="rest before:mr-[0.4rem] before:inline-block before:size-[0.6rem] before:rounded-[3px] before:bg-[color-mix(in_srgb,var(--muted)_62%,var(--card))] before:content-['']"
+					>
+						{kindName('alike', mode)}
+					</li>
 				</ul>
 			{/if}
-			<p>
+			<p
+				class="flex min-h-11 flex-[1_1_100%] items-center justify-between gap-3 text-sm font-semibold text-ink tabular-nums"
+			>
 				{#if told}
 					<span>{told}</span>
 				{:else}
-					<span class="quiet">{m.vizTimelineHint()}</span>
+					<span class="quiet font-normal text-muted">{m.vizTimelineHint()}</span>
 				{/if}
 				{#if picked}
-					<button type="button" onclick={() => (picked = null)}>{m.vizTimelineClear()}</button>
+					<button
+						type="button"
+						class="min-h-11 flex-none font-bold text-accent hover:underline hover:underline-offset-[0.25em]"
+						onclick={() => (picked = null)}>{m.vizTimelineClear()}</button
+					>
 				{/if}
 			</p>
 		</header>
 		<div
 			bind:this={plot}
-			class={['plot', lit && 'picked']}
+			class={[
+				'plot grid h-20 cursor-pointer grid-cols-[repeat(var(--count),minmax(0,1fr))] touch-pan-y border-b border-line outline-none select-none',
+				lit && 'picked'
+			]}
 			role="toolbar"
 			{...{ focusgroup: 'toolbar' }}
 			tabindex="-1"
@@ -126,7 +143,12 @@
 				{#if bar.count}
 					<button
 						type="button"
-						class={{ on }}
+						class={[
+							'flex min-w-0 flex-col items-center justify-end gap-[2px] transition-colors duration-[120ms] hover:bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-accent motion-reduce:transition-none',
+							on
+								? 'on rounded-none bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]'
+								: 'rounded-t-[0.35rem]'
+						]}
 						aria-pressed={Boolean(picked && within(bar.from, picked))}
 						aria-label="{text(bar)}: {bar.count}"
 						onfocus={() => (over = index)}
@@ -138,151 +160,43 @@
 							else toggle(bar);
 						}}
 					>
-						{#if bar.rest}<i class="rest" style:--part={bar.rest / most}></i>{/if}
-						{#if bar.sure}<i style:--part={bar.sure / most}></i>{/if}
+						{#if bar.rest}<i
+								class={[
+									'rest min-h-[5px] w-[min(72%,1.5rem)] shrink bg-[color-mix(in_srgb,var(--muted)_62%,var(--card))] transition-opacity duration-150 first:rounded-t-[4px] motion-reduce:transition-none [height:calc(var(--part)*100%)]',
+									lit && !on && 'opacity-35'
+								]}
+								style:--part={bar.rest / most}
+							></i>{/if}
+						{#if bar.sure}<i
+								class={[
+									'min-h-[5px] w-[min(72%,1.5rem)] shrink bg-accent transition-opacity duration-150 first:rounded-t-[4px] motion-reduce:transition-none [height:calc(var(--part)*100%)]',
+									lit && !on && 'opacity-35'
+								]}
+								style:--part={bar.sure / most}
+							></i>{/if}
 					</button>
 				{:else}
-					<span class={{ on }}></span>
+					<span
+						class={[
+							'flex min-w-0 flex-col items-center justify-end gap-[2px] transition-colors duration-[120ms] motion-reduce:transition-none',
+							on
+								? 'on rounded-none bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]'
+								: 'rounded-t-[0.35rem]'
+						]}
+					></span>
 				{/if}
 			{/each}
 		</div>
-		<div class="marks" aria-hidden="true">
+		<div class="marks relative h-[1.4rem] text-xs text-muted tabular-nums" aria-hidden="true">
 			{#each marks as mark, at (mark.index)}
 				<span
-					class={{ end: at > 0 && mark.index === bars.length - 1 }}
+					class={[
+						'absolute top-[0.3rem] whitespace-nowrap',
+						at > 0 && mark.index === bars.length - 1 ? 'end right-0 left-auto' : 'left-[var(--at)]'
+					]}
 					style:--at="{(mark.index / bars.length) * 100}%">{mark.text}</span
 				>
 			{/each}
 		</div>
 	</section>
 {/if}
-
-<style>
-	section {
-		min-width: 0;
-	}
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 1rem;
-	}
-	h3 {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.9rem;
-		font-size: 0.8rem;
-		color: var(--ink);
-	}
-	li::before {
-		content: '';
-		display: inline-block;
-		width: 0.6rem;
-		height: 0.6rem;
-		margin-right: 0.4rem;
-		border-radius: 3px;
-		background: var(--accent);
-	}
-	p {
-		display: flex;
-		flex: 1 1 100%;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		min-height: 2.75rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.quiet {
-		font-weight: 400;
-		color: var(--muted);
-	}
-	p button {
-		min-height: 2.75rem;
-		flex: none;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	p button:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.25em;
-	}
-	.plot {
-		display: grid;
-		height: 5rem;
-		grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-		border-bottom: 1px solid var(--line);
-		cursor: pointer;
-		outline: none;
-		touch-action: pan-y;
-		user-select: none;
-	}
-	.plot > * {
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
-		justify-content: flex-end;
-		align-items: center;
-		gap: 2px;
-		border-radius: 0.35rem 0.35rem 0 0;
-		transition: background-color 120ms;
-	}
-	.plot > button:hover,
-	.plot > .on {
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
-	}
-	.plot > .on {
-		border-radius: 0;
-	}
-	.plot > button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -1px;
-	}
-	i {
-		width: min(72%, 1.5rem);
-		height: calc(var(--part) * 100%);
-		min-height: 5px;
-		flex-shrink: 1;
-		background: var(--accent);
-		transition: opacity 150ms;
-	}
-	i:first-child {
-		border-radius: 4px 4px 0 0;
-	}
-	i.rest,
-	li.rest::before {
-		background: color-mix(in srgb, var(--muted) 62%, var(--card));
-	}
-	.picked > :not(.on) i {
-		opacity: 0.35;
-	}
-	.marks {
-		position: relative;
-		height: 1.4rem;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.marks span {
-		position: absolute;
-		top: 0.3rem;
-		left: var(--at);
-		white-space: nowrap;
-	}
-	.marks .end {
-		right: 0;
-		left: auto;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.plot > *,
-		i {
-			transition: none;
-		}
-	}
-</style>

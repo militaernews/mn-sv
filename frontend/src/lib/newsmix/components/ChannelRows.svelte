@@ -70,12 +70,25 @@
 
 <svelte:window {onkeydown} />
 
-<div class="frame">
-	<div class={['wait', busy && 'on']} aria-hidden="true"></div>
-	<ol bind:this={list} class={['channels', busy && 'old']} aria-busy={busy}>
+<div class="relative">
+	<div
+		class={[
+			`absolute -top-0.5 right-4 left-4 z-[1] h-0.5 overflow-hidden rounded-full after:absolute after:inset-0 after:w-2/5 after:rounded-[inherit] after:bg-accent after:content-[''] motion-safe:after:animate-[nm-along_900ms_ease-in-out_infinite] motion-reduce:after:w-full motion-reduce:after:opacity-50 motion-reduce:after:animate-none`,
+			busy ? 'visible' : 'invisible'
+		]}
+		aria-hidden="true"
+	></div>
+	<ol
+		bind:this={list}
+		class={[
+			'overflow-clip rounded-2xl border border-line bg-card transition-opacity duration-150 ease-[ease] motion-reduce:transition-none',
+			busy && 'opacity-60'
+		]}
+		aria-busy={busy}
+	>
 		{#each channels as channel, index (channel.channelId)}
 			<li
-				class="entry"
+				class="relative @container [content-visibility:auto] [contain-intrinsic-size:auto_72px] [scroll-margin-block:8rem_6rem] [&:not(:first-child)]:border-t [&:not(:first-child)]:border-[color-mix(in_srgb,var(--line)_60%,transparent)]"
 				animate:flip={{ duration: moving }}
 				in:fade={{ duration: moving && 180, delay: moving && Math.min(index % 40, 12) * 14 }}
 			>
@@ -93,69 +106,12 @@
 </div>
 
 <style>
-	.frame {
-		position: relative;
-	}
-	.channels {
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		transition: opacity 150ms ease;
-	}
-	.old {
-		opacity: 0.6;
-	}
-	.entry {
-		position: relative;
-		/* The row adapts to the width of the list, not to the window. */
-		container-type: inline-size;
-		/* Long lists: the browser skips layout and paint for rows off screen. */
-		content-visibility: auto;
-		contain-intrinsic-size: auto 72px;
-		/* Focus from the keyboard must not end up under the search field. */
-		scroll-margin-block: 8rem 6rem;
-	}
-	.entry + .entry {
-		border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
-	}
-	.wait {
-		position: absolute;
-		inset: -2px 1rem auto;
-		z-index: 1;
-		height: 2px;
-		overflow: hidden;
-		border-radius: 999px;
-		visibility: hidden;
-	}
-	.wait.on {
-		visibility: visible;
-	}
-	.wait::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		width: 40%;
-		border-radius: inherit;
-		background: var(--accent);
-		animation: along 900ms ease-in-out infinite;
-	}
-	@keyframes along {
+	@keyframes -global-nm-along {
 		from {
 			transform: translateX(-100%);
 		}
 		to {
 			transform: translateX(250%);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.channels {
-			transition: none;
-		}
-		.wait::after {
-			width: 100%;
-			opacity: 0.5;
-			animation: none;
 		}
 	}
 </style>

@@ -59,65 +59,98 @@
 {#if signedIn && configured}
 	{@render children()}
 {:else if signedIn}
-	<section class="notice">
-		<h2>{m.litfassUnavailableTitle()}</h2>
-		<p>{m.litfassErrNotConfigured()}</p>
-		<div class="ways">
-			<a class="mn-button is-main" href={BOT} target="_blank" rel="noreferrer">
+	<section
+		class="notice mb-5 rounded-[1.375rem] border border-line bg-card p-[clamp(1.1rem,3vw,1.75rem)]"
+	>
+		<h2
+			class="[font-size:clamp(1.35rem,4vw,1.9rem)] leading-[1.2] font-extrabold text-strong text-balance"
+		>
+			{m.litfassUnavailableTitle()}
+		</h2>
+		<p class="mt-2 max-w-[40rem] text-base leading-[1.6]">{m.litfassErrNotConfigured()}</p>
+		<div class="ways mt-[1.1rem] flex flex-wrap gap-[0.6rem]">
+			<a
+				class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+				href={BOT}
+				target="_blank"
+				rel="noreferrer"
+			>
 				<IconExternalLink class="size-4" aria-hidden="true" />{m.litfassOpenBot()}
 			</a>
-			<a class="mn-button" href="/docs/litfass">
+			<a
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+				href="/docs/litfass"
+			>
 				<IconBookOpen class="size-4" aria-hidden="true" />{m.litfassReadGuide()}
 			</a>
 		</div>
 	</section>
 {:else}
-	<div class="intro">
-		<section>
-			<h2>{m.litfassIntroTitle()}</h2>
-			<p>{m.litfassIntroText()}</p>
-			<div class="ways">
+	<div
+		class="intro grid gap-7 min-[60rem]:grid-cols-[minmax(0,1fr)_25rem] min-[60rem]:items-start min-[60rem]:gap-12"
+	>
+		<section class="min-w-0">
+			<h2
+				class="[font-size:clamp(1.35rem,4vw,1.9rem)] leading-[1.2] font-extrabold text-strong text-balance"
+			>
+				{m.litfassIntroTitle()}
+			</h2>
+			<p class="mt-2 max-w-[40rem] text-base leading-[1.6]">{m.litfassIntroText()}</p>
+			<div class="ways mt-[1.1rem] flex flex-wrap gap-[0.6rem]">
 				<a
-					class="mn-button is-main"
+					class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 					href="/login?next={encodeURIComponent(next)}"
 					data-sveltekit-reload
 				>
 					<IconLogIn class="size-4" aria-hidden="true" />{m.litfassSignInToManage()}
 				</a>
-				<a class="mn-button" href="/litfass/new">
+				<a
+					class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					href="/litfass/new"
+				>
 					<IconPencilLine class="size-4" aria-hidden="true" />{m.litfassWriteFirst()}
 				</a>
 			</div>
-			<p class="hint">{m.litfassWriteFirstHint()}</p>
-			<ul>
+			<p class="hint mt-[0.6rem] text-[0.85rem] text-muted">{m.litfassWriteFirstHint()}</p>
+			<ul class="mt-7 grid gap-4 border-t border-line pt-5">
 				{#each FEATURES as { icon: Icon, title, text } (title)}
-					<li>
+					<li class="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-accent">
 						<Icon class="size-5" aria-hidden="true" />
 						<div>
-							<h3>{title()}</h3>
-							<p>{text()}</p>
+							<h3 class="text-base font-extrabold text-strong">{title()}</h3>
+							<p class="text-[0.9rem] leading-normal text-ink">{text()}</p>
 						</div>
 					</li>
 				{/each}
 			</ul>
-			<a class="lf-link" href="/docs/litfass">
+			<a
+				class="mt-3 inline-flex min-h-11 items-center justify-center gap-[0.45rem] text-[0.9rem] font-bold text-accent hover:underline"
+				href="/docs/litfass"
+			>
 				<IconBookOpen class="size-4" aria-hidden="true" />{m.litfassReadGuide()}
 			</a>
 		</section>
-		<section class="example" aria-labelledby="lf-example-title">
-			<h3 id="lf-example-title">{m.litfassExample()}</h3>
+		<section
+			class="example min-w-0 grid content-start gap-[0.9rem] rounded-[1.375rem] border border-line bg-card p-[clamp(1.1rem,3vw,1.75rem)]"
+			aria-labelledby="lf-example-title"
+		>
+			<h3 id="lf-example-title" class="text-base font-extrabold text-strong">
+				{m.litfassExample()}
+			</h3>
 			<FilterChips
 				small
 				label={m.litfassVariant()}
 				options={SHAPES.map(({ id, label }) => ({ id, label: label() }))}
 				bind:value={shape}
 			/>
-			<div class="stage">
+			<div
+				class="stage grid min-h-[19rem] items-center justify-items-center rounded-2xl bg-page-2 p-4 motion-safe:[&>*]:animate-[lf-gate-turn-up_180ms_ease-out]"
+			>
 				{#key shape}<AdCard ad={example} variant={shape} lang={localeState.value} />{/key}
 			</div>
 			<button
 				type="button"
-				class="mn-button is-small"
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5 justify-self-start"
 				onclick={() => (look = (look + 1) % STYLE_PRESETS.length)}
 			>
 				{m.litfassOtherColours()}
@@ -127,105 +160,7 @@
 {/if}
 
 <style>
-	.notice,
-	.example {
-		border: 1px solid var(--line);
-		border-radius: 1.375rem;
-		background: var(--card);
-		padding: clamp(1.1rem, 3vw, 1.75rem);
-	}
-	/* Short links work without the advert server, so they may follow. */
-	.notice {
-		margin-bottom: 1.25rem;
-	}
-	.intro {
-		display: grid;
-		gap: 1.75rem;
-	}
-	.intro > section {
-		min-width: 0;
-	}
-	h2 {
-		font-size: clamp(1.35rem, 4vw, 1.9rem);
-		line-height: 1.2;
-		font-weight: 800;
-		color: var(--strong);
-		text-wrap: balance;
-	}
-	h2 + p {
-		max-width: 40rem;
-		margin-top: 0.5rem;
-		font-size: 1rem;
-		line-height: 1.6;
-	}
-	.ways {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-		margin-top: 1.1rem;
-	}
-	.hint {
-		margin-top: 0.6rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	ul {
-		display: grid;
-		gap: 1rem;
-		margin-top: 1.75rem;
-		border-top: 1px solid var(--line);
-		padding-top: 1.25rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: 0.75rem;
-		color: var(--accent);
-	}
-	h3 {
-		font-size: 1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	li p {
-		font-size: 0.9rem;
-		line-height: 1.5;
-		color: var(--ink);
-	}
-	.intro .lf-link {
-		margin-top: 0.75rem;
-	}
-	.example {
-		display: grid;
-		align-content: start;
-		gap: 0.9rem;
-	}
-	.example > button {
-		justify-self: start;
-	}
-	/* As high as the tallest format, so the page stays still while they are compared. */
-	.stage {
-		display: grid;
-		min-height: 19rem;
-		align-items: center;
-		justify-items: center;
-		border-radius: 1rem;
-		background: var(--bg-2);
-		padding: 1rem;
-	}
-	@media (min-width: 60rem) {
-		.intro {
-			grid-template-columns: minmax(0, 1fr) 25rem;
-			align-items: start;
-			gap: 3rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.stage > :global(*) {
-			animation: turn-up 180ms ease-out;
-		}
-	}
-	@keyframes turn-up {
+	@keyframes -global-lf-gate-turn-up {
 		from {
 			opacity: 0;
 			transform: scale(0.97);

@@ -25,6 +25,11 @@
 			? m.nmSuggestionIs({ value: categoryLabel(suggestion.category) })
 			: m.nmSuggestionNone()
 	);
+	const inputClass =
+		'input h-auto min-h-11 w-full rounded-[var(--radius-field,0.75rem)] border-line bg-card px-3 text-base text-ink transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-muted placeholder:opacity-75 focus:border-accent focus:outline-none focus:shadow-[0_0_0_3px_var(--ring)] aria-[invalid=true]:border-error';
+	const textareaClass =
+		'textarea h-auto min-h-11 w-full rounded-[var(--radius-field,0.75rem)] border-line bg-card px-3 py-[0.6rem] text-base text-ink transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-muted placeholder:opacity-75 focus:border-accent focus:outline-none focus:shadow-[0_0_0_3px_var(--ring)]';
+	const pairClass = 'grid grid-cols-[minmax(0,1fr)] items-start gap-[1.1rem] sm:grid-cols-2';
 	const officialHint = $derived(
 		[
 			suggestion?.official == null
@@ -46,7 +51,7 @@
 	<input
 		id="nm-display"
 		name="displayName"
-		class="nm-input"
+		class={inputClass}
 		autocomplete="off"
 		aria-describedby="nm-display-about"
 		bind:value={$form.displayName}
@@ -75,7 +80,7 @@
 		id="nm-description"
 		name="description"
 		rows="3"
-		class="nm-input"
+		class={textareaClass}
 		bind:value={$form.description}></textarea>
 </Field>
 <Choice
@@ -87,12 +92,12 @@
 	}))}
 	bind:value={$form.reliability}
 />
-<div class="pair">
+<div class={pairClass}>
 	<Field id="nm-reliability-note" label={m.nmReliabilityReason()}>
 		<input
 			id="nm-reliability-note"
 			name="reliabilityNote"
-			class="nm-input"
+			class={inputClass}
 			maxlength="300"
 			autocomplete="off"
 			bind:value={$form.reliabilityNote}
@@ -104,7 +109,7 @@
 			name="rating"
 			type="number"
 			inputmode="numeric"
-			class="nm-input"
+			class={inputClass}
 			bind:value={$form.rating}
 		/>
 	</Field>

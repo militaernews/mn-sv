@@ -44,107 +44,48 @@
 	);
 </script>
 
-<section class="next" aria-label={m.osintNextTitle()}>
-	<ol>
+<section
+	class="next grid grid-cols-[minmax(0,1fr)] gap-2 rounded-2xl border border-line bg-card p-[0.6rem]"
+	aria-label={m.osintNextTitle()}
+>
+	<ol class="m-0 flex list-none flex-wrap gap-[0.35rem] p-0">
 		{#each steps as step, index (step.id)}
-			<li>
+			<li class="flex-auto">
 				<button
 					type="button"
-					class={{ done: step.done, now: step.id === now }}
+					class={[
+						'flex min-h-11 w-full items-center gap-2 rounded-[0.7rem] border px-[0.7rem] py-[0.3rem] text-left text-[0.85rem] font-bold transition-[background-color,border-color] duration-150 hover:bg-page-2',
+						step.done && 'done',
+						step.id === now && 'now',
+						step.id === now
+							? 'border-accent bg-accent-soft text-strong'
+							: 'border-transparent text-muted'
+					]}
 					aria-current={step.id === now ? 'step' : undefined}
 					onclick={() => onpick(step)}
 				>
-					<span class="mark">
+					<span
+						class={[
+							'mark grid size-6 shrink-0 place-items-center rounded-full border-2 text-xs tabular-nums',
+							step.done
+								? 'border-[var(--osint-good)] bg-[var(--osint-good)] text-[var(--bg)]'
+								: step.id === now
+									? 'border-accent'
+									: 'border-line'
+						]}
+					>
 						{#if step.done}<IconCheck aria-hidden="true" />{:else}{index + 1}{/if}
 					</span>
 					<span class="what">
 						{NAMES[step.id]()}
 						{#if step.done}<span class="sr-only">{m.osintNextStepDone()}</span>{/if}
 					</span>
-					{#if step.left}<span class="left">{m.osintNextLeft({ count: step.left })}</span>{/if}
+					{#if step.left}<span class="left ml-auto text-xs whitespace-nowrap tabular-nums"
+							>{m.osintNextLeft({ count: step.left })}</span
+						>{/if}
 				</button>
 			</li>
 		{/each}
 	</ol>
-	<p aria-live="polite">{hint}</p>
+	<p class="m-0 px-[0.4rem] text-[0.85rem] leading-[1.45] text-ink" aria-live="polite">{hint}</p>
 </section>
-
-<style>
-	.next {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.6rem;
-	}
-	ol {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	li {
-		flex: 1 1 auto;
-	}
-	button {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		width: 100%;
-		min-height: 2.75rem;
-		border: 1px solid transparent;
-		border-radius: 0.7rem;
-		padding: 0.3rem 0.7rem;
-		color: var(--muted);
-		font-size: 0.85rem;
-		font-weight: 700;
-		text-align: left;
-		transition:
-			background-color 150ms,
-			border-color 150ms;
-	}
-	button:hover {
-		background: var(--bg-2);
-	}
-	.now {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	.mark {
-		display: grid;
-		flex-shrink: 0;
-		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		border: 2px solid var(--line);
-		border-radius: 999px;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.now .mark {
-		border-color: var(--accent);
-	}
-	.done .mark {
-		border-color: var(--osint-good);
-		background: var(--osint-good);
-		color: var(--bg);
-	}
-	.left {
-		margin-left: auto;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-	p {
-		margin: 0;
-		padding-inline: 0.4rem;
-		color: var(--ink);
-		font-size: 0.85rem;
-		line-height: 1.45;
-	}
-</style>

@@ -78,21 +78,21 @@
 
 <svelte:window {onkeydown} />
 
-<header class="page-head">
+<header class="mb-5 flex flex-wrap items-end justify-between gap-x-5 gap-y-3">
 	<div class="min-w-0 grow basis-72">
 		<h1
 			class={[
-				'text-2xl font-extrabold tracking-tight text-[var(--strong)] sm:text-3xl',
-				code && 'is-code'
+				'text-2xl font-extrabold text-strong sm:text-3xl',
+				code ? 'font-mono tracking-normal [overflow-wrap:anywhere]' : 'tracking-tight'
 			]}
 		>
 			{title}
 		</h1>
-		{#if text}<p class="mt-1 max-w-[65ch] text-sm text-pretty text-[var(--muted)]">{text}</p>{/if}
+		{#if text}<p class="mt-1 max-w-[65ch] text-sm text-pretty text-muted">{text}</p>{/if}
 	</div>
 	<div class="flex flex-wrap items-center gap-2">
 		<time
-			class="text-xs whitespace-nowrap text-[var(--muted)]"
+			class="text-xs whitespace-nowrap text-muted"
 			datetime={new Date(at).toISOString()}
 			title={formatDateTime(at)}
 		>
@@ -102,7 +102,7 @@
 		</time>
 		<button
 			type="button"
-			class="mn-button"
+			class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 			onclick={() => refresh(true)}
 			aria-disabled={busy}
 			aria-keyshortcuts="r"
@@ -116,19 +116,3 @@
 		{@render children?.()}
 	</div>
 </header>
-
-<style>
-	.page-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 0.75rem 1.25rem;
-		margin-bottom: 1.25rem;
-	}
-	.is-code {
-		font-family: var(--font-mono, monospace);
-		letter-spacing: normal;
-		overflow-wrap: anywhere;
-	}
-</style>

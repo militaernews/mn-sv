@@ -127,9 +127,12 @@
 	<Notices {manager} {hasTelegram} />
 {/if}
 
-<div class="bar">
+<div class="bar flex flex-wrap items-center justify-between gap-x-6 gap-y-0 text-[0.9rem]">
 	{#if stats && ads?.length}
-		<a class="summary" href="#stats">
+		<a
+			class="summary inline-flex min-h-11 items-center gap-[0.4rem] font-semibold text-ink hover:text-accent hover:underline"
+			href="#stats"
+		>
 			{m.litfassSummary({
 				days: String(stats.days),
 				views: number.format(stats.totals.view),
@@ -140,12 +143,15 @@
 		</a>
 	{/if}
 	{#if me}
-		<p class="stars">
+		<p class="stars flex min-h-11 flex-wrap items-center gap-x-2 gap-y-0 text-muted">
 			<IconStar class="size-4" aria-hidden="true" />
 			{m.litfassBalance({ stars: number.format(me.stars ?? 0) })}
 			{#if hasTelegram}
-				<a class="lf-link" href={BUY_STARS} target="_blank" rel="noreferrer"
-					>{m.litfassBuyStars()}</a
+				<a
+					class="ml-[0.35rem] inline-flex min-h-11 items-center justify-center gap-[0.45rem] text-[0.9rem] font-bold text-accent hover:underline"
+					href={BUY_STARS}
+					target="_blank"
+					rel="noreferrer">{m.litfassBuyStars()}</a
 				>
 			{/if}
 		</p>
@@ -157,7 +163,9 @@
 		<h2 bind:this={heading} id="lf-list-title" class="sr-only" tabindex="-1">
 			{m.litfassTabsAds()}
 		</h2>
-		<div class="tools">
+		<div
+			class="tools mt-2 mb-[0.9rem] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[0.6rem] max-[34rem]:grid-cols-[minmax(0,1fr)]"
+		>
 			{#if ads.length > 3}
 				<SearchField
 					bind:value={manager.query}
@@ -165,7 +173,10 @@
 					found={m.litfassAdCount({ shown: String(shown.length), total: String(ads.length) })}
 				/>
 			{/if}
-			<a class="mn-button is-main" href="/litfass/new">
+			<a
+				class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 col-start-2 max-[34rem]:col-start-1 max-[34rem]:row-start-1"
+				href="/litfass/new"
+			>
 				<IconPlus class="size-4" aria-hidden="true" />{m.litfassNewAdvert()}
 			</a>
 			{#if ads.length > 1}
@@ -175,9 +186,14 @@
 					options={chips}
 					bind:value={manager.only}
 				/>
-				<label class="sort">
+				<label
+					class="sort flex items-center gap-2 text-[0.85rem] whitespace-nowrap text-muted max-[34rem]:flex-wrap max-[34rem]:justify-between max-[34rem]:gap-y-0"
+				>
 					<span>{m.litfassSortBy()}</span>
-					<select bind:value={manager.sort}>
+					<select
+						bind:value={manager.sort}
+						class="min-h-11 max-w-full cursor-pointer rounded-[0.8rem] border border-line bg-card px-[0.7rem] text-base font-semibold text-strong"
+					>
 						{#each SORTS as id (id)}<option value={id}>{SORT_NAMES[id]()}</option>{/each}
 					</select>
 				</label>
@@ -188,7 +204,7 @@
 			<Failed text={m.litfassNoFigures()} busy={manager.stats.busy} retry={manager.stats.load} />
 		{/if}
 
-		<ul>
+		<ul class="grid gap-[0.6rem]">
 			{#each shown as ad (ad.id)}
 				<li animate:flip={{ duration: prefersReducedMotion.current ? 0 : 220 }}>
 					<AdRow
@@ -204,11 +220,13 @@
 					/>
 				</li>
 			{:else}
-				<li class="nothing">
+				<li
+					class="nothing grid justify-items-start gap-[0.9rem] rounded-[1.25rem] border border-dashed border-line p-5"
+				>
 					<p>{m.litfassNoMatches()}</p>
 					<button
 						type="button"
-						class="mn-button"
+						class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 						onclick={() => {
 							manager.query = '';
 							manager.only = 'all';
@@ -219,133 +237,37 @@
 		</ul>
 	</section>
 {:else if ads}
-	<section class="start" aria-labelledby="lf-start-title">
-		<h2 bind:this={heading} id="lf-start-title" tabindex="-1">{m.litfassStartTitle()}</h2>
-		<ol>
+	<section
+		class="start mt-3 grid justify-items-start gap-[0.9rem] rounded-[1.25rem] border border-dashed border-line p-5"
+		aria-labelledby="lf-start-title"
+	>
+		<h2
+			bind:this={heading}
+			id="lf-start-title"
+			tabindex="-1"
+			class="text-[1.25rem] font-extrabold text-strong"
+		>
+			{m.litfassStartTitle()}
+		</h2>
+		<ol class="grid list-inside list-decimal gap-[0.35rem]">
 			<li>{m.litfassStartWrite()}</li>
 			<li>{m.litfassStartSwitch()}</li>
 			<li>{m.litfassStartWatch()}</li>
 		</ol>
-		<a class="mn-button is-main" href="/litfass/new">
+		<a
+			class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+			href="/litfass/new"
+		>
 			<IconPlus class="size-4" aria-hidden="true" />{m.litfassNewAdvert()}
 		</a>
 	</section>
 {:else if manager.ads.failure}
 	<Failed text={problem(manager.ads.failure, t)} busy={manager.ads.busy} retry={manager.ads.load} />
 {:else}
-	<ul aria-busy="true" aria-label={m.litfassLoading()}>
-		{#each [0, 1, 2, 3] as row (row)}<li class="ghost mn-skeleton"></li>{/each}
+	<ul aria-busy="true" aria-label={m.litfassLoading()} class="grid gap-[0.6rem]">
+		{#each [0, 1, 2, 3] as row (row)}<li
+				class="ghost h-[5.6rem] animate-pulse rounded-card bg-page-2 motion-reduce:animate-none"
+			></li>{/each}
 	</ul>
 {/if}
 <Ask bind:this={question} />
-
-<style>
-	.bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0 1.5rem;
-		font-size: 0.9rem;
-	}
-	.summary {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.summary:hover {
-		color: var(--accent);
-		text-decoration: underline;
-	}
-	.stars {
-		display: flex;
-		min-height: 2.75rem;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 0.5rem;
-		color: var(--muted);
-	}
-	.stars .lf-link {
-		margin-left: 0.35rem;
-	}
-	.tools {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.6rem 0.75rem;
-		margin: 0.5rem 0 0.9rem;
-	}
-	/* Without the search field the button still stands at the right. */
-	.tools > .mn-button {
-		grid-column: 2;
-	}
-	.sort {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-		white-space: nowrap;
-	}
-	select {
-		max-width: 100%;
-		min-height: 2.75rem;
-		cursor: pointer;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--card);
-		padding: 0 0.7rem;
-		/* Below 16px a phone zooms into the page when the field gets the focus. */
-		font-size: 1rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	ul {
-		display: grid;
-		gap: 0.6rem;
-	}
-	.nothing,
-	.start {
-		display: grid;
-		justify-items: start;
-		gap: 0.9rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.25rem;
-		padding: 1.25rem;
-	}
-	.start {
-		margin-top: 0.75rem;
-	}
-	.start h2 {
-		font-size: 1.25rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.start ol {
-		display: grid;
-		list-style: decimal inside;
-		gap: 0.35rem;
-	}
-	.ghost {
-		height: 5.6rem;
-		border-radius: 1.125rem;
-	}
-	@media (max-width: 34rem) {
-		.tools {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.tools > .mn-button {
-			grid-column: 1;
-			grid-row: 1;
-		}
-		/* The menu goes below its label where both do not fit in one line. */
-		.sort {
-			flex-wrap: wrap;
-			justify-content: space-between;
-			gap: 0 0.5rem;
-		}
-	}
-</style>

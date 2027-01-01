@@ -169,7 +169,10 @@
 	});
 </script>
 
-<div class="figure" style:aspect-ratio="{scene.width} / {scene.height}">
+<div
+	class="figure relative w-full overflow-hidden rounded-2xl bg-[#06142a] shadow-[0_0_0_1px_var(--line),0_18px_40px_-24px_rgb(2_12_30/0.55)]"
+	style:aspect-ratio="{scene.width} / {scene.height}"
+>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 	<svg
 		bind:this={svg}
@@ -179,7 +182,10 @@
 		aria-label={label}
 		aria-describedby="chart-keys"
 		tabindex={ready && !scene.empty ? 0 : undefined}
-		class={[current && 'is-pointing']}
+		class={[
+			'block h-full w-full touch-manipulation select-none focus-visible:rounded-2xl focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-accent',
+			current && 'is-pointing cursor-pointer'
+		]}
 		{onpointermove}
 		{onclick}
 		{onkeydown}
@@ -272,22 +278,50 @@
 	<p id="chart-keys" class="sr-only">{m.chExploreHint()}</p>
 
 	{#if !ready}
-		<div class="sketch" role="status">
+		<div
+			class="sketch absolute inset-x-[8%] top-[26%] bottom-[16%] grid [align-content:space-evenly]"
+			role="status"
+		>
 			<span class="sr-only">{m.chWorking()}</span>
 			{#each [72, 58, 44, 36, 21, 12] as width, index (width)}
-				<span style:--w="{width}%" style:--d="{index * 90}ms"></span>
+				<span
+					class="block h-[clamp(0.5rem,2.4cqw,1.25rem)] w-[var(--w)] rounded-r-[0.3rem] bg-[linear-gradient(90deg,#0d2648,#1c3a63,#0d2648)] bg-[length:200%_100%] motion-safe:animate-[sweep_1.4s_linear_infinite] motion-safe:[animation-delay:var(--d)]"
+					style:--w="{width}%"
+					style:--d="{index * 90}ms"
+				></span>
 			{/each}
 		</div>
 	{/if}
 
 	{#if tip}
-		<div class={['tip', byKeyboard && 'is-steady']} style={tip.style} aria-live="polite">
-			<strong>{tip.hit.title}</strong>
+		<div
+			class={[
+				'tip absolute z-[2] m-[0.6rem] grid w-max max-w-[min(17rem,70%)] gap-[0.2rem] rounded-[0.7rem] border border-[#2c5488] bg-[rgb(9_27_54/0.96)] px-[0.7rem] py-[0.55rem] text-[0.8125rem] leading-[1.35] text-[#eef7ff] shadow-[0_10px_28px_rgb(0_0_0/0.45)] pointer-events-none motion-safe:animate-[tip-in_140ms_ease-out]',
+				byKeyboard && 'is-steady'
+			]}
+			style={tip.style}
+			aria-live="polite"
+		>
+			<strong class="font-bold [overflow-wrap:anywhere]">{tip.hit.title}</strong>
 			{#each tip.hit.lines as line, index (line.name)}
-				<span class={['tip-line', tip.line === index && 'is-near']}>
-					<i style:background={line.color} aria-hidden="true"></i>
-					<span class="tip-name">{line.name}</span>
-					<b>{line.value}</b>
+				<span
+					class={[
+						'tip-line flex items-center gap-[0.45rem] text-[#c9dceb]',
+						tip.line === index && 'is-near'
+					]}
+				>
+					<i
+						class="size-[0.65rem] flex-none rounded-[0.2rem]"
+						style:background={line.color}
+						aria-hidden="true"
+					></i>
+					<span
+						class={[
+							'tip-name min-w-0 flex-1 truncate',
+							tip.line === index && 'font-bold text-white'
+						]}>{line.name}</span
+					>
+					<b class="ml-3 text-white tabular-nums">{line.value}</b>
 				</span>
 			{/each}
 		</div>
@@ -295,111 +329,12 @@
 </div>
 
 <style>
-	.figure {
-		position: relative;
-		width: 100%;
-		overflow: hidden;
-		border-radius: 1rem;
-		background: #06142a;
-		/* The picture is always dark; an outline keeps it in place on the light page. */
-		box-shadow:
-			0 0 0 1px var(--line),
-			0 18px 40px -24px rgb(2 12 30 / 0.55);
-	}
-	svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-		touch-action: manipulation;
-		user-select: none;
-	}
-	svg:focus-visible {
-		outline: 3px solid var(--accent);
-		outline-offset: -3px;
-		border-radius: 1rem;
-	}
-	.is-pointing {
-		cursor: pointer;
-	}
-	.sketch {
-		position: absolute;
-		inset: 26% 8% 16%;
-		display: grid;
-		align-content: space-evenly;
-	}
-	.sketch span:not(.sr-only) {
-		display: block;
-		width: var(--w);
-		height: clamp(0.5rem, 2.4cqw, 1.25rem);
-		border-radius: 0 0.3rem 0.3rem 0;
-		background: linear-gradient(90deg, #0d2648, #1c3a63, #0d2648);
-		background-size: 200% 100%;
-	}
-	.tip {
-		position: absolute;
-		z-index: 2;
-		display: grid;
-		gap: 0.2rem;
-		width: max-content;
-		max-width: min(17rem, 70%);
-		margin: 0.6rem;
-		border: 1px solid #2c5488;
-		border-radius: 0.7rem;
-		background: rgb(9 27 54 / 0.96);
-		padding: 0.55rem 0.7rem;
-		font-size: 0.8125rem;
-		line-height: 1.35;
-		color: #eef7ff;
-		box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
-		pointer-events: none;
-	}
-	.tip strong {
-		overflow-wrap: anywhere;
-		font-weight: 700;
-	}
-	.tip-line {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-		color: #c9dceb;
-	}
-	.tip-line i {
-		flex: none;
-		width: 0.65rem;
-		height: 0.65rem;
-		border-radius: 0.2rem;
-	}
-	.tip-name {
-		min-width: 0;
-		flex: 1;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.tip-line b {
-		margin-left: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: #fff;
-	}
-	.is-near .tip-name {
-		font-weight: 700;
-		color: #fff;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.sketch span:not(.sr-only) {
-			animation: sweep 1.4s linear infinite;
-			animation-delay: var(--d);
-		}
-		.tip {
-			animation: tip-in 140ms ease-out;
-		}
-	}
-	@keyframes sweep {
+	@keyframes -global-sweep {
 		to {
 			background-position: -200% 0;
 		}
 	}
-	@keyframes tip-in {
+	@keyframes -global-tip-in {
 		from {
 			opacity: 0;
 			transform: translateY(4px);

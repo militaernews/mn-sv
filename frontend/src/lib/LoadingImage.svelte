@@ -59,7 +59,9 @@
 	aria-busy={!loaded && !failed}
 >
 	<span
-		class="absolute inset-0 rounded-[inherit] bg-[var(--bg-2)] {failed ? '' : 'pulse'}"
+		class="absolute inset-0 rounded-[inherit] bg-page-2 {failed
+			? ''
+			: 'bg-[linear-gradient(100deg,transparent_30%,color-mix(in_srgb,var(--card)_70%,transparent)_50%,transparent_70%)] bg-[length:200%_100%] motion-safe:animate-[shimmer_1.4s_ease-in-out_infinite]'}"
 		class:hidden={loaded}
 		aria-hidden="true"
 	></span>
@@ -82,27 +84,12 @@
 
 <style>
 	/* A soft shimmer instead of a hard blink; still for reduced motion. */
-	.pulse {
-		background-image: linear-gradient(
-			100deg,
-			transparent 30%,
-			color-mix(in srgb, var(--card) 70%, transparent) 50%,
-			transparent 70%
-		);
-		background-size: 200% 100%;
-		animation: shimmer 1.4s ease-in-out infinite;
-	}
-	@keyframes shimmer {
+	@keyframes -global-shimmer {
 		from {
 			background-position: 150% 0;
 		}
 		to {
 			background-position: -50% 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.pulse {
-			animation: none;
 		}
 	}
 </style>

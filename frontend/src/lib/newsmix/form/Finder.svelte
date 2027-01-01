@@ -93,18 +93,23 @@
 </script>
 
 <section aria-labelledby="nm-find-title">
-	<h2 id="nm-find-title"><label for="nm-find">{m.nmFindTitle()}</label></h2>
-	<p class="lead" id="nm-find-hint">{m.nmFindHint()}</p>
-	<div class="bar">
+	<h2 id="nm-find-title" class="text-[1.05rem] leading-[1.3] font-extrabold text-strong">
+		<label for="nm-find">{m.nmFindTitle()}</label>
+	</h2>
+	<p class="mt-[0.15rem] text-sm leading-[1.45] text-muted" id="nm-find-hint">{m.nmFindHint()}</p>
+	<div
+		class="mt-3 flex items-center gap-[0.6rem] rounded-2xl border-[1.5px] border-line bg-card py-1 pr-[0.4rem] pl-[0.9rem] transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)]"
+	>
 		{#if lookup.phase === 'busy'}
-			<IconLoader class="lead-icon size-5 animate-spin" aria-hidden="true" />
+			<IconLoader class="size-5 shrink-0 animate-spin text-muted" aria-hidden="true" />
 		{:else}
-			<IconLink class="lead-icon size-5" aria-hidden="true" />
+			<IconLink class="size-5 shrink-0 text-muted" aria-hidden="true" />
 		{/if}
 		<input
 			bind:this={input}
 			id="nm-find"
 			type="text"
+			class="min-h-[2.9rem] min-w-0 flex-1 bg-transparent text-[1.05rem] text-ink outline-none placeholder:text-muted placeholder:opacity-80"
 			autocomplete="off"
 			autocapitalize="none"
 			autocorrect="off"
@@ -120,11 +125,20 @@
 			}}
 		/>
 		{#if text}
-			<button type="button" class="round" aria-label={m.uiClear()} onclick={() => put('')}>
+			<button
+				type="button"
+				class="grid size-11 flex-none place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-ink"
+				aria-label={m.uiClear()}
+				onclick={() => put('')}
+			>
 				<IconX class="size-5" aria-hidden="true" />
 			</button>
 		{:else if canPaste}
-			<button type="button" class="mn-pill is-small" onclick={paste}>
+			<button
+				type="button"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
+				onclick={paste}
+			>
 				<IconClipboard class="size-4" aria-hidden="true" />{m.convPaste()}
 			</button>
 		{/if}
@@ -132,34 +146,50 @@
 
 	<div id="nm-find-answer" role="status" tabindex="-1">
 		{#if answer}
-			<p class={['answer', answer.tone]} transition:slide={{ duration }}>
+			<p
+				class="mt-3 flex items-center gap-[0.6rem] text-[0.9rem] leading-[1.45] font-semibold text-ink"
+				transition:slide={{ duration }}
+			>
 				{#if answer.tone === 'bad'}
-					<IconCircleAlert class="size-5" aria-hidden="true" />
+					<IconCircleAlert
+						class="size-5 shrink-0 text-[color-mix(in_srgb,var(--color-warning)_70%,var(--ink))]"
+						aria-hidden="true"
+					/>
 				{:else if answer.tone === 'good'}
-					<IconCircleCheck class="size-5" aria-hidden="true" />
+					<IconCircleCheck
+						class="size-5 shrink-0 text-[color-mix(in_srgb,var(--color-success)_62%,var(--ink))]"
+						aria-hidden="true"
+					/>
 				{:else if answer.tone === 'known'}
-					<IconSparkles class="size-5" aria-hidden="true" />
+					<IconSparkles class="size-5 shrink-0 text-accent" aria-hidden="true" />
 				{/if}
 				{answer.text}
 			</p>
 		{/if}
 	</div>
 	{#if rows.length && !found?.own}
-		<div class="rows" transition:slide={{ duration }}>
-			{#if found?.seen || (!found?.listed && !words)}<p class="ask">{m.nmFindSimilar()}</p>{/if}
+		<div class="mt-[0.6rem]" transition:slide={{ duration }}>
+			{#if found?.seen || (!found?.listed && !words)}<p
+					class="mb-[0.4rem] text-sm font-semibold text-ink"
+				>
+					{m.nmFindSimilar()}
+				</p>{/if}
 			<ChannelRows channels={rows} />
 		</div>
 	{/if}
 	{#if found?.listed}
-		<a class="mn-pill" href="/newsmix/channel/{found.listed.channelId}/edit">
+		<a
+			class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+			href="/newsmix/channel/{found.listed.channelId}/edit"
+		>
 			{canModerate ? m.nmEdit() : m.nmSuggestEdit()}
 		</a>
 	{:else if words && found && !values.username && !values.channelId && (unused || handle)}
-		<div class="use">
+		<div class="mt-3 flex flex-wrap gap-2">
 			{#if unused}
 				<button
 					type="button"
-					class="mn-pill"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 					onclick={() => {
 						onname(name);
 						input?.focus();
@@ -169,104 +199,14 @@
 				</button>
 			{/if}
 			{#if handle}
-				<button type="button" class="mn-pill" onclick={() => put(handle)}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					onclick={() => put(handle)}
+				>
 					{m.nmFindAsHandle({ handle })}
 				</button>
 			{/if}
 		</div>
 	{/if}
 </section>
-
-<style>
-	.lead {
-		margin-top: 0.15rem;
-		font-size: 0.875rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.bar {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		margin-top: 0.75rem;
-		border: 1.5px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.25rem 0.4rem 0.25rem 0.9rem;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.bar:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 3px var(--ring);
-	}
-	.bar > :global(.lead-icon) {
-		flex: none;
-		color: var(--muted);
-	}
-	input {
-		min-width: 0;
-		min-height: 2.9rem;
-		flex: 1;
-		background: transparent;
-		font-size: 1.05rem;
-		color: var(--ink);
-		outline: none;
-	}
-	input::placeholder {
-		color: var(--muted);
-		opacity: 0.8;
-	}
-	.round {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	.round:hover {
-		background: var(--accent-soft);
-		color: var(--ink);
-	}
-	.answer {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		margin-top: 0.75rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		line-height: 1.45;
-		color: var(--ink);
-	}
-	.answer > :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-	.answer.good > :global(svg) {
-		color: color-mix(in srgb, var(--color-success) 62%, var(--ink));
-	}
-	.answer.bad > :global(svg) {
-		color: color-mix(in srgb, var(--color-warning) 70%, var(--ink));
-	}
-	.rows {
-		margin-top: 0.6rem;
-	}
-	.ask {
-		margin-bottom: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	section > :global(.mn-pill),
-	.use {
-		margin-top: 0.75rem;
-	}
-	.use {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-</style>

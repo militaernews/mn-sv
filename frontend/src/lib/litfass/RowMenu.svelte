@@ -50,7 +50,7 @@
 	bind:this={trigger}
 	id="{id}-button"
 	type="button"
-	class="more"
+	class="more grid size-11 flex-none place-items-center rounded-full text-muted transition-[background-color] duration-150 ease-[ease] hover:bg-page-2 hover:text-strong aria-expanded:bg-page-2 aria-expanded:text-strong"
 	aria-label={label}
 	title={label}
 	aria-haspopup="menu"
@@ -63,7 +63,13 @@
 >
 	<IconMore class="size-5" aria-hidden="true" />
 </button>
-<div bind:this={menu} id="{id}-menu" popover="auto" class="lf-float" ontoggle={toggled}>
+<div
+	bind:this={menu}
+	id="{id}-menu"
+	popover="auto"
+	class="fixed inset-auto my-[0.3rem] max-w-[calc(100%_-_1.5rem)] border border-line bg-card text-ink [box-shadow:0_18px_44px_-16px_rgb(2_12_30_/_0.6)] min-w-56 rounded-2xl p-[0.35rem] [position-area:block-end_span-inline-start] [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline] motion-safe:[&:popover-open]:animate-[lf-float_120ms_ease-out]"
+	ontoggle={toggled}
+>
 	<!-- svelte-ignore a11y_interactive_supports_focus: the focus moves between its items -->
 	<div
 		role="menu"
@@ -80,7 +86,10 @@
 				type={href ? undefined : 'button'}
 				target={href?.startsWith('http') ? '_blank' : undefined}
 				rel={href?.startsWith('http') ? 'noreferrer' : undefined}
-				class={['item', bad && 'is-bad']}
+				class={[
+					'item flex w-full min-h-11 items-center gap-[0.7rem] rounded-[0.7rem] px-3 py-[0.35rem] text-start text-[0.9rem] font-semibold outline-none focus:bg-accent-soft focus-visible:[box-shadow:inset_0_0_0_2px_var(--accent)]',
+					bad ? 'is-bad [color:var(--bad)]' : 'text-strong'
+				]}
 				onclick={() => {
 					menu?.hidePopover();
 					run?.();
@@ -91,61 +100,9 @@
 				<Icon class="size-4.5 shrink-0" aria-hidden="true" />
 				<span>
 					{name}
-					{#if hint}<small>{hint}</small>{/if}
+					{#if hint}<small class="block text-[0.775rem] font-medium text-muted">{hint}</small>{/if}
 				</span>
 			</svelte:element>
 		{/each}
 	</div>
 </div>
-
-<style>
-	.more {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-		transition: background-color 150ms ease;
-	}
-	.more:hover,
-	.more[aria-expanded='true'] {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.lf-float {
-		min-width: 14rem;
-		border-radius: 1rem;
-		padding: 0.35rem;
-	}
-	.item {
-		display: flex;
-		width: 100%;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.7rem;
-		border-radius: 0.7rem;
-		padding: 0.35rem 0.75rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		text-align: start;
-		color: var(--strong);
-		outline: none;
-	}
-	.item:focus {
-		background: var(--accent-soft);
-	}
-	.item:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--accent);
-	}
-	small {
-		display: block;
-		font-size: 0.775rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.is-bad {
-		color: var(--bad);
-	}
-</style>

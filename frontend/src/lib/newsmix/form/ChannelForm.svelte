@@ -72,6 +72,16 @@
 		suggestion = null
 	}: Props = $props();
 
+	const panelClass =
+		'min-w-0 rounded-[1.1rem] border border-line bg-card px-[1.1rem] pt-4 pb-[1.2rem]';
+	const partClass = `grid grid-cols-[minmax(0,1fr)] gap-[1.1rem] ${panelClass}`;
+	const headingClass = 'text-[1.05rem] leading-[1.3] font-extrabold text-strong';
+	const pairClass = 'grid grid-cols-[minmax(0,1fr)] items-start gap-[1.1rem] sm:grid-cols-2';
+	const fieldInputClass =
+		'input h-auto min-h-11 w-full rounded-[var(--radius-field,0.75rem)] border-line bg-card px-3 text-base text-ink transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-muted placeholder:opacity-75 focus:border-accent focus:outline-none focus:shadow-[0_0_0_3px_var(--ring)] aria-[invalid=true]:border-error';
+	const atClass =
+		'flex min-h-11 w-full items-center gap-1 rounded-[var(--radius-field,0.75rem)] border border-line bg-card px-3 text-base text-ink transition-[border-color,background-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)] has-[input[aria-invalid=true]]:border-error';
+
 	const locale = $derived(localeState.value);
 	const admin = $derived(mode === 'edit' && canModerate);
 	/** The stored channel, to compare with and to go back to. */
@@ -350,7 +360,11 @@
 			<input
 				id="nm-channel-id"
 				name="channelId"
-				class="nm-input is-code"
+				class={[
+					fieldInputClass,
+					'[font-family:var(--font-mono,monospace)]',
+					auto.has('channelId') && 'bg-accent-soft'
+				]}
 				autocomplete="off"
 				placeholder="-1001234567890"
 				aria-required="true"
@@ -361,13 +375,16 @@
 				onchange={() => sort('channelId')}
 			/>
 		</Field>
-		<details class="help">
-			<summary>{m.nmIdHelpToggle()}</summary>
-			<ul>
+		<details class="text-sm leading-normal text-ink">
+			<summary
+				class="w-fit cursor-pointer py-[0.8rem] text-[0.8rem] font-semibold text-strong underline underline-offset-[0.2em]"
+				>{m.nmIdHelpToggle()}</summary
+			>
+			<ul class="grid list-disc gap-[0.4rem] pl-[1.1rem]">
 				<li>{m.nmIdHelpPrivate()}</li>
 				<li>{m.nmIdHelpPublic()}</li>
 			</ul>
-			<p>{m.nmIdHelpThen()}</p>
+			<p class="mt-[0.4rem] mb-[0.6rem]">{m.nmIdHelpThen()}</p>
 		</details>
 	</div>
 {/snippet}
@@ -377,6 +394,7 @@
 	method="POST"
 	{action}
 	use:enhance
+	class="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]"
 	enctype={mode === 'edit' ? 'multipart/form-data' : undefined}
 	onkeydown={(event) => {
 		if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) {
@@ -385,9 +403,9 @@
 		}
 	}}
 >
-	<div class="parts">
+	<div class="grid min-w-0 gap-4">
 		{#if mode === 'new'}
-			<div class="part">
+			<div class={panelClass}>
 				<Finder
 					bind:text={find}
 					{lookup}
@@ -401,8 +419,8 @@
 			</div>
 		{/if}
 
-		<section class="part" aria-labelledby="nm-part-details">
-			<h2 id="nm-part-details">{m.nmFormDetails()}</h2>
+		<section class={partClass} aria-labelledby="nm-part-details">
+			<h2 id="nm-part-details" class={headingClass}>{m.nmFormDetails()}</h2>
 			<Field
 				id="nm-name"
 				label={m.nmFieldName()}
@@ -413,7 +431,7 @@
 				<input
 					id="nm-name"
 					name="channelName"
-					class="nm-input"
+					class={[fieldInputClass, auto.has('channelName') && 'bg-accent-soft']}
 					autocomplete="off"
 					aria-required="true"
 					aria-invalid={Boolean(error('channelName'))}
@@ -422,7 +440,7 @@
 					oninput={() => claim('channelName')}
 				/>
 			</Field>
-			<div class="pair">
+			<div class={pairClass}>
 				{#if mode === 'new'}{@render channelId()}{/if}
 				<Field
 					id="nm-username"
@@ -431,11 +449,12 @@
 					hint={m.nmFieldUsernameHint()}
 					auto={auto.has('username')}
 				>
-					<div class="nm-input at">
-						<span aria-hidden="true">@</span>
+					<div class={[atClass, auto.has('username') && 'bg-accent-soft']}>
+						<span class="text-muted" aria-hidden="true">@</span>
 						<input
 							id="nm-username"
 							name="username"
+							class="min-h-[2.6rem] min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-ink outline-none"
 							autocomplete="off"
 							autocapitalize="none"
 							autocorrect="off"
@@ -458,7 +477,7 @@
 					<input
 						id="nm-invite"
 						name="invite"
-						class="nm-input"
+						class={fieldInputClass}
 						autocomplete="off"
 						autocapitalize="none"
 						autocorrect="off"
@@ -486,8 +505,8 @@
 			{/if}
 		</section>
 
-		<section class="part" aria-labelledby="nm-part-where">
-			<h2 id="nm-part-where">{m.nmFormWhere()}</h2>
+		<section class={partClass} aria-labelledby="nm-part-where">
+			<h2 id="nm-part-where" class={headingClass}>{m.nmFormWhere()}</h2>
 			<Field
 				id="nm-region"
 				label={m.nmFieldRegion()}
@@ -506,13 +525,15 @@
 		</section>
 
 		{#if admin}
-			<section class="part" aria-labelledby="nm-part-shown">
-				<h2 id="nm-part-shown">{m.nmFormShown()}</h2>
+			<section class={partClass} aria-labelledby="nm-part-shown">
+				<h2 id="nm-part-shown" class={headingClass}>{m.nmFormShown()}</h2>
 				<Editorial {form} {suggestion} />
 			</section>
-			<section class="part" aria-labelledby="nm-part-collect">
-				<h2 id="nm-part-collect">{m.nmFormCollect()}</h2>
-				<label class="switch">
+			<section class={partClass} aria-labelledby="nm-part-collect">
+				<h2 id="nm-part-collect" class={headingClass}>{m.nmFormCollect()}</h2>
+				<label
+					class="flex min-h-11 cursor-pointer items-center gap-[0.8rem] text-[0.9375rem] font-semibold text-ink"
+				>
 					<input
 						type="checkbox"
 						role="switch"
@@ -520,9 +541,15 @@
 						class="toggle"
 						bind:checked={$form.isActive}
 					/>
-					<span>{m.nmActive()}<small>{m.nmFormActiveHint()}</small></span>
+					<span
+						>{m.nmActive()}<small class="block text-[0.8rem] font-medium leading-[1.4] text-muted"
+							>{m.nmFormActiveHint()}</small
+						></span
+					>
 				</label>
-				<label class="switch">
+				<label
+					class="flex min-h-11 cursor-pointer items-center gap-[0.8rem] text-[0.9375rem] font-semibold text-ink"
+				>
 					<input
 						type="checkbox"
 						role="switch"
@@ -530,9 +557,13 @@
 						class="toggle"
 						bind:checked={$form.isSpread}
 					/>
-					<span>{m.nmSpread()}<small>{m.nmFormSpreadHint()}</small></span>
+					<span
+						>{m.nmSpread()}<small class="block text-[0.8rem] font-medium leading-[1.4] text-muted"
+							>{m.nmFormSpreadHint()}</small
+						></span
+					>
 				</label>
-				<div class="pair">
+				<div class={pairClass}>
 					{#if destinations}
 						<Field id="nm-destination" label={m.nmDestination()}>
 							<SearchSelect
@@ -549,47 +580,64 @@
 							/>
 						</Field>
 					{:else}
-						<div class="account">
-							<strong>{m.nmDestination()}</strong>
-							<p>{m.nmFormFeedUnknown()}</p>
+						<div class="text-[0.9375rem] text-ink">
+							<strong class="text-sm font-semibold">{m.nmDestination()}</strong>
+							<p class="py-[0.45rem]">{m.nmFormFeedUnknown()}</p>
 						</div>
 					{/if}
-					<div class="account">
-						<strong>{m.nmPostingAccount()}</strong>
-						<p>{account ?? m.nmNone()}</p>
-						<small>{m.nmPostingAccountHint()}</small>
+					<div class="text-[0.9375rem] text-ink">
+						<strong class="text-sm font-semibold">{m.nmPostingAccount()}</strong>
+						<p class="py-[0.45rem]">{account ?? m.nmNone()}</p>
+						<small class="block text-[0.8rem] font-medium leading-[1.4] text-muted"
+							>{m.nmPostingAccountHint()}</small
+						>
 					</div>
 				</div>
 			</section>
 		{/if}
 
-		<section class="part" aria-labelledby="nm-part-cuts">
-			<h2 id="nm-part-cuts">{m.nmFieldBloats()}</h2>
+		<section class={partClass} aria-labelledby="nm-part-cuts">
+			<h2 id="nm-part-cuts" class={headingClass}>{m.nmFieldBloats()}</h2>
 			<div><Cuts bind:values={$form.bloats} /></div>
 		</section>
 	</div>
 
-	<aside>
-		<section aria-labelledby="nm-preview-title">
-			<h2 id="nm-preview-title">{m.nmPreviewTitle()}</h2>
+	<aside class="grid min-w-0 gap-4 lg:sticky lg:top-[calc(var(--site-header)_+_1rem)]">
+		<section class={panelClass} aria-labelledby="nm-preview-title">
+			<h2 id="nm-preview-title" class={headingClass}>{m.nmPreviewTitle()}</h2>
 			<!-- A picture of the row: everything in it is in the form already. -->
-			<div class="row" inert><ChannelRow channel={row} /></div>
+			<div
+				class="relative mt-[0.6rem] overflow-clip rounded-2xl border border-line [container-type:inline-size]"
+				inert
+			>
+				<ChannelRow channel={row} />
+			</div>
 		</section>
 		{#if mode === 'edit'}
-			<section id="nm-changes" tabindex="-1">
+			<section id="nm-changes" class={panelClass} tabindex="-1">
 				<Changes list={changes} onundo={(key) => undo([key])} onundoall={() => undo(edited)} />
 			</section>
 		{:else}
-			<section class="needs" aria-labelledby="nm-needs-title">
-				<h2 id="nm-needs-title">{m.nmFormNeeds()}</h2>
+			<section class={`hidden lg:block ${panelClass}`} aria-labelledby="nm-needs-title">
+				<h2 id="nm-needs-title" class={headingClass}>{m.nmFormNeeds()}</h2>
 				<ul>
 					{#each needs as need (need.label)}
 						<li>
-							<button type="button" class={[need.done && 'done']} onclick={() => jump(need.id)}>
+							<button
+								type="button"
+								class={[
+									'flex min-h-11 w-full items-center gap-[0.6rem] text-left text-[0.9375rem]',
+									need.done ? 'font-medium text-muted' : 'font-semibold text-ink hover:text-accent'
+								]}
+								onclick={() => jump(need.id)}
+							>
 								{#if need.done}
-									<IconCircleCheck class="size-5" aria-hidden="true" />
+									<IconCircleCheck
+										class="size-5 shrink-0 text-[color-mix(in_srgb,var(--color-success)_62%,var(--ink))]"
+										aria-hidden="true"
+									/>
 								{:else}
-									<IconCircle class="size-5" aria-hidden="true" />
+									<IconCircle class="size-5 shrink-0 text-muted" aria-hidden="true" />
 								{/if}
 								{need.label}
 								<span class="sr-only">({need.done ? m.nmFormDone() : m.nmFormOpen()})</span>
@@ -601,30 +649,42 @@
 		{/if}
 	</aside>
 
-	<div class="bar" {@attach reserveBar}>
+	<div
+		class="sticky bottom-[calc(var(--dock-height,0px)_+_0.75rem_+_env(safe-area-inset-bottom))] z-[15] flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-[1.6rem] border border-line bg-glass py-[0.55rem] pr-[0.55rem] pl-[1.1rem] shadow-[0_14px_34px_-22px_rgb(0_0_0/0.65)] backdrop-blur-[14px] max-[40rem]:grid max-[40rem]:grid-cols-[minmax(6.5rem,1fr)_auto] lg:col-span-full"
+		{@attach reserveBar}
+	>
 		{#if failure}
-			<p class="failure" role="alert">
-				<IconCircleAlert class="size-5" aria-hidden="true" />
+			<p
+				class="flex flex-[1_0_100%] items-center gap-[0.6rem] text-[0.9rem] font-semibold leading-[1.4] text-strong max-[40rem]:col-span-full"
+				role="alert"
+			>
+				<IconCircleAlert class="size-5 shrink-0 text-[var(--color-error)]" aria-hidden="true" />
 				<span>
 					{failure.text}
-					{#if failure.href}<a href={failure.href}>{failure.link}</a>{/if}
+					{#if failure.href}<a class="underline underline-offset-[0.2em]" href={failure.href}
+							>{failure.link}</a
+						>{/if}
 				</span>
 			</p>
 		{/if}
-		<div class="state">
+		<div class="min-w-0 flex-[1_1_9rem] text-[0.85rem] font-semibold leading-[1.35] text-ink">
 			{#snippet says()}
-				<span class={[summary.brief && 'full']}>{summary.full}</span>
-				{#if summary.brief}<span class="brief">{summary.brief}</span>{/if}
+				<span class={[summary.brief && 'max-[40rem]:hidden']}>{summary.full}</span>
+				{#if summary.brief}<span class="hidden max-[40rem]:inline">{summary.brief}</span>{/if}
 			{/snippet}
 			{#if summary.to}
-				<button type="button" onclick={() => jump(summary.to)}>{@render says()}</button>
+				<button
+					type="button"
+					class="min-h-11 text-left underline underline-offset-[0.2em]"
+					onclick={() => jump(summary.to)}>{@render says()}</button
+				>
 			{:else}
 				{@render says()}
 			{/if}
 		</div>
 		<!-- Not disabled while sending, which would lose the focus; a second submit is ignored anyway. -->
 		<button
-			class="mn-pill is-main"
+			class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[40rem]:leading-[1.2]"
 			disabled={unchanged || twice}
 			aria-disabled={$submitting || undefined}
 		>
@@ -639,286 +699,3 @@
 	<!-- One place that says what is wrong, whichever field it is. -->
 	<p class="sr-only" role="status">{problems}</p>
 </form>
-
-<style>
-	form {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
-		align-items: start;
-	}
-	.parts {
-		display: grid;
-		min-width: 0;
-		gap: 1rem;
-	}
-	.part,
-	aside > section {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1rem 1.1rem 1.2rem;
-	}
-	section.part {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.1rem;
-	}
-	form :global(h2) {
-		font-size: 1.05rem;
-		font-weight: 800;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	form :global(.pair) {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.1rem;
-		align-items: start;
-	}
-	form :global(.nm-input) {
-		width: 100%;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-field, 0.75rem);
-		background: var(--card);
-		padding-inline: 0.75rem;
-		/* Smaller text makes phones zoom in on focus. */
-		font-size: 1rem;
-		line-height: 1.5;
-		color: var(--ink);
-		transition:
-			border-color 150ms ease,
-			background-color 300ms ease,
-			box-shadow 150ms ease;
-	}
-	form :global(textarea.nm-input) {
-		padding-block: 0.6rem;
-	}
-	form :global(.nm-input:is(:focus, :focus-within)) {
-		border-color: var(--accent);
-		outline: none;
-		box-shadow: 0 0 0 3px var(--ring);
-	}
-	form :global(.nm-input::placeholder) {
-		color: var(--muted);
-		opacity: 0.75;
-	}
-	form :global(.nm-input:is([aria-invalid='true'], :has([aria-invalid='true']))) {
-		border-color: var(--color-error);
-	}
-	form :global(.auto .nm-input) {
-		background: var(--accent-soft);
-	}
-	.is-code {
-		font-family: var(--font-mono, monospace);
-	}
-	.at {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-	}
-	.at > span {
-		color: var(--muted);
-	}
-	.at > input {
-		min-width: 0;
-		min-height: 2.6rem;
-		flex: 1;
-		background: transparent;
-		outline: none;
-	}
-	.help {
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--ink);
-	}
-	.help summary {
-		width: fit-content;
-		padding-block: 0.8rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--strong);
-		cursor: pointer;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.help ul {
-		display: grid;
-		gap: 0.4rem;
-		list-style: disc;
-		padding-left: 1.1rem;
-	}
-	.help p {
-		margin-block: 0.4rem 0.6rem;
-	}
-	.switch {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.8rem;
-		font-size: 0.9375rem;
-		font-weight: 600;
-		color: var(--ink);
-		cursor: pointer;
-	}
-	.switch small,
-	.account small {
-		display: block;
-		font-size: 0.8rem;
-		font-weight: 500;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.account {
-		font-size: 0.9375rem;
-		color: var(--ink);
-	}
-	.account strong {
-		font-size: 0.875rem;
-		font-weight: 600;
-	}
-	.account p {
-		padding-block: 0.45rem;
-	}
-	aside {
-		display: grid;
-		min-width: 0;
-		gap: 1rem;
-	}
-	.row {
-		position: relative;
-		overflow: clip;
-		margin-top: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		container-type: inline-size;
-	}
-	aside li button {
-		display: flex;
-		width: 100%;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.9375rem;
-		font-weight: 600;
-		text-align: left;
-		color: var(--ink);
-	}
-	aside li button > :global(svg) {
-		flex: none;
-		color: var(--muted);
-	}
-	aside li button:hover {
-		color: var(--accent);
-	}
-	aside li button.done {
-		font-weight: 500;
-		color: var(--muted);
-	}
-	aside li button.done > :global(svg) {
-		color: color-mix(in srgb, var(--color-success) 62%, var(--ink));
-	}
-	/* In reach however long the form is, above the navigation of a phone. */
-	.bar {
-		position: sticky;
-		bottom: calc(var(--dock-height, 0px) + 0.75rem + env(safe-area-inset-bottom));
-		z-index: 15;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 0.5rem 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 1.6rem;
-		background: var(--bg-glass);
-		padding: 0.55rem 0.55rem 0.55rem 1.1rem;
-		backdrop-filter: blur(14px);
-		box-shadow: 0 14px 34px -22px rgb(0 0 0 / 0.65);
-	}
-	/* The site's button back to the top would lie on the one of this bar. */
-	:global(button.to-top.to-top) {
-		bottom: calc(
-			max(1rem, env(safe-area-inset-bottom)) + var(--dock-height, 0px) + var(--nm-bar, 0px)
-		);
-	}
-	.state {
-		min-width: 0;
-		flex: 1 1 9rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		line-height: 1.35;
-		color: var(--ink);
-	}
-	.state button {
-		min-height: 2.75rem;
-		text-align: left;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.failure {
-		display: flex;
-		flex: 1 0 100%;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		line-height: 1.4;
-		color: var(--strong);
-	}
-	.failure > :global(svg) {
-		flex: none;
-		color: var(--color-error);
-	}
-	.failure a {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.brief {
-		display: none;
-	}
-	/* One row, as high as its button, whatever there is to say: with the navigation of a phone below
-	   it, every further line would take the form's place. */
-	@media (width < 40rem) {
-		.bar {
-			display: grid;
-			grid-template-columns: minmax(6.5rem, 1fr) auto;
-		}
-		.failure {
-			grid-column: 1 / -1;
-		}
-		.bar > .mn-pill {
-			line-height: 1.2;
-		}
-		.full {
-			display: none;
-		}
-		.brief {
-			display: inline;
-		}
-	}
-	/* The bar says the same where there is one column. */
-	@media (width < 64rem) {
-		.needs {
-			display: none;
-		}
-	}
-	@media (width >= 40rem) {
-		form :global(.pair) {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	@media (width >= 64rem) {
-		form {
-			grid-template-columns: minmax(0, 1fr) 22rem;
-		}
-		aside {
-			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-		}
-		.bar {
-			grid-column: 1 / -1;
-		}
-	}
-</style>

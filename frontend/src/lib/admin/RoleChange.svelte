@@ -42,9 +42,12 @@
 </script>
 
 {#if !fields}
-	<p class="admin-empty">
+	<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
 		{m.adminUsersNoGrantTarget()}
-		<a class="admin-link" href="/admin/access">{m.adminNavAccess()}</a>
+		<a
+			class="inline-flex min-h-11 items-center gap-1 -my-2.5 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+			href="/admin/access">{m.adminNavAccess()}</a
+		>
 	</p>
 {/if}
 {#if fields || role}
@@ -59,7 +62,11 @@
 					<input type="hidden" name="provider" value={fields?.provider} />
 					<input type="hidden" name="value" value={fields?.value} />
 					<input type="hidden" name="role" value={next} />
-					<button type="submit" class="mn-button" disabled={sender.busy !== null}>
+					<button
+						type="submit"
+						class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+						disabled={sender.busy !== null}
+					>
 						{#if next === 'admin'}
 							<IconShieldCheck class="size-4" aria-hidden="true" />
 							{m.adminMakeAdmin()}
@@ -78,7 +85,11 @@
 				use:enhance={sender.form('revokeRole', steps(null))}
 			>
 				<input type="hidden" name="subject" value={subject} />
-				<button type="submit" class="mn-button" disabled={sender.busy !== null}>
+				<button
+					type="submit"
+					class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					disabled={sender.busy !== null}
+				>
 					<IconUserMinus class="size-4" aria-hidden="true" />
 					{m.adminRoleTake()}
 				</button>

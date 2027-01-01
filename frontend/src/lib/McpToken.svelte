@@ -49,129 +49,66 @@
 			// Clipboard blocked: the token is visible and can be selected by hand.
 		}
 	}
+
+	const actionButton =
+		'btn h-auto min-h-8 rounded-full border border-line bg-card px-[0.65rem] py-[0.2rem] text-[0.75rem] font-bold text-muted shadow-none transition-colors duration-150 hover:border-accent hover:bg-card hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none';
+	const mono = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]';
+	const masked = $derived(status !== 'shown' || !token);
 </script>
 
-<div class="mcp-token">
-	<div class="mcp-token-bar">
-		<span class="mcp-token-name">mn-access</span>
-		<div class="mcp-token-actions">
+<div class="mt-3 overflow-hidden rounded-[0.875rem] border border-line bg-code">
+	<div
+		class="flex flex-wrap items-center justify-between gap-x-2 gap-y-[0.35rem] border-b border-line py-[0.4rem] pr-2 pl-[0.9rem]"
+	>
+		<span class="text-[0.7rem] font-bold tracking-[0.08em] text-muted uppercase {mono}"
+			>mn-access</span
+		>
+		<div class="flex flex-wrap gap-[0.35rem]">
 			<button
 				type="button"
+				class={actionButton}
 				onclick={toggle}
 				aria-pressed={status === 'shown'}
 				disabled={status === 'loading'}
 			>
 				{status === 'shown' ? m.mcpTokenHide() : m.mcpTokenShow()}
 			</button>
-			<button type="button" onclick={copy} disabled={!token || status !== 'shown'}>
+			<button
+				type="button"
+				class={actionButton}
+				onclick={copy}
+				disabled={!token || status !== 'shown'}
+			>
 				{copied ? m.mcpTokenCopied() : m.mcpTokenCopy()}
 			</button>
 		</div>
 	</div>
 
-	<pre><code class:masked={status !== 'shown' || !token}
+	<pre
+		class="overflow-x-auto px-[0.9rem] py-[0.8rem] text-[0.8rem] leading-[1.6] whitespace-pre-wrap [overflow-wrap:anywhere]"><code
+			class={[mono, masked && 'text-muted [letter-spacing:0.1em] select-none']}
 			>{status === 'shown' && token ? token : '••••••••••••••••••••••••••••••••••••'}</code
 		></pre>
 
 	{#if status === 'signin'}
-		<p class="mcp-token-message">
+		<p class="border-t border-line px-[0.9rem] py-2 text-[0.75rem] leading-[1.6] text-muted">
 			{m.mcpTokenSignIn()}
-			<a href="/login">{m.navLogin()}</a>
+			<a href="/login" class="link no-underline hover:underline font-bold text-accent"
+				>{m.navLogin()}</a
+			>
 		</p>
 	{:else if status === 'upgrade'}
-		<p class="mcp-token-message">
+		<p class="border-t border-line px-[0.9rem] py-2 text-[0.75rem] leading-[1.6] text-muted">
 			{m.mcpTokenUpgrade()}
-			<a href="/pricing">Max</a>
+			<a href="/pricing" class="link no-underline hover:underline font-bold text-accent">Max</a>
 		</p>
 	{:else if status === 'error'}
-		<p class="mcp-token-message">{m.mcpTokenError()}</p>
+		<p class="border-t border-line px-[0.9rem] py-2 text-[0.75rem] leading-[1.6] text-muted">
+			{m.mcpTokenError()}
+		</p>
 	{:else}
-		<p class="mcp-token-message">{m.mcpTokenNote()}</p>
+		<p class="border-t border-line px-[0.9rem] py-2 text-[0.75rem] leading-[1.6] text-muted">
+			{m.mcpTokenNote()}
+		</p>
 	{/if}
 </div>
-
-<style>
-	.mcp-token {
-		margin-top: 0.75rem;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 0.875rem;
-		background: var(--code);
-	}
-	.mcp-token-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.35rem 0.5rem;
-		border-bottom: 1px solid var(--line);
-		padding: 0.4rem 0.5rem 0.4rem 0.9rem;
-	}
-	.mcp-token-name {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-		font-size: 0.7rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.mcp-token-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-	.mcp-token-actions button {
-		min-height: 2rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0.2rem 0.65rem;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition:
-			color 150ms ease,
-			border-color 150ms ease;
-	}
-	.mcp-token-actions button:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.mcp-token-actions button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.mcp-token-actions button:disabled {
-		opacity: 0.5;
-	}
-	.mcp-token pre {
-		overflow-x: auto;
-		padding: 0.8rem 0.9rem;
-		font-size: 0.8rem;
-		line-height: 1.6;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-	}
-	.mcp-token code {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-	}
-	.mcp-token code.masked {
-		letter-spacing: 0.1em;
-		color: var(--muted);
-		user-select: none;
-	}
-	.mcp-token-message {
-		border-top: 1px solid var(--line);
-		padding: 0.5rem 0.9rem;
-		font-size: 0.75rem;
-		line-height: 1.6;
-		color: var(--muted);
-	}
-	.mcp-token-message a {
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.mcp-token-message a:hover {
-		text-decoration: underline;
-	}
-</style>

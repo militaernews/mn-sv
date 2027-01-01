@@ -70,58 +70,88 @@
 		formatDateUtc(typeof value === 'number' ? value * 1000 : new Date(value));
 </script>
 
-<section class="mn-panel nm-panel trust" aria-labelledby="nm-reliability">
-	<h2 id="nm-reliability">{m.nmReliability()}</h2>
-	<div class="halves">
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem] @container"
+	aria-labelledby="nm-reliability"
+>
+	<h2 id="nm-reliability" class="text-[1.05rem] font-extrabold text-strong">{m.nmReliability()}</h2>
+	<div class="mt-[0.9rem] grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6 @min-[44rem]:grid-cols-2">
 		<div>
-			<h3>{m.nmReliabilityEditorial()}</h3>
+			<h3 class="mb-2 flex items-center gap-[0.4rem] text-[0.85rem] font-bold text-muted">
+				{m.nmReliabilityEditorial()}
+			</h3>
 			{#if reliability.score}
 				<ScoreSteps value={reliability.score} word={scoreWord(reliability.score)} />
-				{#if reliability.note}<p class="said">{reliability.note}</p>{/if}
+				{#if reliability.note}<p class="mt-[0.45rem] text-[0.925rem] leading-[1.5]">
+						{reliability.note}
+					</p>{/if}
 				{#if reliability.at}
-					<p class="small">{m.nmReliabilityAssessed({ date: day(reliability.at) })}</p>
+					<p class="mt-[0.3rem] text-[0.8rem] text-muted">
+						{m.nmReliabilityAssessed({ date: day(reliability.at) })}
+					</p>
 				{/if}
 			{:else}
-				<p class="said">{m.nmReliabilityNotRated()}</p>
+				<p class="mt-0 text-[0.925rem] leading-[1.5]">{m.nmReliabilityNotRated()}</p>
 			{/if}
 			{#if factuality}
-				<h3 class="second">
+				<h3
+					class="mb-2 mt-[1.4rem] flex items-center gap-[0.4rem] text-[0.85rem] font-bold text-muted"
+				>
 					<IconSparkles class="size-3.5" aria-hidden="true" />{m.nmFactualityTitle()}
 				</h3>
 				<ScoreSteps value={factuality.score} word={FACTUALITY[factuality.score - 1]()} />
-				{#if factuality.note}<p class="said">{factuality.note}</p>{/if}
-				<p class="small">
+				{#if factuality.note}<p class="mt-[0.45rem] text-[0.925rem] leading-[1.5]">
+						{factuality.note}
+					</p>{/if}
+				<p class="mt-[0.3rem] text-[0.8rem] text-muted">
 					{#if factuality.at}{m.nmFactualityRated({ date: day(factuality.at) })}{/if}
 					{#if factuality.model}<span class="font-mono">({factuality.model})</span>{/if}
-					<a href="/docs/newsmix#{m.nmFactualityAnchor()}">{m.nmFactualityMore()}</a>
+					<a class="font-bold text-accent" href="/docs/newsmix#{m.nmFactualityAnchor()}"
+						>{m.nmFactualityMore()}</a
+					>
 				</p>
 			{/if}
 		</div>
 		<div>
-			<h3>{m.nmSignalsTitle()}</h3>
+			<h3 class="mb-2 flex items-center gap-[0.4rem] text-[0.85rem] font-bold text-muted">
+				{m.nmSignalsTitle()}
+			</h3>
 			{#if shares.length}
-				<dl>
+				<dl class="grid gap-4">
 					{#each shares as row, i (row.id)}
-						<div style:--i={i}>
-							<dt>{row.label}</dt>
-							<dd>
-								<b>{row.value}%</b>
+						<div
+							class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-[0.8rem]"
+							style:--i={i}
+						>
+							<dt class="text-[0.925rem] font-semibold text-strong">{row.label}</dt>
+							<dd class="flex items-baseline gap-[0.7rem]">
+								<b class="order-1 min-w-[2.9rem] text-right text-[1.1rem] tabular-nums text-strong"
+									>{row.value}%</b
+								>
 								{#if row.typical !== null}
-									<small>{m.nmStandTypical({ value: `${row.typical}%` })}</small>
+									<small class="text-[0.8rem] tabular-nums text-muted"
+										>{m.nmStandTypical({ value: `${row.typical}%` })}</small
+									>
 								{/if}
 							</dd>
-							<dd class="told">
-								<span class="bar" aria-hidden="true">
-									<i style:width="{row.value}%"></i>
-									{#if row.typical !== null}<em style:left="{row.typical}%"></em>{/if}
+							<dd class="col-span-full grid gap-0">
+								<span class="relative mt-[0.35rem] h-2 rounded-full bg-line" aria-hidden="true">
+									<i
+										class="absolute inset-y-0 left-0 rounded-full bg-accent motion-safe:animate-[nm-trust-fill_600ms_calc(var(--i)*90ms)_cubic-bezier(0.2,0.9,0.25,1)_backwards]"
+										style:width="{row.value}%"
+									></i>
+									{#if row.typical !== null}<em
+											class="absolute -top-[0.2rem] h-[0.9rem] w-[3px] [translate:-50%_0] rounded-[2px] bg-strong shadow-[0_0_0_1.5px_var(--card)]"
+											style:left="{row.typical}%"
+										></em>{/if}
 								</span>
-								<span class="small">{row.hint}</span>
+								<span class="mt-[0.3rem] text-[0.8rem] text-muted">{row.hint}</span>
 							</dd>
 						</div>
 					{/each}
 				</dl>
 				{#if signals && signals.corroborated !== null}
-					<p class="small">
+					<p class="mt-[0.3rem] text-[0.8rem] text-muted">
 						{m.nmSignalsBasis({
 							posts: full(signals.posts, locale),
 							days: signals.windowDays,
@@ -130,240 +160,81 @@
 					</p>
 				{/if}
 			{:else}
-				<p class="said">{m.nmSignalsNone()}</p>
+				<p class="mt-0 text-[0.925rem] leading-[1.5]">{m.nmSignalsNone()}</p>
 			{/if}
 		</div>
 	</div>
-	<a class="how" href="/docs/newsmix#{m.nmEngHowAnchor()}">
+	<a
+		class="mt-[0.6rem] inline-flex min-h-[2.75rem] items-center gap-[0.4rem] text-[0.875rem] font-bold text-accent"
+		href="/docs/newsmix#{m.nmEngHowAnchor()}"
+	>
 		<IconInfo class="size-4" aria-hidden="true" />{m.nmEngHow()}
 	</a>
 	{#if canRate}
-		<form method="POST" action="?/reliability" use:enhance>
+		<form
+			class="mt-[0.4rem] flex flex-wrap items-end gap-[0.8rem] border-t border-line pt-4"
+			method="POST"
+			action="?/reliability"
+			use:enhance
+		>
 			<input type="hidden" name="channelId" value={channelId} />
-			<fieldset>
-				<legend>
+			<fieldset class="flex basis-full flex-wrap gap-[0.4rem]">
+				<legend
+					class="mb-[0.4rem] flex items-center gap-[0.4rem] text-[0.875rem] font-bold text-strong"
+				>
 					<IconShield class="size-4" aria-hidden="true" />{m.nmReliabilitySet()}
 				</legend>
-				<label class="choice">
-					<input type="radio" name="score" value="" defaultChecked={!reliability.score} />
+				<label
+					class="relative inline-flex min-h-[2.75rem] cursor-pointer items-center rounded-full border border-line px-[0.9rem] text-[0.85rem] font-semibold hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+				>
+					<input
+						class="absolute inset-0 cursor-pointer opacity-0"
+						type="radio"
+						name="score"
+						value=""
+						defaultChecked={!reliability.score}
+					/>
 					<span>{m.nmReliabilityUnrated()}</span>
 				</label>
 				{#each RELIABILITY_SCORES as value (value)}
-					<label class="choice">
-						<input type="radio" name="score" {value} defaultChecked={reliability.score === value} />
+					<label
+						class="relative inline-flex min-h-[2.75rem] cursor-pointer items-center rounded-full border border-line px-[0.9rem] text-[0.85rem] font-semibold hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+					>
+						<input
+							class="absolute inset-0 cursor-pointer opacity-0"
+							type="radio"
+							name="score"
+							{value}
+							defaultChecked={reliability.score === value}
+						/>
 						<span>{value} · {scoreWord(value)}</span>
 					</label>
 				{/each}
 			</fieldset>
-			<label class="reason">
+			<label class="grid min-w-[min(16rem,100%)] flex-1 gap-[0.3rem] text-[0.85rem]">
 				<span>{m.nmReliabilityReason()}</span>
-				<input name="note" maxlength="280" defaultValue={reliability.note ?? ''} />
+				<input
+					class="min-h-[2.75rem] rounded-[0.7rem] border border-line bg-page-2 px-[0.8rem] text-base text-ink"
+					name="note"
+					maxlength="280"
+					defaultValue={reliability.note ?? ''}
+				/>
 			</label>
-			<button class="mn-pill is-main">{m.nmSave()}</button>
+			<button
+				class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+				>{m.nmSave()}</button
+			>
 			{#if form?.reliabilitySaved}
-				<p role="status" class="small">{m.nmReliabilitySaved()}</p>
+				<p role="status" class="mt-[0.3rem] text-[0.8rem] text-muted">{m.nmReliabilitySaved()}</p>
 			{:else if form?.reliabilityError}
-				<p role="alert" class="small wrong">{m.nmReliabilityFailed()}</p>
+				<p role="alert" class="mt-[0.3rem] text-[0.8rem] text-error">{m.nmReliabilityFailed()}</p>
 			{/if}
 		</form>
 	{/if}
 </section>
 
 <style>
-	.trust {
-		container-type: inline-size;
-	}
-	.halves {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.5rem 2.5rem;
-		margin-top: 0.9rem;
-	}
-	h3 {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		margin-bottom: 0.5rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.second {
-		margin-top: 1.4rem;
-	}
-	.said {
-		margin-top: 0.45rem;
-		font-size: 0.925rem;
-		line-height: 1.5;
-	}
-	h3 + .said {
-		margin-top: 0;
-	}
-	.small {
-		margin-top: 0.3rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.small a {
-		font-weight: 700;
-		color: var(--accent);
-	}
-	dl {
-		display: grid;
-		gap: 1rem;
-	}
-	dl > div {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: baseline;
-		gap: 0 0.8rem;
-	}
-	dt {
-		font-size: 0.925rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	dd {
-		display: flex;
-		align-items: baseline;
-		gap: 0.7rem;
-	}
-	dd b {
-		order: 1;
-		min-width: 2.9rem;
-		text-align: right;
-		font-size: 1.1rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	dd small {
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.told {
-		display: grid;
-		grid-column: 1 / -1;
-		gap: 0;
-	}
-	.bar {
-		position: relative;
-		height: 0.5rem;
-		margin-top: 0.35rem;
-		border-radius: 999px;
-		background: var(--line);
-	}
-	.bar i {
-		position: absolute;
-		inset: 0 auto 0 0;
-		border-radius: 999px;
-		background: var(--accent);
-	}
-	/* What is typical: a mark across the bar. */
-	.bar em {
-		position: absolute;
-		top: -0.2rem;
-		width: 3px;
-		height: 0.9rem;
-		translate: -50% 0;
-		border-radius: 2px;
-		background: var(--strong);
-		box-shadow: 0 0 0 1.5px var(--card);
-	}
-	.how {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		margin-top: 0.6rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	form {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 0.8rem;
-		margin-top: 0.4rem;
-		border-top: 1px solid var(--line);
-		padding-top: 1rem;
-	}
-	fieldset {
-		display: flex;
-		flex-basis: 100%;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	legend {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		margin-bottom: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.choice {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 0.9rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-	}
-	.choice:hover {
-		border-color: var(--accent);
-	}
-	.choice:has(:checked) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	.choice:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.choice input {
-		position: absolute;
-		inset: 0;
-		cursor: pointer;
-		opacity: 0;
-	}
-	.reason {
-		display: grid;
-		min-width: min(16rem, 100%);
-		flex: 1;
-		gap: 0.3rem;
-		font-size: 0.85rem;
-	}
-	.reason input {
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--bg-2);
-		padding-inline: 0.8rem;
-		font-size: 1rem;
-		color: var(--ink);
-	}
-	.wrong {
-		color: var(--color-error);
-	}
-	@container (width >= 44rem) {
-		.halves {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.bar i {
-			animation: fill 600ms calc(var(--i) * 90ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
-		}
-	}
-	@keyframes fill {
+	@keyframes -global-nm-trust-fill {
 		from {
 			width: 0;
 		}

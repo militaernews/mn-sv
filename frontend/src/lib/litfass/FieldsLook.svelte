@@ -41,308 +41,134 @@
 	}
 </script>
 
-<fieldset>
-	<legend>{m.litfassVariant()}</legend>
-	<div class="shapes">
+<fieldset class="grid min-w-0 gap-3">
+	<legend class="mb-2 text-[0.85rem] font-bold text-strong">{m.litfassVariant()}</legend>
+	<div class="shapes grid grid-cols-3 gap-[0.6rem] max-[34rem]:gap-[0.4rem]">
 		{#each SHAPES as shape (shape.id)}
-			<label class="shape">
-				<input type="radio" name="variant" value={shape.id} bind:group={draft.variant} />
-				<span class="sketch is-{shape.id}" aria-hidden="true"><i></i><b></b></span>
+			<label
+				class="shape relative grid cursor-pointer content-start gap-[0.6rem] rounded-2xl border border-line p-3 transition-[border-color] duration-[150ms] ease-[ease] hover:border-accent [&:has(:checked)]:border-accent [&:has(:checked)]:bg-accent-soft [&:has(:checked)]:[box-shadow:inset_0_0_0_1px_var(--accent)] [&:has(:focus-visible)]:[outline:2px_solid_var(--accent)] [&:has(:focus-visible)]:outline-offset-2 max-[34rem]:p-[0.6rem]"
+			>
+				<input
+					type="radio"
+					name="variant"
+					value={shape.id}
+					bind:group={draft.variant}
+					class="absolute inset-0 m-0 cursor-pointer opacity-0"
+				/>
+				<span
+					class={[
+						'sketch grid h-12 items-center gap-1',
+						shape.id === 'card' && 'is-card grid-cols-[1.9rem_minmax(0,3.4rem)]',
+						shape.id === 'banner' && 'is-banner grid-cols-[0.9rem_minmax(0,5.4rem)]',
+						shape.id === 'poster' && 'is-poster grid-cols-[3.4rem] content-center'
+					]}
+					aria-hidden="true"
+					><i
+						class={[
+							'rounded-[0.3rem] [background:color-mix(in_srgb,var(--muted)_40%,transparent)]',
+							shape.id === 'card' && 'h-[1.9rem]',
+							shape.id === 'banner' && 'h-[0.9rem]',
+							shape.id === 'poster' && 'h-[1.7rem]'
+						]}
+					></i><b
+						class={[
+							'rounded-[0.3rem] [background:color-mix(in_srgb,var(--muted)_18%,transparent)]',
+							shape.id === 'card' && 'h-[1.9rem]',
+							shape.id === 'banner' && 'h-[0.9rem]',
+							shape.id === 'poster' && 'h-[0.8rem]'
+						]}
+					></b></span
+				>
 				<span>
-					<strong>{shape.label()}</strong>
-					<small>{shape.hint()}</small>
+					<strong class="block text-[0.9rem] text-strong">{shape.label()}</strong>
+					<small class="text-[0.78rem] text-muted max-[34rem]:hidden">{shape.hint()}</small>
 				</span>
 			</label>
 		{/each}
 	</div>
 </fieldset>
 
-<fieldset>
-	<legend>{m.litfassPreset()}</legend>
-	<div class="presets">
+<fieldset class="grid min-w-0 gap-3">
+	<legend class="mb-2 text-[0.85rem] font-bold text-strong">{m.litfassPreset()}</legend>
+	<div class="presets grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr))]">
 		{#each STYLE_PRESETS as set (set.key)}
 			<button
 				type="button"
+				class="grid gap-[0.35rem] rounded-[0.9rem] px-[0.3rem] pb-[0.45rem] pt-[0.3rem] text-[0.78rem] font-bold text-muted transition-[color] duration-[150ms] ease-[ease] hover:text-strong aria-pressed:bg-accent-soft aria-pressed:text-strong aria-pressed:[box-shadow:inset_0_0_0_2px_var(--accent)]"
 				aria-pressed={preset === set.key}
 				onclick={() => Object.assign(draft, presetColours(set.key))}
 			>
 				<span
-					class="swatch"
+					class="swatch flex h-11 items-center justify-center gap-2 rounded-[0.65rem] text-base font-extrabold [forced-color-adjust:none]"
 					aria-hidden="true"
 					style:background={set.background}
-					style:color={set.color}>Aa<i style:background={set.accent}></i></span
+					style:color={set.color}
+					>Aa<i class="h-3 w-[1.4rem] rounded-full" style:background={set.accent}></i></span
 				>
 				{PRESET_NAMES[set.key]()}
 			</button>
 		{/each}
 	</div>
-	<details open={!preset}>
-		<summary>{m.litfassOwnColours()}</summary>
-		<div class="own">
+	<details open={!preset} class="border-t border-line">
+		<summary class="flex min-h-11 cursor-pointer items-center text-[0.85rem] font-bold text-accent"
+			>{m.litfassOwnColours()}</summary
+		>
+		<div
+			class="own grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))]"
+		>
 			{#each COLOURS as { key, label } (key)}
-				<label>
+				<label class="grid gap-[0.35rem] text-[0.8rem] font-semibold text-muted">
 					{label()}
-					<span class={['pick', problemOf(key) && 'is-wrong']}>
+					<span
+						class={[
+							'pick flex min-h-11 items-center gap-[0.6rem] rounded-xl border bg-page-2 pt-[0.3rem] pr-[0.6rem] pb-[0.3rem] pl-[0.3rem] focus-within:[outline:2px_solid_var(--accent)] focus-within:outline-offset-1',
+							problemOf(key) ? 'is-wrong [border-color:var(--color-error)]' : 'border-line'
+						]}
+					>
 						<input
 							id={fieldId(key)}
 							name={key}
 							type="color"
 							defaultValue={draft[key]}
 							bind:value={draft[key]}
+							class="h-[2.15rem] w-11 flex-none cursor-pointer rounded-lg outline-none"
 						/>
-						<code>{draft[key]}</code>
+						<code class="text-[0.82rem] text-ink">{draft[key]}</code>
 					</span>
 				</label>
 			{/each}
 		</div>
 	</details>
 	{#if seen}
-		<div class={['verdict', !readable && 'is-bad']} role="status">
+		<div
+			class={[
+				'verdict flex flex-wrap items-center gap-2 text-[0.82rem]',
+				readable
+					? 'text-muted'
+					: 'is-bad rounded-[0.9rem] border border-solid [border-color:color-mix(in_srgb,var(--color-warning)_55%,transparent)] px-3 py-[0.6rem] text-ink'
+			]}
+			role="status"
+		>
 			{#if readable}
-				<IconCheck class="size-4" aria-hidden="true" />
-				<p>{m.litfassReadOk({ text: ratio(seen.text), button: ratio(seen.button) })}</p>
+				<IconCheck class="size-4 flex-none [color:var(--good)]" aria-hidden="true" />
+				<p class="flex-[1_1_14rem]">
+					{m.litfassReadOk({ text: ratio(seen.text), button: ratio(seen.button) })}
+				</p>
 			{:else}
-				<IconTriangleAlert class="size-4" aria-hidden="true" />
-				<p>
+				<IconTriangleAlert class="size-4 flex-none [color:var(--doubt)]" aria-hidden="true" />
+				<p class="flex-[1_1_14rem]">
 					{m.litfassReadBad({
 						text: ratio(seen.text),
 						button: ratio(seen.button),
 						limit: ratio(READABLE)
 					})}
 				</p>
-				<button type="button" onclick={fix}>{m.litfassReadFix()}</button>
+				<button
+					type="button"
+					class="min-h-11 rounded-full bg-accent px-4 font-bold text-accent-ink"
+					onclick={fix}>{m.litfassReadFix()}</button
+				>
 			{/if}
 		</div>
 	{/if}
 </fieldset>
-
-<style>
-	fieldset {
-		display: grid;
-		min-width: 0;
-		gap: 0.75rem;
-	}
-	legend {
-		margin-bottom: 0.5rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.shapes {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.6rem;
-	}
-	.shape {
-		position: relative;
-		display: grid;
-		cursor: pointer;
-		align-content: start;
-		gap: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		padding: 0.75rem;
-		transition: border-color 150ms ease;
-	}
-	.shape:hover {
-		border-color: var(--accent);
-	}
-	.shape:has(:checked) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		box-shadow: inset 0 0 0 1px var(--accent);
-	}
-	.shape:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.shape input {
-		position: absolute;
-		inset: 0;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.shape strong {
-		display: block;
-		font-size: 0.9rem;
-		color: var(--strong);
-	}
-	.shape small {
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	.sketch {
-		display: grid;
-		height: 3rem;
-		gap: 0.25rem;
-		align-items: center;
-	}
-	.sketch i,
-	.sketch b {
-		border-radius: 0.3rem;
-		background: color-mix(in srgb, var(--muted) 40%, transparent);
-	}
-	.sketch b {
-		background: color-mix(in srgb, var(--muted) 18%, transparent);
-	}
-	.is-card {
-		grid-template-columns: 1.9rem minmax(0, 3.4rem);
-	}
-	.is-card i,
-	.is-card b {
-		height: 1.9rem;
-	}
-	.is-banner {
-		grid-template-columns: 0.9rem minmax(0, 5.4rem);
-	}
-	.is-banner i,
-	.is-banner b {
-		height: 0.9rem;
-	}
-	.is-poster {
-		grid-template-columns: 3.4rem;
-		align-content: center;
-	}
-	.is-poster i {
-		height: 1.7rem;
-	}
-	.is-poster b {
-		height: 0.8rem;
-	}
-	@media (max-width: 34rem) {
-		.shapes {
-			gap: 0.4rem;
-		}
-		.shape {
-			padding: 0.6rem;
-		}
-		.shape small {
-			display: none;
-		}
-	}
-	.presets {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-		gap: 0.5rem;
-	}
-	.presets button {
-		display: grid;
-		gap: 0.35rem;
-		border-radius: 0.9rem;
-		padding: 0.3rem 0.3rem 0.45rem;
-		font-size: 0.78rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition: color 150ms ease;
-	}
-	.presets button:hover {
-		color: var(--strong);
-	}
-	.presets button[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--strong);
-		box-shadow: inset 0 0 0 2px var(--accent);
-	}
-	.swatch {
-		display: flex;
-		height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border-radius: 0.65rem;
-		font-size: 1rem;
-		font-weight: 800;
-		forced-color-adjust: none;
-	}
-	.swatch i {
-		width: 1.4rem;
-		height: 0.75rem;
-		border-radius: 999px;
-	}
-	details {
-		border-top: 1px solid var(--line);
-	}
-	summary {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.own {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-		gap: 0.75rem;
-	}
-	.own label {
-		display: grid;
-		gap: 0.35rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.pick {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--bg-2);
-		padding: 0.3rem 0.6rem 0.3rem 0.3rem;
-	}
-	.pick:focus-within {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.pick.is-wrong {
-		border-color: var(--color-error);
-	}
-	.pick input {
-		width: 2.75rem;
-		height: 2.15rem;
-		flex: none;
-		cursor: pointer;
-		border-radius: 0.5rem;
-		outline: none;
-	}
-	.pick code {
-		font-size: 0.82rem;
-		color: var(--ink);
-	}
-	.verdict {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.82rem;
-		color: var(--muted);
-	}
-	.verdict > :global(svg) {
-		flex: none;
-		color: var(--good);
-	}
-	.verdict p {
-		flex: 1 1 14rem;
-	}
-	.is-bad {
-		border: 1px solid color-mix(in srgb, var(--color-warning) 55%, transparent);
-		border-radius: 0.9rem;
-		padding: 0.6rem 0.75rem;
-		color: var(--ink);
-	}
-	.is-bad > :global(svg) {
-		color: var(--doubt);
-	}
-	.verdict button {
-		min-height: 2.75rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 1rem;
-		font-weight: 700;
-		color: var(--accent-ink);
-	}
-</style>

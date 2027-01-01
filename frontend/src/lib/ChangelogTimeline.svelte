@@ -90,21 +90,45 @@
 	const newer = $derived(index < days.length - 1 ? stopAt(filled, index, index + 1) : index);
 </script>
 
-<div class="day-slider" bind:this={element}>
-	<p class={['now', peek !== null && 'is-peek']}>
-		<strong>{formatDate(shown.date)}</strong>
+<div
+	class="sticky top-[calc(var(--site-header)+0.5rem)] z-20 grid gap-x-4 gap-y-[0.15rem] rounded-[1.1rem] border border-line bg-glass px-3 pt-2 pb-[0.55rem] backdrop-blur-[14px] sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-center sm:pt-2 sm:pr-2 sm:pb-[0.4rem] sm:pl-4"
+	bind:this={element}
+>
+	<p
+		class="flex items-baseline justify-between gap-3 text-[0.8125rem] tabular-nums text-muted sm:flex-col sm:gap-0"
+	>
+		<strong
+			class={[
+				'text-[0.9375rem] font-extrabold whitespace-nowrap',
+				peek !== null ? 'text-accent' : 'text-strong'
+			]}>{formatDate(shown.date)}</strong
+		>
 		<span>
 			{#if shown.added}{m.homeUpdateNew({ count: shown.added })}{/if}
-			{#if shown.added && shown.fixed}<i aria-hidden="true">·</i>{/if}
+			{#if shown.added && shown.fixed}<i aria-hidden="true" class="not-italic">·</i>{/if}
 			{#if shown.fixed}{m.homeUpdateFixed({ count: shown.fixed })}{/if}
 		</span>
 	</p>
-	<div class="chart">
-		<div class="strip" style:--handle="{HANDLE}px" style:--n={days.length}>
-			<div class="bars" aria-hidden="true">
+	<div class="min-w-0">
+		<div
+			class="relative h-9 border-b border-line"
+			style:--handle="{HANDLE}px"
+			style:--n={days.length}
+		>
+			<div
+				class="absolute inset-y-0 right-[var(--from)] left-[var(--from)] flex [--from:calc((var(--handle)_-_(100%_-_var(--handle))_/_(var(--n)_-_1))_/_2)]"
+				aria-hidden="true"
+			>
 				{#each days as day, i (day.date)}
 					<span
-						class={[since && day.date <= since && 'is-known', i === peek && 'is-peek']}
+						class={[
+							'min-w-0 flex-1 basis-0 [clip-path:inset(calc((1_-_var(--h))*100%)_14%_0_14%_round_2px_2px_0_0)] motion-safe:[transition:clip-path_260ms_cubic-bezier(0.22,1,0.36,1)_calc(var(--i)*1.5ms),background-color_150ms_ease] motion-safe:starting:[clip-path:inset(100%_14%_0_14%_round_2px_2px_0_0)]',
+							i === peek
+								? 'bg-strong'
+								: since && day.date <= since
+									? 'bg-[color-mix(in_srgb,var(--muted)_65%,transparent)]'
+									: 'bg-accent'
+						]}
 						style:--h={count(day) ? Math.max(count(day) / most, 0.06) : 0}
 						style:--i={i}
 					></span>
@@ -118,21 +142,31 @@
 				aria-label={m.changelogTimeline()}
 				aria-valuetext={words(days[index])}
 				title={m.changelogTimelineHint()}
+				class="absolute top-1/2 left-0 m-0 h-11 w-full cursor-pointer appearance-none rounded-[0.4rem] bg-transparent [translate:0_-50%] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-accent [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:h-9 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-[5px] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-strong [&::-moz-range-thumb]:bg-[color-mix(in_srgb,var(--strong)_14%,transparent)] [&::-moz-range-track]:h-full [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:mt-1 [&::-webkit-slider-thumb]:h-9 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-[5px] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-strong [&::-webkit-slider-thumb]:bg-[color-mix(in_srgb,var(--strong)_14%,transparent)] [&:active::-webkit-slider-thumb]:cursor-grabbing"
 				oninput={(event) => slide(event, false)}
 				onchange={(event) => slide(event, true)}
 				onpointermove={aim}
 				onpointerleave={() => (peek = null)}
 			/>
 		</div>
-		<div class="years" style:--n={days.length} aria-hidden="true">
+		<div
+			class="hidden h-4 [grid-template-columns:repeat(var(--n),minmax(0,1fr))] sm:grid"
+			style:--n={days.length}
+			aria-hidden="true"
+		>
 			{#each years as { year, bars } (year)}
-				<span style:grid-column="span {bars}"><b>{year}</b></span>
+				<span
+					class="@container border-l border-line pl-1 text-[0.6875rem] leading-4 text-muted"
+					style:grid-column="span {bars}"
+					><b class="font-semibold @max-[1.6rem]:hidden">{year}</b></span
+				>
 			{/each}
 		</div>
 	</div>
-	<div class="turns">
+	<div class="hidden sm:flex">
 		<button
 			type="button"
+			class="grid size-11 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-150 enabled:hover:bg-accent-soft enabled:hover:text-accent enabled:active:scale-[0.94] disabled:opacity-35 motion-reduce:transition-none motion-reduce:active:scale-100"
 			aria-label={m.changelogOlder()}
 			title={m.changelogOlder()}
 			disabled={older === index}
@@ -142,6 +176,7 @@
 		</button>
 		<button
 			type="button"
+			class="grid size-11 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-150 enabled:hover:bg-accent-soft enabled:hover:text-accent enabled:active:scale-[0.94] disabled:opacity-35 motion-reduce:transition-none motion-reduce:active:scale-100"
 			aria-label={m.changelogNewer()}
 			title={m.changelogNewer()}
 			disabled={newer === index}
@@ -151,195 +186,3 @@
 		</button>
 	</div>
 </div>
-
-<style>
-	.day-slider {
-		position: sticky;
-		top: calc(var(--site-header) + 0.5rem);
-		z-index: 20;
-		display: grid;
-		gap: 0.15rem 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--bg-glass);
-		padding: 0.5rem 0.75rem 0.55rem;
-		backdrop-filter: blur(14px);
-	}
-	.now {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.75rem;
-		font-size: 0.8125rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.now strong {
-		font-size: 0.9375rem;
-		font-weight: 800;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.now.is-peek strong {
-		color: var(--accent);
-	}
-	.now i {
-		font-style: normal;
-	}
-	.chart {
-		min-width: 0;
-	}
-	.strip {
-		position: relative;
-		height: 2.25rem;
-		border-bottom: 1px solid var(--line);
-	}
-	.bars {
-		/* One bar per stop of the slider, each centred below the handle at that stop. */
-		--from: calc((var(--handle) - (100% - var(--handle)) / (var(--n) - 1)) / 2);
-		position: absolute;
-		inset: 0 var(--from);
-		display: flex;
-	}
-	.bars span {
-		flex: 1 1 0;
-		min-width: 0;
-		background: var(--accent);
-		clip-path: inset(calc((1 - var(--h)) * 100%) 14% 0 14% round 2px 2px 0 0);
-	}
-	.bars .is-known {
-		background: color-mix(in srgb, var(--muted) 65%, transparent);
-	}
-	.bars .is-peek {
-		background: var(--strong);
-	}
-	input {
-		position: absolute;
-		top: 50%;
-		left: 0;
-		width: 100%;
-		height: 2.75rem;
-		margin: 0;
-		translate: 0 -50%;
-		border-radius: 0.4rem;
-		appearance: none;
-		background: transparent;
-		cursor: pointer;
-	}
-	input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 4px;
-	}
-	input::-webkit-slider-runnable-track {
-		height: 100%;
-		background: transparent;
-	}
-	input::-webkit-slider-thumb {
-		appearance: none;
-		width: 14px;
-		height: 2.25rem;
-		margin-top: 0.25rem;
-		border: 2px solid var(--strong);
-		border-radius: 5px;
-		background: color-mix(in srgb, var(--strong) 14%, transparent);
-		cursor: grab;
-	}
-	input:active::-webkit-slider-thumb {
-		cursor: grabbing;
-	}
-	input::-moz-range-track {
-		height: 100%;
-		background: transparent;
-	}
-	input::-moz-range-thumb {
-		box-sizing: border-box;
-		width: 14px;
-		height: 2.25rem;
-		border: 2px solid var(--strong);
-		border-radius: 5px;
-		background: color-mix(in srgb, var(--strong) 14%, transparent);
-		cursor: grab;
-	}
-	.years,
-	.turns {
-		display: none;
-	}
-	@media (min-width: 640px) {
-		.day-slider {
-			grid-template-columns: 9.5rem minmax(0, 1fr) auto;
-			align-items: center;
-			padding: 0.5rem 0.5rem 0.4rem 1rem;
-		}
-		.now {
-			flex-direction: column;
-			gap: 0;
-		}
-		.years {
-			display: grid;
-			grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-			height: 1rem;
-		}
-		.years span {
-			container-type: inline-size;
-			border-left: 1px solid var(--line);
-			padding-left: 0.25rem;
-			font-size: 0.6875rem;
-			line-height: 1rem;
-			color: var(--muted);
-		}
-		.years b {
-			font-weight: 600;
-		}
-		/* A year with only a few days has no room for its number. */
-		@container (max-width: 1.6rem) {
-			.years b {
-				display: none;
-			}
-		}
-		.turns {
-			display: flex;
-		}
-		button {
-			display: grid;
-			place-items: center;
-			width: 2.75rem;
-			height: 2.75rem;
-			border-radius: 999px;
-			color: var(--muted);
-			transition:
-				background-color 150ms ease,
-				color 150ms ease,
-				transform 150ms ease;
-		}
-		button:hover:not(:disabled) {
-			background: var(--accent-soft);
-			color: var(--accent);
-		}
-		button:active:not(:disabled) {
-			transform: scale(0.94);
-		}
-		button:disabled {
-			opacity: 0.35;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.bars span {
-			transition:
-				clip-path 260ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 1.5ms),
-				background-color 150ms ease;
-		}
-		@starting-style {
-			.bars span {
-				clip-path: inset(100% 14% 0 14% round 2px 2px 0 0);
-			}
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		button {
-			transition: none;
-		}
-		button:active:not(:disabled) {
-			transform: none;
-		}
-	}
-</style>

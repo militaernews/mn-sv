@@ -37,16 +37,26 @@
 	] as const;
 </script>
 
-<section aria-labelledby={id}>
-	<table>
-		<caption {id}>{title}</caption>
+<section
+	aria-labelledby={id}
+	class="min-w-0 rounded-[1.25rem] border border-line bg-card p-[1.1rem] max-[34rem]:px-[0.85rem] max-[34rem]:py-4"
+>
+	<table class="w-full border-collapse text-[0.9rem]">
+		<caption {id} class="pb-[0.4rem] text-start text-[1.05rem] font-extrabold text-strong"
+			>{title}</caption
+		>
 		<thead>
 			<tr>
-				<th scope="col">{first}</th>
+				<th scope="col" class="pb-[0.35rem] text-start text-xs font-semibold text-muted">{first}</th
+				>
 				{#each COLUMNS as { id: key, label } (key)}
 					<th
 						scope="col"
-						class={[by === key && 'is-by']}
+						class={[
+							'w-16 pb-[0.35rem] pl-[0.6rem] text-end text-xs font-semibold [font-variant-numeric:tabular-nums] max-[34rem]:w-[3.4rem] max-[34rem]:pl-[0.35rem]',
+							by === key && 'is-by underline underline-offset-[0.25rem]',
+							by === key ? 'text-strong' : 'text-muted'
+						]}
 						aria-sort={by === key ? 'descending' : null}
 					>
 						{label()}
@@ -56,17 +66,32 @@
 		</thead>
 		<tbody>
 			{#each ordered as row (row.id)}
-				<tr>
-					<th scope="row">
-						{#if row.href}<a href={row.href}>{row.name}</a>{:else}{row.name}{/if}
+				<tr class="border-t border-line">
+					<th
+						scope="row"
+						class="py-[0.55rem] text-start leading-[1.35] font-semibold text-strong [overflow-wrap:anywhere]"
+					>
+						{#if row.href}<a href={row.href} class="hover:text-accent hover:underline">{row.name}</a
+							>{:else}{row.name}{/if}
 						{#if counts(row)}
-							{#if row[by]}<i style:--share={row[by] / most} aria-hidden="true"></i>{/if}
+							{#if row[by]}<i
+									class="mt-[0.35rem] block h-[0.4rem] min-w-1 w-[calc(var(--share)*100%)] rounded-r-[0.25rem] bg-accent transition-[width] duration-[220ms] ease-[ease] motion-reduce:transition-none"
+									style:--share={row[by] / most}
+									aria-hidden="true"
+								></i>{/if}
 						{:else}
-							<small>{m.litfassFewViews()}</small>
+							<small class="mt-[0.15rem] block text-xs font-medium text-muted"
+								>{m.litfassFewViews()}</small
+							>
 						{/if}
 					</th>
 					{#each COLUMNS as { id: key } (key)}
-						<td class={[by === key && 'is-by']}>
+						<td
+							class={[
+								'w-16 pl-[0.6rem] text-end [font-variant-numeric:tabular-nums] max-[34rem]:w-[3.4rem] max-[34rem]:pl-[0.35rem]',
+								by === key ? 'is-by font-extrabold text-strong' : 'text-muted'
+							]}
+						>
 							{key === 'ctr' ? percent.format(row.ctr / 100) : number.format(row[key])}
 						</td>
 					{/each}
@@ -75,99 +100,3 @@
 		</tbody>
 	</table>
 </section>
-
-<style>
-	section {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.1rem;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.9rem;
-	}
-	caption {
-		padding-bottom: 0.4rem;
-		font-size: 1.05rem;
-		font-weight: 800;
-		text-align: start;
-		color: var(--strong);
-	}
-	thead th {
-		padding-bottom: 0.35rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	thead .is-by {
-		text-decoration: underline;
-		text-underline-offset: 0.25rem;
-		color: var(--strong);
-	}
-	th {
-		text-align: start;
-	}
-	thead th:not(:first-child),
-	td {
-		width: 4rem;
-		padding-left: 0.6rem;
-		text-align: end;
-		font-variant-numeric: tabular-nums;
-	}
-	tbody tr {
-		border-top: 1px solid var(--line);
-	}
-	tbody th {
-		padding-block: 0.55rem;
-		line-height: 1.35;
-		font-weight: 600;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	tbody a:hover {
-		color: var(--accent);
-		text-decoration: underline;
-	}
-	td {
-		color: var(--muted);
-	}
-	td.is-by {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	i {
-		display: block;
-		width: calc(var(--share) * 100%);
-		min-width: 0.25rem;
-		height: 0.4rem;
-		margin-top: 0.35rem;
-		border-radius: 0 0.25rem 0.25rem 0;
-		background: var(--accent);
-		transition: width 220ms ease;
-	}
-	small {
-		display: block;
-		margin-top: 0.15rem;
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	@media (max-width: 34rem) {
-		section {
-			padding: 1rem 0.85rem;
-		}
-		thead th:not(:first-child),
-		td {
-			width: 3.4rem;
-			padding-left: 0.35rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		i {
-			transition: none;
-		}
-	}
-</style>

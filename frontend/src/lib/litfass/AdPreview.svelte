@@ -93,28 +93,55 @@
 	}
 </script>
 
-<section class={['preview', (all || open) && 'is-open']} aria-labelledby="lf-preview-title">
-	<h2 id="lf-preview-title">{m.litfassPreview()}</h2>
+<section
+	class={['preview grid min-w-0 gap-3', (all || open) && 'is-open']}
+	aria-labelledby="lf-preview-title"
+>
+	<h2 id="lf-preview-title" class="text-xs font-extrabold tracking-[0.06em] uppercase text-muted">
+		{m.litfassPreview()}
+	</h2>
 	{#if texts.length > 1}
 		<FilterChips small label={m.litfassPreviewLanguage()} options={texts} bind:value={shown} />
 	{/if}
 	{#if shown !== 'ab' && shown !== 'en' && !isStarted(draft[shown])}
-		<p class="note">{m.litfassLangFallback({ language: LANG_NAMES[shown]() })}</p>
+		<p class="note text-[0.8rem] text-muted">
+			{m.litfassLangFallback({ language: LANG_NAMES[shown]() })}
+		</p>
 	{/if}
 
-	<div class="shapes">
+	<div
+		class={[
+			'shapes grid min-w-0 gap-4',
+			(all || open) &&
+				'max-lg:grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] max-lg:items-start'
+		]}
+	>
 		{#each SHAPES as shape (shape.id)}
 			{const picked = $derived(draft.variant === shape.id)}
-			<figure class={[picked && 'is-picked']}>
-				<figcaption>
+			<figure
+				class={[
+					picked && 'is-picked',
+					'min-w-0 [&_.litfass-ad]:transition-[box-shadow] [&_.litfass-ad]:duration-[150ms] [&_.litfass-ad]:ease-[ease]',
+					!picked && !(all || open) && 'max-lg:hidden',
+					(all || open) && 'motion-safe:animate-[lf-preview-come_200ms_ease-out]',
+					picked && '[&_.litfass-ad]:[box-shadow:0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)]'
+				]}
+			>
+				<figcaption
+					class={[
+						'mb-1 flex min-h-7 items-center justify-between gap-3 text-[0.8rem] font-semibold',
+						picked ? 'text-strong' : 'text-muted'
+					]}
+				>
 					{shape.label()}
 					{#if picked}
-						<span class="picked"
+						<span class="picked inline-flex items-center gap-1 text-accent"
 							><IconCheck class="size-3.5" aria-hidden="true" />{m.litfassPicked()}</span
 						>
 					{:else}
 						<button
 							type="button"
+							class="relative rounded-full px-3 py-[0.2rem] font-bold text-accent after:absolute after:inset-x-0 after:-inset-y-[0.6rem] after:content-[''] hover:bg-accent-soft"
 							onclick={() => (draft.variant = shape.id)}
 							aria-label="{m.litfassUse()}: {shape.label()}">{m.litfassUse()}</button
 						>
@@ -123,30 +150,64 @@
 				<AdCard {ad} {lang} variant={shape.id} {sample} />
 			</figure>
 		{/each}
-		<figure class="is-chat">
-			<figcaption>{m.litfassInChat()}</figcaption>
-			<div class="talk" {lang}>
-				<p class="bubble">
-					<em lang="de">Anzeige</em>
-					<strong class={[!text?.title && 'is-sample']}
+		<figure
+			class={[
+				'is-chat min-w-0',
+				!(all || open) && 'max-lg:hidden',
+				(all || open) && 'motion-safe:animate-[lf-preview-come_200ms_ease-out]'
+			]}
+		>
+			<figcaption
+				class="mb-1 flex min-h-7 items-center justify-between gap-3 text-[0.8rem] font-semibold text-muted"
+			>
+				{m.litfassInChat()}
+			</figcaption>
+			<div class="talk grid max-w-[19rem] gap-1" {lang}>
+				<p
+					class="bubble grid gap-[0.15rem] rounded-t-2xl rounded-b-[0.35rem] border border-line bg-card px-[0.85rem] py-[0.6rem] text-[0.9rem] [overflow-wrap:anywhere]"
+				>
+					<em lang="de" class="text-[0.8rem] text-muted">Anzeige</em>
+					<strong class={['text-strong', !text?.title && 'is-sample opacity-[0.55]']}
 						>{ad.emoji} {text?.title || sample.title}</strong
 					>
-					<span class={[!text?.body && 'is-sample']}>{text?.body || sample.body}</span>
+					<span class={['whitespace-pre-line', !text?.body && 'is-sample opacity-[0.55]']}
+						>{text?.body || sample.body}</span
+					>
 				</p>
-				<span class={['answer', !text?.cta && 'is-sample']}>{text?.cta || sample.cta}</span>
+				<span
+					class={[
+						'answer rounded-t-[0.35rem] rounded-b-2xl border border-line bg-accent-soft p-[0.45rem] text-center text-[0.85rem] font-bold text-strong',
+						!text?.cta && 'is-sample opacity-[0.55]'
+					]}>{text?.cta || sample.cta}</span
+				>
 			</div>
 		</figure>
 	</div>
 
-	{#if clipMissing}<p class="note">{m.litfassClipMissing()}</p>{/if}
-	<div class="more">
+	{#if clipMissing}<p class="note text-[0.8rem] text-muted">{m.litfassClipMissing()}</p>{/if}
+	<div class="more flex flex-wrap gap-2">
 		{#if !all}
-			<button type="button" class="toggle-all" aria-expanded={open} onclick={() => (open = !open)}>
+			<button
+				type="button"
+				class="toggle-all inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent lg:hidden"
+				aria-expanded={open}
+				onclick={() => (open = !open)}
+			>
 				{open ? m.litfassOneFormat() : m.litfassAllFormats()}
-				<IconChevronDown class="size-4" aria-hidden="true" />
+				<IconChevronDown
+					class={[
+						'size-4 transition-transform duration-[180ms] ease-[ease] motion-reduce:transition-none',
+						open && 'rotate-180'
+					]}
+					aria-hidden="true"
+				/>
 			</button>
 		{/if}
-		<button type="button" onclick={fullScreen}>
+		<button
+			type="button"
+			class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent"
+			onclick={fullScreen}
+		>
 			<IconExpand class="size-4" aria-hidden="true" />
 			{m.litfassFullScreen()}
 		</button>
@@ -154,167 +215,10 @@
 </section>
 
 <style>
-	.preview {
-		display: grid;
-		gap: 0.75rem;
-		min-width: 0;
-	}
-	h2 {
-		font-size: 0.75rem;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.shapes {
-		display: grid;
-		gap: 1rem;
-		min-width: 0;
-	}
-	figure {
-		min-width: 0;
-	}
-	figcaption {
-		display: flex;
-		min-height: 1.75rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		margin-bottom: 0.25rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.is-picked figcaption {
-		color: var(--strong);
-	}
-	.picked {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		color: var(--accent);
-	}
-	figcaption button {
-		position: relative;
-		border-radius: 999px;
-		padding: 0.2rem 0.75rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	figcaption button::after {
-		content: '';
-		position: absolute;
-		inset: -0.6rem 0;
-	}
-	figcaption button:hover {
-		background: var(--accent-soft);
-	}
-	figure:not(.is-chat) > :global(.litfass-ad) {
-		transition: box-shadow 150ms ease;
-	}
-	.is-picked > :global(.litfass-ad) {
-		box-shadow:
-			0 0 0 2px var(--bg),
-			0 0 0 4px var(--accent);
-	}
-	.is-sample {
-		opacity: 0.55;
-	}
-	.talk {
-		display: grid;
-		max-width: 19rem;
-		gap: 0.25rem;
-	}
-	.bubble {
-		display: grid;
-		gap: 0.15rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem 1rem 0.35rem 0.35rem;
-		background: var(--card);
-		padding: 0.6rem 0.85rem;
-		font-size: 0.9rem;
-		overflow-wrap: anywhere;
-	}
-	.bubble em {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.bubble strong {
-		color: var(--strong);
-	}
-	.bubble span {
-		white-space: pre-line;
-	}
-	.answer {
-		border: 1px solid var(--line);
-		border-radius: 0.35rem 0.35rem 1rem 1rem;
-		background: var(--accent-soft);
-		padding: 0.45rem;
-		text-align: center;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.note {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.more {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.more button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.more button:hover {
-		border-color: var(--accent);
-	}
-	.toggle-all :global(svg) {
-		transition: transform 180ms ease;
-	}
-	.toggle-all[aria-expanded='true'] :global(svg) {
-		transform: rotate(180deg);
-	}
-	@media (min-width: 64rem) {
-		.toggle-all {
-			display: none !important;
-		}
-	}
-	@media (max-width: 63.99rem) {
-		.preview:not(.is-open) figure:not(.is-picked) {
-			display: none;
-		}
-		.preview.is-open .shapes {
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-			align-items: start;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.preview.is-open figure {
-			animation: come 200ms ease-out;
-		}
-	}
-	@keyframes come {
+	@keyframes -global-lf-preview-come {
 		from {
 			opacity: 0;
 			transform: translateY(0.4rem);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.toggle-all :global(svg) {
-			transition: none;
 		}
 	}
 </style>

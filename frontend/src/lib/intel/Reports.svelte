@@ -50,7 +50,12 @@
 </script>
 
 <section aria-labelledby="intel-reports" id="reports">
-	<h2 id="intel-reports" class="i-h2">{m.feedReports()}</h2>
+	<h2
+		id="intel-reports"
+		class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+	>
+		{m.feedReports()}
+	</h2>
 	{#if byCountry.length > 1}
 		<div class="mt-3">
 			<FilterChips
@@ -62,88 +67,44 @@
 			/>
 		</div>
 	{/if}
-	<ul>
+	<ul class="mt-3 overflow-clip rounded-2xl border border-line bg-card">
 		{#each shown as { key, region, text, channel, at } (key)}
 			<li
-				class={{ fresh: fresh.has(key) }}
+				class={[
+					'border-t border-line px-4 py-[0.8rem] first:border-t-0',
+					fresh.has(key) ? 'bg-accent-soft' : 'bg-card'
+				]}
 				animate:flip={{ duration: prefersReducedMotion.current ? 0 : 250 }}
 			>
-				<p class="meta">
-					<a href="/intel/{region}">
+				<p
+					class="flex min-w-0 flex-wrap items-center gap-x-[0.7rem] gap-y-0 text-[0.8rem] text-muted"
+				>
+					<a class="py-1 font-bold text-strong hover:text-accent" href="/intel/{region}">
 						<span aria-hidden="true">{regionFlag(region) ?? ''}</span>
 						{regionName(region, locale)}
 					</a>
-					<span class="channel">{channel}</span>
+					<span class="max-w-56 overflow-hidden text-ellipsis whitespace-nowrap">{channel}</span>
 					<time datetime={new Date(at * 1000).toISOString()} title={formatDateTime(at)}>
 						{ago(at * 1000, now, locale)}
 					</time>
-					{#if fresh.has(key)}<span class="new">{m.intelNew()}</span>{/if}
+					{#if fresh.has(key)}<span
+							class="rounded-full bg-accent px-2 py-0 text-[0.7rem] font-extrabold text-accent-ink"
+							>{m.intelNew()}</span
+						>{/if}
 				</p>
-				<p class="text">{text}</p>
+				<p class="mt-[0.1rem] text-[0.925rem] leading-[1.45] [overflow-wrap:anywhere] text-strong">
+					{text}
+				</p>
 			</li>
 		{/each}
 	</ul>
 	{#if list.length > many}
-		<button type="button" class="mn-button mt-3" onclick={() => (many += STEP)}>
+		<button
+			type="button"
+			class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+			onclick={() => (many += STEP)}
+		>
 			{m.intelShowMore()}
 		</button>
 	{/if}
 </section>
-
-<style>
-	ul {
-		margin-top: 0.75rem;
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-	}
-	li {
-		padding: 0.8rem 1rem;
-		background: var(--card);
-	}
-	li + li {
-		border-top: 1px solid var(--line);
-	}
-	.fresh {
-		background: var(--accent-soft);
-	}
-	.meta {
-		display: flex;
-		min-width: 0;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 0.7rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.meta a {
-		padding-block: 0.25rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.meta a:hover {
-		color: var(--accent);
-	}
-	.channel {
-		overflow: hidden;
-		max-width: 14rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.new {
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 0.5rem;
-		font-size: 0.7rem;
-		font-weight: 800;
-		color: var(--accent-ink);
-	}
-	.text {
-		margin-top: 0.1rem;
-		font-size: 0.925rem;
-		line-height: 1.45;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-</style>

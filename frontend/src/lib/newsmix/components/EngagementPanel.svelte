@@ -150,9 +150,12 @@
 	);
 </script>
 
-<section class="mn-panel nm-panel" aria-labelledby="{uid}-title">
-	<div class="nm-panel-head">
-		<h2 id="{uid}-title">{m.nmEngTitle()}</h2>
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+	aria-labelledby="{uid}-title"
+>
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem]">
+		<h2 id="{uid}-title" class="text-[1.05rem] font-extrabold text-strong">{m.nmEngTitle()}</h2>
 		{#if hasData}
 			<FilterChips
 				label={m.nmEngPeriod()}
@@ -168,23 +171,45 @@
 			/>
 		{/if}
 	</div>
-	<p class="nm-panel-note">{m.nmEngText()}</p>
+	<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">{m.nmEngText()}</p>
 
 	{#if !hasData}
-		<p class="nothing">{m.nmEngNoData()}</p>
+		<p
+			class="mt-[0.8rem] rounded-[0.8rem] border border-dashed border-line px-4 py-[1.2rem] text-[0.9rem] text-muted"
+		>
+			{m.nmEngNoData()}
+		</p>
 	{:else}
 		<!-- Each figure is a button that puts it in the chart below. -->
-		<div role="group" aria-label={m.nmEngMetric()} class="tiles">
+		<div role="group" aria-label={m.nmEngMetric()} class="mt-[0.9rem] grid gap-2 md:grid-cols-3">
 			{#each METRICS as key (key)}
 				{const value = $derived(current[key])}
 				{const delta = $derived(change(value, previous[key]))}
 				{const usually = $derived(typical[key])}
-				<button type="button" aria-pressed={metric === key} onclick={() => (metric = key)}>
-					<span class="what">{names[key]()} <abbr title={names[key]()}>{short[key]()}</abbr></span>
-					<strong>{pct(value)}</strong>
-					<span class="notes">
+				<button
+					type="button"
+					aria-pressed={metric === key}
+					class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[0.8rem] gap-y-[0.1rem] rounded-[0.9rem] border border-line px-[0.85rem] py-[0.6rem] text-left transition-[border-color,background-color] duration-150 ease-[ease] hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft motion-reduce:transition-none md:grid-cols-[minmax(0,1fr)] md:content-start md:px-4 md:py-[0.8rem]"
+					onclick={() => (metric = key)}
+				>
+					<span class="text-[0.85rem] font-semibold text-ink"
+						>{names[key]()}
+						<abbr class="font-normal text-muted no-underline" title={names[key]()}
+							>{short[key]()}</abbr
+						></span
+					>
+					<strong class="row-span-2 text-[1.4rem] tabular-nums text-strong md:row-auto"
+						>{pct(value)}</strong
+					>
+					<span class="flex flex-wrap gap-x-[0.9rem] text-[0.8rem] tabular-nums text-muted">
 						{#if delta != null}
-							<span class={[delta > 0 && 'up', delta < 0 && 'down']}>
+							<span
+								class={[
+									'inline-flex items-center gap-[0.3rem]',
+									delta > 0 && 'text-success',
+									delta < 0 && 'text-error'
+								]}
+							>
 								{#if delta > 0}
 									<IconTrendingUp class="size-3.5" aria-hidden="true" />
 								{:else if delta < 0}
@@ -193,23 +218,27 @@
 								{m.nmEngChange({ change: signedPct(delta), days: span })}
 							</span>
 						{:else if value == null && key === 'err24'}
-							<span>
+							<span class="inline-flex items-center gap-[0.3rem]">
 								{since24 ? m.nmEngSince({ date: dateLabel(since24) }) : m.nmEngCollecting24()}
 							</span>
 						{/if}
-						{#if usually != null}<span>{m.nmStandTypical({ value: pct(usually) })}</span>{/if}
+						{#if usually != null}<span class="inline-flex items-center gap-[0.3rem]"
+								>{m.nmStandTypical({ value: pct(usually) })}</span
+							>{/if}
 					</span>
 				</button>
 			{/each}
 		</div>
-		<p class="nm-panel-note">{hints[metric]()}</p>
+		<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">{hints[metric]()}</p>
 
-		<figure style:--nm-trend={colour}>
+		<figure class="mt-[0.9rem]" style:--nm-trend={colour}>
 			{#if defined.length}
-				<p class="readout">
+				<p
+					class="flex min-h-[1.9rem] flex-wrap items-baseline gap-x-[0.9rem] text-[0.875rem] tabular-nums text-muted"
+				>
 					{#if hovered}
-						<b>{dateLabel(hovered.start)}</b>
-						<strong>{pct(hovered[metric])}</strong>
+						<b class="text-strong">{dateLabel(hovered.start)}</b>
+						<strong class="text-[1.2rem] text-strong">{pct(hovered[metric])}</strong>
 						<span>{m.nmEngPosts({ count: full(hovered.posts, locale) })}</span>
 					{:else}
 						<span>{m.nmEngPosts({ count: full(current.posts, locale) })}</span>
@@ -221,14 +250,17 @@
 						{#if since}<span>{m.nmEngSince({ date: dateLabel(since) })}</span>{/if}
 					{/if}
 				</p>
-				<div class="frame">
-					<div class="scale" aria-hidden="true">
+				<div class="mt-[0.8rem] grid grid-cols-[2.9rem_minmax(0,1fr)]">
+					<div class="relative" aria-hidden="true">
 						{#each [1, 0.5, 0] as share (share)}
-							<span style:top="{(1 - share) * 100}%">{pct(max * share)}</span>
+							<span
+								class="absolute left-0 -translate-y-1/2 text-[0.72rem] tabular-nums text-muted"
+								style:top="{(1 - share) * 100}%">{pct(max * share)}</span
+							>
 						{/each}
 					</div>
 					<div
-						class="plot"
+						class="relative h-44 cursor-crosshair rounded-[0.3rem] touch-pan-y focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[6px] md:h-56"
 						role="slider"
 						aria-label={chartLabel}
 						aria-valuemin="0"
@@ -243,26 +275,54 @@
 						onblur={() => (hover = null)}
 					>
 						{#key `${span}-${metric}`}
-							<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
-								{#each [0, 50, 100] as y (y)}<line x1="0" x2="300" y1={y} y2={y} />{/each}
+							<svg
+								class="block h-full w-full overflow-visible motion-safe:animate-[nm-engagement-draw_700ms_ease-out]"
+								viewBox="0 0 300 100"
+								preserveAspectRatio="none"
+								aria-hidden="true"
+							>
+								{#each [0, 50, 100] as y (y)}<line
+										class="[stroke:var(--line)] [vector-effect:non-scaling-stroke]"
+										x1="0"
+										x2="300"
+										y1={y}
+										y2={y}
+									/>{/each}
 								{#each paths as path (path)}
-									<path d={area(path)} />
-									<polyline points={path} />
+									<path
+										class="[fill:color-mix(in_oklab,var(--nm-trend)_14%,transparent)]"
+										d={area(path)}
+									/>
+									<polyline
+										class="fill-none [stroke:var(--nm-trend)] [stroke-width:2px] [stroke-linejoin:round] [stroke-linecap:round] [vector-effect:non-scaling-stroke]"
+										points={path}
+									/>
 								{/each}
 							</svg>
 						{/key}
 						{#if usual !== null}
-							<span class="usual" style:top="{yOf(usual)}%" aria-hidden="true">
-								<small>{m.nmStandTypical({ value: pct(usual) })}</small>
+							<span
+								class="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-muted opacity-85"
+								style:top="{yOf(usual)}%"
+								aria-hidden="true"
+							>
+								<small
+									class="absolute right-0 bottom-[0.15rem] rounded-[0.3rem] bg-card px-[0.35rem] text-[0.72rem] leading-[1.35] tabular-nums text-ink"
+									>{m.nmStandTypical({ value: pct(usual) })}</small
+								>
 							</span>
 						{/if}
 						{#if hovered && hover != null}
-							<span class="cross" style:left="{xOf(hover)}%" aria-hidden="true"></span>
+							<span
+								class="pointer-events-none absolute inset-y-0 w-px bg-muted opacity-60"
+								style:left="{xOf(hover)}%"
+								aria-hidden="true"
+							></span>
 						{/if}
 						{#each values as value, i (points[i].start)}
 							{#if value != null && (i === (hover ?? latestIndex) || (values[i - 1] == null && values[i + 1] == null))}
 								<span
-									class="spot"
+									class="pointer-events-none absolute h-[0.7rem] w-[0.7rem] [translate:-50%_-50%] rounded-full border-2 border-card bg-[var(--nm-trend)]"
 									style:left="{xOf(i)}%"
 									style:top="{yOf(value)}%"
 									aria-hidden="true"
@@ -270,43 +330,77 @@
 							{/if}
 						{/each}
 					</div>
-					<div class="when" aria-hidden="true">
+					<div
+						class="col-start-2 mt-[0.4rem] flex justify-between text-[0.72rem] tabular-nums text-muted"
+						aria-hidden="true"
+					>
 						<span>{dateLabel(points[0].start)}</span>
 						{#if points.length > 1}<span>{dateLabel(points[points.length - 1].start)}</span>{/if}
 					</div>
 				</div>
 			{:else}
-				<p class="nothing">
+				<p
+					class="mt-[0.8rem] rounded-[0.8rem] border border-dashed border-line px-4 py-[1.2rem] text-[0.9rem] text-muted"
+				>
 					{metric === 'err24' && !since24 ? m.nmEngCollecting24() : m.nmEngNoLine()}
 				</p>
 			{/if}
 		</figure>
 
 		{#if points.length}
-			<details>
-				<summary>{m.nmEngTable()}</summary>
+			<details class="text-[0.85rem]">
+				<summary
+					class="inline-flex min-h-[2.75rem] cursor-pointer items-center gap-[0.4rem] text-[0.875rem] font-bold text-accent"
+					>{m.nmEngTable()}</summary
+				>
 				<!-- A region that scrolls has to be reachable by keyboard. -->
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-				<div class="sheet" role="region" tabindex="0" aria-labelledby="{uid}-caption">
-					<table>
+				<div
+					class="max-h-72 overflow-auto"
+					role="region"
+					tabindex="0"
+					aria-labelledby="{uid}-caption"
+				>
+					<table class="w-full border-collapse">
 						<caption id="{uid}-caption" class="sr-only">
 							{m.nmEngTableCaption({ metric: short.err() })}
 						</caption>
 						<thead>
 							<tr>
-								<th scope="col">{m.nmEngPeriodCol()}</th>
-								<th scope="col">{m.nmEngPostsCol()}</th>
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-left font-semibold tabular-nums text-strong"
+									>{m.nmEngPeriodCol()}</th
+								>
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+									>{m.nmEngPostsCol()}</th
+								>
 								{#each METRICS as key (key)}
-									<th scope="col"><abbr title={names[key]()}>{short[key]()}</abbr></th>
+									<th
+										scope="col"
+										class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+										><abbr class="no-underline" title={names[key]()}>{short[key]()}</abbr></th
+									>
 								{/each}
 							</tr>
 						</thead>
 						<tbody>
 							{#each points.toReversed() as row (row.start)}
 								<tr>
-									<th scope="row">{dateLabel(row.start)}</th>
-									<td>{full(row.posts, locale)}</td>
-									{#each METRICS as key (key)}<td>{pct(row[key])}</td>{/each}
+									<th
+										scope="row"
+										class="border-t border-line px-2 py-[0.35rem] text-left font-semibold tabular-nums"
+										>{dateLabel(row.start)}</th
+									>
+									<td class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+										>{full(row.posts, locale)}</td
+									>
+									{#each METRICS as key (key)}<td
+											class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+											>{pct(row[key])}</td
+										>{/each}
 								</tr>
 							{/each}
 						</tbody>
@@ -315,262 +409,16 @@
 			</details>
 		{/if}
 	{/if}
-	<a class="how" href="/docs/newsmix#{m.nmEngHowAnchor()}">
+	<a
+		class="inline-flex min-h-[2.75rem] cursor-pointer items-center gap-[0.4rem] text-[0.875rem] font-bold text-accent"
+		href="/docs/newsmix#{m.nmEngHowAnchor()}"
+	>
 		<IconInfo class="size-4" aria-hidden="true" />{m.nmEngHow()}
 	</a>
 </section>
 
 <style>
-	.nothing {
-		margin-top: 0.8rem;
-		border: 1px dashed var(--line);
-		border-radius: 0.8rem;
-		padding: 1.2rem 1rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.tiles {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 0.9rem;
-	}
-	.tiles button {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.1rem 0.8rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		padding: 0.6rem 0.85rem;
-		text-align: left;
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	.tiles button:hover {
-		border-color: var(--accent);
-	}
-	.tiles button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.what {
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	abbr {
-		text-decoration: none;
-	}
-	.what abbr {
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.tiles strong {
-		grid-row: span 2;
-		font-size: 1.4rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.notes {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.9rem;
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.notes span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-	}
-	.up {
-		color: var(--color-success);
-	}
-	.down {
-		color: var(--color-error);
-	}
-	figure {
-		margin-top: 0.9rem;
-	}
-	.readout {
-		display: flex;
-		min-height: 1.9rem;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.9rem;
-		font-size: 0.875rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.readout b,
-	.readout strong {
-		color: var(--strong);
-	}
-	.readout strong {
-		font-size: 1.2rem;
-	}
-	.frame {
-		display: grid;
-		grid-template-columns: 2.9rem minmax(0, 1fr);
-		margin-top: 0.8rem;
-	}
-	.scale {
-		position: relative;
-	}
-	.scale span {
-		position: absolute;
-		left: 0;
-		transform: translateY(-50%);
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.plot {
-		position: relative;
-		height: 11rem;
-		cursor: crosshair;
-		border-radius: 0.3rem;
-		touch-action: pan-y;
-	}
-	.plot:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 6px;
-	}
-	svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-	}
-	line {
-		stroke: var(--line);
-		vector-effect: non-scaling-stroke;
-	}
-	polyline {
-		fill: none;
-		stroke: var(--nm-trend);
-		stroke-width: 2px;
-		stroke-linejoin: round;
-		stroke-linecap: round;
-		vector-effect: non-scaling-stroke;
-	}
-	path {
-		fill: color-mix(in oklab, var(--nm-trend) 14%, transparent);
-	}
-	.plot > span {
-		position: absolute;
-		pointer-events: none;
-	}
-	.usual {
-		inset-inline: 0;
-		border-top: 2px dashed var(--muted);
-		opacity: 0.85;
-	}
-	.usual small {
-		position: absolute;
-		right: 0;
-		bottom: 0.15rem;
-		border-radius: 0.3rem;
-		background: var(--card);
-		padding-inline: 0.35rem;
-		line-height: 1.35;
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.cross {
-		inset-block: 0;
-		width: 1px;
-		background: var(--muted);
-		opacity: 0.6;
-	}
-	.spot {
-		width: 0.7rem;
-		height: 0.7rem;
-		translate: -50% -50%;
-		border: 2px solid var(--card);
-		border-radius: 999px;
-		background: var(--nm-trend);
-	}
-	.when {
-		display: flex;
-		grid-column: 2;
-		justify-content: space-between;
-		margin-top: 0.4rem;
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	details {
-		font-size: 0.85rem;
-	}
-	summary,
-	.how {
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.sheet {
-		max-height: 18rem;
-		overflow: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-	}
-	th,
-	td {
-		border-top: 1px solid var(--line);
-		padding: 0.35rem 0.5rem;
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	th:first-child {
-		text-align: left;
-		font-weight: 600;
-	}
-	thead th {
-		position: sticky;
-		top: 0;
-		border: 0;
-		background: var(--card);
-		color: var(--strong);
-	}
-	@media (width >= 48rem) {
-		.tiles {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-		.tiles button {
-			grid-template-columns: minmax(0, 1fr);
-			align-content: start;
-			padding: 0.8rem 1rem;
-		}
-		.tiles strong {
-			grid-row: auto;
-		}
-		.plot {
-			height: 14rem;
-		}
-	}
-	/* The line appears from the first day to the last. */
-	@media (prefers-reduced-motion: no-preference) {
-		svg {
-			animation: draw 700ms ease-out;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.tiles button {
-			transition: none;
-		}
-	}
-	@keyframes draw {
+	@keyframes -global-nm-engagement-draw {
 		from {
 			clip-path: inset(-10px 100% -10px -10px);
 		}

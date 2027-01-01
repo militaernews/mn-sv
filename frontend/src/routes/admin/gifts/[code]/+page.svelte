@@ -123,7 +123,10 @@
 
 <PageHead title={data.code} at={data.checkedAt} code>
 	{#if gift}
-		<a class="mn-button" href="/admin/gifts?like={encodeURIComponent(data.code)}#create">
+		<a
+			class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+			href="/admin/gifts?like={encodeURIComponent(data.code)}#create"
+		>
 			<IconPlus class="size-4" aria-hidden="true" />
 			{m.adminGiftLike()}
 		</a>
@@ -131,14 +134,20 @@
 </PageHead>
 
 {#if !data.detail.ok && failureCause(data.detail.error) === 'missing'}
-	<div class="admin-empty">
+	<div class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
 		<p>{m.adminGiftUnknown({ code: data.code })}</p>
 		<div class="mt-4 flex flex-wrap gap-2">
-			<a class="mn-button is-main" href="/admin/gifts?q={encodeURIComponent(data.code)}#codes">
+			<a
+				class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+				href="/admin/gifts?q={encodeURIComponent(data.code)}#codes"
+			>
 				<IconSearch class="size-4" aria-hidden="true" />
 				{m.adminGiftsSearch()}
 			</a>
-			<a class="mn-button" href="/admin/gifts?code={encodeURIComponent(data.code)}#create">
+			<a
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+				href="/admin/gifts?code={encodeURIComponent(data.code)}#create"
+			>
 				<IconPlus class="size-4" aria-hidden="true" />
 				{m.adminGiftsCreate()}
 			</a>
@@ -147,9 +156,9 @@
 {:else if !data.detail.ok}
 	<SectionProblem error={data.detail.error} />
 {:else if gift}
-	<p class="-mt-3 mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--muted)]">
+	<p class="-mt-3 mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
 		<span
-			class="admin-pill"
+			class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
 			data-tone={gift.soon
 				? 'warn'
 				: gift.status === 'active'
@@ -173,7 +182,7 @@
 					{#each quick as action (action.id)}
 						<button
 							type="button"
-							class="mn-button"
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 							disabled={sender.busy !== null}
 							onclick={() => press(action)}
 						>
@@ -195,7 +204,7 @@
 						/>
 					{/if}
 					<div class="min-w-0">
-						<p class="text-lg leading-tight font-extrabold text-[var(--strong)]">
+						<p class="text-lg leading-tight font-extrabold text-strong">
 							{gift.maxUses
 								? m.adminGiftClaimed({
 										count: full(gift.uses, locale),
@@ -204,11 +213,11 @@
 								: `${m.adminGiftsUses()}: ${full(gift.uses, locale)}`}
 						</p>
 						{#if gift.left}
-							<p class="mt-1 text-sm text-[var(--muted)]">
+							<p class="mt-1 text-sm text-muted">
 								{m.adminGiftFree({ count: full(gift.left, locale) })}
 							</p>
 						{/if}
-						{#if ahead}<p class="mt-1 text-sm text-pretty text-[var(--ink)]">{ahead}</p>{/if}
+						{#if ahead}<p class="mt-1 text-sm text-pretty text-ink">{ahead}</p>{/if}
 					</div>
 				</div>
 				<div class="mt-4 grid grid-cols-2 gap-2">
@@ -219,7 +228,7 @@
 						hint={gift.lastClaimAt ? formatDateTime(gift.lastClaimAt) : undefined}
 					/>
 				</div>
-				<p class="mt-3 text-xs text-[var(--muted)]">
+				<p class="mt-3 text-xs text-muted">
 					{m.adminGiftsCreatedAt()}: {formatDateTime(gift.createdAt)}
 				</p>
 			{/snippet}
@@ -237,7 +246,9 @@
 					{#if series.length}
 						<BarChart {series} label={m.adminGiftsChart()} unit={m.adminGiftsUses()} />
 					{:else}
-						<p class="admin-empty">{m.adminGiftsChartEmpty()}</p>
+						<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+							{m.adminGiftsChartEmpty()}
+						</p>
 					{/if}
 				{/snippet}
 			</AdminCard>
@@ -251,19 +262,25 @@
 		>
 			{#snippet children()}
 				{#if claims.length}
-					<ol class="claims">
+					<ol class="grid [&>li+li]:border-t [&>li+li]:border-line">
 						{#each listed as claim, index (index)}
-							<li>
+							<li class="flex min-h-12 items-center gap-2.5 py-1 text-sm">
 								<PersonMark name={claim.name ?? `#${claim.uid}`} role={null} />
 								<div class="min-w-0 flex-1">
 									{#if numeric(claim.uid)}
-										<a href="/admin/users/{claim.uid}">{claim.name ?? `#${claim.uid}`}</a>
+										<a
+											class="py-[0.8rem] font-bold [overflow-wrap:anywhere] text-strong underline decoration-[color-mix(in_srgb,currentColor_35%,transparent)] underline-offset-[3px] hover:text-accent hover:decoration-current"
+											href="/admin/users/{claim.uid}">{claim.name ?? `#${claim.uid}`}</a
+										>
 									{:else}
-										<strong>{claim.name ?? m.adminGiftNobody()}</strong>
+										<strong class="font-bold [overflow-wrap:anywhere] text-strong"
+											>{claim.name ?? m.adminGiftNobody()}</strong
+										>
 									{/if}
-									{#if claim.name}<span>#{claim.uid}</span>{/if}
+									{#if claim.name}<span class="block text-xs text-muted">#{claim.uid}</span>{/if}
 								</div>
 								<time
+									class="max-w-[45%] flex-none text-right text-xs text-muted"
 									datetime={new Date(claim.claimedAt).toISOString()}
 									title={formatDateTime(claim.claimedAt)}
 								>
@@ -273,12 +290,18 @@
 						{/each}
 					</ol>
 					{#if claims.length > SHOWN}
-						<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
+						<button
+							type="button"
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+							onclick={() => (all = !all)}
+						>
 							{all ? m.showLess() : m.intelShowAll({ count: claims.length })}
 						</button>
 					{/if}
 				{:else}
-					<p class="admin-empty">{m.adminGiftsClaimsEmpty()}</p>
+					<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+						{m.adminGiftsClaimsEmpty()}
+					</p>
 				{/if}
 			{/snippet}
 		</AdminCard>
@@ -304,48 +327,3 @@
 		</AdminCard>
 	</div>
 {/if}
-
-<style>
-	.claims {
-		display: grid;
-	}
-	.claims li {
-		display: flex;
-		min-height: 3rem;
-		align-items: center;
-		gap: 0.625rem;
-		padding-block: 0.25rem;
-		font-size: 0.875rem;
-	}
-	.claims li + li {
-		border-top: 1px solid var(--line);
-	}
-	.claims a,
-	.claims strong {
-		font-weight: 700;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.claims a {
-		padding-block: 0.8rem;
-		text-decoration: underline;
-		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-		text-underline-offset: 3px;
-	}
-	.claims a:hover {
-		color: var(--accent);
-		text-decoration-color: currentColor;
-	}
-	.claims div span {
-		display: block;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.claims time {
-		flex: none;
-		max-width: 45%;
-		text-align: right;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-</style>

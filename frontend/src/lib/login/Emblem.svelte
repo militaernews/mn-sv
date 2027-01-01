@@ -13,103 +13,63 @@
 	const Icon = $derived(target?.icon);
 </script>
 
-<div class={['login-emblem', mode]} aria-hidden="true">
-	<span class="orbit"></span>
-	<span class="orbit inner"></span>
+<div
+	class="login-emblem relative grid size-[var(--size)] flex-none place-items-center [--size:6rem]"
+	aria-hidden="true"
+>
+	<span
+		class="absolute inset-0 rounded-full border border-[color:color-mix(in_oklab,var(--accent)_22%,transparent)]"
+	></span>
+	<span
+		class="absolute inset-[11%] rounded-full border border-dashed border-[color:color-mix(in_oklab,var(--accent)_40%,transparent)]"
+	></span>
 	{#if mode === 'looking'}
-		<span class="sweep"></span>
-		<span class="echo"></span>
+		<span
+			class="absolute inset-0 rounded-full bg-[conic-gradient(transparent_270deg,color-mix(in_oklab,var(--accent)_45%,transparent))] motion-safe:animate-[emblem-turn_2.4s_linear_infinite]"
+		></span>
+		<span
+			class="absolute inset-[18%] rounded-full border-[1.5px] border-accent motion-safe:animate-[emblem-echo_2.4s_ease-out_infinite]"
+		></span>
 	{/if}
-	<img src="/img/channels/MilitaerNews.webp" alt="" width="64" height="64" class="face" />
+	<img
+		src="/img/channels/MilitaerNews.webp"
+		alt=""
+		width="64"
+		height="64"
+		class="relative size-[64%] rounded-full object-cover shadow-[0_0.5rem_1.25rem_-0.5rem_rgb(0_0_0/0.5)]"
+	/>
 	{#if mode === 'found'}
-		<span class="docked done"><IconCheck /></span>
+		<span
+			class="absolute right-[-4%] bottom-[-2%] grid size-[40%] place-items-center rounded-full border-[3px] border-[color:var(--dock-line,var(--card))] bg-accent text-[calc(var(--size)*0.2)] text-accent-ink motion-safe:animate-[emblem-dock_220ms_ease-out_both]"
+		>
+			<IconCheck class="size-[1em]" />
+		</span>
 	{:else if target}
-		<span class="docked">
+		<span
+			class="absolute right-[-4%] bottom-[-2%] grid size-[40%] place-items-center rounded-full border-[3px] border-[color:var(--dock-line,var(--card))] bg-accent-soft text-[calc(var(--size)*0.2)] text-accent motion-safe:animate-[emblem-dock_220ms_ease-out_both]"
+		>
 			{#if target.image}
-				<img src={target.image} alt="" width="40" height="40" />
+				<img
+					src={target.image}
+					alt=""
+					width="40"
+					height="40"
+					class="size-full rounded-full object-cover"
+				/>
 			{:else if Icon}
-				<Icon />
+				<Icon class="size-[1em]" />
 			{/if}
 		</span>
 	{/if}
 </div>
 
 <style>
-	.login-emblem {
-		--size: 6rem;
-		position: relative;
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: var(--size);
-		height: var(--size);
-	}
-	.orbit,
-	.sweep,
-	.echo {
-		position: absolute;
-		inset: 0;
-		border-radius: 50%;
-	}
-	.orbit {
-		border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
-	}
-	.orbit.inner {
-		inset: 11%;
-		border-style: dashed;
-		border-color: color-mix(in oklab, var(--accent) 40%, transparent);
-	}
-	.sweep {
-		background: conic-gradient(
-			transparent 270deg,
-			color-mix(in oklab, var(--accent) 45%, transparent)
-		);
-		animation: turn 2.4s linear infinite;
-	}
-	.echo {
-		inset: 18%;
-		border: 1.5px solid var(--accent);
-		animation: echo 2.4s ease-out infinite;
-	}
-	.face {
-		position: relative;
-		width: 64%;
-		height: 64%;
-		border-radius: 50%;
-		object-fit: cover;
-		box-shadow: 0 0.5rem 1.25rem -0.5rem rgb(0 0 0 / 0.5);
-	}
-	.docked {
-		position: absolute;
-		right: -4%;
-		bottom: -2%;
-		display: grid;
-		place-items: center;
-		width: 40%;
-		height: 40%;
-		border: 3px solid var(--dock-line, var(--card));
-		border-radius: 50%;
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-size: calc(var(--size) * 0.2);
-		animation: dock 220ms ease-out both;
-	}
-	.docked img {
-		width: 100%;
-		height: 100%;
-		border-radius: 50%;
-		object-fit: cover;
-	}
-	.docked.done {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	@keyframes turn {
+	@keyframes -global-emblem-turn {
 		to {
 			transform: rotate(1turn);
 		}
 	}
-	@keyframes echo {
+	@keyframes -global-emblem-echo {
 		from {
 			opacity: 0.8;
 		}
@@ -118,17 +78,10 @@
 			transform: scale(1.7);
 		}
 	}
-	@keyframes dock {
+	@keyframes -global-emblem-dock {
 		from {
 			opacity: 0;
 			transform: scale(0.6);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.sweep,
-		.echo,
-		.docked {
-			animation: none;
 		}
 	}
 </style>

@@ -64,19 +64,28 @@
 
 <section>
 	<h3>{m.geoShape()}</h3>
-	<div class="shapes" role="group" aria-label={m.geoShape()}>
-		{#each FORMAT_IDS as id (id)}
+	<div class="shapes grid grid-cols-4 gap-[0.4rem]" role="group" aria-label={m.geoShape()}>
+		{#each FORMAT_IDS as id, index (id)}
 			<button
 				type="button"
+				class="grid justify-items-center gap-[0.35rem] rounded-[0.8rem] border border-line px-[0.2rem] pt-[0.55rem] pb-[0.45rem] text-xs text-ink transition-[background-color,border-color] duration-150 ease-[ease] aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:font-bold aria-pressed:text-strong"
 				aria-pressed={stage.picture === id}
 				onclick={() => (stage.picture = id)}
 			>
-				<span class="shape"><i style:aspect-ratio={FORMATS[id].ratio}></i></span>
+				<span class="shape grid h-8 w-[2.4rem] place-items-center">
+					<i
+						class={[
+							'max-w-full rounded-[3px] border-2 border-current',
+							index === 0 ? 'h-auto w-[2.3rem]' : 'h-[1.7rem]'
+						]}
+						style:aspect-ratio={FORMATS[id].ratio}
+					></i>
+				</span>
 				{NAMES[id]()}
 			</button>
 		{/each}
 	</div>
-	<div class="fit">
+	<div class="fit mt-[0.6rem] grid justify-items-start gap-[0.6rem]">
 		<p class="quiet">{m.geoPictureHint()}</p>
 		{#if doc.items.length}
 			<button type="button" class="ghost" onclick={() => stage.show()}>
@@ -87,7 +96,7 @@
 </section>
 
 <section>
-	<label>
+	<label class="grid gap-[0.3rem] text-[0.82rem] font-bold">
 		<span>{m.geoTitle()}</span>
 		<input
 			class="input w-full"
@@ -97,9 +106,9 @@
 			oninput={(event) => maps.change({ title: event.currentTarget.value }, 'title')}
 		/>
 	</label>
-	<label>
+	<label class="mt-[0.7rem] grid gap-[0.3rem] text-[0.82rem] font-bold">
 		<span>{m.geoSubtitle()}</span>
-		<span class="with-button">
+		<span class="with-button relative">
 			<input
 				class="input w-full"
 				maxlength="160"
@@ -108,8 +117,10 @@
 				oninput={(event) => maps.change({ subtitle: event.currentTarget.value }, 'subtitle')}
 			/>
 			{#if !doc.subtitle}
-				<button type="button" onclick={() => maps.change({ subtitle: today() })}
-					>{m.geoToday()}</button
+				<button
+					type="button"
+					class="absolute inset-y-[3px] right-[3px] left-auto rounded-[0.5rem] bg-accent-soft px-[0.7rem] text-[0.78rem] font-bold text-strong"
+					onclick={() => maps.change({ subtitle: today() })}>{m.geoToday()}</button
 				>
 			{/if}
 		</span>
@@ -120,10 +131,10 @@
 	<h3>{m.geoLegend()}</h3>
 	{#if rows.length}
 		<p class="quiet">{m.geoLegendHint()}</p>
-		<ul>
+		<ul class="mt-2 grid gap-[0.4rem]">
 			{#each rows as row (row.look)}
-				<li>
-					<svg width="30" height="30" aria-hidden="true">
+				<li class="grid grid-cols-[30px_1fr] items-center gap-2">
+					<svg class="rounded-[0.5rem] bg-[#1b2f4d]" width="30" height="30" aria-hidden="true">
 						<MarkShapes marks={legendSample(row.item, [15, 15], 1.35, ICONS, localeState.value)} />
 					</svg>
 					<input
@@ -144,7 +155,9 @@
 	{:else}
 		<p class="quiet">{m.geoLegendEmpty()}</p>
 	{/if}
-	<label class="switch">
+	<label
+		class="switch mt-[0.4rem] flex min-h-11 cursor-pointer items-center gap-[0.6rem] text-[0.82rem] font-bold"
+	>
 		<input
 			type="checkbox"
 			class="toggle toggle-sm"
@@ -155,10 +168,10 @@
 	</label>
 </section>
 
-<div class="files">
+<div class="files grid gap-2">
 	<button
 		type="button"
-		class="main"
+		class="main inline-flex min-h-12 items-center justify-center gap-2 rounded-[0.8rem] bg-accent px-[0.8rem] text-[0.95rem] font-bold text-accent-ink transition-[background-color,scale] duration-150 ease-[ease] active:scale-[0.98] aria-disabled:cursor-default aria-disabled:opacity-70"
 		aria-disabled={!!busy || !frame}
 		onclick={() => run('picture', () => frame?.save())}
 	>
@@ -167,9 +180,14 @@
 		{:else}<IconDownload aria-hidden="true" />{/if}
 		{busy === 'picture' ? m.geoExporting() : m.geoExport()}
 	</button>
-	<div class="more">
+	<div class="more flex flex-wrap gap-2">
 		{#if canCopy}
-			<button type="button" aria-disabled={!!busy} onclick={() => run('copy', () => frame?.copy())}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 flex-[1_1_8rem] items-center justify-center gap-2 rounded-[0.8rem] bg-accent-soft px-[0.8rem] text-[0.84rem] font-bold text-strong transition-[background-color,scale] duration-150 ease-[ease] active:scale-[0.98] aria-disabled:cursor-default aria-disabled:opacity-70"
+				aria-disabled={!!busy}
+				onclick={() => run('copy', () => frame?.copy())}
+			>
 				{#if busy === 'copy'}<span class="loading loading-spinner loading-xs" aria-hidden="true"
 					></span>
 				{:else}<IconCopy aria-hidden="true" />{/if}
@@ -179,6 +197,7 @@
 		{#if canFilm}
 			<button
 				type="button"
+				class="inline-flex min-h-11 flex-[1_1_8rem] items-center justify-center gap-2 rounded-[0.8rem] bg-accent-soft px-[0.8rem] text-[0.84rem] font-bold text-strong transition-[background-color,scale] duration-150 ease-[ease] active:scale-[0.98] aria-disabled:cursor-default aria-disabled:opacity-70"
 				aria-disabled={!!busy}
 				title={m.geoFlightHint()}
 				onclick={() => run('video', () => frame?.film((share) => (progress = share)))}
@@ -192,6 +211,7 @@
 		{#if canShare}
 			<button
 				type="button"
+				class="inline-flex min-h-11 flex-[1_1_8rem] items-center justify-center gap-2 rounded-[0.8rem] bg-accent-soft px-[0.8rem] text-[0.84rem] font-bold text-strong transition-[background-color,scale] duration-150 ease-[ease] active:scale-[0.98] aria-disabled:cursor-default aria-disabled:opacity-70"
 				aria-disabled={!!busy}
 				onclick={() => run('share', () => frame?.share())}
 			>
@@ -200,138 +220,3 @@
 		{/if}
 	</div>
 </div>
-
-<style>
-	.shapes {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.4rem;
-	}
-	.shapes button {
-		display: grid;
-		justify-items: center;
-		gap: 0.35rem;
-		padding: 0.55rem 0.2rem 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		color: var(--ink);
-		font-size: 0.75rem;
-		transition:
-			background-color 150ms,
-			border-color 150ms;
-	}
-	.shapes button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-weight: 700;
-	}
-	.shape {
-		display: grid;
-		width: 2.4rem;
-		height: 2rem;
-		place-items: center;
-	}
-	.shape i {
-		max-width: 100%;
-		height: 1.7rem;
-		border: 2px solid currentcolor;
-		border-radius: 3px;
-	}
-	.shapes button:first-child i {
-		width: 2.3rem;
-		height: auto;
-	}
-	.fit {
-		display: grid;
-		justify-items: start;
-		gap: 0.6rem;
-		margin-top: 0.6rem;
-	}
-	label {
-		display: grid;
-		gap: 0.3rem;
-		font-size: 0.82rem;
-		font-weight: 700;
-	}
-	label + label {
-		margin-top: 0.7rem;
-	}
-	.with-button {
-		position: relative;
-	}
-	.with-button button {
-		position: absolute;
-		inset: 3px 3px 3px auto;
-		padding-inline: 0.7rem;
-		border-radius: 0.5rem;
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-size: 0.78rem;
-		font-weight: 700;
-	}
-	ul {
-		display: grid;
-		gap: 0.4rem;
-		margin-top: 0.5rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: 30px 1fr;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	li svg {
-		border-radius: 0.5rem;
-		background: #1b2f4d;
-	}
-	.switch {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.6rem;
-		margin-top: 0.4rem;
-		cursor: pointer;
-	}
-	.files {
-		display: grid;
-		gap: 0.5rem;
-	}
-	.files button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		padding-inline: 0.8rem;
-		border-radius: 0.8rem;
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-size: 0.84rem;
-		font-weight: 700;
-		transition:
-			background-color 150ms,
-			transform 150ms;
-	}
-	.files button:active {
-		transform: scale(0.98);
-	}
-	.files .main {
-		min-height: 3rem;
-		background: var(--accent);
-		color: var(--accent-ink);
-		font-size: 0.95rem;
-	}
-	.files [aria-disabled='true'] {
-		opacity: 0.7;
-		cursor: default;
-	}
-	.more {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.more button {
-		flex: 1 1 8rem;
-	}
-</style>

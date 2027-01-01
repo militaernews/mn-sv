@@ -16,45 +16,15 @@
 	}
 </script>
 
-<button type="button" onclick={copy} aria-label={m.adminCopyNamed({ label })}>
+<button
+	type="button"
+	class="relative z-[1] inline-grid size-8 flex-none place-items-center rounded-[0.6rem] text-muted transition-[background-color,color,transform] duration-150 ease-[ease] after:absolute after:inset-[-0.375rem] after:content-[''] hover:bg-accent-soft hover:text-accent active:scale-90 focus-visible:outline-2 focus-visible:outline-accent"
+	onclick={copy}
+	aria-label={m.adminCopyNamed({ label })}
+>
 	{#if copied}
 		<IconCheck class="size-4" aria-hidden="true" />
 	{:else}
 		<IconCopy class="size-4" aria-hidden="true" />
 	{/if}
 </button>
-
-<style>
-	button {
-		position: relative;
-		/* Above a link that covers the whole row. */
-		z-index: 1;
-		display: inline-grid;
-		flex: none;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 0.6rem;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	/* Fingers get 44 px, the line stays as low as its text. */
-	button::after {
-		content: '';
-		position: absolute;
-		inset: -0.375rem;
-	}
-	button:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	button:active {
-		transform: scale(0.9);
-	}
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-	}
-</style>

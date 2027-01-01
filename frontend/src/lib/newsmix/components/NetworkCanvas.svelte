@@ -672,7 +672,12 @@
 	const flowing = $derived(new Set(net.strong.slice(0, 24).map((line) => line.key)));
 </script>
 
-<div class="map" bind:clientWidth={width} bind:clientHeight={height}>
+<div
+	class="relative size-full overflow-clip bg-[radial-gradient(circle_at_50%_42%,var(--card)_30%,color-mix(in_srgb,var(--bg-2)_55%,var(--card)))]"
+	bind:clientWidth={width}
+	bind:clientHeight={height}
+	data-pinch-zoom
+>
 	<!-- The bubbles inside take keys and focus; the pointer is looked after here for all of them. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 	<svg
@@ -680,7 +685,10 @@
 		viewBox={camera
 			? viewBox(camera, size)
 			: `${net.map.bounds.x} ${net.map.bounds.y} ${net.map.bounds.w} ${net.map.bounds.h}`}
-		class={{ dragged, pointing: net.over !== null, ranking: net.ranking }}
+		class={[
+			'absolute inset-0 block size-full select-none [-webkit-user-select:none] [-webkit-tap-highlight-color:transparent]',
+			dragged ? 'cursor-grabbing' : net.over !== null ? 'cursor-pointer' : 'cursor-grab'
+		]}
 		style:--u={u.toFixed(4)}
 		style:touch-action={zoomed || alone ? 'none' : 'pan-x pan-y'}
 		role="group"
@@ -710,40 +718,82 @@
 					markerHeight={9 * u}
 					orient="auto"
 				>
-					<path d="M0 0L10 5L0 10z" class="tip-{kind}" />
+					<path
+						d="M0 0L10 5L0 10z"
+						class={kind === 'in'
+							? 'fill-[var(--nm-in)]'
+							: kind === 'out'
+								? 'fill-[var(--nm-out)]'
+								: 'fill-[var(--strong)]'}
+					/>
 				</marker>
 			{/each}
 		</defs>
 
-		<g class="grounds">
+		<g class="fill-none">
 			{#each groups as community (community.id)}
 				<path
 					d={community.path}
 					data-group={community.id}
-					class={['ground', faintGroup(community.id) && 'faint']}
+					class={[
+						'cursor-pointer fill-[var(--c)] stroke-[var(--c)] transition-[fill-opacity,stroke-opacity] duration-200 ease-[ease] [vector-effect:non-scaling-stroke] motion-reduce:transition-none',
+						faintGroup(community.id)
+							? '[fill-opacity:0.03] [stroke-opacity:0.12]'
+							: '[fill-opacity:0.1] [stroke-opacity:0.32] hover:[fill-opacity:0.17] hover:[stroke-opacity:0.6]'
+					]}
 					style:--c={net.groupColor(community.id)}
 				/>
 			{/each}
 		</g>
 
-		<g class={['calm', (net.strong.length || net.lit) && 'quiet']}>
+		<g
+			class={[
+				'pointer-events-none fill-none transition-opacity duration-200 ease-[ease] motion-reduce:transition-none',
+				(net.strong.length || net.lit) && 'opacity-45'
+			]}
+		>
 			{#each calm as path (path.key)}
-				<path d={path.d} class="heavy-{path.heavy}" stroke={path.color} />
+				<path
+					d={path.d}
+					class="[vector-effect:non-scaling-stroke] [stroke-linecap:round] {path.heavy === 0
+						? '[stroke-width:0.7px] [stroke-opacity:0.17]'
+						: path.heavy === 1
+							? '[stroke-width:1.2px] [stroke-opacity:0.3]'
+							: '[stroke-width:2.2px] [stroke-opacity:0.45]'}"
+					stroke={path.color}
+				/>
 			{/each}
 		</g>
 
-		<g class="strong">
+		<g class="pointer-events-none fill-none">
 			{#each net.strong as line (line.key)}
 				<path
 					d={line.d}
-					class={['line', line.kind]}
+					class={[
+						'[stroke-linecap:round] [stroke:var(--k)]',
+						line.kind === 'in'
+							? '[--k:var(--nm-in)]'
+							: line.kind === 'out'
+								? '[--k:var(--nm-out)]'
+								: line.kind === 'chain'
+									? '[--k:var(--strong)]'
+									: '[--k:var(--muted)]',
+						line.kind === 'chain'
+							? '[stroke-width:calc((var(--w)_+_1)*1px*var(--u))] motion-safe:[stroke-dasharray:1] motion-safe:animate-[nm-canvas-draw_420ms_ease-in-out_backwards] motion-safe:[animation-delay:calc(var(--step)*380ms_+_250ms)]'
+							: line.kind === 'route'
+								? '[stroke-width:calc(1.2px*var(--u))] [stroke-opacity:0.55] motion-safe:animate-[nm-canvas-appear_200ms_ease_backwards]'
+								: '[stroke-width:calc(var(--w)*1px*var(--u))] [stroke-opacity:0.85] motion-safe:animate-[nm-canvas-appear_200ms_ease_backwards]'
+					]}
 					style:--w={(1.3 + line.share * 3.2).toFixed(2)}
 					style:--step={line.step}
 					pathLength={line.kind === 'chain' ? 1 : undefined}
 					marker-end={line.kind === 'route' ? undefined : `url(#${uid}-${line.kind})`}
 				/>
 				{#if flowing.has(line.key) && line.kind !== 'chain'}
-					<path d={line.d} class="flow" />
+					<path
+						d={line.d}
+						class="stroke-card opacity-0 [stroke-width:calc(1.8px*var(--u))] [stroke-linecap:round] [stroke-dasharray:0_calc(12px*var(--u))] motion-safe:opacity-95 motion-safe:animate-[nm-canvas-flow_900ms_linear_infinite]"
+					/>
 				{/if}
 			{/each}
 		</g>
@@ -755,10 +805,8 @@
 				{const letters = $derived(initials(node.name))}
 				<g
 					class={[
-						'bubble',
-						faint(node.id) && 'faint',
-						!node.inFeeds && 'outside',
-						!node.tracked && 'stranger'
+						'group cursor-pointer outline-none transition-opacity duration-200 ease-[ease] motion-reduce:transition-none',
+						faint(node.id) && (net.ranking ? 'opacity-60' : 'opacity-[0.22]')
 					]}
 					transform="translate({node.x} {node.y})"
 					data-node={node.id}
@@ -775,11 +823,27 @@
 					}}
 					onblur={() => (net.over = null)}
 				>
-					<g class="pop">
+					<g
+						class="motion-safe:animate-[nm-canvas-pop_460ms_cubic-bezier(0.2,1.3,0.4,1)_backwards] motion-safe:[animation-delay:calc(var(--late)*45ms)]"
+					>
 						{#if own}
-							<rect class="disc" x={-r} y={-r} width={r * 2} height={r * 2} rx={r * 0.45} />
+							<rect
+								class="[stroke-width:1.5px] [vector-effect:non-scaling-stroke] {!node.inFeeds
+									? 'fill-[color-mix(in_srgb,var(--c)_30%,var(--card))] stroke-[var(--c)]'
+									: 'fill-[var(--c)] stroke-card'} {!node.tracked ? '[stroke-dasharray:2_3]' : ''}"
+								x={-r}
+								y={-r}
+								width={r * 2}
+								height={r * 2}
+								rx={r * 0.45}
+							/>
 						{:else}
-							<circle class="disc" {r} />
+							<circle
+								class="[stroke-width:1.5px] [vector-effect:non-scaling-stroke] {!node.inFeeds
+									? 'fill-[color-mix(in_srgb,var(--c)_30%,var(--card))] stroke-[var(--c)]'
+									: 'fill-[var(--c)] stroke-card'} {!node.tracked ? '[stroke-dasharray:2_3]' : ''}"
+								{r}
+							/>
 						{/if}
 						{#if node.avatar && r * level >= 8}
 							<image
@@ -792,20 +856,29 @@
 								preserveAspectRatio="xMidYMid slice"
 							/>
 						{:else if r * level >= 9}
-							<text class="letters" font-size={r * (letters.length > 1 ? 0.74 : 0.92)}
-								>{letters}</text
+							<text
+								class="pointer-events-none font-bold [dominant-baseline:central] [paint-order:stroke] [stroke-width:0.05em] [text-anchor:middle] {!node.inFeeds
+									? 'fill-ink stroke-none'
+									: 'fill-white stroke-[rgb(0_0_0/0.22)]'}"
+								font-size={r * (letters.length > 1 ? 0.74 : 0.92)}>{letters}</text
 							>
 						{/if}
 					</g>
 					{#if node.id === net.channel}
-						<circle class="halo picked" style:--r="{r}px" />
+						<circle
+							class="pointer-events-none fill-none stroke-ink [r:calc(var(--r)_+_4px*var(--u))] [stroke-width:calc(2.5px*var(--u))]"
+							style:--r="{r}px"
+						/>
 					{/if}
-					<circle class="halo focus" style:--r="{r}px" />
+					<circle
+						class="pointer-events-none stroke-accent opacity-0 group-focus-visible:opacity-100 [r:calc(var(--r)_+_4px*var(--u))] [stroke-width:calc(2.5px*var(--u))]"
+						style:--r="{r}px"
+					/>
 				</g>
 			{/each}
 		</g>
 
-		<g class="labels" aria-hidden="true">
+		<g class="pointer-events-none" aria-hidden="true">
 			{#each groups as community (community.id)}
 				{#if labelled.has(-1 - community.id)}
 					{const w = $derived(pillWidth(community.id))}
@@ -814,13 +887,27 @@
 					{const left = $derived(shift(community) - w / 2)}
 					<g transform="translate({community.labelX} {below ? community.foot : community.labelY})">
 						<g
-							class={['pill', faintGroup(community.id) && 'faint']}
+							class={[
+								'group cursor-pointer pointer-events-auto transition-opacity duration-200 ease-[ease] [scale:var(--u)] motion-reduce:transition-none',
+								faintGroup(community.id) && 'opacity-[0.35]'
+							]}
 							data-group={community.id}
 							style:--c={net.groupColor(community.id)}
 						>
-							<rect x={left} y={middle - PILL / 2} width={w} height={PILL} rx={PILL / 2} />
-							<circle cx={left + 11} cy={middle} r="4" />
-							<text x={left + w / 2 + 6} y={middle}>{net.groupName(community.id)}</text>
+							<rect
+								class="fill-card stroke-[color-mix(in_srgb,var(--c)_55%,var(--line))] group-hover:stroke-[var(--c)] group-hover:[stroke-width:2px]"
+								x={left}
+								y={middle - PILL / 2}
+								width={w}
+								height={PILL}
+								rx={PILL / 2}
+							/>
+							<circle cx={left + 11} cy={middle} r="4" class="fill-[var(--c)]" />
+							<text
+								class="fill-ink text-xs font-bold [dominant-baseline:central] [text-anchor:middle]"
+								x={left + w / 2 + 6}
+								y={middle}>{net.groupName(community.id)}</text
+							>
 						</g>
 					</g>
 				{/if}
@@ -829,7 +916,11 @@
 				{const at = $derived(labelled.get(node.id))}
 				{#if at !== undefined}
 					<text
-						class={['name', faint(node.id) && 'faint', node.id === net.active && 'loud']}
+						class={[
+							'fill-ink stroke-card [font-size:calc(12px*var(--u))] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:0.3em] [text-anchor:middle] transition-opacity duration-200 ease-[ease] motion-reduce:transition-none',
+							node.id === net.active ? 'font-extrabold' : 'font-semibold',
+							faint(node.id) && 'opacity-0'
+						]}
 						x={node.x}
 						y={node.y + (at ? -1 : 1) * net.r(node.id)}
 						dy={at ? '-1.3em' : '1.2em'}>{short(node.name)}</text
@@ -841,9 +932,15 @@
 				{#if node && net.shownIds.has(id)}
 					{const off = $derived(net.r(id) * 0.72 + 4 * u)}
 					<g transform="translate({node.x + off} {node.y - off})">
-						<g class="place" style:--late={place}>
-							<circle r="9" />
-							<text>{place}</text>
+						<g
+							class="[scale:var(--u)] motion-safe:animate-[nm-canvas-pop-place_320ms_cubic-bezier(0.2,1.4,0.4,1)_backwards] motion-safe:[animation-delay:calc(var(--late)*40ms)]"
+							style:--late={place}
+						>
+							<circle r="9" class="fill-ink stroke-card [stroke-width:2px]" />
+							<text
+								class="fill-card text-[11px] font-extrabold tabular-nums [dominant-baseline:central] [text-anchor:middle]"
+								>{place}</text
+							>
 						</g>
 					</g>
 				{/if}
@@ -854,12 +951,16 @@
 	{#if note}
 		{const node = $derived(note.node)}
 		<p
-			class={['note', note.below && 'below']}
+			class="absolute z-2 grid w-max max-w-48 rounded-[0.7rem] border border-line bg-card px-[0.65rem] py-[0.4rem] text-center text-xs leading-[1.35] text-muted shadow-[0_6px_18px_-6px_rgb(0_0_0/0.35)] pointer-events-none {note.below
+				? '[translate:-50%_0]'
+				: '[translate:-50%_-100%]'}"
 			style:left="{note.x}px"
 			style:top="{note.y}px"
 			aria-hidden="true"
 		>
-			<strong>{node.name}</strong>
+			<strong class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.8125rem] text-strong"
+				>{node.name}</strong
+			>
 			<span>
 				{#if net.hubs.has(node.id)}
 					{m.nmNetFedBy({ count: full(node.citedBy, locale) })}
@@ -874,12 +975,19 @@
 	{/if}
 
 	{#if hint}
-		<p class="hint" role="status" transition:fade={{ duration: 150 }}>{m.nmNetZoomHint()}</p>
+		<p
+			class="absolute top-3 left-1/2 max-w-[calc(100%-2rem)] w-max rounded-full bg-ink px-[0.85rem] py-[0.35rem] text-[0.8rem] font-semibold text-card pointer-events-none [translate:-50%_0]"
+			role="status"
+			transition:fade={{ duration: 150 }}
+		>
+			{m.nmNetZoomHint()}
+		</p>
 	{/if}
 
-	<div class="zoom">
+	<div class="absolute bottom-[calc(0.75rem+var(--lap,0rem))] left-3 grid gap-[0.35rem]">
 		<button
 			type="button"
+			class="grid size-10 place-items-center rounded-[0.8rem] border border-line bg-card text-strong transition-[border-color,transform] duration-150 ease-[ease] enabled:hover:border-accent enabled:active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:text-[color-mix(in_srgb,var(--muted)_55%,var(--card))] pointer-coarse:size-11 motion-reduce:transition-none"
 			aria-label={m.nmNetZoomIn()}
 			title={m.nmNetZoomIn()}
 			onclick={() => zoom(1.6)}
@@ -888,6 +996,7 @@
 		</button>
 		<button
 			type="button"
+			class="grid size-10 place-items-center rounded-[0.8rem] border border-line bg-card text-strong transition-[border-color,transform] duration-150 ease-[ease] enabled:hover:border-accent enabled:active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:text-[color-mix(in_srgb,var(--muted)_55%,var(--card))] pointer-coarse:size-11 motion-reduce:transition-none"
 			aria-label={m.nmNetZoomOut()}
 			title={m.nmNetZoomOut()}
 			disabled={k <= least * 1.01}
@@ -898,6 +1007,7 @@
 		{#if !whole}
 			<button
 				type="button"
+				class="grid size-10 place-items-center rounded-[0.8rem] border border-line bg-card text-strong transition-[border-color,transform] duration-150 ease-[ease] enabled:hover:border-accent enabled:active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:text-[color-mix(in_srgb,var(--muted)_55%,var(--card))] pointer-coarse:size-11 motion-reduce:transition-none"
 				aria-label={m.nmNetReset()}
 				title={m.nmNetReset()}
 				onclick={showAll}
@@ -910,374 +1020,29 @@
 </div>
 
 <style>
-	.map {
-		position: relative;
-		width: 100%;
-		height: 100%;
-		overflow: clip;
-		background: radial-gradient(
-			circle at 50% 42%,
-			var(--card) 30%,
-			color-mix(in srgb, var(--bg-2) 55%, var(--card))
-		);
-	}
-	svg {
-		position: absolute;
-		inset: 0;
-		display: block;
-		width: 100%;
-		height: 100%;
-		cursor: grab;
-		user-select: none;
-		-webkit-user-select: none;
-		-webkit-tap-highlight-color: transparent;
-	}
-	.pointing {
-		cursor: pointer;
-	}
-	.dragged {
-		cursor: grabbing;
-	}
-
-	.ground {
-		fill: var(--c);
-		fill-opacity: 0.1;
-		stroke: var(--c);
-		stroke-opacity: 0.32;
-		stroke-width: 1px;
-		vector-effect: non-scaling-stroke;
-		cursor: pointer;
-		transition:
-			fill-opacity 200ms ease,
-			stroke-opacity 200ms ease;
-	}
-	.ground:hover {
-		fill-opacity: 0.17;
-		stroke-opacity: 0.6;
-	}
-	.ground.faint {
-		fill-opacity: 0.03;
-		stroke-opacity: 0.12;
-	}
-
-	.calm {
-		fill: none;
-		pointer-events: none;
-		transition: opacity 200ms ease;
-	}
-	.calm path {
-		vector-effect: non-scaling-stroke;
-		stroke-linecap: round;
-	}
-	.heavy-0 {
-		stroke-width: 0.7px;
-		stroke-opacity: 0.17;
-	}
-	.heavy-1 {
-		stroke-width: 1.2px;
-		stroke-opacity: 0.3;
-	}
-	.heavy-2 {
-		stroke-width: 2.2px;
-		stroke-opacity: 0.45;
-	}
-	.calm.quiet {
-		opacity: 0.45;
-	}
-
-	.strong {
-		fill: none;
-		pointer-events: none;
-	}
-	.line {
-		stroke: var(--k);
-		stroke-width: calc(var(--w) * 1px * var(--u));
-		stroke-opacity: 0.85;
-		stroke-linecap: round;
-	}
-	.in {
-		--k: var(--nm-in);
-	}
-	.out {
-		--k: var(--nm-out);
-	}
-	.chain {
-		--k: var(--strong);
-		stroke-width: calc((var(--w) + 1) * 1px * var(--u));
-	}
-	.route {
-		--k: var(--muted);
-		stroke-width: calc(1.2px * var(--u));
-		stroke-opacity: 0.55;
-	}
-	.tip-in {
-		fill: var(--nm-in);
-	}
-	.tip-out {
-		fill: var(--nm-out);
-	}
-	.tip-chain {
-		fill: var(--strong);
-	}
-	.flow {
-		stroke: var(--card);
-		stroke-width: calc(1.8px * var(--u));
-		stroke-linecap: round;
-		stroke-dasharray: 0 calc(12px * var(--u));
-		opacity: 0;
-	}
-
-	.bubble {
-		cursor: pointer;
-		outline: none;
-		transition: opacity 200ms ease;
-	}
-	.bubble.faint {
-		opacity: 0.22;
-	}
-	/* A ranking only leans on the map: the rest stays there to be explored. */
-	.ranking .bubble.faint {
-		opacity: 0.6;
-	}
-	.disc {
-		fill: var(--c);
-		stroke: var(--card);
-		stroke-width: 1.5px;
-		vector-effect: non-scaling-stroke;
-	}
-	/* Not in our feeds: hollow. Not even collected: a dotted edge. */
-	.outside .disc {
-		fill: color-mix(in srgb, var(--c) 30%, var(--card));
-		stroke: var(--c);
-	}
-	.stranger .disc {
-		stroke-dasharray: 2 3;
-	}
-	.letters {
-		fill: #fff;
-		stroke: rgb(0 0 0 / 0.22);
-		stroke-width: 0.05em;
-		paint-order: stroke;
-		font-weight: 700;
-		text-anchor: middle;
-		dominant-baseline: central;
-		pointer-events: none;
-	}
-	.outside .letters {
-		fill: var(--ink);
-		stroke: none;
-	}
-	.halo {
-		r: calc(var(--r) + 4px * var(--u));
-		fill: none;
-		stroke: var(--ink);
-		stroke-width: calc(2.5px * var(--u));
-		pointer-events: none;
-	}
-	.halo.focus {
-		stroke: var(--accent);
-		opacity: 0;
-	}
-	.bubble:focus-visible .halo.focus {
-		opacity: 1;
-	}
-
-	.labels {
-		pointer-events: none;
-	}
-	.name {
-		fill: var(--ink);
-		stroke: var(--card);
-		stroke-width: 0.3em;
-		stroke-linejoin: round;
-		paint-order: stroke;
-		font-size: calc(12px * var(--u));
-		font-weight: 600;
-		text-anchor: middle;
-		transition: opacity 200ms ease;
-	}
-	.name.loud {
-		font-weight: 800;
-	}
-	.name.faint {
-		opacity: 0;
-	}
-	.pill,
-	.place {
-		scale: var(--u);
-	}
-	.pill {
-		cursor: pointer;
-		pointer-events: auto;
-		transition: opacity 200ms ease;
-	}
-	.pill.faint {
-		opacity: 0.35;
-	}
-	.pill rect {
-		fill: var(--card);
-		stroke: color-mix(in srgb, var(--c) 55%, var(--line));
-	}
-	.pill:hover rect {
-		stroke: var(--c);
-		stroke-width: 2px;
-	}
-	.pill circle {
-		fill: var(--c);
-	}
-	.pill text,
-	.place text {
-		text-anchor: middle;
-		dominant-baseline: central;
-		font-size: 12px;
-		font-weight: 700;
-	}
-	.pill text {
-		fill: var(--ink);
-	}
-	.place circle {
-		fill: var(--ink);
-		stroke: var(--card);
-		stroke-width: 2px;
-	}
-	.place text {
-		fill: var(--card);
-		font-size: 11px;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.note {
-		position: absolute;
-		z-index: 2;
-		display: grid;
-		width: max-content;
-		max-width: 12rem;
-		padding: 0.4rem 0.65rem;
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--card);
-		box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.35);
-		font-size: 0.75rem;
-		line-height: 1.35;
-		text-align: center;
-		color: var(--muted);
-		translate: -50% -100%;
-		pointer-events: none;
-	}
-	.note.below {
-		translate: -50% 0;
-	}
-	.note strong {
-		overflow: hidden;
-		font-size: 0.8125rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.hint {
-		position: absolute;
-		top: 0.75rem;
-		left: 50%;
-		width: max-content;
-		max-width: calc(100% - 2rem);
-		padding: 0.35rem 0.85rem;
-		border-radius: 999px;
-		background: var(--ink);
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--card);
-		translate: -50% 0;
-		pointer-events: none;
-	}
-	.zoom {
-		position: absolute;
-		bottom: calc(0.75rem + var(--lap, 0rem));
-		left: 0.75rem;
-		display: grid;
-		gap: 0.35rem;
-	}
-	.zoom button {
-		display: grid;
-		width: 2.5rem;
-		height: 2.5rem;
-		place-items: center;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--card);
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.zoom button:hover:not(:disabled) {
-		border-color: var(--accent);
-	}
-	.zoom button:active:not(:disabled) {
-		transform: scale(0.94);
-	}
-	.zoom button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.zoom button:disabled {
-		color: color-mix(in srgb, var(--muted) 55%, var(--card));
-	}
-	@media (pointer: coarse) {
-		.zoom button {
-			width: 2.75rem;
-			height: 2.75rem;
-		}
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		/* One community after the other comes up. */
-		.pop {
-			animation: pop 460ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-			animation-delay: calc(var(--late) * 45ms);
-		}
-		.place {
-			animation: pop-place 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-			animation-delay: calc(var(--late) * 40ms);
-		}
-		.line {
-			animation: appear 200ms ease backwards;
-		}
-		/* A chain is drawn link by link. */
-		.chain {
-			stroke-dasharray: 1;
-			animation: draw 420ms ease-in-out backwards;
-			animation-delay: calc(var(--step) * 380ms + 250ms);
-		}
-		/* Small dots run from the one who cites to the one who is cited. */
-		.flow {
-			opacity: 0.95;
-			animation: flow 900ms linear infinite;
-		}
-	}
-	@keyframes pop {
+	@keyframes -global-nm-canvas-pop {
 		from {
 			scale: 0;
 		}
 	}
-	@keyframes pop-place {
+	@keyframes -global-nm-canvas-pop-place {
 		from {
 			scale: 0;
 			opacity: 0;
 		}
 	}
-	@keyframes appear {
+	@keyframes -global-nm-canvas-appear {
 		from {
 			stroke-opacity: 0;
 		}
 	}
-	@keyframes draw {
+	@keyframes -global-nm-canvas-draw {
 		from {
 			stroke-dashoffset: 1;
 			stroke-opacity: 0;
 		}
 	}
-	@keyframes flow {
+	@keyframes -global-nm-canvas-flow {
 		to {
 			stroke-dashoffset: calc(-12px * var(--u));
 		}

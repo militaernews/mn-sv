@@ -24,13 +24,17 @@
 <svelte:window {onkeydown} />
 
 <div
-	class="tray"
+	class="fixed right-3 bottom-[calc(var(--dock-height,0px)_+_env(safe-area-inset-bottom)_+_0.75rem)] left-3 z-[35] mx-auto grid max-w-[46rem] grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto] items-center gap-2 rounded-[1.25rem] border border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] bg-card pt-[0.4rem] pr-[0.6rem] pb-[0.6rem] pl-[0.9rem] shadow-[0_18px_50px_-18px_rgb(0_0_0/0.6)] sm:grid-cols-[minmax(8rem,12rem)_minmax(0,1fr)_auto_auto] sm:grid-rows-[auto] sm:gap-3 sm:pt-[0.6rem] sm:pr-[0.6rem] sm:pb-[0.6rem] sm:pl-[1.1rem] lg:left-[calc(var(--rail-width,0px)_+_0.75rem)]"
 	role="group"
 	aria-label={m.nmCompareTitle()}
 	transition:fly={{ y: calm ? 0 : 24, duration: calm ? 0 : 200 }}
 >
-	<p class="hint" role="status">{hint}</p>
-	<div class="slots">
+	<p class="col-start-1 col-end-2 row-start-1 text-[0.85rem] font-semibold text-ink" role="status">
+		{hint}
+	</p>
+	<div
+		class="col-start-1 col-end-3 row-start-2 grid grid-cols-2 gap-2 sm:col-start-2 sm:col-end-3 sm:row-start-1"
+	>
 		{#each [0, 1] as side (side)}
 			{const channel = $derived(pair.picked[side])}
 			{#if channel}
@@ -38,7 +42,7 @@
 				{#key channel.channelId}
 					<button
 						type="button"
-						class="slot"
+						class="flex min-w-0 min-h-11 items-center gap-2 rounded-full border border-line bg-page-2 pr-[0.8rem] pl-[0.45rem] text-[0.85rem] font-bold text-strong hover:border-accent"
 						aria-label={m.nmPickDrop({ name: label })}
 						onclick={() => pair.drop(channel.channelId)}
 						in:scale={{ start: 0.85, duration: calm ? 0 : 180 }}
@@ -49,148 +53,38 @@
 							avatarUrl={channel.avatar}
 							size="xs"
 						/>
-						<span class="who">{label}</span>
+						<span class="min-w-0 flex-1 truncate text-left">{label}</span>
 						<IconX class="size-3.5 shrink-0" aria-hidden="true" />
 					</button>
 				{/key}
 			{:else}
-				<span class="slot empty" aria-hidden="true">{m.nmPickEmpty()}</span>
+				<span
+					class="flex min-w-0 min-h-11 items-center justify-center gap-2 rounded-full border border-dashed border-line bg-transparent px-[0.8rem] text-[0.85rem] font-semibold text-muted hover:border-line"
+					aria-hidden="true">{m.nmPickEmpty()}</span
+				>
 			{/if}
 		{/each}
 	</div>
 	{#if pair.full}
-		<a class="go" href={pair.href}>
+		<a
+			class="col-start-1 col-end-3 row-start-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-[1.2rem] text-[0.9rem] font-extrabold text-accent-ink transition-[opacity,transform] duration-150 ease-[ease] active:[transform:scale(0.97)] motion-reduce:transition-none sm:col-start-3 sm:col-end-4 sm:row-start-1"
+			href={pair.href}
+		>
 			<IconScale class="size-4" aria-hidden="true" />{m.nmCompareOpen()}
 		</a>
 	{:else}
 		<!-- Holds the place, so nothing moves when both sides are set. -->
-		<span class="go off" aria-hidden="true"><IconScale class="size-4" />{m.nmCompareOpen()}</span>
+		<span
+			class="col-start-1 col-end-3 row-start-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-[1.2rem] text-[0.9rem] font-extrabold text-accent-ink pointer-events-none opacity-40 sm:col-start-3 sm:col-end-4 sm:row-start-1"
+			aria-hidden="true"><IconScale class="size-4" />{m.nmCompareOpen()}</span
+		>
 	{/if}
-	<button type="button" class="leave" aria-label={m.nmPickLeave()} onclick={() => pair.stop()}>
+	<button
+		type="button"
+		class="col-start-2 col-end-3 row-start-1 grid size-11 place-items-center rounded-full text-muted hover:bg-page-2 hover:text-strong sm:col-start-4 sm:col-end-5 sm:row-start-1"
+		aria-label={m.nmPickLeave()}
+		onclick={() => pair.stop()}
+	>
 		<IconX class="size-5" aria-hidden="true" />
 	</button>
 </div>
-
-<style>
-	.tray {
-		position: fixed;
-		right: 0.75rem;
-		bottom: calc(var(--dock-height, 0px) + env(safe-area-inset-bottom) + 0.75rem);
-		left: 0.75rem;
-		z-index: 35;
-		display: grid;
-		grid-template: 'hint leave' auto 'slots slots' auto 'go go' auto / minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.5rem;
-		max-width: 46rem;
-		margin-inline: auto;
-		border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-		border-radius: 1.25rem;
-		background: var(--card);
-		box-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.6);
-		padding: 0.4rem 0.6rem 0.6rem 0.9rem;
-	}
-	.hint {
-		grid-area: hint;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.slots {
-		grid-area: slots;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.5rem;
-	}
-	.slot {
-		display: flex;
-		min-width: 0;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--bg-2);
-		padding: 0 0.8rem 0 0.45rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.slot:hover {
-		border-color: var(--accent);
-	}
-	.who {
-		min-width: 0;
-		flex: 1;
-		overflow: hidden;
-		text-align: left;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.empty {
-		justify-content: center;
-		border-style: dashed;
-		background: transparent;
-		padding-inline: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.empty:hover {
-		border-color: var(--line);
-	}
-	.go {
-		grid-area: go;
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding-inline: 1.2rem;
-		font-size: 0.9rem;
-		font-weight: 800;
-		color: var(--accent-ink);
-		transition:
-			opacity 150ms ease,
-			transform 150ms ease;
-	}
-	.go:active {
-		transform: scale(0.97);
-	}
-	.off {
-		pointer-events: none;
-		opacity: 0.4;
-	}
-	.leave {
-		grid-area: leave;
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	.leave:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	@media (width >= 40rem) {
-		.tray {
-			grid-template: 'hint slots go leave' auto / minmax(8rem, 12rem) minmax(0, 1fr) auto auto;
-			gap: 0.75rem;
-			padding: 0.6rem 0.6rem 0.6rem 1.1rem;
-		}
-	}
-	@media (width >= 64rem) {
-		.tray {
-			/* Centred on the content, not on the window with the rail. */
-			left: calc(var(--rail-width, 0px) + 0.75rem);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.go {
-			transition: none;
-		}
-	}
-</style>

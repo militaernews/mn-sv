@@ -50,50 +50,70 @@
 
 <dialog
 	bind:this={dialog}
-	class="shelf"
+	class="shelf m-auto w-[min(60rem,calc(100vw_-_1.5rem))] max-h-[calc(100dvh_-_1.5rem)] overflow-y-auto overscroll-contain rounded-[1.25rem] border border-line bg-page px-5 pb-5 text-ink backdrop:bg-[rgb(2_10_24/0.6)] backdrop:backdrop-blur-[3px] motion-safe:open:animate-[shelf-in_200ms_ease-out]"
 	closedby="any"
 	aria-labelledby="shelf-title"
 	onclose={() => (open = false)}
 >
-	<header>
+	<header
+		class="sticky top-0 z-[2] -mx-5 mb-3 flex items-center justify-between gap-4 border-b border-line bg-page px-5 py-[0.9rem]"
+	>
 		<div>
-			<h2 id="shelf-title">{m.chMine()}</h2>
-			<p>{m.chMineHint()}</p>
+			<h2 id="shelf-title" class="text-[1.05rem] font-bold">{m.chMine()}</h2>
+			<p class="text-[0.8125rem] text-muted">{m.chMineHint()}</p>
 		</div>
-		<button type="button" class="quiet" aria-label={m.uiClose()} onclick={() => (open = false)}>
+		<button
+			type="button"
+			class="quiet relative grid size-9 place-items-center rounded-[0.65rem] text-muted after:absolute after:inset-x-[-0.15rem] after:inset-y-[-0.25rem] after:content-[''] hover:bg-accent-soft hover:text-accent"
+			aria-label={m.uiClose()}
+			onclick={() => (open = false)}
+		>
 			<IconX class="size-5" aria-hidden="true" />
 		</button>
 	</header>
 
 	{#if open}
-		<ul>
-			<li>
+		<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(10.5rem,46%),1fr))] gap-[0.85rem]">
+			<li class="group relative min-w-0">
 				<button
 					type="button"
-					class="open is-new"
+					class="open is-new block h-full w-full rounded-[0.9rem] border border-line bg-card px-[0.4rem] pt-[0.4rem] pb-[0.65rem] text-left transition-[border-color,transform,translate,scale] duration-150 hover:border-accent hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
 					onclick={() => start(newDoc({ format: usualFormat() }))}
 				>
-					<span class="frame"><IconPlus class="size-7" aria-hidden="true" /></span>
-					<b>{m.chBlank()}</b>
+					<span
+						class="frame grid aspect-[200/112] place-items-center overflow-hidden rounded-[0.6rem] border border-dashed border-accent bg-accent-soft text-accent"
+						><IconPlus class="size-7" aria-hidden="true" /></span
+					>
+					<b class="mx-[0.3rem] mt-2 line-clamp-2 text-sm leading-[1.35]">{m.chBlank()}</b>
 				</button>
 			</li>
 			{#each charts.list as entry (entry.id)}
-				<li>
+				<li class="group relative min-w-0">
 					<button
 						type="button"
-						class={['open', entry.id === charts.openId && 'is-open']}
+						class={[
+							'open block h-full w-full rounded-[0.9rem] border bg-card px-[0.4rem] pt-[0.4rem] pb-[0.65rem] text-left transition-[border-color,transform,translate,scale] duration-150 hover:border-accent hover:-translate-y-0.5 motion-reduce:hover:translate-y-0',
+							entry.id === charts.openId
+								? 'is-open border-accent shadow-[0_0_0_1px_var(--accent)]'
+								: 'border-line'
+						]}
 						onclick={() => pick(entry.id)}
 					>
-						<span class="frame"><ChartMini doc={entry.doc} width={200} height={112} /></span>
-						<b>{nameOf(entry.doc)}</b>
-						<small>
+						<span
+							class="frame grid aspect-[200/112] place-items-center overflow-hidden rounded-[0.6rem] bg-[#06142a] text-[#9be7ff]"
+							><ChartMini doc={entry.doc} width={200} height={112} /></span
+						>
+						<b class="mx-[0.3rem] mt-2 line-clamp-2 text-sm leading-[1.35]">{nameOf(entry.doc)}</b>
+						<small class="mx-[0.3rem] mt-[0.15rem] block truncate text-xs text-muted">
 							{entry.id === charts.openId ? m.chOpenNow() : when.format(entry.at)}
 						</small>
 					</button>
-					<div class="extras">
+					<div
+						class="extras absolute top-[0.7rem] right-[0.7rem] flex gap-[0.3rem] transition-opacity duration-150 group-hover:opacity-100! group-focus-within:opacity-100! [@media(hover:hover)]:opacity-0"
+					>
 						<button
 							type="button"
-							class="quiet"
+							class="quiet relative grid size-9 place-items-center rounded-[0.65rem] bg-[rgb(9_27_54/0.85)] text-[#c9dceb] after:absolute after:inset-x-[-0.15rem] after:inset-y-[-0.25rem] after:content-[''] hover:text-[#2ec5ff]"
 							title={m.chDuplicate({ name: nameOf(entry.doc) })}
 							aria-label={m.chDuplicate({ name: nameOf(entry.doc) })}
 							onclick={() => start(entry.doc)}
@@ -102,7 +122,7 @@
 						</button>
 						<button
 							type="button"
-							class="quiet"
+							class="quiet relative grid size-9 place-items-center rounded-[0.65rem] bg-[rgb(9_27_54/0.85)] text-[#c9dceb] after:absolute after:inset-x-[-0.15rem] after:inset-y-[-0.25rem] after:content-[''] hover:text-[#2ec5ff]"
 							title={m.chDelete({ name: nameOf(entry.doc) })}
 							aria-label={m.chDelete({ name: nameOf(entry.doc) })}
 							onclick={() => remove(entry.id)}
@@ -113,17 +133,30 @@
 				</li>
 			{/each}
 		</ul>
-		{#if !charts.list.length}<p class="none">{m.chMineEmpty()}</p>{/if}
+		{#if !charts.list.length}<p class="none mt-3 text-[0.8125rem] text-muted">
+				{m.chMineEmpty()}
+			</p>{/if}
 
-		<h2>{m.chExamples()}</h2>
-		<ul>
+		<h2 class="mt-7 mb-3 text-[1.05rem] font-bold">{m.chExamples()}</h2>
+		<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(10.5rem,46%),1fr))] gap-[0.85rem]">
 			{#each EXAMPLES as { id, doc } (id)}
 				{const full = $derived(newDoc(doc))}
-				<li>
-					<button type="button" class="open" onclick={() => start(full, true)}>
-						<span class="frame"><ChartMini doc={full} width={200} height={112} /></span>
-						<b>{TYPES[full.type].name()}</b>
-						<small>{full.title}</small>
+				<li class="relative min-w-0">
+					<button
+						type="button"
+						class="open block h-full w-full rounded-[0.9rem] border border-line bg-card px-[0.4rem] pt-[0.4rem] pb-[0.65rem] text-left transition-[border-color,transform,translate,scale] duration-150 hover:border-accent hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+						onclick={() => start(full, true)}
+					>
+						<span
+							class="frame grid aspect-[200/112] place-items-center overflow-hidden rounded-[0.6rem] bg-[#06142a] text-[#9be7ff]"
+							><ChartMini doc={full} width={200} height={112} /></span
+						>
+						<b class="mx-[0.3rem] mt-2 line-clamp-2 text-sm leading-[1.35]"
+							>{TYPES[full.type].name()}</b
+						>
+						<small class="mx-[0.3rem] mt-[0.15rem] block truncate text-xs text-muted"
+							>{full.title}</small
+						>
 					</button>
 				</li>
 			{/each}
@@ -132,167 +165,7 @@
 </dialog>
 
 <style>
-	.shelf {
-		margin: auto;
-		width: min(60rem, calc(100vw - 1.5rem));
-		max-height: calc(100dvh - 1.5rem);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--bg);
-		padding: 0 1.25rem 1.25rem;
-		color: var(--ink);
-	}
-	.shelf::backdrop {
-		background: rgb(2 10 24 / 0.6);
-		backdrop-filter: blur(3px);
-	}
-	header {
-		position: sticky;
-		top: 0;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		margin: 0 -1.25rem 0.75rem;
-		border-bottom: 1px solid var(--line);
-		background: var(--bg);
-		padding: 0.9rem 1.25rem;
-	}
-	h2 {
-		font-size: 1.05rem;
-		font-weight: 700;
-	}
-	ul + h2,
-	.none + h2 {
-		margin: 1.75rem 0 0.75rem;
-	}
-	header p,
-	.none {
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	.none {
-		margin-top: 0.75rem;
-	}
-	ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 46%), 1fr));
-		gap: 0.85rem;
-	}
-	li {
-		position: relative;
-		min-width: 0;
-	}
-	.open {
-		display: block;
-		width: 100%;
-		height: 100%;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding: 0.4rem 0.4rem 0.65rem;
-		text-align: left;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.open:hover {
-		border-color: var(--accent);
-		transform: translateY(-2px);
-	}
-	.is-open {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 1px var(--accent);
-	}
-	.frame {
-		display: grid;
-		place-items: center;
-		overflow: hidden;
-		aspect-ratio: 200 / 112;
-		border-radius: 0.6rem;
-		background: #06142a;
-		color: #9be7ff;
-	}
-	.is-new .frame {
-		border: 1px dashed var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.open b {
-		display: -webkit-box;
-		overflow: hidden;
-		margin: 0.5rem 0.3rem 0;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		font-size: 0.875rem;
-		line-height: 1.35;
-	}
-	.open small {
-		display: block;
-		overflow: hidden;
-		margin: 0.15rem 0.3rem 0;
-		text-overflow: ellipsis;
-		font-size: 0.75rem;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.extras {
-		position: absolute;
-		top: 0.7rem;
-		right: 0.7rem;
-		display: flex;
-		gap: 0.3rem;
-	}
-	.quiet {
-		position: relative;
-		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
-		place-items: center;
-		border-radius: 0.65rem;
-		color: var(--muted);
-	}
-	.quiet::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem -0.15rem;
-	}
-	.quiet:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.extras .quiet {
-		background: rgb(9 27 54 / 0.85);
-		color: #c9dceb;
-	}
-	.extras .quiet:hover {
-		color: #2ec5ff;
-	}
-	@media (hover: hover) {
-		.extras {
-			opacity: 0;
-			transition: opacity 150ms ease;
-		}
-		li:hover .extras,
-		li:focus-within .extras {
-			opacity: 1;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.shelf[open] {
-			animation: shelf-in 200ms ease-out;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.open:hover {
-			transform: none;
-		}
-	}
-	@keyframes shelf-in {
+	@keyframes -global-shelf-in {
 		from {
 			opacity: 0;
 			transform: translateY(12px) scale(0.985);

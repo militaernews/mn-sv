@@ -43,13 +43,23 @@
 		current ? (opened === current.id ? current.members : current.members.slice(0, LIMIT)) : []
 	);
 	const most = $derived(Math.max(1, ...(current?.members.map((node) => node.citedBy) ?? [])));
+
+	const turnButton =
+		'grid size-11 place-items-center rounded-full text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none';
+	const circleClass =
+		'flex min-h-11 w-full items-center gap-[0.65rem] rounded-[0.7rem] px-2 py-[0.45rem] text-left transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none';
 </script>
 
-<div class="lead" data-lead>
+<div class="flow-root p-[0.7rem_0.5rem_0.4rem]" data-lead>
 	{#if current && net.communities.length > 1}
-		<div class="turn" role="group" aria-label={m.nmNetCommunities()}>
+		<div
+			class="flex float-right mt-[-0.65rem] mr-[-0.4rem] mb-[-0.35rem] ml-[0.25rem]"
+			role="group"
+			aria-label={m.nmNetCommunities()}
+		>
 			<button
 				type="button"
+				class={turnButton}
 				aria-label={m.nmGroupPrevious()}
 				title="{m.nmGroupPrevious()} (←)"
 				onclick={() => net.walk(-1)}
@@ -58,6 +68,7 @@
 			</button>
 			<button
 				type="button"
+				class="{turnButton} -ml-[0.35rem]"
 				aria-label={m.nmGroupNext()}
 				title="{m.nmGroupNext()} (→)"
 				onclick={() => net.walk(1)}
@@ -67,45 +78,66 @@
 		</div>
 	{/if}
 	<div aria-live="polite">
-		<h2>
-			{#if current}<span class="dot" style:--c={net.groupColor(current.id)} aria-hidden="true"
+		<h2 class="text-[1.05rem] leading-[1.25] font-extrabold text-strong">
+			{#if current}<span
+					class="mr-[0.45rem] inline-block size-[0.7rem] flex-none rounded-full bg-[var(--c)]"
+					style:--c={net.groupColor(current.id)}
+					aria-hidden="true"
 				></span>{/if}{current ? net.groupName(current.id, 60) : m.nmNetCommunities()}
 		</h2>
-		<p>{says}</p>
+		<p class="mt-[0.2rem] text-sm leading-[1.4] text-ink">{says}</p>
 	</div>
 </div>
 
 {#if current}
-	<div class="crumbs">
-		<button type="button" onclick={() => net.community(null)}>
+	<div
+		class="flex items-center justify-between gap-3 py-1 pr-2 pl-[0.1rem] text-[0.78rem] text-muted"
+	>
+		<button
+			type="button"
+			class="inline-flex min-h-11 items-center gap-[0.2rem] rounded-[0.5rem] pr-2 font-[650] text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1"
+			onclick={() => net.community(null)}
+		>
 			<IconChevronLeft class="size-4" aria-hidden="true" />
 			{m.nmGroupsAll()}
 		</button>
 		<span>{m.nmGroupWhich({ number: n(place), total: n(net.communities.length) })}</span>
 	</div>
-	<dl class="facts">
-		<div>
-			<dt>{m.nmNetStatChannels()}</dt>
-			<dd>{n(current.members.length)}</dd>
+	<dl class="grid grid-cols-2 gap-2 px-2">
+		<div
+			class="rounded-[0.7rem] bg-[color-mix(in_srgb,var(--bg-2)_60%,transparent)] px-[0.65rem] py-2"
+		>
+			<dt class="text-xs text-muted">{m.nmNetStatChannels()}</dt>
+			<dd class="text-[1.1rem] font-extrabold tabular-nums text-strong">
+				{n(current.members.length)}
+			</dd>
 		</div>
 		{#if inside != null}
-			<div>
-				<dt>{m.nmGroupInside()}</dt>
-				<dd>{percent.format(inside)}</dd>
+			<div
+				class="rounded-[0.7rem] bg-[color-mix(in_srgb,var(--bg-2)_60%,transparent)] px-[0.65rem] py-2"
+			>
+				<dt class="text-xs text-muted">{m.nmGroupInside()}</dt>
+				<dd class="text-[1.1rem] font-extrabold tabular-nums text-strong">
+					{percent.format(inside)}
+				</dd>
 			</div>
 		{/if}
 		{#if current.regions.length}
-			<div class="wide">
-				<dt>{m.nmGroupCountries()}</dt>
-				<dd class="text">
+			<div
+				class="col-span-full rounded-[0.7rem] bg-[color-mix(in_srgb,var(--bg-2)_60%,transparent)] px-[0.65rem] py-2"
+			>
+				<dt class="text-xs text-muted">{m.nmGroupCountries()}</dt>
+				<dd class="text-[0.85rem] leading-[1.5] font-semibold tabular-nums text-strong">
 					{current.regions.map((entry) => `${land(entry.value)} ${n(entry.count)}`).join(' · ')}
 				</dd>
 			</div>
 		{/if}
 		{#if current.languages.length}
-			<div class="wide">
-				<dt>{m.nmGroupLanguages()}</dt>
-				<dd class="text">
+			<div
+				class="col-span-full rounded-[0.7rem] bg-[color-mix(in_srgb,var(--bg-2)_60%,transparent)] px-[0.65rem] py-2"
+			>
+				<dt class="text-xs text-muted">{m.nmGroupLanguages()}</dt>
+				<dd class="text-[0.85rem] leading-[1.5] font-semibold tabular-nums text-strong">
 					{current.languages
 						.map((entry) => `${languageLabel(entry.value, locale)} ${n(entry.count)}`)
 						.join(' · ')}
@@ -114,20 +146,29 @@
 		{/if}
 	</dl>
 	{#if current.linkedWith.length}
-		<h3>{m.nmNetLinkedWith()}</h3>
+		<h3 class="px-2 pt-4 pb-1 text-[0.8rem] font-bold text-muted">{m.nmNetLinkedWith()}</h3>
 		<ul>
 			{#each current.linkedWith as entry (entry.id)}
 				<li>
-					<button type="button" class="circle" onclick={() => net.community(entry.id)}>
-						<span class="dot" style:--c={net.groupColor(entry.id)} aria-hidden="true"></span>
-						<span class="title">{net.groupName(entry.id, 60)}</span>
-						<span class="count">{n(entry.weight)}</span>
+					<button type="button" class={circleClass} onclick={() => net.community(entry.id)}>
+						<span
+							class="inline-block size-[0.7rem] flex-none rounded-full bg-[var(--c)]"
+							style:--c={net.groupColor(entry.id)}
+							aria-hidden="true"
+						></span>
+						<span
+							class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[0.9rem] leading-[1.35] font-[650] text-strong"
+							>{net.groupName(entry.id, 60)}</span
+						>
+						<span class="text-[0.95rem] font-extrabold tabular-nums text-strong"
+							>{n(entry.weight)}</span
+						>
 					</button>
 				</li>
 			{/each}
 		</ul>
 	{/if}
-	<h3>{m.nmGroupMembers()}</h3>
+	<h3 class="px-2 pt-4 pb-1 text-[0.8rem] font-bold text-muted">{m.nmGroupMembers()}</h3>
 	{#key current.id}
 		<ol>
 			{#each members as node (node.id)}
@@ -144,7 +185,7 @@
 	{#if current.members.length > LIMIT}
 		<button
 			type="button"
-			class="unfold"
+			class="mx-2 mt-[0.6rem] inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-[0.85rem] font-[650] text-strong transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none"
 			aria-expanded={opened === current.id}
 			onclick={() => (opened = opened === current.id ? null : current.id)}
 		>
@@ -153,175 +194,43 @@
 				: m.nmNetMore({ count: n(current.members.length - LIMIT) })}
 		</button>
 	{/if}
-	<p class="how">{m.nmGroupHow()}</p>
+	<p class="px-2 pt-[0.7rem] text-[0.78rem] leading-[1.45] text-muted">{m.nmGroupHow()}</p>
 {:else}
-	<ul class="circles">
+	<ul class="pt-2">
 		{#each net.communities as summary (summary.id)}
 			<li>
-				<button type="button" class="circle" onclick={() => net.community(summary.id)}>
-					<span class="dot" style:--c={net.groupColor(summary.id)} aria-hidden="true"></span>
-					<span class="title">
+				<button type="button" class={circleClass} onclick={() => net.community(summary.id)}>
+					<span
+						class="inline-block size-[0.7rem] flex-none rounded-full bg-[var(--c)]"
+						style:--c={net.groupColor(summary.id)}
+						aria-hidden="true"
+					></span>
+					<span
+						class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[0.9rem] leading-[1.35] font-[650] text-strong"
+					>
 						{net.groupName(summary.id, 60)}
-						<small>
+						<small class="block overflow-hidden text-ellipsis text-xs font-normal text-muted">
 							{summary.regions.map((entry) => land(entry.value)).join(', ')}
 						</small>
 					</span>
-					<span class="count">{n(summary.members.length)}</span>
+					<span class="text-[0.95rem] font-extrabold tabular-nums text-strong"
+						>{n(summary.members.length)}</span
+					>
 				</button>
 			</li>
 		{/each}
 	</ul>
 	{#if real.length > 1}
-		<button type="button" class="walk" onclick={() => net.community(real[0].id)}>
+		<button
+			type="button"
+			class="mx-2 mt-[0.6rem] inline-flex min-h-11 items-center gap-2 rounded-full border border-accent bg-accent px-4 text-[0.85rem] font-[650] text-accent-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none"
+			onclick={() => net.community(real[0].id)}
+		>
 			<IconFootprints class="size-4" aria-hidden="true" />
 			{m.nmGroupsWalk()}
 		</button>
 	{/if}
-	<p class="how">{m.nmNetCommunitiesLead()}</p>
+	<p class="px-2 pt-[0.7rem] text-[0.78rem] leading-[1.45] text-muted">
+		{m.nmNetCommunitiesLead()}
+	</p>
 {/if}
-
-<style>
-	.dot {
-		display: inline-block;
-		width: 0.7rem;
-		height: 0.7rem;
-		flex: none;
-		border-radius: 999px;
-		background: var(--c);
-	}
-	h2 .dot {
-		margin-right: 0.45rem;
-	}
-	.crumbs {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.25rem 0.5rem 0.25rem 0.1rem;
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	.crumbs button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.2rem;
-		border-radius: 0.5rem;
-		padding-right: 0.5rem;
-		font-weight: 650;
-		color: var(--accent);
-	}
-	.crumbs button:hover {
-		text-decoration: underline;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.5rem;
-		padding: 0 0.5rem;
-	}
-	.facts > div {
-		border-radius: 0.7rem;
-		background: color-mix(in srgb, var(--bg-2) 60%, transparent);
-		padding: 0.5rem 0.65rem;
-	}
-	.wide {
-		grid-column: 1 / -1;
-	}
-	dt {
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	dd {
-		font-size: 1.1rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	dd.text {
-		font-size: 0.85rem;
-		font-weight: 600;
-		line-height: 1.5;
-	}
-	h3 {
-		padding: 1rem 0.5rem 0.25rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.circle {
-		display: flex;
-		width: 100%;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.65rem;
-		border-radius: 0.7rem;
-		padding: 0.45rem 0.5rem;
-		text-align: left;
-		transition: background-color 150ms ease;
-	}
-	.circle:hover {
-		background: var(--accent-soft);
-	}
-	.title {
-		min-width: 0;
-		flex: 1;
-		overflow: hidden;
-		font-size: 0.9rem;
-		font-weight: 650;
-		line-height: 1.35;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	small {
-		display: block;
-		overflow: hidden;
-		font-size: 0.75rem;
-		font-weight: 400;
-		text-overflow: ellipsis;
-		color: var(--muted);
-	}
-	.count {
-		font-size: 0.95rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.circles {
-		padding-top: 0.5rem;
-	}
-	.walk,
-	.unfold {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0.6rem 0.5rem 0;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 1rem;
-		font-size: 0.85rem;
-		font-weight: 650;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.walk {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.unfold:hover {
-		border-color: var(--accent);
-	}
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.how {
-		padding: 0.7rem 0.5rem 0;
-		font-size: 0.78rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-</style>

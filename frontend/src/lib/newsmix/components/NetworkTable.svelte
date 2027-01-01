@@ -75,10 +75,27 @@
 		columns.filter((column) => column.figure).map(({ id, label }) => ({ id, label }))
 	);
 	const figure = (value: number | null) => (value == null ? '–' : full(value, locale));
+
+	const RANGE_HIDDEN = new Set<Column>(['region', 'reliability', 'cited']);
+	const hiddenAt = (column: Column) => {
+		if (by === column) return '';
+		return RANGE_HIDDEN.has(column)
+			? 'hidden @min-[66rem]:table-cell'
+			: 'hidden @min-[46rem]:table-cell';
+	};
+	const hiddenHeadAt = (column: Column) =>
+		by !== column && RANGE_HIDDEN.has(column) ? '@min-[46rem]:@max-[66rem]:hidden' : '';
+	const cell =
+		'border-b border-[color-mix(in_srgb,var(--line)_65%,transparent)] px-3 py-[0.4rem] align-middle';
+	const head =
+		'border-b border-[color-mix(in_srgb,var(--line)_65%,transparent)] px-3 py-[0.4rem] align-middle @min-[46rem]:sticky @min-[46rem]:top-0 @min-[46rem]:z-2 @min-[46rem]:border-line @min-[46rem]:bg-card @min-[46rem]:p-0';
+	const go = 'w-[3.25rem] px-[0.4rem] py-[0.2rem]';
+	const link =
+		'block max-w-[44cqw] overflow-hidden text-ellipsis whitespace-nowrap font-[650] text-strong hover:underline hover:underline-offset-[0.15em] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px] @min-[46rem]:max-w-60';
 </script>
 
-<div class="frame">
-	<div class="sorting">
+<div class="@container relative h-full overflow-auto overscroll-contain bg-card">
+	<div class="sticky top-0 left-0 z-2 border-b border-line bg-card px-3 py-2 @min-[46rem]:hidden">
 		<FilterChips
 			small
 			label={m.nmSortLabel()}
@@ -93,17 +110,26 @@
 		/>
 	</div>
 	{#if rows.length}
-		<table>
+		<table class="w-full border-separate border-spacing-0 text-sm">
 			<caption class="sr-only">{m.nmNetTable()}</caption>
-			<thead>
+			<thead class="hidden @min-[46rem]:table-header-group">
 				<tr>
 					{#each columns as column (column.id)}
 						<th
 							scope="col"
-							class={[column.figure && 'figure', by === column.id && 'by', column.id]}
+							class="{head} {column.figure ? 'text-right' : ''} {hiddenHeadAt(
+								column.id
+							)} {column.id === 'region' ? '@min-[46rem]:whitespace-nowrap' : ''}"
 							aria-sort={by === column.id ? (down ? 'descending' : 'ascending') : undefined}
 						>
-							<button type="button" onclick={() => sort(column.id)}>
+							<button
+								type="button"
+								class="inline-flex min-h-11 w-full items-center gap-1 px-3 py-[0.4rem] text-left text-[0.78rem] leading-[1.2] font-bold {by ===
+								column.id
+									? 'text-strong'
+									: 'text-muted hover:text-strong'} {column.figure ? 'justify-end' : ''}"
+								onclick={() => sort(column.id)}
+							>
 								{column.label}
 								{#if by === column.id}
 									{#if down === (column.figure ?? false)}
@@ -115,14 +141,16 @@
 							</button>
 						</th>
 					{/each}
-					<th class="go"><span class="sr-only">{m.nmNetShowOnMap()}</span></th>
+					<th scope="col" class="{go} {head}">
+						<span class="sr-only">{m.nmNetShowOnMap()}</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each rows as node (node.id)}
-					<tr>
-						<th scope="row" class={['name', by === 'name' && 'by']}>
-							<span class="who">
+					<tr class="hover:bg-[color-mix(in_srgb,var(--accent)_5%,transparent)]">
+						<th scope="row" class="text-left font-[inherit]">
+							<span class="flex min-w-0 items-center gap-[0.6rem]">
 								<ChannelAvatar
 									username={node.username}
 									name={node.name}
@@ -131,23 +159,36 @@
 								/>
 								<span class="min-w-0">
 									{#if node.tracked}
-										<a href={channelPath(node.id, node.username)}>{node.name}</a>
+										<a class={link} href={channelPath(node.id, node.username)}>{node.name}</a>
 									{:else}
-										<span class="nowhere">{node.name}</span>
+										<span
+											class="block max-w-[44cqw] overflow-hidden text-ellipsis whitespace-nowrap font-[650] text-strong @min-[46rem]:max-w-60"
+											>{node.name}</span
+										>
 									{/if}
 									{#if !node.tracked}
-										<small>{m.nmNetUntracked()}</small>
+										<small class="block text-xs text-muted">{m.nmNetUntracked()}</small>
 									{:else if !node.inFeeds}
-										<small>{m.nmNetNotInFeeds()}</small>
+										<small class="block text-xs text-muted">{m.nmNetNotInFeeds()}</small>
 									{/if}
 								</span>
 							</span>
 						</th>
 						{#each columns.slice(1) as column (column.id)}
-							<td class={[column.id, column.figure && 'figure', by === column.id && 'by']}>
+							<td
+								class="{cell} {column.figure ? 'tabular-nums text-right' : ''} {by === column.id
+									? 'font-[750] text-strong'
+									: hiddenAt(column.id)} {column.id === 'region'
+									? '@min-[46rem]:whitespace-nowrap'
+									: ''}"
+							>
 								{#if column.id === 'community'}
-									<span class="circle">
-										<i style:--c={net.groupColor(node.community)} aria-hidden="true"></i>
+									<span class="flex items-center gap-[0.45rem] @min-[46rem]:whitespace-nowrap">
+										<i
+											class="size-[0.6rem] flex-none rounded-full bg-[var(--c)]"
+											style:--c={net.groupColor(node.community)}
+											aria-hidden="true"
+										></i>
 										{text(node, 'community')}
 									</span>
 								{:else if column.id === 'region'}
@@ -157,9 +198,10 @@
 								{/if}
 							</td>
 						{/each}
-						<td class="go">
+						<td class="{cell} {go}">
 							<button
 								type="button"
+								class="grid size-11 place-items-center rounded-full text-muted transition-[background-color,color] duration-150 ease-[ease] hover:bg-accent-soft hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px] motion-reduce:transition-none"
 								aria-label="{m.nmNetShowOnMap()}: {node.name}"
 								title={m.nmNetShowOnMap()}
 								onclick={() => net.pick(node.id, { fly: true })}
@@ -172,183 +214,6 @@
 			</tbody>
 		</table>
 	{:else}
-		<p class="none">{m.nmAskFiltered()}</p>
+		<p class="px-6 py-12 text-center text-muted">{m.nmAskFiltered()}</p>
 	{/if}
 </div>
-
-<style>
-	.frame {
-		position: relative;
-		height: 100%;
-		overflow: auto;
-		overscroll-behavior: contain;
-		container-type: inline-size;
-		background: var(--card);
-	}
-	.sorting {
-		position: sticky;
-		z-index: 2;
-		top: 0;
-		left: 0;
-		border-bottom: 1px solid var(--line);
-		background: var(--card);
-		padding: 0.5rem 0.75rem;
-	}
-	table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-		font-size: 0.875rem;
-	}
-	thead {
-		display: none;
-	}
-	tbody th {
-		text-align: left;
-		font-weight: inherit;
-	}
-	th,
-	td {
-		border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
-		padding: 0.4rem 0.75rem;
-		vertical-align: middle;
-	}
-	/* Narrow: the name and the figure it is sorted by. */
-	td:not(.by, .go) {
-		display: none;
-	}
-	.figure {
-		font-variant-numeric: tabular-nums;
-		text-align: right;
-	}
-	td.by {
-		font-weight: 750;
-		color: var(--strong);
-	}
-	.who {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	a,
-	.nowhere {
-		display: block;
-		max-width: 44cqw;
-		overflow: hidden;
-		font-weight: 650;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	a:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-	small {
-		display: block;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.circle {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-	i {
-		width: 0.6rem;
-		height: 0.6rem;
-		flex: none;
-		border-radius: 999px;
-		background: var(--c);
-	}
-	.go {
-		width: 3.25rem;
-		padding: 0.2rem 0.4rem;
-	}
-	.go button {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.go button:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	tbody tr:hover {
-		background: color-mix(in srgb, var(--accent) 5%, transparent);
-	}
-	.none {
-		padding: 3rem 1.5rem;
-		text-align: center;
-		color: var(--muted);
-	}
-	button:focus-visible,
-	a:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	@container (width >= 46rem) {
-		.sorting {
-			display: none;
-		}
-		thead {
-			display: table-header-group;
-		}
-		td:not(.by, .go) {
-			display: table-cell;
-		}
-		thead th {
-			position: sticky;
-			z-index: 2;
-			top: 0;
-			border-bottom: 1px solid var(--line);
-			background: var(--card);
-			padding: 0;
-		}
-		thead button {
-			display: inline-flex;
-			width: 100%;
-			min-height: 2.75rem;
-			align-items: center;
-			gap: 0.25rem;
-			padding: 0.4rem 0.75rem;
-			font-size: 0.78rem;
-			font-weight: 700;
-			line-height: 1.2;
-			text-align: inherit;
-			color: var(--muted);
-		}
-		thead .figure button {
-			justify-content: flex-end;
-		}
-		thead button:hover,
-		thead .by button {
-			color: var(--strong);
-		}
-		a,
-		.nowhere {
-			max-width: 15rem;
-		}
-		.circle,
-		.region {
-			white-space: nowrap;
-		}
-	}
-	@container (width >= 46rem) and (width < 66rem) {
-		th.region:not(.by),
-		td.region:not(.by),
-		th.reliability:not(.by),
-		td.reliability:not(.by),
-		th.cited:not(.by),
-		td.cited:not(.by) {
-			display: none;
-		}
-	}
-</style>

@@ -180,23 +180,41 @@
 {#key localeState.value}
 	<SeoHead title={m.brandTitle()} description={m.brandText()} path="/brand" />
 
-	<PageShell class="brand">
+	<PageShell
+		class="[&>section]:mt-14 [&_h2]:scroll-mt-[calc(var(--site-header)_+_1rem)] [&_h2]:text-[1.35rem] [&_h2]:leading-[1.25] [&_h2]:font-extrabold [&_h2]:tracking-[-0.01em] [&_h2]:text-strong"
+	>
 		<PageHeader title={m.brandTitle()} lead={m.brandText()} />
-		<nav class="brand-nav" aria-label={m.docsOnThisPage()}>
+		<nav
+			class="flex -mx-4 gap-2 overflow-x-auto overscroll-x-contain px-4 py-[0.3rem] [scrollbar-width:none]"
+			aria-label={m.docsOnThisPage()}
+		>
 			{#each sections as [id, name] (id)}
-				<a href="#{id}" aria-current={currentSection === id ? 'location' : undefined}>{name}</a>
+				<a
+					class="inline-flex min-h-11 flex-none items-center rounded-full bg-accent-soft px-4 text-sm font-bold text-accent transition-transform duration-150 ease-[ease] aria-[current=location]:shadow-[inset_0_0_0_1px_var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] motion-reduce:transition-none"
+					href="#{id}"
+					aria-current={currentSection === id ? 'location' : undefined}>{name}</a
+				>
 			{/each}
 		</nav>
 
-		<div class="studio" id="brand-editor">
-			<div class="shown">
-				<h2 class="where">{m.brandStage()}</h2>
+		<div
+			class="mt-14 flex flex-col scroll-mt-[calc(var(--site-header)_+_1rem)] lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-7"
+			id="brand-editor"
+		>
+			<div class="contents lg:block lg:min-w-0">
+				<h2 class="mb-[0.7rem]">{m.brandStage()}</h2>
 				<Stage {studio} />
-				<div class="library"><AssetPicker {studio} {width} /></div>
+				<div class="mt-7"><AssetPicker {studio} {width} /></div>
 			</div>
-			<div class="side">
-				<div class="box"><DownloadPanel bind:this={downloads} {studio} bind:width {link} /></div>
-				<div class="box"><Controls {studio} {ownWatermark} /></div>
+			<div
+				class="mt-6 grid gap-4 [@media(min-width:720px)_and_(max-width:1023px)]:grid-cols-2 [@media(min-width:720px)_and_(max-width:1023px)]:items-start lg:mt-0"
+			>
+				<div class="min-w-0 rounded-[1.4rem] border border-line bg-card p-[1.1rem] lg:p-[1.35rem]">
+					<DownloadPanel bind:this={downloads} {studio} bind:width {link} />
+				</div>
+				<div class="min-w-0 rounded-[1.4rem] border border-line bg-card p-[1.1rem] lg:p-[1.35rem]">
+					<Controls {studio} {ownWatermark} />
+				</div>
 			</div>
 		</div>
 
@@ -207,108 +225,3 @@
 		<WatermarkSetting bind:allowed={ownWatermark} />
 	</PageShell>
 {/key}
-
-<style>
-	:global(.page-shell.brand) > :global(section),
-	:global(.page-shell.brand) > :global(.studio) {
-		margin-top: 3.5rem;
-	}
-	:global(.page-shell.brand) :global(h2) {
-		font-size: 1.35rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		line-height: 1.25;
-		scroll-margin-top: calc(var(--site-header) + 1rem);
-		color: var(--strong);
-	}
-	nav {
-		display: flex;
-		gap: 0.5rem;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scrollbar-width: none;
-		margin-inline: -1rem;
-		padding: 0.3rem 1rem;
-	}
-	nav a {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-		transition: transform 150ms ease;
-	}
-	nav a:active {
-		transform: scale(0.97);
-	}
-	nav a:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	nav a[aria-current] {
-		box-shadow: inset 0 0 0 1px var(--accent);
-	}
-
-	/* One column: the picture is a child of the whole studio, so it stays in view while the
-	   controls under it are used. */
-	.studio {
-		display: flex;
-		scroll-margin-top: calc(var(--site-header) + 1rem);
-		flex-direction: column;
-	}
-	.shown {
-		display: contents;
-	}
-	.where {
-		margin-bottom: 0.7rem;
-	}
-	.library {
-		margin-top: 1.75rem;
-	}
-	.side {
-		display: grid;
-		gap: 1rem;
-		margin-top: 1.5rem;
-	}
-	.box {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.4rem;
-		background: var(--card);
-		padding: 1.1rem;
-	}
-	@media (min-width: 720px) and (max-width: 1023px) {
-		.side {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			align-items: start;
-		}
-	}
-	@media (min-width: 1024px) {
-		.studio {
-			display: grid;
-			grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-			align-items: start;
-			gap: 1.75rem;
-		}
-		.shown {
-			display: block;
-			min-width: 0;
-		}
-		.side {
-			margin-top: 0;
-		}
-		.box {
-			padding: 1.35rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		nav a {
-			transition: none;
-		}
-	}
-</style>

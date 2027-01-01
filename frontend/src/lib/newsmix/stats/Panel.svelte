@@ -15,53 +15,20 @@
 	let { id, title, says = null, choices, children }: Props = $props();
 </script>
 
-<section {id} class="panel" aria-labelledby="{id}-title" tabindex="-1">
-	<h2 id="{id}-title">{title}</h2>
-	{#if says}<p class="says">{says}</p>{/if}
-	{#if choices}<div class="choices">{@render choices()}</div>{/if}
+<section
+	{id}
+	class="min-w-0 scroll-mt-[calc(var(--sticky-top)+3.5rem)] rounded-[1.1rem] border border-line bg-card px-4 py-[1.1rem] outline-none md:px-6 md:py-[1.35rem]"
+	aria-labelledby="{id}-title"
+	tabindex="-1"
+>
+	<h2 id="{id}-title" class="text-[1.05rem] font-extrabold text-strong">{title}</h2>
+	{#if says}<p class="mt-1 max-w-[46rem] text-[0.9375rem] leading-normal text-pretty text-ink">
+			{says}
+		</p>{/if}
+	{#if choices}<div
+			class="mt-[0.85rem] flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-[0.6rem] [&>*]:min-w-0 [&>*]:max-w-full"
+		>
+			{@render choices()}
+		</div>{/if}
 	{@render children()}
 </section>
-
-<style>
-	.panel {
-		min-width: 0;
-		scroll-margin-top: calc(var(--sticky-top) + 3.5rem);
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.1rem 1rem;
-		outline: none;
-	}
-	h2 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.says {
-		max-width: 46rem;
-		margin-top: 0.25rem;
-		font-size: 0.9375rem;
-		line-height: 1.5;
-		text-wrap: pretty;
-		color: var(--ink);
-	}
-	.choices {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem 1.25rem;
-		min-width: 0;
-		margin-top: 0.85rem;
-	}
-	/* A row of chips scrolls inside the panel instead of stretching it. */
-	.choices > :global(*) {
-		min-width: 0;
-		max-width: 100%;
-	}
-	@media (width >= 48rem) {
-		.panel {
-			padding: 1.35rem 1.5rem;
-		}
-	}
-</style>

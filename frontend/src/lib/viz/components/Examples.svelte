@@ -12,35 +12,15 @@
 	];
 </script>
 
-<ul aria-label={m.vizExamples()}>
+<ul class="flex flex-wrap gap-x-[1.1rem] gap-y-1" aria-label={m.vizExamples()}>
 	{#each EXAMPLES as example (example)}
 		<li>
-			<button type="button" lang="en" onclick={() => void desk.say(example)}>{example}</button>
+			<button
+				type="button"
+				class="min-h-9 text-sm font-semibold text-accent underline decoration-[color-mix(in_srgb,var(--accent)_40%,transparent)] underline-offset-[0.25em] hover:decoration-current [@media(hover:none)]:min-h-11"
+				lang="en"
+				onclick={() => void desk.say(example)}>{example}</button
+			>
 		</li>
 	{/each}
 </ul>
-
-<style>
-	ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.1rem;
-	}
-	button {
-		min-height: 2.25rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		text-decoration: underline;
-		text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-		text-underline-offset: 0.25em;
-		color: var(--accent);
-	}
-	button:hover {
-		text-decoration-color: currentColor;
-	}
-	@media (hover: none) {
-		button {
-			min-height: 2.75rem;
-		}
-	}
-</style>

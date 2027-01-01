@@ -60,13 +60,22 @@
 </script>
 
 {#snippet content()}
-	<h2 id={titleId}>{@render title()}</h2>
+	<h2 id={titleId} class="flex items-center gap-[0.7rem] text-[1.2rem] font-extrabold text-strong">
+		{@render title()}
+	</h2>
 	{@render children()}
-	{#if actions}<div class="ends">{@render actions()}</div>{/if}
+	{#if actions}
+		<div
+			class="mt-[1.1rem] flex flex-wrap justify-end gap-[0.6rem] max-[28rem]:[&>button]:flex-[1_1_100%]"
+		>
+			{@render actions()}
+		</div>
+	{/if}
 {/snippet}
 
 <dialog
 	bind:this={dialog}
+	class="m-auto max-h-[calc(100dvh_-_2rem)] overflow-y-auto overscroll-contain rounded-[1.375rem] border border-line bg-card p-[1.4rem] text-ink [&::backdrop]:overflow-hidden [&::backdrop]:overscroll-contain [&::backdrop]:bg-[rgb(2_10_24/0.6)] motion-safe:[&[open]]:animate-[arrive_200ms_ease]"
 	aria-labelledby={titleId}
 	closedby={busy ? 'none' : 'any'}
 	oncancel={cancel}
@@ -81,51 +90,10 @@
 </dialog>
 
 <style>
-	dialog {
-		max-height: calc(100dvh - 2rem);
-		margin: auto;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--line);
-		border-radius: 1.375rem;
-		background: var(--card);
-		padding: 1.4rem;
-		color: var(--ink);
-	}
-	dialog::backdrop {
-		overflow: hidden;
-		overscroll-behavior: contain;
-		background: rgb(2 10 24 / 0.6);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		dialog[open] {
-			animation: arrive 200ms ease;
-		}
-	}
-	@keyframes arrive {
+	@keyframes -global-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(8px);
-		}
-	}
-	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.7rem;
-		font-size: 1.2rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.ends {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		margin-top: 1.1rem;
-	}
-	@media (width < 28rem) {
-		.ends > :global(button) {
-			flex: 1 1 100%;
 		}
 	}
 </style>

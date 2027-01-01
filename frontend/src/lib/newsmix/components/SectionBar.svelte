@@ -28,10 +28,20 @@
 	onkeydown={release}
 />
 
-<nav class={['bar', away && 'is-away']} aria-label={m.docsOnThisPage()} data-sveltekit-replacestate>
+<nav
+	class={[
+		'sticky top-[var(--sticky-top)] z-30 flex min-w-0 items-center rounded-full border border-line bg-glass px-[0.6rem] py-[0.15rem] backdrop-blur-[14px] transition-shadow duration-200 ease-[ease] motion-reduce:transition-none',
+		away && 'shadow-[0_10px_30px_-16px_rgb(0_0_0/0.5)]'
+	]}
+	aria-label={m.docsOnThisPage()}
+	data-sveltekit-replacestate
+>
 	<button
 		type="button"
-		class="who"
+		class={[
+			'grid min-w-0 min-h-11 flex-none items-center rounded-full text-left [transition:grid-template-columns_220ms_ease,opacity_180ms_ease,margin_220ms_ease] motion-reduce:transition-none [&>*]:min-w-0 [&>*]:overflow-hidden',
+			away ? 'mr-[0.6rem] grid-cols-[1fr] opacity-100' : 'grid-cols-[0fr] opacity-0'
+		]}
 		title={m.toTop()}
 		aria-label={m.toTop()}
 		inert={!away}
@@ -39,7 +49,7 @@
 	>
 		{@render who()}
 	</button>
-	<div class="parts">
+	<div class="min-w-0 flex-1">
 		<FilterChips
 			label={m.docsOnThisPage()}
 			options={parts.map((part) => ({ ...part, href: `#${part.id}` }))}
@@ -49,58 +59,3 @@
 		/>
 	</div>
 </nav>
-
-<style>
-	.bar {
-		position: sticky;
-		top: var(--sticky-top);
-		z-index: 30;
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--bg-glass);
-		padding: 0.15rem 0.6rem;
-		backdrop-filter: blur(14px);
-		transition: box-shadow 200ms ease;
-	}
-	.is-away {
-		box-shadow: 0 10px 30px -16px rgb(0 0 0 / 0.5);
-	}
-	.parts {
-		min-width: 0;
-		flex: 1;
-	}
-	/* It grows out of the edge, and the chips move over. */
-	.who {
-		display: grid;
-		min-width: 0;
-		min-height: 2.75rem;
-		flex: none;
-		grid-template-columns: 0fr;
-		align-items: center;
-		border-radius: 999px;
-		text-align: left;
-		opacity: 0;
-		transition:
-			grid-template-columns 220ms ease,
-			opacity 180ms ease,
-			margin 220ms ease;
-	}
-	.is-away .who {
-		grid-template-columns: 1fr;
-		margin-right: 0.6rem;
-		opacity: 1;
-	}
-	.who > :global(*) {
-		min-width: 0;
-		overflow: hidden;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.bar,
-		.who {
-			transition: none;
-		}
-	}
-</style>

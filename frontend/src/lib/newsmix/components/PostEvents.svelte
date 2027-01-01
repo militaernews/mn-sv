@@ -35,9 +35,12 @@
 	);
 </script>
 
-<section class="mn-panel nm-panel" aria-labelledby="nm-events">
-	<div class="nm-panel-head">
-		<h2 id="nm-events">{m.nmPostHistory()}</h2>
+<section
+	class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+	aria-labelledby="nm-events"
+>
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem]">
+		<h2 id="nm-events" class="text-[1.05rem] font-extrabold text-strong">{m.nmPostHistory()}</h2>
 		{#if gone && gone < events.length}
 			<FilterChips
 				label={m.nmPostHistory()}
@@ -51,19 +54,34 @@
 			/>
 		{/if}
 	</div>
-	<p class="nm-panel-note">{m.nmPostHistoryText()}</p>
-	<ol>
+	<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">{m.nmPostHistoryText()}</p>
+	<ol class="my-[0.7rem]">
 		{#each shown as event (event.kind + event.messageId + event.at)}
-			<li class={[isGone(event) && 'is-gone']}>
-				<span class="sign" aria-hidden="true">
+			<li
+				class="grid grid-cols-[auto_minmax(0,1fr)] gap-[0.8rem] py-[0.6rem] [&:not(:first-child)]:border-t [&:not(:first-child)]:border-line"
+			>
+				<span
+					class={[
+						'grid size-[2.1rem] place-items-center rounded-full',
+						isGone(event)
+							? 'bg-[color-mix(in_oklab,var(--color-error)_14%,transparent)] text-error'
+							: 'bg-accent-soft text-accent'
+					]}
+					aria-hidden="true"
+				>
 					{#if isGone(event)}<IconTrash class="size-4" />{:else}<IconPencil class="size-4" />{/if}
 				</span>
 				<div>
-					<p class="head">
-						<b>{isGone(event) ? m.nmPostDeleted() : m.nmPostEdited()}</b>
+					<p
+						class="flex flex-wrap items-center gap-x-[0.7rem] text-[0.8rem] tabular-nums text-muted"
+					>
+						<b class="text-[0.9rem] text-strong"
+							>{isGone(event) ? m.nmPostDeleted() : m.nmPostEdited()}</b
+						>
 						<span>{formatDateUtc(event.at * 1000)}, {clock(event.at)} UTC</span>
 						{#if username && !isGone(event)}
 							<a
+								class="relative inline-flex items-center gap-1 font-bold text-accent after:absolute after:inset-x-[-0.4rem] after:inset-y-[-0.8rem] after:content-['']"
 								href="https://t.me/{username}/{event.messageId}"
 								target="_blank"
 								rel="noopener noreferrer"
@@ -74,79 +92,26 @@
 							<span>#{event.messageId}</span>
 						{/if}
 					</p>
-					{#if event.text}<p class="text">{event.text}</p>{/if}
+					{#if event.text}<p
+							class={[
+								'mt-[0.15rem] text-[0.9rem] leading-[1.5] [overflow-wrap:anywhere] whitespace-pre-line',
+								isGone(event) &&
+									'line-through [text-decoration-color:color-mix(in_oklab,var(--color-error)_60%,transparent)]'
+							]}
+						>
+							{event.text}
+						</p>{/if}
 				</div>
 			</li>
 		{/each}
 	</ol>
 	{#if list.length > FIRST}
-		<button type="button" class="mn-pill is-small" onclick={() => (open = !open)}>
+		<button
+			type="button"
+			class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
+			onclick={() => (open = !open)}
+		>
 			{open ? m.intelShowLess() : m.intelShowAll({ count: full(list.length, locale) })}
 		</button>
 	{/if}
 </section>
-
-<style>
-	ol {
-		margin-block: 0.7rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: 0.8rem;
-		padding-block: 0.6rem;
-	}
-	li + li {
-		border-top: 1px solid var(--line);
-	}
-	.sign {
-		display: grid;
-		width: 2.1rem;
-		height: 2.1rem;
-		place-items: center;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.is-gone .sign {
-		background: color-mix(in oklab, var(--color-error) 14%, transparent);
-		color: var(--color-error);
-	}
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 0.7rem;
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.head b {
-		font-size: 0.9rem;
-		color: var(--strong);
-	}
-	.head a {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.head a::after {
-		content: '';
-		position: absolute;
-		inset: -0.8rem -0.4rem;
-	}
-	.text {
-		margin-top: 0.15rem;
-		font-size: 0.9rem;
-		line-height: 1.5;
-		overflow-wrap: anywhere;
-		white-space: pre-line;
-	}
-	.is-gone .text {
-		text-decoration: line-through;
-		text-decoration-color: color-mix(in oklab, var(--color-error) 60%, transparent);
-	}
-</style>

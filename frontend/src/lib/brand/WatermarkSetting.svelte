@@ -75,28 +75,37 @@
 
 <section aria-labelledby="brand-chart-watermark">
 	<h2 id="brand-chart-watermark">{m.brandChartWatermark()}</h2>
-	<p class="lead">{m.brandChartWatermarkText()}</p>
+	<p>{m.brandChartWatermarkText()}</p>
 
-	<div class="setting">
+	<div
+		class="mt-4 grid gap-5 rounded-[1.4rem] border border-line bg-card p-3 min-[720px]:grid-cols-2 min-[720px]:items-center min-[720px]:p-4"
+	>
 		<div
-			class="mock"
+			class="relative min-h-60 overflow-hidden rounded-2xl bg-[#06142a] px-6 py-[2.6rem] [forced-color-adjust:none]"
 			role="img"
 			aria-label="{m.brandPreview()}: {m.brandChartWatermark()}, {NAMES[watermark.asset]()}"
 		>
-			<i class="title"></i><i class="title is-short"></i>
-			<div class="bars">
-				{#each [80, 62, 45, 30, 18] as share (share)}<i style:width="{share}%"></i>{/each}
+			<i class="mx-auto block h-[0.6rem] w-[45%] rounded-full bg-[#e6f6ff] opacity-80"></i><i
+				class="mx-auto mt-2 block h-[0.4rem] w-[28%] rounded-full bg-[#9fb6c9] opacity-80"
+			></i>
+			<div class="mt-[1.4rem] grid gap-2">
+				{#each [80, 62, 45, 30, 18] as share (share)}<i
+						class="block h-3 rounded-[0.25rem] bg-[#2ec5ff] opacity-70"
+						style:width="{share}%"
+					></i>{/each}
 			</div>
 			<Watermark {watermark} height={20} />
 		</div>
 
 		{#if allowed}
-			<div class="form">
+			<div class="grid min-w-0 gap-[1.1rem] px-[0.35rem] pb-[0.35rem]">
 				<fieldset>
-					<legend>{m.brandWatermark()}</legend>
+					<legend class="text-[0.85rem] font-bold">{m.brandWatermark()}</legend>
 					{#each WATERMARK_ASSETS as asset (asset)}
 						{const src = $derived(watermarkSrc(asset))}
-						<label class="option">
+						<label
+							class="flex min-h-[2.9rem] cursor-pointer items-center gap-3 rounded-xl px-[0.4rem] text-[0.9rem] font-semibold hover:bg-accent-soft"
+						>
 							<input
 								type="radio"
 								class="radio radio-sm"
@@ -104,7 +113,10 @@
 								value={asset}
 								bind:group={watermark.asset}
 							/>
-							<span class="thumb" aria-hidden="true">
+							<span
+								class="grid h-[1.9rem] w-[6.4rem] flex-none place-items-center rounded-[0.4rem] bg-[#06142a]"
+								aria-hidden="true"
+							>
 								{#if src}
 									<img
 										{src}
@@ -119,8 +131,8 @@
 					{/each}
 				</fieldset>
 
-				<div class="where">
-					<div class="name">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-x-6 gap-y-4">
+					<div class="text-[0.85rem] font-bold">
 						{m.brandCorners()}
 						<CornerPicker
 							bind:value={watermark.positions}
@@ -128,10 +140,10 @@
 							labelFor={(corner) => CORNER_NAMES[corner]()}
 							disabled={watermark.asset === 'none'}
 						/>
-						<p class="hint">{m.brandCornersHint()}</p>
+						<p class="mt-[0.3rem] text-[0.85rem] font-normal text-muted">{m.brandCornersHint()}</p>
 					</div>
-					<label class="name">
-						<span class="spread">
+					<label class="text-[0.85rem] font-bold">
+						<span class="flex justify-between">
 							{m.brandOpacity()} <b>{Math.round(watermark.opacity * 100)} %</b>
 						</span>
 						<Slider
@@ -148,14 +160,19 @@
 					</label>
 				</div>
 
-				<div class="end">
-					<button type="button" class="save" aria-disabled={!changed} onclick={save}>
+				<div class="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-[0.9rem]">
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-[1.2rem] font-bold text-accent-ink transition-transform duration-150 ease-[ease] active:scale-[0.97] aria-disabled:cursor-default aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+						aria-disabled={!changed}
+						onclick={save}
+					>
 						<IconSave class="size-4" aria-hidden="true" />{m.brandSave()}
 					</button>
 					{#if changed && status !== 'saving'}
 						<button
 							type="button"
-							class="discard"
+							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-[1.2rem] font-bold text-strong focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
 							onclick={() => {
 								take(stored);
 								status = '';
@@ -171,163 +188,11 @@
 			</div>
 		{:else}
 			<div>
-				<p class="now">{NAMES[watermark.asset]()}</p>
-				<p class="hint">{m.brandChartWatermarkReadOnly()}</p>
+				<p class="font-bold text-strong">{NAMES[watermark.asset]()}</p>
+				<p class="mt-[0.3rem] text-[0.85rem] font-normal text-muted">
+					{m.brandChartWatermarkReadOnly()}
+				</p>
 			</div>
 		{/if}
 	</div>
 </section>
-
-<style>
-	.setting {
-		display: grid;
-		gap: 1.25rem;
-		margin-top: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.4rem;
-		background: var(--card);
-		padding: 0.75rem;
-	}
-	/* The colours of the charts themselves: they are always drawn on navy. */
-	.mock {
-		position: relative;
-		min-height: 15rem;
-		overflow: hidden;
-		border-radius: 1rem;
-		background: #06142a;
-		padding: 2.6rem 1.5rem;
-		forced-color-adjust: none;
-	}
-	.mock i {
-		display: block;
-		border-radius: 999px;
-	}
-	.title {
-		width: 45%;
-		height: 0.6rem;
-		margin-inline: auto;
-		background: #e6f6ff;
-		opacity: 0.8;
-	}
-	.title.is-short {
-		width: 28%;
-		height: 0.4rem;
-		margin-top: 0.5rem;
-		background: #9fb6c9;
-	}
-	.bars {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 1.4rem;
-	}
-	.bars i {
-		height: 0.75rem;
-		border-radius: 0.25rem;
-		background: #2ec5ff;
-		opacity: 0.7;
-	}
-	.form {
-		display: grid;
-		gap: 1.1rem;
-		min-width: 0;
-		padding: 0 0.35rem 0.35rem;
-	}
-	legend,
-	.name {
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-	.option {
-		display: flex;
-		min-height: 2.9rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.75rem;
-		border-radius: 0.75rem;
-		padding-inline: 0.4rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-	}
-	.option:hover {
-		background: var(--accent-soft);
-	}
-	.thumb {
-		display: grid;
-		width: 6.4rem;
-		height: 1.9rem;
-		flex: none;
-		place-items: center;
-		border-radius: 0.4rem;
-		background: #06142a;
-	}
-	.where {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-		gap: 1rem 1.5rem;
-	}
-	.spread {
-		display: flex;
-		justify-content: space-between;
-	}
-	.hint {
-		margin-top: 0.3rem;
-		font-size: 0.85rem;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.now {
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.end {
-		display: flex;
-		min-height: 2.75rem;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 1rem;
-		font-size: 0.9rem;
-	}
-	.save,
-	.discard {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border-radius: 999px;
-		padding-inline: 1.2rem;
-		font-weight: 700;
-	}
-	.save {
-		background: var(--accent);
-		color: var(--accent-ink);
-		transition: transform 150ms ease;
-	}
-	.save:active {
-		transform: scale(0.97);
-	}
-	.save[aria-disabled='true'] {
-		opacity: 0.5;
-		cursor: default;
-	}
-	.discard {
-		border: 1px solid var(--line);
-		color: var(--strong);
-	}
-	.save:focus-visible,
-	.discard:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	@media (min-width: 720px) {
-		.setting {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			align-items: center;
-			padding: 1rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.save {
-			transition: none;
-		}
-	}
-</style>

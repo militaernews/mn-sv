@@ -97,12 +97,24 @@
 	const snippet = $derived(snippetOf(place, page.url.origin));
 </script>
 
-<article aria-labelledby="{id}-name" {@attach whenSeen}>
-	<header>
-		<span class="kind" aria-hidden="true"><Icon class="size-5" /></span>
-		<div>
-			<h3 id="{id}-name">{place.name}</h3>
-			<p>
+<article
+	aria-labelledby="{id}-name"
+	{@attach whenSeen}
+	class="grid gap-4 rounded-[1.25rem] border border-line bg-card p-[1.1rem]"
+>
+	<header class="flex items-start gap-[0.85rem]">
+		<span
+			class="kind grid size-11 flex-none place-items-center rounded-[0.85rem] bg-accent-soft text-accent"
+			aria-hidden="true"><Icon class="size-5" /></span
+		>
+		<div class="min-w-0">
+			<h3
+				id="{id}-name"
+				class="text-[1.15rem] leading-[1.3] font-extrabold text-strong [overflow-wrap:anywhere]"
+			>
+				{place.name}
+			</h3>
+			<p class="mt-[0.15rem] text-[0.85rem] text-muted">
 				{[
 					kind.label(),
 					categoryNames(place.categories) || m.litfassEveryTopic(),
@@ -112,7 +124,7 @@
 					.join(' · ')}
 			</p>
 			{#if days}
-				<p>
+				<p class="mt-[0.15rem] text-[0.85rem] text-muted">
 					{result?.views
 						? m.litfassSummary({
 								days: String(days),
@@ -127,34 +139,53 @@
 	</header>
 
 	{#if place.blocked}
-		<p class="blocked">{m.litfassPlaceBlocked()}</p>
+		<p
+			class="blocked rounded-[0.85rem] px-[0.85rem] py-[0.6rem] text-[0.9rem] font-semibold [color:var(--doubt)] [background:color-mix(in_srgb,var(--doubt)_12%,transparent)]"
+		>
+			{m.litfassPlaceBlocked()}
+		</p>
 	{/if}
 
-	<div class="work">
-		<section aria-labelledby="{id}-rules">
-			<h4 id="{id}-rules">{m.litfassRules()}</h4>
-			<label>
+	<div
+		class="work grid gap-x-8 gap-y-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))]"
+	>
+		<section aria-labelledby="{id}-rules" class="grid min-w-0 content-start gap-[0.6rem]">
+			<h4 id="{id}-rules" class="text-[0.8rem] font-bold text-muted">{m.litfassRules()}</h4>
+			<label class="flex min-h-11 cursor-pointer items-center gap-[0.8rem]">
 				<Switch
 					checked={Boolean(place.allow_free)}
 					onchange={(event) => rule({ allow_free: event.currentTarget.checked })}
 				/>
-				<span>{m.litfassAllowFree()}<small>{m.litfassAllowFreeHint()}</small></span>
+				<span class="text-[0.925rem] font-bold text-strong"
+					>{m.litfassAllowFree()}<small class="block text-[0.8rem] font-medium text-muted"
+						>{m.litfassAllowFreeHint()}</small
+					></span
+				>
 			</label>
-			<label>
+			<label class="flex min-h-11 cursor-pointer items-center gap-[0.8rem]">
 				<Switch
 					checked={Boolean(place.boost_only)}
 					onchange={(event) => rule({ boost_only: event.currentTarget.checked })}
 				/>
-				<span>{m.litfassBoostOnly()}<small>{m.litfassBoostOnlyHint()}</small></span>
+				<span class="text-[0.925rem] font-bold text-strong"
+					>{m.litfassBoostOnly()}<small class="block text-[0.8rem] font-medium text-muted"
+						>{m.litfassBoostOnlyHint()}</small
+					></span
+				>
 			</label>
 			<form
+				class="flex flex-wrap items-center gap-[0.6rem]"
 				onsubmit={(event) => {
 					event.preventDefault();
 					if (priceOk) void manager.setPlace(place, { price_per_click: price });
 				}}
 			>
-				<label for="{id}-price">
-					<span>{m.litfassPricePerClick()}<small>{m.litfassPriceHint()}</small></span>
+				<label for="{id}-price" class="flex-[1_1_12rem]">
+					<span class="text-[0.925rem] font-bold text-strong"
+						>{m.litfassPricePerClick()}<small class="block text-[0.8rem] font-medium text-muted"
+							>{m.litfassPriceHint()}</small
+						></span
+					>
 				</label>
 				<input
 					id="{id}-price"
@@ -164,16 +195,24 @@
 					step="1"
 					required
 					bind:value={price}
+					class="min-h-11 w-[5.5rem] rounded-[0.8rem] border border-line bg-page px-[0.8rem] text-base [font-variant-numeric:tabular-nums] text-strong [&:user-invalid]:[border-color:var(--bad)]"
 				/>
 				{#if priceOk && price !== (place.price_per_click ?? 1)}
-					<button class="mn-button is-main">{m.litfassSave()}</button>
+					<button
+						class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 justify-self-start"
+						>{m.litfassSave()}</button
+					>
 				{/if}
 			</form>
 		</section>
 
 		{#if !place.blocked}
-			<section aria-labelledby="{id}-now" aria-busy={busy}>
-				<h4 id="{id}-now">{m.litfassHereNow()}</h4>
+			<section
+				aria-labelledby="{id}-now"
+				aria-busy={busy}
+				class="grid min-w-0 content-start gap-[0.6rem]"
+			>
+				<h4 id="{id}-now" class="text-[0.8rem] font-bold text-muted">{m.litfassHereNow()}</h4>
 				{#if failed}
 					<Failed text={m.litfassFeedFailed()} {busy} retry={look} />
 				{:else if feed}
@@ -185,61 +224,86 @@
 						onpick={() => draw()}
 					/>
 					{#if running.length}
-						<ul>
+						<ul class="grid gap-[0.3rem]">
 							{#each running.slice(0, 6) as { ad, share } (ad.id)}
-								<li style:--share={share}>
-									<span>{nameOf(ad)}</span><b>{percent.format(share)}</b>
+								<li
+									class="flex items-center justify-between gap-3 rounded-[0.6rem] px-[0.7rem] py-[0.35rem] text-[0.875rem] [background:linear-gradient(to_right,var(--accent-soft)_calc(var(--share)*100%),var(--bg-2)_calc(var(--share)*100%))]"
+									style:--share={share}
+								>
+									<span class="min-w-0 [overflow-wrap:anywhere]">{nameOf(ad)}</span><b
+										class="[font-variant-numeric:tabular-nums] text-strong"
+										>{percent.format(share)}</b
+									>
 								</li>
 							{/each}
 						</ul>
-						<p class="note">
+						<p class="note text-[0.8rem] leading-[1.45] text-muted">
 							{running.length > 6
 								? m.litfassMoreAdverts({ count: String(running.length - 6) })
 								: ''}
 							{m.litfassShareHint()}
 						</p>
 						{#if drawn}
-							<div class="drawn">
+							<div
+								class="drawn w-[min(100%,23rem)] motion-safe:animate-[lf-place-drawn-arrive_200ms_ease-out]"
+							>
 								{#key drawn.id}<AdCard ad={drawn} lang={locale} />{/key}
 							</div>
 							{#if running.length > 1}
-								<button type="button" class="mn-button is-small" onclick={draw}>
+								<button
+									type="button"
+									class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5 justify-self-start"
+									onclick={draw}
+								>
 									<IconDices class="size-4" aria-hidden="true" />{m.litfassDrawAnother()}
 								</button>
 							{/if}
 						{/if}
 					{:else}
-						<p class="note">
+						<p class="note text-[0.8rem] leading-[1.45] text-muted">
 							{place.allow_free ? m.litfassNothingRuns() : m.litfassNothingPaidRuns()}
 						</p>
 					{/if}
 				{:else}
-					<div class="ghost mn-skeleton"></div>
+					<div
+						class="ghost h-36 animate-pulse rounded-[0.85rem] bg-page-2 motion-reduce:animate-none"
+					></div>
 				{/if}
 			</section>
 		{/if}
 	</div>
 
-	<details>
-		<summary>{m.litfassBuildIn()}</summary>
+	<details class="border-t border-line pt-[0.35rem]">
+		<summary
+			class="flex min-h-11 cursor-pointer items-center gap-[0.4rem] text-[0.9rem] font-bold text-accent"
+			>{m.litfassBuildIn()}</summary
+		>
 		{#if place.kind === 'channel'}
-			<p>{m.litfassBuildInChannel()}</p>
+			<p class="text-[0.875rem] leading-normal">{m.litfassBuildInChannel()}</p>
 		{:else}
-			<p>{m.litfassBuildInText()} <a href="/docs/litfass">{m.litfassReadGuide()}</a></p>
-			<pre><code>{snippet}</code></pre>
+			<p class="text-[0.875rem] leading-normal">
+				{m.litfassBuildInText()}
+				<a href="/docs/litfass" class="font-bold text-accent underline">{m.litfassReadGuide()}</a>
+			</p>
+			<pre
+				class="my-[0.6rem] overflow-x-auto rounded-[0.85rem] bg-code px-4 py-[0.85rem] text-[0.8rem] leading-[1.55]"><code
+					>{snippet}</code
+				></pre>
 			<button
 				type="button"
-				class="mn-button is-small"
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
 				onclick={() => copyText(snippet, m.litfassCodeCopied(), m.toastCopyFailed())}
 			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.litfassCopyCode()}
 			</button>
 		{/if}
-		<p class="key">
+		<p
+			class="key mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.875rem] leading-normal [overflow-wrap:anywhere]"
+		>
 			<span>{m.litfassKey()} <code>{place.key}</code></span>
 			<button
 				type="button"
-				class="mn-button is-small"
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
 				onclick={() => copyText(place.key, m.litfassKeyCopied(), m.toastCopyFailed())}
 			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.litfassCopyKey()}
@@ -249,197 +313,7 @@
 </article>
 
 <style>
-	article {
-		display: grid;
-		gap: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.1rem;
-	}
-	header {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.85rem;
-	}
-	header div {
-		min-width: 0;
-	}
-	.kind {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 0.85rem;
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	h3 {
-		font-size: 1.15rem;
-		line-height: 1.3;
-		font-weight: 800;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	header p {
-		margin-top: 0.15rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.blocked {
-		border-radius: 0.85rem;
-		background: color-mix(in srgb, var(--doubt) 12%, transparent);
-		padding: 0.6rem 0.85rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--doubt);
-	}
-	.work {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-		gap: 1.25rem 2rem;
-	}
-	section {
-		display: grid;
-		min-width: 0;
-		align-content: start;
-		gap: 0.6rem;
-	}
-	h4 {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	section > label {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.8rem;
-	}
-	label span {
-		font-size: 0.925rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	small {
-		display: block;
-		font-size: 0.8rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	form {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	form label {
-		flex: 1 1 12rem;
-	}
-	input[type='number'] {
-		width: 5.5rem;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--bg);
-		padding: 0 0.8rem;
-		font-size: 1rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	input[type='number']:user-invalid {
-		border-color: var(--bad);
-	}
-	section ul {
-		display: grid;
-		gap: 0.3rem;
-	}
-	/* The bar behind a name is its share of all showings. */
-	section li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		border-radius: 0.6rem;
-		background: linear-gradient(
-			to right,
-			var(--accent-soft) calc(var(--share) * 100%),
-			var(--bg-2) calc(var(--share) * 100%)
-		);
-		padding: 0.35rem 0.7rem;
-		font-size: 0.875rem;
-	}
-	li span {
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-	b {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.note {
-		font-size: 0.8rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.drawn {
-		width: min(100%, 23rem);
-	}
-	section .mn-button {
-		justify-self: start;
-	}
-	details {
-		border-top: 1px solid var(--line);
-		padding-top: 0.35rem;
-	}
-	summary {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	details p {
-		font-size: 0.875rem;
-		line-height: 1.5;
-	}
-	details a {
-		font-weight: 700;
-		color: var(--accent);
-		text-decoration: underline;
-	}
-	pre {
-		margin: 0.6rem 0;
-		overflow-x: auto;
-		border-radius: 0.85rem;
-		background: var(--code);
-		padding: 0.85rem 1rem;
-		font-size: 0.8rem;
-		line-height: 1.55;
-	}
-	.key {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 0.75rem;
-		margin-top: 0.75rem;
-		overflow-wrap: anywhere;
-	}
-	.ghost {
-		height: 9rem;
-		border-radius: 0.85rem;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.drawn {
-			animation: arrive 200ms ease-out;
-		}
-	}
-	@keyframes arrive {
+	@keyframes -global-lf-place-drawn-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(0.3rem);

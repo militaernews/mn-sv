@@ -96,27 +96,37 @@
 />
 
 <section
-	class="drawn"
+	class="overflow-clip"
 	aria-label={m.nmSurpriseTitle()}
 	transition:slide={{ duration: prefersReducedMotion.current ? 0 : 220 }}
 >
-	<div class="inner">
-		<header>
+	<div
+		class="mb-4 rounded-[1.1rem] border [border-color:color-mix(in_srgb,var(--accent)_45%,var(--line))] px-4 pt-[0.6rem] pb-4 [background:radial-gradient(120%_160%_at_0%_0%,var(--accent-soft),transparent_60%),var(--card)]"
+	>
+		<header class="flex items-center gap-2 text-accent">
 			<IconDices class="size-4 shrink-0" aria-hidden="true" />
-			<p>
-				<b>{m.nmSurpriseTitle()}</b>
+			<p class="min-w-0 flex-1 text-[0.85rem] text-muted">
+				<b class="text-strong">{m.nmSurpriseTitle()}</b>
 				{#if drawn}<span>{m.nmSurpriseFrom({ count: full(drawn.from, locale) })}</span>{/if}
 			</p>
-			<button type="button" class="shut" aria-label={m.uiClose()} onclick={onclose}>
+			<button
+				type="button"
+				class="grid size-11 flex-none place-items-center -mr-[0.6rem] rounded-full text-muted hover:bg-page-2 hover:text-strong"
+				aria-label={m.uiClose()}
+				onclick={onclose}
+			>
 				<IconX class="size-4" aria-hidden="true" />
 			</button>
 		</header>
 
-		<div class="stage" aria-live="polite" aria-busy={busy}>
+		<div class="grid min-h-[9.5rem] overflow-clip" aria-live="polite" aria-busy={busy}>
 			{#if drawn}
 				{const channel = $derived(drawn.channel)}
 				{#key channel.channelId}
-					<div class="person" in:fly={move}>
+					<div
+						class="flex flex-wrap items-start gap-x-4 gap-y-[0.6rem] md:flex-nowrap"
+						in:fly={move}
+					>
 						<ChannelAvatar
 							name={label}
 							username={channel.username}
@@ -124,12 +134,14 @@
 							size="lg"
 							priority
 						/>
-						<div class="words">
-							<h2>
-								<a href="/newsmix/channel/{channel.channelId}">{label}</a>
+						<div class="min-w-0 flex-[1_1_14rem]">
+							<h2
+								class="flex flex-wrap items-center gap-x-2 gap-y-[0.3rem] text-[1.25rem] font-extrabold leading-[1.25] text-strong"
+							>
+								<a class="hover:text-accent" href="/newsmix/channel/{channel.channelId}">{label}</a>
 								{#if channel.official}<OfficialBadge size="xs" />{/if}
 							</h2>
-							<p class="meta">
+							<p class="mt-[0.2rem] text-[0.875rem] text-muted">
 								{[
 									channel.region
 										? `${regionFlag(channel.region) ?? ''} ${regionName(channel.region, locale)}`.trim()
@@ -140,19 +152,31 @@
 									.filter(Boolean)
 									.join(' · ')}
 							</p>
-							<p class="text">{drawn.description ?? m.nmSurpriseNoText()}</p>
+							<p class="mt-[0.45rem] line-clamp-3 text-[0.95rem] leading-[1.5] text-ink">
+								{drawn.description ?? m.nmSurpriseNoText()}
+							</p>
 							{#if drawn.topics.length}
-								<ul class="topics">
-									{#each drawn.topics as topic (topic)}<li>{topic}</li>{/each}
+								<ul class="mt-[0.6rem] flex flex-wrap gap-[0.35rem]">
+									{#each drawn.topics as topic (topic)}<li
+											class="rounded-full bg-accent-soft px-[0.6rem] py-[0.1rem] text-[0.78rem] font-semibold text-strong"
+										>
+											{topic}
+										</li>{/each}
 								</ul>
 							{/if}
 						</div>
 						{#if facts.length}
-							<dl>
+							<dl
+								class="flex gap-x-[1.4rem] gap-y-[0.4rem] md:flex-none md:gap-y-[1.4rem] md:text-right"
+							>
 								{#each facts as fact (fact.label)}
-									<div>
-										<dd>{compact(fact.value ?? 0, locale)}</dd>
-										<dt>{fact.label}</dt>
+									<div class="grid">
+										<dd
+											class="text-[1.25rem] font-extrabold leading-[1.2] tabular-nums text-strong"
+										>
+											{compact(fact.value ?? 0, locale)}
+										</dd>
+										<dt class="row-start-2 text-[0.75rem] text-muted">{fact.label}</dt>
 									</div>
 								{/each}
 							</dl>
@@ -160,32 +184,56 @@
 					</div>
 				{/key}
 			{:else if failed}
-				<p class="text">{m.nmSurpriseFailed()}</p>
+				<p class="mt-[0.45rem] line-clamp-3 text-[0.95rem] leading-[1.5] text-ink">
+					{m.nmSurpriseFailed()}
+				</p>
 			{:else}
-				<div class="person wait" aria-hidden="true">
-					<span class="blank round"></span>
-					<div class="words">
-						<span class="blank"></span><span class="blank"></span><span class="blank"></span>
+				<div
+					class="flex flex-wrap items-start gap-x-4 gap-y-[0.6rem] md:flex-nowrap"
+					aria-hidden="true"
+				>
+					<span
+						class="block size-16 rounded-full bg-[color-mix(in_srgb,var(--muted)_18%,transparent)] motion-safe:animate-[nm-drawn-pulse_1.2s_ease-in-out_infinite_alternate]"
+					></span>
+					<div class="min-w-0 flex-[1_1_14rem]">
+						<span
+							class="mt-[0.7rem] block h-[0.9rem] w-[70%] rounded-[0.4rem] bg-[color-mix(in_srgb,var(--muted)_18%,transparent)] motion-safe:animate-[nm-drawn-pulse_1.2s_ease-in-out_infinite_alternate]"
+						></span><span
+							class="mt-[0.7rem] block h-[0.9rem] w-[70%] rounded-[0.4rem] bg-[color-mix(in_srgb,var(--muted)_18%,transparent)] motion-safe:animate-[nm-drawn-pulse_1.2s_ease-in-out_infinite_alternate]"
+						></span><span
+							class="mt-[0.7rem] block h-[0.9rem] w-[70%] rounded-[0.4rem] bg-[color-mix(in_srgb,var(--muted)_18%,transparent)] motion-safe:animate-[nm-drawn-pulse_1.2s_ease-in-out_infinite_alternate]"
+						></span>
 					</div>
 				</div>
 			{/if}
 		</div>
 
-		<div class="deeds">
+		<div class="mt-[0.8rem] flex flex-wrap items-center gap-2">
 			{#if drawn}
-				<a class="go" href="/newsmix/channel/{drawn.channel.channelId}">
+				<a
+					class="inline-flex min-h-[2.75rem] items-center gap-2 rounded-full bg-accent px-[1.1rem] text-[0.9rem] font-bold text-accent-ink transition-[transform,background-color,border-color] duration-150 ease-[ease] active:[transform:scale(0.97)] motion-reduce:transition-none"
+					href="/newsmix/channel/{drawn.channel.channelId}"
+				>
 					{m.nmSurpriseOpen()}<IconArrowRight class="size-4" aria-hidden="true" />
 				</a>
 			{/if}
-			<button type="button" class="again" onclick={draw}>
-				<span class="dice" style:--turns={turns}
-					><IconDices class="size-4" aria-hidden="true" /></span
+			<button
+				type="button"
+				class="inline-flex min-h-[2.75rem] items-center gap-2 rounded-full border border-line bg-card px-[1.1rem] text-[0.9rem] font-bold text-strong transition-[transform,background-color,border-color] duration-150 ease-[ease] hover:border-accent active:[transform:scale(0.97)] motion-reduce:transition-none"
+				onclick={draw}
+			>
+				<span
+					class="inline-flex transition-[rotate] duration-[350ms] ease-[cubic-bezier(0.3,1.4,0.5,1)] motion-safe:rotate-[calc(var(--turns)*180deg)] motion-reduce:rotate-0 motion-reduce:transition-none"
+					style:--turns={turns}><IconDices class="size-4" aria-hidden="true" /></span
 				>
 				{m.nmSurpriseNext()}
-				<kbd aria-hidden="true">R</kbd>
+				<kbd
+					class="rounded-[0.4rem] border border-line px-[0.4rem] [font-family:inherit] text-[0.75rem] text-muted [@media(hover:none)]:hidden"
+					aria-hidden="true">R</kbd
+				>
 			</button>
 			{#if drawn}
-				<span class="heart"
+				<span class="ml-auto"
 					><FavoriteButton channelId={drawn.channel.channelId} name={label} /></span
 				>
 			{/if}
@@ -194,225 +242,9 @@
 </section>
 
 <style>
-	.drawn {
-		overflow: clip;
-	}
-	.inner {
-		margin-bottom: 1rem;
-		border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-		border-radius: 1.1rem;
-		background:
-			radial-gradient(120% 160% at 0% 0%, var(--accent-soft), transparent 60%), var(--card);
-		padding: 0.6rem 1rem 1rem;
-	}
-	header {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		color: var(--accent);
-	}
-	header p {
-		min-width: 0;
-		flex: 1;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	header b {
-		color: var(--strong);
-	}
-	.shut {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		margin-right: -0.6rem;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	.shut:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	/* Channels say more or less about themselves; the buttons below must not jump each time. */
-	.stage {
-		display: grid;
-		min-height: 9.5rem;
-		overflow: clip;
-	}
-	.person {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 0.6rem 1rem;
-	}
-	.words {
-		min-width: 0;
-		flex: 1 1 14rem;
-	}
-	h2 {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem 0.5rem;
-		font-size: 1.25rem;
-		font-weight: 800;
-		line-height: 1.25;
-		color: var(--strong);
-	}
-	h2 a:hover {
-		color: var(--accent);
-	}
-	.meta,
-	.text {
-		margin-top: 0.2rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.text {
-		display: -webkit-box;
-		overflow: hidden;
-		margin-top: 0.45rem;
-		font-size: 0.95rem;
-		line-height: 1.5;
-		color: var(--ink);
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-	}
-	.topics {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin-top: 0.6rem;
-	}
-	.topics li {
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding: 0.1rem 0.6rem;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	dl {
-		display: flex;
-		gap: 0.4rem 1.4rem;
-	}
-	dl div {
-		display: grid;
-	}
-	dd {
-		font-size: 1.25rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		line-height: 1.2;
-		color: var(--strong);
-	}
-	dt {
-		grid-row: 2;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.deeds {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 0.8rem;
-	}
-	.go,
-	.again {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border-radius: 999px;
-		padding-inline: 1.1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		transition:
-			transform 150ms ease,
-			background-color 150ms ease,
-			border-color 150ms ease;
-	}
-	.go {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.again {
-		border: 1px solid var(--line);
-		background: var(--card);
-		color: var(--strong);
-	}
-	.again:hover {
-		border-color: var(--accent);
-	}
-	.go:active,
-	.again:active {
-		transform: scale(0.97);
-	}
-	.dice {
-		display: inline-flex;
-		rotate: calc(var(--turns) * 180deg);
-		transition: rotate 350ms cubic-bezier(0.3, 1.4, 0.5, 1);
-	}
-	kbd {
-		border: 1px solid var(--line);
-		border-radius: 0.4rem;
-		padding: 0 0.4rem;
-		font-family: inherit;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.heart {
-		margin-left: auto;
-	}
-	.blank {
-		display: block;
-		width: 70%;
-		height: 0.9rem;
-		margin-top: 0.7rem;
-		border-radius: 0.4rem;
-		background: color-mix(in srgb, var(--muted) 18%, transparent);
-		animation: pulse 1.2s ease-in-out infinite alternate;
-	}
-	.round {
-		width: 4rem;
-		height: 4rem;
-		margin-top: 0;
-		border-radius: 999px;
-	}
-	@keyframes pulse {
+	@keyframes -global-nm-drawn-pulse {
 		to {
 			opacity: 0.45;
-		}
-	}
-	@media (hover: none) {
-		kbd {
-			display: none;
-		}
-	}
-	@media (width >= 48rem) {
-		.person {
-			flex-wrap: nowrap;
-		}
-		dl {
-			flex: none;
-			gap: 1.4rem;
-			text-align: right;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.dice {
-			rotate: none;
-			transition: none;
-		}
-		.blank {
-			animation: none;
-		}
-		.go,
-		.again {
-			transition: none;
 		}
 	}
 </style>

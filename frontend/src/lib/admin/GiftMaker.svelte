@@ -78,18 +78,18 @@
 <form
 	method="POST"
 	action="?/create"
-	class="maker"
+	class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
 	aria-labelledby="create"
 	use:enhance={sender.form('create', steps)}
 >
-	<div class="typed">
+	<div class="grid content-start gap-[1.1rem]">
 		<GiftFields bind:draft {limit} />
 		<div>
-			<label class="admin-field">
-				<span>{m.adminGiftsCode()}</span>
+			<label class="block text-[0.8125rem]">
+				<span class="mb-1 block font-bold text-strong">{m.adminGiftsCode()}</span>
 				<input
 					name="code"
-					class="admin-input font-mono"
+					class="w-full min-h-11 rounded-xl border border-line bg-page-2 px-3 py-2 font-mono text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
 					pattern="[A-Za-z0-9_\-]{'{'}4,64{'}'}"
 					maxlength="64"
 					autocomplete="off"
@@ -101,11 +101,21 @@
 					aria-invalid={taken || undefined}
 				/>
 			</label>
-			<p id="{own}-code" class={['hint', taken && 'is-problem']} aria-live="polite">
+			<p
+				id="{own}-code"
+				class={[
+					'mt-1.5 text-[0.8125rem]',
+					taken ? 'text-[color-mix(in_oklab,var(--color-error)_70%,var(--strong))]' : 'text-muted'
+				]}
+				aria-live="polite"
+			>
 				{#if taken || twin}
 					{const other = $derived(twin?.code ?? code)}
 					{taken ? m.adminGiftTaken({ code }) : m.adminGiftTwin({ code: other })}
-					<a href="/admin/gifts/{encodeURIComponent(other)}">{m.adminGiftOpen({ code: other })}</a>
+					<a
+						class="font-bold underline underline-offset-[3px]"
+						href="/admin/gifts/{encodeURIComponent(other)}">{m.adminGiftOpen({ code: other })}</a
+					>
 				{:else}
 					{m.adminGiftsCodeHint()}
 				{/if}
@@ -113,14 +123,23 @@
 		</div>
 	</div>
 
-	<div class="result">
-		<p class={['caption', shown && 'is-made']} role="status">
+	<div class="grid min-w-0 content-start gap-3 lg:sticky lg:top-[calc(var(--site-header)_+_1rem)]">
+		<p
+			class={[
+				'text-[0.8125rem] font-bold',
+				shown ? 'text-[color-mix(in_oklab,var(--color-success)_60%,var(--strong))]' : 'text-muted'
+			]}
+			role="status"
+		>
 			{shown ? m.adminGiftsCreated() : m.adminGiftPreview()}
 		</p>
 		<GiftTicket {terms} code={shown?.code ?? (code || null)}>
 			{#if shown?.code && shown.url}
 				<GiftLinks code={shown.code} url={shown.url} />
-				<a class="admin-link" href="/admin/gifts/{shown.code}">
+				<a
+					class="inline-flex min-h-11 items-center gap-1 -my-2.5 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+					href="/admin/gifts/{shown.code}"
+				>
 					{m.adminGiftOpen({ code: shown.code })}
 					<IconArrowRight class="size-3.5 shrink-0" aria-hidden="true" />
 				</a>
@@ -128,7 +147,9 @@
 		</GiftTicket>
 		<button
 			type="submit"
-			class={shown ? 'mn-button' : 'mn-button is-main'}
+			class={shown
+				? 'btn h-auto min-h-11 justify-self-start rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55'
+				: 'btn btn-primary h-auto min-h-11 justify-self-start rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55'}
 			disabled={sender.busy !== null || taken}
 		>
 			{sender.busy === 'create'
@@ -140,55 +161,3 @@
 		<ActionNotice result={result?.ok ? null : result} />
 	</div>
 </form>
-
-<style>
-	.maker {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.5rem;
-	}
-	.typed {
-		display: grid;
-		align-content: start;
-		gap: 1.1rem;
-	}
-	.result {
-		display: grid;
-		min-width: 0;
-		align-content: start;
-		gap: 0.75rem;
-	}
-	.result > button {
-		justify-self: start;
-	}
-	.caption {
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.is-made {
-		color: color-mix(in oklab, var(--color-success) 60%, var(--strong));
-	}
-	.hint {
-		margin-top: 0.375rem;
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	.is-problem {
-		color: color-mix(in oklab, var(--color-error) 70%, var(--strong));
-	}
-	.hint a {
-		font-weight: 700;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	@media (width >= 64rem) {
-		.maker {
-			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		}
-		.result {
-			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-		}
-	}
-</style>

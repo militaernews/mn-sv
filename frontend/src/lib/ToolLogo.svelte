@@ -10,12 +10,20 @@
 
 	let { id, size = 'lg' }: Props = $props();
 	const project = $derived(PROJECTS.find((row) => row.id === id));
+
+	const tile =
+		'grid place-items-center overflow-hidden text-accent motion-safe:animate-[tool-logo-in_520ms_cubic-bezier(0.2,0.9,0.25,1.2)_both]';
+	const tint =
+		'bg-page-2 bg-[radial-gradient(circle_at_30%_25%,color-mix(in_oklab,var(--accent)_24%,transparent),transparent_70%)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_28%,transparent)]';
 </script>
 
 {#if project?.image || project?.icon}
 	<span
-		class="tool-logo {size === 'lg' ? 'size-14 rounded-2xl' : 'size-10 rounded-xl'}"
-		class:plain={!!project.image}
+		class={[
+			tile,
+			size === 'lg' ? 'size-14 rounded-2xl' : 'size-10 rounded-xl',
+			project.image ? 'bg-none shadow-none' : tint
+		]}
 		aria-hidden="true"
 	>
 		{#if project.image}
@@ -33,26 +41,7 @@
 {/if}
 
 <style>
-	.tool-logo {
-		display: grid;
-		place-items: center;
-		overflow: hidden;
-		color: var(--accent);
-		background:
-			radial-gradient(
-				circle at 30% 25%,
-				color-mix(in oklab, var(--accent) 24%, transparent),
-				transparent 70%
-			),
-			var(--bg-2);
-		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent);
-		animation: tool-logo-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
-	}
-	.tool-logo.plain {
-		background: none;
-		box-shadow: none;
-	}
-	@keyframes tool-logo-in {
+	@keyframes -global-tool-logo-in {
 		from {
 			opacity: 0;
 			transform: translateY(6px) scale(0.86) rotate(-6deg);
@@ -60,11 +49,6 @@
 		to {
 			opacity: 1;
 			transform: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.tool-logo {
-			animation: none;
 		}
 	}
 </style>

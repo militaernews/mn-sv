@@ -124,9 +124,14 @@
 </script>
 
 {#if months.length || onrange}
-	<section class="mn-panel nm-panel" aria-labelledby="nm-history">
-		<div class="nm-panel-head">
-			<h2 id="nm-history">{m.nmHistoryTitle()}</h2>
+	<section
+		class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+		aria-labelledby="nm-history"
+	>
+		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem]">
+			<h2 id="nm-history" class="text-[1.05rem] font-extrabold text-strong">
+				{m.nmHistoryTitle()}
+			</h2>
 			{#if onrange}
 				<FilterChips
 					label={m.rangeLabel()}
@@ -138,9 +143,11 @@
 			{/if}
 		</div>
 		{#if !months.length || months.every((row) => row.posts === 0)}
-			<p class="nm-panel-note">{m.nmHistoryEmpty()}</p>
+			<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">{m.nmHistoryEmpty()}</p>
 		{:else}
-			<p class="readout">
+			<p
+				class="mt-[0.4rem] flex min-h-[1.9rem] flex-wrap items-baseline gap-x-[0.7rem] text-[0.875rem] text-muted"
+			>
 				{#if at === null}
 					{m.nmHistoryText({
 						posts: full(total, locale),
@@ -148,23 +155,36 @@
 						last: label(months.length - 1)
 					})}
 				{:else}
-					<b>{label(at)}</b>
-					<strong>{full(count(months[at]), locale)}</strong>
+					<b class="tabular-nums text-strong">{label(at)}</b>
+					<strong class="text-[1.2rem] tabular-nums text-strong"
+						>{full(count(months[at]), locale)}</strong
+					>
 					{#if at === months.length - 1 && running}<span>{m.nmHistoryRunning()}</span>{/if}
 				{/if}
 			</p>
 			{#if kinds.length > 1}
-				<div class="kinds" role="group" aria-label={m.nmHistoryKinds()}>
+				<div
+					class="mt-[0.4rem] flex flex-wrap gap-[0.4rem]"
+					role="group"
+					aria-label={m.nmHistoryKinds()}
+				>
 					{#each kinds as id (id)}
 						<button
 							type="button"
 							aria-pressed={kind === id}
-							class={[kind && kind !== id && 'is-off']}
+							class={[
+								'inline-flex min-h-[2.75rem] items-center gap-[0.45rem] rounded-full border border-line px-[0.8rem] text-[0.85rem] transition-[border-color,opacity] duration-150 ease-[ease] hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft motion-reduce:transition-none',
+								kind && kind !== id && 'opacity-60'
+							]}
 							onclick={() => (picked = kind === id ? null : id)}
 						>
-							<i style:background={MEDIA_COLOUR[id]} aria-hidden="true"></i>
+							<i
+								class="h-[0.7rem] w-[0.7rem] rounded-[0.2rem]"
+								style:background={MEDIA_COLOUR[id]}
+								aria-hidden="true"
+							></i>
 							{KINDS[id]()}
-							<b>
+							<b class="tabular-nums text-strong">
 								{full(
 									at === null
 										? months.reduce((sum, row) => sum + (row.media?.[id] ?? 0), 0)
@@ -177,14 +197,17 @@
 				</div>
 			{/if}
 			{#key `${range}-${months.length}`}
-				<div class="frame">
-					<div class="scale" aria-hidden="true">
+				<div class="mt-4 grid grid-cols-[2.6rem_minmax(0,1fr)]">
+					<div class="relative" aria-hidden="true">
 						{#each [1, 0.5, 0] as share (share)}
-							<span style:top="{(1 - share) * 100}%">{compact(top * share, locale)}</span>
+							<span
+								class="absolute left-0 -translate-y-1/2 text-[0.72rem] tabular-nums text-muted"
+								style:top="{(1 - share) * 100}%">{compact(top * share, locale)}</span
+							>
 						{/each}
 					</div>
 					<div
-						class="plot"
+						class="relative flex h-40 cursor-crosshair items-stretch touch-pan-y focus-visible:rounded-[0.3rem] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[6px] md:h-52"
 						role="slider"
 						tabindex="0"
 						aria-label={m.nmHistoryTitle()}
@@ -202,32 +225,44 @@
 						{onkeydown}
 					>
 						{#each [1, 0.5, 0] as share (share)}
-							<hr style:top="{(1 - share) * 100}%" />
+							<hr
+								class="absolute inset-x-0 m-0 h-0 border-x-0 border-b-0 border-t border-solid border-line"
+								style:top="{(1 - share) * 100}%"
+							/>
 						{/each}
 						{#each months as row, i (row.month)}
 							<span
 								class={[
-									'column',
-									at !== null && at !== i && 'is-dim',
-									running && i === months.length - 1 && 'is-running'
+									'relative flex min-w-0 flex-1 flex-col-reverse gap-px px-[clamp(0px,12%,3px)] origin-bottom transition-opacity duration-[120ms] ease-[ease] motion-safe:animate-[nm-history-grow_420ms_calc(var(--i)*9ms)_cubic-bezier(0.2,0.8,0.2,1)_backwards] motion-reduce:transition-none',
+									at !== null && at !== i && 'opacity-40',
+									running &&
+										i === months.length - 1 &&
+										'[mask-image:repeating-linear-gradient(-45deg,#000_0_3px,rgb(0_0_0_/_0.45)_3px_6px)]'
 								]}
 								style:--i={Math.min(i, 60)}
 							>
 								{#each parts(row) as part (part.colour)}
 									{#if part.posts > 0}
-										<i style:height="{(part.posts / top) * 100}%" style:background={part.colour}
+										<i
+											class="block min-h-[1px] flex-none last:rounded-t-[3px] motion-safe:transition-[height] motion-safe:duration-[260ms] motion-safe:ease-[ease]"
+											style:height="{(part.posts / top) * 100}%"
+											style:background={part.colour}
 										></i>
 									{/if}
 								{/each}
 							</span>
 						{/each}
 						{#if over.length > 2}
-							<hr class="mean" style:top="{(1 - mean / top) * 100}%" />
+							<hr
+								class="absolute inset-x-0 m-0 h-0 border-x-0 border-b-0 border-t-2 border-dashed border-muted opacity-75 pointer-events-none"
+								style:top="{(1 - mean / top) * 100}%"
+							/>
 						{/if}
 					</div>
-					<div class="when" aria-hidden="true">
+					<div class="relative col-start-2 mt-[0.4rem] h-[1.3rem]" aria-hidden="true">
 						{#each ticks as tick (tick.key)}
 							<span
+								class="absolute text-[0.72rem] tabular-nums whitespace-nowrap text-muted"
 								style:left="{middle(tick.index)}%"
 								style:transform="translateX(-{tick.index === 0 ? 0 : middle(tick.index)}%)"
 								>{tick.label}</span
@@ -236,42 +271,75 @@
 					</div>
 				</div>
 			{/key}
-			<p class="sums">
+			<p class="mt-[0.3rem] flex flex-wrap items-center gap-x-5 text-[0.85rem]">
 				{#if over.length > 2}
-					<span>
-						<i aria-hidden="true"></i>
+					<span class="inline-flex items-center gap-[0.45rem]">
+						<i class="w-[1.1rem] border-t-2 border-dashed border-muted" aria-hidden="true"></i>
 						{MEANS[bucket]({
 							count: full(mean < 10 ? Math.round(mean * 10) / 10 : Math.round(mean), locale)
 						})}
 					</span>
 				{/if}
-				<button type="button" onclick={() => (pointed = busiest)}>
+				<button
+					type="button"
+					class="min-h-[2.75rem] text-left underline decoration-line underline-offset-[0.25em] hover:decoration-current"
+					onclick={() => (pointed = busiest)}
+				>
 					{m.nmHistoryBusiest({
 						when: label(busiest),
 						count: full(count(months[busiest]), locale)
 					})}
 				</button>
 			</p>
-			<details>
-				<summary>{m.nmEngTable()}</summary>
+			<details class="text-[0.85rem]">
+				<summary
+					class="inline-flex min-h-[2.75rem] cursor-pointer items-center font-bold text-accent"
+					>{m.nmEngTable()}</summary
+				>
 				<!-- A region that scrolls has to be reachable by keyboard. -->
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-				<div class="sheet" role="region" tabindex="0" aria-labelledby="{uid}-caption">
-					<table>
+				<div
+					class="max-h-72 overflow-auto"
+					role="region"
+					tabindex="0"
+					aria-labelledby="{uid}-caption"
+				>
+					<table class="w-full border-collapse">
 						<caption id="{uid}-caption" class="sr-only">{m.nmHistoryTitle()}</caption>
 						<thead>
 							<tr>
-								<th scope="col">{m.nmEngPeriodCol()}</th>
-								<th scope="col">{m.nmPosts()}</th>
-								{#each kinds as id (id)}<th scope="col">{KINDS[id]()}</th>{/each}
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-left font-semibold tabular-nums text-strong"
+									>{m.nmEngPeriodCol()}</th
+								>
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+									>{m.nmPosts()}</th
+								>
+								{#each kinds as id (id)}<th
+										scope="col"
+										class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+										>{KINDS[id]()}</th
+									>{/each}
 							</tr>
 						</thead>
 						<tbody>
 							{#each months.toReversed() as row (row.month)}
 								<tr>
-									<th scope="row">{bucketLabel(row.month, bucket, locale)}</th>
-									<td>{full(row.posts, locale)}</td>
-									{#each kinds as id (id)}<td>{full(row.media?.[id] ?? 0, locale)}</td>{/each}
+									<th
+										scope="row"
+										class="border-t border-line px-2 py-[0.35rem] text-left font-semibold tabular-nums"
+										>{bucketLabel(row.month, bucket, locale)}</th
+									>
+									<td class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+										>{full(row.posts, locale)}</td
+									>
+									{#each kinds as id (id)}<td
+											class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+											>{full(row.media?.[id] ?? 0, locale)}</td
+										>{/each}
 								</tr>
 							{/each}
 						</tbody>
@@ -283,227 +351,7 @@
 {/if}
 
 <style>
-	.readout {
-		display: flex;
-		min-height: 1.9rem;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.7rem;
-		margin-top: 0.4rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.readout b,
-	.readout strong {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.readout strong {
-		font-size: 1.2rem;
-	}
-	.kinds {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.4rem;
-	}
-	.kinds button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 0.8rem;
-		font-size: 0.85rem;
-		transition:
-			border-color 150ms ease,
-			opacity 150ms ease;
-	}
-	.kinds button:hover {
-		border-color: var(--accent);
-	}
-	.kinds button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.kinds .is-off {
-		opacity: 0.6;
-	}
-	.kinds i {
-		width: 0.7rem;
-		height: 0.7rem;
-		border-radius: 0.2rem;
-	}
-	.kinds b {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.frame {
-		display: grid;
-		grid-template-columns: 2.6rem minmax(0, 1fr);
-		margin-top: 1rem;
-	}
-	.scale {
-		position: relative;
-	}
-	.scale span {
-		position: absolute;
-		left: 0;
-		transform: translateY(-50%);
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.plot {
-		position: relative;
-		display: flex;
-		height: 10rem;
-		cursor: crosshair;
-		align-items: stretch;
-		touch-action: pan-y;
-	}
-	.plot:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 6px;
-		border-radius: 0.3rem;
-	}
-	hr {
-		position: absolute;
-		inset-inline: 0;
-		height: 0;
-		margin: 0;
-		border: 0;
-		border-top: 1px solid var(--line);
-	}
-	.mean {
-		border-top: 2px dashed var(--muted);
-		opacity: 0.75;
-		pointer-events: none;
-	}
-	.column {
-		position: relative;
-		display: flex;
-		min-width: 0;
-		flex: 1;
-		flex-direction: column-reverse;
-		gap: 1px;
-		padding-inline: clamp(0px, 12%, 3px);
-		transform-origin: bottom;
-		transition: opacity 120ms ease;
-	}
-	.column i {
-		display: block;
-		min-height: 1px;
-		flex: none;
-	}
-	.column i:last-child {
-		border-radius: 3px 3px 0 0;
-	}
-	.is-dim {
-		opacity: 0.4;
-	}
-	/* Still counting. */
-	.is-running {
-		mask-image: repeating-linear-gradient(-45deg, #000 0 3px, rgb(0 0 0 / 0.45) 3px 6px);
-	}
-	.when {
-		position: relative;
-		grid-column: 2;
-		height: 1.3rem;
-		margin-top: 0.4rem;
-	}
-	.when span {
-		position: absolute;
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.sums {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 1.25rem;
-		margin-top: 0.3rem;
-		font-size: 0.85rem;
-	}
-	.sums span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-	.sums i {
-		width: 1.1rem;
-		border-top: 2px dashed var(--muted);
-	}
-	.sums button {
-		min-height: 2.75rem;
-		text-align: left;
-		text-decoration: underline;
-		text-decoration-color: var(--line);
-		text-underline-offset: 0.25em;
-	}
-	.sums button:hover {
-		text-decoration-color: currentColor;
-	}
-	details {
-		font-size: 0.85rem;
-	}
-	summary {
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.sheet {
-		max-height: 18rem;
-		overflow: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-	}
-	th,
-	td {
-		border-top: 1px solid var(--line);
-		padding: 0.35rem 0.5rem;
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	th:first-child {
-		text-align: left;
-		font-weight: 600;
-	}
-	thead th {
-		position: sticky;
-		top: 0;
-		border: 0;
-		background: var(--card);
-		color: var(--strong);
-	}
-	@media (width >= 48rem) {
-		.plot {
-			height: 13rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.column {
-			animation: grow 420ms calc(var(--i) * 9ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-		}
-		.column i {
-			transition: height 260ms ease;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.column,
-		.kinds button {
-			transition: none;
-		}
-	}
-	@keyframes grow {
+	@keyframes -global-nm-history-grow {
 		from {
 			opacity: 0;
 			transform: scaleY(0);

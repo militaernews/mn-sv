@@ -47,9 +47,15 @@
 <PageHead title={m.adminOverviewTitle()} at={data.checkedAt} />
 
 <div class="mb-4 flex flex-wrap items-stretch gap-2">
-	<form class="find" action="/admin/users" method="get" role="search">
-		<IconSearch class="size-[18px] shrink-0 text-[var(--muted)]" aria-hidden="true" />
+	<form
+		class="flex min-w-[min(100%,17rem)] flex-[1_1_17rem] items-center gap-2 rounded-full border border-line bg-card pl-4 transition-colors duration-150 ease-[ease] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)]"
+		action="/admin/users"
+		method="get"
+		role="search"
+	>
+		<IconSearch class="size-[18px] shrink-0 text-muted" aria-hidden="true" />
 		<input
+			class="min-w-0 min-h-11 flex-1 bg-transparent text-base text-ink outline-none [&::-webkit-search-cancel-button]:hidden"
 			name="q"
 			type="search"
 			required
@@ -59,13 +65,23 @@
 			aria-label={m.adminFindUser()}
 			placeholder={m.adminFindUser()}
 		/>
-		<button type="submit">{m.adminUsersSearch()}</button>
+		<button
+			type="submit"
+			class="self-stretch rounded-full px-4 text-[0.85rem] font-bold text-accent hover:underline hover:underline-offset-[3px]"
+			>{m.adminUsersSearch()}</button
+		>
 	</form>
-	<a class="mn-button" href="/admin/gifts#create">
+	<a
+		class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+		href="/admin/gifts#create"
+	>
 		<IconGift class="size-4" aria-hidden="true" />
 		{m.adminGiftsCreate()}
 	</a>
-	<a class="mn-button" href="/admin/access#invites">
+	<a
+		class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+		href="/admin/access#invites"
+	>
 		<IconUserPlus class="size-4" aria-hidden="true" />
 		{m.adminInviteEditor()}
 	</a>
@@ -107,7 +123,7 @@
 			</div>
 			<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 				<div>
-					<h3 class="mb-3 text-sm font-bold text-[var(--strong)]">{m.adminTelemetryDays()}</h3>
+					<h3 class="mb-3 text-sm font-bold text-strong">{m.adminTelemetryDays()}</h3>
 					<BarChart
 						series={usage.series}
 						label={m.adminTelemetryDays()}
@@ -117,7 +133,7 @@
 					/>
 				</div>
 				<div>
-					<h3 class="mb-3 text-sm font-bold text-[var(--strong)]">{m.adminWhatHappened()}</h3>
+					<h3 class="mb-3 text-sm font-bold text-strong">{m.adminWhatHappened()}</h3>
 					{#if usage.byKind.length}
 						<MeterList
 							items={usage.byKind
@@ -125,7 +141,7 @@
 								.map(([kind, value]) => ({ key: kind, label: eventName(kind), value }))}
 						/>
 					{:else}
-						<p class="admin-empty">{m.adminUsageNone()}</p>
+						<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminUsageNone()}</p>
 					{/if}
 				</div>
 			</div>
@@ -141,13 +157,21 @@
 		{#snippet children(services)}
 			<ul class="flex flex-wrap gap-1.5">
 				{#each services as service (service.name)}
-					<li class="admin-pill" data-tone={service.ok ? 'ok' : 'bad'}>
-						<span class="admin-dot" aria-hidden="true"></span>
+					<li
+						class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+						data-tone={service.ok ? 'ok' : 'bad'}
+					>
+						<span
+							class="size-2.5 shrink-0 rounded-full bg-[var(--tone,var(--muted))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--tone,var(--muted))_25%,transparent)]"
+							aria-hidden="true"
+						></span>
 						{serviceName(service.name)}
 						· {service.ok ? `${full(service.ms, locale)} ms` : m.adminHealthDown()}
 					</li>
 				{:else}
-					<li class="admin-empty w-full">{m.adminHealthNoData()}</li>
+					<li class="w-full rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+						{m.adminHealthNoData()}
+					</li>
 				{/each}
 			</ul>
 			{#if data.health.ok}
@@ -157,7 +181,7 @@
 					<LoadMeter label={m.adminHealthMemory()} percent={h.memoryPercent} />
 					<LoadMeter label={m.adminHealthDisk()} percent={h.diskPercent} />
 				</div>
-				<p class="mt-4 text-xs text-[var(--muted)]">
+				<p class="mt-4 text-xs text-muted">
 					{m.adminHealthDb()}: {h.dbPretty} · {m.adminHealthConnections()}: {full(
 						h.connections,
 						locale
@@ -206,7 +230,9 @@
 					</div>
 				{/if}
 			{:else}
-				<p class="admin-empty">{m.adminCollectorsNoAccounts()}</p>
+				<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+					{m.adminCollectorsNoAccounts()}
+				</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
@@ -268,31 +294,31 @@
 	>
 		{#snippet children()}
 			{#if data.errors.length}
-				<ul class="divide-y divide-[var(--line)]">
+				<ul class="divide-y divide-line">
 					{#each data.errors as entry, index (index)}
 						<li class="min-w-0 py-2 first:pt-0 last:pb-0">
 							<div class="flex flex-wrap items-center gap-2 text-sm">
-								<span class="admin-pill" data-tone="bad">{entry.status ?? entry.errorType}</span>
-								<span class="font-semibold text-[var(--strong)]">{entry.context}</span>
+								<span
+									class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+									data-tone="bad">{entry.status ?? entry.errorType}</span
+								>
+								<span class="font-semibold text-strong">{entry.context}</span>
 								<time
-									class="ml-auto text-xs text-[var(--muted)]"
+									class="ml-auto text-xs text-muted"
 									datetime={new Date(entry.at).toISOString()}
 									title={formatDateTime(entry.at)}
 								>
 									{ago(entry.at, data.checkedAt, locale)}
 								</time>
 							</div>
-							<p
-								class="mt-0.5 truncate font-mono text-xs text-[var(--muted)]"
-								title={entry.message}
-							>
+							<p class="mt-0.5 truncate font-mono text-xs text-muted" title={entry.message}>
 								{entry.message}
 							</p>
 						</li>
 					{/each}
 				</ul>
 			{:else}
-				<p class="admin-empty">{m.adminErrorsEmpty()}</p>
+				<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminErrorsEmpty()}</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
@@ -308,51 +334,8 @@
 				<Stat label={m.adminDocs()} value={data.catalog.docs} href="/docs" />
 			</div>
 			{#if github && !github.ok}
-				<p class="mt-3 text-xs text-[var(--muted)]">{m.adminGithubSilent()} {github.error}</p>
+				<p class="mt-3 text-xs text-muted">{m.adminGithubSilent()} {github.error}</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
 </div>
-
-<style>
-	.find {
-		display: flex;
-		min-width: min(100%, 17rem);
-		flex: 1 1 17rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-left: 1rem;
-		transition: border-color 150ms ease;
-	}
-	.find:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 3px var(--ring);
-	}
-	.find input {
-		min-width: 0;
-		min-height: 2.75rem;
-		flex: 1;
-		background: none;
-		font-size: 1rem;
-		color: var(--ink);
-		outline: none;
-	}
-	.find input::-webkit-search-cancel-button {
-		display: none;
-	}
-	.find button {
-		align-self: stretch;
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.find button:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-</style>

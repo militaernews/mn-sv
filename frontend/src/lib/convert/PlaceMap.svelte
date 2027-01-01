@@ -36,118 +36,91 @@
 
 {#if !failed}
 	<figure>
-		<div class="sea" bind:clientWidth={width}>
-			<svg viewBox="0 0 {width} {HEIGHT}" height={HEIGHT} role="img" aria-label={m.convMapLabel()}>
-				<g class="camera" style:transform={camera}>
+		<div
+			class="h-[260px] overflow-hidden rounded-2xl border border-line bg-page-2"
+			bind:clientWidth={width}
+		>
+			<svg
+				class="block w-full"
+				viewBox="0 0 {width} {HEIGHT}"
+				height={HEIGHT}
+				role="img"
+				aria-label={m.convMapLabel()}
+			>
+				<g
+					class="origin-top-left transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+					style:transform={camera}
+				>
 					<!-- The world three times side by side, so nothing ends at the date line. -->
 					{#each [-WORLD_SIZE, 0, WORLD_SIZE] as shift (shift)}
 						<g transform="translate({shift} 0)">
 							{#each grid as lat (lat)}
 								{const y = $derived(place({ lat, lon: 0 })[1])}
-								<line x1="0" x2={WORLD_SIZE} y1={y} y2={y} />
+								<line
+									class="[stroke:var(--line)] [stroke-width:1] [vector-effect:non-scaling-stroke]"
+									x1="0"
+									x2={WORLD_SIZE}
+									y1={y}
+									y2={y}
+								/>
 							{/each}
 							{#each meridians as lon (lon)}
 								{const x = $derived(place({ lat: 0, lon })[0])}
-								<line x1={x} x2={x} y1="0" y2={WORLD_SIZE} />
+								<line
+									class="[stroke:var(--line)] [stroke-width:1] [vector-effect:non-scaling-stroke]"
+									x1={x}
+									x2={x}
+									y1="0"
+									y2={WORLD_SIZE}
+								/>
 							{/each}
-							{#if land}<path class="land" d={land} />{/if}
+							{#if land}<path
+									class="[fill:color-mix(in_srgb,var(--accent)_26%,var(--card))] [stroke:color-mix(in_srgb,var(--accent)_26%,var(--card))] [stroke-width:1] [stroke-linejoin:round] [vector-effect:non-scaling-stroke] motion-safe:animate-[map-appear_300ms_ease-out]"
+									d={land}
+								/>{/if}
 						</g>
 					{/each}
 					{#if to}
-						{#key line}<path class="way" pathLength="1" d="M{line}" />{/key}
+						{#key line}<path
+								class="[fill:none] [stroke:var(--strong)] [stroke-width:2.5] [stroke-linecap:round] [vector-effect:non-scaling-stroke] motion-safe:animate-[map-appear_400ms_ease-out]"
+								pathLength="1"
+								d="M{line}"
+							/>{/key}
 					{/if}
 					{#each ends as end, index (index)}
 						{const [x, y] = $derived(place(end))}
-						<g class="pin" style:transform="translate({x}px, {y}px) scale({1 / view.scale})">
-							<circle class="halo" r="15" />
-							<circle class="dot" r={index ? 5 : 6.5} />
-							{#if to}<text y="-12">{index ? 'B' : 'A'}</text>{/if}
+						<g
+							class="origin-top-left transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+							style:transform="translate({x}px, {y}px) scale({1 / view.scale})"
+						>
+							<circle
+								class="[fill:var(--accent)] opacity-25 motion-safe:animate-[map-pulse_2.4s_ease-out_2]"
+								r="15"
+							/>
+							<circle
+								class="[fill:var(--accent)] [stroke:var(--card)] [stroke-width:2.5]"
+								r={index ? 5 : 6.5}
+							/>
+							{#if to}<text
+									class="[fill:var(--strong)] [stroke:var(--card)] [stroke-width:3] [paint-order:stroke] text-[14px] font-extrabold [text-anchor:middle]"
+									y="-12">{index ? 'B' : 'A'}</text
+								>{/if}
 						</g>
 					{/each}
 				</g>
 			</svg>
 		</div>
-		<figcaption>{m.convMapNote()}</figcaption>
+		<figcaption class="mt-[0.4rem] text-[0.8rem] text-muted">{m.convMapNote()}</figcaption>
 	</figure>
 {/if}
 
 <style>
-	.sea {
-		overflow: hidden;
-		height: 260px;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--bg-2);
-	}
-	svg {
-		display: block;
-		width: 100%;
-	}
-	.camera,
-	.pin {
-		transform-origin: 0 0;
-		transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	line {
-		stroke: var(--line);
-		stroke-width: 1;
-		vector-effect: non-scaling-stroke;
-	}
-	.land {
-		fill: color-mix(in srgb, var(--accent) 26%, var(--card));
-		/* The same colour as the area closes the hairlines between countries. */
-		stroke: color-mix(in srgb, var(--accent) 26%, var(--card));
-		stroke-width: 1;
-		stroke-linejoin: round;
-		vector-effect: non-scaling-stroke;
-	}
-	.way {
-		fill: none;
-		stroke: var(--strong);
-		stroke-width: 2.5;
-		stroke-linecap: round;
-		vector-effect: non-scaling-stroke;
-	}
-	.halo {
-		fill: var(--accent);
-		opacity: 0.25;
-	}
-	.dot {
-		fill: var(--accent);
-		stroke: var(--card);
-		stroke-width: 2.5;
-	}
-	text {
-		fill: var(--strong);
-		stroke: var(--card);
-		stroke-width: 3;
-		paint-order: stroke;
-		font-size: 14px;
-		font-weight: 800;
-		text-anchor: middle;
-	}
-	figcaption {
-		margin-top: 0.4rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.land {
-			animation: appear 300ms ease-out;
-		}
-		.way {
-			animation: appear 400ms ease-out;
-		}
-		.halo {
-			animation: pulse 2.4s ease-out 2;
-		}
-	}
-	@keyframes appear {
+	@keyframes -global-map-appear {
 		from {
 			opacity: 0;
 		}
 	}
-	@keyframes pulse {
+	@keyframes -global-map-pulse {
 		0% {
 			transform: scale(0.4);
 			opacity: 0.6;
@@ -156,12 +129,6 @@
 		100% {
 			transform: scale(1.8);
 			opacity: 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.camera,
-		.pin {
-			transition: none;
 		}
 	}
 </style>

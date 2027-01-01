@@ -40,6 +40,10 @@
 		weather: m.geoClueWeather,
 		other: m.geoClueOther
 	};
+	const ghost =
+		'inline-flex min-h-10 cursor-pointer items-center justify-center gap-[0.45rem] rounded-[0.75rem] border border-line bg-card px-[0.8rem] text-[0.82rem] font-bold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-accent hover:bg-accent-soft active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-1 disabled:cursor-default disabled:opacity-55 aria-disabled:cursor-default aria-disabled:opacity-55 [@media(pointer:coarse)]:min-h-11';
+	const ghostMain =
+		'inline-flex min-h-10 cursor-pointer items-center justify-center gap-[0.45rem] rounded-[0.75rem] border border-transparent bg-accent px-[0.8rem] text-[0.82rem] font-bold text-accent-ink transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-1 disabled:cursor-default disabled:opacity-55 aria-disabled:cursor-default aria-disabled:opacity-55 [@media(pointer:coarse)]:min-h-11';
 
 	let keys = $state.raw<{ provider: AiProvider; model: string }[] | null>(null);
 	let provider = $state<AiProvider | ''>('');
@@ -161,23 +165,25 @@
 </script>
 
 {#if !keys}
-	<p class="quiet" role="status">{m.geoLoading()}</p>
+	<p class="text-muted text-[0.8rem] leading-[1.45]" role="status">{m.geoLoading()}</p>
 {:else if !available.length}
-	<div class="key">
+	<div
+		class="grid justify-items-start gap-[0.6rem] rounded-[1rem] border border-line px-4 py-[0.9rem] text-[0.86rem]"
+	>
 		<p>{m.geoAiNeedsKey()}</p>
-		<a class="ghost" href="/profile"><IconKey aria-hidden="true" />{m.geoAiKeys()}</a>
+		<a class={ghost} href="/profile"><IconKey aria-hidden="true" />{m.geoAiKeys()}</a>
 	</div>
 {:else}
 	<PhotoPick />
 	{#if photo.image}
-		<div class="with">
-			<label>
+		<div class="grid grid-cols-2 gap-[0.45rem]">
+			<label class="grid gap-1 text-[0.78rem] text-muted">
 				<span>{m.geoAiProvider()}</span>
 				<select class="select select-sm w-full" bind:value={provider}>
 					{#each available as { id, label } (id)}<option value={id}>{label}</option>{/each}
 				</select>
 			</label>
-			<label>
+			<label class="grid gap-1 text-[0.78rem] text-muted">
 				<span>{m.geoAiModel()}</span>
 				<input
 					class="input input-sm w-full"
@@ -188,7 +194,7 @@
 				/>
 			</label>
 		</div>
-		<label>
+		<label class="grid gap-1 text-[0.78rem] text-muted">
 			<span>{m.geoAiContext()}</span>
 			<textarea
 				class="textarea textarea-sm w-full"
@@ -196,43 +202,53 @@
 				bind:value={context}
 				placeholder={m.geoAiContextHint()}></textarea>
 		</label>
-		<button type="button" class="ghost main" aria-disabled={busy} onclick={ask}>
+		<button type="button" class={ghostMain} aria-disabled={busy} onclick={ask}>
 			{#if busy}<span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
 			{:else}<IconSparkles aria-hidden="true" />{/if}
 			{busy ? m.geoAiBusy() : m.geoAiAsk()}
 		</button>
-		<p class="quiet">{m.geoAiSends()}</p>
+		<p class="text-muted text-[0.8rem] leading-[1.45]">{m.geoAiSends()}</p>
 	{/if}
 	{#if problem}
-		<div class="key" role="alert">
+		<div
+			class="grid justify-items-start gap-[0.6rem] rounded-[1rem] border border-line px-4 py-[0.9rem] text-[0.86rem]"
+			role="alert"
+		>
 			<p>{(ERRORS[problem] ?? m.geoAiFailed)()}</p>
 			{#if problem === 'no-key' || problem === 'key-rejected'}
-				<a class="ghost" href="/profile"><IconKey aria-hidden="true" />{m.geoAiKeys()}</a>
+				<a class={ghost} href="/profile"><IconKey aria-hidden="true" />{m.geoAiKeys()}</a>
 			{/if}
 		</div>
 	{/if}
 {/if}
 
 {#if analysis}
-	<div class="answer" role="status">
+	<div class="grid gap-[0.6rem] text-[0.86rem]" role="status">
 		{#if analysis.summary}<p>{analysis.summary}</p>{/if}
-		<ol>
+		<ol class="grid gap-2">
 			{#each analysis.candidates as { place, region, country, lat, lng, radiusKm, confidence, evidence }, i (i)}
-				<li>
-					<div class="top">
+				<li
+					class="grid justify-items-start gap-[0.3rem] rounded-[0.95rem] border border-line px-[0.85rem] py-[0.7rem]"
+				>
+					<div class="flex w-full justify-between gap-[0.6rem]">
 						<strong>{place}</strong><b>{percent(confidence)}</b>
 					</div>
-					<div class="bar" aria-hidden="true"><i style:width="{confidence * 100}%"></i></div>
-					<small>{[region, country].filter(Boolean).join(', ')}</small>
+					<div class="h-1 w-full overflow-hidden rounded-full bg-page-2" aria-hidden="true">
+						<i
+							class="block h-full origin-top-left rounded-full bg-accent motion-safe:animate-[geo-fill_500ms_ease-out]"
+							style:width="{confidence * 100}%"
+						></i>
+					</div>
+					<small class="text-muted">{[region, country].filter(Boolean).join(', ')}</small>
 					{#if evidence.length}
-						<ul>
+						<ul class="list-disc pl-[1.1rem] text-[0.82rem]">
 							{#each evidence as line (line)}<li>{line}</li>{/each}
 						</ul>
 					{/if}
 					{#if lat !== null && lng !== null}
 						<button
 							type="button"
-							class="ghost"
+							class={ghost}
 							onclick={() => stage.goTo({ lat, lng }, radiusKm && radiusKm > 5 ? 11 : 16)}
 						>
 							{formatPoint(lat, lng, stage.format, 4)}{radiusKm
@@ -244,21 +260,23 @@
 			{/each}
 		</ol>
 		{#if analysis.timeEstimate || analysis.textFound.length}
-			<dl>
+			<dl class="[&_dd_+_dt]:mt-[0.4rem]">
 				{#if analysis.timeEstimate}
-					<dt>{m.geoAiWhen()}</dt>
+					<dt class="text-[0.78rem] text-muted">{m.geoAiWhen()}</dt>
 					<dd>{analysis.timeEstimate}</dd>
 				{/if}
 				{#if analysis.textFound.length}
-					<dt>{m.geoAiText()}</dt>
+					<dt class="text-[0.78rem] text-muted">{m.geoAiText()}</dt>
 					<dd>{analysis.textFound.join(' · ')}</dd>
 				{/if}
 			</dl>
 		{/if}
 		{#if analysis.clues.length}
 			<details>
-				<summary>{m.geoAiClues({ count: analysis.clues.length })}</summary>
-				<ul>
+				<summary class="min-h-10 cursor-pointer content-center font-bold"
+					>{m.geoAiClues({ count: analysis.clues.length })}</summary
+				>
+				<ul class="list-disc pl-[1.1rem] text-[0.82rem]">
 					{#each analysis.clues as { kind, detail } (detail)}<li>
 							<b>{CLUES[kind]()}:</b>
 							{detail}
@@ -269,117 +287,28 @@
 		{#each [[m.geoAiNext(), analysis.nextSteps], [m.geoAiCare(), analysis.caveats]] as const as [title, lines] (title)}
 			{#if lines.length}
 				<details>
-					<summary>{title}</summary>
-					<ul>
+					<summary class="min-h-10 cursor-pointer content-center font-bold">{title}</summary>
+					<ul class="list-disc pl-[1.1rem] text-[0.82rem]">
 						{#each lines as line (line)}<li>{line}</li>{/each}
 					</ul>
 				</details>
 			{/if}
 		{/each}
-		<div class="files">
-			{#if spots.length}<button type="button" class="ghost" onclick={keep}>{m.geoLmKeep()}</button
+		<div class="flex flex-wrap gap-[0.45rem]">
+			{#if spots.length}<button type="button" class={ghost} onclick={keep}>{m.geoLmKeep()}</button
 				>{/if}
-			<button type="button" class="ghost" onclick={copy}
+			<button type="button" class={ghost} onclick={copy}
 				><IconCopy aria-hidden="true" />{m.geoAiCopy()}</button
 			>
 		</div>
-		<p class="quiet">{m.geoAiCheck()}</p>
+		<p class="text-muted text-[0.8rem] leading-[1.45]">{m.geoAiCheck()}</p>
 	</div>
 {/if}
 
 <style>
-	.key {
-		display: grid;
-		justify-items: start;
-		gap: 0.6rem;
-		padding: 0.9rem 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		font-size: 0.86rem;
-	}
-	.with {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.45rem;
-	}
-	label {
-		display: grid;
-		gap: 0.25rem;
-		color: var(--muted);
-		font-size: 0.78rem;
-	}
-	.answer {
-		display: grid;
-		gap: 0.6rem;
-		font-size: 0.86rem;
-	}
-	ol {
-		display: grid;
-		gap: 0.5rem;
-	}
-	ol > li {
-		display: grid;
-		justify-items: start;
-		gap: 0.3rem;
-		padding: 0.7rem 0.85rem;
-		border: 1px solid var(--line);
-		border-radius: 0.95rem;
-	}
-	.top {
-		display: flex;
-		width: 100%;
-		justify-content: space-between;
-		gap: 0.6rem;
-	}
-	.bar {
-		width: 100%;
-		height: 4px;
-		overflow: hidden;
-		border-radius: 999px;
-		background: var(--bg-2);
-	}
-	.bar i {
-		display: block;
-		height: 100%;
-		border-radius: 999px;
-		background: var(--accent);
-		animation: fill 500ms ease-out;
-		transform-origin: 0 0;
-	}
-	@keyframes fill {
+	@keyframes -global-geo-fill {
 		from {
 			transform: scaleX(0);
-		}
-	}
-	small {
-		color: var(--muted);
-	}
-	ul {
-		padding-left: 1.1rem;
-		font-size: 0.82rem;
-		list-style: disc;
-	}
-	dt {
-		color: var(--muted);
-		font-size: 0.78rem;
-	}
-	dd + dt {
-		margin-top: 0.4rem;
-	}
-	summary {
-		min-height: 2.5rem;
-		align-content: center;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.files {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.bar i {
-			animation: none;
 		}
 	}
 </style>

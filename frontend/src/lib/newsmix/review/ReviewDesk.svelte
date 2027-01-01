@@ -172,15 +172,28 @@
 
 <svelte:window onkeydown={press} />
 
-<div class="desk" bind:this={desk}>
+<div
+	class={[
+		'grid grid-cols-[minmax(0,1fr)] gap-[0.9rem] scroll-mt-[calc(var(--site-header)+0.75rem)]',
+		(open || done.length > 0) &&
+			'lg:grid-cols-[19rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start'
+	]}
+	bind:this={desk}
+>
 	{#if open}
-		<nav class="waiting" aria-label={m.nmDeskList()}>
-			<p class="count">{m.nmDeskWaiting({ count: cases.length })}</p>
-			<ol bind:this={queue}>
+		<nav class="lg:col-start-1" aria-label={m.nmDeskList()}>
+			<p class="mb-2 text-[0.85rem] font-semibold text-muted">
+				{m.nmDeskWaiting({ count: cases.length })}
+			</p>
+			<ol
+				class="relative -m-[0.3rem] flex gap-2 overflow-x-auto p-[0.3rem] [scrollbar-width:none] scroll-smooth motion-reduce:scroll-auto lg:max-h-[70vh] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:[scrollbar-width:thin]"
+				bind:this={queue}
+			>
 				{#each cases as one (one.key)}
-					<li>
+					<li class="flex-[0_0_min(15rem,78%)] lg:flex-none">
 						<button
 							type="button"
+							class="flex min-h-[3.6rem] w-full items-center gap-[0.7rem] rounded-2xl border border-line bg-card px-[0.7rem] py-2 text-left transition-[border-color,background-color,transform] duration-150 ease-[ease] hover:border-accent active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none aria-[current=true]:border-accent aria-[current=true]:[background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--card)]"
 							aria-current={one.key === open.key ? 'true' : undefined}
 							onclick={() => pick(one)}
 						>
@@ -190,9 +203,9 @@
 								avatarUrl={one.avatar}
 								size="sm"
 							/>
-							<span class="about">
-								<strong>{one.name}</strong>
-								<span>
+							<span class="grid min-w-0 leading-[1.35]">
+								<strong class="truncate text-[0.95rem] font-bold text-strong">{one.name}</strong>
+								<span class="flex flex-wrap items-center gap-x-[0.3rem] text-[0.78rem] text-muted">
 									{#if one.kind === 'creation'}
 										<IconPlus class="size-3.5" aria-hidden="true" />{m.nmKindCreation()}
 									{:else}
@@ -211,16 +224,27 @@
 		</nav>
 	{/if}
 
-	<div class="sheet">
-		<div class="top">
-			<p class={['said', said && !said.ok && 'is-warning']} role="status">
+	<div
+		class="min-w-0 rounded-[1.1rem] border border-line bg-card px-4 pt-[0.6rem] pb-4 md:px-6 md:pt-3 md:pb-5 lg:col-start-2 lg:row-start-1 lg:row-span-2"
+	>
+		<div class="mb-[0.4rem] flex min-h-11 items-center justify-between gap-3">
+			<p class="min-w-0 text-sm font-semibold leading-[1.35] text-ink" role="status">
 				{#if said}
 					{#key said}
-						<span in:fly={{ y: prefersReducedMotion.current ? 0 : 6, duration: 180 }}>
+						<span
+							class="flex items-center gap-[0.4rem] [overflow-wrap:anywhere]"
+							in:fly={{ y: prefersReducedMotion.current ? 0 : 6, duration: 180 }}
+						>
 							{#if said.ok}
-								<IconCheck class="size-4" aria-hidden="true" />
+								<IconCheck
+									class="size-4 shrink-0 text-[color-mix(in_srgb,var(--color-success)_62%,var(--ink))]"
+									aria-hidden="true"
+								/>
 							{:else}
-								<IconCircleAlert class="size-4" aria-hidden="true" />
+								<IconCircleAlert
+									class="size-4 shrink-0 text-[color-mix(in_srgb,var(--color-warning)_70%,var(--ink))]"
+									aria-hidden="true"
+								/>
 							{/if}
 							{said.text}
 						</span>
@@ -228,12 +252,24 @@
 				{/if}
 			</p>
 			{#if open && cases.length > 1}
-				<div class="turn">
-					<button type="button" aria-label={m.nmDeskPrev()} onclick={() => step(-1)}>
+				<div
+					class="ml-auto -mr-2 flex flex-none items-center text-sm font-semibold tabular-nums text-muted"
+				>
+					<button
+						type="button"
+						class="grid size-11 place-items-center rounded-full text-strong transition-[background-color] duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						aria-label={m.nmDeskPrev()}
+						onclick={() => step(-1)}
+					>
 						<IconChevronLeft class="size-5" aria-hidden="true" />
 					</button>
 					<span>{m.nmDeskOf({ at: at + 1, count: cases.length })}</span>
-					<button type="button" aria-label={m.nmDeskNext()} onclick={() => step(1)}>
+					<button
+						type="button"
+						class="grid size-11 place-items-center rounded-full text-strong transition-[background-color] duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						aria-label={m.nmDeskNext()}
+						onclick={() => step(1)}
+					>
 						<IconChevronRight class="size-5" aria-hidden="true" />
 					</button>
 				</div>
@@ -241,9 +277,9 @@
 		</div>
 
 		{#if open}
-			<div class="pile">
+			<div class="grid grid-cols-[minmax(0,1fr)] overflow-x-clip">
 				{#key open.key}
-					<div in:fly={slide(way)} out:fly={slide(-way)}>
+					<div class="col-start-1 row-start-1 min-w-0" in:fly={slide(way)} out:fly={slide(-way)}>
 						<CaseView one={open} />
 					</div>
 				{/key}
@@ -252,28 +288,42 @@
 				<Decision bind:this={decision} one={open} ondecided={decided} ongone={gone} />
 			{/key}
 		{:else}
-			<div class="clear">
-				<IconInbox class="size-9" aria-hidden="true" />
-				<h2 tabindex="-1" data-case>{m.nmDeskClear()}</h2>
+			<div class="grid justify-items-center gap-[0.35rem] px-4 pt-8 pb-10 text-center text-muted">
+				<IconInbox class="size-9 text-accent" aria-hidden="true" />
+				<h2 tabindex="-1" data-case class="text-[1.2rem] font-extrabold text-strong outline-none">
+					{m.nmDeskClear()}
+				</h2>
 				<p>{m.nmDeskClearText()}</p>
-				<a class="mn-pill" href="/newsmix">{m.nmDeskToList()}</a>
+				<a
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-[0.9rem]"
+					href="/newsmix">{m.nmDeskToList()}</a
+				>
 			</div>
 		{/if}
 	</div>
 
 	{#if done.length}
-		<section class="done" aria-labelledby="nm-done">
-			<h2 id="nm-done">{m.nmDeskVisit()}</h2>
-			<ul>
+		<section class="lg:col-start-1" aria-labelledby="nm-done">
+			<h2 id="nm-done" class="text-[0.85rem] font-bold text-muted">{m.nmDeskVisit()}</h2>
+			<ul class="mt-[0.3rem]">
 				{#each done as one (one.key)}
-					<li>
+					<li class="flex min-h-10 items-center gap-2 text-[0.9rem] font-semibold text-ink">
 						{#if one.verdict === 'approved'}
-							<IconCheck class="yes size-4" aria-hidden="true" />
+							<IconCheck
+								class="size-4 shrink-0 text-[color-mix(in_srgb,var(--color-success)_62%,var(--ink))]"
+								aria-hidden="true"
+							/>
 						{:else}
-							<IconX class="no size-4" aria-hidden="true" />
+							<IconX
+								class="size-4 shrink-0 text-[color-mix(in_srgb,var(--color-error)_72%,var(--ink))]"
+								aria-hidden="true"
+							/>
 						{/if}
-						{#if one.href}<a href={one.href}>{one.name}</a>{:else}<span>{one.name}</span>{/if}
-						<small>
+						{#if one.href}<a
+								class="min-w-0 py-[0.6rem] underline underline-offset-[0.2em] [overflow-wrap:anywhere]"
+								href={one.href}>{one.name}</a
+							>{:else}<span class="min-w-0 [overflow-wrap:anywhere]">{one.name}</span>{/if}
+						<small class="ml-auto text-[0.78rem] font-medium text-muted">
 							{one.verdict === 'approved' ? m.nmStatusApproved() : m.nmStatusRejected()}
 						</small>
 					</li>
@@ -282,249 +332,3 @@
 		</section>
 	{/if}
 </div>
-
-<style>
-	.desk {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.9rem;
-		scroll-margin-top: calc(var(--site-header) + 0.75rem);
-	}
-	.count {
-		margin-bottom: 0.5rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	/* On a phone the queue is a strip above the suggestion. */
-	ol {
-		position: relative;
-		display: flex;
-		gap: 0.5rem;
-		overflow-x: auto;
-		margin: -0.3rem;
-		padding: 0.3rem;
-		scrollbar-width: none;
-		scroll-behavior: smooth;
-	}
-	ol li {
-		flex: 0 0 min(15rem, 78%);
-	}
-	ol button {
-		display: flex;
-		width: 100%;
-		min-height: 3.6rem;
-		align-items: center;
-		gap: 0.7rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.5rem 0.7rem;
-		text-align: left;
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			transform 150ms ease;
-	}
-	ol button:hover {
-		border-color: var(--accent);
-	}
-	ol button:active {
-		transform: scale(0.985);
-	}
-	ol button[aria-current] {
-		border-color: var(--accent);
-		background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card);
-	}
-	.about {
-		display: grid;
-		min-width: 0;
-		line-height: 1.35;
-	}
-	.about strong {
-		overflow: hidden;
-		font-size: 0.95rem;
-		font-weight: 700;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.about > span {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		column-gap: 0.3rem;
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	.sheet {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 0.6rem 1rem 1rem;
-	}
-	.top {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		margin-bottom: 0.4rem;
-	}
-	.said {
-		min-width: 0;
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1.35;
-		color: var(--ink);
-	}
-	.said > span {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		overflow-wrap: anywhere;
-	}
-	.said :global(svg) {
-		flex: none;
-		color: color-mix(in srgb, var(--color-success) 62%, var(--ink));
-	}
-	.said.is-warning :global(svg) {
-		color: color-mix(in srgb, var(--color-warning) 70%, var(--ink));
-	}
-	.turn {
-		display: flex;
-		flex: none;
-		align-items: center;
-		margin-left: auto;
-		margin-right: -0.5rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.turn button {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--strong);
-		transition: background-color 150ms ease;
-	}
-	.turn button:hover {
-		background: var(--accent-soft);
-	}
-	ol button:focus-visible,
-	.turn button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	/* The leaving and the arriving suggestion share one place. */
-	.pile {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		overflow-x: clip;
-	}
-	.pile > div {
-		grid-area: 1 / 1;
-		min-width: 0;
-	}
-	.clear {
-		display: grid;
-		justify-items: center;
-		gap: 0.35rem;
-		padding: 2rem 1rem 2.5rem;
-		text-align: center;
-		color: var(--muted);
-	}
-	.clear > :global(svg) {
-		color: var(--accent);
-	}
-	.clear h2 {
-		font-size: 1.2rem;
-		font-weight: 800;
-		color: var(--strong);
-		outline: none;
-	}
-	.clear a {
-		margin-top: 0.9rem;
-	}
-	.done h2 {
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.done ul {
-		margin-top: 0.3rem;
-	}
-	.done li {
-		display: flex;
-		min-height: 2.5rem;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.done li :global(.yes) {
-		flex: none;
-		color: color-mix(in srgb, var(--color-success) 62%, var(--ink));
-	}
-	.done li :global(.no) {
-		flex: none;
-		color: color-mix(in srgb, var(--color-error) 72%, var(--ink));
-	}
-	.done :is(a, li > span) {
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-	.done a {
-		padding-block: 0.6rem;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.done small {
-		margin-left: auto;
-		font-size: 0.78rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	@media (width >= 48rem) {
-		.sheet {
-			padding: 0.75rem 1.5rem 1.25rem;
-		}
-	}
-	@media (width >= 64rem) {
-		.desk:has(> .waiting, > .done) {
-			grid-template-columns: 19rem minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
-			align-items: start;
-		}
-		.sheet {
-			grid-column: 2;
-			grid-row: 1 / span 2;
-		}
-		.waiting,
-		.done {
-			grid-column: 1;
-		}
-		ol {
-			max-height: 70vh;
-			flex-direction: column;
-			overflow: hidden auto;
-			scrollbar-width: thin;
-		}
-		ol li {
-			flex: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		ol {
-			scroll-behavior: auto;
-		}
-		ol button {
-			transition: none;
-		}
-	}
-</style>

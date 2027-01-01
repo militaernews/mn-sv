@@ -55,16 +55,28 @@
 		{ id: 'region' as const, label: m.nmNetRegion() },
 		{ id: 'reliability' as const, label: m.nmReliability() }
 	]);
+
+	const pickClass =
+		'inline-flex min-h-9 items-center gap-[0.4rem] rounded-full border border-line px-3 text-[0.8rem] font-semibold text-ink transition-[border-color,background-color] duration-150 ease-[ease] hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 pointer-coarse:min-h-11 motion-reduce:transition-none';
+	const turnButton =
+		'grid size-11 place-items-center rounded-full text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none';
+	const legendClass = 'text-[0.8rem] font-bold text-muted';
 </script>
 
-<div class="lead" data-lead>
-	<div class="turn">
-		<button type="button" aria-label={m.nmFilterDone()} title={m.nmFilterDone()} onclick={onclose}>
+<div class="flow-root p-[0.7rem_0.5rem_0.4rem]" data-lead>
+	<div class="flex float-right mt-[-0.65rem] mr-[-0.4rem] mb-[-0.35rem] ml-[0.25rem]">
+		<button
+			type="button"
+			class={turnButton}
+			aria-label={m.nmFilterDone()}
+			title={m.nmFilterDone()}
+			onclick={onclose}
+		>
 			<IconX class="size-5" aria-hidden="true" />
 		</button>
 	</div>
-	<h2>{m.nmFilterTitle()}</h2>
-	<p aria-live="polite">
+	<h2 class="text-[1.05rem] leading-[1.25] font-extrabold text-strong">{m.nmFilterTitle()}</h2>
+	<p class="mt-[0.2rem] text-sm leading-[1.4] text-ink" aria-live="polite">
 		{m.nmFilterShowing({ shown: n(net.shown.length), total: n(net.nodes.length) })} ·
 		{m.nmNetLinksShown({ count: n(net.links.length) })}
 	</p>
@@ -73,25 +85,29 @@
 {#each kinds as kind (kind.key)}
 	{#if kind.list.length > 1 || net.filters[kind.key].length}
 		{const all = $derived(opened[kind.key] || kind.list.length <= FEW + 2)}
-		<fieldset>
-			<legend>{kind.title}</legend>
-			<div class="picks">
+		<fieldset class="px-2 pt-[0.6rem] pb-[0.2rem]">
+			<legend class={legendClass}>{kind.title}</legend>
+			<div class="flex flex-wrap gap-[0.35rem] pt-[0.4rem]">
 				{#each kind.list as facet, i (facet.value)}
 					{const on = $derived(net.filters[kind.key].includes(facet.value))}
 					{#if all || i < FEW || on}
 						<button
 							type="button"
-							class="pick"
+							class={pickClass}
 							aria-pressed={on}
 							onclick={() => (net.filters[kind.key] = toggle(net.filters[kind.key], facet.value))}
 						>
 							{kind.label(facet.value)}
-							<span>{n(facet.count)}</span>
+							<span class="tabular-nums opacity-70">{n(facet.count)}</span>
 						</button>
 					{/if}
 				{/each}
 				{#if !all}
-					<button type="button" class="pick rest" onclick={() => (opened[kind.key] = true)}>
+					<button
+						type="button"
+						class="{pickClass} border-dashed text-accent"
+						onclick={() => (opened[kind.key] = true)}
+					>
 						{m.nmNetMore({ count: n(kind.list.length - FEW) })}
 					</button>
 				{/if}
@@ -100,30 +116,30 @@
 	{/if}
 {/each}
 
-<fieldset>
-	<legend>{m.nmReliability()}</legend>
-	<div class="picks">
+<fieldset class="px-2 pt-[0.6rem] pb-[0.2rem]">
+	<legend class={legendClass}>{m.nmReliability()}</legend>
+	<div class="flex flex-wrap gap-[0.35rem] pt-[0.4rem]">
 		{#each RELIABILITY_SCORES as value (value)}
 			<button
 				type="button"
-				class="pick"
+				class={pickClass}
 				aria-pressed={net.filters.minReliability === value}
 				aria-label="{m.nmReliability()} ≥ {value}"
 				onclick={() =>
 					(net.filters.minReliability = net.filters.minReliability === value ? 0 : value)}
 			>
-				<i style:--c={scoreColor(value)} aria-hidden="true"></i>≥ {value}
+				<i class="size-[0.6rem] rounded-full bg-[var(--c)]" style:--c={scoreColor(value)}></i>≥ {value}
 			</button>
 		{/each}
 	</div>
 </fieldset>
-<fieldset>
-	<legend>{m.nmSubscribers()}</legend>
-	<div class="picks">
+<fieldset class="px-2 pt-[0.6rem] pb-[0.2rem]">
+	<legend class={legendClass}>{m.nmSubscribers()}</legend>
+	<div class="flex flex-wrap gap-[0.35rem] pt-[0.4rem]">
 		{#each SUBSCRIBER_STEPS as value (value)}
 			<button
 				type="button"
-				class="pick"
+				class={pickClass}
 				aria-pressed={net.filters.minSubscribers === value}
 				onclick={() => (net.filters.minSubscribers = value)}
 			>
@@ -132,18 +148,18 @@
 		{/each}
 	</div>
 </fieldset>
-<fieldset>
-	<legend>{m.nmFilterMore()}</legend>
-	<div class="picks">
+<fieldset class="px-2 pt-[0.6rem] pb-[0.2rem]">
+	<legend class={legendClass}>{m.nmFilterMore()}</legend>
+	<div class="flex flex-wrap gap-[0.35rem] pt-[0.4rem]">
 		<button
 			type="button"
-			class="pick"
+			class={pickClass}
 			aria-pressed={net.filters.inFeeds}
 			onclick={() => (net.filters.inFeeds = !net.filters.inFeeds)}>{m.nmFilterInFeeds()}</button
 		>
 		<button
 			type="button"
-			class="pick"
+			class={pickClass}
 			aria-pressed={net.filters.official}
 			onclick={() => (net.filters.official = !net.filters.official)}>{m.nmFilterOfficial()}</button
 		>
@@ -151,10 +167,10 @@
 </fieldset>
 
 {#if net.steps.length > 1}
-	<div class="field">
-		<label for="{uid}-least">
+	<div class="px-2 pt-[0.6rem] pb-[0.2rem]">
+		<label class="flex justify-between text-[0.8rem] font-bold text-muted" for="{uid}-least">
 			{m.nmNetMinWeight()}
-			<strong>≥ {n(net.least)}</strong>
+			<strong class="tabular-nums text-strong">≥ {n(net.least)}</strong>
 		</label>
 		<Slider
 			id="{uid}-least"
@@ -165,9 +181,11 @@
 	</div>
 {/if}
 
-<h3>{m.nmNetLook()}</h3>
-<div class="field">
-	<span>{m.nmNetSize()}</span>
+<h3 class="mt-[0.9rem] border-t border-line px-2 pt-[0.9rem] text-[0.95rem] font-[750] text-strong">
+	{m.nmNetLook()}
+</h3>
+<div class="px-2 pt-[0.6rem] pb-[0.2rem]">
+	<span class={legendClass}>{m.nmNetSize()}</span>
 	<FilterChips
 		small
 		label={m.nmNetSize()}
@@ -175,89 +193,7 @@
 		bind:value={() => net.size, (value) => (net.sizeChoice = value)}
 	/>
 </div>
-<div class="field">
-	<span>{m.nmNetColor()}</span>
+<div class="px-2 pt-[0.6rem] pb-[0.2rem]">
+	<span class={legendClass}>{m.nmNetColor()}</span>
 	<FilterChips small label={m.nmNetColor()} options={colors} bind:value={net.color} />
 </div>
-
-<style>
-	fieldset,
-	.field {
-		padding: 0.6rem 0.5rem 0.2rem;
-	}
-	legend,
-	.field > span,
-	.field label {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.field label {
-		display: flex;
-		justify-content: space-between;
-	}
-	.field strong {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.picks {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		padding-top: 0.4rem;
-	}
-	.pick {
-		display: inline-flex;
-		min-height: 2.25rem;
-		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.75rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--ink);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	@media (pointer: coarse) {
-		.pick {
-			min-height: 2.75rem;
-		}
-	}
-	.pick:hover {
-		border-color: var(--accent);
-	}
-	.pick[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.pick span {
-		font-variant-numeric: tabular-nums;
-		opacity: 0.7;
-	}
-	.pick i {
-		width: 0.6rem;
-		height: 0.6rem;
-		border-radius: 999px;
-		background: var(--c);
-	}
-	.rest {
-		border-style: dashed;
-		color: var(--accent);
-	}
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	h3 {
-		margin-top: 0.9rem;
-		border-top: 1px solid var(--line);
-		padding: 0.9rem 0.5rem 0;
-		font-size: 0.95rem;
-		font-weight: 750;
-		color: var(--strong);
-	}
-</style>

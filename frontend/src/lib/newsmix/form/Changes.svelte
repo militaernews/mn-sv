@@ -15,21 +15,26 @@
 	const duration = $derived(prefersReducedMotion.current ? 0 : 180);
 </script>
 
-<h2>{m.nmFormChanges()}</h2>
+<h2 class="text-[1.05rem] font-extrabold leading-[1.3] text-strong">{m.nmFormChanges()}</h2>
 {#if list.length}
-	<ul>
+	<ul class="mt-[0.4rem]">
 		{#each list as change (change.key)}
-			<li animate:flip={{ duration }} in:fade={{ duration }}>
-				<div>
-					<strong>{change.label}</strong>
-					<p>
-						<del>{change.from || m.nmNotSet()}</del>
+			<li
+				class="flex items-center gap-2 border-t border-line py-[0.35rem] first:border-t-0"
+				animate:flip={{ duration }}
+				in:fade={{ duration }}
+			>
+				<div class="min-w-0 flex-1">
+					<strong class="text-[0.8rem] font-semibold text-muted">{change.label}</strong>
+					<p class="line-clamp-3 text-[0.9rem] leading-[1.4] wrap-anywhere text-ink">
+						<del class="text-muted">{change.from || m.nmNotSet()}</del>
 						<span aria-hidden="true">→</span>
-						<ins>{change.to || m.nmNotSet()}</ins>
+						<ins class="font-semibold no-underline">{change.to || m.nmNotSet()}</ins>
 					</p>
 				</div>
 				<button
 					type="button"
+					class="grid size-11 flex-none place-items-center rounded-full text-strong hover:bg-accent-soft"
 					aria-label={m.nmFormUndo({ field: change.label })}
 					title={m.nmFormUndo({ field: change.label })}
 					onclick={() => onundo(change.key)}
@@ -40,71 +45,12 @@
 		{/each}
 	</ul>
 	{#if list.length > 1}
-		<button type="button" class="mn-pill is-small" onclick={onundoall}>{m.nmFormUndoAll()}</button>
+		<button
+			type="button"
+			class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-[0.4rem] px-3.5"
+			onclick={onundoall}>{m.nmFormUndoAll()}</button
+		>
 	{/if}
 {:else}
-	<p class="none">{m.nmNoChanges()}</p>
+	<p class="mt-[0.3rem] text-sm text-muted">{m.nmNoChanges()}</p>
 {/if}
-
-<style>
-	ul {
-		margin-top: 0.4rem;
-	}
-	li {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		border-top: 1px solid var(--line);
-		padding-block: 0.35rem;
-	}
-	li:first-child {
-		border-top: 0;
-	}
-	div {
-		min-width: 0;
-		flex: 1;
-	}
-	strong {
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	li p {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		font-size: 0.9rem;
-		line-height: 1.4;
-		overflow-wrap: anywhere;
-		color: var(--ink);
-	}
-	del {
-		color: var(--muted);
-	}
-	ins {
-		font-weight: 600;
-		text-decoration: none;
-	}
-	li > button {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--strong);
-	}
-	li > button:hover {
-		background: var(--accent-soft);
-	}
-	ul + button {
-		margin-top: 0.4rem;
-	}
-	.none {
-		margin-top: 0.3rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-</style>

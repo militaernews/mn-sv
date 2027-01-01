@@ -16,7 +16,7 @@
 	);
 </script>
 
-<svg viewBox="0 0 {width} {height}" aria-hidden="true">
+<svg viewBox="0 0 {width} {height}" aria-hidden="true" class="block h-auto w-full">
 	{#each scene.marks as mark (`${mark.kind} ${mark.id}`)}
 		{#if mark.kind === 'line'}
 			<path
@@ -39,11 +39,3 @@
 		{/if}
 	{/each}
 </svg>
-
-<style>
-	svg {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-</style>

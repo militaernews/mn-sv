@@ -49,105 +49,44 @@
 	);
 </script>
 
-<ul>
+<ul class="grid gap-[0.6rem]">
 	{#each rows as row (row.id)}
-		<li>
-			<span class="city">
+		<li
+			class="grid grid-cols-[5.4rem_minmax(0,1fr)_3rem] items-center gap-[0.6rem] min-[40rem]:grid-cols-[6.25rem_minmax(0,1fr)_3.1rem] min-[40rem]:gap-3"
+		>
+			<span class="min-w-0 text-[0.9rem] leading-[1.2] font-bold text-strong">
 				{names[row.id]()}
-				<small>{row.zone}</small>
+				<small class="block text-xs font-semibold text-muted">{row.zone}</small>
 			</span>
-			<span class="bar" aria-hidden="true">
+			<span
+				class="relative h-[1.1rem] rounded-full bg-[var(--night)] [--sun:#ffd166] [--night:color-mix(in_srgb,var(--strong)_22%,var(--bg-2))]"
+				aria-hidden="true"
+			>
 				{#each row.spans as span (span.from)}
 					<span
-						class={span.light}
+						class={[
+							'absolute inset-y-0 first:rounded-s-full',
+							span.light === 'day'
+								? 'bg-[var(--sun)]'
+								: span.light === 'dusk'
+									? 'bg-[color-mix(in_srgb,var(--sun)_45%,var(--night))]'
+									: 'bg-[var(--night)]'
+						]}
 						style:left="{span.from * 100}%"
 						style:width="{(span.to - span.from) * 100}%"
 					></span>
 				{/each}
-				<span class="needle" style:left="{row.share * 100}%"></span>
+				<span
+					class="absolute [inset-block:-0.3rem] ml-[-1.5px] w-[3px] rounded-full bg-strong shadow-[0_0_0_2px_var(--card)] transition-[left] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+					style:left="{row.share * 100}%"
+				></span>
 			</span>
-			<span class="clock">
-				<strong>{row.clock}</strong>
-				<small>{row.weekday}<span class="sr-only">, {lights[row.light]()}</span></small>
+			<span class="text-right leading-[1.2] tabular-nums">
+				<strong class="text-base text-strong">{row.clock}</strong>
+				<small class="block text-xs font-semibold text-muted"
+					>{row.weekday}<span class="sr-only">, {lights[row.light]()}</span></small
+				>
 			</span>
 		</li>
 	{/each}
 </ul>
-
-<style>
-	ul {
-		display: grid;
-		gap: 0.6rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: 5.4rem minmax(0, 1fr) 3rem;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	@media (min-width: 40rem) {
-		li {
-			grid-template-columns: 6.25rem minmax(0, 1fr) 3.1rem;
-			gap: 0.75rem;
-		}
-	}
-	.city {
-		min-width: 0;
-		font-size: 0.9rem;
-		font-weight: 700;
-		line-height: 1.2;
-		color: var(--strong);
-	}
-	small {
-		display: block;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.clock {
-		text-align: right;
-		line-height: 1.2;
-		font-variant-numeric: tabular-nums;
-	}
-	strong {
-		font-size: 1rem;
-		color: var(--strong);
-	}
-	.bar {
-		--sun: #ffd166;
-		--night: color-mix(in srgb, var(--strong) 22%, var(--bg-2));
-		position: relative;
-		height: 1.1rem;
-		border-radius: 999px;
-		background: var(--night);
-	}
-	.bar > span {
-		position: absolute;
-		inset-block: 0;
-	}
-	/* The sun is yellow in both themes, so it does not follow the text colours. */
-	.day {
-		background: var(--sun);
-	}
-	.dusk {
-		background: color-mix(in srgb, var(--sun) 45%, var(--night));
-	}
-	.bar > :first-child {
-		border-start-start-radius: 999px;
-		border-end-start-radius: 999px;
-	}
-	.bar > .needle {
-		inset-block: -0.3rem;
-		width: 3px;
-		margin-left: -1.5px;
-		border-radius: 999px;
-		background: var(--strong);
-		box-shadow: 0 0 0 2px var(--card);
-		transition: left 500ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.bar > .needle {
-			transition: none;
-		}
-	}
-</style>

@@ -152,7 +152,7 @@
 <p class="quiet">
 	{stage.item?.kind === 'point' && !shade ? m.geoSunAtPoint() : m.geoSunAtMiddle()}
 </p>
-<div class="when">
+<div class="when grid grid-cols-2 gap-[0.45rem]">
 	<input
 		type="date"
 		class="input input-sm"
@@ -163,9 +163,10 @@
 		{#each zones as id (id)}<option value={id}>{zoneName(id)}</option>{/each}
 	</select>
 </div>
-<div class="time">
+<div class="time grid grid-cols-[2.75rem_1fr_3.1rem] items-center gap-2">
 	<button
 		type="button"
+		class="grid h-11 place-items-center rounded-full bg-accent-soft text-strong focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
 		aria-label={playing ? m.geoSunPause() : m.geoSunPlay()}
 		title={playing ? m.geoSunPause() : m.geoSunPlay()}
 		onclick={() => (playing = !playing)}
@@ -174,6 +175,7 @@
 	</button>
 	<input
 		type="range"
+		class="h-11 w-full cursor-pointer appearance-none [background:none] focus-visible:rounded-[999px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-0 [&::-webkit-slider-runnable-track]:h-[0.8rem] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:[background:var(--track)] [&::-moz-range-track]:h-[0.8rem] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:[background:var(--track)] [&::-webkit-slider-thumb]:mt-[-0.325rem] [&::-webkit-slider-thumb]:h-[1.45rem] [&::-webkit-slider-thumb]:w-[1.45rem] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#ff8a1f] [&::-webkit-slider-thumb]:shadow-[0_1px_5px_rgb(3_12_26/0.5)] [&::-moz-range-thumb]:h-[1.1rem] [&::-moz-range-thumb]:w-[1.1rem] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#ff8a1f] [&::-moz-range-thumb]:shadow-[0_1px_5px_rgb(3_12_26/0.5)]"
 		min="0"
 		max="1435"
 		step="5"
@@ -186,12 +188,14 @@
 			minutes = event.currentTarget.valueAsNumber;
 		}}
 	/>
-	<output>{clockText(Math.floor(minutes))}</output>
+	<output class="text-right text-[1.02rem] font-bold tabular-nums"
+		>{clockText(Math.floor(minutes))}</output
+	>
 </div>
-<dl>
-	<div>
-		<dt>{m.geoSunUp()}</dt>
-		<dd>
+<dl class="grid text-[0.84rem]">
+	<div class="flex min-h-[2.35rem] items-center justify-between gap-[0.6rem]">
+		<dt class="flex items-center gap-[0.35rem] text-muted">{m.geoSunUp()}</dt>
+		<dd class="flex items-center gap-[0.35rem] font-bold tabular-nums">
 			{edges.always === 'up'
 				? m.geoSunAlways()
 				: edges.always === 'down'
@@ -199,29 +203,29 @@
 					: `${edges.rise === null ? '-' : clock(edges.rise)} – ${edges.set === null ? '-' : clock(edges.set)}`}
 		</dd>
 	</div>
-	<div>
-		<dt>{m.geoSunWhere()}</dt>
-		<dd>
+	<div class="flex min-h-[2.35rem] items-center justify-between gap-[0.6rem] border-t border-line">
+		<dt class="flex items-center gap-[0.35rem] text-muted">{m.geoSunWhere()}</dt>
+		<dd class="flex items-center gap-[0.35rem] font-bold tabular-nums">
 			{#if sun.elevation > 0}
 				<IconArrow aria-hidden="true" style="transform: rotate({sun.azimuth}deg)" />
 				{degrees(sun.azimuth)}, {m.geoSunHigh({ degrees: degrees(sun.elevation) })}
 			{:else}{m.geoSunDown()}{/if}
 		</dd>
 	</div>
-	<div>
-		<dt>
+	<div class="flex min-h-[2.35rem] items-center justify-between gap-[0.6rem] border-t border-line">
+		<dt class="flex items-center gap-[0.35rem] text-muted">
 			<label for="geo-height">{m.geoSunObject()}</label>
 			<input
 				id="geo-height"
 				type="number"
-				class="input input-xs"
+				class="input input-xs w-16"
 				min="0.1"
 				max="1000"
 				step="any"
 				bind:value={height}
 			/> m
 		</dt>
-		<dd>
+		<dd class="flex items-center gap-[0.35rem] font-bold tabular-nums">
 			{#if shadow !== null && height}
 				<IconArrow
 					aria-hidden="true"
@@ -233,13 +237,14 @@
 	</div>
 </dl>
 
-<div class="shade">
+<div class="shade grid gap-[0.45rem] text-[0.84rem]">
 	{#if measured && times}
-		<p>
+		<p class="flex items-center gap-2">
 			<strong>{m.geoShade()}</strong>
 			{degrees(measured.direction)}, {formatDistance(measured.length, localeState.value)}
 			<button
 				type="button"
+				class="ml-auto grid size-10 place-items-center"
 				aria-label={m.geoShadeRemove()}
 				title={m.geoShadeRemove()}
 				onclick={() => (shade = null)}
@@ -248,19 +253,24 @@
 			</button>
 		</p>
 		{#each [[m.geoShadeByDirection(), times.direction], [m.geoShadeByLength(), times.length]] as const as [label, moments] (label)}
-			<div class="fit">
-				<span>{label}</span>
+			<div class="fit flex flex-wrap items-center gap-x-2 gap-y-[0.35rem]">
+				<span class="w-full text-[0.78rem] text-muted">{label}</span>
 				{#each moments as moment (moment)}
-					<button type="button" class="ghost" onclick={() => goTo(moment)}>{clock(moment)}</button>
+					<button type="button" class="ghost tabular-nums" onclick={() => goTo(moment)}
+						>{clock(moment)}</button
+					>
 				{:else}<em>{m.geoShadeNone()}</em>{/each}
 			</div>
 		{/each}
 		{#if days.length}
-			<div class="fit">
-				<span>{m.geoShadeBoth({ year: String(year) })}</span>
+			<div class="fit flex flex-wrap items-center gap-x-2 gap-y-[0.35rem]">
+				<span class="w-full text-[0.78rem] text-muted"
+					>{m.geoShadeBoth({ year: String(year) })}</span
+				>
 				{#each days as { time: moment, error } (moment)}
-					<button type="button" class="ghost" onclick={() => goTo(moment)}>
-						{dayName(moment)}, {clock(moment)} <small>±{error.toFixed(1)}°</small>
+					<button type="button" class="ghost tabular-nums" onclick={() => goTo(moment)}>
+						{dayName(moment)}, {clock(moment)}
+						<small class="font-normal text-muted">±{error.toFixed(1)}°</small>
 					</button>
 				{/each}
 			</div>
@@ -275,139 +285,3 @@
 		<p class="quiet">{m.geoShadeHint()}</p>
 	{/if}
 </div>
-
-<style>
-	.when {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.45rem;
-	}
-	.time {
-		display: grid;
-		grid-template-columns: 2.75rem 1fr 3.1rem;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.time button {
-		display: grid;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	.time button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	output {
-		font-size: 1.02rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		text-align: right;
-	}
-	[type='range'] {
-		width: 100%;
-		height: 2.75rem;
-		background: none;
-		appearance: none;
-		cursor: pointer;
-	}
-	[type='range']::-webkit-slider-runnable-track {
-		height: 0.8rem;
-		border-radius: 999px;
-		background: var(--track);
-	}
-	[type='range']::-moz-range-track {
-		height: 0.8rem;
-		border-radius: 999px;
-		background: var(--track);
-	}
-	[type='range']::-webkit-slider-thumb {
-		width: 1.45rem;
-		height: 1.45rem;
-		margin-top: -0.325rem;
-		border: 3px solid #ffffff;
-		border-radius: 999px;
-		background: #ff8a1f;
-		box-shadow: 0 1px 5px rgb(3 12 26 / 0.5);
-		appearance: none;
-	}
-	[type='range']::-moz-range-thumb {
-		width: 1.1rem;
-		height: 1.1rem;
-		border: 3px solid #ffffff;
-		border-radius: 999px;
-		background: #ff8a1f;
-		box-shadow: 0 1px 5px rgb(3 12 26 / 0.5);
-	}
-	[type='range']:focus-visible {
-		border-radius: 999px;
-		outline: 2px solid var(--accent);
-	}
-	dl {
-		display: grid;
-		font-size: 0.84rem;
-	}
-	dl div {
-		display: flex;
-		min-height: 2.35rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-	}
-	dl div + div {
-		border-top: 1px solid var(--line);
-	}
-	dt {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		color: var(--muted);
-	}
-	dt input {
-		width: 4rem;
-	}
-	dd {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-	}
-	.shade {
-		display: grid;
-		gap: 0.45rem;
-		font-size: 0.84rem;
-	}
-	.shade > p:first-child {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.shade p button {
-		display: grid;
-		width: 2.5rem;
-		height: 2.5rem;
-		margin-left: auto;
-		place-items: center;
-	}
-	.fit {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem 0.5rem;
-	}
-	.fit > span {
-		width: 100%;
-		color: var(--muted);
-		font-size: 0.78rem;
-	}
-	.fit .ghost {
-		font-variant-numeric: tabular-nums;
-	}
-	.fit small {
-		color: var(--muted);
-		font-weight: 400;
-	}
-</style>

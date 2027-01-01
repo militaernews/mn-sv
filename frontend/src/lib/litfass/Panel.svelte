@@ -12,57 +12,26 @@
 	}: { id: string; icon: NavIcon; title: string; text: string; children: Snippet } = $props();
 </script>
 
-<section aria-labelledby="{id}-title">
-	<header>
-		<span aria-hidden="true"><Icon class="size-4" /></span>
+<section
+	aria-labelledby="{id}-title"
+	class="grid gap-5 rounded-[1.25rem] border border-line bg-card p-5 max-[30rem]:p-4"
+>
+	<header class="flex items-start gap-3">
+		<span
+			aria-hidden="true"
+			class="grid size-9 flex-none place-items-center rounded-full bg-accent-soft text-accent"
+			><Icon class="size-4" /></span
+		>
 		<div>
-			<h2 id="{id}-title" tabindex="-1">{title}</h2>
-			<p>{text}</p>
+			<h2
+				id="{id}-title"
+				tabindex="-1"
+				class="scroll-mt-[calc(var(--site-header)_+_1.75rem)] text-[1.05rem] leading-tight font-extrabold text-strong outline-none"
+			>
+				{title}
+			</h2>
+			<p class="mt-[0.15rem] text-[0.8rem] text-muted">{text}</p>
 		</div>
 	</header>
 	{@render children()}
 </section>
-
-<style>
-	section {
-		display: grid;
-		gap: 1.25rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.25rem;
-	}
-	header {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.75rem;
-	}
-	header span {
-		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	h2 {
-		font-size: 1.05rem;
-		line-height: 1.25;
-		font-weight: 800;
-		color: var(--strong);
-		outline: none;
-		scroll-margin-top: calc(var(--site-header) + 1.75rem);
-	}
-	p {
-		margin-top: 0.15rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	@media (max-width: 30rem) {
-		section {
-			padding: 1rem;
-		}
-	}
-</style>

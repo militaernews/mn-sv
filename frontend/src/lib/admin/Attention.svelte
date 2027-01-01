@@ -116,132 +116,78 @@
 	}
 </script>
 
-<section class="attention" aria-labelledby="attention" data-tone={findings[0]?.severity ?? 'ok'}>
-	<header>
+<section
+	class="overflow-hidden rounded-card border border-[color-mix(in_oklab,var(--tone)_45%,var(--line))] bg-card"
+	aria-labelledby="attention"
+	data-tone={findings[0]?.severity ?? 'ok'}
+>
+	<header
+		class="flex flex-wrap items-center gap-x-3 gap-y-2 bg-[color-mix(in_oklab,var(--tone)_9%,var(--card))] px-5 py-3.5 max-[26rem]:px-4"
+	>
 		{#if findings.length}
-			<h2 id="attention">{m.adminAttention()}</h2>
+			<h2 id="attention" class="text-base font-extrabold text-strong">{m.adminAttention()}</h2>
 			<ul class="flex flex-wrap gap-1.5">
 				{#each LEVELS as [severity, text] (severity)}
 					{const count = $derived(findings.filter((item) => item.severity === severity).length)}
 					{#if count}
-						<li class="admin-pill" data-tone={severity}>{text({ count: number(count) })}</li>
+						<li
+							class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+							data-tone={severity}
+						>
+							{text({ count: number(count) })}
+						</li>
 					{/if}
 				{/each}
 			</ul>
 		{:else}
 			<IconCircleCheck class="size-7 shrink-0 text-[var(--tone)]" aria-hidden="true" />
 			<div>
-				<h2 id="attention">{m.adminAttentionClear()}</h2>
-				<p class="mt-0.5 text-sm text-[var(--muted)]">{m.adminAttentionClearText()}</p>
+				<h2 id="attention" class="text-base font-extrabold text-strong">
+					{m.adminAttentionClear()}
+				</h2>
+				<p class="mt-0.5 text-sm text-muted">{m.adminAttentionClearText()}</p>
 			</div>
 		{/if}
 	</header>
 	{#if findings.length}
-		<ul class="findings">
+		<ul>
 			{#each shown as finding, index (index)}
 				{const Icon = $derived(ICONS[finding.severity])}
 				{const [title, text] = $derived(words(finding))}
-				<li>
-					<a href={finding.href} data-tone={finding.severity}>
+				<li class="border-t border-line">
+					<a
+						class="group flex gap-3 px-5 py-3 transition-colors duration-150 ease-[ease] hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent max-[26rem]:px-4 motion-reduce:transition-none"
+						href={finding.href}
+						data-tone={finding.severity}
+					>
 						<Icon class="mt-0.5 size-5 shrink-0 text-[var(--tone)]" aria-hidden="true" />
 						<span class="min-w-0 grow">
-							<strong>{title}</strong>
-							{#if text}<span class="text">{text}</span>{/if}
+							<strong
+								class="block text-[0.925rem] leading-[1.35] [overflow-wrap:anywhere] text-strong"
+								>{title}</strong
+							>
+							{#if text}<span
+									class="mt-[0.1rem] block text-[0.85rem] leading-[1.45] text-pretty [overflow-wrap:anywhere] text-muted"
+									>{text}</span
+								>{/if}
 						</span>
-						<IconChevronRight class="go size-4 shrink-0 self-center" aria-hidden="true" />
+						<IconChevronRight
+							class="size-4 shrink-0 self-center text-muted transition-transform duration-150 ease-[ease] group-hover:translate-x-[3px] group-hover:text-accent motion-reduce:transition-none"
+							aria-hidden="true"
+						/>
 					</a>
 				</li>
 			{/each}
 		</ul>
 		{#if findings.length > SHOW}
-			<button type="button" class="more" onclick={() => (all = !all)} aria-expanded={all}>
+			<button
+				type="button"
+				class="w-full min-h-11 border-t border-line text-[0.85rem] font-bold text-accent hover:bg-accent-soft"
+				onclick={() => (all = !all)}
+				aria-expanded={all}
+			>
 				{all ? m.showLess() : m.intelShowAll({ count: findings.length })}
 			</button>
 		{/if}
 	{/if}
 </section>
-
-<style>
-	.attention {
-		overflow: hidden;
-		border: 1px solid color-mix(in oklab, var(--tone) 45%, var(--line));
-		border-radius: 1.125rem;
-		background: var(--card);
-	}
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 0.75rem;
-		background: color-mix(in oklab, var(--tone) 9%, var(--card));
-		padding: 0.875rem 1.25rem;
-	}
-	h2 {
-		font-size: 1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.findings > li {
-		border-top: 1px solid var(--line);
-	}
-	a {
-		display: flex;
-		gap: 0.75rem;
-		padding: 0.75rem 1.25rem;
-		transition: background-color 150ms ease;
-	}
-	a:hover {
-		background: var(--accent-soft);
-	}
-	a:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -3px;
-	}
-	strong {
-		display: block;
-		font-size: 0.925rem;
-		line-height: 1.35;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.text {
-		display: block;
-		margin-top: 0.1rem;
-		font-size: 0.85rem;
-		line-height: 1.45;
-		text-wrap: pretty;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-	}
-	a :global(.go) {
-		color: var(--muted);
-		transition: transform 150ms ease;
-	}
-	a:hover :global(.go) {
-		transform: translateX(3px);
-		color: var(--accent);
-	}
-	.more {
-		width: 100%;
-		min-height: 2.75rem;
-		border-top: 1px solid var(--line);
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.more:hover {
-		background: var(--accent-soft);
-	}
-	@media (max-width: 26rem) {
-		header,
-		a {
-			padding-inline: 1rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		a,
-		a :global(.go) {
-			transition: none;
-		}
-	}
-</style>

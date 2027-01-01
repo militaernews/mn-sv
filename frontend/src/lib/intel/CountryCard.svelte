@@ -39,14 +39,18 @@
 	);
 </script>
 
-<article class="country" aria-label={name}>
-	<header>
-		<span class="flag" aria-hidden="true">{regionFlag(code) ?? ''}</span>
-		<h3>{name}</h3>
+<article class="grid content-start gap-[0.9rem] px-4 pt-[0.9rem] pb-[1.1rem]" aria-label={name}>
+	<header class="flex items-center">
+		<span class="text-[1.9rem] leading-none" aria-hidden="true">{regionFlag(code) ?? ''}</span>
+		<h3
+			class="mr-1 ml-[0.7rem] min-w-0 flex-1 [font-family:var(--font-display)] text-xl leading-[1.2] font-extrabold [overflow-wrap:anywhere] text-strong"
+		>
+			{name}
+		</h3>
 		<FollowButton {code} {name} at={headline?.at} bare />
 		<button
 			type="button"
-			class="close"
+			class="grid size-11 flex-none -mr-[0.6rem] place-items-center rounded-full text-muted hover:bg-page-2 hover:text-strong"
 			aria-label={m.uiClose()}
 			title={m.uiClose()}
 			onclick={onclose}
@@ -56,9 +60,9 @@
 	</header>
 
 	{#if row}
-		<p class="coverage">
+		<p class="flex items-center gap-3 text-sm leading-[1.4] text-ink">
 			<Weeks weeks={row.weeks} />
-			<span>
+			<span class="flex flex-wrap gap-x-[0.6rem] gap-y-[0.1rem]">
 				{m.intelSourcesPosting({
 					active: full(row.active, locale),
 					sources: full(row.sources, locale)
@@ -67,152 +71,46 @@
 			</span>
 		</p>
 		{#if headline}
-			<figure>
-				<blockquote>{headline.text}</blockquote>
-				<figcaption>{headline.channel} · {ago(headline.at * 1000, now, locale)}</figcaption>
+			<figure class="border-l-[3px] border-accent pl-3">
+				<blockquote class="line-clamp-4 text-[0.9rem] leading-[1.4] text-strong">
+					{headline.text}
+				</blockquote>
+				<figcaption class="mt-1 text-[0.78rem] text-muted">
+					{headline.channel} · {ago(headline.at * 1000, now, locale)}
+				</figcaption>
 			</figure>
 		{/if}
 	{:else}
-		<p class="none">{m.intelNoFigures()}</p>
+		<p class="text-sm text-muted">{m.intelNoFigures()}</p>
 	{/if}
 
 	{#if figures.length}
-		<ul>
+		<ul class="-mx-[0.6rem]">
 			{#each figures as { id, value, place, of } (id)}
 				<li>
 					<button
 						type="button"
+						class="grid min-h-10 w-full grid-cols-[minmax(0,1fr)_auto_4.6rem] items-baseline gap-[0.6rem] rounded-[0.6rem] px-[0.6rem] py-2 text-left text-[0.85rem] text-ink transition-colors duration-150 ease-[ease] hover:bg-page-2 aria-pressed:bg-accent-soft motion-reduce:transition-none"
 						aria-pressed={measure === id}
 						title={m.intelShowOnMap()}
 						onclick={() => (measure = id)}
 					>
 						<span>{MEASURE_NAME[id]()}</span>
-						<strong>{write(id, value, locale)}</strong>
-						<small>{m.intelPlace({ place: place ?? 0, count: of })}</small>
+						<strong class="tabular-nums text-strong">{write(id, value, locale)}</strong>
+						<small class="text-right text-xs tabular-nums text-muted"
+							>{m.intelPlace({ place: place ?? 0, count: of })}</small
+						>
 					</button>
 				</li>
 			{/each}
 		</ul>
 	{/if}
 
-	<a class="mn-button is-main" href="/intel/{code}">
+	<a
+		class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+		href="/intel/{code}"
+	>
 		{m.intelOpenCountry()}
 		<IconArrowRight class="size-4" aria-hidden="true" />
 	</a>
 </article>
-
-<style>
-	.country {
-		display: grid;
-		align-content: start;
-		gap: 0.9rem;
-		padding: 0.9rem 1rem 1.1rem;
-	}
-	header {
-		display: flex;
-		align-items: center;
-	}
-	.flag {
-		font-size: 1.9rem;
-		line-height: 1;
-	}
-	h3 {
-		min-width: 0;
-		flex: 1;
-		margin-inline: 0.7rem 0.25rem;
-		font-family: var(--font-display);
-		font-size: 1.25rem;
-		font-weight: 800;
-		line-height: 1.2;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.close {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		margin-right: -0.6rem;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	.close:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.coverage {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		font-size: 0.875rem;
-		line-height: 1.4;
-		color: var(--ink);
-	}
-	.coverage > span:last-child {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.1rem 0.6rem;
-	}
-	.none {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	figure {
-		border-left: 3px solid var(--accent);
-		padding-left: 0.75rem;
-	}
-	blockquote {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 4;
-		line-clamp: 4;
-		font-size: 0.9rem;
-		line-height: 1.4;
-		color: var(--strong);
-	}
-	figcaption {
-		margin-top: 0.25rem;
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	li button {
-		display: grid;
-		width: 100%;
-		min-height: 2.5rem;
-		grid-template-columns: minmax(0, 1fr) auto 4.6rem;
-		align-items: baseline;
-		gap: 0.6rem;
-		border-radius: 0.6rem;
-		padding: 0.5rem 0.6rem;
-		text-align: left;
-		font-size: 0.85rem;
-		color: var(--ink);
-		transition: background-color 150ms ease;
-	}
-	ul {
-		margin-inline: -0.6rem;
-	}
-	li button:hover {
-		background: var(--bg-2);
-	}
-	li button[aria-pressed='true'] {
-		background: var(--accent-soft);
-	}
-	strong {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	small {
-		text-align: right;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		li button {
-			transition: none;
-		}
-	}
-</style>

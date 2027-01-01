@@ -127,10 +127,13 @@
 	}}
 />
 
-<div class="place-search">
-	<label>
+<div class="place-search relative">
+	<label
+		class="flex min-h-[2.875rem] cursor-text items-center gap-[0.6rem] rounded-2xl border border-line bg-card pr-[0.3rem] pl-[0.9rem] text-muted shadow-[0_8px_24px_rgb(3_12_26/0.28)] transition-[border-color,box-shadow] duration-150 ease-[ease] focus-within:border-accent focus-within:shadow-[0_0_0_4px_var(--ring),0_8px_24px_rgb(3_12_26/0.28)]"
+	>
 		<IconSearch aria-hidden="true" />
 		<input
+			class="min-w-0 flex-1 self-stretch bg-transparent text-base text-strong text-ellipsis outline-none placeholder:text-muted placeholder:opacity-100"
 			bind:this={input}
 			bind:value={text}
 			type="text"
@@ -152,6 +155,7 @@
 		{#if text}
 			<button
 				type="button"
+				class="grid size-10 place-items-center"
 				aria-label={m.uiClear()}
 				onmousedown={(event) => event.preventDefault()}
 				onclick={() => (text = '')}
@@ -159,11 +163,16 @@
 				<IconX aria-hidden="true" />
 			</button>
 		{:else}
-			<kbd aria-hidden="true">/</kbd>
+			<kbd
+				class="mr-[0.45rem] rounded-[0.4rem] border border-line px-[0.45rem] py-[0.05rem] text-[0.72rem] [@media(pointer:coarse)]:hidden [@media(max-width:40rem)]:hidden"
+				aria-hidden="true">/</kbd
+			>
 		{/if}
 	</label>
 	{#if showing}
-		<div class="results">
+		<div
+			class="results absolute inset-x-0 top-[calc(100%_+_6px)] z-30 max-h-[min(24rem,55dvh)] overflow-x-hidden overflow-y-auto rounded-2xl border border-line bg-card p-[5px] shadow-[0_18px_44px_rgb(3_12_26/0.4)] motion-safe:animate-[drop_150ms_ease-out]"
+		>
 			<ul id="geo-places" role="listbox" aria-label={m.geoSearch()}>
 				{#each rows as row, i (`${row.kind}${row.id}`)}
 					{const Icon = $derived(ICONS[row.kind])}
@@ -173,19 +182,21 @@
 						id="geo-place-{i}"
 						role="option"
 						aria-selected={i === at}
+						class="flex min-h-11 cursor-pointer items-center gap-[0.7rem] rounded-xl px-[0.65rem] py-[0.4rem] text-muted aria-selected:bg-accent-soft"
 						onmousedown={(event) => event.preventDefault()}
 						onmousemove={() => (at = i)}
 						onclick={() => choose(row)}
 					>
-						<Icon aria-hidden="true" />
-						<span
-							><strong>{row.name}</strong>{#if row.area}<small>{row.area}</small>{/if}</span
+						<Icon class="flex-none" aria-hidden="true" />
+						<span class="grid min-w-0 leading-[1.25]"
+							><strong class="text-[0.92rem] text-ink [overflow-wrap:anywhere]">{row.name}</strong
+							>{#if row.area}<small class="text-[0.76rem]">{row.area}</small>{/if}</span
 						>
 					</li>
 				{/each}
 			</ul>
 			{#if !rows.length}
-				<p role="status">
+				<p role="status" class="p-[0.8rem] text-[0.86rem] text-muted">
 					{status === 'busy'
 						? m.geoSearching()
 						: status === 'failed'
@@ -198,120 +209,10 @@
 </div>
 
 <style>
-	.place-search {
-		position: relative;
-	}
-	label {
-		display: flex;
-		min-height: 2.875rem;
-		align-items: center;
-		gap: 0.6rem;
-		padding-inline: 0.9rem 0.3rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		color: var(--muted);
-		box-shadow: 0 8px 24px rgb(3 12 26 / 0.28);
-		cursor: text;
-		transition:
-			border-color 150ms,
-			box-shadow 150ms;
-	}
-	label:focus-within {
-		border-color: var(--accent);
-		box-shadow:
-			0 0 0 4px var(--ring),
-			0 8px 24px rgb(3 12 26 / 0.28);
-	}
-	input {
-		min-width: 0;
-		flex: 1;
-		align-self: stretch;
-		background: transparent;
-		color: var(--strong);
-		/* Below 16px a phone zooms into the page when the field gets the focus. */
-		font-size: 1rem;
-		outline: none;
-		text-overflow: ellipsis;
-	}
-	input::placeholder {
-		color: var(--muted);
-		opacity: 1;
-	}
-	label button {
-		display: grid;
-		width: 2.5rem;
-		height: 2.5rem;
-		place-items: center;
-	}
-	kbd {
-		margin-right: 0.45rem;
-		padding: 0.05rem 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 0.4rem;
-		font-size: 0.72rem;
-	}
-	@media (pointer: coarse), (max-width: 40rem) {
-		kbd {
-			display: none;
-		}
-	}
-	.results {
-		position: absolute;
-		inset: calc(100% + 6px) 0 auto;
-		z-index: 30;
-		overflow: hidden auto;
-		max-height: min(24rem, 55dvh);
-		padding: 5px;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		box-shadow: 0 18px 44px rgb(3 12 26 / 0.4);
-		animation: drop 150ms ease-out;
-	}
-	li {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.7rem;
-		padding: 0.4rem 0.65rem;
-		border-radius: 0.75rem;
-		color: var(--muted);
-		cursor: pointer;
-	}
-	li > :global(svg) {
-		flex: none;
-	}
-	li[aria-selected='true'] {
-		background: var(--accent-soft);
-	}
-	li span {
-		display: grid;
-		min-width: 0;
-		line-height: 1.25;
-	}
-	strong {
-		color: var(--ink);
-		font-size: 0.92rem;
-		overflow-wrap: anywhere;
-	}
-	small {
-		font-size: 0.76rem;
-	}
-	p {
-		padding: 0.8rem;
-		color: var(--muted);
-		font-size: 0.86rem;
-	}
-	@keyframes drop {
+	@keyframes -global-drop {
 		from {
 			opacity: 0;
 			transform: translateY(-5px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.results {
-			animation: none;
 		}
 	}
 </style>

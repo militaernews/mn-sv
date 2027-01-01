@@ -119,27 +119,47 @@
 	}
 </script>
 
-<div class="radar">
-	<svg viewBox="0 0 100 100" aria-hidden="true">
+<div
+	class="relative mx-auto aspect-square w-[min(100%,27rem)] [container-type:inline-size] rounded-full [background:radial-gradient(circle,color-mix(in_srgb,var(--accent)_13%,transparent),color-mix(in_srgb,var(--accent)_3%,transparent)_70%)]"
+>
+	<svg
+		viewBox="0 0 100 100"
+		aria-hidden="true"
+		class="absolute inset-0 size-full fill-none [stroke:color-mix(in_srgb,var(--accent)_26%,transparent)] [stroke-width:0.28]"
+	>
 		{#each [18, 28.5, 39, 49.5] as r (r)}<circle cx="50" cy="50" {r} />{/each}
 		{#each [0, 45, 90, 135] as turn (turn)}
 			<path d="M50 0.5V32M50 68V99.5" transform="rotate({turn} 50 50)" />
 		{/each}
 		{#each Array(72) as _, i (i)}
-			<path class="tick" d="M50 0.5V{i % 6 === 0 ? 3.4 : 1.9}" transform="rotate({i * 5} 50 50)" />
+			<path
+				class="[stroke:color-mix(in_srgb,var(--accent)_55%,transparent)]"
+				d="M50 0.5V{i % 6 === 0 ? 3.4 : 1.9}"
+				transform="rotate({i * 5} 50 50)"
+			/>
 		{/each}
 	</svg>
-	<div class="dish" aria-hidden="true"><div class="beam" {@attach drive}></div></div>
+	<div class="absolute inset-0 size-full overflow-hidden rounded-full" aria-hidden="true">
+		<div
+			class="absolute inset-0 size-full [background:conic-gradient(transparent_0_76%,color-mix(in_srgb,var(--accent)_34%,transparent))] [mask-image:radial-gradient(circle_closest-side,transparent_36%,#000_40%)] after:absolute after:inset-[0_auto_50%_calc(50%_-_1px)] after:w-0.5 after:bg-accent after:opacity-75 after:content-['']"
+			{@attach drive}
+		></div>
+	</div>
 
 	<!-- Screen readers get the names from the links; this is the display in the middle. -->
-	<div class="readout" aria-hidden="true">
+	<div class="absolute inset-[32%] grid place-items-center text-center" aria-hidden="true">
 		{#key current}
 			{const project = $derived(nodes[current].project)}
-			<div class="readout-in">
-				<strong style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}>
+			<div class="grid gap-[0.2rem] motion-safe:animate-[radar-name-in_260ms_ease-out_both]">
+				<strong
+					class="text-[clamp(0.95rem,4.6cqi,1.25rem)] leading-[1.1] text-strong [font-family:var(--font-display)]"
+					style:font-family={project.font === 'baloo' ? 'var(--font-ww3)' : undefined}
+				>
 					{project.text[lang].name}
 				</strong>
-				<span>{project.text[lang].tagline}</span>
+				<span class="line-clamp-3 text-[0.7rem] leading-[1.3] text-muted"
+					>{project.text[lang].tagline}</span
+				>
 			</div>
 		{/key}
 	</div>
@@ -147,10 +167,20 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ul bind:this={list} aria-label={m.homeRadarLabel()} {onkeydown}>
 		{#each nodes as { project, x, y }, i (project.id)}
-			<li style:left="{x}%" style:top="{y}%" style:--i={i}>
+			<li
+				class="absolute size-0 motion-safe:animate-[radar-signal-in_420ms_cubic-bezier(0.2,1.3,0.4,1)_calc(120ms_+_var(--i)*45ms)_both]"
+				style:left="{x}%"
+				style:top="{y}%"
+				style:--i={i}
+			>
 				<a
 					href={project.href}
-					class={['signal', current === i && 'is-on']}
+					class={[
+						"absolute grid size-[2.875rem] place-items-center -m-[1.4375rem] rounded-full border bg-card text-accent before:pointer-events-none before:absolute before:inset-[-1px] before:rounded-[inherit] before:border-2 before:border-accent before:opacity-0 before:content-[''] [transition:transform_220ms_cubic-bezier(0.2,1.4,0.4,1),border-color_160ms_ease,box-shadow_160ms_ease] motion-reduce:[transition:none]",
+						current === i
+							? 'z-[1] border-accent shadow-[0_0_0_4px_var(--ring)] [transform:scale(1.14)] motion-safe:before:animate-[radar-ping_900ms_ease-out]'
+							: 'border-[color-mix(in_srgb,var(--accent)_35%,var(--line))]'
+					]}
 					aria-label="{project.text[lang].name}: {project.text[lang].tagline}"
 					tabindex={i === stop ? 0 : -1}
 					rel={project.href.startsWith('/') ? undefined : 'noopener'}
@@ -183,132 +213,7 @@
 </div>
 
 <style>
-	.radar {
-		position: relative;
-		width: min(100%, 27rem);
-		aspect-ratio: 1;
-		margin-inline: auto;
-		container-type: inline-size;
-		border-radius: 50%;
-		background: radial-gradient(
-			circle,
-			color-mix(in srgb, var(--accent) 13%, transparent),
-			color-mix(in srgb, var(--accent) 3%, transparent) 70%
-		);
-	}
-	/* The corners of the turning beam would widen the page. */
-	.dish {
-		overflow: hidden;
-		border-radius: 50%;
-	}
-	svg,
-	.dish,
-	.beam {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-	}
-	circle,
-	path {
-		fill: none;
-		stroke: color-mix(in srgb, var(--accent) 26%, transparent);
-		stroke-width: 0.28;
-	}
-	.tick {
-		stroke: color-mix(in srgb, var(--accent) 55%, transparent);
-	}
-	.beam {
-		background: conic-gradient(
-			transparent 0 76%,
-			color-mix(in srgb, var(--accent) 34%, transparent)
-		);
-		/* The name in the middle stays readable. */
-		mask-image: radial-gradient(circle closest-side, transparent 36%, #000 40%);
-	}
-	.beam::after {
-		content: '';
-		position: absolute;
-		inset: 0 auto 50% calc(50% - 1px);
-		width: 2px;
-		background: var(--accent);
-		opacity: 0.75;
-	}
-	.readout {
-		position: absolute;
-		inset: 32%;
-		display: grid;
-		place-items: center;
-		text-align: center;
-	}
-	.readout-in {
-		display: grid;
-		gap: 0.2rem;
-	}
-	.readout strong {
-		font-family: var(--font-display);
-		font-size: clamp(0.95rem, 4.6cqi, 1.25rem);
-		line-height: 1.1;
-		color: var(--strong);
-	}
-	.readout span {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		font-size: 0.7rem;
-		line-height: 1.3;
-		color: var(--muted);
-	}
-	li {
-		position: absolute;
-		width: 0;
-		height: 0;
-	}
-	.signal {
-		position: absolute;
-		display: grid;
-		place-items: center;
-		width: 2.875rem;
-		height: 2.875rem;
-		margin: -1.4375rem;
-		border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
-		border-radius: 50%;
-		background: var(--card);
-		color: var(--accent);
-		transition:
-			transform 220ms cubic-bezier(0.2, 1.4, 0.4, 1),
-			border-color 160ms ease,
-			box-shadow 160ms ease;
-	}
-	.signal::before {
-		content: '';
-		position: absolute;
-		inset: -1px;
-		border-radius: inherit;
-		border: 2px solid var(--accent);
-		opacity: 0;
-		pointer-events: none;
-	}
-	.signal.is-on {
-		z-index: 1;
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--ring);
-		transform: scale(1.14);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.signal.is-on::before {
-			animation: ping 900ms ease-out;
-		}
-		.readout-in {
-			animation: name-in 260ms ease-out both;
-		}
-		li {
-			animation: signal-in 420ms cubic-bezier(0.2, 1.3, 0.4, 1) calc(120ms + var(--i) * 45ms) both;
-		}
-	}
-	@keyframes ping {
+	@keyframes -global-radar-ping {
 		from {
 			opacity: 0.8;
 		}
@@ -317,21 +222,16 @@
 			transform: scale(1.9);
 		}
 	}
-	@keyframes name-in {
+	@keyframes -global-radar-name-in {
 		from {
 			opacity: 0;
 			transform: translateY(5px);
 		}
 	}
-	@keyframes signal-in {
+	@keyframes -global-radar-signal-in {
 		from {
 			opacity: 0;
 			transform: scale(0.3);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.signal {
-			transition: none;
 		}
 	}
 </style>

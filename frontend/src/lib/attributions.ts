@@ -205,7 +205,7 @@ export const ATTRIBUTIONS: Attribution[] = [
 			uk: 'Адреси, форми й доставка сторінок.'
 		},
 		group: 'site',
-		npm: ['@sveltejs/kit', '@sveltejs/adapter-vercel']
+		npm: ['@sveltejs/kit', '@sveltejs/adapter-vercel', '@sveltejs/adapter-bun']
 	},
 	{
 		name: 'Vite',

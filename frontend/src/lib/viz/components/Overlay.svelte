@@ -13,84 +13,43 @@
 	let cut = $state(50);
 </script>
 
-<div class="pair" style:--cut="{cut}%">
-	<img src={theirs} {alt} draggable="false" />
-	<img class="mine" src={mine} alt={m.vizPicture()} draggable="false" />
-	<span class="edge" aria-hidden="true"><IconMove class="size-4" /></span>
-	<span class="tag" aria-hidden="true">{m.vizYours()}</span>
-	<span class="tag right" aria-hidden="true">{m.vizTheirs()}</span>
-	<input type="range" min="0" max="100" bind:value={cut} aria-label={m.vizCompareSlide()} />
+<div
+	class="pair relative grid overflow-clip rounded-[0.9rem] bg-[#0b1220] select-none has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent"
+	style:--cut="{cut}%"
+>
+	<img
+		class="col-start-1 row-start-1 h-[min(24rem,52dvh)] w-full object-contain"
+		src={theirs}
+		{alt}
+		draggable="false"
+	/>
+	<img
+		class="mine col-start-1 row-start-1 h-[min(24rem,52dvh)] w-full object-contain [clip-path:inset(0_calc(100%_-_var(--cut))_0_0)]"
+		src={mine}
+		alt={m.vizPicture()}
+		draggable="false"
+	/>
+	<span
+		class="edge pointer-events-none absolute top-0 bottom-0 left-[var(--cut)] grid w-0.5 place-items-center bg-white [translate:-50%_0]"
+		aria-hidden="true"
+		><IconMove
+			class="size-[2.1rem] rounded-full bg-white p-[0.45rem] text-[#0b1220] shadow-[0_2px_10px_rgb(0_0_0/0.35)]"
+		/></span
+	>
+	<span
+		class="tag pointer-events-none absolute bottom-[0.6rem] left-[0.6rem] rounded-full bg-[rgb(11_18_32/0.75)] px-[0.6rem] py-[0.2rem] text-xs font-bold text-white"
+		aria-hidden="true">{m.vizYours()}</span
+	>
+	<span
+		class="tag right pointer-events-none absolute right-[0.6rem] bottom-[0.6rem] rounded-full bg-[rgb(11_18_32/0.75)] px-[0.6rem] py-[0.2rem] text-xs font-bold text-white"
+		aria-hidden="true">{m.vizTheirs()}</span
+	>
+	<input
+		type="range"
+		class="absolute inset-0 m-0 h-full w-full cursor-ew-resize touch-pan-y appearance-none bg-transparent p-0 opacity-0"
+		min="0"
+		max="100"
+		bind:value={cut}
+		aria-label={m.vizCompareSlide()}
+	/>
 </div>
-
-<style>
-	.pair {
-		position: relative;
-		display: grid;
-		overflow: clip;
-		border-radius: 0.9rem;
-		background: #0b1220;
-		user-select: none;
-	}
-	.pair > img {
-		grid-area: 1 / 1;
-		width: 100%;
-		height: min(24rem, 52dvh);
-		object-fit: contain;
-	}
-	.mine {
-		clip-path: inset(0 calc(100% - var(--cut)) 0 0);
-	}
-	.edge {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: var(--cut);
-		display: grid;
-		width: 2px;
-		place-items: center;
-		background: #ffffff;
-		pointer-events: none;
-		translate: -50% 0;
-	}
-	.edge > :global(svg) {
-		width: 2.1rem;
-		height: 2.1rem;
-		border-radius: 999px;
-		background: #ffffff;
-		padding: 0.45rem;
-		color: #0b1220;
-		box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
-	}
-	.tag {
-		position: absolute;
-		bottom: 0.6rem;
-		left: 0.6rem;
-		border-radius: 999px;
-		background: rgb(11 18 32 / 0.75);
-		padding: 0.2rem 0.6rem;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: #ffffff;
-		pointer-events: none;
-	}
-	.right {
-		right: 0.6rem;
-		left: auto;
-	}
-	input {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		appearance: none;
-		background: transparent;
-		cursor: ew-resize;
-		opacity: 0;
-		touch-action: pan-y;
-	}
-	.pair:has(input:focus-visible) {
-		outline: 3px solid var(--accent);
-		outline-offset: 2px;
-	}
-</style>

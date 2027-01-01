@@ -63,7 +63,7 @@
 </script>
 
 <!-- Without scripts the form asks the server for the search. -->
-<form method="GET" role="search" {onsubmit}>
+<form method="GET" role="search" class="peer" {onsubmit}>
 	<SearchField bind:value={query} {name} {maxlength} {label} {found} />
 </form>
 
@@ -85,10 +85,14 @@
 	{/if}
 	{@render notice?.()}
 	{#if empty}
-		<div class="admin-empty mt-3" role="status">
+		<div class="mt-3 rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted" role="status">
 			<p>{waiting ? m.adminUsersAsking() : noMatch}</p>
 			{#if !waiting}
-				<button type="button" class="mn-button mt-3" onclick={reset}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+					onclick={reset}
+				>
 					{m.nmFilterReset()}
 				</button>
 			{/if}
@@ -99,9 +103,17 @@
 {/if}
 
 {#snippet sort()}
-	<label class={['order', hideSortOnWide && 'is-hidden-wide']}>
-		<span>{m.nmSortLabel()}</span>
-		<select class="admin-input" bind:value={order}>
+	<label
+		class={[
+			'flex max-w-full items-center gap-2 text-[0.8125rem] font-semibold text-muted',
+			hideSortOnWide && 'lg:hidden'
+		]}
+	>
+		<span class="whitespace-nowrap">{m.nmSortLabel()}</span>
+		<select
+			class="min-h-11 w-auto min-w-0 rounded-xl border border-line bg-page-2 px-3 py-2 text-base text-ellipsis text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+			bind:value={order}
+		>
 			{#each orders as { id, label } (id)}<option value={id}>{label()}</option>{/each}
 			<!-- The heads of the columns can also turn an order round. -->
 			{#if order.startsWith('-')}
@@ -111,30 +123,3 @@
 		</select>
 	</label>
 {/snippet}
-
-<style>
-	.order {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		max-width: 100%;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.order select {
-		width: auto;
-		min-width: 0;
-		font-size: 1rem;
-		text-overflow: ellipsis;
-	}
-	.order span {
-		white-space: nowrap;
-	}
-	/* Next to the heads of the columns a second way to sort would be too much. */
-	@media (width >= 64rem) {
-		.order.is-hidden-wide {
-			display: none;
-		}
-	}
-</style>

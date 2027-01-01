@@ -44,7 +44,13 @@
 	}
 </script>
 
-<div class="tabrow" role="tablist" tabindex="-1" aria-label={m.geoTabs()} onkeydown={press}>
+<div
+	class="tabrow grid grid-cols-4"
+	role="tablist"
+	tabindex="-1"
+	aria-label={m.geoTabs()}
+	onkeydown={press}
+>
 	{#each TABS as { id, icon: Icon, name } (id)}
 		<button
 			type="button"
@@ -53,93 +59,20 @@
 			aria-selected={stage.panel && stage.tab === id}
 			aria-controls="geo-panel"
 			tabindex={stage.tab === id ? 0 : -1}
+			class="relative grid min-h-14 content-center justify-items-center gap-[0.2rem] text-xs text-muted transition-colors duration-150 ease-[ease] after:absolute after:bottom-0 after:left-1/2 after:h-[3px] after:w-[2.2rem] after:-translate-x-1/2 after:scale-x-[0.4] after:rounded-t-[999px] after:bg-accent after:opacity-0 after:content-[''] after:transition-[opacity,scale] after:duration-[180ms] after:ease-[ease] hover:text-ink aria-selected:font-bold aria-selected:text-strong aria-selected:after:scale-x-100 aria-selected:after:opacity-100 focus-visible:rounded-[0.8rem] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-4px] motion-reduce:after:transition-none"
 			onclick={() => pick(id)}
 		>
-			<span>
+			<span class="relative text-[1.2rem]">
 				<Icon aria-hidden="true" />
-				{#if id === 'points' && maps.doc.items.length}<b>{maps.doc.items.length}</b>
-				{:else if busy[id]}<i></i><span class="sr-only">{m.geoTabActive()}</span>{/if}
+				{#if id === 'points' && maps.doc.items.length}<b
+						class="absolute top-[-0.35rem] left-[0.85rem] min-w-4 rounded-full bg-accent px-1 text-center text-[0.65rem] leading-4 text-accent-ink"
+						>{maps.doc.items.length}</b
+					>
+				{:else if busy[id]}<i
+						class="absolute top-[-0.1rem] left-[0.85rem] size-2 rounded-full bg-accent text-accent-ink"
+					></i><span class="sr-only">{m.geoTabActive()}</span>{/if}
 			</span>
 			{name()}
 		</button>
 	{/each}
 </div>
-
-<style>
-	.tabrow {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-	button {
-		position: relative;
-		display: grid;
-		min-height: 3.5rem;
-		align-content: center;
-		justify-items: center;
-		gap: 0.2rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		transition: color 150ms;
-	}
-	button > span {
-		position: relative;
-		font-size: 1.2rem;
-	}
-	button::after {
-		position: absolute;
-		bottom: 0;
-		left: 50%;
-		width: 2.2rem;
-		height: 3px;
-		border-radius: 999px 999px 0 0;
-		background: var(--accent);
-		content: '';
-		opacity: 0;
-		transform: translateX(-50%) scaleX(0.4);
-		transition:
-			opacity 180ms,
-			transform 180ms;
-	}
-	button:hover {
-		color: var(--ink);
-	}
-	button[aria-selected='true'] {
-		color: var(--strong);
-		font-weight: 700;
-	}
-	button[aria-selected='true']::after {
-		opacity: 1;
-		transform: translateX(-50%);
-	}
-	button:focus-visible {
-		border-radius: 0.8rem;
-		outline: 2px solid var(--accent);
-		outline-offset: -4px;
-	}
-	b,
-	i {
-		position: absolute;
-		top: -0.35rem;
-		left: 0.85rem;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	b {
-		min-width: 1rem;
-		padding: 0 0.25rem;
-		font-size: 0.65rem;
-		line-height: 1rem;
-		text-align: center;
-	}
-	i {
-		top: -0.1rem;
-		width: 0.5rem;
-		height: 0.5rem;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		button::after {
-			transition: none;
-		}
-	}
-</style>

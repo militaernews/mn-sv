@@ -63,11 +63,14 @@
 
 <PageHead title={m.adminNavUsage()} text={m.adminUsageText()} at={data.checkedAt} />
 
-<nav class="ranges" aria-label={m.adminUsageRange()}>
+<nav
+	class="mb-4 flex gap-1.5 max-[40rem]:grid max-[40rem]:grid-cols-4"
+	aria-label={m.adminUsageRange()}
+>
 	{#each USAGE_RANGES as days (days)}
 		<a
 			href={link(days)}
-			class="mn-button"
+			class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-ink aria-[current=page]:hover:border-accent aria-[current=page]:hover:bg-accent aria-[current=page]:hover:text-accent-ink max-[40rem]:justify-center max-[40rem]:px-1"
 			aria-current={range === days ? 'page' : undefined}
 			data-sveltekit-reset="false"
 		>
@@ -76,7 +79,13 @@
 	{/each}
 </nav>
 
-<div class={['admin-figures', 'is-board', asked && 'is-waiting']} aria-busy={asked !== null}>
+<div
+	class={[
+		'grid grid-cols-[minmax(0,1fr)] content-start gap-4 transition-opacity duration-[160ms] ease-[ease] lg:grid-cols-[repeat(2,minmax(0,1fr))] motion-reduce:transition-none',
+		asked && 'opacity-55'
+	]}
+	aria-busy={asked !== null}
+>
 	<AdminCard
 		title={m.adminUsageActivity()}
 		icon={IconChartColumn}
@@ -101,12 +110,15 @@
 			<!-- The first day that is left has only a part of its events. -->
 			{const complete = $derived(USAGE_RANGES.findLast((days) => days < series.length))}
 			{#if cut}
-				<div class="cut-wrap">
+				<div class="mb-3.5">
 					<Notice tone="hint">
-						<p class="cut-text">
+						<p class="text-pretty">
 							{m.adminUsageCut({ count: full(EVENT_CAP, locale), date: formatDate(cut) })}
 							{#if complete}
-								<a href={link(complete)}>{m.adminUsageComplete({ days: complete })}</a>
+								<a
+									class="font-bold text-accent underline underline-offset-[3px]"
+									href={link(complete)}>{m.adminUsageComplete({ days: complete })}</a
+								>
 							{/if}
 						</p>
 					</Notice>
@@ -140,9 +152,9 @@
 				/>
 			</div>
 			{#if usage.total}
-				<h3 class="heading">{m.adminTelemetryDays()}</h3>
+				<h3 class="mt-7 mb-3 text-sm font-bold text-strong">{m.adminTelemetryDays()}</h3>
 				<BarChart {series} label={m.adminTelemetryDays()} unit={m.adminTelemetryEvents()} bind:at />
-				<h3 class="heading">{m.adminTelemetryUsersDay()}</h3>
+				<h3 class="mt-7 mb-3 text-sm font-bold text-strong">{m.adminTelemetryUsersDay()}</h3>
 				<BarChart
 					series={series.map(({ date, users }) => ({ date, count: users }))}
 					label={m.adminTelemetryUsersDay()}
@@ -151,10 +163,13 @@
 					bind:at
 				/>
 			{:else}
-				<p class="admin-empty mt-4">
+				<p class="mt-4 rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
 					{m.adminUsageNone()}
 					{#if data.days < 90}
-						<a class="admin-link" href={link(90)}>{m.adminUsageDays({ days: 90 })}</a>
+						<a
+							class="inline-flex min-h-11 items-center gap-1 -my-2.5 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+							href={link(90)}>{m.adminUsageDays({ days: 90 })}</a
+						>
 					{/if}
 				</p>
 			{/if}
@@ -165,7 +180,7 @@
 		{const usage = $derived(data.usage.data)}
 		{const share = $derived((count: number) => shareText(count, usage.total, locale))}
 
-		<div class="column">
+		<div class="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
 			<AdminCard
 				title={m.adminTelemetryFunnel()}
 				icon={IconMousePointerClick}
@@ -200,7 +215,7 @@
 				{/snippet}
 			</AdminCard>
 		</div>
-		<div class="column">
+		<div class="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
 			<AdminCard
 				title={m.adminTelemetryByTarget()}
 				icon={IconCompass}
@@ -237,7 +252,9 @@
 							}))}
 						/>
 					{:else}
-						<p class="admin-empty">{m.adminUsageNobody()}</p>
+						<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">
+							{m.adminUsageNobody()}
+						</p>
 					{/if}
 				{/snippet}
 			</AdminCard>
@@ -256,55 +273,3 @@
 		</AdminCard>
 	{/if}
 </div>
-
-<style>
-	.ranges {
-		display: flex;
-		gap: 0.375rem;
-		margin-bottom: 1rem;
-	}
-	.ranges a[aria-current='page'],
-	.ranges a[aria-current='page']:hover {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.column {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		align-content: start;
-		gap: 1rem;
-	}
-	/* The old figures stay readable until the new ones are here. */
-	.is-waiting {
-		opacity: 0.55;
-	}
-	.heading {
-		margin: 1.75rem 0 0.75rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.cut-wrap {
-		margin-bottom: 0.875rem;
-	}
-	.cut-text {
-		text-wrap: pretty;
-	}
-	.cut-text a {
-		font-weight: 700;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		color: var(--accent);
-	}
-	@media (width < 40rem) {
-		.ranges {
-			display: grid;
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-		.ranges a {
-			justify-content: center;
-			padding-inline: 0.25rem;
-		}
-	}
-</style>

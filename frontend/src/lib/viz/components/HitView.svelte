@@ -71,8 +71,16 @@
 >
 	{#snippet controls()}
 		{#if list.length > 1 && at >= 0}
-			<div class="steps-by">
-				<button type="button" aria-label={m.vizPrevious()} disabled={!at} onclick={() => step(-1)}>
+			<div
+				class="steps-by flex items-center text-[0.85rem] text-muted tabular-nums whitespace-nowrap"
+			>
+				<button
+					type="button"
+					class="grid size-11 place-items-center rounded-full text-strong enabled:hover:bg-page-2 disabled:opacity-30"
+					aria-label={m.vizPrevious()}
+					disabled={!at}
+					onclick={() => step(-1)}
+				>
 					<IconLeft class="size-5" aria-hidden="true" />
 				</button>
 				<span aria-label={m.vizResultOf({ number: at + 1, count: list.length })}>
@@ -80,6 +88,7 @@
 				</span>
 				<button
 					type="button"
+					class="grid size-11 place-items-center rounded-full text-strong enabled:hover:bg-page-2 disabled:opacity-30"
 					aria-label={m.vizNext()}
 					disabled={at === list.length - 1}
 					onclick={() => step(1)}
@@ -91,12 +100,12 @@
 	{/snippet}
 
 	{#if shown}
-		<div class="view">
+		<div class="view grid grid-cols-[minmax(0,1fr)] gap-4">
 			{#key shown.thumb_url}
 				{#if asked.shot}
 					<Overlay mine={asked.shot} theirs={shown.thumb_url} alt={kindName(kind, asked.mode)} />
 				{:else}
-					<div class="alone">
+					<div class="alone h-[min(24rem,52dvh)] overflow-hidden rounded-[0.9rem] bg-[#0b1220]">
 						<LoadingImage
 							src={shown.thumb_url}
 							alt={kindName(kind, asked.mode)}
@@ -107,48 +116,62 @@
 				{/if}
 			{/key}
 
-			<div class="why">
+			<div class="why flex items-center gap-4">
 				{#if points}
-					<div class="print"><Fingerprint agree={points} /></div>
+					<div class="print w-16 flex-none [&_.points]:gap-[2px]">
+						<Fingerprint agree={points} />
+					</div>
 				{/if}
 				<div>
-					<h3>{kindName(kind, asked.mode)}</h3>
+					<h3 class="text-[1.1rem] font-extrabold text-strong">{kindName(kind, asked.mode)}</h3>
 					{#if points}
-						<p>{m.vizPoints({ count: points })}</p>
+						<p class="text-sm leading-[1.5] text-muted">{m.vizPoints({ count: points })}</p>
 					{:else if asked.mode === 'picture' && shown.score > 0}
-						<p>{m.vizLikeness({ percent: percent.format(shown.score) })}</p>
-						<p>{m.vizAlikeText()}</p>
+						<p class="text-sm leading-[1.5] text-muted">
+							{m.vizLikeness({ percent: percent.format(shown.score) })}
+						</p>
+						<p class="text-sm leading-[1.5] text-muted">{m.vizAlikeText()}</p>
 					{/if}
 				</div>
 			</div>
 
 			{#if link}
-				<a class="from" href="/newsmix/channel/{link.channel_id}" title={m.vizChannelPage()}>
+				<a
+					class="from flex items-center gap-3 rounded-2xl border border-line px-3 py-[0.65rem] transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
+					href="/newsmix/channel/{link.channel_id}"
+					title={m.vizChannelPage()}
+				>
 					<ChannelAvatar
 						name={channelName(link)}
 						username={link.channel_username}
 						avatarUrl={link.channel_avatar}
 						size="sm"
 					/>
-					<span>
-						<strong>{channelName(link)}</strong>
-						<small>
+					<span class="grid min-w-0">
+						<strong class="truncate text-strong">{channelName(link)}</strong>
+						<small class="text-[0.8rem] text-muted">
 							{formatDateTime(link.posted_at)} · {ago(postedAt(shown), now, localeState.value)}
 						</small>
 					</span>
 				</a>
 			{:else}
-				<p>{m.vizNoDate()}</p>
+				<p class="text-sm leading-[1.5] text-muted">{m.vizNoDate()}</p>
 			{/if}
 
-			<div class="acts">
+			<div class="acts flex flex-wrap gap-2">
 				{#if link}
-					<a class="main" href={messageUrl(link)} target="_blank" rel="noopener noreferrer">
+					<a
+						class="main inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-accent bg-accent px-4 text-sm font-bold text-accent-ink transition-[border-color,transform,translate,scale] duration-150 hover:border-accent active:scale-[0.97] motion-reduce:transition-none"
+						href={messageUrl(link)}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						<IconOpen class="size-4" aria-hidden="true" />{m.vizOpenPost()}
 					</a>
 				{/if}
 				<button
 					type="button"
+					class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-sm font-bold text-strong transition-[border-color,transform,translate,scale] duration-150 hover:border-accent active:scale-[0.97] motion-reduce:transition-none"
 					onclick={() => {
 						hit = null;
 						desk.openHit(shown.thumb_url, channelName(link));
@@ -159,13 +182,19 @@
 				{#if link}
 					<button
 						type="button"
+						class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-sm font-bold text-strong transition-[border-color,transform,translate,scale] duration-150 hover:border-accent active:scale-[0.97] motion-reduce:transition-none"
 						onclick={() => copyText(messageUrl(link), m.nmLinkCopied(), m.toastCopyFailed())}
 					>
 						<IconCopy class="size-4" aria-hidden="true" />{m.vizCopyLink()}
 					</button>
 				{/if}
 				{#if shown.origin && shown.backup}
-					<a href={messageUrl(shown.backup)} target="_blank" rel="noopener noreferrer">
+					<a
+						class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 text-sm font-bold text-strong transition-[border-color,transform,translate,scale] duration-150 hover:border-accent active:scale-[0.97] motion-reduce:transition-none"
+						href={messageUrl(shown.backup)}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						<IconBackup class="size-4" aria-hidden="true" />{m.vizBackup()}
 					</a>
 				{/if}
@@ -175,124 +204,3 @@
 		</div>
 	{/if}
 </BottomSheet>
-
-<style>
-	.view {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
-	}
-	.alone {
-		height: min(24rem, 52dvh);
-		overflow: hidden;
-		border-radius: 0.9rem;
-		background: #0b1220;
-	}
-	.steps-by {
-		display: flex;
-		align-items: center;
-		font-size: 0.85rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.steps-by button {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--strong);
-	}
-	.steps-by button:hover:not(:disabled) {
-		background: var(--bg-2);
-	}
-	.steps-by button:disabled {
-		opacity: 0.3;
-	}
-	.why {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-	.print {
-		width: 4rem;
-		flex: none;
-	}
-	.print :global(.points) {
-		gap: 2px;
-	}
-	h3 {
-		font-size: 1.1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	p {
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.from {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		padding: 0.65rem 0.75rem;
-		transition: border-color 150ms;
-	}
-	.from:hover {
-		border-color: var(--accent);
-	}
-	.from span {
-		display: grid;
-		min-width: 0;
-	}
-	.from strong {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		color: var(--strong);
-	}
-	.from small {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.acts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.acts > * {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms,
-			transform 150ms;
-	}
-	.acts > :hover {
-		border-color: var(--accent);
-	}
-	.acts > :active {
-		transform: scale(0.97);
-	}
-	.acts .main {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.acts > *,
-		.from {
-			transition: none;
-		}
-	}
-</style>

@@ -103,28 +103,48 @@
 	});
 
 	const unfold = $derived({ duration: prefersReducedMotion.current ? 0 : 220 });
+
+	const providerBase =
+		'btn flex h-auto min-h-11 gap-3 rounded-full px-5 py-2 text-center text-[0.9375rem] font-bold leading-[1.25] shadow-none transition-[border-color,filter,scale] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55';
+	const telegramButton =
+		'border-transparent bg-[#1b78a8] text-white hover:border-transparent hover:bg-[#1b78a8] hover:text-white hover:brightness-110';
+	const googleButton =
+		'border-line bg-page text-strong hover:border-accent hover:bg-page hover:text-strong';
+	const termsLink = 'text-ink underline underline-offset-2 hover:text-accent';
 </script>
 
 {#snippet lastTime(way: Way)}
 	{#if last === way}
-		<span class="before"><IconHistory aria-hidden="true" /> {m.loginLastTime()}</span>
+		<span
+			class="absolute top-0 right-5 inline-flex items-center gap-[0.3rem] rounded-full bg-strong px-[0.55rem] py-[0.1rem] text-xs font-bold text-card [transform:translateY(-50%)] motion-safe:animate-[login-rise_200ms_ease-out_both]"
+		>
+			<IconHistory aria-hidden="true" /> {m.loginLastTime()}</span
+		>
 	{/if}
 {/snippet}
 
 {#key localeState.value}
 	<SeoHead title={m.loginTitle()} description={m.loginLead()} path="/login" />
-	<main class="login-page">
-		<div class="sheet mn-card">
-			<header class="intro">
+	<main
+		class="@container mx-auto w-full max-w-page px-[var(--page-gutter)] pt-[var(--page-top)] pb-[var(--page-bottom)]"
+	>
+		<div
+			class="@max-[21rem]:-mx-[0.375rem] @max-[21rem]:px-[0.875rem] @max-[21rem]:py-4 @min-[44rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] @min-[44rem]:grid-rows-[auto_1fr] @min-[44rem]:gap-x-14 @min-[44rem]:bg-[linear-gradient(to_right,var(--bg-2)_calc(48.7%_-_0.5rem),var(--card)_calc(48.7%_-_0.5rem))] @min-[44rem]:p-8 grid gap-6 rounded-card border border-line bg-card p-5"
+		>
+			<header class="flex items-center gap-4">
 				<Emblem
 					mode={phase === 'looking' ? 'looking' : viewer.signedIn ? 'found' : 'still'}
 					{target}
 				/>
 				<div class="min-w-0">
-					<h1>{m.loginTitle()}</h1>
-					<p>
+					<h1
+						class="text-[clamp(1.5rem,1.2rem_+_1.6vw,2.1rem)] font-extrabold leading-[1.15] text-strong"
+					>
+						{m.loginTitle()}
+					</h1>
+					<p class="mt-1 min-h-[3em] leading-normal text-muted">
 						{#if target}
-							{m.loginThen()} <strong>{target.name}</strong>
+							{m.loginThen()} <strong class="text-strong">{target.name}</strong>
 						{:else}
 							{m.loginLead()}
 						{/if}
@@ -132,12 +152,20 @@
 				</div>
 			</header>
 
-			<div class="ways">
+			<div
+				class="@min-[44rem]:col-start-2 @min-[44rem]:row-[1/span_2] grid min-w-0 content-start gap-[1.125rem]"
+			>
 				{#if problem && phase === 'idle'}
-					<div class="problem" role="alert">
-						<IconWarning aria-hidden="true" />
+					<div
+						class="grid grid-cols-[1.25rem_1fr] gap-3 rounded-card border border-[color:color-mix(in_oklab,var(--color-error)_45%,var(--line))] bg-[color-mix(in_oklab,var(--color-error)_9%,var(--card))] px-4 py-[0.875rem] text-sm leading-normal"
+						role="alert"
+					>
+						<IconWarning
+							class="size-5 text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))]"
+							aria-hidden="true"
+						/>
 						<div class="min-w-0">
-							<p class="font-bold text-[var(--strong)]">{problem.title()}</p>
+							<p class="font-bold text-strong">{problem.title()}</p>
 							<p>{problem.help()}</p>
 							{#if requestId}<p class="text-xs">{m.loginRef({ id: requestId })}</p>{/if}
 						</div>
@@ -145,26 +173,34 @@
 				{/if}
 
 				{#if viewer.user}
-					<section class="known" aria-labelledby="known-title">
-						<h2 id="known-title">{m.loginKnown()}</h2>
+					<section
+						class="grid justify-items-start gap-1 rounded-card bg-accent-soft p-4 [overflow-wrap:anywhere]"
+						aria-labelledby="known-title"
+					>
+						<h2 id="known-title" class="font-extrabold text-strong">{m.loginKnown()}</h2>
 						<p>
 							{m.loginKnownAs({
 								name: viewer.user.name,
 								provider: viewer.user.provider === 'telegram' ? 'Telegram' : 'Google'
 							})}
 						</p>
-						<a class={PRIMARY} href={target ? next : '/profile'}>
+						<a class={[PRIMARY, 'mt-[0.625rem]']} href={target ? next : '/profile'}>
 							{m.homeTaskOpen({ name: target?.name ?? m.navProfile() })}
 							<IconArrow class="size-4" aria-hidden="true" />
 						</a>
 					</section>
-					<div class="other">
-						<h2>{m.loginOther()}</h2>
-						<p>{m.loginOtherNote()}</p>
+					<div>
+						<h2 class="font-extrabold text-strong">{m.loginOther()}</h2>
+						<p class="text-sm text-muted">{m.loginOtherNote()}</p>
 					</div>
 				{/if}
 
-				<div class={['way', phase !== 'idle' && 'live']}>
+				<div
+					class={[
+						'relative rounded-card border border-line p-[0.875rem] transition-colors duration-200 motion-reduce:transition-none',
+						phase !== 'idle' && 'border-accent'
+					]}
+				>
 					{@render lastTime('telegram')}
 					{#snippet telegram()}
 						<svg class="size-5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -175,13 +211,15 @@
 						{phase === 'idle' ? m.loginTelegram() : m.loginAgain()}
 					{/snippet}
 					{#if inTelegram}
-						<a class="provider telegram mn-button" href="/auth/webapp{nextQuery}"
+						<a class={[providerBase, telegramButton]} href="/auth/webapp{nextQuery}"
 							>{@render telegram()}</a
 						>
-						<p class="note">{m.loginTelegramInside()}</p>
+						<p class="mx-1 mt-[0.625rem] text-sm leading-normal text-muted">
+							{m.loginTelegramInside()}
+						</p>
 					{:else}
 						<a
-							class="provider telegram mn-button"
+							class={[providerBase, telegramButton]}
 							href={botLink}
 							target="_blank"
 							rel="noopener noreferrer"
@@ -190,18 +228,32 @@
 							{@render telegram()}
 						</a>
 						{#if phase === 'idle'}
-							<p class="note"><strong>{m.loginTelegramWhere()}</strong> {m.loginTelegramNote()}</p>
+							<p class="mx-1 mt-[0.625rem] text-sm leading-normal text-muted">
+								<strong class="block text-strong">{m.loginTelegramWhere()}</strong>
+								{m.loginTelegramNote()}
+							</p>
 						{/if}
 					{/if}
 
 					{#if phase !== 'idle'}
-						<div class="guide" transition:slide={unfold}>
-							<ol>
-								<li>{m.loginStepStart({ bot: `@${data.bot}` })}</li>
-								<li>{m.loginStepOpen()}</li>
+						<div class="grid gap-[0.875rem] px-1 pt-4 pb-1" transition:slide={unfold}>
+							<ol class="grid gap-[0.625rem] [counter-reset:step]">
+								<li
+									class="grid grid-cols-[1.75rem_1fr] items-start gap-[0.625rem] leading-7 text-ink [counter-increment:step] before:grid before:size-7 before:place-items-center before:rounded-full before:bg-accent-soft before:text-sm before:font-extrabold before:text-accent before:content-[counter(step)]"
+								>
+									{m.loginStepStart({ bot: `@${data.bot}` })}
+								</li>
+								<li
+									class="grid grid-cols-[1.75rem_1fr] items-start gap-[0.625rem] leading-7 text-ink [counter-increment:step] before:grid before:size-7 before:place-items-center before:rounded-full before:bg-accent-soft before:text-sm before:font-extrabold before:text-accent before:content-[counter(step)]"
+								>
+									{m.loginStepOpen()}
+								</li>
 							</ol>
-							<p class="state">
-								{#if phase === 'looking'}<span class="dot" aria-hidden="true"></span>{/if}
+							<p class="flex items-baseline gap-[0.6rem] text-sm text-strong">
+								{#if phase === 'looking'}<span
+										class="size-[0.55rem] flex-none rounded-full bg-accent motion-safe:animate-[login-breathe_1.6s_ease-in-out_infinite_alternate]"
+										aria-hidden="true"
+									></span>{/if}
 								{phase === 'looking' ? m.loginWatching() : m.loginNotYet()}
 							</p>
 							<div class="flex flex-wrap gap-2">
@@ -213,10 +265,11 @@
 								{/if}
 								<button type="button" class={QUIET} onclick={stop}>{m.loginCancel()}</button>
 							</div>
-							<p class="elsewhere">
+							<p class="flex flex-wrap items-center gap-x-2 text-sm text-muted">
 								{m.loginElsewhere()}
 								<button
 									type="button"
+									class="inline-flex min-h-11 items-center gap-[0.4rem] text-left font-bold text-accent"
 									onclick={() => copyText(botLink, m.docsLinkCopied(), m.toastCopyFailed())}
 								>
 									<IconCopy aria-hidden="true" />
@@ -231,10 +284,12 @@
 				</p>
 
 				{#if data.google}
-					<div class="way">
+					<div
+						class="relative rounded-card border border-line p-[0.875rem] transition-colors duration-200 motion-reduce:transition-none"
+					>
 						{@render lastTime('google')}
 						<a
-							class="provider google mn-button"
+							class={[providerBase, googleButton]}
 							href="/auth/google{nextQuery}"
 							data-sveltekit-reload
 							onclick={() => keepWay('google')}
@@ -259,44 +314,59 @@
 							</svg>
 							{m.loginGoogle()}
 						</a>
-						<p class="note"><strong>{m.loginGoogleWhere()}</strong> {m.loginGoogleNote()}</p>
+						<p class="mx-1 mt-[0.625rem] text-sm leading-normal text-muted">
+							<strong class="block text-strong">{m.loginGoogleWhere()}</strong>
+							{m.loginGoogleNote()}
+						</p>
 					</div>
 				{:else}
-					<p class="note">{m.loginGoogleConfigured()}</p>
+					<p class="mx-1 mt-[0.625rem] text-sm leading-normal text-muted">
+						{m.loginGoogleConfigured()}
+					</p>
 				{/if}
 
-				<p class="trust">
-					<IconLock aria-hidden="true" />
+				<p class="grid grid-cols-[1.125rem_1fr] gap-[0.625rem] text-sm leading-normal">
+					<IconLock class="h-[1.5em] w-[1.125rem] text-accent" aria-hidden="true" />
 					{m.loginBenefitPassword()}
 				</p>
-				<p class="terms">
+				<p class="text-[0.8125rem] leading-[1.6] text-muted">
 					{m.loginLegalPrefix()}
-					<a href="/legal/terms">{m.legalTerms()}</a>
+					<a class={termsLink} href="/legal/terms">{m.legalTerms()}</a>
 					{m.loginLegalAnd()}
-					<a href="/legal/privacy">{m.loginLegalPrivacy()}</a>{m.loginLegalSuffix()}
+					<a class={termsLink} href="/legal/privacy">{m.loginLegalPrivacy()}</a
+					>{m.loginLegalSuffix()}
 					{m.loginLegalPurchases()}
-					<a href="/legal/withdrawal">{m.loginLegalWithdrawal()}</a>.
+					<a class={termsLink} href="/legal/withdrawal">{m.loginLegalWithdrawal()}</a>.
 				</p>
 			</div>
 
-			<section class="free" aria-labelledby="free-title">
+			<section class="@min-[44rem]:self-end border-t border-line pt-5" aria-labelledby="free-title">
 				{#if target?.needsPass}
-					<p class="ticket">
-						<IconTicket aria-hidden="true" />
+					<p
+						class="mb-4 grid grid-cols-[1.125rem_1fr] gap-[0.625rem] text-sm leading-normal text-strong"
+					>
+						<IconTicket class="h-[1.5em] w-[1.125rem] text-accent" aria-hidden="true" />
 						{m.loginNeedsPass({ name: target.name })}
 					</p>
 				{/if}
-				<h2 id="free-title">{m.loginWithout()}</h2>
-				<ul>
+				<h2 id="free-title" class="font-extrabold text-strong">{m.loginWithout()}</h2>
+				<ul class="mt-[0.625rem] grid gap-2">
 					{#each OPEN_NEEDS as need (need.id)}
 						<li>
-							<a href={need.href}>
-								<img src={need.tool?.image} alt="" width="32" height="32" loading="lazy" />
-								{need.label()}
-								<IconArrow
-									class="ml-auto size-4 shrink-0 text-[var(--accent)]"
-									aria-hidden="true"
+							<a
+								href={need.href}
+								class="flex min-h-12 items-center gap-3 rounded-[0.875rem] border border-line bg-card py-2 pr-[0.875rem] pl-2 text-sm font-semibold leading-[1.3] text-strong transition-[border-color,scale] duration-150 hover:border-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+							>
+								<img
+									src={need.tool?.image}
+									alt=""
+									width="32"
+									height="32"
+									loading="lazy"
+									class="size-8 flex-none"
 								/>
+								{need.label()}
+								<IconArrow class="ml-auto size-4 shrink-0 text-accent" aria-hidden="true" />
 							</a>
 						</li>
 					{/each}
@@ -307,345 +377,15 @@
 {/key}
 
 <style>
-	.login-page {
-		container-type: inline-size;
-		width: 100%;
-		max-width: var(--page-max);
-		margin-inline: auto;
-		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
-	}
-	.sheet {
-		display: grid;
-		gap: 1.5rem;
-		padding: 1.25rem;
-	}
-	.intro {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-	h1 {
-		font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.1rem);
-		font-weight: 800;
-		line-height: 1.15;
-		color: var(--strong);
-	}
-	.intro p {
-		/* Room for two lines: the page behind the sign-in is only known in the browser. */
-		min-height: 3em;
-		margin-top: 0.25rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.intro strong {
-		color: var(--strong);
-	}
-
-	.ways {
-		display: grid;
-		gap: 1.125rem;
-		align-content: start;
-		min-width: 0;
-	}
-	.way {
-		position: relative;
-		padding: 0.875rem;
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		transition: border-color 200ms ease;
-	}
-	.way.live {
-		border-color: var(--accent);
-	}
-	.before {
-		position: absolute;
-		top: 0;
-		right: 1.25rem;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		padding: 0.1rem 0.55rem;
-		border-radius: 999px;
-		background: var(--strong);
-		color: var(--card);
-		font-size: 0.75rem;
-		font-weight: 700;
-		transform: translateY(-50%);
-		animation: rise 200ms ease-out both;
-	}
-	.provider {
-		display: flex;
-		gap: 0.75rem;
-		padding: 0.5rem 1.25rem;
-		font-size: 0.9375rem;
-		line-height: 1.25;
-		text-align: center;
-		transition:
-			transform 150ms ease,
-			border-color 150ms ease,
-			filter 150ms ease;
-	}
-	.provider:active {
-		transform: scale(0.98);
-	}
-	.telegram {
-		/* Telegram's blue, dark enough for white text. */
-		border-color: transparent;
-		background: #1b78a8;
-		color: #fff;
-	}
-	.telegram:hover {
-		border-color: transparent;
-		filter: brightness(1.1);
-		color: #fff;
-	}
-	.google {
-		background: var(--bg);
-		color: var(--strong);
-	}
-	.google:hover {
-		border-color: var(--accent);
-		color: var(--strong);
-	}
-	.note {
-		margin: 0.625rem 0.25rem 0;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.note strong {
-		display: block;
-		color: var(--strong);
-	}
-
-	.guide {
-		display: grid;
-		gap: 0.875rem;
-		padding: 1rem 0.25rem 0.25rem;
-	}
-	.guide ol {
-		display: grid;
-		gap: 0.625rem;
-		counter-reset: step;
-	}
-	.guide li {
-		display: grid;
-		grid-template-columns: 1.75rem 1fr;
-		gap: 0.625rem;
-		align-items: start;
-		line-height: 1.75rem;
-		color: var(--ink);
-		counter-increment: step;
-	}
-	.guide li::before {
-		content: counter(step);
-		display: grid;
-		place-items: center;
-		height: 1.75rem;
-		border-radius: 50%;
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-size: 0.875rem;
-		font-weight: 800;
-	}
-	.state {
-		display: flex;
-		align-items: baseline;
-		gap: 0.6rem;
-		font-size: 0.875rem;
-		color: var(--strong);
-	}
-	.dot {
-		flex: none;
-		width: 0.55rem;
-		height: 0.55rem;
-		border-radius: 50%;
-		background: var(--accent);
-		animation: breathe 1.6s ease-in-out infinite alternate;
-	}
-	.elsewhere {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 0.5rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.elsewhere button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		font-weight: 700;
-		color: var(--accent);
-		text-align: left;
-	}
-
-	.problem {
-		display: grid;
-		grid-template-columns: 1.25rem 1fr;
-		gap: 0.75rem;
-		padding: 0.875rem 1rem;
-		border: 1px solid color-mix(in oklab, var(--color-error) 45%, var(--line));
-		border-radius: var(--card-radius);
-		background: color-mix(in oklab, var(--color-error) 9%, var(--card));
-		font-size: 0.875rem;
-		line-height: 1.5;
-	}
-	.problem > :global(svg) {
-		width: 1.25rem;
-		height: 1.25rem;
-		color: light-dark(
-			color-mix(in oklab, var(--color-error) 82%, black),
-			color-mix(in oklab, var(--color-error) 60%, white)
-		);
-	}
-	.known {
-		display: grid;
-		gap: 0.25rem;
-		justify-items: start;
-		padding: 1rem;
-		border-radius: var(--card-radius);
-		background: var(--accent-soft);
-		overflow-wrap: anywhere;
-	}
-	.known :global(a) {
-		margin-top: 0.625rem;
-	}
-	.known h2,
-	.other h2,
-	.free h2 {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.other p {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-
-	.trust,
-	.ticket {
-		display: grid;
-		grid-template-columns: 1.125rem 1fr;
-		gap: 0.625rem;
-		font-size: 0.875rem;
-		line-height: 1.5;
-	}
-	.trust > :global(svg),
-	.ticket > :global(svg) {
-		width: 1.125rem;
-		height: 1.5em;
-		color: var(--accent);
-	}
-	.terms {
-		font-size: 0.8125rem;
-		line-height: 1.6;
-		color: var(--muted);
-	}
-	.terms a {
-		color: var(--ink);
-		text-decoration: underline;
-		text-underline-offset: 2px;
-	}
-	.terms a:hover {
-		color: var(--accent);
-	}
-
-	.free {
-		padding-top: 1.25rem;
-		border-top: 1px solid var(--line);
-	}
-	.ticket {
-		margin-bottom: 1rem;
-		color: var(--strong);
-	}
-	.free ul {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 0.625rem;
-	}
-	.free li a {
-		display: flex;
-		min-height: 3rem;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 0.875rem 0.5rem 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 0.875rem;
-		background: var(--card);
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1.3;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.free li a:hover {
-		border-color: var(--accent);
-	}
-	.free li a:active {
-		transform: scale(0.98);
-	}
-	.free li img {
-		width: 2rem;
-		height: 2rem;
-		flex: none;
-	}
-
-	@container (max-width: 21rem) {
-		.sheet {
-			margin-inline: -0.375rem;
-			padding: 1rem 0.875rem;
-		}
-	}
-	@container (min-width: 44rem) {
-		.sheet {
-			grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
-			column-gap: 3.5rem;
-			padding: 2rem;
-			background: linear-gradient(
-				to right,
-				var(--bg-2) calc(48.7% - 0.5rem),
-				var(--card) calc(48.7% - 0.5rem)
-			);
-		}
-		.intro {
-			align-items: center;
-		}
-		.ways {
-			grid-area: 1 / 2 / span 2;
-		}
-		.free {
-			align-self: end;
-		}
-	}
-
-	@keyframes rise {
+	@keyframes -global-login-rise {
 		from {
 			opacity: 0;
 			transform: translateY(0);
 		}
 	}
-	@keyframes breathe {
+	@keyframes -global-login-breathe {
 		to {
 			opacity: 0.35;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.provider,
-		.free li a,
-		.way {
-			transition: none;
-		}
-		.provider:active,
-		.free li a:active {
-			transform: none;
-		}
-		.before,
-		.dot {
-			animation: none;
 		}
 	}
 </style>

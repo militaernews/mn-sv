@@ -46,47 +46,58 @@
 			/>
 		</div>
 	{/if}
-	<ul class="errors">
+	<ul class="rounded-[0.875rem] border border-line [&>li+li]:border-t [&>li+li]:border-line">
 		{#each shown as { key, latest, count, firstAt, times } (key)}
 			<li>
-				<details>
-					<summary>
-						<span class="admin-pill" data-tone="bad">{latest.status ?? latest.errorType}</span>
+				<details class="group">
+					<summary
+						class="flex flex-wrap items-start gap-x-3 gap-y-[0.35rem] cursor-pointer list-none rounded-[0.875rem] px-3.5 py-3 transition-colors duration-150 ease-[ease] hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
+					>
+						<span
+							class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+							data-tone="bad">{latest.status ?? latest.errorType}</span
+						>
 						<span class="min-w-0 grow basis-40">
-							<strong>{latest.context}</strong>
-							<span class="message">{latest.message}</span>
+							<strong class="block text-sm text-strong">{latest.context}</strong>
+							<span
+								class="line-clamp-2 font-mono text-xs [overflow-wrap:anywhere] text-muted group-open:hidden"
+								>{latest.message}</span
+							>
 						</span>
-						<span class="when">
-							{#if count > 1}<b>× {count}</b>{/if}
+						<span class="ml-auto flex gap-2 text-xs whitespace-nowrap text-muted">
+							{#if count > 1}<b class="text-strong">× {count}</b>{/if}
 							<time datetime={new Date(latest.at).toISOString()} title={formatDateTime(latest.at)}>
 								{ago(latest.at, now, localeState.value)}
 							</time>
 						</span>
-						<IconChevronDown class="turn size-4 shrink-0" aria-hidden="true" />
+						<IconChevronDown
+							class="size-4 shrink-0 text-muted transition-transform duration-[180ms] ease-[ease] group-open:rotate-180 motion-reduce:transition-none"
+							aria-hidden="true"
+						/>
 					</summary>
-					<div class="more">
+					<div class="px-3.5 pb-3.5 text-ink">
 						<p class="font-mono text-xs break-words">{latest.message}</p>
-						<dl>
+						<dl class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[0.8rem]">
 							{#if latest.route}
 								<div>
-									<dt>{m.adminErrorsWhere()}</dt>
+									<dt class="text-xs font-semibold text-muted">{m.adminErrorsWhere()}</dt>
 									<dd class="font-mono">{latest.route}</dd>
 								</div>
 							{/if}
 							{#if count > 1}
 								<div>
-									<dt>{m.adminErrorsSince()}</dt>
+									<dt class="text-xs font-semibold text-muted">{m.adminErrorsSince()}</dt>
 									<dd>{formatDateTime(firstAt)}</dd>
 								</div>
 							{/if}
 						</dl>
-						<h4>{m.adminErrorsRefs()}</h4>
+						<h4 class="mt-3 mb-[0.4rem] text-xs font-semibold text-muted">{m.adminErrorsRefs()}</h4>
 						<ul class="flex flex-wrap gap-2">
 							{#each times.slice(0, 12) as { at, requestId }, index (index)}
 								<li>
 									<button
 										type="button"
-										class="mn-button"
+										class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 										onclick={() => copyText(requestId, m.adminCopied(), m.toastCopyFailed())}
 									>
 										<IconCopy class="size-3.5" aria-hidden="true" />
@@ -102,102 +113,5 @@
 		{/each}
 	</ul>
 {:else}
-	<p class="admin-empty">{m.adminErrorsEmpty()}</p>
+	<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminErrorsEmpty()}</p>
 {/if}
-
-<style>
-	.errors {
-		border: 1px solid var(--line);
-		border-radius: 0.875rem;
-	}
-	.errors > li + li {
-		border-top: 1px solid var(--line);
-	}
-	summary {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 0.35rem 0.75rem;
-		border-radius: 0.875rem;
-		padding: 0.75rem 0.875rem;
-		cursor: pointer;
-		list-style: none;
-		transition: background-color 150ms ease;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary:hover {
-		background: var(--accent-soft);
-	}
-	summary:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	strong {
-		display: block;
-		font-size: 0.875rem;
-		color: var(--strong);
-	}
-	.message {
-		display: -webkit-box;
-		overflow: hidden;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-	}
-	details[open] .message {
-		display: none;
-	}
-	.when {
-		display: flex;
-		gap: 0.5rem;
-		margin-left: auto;
-		font-size: 0.75rem;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.when b {
-		color: var(--strong);
-	}
-	summary :global(.turn) {
-		color: var(--muted);
-		transition: transform 180ms ease;
-	}
-	details[open] :global(.turn) {
-		transform: rotate(180deg);
-	}
-	.more {
-		padding: 0 0.875rem 0.875rem;
-		color: var(--ink);
-	}
-	dl {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-		margin-top: 0.75rem;
-		font-size: 0.8rem;
-	}
-	dt,
-	h4 {
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	dd {
-		overflow-wrap: anywhere;
-	}
-	h4 {
-		margin: 0.75rem 0 0.4rem;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		summary,
-		summary :global(.turn) {
-			transition: none;
-		}
-	}
-</style>

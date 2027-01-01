@@ -185,8 +185,8 @@
 </script>
 
 {#snippet marked(value: string)}
-	{#each highlightWords(value, needle) as part, i (i)}{#if part.hit}<mark class="mn-mark"
-				>{part.text}</mark
+	{#each highlightWords(value, needle) as part, i (i)}{#if part.hit}<mark
+				class="rounded-[0.3em] bg-accent/25 px-[0.12em] text-inherit">{part.text}</mark
 			>{:else}{part.text}{/if}{/each}
 {/snippet}
 
@@ -201,9 +201,7 @@
 			class="{size} shrink-0 rounded-full object-cover shadow-sm"
 		/>
 	{:else}
-		<span
-			class="{size} grid shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
-		>
+		<span class="{size} grid shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
 			<DocIcon name={doc.icon} />
 		</span>
 	{/if}
@@ -214,27 +212,41 @@
 	<a
 		id="doc-{doc.slug}"
 		href={doc.href}
-		class={['guide', targets[picked]?.id === `doc-${doc.slug}` && 'is-picked']}
+		class={[
+			'group relative flex h-full flex-col justify-between gap-[0.9rem] overflow-hidden rounded-[1.25rem] border border-line bg-card px-5 pt-[1.15rem] pb-4 transition-[border-color,box-shadow,transform] duration-200 hover:border-accent focus-visible:border-accent active:scale-[0.99] motion-reduce:transition-none',
+			targets[picked]?.id === `doc-${doc.slug}` && 'border-accent! shadow-[0_0_0_3px_var(--ring)]'
+		]}
 		onclick={keepSearch}
 	>
 		<span class="flex gap-4">
 			{@render picture(doc, 'size-11')}
 			<span class="min-w-0">
-				<strong>{@render marked(doc.text[lang].name)}</strong>
-				<span class="summary">{@render marked(doc.text[lang].summary)}</span>
+				<strong class="block text-strong">{@render marked(doc.text[lang].name)}</strong>
+				<span class="mt-[0.2rem] block text-sm leading-[1.55] text-muted"
+					>{@render marked(doc.text[lang].summary)}</span
+				>
 			</span>
 		</span>
-		<span class="foot">
+		<span class="flex items-center gap-3 text-xs font-semibold text-muted">
 			<span>{m.docsMinRead({ minutes: doc.minutes[lang] })}</span>
 			{#if reading?.done}
-				<span class="done"><IconCheck class="size-3.5" aria-hidden="true" />{m.docsRead()}</span>
+				<span class="inline-flex items-center gap-1 text-accent"
+					><IconCheck class="size-3.5" aria-hidden="true" />{m.docsRead()}</span
+				>
 			{:else if isBegun(reading)}
-				<span class="text-[var(--accent)]">{m.docsPercentRead({ percent: reading.far })}</span>
+				<span class="text-accent">{m.docsPercentRead({ percent: reading.far })}</span>
 			{/if}
-			<IconArrowRight class="go size-4" aria-hidden="true" />
+			<IconArrowRight
+				class="ml-auto size-4 transition-[transform,color] duration-200 group-hover:translate-x-[3px] group-hover:text-accent group-focus-visible:translate-x-[3px] group-focus-visible:text-accent motion-reduce:transition-none"
+				aria-hidden="true"
+			/>
 		</span>
 		{#if isBegun(reading)}
-			<span class="line" style:transform="scaleX({reading.far / 100})" aria-hidden="true"></span>
+			<span
+				class="absolute right-0 bottom-0 left-0 h-[3px] origin-left bg-accent"
+				style:transform="scaleX({reading.far / 100})"
+				aria-hidden="true"
+			></span>
 		{/if}
 	</a>
 {/snippet}
@@ -252,35 +264,42 @@
 			/>
 
 			<section
-				class="desk"
+				class="rounded-[1.25rem] border border-line bg-card px-5 py-[1.1rem]"
 				aria-label={m.docsReadProgress()}
 				{@attach revealing({ y: 16, delay: 80 })}
 			>
 				<div class="flex items-center gap-4">
 					<ProgressRing class="w-14" value={read / nav.length} text={read} />
 					<div class="min-w-0">
-						<p class="font-bold text-[var(--strong)]">
+						<p class="font-bold text-strong">
 							{m.docsReadCount({ done: read, total: nav.length })}
 						</p>
-						<p class="text-xs text-[var(--muted)]">{m.docsProgressNote()}</p>
+						<p class="text-xs text-muted">{m.docsProgressNote()}</p>
 					</div>
 				</div>
 				{#if next}
-					<a href={nextHref} class="next">
+					<a
+						href={nextHref}
+						class="mt-4 flex min-h-[3.25rem] items-center gap-3 rounded-2xl bg-accent-soft py-[0.6rem] pr-[0.9rem] pl-[0.6rem] text-strong shadow-none transition-shadow duration-150 hover:shadow-[inset_0_0_0_1px_var(--accent)]"
+					>
 						{@render picture(next, 'size-9')}
 						<span class="min-w-0 flex-1">
-							<small>
+							<small class="block text-xs text-muted">
 								{begun ? m.docsContinue() : read ? m.docsNextUnread() : m.docsStartHere()}
 							</small>
-							<strong>{next.text[lang].name}</strong>
+							<strong class="block leading-tight">{next.text[lang].name}</strong>
 						</span>
 						<IconArrowRight class="size-4 shrink-0" aria-hidden="true" />
 					</a>
 				{:else}
-					<p class="mt-4 text-sm font-semibold text-[var(--accent)]">{m.docsAllRead()}</p>
+					<p class="mt-4 text-sm font-semibold text-accent">{m.docsAllRead()}</p>
 				{/if}
 				{#if read || begun}
-					<button type="button" class="reset" onclick={startOver}>
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center gap-[0.4rem] -mb-3 text-xs font-semibold text-muted hover:text-accent"
+						onclick={startOver}
+					>
 						<IconRotate class="size-3.5" aria-hidden="true" />
 						{m.docsProgressReset()}
 					</button>
@@ -310,7 +329,7 @@
 		{#if needle}
 			<div class="mt-8 grid gap-10">
 				{#if shown.length}
-					<ul class="cards">
+					<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">
 						{#each shown as doc (doc.slug)}
 							<li animate:flip={quick(260)} in:fade={quick(180)}>{@render card(doc)}</li>
 						{/each}
@@ -319,38 +338,48 @@
 				{#if inside.length}
 					<section aria-labelledby="inside-title">
 						<h2 id="inside-title" class="flex items-center gap-2 text-xl font-extrabold">
-							<IconText class="size-5 text-[var(--accent)]" aria-hidden="true" />
+							<IconText class="size-5 text-accent" aria-hidden="true" />
 							{m.docsInside()}
 						</h2>
-						<ul class="hits">
+						<ul class="mt-4 grid gap-[0.6rem]">
 							{#each inside as hit, i (hit.href)}
 								{const doc = $derived(bySlug.get(hit.slug))}
-								<li>
+								<li
+									class="motion-safe:animate-[hit-in_220ms_ease-out_both] [&:nth-child(2)]:[animation-delay:30ms] [&:nth-child(n+3)]:[animation-delay:60ms]"
+								>
 									<a
 										id="hit-{i}"
 										href={hit.href}
-										class={[targets[picked]?.id === `hit-${i}` && 'is-picked']}
+										class={[
+											'block rounded-2xl border border-line bg-card px-[1.1rem] py-[0.85rem] transition-colors duration-150 hover:border-accent',
+											targets[picked]?.id === `hit-${i}` &&
+												'border-accent! shadow-[0_0_0_3px_var(--ring)]'
+										]}
 										onclick={keepSearch}
 									>
-										<span class="where">
+										<span class="flex items-center gap-[0.35rem] text-xs font-semibold text-accent">
 											{#if doc}<DocIcon name={doc.icon} class="size-3.5" />{doc.text[lang]
 													.name}{/if}
 										</span>
-										<strong>{@render marked(hit.title)}</strong>
-										<span class="snippet">{@render marked(hit.snippet)}</span>
+										<strong class="mt-[0.15rem] block text-strong"
+											>{@render marked(hit.title)}</strong
+										>
+										<span class="mt-[0.15rem] block text-sm leading-[1.55] text-muted"
+											>{@render marked(hit.snippet)}</span
+										>
 									</a>
 								</li>
 							{/each}
 						</ul>
 					</section>
 				{:else if partsFailed}
-					<p class="text-sm text-[var(--muted)]" role="status">{m.docsInsideFailed()}</p>
+					<p class="text-sm text-muted" role="status">{m.docsInsideFailed()}</p>
 				{/if}
 				{#if !shown.length && !inside.length}
 					<EmptyState title={m.docsNothing({ query: needle })} text={m.docsNothingHint()}>
 						<button
 							type="button"
-							class="mn-pill is-small"
+							class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
 							onclick={() => {
 								q = '';
 								section = 'all';
@@ -367,15 +396,15 @@
 					{const about = $derived(SECTIONS[group.id])}
 					<section aria-labelledby="section-{group.id}">
 						<div
-							class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--line)] pb-3"
+							class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3"
 							{@attach revealing({ y: 14 })}
 						>
-							<h2 id="section-{group.id}" class="text-xl font-extrabold text-[var(--strong)]">
+							<h2 id="section-{group.id}" class="text-xl font-extrabold text-strong">
 								{about.title()}
 							</h2>
-							<p class="text-sm text-[var(--muted)]">{about.text()}</p>
+							<p class="text-sm text-muted">{about.text()}</p>
 						</div>
-						<ul class="cards mt-5">
+						<ul class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">
 							{#each group.docs as doc, i (doc.slug)}
 								<li {@attach revealing({ y: 16, delay: Math.min(i * 45, 180) })}>
 									{@render card(doc)}
@@ -390,187 +419,10 @@
 {/key}
 
 <style>
-	/* Reading progress */
-	.desk {
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.1rem 1.25rem;
-	}
-	.next {
-		display: flex;
-		min-height: 3.25rem;
-		align-items: center;
-		gap: 0.75rem;
-		margin-top: 1rem;
-		border-radius: 1rem;
-		background: var(--accent-soft);
-		padding: 0.6rem 0.9rem 0.6rem 0.6rem;
-		color: var(--strong);
-		transition: box-shadow 150ms ease;
-	}
-	.next:hover {
-		box-shadow: inset 0 0 0 1px var(--accent);
-	}
-	.next small {
-		display: block;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.next strong {
-		display: block;
-		line-height: 1.25;
-	}
-	.reset {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		margin-bottom: -0.75rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.reset:hover {
-		color: var(--accent);
-	}
-
-	/* Guides */
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-		gap: 1rem;
-	}
-	.guide {
-		position: relative;
-		display: flex;
-		height: 100%;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 0.9rem;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.15rem 1.25rem 1rem;
-		transition:
-			border-color 180ms ease,
-			box-shadow 180ms ease,
-			transform 180ms ease;
-	}
-	.guide strong {
-		display: block;
-		color: var(--strong);
-	}
-	.summary {
-		display: block;
-		margin-top: 0.2rem;
-		font-size: 0.875rem;
-		line-height: 1.55;
-		color: var(--muted);
-	}
-	.foot {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.done {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		color: var(--accent);
-	}
-	.guide :global(.go) {
-		margin-left: auto;
-		transition:
-			transform 180ms ease,
-			color 180ms ease;
-	}
-	.line {
-		position: absolute;
-		inset: auto 0 0;
-		height: 3px;
-		background: var(--accent);
-		transform-origin: 0 50%;
-	}
-	.guide:hover,
-	.guide:focus-visible {
-		border-color: var(--accent);
-	}
-	.guide:hover :global(.go),
-	.guide:focus-visible :global(.go) {
-		transform: translateX(3px);
-		color: var(--accent);
-	}
-	.guide:active {
-		transform: scale(0.99);
-	}
-	.is-picked {
-		border-color: var(--accent) !important;
-		box-shadow: 0 0 0 3px var(--ring);
-	}
-
-	/* Matches in the text */
-	.hits {
-		display: grid;
-		gap: 0.6rem;
-		margin-top: 1rem;
-	}
-	.hits a {
-		display: block;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.85rem 1.1rem;
-		transition: border-color 150ms ease;
-	}
-	.hits a:hover {
-		border-color: var(--accent);
-	}
-	.where {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--accent);
-	}
-	.hits strong {
-		display: block;
-		margin-top: 0.15rem;
-		color: var(--strong);
-	}
-	.snippet {
-		display: block;
-		margin-top: 0.15rem;
-		font-size: 0.875rem;
-		line-height: 1.55;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.hits li {
-			animation: hit-in 220ms ease-out both;
-		}
-		.hits li:nth-child(2) {
-			animation-delay: 30ms;
-		}
-		.hits li:nth-child(n + 3) {
-			animation-delay: 60ms;
-		}
-	}
-	@keyframes hit-in {
+	@keyframes -global-hit-in {
 		from {
 			opacity: 0;
 			transform: translateY(6px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.guide,
-		.guide :global(.go) {
-			transition: none;
 		}
 	}
 </style>

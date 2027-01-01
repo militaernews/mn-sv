@@ -236,7 +236,7 @@
 
 <PageHeader title={m.nmIndexHeading()}>
 	{#if data.channelCount}
-		<p class="mn-page-lead">
+		<p class="mt-2 max-w-[68ch] text-base leading-relaxed text-muted [text-wrap:pretty]">
 			{m.nmIndexSpan({
 				channels: full(data.channelCount, locale),
 				countries: full(data.facets.regions.length, locale),
@@ -244,10 +244,10 @@
 			})}
 		</p>
 	{/if}
-	<div class="deeds mt-4">
+	<div class="mt-4 flex gap-2 [grid-area:deeds]">
 		<button
 			type="button"
-			class="mn-pill"
+			class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 			aria-pressed={drawing}
 			disabled={data.page.total === 0}
 			onclick={() => (drawing = !drawing)}
@@ -255,7 +255,10 @@
 			<IconDices class="size-4" aria-hidden="true" />
 			<span class="max-sm:sr-only">{m.nmSurprise()}</span>
 		</button>
-		<a href="/newsmix/channel/new" class="mn-pill is-main">
+		<a
+			href="/newsmix/channel/new"
+			class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+		>
 			<IconPlus class="size-4" aria-hidden="true" />
 			<span class="max-sm:hidden">{m.nmAddChannel()}</span>
 			<span class="sm:hidden">{m.nmAddChannelShort()}</span>
@@ -263,21 +266,23 @@
 	</div>
 </PageHeader>
 
-<div class="board">
+<div class="grid gap-6 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
 	{#if data.facets.regions.length || narrowed}
-		<aside class="side mn-sticky-aside">
+		<aside
+			class="hidden sticky top-[var(--sticky-top)] max-h-[calc(100dvh-var(--site-header)-2*var(--sticky-gap))] overflow-y-auto overscroll-contain [scrollbar-width:thin] lg:grid lg:content-start lg:gap-[1.1rem] lg:pb-4"
+		>
 			<ChannelFilters facets={data.facets} {query} href={address} />
 			{#if recent.length}<RecentChannels channels={recent} />{/if}
 		</aside>
 	{/if}
 
-	<div class="main">
+	<div class="min-w-0">
 		<form
 			bind:this={searchBox}
 			method="GET"
 			action="/newsmix"
 			role="search"
-			class="search"
+			class="sticky top-[var(--sticky-top)] z-20 mb-3 [anchor-name:--nm-search]"
 			onfocusin={() => (focused = true)}
 			onfocusout={(event) => {
 				const next = event.relatedTarget;
@@ -306,14 +311,23 @@
 			{#if query.kind}<input type="hidden" name="kind" value={query.kind} />{/if}
 			{#if query.official}<input type="hidden" name="official" value="1" />{/if}
 			{#if recent.length}
-				<div bind:this={offer} class={['offer', offering && 'open']} popover="manual">
+				<div
+					bind:this={offer}
+					class={[
+						'fixed inset-auto m-0 max-h-[calc(100dvh-var(--sticky-top)-5rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-2xl border border-line bg-card px-2 pt-[0.7rem] pb-2 shadow-[0_18px_50px_-20px_rgb(0_0_0/0.55)] [left:anchor(left)] [position-anchor:--nm-search] [top:calc(anchor(bottom)+0.4rem)] [width:anchor-size(width)] [&:popover-open]:block',
+						offering
+							? '[@supports_not_selector(:popover-open)]:block'
+							: '[@supports_not_selector(:popover-open)]:hidden'
+					]}
+					popover="manual"
+				>
 					<RecentChannels channels={recent} row />
 				</div>
 			{/if}
 		</form>
 
 		{#if countries.length > 2}
-			<div class="chips">
+			<div class="mb-3 lg:hidden">
 				<FilterChips
 					options={countries}
 					value={query.region}
@@ -323,24 +337,31 @@
 			</div>
 		{/if}
 
-		<div class="tools">
-			<p aria-live="polite" class={[!filtered && 'max-sm:sr-only']}>
+		<div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+			<p
+				aria-live="polite"
+				class={['flex-[1_1_100%] text-muted sm:flex-1', !filtered && 'max-sm:sr-only']}
+			>
 				{filtered
 					? m.nmResults({ count: full(data.page.total, locale) })
 					: m.nmAllChannels({ count: full(data.page.total, locale) })}
 			</p>
 			<button
 				type="button"
-				class="mn-pill is-small only-narrow"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 lg:hidden"
 				onclick={() => (filtersOpen = true)}
 			>
 				<IconSliders class="size-4" aria-hidden="true" />{m.nmFilterTitle()}
-				{#if narrowed}<span class="how-many">{narrowed}</span>{/if}
+				{#if narrowed}<span
+						class="grid h-5 min-w-5 place-items-center rounded-full bg-accent text-xs text-accent-ink"
+						>{narrowed}</span
+					>{/if}
 			</button>
 			<PairSwitch />
-			<label class="sort">
+			<label class="min-w-0 flex-[1_0_8rem] sm:flex-none">
 				<span class="sr-only">{m.nmSortLabel()}</span>
 				<select
+					class="min-h-11 w-full rounded-full border border-line bg-card px-4 text-sm font-bold text-strong hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 					value={query.sort}
 					onchange={(event) => apply({ sort: event.currentTarget.value as Sort })}
 				>
@@ -352,18 +373,25 @@
 		</div>
 
 		{#if active.length}
-			<ul class="active">
+			<ul class="mb-3 flex flex-wrap items-center gap-[0.4rem]">
 				{#each active as item (item.label)}
 					<li in:fade={{ duration: prefersReducedMotion.current ? 0 : 150 }}>
 						<a
 							href={item.href}
 							data-sveltekit-reset="false"
 							aria-label={m.nmFilterRemove({ name: item.label })}
+							class="relative inline-flex min-h-8 items-center gap-[0.4rem] rounded-full bg-accent-soft pr-[0.6rem] pl-[0.8rem] text-[0.8rem] font-bold text-strong after:absolute after:inset-[-0.35rem_0] after:content-[''] hover:[background-color:color-mix(in_srgb,var(--accent)_28%,transparent)]"
 							>{item.label}<IconX class="size-3.5" aria-hidden="true" /></a
 						>
 					</li>
 				{/each}
-				<li><button type="button" class="undo" onclick={reset}>{m.nmFilterReset()}</button></li>
+				<li>
+					<button
+						type="button"
+						class="min-h-11 px-2 text-[0.8rem] font-bold text-accent hover:underline"
+						onclick={reset}>{m.nmFilterReset()}</button
+					>
+				</li>
 			</ul>
 		{/if}
 
@@ -371,21 +399,25 @@
 
 		{#if data.loadError}
 			<Notice text={m.nmLoadError()}>
-				<button type="button" class="mn-pill is-small mt-2" onclick={() => refreshAll()}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-2"
+					onclick={() => refreshAll()}
+				>
 					{m.nmRetry()}
 				</button>
 			</Notice>
 		{:else if items.length === 0}
-			<div class="empty">
+			<div>
 				<EmptyState
 					icon={IconSearchX}
 					title={m.nmEmptyTitle()}
 					text={query.q ? m.nmEmptySearch({ query: query.q }) : m.nmEmptyFilter()}
 				>
-					<div class="ways">
+					<div class="mt-[0.8rem] flex flex-wrap justify-center gap-2">
 						{#if data.unfiltered}
 							<a
-								class="mn-pill is-main"
+								class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 								href={queryHref('/newsmix', {
 									...query,
 									region: '',
@@ -398,14 +430,22 @@
 							>
 						{/if}
 						{#if filtered}
-							<button type="button" class="mn-pill" onclick={reset}>{m.nmFilterReset()}</button>
+							<button
+								type="button"
+								class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+								onclick={reset}>{m.nmFilterReset()}</button
+							>
 						{/if}
-						<a href="/newsmix/channel/new" class="mn-pill">{m.nmAddChannel()}</a>
+						<a
+							href="/newsmix/channel/new"
+							class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+							>{m.nmAddChannel()}</a
+						>
 					</div>
 				</EmptyState>
 			</div>
 			{#if data.near.length}
-				<h2 class="near">{m.nmNear()}</h2>
+				<h2 class="mt-5 mb-2 text-[0.9rem] font-bold text-muted">{m.nmNear()}</h2>
 				<ChannelRows channels={data.near} keys />
 			{/if}
 		{:else}
@@ -419,9 +459,14 @@
 			/>
 
 			{#if next !== null}
-				<div class="further" {@attach autoload}>
+				<div class="mt-4 grid justify-items-center gap-2 text-sm" {@attach autoload}>
 					{#if moreFailed}<p>{m.nmLoadMoreFailed()}</p>{/if}
-					<button type="button" class="mn-pill" onclick={loadMore} disabled={loadingMore}>
+					<button
+						type="button"
+						class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+						onclick={loadMore}
+						disabled={loadingMore}
+					>
 						{m.nmLoadMore({
 							shown: full(items.length, locale),
 							total: full(data.page.total, locale)
@@ -429,7 +474,7 @@
 					</button>
 				</div>
 			{:else if items.length > 12}
-				<p class="end">{m.nmEndOfList()}</p>
+				<p class="mt-4 text-center text-[0.8rem] text-muted">{m.nmEndOfList()}</p>
 			{/if}
 		{/if}
 	</div>
@@ -437,202 +482,13 @@
 
 <BottomSheet bind:open={filtersOpen} title={m.nmFilterTitle()}>
 	{#snippet controls()}
-		<button type="button" class="mn-pill is-small is-main" onclick={() => (filtersOpen = false)}>
+		<button
+			type="button"
+			class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
+			onclick={() => (filtersOpen = false)}
+		>
 			{m.nmFilterShow({ count: full(data.page.total, locale) })}
 		</button>
 	{/snippet}
 	<ChannelFilters facets={data.facets} {query} href={address} />
 </BottomSheet>
-
-<style>
-	.deeds {
-		display: flex;
-		grid-area: deeds;
-		gap: 0.5rem;
-	}
-	.board {
-		display: grid;
-		gap: 1.5rem;
-	}
-	.main {
-		min-width: 0;
-	}
-	.side {
-		display: none;
-	}
-	.search {
-		position: sticky;
-		top: var(--sticky-top);
-		anchor-name: --nm-search;
-		z-index: 20;
-		margin-bottom: 0.75rem;
-	}
-	/* The channels opened last, offered while the field is empty and in use. */
-	.offer {
-		position: fixed;
-		inset: auto;
-		position-anchor: --nm-search;
-		top: calc(anchor(bottom) + 0.4rem);
-		left: anchor(left);
-		width: anchor-size(width);
-		max-width: calc(100vw - 1rem);
-		max-height: calc(100dvh - var(--sticky-top) - 5rem);
-		margin: 0;
-		overflow-y: auto;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		box-shadow: 0 18px 50px -20px rgb(0 0 0 / 0.55);
-		padding: 0.7rem 0.5rem 0.5rem;
-	}
-	.offer:popover-open {
-		display: block;
-	}
-	@supports not selector(:popover-open) {
-		.offer {
-			display: none;
-		}
-		.offer.open {
-			display: block;
-		}
-	}
-	.chips {
-		margin-bottom: 0.75rem;
-	}
-	.tools {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
-		font-size: 0.875rem;
-	}
-	.tools p {
-		flex: 1 1 100%;
-		color: var(--muted);
-	}
-	.how-many {
-		display: grid;
-		min-width: 1.25rem;
-		height: 1.25rem;
-		place-items: center;
-		border-radius: 999px;
-		background: var(--accent);
-		font-size: 0.75rem;
-		color: var(--accent-ink);
-	}
-	/* Too little room beside the buttons: a line of its own. */
-	.sort {
-		min-width: 0;
-		flex: 1 0 8rem;
-	}
-	select {
-		width: 100%;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	select:hover {
-		border-color: var(--accent);
-	}
-	select:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.active {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		margin-bottom: 0.75rem;
-	}
-	.active a {
-		position: relative;
-		display: inline-flex;
-		min-height: 2rem;
-		align-items: center;
-		gap: 0.4rem;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding-inline: 0.8rem 0.6rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.active a::after {
-		content: '';
-		position: absolute;
-		inset: -0.35rem 0;
-	}
-	.active a:hover {
-		background: color-mix(in srgb, var(--accent) 28%, transparent);
-	}
-	.undo {
-		min-height: 2.75rem;
-		padding-inline: 0.5rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.undo:hover {
-		text-decoration: underline;
-	}
-	.empty :global(.mn-empty) {
-		justify-items: center;
-		text-align: center;
-	}
-	.ways {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.5rem;
-		margin-top: 0.8rem;
-	}
-	.near {
-		margin: 1.25rem 0 0.5rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.further {
-		display: grid;
-		justify-items: center;
-		gap: 0.5rem;
-		margin-top: 1rem;
-		font-size: 0.875rem;
-	}
-	.end {
-		margin-top: 1rem;
-		text-align: center;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	@media (width >= 40rem) {
-		.tools p {
-			flex: 1;
-		}
-		.sort {
-			flex: none;
-		}
-	}
-	@media (width >= 64rem) {
-		.board {
-			grid-template-columns: 14.5rem minmax(0, 1fr);
-		}
-		.side {
-			display: grid;
-			align-content: start;
-			gap: 1.1rem;
-			padding-bottom: 1rem;
-		}
-		.chips,
-		.only-narrow {
-			display: none;
-		}
-	}
-</style>

@@ -32,7 +32,10 @@
 {#if cover}
 	{const fine = $derived(cover.state === 'complete')}
 	{#if cover.state !== 'unknown'}
-		<p class="admin-notice verdict" data-tone={fine ? 'ok' : 'warn'}>
+		<p
+			class="mt-0 mb-3 flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--tone)_45%,transparent)] bg-[color-mix(in_srgb,var(--tone)_10%,var(--card))] px-3.5 py-3 text-sm text-ink"
+			data-tone={fine ? 'ok' : 'warn'}
+		>
 			{#if fine}
 				<IconCircleCheck class="mt-0.5 size-4 shrink-0 text-[var(--tone)]" aria-hidden="true" />
 			{:else}
@@ -47,7 +50,10 @@
 					{m.adminVizComplete()}
 				{/if}
 				{#if !fine}
-					<a class="admin-link service" href="/admin/health#services">
+					<a
+						class="ml-[0.375rem] inline-flex min-h-11 items-center gap-1 -my-2.5 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+						href="/admin/health#services"
+					>
 						{m.adminHealthServices()}
 						<IconArrowRight class="size-3.5" aria-hidden="true" />
 					</a>
@@ -55,7 +61,7 @@
 			</span>
 		</p>
 	{/if}
-	<div class="admin-figures is-wide">
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-3">
 		<Stat
 			label={m.adminVizFound()}
 			value={cover.state === 'silent' ? null : cover.found}
@@ -85,7 +91,7 @@
 					}))}
 				/>
 			{:else}
-				<p class="admin-empty">{m.adminVizNothing()}</p>
+				<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminVizNothing()}</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
@@ -106,7 +112,7 @@
 					mono
 				/>
 			{:else}
-				<p class="admin-empty">{m.adminVizNothing()}</p>
+				<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminVizNothing()}</p>
 			{/if}
 		{/snippet}
 	</AdminCard>
@@ -122,12 +128,3 @@
 		<SearchTest />
 	{/snippet}
 </AdminCard>
-
-<style>
-	.verdict {
-		margin-block: 0 0.75rem;
-	}
-	.service {
-		margin-left: 0.375rem;
-	}
-</style>

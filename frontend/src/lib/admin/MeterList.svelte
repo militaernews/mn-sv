@@ -38,101 +38,59 @@
 	const shown = $derived(all ? items : items.slice(0, show));
 </script>
 
-<ul class="meters">
+<ul class="grid gap-[0.7rem]">
 	{#each shown as item (item.key)}
-		<li>
+		<li class="group relative">
 			<div class="flex items-baseline gap-2">
 				{#if item.href}
-					<a class={['name', mono && 'font-mono text-xs']} href={item.href}>{item.label}</a>
+					<a
+						class={[
+							"relative min-w-0 font-semibold text-accent [overflow-wrap:anywhere] after:absolute after:inset-x-[-0.25rem] after:inset-y-[-0.35rem] after:rounded-lg after:content-[''] hover:underline hover:underline-offset-[3px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent",
+							mono ? 'font-mono text-xs' : 'text-sm'
+						]}
+						href={item.href}>{item.label}</a
+					>
 				{:else}
-					<span class={['name', mono && 'font-mono text-xs']}>{item.label}</span>
+					<span
+						class={[
+							'min-w-0 font-semibold text-ink [overflow-wrap:anywhere]',
+							mono ? 'font-mono text-xs' : 'text-sm'
+						]}>{item.label}</span
+					>
 				{/if}
 				{#if item.hint}
-					<span class="shrink-0 text-xs text-[var(--muted)]">{item.hint}</span>
+					<span class="shrink-0 text-xs text-muted">{item.hint}</span>
 				{/if}
 				{#if item.code && item.code !== item.label}
-					<code class="truncate text-[0.7rem] text-[var(--muted)]">{item.code}</code>
+					<code class="truncate text-[0.7rem] text-muted">{item.code}</code>
 				{/if}
-				<span
-					class="ml-auto shrink-0 text-right text-sm font-bold text-[var(--strong)] tabular-nums"
-				>
+				<span class="ml-auto shrink-0 text-right text-sm font-bold text-strong tabular-nums">
 					{item.text ?? full(item.value, localeState.value)}
 				</span>
 				{#if item.note}
 					<span
-						class="min-w-10 shrink-0 text-right text-xs whitespace-nowrap text-[var(--muted)] tabular-nums"
+						class="min-w-10 shrink-0 text-right text-xs whitespace-nowrap text-muted tabular-nums"
 					>
 						{item.note}
 					</span>
 				{/if}
 			</div>
-			<div class="track">
+			<div class="mt-[0.3rem] h-2">
 				<!-- Nothing has no bar; the least that is there still shows. -->
-				{#if item.value > 0}<span style:width="{(item.value / most) * 100}%"></span>{/if}
+				{#if item.value > 0}<span
+						class="block h-full min-w-[2px] rounded-r-[4px] bg-accent transition-[width] duration-[220ms] ease-[ease] motion-reduce:transition-none group-has-[a:hover]:brightness-[1.12]"
+						style:width="{(item.value / most) * 100}%"
+					></span>{/if}
 			</div>
 		</li>
 	{/each}
 </ul>
 {#if items.length > show}
-	<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
+	<button
+		type="button"
+		class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+		onclick={() => (all = !all)}
+	>
 		{all ? m.showLess() : m.intelShowAll({ count: items.length })}
 	</button>
 {/if}
-
-<style>
-	.meters {
-		display: grid;
-		gap: 0.7rem;
-	}
-	.name {
-		min-width: 0;
-		font-size: 0.875rem;
-		font-weight: 600;
-		overflow-wrap: anywhere;
-		color: var(--ink);
-	}
-	li {
-		position: relative;
-	}
-	a.name {
-		color: var(--accent);
-	}
-	/* The whole row opens the link: 44 px for a finger. */
-	a.name::after {
-		content: '';
-		position: absolute;
-		inset: -0.35rem -0.25rem;
-		border-radius: 0.5rem;
-	}
-	a.name:focus-visible {
-		outline: none;
-	}
-	a.name:focus-visible::after {
-		outline: 2px solid var(--accent);
-	}
-	li:has(a.name:hover) .track > span {
-		filter: brightness(1.12);
-	}
-	a.name:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.track {
-		height: 0.5rem;
-		margin-top: 0.3rem;
-	}
-	.track > span {
-		display: block;
-		min-width: 2px;
-		height: 100%;
-		/* The base is square, the end that carries the value is round. */
-		border-radius: 0 4px 4px 0;
-		background: var(--accent);
-		transition: width 220ms ease;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.track > span {
-			transition: none;
-		}
-	}
-</style>

@@ -16,37 +16,48 @@
 	}
 </script>
 
-<ul class={[base !== undefined && 'is-compared']}>
+<ul>
 	{#each figure.labels as label, i (label)}
 		<li>
 			<button
 				type="button"
+				class="grid min-h-11 w-full grid-cols-[8.5rem_minmax(0,1fr)_5rem] items-stretch gap-3 rounded-[0.6rem] px-2 text-left text-[0.9rem] hover:bg-page-2 focus-visible:outline-offset-[-2px] aria-pressed:bg-accent-soft max-[40rem]:grid-cols-[6.25rem_minmax(0,1fr)_3.9rem] max-[40rem]:gap-2 max-[40rem]:px-[0.35rem] max-[40rem]:text-[0.85rem]"
 				aria-pressed={base === i}
 				onclick={() => (base = base === i ? undefined : i)}
 			>
-				<span class="name" lang="en">
+				<span class="self-center font-semibold leading-[1.25] text-strong" lang="en">
 					{label}
-					{#if figure.meaning}<small>{figure.meaning[i]}</small>{/if}
+					{#if figure.meaning}<small class="block text-xs font-medium text-muted"
+							>{figure.meaning[i]}</small
+						>{/if}
 				</span>
-				<span class="lane" aria-hidden="true">
+				<span class="relative flex items-center" aria-hidden="true">
 					<span
-						class="bar"
+						class={[
+							'h-[1.1rem] min-w-[2px] origin-left rounded-r-[4px] bg-[var(--nm-c1)] transition-opacity duration-150 motion-safe:animate-[grow_250ms_cubic-bezier(0.22,1,0.36,1)_backwards] motion-reduce:transition-none',
+							base !== undefined && base !== i && 'opacity-50'
+						]}
 						style:width="{shareOf(figure, values[i]) * 100}%"
 						style:animation-delay="{i * 18}ms"
 					></span>
 					{#if base !== undefined && base !== i}
-						<span class="reference" style:left="{shareOf(figure, values[base]) * 100}%"></span>
+						<span
+							class="absolute inset-y-0 border-l-[1.5px] border-dashed border-muted"
+							style:left="{shareOf(figure, values[base]) * 100}%"
+						></span>
 					{/if}
 				</span>
-				<span class="value">
+				<span class="self-center text-right font-semibold leading-[1.25] text-strong tabular-nums">
 					{written(figure, values[i], locale)}
-					{#if base !== undefined && base !== i}<small>{times(values[i])}</small>{/if}
+					{#if base !== undefined && base !== i}<small class="block text-xs font-medium text-muted"
+							>{times(values[i])}</small
+						>{/if}
 				</span>
 			</button>
 		</li>
 	{/each}
 </ul>
-<p class="hint" role="status">
+<p class="mt-[0.6rem] px-2 text-[0.8rem] text-muted" role="status">
 	{base === undefined
 		? m.researchRowCompare()
 		: m.researchRowCompared({
@@ -56,91 +67,7 @@
 </p>
 
 <style>
-	button {
-		display: grid;
-		width: 100%;
-		min-height: 2.75rem;
-		grid-template-columns: 8.5rem minmax(0, 1fr) 5rem;
-		align-items: stretch;
-		gap: 0.75rem;
-		border-radius: 0.6rem;
-		padding-inline: 0.5rem;
-		text-align: left;
-		font-size: 0.9rem;
-	}
-	button:hover {
-		background: var(--bg-2);
-	}
-	button:focus-visible {
-		outline-offset: -2px;
-	}
-	.name,
-	.value {
-		align-self: center;
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--strong);
-	}
-	small {
-		display: block;
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.lane {
-		position: relative;
-		display: flex;
-		align-items: center;
-	}
-	.bar {
-		height: 1.1rem;
-		min-width: 2px;
-		border-radius: 0 4px 4px 0;
-		background: var(--nm-c1);
-		transform-origin: 0 50%;
-		transition: opacity 150ms ease;
-	}
-	/* While comparing, the chosen bar keeps its full colour. */
-	.is-compared button:not([aria-pressed='true']) .bar {
-		opacity: 0.5;
-	}
-	button[aria-pressed='true'] {
-		background: var(--accent-soft);
-	}
-	.reference {
-		position: absolute;
-		inset-block: 0;
-		border-left: 1.5px dashed var(--muted);
-	}
-	.value {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	.hint {
-		margin-top: 0.6rem;
-		padding-inline: 0.5rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	@media (max-width: 40rem) {
-		button {
-			grid-template-columns: 6.25rem minmax(0, 1fr) 3.9rem;
-			gap: 0.5rem;
-			padding-inline: 0.35rem;
-			font-size: 0.85rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.bar {
-			animation: grow 250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.bar {
-			transition: none;
-		}
-	}
-	@keyframes grow {
+	@keyframes -global-grow {
 		from {
 			transform: scaleX(0);
 		}

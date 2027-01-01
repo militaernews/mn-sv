@@ -40,34 +40,41 @@
 	);
 </script>
 
-<div class="overview">
-	<dl>
+<div
+	class="grid gap-x-8 gap-y-[1.1rem] rounded-2xl border border-line bg-card p-4 md:grid-cols-2 md:p-5"
+>
+	<dl class="flex flex-wrap items-start gap-x-8 gap-y-[0.9rem] empty:hidden md:col-span-full">
 		{#if figures.subscriptions}
-			<div>
-				<dd title={full(figures.subscriptions, locale)}>
+			<div class="grid">
+				<dd
+					class="text-[1.6rem] font-extrabold leading-[1.2] tabular-nums text-strong"
+					title={full(figures.subscriptions, locale)}
+				>
 					<CountUp
 						value={figures.subscriptions}
 						format={(value) => compact(Math.max(0, value), locale)}
 					/>
 				</dd>
-				<dt>{m.nmGroupReach()}</dt>
+				<dt class="text-[0.8rem] text-muted">{m.nmGroupReach()}</dt>
 			</div>
 		{/if}
 		{#if figures.perDay}
-			<div>
-				<dd>
+			<div class="grid">
+				<dd class="text-[1.6rem] font-extrabold leading-[1.2] tabular-nums text-strong">
 					<CountUp
 						value={figures.perDay}
 						format={(value) => full(Math.max(0, Math.round(value)), locale)}
 					/>
 				</dd>
-				<dt>{m.nmGroupPosts()}</dt>
+				<dt class="text-[0.8rem] text-muted">{m.nmGroupPosts()}</dt>
 			</div>
 		{/if}
 		{#if figures.quiet}
-			<div>
-				<dd>{full(figures.quiet, locale)}</dd>
-				<dt>{m.nmGroupQuiet()}</dt>
+			<div class="grid">
+				<dd class="text-[1.6rem] font-extrabold leading-[1.2] tabular-nums text-strong">
+					{full(figures.quiet, locale)}
+				</dd>
+				<dt class="text-[0.8rem] text-muted">{m.nmGroupQuiet()}</dt>
 			</div>
 		{/if}
 	</dl>
@@ -78,46 +85,3 @@
 		<ShareBar title={m.nmKinds()} parts={kinds} bind:value={kind} />
 	{/if}
 </div>
-
-<style>
-	.overview {
-		display: grid;
-		gap: 1.1rem 2rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1rem;
-	}
-	dl {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: start;
-		gap: 0.9rem 2rem;
-	}
-	dl div {
-		display: grid;
-	}
-	dl:empty {
-		display: none;
-	}
-	dd {
-		font-size: 1.6rem;
-		font-weight: 800;
-		line-height: 1.2;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	dt {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	@media (width >= 48rem) {
-		.overview {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			padding: 1.25rem;
-		}
-		dl {
-			grid-column: 1 / -1;
-		}
-	}
-</style>

@@ -63,11 +63,22 @@
 		sourcesHref({ q: name.replace(/^@/, ''), account: '', active: '', page: 0 }, 0);
 </script>
 
-<li class="admin-card mn-card collector" data-testid="collector-{account.apiId}" data-tone={worst}>
-	<header>
+<li
+	class={[
+		'min-w-0 rounded-card border bg-card p-5 shadow-[0_12px_36px_#0000000d] max-[26rem]:p-4 flex flex-col gap-4',
+		worst ? 'border-[color-mix(in_oklab,var(--tone)_55%,var(--line))]' : 'border-line'
+	]}
+	data-testid="collector-{account.apiId}"
+	data-tone={worst}
+>
+	<header class="flex items-start gap-3">
 		<div class="min-w-0">
-			<h3>{account.name}</h3>
-			<p class="ids">
+			<h3 class="text-[1.0625rem] font-extrabold [overflow-wrap:anywhere] text-strong">
+				{account.name}
+			</h3>
+			<p
+				class="flex flex-wrap gap-x-2 font-mono text-[0.6875rem] [overflow-wrap:anywhere] text-muted"
+			>
 				{#if status?.username}<span>@{status.username}</span>{/if}
 				<span>{account.apiId}</span>
 			</p>
@@ -75,13 +86,19 @@
 		<div class="ml-auto text-right">
 			<p class="flex flex-wrap justify-end gap-1">
 				{#if status?.premium}
-					<span class="admin-pill" data-tone="info">{m.adminCollectorsPremium()}</span>
+					<span
+						class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+						data-tone="info">{m.adminCollectorsPremium()}</span
+					>
 				{/if}
-				<span class="admin-pill" data-tone={stands.tone}>{stands.text}</span>
+				<span
+					class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+					data-tone={stands.tone}>{stands.text}</span
+				>
 			</p>
 			{#if reportedAt}
 				<time
-					class="mt-1 block text-xs text-[var(--muted)]"
+					class="mt-1 block text-xs text-muted"
 					datetime={new Date(reportedAt).toISOString()}
 					title={formatDateTime(reportedAt)}
 				>
@@ -92,7 +109,9 @@
 	</header>
 
 	{#if notes.length}
-		<ul class="notes">
+		<ul
+			class="grid gap-2.5 rounded-xl bg-page-2 px-3.5 py-3 text-[0.8125rem] leading-[1.45] text-ink"
+		>
 			{#each notes as note (note.kind)}
 				{const Icon = $derived(
 					note.kind === 'wait'
@@ -101,7 +120,7 @@
 							? IconCircleDashed
 							: IconTriangleAlert
 				)}
-				<li data-tone={note.tone}>
+				<li class="flex gap-2" data-tone={note.tone}>
 					<Icon class="mt-0.5 size-4 shrink-0 text-[var(--tone,var(--muted))]" aria-hidden="true" />
 					<div class="min-w-0">
 						{#if note.kind === 'silent'}
@@ -117,19 +136,29 @@
 								: m.adminCollectorsAllFull()}
 						{:else if note.kind === 'missing'}
 							<strong>{m.adminCollectorsNotJoined({ count: full(note.count, locale) })}</strong>
-							<span class="names">
-								{#each note.names as name (name)}<a href={find(name)}>{name}</a>{/each}
+							<span class="flex flex-wrap gap-x-3.5 text-muted">
+								{#each note.names as name (name)}<a
+										class="py-1 font-semibold [overflow-wrap:anywhere] text-accent hover:underline hover:underline-offset-[3px] [@media(pointer:coarse)]:py-[0.8rem]"
+										href={find(name)}>{name}</a
+									>{/each}
 								{#if note.count > note.names.length && note.names.length}…{/if}
 							</span>
 						{:else if note.kind === 'wait'}
 							{m.adminCollectorsWait({ time: span(note.seconds, locale) })}
-							<code>{note.text}</code>
+							<code class="mt-0.5 block text-xs [overflow-wrap:anywhere] text-muted"
+								>{note.text}</code
+							>
 						{:else}
 							<strong>{m.adminCollectorsLastError()}</strong>
-							<code>{note.text}</code>
+							<code class="mt-0.5 block text-xs [overflow-wrap:anywhere] text-muted"
+								>{note.text}</code
+							>
 							{#if note.name}
-								<span class="names">
-									<a href={find(note.name)}>{m.adminCollectorsFind({ name: `@${note.name}` })}</a>
+								<span class="flex flex-wrap gap-x-3.5 text-muted">
+									<a
+										class="py-1 font-semibold [overflow-wrap:anywhere] text-accent hover:underline hover:underline-offset-[3px] [@media(pointer:coarse)]:py-[0.8rem]"
+										href={find(note.name)}>{m.adminCollectorsFind({ name: `@${note.name}` })}</a
+									>
 								</span>
 							{/if}
 						{/if}
@@ -157,8 +186,8 @@
 	{#if account.posts30d > 0}
 		<div>
 			<p class="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-				<span class="font-semibold text-[var(--ink)]">{m.adminCollectorsPosts()}</span>
-				<strong class="ml-auto text-[var(--strong)] tabular-nums">
+				<span class="font-semibold text-ink">{m.adminCollectorsPosts()}</span>
+				<strong class="ml-auto text-strong tabular-nums">
 					{full(account.posts30d, locale)}
 				</strong>
 			</p>
@@ -172,12 +201,12 @@
 			/>
 		</div>
 	{:else if status}
-		<p class="text-sm text-[var(--muted)]">{m.adminCollectorsNoPosts()}</p>
+		<p class="text-sm text-muted">{m.adminCollectorsNoPosts()}</p>
 	{/if}
 
 	{#if account.assigned > 0}
 		<a
-			class="mn-button own"
+			class="btn mt-auto h-auto min-h-11 whitespace-normal rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 			href={sourcesHref({ q: '', account: String(account.apiId), active: '', page: 0 }, 0)}
 		>
 			{m.adminCollectorsOwn({
@@ -188,83 +217,3 @@
 		</a>
 	{/if}
 </li>
-
-<style>
-	.collector {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	/* A problem is seen from the edge of the card before anything is read. */
-	.collector[data-tone] {
-		border-color: color-mix(in oklab, var(--tone) 55%, var(--line));
-	}
-	header {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.75rem;
-	}
-	h3 {
-		font-size: 1.0625rem;
-		font-weight: 800;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.ids {
-		display: flex;
-		flex-wrap: wrap;
-		column-gap: 0.5rem;
-		font-family: var(--font-mono, monospace);
-		font-size: 0.6875rem;
-		color: var(--muted);
-		overflow-wrap: anywhere;
-	}
-	.notes {
-		display: grid;
-		gap: 0.625rem;
-		border-radius: 0.75rem;
-		background: var(--bg-2);
-		padding: 0.75rem 0.875rem;
-		font-size: 0.8125rem;
-		line-height: 1.45;
-		color: var(--ink);
-	}
-	.notes li {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.notes code {
-		display: block;
-		margin-top: 0.125rem;
-		font-size: 0.75rem;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-	}
-	.names {
-		display: flex;
-		flex-wrap: wrap;
-		column-gap: 0.875rem;
-		color: var(--muted);
-	}
-	.names a {
-		padding-block: 0.25rem;
-		font-weight: 600;
-		overflow-wrap: anywhere;
-		color: var(--accent);
-	}
-	/* A finger needs 44 px, and names may stand on two lines: real room, nothing overlaps. */
-	@media (pointer: coarse) {
-		.names a {
-			padding-block: 0.8rem;
-		}
-	}
-	.names a:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	/* Cards of one row have different lengths; the way to the sources stays at the end. */
-	.own {
-		margin-top: auto;
-		white-space: normal;
-	}
-</style>

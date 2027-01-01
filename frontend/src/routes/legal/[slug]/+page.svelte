@@ -51,10 +51,17 @@
 {#key localeState.value}
 	{const title = $derived(LEGAL_TITLE[data.slug]())}
 	<SeoHead {title} description={LEGAL_SUMMARY[data.slug]()} path={LEGAL_HREF(data.slug)} />
-	<PageShell class="legal-page">
-		<nav class="papers" aria-label={m.aboutLegal()}>
+	<PageShell class="@container [--doc-offset:calc(var(--site-header)_+_4.75rem)]">
+		<nav
+			class="grid grid-cols-2 gap-1 rounded-card border border-line bg-card p-1 @min-[40rem]:grid-cols-4"
+			aria-label={m.aboutLegal()}
+		>
 			{#each LEGAL_SLUGS as slug (slug)}
-				<a href={LEGAL_HREF(slug)} aria-current={slug === data.slug ? 'page' : undefined}>
+				<a
+					class="grid min-h-11 place-items-center rounded-[0.9rem] px-2 py-1 text-center text-[0.9375rem] leading-[1.2] font-bold text-muted transition-colors duration-150 ease-[ease] hover:text-accent aria-[current=page]:bg-accent-soft aria-[current=page]:text-strong aria-[current=page]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_45%,transparent)] motion-reduce:transition-none"
+					href={LEGAL_HREF(slug)}
+					aria-current={slug === data.slug ? 'page' : undefined}
+				>
 					{LEGAL_TITLE[slug]()}
 				</a>
 			{/each}
@@ -62,7 +69,7 @@
 
 		<PageHeader {title} lead={LEGAL_SUMMARY[data.slug]()}>
 			<div class="mt-3 flex flex-wrap items-center gap-3">
-				<p class="date">{m.legalUpdated()}: {formatDate(LAST_UPDATED)}</p>
+				<p>{m.legalUpdated()}: {formatDate(LAST_UPDATED)}</p>
 				<FilterChips
 					options={TEXTS}
 					value={lang}
@@ -73,15 +80,22 @@
 		</PageHeader>
 		{#if isUnfinished(sections)}<Notice tone="hint" text={m.legalNotice()} />{/if}
 
-		<div class="spread">
-			<nav class="beside" aria-label={m.docsOnThisPage()}>
-				<p aria-hidden="true">{m.docsOnThisPage()}</p>
+		<div
+			class="@min-[52rem]:mt-7 @min-[52rem]:grid @min-[52rem]:grid-cols-[15rem_minmax(0,1fr)] @min-[52rem]:gap-10 @min-[52rem]:[--doc-offset:calc(var(--site-header)_+_1.5rem)]"
+		>
+			<nav
+				class="hidden @min-[52rem]:sticky @min-[52rem]:top-[calc(var(--site-header)_+_1.5rem)] @min-[52rem]:block @min-[52rem]:max-h-[calc(100dvh_-_var(--site-header)_-_3rem)] @min-[52rem]:self-start @min-[52rem]:overflow-y-auto"
+				aria-label={m.docsOnThisPage()}
+			>
+				<p class="mb-2 text-sm font-bold text-strong" aria-hidden="true">{m.docsOnThisPage()}</p>
 				<DocContents {toc} {active} />
 			</nav>
 			<div class="min-w-0">
-				<div class="above"><DocContentsBar {toc} {active} progress={share} /></div>
+				<div class="contents @min-[52rem]:hidden">
+					<DocContentsBar {toc} {active} progress={share} />
+				</div>
 				<article
-					class="doc"
+					class="doc mt-6 @min-[52rem]:mt-0"
 					{lang}
 					{@attach following((id, far) => {
 						active = id;
@@ -89,10 +103,10 @@
 					})}
 				>
 					{#each sections as section (section.id)}
-						<h2 id={section.id}>
+						<h2 id={section.id} class="flex items-baseline">
 							<span>{section.title}</span>
 							<a
-								class="heading-anchor"
+								class="heading-anchor -my-3 mx-0! grid size-11 flex-none place-items-center"
 								href="#{section.id}"
 								aria-label="{m.docsAnchor()}: {section.title}"
 								onclick={(event) => copyLink(event, section.id, section.title)}>#</a
@@ -118,103 +132,3 @@
 		</div>
 	</PageShell>
 {/key}
-
-<style>
-	:global(.legal-page) {
-		--doc-offset: calc(var(--site-header) + 4.75rem);
-		container-type: inline-size;
-	}
-	.papers {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.25rem;
-		padding: 0.25rem;
-		border: 1px solid var(--line);
-		border-radius: 1.125rem;
-		background: var(--card);
-	}
-	.papers a {
-		display: grid;
-		place-items: center;
-		min-height: 2.75rem;
-		padding: 0.25rem 0.5rem;
-		border-radius: 0.9rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		line-height: 1.2;
-		text-align: center;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.papers a:hover {
-		color: var(--accent);
-	}
-	.papers a[aria-current] {
-		background: var(--accent-soft);
-		color: var(--strong);
-		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
-	}
-	.beside {
-		display: none;
-	}
-	.above {
-		display: contents;
-	}
-	article {
-		margin-top: 1.5rem;
-	}
-	/* A title that fills the line would push the "#" into one of its own. */
-	article h2 {
-		display: flex;
-		align-items: baseline;
-	}
-	article .heading-anchor {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		margin: -0.75rem 0;
-	}
-	@container (min-width: 40rem) {
-		.papers {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-	}
-	@container (min-width: 52rem) {
-		.spread {
-			--doc-offset: calc(var(--site-header) + 1.5rem);
-			display: grid;
-			grid-template-columns: 15rem minmax(0, 1fr);
-			gap: 2.5rem;
-			margin-top: 1.75rem;
-		}
-		.beside {
-			display: block;
-			position: sticky;
-			top: calc(var(--site-header) + 1.5rem);
-			align-self: start;
-			overflow-y: auto;
-			max-height: calc(100dvh - var(--site-header) - 3rem);
-		}
-		.beside p {
-			margin-bottom: 0.5rem;
-			font-size: 0.875rem;
-			font-weight: 700;
-			color: var(--strong);
-		}
-		.above {
-			display: none;
-		}
-		article {
-			margin-top: 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.papers a {
-			transition: none;
-		}
-	}
-</style>

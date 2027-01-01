@@ -71,80 +71,28 @@
 	}
 </script>
 
-<section class="report" aria-labelledby="osint-report-title">
-	<header>
-		<h2 id="osint-report-title">{m.osintReport()}</h2>
-		<div class="actions">
-			<button type="button" class="quiet" onclick={copy}><IconCopy /> {m.osintCopy()}</button>
-			<button type="button" class="quiet" onclick={download}
-				><IconDownload /> {m.osintDownload()}</button
+<section
+	class="report grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-[0.6rem] rounded-2xl border border-line bg-card p-[0.8rem]"
+	aria-labelledby="osint-report-title"
+>
+	<header class="flex flex-wrap items-center justify-between gap-[0.4rem]">
+		<h2 id="osint-report-title" class="m-0 text-[0.95rem] font-extrabold text-strong">
+			{m.osintReport()}
+		</h2>
+		<div class="actions flex gap-[0.3rem]">
+			<button
+				type="button"
+				class="quiet inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-[0.65rem] text-xs font-bold text-muted hover:border-accent hover:text-accent"
+				onclick={copy}><IconCopy /> {m.osintCopy()}</button
+			>
+			<button
+				type="button"
+				class="quiet inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-[0.65rem] text-xs font-bold text-muted hover:border-accent hover:text-accent"
+				onclick={download}><IconDownload /> {m.osintDownload()}</button
 			>
 		</div>
 	</header>
-	<p class="hint">{m.osintReportHint()}</p>
-	<pre>{report}</pre>
+	<p class="hint m-0 text-xs leading-[1.4] text-muted">{m.osintReportHint()}</p>
+	<pre
+		class="rounded-[0.6rem] border border-line bg-page-2 p-[0.6rem] text-xs leading-[1.5] text-ink whitespace-pre-wrap [overflow-wrap:anywhere]">{report}</pre>
 </section>
-
-<style>
-	.report {
-		grid-template-columns: minmax(0, 1fr);
-		display: grid;
-		gap: 0.6rem;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.8rem;
-		min-width: 0;
-	}
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.4rem;
-	}
-	h2 {
-		margin: 0;
-		color: var(--strong);
-		font-size: 0.95rem;
-		font-weight: 800;
-	}
-	.actions {
-		display: flex;
-		gap: 0.3rem;
-	}
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.65rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.quiet:hover {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-	.hint {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.75rem;
-		line-height: 1.4;
-	}
-	pre {
-		border: 1px solid var(--line);
-		border-radius: 0.6rem;
-		background: var(--bg-2);
-		padding: 0.6rem;
-		color: var(--ink);
-		font-size: 0.75rem;
-		line-height: 1.5;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-	}
-</style>

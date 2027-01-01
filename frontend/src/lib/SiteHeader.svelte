@@ -81,6 +81,12 @@
 	const active = (href: string) => isUnder(page.url.pathname, href);
 	const rm = () =>
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const iconButton =
+		"icon-button relative size-9 place-items-center rounded-full border bg-card transition-[color,border-color] duration-150 after:absolute after:inset-[-0.25rem] after:content-[''] motion-reduce:transition-none";
+	const iconTone = (on: boolean) =>
+		on
+			? 'border-accent text-accent'
+			: 'border-line text-muted hover:border-accent hover:text-accent';
 
 	$effect(() => {
 		document.documentElement.style.setProperty('--site-header', `${headerHeight}px`);
@@ -121,7 +127,10 @@
 	{const text = $derived(tool.text[contentLang(localeState.value)])}
 	<a
 		href={tool.href}
-		class={['tool-row', active(tool.href) && 'is-active']}
+		class={[
+			'flex items-center gap-3 rounded-xl p-2 transition-[background-color] duration-150 motion-reduce:transition-none',
+			active(tool.href) ? 'bg-accent-soft' : 'hover:bg-accent-soft'
+		]}
 		aria-current={active(tool.href) ? 'page' : undefined}
 	>
 		{#if tool.image}
@@ -134,20 +143,18 @@
 			/>
 		{:else if tool.icon}
 			{const Icon = $derived(tool.icon)}
-			<span
-				class="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg-2)] text-[var(--accent)]"
-			>
+			<span class="grid size-9 shrink-0 place-items-center rounded-full bg-page-2 text-accent">
 				<Icon class="size-5" aria-hidden="true" />
 			</span>
 		{/if}
 		<span class="min-w-0">
-			<span class="flex items-center gap-1 text-sm font-bold text-[var(--strong)]">
+			<span class="flex items-center gap-1 text-sm font-bold text-strong">
 				{text.name}
 				{#if tool.requiresLogin}
-					<IconLock class="size-3 text-[var(--muted)]" role="img" aria-label={copy.needsLogin} />
+					<IconLock class="size-3 text-muted" role="img" aria-label={copy.needsLogin} />
 				{/if}
 			</span>
-			<span class="block truncate text-xs text-[var(--muted)]">{text.tagline}</span>
+			<span class="block truncate text-xs text-muted">{text.tagline}</span>
 		</span>
 	</a>
 {/snippet}
@@ -156,7 +163,7 @@
 	<button
 		type="button"
 		transition:fade={{ duration: rm() ? 0 : 140 }}
-		class="fixed inset-0 z-[44] cursor-default bg-[var(--bg)]/70 backdrop-blur-sm lg:hidden"
+		class="fixed inset-0 z-[44] cursor-default bg-page/70 backdrop-blur-sm lg:hidden"
 		aria-label={copy.close}
 		onclick={closeMenu}
 	></button>
@@ -164,8 +171,10 @@
 <header
 	bind:offsetHeight={headerHeight}
 	class={[
-		'site-header sticky top-0 z-[45] border-b border-[var(--line)] bg-[var(--bg-glass)] backdrop-blur-xl',
-		scrolled && 'scrolled'
+		'site-header sticky top-0 z-[45] border-b bg-glass backdrop-blur-xl transition-[box-shadow,border-color] duration-[250ms] motion-reduce:transition-none',
+		scrolled
+			? '[border-bottom-color:color-mix(in_srgb,var(--accent)_18%,var(--line))] shadow-[0_4px_24px_color-mix(in_srgb,var(--bg)_50%,transparent)]'
+			: 'border-line'
 	]}
 >
 	<div
@@ -175,21 +184,21 @@
 	>
 		<a
 			href="/"
-			class="mr-1 flex min-h-11 min-w-0 items-center gap-2.5 font-extrabold text-[var(--strong)] lg:hidden"
+			class="mr-1 flex min-h-11 min-w-0 items-center gap-2.5 font-extrabold text-strong lg:hidden"
 		>
 			<LoadingImage
 				src="/img/channels/MilitaerNews.webp"
 				alt=""
 				width="32"
 				height="32"
-				class="size-8 shrink-0 rounded-full shadow-sm ring-2 ring-[var(--accent)]/30"
+				class="size-8 shrink-0 rounded-full shadow-sm ring-2 ring-accent/30"
 			/>
 			<span class="truncate text-sm sm:text-base">MilitärNews</span>
 		</a>
 
 		<button
 			type="button"
-			class="search-field"
+			class="hidden min-h-10 min-w-0 flex-[0_1_26rem] cursor-pointer items-center gap-[0.6rem] rounded-xl border border-line bg-card py-0 pr-[0.4rem] pl-3 text-left text-sm text-muted transition-[border-color,box-shadow,color] duration-150 hover:border-accent hover:text-strong hover:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none md:flex [@media(any-pointer:coarse)]:min-h-11"
 			aria-keyshortcuts="Control+K Meta+K"
 			aria-haspopup="dialog"
 			onclick={() => openPalette()}
@@ -197,7 +206,11 @@
 			<IconSearch class="size-4 shrink-0" aria-hidden="true" />
 			<span class="hidden truncate lg:inline">{copy.searchPlaceholder}</span>
 			<span class="truncate lg:hidden">{copy.searchShort}</span>
-			<kbd aria-hidden="true">{mod} K</kbd>
+			<kbd
+				aria-hidden="true"
+				class="ml-auto shrink-0 rounded-[0.4rem] border border-line border-b-2 bg-page-2 px-[0.4rem] py-[0.05rem] [font-family:inherit] text-[0.7rem] font-bold text-muted"
+				>{mod} K</kbd
+			>
 		</button>
 
 		<div class="ml-auto flex shrink-0 items-center gap-2">
@@ -206,7 +219,7 @@
 					<a
 						href="/offline.html"
 						data-sveltekit-reload
-						class="lost-note"
+						class="relative flex h-9 min-w-9 items-center justify-center gap-[0.4rem] rounded-full border border-[color-mix(in_srgb,var(--color-warning)_55%,transparent)] bg-[color-mix(in_srgb,var(--color-warning)_14%,var(--card))] px-[0.6rem] text-xs font-bold whitespace-nowrap text-ink after:absolute after:inset-[-0.25rem] after:content-[''] hover:border-[var(--color-warning)]"
 						title={copy.saved}
 						aria-label="{copy.offline}: {copy.saved}"
 						transition:fade={{ duration: rm() ? 0 : 140 }}
@@ -218,7 +231,7 @@
 			</span>
 			<button
 				type="button"
-				class="icon-button grid md:hidden"
+				class={[iconButton, 'grid md:hidden', iconTone(false)]}
 				aria-label={copy.palette}
 				aria-haspopup="dialog"
 				onclick={() => {
@@ -231,7 +244,7 @@
 			{#if signedIn}
 				<a
 					href="/profile"
-					class={['icon-button grid', active('/profile') && 'is-active']}
+					class={[iconButton, 'grid', iconTone(active('/profile'))]}
 					aria-current={active('/profile') ? 'page' : undefined}
 					title={copy.profile}
 					aria-label={copy.profile}
@@ -242,7 +255,7 @@
 			{#if isAdmin}
 				<a
 					href="/admin"
-					class={['icon-button hidden sm:grid', active('/admin') && 'is-active']}
+					class={[iconButton, 'hidden sm:grid', iconTone(active('/admin'))]}
 					aria-current={active('/admin') ? 'page' : undefined}
 					title={copy.admin}
 					aria-label={copy.admin}
@@ -252,7 +265,7 @@
 			{/if}
 			<a
 				href="/settings"
-				class={['icon-button hidden sm:grid', active('/settings') && 'is-active']}
+				class={[iconButton, 'hidden sm:grid', iconTone(active('/settings'))]}
 				aria-current={active('/settings') ? 'page' : undefined}
 				title={copy.settings}
 				aria-label={copy.settings}
@@ -261,13 +274,13 @@
 			</a>
 			{#if !known}
 				<span
-					class="inline-block h-7 w-[4.75rem] animate-pulse rounded-full bg-[var(--line)] motion-reduce:animate-none"
+					class="inline-block h-7 w-[4.75rem] animate-pulse rounded-full bg-line motion-reduce:animate-none"
 					aria-hidden="true"
 				></span>
 			{:else if !signedIn}
 				<a
 					href="/login"
-					class="login-link flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110"
+					class="relative flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-bold text-accent-ink transition after:absolute after:inset-[-0.25rem_-0.1rem] after:content-[''] hover:brightness-110"
 				>
 					<IconUser class="size-4" aria-hidden="true" />
 					<span class="max-[22rem]:sr-only">{copy.login}</span>
@@ -275,7 +288,7 @@
 			{/if}
 			<button
 				bind:this={menuButton}
-				class="icon-button grid lg:hidden"
+				class={[iconButton, 'grid lg:hidden', iconTone(false)]}
 				type="button"
 				aria-label={menuOpen ? copy.close : copy.menu}
 				aria-expanded={menuOpen}
@@ -297,18 +310,23 @@
 			aria-label={copy.menu}
 			use:focusTrap
 			transition:fade={{ duration: rm() ? 0 : 150 }}
-			class="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--site-header))] overflow-y-auto border-b border-[var(--line)] bg-[var(--bg-glass)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-xl lg:hidden"
+			class="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--site-header))] overflow-y-auto border-b border-line bg-glass px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-xl lg:hidden"
 		>
-			<p class="px-1 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+			<p class="px-1 text-xs font-bold tracking-widest text-muted uppercase">
 				{copy.tools}
 			</p>
 			<div class="mt-2 grid gap-1 sm:grid-cols-2">
 				{#each tools as tool, i (tool.id)}
-					<div class="menu-in" style:--i={i}>{@render toolRow(tool)}</div>
+					<div
+						class="motion-safe:animate-[menu-in_260ms_cubic-bezier(0.2,1,0.3,1)_calc(var(--i)*16ms)_both]"
+						style:--i={i}
+					>
+						{@render toolRow(tool)}
+					</div>
 				{/each}
 			</div>
 			<p
-				class="mt-3 border-t border-[var(--line)] px-1 pt-3 text-xs font-bold tracking-widest text-[var(--muted)] uppercase"
+				class="mt-3 border-t border-line px-1 pt-3 text-xs font-bold tracking-widest text-muted uppercase"
 			>
 				{copy.more}
 			</p>
@@ -317,26 +335,39 @@
 					{const Icon = $derived(link.icon)}
 					<a
 						href={link.href}
-						class={['sheet-link menu-in', active(link.href) && 'is-active']}
+						class={[
+							'sheet-link flex min-h-11 items-center gap-[0.6rem] rounded-xl border bg-card px-3 text-sm font-semibold motion-safe:animate-[menu-in_260ms_cubic-bezier(0.2,1,0.3,1)_calc(var(--i)*16ms)_both]',
+							active(link.href) ? 'border-accent bg-accent-soft' : 'border-line'
+						]}
 						aria-current={active(link.href) ? 'page' : undefined}
 						style:--i={tools.length + i / 2}
 					>
-						<Icon class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+						<Icon class="size-4 shrink-0 text-accent" aria-hidden="true" />
 						<span class="min-w-0 flex-1 truncate">{link.label}</span>
 						{#if link.href === '/changelog' && whatsNew.fresh}
-							<span class="menu-dot" role="img" aria-label={copy.whatsNew}></span>
+							<span
+								class="size-2 shrink-0 rounded-full bg-[var(--nm-c2)]"
+								role="img"
+								aria-label={copy.whatsNew}
+							></span>
 						{/if}
 					</a>
 				{/each}
 				{#if isAdmin}
-					<a href="/admin" class={['sheet-link', active('/admin') && 'is-active']}>
-						<IconShield class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+					<a
+						href="/admin"
+						class={[
+							'sheet-link flex min-h-11 items-center gap-[0.6rem] rounded-xl border bg-card px-3 text-sm font-semibold',
+							active('/admin') ? 'border-accent bg-accent-soft' : 'border-line'
+						]}
+					>
+						<IconShield class="size-4 shrink-0 text-accent" aria-hidden="true" />
 						<span class="min-w-0 flex-1 truncate">{copy.admin}</span>
 					</a>
 				{/if}
 				<a
 					href={signedIn ? '/profile' : '/login'}
-					class="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 text-sm font-bold text-[var(--accent-ink)]"
+					class="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-3 text-sm font-bold text-accent-ink"
 				>
 					<IconUser class="size-4" aria-hidden="true" />
 					{signedIn ? copy.profile : copy.login}
@@ -347,174 +378,10 @@
 </header>
 
 <style>
-	.icon-button {
-		position: relative;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		background: var(--card);
-		color: var(--muted);
-		transition:
-			color 150ms ease,
-			border-color 150ms ease;
-	}
-	/* Fingers get the full 44px without a bigger circle. */
-	.icon-button::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem;
-	}
-	.icon-button:hover,
-	.icon-button.is-active {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.login-link {
-		position: relative;
-		min-height: 2.25rem;
-	}
-	.login-link::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem -0.1rem;
-	}
-	.lost-note {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-width: 2.25rem;
-		height: 2.25rem;
-		justify-content: center;
-		border: 1px solid color-mix(in srgb, var(--color-warning) 55%, transparent);
-		border-radius: 999px;
-		padding-inline: 0.6rem;
-		background: color-mix(in srgb, var(--color-warning) 14%, var(--card));
-		color: var(--ink);
-		font-size: 0.75rem;
-		font-weight: 700;
-		white-space: nowrap;
-	}
-	.lost-note::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem;
-	}
-	.lost-note:hover {
-		border-color: var(--color-warning);
-	}
-	.tool-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		border-radius: 0.75rem;
-		padding: 0.5rem;
-		transition: background-color 150ms ease;
-	}
-	.tool-row:hover,
-	.tool-row.is-active {
-		background: var(--accent-soft);
-	}
-	.sheet-link {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.6rem;
-		border-radius: 0.75rem;
-		border: 1px solid var(--line);
-		background: var(--card);
-		padding: 0 0.75rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-	}
-	.sheet-link.is-active {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.menu-dot {
-		width: 0.5rem;
-		height: 0.5rem;
-		flex-shrink: 0;
-		border-radius: 999px;
-		background: var(--nm-c2);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.menu-in {
-			animation: menu-in 260ms cubic-bezier(0.2, 1, 0.3, 1) both;
-			animation-delay: calc(var(--i) * 16ms);
-		}
-	}
-	@keyframes menu-in {
+	@keyframes -global-menu-in {
 		from {
 			opacity: 0;
 			transform: translateY(-6px);
-		}
-	}
-	.search-field {
-		display: none;
-		min-width: 0;
-		min-height: 2.5rem;
-		flex: 0 1 26rem;
-		align-items: center;
-		gap: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--card);
-		padding: 0 0.4rem 0 0.75rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-		text-align: left;
-		cursor: pointer;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease,
-			color 150ms ease;
-	}
-	.search-field:hover {
-		border-color: var(--accent);
-		color: var(--strong);
-		box-shadow: 0 0 0 3px var(--ring);
-	}
-	.search-field kbd {
-		margin-left: auto;
-		flex-shrink: 0;
-		border: 1px solid var(--line);
-		border-bottom-width: 2px;
-		border-radius: 0.4rem;
-		background: var(--bg-2);
-		padding: 0.05rem 0.4rem;
-		font-family: inherit;
-		font-size: 0.7rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	@media (min-width: 48rem) {
-		.search-field {
-			display: flex;
-		}
-	}
-	@media (any-pointer: coarse) {
-		.search-field {
-			min-height: 2.75rem;
-		}
-	}
-	.site-header {
-		transition:
-			box-shadow 250ms ease,
-			border-color 250ms ease;
-	}
-	.site-header.scrolled {
-		box-shadow: 0 4px 24px color-mix(in srgb, var(--bg) 50%, transparent);
-		border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--line));
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.icon-button,
-		.tool-row,
-		.search-field,
-		.site-header {
-			transition: none;
 		}
 	}
 </style>

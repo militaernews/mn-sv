@@ -160,7 +160,7 @@
 	>
 		{#snippet children()}
 			{#if rows.length === 0 && !data.q}
-				<p class="admin-empty">{m.adminGiftsListEmpty()}</p>
+				<p class="rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminGiftsListEmpty()}</p>
 			{:else}
 				{#if !data.q}
 					<div class="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -196,15 +196,20 @@
 					{/snippet}
 					{#snippet notice()}
 						{#if loaded.cut && !query.trim()}
-							<p class="mt-2 text-xs text-[var(--muted)]">
+							<p class="mt-2 text-xs text-muted">
 								{m.adminGiftsCut({ count: full(rows.length, locale) })}
 							</p>
 						{/if}
 					{/snippet}
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
-					<div class="admin-stack mt-3" role="region" aria-labelledby="codes" tabindex="0">
-						<table class="admin-table">
-							<thead>
+					<div
+						class="@container mt-3 overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						role="region"
+						aria-labelledby="codes"
+						tabindex="0"
+					>
+						<table class="w-full border-collapse text-left text-sm @max-[40rem]:block">
+							<thead class="@max-[40rem]:block @max-[40rem]:sr-only">
 								<tr>
 									<SortHead
 										column="code"
@@ -212,7 +217,10 @@
 										first={GIFT_COLUMNS.code.first}
 										bind:order
 									/>
-									<th scope="col">{m.adminGiftsKind()}</th>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col">{m.adminGiftsKind()}</th
+									>
 									<SortHead
 										column="claims"
 										label={m.adminGiftsUses()}
@@ -225,43 +233,79 @@
 										first={GIFT_COLUMNS.ends.first}
 										bind:order
 									/>
-									<th scope="col"><span class="sr-only">{m.adminCopyLink()}</span></th>
+									<th
+										class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+										scope="col"><span class="sr-only">{m.adminCopyLink()}</span></th
+									>
 								</tr>
 							</thead>
-							<tbody>
+							<tbody class="@max-[40rem]:block [&>tr+tr]:border-t [&>tr+tr]:border-line">
 								{#each shown as gift (gift.code)}
-									<tr class={['admin-row-link', gift.code === fresh && 'is-fresh']}>
-										<td class="code">
-											<a href="/admin/gifts/{gift.code}"><Marked text={gift.code} {query} /></a>
+									<tr
+										class={[
+											"relative transition-colors duration-150 ease-[ease] hover:bg-page-2 has-[a:focus-visible]:bg-page-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-[-2px] has-[a:focus-visible]:outline-accent [&_a]:after:absolute [&_a]:after:inset-0 [&_a]:after:content-[''] [&_a]:focus-visible:outline-none @max-[40rem]:grid @max-[40rem]:grid-cols-[minmax(0,1fr)_auto] @max-[40rem]:items-start @max-[40rem]:gap-x-4 @max-[40rem]:gap-y-1.5 @max-[40rem]:px-3.5 @max-[40rem]:py-3",
+											gift.code === fresh && 'motion-safe:animate-[gift-fresh_2.4s_ease-out]'
+										]}
+									>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0"
+										>
+											<a
+												class="font-mono font-bold [overflow-wrap:anywhere] text-strong"
+												href="/admin/gifts/{gift.code}"><Marked text={gift.code} {query} /></a
+											>
 											<time
+												class="mt-[0.15rem] block text-xs text-muted"
 												datetime={new Date(gift.createdAt).toISOString()}
 												title={formatDateTime(gift.createdAt)}
 											>
 												{ago(gift.createdAt, data.checkedAt, locale)}
 											</time>
 										</td>
-										<td class="gives">
+										<td
+											class="px-3 py-2 align-middle text-ink @max-[40rem]:col-span-full @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0"
+										>
 											{giftName(gift.kind)}
-											{#if gift.kind !== 'reset'}<span>· {daysText(gift.days)}</span>{/if}
+											{#if gift.kind !== 'reset'}<span class="whitespace-nowrap"
+													>· {daysText(gift.days)}</span
+												>{/if}
 										</td>
-										<td class="claims">
-											<span class="tally">
-												<strong>{full(gift.uses, locale)}</strong>
+										<td
+											class="min-w-32 px-3 py-2 align-middle tabular-nums text-muted @max-[40rem]:col-span-full @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0"
+										>
+											<span class="whitespace-nowrap">
+												<strong class="text-strong">{full(gift.uses, locale)}</strong>
 												/ {gift.maxUses ? full(gift.maxUses, locale) : m.adminGiftsUnlimited()}
 											</span>
 											{#if gift.maxUses > 1}
-												<span class="admin-meter" data-tone={gift.soon ? 'warn' : undefined}>
-													<span style:width="{Math.min(1, gift.uses / gift.maxUses) * 100}%"></span>
+												<span
+													class="relative mt-[0.3rem] block h-1.5 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone,var(--accent))_16%,var(--card))]"
+													data-tone={gift.soon ? 'warn' : undefined}
+												>
+													<span
+														class="block h-full rounded-[inherit] bg-[var(--tone,var(--accent))] transition-[width] duration-200 ease-[ease] motion-reduce:transition-none"
+														style:width="{Math.min(1, gift.uses / gift.maxUses) * 100}%"
+													></span>
 												</span>
 											{/if}
 										</td>
-										<td class="state">
-											<span class="admin-pill" data-tone={tone(gift)}>
+										<td
+											class="px-3 py-2 align-middle @max-[40rem]:col-span-full @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0"
+										>
+											<span
+												class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+												data-tone={tone(gift)}
+											>
 												{giftStateName(gift.status)}
 											</span>
-											<span class="next" title={formatDateTime(gift.validUntil)}>{next(gift)}</span>
+											<span
+												class="mt-[0.15rem] block text-xs text-muted @max-[40rem]:inline @max-[40rem]:ml-[0.35rem]"
+												title={formatDateTime(gift.validUntil)}>{next(gift)}</span
+											>
 										</td>
-										<td class="copy">
+										<td
+											class="w-[1%] px-3 py-2 text-right align-middle @max-[40rem]:col-start-2 @max-[40rem]:row-start-1 @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:w-auto @max-[40rem]:p-0"
+										>
 											<CopyButton
 												text="{data.site}/gift/{gift.code}"
 												label="{m.adminInvitesLink()} {gift.code}"
@@ -279,70 +323,9 @@
 </div>
 
 <style>
-	.code a {
-		font-family: var(--font-mono, monospace);
-		font-weight: 700;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.code time,
-	.next {
-		display: block;
-		margin-top: 0.15rem;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.gives {
-		color: var(--ink);
-	}
-	.gives span,
-	.tally {
-		white-space: nowrap;
-	}
-	.claims {
-		min-width: 8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.claims strong {
-		color: var(--strong);
-	}
-	.claims .admin-meter {
-		display: block;
-		height: 0.375rem;
-		margin-top: 0.3rem;
-	}
-	.copy {
-		width: 1%;
-		text-align: right;
-	}
-	/* What has just been made stands out for a moment. */
-	.is-fresh {
-		animation: fresh 2.4s ease-out;
-	}
-	@keyframes fresh {
+	@keyframes -global-gift-fresh {
 		from {
 			background: color-mix(in oklab, var(--accent) 22%, transparent);
-		}
-	}
-	@container admin-stack (width < 40rem) {
-		tr.admin-row-link {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
-			align-items: start;
-		}
-		.copy {
-			grid-area: 1 / 2;
-			width: auto;
-		}
-		.gives,
-		.claims,
-		.state {
-			grid-column: 1 / -1;
-		}
-		.next {
-			display: inline;
-			margin-left: 0.35rem;
 		}
 	}
 </style>

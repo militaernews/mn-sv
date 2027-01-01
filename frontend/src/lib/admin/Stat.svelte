@@ -27,13 +27,21 @@
 	const shown = $derived(typeof value === 'number' ? full(value, locale) : (value ?? '—'));
 </script>
 
-<svelte:element this={href ? 'a' : 'div'} {href} class="admin-stat">
-	<span class="block text-xs font-semibold text-pretty text-[var(--muted)]">{label}</span>
-	<strong class="mt-1 block text-2xl leading-tight font-extrabold break-words text-[var(--strong)]">
+<svelte:element
+	this={href ? 'a' : 'div'}
+	{href}
+	class={[
+		'relative block min-w-0 rounded-[0.875rem] bg-[color-mix(in_oklab,var(--bg-2)_65%,var(--card))] px-3.5 py-3',
+		href &&
+			'transition-[background-color,transform] duration-150 ease-[ease] hover:bg-accent-soft active:scale-[0.985]'
+	]}
+>
+	<span class="block text-xs font-semibold text-pretty text-muted">{label}</span>
+	<strong class="mt-1 block text-2xl leading-tight font-extrabold break-words text-strong">
 		{shown}
 	</strong>
 	{#if change != null}
-		<span class="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[var(--ink)]">
+		<span class="mt-0.5 flex items-center gap-1 text-xs font-semibold text-ink">
 			{#if change !== 0}
 				{const Icon = $derived(change > 0 ? IconArrowUp : IconArrowDown)}
 				<Icon class="size-3.5 shrink-0" aria-hidden="true" />
@@ -44,5 +52,5 @@
 			</span>
 		</span>
 	{/if}
-	{#if hint}<span class="mt-0.5 block text-xs text-pretty text-[var(--muted)]">{hint}</span>{/if}
+	{#if hint}<span class="mt-0.5 block text-xs text-pretty text-muted">{hint}</span>{/if}
 </svelte:element>

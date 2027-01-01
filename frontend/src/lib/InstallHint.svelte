@@ -91,19 +91,17 @@
 {#key localeState.value}
 	{#if visible}
 		<div
-			class="install-hint fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-2xl"
+			class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-line bg-card p-4 shadow-2xl motion-safe:animate-[install-slide-up_0.35s_cubic-bezier(0.22,1,0.36,1)_both]"
 			role="status"
 		>
-			<span
-				class="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
-			>
+			<span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
 				<IconDownload class="size-5" aria-hidden="true" />
 			</span>
 			<div class="min-w-0 flex-1">
-				<strong class="block text-sm font-extrabold text-[var(--strong)]">
+				<strong class="block text-sm font-extrabold text-strong">
 					{m.installTitle()}
 				</strong>
-				<p class="mt-1 text-xs leading-relaxed text-[var(--muted)]">
+				<p class="mt-1 text-xs leading-relaxed text-muted">
 					{ios ? m.installIosText() : m.installText()}
 				</p>
 				{#if deferred}
@@ -114,7 +112,7 @@
 			</div>
 			<button
 				type="button"
-				class="btn btn-ghost btn-sm px-1 text-[var(--muted)]"
+				class="btn btn-ghost btn-sm px-1 text-muted"
 				aria-label={m.installDismiss()}
 				onclick={close}
 			>
@@ -125,10 +123,7 @@
 {/key}
 
 <style>
-	.install-hint {
-		animation: install-slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-	}
-	@keyframes install-slide-up {
+	@keyframes -global-install-slide-up {
 		from {
 			opacity: 0;
 			transform: translateY(1rem);
@@ -136,11 +131,6 @@
 		to {
 			opacity: 1;
 			transform: translateY(0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.install-hint {
-			animation: none;
 		}
 	}
 </style>

@@ -224,20 +224,31 @@
 
 <Panel {id} title={m.statsPosted()} choices={windows}>
 	{#if !total}
-		<p class="none">{m.statsNoActivity()}</p>
+		<p class="mt-4 text-[0.925rem] text-muted">{m.statsNoActivity()}</p>
 	{:else}
-		<div class={['content', wanted && 'waiting']} aria-busy={wanted !== null}>
-			<p class="sum">
-				<strong><CountUp value={total} format={(value) => n(value)} /></strong>
-				<span>
+		<div
+			class={[
+				'transition-opacity duration-150 ease-[ease] motion-reduce:transition-none',
+				wanted && 'opacity-45'
+			]}
+			aria-busy={wanted !== null}
+		>
+			<p
+				class="mt-4 flex flex-wrap items-baseline gap-x-[0.7rem] gap-y-0 text-[0.975rem] leading-[1.45] text-ink"
+			>
+				<strong
+					class="text-[clamp(2.1rem,1.6rem_+_2.2vw,3rem)] font-extrabold leading-[1.1] tracking-[-0.01em] tabular-nums text-strong"
+					><CountUp value={total} format={(value) => n(value)} /></strong
+				>
+				<span class="min-w-0 flex-[1_1_14rem] text-pretty">
 					{hourly
 						? m.statsPosted24h()
 						: range === 'all'
 							? m.statsPostedSince({ date: dayFormat.format(slots[0].at * 1000) })
 							: m.statsPostedDays({ days: slots.length })}{#await before then usual}
 						{const change = $derived(usual && against(mean, usual.mean))}
-						{#if change !== null && usual}<span class="against"
-								>, <b
+						{#if change !== null && usual}<span
+								>, <b class="font-bold text-strong"
 									>{Math.abs(change) < 0.03
 										? m.statsSameAsBefore({ days: slots.length })
 										: change > 0
@@ -248,28 +259,45 @@
 				</span>
 			</p>
 
-			<div class="split">
-				<div class="figure">
-					<p class="readout" aria-hidden="true">
-						<b>{when(shown.at)}</b>
-						<span class="all"
-							><strong>{n(shown.height)}</strong>
+			<div
+				class="mt-[0.9rem] grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-[1.1rem] lg:grid-cols-[minmax(0,1fr)_17rem]"
+			>
+				<div class="min-w-0 [container-type:inline-size]">
+					<p
+						class="flex min-h-12 flex-wrap items-baseline gap-x-4 gap-y-[0.1rem] text-[0.85rem] text-muted @min-[28rem]:min-h-[1.6rem]"
+						aria-hidden="true"
+					>
+						<b class="min-w-[6.5rem] font-bold tabular-nums text-strong">{when(shown.at)}</b>
+						<span class="flex-[1_1_auto]"
+							><strong class="text-[1.05rem] font-extrabold tabular-nums text-strong"
+								>{n(shown.height)}</strong
+							>
 							{bucket === 'hour' || bucket === 'day' ? m.statsReadPosts() : m.statsReadMean()}</span
 						>
 						<span
-							><i class="own"></i>{m.statsOwnPosts()} <b>{n(shown.height - shown.passed)}</b></span
+							><i class="mr-[0.4rem] inline-block size-[0.65rem] rounded-[3px] bg-[var(--nm-c1)]"
+							></i>{m.statsOwnPosts()}
+							<b class="font-bold tabular-nums text-strong">{n(shown.height - shown.passed)}</b
+							></span
 						>
-						<span><i class="passed"></i>{m.statsForwards()} <b>{n(shown.passed)}</b></span>
+						<span
+							><i class="mr-[0.4rem] inline-block size-[0.65rem] rounded-[3px] bg-[var(--nm-c2)]"
+							></i>{m.statsForwards()}
+							<b class="font-bold tabular-nums text-strong">{n(shown.passed)}</b></span
+						>
 					</p>
-					<div class="frame">
-						<div class="scale" aria-hidden="true">
+					<div class="mt-[0.9rem] grid grid-cols-[2.7rem_minmax(0,1fr)]">
+						<div class="relative" aria-hidden="true">
 							{#each [1, 0.5, 0] as share (share)}
-								<span style:top="{(1 - share) * 100}%">{compact(top * share, locale)}</span>
+								<span
+									class="absolute left-0 -translate-y-1/2 text-[0.72rem] tabular-nums text-muted"
+									style:top="{(1 - share) * 100}%">{compact(top * share, locale)}</span
+								>
 							{/each}
 						</div>
 						<div
 							class={[
-								'plot',
+								'relative flex h-44 cursor-crosshair touch-pan-y border-b border-line focus-visible:rounded-[0.3rem] focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-accent lg:h-60',
 								lit?.id === 'forwards' && 'only-passed',
 								columns.length > NARROW && 'dense'
 							]}
@@ -287,32 +315,47 @@
 							onpointerleave={(event) => event.pointerType === 'mouse' && (pointed = null)}
 							{onkeydown}
 						>
-							{#each [0, 50] as line (line)}<span class="grid-line" style:top="{line}%"
+							{#each [0, 50] as line (line)}<span
+									class="absolute inset-x-0 border-t border-[color-mix(in_srgb,var(--line)_75%,transparent)]"
+									style:top="{line}%"
 								></span>{/each}
 							{#key bucket + slots.length}
 								{#each columns as column, i (column.at)}
 									<span
 										class={[
-											'column',
-											pointed === i && 'on',
-											(marked ? !marked.has(i) : pointed !== null && pointed !== i) && 'back'
+											'relative flex min-w-0 flex-1 origin-bottom flex-col items-center justify-end gap-0.5 px-px transition-opacity duration-140 ease-[ease] motion-reduce:transition-none motion-safe:animate-[nm-activity-rise_380ms_cubic-bezier(0.2,0.8,0.3,1)_backwards] motion-safe:[animation-delay:var(--turn)] [.dense_&]:gap-px [.dense_&]:px-[0.5px]',
+											(marked ? !marked.has(i) : pointed !== null && pointed !== i) &&
+												'opacity-[0.32]'
 										]}
 										style:--turn="{(i / columns.length) * 320}ms"
 									>
-										<span class="passed" style:height="{(column.passed / top) * 100}%"></span>
 										<span
-											class="own"
+											class="w-full max-w-[1.5rem] rounded-t-[4px] bg-[var(--nm-c2)] transition-opacity duration-140 ease-[ease] motion-reduce:transition-none [.dense_&]:rounded-t-[2px]"
+											style:height="{(column.passed / top) * 100}%"
+										></span>
+										<span
+											class="w-full max-w-[1.5rem] bg-[var(--nm-c1)] transition-opacity duration-140 ease-[ease] motion-reduce:transition-none [.only-passed_&]:opacity-25"
 											style:height="{((column.height - column.passed) / top) * 100}%"
 										></span>
 									</span>
 								{/each}
 							{/key}
-							<span class="mean" style:bottom="{(mean / top) * 100}%"></span>
+							<span
+								class="pointer-events-none absolute inset-x-0 border-t-[1.5px] border-dashed border-strong opacity-55"
+								style:bottom="{(mean / top) * 100}%"
+							></span>
 						</div>
-						<div class="ticks" aria-hidden="true">
+						<div class="relative col-start-2 mt-[0.45rem] h-[1.3rem]" aria-hidden="true">
 							{#each ticks as tick, i (tick)}
 								<span
-									class={[i % 2 && 'extra']}
+									class={[
+										'absolute text-[0.72rem] tabular-nums whitespace-nowrap text-muted [transform:translateX(-50%)]',
+										i % 2 && 'hidden @min-[28rem]:inline',
+										i === 0 && 'left-0! [transform:none]!',
+										i === ticks.length - 1 &&
+											ticks.length > 1 &&
+											'right-0 left-auto! [transform:none]!'
+									]}
 									style:left="{((tick + 0.5) / columns.length) * 100}%"
 									>{bucket === 'hour'
 										? hourFormat.format(columns[tick].at * 1000)
@@ -321,16 +364,28 @@
 							{/each}
 						</div>
 					</div>
-					<p class="key"><i aria-hidden="true"></i>{m.statsMean({ count: n(mean) })}</p>
+					<p class="ml-[2.7rem] flex items-center gap-2 text-[0.78rem] tabular-nums text-muted">
+						<i
+							class="w-[1.2rem] border-t-[1.5px] border-dashed border-strong opacity-60"
+							aria-hidden="true"
+						></i>{m.statsMean({ count: n(mean) })}
+					</p>
 				</div>
 
 				{#if facts.length}
-					<div class="facts" role="group" aria-label={m.statsFactsLabel()}>
+					<div
+						class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 lg:grid-cols-[minmax(0,1fr)]"
+						role="group"
+						aria-label={m.statsFactsLabel()}
+					>
 						{#each facts as fact (fact.id)}
 							{const { icon: Icon, label, value, note } = $derived(FACTS[fact.id])}
 							<button
 								type="button"
-								class={['fact', picked === fact.id && 'picked']}
+								class={[
+									'grid min-w-0 content-start rounded-[0.9rem] border px-[0.8rem] py-[0.65rem] text-left leading-[1.35] text-muted transition-[border-color,background-color,transform] duration-150 ease-[ease] hover:border-accent active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:active:scale-100',
+									picked === fact.id ? 'border-accent bg-accent-soft' : 'border-line'
+								]}
 								aria-pressed={picked === fact.id}
 								onclick={() => (picked = picked === fact.id ? null : fact.id)}
 								onpointerenter={(event) => {
@@ -338,36 +393,73 @@
 								}}
 								onpointerleave={() => (looked = null)}
 							>
-								<span class="what"><Icon class="size-4" aria-hidden="true" />{label()}</span>
-								<strong>{value(fact)}</strong>
-								<span class="how">{note(fact)}</span>
+								<span class="flex gap-[0.4rem] text-[0.8rem]"
+									><Icon class="size-4 shrink-0 text-accent" aria-hidden="true" />{label()}</span
+								>
+								<strong class="text-[1.05rem] font-extrabold tabular-nums text-strong"
+									>{value(fact)}</strong
+								>
+								<span class="text-[0.8rem]">{note(fact)}</span>
 							</button>
 						{/each}
 					</div>
 				{/if}
 			</div>
 
-			<details>
-				<summary>{m.nmEngTable()}</summary>
+			<details class="mt-2 text-[0.85rem]">
+				<summary class="inline-flex min-h-11 cursor-pointer items-center font-bold text-accent"
+					>{m.nmEngTable()}</summary
+				>
 				<!-- A region that scrolls has to be reachable by keyboard. -->
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-				<div class="sheet" role="region" tabindex="0" aria-label={COLUMN[bucket]()}>
-					<table>
+				<div
+					class="max-h-72 overflow-auto"
+					role="region"
+					tabindex="0"
+					aria-label={COLUMN[bucket]()}
+				>
+					<table class="w-full border-collapse">
 						<thead>
 							<tr>
-								<th scope="col">{m.nmEngPeriodCol()}</th>
-								<th scope="col">{m.statsPublished()}</th>
-								<th scope="col">{m.statsOwnPosts()}</th>
-								<th scope="col">{m.statsForwards()}</th>
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-left font-semibold tabular-nums text-strong"
+									>{m.nmEngPeriodCol()}</th
+								>
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+									>{m.statsPublished()}</th
+								>
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+									>{m.statsOwnPosts()}</th
+								>
+								<th
+									scope="col"
+									class="sticky top-0 border-0 bg-card px-2 py-[0.35rem] text-right tabular-nums text-strong"
+									>{m.statsForwards()}</th
+								>
 							</tr>
 						</thead>
 						<tbody>
 							{#each columns.toReversed() as column (column.at)}
 								<tr>
-									<th scope="row">{when(column.at)}</th>
-									<td>{n(column.posts)}</td>
-									<td>{n(column.posts - column.forwards)}</td>
-									<td>{n(column.forwards)}</td>
+									<th
+										scope="row"
+										class="border-t border-line px-2 py-[0.35rem] text-left font-semibold tabular-nums"
+										>{when(column.at)}</th
+									>
+									<td class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+										>{n(column.posts)}</td
+									>
+									<td class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+										>{n(column.posts - column.forwards)}</td
+									>
+									<td class="border-t border-line px-2 py-[0.35rem] text-right tabular-nums"
+										>{n(column.forwards)}</td
+									>
 								</tr>
 							{/each}
 						</tbody>
@@ -381,340 +473,9 @@
 </Panel>
 
 <style>
-	.none {
-		margin-top: 1rem;
-		font-size: 0.925rem;
-		color: var(--muted);
-	}
-	.content {
-		transition: opacity 150ms ease;
-	}
-	.waiting {
-		opacity: 0.45;
-	}
-	.sum {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.7rem;
-		margin-top: 1rem;
-		font-size: 0.975rem;
-		line-height: 1.45;
-		color: var(--ink);
-	}
-	.sum strong {
-		font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3rem);
-		font-weight: 800;
-		line-height: 1.1;
-		letter-spacing: -0.01em;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.sum > span {
-		min-width: 0;
-		flex: 1 1 14rem;
-		text-wrap: pretty;
-	}
-	.sum b {
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.split {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.1rem 1.75rem;
-		margin-top: 0.9rem;
-	}
-	.figure {
-		min-width: 0;
-		container-type: inline-size;
-	}
-	.readout {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.1rem 1rem;
-		/* Two lines on phones, whatever is pointed at: the chart must not jump. */
-		min-height: 3rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.readout b {
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.readout > b {
-		min-width: 6.5rem;
-	}
-	.readout .all {
-		flex: 1 1 auto;
-	}
-	.readout strong {
-		font-size: 1.05rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.readout i {
-		display: inline-block;
-		width: 0.65rem;
-		height: 0.65rem;
-		margin-right: 0.4rem;
-		border-radius: 3px;
-	}
-	.own {
-		background: var(--nm-c1);
-	}
-	.passed {
-		background: var(--nm-c2);
-	}
-	.frame {
-		display: grid;
-		grid-template-columns: 2.7rem minmax(0, 1fr);
-		margin-top: 0.9rem;
-	}
-	.scale {
-		position: relative;
-	}
-	.scale span {
-		position: absolute;
-		left: 0;
-		transform: translateY(-50%);
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.plot {
-		position: relative;
-		display: flex;
-		height: 11rem;
-		border-bottom: 1px solid var(--line);
-		cursor: crosshair;
-		touch-action: pan-y;
-	}
-	.plot:focus-visible {
-		border-radius: 0.3rem;
-		outline: 2px solid var(--accent);
-		outline-offset: 6px;
-	}
-	.grid-line {
-		position: absolute;
-		inset-inline: 0;
-		border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-	}
-	.column {
-		position: relative;
-		display: flex;
-		min-width: 0;
-		flex: 1;
-		flex-direction: column;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 2px;
-		padding-inline: 1px;
-		transform-origin: bottom;
-		transition: opacity 140ms ease;
-	}
-	.column > span {
-		width: 100%;
-		max-width: 1.5rem;
-		transition: opacity 140ms ease;
-	}
-	.column > .passed {
-		border-radius: 4px 4px 0 0;
-	}
-	/* Ninety columns on a phone: no room for gaps. */
-	.dense .column {
-		gap: 1px;
-		padding-inline: 0.5px;
-	}
-	.dense .column > .passed {
-		border-radius: 2px 2px 0 0;
-	}
-	.back {
-		opacity: 0.32;
-	}
-	.only-passed .own {
-		opacity: 0.25;
-	}
-	.mean {
-		position: absolute;
-		inset-inline: 0;
-		border-top: 1.5px dashed var(--strong);
-		opacity: 0.55;
-		pointer-events: none;
-	}
-	.ticks {
-		position: relative;
-		grid-column: 2;
-		height: 1.3rem;
-		margin-top: 0.45rem;
-	}
-	.ticks span {
-		position: absolute;
-		transform: translateX(-50%);
-		font-size: 0.72rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.ticks span:first-child {
-		left: 0 !important;
-		transform: none;
-	}
-	.ticks span:last-child:not(:first-child) {
-		right: 0;
-		left: auto !important;
-		transform: none;
-	}
-	.extra {
-		display: none;
-	}
-	@container (width >= 28rem) {
-		.extra {
-			display: inline;
-		}
-		.readout {
-			min-height: 1.6rem;
-		}
-	}
-	.key {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-left: 2.7rem;
-		font-size: 0.78rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.key i {
-		width: 1.2rem;
-		border-top: 1.5px dashed var(--strong);
-		opacity: 0.6;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-		gap: 0.5rem;
-	}
-	.fact {
-		display: grid;
-		min-width: 0;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		padding: 0.65rem 0.8rem;
-		text-align: left;
-		line-height: 1.35;
-		color: var(--muted);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			transform 150ms ease;
-	}
-	.fact:hover {
-		border-color: var(--accent);
-	}
-	.fact:active {
-		transform: scale(0.985);
-	}
-	.fact:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.what {
-		display: flex;
-		gap: 0.4rem;
-	}
-	.what > :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-	.what,
-	.how {
-		font-size: 0.8rem;
-	}
-	.fact strong {
-		font-size: 1.05rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.picked {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	details {
-		margin-top: 0.5rem;
-		font-size: 0.85rem;
-	}
-	summary {
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.sheet {
-		max-height: 18rem;
-		overflow: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-	}
-	th,
-	td {
-		border-top: 1px solid var(--line);
-		padding: 0.35rem 0.5rem;
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	th:first-child {
-		text-align: left;
-		font-weight: 600;
-	}
-	thead th {
-		position: sticky;
-		top: 0;
-		border: 0;
-		background: var(--card);
-		color: var(--strong);
-	}
-	@media (width >= 64rem) {
-		.split {
-			grid-template-columns: minmax(0, 1fr) 17rem;
-		}
-		.facts {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.plot {
-			height: 15rem;
-		}
-	}
-	/* The columns rise one after the other, all within half a second. */
-	@media (prefers-reduced-motion: no-preference) {
-		.column {
-			animation: rise 380ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
-			animation-delay: var(--turn);
-		}
-	}
-	@keyframes rise {
+	@keyframes -global-nm-activity-rise {
 		from {
 			transform: scaleY(0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.content,
-		.column,
-		.column > span,
-		.fact {
-			transition: none;
-		}
-		.fact:active {
-			transform: none;
 		}
 	}
 </style>

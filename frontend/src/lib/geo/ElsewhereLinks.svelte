@@ -14,52 +14,18 @@
 	const links = $derived(elsewhere(view));
 </script>
 
-<dl>
+<dl class="grid gap-1">
 	{#each KINDS as [kind, name] (kind)}
-		<dt>{name()}</dt>
-		<dd>
+		<dt class="mt-[0.35rem] text-[0.76rem] text-muted">{name()}</dt>
+		<dd class="flex flex-wrap gap-[0.35rem]">
 			{#each links.filter((link) => link.kind === kind) as link (link.id)}
-				<a href={link.href} target="_blank" rel="noopener noreferrer">{link.name}</a>
+				<a
+					class="inline-flex min-h-9 items-center rounded-[0.65rem] border border-line px-[0.7rem] text-[0.8rem] text-ink transition-[background-color,border-color] duration-150 hover:border-accent hover:bg-accent-soft [@media(pointer:coarse)]:min-h-11"
+					href={link.href}
+					target="_blank"
+					rel="noopener noreferrer">{link.name}</a
+				>
 			{/each}
 		</dd>
 	{/each}
 </dl>
-
-<style>
-	dl {
-		display: grid;
-		gap: 0.25rem;
-	}
-	dt {
-		margin-top: 0.35rem;
-		color: var(--muted);
-		font-size: 0.76rem;
-	}
-	dd {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-	a {
-		display: inline-flex;
-		min-height: 2.25rem;
-		align-items: center;
-		padding-inline: 0.7rem;
-		border: 1px solid var(--line);
-		border-radius: 0.65rem;
-		color: var(--ink);
-		font-size: 0.8rem;
-		transition:
-			background-color 150ms,
-			border-color 150ms;
-	}
-	a:hover {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	@media (pointer: coarse) {
-		a {
-			min-height: 2.75rem;
-		}
-	}
-</style>

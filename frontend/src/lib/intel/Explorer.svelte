@@ -138,9 +138,17 @@
 	});
 </script>
 
-<section class="explorer" aria-labelledby="intel-explorer">
-	<header>
-		<h2 id="intel-explorer">{m.intelExplore()}</h2>
+<section
+	class="overflow-clip rounded-[1.1rem] border border-line bg-card"
+	aria-labelledby="intel-explorer"
+>
+	<header class="grid gap-[0.7rem] border-b border-line px-4 py-[0.9rem]">
+		<h2
+			id="intel-explorer"
+			class="[font-family:var(--font-display)] text-[1.15rem] font-extrabold text-strong"
+		>
+			{m.intelExplore()}
+		</h2>
 		<FilterChips
 			small
 			label={m.intelMeasure()}
@@ -149,9 +157,9 @@
 		/>
 	</header>
 
-	<div class="panes">
-		<div class="left">
-			<div class="canvas">
+	<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_21.5rem]">
+		<div class="flex min-w-0 flex-col">
+			<div class="relative h-[clamp(15rem,60vw,26rem)] flex-[1_0_auto]">
 				{#if WorldMap}
 					<WorldMap
 						bind:this={map}
@@ -169,18 +177,32 @@
 						onpick={(code) => (picked = code)}
 					/>
 				{:else if failed}
-					<div class="state" role="alert">
+					<div
+						class="grid h-full place-content-center justify-items-center gap-3 bg-[color-mix(in_oklab,var(--accent)_5%,var(--card))] p-4 text-center text-[0.9rem] text-muted"
+						role="alert"
+					>
 						<p>{m.intelMapBroken()}</p>
-						<button type="button" class="mn-button is-small min-h-11" onclick={load}>
+						<button
+							type="button"
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5 min-h-11"
+							onclick={load}
+						>
 							<IconRefresh class="size-4" aria-hidden="true" />
 							{m.errorRetry()}
 						</button>
 					</div>
 				{:else}
-					<div class="state waiting"><IconGlobe class="size-10" aria-hidden="true" /></div>
+					<div
+						class="grid h-full place-content-center justify-items-center gap-3 bg-[color-mix(in_oklab,var(--accent)_5%,var(--card))] p-4 text-center text-[0.9rem] text-muted"
+					>
+						<IconGlobe
+							class="size-10 motion-safe:animate-[explorer-wait_1.6s_ease-in-out_infinite_alternate]"
+							aria-hidden="true"
+						/>
+					</div>
 				{/if}
 			</div>
-			<div class="below">
+			<div class="grid gap-[0.8rem] border-t border-line px-4 pt-[0.8rem] pb-4">
 				<FilterChips
 					small
 					label={m.intelView()}
@@ -188,13 +210,22 @@
 					bind:value={() => view as ViewId, (next) => (view = next)}
 				/>
 				{#if ends.length}
-					<div class="legend">
-						<div class="scale" role="group" aria-label={m.intelLegend()}>
+					<div class="flex flex-wrap items-start gap-x-5 gap-y-3">
+						<div
+							class="relative flex h-[2.1rem] w-[min(100%,24rem)] gap-[2px]"
+							role="group"
+							aria-label={m.intelLegend()}
+						>
 							{#each ends as end, index (index)}
 								<button
 									type="button"
 									style:background={shade(index, ends.length, measure)}
-									class={{ faint: lit !== null && lit !== index }}
+									class={[
+										"relative h-[0.8rem] flex-1 transition-opacity duration-[180ms] ease-[ease] after:absolute after:inset-x-0 after:-top-[0.6rem] after:-bottom-[1.3rem] after:content-[''] aria-pressed:z-[1] aria-pressed:shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--strong)] motion-reduce:transition-none",
+										index === 0 && 'rounded-l-full',
+										index === ends.length - 1 && 'rounded-r-full',
+										lit !== null && lit !== index && 'opacity-30'
+									]}
 									aria-pressed={held === index}
 									aria-label={span(index)}
 									title={span(index)}
@@ -205,28 +236,37 @@
 									onpointerleave={() => (pointed = null)}
 								></button>
 								{#if index}
-									<span class="tick" style:left="{(index / ends.length) * 100}%" aria-hidden="true">
+									<span
+										class="pointer-events-none absolute top-4 -translate-x-1/2 text-xs whitespace-nowrap tabular-nums text-muted"
+										style:left="{(index / ends.length) * 100}%"
+										aria-hidden="true"
+									>
 										{say(end)}
 									</span>
 								{/if}
 							{/each}
 						</div>
-						<span class="without">
-							<span style:background={NO_FIGURE}></span>
+						<span class="inline-flex items-center gap-[0.4rem] text-xs leading-[0.8rem] text-muted">
+							<span class="size-[0.8rem] rounded" style:background={NO_FIGURE}></span>
 							{m.intelNoFigure()}
 						</span>
 					</div>
 				{/if}
-				<p class="note">
+				<p class="text-[0.8rem] leading-[1.45] text-muted">
 					{MEASURE_NOTE[measure]()}
 					{#if measure === 'power'}
-						<a href="/docs/intel#{m.intelPowerAnchor()}">{m.intelPowerDocs()}</a>
+						<a
+							class="text-accent underline underline-offset-2"
+							href="/docs/intel#{m.intelPowerAnchor()}">{m.intelPowerDocs()}</a
+						>
 					{/if}
 				</p>
 			</div>
 		</div>
 
-		<div class="side">
+		<div
+			class="border-t border-line lg:relative lg:border-t-0 lg:border-l lg:border-line lg:[&>*]:absolute lg:[&>*]:inset-0 lg:[&>*]:content-start lg:[&>*]:overflow-y-auto lg:[&>*]:[scrollbar-width:thin]"
+		>
 			{#if picked}
 				{#key picked}
 					<div in:fade={{ duration: prefersReducedMotion.current ? 0 : 180 }}>
@@ -241,11 +281,12 @@
 					</div>
 				{/key}
 			{:else}
-				<div class="ranking">
+				<div class="grid gap-[0.6rem] px-[0.6rem] py-[0.9rem]">
 					<SearchField
 						bind:value={query}
 						label={m.intelFindCountry()}
 						found={found ? String(found.length) : undefined}
+						class="mx-[0.4rem]"
 						onkeydown={(event) => {
 							if (event.key === 'Enter' && found?.length) open(found[0][0]);
 						}}
@@ -255,19 +296,41 @@
 							<li>
 								<a
 									href="/intel/{code}"
-									class={{ over: over === code }}
+									class={[
+										'grid min-h-10 grid-cols-[1.5rem_1.4rem_minmax(0,1fr)_auto] content-center items-center gap-x-2 gap-y-[0.15rem] rounded-[0.6rem] px-[0.4rem] py-[0.3rem] text-sm transition-colors duration-[120ms] ease-[ease] hover:bg-accent-soft motion-reduce:transition-none',
+										over === code && 'bg-accent-soft'
+									]}
 									onpointerenter={() => (over = code)}
 									onpointerleave={() => (over = null)}
 									onfocus={() => (over = code)}
 									onblur={() => (over = null)}
 								>
-									<span class="place">{places.get(code) ?? ''}</span>
-									<span class="flag" aria-hidden="true">{regionFlag(code) ?? ''}</span>
-									<span class="name">{name(code)}</span>
-									<span class="value">{value === null ? '–' : say(value)}</span>
+									<span class="text-right text-xs tabular-nums text-muted"
+										>{places.get(code) ?? ''}</span
+									>
+									<span class="text-center" aria-hidden="true">{regionFlag(code) ?? ''}</span>
+									<span
+										class="overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-strong"
+										>{name(code)}</span
+									>
+									<span class="font-bold tabular-nums text-strong"
+										>{value === null ? '–' : say(value)}</span
+									>
 									{#if value !== null}
-										<span class={['bar', measure === 'change' && 'both']} aria-hidden="true">
-											<span class={{ less: value < 0 }} style:--share={Math.abs(value) / most}
+										<span
+											class="mt-[0.15rem] block h-[3px] rounded-[2px] bg-page-2 [grid-column:3_/_-1]"
+											aria-hidden="true"
+										>
+											<span
+												class={[
+													'block h-full rounded-[inherit] transition-[width] duration-[350ms] ease-[ease] motion-reduce:transition-none',
+													measure === 'change'
+														? value < 0
+															? 'ml-[calc(50%_-_var(--share)*50%)] w-[max(3px,calc(var(--share)*50%))] bg-[#dc6a2c]'
+															: 'ml-[50%] w-[max(3px,calc(var(--share)*50%))] bg-accent'
+														: 'w-[max(3px,calc(var(--share)*100%))] bg-accent'
+												]}
+												style:--share={Math.abs(value) / most}
 											></span>
 										</span>
 									{/if}
@@ -276,11 +339,15 @@
 						{/each}
 					</ol>
 					{#if found && !found.length}
-						<p class="none">{m.intelNoCountry()}</p>
+						<p class="p-2 text-sm text-muted">{m.intelNoCountry()}</p>
 					{:else if !rows.length && !found}
-						<p class="none">{m.intelMapEmpty()}</p>
+						<p class="p-2 text-sm text-muted">{m.intelMapEmpty()}</p>
 					{:else if !found && rows.length > FIRST}
-						<button type="button" class="more" onclick={() => (all = !all)}>
+						<button
+							type="button"
+							class="min-h-11 rounded-[0.6rem] text-sm font-bold text-accent hover:bg-page-2"
+							onclick={() => (all = !all)}
+						>
 							{all ? m.intelShowLess() : m.intelShowAll({ count: rows.length })}
 						</button>
 					{/if}
@@ -291,243 +358,9 @@
 </section>
 
 <style>
-	.explorer {
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-	}
-	header {
-		display: grid;
-		gap: 0.7rem;
-		border-bottom: 1px solid var(--line);
-		padding: 0.9rem 1rem;
-	}
-	h2 {
-		font-family: var(--font-display);
-		font-size: 1.15rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.left {
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
-	}
-	.canvas {
-		position: relative;
-		height: clamp(15rem, 60vw, 26rem);
-		flex: 1 0 auto;
-	}
-	.state {
-		display: grid;
-		height: 100%;
-		place-content: center;
-		justify-items: center;
-		gap: 0.75rem;
-		background: color-mix(in oklab, var(--accent) 5%, var(--card));
-		padding: 1rem;
-		text-align: center;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.below {
-		display: grid;
-		gap: 0.8rem;
-		border-top: 1px solid var(--line);
-		padding: 0.8rem 1rem 1rem;
-	}
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 0.75rem 1.25rem;
-	}
-	.scale {
-		position: relative;
-		display: flex;
-		width: min(100%, 24rem);
-		height: 2.1rem;
-		gap: 2px;
-	}
-	.scale button {
-		position: relative;
-		height: 0.8rem;
-		flex: 1;
-		transition: opacity 180ms ease;
-	}
-	.scale button:first-child {
-		border-radius: 999px 0 0 999px;
-	}
-	.scale button:nth-last-child(1 of button) {
-		border-radius: 0 999px 999px 0;
-	}
-	.scale button::after {
-		content: '';
-		position: absolute;
-		inset: -0.6rem 0 -1.3rem;
-	}
-	.scale button[aria-pressed='true'] {
-		box-shadow:
-			0 0 0 2px var(--card),
-			0 0 0 4px var(--strong);
-		z-index: 1;
-	}
-	.faint {
-		opacity: 0.3;
-	}
-	.tick {
-		position: absolute;
-		top: 1rem;
-		transform: translateX(-50%);
-		white-space: nowrap;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		pointer-events: none;
-		color: var(--muted);
-	}
-	.without {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.75rem;
-		line-height: 0.8rem;
-		color: var(--muted);
-	}
-	.without span {
-		width: 0.8rem;
-		height: 0.8rem;
-		border-radius: 0.25rem;
-	}
-	.note {
-		font-size: 0.8rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.note a {
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 2px;
-	}
-	.side {
-		border-top: 1px solid var(--line);
-	}
-	.ranking {
-		display: grid;
-		gap: 0.6rem;
-		padding: 0.9rem 0.6rem;
-	}
-	.ranking > :global(.search-field) {
-		margin-inline: 0.4rem;
-	}
-	li a {
-		display: grid;
-		min-height: 2.5rem;
-		grid-template-columns: 1.5rem 1.4rem minmax(0, 1fr) auto;
-		align-content: center;
-		align-items: center;
-		gap: 0.15rem 0.5rem;
-		border-radius: 0.6rem;
-		padding: 0.3rem 0.4rem;
-		font-size: 0.875rem;
-		transition: background-color 120ms ease;
-	}
-	li a:hover,
-	li a.over {
-		background: var(--accent-soft);
-	}
-	.place {
-		text-align: right;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.flag {
-		text-align: center;
-	}
-	.name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.value {
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.bar {
-		display: block;
-		height: 3px;
-		grid-column: 3 / -1;
-		border-radius: 2px;
-		background: var(--bg-2);
-	}
-	.bar span {
-		display: block;
-		width: max(3px, calc(var(--share) * 100%));
-		height: 100%;
-		border-radius: inherit;
-		background: var(--accent);
-		transition: width 350ms ease;
-	}
-	.bar.both span {
-		width: max(3px, calc(var(--share) * 50%));
-		margin-left: 50%;
-	}
-	.bar.both .less {
-		margin-left: calc(50% - var(--share) * 50%);
-		background: #dc6a2c;
-	}
-	.none {
-		padding: 0.5rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.more {
-		min-height: 2.75rem;
-		border-radius: 0.6rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.more:hover {
-		background: var(--bg-2);
-	}
-	@media (width >= 64rem) {
-		.panes {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) 21.5rem;
-		}
-		.side {
-			position: relative;
-			border-top: 0;
-			border-left: 1px solid var(--line);
-		}
-		.side > * {
-			position: absolute;
-			inset: 0;
-			align-content: start;
-			overflow-y: auto;
-			scrollbar-width: thin;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.waiting :global(svg) {
-			animation: wait 1.6s ease-in-out infinite alternate;
-		}
-	}
-	@keyframes wait {
+	@keyframes -global-explorer-wait {
 		from {
 			opacity: 0.25;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		li a,
-		.bar span,
-		.scale button {
-			transition: none;
 		}
 	}
 </style>

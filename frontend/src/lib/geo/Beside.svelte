@@ -13,6 +13,8 @@
 	const beside = $derived(stage.beside);
 	const site = $derived(beside?.kind === 'site' ? beside : null);
 	const here = () => ({ ...stage.centre, zoom: stage.camera.zoom });
+	const link =
+		'grid size-11 flex-none place-items-center rounded-[0.6rem] transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-3px]';
 	let start = $state('');
 	let loading = $state(true);
 	/** The site opens at the place on the map; from then on both move on their own. */
@@ -29,13 +31,19 @@
 </script>
 
 {#if beside}
-	<aside aria-label={site ? site.name : photo.name}>
-		<header>
-			<strong>{site ? site.name : photo.name}</strong>
+	<aside
+		class="relative grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] bg-card text-ink"
+		aria-label={site ? site.name : photo.name}
+	>
+		<header class="flex items-center border-b border-line pl-[0.9rem]">
+			<strong class="flex-1 overflow-hidden text-[0.86rem] text-ellipsis whitespace-nowrap"
+				>{site ? site.name : photo.name}</strong
+			>
 			{#if site}
 				{#if knowsPlaces(site.url)}
 					<button
 						type="button"
+						class={link}
 						aria-label={m.geoSamePlace()}
 						title={m.geoSamePlace()}
 						onclick={() => follow(site.url)}
@@ -44,6 +52,7 @@
 					</button>
 				{/if}
 				<a
+					class={link}
 					href={start}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -55,6 +64,7 @@
 			{/if}
 			<button
 				type="button"
+				class={link}
 				aria-label={m.uiClose()}
 				title={m.uiClose()}
 				onclick={() => (stage.beside = null)}
@@ -65,6 +75,7 @@
 		{#if site}
 			{#key start}
 				<iframe
+					class="h-full w-full border-0 bg-[#e8ecf1]"
 					src={start}
 					title={site.name}
 					allow="fullscreen"
@@ -74,63 +85,14 @@
 				></iframe>
 			{/key}
 			{#if loading}
-				<span class="loading loading-spinner" role="status" aria-label={m.geoLoading()}></span>
+				<span
+					class="loading loading-spinner absolute top-1/2 left-1/2 text-[#1f6ae8]"
+					role="status"
+					aria-label={m.geoLoading()}
+				></span>
 			{/if}
 		{:else}
 			<PhotoPane />
 		{/if}
 	</aside>
 {/if}
-
-<style>
-	aside {
-		position: relative;
-		display: grid;
-		height: 100%;
-		min-height: 0;
-		grid-template-rows: auto minmax(0, 1fr);
-		background: var(--card);
-		color: var(--ink);
-	}
-	header {
-		display: flex;
-		align-items: center;
-		padding-left: 0.9rem;
-		border-bottom: 1px solid var(--line);
-	}
-	strong {
-		overflow: hidden;
-		flex: 1;
-		font-size: 0.86rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	header :is(a, button) {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 0.6rem;
-		transition: background-color 150ms;
-	}
-	header :is(a, button):hover {
-		background: var(--accent-soft);
-	}
-	header :is(a, button):focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -3px;
-	}
-	iframe {
-		width: 100%;
-		height: 100%;
-		border: 0;
-		background: #e8ecf1;
-	}
-	.loading {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		color: #1f6ae8;
-	}
-</style>

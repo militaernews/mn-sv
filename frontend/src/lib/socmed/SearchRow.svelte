@@ -78,26 +78,59 @@
 <li
 	bind:this={row}
 	id={anchored ? anchor : undefined}
-	class={['row', url && !gone && 'is-ready', gone && 'is-gone', opened && 'is-opened']}
+	class={[
+		'relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[0.85rem] px-[0.85rem] py-[0.7rem] scroll-mt-[calc(var(--site-header)_+_1rem)] transition-[background-color] duration-150 ease-[ease] hover:[background-color:color-mix(in_srgb,var(--accent-soft)_45%,transparent)] target:shadow-[inset_3px_0_0_var(--accent)] motion-reduce:transition-none',
+		url && !gone && 'is-ready',
+		gone && 'is-gone',
+		opened && 'is-opened'
+	]}
 >
-	<span class="mark">
+	<span
+		class={[
+			'grid size-8 place-items-center rounded-full transition-[background-color,color] duration-200 ease-[ease] motion-reduce:transition-none',
+			opened
+				? 'bg-accent text-accent-ink'
+				: url && !gone
+					? 'bg-accent-soft text-accent'
+					: 'bg-page-2 text-muted'
+		]}
+	>
 		{#if gone}<IconUnplug class="size-4" aria-hidden="true" />
 		{:else if opened}<IconCheck class="size-4" aria-label={m.socmedOpened()} role="img" />
 		{:else if context}<PageIcon page={hit.page} class="size-4" />
-		{:else}<i></i>{/if}
+		{:else}<i
+				class={[
+					'size-2 rounded-full border-2 border-current transition-[opacity,transform] duration-200 ease-[ease] motion-reduce:transition-none',
+					url && !gone ? 'bg-current opacity-100 [transform:scale(1.15)]' : 'opacity-60'
+				]}
+			></i>{/if}
 	</span>
-	<div class="text">
-		{#if context}<p class="context">{toolContext(hit)}</p>{/if}
-		<h3>
+	<div class="relative min-w-0">
+		{#if context}<p class="text-[0.7rem] font-bold tracking-[0.02em] text-accent">
+				{toolContext(hit)}
+			</p>{/if}
+		<h3
+			class={[
+				'text-[0.95rem] leading-[1.35]',
+				gone ? 'font-semibold text-muted' : 'font-bold text-strong'
+			]}
+		>
 			{#if tool.url}
 				<button
 					type="button"
+					class="inline-flex items-center gap-[0.3rem] text-start after:absolute after:inset-[-0.7rem_-0.4rem] after:rounded-[0.6rem] after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-[-4px] focus-visible:after:outline-accent"
 					aria-expanded={open}
 					aria-controls="{uid}-more"
 					onclick={() => (open = !open)}
 				>
 					<span lang="en">{tool.label}</span>
-					<IconChevron class={['chevron size-4', open && 'is-turned']} aria-hidden="true" />
+					<IconChevron
+						class={[
+							'size-4 flex-none text-muted transition-[transform] duration-[180ms] ease-[ease] motion-reduce:transition-none',
+							open && '[transform:rotate(180deg)]'
+						]}
+						aria-hidden="true"
+					/>
 				</button>
 			{:else}
 				<!-- A script that no longer works has nothing to unfold. -->
@@ -105,7 +138,7 @@
 			{/if}
 		</h3>
 		{#if gone}
-			<p class="note">{note}</p>
+			<p class="text-[0.82rem] leading-[1.45] text-muted">{note}</p>
 		{:else}
 			<Address {parts} />
 		{/if}
@@ -113,7 +146,10 @@
 	{#if !gone}
 		{#if url}
 			<a
-				class="go"
+				class={[
+					'relative grid size-11 place-items-center rounded-full transition-[transform,background-color,color] duration-150 ease-[ease] hover:[transform:translate(1px,-1px)_scale(1.05)] active:[transform:scale(0.94)] motion-safe:animate-[go-in_200ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]',
+					opened ? 'bg-accent-soft text-accent' : 'bg-accent text-accent-ink'
+				]}
 				href={url}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -124,40 +160,56 @@
 				<IconExternal class="size-5" aria-hidden="true" />
 			</a>
 		{:else}
-			<button type="button" class="wait" aria-label={needs} title={needs} onclick={fill}>
+			<button
+				type="button"
+				class="relative grid size-11 place-items-center rounded-full border border-dashed border-line text-muted transition-[transform,background-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent active:[transform:scale(0.94)] motion-reduce:transition-none motion-reduce:active:[transform:none]"
+				aria-label={needs}
+				title={needs}
+				onclick={fill}
+			>
 				<IconPencil class="size-4" aria-hidden="true" />
 			</button>
 		{/if}
 	{/if}
 
-	<div class="more" id="{uid}-more" hidden={!open}>
+	<div
+		class="[&[hidden]]:hidden col-span-full mt-[0.85rem] grid gap-4 border-t border-dashed border-line pt-[0.9rem] pb-[0.3rem] md:ml-[2.85rem] md:pr-2 motion-safe:animate-[more-in_180ms_ease-out]"
+		id="{uid}-more"
+		hidden={!open}
+	>
 		{#if open}
 			{#if !gone && tool.fields?.length}
 				<FactFields kinds={kindsOf([tool]).map(({ kind }) => ({ kind }))} hints />
 			{/if}
 			{#if !gone && note}
-				<p class="account"><IconInfo class="size-4 shrink-0" aria-hidden="true" />{note}</p>
+				<p class="flex items-center gap-2 text-[0.82rem] text-muted">
+					<IconInfo class="size-4 shrink-0" aria-hidden="true" />{note}
+				</p>
 			{/if}
 			{#if !gone && tool.url?.startsWith('http:')}
-				<p class="account">
+				<p class="flex items-center gap-2 text-[0.82rem] text-muted">
 					<IconUnlock class="size-4 shrink-0" aria-hidden="true" />{m.socmedPlainHttp()}
 				</p>
 			{/if}
 			{#if operators.length}
 				<div>
-					<h4>{m.socmedWordsDo()}</h4>
+					<h4 class="mb-[0.4rem] text-[0.75rem] font-bold text-muted">{m.socmedWordsDo()}</h4>
 					<OperatorList ids={operators} />
 				</div>
 			{/if}
 			<div>
-				<h4>{m.socmedAddress()}</h4>
-				<p class="whole" translate="no">
+				<h4 class="mb-[0.4rem] text-[0.75rem] font-bold text-muted">{m.socmedAddress()}</h4>
+				<p
+					class="rounded-[0.6rem] bg-code px-[0.7rem] py-[0.55rem] [font-family:ui-monospace,monospace] text-[0.75rem] leading-[1.55] [overflow-wrap:anywhere] text-ink"
+					translate="no"
+				>
 					{#if url}{url}{:else}<Address {parts} full />{/if}
 				</p>
 			</div>
-			<div class="actions">
+			<div class="flex flex-wrap gap-2">
 				<button
 					type="button"
+					class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-[0.85rem] font-bold text-strong transition-[border-color,color,transform] duration-150 ease-[ease] enabled:hover:border-accent enabled:hover:text-accent enabled:active:[transform:scale(0.97)] disabled:opacity-50 motion-reduce:transition-none motion-reduce:enabled:active:[transform:none]"
 					disabled={!url}
 					onclick={() => copyText(url, m.docsLinkCopied(), m.toastCopyFailed())}
 				>
@@ -166,8 +218,11 @@
 				{#if !gone}
 					<button
 						type="button"
+						class={[
+							'inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border px-4 text-[0.85rem] font-bold transition-[border-color,color,transform] duration-150 ease-[ease] enabled:hover:border-accent enabled:hover:text-accent enabled:active:[transform:scale(0.97)] disabled:opacity-50 motion-reduce:transition-none motion-reduce:enabled:active:[transform:none]',
+							starred ? 'border-accent text-accent [&_svg]:fill-current' : 'border-line text-strong'
+						]}
 						aria-pressed={starred}
-						class={[starred && 'is-starred']}
 						onclick={() => toolMemory.star(hit.id)}
 					>
 						<IconStar class="size-4" aria-hidden="true" />
@@ -180,259 +235,16 @@
 </li>
 
 <style>
-	.row {
-		position: relative;
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0 0.85rem;
-		padding: 0.7rem 0.85rem;
-		scroll-margin-top: calc(var(--site-header) + 1rem);
-		transition: background-color 150ms ease;
-	}
-	.row:hover {
-		background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
-	}
-	.row:target {
-		box-shadow: inset 3px 0 0 var(--accent);
-	}
-	.mark {
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		place-items: center;
-		border-radius: 999px;
-		background: var(--bg-2);
-		color: var(--muted);
-		transition:
-			background-color 200ms ease,
-			color 200ms ease;
-	}
-	.mark i {
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 999px;
-		border: 2px solid currentColor;
-		opacity: 0.6;
-		transition:
-			opacity 200ms ease,
-			transform 200ms ease;
-	}
-	.is-ready .mark {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.is-ready .mark i {
-		background: currentColor;
-		opacity: 1;
-		transform: scale(1.15);
-	}
-	.is-opened .mark {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.text {
-		position: relative;
-		min-width: 0;
-	}
-	.context {
-		font-size: 0.7rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
-		color: var(--accent);
-	}
-	h3 {
-		font-size: 0.95rem;
-		line-height: 1.35;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	h3 button {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		text-align: start;
-	}
-	/* The whole text unfolds the details, not just the words of the heading. */
-	h3 button::after {
-		content: '';
-		position: absolute;
-		inset: -0.7rem -0.4rem;
-		border-radius: 0.6rem;
-	}
-	h3 button:focus-visible {
-		outline: none;
-	}
-	h3 button:focus-visible::after {
-		outline: 2px solid var(--accent);
-		outline-offset: -4px;
-	}
-	.row :global(.chevron) {
-		flex: none;
-		color: var(--muted);
-		transition: transform 180ms ease;
-	}
-	.row :global(.chevron.is-turned) {
-		transform: rotate(180deg);
-	}
-	.note {
-		font-size: 0.82rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.is-gone h3 {
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.go,
-	.wait {
-		position: relative;
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		place-items: center;
-		border-radius: 999px;
-		transition:
-			transform 150ms ease,
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.go {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.go:hover {
-		transform: translate(1px, -1px) scale(1.05);
-	}
-	.is-opened .go {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.wait {
-		border: 1px dashed var(--line);
-		color: var(--muted);
-	}
-	.wait:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.go:active,
-	.wait:active {
-		transform: scale(0.94);
-	}
-	.more {
-		display: grid;
-		grid-column: 1 / -1;
-		gap: 1rem;
-		margin-top: 0.85rem;
-		border-top: 1px dashed var(--line);
-		padding: 0.9rem 0 0.3rem;
-	}
-	.more[hidden] {
-		display: none;
-	}
-	h4 {
-		margin-bottom: 0.4rem;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.account {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.82rem;
-		color: var(--muted);
-	}
-	.whole {
-		border-radius: 0.6rem;
-		background: var(--code, var(--bg-2));
-		padding: 0.55rem 0.7rem;
-		font-family: ui-monospace, monospace;
-		font-size: 0.75rem;
-		line-height: 1.55;
-		overflow-wrap: anywhere;
-		color: var(--ink);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.actions button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	.actions button:not(:disabled):hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.actions button:not(:disabled):active {
-		transform: scale(0.97);
-	}
-	.actions button:disabled {
-		opacity: 0.5;
-	}
-	.is-starred {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.is-starred :global(svg) {
-		fill: currentColor;
-	}
-	@media (min-width: 48rem) {
-		.more {
-			margin-left: 2.85rem;
-			padding-right: 0.5rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.go {
-			animation: go-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
-		}
-		.more {
-			animation: more-in 180ms ease-out;
-		}
-	}
-	@keyframes go-in {
+	@keyframes -global-go-in {
 		from {
 			opacity: 0;
 			transform: scale(0.7);
 		}
 	}
-	@keyframes more-in {
+	@keyframes -global-more-in {
 		from {
 			opacity: 0;
 			transform: translateY(-6px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.row,
-		.mark,
-		.mark i,
-		.go,
-		.wait,
-		.actions button,
-		.row :global(.chevron) {
-			transition: none;
-		}
-		.go:hover,
-		.go:active,
-		.wait:active,
-		.actions button:not(:disabled):active {
-			transform: none;
 		}
 	}
 </style>

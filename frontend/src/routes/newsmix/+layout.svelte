@@ -59,63 +59,16 @@
 </script>
 
 <AppTheme>
-	<main class={['nm-main page-shell flex w-full min-w-0 flex-col', pair.on && 'picking']}>
+	<main
+		class={[
+			'mx-auto flex w-full max-w-page min-w-0 flex-col px-[var(--page-gutter)] pt-[var(--page-top)]',
+			pair.on
+				? 'pb-[calc(16rem+env(safe-area-inset-bottom))] sm:pb-28'
+				: 'pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-12'
+		]}
+	>
 		<NewsmixNav member={data.member} canModerate={data.canModerate} />
 		{@render children()}
 	</main>
 	{#if pair.on}<PairTray />{/if}
 </AppTheme>
-
-<style>
-	/* Room for the fixed bottom navigation on phones. */
-	.nm-main {
-		padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
-	}
-	/* And for the two picked channels above it. */
-	.picking {
-		padding-bottom: calc(16rem + env(safe-area-inset-bottom));
-	}
-	@media (min-width: 640px) {
-		.nm-main {
-			padding-bottom: 3rem;
-		}
-		.picking {
-			padding-bottom: 7rem;
-		}
-	}
-	/* One box of a page, with its heading. */
-	:global(.nm-panel) {
-		padding: 1.1rem 1rem;
-	}
-	:global(.nm-panel > h2, .nm-panel > h3, .nm-panel-head :is(h2, h3)) {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	:global(.nm-panel-head) {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem 1rem;
-	}
-	:global(.nm-panel-note) {
-		margin-top: 0.2rem;
-		max-width: 65ch;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	@media (width >= 48rem) {
-		:global(.nm-panel) {
-			padding: 1.35rem 1.5rem;
-		}
-	}
-	:global(::view-transition-group(nm-avatar)) {
-		animation-duration: 260ms;
-		animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-	}
-	:global(::view-transition-old(root)),
-	:global(::view-transition-new(root)) {
-		animation-duration: 180ms;
-	}
-</style>

@@ -91,9 +91,24 @@
 </script>
 
 {#snippet face(side: 'a' | 'b', channel: Side)}
-	<div class={['face', side]}>
-		<a href={channelPath(channel.channelId, channel.username)}>
-			<span class="ringed">
+	<div
+		class={[
+			'grid justify-items-center gap-[0.2rem] text-center',
+			side === 'a'
+				? 'col-start-1 row-start-1 md:[grid-row:1/span_2]'
+				: 'col-start-3 row-start-1 md:[grid-row:1/span_2]'
+		]}
+	>
+		<a
+			class="group grid max-w-full justify-items-center gap-2 text-strong"
+			href={channelPath(channel.channelId, channel.username)}
+		>
+			<span
+				class={[
+					'block rounded-full border-[3px] p-[3px] transition-transform duration-200 ease-[ease] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100',
+					side === 'a' ? 'border-[var(--nm-c1)]' : 'border-[var(--nm-c2)]'
+				]}
+			>
 				<ChannelAvatar
 					name={names[side]}
 					username={channel.username}
@@ -101,10 +116,17 @@
 					size="lg"
 				/>
 			</span>
-			<strong>{names[side]}</strong>
+			<strong
+				class="text-[1.05rem] font-extrabold leading-[1.25] [overflow-wrap:anywhere] group-hover:underline md:text-[1.3rem]"
+				>{names[side]}</strong
+			>
 		</a>
-		<p class="facts">{facts(channel)}</p>
-		{#if channel.description}<p class="about">{channel.description}</p>{/if}
+		<p class="text-[0.8rem] text-muted">{facts(channel)}</p>
+		{#if channel.description}<p
+				class="hidden max-w-[34ch] overflow-hidden text-[0.85rem] leading-[1.45] text-ink md:mt-[0.3rem] md:line-clamp-2"
+			>
+				{channel.description}
+			</p>{/if}
 		<FavoriteButton channelId={channel.channelId} name={names[side]} />
 	</div>
 {/snippet}
@@ -113,97 +135,194 @@
 	{const own = $derived(row[side])}
 	{const place = $derived(side === 'a' ? row.placeA : row.placeB)}
 	{const factor = $derived(row.key === 'score' ? null : factorOf(row.a, row.b))}
-	<div class={['value', side, winner === side && 'won', winner && winner !== side && 'behind']}>
+	<div class={['grid min-w-0 leading-[1.25]', side === 'b' && 'justify-items-end text-right']}>
 		<span class="sr-only">{names[side]}: </span>
 		{#if own == null}
-			<b aria-hidden="true">–</b><small>{m.nmVersusNone()}</small>
+			<b
+				class={[
+					'text-[1.15rem] tabular-nums md:text-[1.3rem]',
+					winner === side
+						? 'font-extrabold text-strong'
+						: winner
+							? 'font-semibold text-muted'
+							: 'font-semibold text-ink'
+				]}
+				aria-hidden="true">–</b
+			><small
+				class={[
+					'flex flex-wrap items-center gap-x-[0.4rem] gap-y-[0.1rem] text-[0.75rem] text-muted',
+					side === 'b' && 'justify-end'
+				]}>{m.nmVersusNone()}</small
+			>
 		{:else}
-			<b title={full(own, locale)}>{versusValue(row.key, own, locale)}</b>
-			<small>
+			<b
+				class={[
+					'text-[1.15rem] tabular-nums md:text-[1.3rem]',
+					winner === side
+						? 'font-extrabold text-strong'
+						: winner
+							? 'font-semibold text-muted'
+							: 'font-semibold text-ink'
+				]}
+				title={full(own, locale)}>{versusValue(row.key, own, locale)}</b
+			>
+			<small
+				class={[
+					'flex flex-wrap items-center gap-x-[0.4rem] gap-y-[0.1rem] text-[0.75rem] text-muted',
+					side === 'b' && 'justify-end'
+				]}
+			>
 				{#if row.key === 'score'}
 					{scoreWord(own)}
 				{:else if place}
-					<abbr title={m.nmVersusPlace({ place, total: row.of })}>#{full(place, locale)}</abbr>
+					<abbr class="no-underline" title={m.nmVersusPlace({ place, total: row.of })}
+						>#{full(place, locale)}</abbr
+					>
 				{/if}
 				{#if winner === side && factor && factor >= 1.1}
-					<span class="times">{timesOf(factor, locale)}×</span>
+					<span
+						class={[
+							'rounded-full px-[0.4rem] font-bold text-strong',
+							side === 'b'
+								? 'bg-[color-mix(in_srgb,var(--nm-c2)_18%,transparent)]'
+								: 'bg-[color-mix(in_srgb,var(--nm-c1)_16%,transparent)]'
+						]}>{timesOf(factor, locale)}×</span
+					>
 				{/if}
 			</small>
 		{/if}
 	</div>
 {/snippet}
 
-<section class="board" aria-label={m.nmCompareTitle()}>
-	<div class="faces">
+<section
+	class="rounded-[1.1rem] border border-line bg-card px-4 pt-5 pb-3 md:px-7 md:pt-7 md:pb-4"
+	aria-label={m.nmCompareTitle()}
+>
+	<div
+		class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_auto] items-start gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-6"
+	>
 		{@render face('a', a)}
-		<p class="points" aria-hidden="true">
-			<span>{full(result.a, locale)}</span><i>:</i><span>{full(result.b, locale)}</span>
+		<p
+			class="col-start-2 row-start-1 mt-[1.1rem] flex items-baseline justify-center gap-[0.35rem] text-[1.9rem] font-extrabold leading-none tabular-nums text-strong md:mt-[0.9rem] md:text-[2.8rem]"
+			aria-hidden="true"
+		>
+			<span>{full(result.a, locale)}</span><i class="not-italic text-muted">:</i><span
+				>{full(result.b, locale)}</span
+			>
 		</p>
 		{@render face('b', b)}
 		{#if lead}
-			<div class="result">
-				<ol class="pips">
+			<div
+				class="row-start-2 [grid-column:1/-1] mt-[0.6rem] grid justify-items-center gap-[0.3rem] text-center md:[grid-column:2] md:row-start-2"
+			>
+				<ol class="mb-[0.35rem] flex w-[min(100%,26rem)] gap-[3px]">
 					{#each counted as row (row.key)}
 						{const winner = $derived(duel(row.a, row.b))}
 						{const who = $derived(
 							winner === 'a' || winner === 'b' ? names[winner] : m.nmVersusDraw()
 						)}
-						<li>
+						<li class="flex-1">
 							<a
 								href="#nm-fig-{row.key}"
-								class={[winner]}
+								class={[
+									"relative block h-[0.7rem] rounded-[0.2rem] transition-transform duration-150 ease-[ease] hover:scale-y-150 motion-reduce:transition-none motion-reduce:hover:scale-y-100 after:absolute after:inset-x-[-1px] after:inset-y-[-0.9rem] after:content-['']",
+									winner === 'a'
+										? 'bg-[var(--nm-c1)]'
+										: winner === 'b'
+											? 'bg-[var(--nm-c2)]'
+											: 'bg-[var(--nm-other)]'
+								]}
 								title="{versusLabel(row.key)}: {who}"
 								aria-label="{versusLabel(row.key)}: {who}"
 							></a>
 						</li>
 					{/each}
 				</ol>
-				<p class="lead">{lead}</p>
-				{#if gap}<p class="gap">{gap}</p>{/if}
+				<p class="text-[1.05rem] font-bold text-balance text-strong">{lead}</p>
+				{#if gap}<p class="max-w-[52ch] text-[0.9rem] text-balance text-muted">{gap}</p>{/if}
 				{@render children?.()}
 			</div>
 		{/if}
 	</div>
 
-	<div class="head" aria-hidden="true">
+	<div
+		class="sticky top-[var(--site-header)] z-[5] mt-[1.1rem] -mx-4 grid grid-cols-2 gap-3 border-y border-line bg-card px-4 py-[0.45rem] md:-mx-7 md:px-7"
+		aria-hidden="true"
+	>
 		{#each ['a', 'b'] as const as side (side)}
 			{const channel = $derived(side === 'a' ? a : b)}
-			<span class={['who', side]}>
+			<span
+				class={[
+					'flex min-w-0 items-center gap-2 text-[0.875rem] font-bold text-strong',
+					side === 'b' && 'flex-row-reverse text-right'
+				]}
+			>
 				<ChannelAvatar
 					name={names[side]}
 					username={channel.username}
 					avatarUrl={channel.avatar}
 					size="xs"
 				/>
-				<span>{names[side]}</span>
+				<span class="overflow-hidden text-ellipsis whitespace-nowrap">{names[side]}</span>
 			</span>
 		{/each}
 	</div>
 
 	{#each groups as group (group.id)}
-		<h2>{group.title()}</h2>
+		<h2 class="mt-[1.1rem] text-center text-[0.8rem] font-bold text-muted">{group.title()}</h2>
 		<ul>
 			{#each group.rows as row (row.key)}
 				{const winner = $derived(duel(row.a, row.b))}
 				{const bars = $derived(versusBars(row.a, row.b))}
-				<li class="row" id="nm-fig-{row.key}">
+				<li
+					class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] scroll-mt-[calc(var(--site-header)_+_4rem)] items-center gap-x-2 gap-y-[0.15rem] rounded-[0.7rem] border-t border-line py-[0.6rem] first:border-t-0 motion-safe:[&:target]:animate-[nm-versus-found_1.4s_ease-out]"
+					id="nm-fig-{row.key}"
+				>
 					{@render value('a', row, winner)}
 					<button
 						type="button"
-						class="what"
+						class="group relative inline-flex max-w-[9.5rem] items-center gap-[0.3rem] rounded-[0.5rem] text-center text-[0.875rem] font-semibold leading-[1.25] text-ink after:absolute after:inset-x-[-0.4rem] after:inset-y-[-0.8rem] after:content-[''] md:max-w-none"
 						aria-expanded={asked === row.key}
 						aria-controls="nm-what-{row.key}"
 						onclick={() => (asked = asked === row.key ? '' : row.key)}
 					>
 						{versusLabel(row.key)}
-						<IconInfo class="size-3.5 shrink-0" aria-hidden="true" />
+						<IconInfo
+							class={[
+								'size-3.5 shrink-0 transition-colors duration-150 ease-[ease] group-hover:text-accent motion-reduce:transition-none',
+								asked === row.key ? 'text-accent' : 'text-muted'
+							]}
+							aria-hidden="true"
+						/>
 					</button>
 					{@render value('b', row, winner)}
-					<div class="bars" aria-hidden="true">
-						<span><i class={['a', ahead('a', winner)]} style:--part={bars.a}></i></span>
-						<span><i class={['b', ahead('b', winner)]} style:--part={bars.b}></i></span>
+					<div class="col-span-full mt-[0.35rem] grid grid-cols-2 gap-[3px]" aria-hidden="true">
+						<span
+							class="flex h-[0.55rem] justify-end rounded-l-[0.3rem] bg-[color-mix(in_srgb,var(--muted)_14%,transparent)]"
+							><i
+								class={[
+									'w-[calc(var(--part)*100%)] origin-right rounded-l-[0.3rem] bg-[var(--nm-c1)] transition-[width] duration-[350ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-safe:animate-[nm-versus-grow_600ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
+									ahead('a', winner) && 'opacity-50'
+								]}
+								style:--part={bars.a}
+							></i></span
+						>
+						<span
+							class="flex h-[0.55rem] rounded-r-[0.3rem] bg-[color-mix(in_srgb,var(--muted)_14%,transparent)]"
+							><i
+								class={[
+									'w-[calc(var(--part)*100%)] origin-left rounded-r-[0.3rem] bg-[var(--nm-c2)] transition-[width] duration-[350ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-safe:animate-[nm-versus-grow_600ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
+									ahead('b', winner) && 'opacity-50'
+								]}
+								style:--part={bars.b}
+							></i></span
+						>
 					</div>
-					<p class="hint" id="nm-what-{row.key}" hidden={asked !== row.key}>
+					<p
+						class="col-span-full mx-auto mt-[0.4rem] max-w-[60ch] text-center text-[0.85rem] text-balance text-muted"
+						id="nm-what-{row.key}"
+						hidden={asked !== row.key}
+					>
 						{versusHint(row.key)}
 						{#if NEUTRAL.has(row.key)}{m.nmVersusNotCounted()}{/if}
 					</p>
@@ -214,373 +333,14 @@
 </section>
 
 <style>
-	.board {
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.25rem 1rem 0.75rem;
-	}
-	.faces {
-		display: grid;
-		grid-template:
-			'a points b' auto
-			'result result result' auto / minmax(0, 1fr) auto minmax(0, 1fr);
-		align-items: start;
-		gap: 0.5rem;
-	}
-	.face {
-		display: grid;
-		grid-area: a;
-		justify-items: center;
-		gap: 0.2rem;
-		text-align: center;
-	}
-	.face.b {
-		grid-area: b;
-	}
-	.face a {
-		display: grid;
-		max-width: 100%;
-		justify-items: center;
-		gap: 0.5rem;
-		color: var(--strong);
-	}
-	.face strong {
-		font-size: 1.05rem;
-		font-weight: 800;
-		line-height: 1.25;
-		overflow-wrap: anywhere;
-	}
-	.face a:hover strong {
-		text-decoration: underline;
-	}
-	.ringed {
-		display: block;
-		border: 3px solid var(--nm-c1);
-		border-radius: 999px;
-		padding: 3px;
-		transition: transform 200ms ease;
-	}
-	.b .ringed {
-		border-color: var(--nm-c2);
-	}
-	.face a:hover .ringed {
-		transform: scale(1.05);
-	}
-	.facts {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.about {
-		display: none;
-		max-width: 34ch;
-		overflow: hidden;
-		font-size: 0.85rem;
-		line-height: 1.45;
-		color: var(--ink);
-	}
-	.points {
-		display: flex;
-		grid-area: points;
-		align-items: baseline;
-		justify-content: center;
-		gap: 0.35rem;
-		margin-top: 1.1rem;
-		font-size: 1.9rem;
-		font-weight: 800;
-		line-height: 1;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.points i {
-		font-style: normal;
-		color: var(--muted);
-	}
-
-	.result {
-		display: grid;
-		grid-area: result;
-		justify-items: center;
-		gap: 0.3rem;
-		margin-top: 0.6rem;
-		text-align: center;
-	}
-	.pips {
-		display: flex;
-		width: min(100%, 26rem);
-		gap: 3px;
-		margin-bottom: 0.35rem;
-	}
-	.pips li {
-		flex: 1;
-	}
-	.pips a {
-		position: relative;
-		display: block;
-		height: 0.7rem;
-		border-radius: 0.2rem;
-		background: var(--nm-other);
-		transition: transform 150ms ease;
-	}
-	/* A thumb needs more room than the coloured part. */
-	.pips a::after {
-		content: '';
-		position: absolute;
-		inset: -0.9rem -1px;
-	}
-	.pips .a {
-		background: var(--nm-c1);
-	}
-	.pips .b {
-		background: var(--nm-c2);
-	}
-	.pips a:hover {
-		transform: scaleY(1.5);
-	}
-	.lead {
-		font-size: 1.05rem;
-		font-weight: 700;
-		text-wrap: balance;
-		color: var(--strong);
-	}
-	.gap {
-		max-width: 52ch;
-		font-size: 0.9rem;
-		text-wrap: balance;
-		color: var(--muted);
-	}
-
-	.head {
-		position: sticky;
-		top: var(--site-header);
-		z-index: 5;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-		margin: 1.1rem -1rem 0;
-		border-block: 1px solid var(--line);
-		background: var(--card);
-		padding: 0.45rem 1rem;
-	}
-	.who {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.who.b {
-		flex-direction: row-reverse;
-		text-align: right;
-	}
-	.who > span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	h2 {
-		margin-top: 1.1rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		text-align: center;
-		color: var(--muted);
-	}
-	.row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-		align-items: center;
-		gap: 0.15rem 0.5rem;
-		scroll-margin-top: calc(var(--site-header) + 4rem);
-		border-radius: 0.7rem;
-		padding-block: 0.6rem;
-	}
-	.row + .row {
-		border-top: 1px solid var(--line);
-	}
-	.row:target {
-		animation: found 1.4s ease-out;
-	}
-	.value {
-		display: grid;
-		min-width: 0;
-		line-height: 1.25;
-	}
-	.value.b {
-		justify-items: end;
-		text-align: right;
-	}
-	.value b {
-		font-size: 1.15rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.value.won b {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.value.behind b {
-		color: var(--muted);
-	}
-	.value small {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.1rem 0.4rem;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.value.b small {
-		justify-content: end;
-	}
-	.value abbr {
-		text-decoration: none;
-	}
-	.times {
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--nm-c1) 16%, transparent);
-		padding-inline: 0.4rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.b .times {
-		background: color-mix(in srgb, var(--nm-c2) 18%, transparent);
-	}
-	.what {
-		position: relative;
-		display: inline-flex;
-		max-width: 9.5rem;
-		align-items: center;
-		gap: 0.3rem;
-		border-radius: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1.25;
-		text-align: center;
-		color: var(--ink);
-	}
-	.what::after {
-		content: '';
-		position: absolute;
-		inset: -0.8rem -0.4rem;
-	}
-	.what :global(svg) {
-		color: var(--muted);
-		transition: color 150ms ease;
-	}
-	.what:hover :global(svg),
-	.what[aria-expanded='true'] :global(svg) {
-		color: var(--accent);
-	}
-	.bars {
-		display: grid;
-		grid-column: 1 / -1;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 3px;
-		margin-top: 0.35rem;
-	}
-	.bars span {
-		display: flex;
-		height: 0.55rem;
-		background: color-mix(in srgb, var(--muted) 14%, transparent);
-	}
-	.bars span:first-child {
-		justify-content: end;
-		border-radius: 0.3rem 0 0 0.3rem;
-	}
-	.bars span:last-child {
-		border-radius: 0 0.3rem 0.3rem 0;
-	}
-	.bars i {
-		width: calc(var(--part) * 100%);
-		transition: width 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
-	}
-	.bars .a {
-		border-radius: 0.3rem 0 0 0.3rem;
-		background: var(--nm-c1);
-		transform-origin: right;
-	}
-	.bars .b {
-		border-radius: 0 0.3rem 0.3rem 0;
-		background: var(--nm-c2);
-		transform-origin: left;
-	}
-	.bars .behind {
-		opacity: 0.5;
-	}
-	.hint {
-		grid-column: 1 / -1;
-		max-width: 60ch;
-		margin: 0.4rem auto 0;
-		font-size: 0.85rem;
-		text-align: center;
-		text-wrap: balance;
-		color: var(--muted);
-	}
-
-	@media (width >= 48rem) {
-		.board {
-			padding: 1.75rem 1.75rem 1rem;
-		}
-		/* The result stands between the two. */
-		.faces {
-			grid-template:
-				'a points b' auto
-				'a result b' 1fr / minmax(0, 1fr) minmax(0, 24rem) minmax(0, 1fr);
-			column-gap: 1.5rem;
-		}
-		.about {
-			display: -webkit-box;
-			-webkit-box-orient: vertical;
-			-webkit-line-clamp: 2;
-			line-clamp: 2;
-			margin-top: 0.3rem;
-		}
-		.face strong {
-			font-size: 1.3rem;
-		}
-		.points {
-			margin-top: 0.9rem;
-			font-size: 2.8rem;
-		}
-		.head {
-			margin-inline: -1.75rem;
-			padding-inline: 1.75rem;
-		}
-		.value b {
-			font-size: 1.3rem;
-		}
-		.what {
-			max-width: none;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.bars i {
-			animation: grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-		}
-	}
-	@keyframes grow {
+	@keyframes -global-nm-versus-grow {
 		from {
 			transform: scaleX(0);
 		}
 	}
-	@keyframes found {
+	@keyframes -global-nm-versus-found {
 		from {
 			background: var(--accent-soft);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.bars i,
-		.pips a,
-		.ringed {
-			transition: none;
-		}
-		.pips a:hover,
-		.face a:hover .ringed {
-			transform: none;
 		}
 	}
 </style>

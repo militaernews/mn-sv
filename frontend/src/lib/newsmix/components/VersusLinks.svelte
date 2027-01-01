@@ -43,63 +43,112 @@
 			{ id: 'b', label: m.nmVersusOnly({ name: names.b }), count: links.onlyB }
 		].filter((part) => part.count > 0)
 	);
+	const fill = (id: string) =>
+		id === 'a'
+			? 'bg-[var(--nm-c1)]'
+			: id === 'b'
+				? 'bg-[var(--nm-c2)]'
+				: '[background:repeating-linear-gradient(-45deg,var(--nm-c1)_0_5px,var(--nm-c2)_5px_10px)]';
 </script>
 
-<section class="links" aria-labelledby="nm-versus-links">
-	<h2 id="nm-versus-links">{m.nmVersusLinks()}</h2>
-	<div class="between">
+<section
+	class="min-w-0 rounded-[1.1rem] border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+	aria-labelledby="nm-versus-links"
+>
+	<h2 id="nm-versus-links" class="text-[1.05rem] font-extrabold text-strong">
+		{m.nmVersusLinks()}
+	</h2>
+	<div class="mt-[0.9rem] grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
 		<ChannelAvatar name={names.a} username={a.username} avatarUrl={a.avatar} size="md" />
-		<ul>
+		<ul class="grid gap-[0.35rem]">
 			{#each ways as way (way.side)}
 				<li
-					class={['way', way.side, !way.count && 'none']}
+					class={[
+						`relative flex h-[1.9rem] items-center justify-center after:absolute after:top-[calc(50%_-_0.45rem)] after:border-y-[0.45rem] after:border-l-[0.45rem] after:border-r-0 after:border-solid after:border-t-transparent after:border-b-transparent after:border-r-transparent after:border-l-[color:var(--tone)] after:content-['']`,
+						way.side === 'b'
+							? 'after:right-auto after:left-0 after:[transform:scaleX(-1)]'
+							: 'after:right-0'
+					]}
 					style:--thick="{width(way.count)}px"
+					style:--tone={!way.count
+						? 'var(--line)'
+						: way.side === 'b'
+							? 'var(--nm-c2)'
+							: 'var(--nm-c1)'}
 					aria-label={m.nmVersusCites({
 						from: way.from,
 						to: way.to,
 						count: full(way.count, locale)
 					})}
 				>
-					<span class="wire" aria-hidden="true"><i></i></span>
-					<b aria-hidden="true">{full(way.count, locale)}</b>
+					<span
+						class={[
+							'absolute top-[calc(50%_-_var(--thick)_/_2)] h-[var(--thick)] overflow-hidden',
+							way.side === 'b' ? 'right-0 left-[0.55rem]' : 'right-[0.55rem] left-0'
+						]}
+						aria-hidden="true"
+					>
+						<i
+							class={[
+								'absolute inset-x-[-18px] inset-y-0 [background:repeating-linear-gradient(90deg,var(--tone)_0_12px,transparent_12px_18px)]',
+								way.count > 0 &&
+									(way.side === 'b'
+										? 'motion-safe:animate-[nm-versus-travel_0.7s_linear_9_reverse]'
+										: 'motion-safe:animate-[nm-versus-travel_0.7s_linear_9]')
+							]}
+						></i>
+					</span>
+					<b
+						class={[
+							'relative rounded-full border border-line bg-card px-[0.6rem] py-[0.05rem] text-[0.875rem] tabular-nums',
+							way.count ? 'text-strong' : 'text-muted'
+						]}
+						aria-hidden="true">{full(way.count, locale)}</b
+					>
 				</li>
 			{/each}
 		</ul>
 		<ChannelAvatar name={names.b} username={b.username} avatarUrl={b.avatar} size="md" />
 	</div>
-	{#if !most}<p class="note">{m.nmVersusNoLink()}</p>{/if}
+	{#if !most}<p class="mt-2 text-center text-[0.875rem] text-muted">{m.nmVersusNoLink()}</p>{/if}
 
 	{#if parts.length}
-		<h3>{m.nmVersusAudience()}</h3>
-		<div class="overlap" aria-hidden="true">
+		<h3 class="mt-5 mb-2 text-[0.8rem] font-bold text-muted">{m.nmVersusAudience()}</h3>
+		<div class="flex h-[0.9rem] gap-[2px] overflow-hidden rounded-[0.3rem]" aria-hidden="true">
 			{#each parts as part (part.id)}
-				<span class={[part.id]} style:flex-grow={part.count}></span>
+				<span class={['min-w-[4px] basis-0', fill(part.id)]} style:flex-grow={part.count}></span>
 			{/each}
 		</div>
-		<ul class="key">
+		<ul class="mt-[0.55rem] flex flex-wrap gap-x-4 gap-y-1 text-[0.85rem]">
 			{#each parts as part (part.id)}
-				<li>
-					<span class={['dot', part.id]} aria-hidden="true"></span>
-					{part.label} <b>{full(part.count, locale)}</b>
+				<li class="inline-flex items-center gap-[0.4rem]">
+					<span
+						class={['size-[0.7rem] flex-none rounded-[0.2rem]', fill(part.id)]}
+						aria-hidden="true"
+					></span>
+					{part.label} <b class="tabular-nums text-strong">{full(part.count, locale)}</b>
 				</li>
 			{/each}
 		</ul>
 	{/if}
 
 	{#if links.shared.length}
-		<h3>{m.nmVersusShared()}</h3>
-		<ul class="shared">
+		<h3 class="mt-5 mb-2 text-[0.8rem] font-bold text-muted">{m.nmVersusShared()}</h3>
+		<ul class="flex flex-wrap gap-[0.4rem]">
 			{#each links.shared as { channel, citations } (channel.channelId)}
-				<li>
-					<a href="/newsmix/channel/{channel.channelId}">
+				<li class="max-w-full">
+					<a
+						class="flex min-h-11 items-center gap-2 rounded-full border border-line py-[0.2rem] pr-[0.8rem] pl-[0.4rem] text-[0.85rem] font-semibold text-strong transition-[border-color] duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none"
+						href="/newsmix/channel/{channel.channelId}"
+					>
 						<ChannelAvatar
 							name={nameOf(channel)}
 							username={channel.username}
 							avatarUrl={channel.avatar}
 							size="xs"
 						/>
-						<span>{nameOf(channel)}</span>
-						<small>{full(citations, locale)}×</small>
+						<span class="truncate">{nameOf(channel)}</span>
+						<small class="text-[0.75rem] tabular-nums text-muted">{full(citations, locale)}×</small>
 					</a>
 				</li>
 			{/each}
@@ -108,207 +157,12 @@
 </section>
 
 <style>
-	.links {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.1rem 1rem;
-	}
-	h2 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	h3 {
-		margin: 1.25rem 0 0.5rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.between {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.75rem;
-		margin-top: 0.9rem;
-	}
-	.between ul {
-		display: grid;
-		gap: 0.35rem;
-	}
-	.way {
-		position: relative;
-		display: flex;
-		height: 1.9rem;
-		align-items: center;
-		justify-content: center;
-		--tone: var(--nm-c1);
-	}
-	.way.b {
-		--tone: var(--nm-c2);
-	}
-	.way b {
-		position: relative;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0.05rem 0.6rem;
-		font-size: 0.875rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.wire {
-		position: absolute;
-		top: calc(50% - var(--thick) / 2);
-		right: 0.55rem;
-		left: 0;
-		height: var(--thick);
-		overflow: hidden;
-	}
-	.b .wire {
-		right: 0;
-		left: 0.55rem;
-	}
-	/* The arrow head says where the citation points. */
-	.way::after {
-		content: '';
-		position: absolute;
-		top: calc(50% - 0.45rem);
-		right: 0;
-		border: 0.45rem solid transparent;
-		border-right-width: 0;
-		border-left-color: var(--tone);
-	}
-	.way.b::after {
-		right: auto;
-		left: 0;
-		transform: scaleX(-1);
-	}
-	.wire i {
-		position: absolute;
-		inset: 0 -18px;
-		background: repeating-linear-gradient(90deg, var(--tone) 0 12px, transparent 12px 18px);
-	}
-	.way.none {
-		--tone: var(--line);
-	}
-	.way.none b {
-		color: var(--muted);
-	}
-	.note {
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-		text-align: center;
-		color: var(--muted);
-	}
-
-	.overlap {
-		display: flex;
-		height: 0.9rem;
-		gap: 2px;
-		overflow: hidden;
-		border-radius: 0.3rem;
-	}
-	.overlap span {
-		min-width: 4px;
-		flex-basis: 0;
-	}
-	.a {
-		background: var(--nm-c1);
-	}
-	.b {
-		background: var(--nm-c2);
-	}
-	.way.a,
-	.way.b {
-		background: none;
-	}
-	.both {
-		background: repeating-linear-gradient(-45deg, var(--nm-c1) 0 5px, var(--nm-c2) 5px 10px);
-	}
-	.key {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
-		margin-top: 0.55rem;
-		font-size: 0.85rem;
-	}
-	.key li {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.key b {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.dot {
-		width: 0.7rem;
-		height: 0.7rem;
-		flex: none;
-		border-radius: 0.2rem;
-	}
-	.shared {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	.shared li {
-		max-width: 100%;
-	}
-	.shared a {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.2rem 0.8rem 0.2rem 0.4rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.shared a:hover {
-		border-color: var(--accent);
-	}
-	.shared a > span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.shared small {
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-
-	/* A few dashes travel along, then the picture rests. */
-	@media (prefers-reduced-motion: no-preference) {
-		.way:not(.none) .wire i {
-			animation: travel 0.7s linear 9;
-		}
-		.way.b .wire i {
-			animation-direction: reverse;
-		}
-	}
-	@keyframes travel {
+	@keyframes -global-nm-versus-travel {
 		from {
 			transform: translateX(0);
 		}
 		to {
 			transform: translateX(18px);
-		}
-	}
-	@media (width >= 48rem) {
-		.links {
-			padding: 1.35rem 1.5rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.shared a {
-			transition: none;
 		}
 	}
 </style>

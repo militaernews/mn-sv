@@ -46,13 +46,17 @@
 		{#snippet end(bar)}
 			{const row = $derived(byId.get(Number(bar.id)))}
 			{#if row && member}
-				<a class="act" href={suggest(row)} aria-label={m.statsSuggestName({ name: row.title })}>
+				<a
+					class="inline-flex min-h-11 min-w-11 flex-none items-center justify-center gap-[0.35rem] rounded-full px-3 text-[0.85rem] font-bold text-accent transition-[background-color] duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent max-[30rem]:px-0"
+					href={suggest(row)}
+					aria-label={m.statsSuggestName({ name: row.title })}
+				>
 					<IconPlus class="size-4" aria-hidden="true" />
-					<span>{m.statsSuggest()}</span>
+					<span class="max-[30rem]:hidden">{m.statsSuggest()}</span>
 				</a>
 			{:else if row?.username}
 				<a
-					class="act"
+					class="inline-flex min-h-11 min-w-11 flex-none items-center justify-center gap-[0.35rem] rounded-full px-3 text-[0.85rem] font-bold text-accent transition-[background-color] duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent max-[30rem]:px-0"
 					href="https://t.me/{row.username}"
 					target="_blank"
 					rel="noopener noreferrer"
@@ -65,36 +69,3 @@
 		{/snippet}
 	</Bars>
 </Panel>
-
-<style>
-	.act {
-		display: inline-flex;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		border-radius: 999px;
-		padding: 0 0.75rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--accent);
-		transition: background-color 150ms ease;
-	}
-	.act:hover {
-		background: var(--accent-soft);
-	}
-	.act:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	@media (width < 30rem) {
-		.act {
-			padding: 0;
-		}
-		.act span {
-			display: none;
-		}
-	}
-</style>

@@ -14,8 +14,9 @@
 	let { places = [] }: Props = $props();
 </script>
 
-<search>
+<search class="grid grid-cols-[minmax(0,1fr)] gap-[0.65rem]">
 	<form
+		class="flex flex-wrap gap-[0.6rem]"
 		onsubmit={(event) => {
 			event.preventDefault();
 			void desk.say();
@@ -28,9 +29,13 @@
 			enterkeyhint="search"
 			class="grow-999 basis-52"
 		/>
-		<button type="submit" disabled={!desk.words.trim()}>{m.vizSearch()}</button>
+		<button
+			type="submit"
+			class="min-h-[2.875rem] flex-[1_0_auto] rounded-full bg-accent px-[1.4rem] font-bold text-accent-ink transition-[opacity,transform,translate,scale] duration-150 enabled:active:scale-[0.97] disabled:opacity-45 motion-reduce:transition-none"
+			disabled={!desk.words.trim()}>{m.vizSearch()}</button
+		>
 	</form>
-	<p>{m.vizWordsHint()}</p>
+	<p class="m-0 text-[0.85rem] leading-[1.45] text-muted">{m.vizWordsHint()}</p>
 	{#if !desk.query}<Examples />{/if}
 	{#if places.length > 1}
 		<FilterChips
@@ -42,45 +47,3 @@
 		/>
 	{/if}
 </search>
-
-<style>
-	search {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.65rem;
-	}
-	/* When the field would become too short to read, the button takes a line of its own. */
-	form {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-	}
-	form > button {
-		min-height: 2.875rem;
-		flex: 1 0 auto;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 1.4rem;
-		font-weight: 700;
-		color: var(--accent-ink);
-		transition:
-			opacity 150ms,
-			transform 150ms;
-	}
-	form > button:disabled {
-		opacity: 0.45;
-	}
-	form > button:active:not(:disabled) {
-		transform: scale(0.97);
-	}
-	p {
-		font-size: 0.85rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		form > button {
-			transition: none;
-		}
-	}
-</style>

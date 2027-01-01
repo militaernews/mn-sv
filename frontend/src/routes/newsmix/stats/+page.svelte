@@ -216,27 +216,42 @@
 <PageHeader title={m.statsTitle()} lead={m.statsText()} />
 
 {#if data.loadError || !o}
-	<div class="notices">
+	<div class="mb-4">
 		<Notice text={m.nmLoadError()}>
-			<button type="button" class="mn-pill is-main is-small mt-2" onclick={() => refreshAll()}>
+			<button
+				type="button"
+				class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-2"
+				onclick={() => refreshAll()}
+			>
 				{m.nmRetry()}
 			</button>
 		</Notice>
 	</div>
 {:else}
-	<ul class="totals">
+	<ul
+		class="grid grid-cols-2 overflow-clip rounded-[1.1rem] border border-line bg-card [&>li]:border-0 [&>li]:border-solid [&>li]:border-[color-mix(in_srgb,var(--line)_70%,transparent)] [&>li:nth-child(even)]:border-l [&>li:nth-child(n+3)]:border-t md:grid-cols-4 md:[&>li]:border-t-0! md:[&>li+li]:border-l"
+	>
 		{#each totals as total (total.label)}
 			<li>
-				<a href={total.href}>
-					<span class="what">{total.label}</span>
-					<strong title={n(total.value)}>{compact(total.value, locale)}</strong>
-					<span class="how">{total.note}</span>
+				<a
+					class="grid h-full content-start px-[0.9rem] py-[0.8rem] leading-[1.35] transition-[background-color] duration-150 ease-[ease] hover:[background-color:color-mix(in_srgb,var(--accent)_8%,transparent)] active:[background-color:color-mix(in_srgb,var(--accent)_14%,transparent)] focus-visible:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent md:px-5 md:py-4 motion-reduce:transition-none"
+					href={total.href}
+				>
+					<span class="text-[0.8rem] [font-weight:650] text-ink">{total.label}</span>
+					<strong
+						class="text-2xl font-extrabold leading-[1.25] tabular-nums text-strong"
+						title={n(total.value)}>{compact(total.value, locale)}</strong
+					>
+					<span class="text-[0.78rem] text-muted">{total.note}</span>
 				</a>
 			</li>
 		{/each}
 	</ul>
 
-	<nav class="jump" aria-label={m.statsSections()}>
+	<nav
+		class="sticky top-[var(--sticky-top)] z-20 -mx-1 my-[0.9rem] overflow-clip rounded-full border border-line bg-glass px-[0.4rem] py-[0.35rem] backdrop-blur-[14px]"
+		aria-label={m.statsSections()}
+	>
 		<FilterChips
 			label={m.statsSections()}
 			options={sections}
@@ -246,7 +261,9 @@
 		/>
 	</nav>
 
-	<div class="page">
+	<div
+		class="grid grid-cols-[minmax(0,1fr)] gap-[0.9rem] lg:grid-cols-2 lg:items-start lg:gap-[1.1rem] lg:[&>:first-child]:col-span-full"
+	>
 		<Activity
 			id="stats-activity"
 			{slots}
@@ -288,7 +305,7 @@
 					/>
 					{#if top.length > 1}
 						<a
-							class="mn-pill is-small mt-3"
+							class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-3"
 							href="/newsmix/compare?a={top[0].channelId}&b={top[1].channelId}"
 						>
 							<IconCompare class="size-4" aria-hidden="true" />
@@ -296,15 +313,19 @@
 						</a>
 					{/if}
 				{:else}
-					<p class="note mt-[0.8rem]">{m.statsNoActivity()}</p>
+					<p class="mt-[0.8rem] text-[0.8rem] leading-[1.5] text-muted">{m.statsNoActivity()}</p>
 				{/if}
 			</Panel>
 		{/if}
 
-		<div class="wide"><Reach id="stats-reach" {ranking} /></div>
+		<div class="min-w-0 [scroll-margin-top:calc(var(--sticky-top)+3.5rem)] lg:col-span-full">
+			<Reach id="stats-reach" {ranking} />
+		</div>
 
 		{#if growth.lines.length}
-			<div class="wide"><Growth id="stats-audience" {growth} channels={CHANNELS} /></div>
+			<div class="min-w-0 [scroll-margin-top:calc(var(--sticky-top)+3.5rem)] lg:col-span-full">
+				<Growth id="stats-audience" {growth} channels={CHANNELS} />
+			</div>
 		{/if}
 
 		{#if feeds.length}
@@ -330,17 +351,20 @@
 			<Outside id="stats-outside" rows={o.untracked} member={data.member} />
 		{/if}
 
-		<div class="wide">
+		<div class="min-w-0 [scroll-margin-top:calc(var(--sticky-top)+3.5rem)] lg:col-span-full">
 			<Panel
 				id="stats-links"
 				title={m.statsCitations()}
 				says={m.statsLinksSays({ mentions: n(o.citations.mentions), links: n(o.citations.links) })}
 			>
-				<p class="note mt-[0.8rem]">{m.statsLinksAsk()}</p>
-				<ul class="asks">
+				<p class="mt-[0.8rem] text-[0.8rem] leading-[1.5] text-muted">{m.statsLinksAsk()}</p>
+				<ul class="mt-[0.6rem] flex flex-wrap gap-2">
 					{#each ASKS as ask (ask.id)}
 						<li>
-							<a class="mn-pill" href="/newsmix/network?ask={ask.id}">
+							<a
+								class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 whitespace-normal text-left"
+								href="/newsmix/network?ask={ask.id}"
+							>
 								{ask.title()}
 								<IconArrowRight class="size-4" aria-hidden="true" />
 							</a>
@@ -351,11 +375,17 @@
 		</div>
 
 		{#if history === undefined}
-			<div class="wide wait mn-skeleton" role="status">
+			<div
+				class="min-w-0 h-56 animate-pulse rounded-[0.6rem] bg-page-2 [scroll-margin-top:calc(var(--sticky-top)+3.5rem)] lg:col-span-full motion-reduce:animate-none"
+				role="status"
+			>
 				<span class="sr-only">{m.geoLoading()}</span>
 			</div>
 		{:else if history}
-			<div class="wide" id="stats-history">
+			<div
+				class="min-w-0 [scroll-margin-top:calc(var(--sticky-top)+3.5rem)] lg:col-span-full"
+				id="stats-history"
+			>
 				<HistoryStrip
 					months={history}
 					range={data.historyRange}
@@ -365,136 +395,8 @@
 		{/if}
 	</div>
 
-	<p class="note mt-5">
+	<p class="mt-5 text-[0.8rem] leading-[1.5] text-muted">
 		{m.statsNote()}
 		{#if o.sources.rated}{m.statsRated({ count: n(o.sources.rated) })}{/if}
 	</p>
 {/if}
-
-<style>
-	.notices {
-		margin-bottom: 1rem;
-	}
-	.totals {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-	}
-	.totals li {
-		border: 0 solid color-mix(in srgb, var(--line) 70%, transparent);
-	}
-	.totals li:nth-child(even) {
-		border-left-width: 1px;
-	}
-	.totals li:nth-child(n + 3) {
-		border-top-width: 1px;
-	}
-	.totals a {
-		display: grid;
-		height: 100%;
-		align-content: start;
-		padding: 0.8rem 0.9rem;
-		line-height: 1.35;
-		transition: background-color 150ms ease;
-	}
-	.totals a:hover {
-		background: color-mix(in srgb, var(--accent) 8%, transparent);
-	}
-	.totals a:active {
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-	}
-	.totals a:focus-visible {
-		border-radius: 1rem;
-		outline: 2px solid var(--accent);
-		outline-offset: -3px;
-	}
-	.what {
-		font-size: 0.8rem;
-		font-weight: 650;
-		color: var(--ink);
-	}
-	.totals strong {
-		font-size: 1.5rem;
-		font-weight: 800;
-		line-height: 1.25;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.how {
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	/* Stays in reach while the long page scrolls below it. */
-	.jump {
-		position: sticky;
-		top: var(--sticky-top);
-		z-index: 20;
-		overflow: clip;
-		margin: 0.9rem -0.25rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--bg-glass);
-		padding: 0.35rem 0.4rem;
-		backdrop-filter: blur(14px);
-	}
-	.page {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.9rem;
-	}
-	.wide {
-		min-width: 0;
-		scroll-margin-top: calc(var(--sticky-top) + 3.5rem);
-	}
-	.wait {
-		height: 14rem;
-	}
-	.note {
-		font-size: 0.8rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.asks {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.6rem;
-	}
-	.asks a {
-		white-space: normal;
-		text-align: left;
-	}
-	@media (width >= 48rem) {
-		.totals {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-		.totals li {
-			border-top-width: 0 !important;
-		}
-		.totals li + li {
-			border-left-width: 1px;
-		}
-		.totals a {
-			padding: 1rem 1.25rem;
-		}
-	}
-	@media (width >= 64rem) {
-		.page {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			align-items: start;
-			gap: 1.1rem;
-		}
-		.wide,
-		.page > :global(#stats-activity) {
-			grid-column: 1 / -1;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.totals a {
-			transition: none;
-		}
-	}
-</style>

@@ -104,16 +104,16 @@
 <PhotoPick />
 {#if photo.image}
 	{#if facts?.at || taken}
-		<dl>
-			{#if taken}<div>
-					<dt>{m.geoPhotoTaken()}</dt>
-					<dd>{taken}</dd>
+		<dl class="grid gap-[0.2rem] text-[0.84rem]">
+			{#if taken}<div class="flex min-h-10 items-center justify-between gap-[0.7rem]">
+					<dt class="text-muted">{m.geoPhotoTaken()}</dt>
+					<dd class="tabular-nums">{taken}</dd>
 				</div>{/if}
 			{#if facts?.at}
 				{const at = $derived(facts.at)}
-				<div>
-					<dt>{m.geoPhotoWhere()}</dt>
-					<dd>
+				<div class="flex min-h-10 items-center justify-between gap-[0.7rem]">
+					<dt class="text-muted">{m.geoPhotoWhere()}</dt>
+					<dd class="tabular-nums">
 						<button type="button" class="ghost" onclick={() => stage.goTo(at, 17)}>
 							<IconPin aria-hidden="true" />{formatPoint(at.lat, at.lng, stage.format)}
 						</button>
@@ -129,15 +129,20 @@
 		</button>
 	{/if}
 	{#if photo.pairs.length}
-		<ol>
+		<ol class="grid gap-[0.15rem]">
 			{#each photo.pairs as { id, at } (id)}
-				<li>
-					<b style:background={pairColour(id)} style:color={inkOn(pairColour(id))}>{id}</b>
-					<span class={[!at && 'quiet']}>
+				<li class="flex items-center text-[0.86rem] tabular-nums">
+					<b
+						class="grid size-[1.6rem] flex-none place-items-center rounded-full border-2 border-white text-[0.8rem] shadow-[0_0_0_1px_var(--line)]"
+						style:background={pairColour(id)}
+						style:color={inkOn(pairColour(id))}>{id}</b
+					>
+					<span class={['ml-[0.7rem] flex-1', !at && 'quiet']}>
 						{at ? formatPoint(at[1], at[0], stage.format) : m.geoPairOpen()}
 					</span>
 					<button
 						type="button"
+						class="grid size-[2.6rem] place-items-center rounded-[0.7rem] text-muted transition-[background-color] duration-150 ease-[ease] hover:bg-accent-soft hover:text-strong aria-pressed:bg-accent-soft aria-pressed:text-strong focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 						aria-label={m.geoPairAgain({ number: id })}
 						title={m.geoPairAgain({ number: id })}
 						aria-pressed={photo.waiting === id}
@@ -147,6 +152,7 @@
 					</button>
 					<button
 						type="button"
+						class="grid size-[2.6rem] place-items-center rounded-[0.7rem] text-muted transition-[background-color] duration-150 ease-[ease] hover:bg-accent-soft hover:text-strong aria-pressed:bg-accent-soft aria-pressed:text-strong focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 						aria-label={m.geoPairRemove({ number: id })}
 						title={m.geoPairRemove({ number: id })}
 						onclick={() => photo.remove(id)}
@@ -160,7 +166,7 @@
 		<p class="quiet">{m.geoPhotoHow()}</p>
 	{/if}
 	{#if placed.length && middle}
-		<div class="files">
+		<div class="files flex flex-wrap gap-[0.45rem]">
 			<button type="button" class="ghost main" aria-disabled={busy} onclick={proof}>
 				{#if busy}<span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
 				{:else}<IconDownload aria-hidden="true" />{/if}
@@ -173,72 +179,3 @@
 		<p class="quiet">{m.geoProofHint()}</p>
 	{/if}
 {/if}
-
-<style>
-	dl {
-		display: grid;
-		gap: 0.2rem;
-		font-size: 0.84rem;
-	}
-	dl div {
-		display: flex;
-		min-height: 2.5rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.7rem;
-	}
-	dt {
-		color: var(--muted);
-	}
-	dd {
-		font-variant-numeric: tabular-nums;
-	}
-	ol {
-		display: grid;
-		gap: 0.15rem;
-	}
-	li {
-		display: flex;
-		align-items: center;
-		font-size: 0.86rem;
-		font-variant-numeric: tabular-nums;
-	}
-	li b {
-		display: grid;
-		width: 1.6rem;
-		height: 1.6rem;
-		flex: none;
-		place-items: center;
-		border: 2px solid #ffffff;
-		border-radius: 999px;
-		font-size: 0.8rem;
-		box-shadow: 0 0 0 1px var(--line);
-	}
-	li span {
-		flex: 1;
-		margin-left: 0.7rem;
-	}
-	li button {
-		display: grid;
-		width: 2.6rem;
-		height: 2.6rem;
-		place-items: center;
-		border-radius: 0.7rem;
-		color: var(--muted);
-		transition: background-color 150ms;
-	}
-	li button:hover,
-	li button[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	li button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.files {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-	}
-</style>

@@ -26,12 +26,12 @@
 	}
 </script>
 
-<p class="hint" id="nm-cuts-hint">{m.nmBloatsHint()}</p>
-<div class="add">
+<p class="text-[0.8rem] leading-[1.45] text-muted" id="nm-cuts-hint">{m.nmBloatsHint()}</p>
+<div class="mt-[0.6rem] flex gap-2">
 	<!-- Leaving the field adds the text as well, so it cannot get lost on the way to the button. -->
 	<input
 		id="nm-cut"
-		class="nm-input"
+		class="input h-auto min-h-11 w-full rounded-[var(--radius-field,0.75rem)] border-line bg-card px-3 text-base text-ink transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-muted placeholder:opacity-75 focus:border-accent focus:outline-none focus:shadow-[0_0_0_3px_var(--ring)]"
 		autocomplete="off"
 		placeholder={m.nmBloatsPlaceholder()}
 		aria-label={m.nmFieldBloats()}
@@ -44,18 +44,27 @@
 			add();
 		}}
 	/>
-	<button type="button" class="mn-pill" onclick={add} disabled={!text.trim()}>
+	<button
+		type="button"
+		class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+		onclick={add}
+		disabled={!text.trim()}
+	>
 		<IconPlus class="size-4" aria-hidden="true" />{m.nmBloatsAdd()}
 	</button>
 </div>
 {#if values.length}
-	<ul>
+	<ul class="mt-[0.6rem]">
 		{#each values as value (value)}
-			<li transition:slide={{ duration }}>
+			<li
+				class="mt-[0.35rem] flex items-center gap-2 rounded-[0.6rem] bg-code pl-3 first:mt-0"
+				transition:slide={{ duration }}
+			>
 				<input type="hidden" name="bloats" {value} />
-				<code>{value}</code>
+				<code class="min-w-0 flex-1 text-[0.85rem] wrap-anywhere text-ink">{value}</code>
 				<button
 					type="button"
+					class="grid size-11 flex-none place-items-center rounded-full text-muted hover:text-[color-mix(in_srgb,var(--color-error)_72%,var(--ink))]"
 					aria-label={m.nmCutRemove({ text: value })}
 					onclick={() => (values = values.filter((other) => other !== value))}
 				>
@@ -64,142 +73,52 @@
 			</li>
 		{/each}
 	</ul>
-	<p class="rule" transition:slide={{ duration }}>
-		<IconCircleAlert class="size-4" aria-hidden="true" />{m.nmCutRule()}
+	<p
+		class="mt-[0.6rem] flex items-center gap-[0.4rem] text-[0.8rem] leading-[1.45] font-semibold text-ink"
+		transition:slide={{ duration }}
+	>
+		<IconCircleAlert
+			class="size-4 shrink-0 text-[color-mix(in_srgb,var(--color-warning)_70%,var(--ink))]"
+			aria-hidden="true"
+		/>{m.nmCutRule()}
 	</p>
 {:else}
-	<p class="hint">{m.nmBloatsEmpty()}</p>
+	<p class="mt-[0.6rem] text-[0.8rem] leading-[1.45] text-muted">{m.nmBloatsEmpty()}</p>
 {/if}
 
-<details>
-	<summary>{m.nmCutTry()}</summary>
+<details class="mt-3 border-t border-line">
+	<summary
+		class="flex min-h-11 w-fit cursor-pointer items-center text-sm font-bold text-strong underline underline-offset-[0.2em]"
+		>{m.nmCutTry()}</summary
+	>
 	<textarea
-		class="nm-input"
+		class="textarea field-sizing-content h-auto max-h-[18rem] min-h-[6rem] w-full rounded-[var(--radius-field,0.75rem)] border-line bg-card px-3 py-[0.6rem] text-base text-ink transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-muted placeholder:opacity-75 focus:border-accent focus:outline-none focus:shadow-[0_0_0_3px_var(--ring)]"
 		rows="4"
 		placeholder={m.nmCutTryPlaceholder()}
 		aria-label={m.nmCutTryPlaceholder()}
 		bind:value={post}></textarea>
 	<div aria-live="polite">
 		{#if result && !result.passes}
-			<p class="rule"><IconCircleAlert class="size-4" aria-hidden="true" />{m.nmCutNone()}</p>
+			<p
+				class="mt-[0.6rem] flex items-center gap-[0.4rem] text-[0.8rem] leading-[1.45] font-semibold text-ink"
+			>
+				<IconCircleAlert
+					class="size-4 shrink-0 text-[color-mix(in_srgb,var(--color-warning)_70%,var(--ink))]"
+					aria-hidden="true"
+				/>{m.nmCutNone()}
+			</p>
 		{:else if result}
-			<p class="stays">{m.nmCutStays()}</p>
-			<p class="post">
+			<p class="mt-[0.6rem] text-[0.8rem] font-semibold text-muted">{m.nmCutStays()}</p>
+			<p
+				class="mt-[0.3rem] rounded-[0.8rem] bg-code px-[0.85rem] py-[0.65rem] text-[0.9rem] leading-[1.5] whitespace-pre-wrap wrap-anywhere text-ink"
+			>
 				{#each result.parts as part, i (i)}
-					{#if part.cut}<del>{part.text}</del>{:else}{part.text}{/if}
+					{#if part.cut}<del
+							class="rounded-[0.25rem] bg-[color-mix(in_srgb,var(--color-error)_18%,transparent)] [text-decoration-color:color-mix(in_srgb,var(--color-error)_72%,var(--ink))]"
+							>{part.text}</del
+						>{:else}{part.text}{/if}
 				{/each}
 			</p>
 		{/if}
 	</div>
 </details>
-
-<style>
-	.hint,
-	.rule {
-		font-size: 0.8rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.hint + .add {
-		margin-top: 0.6rem;
-	}
-	.add + .hint,
-	.rule {
-		margin-top: 0.6rem;
-	}
-	.rule {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.rule > :global(svg) {
-		flex: none;
-		color: color-mix(in srgb, var(--color-warning) 70%, var(--ink));
-	}
-	.add {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.add > button {
-		flex: none;
-	}
-	ul {
-		margin-top: 0.6rem;
-	}
-	li {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		border-radius: 0.6rem;
-		background: var(--code);
-		padding-left: 0.75rem;
-	}
-	li + li {
-		margin-top: 0.35rem;
-	}
-	code {
-		min-width: 0;
-		flex: 1;
-		font-size: 0.85rem;
-		overflow-wrap: anywhere;
-		color: var(--ink);
-	}
-	li > button {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 999px;
-		color: var(--muted);
-	}
-	li > button:hover {
-		color: color-mix(in srgb, var(--color-error) 72%, var(--ink));
-	}
-	details {
-		margin-top: 0.75rem;
-		border-top: 1px solid var(--line);
-	}
-	summary {
-		display: flex;
-		width: fit-content;
-		min-height: 2.75rem;
-		align-items: center;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		cursor: pointer;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	textarea {
-		padding-block: 0.6rem;
-		field-sizing: content;
-		min-height: 6rem;
-		max-height: 18rem;
-	}
-	.stays {
-		margin-top: 0.6rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.post {
-		margin-top: 0.3rem;
-		border-radius: 0.8rem;
-		background: var(--code);
-		padding: 0.65rem 0.85rem;
-		font-size: 0.9rem;
-		line-height: 1.5;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-		color: var(--ink);
-	}
-	del {
-		border-radius: 0.25rem;
-		background: color-mix(in srgb, var(--color-error) 18%, transparent);
-		text-decoration-color: color-mix(in srgb, var(--color-error) 72%, var(--ink));
-	}
-</style>

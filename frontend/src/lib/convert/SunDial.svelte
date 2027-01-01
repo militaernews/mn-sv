@@ -70,42 +70,60 @@
 	]);
 </script>
 
-<section aria-labelledby="{id}-title">
-	<h3 id="{id}-title">{m.convSunTitle()}</h3>
-	<p class="lead">{m.convSunText()}</p>
-	<div class="board">
-		<svg viewBox="-64 -64 128 128" role="img" aria-label={m.convSunDial()}>
-			<circle class="sky" r={RADIUS} />
-			<circle class="height" r={RADIUS / 3} />
-			<circle class="height" r={(RADIUS * 2) / 3} />
+<section class="border-t border-line pt-5" aria-labelledby="{id}-title">
+	<h3 id="{id}-title" class="text-[1.05rem] font-extrabold text-strong">{m.convSunTitle()}</h3>
+	<p class="mt-[0.2rem] text-[0.9rem] text-muted">{m.convSunText()}</p>
+	<div
+		class="mt-[0.9rem] flex flex-wrap items-center gap-5 [--sun:#ffc53d] [--night:color-mix(in_srgb,var(--strong)_22%,var(--bg-2))]"
+	>
+		<svg
+			class="mx-auto w-[min(100%,12rem)] flex-none"
+			viewBox="-64 -64 128 128"
+			role="img"
+			aria-label={m.convSunDial()}
+		>
+			<circle class="[fill:var(--bg-2)] [stroke:var(--line)]" r={RADIUS} />
+			<circle class="[fill:none] [stroke:var(--line)] [stroke-dasharray:1.5_2.5]" r={RADIUS / 3} />
+			<circle
+				class="[fill:none] [stroke:var(--line)] [stroke-dasharray:1.5_2.5]"
+				r={(RADIUS * 2) / 3}
+			/>
 			{#each [0, 90, 180, 270] as wind (wind)}
 				{const angle = $derived((wind * Math.PI) / 180)}
-				<text x={Math.sin(angle) * 57} y={-Math.cos(angle) * 57}>{compassPoint(wind, locale)}</text>
+				<text
+					class="[fill:var(--muted)] text-[9px] font-extrabold [text-anchor:middle] [dominant-baseline:central]"
+					x={Math.sin(angle) * 57}
+					y={-Math.cos(angle) * 57}>{compassPoint(wind, locale)}</text
+				>
 			{/each}
-			<path class="course" d={path} />
+			<path
+				class="[fill:none] [stroke:var(--sun)] [stroke-width:1.6] [stroke-linecap:round] opacity-75"
+				d={path}
+			/>
 			{#if shadow !== null}
 				<line
-					class="cast"
+					class="[stroke:var(--strong)] [stroke-width:3] [stroke-linecap:round] opacity-70"
 					x2={0}
 					y2={Math.min(shadow * 12, RADIUS)}
 					style:transform="rotate({sun.azimuth}deg)"
 				/>
 			{/if}
-			<circle class="thing" r="2.6" />
+			<circle class="[fill:var(--strong)]" r="2.6" />
 			<g
-				class={['sun', shadow === null && 'is-down']}
+				class={shadow === null ? 'opacity-35' : undefined}
 				style:transform="translate({position[0]}px, {position[1]}px)"
 			>
-				<circle r="9" class="glow" />
-				<circle r="5" />
+				<circle r="9" class="[fill:var(--sun)] opacity-30" />
+				<circle r="5" class="[fill:var(--sun)]" />
 			</g>
 		</svg>
 
-		<div class="min-w-0 flex-1">
-			<div class="when">
-				<label>
+		<div class="min-w-0 grow shrink basis-64">
+			<div class="flex flex-wrap items-end gap-[0.6rem]">
+				<label class="grid gap-1 text-[0.8rem] font-bold text-muted">
 					{m.convSunDate()}
 					<input
+						class="min-h-11 rounded-xl border border-line bg-page-2 px-[0.7rem] text-base font-medium text-strong"
 						type="date"
 						value={new Date(day).toISOString().slice(0, 10)}
 						onchange={(event) => {
@@ -114,9 +132,10 @@
 						}}
 					/>
 				</label>
-				<label>
+				<label class="grid gap-1 text-[0.8rem] font-bold text-muted">
 					{m.convSunClock()}
 					<input
+						class="min-h-11 rounded-xl border border-line bg-page-2 px-[0.7rem] text-base font-medium text-strong"
 						type="time"
 						value={clock}
 						onchange={(event) => {
@@ -128,20 +147,35 @@
 					/>
 				</label>
 				{#if at}
-					<button type="button" onclick={() => (at = '')}>{m.convNow()}</button>
+					<button
+						type="button"
+						class="min-h-11 rounded-full border border-line px-4 text-sm font-bold text-strong hover:border-accent hover:text-accent"
+						onclick={() => (at = '')}>{m.convNow()}</button
+					>
 				{/if}
 			</div>
-			<div class="track">
-				<span class="day-bar" aria-hidden="true">
+			<div class="relative mt-3 grid h-11 items-center">
+				<span
+					class="absolute inset-x-0 h-[0.9rem] overflow-hidden rounded-full bg-[var(--night)]"
+					aria-hidden="true"
+				>
 					{#each spans as span (span.from)}
 						<span
-							class={span.light}
+							class={[
+								'absolute inset-y-0',
+								span.light === 'day'
+									? 'bg-[var(--sun)]'
+									: span.light === 'dusk'
+										? 'bg-[color-mix(in_srgb,var(--sun)_45%,var(--night))]'
+										: 'bg-[var(--night)]'
+							]}
 							style:left="{span.from * 100}%"
 							style:width="{(span.to - span.from) * 100}%"
 						></span>
 					{/each}
 				</span>
 				<input
+					class="relative h-11 w-full cursor-pointer appearance-none bg-transparent focus-visible:rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-accent [&::-moz-range-thumb]:h-[1.2rem] [&::-moz-range-thumb]:w-[1.2rem] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-card [&::-moz-range-thumb]:bg-strong [&::-moz-range-thumb]:shadow-[0_1px_6px_rgba(0,0,0,0.35)] [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-card [&::-webkit-slider-thumb]:bg-strong [&::-webkit-slider-thumb]:shadow-[0_1px_6px_rgba(0,0,0,0.35)]"
 					type="range"
 					min="0"
 					max="1435"
@@ -152,203 +186,17 @@
 					oninput={(event) => set(day + event.currentTarget.valueAsNumber * 60_000)}
 				/>
 			</div>
-			<dl>
+			<dl class="mt-[0.6rem] grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-x-4 gap-y-3">
 				{#each facts as fact (fact.label)}
 					<div>
-						<dt>{fact.label}</dt>
-						<dd>{fact.value}</dd>
+						<dt class="text-[0.8rem] font-bold text-muted">{fact.label}</dt>
+						<dd class="text-[1.05rem] font-extrabold text-strong tabular-nums">{fact.value}</dd>
 					</div>
 				{/each}
 			</dl>
-			{#if shadow === null}<p class="down">{m.convSunDown()}</p>{/if}
+			{#if shadow === null}<p class="mt-[0.6rem] text-[0.9rem] text-muted">
+					{m.convSunDown()}
+				</p>{/if}
 		</div>
 	</div>
 </section>
-
-<style>
-	section {
-		border-top: 1px solid var(--line);
-		padding-top: 1.25rem;
-	}
-	h3 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.lead {
-		margin-top: 0.2rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.board {
-		--sun: #ffc53d;
-		--night: color-mix(in srgb, var(--strong) 22%, var(--bg-2));
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 1.25rem;
-		margin-top: 0.9rem;
-	}
-	.board > div {
-		flex-basis: 16rem;
-	}
-	svg {
-		width: min(100%, 12rem);
-		flex: none;
-		margin-inline: auto;
-	}
-	.sky {
-		fill: var(--bg-2);
-		stroke: var(--line);
-	}
-	.height {
-		fill: none;
-		stroke: var(--line);
-		stroke-dasharray: 1.5 2.5;
-	}
-	text {
-		fill: var(--muted);
-		font-size: 9px;
-		font-weight: 800;
-		text-anchor: middle;
-		dominant-baseline: central;
-	}
-	.course {
-		fill: none;
-		stroke: var(--sun);
-		stroke-width: 1.6;
-		stroke-linecap: round;
-		opacity: 0.75;
-	}
-	.cast {
-		stroke: var(--strong);
-		stroke-width: 3;
-		stroke-linecap: round;
-		opacity: 0.7;
-	}
-	.thing {
-		fill: var(--strong);
-	}
-	.sun circle {
-		fill: var(--sun);
-	}
-	.sun .glow {
-		opacity: 0.3;
-	}
-	.is-down {
-		opacity: 0.35;
-	}
-	.when {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		gap: 0.6rem;
-	}
-	label {
-		display: grid;
-		gap: 0.25rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.when input {
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--bg-2);
-		padding-inline: 0.7rem;
-		font-size: 1rem;
-		font-weight: 500;
-		color: var(--strong);
-	}
-	.when button {
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.when button:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.track {
-		position: relative;
-		display: grid;
-		height: 2.75rem;
-		margin-top: 0.75rem;
-		align-items: center;
-	}
-	.day-bar {
-		position: absolute;
-		inset-inline: 0;
-		overflow: hidden;
-		height: 0.9rem;
-		border-radius: 999px;
-		background: var(--night);
-	}
-	.day-bar span {
-		position: absolute;
-		inset-block: 0;
-	}
-	.day {
-		background: var(--sun);
-	}
-	.dusk {
-		background: color-mix(in srgb, var(--sun) 45%, var(--night));
-	}
-	.track input {
-		position: relative;
-		width: 100%;
-		height: 2.75rem;
-		appearance: none;
-		background: transparent;
-		cursor: pointer;
-	}
-	.track input::-webkit-slider-thumb {
-		width: 1.5rem;
-		height: 1.5rem;
-		appearance: none;
-		border: 3px solid var(--card);
-		border-radius: 50%;
-		background: var(--strong);
-		box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
-	}
-	.track input::-moz-range-thumb {
-		width: 1.2rem;
-		height: 1.2rem;
-		border: 3px solid var(--card);
-		border-radius: 50%;
-		background: var(--strong);
-		box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
-	}
-	.track input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -4px;
-		border-radius: 999px;
-	}
-	dl {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-		gap: 0.75rem 1rem;
-		margin-top: 0.6rem;
-	}
-	dt {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	dd {
-		font-size: 1.05rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.down {
-		margin-top: 0.6rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-</style>

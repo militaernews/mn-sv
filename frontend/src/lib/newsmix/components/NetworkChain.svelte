@@ -65,13 +65,23 @@
 		const to = pick(far.length ? far : known.filter((node) => node !== from));
 		if (from && to) net.connect(from.id, to.id);
 	}
+
+	const turnButton =
+		'grid size-11 place-items-center rounded-full text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none';
+	const actClass =
+		'inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-[0.85rem] font-[650] text-strong transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none';
 </script>
 
-<div class="lead" data-lead>
+<div class="flow-root p-[0.7rem_0.5rem_0.4rem]" data-lead>
 	{#if net.chains.length > 1}
-		<div class="turn" role="group" aria-label={m.nmChainOther()}>
+		<div
+			class="flex float-right mt-[-0.65rem] mr-[-0.4rem] mb-[-0.35rem] ml-[0.25rem]"
+			role="group"
+			aria-label={m.nmChainOther()}
+		>
 			<button
 				type="button"
+				class={turnButton}
 				aria-label={m.nmChainPrevious()}
 				title="{m.nmChainPrevious()} (←)"
 				onclick={() => net.walk(-1)}
@@ -80,6 +90,7 @@
 			</button>
 			<button
 				type="button"
+				class="{turnButton} -ml-[0.35rem]"
 				aria-label={m.nmChainNext()}
 				title="{m.nmChainNext()} (→)"
 				onclick={() => net.walk(1)}
@@ -89,13 +100,13 @@
 		</div>
 	{/if}
 	<div aria-live="polite">
-		<h2>{m.nmChainTitle()}</h2>
-		<p>{says}</p>
+		<h2 class="text-[1.05rem] leading-[1.25] font-extrabold text-strong">{m.nmChainTitle()}</h2>
+		<p class="mt-[0.2rem] text-sm leading-[1.4] text-ink">{says}</p>
 	</div>
 </div>
 
-<div class="ends">
-	<div class="pickers">
+<div class="flex items-center gap-2 px-2 pt-3 pb-1">
+	<div class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-2">
 		<label for="{uid}-from" class="sr-only">{m.nmChainFrom()}</label>
 		<SearchSelect
 			id="{uid}-from"
@@ -117,7 +128,7 @@
 	</div>
 	<button
 		type="button"
-		class="exchange"
+		class="grid size-11 flex-none place-items-center rounded-full border border-line text-strong [transition:border-color_150ms_ease,rotate_200ms_ease] enabled:hover:border-accent enabled:active:[rotate:180deg] disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
 		aria-label={m.nmChainSwap()}
 		title={m.nmChainSwap()}
 		disabled={net.from == null && net.to == null}
@@ -129,7 +140,7 @@
 
 {#if chain}
 	{#if net.chains.length > 1}
-		<p class="which">
+		<p class="px-2 pt-2 text-[0.78rem] leading-[1.45] text-muted">
 			{m.nmChainWhich({
 				number: full(Math.min(net.way, net.chains.length - 1) + 1, locale),
 				total: full(net.chains.length, locale)
@@ -137,7 +148,7 @@
 		</p>
 	{/if}
 	{#key chain}
-		<ol class="chain">
+		<ol class="pt-1">
 			{#each chain.ids as id, i (id)}
 				{const step = $derived(chain.steps[i])}
 				<NetworkRow
@@ -147,15 +158,18 @@
 					note={net.groupName(net.byId.get(id)!.community, 40)}
 				/>
 				{#if step}
-					<li class="hop" style:--step={i}>
+					<li
+						class="ml-[1.15rem] grid gap-[0.1rem] border-l-2 border-strong py-[0.35rem] pr-2 pl-[1.4rem] text-[0.8rem] leading-[1.4] text-ink motion-safe:animate-[nm-chain-down_320ms_ease_backwards] motion-safe:[animation-delay:calc(var(--step)*380ms_+_250ms)]"
+						style:--step={i}
+					>
 						{#if step.forth}
-							<span class="cites">
+							<span class="flex items-center gap-[0.35rem] [&_svg]:flex-none [&_svg]:text-accent">
 								<IconArrowDown class="size-3.5" aria-hidden="true" />
 								{m.nmChainCites({ name: name(step.from), count: full(step.forth, locale) })}
 							</span>
 						{/if}
 						{#if step.back}
-							<span class="cites">
+							<span class="flex items-center gap-[0.35rem] [&_svg]:flex-none [&_svg]:text-accent">
 								<IconArrowUp class="size-3.5" aria-hidden="true" />
 								{m.nmChainCites({ name: name(step.to), count: full(step.back, locale) })}
 							</span>
@@ -165,11 +179,11 @@
 			{/each}
 		</ol>
 	{/key}
-	<p class="how">{m.nmChainHow()}</p>
+	<p class="px-2 pt-2 text-[0.78rem] leading-[1.45] text-muted">{m.nmChainHow()}</p>
 {:else if !net.missing && narrowed}
 	<button
 		type="button"
-		class="act"
+		class={actClass}
 		onclick={() => {
 			net.filters = { ...NO_FILTERS };
 			net.least = 1;
@@ -178,13 +192,13 @@
 	>
 {/if}
 
-<div class="acts">
-	<button type="button" class="act" onclick={random}>
+<div class="flex flex-wrap gap-2 px-2 pt-[0.9rem]">
+	<button type="button" class={actClass} onclick={random}>
 		<IconDices class="size-4" aria-hidden="true" />
 		{m.nmChainRandom()}
 	</button>
 	{#if comparable}
-		<a class="act" href="/newsmix/compare?a={net.from}&b={net.to}">
+		<a class={actClass} href="/newsmix/compare?a={net.from}&b={net.to}">
 			<IconScale class="size-4" aria-hidden="true" />
 			{m.nmChainCompare()}
 		</a>
@@ -192,104 +206,7 @@
 </div>
 
 <style>
-	.ends {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.75rem 0.5rem 0.25rem;
-	}
-	.pickers {
-		display: grid;
-		min-width: 0;
-		flex: 1;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.5rem;
-	}
-	.exchange {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			rotate 200ms ease;
-	}
-	.exchange:hover:not(:disabled) {
-		border-color: var(--accent);
-	}
-	.exchange:active:not(:disabled) {
-		rotate: 180deg;
-	}
-	.exchange:disabled {
-		opacity: 0.45;
-	}
-	.which,
-	.how {
-		padding: 0.5rem 0.5rem 0;
-		font-size: 0.78rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.chain {
-		padding-top: 0.25rem;
-	}
-	.hop {
-		display: grid;
-		gap: 0.1rem;
-		margin-left: 1.15rem;
-		border-left: 2px solid var(--strong);
-		padding: 0.35rem 0.5rem 0.35rem 1.4rem;
-		font-size: 0.8rem;
-		line-height: 1.4;
-		color: var(--ink);
-	}
-	.cites {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-	}
-	.cites :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-	.acts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		padding: 0.9rem 0.5rem 0;
-	}
-	.act {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 1rem;
-		font-size: 0.85rem;
-		font-weight: 650;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.act:hover {
-		border-color: var(--accent);
-	}
-	.act:focus-visible,
-	.exchange:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.hop {
-			animation: down 320ms ease backwards;
-			animation-delay: calc(var(--step) * 380ms + 250ms);
-		}
-	}
-	@keyframes down {
+	@keyframes -global-nm-chain-down {
 		from {
 			opacity: 0;
 			translate: 0 -0.5rem;

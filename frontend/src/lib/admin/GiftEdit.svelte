@@ -75,7 +75,7 @@
 <form
 	method="POST"
 	action="?/update"
-	class="edit"
+	class="grid gap-[1.1rem]"
 	aria-labelledby="edit"
 	use:enhance={sender.form('update', steps())}
 >
@@ -83,14 +83,17 @@
 	<GiftFields bind:draft {limit} uses={draft.maxUses === gift.maxUses ? 0 : gift.uses} />
 
 	{#if changes.length && terms}
-		<dl class="changes" aria-label={m.adminGiftChanges()}>
+		<dl
+			class="grid gap-1.5 rounded-[0.875rem] bg-page-2 px-3.5 py-3 text-[0.8125rem] transition-[opacity,transform] duration-[180ms] ease-[ease] starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none"
+			aria-label={m.adminGiftChanges()}
+		>
 			{#each changes as term (term)}
-				<div>
-					<dt>{NAMES[term]()}</dt>
-					<dd>
+				<div class="flex flex-wrap gap-x-3 gap-y-0.5">
+					<dt class="grow basis-32 text-muted">{NAMES[term]()}</dt>
+					<dd class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-muted">
 						<s>{said(term, gift)}</s>
 						<IconArrowRight class="size-3.5 shrink-0" aria-hidden="true" />
-						<strong>{said(term, terms)}</strong>
+						<strong class="text-strong">{said(term, terms)}</strong>
 					</dd>
 				</div>
 			{/each}
@@ -100,63 +103,19 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<button
 			type="submit"
-			class="mn-button is-main"
+			class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 			disabled={sender.busy !== null || (browser && !changes.length)}
 		>
 			{sender.busy === 'update' ? m.adminSaving() : m.adminGiftsSave()}
 		</button>
 		{#if changes.length}
-			<button type="button" class="mn-button" onclick={() => (draft = draftOf(gift))}>
+			<button
+				type="button"
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+				onclick={() => (draft = draftOf(gift))}
+			>
 				{m.adminGiftDiscard()}
 			</button>
 		{/if}
 	</div>
 </form>
-
-<style>
-	.edit {
-		display: grid;
-		gap: 1.1rem;
-	}
-	.changes {
-		display: grid;
-		gap: 0.375rem;
-		border-radius: 0.875rem;
-		background: var(--bg-2);
-		padding: 0.75rem 0.875rem;
-		font-size: 0.8125rem;
-		transition:
-			opacity 180ms ease,
-			transform 180ms ease;
-	}
-	@starting-style {
-		.changes {
-			opacity: 0;
-			transform: translateY(-0.25rem);
-		}
-	}
-	.changes div {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.125rem 0.75rem;
-	}
-	dt {
-		flex: 1 1 8rem;
-		color: var(--muted);
-	}
-	dd {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.125rem 0.5rem;
-		color: var(--muted);
-	}
-	dd strong {
-		color: var(--strong);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.changes {
-			transition: none;
-		}
-	}
-</style>

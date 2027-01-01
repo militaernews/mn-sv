@@ -100,9 +100,15 @@
 />
 
 {#key channel.channelId}
-	<article {@attach following((id) => (active = id), '[data-part]')}>
+	<article
+		class="grid grid-cols-[minmax(0,1fr)] gap-4"
+		{@attach following((id) => (active = id), '[data-part]')}
+	>
 		{#if page.url.searchParams.has('suggested')}
-			<p role="status" class="thanks">
+			<p
+				role="status"
+				class="flex items-center gap-[0.7rem] rounded-2xl border border-[color-mix(in_oklab,var(--color-success)_45%,var(--line))] bg-[color-mix(in_oklab,var(--color-success)_10%,var(--card))] px-4 py-[0.8rem] text-[0.925rem]"
+			>
 				<IconCheck class="size-5 shrink-0" aria-hidden="true" />{m.nmEditSubmitted()}
 			</p>
 		{/if}
@@ -127,14 +133,18 @@
 
 		<SectionBar {parts} {active} {away}>
 			{#snippet who()}
-				<span class="me">
+				<span class="flex items-center gap-[0.6rem]">
 					<ChannelAvatar {name} username={channel.username} avatarUrl={channel.avatar} size="xs" />
-					<b>{name}</b>
+					<b class="max-w-44 truncate text-[0.9rem] text-strong max-md:hidden">{name}</b>
 				</span>
 			{/snippet}
 		</SectionBar>
 
-		<div id="standing" data-part={ranked || undefined}>
+		<div
+			id="standing"
+			data-part={ranked || undefined}
+			class="grid grid-cols-[minmax(0,1fr)] gap-4 [scroll-margin-top:calc(var(--sticky-top)+3.4rem)]"
+		>
 			{#if ranked}
 				<ChannelStanding {channel} standings={data.standings} bind:figure bind:scope />
 			{/if}
@@ -148,7 +158,9 @@
 			{#if data.reach}
 				{#await data.reach then reach}
 					{#if reach}
-						<p class="mn-panel nm-panel">
+						<p
+							class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+						>
 							{m.nmReachLine({
 								rank: reach.rank,
 								index: reach.citationIndex,
@@ -156,7 +168,9 @@
 								mentions: full(reach.mentions, locale),
 								forwards: full(reach.forwards, locale)
 							})}
-							<a class="away-link" href="/newsmix/stats">{m.nmReachMore({ date: reach.asOf })}</a>
+							<a class="font-bold text-accent" href="/newsmix/stats"
+								>{m.nmReachMore({ date: reach.asOf })}</a
+							>
 						</p>
 					{/if}
 				{/await}
@@ -164,7 +178,11 @@
 		</div>
 
 		{#if data.engagement}
-			<div id="reach" data-part>
+			<div
+				id="reach"
+				data-part
+				class="grid grid-cols-[minmax(0,1fr)] gap-4 [scroll-margin-top:calc(var(--sticky-top)+3.4rem)]"
+			>
 				<EngagementPanel
 					series={data.engagement.series}
 					since={data.engagement.since}
@@ -174,7 +192,11 @@
 			</div>
 		{/if}
 
-		<div id="posts" data-part>
+		<div
+			id="posts"
+			data-part
+			class="grid grid-cols-[minmax(0,1fr)] gap-4 [scroll-margin-top:calc(var(--sticky-top)+3.4rem)]"
+		>
 			{#if data.history}
 				<HistoryStrip
 					months={data.history}
@@ -194,7 +216,11 @@
 			{/if}
 		</div>
 
-		<div id="citations" data-part>
+		<div
+			id="citations"
+			data-part
+			class="grid grid-cols-[minmax(0,1fr)] gap-4 [scroll-margin-top:calc(var(--sticky-top)+3.4rem)]"
+		>
 			<CitationFlow
 				{channel}
 				{name}
@@ -204,7 +230,11 @@
 			/>
 		</div>
 
-		<div id="reliability" data-part>
+		<div
+			id="reliability"
+			data-part
+			class="grid grid-cols-[minmax(0,1fr)] gap-4 [scroll-margin-top:calc(var(--sticky-top)+3.4rem)]"
+		>
 			<ReliabilityPanel
 				channelId={channel.channelId}
 				reliability={data.reliability}
@@ -218,13 +248,22 @@
 
 		{#if data.admin}
 			{const admin = $derived(data.admin)}
-			<div id="admin" data-part>
-				<section class="mn-panel nm-panel" aria-labelledby="nm-admin">
-					<h2 id="nm-admin">
+			<div
+				id="admin"
+				data-part
+				class="grid grid-cols-[minmax(0,1fr)] gap-4 [scroll-margin-top:calc(var(--sticky-top)+3.4rem)]"
+			>
+				<section
+					class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+					aria-labelledby="nm-admin"
+				>
+					<h2 id="nm-admin" class="text-[1.05rem] font-extrabold text-strong">
 						<IconShield class="inline size-4 align-[-0.1em]" aria-hidden="true" />
 						{m.nmAdminInfo()}
 					</h2>
-					<dl class="inside">
+					<dl
+						class="mt-[0.8rem] grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-[0.9rem] [&_dd]:font-bold [&_dd]:text-strong [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-[0.8rem] [&_dt]:text-muted"
+					>
 						<div>
 							<dt>{m.nmRating()}</dt>
 							<dd>{admin.rating ?? '–'}</dd>
@@ -250,84 +289,28 @@
 			</div>
 		{/if}
 
-		<section id="similar" data-part aria-labelledby="nm-similar">
-			<div class="nm-panel-head">
-				<h2 id="nm-similar">{m.nmSimilarTitle()}</h2>
+		<section
+			id="similar"
+			data-part
+			aria-labelledby="nm-similar"
+			class="grid grid-cols-[minmax(0,1fr)] gap-[0.4rem] [scroll-margin-top:calc(var(--sticky-top)+3.4rem)]"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-[0.6rem]">
+				<h2 id="nm-similar" class="text-[1.05rem] font-extrabold text-strong">
+					{m.nmSimilarTitle()}
+				</h2>
 				{#if data.similar.length > 1}<PairSwitch />{/if}
 			</div>
-			<p class="nm-panel-note">{m.nmSimilarText()}</p>
+			<p class="mt-[0.2rem] max-w-[65ch] text-sm text-muted">{m.nmSimilarText()}</p>
 			{#if data.similar.length}
 				<ChannelRows channels={data.similar} />
 			{:else}
-				<p class="mn-panel nm-panel">{m.nmSimilarEmpty()}</p>
+				<p
+					class="min-w-0 rounded-card border border-line bg-card px-4 py-[1.1rem] md:px-6 md:py-[1.35rem]"
+				>
+					{m.nmSimilarEmpty()}
+				</p>
 			{/if}
 		</section>
 	</article>
 {/key}
-
-<style>
-	article {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
-	}
-	[data-part],
-	#standing {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
-		/* Below the site's header and the bar with the parts. */
-		scroll-margin-top: calc(var(--sticky-top) + 3.4rem);
-	}
-	#similar {
-		gap: 0.4rem;
-	}
-	.thanks {
-		display: flex;
-		align-items: center;
-		gap: 0.7rem;
-		border: 1px solid color-mix(in oklab, var(--color-success) 45%, var(--line));
-		border-radius: 1rem;
-		background: color-mix(in oklab, var(--color-success) 10%, var(--card));
-		padding: 0.8rem 1rem;
-		font-size: 0.925rem;
-	}
-	.me {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	.me b {
-		max-width: 11rem;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.9rem;
-		color: var(--strong);
-	}
-	.away-link {
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.inside {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: 0.9rem 1.5rem;
-		margin-top: 0.8rem;
-	}
-	.inside dt {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.inside dd {
-		overflow-wrap: anywhere;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	/* On a phone the bar keeps its room for the parts. */
-	@media (width < 48rem) {
-		.me b {
-			display: none;
-		}
-	}
-</style>

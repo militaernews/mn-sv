@@ -12,127 +12,50 @@
 	const best = $derived(filled ? recommend(doc.table)[0] : null);
 </script>
 
-<fieldset>
-	<legend>{m.chTypeText()}</legend>
-	<div class="types">
+<fieldset class="min-w-0">
+	<legend class="mb-[0.85rem] text-sm text-muted">{m.chTypeText()}</legend>
+	<div class="types grid grid-cols-[repeat(auto-fill,minmax(clamp(7rem,40%,9.5rem),1fr))] gap-3">
 		{#each CHART_TYPES as type (type)}
 			{const kind = $derived(TYPES[type])}
-			<label class={['type', doc.type === type && 'is-on']}>
+			<label
+				class={[
+					'type relative grid cursor-pointer content-start rounded-[0.9rem] border bg-card px-[0.4rem] pt-[0.4rem] pb-[0.6rem] transition-[border-color,box-shadow,transform,translate,scale] duration-150 hover:border-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent',
+					doc.type === type ? 'is-on border-accent shadow-[0_0_0_1px_var(--accent)]' : 'border-line'
+				]}
+			>
 				<input
 					type="radio"
+					class="pointer-events-none absolute opacity-0"
 					name="chart-type"
 					value={type}
 					checked={doc.type === type}
 					onchange={() => onpick(type)}
 				/>
-				<span class="preview">
+				<span
+					class="preview grid min-h-[4.6rem] place-items-center overflow-hidden rounded-[0.6rem] bg-[#06142a] text-[#9fb6c9]"
+				>
 					{#if filled}
 						<ChartMini doc={{ ...doc, type }} width={150} height={78} />
 					{:else}
 						<kind.icon class="size-7" aria-hidden="true" />
 					{/if}
 				</span>
-				<span class="type-name">{kind.name()}</span>
-				<span class="type-use">{kind.use()}</span>
+				<span
+					class={[
+						'type-name mx-[0.3rem] mt-2 text-sm font-bold',
+						doc.type === type && 'text-accent'
+					]}>{kind.name()}</span
+				>
+				<span class="type-use mx-[0.3rem] mt-[0.1rem] text-xs leading-[1.35] text-muted"
+					>{kind.use()}</span
+				>
 				{#if type === best}
-					<span class="best"><IconSparkles class="size-3" aria-hidden="true" />{m.chFits()}</span>
+					<span
+						class="best absolute top-[0.65rem] right-[0.65rem] inline-flex items-center gap-1 rounded-full bg-accent px-2 py-[0.1rem] text-[0.6875rem] font-bold text-accent-ink"
+						><IconSparkles class="size-3" aria-hidden="true" />{m.chFits()}</span
+					>
 				{/if}
 			</label>
 		{/each}
 	</div>
 </fieldset>
-
-<style>
-	fieldset {
-		min-width: 0;
-	}
-	legend {
-		margin-bottom: 0.85rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.types {
-		display: grid;
-		/* Two beside each other even on the smallest phone. */
-		grid-template-columns: repeat(auto-fill, minmax(clamp(7rem, 40%, 9.5rem), 1fr));
-		gap: 0.75rem;
-	}
-	.type {
-		position: relative;
-		display: grid;
-		align-content: start;
-		cursor: pointer;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding: 0.4rem 0.4rem 0.6rem;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease,
-			transform 150ms ease;
-	}
-	.type:hover {
-		border-color: var(--accent);
-	}
-	.type:active {
-		transform: scale(0.98);
-	}
-	.type:has(input:focus-visible) {
-		outline: 3px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.is-on {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 1px var(--accent);
-	}
-	input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
-	}
-	.preview {
-		display: grid;
-		place-items: center;
-		min-height: 4.6rem;
-		overflow: hidden;
-		border-radius: 0.6rem;
-		background: #06142a;
-		color: #9fb6c9;
-	}
-	.type-name {
-		margin: 0.5rem 0.3rem 0;
-		font-size: 0.875rem;
-		font-weight: 700;
-	}
-	.is-on .type-name {
-		color: var(--accent);
-	}
-	.type-use {
-		margin: 0.1rem 0.3rem 0;
-		font-size: 0.75rem;
-		line-height: 1.35;
-		color: var(--muted);
-	}
-	.best {
-		position: absolute;
-		top: 0.65rem;
-		right: 0.65rem;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.1rem 0.5rem;
-		font-size: 0.6875rem;
-		font-weight: 700;
-		color: var(--accent-ink);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.type {
-			transition: none;
-		}
-		.type:active {
-			transform: none;
-		}
-	}
-</style>

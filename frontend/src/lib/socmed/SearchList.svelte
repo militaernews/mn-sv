@@ -18,18 +18,12 @@
 </script>
 
 <!-- `list-style: none` takes the list role away in Safari. -->
-<ul role="list" class={[!plain && 'framed']}>
+<ul
+	role="list"
+	class={[
+		'[&>li+li]:border-t [&>li+li]:border-line',
+		!plain && 'overflow-clip rounded-[1.1rem] border border-line bg-card'
+	]}
+>
 	{#each hits as hit (hit.id)}<SearchRow {hit} {context} {anchored} />{/each}
 </ul>
-
-<style>
-	.framed {
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-	}
-	ul > :global(li + li) {
-		border-top: 1px solid var(--line);
-	}
-</style>

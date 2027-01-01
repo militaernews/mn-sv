@@ -93,12 +93,20 @@
 
 	<PageShell>
 		<PageHeader title={m.intelTitle()} lead={m.intelLead()}>
-			<div class="live mt-4">
+			<div class="mt-4 flex items-center gap-4 text-[0.85rem] tabular-nums text-muted">
 				<span class="flex items-center gap-2">
-					<span class="beat" aria-hidden="true"></span>
+					<span
+						class="size-[0.55rem] rounded-full bg-accent motion-safe:animate-[intel-beat_2.4s_ease-in-out_infinite]"
+						aria-hidden="true"
+					></span>
 					<span role="status">{m.intelUpdated({ time })}</span>
 				</span>
-				<button type="button" class="mn-button" onclick={refresh} disabled={busy}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					onclick={refresh}
+					disabled={busy}
+				>
 					<IconRefresh class={['size-4', busy && 'motion-safe:animate-spin']} aria-hidden="true" />
 					{m.feedRefresh()}
 				</button>
@@ -127,16 +135,23 @@
 			</div>
 
 			<section class="mt-10" aria-labelledby="intel-collected">
-				<h2 id="intel-collected" class="i-h2">{m.intelCollected()}</h2>
-				<dl class="numbers">
+				<h2
+					id="intel-collected"
+					class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+				>
+					{m.intelCollected()}
+				</h2>
+				<dl class="mt-[0.9rem] grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
 					{#each reach as [label, value] (label)}
-						<div>
-							<dt>{label}</dt>
-							<dd>{value}</dd>
+						<div class="rounded-2xl border border-line bg-card px-4 py-3">
+							<dt class="text-[0.8rem] text-muted">{label}</dt>
+							<dd class="text-[1.35rem] font-extrabold tabular-nums text-strong">{value}</dd>
 						</div>
 					{/each}
 				</dl>
-				<div class="parts">
+				<div
+					class="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-x-10 gap-y-7"
+				>
 					{#if overview.languages.length}
 						<Shares
 							id="intel-languages"
@@ -159,19 +174,30 @@
 					{/if}
 					{#if overview.untracked.length}
 						<section aria-labelledby="intel-untracked">
-							<h3 id="intel-untracked">{m.intelUntracked()}</h3>
-							<p class="i-lead">{m.intelUntrackedText()}</p>
-							<ul class="untracked">
+							<h3 id="intel-untracked" class="text-[0.95rem] font-extrabold text-strong">
+								{m.intelUntracked()}
+							</h3>
+							<p class="mt-[0.3rem] max-w-[44rem] text-[0.925rem] leading-[1.5] text-muted">
+								{m.intelUntrackedText()}
+							</p>
+							<ul class="mt-[0.6rem]">
 								{#each overview.untracked.slice(0, 6) as row (row.channelId)}
-									<li>
+									<li
+										class="border-t border-line py-[0.45rem] text-[0.9rem] first:border-t-0 [overflow-wrap:anywhere]"
+									>
 										{#if row.username}
-											<a href="https://t.me/{row.username}" target="_blank" rel="noreferrer">
+											<a
+												class="font-semibold text-strong hover:text-accent"
+												href="https://t.me/{row.username}"
+												target="_blank"
+												rel="noreferrer"
+											>
 												{row.title}
 											</a>
 										{:else}
-											<span>{row.title}</span>
+											<span class="font-semibold text-strong">{row.title}</span>
 										{/if}
-										<small>
+										<small class="block text-[0.78rem] tabular-nums text-muted">
 											{m.statsForwards()}: {full(row.forwards, locale)} · {m.intelMentions()}: {full(
 												row.mentions,
 												locale
@@ -185,9 +211,17 @@
 				</div>
 			</section>
 		{:else}
-			<div class="failed" role="alert">
+			<div
+				class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-card px-5 py-[1.1rem] text-[0.925rem] text-ink"
+				role="alert"
+			>
 				<p>{m.intelEmpty()}</p>
-				<button type="button" class="mn-button" onclick={refresh} disabled={busy}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					onclick={refresh}
+					disabled={busy}
+				>
 					{m.errorRetry()}
 				</button>
 			</div>
@@ -196,98 +230,7 @@
 {/key}
 
 <style>
-	.live {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		font-size: 0.85rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.beat {
-		width: 0.55rem;
-		height: 0.55rem;
-		border-radius: 999px;
-		background: var(--accent);
-	}
-	.numbers {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-		gap: 0.75rem;
-		margin-top: 0.9rem;
-	}
-	.numbers div {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.75rem 1rem;
-	}
-	dt {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	dd {
-		font-size: 1.35rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.parts {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-		gap: 1.75rem 2.5rem;
-		margin-top: 1.75rem;
-	}
-	h3 {
-		font-size: 0.95rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.untracked {
-		margin-top: 0.6rem;
-	}
-	.untracked li {
-		padding-block: 0.45rem;
-		font-size: 0.9rem;
-		overflow-wrap: anywhere;
-	}
-	.untracked li + li {
-		border-top: 1px solid var(--line);
-	}
-	.untracked a,
-	.untracked span {
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.untracked a:hover {
-		color: var(--accent);
-	}
-	.untracked small {
-		display: block;
-		font-size: 0.78rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.failed {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		margin-top: 1.5rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1.1rem 1.25rem;
-		font-size: 0.925rem;
-		color: var(--ink);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.beat {
-			animation: beat 2.4s ease-in-out infinite;
-		}
-	}
-	@keyframes beat {
+	@keyframes -global-intel-beat {
 		50% {
 			opacity: 0.35;
 		}

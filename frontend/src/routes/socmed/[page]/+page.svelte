@@ -102,29 +102,55 @@
 			back={{ href: '/socmed', label: m.socmedAllPages() }}
 		>
 			<div class="mt-4 flex items-center gap-3">
-				<span class="emblem"><PageIcon page={data.page} class="size-6" /></span>
+				<span
+					class="grid size-12 flex-none place-items-center rounded-2xl bg-accent-soft text-accent"
+					><PageIcon page={data.page} class="size-6" /></span
+				>
 				<button
 					type="button"
-					class="pin"
+					class={[
+						'inline-flex min-h-11 flex-none items-center justify-center gap-[0.45rem] rounded-full border px-[0.9rem] transition-[color,border-color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none',
+						isPinned ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted'
+					]}
 					aria-pressed={isPinned}
 					aria-label={isPinned ? m.socmedUnpin() : m.socmedPin()}
 					title={isPinned ? m.socmedUnpin() : m.socmedPin()}
 					onclick={() => pinned.toggle(data.page.id)}
 				>
-					<IconPin class="size-5" aria-hidden="true" />
+					<IconPin
+						class={[
+							'size-5 transition-[rotate] duration-[180ms] ease-[ease] motion-reduce:transition-none',
+							isPinned && 'rotate-[-30deg] fill-current'
+						]}
+						aria-hidden="true"
+					/>
 					<span class="text-sm font-bold">{isPinned ? m.socmedUnpin() : m.socmedPin()}</span>
 				</button>
 			</div>
 		</PageHeader>
 
-		<div class={['layout', searches.length > 0 && 'has-panel']}>
+		<div
+			class={[
+				'grid grid-cols-[minmax(0,1fr)] gap-6',
+				searches.length > 0 &&
+					'min-[62rem]:grid-cols-[19.5rem_minmax(0,1fr)] min-[62rem]:items-start'
+			]}
+		>
 			{#if searches.length && !narrow}
-				<aside><KnownPanel hits={searches} /></aside>
+				<aside
+					class="hidden min-[62rem]:sticky min-[62rem]:top-[calc(var(--site-header)_+_1rem)] min-[62rem]:block min-[62rem]:max-h-[calc(100dvh_-_var(--site-header)_-_2rem)] min-[62rem]:overflow-y-auto min-[62rem]:rounded-[1.1rem] min-[62rem]:[scrollbar-width:thin]"
+				>
+					<KnownPanel hits={searches} />
+				</aside>
 			{/if}
 
 			<div class="grid min-w-0 content-start gap-6">
 				{#if searches.length && narrow}
-					<button type="button" class="known-open" onclick={() => (knownOpen = true)}>
+					<button
+						type="button"
+						class="inline-flex min-h-11 items-center justify-self-start gap-2 rounded-full border border-line bg-card px-4 text-sm font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none min-[62rem]:hidden"
+						onclick={() => (knownOpen = true)}
+					>
 						<IconSliders class="size-4" aria-hidden="true" />
 						{m.socmedKnown()}
 					</button>
@@ -139,11 +165,16 @@
 
 				{#if data.page.sections.length > 1 && sections.length > 1}
 					<nav aria-label={m.socmedSections()}>
-						<ul class="jumps" role="list">
+						<ul class="flex flex-wrap gap-2" role="list">
 							{#each sections as section (section.index)}
 								<li>
-									<a href="#section-{section.index}">
-										{section.title}<span>{section.hits.length}</span>
+									<a
+										href="#section-{section.index}"
+										class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none"
+									>
+										{section.title}<span class="text-xs tabular-nums text-muted"
+											>{section.hits.length}</span
+										>
 									</a>
 								</li>
 							{/each}
@@ -153,8 +184,15 @@
 
 				{#each sections as section (section.index)}
 					{const scripts = $derived(section.hits.filter((hit) => hit.tool.bookmarklet))}
-					<section id="section-{section.index}" aria-labelledby="section-{section.index}-title">
-						<h2 id="section-{section.index}-title" class="section-title">
+					<section
+						id="section-{section.index}"
+						aria-labelledby="section-{section.index}-title"
+						class="scroll-mt-[calc(var(--site-header)_+_1rem)]"
+					>
+						<h2
+							id="section-{section.index}-title"
+							class="mb-[0.65rem] text-[1.1rem] font-extrabold text-strong"
+						>
 							{sections.length > 1 || data.page.sections.length > 1
 								? section.title
 								: searches.length
@@ -165,39 +203,60 @@
 							<SearchList hits={section.hits.filter((hit) => !hit.tool.bookmarklet)} anchored />
 						{/if}
 						{#if scripts.length}
-							<p class="advice">{m.socmedBookmarkletHint()}</p>
-							<ul class="scripts" role="list">
+							<p class="mb-3 text-sm leading-normal text-muted">{m.socmedBookmarkletHint()}</p>
+							<ul
+								class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-3"
+								role="list"
+							>
 								{#each scripts as hit (hit.id)}<BookmarkletCard {hit} anchored />{/each}
 							</ul>
 						{/if}
 					</section>
 				{:else}
-					<div class="nothing">
+					<div
+						class="grid justify-items-center gap-3 rounded-[1.1rem] border border-dashed border-line px-4 py-8 text-center text-[0.9rem] text-muted"
+					>
 						{#if filtering}
-							<IconSearch class="size-6 text-[var(--accent)]" aria-hidden="true" />
+							<IconSearch class="size-6 text-accent" aria-hidden="true" />
 							<p>{m.socmedNoResults({ query: filter.trim() })}</p>
-							<button type="button" onclick={() => (filter = '')}>
+							<button
+								type="button"
+								class="inline-flex min-h-11 items-center rounded-full border border-line px-[1.1rem] font-bold text-strong hover:border-accent hover:text-accent"
+								onclick={() => (filter = '')}
+							>
 								{m.socmedClearFilter()}
 							</button>
 						{:else}
-							<IconUnplug class="size-6 text-[var(--muted)]" aria-hidden="true" />
+							<IconUnplug class="size-6 text-muted" aria-hidden="true" />
 							<p>{gone.length ? m.socmedGonePage() : m.socmedPageEmpty()}</p>
-							<a href="/socmed">{m.socmedAllPages()}</a>
+							<a
+								href="/socmed"
+								class="inline-flex min-h-11 items-center rounded-full border border-line px-[1.1rem] font-bold text-strong hover:border-accent hover:text-accent"
+								>{m.socmedAllPages()}</a
+							>
 						{/if}
 					</div>
 				{/each}
 
 				{#if operators.length > 1 && !filtering}
-					<section class="words" aria-labelledby="words-title">
-						<h2 id="words-title">{m.socmedWordsDo()}</h2>
+					<section
+						class="rounded-[1.1rem] border border-line bg-card px-[1.15rem] py-[1.1rem]"
+						aria-labelledby="words-title"
+					>
+						<h2 id="words-title" class="mb-3 text-base font-extrabold text-strong">
+							{m.socmedWordsDo()}
+						</h2>
 						<OperatorList ids={operators} />
 					</section>
 				{/if}
 
 				{#if gone.length && !filtering}
-					<details class="gone" open={working.length === 0 || undefined}>
-						<summary>{m.socmedGoneTitle({ count: gone.length })}</summary>
-						<p class="advice">{m.socmedGoneText()}</p>
+					<details open={working.length === 0 || undefined}>
+						<summary
+							class="flex min-h-11 cursor-pointer items-center text-[0.95rem] font-bold text-muted hover:text-accent"
+							>{m.socmedGoneTitle({ count: gone.length })}</summary
+						>
+						<p class="mb-3 text-sm leading-normal text-muted">{m.socmedGoneText()}</p>
 						<SearchList hits={gone} anchored />
 					</details>
 				{/if}
@@ -212,13 +271,18 @@
 
 		<div class="mt-8"><SearchLogList /></div>
 
-		<nav class="others" aria-labelledby="other-pages-title">
-			<h2 id="other-pages-title">{m.socmedOtherPages()}</h2>
-			<ul role="list">
+		<nav class="mt-10 border-t border-line pt-6" aria-labelledby="other-pages-title">
+			<h2 id="other-pages-title" class="text-[0.95rem] font-extrabold text-strong">
+				{m.socmedOtherPages()}
+			</h2>
+			<ul class="mt-3 flex flex-wrap gap-2" role="list">
 				{#each data.others as other (other.id)}
 					<li>
-						<a href={pagePath(other)}>
-							<PageIcon page={other} class="size-4 text-[var(--accent)]" />
+						<a
+							href={pagePath(other)}
+							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none"
+						>
+							<PageIcon page={other} class="size-4 text-accent" />
 							{other.title}
 						</a>
 					</li>
@@ -226,245 +290,17 @@
 			</ul>
 		</nav>
 
-		<p class="source">
+		<p class="mt-6 text-[0.8rem] leading-[1.55] text-muted">
 			{m.socmedSourceNote()}
-			<a href="https://one-plus.github.io/" target="_blank" rel="noopener noreferrer">
+			<a
+				href="https://one-plus.github.io/"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+			>
 				{m.socmedOpenSource()}
 				<IconExternal class="size-3.5" aria-hidden="true" />
 			</a>
 		</p>
 	</PageShell>
 {/key}
-
-<style>
-	.emblem {
-		display: grid;
-		width: 3rem;
-		height: 3rem;
-		flex: none;
-		place-items: center;
-		border-radius: 1rem;
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.pin {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 0.9rem;
-		color: var(--muted);
-		transition:
-			color 150ms ease,
-			border-color 150ms ease;
-	}
-	.pin :global(svg) {
-		transition: transform 180ms ease;
-	}
-	.pin:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.pin[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.pin[aria-pressed='true'] :global(svg) {
-		transform: rotate(-30deg);
-		fill: currentColor;
-	}
-	.layout {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.5rem;
-	}
-	aside {
-		display: none;
-	}
-	.known-open {
-		display: inline-flex;
-		justify-self: start;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	.known-open:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.section-title {
-		margin-bottom: 0.65rem;
-		font-size: 1.1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	section[id] {
-		scroll-margin-top: calc(var(--site-header) + 1rem);
-	}
-	.jumps {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.jumps a,
-	.others a {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	.jumps a:hover,
-	.others a:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.jumps span {
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.advice {
-		margin-bottom: 0.75rem;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.scripts {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-		gap: 0.75rem;
-	}
-	.nothing {
-		display: grid;
-		justify-items: center;
-		gap: 0.75rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.1rem;
-		padding: 2rem 1rem;
-		text-align: center;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.nothing > :is(a, button) {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1.1rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.nothing > :is(a, button):hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.words {
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.1rem 1.15rem;
-	}
-	.words h2 {
-		margin-bottom: 0.75rem;
-		font-size: 1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.gone summary {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		font-size: 0.95rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.gone summary:hover {
-		color: var(--accent);
-	}
-	.others {
-		margin-top: 2.5rem;
-		border-top: 1px solid var(--line);
-		padding-top: 1.5rem;
-	}
-	.others h2 {
-		font-size: 0.95rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.others ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.75rem;
-	}
-	.source {
-		margin-top: 1.5rem;
-		font-size: 0.8rem;
-		line-height: 1.55;
-		color: var(--muted);
-	}
-	.source a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.source a:hover {
-		text-decoration: underline;
-	}
-	@media (min-width: 62rem) {
-		.has-panel {
-			grid-template-columns: 19.5rem minmax(0, 1fr);
-			align-items: start;
-		}
-		aside {
-			display: block;
-			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-			max-height: calc(100dvh - var(--site-header) - 2rem);
-			overflow-y: auto;
-			border-radius: 1.1rem;
-			scrollbar-width: thin;
-		}
-		.known-open {
-			display: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.pin,
-		.pin :global(svg),
-		.known-open,
-		.jumps a,
-		.others a {
-			transition: none;
-		}
-	}
-</style>

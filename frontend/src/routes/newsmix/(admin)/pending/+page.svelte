@@ -30,18 +30,25 @@
 
 <PageHeader {title} lead={text}>
 	{#if !data.canModerate && data.mine.length}
-		<a class="mn-pill is-main mt-4" href="/newsmix/channel/new">
+		<a
+			class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-4"
+			href="/newsmix/channel/new"
+		>
 			<IconPlus class="size-4" aria-hidden="true" />{m.nmAddChannel()}
 		</a>
 	{/if}
 </PageHeader>
 
 {#if failure || data.loadError}
-	<div class="notices">
+	<div class="mb-4 grid gap-3">
 		{#if failure}<Notice text={failure} />{/if}
 		{#if data.loadError}
 			<Notice text={m.nmLoadError()}>
-				<button type="button" class="mn-pill is-main is-small mt-2" onclick={() => refreshAll()}>
+				<button
+					type="button"
+					class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 mt-2"
+					onclick={() => refreshAll()}
+				>
 					{m.nmRetry()}
 				</button>
 			</Notice>
@@ -55,28 +62,19 @@
 	{:else if data.mine.length}
 		<Submissions list={data.mine} />
 	{:else}
-		<div class="none">
+		<div>
 			<EmptyState
 				icon={IconInbox}
 				title={m.nmSubmissionsEmptyTitle()}
 				text={m.nmSubmissionsEmptyText()}
 			>
-				<a class="mn-pill is-main" href="/newsmix/channel/new">
+				<a
+					class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					href="/newsmix/channel/new"
+				>
 					<IconPlus class="size-4" aria-hidden="true" />{m.nmAddChannel()}
 				</a>
 			</EmptyState>
 		</div>
 	{/if}
 {/if}
-
-<style>
-	.notices {
-		display: grid;
-		gap: 0.75rem;
-		margin-bottom: 1rem;
-	}
-	.none :global(.mn-empty) {
-		justify-items: center;
-		text-align: center;
-	}
-</style>

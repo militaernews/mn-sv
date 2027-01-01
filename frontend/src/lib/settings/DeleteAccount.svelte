@@ -51,23 +51,40 @@
 	}
 </script>
 
-<button type="button" class="danger" onclick={(event) => open(event.currentTarget)}>
+<button
+	type="button"
+	class="btn h-auto min-h-11 rounded-full border border-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))] bg-transparent px-[1.15rem] text-[0.9375rem] font-bold text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))] shadow-none transition-colors hover:border-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))] hover:bg-[color-mix(in_srgb,light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))_10%,transparent)] disabled:cursor-not-allowed disabled:opacity-45"
+	onclick={(event) => open(event.currentTarget)}
+>
 	{m.settingsDeleteAccount()}
 </button>
 
 <Dialog bind:this={dialog} onsubmit={remove} {busy} width="min(30rem, calc(100vw - 2rem))">
 	{#snippet title()}
-		<span class="mark"><IconWarning class="size-5" aria-hidden="true" /></span>
+		<span
+			class="grid size-[2.4rem] flex-none place-items-center rounded-[0.8rem] bg-[color-mix(in_srgb,light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))_14%,transparent)] text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))]"
+		>
+			<IconWarning class="size-5" aria-hidden="true" />
+		</span>
 		{m.settingsDeleteAccount()}
 	{/snippet}
 
-	<p>{m.settingsDeleteText()}</p>
-	{#if pass}<p class="pass">{pass}</p>{/if}
+	<p class="mt-[0.85rem] text-[0.9375rem] leading-normal text-muted">{m.settingsDeleteText()}</p>
+	{#if pass}
+		<p
+			class="mt-[0.85rem] rounded-[0.9rem] bg-accent-soft px-[0.9rem] py-3 text-[0.9375rem] font-bold leading-normal text-ink"
+		>
+			{pass}
+		</p>
+	{/if}
 
-	<label for={phraseId}>{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}</label>
-	<div class="field">
+	<label for={phraseId} class="mt-[1.1rem] block text-[0.9375rem] font-bold text-strong"
+		>{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}</label
+	>
+	<div class="relative mt-[0.4rem]">
 		<input
 			id={phraseId}
+			class="input h-[2.875rem] w-full rounded-[0.8rem] border-line bg-page px-[0.9rem] pr-11 text-base tracking-[0.04em] text-ink focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
 			bind:value={typed}
 			autocomplete="off"
 			autocorrect="off"
@@ -77,167 +94,58 @@
 			aria-invalid={needsPhrase ? 'true' : undefined}
 			aria-describedby={describedBy}
 		/>
-		<IconCheck class={['ok', allowed && 'is-ok']} aria-hidden="true" />
+		<IconCheck
+			class={[
+				'absolute top-1/2 right-[0.9rem] size-5 -translate-y-1/2 text-accent transition-opacity duration-200',
+				allowed ? 'opacity-100' : 'opacity-0'
+			]}
+			aria-hidden="true"
+		/>
 	</div>
 	{#if needsPhrase}
-		<p id={hintId} class="hint" role="status">
+		<p id={hintId} class="mt-[0.4rem] text-[0.8125rem] leading-[1.4] text-muted" role="status">
 			{m.settingsDeleteConfirmHint({ phrase: DELETE_PHRASE })}
 		</p>
 	{/if}
 
-	<label class="also">
-		<input type="checkbox" class="checkbox checkbox-primary" bind:checked={alsoHere} />
+	<label
+		class="mt-[0.6rem] flex min-h-11 cursor-pointer items-center gap-[0.7rem] text-[0.9375rem] font-semibold text-strong"
+	>
+		<input
+			type="checkbox"
+			class="checkbox checkbox-primary [--size:1.375rem] [--radius-selector:0.4rem]"
+			bind:checked={alsoHere}
+		/>
 		{m.settingsDeleteAlso()}
 	</label>
 
 	{#if failed}
-		<p id={failedId} class="failed" role="alert">{m.settingsDeleteFailed()}</p>
+		<p
+			id={failedId}
+			class="mt-[0.85rem] text-[0.9375rem] font-bold leading-normal text-[color:light-dark(color-mix(in_oklab,var(--color-error)_82%,black),color-mix(in_oklab,var(--color-error)_60%,white))]"
+			role="alert"
+		>
+			{m.settingsDeleteFailed()}
+		</p>
 	{/if}
 
 	{#snippet actions()}
 		<!-- svelte-ignore a11y_autofocus: the safe answer gets the focus -->
-		<button type="button" class="keep" autofocus disabled={busy} onclick={() => dialog?.close()}>
+		<button
+			type="button"
+			class="btn h-auto min-h-11 rounded-full border border-line bg-transparent px-[1.15rem] text-[0.9375rem] font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-45"
+			autofocus
+			disabled={busy}
+			onclick={() => dialog?.close()}
+		>
 			{m.settingsDeleteCancel()}
 		</button>
-		<button type="submit" class="danger is-solid" disabled={!allowed || busy}>
+		<button
+			type="submit"
+			class="btn h-auto min-h-11 rounded-full border-transparent bg-[color-mix(in_oklab,var(--color-error)_82%,black)] px-[1.15rem] text-[0.9375rem] font-bold text-white shadow-none transition-colors hover:border-transparent hover:bg-[color-mix(in_oklab,var(--color-error)_82%,black)] disabled:cursor-not-allowed disabled:opacity-45"
+			disabled={!allowed || busy}
+		>
 			{busy ? m.settingsDeleteBusy() : m.settingsDeleteButton()}
 		</button>
 	{/snippet}
 </Dialog>
-
-<style>
-	/* The red of the site is made for surfaces; as text it needs more contrast in both themes. */
-	.danger,
-	.mark,
-	.failed {
-		--red: light-dark(
-			color-mix(in oklab, var(--color-error) 82%, black),
-			color-mix(in oklab, var(--color-error) 60%, white)
-		);
-	}
-	.danger,
-	.keep {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1.15rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			background-color 180ms ease,
-			border-color 180ms ease,
-			opacity 180ms ease;
-	}
-	.danger {
-		border-color: color-mix(in srgb, var(--red) 55%, transparent);
-		color: var(--red);
-	}
-	.danger:hover {
-		border-color: var(--red);
-		background: color-mix(in srgb, var(--red) 10%, transparent);
-	}
-	.keep:hover {
-		border-color: var(--accent);
-	}
-	.is-solid,
-	.is-solid:hover {
-		border-color: transparent;
-		background: color-mix(in oklab, var(--color-error) 82%, black);
-		color: white;
-	}
-	button:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
-	}
-	p {
-		margin-top: 0.85rem;
-		font-size: 0.9375rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.pass {
-		border-radius: 0.9rem;
-		background: var(--accent-soft);
-		padding: 0.75rem 0.9rem;
-		font-weight: 700;
-		color: var(--ink);
-	}
-	.failed {
-		font-weight: 700;
-		color: var(--red);
-	}
-	.hint {
-		margin-top: 0.4rem;
-		font-size: 0.8125rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.mark {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.4rem;
-		height: 2.4rem;
-		border-radius: 0.8rem;
-		background: color-mix(in srgb, var(--red) 14%, transparent);
-		color: var(--red);
-	}
-	label {
-		display: block;
-		margin-top: 1.1rem;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.field {
-		position: relative;
-		margin-top: 0.4rem;
-	}
-	.field input {
-		width: 100%;
-		height: 2.875rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--bg);
-		padding-inline: 0.9rem 2.75rem;
-		font-size: 1rem;
-		letter-spacing: 0.04em;
-		color: var(--ink);
-	}
-	.field input:focus-visible {
-		border-color: var(--accent);
-		outline: 2px solid var(--ring);
-	}
-	.field :global(.ok) {
-		position: absolute;
-		top: 50%;
-		right: 0.9rem;
-		width: 1.25rem;
-		height: 1.25rem;
-		translate: 0 -50%;
-		color: var(--accent);
-		opacity: 0;
-		transition: opacity 180ms ease;
-	}
-	.field :global(.is-ok) {
-		opacity: 1;
-	}
-	.also {
-		display: flex;
-		align-items: center;
-		gap: 0.7rem;
-		min-height: 2.75rem;
-		margin-top: 0.6rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	/* Square corners: a round box would read as "pick one". */
-	.also input {
-		--size: 1.375rem;
-		--radius-selector: 0.4rem;
-	}
-</style>

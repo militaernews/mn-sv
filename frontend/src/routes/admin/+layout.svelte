@@ -94,29 +94,33 @@
 </svelte:head>
 
 {#key localeState.value}
-	<div class="admin-console page-shell">
+	<div
+		class="admin-console mx-auto w-full max-w-page min-w-0 px-[var(--page-gutter)] pt-[var(--page-top)] pb-[var(--page-bottom)]"
+	>
 		<div class="flex items-center gap-3">
-			<IconShield class="size-7 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+			<IconShield class="size-7 shrink-0 text-accent" aria-hidden="true" />
 			<div class="min-w-0">
-				<p class="text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
+				<p class="text-xs font-bold tracking-widest text-muted uppercase">
 					{m.adminConsole()}
 				</p>
 				<!-- On a phone every line above the figures counts. -->
-				<p class="hidden text-sm text-[var(--muted)] sm:block">{m.adminText()}</p>
+				<p class="hidden text-sm text-muted sm:block">{m.adminText()}</p>
 			</div>
 		</div>
 
 		<div class="mt-5 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
-			<nav class="admin-nav" aria-label={m.adminConsole()}>
+			<nav class="group" aria-label={m.adminConsole()}>
 				<ul
 					bind:this={row}
-					class={[before && 'has-before', after && 'has-after']}
+					class="relative mx-[-1rem] mt-[-0.35rem] mb-0 flex list-none gap-1 overflow-x-auto px-4 pt-[0.35rem] pb-2 [mask-image:linear-gradient(to_right,transparent,#000_var(--from),#000_calc(100%_-_var(--to)),transparent)] [scrollbar-width:none] lg:sticky lg:top-[calc(var(--site-header)_+_0.75rem)] lg:m-0 lg:flex-col lg:p-0 lg:[mask-image:none]"
+					style="--from: {before ? '2rem' : '0rem'}; --to: {after ? '2rem' : '0rem'}"
 					onscroll={measure}
 				>
 					{#each ADMIN_SECTIONS as section, index (section)}
 						{const Icon = $derived(icons[section])}
 						<li>
 							<a
+								class="flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-sm font-bold whitespace-nowrap text-muted transition-colors duration-150 ease-[ease] hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:rounded-xl lg:border-transparent lg:bg-transparent lg:hover:border-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-ink aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 aria-[current=page]:hover:border-accent aria-[current=page]:hover:bg-accent aria-[current=page]:hover:text-accent-ink lg:aria-[current=page]:border-accent lg:aria-[current=page]:bg-accent lg:aria-[current=page]:text-accent-ink lg:aria-[current=page]:no-underline lg:aria-[current=page]:shadow-[inset_4px_0_0_var(--strong)]"
 								href={adminHref(section)}
 								aria-current={current === section ? 'page' : undefined}
 								aria-keyshortcuts={String(index + 1)}
@@ -125,7 +129,10 @@
 							>
 								<Icon class="size-[18px] shrink-0" aria-hidden="true" />
 								{labels[section]()}
-								<kbd aria-hidden="true">{index + 1}</kbd>
+								<kbd
+									class="hidden lg:ml-auto lg:block lg:font-mono lg:text-[0.7rem] lg:font-medium lg:opacity-0 lg:transition-opacity lg:duration-150 lg:ease-[ease] lg:group-hover:opacity-70 lg:group-focus-within:opacity-70"
+									aria-hidden="true">{index + 1}</kbd
+								>
 							</a>
 						</li>
 					{/each}
@@ -133,7 +140,14 @@
 			</nav>
 
 			<main class="min-w-0" aria-busy={loading}>
-				<div class={['admin-progress', loading && 'is-loading']} aria-hidden="true"></div>
+				<div
+					class={[
+						'h-0.5 mb-3 rounded-full bg-transparent',
+						loading &&
+							'motion-safe:[background:linear-gradient(90deg,transparent,var(--accent),transparent)] motion-safe:[background-size:50%_100%] motion-safe:[background-repeat:no-repeat] motion-safe:animate-[admin-progress_1s_ease-in-out_infinite] motion-reduce:bg-accent motion-reduce:opacity-50'
+					]}
+					aria-hidden="true"
+				></div>
 				{@render children()}
 			</main>
 		</div>
@@ -141,125 +155,12 @@
 {/key}
 
 <style>
-	.admin-nav ul {
-		--from: 0rem;
-		--to: 0rem;
-		position: relative;
-		display: flex;
-		gap: 0.25rem;
-		overflow-x: auto;
-		margin: -0.35rem -1rem 0;
-		padding: 0.35rem 1rem 0.5rem;
-		scrollbar-width: none;
-		mask-image: linear-gradient(
-			to right,
-			transparent,
-			#000 var(--from),
-			#000 calc(100% - var(--to)),
-			transparent
-		);
-		list-style: none;
-	}
-	.admin-nav ul.has-before {
-		--from: 2rem;
-	}
-	.admin-nav ul.has-after {
-		--to: 2rem;
-	}
-	.admin-nav a {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		padding: 0.375rem 0.875rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--muted);
-		background: var(--card);
-		transition:
-			color 150ms ease,
-			border-color 150ms ease;
-	}
-	.admin-nav a:hover {
-		color: var(--accent);
-		border-color: var(--accent);
-	}
-	/* Current page: filled, bold and outlined, not colour alone. */
-	.admin-nav a[aria-current='page'] {
-		color: var(--accent-ink);
-		background: var(--accent);
-		border-color: var(--accent);
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 4px;
-	}
-	.admin-nav a:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.admin-nav kbd {
-		display: none;
-	}
-	@media (min-width: 1024px) {
-		.admin-nav kbd {
-			display: block;
-			margin-left: auto;
-			font-family: var(--font-mono);
-			font-size: 0.7rem;
-			font-weight: 500;
-			opacity: 0;
-			transition: opacity 150ms ease;
-		}
-		.admin-nav:hover kbd,
-		.admin-nav:focus-within kbd {
-			opacity: 0.7;
-		}
-		.admin-nav ul {
-			position: sticky;
-			top: calc(var(--site-header) + 0.75rem);
-			flex-direction: column;
-			margin: 0;
-			padding: 0;
-			mask-image: none;
-		}
-		.admin-nav a {
-			border-radius: 0.75rem;
-			border-color: transparent;
-			background: transparent;
-		}
-		.admin-nav a[aria-current='page'] {
-			text-decoration: none;
-			box-shadow: inset 4px 0 0 var(--strong);
-		}
-	}
-	.admin-progress {
-		height: 2px;
-		margin-bottom: 0.75rem;
-		border-radius: 999px;
-		background: transparent;
-	}
-	.admin-progress.is-loading {
-		background: linear-gradient(90deg, transparent, var(--accent), transparent);
-		background-size: 50% 100%;
-		background-repeat: no-repeat;
-		animation: admin-progress 1s ease-in-out infinite;
-	}
-	@keyframes admin-progress {
+	@keyframes -global-admin-progress {
 		from {
 			background-position: -50% 0;
 		}
 		to {
 			background-position: 150% 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.admin-progress.is-loading {
-			animation: none;
-			background: var(--accent);
-			opacity: 0.5;
 		}
 	}
 </style>

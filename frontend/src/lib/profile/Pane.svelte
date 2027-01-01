@@ -18,39 +18,18 @@
 	} = $props();
 </script>
 
-<section class="pane mn-card" aria-labelledby={id}>
-	<div class="top">
-		<h2 {id}><Icon class="size-5" aria-hidden="true" />{title}</h2>
+<section
+	class="min-w-0 rounded-card border border-line bg-card pb-[1.3rem] text-[0.9375rem] leading-normal"
+	aria-labelledby={id}
+>
+	<div class="flex min-h-8 items-center justify-between gap-4">
+		<h2
+			{id}
+			class="flex items-center gap-[0.6rem] text-[1.125rem] font-extrabold tracking-[-0.01em] text-strong"
+		>
+			<Icon class="size-5 shrink-0 text-accent" aria-hidden="true" />{title}
+		</h2>
 		{@render side?.()}
 	</div>
 	{@render children()}
 </section>
-
-<style>
-	.pane {
-		min-width: 0;
-		padding-bottom: 1.3rem;
-		font-size: 0.9375rem;
-		line-height: 1.5;
-	}
-	.top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		min-height: 2rem;
-	}
-	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 1.125rem;
-		font-weight: 800;
-		letter-spacing: -0.01em;
-		color: var(--strong);
-	}
-	h2 :global(svg) {
-		flex: none;
-		color: var(--accent);
-	}
-</style>

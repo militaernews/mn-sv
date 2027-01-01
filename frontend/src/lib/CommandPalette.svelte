@@ -82,6 +82,9 @@
 		{ code: 'uk', name: 'Українська' }
 	];
 
+	const keyCap =
+		'kbd kbd-xs h-auto min-h-0 rounded-[0.35rem] border border-line border-b-2 bg-card px-[0.35rem] py-[0.05rem] [font-family:inherit] text-[0.68rem] font-bold text-muted';
+
 	let dialog = $state<HTMLDialogElement>();
 	let inputEl = $state<HTMLInputElement>();
 	let listEl = $state<HTMLElement>();
@@ -464,7 +467,7 @@
 {#key localeState.value}
 	<dialog
 		bind:this={dialog}
-		class="cp"
+		class="mx-auto mt-[min(10vh,5rem)] mb-auto w-[min(42rem,calc(100vw_-_1.5rem))] max-h-none max-w-none overflow-visible overscroll-contain border-0 bg-transparent p-0 text-ink [&::backdrop]:overflow-hidden [&::backdrop]:overscroll-contain [&::backdrop]:bg-[rgb(4_10_20/0.5)] [&::backdrop]:[backdrop-filter:blur(6px)] motion-safe:[&[open]::backdrop]:animate-[cp-fade_160ms_ease-out_both] max-[40rem]:mt-2 max-[40rem]:w-[calc(100vw_-_1rem)]"
 		closedby="any"
 		aria-label={m.cmdPalette()}
 		onclose={() => {
@@ -476,9 +479,14 @@
 			if (event.target === dialog) hide();
 		}}
 	>
-		<div class="cp-box">
-			<div class="cp-input-row">
-				<IconSearch class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+		<div
+			class={[
+				'flex max-h-[min(38rem,78dvh)] flex-col overflow-hidden rounded-[1.25rem] border border-line bg-card shadow-[0_24px_80px_rgb(0_0_0/0.35)] max-[40rem]:max-h-[70dvh]',
+				open && 'motion-safe:animate-[cp-in_200ms_cubic-bezier(0.2,1,0.3,1)_both]'
+			]}
+		>
+			<div class="flex items-center gap-3 border-b border-line py-2 pr-[0.6rem] pl-4">
+				<IconSearch class="size-5 shrink-0 text-accent" aria-hidden="true" />
 				<input
 					bind:this={inputEl}
 					bind:value={q}
@@ -494,7 +502,7 @@
 					autocapitalize="off"
 					spellcheck="false"
 					enterkeyhint="go"
-					class="cp-input"
+					class="min-h-11 min-w-0 flex-1 bg-transparent text-[1rem] text-strong outline-none placeholder:text-muted"
 					oninput={() => {
 						active = 0;
 						listEl?.scrollTo({ top: 0 });
@@ -502,12 +510,15 @@
 					onkeydown={onInputKeydown}
 				/>
 				{#if searching}
-					<span class="cp-spin" aria-hidden="true"></span>
+					<span
+						class="size-4 shrink-0 rounded-full border-2 border-line border-t-accent motion-safe:animate-spin motion-safe:[animation-duration:700ms]"
+						aria-hidden="true"
+					></span>
 				{/if}
 				{#if q}
 					<button
 						type="button"
-						class="cp-clear"
+						class="grid h-11 min-w-11 shrink-0 place-items-center rounded-[0.7rem] text-muted hover:bg-page-2 hover:text-strong"
 						aria-label={m.searchClear()}
 						onclick={() => {
 							q = '';
@@ -517,9 +528,14 @@
 						<IconX class="size-4" aria-hidden="true" />
 					</button>
 				{:else}
-					<button type="button" class="cp-esc" onclick={hide} aria-label={m.uiClose()}>
-						<kbd aria-hidden="true">Esc</kbd>
-						<IconX class="cp-esc-icon size-4" aria-hidden="true" />
+					<button
+						type="button"
+						class="grid h-11 min-w-11 shrink-0 place-items-center rounded-[0.7rem] text-muted hover:bg-page-2 hover:text-strong"
+						onclick={hide}
+						aria-label={m.uiClose()}
+					>
+						<kbd aria-hidden="true" class={[keyCap, 'pointer-coarse:hidden']}>Esc</kbd>
+						<IconX class="hidden size-4 pointer-coarse:block" aria-hidden="true" />
 					</button>
 				{/if}
 			</div>
@@ -527,24 +543,30 @@
 				{typed ? m.cmdPaletteResults({ count: items.length }) : ''}
 			</p>
 			<div
-				class="cp-list"
+				class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[0.4rem] pt-0 pb-[0.4rem] [scroll-padding-block:2.25rem_0.5rem]"
 				id="cp-list"
 				role="listbox"
 				aria-label={m.cmdPalette()}
 				bind:this={listEl}
 			>
 				{#if nothing}
-					<div class="cp-empty">
-						<p class="font-bold text-[var(--strong)]">{m.cmdPaletteEmpty({ query: q.trim() })}</p>
+					<div class="px-4 pt-7 pb-4 text-center text-[0.9rem] text-muted">
+						<p class="font-bold text-strong">{m.cmdPaletteEmpty({ query: q.trim() })}</p>
 						<p>{m.cmdPaletteEmptyHint()}</p>
 					</div>
 				{/if}
 				{#each groups as group (group.id)}
-					<div role="group" aria-labelledby="cp-group-{group.id}" class="cp-group">
-						<div class="cp-group-head">
+					<div role="group" aria-labelledby="cp-group-{group.id}">
+						<div
+							class="sticky top-0 z-[1] flex items-center justify-between bg-card px-[0.75rem] pt-[0.7rem] pb-[0.3rem] text-[0.7rem] font-extrabold tracking-[0.08em] text-muted uppercase"
+						>
 							<span id="cp-group-{group.id}">{titles[group.id]()}</span>
 							{#if group.id === 'recent'}
-								<button type="button" class="cp-group-clear" onclick={() => trail.clear()}>
+								<button
+									type="button"
+									class="rounded-[0.4rem] px-[0.4rem] py-[0.15rem] font-bold tracking-normal normal-case text-accent hover:bg-accent-soft"
+									onclick={() => trail.clear()}
+								>
 									{m.cmdClearRecent()}
 								</button>
 							{/if}
@@ -561,7 +583,7 @@
 								type={item.href ? undefined : 'button'}
 								href={item.href}
 								aria-selected={isActive}
-								class="cp-item"
+								class="flex min-h-[3.25rem] w-full cursor-pointer items-center gap-3 rounded-[0.8rem] px-3 py-[0.4rem] text-left aria-selected:bg-accent-soft"
 								onpointermove={() => (active = index)}
 								onclick={(event: MouseEvent) => {
 									if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
@@ -569,9 +591,18 @@
 									go(item);
 								}}
 							>
-								<span class="cp-icon">
+								<span
+									class="grid size-[2.1rem] shrink-0 place-items-center overflow-hidden rounded-[0.6rem] bg-page-2 text-accent"
+								>
 									{#if item.image}
-										<img src={item.image} alt="" width="32" height="32" loading="lazy" />
+										<img
+											src={item.image}
+											alt=""
+											width="32"
+											height="32"
+											loading="lazy"
+											class="size-full object-cover"
+										/>
 									{:else if item.docIcon}
 										<DocIcon name={item.docIcon} class="size-4" />
 									{:else if item.icon}
@@ -579,299 +610,71 @@
 										<Icon class="size-4" aria-hidden="true" />
 									{/if}
 								</span>
-								<span class="cp-body">
-									<span class="cp-title">
+								<span class="min-w-0 flex-1">
+									<span class="block truncate text-[0.92rem] font-bold text-strong">
 										{#each highlightWords(item.title, item.id === 'channel-search' ? '' : q) as part, i (i)}{#if part.hit}<mark
+													class="rounded-[0.2em] bg-[color-mix(in_srgb,var(--accent)_24%,transparent)] text-inherit"
 													>{part.text}</mark
 												>{:else}{part.text}{/if}{/each}
 										{#if item.locked && !viewer.signedIn}
-											<IconLock class="cp-lock" role="img" aria-label={m.uiNeedsLogin()} />
+											<IconLock
+												class="ml-[0.2rem] inline size-3 text-muted"
+												role="img"
+												aria-label={m.uiNeedsLogin()}
+											/>
 										{/if}
 									</span>
-									{#if item.text}<span class="cp-text">{item.text}</span>{/if}
+									{#if item.text}<span class="block truncate text-[0.78rem] text-muted"
+											>{item.text}</span
+										>{/if}
 								</span>
 								{#if item.href && !item.href.startsWith('/')}
-									<IconArrowUpRight class="cp-go" aria-hidden="true" />
+									<IconArrowUpRight
+										class={['size-4 shrink-0 text-accent', isActive ? 'opacity-100' : 'opacity-0']}
+										aria-hidden="true"
+									/>
 								{:else}
-									<IconCornerDownLeft class="cp-go" aria-hidden="true" />
+									<IconCornerDownLeft
+										class={['size-4 shrink-0 text-accent', isActive ? 'opacity-100' : 'opacity-0']}
+										aria-hidden="true"
+									/>
 								{/if}
 							</svelte:element>
 						{/each}
 					</div>
 				{/each}
 			</div>
-			<div class="cp-foot" aria-hidden="true">
-				<span><kbd>↑</kbd><kbd>↓</kbd> {m.cmdPaletteNav()}</span>
-				<span><kbd>↵</kbd> {m.cmdPaletteOpen()}</span>
-				<span><kbd>Ctrl</kbd><kbd>↵</kbd> {m.cmdNewTab()}</span>
-				<span class="ml-auto"><kbd>?</kbd> {m.toolsShortcuts()}</span>
+			<div
+				class="hidden items-center gap-4 border-t border-line bg-page-2 px-4 py-[0.55rem] text-[0.72rem] text-muted [@media(min-width:40rem)_and_(pointer:fine)]:flex"
+				aria-hidden="true"
+			>
+				<span class="inline-flex items-center gap-1"
+					><kbd class={keyCap}>↑</kbd><kbd class={keyCap}>↓</kbd> {m.cmdPaletteNav()}</span
+				>
+				<span class="inline-flex items-center gap-1"
+					><kbd class={keyCap}>↵</kbd> {m.cmdPaletteOpen()}</span
+				>
+				<span class="inline-flex items-center gap-1"
+					><kbd class={keyCap}>Ctrl</kbd><kbd class={keyCap}>↵</kbd> {m.cmdNewTab()}</span
+				>
+				<span class="ml-auto inline-flex items-center gap-1"
+					><kbd class={keyCap}>?</kbd> {m.toolsShortcuts()}</span
+				>
 			</div>
 		</div>
 	</dialog>
 {/key}
 
 <style>
-	.cp {
-		width: min(42rem, calc(100vw - 1.5rem));
-		max-width: none;
-		max-height: none;
-		margin: min(10vh, 5rem) auto auto;
-		overflow: visible;
-		overscroll-behavior: contain;
-		border: 0;
-		background: transparent;
-		padding: 0;
-		color: var(--ink);
-	}
-	.cp::backdrop {
-		overflow: hidden;
-		overscroll-behavior: contain;
-		background: rgb(4 10 20 / 0.5);
-		backdrop-filter: blur(6px);
-	}
-	.cp-box {
-		display: flex;
-		max-height: min(38rem, 78dvh);
-		flex-direction: column;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		box-shadow: 0 24px 80px rgb(0 0 0 / 0.35);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.cp[open] .cp-box {
-			animation: cp-in 200ms cubic-bezier(0.2, 1, 0.3, 1) both;
-		}
-		.cp[open]::backdrop {
-			animation: cp-fade 160ms ease-out both;
-		}
-		.cp-spin {
-			animation: cp-spin 700ms linear infinite;
-		}
-	}
-	@keyframes cp-in {
+	@keyframes -global-cp-in {
 		from {
 			opacity: 0;
 			transform: translateY(-10px) scale(0.98);
 		}
 	}
-	@keyframes cp-fade {
+	@keyframes -global-cp-fade {
 		from {
 			opacity: 0;
-		}
-	}
-	@keyframes cp-spin {
-		to {
-			transform: rotate(1turn);
-		}
-	}
-	.cp-input-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		border-bottom: 1px solid var(--line);
-		padding: 0.5rem 0.6rem 0.5rem 1rem;
-	}
-	.cp-input {
-		flex: 1;
-		min-width: 0;
-		min-height: 2.75rem;
-		background: transparent;
-		color: var(--strong);
-		/* 16px keeps phones from zooming into the field. */
-		font-size: 1rem;
-		outline: none;
-	}
-	.cp-input::placeholder {
-		color: var(--muted);
-	}
-	.cp-spin {
-		width: 1rem;
-		height: 1rem;
-		flex-shrink: 0;
-		border: 2px solid var(--line);
-		border-top-color: var(--accent);
-		border-radius: 999px;
-	}
-	.cp-clear,
-	.cp-esc {
-		display: grid;
-		place-items: center;
-		min-width: 2.75rem;
-		height: 2.75rem;
-		flex-shrink: 0;
-		border-radius: 0.7rem;
-		color: var(--muted);
-	}
-	.cp-clear:hover,
-	.cp-esc:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	.cp-esc :global(.cp-esc-icon) {
-		display: none;
-	}
-	@media (pointer: coarse) {
-		.cp-esc kbd {
-			display: none;
-		}
-		.cp-esc :global(.cp-esc-icon) {
-			display: block;
-		}
-	}
-	kbd {
-		border: 1px solid var(--line);
-		border-bottom-width: 2px;
-		border-radius: 0.35rem;
-		background: var(--card);
-		padding: 0.05rem 0.35rem;
-		font-family: inherit;
-		font-size: 0.68rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.cp-list {
-		flex: 1;
-		min-height: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scroll-padding-block: 2.25rem 0.5rem;
-		padding: 0 0.4rem 0.4rem;
-	}
-	.cp-empty {
-		padding: 1.75rem 1rem 1rem;
-		text-align: center;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.cp-group-head {
-		position: sticky;
-		top: 0;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		background: var(--card);
-		padding: 0.7rem 0.75rem 0.3rem;
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.cp-group-clear {
-		border-radius: 0.4rem;
-		padding: 0.15rem 0.4rem;
-		font-weight: 700;
-		letter-spacing: 0;
-		text-transform: none;
-		color: var(--accent);
-	}
-	.cp-group-clear:hover {
-		background: var(--accent-soft);
-	}
-	.cp-item {
-		display: flex;
-		width: 100%;
-		min-height: 3.25rem;
-		align-items: center;
-		gap: 0.75rem;
-		border-radius: 0.8rem;
-		padding: 0.4rem 0.75rem;
-		text-align: left;
-		cursor: pointer;
-	}
-	.cp-item[aria-selected='true'] {
-		background: var(--accent-soft);
-	}
-	.cp-icon {
-		display: grid;
-		place-items: center;
-		width: 2.1rem;
-		height: 2.1rem;
-		flex-shrink: 0;
-		overflow: hidden;
-		border-radius: 0.6rem;
-		background: var(--bg-2);
-		color: var(--accent);
-	}
-	.cp-icon img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.cp-body {
-		min-width: 0;
-		flex: 1;
-	}
-	.cp-title {
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.92rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.cp-title mark {
-		border-radius: 0.2em;
-		background: color-mix(in srgb, var(--accent) 24%, transparent);
-		color: inherit;
-	}
-	.cp-title :global(.cp-lock) {
-		display: inline;
-		width: 0.75rem;
-		height: 0.75rem;
-		margin-left: 0.2rem;
-		color: var(--muted);
-	}
-	.cp-text {
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	.cp-item :global(.cp-go) {
-		width: 1rem;
-		height: 1rem;
-		flex-shrink: 0;
-		color: var(--accent);
-		opacity: 0;
-	}
-	.cp-item[aria-selected='true'] :global(.cp-go) {
-		opacity: 1;
-	}
-	.cp-foot {
-		display: none;
-		align-items: center;
-		gap: 1rem;
-		border-top: 1px solid var(--line);
-		background: var(--bg-2);
-		padding: 0.55rem 1rem;
-		font-size: 0.72rem;
-		color: var(--muted);
-	}
-	.cp-foot span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-	}
-	@media (min-width: 40rem) and (pointer: fine) {
-		.cp-foot {
-			display: flex;
-		}
-	}
-	@media (max-width: 40rem) {
-		/* Phones: the whole width, close to the top, so the keyboard covers nothing. */
-		.cp {
-			width: calc(100vw - 1rem);
-			margin-top: 0.5rem;
-		}
-		.cp-box {
-			max-height: 70dvh;
 		}
 	}
 </style>

@@ -43,16 +43,19 @@
 	}
 </script>
 
-<p class="title">{m.nmFieldAvatar()}</p>
+<p class="mb-[0.35rem] text-sm font-semibold text-ink">{m.nmFieldAvatar()}</p>
 {#if isPrivate}
-	<div class="row">
+	<div class="flex flex-wrap items-center gap-[0.6rem]">
 		<ChannelAvatar {name} avatarUrl={picked ?? (stored ? storedUrl : null)} size="lg" />
-		<label class="mn-pill">
+		<label
+			class="btn h-auto min-h-11 flex-none relative cursor-pointer rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+		>
 			<IconImage class="size-4" aria-hidden="true" />{m.nmAvatarPick()}
 			<input
 				bind:this={input}
 				type="file"
 				name="avatarFile"
+				class="absolute inset-0 cursor-[inherit] opacity-0 file:cursor-[inherit]"
 				accept="image/*"
 				aria-describedby="nm-picture-about"
 				onchange={(event) => pick(event.currentTarget.files?.[0])}
@@ -61,7 +64,7 @@
 		{#if picked || stored}
 			<button
 				type="button"
-				class="mn-pill"
+				class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 				onclick={() => {
 					if (picked) clear();
 					else stored = '';
@@ -74,56 +77,16 @@
 	<input type="hidden" name="avatar" value={stored} />
 	<p
 		id="nm-picture-about"
-		class={['about', problem && 'wrong']}
+		class={[
+			'mt-[0.4rem] text-[0.8rem] leading-[1.4]',
+			problem
+				? 'font-semibold text-[color-mix(in_srgb,var(--color-error)_72%,var(--ink))]'
+				: 'text-muted'
+		]}
 		role={problem ? 'alert' : undefined}
 	>
 		{problem || m.nmAvatarHint()}
 	</p>
 {:else}
-	<p class="about">{m.nmAvatarPublic()}</p>
+	<p class="text-[0.8rem] leading-[1.4] text-muted">{m.nmAvatarPublic()}</p>
 {/if}
-
-<style>
-	.title {
-		margin-bottom: 0.35rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	label {
-		position: relative;
-		cursor: pointer;
-	}
-	label:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	input[type='file'] {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
-		cursor: inherit;
-	}
-	input[type='file']::file-selector-button {
-		cursor: inherit;
-	}
-	.about {
-		margin-top: 0.4rem;
-		font-size: 0.8rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.title + .about {
-		margin-top: 0;
-	}
-	.wrong {
-		font-weight: 600;
-		color: color-mix(in srgb, var(--color-error) 72%, var(--ink));
-	}
-</style>

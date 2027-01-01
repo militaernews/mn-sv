@@ -60,17 +60,24 @@ switch cleanly. Never hardcode a single theme's colour in a component.
 
 - Every page uses the shared shell: `SiteHeader` and `SiteFooter` come from the root layout
   (the footer never lives inside `<main>`), the desktop rail (`SiteRail`) appears at 64rem and up,
-  and the phone/tablet menu handles everything below that. Breakpoints are 40rem and 64rem.
+  and the phone/tablet menu handles everything below that. Breakpoints are 40rem and 64rem. The
+  app sections Litfass, Viz, OSINT2, Geo, Charts and Newsmix end without the site footer.
 - Page content goes through `PageShell` (`default` 72rem, `wide` 80rem, `reading` 48rem) and
   `PageHeader` (eyebrow, title, lead, back link, actions) so width, gutters and vertical rhythm
   stay the same everywhere. Use the tokens in `app.css` (`--page-max`, `--page-wide`,
   `--page-reading`, `--page-gutter`, `--page-top`, `--page-bottom`, `--site-header`,
   `--rail-width`, `--sticky-gap`, `--sticky-top`) instead of new per-page values.
-- Empty and no-result states use `EmptyState`; shared controls use `.mn-button` (`is-main`,
-  `is-lg`, `is-small`, `is-telegram`), `.mn-pill`, `.mn-card`, `.mn-panel`, `.mn-tag`,
-  `.mn-mark`, `.mn-skeleton`, `.mn-sticky-aside`, `.mn-section-head` and `.mn-back`. Status and
-  warning banners use `Notice.svelte`, dialogs use `Dialog.svelte`, and recent search/tool chips
-  use `RecentChips.svelte`.
+- Style in the markup with Tailwind utility classes and daisyUI components (`btn`, `card`,
+  `badge`, `alert`, `input`, `select`, `tabs`, `modal`, `kbd`, `loading`, `link`, ...). Runtime
+  theme colours are available as Tailwind classes via the inline `@theme`: `text-ink`,
+  `text-muted`, `text-strong`, `text-accent`, `text-accent-ink`, `bg-page`, `bg-page-2`,
+  `bg-card`, `bg-accent`, `bg-accent-soft`, `bg-glass`, `border-line`, `border-accent`,
+  `rounded-card` and `max-w-page/wide/reading`. Prefer daisyUI components over custom controls.
+- Do not add new custom CSS classes or component `<style>` blocks. `app.css` only holds theme
+  tokens, fonts, base HTML/body rules, markdown document typography, keyframes and irreducible
+  global hooks such as view transitions and `backdrop`. Shared components (`Notice`, `Dialog`,
+  `EmptyState`, `RecentChips`, `PageShell`, `PageHeader`, `SiteFooter`, ...) provide the common
+  markup; status banners use `Notice.svelte`, dialogs use `Dialog.svelte`.
 - Desktop: sidebar or step rail + main panel; no full-width walls of controls.
 - Mobile: single column, fixed bottom navigation where there are 3–5 main views.
 - Every data view has explicit empty, loading and error states.

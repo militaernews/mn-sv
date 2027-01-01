@@ -224,13 +224,27 @@
 {#snippet outline(code: string, kind: string)}
 	{const land = $derived(LANDS.get(code))}
 	{#if land?.path}
-		<path d={land.path} class={['edge', kind]} />
+		<path
+			d={land.path}
+			class={[
+				'pointer-events-none fill-none stroke-strong [stroke-linejoin:round] [vector-effect:non-scaling-stroke]',
+				kind === 'picked' ? '[stroke-width:2.4px]' : '[stroke-width:1.4px]'
+			]}
+		/>
 	{:else if land}
-		<path d="M{land.centre[0]} {land.centre[1]}h.01" class={['spot', kind]} />
+		<path
+			d="M{land.centre[0]} {land.centre[1]}h.01"
+			class="pointer-events-none fill-none stroke-strong [stroke-linecap:round] [stroke-width:10px] [vector-effect:non-scaling-stroke]"
+		/>
 	{/if}
 {/snippet}
 
-<div class="world" bind:clientWidth={width} bind:clientHeight={height}>
+<div
+	class="relative h-full w-full overflow-clip"
+	bind:clientWidth={width}
+	bind:clientHeight={height}
+	data-pinch-zoom
+>
 	<!-- The list beside the map offers the same with a keyboard. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 	<svg
@@ -238,7 +252,10 @@
 		viewBox="{box.current.x} {box.current.y} {box.current.w} {box.current.h}"
 		role="img"
 		aria-label={label}
-		class={{ dragged }}
+		class={[
+			'absolute inset-0 h-full w-full select-none [-webkit-tap-highlight-color:transparent] [touch-action:pan-x_pan-y] [&_path]:[vector-effect:non-scaling-stroke]',
+			dragged ? 'cursor-grabbing' : 'cursor-pointer'
+		]}
 		onpointerdown={down}
 		onpointermove={move}
 		onpointerup={() => (drag = null)}
@@ -247,15 +264,18 @@
 		onclick={click}
 		{@attach gestures}
 	>
-		<path d={SEA} class="sea" />
-		<path d={GRID} class="grid-lines" />
+		<path d={SEA} class="fill-[color-mix(in_oklab,var(--accent)_5%,var(--card))]" />
+		<path d={GRID} class="fill-none stroke-line [stroke-width:0.6px] opacity-70" />
 		{#each lands as { code, path, centre } (code)}
 			{const faint = $derived(lit !== null && classed.get(code) !== lit)}
 			{#if path}
 				<path
 					d={path}
 					data-code={code}
-					class={['land', faint && 'faint']}
+					class={[
+						'stroke-card [stroke-linejoin:round] [stroke-width:0.7px] [transition:fill_260ms_ease,opacity_180ms_ease] motion-safe:animate-[wm-appear_420ms_ease-out_backwards] motion-safe:[animation-delay:calc(var(--from)*380ms)] motion-reduce:transition-none',
+						faint && 'opacity-[0.22]'
+					]}
 					style:fill={fill(code)}
 					style:--from={(centre[0] / WIDTH).toFixed(2)}
 				/>
@@ -263,22 +283,31 @@
 				<path
 					d="M{centre[0]} {centre[1]}h.01"
 					data-code={code}
-					class={['dot', faint && 'faint']}
+					class={[
+						'fill-none [stroke-linecap:round] [stroke-width:6px] [transition:stroke_260ms_ease,opacity_180ms_ease] motion-reduce:transition-none',
+						faint && 'opacity-[0.22]'
+					]}
 					style:stroke={fill(code)}
 				/>
 			{/if}
 		{/each}
 		{#each fresh as code (code)}
 			{const spot = $derived(LANDS.get(code)?.centre)}
-			{#if spot}<path d="M{spot[0]} {spot[1]}h.01" class="pulse" />{/if}
+			{#if spot}<path
+					d="M{spot[0]} {spot[1]}h.01"
+					class="pointer-events-none fill-none stroke-strong [stroke-linecap:round] [stroke-width:6px] motion-safe:animate-[wm-pulse_1.8s_ease-out_infinite]"
+				/>{/if}
 		{/each}
 		{#if picked}{@render outline(picked, 'picked')}{/if}
 		{#if over && over !== picked}{@render outline(over, 'over')}{/if}
 	</svg>
 
-	<div class="zoom">
+	<div
+		class="absolute top-[0.6rem] right-[0.6rem] grid gap-[0.3rem] [@media(pointer:coarse)]:gap-[0.4rem]"
+	>
 		<button
 			type="button"
+			class="relative grid size-9 place-items-center rounded-[0.7rem] border border-line bg-card text-strong transition-[border-color,color,opacity] duration-150 ease-[ease] after:absolute after:inset-x-[-0.3rem] after:inset-y-[-0.15rem] after:content-[''] enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-45 motion-reduce:transition-none [@media(pointer:coarse)]:size-11"
 			aria-label={m.geoZoomIn()}
 			title={m.geoZoomIn()}
 			onclick={() => zoom(1.8)}
@@ -287,6 +316,7 @@
 		</button>
 		<button
 			type="button"
+			class="relative grid size-9 place-items-center rounded-[0.7rem] border border-line bg-card text-strong transition-[border-color,color,opacity] duration-150 ease-[ease] after:absolute after:inset-x-[-0.3rem] after:inset-y-[-0.15rem] after:content-[''] enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-45 motion-reduce:transition-none [@media(pointer:coarse)]:size-11"
 			aria-label={m.geoZoomOut()}
 			title={m.geoZoomOut()}
 			disabled={whole}
@@ -297,6 +327,7 @@
 		{#if !whole}
 			<button
 				type="button"
+				class="relative grid size-9 place-items-center rounded-[0.7rem] border border-line bg-card text-strong transition-[border-color,color,opacity] duration-150 ease-[ease] after:absolute after:inset-x-[-0.3rem] after:inset-y-[-0.15rem] after:content-[''] enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-45 motion-reduce:transition-none [@media(pointer:coarse)]:size-11"
 				aria-label={m.intelViewWorld()}
 				title={m.intelViewWorld()}
 				onclick={() => (view = 'world')}
@@ -310,174 +341,31 @@
 	{#if tip}
 		{const value = $derived(values.get(tip.code))}
 		<p
-			class={['tip', tip.y < 70 && 'below']}
+			class={[
+				'pointer-events-none absolute z-[2] grid max-w-44 rounded-[0.7rem] border border-line bg-card px-[0.7rem] py-[0.4rem] text-[0.8rem] leading-[1.3] text-ink shadow-[0_6px_20px_rgb(0_0_0_/_0.18)]',
+				tip.y < 70
+					? '[transform:translate(-50%,1.4rem)]'
+					: '[transform:translate(-50%,calc(-100%_-_0.9rem))]'
+			]}
 			style:left="{Math.min(Math.max(tip.x, 84), width - 84)}px"
 			style:top="{tip.y}px"
 			aria-hidden="true"
 		>
 			<span>{regionFlag(tip.code)} {name(tip.code)}</span>
-			<strong>{value === undefined ? m.intelNoFigure() : write(value)}</strong>
+			<strong class="text-[0.95rem] tabular-nums text-strong"
+				>{value === undefined ? m.intelNoFigure() : write(value)}</strong
+			>
 		</p>
 	{/if}
 </div>
 
 <style>
-	.world {
-		position: relative;
-		width: 100%;
-		height: 100%;
-		overflow: clip;
-	}
-	svg {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		cursor: pointer;
-		/* One finger belongs to the page, two to the map. */
-		touch-action: pan-x pan-y;
-		user-select: none;
-		-webkit-tap-highlight-color: transparent;
-	}
-	svg.dragged {
-		cursor: grabbing;
-	}
-	path {
-		vector-effect: non-scaling-stroke;
-	}
-	.sea {
-		fill: color-mix(in oklab, var(--accent) 5%, var(--card));
-	}
-	.grid-lines {
-		fill: none;
-		stroke: var(--line);
-		stroke-width: 0.6px;
-		opacity: 0.7;
-	}
-	.land {
-		stroke: var(--card);
-		stroke-width: 0.7px;
-		stroke-linejoin: round;
-		transition:
-			fill 260ms ease,
-			opacity 180ms ease;
-	}
-	.dot,
-	.spot,
-	.pulse {
-		fill: none;
-		stroke-linecap: round;
-		stroke-width: 6px;
-	}
-	.dot {
-		transition:
-			stroke 260ms ease,
-			opacity 180ms ease;
-	}
-	.faint {
-		opacity: 0.22;
-	}
-	.edge {
-		fill: none;
-		pointer-events: none;
-		stroke: var(--strong);
-		stroke-linejoin: round;
-		stroke-width: 1.4px;
-	}
-	.edge.picked {
-		stroke-width: 2.4px;
-	}
-	.spot {
-		pointer-events: none;
-		stroke: var(--strong);
-		stroke-width: 10px;
-	}
-	.pulse {
-		pointer-events: none;
-		stroke: var(--strong);
-	}
-	.zoom {
-		position: absolute;
-		top: 0.6rem;
-		right: 0.6rem;
-		display: grid;
-		gap: 0.3rem;
-	}
-	.zoom button {
-		position: relative;
-		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
-		place-items: center;
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--card);
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			opacity 150ms ease;
-	}
-	.zoom button::after {
-		content: '';
-		position: absolute;
-		inset: -0.15rem -0.3rem;
-	}
-	.zoom button:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.zoom button:disabled {
-		opacity: 0.45;
-	}
-	@media (pointer: coarse) {
-		.zoom {
-			gap: 0.4rem;
-		}
-		.zoom button {
-			width: 2.75rem;
-			height: 2.75rem;
-		}
-	}
-	.tip {
-		position: absolute;
-		z-index: 2;
-		display: grid;
-		max-width: 11rem;
-		transform: translate(-50%, calc(-100% - 0.9rem));
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--card);
-		box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
-		padding: 0.4rem 0.7rem;
-		font-size: 0.8rem;
-		line-height: 1.3;
-		pointer-events: none;
-		color: var(--ink);
-	}
-	.tip strong {
-		font-size: 0.95rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.tip.below {
-		transform: translate(-50%, 1.4rem);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.land {
-			animation: appear 420ms ease-out backwards;
-			animation-delay: calc(var(--from) * 380ms);
-		}
-		.pulse {
-			animation: pulse 1.8s ease-out infinite;
-		}
-	}
-	@keyframes appear {
+	@keyframes -global-wm-appear {
 		from {
 			opacity: 0;
 		}
 	}
-	@keyframes pulse {
+	@keyframes -global-wm-pulse {
 		from {
 			opacity: 0.9;
 			stroke-width: 4px;
@@ -485,13 +373,6 @@
 		to {
 			opacity: 0;
 			stroke-width: 34px;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.land,
-		.dot,
-		.zoom button {
-			transition: none;
 		}
 	}
 </style>

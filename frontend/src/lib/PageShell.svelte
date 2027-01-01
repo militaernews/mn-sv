@@ -17,13 +17,18 @@
 		labelledby?: string;
 		children: Snippet;
 	} = $props();
+
+	const frame = $derived.by(() => {
+		const max =
+			width === 'wide' ? 'max-w-wide' : width === 'reading' ? 'max-w-reading' : 'max-w-page';
+		const pad =
+			width === 'flush'
+				? 'p-0'
+				: 'px-[var(--page-gutter)] pt-[var(--page-top)] pb-[var(--page-bottom)]';
+		return ['mx-auto w-full min-w-0', max, pad];
+	});
 </script>
 
-<main
-	class={['page-shell', width !== 'default' && `page-shell--${width}`, extra]}
-	{id}
-	{style}
-	aria-labelledby={labelledby}
->
+<main class={[...frame, extra]} {id} {style} aria-labelledby={labelledby}>
 	{@render children()}
 </main>

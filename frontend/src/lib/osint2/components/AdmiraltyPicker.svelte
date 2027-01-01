@@ -31,25 +31,31 @@
 	}
 </script>
 
-<div class="admiralty">
-	<div class="head">
-		<h3>{m.osintAdmiralty()}</h3>
+<div class="admiralty grid grid-cols-[minmax(0,1fr)] gap-[0.65rem] rounded-[0.8rem] bg-page-2 p-3">
+	<div class="head flex items-center justify-between gap-2">
+		<h3 class="m-0 text-[0.85rem] font-extrabold text-strong">{m.osintAdmiralty()}</h3>
 		{#if value}
-			<span class="code" style:--tone={admiraltyColor(value)}>{admiraltyCode(value)}</span>
+			<span
+				class="code rounded-full bg-[var(--tone)] px-[0.6rem] py-[0.1rem] text-[0.8rem] font-extrabold text-[#04152b]"
+				style:--tone={admiraltyColor(value)}>{admiraltyCode(value)}</span
+			>
 		{:else}
-			<span class="none">{m.osintAdmiraltyUnrated()}</span>
+			<span class="none text-[0.8rem] text-muted">{m.osintAdmiraltyUnrated()}</span>
 		{/if}
 	</div>
 
-	<fieldset>
-		<legend>
-			{m.osintAdmiraltySource()}{#if source}: <b>{admiraltySourceLabel(source)}</b>{/if}
+	<fieldset class="m-0 min-w-0 border-0 p-0">
+		<legend class="mb-[0.3rem] p-0 text-[0.8rem] text-muted">
+			{m.osintAdmiraltySource()}{#if source}: <b class="text-strong"
+					>{admiraltySourceLabel(source)}</b
+				>{/if}
 		</legend>
-		<div class="scale">
+		<div class="scale grid grid-cols-6 gap-1">
 			{#each ADMIRALTY_SOURCES as letter (letter)}
-				<label title={admiraltySourceLabel(letter)}>
+				<label class="group relative grid" title={admiraltySourceLabel(letter)}>
 					<input
 						type="radio"
+						class="peer absolute inset-0 cursor-pointer opacity-0"
 						name="{uid}-source"
 						value={letter}
 						checked={source === letter}
@@ -59,22 +65,26 @@
 							settle();
 						}}
 					/>
-					<span>{letter}</span>
+					<span
+						class="pointer-events-none grid min-h-9 place-items-center rounded-[0.55rem] border border-line bg-card text-[0.9rem] font-extrabold text-ink transition-[background-color,border-color] duration-150 group-hover:border-accent peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [@media(pointer:coarse)]:min-h-11"
+						>{letter}</span
+					>
 				</label>
 			{/each}
 		</div>
 	</fieldset>
-	<fieldset>
-		<legend>
-			{m.osintAdmiraltyCredibility()}{#if credibility}: <b
+	<fieldset class="m-0 min-w-0 border-0 p-0">
+		<legend class="mb-[0.3rem] p-0 text-[0.8rem] text-muted">
+			{m.osintAdmiraltyCredibility()}{#if credibility}: <b class="text-strong"
 					>{admiraltyCredibilityLabel(credibility)}</b
 				>{/if}
 		</legend>
-		<div class="scale">
+		<div class="scale grid grid-cols-6 gap-1">
 			{#each ADMIRALTY_CREDIBILITY as level (level)}
-				<label title={admiraltyCredibilityLabel(level)}>
+				<label class="group relative grid" title={admiraltyCredibilityLabel(level)}>
 					<input
 						type="radio"
+						class="peer absolute inset-0 cursor-pointer opacity-0"
 						name="{uid}-credibility"
 						value={level}
 						checked={credibility === level}
@@ -84,127 +94,25 @@
 							settle();
 						}}
 					/>
-					<span>{level}</span>
+					<span
+						class="pointer-events-none grid min-h-9 place-items-center rounded-[0.55rem] border border-line bg-card text-[0.9rem] font-extrabold text-ink transition-[background-color,border-color] duration-150 group-hover:border-accent peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [@media(pointer:coarse)]:min-h-11"
+						>{level}</span
+					>
 				</label>
 			{/each}
 		</div>
 	</fieldset>
 
-	<p>
+	<p class="m-0 text-[0.8rem] leading-[1.45] text-muted">
 		{#if source && !credibility}{m.osintAdmiraltyNeedCredibility()}
 		{:else if credibility && !source}{m.osintAdmiraltyNeedSource()}
 		{:else}{m.osintAdmiraltyHint()}{/if}
 	</p>
 	{#if source || credibility}
-		<button type="button" onclick={clear}>{m.osintAdmiraltyClear()}</button>
+		<button
+			type="button"
+			class="min-h-[2.1rem] justify-self-start text-[0.8rem] font-bold text-accent"
+			onclick={clear}>{m.osintAdmiraltyClear()}</button
+		>
 	{/if}
 </div>
-
-<style>
-	.admiralty {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.65rem;
-		border-radius: 0.8rem;
-		background: var(--bg-2);
-		padding: 0.75rem;
-	}
-	.head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-	h3 {
-		margin: 0;
-		color: var(--strong);
-		font-size: 0.85rem;
-		font-weight: 800;
-	}
-	.code {
-		border-radius: 999px;
-		background: var(--tone);
-		padding: 0.1rem 0.6rem;
-		color: #04152b;
-		font-size: 0.8rem;
-		font-weight: 800;
-	}
-	.none,
-	p {
-		color: var(--muted);
-		font-size: 0.8rem;
-	}
-	p {
-		margin: 0;
-		line-height: 1.45;
-	}
-	fieldset {
-		min-width: 0;
-		margin: 0;
-		border: 0;
-		padding: 0;
-	}
-	legend {
-		margin-bottom: 0.3rem;
-		padding: 0;
-		color: var(--muted);
-		font-size: 0.8rem;
-	}
-	legend b {
-		color: var(--strong);
-	}
-	.scale {
-		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: 0.25rem;
-	}
-	label {
-		position: relative;
-		display: grid;
-	}
-	input {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-	label span {
-		display: grid;
-		place-items: center;
-		min-height: 2.25rem;
-		border: 1px solid var(--line);
-		border-radius: 0.55rem;
-		background: var(--card);
-		color: var(--ink);
-		font-size: 0.9rem;
-		font-weight: 800;
-		pointer-events: none;
-		transition:
-			background-color 150ms,
-			border-color 150ms;
-	}
-	label:hover span {
-		border-color: var(--accent);
-	}
-	input:checked + span {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	input:focus-visible + span {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	button {
-		justify-self: start;
-		min-height: 2.1rem;
-		color: var(--accent);
-		font-size: 0.8rem;
-		font-weight: 700;
-	}
-	@media (pointer: coarse) {
-		label span {
-			min-height: 2.75rem;
-		}
-	}
-</style>

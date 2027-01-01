@@ -37,6 +37,7 @@
 		mixed: m.intelMixed,
 		thin: m.intelThin
 	} as const;
+	const BOX = 'rounded-2xl border border-line bg-card px-[1.1rem] py-4 text-ink';
 
 	const locale = $derived(localeState.value);
 	const region = $derived(data.region);
@@ -106,10 +107,14 @@
 			title="{regionFlag(region) ?? ''} {name}"
 			back={{ href: '/intel?country={region}', label: m.intelBackToMap() }}
 		>
-			<div class="actions mt-4">
+			<div class="mt-4 flex flex-wrap gap-2">
 				<FollowButton code={region} {name} at={row?.headlines[0]?.at} />
 				{#if row}
-					<button type="button" class="mn-button min-h-11 rounded-full" onclick={copyBrief}>
+					<button
+						type="button"
+						class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-11 rounded-full"
+						onclick={copyBrief}
+					>
 						<IconCopy class="size-4" aria-hidden="true" />
 						{m.intelBriefCopy()}
 					</button>
@@ -117,14 +122,22 @@
 			</div>
 		</PageHeader>
 
-		<div class="top">
+		<div
+			class="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-3 min-[60rem]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
+		>
 			{#if data.place}
-				<section class="box flush" aria-label={m.intelAround()}>
+				<section
+					class="overflow-clip rounded-2xl border border-line bg-card p-0 text-ink"
+					aria-label={m.intelAround()}
+				>
 					<Locator place={data.place} code={region} />
-					<ul class="nearby">
+					<ul class="flex flex-wrap gap-x-1 gap-y-0 border-t border-line px-2 py-[0.35rem]">
 						{#each data.nearby as other (other)}
 							<li>
-								<a href="/intel/{other}">
+								<a
+									class="inline-flex min-h-10 items-center gap-[0.4rem] rounded-[0.6rem] px-[0.6rem] text-[0.85rem] font-semibold text-strong hover:bg-page-2 hover:text-accent"
+									href="/intel/{other}"
+								>
 									<span aria-hidden="true">{regionFlag(other) ?? ''}</span>
 									{regionName(other, locale)}
 								</a>
@@ -134,13 +147,13 @@
 				</section>
 			{/if}
 
-			<div class="column">
+			<div class="grid grid-cols-[minmax(0,1fr)] gap-3">
 				{#if row && summary}
-					<section class="box" aria-labelledby="country-coverage">
-						<h2 id="country-coverage" class="i-h3">
+					<section class={BOX} aria-labelledby="country-coverage">
+						<h2 id="country-coverage" class="text-base font-extrabold text-strong">
 							{m.intelStability()}: {LEVEL[level(summary.score)]()}
 						</h2>
-						<p class="text-sm leading-relaxed">
+						<p class="mt-[0.35rem] text-sm leading-relaxed">
 							{m.intelBriefText({
 								sources: full(row.sources, locale),
 								active: full(row.active, locale),
@@ -148,37 +161,58 @@
 							})}
 						</p>
 						{#if row.posts}
-							<ol class="weeks" aria-label={m.intelPerWeek()}>
+							<ol
+								class="mt-3 grid h-24 auto-cols-[1fr] grid-flow-col items-end gap-2 border-b border-line"
+								aria-label={m.intelPerWeek()}
+							>
 								{#each row.weeks as week, index (index)}
-									<li>
-										<span class="count">{full(week, locale)}</span>
-										<span class="column-bar" style:height="{Math.max(3, (week / most) * 72)}px"
+									<li class="grid justify-items-center gap-[0.2rem]">
+										<span class="text-[0.8rem] font-bold tabular-nums text-strong"
+											>{full(week, locale)}</span
+										>
+										<span
+											class={[
+												'w-full rounded-t-[4px]',
+												index === row.weeks.length - 1
+													? 'bg-accent'
+													: 'bg-[color-mix(in_oklab,var(--accent)_45%,var(--card))]'
+											]}
+											style:height="{Math.max(3, (week / most) * 72)}px"
 										></span>
 									</li>
 								{/each}
 							</ol>
-							<p class="ends">
+							<p class="mt-[0.35rem] flex justify-between text-xs text-muted">
 								<span>{m.intelWeeksAgo({ count: row.weeks.length })}</span>
 								<span>{m.intelLastWeek()}</span>
 							</p>
 							{#if trend !== null}
-								<p class="trend"><ChangeMark value={trend} /> {m.intelChangeAgainst()}</p>
+								<p class="mt-[0.35rem] flex flex-wrap items-center gap-x-2 gap-y-0 text-[0.85rem]">
+									<ChangeMark value={trend} />
+									{m.intelChangeAgainst()}
+								</p>
 							{/if}
 						{/if}
-						<p class="hint">{m.intelStabilityHint()}</p>
+						<p class="mt-[0.35rem] text-[0.8rem] text-muted">{m.intelStabilityHint()}</p>
 					</section>
 				{:else}
-					<p class="box text-sm">{m.intelNoFigures()}</p>
+					<p class={[BOX, 'text-sm']}>{m.intelNoFigures()}</p>
 				{/if}
 
 				{#if row?.headlines.length}
-					<section class="box" aria-labelledby="country-news">
-						<h2 id="country-news" class="i-h3">{m.intelBriefNews()}</h2>
-						<ul class="news">
+					<section class={BOX} aria-labelledby="country-news">
+						<h2 id="country-news" class="text-base font-extrabold text-strong">
+							{m.intelBriefNews()}
+						</h2>
+						<ul class="mt-[0.6rem] grid gap-3">
 							{#each row.headlines as line (line.at + line.text)}
 								<li>
-									<p>{line.text}</p>
-									<small>{line.channel} · {ago(line.at * 1000, now, locale)}</small>
+									<p class="text-[0.925rem] leading-[1.45] [overflow-wrap:anywhere] text-strong">
+										{line.text}
+									</p>
+									<small class="text-[0.78rem] font-normal text-muted"
+										>{line.channel} · {ago(line.at * 1000, now, locale)}</small
+									>
 								</li>
 							{/each}
 						</ul>
@@ -190,33 +224,47 @@
 		{#if COMPARABLE.includes(region)}
 			<div class="mt-10"><Compare code={region} nearby={data.nearby} /></div>
 		{:else}
-			<p class="box mt-6 text-sm">{m.intelPowerMissing()}</p>
+			<p class={[BOX, 'mt-6 text-sm']}>{m.intelPowerMissing()}</p>
 		{/if}
 
 		{#if windows.some((entry) => entry.words.length)}
 			<section class="mt-10" aria-labelledby="country-topics">
-				<h2 id="country-topics" class="i-h2">{m.intelTalkingPoints()}</h2>
-				<div class="topics">
+				<h2
+					id="country-topics"
+					class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+				>
+					{m.intelTalkingPoints()}
+				</h2>
+				<div
+					class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-start gap-3"
+				>
 					{#each windows as { id, label, posts, words } (id)}
 						{const top = $derived(Math.max(1, ...words.map((word) => word.count)))}
-						<div class="box">
-							<h3>
+						<div class={BOX}>
+							<h3 class="font-extrabold text-strong">
 								{label}
-								<small>{m.intelTalkingPosts({ count: full(posts, locale) })}</small>
+								<small class="text-[0.78rem] font-normal text-muted"
+									>{m.intelTalkingPosts({ count: full(posts, locale) })}</small
+								>
 							</h3>
 							{#if words.length}
-								<ul class="words">
+								<ul class="mt-[0.7rem] grid gap-[0.3rem]">
 									{#each words.slice(0, 10) as { word, count } (word)}
-										<li>
-											<span class="fill" style:width="{(count / top) * 100}%" aria-hidden="true"
+										<li
+											class="relative flex min-h-8 items-center justify-between gap-3 overflow-clip rounded-lg px-[0.65rem] text-sm text-strong"
+										>
+											<span
+												class="absolute inset-y-0 left-0 rounded-[inherit] bg-accent-soft"
+												style:width="{(count / top) * 100}%"
+												aria-hidden="true"
 											></span>
-											<span>{word}</span>
-											<strong>{full(count, locale)}</strong>
+											<span class="relative">{word}</span>
+											<strong class="relative tabular-nums">{full(count, locale)}</strong>
 										</li>
 									{/each}
 								</ul>
 							{:else}
-								<p class="mt-2 text-sm text-[var(--muted)]">{m.intelTalkingNone()}</p>
+								<p class="mt-2 text-sm text-muted">{m.intelTalkingNone()}</p>
 							{/if}
 						</div>
 					{/each}
@@ -225,7 +273,12 @@
 		{/if}
 
 		<section class="mt-10" aria-labelledby="country-channels">
-			<h2 id="country-channels" class="i-h2">{m.intelPostsAndChannels()}</h2>
+			<h2
+				id="country-channels"
+				class="[font-family:var(--font-display)] text-[1.3rem] font-extrabold tracking-[-0.01em] text-strong"
+			>
+				{m.intelPostsAndChannels()}
+			</h2>
 			<div class="mt-3">
 				<FilterChips
 					small
@@ -240,45 +293,63 @@
 			</div>
 			{#if tab === 'posts'}
 				{#if data.posts.length}
-					<ul class="rows">
+					<ul
+						class="mt-3 overflow-clip rounded-2xl border border-line bg-card [&>li+li]:border-t [&>li+li]:border-line"
+					>
 						{#each all ? data.posts : data.posts.slice(0, FIRST) as post (`${post.channelId}-${post.messageId}`)}
 							<li>
-								<a href="/newsmix/channel/{post.channelId}">
+								<a
+									class="flex min-h-14 items-start gap-3 px-4 py-[0.7rem] transition-colors duration-[120ms] ease-[ease] hover:bg-page-2 motion-reduce:transition-none"
+									href="/newsmix/channel/{post.channelId}"
+								>
 									<ChannelAvatar name={post.name} username={post.username} size="xs" />
 									<span class="min-w-0">
-										<span class="line">
-											<strong>{post.name}</strong>
-											<small title={formatDateTime(post.postedAt)}>
+										<span class="flex min-w-0 items-center gap-2">
+											<strong
+												class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.925rem] text-strong"
+												>{post.name}</strong
+											>
+											<small
+												class="flex-none text-[0.78rem] font-normal text-muted"
+												title={formatDateTime(post.postedAt)}
+											>
 												{ago(post.postedAt * 1000, now, locale)}
 											</small>
 										</span>
-										<span class="excerpt">{post.text}</span>
+										<span class="line-clamp-3 mt-[0.1rem] text-sm leading-[1.45] text-ink"
+											>{post.text}</span
+										>
 									</span>
 								</a>
 							</li>
 						{/each}
 					</ul>
-					<p class="hint">{m.intelPostsAboutHint()}</p>
+					<p class="mt-[0.6rem] text-[0.8rem] text-muted">{m.intelPostsAboutHint()}</p>
 				{:else}
-					<p class="box mt-3 text-sm">{m.intelNoPostsAbout()}</p>
+					<p class={[BOX, 'mt-3 text-sm']}>{m.intelNoPostsAbout()}</p>
 				{/if}
 			{:else if sources.length}
-				<ul class="rows two">
+				<ul
+					class="mt-3 overflow-clip rounded-2xl border border-line bg-card [&>li+li]:border-t [&>li+li]:border-line min-[48rem]:grid min-[48rem]:grid-cols-2 min-[48rem]:[&>li+li]:border-t-0"
+				>
 					{#each all ? sources : sources.slice(0, FIRST) as source (source.channelId)}
 						<li>
-							<a href="/newsmix/channel/{source.channelId}">
+							<a
+								class="flex min-h-14 items-start gap-3 px-4 py-[0.7rem] transition-colors duration-[120ms] ease-[ease] hover:bg-page-2 motion-reduce:transition-none"
+								href="/newsmix/channel/{source.channelId}"
+							>
 								<ChannelAvatar name={source.name} username={source.username} size="sm" />
 								<span class="min-w-0">
-									<span class="line">
-										<strong>{source.name}</strong>
+									<span class="flex min-w-0 items-center gap-2">
+										<strong
+											class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.925rem] text-strong"
+											>{source.name}</strong
+										>
 										{#if source.official}
-											<IconShield
-												class="size-4 shrink-0 text-[var(--accent)]"
-												aria-label={m.nmOfficial()}
-											/>
+											<IconShield class="size-4 shrink-0 text-accent" aria-label={m.nmOfficial()} />
 										{/if}
 									</span>
-									<small>
+									<small class="text-[0.78rem] font-normal text-muted">
 										{[
 											source.username && `@${source.username}`,
 											source.category && isCategory(source.category)
@@ -294,16 +365,20 @@
 					{/each}
 				</ul>
 				{#if officials}
-					<p class="hint">
-						<IconShield class="inline size-3.5 text-[var(--accent)]" aria-hidden="true" />
+					<p class="mt-[0.6rem] text-[0.8rem] text-muted">
+						<IconShield class="inline size-3.5 text-accent" aria-hidden="true" />
 						{m.intelOfficialChannels()}: {officials}
 					</p>
 				{/if}
 			{:else}
-				<p class="box mt-3 text-sm">{m.intelNoChannels()}</p>
+				<p class={[BOX, 'mt-3 text-sm']}>{m.intelNoChannels()}</p>
 			{/if}
 			{#if (tab === 'posts' ? data.posts : sources).length > FIRST}
-				<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-3"
+					onclick={() => (all = !all)}
+				>
 					{all
 						? m.intelShowLess()
 						: m.intelShowAll({ count: (tab === 'posts' ? data.posts : sources).length })}
@@ -312,230 +387,3 @@
 		</section>
 	</PageShell>
 {/key}
-
-<style>
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.box {
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1rem 1.1rem;
-		color: var(--ink);
-	}
-	.flush {
-		overflow: clip;
-		padding: 0;
-	}
-	.top {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		align-items: start;
-		gap: 0.75rem;
-		margin-top: 1.25rem;
-	}
-	.column {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.75rem;
-	}
-	@media (width >= 60rem) {
-		.top {
-			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		}
-	}
-	.nearby {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.25rem;
-		border-top: 1px solid var(--line);
-		padding: 0.35rem 0.5rem;
-	}
-	.nearby a {
-		display: inline-flex;
-		min-height: 2.5rem;
-		align-items: center;
-		gap: 0.4rem;
-		border-radius: 0.6rem;
-		padding: 0 0.6rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.nearby a:hover {
-		background: var(--bg-2);
-		color: var(--accent);
-	}
-	.box > p {
-		margin-top: 0.35rem;
-	}
-	.weeks {
-		display: grid;
-		height: 6rem;
-		grid-auto-flow: column;
-		grid-auto-columns: 1fr;
-		align-items: end;
-		gap: 0.5rem;
-		margin-top: 0.75rem;
-		border-bottom: 1px solid var(--line);
-	}
-	.weeks li {
-		display: grid;
-		justify-items: center;
-		gap: 0.2rem;
-	}
-	.count {
-		font-size: 0.8rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.column-bar {
-		width: 100%;
-		border-radius: 4px 4px 0 0;
-		background: color-mix(in oklab, var(--accent) 45%, var(--card));
-	}
-	.weeks li:last-child .column-bar {
-		background: var(--accent);
-	}
-	.ends {
-		display: flex;
-		justify-content: space-between;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.trend {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 0.5rem;
-		font-size: 0.85rem;
-	}
-	.news {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: 0.6rem;
-	}
-	.news p {
-		font-size: 0.925rem;
-		line-height: 1.45;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	small {
-		font-size: 0.78rem;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.topics {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-		align-items: start;
-		gap: 0.75rem;
-		margin-top: 0.75rem;
-	}
-	h3 {
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.words {
-		display: grid;
-		gap: 0.3rem;
-		margin-top: 0.7rem;
-	}
-	.words li {
-		position: relative;
-		display: flex;
-		min-height: 2rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		overflow: clip;
-		border-radius: 0.5rem;
-		padding-inline: 0.65rem;
-		font-size: 0.875rem;
-		color: var(--strong);
-	}
-	.words li > * {
-		position: relative;
-	}
-	.words .fill {
-		position: absolute;
-		inset: 0 auto 0 0;
-		border-radius: inherit;
-		background: var(--accent-soft);
-	}
-	.words strong {
-		font-variant-numeric: tabular-nums;
-	}
-	.rows {
-		margin-top: 0.75rem;
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-	}
-	.rows a {
-		display: flex;
-		min-height: 3.5rem;
-		align-items: flex-start;
-		gap: 0.75rem;
-		padding: 0.7rem 1rem;
-		transition: background-color 120ms ease;
-	}
-	.rows a:hover {
-		background: var(--bg-2);
-	}
-	.rows li + li {
-		border-top: 1px solid var(--line);
-	}
-	.line {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.line strong {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.925rem;
-		color: var(--strong);
-	}
-	.line small {
-		flex: none;
-	}
-	.excerpt {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		margin-top: 0.1rem;
-		font-size: 0.875rem;
-		line-height: 1.45;
-		color: var(--ink);
-	}
-	.hint {
-		margin-top: 0.6rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	@media (width >= 48rem) {
-		.rows.two {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-		}
-		.rows.two li + li {
-			border-top: 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.rows a {
-			transition: none;
-		}
-	}
-</style>

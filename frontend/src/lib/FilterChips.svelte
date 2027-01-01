@@ -68,11 +68,28 @@
 		void value;
 		centre(chosen());
 	});
+
+	const chipBase =
+		'inline-flex flex-none items-center gap-2 rounded-full border font-bold whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100';
+	const chipSmall = `relative min-h-9 px-[0.8rem] text-[0.8rem] after:absolute after:inset-x-0 after:top-[-0.25rem] after:bottom-[-0.25rem] after:content-['']`;
+	const chipTone = (on: boolean, small: boolean) =>
+		on
+			? small
+				? 'border-accent bg-accent-soft text-accent'
+				: 'border-accent bg-accent text-accent-ink'
+			: 'border-line bg-card text-strong hover:border-accent';
+	const countCls =
+		'motion-safe:animate-[count-in_240ms_ease-out] rounded-full bg-[color-mix(in_srgb,currentColor_14%,transparent)] px-[0.45rem] text-[0.75rem] tabular-nums';
 </script>
 
 <div
 	bind:this={row}
-	class={['chips', small && 'is-small', before && 'has-before', after && 'has-after']}
+	class={[
+		'relative m-[-0.35rem] flex min-w-0 overflow-x-auto p-[0.35rem] motion-safe:scroll-smooth [mask-image:linear-gradient(to_right,transparent,black_var(--from),black_calc(100%_-_var(--to)),transparent)] [scrollbar-width:none]',
+		small ? 'gap-[0.35rem]' : 'gap-2'
+	]}
+	style:--from={before ? '2rem' : '0rem'}
+	style:--to={after ? '2rem' : '0rem'}
 	role="group"
 	aria-label={label}
 	onscroll={measure}
@@ -81,7 +98,7 @@
 		{const on = $derived(value === option.id)}
 		{#if option.href}
 			<a
-				class="chip"
+				class={[chipBase, small ? chipSmall : 'min-h-11 px-4 text-sm', chipTone(on, small)]}
 				href={option.href}
 				onclick={() => onpick?.(option.id)}
 				aria-current={on ? (option.href.startsWith('#') ? 'location' : 'page') : undefined}
@@ -90,7 +107,7 @@
 		{:else}
 			<button
 				type="button"
-				class="chip"
+				class={[chipBase, small ? chipSmall : 'min-h-11 px-4 text-sm', chipTone(on, small)]}
 				aria-pressed={on}
 				data-on={on || undefined}
 				onclick={(event) => pick(option.id, event.currentTarget)}>{@render inside(option)}</button
@@ -104,113 +121,15 @@
 	{#if Icon}<Icon class="size-4" aria-hidden="true" />{/if}
 	{option.label}
 	{#if option.count !== undefined}
-		{#key option.count}<span class="count">{option.count}</span>{/key}
+		{#key option.count}<span class={countCls}>{option.count}</span>{/key}
 	{/if}
 {/snippet}
 
 <style>
-	.chips {
-		--from: 0rem;
-		--to: 0rem;
-		position: relative;
-		display: flex;
-		min-width: 0;
-		gap: 0.5rem;
-		overflow-x: auto;
-		/* Room for focus rings, which the scroll box would cut off. */
-		margin: -0.35rem;
-		padding: 0.35rem;
-		scrollbar-width: none;
-		mask-image: linear-gradient(
-			to right,
-			transparent,
-			#000 var(--from),
-			#000 calc(100% - var(--to)),
-			transparent
-		);
-	}
-	.has-before {
-		--from: 2rem;
-	}
-	.has-after {
-		--to: 2rem;
-	}
-	.chip {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	.chip:hover {
-		border-color: var(--accent);
-	}
-	.chip:active {
-		transform: scale(0.96);
-	}
-	.chip[data-on] {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.count {
-		border-radius: 999px;
-		background: color-mix(in srgb, currentColor 14%, transparent);
-		padding: 0 0.45rem;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.is-small {
-		gap: 0.35rem;
-	}
-	.is-small .chip {
-		position: relative;
-		min-height: 2.25rem;
-		padding-inline: 0.8rem;
-		font-size: 0.8rem;
-	}
-	.is-small .chip::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem 0;
-	}
-	.is-small .chip[data-on] {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.chips {
-			scroll-behavior: smooth;
-		}
-		.count {
-			animation: count-in 240ms ease-out;
-		}
-	}
-	@keyframes count-in {
+	@keyframes -global-count-in {
 		from {
 			opacity: 0;
 			transform: translateY(-4px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.chip {
-			transition: none;
-		}
-		.chip:active {
-			transform: none;
 		}
 	}
 </style>

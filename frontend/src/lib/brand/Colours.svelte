@@ -68,7 +68,7 @@
 
 <section aria-labelledby="brand-colours">
 	<h2 id="brand-colours">{m.brandColours()}</h2>
-	<p class="lead">{m.brandColoursText()}</p>
+	<p>{m.brandColoursText()}</p>
 
 	<div class="mt-3">
 		<FilterChips
@@ -93,137 +93,43 @@
 		/>
 	</div>
 
-	<ul>
+	<ul
+		class="mt-[0.8rem] grid grid-cols-2 gap-[0.7rem] min-[640px]:grid-cols-3 min-[900px]:grid-cols-5"
+	>
 		{#each tones as tone (tone.name)}
 			<li>
-				<button type="button" onclick={() => copy(tone)}>
+				<button
+					type="button"
+					class="group/paint grid h-full w-full content-start rounded-[1.1rem] border border-line bg-card px-[0.4rem] pt-[0.4rem] pb-[0.7rem] text-left transition-[border-color,transform] duration-150 ease-[ease] hover:-translate-y-0.5 hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+					onclick={() => copy(tone)}
+				>
 					<span
-						class="paint"
+						class="flex h-[4.25rem] items-end justify-end rounded-[0.8rem] border border-[color-mix(in_srgb,var(--muted)_35%,transparent)] p-[0.55rem] transition-colors duration-200 ease-[ease] [forced-color-adjust:none] motion-reduce:transition-none"
 						style:background-color={tone.hex}
 						style:color={inkOn(tone.hex)}
 						aria-hidden="true"
 					>
-						<IconCopy class="size-4" />
+						<IconCopy
+							class="size-4 opacity-55 transition-opacity duration-150 ease-[ease] group-hover/paint:opacity-100 group-focus-visible/paint:opacity-100 motion-reduce:transition-none"
+						/>
 					</span>
-					<b>{tone.name}</b>
-					<code>{written(tone.hex, format, tone.token)}</code>
-					<span class="use">{tone.use}</span>
+					<b class="px-[0.4rem] pt-[0.55rem] leading-[1.3] text-strong">{tone.name}</b>
+					<code
+						class="border-0 bg-transparent px-[0.4rem] py-[0.1rem] text-[0.8rem] [overflow-wrap:anywhere] text-ink"
+						>{written(tone.hex, format, tone.token)}</code
+					>
+					<span class="px-[0.4rem] text-[0.8rem] leading-[1.4] text-muted">{tone.use}</span>
 				</button>
 			</li>
 		{/each}
 	</ul>
 	{#if shelf !== 'wordmarks'}
-		<button type="button" class="every" onclick={copyAll}>
+		<button
+			type="button"
+			class="mt-2 inline-flex min-h-11 items-center gap-[0.45rem] rounded-lg text-sm font-bold text-accent hover:underline hover:underline-offset-[0.2em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+			onclick={copyAll}
+		>
 			<IconCopy class="size-4" aria-hidden="true" />{m.brandCopyAll()}
 		</button>
 	{/if}
 </section>
-
-<style>
-	ul {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.7rem;
-		margin-top: 0.8rem;
-	}
-	li button {
-		display: grid;
-		width: 100%;
-		height: 100%;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 0.4rem 0.4rem 0.7rem;
-		text-align: left;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	li button:hover {
-		border-color: var(--accent);
-		transform: translateY(-2px);
-	}
-	li button:active {
-		transform: scale(0.97);
-	}
-	.paint {
-		display: flex;
-		height: 4.25rem;
-		align-items: flex-end;
-		justify-content: flex-end;
-		border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
-		border-radius: 0.8rem;
-		padding: 0.55rem;
-		forced-color-adjust: none;
-		transition: background-color 200ms ease;
-	}
-	.paint :global(svg) {
-		opacity: 0.55;
-		transition: opacity 150ms ease;
-	}
-	li button:hover .paint :global(svg),
-	li button:focus-visible .paint :global(svg) {
-		opacity: 1;
-	}
-	li b,
-	li code,
-	.use {
-		padding-inline: 0.4rem;
-	}
-	li b {
-		padding-top: 0.55rem;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	li code {
-		border: 0;
-		background: none;
-		padding-block: 0.1rem;
-		font-size: 0.8rem;
-		overflow-wrap: anywhere;
-		color: var(--ink);
-	}
-	.use {
-		font-size: 0.8rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.every {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		margin-top: 0.5rem;
-		border-radius: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.every:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	li button:focus-visible,
-	.every:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	@media (min-width: 640px) {
-		ul {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-	}
-	@media (min-width: 900px) {
-		ul {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		li button,
-		.paint,
-		.paint :global(svg) {
-			transition: none;
-		}
-	}
-</style>

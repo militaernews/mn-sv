@@ -14,7 +14,10 @@
 	aria-live={result?.message && !result.ok ? 'assertive' : 'polite'}
 >
 	{#if result?.message}
-		<p class="admin-notice" data-tone={result.ok ? 'ok' : 'bad'}>
+		<p
+			class="mt-3 flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--tone)_45%,transparent)] bg-[color-mix(in_srgb,var(--tone)_10%,var(--card))] px-3.5 py-3 text-sm text-ink"
+			data-tone={result.ok ? 'ok' : 'bad'}
+		>
 			{#if result.ok}
 				<IconCircleCheck class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 			{:else}

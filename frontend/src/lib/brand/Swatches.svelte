@@ -51,11 +51,12 @@
 	}
 </script>
 
-<div class="colour" role="group" aria-label={label}>
-	<div class="swatches">
+<div class="mt-[0.35rem]" role="group" aria-label={label}>
+	<div class="flex flex-wrap gap-[0.65rem] py-[0.3rem]">
 		{#each swatches as { name, hex } (hex)}
 			<button
 				type="button"
+				class="relative size-[2.1rem] rounded-full border border-[color-mix(in_srgb,var(--muted)_70%,transparent)] transition-transform duration-150 ease-[ease] [forced-color-adjust:none] after:absolute after:inset-[-0.33rem] after:content-[''] hover:scale-[1.08] active:scale-[0.94] aria-pressed:outline-2 aria-pressed:outline-solid aria-pressed:outline-offset-3 aria-pressed:outline-accent focus-visible:outline-[3px] focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-strong motion-reduce:transition-none"
 				style:background-color={hex}
 				aria-label={name()}
 				title={name()}
@@ -64,9 +65,10 @@
 			></button>
 		{/each}
 	</div>
-	<div class="code">
+	<div class="mt-[0.4rem] flex items-center gap-2">
 		<input
 			type="color"
+			class="h-11 w-[3.25rem] flex-none cursor-pointer rounded-xl border border-line bg-page p-[0.3rem] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-accent"
 			aria-label={m.brandCustomColour()}
 			title={m.brandCustomColour()}
 			defaultValue={value}
@@ -75,6 +77,7 @@
 		/>
 		<input
 			type="text"
+			class="h-11 w-full max-w-[11rem] min-w-0 rounded-xl border border-line bg-page px-[0.8rem] font-mono text-base text-ink aria-[invalid=true]:border-error focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-accent"
 			spellcheck="false"
 			autocomplete="off"
 			autocapitalize="off"
@@ -87,91 +90,10 @@
 			onfocus={() => (left = false)}
 		/>
 	</div>
-	{#if wrong}<p id="{id}-wrong" class="wrong">{m.brandColourWrong()}</p>{/if}
+	{#if wrong}<p
+			id="{id}-wrong"
+			class="mt-[0.35rem] text-[0.8rem] font-semibold text-[color-mix(in_srgb,var(--color-error)_70%,var(--ink))]"
+		>
+			{m.brandColourWrong()}
+		</p>{/if}
 </div>
-
-<style>
-	.colour {
-		margin-top: 0.35rem;
-	}
-	.swatches {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.65rem;
-		padding-block: 0.3rem;
-	}
-	.swatches button {
-		position: relative;
-		width: 2.1rem;
-		height: 2.1rem;
-		border: 1px solid color-mix(in srgb, var(--muted) 70%, transparent);
-		border-radius: 50%;
-		forced-color-adjust: none;
-		transition: transform 150ms ease;
-	}
-	/* The dot stays small, the finger gets 44 px. */
-	.swatches button::after {
-		content: '';
-		position: absolute;
-		inset: -0.33rem;
-	}
-	.swatches button:hover {
-		transform: scale(1.08);
-	}
-	.swatches button:active {
-		transform: scale(0.94);
-	}
-	.swatches button[aria-pressed='true'] {
-		outline: 2px solid var(--accent);
-		outline-offset: 3px;
-	}
-	.swatches button:focus-visible {
-		outline: 3px solid var(--strong);
-		outline-offset: 3px;
-	}
-	.code {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 0.4rem;
-	}
-	.code input {
-		height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--bg);
-	}
-	.code input[type='color'] {
-		width: 3.25rem;
-		flex: none;
-		cursor: pointer;
-		padding: 0.3rem;
-	}
-	.code input[type='text'] {
-		width: 100%;
-		max-width: 11rem;
-		min-width: 0;
-		padding-inline: 0.8rem;
-		font-family: ui-monospace, monospace;
-		font-size: 1rem;
-		color: var(--ink);
-	}
-	.code input:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.code input[aria-invalid='true'] {
-		border-color: var(--color-error);
-	}
-	.wrong {
-		margin-top: 0.35rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: color-mix(in srgb, var(--color-error) 70%, var(--ink));
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.swatches button {
-			transition: none;
-		}
-	}
-</style>

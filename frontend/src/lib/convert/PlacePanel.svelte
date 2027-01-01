@@ -81,16 +81,25 @@
 	<Answer big={decimal} />
 	<PlaceMap {from} {to} />
 	<ResultRows {rows} />
-	<div class="links">
-		<span>{m.convOpenIn()}</span>
+	<div class="flex flex-wrap items-center gap-2">
+		<span class="mr-1 text-sm font-bold text-muted">{m.convOpenIn()}</span>
 		{#each maps as map (map.label)}
-			<a href={map.href} target="_blank" rel="noopener noreferrer">
+			<a
+				href={map.href}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-sm font-bold text-strong transition-[border-color] duration-150 hover:border-accent hover:text-accent motion-reduce:transition-none"
+			>
 				{map.label}
 				<IconOpen class="size-3.5" aria-hidden="true" />
 			</a>
 		{/each}
 		{#if flipped}
-			<button type="button" onclick={() => (text = flipped)}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line px-4 text-sm font-bold text-strong transition-[border-color] duration-150 hover:border-accent hover:text-accent motion-reduce:transition-none"
+				onclick={() => (text = flipped)}
+			>
 				<IconSwap class="size-3.5" aria-hidden="true" />
 				{m.convFlip()}
 			</button>
@@ -108,9 +117,18 @@
 				note="{m.convBearing()}: {bearing.toFixed(0)}° {compassPoint(bearing, localeState.value)}"
 			>
 				{#snippet aside()}
-					<svg class="compass" viewBox="0 0 36 36" aria-hidden="true">
-						<circle cx="18" cy="18" r="16.5" />
-						<path d="M18 4 L22.5 21 L18 17.5 L13.5 21 Z" style:transform="rotate({bearing}deg)" />
+					<svg class="w-14 flex-none" viewBox="0 0 36 36" aria-hidden="true">
+						<circle
+							class="[fill:var(--bg-2)] [stroke:var(--line)] [stroke-width:1.5]"
+							cx="18"
+							cy="18"
+							r="16.5"
+						/>
+						<path
+							class="[fill:var(--accent)] [transform-origin:18px_18px] transition-transform duration-[420ms] ease-[cubic-bezier(0.2,1.4,0.3,1)] motion-reduce:transition-none"
+							d="M18 4 L22.5 21 L18 17.5 L13.5 21 Z"
+							style:transform="rotate({bearing}deg)"
+						/>
 					</svg>
 				{/snippet}
 			</Answer>
@@ -119,56 +137,3 @@
 	</CompareField>
 	<SunDial place={from} {now} bind:at />
 {/if}
-
-<style>
-	.links {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.links > span {
-		margin-right: 0.25rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.links a,
-	.links button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.links a:hover,
-	.links button:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.compass {
-		width: 3.5rem;
-		flex: none;
-	}
-	.compass circle {
-		fill: var(--bg-2);
-		stroke: var(--line);
-		stroke-width: 1.5;
-	}
-	.compass path {
-		fill: var(--accent);
-		transform-origin: 18px 18px;
-		transition: transform 420ms cubic-bezier(0.2, 1.4, 0.3, 1);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.compass path {
-			transition: none;
-		}
-	}
-</style>

@@ -159,92 +159,48 @@
 	}
 </script>
 
-<div class="map" bind:this={holder}></div>
+<div class="map absolute inset-0 bg-[#101f36]" bind:this={holder} data-pinch-zoom></div>
 <Drawing />
 
 {#if info && spot}
 	<div
-		class={['info', spot[1] < 190 && 'under']}
+		class={[
+			'info',
+			'absolute z-5 grid w-max max-w-[250px] gap-[0.15rem] rounded-[0.8rem] bg-card px-[0.85rem] py-[0.7rem] text-[0.82rem] text-ink shadow-[0_12px_32px_rgb(3_12_26/0.45)]',
+			spot[1] < 190
+				? 'under [transform:translate(-50%,20px)]'
+				: '[transform:translate(-50%,calc(-100%-20px))]'
+		]}
 		role="status"
 		style:left="{Math.max(130, Math.min(stage.size.w - 130, spot[0]))}px"
 		style:top="{spot[1]}px"
 	>
-		<button type="button" class="shut" aria-label={m.uiClose()} onclick={() => (stage.info = null)}>
+		<button
+			type="button"
+			class="shut absolute top-[0.15rem] right-[0.15rem] grid size-[2.4rem] place-items-center text-muted"
+			aria-label={m.uiClose()}
+			onclick={() => (stage.info = null)}
+		>
 			<IconX aria-hidden="true" />
 		</button>
-		<strong>{info.title}</strong>
-		{#each info.lines as line (line)}<span>{line}</span>{/each}
-		<div class="actions">
-			<button type="button" onclick={mark}><IconMapPlus aria-hidden="true" />{m.geoMark()}</button>
+		<strong class="pr-[1.6rem] text-[0.92rem]">{info.title}</strong>
+		{#each info.lines as line (line)}<span class="text-muted">{line}</span>{/each}
+		<div class="actions mt-[0.45rem] flex flex-wrap gap-[0.4rem]">
+			<button
+				type="button"
+				class="inline-flex min-h-10 items-center gap-[0.35rem] rounded-[0.6rem] bg-accent-soft px-[0.75rem] font-bold text-strong transition-colors duration-150 hover:bg-page-2"
+				onclick={mark}><IconMapPlus aria-hidden="true" />{m.geoMark()}</button
+			>
 			{#if info.href}
-				<a href={info.href} target="_blank" rel="noopener">
+				<a
+					class="inline-flex min-h-10 items-center gap-[0.35rem] rounded-[0.6rem] bg-accent-soft px-[0.75rem] font-bold text-strong transition-colors duration-150 hover:bg-page-2"
+					href={info.href}
+					target="_blank"
+					rel="noopener"
+				>
 					<IconExternal aria-hidden="true" />{m.geoDetails()}
 				</a>
 			{/if}
 		</div>
 	</div>
 {/if}
-
-<style>
-	.map {
-		position: absolute;
-		inset: 0;
-		background: #101f36;
-	}
-	.info {
-		position: absolute;
-		z-index: 5;
-		display: grid;
-		gap: 0.15rem;
-		width: max-content;
-		max-width: 250px;
-		padding: 0.7rem 0.85rem;
-		border-radius: 0.8rem;
-		background: var(--card);
-		color: var(--ink);
-		font-size: 0.82rem;
-		box-shadow: 0 12px 32px rgb(3 12 26 / 0.45);
-		transform: translate(-50%, calc(-100% - 20px));
-	}
-	.info.under {
-		transform: translate(-50%, 20px);
-	}
-	.info strong {
-		padding-right: 1.6rem;
-		font-size: 0.92rem;
-	}
-	.info span {
-		color: var(--muted);
-	}
-	.shut {
-		position: absolute;
-		top: 0.15rem;
-		right: 0.15rem;
-		display: grid;
-		width: 2.4rem;
-		height: 2.4rem;
-		place-items: center;
-		color: var(--muted);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.45rem;
-	}
-	.actions :is(button, a) {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		min-height: 2.5rem;
-		padding: 0 0.75rem;
-		border-radius: 0.6rem;
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-weight: 700;
-		transition: background-color 150ms;
-	}
-	.actions :is(button, a):hover {
-		background: var(--bg-2);
-	}
-</style>

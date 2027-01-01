@@ -96,20 +96,36 @@
 	}
 </script>
 
-<header class="head">
-	<div class="ground" aria-hidden="true">
+<header class="relative overflow-clip rounded-[1.25rem] border border-line bg-card @container">
+	<div
+		class="h-24 [background:radial-gradient(120%_160%_at_12%_0%,color-mix(in_oklab,var(--accent)_34%,transparent),transparent_70%),radial-gradient(110%_150%_at_90%_0%,color-mix(in_oklab,var(--nm-c3)_26%,transparent),transparent_70%)] @min-[40rem]:h-[7.5rem]"
+		aria-hidden="true"
+	>
 		{#if ground}
 			{#key channel.channelId}
-				<svg viewBox="0 0 300 100" preserveAspectRatio="none">
-					<path d={ground.area} />
-					<polyline points={ground.line} />
+				<svg
+					class="block h-full w-full motion-safe:animate-[nm-head-uncover_900ms_ease-out]"
+					viewBox="0 0 300 100"
+					preserveAspectRatio="none"
+				>
+					<path class="[fill:color-mix(in_oklab,var(--accent)_22%,transparent)]" d={ground.area} />
+					<polyline
+						class="fill-none [stroke:color-mix(in_oklab,var(--accent)_55%,transparent)] [stroke-width:1.5px] [vector-effect:non-scaling-stroke]"
+						points={ground.line}
+					/>
 				</svg>
 			{/key}
 		{/if}
 	</div>
-	<div class="inner">
-		<div class="who">
-			<span class="face">
+	<div
+		class={[
+			'relative -mt-11 grid grid-cols-[minmax(0,1fr)] gap-[0.8rem] px-4 pb-[1.1rem] @min-[40rem]:px-6 @min-[40rem]:pb-6',
+			medals.length > 0 &&
+				'@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)] @min-[40rem]:gap-x-8'
+		]}
+	>
+		<div class="col-start-1 flex min-w-0 items-end gap-[0.9rem]">
+			<span class="flex-none rounded-full shadow-[0_0_0_4px_var(--card)]">
 				<ChannelAvatar
 					{name}
 					username={channel.username}
@@ -119,22 +135,34 @@
 					transitionId={channel.channelId}
 				/>
 			</span>
-			<div class="names">
-				<h1 title={name === channel.name ? undefined : channel.name}>{name}</h1>
-				{#if channel.username}<p class="handle">@{channel.username}</p>{/if}
+			<div class="min-w-0">
+				<h1
+					class="[overflow-wrap:anywhere] text-[1.4rem] font-extrabold leading-[1.15] text-strong @min-[40rem]:text-[1.9rem]"
+					title={name === channel.name ? undefined : channel.name}
+				>
+					{name}
+				</h1>
+				{#if channel.username}<p class="[overflow-wrap:anywhere] text-[0.875rem] text-muted">
+						@{channel.username}
+					</p>{/if}
 				{#if profile.originalTitle}
-					<p class="original">{m.nmOriginalTitle({ title: profile.originalTitle })}</p>
+					<p class="[overflow-wrap:anywhere] text-[0.8rem] text-muted">
+						{m.nmOriginalTitle({ title: profile.originalTitle })}
+					</p>
 				{/if}
 			</div>
 		</div>
 
-		<ul class="tags">
+		<ul class="col-start-1 flex flex-wrap items-center gap-[0.4rem] text-[0.85rem]">
 			{#if profile.official}
 				<li><OfficialBadge automated={profile.officialAutomated} /></li>
 			{/if}
 			{#if channel.region}
 				<li>
-					<a href={queryHref('/newsmix', { ...DEFAULT_QUERY, region: channel.region })}>
+					<a
+						class="relative inline-flex items-center gap-[0.4rem] rounded-full border border-line px-3 py-1 font-semibold text-strong transition-colors duration-150 ease-[ease] after:absolute after:inset-x-0 after:inset-y-[-0.45rem] after:content-[''] hover:border-accent motion-reduce:transition-none"
+						href={queryHref('/newsmix', { ...DEFAULT_QUERY, region: channel.region })}
+					>
 						<span aria-hidden="true">{regionFlag(channel.region)}</span>
 						{regionName(channel.region, locale)}
 					</a>
@@ -143,56 +171,87 @@
 			{#if isCategory(channel.category)}
 				{const Icon = $derived(KIND_ICONS[channel.category])}
 				<li>
-					<a href={queryHref('/newsmix', { ...DEFAULT_QUERY, kind: channel.category })}>
+					<a
+						class="relative inline-flex items-center gap-[0.4rem] rounded-full border border-line px-3 py-1 font-semibold text-strong transition-colors duration-150 ease-[ease] after:absolute after:inset-x-0 after:inset-y-[-0.45rem] after:content-[''] hover:border-accent motion-reduce:transition-none"
+						href={queryHref('/newsmix', { ...DEFAULT_QUERY, kind: channel.category })}
+					>
 						<Icon class="size-4" aria-hidden="true" />{categoryLabel(channel.category)}
 					</a>
 				</li>
 			{/if}
 			{#if channel.language}
 				<li>
-					<a href="/newsmix/language/{encodeURIComponent(channel.language)}">
+					<a
+						class="relative inline-flex items-center gap-[0.4rem] rounded-full border border-line px-3 py-1 font-semibold text-strong transition-colors duration-150 ease-[ease] after:absolute after:inset-x-0 after:inset-y-[-0.45rem] after:content-[''] hover:border-accent motion-reduce:transition-none"
+						href="/newsmix/language/{encodeURIComponent(channel.language)}"
+					>
 						{languageLabel(channel.language, locale)}
 					</a>
 				</li>
 			{/if}
 			{#if !channel.username}
-				<li class="plain"><IconLock class="size-3.5" aria-hidden="true" />{m.nmPrivate()}</li>
+				<li
+					class="relative inline-flex items-center gap-[0.4rem] rounded-full border border-dashed border-line px-3 py-1 font-semibold text-muted"
+				>
+					<IconLock class="size-3.5" aria-hidden="true" />{m.nmPrivate()}
+				</li>
 			{/if}
 			{#if channel.quietSince}
-				<li class="plain quiet">
+				<li
+					class="relative inline-flex items-center gap-[0.4rem] rounded-full border border-dashed border-line px-3 py-1 font-semibold text-muted"
+				>
 					{m.nmQuietSince({ date: formatDateUtc(channel.quietSince * 1000) })}
 				</li>
 			{/if}
 		</ul>
 
-		<div class={['about', long && !open && 'is-short']}>
+		<div
+			class="col-start-1 max-w-[68ch] text-[0.95rem] leading-[1.55] [overflow-wrap:anywhere] whitespace-pre-line [&_p+p]:mt-[0.6rem]"
+		>
 			{#each open ? paragraphs : paragraphs.slice(0, 1) as paragraph (paragraph)}
-				<p>{paragraph}</p>
+				<p class={long && !open ? 'line-clamp-3' : ''}>{paragraph}</p>
 			{/each}
 		</div>
 		{#if long}
-			<button type="button" class="more" aria-expanded={open} onclick={() => (open = !open)}>
+			<button
+				type="button"
+				class="col-start-1 justify-self-start min-h-[2.75rem] -my-[0.7rem] text-[0.875rem] font-bold text-accent"
+				aria-expanded={open}
+				onclick={() => (open = !open)}
+			>
 				{open ? m.intelShowLess() : m.intelShowMore()}
 			</button>
 		{/if}
 
 		{#if medals.length}
-			<ul class="medals">
+			<ul
+				class="grid gap-2 @min-[40rem]:col-start-2 @min-[40rem]:[grid-row:1/span_6] @min-[40rem]:self-end @min-[40rem]:pt-14"
+			>
 				{#each medals as medal, i (medal.key)}
 					{const Icon = $derived(
 						medal.place === 1 ? IconTrophy : medal.top === null ? IconMedal : IconTrendingUp
 					)}
-					<li style:--i={i}>
-						<a href="#standing" onclick={() => onmedal(medal)}>
-							<span class="disc"><Icon class="size-5" aria-hidden="true" /></span>
+					<li
+						class="motion-safe:animate-[nm-head-arrive_320ms_calc(120ms_+_var(--i)*70ms)_ease-out_backwards]"
+						style:--i={i}
+					>
+						<a
+							class="grid min-h-[3.25rem] grid-cols-[auto_minmax(0,1fr)] items-center gap-[0.7rem] rounded-[0.9rem] border border-line py-[0.45rem] pr-[0.8rem] pl-2 transition-[border-color,transform] duration-150 ease-[ease] hover:[transform:translateY(-1px)] hover:border-accent motion-reduce:transition-none motion-reduce:hover:[transform:none]"
+							href="#standing"
+							onclick={() => onmedal(medal)}
+						>
+							<span
+								class="grid size-[2.4rem] place-items-center rounded-full bg-accent-soft text-accent"
+								><Icon class="size-5" aria-hidden="true" /></span
+							>
 							<span>
-								<b>
+								<b class="block text-[0.9rem] leading-[1.25] text-strong">
 									{medal.top === null
 										? m.nmStandPlace({ place: medal.place })
 										: m.nmRankTop({ percent: medal.top })}
 									· {versusLabel(medal.key)}
 								</b>
-								<small>{among(medal.scope, medal.of)}</small>
+								<small class="text-[0.8rem] text-muted">{among(medal.scope, medal.of)}</small>
 							</span>
 						</a>
 					</li>
@@ -200,23 +259,37 @@
 			</ul>
 		{/if}
 
-		<div class="acts">
+		<div class="col-start-1 grid gap-2 @min-[40rem]:flex @min-[40rem]:flex-wrap">
 			{#if telegram}
-				<a class="mn-pill is-main" href={telegram} target="_blank" rel="noopener noreferrer">
+				<a
+					class="btn btn-primary h-auto min-h-11 flex-none rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					href={telegram}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
 					<IconSend class="size-4" aria-hidden="true" />
 					{channel.username ? m.nmOpenTelegram() : m.nmJoinChannel()}
 				</a>
 			{/if}
-			<div class="others">
+			<div
+				class="grid grid-cols-2 gap-2 [&_.btn]:gap-[0.35rem] [&_.btn]:px-[0.35rem] [&_.btn]:text-[0.8rem] [&_.btn>span]:max-w-full [&_.btn>span]:overflow-hidden [&_.btn>span]:text-ellipsis [&_.btn>span]:whitespace-nowrap @min-[40rem]:flex @min-[40rem]:flex-wrap @min-[40rem]:[&_.btn]:gap-[0.45rem] @min-[40rem]:[&_.btn]:px-[1.05rem] @min-[40rem]:[&_.btn]:text-[0.875rem]"
+			>
 				<FavoriteButton channelId={channel.channelId} {name} variant="pill" />
-				<a class="mn-pill" href="/newsmix/compare?a={channel.channelId}">
+				<a
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					href="/newsmix/compare?a={channel.channelId}"
+				>
 					<IconScale class="size-4" aria-hidden="true" /><span>{m.nmCompareOpen()}</span>
 				</a>
-				<button type="button" class="mn-pill" onclick={share}>
+				<button
+					type="button"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+					onclick={share}
+				>
 					<IconShare class="size-4" aria-hidden="true" /><span>{m.nmShare()}</span>
 				</button>
 				<a
-					class="mn-pill"
+					class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
 					href="/newsmix/channel/{channel.channelId}/edit"
 					title={canModerate ? undefined : m.nmSuggestEdit()}
 				>
@@ -225,262 +298,19 @@
 			</div>
 		</div>
 		{#if !telegram}
-			<p class="small">{m.nmNotJoinable()}</p>
+			<p class="col-start-1 [overflow-wrap:anywhere] text-[0.875rem] text-muted">
+				{m.nmNotJoinable()}
+			</p>
 		{:else if !channel.username && invite?.at}
-			<p class="small">{m.nmInviteFetched({ date: formatDateUtc(invite.at * 1000) })}</p>
+			<p class="col-start-1 [overflow-wrap:anywhere] text-[0.875rem] text-muted">
+				{m.nmInviteFetched({ date: formatDateUtc(invite.at * 1000) })}
+			</p>
 		{/if}
 	</div>
 </header>
 
 <style>
-	.head {
-		position: relative;
-		container-type: inline-size;
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-	}
-	.ground {
-		height: 6rem;
-		background:
-			radial-gradient(
-				120% 160% at 12% 0%,
-				color-mix(in oklab, var(--accent) 34%, transparent),
-				transparent 70%
-			),
-			radial-gradient(
-				110% 150% at 90% 0%,
-				color-mix(in oklab, var(--nm-c3) 26%, transparent),
-				transparent 70%
-			);
-	}
-	.ground svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-	.ground path {
-		fill: color-mix(in oklab, var(--accent) 22%, transparent);
-	}
-	.ground polyline {
-		fill: none;
-		stroke: color-mix(in oklab, var(--accent) 55%, transparent);
-		stroke-width: 1.5px;
-		vector-effect: non-scaling-stroke;
-	}
-	.inner {
-		position: relative;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.8rem;
-		margin-top: -2.75rem;
-		padding: 0 1rem 1.1rem;
-	}
-	.who {
-		display: flex;
-		min-width: 0;
-		align-items: flex-end;
-		gap: 0.9rem;
-	}
-	.face {
-		flex: none;
-		border-radius: 999px;
-		box-shadow: 0 0 0 4px var(--card);
-	}
-	.names {
-		min-width: 0;
-	}
-	h1 {
-		overflow-wrap: anywhere;
-		font-size: 1.4rem;
-		line-height: 1.15;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.handle,
-	.original,
-	.small {
-		overflow-wrap: anywhere;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.original {
-		font-size: 0.8rem;
-	}
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.85rem;
-	}
-	.tags a,
-	.plain {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.25rem 0.75rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.tags a {
-		transition: border-color 150ms ease;
-	}
-	/* 44 px for a thumb. */
-	.tags a::after {
-		content: '';
-		position: absolute;
-		inset: -0.45rem 0;
-	}
-	.tags a:hover {
-		border-color: var(--accent);
-	}
-	.plain {
-		border-style: dashed;
-		color: var(--muted);
-	}
-	.about {
-		max-width: 68ch;
-		font-size: 0.95rem;
-		line-height: 1.55;
-		overflow-wrap: anywhere;
-		white-space: pre-line;
-	}
-	.about p + p {
-		margin-top: 0.6rem;
-	}
-	.is-short p {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-	}
-	.more {
-		justify-self: start;
-		min-height: 2.75rem;
-		margin-block: -0.7rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.medals {
-		display: grid;
-		gap: 0.5rem;
-	}
-	.medals a {
-		display: grid;
-		min-height: 3.25rem;
-		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
-		gap: 0.7rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		padding: 0.45rem 0.8rem 0.45rem 0.5rem;
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	.medals a:hover {
-		border-color: var(--accent);
-		transform: translateY(-1px);
-	}
-	.disc {
-		display: grid;
-		width: 2.4rem;
-		height: 2.4rem;
-		place-items: center;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.medals b {
-		display: block;
-		font-size: 0.9rem;
-		line-height: 1.25;
-		color: var(--strong);
-	}
-	.medals small {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.acts {
-		display: grid;
-		gap: 0.5rem;
-	}
-	/* On a phone the four smaller ones stand two by two, which fits the words of every language. */
-	.others {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.5rem;
-	}
-	.others :global(.mn-pill) {
-		gap: 0.35rem;
-		padding-inline: 0.35rem;
-		font-size: 0.8rem;
-	}
-	.others :global(.mn-pill > span) {
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	@container (width >= 40rem) {
-		.ground {
-			height: 7.5rem;
-		}
-		.inner {
-			padding: 0 1.5rem 1.5rem;
-		}
-		.inner:has(.medals) {
-			grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
-			column-gap: 2rem;
-		}
-		.inner > * {
-			grid-column: 1;
-		}
-		h1 {
-			font-size: 1.9rem;
-		}
-		.medals {
-			grid-row: 1 / span 6;
-			grid-column: 2;
-			align-self: end;
-			padding-top: 3.5rem;
-		}
-		.acts,
-		.others {
-			display: flex;
-			flex-wrap: wrap;
-		}
-		.others :global(.mn-pill) {
-			gap: 0.45rem;
-			padding-inline: 1.05rem;
-			font-size: 0.875rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.ground svg {
-			animation: uncover 900ms ease-out;
-		}
-		.medals li {
-			animation: arrive 320ms calc(120ms + var(--i) * 70ms) ease-out backwards;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.medals a,
-		.tags a {
-			transition: none;
-		}
-		.medals a:hover {
-			transform: none;
-		}
-	}
-	@keyframes uncover {
+	@keyframes -global-nm-head-uncover {
 		from {
 			clip-path: inset(0 100% 0 0);
 		}
@@ -488,7 +318,7 @@
 			clip-path: inset(0);
 		}
 	}
-	@keyframes arrive {
+	@keyframes -global-nm-head-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(8px);

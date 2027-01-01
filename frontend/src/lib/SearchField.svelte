@@ -49,8 +49,13 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<label class={['search-field', className]}>
-	<IconSearch class="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+<label
+	class={[
+		'search-field flex min-w-0 min-h-[2.875rem] cursor-text items-center gap-[0.6rem] rounded-[0.9rem] border border-line bg-card pr-[0.3rem] pl-[0.9rem] transition-[border-color,box-shadow] duration-150 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] focus-within:border-accent focus-within:shadow-[0_0_0_4px_var(--ring)] motion-reduce:transition-none',
+		className
+	]}
+>
+	<IconSearch class="size-4 shrink-0 text-muted" aria-hidden="true" />
 	<input
 		{...rest}
 		bind:this={input}
@@ -61,11 +66,16 @@
 		autocomplete="off"
 		aria-label={label}
 		placeholder={label}
+		class="min-w-0 flex-1 self-stretch bg-transparent text-base text-strong outline-none placeholder:text-muted placeholder:opacity-100"
 	/>
 	{#if typed}
-		{#if found}<span class="found" role="status">{found}</span>{/if}
+		{#if found}<span
+				class="shrink-0 text-[0.8rem] font-semibold text-muted tabular-nums"
+				role="status">{found}</span
+			>{/if}
 		<button
 			type="button"
+			class="relative grid size-9 flex-none cursor-pointer place-items-center rounded-[0.65rem] text-muted after:absolute after:inset-[-0.25rem] after:content-[''] hover:bg-page-2 hover:text-strong"
 			aria-label={m.searchClear()}
 			onclick={() => {
 				value = '';
@@ -75,92 +85,10 @@
 			<IconX class="size-4" aria-hidden="true" />
 		</button>
 	{:else}
-		<kbd aria-hidden="true">/</kbd>
+		<kbd
+			aria-hidden="true"
+			class="mr-[0.6rem] rounded-[0.4rem] border border-line bg-page-2 px-[0.45rem] py-[0.05rem] [font-family:inherit] text-[0.75rem] font-bold text-muted [@media(hover:none)]:hidden"
+			>/</kbd
+		>
 	{/if}
 </label>
-
-<style>
-	.search-field {
-		display: flex;
-		min-width: 0;
-		min-height: 2.875rem;
-		align-items: center;
-		gap: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding-inline: 0.9rem 0.3rem;
-		cursor: text;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.search-field:hover {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-	}
-	.search-field:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--ring);
-	}
-	input {
-		min-width: 0;
-		flex: 1;
-		align-self: stretch;
-		background: transparent;
-		/* Below 16px a phone zooms into the page when the field gets the focus. */
-		font-size: 1rem;
-		color: var(--strong);
-		outline: none;
-	}
-	input::placeholder {
-		color: var(--muted);
-		opacity: 1;
-	}
-	.found {
-		flex-shrink: 0;
-		font-size: 0.8rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	button {
-		position: relative;
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 0.65rem;
-		color: var(--muted);
-	}
-	button::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem;
-	}
-	button:hover {
-		background: var(--bg-2);
-		color: var(--strong);
-	}
-	kbd {
-		margin-right: 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 0.4rem;
-		background: var(--bg-2);
-		padding: 0.05rem 0.45rem;
-		font-family: inherit;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	@media (hover: none) {
-		kbd {
-			display: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.search-field {
-			transition: none;
-		}
-	}
-</style>

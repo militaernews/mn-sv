@@ -23,24 +23,31 @@
 </script>
 
 {#if item}
-	<div class="quick" role="group" aria-label={item.name || about}>
-		<svg width="32" height="32" aria-hidden="true">
+	<div
+		class="quick pointer-events-auto flex max-w-full items-center rounded-2xl border border-line bg-card py-1 pr-1 pl-[0.6rem] shadow-[0_10px_28px_rgb(3_12_26/0.35)] motion-safe:animate-[rise_180ms_ease-out]"
+		role="group"
+		aria-label={item.name || about}
+	>
+		<svg class="flex-none rounded-[0.6rem] bg-[#1b2f4d]" width="32" height="32" aria-hidden="true">
 			<MarkShapes marks={legendSample(item, [16, 16], 1.4, ICONS, localeState.value)} />
 		</svg>
 		<button
 			type="button"
-			class="what"
+			class="what grid min-h-11 min-w-0 flex-[1_1_auto] grid-cols-[minmax(0,1fr)_auto] items-center justify-items-start gap-x-[0.8rem] rounded-xl px-[0.6rem] text-left leading-[1.25] transition-[background-color] duration-150 ease-[ease] hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 			onclick={() => {
 				stage.tab = 'points';
 				stage.panel = true;
 			}}
 		>
-			<strong>{item.name || m.geoNameIt()}</strong><small>{about}</small>
+			<strong class="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[0.88rem]"
+				>{item.name || m.geoNameIt()}</strong
+			><small class="text-[0.74rem] text-muted tabular-nums">{about}</small>
 			<span class="sr-only">{m.geoEdit()}</span>
-			<IconEdit aria-hidden="true" />
+			<IconEdit class="[grid-area:1_/_2_/_3_/_3] text-muted" aria-hidden="true" />
 		</button>
 		<button
 			type="button"
+			class="grid min-h-11 min-w-11 flex-none place-items-center rounded-xl transition-[background-color] duration-150 ease-[ease] hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 			aria-label={m.geoDelete()}
 			title={m.geoDelete()}
 			onclick={() => discard(item.id)}
@@ -49,6 +56,7 @@
 		</button>
 		<button
 			type="button"
+			class="grid min-h-11 min-w-11 flex-none place-items-center rounded-xl transition-[background-color] duration-150 ease-[ease] hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 			aria-label={m.uiClose()}
 			title={m.uiClose()}
 			onclick={() => (stage.selected = '')}
@@ -59,76 +67,10 @@
 {/if}
 
 <style>
-	.quick {
-		display: flex;
-		max-width: 100%;
-		align-items: center;
-		padding: 0.25rem 0.25rem 0.25rem 0.6rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		box-shadow: 0 10px 28px rgb(3 12 26 / 0.35);
-		pointer-events: auto;
-		animation: rise 180ms ease-out;
-	}
-	svg {
-		flex: none;
-	}
-	.quick > svg {
-		border-radius: 0.6rem;
-		background: #1b2f4d;
-	}
-	button {
-		display: grid;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 0.75rem;
-		transition: background-color 150ms;
-	}
-	button:hover {
-		background: var(--accent-soft);
-	}
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.what {
-		min-width: 0;
-		flex: 1 1 auto;
-		grid-template-columns: minmax(0, 1fr) auto;
-		column-gap: 0.8rem;
-		justify-items: start;
-		padding-inline: 0.6rem;
-		line-height: 1.25;
-		text-align: left;
-	}
-	.what :global(svg) {
-		grid-area: 1 / 2 / 3 / 3;
-		color: var(--muted);
-	}
-	strong {
-		max-width: 100%;
-		overflow: hidden;
-		font-size: 0.88rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	small {
-		color: var(--muted);
-		font-size: 0.74rem;
-		font-variant-numeric: tabular-nums;
-	}
-	@keyframes rise {
+	@keyframes -global-rise {
 		from {
 			opacity: 0;
 			transform: translateY(8px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.quick {
-			animation: none;
 		}
 	}
 </style>

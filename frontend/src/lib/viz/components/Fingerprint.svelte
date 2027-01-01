@@ -27,44 +27,33 @@
 </script>
 
 <span
-	class={['points', busy && 'busy', agree !== undefined && 'counted']}
+	class={[
+		'points grid aspect-square grid-cols-8 gap-[0.2rem]',
+		busy && 'busy',
+		agree !== undefined && 'counted'
+	]}
 	role={label ? 'img' : undefined}
 	aria-label={label}
 	aria-hidden={label ? undefined : 'true'}
 >
 	{#each PICTURE as _, index (index)}
-		<i style:--shade={shade(index)} style:--at={(index % 8) + Math.floor(index / 8)}></i>
+		<i
+			class={[
+				'rounded-[28%] transition-[background-color] duration-[250ms] [transition-delay:calc(var(--at)*12ms)] motion-reduce:transition-none',
+				agree !== undefined
+					? 'bg-[color-mix(in_srgb,var(--accent)_calc(var(--shade)*100%),var(--line))]'
+					: 'bg-[color-mix(in_srgb,var(--accent)_calc(12%_+_var(--shade)*88%),var(--bg-2))]',
+				busy &&
+					'motion-safe:animate-[scan_1.5s_ease-in-out_infinite] motion-safe:[animation-delay:calc(var(--at)*70ms)]'
+			]}
+			style:--shade={shade(index)}
+			style:--at={(index % 8) + Math.floor(index / 8)}
+		></i>
 	{/each}
 </span>
 
 <style>
-	.points {
-		display: grid;
-		aspect-ratio: 1;
-		grid-template-columns: repeat(8, minmax(0, 1fr));
-		gap: 0.2rem;
-	}
-	i {
-		border-radius: 28%;
-		background: color-mix(in srgb, var(--accent) calc(12% + var(--shade) * 88%), var(--bg-2));
-		transition: background-color 250ms ease;
-		transition-delay: calc(var(--at) * 12ms);
-	}
-	.counted i {
-		background: color-mix(in srgb, var(--accent) calc(var(--shade) * 100%), var(--line));
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.busy i {
-			animation: scan 1.5s ease-in-out infinite;
-			animation-delay: calc(var(--at) * 70ms);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		i {
-			transition: none;
-		}
-	}
-	@keyframes scan {
+	@keyframes -global-scan {
 		0%,
 		60%,
 		100% {

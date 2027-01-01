@@ -42,13 +42,16 @@
 	}
 </script>
 
-<div class="search">
-	<label class="box">
+<div class="relative min-w-0 flex-1">
+	<label
+		class="flex min-h-11 items-center gap-[0.55rem] rounded-[0.9rem] border border-line bg-card pr-[0.35rem] pl-[0.8rem] text-muted transition-[border-color,box-shadow] duration-150 ease-[ease] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none"
+	>
 		<IconSearch class="size-4 shrink-0" aria-hidden="true" />
 		<input
 			bind:this={input}
 			bind:value={net.typed}
 			type="text"
+			class="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted pointer-fine:text-[0.9rem]"
 			placeholder={m.nmNetSearch()}
 			aria-label={m.nmNetSearch()}
 			autocomplete="off"
@@ -65,6 +68,7 @@
 		{#if typed}
 			<button
 				type="button"
+				class="grid size-9 place-items-center rounded-full hover:bg-accent-soft hover:text-strong"
 				aria-label={m.searchClear()}
 				onclick={() => {
 					net.typed = '';
@@ -74,11 +78,16 @@
 				<IconX class="size-4" aria-hidden="true" />
 			</button>
 		{:else}
-			<kbd aria-hidden="true">/</kbd>
+			<kbd
+				class="mr-[0.35rem] rounded-[0.35rem] border border-line px-[0.4rem] text-xs leading-[1.35rem] pointer-coarse:hidden"
+				aria-hidden="true">/</kbd
+			>
 		{/if}
 	</label>
 	{#if typed}
-		<div class="found">
+		<div
+			class="absolute top-[calc(100%+0.35rem)] left-0 z-20 max-h-[min(26rem,52dvh)] w-[max(100%,min(20rem,82vw))] overflow-y-auto rounded-[0.9rem] border border-line bg-card p-[0.3rem] shadow-[0_14px_34px_-14px_rgb(0_0_0/0.5)]"
+		>
 			<ul id="{uid}-list" role="listbox" aria-label={m.nmNetSearch()}>
 				{#each list as node (node.id)}
 					<!-- Focus stays in the field, which handles the keys. -->
@@ -87,7 +96,10 @@
 						id="{uid}-{node.id}"
 						role="option"
 						aria-selected={node === active}
-						class={{ active: node === active }}
+						class="flex min-h-11 cursor-pointer items-center gap-[0.6rem] rounded-[0.65rem] px-2 py-[0.3rem] {node ===
+						active
+							? 'bg-accent-soft'
+							: ''}"
 						onpointerdown={(event) => event.preventDefault()}
 						onpointermove={() => (index = list.indexOf(node))}
 						onclick={() => choose(node)}
@@ -98,166 +110,45 @@
 							avatarUrl={node.avatar}
 							size="xs"
 						/>
-						<span class="who">
+						<span
+							class="grid min-w-0 flex-1 text-[0.9rem] leading-[1.3] font-[650] text-strong [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+						>
 							<span>
 								{#each highlightWords(node.name, net.typed) as part, i (i)}
-									{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}
+									{#if part.hit}<mark
+											class="rounded-[0.2rem] bg-[color-mix(in_srgb,var(--accent)_28%,transparent)] text-inherit"
+											>{part.text}</mark
+										>{:else}{part.text}{/if}
 								{/each}
 							</span>
 							{#if node.username}
-								<small>
+								<small class="text-xs font-normal text-muted">
 									@{#each highlightWords(node.username, net.typed) as part, i (i)}
-										{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}
+										{#if part.hit}<mark
+												class="rounded-[0.2rem] bg-[color-mix(in_srgb,var(--accent)_28%,transparent)] text-inherit"
+												>{part.text}</mark
+											>{:else}{part.text}{/if}
 									{/each}
 								</small>
 							{/if}
 						</span>
 						{#if node.subscribers != null}
-							<span class="audience">{compact(node.subscribers, locale)}</span>
+							<span class="text-[0.8rem] tabular-nums text-muted"
+								>{compact(node.subscribers, locale)}</span
+							>
 						{/if}
 					</li>
 				{/each}
 			</ul>
 			{#if !list.length}
-				<p>
+				<p class="p-3 text-[0.85rem] leading-[1.5] text-muted">
 					{m.nmNetNoMatch({ query: net.typed.trim() })}
-					<a href="/newsmix?q={encodeURIComponent(net.typed.trim())}">{m.nmNetSearchAll()}</a>
+					<a
+						class="font-[650] text-accent underline underline-offset-[0.15em]"
+						href="/newsmix?q={encodeURIComponent(net.typed.trim())}">{m.nmNetSearchAll()}</a
+					>
 				</p>
 			{/if}
 		</div>
 	{/if}
 </div>
-
-<style>
-	.search {
-		position: relative;
-		min-width: 0;
-		flex: 1;
-	}
-	.box {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.55rem;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		padding: 0 0.35rem 0 0.8rem;
-		color: var(--muted);
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.box:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 3px var(--ring);
-	}
-	input {
-		min-width: 0;
-		flex: 1;
-		background: none;
-		/* Smaller text makes phones zoom in. */
-		font-size: 1rem;
-		color: var(--ink);
-		outline: none;
-	}
-	@media (pointer: fine) {
-		input {
-			font-size: 0.9rem;
-		}
-	}
-	input::placeholder {
-		color: var(--muted);
-	}
-	.box button {
-		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
-		place-items: center;
-		border-radius: 999px;
-	}
-	.box button:hover {
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	kbd {
-		margin-right: 0.35rem;
-		border: 1px solid var(--line);
-		border-radius: 0.35rem;
-		padding: 0 0.4rem;
-		font-size: 0.75rem;
-		line-height: 1.35rem;
-	}
-	@media (pointer: coarse) {
-		kbd {
-			display: none;
-		}
-	}
-	.found {
-		position: absolute;
-		z-index: 20;
-		top: calc(100% + 0.35rem);
-		left: 0;
-		width: max(100%, min(20rem, 82vw));
-		max-height: min(26rem, 52dvh);
-		overflow-y: auto;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--card);
-		box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.5);
-		padding: 0.3rem;
-	}
-	li {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.6rem;
-		border-radius: 0.65rem;
-		padding: 0.3rem 0.5rem;
-		cursor: pointer;
-	}
-	li.active {
-		background: var(--accent-soft);
-	}
-	.who {
-		display: grid;
-		min-width: 0;
-		flex: 1;
-		font-size: 0.9rem;
-		font-weight: 650;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.who > * {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	small {
-		font-size: 0.75rem;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	mark {
-		border-radius: 0.2rem;
-		background: color-mix(in srgb, var(--accent) 28%, transparent);
-		color: inherit;
-	}
-	.audience {
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	p {
-		padding: 0.75rem;
-		font-size: 0.85rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	p a {
-		font-weight: 650;
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-</style>

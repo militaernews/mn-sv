@@ -36,8 +36,9 @@
 		);
 </script>
 
-<div class="plot" bind:clientWidth={width}>
+<div class="w-full" bind:clientWidth={width}>
 	<svg
+		class="block w-full touch-pan-y overflow-visible cursor-crosshair"
 		viewBox="0 0 {width} {HEIGHT}"
 		height={HEIGHT}
 		aria-hidden="true"
@@ -45,22 +46,50 @@
 		onpointerdown={follow}
 	>
 		{#each ticksOf(figure) as tick (tick)}
-			<line class="level" x1={LEFT} x2={width - RIGHT} y1={y(tick)} y2={y(tick)} />
-			<text x={LEFT - 8} y={y(tick)} class="tick">{written(figure, tick, locale)}</text>
+			<line class="stroke-line stroke-1" x1={LEFT} x2={width - RIGHT} y1={y(tick)} y2={y(tick)} />
+			<text
+				x={LEFT - 8}
+				y={y(tick)}
+				class="fill-muted text-[12px] tabular-nums [text-anchor:end] [dominant-baseline:middle]"
+				>{written(figure, tick, locale)}</text
+			>
 		{/each}
 		{#each figure.labels as label, i (label)}
-			<text x={x(i)} y={HEIGHT - 6} class={['place', i === at && 'is-at']}>{label}</text>
+			<text
+				x={x(i)}
+				y={HEIGHT - 6}
+				class={[
+					'fill-muted text-[12px] tabular-nums [text-anchor:middle]',
+					i === at && 'fill-strong font-extrabold'
+				]}>{label}</text
+			>
 		{/each}
-		<line class="here" x1={x(at)} x2={x(at)} y1={TOP} y2={HEIGHT - BOTTOM} />
+		<line
+			class="stroke-muted stroke-[1.5] [stroke-dasharray:3_3]"
+			x1={x(at)}
+			x2={x(at)}
+			y1={TOP}
+			y2={HEIGHT - BOTTOM}
+		/>
 		{#each figure.series as series, k (series.name)}
-			<path d={path(series.values)} style:stroke="var(--nm-c{k + 1})" />
+			<path
+				d={path(series.values)}
+				class="fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+				style:stroke="var(--nm-c{k + 1})"
+			/>
 		{/each}
 		{#each figure.series as series, k (series.name)}
-			<circle cx={x(at)} cy={y(series.values[at])} r="5" style:fill="var(--nm-c{k + 1})" />
+			<circle
+				cx={x(at)}
+				cy={y(series.values[at])}
+				r="5"
+				class="stroke-card stroke-2"
+				style:fill="var(--nm-c{k + 1})"
+			/>
 		{/each}
 	</svg>
 </div>
-<div class="scrub">
+<div class="-mt-1 mr-[calc(20px_-_0.8rem)] mb-0 ml-[calc(48px_-_0.8rem)]">
 	<Slider
 		bind:value={at}
 		max={last}
@@ -71,13 +100,24 @@
 	/>
 </div>
 
-<ul class="read" aria-label={figure.labels[at]}>
+<ul
+	class="mt-2 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2"
+	aria-label={figure.labels[at]}
+>
 	{#each figure.series as series, k (series.name)}
-		<li>
-			<i style:background="var(--nm-c{k + 1})" aria-hidden="true"></i>
+		<li
+			class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 rounded-[0.8rem] bg-page-2 px-[0.8rem] py-[0.6rem] text-[0.85rem]"
+		>
+			<i
+				class="h-1 w-[0.9rem] rounded-full"
+				style:background="var(--nm-c{k + 1})"
+				aria-hidden="true"
+			></i>
 			<span lang="en">{series.name}</span>
-			<strong>{written(figure, series.values[at], locale)}</strong>
-			<small>
+			<strong class="col-span-full text-[1.15rem] font-extrabold text-strong tabular-nums"
+				>{written(figure, series.values[at], locale)}</strong
+			>
+			<small class="col-span-full min-h-[1lh] text-xs text-muted tabular-nums">
 				{at > 0
 					? m.researchLineChange({
 							change: change(series.values),
@@ -88,88 +128,3 @@
 		</li>
 	{/each}
 </ul>
-
-<style>
-	svg {
-		display: block;
-		width: 100%;
-		overflow: visible;
-		cursor: crosshair;
-		touch-action: pan-y;
-	}
-	.level {
-		stroke: var(--line);
-		stroke-width: 1;
-	}
-	.here {
-		stroke: var(--muted);
-		stroke-width: 1.5;
-		stroke-dasharray: 3 3;
-	}
-	path {
-		fill: none;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	circle {
-		stroke: var(--card);
-		stroke-width: 2;
-	}
-	text {
-		fill: var(--muted);
-		font-size: 12px;
-		font-variant-numeric: tabular-nums;
-	}
-	.tick {
-		text-anchor: end;
-		dominant-baseline: middle;
-	}
-	.place {
-		text-anchor: middle;
-	}
-	.place.is-at {
-		fill: var(--strong);
-		font-weight: 800;
-	}
-	/* The thumb stands right below the line it moves: the plot starts at 48 px and ends 20 px
-	   before the edge, and a thumb reaches half its width less far than the slider. */
-	.scrub {
-		margin: -0.25rem calc(20px - 0.8rem) 0 calc(48px - 0.8rem);
-	}
-	.read {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-		gap: 0.5rem;
-		margin-top: 0.5rem;
-	}
-	.read li {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
-		gap: 0 0.5rem;
-		border-radius: 0.8rem;
-		background: var(--bg-2);
-		padding: 0.6rem 0.8rem;
-		font-size: 0.85rem;
-	}
-	.read i {
-		width: 0.9rem;
-		height: 0.25rem;
-		border-radius: 999px;
-	}
-	.read strong {
-		grid-column: 1 / -1;
-		font-size: 1.15rem;
-		font-weight: 800;
-		color: var(--strong);
-		font-variant-numeric: tabular-nums;
-	}
-	.read small {
-		grid-column: 1 / -1;
-		min-height: 1lh;
-		font-size: 0.75rem;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-</style>

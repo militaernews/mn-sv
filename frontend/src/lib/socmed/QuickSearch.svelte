@@ -99,16 +99,27 @@
 	}
 </script>
 
-<section class="quick" aria-labelledby="quick-title">
-	<form onsubmit={submit}>
+<section
+	class="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-[1.25rem] border border-line bg-card min-[62rem]:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]"
+	aria-labelledby="quick-title"
+>
+	<form
+		class="grid grid-cols-[minmax(0,1fr)] content-start gap-[0.9rem] p-[1.15rem] min-[40rem]:px-6 min-[40rem]:py-[1.4rem]"
+		onsubmit={submit}
+	>
 		<div>
-			<h2 id="quick-title">{m.socmedSearchTitle()}</h2>
-			<p class="sub">{m.socmedSearchText()}</p>
+			<h2 id="quick-title" class="text-[1.15rem] font-extrabold text-strong">
+				{m.socmedSearchTitle()}
+			</h2>
+			<p class="text-[0.875rem] leading-[1.5] text-muted">{m.socmedSearchText()}</p>
 		</div>
 
-		<div class="field">
-			<IconSearch class="lens size-5 shrink-0" aria-hidden="true" />
+		<div
+			class="flex min-h-14 items-center gap-[0.6rem] rounded-2xl border-[1.5px] border-line bg-page-2 py-[0.3rem] pr-[0.35rem] pl-[0.95rem] transition-[border-color,box-shadow] duration-150 ease-[ease] focus-within:border-accent focus-within:shadow-[0_0_0_4px_var(--ring)] motion-reduce:transition-none"
+		>
+			<IconSearch class="size-5 shrink-0 text-accent max-[26rem]:hidden" aria-hidden="true" />
 			<input
+				class="min-w-0 flex-1 self-stretch appearance-none bg-transparent text-[1.05rem] font-semibold text-ellipsis text-strong outline-none placeholder:font-medium placeholder:text-muted placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden"
 				bind:this={field}
 				value={known.query}
 				oninput={(event) => known.ask(event.currentTarget.value)}
@@ -121,23 +132,32 @@
 				enterkeyhint="search"
 			/>
 			{#if known.query}
-				<button type="button" class="empty" aria-label={m.searchClear()} onclick={() => tryOut('')}>
+				<button
+					type="button"
+					class="grid size-11 flex-none place-items-center rounded-[0.7rem] text-muted hover:text-strong"
+					aria-label={m.searchClear()}
+					onclick={() => tryOut('')}
+				>
 					<IconX class="size-4" aria-hidden="true" />
 				</button>
 			{/if}
-			<button type="submit" class="search">
+			<button
+				type="submit"
+				class="inline-flex min-h-[2.85rem] flex-none items-center gap-[0.35rem] rounded-xl bg-accent px-4 text-[0.95rem] font-bold text-accent-ink transition-[filter,transform] duration-150 ease-[ease] hover:brightness-[1.08] active:[transform:scale(0.97)] max-[26rem]:px-[0.85rem] motion-reduce:transition-none motion-reduce:active:[transform:none]"
+			>
 				{m.socmedSearch()}
-				<IconArrow class="size-4" aria-hidden="true" />
+				<IconArrow class="size-4 max-[26rem]:hidden" aria-hidden="true" />
 				<span class="sr-only">({m.socmedNewTab()})</span>
 			</button>
 		</div>
 
-		<div class="read">
+		<div class="flex min-h-9 flex-wrap items-center gap-[0.4rem] text-[0.8rem] text-muted">
 			{#if readings.length}
 				<span>{m.socmedReadAs()}</span>
 				{#each readings as kind (kind)}
 					<button
 						type="button"
+						class="relative inline-flex min-h-[2.1rem] items-center gap-[0.3rem] rounded-full bg-accent-soft pr-[0.6rem] pl-3 font-bold text-accent after:absolute after:inset-[-0.35rem_0] after:content-[''] hover:[background-color:color-mix(in_srgb,var(--accent)_22%,transparent)]"
 						aria-label={m.socmedForget({ fact: FACT_LABEL[kind]() })}
 						title={m.socmedForget({ fact: FACT_LABEL[kind]() })}
 						onclick={() => known.set(kind, '')}
@@ -149,7 +169,11 @@
 			{:else}
 				<span>{m.convTry()}</span>
 				{#each EXAMPLES as example (example)}
-					<button type="button" onclick={() => tryOut(example)}>{example}</button>
+					<button
+						type="button"
+						class="relative inline-flex min-h-[2.1rem] items-center gap-[0.3rem] rounded-full bg-accent-soft pr-[0.6rem] pl-3 font-bold text-accent after:absolute after:inset-[-0.35rem_0] after:content-[''] hover:[background-color:color-mix(in_srgb,var(--accent)_22%,transparent)]"
+						onclick={() => tryOut(example)}>{example}</button
+					>
 				{/each}
 			{/if}
 		</div>
@@ -163,19 +187,27 @@
 		/>
 
 		<details>
-			<summary>
+			<summary
+				class="inline-flex min-h-11 cursor-pointer items-center gap-[0.45rem] text-[0.875rem] font-bold text-accent"
+			>
 				<IconTune class="size-4" aria-hidden="true" />
 				{m.socmedRefine()}
-				{#if refined}<span class="count">{refined}</span>{/if}
+				{#if refined}<span
+						class="rounded-full bg-accent px-[0.45rem] text-[0.72rem] text-accent-ink"
+						>{refined}</span
+					>{/if}
 			</summary>
-			<div class="refine">
-				<label class="check">
+			<div class="grid grid-cols-2 gap-3 pt-[0.35rem] min-[40rem]:grid-cols-4">
+				<label
+					class="col-span-full flex min-h-11 min-w-0 cursor-pointer items-center gap-[0.6rem] text-[0.9rem] font-bold text-strong"
+				>
 					<input type="checkbox" class="checkbox checkbox-primary" bind:checked={refine.exact} />
 					{m.socmedRefineExact()}
 				</label>
-				<label>
+				<label class="grid min-w-0 gap-[0.3rem] text-[0.8rem] font-bold text-strong">
 					{m.socmedRefineWithout()}
 					<input
+						class="h-11 w-full min-w-0 rounded-xl border border-line bg-page-2 px-3 text-[1rem] font-medium text-strong focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--ring)] focus-visible:outline-none"
 						type="text"
 						bind:value={refine.without}
 						autocomplete="off"
@@ -183,44 +215,84 @@
 						spellcheck="false"
 					/>
 				</label>
-				<label>
+				<label class="grid min-w-0 gap-[0.3rem] text-[0.8rem] font-bold text-strong">
 					{m.socmedRefineType()}
-					<select bind:value={refine.filetype}>
+					<select
+						class="h-11 w-full min-w-0 rounded-xl border border-line bg-page-2 px-3 text-[1rem] font-medium text-strong focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--ring)] focus-visible:outline-none"
+						bind:value={refine.filetype}
+					>
 						<option value="">{m.socmedRefineAny()}</option>
 						{#each FILES as type (type)}<option value={type}>{type.toUpperCase()}</option>{/each}
 					</select>
 				</label>
-				<label>
+				<label class="grid min-w-0 gap-[0.3rem] text-[0.8rem] font-bold text-strong">
 					{m.socmedRefineAfter()}
-					<input type="date" bind:value={refine.after} max={refine.before || undefined} />
+					<input
+						class="h-11 w-full min-w-0 rounded-xl border border-line bg-page-2 px-3 text-[1rem] font-medium text-strong focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--ring)] focus-visible:outline-none"
+						type="date"
+						bind:value={refine.after}
+						max={refine.before || undefined}
+					/>
 				</label>
-				<label>
+				<label class="grid min-w-0 gap-[0.3rem] text-[0.8rem] font-bold text-strong">
 					{m.socmedRefineBefore()}
-					<input type="date" bind:value={refine.before} min={refine.after || undefined} />
+					<input
+						class="h-11 w-full min-w-0 rounded-xl border border-line bg-page-2 px-3 text-[1rem] font-medium text-strong focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--ring)] focus-visible:outline-none"
+						type="date"
+						bind:value={refine.before}
+						min={refine.after || undefined}
+					/>
 				</label>
 			</div>
 		</details>
 	</form>
 
-	<div class={['preview', waiting && 'is-waiting']}>
-		<h3>{waiting ? m.socmedPreviewExample() : m.socmedPreview()}</h3>
-		<p class="query" translate="no">
-			<span class="host">google.com</span>
+	<div
+		class={[
+			'grid content-start gap-[0.85rem] border-t border-line [background-color:color-mix(in_srgb,var(--accent-soft)_35%,transparent)] p-[1.15rem] min-[40rem]:px-6 min-[40rem]:py-[1.4rem] min-[62rem]:border-t-0 min-[62rem]:border-l min-[62rem]:border-line',
+			waiting && 'max-[61.99rem]:hidden [&_dl]:opacity-75'
+		]}
+	>
+		<h3 class="text-[0.8rem] font-bold text-muted">
+			{waiting ? m.socmedPreviewExample() : m.socmedPreview()}
+		</h3>
+		<p
+			class={[
+				'flex flex-wrap items-center gap-[0.35rem] [font-family:ui-monospace,monospace] text-[0.85rem] leading-[1.5]',
+				waiting && 'opacity-75'
+			]}
+			translate="no"
+		>
+			<span class="text-muted">google.com</span>
 			{#each tokens as token, index (index)}
-				<span class={['piece', token.operator && 'is-operator']}>{token.text}</span>
+				<span
+					class={[
+						'max-w-full rounded-lg border bg-card px-2 py-[0.15rem] font-bold [overflow-wrap:anywhere] motion-safe:animate-[piece-in_200ms_cubic-bezier(0.22,1,0.36,1)]',
+						token.operator
+							? '[border-color:color-mix(in_srgb,var(--accent)_45%,var(--line))] text-accent'
+							: 'border-line text-strong'
+					]}>{token.text}</span
+				>
 			{/each}
 		</p>
 		{#if operators.length}<OperatorList ids={operators} />{/if}
 		{#if !waiting}
-			<div class="links">
+			<div class="flex flex-wrap gap-2">
 				<button
 					type="button"
+					class="inline-flex min-h-11 items-center gap-[0.4rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none"
 					onclick={() => copyText(url, m.docsLinkCopied(), m.toastCopyFailed())}
 				>
 					<IconCopy class="size-4" aria-hidden="true" />{m.socmedCopyUrl()}
 				</button>
 				{#if own}
-					<a href={own} target="_blank" rel="noopener noreferrer" onclick={() => note(own)}>
+					<a
+						class="inline-flex min-h-11 items-center gap-[0.4rem] rounded-full border border-line bg-card px-4 text-[0.85rem] font-bold text-strong transition-[border-color,color] duration-150 ease-[ease] hover:border-accent hover:text-accent motion-reduce:transition-none"
+						href={own}
+						target="_blank"
+						rel="noopener noreferrer"
+						onclick={() => note(own)}
+					>
 						{m.socmedOnItself({ platform: chosen?.label ?? '' })}
 						<IconArrow class="size-4" aria-hidden="true" />
 						<span class="sr-only">({m.socmedNewTab()})</span>
@@ -232,314 +304,10 @@
 </section>
 
 <style>
-	.quick {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		overflow: clip;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-	}
-	form {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		align-content: start;
-		gap: 0.9rem;
-		padding: 1.15rem;
-	}
-	h2 {
-		font-size: 1.15rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.sub {
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.field {
-		display: flex;
-		min-height: 3.5rem;
-		align-items: center;
-		gap: 0.6rem;
-		border: 1.5px solid var(--line);
-		border-radius: 1rem;
-		background: var(--bg-2);
-		padding: 0.3rem 0.35rem 0.3rem 0.95rem;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.field:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--ring);
-	}
-	.field :global(.lens) {
-		color: var(--accent);
-	}
-	.field input {
-		min-width: 0;
-		flex: 1;
-		align-self: stretch;
-		appearance: none;
-		background: transparent;
-		font-size: 1.05rem;
-		font-weight: 600;
-		text-overflow: ellipsis;
-		color: var(--strong);
-		outline: none;
-	}
-	.field input::-webkit-search-cancel-button {
-		display: none;
-	}
-	.field input::placeholder {
-		font-weight: 500;
-		color: var(--muted);
-		opacity: 1;
-	}
-	.empty {
-		display: grid;
-		width: 2.75rem;
-		height: 2.75rem;
-		flex: none;
-		place-items: center;
-		border-radius: 0.7rem;
-		color: var(--muted);
-	}
-	.empty:hover {
-		color: var(--strong);
-	}
-	.search {
-		display: inline-flex;
-		min-height: 2.85rem;
-		flex: none;
-		align-items: center;
-		gap: 0.35rem;
-		border-radius: 0.75rem;
-		background: var(--accent);
-		padding-inline: 1rem;
-		font-size: 0.95rem;
-		font-weight: 700;
-		color: var(--accent-ink);
-		transition:
-			filter 150ms ease,
-			transform 150ms ease;
-	}
-	.search:hover {
-		filter: brightness(1.08);
-	}
-	.search:active {
-		transform: scale(0.97);
-	}
-	.read {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.25rem;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.read button {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.1rem;
-		align-items: center;
-		gap: 0.3rem;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding-inline: 0.75rem 0.6rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	/* 44 px to hit without a taller row. */
-	.read button::after {
-		content: '';
-		position: absolute;
-		inset: -0.35rem 0;
-	}
-	.read button:hover {
-		background: color-mix(in srgb, var(--accent) 22%, transparent);
-	}
-	summary {
-		display: inline-flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.45rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.count {
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0 0.45rem;
-		font-size: 0.72rem;
-		color: var(--accent-ink);
-	}
-	.refine {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-		padding-top: 0.35rem;
-	}
-	.refine label {
-		display: grid;
-		gap: 0.3rem;
-		min-width: 0;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.refine .check {
-		display: flex;
-		grid-column: 1 / -1;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.9rem;
-	}
-	.refine label:not(.check) :is(input, select) {
-		width: 100%;
-		min-width: 0;
-		height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--bg-2);
-		padding-inline: 0.75rem;
-		font-size: 1rem;
-		font-weight: 500;
-		color: var(--strong);
-	}
-	.refine label:not(.check) :is(input, select):focus-visible {
-		border-color: var(--accent);
-		outline: none;
-		box-shadow: 0 0 0 4px var(--ring);
-	}
-	.preview {
-		display: grid;
-		align-content: start;
-		gap: 0.85rem;
-		border-top: 1px solid var(--line);
-		background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
-		padding: 1.15rem;
-	}
-	/* The example needs a place beside the form; below it, it would only be in the way. */
-	@media (max-width: 61.99rem) {
-		.preview.is-waiting {
-			display: none;
-		}
-	}
-	.is-waiting .query,
-	.is-waiting :global(dl) {
-		opacity: 0.75;
-	}
-	.preview h3 {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.query {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem;
-		font-family: ui-monospace, monospace;
-		font-size: 0.85rem;
-		line-height: 1.5;
-	}
-	.host {
-		color: var(--muted);
-	}
-	.piece {
-		max-width: 100%;
-		border-radius: 0.5rem;
-		border: 1px solid var(--line);
-		background: var(--card);
-		padding: 0.15rem 0.5rem;
-		font-weight: 700;
-		overflow-wrap: anywhere;
-		color: var(--strong);
-	}
-	.is-operator {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-		color: var(--accent);
-	}
-	.links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.links > * {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			color 150ms ease;
-	}
-	.links > *:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	@media (min-width: 40rem) {
-		form,
-		.preview {
-			padding: 1.4rem 1.5rem;
-		}
-		.refine {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-	}
-	@media (min-width: 62rem) {
-		.quick {
-			grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
-		}
-		.preview {
-			display: grid;
-			border-top: 0;
-			border-left: 1px solid var(--line);
-		}
-	}
-	/* On a small phone the text needs the room of the icons. */
-	@media (max-width: 26rem) {
-		.field :global(.lens),
-		.search :global(svg) {
-			display: none;
-		}
-		.search {
-			padding-inline: 0.85rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.piece {
-			animation: piece-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
-		}
-	}
-	@keyframes piece-in {
+	@keyframes -global-piece-in {
 		from {
 			opacity: 0;
 			transform: translateY(5px) scale(0.96);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.field,
-		.search,
-		.links > * {
-			transition: none;
-		}
-		.search:active {
-			transform: none;
 		}
 	}
 </style>

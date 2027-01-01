@@ -87,13 +87,21 @@
 	const rows = $derived(net.answers[net.ask]);
 	const first = $derived(rows[0]);
 	const others = $derived(net.questions.filter((id) => id !== net.ask));
+
+	const turnButton =
+		'grid size-11 place-items-center rounded-full text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 motion-reduce:transition-none';
 </script>
 
-<div class="lead" data-lead>
+<div class="flow-root p-[0.7rem_0.5rem_0.4rem]" data-lead>
 	{#if net.questions.length > 1}
-		<div class="turn" role="group" aria-label={m.nmAskMore()}>
+		<div
+			class="flex float-right mt-[-0.65rem] mr-[-0.4rem] mb-[-0.35rem] ml-[0.25rem]"
+			role="group"
+			aria-label={m.nmAskMore()}
+		>
 			<button
 				type="button"
+				class={turnButton}
 				aria-label={m.nmAskPrevious()}
 				title="{m.nmAskPrevious()} (←)"
 				onclick={() => net.walk(-1)}
@@ -102,6 +110,7 @@
 			</button>
 			<button
 				type="button"
+				class="{turnButton} -ml-[0.35rem]"
 				aria-label={m.nmAskNext()}
 				title="{m.nmAskNext()} (→)"
 				onclick={() => net.walk(1)}
@@ -111,8 +120,8 @@
 		</div>
 	{/if}
 	<div aria-live="polite">
-		<h2>{question.title()}</h2>
-		<p>
+		<h2 class="text-[1.05rem] leading-[1.25] font-extrabold text-strong">{question.title()}</h2>
+		<p class="mt-[0.2rem] text-sm leading-[1.4] text-ink">
 			{first
 				? question.says(net.byId.get(first.id)!.name, first)
 				: net.filterCount
@@ -123,7 +132,7 @@
 </div>
 
 {#if rows.length}
-	<p class="unit">{question.unit()}</p>
+	<p class="pr-[2.2rem] pt-2 pb-0 pl-2 text-right text-xs text-muted">{question.unit()}</p>
 	{#key net.ask}
 		<ol>
 			{#each rows as answer, i (answer.id)}
@@ -138,15 +147,19 @@
 			{/each}
 		</ol>
 	{/key}
-	<p class="how">{question.how()}</p>
+	<p class="px-2 pt-2 text-[0.78rem] leading-[1.45] text-muted">{question.how()}</p>
 {/if}
 
 {#if others.length}
-	<h3>{m.nmAskMore()}</h3>
-	<ul class="more">
+	<h3 class="px-2 pt-[1.1rem] pb-[0.3rem] text-[0.8rem] font-bold text-muted">{m.nmAskMore()}</h3>
+	<ul>
 		{#each others as id (id)}
 			<li>
-				<button type="button" onclick={() => net.question(id)}>
+				<button
+					type="button"
+					class="flex min-h-11 w-full items-center gap-2 rounded-[0.7rem] px-2 py-[0.4rem] text-left text-[0.9rem] font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px] motion-reduce:transition-none"
+					onclick={() => net.question(id)}
+				>
 					<span class="min-w-0 flex-1">{QUESTIONS[id].title()}</span>
 					<IconChevronRight class="size-4 shrink-0" aria-hidden="true" />
 				</button>
@@ -154,46 +167,4 @@
 		{/each}
 	</ul>
 {/if}
-<p class="how">{m.nmNetHint()}</p>
-
-<style>
-	.unit {
-		padding: 0.5rem 2.2rem 0 0.5rem;
-		font-size: 0.75rem;
-		text-align: right;
-		color: var(--muted);
-	}
-	.how {
-		padding: 0.5rem 0.5rem 0;
-		font-size: 0.78rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	h3 {
-		padding: 1.1rem 0.5rem 0.3rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.more button {
-		display: flex;
-		width: 100%;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border-radius: 0.7rem;
-		padding: 0.4rem 0.5rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		text-align: left;
-		color: var(--accent);
-		transition: background-color 150ms ease;
-	}
-	.more button:hover {
-		background: var(--accent-soft);
-	}
-	.more button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-</style>
+<p class="px-2 pt-2 text-[0.78rem] leading-[1.45] text-muted">{m.nmNetHint()}</p>

@@ -54,18 +54,31 @@
 		});
 </script>
 
-<div class="start">
-	<section class="example">
-		<div class="words">
-			<h2>{m.osintStartExampleTitle()}</h2>
-			<p>{m.osintStartExampleText()}</p>
-			<button type="button" class="primary" onclick={example} disabled={busy}>
+<div
+	class="start grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start gap-4 max-[900px]:grid-cols-[minmax(0,1fr)]"
+>
+	<section
+		class="example grid grid-cols-[minmax(0,1fr)] gap-[0.85rem] rounded-2xl border border-line bg-card p-[1.1rem] max-[480px]:p-[0.85rem]"
+	>
+		<div class="words grid justify-items-start gap-[0.6rem]">
+			<h2 class="m-0 text-[1.15rem] font-extrabold text-strong text-balance">
+				{m.osintStartExampleTitle()}
+			</h2>
+			<p class="m-0 max-w-[62ch] text-[0.92rem] leading-[1.55] text-ink">
+				{m.osintStartExampleText()}
+			</p>
+			<button
+				type="button"
+				class="primary inline-flex min-h-11 items-center justify-center gap-[0.45rem] rounded-full border border-transparent bg-accent px-[1.1rem] py-[0.4rem] text-[0.9rem] font-bold text-accent-ink transition-[border-color,filter] duration-150 hover:brightness-110 disabled:opacity-55"
+				onclick={example}
+				disabled={busy}
+			>
 				<IconPlay aria-hidden="true" />
 				{m.osintStartExample()}
 			</button>
-			<small>{m.osintStartExampleFiction()}</small>
+			<small class="text-[0.8rem] leading-[1.5] text-muted">{m.osintStartExampleFiction()}</small>
 		</div>
-		<figure>
+		<figure class="m-0 grid grid-cols-[minmax(0,1fr)] gap-[0.45rem]">
 			<GraphCanvas
 				still
 				entities={preview.entities}
@@ -74,7 +87,7 @@
 				path={proof?.nodeIds ?? []}
 			/>
 			{#if proof}
-				<figcaption>
+				<figcaption class="text-[0.8rem] leading-[1.5] text-muted">
 					{m.osintStartExampleCaption({
 						count: proof.steps.length,
 						percent: `${Math.round(proof.confidence * 100)} %`
@@ -84,213 +97,84 @@
 		</figure>
 	</section>
 
-	<section class="own">
-		<h2>{m.osintStartOwn()}</h2>
-		<label class="field">
+	<section
+		class="own grid grid-cols-[minmax(0,1fr)] gap-[0.85rem] rounded-2xl border border-line bg-card p-[1.1rem] max-[480px]:p-[0.85rem]"
+	>
+		<h2 class="m-0 text-[1.15rem] font-extrabold text-strong text-balance">{m.osintStartOwn()}</h2>
+		<label class="field grid gap-[0.3rem] text-[0.85rem] font-bold text-ink">
 			<span>{m.osintCaseName()}</span>
-			<input bind:value={name} placeholder={m.osintStartNameHint()} maxlength="120" />
+			<input
+				class="min-h-11 w-full rounded-[0.7rem] border border-line bg-page px-3 py-[0.55rem] text-base font-normal text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+				bind:value={name}
+				placeholder={m.osintStartNameHint()}
+				maxlength="120"
+			/>
 		</label>
-		<label class="field">
+		<label class="field grid gap-[0.3rem] text-[0.85rem] font-bold text-ink">
 			<span>{m.osintStartText()}</span>
-			<textarea bind:value={text} rows="4" placeholder={m.osintPastePlaceholder()}></textarea>
+			<textarea
+				class="min-h-11 w-full resize-y rounded-[0.7rem] border border-line bg-page px-3 py-[0.55rem] text-base font-normal text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+				bind:value={text}
+				rows="4"
+				placeholder={m.osintPastePlaceholder()}></textarea>
 		</label>
-		<div class="found" aria-live="polite">
+		<div class="found empty:hidden" aria-live="polite">
 			{#if found.length}
-				<ul>
+				<ul class="m-0 flex list-none flex-wrap gap-[0.35rem] p-0">
 					{#each found.slice(0, 12) as finding (finding.key)}
-						<li title={finding.label}>
-							<span class="dot" style:--tone={ENTITY_COLORS[finding.type]}></span>
-							<b>{finding.label}</b>
-							<span>{entityTypeLabel(finding.type)}</span>
+						<li
+							class="inline-flex max-w-full items-center gap-[0.4rem] rounded-full border border-line px-[0.65rem] py-1 text-[0.8rem] text-muted"
+							title={finding.label}
+						>
+							<span
+								class="dot size-2 shrink-0 rounded-full bg-[var(--tone)]"
+								style:--tone={ENTITY_COLORS[finding.type]}
+							></span>
+							<b class="truncate text-strong">{finding.label}</b>
+							<span class="shrink-0">{entityTypeLabel(finding.type)}</span>
 						</li>
 					{/each}
 				</ul>
 			{:else if text.trim()}
-				<p>{m.osintNothingFound()}</p>
+				<p class="m-0 max-w-[62ch] text-[0.92rem] leading-[1.55] text-ink">
+					{m.osintNothingFound()}
+				</p>
 			{/if}
 		</div>
-		<div class="actions">
+		<div class="actions flex flex-wrap gap-2 max-[480px]:[&>*]:flex-[1_1_100%]">
 			{#if found.length}
-				<button type="button" class="primary" onclick={pasted} disabled={busy}>
+				<button
+					type="button"
+					class="primary inline-flex min-h-11 items-center justify-center gap-[0.45rem] rounded-full border border-transparent bg-accent px-[1.1rem] py-[0.4rem] text-[0.9rem] font-bold text-accent-ink transition-[border-color,filter] duration-150 hover:brightness-110 disabled:opacity-55"
+					onclick={pasted}
+					disabled={busy}
+				>
 					<IconText aria-hidden="true" />
 					{m.osintStartWithFound({ count: found.length })}
 				</button>
 			{:else}
-				<button type="button" class="primary" onclick={blank} disabled={busy}>
+				<button
+					type="button"
+					class="primary inline-flex min-h-11 items-center justify-center gap-[0.45rem] rounded-full border border-transparent bg-accent px-[1.1rem] py-[0.4rem] text-[0.9rem] font-bold text-accent-ink transition-[border-color,filter] duration-150 hover:brightness-110 disabled:opacity-55"
+					onclick={blank}
+					disabled={busy}
+				>
 					<IconPlus aria-hidden="true" />
 					{m.osintStartBlank()}
 				</button>
 			{/if}
-			<button type="button" class="quiet" onclick={onimport} disabled={busy}>
+			<button
+				type="button"
+				class="quiet inline-flex min-h-11 items-center justify-center gap-[0.45rem] rounded-full border border-line px-[1.1rem] py-[0.4rem] text-[0.9rem] font-bold text-ink transition-[border-color,filter] duration-150 hover:border-accent disabled:opacity-55"
+				onclick={onimport}
+				disabled={busy}
+			>
 				<IconUpload aria-hidden="true" />
 				{m.osintStartImport()}
 			</button>
 		</div>
-		<p class="note">{m.osintStartPrivate()}</p>
+		<p class="note m-0 max-w-[62ch] text-[0.8rem] leading-[1.5] text-muted">
+			{m.osintStartPrivate()}
+		</p>
 	</section>
 </div>
-
-<style>
-	.start {
-		display: grid;
-		grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-		gap: 1rem;
-		align-items: start;
-	}
-	section {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.85rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 1.1rem;
-	}
-	.words {
-		display: grid;
-		justify-items: start;
-		gap: 0.6rem;
-	}
-	h2 {
-		margin: 0;
-		color: var(--strong);
-		font-size: 1.15rem;
-		font-weight: 800;
-		text-wrap: balance;
-	}
-	p {
-		margin: 0;
-		max-width: 62ch;
-		color: var(--ink);
-		font-size: 0.92rem;
-		line-height: 1.55;
-	}
-	small,
-	.note,
-	figcaption {
-		color: var(--muted);
-		font-size: 0.8rem;
-		line-height: 1.5;
-	}
-	figure {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.45rem;
-		margin: 0;
-	}
-	.field {
-		display: grid;
-		gap: 0.3rem;
-		color: var(--ink);
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-	input,
-	textarea {
-		width: 100%;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--bg);
-		padding: 0.55rem 0.75rem;
-		color: var(--ink);
-		font-size: 1rem;
-		font-weight: 400;
-	}
-	textarea {
-		resize: vertical;
-	}
-	:is(input, textarea):focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 1px;
-	}
-	.found:empty {
-		display: none;
-	}
-	.found ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.found li {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		max-width: 100%;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0.25rem 0.65rem;
-		color: var(--muted);
-		font-size: 0.8rem;
-	}
-	.found b {
-		overflow: hidden;
-		color: var(--strong);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.found li span:last-child {
-		flex-shrink: 0;
-	}
-	.dot {
-		flex-shrink: 0;
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 999px;
-		background: var(--tone);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.primary,
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		min-height: 2.75rem;
-		border: 1px solid transparent;
-		border-radius: 999px;
-		padding: 0.4rem 1.1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		transition:
-			border-color 150ms,
-			filter 150ms;
-	}
-	.primary {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.primary:hover {
-		filter: brightness(1.08);
-	}
-	.quiet {
-		border-color: var(--line);
-		color: var(--ink);
-	}
-	.quiet:hover {
-		border-color: var(--accent);
-	}
-	button:disabled {
-		opacity: 0.55;
-	}
-	@media (max-width: 900px) {
-		.start {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-	@media (max-width: 480px) {
-		section {
-			padding: 0.85rem;
-		}
-		.actions > * {
-			flex: 1 1 100%;
-		}
-	}
-</style>

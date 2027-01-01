@@ -262,7 +262,12 @@
 
 {#snippet drawing()}
 	{#each placedEdges as { edge, a, b, proves } (edge.id)}
-		<g class={['edge', path.length > 0 && !proves && 'faint']}>
+		<g
+			class={[
+				'edge transition-opacity duration-200',
+				path.length > 0 && !proves && 'faint opacity-30'
+			]}
+		>
 			<line
 				x1={a.x}
 				y1={a.y}
@@ -281,11 +286,19 @@
 		</g>
 	{/each}
 	{#if pathLine}
-		<path class="proof" d={pathLine} />
+		<path
+			class="proof pointer-events-none fill-none stroke-accent [stroke-width:4] [stroke-linecap:round] [stroke-linejoin:round] [stroke-dasharray:2_12] motion-safe:animate-[walk_900ms_linear_infinite]"
+			d={pathLine}
+		/>
 	{/if}
 	{#each placedEdges as { edge, a, b, named } (edge.id)}
 		{#if named}
-			<text class="relation" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 4} text-anchor="middle">
+			<text
+				class="relation pointer-events-none fill-ink text-[12px] font-semibold [stroke:var(--bg-2)] [stroke-width:4] [stroke-linejoin:round] [paint-order:stroke]"
+				x={(a.x + b.x) / 2}
+				y={(a.y + b.y) / 2 + 4}
+				text-anchor="middle"
+			>
 				{narrow ? '' : `${relationLabel(edge.relation)} · `}{percent(edge.confidence)}
 			</text>
 		{/if}
@@ -293,10 +306,11 @@
 	{#each placedEntities as { entity, at, above } (entity.id)}
 		<g
 			class={[
-				'node',
+				'node group transition-opacity duration-200 focus-visible:outline-none',
+				!still && 'cursor-pointer touch-none',
 				selectedId === entity.id && 'selected',
 				linkFrom === entity.id && 'source',
-				path.length > 0 && !onPath.has(entity.id) && 'faint'
+				path.length > 0 && !onPath.has(entity.id) && 'faint opacity-30'
 			]}
 			transform={`translate(${at.x} ${at.y})`}
 			role={still ? undefined : 'button'}
@@ -312,15 +326,29 @@
 						choose(entity.id);
 					}}
 		>
-			<g class="body">
-				<circle class="halo" r="27" fill={ENTITY_COLORS[entity.type]} fill-opacity="0.1" />
+			<g class="body motion-safe:animate-[appear_220ms_ease-out]">
+				<circle
+					class={[
+						'halo group-focus-visible:stroke-accent group-focus-visible:[stroke-width:3]',
+						linkFrom === entity.id && 'fill-accent [fill-opacity:0.35]'
+					]}
+					r="27"
+					fill={ENTITY_COLORS[entity.type]}
+					fill-opacity="0.1"
+				/>
 				<circle
 					r="20"
 					fill="var(--card)"
 					stroke={ENTITY_COLORS[entity.type]}
 					stroke-width={selectedId === entity.id ? 4 : 2}
 				/>
-				<text text-anchor="middle" dy="4" font-size="11" font-weight="800">{initials(entity)}</text>
+				<text
+					class="pointer-events-none fill-ink"
+					text-anchor="middle"
+					dy="4"
+					font-size="11"
+					font-weight="800">{initials(entity)}</text
+				>
 				{#if entity.admiralty}
 					<g transform="translate(16 -15)">
 						<circle
@@ -329,13 +357,17 @@
 							stroke="var(--bg-2)"
 							stroke-width="1.5"
 						/>
-						<text class="code" text-anchor="middle" dy="3.5" font-size="10" font-weight="800"
-							>{admiraltyCode(entity.admiralty)}</text
+						<text
+							class="code pointer-events-none fill-[#04152b]"
+							text-anchor="middle"
+							dy="3.5"
+							font-size="10"
+							font-weight="800">{admiraltyCode(entity.admiralty)}</text
 						>
 					</g>
 				{/if}
 				<text
-					class="name"
+					class="name pointer-events-none fill-strong [stroke:var(--bg-2)] [stroke-width:4] [stroke-linejoin:round] [paint-order:stroke]"
 					text-anchor="middle"
 					y={above ? -32 : 38}
 					font-size="12"
@@ -352,32 +384,52 @@
 	}}
 />
 
-<div class={['canvas', linking && 'linking']} bind:clientWidth={boxWidth}>
+<div
+	class={[
+		'canvas relative overflow-hidden rounded-2xl border bg-page-2',
+		linking ? 'linking border-accent' : 'border-line'
+	]}
+	bind:clientWidth={boxWidth}
+>
 	{#if still}
 		<svg
 			{width}
 			{height}
 			viewBox="0 0 {width} {height}"
+			class="block max-w-full"
 			role="img"
 			aria-label={m.osintGraphLabel()}
 		>
 			{@render drawing()}
 		</svg>
 	{:else if entities.length === 0}
-		<p class="empty">{m.osintGraphEmpty()}</p>
+		<p class="empty m-0 grid min-h-72 place-items-center p-8 text-center text-[0.9rem] text-muted">
+			{m.osintGraphEmpty()}
+		</p>
 	{:else}
-		<div class="controls">
-			<p class="guide" role="status">
+		<div
+			class="controls flex items-center gap-[0.15rem] border-b border-line bg-card px-[0.4rem] py-1"
+		>
+			<p
+				class="guide m-0 min-w-0 flex-1 px-2 text-[0.85rem] leading-[1.25] font-bold text-strong"
+				role="status"
+			>
 				{#if linking}{linkFrom ? m.osintConnectSecond() : m.osintConnectFirst()}{/if}
 			</p>
 			{#if onconnect && entities.length > 1}
-				<button type="button" class="wide" aria-pressed={linking} onclick={toggleLinking}>
+				<button
+					type="button"
+					class="wide inline-flex h-9 min-w-9 items-center justify-center gap-[0.35rem] rounded-full px-3 text-[0.8rem] font-bold text-muted transition-[color,background-color] duration-150 hover:bg-accent-soft hover:text-accent aria-pressed:bg-accent aria-pressed:text-accent-ink [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
+					aria-pressed={linking}
+					onclick={toggleLinking}
+				>
 					<IconLink aria-hidden="true" />
 					{m.osintConnect()}
 				</button>
 			{/if}
 			<button
 				type="button"
+				class="inline-flex h-9 min-w-9 items-center justify-center gap-[0.35rem] rounded-full text-[0.8rem] font-bold text-muted transition-[color,background-color] duration-150 hover:bg-accent-soft hover:text-accent aria-pressed:bg-accent aria-pressed:text-accent-ink [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
 				onclick={() => zoomBy(1.25)}
 				aria-label={m.osintZoomIn()}
 				title={m.osintZoomIn()}
@@ -386,6 +438,7 @@
 			</button>
 			<button
 				type="button"
+				class="inline-flex h-9 min-w-9 items-center justify-center gap-[0.35rem] rounded-full text-[0.8rem] font-bold text-muted transition-[color,background-color] duration-150 hover:bg-accent-soft hover:text-accent aria-pressed:bg-accent aria-pressed:text-accent-ink [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
 				onclick={() => zoomBy(1 / 1.25)}
 				aria-label={m.osintZoomOut()}
 				title={m.osintZoomOut()}
@@ -394,6 +447,7 @@
 			</button>
 			<button
 				type="button"
+				class="inline-flex h-9 min-w-9 items-center justify-center gap-[0.35rem] rounded-full text-[0.8rem] font-bold text-muted transition-[color,background-color] duration-150 hover:bg-accent-soft hover:text-accent aria-pressed:bg-accent aria-pressed:text-accent-ink [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
 				onclick={reset}
 				aria-label={m.osintZoomReset()}
 				title={m.osintZoomReset()}
@@ -406,7 +460,10 @@
 			{width}
 			{height}
 			viewBox="0 0 {width} {height}"
-			class={{ free: zoom > 1 }}
+			class={[
+				'block max-w-full cursor-grab active:cursor-grabbing',
+				zoom > 1 ? 'free touch-none' : 'touch-pan-y'
+			]}
 			role="group"
 			aria-label={m.osintGraphLabel()}
 			onpointermove={pointerMove}
@@ -438,157 +495,13 @@
 </div>
 
 <style>
-	.canvas {
-		position: relative;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--bg-2);
-	}
-	.canvas.linking {
-		border-color: var(--accent);
-	}
-	svg {
-		display: block;
-		max-width: 100%;
-	}
-	/* A finger moving up or down scrolls the page until the graph is enlarged. */
-	svg[role='group'] {
-		cursor: grab;
-		touch-action: pan-y;
-	}
-	svg[role='group'].free {
-		touch-action: none;
-	}
-	svg[role='group']:active {
-		cursor: grabbing;
-	}
-	.controls {
-		display: flex;
-		align-items: center;
-		gap: 0.15rem;
-		border-bottom: 1px solid var(--line);
-		background: var(--card);
-		padding: 0.25rem 0.4rem;
-	}
-	.controls button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		min-width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 999px;
-		color: var(--muted);
-		font-size: 0.8rem;
-		font-weight: 700;
-		transition:
-			color 150ms,
-			background-color 150ms;
-	}
-	.controls .wide {
-		padding-inline: 0.75rem;
-	}
-	.controls button:hover {
-		color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.controls [aria-pressed='true'] {
-		color: var(--accent-ink);
-		background: var(--accent);
-	}
-	.guide {
-		flex: 1;
-		min-width: 0;
-		margin: 0;
-		padding-inline: 0.5rem;
-		color: var(--strong);
-		font-size: 0.85rem;
-		font-weight: 700;
-		line-height: 1.25;
-	}
-	.empty {
-		display: grid;
-		place-items: center;
-		min-height: 18rem;
-		margin: 0;
-		padding: 2rem;
-		color: var(--muted);
-		font-size: 0.9rem;
-		text-align: center;
-	}
-	.edge,
-	.node {
-		transition: opacity 200ms;
-	}
-	.faint {
-		opacity: 0.3;
-	}
-	.proof {
-		fill: none;
-		stroke: var(--accent);
-		stroke-width: 4;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-dasharray: 2 12;
-		pointer-events: none;
-	}
-	.node[role='button'] {
-		cursor: pointer;
-		touch-action: none;
-	}
-	.node:focus-visible {
-		outline: none;
-	}
-	.node:focus-visible .halo {
-		stroke: var(--accent);
-		stroke-width: 3;
-	}
-	.node.source .halo {
-		fill: var(--accent);
-		fill-opacity: 0.35;
-	}
-	text {
-		fill: var(--ink);
-		pointer-events: none;
-	}
-	.code {
-		fill: #04152b;
-	}
-	.name,
-	.relation {
-		fill: var(--strong);
-		stroke: var(--bg-2);
-		stroke-width: 4;
-		stroke-linejoin: round;
-		paint-order: stroke;
-	}
-	.relation {
-		fill: var(--ink);
-		font-size: 12px;
-		font-weight: 600;
-	}
-	@media (pointer: coarse) {
-		.controls button {
-			min-width: 2.75rem;
-			height: 2.75rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.body {
-			animation: appear 220ms ease-out;
-		}
-		.proof {
-			animation: walk 900ms linear infinite;
-		}
-	}
-	@keyframes appear {
+	@keyframes -global-appear {
 		from {
 			opacity: 0;
 			transform: scale(0.6);
 		}
 	}
-	@keyframes walk {
+	@keyframes -global-walk {
 		to {
 			stroke-dashoffset: -14;
 		}

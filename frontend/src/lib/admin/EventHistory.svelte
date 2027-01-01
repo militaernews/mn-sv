@@ -79,51 +79,80 @@
 	<FilterChips options={kinds} bind:value={kind} label={m.adminUsersEvent()} small />
 {/if}
 
-<div class="days">
+<div class="mt-4 grid gap-5">
 	{#each days as { day, events: list } (day)}
 		<section aria-labelledby="day-{day}">
-			<h3 id="day-{day}">
-				{#if dayName(day)}<strong>{dayName(day)}</strong>{/if}
+			<h3
+				class="flex flex-wrap gap-x-2 gap-y-[0.1rem] pb-[0.35rem] text-xs font-semibold text-muted"
+			>
+				{#if dayName(day)}<strong class="text-strong first-letter:uppercase">{dayName(day)}</strong
+					>{/if}
 				{utc ? formatDateUtc(list[0].at) : formatDate(list[0].at)}
 			</h3>
-			<ul>
+			<ul class="border-l-2 border-line">
 				{#each list as event, index (index)}
 					{const detail = $derived(eventDetail(event))}
 					{const target = $derived(eventTarget(event))}
-					<li data-bad={event.kind === 'error' || undefined}>
-						<time datetime={new Date(event.at).toISOString()} title={formatDateTime(event.at)}>
+					<li
+						class={[
+							"relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] gap-x-3 py-[0.4rem] pr-0 pl-[0.9rem] text-sm before:absolute before:top-[0.8rem] before:left-[calc(-0.25rem_-_1px)] before:size-2 before:rounded-full before:shadow-[0_0_0_3px_var(--card)] before:content-[''] max-[40rem]:grid-cols-[2.75rem_minmax(0,1fr)]",
+							event.kind === 'error' ? 'before:bg-[var(--color-error)]' : 'before:bg-accent'
+						]}
+						data-bad={event.kind === 'error' || undefined}
+					>
+						<time
+							class="text-[0.8125rem] tabular-nums text-muted"
+							datetime={new Date(event.at).toISOString()}
+							title={formatDateTime(event.at)}
+						>
 							{formatDateTime(event.at).slice(-5)}
 						</time>
 						<div class="min-w-0">
-							<span class="font-semibold text-[var(--strong)]">{eventName(event.kind)}</span>
+							<span class="font-semibold text-strong">{eventName(event.kind)}</span>
 							{#if target.href}
-								<a class="target is-link" href={target.href}>{target.text}</a>
+								<a
+									class="mx-[0.35rem] py-[0.6rem] font-mono text-[0.8125rem] [overflow-wrap:anywhere] underline underline-offset-[3px] hover:text-accent"
+									href={target.href}>{target.text}</a
+								>
 							{:else if target.text}
-								<span class="target">{target.text}</span>
+								<span class="mx-[0.35rem] [overflow-wrap:anywhere]">{target.text}</span>
 							{/if}
 							{#if event.times > 1}
 								<span
-									class="times"
+									class="text-xs font-bold whitespace-nowrap tabular-nums text-muted"
 									title="{formatDateTime(event.since)} – {formatDateTime(event.at)}"
 								>
 									× {event.times}
 								</span>
 							{/if}
 							{#if event.newRole}
-								<span class="admin-pill" data-tone={roleTone(event.newRole)}>
+								<span
+									class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+									data-tone={roleTone(event.newRole)}
+								>
 									{m.adminUsersNewRole({ role: roleLabel(event.newRole) })}
 								</span>
 							{/if}
-							{#if detail}<span class="detail">{detail}</span>{/if}
+							{#if detail}<span class="block text-xs [overflow-wrap:anywhere] text-muted"
+									>{detail}</span
+								>{/if}
 						</div>
 						{#if !people}
-							<code>{event.kind}</code>
+							<code class="self-center text-[0.6875rem] text-muted max-[40rem]:hidden"
+								>{event.kind}</code
+							>
 						{:else if event.uid}
-							<a class="who" href="/admin/users/{event.uid}">
+							<a
+								class="max-[40rem]:col-start-2 -my-[0.7rem] py-[0.7rem] text-[0.8125rem] font-semibold [overflow-wrap:anywhere] text-accent hover:underline hover:underline-offset-[3px]"
+								href="/admin/users/{event.uid}"
+							>
 								{people[event.uid] ?? `#${event.uid}`}
 							</a>
 						{:else}
-							<span class="who">{m.adminEventVisitor()}</span>
+							<span
+								class="text-[0.8125rem] [overflow-wrap:anywhere] text-muted max-[40rem]:col-start-2"
+								>{m.adminEventVisitor()}</span
+							>
 						{/if}
 					</li>
 				{/each}
@@ -132,120 +161,11 @@
 	{/each}
 </div>
 {#if told.length > show}
-	<button type="button" class="mn-button mt-4" onclick={() => (all = !all)}>
+	<button
+		type="button"
+		class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 mt-4"
+		onclick={() => (all = !all)}
+	>
 		{all ? m.showLess() : m.intelShowAll({ count: told.length })}
 	</button>
 {/if}
-
-<style>
-	.days {
-		display: grid;
-		gap: 1.25rem;
-		margin-top: 1rem;
-	}
-	h3 {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.1rem 0.5rem;
-		padding-bottom: 0.35rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	h3 strong {
-		color: var(--strong);
-	}
-	h3 strong::first-letter {
-		text-transform: uppercase;
-	}
-	ul {
-		border-left: 2px solid var(--line);
-	}
-	li {
-		position: relative;
-		display: grid;
-		grid-template-columns: 2.75rem minmax(0, 1fr) auto;
-		gap: 0 0.75rem;
-		padding: 0.4rem 0 0.4rem 0.9rem;
-		font-size: 0.875rem;
-	}
-	li::before {
-		content: '';
-		position: absolute;
-		top: 0.8rem;
-		left: calc(-0.25rem - 1px);
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 999px;
-		background: var(--accent);
-		box-shadow: 0 0 0 3px var(--card);
-	}
-	li[data-bad]::before {
-		background: var(--color-error);
-	}
-	time {
-		font-size: 0.8125rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.target {
-		margin-inline: 0.35rem;
-		overflow-wrap: anywhere;
-	}
-	.times {
-		white-space: nowrap;
-		font-size: 0.75rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.is-link {
-		padding-block: 0.6rem;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.is-link:hover {
-		color: var(--accent);
-	}
-	.detail {
-		display: block;
-		font-size: 0.75rem;
-		color: var(--muted);
-		overflow-wrap: anywhere;
-	}
-	code {
-		align-self: center;
-		font-size: 0.6875rem;
-		color: var(--muted);
-	}
-	.who {
-		font-size: 0.8125rem;
-		overflow-wrap: anywhere;
-		color: var(--muted);
-	}
-	a.who {
-		/* 44 px for a finger, without pushing the rows apart. */
-		margin-block: -0.7rem;
-		padding-block: 0.7rem;
-		font-weight: 600;
-		color: var(--accent);
-	}
-	a.who:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	@media (width < 40rem) {
-		li {
-			grid-template-columns: 2.75rem minmax(0, 1fr);
-		}
-		.who {
-			grid-column: 2;
-		}
-		/* The name of the event says the same. */
-		code {
-			display: none;
-		}
-	}
-</style>

@@ -38,13 +38,15 @@
 
 {#snippet marked(text: string)}
 	{#each highlightWords(text, q) as part, index (index)}
-		{#if part.hit}<mark class="mn-mark">{part.text}</mark>{:else}{part.text}{/if}
+		{#if part.hit}<mark class="rounded-[0.3em] bg-accent/25 px-[0.12em] text-inherit"
+				>{part.text}</mark
+			>{:else}{part.text}{/if}
 	{/each}
 {/snippet}
 
 {#key localeState.value}
 	<SeoHead title={m.aboutLegal()} description={m.aboutLegalText()} path="/legal" />
-	<PageShell class="legal-index">
+	<PageShell class="@container">
 		<PageHeader title={m.aboutLegal()} lead={m.aboutLegalText()}>
 			<SearchField
 				bind:value={q}
@@ -60,14 +62,19 @@
 
 		{#if q.trim()}
 			{#if hits.length}
-				<ul class="hits">
+				<ul class="mt-5 grid gap-3">
 					{#each hits as hit (hit.href)}
 						{const slug = $derived(LEGAL_SLUGS.find((known) => known === hit.slug))}
 						<li>
-							<a href={hit.href}>
-								<span class="where">{slug && LEGAL_TITLE[slug]()}</span>
-								<strong>{@render marked(hit.title)}</strong>
-								<span class="around">{@render marked(hit.snippet)}</span>
+							<a
+								class="grid gap-[0.15rem] rounded-card border border-line bg-card px-[1.125rem] py-[0.875rem] leading-normal transition-colors duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none"
+								href={hit.href}
+							>
+								<span class="text-[0.8125rem] font-bold text-accent"
+									>{slug && LEGAL_TITLE[slug]()}</span
+								>
+								<strong class="text-strong">{@render marked(hit.title)}</strong>
+								<span class="text-[0.9375rem] text-muted">{@render marked(hit.snippet)}</span>
 							</a>
 						</li>
 					{/each}
@@ -76,17 +83,34 @@
 				<EmptyState title={m.docsNothing({ query: q.trim() })} text={m.docsNothingHint()} />
 			{/if}
 		{:else}
-			<ul class="papers">
+			<ul class="mt-5 grid gap-3 @min-[40rem]:grid-cols-2 @min-[40rem]:gap-4">
 				{#each LEGAL_SLUGS as slug, index (slug)}
-					<li {@attach revealing({ y: 14, delay: index * 40 })}>
-						<a href={LEGAL_HREF(slug)} class="paper">
-							<strong>{LEGAL_TITLE[slug]()}</strong>
+					<li
+						class="rounded-card border border-line bg-card transition-colors duration-150 ease-[ease] hover:border-accent motion-reduce:transition-none"
+						{@attach revealing({ y: 14, delay: index * 40 })}
+					>
+						<a
+							class="group/paper relative grid gap-[0.15rem] rounded-[inherit] py-4 pr-12 pl-[1.125rem] leading-normal text-muted"
+							href={LEGAL_HREF(slug)}
+						>
+							<strong class="text-[1.125rem] text-strong">{LEGAL_TITLE[slug]()}</strong>
 							<span>{LEGAL_SUMMARY[slug]()}</span>
-							<IconArrow aria-hidden="true" />
+							<IconArrow
+								class="absolute top-1/2 right-[1.125rem] size-[1.125rem] text-accent transition-[translate] duration-150 ease-[ease] [translate:0_-50%] group-hover/paper:[translate:3px_-50%] motion-reduce:transition-none motion-reduce:group-hover/paper:[translate:0_-50%] @min-[40rem]:top-[1.9rem]"
+								aria-hidden="true"
+							/>
 						</a>
-						<ul class="parts" {lang}>
+						<ul
+							class="hidden @min-[40rem]:mx-[1.125rem] @min-[40rem]:mb-[0.875rem] @min-[40rem]:grid @min-[40rem]:border-t @min-[40rem]:border-line @min-[40rem]:pt-2"
+							{lang}
+						>
 							{#each data.parts[lang].filter((part) => part.slug === slug) as part (part.id)}
-								<li><a href="{LEGAL_HREF(slug)}#{part.id}">{part.title}</a></li>
+								<li>
+									<a
+										class="block py-[0.35rem] text-[0.9375rem] leading-[1.4] text-muted hover:text-accent hover:underline"
+										href="{LEGAL_HREF(slug)}#{part.id}">{part.title}</a
+									>
+								</li>
 							{/each}
 						</ul>
 					</li>
@@ -95,107 +119,3 @@
 		{/if}
 	</PageShell>
 {/key}
-
-<style>
-	:global(.legal-index) {
-		container-type: inline-size;
-	}
-	.papers,
-	.hits {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: 1.25rem;
-	}
-	.papers > li,
-	.hits a {
-		border: 1px solid var(--line);
-		border-radius: 1.125rem;
-		background: var(--card);
-		transition: border-color 150ms ease;
-	}
-	.papers > li:hover,
-	.hits a:hover {
-		border-color: var(--accent);
-	}
-	.paper {
-		position: relative;
-		display: grid;
-		gap: 0.15rem;
-		padding: 1rem 3rem 1rem 1.125rem;
-		border-radius: inherit;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.paper strong {
-		font-size: 1.125rem;
-		color: var(--strong);
-	}
-	.paper :global(svg) {
-		position: absolute;
-		top: 50%;
-		right: 1.125rem;
-		width: 1.125rem;
-		height: 1.125rem;
-		translate: 0 -50%;
-		color: var(--accent);
-		transition: translate 150ms ease;
-	}
-	.paper:hover :global(svg) {
-		translate: 3px -50%;
-	}
-	/* On phones the search leads to a section, and the document has its own contents. */
-	.parts {
-		display: none;
-	}
-	.hits a {
-		display: grid;
-		gap: 0.15rem;
-		padding: 0.875rem 1.125rem;
-		line-height: 1.5;
-	}
-	.hits strong {
-		color: var(--strong);
-	}
-	.where {
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.around {
-		font-size: 0.9375rem;
-		color: var(--muted);
-	}
-	@container (min-width: 40rem) {
-		.papers {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1rem;
-		}
-		.parts {
-			display: grid;
-			margin: 0 1.125rem 0.875rem;
-			padding-top: 0.5rem;
-			border-top: 1px solid var(--line);
-		}
-		.parts a {
-			display: block;
-			padding-block: 0.35rem;
-			font-size: 0.9375rem;
-			line-height: 1.4;
-			color: var(--muted);
-		}
-		.parts a:hover {
-			color: var(--accent);
-			text-decoration: underline;
-		}
-		.paper :global(svg) {
-			top: 1.9rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.papers > li,
-		.hits a,
-		.paper :global(svg) {
-			transition: none;
-		}
-	}
-</style>

@@ -22,16 +22,24 @@
 	const most = $derived(Math.max(1, ...(stats?.top ?? []).map((row) => row.clicks)));
 </script>
 
-<section aria-labelledby="fwd-clicks-title" aria-busy={!stats}>
-	<h2 id="fwd-clicks-title">{m.fwdStats()}</h2>
-	<p class="scope">{m.fwdStatsScope()}</p>
+<section
+	class="rounded-[1.25rem] border border-line bg-card p-[1.1rem]"
+	aria-labelledby="fwd-clicks-title"
+	aria-busy={!stats}
+>
+	<h2 id="fwd-clicks-title" class="text-[1.15rem] font-extrabold text-strong">{m.fwdStats()}</h2>
+	<p class="text-[0.8rem] text-muted">{m.fwdStatsScope()}</p>
 	{#if !stats}
-		<div class="ghost mn-skeleton"></div>
+		<div
+			class="mt-3 h-64 animate-pulse rounded-[0.6rem] bg-page-2 motion-reduce:animate-none"
+		></div>
 	{:else if !stats.clicks}
-		<p class="nothing">{m.fwdNoClicksYet()}</p>
+		<p class="mt-3 text-[0.9rem]">{m.fwdNoClicksYet()}</p>
 	{:else}
-		<p class="total">{number.format(total)}</p>
-		<p class="change">
+		<p class="mt-[0.6rem] text-[1.9rem] leading-[1.15] font-extrabold text-strong">
+			{number.format(total)}
+		</p>
+		<p class="mb-3 text-[0.8rem] text-muted">
 			{m.fwdLast14()}{week === null ? '' : `, ${signed.format(week)} % ${m.fwdVsPrevWeek()}`}
 		</p>
 		<DayChart
@@ -41,50 +49,77 @@
 			label={m.fwdClicksPerDay()}
 			{locale}
 		/>
-		<p class="read">
-			{formatDate(days[marked].day)} <strong>{number.format(days[marked].clicks)}</strong>
+		<p class="mt-[0.4rem] text-[0.85rem] tabular-nums text-muted">
+			{formatDate(days[marked].day)}
+			<strong class="ml-[0.4rem] text-base font-extrabold text-strong"
+				>{number.format(days[marked].clicks)}</strong
+			>
 		</p>
-		<dl>
+		<dl
+			class="mt-[0.9rem] grid grid-cols-2 gap-x-4 gap-y-[0.6rem] border-t border-line pt-[0.9rem]"
+		>
 			<div>
-				<dt>{m.fwdAvgPerDay()}</dt>
-				<dd>{number.format(total / days.length)}</dd>
+				<dt class="text-xs text-muted">{m.fwdAvgPerDay()}</dt>
+				<dd class="text-[1.05rem] font-extrabold text-strong">
+					{number.format(total / days.length)}
+				</dd>
 			</div>
 			<div>
-				<dt>{m.fwdBusiestDay()}</dt>
-				<dd>{number.format(best.clicks)} <small>{formatDate(best.day)}</small></dd>
+				<dt class="text-xs text-muted">{m.fwdBusiestDay()}</dt>
+				<dd class="text-[1.05rem] font-extrabold text-strong">
+					{number.format(best.clicks)}
+					<small class="text-xs font-medium text-muted">{formatDate(best.day)}</small>
+				</dd>
 			</div>
 			<div>
-				<dt>{m.fwdTotalClicks()}</dt>
-				<dd>{number.format(stats.clicks)}</dd>
+				<dt class="text-xs text-muted">{m.fwdTotalClicks()}</dt>
+				<dd class="text-[1.05rem] font-extrabold text-strong">{number.format(stats.clicks)}</dd>
 			</div>
 			<div>
-				<dt>{m.fwdPerLink()}</dt>
-				<dd>
+				<dt class="text-xs text-muted">{m.fwdPerLink()}</dt>
+				<dd class="text-[1.05rem] font-extrabold text-strong">
 					{number.format(stats.links ? stats.clicks / stats.links : 0)}
-					<small>{m.fwdTotalLinks()}: {number.format(stats.links)}</small>
+					<small class="text-xs font-medium text-muted"
+						>{m.fwdTotalLinks()}: {number.format(stats.links)}</small
+					>
 				</dd>
 			</div>
 		</dl>
 		{#if stats.top.length}
-			<h3>{m.fwdTopLinks()}</h3>
-			<ol class="top">
+			<h3 class="mt-[1.1rem] mb-[0.4rem] text-[0.9rem] font-extrabold text-strong">
+				{m.fwdTopLinks()}
+			</h3>
+			<ol class="grid gap-[0.3rem]">
 				{#each stats.top as row (row.id)}
-					<li style:--share={row.clicks / most}>
-						<span title={row.target}>{row.title}</span><b>{number.format(row.clicks)}</b>
+					<li
+						class="flex items-baseline justify-between gap-3 rounded-[0.6rem] [background:linear-gradient(to_right,var(--accent-soft)_calc(var(--share)_*_100%),var(--bg-2)_calc(var(--share)_*_100%))] px-[0.7rem] py-[0.4rem] text-[0.85rem]"
+						style:--share={row.clicks / most}
+					>
+						<span class="min-w-0 [overflow-wrap:anywhere]" title={row.target}>{row.title}</span><b
+							class="tabular-nums text-strong">{number.format(row.clicks)}</b
+						>
 					</li>
 				{/each}
 			</ol>
 		{/if}
 		{#if stats.recent.length}
-			<h3>{m.fwdRecent()}</h3>
-			<ul class="recent">
+			<h3 class="mt-[1.1rem] mb-[0.4rem] text-[0.9rem] font-extrabold text-strong">
+				{m.fwdRecent()}
+			</h3>
+			<ul class="grid gap-[0.3rem]">
 				{#each stats.recent.slice(0, 8) as click, i (i)}
-					<li>
-						<span>
+					<li class="flex items-baseline justify-between gap-3 py-1 text-[0.85rem]">
+						<span class="min-w-0 [overflow-wrap:anywhere]">
 							{click.title}
-							{#if click.address}<small>{maskAddress(click.address)}</small>{/if}
+							{#if click.address}<small class="block text-xs font-medium text-muted"
+									>{maskAddress(click.address)}</small
+								>{/if}
 						</span>
-						<time datetime={new Date(click.at).toISOString()} title={formatDateTime(click.at)}>
+						<time
+							class="flex-none text-[0.775rem] text-muted"
+							datetime={new Date(click.at).toISOString()}
+							title={formatDateTime(click.at)}
+						>
 							{ago(click.at, now, locale)}
 						</time>
 					</li>
@@ -93,121 +128,3 @@
 		{/if}
 	{/if}
 </section>
-
-<style>
-	section {
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.1rem;
-	}
-	h2 {
-		font-size: 1.15rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.scope,
-	.change {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.total {
-		margin-top: 0.6rem;
-		font-size: 1.9rem;
-		line-height: 1.15;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.change {
-		margin-bottom: 0.75rem;
-	}
-	.read {
-		margin-top: 0.4rem;
-		font-size: 0.85rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.read strong {
-		margin-left: 0.4rem;
-		font-size: 1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	dl {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.6rem 1rem;
-		margin-top: 0.9rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.9rem;
-	}
-	dt {
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	dd {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	small {
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	h3 {
-		margin: 1.1rem 0 0.4rem;
-		font-size: 0.9rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	ol,
-	ul {
-		display: grid;
-		gap: 0.3rem;
-	}
-	li {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.75rem;
-		font-size: 0.85rem;
-	}
-	/* The bar behind a title is its share of the clicks of the first one. */
-	.top li {
-		border-radius: 0.6rem;
-		background: linear-gradient(
-			to right,
-			var(--accent-soft) calc(var(--share) * 100%),
-			var(--bg-2) calc(var(--share) * 100%)
-		);
-		padding: 0.4rem 0.7rem;
-	}
-	li span {
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-	li b {
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	.recent li {
-		padding: 0.25rem 0;
-	}
-	.recent small {
-		display: block;
-	}
-	time {
-		flex: none;
-		font-size: 0.775rem;
-		color: var(--muted);
-	}
-	.nothing {
-		margin-top: 0.75rem;
-		font-size: 0.9rem;
-	}
-	.ghost {
-		height: 16rem;
-		margin-top: 0.75rem;
-	}
-</style>

@@ -18,7 +18,11 @@
 	}
 </script>
 
-<a class="admin-link mb-1" {href} onclick={back}>
+<a
+	class="inline-flex min-h-11 items-center gap-1 -my-2.5 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+	{href}
+	onclick={back}
+>
 	<IconArrowLeft class="size-4" aria-hidden="true" />
 	{@render children()}
 </a>

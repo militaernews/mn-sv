@@ -26,113 +26,41 @@
 	const at = $derived(postedAt(hit));
 </script>
 
-<button type="button" class={['hit', kind]} onclick={onopen}>
-	<span class="look">
+<button
+	type="button"
+	class={[
+		'hit grid h-full w-full content-start rounded-[1.1rem] border bg-card px-[0.4rem] pt-[0.4rem] pb-[0.7rem] text-left transition-[border-color,transform,translate,scale,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_26px_-16px_rgb(0_0_0/0.5)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100',
+		kind,
+		kind === 'alike' ? 'border-line' : 'border-[color-mix(in_srgb,var(--accent)_60%,var(--line))]'
+	]}
+	onclick={onopen}
+>
+	<span
+		class="look relative block aspect-square overflow-hidden rounded-[0.8rem] bg-page-2 [container-type:inline-size]"
+	>
 		<LoadingImage src={hit.thumb_url} class="h-full w-full object-contain" block />
 		{#if kind !== 'alike' || first}
-			<span class="kind">
+			<span
+				class="kind absolute bottom-[0.4rem] left-[0.4rem] inline-flex max-w-[calc(100%_-_0.8rem)] items-center gap-[0.3rem] rounded-full bg-accent px-[0.6rem] py-[0.2rem] text-[0.72rem] font-bold whitespace-nowrap text-accent-ink"
+			>
 				{#if kind === 'text'}
-					<IconText class="size-3.5" aria-hidden="true" />
+					<IconText class="size-3.5 [@container_(width_<_10.5rem)]:hidden" aria-hidden="true" />
 				{:else}
-					<IconSame class="size-3.5" aria-hidden="true" />
+					<IconSame class="size-3.5 [@container_(width_<_10.5rem)]:hidden" aria-hidden="true" />
 				{/if}
 				{first ? m.vizFirst() : kindName(kind, mode)}
 			</span>
 		{/if}
 	</span>
 	{#if Number.isNaN(at)}
-		<strong>{m.vizNoDate()}</strong>
+		<strong class="mt-[0.55rem] truncate px-[0.35rem] text-[0.95rem] text-strong"
+			>{m.vizNoDate()}</strong
+		>
 	{:else}
-		<strong>{ago(at, now, localeState.value)}</strong>
-		<small>{formatDate(at)}</small>
+		<strong class="mt-[0.55rem] truncate px-[0.35rem] text-[0.95rem] text-strong"
+			>{ago(at, now, localeState.value)}</strong
+		>
+		<small class="truncate px-[0.35rem] text-[0.78rem] text-muted">{formatDate(at)}</small>
 	{/if}
-	<span class="who">{channelName(link)}</span>
+	<span class="who truncate px-[0.35rem] text-[0.78rem] text-ink">{channelName(link)}</span>
 </button>
-
-<style>
-	.hit {
-		display: grid;
-		width: 100%;
-		height: 100%;
-		align-content: start;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 0.4rem 0.4rem 0.7rem;
-		text-align: left;
-		transition:
-			border-color 150ms,
-			transform 150ms,
-			box-shadow 150ms;
-	}
-	.hit:hover {
-		border-color: var(--accent);
-		transform: translateY(-2px);
-		box-shadow: 0 10px 26px -16px rgb(0 0 0 / 0.5);
-	}
-	.hit:active {
-		transform: scale(0.98);
-	}
-	.same,
-	.text {
-		border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-	}
-	.look {
-		position: relative;
-		display: block;
-		aspect-ratio: 1;
-		overflow: hidden;
-		border-radius: 0.8rem;
-		background: var(--bg-2);
-		container-type: inline-size;
-	}
-	.kind {
-		position: absolute;
-		bottom: 0.4rem;
-		left: 0.4rem;
-		display: inline-flex;
-		max-width: calc(100% - 0.8rem);
-		align-items: center;
-		gap: 0.3rem;
-		border-radius: 999px;
-		background: var(--accent);
-		padding: 0.2rem 0.6rem;
-		font-size: 0.72rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--accent-ink);
-	}
-	/* On a small card the longest names need the room of the icon. */
-	@container (width < 10.5rem) {
-		.kind :global(svg) {
-			display: none;
-		}
-	}
-	.hit > :not(.look) {
-		overflow: hidden;
-		padding-inline: 0.35rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	strong {
-		margin-top: 0.55rem;
-		font-size: 0.95rem;
-		color: var(--strong);
-	}
-	small,
-	.who {
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	.who {
-		color: var(--ink);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.hit {
-			transition: none;
-		}
-		.hit:is(:hover, :active) {
-			transform: none;
-		}
-	}
-</style>

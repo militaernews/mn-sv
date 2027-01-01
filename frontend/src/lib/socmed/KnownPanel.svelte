@@ -83,11 +83,14 @@
 
 <svelte:window {onkeydown} />
 
-<section class="known" aria-labelledby="{uid}-title">
-	<header>
+<section
+	class="grid gap-4 rounded-[1.1rem] border border-line bg-card p-[1.1rem]"
+	aria-labelledby="{uid}-title"
+>
+	<header class="flex items-center justify-between gap-3">
 		<div class="min-w-0">
-			<h2 id="{uid}-title">{m.socmedKnown()}</h2>
-			<p>{m.socmedKnownText()}</p>
+			<h2 id="{uid}-title" class="text-[1.05rem] font-extrabold text-strong">{m.socmedKnown()}</h2>
+			<p class="text-[0.8rem] leading-[1.45] text-muted">{m.socmedKnownText()}</p>
 		</div>
 		<ProgressRing
 			value={ready.length / Math.max(hits.length, 1)}
@@ -98,177 +101,65 @@
 
 	<FactFields kinds={main} hints />
 	{#if rest.length}
-		<details open={restFilled || undefined}>
-			<summary>{m.socmedMoreFacts()}</summary>
+		<details class="group" open={restFilled || undefined}>
+			<summary
+				class="flex min-h-11 cursor-pointer items-center text-[0.85rem] font-bold text-accent group-open:mb-1"
+			>
+				{m.socmedMoreFacts()}
+			</summary>
 			<FactFields kinds={rest} hints />
 		</details>
 	{/if}
 
-	<div class="next">
-		<p role="status">
+	<div class="grid gap-[0.6rem]">
+		<p role="status" class="text-[0.85rem] font-semibold tabular-nums text-ink">
 			{#if !ready.length}
 				{m.socmedReadyNone()}
 			{:else if !next}
 				{m.socmedAllOpened()}
 			{:else}
 				{m.socmedReady({ ready: ready.length, total: hits.length })}{#if opened.length}<span
+						class="font-medium text-muted"
 						>, {m.socmedOpenedOf({ done: opened.length, ready: ready.length })}</span
 					>{/if}
 			{/if}
 		</p>
 		{#if ready.length && !next}
-			<button type="button" class="again" onclick={startOver}>
+			<button
+				type="button"
+				class="inline-flex min-h-[2.9rem] items-center justify-center gap-2 rounded-full border border-line px-[1.1rem] text-[0.95rem] font-bold text-strong transition-[opacity,filter,transform] duration-150 ease-[ease] hover:border-accent hover:text-accent active:[transform:scale(0.98)] motion-reduce:transition-none motion-reduce:active:[transform:none]"
+				onclick={startOver}
+			>
 				<IconReset class="size-4" aria-hidden="true" />{m.socmedStartOver()}
 			</button>
 		{:else}
-			<button type="button" class="open" disabled={!next} onclick={openNext}>
+			<button
+				type="button"
+				class="inline-flex min-h-[2.9rem] items-center justify-center gap-2 rounded-full bg-accent px-[1.1rem] text-[0.95rem] font-bold text-accent-ink transition-[opacity,filter,transform] duration-150 ease-[ease] enabled:hover:brightness-[1.08] enabled:active:[transform:scale(0.98)] disabled:opacity-[0.45] motion-reduce:transition-none motion-reduce:enabled:active:[transform:none]"
+				disabled={!next}
+				onclick={openNext}
+			>
 				{m.socmedOpenNext()}
 				<IconArrow class="size-4" aria-hidden="true" />
-				<kbd aria-hidden="true">N</kbd>
+				<kbd
+					class="rounded-[0.35rem] [background-color:color-mix(in_srgb,currentColor_18%,transparent)] px-[0.4rem] py-[0.05rem] [font-family:inherit] text-[0.72rem] [@media(hover:none)]:hidden"
+					aria-hidden="true">N</kbd
+				>
 				<span class="sr-only">({m.socmedNewTab()})</span>
 			</button>
 		{/if}
 	</div>
 
-	<footer>
-		<p>{m.socmedFieldsNote()}</p>
+	<footer class="grid gap-1 border-t border-line pt-3">
+		<p class="text-[0.8rem] leading-[1.45] text-muted">{m.socmedFieldsNote()}</p>
 		{#if !known.empty}
-			<button type="button" onclick={clear}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 items-center justify-self-start gap-[0.45rem] text-[0.85rem] font-bold text-muted hover:text-accent"
+				onclick={clear}
+			>
 				<IconEraser class="size-4" aria-hidden="true" />{m.socmedClearFields()}
 			</button>
 		{/if}
 	</footer>
 </section>
-
-<style>
-	.known {
-		display: grid;
-		gap: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
-		padding: 1.1rem;
-	}
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-	}
-	h2 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	header p,
-	footer p {
-		font-size: 0.8rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	summary {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	details[open] > summary {
-		margin-bottom: 0.25rem;
-	}
-	.next {
-		display: grid;
-		gap: 0.6rem;
-	}
-	.next p {
-		font-size: 0.85rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.next p span {
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.open,
-	.again {
-		display: inline-flex;
-		min-height: 2.9rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border-radius: 999px;
-		padding-inline: 1.1rem;
-		font-size: 0.95rem;
-		font-weight: 700;
-		transition:
-			opacity 150ms ease,
-			filter 150ms ease,
-			transform 150ms ease;
-	}
-	.open {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.open:disabled {
-		opacity: 0.45;
-	}
-	.open:not(:disabled):hover {
-		filter: brightness(1.08);
-	}
-	.open:not(:disabled):active,
-	.again:active {
-		transform: scale(0.98);
-	}
-	.again {
-		border: 1px solid var(--line);
-		color: var(--strong);
-	}
-	.again:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	kbd {
-		border-radius: 0.35rem;
-		background: color-mix(in srgb, currentColor 18%, transparent);
-		padding: 0.05rem 0.4rem;
-		font-family: inherit;
-		font-size: 0.72rem;
-	}
-	@media (hover: none) {
-		kbd {
-			display: none;
-		}
-	}
-	footer {
-		display: grid;
-		gap: 0.25rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.75rem;
-	}
-	footer button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-self: start;
-		gap: 0.45rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	footer button:hover {
-		color: var(--accent);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.open,
-		.again {
-			transition: none;
-		}
-		.open:not(:disabled):active,
-		.again:active {
-			transform: none;
-		}
-	}
-</style>

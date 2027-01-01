@@ -24,35 +24,47 @@
 	const percent = (value: number) => `${Math.round(value * 100)} %`;
 </script>
 
-<div class="findings">
+<div class="findings grid grid-cols-[minmax(0,1fr)] gap-[0.45rem]">
 	{#if findings.length > 1 && onaddAll !== undefined}
-		<div class="all">
+		<div class="all flex items-center justify-between gap-2 text-xs font-bold text-muted">
 			<span>{m.osintFindingsCount({ count: findings.length })}</span>
-			<button type="button" class="quiet" onclick={onaddAll} disabled={busy}
-				>{m.osintAddAll()}</button
+			<button
+				type="button"
+				class="quiet min-h-[1.9rem] rounded-full border border-line px-[0.7rem] text-xs font-extrabold text-accent enabled:hover:border-accent enabled:hover:bg-accent-soft"
+				onclick={onaddAll}
+				disabled={busy}>{m.osintAddAll()}</button
 			>
 		</div>
 	{/if}
 	{#if findings.length === 0}
-		{#if empty}<p class="empty">{empty}</p>{/if}
+		{#if empty}<p class="empty m-0 text-xs text-muted">{empty}</p>{/if}
 	{:else}
-		<ul>
+		<ul class="grid gap-[0.3rem]">
 			{#each findings as finding (finding.key)}
-				<li>
-					<span class="dot" style:--tone={ENTITY_COLORS[finding.type]}></span>
-					<div class="body">
-						<span class={['label', ['url', 'hash', 'iban'].includes(finding.type) && 'mono']}
-							>{finding.label}</span
+				<li
+					class="flex items-start gap-2 rounded-[0.7rem] border border-line bg-card px-2 py-[0.45rem]"
+				>
+					<span
+						class="dot mt-[0.3rem] size-[0.55rem] shrink-0 rounded-full bg-[var(--tone)]"
+						style:--tone={ENTITY_COLORS[finding.type]}
+					></span>
+					<div class="body grid min-w-0 flex-1 gap-[0.1rem]">
+						<span
+							class={[
+								'finding-label text-[0.8rem] font-bold text-strong [overflow-wrap:anywhere]',
+								['url', 'hash', 'iban'].includes(finding.type) &&
+									'mono text-xs [font-family:var(--font-mono,ui-monospace,monospace)]'
+							]}>{finding.label}</span
 						>
-						<span class="meta">
+						<span class="meta text-xs font-bold text-muted">
 							{entityTypeLabel(finding.type)} · {percent(finding.confidence)}
 							{#if finding.fields.platform}· {finding.fields.platform}{/if}
 						</span>
-						<span class="note">{noteText(finding)}</span>
+						<span class="note text-xs leading-[1.35] text-muted">{noteText(finding)}</span>
 					</div>
 					{#if finding.url}
 						<a
-							class="icon"
+							class="icon grid size-[1.7rem] shrink-0 place-items-center rounded-lg text-muted hover:bg-accent-soft hover:text-accent"
 							href={finding.url}
 							target="_blank"
 							rel="noopener noreferrer"
@@ -64,7 +76,7 @@
 					{/if}
 					<button
 						type="button"
-						class="add"
+						class="add grid size-[1.7rem] shrink-0 place-items-center rounded-lg border border-line text-muted enabled:hover:border-accent enabled:hover:bg-accent-soft enabled:hover:text-accent disabled:opacity-50"
 						onclick={() => onadd(finding)}
 						disabled={busy}
 						aria-label={m.osintAddFinding({ label: finding.label })}
@@ -76,110 +88,3 @@
 		</ul>
 	{/if}
 </div>
-
-<style>
-	.findings {
-		grid-template-columns: minmax(0, 1fr);
-		display: grid;
-		gap: 0.45rem;
-	}
-	.all {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	ul {
-		display: grid;
-		gap: 0.3rem;
-	}
-	li {
-		display: flex;
-		align-items: start;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 0.7rem;
-		background: var(--card);
-		padding: 0.45rem 0.5rem;
-	}
-	.dot {
-		width: 0.55rem;
-		height: 0.55rem;
-		flex-shrink: 0;
-		margin-top: 0.3rem;
-		border-radius: 999px;
-		background: var(--tone);
-	}
-	.body {
-		display: grid;
-		gap: 0.1rem;
-		min-width: 0;
-		flex: 1;
-	}
-	.label {
-		overflow-wrap: anywhere;
-		color: var(--strong);
-		font-size: 0.8rem;
-		font-weight: 700;
-	}
-	.label.mono {
-		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: 0.75rem;
-	}
-	.meta {
-		color: var(--muted);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-	.note {
-		color: var(--muted);
-		font-size: 0.75rem;
-		line-height: 1.35;
-	}
-	.icon,
-	.add {
-		display: grid;
-		place-items: center;
-		width: 1.7rem;
-		height: 1.7rem;
-		flex-shrink: 0;
-		border-radius: 0.5rem;
-		color: var(--muted);
-	}
-	.icon:hover {
-		color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.add {
-		border: 1px solid var(--line);
-	}
-	.add:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.add:disabled {
-		opacity: 0.5;
-	}
-	.quiet {
-		min-height: 1.9rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 0 0.7rem;
-		font-size: 0.75rem;
-		font-weight: 800;
-		color: var(--accent);
-	}
-	.quiet:hover:not(:disabled) {
-		background: var(--accent-soft);
-		border-color: var(--accent);
-	}
-	.empty {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.75rem;
-	}
-</style>

@@ -46,28 +46,49 @@
 />
 
 {#key figure}
-	<figure>
-		<h3 lang="en">{figure.title}</h3>
-		<p class="measure" lang="en">{figure.measure}{figure.unit ? `, ${figure.unit}` : ''}</p>
+	<figure
+		class="mt-4 rounded-[1.25rem] border border-line bg-card p-5 max-[40rem]:p-4 motion-safe:animate-[turn-in_200ms_ease-out]"
+	>
+		<h3 lang="en" class="text-[1.05rem] leading-[1.3] font-extrabold text-strong">
+			{figure.title}
+		</h3>
+		<p class="mt-[0.15rem] mb-4 text-[0.85rem] text-muted" lang="en">
+			{figure.measure}{figure.unit ? `, ${figure.unit}` : ''}
+		</p>
 		{#if figure.kind === 'lines'}
 			<FigureLines {figure} {locale} />
 			<details>
-				<summary>{m.researchValues()}</summary>
+				<summary
+					class="mt-1 w-fit min-h-11 content-center cursor-pointer text-[0.85rem] font-bold text-strong"
+					>{m.researchValues()}</summary
+				>
 				<div class="overflow-x-auto">
-					<table lang="en">
+					<table class="w-full text-[0.85rem] tabular-nums [&_thead>tr>*]:border-t-0" lang="en">
 						<thead>
 							<tr>
-								<td></td>
-								{#each figure.series as series (series.name)}<th scope="col">{series.name}</th
+								<td
+									class="border-t border-line px-[0.6rem] py-[0.45rem] text-right whitespace-nowrap"
+								></td>
+								{#each figure.series as series (series.name)}<th
+										scope="col"
+										class="border-t border-line px-[0.6rem] py-[0.45rem] text-right font-bold whitespace-nowrap text-strong"
+										>{series.name}</th
 									>{/each}
 							</tr>
 						</thead>
 						<tbody>
 							{#each figure.labels as label, i (label)}
 								<tr>
-									<th scope="row">{label}</th>
+									<th
+										scope="row"
+										class="border-t border-line px-[0.6rem] py-[0.45rem] text-left font-bold whitespace-nowrap text-strong"
+										>{label}</th
+									>
 									{#each figure.series as series (series.name)}
-										<td>{written(figure, series.values[i], locale)}</td>
+										<td
+											class="border-t border-line px-[0.6rem] py-[0.45rem] text-right whitespace-nowrap"
+											>{written(figure, series.values[i], locale)}</td
+										>
 									{/each}
 								</tr>
 							{/each}
@@ -80,14 +101,25 @@
 		{:else}
 			<FigureBars {figure} {locale} />
 		{/if}
-		<figcaption lang="en">{figure.caption}</figcaption>
-		<div class="acts">
-			<a href={pdfAt(file, page)} target="_blank" rel="noopener">
+		<figcaption
+			lang="en"
+			class="mt-4 border-t border-line pt-[0.9rem] text-[0.85rem] leading-[1.6] text-ink"
+		>
+			{figure.caption}
+		</figcaption>
+		<div class="mt-[0.9rem] flex flex-wrap gap-2">
+			<a
+				href={pdfAt(file, page)}
+				target="_blank"
+				rel="noopener"
+				class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-[0.85rem] font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
+			>
 				<IconFileText class="size-4" aria-hidden="true" />
 				{page ? m.researchPlacePage({ place: `Figure ${figure.n}`, page }) : `Figure ${figure.n}`}
 			</a>
 			<button
 				type="button"
+				class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-[0.85rem] font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
 				onclick={() => copyText(figureTable(figure), m.researchValuesCopied(), m.toastCopyFailed())}
 			>
 				<IconCopy class="size-4" aria-hidden="true" />
@@ -95,19 +127,20 @@
 			</button>
 		</div>
 		{#if about.length}
-			<div class="about">
-				<h4>{m.researchFigureSays()}</h4>
+			<div class="mt-4">
+				<h4 class="text-[0.8rem] font-bold text-muted">{m.researchFigureSays()}</h4>
 				<ul>
 					{#each about as finding (finding.n)}
 						<li>
 							<a
 								href="#{findingId(finding.n)}"
+								class="flex min-h-11 items-center gap-3 rounded-[0.6rem] py-1 text-[0.9rem] leading-[1.35] font-semibold text-strong hover:text-accent"
 								onclick={(event) => {
 									event.preventDefault();
 									onfinding(finding.n);
 								}}
 							>
-								<span class="tabular-nums">{finding.n}</span>
+								<span class="min-w-[1.4rem] text-muted tabular-nums">{finding.n}</span>
 								<span lang="en">{finding.title}</span>
 							</a>
 						</li>
@@ -119,124 +152,7 @@
 {/key}
 
 <style>
-	figure {
-		margin-top: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.25rem;
-	}
-	h3 {
-		font-size: 1.05rem;
-		font-weight: 800;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.measure {
-		margin: 0.15rem 0 1rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	figcaption {
-		margin-top: 1rem;
-		border-top: 1px solid var(--line);
-		padding-top: 0.9rem;
-		font-size: 0.85rem;
-		line-height: 1.6;
-		color: var(--ink);
-	}
-	.acts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 0.9rem;
-	}
-	.acts > * {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 1rem;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.acts > *:hover {
-		border-color: var(--accent);
-	}
-	.about {
-		margin-top: 1rem;
-	}
-	h4 {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.about a {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.75rem;
-		border-radius: 0.6rem;
-		padding-block: 0.25rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		line-height: 1.35;
-		color: var(--strong);
-	}
-	.about a > span:first-child {
-		min-width: 1.4rem;
-		color: var(--muted);
-	}
-	.about a:hover {
-		color: var(--accent);
-	}
-	summary {
-		width: fit-content;
-		min-height: 2.75rem;
-		margin-top: 0.25rem;
-		align-content: center;
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--strong);
-		cursor: pointer;
-	}
-	table {
-		width: 100%;
-		font-size: 0.85rem;
-		font-variant-numeric: tabular-nums;
-	}
-	th,
-	td {
-		border-top: 1px solid var(--line);
-		padding: 0.45rem 0.6rem;
-		text-align: right;
-		white-space: nowrap;
-	}
-	thead > tr > * {
-		border-top: 0;
-	}
-	th {
-		font-weight: 700;
-		color: var(--strong);
-	}
-	th[scope='row'] {
-		text-align: left;
-	}
-	@media (max-width: 40rem) {
-		figure {
-			padding: 1rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		figure {
-			animation: turn-in 200ms ease-out;
-		}
-	}
-	@keyframes turn-in {
+	@keyframes -global-turn-in {
 		from {
 			opacity: 0;
 		}

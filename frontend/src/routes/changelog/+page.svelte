@@ -271,6 +271,11 @@
 
 	const calm = () =>
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	const QUIET_BASE =
+		'inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border px-[0.85rem] text-sm font-bold transition-[background-color,border-color,color,transform] duration-150 hover:bg-accent-soft hover:text-accent active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100';
+	const QUIET_MAIN = 'border-accent text-accent';
+	const QUIET_IDLE = 'border-transparent text-muted';
 </script>
 
 <svelte:window
@@ -283,43 +288,47 @@
 	<SeoHead title={m.changelogTitle()} description={m.changelogText()} path="/changelog" />
 
 	<PageShell
-		class="changelog"
+		class="[--log-offset:calc(var(--site-header)_+_0.5rem_+_var(--timeline-height,4.5rem)_+_0.75rem)]"
 		style={timelineHeight ? `--timeline-height: ${timelineHeight}px` : ''}
 	>
 		<PageHeader title={m.changelogTitle()} icon={IconScroll}>
 			<!-- One line, whoever reads it, so nothing below it moves. -->
-			<div class="lead">
+			<div class="mt-2.5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted">
 				{#if news.all}
-					<p class="is-news">
-						<strong>
-							<IconSparkles class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+					<p class="flex flex-wrap items-center gap-2 text-ink">
+						<strong class="flex items-center gap-2 font-extrabold text-strong">
+							<IconSparkles class="size-5 shrink-0 text-accent" aria-hidden="true" />
 							{m.homeUpdateSince()}
 						</strong>
-						{#if news.added}<span class="mn-tag is-new">
+						{#if news.added}<span
+								class="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.8125rem] font-bold text-accent"
+							>
 								{m.homeUpdateNew({ count: news.added })}
 							</span>{/if}
-						{#if news.fixed}<span class="mn-tag">
+						{#if news.fixed}<span
+								class="inline-flex items-center rounded-full bg-page-2 px-2.5 py-0.5 text-[0.8125rem] font-bold text-ink"
+							>
 								{m.homeUpdateFixed({ count: news.fixed })}
 							</span>{/if}
 					</p>
 					<button
 						type="button"
-						class={['quiet', !onlyNew && 'is-main']}
+						class={[QUIET_BASE, onlyNew ? QUIET_IDLE : QUIET_MAIN]}
 						onclick={() => (onlyNew = !onlyNew)}
 					>
 						{onlyNew ? m.changelogEverything() : m.changelogOnlyNew()}
 					</button>
 				{:else if since}
-					<p>
-						<IconCheck class="size-5 shrink-0 text-[var(--color-success)]" aria-hidden="true" />
+					<p class="flex items-center gap-2">
+						<IconCheck class="size-5 shrink-0 text-success" aria-hidden="true" />
 						{m.changelogUpToDate({ date: formatDate(latest) })}
 					</p>
 				{:else}
-					<p>{m.changelogText()}</p>
+					<p class="flex items-center gap-2">{m.changelogText()}</p>
 				{/if}
 			</div>
 
-			<div class="controls" role="search">
+			<div class="mt-[0.9rem] flex flex-wrap items-center gap-x-4 gap-y-3" role="search">
 				<SearchField
 					bind:value={query}
 					class="min-w-0 grow basis-full sm:basis-72"
@@ -362,8 +371,8 @@
 			onseek={seek}
 		/>
 
-		<div class="line">
-			<p>
+		<div class="mt-2 flex items-center justify-between gap-x-4 gap-y-1 text-sm text-muted">
+			<p class="flex flex-wrap gap-x-3 tabular-nums">
 				<span>
 					{filtered
 						? m.changelogFound({ count: found.all, days: found.days })
@@ -371,32 +380,41 @@
 				</span>
 				{#if localeState.value !== 'en'}<span>{m.changelogEnglish()}</span>{/if}
 			</p>
-			<div class="line-buttons">
+			<div class="flex -mr-2">
 				{#if filtered}
-					<button type="button" class="quiet" onclick={() => clearFilters()}>
+					<button type="button" class={[QUIET_BASE, QUIET_IDLE]} onclick={() => clearFilters()}>
 						<IconX class="size-4" aria-hidden="true" />
-						<span class="wordy">{m.changelogClear()}</span>
+						<span class="max-sm:sr-only">{m.changelogClear()}</span>
 					</button>
 				{/if}
 				{#if list.length}
-					<button type="button" class="quiet" aria-expanded={allOpen} onclick={toggleAll}>
+					<button
+						type="button"
+						class={[QUIET_BASE, QUIET_IDLE]}
+						aria-expanded={allOpen}
+						onclick={toggleAll}
+					>
 						{#if allOpen}<IconClose class="size-4" aria-hidden="true" />{:else}<IconOpen
 								class="size-4"
 								aria-hidden="true"
 							/>{/if}
-						<span class="wordy">{allOpen ? m.changelogCollapseAll() : m.changelogExpandAll()}</span>
+						<span class="max-sm:sr-only"
+							>{allOpen ? m.changelogCollapseAll() : m.changelogExpandAll()}</span
+						>
 					</button>
 				{/if}
-				<button type="button" class="quiet" onclick={() => copy()}>
+				<button type="button" class={[QUIET_BASE, QUIET_IDLE]} onclick={() => copy()}>
 					<IconLink class="size-4" aria-hidden="true" />
-					<span class="wordy">{m.docsCopyLink()}</span>
+					<span class="max-sm:sr-only">{m.docsCopyLink()}</span>
 				</button>
 			</div>
 		</div>
 
 		{#each months as group (group.key)}
-			<section aria-labelledby="month-{group.key}" class="month">
-				<div class="month-head mn-section-head">
+			<section aria-labelledby="month-{group.key}" class="mt-7 grid gap-5">
+				<div
+					class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-[0.4rem] text-[0.8125rem] tabular-nums text-muted [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:tracking-tight [&_h2]:text-strong [&_p]:flex [&_p]:gap-3 [&_p]:text-[0.8125rem]"
+				>
 					<h2 id="month-{group.key}">{monthName(group.key)}</h2>
 					<p>
 						{#if group.counts.added}<span>{m.homeUpdateNew({ count: group.counts.added })}</span
@@ -408,7 +426,9 @@
 				{#each group.days as day (day.date)}
 					{const all = $derived(byDate.get(day.date) ?? day)}
 					{#if day.date === known}
-						<p class="seen">
+						<p
+							class="flex items-center gap-[0.6rem] text-sm font-semibold text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
+						>
 							<IconCheck class="size-4 shrink-0" aria-hidden="true" />
 							{m.changelogSeen()}
 						</p>
@@ -431,11 +451,15 @@
 			<EmptyState icon={IconSearch} title={m.changelogNoMatches()}>
 				<div class="flex flex-wrap gap-2">
 					{#if anywhere}
-						<button type="button" class="quiet is-main" onclick={() => clearFilters(true)}>
+						<button
+							type="button"
+							class={[QUIET_BASE, QUIET_MAIN]}
+							onclick={() => clearFilters(true)}
+						>
 							{m.changelogAnywhere({ count: anywhere })}
 						</button>
 					{/if}
-					<button type="button" class="quiet" onclick={() => clearFilters()}>
+					<button type="button" class={[QUIET_BASE, QUIET_IDLE]} onclick={() => clearFilters()}>
 						<IconX class="size-4" aria-hidden="true" />
 						{m.changelogClear()}
 					</button>
@@ -445,7 +469,7 @@
 
 		{#if list.length > limit}
 			<div class="mt-8 flex justify-center">
-				<button type="button" class="quiet" onclick={() => (limit += CHUNK)}>
+				<button type="button" class={[QUIET_BASE, QUIET_IDLE]} onclick={() => (limit += CHUNK)}>
 					{m.changelogShowOlder()}
 					<span class="tabular-nums">({list.length - limit})</span>
 				</button>
@@ -453,145 +477,3 @@
 		{/if}
 	</PageShell>
 {/key}
-
-<style>
-	:global(.changelog) {
-		/* Where a day starts below the header and the measured slider. */
-		--log-offset: calc(var(--site-header) + 0.5rem + var(--timeline-height, 4.5rem) + 0.75rem);
-	}
-	.lead {
-		display: flex;
-		min-height: 2.75rem;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 1rem;
-		margin-top: 0.6rem;
-		color: var(--muted);
-	}
-	.lead p {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.lead .is-news {
-		flex-wrap: wrap;
-		color: var(--ink);
-	}
-	.lead strong {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.controls {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem 1rem;
-		margin-top: 0.9rem;
-	}
-	.line {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.25rem 1rem;
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.line p {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.75rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.line-buttons {
-		display: flex;
-		margin-right: -0.5rem;
-	}
-	/* On a phone the icons have to do; the words stay for screen readers. */
-	@media (max-width: 639.98px) {
-		.wordy {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
-		}
-	}
-	.quiet {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid transparent;
-		border-radius: 999px;
-		padding-inline: 0.85rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	.quiet:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.quiet:active {
-		transform: scale(0.97);
-	}
-	.quiet.is-main {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.month {
-		display: grid;
-		gap: 1.25rem;
-		margin-top: 1.75rem;
-	}
-	.month-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
-		margin-bottom: 0;
-		border-bottom: 1px solid var(--line);
-		padding-bottom: 0.4rem;
-		font-size: 0.8125rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.month-head p {
-		display: flex;
-		gap: 0.75rem;
-		font-size: 0.8125rem;
-	}
-	.seen {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.seen::before,
-	.seen::after {
-		content: '';
-		height: 1px;
-		flex: 1;
-		background: var(--line);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.quiet {
-			transition: none;
-		}
-		.quiet:active {
-			transform: none;
-		}
-	}
-</style>

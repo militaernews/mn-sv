@@ -42,23 +42,32 @@
 </script>
 
 <section aria-label={title}>
-	<h3>{title}</h3>
-	<div class="strip" aria-hidden="true">
+	<h3 class="mb-2 text-[0.8rem] font-bold text-muted">{title}</h3>
+	<div
+		class="flex h-[0.8rem] origin-left gap-[2px] overflow-hidden rounded-[0.3rem] [&>span]:min-w-[3px] [&>span]:basis-0 [&>span]:transition-opacity [&>span]:duration-150 [&>span]:ease-[ease] motion-safe:animate-[nm-share-unroll_520ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:[&>span]:transition-none"
+		aria-hidden="true"
+	>
 		{#each parts as part, i (part.id)}
 			<span
-				class={[lit && lit !== part.id && 'dim']}
+				class={[lit && lit !== part.id && 'opacity-25']}
 				style:flex-grow={part.count}
 				style:background={colour(i)}
 			></span>
 		{/each}
 	</div>
-	<div class="key">
+	<div class="mt-[0.55rem] flex flex-wrap gap-x-[0.35rem] gap-y-[0.3rem]">
 		{#each shown as part (part.id)}
 			{const Icon = $derived(part.icon)}
+			{const on = $derived(value === part.id)}
 			<button
 				type="button"
-				class="part"
-				aria-pressed={value === part.id}
+				class={[
+					`relative inline-flex min-h-9 max-w-full items-center gap-[0.4rem] rounded-full border px-[0.6rem] text-left text-[0.8rem] transition-[border-color,background-color] duration-150 ease-[ease] motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']`,
+					on
+						? 'border-accent bg-accent-soft text-strong'
+						: 'border-transparent text-inherit hover:border-line hover:bg-page-2'
+				]}
+				aria-pressed={on}
 				aria-label={m.nmFilterMatches({ name: part.label, count: full(part.count, locale) })}
 				onclick={() => (value = value === part.id ? '' : part.id)}
 				onpointerenter={(event) => event.pointerType === 'mouse' && (pointed = part.id)}
@@ -66,14 +75,20 @@
 				onfocus={() => (pointed = part.id)}
 				onblur={() => (pointed = '')}
 			>
-				<span class="dot" style:background={part.colour}></span>
+				<span class="size-[0.6rem] flex-none rounded-[0.2rem]" style:background={part.colour}
+				></span>
 				{#if part.sign}<span>{part.sign}</span>{:else if Icon}<Icon class="size-3.5" />{/if}
 				{part.label}
-				<b>{full(part.count, locale)}</b>
+				<b class="tabular-nums text-muted">{full(part.count, locale)}</b>
 			</button>
 		{/each}
 		{#if long}
-			<button type="button" class="more" aria-expanded={opened} onclick={() => (opened = !opened)}>
+			<button
+				type="button"
+				class="relative min-h-9 px-[0.6rem] text-[0.8rem] font-bold text-accent hover:underline after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"
+				aria-expanded={opened}
+				onclick={() => (opened = !opened)}
+			>
 				{opened ? m.intelShowLess() : m.intelShowAll({ count: String(parts.length) })}
 			</button>
 		{/if}
@@ -81,102 +96,9 @@
 </section>
 
 <style>
-	h3 {
-		margin-bottom: 0.5rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.strip {
-		display: flex;
-		height: 0.8rem;
-		gap: 2px;
-		overflow: hidden;
-		border-radius: 0.3rem;
-		transform-origin: left;
-	}
-	.strip span {
-		min-width: 3px;
-		flex-basis: 0;
-		transition: opacity 150ms ease;
-	}
-	.dim {
-		opacity: 0.25;
-	}
-	.key {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem 0.35rem;
-		margin-top: 0.55rem;
-	}
-	.part {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.25rem;
-		max-width: 100%;
-		align-items: center;
-		gap: 0.4rem;
-		border: 1px solid transparent;
-		border-radius: 999px;
-		padding-inline: 0.6rem;
-		font-size: 0.8rem;
-		text-align: left;
-		color: inherit;
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	/* Easier to hit than it looks. */
-	.part::after,
-	.more::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem 0;
-	}
-	.part:hover {
-		border-color: var(--line);
-		background: var(--bg-2);
-	}
-	.part[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--strong);
-	}
-	.part b {
-		font-variant-numeric: tabular-nums;
-		color: var(--muted);
-	}
-	.dot {
-		width: 0.6rem;
-		height: 0.6rem;
-		flex: none;
-		border-radius: 0.2rem;
-	}
-	.more {
-		position: relative;
-		min-height: 2.25rem;
-		padding-inline: 0.6rem;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.more:hover {
-		text-decoration: underline;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.strip {
-			animation: unroll 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-		}
-	}
-	@keyframes unroll {
+	@keyframes -global-nm-share-unroll {
 		from {
 			transform: scaleX(0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.strip span,
-		.part {
-			transition: none;
 		}
 	}
 </style>

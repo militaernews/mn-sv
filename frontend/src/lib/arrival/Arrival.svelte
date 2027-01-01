@@ -22,117 +22,53 @@
 	}
 </script>
 
-<main class="arrival">
-	<div class={['leaf', 'mn-card', aside && 'is-split']}>
-		<div class="front">
-			<header class={[tall && 'is-tall']}>
+<main
+	class="@container mx-auto w-full max-w-page px-[var(--page-gutter)] pt-[var(--page-top)] pb-[var(--page-bottom)]"
+>
+	<div
+		class={[
+			'mx-auto w-[min(100%,34rem)] overflow-hidden rounded-card border border-line bg-card p-0',
+			'@max-[21rem]:-mx-[0.375rem] @max-[21rem]:w-[calc(100%_+_0.75rem)]',
+			aside &&
+				'@min-[44rem]:grid @min-[44rem]:w-full @min-[44rem]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'
+		]}
+	>
+		<div
+			class="grid min-w-0 content-start gap-[1.375rem] p-5 @max-[21rem]:px-[0.875rem] @max-[21rem]:py-4 @min-[44rem]:p-8"
+		>
+			<header
+				class={[
+					'flex items-center gap-4',
+					tall
+						? 'flex-col gap-3 text-center'
+						: '@max-[30rem]:grid @max-[30rem]:grid-cols-[auto_minmax(0,1fr)] @max-[30rem]:gap-y-3'
+				]}
+			>
 				{@render picture()}
-				<div class="words">
-					<h1 bind:this={heading} tabindex="-1">{title}</h1>
-					{#if lead}<div class="lead">{@render lead()}</div>{/if}
+				<div class={['min-w-0', !tall && '@max-[30rem]:contents']}>
+					<h1
+						bind:this={heading}
+						tabindex="-1"
+						class="font-sans text-[clamp(1.5rem,1.2rem_+_1.6vw,2.1rem)] font-extrabold leading-[1.2] text-strong outline-none [overflow-wrap:anywhere]"
+					>
+						{title}
+					</h1>
+					{#if lead}<div
+							class={[
+								'mt-1 leading-normal text-muted [&_strong]:text-strong',
+								!tall && '@max-[30rem]:col-span-full @max-[30rem]:mt-0'
+							]}
+						>
+							{@render lead()}
+						</div>{/if}
 				</div>
 			</header>
 			{@render children()}
 		</div>
-		{#if aside}<div class="side">{@render aside()}</div>{/if}
+		{#if aside}<div
+				class="border-t border-line bg-page-2 p-5 @max-[21rem]:px-[0.875rem] @max-[21rem]:py-4 @min-[44rem]:border-t-0 @min-[44rem]:border-l @min-[44rem]:p-8"
+			>
+				{@render aside()}
+			</div>{/if}
 	</div>
 </main>
-
-<style>
-	.arrival {
-		container-type: inline-size;
-		width: 100%;
-		max-width: var(--page-max);
-		margin-inline: auto;
-		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
-	}
-	.leaf {
-		overflow: hidden;
-		width: min(100%, 34rem);
-		margin-inline: auto;
-		padding: 0;
-	}
-	.front {
-		display: grid;
-		gap: 1.375rem;
-		align-content: start;
-		min-width: 0;
-		padding: 1.25rem;
-	}
-	header {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-	.is-tall {
-		flex-direction: column;
-		gap: 0.75rem;
-		text-align: center;
-	}
-	.words {
-		min-width: 0;
-	}
-	h1 {
-		/* Greetings and sentences: the display font has no punctuation. */
-		font-family: var(--font-sans);
-		font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.1rem);
-		font-weight: 800;
-		line-height: 1.2;
-		color: var(--strong);
-		outline: none;
-		overflow-wrap: anywhere;
-	}
-	.lead {
-		margin-top: 0.25rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.lead :global(strong) {
-		color: var(--strong);
-	}
-	.side {
-		padding: 1.25rem;
-		border-top: 1px solid var(--line);
-		background: var(--bg-2);
-	}
-	/* Beside the picture there is room for a title on phones, not for sentences. */
-	@container (max-width: 30rem) {
-		header:not(.is-tall) {
-			display: grid;
-			grid-template-columns: auto minmax(0, 1fr);
-			row-gap: 0.75rem;
-		}
-		header:not(.is-tall) .words {
-			display: contents;
-		}
-		header:not(.is-tall) .lead {
-			grid-column: 1 / -1;
-			margin-top: 0;
-		}
-	}
-	@container (max-width: 21rem) {
-		.leaf {
-			margin-inline: -0.375rem;
-			width: calc(100% + 0.75rem);
-		}
-		.front,
-		.side {
-			padding: 1rem 0.875rem;
-		}
-	}
-	@container (min-width: 44rem) {
-		.front,
-		.side {
-			padding: 2rem;
-		}
-		.is-split {
-			display: grid;
-			grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-			width: 100%;
-		}
-		.is-split .side {
-			border-top: 0;
-			border-left: 1px solid var(--line);
-		}
-	}
-</style>

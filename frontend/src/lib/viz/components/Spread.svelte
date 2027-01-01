@@ -43,45 +43,73 @@
 </script>
 
 {#if item}
-	<section aria-labelledby="viz-spread">
-		<h3 id="viz-spread">{m.vizSpread()}</h3>
+	<section class="border-t border-line pt-4" aria-labelledby="viz-spread">
+		<h3 id="viz-spread" class="text-base font-extrabold text-strong">{m.vizSpread()}</h3>
 		{#if viewer.loaded && !allowed}
-			<p>{m.vizSpreadPass()} <a href="/pricing">{m.navPricing()}</a></p>
+			<p class="mt-1 text-sm leading-[1.5] text-muted">
+				{m.vizSpreadPass()}
+				<a class="font-bold text-accent underline underline-offset-[0.2em]" href="/pricing"
+					>{m.navPricing()}</a
+				>
+			</p>
 		{:else if loading || !viewer.loaded}
-			<div class="wait" role="status" aria-label={m.vizSearching()}>
-				{#each [0, 1, 2] as row (row)}<span></span>{/each}
+			<div class="wait mt-[0.6rem] grid gap-2" role="status" aria-label={m.vizSearching()}>
+				{#each [0, 1, 2] as row (row)}<span
+						class="block h-[2.6rem] rounded-[0.7rem] bg-page-2 motion-safe:animate-[breathe_1.2s_ease-in-out_infinite_alternate]"
+					></span>{/each}
 			</div>
 		{:else if posts === null}
-			<p>
+			<p class="mt-1 text-sm leading-[1.5] text-muted">
 				{m.vizDown()}
-				<button type="button" onclick={() => attempt++}>{m.errorRetry()}</button>
+				<button
+					type="button"
+					class="font-bold text-accent underline underline-offset-[0.2em]"
+					onclick={() => attempt++}>{m.errorRetry()}</button
+				>
 			</p>
 		{:else if posts.length < 2}
-			<p>{m.vizSpreadNone()}</p>
+			<p class="mt-1 text-sm leading-[1.5] text-muted">{m.vizSpreadNone()}</p>
 		{:else}
-			<ol>
+			<ol class="mt-[0.4rem]">
 				{#each posts as post, index (`${post.channel_id}/${post.message_id}`)}
 					{const later = $derived(at(post) - start)}
-					<li style:--i={index}>
-						<a href={messageUrl(post)} target="_blank" rel="noopener noreferrer">
+					<li
+						class="motion-safe:animate-[arrive_220ms_ease-out_both] motion-safe:[animation-delay:min(calc(var(--i)*40ms),400ms)]"
+						style:--i={index}
+					>
+						<a
+							class="grid min-h-[3.25rem] grid-cols-[auto_minmax(0,1.5fr)_minmax(2.5rem,1fr)_4.4rem] items-center gap-[0.65rem] rounded-[0.7rem] px-[0.4rem] py-[0.3rem] transition-colors duration-150 hover:bg-page-2"
+							href={messageUrl(post)}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
 							<ChannelAvatar
 								name={channelName(post)}
 								username={post.channel_username}
 								avatarUrl={post.channel_avatar}
 								size="xs"
 							/>
-							<span class="who">
-								<strong>{channelName(post)}</strong>
-								<small>
+							<span class="who grid min-w-0">
+								<strong class="truncate text-sm text-strong">{channelName(post)}</strong>
+								<small class="truncate text-xs text-muted">
 									{formatDateTime(post.posted_at)}{post.is_backup_channel
 										? ` · ${m.vizBackup()}`
 										: ''}
 								</small>
 							</span>
-							<span class="line" aria-hidden="true">
-								<i class={{ first: !index }} style:left="{(place(later) / furthest) * 100}%"></i>
+							<span class="line relative mx-[0.35rem] h-px bg-line" aria-hidden="true">
+								<i
+									class={[
+										'absolute top-1/2 size-[0.65rem] rounded-full border-2 border-accent [translate:-50%_-50%]',
+										!index && 'first bg-accent',
+										index && 'bg-card'
+									]}
+									style:left="{(place(later) / furthest) * 100}%"
+								></i>
 							</span>
-							<span class="later">{index ? `+${span(later, locale)}` : m.vizFirst()}</span>
+							<span class="later text-right text-[0.8rem] tabular-nums text-ink"
+								>{index ? `+${span(later, locale)}` : m.vizFirst()}</span
+							>
 						</a>
 					</li>
 				{/each}
@@ -91,115 +119,15 @@
 {/if}
 
 <style>
-	section {
-		border-top: 1px solid var(--line);
-		padding-top: 1rem;
-	}
-	h3 {
-		font-size: 1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	p {
-		margin-top: 0.25rem;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	p :is(a, button) {
-		font-weight: 700;
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	ol {
-		margin-top: 0.4rem;
-	}
-	li {
-		animation: arrive 220ms ease-out both;
-		animation-delay: min(calc(var(--i) * 40ms), 400ms);
-	}
-	li a {
-		display: grid;
-		min-height: 3.25rem;
-		grid-template-columns: auto minmax(0, 1.5fr) minmax(2.5rem, 1fr) 4.4rem;
-		align-items: center;
-		gap: 0.65rem;
-		border-radius: 0.7rem;
-		padding: 0.3rem 0.4rem;
-		transition: background-color 150ms;
-	}
-	li a:hover {
-		background: var(--bg-2);
-	}
-	.who {
-		display: grid;
-		min-width: 0;
-	}
-	.who > * {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.who strong {
-		font-size: 0.875rem;
-		color: var(--strong);
-	}
-	.who small {
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.line {
-		position: relative;
-		height: 1px;
-		margin-inline: 0.35rem;
-		background: var(--line);
-	}
-	.line i {
-		position: absolute;
-		top: 50%;
-		width: 0.65rem;
-		height: 0.65rem;
-		border: 2px solid var(--accent);
-		border-radius: 999px;
-		background: var(--card);
-		translate: -50% -50%;
-	}
-	.line .first {
-		background: var(--accent);
-	}
-	.later {
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-		text-align: right;
-		color: var(--ink);
-	}
-	.wait {
-		display: grid;
-		gap: 0.5rem;
-		margin-top: 0.6rem;
-	}
-	.wait span {
-		height: 2.6rem;
-		border-radius: 0.7rem;
-		background: var(--bg-2);
-		animation: breathe 1.2s ease-in-out infinite alternate;
-	}
-	@keyframes arrive {
+	@keyframes -global-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(-4px);
 		}
 	}
-	@keyframes breathe {
+	@keyframes -global-breathe {
 		to {
 			opacity: 0.45;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		li,
-		.wait span {
-			animation: none;
 		}
 	}
 </style>

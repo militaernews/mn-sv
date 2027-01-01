@@ -104,12 +104,14 @@
 		{#snippet picture()}
 			<GiftBox {phase}>
 				{#if gift}
-					<div class="ticket">
+					<div
+						class="grid min-h-[6.5rem] w-[7.25rem] content-center justify-items-center gap-[0.1rem] rounded-[0.8rem] bg-accent px-2 pt-2 pb-8 text-sm font-bold leading-[1.25] text-accent-ink shadow-[0_0.75rem_1.5rem_-0.75rem_rgb(0_0_0/0.45)]"
+					>
 						{#if gift.kind === 'reset'}
 							<IconRefresh class="size-7" aria-hidden="true" />
 							<span>{m.giftFreshLimit()}</span>
 						{:else}
-							<strong>{brought}</strong>
+							<strong class="text-[1.75rem] font-extrabold leading-[1.1]">{brought}</strong>
 							<span>{days(gift.days)}</span>
 						{/if}
 					</div>
@@ -131,11 +133,20 @@
 
 		{#if phase === 'open' && gift}
 			{#if had && gift.kind !== 'reset'}
-				<figure class="time">
-					<div style:grid-template-columns="{had}fr {gift.days}fr" aria-hidden="true">
-						<span></span><span></span>
+				<figure class="grid gap-[0.4rem] text-center">
+					<div
+						class="grid h-3 gap-[2px] overflow-hidden rounded-full"
+						style:grid-template-columns="{had}fr {gift.days}fr"
+						aria-hidden="true"
+					>
+						<span class="bg-[color-mix(in_oklab,var(--accent)_38%,var(--card))]"></span>
+						<span
+							class="origin-left bg-accent motion-safe:animate-[extend_420ms_cubic-bezier(0.22,1,0.36,1)_500ms_backwards]"
+						></span>
 					</div>
-					<figcaption>{days(had)} + {days(gift.days)}</figcaption>
+					<figcaption class="text-sm font-bold text-strong">
+						{days(had)} + {days(gift.days)}
+					</figcaption>
 				</figure>
 			{/if}
 			<a href="/profile" class={[PRIMARY, 'w-full']}>
@@ -162,7 +173,7 @@
 					{m.homeTaskOpen({ name: m.navProfile() })}
 				</a>
 			{:else if known || inTelegram}
-				<div class="ways">
+				<div class="grid [&>p+a]:mt-[1.125rem]">
 					<button
 						type="button"
 						class={[PRIMARY, 'w-full']}
@@ -179,18 +190,22 @@
 							{again ? m.errorRetry() : m.giftOpen()}
 						{/if}
 					</button>
-					{#if known}<a href={signIn} class="other">{m.loginOther()}</a>{/if}
+					{#if known}<a
+							href={signIn}
+							class="mt-1 inline-flex min-h-11 items-center justify-self-center text-sm font-bold text-accent hover:underline"
+							>{m.loginOther()}</a
+						>{/if}
 				</div>
 			{:else}
-				<div class="ways">
+				<div class="grid [&>p+a]:mt-[1.125rem]">
 					{#if bot}
 						<a href={bot} target="_blank" rel="noopener noreferrer" class={[TELEGRAM, 'w-full']}>
 							{m.giftTelegram()}
 						</a>
-						<p>{m.giftTelegramNote()}</p>
+						<p class="mx-1 mt-2 text-sm leading-normal text-muted">{m.giftTelegramNote()}</p>
 					{/if}
 					<a href={signIn} class={[bot ? QUIET : PRIMARY, 'w-full']}>{m.loginHere()}</a>
-					<p>{m.giftHereNote()}</p>
+					<p class="mx-1 mt-2 text-sm leading-normal text-muted">{m.giftHereNote()}</p>
 				</div>
 			{/if}
 		{/if}
@@ -203,85 +218,9 @@
 {/key}
 
 <style>
-	.ticket {
-		display: grid;
-		justify-items: center;
-		align-content: center;
-		gap: 0.1rem;
-		width: 7.25rem;
-		min-height: 6.5rem;
-		padding: 0.5rem 0.5rem 2rem;
-		border-radius: 0.8rem;
-		background: var(--accent);
-		color: var(--accent-ink);
-		font-size: 0.875rem;
-		font-weight: 700;
-		line-height: 1.25;
-		box-shadow: 0 0.75rem 1.5rem -0.75rem rgb(0 0 0 / 0.45);
-	}
-	.ticket strong {
-		font-size: 1.75rem;
-		font-weight: 800;
-		line-height: 1.1;
-	}
-	.time {
-		display: grid;
-		gap: 0.4rem;
-		text-align: center;
-	}
-	.time div {
-		display: grid;
-		gap: 2px;
-		overflow: hidden;
-		height: 0.75rem;
-		border-radius: 999px;
-	}
-	.time span:first-child {
-		background: color-mix(in oklab, var(--accent) 38%, var(--card));
-	}
-	.time span:last-child {
-		background: var(--accent);
-		transform-origin: left;
-		animation: extend 420ms cubic-bezier(0.22, 1, 0.36, 1) 500ms backwards;
-	}
-	.time figcaption {
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.ways {
-		display: grid;
-	}
-	.ways p {
-		margin: 0.5rem 0.25rem 0;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	.ways p + a {
-		margin-top: 1.125rem;
-	}
-	.other {
-		justify-self: center;
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		margin-top: 0.25rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.other:hover {
-		text-decoration: underline;
-	}
-	@keyframes extend {
+	@keyframes -global-extend {
 		from {
 			transform: scaleX(0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.time span:last-child {
-			animation: none;
 		}
 	}
 </style>

@@ -255,13 +255,34 @@
 	{const about = $derived(ABOUT[line.id])}
 	{const tool = $derived(project(about.tool))}
 	{#if tool?.image}
-		<img src={tool.image} alt="" width="36" height="36" class="sign" />
+		<img
+			src={tool.image}
+			alt=""
+			width="36"
+			height="36"
+			class={[
+				'grid size-9 flex-none place-items-center rounded-[0.7rem] transition-[filter] duration-200',
+				gone && 'opacity-55 grayscale'
+			]}
+		/>
 	{:else if about.icon}
-		<span class="sign"><about.icon class="size-4.5" aria-hidden="true" /></span>
+		<span
+			class={[
+				'grid size-9 flex-none place-items-center rounded-[0.7rem] bg-accent-soft text-accent transition-[filter] duration-200',
+				gone && 'opacity-55 grayscale'
+			]}
+		>
+			<about.icon class="size-4.5" aria-hidden="true" />
+		</span>
 	{/if}
-	<span class="what">
-		<strong>{about.name()}</strong>
-		<small>
+	<span class="min-w-0 flex-1">
+		<strong
+			class={[
+				'block text-[0.9375rem] font-bold leading-[1.3] max-[32rem]:hyphens-auto',
+				gone ? 'text-muted line-through' : 'text-strong'
+			]}>{about.name()}</strong
+		>
+		<small class="text-[0.8125rem] text-muted">
 			{#if gone}
 				{m.settingsCleared()}
 			{:else}
@@ -270,35 +291,63 @@
 			{/if}
 		</small>
 	</span>
-	{#if line.count}<span class="count">{line.count.toLocaleString(localeState.value)}</span>{/if}
+	{#if line.count && !gone}
+		<span class="text-xl font-extrabold tabular-nums text-strong"
+			>{line.count.toLocaleString(localeState.value)}</span
+		>
+	{/if}
 {/snippet}
 
-<div class="memory">
+<div class="overflow-hidden rounded-[1.25rem] border border-line bg-card">
 	{#if lines.length}
 		<ul>
 			{#each lines as { line, gone } (line.id)}
-				<li class={gone ? 'is-gone' : undefined} transition:slide={quick}>
+				<li class="relative border-b border-line [anchor-scope:--head]" transition:slide={quick}>
 					{#if line.items.length && !gone}
-						<details>
-							<summary>
+						<details class="group">
+							<summary
+								class="flex min-h-16 cursor-pointer list-none items-center gap-[0.8rem] py-[0.6rem] pr-[4.25rem] pl-4 transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--accent-soft)_60%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent max-[32rem]:gap-[0.65rem] max-[32rem]:pr-[3.4rem] max-[32rem]:pl-[0.8rem] [&::-webkit-details-marker]:hidden"
+							>
 								{@render head(line, gone)}
-								<IconChevron class="turn size-4.5 shrink-0" aria-hidden="true" />
+								<IconChevron
+									class="size-4.5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none"
+									aria-hidden="true"
+								/>
 							</summary>
-							<ul class="items">
+							<ul
+								class="flex max-h-[17rem] flex-wrap gap-[0.4rem] overflow-y-auto px-4 pt-[0.15rem] pb-4 pl-[4.05rem] [&_a+small]:-ml-[0.6rem] [&_a+small]:pr-[0.8rem] motion-safe:animate-[memory-open_200ms_ease] max-[32rem]:pl-4 motion-reduce:animate-none"
+							>
 								{#each line.items as item, i (i)}
-									<li>
-										{#if item.href}<a href={item.href}>{item.text}</a>{:else}{item.text}{/if}
-										{#if item.note}<small>{item.note}</small>{/if}
+									<li
+										class="inline-flex max-w-full min-h-8 items-center gap-[0.4rem] rounded-[0.7rem] bg-page-2 px-[0.7rem] py-1 text-sm text-ink [overflow-wrap:anywhere] has-[a]:p-0"
+									>
+										{#if item.href}<a
+												class="inline-flex min-h-11 min-w-11 items-center justify-center px-[0.8rem] font-bold text-accent hover:underline hover:underline-offset-[3px]"
+												href={item.href}>{item.text}</a
+											>{:else}{item.text}{/if}
+										{#if item.note}<small class="tabular-nums whitespace-nowrap text-muted"
+												>{item.note}</small
+											>{/if}
 									</li>
 								{/each}
 							</ul>
 						</details>
 					{:else}
-						<div class="plain">{@render head(line, gone)}</div>
+						<div
+							class={[
+								'flex min-h-16 list-none items-center gap-[0.8rem] py-[0.6rem] pl-4 [anchor-name:--head] max-[32rem]:gap-[0.65rem] max-[32rem]:pl-[0.8rem]',
+								gone ? 'pr-36' : 'pr-[4.25rem] max-[32rem]:pr-[3.4rem]'
+							]}
+						>
+							{@render head(line, gone)}
+						</div>
 					{/if}
 					<button
 						type="button"
-						class="act"
+						class={[
+							'absolute top-[0.625rem] right-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-[0.4rem] rounded-full text-sm font-bold text-muted transition-[background-color,color,scale] duration-200 hover:bg-accent-soft hover:text-accent active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 supports-[anchor-scope:all]:[position-anchor:--head] supports-[anchor-scope:all]:top-[calc(anchor(center)_-_1.375rem)] max-[32rem]:right-[0.35rem]',
+							gone && 'px-[0.9rem] text-accent'
+						]}
 						onclick={() => void (gone ? bring([line.id]) : clear([line]))}
 					>
 						{#if gone}
@@ -314,28 +363,36 @@
 				</li>
 			{/each}
 		</ul>
-		<div class="sum">
+		<div class="flex items-center justify-between gap-4 px-3 py-2 pl-4 text-sm text-muted">
 			<p>{total ? m.settingsMemoryTotal({ size: formatSize(total, localeState.value) }) : ''}</p>
 			{#if kept.length}
-				<button type="button" class="all" onclick={() => void clear(kept)}>
+				<button
+					type="button"
+					class="inline-flex min-h-11 flex-none items-center gap-[0.45rem] rounded-full px-[0.9rem] font-bold text-strong transition-[background-color,color,scale] duration-200 hover:bg-accent-soft hover:text-accent active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100"
+					onclick={() => void clear(kept)}
+				>
 					<IconTrash class="size-4.5" aria-hidden="true" />
 					{m.settingsClearAll()}
 				</button>
 			{:else}
-				<button type="button" class="all" onclick={() => void bring(Object.keys(cleared) as Id[])}>
+				<button
+					type="button"
+					class="inline-flex min-h-11 flex-none items-center gap-[0.45rem] rounded-full px-[0.9rem] font-bold text-strong transition-[background-color,color,scale] duration-200 hover:bg-accent-soft hover:text-accent active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100"
+					onclick={() => void bring(Object.keys(cleared) as Id[])}
+				>
 					<IconUndo class="size-4.5" aria-hidden="true" />
 					{m.settingsBringAll()}
 				</button>
 			{/if}
 		</div>
 	{:else if ready}
-		<p class="nothing">{m.settingsMemoryEmpty()}</p>
+		<p class="px-5 py-8 text-center text-muted">{m.settingsMemoryEmpty()}</p>
 	{:else}
 		<div class="skeleton h-64 rounded-none" aria-hidden="true"></div>
 	{/if}
 </div>
 <p class="sr-only" role="status">{said}</p>
-<p class="note">
+<p class="mt-[0.6rem] text-[0.8125rem] leading-normal text-muted">
 	{#if ready && lines.length && missing.length}
 		{m.settingsMemoryNone({ list: new Intl.ListFormat(localeState.value).format(missing) })}.
 	{/if}
@@ -343,255 +400,10 @@
 </p>
 
 <style>
-	.memory {
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-	}
-	.memory > ul > li {
-		position: relative;
-		border-bottom: 1px solid var(--line);
-		anchor-scope: --head;
-	}
-	summary,
-	.plain {
-		anchor-name: --head;
-		display: flex;
-		align-items: center;
-		gap: 0.8rem;
-		min-height: 4rem;
-		/* Room for the button at the end of the line. */
-		padding: 0.6rem 4.25rem 0.6rem 1rem;
-		list-style: none;
-	}
-	summary {
-		cursor: pointer;
-		transition: background-color 180ms ease;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary:hover {
-		background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
-	}
-	summary:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	.sign {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 0.7rem;
-		transition: filter 200ms ease;
-	}
-	span.sign {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.what {
-		min-width: 0;
-		flex: 1;
-	}
-	.what strong {
-		display: block;
-		font-size: 0.9375rem;
-		font-weight: 700;
-		line-height: 1.3;
-		color: var(--strong);
-	}
-	.what small {
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
-	.count {
-		font-size: 1.25rem;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	summary :global(.turn) {
-		color: var(--muted);
-		transition: rotate 200ms ease;
-	}
-	details[open] :global(.turn) {
-		rotate: 90deg;
-	}
-	.is-gone .sign {
-		filter: grayscale(1);
-		opacity: 0.55;
-	}
-	.is-gone strong {
-		color: var(--muted);
-		text-decoration: line-through;
-	}
-	.is-gone .count {
-		display: none;
-	}
-	.is-gone .plain {
-		padding-right: 9rem;
-	}
-
-	.act {
-		position: absolute;
-		top: 0.625rem;
-		right: 0.75rem;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		border-radius: 999px;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition:
-			background-color 180ms ease,
-			color 180ms ease,
-			transform 180ms ease;
-	}
-	/* Level with the head of the line, however many rows its name takes. */
-	@supports (anchor-scope: all) {
-		.act {
-			position-anchor: --head;
-			top: calc(anchor(center) - 1.375rem);
-		}
-	}
-	.is-gone .act {
-		padding-inline: 0.9rem;
-		color: var(--accent);
-	}
-	.act:hover,
-	.all:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.act:active,
-	.all:active {
-		transform: scale(0.96);
-	}
-
-	.items {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		max-height: 17rem;
-		overflow-y: auto;
-		padding: 0.15rem 1rem 1rem 4.05rem;
-		animation: open 200ms ease;
-	}
-	.items li {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		max-width: 100%;
-		min-height: 2rem;
-		border-radius: 0.7rem;
-		background: var(--bg-2);
-		padding: 0.25rem 0.7rem;
-		font-size: 0.875rem;
-		color: var(--ink);
-		overflow-wrap: anywhere;
-	}
-	.items li:has(a) {
-		padding: 0;
-	}
-	.items a {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		padding-inline: 0.8rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.items a:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.items small {
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		color: var(--muted);
-	}
-	.items a + small {
-		margin-left: -0.6rem;
-		padding-right: 0.8rem;
-	}
-	@keyframes open {
+	@keyframes -global-memory-open {
 		from {
 			opacity: 0;
 			transform: translateY(-4px);
-		}
-	}
-
-	.sum {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.5rem 0.75rem 0.5rem 1rem;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.all {
-		display: inline-flex;
-		flex: none;
-		align-items: center;
-		gap: 0.45rem;
-		min-height: 2.75rem;
-		border-radius: 999px;
-		padding-inline: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			background-color 180ms ease,
-			color 180ms ease,
-			transform 180ms ease;
-	}
-	.nothing {
-		padding: 2rem 1.25rem;
-		text-align: center;
-		color: var(--muted);
-	}
-	.note {
-		margin-top: 0.6rem;
-		font-size: 0.8125rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	@media (width < 32rem) {
-		.items {
-			padding-left: 1rem;
-		}
-		/* The names need the room more than the gaps do. */
-		summary,
-		.plain {
-			gap: 0.65rem;
-			padding-inline: 0.8rem 3.4rem;
-		}
-		.act {
-			right: 0.35rem;
-		}
-		.what strong {
-			hyphens: auto;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.items {
-			animation: none;
-		}
-		.act:active,
-		.all:active {
-			transform: none;
-		}
-		summary :global(.turn) {
-			transition: none;
 		}
 	}
 </style>

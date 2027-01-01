@@ -10,26 +10,13 @@
 	}: { name: string; role?: string | null; large?: boolean } = $props();
 </script>
 
-<span class={['person-mark', large && 'is-large']} data-tone={roleTone(role)} aria-hidden="true">
+<span
+	class={[
+		'grid flex-none place-items-center rounded-full bg-[color-mix(in_oklab,var(--tone,var(--muted))_16%,var(--card))] font-extrabold text-[var(--tone-ink,var(--ink))]',
+		large ? 'size-[3.25rem] text-[1.1rem]' : 'size-9 text-xs'
+	]}
+	data-tone={roleTone(role)}
+	aria-hidden="true"
+>
 	{initials(name)}
 </span>
-
-<style>
-	.person-mark {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 999px;
-		background: color-mix(in oklab, var(--tone, var(--muted)) 16%, var(--card));
-		font-size: 0.75rem;
-		font-weight: 800;
-		color: var(--tone-ink, var(--ink));
-	}
-	.is-large {
-		width: 3.25rem;
-		height: 3.25rem;
-		font-size: 1.1rem;
-	}
-</style>

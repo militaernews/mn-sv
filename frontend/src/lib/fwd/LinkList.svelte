@@ -53,13 +53,17 @@
 </script>
 
 <section aria-labelledby="fwd-own-title">
-	<h2 id="fwd-own-title" tabindex="-1">
+	<h2 id="fwd-own-title" class="text-[1.15rem] font-extrabold text-strong" tabindex="-1">
 		{m.fwdLinks()}
-		{#if links?.length}<span>{number.format(links.length)}</span>{/if}
+		{#if links?.length}<span class="ml-[0.3rem] text-[0.9rem] text-muted"
+				>{number.format(links.length)}</span
+			>{/if}
 	</h2>
-	{#if idle}<p class="idle">{m.fwdNeverClicked({ count: number.format(idle) })}</p>{/if}
+	{#if idle}<p class="text-[0.8rem] text-muted">
+			{m.fwdNeverClicked({ count: number.format(idle) })}
+		</p>{/if}
 	{#if links && links.length > 3}
-		<div class="tools">
+		<div class="mt-[0.6rem] grid gap-[0.6rem]">
 			<SearchField
 				bind:value={query}
 				label={m.fwdFilter()}
@@ -80,27 +84,42 @@
 	{/if}
 
 	{#if !links}
-		<ul aria-busy="true" aria-label={m.fwdLoading()}>
-			{#each [0, 1, 2] as row (row)}<li class="ghost mn-skeleton"></li>{/each}
+		<ul class="mt-[0.6rem]" aria-busy="true" aria-label={m.fwdLoading()}>
+			{#each [0, 1, 2] as row (row)}<li
+					class="mt-[0.6rem] h-20 animate-pulse rounded-[0.6rem] bg-page-2 motion-reduce:animate-none"
+				></li>{/each}
 		</ul>
 	{:else if !links.length}
-		<p class="nothing">{m.fwdNoLinks()}</p>
+		<p
+			class="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-dashed border-line p-4 text-[0.9rem]"
+		>
+			{m.fwdNoLinks()}
+		</p>
 	{:else if !found.length}
-		<p class="nothing">
+		<p
+			class="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-dashed border-line p-4 text-[0.9rem]"
+		>
 			{m.fwdNoMatch()}
-			<button type="button" class="mn-button is-small" onclick={() => (query = '')}>
+			<button
+				type="button"
+				class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
+				onclick={() => (query = '')}
+			>
 				{m.fwdClearFilter()}
 			</button>
 		</p>
 	{:else}
-		<ul>
+		<ul class="mt-[0.6rem] [&>li+li]:border-t [&>li+li]:border-line">
 			{#each found.slice(0, limit) as link (link.id)}
 				{const count = $derived(clicks.get(link.id))}
-				<li animate:flip={{ duration: prefersReducedMotion.current ? 0 : 220 }}>
-					<div class="what">
-						<h3>{link.title}</h3>
-						<p class="short">{plainAddress(link.short)}</p>
-						<p class="where">
+				<li
+					class="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-center gap-x-4 gap-y-2 py-3 max-[34rem]:grid-cols-[minmax(0,1fr)_auto]"
+					animate:flip={{ duration: prefersReducedMotion.current ? 0 : 220 }}
+				>
+					<div class="min-w-0 [overflow-wrap:anywhere] max-[34rem]:col-span-full">
+						<h3 class="text-[0.975rem] leading-[1.35] font-bold text-strong">{link.title}</h3>
+						<p class="text-sm font-semibold text-accent">{plainAddress(link.short)}</p>
+						<p class="text-[0.8rem] text-muted">
 							{plainAddress(link.target)} ·
 							<time
 								datetime={new Date(link.createdAt).toISOString()}
@@ -109,14 +128,17 @@
 						</p>
 					</div>
 					{#if stats && count !== undefined}
-						<p class="count" style:--share={count / most}>
+						<p
+							class="text-[0.85rem] font-semibold tabular-nums text-ink after:mt-[0.3rem] after:block after:h-[0.35rem] after:rounded-full after:content-[''] after:[background:linear-gradient(to_right,var(--accent)_calc(var(--share)_*_100%),var(--bg-2)_calc(var(--share)_*_100%))]"
+							style:--share={count / most}
+						>
 							{count ? m.fwdClickCount({ count: number.format(count) }) : m.fwdNoClicks()}
 						</p>
 					{/if}
-					<div class="do">
+					<div class="col-start-3 flex items-center gap-1 max-[34rem]:col-start-2">
 						<button
 							type="button"
-							class="mn-button is-small"
+							class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 min-h-9 relative px-3.5 text-[0.825rem] after:absolute after:inset-x-0 after:-inset-y-1.5"
 							aria-label="{m.fwdCopy()}: {link.title}"
 							onclick={() => copyText(link.short, m.fwdCopied(), m.toastCopyFailed())}
 						>
@@ -147,113 +169,13 @@
 			{/each}
 		</ul>
 		{#if found.length > limit}
-			<button type="button" class="lf-link" onclick={() => (limit += STEP)}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 items-center justify-center gap-[0.45rem] text-[0.9rem] font-bold text-accent hover:underline"
+				onclick={() => (limit += STEP)}
+			>
 				{m.litfassHintMore({ count: number.format(found.length - limit) })}
 			</button>
 		{/if}
 	{/if}
 </section>
-
-<style>
-	h2 {
-		font-size: 1.15rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	h2 span {
-		margin-left: 0.3rem;
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-	.idle {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.tools {
-		display: grid;
-		gap: 0.6rem;
-		margin-top: 0.6rem;
-	}
-	ul {
-		margin-top: 0.6rem;
-	}
-	li {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 7.5rem auto;
-		align-items: center;
-		gap: 0.5rem 1rem;
-		padding: 0.75rem 0;
-	}
-	li + li {
-		border-top: 1px solid var(--line);
-	}
-	.what {
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-	h3 {
-		font-size: 0.975rem;
-		line-height: 1.35;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.short {
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--accent);
-	}
-	.where {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.count {
-		font-size: 0.85rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--ink);
-	}
-	.count::after {
-		content: '';
-		display: block;
-		height: 0.35rem;
-		margin-top: 0.3rem;
-		border-radius: 999px;
-		background: linear-gradient(
-			to right,
-			var(--accent) calc(var(--share) * 100%),
-			var(--bg-2) calc(var(--share) * 100%)
-		);
-	}
-	.do {
-		display: flex;
-		align-items: center;
-		grid-column: 3;
-		gap: 0.25rem;
-	}
-	.nothing {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-		margin-top: 0.75rem;
-		border: 1px dashed var(--line);
-		border-radius: 1.125rem;
-		padding: 1rem;
-		font-size: 0.9rem;
-	}
-	.ghost {
-		height: 5rem;
-		margin-top: 0.6rem;
-	}
-	@media (max-width: 34rem) {
-		li {
-			grid-template-columns: minmax(0, 1fr) auto;
-		}
-		.what {
-			grid-column: 1 / -1;
-		}
-		.do {
-			grid-column: 2;
-		}
-	}
-</style>

@@ -20,6 +20,11 @@
 	}}
 />
 
-<button type="button" class="mn-pill is-small" aria-pressed={pair.on} onclick={flick}>
+<button
+	type="button"
+	class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5"
+	aria-pressed={pair.on}
+	onclick={flick}
+>
 	<IconScale class="size-4" aria-hidden="true" />{m.nmCompareOpen()}
 </button>

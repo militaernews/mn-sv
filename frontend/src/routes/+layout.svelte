@@ -12,6 +12,7 @@
 	import BackToTop from '#lib/BackToTop.svelte';
 	import Toaster from '#lib/Toaster.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
+	import { lockPinchZoom } from '#lib/pinchZoom.js';
 	import { startPrefs } from '#lib/prefs.svelte.js';
 	import { startTelegram } from '#lib/telegram.js';
 	import { trail } from '#lib/trail.svelte.js';
@@ -84,6 +85,7 @@
 		startPrefs();
 		startTelegram();
 		whatsNew.check(data.latestChange);
+		const unlockPinchZoom = lockPinchZoom();
 		if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 			// SvelteKit registers /service-worker.js itself; drop the worker that
 			// older builds registered at /sw.js so only one stays active.
@@ -98,29 +100,49 @@
 				})
 				.catch(() => {});
 		}
+		return unlockPinchZoom;
 	});
 
 	// Full-viewport tools fill the space left by the site header instead of
 	// guessing its height, so the page never grows past the screen.
 	// Error pages always scroll normally, even on a tool's path.
 	const appShell = $derived(page.url.pathname === '/geo' && !page.error);
+	/** App sections that carry their own navigation and end without the site footer. */
+	const FOOTERLESS = ['/litfass', '/viz', '/osint2', '/geo', '/chart', '/newsmix'];
+	const footerless = $derived(
+		!page.error &&
+			FOOTERLESS.some(
+				(prefix) => page.url.pathname === prefix || page.url.pathname.startsWith(`${prefix}/`)
+			)
+	);
 	$effect(() => {
 		document.documentElement.lang = localeState.value;
 	});
 </script>
 
 <div
-	class={['nav-progress', progress === 'loading' && 'is-loading', progress === 'done' && 'is-done']}
+	class={[
+		'pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] transition-opacity',
+		progress === 'idle' ? 'opacity-0' : 'opacity-100'
+	]}
 	aria-hidden="true"
 >
-	<div class="nav-progress-fill"></div>
+	<div
+		class={[
+			'h-full w-0 rounded-r-full bg-[linear-gradient(90deg,var(--accent),color-mix(in_srgb,var(--accent)_50%,var(--strong)))] shadow-[0_0_10px_color-mix(in_srgb,var(--accent)_70%,transparent)]',
+			progress === 'loading' &&
+				'w-[85%] transition-[width] duration-[9s] ease-[cubic-bezier(0.15,0.6,0.2,1)] motion-reduce:w-1/2 motion-reduce:transition-none',
+			progress === 'done' &&
+				'w-full transition-[width] duration-200 ease-out motion-reduce:transition-none'
+		]}
+	></div>
 </div>
 
 <SiteRail />
 
 <a
 	href="#main"
-	class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[var(--accent-ink)]"
+	class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-accent-ink"
 	onclick={() => document.getElementById('main')?.focus()}>{m.skipToContent()}</a
 >
 
@@ -131,7 +153,7 @@
 	<div id="main" tabindex="-1" class="outline-none">
 		{@render children()}
 	</div>
-	{#if !appShell}<SiteFooter />{/if}
+	{#if !appShell && !footerless}<SiteFooter />{/if}
 </div>
 
 {#if !appShell}<BackToTop />{/if}

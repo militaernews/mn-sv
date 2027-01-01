@@ -58,6 +58,8 @@
 
 	const doc = $derived(charts.doc);
 	const change = (patch: Partial<ChartDoc>, key = '') => charts.change(patch, key);
+	const ghostClass =
+		'enabled:hover:border-accent enabled:hover:bg-accent-soft enabled:active:scale-95 motion-reduce:enabled:active:scale-100 disabled:opacity-45';
 
 	// ── Watermark ──
 	const brand = $derived(
@@ -249,23 +251,39 @@
 <SeoHead title={m.chTitle()} description={m.chDescription()} path="/chart" />
 
 <main
-	class="tool page-shell page-shell--wide"
+	class="tool mx-auto w-full max-w-wide min-w-0 px-[var(--page-gutter)] pt-[var(--page-top)] pb-[calc(var(--page-bottom)_+_var(--dock-height,0px))] [--chart-fit:calc(100dvh_-_var(--sticky-top)_-_var(--chart-under,3.5rem)_-_var(--sticky-gap))]"
 	style:--stage-height="{stageHeight}px"
 	style:--chart-under={underHeight > 0 ? `${underHeight}px` : undefined}
 	style:--tabrow-height={tabrowHeight > 0 ? `${tabrowHeight}px` : undefined}
 >
-	<header class="bar">
-		<h1>{m.chTitle()}</h1>
-		<button type="button" class="ghost" onclick={() => (shelf = true)}>
+	<header
+		class="bar mb-3 flex items-center gap-[0.6rem] max-[47.99rem]:mb-[0.35rem] max-[47.99rem]:gap-[0.4rem]"
+	>
+		<h1
+			class="mr-2 font-display text-[clamp(1.35rem,2.2vw,1.75rem)] leading-[1.2] max-[47.99rem]:absolute max-[47.99rem]:h-px max-[47.99rem]:w-px max-[47.99rem]:overflow-hidden max-[47.99rem]:[clip-path:inset(50%)]"
+		>
+			{m.chTitle()}
+		</h1>
+		<button
+			type="button"
+			class="ghost inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[0.8rem] border border-line bg-card px-[0.9rem] text-sm font-bold whitespace-nowrap text-strong transition-[border-color,background-color,transform,translate,scale] duration-150 ease-out [&>svg]:flex-none {ghostClass}"
+			onclick={() => (shelf = true)}
+		>
 			<IconGallery class="size-4" aria-hidden="true" />
-			<span class="long">{m.chMine()}</span>
+			<span
+				class="long max-[26rem]:absolute max-[26rem]:h-px max-[26rem]:w-px max-[26rem]:overflow-hidden max-[26rem]:[clip-path:inset(50%)]"
+				>{m.chMine()}</span
+			>
 			{#if charts.list.length}
-				{#key charts.list.length}<span class="amount">{charts.list.length}</span>{/key}
+				{#key charts.list.length}<span
+						class="amount rounded-full bg-accent-soft px-[0.45rem] text-xs tabular-nums text-accent motion-safe:animate-[panel-in_240ms_ease-out] max-[21.5rem]:hidden"
+						>{charts.list.length}</span
+					>{/key}
 			{/if}
 		</button>
 		<button
 			type="button"
-			class="ghost is-icon"
+			class="ghost is-icon inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[0.8rem] border border-line bg-card p-0 text-sm font-bold whitespace-nowrap text-strong transition-[border-color,background-color,transform,translate,scale] duration-150 ease-out [&>svg]:flex-none {ghostClass}"
 			aria-label={m.chNew()}
 			title={m.chNew()}
 			onclick={() => {
@@ -275,14 +293,24 @@
 		>
 			<IconPlus class="size-4" aria-hidden="true" />
 		</button>
-		<span class="spacer"></span>
+		<span class="spacer flex-1"></span>
 		<ExportMenu bind:this={exporter} {doc} {scene} {watermark} {canSvgExport} />
 	</header>
 
-	<div class="work">
-		<div class="left">
-			<section class="stage" bind:offsetHeight={stageHeight}>
-				<div class="frame" style:--ratio={FORMATS[doc.format].width / FORMATS[doc.format].height}>
+	<div
+		class="work grid grid-cols-[minmax(0,1fr)_minmax(21rem,27rem)] items-start gap-5 [@media(max-width:63.99rem)_and_(orientation:portrait)]:flex [@media(max-width:63.99rem)_and_(orientation:portrait)]:flex-col [@media(max-width:63.99rem)_and_(orientation:portrait)]:items-stretch [@media(max-width:63.99rem)_and_(orientation:portrait)]:gap-[0.9rem] [@media(max-width:47.99rem)_and_(min-height:30rem)]:flex [@media(max-width:47.99rem)_and_(min-height:30rem)]:flex-col [@media(max-width:47.99rem)_and_(min-height:30rem)]:items-stretch [@media(max-width:47.99rem)_and_(min-height:30rem)]:gap-[0.9rem] [@media(max-height:29.99rem)_and_(orientation:landscape)]:grid-cols-[minmax(0,1fr)_minmax(17rem,45%)] [@media(max-height:29.99rem)_and_(orientation:landscape)]:gap-3"
+	>
+		<div
+			class="left sticky top-[var(--sticky-top)] min-w-0 [@media(max-width:63.99rem)_and_(orientation:portrait)]:contents [@media(max-width:47.99rem)_and_(min-height:30rem)]:contents"
+		>
+			<section
+				class="stage [@media(max-width:63.99rem)_and_(orientation:portrait)]:sticky [@media(max-width:63.99rem)_and_(orientation:portrait)]:top-[var(--sticky-top)] [@media(max-width:63.99rem)_and_(orientation:portrait)]:z-[6] [@media(max-width:63.99rem)_and_(orientation:portrait)]:mx-[calc(-1*var(--page-gutter))] [@media(max-width:63.99rem)_and_(orientation:portrait)]:bg-page [@media(max-width:63.99rem)_and_(orientation:portrait)]:px-[var(--page-gutter)] [@media(max-width:63.99rem)_and_(orientation:portrait)]:pt-[0.4rem] [@media(max-width:63.99rem)_and_(orientation:portrait)]:pb-[0.5rem] [@media(max-width:47.99rem)_and_(min-height:30rem)]:sticky [@media(max-width:47.99rem)_and_(min-height:30rem)]:top-[var(--sticky-top)] [@media(max-width:47.99rem)_and_(min-height:30rem)]:z-[6] [@media(max-width:47.99rem)_and_(min-height:30rem)]:mx-[calc(-1*var(--page-gutter))] [@media(max-width:47.99rem)_and_(min-height:30rem)]:bg-page [@media(max-width:47.99rem)_and_(min-height:30rem)]:px-[var(--page-gutter)] [@media(max-width:47.99rem)_and_(min-height:30rem)]:pt-[0.4rem] [@media(max-width:47.99rem)_and_(min-height:30rem)]:pb-[0.5rem]"
+				bind:offsetHeight={stageHeight}
+			>
+				<div
+					class="frame relative mx-auto w-[min(100%,calc(var(--chart-fit)*var(--ratio)))] min-w-[min(100%,18rem)] [@media(max-width:63.99rem)_and_(orientation:portrait)]:w-[min(100%,calc(42dvh*var(--ratio)))] [@media(max-width:63.99rem)_and_(orientation:portrait)]:min-w-0 [@media(max-width:47.99rem)_and_(min-height:30rem)]:w-[min(100%,calc(42dvh*var(--ratio)))] [@media(max-width:47.99rem)_and_(min-height:30rem)]:min-w-0 [@media(max-height:29.99rem)_and_(orientation:landscape)]:min-w-0"
+					style:--ratio={FORMATS[doc.format].width / FORMATS[doc.format].height}
+				>
 					<ChartFigure
 						{scene}
 						{watermark}
@@ -293,24 +321,37 @@
 						onpick={highlight}
 					/>
 					{#if drawn && scene.empty}
-						<div class="empty">
-							<strong>{m.chEmptyTitle()}</strong>
+						<div
+							class="empty pointer-events-none absolute inset-0 grid content-center justify-items-center gap-[0.4rem] p-4 text-center text-sm text-[#c9dceb] max-[21.5rem]:gap-[0.2rem] max-[21.5rem]:p-2 max-[21.5rem]:text-[0.8rem]"
+						>
+							<strong class="text-lg text-white max-[21.5rem]:text-base">{m.chEmptyTitle()}</strong>
 							<span>{m.chEmptyText()}</span>
-							<div>
-								<button type="button" onclick={() => (tab = 'data')}>
+							<div class="mt-2 flex flex-wrap justify-center gap-2">
+								<button
+									type="button"
+									class="pointer-events-auto inline-flex min-h-11 items-center gap-[0.45rem] rounded-xl border border-[#2c5488] bg-[#0d2648] px-[0.95rem] font-bold text-[#9be7ff] hover:border-[#2ec5ff] max-[21.5rem]:first:hidden"
+									onclick={() => (tab = 'data')}
+								>
 									<IconTable class="size-4" aria-hidden="true" />{m.chTabData()}
 								</button>
-								<button type="button" onclick={() => (shelf = true)}>
+								<button
+									type="button"
+									class="pointer-events-auto inline-flex min-h-11 items-center gap-[0.45rem] rounded-xl border border-[#2c5488] bg-[#0d2648] px-[0.95rem] font-bold text-[#9be7ff] hover:border-[#2ec5ff] max-[21.5rem]:first:hidden"
+									onclick={() => (shelf = true)}
+								>
 									<IconGallery class="size-4" aria-hidden="true" />{m.chExamples()}
 								</button>
 							</div>
 						</div>
 					{/if}
 				</div>
-				<div class="under" bind:clientHeight={underHeight}>
+				<div
+					class="under mt-[0.7rem] flex items-center gap-2 [@media(max-width:63.99rem)_and_(orientation:portrait)]:mt-[0.45rem] [@media(max-width:47.99rem)_and_(min-height:30rem)]:mt-[0.45rem]"
+					bind:clientHeight={underHeight}
+				>
 					<button
 						type="button"
-						class="ghost is-icon"
+						class="ghost is-icon inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[0.8rem] border border-line bg-card p-0 text-sm font-bold whitespace-nowrap text-strong transition-[border-color,background-color,transform,translate,scale] duration-150 ease-out [&>svg]:flex-none {ghostClass}"
 						disabled={!charts.canUndo}
 						aria-label={m.toastUndo()}
 						title={m.toastUndo()}
@@ -320,7 +361,7 @@
 					</button>
 					<button
 						type="button"
-						class="ghost is-icon"
+						class="ghost is-icon inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[0.8rem] border border-line bg-card p-0 text-sm font-bold whitespace-nowrap text-strong transition-[border-color,background-color,transform,translate,scale] duration-150 ease-out [&>svg]:flex-none {ghostClass}"
 						disabled={!charts.canRedo}
 						aria-label={m.chRedo()}
 						title={m.chRedo()}
@@ -330,7 +371,7 @@
 					</button>
 					<button
 						type="button"
-						class="ghost is-icon"
+						class="ghost is-icon inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[0.8rem] border border-line bg-card p-0 text-sm font-bold whitespace-nowrap text-strong transition-[border-color,background-color,transform,translate,scale] duration-150 ease-out [&>svg]:flex-none {ghostClass}"
 						disabled={scene.empty}
 						aria-label={m.chReplay()}
 						title={m.chReplay()}
@@ -338,9 +379,16 @@
 					>
 						<IconPlay class="size-4" aria-hidden="true" />
 					</button>
-					<p aria-live="polite">
+					<p
+						class="ml-[0.4rem] min-w-0 text-[0.8125rem] leading-[1.4] text-muted"
+						aria-live="polite"
+					>
 						{#if focusName}
-							<button type="button" class="focus" onclick={() => change({ focus: null })}>
+							<button
+								type="button"
+								class="focus inline-flex min-h-11 items-center gap-[0.45rem] rounded-full bg-accent-soft px-[0.8rem] text-left font-bold text-accent"
+								onclick={() => change({ focus: null })}
+							>
 								{m.chFocusOn({ name: focusName })}
 								<IconX class="size-3.5" aria-hidden="true" />
 								<span class="sr-only">{m.chFocusOff()}</span>
@@ -353,16 +401,26 @@
 			</section>
 
 			{#if drawn && !scene.empty}
-				<section class="tips" aria-labelledby="chart-tips">
-					<h2 id="chart-tips">
+				<section
+					class="tips mt-[0.9rem] rounded-2xl border border-line bg-card px-4 py-[0.8rem] [@media(max-width:63.99rem)_and_(orientation:portrait)]:order-2 [@media(max-width:63.99rem)_and_(orientation:portrait)]:mt-0 [@media(max-width:47.99rem)_and_(min-height:30rem)]:order-2 [@media(max-width:47.99rem)_and_(min-height:30rem)]:mt-0"
+					aria-labelledby="chart-tips"
+				>
+					<h2
+						id="chart-tips"
+						class="flex items-center gap-[0.45rem] text-[0.8125rem] font-bold text-muted"
+					>
 						<IconTip class="size-4" aria-hidden="true" />{m.chTipsTitle()}
 					</h2>
 					{#if tips.length}
 						<ul>
 							{#each tips as tip (tip.id)}
-								<li>
-									<span>{adviceText(tip)}</span>
-									<button type="button" onclick={() => follow(tip)}>
+								<li class="flex items-center gap-3 pt-[0.45rem] text-[0.9rem] leading-[1.45]">
+									<span class="flex-1">{adviceText(tip)}</span>
+									<button
+										type="button"
+										class="min-h-11 flex-none rounded-[0.7rem] bg-accent-soft px-[0.9rem] text-[0.8125rem] font-bold text-accent transition-colors duration-150 hover:bg-accent hover:text-accent-ink"
+										onclick={() => follow(tip)}
+									>
 										{tip.fix
 											? m.chFix()
 											: tip.id === 'notNumbers' || tip.id === 'manySeries'
@@ -373,16 +431,23 @@
 							{/each}
 						</ul>
 					{:else}
-						<p><IconCheck class="size-4 shrink-0" aria-hidden="true" />{m.chTipsDone()}</p>
+						<p
+							class="flex items-center gap-3 pt-[0.45rem] text-[0.9rem] leading-[1.45] text-strong"
+						>
+							<IconCheck class="size-4 shrink-0" aria-hidden="true" />{m.chTipsDone()}
+						</p>
 					{/if}
 				</section>
 			{/if}
 		</div>
 
-		<section class="side" aria-label={m.chTabs()}>
+		<section
+			class="side min-w-0 rounded-[1.15rem] border border-line bg-page-2 [@media(max-width:63.99rem)_and_(orientation:portrait)]:order-1 [@media(max-width:47.99rem)_and_(min-height:30rem)]:order-1"
+			aria-label={m.chTabs()}
+		>
 			<!-- The tabs handle the arrow keys, not the row around them. -->
 			<div
-				class="tabrow"
+				class="tabrow sticky top-[var(--sticky-top)] z-[5] grid grid-cols-4 gap-1 rounded-t-[1.15rem] border-b border-line bg-page-2 p-[0.4rem] [@media(max-width:63.99rem)_and_(orientation:portrait)]:top-[calc(var(--sticky-top)_+_var(--stage-height,0px))] [@media(max-width:47.99rem)_and_(min-height:30rem)]:top-[calc(var(--sticky-top)_+_var(--stage-height,0px))]"
 				role="tablist"
 				tabindex="-1"
 				aria-label={m.chTabs()}
@@ -397,13 +462,19 @@
 						aria-selected={tab === item.id}
 						aria-controls="chart-panel"
 						tabindex={tab === item.id ? 0 : -1}
+						class="flex min-h-11 items-center justify-center gap-[0.4rem] rounded-[0.8rem] text-sm font-bold text-muted transition-colors duration-150 hover:text-accent aria-selected:bg-accent aria-selected:text-accent-ink aria-selected:hover:text-accent-ink"
 						onclick={() => (tab = item.id)}
 					>
 						<item.icon class="size-4" aria-hidden="true" />{item.label()}
 					</button>
 				{/each}
 			</div>
-			<div class="panel" id="chart-panel" role="tabpanel" aria-labelledby="chart-tab-{tab}">
+			<div
+				class="panel p-[1.1rem] motion-safe:animate-[panel-in_180ms_ease-out] max-[26rem]:px-[0.7rem] max-[26rem]:py-[0.85rem]"
+				id="chart-panel"
+				role="tabpanel"
+				aria-labelledby="chart-tab-{tab}"
+			>
 				{#if tab === 'type'}
 					<TypePicker {doc} onpick={(type) => change({ type })} />
 				{:else if tab === 'data'}
@@ -432,373 +503,20 @@
 	/>
 
 	{#if dropping}
-		<div class="dropping" aria-hidden="true">
+		<div
+			class="dropping fixed inset-4 z-[60] grid place-content-center justify-items-center gap-3 rounded-3xl border-[3px] border-dashed border-accent bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] text-[1.1rem] font-bold text-accent pointer-events-none"
+			aria-hidden="true"
+		>
 			<IconTable class="size-8" />{m.chDrop()}
 		</div>
 	{/if}
 </main>
 
 <style>
-	.tool {
-		max-width: var(--page-wide);
-		margin-inline: auto;
-		padding: var(--page-top) var(--page-gutter) calc(var(--page-bottom) + var(--dock-height, 0px));
-		--chart-fit: calc(100dvh - var(--sticky-top) - var(--chart-under, 3.5rem) - var(--sticky-gap));
-	}
-	.bar {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		margin-bottom: 0.75rem;
-	}
-	h1 {
-		margin-right: 0.5rem;
-		font-family: var(--font-display);
-		font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-		line-height: 1.2;
-	}
-	.spacer {
-		flex: 1;
-	}
-	.ghost {
-		display: inline-flex;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 0.8rem;
-		background: var(--card);
-		padding: 0 0.9rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		white-space: nowrap;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			background-color 150ms ease,
-			transform 150ms ease;
-	}
-	.ghost > :global(svg) {
-		flex: none;
-	}
-	.is-icon {
-		padding: 0;
-	}
-	.ghost:hover:not(:disabled) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.ghost:active:not(:disabled) {
-		transform: scale(0.95);
-	}
-	.ghost:disabled {
-		opacity: 0.45;
-	}
-	.amount {
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding: 0 0.45rem;
-		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
-		color: var(--accent);
-	}
-	.work {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(21rem, 27rem);
-		align-items: start;
-		gap: 1.25rem;
-	}
-	.left {
-		position: sticky;
-		top: var(--sticky-top);
-		min-width: 0;
-	}
-	.frame {
-		position: relative;
-		width: min(100%, calc(var(--chart-fit) * var(--ratio)));
-		min-width: min(100%, 18rem);
-		margin-inline: auto;
-	}
-	.under {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 0.7rem;
-	}
-	.under p {
-		min-width: 0;
-		margin-left: 0.4rem;
-		font-size: 0.8125rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.focus {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		padding: 0 0.8rem;
-		text-align: left;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.empty {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		align-content: center;
-		justify-items: center;
-		gap: 0.4rem;
-		padding: 1rem;
-		text-align: center;
-		font-size: 0.875rem;
-		color: #c9dceb;
-		pointer-events: none;
-	}
-	.empty strong {
-		font-size: 1.125rem;
-		color: #fff;
-	}
-	.empty div {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
-	}
-	.empty button {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-		border: 1px solid #2c5488;
-		border-radius: 0.75rem;
-		background: #0d2648;
-		padding: 0 0.95rem;
-		font-weight: 700;
-		color: #9be7ff;
-		pointer-events: auto;
-	}
-	.empty button:hover {
-		border-color: #2ec5ff;
-	}
-	.tips {
-		margin-top: 0.9rem;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-		background: var(--card);
-		padding: 0.8rem 1rem;
-	}
-	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.tips li,
-	.tips p {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding-top: 0.45rem;
-		font-size: 0.9rem;
-		line-height: 1.45;
-	}
-	.tips p {
-		color: var(--strong);
-	}
-	.tips li span {
-		flex: 1;
-	}
-	.tips li button {
-		flex: none;
-		min-height: 2.75rem;
-		border-radius: 0.7rem;
-		background: var(--accent-soft);
-		padding: 0 0.9rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--accent);
-		transition: background-color 150ms ease;
-	}
-	.tips li button:hover {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.side {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.15rem;
-		background: var(--bg-2);
-	}
-	.tabrow {
-		position: sticky;
-		top: var(--sticky-top);
-		z-index: 5;
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.25rem;
-		border-bottom: 1px solid var(--line);
-		border-radius: 1.15rem 1.15rem 0 0;
-		background: var(--bg-2);
-		padding: 0.4rem;
-	}
-	.tabrow button {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		border-radius: 0.8rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-		transition:
-			background-color 150ms ease,
-			color 150ms ease;
-	}
-	.tabrow button:hover {
-		color: var(--accent);
-	}
-	.tabrow [aria-selected='true'] {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.tabrow [aria-selected='true']:hover {
-		color: var(--accent-ink);
-	}
-	.panel {
-		padding: 1.1rem;
-	}
-	.dropping {
-		position: fixed;
-		inset: 1rem;
-		z-index: 60;
-		display: grid;
-		place-content: center;
-		justify-items: center;
-		gap: 0.75rem;
-		border: 3px dashed var(--accent);
-		border-radius: 1.5rem;
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
-		font-size: 1.1rem;
-		font-weight: 700;
-		color: var(--accent);
-		pointer-events: none;
-	}
-
-	/* Phones and small tablets: the picture stays on top while the settings scroll below. */
-	@media (max-width: 63.99rem) and (orientation: portrait),
-		(max-width: 47.99rem) and (min-height: 30rem) {
-		.work {
-			display: flex;
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0.9rem;
-		}
-		.left {
-			display: contents;
-		}
-		.stage {
-			position: sticky;
-			top: var(--sticky-top);
-			z-index: 6;
-			margin-inline: calc(-1 * var(--page-gutter));
-			background: var(--bg);
-			padding: 0.4rem var(--page-gutter) 0.5rem;
-		}
-		.frame {
-			width: min(100%, calc(42dvh * var(--ratio)));
-			min-width: 0;
-		}
-		.under {
-			margin-top: 0.45rem;
-		}
-		.side {
-			order: 1;
-		}
-		.tips {
-			order: 2;
-			margin-top: 0;
-		}
-		.tabrow {
-			top: calc(var(--sticky-top) + var(--stage-height, 0px));
-		}
-	}
-	/* Phones on their side: picture left, settings right. */
-	@media (max-height: 29.99rem) and (orientation: landscape) {
-		.work {
-			grid-template-columns: minmax(0, 1fr) minmax(17rem, 45%);
-			gap: 0.75rem;
-		}
-		.frame {
-			width: min(100%, calc(var(--chart-fit) * var(--ratio)));
-			min-width: 0;
-		}
-	}
-	@media (max-width: 47.99rem) {
-		h1 {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-		}
-		.bar {
-			gap: 0.4rem;
-			margin-bottom: 0.35rem;
-		}
-	}
-	@media (max-width: 21.5rem) {
-		.amount,
-		/* The tab for the table is right below. */
-		.empty button:first-child {
-			display: none;
-		}
-		.empty {
-			gap: 0.2rem;
-			padding: 0.5rem;
-			font-size: 0.8rem;
-		}
-		.empty strong {
-			font-size: 1rem;
-		}
-	}
-	@media (max-width: 26rem) {
-		.long {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-		}
-		.panel {
-			padding: 0.85rem 0.7rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.panel {
-			animation: panel-in 180ms ease-out;
-		}
-		.amount {
-			animation: panel-in 240ms ease-out;
-		}
-	}
-	@keyframes panel-in {
+	@keyframes -global-panel-in {
 		from {
 			opacity: 0;
 			transform: translateY(5px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.ghost:active:not(:disabled) {
-			transform: none;
 		}
 	}
 </style>

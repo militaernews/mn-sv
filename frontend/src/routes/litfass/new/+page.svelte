@@ -205,18 +205,27 @@
 			back={{ href: '/litfass', label: m.litfassBackToManager() }}
 		>
 			{#if ready && begun}
-				<p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
+				<p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
 					<IconHardDrive class="size-4" aria-hidden="true" />{m.litfassDraftKept()}
-					<button type="button" class="mn-pill is-small" onclick={clear}
-						>{m.litfassDraftDiscard()}</button
+					<button
+						type="button"
+						class="btn h-auto min-h-11 flex-none rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 px-3.5 max-[30rem]:flex-[1_1_auto] max-[30rem]:px-[0.9rem]"
+						onclick={clear}>{m.litfassDraftDiscard()}</button
 					>
 				</p>
 			{/if}
 		</PageHeader>
 
 		<Gate signedIn configured={data.configured} next="/litfass/new">
-			<nav bind:this={nav} aria-label={m.litfassSteps()}>
-				<ol style:--done={at}>
+			<nav
+				bind:this={nav}
+				aria-label={m.litfassSteps()}
+				class="min-w-0 scroll-mt-[calc(var(--site-header)_+_0.75rem)]"
+			>
+				<ol
+					style:--done={at}
+					class="relative grid min-w-0 grid-cols-5 [--dot:2rem] max-[30rem]:[--dot:1.75rem] before:absolute before:left-[10%] before:top-[calc(0.3rem_+_var(--dot)_*_0.5)] before:h-0.5 before:w-[80%] before:bg-line before:content-[''] after:absolute after:left-[10%] after:top-[calc(0.3rem_+_var(--dot)_*_0.5)] after:h-0.5 after:w-[80%] after:bg-accent after:content-[''] after:[transform:scaleX(calc(var(--done)*0.25))] after:origin-left after:transition-transform after:duration-[220ms] after:ease-[ease] motion-reduce:after:transition-none"
+				>
 					{#each STEPS as id, index (id)}
 						{const wrong = $derived(
 							id !== 'review' && strict[id] && Object.keys(stepErrors(draft, id)).length > 0
@@ -224,24 +233,44 @@
 						{const done = $derived(
 							id !== 'review' && seen[id] && !Object.keys(stepErrors(draft, id)).length
 						)}
-						<li class={[done && 'is-done', wrong && 'is-wrong']}>
-							<a href="#{id}" aria-current={step === id ? 'step' : undefined}>
-								<span class="dot">
+						<li class={[done && 'is-done', wrong && 'is-wrong', 'min-w-0']}>
+							<a
+								href="#{id}"
+								aria-current={step === id ? 'step' : undefined}
+								class={[
+									'group relative z-[1] grid min-w-0 grid-cols-1 justify-items-center gap-[0.3rem] rounded-xl px-[0.1rem] pb-[0.4rem] pt-[0.3rem] text-center text-[0.8rem] leading-[1.2] font-bold hover:text-strong max-[30rem]:px-0 max-[30rem]:text-[0.68rem]',
+									step === id ? 'text-strong' : 'text-muted'
+								]}
+							>
+								<span
+									class={[
+										'dot grid size-[var(--dot)] place-items-center rounded-full border-2 text-[0.85rem] transition-[border-color,background-color] duration-[180ms] ease-[ease] max-[30rem]:text-[0.78rem]',
+										step === id
+											? 'border-accent bg-accent text-accent-ink'
+											: wrong
+												? '[border-color:var(--bad)] bg-page [color:var(--bad)] group-hover:border-accent group-hover:text-accent'
+												: done
+													? 'border-accent bg-page text-accent group-hover:border-accent group-hover:text-accent'
+													: 'border-line bg-page text-muted group-hover:border-accent group-hover:text-accent'
+									]}
+								>
 									{#if done && step !== id}
 										<IconCheck class="size-4" aria-label={m.litfassTextDone()} />
 									{:else}
 										{index + 1}
 									{/if}
 								</span>
-								<span>{nameOf(id)}</span>
+								<span class="min-w-0 max-w-full [overflow-wrap:anywhere] [hyphens:auto]"
+									>{nameOf(id)}</span
+								>
 							</a>
 						</li>
 					{/each}
 				</ol>
 			</nav>
 
-			<div class="work">
-				<form onsubmit={next} novalidate>
+			<div class="work grid gap-5 pt-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-7">
+				<form onsubmit={next} novalidate class="grid min-w-0 content-start gap-4">
 					{#if step === 'review'}
 						<Panel
 							id="lf-review"
@@ -263,212 +292,63 @@
 						/>
 					{/if}
 
-					<div class="bar">
-						{#if error}<p role="alert">{error}</p>{/if}
+					<div
+						class="bar sticky bottom-[calc(0.75rem_+_env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 rounded-[1.25rem] border border-line bg-glass p-2 [backdrop-filter:blur(10px)] [box-shadow:0_8px_24px_-16px_rgb(0_0_0_/_0.4)] max-[30rem]:[justify-content:stretch]"
+					>
+						{#if error}<p
+								role="alert"
+								class="w-full px-2 pb-0 pt-[0.35rem] text-[0.875rem] font-semibold [color:var(--bad)]"
+							>
+								{error}
+							</p>{/if}
 						{#if at > 0}
-							<a class="mn-button" href="#{STEPS[at - 1]}">
+							<a
+								class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_auto] max-[30rem]:px-[0.9rem]"
+								href="#{STEPS[at - 1]}"
+							>
 								<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBack()}
 							</a>
 						{/if}
-						<span></span>
+						<span class="flex-1 max-[30rem]:hidden"></span>
 						{#if step !== 'review'}
-							<button class="mn-button is-main">
+							<button
+								class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_auto] max-[30rem]:px-[0.9rem]"
+							>
 								{m.litfassNext()}<IconArrowRight class="size-4" aria-hidden="true" />
 							</button>
 						{:else if !data.signedIn}
 							<a
-								class="mn-button is-main"
+								class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_auto] max-[30rem]:px-[0.9rem]"
 								href="/login?next={encodeURIComponent('/litfass/new#review')}"
 								data-sveltekit-reload
 							>
 								<IconLogIn class="size-4" aria-hidden="true" />{m.litfassSignInToSave()}
 							</a>
 						{:else}
-							<button type="button" class="mn-button" onclick={() => save('off')}>
+							<button
+								type="button"
+								class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_auto] max-[30rem]:px-[0.9rem]"
+								onclick={() => save('off')}
+							>
 								{busy === 'off' ? m.litfassSaving() : m.litfassSaveOff()}
 							</button>
-							<button type="button" class="mn-button is-main" onclick={() => save('on')}>
+							<button
+								type="button"
+								class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[30rem]:flex-[1_1_auto] max-[30rem]:px-[0.9rem]"
+								onclick={() => save('on')}
+							>
 								{busy === 'on' ? m.litfassSaving() : m.litfassSaveOn()}
 							</button>
 						{/if}
 					</div>
 				</form>
 
-				<aside><AdPreview bind:draft bind:shown /></aside>
+				<aside
+					class="min-w-0 lg:sticky lg:top-[var(--sticky-top)] lg:max-h-[calc(100dvh_-_var(--site-header)_-_2_*_var(--sticky-gap))] lg:overflow-y-auto lg:overscroll-contain lg:m-[-0.35rem] lg:p-[0.35rem] lg:[scrollbar-width:thin]"
+				>
+					<AdPreview bind:draft bind:shown />
+				</aside>
 			</div>
 		</Gate>
 	</Page>
 {/key}
-
-<style>
-	nav {
-		min-width: 0;
-		scroll-margin-top: calc(var(--site-header) + 0.75rem);
-	}
-	ol {
-		--dot: 2rem;
-		position: relative;
-		display: grid;
-		min-width: 0;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-	}
-	/* The way so far, between the middle of the first and of the current step. */
-	ol::before,
-	ol::after {
-		content: '';
-		position: absolute;
-		top: calc(0.3rem + var(--dot) / 2);
-		left: 10%;
-		width: 80%;
-		height: 2px;
-		background: var(--line);
-	}
-	ol::after {
-		background: var(--accent);
-		transform: scaleX(calc(var(--done) / 4));
-		transform-origin: left;
-		transition: transform 220ms ease;
-	}
-	li {
-		min-width: 0;
-	}
-	nav a {
-		position: relative;
-		z-index: 1;
-		display: grid;
-		min-width: 0;
-		grid-template-columns: minmax(0, 1fr);
-		justify-items: center;
-		gap: 0.3rem;
-		border-radius: 0.75rem;
-		padding: 0.3rem 0.1rem 0.4rem;
-		text-align: center;
-		font-size: 0.8rem;
-		line-height: 1.2;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	nav a > span:last-child {
-		min-width: 0;
-		max-width: 100%;
-		overflow-wrap: anywhere;
-		hyphens: auto;
-	}
-	.dot {
-		display: grid;
-		width: var(--dot);
-		height: var(--dot);
-		place-items: center;
-		border: 2px solid var(--line);
-		border-radius: 50%;
-		background: var(--bg);
-		font-size: 0.85rem;
-		transition:
-			border-color 180ms ease,
-			background-color 180ms ease;
-	}
-	nav a:hover {
-		color: var(--strong);
-	}
-	nav a:hover .dot,
-	.is-done .dot {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.is-wrong .dot {
-		border-color: var(--bad);
-		color: var(--bad);
-	}
-	[aria-current] {
-		color: var(--strong);
-	}
-	[aria-current] .dot {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	.work {
-		display: grid;
-		gap: 1.25rem;
-		padding-top: 1rem;
-	}
-	form {
-		display: grid;
-		min-width: 0;
-		align-content: start;
-		gap: 1rem;
-	}
-	aside {
-		min-width: 0;
-	}
-	.bar {
-		position: sticky;
-		bottom: calc(0.75rem + env(safe-area-inset-bottom));
-		z-index: 20;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--bg-glass);
-		padding: 0.5rem;
-		backdrop-filter: blur(10px);
-		box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.4);
-	}
-	.bar p {
-		width: 100%;
-		padding: 0.35rem 0.5rem 0;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--bad);
-	}
-	.bar > span {
-		flex: 1;
-	}
-	@media (min-width: 64rem) {
-		.work {
-			grid-template-columns: minmax(0, 1fr) 23rem;
-			align-items: start;
-			gap: 1.75rem;
-		}
-		aside {
-			position: sticky;
-			top: var(--sticky-top);
-			max-height: calc(100dvh - var(--site-header) - 2 * var(--sticky-gap));
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			/* Room for the mark around the chosen format. */
-			margin: -0.35rem;
-			padding: 0.35rem;
-			scrollbar-width: thin;
-		}
-	}
-	@media (max-width: 30rem) {
-		ol {
-			--dot: 1.75rem;
-		}
-		nav a {
-			padding-inline: 0;
-			font-size: 0.68rem;
-		}
-		.dot {
-			font-size: 0.78rem;
-		}
-		.bar {
-			justify-content: stretch;
-		}
-		.mn-button {
-			flex: 1 1 auto;
-			padding-inline: 0.9rem;
-		}
-		.bar > span {
-			display: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		ol::after {
-			transition: none;
-		}
-	}
-</style>

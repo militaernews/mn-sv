@@ -49,71 +49,98 @@
 	);
 </script>
 
-<div class="groups">
-	<fieldset>
-		<legend>{m.chFormat()}</legend>
-		<div class="formats">
+<div class="groups grid gap-6">
+	<fieldset class="min-w-0">
+		<legend class="mb-[0.55rem] text-[0.8125rem] font-bold text-muted">{m.chFormat()}</legend>
+		<div class="formats grid grid-cols-3 gap-[0.6rem]">
 			{#each formats as format (format)}
-				<label class={['tile', doc.format === format && 'is-on']}>
+				<label
+					class={[
+						'tile relative grid cursor-pointer content-end justify-items-center rounded-[0.85rem] border bg-card px-[0.4rem] pt-3 pb-[0.6rem] text-center transition-[border-color,box-shadow] duration-150 hover:border-accent has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent',
+						doc.format === format
+							? 'is-on border-accent shadow-[0_0_0_1px_var(--accent)]'
+							: 'border-line'
+					]}
+				>
 					<input
 						type="radio"
+						class="pointer-events-none absolute opacity-0"
 						name="chart-format"
 						value={format}
 						checked={doc.format === format}
 						onchange={() => change({ format })}
 					/>
 					<span
-						class="shape"
+						class={[
+							'shape h-[2.4rem] max-w-[80%] rounded-[0.3rem] border-2 transition-colors duration-150',
+							doc.format === format ? 'border-accent bg-accent-soft' : 'border-muted'
+						]}
 						style:aspect-ratio="{FORMATS[format].width} / {FORMATS[format].height}"
 						aria-hidden="true"
 					></span>
-					<b>{FORMAT_TEXT[format].name()}</b>
-					<small>{FORMAT_TEXT[format].use()}</small>
+					<b class="mt-[0.45rem] text-sm">{FORMAT_TEXT[format].name()}</b>
+					<small class="text-xs leading-[1.3] text-muted">{FORMAT_TEXT[format].use()}</small>
 				</label>
 			{/each}
 		</div>
 	</fieldset>
 
-	<fieldset>
-		<legend>{m.chPalette()}</legend>
-		<div class="palettes">
+	<fieldset class="min-w-0">
+		<legend class="mb-[0.55rem] text-[0.8125rem] font-bold text-muted">{m.chPalette()}</legend>
+		<div class="palettes grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-[0.6rem]">
 			{#each palettes as palette (palette)}
-				<label class={['tile', 'palette', doc.palette === palette && 'is-on']}>
+				<label
+					class={[
+						'tile palette relative grid cursor-pointer content-end justify-items-center rounded-[0.85rem] border bg-card px-[0.4rem] pt-3 pb-[0.6rem] text-center transition-[border-color,box-shadow] duration-150 hover:border-accent has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent',
+						doc.palette === palette
+							? 'is-on border-accent shadow-[0_0_0_1px_var(--accent)]'
+							: 'border-line'
+					]}
+				>
 					<input
 						type="radio"
+						class="pointer-events-none absolute opacity-0"
 						name="chart-palette"
 						value={palette}
 						checked={doc.palette === palette}
 						onchange={() => change({ palette, colors: {} })}
 					/>
-					<span class="swatches" aria-hidden="true">
+					<span
+						class="swatches flex w-full max-w-[7rem] gap-[2px] overflow-hidden rounded-[0.4rem] bg-[#06142a] p-[0.35rem]"
+						aria-hidden="true"
+					>
 						{#each PALETTES[palette].slice(0, 5) as color (color)}
-							<i style:background={color}></i>
+							<i class="h-[1.1rem] flex-1 rounded-[0.2rem]" style:background={color}></i>
 						{/each}
 					</span>
-					<b>{PALETTE_TEXT[palette]()}</b>
+					<b class="mt-[0.45rem] text-sm">{PALETTE_TEXT[palette]()}</b>
 				</label>
 			{/each}
 		</div>
-		<p class="note">{m.chPaletteText()}</p>
+		<p class="note mt-[0.55rem] text-[0.8125rem] leading-[1.45] text-muted">{m.chPaletteText()}</p>
 	</fieldset>
 
 	{#if colored.length}
 		<div>
-			<div class="split">
-				<h3>{m.chOwnColors()}</h3>
+			<div class="split flex min-h-8 items-center justify-between gap-4">
+				<h3 class="mb-[0.55rem] text-[0.8125rem] font-bold text-muted">{m.chOwnColors()}</h3>
 				{#if Object.keys(doc.colors).length}
-					<button type="button" class="reset" onclick={() => change({ colors: {} })}>
+					<button
+						type="button"
+						class="reset inline-flex min-h-11 items-center gap-[0.35rem] text-[0.8125rem] font-bold text-accent"
+						onclick={() => change({ colors: {} })}
+					>
 						<IconUndo class="size-3.5" aria-hidden="true" />{m.chColorsReset()}
 					</button>
 				{/if}
 			</div>
-			<ul class="own">
+			<ul class="own grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-3 gap-y-[0.35rem]">
 				{#each colored as { name, color } (name)}
 					<li>
-						<label>
+						<label class="flex min-h-11 cursor-pointer items-center gap-[0.6rem] text-sm">
 							<input
 								type="color"
+								class="h-[2.1rem] w-[2.4rem] flex-none cursor-pointer rounded-lg border border-line bg-transparent p-[2px]"
 								value={color}
 								aria-label={m.chColorOf({ name })}
 								oninput={(event) =>
@@ -122,7 +149,7 @@
 										`color ${name}`
 									)}
 							/>
-							<span>{name}</span>
+							<span class="min-w-0 truncate">{name}</span>
 						</label>
 					</li>
 				{/each}
@@ -132,7 +159,7 @@
 
 	{#if layered}
 		<div>
-			<h3>{m.chLayout()}</h3>
+			<h3 class="mb-[0.55rem] text-[0.8125rem] font-bold text-muted">{m.chLayout()}</h3>
 			<FilterChips
 				small
 				label={m.chLayout()}
@@ -146,7 +173,7 @@
 		</div>
 	{/if}
 
-	<label class="switch">
+	<label class="switch flex min-h-11 cursor-pointer items-center gap-3 text-sm">
 		<input
 			type="checkbox"
 			class="toggle toggle-sm"
@@ -157,11 +184,12 @@
 	</label>
 
 	{#if scaled || (isTrend(doc.type) && doc.layout !== 'share')}
-		<label class="field">
+		<label class="field grid gap-[0.35rem] text-[0.8125rem] font-bold text-muted">
 			<span>{m.chMax()}</span>
 			<input
 				type="text"
 				inputmode="decimal"
+				class="min-h-11 w-full rounded-xl border border-line bg-card px-[0.85rem] text-base font-normal text-ink placeholder:text-[color-mix(in_srgb,var(--muted)_75%,transparent)] focus:border-accent focus:outline-2 focus:outline-offset-[-1px] focus:outline-accent"
 				value={doc.max || ''}
 				placeholder={m.chMaxHint()}
 				autocomplete="off"
@@ -171,180 +199,3 @@
 		</label>
 	{/if}
 </div>
-
-<style>
-	.groups {
-		display: grid;
-		gap: 1.5rem;
-	}
-	fieldset {
-		min-width: 0;
-	}
-	legend,
-	h3 {
-		margin-bottom: 0.55rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.formats,
-	.palettes {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.6rem;
-	}
-	.palettes {
-		grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-	}
-	.tile {
-		position: relative;
-		display: grid;
-		justify-items: center;
-		align-content: end;
-		cursor: pointer;
-		border: 1px solid var(--line);
-		border-radius: 0.85rem;
-		background: var(--card);
-		padding: 0.75rem 0.4rem 0.6rem;
-		text-align: center;
-		transition:
-			border-color 150ms ease,
-			box-shadow 150ms ease;
-	}
-	.tile:hover {
-		border-color: var(--accent);
-	}
-	.tile:has(input:focus-visible) {
-		outline: 3px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.is-on {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 1px var(--accent);
-	}
-	.tile input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
-	}
-	.shape {
-		height: 2.4rem;
-		max-width: 80%;
-		border: 2px solid var(--muted);
-		border-radius: 0.3rem;
-		transition: border-color 150ms ease;
-	}
-	.is-on .shape {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	.tile b {
-		margin-top: 0.45rem;
-		font-size: 0.875rem;
-	}
-	.tile small {
-		font-size: 0.75rem;
-		line-height: 1.3;
-		color: var(--muted);
-	}
-	.swatches {
-		display: flex;
-		width: 100%;
-		max-width: 7rem;
-		gap: 2px;
-		overflow: hidden;
-		border-radius: 0.4rem;
-		background: #06142a;
-		padding: 0.35rem;
-	}
-	.swatches i {
-		height: 1.1rem;
-		flex: 1;
-		border-radius: 0.2rem;
-	}
-	.note {
-		margin-top: 0.55rem;
-		font-size: 0.8125rem;
-		line-height: 1.45;
-		color: var(--muted);
-	}
-	.split {
-		display: flex;
-		min-height: 2rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-	}
-	.reset {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.35rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.own {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-		gap: 0.35rem 0.75rem;
-	}
-	.own label {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.875rem;
-	}
-	.own span {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.own input {
-		flex: none;
-		width: 2.4rem;
-		height: 2.1rem;
-		cursor: pointer;
-		border: 1px solid var(--line);
-		border-radius: 0.5rem;
-		background: none;
-		padding: 2px;
-	}
-	.switch {
-		display: flex;
-		min-height: 2.75rem;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.75rem;
-		font-size: 0.875rem;
-	}
-	.field {
-		display: grid;
-		gap: 0.35rem;
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.field input {
-		width: 100%;
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 0.75rem;
-		background: var(--card);
-		padding: 0 0.85rem;
-		font-size: 1rem;
-		font-weight: 400;
-		color: var(--ink);
-	}
-	.field input::placeholder {
-		color: color-mix(in srgb, var(--muted) 75%, transparent);
-	}
-	.field input:focus {
-		border-color: var(--accent);
-		outline: 2px solid var(--accent);
-		outline-offset: -1px;
-	}
-</style>

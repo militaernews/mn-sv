@@ -232,20 +232,31 @@
 	/>
 
 	<Page>
-		<a class="mn-back" href="/litfass">
+		<a
+			class="mb-2.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-accent hover:underline"
+			href="/litfass"
+		>
 			<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBackToManager()}
 		</a>
 
 		<Gate signedIn={data.signedIn} configured={data.configured} next="/litfass/ad/{id}">
 			{#if ad && status}
-				<header>
-					<h1>{title}</h1>
-					<p class="state">
+				<header class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-[0.35rem]">
+					<h1
+						class="font-sans [font-size:clamp(1.6rem,1.15rem_+_2.2vw,2.15rem)] leading-[1.2] font-extrabold tracking-[-0.02em] text-strong [overflow-wrap:anywhere]"
+					>
+						{title}
+					</h1>
+					<p
+						class="state row-start-2 flex flex-wrap items-center gap-x-[0.6rem] gap-y-[0.35rem] text-[0.85rem] text-muted"
+					>
 						<StateChip state={status} />
 						{#if when}<span>{when}</span>{/if}
 					</p>
 					{#if status !== 'unfinished' && status !== 'ended'}
-						<label class="onoff">
+						<label
+							class="onoff flex min-h-11 cursor-pointer items-center gap-[0.6rem] text-[0.9rem] font-bold text-strong [grid-row:1/span_2] [grid-column:2] max-[34rem]:[grid-row:3] max-[34rem]:[grid-column:1]"
+						>
 							<Switch
 								checked={status !== 'paused'}
 								onchange={(event) => show(event.currentTarget.checked)}
@@ -256,73 +267,136 @@
 				</header>
 
 				{#if stats}
-					<section class="results" aria-labelledby="lf-results">
-						<h2 id="lf-results">{m.litfassResults({ days: String(DAYS) })}</h2>
+					<section
+						class="results mt-4 border-y border-line py-[0.85rem]"
+						aria-labelledby="lf-results"
+					>
+						<h2 id="lf-results" class="text-[0.8rem] font-bold text-muted">
+							{m.litfassResults({ days: String(DAYS) })}
+						</h2>
 						{#if result?.views}
-							<dl>
+							<dl class="mt-[0.35rem] flex flex-wrap gap-x-9 gap-y-2">
 								<div>
-									<dt>{m.litfassViewsSeries()}</dt>
-									<dd>{number.format(result.views)}</dd>
+									<dt class="text-[0.8rem] text-muted">{m.litfassViewsSeries()}</dt>
+									<dd
+										class="text-[1.35rem] leading-[1.25] font-extrabold [font-variant-numeric:tabular-nums] text-strong"
+									>
+										{number.format(result.views)}
+									</dd>
 								</div>
 								<div>
-									<dt>{m.litfassClicksSeries()}</dt>
-									<dd>{number.format(result.clicks)}</dd>
+									<dt class="text-[0.8rem] text-muted">{m.litfassClicksSeries()}</dt>
+									<dd
+										class="text-[1.35rem] leading-[1.25] font-extrabold [font-variant-numeric:tabular-nums] text-strong"
+									>
+										{number.format(result.clicks)}
+									</dd>
 								</div>
 								<div>
-									<dt>{m.litfassClickRate()}</dt>
-									<dd class={[ahead !== null && ahead > 0 && 'is-ahead']}>
+									<dt class="text-[0.8rem] text-muted">{m.litfassClickRate()}</dt>
+									<dd
+										class={[
+											'text-[1.35rem] leading-[1.25] font-extrabold [font-variant-numeric:tabular-nums]',
+											ahead !== null && ahead > 0 ? 'is-ahead [color:var(--good)]' : 'text-strong'
+										]}
+									>
 										{percent.format(result.ctr / 100)}
-										<small>
+										<small class="text-[0.8rem] font-medium text-muted">
 											{m.litfassAverage({ rate: percent.format(stats.ctr / 100) })}
 										</small>
 									</dd>
 								</div>
 							</dl>
 							{#if variants}
-								<div class="variants">
-									<h3>{m.litfassAbCompare()}</h3>
-									<table>
+								<div class="variants mt-4">
+									<h3 class="text-[0.8rem] font-bold text-muted">{m.litfassAbCompare()}</h3>
+									<table
+										class="mt-[0.35rem] border-collapse text-[0.85rem] [font-variant-numeric:tabular-nums]"
+									>
 										<thead>
 											<tr>
-												<th scope="col"></th>
-												<th scope="col">A</th>
-												<th scope="col">B</th>
+												<th
+													scope="col"
+													class="py-1 pr-[0.85rem] pl-0 text-start font-medium text-muted"
+												></th>
+												<th
+													scope="col"
+													class="py-1 pr-[0.85rem] pl-0 text-end font-bold text-strong">A</th
+												>
+												<th
+													scope="col"
+													class="py-1 pr-[0.85rem] pl-0 text-end font-bold text-strong">B</th
+												>
 											</tr>
 										</thead>
 										<tbody>
 											<tr>
-												<th scope="row">{m.litfassViewsSeries()}</th>
-												<td>{number.format(variants.a.views)}</td>
-												<td>{number.format(variants.b.views)}</td>
+												<th
+													scope="row"
+													class="py-1 pr-[0.85rem] pl-0 text-start font-medium text-muted"
+													>{m.litfassViewsSeries()}</th
+												>
+												<td class="py-1 pr-[0.85rem] pl-0 text-end"
+													>{number.format(variants.a.views)}</td
+												>
+												<td class="py-1 pr-[0.85rem] pl-0 text-end"
+													>{number.format(variants.b.views)}</td
+												>
 											</tr>
-											<tr>
-												<th scope="row">{m.litfassClicksSeries()}</th>
-												<td>{number.format(variants.a.clicks)}</td>
-												<td>{number.format(variants.b.clicks)}</td>
+											<tr class="border-t border-line">
+												<th
+													scope="row"
+													class="py-1 pr-[0.85rem] pl-0 text-start font-medium text-muted"
+													>{m.litfassClicksSeries()}</th
+												>
+												<td class="py-1 pr-[0.85rem] pl-0 text-end"
+													>{number.format(variants.a.clicks)}</td
+												>
+												<td class="py-1 pr-[0.85rem] pl-0 text-end"
+													>{number.format(variants.b.clicks)}</td
+												>
 											</tr>
-											<tr>
-												<th scope="row">{m.litfassClickRate()}</th>
-												<td>{percent.format(variants.a.ctr / 100)}</td>
-												<td>{percent.format(variants.b.ctr / 100)}</td>
+											<tr class="border-t border-line">
+												<th
+													scope="row"
+													class="py-1 pr-[0.85rem] pl-0 text-start font-medium text-muted"
+													>{m.litfassClickRate()}</th
+												>
+												<td class="py-1 pr-[0.85rem] pl-0 text-end"
+													>{percent.format(variants.a.ctr / 100)}</td
+												>
+												<td class="py-1 pr-[0.85rem] pl-0 text-end"
+													>{percent.format(variants.b.ctr / 100)}</td
+												>
 											</tr>
 										</tbody>
 									</table>
 								</div>
 							{/if}
 						{:else}
-							<p>{m.litfassNoResults({ days: String(DAYS) })}</p>
+							<p class="mt-1 text-[0.9rem]">{m.litfassNoResults({ days: String(DAYS) })}</p>
 						{/if}
 					</section>
 				{/if}
 
-				<nav class="jump" aria-label={m.litfassParts()}>
+				<nav
+					class="jump flex flex-wrap gap-x-[1.1rem] gap-y-0 pt-2 lg:hidden"
+					aria-label={m.litfassParts()}
+				>
 					{#each DRAFT_STEPS as part (part)}
-						<a href="#lf-{part}-title">{STEP_NAMES[part]()}</a>
+						<a
+							href="#lf-{part}-title"
+							class="inline-flex min-h-11 items-center text-[0.9rem] font-bold text-accent hover:underline"
+							>{STEP_NAMES[part]()}</a
+						>
 					{/each}
 				</nav>
 
-				<div class="work">
+				<div
+					class="work grid gap-5 pt-3 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-7 lg:pt-5"
+				>
 					<form
+						class="grid min-w-0 content-start gap-4"
 						onsubmit={(event) => {
 							event.preventDefault();
 							void save();
@@ -336,46 +410,81 @@
 							stars={me?.stars}
 							activated={Boolean(ad.paid)}
 						/>
-						<button type="button" class="remove" onclick={remove}>
+						<button
+							type="button"
+							class="remove inline-flex min-h-11 items-center justify-self-start gap-[0.45rem] rounded-full px-4 text-[0.9rem] font-bold [color:var(--bad)] hover:[background:color-mix(in_srgb,var(--bad)_10%,transparent)]"
+							onclick={remove}
+						>
 							<IconTrash2 class="size-4" aria-hidden="true" />{m.litfassDeleteAdvert()}
 						</button>
 						{#if changed.length || error}
-							<div class="bar">
-								<p>
+							<div
+								class="bar sticky bottom-[calc(0.75rem_+_env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 rounded-[1.25rem] border border-line bg-glass p-2 pl-4 [backdrop-filter:blur(10px)] [box-shadow:0_8px_24px_-16px_rgb(0_0_0_/_0.4)] motion-safe:animate-[lf-bar-rise_200ms_ease-out]"
+							>
+								<p class="flex-[1_1_12rem] text-[0.85rem] text-muted">
 									{#if error}
-										<span class="error" role="alert">{error}</span>
+										<span class="error font-semibold [color:var(--bad)]" role="alert">{error}</span>
 									{:else}
-										<b>{m.litfassNotSaved()}:</b> {changed.map(fieldName).join(', ')}
+										<b class="text-strong">{m.litfassNotSaved()}:</b>
+										{changed.map(fieldName).join(', ')}
 									{/if}
 								</p>
-								<button type="button" class="mn-button" onclick={discard}>
+								<button
+									type="button"
+									class="btn h-auto min-h-11 rounded-full border-line bg-card px-4 text-sm font-bold text-strong shadow-none transition-colors hover:border-accent hover:bg-card hover:text-accent active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[34rem]:flex-1"
+									onclick={discard}
+								>
 									<IconUndo2 class="size-4" aria-hidden="true" />{m.litfassDiscard()}
 								</button>
-								<button class="mn-button is-main">
+								<button
+									class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 max-[34rem]:flex-1"
+								>
 									<IconCheck class="size-4" aria-hidden="true" />
 									{busy ? m.litfassSaving() : m.litfassSave()}
 								</button>
 							</div>
 						{/if}
 					</form>
-					<aside><AdPreview bind:draft bind:shown image={pictureOf(ad)} /></aside>
+					<aside
+						class="min-w-0 lg:sticky lg:top-[var(--sticky-top)] lg:max-h-[calc(100dvh_-_var(--site-header)_-_2_*_var(--sticky-gap))] lg:overflow-y-auto lg:overscroll-contain lg:m-[-0.35rem] lg:p-[0.35rem] lg:[scrollbar-width:thin]"
+					>
+						<AdPreview bind:draft bind:shown image={pictureOf(ad)} />
+					</aside>
 				</div>
 			{:else if failure}
-				<div class="failure" role="alert">
-					<h1>{m.litfassEditAdvertPage()}</h1>
+				<div class="failure grid justify-items-start gap-3 px-0 pb-12 pt-4" role="alert">
+					<h1
+						class="font-sans [font-size:clamp(1.6rem,1.15rem_+_2.2vw,2.15rem)] leading-[1.2] font-extrabold tracking-[-0.02em] text-strong [overflow-wrap:anywhere]"
+					>
+						{m.litfassEditAdvertPage()}
+					</h1>
 					<p>{problem(failure, t)}</p>
 					{#if !(failure instanceof LitfassError && failure.status === 404)}
-						<button type="button" class="mn-button is-main" onclick={() => load(id)}>
+						<button
+							type="button"
+							class="btn btn-primary h-auto min-h-11 rounded-full border-transparent px-4 text-sm font-bold shadow-none transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55"
+							onclick={() => load(id)}
+						>
 							<IconRotateCw class="size-4" aria-hidden="true" />{m.nmRetry()}
 						</button>
 					{/if}
 				</div>
 			{:else}
 				<div class="loading" aria-busy="true">
-					<h1>{m.litfassEditAdvertPage()}</h1>
-					<div class="work">
-						<div class="ghost is-form mn-skeleton"></div>
-						<div class="ghost is-preview mn-skeleton"></div>
+					<h1
+						class="font-sans [font-size:clamp(1.6rem,1.15rem_+_2.2vw,2.15rem)] leading-[1.2] font-extrabold tracking-[-0.02em] text-strong [overflow-wrap:anywhere]"
+					>
+						{m.litfassEditAdvertPage()}
+					</h1>
+					<div
+						class="work grid gap-5 pt-3 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-7 lg:pt-5"
+					>
+						<div
+							class="ghost is-form h-[30rem] animate-pulse rounded-[1.25rem] bg-page-2 motion-reduce:animate-none"
+						></div>
+						<div
+							class="ghost is-preview h-64 animate-pulse rounded-[1.25rem] bg-page-2 motion-reduce:animate-none"
+						></div>
 					</div>
 				</div>
 			{/if}
@@ -385,239 +494,7 @@
 {/key}
 
 <style>
-	header {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.35rem 1.25rem;
-	}
-	h1 {
-		/* The words of an advert, not a heading of the site: the display font has only capitals. */
-		font-family: var(--font-sans);
-		font-size: clamp(1.6rem, 1.15rem + 2.2vw, 2.15rem);
-		line-height: 1.2;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	.state {
-		display: flex;
-		grid-row: 2;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem 0.6rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.onoff {
-		display: flex;
-		min-height: 2.75rem;
-		grid-row: 1 / span 2;
-		grid-column: 2;
-		cursor: pointer;
-		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.results {
-		margin-top: 1rem;
-		border-block: 1px solid var(--line);
-		padding: 0.85rem 0;
-	}
-	.results h2 {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.results p {
-		margin-top: 0.25rem;
-		font-size: 0.9rem;
-	}
-	dl {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 2.25rem;
-		margin-top: 0.35rem;
-	}
-	dt {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	dd {
-		font-size: 1.35rem;
-		line-height: 1.25;
-		font-weight: 800;
-		font-variant-numeric: tabular-nums;
-		color: var(--strong);
-	}
-	dd small {
-		font-size: 0.8rem;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.is-ahead {
-		color: var(--good);
-	}
-	.variants {
-		margin-top: 1rem;
-	}
-	.variants h3 {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.variants table {
-		margin-top: 0.35rem;
-		border-collapse: collapse;
-		font-size: 0.85rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.variants th,
-	.variants td {
-		padding: 0.25rem 0.85rem 0.25rem 0;
-		text-align: end;
-	}
-	.variants th:first-child {
-		padding-left: 0;
-		text-align: start;
-		font-weight: 500;
-		color: var(--muted);
-	}
-	.variants thead th {
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.variants tbody tr + tr {
-		border-top: 1px solid var(--line);
-	}
-	.jump {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1.1rem;
-		padding-top: 0.5rem;
-	}
-	.jump a {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.jump a:hover {
-		text-decoration: underline;
-	}
-	.work {
-		display: grid;
-		gap: 1.25rem;
-		padding-top: 0.75rem;
-	}
-	form {
-		display: grid;
-		min-width: 0;
-		align-content: start;
-		gap: 1rem;
-	}
-	aside {
-		min-width: 0;
-	}
-	.remove {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-self: start;
-		gap: 0.45rem;
-		border-radius: 999px;
-		padding: 0 1rem;
-		font-size: 0.9rem;
-		font-weight: 700;
-		color: var(--bad);
-	}
-	.remove:hover {
-		background: color-mix(in srgb, var(--bad) 10%, transparent);
-	}
-	.bar {
-		position: sticky;
-		bottom: calc(0.75rem + env(safe-area-inset-bottom));
-		z-index: 20;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--bg-glass);
-		padding: 0.5rem 0.5rem 0.5rem 1rem;
-		backdrop-filter: blur(10px);
-		box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.4);
-	}
-	.bar p {
-		flex: 1 1 12rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.bar b {
-		color: var(--strong);
-	}
-	.error {
-		font-weight: 600;
-		color: var(--bad);
-	}
-	.failure {
-		display: grid;
-		justify-items: start;
-		gap: 0.75rem;
-		padding: 1rem 0 3rem;
-	}
-	.ghost {
-		border-radius: 1.25rem;
-	}
-	.is-form {
-		height: 30rem;
-	}
-	.is-preview {
-		height: 16rem;
-	}
-	@media (min-width: 64rem) {
-		.jump {
-			display: none;
-		}
-		.work {
-			padding-top: 1.25rem;
-			grid-template-columns: minmax(0, 1fr) 23rem;
-			align-items: start;
-			gap: 1.75rem;
-		}
-		aside {
-			position: sticky;
-			top: var(--sticky-top);
-			max-height: calc(100dvh - var(--site-header) - 2 * var(--sticky-gap));
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			/* Room for the mark around the chosen format. */
-			margin: -0.35rem;
-			padding: 0.35rem;
-			scrollbar-width: thin;
-		}
-	}
-	@media (max-width: 34rem) {
-		.onoff {
-			grid-row: 3;
-			grid-column: 1;
-		}
-		.bar .mn-button {
-			flex: 1;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.bar {
-			animation: rise 200ms ease-out;
-		}
-	}
-	@keyframes rise {
+	@keyframes -global-lf-bar-rise {
 		from {
 			opacity: 0;
 			transform: translateY(0.6rem);

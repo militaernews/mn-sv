@@ -36,20 +36,30 @@
 	const headingId = $derived(id ?? `card-${own}`);
 </script>
 
-<section class={['admin-card', 'mn-card', className]} aria-labelledby={headingId}>
+<section
+	class={[
+		'min-w-0 rounded-card border border-line bg-card p-5 max-[26rem]:p-4 shadow-[0_12px_36px_#0000000d]',
+		className
+	]}
+	aria-labelledby={headingId}
+>
 	<header class="flex flex-wrap items-start justify-between gap-2">
 		<div class="min-w-0 flex-1 basis-48">
 			<h2
 				id={headingId}
-				class="flex items-center gap-2 text-base font-extrabold text-[var(--strong)]"
+				class="scroll-mt-[calc(var(--site-header)_+_1.25rem)] flex items-center gap-2 text-base font-extrabold text-strong"
 			>
-				{#if Icon}<Icon class="size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />{/if}
+				{#if Icon}<Icon class="size-5 shrink-0 text-accent" aria-hidden="true" />{/if}
 				{title}
 			</h2>
-			{#if description}<p class="mt-1 text-sm text-[var(--muted)]">{description}</p>{/if}
+			{#if description}<p class="mt-1 text-sm text-muted">{description}</p>{/if}
 		</div>
 		{#if href}
-			<a class="admin-link" {href} aria-label="{m.adminOpenSection()}: {title}">
+			<a
+				class="inline-flex min-h-11 items-center gap-1 -my-2.5 text-[0.8125rem] font-bold text-accent whitespace-nowrap hover:underline hover:underline-offset-[3px]"
+				{href}
+				aria-label="{m.adminOpenSection()}: {title}"
+			>
 				{m.adminOpenSection()}
 				<IconArrowRight class="size-3.5" aria-hidden="true" />
 			</a>

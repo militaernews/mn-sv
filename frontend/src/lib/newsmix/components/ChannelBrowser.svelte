@@ -62,7 +62,7 @@
 	let rows = $state<ReturnType<typeof ChannelRows>>();
 </script>
 
-<div class="bar">
+<div class="mt-4 mb-3 grid grid-cols-[minmax(0,1fr)] gap-3">
 	{#if searchable}
 		<SearchField
 			bind:value={search}
@@ -75,13 +75,13 @@
 			}}
 		/>
 	{/if}
-	<div class="order">
-		<div class="chips">
+	<div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+		<div class="min-w-0">
 			<FilterChips small options={sorts} bind:value={sort} label={m.nmSortLabel()} />
 		</div>
 		<PairSwitch />
 	</div>
-	<p aria-live="polite" class={[!narrowed && 'sr-only']}>
+	<p aria-live="polite" class={['text-[0.875rem] text-muted', !narrowed && 'sr-only']}>
 		{m.nmResults({ count: full(shown.length, locale) })}
 	</p>
 </div>
@@ -89,7 +89,7 @@
 {#if shown.length}
 	<ChannelRows bind:this={rows} channels={shown} {sort} marked={search} keys />
 {:else}
-	<div class="none">
+	<div class="[&>div]:justify-items-center [&>div]:text-center">
 		<EmptyState
 			title={m.nmEmptyTitle()}
 			text={search.trim() ? m.nmEmptySearch({ query: search.trim() }) : m.nmEmptyFilter()}
@@ -98,29 +98,3 @@
 		</EmptyState>
 	</div>
 {/if}
-
-<style>
-	.bar {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.75rem;
-		margin-block: 1rem 0.75rem;
-	}
-	.bar p {
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-	.order {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 0.75rem;
-	}
-	.chips {
-		min-width: 0;
-	}
-	.none :global(.mn-empty) {
-		justify-items: center;
-		text-align: center;
-	}
-</style>

@@ -31,6 +31,11 @@
 	const KEY = 'mn:geo:links';
 	const DAY = 86_400_000;
 	const { extras } = $derived(stage);
+	const ghostBase =
+		'inline-flex min-h-10 cursor-pointer items-center justify-center gap-[0.45rem] rounded-[0.75rem] border text-[0.82rem] font-bold transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-1 disabled:cursor-default disabled:opacity-55 aria-disabled:cursor-default aria-disabled:opacity-55 [@media(pointer:coarse)]:min-h-11';
+	const ghost = `${ghostBase} border-line bg-card px-[0.8rem] text-ink hover:border-accent hover:bg-accent-soft`;
+	const ghostMain = `${ghostBase} border-transparent bg-accent px-[0.8rem] text-accent-ink`;
+	const ghostSquare = `${ghostBase} w-10 border-line bg-card p-0! text-ink hover:border-accent hover:bg-accent-soft`;
 
 	/* ---------- The satellite picture of a day ---------- */
 
@@ -117,15 +122,22 @@
 </script>
 
 {#snippet layer(label: string, about: string, on: boolean, turn: () => void)}
-	<label class="layer">
-		<span><strong>{label}</strong><small>{about}</small></span>
+	<label class="layer flex min-h-[3.1rem] cursor-pointer items-center justify-between gap-[0.9rem]">
+		<span class="grid leading-[1.3]"
+			><strong class="text-[0.9rem]">{label}</strong><small
+				class="text-[0.76rem] font-normal text-muted">{about}</small
+			></span
+		>
 		<input type="checkbox" class="toggle" checked={on} onchange={turn} />
 	</label>
 {/snippet}
 {#snippet broken(again: () => void)}
-	<p class="broken" role="alert">
+	<p
+		class="broken mb-[0.6rem] flex items-center justify-between gap-[0.6rem] text-[0.82rem] text-ink"
+		role="alert"
+	>
 		{m.geoLayerFailed()}
-		<button type="button" class="ghost" onclick={again}>{m.errorRetry()}</button>
+		<button type="button" class={ghost} onclick={again}>{m.errorRetry()}</button>
 	</p>
 {/snippet}
 
@@ -136,13 +148,13 @@
 
 <section>
 	<h3>{m.geoLive()}</h3>
-	<div class="layers">
+	<div class="layers grid gap-[0.15rem]">
 		<div>
 			{@render layer(m.geoHeat(), m.geoHeatAbout(), live.showsHeat, () => live.toggleHeat())}
 			{#if live.heat === 'failed'}
 				{@render broken(() => live.toggleHeat(true))}
 			{:else if live.showsHeat}
-				<div class="more">
+				<div class="more mb-[0.6rem] flex flex-wrap items-center gap-x-[0.6rem] gap-y-[0.4rem]">
 					<FilterChips
 						small
 						label={m.geoHeatSpan()}
@@ -156,7 +168,7 @@
 							live.loadHeat();
 						}}
 					/>
-					<p class="quiet" role="status">
+					<p class="text-[0.8rem] leading-[1.45] text-muted" role="status">
 						{live.heat === 'loading' ? m.geoLoading() : m.geoHeatCount({ count: live.heatCount })}
 					</p>
 				</div>
@@ -167,10 +179,12 @@
 				stage.extras = { ...extras, day: extras.day ? null : day };
 			})}
 			{#if extras.day}
-				<div class="more day">
+				<div
+					class="more day mb-[0.6rem] flex flex-nowrap items-center gap-x-[0.6rem] gap-y-[0.4rem]"
+				>
 					<button
 						type="button"
-						class="ghost"
+						class={ghostSquare}
 						aria-label={m.geoDayBefore()}
 						onclick={() => step(-1)}
 					>
@@ -178,7 +192,7 @@
 					</button>
 					<input
 						type="date"
-						class="input input-sm"
+						class="input input-sm flex-1"
 						min="2016-01-01"
 						max={latest}
 						value={day}
@@ -187,7 +201,7 @@
 					/>
 					<button
 						type="button"
-						class="ghost"
+						class={ghostSquare}
 						aria-label={m.geoDayAfter()}
 						disabled={day >= latest}
 						onclick={() => step(1)}
@@ -204,7 +218,10 @@
 			{#if live.aircraft === 'failed'}
 				{@render broken(() => live.toggleAircraft(true))}
 			{:else if live.showsAircraft}
-				<p class="quiet more" role="status">
+				<p
+					class="more mb-[0.6rem] flex flex-wrap items-center gap-x-[0.6rem] gap-y-[0.4rem] text-[0.8rem] leading-[1.45] text-muted"
+					role="status"
+				>
 					{live.aircraft === 'loading'
 						? m.geoLoading()
 						: m.geoAircraftCount({ count: live.aircraftCount, time: clock(live.aircraftAt) })}
@@ -221,11 +238,14 @@
 
 <section>
 	<h3>{m.geoOthers()}</h3>
-	<p class="quiet">{m.geoOthersAbout()}</p>
-	<label class="find">
-		<IconSearch aria-hidden="true" />
+	<p class="text-[0.8rem] leading-[1.45] text-muted">{m.geoOthersAbout()}</p>
+	<label class="find mt-[0.6rem] mb-[0.5rem] block relative">
+		<IconSearch
+			class="absolute z-[1] top-1/2 left-[0.7rem] -translate-y-1/2 text-muted"
+			aria-hidden="true"
+		/>
 		<input
-			class="input input-sm w-full"
+			class="input input-sm w-full pl-[2.1rem]"
 			type="search"
 			bind:value={text}
 			placeholder={m.geoOthersSearch()}
@@ -240,55 +260,80 @@
 			options={TOPICS.map((id) => ({ id, label: TOPIC_NAMES[id]() }))}
 		/>
 	{/if}
-	<ul>
+	<ul class="mt-[0.4rem] mb-[0.6rem] grid">
 		{#each shown as source (source.url)}
-			<li>
+			<li class="flex">
 				{#if source.apart}
-					<a href={sourceAt(source.url, here())} target="_blank" rel="noopener noreferrer">
+					<a
+						class="flex min-h-[2.6rem] flex-1 items-center justify-between gap-[0.6rem] rounded-[0.7rem] px-[0.6rem] py-[0.25rem] text-left text-[0.86rem] transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
+						href={sourceAt(source.url, here())}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						<span
-							>{source.name}{#if source.about}<small>{source.about}</small>{/if}</span
+							>{source.name}{#if source.about}<small
+									class="ml-[0.45rem] text-[0.76rem] font-normal text-muted">{source.about}</small
+								>{/if}</span
 						>
-						<IconExternal aria-hidden="true" /><span class="sr-only">{m.geoNewTab()}</span>
+						<IconExternal class="flex-none text-muted" aria-hidden="true" /><span class="sr-only"
+							>{m.geoNewTab()}</span
+						>
 					</a>
 				{:else}
 					<button
 						type="button"
+						class={[
+							'flex min-h-[2.6rem] flex-1 items-center justify-between gap-[0.6rem] rounded-[0.7rem] px-[0.6rem] py-[0.25rem] text-left text-[0.86rem] transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]',
+							isOpen(source.url) && 'bg-accent-soft font-bold text-strong'
+						]}
 						aria-pressed={isOpen(source.url)}
 						onclick={() => open(source.name, source.url)}
 					>
 						<span
-							>{source.name}{#if source.about}<small>{source.about}</small>{/if}</span
+							>{source.name}{#if source.about}<small
+									class="ml-[0.45rem] text-[0.76rem] font-normal text-muted">{source.about}</small
+								>{/if}</span
 						>
-						<IconBeside aria-hidden="true" />
+						<IconBeside class="flex-none text-muted" aria-hidden="true" />
 					</button>
 				{/if}
 			</li>
 		{:else}
-			<li class="quiet">{m.geoSearchNone({ text: text.trim() })}</li>
+			<li class="flex text-[0.8rem] leading-[1.45] text-muted">
+				{m.geoSearchNone({ text: text.trim() })}
+			</li>
 		{/each}
 		{#each links as link (link.url)}
-			<li class="own">
+			<li class="own flex">
 				<button
 					type="button"
+					class={[
+						'flex min-h-[2.6rem] flex-1 items-center justify-between gap-[0.6rem] rounded-[0.7rem] px-[0.6rem] py-[0.25rem] text-left text-[0.86rem] transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]',
+						isOpen(link.url) && 'bg-accent-soft font-bold text-strong'
+					]}
 					aria-pressed={isOpen(link.url)}
 					onclick={() => open(link.name, link.url)}
 				>
-					<span>{link.name}<small>{m.geoOwnLink()}</small></span>
-					<IconBeside aria-hidden="true" />
+					<span
+						>{link.name}<small class="ml-[0.45rem] text-[0.76rem] font-normal text-muted"
+							>{m.geoOwnLink()}</small
+						></span
+					>
+					<IconBeside class="flex-none text-muted" aria-hidden="true" />
 				</button>
 				<button
 					type="button"
-					class="drop"
+					class="drop grid w-[2.6rem] flex-none place-items-center rounded-[0.7rem] hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 					aria-label={m.geoRemoveLink({ name: link.name })}
 					onclick={() => drop(link)}
 				>
-					<IconX aria-hidden="true" />
+					<IconX class="flex-none text-muted" aria-hidden="true" />
 				</button>
 			</li>
 		{/each}
 	</ul>
 	{#if adding}
-		<form onsubmit={add}>
+		<form class="grid gap-[0.45rem] rounded-[0.95rem] border border-line p-[0.8rem]" onsubmit={add}>
 			<input
 				class="input input-sm w-full"
 				maxlength="80"
@@ -297,7 +342,7 @@
 				aria-label={m.geoName()}
 			/>
 			<input
-				class="input input-sm w-full"
+				class="input input-sm w-full aria-[invalid=true]:border-[#d9363e]"
 				inputmode="url"
 				bind:value={address}
 				placeholder="https://"
@@ -305,15 +350,17 @@
 				aria-invalid={address.trim() !== '' && !url}
 				aria-describedby="geo-address-hint"
 			/>
-			<p id="geo-address-hint" class="quiet">{m.geoAddressHint()}</p>
-			<div class="more">
-				<button type="submit" class="ghost main" disabled={!url}>{m.geoAdd()}</button>
-				<button type="button" class="ghost" onclick={() => (adding = false)}>{m.geoCancel()}</button
+			<p id="geo-address-hint" class="text-[0.8rem] leading-[1.45] text-muted">
+				{m.geoAddressHint()}
+			</p>
+			<div class="more m-0 flex flex-wrap items-center gap-x-[0.6rem] gap-y-[0.4rem]">
+				<button type="submit" class={ghostMain} disabled={!url}>{m.geoAdd()}</button>
+				<button type="button" class={ghost} onclick={() => (adding = false)}>{m.geoCancel()}</button
 				>
 			</div>
 		</form>
 	{:else}
-		<button type="button" class="ghost" onclick={() => (adding = true)}>
+		<button type="button" class={ghost} onclick={() => (adding = true)}>
 			<IconPlus aria-hidden="true" />{m.geoAddLink()}
 		</button>
 	{/if}
@@ -323,132 +370,3 @@
 	<h3>{m.geoElsewhere()}</h3>
 	<ElsewhereLinks view={here()} />
 </section>
-
-<style>
-	.layers {
-		display: grid;
-		gap: 0.15rem;
-	}
-	.layer {
-		display: flex;
-		min-height: 3.1rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem;
-		cursor: pointer;
-	}
-	.layer span {
-		display: grid;
-		line-height: 1.3;
-	}
-	strong {
-		font-size: 0.9rem;
-	}
-	small {
-		color: var(--muted);
-		font-size: 0.76rem;
-		font-weight: 400;
-	}
-	.more {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem 0.6rem;
-		margin-bottom: 0.6rem;
-	}
-	.day {
-		flex-wrap: nowrap;
-	}
-	.day input {
-		flex: 1;
-	}
-	.day .ghost {
-		width: 2.5rem;
-		padding: 0;
-		justify-content: center;
-	}
-	.broken {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-		margin-bottom: 0.6rem;
-		color: var(--ink);
-		font-size: 0.82rem;
-	}
-	.find {
-		position: relative;
-		display: block;
-		margin: 0.6rem 0 0.5rem;
-	}
-	.find :global(svg) {
-		position: absolute;
-		z-index: 1;
-		top: 50%;
-		left: 0.7rem;
-		color: var(--muted);
-		transform: translateY(-50%);
-	}
-	.find input {
-		padding-left: 2.1rem;
-	}
-	ul {
-		display: grid;
-		margin-block: 0.4rem 0.6rem;
-	}
-	li {
-		display: flex;
-	}
-	li > :is(a, button:not(.drop)) {
-		display: flex;
-		min-height: 2.6rem;
-		flex: 1;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-		padding: 0.25rem 0.6rem;
-		border-radius: 0.7rem;
-		font-size: 0.86rem;
-		text-align: left;
-		transition: background-color 150ms;
-	}
-	li > :is(a, button):hover {
-		background: var(--accent-soft);
-	}
-	li > :is(a, button):focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	li > button[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-weight: 700;
-	}
-	li small {
-		margin-left: 0.45rem;
-	}
-	li :global(svg) {
-		flex: none;
-		color: var(--muted);
-	}
-	.drop {
-		display: grid;
-		width: 2.6rem;
-		flex: none;
-		place-items: center;
-		border-radius: 0.7rem;
-	}
-	form {
-		display: grid;
-		gap: 0.45rem;
-		padding: 0.8rem;
-		border: 1px solid var(--line);
-		border-radius: 0.95rem;
-	}
-	form .more {
-		margin: 0;
-	}
-	[aria-invalid='true'] {
-		border-color: #d9363e;
-	}
-</style>

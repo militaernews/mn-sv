@@ -162,7 +162,7 @@
 		{#if !data.users.ok}
 			<div class="mt-4"><SectionProblem error={data.users.error} /></div>
 		{:else}
-			<p class="admin-empty mt-4">{m.adminUsersEmpty()}</p>
+			<p class="mt-4 rounded-xl bg-page-2 px-4 py-3.5 text-sm text-muted">{m.adminUsersEmpty()}</p>
 		{/if}
 	{/snippet}
 	{#snippet filters()}
@@ -175,7 +175,7 @@
 		{/if}
 	{/snippet}
 	{#snippet status()}
-		<p class="text-xs text-[var(--muted)]" aria-live="polite">
+		<p class="text-xs text-muted" aria-live="polite">
 			{narrowed || query.trim()
 				? m.adminUsersShown({ count: full(shown.length, localeState.value) })
 				: loaded.cut
@@ -185,14 +185,17 @@
 	{/snippet}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
 	<div
-		class={['admin-stack mt-3', waiting && 'is-waiting']}
+		class={[
+			'@container peer-focus-within:[&_kbd]:block mt-3 overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-card transition-opacity duration-150 delay-200 ease-[ease] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+			waiting && 'opacity-60'
+		]}
 		role="region"
 		aria-label={m.adminNavUsers()}
 		tabindex="0"
 		bind:this={list}
 	>
-		<table class="admin-table">
-			<thead>
+		<table class="w-full border-collapse text-left text-sm @max-[40rem]:block">
+			<thead class="@max-[40rem]:block @max-[40rem]:sr-only">
 				<tr>
 					<SortHead
 						column="name"
@@ -200,7 +203,10 @@
 						first={PERSON_COLUMNS.name.first}
 						bind:order
 					/>
-					<th scope="col">{m.adminRolesRole()}</th>
+					<th
+						class="whitespace-nowrap bg-page-2 px-3 py-2 align-middle text-[0.7rem] font-bold tracking-[0.06em] uppercase text-muted"
+						scope="col">{m.adminRolesRole()}</th
+					>
 					<SortHead
 						column="seen"
 						label={m.adminUsersLastSeen()}
@@ -222,16 +228,25 @@
 					/>
 				</tr>
 			</thead>
-			<tbody>
+			<tbody class="@max-[40rem]:block [&>tr+tr]:border-t [&>tr+tr]:border-line">
 				{#each shown as person, index (person.uid)}
-					<tr class="admin-row-link">
-						<td class="person">
+					<tr
+						class="relative transition-colors duration-150 ease-[ease] [&_a]:after:absolute [&_a]:after:inset-0 [&_a]:after:content-[''] [&_a]:focus-visible:outline-none hover:bg-page-2 has-[a:focus-visible]:bg-page-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-[-2px] has-[a:focus-visible]:outline-accent @max-[40rem]:flex @max-[40rem]:flex-wrap @max-[40rem]:items-center @max-[40rem]:gap-x-4 @max-[40rem]:gap-y-1.5 @max-[40rem]:px-3.5 @max-[40rem]:py-3"
+					>
+						<td
+							class="flex min-w-0 items-center gap-3 px-3 py-2 align-middle @max-[40rem]:flex-[1_1_calc(100%_-_7rem)] @max-[40rem]:max-w-[calc(100%_-_5rem)] @max-[40rem]:p-0"
+						>
 							<PersonMark name={personName(person)} role={person.role} />
 							<span class="min-w-0">
-								<a class="font-bold text-[var(--strong)]" href="/admin/users/{person.uid}">
+								<a
+									class="block font-bold [overflow-wrap:anywhere] text-strong"
+									href="/admin/users/{person.uid}"
+								>
 									<Marked text={personName(person)} {query} />
 								</a>
-								<span class="ids">
+								<span
+									class="flex flex-wrap gap-x-2 font-mono text-[0.6875rem] text-muted [overflow-wrap:anywhere]"
+								>
 									<span>#<Marked text={String(person.uid)} {query} /></span>
 									{#if person.username}
 										<span>@<Marked text={person.username} {query} /></span>
@@ -244,23 +259,35 @@
 								</span>
 							</span>
 							{#if index === 0 && query.trim()}
-								<kbd class="enter" title={m.adminUsersOpenFirst()}>
+								<kbd
+									class="ml-auto hidden rounded-[0.4rem] border border-line bg-card px-1.5 py-0.5 text-muted"
+									title={m.adminUsersOpenFirst()}
+								>
 									<IconCornerDownLeft class="size-3.5" aria-hidden="true" />
 								</kbd>
 							{/if}
 						</td>
-						<td class="role">
-							<span class="admin-pill" data-tone={roleTone(person.role)}>
+						<td
+							class="px-3 py-2 align-middle @max-[40rem]:ml-auto @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0"
+						>
+							<span
+								class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tone,var(--muted))_13%,transparent)] px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-[var(--tone-ink,var(--muted))]"
+								data-tone={roleTone(person.role)}
+							>
 								{roleLabel(person.role)}
 							</span>
 							{#if person.formerRole}
-								<span class="mt-0.5 block text-[11px] text-[var(--muted)]">
+								<span class="mt-0.5 block text-[11px] text-muted">
 									{m.adminUsersFormer({ role: roleLabel(person.formerRole) })}
 								</span>
 							{/if}
 						</td>
-						<td data-label={m.adminUsersLastSeen()}>
+						<td
+							class="px-3 py-2 align-middle @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0 @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+							data-label={m.adminUsersLastSeen()}
+						>
 							<time
+								class="whitespace-nowrap"
 								datetime={new Date(person.lastAt).toISOString()}
 								title={formatDateTime(person.lastAt)}
 							>
@@ -268,19 +295,32 @@
 							</time>
 						</td>
 						<td
-							class={['since', order.endsWith('since') && 'is-asked']}
+							class={[
+								'px-3 py-2 align-middle',
+								order.endsWith('since')
+									? "@max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0 @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+									: '@max-[40rem]:hidden'
+							]}
 							data-label={m.adminUsersFirstSeen()}
 						>
 							<time
+								class="whitespace-nowrap"
 								datetime={new Date(person.firstAt).toISOString()}
 								title={formatDateTime(person.firstAt)}
 							>
 								{ago(person.firstAt, data.checkedAt, localeState.value)}
 							</time>
 						</td>
-						<td class="events" data-label={m.adminUsersEvents()}>
+						<td
+							class="px-3 py-2 text-right align-middle tabular-nums @max-[40rem]:block @max-[40rem]:min-w-0 @max-[40rem]:p-0 @max-[40rem]:text-left @max-[40rem]:text-[0.8125rem] @max-[40rem]:before:text-muted @max-[40rem]:before:content-[attr(data-label)_':_']"
+							data-label={m.adminUsersEvents()}
+						>
 							{full(person.events, localeState.value)}
-							<span class="bar" style:--share={person.events / most} aria-hidden="true"></span>
+							<span
+								class="mt-1 ml-auto block h-1 w-20 rounded-full [background:linear-gradient(var(--accent),var(--accent))_no-repeat_right_/_calc(max(var(--share),0.02)_*_100%)_100%] @max-[40rem]:hidden"
+								style:--share={person.events / most}
+								aria-hidden="true"
+							></span>
 						</td>
 					</tr>
 				{/each}
@@ -288,82 +328,3 @@
 		</table>
 	</div>
 </AdminListToolbar>
-
-<style>
-	.is-waiting {
-		opacity: 0.6;
-		transition: opacity 150ms ease 200ms;
-	}
-	.person {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		min-width: 0;
-	}
-	.person a {
-		display: block;
-		overflow-wrap: anywhere;
-	}
-	.ids {
-		display: flex;
-		flex-wrap: wrap;
-		column-gap: 0.5rem;
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		color: var(--muted);
-		overflow-wrap: anywhere;
-	}
-	.enter {
-		display: none;
-		margin-left: auto;
-		border: 1px solid var(--line);
-		border-radius: 0.4rem;
-		background: var(--card);
-		padding: 0.2rem 0.4rem;
-		color: var(--muted);
-	}
-	:global(form[role='search']:focus-within) ~ .admin-stack .enter {
-		display: block;
-	}
-	.events {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	/* How much somebody does compared with the busiest person of the list. */
-	.bar {
-		display: block;
-		width: 5rem;
-		height: 0.25rem;
-		margin: 0.25rem 0 0 auto;
-		border-radius: 999px;
-		background: linear-gradient(var(--accent), var(--accent)) no-repeat right /
-			calc(max(var(--share), 0.02) * 100%) 100%;
-	}
-	time {
-		white-space: nowrap;
-	}
-	@media (hover: none) {
-		.enter.enter {
-			display: none;
-		}
-	}
-	@container admin-stack (width < 40rem) {
-		.person.person {
-			flex: 1 1 calc(100% - 7rem);
-			max-width: calc(100% - 5rem);
-		}
-		.role {
-			margin-left: auto;
-		}
-		/* A card is only as long as it has to be; the page of the person has the rest. */
-		.since:not(.is-asked) {
-			display: none;
-		}
-		.events {
-			text-align: left;
-		}
-		.bar {
-			display: none;
-		}
-	}
-</style>

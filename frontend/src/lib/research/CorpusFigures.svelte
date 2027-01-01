@@ -88,16 +88,24 @@
 </script>
 
 <div {@attach whenNear}>
-	<dl class={['figures', media > 0 && 'has-media']}>
+	<dl
+		class={[
+			'grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] border border-line bg-line [&>div:last-child:nth-child(odd)]:col-span-full md:[&>div:last-child:nth-child(odd)]:col-auto',
+			media > 0 ? 'md:grid-cols-5' : 'md:grid-cols-4'
+		]}
+	>
 		{#each tiles as tile (tile.id)}
 			{const grown = $derived(now[tile.id] - PRINTED_COUNT[tile.id])}
-			<div>
-				<dt>{tile.label}</dt>
-				<dd>
-					<strong><CountUp value={now[tile.id]} format={written} /></strong>
+			<div class="flex flex-col bg-card px-[1.1rem] py-4">
+				<dt class="text-[0.8rem] leading-[1.35] font-bold text-ink">{tile.label}</dt>
+				<dd class="flex flex-1 flex-col gap-[0.1rem] text-[0.8rem] leading-[1.4] text-muted">
+					<strong
+						class="my-[0.2rem] text-[clamp(1.2rem,0.9rem_+_1.6vw,1.6rem)] leading-[1.2] font-extrabold tracking-[-0.02em] text-strong"
+						><CountUp value={now[tile.id]} format={written} /></strong
+					>
 					<span>{tile.note}</span>
 					{#if grown > 0}
-						<span class="grown">
+						<span class="font-bold text-accent">
 							{m.researchCountGrowth({ count: full(grown, locale), date: printedOn })}
 						</span>
 					{/if}
@@ -105,10 +113,13 @@
 			</div>
 		{/each}
 		{#if media > 0}
-			<div>
-				<dt>{m.researchCorpusMedia()}</dt>
-				<dd>
-					<strong>{written(media)}</strong>
+			<div class="flex flex-col bg-card px-[1.1rem] py-4">
+				<dt class="text-[0.8rem] leading-[1.35] font-bold text-ink">{m.researchCorpusMedia()}</dt>
+				<dd class="flex flex-1 flex-col gap-[0.1rem] text-[0.8rem] leading-[1.4] text-muted">
+					<strong
+						class="my-[0.2rem] text-[clamp(1.2rem,0.9rem_+_1.6vw,1.6rem)] leading-[1.2] font-extrabold tracking-[-0.02em] text-strong"
+						>{written(media)}</strong
+					>
 					<span>{m.researchCorpusMediaNote()}</span>
 					<span>{m.researchAsOf({ date: formatDate(new Date(mediaAt)) })}</span>
 				</dd>
@@ -116,10 +127,13 @@
 		{/if}
 	</dl>
 
-	<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--muted)]">
+	<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
 		<p class="flex items-center gap-2" role="status">
 			{#if phase === 'counting'}
-				<IconLoader class="turning size-4 shrink-0" aria-hidden="true" />
+				<IconLoader
+					class="size-4 shrink-0 motion-safe:animate-[turn_900ms_linear_infinite]"
+					aria-hidden="true"
+				/>
 				{m.researchCountLoading()}
 			{:else if phase === 'counted' && count}
 				{m.researchCountNow({ date: formatDateTime(new Date(count.at)) })}
@@ -128,13 +142,17 @@
 			{/if}
 		</p>
 		{#if phase === 'failed'}
-			<button type="button" class="again" onclick={ask}>
+			<button
+				type="button"
+				class="inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border border-line bg-card px-4 font-bold text-strong hover:border-accent"
+				onclick={ask}
+			>
 				<IconRotate class="size-4" aria-hidden="true" />
 				{m.errorRetry()}
 			</button>
 		{/if}
 		<a
-			class="printed"
+			class="inline-flex min-h-11 items-center gap-[0.45rem] hover:text-accent hover:underline"
 			href={pdfAt(`${PRINTED_COUNT.paper}.pdf`, PRINTED_COUNT.page)}
 			target="_blank"
 			rel="noopener"
@@ -147,94 +165,7 @@
 </div>
 
 <style>
-	.figures {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1px;
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		/* The gaps show through as hairlines. */
-		background: var(--line);
-	}
-	.figures > div {
-		display: flex;
-		flex-direction: column;
-		background: var(--card);
-		padding: 1rem 1.1rem;
-	}
-	.figures > div:last-child:nth-child(odd) {
-		grid-column: 1 / -1;
-	}
-	dt {
-		font-size: 0.8rem;
-		font-weight: 700;
-		line-height: 1.35;
-		color: var(--ink);
-	}
-	dd {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 0.1rem;
-		font-size: 0.8rem;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	strong {
-		margin-block: 0.2rem;
-		font-size: clamp(1.2rem, 0.9rem + 1.6vw, 1.6rem);
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		line-height: 1.2;
-		color: var(--strong);
-	}
-	.grown {
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.printed,
-	.again {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.45rem;
-	}
-	.printed:hover {
-		color: var(--accent);
-		text-decoration: underline;
-	}
-	.again {
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.again:hover {
-		border-color: var(--accent);
-	}
-	div :global(.turning) {
-		animation: turn 900ms linear infinite;
-	}
-	@media (min-width: 48rem) {
-		.figures {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-		.figures.has-media {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
-		}
-		.figures > div:last-child:nth-child(odd) {
-			grid-column: auto;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		div :global(.turning) {
-			animation: none;
-		}
-	}
-	@keyframes turn {
+	@keyframes -global-turn {
 		to {
 			transform: rotate(1turn);
 		}

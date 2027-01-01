@@ -25,13 +25,29 @@
 	}
 </script>
 
-<ul>
+<ul class="overflow-hidden rounded-2xl border border-line [&>li+li]:border-t [&>li+li]:border-line">
 	{#each rows as row (row.id)}
 		<li>
-			<button type="button" onclick={() => copy(row)}>
-				<span class="name">{row.label}</span>
-				<span class="value">{row.value}</span>
-				<span class={['mark', copied === row.id && 'is-done']}>
+			<button
+				type="button"
+				class="group grid min-h-12 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-[0.9rem] py-[0.55rem] text-left transition-colors duration-150 hover:bg-accent-soft active:bg-[var(--ring)] focus-visible:rounded-[0.95rem] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent motion-reduce:transition-none min-[40rem]:grid-cols-[11rem_minmax(0,1fr)_auto]"
+				onclick={() => copy(row)}
+			>
+				<span class="col-start-1 text-[0.8rem] font-bold text-muted min-[40rem]:col-auto"
+					>{row.label}</span
+				>
+				<span
+					class="col-start-1 text-[0.95rem] text-strong [font-family:ui-monospace,monospace] [overflow-wrap:anywhere] min-[40rem]:col-auto"
+					>{row.value}</span
+				>
+				<span
+					class={[
+						'col-start-2 row-[1/span_2] transition-[color,transform] duration-150 motion-reduce:transition-none min-[40rem]:col-start-3 min-[40rem]:row-[1]',
+						copied === row.id
+							? 'text-accent motion-safe:animate-[rows-pop_260ms_ease-out]'
+							: 'text-muted group-hover:text-accent'
+					]}
+				>
 					{#if copied === row.id}
 						<IconCheck class="size-4" aria-hidden="true" />
 					{:else}
@@ -45,89 +61,9 @@
 </ul>
 
 <style>
-	ul {
-		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 1rem;
-	}
-	li + li {
-		border-top: 1px solid var(--line);
-	}
-	button {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		column-gap: 0.75rem;
-		width: 100%;
-		min-height: 3rem;
-		padding: 0.55rem 0.9rem;
-		text-align: left;
-		transition: background-color 150ms ease;
-	}
-	button:hover {
-		background: var(--accent-soft);
-	}
-	button:active {
-		background: var(--ring);
-	}
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -3px;
-		border-radius: 0.95rem;
-	}
-	.name {
-		grid-column: 1;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.value {
-		grid-column: 1;
-		font-family: ui-monospace, monospace;
-		font-size: 0.95rem;
-		color: var(--strong);
-		overflow-wrap: anywhere;
-	}
-	.mark {
-		grid-column: 2;
-		grid-row: 1 / span 2;
-		color: var(--muted);
-		transition:
-			color 150ms ease,
-			transform 150ms ease;
-	}
-	button:hover .mark {
-		color: var(--accent);
-	}
-	.is-done {
-		color: var(--accent);
-		animation: pop 260ms ease-out;
-	}
-	@keyframes pop {
+	@keyframes -global-rows-pop {
 		40% {
 			transform: scale(1.3);
-		}
-	}
-	@media (min-width: 40rem) {
-		button {
-			grid-template-columns: 11rem minmax(0, 1fr) auto;
-		}
-		.name,
-		.value {
-			grid-column: auto;
-		}
-		.mark {
-			grid-column: 3;
-			grid-row: 1;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		button,
-		.mark {
-			transition: none;
-		}
-		.is-done {
-			animation: none;
 		}
 	}
 </style>

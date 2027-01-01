@@ -30,103 +30,54 @@
 
 {#each TOOLS as { id, icon: Icon, name, about, part: Part } (id)}
 	{const open = $derived(stage.finder === id)}
-	<div class={['finder', open && 'open']}>
-		<h3>
+	<div
+		class={[
+			'finder',
+			'rounded-[1.1rem] border transition-[border-color] duration-150 [&+.finder]:mt-[0.55rem]',
+			open ? 'border-[color-mix(in_srgb,var(--accent)_55%,var(--line))]' : 'border-line'
+		]}
+	>
+		<h3 class="m-0 [font:inherit]">
 			<button
 				type="button"
+				class="grid min-h-[3.9rem] w-full grid-cols-[2.4rem_1fr_1.2rem] items-center gap-3 rounded-[1.1rem] px-[0.8rem] py-[0.6rem] text-left transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--accent-soft)_60%,transparent)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]"
 				aria-expanded={open}
 				aria-controls="geo-finder-{id}"
 				onclick={() => (stage.finder = open ? '' : id)}
 			>
-				<i><Icon aria-hidden="true" /></i>
-				<span><strong>{name()}</strong><small>{about()}</small></span>
-				<IconDown aria-hidden="true" />
+				<i
+					class="grid size-[2.4rem] place-items-center rounded-[0.8rem] bg-accent-soft text-[1.15rem] text-strong"
+					><Icon aria-hidden="true" /></i
+				>
+				<span class="grid leading-[1.3]"
+					><strong class="text-[0.92rem]">{name()}</strong><small class="text-[0.77rem] text-muted"
+						>{about()}</small
+					></span
+				>
+				<IconDown
+					class="text-muted transition-transform duration-[180ms] {open ? 'rotate-180' : ''}"
+					aria-hidden="true"
+				/>
 			</button>
 		</h3>
-		<div id="geo-finder-{id}" class="inside" hidden={!open}>
+		<div
+			id="geo-finder-{id}"
+			class={[
+				'inside',
+				open && 'grid gap-3 px-[0.9rem] pt-1 pb-4 motion-safe:animate-[geo-arrive_180ms_ease-out]'
+			]}
+			hidden={!open}
+		>
 			{#if open}<Part />{/if}
 		</div>
 	</div>
 {/each}
 
 <style>
-	.finder {
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		transition: border-color 150ms;
-	}
-	.finder + .finder {
-		margin-top: 0.55rem;
-	}
-	.finder.open {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-	}
-	h3 {
-		margin: 0;
-		font: inherit;
-	}
-	h3 button {
-		display: grid;
-		width: 100%;
-		min-height: 3.9rem;
-		grid-template-columns: 2.4rem 1fr 1.2rem;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.6rem 0.8rem;
-		border-radius: 1.1rem;
-		text-align: left;
-		transition: background-color 150ms;
-	}
-	h3 button:hover {
-		background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
-	}
-	h3 button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -2px;
-	}
-	i {
-		display: grid;
-		width: 2.4rem;
-		height: 2.4rem;
-		place-items: center;
-		border-radius: 0.8rem;
-		background: var(--accent-soft);
-		color: var(--strong);
-		font-size: 1.15rem;
-	}
-	span {
-		display: grid;
-		line-height: 1.3;
-	}
-	strong {
-		font-size: 0.92rem;
-	}
-	small {
-		color: var(--muted);
-		font-size: 0.77rem;
-	}
-	h3 :global(button > svg) {
-		color: var(--muted);
-		transition: transform 180ms;
-	}
-	.open h3 :global(button > svg) {
-		transform: rotate(180deg);
-	}
-	.inside:not([hidden]) {
-		display: grid;
-		gap: 0.75rem;
-		padding: 0.25rem 0.9rem 1rem;
-		animation: arrive 180ms ease-out;
-	}
-	@keyframes arrive {
+	@keyframes -global-geo-arrive {
 		from {
 			opacity: 0;
 			transform: translateY(-4px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.inside:not([hidden]) {
-			animation: none;
 		}
 	}
 </style>

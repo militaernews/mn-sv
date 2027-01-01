@@ -30,26 +30,22 @@
 
 <div data-tone={tone}>
 	<div class="flex flex-wrap items-baseline gap-x-2 text-sm">
-		<span class="font-semibold text-[var(--ink)]">{label}</span>
+		<span class="font-semibold text-ink">{label}</span>
 		{#if state}<span class="text-xs font-bold text-[var(--tone-ink)]">{state}</span>{/if}
-		<strong class="ml-auto font-bold text-[var(--strong)] tabular-nums">
+		<strong class="ml-auto font-bold text-strong tabular-nums">
 			{percent === null ? '—' : `${Math.round(percent)} %`}
 		</strong>
 	</div>
-	<div class="admin-meter mt-1.5" aria-hidden="true">
-		<span style:width="{Math.min(100, percent ?? 0)}%"></span>
-		<i style:left="{warn}%"></i>
-		<i style:left="{bad}%"></i>
+	<div
+		class="relative mt-1.5 h-2 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone,var(--accent))_16%,var(--card))]"
+		aria-hidden="true"
+	>
+		<span
+			class="block h-full rounded-[inherit] bg-[var(--tone,var(--accent))] transition-[width] duration-200 ease-[ease] motion-reduce:transition-none"
+			style:width="{Math.min(100, percent ?? 0)}%"
+		></span>
+		<i class="absolute top-0 h-full w-0.5 bg-card" style:left="{warn}%"></i>
+		<i class="absolute top-0 h-full w-0.5 bg-card" style:left="{bad}%"></i>
 	</div>
-	{#if detail}<p class="mt-1 text-xs text-[var(--muted)]">{detail}</p>{/if}
+	{#if detail}<p class="mt-1 text-xs text-muted">{detail}</p>{/if}
 </div>
-
-<style>
-	i {
-		position: absolute;
-		top: 0;
-		width: 2px;
-		height: 100%;
-		background: var(--card);
-	}
-</style>

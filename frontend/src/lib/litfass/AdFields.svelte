@@ -45,7 +45,7 @@
 </script>
 
 <div
-	class="parts"
+	class="parts grid min-w-0 gap-4"
 	onchange={(event) => {
 		const { name } = event.target as HTMLInputElement;
 		if (name) touched[name] = true;
@@ -92,11 +92,3 @@
 		</Panel>
 	{/if}
 </div>
-
-<style>
-	.parts {
-		display: grid;
-		min-width: 0;
-		gap: 1rem;
-	}
-</style>

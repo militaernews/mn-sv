@@ -56,16 +56,22 @@
 </script>
 
 {#snippet line(row: Row & { share: number })}
-	<span class="name">
+	<span class="flex min-w-0 gap-2 font-semibold text-strong">
 		{#if by === 'countries' && row.code}
 			<span aria-hidden="true">{regionFlag(row.code)}</span>
 		{/if}
 		<span class="min-w-0 truncate">{nameOf(row.code)}</span>
 	</span>
-	<span class="bar" aria-hidden="true">
-		<span style:width="{row.share * 100}%" class={[!row.code && 'is-rest']}></span>
+	<span class="h-3" aria-hidden="true">
+		<span
+			class={[
+				'block h-full min-w-[0.25rem] origin-left rounded-r-[4px] motion-safe:animate-[grow_250ms_cubic-bezier(0.22,1,0.36,1)_backwards]',
+				row.code ? 'bg-[var(--nm-c1)]' : 'bg-[color-mix(in_srgb,var(--muted)_45%,var(--card))]'
+			]}
+			style:width="{row.share * 100}%"
+		></span>
 	</span>
-	<span class="count">
+	<span class="text-right font-bold text-ink tabular-nums">
 		<span aria-hidden="true">{full(row.sources, locale)}</span>
 		<span class="sr-only">{m.researchSourceCount({ count: full(row.sources, locale) })}</span>
 	</span>
@@ -83,106 +89,49 @@
 
 {#if rows.length}
 	{#key by}
-		<ol class="rows">
+		<ol class="mt-3">
 			{#each shown as row (row.code)}
 				{const href = $derived(hrefOf(row.code))}
 				<li>
-					{#if href}<a {href}>{@render line(row)}</a>{:else}<div>{@render line(row)}</div>{/if}
+					{#if href}<a
+							{href}
+							class="grid min-h-11 grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] items-center gap-3 rounded-xl px-[0.6rem] text-[0.9rem] hover:bg-page-2 hover:[&>span:first-child]:text-accent max-[30rem]:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_2.75rem] max-[30rem]:gap-[0.6rem]"
+							>{@render line(row)}</a
+						>{:else}<div
+							class="grid min-h-11 grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] items-center gap-3 rounded-xl px-[0.6rem] text-[0.9rem] max-[30rem]:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_2.75rem] max-[30rem]:gap-[0.6rem]"
+						>
+							{@render line(row)}
+						</div>{/if}
 				</li>
 			{/each}
 		</ol>
 	{/key}
 	<div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
 		{#if rows.length > FEW}
-			<button type="button" class="more" aria-expanded={all} onclick={() => (all = !all)}>
+			<button
+				type="button"
+				class="min-h-11 rounded-full border border-line bg-card px-[1.1rem] text-sm font-bold text-strong hover:border-accent"
+				aria-expanded={all}
+				onclick={() => (all = !all)}
+			>
 				{all ? m.statsShowFewer() : m.statsShowAll({ count: rows.length })}
 			</button>
 		{/if}
-		<p class="text-xs text-[var(--muted)]">
+		<p class="text-xs text-muted">
 			{m.researchAsOf({ date: formatDate(new Date(at)) })}
 		</p>
 	</div>
 {:else}
-	<p class="mt-4 text-sm leading-relaxed text-[var(--muted)]">
+	<p class="mt-4 text-sm leading-relaxed text-muted">
 		{m.researchListMissing()}
-		<a class="font-bold text-[var(--accent)] hover:underline" href="/newsmix/stats">
+		<a class="font-bold text-accent hover:underline" href="/newsmix/stats">
 			{m.researchOpenStats()}
 		</a>
 	</p>
 {/if}
 
 <style>
-	.rows {
-		margin-top: 0.75rem;
-	}
-	li > * {
-		display: grid;
-		grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 3.5rem;
-		align-items: center;
-		gap: 0.75rem;
-		min-height: 2.75rem;
-		border-radius: 0.75rem;
-		padding-inline: 0.6rem;
-		font-size: 0.9rem;
-	}
-	.name {
-		display: flex;
-		min-width: 0;
-		gap: 0.5rem;
-		font-weight: 600;
-		color: var(--strong);
-	}
-	.bar {
-		height: 0.75rem;
-	}
-	.bar > span {
-		display: block;
-		min-width: 0.25rem;
-		height: 100%;
-		border-radius: 0 4px 4px 0;
-		background: var(--nm-c1);
-		transform-origin: 0 50%;
-	}
-	.bar > .is-rest {
-		background: color-mix(in srgb, var(--muted) 45%, var(--card));
-	}
-	.count {
-		text-align: right;
-		font-weight: 700;
-		color: var(--ink);
-		font-variant-numeric: tabular-nums;
-	}
-	li > a:hover {
-		background: var(--bg-2);
-	}
-	li > a:hover .name {
-		color: var(--accent);
-	}
-	.more {
-		min-height: 2.75rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1.1rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-	}
-	.more:hover {
-		border-color: var(--accent);
-	}
-	@media (max-width: 30rem) {
-		li > * {
-			grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 2.75rem;
-			gap: 0.6rem;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.bar > span {
-			animation: grow 250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-		}
-	}
-	@keyframes grow {
+	@keyframes -global-grow {
 		from {
 			transform: scaleX(0);
 		}

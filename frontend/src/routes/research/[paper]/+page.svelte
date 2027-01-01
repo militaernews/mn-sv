@@ -286,14 +286,15 @@
 <svelte:window {onkeydown} />
 
 {#snippet marked(text: string)}
-	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark class="mn-mark">{part.text}</mark
+	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark
+				class="rounded-[0.3em] bg-accent/25 px-[0.12em] text-inherit">{part.text}</mark
 			>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#snippet reading()}
 	<div class="flex items-center gap-3">
 		<ProgressRing value={read.length / total} text={read.length} class="size-12" />
-		<p class="text-sm leading-snug font-semibold text-[var(--strong)]">
+		<p class="text-sm leading-snug font-semibold text-strong">
 			{upNext ? m.researchReadCount({ done: read.length, total }) : m.researchAllRead()}
 		</p>
 	</div>
@@ -303,28 +304,53 @@
 	{const isRead = $derived(read.includes(finding.n))}
 	{const where = $derived(places.get(finding.n) ?? [])}
 	<li>
-		<details bind:open={() => open.has(finding.n), (value) => toggle(finding.n, value)}>
-			<summary>
-				<span class={['badge-n', isRead && 'is-read']}>
+		<details
+			class="group scroll-mt-[calc(var(--stop)_-_0.75rem)]"
+			bind:open={() => open.has(finding.n), (value) => toggle(finding.n, value)}
+		>
+			<summary
+				class="group/summary flex min-h-[3.25rem] cursor-pointer list-none items-center gap-[0.85rem] py-[0.55rem] [&::-webkit-details-marker]:hidden"
+			>
+				<span
+					class={[
+						'grid size-8 flex-none place-items-center rounded-full text-[0.8rem] font-extrabold tabular-nums',
+						isRead ? 'bg-accent-soft text-accent' : 'bg-page-2 text-muted'
+					]}
+				>
 					{#if isRead}
 						<IconCheck class="size-4" aria-hidden="true" />
 						<span class="sr-only">{finding.n}, {m.docsRead()}</span>
 					{:else}{finding.n}{/if}
 				</span>
 				<span class="min-w-0 flex-1" lang="en">
-					<span class="name">{@render marked(finding.title)}</span>
+					<span class="block font-bold leading-[1.35] text-strong group-hover/summary:text-accent"
+						>{@render marked(finding.title)}</span
+					>
 					{#if query && !open.has(finding.n)}
-						<span class="found-at">{@render marked(excerpt(finding, query))}</span>
+						<span class="mt-[0.2rem] block text-[0.85rem] leading-[1.5] text-muted"
+							>{@render marked(excerpt(finding, query))}</span
+						>
 					{/if}
 				</span>
-				<IconChevronDown class="chevron size-4 shrink-0" aria-hidden="true" />
+				<IconChevronDown
+					class="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+					aria-hidden="true"
+				/>
 			</summary>
-			<div id={findingId(finding.n)} class="text">
-				<p lang="en">{@render marked(finding.text)}</p>
-				<ul class="places" {@attach ticksOff(finding.n)}>
+			<div
+				id={findingId(finding.n)}
+				class="scroll-mt-[calc(var(--stop)_+_3.5rem)] pt-[0.1rem] pb-5 pl-[2.85rem] motion-safe:group-open:animate-[unfold_180ms_ease-out] max-[40rem]:pl-0"
+			>
+				<p lang="en" class="leading-[1.7] text-ink">{@render marked(finding.text)}</p>
+				<ul class="my-3" {@attach ticksOff(finding.n)}>
 					{#each where as place (place.label)}
 						<li>
-							<a href={pdfAt(paper.file, place.page)} target="_blank" rel="noopener">
+							<a
+								href={pdfAt(paper.file, place.page)}
+								target="_blank"
+								rel="noopener"
+								class="inline-flex min-h-11 items-center gap-2 text-[0.85rem] leading-[1.35] font-semibold text-accent hover:underline"
+							>
 								<IconFileText class="size-4 shrink-0" aria-hidden="true" />
 								<span>
 									{m.researchPlacePage({
@@ -336,9 +362,10 @@
 						</li>
 					{/each}
 				</ul>
-				<div class="acts">
+				<div class="flex flex-wrap gap-2">
 					<button
 						type="button"
+						class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
 						onclick={() =>
 							copyText(
 								citeFinding(finding, where, addressOf(finding)),
@@ -351,6 +378,7 @@
 					</button>
 					<button
 						type="button"
+						class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
 						aria-label={m.researchFindingShare()}
 						title={m.researchFindingShare()}
 						onclick={() =>
@@ -363,7 +391,11 @@
 						<IconLink class="size-4" aria-hidden="true" />
 					</button>
 					{#if finding.n < total}
-						<button type="button" class="is-next" onclick={() => goTo(finding.n + 1)}>
+						<button
+							type="button"
+							class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent sm:ml-auto motion-reduce:transition-none"
+							onclick={() => goTo(finding.n + 1)}
+						>
 							{m.researchFindingNext()}
 							<IconArrowRight class="size-4" aria-hidden="true" />
 						</button>
@@ -382,7 +414,10 @@
 		path="/research/{paper.slug}"
 	/>
 
-	<PageShell id="top" class="paper-page">
+	<PageShell
+		id="top"
+		class="[--stop:calc(var(--site-header)_+_4.75rem)] lg:[--stop:calc(var(--site-header)_+_1.5rem)]"
+	>
 		<PageHeader
 			title={paper.title}
 			lead={paper.summary}
@@ -390,19 +425,25 @@
 			leadLang="en"
 			back={{ href: '/research', label: m.researchTitle() }}
 		>
-			<p class="mt-3 text-sm text-[var(--muted)]">
+			<p class="mt-3 text-sm text-muted">
 				<span lang="en">{paper.kind}, {paper.date}</span> · {m.researchPaperMeta({
 					pages: paper.pages,
 					findings: total
 				})}
 			</p>
-			<div class="acts mt-5">
-				<a class="is-main" href={pdfAt(paper.file)} target="_blank" rel="noopener">
+			<div class="mt-5 flex flex-wrap gap-2">
+				<a
+					class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-accent bg-accent px-[1.05rem] text-sm font-bold text-accent-ink transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
+					href={pdfAt(paper.file)}
+					target="_blank"
+					rel="noopener"
+				>
 					<IconFileText class="size-4" aria-hidden="true" />
 					{m.researchOpenPdf()}
 				</a>
 				<button
 					type="button"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
 					aria-expanded={citing}
 					aria-controls="paper-cite"
 					onclick={() => (citing = !citing)}
@@ -410,7 +451,11 @@
 					<IconQuote class="size-4" aria-hidden="true" />
 					{m.researchCite()}
 				</button>
-				<a href="/research/{paper.file}" download>
+				<a
+					class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
+					href="/research/{paper.file}"
+					download
+				>
 					<IconDownload class="size-4" aria-hidden="true" />
 					{m.researchDownloadPdf()}
 				</a>
@@ -418,13 +463,24 @@
 			{#if citing}<CitePanel {paper} id="paper-cite" />{/if}
 		</PageHeader>
 
-		<div class="columns" bind:this={body}>
-			<aside>
+		<div
+			class="lg:grid lg:grid-cols-[15.5rem_minmax(0,46rem)] lg:items-start lg:gap-14"
+			bind:this={body}
+		>
+			<aside
+				class="hidden lg:sticky lg:top-[calc(var(--site-header)_+_1rem)] lg:mt-12 lg:block lg:max-h-[calc(100dvh_-_var(--site-header)_-_2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-4"
+			>
 				{@render reading()}
 				{#if upNext}
-					<button type="button" class="go-on" onclick={() => goTo(upNext.n)}>
-						<span>{read.length ? m.docsContinue() : m.researchStart()}</span>
-						<span lang="en">{upNext.n}. {upNext.title}</span>
+					<button
+						type="button"
+						class="group mt-[0.9rem] block w-full rounded-[0.9rem] bg-accent-soft px-[0.9rem] py-[0.65rem] text-left text-[0.85rem] leading-[1.4] text-strong"
+						onclick={() => goTo(upNext.n)}
+					>
+						<span class="block font-bold text-accent"
+							>{read.length ? m.docsContinue() : m.researchStart()}</span
+						>
+						<span class="block group-hover:underline" lang="en">{upNext.n}. {upNext.title}</span>
 					</button>
 				{/if}
 				<nav class="mt-5" aria-label={m.docsOnThisPage()}>
@@ -432,26 +488,44 @@
 				</nav>
 			</aside>
 
-			<div class="article">
-				<div class="contents-bar"><DocContentsBar {toc} {active} progress={way} /></div>
+			<div class="[&>section]:mt-12">
+				<div class="contents lg:hidden"><DocContentsBar {toc} {active} progress={way} /></div>
 
 				{#if content}
 					<section aria-labelledby="paper-establishes">
-						<h2 id="paper-establishes">{m.researchEstablishes()}</h2>
-						<ul class="establishes" lang="en">
-							{#each content.contributions as line (line)}<li>{line}</li>{/each}
+						<h2
+							id="paper-establishes"
+							class="scroll-mt-[var(--stop)] text-[1.4rem] font-extrabold tracking-[-0.015em] text-strong"
+						>
+							{m.researchEstablishes()}
+						</h2>
+						<ul class="mt-[0.9rem] grid gap-3" lang="en">
+							{#each content.contributions as line (line)}<li
+									class="relative pl-[1.3rem] leading-[1.55] text-ink before:absolute before:top-[0.6em] before:left-[0.15rem] before:size-[0.4rem] before:rounded-full before:bg-accent before:content-['']"
+								>
+									{line}
+								</li>{/each}
 						</ul>
 					</section>
 				{/if}
 
 				<section aria-labelledby="paper-abstract">
-					<h2 id="paper-abstract">{m.researchAbstract()}</h2>
-					<p id="abstract-text" class={['abstract', !whole && 'is-short']} lang="en">
+					<h2
+						id="paper-abstract"
+						class="scroll-mt-[var(--stop)] text-[1.4rem] font-extrabold tracking-[-0.015em] text-strong"
+					>
+						{m.researchAbstract()}
+					</h2>
+					<p
+						id="abstract-text"
+						class={['mt-3 text-[0.95rem] leading-[1.7] text-ink', !whole && 'line-clamp-6']}
+						lang="en"
+					>
 						{paper.abstract}
 					</p>
 					<button
 						type="button"
-						class="unfold"
+						class="min-h-11 text-sm font-bold text-accent hover:underline"
 						aria-expanded={whole}
 						aria-controls="abstract-text"
 						onclick={() => (whole = !whole)}
@@ -464,11 +538,14 @@
 								<li>
 									{#if searchFindings(tag).length}
 										<a
-											class="topic"
+											class="relative inline-flex min-h-9 items-center rounded-full border border-line px-[0.8rem] text-[0.8rem] font-semibold text-muted after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:border-accent hover:text-accent"
 											href="/research?q={encodeURIComponent(tag)}"
 											title={m.researchTagSearch({ tag })}>{tag}</a
 										>
-									{:else}<span class="topic">{tag}</span>{/if}
+									{:else}<span
+											class="relative inline-flex min-h-9 items-center rounded-full border border-line px-[0.8rem] text-[0.8rem] font-semibold text-muted"
+											>{tag}</span
+										>{/if}
 								</li>
 							{/each}
 						</ul>
@@ -477,8 +554,15 @@
 
 				{#if figures.length}
 					<section aria-labelledby="paper-figures">
-						<h2 id="paper-figures">{m.researchFigures()}</h2>
-						<p class="note">{m.researchFiguresNote()}</p>
+						<h2
+							id="paper-figures"
+							class="scroll-mt-[var(--stop)] text-[1.4rem] font-extrabold tracking-[-0.015em] text-strong"
+						>
+							{m.researchFigures()}
+						</h2>
+						<p class="mt-[0.3rem] mb-4 text-sm leading-[1.6] text-muted">
+							{m.researchFiguresNote()}
+						</p>
 						<PaperFigures
 							{figures}
 							bind:n={() => figure || firstFigure, (n) => (figure = n)}
@@ -493,25 +577,37 @@
 
 				{#if content}
 					<section aria-labelledby="paper-insights">
-						<h2 id="paper-insights">{m.researchFindings()}</h2>
-						<p class="note">{m.researchFindingsNote()}</p>
+						<h2
+							id="paper-insights"
+							class="scroll-mt-[var(--stop)] text-[1.4rem] font-extrabold tracking-[-0.015em] text-strong"
+						>
+							{m.researchFindings()}
+						</h2>
+						<p class="mt-[0.3rem] mb-4 text-sm leading-[1.6] text-muted">
+							{m.researchFindingsNote()}
+						</p>
 
-						<div class="reading">{@render reading()}</div>
+						<div class="lg:hidden">{@render reading()}</div>
 						<SearchField
 							bind:value={q}
 							label={m.researchFindingSearch()}
 							found={query ? m.researchFound({ count: shown.length }) : undefined}
 							class="mt-4"
 						/>
-						<div class="acts mt-3">
+						<div class="mt-3 flex flex-wrap gap-2">
 							{#if upNext && read.length}
-								<button type="button" onclick={() => goTo(upNext.n)}>
+								<button
+									type="button"
+									class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
+									onclick={() => goTo(upNext.n)}
+								>
 									<IconArrowRight class="size-4" aria-hidden="true" />
 									{m.docsContinue()}
 								</button>
 							{/if}
 							<button
 								type="button"
+								class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
 								onclick={() => {
 									if (open.size) open.clear();
 									else for (const { n } of shown) open.add(n);
@@ -520,14 +616,26 @@
 								{open.size ? m.researchCloseAll() : m.researchOpenAll()}
 							</button>
 							{#if read.length}
-								<button type="button" onclick={startOver}>{m.docsProgressReset()}</button>
+								<button
+									type="button"
+									class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold text-strong transition-colors duration-150 hover:border-accent motion-reduce:transition-none"
+									onclick={startOver}>{m.docsProgressReset()}</button
+								>
 							{/if}
 						</div>
 
 						{#if shown.length}
 							{#each parts as [part, list] (part)}
-								<h3 id="part-{part}" lang="en">{list[0].partTitle}</h3>
-								<ol class="findings">
+								<h3
+									id="part-{part}"
+									class="mt-8 scroll-mt-[var(--stop)] text-base font-extrabold text-strong"
+									lang="en"
+								>
+									{list[0].partTitle}
+								</h3>
+								<ol
+									class="mt-[0.6rem] [&>li]:border-t [&>li]:border-line [&>li:last-child]:border-b"
+								>
 									{#each list as finding (finding.n)}{@render row(finding)}{/each}
 								</ol>
 							{/each}
@@ -536,48 +644,77 @@
 								<a href="/research?q={encodeURIComponent(query)}">{m.researchSearch()}</a>
 							</EmptyState>
 						{/if}
-						{#if read.length}<p class="note mt-4">{m.docsProgressNote()}</p>{/if}
+						{#if read.length}<p class="mt-[0.3rem] mb-4 text-sm leading-[1.6] text-muted">
+								{m.docsProgressNote()}
+							</p>{/if}
 					</section>
 				{/if}
 
 				{#if references.length}
 					<section aria-labelledby="paper-references">
-						<h2 id="paper-references">{m.researchReferences()}</h2>
-						<p class="note">{m.researchReferencesNote()}</p>
-						<ol class="references" lang="en">
+						<h2
+							id="paper-references"
+							class="scroll-mt-[var(--stop)] text-[1.4rem] font-extrabold tracking-[-0.015em] text-strong"
+						>
+							{m.researchReferences()}
+						</h2>
+						<p class="mt-[0.3rem] mb-4 text-sm leading-[1.6] text-muted">
+							{m.researchReferencesNote()}
+						</p>
+						<ol
+							class="list-none text-sm leading-[1.6] text-ink [counter-reset:reference] [&>li]:relative [&>li]:[counter-increment:reference] [&>li]:border-t [&>li]:border-line [&>li]:py-[0.55rem] [&>li]:pr-0 [&>li]:pl-[2.85rem] [&>li]:[overflow-wrap:anywhere] [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:w-8 [&>li]:before:text-center [&>li]:before:text-muted [&>li]:before:tabular-nums [&>li]:before:content-[counter(reference)]"
+							lang="en"
+						>
 							{#each references as reference (reference.text)}
 								<li>
 									{reference.text}
 									{#if reference.href}
-										<a href={reference.href} target="_blank" rel="noopener noreferrer"
-											>{host(reference.href)}</a
+										<a
+											class="ml-1 font-bold whitespace-nowrap text-accent hover:underline"
+											href={reference.href}
+											target="_blank"
+											rel="noopener noreferrer">{host(reference.href)}</a
 										>
 									{/if}
 								</li>
 							{/each}
 						</ol>
-						<p class="note mt-4">{m.researchTypesetNote()}</p>
+						<p class="mt-[0.3rem] mb-4 text-sm leading-[1.6] text-muted">
+							{m.researchTypesetNote()}
+						</p>
 					</section>
 				{/if}
 
-				<nav class="others" aria-label={m.researchMorePapers()}>
+				<nav class="mt-12 grid gap-3 sm:grid-cols-2" aria-label={m.researchMorePapers()}>
 					{#if previous}
-						<a href="/research/{previous.slug}">
+						<a
+							class="group flex flex-col gap-[0.3rem] rounded-[1.25rem] border border-line bg-card px-[1.2rem] py-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+							href="/research/{previous.slug}"
+						>
 							<span
+								class="inline-flex items-center gap-[0.4rem] text-[0.8rem] font-semibold text-muted"
 								><IconArrowLeft
 									class="size-4"
 									aria-hidden="true"
 								/>{m.researchPreviousPaper()}</span
 							>
-							<strong lang="en">{previous.title}</strong>
+							<strong lang="en" class="font-extrabold leading-[1.35] text-strong"
+								>{previous.title}</strong
+							>
 						</a>
 					{/if}
 					{#if next}
-						<a href="/research/{next.slug}" class="is-next">
+						<a
+							class="group flex flex-col gap-[0.3rem] rounded-[1.25rem] border border-line bg-card px-[1.2rem] py-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:col-start-2 sm:items-end sm:text-right"
+							href="/research/{next.slug}"
+						>
 							<span
+								class="inline-flex items-center gap-[0.4rem] text-[0.8rem] font-semibold text-muted"
 								>{m.researchNextPaper()}<IconArrowRight class="size-4" aria-hidden="true" /></span
 							>
-							<strong lang="en">{next.title}</strong>
+							<strong lang="en" class="font-extrabold leading-[1.35] text-strong"
+								>{next.title}</strong
+							>
 						</a>
 					{/if}
 				</nav>
@@ -587,377 +724,10 @@
 {/key}
 
 <style>
-	:global(main.paper-page) {
-		/* Headings stop below the site header and, on small screens, the contents bar. */
-		--stop: calc(var(--site-header) + 4.75rem);
-	}
-	.columns aside {
-		display: none;
-	}
-	.article > section {
-		margin-top: 3rem;
-	}
-	.contents-bar {
-		display: contents;
-	}
-	h2 {
-		scroll-margin-top: var(--stop);
-		font-size: 1.4rem;
-		font-weight: 800;
-		letter-spacing: -0.015em;
-		color: var(--strong);
-	}
-	h3 {
-		scroll-margin-top: var(--stop);
-		margin-top: 2rem;
-		font-size: 1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
-	.note {
-		margin-top: 0.3rem;
-		margin-bottom: 1rem;
-		font-size: 0.875rem;
-		line-height: 1.6;
-		color: var(--muted);
-	}
-	.establishes {
-		margin-top: 0.9rem;
-		display: grid;
-		gap: 0.75rem;
-	}
-	.establishes li {
-		position: relative;
-		padding-left: 1.3rem;
-		line-height: 1.55;
-		color: var(--ink);
-	}
-	.establishes li::before {
-		content: '';
-		position: absolute;
-		top: 0.6em;
-		left: 0.15rem;
-		width: 0.4rem;
-		height: 0.4rem;
-		border-radius: 50%;
-		background: var(--accent);
-	}
-	.abstract {
-		margin-top: 0.75rem;
-		font-size: 0.95rem;
-		line-height: 1.7;
-		color: var(--ink);
-	}
-	.abstract.is-short {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 6;
-		line-clamp: 6;
-	}
-	.unfold {
-		min-height: 2.75rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.unfold:hover {
-		text-decoration: underline;
-	}
-	.topic {
-		position: relative;
-		display: inline-flex;
-		min-height: 2.25rem;
-		align-items: center;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding-inline: 0.8rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	a.topic::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem 0;
-	}
-	a.topic:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-
-	.acts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.acts > * {
-		display: inline-flex;
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1.05rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition: border-color 150ms ease;
-	}
-	.acts > *:hover {
-		border-color: var(--accent);
-	}
-	.acts > .is-main {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-
-	.findings {
-		margin-top: 0.6rem;
-	}
-	.findings > li {
-		border-top: 1px solid var(--line);
-	}
-	.findings > li:last-child {
-		border-bottom: 1px solid var(--line);
-	}
-	details {
-		scroll-margin-top: calc(var(--stop) - 0.75rem);
-	}
-	summary {
-		display: flex;
-		min-height: 3.25rem;
-		align-items: center;
-		gap: 0.85rem;
-		padding-block: 0.55rem;
-		cursor: pointer;
-		list-style: none;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	.badge-n {
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		flex: none;
-		place-items: center;
-		border-radius: 50%;
-		background: var(--bg-2);
-		font-size: 0.8rem;
-		font-weight: 800;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.badge-n.is-read {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.name {
-		display: block;
-		font-weight: 700;
-		line-height: 1.35;
-		color: var(--strong);
-	}
-	summary:hover .name {
-		color: var(--accent);
-	}
-	.found-at {
-		display: block;
-		margin-top: 0.2rem;
-		font-size: 0.85rem;
-		line-height: 1.5;
-		color: var(--muted);
-	}
-	summary :global(.chevron) {
-		color: var(--muted);
-		transition: transform 200ms ease;
-	}
-	details[open] summary :global(.chevron) {
-		transform: rotate(180deg);
-	}
-	.text {
-		/* A link to a finding stops above its title, not above its text. */
-		scroll-margin-top: calc(var(--stop) + 3.5rem);
-		padding: 0.1rem 0 1.25rem 2.85rem;
-	}
-	.text > p {
-		line-height: 1.7;
-		color: var(--ink);
-	}
-	.places {
-		margin-block: 0.75rem;
-	}
-	.places a {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		line-height: 1.35;
-		color: var(--accent);
-	}
-	.places a:hover {
-		text-decoration: underline;
-	}
-	.references a {
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.references a:hover {
-		text-decoration: underline;
-	}
-
-	.references {
-		counter-reset: reference;
-		font-size: 0.875rem;
-		line-height: 1.6;
-		color: var(--ink);
-	}
-	.references li {
-		counter-increment: reference;
-		position: relative;
-		border-top: 1px solid var(--line);
-		padding: 0.55rem 0 0.55rem 2.85rem;
-		overflow-wrap: anywhere;
-	}
-	.references li::before {
-		content: counter(reference);
-		position: absolute;
-		left: 0;
-		width: 2rem;
-		text-align: center;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.references a {
-		margin-left: 0.25rem;
-		white-space: nowrap;
-	}
-
-	.others {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: 3rem;
-	}
-	.others a {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1rem 1.2rem;
-		transition:
-			border-color 180ms ease,
-			transform 180ms ease;
-	}
-	.others a:hover {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-		transform: translateY(-2px);
-	}
-	.others span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.others strong {
-		font-weight: 800;
-		line-height: 1.35;
-		color: var(--strong);
-	}
-
-	@media (min-width: 40rem) {
-		.others {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.others .is-next {
-			grid-column: 2;
-			align-items: flex-end;
-			text-align: right;
-		}
-		.text .is-next {
-			margin-left: auto;
-		}
-	}
-	@media (max-width: 40rem) {
-		.text {
-			padding-left: 0;
-		}
-	}
-	@media (min-width: 64rem) {
-		:global(main.paper-page) {
-			--stop: calc(var(--site-header) + 1.5rem);
-		}
-		.columns {
-			display: grid;
-			grid-template-columns: 15.5rem minmax(0, 46rem);
-			align-items: start;
-			gap: 3.5rem;
-		}
-		.columns aside {
-			position: sticky;
-			top: calc(var(--site-header) + 1rem);
-			display: block;
-			max-height: calc(100dvh - var(--site-header) - 2rem);
-			margin-top: 3rem;
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			padding-bottom: 1rem;
-		}
-		.contents-bar,
-		.reading {
-			display: none;
-		}
-		.go-on {
-			display: block;
-			width: 100%;
-			margin-top: 0.9rem;
-			border-radius: 0.9rem;
-			background: var(--accent-soft);
-			padding: 0.65rem 0.9rem;
-			text-align: left;
-			font-size: 0.85rem;
-			line-height: 1.4;
-			color: var(--strong);
-		}
-		.go-on span {
-			display: block;
-		}
-		.go-on span:first-child {
-			font-weight: 700;
-			color: var(--accent);
-		}
-		.go-on:hover span:last-child {
-			text-decoration: underline;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		details[open] .text {
-			animation: unfold 180ms ease-out;
-		}
-	}
-	@keyframes unfold {
+	@keyframes -global-unfold {
 		from {
 			opacity: 0;
 			transform: translateY(-4px);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.others a,
-		summary :global(.chevron) {
-			transition: none;
-		}
-		.others a:hover {
-			transform: none;
 		}
 	}
 </style>

@@ -25,14 +25,11 @@
 		onkey
 	}: {
 		urgent: StepId[];
-		/** The account can use the tools. */
-		opens: boolean;
+		/** The account can use the tools. */ opens: boolean;
 		/** No AI key is linked. Known only after a moment, so it never comes first. */
 		wantsKey: boolean;
-		/** Uses a day. */
-		limit: number;
-		/** End of the pass in milliseconds. */
-		exp: number;
+		/** Uses a day. */ limit: number;
+		/** End of the pass in milliseconds. */ exp: number;
 		onkey: () => void;
 	} = $props();
 
@@ -98,11 +95,18 @@
 </script>
 
 {#if steps.length}
-	<section class="next" aria-labelledby="next-title">
-		<div class="head">
-			<h2 id="next-title">{m.profileNext()}</h2>
+	<section
+		class="rounded-[1.25rem] border border-[color:color-mix(in_srgb,var(--accent)_45%,var(--line))] [background:linear-gradient(100deg,var(--accent-soft),transparent_70%),var(--card)] px-5 pt-[0.6rem] pb-[1.15rem]"
+		aria-labelledby="next-title"
+	>
+		<div class="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+			<h2 id="next-title" class="text-sm font-bold text-muted">{m.profileNext()}</h2>
 			{#if steps.length > 1}
-				<button type="button" class="other" onclick={() => turn++}>
+				<button
+					type="button"
+					class="-mr-[0.6rem] inline-flex min-h-11 items-center gap-[0.45rem] rounded-full px-[0.6rem] text-sm font-bold text-accent hover:underline hover:underline-offset-[0.2em]"
+					onclick={() => turn++}
+				>
 					<IconOther
 						class="size-4 transition-transform duration-300 motion-reduce:transition-none"
 						style="rotate: {turn * 180}deg"
@@ -112,15 +116,30 @@
 				</button>
 			{/if}
 		</div>
-		<div class="places" aria-live="polite">
+		<div class="grid" aria-live="polite">
 			{#each steps as { id, icon: Icon, image, text, label, href }, i (id)}
-				<div class={['place', i === shown && 'is-shown']}>
+				<div
+					class={[
+						'grid grid-cols-[auto_1fr] items-center gap-x-[0.9rem] gap-y-3 row-start-1 col-start-1',
+						'[&>:last-child]:col-span-full',
+						'sm:grid-cols-[auto_1fr_auto] sm:[&>:last-child]:col-auto',
+						i === shown
+							? 'visible translate-x-0 opacity-100 [transition:opacity_220ms_ease,translate_220ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+							: 'invisible translate-x-3 opacity-0'
+					]}
+				>
 					{#if Icon}
-						<span class="sign"><Icon class="size-5" aria-hidden="true" /></span>
+						<span
+							class="grid size-11 place-items-center rounded-[0.9rem] bg-accent text-accent-ink"
+						>
+							<Icon class="size-5" aria-hidden="true" />
+						</span>
 					{:else}
 						<img src={image} alt="" width="44" height="44" />
 					{/if}
-					<p>{text}</p>
+					<p class="text-[1.0625rem] font-bold leading-[1.45] text-strong [text-wrap:pretty]">
+						{text}
+					</p>
 					{#if href}
 						<a class={PRIMARY} {href}>
 							{label}
@@ -134,94 +153,3 @@
 		</div>
 	</section>
 {/if}
-
-<style>
-	.next {
-		border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-		border-radius: 1.25rem;
-		background: linear-gradient(100deg, var(--accent-soft), transparent 70%), var(--card);
-		padding: 0.6rem 1.25rem 1.15rem;
-	}
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		column-gap: 1rem;
-		min-height: 2.75rem;
-	}
-	h2 {
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.other {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		min-height: 2.75rem;
-		margin-right: -0.6rem;
-		border-radius: 999px;
-		padding-inline: 0.6rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	.other:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-	.places {
-		display: grid;
-	}
-	.place {
-		display: grid;
-		grid-area: 1 / 1;
-		grid-template-columns: auto 1fr;
-		align-items: center;
-		gap: 0.75rem 0.9rem;
-		visibility: hidden;
-		opacity: 0;
-		transform: translateX(0.75rem);
-	}
-	.is-shown {
-		visibility: visible;
-		opacity: 1;
-		transform: none;
-		transition:
-			opacity 220ms ease,
-			transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	.sign {
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 0.9rem;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	p {
-		font-size: 1.0625rem;
-		font-weight: 700;
-		line-height: 1.45;
-		text-wrap: pretty;
-		color: var(--strong);
-	}
-	.place > :global(:last-child) {
-		grid-column: 1 / -1;
-	}
-	@media (width >= 40rem) {
-		.place {
-			grid-template-columns: auto 1fr auto;
-		}
-		.place > :global(:last-child) {
-			grid-column: auto;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.is-shown {
-			transition: none;
-		}
-	}
-</style>
