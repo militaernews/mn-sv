@@ -78,7 +78,7 @@
 		</div>
 		<button
 			type="button"
-			class="-mr-2 grid size-11 flex-none place-items-center rounded-full text-muted transition-[background-color,color,opacity,transform] duration-150 hover:bg-accent-soft hover:text-accent active:scale-[0.94] motion-reduce:transition-none motion-reduce:active:scale-100 md:mt-[-0.55rem] md:opacity-0 md:group-hover/day:opacity-100 md:focus-visible:opacity-100"
+			class="-mr-2 grid size-11 flex-none place-items-center rounded-full text-muted transition-[background-color,color,opacity,scale] duration-150 hover:bg-accent-soft hover:text-accent active:scale-[0.94] motion-reduce:transition-none motion-reduce:active:scale-100 md:mt-[-0.55rem] [@media(min-width:48rem)_and_(hover:hover)]:opacity-0 md:group-hover/day:opacity-100 md:focus-visible:opacity-100"
 			aria-label={m.changelogCopyDay({ date })}
 			title={m.changelogCopyDay({ date })}
 			onclick={oncopy}

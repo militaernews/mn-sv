@@ -96,9 +96,9 @@
 	}
 
 	const MAIN_BUTTON =
-		'flex min-h-[3.4rem] w-full items-center gap-[0.8rem] rounded-2xl border border-accent bg-accent px-[1.1rem] py-[0.55rem] text-left leading-[1.25] font-extrabold text-accent-ink transition-[transform,border-color,filter] duration-150 ease-[ease] hover:brightness-[1.06] active:scale-[0.98] aria-disabled:cursor-progress focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
+		'flex min-h-[3.4rem] w-full items-center gap-[0.8rem] rounded-2xl border border-accent bg-accent px-[1.1rem] py-[0.55rem] text-left leading-[1.25] font-extrabold text-accent-ink transition-[scale,border-color,filter] duration-150 ease-[ease] hover:brightness-[1.06] active:scale-[0.98] aria-disabled:cursor-progress focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
 	const SECOND_BUTTON =
-		'flex min-h-[3.4rem] w-full items-center gap-[0.8rem] rounded-2xl border border-line bg-card px-[1.1rem] py-[0.55rem] text-left leading-[1.25] font-extrabold text-strong transition-[transform,border-color,filter] duration-150 ease-[ease] hover:border-accent active:scale-[0.98] aria-disabled:cursor-progress focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
+		'flex min-h-[3.4rem] w-full items-center gap-[0.8rem] rounded-2xl border border-line bg-card px-[1.1rem] py-[0.55rem] text-left leading-[1.25] font-extrabold text-strong transition-[scale,border-color,filter] duration-150 ease-[ease] hover:border-accent active:scale-[0.98] aria-disabled:cursor-progress focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
 	const SMALL_TEXT = 'block text-[0.78rem] font-semibold tabular-nums';
 </script>
 

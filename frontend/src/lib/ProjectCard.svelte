@@ -36,7 +36,7 @@
 	const telegram = $derived(project.href.startsWith('https://t.me/'));
 
 	const cardBase =
-		'group relative h-full overflow-hidden rounded-2xl border border-line bg-card transition-[border-color,box-shadow,transform] duration-150 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(420px_circle_at_var(--px,50%)_var(--py,50%),color-mix(in_srgb,var(--accent)_14%,transparent),transparent_60%)] before:opacity-0 before:transition-opacity before:duration-200 hover:before:opacity-100 focus-visible:before:opacity-100 [&[data-tilt]]:before:opacity-100 [&:not([data-tilt])]:hover:-translate-y-0.5 [&:not([data-tilt])]:hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] [&:not([data-tilt])]:hover:shadow-[0_12px_36px_#0002] [&:not([data-tilt])]:focus-visible:-translate-y-0.5 [&:not([data-tilt])]:focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] [&:not([data-tilt])]:focus-visible:shadow-[0_12px_36px_#0002] [&[data-tilt]]:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] [&[data-tilt]]:shadow-[0_16px_44px_#0003] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0';
+		'group relative h-full overflow-hidden rounded-2xl border border-line bg-card transition-[border-color,box-shadow,translate] duration-150 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(420px_circle_at_var(--px,50%)_var(--py,50%),color-mix(in_srgb,var(--accent)_14%,transparent),transparent_60%)] before:opacity-0 before:transition-opacity before:duration-[180ms] hover:before:opacity-100 focus-visible:before:opacity-100 [&[data-tilt]]:before:opacity-100 [&:not([data-tilt])]:hover:-translate-y-0.5 [&:not([data-tilt])]:hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] [&:not([data-tilt])]:hover:shadow-[0_12px_36px_#0002] [&:not([data-tilt])]:focus-visible:-translate-y-0.5 [&:not([data-tilt])]:focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] [&:not([data-tilt])]:focus-visible:shadow-[0_12px_36px_#0002] [&[data-tilt]]:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] [&[data-tilt]]:shadow-[0_16px_44px_#0003] motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0';
 	const activeClass =
 		'border-accent! shadow-[0_0_0_3px_var(--ring),0_12px_36px_#0002]! motion-safe:animate-[kb-pop_260ms_cubic-bezier(0.2,1.4,0.3,1)]';
 </script>
@@ -51,17 +51,17 @@
 {#snippet arrow()}
 	{#if telegram}
 		<IconSend
-			class="card-arrow ml-auto size-[1.125rem] shrink-0 text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-accent motion-reduce:transition-none"
+			class="card-arrow ml-auto size-[1.125rem] shrink-0 text-muted transition-[color,translate] duration-150 group-hover:translate-x-0.5 group-hover:text-accent motion-reduce:transition-none"
 			aria-hidden="true"
 		/>
 	{:else if external}
 		<IconArrowUpRight
-			class="card-arrow ml-auto size-[1.125rem] shrink-0 text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-accent motion-reduce:transition-none"
+			class="card-arrow ml-auto size-[1.125rem] shrink-0 text-muted transition-[color,translate] duration-150 group-hover:translate-x-0.5 group-hover:text-accent motion-reduce:transition-none"
 			aria-hidden="true"
 		/>
 	{:else}
 		<IconArrowRight
-			class="card-arrow ml-auto size-[1.125rem] shrink-0 text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-accent motion-reduce:transition-none"
+			class="card-arrow ml-auto size-[1.125rem] shrink-0 text-muted transition-[color,translate] duration-150 group-hover:translate-x-0.5 group-hover:text-accent motion-reduce:transition-none"
 			aria-hidden="true"
 		/>
 	{/if}

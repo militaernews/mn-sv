@@ -100,7 +100,7 @@
 			<li>
 				<button
 					type="button"
-					class="group/paint grid h-full w-full content-start rounded-[1.1rem] border border-line bg-card px-[0.4rem] pt-[0.4rem] pb-[0.7rem] text-left transition-[border-color,transform] duration-150 ease-[ease] hover:-translate-y-0.5 hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+					class="group/paint grid h-full w-full content-start rounded-[1.1rem] border border-line bg-card px-[0.4rem] pt-[0.4rem] pb-[0.7rem] text-left transition-[border-color,translate,scale] duration-150 ease-[ease] hover:-translate-y-0.5 hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
 					onclick={() => copy(tone)}
 				>
 					<span

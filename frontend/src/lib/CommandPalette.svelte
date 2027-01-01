@@ -511,7 +511,7 @@
 				/>
 				{#if searching}
 					<span
-						class="size-4 shrink-0 rounded-full border-2 border-line border-t-accent motion-safe:animate-spin motion-safe:[animation-duration:700ms]"
+						class="size-4 shrink-0 rounded-full border-2 border-t-accent border-r-line border-b-line border-l-line motion-safe:animate-spin motion-safe:[animation-duration:700ms]"
 						aria-hidden="true"
 					></span>
 				{/if}

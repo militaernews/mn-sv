@@ -193,7 +193,8 @@
 		class={[
 			'flex min-h-11 items-center gap-[0.6rem] rounded-[0.6rem] px-3 py-[0.4rem] text-[0.95rem]',
 			selected ? 'font-bold text-strong' : 'text-ink',
-			index === active && 'bg-accent-soft outline-1 outline-accent [outline-offset:-1px]',
+			index === active &&
+				'bg-accent-soft outline-1 outline-solid outline-accent [outline-offset:-1px]',
 			option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
 		]}
 		onpointerdown={(event) => event.preventDefault()}
@@ -228,7 +229,7 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class={[
-			'flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-[0.75rem] border bg-card py-1 pr-1.5 pl-3 text-ink transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none',
+			'flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-[var(--radius-field,0.75rem)] border bg-card py-1 pr-1.5 pl-3 text-ink transition-[border-color,box-shadow] duration-150 ease-[ease] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)] motion-reduce:transition-none',
 			invalid ? 'border-error' : 'border-line',
 			disabled ? 'cursor-not-allowed opacity-60' : 'cursor-text'
 		]}

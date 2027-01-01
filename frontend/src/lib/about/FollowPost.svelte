@@ -179,7 +179,7 @@
 				{const isReached = $derived(reached(entry.username))}
 				<label
 					class={[
-						'inline-flex min-h-11 cursor-pointer items-center rounded-full border bg-card px-[0.95rem] text-sm font-bold text-strong [transition:border-color_200ms_ease,background-color_150ms_ease,box-shadow_150ms_ease,opacity_180ms_ease,transform_180ms_ease] hover:border-accent active:scale-[0.96] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-accent motion-reduce:transition-none',
+						'inline-flex min-h-11 cursor-pointer items-center rounded-full border bg-card px-[0.95rem] text-sm font-bold text-strong [transition:border-color_200ms_ease,background-color_150ms_ease,box-shadow_150ms_ease,opacity_180ms_ease,translate_180ms_ease,scale_180ms_ease] hover:border-accent active:scale-[0.96] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-accent motion-reduce:transition-none',
 						isPicked || isReached ? 'border-accent' : 'border-line',
 						isPicked && 'bg-accent-soft shadow-[0_0_0_1px_var(--accent)]',
 						'motion-safe:starting:translate-y-[5px] motion-safe:starting:opacity-0'
@@ -225,19 +225,19 @@
 						<li class="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-[0.8rem] pb-[1.1rem]">
 							<span
 								class={[
-									'grid size-10 place-items-center rounded-full border bg-card [transition:border-color_200ms_ease,color_200ms_ease,transform_240ms_cubic-bezier(0.3,1.6,0.6,1)] motion-reduce:transition-none',
+									'grid size-10 place-items-center rounded-full border bg-card [transition:border-color_200ms_ease,color_200ms_ease,scale_240ms_cubic-bezier(0.3,1.6,0.6,1)] motion-reduce:transition-none',
 									passed > index
 										? 'border-accent text-accent'
 										: 'border-line text-muted motion-safe:scale-[0.88]'
 								]}><about.icon class="size-5" aria-hidden="true" /></span
 							>
 							<span
-								class="absolute top-[2.6rem] bottom-[0.1rem] left-[calc(1.25rem-4px)] w-2 overflow-hidden before:absolute before:inset-x-[3px] before:inset-y-0 before:rounded-full before:bg-line before:content-['']"
+								class="absolute top-[2.6rem] bottom-[0.1rem] left-[calc(1.25rem_-_4px)] w-2 overflow-hidden before:absolute before:inset-x-[3px] before:inset-y-0 before:rounded-full before:bg-line before:content-['']"
 								aria-hidden="true"
 							>
 								<i
 									class={[
-										"absolute inset-0 before:absolute before:inset-x-[3px] before:inset-y-0 before:rounded-full before:bg-accent before:content-[''] after:absolute after:bottom-0 after:left-0 after:size-2 after:rounded-full after:bg-accent after:content-[''] motion-safe:[transition:transform_440ms_cubic-bezier(0.45,0,0.4,1)] motion-reduce:transition-none",
+										"absolute inset-0 before:absolute before:inset-x-[3px] before:inset-y-0 before:rounded-full before:bg-accent before:content-[''] after:absolute after:bottom-0 after:left-0 after:size-2 after:rounded-full after:bg-accent after:content-[''] motion-safe:[transition:translate_440ms_cubic-bezier(0.45,0,0.4,1)] motion-reduce:transition-none",
 										passed > index ? 'translate-y-0' : '-translate-y-[101%]'
 									]}
 								></i>
@@ -260,7 +260,7 @@
 										<IconArrowRight class="size-3.5" aria-hidden="true" />
 										<b
 											class={[
-												'font-extrabold text-strong [transition:opacity_220ms_ease_160ms,transform_220ms_ease_160ms] motion-reduce:transition-none',
+												'font-extrabold text-strong [transition:opacity_220ms_ease_160ms,translate_220ms_ease_160ms] motion-reduce:transition-none',
 												passed > index
 													? 'translate-x-0 opacity-100'
 													: '-translate-x-[6px] opacity-0'
@@ -309,7 +309,7 @@
 								{note}
 							</p>{/if}
 						<a
-							class="col-span-full inline-flex min-h-11 items-center justify-center gap-[0.4rem] rounded-full bg-accent px-4 py-2 text-center text-sm font-bold leading-[1.25] text-accent-ink transition-[filter,transform] duration-150 hover:brightness-[1.08] active:scale-[0.98]"
+							class="col-span-full inline-flex min-h-11 items-center justify-center gap-[0.4rem] rounded-full bg-accent px-4 py-2 text-center text-sm font-bold leading-[1.25] text-accent-ink transition-[filter,scale] duration-150 hover:brightness-[1.08] active:scale-[0.98]"
 							href={place.href}
 							target="_blank"
 							rel="noopener noreferrer"

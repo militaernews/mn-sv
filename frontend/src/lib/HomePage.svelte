@@ -70,8 +70,8 @@
 		<!-- 1. What MilitärNews is, and the way to the right tool. -->
 		<header
 			class={[
-				'relative grid items-center gap-x-12 gap-y-8 min-[960px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] min-[960px]:py-12',
-				inTg ? 'pt-5 pb-8' : 'pt-9 pb-10'
+				'relative grid items-center gap-x-12 gap-y-8 min-[960px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]',
+				inTg ? 'pt-5 pb-8' : 'pt-9 pb-10 min-[960px]:py-12'
 			]}
 		>
 			<div
@@ -165,7 +165,7 @@
 				<li {@attach revealing({ y: 20, delay: rest.length * 50 })}>
 					<a
 						href="/tools"
-						class="group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_6%,var(--card))] px-4 py-3 transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-solid hover:border-accent focus-visible:-translate-y-0.5 focus-visible:border-solid focus-visible:border-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
+						class="group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_6%,var(--card))] px-4 py-3 transition-[border-color,translate] duration-150 hover:-translate-y-0.5 hover:border-solid hover:border-accent focus-visible:-translate-y-0.5 focus-visible:border-solid focus-visible:border-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
 					>
 						<IconLayoutGrid class="size-5 shrink-0 text-accent" aria-hidden="true" />
 						<span class="min-w-0 flex-1">
@@ -227,7 +227,7 @@
 				<a
 					href="/changelog"
 					class={[
-						'group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0',
+						'group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0',
 						whatsNew.fresh ? 'border-accent' : 'border-line'
 					]}
 				>
@@ -265,7 +265,7 @@
 			<li {@attach revealing({ y: 20, delay: 70 })}>
 				<a
 					href="/research"
-					class="group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border border-line bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
+					class="group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border border-line bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
 				>
 					<IconFlask class="size-6 text-accent" aria-hidden="true" />
 					<strong class="text-[1.05rem] font-extrabold tracking-[-0.01em] text-strong"
@@ -285,7 +285,7 @@
 			<li {@attach revealing({ y: 20, delay: 140 })}>
 				<a
 					href="/docs"
-					class="group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border border-line bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
+					class="group flex h-full flex-col items-start gap-[0.55rem] rounded-[1.25rem] border border-line bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_9%,var(--card)),var(--card)_55%)] p-5 transition-[border-color,translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] hover:shadow-[0_12px_36px_#0002] focus-visible:-translate-y-0.5 focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-visible:shadow-[0_12px_36px_#0002] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
 				>
 					<IconBook class="size-6 text-accent" aria-hidden="true" />
 					<strong class="text-[1.05rem] font-extrabold tracking-[-0.01em] text-strong"

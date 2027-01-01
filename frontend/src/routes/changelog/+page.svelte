@@ -273,7 +273,7 @@
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	const QUIET_BASE =
-		'inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border px-[0.85rem] text-sm font-bold transition-[background-color,border-color,color,transform] duration-150 hover:bg-accent-soft hover:text-accent active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100';
+		'inline-flex min-h-11 items-center gap-[0.45rem] rounded-full border px-[0.85rem] text-sm font-bold transition-[background-color,border-color,color,scale] duration-150 hover:bg-accent-soft hover:text-accent active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100';
 	const QUIET_MAIN = 'border-accent text-accent';
 	const QUIET_IDLE = 'border-transparent text-muted';
 </script>

@@ -157,7 +157,7 @@
 				<li class="snap-start">
 					<button
 						type="button"
-						class="group/tile grid h-full w-full content-start rounded-2xl border border-line bg-card p-[0.35rem] text-left transition-[border-color,transform] duration-150 ease-[ease] hover:-translate-y-0.5 hover:border-accent active:scale-[0.97] aria-pressed:border-accent aria-pressed:shadow-[0_0_0_2px_var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+						class="group/tile grid h-full w-full content-start rounded-2xl border border-line bg-card p-[0.35rem] text-left transition-[border-color,translate,scale] duration-150 ease-[ease] hover:-translate-y-0.5 hover:border-accent active:scale-[0.97] aria-pressed:border-accent aria-pressed:shadow-[0_0_0_2px_var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
 						data-asset={asset.id}
 						aria-pressed={asset.id === studio.asset.id}
 						onclick={() => studio.pick(asset)}
@@ -232,7 +232,7 @@
 			</div>
 			<button
 				type="button"
-				class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold tabular-nums text-strong transition-[border-color,transform] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+				class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-[1.05rem] text-sm font-bold tabular-nums text-strong transition-[border-color,scale] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
 				aria-disabled={done !== null}
 				onclick={download}
 			>

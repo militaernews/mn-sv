@@ -108,7 +108,7 @@
 				<div class="mt-[0.4rem] flex flex-wrap gap-2">
 					<button
 						type="button"
-						class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line pr-[0.9rem] pl-[0.4rem] font-mono text-[0.85rem] transition-[border-color,transform] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+						class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line pr-[0.9rem] pl-[0.4rem] font-mono text-[0.85rem] transition-[border-color,scale] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
 						onclick={() => (text = closer)}
 					>
 						<i
@@ -127,7 +127,7 @@
 					{#each others as hex (hex)}
 						<button
 							type="button"
-							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line pr-[0.9rem] pl-[0.4rem] font-mono text-[0.85rem] transition-[border-color,transform] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+							class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line pr-[0.9rem] pl-[0.4rem] font-mono text-[0.85rem] transition-[border-color,scale] duration-150 ease-[ease] hover:border-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
 							onclick={() => (text = hex)}
 						>
 							<i

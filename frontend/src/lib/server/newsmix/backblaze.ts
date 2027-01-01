@@ -1,11 +1,4 @@
 // src/lib/server/backblaze.ts
-import {
-	S3Client,
-	PutObjectCommand,
-	GetObjectCommand,
-	DeleteObjectCommand
-} from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
 const env = process.env;
 
@@ -17,17 +10,15 @@ const S3_ENDPOINT = env.S3_ENDPOINT ?? '';
 import { deleteFile, listFiles } from './newsmixApi';
 import { logError } from '#lib/server/core/errorLog.js';
 
-let _s3Client: S3Client | null = null;
-function s3Client(): S3Client {
+let _s3Client: Bun.S3Client | null = null;
+function s3Client(): Bun.S3Client {
 	if (!_s3Client) {
-		_s3Client = new S3Client({
+		_s3Client = new Bun.S3Client({
 			endpoint: S3_ENDPOINT,
 			region: S3_REGION || 'us-east-1',
-			credentials: {
-				accessKeyId: S3_ACCESS_KEY,
-				secretAccessKey: S3_SECRET_KEY
-			},
-			forcePathStyle: true
+			accessKeyId: S3_ACCESS_KEY,
+			secretAccessKey: S3_SECRET_KEY,
+			bucket: S3_BUCKET
 		});
 	}
 	return _s3Client;
@@ -116,20 +107,7 @@ export async function uploadFile(
 		const extension = fileName.split('.').pop() || '';
 		const uniqueKey = `${randomUUID()}.${extension}`;
 
-		const command = new PutObjectCommand({
-			Bucket: S3_BUCKET,
-			Key: uniqueKey,
-			Body: processedBuffer,
-			ContentType: finalContentType,
-			CacheControl: 'public, max-age=31536000, immutable',
-			Metadata: {
-				originalName: fileName,
-				uploadedAt: new Date().toISOString(),
-				...(dimensions && { resized: `${dimensions.width}x${dimensions.height}` })
-			}
-		});
-
-		await s3Client().send(command);
+		await s3Client().write(uniqueKey, processedBuffer, { type: finalContentType });
 
 		return {
 			success: true,
@@ -203,14 +181,11 @@ export async function uploadImageWithPreset(
 }
 
 export async function getPresignedUploadUrl(key: string, contentType: string): Promise<string> {
-	const command = new PutObjectCommand({
-		Bucket: S3_BUCKET,
-		Key: key,
-		ContentType: contentType,
-		CacheControl: 'public, max-age=31536000, immutable'
+	return s3Client().file(key, { type: contentType }).presign({
+		method: 'PUT',
+		expiresIn: 3600,
+		type: contentType
 	});
-
-	return await getSignedUrl(s3Client(), command, { expiresIn: 3600 });
 }
 
 /**
@@ -223,13 +198,7 @@ export async function getSignedDownloadUrl(
 	key: string,
 	expiresIn: number = 604800 // 7 days
 ): Promise<string> {
-	const command = new GetObjectCommand({
-		Bucket: S3_BUCKET,
-		Key: key,
-		ResponseCacheControl: `public, max-age=${expiresIn}, immutable`
-	});
-
-	return await getSignedUrl(s3Client(), command, { expiresIn });
+	return s3Client().file(key).presign({ expiresIn });
 }
 
 /**
@@ -238,13 +207,7 @@ export async function getSignedDownloadUrl(
  * @returns Signed URL with 1 hour expiration
  */
 export async function getSignedDownloadUrlShort(key: string): Promise<string> {
-	const command = new GetObjectCommand({
-		Bucket: S3_BUCKET,
-		Key: key,
-		ResponseCacheControl: 'public, max-age=3600'
-	});
-
-	return await getSignedUrl(s3Client(), command, { expiresIn: 3600 });
+	return s3Client().file(key).presign({ expiresIn: 3600 });
 }
 
 export async function deleteFileFromStorage(fileId: string) {
@@ -254,11 +217,7 @@ export async function deleteFileFromStorage(fileId: string) {
 		if (!file) return;
 
 		// Delete from B2
-		const deleteCommand = new DeleteObjectCommand({
-			Bucket: S3_BUCKET,
-			Key: file.key
-		});
-		await s3Client().send(deleteCommand);
+		await s3Client().delete(file.key);
 
 		// Delete from database
 		await deleteFile(fileId);

@@ -91,7 +91,7 @@
 </script>
 
 <div
-	class="sticky top-[calc(var(--site-header)+0.5rem)] z-20 grid gap-x-4 gap-y-[0.15rem] rounded-[1.1rem] border border-line bg-glass px-3 pt-2 pb-[0.55rem] backdrop-blur-[14px] sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-center sm:pt-2 sm:pr-2 sm:pb-[0.4rem] sm:pl-4"
+	class="sticky top-[calc(var(--site-header)_+_0.5rem)] z-20 grid gap-x-4 gap-y-[0.15rem] rounded-[1.1rem] border border-line bg-glass px-3 pt-2 pb-[0.55rem] backdrop-blur-[14px] sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-center sm:pt-2 sm:pr-2 sm:pb-[0.4rem] sm:pl-4"
 	bind:this={element}
 >
 	<p
@@ -166,7 +166,7 @@
 	<div class="hidden sm:flex">
 		<button
 			type="button"
-			class="grid size-11 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-150 enabled:hover:bg-accent-soft enabled:hover:text-accent enabled:active:scale-[0.94] disabled:opacity-35 motion-reduce:transition-none motion-reduce:active:scale-100"
+			class="grid size-11 place-items-center rounded-full text-muted transition-[background-color,color,scale] duration-150 enabled:hover:bg-accent-soft enabled:hover:text-accent enabled:active:scale-[0.94] disabled:opacity-35 motion-reduce:transition-none motion-reduce:active:scale-100"
 			aria-label={m.changelogOlder()}
 			title={m.changelogOlder()}
 			disabled={older === index}
@@ -176,7 +176,7 @@
 		</button>
 		<button
 			type="button"
-			class="grid size-11 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-150 enabled:hover:bg-accent-soft enabled:hover:text-accent enabled:active:scale-[0.94] disabled:opacity-35 motion-reduce:transition-none motion-reduce:active:scale-100"
+			class="grid size-11 place-items-center rounded-full text-muted transition-[background-color,color,scale] duration-150 enabled:hover:bg-accent-soft enabled:hover:text-accent enabled:active:scale-[0.94] disabled:opacity-35 motion-reduce:transition-none motion-reduce:active:scale-100"
 			aria-label={m.changelogNewer()}
 			title={m.changelogNewer()}
 			disabled={newer === index}

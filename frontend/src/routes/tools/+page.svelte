@@ -270,7 +270,7 @@
 	<button
 		type="button"
 		class={[
-			"absolute right-[0.7rem] z-10 grid size-9 place-items-center rounded-full border transition-[border-color,color,transform] duration-150 after:absolute after:-inset-[0.3rem] after:content-[''] hover:scale-[1.08] motion-reduce:transition-none",
+			"absolute right-[0.7rem] z-10 grid size-9 place-items-center rounded-full border transition-[border-color,color,scale] duration-150 after:absolute after:-inset-[0.3rem] after:content-[''] hover:scale-[1.08] motion-reduce:transition-none",
 			view === 'list' ? 'top-1/2 [translate:0_-50%]' : 'top-[0.7rem]',
 			saved
 				? 'border-[color-mix(in_srgb,var(--star)_45%,var(--line))] bg-star-soft text-star'
@@ -310,7 +310,7 @@
 				/>
 				<button
 					type="button"
-					class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
+					class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,scale] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
 					onclick={surprise}
 					disabled={spinning}
 				>
@@ -321,7 +321,7 @@
 					{m.toolsRandom()}
 				</button>
 				<label
-					class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
+					class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,scale] duration-150 hover:border-accent focus-within:border-accent max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
 				>
 					<span class="text-muted max-[40rem]:hidden">{m.toolsSort()}</span>
 					<select
@@ -387,9 +387,10 @@
 		></div>
 		<div
 			class={[
-				'sticky top-[var(--site-header)] z-30 mx-[calc(-1_*_var(--page-gutter))] mb-4 flex items-center gap-3 border-b border-transparent px-[var(--page-gutter)] py-[0.6rem] transition-[border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none',
-				stuck &&
-					'border-b-line bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] shadow-[0_10px_24px_-12px_color-mix(in_srgb,var(--bg)_70%,transparent)] backdrop-blur-[14px]'
+				'sticky top-[var(--site-header)] z-30 mx-[calc(-1_*_var(--page-gutter))] mb-4 flex items-center gap-3 border-b px-[var(--page-gutter)] py-[0.6rem] transition-[border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none',
+				stuck
+					? 'border-b-line bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] shadow-[0_10px_24px_-12px_color-mix(in_srgb,var(--bg)_70%,transparent)] backdrop-blur-[14px]'
+					: 'border-transparent'
 			]}
 		>
 			<div class="min-w-0 flex-1">
@@ -476,7 +477,7 @@
 					{#if typed}
 						<button
 							type="button"
-							class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
+							class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,scale] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
 							onclick={() =>
 								window.dispatchEvent(new CustomEvent('open-command-palette', { detail: q.trim() }))}
 						>
@@ -486,7 +487,7 @@
 					{/if}
 					<button
 						type="button"
-						class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,transform] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
+						class="inline-flex min-h-[2.875rem] items-center gap-2 rounded-[0.9rem] border border-line bg-card px-[0.9rem] text-sm font-semibold text-strong transition-[border-color,color,scale] duration-150 hover:border-accent focus-within:border-accent active:scale-[0.97] max-[40rem]:flex-auto max-[40rem]:justify-center max-[40rem]:px-[0.7rem] motion-reduce:transition-none"
 						onclick={() => {
 							q = '';
 							filter = 'all';

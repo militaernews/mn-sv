@@ -688,7 +688,7 @@
 				<nav class="mt-12 grid gap-3 sm:grid-cols-2" aria-label={m.researchMorePapers()}>
 					{#if previous}
 						<a
-							class="group flex flex-col gap-[0.3rem] rounded-[1.25rem] border border-line bg-card px-[1.2rem] py-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+							class="group flex flex-col gap-[0.3rem] rounded-[1.25rem] border border-line bg-card px-[1.2rem] py-4 transition-[border-color,translate] duration-[180ms] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
 							href="/research/{previous.slug}"
 						>
 							<span
@@ -705,7 +705,7 @@
 					{/if}
 					{#if next}
 						<a
-							class="group flex flex-col gap-[0.3rem] rounded-[1.25rem] border border-line bg-card px-[1.2rem] py-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:col-start-2 sm:items-end sm:text-right"
+							class="group flex flex-col gap-[0.3rem] rounded-[1.25rem] border border-line bg-card px-[1.2rem] py-4 transition-[border-color,translate] duration-[180ms] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:col-start-2 sm:items-end sm:text-right"
 							href="/research/{next.slug}"
 						>
 							<span

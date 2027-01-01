@@ -213,7 +213,7 @@
 		id="doc-{doc.slug}"
 		href={doc.href}
 		class={[
-			'group relative flex h-full flex-col justify-between gap-[0.9rem] overflow-hidden rounded-[1.25rem] border border-line bg-card px-5 pt-[1.15rem] pb-4 transition-[border-color,box-shadow,transform] duration-200 hover:border-accent focus-visible:border-accent active:scale-[0.99] motion-reduce:transition-none',
+			'group relative flex h-full flex-col justify-between gap-[0.9rem] overflow-hidden rounded-[1.25rem] border border-line bg-card px-5 pt-[1.15rem] pb-4 transition-[border-color,box-shadow,translate,scale] duration-[180ms] hover:border-accent focus-visible:border-accent active:scale-[0.99] motion-reduce:transition-none',
 			targets[picked]?.id === `doc-${doc.slug}` && 'border-accent! shadow-[0_0_0_3px_var(--ring)]'
 		]}
 		onclick={keepSearch}
@@ -237,7 +237,7 @@
 				<span class="text-accent">{m.docsPercentRead({ percent: reading.far })}</span>
 			{/if}
 			<IconArrowRight
-				class="ml-auto size-4 transition-[transform,color] duration-200 group-hover:translate-x-[3px] group-hover:text-accent group-focus-visible:translate-x-[3px] group-focus-visible:text-accent motion-reduce:transition-none"
+				class="ml-auto size-4 transition-[translate,color] duration-[180ms] group-hover:translate-x-[3px] group-hover:text-accent group-focus-visible:translate-x-[3px] group-focus-visible:text-accent motion-reduce:transition-none"
 				aria-hidden="true"
 			/>
 		</span>

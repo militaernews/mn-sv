@@ -707,7 +707,7 @@
 			<button
 				bind:this={closeButton}
 				type="button"
-				class="absolute -top-[0.85rem] -right-[0.85rem] grid size-[2.6rem] place-items-center rounded-full border border-line bg-card text-strong shadow-[0_6px_20px_rgb(0_0_0_/_25%)] transition-[transform,border-color,color] duration-[160ms] hover:rotate-90 hover:scale-[1.06] hover:border-accent hover:text-accent motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:scale-100"
+				class="absolute -top-[0.85rem] -right-[0.85rem] grid size-[2.6rem] place-items-center rounded-full border border-line bg-card text-strong shadow-[0_6px_20px_rgb(0_0_0_/_25%)] transition-[rotate,scale,border-color,color] duration-[160ms] hover:rotate-90 hover:scale-[1.06] hover:border-accent hover:text-accent motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:scale-100"
 				aria-label={m.docsCloseImage()}
 				onclick={() => (zoomed = null)}
 			>

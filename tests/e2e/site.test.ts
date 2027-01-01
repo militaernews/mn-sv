@@ -313,7 +313,7 @@ describe('site routes', () => {
 		expect(html).toContain('Daily greetings from the propaganda machine');
 		expect(html).toContain('#1 German geopolitics channel');
 		expect(html).toContain('ERR24');
-		expect(html).toContain('about-ribbon');
+		expect(html).toContain('about-flow');
 		expect(html).toContain('@MilitaerNews');
 		expect(html).toContain('2.09%');
 		expect(html).toContain('/newsmix/channel/@militaernews');
@@ -497,7 +497,7 @@ describe('site routes', () => {
 		const login = await (await request('/login')).text();
 		expect(login).toContain('login-emblem');
 		const about = await (await request('/about')).text();
-		expect(about).toContain('reach-panel');
+		expect(about).toContain('id="about-reach"');
 	});
 
 	test('docs pages render with navigation and old slugs redirect', async () => {

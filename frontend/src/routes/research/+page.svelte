@@ -212,7 +212,7 @@
 							{const done = $derived(paperProgress.of(paper.slug).length)}
 							<li>
 								<a
-									class="group block rounded-[1.25rem] border border-line bg-card px-5 py-[1.1rem] transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+									class="group block rounded-[1.25rem] border border-line bg-card px-5 py-[1.1rem] transition-[border-color,translate,scale] duration-[180ms] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line))] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
 									href="/research/{paper.slug}"
 								>
 									<strong

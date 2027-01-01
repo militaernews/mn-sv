@@ -59,8 +59,8 @@
 				x={x(i)}
 				y={HEIGHT - 6}
 				class={[
-					'fill-muted text-[12px] tabular-nums [text-anchor:middle]',
-					i === at && 'fill-strong font-extrabold'
+					'text-[12px] tabular-nums [text-anchor:middle]',
+					i === at ? 'fill-strong font-extrabold' : 'fill-muted'
 				]}>{label}</text
 			>
 		{/each}

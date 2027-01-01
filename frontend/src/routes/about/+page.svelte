@@ -71,7 +71,7 @@
 	$effect(() => (chosen ? keepInUrl({ channel: [chosen, ''] }, 'about-network') : undefined));
 
 	const HERO_BUTTON =
-		'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[rgb(46_197_255/0.35)] px-5 text-sm font-bold text-[#e6f6ff] transition-[background-color,filter,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-[#8fe3ff] motion-reduce:transition-none motion-reduce:active:scale-100';
+		'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[rgb(46_197_255/0.35)] px-5 text-sm font-bold text-[#e6f6ff] transition-[background-color,filter,scale] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-[#8fe3ff] motion-reduce:transition-none motion-reduce:active:scale-100';
 </script>
 
 {#key localeState.value}
@@ -83,7 +83,7 @@
 			class="relative overflow-hidden motion-safe:animate-[about-rise_.55s_ease-out_both] motion-reduce:animate-none rounded-3xl border border-line bg-[#06142a] text-[#e6f6ff] shadow-xl"
 		>
 			<div
-				class="about-ribbon h-1.5 w-full bg-[linear-gradient(90deg,var(--accent),var(--strong),var(--accent),var(--ink),var(--accent))] bg-[length:300%_100%] motion-safe:animate-[about-flow_14s_ease-in-out_infinite] motion-reduce:animate-none"
+				class="h-1.5 w-full bg-[linear-gradient(90deg,var(--accent),var(--strong),var(--accent),var(--ink),var(--accent))] bg-[length:300%_100%] motion-safe:animate-[about-flow_14s_ease-in-out_infinite] motion-reduce:animate-none"
 				aria-hidden="true"
 			></div>
 			<svg
@@ -113,7 +113,7 @@
 					</div>
 				</div>
 				<h1
-					class="mt-7 font-display text-[clamp(1.75rem,1.1rem+3.4vw,3rem)] font-extrabold leading-[1.2] tracking-[-0.02em] text-balance"
+					class="mt-7 font-display text-[clamp(1.75rem,1.1rem_+_3.4vw,3rem)] font-extrabold leading-[1.2] tracking-[-0.02em] text-balance"
 				>
 					{story.headline}
 				</h1>
@@ -242,7 +242,7 @@
 		</section>
 
 		<section
-			class="reach-panel mt-5 scroll-mt-20 rounded-2xl border border-line bg-card px-[1.1rem] py-5 transition-[border-color,box-shadow] duration-200 hover:border-[color-mix(in_srgb,var(--accent)_20%,var(--line))] hover:shadow-[0_4px_20px_color-mix(in_srgb,var(--bg)_30%,transparent)] motion-reduce:transition-none sm:p-8"
+			class="mt-5 scroll-mt-20 rounded-2xl border border-line bg-card px-[1.1rem] py-5 transition-[border-color,box-shadow] duration-200 hover:border-[color-mix(in_srgb,var(--accent)_20%,var(--line))] hover:shadow-[0_4px_20px_color-mix(in_srgb,var(--bg)_30%,transparent)] motion-reduce:transition-none sm:p-8"
 			id="about-reach"
 			{@attach revealing({ y: 20 })}
 		>
@@ -258,7 +258,7 @@
 				use:pauseOffscreen
 			>
 				<div
-					class="about-ribbon h-1 w-full bg-[linear-gradient(90deg,var(--accent),var(--strong),var(--accent),var(--ink),var(--accent))] bg-[length:300%_100%] motion-safe:animate-[about-flow_14s_ease-in-out_infinite] motion-reduce:animate-none"
+					class="h-1 w-full bg-[linear-gradient(90deg,var(--accent),var(--strong),var(--accent),var(--ink),var(--accent))] bg-[length:300%_100%] motion-safe:animate-[about-flow_14s_ease-in-out_infinite] motion-reduce:animate-none"
 					aria-hidden="true"
 				></div>
 				<div class="px-[1.25rem] pt-[1.1rem] pb-[1.25rem] sm:px-7 sm:pt-6 sm:pb-7">
@@ -453,7 +453,7 @@
 			<div class="mt-4 grid gap-3 sm:grid-cols-2">
 				<a
 					href="/docs/mcp"
-					class="group relative flex min-w-0 flex-col gap-[0.4rem] overflow-hidden rounded-[1.1rem] border border-line bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_55%),var(--bg-2)] p-[1.1rem] transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--bg)_40%,transparent)] motion-reduce:transition-none after:pointer-events-none after:absolute after:-right-10 after:-bottom-16 after:size-36 after:rounded-full after:border after:border-dashed after:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] after:transition-transform after:duration-[400ms] hover:after:rotate-45 hover:after:scale-[1.15] motion-reduce:after:transition-none"
+					class="group relative flex min-w-0 flex-col gap-[0.4rem] overflow-hidden rounded-[1.1rem] border border-line bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_55%),var(--bg-2)] p-[1.1rem] transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--bg)_40%,transparent)] motion-reduce:transition-none after:pointer-events-none after:absolute after:-right-10 after:-bottom-16 after:size-36 after:rounded-full after:border after:border-dashed after:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] after:transition-transform after:duration-[400ms] hover:after:rotate-45 hover:after:scale-[1.15] motion-reduce:after:transition-none"
 				>
 					<span class="flex items-center justify-between gap-2">
 						<span
@@ -473,7 +473,7 @@
 				</a>
 				<a
 					href="/research"
-					class="group relative flex min-w-0 flex-col gap-[0.4rem] overflow-hidden rounded-[1.1rem] border border-line bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_55%),var(--bg-2)] p-[1.1rem] transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--bg)_40%,transparent)] motion-reduce:transition-none after:pointer-events-none after:absolute after:-right-10 after:-bottom-16 after:size-36 after:rounded-full after:border after:border-dashed after:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] after:transition-transform after:duration-[400ms] hover:after:rotate-45 hover:after:scale-[1.15] motion-reduce:after:transition-none"
+					class="group relative flex min-w-0 flex-col gap-[0.4rem] overflow-hidden rounded-[1.1rem] border border-line bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_55%),var(--bg-2)] p-[1.1rem] transition-[border-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--bg)_40%,transparent)] motion-reduce:transition-none after:pointer-events-none after:absolute after:-right-10 after:-bottom-16 after:size-36 after:rounded-full after:border after:border-dashed after:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] after:transition-transform after:duration-[400ms] hover:after:rotate-45 hover:after:scale-[1.15] motion-reduce:after:transition-none"
 				>
 					<span class="flex items-center justify-between gap-2">
 						<span

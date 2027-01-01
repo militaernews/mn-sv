@@ -51,7 +51,7 @@
 	}
 
 	const actionButton =
-		'btn h-auto min-h-8 rounded-full border border-line bg-card px-[0.65rem] py-[0.2rem] text-[0.75rem] font-bold text-muted shadow-none transition-colors duration-150 hover:border-accent hover:bg-card hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none';
+		'btn h-auto min-h-8 rounded-full border border-line bg-card px-[0.65rem] py-[0.2rem] text-[0.75rem] font-bold text-muted shadow-none transition-colors duration-150 ease-[ease] hover:border-accent hover:bg-card hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none';
 	const mono = '[font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace]';
 	const masked = $derived(status !== 'shown' || !token);
 </script>
@@ -93,14 +93,20 @@
 	{#if status === 'signin'}
 		<p class="border-t border-line px-[0.9rem] py-2 text-[0.75rem] leading-[1.6] text-muted">
 			{m.mcpTokenSignIn()}
-			<a href="/login" class="link no-underline hover:underline font-bold text-accent"
+			<a
+				href="/login"
+				class="link no-underline hover:underline font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
 				>{m.navLogin()}</a
 			>
 		</p>
 	{:else if status === 'upgrade'}
 		<p class="border-t border-line px-[0.9rem] py-2 text-[0.75rem] leading-[1.6] text-muted">
 			{m.mcpTokenUpgrade()}
-			<a href="/pricing" class="link no-underline hover:underline font-bold text-accent">Max</a>
+			<a
+				href="/pricing"
+				class="link no-underline hover:underline font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
+				>Max</a
+			>
 		</p>
 	{:else if status === 'error'}
 		<p class="border-t border-line px-[0.9rem] py-2 text-[0.75rem] leading-[1.6] text-muted">
