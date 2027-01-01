@@ -18,7 +18,14 @@ const templateScriptHashes = [
 export default defineConfig({
 	// One fixed dev port for this project so it never collides with the other
 	// checkouts on this machine (tests and `--port` still override it).
-	server: { port: 5188 },
+	server: {
+		port: 5188,
+		watch: {
+			ignored: (path) =>
+				/[\\/](node_modules|\.git|build|dist|\.vercel)[\\/]/.test(path) ||
+				(path.includes('.svelte-kit') && !path.includes('paraglide'))
+		}
+	},
 	preview: { port: 5188 },
 	// MapLibre resolves its worker next to its own module; pre-bundling breaks that URL.
 	optimizeDeps: { exclude: ['maplibre-gl'] },
