@@ -66,10 +66,11 @@ switch cleanly. Never hardcode a single theme's colour in a component.
   stay the same everywhere. Use the tokens in `app.css` (`--page-max`, `--page-wide`,
   `--page-reading`, `--page-gutter`, `--page-top`, `--page-bottom`, `--site-header`,
   `--rail-width`, `--sticky-gap`, `--sticky-top`) instead of new per-page values.
-- Empty and no-result states use `EmptyState`; shared controls use `.mn-button`, `.mn-pill`,
-  `.mn-card`, `.mn-panel`, `.mn-tag`, `.mn-mark`, `.mn-skeleton`, `.mn-sticky-aside`,
-  `.mn-section-head` and `.mn-back`. Status and warning banners use `Notice.svelte`, and dialogs
-  use `Dialog.svelte`.
+- Empty and no-result states use `EmptyState`; shared controls use `.mn-button` (`is-main`,
+  `is-lg`, `is-small`, `is-telegram`), `.mn-pill`, `.mn-card`, `.mn-panel`, `.mn-tag`,
+  `.mn-mark`, `.mn-skeleton`, `.mn-sticky-aside`, `.mn-section-head` and `.mn-back`. Status and
+  warning banners use `Notice.svelte`, dialogs use `Dialog.svelte`, and recent search/tool chips
+  use `RecentChips.svelte`.
 - Desktop: sidebar or step rail + main panel; no full-width walls of controls.
 - Mobile: single column, fixed bottom navigation where there are 3–5 main views.
 - Every data view has explicit empty, loading and error states.

@@ -55,6 +55,11 @@ export const CHANGELOG: Release[] = [
 		changes: [
 			{
 				scope: 'general',
+				kind: 'added',
+				text: 'The footer has a language switcher for Deutsch, English and Українська'
+			},
+			{
+				scope: 'general',
 				kind: 'fixed',
 				text: 'Docs, research, tools and legal pages share the same headings, search highlights and touch targets, and help links stay reachable below the header while scrolling'
 			},
