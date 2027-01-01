@@ -112,8 +112,7 @@
 				bind:this={field}
 				value={known.query}
 				oninput={(event) => known.ask(event.currentTarget.value)}
-				type="text"
-				role="searchbox"
+				type="search"
 				aria-label={m.socmedSearchPlaceholder()}
 				placeholder={m.socmedSearchPlaceholder()}
 				autocomplete="off"
@@ -282,12 +281,16 @@
 		min-width: 0;
 		flex: 1;
 		align-self: stretch;
+		appearance: none;
 		background: transparent;
 		font-size: 1.05rem;
 		font-weight: 600;
 		text-overflow: ellipsis;
 		color: var(--strong);
 		outline: none;
+	}
+	.field input::-webkit-search-cancel-button {
+		display: none;
 	}
 	.field input::placeholder {
 		font-weight: 500;
@@ -424,8 +427,10 @@
 		padding: 1.15rem;
 	}
 	/* The example needs a place beside the form; below it, it would only be in the way. */
-	.is-waiting {
-		display: none;
+	@media (max-width: 61.99rem) {
+		.preview.is-waiting {
+			display: none;
+		}
 	}
 	.is-waiting .query,
 	.is-waiting :global(dl) {

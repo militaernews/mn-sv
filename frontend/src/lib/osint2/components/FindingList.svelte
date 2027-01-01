@@ -95,9 +95,6 @@
 	ul {
 		display: grid;
 		gap: 0.3rem;
-		max-height: 22rem;
-		overflow: auto;
-		padding-right: 0.2rem;
 	}
 	li {
 		display: flex;

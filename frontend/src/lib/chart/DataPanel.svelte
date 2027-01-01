@@ -221,8 +221,16 @@
 </div>
 
 <!-- The handlers only move the focus between the fields inside. -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sheet" bind:this={sheet} {onkeydown} {onpaste}>
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
+<div
+	class="sheet"
+	bind:this={sheet}
+	tabindex="0"
+	role="region"
+	aria-label={m.chTable()}
+	{onkeydown}
+	{onpaste}
+>
 	<table>
 		<caption class="sr-only">{m.chTable()}</caption>
 		<thead>
@@ -407,11 +415,27 @@
 	}
 	.sheet {
 		overflow: auto;
-		max-height: min(34rem, 60vh);
+		max-height: min(34rem, 60dvh);
 		border: 1px solid var(--line);
 		border-radius: 0.85rem;
 		background: var(--card);
-		overscroll-behavior: contain auto;
+		overscroll-behavior: contain;
+	}
+	.sheet:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+	@media (max-width: 63.99rem) and (orientation: portrait),
+		(max-width: 47.99rem) and (min-height: 30rem) {
+		.sheet {
+			max-height: max(
+				12rem,
+				calc(
+					100dvh - var(--sticky-top) - var(--stage-height, 0px) - var(--tabrow-height, 3.5rem) -
+						var(--sticky-gap) - 5.5rem
+				)
+			);
+		}
 	}
 	/* Columns that continue to the right fade out until the last one is in view. */
 	@supports (animation-timeline: scroll(self inline)) {

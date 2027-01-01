@@ -243,9 +243,6 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
-		max-height: 24rem;
-		overflow: auto;
-		padding-right: 0.15rem;
 	}
 	.list button {
 		display: flex;

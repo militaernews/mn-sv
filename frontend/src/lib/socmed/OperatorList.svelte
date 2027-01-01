@@ -40,15 +40,4 @@
 	dd {
 		color: var(--ink);
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		div {
-			animation: piece-in 200ms ease-out both;
-		}
-	}
-	@keyframes piece-in {
-		from {
-			opacity: 0;
-			transform: translateY(4px);
-		}
-	}
 </style>

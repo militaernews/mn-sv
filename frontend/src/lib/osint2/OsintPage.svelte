@@ -533,20 +533,25 @@
 		font-weight: 800;
 		pointer-events: none;
 	}
-	/* The panels are long; the graph stays in view beside them. */
-	@media (min-width: 1181px) {
+	/* The graph stays in view beside the lists and panels, down to the two-column layout. */
+	@media (min-width: 761px) and (min-height: 36rem) {
 		.graph {
 			position: sticky;
-			top: calc(var(--site-header) + 0.75rem);
+			top: var(--sticky-top);
+			align-self: start;
 		}
 	}
 	.side {
-		scroll-margin-top: calc(var(--site-header) + 0.5rem);
+		scroll-margin-top: var(--sticky-top);
 	}
 	/* Fingers need more room than a mouse, in every panel. */
-	@media (pointer: coarse) {
+	@media (any-pointer: coarse) {
 		.osint.osint :global(:is(button, select, summary, input:not([type='range']))) {
 			min-width: 2.75rem;
+			min-height: 2.75rem;
+		}
+		.quiet,
+		.tabs button {
 			min-height: 2.75rem;
 		}
 		.osint.osint :global(:is(select, textarea, input)) {

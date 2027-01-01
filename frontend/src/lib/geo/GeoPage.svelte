@@ -95,10 +95,20 @@
 	let h = $state(0);
 	let topHeight = $state(0);
 	let footHeight = $state(0);
+	let toolsHeight = $state(0);
 	/** The same limits as in the styles below. */
 	const wide = $derived(w >= 640);
 	const low = $derived(h < 512);
 	const side = $derived(w >= 1000 ? 368 : 320);
+
+	/** Notices and the back-to-top button clear the measured bottom bar and tool strip. */
+	$effect(() => {
+		if (!w || wide) return;
+		const height = (footHeight || 56) + (stage.map && !stage.panel ? toolsHeight + 4 : 0);
+		const root = document.documentElement.style;
+		root.setProperty('--dock-height', `${height}px`);
+		return () => root.removeProperty('--dock-height');
+	});
 
 	let full = $state(false);
 	/** Height of the sheet while a finger moves it. */
@@ -305,7 +315,7 @@
 		<div class="hints"><HintBar /></div>
 
 		{#if stage.map}
-			<div class="tools"><ToolStrip vertical={wide && !low} /></div>
+			<div class="tools" bind:clientHeight={toolsHeight}><ToolStrip vertical={wide && !low} /></div>
 			<div class="more"><MapButtons /></div>
 			<div class="where"><StatusChip /></div>
 			{#if stage.item && !stage.panel}<div class="chosen"><QuickBar /></div>{/if}
@@ -428,15 +438,6 @@
 		display: flex;
 		justify-content: center;
 		pointer-events: none;
-	}
-	/* Notices stay above the tools and the tabs. */
-	@media (width < 40rem) {
-		:global(:root:has(.geo)) {
-			--dock-height: 7.2rem;
-		}
-		:global(:root:has(.geo > .open)) {
-			--dock-height: 3.2rem;
-		}
 	}
 	.tools {
 		right: 0;

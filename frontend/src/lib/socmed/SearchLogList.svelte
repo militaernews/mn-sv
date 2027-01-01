@@ -4,6 +4,7 @@
 	import IconHistory from '~icons/lucide/history';
 	import IconTrash from '~icons/lucide/trash-2';
 	import { utcText } from '#lib/convert/time.js';
+	import { localeState } from '#lib/locale.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { copyText, toasts } from '#lib/toast.svelte.js';
 	import { searchLog, type LogEntry } from './memory.svelte.js';
@@ -13,7 +14,7 @@
 	const entries = $derived(searchLog.entries);
 	const shown = $derived(all ? entries : entries.slice(0, PREVIEW));
 	const time = (at: number) =>
-		new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+		new Date(at).toLocaleTimeString(localeState.value, { hour: '2-digit', minute: '2-digit' });
 
 	/** Oldest first and in UTC: that is how a research log is read later. */
 	const asText = (list: LogEntry[]) =>

@@ -153,6 +153,8 @@
 	type Tab = (typeof TABS)[number]['id'];
 	let tab = $state<Tab>('type');
 	let stageHeight = $state(0);
+	let underHeight = $state(0);
+	let tabrowHeight = $state(0);
 
 	function onTabKey(event: KeyboardEvent) {
 		const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -246,7 +248,12 @@
 
 <SeoHead title={m.chTitle()} description={m.chDescription()} path="/chart" />
 
-<main class="tool page-shell page-shell--wide" style:--stage-height="{stageHeight}px">
+<main
+	class="tool page-shell page-shell--wide"
+	style:--stage-height="{stageHeight}px"
+	style:--chart-under={underHeight > 0 ? `${underHeight}px` : undefined}
+	style:--tabrow-height={tabrowHeight > 0 ? `${tabrowHeight}px` : undefined}
+>
 	<header class="bar">
 		<h1>{m.chTitle()}</h1>
 		<button type="button" class="ghost" onclick={() => (shelf = true)}>
@@ -300,7 +307,7 @@
 						</div>
 					{/if}
 				</div>
-				<div class="under">
+				<div class="under" bind:clientHeight={underHeight}>
 					<button
 						type="button"
 						class="ghost is-icon"
@@ -374,7 +381,14 @@
 
 		<section class="side" aria-label={m.chTabs()}>
 			<!-- The tabs handle the arrow keys, not the row around them. -->
-			<div class="tabrow" role="tablist" tabindex="-1" aria-label={m.chTabs()} onkeydown={onTabKey}>
+			<div
+				class="tabrow"
+				role="tablist"
+				tabindex="-1"
+				aria-label={m.chTabs()}
+				onkeydown={onTabKey}
+				bind:clientHeight={tabrowHeight}
+			>
 				{#each TABS as item (item.id)}
 					<button
 						type="button"
@@ -429,6 +443,7 @@
 		max-width: var(--page-wide);
 		margin-inline: auto;
 		padding: var(--page-top) var(--page-gutter) calc(var(--page-bottom) + var(--dock-height, 0px));
+		--chart-fit: calc(100dvh - var(--sticky-top) - var(--chart-under, 3.5rem) - var(--sticky-gap));
 	}
 	.bar {
 		display: flex;
@@ -497,12 +512,12 @@
 	}
 	.left {
 		position: sticky;
-		top: calc(var(--site-header) + 0.75rem);
+		top: var(--sticky-top);
 		min-width: 0;
 	}
 	.frame {
 		position: relative;
-		width: min(100%, calc((100dvh - var(--site-header) - 11.5rem) * var(--ratio)));
+		width: min(100%, calc(var(--chart-fit) * var(--ratio)));
 		min-width: min(100%, 18rem);
 		margin-inline: auto;
 	}
@@ -624,7 +639,7 @@
 	}
 	.tabrow {
 		position: sticky;
-		top: var(--site-header);
+		top: var(--sticky-top);
 		z-index: 5;
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -692,7 +707,7 @@
 		}
 		.stage {
 			position: sticky;
-			top: var(--site-header);
+			top: var(--sticky-top);
 			z-index: 6;
 			margin-inline: calc(-1 * var(--page-gutter));
 			background: var(--bg);
@@ -713,7 +728,7 @@
 			margin-top: 0;
 		}
 		.tabrow {
-			top: calc(var(--site-header) + var(--stage-height, 0px));
+			top: calc(var(--sticky-top) + var(--stage-height, 0px));
 		}
 	}
 	/* Phones on their side: picture left, settings right. */
@@ -723,7 +738,7 @@
 			gap: 0.75rem;
 		}
 		.frame {
-			width: min(100%, calc((100dvh - var(--site-header) - 5rem) * var(--ratio)));
+			width: min(100%, calc(var(--chart-fit) * var(--ratio)));
 			min-width: 0;
 		}
 	}

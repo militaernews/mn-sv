@@ -125,7 +125,11 @@
 								<dt>{m.osintEvidencePrev()}</dt>
 								<dd class="hash">{record.prevSha ? shortHash(record.prevSha) : '∅'}</dd>
 							</dl>
-							<pre>{record.payload}</pre>
+							<!-- svelte-ignore a11y_no_noninteractive_tabindex -- long payload scrolls here -->
+							<pre
+								tabindex="0"
+								role="region"
+								aria-label={record.title || m.osintEvidence()}>{record.payload}</pre>
 						</div>
 					</details>
 				</li>
@@ -218,9 +222,6 @@
 	ul {
 		display: grid;
 		gap: 0.3rem;
-		max-height: 30rem;
-		overflow: auto;
-		padding-right: 0.15rem;
 	}
 	details {
 		border: 1px solid var(--line);
@@ -331,6 +332,7 @@
 	pre {
 		max-height: 14rem;
 		overflow: auto;
+		overscroll-behavior: contain;
 		border-radius: 0.5rem;
 		background: var(--bg);
 		padding: 0.45rem;
@@ -339,6 +341,10 @@
 		line-height: 1.45;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
+	}
+	pre:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
 	}
 	.empty {
 		margin: 0;

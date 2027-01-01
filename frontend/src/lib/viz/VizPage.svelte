@@ -180,14 +180,10 @@
 <style>
 	.desk {
 		display: grid;
-		width: 100%;
-		max-width: var(--page-wide);
 		min-height: calc(100dvh - var(--site-header));
 		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
 		gap: 1.75rem;
-		margin-inline: auto;
-		padding: var(--page-top) var(--page-gutter) var(--page-bottom);
 	}
 	h1 {
 		font-family: var(--font-display);
@@ -304,11 +300,6 @@
 		font-weight: 800;
 		color: var(--strong);
 	}
-	@media (width >= 40rem) {
-		.desk {
-			padding: 2.25rem 1.5rem 5rem;
-		}
-	}
 	@media (width >= 64rem) {
 		.ways {
 			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -326,7 +317,7 @@
 		}
 		.side {
 			position: sticky;
-			top: calc(var(--site-header) + 1rem);
+			top: var(--sticky-top);
 			align-self: start;
 		}
 	}

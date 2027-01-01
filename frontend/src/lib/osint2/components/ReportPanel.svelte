@@ -137,8 +137,6 @@
 		line-height: 1.4;
 	}
 	pre {
-		max-height: 34rem;
-		overflow: auto;
 		border: 1px solid var(--line);
 		border-radius: 0.6rem;
 		background: var(--bg-2);

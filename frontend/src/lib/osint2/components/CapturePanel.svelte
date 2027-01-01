@@ -24,6 +24,8 @@
 	let findings = $state<Finding[]>([]);
 
 	const tabs = ['text', 'meta', 'links', 'images', 'html'] as const;
+	const tabLabel = (name: (typeof tabs)[number]) =>
+		msg(`osintCaptureTab${name[0].toUpperCase()}${name.slice(1)}`);
 
 	function errorText(code: string): string {
 		switch (code) {
@@ -154,12 +156,13 @@
 					class={['tab', tab === name && 'active']}
 					onclick={() => (tab = name)}
 				>
-					{msg(`osintCaptureTab${name[0].toUpperCase()}${name.slice(1)}`)}
+					{tabLabel(name)}
 				</button>
 			{/each}
 		</div>
 
-		<div class="view">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -- long capture text scrolls here -->
+		<div class="view" tabindex="0" role="region" aria-label={tabLabel(tab)}>
 			{#if tab === 'text'}
 				<pre class="text">{page.text.join('\n') || m.osintCaptureEmpty()}</pre>
 			{:else if tab === 'meta'}
@@ -341,10 +344,15 @@
 	.view {
 		max-height: 24rem;
 		overflow: auto;
+		overscroll-behavior: contain;
 		border: 1px solid var(--line);
 		border-radius: 0.6rem;
 		background: var(--bg-2);
 		padding: 0.5rem;
+	}
+	.view:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
 	}
 	pre.text {
 		margin: 0;
