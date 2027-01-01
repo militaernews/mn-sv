@@ -71,7 +71,7 @@
 	>
 		<div class="keys-head">
 			<IconKeyboard class="size-5 text-[var(--accent)]" aria-hidden="true" />
-			<h1 id="keys-title">{m.toolsShortcuts()}</h1>
+			<h2 id="keys-title">{m.toolsShortcuts()}</h2>
 			<button type="button" class="keys-close" onclick={() => (shortcuts.open = false)}>
 				<IconX class="size-4" aria-hidden="true" />
 				<span class="sr-only">{m.uiClose()}</span>
@@ -151,7 +151,7 @@
 		align-items: center;
 		gap: 0.6rem;
 	}
-	.keys-head h1 {
+	.keys-head h2 {
 		flex: 1;
 		font-family: var(--font-sans);
 		font-size: 1.1rem;

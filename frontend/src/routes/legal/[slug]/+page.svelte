@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import IconCopy from '~icons/lucide/copy';
-	import Notice from '#lib/arrival/Notice.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import { formatDate } from '#lib/date.js';
 	import DocContents from '#lib/DocContents.svelte';
 	import DocContentsBar from '#lib/DocContentsBar.svelte';

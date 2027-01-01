@@ -1,12 +1,12 @@
 <script lang="ts">
-	/** Something is not as hoped: what it is, and what to do about it. */
+	/** Something to know or something that went wrong, in one consistent banner. */
 	import type { Snippet } from 'svelte';
 	import IconInfo from '~icons/lucide/info';
 	import IconWarning from '~icons/lucide/triangle-alert';
 
 	interface Props {
 		title?: string;
-		text: string;
+		text?: string;
 		/** `hint` for something to know before, `problem` for what went wrong. */
 		tone?: 'problem' | 'hint';
 		children?: Snippet;
@@ -20,7 +20,7 @@
 		/>{/if}
 	<div class="min-w-0">
 		{#if title}<p class="font-bold text-[var(--strong)]">{title}</p>{/if}
-		<p>{text}</p>
+		{#if text}<p>{text}</p>{/if}
 		{@render children?.()}
 	</div>
 </div>

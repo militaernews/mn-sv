@@ -8,7 +8,7 @@
 	import IconLoader from '~icons/lucide/loader-circle';
 	import Arrival from '#lib/arrival/Arrival.svelte';
 	import { accessEnds, inviteState } from '#lib/arrival/invite.js';
-	import Notice from '#lib/arrival/Notice.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import Unlocks from '#lib/arrival/Unlocks.svelte';
 	import { formatDate } from '#lib/date.js';
 	import { localeState } from '#lib/locale.svelte.js';

@@ -24,7 +24,7 @@
 	import Arrival from './Arrival.svelte';
 	import CodeField from './CodeField.svelte';
 	import GiftBox from './GiftBox.svelte';
-	import Notice from './Notice.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import Unlocks from './Unlocks.svelte';
 
 	let { code, viewer }: { code: string; viewer: ViewerPayload | null } = $props();

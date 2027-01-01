@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Arrival from '#lib/arrival/Arrival.svelte';
-	import Notice from '#lib/arrival/Notice.svelte';
+	import Notice from '#lib/Notice.svelte';
 	import { contentLang, localeState } from '#lib/locale.svelte.js';
 	import Emblem from '#lib/login/Emblem.svelte';
 	import { signInFromTelegram, type MiniAppAnswer } from '#lib/login/miniApp.js';
