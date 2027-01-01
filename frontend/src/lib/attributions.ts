@@ -311,18 +311,6 @@ export const ATTRIBUTIONS: Attribution[] = [
 		npm: ['wawoff2']
 	},
 	{
-		name: 'AWS SDK for JavaScript',
-		url: 'https://aws.amazon.com/sdk-for-javascript/',
-		licenses: ['Apache-2.0'],
-		note: {
-			en: 'Stores channel pictures and thumbnails.',
-			de: 'Legt Kanalbilder und Vorschaubilder ab.',
-			uk: 'Зберігає зображення каналів і мініатюри.'
-		},
-		group: 'site',
-		npm: ['@aws-sdk/client-s3', '@aws-sdk/s3-request-presigner']
-	},
-	{
 		name: 'Valibot',
 		url: 'https://valibot.dev',
 		licenses: ['MIT'],
