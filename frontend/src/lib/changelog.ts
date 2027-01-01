@@ -50,6 +50,27 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2027-01-01',
+		title: 'Clearer controls and smoother reading',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Docs, research, tools and legal pages share the same headings, search highlights and touch targets, and help links stay reachable below the header while scrolling'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'OSINT, charts, Newsmix and account pages scroll more naturally without trapped panels, and the Litfass tabs, pricing cards and admin navigation fit small screens without sideways scrolling'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'Settings choices, gift and invite forms, admin tables and dialogs now explain errors and sorting more clearly to screen readers'
+			}
+		]
+	},
+	{
 		date: '2026-12-31',
 		title: 'One layout across the whole site',
 		changes: [
