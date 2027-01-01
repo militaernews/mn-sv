@@ -121,7 +121,7 @@
 			</div>
 
 			<div class="side">
-				<section class="box" aria-labelledby="account-title">
+				<section class="box mn-card" aria-labelledby="account-title">
 					<h2 id="account-title">{m.settingsAccount()}</h2>
 					{#if viewer.signedIn}
 						<p>
@@ -154,7 +154,7 @@
 					{/if}
 				</section>
 
-				<section class="box news">
+				<section class="box news mn-card">
 					<h2>
 						{m.settingsChangelog()}
 						{#if whatsNew.fresh}<span class="role is-new">{m.homeUpdateSince()}</span>{/if}
@@ -173,7 +173,7 @@
 					</a>
 				</section>
 
-				<nav class="box more" aria-label={m.settingsRelated()}>
+				<nav class="box more mn-card" aria-label={m.settingsRelated()}>
 					<button type="button" onclick={() => (shortcuts.open = true)}>
 						<IconKeyboard class="size-5" aria-hidden="true" />
 						{m.toolsShortcuts()}
@@ -311,9 +311,6 @@
 	}
 	.box {
 		display: block;
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
 		padding: 1.15rem 1.25rem 1.25rem;
 		font-size: 0.9375rem;
 		line-height: 1.5;

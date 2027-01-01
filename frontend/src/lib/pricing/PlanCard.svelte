@@ -42,7 +42,7 @@
 	);
 </script>
 
-<article id={plan} class={['pass', fits && 'is-fit']} aria-labelledby="pass-{plan}">
+<article id={plan} class={['pass', 'mn-card', fits && 'is-fit']} aria-labelledby="pass-{plan}">
 	<header>
 		{#if plan === 'max'}
 			<IconCrown class="size-5 text-[var(--accent)]" aria-hidden="true" />
@@ -90,9 +90,6 @@
 <style>
 	.pass {
 		scroll-margin-top: calc(var(--site-header) + 1rem);
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
 		padding: 1rem 1.1rem 0.9rem;
 		transition:
 			border-color 200ms ease,

@@ -18,7 +18,7 @@
 	} = $props();
 </script>
 
-<section class="pane" aria-labelledby={id}>
+<section class="pane mn-card" aria-labelledby={id}>
 	<div class="top">
 		<h2 {id}><Icon class="size-5" aria-hidden="true" />{title}</h2>
 		{@render side?.()}
@@ -29,10 +29,7 @@
 <style>
 	.pane {
 		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
-		padding: 1.15rem 1.25rem 1.3rem;
+		padding-bottom: 1.3rem;
 		font-size: 0.9375rem;
 		line-height: 1.5;
 	}

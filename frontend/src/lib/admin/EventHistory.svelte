@@ -132,7 +132,7 @@
 	{/each}
 </div>
 {#if told.length > show}
-	<button type="button" class="admin-button-quiet mt-4" onclick={() => (all = !all)}>
+	<button type="button" class="mn-button mt-4" onclick={() => (all = !all)}>
 		{all ? m.showLess() : m.intelShowAll({ count: told.length })}
 	</button>
 {/if}

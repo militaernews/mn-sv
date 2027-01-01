@@ -67,7 +67,7 @@
 	{#each USAGE_RANGES as days (days)}
 		<a
 			href={link(days)}
-			class="admin-button-quiet"
+			class="mn-button"
 			aria-current={range === days ? 'page' : undefined}
 			data-sveltekit-reset="false"
 		>
@@ -262,6 +262,12 @@
 		display: flex;
 		gap: 0.375rem;
 		margin-bottom: 1rem;
+	}
+	.ranges a[aria-current='page'],
+	.ranges a[aria-current='page']:hover {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--accent-ink);
 	}
 	.column {
 		display: grid;

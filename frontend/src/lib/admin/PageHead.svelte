@@ -102,7 +102,7 @@
 		</time>
 		<button
 			type="button"
-			class="admin-button-quiet"
+			class="mn-button"
 			onclick={() => refresh(true)}
 			aria-disabled={busy}
 			aria-keyshortcuts="r"

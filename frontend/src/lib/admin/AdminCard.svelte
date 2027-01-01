@@ -36,7 +36,7 @@
 	const headingId = $derived(id ?? `card-${own}`);
 </script>
 
-<section class={['admin-card', className]} aria-labelledby={headingId}>
+<section class={['admin-card', 'mn-card', className]} aria-labelledby={headingId}>
 	<header class="flex flex-wrap items-start justify-between gap-2">
 		<div class="min-w-0 flex-1 basis-48">
 			<h2

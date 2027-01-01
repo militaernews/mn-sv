@@ -285,7 +285,7 @@
 									</label>
 									<button
 										type="submit"
-										class={['admin-button one', other && 'is-ready']}
+										class={['mn-button is-main one', other && 'is-ready']}
 										formaction="?/move"
 										formnovalidate
 										name="move"
@@ -368,7 +368,7 @@
 						{/each}
 					</select>
 				</label>
-				<button type="submit" class="admin-button" aria-disabled={sender.busy !== null}>
+				<button type="submit" class="mn-button is-main" aria-disabled={sender.busy !== null}>
 					<IconArrowRightLeft class="size-4" aria-hidden="true" />
 					{m.adminCollectorsMove()}
 				</button>

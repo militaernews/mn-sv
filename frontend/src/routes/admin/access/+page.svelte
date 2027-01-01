@@ -295,7 +295,7 @@
 				<div class="send">
 					<button
 						type="submit"
-						class="admin-button"
+						class="mn-button is-main"
 						disabled={sender.busy !== null || target?.role === role}
 					>
 						{#if sender.busy === 'grantRole'}
@@ -403,7 +403,7 @@
 													<input type="hidden" name="subject" value={holder.subject} />
 													<button
 														type="submit"
-														class="admin-button-quiet"
+														class="mn-button"
 														disabled={sender.busy !== null}
 														aria-label={m.adminAccessTakeFrom({ name: nameOf(holder) })}
 													>
@@ -420,11 +420,7 @@
 													<input type="hidden" name="provider" value={fields?.provider} />
 													<input type="hidden" name="value" value={fields?.value} />
 													<input type="hidden" name="role" value="editor" />
-													<button
-														type="submit"
-														class="admin-button-quiet"
-														disabled={sender.busy !== null}
-													>
+													<button type="submit" class="mn-button" disabled={sender.busy !== null}>
 														{m.adminAccessKeep()}
 													</button>
 												</form>
@@ -487,7 +483,7 @@
 				<div class="send">
 					<button
 						type="submit"
-						class="admin-button"
+						class="mn-button is-main"
 						disabled={sender.busy !== null || Boolean(guest?.role)}
 					>
 						{sender.busy === 'createInvite' ? m.adminSaving() : m.adminInvitesCreate()}
@@ -595,7 +591,7 @@
 													<input type="hidden" name="code" value={one.code} />
 													<button
 														type="submit"
-														class="admin-button-quiet"
+														class="mn-button"
 														disabled={sender.busy !== null}
 														aria-label={m.adminInviteRevokeFor({ name: inviteeOf(one) })}
 													>
@@ -613,11 +609,7 @@
 													<input type="hidden" name="telegramId" value={one.telegramId} />
 													<input type="hidden" name="username" value={one.username ?? ''} />
 													<input type="hidden" name="days" value="7" />
-													<button
-														type="submit"
-														class="admin-button-quiet"
-														disabled={sender.busy !== null}
-													>
+													<button type="submit" class="mn-button" disabled={sender.busy !== null}>
 														{m.adminInviteAgain()}
 													</button>
 												</form>

@@ -63,7 +63,7 @@
 		sourcesHref({ q: name.replace(/^@/, ''), account: '', active: '', page: 0 }, 0);
 </script>
 
-<li class="admin-card collector" data-testid="collector-{account.apiId}" data-tone={worst}>
+<li class="admin-card mn-card collector" data-testid="collector-{account.apiId}" data-tone={worst}>
 	<header>
 		<div class="min-w-0">
 			<h3>{account.name}</h3>
@@ -177,7 +177,7 @@
 
 	{#if account.assigned > 0}
 		<a
-			class="admin-button-quiet own"
+			class="mn-button own"
 			href={sourcesHref({ q: '', account: String(account.apiId), active: '', page: 0 }, 0)}
 		>
 			{m.adminCollectorsOwn({

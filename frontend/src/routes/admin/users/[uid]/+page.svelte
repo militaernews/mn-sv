@@ -137,7 +137,7 @@
 	<PageHead title={m.adminPersonUnknown()} at={data.checkedAt} />
 	<div class="admin-empty">
 		<p>{m.adminPersonUnknownText({ uid: data.uid })}</p>
-		<a class="admin-button mt-4" href="/admin/users?q={data.uid}">
+		<a class="mn-button is-main mt-4" href="/admin/users?q={data.uid}">
 			<IconSearch class="size-4" aria-hidden="true" />
 			{m.adminPersonSearch()}
 		</a>
@@ -198,7 +198,7 @@
 						use:enhance={sender.form('resetUsage', resetSteps)}
 					>
 						<input type="hidden" name="uid" value={data.uid} />
-						<button type="submit" class="admin-button-quiet" disabled={sender.busy !== null}>
+						<button type="submit" class="mn-button" disabled={sender.busy !== null}>
 							{sender.busy === 'resetUsage' ? m.adminSaving() : m.adminUsersResetUsage()}
 						</button>
 					</form>

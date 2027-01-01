@@ -47,7 +47,7 @@
 		</strong>
 		<p class="mt-1 text-pretty">{TEXTS[failureCause(error)]()}</p>
 		<code class="mt-1.5 block text-xs break-all text-[var(--muted)]">{error}</code>
-		<button type="button" class="admin-button-quiet mt-3" onclick={retry} aria-disabled={busy}>
+		<button type="button" class="mn-button mt-3" onclick={retry} aria-disabled={busy}>
 			<IconRefreshCw
 				class={['size-4', busy && 'animate-spin motion-reduce:animate-none']}
 				aria-hidden="true"

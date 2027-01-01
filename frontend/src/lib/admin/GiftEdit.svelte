@@ -100,13 +100,13 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<button
 			type="submit"
-			class="admin-button"
+			class="mn-button is-main"
 			disabled={sender.busy !== null || (browser && !changes.length)}
 		>
 			{sender.busy === 'update' ? m.adminSaving() : m.adminGiftsSave()}
 		</button>
 		{#if changes.length}
-			<button type="button" class="admin-button-quiet" onclick={() => (draft = draftOf(gift))}>
+			<button type="button" class="mn-button" onclick={() => (draft = draftOf(gift))}>
 				{m.adminGiftDiscard()}
 			</button>
 		{/if}

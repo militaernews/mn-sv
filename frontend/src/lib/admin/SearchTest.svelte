@@ -72,7 +72,7 @@
 			enterkeyhint="search"
 		/>
 	</label>
-	<button type="submit" class="admin-button" aria-disabled={busy}>
+	<button type="submit" class="mn-button is-main" aria-disabled={busy}>
 		{#if busy}
 			<IconLoaderCircle class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
 		{:else}

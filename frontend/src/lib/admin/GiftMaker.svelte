@@ -128,7 +128,7 @@
 		</GiftTicket>
 		<button
 			type="submit"
-			class={shown ? 'admin-button-quiet' : 'admin-button'}
+			class={shown ? 'mn-button' : 'mn-button is-main'}
 			disabled={sender.busy !== null || taken}
 		>
 			{sender.busy === 'create'

@@ -114,7 +114,7 @@
 {#key localeState.value}
 	<SeoHead title={m.loginTitle()} description={m.loginLead()} path="/login" />
 	<main class="login-page">
-		<div class="sheet">
+		<div class="sheet mn-card">
 			<header class="intro">
 				<Emblem
 					mode={phase === 'looking' ? 'looking' : viewer.signedIn ? 'found' : 'still'}
@@ -318,9 +318,6 @@
 		display: grid;
 		gap: 1.5rem;
 		padding: 1.25rem;
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
 	}
 	.intro {
 		display: flex;

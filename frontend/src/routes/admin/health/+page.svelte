@@ -137,7 +137,7 @@
 >
 	<button
 		type="button"
-		class="admin-button-quiet"
+		class="mn-button"
 		onclick={() => copyText(report(), m.adminCopied(), m.toastCopyFailed())}
 	>
 		<IconCopy class="size-4" aria-hidden="true" />
@@ -155,7 +155,7 @@
 	</div>
 	<button
 		type="button"
-		class="admin-button-quiet"
+		class="mn-button"
 		aria-pressed={watching}
 		onclick={() => (watching = !watching)}
 	>

@@ -117,7 +117,7 @@
 		</table>
 	</div>
 	{#if runs.length > SHOWN}
-		<button type="button" class="admin-button-quiet mt-3" onclick={() => (all = !all)}>
+		<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
 			{all ? m.showLess() : m.intelShowAll({ count: runs.length })}
 		</button>
 	{/if}

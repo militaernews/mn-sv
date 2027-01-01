@@ -28,14 +28,14 @@
 
 <div class="links">
 	<code>{url}</code>
-	<button type="button" class="admin-button-quiet" onclick={copy}>
+	<button type="button" class="mn-button" onclick={copy}>
 		{#if copied}
 			<IconCheck class="size-4" aria-hidden="true" />{m.adminCopied()}
 		{:else}
 			<IconCopy class="size-4" aria-hidden="true" />{m.adminCopyLink()}
 		{/if}
 	</button>
-	<a class="admin-button-quiet" href={share} target="_blank" rel="noreferrer">
+	<a class="mn-button" href={share} target="_blank" rel="noreferrer">
 		<IconSend class="size-4" aria-hidden="true" />{m.adminInviteShare()}
 	</a>
 </div>
@@ -48,7 +48,7 @@
 		margin-top: 0.375rem;
 	}
 	/* Beside the stub of the voucher a long text takes two lines. */
-	.links .admin-button-quiet {
+	.links .mn-button {
 		max-width: 100%;
 		text-align: start;
 		white-space: normal;

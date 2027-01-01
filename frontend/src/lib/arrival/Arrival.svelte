@@ -23,7 +23,7 @@
 </script>
 
 <main class="arrival">
-	<div class={['leaf', aside && 'is-split']}>
+	<div class={['leaf', 'mn-card', aside && 'is-split']}>
 		<div class="front">
 			<header class={[tall && 'is-tall']}>
 				{@render picture()}
@@ -50,9 +50,7 @@
 		overflow: hidden;
 		width: min(100%, 34rem);
 		margin-inline: auto;
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
+		padding: 0;
 	}
 	.front {
 		display: grid;

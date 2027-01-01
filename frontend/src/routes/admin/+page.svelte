@@ -61,11 +61,11 @@
 		/>
 		<button type="submit">{m.adminUsersSearch()}</button>
 	</form>
-	<a class="admin-button-quiet" href="/admin/gifts#create">
+	<a class="mn-button" href="/admin/gifts#create">
 		<IconGift class="size-4" aria-hidden="true" />
 		{m.adminGiftsCreate()}
 	</a>
-	<a class="admin-button-quiet" href="/admin/access#invites">
+	<a class="mn-button" href="/admin/access#invites">
 		<IconUserPlus class="size-4" aria-hidden="true" />
 		{m.adminInviteEditor()}
 	</a>

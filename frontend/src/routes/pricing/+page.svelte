@@ -326,7 +326,7 @@
 						{@render progress('max')}
 					</PlanCard>
 					{#if open.length}
-						<div class={['free', fit === 'free' && 'is-fit']}>
+						<div class={['free', 'mn-card', fit === 'free' && 'is-fit']}>
 							<h3>{m.pricingEveryone()}</h3>
 							<ul>
 								{#each open as need (need.id)}
@@ -597,9 +597,6 @@
 		background: var(--accent-soft);
 	}
 	.free {
-		border: 1px solid var(--line);
-		border-radius: var(--card-radius);
-		background: var(--card);
 		padding: 0.9rem 1.1rem 0.6rem;
 	}
 	.free.is-fit {

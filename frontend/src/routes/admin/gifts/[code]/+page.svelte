@@ -123,7 +123,7 @@
 
 <PageHead title={data.code} at={data.checkedAt} code>
 	{#if gift}
-		<a class="admin-button-quiet" href="/admin/gifts?like={encodeURIComponent(data.code)}#create">
+		<a class="mn-button" href="/admin/gifts?like={encodeURIComponent(data.code)}#create">
 			<IconPlus class="size-4" aria-hidden="true" />
 			{m.adminGiftLike()}
 		</a>
@@ -134,11 +134,11 @@
 	<div class="admin-empty">
 		<p>{m.adminGiftUnknown({ code: data.code })}</p>
 		<div class="mt-4 flex flex-wrap gap-2">
-			<a class="admin-button" href="/admin/gifts?q={encodeURIComponent(data.code)}#codes">
+			<a class="mn-button is-main" href="/admin/gifts?q={encodeURIComponent(data.code)}#codes">
 				<IconSearch class="size-4" aria-hidden="true" />
 				{m.adminGiftsSearch()}
 			</a>
-			<a class="admin-button-quiet" href="/admin/gifts?code={encodeURIComponent(data.code)}#create">
+			<a class="mn-button" href="/admin/gifts?code={encodeURIComponent(data.code)}#create">
 				<IconPlus class="size-4" aria-hidden="true" />
 				{m.adminGiftsCreate()}
 			</a>
@@ -173,7 +173,7 @@
 					{#each quick as action (action.id)}
 						<button
 							type="button"
-							class="admin-button-quiet"
+							class="mn-button"
 							disabled={sender.busy !== null}
 							onclick={() => press(action)}
 						>
@@ -273,7 +273,7 @@
 						{/each}
 					</ol>
 					{#if claims.length > SHOWN}
-						<button type="button" class="admin-button-quiet mt-3" onclick={() => (all = !all)}>
+						<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
 							{all ? m.showLess() : m.intelShowAll({ count: claims.length })}
 						</button>
 					{/if}

@@ -88,7 +88,7 @@
 		<div class="admin-empty mt-3" role="status">
 			<p>{waiting ? m.adminUsersAsking() : noMatch}</p>
 			{#if !waiting}
-				<button type="button" class="admin-button-quiet mt-3" onclick={reset}>
+				<button type="button" class="mn-button mt-3" onclick={reset}>
 					{m.nmFilterReset()}
 				</button>
 			{/if}

@@ -86,7 +86,7 @@
 								<li>
 									<button
 										type="button"
-										class="admin-button-quiet"
+										class="mn-button"
 										onclick={() => copyText(requestId, m.adminCopied(), m.toastCopyFailed())}
 									>
 										<IconCopy class="size-3.5" aria-hidden="true" />

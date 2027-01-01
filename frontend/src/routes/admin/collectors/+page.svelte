@@ -218,7 +218,7 @@
 				{#if list.sources.length === 0}
 					<div class="admin-empty">
 						<p>{m.adminCollectorsNoSources()}</p>
-						<button type="button" class="admin-button-quiet mt-3" onclick={reset}>
+						<button type="button" class="mn-button mt-3" onclick={reset}>
 							{m.nmFilterReset()}
 						</button>
 					</div>
@@ -236,7 +236,7 @@
 				{#if pages > 1}
 					<nav class="pages" aria-label={m.adminCollectorsSources()}>
 						{#if list.page > 0}
-							<a class="admin-button-quiet" rel="prev" href={sourcesHref(asked, list.page - 1)}>
+							<a class="mn-button" rel="prev" href={sourcesHref(asked, list.page - 1)}>
 								<IconChevronLeft class="size-4" aria-hidden="true" />
 								{m.adminCollectorsPrevious()}
 							</a>
@@ -245,7 +245,7 @@
 							{m.adminCollectorsPage({ page: list.page + 1, pages })}
 						</span>
 						{#if list.page + 1 < pages}
-							<a class="admin-button-quiet" rel="next" href={sourcesHref(asked, list.page + 1)}>
+							<a class="mn-button" rel="next" href={sourcesHref(asked, list.page + 1)}>
 								{m.adminCollectorsNext()}
 								<IconChevronRight class="size-4" aria-hidden="true" />
 							</a>

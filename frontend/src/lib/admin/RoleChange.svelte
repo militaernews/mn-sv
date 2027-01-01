@@ -59,7 +59,7 @@
 					<input type="hidden" name="provider" value={fields?.provider} />
 					<input type="hidden" name="value" value={fields?.value} />
 					<input type="hidden" name="role" value={next} />
-					<button type="submit" class="admin-button-quiet" disabled={sender.busy !== null}>
+					<button type="submit" class="mn-button" disabled={sender.busy !== null}>
 						{#if next === 'admin'}
 							<IconShieldCheck class="size-4" aria-hidden="true" />
 							{m.adminMakeAdmin()}
@@ -78,7 +78,7 @@
 				use:enhance={sender.form('revokeRole', steps(null))}
 			>
 				<input type="hidden" name="subject" value={subject} />
-				<button type="submit" class="admin-button-quiet" disabled={sender.busy !== null}>
+				<button type="submit" class="mn-button" disabled={sender.busy !== null}>
 					<IconUserMinus class="size-4" aria-hidden="true" />
 					{m.adminRoleTake()}
 				</button>

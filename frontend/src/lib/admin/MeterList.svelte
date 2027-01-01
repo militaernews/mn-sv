@@ -74,7 +74,7 @@
 	{/each}
 </ul>
 {#if items.length > show}
-	<button type="button" class="admin-button-quiet mt-3" onclick={() => (all = !all)}>
+	<button type="button" class="mn-button mt-3" onclick={() => (all = !all)}>
 		{all ? m.showLess() : m.intelShowAll({ count: items.length })}
 	</button>
 {/if}
