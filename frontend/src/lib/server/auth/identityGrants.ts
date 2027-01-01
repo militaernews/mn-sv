@@ -2,10 +2,9 @@
  * Subjects are stored as SHA-256 hashes so the source holds no personal data.
  * `FALLBACK_ROLE_GRANTS` (`<sha256 of subject>:<role>`, comma-separated) adds
  * more without a code change. */
-import { createHash } from 'node:crypto';
 import type { IdentityRole } from '../data/dataApi.js';
 
-const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+const digest = (value: string) => new Bun.CryptoHasher('sha256').update(value).digest('hex');
 
 const HASHED_GRANTS: Record<string, IdentityRole> = {
 	'2c8caee7988008977be9d7f01eff12221aa6d60ef21e226bb543071e9272d7ae': 'admin',

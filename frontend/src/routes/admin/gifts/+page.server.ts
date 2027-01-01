@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import {
 	actionFail,
 	actionOk,
@@ -59,7 +58,8 @@ export const actions = adminActions({
 			if (unsure) return unsure;
 			if (taken) return actionFail(409, 'adminGiftsTaken');
 		}
-		const code = own ?? randomBytes(9).toString('base64url');
+		const code =
+			own ?? Buffer.from(crypto.getRandomValues(new Uint8Array(9))).toString('base64url');
 		try {
 			await createGift({ code, kind, days, maxUses, validFrom, validUntil });
 		} catch (err) {

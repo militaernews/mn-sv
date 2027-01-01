@@ -7,7 +7,6 @@
  *   server with `LITFASS_SITE_TOKEN` and their litfass id (see `litfassUid`). The browser
  *   never sees the token.
  */
-import { createHash } from 'node:crypto';
 import type { Viewer } from '#lib/rights.js';
 
 const TIMEOUT_MS = 25_000;
@@ -49,7 +48,9 @@ export function litfassUid(viewer: Viewer | null | undefined): number | null {
 	const telegram = telegramUid(viewer);
 	if (telegram !== null) return telegram;
 	if (!viewer?.signedIn || !viewer.provider || !viewer.sub) return null;
-	const digest = createHash('sha256').update(`site:${viewer.provider}:${viewer.sub}`).digest();
+	const digest = new Bun.CryptoHasher('sha256')
+		.update(`site:${viewer.provider}:${viewer.sub}`)
+		.digest();
 	// 48 bits: well inside both Number.MAX_SAFE_INTEGER and the server's 2**53 bound.
 	return -(digest.readUIntBE(0, 6) || 1);
 }

@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { inviteAccessEnd, inviteOrder, inviteState } from '#lib/admin/access.js';
 import { personName } from '#lib/admin/people.js';
 import { mapSection } from '#lib/admin/section.js';
@@ -82,7 +81,7 @@ export const actions = adminActions({
 		const parsed = parseInvite(await request.formData());
 		if (!parsed.ok) return actionFail(400, parsed.message);
 		const { telegramId, username, days } = parsed.value;
-		const code = randomBytes(12).toString('base64url');
+		const code = Buffer.from(crypto.getRandomValues(new Uint8Array(12))).toString('base64url');
 		const createdBy = requireRight(locals, 'admin').uid;
 		const failed = await backendWrite(() =>
 			createEditorInvite(code, telegramId, createdBy, days, username)

@@ -3,7 +3,6 @@
 import { getUser, insertUser, updateUser, type UserRow } from './newsmixApi';
 import { getRole, roleSubject } from '#lib/server/data/dataApi.js';
 import { fallbackRole } from '#lib/server/auth/identityGrants.js';
-import crypto from 'crypto';
 
 export interface TelegramProfile {
 	username: string | null;

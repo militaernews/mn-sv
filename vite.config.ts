@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
@@ -13,7 +12,9 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
  * hashes or nonces only the scripts it renders itself, so these are allowed here. */
 const templateScriptHashes = [
 	...readFileSync('frontend/src/app.html', 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)
-].map(([, body]) => `sha256-${createHash('sha256').update(body).digest('base64')}` as const);
+].map(
+	([, body]) => `sha256-${new Bun.CryptoHasher('sha256').update(body).digest('base64')}` as const
+);
 
 export default defineConfig({
 	// One fixed dev port for this project so it never collides with the other

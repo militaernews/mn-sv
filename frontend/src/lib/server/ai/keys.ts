@@ -5,7 +5,7 @@
  * AI_KEY_SECRET, falling back to the session secret the site already has.
  * Rotating that secret makes old keys undecryptable - they must be re-entered.
  */
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv } from 'node:crypto';
 import { deleteAiKey, getAiKey, listAiKeys, markAiKeyUsed, saveAiKey } from '../data/dataApi.js';
 import { currentModel, type AiKeySummary, type AiProvider } from '#lib/ai/providers.js';
 
@@ -20,11 +20,11 @@ export function keySecret(): string {
 
 /** A stable 32-byte key from the configured secret. */
 function encryptionKey(): Buffer {
-	return createHash('sha256').update(`mn-ai-keys:${VERSION}:${keySecret()}`).digest();
+	return new Bun.CryptoHasher('sha256').update(`mn-ai-keys:${VERSION}:${keySecret()}`).digest();
 }
 
 export function encryptKey(plain: string): string {
-	const iv = randomBytes(12);
+	const iv = Buffer.from(crypto.getRandomValues(new Uint8Array(12)));
 	const cipher = createCipheriv('aes-256-gcm', encryptionKey(), iv);
 	const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
 	return [

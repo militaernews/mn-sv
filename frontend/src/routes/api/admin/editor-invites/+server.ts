@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { error, json } from '@sveltejs/kit';
 import { requireRight } from '#lib/server/auth/viewer.js';
 import {
@@ -35,7 +34,7 @@ export async function POST({ request, cookies, locals }) {
 		String(body.username ?? '')
 			.trim()
 			.slice(0, 64) || null;
-	const code = randomBytes(12).toString('base64url');
+	const code = Buffer.from(crypto.getRandomValues(new Uint8Array(12))).toString('base64url');
 	const days = Math.min(Math.max(Number(body.days) || 7, 1), 90);
 	const createdBy = requireRight(locals, 'admin').uid;
 	await createEditorInvite(code, telegramId, createdBy, days, username);

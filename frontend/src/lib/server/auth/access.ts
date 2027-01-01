@@ -3,7 +3,7 @@
  * The pass (`mn-access`) caches a viewer's plan or granted role. Its format is
  * `base64url(json).signature`; only `uid`, `plan` and `exp` are required, so
  * passes issued before the optional fields existed still verify. */
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 
 import { addUsage, getUsage } from '../data/dataApi.js';
@@ -33,7 +33,7 @@ function secret(): string {
 }
 
 function sign(payload: string): string {
-	return createHmac('sha256', secret()).update(payload).digest('base64url');
+	return new Bun.CryptoHasher('sha256', secret()).update(payload).digest('base64url');
 }
 
 export function signedAccess(access: Access): string {
@@ -93,7 +93,7 @@ export function accountUid(session: { provider: string; sub: string }): number {
 		const id = Number(session.sub);
 		if (Number.isSafeInteger(id) && id > 0) return id;
 	}
-	const id = createHash('sha256')
+	const id = new Bun.CryptoHasher('sha256')
 		.update(`${session.provider}:${session.sub}`)
 		.digest()
 		.readUInt32BE(0);

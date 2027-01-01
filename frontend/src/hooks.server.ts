@@ -1,4 +1,3 @@
-import { createHmac, randomUUID } from 'node:crypto';
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
@@ -21,7 +20,7 @@ const REQUEST_ID = /^[a-z0-9-]{1,64}$/i;
 const APP_OPEN_COOKIE = 'mn-app-open';
 
 function appOpenToken(key: string): string {
-	const sig = createHmac('sha256', process.env.TELEGRAM_BOT_TOKEN ?? '')
+	const sig = new Bun.CryptoHasher('sha256', process.env.TELEGRAM_BOT_TOKEN ?? '')
 		.update(key)
 		.digest('base64url');
 	return `${Buffer.from(key).toString('base64url')}.${sig}`;
@@ -67,7 +66,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Reuse a caller-supplied id when it is well-formed, so logs and traces line up.
 	const supplied = event.request.headers.get('x-request-id') ?? '';
-	const requestId = REQUEST_ID.test(supplied) ? supplied.slice(0, 16) : randomUUID().slice(0, 12);
+	const requestId = REQUEST_ID.test(supplied)
+		? supplied.slice(0, 16)
+		: crypto.randomUUID().slice(0, 12);
 	event.locals.requestId = requestId;
 
 	// One viewer per request: session, pass, role and rights, resolved once.
@@ -174,7 +175,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 /** Log every error with a request id and the acting session/plan for tracing. */
 export const handleError: HandleServerError = ({ error, event, kind }) => {
-	const requestId = event.locals.requestId ?? randomUUID();
+	const requestId = event.locals.requestId ?? crypto.randomUUID();
 	const err = kind === 'unknown' && error instanceof Error ? error : undefined;
 	// Expected failures (`error(401, …)` and friends) carry a status and a `body`
 	// instead of being an Error; they are answers, not faults.

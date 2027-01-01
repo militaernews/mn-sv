@@ -1,5 +1,5 @@
 /** Signed cookie sessions for the site's Google and Telegram logins. No database required. */
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 import { sameDigest } from './tg.js';
 
@@ -34,7 +34,7 @@ function secret(): string {
 }
 
 function sign(body: string): string {
-	return createHmac('sha256', secret()).update(body).digest('base64url');
+	return new Bun.CryptoHasher('sha256', secret()).update(body).digest('base64url');
 }
 
 function cookiesOptions(maxAge = MAX_AGE) {
@@ -110,10 +110,10 @@ export function googleConfigured(): boolean {
 }
 
 export function startGoogleLogin(cookies: Cookies): string {
-	const state = randomBytes(16).toString('hex');
+	const state = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('hex');
 	// PKCE binds the authorization code to this browser, so a code injected
 	// from elsewhere cannot be redeemed here.
-	const verifier = randomBytes(32).toString('base64url');
+	const verifier = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
 	cookies.set(STATE_COOKIE, state, cookiesOptions(600));
 	cookies.set(VERIFIER_COOKIE, verifier, cookiesOptions(600));
 	const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -122,7 +122,10 @@ export function startGoogleLogin(cookies: Cookies): string {
 	url.searchParams.set('response_type', 'code');
 	url.searchParams.set('scope', 'openid email profile');
 	url.searchParams.set('state', state);
-	url.searchParams.set('code_challenge', createHash('sha256').update(verifier).digest('base64url'));
+	url.searchParams.set(
+		'code_challenge',
+		new Bun.CryptoHasher('sha256').update(verifier).digest('base64url')
+	);
 	url.searchParams.set('code_challenge_method', 'S256');
 	url.searchParams.set('prompt', 'select_account');
 	return url.toString();
@@ -189,8 +192,8 @@ export function verifyTelegramLogin(
 		.map(([key, value]) => `${key}=${value}`)
 		.join('\n');
 	// Login Widget uses SHA256(bot token) as the HMAC key (WebApp init data uses a different one).
-	const secret = createHash('sha256').update(token).digest();
-	const expected = createHmac('sha256', secret).update(data).digest('hex');
+	const secret = new Bun.CryptoHasher('sha256').update(token).digest();
+	const expected = new Bun.CryptoHasher('sha256', secret).update(data).digest('hex');
 	if (!sameDigest(expected, hash)) return null;
 	const id = params.get('id');
 	if (!id || !/^\d+$/.test(id)) return null;

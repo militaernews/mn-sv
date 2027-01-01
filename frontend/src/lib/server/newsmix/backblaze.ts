@@ -1,5 +1,4 @@
 // src/lib/server/backblaze.ts
-import { randomUUID } from 'crypto';
 const env = process.env;
 
 const S3_ACCESS_KEY = env.S3_ACCESS_KEY ?? '';
@@ -105,7 +104,7 @@ export async function uploadFile(
 
 		// Generate unique key with file extension
 		const extension = fileName.split('.').pop() || '';
-		const uniqueKey = `${randomUUID()}.${extension}`;
+		const uniqueKey = `${crypto.randomUUID()}.${extension}`;
 
 		await s3Client().write(uniqueKey, processedBuffer, { type: finalContentType });
 
