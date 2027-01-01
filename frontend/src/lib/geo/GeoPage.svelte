@@ -101,7 +101,7 @@
 	const low = $derived(h < 512);
 	const side = $derived(w >= 1000 ? 368 : 320);
 
-	/** Notices and the back-to-top button clear the measured bottom bar and tool strip. */
+	/** Notices clear the measured bottom bar and tool strip. */
 	$effect(() => {
 		if (!w || wide) return;
 		const height = (footHeight || 56) + (stage.map && !stage.panel ? toolsHeight + 4 : 0);

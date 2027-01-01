@@ -9,7 +9,6 @@
 	import CommandPalette from '#lib/CommandPalette.svelte';
 	import InstallHint from '#lib/InstallHint.svelte';
 	import ShortcutsDialog from '#lib/ShortcutsDialog.svelte';
-	import BackToTop from '#lib/BackToTop.svelte';
 	import Toaster from '#lib/Toaster.svelte';
 	import { localeState } from '#lib/locale.svelte.js';
 	import { lockPinchZoom } from '#lib/pinchZoom.js';
@@ -108,7 +107,16 @@
 	// Error pages always scroll normally, even on a tool's path.
 	const appShell = $derived(page.url.pathname === '/geo' && !page.error);
 	/** App sections that carry their own navigation and end without the site footer. */
-	const FOOTERLESS = ['/litfass', '/viz', '/osint2', '/geo', '/chart', '/newsmix'];
+	const FOOTERLESS = [
+		'/litfass',
+		'/viz',
+		'/osint2',
+		'/geo',
+		'/chart',
+		'/newsmix',
+		'/intel',
+		'/socmed'
+	];
 	const footerless = $derived(
 		!page.error &&
 			FOOTERLESS.some(
@@ -156,7 +164,6 @@
 	{#if !appShell && !footerless}<SiteFooter />{/if}
 </div>
 
-{#if !appShell}<BackToTop />{/if}
 <InstallHint />
 <CommandPalette />
 <ShortcutsDialog />

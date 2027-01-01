@@ -81,6 +81,7 @@ switch cleanly. Never hardcode a single theme's colour in a component.
 - Desktop: sidebar or step rail + main panel; no full-width walls of controls.
 - Mobile: single column, fixed bottom navigation where there are 3–5 main views.
 - Every data view has explicit empty, loading and error states.
+- Do not add a floating scroll-to-top / back-to-top button; it was removed on purpose.
 - Tables scroll horizontally rather than squeezing; key figures get cards.
 - Telegram Mini Apps use the client's `colorScheme` and `themeParams`, remove decorative
   gradients and reduce top padding.

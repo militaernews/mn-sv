@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import opentype from 'opentype.js';
+import * as opentype from 'opentype.js';
 import sharp from 'sharp';
 import { readFile } from 'node:fs/promises';
 import { decompress } from 'wawoff2';

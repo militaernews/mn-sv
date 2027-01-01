@@ -36,19 +36,15 @@
 	aria-label={m.docsOnThisPage()}
 	data-sveltekit-replacestate
 >
-	<button
-		type="button"
+	<div
 		class={[
 			'grid min-w-0 min-h-11 flex-none items-center rounded-full text-left [transition:grid-template-columns_220ms_ease,opacity_180ms_ease,margin_220ms_ease] motion-reduce:transition-none [&>*]:min-w-0 [&>*]:overflow-hidden',
 			away ? 'mr-[0.6rem] grid-cols-[1fr] opacity-100' : 'grid-cols-[0fr] opacity-0'
 		]}
-		title={m.toTop()}
-		aria-label={m.toTop()}
-		inert={!away}
-		onclick={() => window.scrollTo({ top: 0 })}
+		aria-hidden={!away}
 	>
 		{@render who()}
-	</button>
+	</div>
 	<div class="min-w-0 flex-1">
 		<FilterChips
 			label={m.docsOnThisPage()}

@@ -1,4 +1,4 @@
-import type opentype from 'opentype.js';
+import type * as opentype from 'opentype.js';
 import {
 	DEFAULT_WATERMARK_POSITIONS,
 	parseWatermarkPositions,
@@ -295,7 +295,7 @@ function imageContent(input: BrandInput): Content {
 /** Parse a raw TTF/OTF buffer. opentype.js is several hundred kilobytes, so it is
  * fetched only when a custom font is first used instead of on every page load. */
 export async function parseBrandFont(buffer: ArrayBuffer): Promise<opentype.Font> {
-	const { default: opentype } = await import('opentype.js');
+	const opentype = await import('opentype.js');
 	return opentype.parse(buffer);
 }
 

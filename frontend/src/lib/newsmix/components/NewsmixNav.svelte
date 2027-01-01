@@ -36,7 +36,7 @@
 		return path === href || path.startsWith(`${href}/`);
 	}
 
-	/* The dock is fixed only on phones; floating notices and back-to-top buttons clear it there. */
+	/* The dock is fixed only on phones; floating notices clear it there. */
 	$effect(() => {
 		const phone = matchMedia('(width < 40rem)');
 		const root = document.documentElement.style;

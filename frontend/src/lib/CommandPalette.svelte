@@ -20,7 +20,6 @@
 	import IconLink from '~icons/lucide/link';
 	import IconShuffle from '~icons/lucide/shuffle';
 	import IconKeyboard from '~icons/lucide/keyboard';
-	import IconArrowUp from '~icons/lucide/arrow-up';
 	import IconArrowUpRight from '~icons/lucide/arrow-up-right';
 	import IconNewspaper from '~icons/lucide/newspaper';
 	import IconLock from '~icons/lucide/lock';
@@ -252,14 +251,6 @@
 				run: () => changeLocale(code)
 			});
 		}
-		list.push({
-			id: 'to-top',
-			group: 'actions',
-			title: m.toTop(),
-			keywords: 'top scroll oben anfang нагору',
-			icon: IconArrowUp,
-			run: () => window.scrollTo({ top: 0 })
-		});
 		return list;
 	});
 

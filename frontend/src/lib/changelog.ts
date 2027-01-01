@@ -76,12 +76,17 @@ export const CHANGELOG: Release[] = [
 			{
 				scope: 'general',
 				kind: 'added',
-				text: 'Litfass has a bottom navigation bar on phones like Newsmix, and the app pages end without the site footer'
+				text: 'Litfass has a bottom navigation bar on phones like Newsmix, and the app pages, Intel and Socmed end without the site footer'
 			},
 			{
 				scope: 'general',
 				kind: 'fixed',
 				text: 'Pinch zoom is turned off across the site except on maps and the citation graph'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The floating scroll-to-top button is gone'
 			}
 		]
 	},

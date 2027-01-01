@@ -105,7 +105,7 @@
 		measureTabs();
 	});
 
-	/* The phone dock is fixed above the page; floating notices and back-to-top clear it there. */
+	/* The phone dock is fixed above the page; floating notices clear it there. */
 	$effect(() => {
 		if (views.length <= 1) return;
 		const phone = matchMedia('(width < 40rem)');
