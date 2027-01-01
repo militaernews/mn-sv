@@ -30,7 +30,7 @@
 	.pane {
 		min-width: 0;
 		border: 1px solid var(--line);
-		border-radius: 1.25rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		padding: 1.15rem 1.25rem 1.3rem;
 		font-size: 0.9375rem;

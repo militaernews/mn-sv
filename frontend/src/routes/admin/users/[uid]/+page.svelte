@@ -371,10 +371,12 @@
 					<p class="admin-empty">{m.adminUsersPassesEmpty()}</p>
 				{:else}
 					<PassLine passes={user.passes.entries} active={user.passes.active} now={data.checkedAt} />
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
 					<div
 						class={['admin-stack', user.passes.entries.length > 0 && 'mt-4']}
 						role="region"
 						aria-labelledby="passes"
+						tabindex="0"
 					>
 						<table class="admin-table">
 							<thead>

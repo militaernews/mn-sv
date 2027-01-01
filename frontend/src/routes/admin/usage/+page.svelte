@@ -3,11 +3,11 @@
 	import { navigating, page } from '$app/state';
 	import IconChartColumn from '~icons/lucide/chart-column';
 	import IconCompass from '~icons/lucide/compass';
-	import IconInfo from '~icons/lucide/info';
 	import IconList from '~icons/lucide/list';
 	import IconMousePointerClick from '~icons/lucide/mouse-pointer-click';
 	import IconShieldCheck from '~icons/lucide/shield-check';
 	import IconUsers from '~icons/lucide/users-round';
+	import Notice from '#lib/Notice.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import AdminCard from '#lib/admin/AdminCard.svelte';
 	import BarChart from '#lib/admin/BarChart.svelte';
@@ -68,7 +68,7 @@
 		<a
 			href={link(days)}
 			class="admin-button-quiet"
-			aria-current={range === days ? 'true' : undefined}
+			aria-current={range === days ? 'page' : undefined}
 			data-sveltekit-reset="false"
 		>
 			{m.adminUsageDays({ days })}
@@ -101,15 +101,16 @@
 			<!-- The first day that is left has only a part of its events. -->
 			{const complete = $derived(USAGE_RANGES.findLast((days) => days < series.length))}
 			{#if cut}
-				<p class="cut">
-					<IconInfo class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-					<span>
-						{m.adminUsageCut({ count: full(EVENT_CAP, locale), date: formatDate(cut) })}
-						{#if complete}
-							<a href={link(complete)}>{m.adminUsageComplete({ days: complete })}</a>
-						{/if}
-					</span>
-				</p>
+				<div class="cut-wrap">
+					<Notice tone="hint">
+						<p class="cut-text">
+							{m.adminUsageCut({ count: full(EVENT_CAP, locale), date: formatDate(cut) })}
+							{#if complete}
+								<a href={link(complete)}>{m.adminUsageComplete({ days: complete })}</a>
+							{/if}
+						</p>
+					</Notice>
+				</div>
 			{/if}
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
 				<Stat
@@ -278,18 +279,13 @@
 		font-weight: 700;
 		color: var(--strong);
 	}
-	.cut {
-		display: flex;
-		gap: 0.5rem;
+	.cut-wrap {
 		margin-bottom: 0.875rem;
-		border-radius: 0.75rem;
-		background: color-mix(in oklab, var(--color-warning) 14%, var(--card));
-		padding: 0.625rem 0.875rem;
-		font-size: 0.8125rem;
-		text-wrap: pretty;
-		color: var(--ink);
 	}
-	.cut a {
+	.cut-text {
+		text-wrap: pretty;
+	}
+	.cut-text a {
 		font-weight: 700;
 		text-decoration: underline;
 		text-underline-offset: 3px;

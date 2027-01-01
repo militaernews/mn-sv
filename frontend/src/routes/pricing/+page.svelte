@@ -220,7 +220,6 @@
 {#key localeState.value}
 	<SeoHead title={m.plansTitle()} description={m.plansText()} path="/pricing" />
 	<PageShell>
-		<AccountNav />
 		<PageHeader title={m.plansTitle()} lead={m.plansText()}>
 			{#if staff}
 				<p class="mine mt-4"><IconCheck class="size-5" aria-hidden="true" /> {m.pricingRole()}</p>
@@ -240,6 +239,7 @@
 				</p>
 			{/if}
 		</PageHeader>
+		<AccountNav />
 
 		{#if tool}
 			<section class="door">
@@ -258,12 +258,12 @@
 				{#if level === 'free'}
 					<p class="lock">
 						<IconLock class="size-4.5 shrink-0" aria-hidden="true" />
-						{m.pricingToolLocked({ tool: tool.text[lang].name })}
+						<span class="min-w-0">{m.pricingToolLocked({ tool: tool.text[lang].name })}</span>
 					</p>
 				{:else}
 					<p class="lock is-open">
 						<IconUnlock class="size-4.5 shrink-0" aria-hidden="true" />
-						{m.pricingUnlocked({ tool: tool.text[lang].name })}
+						<span class="min-w-0">{m.pricingUnlocked({ tool: tool.text[lang].name })}</span>
 						<a href={target}>
 							{m.homeTaskOpen({ name: tool.text[lang].name })}
 							<IconArrowRight class="size-4" aria-hidden="true" />
@@ -274,12 +274,12 @@
 		{:else if data.gated && level === 'free'}
 			<p class="lock is-alone">
 				<IconLock class="size-4.5 shrink-0" aria-hidden="true" />
-				{m.pricingRequired()}
+				<span class="min-w-0">{m.pricingRequired()}</span>
 			</p>
 		{/if}
 
 		<div class="layout">
-			<section aria-labelledby="wishes">
+			<section class="compare" aria-labelledby="wishes">
 				<div class="head">
 					<div>
 						<h2 id="wishes">{m.homeTaskLabel()}</h2>
@@ -351,7 +351,7 @@
 				</div>
 			</div>
 
-			<section aria-labelledby="questions">
+			<section class="questions" aria-labelledby="questions">
 				<div class="head">
 					<h2 id="questions">{m.pricingQuestions()}</h2>
 				</div>
@@ -371,7 +371,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-		border-radius: 1.1rem;
+		border-radius: var(--card-radius);
 		background: var(--accent-soft);
 		padding: 0.6rem 1rem 0.6rem 0.75rem;
 		font-weight: 700;
@@ -405,7 +405,7 @@
 		margin-top: 1.5rem;
 		overflow: hidden;
 		border: 1px solid var(--line);
-		border-radius: 1.375rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		padding: 1.1rem 1.1rem 0;
 	}
@@ -436,19 +436,21 @@
 		grid-column: 1 / -1;
 		align-items: center;
 		gap: 0.5rem 0.6rem;
+		min-width: 0;
 		margin-inline: -1.1rem;
 		background: var(--accent-soft);
 		padding: 0.75rem 1.1rem;
 		font-size: 0.9375rem;
 		font-weight: 700;
+		overflow-wrap: anywhere;
 		color: var(--accent);
 	}
-	.lock:not(.is-open) {
-		flex-wrap: nowrap;
+	.lock > span {
+		min-width: 0;
 	}
 	.lock.is-alone {
 		margin: 1.5rem 0 0;
-		border-radius: 1.1rem;
+		border-radius: var(--card-radius);
 	}
 	.lock a {
 		display: inline-flex;
@@ -596,7 +598,7 @@
 	}
 	.free {
 		border: 1px solid var(--line);
-		border-radius: 1.375rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		padding: 0.9rem 1.1rem 0.6rem;
 	}
@@ -667,14 +669,27 @@
 	@media (min-width: 64rem) {
 		.layout {
 			grid-template-columns: minmax(0, 1fr) 19.5rem;
-			grid-template-rows: auto 1fr;
+			grid-template-rows: auto auto auto;
 			column-gap: 1.5rem;
+			row-gap: 0;
+		}
+		.compare {
+			display: grid;
+			grid-column: 1;
+			grid-row: 1 / span 2;
+			grid-template-rows: subgrid;
+			min-width: 0;
 		}
 		.side {
 			grid-column: 2;
-			grid-row: 1 / span 2;
-			/* Level with the comparison, below its heading. */
-			padding-top: 4.4rem;
+			grid-row: 2 / span 2;
+			min-width: 0;
+		}
+		.questions {
+			grid-column: 1;
+			grid-row: 3;
+			min-width: 0;
+			margin-top: 1.75rem;
 		}
 		.passes {
 			position: sticky;

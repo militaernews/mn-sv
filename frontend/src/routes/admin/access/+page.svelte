@@ -320,7 +320,13 @@
 					<p class="admin-empty">{m.adminRolesEmpty()}</p>
 				{:else}
 					<FilterChips options={filters} bind:value={filter} label={m.adminRolesRole()} small />
-					<div class="admin-stack is-holders mt-3" role="region" aria-labelledby="roles">
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
+					<div
+						class="admin-stack is-holders mt-3"
+						role="region"
+						aria-labelledby="roles"
+						tabindex="0"
+					>
 						<table class="admin-table">
 							<thead>
 								<tr>
@@ -505,7 +511,8 @@
 						label={m.adminInvitesStatus()}
 						small
 					/>
-					<div class="admin-stack mt-3" role="region" aria-labelledby="invites">
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
+					<div class="admin-stack mt-3" role="region" aria-labelledby="invites" tabindex="0">
 						<table class="admin-table">
 							<thead>
 								<tr>

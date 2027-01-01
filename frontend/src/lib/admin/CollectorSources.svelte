@@ -169,11 +169,13 @@
 <svelte:window {onkeydown} />
 
 <form method="POST" action="?/assign" use:enhance={bulk}>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
 	<div
 		class={['admin-stack', loading && 'is-loading']}
 		role="region"
 		aria-labelledby="sources"
 		aria-busy={loading}
+		tabindex="0"
 	>
 		{#if accounts.length}
 			<label class="every">

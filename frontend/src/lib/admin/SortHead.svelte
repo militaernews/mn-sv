@@ -21,18 +21,23 @@
 	} = $props();
 
 	const direction = $derived(directionOf(order, column, first));
-	// As a spread, because the element types do not know this attribute yet.
-	const sortable = $derived({ 'aria-description': m.adminSortable() });
+	const state = $derived(
+		direction === 'ascending'
+			? m.adminSortAscending()
+			: direction === 'descending'
+				? m.adminSortDescending()
+				: m.adminSortable()
+	);
 </script>
 
 <th scope="col" class="sort-head" aria-sort={direction}>
 	<button
 		type="button"
 		class={[end && 'justify-end']}
-		{...sortable}
 		onclick={() => (order = turned(order, column))}
 	>
 		{label}
+		<span class="sr-only">{state}</span>
 		<IconArrowDown class="size-3.5 shrink-0" aria-hidden="true" />
 	</button>
 </th>

@@ -74,7 +74,7 @@
 		flex-direction: column;
 		overflow: hidden;
 		border: 1px solid var(--line);
-		border-radius: 1.1rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		cursor: pointer;
 		transition:

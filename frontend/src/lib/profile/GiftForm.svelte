@@ -61,7 +61,7 @@
 				autocapitalize="none"
 				spellcheck="false"
 				enterkeyhint="go"
-				aria-invalid={problem === 'invalid' || undefined}
+				aria-invalid={problem ? 'true' : undefined}
 				aria-describedby="gift-answer"
 			/>
 			<button type="submit" class={PRIMARY} aria-busy={busy}>
@@ -71,7 +71,11 @@
 				{m.giftRedeem()}
 			</button>
 		</div>
-		<div id="gift-answer" role="status">
+		<div
+			id="gift-answer"
+			role={problem ? 'alert' : 'status'}
+			aria-live={problem ? 'assertive' : 'polite'}
+		>
 			{#if gift}
 				<p class="answer is-good">
 					<IconCheck class="size-5" aria-hidden="true" />

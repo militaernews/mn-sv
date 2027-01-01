@@ -9,12 +9,21 @@
 
 	let { pass }: { /** The running pass that ends with the account. */ pass?: string } = $props();
 
+	const own = $props.id();
+	const phraseId = `${own}-phrase`;
+	const hintId = `${own}-hint`;
+	const failedId = `${own}-failed`;
+
 	let dialog = $state<Dialog>();
 	let typed = $state('');
 	let alsoHere = $state(false);
 	let busy = $state(false);
 	let failed = $state(false);
 	const allowed = $derived(confirmsDelete(typed));
+	const needsPhrase = $derived(typed !== '' && !allowed);
+	const describedBy = $derived(
+		[needsPhrase && hintId, failed && failedId].filter(Boolean).join(' ') || undefined
+	);
 
 	function open(opener: HTMLElement) {
 		typed = '';
@@ -55,20 +64,26 @@
 	<p>{m.settingsDeleteText()}</p>
 	{#if pass}<p class="pass">{pass}</p>{/if}
 
-	<label for="delete-phrase">{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}</label>
+	<label for={phraseId}>{m.settingsDeleteConfirmLabel({ phrase: DELETE_PHRASE })}</label>
 	<div class="field">
 		<input
-			id="delete-phrase"
+			id={phraseId}
 			bind:value={typed}
 			autocomplete="off"
 			autocorrect="off"
 			autocapitalize="characters"
 			spellcheck="false"
 			enterkeyhint="done"
-			aria-describedby={failed ? 'delete-failed' : undefined}
+			aria-invalid={needsPhrase ? 'true' : undefined}
+			aria-describedby={describedBy}
 		/>
 		<IconCheck class={['ok', allowed && 'is-ok']} aria-hidden="true" />
 	</div>
+	{#if needsPhrase}
+		<p id={hintId} class="hint" role="status">
+			{m.settingsDeleteConfirmHint({ phrase: DELETE_PHRASE })}
+		</p>
+	{/if}
 
 	<label class="also">
 		<input type="checkbox" class="checkbox checkbox-primary" bind:checked={alsoHere} />
@@ -76,7 +91,7 @@
 	</label>
 
 	{#if failed}
-		<p id="delete-failed" class="failed" role="alert">{m.settingsDeleteFailed()}</p>
+		<p id={failedId} class="failed" role="alert">{m.settingsDeleteFailed()}</p>
 	{/if}
 
 	{#snippet actions()}
@@ -154,6 +169,12 @@
 	.failed {
 		font-weight: 700;
 		color: var(--red);
+	}
+	.hint {
+		margin-top: 0.4rem;
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		color: var(--muted);
 	}
 	.mark {
 		display: grid;

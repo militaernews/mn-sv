@@ -30,7 +30,7 @@
 	.questions {
 		interpolate-size: allow-keywords;
 		border: 1px solid var(--line);
-		border-radius: 1.375rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		padding: 0.25rem;
 	}

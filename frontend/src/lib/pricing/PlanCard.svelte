@@ -91,7 +91,7 @@
 	.pass {
 		scroll-margin-top: calc(var(--site-header) + 1rem);
 		border: 1px solid var(--line);
-		border-radius: 1.375rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		padding: 1rem 1.1rem 0.9rem;
 		transition:

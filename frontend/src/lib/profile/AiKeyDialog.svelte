@@ -23,6 +23,13 @@
 		onsaved: (keys: AiKeySummary[], note: string) => void;
 	} = $props();
 
+	const own = $props.id();
+	const keyId = `${own}-key`;
+	const hintId = `${own}-key-hint`;
+	const problemId = `${own}-key-problem`;
+	const modelId = `${own}-model`;
+	const providerName = `${own}-provider`;
+
 	let dialog = $state<Dialog>();
 	let field = $state<HTMLInputElement>();
 	let provider = $state<AiProvider>('openrouter');
@@ -108,7 +115,7 @@
 				<label class="choice">
 					<input
 						type="radio"
-						name="ai-provider"
+						name={providerName}
 						value={id}
 						bind:group={provider}
 						onchange={() => (recognised = false)}
@@ -123,14 +130,14 @@
 	</fieldset>
 
 	<div class="named">
-		<label for="ai-key">{m.aiProviderKey()}</label>
+		<label for={keyId}>{m.aiProviderKey()}</label>
 		<a href={meta.keyUrl} target="_blank" rel="noreferrer noopener">
 			{m.aiProviderGetKey()}
 			<IconExternal class="size-3.5" aria-hidden="true" />
 		</a>
 	</div>
 	<input
-		id="ai-key"
+		id={keyId}
 		class="field is-code"
 		type="password"
 		bind:this={field}
@@ -142,16 +149,16 @@
 		spellcheck="false"
 		enterkeyhint="done"
 		aria-invalid={problem ? 'true' : undefined}
-		aria-describedby="ai-key-hint{problem ? ' ai-key-problem' : ''}"
+		aria-describedby={problem ? `${hintId} ${problemId}` : hintId}
 	/>
-	<p id="ai-key-hint" class="hint" role="status">
+	<p id={hintId} class="hint" role="status">
 		{recognised ? m.aiProviderRecognised({ provider: meta.label }) : ''}
 		{replaces ? m.aiProviderAlreadyLinked() : ''}
 	</p>
 
-	<div class="named"><label for="ai-model">{m.aiProviderModel()}</label></div>
+	<div class="named"><label for={modelId}>{m.aiProviderModel()}</label></div>
 	<input
-		id="ai-model"
+		id={modelId}
 		class="field is-code"
 		bind:value={() => model, (text) => (models[provider] = text)}
 		placeholder={meta.defaultModel}
@@ -162,7 +169,7 @@
 		enterkeyhint="done"
 	/>
 
-	{#if problem}<p id="ai-key-problem" class="problem" role="alert">{problem}</p>{/if}
+	{#if problem}<p id={problemId} class="problem" role="alert">{problem}</p>{/if}
 
 	{#snippet actions()}
 		<button type="button" class={QUIET} disabled={busy} onclick={() => dialog?.close()}>

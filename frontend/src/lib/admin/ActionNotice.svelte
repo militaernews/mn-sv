@@ -9,7 +9,10 @@
 	let { result }: { result: AdminActionResult | null | undefined } = $props();
 </script>
 
-<div aria-live="polite" role="status">
+<div
+	role={result?.message && !result.ok ? 'alert' : 'status'}
+	aria-live={result?.message && !result.ok ? 'assertive' : 'polite'}
+>
 	{#if result?.message}
 		<p class="admin-notice" data-tone={result.ok ? 'ok' : 'bad'}>
 			{#if result.ok}

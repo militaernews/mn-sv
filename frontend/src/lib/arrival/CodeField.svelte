@@ -43,12 +43,19 @@
 			autocapitalize="none"
 			spellcheck="false"
 			enterkeyhint="go"
-			aria-invalid={wrong || undefined}
+			aria-invalid={wrong ? 'true' : undefined}
 			aria-describedby="{id}-said"
 		/>
 		<button type="submit" class={PRIMARY}>{action}</button>
 	</div>
-	<p id="{id}-said" class="said" role="status">{wrong ? unreadable : ''}</p>
+	<p
+		id="{id}-said"
+		class="said"
+		role={wrong ? 'alert' : 'status'}
+		aria-live={wrong ? 'assertive' : 'polite'}
+	>
+		{wrong ? unreadable : ''}
+	</p>
 </form>
 
 <style>

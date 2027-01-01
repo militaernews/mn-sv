@@ -175,7 +175,7 @@
 		{/if}
 	{/snippet}
 	{#snippet status()}
-		<p id="users-list" class="text-xs text-[var(--muted)]" aria-live="polite">
+		<p class="text-xs text-[var(--muted)]" aria-live="polite">
 			{narrowed || query.trim()
 				? m.adminUsersShown({ count: full(shown.length, localeState.value) })
 				: loaded.cut
@@ -183,10 +183,12 @@
 					: m.adminUsersCount({ count: loaded.rows.length })}
 		</p>
 	{/snippet}
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
 	<div
 		class={['admin-stack mt-3', waiting && 'is-waiting']}
 		role="region"
-		aria-labelledby="users-list"
+		aria-label={m.adminNavUsers()}
+		tabindex="0"
 		bind:this={list}
 	>
 		<table class="admin-table">

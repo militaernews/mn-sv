@@ -201,7 +201,8 @@
 							</p>
 						{/if}
 					{/snippet}
-					<div class="admin-stack mt-3" role="region" aria-labelledby="codes">
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -- wide table scrolls here -->
+					<div class="admin-stack mt-3" role="region" aria-labelledby="codes" tabindex="0">
 						<table class="admin-table">
 							<thead>
 								<tr>

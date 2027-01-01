@@ -175,11 +175,13 @@
 						{phase === 'idle' ? m.loginTelegram() : m.loginAgain()}
 					{/snippet}
 					{#if inTelegram}
-						<a class="provider telegram" href="/auth/webapp{nextQuery}">{@render telegram()}</a>
+						<a class="provider telegram mn-button" href="/auth/webapp{nextQuery}"
+							>{@render telegram()}</a
+						>
 						<p class="note">{m.loginTelegramInside()}</p>
 					{:else}
 						<a
-							class="provider telegram"
+							class="provider telegram mn-button"
 							href={botLink}
 							target="_blank"
 							rel="noopener noreferrer"
@@ -232,7 +234,7 @@
 					<div class="way">
 						{@render lastTime('google')}
 						<a
-							class="provider google"
+							class="provider google mn-button"
 							href="/auth/google{nextQuery}"
 							data-sveltekit-reload
 							onclick={() => keepWay('google')}
@@ -317,7 +319,7 @@
 		gap: 1.5rem;
 		padding: 1.25rem;
 		border: 1px solid var(--line);
-		border-radius: 1.375rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 	}
 	.intro {
@@ -352,7 +354,7 @@
 		position: relative;
 		padding: 0.875rem;
 		border: 1px solid var(--line);
-		border-radius: 1.125rem;
+		border-radius: var(--card-radius);
 		transition: border-color 200ms ease;
 	}
 	.way.live {
@@ -376,13 +378,9 @@
 	}
 	.provider {
 		display: flex;
-		min-height: 3rem;
-		align-items: center;
-		justify-content: center;
 		gap: 0.75rem;
 		padding: 0.5rem 1.25rem;
-		border-radius: 999px;
-		font-weight: 700;
+		font-size: 0.9375rem;
 		line-height: 1.25;
 		text-align: center;
 		transition:
@@ -395,19 +393,22 @@
 	}
 	.telegram {
 		/* Telegram's blue, dark enough for white text. */
+		border-color: transparent;
 		background: #1b78a8;
 		color: #fff;
 	}
 	.telegram:hover {
+		border-color: transparent;
 		filter: brightness(1.1);
+		color: #fff;
 	}
 	.google {
-		border: 1px solid var(--line);
 		background: var(--bg);
 		color: var(--strong);
 	}
 	.google:hover {
 		border-color: var(--accent);
+		color: var(--strong);
 	}
 	.note {
 		margin: 0.625rem 0.25rem 0;
@@ -489,7 +490,7 @@
 		gap: 0.75rem;
 		padding: 0.875rem 1rem;
 		border: 1px solid color-mix(in oklab, var(--color-error) 45%, var(--line));
-		border-radius: 1rem;
+		border-radius: var(--card-radius);
 		background: color-mix(in oklab, var(--color-error) 9%, var(--card));
 		font-size: 0.875rem;
 		line-height: 1.5;
@@ -507,7 +508,7 @@
 		gap: 0.25rem;
 		justify-items: start;
 		padding: 1rem;
-		border-radius: 1.125rem;
+		border-radius: var(--card-radius);
 		background: var(--accent-soft);
 		overflow-wrap: anywhere;
 	}

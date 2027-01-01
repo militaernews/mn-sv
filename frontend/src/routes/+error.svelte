@@ -84,9 +84,7 @@
 
 {#key localeState.value}
 	<main class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-6 pb-2 sm:px-6 sm:pt-8">
-		<section
-			class="about-rise overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm"
-		>
+		<section class="about-rise mn-panel overflow-hidden shadow-sm">
 			<div class="about-ribbon h-1.5 w-full" aria-hidden="true"></div>
 			<div class="p-4 sm:p-5">
 				<div
@@ -97,9 +95,7 @@
 
 				<div class="mt-4 flex flex-col items-center gap-1.5 text-center">
 					<div class="flex flex-wrap items-center justify-center gap-2">
-						<span
-							class="badge border-none bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]"
-						>
+						<span class="mn-tag is-new text-xs font-bold">
 							{status}
 						</span>
 						<h1
@@ -166,45 +162,28 @@
 				{/if}
 
 				<div class="mt-5 flex flex-wrap justify-center gap-2">
-					<a href="/" class="btn btn-primary btn-sm rounded-full">
+					<a href="/" class="mn-button is-main">
 						<IconHouse class="size-4" aria-hidden="true" />
 						{m.errorHome()}
 					</a>
 					{#if lost}
-						<button
-							type="button"
-							onclick={() => openPalette(words)}
-							class="btn btn-outline btn-sm rounded-full"
-						>
+						<button type="button" onclick={() => openPalette(words)} class="mn-button">
 							<IconSearch class="size-4" aria-hidden="true" />
 							{m.errorSearch()}
 						</button>
 					{:else}
-						<button
-							type="button"
-							onclick={() => location.reload()}
-							class="btn btn-outline btn-sm rounded-full"
-						>
+						<button type="button" onclick={() => location.reload()} class="mn-button">
 							<IconRotateCcw class="size-4" aria-hidden="true" />
 							{m.errorRetry()}
 						</button>
 					{/if}
 					{#if offline}
-						<a
-							href="/offline.html"
-							data-sveltekit-reload
-							class="btn btn-outline btn-sm rounded-full"
-						>
+						<a href="/offline.html" data-sveltekit-reload class="mn-button">
 							<IconBookOpen class="size-4" aria-hidden="true" />
 							{m.connSaved()}
 						</a>
 					{/if}
-					<a
-						href={reportLink}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="btn btn-outline btn-sm rounded-full"
-					>
+					<a href={reportLink} target="_blank" rel="noopener noreferrer" class="mn-button">
 						<IconSend class="size-4" aria-hidden="true" />
 						{m.errorReport()}
 					</a>
@@ -231,12 +210,5 @@
 	.suggestion:focus-visible {
 		border-color: var(--accent);
 		background: var(--accent-soft);
-	}
-	/* Fingers need the full 44px on the small pills. */
-	@media (pointer: coarse) {
-		.btn {
-			min-height: 2.75rem;
-			padding-inline: 1rem;
-		}
 	}
 </style>

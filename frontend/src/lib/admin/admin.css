@@ -32,7 +32,7 @@
 .admin-card {
 	min-width: 0;
 	border: 1px solid var(--line);
-	border-radius: 1.125rem;
+	border-radius: var(--card-radius);
 	background: var(--card);
 	padding: 1.25rem;
 	box-shadow: 0 12px 36px #0000000d;
@@ -179,15 +179,6 @@ a.admin-stat:active {
 }
 
 /* Tables scroll horizontally instead of squeezing. */
-.admin-table-wrap {
-	overflow-x: auto;
-	border-radius: 0.75rem;
-	border: 1px solid var(--line);
-}
-.admin-table-wrap:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
 .admin-table {
 	width: 100%;
 	border-collapse: collapse;
@@ -216,10 +207,15 @@ a.admin-stat:active {
  * so a cell names its column (`data-label`); the first cell is the title of the card. */
 .admin-stack {
 	container: admin-stack / inline-size;
-	overflow: clip;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
 	border: 1px solid var(--line);
 	border-radius: 0.75rem;
 	background: var(--card);
+}
+.admin-stack:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 @container admin-stack (width < 40rem) {
 	.admin-stack .admin-table,

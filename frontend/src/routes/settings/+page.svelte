@@ -88,24 +88,29 @@
 
 				<section aria-labelledby="language-title">
 					<h2 id="language-title">{m.settingsLanguage()}</h2>
-					<div class="languages">
+					<fieldset class="languages">
+						<legend class="sr-only">{m.settingsLanguage()}</legend>
 						{#each locales as locale (locale)}
 							{const chosen = $derived(localeState.value === locale)}
-							<button
-								type="button"
-								lang={locale}
-								aria-pressed={chosen}
-								onclick={() => speak(locale)}
-							>
+							<label class={['language', chosen && 'is-on']}>
+								<input
+									type="radio"
+									name="language"
+									value={locale}
+									lang={locale}
+									class="sr-only"
+									checked={chosen}
+									onchange={() => speak(locale)}
+								/>
 								<span class="code" aria-hidden="true">{locale}</span>
 								<span class="min-w-0">
 									<strong>{LANGUAGE_NAMES[locale]}</strong>
 									<small>{m.settingsLanguageCovers({}, { locale })}</small>
 								</span>
 								<IconCheck class="tick size-5 shrink-0" aria-hidden="true" />
-							</button>
+							</label>
 						{/each}
-					</div>
+					</fieldset>
 				</section>
 
 				<section aria-labelledby="memory-title" {@attach revealing({ y: 14 })}>
@@ -223,30 +228,43 @@
 		display: grid;
 		gap: 0.6rem;
 		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
 	}
-	.languages button {
+	.languages legend {
+		padding: 0;
+	}
+	.languages label {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 0.8rem;
 		min-height: 4.25rem;
 		border: 1px solid var(--line);
-		border-radius: 1.1rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		padding: 0.65rem 0.9rem;
 		text-align: left;
+		cursor: pointer;
 		transition:
 			border-color 180ms ease,
 			box-shadow 180ms ease,
 			transform 180ms ease;
 	}
-	.languages button:hover,
-	.languages button[aria-pressed='true'] {
+	.languages label:hover,
+	.languages label.is-on {
 		border-color: var(--accent);
 	}
-	.languages button[aria-pressed='true'] {
+	.languages label.is-on {
 		box-shadow: 0 0 0 1px var(--accent);
 	}
-	.languages button:active {
+	.languages label:has(:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+	.languages label:active {
 		transform: scale(0.985);
 	}
 	.languages :global(.tick) {
@@ -255,7 +273,7 @@
 		opacity: 0;
 		transition: opacity 180ms ease;
 	}
-	.languages button[aria-pressed='true'] :global(.tick) {
+	.languages label.is-on :global(.tick) {
 		opacity: 1;
 	}
 	.code {
@@ -294,7 +312,7 @@
 	.box {
 		display: block;
 		border: 1px solid var(--line);
-		border-radius: 1.25rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 		padding: 1.15rem 1.25rem 1.25rem;
 		font-size: 0.9375rem;
@@ -409,7 +427,7 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.languages button:active {
+		.languages label:active {
 			transform: none;
 		}
 		.go :global(svg:last-child) {

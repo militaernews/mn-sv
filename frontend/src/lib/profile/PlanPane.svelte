@@ -149,7 +149,7 @@
 	.plan {
 		overflow: hidden;
 		border: 1px solid var(--line);
-		border-radius: 1.25rem;
+		border-radius: var(--card-radius);
 		background: var(--card);
 	}
 	.halves {

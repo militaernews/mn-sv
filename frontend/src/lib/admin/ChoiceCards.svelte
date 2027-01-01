@@ -53,28 +53,32 @@
 	}
 	label {
 		display: flex;
+		align-items: flex-start;
 		gap: 0.625rem;
+		min-height: 2.75rem;
 		border: 1px solid var(--line);
-		border-radius: 0.875rem;
-		padding: 0.625rem 0.75rem;
+		border-radius: var(--card-radius);
+		padding: 0.65rem 0.9rem;
 		font-size: 0.8125rem;
 		line-height: 1.4;
 		color: var(--muted);
 		cursor: pointer;
 		transition:
 			background-color 150ms ease,
-			border-color 150ms ease;
+			border-color 150ms ease,
+			box-shadow 150ms ease;
 	}
 	label:hover {
-		border-color: color-mix(in oklab, var(--accent) 50%, var(--line));
+		border-color: var(--accent);
 	}
 	label:has(:checked) {
 		border-color: var(--accent);
 		background: var(--accent-soft);
+		box-shadow: 0 0 0 1px var(--accent);
 	}
 	label:has(:focus-visible) {
 		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		outline-offset: 3px;
 	}
 	input {
 		flex: none;

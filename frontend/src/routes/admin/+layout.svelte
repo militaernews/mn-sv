@@ -61,13 +61,30 @@
 	}
 
 	/** On a phone the navigation is a row that scrolls: the current page must be in view. */
-	const inView = (link: HTMLElement) => {
-		$effect(() => {
-			const row = link.closest('ul');
-			if (!row || current !== link.dataset.section) return;
+	let row = $state<HTMLElement>();
+	let before = $state(false);
+	let after = $state(false);
+	function measure() {
+		if (!row) return;
+		before = row.scrollLeft > 4;
+		after = row.scrollLeft + row.clientWidth < row.scrollWidth - 4;
+	}
+	$effect(() => {
+		if (!row) return;
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(row);
+		return () => observer.disconnect();
+	});
+	$effect(() => {
+		if (!row) return;
+		const link = row.querySelector<HTMLElement>(`[data-section="${current}"]`);
+		if (!link) return;
+		if (row.scrollWidth > row.clientWidth) {
 			row.scrollLeft = link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
-		});
-	};
+		}
+		measure();
+	});
 </script>
 
 <svelte:window {onkeydown} />
@@ -91,7 +108,11 @@
 
 		<div class="mt-5 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
 			<nav class="admin-nav" aria-label={m.adminConsole()}>
-				<ul>
+				<ul
+					bind:this={row}
+					class={[before && 'has-before', after && 'has-after']}
+					onscroll={measure}
+				>
 					{#each ADMIN_SECTIONS as section, index (section)}
 						{const Icon = $derived(icons[section])}
 						<li>
@@ -101,7 +122,6 @@
 								aria-keyshortcuts={String(index + 1)}
 								data-section={section}
 								data-sveltekit-preload-data="hover"
-								{@attach inView}
 							>
 								<Icon class="size-[18px] shrink-0" aria-hidden="true" />
 								{labels[section]()}
@@ -122,14 +142,29 @@
 
 <style>
 	.admin-nav ul {
+		--from: 0rem;
+		--to: 0rem;
 		position: relative;
 		display: flex;
 		gap: 0.25rem;
 		overflow-x: auto;
-		margin: 0 -1rem;
-		padding: 0 1rem 0.5rem;
+		margin: -0.35rem -1rem 0;
+		padding: 0.35rem 1rem 0.5rem;
 		scrollbar-width: none;
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			#000 var(--from),
+			#000 calc(100% - var(--to)),
+			transparent
+		);
 		list-style: none;
+	}
+	.admin-nav ul.has-before {
+		--from: 2rem;
+	}
+	.admin-nav ul.has-after {
+		--to: 2rem;
 	}
 	.admin-nav a {
 		display: flex;
@@ -188,6 +223,7 @@
 			flex-direction: column;
 			margin: 0;
 			padding: 0;
+			mask-image: none;
 		}
 		.admin-nav a {
 			border-radius: 0.75rem;

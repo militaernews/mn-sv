@@ -23,6 +23,7 @@
 	import RevealValue from '#lib/RevealValue.svelte';
 	import { rightsFor } from '#lib/rights.js';
 	import AccountNav from '#lib/AccountNav.svelte';
+	import PageHeader from '#lib/PageHeader.svelte';
 	import PageShell from '#lib/PageShell.svelte';
 	import SeoHead from '#lib/SeoHead.svelte';
 	import { copyText } from '#lib/toast.svelte.js';
@@ -30,7 +31,6 @@
 
 	let { data }: PageProps = $props();
 
-	const initial = $derived([...data.user.name.trim()][0]?.toUpperCase() ?? '?');
 	const provider = $derived(data.user.provider === 'telegram' ? 'Telegram' : 'Google');
 	const planName = $derived(
 		{
@@ -80,41 +80,42 @@
 {#key localeState.value}
 	<SeoHead title={m.profileTitle()} description={m.profileText()} path="/profile" />
 	<PageShell class="grid content-start gap-4">
-		<AccountNav />
-		<header class="who" {@attach revealing({ y: 14 })}>
-			<span class="face" aria-hidden="true">{initial}</span>
-			<div class="min-w-0 flex-1">
-				<p class="eyebrow">{m.profileTitle()}</p>
-				<h1>{data.user.name}</h1>
+		<PageHeader title={data.user.name} eyebrow={m.profileTitle()}>
+			{#snippet actions()}
+				<span class="leave-wrap">
+					<a href="/auth/logout" class={QUIET} data-sveltekit-reload>
+						<IconLogOut class="size-4.5" aria-hidden="true" />
+						<!-- Only the icon on narrow screens, the word stays for screen readers. -->
+						<span class="max-sm:sr-only">{m.navLogout()}</span>
+					</a>
+				</span>
+			{/snippet}
+			<div class="who" {@attach revealing({ y: 14 })}>
 				<p class="role">
 					{m.profileSignedInWith({ provider })}
 					<span class="flag">{planName()}</span>
 				</p>
+				{#if known.length}
+					<dl>
+						{#each known as { value, label } (label)}
+							<div>
+								<dt>{label}</dt>
+								<dd>
+									<RevealValue
+										{value}
+										{label}
+										showLabel={m.profileReveal()}
+										hideLabel={m.profileConceal()}
+										hiddenLabel={m.profileHidden()}
+									/>
+								</dd>
+							</div>
+						{/each}
+					</dl>
+				{/if}
 			</div>
-			<a href="/auth/logout" class={[QUIET, 'leave']} data-sveltekit-reload>
-				<IconLogOut class="size-4.5" aria-hidden="true" />
-				<!-- Only the icon on narrow screens, the word stays for screen readers. -->
-				<span class="max-sm:sr-only">{m.navLogout()}</span>
-			</a>
-			{#if known.length}
-				<dl>
-					{#each known as { value, label } (label)}
-						<div>
-							<dt>{label}</dt>
-							<dd>
-								<RevealValue
-									{value}
-									{label}
-									showLabel={m.profileReveal()}
-									hideLabel={m.profileConceal()}
-									hiddenLabel={m.profileHidden()}
-								/>
-							</dd>
-						</div>
-					{/each}
-				</dl>
-			{/if}
-		</header>
+		</PageHeader>
+		<AccountNav />
 
 		{#if news}
 			<div class="news" role="status">
@@ -203,46 +204,15 @@
 
 <style>
 	.who {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 1rem;
-		border: 1px solid var(--line);
-		border-radius: 1.25rem;
-		background: var(--card);
-		padding: 1.25rem;
-	}
-	.face {
 		display: grid;
-		flex: none;
-		place-items: center;
-		width: 3.75rem;
-		height: 3.75rem;
-		border-radius: 999px;
-		background: linear-gradient(135deg, var(--accent), var(--strong));
-		font-size: 1.5rem;
-		font-weight: 800;
-		color: var(--accent-ink);
-	}
-	.eyebrow {
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--accent);
-	}
-	h1 {
-		font-size: clamp(1.25rem, 0.9rem + 2vw, 1.9rem);
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		line-height: 1.2;
-		overflow-wrap: anywhere;
-		color: var(--strong);
+		gap: 0.5rem;
+		margin-top: 0.65rem;
 	}
 	.role {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.25rem 0.6rem;
-		margin-top: 0.25rem;
 		font-size: 0.9375rem;
 		color: var(--muted);
 	}
@@ -261,6 +231,7 @@
 		gap: 0 2rem;
 		border-top: 1px solid var(--line);
 		padding-top: 0.6rem;
+		margin-top: 0.15rem;
 		margin-bottom: -0.5rem;
 	}
 	dl div {
@@ -277,11 +248,11 @@
 	dd {
 		min-width: 0;
 	}
+	.leave-wrap {
+		display: flex;
+	}
 	@media (width < 40rem) {
-		.who {
-			gap: 0.9rem;
-		}
-		.who > :global(.leave) {
+		.leave-wrap :global(a) {
 			align-self: start;
 			width: 2.75rem;
 			padding: 0;

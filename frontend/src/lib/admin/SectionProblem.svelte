@@ -38,7 +38,7 @@
 	}
 </script>
 
-<div class="admin-unavailable" data-tone="warn" role="status">
+<div class="admin-unavailable" data-tone="warn" role="alert">
 	<IconTriangleAlert class="mt-0.5 size-4 shrink-0 text-[var(--tone)]" aria-hidden="true" />
 	<div class="min-w-0">
 		<strong class="block text-[var(--strong)]">
