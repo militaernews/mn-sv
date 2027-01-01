@@ -79,7 +79,7 @@
 </script>
 
 {#snippet marked(text: string)}
-	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark>{part.text}</mark
+	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark class="mn-mark">{part.text}</mark
 			>{:else}{part.text}{/if}{/each}
 {/snippet}
 
@@ -114,14 +114,14 @@
 	</div>
 {/snippet}
 
-<SeoHead
-	title="{m.researchTitle()} · MilitärNews"
-	description={m.researchLead()}
-	path="/research"
-/>
-
 {#key localeState.value}
 	{const locale = $derived(localeState.value)}
+	<SeoHead
+		title="{m.researchTitle()} · MilitärNews"
+		description={m.researchLead()}
+		path="/research"
+	/>
+
 	<PageShell>
 		<PageHeader title={m.researchTitle()} lead={m.researchLead()}>
 			<SearchField
@@ -436,12 +436,6 @@
 		font-size: 0.9rem;
 		line-height: 1.55;
 		color: var(--ink);
-	}
-	mark {
-		border-radius: 0.2rem;
-		background: var(--accent-soft);
-		color: inherit;
-		box-shadow: 0 0 0 2px var(--accent-soft);
 	}
 	.more {
 		margin-top: 1rem;

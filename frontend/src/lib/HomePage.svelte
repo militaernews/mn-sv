@@ -113,7 +113,7 @@
 
 		<!-- 3. The tools we built over the years. -->
 		<section id="tools" aria-labelledby="tools-title" class="scroll-mt-24">
-			<div class="section-head" {@attach revealing({ y: 16 })}>
+			<div class="mn-section-head home-section-head" {@attach revealing({ y: 16 })}>
 				<h2 id="tools-title">{m.homeToolsTitle()}</h2>
 				<p class="max-w-2xl">{m.homeToolsIntro()}</p>
 			</div>
@@ -146,7 +146,7 @@
 		<!-- 4. The bots, and beside them the games: the creative side. -->
 		<div class="pair">
 			<section aria-labelledby="bots-title">
-				<div class="section-head" {@attach revealing({ y: 16 })}>
+				<div class="mn-section-head home-section-head" {@attach revealing({ y: 16 })}>
 					<h2 id="bots-title">{m.uiBotsTitle()}</h2>
 					<p class="max-w-2xl">{m.homeBotsText()}</p>
 				</div>
@@ -159,7 +159,7 @@
 				</ul>
 			</section>
 			<section aria-labelledby="games-title">
-				<div class="section-head" {@attach revealing({ y: 16, delay: 60 })}>
+				<div class="mn-section-head home-section-head" {@attach revealing({ y: 16, delay: 60 })}>
 					<h2 id="games-title">{m.homeGamesTitle()}</h2>
 					<p>{m.homeGamesText()}</p>
 				</div>
@@ -324,19 +324,16 @@
 			grid-column: 1 / -1;
 		}
 	}
-	.section-head {
+	.home-section-head {
+		display: block;
 		margin-bottom: 1rem;
 	}
-	.section-head h2 {
+	.home-section-head h2 {
 		font-size: 1.5rem;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		color: var(--strong);
 	}
-	.section-head p {
+	.home-section-head p {
 		margin-top: 0.25rem;
-		font-size: 0.875rem;
-		color: var(--muted);
+		max-width: 42rem;
 	}
 	/* Headings and cards of the two sections share their rows, so the cards line up. */
 	.pair {

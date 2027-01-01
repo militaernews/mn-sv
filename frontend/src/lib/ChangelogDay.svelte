@@ -46,7 +46,8 @@
 </script>
 
 {#snippet hi(value: string)}
-	{#each highlightWords(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
+	{#each highlightWords(value, query) as seg, i (i)}{#if seg.hit}<mark class="mn-mark"
+				>{seg.text}</mark
 			>{:else}{seg.text}{/if}{/each}
 {/snippet}
 
@@ -384,11 +385,6 @@
 		height: 1.375rem;
 		border-radius: 999px;
 		background: color-mix(in srgb, currentColor 14%, transparent);
-	}
-	.hl {
-		border-radius: 0.25rem;
-		background: color-mix(in srgb, var(--accent) 22%, transparent);
-		color: inherit;
 	}
 	.whole {
 		justify-self: start;

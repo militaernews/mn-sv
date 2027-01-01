@@ -215,10 +215,12 @@
 	}
 	input {
 		position: absolute;
-		inset: 0;
+		top: 50%;
+		left: 0;
 		width: 100%;
-		height: 100%;
+		height: 2.75rem;
 		margin: 0;
+		translate: 0 -50%;
 		border-radius: 0.4rem;
 		appearance: none;
 		background: transparent;
@@ -235,7 +237,8 @@
 	input::-webkit-slider-thumb {
 		appearance: none;
 		width: 14px;
-		height: 100%;
+		height: 2.25rem;
+		margin-top: 0.25rem;
 		border: 2px solid var(--strong);
 		border-radius: 5px;
 		background: color-mix(in srgb, var(--strong) 14%, transparent);
@@ -251,7 +254,7 @@
 	input::-moz-range-thumb {
 		box-sizing: border-box;
 		width: 14px;
-		height: 100%;
+		height: 2.25rem;
 		border: 2px solid var(--strong);
 		border-radius: 5px;
 		background: color-mix(in srgb, var(--strong) 14%, transparent);

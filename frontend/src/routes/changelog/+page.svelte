@@ -381,7 +381,7 @@
 
 		{#each months as group (group.key)}
 			<section aria-labelledby="month-{group.key}" class="month">
-				<div class="month-head">
+				<div class="month-head mn-section-head">
 					<h2 id="month-{group.key}">{monthName(group.key)}</h2>
 					<p>
 						{#if group.counts.added}<span>{m.homeUpdateNew({ count: group.counts.added })}</span
@@ -544,6 +544,7 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
+		margin-bottom: 0;
 		border-bottom: 1px solid var(--line);
 		padding-bottom: 0.4rem;
 		font-size: 0.8125rem;
@@ -553,10 +554,7 @@
 	.month-head p {
 		display: flex;
 		gap: 0.75rem;
-	}
-	h2 {
-		font-weight: 800;
-		letter-spacing: 0.12em;
+		font-size: 0.8125rem;
 	}
 	.seen {
 		display: flex;

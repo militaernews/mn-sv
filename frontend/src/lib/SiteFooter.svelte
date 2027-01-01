@@ -103,7 +103,10 @@
 		min-height: 1.75rem;
 		align-items: center;
 	}
-	@media (pointer: coarse) {
+	@media (any-pointer: coarse) {
+		footer .brand {
+			min-height: 2.75rem;
+		}
 		footer .group-links {
 			gap: 0.15rem;
 		}

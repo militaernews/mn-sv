@@ -94,9 +94,13 @@
 	}
 </script>
 
-<SeoHead title="{name} · Intel" description={m.intelCountryLead({ name })} path="/intel/{region}" />
+{#key `${region}:${localeState.value}`}
+	<SeoHead
+		title="{name} · Intel"
+		description={m.intelCountryLead({ name })}
+		path="/intel/{region}"
+	/>
 
-{#key region}
 	<PageShell>
 		<PageHeader
 			title="{regionFlag(region) ?? ''} {name}"
@@ -310,11 +314,6 @@
 {/key}
 
 <style>
-	.i-h3 {
-		font-size: 1rem;
-		font-weight: 800;
-		color: var(--strong);
-	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;

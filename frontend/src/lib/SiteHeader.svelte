@@ -149,7 +149,7 @@
 		>
 			<a
 				href="/"
-				class="mr-1 flex min-w-0 items-center gap-2.5 font-extrabold text-[var(--strong)] lg:hidden"
+				class="mr-1 flex min-h-11 min-w-0 items-center gap-2.5 font-extrabold text-[var(--strong)] lg:hidden"
 			>
 				<LoadingImage
 					src="/img/channels/MilitaerNews.webp"
@@ -174,7 +174,7 @@
 				<kbd aria-hidden="true">{mod} K</kbd>
 			</button>
 
-			<div class="ml-auto flex shrink-0 items-center gap-1.5">
+			<div class="ml-auto flex shrink-0 items-center gap-2">
 				<span role="status">
 					{#if online.current === false}
 						<a
@@ -468,6 +468,11 @@
 	@media (min-width: 48rem) {
 		.search-field {
 			display: flex;
+		}
+	}
+	@media (any-pointer: coarse) {
+		.search-field {
+			min-height: 2.75rem;
 		}
 	}
 	.site-header {

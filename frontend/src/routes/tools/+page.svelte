@@ -503,6 +503,11 @@
 		cursor: pointer;
 		outline: none;
 	}
+	.control select:focus-visible {
+		border-radius: 0.5rem;
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
 	.control select:disabled {
 		opacity: 0.55;
 	}
@@ -519,13 +524,13 @@
 		border: 1px solid var(--line);
 		border-radius: 0.9rem;
 		background: var(--card);
-		padding: 0.2rem;
+		padding: 0 0.2rem;
 	}
 	.views button {
 		display: grid;
 		place-items: center;
-		width: 2.5rem;
-		height: 2.375rem;
+		width: 2.75rem;
+		height: 2.75rem;
 		border-radius: 0.7rem;
 		color: var(--muted);
 		transition:
@@ -555,8 +560,8 @@
 		align-items: center;
 		gap: 0.4rem;
 		overflow-x: auto;
-		margin: 0.75rem -1rem 0;
-		padding-inline: 1rem;
+		margin: 0.75rem calc(-1 * var(--page-gutter)) 0;
+		padding-inline: var(--page-gutter);
 		scrollbar-width: none;
 	}
 	.recent-title {
@@ -588,8 +593,7 @@
 		color: var(--accent);
 	}
 	/* The pills are small; what a finger hits is not. */
-	.recent-chip::after,
-	.recent-clear::after {
+	.recent-chip::after {
 		content: '';
 		position: absolute;
 		inset: -0.4rem 0;
@@ -603,6 +607,11 @@
 		height: 2rem;
 		border-radius: 999px;
 		color: var(--muted);
+	}
+	.recent-clear::after {
+		content: '';
+		position: absolute;
+		inset: -0.4rem -0.375rem;
 	}
 	.recent-clear:hover {
 		background: var(--bg-2);
@@ -702,9 +711,9 @@
 		transform: scale(1.08);
 	}
 	.star.is-saved {
-		border-color: color-mix(in srgb, #f5b301 45%, var(--line));
-		background: color-mix(in srgb, #f5b301 12%, var(--card));
-		color: #d99a00;
+		border-color: color-mix(in srgb, var(--star) 45%, var(--line));
+		background: var(--star-soft);
+		color: var(--star);
 	}
 	.star.is-saved :global(svg) {
 		fill: currentColor;

@@ -250,7 +250,7 @@
 		background: color-mix(in srgb, var(--accent) 9%, transparent);
 		color: var(--strong);
 	}
-	@media (pointer: coarse) {
+	@media (any-pointer: coarse) {
 		.rail-link {
 			min-height: 2.75rem;
 		}

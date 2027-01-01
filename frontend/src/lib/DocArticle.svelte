@@ -380,10 +380,7 @@
 	>
 		<!-- Section navigation: wide screens only; small screens use the breadcrumb and pager -->
 		<aside class="hidden lg:block">
-			<nav
-				aria-label={m.docsNav()}
-				class="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-2 pb-6"
-			>
+			<nav aria-label={m.docsNav()} class="mn-sticky-aside pr-2 pb-6">
 				<a
 					href="/docs"
 					class="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--strong)] hover:text-[var(--accent)]"
@@ -440,7 +437,11 @@
 		<div class="mx-auto w-full max-w-3xl min-w-0 lg:mx-0 lg:max-w-none">
 			<nav aria-label={m.docsBreadcrumb()}>
 				<ol class="flex flex-wrap items-center gap-1 text-sm text-[var(--muted)]">
-					<li><a href="/docs" class="hover:text-[var(--accent)]">{m.navDocs()}</a></li>
+					<li>
+						<a href="/docs" class="inline-flex min-h-11 items-center hover:text-[var(--accent)]">
+							{m.navDocs()}
+						</a>
+					</li>
 					<li aria-hidden="true"><IconChevronRight class="size-3.5" /></li>
 					<li>{SECTION_TITLE[doc.section]()}</li>
 				</ol>
@@ -644,7 +645,7 @@
 
 		{#if doc.toc.length}
 			<aside class="hidden xl:block">
-				<nav aria-label={m.docsOnThisPage()} class="sticky top-24">
+				<nav aria-label={m.docsOnThisPage()} class="doc-aside">
 					<div class="mb-3 flex items-center gap-2.5">
 						<ProgressRing class="w-9" value={readProgress} />
 						<div class="min-w-0">
@@ -659,7 +660,7 @@
 					<p class="mb-2 text-xs font-bold tracking-widest text-[var(--muted)] uppercase">
 						{m.docsOnThisPage()}
 					</p>
-					<div class="relative max-h-[calc(100dvh-14rem)] overflow-y-auto">
+					<div class="doc-toc relative overflow-y-auto">
 						<DocContents toc={doc.toc} {active} />
 					</div>
 				</nav>
@@ -701,6 +702,13 @@
 	.guide {
 		/* Headings stop below the site header and, on small screens, the contents bar. */
 		--doc-offset: calc(var(--site-header) + 4.75rem);
+	}
+	.doc-aside {
+		position: sticky;
+		top: var(--sticky-top);
+	}
+	.doc-toc {
+		max-height: calc(100dvh - var(--site-header) - 2rem);
 	}
 	@media (min-width: 80rem) {
 		.guide {

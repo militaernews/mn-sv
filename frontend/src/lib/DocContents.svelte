@@ -97,6 +97,13 @@
 		font-weight: 700;
 		color: var(--strong);
 	}
+	@media (any-pointer: coarse) {
+		a {
+			display: flex;
+			min-height: 2.75rem;
+			align-items: center;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.marker,
 		a {

@@ -142,6 +142,37 @@
 		['brand-rules', m.brandRules()],
 		['brand-chart-watermark', m.brandChartWatermark()]
 	]);
+	let currentSection = $state('brand-editor');
+
+	$effect(() => {
+		const ids = sections.map(([id]) => id);
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			const root = getComputedStyle(document.documentElement);
+			const header = parseFloat(root.getPropertyValue('--site-header')) || 64;
+			const line = header + 24;
+			let here = ids[0];
+			for (const id of ids) {
+				const element = document.getElementById(id);
+				if (element && element.getBoundingClientRect().top <= line) here = id;
+			}
+			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)
+				here = ids.at(-1) ?? here;
+			currentSection = here;
+		};
+		const onScroll = () => {
+			frame ||= requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll);
+		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('resize', onScroll);
+		};
+	});
 </script>
 
 <svelte:window {onkeydown} />
@@ -152,7 +183,9 @@
 	<PageShell class="brand">
 		<PageHeader title={m.brandTitle()} lead={m.brandText()} />
 		<nav class="brand-nav" aria-label={m.docsOnThisPage()}>
-			{#each sections as [id, name] (id)}<a href="#{id}">{name}</a>{/each}
+			{#each sections as [id, name] (id)}
+				<a href="#{id}" aria-current={currentSection === id ? 'location' : undefined}>{name}</a>
+			{/each}
 		</nav>
 
 		<div class="studio" id="brand-editor">
@@ -176,7 +209,8 @@
 {/key}
 
 <style>
-	:global(.page-shell.brand) > :global(section) {
+	:global(.page-shell.brand) > :global(section),
+	:global(.page-shell.brand) > :global(.studio) {
 		margin-top: 3.5rem;
 	}
 	:global(.page-shell.brand) :global(h2) {
@@ -216,14 +250,16 @@
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
 	}
+	nav a[aria-current] {
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
 
 	/* One column: the picture is a child of the whole studio, so it stays in view while the
 	   controls under it are used. */
 	.studio {
 		display: flex;
-		scroll-margin-top: var(--site-header);
+		scroll-margin-top: calc(var(--site-header) + 1rem);
 		flex-direction: column;
-		margin-top: 1.25rem;
 	}
 	.shown {
 		display: contents;

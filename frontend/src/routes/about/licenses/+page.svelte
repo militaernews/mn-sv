@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import IconExternal from '~icons/lucide/external-link';
+	import { building } from '$app/env';
+	import { page } from '$app/state';
 	import { ATTRIBUTIONS, GROUPS, LICENSES, type Group, type License } from '#lib/attributions.js';
 	import FilterChips from '#lib/FilterChips.svelte';
 	import { word } from '#lib/geo/words.js';
@@ -30,17 +31,11 @@
 	};
 	const termsOf = (license: License) => TERMS[license]?.() ?? license;
 
-	let q = $state('');
-	let group = $state<Group | 'all'>('all');
-	let ready = $state(false);
-	// The page is prerendered, so its address is read in the browser only.
-	onMount(() => {
-		const params = new URLSearchParams(location.search);
-		q = params.get('q') ?? '';
-		group = GROUPS.find((known) => known === params.get('group')) ?? 'all';
-		ready = true;
-	});
-	$effect(() => (ready ? keepInUrl({ q: [q.trim(), ''], group: [group, 'all'] }) : undefined));
+	// Search params are unavailable while prerendering the page to a static file.
+	const params = building ? new URLSearchParams() : page.url.searchParams;
+	let q = $state(params.get('q') ?? '');
+	let group = $state<Group | 'all'>(GROUPS.find((known) => known === params.get('group')) ?? 'all');
+	$effect(() => keepInUrl({ q: [q.trim(), ''], group: [group, 'all'] }));
 
 	const found = $derived.by(() => {
 		const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -69,7 +64,7 @@
 
 {#snippet marked(text: string)}
 	{#each highlightWords(text, q) as part, index (index)}
-		{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}
+		{#if part.hit}<mark class="mn-mark">{part.text}</mark>{:else}{part.text}{/if}
 	{/each}
 {/snippet}
 
@@ -209,12 +204,6 @@
 	}
 	.terms a:hover {
 		text-decoration-thickness: 2px;
-	}
-	mark {
-		border-radius: 0.3em;
-		padding: 0 0.12em;
-		background: color-mix(in srgb, var(--accent) 24%, transparent);
-		color: inherit;
 	}
 	@container (min-width: 44rem) {
 		.entries li {

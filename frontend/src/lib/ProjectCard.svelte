@@ -37,7 +37,8 @@
 </script>
 
 {#snippet hi(value: string)}
-	{#each highlightWords(value, query) as seg, i (i)}{#if seg.hit}<mark class="hl">{seg.text}</mark
+	{#each highlightWords(value, query) as seg, i (i)}{#if seg.hit}<mark class="mn-mark hl"
+				>{seg.text}</mark
 			>{:else}{seg.text}{/if}{/each}
 {/snippet}
 
@@ -229,10 +230,6 @@
 		}
 	}
 	.hl {
-		border-radius: 0.3em;
-		padding: 0 0.12em;
-		background: color-mix(in srgb, var(--accent) 24%, transparent);
-		color: inherit;
 		animation: hl-in 180ms ease-out;
 	}
 	@keyframes hl-in {

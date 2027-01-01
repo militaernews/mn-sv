@@ -186,7 +186,8 @@
 </script>
 
 {#snippet marked(value: string)}
-	{#each highlightWords(value, needle) as part, i (i)}{#if part.hit}<mark>{part.text}</mark
+	{#each highlightWords(value, needle) as part, i (i)}{#if part.hit}<mark class="mn-mark"
+				>{part.text}</mark
 			>{:else}{part.text}{/if}{/each}
 {/snippet}
 
@@ -293,21 +294,21 @@
 				bind:value={q}
 				label={m.docsSearch()}
 				found={m.cmdPaletteResults({ count: shown.length + inside.length })}
-				aria-activedescendant={targets[picked]?.id}
 				{onkeydown}
 			/>
 			{#if recentSearches.list('docs').length && !needle}
 				<div class="recent" role="group" aria-label={m.searchRecent()}>
 					{#each recentSearches.list('docs') as term (term)}
-						<button type="button" class="chip-in" onclick={() => (q = term)}>
+						<button type="button" class="chip-in recent-chip" onclick={() => (q = term)}>
 							<IconSearch class="size-3" aria-hidden="true" />
 							{term}
 						</button>
 					{/each}
 					<button
 						type="button"
-						class="clear"
+						class="recent-clear"
 						aria-label={m.searchClear()}
+						title={m.searchClear()}
 						onclick={() => recentSearches.clear('docs')}
 					>
 						<IconX class="size-3.5" aria-hidden="true" />
@@ -400,13 +401,6 @@
 {/key}
 
 <style>
-	mark {
-		border-radius: 0.3em;
-		padding: 0 0.12em;
-		background: color-mix(in srgb, var(--accent) 24%, transparent);
-		color: inherit;
-	}
-
 	/* Reading progress */
 	.desk {
 		border: 1px solid var(--line);
@@ -455,30 +449,64 @@
 	/* Searches from before */
 	.recent {
 		display: flex;
+		align-items: center;
 		gap: 0.4rem;
 		overflow-x: auto;
 		scrollbar-width: none;
+		margin-inline: calc(-1 * var(--page-gutter));
+		padding-inline: var(--page-gutter);
 	}
-	.recent button {
+	@media (width >= 40rem) {
+		.recent {
+			margin-inline: 0;
+			padding-inline: 0;
+		}
+	}
+	.recent-chip {
+		position: relative;
 		display: inline-flex;
-		min-height: 2.25rem;
+		min-height: 2rem;
 		flex: none;
 		align-items: center;
 		gap: 0.3rem;
 		border: 1px solid var(--line);
 		border-radius: 999px;
+		background: var(--card);
 		padding-inline: 0.75rem;
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: var(--muted);
+		color: var(--ink);
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
 	}
-	.recent button:hover {
+	.recent-chip:hover {
 		border-color: var(--accent);
 		color: var(--accent);
 	}
-	.recent .clear {
-		border-color: transparent;
-		padding-inline: 0.5rem;
+	.recent-chip::after {
+		content: '';
+		position: absolute;
+		inset: -0.4rem 0;
+	}
+	.recent-clear {
+		position: relative;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 999px;
+		color: var(--muted);
+	}
+	.recent-clear:hover {
+		background: var(--bg-2);
+		color: var(--strong);
+	}
+	.recent-clear::after {
+		content: '';
+		position: absolute;
+		inset: -0.4rem -0.375rem;
 	}
 
 	/* Guides */
@@ -615,7 +643,8 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.guide,
-		.guide :global(.go) {
+		.guide :global(.go),
+		.recent-chip {
 			transition: none;
 		}
 	}

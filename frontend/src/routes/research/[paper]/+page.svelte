@@ -286,7 +286,7 @@
 <svelte:window {onkeydown} />
 
 {#snippet marked(text: string)}
-	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark>{part.text}</mark
+	{#each marks(text, query) as part, i (i)}{#if part.hit}<mark class="mn-mark">{part.text}</mark
 			>{:else}{part.text}{/if}{/each}
 {/snippet}
 
@@ -374,14 +374,14 @@
 	</li>
 {/snippet}
 
-<SeoHead
-	title="{paper.title} · {m.researchTitle()} · MilitärNews"
-	description={paper.summary}
-	path="/research/{paper.slug}"
-/>
-
 {#key localeState.value}
 	{const locale = $derived(localeState.value)}
+	<SeoHead
+		title="{paper.title} · {m.researchTitle()} · MilitärNews"
+		description={paper.summary}
+		path="/research/{paper.slug}"
+	/>
+
 	<PageShell id="top" class="paper-page">
 		<PageHeader
 			title={paper.title}
@@ -804,12 +804,6 @@
 	}
 	.places a:hover {
 		text-decoration: underline;
-	}
-	mark {
-		border-radius: 0.2rem;
-		background: var(--accent-soft);
-		color: inherit;
-		box-shadow: 0 0 0 2px var(--accent-soft);
 	}
 	.references a {
 		font-weight: 700;

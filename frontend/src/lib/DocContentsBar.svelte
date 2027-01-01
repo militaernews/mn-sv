@@ -27,15 +27,36 @@
 	let place = $state('');
 
 	/** The panel lives in the top layer, so it is placed below the bar when it opens. */
-	function beforeToggle(event: ToggleEvent) {
-		if (event.newState !== 'open' || !bar) return;
+	function updatePlace() {
+		if (!bar) return;
 		const box = bar.getBoundingClientRect();
 		place = `top:${box.bottom + 6}px;left:${box.left}px;width:${box.width}px;max-height:${Math.max(160, window.innerHeight - box.bottom - 24)}px`;
 	}
+
+	function beforeToggle(event: ToggleEvent) {
+		if (event.newState !== 'open' || !bar) return;
+		updatePlace();
+	}
+
+	$effect(() => {
+		if (!open) return;
+		const onMove = () => updatePlace();
+		window.addEventListener('resize', onMove);
+		window.addEventListener('scroll', onMove, { passive: true });
+		return () => {
+			window.removeEventListener('resize', onMove);
+			window.removeEventListener('scroll', onMove);
+		};
+	});
 </script>
 
 <div class="bar" bind:this={bar}>
-	<button type="button" popovertarget="doc-contents" aria-expanded={open}>
+	<button
+		type="button"
+		popovertarget="doc-contents"
+		aria-controls="doc-contents"
+		aria-expanded={open}
+	>
 		<IconListTree class="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 		<span class="now">
 			{#key started ? section : ''}
@@ -129,9 +150,11 @@
 		color: var(--ink);
 		box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
 	}
-	/* Fingers need more room than the wide screen's column. */
-	.panel :global(a) {
-		padding-block: 0.65rem;
+	@media (any-pointer: coarse) {
+		/* Fingers need more room than the wide screen's column. */
+		.panel :global(a) {
+			padding-block: 0.65rem;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.name {

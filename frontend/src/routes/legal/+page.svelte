@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { building } from '$app/env';
+	import { page } from '$app/state';
 	import IconArrow from '~icons/lucide/arrow-right';
 	import { searchParts } from '#lib/docsSearch.js';
 	import { highlightWords } from '#lib/highlight.js';
@@ -18,14 +19,10 @@
 
 	let { data }: PageProps = $props();
 
-	let q = $state('');
-	let ready = $state(false);
-	// The page is prerendered, so its address is read in the browser only.
-	onMount(() => {
-		q = new URLSearchParams(location.search).get('q') ?? '';
-		ready = true;
-	});
-	$effect(() => (ready ? keepInUrl({ q: [q.trim(), ''] }) : undefined));
+	// Search params are unavailable while prerendering the page to a static file.
+	const params = building ? new URLSearchParams() : page.url.searchParams;
+	let q = $state(params.get('q') ?? '');
+	$effect(() => keepInUrl({ q: [q.trim(), ''] }));
 
 	const lang = $derived(contentLang(localeState.value));
 	const search = (text: string, language: 'de' | 'en') =>
@@ -41,7 +38,7 @@
 
 {#snippet marked(text: string)}
 	{#each highlightWords(text, q) as part, index (index)}
-		{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}
+		{#if part.hit}<mark class="mn-mark">{part.text}</mark>{:else}{part.text}{/if}
 	{/each}
 {/snippet}
 
@@ -167,12 +164,6 @@
 	.around {
 		font-size: 0.9375rem;
 		color: var(--muted);
-	}
-	mark {
-		border-radius: 0.3em;
-		padding: 0 0.12em;
-		background: color-mix(in srgb, var(--accent) 24%, transparent);
-		color: inherit;
 	}
 	@container (min-width: 40rem) {
 		.papers {
