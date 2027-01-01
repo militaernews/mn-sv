@@ -16,3 +16,6 @@ backend/target/
 
 # Source-enrichment batches for the AI pass
 .enrich/
+
+# test coverage
+coverage
