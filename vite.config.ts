@@ -6,6 +6,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import Icons from 'unplugin-icons/vite';
 import vercelAdapter from '@sveltejs/adapter-vercel';
+import bunAdapter from '@sveltejs/adapter-bun';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 /** Hashes of the inline scripts in app.html (Telegram SDK loader, theme). SvelteKit
@@ -67,7 +68,9 @@ export default defineConfig({
 			// Notice new deploys so navigation can reload instead of requesting removed chunks.
 			version: { pollInterval: 5 * 60 * 1000 },
 			// Every page is prerendered; the fallback function runs on Vercel's Bun runtime (bunVersion in vercel.json)
-			adapter: vercelAdapter({ runtime: 'bun1.x' })
+			adapter: process.env.VERCEL
+				? vercelAdapter({ runtime: 'bun1.x' })
+				: bunAdapter({ buildOptions: { compile: { aot: true } } })
 		}),
 		tailwindcss(),
 		Icons({ compiler: 'svelte' })
