@@ -1,4 +1,3 @@
-import { Marked, type Tokens } from 'marked';
 import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
 import json from 'highlight.js/lib/languages/json';
@@ -11,6 +10,15 @@ import rust from 'highlight.js/lib/languages/rust';
 import sql from 'highlight.js/lib/languages/sql';
 import { DOC_SOURCES, DOCS, type DocMeta } from '../../docs.js';
 import { imageSize } from './imageSize.js';
+import {
+	codeText,
+	escapeHtml as escape,
+	escapeText,
+	htmlText,
+	markHardBreaks,
+	restoreHardBreaks,
+	unescapeHtml
+} from './markdown.js';
 import { parseFrontmatter } from '../../docsMeta.js';
 import { m } from '../../paraglide/messages.js';
 import type { Lang } from '../../projects.js';
@@ -43,8 +51,11 @@ export function highlight(code: string, language: string): string {
 	return escape(code);
 }
 
-const escape = (text: string) =>
-	text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const plain = (text: string) =>
+	text
+		.replace(/[*_`]/g, '')
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.trim();
 
 const slugify = (text: string) =>
 	text
@@ -54,12 +65,6 @@ const slugify = (text: string) =>
 		.replace(/[̀-ͯ]/g, '')
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-|-$/g, '');
-
-const plain = (text: string) =>
-	text
-		.replace(/[*_`]/g, '')
-		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-		.trim();
 
 /** Links between pages are written as `other-page.md`; images as `assets/<file>`. */
 function rewrite(href: string) {
@@ -99,14 +104,12 @@ function render(source: string, lang: Lang) {
 	const text = labels(lang);
 	const toc: TocEntry[] = [];
 	const used = new Set<string>();
-	const marked = new Marked({
-		gfm: true,
-		walkTokens(token) {
-			if (token.type === 'link' || token.type === 'image') token.href = rewrite(token.href);
-		},
-		renderer: {
-			heading({ tokens, depth, text: raw }: Tokens.Heading) {
-				const label = plain(raw);
+	const html = Bun.markdown.render(
+		markHardBreaks(source),
+		{
+			heading(children, { level }) {
+				const depth = level as 1 | 2 | 3 | 4 | 5 | 6;
+				const label = plain(htmlText(children));
 				let id = slugify(label) || (lang === 'de' ? 'abschnitt' : 'section');
 				while (used.has(id)) id += '-';
 				used.add(id);
@@ -115,50 +118,108 @@ function render(source: string, lang: Lang) {
 					depth <= 3
 						? ` <a class="heading-anchor" href="#${id}" aria-label="${escape(`${text.anchor}: ${label}`)}">#</a>`
 						: '';
-				return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}${anchor}</h${depth}>\n`;
+				return `<h${depth} id="${id}">${children}${anchor}</h${depth}>\n`;
 			},
-			link({ href, title, tokens }: Tokens.Link) {
-				const external = /^https?:/.test(href);
-				const extra = external ? ' target="_blank" rel="noopener"' : '';
-				const hint = title ? ` title="${escape(title)}"` : '';
-				return `<a href="${escape(href)}"${hint}${extra}>${this.parser.parseInline(tokens)}</a>`;
-			},
-			image({ href, title, text: alt }: Tokens.Image) {
-				const caption = title ? `<figcaption>${escape(title)}</figcaption>` : '';
-				// width/height let the browser reserve the box before the image loads.
-				const size = imageSize(href);
-				const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
-				return `<figure class="figure"><img src="${escape(href)}" alt="${escape(alt)}"${dims} loading="lazy" decoding="async">${caption}</figure>`;
-			},
-			paragraph({ tokens }: Tokens.Paragraph) {
+			paragraph(children) {
 				// A paragraph that holds only an image becomes a bare figure (no <p> around it)
-				if (tokens.length === 1 && tokens[0].type === 'image') {
-					return `${this.parser.parseInline(tokens)}\n`;
-				}
-				return `<p>${this.parser.parseInline(tokens)}</p>\n`;
+				if (
+					children.startsWith('<figure class="figure">') &&
+					children.indexOf('</figure>') === children.length - '</figure>'.length
+				)
+					return `${children}\n`;
+				return `<p>${children}</p>\n`;
 			},
-			blockquote({ tokens }: Tokens.Blockquote) {
-				const body = this.parser.parse(tokens);
-				const match = body.match(/^<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/);
-				if (!match) return `<blockquote>${body}</blockquote>\n`;
+			blockquote(children) {
+				const match = children.match(/^<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/);
+				if (!match) return `<blockquote>${children}</blockquote>\n`;
 				const kind = CALLOUTS[match[1] as keyof typeof CALLOUTS];
-				const rest = `<p>${body.slice(match[0].length)}`.replace(/^<p><\/p>\n?/, '');
+				const rest = `<p>${children.slice(match[0].length)}`.replace(/^<p><\/p>\n?/, '');
 				return `<aside class="callout callout-${kind}" role="note"><p class="callout-title">${text[kind]}</p>${rest}</aside>\n`;
 			},
-			code({ text: code, lang: language }: Tokens.Code) {
+			code(children, meta) {
+				const code = codeText(children);
+				const language = meta?.language;
 				if (language === 'mermaid') {
 					return `<pre class="diagram" data-mermaid="${escape(code)}">${escape(code)}</pre>\n`;
 				}
 				const name = (language ?? '').split(/\s/)[0];
 				const tag = name ? ` data-lang="${escape(name)}"` : '';
 				return `<div class="code-block"${tag}><pre><code class="hljs">${highlight(code, name)}</code></pre></div>\n`;
+			},
+			link(children, meta) {
+				const href = rewrite(meta.href);
+				const external = /^https?:/.test(href);
+				const extra = external ? ' target="_blank" rel="noopener"' : '';
+				const hint = meta.title ? ` title="${escape(meta.title)}"` : '';
+				return `<a href="${escape(href)}"${hint}${extra}>${children}</a>`;
+			},
+			image(children, meta) {
+				const href = rewrite(meta.src);
+				const alt = htmlText(children);
+				const caption = meta.title ? `<figcaption>${escape(meta.title)}</figcaption>` : '';
+				// width/height let the browser reserve the box before the image loads.
+				const size = imageSize(href);
+				const dims = size ? ` width="${size.width}" height="${size.height}"` : '';
+				return `<figure class="figure"><img src="${escape(href)}" alt="${escape(alt)}"${dims} loading="lazy" decoding="async">${caption}</figure>`;
+			},
+			list(children, meta) {
+				const tag = meta.ordered ? 'ol' : 'ul';
+				const start =
+					meta.ordered && meta.start && meta.start !== 1 ? ` start="${meta.start}"` : '';
+				return `<${tag}${start}>\n${children}</${tag}>\n`;
+			},
+			listItem(children, meta) {
+				const box =
+					meta.checked === undefined
+						? ''
+						: `<input type="checkbox" disabled${meta.checked ? ' checked' : ''}> `;
+				return `<li>${box}${children}</li>\n`;
+			},
+			table(children) {
+				return `<div class="table-wrap" tabindex="0"><table>\n${children}</table></div>\n`;
+			},
+			thead(children) {
+				return `<thead>\n${children}</thead>\n`;
+			},
+			tbody(children) {
+				return `<tbody>${children}</tbody>`;
+			},
+			tr(children) {
+				return `<tr>\n${children}</tr>\n`;
+			},
+			th(children, meta) {
+				const align = meta?.align ? ` align="${meta.align}"` : '';
+				return `<th${align}>${children}</th>\n`;
+			},
+			td(children, meta) {
+				const align = meta?.align ? ` align="${meta.align}"` : '';
+				return `<td${align}>${children}</td>\n`;
+			},
+			hr() {
+				return '<hr>\n';
+			},
+			html(children) {
+				return unescapeHtml(children);
+			},
+			strong(children) {
+				return `<strong>${children}</strong>`;
+			},
+			emphasis(children) {
+				return `<em>${children}</em>`;
+			},
+			strikethrough(children) {
+				return `<del>${children}</del>`;
+			},
+			codespan(children) {
+				return `<code>${children}</code>`;
+			},
+			text(value) {
+				return escapeText(value);
 			}
-		}
-	});
-	const html = (marked.parse(source, { async: false }) as string)
-		.replace(/<table>/g, '<div class="table-wrap" tabindex="0"><table>')
-		.replace(/<\/table>/g, '</table></div>');
-	return { html, toc };
+		},
+		{ tables: true, strikethrough: true, tasklists: true, autolinks: true }
+	);
+	return { html: restoreHardBreaks(html), toc };
 }
 
 export interface Doc extends DocMeta {

@@ -347,18 +347,6 @@ export const ATTRIBUTIONS: Attribution[] = [
 		npm: ['web-push']
 	},
 	{
-		name: 'Marked',
-		url: 'https://marked.js.org',
-		licenses: ['MIT'],
-		note: {
-			en: 'Turns the guides and legal texts into pages.',
-			de: 'Macht aus den Anleitungen und Rechtstexten Seiten.',
-			uk: 'Перетворює посібники й правові тексти на сторінки.'
-		},
-		group: 'site',
-		npm: ['marked']
-	},
-	{
 		name: 'highlight.js',
 		url: 'https://highlightjs.org',
 		licenses: ['BSD-3-Clause'],

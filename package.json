@@ -51,7 +51,6 @@
 		"@types/web-push": "^3.6.4",
 		"daisyui": "^5.8.3",
 		"highlight.js": "11.13.0",
-		"marked": "18.4.5",
 		"mermaid": "13.0.0",
 		"svelte": "5.64.0",
 		"tailwindcss": "4.3.5",
