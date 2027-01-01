@@ -78,7 +78,7 @@
 		{#if favorites.failed}<Notice text={m.nmFavSaveFailed()} />{/if}
 		{#if data.loadError}
 			<Notice text={m.nmLoadError()}>
-				<button type="button" class="nm-pill is-small mt-2" onclick={() => refreshAll()}>
+				<button type="button" class="mn-pill is-small mt-2" onclick={() => refreshAll()}>
 					{m.nmRetry()}
 				</button>
 			</Notice>
@@ -93,7 +93,7 @@
 			{#snippet none()}
 				<button
 					type="button"
-					class="nm-pill"
+					class="mn-pill"
 					onclick={() => {
 						search = '';
 						region = '';
@@ -109,7 +109,7 @@
 				title={m.nmFavoritesEmptyTitle()}
 				text={m.nmFavoritesEmptyText()}
 			>
-				<a href="/newsmix" class="nm-pill is-strong">{m.nmBrowseChannels()}</a>
+				<a href="/newsmix" class="mn-pill is-main">{m.nmBrowseChannels()}</a>
 			</EmptyState>
 		</div>
 	{/if}

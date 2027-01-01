@@ -41,7 +41,7 @@
 		{#if failure}<Notice text={failure} />{/if}
 		{#if data.loadError}
 			<Notice text={m.nmLoadError()}>
-				<button type="button" class="nm-pill is-strong is-small mt-2" onclick={() => refreshAll()}>
+				<button type="button" class="mn-pill is-main is-small mt-2" onclick={() => refreshAll()}>
 					{m.nmRetry()}
 				</button>
 			</Notice>
@@ -61,7 +61,7 @@
 				title={m.nmSubmissionsEmptyTitle()}
 				text={m.nmSubmissionsEmptyText()}
 			>
-				<a class="nm-pill is-strong" href="/newsmix/channel/new">
+				<a class="mn-pill is-main" href="/newsmix/channel/new">
 					<IconPlus class="size-4" aria-hidden="true" />{m.nmAddChannel()}
 				</a>
 			</EmptyState>

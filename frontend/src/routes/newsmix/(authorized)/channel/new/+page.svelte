@@ -73,10 +73,10 @@
 		</div>
 		<div class="ways">
 			{#if sent.added}
-				<a class="nm-pill" href="/newsmix/channel/{sent.id}">{m.nmSentOpen()}</a>
-				<a class="nm-pill is-strong" href="/newsmix/channel/{sent.id}/edit">{m.nmSentComplete()}</a>
+				<a class="mn-pill" href="/newsmix/channel/{sent.id}">{m.nmSentOpen()}</a>
+				<a class="mn-pill is-main" href="/newsmix/channel/{sent.id}/edit">{m.nmSentComplete()}</a>
 			{:else}
-				<a class="nm-pill" href="/newsmix/pending">{m.nmNavSubmissions()}</a>
+				<a class="mn-pill" href="/newsmix/pending">{m.nmNavSubmissions()}</a>
 			{/if}
 		</div>
 	</div>

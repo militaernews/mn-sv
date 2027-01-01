@@ -118,11 +118,11 @@
 			>
 				{#if asking === key}
 					<p id="nm-ask-{key}">{m.nmMineSure()}</p>
-					<button type="button" class="nm-pill" disabled={busy} onclick={() => cancel(key)}>
+					<button type="button" class="mn-pill" disabled={busy} onclick={() => cancel(key)}>
 						{m.nmCancel()}
 					</button>
 				{:else if one.kind === 'edit' && one.channelId !== null}
-					<a class="nm-pill" href="/newsmix/channel/{one.channelId}/edit">{m.nmMineChange()}</a>
+					<a class="mn-pill" href="/newsmix/channel/{one.channelId}/edit">{m.nmMineChange()}</a>
 				{/if}
 				<form
 					method="POST"
@@ -137,14 +137,14 @@
 					{#if asking === key}
 						<button
 							id="nm-sure-{key}"
-							class="nm-pill take"
+							class="mn-pill take"
 							disabled={busy}
 							aria-describedby="nm-ask-{key}">{m.nmWithdraw()}</button
 						>
 					{:else}
 						<button
 							id="nm-back-{key}"
-							class="nm-pill"
+							class="mn-pill"
 							onclick={(event) => {
 								event.preventDefault();
 								void ask(key);

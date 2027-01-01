@@ -117,7 +117,7 @@
 		<VersusBoard a={picked.a} b={picked.b} rows={data.rows}>
 			<button
 				type="button"
-				class="nm-pill is-small share"
+				class="mn-pill is-small share"
 				onclick={() => copyText(page.url.href, m.nmLinkCopied(), m.toastCopyFailed())}
 			>
 				<IconLink class="size-4" aria-hidden="true" />{m.docsCopyLink()}
@@ -150,7 +150,7 @@
 				<ul>
 					{#each MORE as text (text)}<li>{text()}</li>{/each}
 				</ul>
-				<a href="/pricing" class="nm-pill is-strong">{m.navPricing()}</a>
+				<a href="/pricing" class="mn-pill is-main">{m.navPricing()}</a>
 			</aside>
 		{/if}
 	{:else}
@@ -164,7 +164,7 @@
 					{#each saved as option (option.channelId)}
 						<li>
 							<a
-								class="nm-pill is-small"
+								class="mn-pill is-small"
 								href={fill(option.channelId)}
 								data-sveltekit-reset="false"
 							>

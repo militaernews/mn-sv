@@ -118,7 +118,7 @@
 			{#if asking === 'rejected' && picture}{m.nmDeskRejectPicture()}{/if}
 		</p>
 		<div class="pair">
-			<button type="button" class="nm-pill" disabled={busy !== null} onclick={cancel}>
+			<button type="button" class="mn-pill" disabled={busy !== null} onclick={cancel}>
 				{m.nmCancel()}
 			</button>
 			<form
@@ -129,7 +129,7 @@
 				<input type="hidden" name={field} value={one.item.id} />
 				<button
 					bind:this={sure}
-					class={['nm-pill', asking === 'approved' ? 'is-strong' : 'no']}
+					class={['mn-pill', asking === 'approved' ? 'is-main' : 'no']}
 					disabled={busy !== null}
 					aria-describedby="{uid}-question"
 				>
@@ -142,7 +142,7 @@
 			<input type="hidden" name={field} value={one.item.id} />
 			<button
 				bind:this={reject}
-				class="nm-pill"
+				class="mn-pill"
 				disabled={busy !== null}
 				onclick={(event) => {
 					event.preventDefault();
@@ -154,7 +154,7 @@
 		</form>
 		<form method="POST" action="?/approve{suffix}" use:enhance={send}>
 			<input type="hidden" name={field} value={one.item.id} />
-			<button bind:this={approve} class="nm-pill is-strong" disabled={busy !== null || locked}>
+			<button bind:this={approve} class="mn-pill is-main" disabled={busy !== null || locked}>
 				{@render go('approved')}<kbd aria-hidden="true">A</kbd>
 			</button>
 		</form>

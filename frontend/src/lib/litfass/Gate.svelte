@@ -63,10 +63,10 @@
 		<h2>{m.litfassUnavailableTitle()}</h2>
 		<p>{m.litfassErrNotConfigured()}</p>
 		<div class="ways">
-			<a class="lf-button is-main" href={BOT} target="_blank" rel="noreferrer">
+			<a class="mn-button is-main" href={BOT} target="_blank" rel="noreferrer">
 				<IconExternalLink class="size-4" aria-hidden="true" />{m.litfassOpenBot()}
 			</a>
-			<a class="lf-button" href="/docs/litfass">
+			<a class="mn-button" href="/docs/litfass">
 				<IconBookOpen class="size-4" aria-hidden="true" />{m.litfassReadGuide()}
 			</a>
 		</div>
@@ -78,13 +78,13 @@
 			<p>{m.litfassIntroText()}</p>
 			<div class="ways">
 				<a
-					class="lf-button is-main"
+					class="mn-button is-main"
 					href="/login?next={encodeURIComponent(next)}"
 					data-sveltekit-reload
 				>
 					<IconLogIn class="size-4" aria-hidden="true" />{m.litfassSignInToManage()}
 				</a>
-				<a class="lf-button" href="/litfass/new">
+				<a class="mn-button" href="/litfass/new">
 					<IconPencilLine class="size-4" aria-hidden="true" />{m.litfassWriteFirst()}
 				</a>
 			</div>
@@ -117,7 +117,7 @@
 			</div>
 			<button
 				type="button"
-				class="lf-button is-small"
+				class="mn-button is-small"
 				onclick={() => (look = (look + 1) % STYLE_PRESETS.length)}
 			>
 				{m.litfassOtherColours()}

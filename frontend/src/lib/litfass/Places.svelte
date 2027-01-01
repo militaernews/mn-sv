@@ -58,7 +58,7 @@
 			<li>{m.litfassRegisterSend()} <code>/register</code></li>
 			<li>{m.litfassRegisterAnswer()}</li>
 		</ol>
-		<a class="lf-button is-main" href={BOT} target="_blank" rel="noreferrer">
+		<a class="mn-button is-main" href={BOT} target="_blank" rel="noreferrer">
 			<IconExternalLink class="size-4" aria-hidden="true" />{m.litfassOpenBot()}
 		</a>
 	</section>

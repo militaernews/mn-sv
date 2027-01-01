@@ -54,7 +54,7 @@
 
 {#if data.loadError}
 	<Notice text={m.nmLoadError()}>
-		<button type="button" class="nm-pill is-strong is-small mt-2" disabled={trying} onclick={retry}>
+		<button type="button" class="mn-pill is-main is-small mt-2" disabled={trying} onclick={retry}>
 			{m.nmRetry()}
 		</button>
 	</Notice>
@@ -65,7 +65,7 @@
 {:else}
 	<div class="empty">
 		<EmptyState title={m.nmNetworkEmpty()}>
-			<a class="nm-pill is-strong" href="/newsmix">{m.nmNetworkToList()}</a>
+			<a class="mn-pill is-main" href="/newsmix">{m.nmNetworkToList()}</a>
 		</EmptyState>
 	</div>
 {/if}

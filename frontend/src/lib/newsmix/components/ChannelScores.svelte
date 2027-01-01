@@ -43,7 +43,7 @@
 	);
 </script>
 
-<section class="nm-panel" aria-labelledby="nm-scores">
+<section class="mn-panel nm-panel" aria-labelledby="nm-scores">
 	<h2 id="nm-scores">{m.nmScoresTitle()}</h2>
 	<p class="nm-panel-note">{m.nmScoresHow()}</p>
 	<div class="pair">

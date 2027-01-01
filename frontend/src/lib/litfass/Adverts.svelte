@@ -165,7 +165,7 @@
 					found={m.litfassAdCount({ shown: String(shown.length), total: String(ads.length) })}
 				/>
 			{/if}
-			<a class="lf-button is-main" href="/litfass/new">
+			<a class="mn-button is-main" href="/litfass/new">
 				<IconPlus class="size-4" aria-hidden="true" />{m.litfassNewAdvert()}
 			</a>
 			{#if ads.length > 1}
@@ -208,7 +208,7 @@
 					<p>{m.litfassNoMatches()}</p>
 					<button
 						type="button"
-						class="lf-button"
+						class="mn-button"
 						onclick={() => {
 							manager.query = '';
 							manager.only = 'all';
@@ -226,7 +226,7 @@
 			<li>{m.litfassStartSwitch()}</li>
 			<li>{m.litfassStartWatch()}</li>
 		</ol>
-		<a class="lf-button is-main" href="/litfass/new">
+		<a class="mn-button is-main" href="/litfass/new">
 			<IconPlus class="size-4" aria-hidden="true" />{m.litfassNewAdvert()}
 		</a>
 	</section>
@@ -279,7 +279,7 @@
 		margin: 0.5rem 0 0.9rem;
 	}
 	/* Without the search field the button still stands at the right. */
-	.tools > .lf-button {
+	.tools > .mn-button {
 		grid-column: 2;
 	}
 	.sort {
@@ -337,7 +337,7 @@
 		.tools {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.tools > .lf-button {
+		.tools > .mn-button {
 			grid-column: 1;
 			grid-row: 1;
 		}

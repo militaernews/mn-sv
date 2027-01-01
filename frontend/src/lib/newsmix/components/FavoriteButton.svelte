@@ -28,7 +28,7 @@
 	type="button"
 	class={[
 		'nm-fav',
-		variant === 'icon' ? 'btn btn-circle btn-ghost btn-sm size-11 sm:size-9' : 'nm-pill',
+		variant === 'icon' ? 'btn btn-circle btn-ghost btn-sm size-11 sm:size-9' : 'mn-pill',
 		active ? 'text-error' : variant === 'icon' && 'text-base-content'
 	]}
 	aria-pressed={active}
@@ -52,7 +52,7 @@
 		opacity: 0.55;
 	}
 	/* The unlayered colour of the pill would win over the utility class. */
-	.nm-fav.nm-pill[aria-pressed='true'] {
+	.nm-fav.mn-pill[aria-pressed='true'] {
 		border-color: color-mix(in oklab, var(--color-error) 45%, var(--line));
 		background: color-mix(in oklab, var(--color-error) 10%, var(--card));
 		color: var(--color-error);

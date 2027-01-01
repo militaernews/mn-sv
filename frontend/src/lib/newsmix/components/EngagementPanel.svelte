@@ -150,7 +150,7 @@
 	);
 </script>
 
-<section class="nm-panel" aria-labelledby="{uid}-title">
+<section class="mn-panel nm-panel" aria-labelledby="{uid}-title">
 	<div class="nm-panel-head">
 		<h2 id="{uid}-title">{m.nmEngTitle()}</h2>
 		{#if hasData}

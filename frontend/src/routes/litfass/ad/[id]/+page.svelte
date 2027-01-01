@@ -348,10 +348,10 @@
 										<b>{m.litfassNotSaved()}:</b> {changed.map(fieldName).join(', ')}
 									{/if}
 								</p>
-								<button type="button" class="lf-button" onclick={discard}>
+								<button type="button" class="mn-button" onclick={discard}>
 									<IconUndo2 class="size-4" aria-hidden="true" />{m.litfassDiscard()}
 								</button>
-								<button class="lf-button is-main">
+								<button class="mn-button is-main">
 									<IconCheck class="size-4" aria-hidden="true" />
 									{busy ? m.litfassSaving() : m.litfassSave()}
 								</button>
@@ -365,7 +365,7 @@
 					<h1>{m.litfassEditAdvertPage()}</h1>
 					<p>{problem(failure, t)}</p>
 					{#if !(failure instanceof LitfassError && failure.status === 404)}
-						<button type="button" class="lf-button is-main" onclick={() => load(id)}>
+						<button type="button" class="mn-button is-main" onclick={() => load(id)}>
 							<IconRotateCw class="size-4" aria-hidden="true" />{m.nmRetry()}
 						</button>
 					{/if}
@@ -608,7 +608,7 @@
 			grid-row: 3;
 			grid-column: 1;
 		}
-		.bar .lf-button {
+		.bar .mn-button {
 			flex: 1;
 		}
 	}

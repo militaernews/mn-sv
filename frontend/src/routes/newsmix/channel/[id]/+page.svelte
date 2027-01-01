@@ -148,7 +148,7 @@
 			{#if data.reach}
 				{#await data.reach then reach}
 					{#if reach}
-						<p class="nm-panel">
+						<p class="mn-panel nm-panel">
 							{m.nmReachLine({
 								rank: reach.rank,
 								index: reach.citationIndex,
@@ -219,7 +219,7 @@
 		{#if data.admin}
 			{const admin = $derived(data.admin)}
 			<div id="admin" data-part>
-				<section class="nm-panel" aria-labelledby="nm-admin">
+				<section class="mn-panel nm-panel" aria-labelledby="nm-admin">
 					<h2 id="nm-admin">
 						<IconShield class="inline size-4 align-[-0.1em]" aria-hidden="true" />
 						{m.nmAdminInfo()}
@@ -259,7 +259,7 @@
 			{#if data.similar.length}
 				<ChannelRows channels={data.similar} />
 			{:else}
-				<p class="nm-panel">{m.nmSimilarEmpty()}</p>
+				<p class="mn-panel nm-panel">{m.nmSimilarEmpty()}</p>
 			{/if}
 		</section>
 	</article>

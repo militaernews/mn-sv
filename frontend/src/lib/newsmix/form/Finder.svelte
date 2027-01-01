@@ -124,7 +124,7 @@
 				<IconX class="size-5" aria-hidden="true" />
 			</button>
 		{:else if canPaste}
-			<button type="button" class="nm-pill is-small" onclick={paste}>
+			<button type="button" class="mn-pill is-small" onclick={paste}>
 				<IconClipboard class="size-4" aria-hidden="true" />{m.convPaste()}
 			</button>
 		{/if}
@@ -151,7 +151,7 @@
 		</div>
 	{/if}
 	{#if found?.listed}
-		<a class="nm-pill" href="/newsmix/channel/{found.listed.channelId}/edit">
+		<a class="mn-pill" href="/newsmix/channel/{found.listed.channelId}/edit">
 			{canModerate ? m.nmEdit() : m.nmSuggestEdit()}
 		</a>
 	{:else if words && found && !values.username && !values.channelId && (unused || handle)}
@@ -159,7 +159,7 @@
 			{#if unused}
 				<button
 					type="button"
-					class="nm-pill"
+					class="mn-pill"
 					onclick={() => {
 						onname(name);
 						input?.focus();
@@ -169,7 +169,7 @@
 				</button>
 			{/if}
 			{#if handle}
-				<button type="button" class="nm-pill" onclick={() => put(handle)}>
+				<button type="button" class="mn-pill" onclick={() => put(handle)}>
 					{m.nmFindAsHandle({ handle })}
 				</button>
 			{/if}
@@ -260,7 +260,7 @@
 		font-weight: 600;
 		color: var(--ink);
 	}
-	section > :global(.nm-pill),
+	section > :global(.mn-pill),
 	.use {
 		margin-top: 0.75rem;
 	}

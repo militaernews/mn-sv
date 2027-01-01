@@ -27,7 +27,6 @@
 			color-mix(in oklab, var(--color-error) 60%, white)
 		);
 	}
-	:global(main) :global(.lf-button),
 	:global(main) :global(.lf-link) {
 		display: inline-flex;
 		min-height: 2.75rem;
@@ -36,45 +35,6 @@
 		gap: 0.45rem;
 		font-size: 0.9rem;
 		font-weight: 700;
-	}
-	:global(main) :global(.lf-button) {
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding: 0 1.1rem;
-		color: var(--strong);
-		transition:
-			border-color 150ms ease,
-			transform 150ms ease;
-	}
-	:global(main) :global(.lf-button:hover) {
-		border-color: var(--accent);
-	}
-	:global(main) :global(.lf-button:active) {
-		transform: scale(0.97);
-	}
-	:global(main) :global(.lf-button:disabled) {
-		opacity: 0.55;
-		pointer-events: none;
-	}
-	:global(main) :global(.lf-button.is-main) {
-		border-color: transparent;
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	/* A small button keeps the tap area of a big one. */
-	:global(main) :global(.lf-button.is-small) {
-		position: relative;
-		min-height: 2.25rem;
-		padding: 0 0.85rem;
-		font-size: 0.825rem;
-	}
-	:global(main) :global(.lf-button.is-small)::after {
-		content: '';
-		position: absolute;
-		inset: -0.3rem 0;
-	}
-	:global(main) :global(.lf-link) {
 		color: var(--accent);
 	}
 	/* What opens beside a button: a menu or a closer look at an advert. */
@@ -106,14 +66,6 @@
 		from {
 			opacity: 0;
 			transform: translateY(-0.25rem);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		:global(main) :global(.lf-button) {
-			transition: none;
-		}
-		:global(main) :global(.lf-button:active) {
-			transform: none;
 		}
 	}
 </style>

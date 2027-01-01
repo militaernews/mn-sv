@@ -124,7 +124,7 @@
 </script>
 
 {#if months.length || onrange}
-	<section class="nm-panel" aria-labelledby="nm-history">
+	<section class="mn-panel nm-panel" aria-labelledby="nm-history">
 		<div class="nm-panel-head">
 			<h2 id="nm-history">{m.nmHistoryTitle()}</h2>
 			{#if onrange}

@@ -135,13 +135,13 @@
 						<p>{hint.text}</p>
 						{#if hint.href}
 							<a
-								class="lf-button is-small"
+								class="mn-button is-small"
 								href={hint.href}
 								target={hint.href.startsWith('http') ? '_blank' : undefined}
 								rel={hint.href.startsWith('http') ? 'noreferrer' : undefined}>{hint.action}</a
 							>
 						{:else if hint.run}
-							<button type="button" class="lf-button is-small" onclick={hint.run}>
+							<button type="button" class="mn-button is-small" onclick={hint.run}>
 								{hint.action}
 							</button>
 						{/if}

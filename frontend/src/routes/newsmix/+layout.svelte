@@ -85,10 +85,6 @@
 	}
 	/* One box of a page, with its heading. */
 	:global(.nm-panel) {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 1.1rem;
-		background: var(--card);
 		padding: 1.1rem 1rem;
 	}
 	:global(.nm-panel > h2, .nm-panel > h3, .nm-panel-head :is(h2, h3)) {
@@ -112,56 +108,6 @@
 	@media (width >= 48rem) {
 		:global(.nm-panel) {
 			padding: 1.35rem 1.5rem;
-		}
-	}
-	/* The round buttons and links of all Newsmix pages. */
-	:global(.nm-pill) {
-		display: inline-flex;
-		min-height: 2.75rem;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--card);
-		padding-inline: 1.05rem;
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--strong);
-		transition:
-			transform 150ms ease,
-			border-color 150ms ease,
-			background-color 150ms ease;
-	}
-	:global(.nm-pill:hover) {
-		border-color: var(--accent);
-	}
-	:global(.nm-pill:active) {
-		transform: scale(0.97);
-	}
-	:global(.nm-pill:disabled) {
-		pointer-events: none;
-		opacity: 0.5;
-	}
-	:global(.nm-pill[aria-pressed='true']) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	:global(.nm-pill.is-strong) {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-	:global(.nm-pill.is-small) {
-		padding-inline: 0.85rem;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		:global(.nm-pill) {
-			transition: none;
-		}
-		:global(.nm-pill:active) {
-			transform: none;
 		}
 	}
 	:global(::view-transition-group(nm-avatar)) {

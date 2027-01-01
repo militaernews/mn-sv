@@ -130,7 +130,7 @@
 			{/if}
 		</div>
 		{#if telegram}
-			<a class="nm-pill is-small" href={telegram} target="_blank" rel="noopener noreferrer">
+			<a class="mn-pill is-small" href={telegram} target="_blank" rel="noopener noreferrer">
 				{m.nmDeskCheck()}
 				<IconArrowUpRight class="size-4" aria-hidden="true" />
 			</a>
@@ -250,7 +250,7 @@
 				<ul class="most">
 					{#each known.most as channel (channel.channelId)}
 						<li>
-							<a class="nm-pill is-small" href="/newsmix/channel/{channel.channelId}">
+							<a class="mn-pill is-small" href="/newsmix/channel/{channel.channelId}">
 								{channel.name} <span>{n(channel.times)}</span>
 							</a>
 						</li>

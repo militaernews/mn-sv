@@ -41,7 +41,7 @@
 	const automated = $derived(profile.languages.length > 0 || profile.topics.length > 0);
 </script>
 
-<section class="nm-panel" aria-labelledby="nm-profile">
+<section class="mn-panel nm-panel" aria-labelledby="nm-profile">
 	<h2 id="nm-profile" class="sr-only">{m.nmProfileTitle()}</h2>
 	<dl>
 		{#if signals?.lastPostAt}

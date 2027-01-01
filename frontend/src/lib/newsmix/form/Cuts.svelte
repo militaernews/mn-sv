@@ -44,7 +44,7 @@
 			add();
 		}}
 	/>
-	<button type="button" class="nm-pill" onclick={add} disabled={!text.trim()}>
+	<button type="button" class="mn-pill" onclick={add} disabled={!text.trim()}>
 		<IconPlus class="size-4" aria-hidden="true" />{m.nmBloatsAdd()}
 	</button>
 </div>

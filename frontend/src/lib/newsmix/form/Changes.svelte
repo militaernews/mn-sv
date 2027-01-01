@@ -40,7 +40,7 @@
 		{/each}
 	</ul>
 	{#if list.length > 1}
-		<button type="button" class="nm-pill is-small" onclick={onundoall}>{m.nmFormUndoAll()}</button>
+		<button type="button" class="mn-pill is-small" onclick={onundoall}>{m.nmFormUndoAll()}</button>
 	{/if}
 {:else}
 	<p class="none">{m.nmNoChanges()}</p>

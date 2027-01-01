@@ -87,7 +87,7 @@
 {#if rows.length > first}
 	<button
 		type="button"
-		class="nm-pill is-small mt-3"
+		class="mn-pill is-small mt-3"
 		aria-expanded={all}
 		onclick={() => (all = !all)}
 	>

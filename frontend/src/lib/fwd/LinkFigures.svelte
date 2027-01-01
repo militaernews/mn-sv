@@ -26,7 +26,7 @@
 	<h2 id="fwd-clicks-title">{m.fwdStats()}</h2>
 	<p class="scope">{m.fwdStatsScope()}</p>
 	{#if !stats}
-		<div class="ghost"></div>
+		<div class="ghost mn-skeleton"></div>
 	{:else if !stats.clicks}
 		<p class="nothing">{m.fwdNoClicksYet()}</p>
 	{:else}
@@ -209,17 +209,5 @@
 	.ghost {
 		height: 16rem;
 		margin-top: 0.75rem;
-		border-radius: 1rem;
-		background: var(--bg-2);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.ghost {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
-		}
 	}
 </style>

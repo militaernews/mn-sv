@@ -266,28 +266,28 @@
 					<div class="bar">
 						{#if error}<p role="alert">{error}</p>{/if}
 						{#if at > 0}
-							<a class="lf-button" href="#{STEPS[at - 1]}">
+							<a class="mn-button" href="#{STEPS[at - 1]}">
 								<IconArrowLeft class="size-4" aria-hidden="true" />{m.litfassBack()}
 							</a>
 						{/if}
 						<span></span>
 						{#if step !== 'review'}
-							<button class="lf-button is-main">
+							<button class="mn-button is-main">
 								{m.litfassNext()}<IconArrowRight class="size-4" aria-hidden="true" />
 							</button>
 						{:else if !data.signedIn}
 							<a
-								class="lf-button is-main"
+								class="mn-button is-main"
 								href="/login?next={encodeURIComponent('/litfass/new#review')}"
 								data-sveltekit-reload
 							>
 								<IconLogIn class="size-4" aria-hidden="true" />{m.litfassSignInToSave()}
 							</a>
 						{:else}
-							<button type="button" class="lf-button" onclick={() => save('off')}>
+							<button type="button" class="mn-button" onclick={() => save('off')}>
 								{busy === 'off' ? m.litfassSaving() : m.litfassSaveOff()}
 							</button>
-							<button type="button" class="lf-button is-main" onclick={() => save('on')}>
+							<button type="button" class="mn-button is-main" onclick={() => save('on')}>
 								{busy === 'on' ? m.litfassSaving() : m.litfassSaveOn()}
 							</button>
 						{/if}
@@ -458,7 +458,7 @@
 		.bar {
 			justify-content: stretch;
 		}
-		.lf-button {
+		.mn-button {
 			flex: 1 1 auto;
 			padding-inline: 0.9rem;
 		}

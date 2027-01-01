@@ -20,6 +20,6 @@
 	}}
 />
 
-<button type="button" class="nm-pill is-small" aria-pressed={pair.on} onclick={flick}>
+<button type="button" class="mn-pill is-small" aria-pressed={pair.on} onclick={flick}>
 	<IconScale class="size-4" aria-hidden="true" />{m.nmCompareOpen()}
 </button>

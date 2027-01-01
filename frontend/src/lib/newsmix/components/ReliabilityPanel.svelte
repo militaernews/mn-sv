@@ -70,7 +70,7 @@
 		formatDateUtc(typeof value === 'number' ? value * 1000 : new Date(value));
 </script>
 
-<section class="nm-panel trust" aria-labelledby="nm-reliability">
+<section class="mn-panel nm-panel trust" aria-labelledby="nm-reliability">
 	<h2 id="nm-reliability">{m.nmReliability()}</h2>
 	<div class="halves">
 		<div>
@@ -159,7 +159,7 @@
 				<span>{m.nmReliabilityReason()}</span>
 				<input name="note" maxlength="280" defaultValue={reliability.note ?? ''} />
 			</label>
-			<button class="nm-pill is-strong">{m.nmSave()}</button>
+			<button class="mn-pill is-main">{m.nmSave()}</button>
 			{#if form?.reliabilitySaved}
 				<p role="status" class="small">{m.nmReliabilitySaved()}</p>
 			{:else if form?.reliabilityError}

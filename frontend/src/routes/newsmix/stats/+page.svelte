@@ -218,7 +218,7 @@
 {#if data.loadError || !o}
 	<div class="notices">
 		<Notice text={m.nmLoadError()}>
-			<button type="button" class="nm-pill is-strong is-small mt-2" onclick={() => refreshAll()}>
+			<button type="button" class="mn-pill is-main is-small mt-2" onclick={() => refreshAll()}>
 				{m.nmRetry()}
 			</button>
 		</Notice>
@@ -288,7 +288,7 @@
 					/>
 					{#if top.length > 1}
 						<a
-							class="nm-pill is-small mt-3"
+							class="mn-pill is-small mt-3"
 							href="/newsmix/compare?a={top[0].channelId}&b={top[1].channelId}"
 						>
 							<IconCompare class="size-4" aria-hidden="true" />
@@ -340,7 +340,7 @@
 				<ul class="asks">
 					{#each ASKS as ask (ask.id)}
 						<li>
-							<a class="nm-pill" href="/newsmix/network?ask={ask.id}">
+							<a class="mn-pill" href="/newsmix/network?ask={ask.id}">
 								{ask.title()}
 								<IconArrowRight class="size-4" aria-hidden="true" />
 							</a>

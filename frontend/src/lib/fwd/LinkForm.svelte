@@ -92,7 +92,7 @@
 				/>
 			{/snippet}
 		</Field>
-		<button class="lf-button is-main" aria-busy={busy}>
+		<button class="mn-button is-main" aria-busy={busy}>
 			<IconLink class="size-4" aria-hidden="true" />
 			{twin ? m.fwdShortenAgain() : m.fwdShorten()}
 		</button>
@@ -102,7 +102,7 @@
 		{#if twin}
 			<p class="twin">
 				{m.fwdTwin()} <strong>{plainAddress(twin.short)}</strong>
-				<button type="button" class="lf-button is-small" onclick={() => copy(twin)}>
+				<button type="button" class="mn-button is-small" onclick={() => copy(twin)}>
 					<IconCopy class="size-4" aria-hidden="true" />{m.fwdCopy()}
 				</button>
 			</p>
@@ -113,13 +113,13 @@
 					<strong>{plainAddress(created.short)}</strong>
 					<span>{m.fwdLeadsTo({ address: plainAddress(created.target) })}</span>
 				</p>
-				<button type="button" class="lf-button is-main" onclick={() => copy(created)}>
+				<button type="button" class="mn-button is-main" onclick={() => copy(created)}>
 					<IconCopy class="size-4" aria-hidden="true" />{m.fwdCopy()}
 				</button>
 				{#if shareable}
 					<button
 						type="button"
-						class="lf-button"
+						class="mn-button"
 						onclick={() => shareLink(created.short, created.title)}
 					>
 						<IconShare class="size-4" aria-hidden="true" />{m.fwdShare()}
@@ -154,7 +154,7 @@
 		margin-top: 0.75rem;
 	}
 	/* In line with the fields, whose labels stand above them. */
-	form .lf-button {
+	form .mn-button {
 		margin-top: 1.55rem;
 	}
 	.hint,
@@ -199,7 +199,7 @@
 		form {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		form .lf-button {
+		form .mn-button {
 			margin-top: 0.25rem;
 		}
 	}

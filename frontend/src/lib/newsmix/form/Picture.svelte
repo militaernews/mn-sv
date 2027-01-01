@@ -47,7 +47,7 @@
 {#if isPrivate}
 	<div class="row">
 		<ChannelAvatar {name} avatarUrl={picked ?? (stored ? storedUrl : null)} size="lg" />
-		<label class="nm-pill">
+		<label class="mn-pill">
 			<IconImage class="size-4" aria-hidden="true" />{m.nmAvatarPick()}
 			<input
 				bind:this={input}
@@ -61,7 +61,7 @@
 		{#if picked || stored}
 			<button
 				type="button"
-				class="nm-pill"
+				class="mn-pill"
 				onclick={() => {
 					if (picked) clear();
 					else stored = '';

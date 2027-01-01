@@ -256,7 +256,7 @@
 				<IconInbox class="size-9" aria-hidden="true" />
 				<h2 tabindex="-1" data-case>{m.nmDeskClear()}</h2>
 				<p>{m.nmDeskClearText()}</p>
-				<a class="nm-pill" href="/newsmix">{m.nmDeskToList()}</a>
+				<a class="mn-pill" href="/newsmix">{m.nmDeskToList()}</a>
 			</div>
 		{/if}
 	</div>

@@ -166,7 +166,7 @@
 					bind:value={price}
 				/>
 				{#if priceOk && price !== (place.price_per_click ?? 1)}
-					<button class="lf-button is-main">{m.litfassSave()}</button>
+					<button class="mn-button is-main">{m.litfassSave()}</button>
 				{/if}
 			</form>
 		</section>
@@ -203,7 +203,7 @@
 								{#key drawn.id}<AdCard ad={drawn} lang={locale} />{/key}
 							</div>
 							{#if running.length > 1}
-								<button type="button" class="lf-button is-small" onclick={draw}>
+								<button type="button" class="mn-button is-small" onclick={draw}>
 									<IconDices class="size-4" aria-hidden="true" />{m.litfassDrawAnother()}
 								</button>
 							{/if}
@@ -229,7 +229,7 @@
 			<pre><code>{snippet}</code></pre>
 			<button
 				type="button"
-				class="lf-button is-small"
+				class="mn-button is-small"
 				onclick={() => copyText(snippet, m.litfassCodeCopied(), m.toastCopyFailed())}
 			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.litfassCopyCode()}
@@ -239,7 +239,7 @@
 			<span>{m.litfassKey()} <code>{place.key}</code></span>
 			<button
 				type="button"
-				class="lf-button is-small"
+				class="mn-button is-small"
 				onclick={() => copyText(place.key, m.litfassKeyCopied(), m.toastCopyFailed())}
 			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.litfassCopyKey()}
@@ -387,7 +387,7 @@
 	.drawn {
 		width: min(100%, 23rem);
 	}
-	section .lf-button {
+	section .mn-button {
 		justify-self: start;
 	}
 	details {

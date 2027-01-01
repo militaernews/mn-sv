@@ -624,7 +624,7 @@
 		</div>
 		<!-- Not disabled while sending, which would lose the focus; a second submit is ignored anyway. -->
 		<button
-			class="nm-pill is-strong"
+			class="mn-pill is-main"
 			disabled={unchanged || twice}
 			aria-disabled={$submitting || undefined}
 		>
@@ -888,7 +888,7 @@
 		.failure {
 			grid-column: 1 / -1;
 		}
-		.bar > .nm-pill {
+		.bar > .mn-pill {
 			line-height: 1.2;
 		}
 		.full {

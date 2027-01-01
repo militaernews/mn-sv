@@ -247,7 +247,7 @@
 	<div class="deeds mt-4">
 		<button
 			type="button"
-			class="nm-pill"
+			class="mn-pill"
 			aria-pressed={drawing}
 			disabled={data.page.total === 0}
 			onclick={() => (drawing = !drawing)}
@@ -255,7 +255,7 @@
 			<IconDices class="size-4" aria-hidden="true" />
 			<span class="max-sm:sr-only">{m.nmSurprise()}</span>
 		</button>
-		<a href="/newsmix/channel/new" class="nm-pill is-strong">
+		<a href="/newsmix/channel/new" class="mn-pill is-main">
 			<IconPlus class="size-4" aria-hidden="true" />
 			<span class="max-sm:hidden">{m.nmAddChannel()}</span>
 			<span class="sm:hidden">{m.nmAddChannelShort()}</span>
@@ -331,7 +331,7 @@
 			</p>
 			<button
 				type="button"
-				class="nm-pill is-small only-narrow"
+				class="mn-pill is-small only-narrow"
 				onclick={() => (filtersOpen = true)}
 			>
 				<IconSliders class="size-4" aria-hidden="true" />{m.nmFilterTitle()}
@@ -371,7 +371,7 @@
 
 		{#if data.loadError}
 			<Notice text={m.nmLoadError()}>
-				<button type="button" class="nm-pill is-small mt-2" onclick={() => refreshAll()}>
+				<button type="button" class="mn-pill is-small mt-2" onclick={() => refreshAll()}>
 					{m.nmRetry()}
 				</button>
 			</Notice>
@@ -385,7 +385,7 @@
 					<div class="ways">
 						{#if data.unfiltered}
 							<a
-								class="nm-pill is-strong"
+								class="mn-pill is-main"
 								href={queryHref('/newsmix', {
 									...query,
 									region: '',
@@ -398,9 +398,9 @@
 							>
 						{/if}
 						{#if filtered}
-							<button type="button" class="nm-pill" onclick={reset}>{m.nmFilterReset()}</button>
+							<button type="button" class="mn-pill" onclick={reset}>{m.nmFilterReset()}</button>
 						{/if}
-						<a href="/newsmix/channel/new" class="nm-pill">{m.nmAddChannel()}</a>
+						<a href="/newsmix/channel/new" class="mn-pill">{m.nmAddChannel()}</a>
 					</div>
 				</EmptyState>
 			</div>
@@ -421,7 +421,7 @@
 			{#if next !== null}
 				<div class="further" {@attach autoload}>
 					{#if moreFailed}<p>{m.nmLoadMoreFailed()}</p>{/if}
-					<button type="button" class="nm-pill" onclick={loadMore} disabled={loadingMore}>
+					<button type="button" class="mn-pill" onclick={loadMore} disabled={loadingMore}>
 						{m.nmLoadMore({
 							shown: full(items.length, locale),
 							total: full(data.page.total, locale)
@@ -437,7 +437,7 @@
 
 <BottomSheet bind:open={filtersOpen} title={m.nmFilterTitle()}>
 	{#snippet controls()}
-		<button type="button" class="nm-pill is-small is-strong" onclick={() => (filtersOpen = false)}>
+		<button type="button" class="mn-pill is-small is-main" onclick={() => (filtersOpen = false)}>
 			{m.nmFilterShow({ count: full(data.page.total, locale) })}
 		</button>
 	{/snippet}

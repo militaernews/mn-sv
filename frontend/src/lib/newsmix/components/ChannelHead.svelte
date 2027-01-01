@@ -202,21 +202,21 @@
 
 		<div class="acts">
 			{#if telegram}
-				<a class="nm-pill is-strong" href={telegram} target="_blank" rel="noopener noreferrer">
+				<a class="mn-pill is-main" href={telegram} target="_blank" rel="noopener noreferrer">
 					<IconSend class="size-4" aria-hidden="true" />
 					{channel.username ? m.nmOpenTelegram() : m.nmJoinChannel()}
 				</a>
 			{/if}
 			<div class="others">
 				<FavoriteButton channelId={channel.channelId} {name} variant="pill" />
-				<a class="nm-pill" href="/newsmix/compare?a={channel.channelId}">
+				<a class="mn-pill" href="/newsmix/compare?a={channel.channelId}">
 					<IconScale class="size-4" aria-hidden="true" /><span>{m.nmCompareOpen()}</span>
 				</a>
-				<button type="button" class="nm-pill" onclick={share}>
+				<button type="button" class="mn-pill" onclick={share}>
 					<IconShare class="size-4" aria-hidden="true" /><span>{m.nmShare()}</span>
 				</button>
 				<a
-					class="nm-pill"
+					class="mn-pill"
 					href="/newsmix/channel/{channel.channelId}/edit"
 					title={canModerate ? undefined : m.nmSuggestEdit()}
 				>
@@ -418,12 +418,12 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.5rem;
 	}
-	.others :global(.nm-pill) {
+	.others :global(.mn-pill) {
 		gap: 0.35rem;
 		padding-inline: 0.35rem;
 		font-size: 0.8rem;
 	}
-	.others :global(.nm-pill > span) {
+	.others :global(.mn-pill > span) {
 		max-width: 100%;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -457,7 +457,7 @@
 			display: flex;
 			flex-wrap: wrap;
 		}
-		.others :global(.nm-pill) {
+		.others :global(.mn-pill) {
 			gap: 0.45rem;
 			padding-inline: 1.05rem;
 			font-size: 0.875rem;

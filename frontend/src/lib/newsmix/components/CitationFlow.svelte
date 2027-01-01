@@ -123,10 +123,10 @@
 	);
 </script>
 
-<section class="nm-panel flow" aria-labelledby="nm-citations">
+<section class="mn-panel nm-panel flow" aria-labelledby="nm-citations">
 	<div class="nm-panel-head">
 		<h2 id="nm-citations">{m.nmCitationsTitle()}</h2>
-		<a class="nm-pill is-small" href={network}>
+		<a class="mn-pill is-small" href={network}>
 			<IconNetwork class="size-4" aria-hidden="true" />{m.nmFlowNetwork()}
 		</a>
 	</div>

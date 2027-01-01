@@ -41,7 +41,7 @@
 	const size = (count: number) => `${(0.9 + Math.sqrt(count / most) * 1.25).toFixed(2)}rem`;
 </script>
 
-<section class="nm-panel" aria-labelledby="nm-words">
+<section class="mn-panel nm-panel" aria-labelledby="nm-words">
 	<div class="nm-panel-head">
 		<h2 id="nm-words">{m.nmWordsTitle()}</h2>
 		{#if translated}
@@ -85,7 +85,7 @@
 		</p>
 		<div class="ways">
 			<a
-				class="nm-pill is-small"
+				class="mn-pill is-small"
 				href={queryHref('/newsmix', {
 					...DEFAULT_QUERY,
 					q: word.en ?? word.word,
@@ -94,12 +94,12 @@
 			>
 				<IconSearch class="size-4" aria-hidden="true" />{m.nmWordsChannels()}
 			</a>
-			<a class="nm-pill is-small" href="/viz?q={encodeURIComponent(word.en ?? word.word)}">
+			<a class="mn-pill is-small" href="/viz?q={encodeURIComponent(word.en ?? word.word)}">
 				<IconImage class="size-4" aria-hidden="true" />{m.nmWordsPictures()}
 			</a>
 			<button
 				type="button"
-				class="nm-pill is-small"
+				class="mn-pill is-small"
 				onclick={() => copyText(word.word, m.nmWordsCopied(), m.toastCopyFailed())}
 			>
 				<IconCopy class="size-4" aria-hidden="true" />{m.fwdCopy()}

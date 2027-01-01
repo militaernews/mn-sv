@@ -102,7 +102,7 @@
 	const most = $derived(Math.max(...shown.ladder.map((rival) => rival.value), 1e-9));
 </script>
 
-<section class="nm-panel standing" aria-labelledby="nm-standing">
+<section class="mn-panel nm-panel standing" aria-labelledby="nm-standing">
 	<div class="nm-panel-head">
 		<h2 id="nm-standing">{m.nmStandTitle()}</h2>
 		{#if scopes.length > 1}

@@ -176,7 +176,7 @@
 	{:else}
 		<Bars rows={kinds} first={12} />
 		{#if overview.sources.official}
-			<a class="nm-pill is-small mt-3" href="/newsmix?official=1">
+			<a class="mn-pill is-small mt-3" href="/newsmix?official=1">
 				<IconVerified class="size-4" aria-hidden="true" />
 				{m.statsOfficialLink({ count: n(overview.sources.official) })}
 			</a>

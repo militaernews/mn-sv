@@ -88,7 +88,7 @@
 		bind:value={() => String(manager.days), (next) => manager.setDays(Number(next) as Period)}
 	/>
 	{#if stats?.totals.view}
-		<button type="button" class="lf-button" onclick={save}>
+		<button type="button" class="mn-button" onclick={save}>
 			<IconDownload class="size-4" aria-hidden="true" />{m.litfassExportCsv()}
 		</button>
 	{/if}
@@ -209,7 +209,7 @@
 {:else if stats}
 	<div class="nothing">
 		<p>{m.litfassNoViews({ days: String(stats.days) })}</p>
-		<a class="lf-button" href="#placements">{m.litfassTabsPlacements()}</a>
+		<a class="mn-button" href="#placements">{m.litfassTabsPlacements()}</a>
 	</div>
 {:else if !manager.stats.failure}
 	<div class="ghost mn-skeleton" aria-busy="true" role="img" aria-label={m.litfassLoading()}></div>

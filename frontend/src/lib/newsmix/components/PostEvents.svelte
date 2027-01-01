@@ -35,7 +35,7 @@
 	);
 </script>
 
-<section class="nm-panel" aria-labelledby="nm-events">
+<section class="mn-panel nm-panel" aria-labelledby="nm-events">
 	<div class="nm-panel-head">
 		<h2 id="nm-events">{m.nmPostHistory()}</h2>
 		{#if gone && gone < events.length}
@@ -80,7 +80,7 @@
 		{/each}
 	</ol>
 	{#if list.length > FIRST}
-		<button type="button" class="nm-pill is-small" onclick={() => (open = !open)}>
+		<button type="button" class="mn-pill is-small" onclick={() => (open = !open)}>
 			{open ? m.intelShowLess() : m.intelShowAll({ count: full(list.length, locale) })}
 		</button>
 	{/if}

@@ -72,7 +72,7 @@
 		{#snippet none()}
 			<button
 				type="button"
-				class="nm-pill"
+				class="mn-pill"
 				onclick={() => {
 					search = '';
 					region = '';

@@ -53,7 +53,7 @@
 			{#each list as country (country)}
 				<button
 					type="button"
-					class="nm-pill is-small"
+					class="mn-pill is-small"
 					aria-pressed={main ? country === picked[0] : undefined}
 					aria-label={main
 						? regionName(country, locale)

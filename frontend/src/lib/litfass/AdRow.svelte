@@ -160,11 +160,11 @@
 
 	<div class="do">
 		{#if standing === 'unfinished'}
-			<a class="lf-button is-small" href="/litfass/ad/{ad.id}#lf-texts-title">
+			<a class="mn-button is-small" href="/litfass/ad/{ad.id}#lf-texts-title">
 				{m.litfassWriteText()}
 			</a>
 		{:else if standing === 'ended'}
-			<a class="lf-button is-small" href="/litfass/ad/{ad.id}#lf-plan-title">
+			<a class="mn-button is-small" href="/litfass/ad/{ad.id}#lf-plan-title">
 				{m.litfassRunAgain()}
 			</a>
 		{:else}

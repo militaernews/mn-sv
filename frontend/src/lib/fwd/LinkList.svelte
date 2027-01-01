@@ -81,14 +81,14 @@
 
 	{#if !links}
 		<ul aria-busy="true" aria-label={m.fwdLoading()}>
-			{#each [0, 1, 2] as row (row)}<li class="ghost"></li>{/each}
+			{#each [0, 1, 2] as row (row)}<li class="ghost mn-skeleton"></li>{/each}
 		</ul>
 	{:else if !links.length}
 		<p class="nothing">{m.fwdNoLinks()}</p>
 	{:else if !found.length}
 		<p class="nothing">
 			{m.fwdNoMatch()}
-			<button type="button" class="lf-button is-small" onclick={() => (query = '')}>
+			<button type="button" class="mn-button is-small" onclick={() => (query = '')}>
 				{m.fwdClearFilter()}
 			</button>
 		</p>
@@ -116,7 +116,7 @@
 					<div class="do">
 						<button
 							type="button"
-							class="lf-button is-small"
+							class="mn-button is-small"
 							aria-label="{m.fwdCopy()}: {link.title}"
 							onclick={() => copyText(link.short, m.fwdCopied(), m.toastCopyFailed())}
 						>
@@ -244,8 +244,6 @@
 	.ghost {
 		height: 5rem;
 		margin-top: 0.6rem;
-		border-radius: 1rem;
-		background: var(--bg-2);
 	}
 	@media (max-width: 34rem) {
 		li {
@@ -256,16 +254,6 @@
 		}
 		.do {
 			grid-column: 2;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.ghost {
-			animation: breathe 1.4s ease-in-out infinite alternate;
-		}
-	}
-	@keyframes breathe {
-		to {
-			opacity: 0.45;
 		}
 	}
 </style>
