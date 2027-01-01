@@ -87,6 +87,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'fixed',
 				text: 'The floating scroll-to-top button is gone'
+			},
+			{
+				scope: 'litfass',
+				kind: 'added',
+				text: 'Admins can compose, preview and pin channel posts with photos, videos, GIFs, formatted text and a button through /add_advertisement in the bot'
 			}
 		]
 	},
