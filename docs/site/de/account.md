@@ -45,6 +45,16 @@ Unter [Einstellungen](/settings) wählst du:
 
 Beides wird in deinem Browser gespeichert.
 
+## Tastenkürzel
+
+Diese Tasten funktionieren überall auf der Seite:
+
+- **Strg+K** oder **⌘+K** öffnet die Schnellsuche.
+- **?** zeigt die Kürzel, die gerade funktionieren, einschließlich derer der Seite, auf der du gerade bist.
+- **G**, dann ein Buchstabe, führt zu einer Seite: H Start, T Werkzeuge, N Newsmix, I Intel, R Recherche, D Anleitungen, C Änderungen, A Über, S Einstellungen, P Profil.
+
+Manche Seiten haben eigene Tasten. Sie erscheinen in der **?**-Übersicht, solange die Seite offen ist. **/** springt zum Suchfeld, und auf der Seite mit den Änderungen gehen **J** und **K** zum älteren und neueren Tag.
+
 ## Was dein Browser sich merkt
 
 Lieblingswerkzeuge, zuletzt geöffnete Seiten, wie weit du gelesen hast, deine Diagramme, Karten und Entwürfe: All das bleibt auf deinem Gerät. Unter **Was dieser Browser sich merkt** listen die [Einstellungen](/settings) jeden Eintrag auf, zeigen seinen Inhalt und löschen ihn. Bis du die Seite verlässt, kannst du das rückgängig machen.

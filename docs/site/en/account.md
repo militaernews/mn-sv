@@ -45,6 +45,16 @@ In [Settings](/settings) you choose:
 
 Both are saved in your browser.
 
+## Keyboard shortcuts
+
+These keys work anywhere on the site:
+
+- **Ctrl+K** or **⌘+K** opens quick search.
+- **?** shows the shortcuts that work right now, including the ones of the page you are on.
+- **G**, then a letter, goes to a page: H home, T tools, N Newsmix, I Intel, R research, D guides, C changelog, A about, S settings, P profile.
+
+Some pages have keys of their own. They appear in the **?** overview while that page is open. For example, **/** jumps to the search field, and on the changelog **J** and **K** move to the older and newer day.
+
 ## What your browser remembers
 
 Favourite tools, the pages you opened last, how far you read, your charts, maps and drafts: all of it stays on your device. Under **What this browser remembers**, the [settings](/settings) list every entry, show what it holds and clear it. Until you leave the page you can take that back.

@@ -3,7 +3,6 @@
 	import { snapshot } from '$app/navigation';
 	import IconArrowRight from '~icons/lucide/arrow-right';
 	import IconCheck from '~icons/lucide/check';
-	import IconKeyboard from '~icons/lucide/keyboard';
 	import IconPalette from '~icons/lucide/palette';
 	import IconScale from '~icons/lucide/scale';
 	import IconUser from '~icons/lucide/user';
@@ -20,7 +19,6 @@
 	import BrowserMemory from '#lib/settings/BrowserMemory.svelte';
 	import DeleteAccount from '#lib/settings/DeleteAccount.svelte';
 	import ThemeChoice from '#lib/settings/ThemeChoice.svelte';
-	import { shortcuts } from '#lib/shortcuts.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
 	import { viewer } from '#lib/viewer.svelte.js';
 	import { whatsNew } from '#lib/whatsNew.svelte.js';
@@ -242,14 +240,6 @@
 					class="block rounded-card border border-line bg-card p-[0.4rem] text-[0.9375rem] leading-normal"
 					aria-label={m.settingsRelated()}
 				>
-					<button type="button" class={moreItem} onclick={() => (shortcuts.open = true)}>
-						<IconKeyboard class="size-5" aria-hidden="true" />
-						{m.toolsShortcuts()}
-						<kbd
-							class="kbd kbd-sm ml-auto h-auto min-h-0 rounded-[0.45rem] border border-line bg-transparent px-2 py-[0.05rem] font-sans text-[0.8125rem] font-normal text-muted [@media(hover:none)]:hidden"
-							>?</kbd
-						>
-					</button>
 					<a class={moreItem} href="/legal/privacy">
 						<IconScale class="size-5" aria-hidden="true" />
 						{m.legalPrivacy()}
