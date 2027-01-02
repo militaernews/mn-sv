@@ -8,7 +8,9 @@ WORKDIR /app
 COPY backend /app/backend
 # compile-time include_str! in the data API
 COPY backend/sql/newsmix.sql /app/backend/sql/newsmix.sql
-RUN cd backend && cargo build --release --locked --bin "$BIN"
+RUN --mount=type=cache,id=backend-cargo-registry,sharing=locked,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=backend-target,sharing=locked,target=/app/backend/target \
+    cd backend && cargo build --release --locked --bin "$BIN"
 
 FROM debian:trixie-slim
 ARG BIN

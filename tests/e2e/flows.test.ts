@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { createHash, createHmac } from 'node:crypto';
+import { startSite, stopSite } from './server.js';
 
 const BOT_TOKEN = 'flows-bot-token';
 const port = 5600 + Math.floor(Math.random() * 400);
@@ -745,10 +746,9 @@ beforeAll(async () => {
 			return new Response('not found', { status: 404 });
 		}
 	});
-	server = Bun.spawn(['bun', 'run', 'dev', '--', '--port', String(port), '--host', '127.0.0.1'], {
-		cwd: process.cwd(),
-		env: {
-			...process.env,
+	({ server } = await startSite(
+		port,
+		{
 			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
 			API_BASE_URL: dataUrl,
 			OPENROUTER_BASE_URL: `http://127.0.0.1:${aiProvider.port}`,
@@ -759,26 +759,12 @@ beforeAll(async () => {
 			GOOGLE_TOKEN_URL: `${dataUrl}/google/token`,
 			GOOGLE_USERINFO_URL: `${dataUrl}/google/userinfo`
 		},
-		stdout: 'ignore',
-		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
-	});
-	for (let attempt = 0; attempt < 80; attempt++) {
-		// A server that ended will not answer any more.
-		if (server.exitCode !== null || server.signalCode !== null) {
-			throw new Error(`Dev server ended early: ${server.signalCode ?? server.exitCode}`);
-		}
-		try {
-			if ((await fetch(origin, { signal: AbortSignal.timeout(1000) })).ok) return;
-		} catch {
-			// not ready
-		}
-		await Bun.sleep(250);
-	}
-	throw new Error('Dev server did not become ready');
+		80
+	));
 }, 90_000);
 
-afterAll(() => {
-	server?.kill();
+afterAll(async () => {
+	await stopSite(server);
 	mockApi?.stop();
 	aiProvider?.stop(true);
 }, 10_000);

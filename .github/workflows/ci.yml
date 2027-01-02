@@ -26,6 +26,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+          cache: true
       - run: bun install --frozen-lockfile
       - name: Messages
         run: bun run check:i18n
@@ -38,7 +39,7 @@ jobs:
       - name: Frontend unit tests
         run: bun run test:frontend
       - name: Production build
-        run: bun run build && bun run verify:build
+        run: bun run build:vercel && bun run verify:build
 
   server:
     runs-on: ubuntu-latest
@@ -50,6 +51,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+          cache: true
       - run: bun install --frozen-lockfile
       - name: Server-layer tests
         run: bun run test:server
@@ -64,6 +66,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+          cache: true
       - run: bun install --frozen-lockfile
       - name: Compile translations
         run: bun run i18n:compile
@@ -80,6 +83,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+          cache: true
       - name: Web package tests
         run: bun run test:litfass
       - uses: actions/setup-python@v5

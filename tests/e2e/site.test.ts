@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { createHash, createHmac } from 'node:crypto';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NEWSMIX_SOURCES, startFakeDataApi, type FakeGift } from '../support/fakeDataApi.js';
+import { startSite, stopSite } from './server.js';
 
 const BOT_TOKEN = 'test-bot-token';
 const tmp = mkdtempSync(join(tmpdir(), 'mn-e2e-'));
@@ -52,48 +53,28 @@ const sessionCookie = (sub: string) => {
 
 beforeAll(async () => {
 	dataApi = startFakeDataApi(dataPort);
-	server = Bun.spawn(['bun', 'run', 'dev', '--', '--port', String(port), '--host', '127.0.0.1'], {
-		cwd: process.cwd(),
-		env: {
-			...process.env,
-			TELEGRAM_BOT_TOKEN: BOT_TOKEN,
-			BACKEND_API_KEY: 'test-backend-key',
-			// A local stub, never the hosted backend: the site only reaches data over HTTP.
-			API_BASE_URL: `http://127.0.0.1:${dataPort}`,
-			MN_USAGE_FILE: join(tmp, 'usage.json'),
-			GOOGLE_CLIENT_ID: 'test-client',
-			GOOGLE_CLIENT_SECRET: 'test-secret',
-			GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`,
-			// Public key only: the profile offers push, nothing can actually be sent.
-			VAPID_PUBLIC_KEY: 'test-vapid-public-key',
-			// A fallback admin, so role checks work without the data API knowing the account.
-			FALLBACK_ROLE_GRANTS: ['email:admin@example.com', 'google:200000000000000000002']
-				.map((subject) => `${createHash('sha256').update(subject).digest('hex')}:admin`)
-				.join(',')
-		},
-		stdout: 'ignore',
-		stderr: process.env.E2E_VERBOSE ? 'inherit' : 'ignore'
-	});
-	// Vite can take minutes to boot on a loaded machine, so wait generously.
-	for (let attempt = 0; attempt < 480; attempt++) {
-		// A server that ended will not answer any more.
-		if (server.exitCode !== null || server.signalCode !== null) {
-			throw new Error(`Dev server ended early: ${server.signalCode ?? server.exitCode}`);
-		}
-		try {
-			const response = await fetch(origin, { signal: AbortSignal.timeout(1000) });
-			if (response.ok) return;
-		} catch {
-			// Server not listening yet.
-		}
-		await Bun.sleep(250);
-	}
-	throw new Error('Dev server did not become ready');
+	({ server } = await startSite(port, {
+		TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+		BACKEND_API_KEY: 'test-backend-key',
+		// A local stub, never the hosted backend: the site only reaches data over HTTP.
+		API_BASE_URL: `http://127.0.0.1:${dataPort}`,
+		MN_USAGE_FILE: join(tmp, 'usage.json'),
+		GOOGLE_CLIENT_ID: 'test-client',
+		GOOGLE_CLIENT_SECRET: 'test-secret',
+		GOOGLE_REDIRECT_URI: `${origin}/auth/callback/google`,
+		// Public key only: the profile offers push, nothing can actually be sent.
+		VAPID_PUBLIC_KEY: 'test-vapid-public-key',
+		// A fallback admin, so role checks work without the data API knowing the account.
+		FALLBACK_ROLE_GRANTS: ['email:admin@example.com', 'google:200000000000000000002']
+			.map((subject) => `${createHash('sha256').update(subject).digest('hex')}:admin`)
+			.join(',')
+	}));
 }, 300_000);
 
-afterAll(() => {
-	server?.kill();
+afterAll(async () => {
+	await stopSite(server);
 	dataApi?.stop(true);
+	rmSync(tmp, { recursive: true, force: true });
 }, 10_000);
 
 describe('site routes', () => {

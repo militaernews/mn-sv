@@ -50,7 +50,7 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
       `backend/` do not rebuild the website.
 - [ ] **Faster e2e tests.** Start the dev server once for both e2e files instead of once each, and
       run them against `vite preview` of the production build where possible.
-- [ ] **Rust build cache.** Use `sccache` or a shared target directory for the Rust workspaces, so
+- [x] **Rust build cache.** Use `sccache` or a shared target directory for the Rust workspaces, so
       viz and data-api stop compiling the same dependencies twice.
 
 ## Logging

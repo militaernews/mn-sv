@@ -9,6 +9,10 @@ on:
       - '.dockerignore'
   workflow_dispatch:
 
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   packages: write
