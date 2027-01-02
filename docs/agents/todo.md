@@ -44,9 +44,9 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
 
 ## Build and deploy
 
-- [ ] **Stop formatting on Vercel.** `buildCommand` runs `bun fmt && bun run build`; formatting
+- [x] **Stop formatting on Vercel.** `buildCommand` runs `bun fmt && bun run build`; formatting
       belongs in CI (`fmt:check`), not in every deploy.
-- [ ] **Skip unrelated deploys.** Add an `ignoreCommand` so commits that only touch
+- [x] **Skip unrelated deploys.** Add an `ignoreCommand` so commits that only touch
       `backend/` do not rebuild the website.
 - [ ] **Faster e2e tests.** Start the dev server once for both e2e files instead of once each, and
       run them against `vite preview` of the production build where possible.

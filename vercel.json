@@ -2,7 +2,8 @@
 	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"bunVersion": "1.5.x",
 	"installCommand": "bunx bun@1.5.0 install --frozen-lockfile",
-	"buildCommand": "bunx bun@1.5.0 fmt && bunx bun@1.5.0 run build",
+	"buildCommand": "bunx bun@1.5.0 run build",
+	"ignoreCommand": "prev=\"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\"; git cat-file -e \"$prev^{commit}\" 2>/dev/null && git diff --quiet \"$prev\" HEAD -- . ':(exclude)backend/**'",
 	"schedules": {
 		"limit-reset": {
 			"schedule": "0 * * * *",
