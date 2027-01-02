@@ -24,7 +24,7 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
       before the click.
 - [ ] **Images.** Serve channel avatars and brand images as AVIF/WebP in the sizes actually shown,
       and add `fetchpriority="high"` to the one image above the fold on each landing page.
-- [ ] **Fonts.** Preload only the weights the first screen uses, and subset the self-hosted fonts
+- [x] **Fonts.** Preload only the weights the first screen uses, and subset the self-hosted fonts
       to Latin plus German.
 - [ ] **Measure first.** Turn on Vercel Speed Insights or record Web Vitals through the existing
       telemetry, so every item above can be checked against real LCP, INP and CLS numbers.

@@ -749,7 +749,7 @@ body:has(.app-content.fills) {
 [data-mn-app] svg text,
 [data-mn-app] .axis-label,
 [data-mn-app] .tick text {
-	/* HP first, so the 861 kB Noto Sans is only fetched for glyphs HP lacks. */
+	/* HP first, so the 323 kB Noto Sans is only fetched for glyphs HP lacks. */
 	font-family: 'HP Simplified', 'Noto Sans', sans-serif;
 }
 
