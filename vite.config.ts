@@ -16,7 +16,7 @@ const templateScriptHashes = [
 	([, body]) => `sha256-${new Bun.CryptoHasher('sha256').update(body).digest('base64')}` as const
 );
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
 	// One fixed dev port for this project so it never collides with the other
 	// checkouts on this machine (tests and `--port` still override it).
 	server: {
@@ -34,7 +34,10 @@ export default defineConfig({
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './frontend/src/lib/paraglide',
-			strategy: ['localStorage', 'preferredLanguage', 'baseLocale']
+			strategy: ['localStorage', 'preferredLanguage', 'baseLocale'],
+			// Keep dev fast with a few physical locale files, and let production
+			// builds tree-shake every message through virtual modules.
+			outputStructure: command === 'serve' ? 'locale-modules' : 'virtual-modules'
 		}),
 		sveltekit({
 			preprocess: vitePreprocess(),
@@ -83,4 +86,4 @@ export default defineConfig({
 		tailwindcss(),
 		Icons({ compiler: 'svelte' })
 	]
-});
+}));

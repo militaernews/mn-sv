@@ -11,11 +11,11 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
       `lib/server/core/cache.ts` and check the `x-vercel-cache` header.
 - [ ] **ISR for slow pages that rarely change.** Newsmix stats and the network graph can use
       `config.isr = { expiration: 900 }` instead of rendering on every request.
-- [ ] **Load mermaid only where it is used.** Import it dynamically on docs pages that contain a
+- [x] **Load mermaid only where it is used.** Import it dynamically on docs pages that contain a
       diagram, or render the diagrams to SVG at build time and drop the dependency from the client.
-- [ ] **Lazy-load the heavy app libraries.** MapLibre and the d3 modules should only load with
+- [x] **Lazy-load the heavy app libraries.** MapLibre and the d3 modules should only load with
       Geo, Chart, Viz and the source map.
-- [ ] **Audit the client bundle.** Build with a bundle visualiser and list the largest chunks per
+- [x] **Audit the client bundle.** Build with a bundle visualiser and list the largest chunks per
       route. Look for icon sets pulled in whole (`@iconify/svelte` fetches at runtime;
       `unplugin-icons` compiles only what is used) and move remaining runtime icons to
       `~icons/...`.
