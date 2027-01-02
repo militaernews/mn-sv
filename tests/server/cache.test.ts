@@ -89,6 +89,64 @@ describe('server cache', () => {
 		invalidate();
 	});
 
+	test('backs off SWR retries after a failed background refresh', async () => {
+		let calls = 0;
+		let fail = false;
+		const load = async () => {
+			calls += 1;
+			if (fail) throw new Error('offline');
+			return `v${calls}`;
+		};
+		const options = { ttlMs: 10, swr: true, retryMs: 60 };
+		expect(await cached('cache:test:swr-retry', options, load)).toBe('v1');
+		fail = true;
+		await wait(20);
+		expect(await cached('cache:test:swr-retry', options, load)).toBe('v1');
+		expect(calls).toBe(2);
+		await wait();
+		// Within the retry window the stale value is served without a new load.
+		expect(await cached('cache:test:swr-retry', options, load)).toBe('v1');
+		expect(await cached('cache:test:swr-retry', options, load)).toBe('v1');
+		expect(calls).toBe(2);
+		// After the window another refresh is attempted.
+		await wait(70);
+		expect(await cached('cache:test:swr-retry', options, load)).toBe('v1');
+		expect(calls).toBe(3);
+		await wait();
+		// A successful refresh replaces the stale value and clears the backoff.
+		fail = false;
+		await wait(70);
+		expect(await cached('cache:test:swr-retry', options, load)).toBe('v1');
+		expect(calls).toBe(4);
+		await wait();
+		expect(await cached('cache:test:swr-retry', options, load)).toBe('v4');
+		invalidate('cache:test:swr-retry');
+	});
+
+	test('keeps recently hit keys when evicting older entries', async () => {
+		invalidate();
+		let loads = 0;
+		const load = async () => ++loads;
+		const options = { ttlMs: 60_000 };
+		for (let i = 0; i < 200; i++) await cached(`cache:test:lru:${i}`, options, load);
+		// Touch key 0 so it becomes the most recently used entry.
+		expect(await cached('cache:test:lru:0', options, load)).toBe(1);
+		expect(loads).toBe(200);
+		await cached('cache:test:lru:extra', options, load);
+		expect(loads).toBe(201);
+		// Key 0 survived; key 1 was the least recently used and got evicted.
+		expect(await cached('cache:test:lru:0', options, load)).toBe(1);
+		expect(loads).toBe(201);
+		expect(await cached('cache:test:lru:1', options, load)).toBe(202);
+		expect(loads).toBe(202);
+		// Inserting key 1 evicted the next oldest (key 2) and kept the map capped.
+		expect(await cached('cache:test:lru:2', options, load)).toBe(203);
+		expect(loads).toBe(203);
+		expect(await cached('cache:test:lru:0', options, load)).toBe(1);
+		expect(loads).toBe(203);
+		invalidate();
+	});
+
 	test('publicCache sets a shared cache window with a day of stale-while-revalidate', () => {
 		expect(publicCache(300)).toEqual({
 			'cache-control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=7200'
