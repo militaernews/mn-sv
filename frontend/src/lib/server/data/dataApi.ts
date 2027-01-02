@@ -729,7 +729,7 @@ export async function getChartWatermark(): Promise<ChartWatermark> {
 	try {
 		return await cached(
 			`setting:${CHART_WATERMARK_KEY}`,
-			{ ttlMs: 60_000, staleMs: 86_400_000 },
+			{ ttlMs: 60_000, staleMs: 86_400_000, swr: true },
 			async () => {
 				const data = (await backendJson('/setting', {
 					query: { key: CHART_WATERMARK_KEY },

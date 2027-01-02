@@ -261,7 +261,18 @@ export function drawFrom(
 
 /** File ids never change their storage key, so the mapping is kept for good. */
 const avatarKeys = new Map<string, string | null>();
+/** When a missing or failed id may be asked for again; Infinity for ids that do not exist. */
+const avatarRetries = new Map<string, number>();
+const AVATAR_RETRY_MS = 60_000;
 const MAX_AVATAR_KEYS = 20_000;
+let avatarLookup: Promise<void> | null = null;
+
+function needsAvatarLookup(id: string, now: number): boolean {
+	if (!avatarKeys.has(id)) return true;
+	if (avatarKeys.get(id)) return false;
+	const retryAt = avatarRetries.get(id);
+	return retryAt !== undefined && retryAt <= now;
+}
 
 /** Stable same-origin avatar URLs for `fileIds`. The avatar endpoint redirects
  * to a signed storage URL, so the image URL itself never changes and browsers
@@ -270,16 +281,41 @@ export async function avatarUrls(
 	fileIds: (string | null | undefined)[]
 ): Promise<Map<string, string>> {
 	const ids = [...new Set(fileIds.filter((id): id is string => Boolean(id)))];
-	const missing = ids.filter((id) => !avatarKeys.has(id));
-	if (missing.length) {
-		try {
-			const files = await listFiles({ ids: missing });
-			if (avatarKeys.size > MAX_AVATAR_KEYS) avatarKeys.clear();
-			for (const id of missing) avatarKeys.set(id, null);
-			for (const file of files) avatarKeys.set(String(file.id), file.key);
-		} catch (err) {
-			// Avatars are cosmetic; the list falls back to Telegram's userpics.
-			logError('Could not resolve Newsmix avatars', err);
+	if (ids.some((id) => needsAvatarLookup(id, Date.now()))) {
+		// Concurrent pages resolving overlapping channels share one backend lookup.
+		for (;;) {
+			const missing = ids.filter((id) => needsAvatarLookup(id, Date.now()));
+			if (!missing.length) break;
+			if (!avatarLookup) {
+				avatarLookup = (async () => {
+					try {
+						const files = await listFiles({ ids: missing });
+						if (avatarKeys.size > MAX_AVATAR_KEYS) {
+							avatarKeys.clear();
+							avatarRetries.clear();
+						}
+						for (const id of missing) {
+							avatarKeys.set(id, null);
+							avatarRetries.set(id, Infinity);
+						}
+						for (const file of files) {
+							avatarKeys.set(String(file.id), file.key);
+							avatarRetries.delete(String(file.id));
+						}
+					} catch (err) {
+						// Avatars are cosmetic; the list falls back to Telegram's userpics.
+						logError('Could not resolve Newsmix avatars', err);
+						const retryAt = Date.now() + AVATAR_RETRY_MS;
+						for (const id of missing) {
+							avatarKeys.set(id, null);
+							avatarRetries.set(id, retryAt);
+						}
+					}
+				})().finally(() => {
+					avatarLookup = null;
+				});
+			}
+			await avatarLookup;
 		}
 	}
 	const urls = new Map<string, string>();
