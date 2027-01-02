@@ -72,6 +72,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The profile button in the top bar shows your Telegram or Google avatar, or your initials when there is none'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'Pages load with less JavaScript, a smaller fallback font and lighter guide pictures'
 			}
 		]
 	},

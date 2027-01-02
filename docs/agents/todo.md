@@ -33,12 +33,12 @@ builds on it, and Vite 8 already bundles with Rolldown, which is written in Rust
 
 - [ ] **Run server functions close to the data.** Pin the Vercel function region to the one
       nearest the data API, since every uncached load makes at least one backend call.
-- [ ] **Cut repeated backend calls.** With `LOG_LEVEL=debug`, look for loads that call the
+- [x] **Cut repeated backend calls.** With `LOG_LEVEL=debug`, look for loads that call the
       same backend path several times per request, and for misses on the `cached()` keys.
 - [ ] **Stream slow sections.** Return slow, non-critical data from `load` as promises and use
       `{#await}`, so the page shell paints before the slow part arrives.
-- [ ] **Keep the AWS SDK off the hot path.** Import `@aws-sdk/*` dynamically only in the routes
-      that talk to Backblaze, to shorten cold starts for every other function.
+- [x] **Keep the AWS SDK off the hot path.** The frontend uses Bun's native S3 client instead of
+      `@aws-sdk/*`, so cold starts stay free of the SDK.
 - [ ] **Smaller backend responses.** Add pagination or field selection to the data API wherever
       the site fetches whole lists and then filters them itself.
 
